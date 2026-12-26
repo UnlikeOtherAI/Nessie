@@ -1,0 +1,121 @@
+{
+  "purpose": {
+    "title": "Ne için",
+    "text": [
+      "Ajanlarınızın yazdığı e-posta adreslerini kurun, örneğin satış veya destek adresi. Hangi ajanların bunları kullanabileceğini seçin ve giden e-postalara şirket imzası ekleyin."
+    ]
+  },
+  "where": {
+    "title": "Nerede bulunur",
+    "items": [
+      "<strong>Yönetici</strong> › <strong>E-posta adresleri</strong> kendi bağlı hesaplarınızı listeler. Kuruluş sahipleri ve yöneticileri için seçili ekibin ortak adreslerini de gösterir. Bir adrese basarak sayfasını açın.",
+      "Aynı sayfadaki <strong>E-posta imzaları</strong> sekmesinde imzalar bulunur. Bu sekme kuruluş sahipleri ve yöneticilere, ayrıca ekibin imzalarını yöneten kişilere görünür.",
+      "Kendi imza bilgileriniz ve seçiminiz <strong>Ayarlarınız</strong> › <strong>Profil</strong> altındadır.",
+      "Bir adresten müşterilere yanıt vermek için onu Clients’a ekleyin. Bkz. <channels>Müşteri kanalları</channels>. Kendi postanızı okumak için bkz. <inbox>E-posta gelen kutusu</inbox>."
+    ]
+  },
+  "personal": {
+    "title": "Kendi adresinizi bağlayın",
+    "steps": [
+      "<strong>Yönetici</strong> › <strong>E-posta adresleri</strong> sayfasını açın ve <strong>Kişisel e-posta bağla</strong>’ya basın.",
+      "E-posta adresinizi girin ve <strong>Devam et</strong>’e basın. Nessie sunucu ayarlarını bulur ve oturum açmak için gerekenleri sorar."
+    ],
+    "after": [
+      "Ekibinizle paylaşmadığınız sürece kişisel adres özel kalır."
+    ]
+  },
+  "team": {
+    "title": "Ekip adresi ekleyin",
+    "text": [
+      "Ekip seçiliyken kuruluş sahibi veya yöneticisi olmanız gerekir."
+    ],
+    "steps": [
+      "<strong>Yönetici</strong> › <strong>E-posta adresleri</strong> sayfasını açın ve <strong>Adres ekle</strong>’ye basın.",
+      "Adresi girin, <strong>Devam et</strong>’e basın ve istenen şekilde oturum açın.",
+      "<strong>Hangi ajanlar kullanabilir?</strong> altında bu adreste çalışabilecek ajanları açın, sonra <strong>Devam et</strong>’e basın. Bir ajanın bu adresten gönderdiği her e-posta onayınızı bekler.",
+      "<strong>Bu adresten müşterilere yanıt verilsin mi?</strong> altında, ekibin ortak gelen kutusuna eklemek için <strong>Clients’a ekle</strong>’ye, ya da <strong>Şimdi değil</strong>’e basın."
+    ],
+    "after": [
+      "Adres bağlandıktan sonra iletişim penceresini kapatmak adresi korur. İki soruyu daha sonra, adresin sayfasında ve Clients’ta yanıtlayabilirsiniz.",
+      "Clients gelen kutusundan yanıt vermek baştan kapalıdır. Bunu kanalın sayfasındaki <strong>Göndermeyi etkinleştir</strong> ile açın."
+    ]
+  },
+  "share": {
+    "title": "Bir adresi ekibinizle paylaşın",
+    "text": [
+      "Kendi bağladığınız bir adresi ekibin adresi yapmak için adresin sayfasını açın, <strong>Şununla paylaş</strong>’a ve ekibinizin adına basın. Paylaşım tek yönlüdür. <share>Bir kanalı ekibinizle paylaşın</share> başlığı, ekibin neyi aldığını ve neyin özel kaldığını anlatır."
+    ]
+  },
+  "page": {
+    "title": "Bir adresi yönetin",
+    "text": [
+      "Bir adresin sayfası durumunu gösterir. Hesaba bağlı olarak şu bölümler de görünebilir:"
+    ],
+    "items": [
+      "<strong>Gelen posta eylemleri</strong>: <strong>Gelen kutusu okuyucuları</strong> altında, yeni postaları hangi ajanların okuduğu.",
+      "Bu adresin imza ayarları.",
+      "Bu adrese erişimi olan ajanlar.",
+      "Adresin nerede kullanıldığı.",
+      "Posta kutusunu düzenleme veya bağlantısını kesme denetimleri. Bunlar yalnızca kullanmaya yetkili kişilere görünür."
+    ]
+  },
+  "signature": {
+    "title": "Şirket imzasını yazın",
+    "text": [
+      "Kuruluş için tek bir şirket varsayılan imzası vardır. Bunu kuruluş sahipleri ve yöneticileri yazar. Yapılan değişiklik, bu imzayı kullanan her adrese bir sonraki gönderilen e-postadan itibaren geçerli olur."
+    ],
+    "steps": [
+      "<strong>Yönetici</strong> › <strong>E-posta adresleri</strong> › <strong>E-posta imzaları</strong> sekmesini açın.",
+      "<strong>Bir tasarımdan başlayın</strong> altında <strong>Basit</strong>, <strong>Logo solda</strong>, <strong>Afişli</strong> veya <strong>Kompakt</strong> seçin. <strong>Tasarımı değiştir</strong> bunları yeniden gösterir.",
+      "Kapanış metnini yazın. Kişiden kişiye değişen bilgiler için <strong>Alan yerleştir</strong>’i kullanın.",
+      "Logo, afiş, bağlantı, vurgu rengi, ayırıcı çizgi ya da küçük yazı ekleyin. Bir resim en fazla 500 KB olabilir.",
+      "Önizlemeyi kontrol edin, <strong>Tüm e-posta adreslerinde kullan</strong> düğmesini açıp kapatın ve <strong>İmzayı kaydet</strong>’e basın."
+    ],
+    "after": [
+      "Düğmenin altında Nessie, imzanın kaç adreste kullanıldığını söyler."
+    ]
+  },
+  "fields": {
+    "title": "Kişilerin hangi bilgileri dolduracağına karar verin",
+    "text": [
+      "Aynı sekmedeki <strong>İmza alanları</strong> altında, <strong>Alan ekle</strong> ile bir alan ekleyin, örneğin cep telefonu numarası. <strong>Pozisyon</strong> ve <strong>Telefon</strong> baştan hazırdır. Alana, kişilerin yanıtlayacağı soru gibi bir ad verin.",
+      "Nessie <code>{EMAIL}</code> alanını, e-postanın gönderildiği adresle doldurur. Her kişi diğer alanları <strong>Ayarlarınız</strong> › <strong>Profil</strong> altında yazar. Tüm alanları boş olan satır atlanır.",
+      "Şu an, tek oturum açma kullanan bir kuruluşta kişi kendi e-postasını imzaladığında <code>{FULL_NAME}</code> boş bırakılır. Bu yüzden ad için kendi alanınızı ekleyin."
+    ],
+    "after": [
+      "Bir alanı kaldırmak, herkesin o alana verdiği yanıtları da siler. Bu geri alınamaz."
+    ]
+  },
+  "library": {
+    "title": "Birden fazla imza tutun",
+    "text": [
+      "Sekmenin üstündeki <strong>E-posta imzaları</strong> listesinde <strong>Şirket varsayılanı</strong>, <strong>Kuruluş imzaları</strong> ve <strong>Ekip imzaları</strong> bulunur. İstediğiniz grubun altında <strong>Bir imza ekle</strong>’yi seçin, adını verin ve kaydedin. Bir imzayı silmek, onu kullanan kişileri şirket varsayılanına döndürür."
+    ]
+  },
+  "mine": {
+    "title": "Kendi imzanızı seçin",
+    "steps": [
+      "<strong>Ayarlarınız</strong> › <strong>Profil</strong> sayfasını açın ve imza bölümünü bulun.",
+      "<strong>Bu ekip için imzam</strong> altında bir imza seçin. Şirket varsayılanının yanında başka imzalar varsa bu seçenek görünür.",
+      "<strong>Bilgileriniz</strong> alanlarını doldurun ve <strong>Ayrıntıları kaydet</strong>’e basın."
+    ],
+    "after": [
+      "E-posta yazarken <strong>Şirket imzası</strong> denetimi, o tek e-postada imzanın bulunup bulunmayacağına karar verir."
+    ]
+  },
+  "address": {
+    "title": "Tek bir adresin imzasını ayarlayın",
+    "text": [
+      "Adresin sayfasında <strong>Şirket imzasını kullan</strong> seçeneğini açın ya da kapatın. <strong>Şirket ayarını izle</strong> seçeneği şirketin tercihine geri döner.",
+      "<strong>Bir ajan kendiliğinden yanıt verdiğinde</strong> altında <strong>Bir kişi olarak imzala</strong>’yı seçin ve <strong>Kimin iletişim bilgileri</strong>’ni belirleyin. Ya da <strong>Ajan olarak imzala</strong>’yı seçip <strong>Ajanın adının altındaki satır</strong>’ı yazın."
+    ]
+  },
+  "good": {
+    "title": "Bilmeniz iyi olur",
+    "items": [
+      "Ekip adreslerini yalnızca kuruluş sahipleri ve yöneticileri ekleyebilir.",
+      "Ekip adresi, onu eklediğinizde seçili olan ekibe aittir. Diğer ekiplerde görünmez.",
+      "İmzada sonradan yapılan bir değişiklik, daha önce gönderilmiş postaları değiştirmez."
+    ]
+  }
+}

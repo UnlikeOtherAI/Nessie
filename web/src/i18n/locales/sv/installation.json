@@ -10,17 +10,22 @@
     "access": "UOA måste kunna hämta API:ets signerade konfiguration och publika nycklar via HTTPS från en publik adress. Om API:et bara har en privat adress, testa tjänsterna var för sig och berätta vad som hindrar inloggning."
   },
   "needs": {
-    "heading": "Kör Nessie på din egen maskin",
-    "intro": "För att ansluta en dator till ett befintligt team <computers>installerar du Nessie Computer</computers>. För att köra hela plattformen följer du stegen nedan.",
-    "open": "När tjänsterna är redo öppnar du <app>Nessie</app> på den här maskinen. Skapa det första ägarkontot med den privata konfigurationslänken från API:et. Exponera inte den här lokala installationen mot det publika internet.",
+    "heading": "Installera Nessie på din egen dator",
+    "intro": "Detta kör hela plattformen på en dator, för att du ska använda den på just den datorn. För att i stället ansluta en dator till ett befintligt team, <computers>installera Nessie Computer</computers>. Du behöver:",
+    "open": "Öppna <app>Nessie</app> på den här datorn. För att skapa det första kontot, öppna den engångslänk för installation som står i den privata loggen. Håll den här installationen borta från det publika internet. Loggen finns här:",
     "production": "Driftsätta på en server",
     "items": [
       "<strong>PostgreSQL med <code>pgvector</code>.</strong> Det är obligatoriskt och kan inte ersättas: migreringarna kör <code>CREATE EXTENSION vector</code> och skapar kolumner av typen <code>vector(1024)</code>. I produktion används <code>pgvector/pgvector:pg17</code>.",
-      "<strong>Node 22 och pnpm.</strong> Alla Dockerfiler i <code>infrastructure/docker/</code> bygger på <code>node:22-slim</code>, och paket­hanteraren är låst i rotens <code>package.json</code> (<code>pnpm@10.22.0</code>).",
+      "<strong>Node.js 22 eller 24 och pnpm.</strong> Varje Dockerfile i <code>infrastructure/docker/</code> bygger på <code>node:22-slim</code>, och repositoryt låser sin pakethanterare i rotens <code>package.json</code> (<code>pnpm@10.22.0</code>).",
       "<strong>En OpenAI-kompatibel modelländpunkt och en nyckel till den.</strong> Både agenter och inbäddningar använder den. Se ”Konfigurera inferens” nedan.",
       "<strong>S3-kompatibel objektlagring</strong> för alla driftsättningar utom den lokala utvecklingsmiljön. Uppladdningar till lokal disk nekas utanför läget <code>local</code>, och nekandet stoppar uppstarten i stället för att starta med begränsad funktionalitet. Se ”En dator eller ett hanterat moln”."
     ],
-    "tooling": "Docker och en omvänd proxy behövs för containerlösningen som beskrivs längre ned. En domän och TLS behövs för allt som kan nås från internet."
+    "tooling": "Docker och en omvänd proxy behövs för containerlösningen som beskrivs längre ned. En domän och TLS behövs för allt som kan nås från internet.",
+    "ports": "Portarna 5454 och 5455 måste vara lediga, eller ange <code>NESSIE_API_PORT</code> och <code>NESSIE_ADMIN_PORT</code> till två andra lediga portar och använd adressen som skriptet skriver ut. Kör det som en vanlig användare, inte som root, och alltid som samma användare. Använd en ny kopia av koden och en terminal som inte innehåller inloggningsuppgifter från en annan driftsättning. Du behöver varken ett GitHub-konto eller ett Remember-konto.",
+    "run": "Klona repositoryt och kör installationsskriptet. Det installerar de låsta paketen, bygger Nessie, startar PostgreSQL i Docker, förbereder databasen och startar appen. Lämna terminalen öppen:",
+    "ready": "Vänta på meddelandet att Nessie är redo. Kontrollera sedan från en andra terminal. En fungerande installation svarar med <code>\"ready\":true</code>. Detta kontrollerar Nessie och dess databas, inte någon modell eller annan tjänst du ansluter:",
+    "owner": "Skapa ägarkontot med din egen e-postadress och ett lösenord som du inte använder någon annanstans. Dela aldrig länken eller loggen. Om länken har gått ut, stoppa appen och starta den igen för att få en ny.",
+    "failed": "Om skriptet stannar innan Nessie är redo, läs samma logg."
   },
   "components": {
     "heading": "Komponenterna och hur de hänger ihop",
@@ -89,7 +94,8 @@
   "inference": {
     "heading": "Konfigurera inferens",
     "chat": "Chatt är OpenAI-kompatibel. <code>NESSIE_MODEL_BASE_URL</code> anger ändpunkten, <code>NESSIE_MODEL_API_KEY</code> är bearer-token och <code>NESSIE_MODEL_PROVIDER</code> anger adaptern. Nessie bygger in adaptrar för <code>openai</code>, <code>kimi</code> och <code>deepseek</code>; andra tjänster nås via den generiska OpenAI-kompatibla anslutningen. <code>NESSIE_MODEL_NAME</code> anger driftsättningens standardmodell, men en agents eget modellval har företräde.",
-    "embeddings": "<strong>Inbäddningar skickas separat</strong>, eftersom chattleverantören kanske inte erbjuder dem. DeepSeek har till exempel ingen ändpunkt för inbäddningar. Varje oinställt fält <code>NESSIE_EMBEDDING_*</code> ärver chattleverantören, så om inga anges skapas inbäddningarna via chattändpunkten. Om chattleverantören inte kan skapa inbäddningar anger du <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> och tjänstesegmentet om proxyn dirigerar efter tjänst. En felaktig konfiguration misslyckas tyst: minnesåterkallning och kunskapsbassökning går över till en lexikal kanal och fortsätter, samtidigt som <code>kb_search: query embedding failed</code> loggas."
+    "embeddings": "<strong>Inbäddningar skickas separat</strong>, eftersom chattleverantören kanske inte erbjuder dem. DeepSeek har till exempel ingen ändpunkt för inbäddningar. Varje oinställt fält <code>NESSIE_EMBEDDING_*</code> ärver chattleverantören, så om inga anges skapas inbäddningarna via chattändpunkten. Om chattleverantören inte kan skapa inbäddningar anger du <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> och tjänstesegmentet om proxyn dirigerar efter tjänst. En felaktig konfiguration misslyckas tyst: minnesåterkallning och kunskapsbassökning går över till en lexikal kanal och fortsätter, samtidigt som <code>kb_search: query embedding failed</code> loggas.",
+    "local": "En installation på en dator använder Ollama på samma dator om du inte anger dessa. Se <local>Ge agenter en modell</local>."
   },
   "signIn": {
     "mobileLaunch": "Om du behöver logga in igen öppnar appen inloggningsskärmen. Använd teamväljaren högst upp för att byta team i hela appen. Om du ändrar tema eller fokusläge på en enhet syns ändringen också på de andra enheter där du är inloggad.",
@@ -150,6 +156,52 @@
     "title": "Hitta teamet du blev inbjuden till",
     "text": [
       "Om du inte ser teamet efter inloggningen kontrollerar du att du använde det inbjudna kontot och öppnar den ursprungliga inbjudan igen. Om du fortfarande inte kommer in ber du personen som bjöd in dig kontrollera adressen och din teamåtkomst."
+    ]
+  },
+  "choose": {
+    "title": "Välj hur du kör Nessie",
+    "terms": [
+      {
+        "term": "Nessie Cloud",
+        "meaning": "Vi kör den och du loggar in från din webbläsare. Börja med <cloud>Kom igång med Nessie Cloud</cloud>."
+      },
+      {
+        "term": "En egen dator",
+        "meaning": "Hela plattformen på en Linux- eller macOS-dator, för användning på den datorn. Se <local>Installera Nessie på din egen dator</local>."
+      },
+      {
+        "term": "En server för ditt team",
+        "meaning": "Du kör den på din egen infrastruktur med single sign-on, en domän och objektlagring. Se <server>Driftsättning på en server</server>."
+      },
+      {
+        "term": "Anslut bara en dator",
+        "meaning": "Ditt team har redan Nessie och du vill att dess agenter ska arbeta på din dator. <computers>Installera Nessie Computer</computers>."
+      }
+    ],
+    "after": [
+      "Om du kör Nessie själv anger <licence>Nessie Source License</licence> villkoren: du får alla funktioner med valfritt antal personer och agenter, du betalar för din egen drift och för de tjänster du ansluter, och vissa organisationer behöver en betald licens."
+    ]
+  },
+  "localModel": {
+    "title": "Ge agenter en modell",
+    "text": [
+      "Nessie startar och du kan skapa ägarkontot utan en modell, men agenter behöver en för att kunna svara. Som standard använder en lokal installation <ollama>Ollama</ollama> på samma dator, på den här adressen:"
+    ],
+    "steps": [
+      "Installera och starta Ollama.",
+      "Hämta chattmodellen och inbäddningsmodellen i en annan terminal. Installationsskriptet laddar inte ner dem."
+    ],
+    "after": [
+      "För att använda en annan leverantör, ange <code>NESSIE_MODEL_PROVIDER</code>, <code>NESSIE_MODEL_BASE_URL</code>, <code>NESSIE_MODEL_NAME</code> och <code>NESSIE_MODEL_API_KEY</code> innan du startar Nessie. Inbäddningsmodellen måste returnera 1 024 tal. Se <inference>Konfigurera inferens</inference>."
+    ]
+  },
+  "localCare": {
+    "title": "Stoppa, starta om och säkerhetskopiera",
+    "text": [
+      "Tryck på Ctrl+C i den första terminalen för att stoppa Nessie. För att starta den igen, kör detta från kodkopian:"
+    ],
+    "after": [
+      "Innan du uppdaterar, säkerhetskopiera två saker tillsammans: databasen, som finns i sin egen Docker-volym, och hela mappen <code>~/.nessie/self-host</code>, som innehåller dina uppladdade filer och nycklarna som låser upp skyddad data. Förvara säkerhetskopiorna privat. Om du tar bort volymen eller tappar nycklarna kan datan kanske inte återskapas."
     ]
   }
 }

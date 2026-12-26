@@ -1,0 +1,194 @@
+{
+  "purpose": {
+    "title": "Čemu služi",
+    "text": [
+      "Glavna knjiga čuva knjige vašeg tima: kontni plan, dnevnike knjižene u njih i periode koje ste zatvorili. Izveštaji prikazuju vaš novac i računovodstveni položaj, a na kraju meseca možete preuzeti paket evidencije za svog računovođu.",
+      "Unosi o gotovini, fakture i računi dobavljača dospevaju u računovodstvene izveštaje tek kad ih proknjižite u glavnu knjigu."
+    ]
+  },
+  "where": {
+    "title": "Gde ga pronaći",
+    "items": [
+      "<strong>Admin</strong> › <strong>Podešavanja finansija</strong> › <strong>Podešavanje knjiga</strong>, za postavljanje knjiga i konta.",
+      "<strong>Finansije</strong> › <strong>Glavna knjiga</strong>, sa <strong>Kontni plan</strong>, <strong>Dnevnici i aktivnost</strong>, <strong>Pregled izvora</strong> i <strong>Zatvaranje perioda</strong>.",
+      "<strong>Finansije</strong> › <strong>Izveštaji</strong>, sa <strong>Izveštaji o gotovini</strong> i <strong>Računovodstveni izveštaji</strong>. Pregled Finansija ima i dugme <strong>Izveštaji</strong>.",
+      "<strong>Finansije</strong> › <strong>Kraj meseca</strong>.",
+      "<strong>Admin</strong> › <strong>Podešavanja finansija</strong> › <strong>Izveštavanje</strong>, za valutu izveštavanja i kurseve."
+    ],
+    "after": [
+      "Nessie aplikacije za iPhone, iPad i Android imaju sopstvene ekrane za glavnu knjigu, izvod i kraj meseca."
+    ]
+  },
+  "before": {
+    "title": "Pre nego što počnete",
+    "items": [
+      "Prihvatite uslove za Finansije i proverite svoj pristup na <finance>Finansije: počnite ovde</finance>. Šta možete da vidite i radite u glavnoj knjizi zavisi od vašeg pristupa Finansijama u izabranom timu.",
+      "Prvo evidentirajte novac: pogledajte <financeCash>knjigu gotovine</financeCash>, <financeInvoicing>fakturisanje</financeInvoicing> i <financeSuppliers>dobavljače i račune</financeSuppliers>."
+    ]
+  },
+  "setup": {
+    "title": "Podesite knjige",
+    "steps": [
+      "Otvorite <strong>Admin</strong> › <strong>Podešavanja finansija</strong> › <strong>Podešavanje knjiga</strong>.",
+      "Izaberite <strong>Valuta knjiga</strong> i <strong>Prvi datum knjiženja</strong>, pa izaberite <strong>Podesi knjige</strong>. Posle toga ne možete da promenite ni jedno ni drugo.",
+      "Dodajte konta, pa proknjižite početna stanja datirana na prvi datum knjiženja."
+    ]
+  },
+  "accounts": {
+    "title": "Napravite kontni plan",
+    "steps": [
+      "Otvorite <strong>Finansije</strong> › <strong>Glavna knjiga</strong> › <strong>Kontni plan</strong> i izaberite <strong>Dodaj konto</strong>.",
+      "Unesite <strong>Šifru konta</strong> i <strong>Naziv konta</strong>, pa izaberite <strong>Vrstu konta</strong>: <strong>Imovina</strong>, <strong>Obaveze</strong>, <strong>Kapital</strong>, <strong>Prihod</strong> ili <strong>Rashod</strong>.",
+      "Izaberite red konta da vidite dnevnike koji ga koriste."
+    ]
+  },
+  "journals": {
+    "title": "Proknjižite i stornirajte dnevnike",
+    "steps": [
+      "Otvorite <strong>Glavna knjiga</strong> › <strong>Dnevnici i aktivnost</strong> i izaberite <strong>Novi dnevnik</strong>. Potrebna su vam najmanje dva konta.",
+      "Izaberite <strong>Vrstu dnevnika</strong>: <strong>Početno stanje</strong>, <strong>Ručni dnevnik</strong>, <strong>Razgraničenje</strong> ili <strong>Korekcija</strong>. Početna stanja moraju biti datirana na prvi datum knjiženja.",
+      "Unesite <strong>Datum knjiženja</strong> i opis, pa popunite svaku stavku: konto, duguje ili potražuje i iznos. Za još stavki koristite <strong>Dodaj stavku</strong>. Zbirovi duguje i potražuje moraju se poklapati.",
+      "Izaberite <strong>Proknjiži dnevnik</strong>."
+    ],
+    "after": [
+      "Da ispravite proknjižen dnevnik, otvorite ga i izaberite <strong>Storniraj dnevnik</strong>. Navedite datum u otvorenom periodu i razlog. Storno proknjiži svaku stavku na suprotnoj strani, a originalni dnevnik ostaje u istoriji."
+    ]
+  },
+  "sources": {
+    "title": "Proknjižite sačuvane evidencije u glavnu knjigu",
+    "text": [
+      "Pregled izvora navodi finansijske evidencije koje ste sačuvali: <strong>Gotovinska transakcija</strong>, <strong>Izdata faktura ili knjižno odobrenje</strong>, <strong>Uplata klijenta</strong>, <strong>Povraćaj klijentu</strong>, <strong>Račun dobavljača</strong> i <strong>Korekcija računa dobavljača</strong>. Promenite <strong>Vrsta evidencije</strong> u filterima da vidite svaku vrstu."
+    ],
+    "steps": [
+      "Otvorite <strong>Glavna knjiga</strong> › <strong>Pregled izvora</strong>.",
+      "Na evidenciji označenoj sa <strong>Spremno za pregled</strong> izaberite <strong>Pregledaj za knjiženje</strong>.",
+      "Proverite opis, izaberite konto i stranu za svaku stavku i uskladite zbir duguje i potražuje sa iznosom evidencije.",
+      "Izaberite <strong>Proknjiži dnevnik</strong>."
+    ],
+    "after": [
+      "Evidencija u drugoj valuti prikazuje <strong>Potreban tačan kurs</strong> dok za njen datum ne sačuvate kurs u <strong>Podešavanja finansija</strong> › <strong>Izveštavanje</strong>.",
+      "Za unos gotovine, uplatu klijenta ili povraćaj Nessie može ponuditi odgovarajuće evidencije. Ako dve opisuju isti novac, izaberite podudaranje pod <strong>Ista uplata ili povraćaj</strong> da bi bilo proknjiženo samo jednom. Da proknjižite evidenciju posebno, izaberite <strong>Proknjiži ovu evidenciju posebno</strong> i navedite razlog.",
+      "Ako je datum evidencije u zatvorenom periodu, unesite datum knjiženja u otvorenom periodu i <strong>Razlog korekcije</strong>. Dnevnik zadržava originalni datum i razlog.",
+      "Izmene glavne knjige koje predloži agent ili povezani program čekaju pod <strong>Odobrenja knjiga</strong>. Pogledajte <financeAgents>Xero, CFO agenta i odobrenja finansija</financeAgents>."
+    ]
+  },
+  "close": {
+    "title": "Zatvorite računovodstveni period",
+    "text": [
+      "Zatvaranje trajno zaključava izabrani datum i sve ranije datume. Pre toga pregledajte izveštaje i neproknjižene evidencije."
+    ],
+    "steps": [
+      "Otvorite <strong>Glavna knjiga</strong> › <strong>Zatvaranje perioda</strong>.",
+      "Unesite <strong>Zatvori zaključno sa (uključujući)</strong>. Nessie prikazuje koliko izvornih evidencija do tog datuma još nije proknjiženo.",
+      "Izaberite <strong>Pregled izvora</strong> da ih proverite. Ako ih ima i zatvarate ipak, potvrdite polje sa tekstom <strong>Pregledao/la sam neproknjižene izvorne evidencije za ovo zatvaranje.</strong>",
+      "Unesite razlog i izaberite <strong>Zatvori period</strong>."
+    ],
+    "after": [
+      "Evidenciju koju kasnije pronađete proknjižite sa datumom u otvorenom periodu, kao korekciju."
+    ]
+  },
+  "cashReports": {
+    "title": "Pregledajte stanja gotovine i tok gotovine",
+    "steps": [
+      "Otvorite <strong>Finansije</strong> › <strong>Izveštaji</strong> › <strong>Izveštaji o gotovini</strong>.",
+      "U filterima podesite <strong>Od</strong> i <strong>Do</strong>, izaberite valutu izveštavanja ako želite preračunate zbirove i izaberite <strong>Primeni period</strong>.",
+      "Proverite stanja do krajnjeg datuma, uključujući arhivirane račune.",
+      "Izaberite valutu pod <strong>Tok gotovine</strong> da filtrirate <strong>Izvorne unose</strong>, pa otvorite unos da vidite njegovu evidenciju."
+    ],
+    "after": [
+      "<strong>Tok gotovine</strong> prikazuje primljeno, plaćeno i neto kretanje u svakoj originalnoj valuti. Prenosi se pojavljuju u izvornim unosima i ne ulaze u zbirove toka gotovine. Ispravke se računaju na datum ispravke.",
+      "Preračunati zbirovi koriste kurs sačuvan za datum knjiženja svakog unosa i kažu koliko je unosa izostavljeno. Dugme <strong>Podešavanja</strong> pored te poruke otvara <strong>Podešavanja finansija</strong> › <strong>Izveštavanje</strong>, gde možete dodati nedostajuće kurseve."
+    ]
+  },
+  "statements": {
+    "title": "Čitajte računovodstvene izveštaje",
+    "steps": [
+      "Otvorite <strong>Finansije</strong> › <strong>Izveštaji</strong> › <strong>Računovodstveni izveštaji</strong> i podesite period u filterima.",
+      "Izaberite <strong>Bruto bilans</strong>, <strong>Bilans uspeha</strong> ili <strong>Bilans stanja</strong>.",
+      "Otvorite red konta da vidite njegova knjiženja, pa otvorite knjiženje da vidite dnevnik. Izaberite <strong>Nazad na izveštaje</strong> da se vratite.",
+      "Izaberite <strong>Zadrži ovu verziju u linku</strong> da fiksirate datume i poziciju dnevnika, tako da kasnija knjiženja ne menjaju brojke na tom linku.",
+      "Preuzmite verziju sa ekrana kao <strong>CSV</strong> ili <strong>JSON</strong>."
+    ],
+    "after": [
+      "Izveštaji obuhvataju samo proknjižene dnevnike, do prikazane pozicije dnevnika. <strong>Pregledaj izvorne evidencije</strong> vodi vas na evidencije za iste datume."
+    ]
+  },
+  "monthEnd": {
+    "title": "Zatvorite mesec i pošaljite računovođi evidencije",
+    "steps": [
+      "Otvorite <strong>Finansije</strong> › <strong>Kraj meseca</strong> i izaberite <strong>Mesec</strong>. Na početku je izabran prošli mesec.",
+      "Proverite stavke: <strong>Priznanice koje čekaju unos</strong>, <strong>Nepovezane stavke sa banke</strong> i <strong>Neproknjiženi izvori do kraja meseca</strong>. Izaberite red da otvorite ono što je ostalo.",
+      "Izaberite <strong>Zatvaranje perioda</strong> ako želite da zaključate mesec u glavnoj knjizi.",
+      "Da uključite potvrdu o prijavi ili drugi dokaz, priložite ga uz tiket u ovom timu, izaberite <strong>Poveži dokaz o prijavi iz tiketa</strong> i izaberite fajl.",
+      "Ako se pod <strong>Paket za</strong> pojavi izbor države, izaberite državu ili <strong>Interni pregled</strong>. Paketi za države pokrivaju mesece u 2026. godini.",
+      "Ako možda izvozite platni spisak, označite <strong>Uključi finalizovane plate</strong> da bude u istom ZIP-u.",
+      "Izaberite <strong>Preuzmi mesečni ZIP</strong>."
+    ],
+    "after": [
+      "Pre deljenja otvorite <code>manifest.json</code> u ZIP-u. Tu su navedeni sadržaj i poznati nedostaci, na primer nedostajuće vrednosti ili originalni fajlovi. Veliki paket stiže kao numerisani fajlovi sa indeksom: držite ih u jednoj fascikli i otvorite fajl .001 u 7-Zip-u.",
+      "Paket sadrži radne papire iz evidencija ovog tima. Vaš računovođa podnosi potrebne prijave odvojeno, a Nessie ništa ne podnosi. Ovlašćeni zaposleni zaduženi za plate mogu sami preuzeti radne papire za plate: pogledajte <financePayroll>Plate</financePayroll>."
+    ]
+  },
+  "export": {
+    "title": "Zamrznite izvoz gotovine za računovođu",
+    "steps": [
+      "U <strong>Finansije</strong> › <strong>Izveštaji</strong> › <strong>Izveštaji o gotovini</strong> primenite period.",
+      "Pod <strong>Izvoz za računovođu</strong> izaberite <strong>Zaključaj izvoz</strong>.",
+      "Izaberite <strong>CSV</strong> ili <strong>JSON</strong> pored sačuvanog vremena. Da kasnije preuzmete iste podatke, primenite isti period i koristite sačuvani izvoz."
+    ],
+    "after": [
+      "Zaključan izvoz čuva početna i krajnja stanja, unose gotovine, kurseve, detalje izvoda sa banke i veze sa originalima. Potraživanja i računi dobavljača do krajnjeg datuma su uključeni kad ih možete čitati, a fajl navodi svaki odeljak koji je izostavio. Da preuzmete izvoz koji sadrži potraživanja, potreban vam je pristup njima.",
+      "Tim koji je evidentirao potraživanja može zaključati izvoz pre dodavanja računa gotovine, ako smete da pregledate i kreirate evidencije gotovine i čitate potraživanja."
+    ]
+  },
+  "reporting": {
+    "title": "Podesite postavke izveštavanja i kurseve",
+    "steps": [
+      "Otvorite <strong>Admin</strong> › <strong>Podešavanja finansija</strong> › <strong>Izveštavanje</strong>.",
+      "Izaberite <strong>Valuta izveštavanja</strong>, <strong>Vremenska zona izveštavanja</strong> i mesec i dan kad počinje vaša finansijska godina, pa izaberite <strong>Sačuvaj podešavanja izveštavanja</strong>.",
+      "Da sačuvate kurs za preračunavanje, izaberite <strong>Dodaj kurs</strong>. Unesite dve valute, datum kursa, kurs i njegov izvor, pa izaberite <strong>Sačuvaj kurs</strong>.",
+      "Da zamenite sačuvani kurs, otvorite ga i izaberite <strong>Ispravi kurs</strong>. Ranije verzije ostaju u istoriji.",
+      "Koristite <strong>Pregledaj konverziju</strong> da proverite par valuta, datum i iznos."
+    ],
+    "after": [
+      "Nessie preračunava samo kad sačuvani kurs odgovara smeru i tačnom datumu. Originalni iznos i valuta ostaju kakvi su evidentirani. Finansijska godina ne može početi 29. februara."
+    ]
+  },
+  "words": {
+    "title": "Šta znače reči",
+    "terms": [
+      {
+        "term": "U knjigama",
+        "meaning": "Evidencija ima dnevnik u glavnoj knjizi."
+      },
+      {
+        "term": "Spremno za pregled",
+        "meaning": "Evidencija je sačuvana i čeka da je proknjižite."
+      },
+      {
+        "term": "Potreban tačan kurs",
+        "meaning": "Nijedan sačuvani kurs ne odgovara valuti i datumu evidencije."
+      },
+      {
+        "term": "Pre datuma otvaranja",
+        "meaning": "Evidencija je datirana pre vašeg prvog datuma knjiženja."
+      },
+      {
+        "term": "U zatvorenom periodu",
+        "meaning": "Datum evidencije je zaključan, pa se knjiži kao korekcija."
+      },
+      {
+        "term": "Proknjiženo posle ovog izveštaja",
+        "meaning": "Dnevnik je proknjižen posle verzije izveštaja koju čitate."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobro je znati",
+    "items": [
+      "Knjige pripadaju izabranom timu. Ništa se ne deli sa drugim timom.",
+      "Izveštaji o gotovini se prave od unosa gotovine, a računovodstveni izveštaji od proknjiženih dnevnika, zato se njihove brojke mogu razlikovati.",
+      "Izveštaji o gotovini nisu obračun zakonske dobiti ni poreske obaveze."
+    ]
+  }
+}

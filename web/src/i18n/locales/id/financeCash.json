@@ -1,0 +1,219 @@
+{
+  "purpose": {
+    "title": "Catat uang dan simpan kwitansi",
+    "text": [
+      "Buku kas menyimpan akun tim Anda, uang yang tercatat masuk dan keluar darinya, serta kwitansi di balik setiap pengeluaran. Buku kas memberi Anda saldo yang dapat Anda periksa terhadap bank."
+    ]
+  },
+  "where": {
+    "title": "Di mana menemukannya",
+    "text": [
+      "Buka <strong>Keuangan</strong>, lalu di bawah <strong>Uang masuk dan keluar</strong>:"
+    ],
+    "items": [
+      "<strong>Akun</strong> untuk akun dan saldo.",
+      "<strong>Transaksi</strong> untuk uang masuk, keluar, dan antar akun. Tombolnya <strong>Templat transaksi</strong> dan <strong>Entri terjadwal</strong> membuka daftar tersebut.",
+      "<strong>Kwitansi</strong> untuk kwitansi.",
+      "<strong>Gaji dan pengeluaran saya</strong> untuk menyerahkan kwitansi milik Anda sendiri."
+    ]
+  },
+  "before": {
+    "title": "Sebelum Anda mulai",
+    "text": [
+      "Terima syarat Keuangan dan miliki peran buku kas: lihat <finance>Keuangan</finance>. Pembaca hanya dapat melihat; bookkeeper dapat mencatat dan mengubah.",
+      "Jika tim Anda memiliki lebih dari satu usaha, buku kas menampilkan usaha utama."
+    ]
+  },
+  "accounts": {
+    "title": "Tambah dan kelola akun",
+    "steps": [
+      "Buka <strong>Keuangan</strong> › <strong>Akun</strong> lalu pilih <strong>Tambah akun</strong>.",
+      "Isi <strong>Nama</strong>, <strong>Mata uang</strong>, <strong>Tanggal</strong>, dan <strong>Saldo awal</strong>. Mata uang tidak dapat diubah nanti.",
+      "Pilih <strong>Tambah akun</strong>. Akun muncul beserta saldonya.",
+      "Buka akun untuk melihat <strong>Status</strong>, <strong>Saldo awal</strong>, <strong>Saldo</strong>, dan transaksinya. Untuk melihat saldo pada hari sebelumnya, atur <strong>Sampai</strong> di filter lalu terapkan. Saldo itu ditampilkan sebagai <strong>Saldo sampai tanggal yang dipilih</strong>.",
+      "Pilih <strong>Kelola akun</strong> untuk <strong>Ganti nama akun</strong>, <strong>Arsipkan akun</strong>, atau <strong>Aktifkan kembali akun</strong>. Akhiri jadwal akun yang akan datang sebelum mengarsipkannya."
+    ],
+    "after": [
+      "Akun yang diarsipkan tetap menyimpan riwayat dan saldonya. Aktifkan kembali untuk mencatat lagi di akun itu."
+    ]
+  },
+  "record": {
+    "title": "Catat uang masuk, keluar, atau antar akun",
+    "text": [
+      "Transaksi mencatat uang yang sudah berpindah."
+    ],
+    "steps": [
+      "Buka <strong>Keuangan</strong> › <strong>Transaksi</strong> lalu pilih <strong>Catat transaksi</strong>. Anda juga dapat memulai dari sebuah akun.",
+      "Pilih <strong>Akun</strong> dan isi <strong>Tanggal</strong>, <strong>Deskripsi</strong>, dan <strong>Jumlah</strong>. Gunakan jumlah positif untuk uang masuk dan jumlah negatif untuk uang keluar.",
+      "Jika perlu, pilih <strong>Pemasok</strong> atau <strong>Kwitansi pengeluaran</strong>.",
+      "Pilih <strong>Catat transaksi</strong>. Keuangan mengonfirmasi bahwa transaksi tersimpan di buku kas tim."
+    ],
+    "after": [
+      "Untuk uang yang dipindahkan antar akun Anda sendiri, pilih <strong>Catat transfer</strong>. Pilih <strong>Akun</strong> dan <strong>Rekening tujuan</strong>, lalu isi <strong>Tanggal</strong>, <strong>Deskripsi</strong>, dan <strong>Jumlah</strong>. Jika mata uangnya berbeda, isi juga <strong>Jumlah diterima</strong>. <strong>Biaya transfer</strong> opsional dicatat terpisah sebagai pengeluaran. Transfer hanya mencatat perpindahannya; lakukan transfernya di bank Anda."
+    ]
+  },
+  "reverse": {
+    "title": "Perbaiki transaksi",
+    "steps": [
+      "Buka entri dari <strong>Transaksi</strong> atau dari akunnya.",
+      "Pilih <strong>Balik transaksi</strong> atau <strong>Balik transfer</strong>.",
+      "Isi <strong>Tanggal</strong> dan <strong>Alasan pembalikan</strong> lalu konfirmasi. Keuangan menambahkan entri kebalikannya dan tetap menyimpan yang asli."
+    ],
+    "after": [
+      "Membalik transfer menghapus pengaruhnya pada kedua akun dan biaya apa pun yang tercatat.",
+      "Hapus dulu pencocokan rekening koran bank, dengan memeriksa kedua akun untuk transfer. Pada periode yang sudah ditutup, buka kembali rekening korannya terlebih dahulu. Jika entri berasal dari kwitansi, buka kwitansi itu dan batalkan saja."
+    ]
+  },
+  "categories": {
+    "title": "Beri kategori dan tag pada transaksi",
+    "text": [
+      "Kategori menjelaskan untuk apa uang itu. Tag menambahkan label Anda sendiri."
+    ],
+    "steps": [
+      "Buka <strong>Admin</strong> › <strong>Pengaturan keuangan</strong> › <strong>Kategori dan tag</strong>. Pilih <strong>Tambah kategori</strong> lalu isi <strong>Nama</strong> dan <strong>Jenis</strong> (<strong>Beban</strong>, <strong>Pendapatan</strong>, atau <strong>Biaya transfer</strong>), atau pilih <strong>Tambah tag</strong>.",
+      "Buka sebuah transaksi lalu, di bawah <strong>Kategori dan tag</strong>, pilih <strong>Ubah kategori dan tag</strong>.",
+      "Pilih kategori lalu tambahkan tag apa pun. Untuk membagi jumlah di antara beberapa kategori, pilih <strong>Tambah pemisahan</strong>. Bagiannya memiliki tanda yang sama dan jumlahnya sama dengan jumlah transaksi dalam mata uangnya.",
+      "Pilih <strong>Simpan klasifikasi</strong>. <strong>Riwayat klasifikasi</strong> menampilkan nilai sebelumnya, dan siapa yang mengubahnya jika namanya tersedia."
+    ],
+    "after": [
+      "Transfer antar akun Anda sendiri dapat diberi tag tetapi tidak dapat dikategorikan.",
+      "Di pengaturan, Anda dapat <strong>Ganti nama</strong>, <strong>Arsipkan</strong>, atau <strong>Pulihkan</strong> kategori atau tag. Yang diarsipkan tetap ada di transaksi lama tetapi tidak dapat ditetapkan lagi. Pilih sebuah nama untuk melihat transaksi yang cocok."
+    ]
+  },
+  "templates": {
+    "title": "Gunakan ulang transaksi dengan templat",
+    "steps": [
+      "Buka <strong>Keuangan</strong> › <strong>Transaksi</strong>, pilih <strong>Templat transaksi</strong>, lalu <strong>Templat baru</strong>.",
+      "Pilih <strong>Jenis transaksi</strong>: <strong>Pendapatan</strong>, <strong>Beban</strong>, atau <strong>Transfer</strong>. Masukkan <strong>Nama</strong>, <strong>Akun</strong>, dan nilai default yang ingin Anda gunakan ulang. Transfer juga memiliki <strong>Rekening tujuan</strong>.",
+      "Simpan. Templat itu muncul dalam daftar.",
+      "Buka templat lalu pilih <strong>Gunakan templat</strong>. Entri baru terbuka dengan nilai tersebut. Periksa tanggal dan jumlahnya, lalu catat."
+    ],
+    "after": [
+      "Buka templat lalu pilih <strong>Ubah templat</strong> untuk mengubahnya, atau <strong>Arsipkan templat</strong> untuk menghapusnya dari daftar. Transaksi yang sudah dicatat tetap ada."
+    ]
+  },
+  "schedules": {
+    "title": "Jadwalkan entri yang berulang",
+    "text": [
+      "Jadwal mengingatkan Anda kapan sebuah entri jatuh tempo. Tidak ada yang dicatat sampai Anda mengonfirmasinya."
+    ],
+    "steps": [
+      "Buka <strong>Keuangan</strong> › <strong>Transaksi</strong>, pilih <strong>Entri terjadwal</strong>, lalu <strong>Jadwal baru</strong>.",
+      "Pilih <strong>Jenis transaksi terjadwal</strong> (<strong>Entri</strong> atau <strong>Transfer</strong>), <strong>Akun</strong>, <strong>Deskripsi</strong>, dan <strong>Jumlah</strong>. Untuk entri, jumlah negatif berarti uang keluar.",
+      "Atur <strong>Tanggal</strong> pertama, <strong>Frekuensi</strong> (<strong>Hari</strong>, <strong>Minggu</strong>, <strong>Bulan</strong>, atau <strong>Tahun</strong>), dan <strong>Ulangi setiap</strong>.",
+      "Di bawah <strong>Berakhir</strong>, pilih <strong>Tanpa tanggal akhir</strong>, <strong>Pada tanggal akhir</strong>, atau <strong>Setelah sejumlah kejadian</strong>.",
+      "Periksa <strong>Kejadian berikutnya</strong> lalu simpan.",
+      "Ketika sebuah entri jatuh tempo, buka jadwalnya lalu pilih <strong>Catat entri</strong>, dan konfirmasi deskripsi serta jumlahnya. Atau pilih <strong>Lewati entri</strong>."
+    ],
+    "after": [
+      "Untuk jadwal bulanan dan tahunan, <strong>Jika tanggal tidak ada</strong> menawarkan <strong>Gunakan hari terakhir bulan</strong> atau <strong>Lewati bulan itu</strong>. <strong>Zona waktu</strong> dimulai dengan UTC; masukkan zona Anda sendiri, misalnya Europe/London.",
+      "Anda dapat memilih <strong>Ubah jadwal</strong> untuk mengubah tanggal yang akan datang, <strong>Jeda jadwal</strong>, <strong>Lanjutkan jadwal</strong>, atau <strong>Batalkan jadwal</strong>. Saat Anda melanjutkan, pilih <strong>Simpan tanggal yang terlewat untuk ditinjau</strong> atau <strong>Lewati tanggal sebelumnya</strong>. <strong>Riwayat kejadian</strong> menampilkan apa yang terjadi pada setiap tanggal."
+    ]
+  },
+  "receipts": {
+    "title": "Arsipkan kwitansi dan catat pengeluaran",
+    "steps": [
+      "Buka <strong>Keuangan</strong> › <strong>Kwitansi</strong> lalu pilih <strong>Tambah kwitansi</strong>.",
+      "Lampirkan <strong>File asli</strong> dengan <strong>Pilih file</strong>: XML, PDF, JPEG, atau PNG, hingga 10 MiB. Di ponsel, Anda dapat memakai <strong>Ambil foto kwitansi</strong>. Periksa bahwa tanggal dan totalnya terbaca jelas.",
+      "Jika perlu, pilih <strong>Baca detail kwitansi</strong> untuk mengisi nama pedagang, tanggal, mata uang, total, dan PPN yang tercetak. Fitur ini memakai model tim Anda, mungkin dikenai biaya, dan tidak berfungsi untuk XML. Periksa setiap nilai.",
+      "Isi <strong>Deskripsi</strong>, <strong>Tanggal</strong>, <strong>Mata uang</strong>, dan <strong>Jumlah</strong> yang tertera di kwitansi, ditambah <strong>Pemasok tersimpan</strong> dan detail lain jika ada, lalu simpan. Jika berkas sudah diarsipkan, pilih <strong>Buka kwitansi yang sudah disimpan</strong>.",
+      "Buka kwitansi yang sudah disimpan lalu pilih <strong>Catat pengeluaran</strong>. Pilih <strong>Akun</strong> dengan mata uang kwitansi dan <strong>Tanggal pembayaran</strong>. Pengeluaran dicatat dan kwitansi berpindah ke <strong>Tercatat</strong>."
+    ],
+    "after": [
+      "Tab <strong>Menunggu entri</strong>, <strong>Tercatat</strong>, <strong>Dibatalkan</strong>, dan <strong>Semua entri</strong> menyaring daftar. Pilih berkas asli untuk melihat atau mengunduhnya. <strong>Ubah kwitansi</strong> mengubah kwitansi yang belum dicatat.",
+      "Untuk membatalkan kwitansi, hapus pencocokan bank apa pun, buka kwitansinya, lalu pilih <strong>Batalkan kwitansi</strong>. Isi <strong>Alasan</strong>, dan <strong>Tanggal koreksi</strong> jika pengeluaran sudah dicatat. Yang asli tetap ada di <strong>Riwayat kwitansi</strong>. Pembatalan memerlukan izin tersendiri.",
+      "Kwitansi yang dilampirkan ke tagihan pemasok ditangani dari tagihan itu. Lihat <financeSuppliers>Pemasok dan tagihan</financeSuppliers>."
+    ]
+  },
+  "lines": {
+    "title": "Rinci sebuah kwitansi",
+    "steps": [
+      "Buka kwitansi yang belum dicatat lalu buka <strong>Rincian baris</strong>.",
+      "Pilih <strong>Tambah baris kwitansi</strong> atau <strong>Ubah baris</strong>.",
+      "Untuk setiap baris, isi jumlah dan harga satuan, pilih apakah <strong>Harga di kwitansi</strong> adalah <strong>Sebelum PPN</strong> atau <strong>Termasuk PPN</strong>, lalu atur <strong>Perlakuan pajak</strong> dan <strong>Tarif pajak (%)</strong>.",
+      "Simpan. Baris-baris harus berjumlah sama dengan jumlah kwitansi sebelum Anda dapat mencatat atau menautkan pengeluaran."
+    ]
+  },
+  "suggest": {
+    "title": "Pilih kategori pengeluaran",
+    "steps": [
+      "Di kwitansi, buka <strong>Kategori pengeluaran</strong>.",
+      "Pilih <strong>Sarankan kategori</strong> untuk meminta model tim Anda, lalu terima saran setelah memeriksanya dengan dokumen asli. Atau pilih <strong>Pilih kategori</strong> lalu <strong>Simpan kategori</strong>."
+    ],
+    "after": [
+      "Kategori diterapkan ke pengeluaran ketika Anda mencatat atau menautkannya. Tambahkan kategori terlebih dahulu di <strong>Admin</strong> › <strong>Pengaturan keuangan</strong> › <strong>Kategori dan tag</strong>. Jika berkas tidak dapat dibaca atau tidak ada model yang tersedia, pilih kategorinya sendiri."
+    ]
+  },
+  "matching": {
+    "title": "Tautkan kwitansi ke pengeluaran yang sudah dicatat",
+    "steps": [
+      "Buka kwitansi yang belum dicatat lalu pilih <strong>Cari pengeluaran yang sudah ada</strong>. Atau buka pengeluaran keluar di <strong>Transaksi</strong> lalu pilih <strong>Cari kwitansi</strong>.",
+      "Pilih catatan yang cocok lalu pilih <strong>Tautkan kwitansi</strong>. Jumlah dan mata uangnya harus sama, dan jika keduanya menyebut pemasok, pemasoknya harus sama."
+    ],
+    "after": [
+      "Baris kwitansi harus berjumlah sama, dan periode kas harus terbuka. Menautkan tidak mengubah saldo atau pencocokan bank, dan yang asli tetap ada di kwitansi.",
+      "Untuk membatalkannya, buka kwitansi, pilih <strong>Lepas tautan kwitansi</strong>, dan isi <strong>Alasan</strong>. Untuk periode yang sudah ditutup, buka kembali rekening korannya terlebih dahulu di <strong>Rekonsiliasi bank</strong>."
+    ]
+  },
+  "employee": {
+    "title": "Serahkan kwitansi milik Anda sendiri",
+    "text": [
+      "Siapa pun yang memiliki akses ke <strong>Gaji dan pengeluaran saya</strong> dapat mengirim kwitansi ke pembukuan."
+    ],
+    "steps": [
+      "Buka <strong>Keuangan</strong> › <strong>Gaji dan pengeluaran saya</strong> lalu, di <strong>Kwitansi</strong>, pilih <strong>Tambah kwitansi</strong>.",
+      "Lampirkan berkas dan isi detailnya. Di bawah <strong>Siapa yang membayar?</strong> pilih <strong>Saya membayar sendiri</strong> atau <strong>Perusahaan (kartu atau rekening)</strong>.",
+      "Pilih <strong>Kirim ke pembukuan</strong>. Kwitansi menampilkan <strong>Dikirim ke pembukuan</strong>, lalu <strong>Diterima</strong> atau <strong>Dikembalikan kepada Anda</strong>.",
+      "Jika dikembalikan, perbaiki lalu pilih <strong>Kirim ke pembukuan</strong> lagi. <strong>Pengiriman sebelumnya</strong> menampilkan detail sebelumnya dan alasannya. Berkas asli tetap terlampir."
+    ],
+    "after": [
+      "Jika Keuangan tidak dapat memastikan bahwa kwitansi Anda tersimpan, pilih <strong>Periksa</strong> sebelum mengirimnya lagi.",
+      "Bookkeeper membuka <strong>Keuangan</strong> › <strong>Kwitansi</strong> › <strong>Kwitansi untuk diperiksa</strong>, lalu memilih <strong>Terima kwitansi</strong> atau <strong>Kembalikan untuk diperbaiki</strong> dan menulis <strong>Apa yang perlu diperbaiki?</strong> Kwitansi yang diterima muncul di <strong>Kwitansi</strong>; <strong>Buka kwitansi</strong> membukanya.",
+      "Untuk slip gaji, lihat <financePayroll>Penggajian</financePayroll>."
+    ]
+  },
+  "lookup": {
+    "title": "Periksa apakah penyimpanan yang belum dikonfirmasi berhasil",
+    "steps": [
+      "Buka <strong>Keuangan</strong> › <strong>Akhir bulan</strong> lalu pilih <strong>Cari operasi Keuangan</strong>.",
+      "Masukkan <strong>Kunci operasi</strong>, atau pilih salah satu kunci penyimpanan yang belum dikonfirmasi dalam daftar.",
+      "Pilih <strong>Cari catatan</strong>. Keuangan menampilkan kapan operasi itu dicatat, dengan <strong>Buka catatan</strong>, atau memberi tahu bahwa operasinya tidak tersedia."
+    ],
+    "after": [
+      "Tombol ini hanya muncul jika Anda memiliki izin pemulihan operasi tim. Anda juga memerlukan izin untuk melihat catatannya."
+    ]
+  },
+  "words": {
+    "title": "Arti kata-katanya",
+    "terms": [
+      {
+        "term": "Dicocokkan",
+        "meaning": "Entri ini terkait dengan satu baris pada rekening koran bank."
+      },
+      {
+        "term": "Belum dicocokkan",
+        "meaning": "Entri ini belum terkait dengan baris rekening koran bank."
+      },
+      {
+        "term": "Menunggu entri",
+        "meaning": "Kwitansi yang sudah diarsipkan tetapi belum ada pengeluaran yang dicatat atau ditautkan."
+      },
+      {
+        "term": "Dibatalkan",
+        "meaning": "Kwitansi yang dibatalkan. Tetap ada dalam catatan."
+      },
+      {
+        "term": "Jatuh tempo",
+        "meaning": "Entri terjadwal yang menunggu Anda untuk mencatat atau melewatinya."
+      }
+    ]
+  },
+  "good": {
+    "title": "Perlu diketahui",
+    "items": [
+      "Admin dapat memberikan akses terpisah untuk menambah dan mengubah kwitansi, mencatat pengeluaran, dan membatalkan kwitansi.",
+      "Ketika program atau agen meminta mengubah buku kas, seseorang menyetujuinya: lihat <financeAgents>Xero, agen, dan persetujuan</financeAgents>.",
+      "Untuk memeriksa buku terhadap bank Anda, lihat <financeBank>Bank dan rekonsiliasi</financeBank>."
+    ]
+  }
+}

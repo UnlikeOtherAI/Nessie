@@ -3,7 +3,7 @@
     "title": "Siapa yang dapat melihat penagihan",
     "text": [
       "Buka <strong>Admin</strong> → <strong>Kredit dan penagihan</strong>, atau ikuti tautan penagihan dalam peringatan atau pemberitahuan akses.",
-      "Pemilik dan admin organisasi dapat melihat tagihan, kredit, langganan, dan riwayat pembayaran untuk semua tim dalam organisasi. Jika Anda hanya mengelola sebuah tim, beralih ke tim tersebut lalu buka <strong>Kredit dan penagihan</strong> untuk melihat <strong>Penggunaan tim</strong>. Hanya manajer penagihan organisasi yang dapat melihat saldo bersama atau melakukan pembayaran."
+      "Pemilik dan admin organisasi dapat melihat tagihan, kredit, langganan, dan riwayat pembayaran untuk semua tim dalam organisasi. Jika Anda hanya mengelola satu tim, pindah ke tim itu dan buka <strong>Kredit dan penagihan</strong> untuk melihat <strong>Penggunaan tim</strong>-nya. Pemilik dan admin organisasi adalah pengelola penagihan organisasi: hanya mereka yang dapat melihat saldo bersama atau melakukan pembayaran."
     ]
   },
   "setup": {
@@ -17,11 +17,24 @@
       "Jika Anda menggunakan versi Nessie dari App Store, buka tim Anda di browser web untuk melakukan pembayaran."
     ]
   },
+  "trial": {
+    "title": "Gunakan uji coba gratis",
+    "text": [
+      "Organisasi baru dimulai dengan uji coba gratis untuk orang yang membuatnya. Uji coba hanya mencakup kursinya: pekerjaan berbayar seperti AI dan peramban cloud tetap memerlukan kredit.",
+      "Pengingat di <strong>Peringatan</strong> menyebutkan hari berakhirnya uji coba dan menawarkan <strong>Menyiapkan penagihan</strong>. Hanya orang yang mengelola penagihan yang melihatnya. Mereka dapat menutupnya, dan pengingat itu muncul lagi keesokan harinya."
+    ],
+    "items": [
+      "Mengundang siapa pun selama uji coba mengakhiri masa gratis. Sebelum undangan berfungsi, pembayaran diperlukan untuk setiap kursi yang ada dan kursi baru. Anda diminta saat mengirim undangan, bukan saat undangan diterima.",
+      "Ketika uji coba berakhir tanpa pembayaran, pemberitahuan menggantikan halaman tim Anda. Pengelola penagihan dapat menyiapkan penagihan dari sana; semua orang lain diminta menanyakan pemilik atau admin organisasi. Pekerjaan tim disimpan.",
+      "Hari gratis tidak ditagihkan kemudian."
+    ]
+  },
   "seats": {
     "title": "Kursi dan undangan",
     "text": [
       "Persyaratan kursi bergantung pada paket Anda. Pada paket dengan jumlah kursi tetap, sebuah undangan mungkin memerlukan kursi yang tersedia. Jika Nessie mengatakan tidak ada, batalkan undangan yang tidak digunakan atau hubungi dukungan untuk mendapatkan lebih banyak kursi.",
-      "Jika pengiriman atau pengiriman ulang memerlukan pembayaran, ikuti langkah berikutnya yang ditampilkan dalam undangan. Pemilik atau admin organisasi dapat membuka <strong>Kredit dan penagihan</strong>, menyelesaikan pembayaran, lalu kembali dan mengirim undangan lagi."
+      "Jika pengiriman atau pengiriman ulang memerlukan pembayaran, ikuti langkah berikutnya yang ditampilkan dalam undangan. Pemilik atau admin organisasi dapat membuka <strong>Kredit dan penagihan</strong>, menyelesaikan pembayaran, lalu kembali dan mengirim undangan lagi.",
+      "Apakah Anda memilih jumlah kursi bergantung pada paket. <strong>Kursi untuk dibeli</strong> hanya muncul untuk paket dengan kursi tetap. Siklus penagihan menyebut kursi sebagai <strong>Kursi tetap</strong> atau <strong>Kursi otomatis</strong> dan menampilkan berapa banyak yang berlaku selama setiap bagian bulan. <guests>Tamu</guests> memakai kursi berbayar, seperti anggota lainnya."
     ]
   },
   "credits": {
@@ -31,11 +44,36 @@
       "Saat kredit habis, pekerjaan yang memerlukan kredit dijeda. Gunakan <strong>Minta kredit</strong> jika tersedia untuk memberi tahu manajer penagihan, atau hubungi admin tim Anda. Setelah kredit tersedia, coba kembali tindakan tersebut sendiri."
     ]
   },
+  "usage": {
+    "title": "Lihat apa yang sudah ditagihkan dan dipakai",
+    "text": [
+      "<strong>Kredit dan penagihan</strong> menampilkan hal yang berbeda bagi orang yang mengelola penagihan organisasi dan bagi admin tim."
+    ],
+    "items": [
+      "Pemilik dan admin organisasi melihat <strong>Tagihan sejauh ini</strong> beserta barisnya, dan <strong>Saldo kredit</strong> dengan jumlah apa pun yang dicadangkan untuk pekerjaan yang masih berjalan. Setiap angka menyebutkan kapan diambil.",
+      "Untuk melihat satu bulan secara rinci, tekan <strong>Lihat siklus penagihan</strong> lalu <strong>Lihat siklus</strong>. Ini menampilkan baris langganan, <strong>Biaya pemakaian</strong> dengan kredit yang dipakai masing-masing, saldo awal dan akhir, serta dokumen apa pun, termasuk <strong>Rincian penggunaan</strong> jika tersedia.",
+      "Pemilik dan admin tim yang tidak mengelola penagihan organisasi melihat halaman berjudul <strong>Penggunaan tim</strong> untuk tim tempat mereka berada, dengan <strong>Aktivitas yang tercatat</strong>, <strong>Penggunaan kredit yang tercatat</strong> menurut sumbernya, dan <strong>Riwayat kredit tim yang disimpan</strong>."
+    ]
+  },
   "creditBudgets": {
     "title": "Anggaran kredit",
     "text": [
-      "Anggaran kredit tidak pernah menghentikan pekerjaan berbayar; yang menghentikannya hanya kredit yang habis. Target kredit untuk satu run, atau sebagai default sebuah agen, adalah saran: agen berusaha tetap di dalamnya dan tetap menyelesaikan pekerjaan.",
-      "Pemilik, admin, dan pengelola tagihan melihat setiap anggaran dan pemakaiannya di <strong>Admin</strong> → <strong>Penggunaan operasional</strong>. Jika anggaran lama menyebut bahwa ia menghentikan pekerjaan berbayar pada batasnya, pilih aturan lain di barisnya atau tekan <strong>Hapus</strong>."
+      "Anggaran kredit tidak pernah menghentikan pekerjaan berbayar; hanya kehabisan kredit yang melakukannya. Sebuah agen dapat memiliki target kredit bawaan untuk setiap proses. Ini hanya saran: agen berusaha tetap dalam batas itu dan tetap menyelesaikan pekerjaan. Aplikasi web tidak memiliki kolom untuk itu, jadi mintalah Asisten Pribadi Anda untuk mengaturnya, atau gunakan aplikasi terhubung yang diizinkan mengubah agen.",
+      "Pemilik, admin, dan pengelola penagihan melihat setiap anggaran dan jumlah yang sudah dibelanjakannya di <strong>Admin</strong> → <strong>Penggunaan operasi</strong>, pada halaman berjudul <strong>Penggunaan dan batas</strong>. Jika anggaran yang lebih lama menyebutkan bahwa ia menghentikan pekerjaan berbayar pada batasnya, pengelola penagihan dapat memilih <strong>Warisi</strong> atau <strong>Tanpa batas di cakupan ini</strong> pada barisnya, atau menekan <strong>Hapus</strong>."
+    ]
+  },
+  "storage": {
+    "title": "Batasi berkas yang disimpan",
+    "text": [
+      "Berkas yang disimpan memiliki batas ruangnya sendiri, terpisah dari kredit. Pemilik dan admin organisasi yang mengaturnya."
+    ],
+    "steps": [
+      "Pindah ke tim yang Anda inginkan, lalu buka <strong>Admin</strong> → <strong>Penggunaan operasi</strong> dan cari <strong>Kuota penyimpanan</strong>.",
+      "Setiap baris menampilkan berapa banyak yang tersimpan: untuk organisasi, tim yang dipilih, dan setiap proyek tim itu.",
+      "Ketik batas dalam GB di samping sebuah baris lalu tinggalkan kolomnya. Ini tersimpan dengan sendirinya. Kosongkan untuk tanpa batas."
+    ],
+    "after": [
+      "Satu batas berlaku untuk setiap berkas baru: batas tim jika ada, jika tidak batas proyek, jika tidak batas organisasi. Berkas yang membuat penyimpanan melewati batas itu ditolak. Anggaran kredit tidak mengubah batas penyimpanan."
     ]
   },
   "topUp": {
@@ -49,6 +87,12 @@
       "Jika penawaran berubah, tekan <strong>Tinjau opsi yang diperbarui</strong> lalu pilih lagi. Jika pengisian ulang otomatis berhenti, periksa metode pembayaran dan peringatan penagihan untuk langkah berikutnya."
     ]
   },
+  "addOns": {
+    "title": "Kelola langganan dan add-on",
+    "text": [
+      "Saat <strong>Langganan & add-on</strong> muncul di <strong>Kredit dan penagihan</strong>, pemilik dan admin organisasi dapat meninjau penawaran yang tersedia dan langganan saat ini. Jika memilih membatalkan add-on, periksa <strong>Berakhir</strong>, lalu tekan <strong>Konfirmasi pembatalan</strong>."
+    ]
+  },
   "history": {
     "title": "Tinjau siklus penagihan atau unduh faktur",
     "steps": [
@@ -58,12 +102,6 @@
     ],
     "after": [
       "Jika riwayat masih direkonsiliasi, tekan <strong>Segarkan riwayat</strong> untuk memeriksa lagi. Jika Anda melihat riwayat <strong>Penagihan langsung</strong> dan <strong>Sandbox · pembayaran uji</strong> yang terpisah, pilih yang Anda perlukan."
-    ]
-  },
-  "addOns": {
-    "title": "Kelola langganan dan add-on",
-    "text": [
-      "Saat <strong>Langganan & add-on</strong> muncul di <strong>Kredit dan penagihan</strong>, pemilik dan admin organisasi dapat meninjau penawaran yang tersedia dan langganan saat ini. Jika memilih membatalkan add-on, periksa <strong>Berakhir</strong>, lalu tekan <strong>Konfirmasi pembatalan</strong>."
     ]
   },
   "recovery": {

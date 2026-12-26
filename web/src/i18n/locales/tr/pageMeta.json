@@ -2,6 +2,14 @@
   "docs": {
     "sidebar": "Belgeler",
     "categories": {
+      "tutorials": {
+        "label": "Öğreticiler",
+        "summary": "Yeni bir ekibin Nessie’de yaptığı ilk işlerin adım adım anlatımı."
+      },
+      "chat": {
+        "label": "Ekip sohbeti",
+        "summary": "Kanallarda ve doğrudan mesajlarda konuşun, birbirinizi arayın ve postayı ve okunmamış görüşmeleri takip edin."
+      },
       "agents": {
         "label": "Ajanlar",
         "summary": "Ajan oluşturun, onlarla konuşun ve zamanlamalar ile olaylarla çalışmalarını sağlayın."
@@ -18,13 +26,21 @@
         "label": "Müşteriler ve satış",
         "summary": "Her kanalda müşterilere yanıt verin, CRM’i yönetin ve listelere ulaşın."
       },
+      "finance": {
+        "label": "Finans",
+        "summary": "Kasa defterini tutun, faturalar gönderin, tedarikçilere ödeme yapın, bordroyu çalıştırın ve ayı kapatın."
+      },
       "computers": {
         "label": "Bilgisayarlar",
         "summary": "Ajanlara gerçek bir bilgisayar verin ve zaten sahip olduğunuz yapay zekâ modellerinde çalıştırın."
       },
+      "admin": {
+        "label": "Yönetim",
+        "summary": "Kuruluşunuz için kişileri, ekipleri, güvenliği, yapay zekâ modellerini ve faturalamayı yönetin."
+      },
       "connect": {
         "label": "Kurulum ve bağlantı",
-        "summary": "Nessie’yi kurun, API’sini kullanın ve ChatGPT, Claude ile MCP araçlarını bağlayın."
+        "summary": "Nessie’yi kurun, nasıl kullanılacağını öğrenin, API’sini kullanın ve ChatGPT, Claude ve MCP araçlarını bağlayın."
       }
     },
     "menu": {
@@ -51,6 +67,11 @@
       "navLabel": "CRM ve müşteri kanalları",
       "title": "Ajanlarınızla paylaşılan bir CRM ve tüm müşteri kanalları",
       "summary": "İnsanlar ve ajanlar için tek bir CRM; web sitesi sohbeti, metin mesajları, Facebook, Instagram, ortak posta kutuları, bültenler ve sosyal medya."
+    },
+    "teamFinance": {
+      "navLabel": "Ekip finansı",
+      "title": "Nessie Finance ile ekibinizin defterlerini tutun",
+      "summary": "Bir müşterinin hâlâ ne kadar borcu olduğunu görün, bir giderin arkasındaki fişi bulun ve defterleri banka ekstresiyle karşılaştırın."
     },
     "employees": {
       "navLabel": "Dijital çalışanlar",
@@ -222,6 +243,11 @@
       "title": "Dev: görevler, kodlama oturumları ve makineler",
       "summary": "Ajanların geliştirdiği görevleri izleyin, her kodlama oturumunun ne yaptığını okuyun ve işin nerede çalışacağına, her makinenin ne kadar alacağına karar verin."
     },
+    "ctoEngineeringGuide": {
+      "navLabel": "CTO & mühendislik",
+      "title": "CTO becerileri, rehberler, retrolar ve MCP kontrolü",
+      "summary": "Mühendislik becerilerini etkinleştirin, ekip ve proje development.md rehberlerini yazın, Proje Genel Bakış sağlık sinyallerini inceleyin, düzeltmeleri hatırlayın ve her şeyi Nessie MCP üzerinden kontrol edin."
+    },
     "localAi": {
       "navLabel": "Kendi yapay zekâ modelleriniz",
       "title": "Ajanlarınızı zaten sahip olduğunuz yapay zekâyla çalıştırın",
@@ -282,20 +308,230 @@
       "title": "Bildiklerinizden yanıt veren müşteri desteği",
       "summary": "Her müşteri kanalı tek bir gelen kutusunda. Bir ajan, seçtiğiniz belgelerden müşterinin dilinde yanıt verir ve emin olmadığında konuşmayı bir kişiye devreder."
     },
-    "teamFinance": {
-      "navLabel": "Ekip finansı",
-      "title": "Nessie Finance ile ekibinizin defterlerini tutun",
-      "summary": "Bir müşterinin hâlâ ne kadar borcu olduğunu görün, bir giderin arkasındaki fişi bulun ve defterleri banka ekstresiyle karşılaştırın."
-    },
     "inboxGuide": {
       "navLabel": "Gelen Kutusu",
       "title": "Gelen Kutusu'nda e-posta ve okunmamışlar",
       "summary": "Posta kutularınızı bağlayın, e-postaları düzenleyip yanıtlayın ve iletileri işe dönüştürün."
     },
-    "ctoEngineeringGuide": {
-      "navLabel": "CTO & mühendislik",
-      "title": "CTO becerileri, rehberler, retrolar ve MCP kontrolü",
-      "summary": "Mühendislik becerilerini etkinleştirin, ekip ve proje development.md rehberlerini yazın, Proje Genel Bakış sağlık sinyallerini inceleyin, düzeltmeleri hatırlayın ve her şeyi Nessie MCP üzerinden kontrol edin."
+    "financeGuide": {
+      "navLabel": "Finans",
+      "title": "Ekibinizin para kayıtlarını tutun",
+      "summary": "Finance’ı açın, koşulları kabul edin, defterleri kimin kullanabileceğini seçin ve işletmelerinizi kurun."
+    },
+    "financeCash": {
+      "navLabel": "Kasa defteri",
+      "title": "Parayı kaydedin ve makbuzları saklayın",
+      "summary": "Hesap ekleyin, işlemleri kaydedin, makbuzları dosyalayın, şablonları ve planları kullanın ve hataları düzeltin."
+    },
+    "financeBank": {
+      "navLabel": "Banka ve mutabakat",
+      "title": "Defterlerinizi bankayla karşılaştırın",
+      "summary": "Bakiyeleri görmek için bir banka bağlayın, ekstreleri içe aktarın, satırları eşleştirin ve dönemi kapatın."
+    },
+    "financeSuppliers": {
+      "navLabel": "Tedarikçiler ve faturalar",
+      "title": "Tedarikçi faturalarını ve borçlarınızı takip edin",
+      "summary": "Tedarikçi ekleyin, faturaları, ödemeleri ve kredileri kaydedin ve neyin vadesinin geldiğini görün."
+    },
+    "financeInvoicing": {
+      "navLabel": "Faturalar ve ödemeler",
+      "title": "Müşterilere fatura kesin ve ödediklerini kaydedin",
+      "summary": "Düzenleyen bilgilerinizi ayarlayın, numaralı faturalar ve kredi notları düzenleyin, ödemeleri kaydedin ve her müşterinin ne borçlu olduğunu görün."
+    },
+    "financeLedger": {
+      "navLabel": "Defter ve raporlar",
+      "title": "Defterleri tutun, raporları çalıştırın ve ayı kapatın",
+      "summary": "Genel defteri kurun, kayıtları işleyin, nakit ve muhasebe raporlarını okuyun ve ayın kayıtlarını muhasebecinize gönderin."
+    },
+    "financePayroll": {
+      "navLabel": "Bordro",
+      "title": "Bordro hazırlama",
+      "summary": "İşverenleri ve bordro rollerini kurun, ödemeleri çalıştırın ve onaylayın, bordro pusulaları düzenleyin ve kimin ödendiğini kaydedin."
+    },
+    "financeCompliance": {
+      "navLabel": "Uyumluluk ve kayıtlar",
+      "title": "Beyan sürelerini ve kayıt değişikliklerini takip edin",
+      "summary": "Her işletmenin beyan sürelerini hatırlatmalarla tutun, ulusal kayıtları izleyin ve her ülkenin neyi istediğine bakın."
+    },
+    "financeAgents": {
+      "navLabel": "Ajanlar ve onaylar",
+      "title": "Finance ile ajanları ve bağlı programları kullanın",
+      "summary": "Bir programın önerdiklerini onaylayın, Xero’yu bağlayın, CFO ajanını çalıştırın ve Finance’ı Claude ya da ChatGPT’den kullanın."
+    },
+    "channelsGuide": {
+      "navLabel": "Kanallar ve mesajlar",
+      "title": "Ekibinizle kanallarda ve doğrudan mesajlarda konuşun",
+      "summary": "Kanal oluşturun ve bunlara katılın, doğrudan mesaj gönderin, konu zincirlerinde yanıtlayın ve ajanların nasıl yanıt vereceğini seçin."
+    },
+    "callsGuide": {
+      "navLabel": "Aramalar",
+      "title": "Arama başlatın ve aramalara yanıt verin",
+      "summary": "Bir görüşmedeki kişileri arayın, aramalara yanıt verin ya da reddedin ve Google Meet, Jitsi ya da Microsoft Teams seçin."
+    },
+    "workflowsGuide": {
+      "navLabel": "İş akışları",
+      "title": "İş akışıyla sabit bir adım dizisi çalıştırın",
+      "summary": "Nessie’de iş akışları çizin, test edin, kurun ve çalıştırın; bunları otomatik başlatın ve başarısız olan bir çalıştırmayı düzeltin."
+    },
+    "taskSetsGuide": {
+      "navLabel": "Toplu işler",
+      "title": "Toplu bir işle bir listeyi tek tek işleyin",
+      "summary": "Bir modele bir dosya ya da bir öğe listesi verin, öğeleri tek tek işlemesini sağlayın ve her sonucu saklayın."
+    },
+    "emailAddressesGuide": {
+      "navLabel": "E-posta ve imzalar",
+      "title": "Şirket e-posta adreslerini ve imzalarını kurun",
+      "summary": "Ekip e-posta adresleri ekleyin, bunları kimin kullanacağını seçin ve giden e-postaya şirket imzası verin."
+    },
+    "phoneNumbersGuide": {
+      "navLabel": "Telefon numaraları",
+      "title": "Telefon numaralarını, SMS’leri ve aramaları yönetin",
+      "summary": "İşletme telefon numarası ekleyin, SMS’lerine ve aramalarına kimin yanıt vereceğini seçin ve aramaların maliyetini denetleyin."
+    },
+    "contactFormsGuide": {
+      "navLabel": "İletişim formları",
+      "title": "Bir iletişim formuyla mesaj alın",
+      "summary": "Web siteniz için bir iletişim formu oluşturun ve insanların bu form üzerinden gönderdiği mesajları okuyun."
+    },
+    "deepwaterGuide": {
+      "navLabel": "DeepWater ile araştırma",
+      "title": "DeepWater ile bir soruyu araştırın",
+      "summary": "DeepWater ile neyi araştıracağınızı kararlaştırın, ilerlemesini izleyin, sonra raporu okuyun ve kaynaklarını Belgeler’de denetleyin."
+    },
+    "aiModelsGuide": {
+      "navLabel": "Yapay zekâ modelleri ve maliyet",
+      "title": "Yapay zekâ modellerini seçin ve maliyetlerini görün",
+      "summary": "Her model düzeyinin neyle çalıştığı ve ne kadara mal olduğu, modellerin nerede çalıştığı, bir düzeyi kimin seçebileceği ve kendi yapay zekâ planınızı ya da bilgisayarınızı kullanma."
+    },
+    "connectionsGuide": {
+      "navLabel": "Bağlantılar ve araçlar",
+      "title": "Şirket bağlantılarını, uygulamaları ve araçları yönetin",
+      "summary": "Yöneticiler için: şirketin neyi bağladığını görün, uygulamaları kilitleyin ya da zorunlu kılın ve ajanların hangi araçları kullanabileceğini seçin."
+    },
+    "personalAssistant": {
+      "navLabel": "Kişisel Asistan",
+      "title": "Kişisel Asistanınızla çalışın",
+      "summary": "Kendi asistanınızdan, izinlerinizle, şeyleri bulmasını, yazmasını, planlamasını ve takip etmesini isteyin."
+    },
+    "teamsGuide": {
+      "navLabel": "Ekipler ve kuruluş",
+      "title": "Kuruluşunuzu ve ekiplerini yönetin",
+      "summary": "Ekip oluşturun ve yeniden adlandırın, kuruluşunuzun logosunu, saat dilimini ve temasını ayarlayın, kendi ekip adresinizi kullanın ve bir ekibi silin."
+    },
+    "securityGuide": {
+      "navLabel": "Güvenlik",
+      "title": "Hesabınızı ve ekibinizi güvende tutun",
+      "summary": "Oturumları, erişim anahtarlarını ve eşleştirilmiş programları yönetin, denetim günlüğünü kontrol edin ve belgelerin bağlantıyla paylaşımını denetleyin."
+    },
+    "deepTestGuide": {
+      "navLabel": "DeepTest güvenlik incelemeleri",
+      "title": "Bir depoda güvenlik incelemesi çalıştırın",
+      "summary": "Kimliğinizi doğrulayın, sözleşmeyi imzalayın, DeepTest’in bir depoyu incelemesini sağlayın ve bulduklarını okuyun."
+    },
+    "desktopAppGuide": {
+      "navLabel": "Masaüstü uygulaması",
+      "title": "Bir Mac ya da Windows PC’de Nessie Desktop kullanın",
+      "summary": "Nessie masaüstü uygulamasını kurun, tarayıcıya göre neler eklediğini görün ve güncelleyin, dağıtın ya da kaldırın."
+    },
+    "googleWorkspaceGuide": {
+      "navLabel": "Google Workspace",
+      "title": "Google Workspace’i bağlayın",
+      "summary": "Google hesabınızı bağlayın ve ajanların Gmail, Calendar, Meet, Contacts, Drive, Docs, Sheets ve Slides içinde neler yapabileceğini seçin."
+    },
+    "firstCustomerTutorial": {
+      "navLabel": "Müşterileri yanıtlayın",
+      "title": "Müşterileri tek bir gelen kutusundan yanıtlayın",
+      "summary": "Web sitenize bir sohbet balonu koyun, bir ajanın sizin notlarınızdan yanıt vermesini sağlayın, sonra görüşmeyi devralın ve Müşteriler gelen kutusunda yanıtlayın."
+    },
+    "firstOutreachTutorial": {
+      "navLabel": "Bir kişi listesine mesaj gönderin",
+      "title": "Bir kişi listesine tek bir mesaj gönderin",
+      "summary": "Bir listeye kişi ekleyin, tek bir e-posta yazın, kimin alacağını inceleyin, gönderin ve neyin gönderildiğini kontrol edin."
+    },
+    "firstNewsletterTutorial": {
+      "navLabel": "Bülten gönderin",
+      "title": "İlk bülteninizi gönderin",
+      "summary": "Bir gönderici ve bir kayıt formu kurun, bir e-posta tasarlayın, test edin, gönderin ve sonuçları okuyun."
+    },
+    "firstAgentTutorial": {
+      "navLabel": "İlk ajanınızı oluşturun",
+      "title": "İlk ajanınızı oluşturun ve ona bir iş verin",
+      "summary": "Bir ajan oluşturun, onu bir kanala ekleyin, ondan tek bir şey isteyin ve yanıtını okuyun."
+    },
+    "scheduledAgentTutorial": {
+      "navLabel": "Bir ajanı planlayın",
+      "title": "Bir ajanın bir şeyi planlı olarak yapmasını sağlayın",
+      "summary": "Bir ajanın her hafta içi sabahı bir özet paylaşmasını sağlayın, bir kez test edin ve çalışmalarını bulun."
+    },
+    "agentApprovalsTutorial": {
+      "navLabel": "Bir ajanın işini onaylayın",
+      "title": "Bir ajanın harekete geçmeden önce sormasını sağlayın",
+      "summary": "Bir ajanın yalnızca siz onaylarsanız gidecek e-postalar yazmasına izin verin ve geçmiş kararlarınızı bulun."
+    },
+    "siteAgentsGuide": {
+      "navLabel": "Site ajanları",
+      "title": "Web sitenize bir site ajanı ekleyin",
+      "summary": "Siteniz için bir sohbet asistanı kurun, betiğini yükleyin, kimin kullanabileceğini denetleyin ve ona prosedürler öğretin."
+    },
+    "firstInvoiceTutorial": {
+      "navLabel": "Fatura gönderin",
+      "title": "İlk faturanızı gönderin ve ödemesini kaydedin",
+      "summary": "İşletmenizi kurun, bir fatura düzenleyip e-postayla gönderin ve para geldiğinde kaydedin."
+    },
+    "firstBooksTutorial": {
+      "navLabel": "Kasa defteri tutun",
+      "title": "Bir kasa defteri tutun ve bankayla karşılaştırın",
+      "summary": "Bir hesap ekleyin, bir makbuzla iki işlem kaydedin, sonra bir banka ekstresini içe aktarın, eşleştirin ve kapatın."
+    },
+    "connectAiAppTutorial": {
+      "navLabel": "Claude’dan Nessie kullanın",
+      "title": "Claude’dan Nessie kullanın",
+      "summary": "Claude’u Nessie’ye bağlayın, neler yapabileceğini seçin, ona ekibinizin işi hakkında soru sorun ve bir bilet oluşturmasını isteyin."
+    },
+    "firstProjectTutorial": {
+      "navLabel": "Bir panoda iş planlayın",
+      "title": "Bir panoda iş planlayın ve bir bileti bir ajana devredin",
+      "summary": "Bir proje ve bir pano oluşturun, üç bilet ekleyin, birini taşıyın ve bir ajanın diğerini yapmasını sağlayın."
+    },
+    "firstKnowledgeSpaceTutorial": {
+      "navLabel": "Belgelerinizi paylaşın",
+      "title": "Belgelerinizi ekibin ve ajanların kullanabileceği yere koyun",
+      "summary": "Paylaşılan bir alan oluşturun, bir sayfa ve bir dosya ekleyin, bir meslektaşınızı ve bir ajanı içeri alın ve bir soru sorun."
+    },
+    "firstWorkflowTutorial": {
+      "navLabel": "İş akışıyla otomatikleştirin",
+      "title": "Bir rutin işi iş akışıyla otomatikleştirin",
+      "summary": "Bir web sayfasını okuyan ve bir ajanın özetlediği iki adımlı bir iş akışı çizin, sonra test edin ve çalıştırın."
+    },
+    "firstTeamTutorial": {
+      "navLabel": "Ekibinizi kurun",
+      "title": "Ekibinizi kurun ve kişileri davet edin",
+      "summary": "Ekibinize ad verin, bir resim ekleyin, iki meslektaşınızı davet edin ve kendi profilinizi ayarlayın."
+    },
+    "firstChannelTutorial": {
+      "navLabel": "Kanal başlatın",
+      "title": "Bir kanal başlatın, konuşun ve arayın",
+      "summary": "Bir kanal oluşturun, kişi ekleyin, bir konu zincirinde yanıtlayın, doğrudan mesaj gönderin ve bir arama başlatın."
+    },
+    "modelsAndCostTutorial": {
+      "navLabel": "Modeller ve maliyet",
+      "title": "Yapay zekâ model düzeylerini seçin ve maliyeti kontrol edin",
+      "summary": "Model düzeylerini karşılaştırın, pahalı olanları sınırlayın, bir ajanın düzeyini ayarlayın ve ne kullanıldığını görün."
+    },
+    "firstComputerTutorial": {
+      "navLabel": "Bir bilgisayar bağlayın",
+      "title": "Bir Nessie Computer bağlayın ve bir ajanın kullanmasını sağlayın",
+      "summary": "Bir Mac ya da Windows PC’ye Nessie Computer kurun, bir ajanın bunu kullanmasını sağlayın ve ajanın orada hazırladığı dosyayı görün."
+    },
+    "firstCodingTicketTutorial": {
+      "navLabel": "Bir bileti ajanla kodlayın",
+      "title": "Bir ajanın bir bilet için kod yazmasını sağlayın",
+      "summary": "Bir bilet yazın, bir ajanın bilgisayarınızda bir kodlama oturumu başlatmasını sağlayın, bunu takip edin ve çekme isteğini inceleyin."
+    },
+    "ownAiModelTutorial": {
+      "navLabel": "Kendi yapay zekâ modelinizi çalıştırın",
+      "title": "Kendi bilgisayarınızdaki bir modelde bir ajan çalıştırın",
+      "summary": "Kendi bilgisayarınızda Ollama ile küçük bir model çalıştırın, bunu tek bir ajan için seçin ve yanıtı bilgisayarınızın yazdığını doğrulayın."
     }
   }
 }

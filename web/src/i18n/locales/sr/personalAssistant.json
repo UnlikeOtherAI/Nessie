@@ -1,0 +1,87 @@
+{
+  "intro": "Svako ima Ličnog asistenta. To je agent koji radi samo za vas, sa vašim dozvolama, pa ga možete zamoliti da nešto pronađe, napiše, zakaže ili prati, bez prethodnog podešavanja agenta.",
+  "where": {
+    "title": "Gde ga pronaći",
+    "items": [
+      "<strong>Lični asistent</strong> u levom meniju otvara vaš razgovor sa njim.",
+      "Dugme za poziv u tom razgovoru pokreće glasovni poziv sa njim.",
+      "<strong>Admin</strong> → <strong>Agenti</strong> → <strong>Moje</strong> otvara njegovu stranicu. Nessie ga održava, pa se njegovo podešavanje tamo ne može menjati. Model koji koristi možete izabrati u svojim razgovorima."
+    ]
+  },
+  "holds": {
+    "title": "Šta može da radi",
+    "items": [
+      "Uvek ima svaki ugrađeni alat, uključujući one dodate kasnije, pa ne treba ništa uključivati. Čita i piše dokumente, radi sa zadacima i projektima, traži ljude i pravi kanale.",
+      "Može da zakaže posao za kasnije, napravi link za sastanak i pokrene poziv.",
+      "Radi sa vašim dozvolama. Može da čita ono što vi možete da čitate, ništa više.",
+      "Ne projektuje i ne briše agente. Ako ga zamolite za jednog, upućuje vas na Projektanta agenata, uz link <strong>Nastavi ondje</strong>.",
+      "Da biste koristili jedan od svojih računara, dodajte ga na kartici <strong>Agenti</strong> tog računara."
+    ],
+    "after": [
+      "Radnje koje zahtevaju osobu, kao što je slanje e-pošte, i dalje čekaju da ih odobrite na kartici. Pogledajte <conversations>rad sa agentom</conversations>."
+    ]
+  },
+  "private": {
+    "title": "Vaš privatni razgovor",
+    "items": [
+      "Samo vi ga možete čitati. Tamo asistent može da koristi sve što vi možete da čitate, a ono što napiše ostaje vaše dok ga ne podelite.",
+      "Stvari koje se stalno ponavljaju, kao što je ponavljajući raspored, dobijaju svoj razgovor pod <strong>U toku</strong>.",
+      "Ako ste vi osoba koja mora nešto da odobri, a ne vidi taj razgovor, kartica dolazi i ovde.",
+      "Da promenite njegov portret, zamolite ga. Portret vidite samo vi."
+    ]
+  },
+  "later": {
+    "title": "Rasporedi, okidači i praćenja",
+    "items": [
+      "Zamolite ga da nešto uradi kasnije ili ponavljano. Pitajte šta ste zakazali, ili ga zamolite da promeni ili zaustavi raspored. Pogledajte <schedules>zakazivanje iz razgovora</schedules>.",
+      "Njegovi okidači su uvek privatni. Otvorite razgovor sa njim, osim glavnog, i izaberite <strong>Okidači</strong> da vidite šta se tamo objavljuje.",
+      "Zamolite ga da vam javi kada nešto stigne, na primer e-poruka ili odgovor na Slack koji čekate. Prati i javlja se samo kada stigne odgovarajuća poruka. Pogledajte <watches>dobijte obaveštenje kada nešto stigne</watches>."
+    ]
+  },
+  "channel": {
+    "title": "Dodajte svog asistenta u kanal",
+    "steps": [
+      "Otvorite kanal čiji ste član i izaberite <strong>Detalji</strong> → <strong>Agenti</strong>.",
+      "Pritisnite <strong>Dodaj mog asistenta</strong>. Ljudi u kanalu mu sada mogu predati zadatak.",
+      "Da ga uklonite, pritisnite <strong>Ukloni iz kanala</strong> pored njega."
+    ],
+    "after": [
+      "Drugi mogu da ga pitaju o deljenom razgovoru. Vaši privatni dokumenti ostaju privatni, a tamo može da uradi manje nego u vašem razgovoru sa njim. Ako mu treba nova autorizacija, uklonite ga i ponovo dodajte."
+    ]
+  },
+  "accounts": {
+    "title": "Povezani nalozi i prijave",
+    "text": [
+      "Otvorite meni svog naloga → <strong>Vaša podešavanja</strong> → <strong>Povezani nalozi</strong> da povežete svoju poštu, kalendar, Slack i AI pakete. Poštanski sandučić koji povežete dostupan je vašem asistentu, osim ako to isključite pod <strong>Agenti sa pristupom</strong>."
+    ],
+    "items": [
+      "<strong>Sačuvane prijave u pregledaču.</strong> Sajtovi na koje se prijavljujete u vašem <strong>Ličnom</strong> pregledaču ostaju prijavljeni za vašeg asistenta i vaše agente u privatnim razgovorima. Pogledajte <signIns>prijave i lozinke</signIns>.",
+      "<strong>Bezbedan unos.</strong> Kada stranica traži lozinku ili kod, objavljuje karticu. Ono što ukucate ide na stranicu; asistent to nikada ne vidi i ne čuva se u razgovoru.",
+      "Pitajte ga koje naloge u pregledaču i AI pakete ste povezali. Može vam reći koji postoje, nikada njihove ključeve."
+    ]
+  },
+  "people": {
+    "title": "Pronađite nekoga",
+    "text": [
+      "Zamolite svog asistenta da pronađe nekoga na trenutnoj listi članova vašeg tima, na primer kome ime pripada pre nego što mu pišete. Gleda samo tim u kom radite."
+    ]
+  },
+  "supervised": {
+    "title": "Ako ste nadgledani član",
+    "items": [
+      "Vaš asistent je uvek dostupan vama, a administratori vašeg tima ne mogu da čitaju vaše razgovore s njim.",
+      "Prati smernice i radno vreme koje postave vaši administratori.",
+      "Ne može da koristi e-poštu, pozive, društvene mreže, Klijente, biltene, pregledač ili povezane aplikacije i ne može da projektuje agente. I dalje može da čita vaš kalendar i nedelju tima."
+    ],
+    "after": [
+      "Pogledajte <supervision>nadgledane članove</supervision>. Administrator tima može i da zamoli svog asistenta da dodaje jednu smernicu za člana."
+    ]
+  },
+  "good": {
+    "title": "Dobro je znati",
+    "items": [
+      "Asistent pripada vama u timu u kom radite. Drugi tim ima svoj razgovor sa njim.",
+      "Da napravite agenta koji drugi ljudi koriste, pogledajte <agents>agente</agents>."
+    ]
+  }
+}

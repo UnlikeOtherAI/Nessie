@@ -16,6 +16,7 @@
   "start": {
     "title": "Për të filluar",
     "text": "Në Nessie Admin hapni Site agents për ekipin e zgjedhur, regjistroni origjinën e saktë të sigurt të faqes dhe kopjoni skriptin e saj të instalimit. Shtojeni atë skript të vetëm në faqe që të shfaqet biseda. Nessie e përdor të njëjtin integrim në panelin e vet të Ndihmës, ku njerëzit mund të kalojnë midis ndihmës së faqes dhe Bisedës.",
-    "setUp": "Konfiguroni një agjent faqeje"
+    "setUp": "Konfiguroni një agjent faqeje",
+    "guide": "Lexoni <guide>si të konfiguroni dhe të drejtoni një agjent faqeje</guide>."
   }
 }

@@ -21,7 +21,7 @@
       "보낼 팀 메일함이 필요합니다. <strong>관리</strong> › <strong>이메일 주소</strong>에서 연결하세요. 답장은 그 메일함으로 돌아옵니다.",
       "선택한 팀의 연락처 목록입니다. <lists>연락처 및 CRM</lists>을 참조하세요. 캠페인을 예약하기 전에 수신자를 읽고 사서함에서 보낼 수 있는지 확인하세요.",
       "<strong>뉴스레터</strong> › <strong>설정</strong> › <strong>발송</strong>에서 회사의 우편 주소를 입력하세요. 모든 이메일의 바닥글에 인쇄됩니다.",
-      "뉴스레터 설정에서 발신자 주소를 직접 관리할 수도 있습니다.",
+      "발신 주소는 <strong>뉴스레터</strong> › <strong>설정</strong>의 <strong>발송</strong> 아래에서도 관리할 수 있습니다.",
       "사용할 수 있는 발신자가 없으면 초안이나 가입 양식에서 메일함을 연결하세요."
     ]
   },
@@ -74,7 +74,7 @@
     "steps": [
       "<strong>Clients</strong> › <strong>뉴스레터</strong> › <strong>캠페인</strong>으로 가서 <strong>새 캠페인</strong>을 누르세요.",
       "팀이 알아볼 수 있는 <strong>이름</strong>을 입력하고, <strong>받는 사람</strong>을 고르고, <strong>시작 방식</strong>에서 디자인, 레이아웃, 내 템플릿 또는 지난 캠페인 중 하나를 고른 다음 <strong>캠페인 만들기</strong>를 누르세요.",
-      "캠페인 페이지의 <strong>보내기 전 확인</strong>에 아직 필요한 항목이 나열됩니다. <strong>보낸 사람</strong> 주소를 고르고, <strong>제목</strong>과 <strong>미리 보기 텍스트</strong>를 쓰세요.",
+      "캠페인 페이지에는 아직 필요한 것이 <strong>발송 전 확인</strong> 아래에 나열됩니다. <strong>보낸 사람</strong> 주소를 고르고, 옆의 발신자 <strong>이름</strong>을 입력한 다음 <strong>제목</strong>과 <strong>미리 보기 텍스트</strong>를 쓰세요. 이름을 입력하기 전까지 <strong>보내기…</strong>는 사용할 수 없습니다.",
       "<strong>이메일 작성</strong>을 누르세요. 편집기가 열립니다.",
       "왼쪽 목록에서 블록을 추가하고 <strong>이메일 스타일</strong>에서 글꼴과 색상을 설정하세요. 작업하는 동안 자동으로 저장됩니다. <strong>완료</strong>를 누르면 돌아갑니다.",
       "<strong>내 받은편지함으로 테스트 보내기</strong>를 누르고, 받는 사람이 보게 될 그대로 읽어 보세요.",
@@ -198,14 +198,8 @@
   },
   "contact": {
     "title": "연락처 양식으로 메시지 받기",
-    "steps": [
-      "<strong>연락처</strong> › <strong>연락처 양식</strong>으로 가서 <strong>새 연락처 양식</strong>을 누르세요.",
-      "사람들이 가입할 목록과 <strong>언어</strong>를 고르고, <strong>양식 만들기</strong>를 누르세요.",
-      "<strong>양식</strong> 탭에서 <strong>필드</strong>(이메일, 이름, 전화번호, 메시지, 선택지, 체크 상자)를 설정하고, <strong>이 메일함에 알림</strong>에서 메시지마다 이메일을 받을 사람을 고르세요.",
-      "<strong>사이트에 추가</strong>에서 코드를 복사하거나 링크를 공유하세요."
-    ],
-    "after": [
-      "메시지는 <strong>메시지</strong> 탭에 보관되며, 그 사람은 CRM의 기록과 맞춰지거나 새 기록으로 추가됩니다. 마케팅 체크 상자는 필수가 아닙니다. 체크한 사람은 확인 이메일을 받으며, 캠페인은 그 사람이 확인한 뒤에만 도착합니다."
+    "text": [
+      "문의 양식은 웹사이트에 넣거나 링크로 사용할 수 있습니다. 메시지는 하나하나 보관되고, 보낸 사람은 CRM과 양식의 목록에 추가되며, 팀 메일함에 알림을 보낼 수 있습니다. 양식은 <strong>Clients</strong> › <strong>연락처</strong> › <strong>연락처 양식</strong>에서 찾을 수 있습니다. <contactForms>연락처 양식</contactForms>에서 양식을 만들고, 사이트에 추가하고, 메시지를 읽는 방법을 설명합니다."
     ]
   },
   "words": {
@@ -245,7 +239,21 @@
       "팀의 누구든 자신이 보낼 수 있는 메일함을 사용해, 팀의 목록에 작성하고 보낼 수 있습니다.",
       "내 사진은 문서 안의 한 폴더에서 가져오며, 이 폴더는 <strong>설정</strong> › <strong>사진</strong>에서 고릅니다. Nessie의 스톡 사진은 폴더가 필요 없습니다.",
       "버튼, 링크, 바닥글, 색이 있는 밴드나 카드 위의 글자는 직접 색을 고르지 않는 한, 뒤의 배경과 잘 읽히는 색을 사용합니다.",
-      "양식에 봇이 들어오지 않게 하려면 <strong>설정</strong> › <strong>스팸 방지</strong>에서 Cloudflare Turnstile이나 hCaptcha를 추가하세요."
+      "본인의 제공업체에서 봇 확인 기능을 양식에 추가하려면 <strong>설정</strong>의 <strong>스팸 방지</strong>를 보세요."
+    ]
+  },
+  "settings": {
+    "title": "뉴스레터 설정하기",
+    "text": [
+      "<strong>Clients</strong> › <strong>뉴스레터</strong> › <strong>설정</strong>을 여세요. 설정은 선택한 팀에 적용됩니다. 새 구독자 알림은 원하는 대로 정하면 됩니다."
+    ],
+    "items": [
+      "<strong>발송</strong>: <strong>발신 주소</strong> 아래에서 보낼 수 있는 팀 메일함을 확인하거나 메일함을 연결하세요. <strong>우편 주소</strong>를 입력하세요. 법에서 요구하는 대로 모든 이메일 하단에 인쇄됩니다.",
+      "<strong>사진</strong>: <strong>폴더 선택</strong>을 누르고, 문서에서 폴더를 고른 다음 <strong>이 폴더 사용</strong>을 누르세요. 빌더에서 올린 파일도 그곳에 저장됩니다.",
+      "<strong>스팸 방지</strong>: 양식에는 이미 기본 보호 기능이 있습니다. Cloudflare Turnstile이나 hCaptcha를 추가하려면 <strong>확인 제공업체</strong>를 고르고, 본인 계정의 <strong>사이트 키</strong>와 <strong>시크릿 키</strong>를 입력한 다음 <strong>보호 저장</strong>을 누르세요. 시크릿 키는 다시 표시되지 않습니다. Turnstile의 경우, 양식이 놓이는 모든 사이트를 위젯의 호스트 이름에 추가하세요. 그다음 확인을 요청해야 할 가입 양식마다 <strong>보호</strong> 아래의 <strong>관리형 확인</strong>을 켜세요."
+    ],
+    "after": [
+      "이메일의 구독 취소 링크를 누르면 읽는 사람이 <strong>이 메일링 리스트</strong> 또는 팀의 모든 뉴스레터를 고르고, 이유를 적은 다음 <strong>구독 취소</strong>를 누르는 페이지가 열립니다. 즉시 적용됩니다. 실수였을 수도 있으므로 그 페이지에는 <strong>다시 구독</strong>도 나타납니다."
     ]
   }
 }

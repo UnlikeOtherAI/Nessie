@@ -160,7 +160,7 @@
     "writes": {
       "heading": "Zapisy trafiają do kopii, a stosuje je tylko osoba",
       "draft": "Agent nigdy nie zapisuje do twoich plików. <code>file.write</code> tworzy ograniczone drzewo kopiowania przy zapisie w katalogu stanu samego Nessie Computer, powiązane z uruchomieniem, a późniejsze odczyty i listowania dla tego uruchomienia widzą szkic. Praca w gościu, w tym sesje kodowania, korzysta z tego samego roboczego miejsca kopiowania przy zapisie.",
-      "promote": "Zastosowanie szkicu do prawdziwego katalogu roboczego to jedna operacja — <code>workspace.promote</code> — i jest to jedyny zapis na hoście w systemie. Nie ma dla niej żadnego schematu skierowanego do modelu: żaden agent, asystent ani podana przez wywołującego ścieżka nie może zamienić szkicu w zapis na hoście. Zamiast tego osoba otwiera <strong>Twoje sprawdzone szkice</strong>, naciska <strong>Przejrzyj promocję</strong> i potwierdza swoim obecnym hasłem. Serwer następnie ponownie sprawdza potwierdzony skrót przeglądu, skrót manifestu, uruchomienie, użytkownika i agenta źródłowego, rewizję autoryzacji, grant operacji oraz aktywną lokalną politykę, zanim utworzy polecenie. Na maszynie Nessie Computer sam odbudowuje manifest i odrzuca skrót, który się zmienił — tak aby edycja dokonana po przeglądzie nie mogła wjechać na zatwierdzeniu przeglądu.",
+      "promote": "Zastosowanie szkicu w prawdziwej przestrzeni roboczej to jedna operacja, <code>workspace.promote</code>, i jest jedynym zapisem na komputerze hosta w całym systemie. Nie ma w ogóle schematu widocznego dla modelu: żaden agent, asystent ani ścieżka podana przez wywołującego nie może zamienić szkicu w zapis na hoście. Zamiast tego osoba otwiera <strong>Twoje sprawdzone szkice</strong>, naciska <strong>Sprawdź i zastosuj</strong> i potwierdza obecnym hasłem. Serwer ponownie sprawdza zatwierdzony skrót przeglądu, skrót manifestu, przebieg, z którego pochodzi, użytkownika i agenta, rewizję autoryzacji, przyznanie operacji i aktywną lokalną politykę, zanim utworzy polecenie. Na komputerze Nessie Computer sam odbudowuje manifest i odrzuca skrót, który się zmienił, więc zmiana wprowadzona po przeglądzie nie może przejść z zatwierdzeniem przeglądu.",
       "apply": "Samo zastosowanie jest oparte na deskryptorach i zapisywane w dzienniku. Natywny helper otrzymuje korzeń katalogu roboczego i szkic jako już otwarte deskryptory katalogów, nigdy jako ścieżki; sprawdza każdy komponent operacjami bez podążania za dowiązaniami, odrzuca dowiązania symboliczne, twarde dowiązania, pliki specjalne i przekraczanie punktów montowania, i prowadzi dziennik wszystko-albo-odzyskanie, tak aby awaria albo kończyła zweryfikowany manifest, albo przywracała oryginał, zanim cokolwiek innego się uruchomi."
     },
     "guest": {
@@ -179,7 +179,7 @@
       "heading": "Co przyznaje operator i jak to odbiera",
       "exact": "Uprawnienie do korzystania z komputera to nie jeden przełącznik. Agent może wywołać operację tylko wtedy, gdy ma grant na <em>dokładny</em> komputer i <em>dokładną</em> operację, <em>a także</em> zwykła logiczna polityka narzędzi na to pozwala, <em>a także</em> zakres uruchomienia pasuje, <em>a także</em> własna lokalna polityka maszyny na to zezwala. Przyznanie komputerowi operacji nie autoryzuje więc niczego na innym, a nic nie sięga dalej niż to, na co zezwala właściciel maszyny.",
       "immediate": "Dostęp agenta i udostępnianie zaczynają działać od razu na samej stronie, bez kontynuacji zatwierdzenia, monitu o hasło ani kroku ponownego uwierzytelnienia. Na zakładce <strong>Agenci</strong> komputera zarządzający włącza lub wyłącza dostęp agenta do maszyny bezpośrednio; w zakładce <strong>Osoby</strong> nadaje osobie Może używać albo Administrator, albo rozszerza korzystanie na projekt lub na wszystkich w bieżącym zespole, w ten sam sposób. W twojej własnej rozmowie z asystentem — tylko tam, nigdy na wspólnym kanale, w zaplanowanym zadaniu ani w uruchomieniu innego agenta — asystent może zamiast tego przygotować zmianę dostępu agenta albo przydziału, co publikuje kartę potwierdzenia w tej rozmowie; nic się nie zmienia, dopóki nie naciśniesz na niej Zezwól na dostęp, a tekst czatu nigdy nie jest potwierdzeniem.",
-      "password": "Dwie zmiany nadal wymagają ponownego wpisania twojego obecnego hasła w chwili potwierdzenia: przydział przygotowany przez asystenta, który daje maszynę osobie, a nie agentowi; oraz stała polityka pozwalająca współpracownikom uruchamiać na niej polecenia jako jej właściciel — polityka pracy nad zgłoszeniami bez nadzoru. Rozłączenie albo usunięcie maszyny celowo nie wymaga żadnego z nich, bo wyłącznik awaryjny nigdy nie może być trudniejszy do osiągnięcia niż to, co zatrzymuje. Promocja sprawdzonego szkicu zawsze wymaga. Dziennik audytu zapisuje osobno działającą osobę i udział asystenta.",
+      "password": "Dwie zmiany nadal wymagają ponownego wpisania obecnego hasła w chwili potwierdzenia: przydział przygotowany przez asystenta, który daje maszynę osobie, a nie agentowi, oraz zastosowanie sprawdzonego szkicu. Odłączenie lub usunięcie maszyny celowo o nic takiego nie pyta, bo wyłącznik awaryjny nigdy nie może być trudniejszy do użycia niż to, co zatrzymuje. Ślad audytu zapisuje osobę działającą i udział asystenta osobno.",
       "states": "Komputer przechodzi przez mały, jawny zestaw stanów:",
       "lifecycle": "Otwórz <strong>Wyłącz lub usuń</strong> na stronie komputera. Użyj <strong>Wyłącz na teraz</strong>, aby zatrzymać nowe zadania i <strong>Włącz</strong>, aby wznowić. <strong>Rozłącz</strong> kończy parowanie. <strong>Usuń z Nessie</strong> również usuwa komputer z listy. Jeśli zatrzymałeś go na komputerze, wznow go tam."
     }
@@ -258,6 +258,46 @@
       "Otwórz wiersz dla <strong>Overview</strong>, status połączenia komputera i to, co może robić. Użyj <strong>Sessions</strong> w nagłówku, aby znaleźć sesje na swoich komputerach.",
       "Dla komputerów projektu otwórz <strong>Settings</strong> › <strong>Computers</strong> tego projektu. Jeśli lokalna zmiana folderu wymaga Twojej akceptacji, użyj <strong>Review edits</strong> powyżej listy.",
       "<strong>Online</strong> oznacza, że komputer jest połączony. Sprawdź <strong>People</strong> i <strong>Agents</strong> na stronie komputera pod kątem dostępu. Jeśli komputer jest <strong>Offline</strong> lub <strong>Turned off</strong>, postępuj zgodnie z <recovery>Get a computer back online</recovery>."
+    ]
+  },
+  "overview": {
+    "title": "Sprawdź i zmień nazwę komputera",
+    "text": [
+      "Każdy komputer ma własną stronę z zakładkami <strong>Przegląd</strong>, <strong>Agenci</strong>, <strong>Osoby</strong>, <strong>Sessions</strong> i <strong>Aktywność</strong> oraz <strong>Synchronizacja</strong>, gdy widzisz synchronizację dokumentów. Na górze strony widać, czy komputer jest online, jego system operacyjny, kiedy był ostatnio widziany i jak można z niego korzystać."
+    ],
+    "steps": [
+      "Otwórz komputer z <strong>Komputery</strong>.",
+      "Aby zmienić nazwę, naciśnij nazwę na górze strony, wpisz nową i potwierdź. Zmienić ją mogą tylko administratorzy komputera.",
+      "Przeczytaj <strong>Teraz</strong> w zakładce <strong>Przegląd</strong>: stan komputera i liczbę działających sesji. <strong>Zobacz sesje</strong> je otwiera.",
+      "Przeczytaj <strong>Ustawione w Nessie</strong>, aby zobaczyć nazwę, <strong>Agenci, którzy mogą z niego korzystać</strong> i <strong>Kto może z niego korzystać</strong>. Administratorzy mogą je zmienić przyciskami <strong>Wybierz agentów</strong> i <strong>Zmień</strong>.",
+      "Przeczytaj część z nagłówkiem <strong>Ustawione na</strong>, a potem nazwę komputera, aby zobaczyć, co dozwolono na samej maszynie: <strong>Foldery, które agenci mogą czytać</strong>, <strong>Programy, które agenci mogą uruchamiać (narzędzia wiersza poleceń)</strong>, <strong>Aplikacje, których agenci mogą używać</strong> i <strong>AI działające na tym komputerze</strong>. Zmieniasz je w Nessie Computer na tej maszynie, a nie w Nessie, a listy widzą tylko administratorzy komputera."
+    ],
+    "after": [
+      "W Nessie Desktop komputer, którego używasz, ma też opcję <strong>Uruchom lub zatrzymaj Nessie Computer na tym urządzeniu</strong>."
+    ]
+  },
+  "activity": {
+    "title": "Zobacz, co komputer zrobił",
+    "steps": [
+      "Otwórz komputer i wybierz <strong>Aktywność</strong>.",
+      "Pod <strong>Czeka na twoją zgodę</strong> wybierz <strong>Przejrzyj zmiany</strong>, aby zobaczyć zmiany, które agent wprowadził w kopii jednego z twoich folderów. Twoje prawdziwe pliki pozostają bez zmian, dopóki ich nie zatwierdzisz.",
+      "Pod <strong>Ostatnio</strong>, co widzą administratorzy komputera, przeczytaj, co zostało uruchomione: <strong>Przeglądarka w twoim Chrome</strong>, <strong>Sesja kodowania</strong> albo <strong>Praca w kopiach folderów</strong>, oraz czy się uruchamia, działa, zakończyła się, nie powiodła, straciła połączenie czy wymaga sprawdzenia.",
+      "Wybierz <strong>Open the conversation</strong>, aby zobaczyć, gdzie o tę pracę poproszono."
+    ]
+  },
+  "localApps": {
+    "title": "Używaj lokalnych aplikacji na komputerze",
+    "text": [
+      "Lokalne aplikacje to inne programy na komputerze, które oferują narzędzia agentom, na przykład Kelpie, T3 Code i serwery narzędzi już skonfigurowane dla Claude Code lub Codex, działające na samej maszynie. W nowo podłączonym zespole każda zainstalowana lokalna aplikacja jest włączona, dopóki ktoś jej nie wyłączy. Zespół podłączony wcześniej zachowuje tylko to, co nazwał jego właściciel. Komputer oferuje najwyżej osiem."
+    ],
+    "steps": [
+      "W Nessie Computer na maszynie otwórz <strong>Dostęp</strong> › <strong>Lokalne aplikacje</strong> i wyłącz wszystko, czego agenci nie powinni używać.",
+      "W Nessie administratorzy widzą w <strong>Przegląd</strong> komputera, które lokalne aplikacje są dostępne, a które nie są zainstalowane albo nie uruchomiły się.",
+      "W rozmowie wybierz <strong>Uruchom na komputerze</strong>. Wybierz <strong>Agent</strong>, ustaw <strong>Co może robić</strong> na <strong>Lokalne aplikacje na tym komputerze</strong>, wybierz <strong>Komputer</strong>, napisz <strong>Instrukcję</strong> i wybierz <strong>Uruchom sesję na komputerze</strong>.",
+      "Gdy agent ma lokalne aplikacje, pole wiadomości pokazuje nazwę komputera i czas, w którym się skończą. Wybierz <strong>Zakończ</strong>, aby zakończyć wcześniej."
+    ],
+    "after": [
+      "Agent zachowuje lokalne aplikacje dla twoich późniejszych wiadomości w tej rozmowie. To przestaje działać, gdy wybierzesz <strong>Zakończ</strong>, po dwóch godzinach bez użycia albo dwunastu godzinach łącznie, albo gdy komputer zostanie wyłączony lub odłączony, albo gdy twój dostęp zostanie cofnięty. Tylko osoba, która to uruchomiła, widzi <strong>Zakończ</strong>. Ustawienia samego programu zostają na komputerze, a Nessie dostaje tylko nazwę aplikacji."
     ]
   }
 }

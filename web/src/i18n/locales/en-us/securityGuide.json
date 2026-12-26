@@ -1,0 +1,202 @@
+{
+  "intro": "Use this page to see how people and programs get into your Nessie, keep secret keys, end a session you do not recognize, and check what has been done in a team.",
+  "where": {
+    "title": "Where to find it",
+    "items": [
+      "Open <strong>Admin</strong> → <strong>Security</strong>.",
+      "For your own keys, programs and sessions, open the account menu → <strong>Your settings</strong> → <strong>Security</strong>."
+    ],
+    "after": [
+      "Everyone sees <strong>Access keys</strong>, <strong>Nessie MCP</strong>, and <strong>Active sessions</strong>. <strong>Single sign-on</strong>, <strong>Audit log</strong>, and <strong>Document sharing</strong> are for people who manage the organization."
+    ]
+  },
+  "signIn": {
+    "title": "How sign-in works",
+    "text": [
+      "When your Nessie signs people in through UnlikeOtherAI, that service manages your password and two-step verification, and you change them there. An install without it keeps its own accounts, with passwords held by Nessie.",
+      "Nessie may ask for a code from your authenticator when you show a saved key. See <showKey>Show or copy a key</showKey>. If you cannot sign in, see <problems>Sign-in problems</problems>."
+    ]
+  },
+  "sso": {
+    "title": "Check single sign-on",
+    "text": [
+      "Owners and admins can see whether your organization signs people in through its own identity provider. The connection is set up and changed in UnlikeOtherAI, not in Nessie."
+    ],
+    "steps": [
+      "Open <strong>Admin</strong> → <strong>Security</strong> → <strong>Single sign-on</strong>.",
+      "Read the state of each connection under <strong>Identity providers</strong>, and the rule under <strong>Required sign-in</strong>.",
+      "To change either, the organization’s UnlikeOtherAI owner presses <strong>Manage in UnlikeOtherAI</strong>."
+    ],
+    "after": [
+      "Required sign-in is one of three rules: people can still use other permitted methods, people with a verified organization email domain must use single sign-on, or everyone in the organization must. An install that does not use UnlikeOtherAI has no organization single sign-on."
+    ]
+  },
+  "sessions": {
+    "title": "Sign out a device",
+    "steps": [
+      "Open <strong>Security</strong> and choose <strong>Active sessions</strong>. It lists the devices signed in to your account and when each was last active.",
+      "Find a device you do not use or recognize, and press <strong>Sign out</strong>.",
+      "Confirm <strong>Sign out this device?</strong> That device is signed out immediately."
+    ],
+    "after": [
+      "The device you are using is marked <strong>This device</strong>. To sign out of this one, use <strong>Sign out</strong> in the account menu."
+    ]
+  },
+  "password": {
+    "title": "Change your password",
+    "text": [
+      "This applies to installs that keep their own accounts. If yours signs you in through an identity provider, change the password with that provider."
+    ],
+    "steps": [
+      "Open <strong>Security</strong> → <strong>Active sessions</strong> and find <strong>Password</strong>.",
+      "Enter your <strong>Current password</strong>, then a <strong>New password</strong> of at least 8 characters, and again under <strong>Confirm new password</strong>.",
+      "Press <strong>Change password</strong>."
+    ]
+  },
+  "keys": {
+    "title": "Add a key",
+    "text": [
+      "An access key is a saved secret, such as a token for a service, that agents can use without you pasting it into a conversation."
+    ],
+    "steps": [
+      "Open <strong>Security</strong> → <strong>Access keys</strong> and press <strong>Add a key</strong>.",
+      "Enter a <strong>Secret key</strong>, the name of the secret: uppercase letters, numbers, and underscores, starting with a letter. Then enter its <strong>Value</strong>.",
+      "If it helps, add a <strong>User name</strong>, <strong>Web address</strong>, and <strong>Note</strong>.",
+      "Under <strong>Available to</strong>, choose <strong>Only me</strong>, <strong>A project</strong>, <strong>This team</strong>, or <strong>The whole organization</strong>.",
+      "Press <strong>Save secret</strong>."
+    ],
+    "after": [
+      "Only an organization owner or admin can save a key for a project, a team, or the organization. Anyone else’s key is saved as their own.",
+      "To show, copy or edit a key, see <showKey>Show or copy a key</showKey> and <editKey>Edit a key</editKey>."
+    ]
+  },
+  "precedence": {
+    "title": "Know which key is used",
+    "text": [
+      "The same secret key can be saved at more than one level. The order is organization, team, project, then your own. The most specific one wins.",
+      "To stop that, an owner or admin turns on <strong>Prevent overrides</strong> when saving a shared key. The broader key then wins, and a new key with the same name cannot be added under it."
+    ],
+    "items": [
+      "<strong>Where it comes from</strong> shows <strong>Effective</strong> for the key in use and <strong>Locked</strong> for one that prevents overrides.",
+      "A dimmed key is not the one in use. The column says what overrides or locks it."
+    ]
+  },
+  "revoke": {
+    "title": "Revoke a key",
+    "steps": [
+      "Find the key under <strong>Access keys</strong> and press <strong>Revoke</strong>.",
+      "Confirm <strong>Revoke this key?</strong> with <strong>Revoke secret</strong>. The key stops working everywhere it was used."
+    ],
+    "after": [
+      "You can revoke your own keys. Organization owners and admins can revoke shared ones. Turn on <strong>Show revoked</strong> to see revoked and expired keys."
+    ]
+  },
+  "programs": {
+    "title": "Manage programs signed in as you",
+    "text": [
+      "A program such as ChatGPT, Claude, or a coding agent can sign in as you through Nessie MCP. It works with your access. See <connect>Connect your agent to Nessie</connect>."
+    ],
+    "steps": [
+      "Open <strong>Security</strong> → <strong>Nessie MCP</strong>.",
+      "Read <strong>Programs signed in as you</strong>: each program, whether it is <strong>Active</strong>, <strong>Expired</strong>, or <strong>Revoked</strong>, and when it expires.",
+      "Press a program to see what it can do, which teams and mailboxes it can reach and when it was last used.",
+      "To end its access, press <strong>Revoke</strong>."
+    ],
+    "after": [
+      "Access lasts until the date shown, or until it is revoked or goes 90 days without use.",
+      "To pair a command-line agent, press <strong>Pair an agent</strong>, enter the <strong>Pairing code</strong> the tool shows, read what it will be able to do and press <strong>Allow</strong>. Allow it only if you have just run that tool yourself."
+    ]
+  },
+  "codingSessions": {
+    "title": "Let a program start coding sessions",
+    "text": [
+      "This is offered for your own active program that has the <strong>Control coding work</strong> permission."
+    ],
+    "steps": [
+      "Open the program from <strong>Programs signed in as you</strong>.",
+      "Under <strong>Start coding sessions</strong>, choose a <strong>T3 environment</strong> and a <strong>Nessie agent</strong>.",
+      "Press <strong>Allow starts</strong>. To withdraw it later, press <strong>Revoke</strong> in that section."
+    ]
+  },
+  "organisationPrograms": {
+    "title": "Control paired programs for the organization",
+    "text": [
+      "Organization admins see <strong>Organization paired agents</strong> on the <strong>Nessie MCP</strong> tab in Admin. Each entry says who it <strong>Works as</strong> and can be revoked.",
+      "Turning off <strong>Allow agent pairing</strong> stops new programs being approved. Programs already paired also cannot act in the organization’s teams while it is off."
+    ]
+  },
+  "audit": {
+    "title": "Search the audit log",
+    "text": [
+      "Owners and admins can see who did what. The log shows the team you are working in, together with entries about the organization as a whole. To see another team, switch to it."
+    ],
+    "steps": [
+      "Open <strong>Admin</strong> → <strong>Security</strong> → <strong>Audit log</strong>.",
+      "Narrow it with <strong>Who</strong>, <strong>What</strong>, <strong>Where</strong>, <strong>From</strong>, and <strong>To</strong>, and choose <strong>All</strong>, <strong>Succeeded</strong>, <strong>Refused</strong>, or <strong>Failed</strong>.",
+      "Press an entry to open it. <strong>Clear filters</strong> shows everything again."
+    ],
+    "after": [
+      "<strong>Who</strong> lists up to the 100 most active people and programs."
+    ]
+  },
+  "entry": {
+    "title": "Read an audit entry",
+    "items": [
+      "<strong>What happened</strong>: when, who, what, the outcome and why, and the record, team, project, or conversation involved.",
+      "<strong>Details</strong>: anything else recorded with the action.",
+      "<strong>The record</strong>: the action code, actor, request, IP address, browser or app, and entry number.",
+      "<strong>Related</strong>: other entries by the same person, or for the same action."
+    ]
+  },
+  "verify": {
+    "title": "Check and export the audit log",
+    "steps": [
+      "Press <strong>Verify integrity</strong>. It checks every entry of the organization against the one before it.",
+      "Read the result. It says that all entries verified, how many older ones predate verification and cannot be checked, or where the trail does not match. Press <strong>Open that entry</strong> to see it.",
+      "To take a copy, set your filters and press <strong>Export</strong>. You get a CSV file of every matching entry, or all of them if no filter is set."
+    ],
+    "after": [
+      "A trail that does not match means an entry was changed, removed, added, or moved. Each export is itself recorded in the log."
+    ]
+  },
+  "sharing": {
+    "title": "Control sharing documents by link",
+    "text": [
+      "A link lets someone open a document without signing in. It is allowed unless you turn it off. To share a document, see <shareDocument>Share a document by link</shareDocument>."
+    ],
+    "steps": [
+      "Open <strong>Admin</strong> → <strong>Security</strong> → <strong>Document sharing</strong>.",
+      "For the organization, set <strong>Allow sharing by link</strong>. Teams follow it unless they choose otherwise. Turn on <strong>Same for every team</strong> to stop them choosing.",
+      "For the team you are in, set <strong>Allow sharing by link in</strong> that team.",
+      "Check the list of what is shared by link. Press <strong>Stop sharing</strong> to end a link for everyone."
+    ],
+    "after": [
+      "While sharing is off, existing links do not open."
+    ]
+  },
+  "words": {
+    "title": "What the words mean",
+    "terms": [
+      {
+        "term": "Session",
+        "meaning": "One signed-in device or browser."
+      },
+      {
+        "term": "Access key",
+        "meaning": "A saved secret that Nessie and its agents can use."
+      },
+      {
+        "term": "Secret key",
+        "meaning": "The name of an access key, used to decide which one wins."
+      },
+      {
+        "term": "Paired program",
+        "meaning": "A program you allowed to work in Nessie as you."
+      },
+      {
+        "term": "Refused",
+        "meaning": "In the audit log: something was tried and was not allowed."
+      }
+    ]
+  }
+}

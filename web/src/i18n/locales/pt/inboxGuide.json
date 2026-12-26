@@ -8,17 +8,23 @@
   "where": {
     "title": "Onde a encontrar",
     "items": [
-      "Abra <strong>Canais</strong>. <strong>Caixa de entrada</strong> é a primeira secção do menu, acima de <strong>Com estrela</strong>, <strong>Projetos</strong>, <strong>Canais</strong> e <strong>Mensagens diretas</strong>.",
+      "Abra <strong>Canais</strong>. A <strong>Caixa de entrada</strong> é a primeira secção do menu, acima de <strong>Com estrela</strong>, <strong>Projetos</strong>, <strong>Canais partilhados</strong> e <strong>Mensagens diretas</strong>.",
       "Os <strong>Tópicos</strong> e as mensagens por ler estão agora na <strong>Caixa de entrada</strong>, e não em linhas separadas no topo do menu. As ligações antigas para correio, tópicos e não lidas abrem lá.",
-      "Em <strong>As suas definições</strong> → <strong>Contas ligadas</strong>, ou <strong>Administração</strong> → <strong>Endereços de e-mail</strong>, escolha <strong>Abrir correio</strong>."
+      "Em <strong>As suas definições</strong> → <strong>Contas ligadas</strong>, ou <strong>Administração</strong> → <strong>Endereços de e-mail</strong>, escolha <strong>Abrir correio</strong>.",
+      "Quando uma caixa de correio estiver ligada, o mesmo correio também fica em <clients>Clientes</clients> › <strong>Caixas de correio</strong> › <strong>Todas</strong>."
     ]
   },
   "connect": {
     "title": "Ligar uma conta de e-mail",
+    "text": [
+      "Pode começar em <strong>As suas definições</strong> → <strong>Contas ligadas</strong> → <strong>Email</strong> → <strong>Ligar caixa de correio</strong>, ou em <strong>Clientes</strong> › <strong>Caixas de correio</strong> com <strong>Ligar uma caixa de correio</strong>. Enquanto nenhuma caixa de correio estiver ligada, <strong>Ligar email</strong> também aparece em <strong>Caixa de entrada</strong>, em <strong>Canais</strong>."
+    ],
     "steps": [
-      "Junto a <strong>Caixa de entrada</strong>, prima <strong>+</strong> e escolha <strong>Ligar caixa de correio</strong>.",
-      "Escolha Gmail, Microsoft 365 ou outro endereço. O Gmail e o Microsoft 365 pedem que inicie sessão no fornecedor. Os outros endereços usam os servidores IMAP e SMTP e uma palavra-passe.",
-      "A caixa aparece em <strong>Caixa de entrada</strong>. O menu <strong>⋯</strong> tem <strong>Definições da caixa</strong> e <strong>Sincronizar agora</strong>."
+      "Se lhe perguntarem <strong>Onde está o seu email?</strong>, escolha <strong>Gmail</strong>, <strong>iCloud Mail</strong> ou <strong>Outro endereço de email</strong>. Caso contrário, introduza o seu endereço de email e escolha <strong>Continuar</strong>. O Nessie procura as definições.",
+      "Para Google ou Microsoft, inicie sessão de forma segura com o fornecedor. Para outros endereços, introduza a sua palavra-passe. Alguns fornecedores, incluindo o iCloud, precisam de uma palavra-passe específica para a aplicação, que cria na sua conta nesse fornecedor.",
+      "Dê um nome à ligação, se quiser, e depois escolha <strong>Ligar</strong>.",
+      "Se não for possível encontrar as definições, introduza o <strong>Servidor de email</strong>, ou escolha <strong>Introduzir todas as definições</strong> e preencha o seu <strong>Email</strong>, o <strong>Nome de utilizador</strong>, a <strong>Palavra-passe</strong> e o <strong>Servidor de email</strong> de entrada e de saída, a <strong>Porta</strong> e a <strong>Segurança</strong>. Deixe as portas e a segurança em <strong>Automático</strong> para que sejam testadas as normais. Só são suportadas ligações cifradas.",
+      "A caixa de correio aparece em <strong>Caixa de entrada</strong>. Para escolher que agentes a podem usar, abra a página da conta em <strong>As suas definições</strong> → <strong>Contas ligadas</strong> e vá a <strong>Agentes com acesso</strong>."
     ]
   },
   "privacy": {
@@ -151,6 +157,38 @@
       "Um agente só lê uma caixa depois de lhe ser dado acesso.",
       "O que um agente lê de uma caixa <strong>Só você</strong> não é mostrado aos colegas.",
       "Mover para a reciclagem pode ser anulado a partir da <strong>Reciclagem</strong>."
+    ]
+  },
+  "manage": {
+    "title": "Editar, testar ou desligar uma caixa de correio",
+    "items": [
+      "Abra a página da conta da caixa de correio em <strong>As suas definições</strong> → <strong>Contas ligadas</strong>. Estes controlos são para servidores de email que introduziu com palavra-passe.",
+      "<strong>Editar</strong> altera o nome, a palavra-passe ou os servidores, e verifica o novo início de sessão antes de guardar. Deixe a palavra-passe vazia para a manter.",
+      "<strong>Testar</strong> verifica a ligação e diz <strong>A ligação à caixa de correio funciona.</strong>, ou porque não funciona.",
+      "<strong>Desconectar</strong> retira de imediato o acesso dos seus agentes. Nada na própria caixa de correio é tocado.",
+      "A pessoa que ligou uma caixa de correio pessoal é quem a gere. Numa caixa de correio partilhada, quem a gere é um proprietário ou administrador."
+    ]
+  },
+  "problems": {
+    "title": "Quando uma caixa de correio precisa de atenção",
+    "text": [
+      "Aparece uma marca de aviso com <strong>Requer atenção</strong> na caixa de correio no menu. Em <strong>Caixas de correio</strong>, a caixa pode mostrar <strong>Sessão terminada</strong> com <strong>Ligar novamente</strong>, ou <strong>Verificar as definições da caixa de correio</strong> quando o acesso ao correio está desligado ou a leitura não é permitida."
+    ],
+    "items": [
+      "<strong>Inicie sessão novamente para retomar a sincronização.</strong>: volte a ligar a caixa de correio.",
+      "<strong>A sincronização da caixa de correio está desligada.</strong> ou <strong>Esta caixa de correio não permite leitura.</strong>: verifique as definições da caixa de correio.",
+      "Um limite de pedidos ou um tempo esgotado no fornecedor: aguarde um pouco e atualize.",
+      "Se disser que a vista da pasta mudou, atualize. Se o fornecedor não suportar um filtro de pesquisa, remova-o.",
+      "Uma palavra-passe recusada ou uma ligação segura recusada aparece ao ligar ou testar. Verifique a palavra-passe, ou use uma específica para a aplicação.",
+      "Se a sua organização não permitir que esta aplicação aceda ao email, pergunte ao administrador de email."
+    ]
+  },
+  "gmailDrafts": {
+    "title": "Rascunhos do Gmail que precisam do Gmail",
+    "items": [
+      "Um rascunho do Gmail com anexos, ou com conteúdo que o Nessie não consegue editar com segurança, tem de ser enviado a partir do Gmail. Use <strong>Abrir o Gmail para enviar este rascunho</strong>.",
+      "Se uma versão anterior já puder ser um rascunho do Gmail, repita o texto original para o recuperar, ou escolha <strong>Criar um novo rascunho do Gmail</strong> antes de enviar as suas alterações.",
+      "Se uma atualização de rascunho ou um envio não puder ser confirmado, veja nos seus rascunhos do Gmail ou no correio enviado. O Nessie não o envia outra vez. Depois, comece um novo email."
     ]
   }
 }

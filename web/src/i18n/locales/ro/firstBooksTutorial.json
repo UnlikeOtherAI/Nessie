@@ -1,0 +1,69 @@
+{
+  "goal": {
+    "title": "Ce veți face",
+    "text": [
+      "Veți ține o carte de numerar mică pentru Juniper Corner Café: un cont bancar, cu încasări de £240.00 și o plată de £86.40 cu chitanța ei, plus un extras bancar potrivit și închis. La final, soldul contabil și soldul bancar coincid la £653.60.",
+      "Acestea sunt înregistrări reale în registrele echipei dumneavoastră. Ca să exersați, folosiți o echipă păstrată pentru încercări."
+    ],
+    "items": [
+      "O echipă care are Finanțe. Finanțele sunt testate cu un număr limitat de echipe.",
+      "Rolul <strong>Contabil</strong>. Vedeți <access>cine poate folosi registrele</access>.",
+      "Un fișier cu chitanța pentru cumpărătura de £86.40: PDF, JPEG sau PNG, de până la 10 MiB. Orice imagine clară este suficientă pentru exersare.",
+      "Dacă echipa are deja o carte de numerar, folosiți doar contul nou și lăsați celelalte neatinse."
+    ]
+  },
+  "record": {
+    "title": "1. Adăugați un cont și înregistrați două tranzacții",
+    "steps": [
+      "Deschideți <strong>Finanțe</strong> › <strong>Conturi</strong>. Dacă apar termenii Finanțelor, citiți-i, bifați cele patru afirmații și alegeți <strong>Acceptați și continuați</strong>. Alegeți <strong>Adăugați cont</strong>, introduceți <strong>Cont curent</strong> ca <strong>Nume</strong>, alegeți <strong>GBP</strong> ca <strong>Monedă</strong>, păstrați <strong>Dată</strong> de azi, introduceți <strong>500.00</strong> ca <strong>Sold inițial</strong> și alegeți <strong>Adăugați cont</strong>. Contul apare cu soldul lui.",
+      "Deschideți <strong>Finanțe</strong> › <strong>Tranzacții</strong> și alegeți <strong>Înregistrați tranzacția</strong>. Alegeți <strong>Cont curent</strong> sub <strong>Cont</strong>, păstrați <strong>Dată</strong> de azi, introduceți <strong>Comanda pentru catering</strong> ca <strong>Descriere</strong> și <strong>240.00</strong> ca <strong>Sumă</strong>, apoi alegeți <strong>Înregistrați tranzacția</strong>. Nessie spune că a fost salvată în registrul de casă al echipei.",
+      "Înregistrați a doua tranzacție în același mod: <strong>Boabe de cafea</strong>, suma <strong>-86.40</strong>. Semnul minus o face bani ieșiți."
+    ],
+    "after": [
+      "Contul are acum £653.60."
+    ]
+  },
+  "receipt": {
+    "title": "2. Atașați chitanța",
+    "steps": [
+      "Deschideți <strong>Finanțe</strong> › <strong>Chitanțe</strong> și alegeți <strong>Adăugați chitanța</strong>. Alegeți <strong>Alegeți fișierul</strong> sub <strong>Fișier original</strong> și selectați chitanța. Introduceți <strong>Boabe de cafea</strong> ca <strong>Descriere</strong>, data de azi ca <strong>Dată</strong>, <strong>GBP</strong> și <strong>86.40</strong>, apoi alegeți <strong>Adăugați chitanța</strong>. Chitanța este arhivată ca <strong>În așteptarea înregistrării</strong>.",
+      "Deschideți chitanța, alegeți <strong>Găsiți o cheltuială existentă</strong>, selectați înregistrarea <strong>Boabe de cafea</strong> și alegeți <strong>Asociați chitanța</strong>. Chitanța trece la <strong>Înregistrată</strong>. Niciun sold nu se schimbă."
+    ]
+  },
+  "importStatement": {
+    "title": "3. Importați extrasul bancar",
+    "text": [
+      "De obicei descărcați acest fișier de la bancă. Pentru tutorial, folosiți cele două rânduri de mai jos și înlocuiți <code>YYYY-MM-DD</code> cu data de azi."
+    ],
+    "steps": [
+      "Deschideți <strong>Finanțe</strong> › <strong>Reconciliere bancară</strong> și alegeți <strong>Import extras</strong>. Alegeți <strong>Cont curent</strong>, introduceți data de azi ca <strong>Data de final a extrasului</strong> și <strong>653.60</strong> ca <strong>Sold bancar de închidere</strong>. Alegeți <strong>Lipiți CSV în schimb</strong>, lipiți rândurile în <strong>Text CSV</strong> și alegeți <strong>Verifică importul</strong>. Ambele rânduri sunt marcate <strong>Linie nouă</strong>. Alegeți <strong>Import extras</strong>. Extrasul se deschide."
+    ]
+  },
+  "close": {
+    "title": "4. Potriviți liniile și închideți extrasul",
+    "steps": [
+      "Pe extras, alegeți <strong>Verificați liniile nepotrivite</strong>. Deschideți linia <strong>Comanda pentru catering</strong>, selectați înregistrarea de sub <strong>Tranzacții eligibile</strong> și alegeți <strong>Potriviți tranzacția</strong>. Linia este acum potrivită.",
+      "Reveniți și faceți la fel pentru <strong>Boabe de cafea</strong>. <strong>Linii nepotrivite</strong> este goală.",
+      "Deschideți fila <strong>Extrase</strong> și selectați extrasul. <strong>Diferență</strong> este zero. Alegeți <strong>Închideți extrasul</strong> și confirmați. Extrasul trece de la <strong>Open</strong> la <strong>Closed</strong>."
+    ]
+  },
+  "check": {
+    "title": "Verificați că a funcționat",
+    "text": [
+      "Extrasul spune <strong>Closed</strong>, <strong>Sold contabil</strong> este £653.60 și <strong>Diferență</strong> este zero."
+    ],
+    "items": [
+      "Dacă <strong>Verifică importul</strong> semnalează un rând, verificați că fiecare dată este de azi, scrisă ca an, lună, zi cu cratime, și că sumele folosesc punct zecimal. Vedeți <statements>importul unui extras</statements>.",
+      "Dacă <strong>Închideți extrasul</strong> lipsește, ceva până la data de final este încă nepotrivit sau diferența nu este zero. Fiecare tranzacție înregistrată în acest cont până la acea dată trebuie să aibă și linia ei din extras. Vedeți <closing>închiderea unui extras</closing>."
+    ]
+  },
+  "next": {
+    "title": "Ce urmează",
+    "items": [
+      "<categories>Clasificați și etichetați tranzacțiile</categories>.",
+      "<receipts>Arhivați o chitanță și înregistrați cheltuiala din ea</receipts>, atunci când banii nu au fost încă introduși.",
+      "<schedules>Programați o înregistrare repetitivă</schedules> sau <reopen>redeschideți un extras</reopen> ca să-l corectați.",
+      "<invoiceTutorial>Trimiteți prima factură și înregistrați plata ei</invoiceTutorial>."
+    ]
+  }
+}

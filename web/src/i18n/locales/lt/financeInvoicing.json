@@ -1,0 +1,196 @@
+{
+  "purpose": {
+    "title": "Kam tai skirta",
+    "text": [
+      "Finansai saugo jūsų sąskaitas faktūras ir kreditinius dokumentus bei įrašo, ką klientai yra sumokėję. Parašote juodraštį, rezervuojate numerį su fiksuotu PDF, išsiunčiate, patvirtinate, kad sąskaita išrašyta, ir tada kiekvieną mokėjimą priskiriate sąskaitoms, kurias jis apima. Tai, ką kiekvienas klientas dar skolingas, išplaukia iš šių įrašų.",
+      "Finansai įrašo pinigus, kurie jau pajudėjo. Jis neišrašo sąskaitos klientui ir neima pinigų iš banko sąskaitos."
+    ]
+  },
+  "where": {
+    "title": "Kur tai rasti",
+    "items": [
+      "<strong>Finansai</strong> › <strong>Sąskaitos faktūros</strong>, su rodiniais <strong>Visos išrašytos</strong>, <strong>Juodraščiai</strong> ir <strong>Paruošta išrašymui</strong>.",
+      "<strong>Finansai</strong> › <strong>Kreditinės sąskaitos</strong> ir <strong>Finansai</strong> › <strong>Gauti mokėjimai</strong>.",
+      "<strong>Administravimas</strong> › <strong>Finansų nustatymai</strong> › <strong>Išdavėjas ir numeravimas</strong>, kur nurodomi jūsų verslo duomenys ir numerių serijos.",
+      "Kliento įrašas skyriuje <strong>Klientai</strong> › <strong>Finansai</strong>, kur matyti, kiek tas klientas skolingas."
+    ],
+    "after": [
+      "Nessie programėlės iPhone, iPad ir Android turi savo ekranus sąskaitoms faktūroms, kreditiniams dokumentams ir gautiems mokėjimams."
+    ]
+  },
+  "before": {
+    "title": "Prieš pradedant",
+    "items": [
+      "Priimkite Finansų sąlygas ir patikrinkite savo prieigą. <finance>Finansai: pradžia</finance> paaiškina abu.",
+      "Kiekvieną įmonę, individualią veiklą ar kitą verslą, kuriam išrašote sąskaitas, pridėkite kaip <finance>įmonės subjektą</finance>.",
+      "Sukurkite komandos <crm>klientų įrašus</crm>. Sąskaita klientui išrašoma iš šių įrašų."
+    ]
+  },
+  "issuer": {
+    "title": "Nustatykite išdavėją, logotipą ir numerių serijas",
+    "text": [
+      "Kiekvienas įmonės subjektas laiko savo verslo duomenis, logotipą, maketą, banko duomenis, numerių serijas, juodraščius ir išrašytas sąskaitas. Norėdami atidaryti vieno subjekto nustatymus, Finansų apžvalgoje arba skyriuje <strong>Finansų nustatymai</strong> › <strong>Įmonių subjektai</strong> pasirinkite <strong>Sąskaitų faktūrų nustatymai</strong>."
+    ],
+    "steps": [
+      "Atidarykite <strong>Administravimas</strong> › <strong>Finansų nustatymai</strong> › <strong>Išdavėjas ir numeravimas</strong>. Jei komandai priklauso daugiau nei vienas verslas, skyriuje <strong>Įmonės subjektas</strong> pasirinkite tą, kurį nustatote.",
+      "Jei dar nieko neišsaugota, galite pasirinkti <strong>Užpildyti iš įmonės subjekto</strong>, kad pradėtumėte nuo subjekto įrašo.",
+      "Skyriuje <strong>Įmonės duomenys</strong> įveskite teisinį pavadinimą, teisinę formą, adresą, registracijas ir kontaktų bei registro duomenis, kurie turi būti jūsų dokumentuose.",
+      "Skyriuje <strong>Mokesčiai ir taisyklės</strong> patikrinkite šalį, pasirinkite valiutą ir įrašykite PVM registraciją su datomis, kuriomis ji galioja. Įveskite tik datas, kurias galite parodyti. Nežinoma pabaigos data ir jokia pabaigos data yra skirtingi atsakymai.",
+      "Skyriuje <strong>Išvaizda ir logotipas</strong> įkelkite PNG ar JPEG logotipą iki 2 MiB, kurio kiekviena pusė nuo 16 iki 4 096 pikselių. Pasirinkite jo vietą ir dydį, <strong>Sąskaitos šablonas</strong> (<strong>Classic</strong>, <strong>Modernus</strong>, <strong>Minimalus</strong> arba <strong>Vadybinis</strong>), popieriaus dydį, akcento spalvą, sąskaitos kalbą ir stulpelius, kuriuos rodyti.",
+      "Skyriuje <strong>Banko ir mokėjimo duomenys</strong> įveskite sąskaitą, mokėjimo nurodymus, numatytąsias apmokėjimo dienas ir numatytąsias mokėjimo sąlygas.",
+      "Pasirinkite <strong>Atsisiųsti pavyzdinį PDF</strong>, kad patikrintumėte maketą, tada <strong>Išsaugoti išdavėjo duomenis</strong>.",
+      "Skyriuje <strong>Numeravimas</strong> pasirinkite dokumento tipą, priešdėlį iš raidžių A–Z, skaitmenų 0–9, / arba -, ir pirmą nenaudotą numerį. Pasirinkite <strong>Sukurti numeravimo seriją</strong>. Sąskaitoms faktūroms ir kreditiniams dokumentams reikia atskirų serijų."
+    ],
+    "after": [
+      "Galite išsaugoti neužpildytus duomenis, tačiau dėl to negalėsite išrašyti dokumento. Logotipo ir maketo pakeitimai taikomi sąskaitoms, išrašytoms vėliau. Jau išrašyti dokumentai lieka tokie, kokie buvo. Numeriai niekada nenaudojami du kartus.",
+      "Šiems duomenims redaguoti ir seriją kurti reikia leidimo. Paklauskite komandos administratoriaus apie <strong>Finansų nustatymai</strong> › <strong>Prieiga</strong>."
+    ]
+  },
+  "countryRules": {
+    "title": "Ką apima šalių taisyklės",
+    "text": [
+      "Išrašymo šalis seka įmonės subjektą. Nessie turi sąskaitų faktūrų taisykles 27 ES šalims ir Jungtinei Karalystei. Dokumento išrašymo ir tiekimo datos turi patekti į 2026 ar 2027 metus arba į 2026 metus, jei naudojate vieną iš dviejų senesnių, pažymėtų 2026, Jungtinės Karalystės ar Čekijos taisyklių rinkinių. Kai pasirenkate šalį, kortelė skyriuje <strong>Mokesčiai ir taisyklės</strong> rodo jos valiutą, standartinius ir lengvatinius PVM tarifus, PVM numerio formatą, įmonių registrą, kiek laiko reikia saugoti įrašus ir jos 2026 m. elektroninio sąskaitų faktūrų išrašymo padėtį."
+    ],
+    "items": [
+      "Taisyklės apima standartines, lengvatines, nulinio tarifo ir neapmokestinamas sąskaitas, sąskaitas iš verslo, nesančio PVM mokėtoju, atvirkštinį apmokestinimą tarp ES verslų, eksportą už PVM taikymo srities ribų ir vietinį PVM perskaičiavimą sąskaitai užsienio valiuta.",
+      "Parinktys, pažymėtos <strong>(nepalaikoma)</strong>, pavyzdžiui kasos apskaita, fiksuotasis tarifas, maržos schemos, PVM grupės, savarankiškas išrašymas ir Šiaurės Airija, negali būti naudojamos dokumentui išrašyti.",
+      "Jungtinė Karalystė: standartinio tarifo PVM taip pat reikia datuotos mokesčių momento taisyklės su įrodymais. Šis puslapis parodo, ar ji įrašyta, bet negali jos pridėti. Be jos negalite išrašyti standartinio tarifo UK sąskaitos.",
+      "Čekija: asmenys, atsakingi už sandorį ir už buhalterinį įrašą, kiekvienas įrašo deklaraciją prieš dokumento išrašymą.",
+      "Kai šalis reikalauja struktūrizuotų elektroninių sąskaitų, kortelė tai nurodo. Prieš pasikliaudami PDF toje šalyje, patikrinkite tai."
+    ]
+  },
+  "drafts": {
+    "title": "Parašykite sąskaitos faktūros juodraštį",
+    "steps": [
+      "Atidarykite <strong>Finansai</strong> › <strong>Sąskaitos faktūros</strong> ir pasirinkite <strong>Nauja sąskaita faktūra</strong>. Tas pats mygtukas yra Finansų apžvalgoje. Išdavėjo numatytosios reikšmės gali užpildyti valiutą, išrašymo datą, apmokėjimo datą ir mokėjimo sąlygas.",
+      "Skyriuje <strong>Šalys</strong> pasirinkite <strong>Pasirinkti, kam išrašyti sąskaitą</strong>. Pridėkite mokėtoją, jei už kitą asmenį moka kas nors kitas, ir pristatymo kontaktą, jei PDF siųsite el. paštu. Pristatymo kontaktui reikalingas el. pašto adresas.",
+      "Dokumente rodomam vardui įveskite jį arba pasirinkite <strong>Kopijuoti dabartinį pavadinimą į šį juodraštį</strong>.",
+      "Skyriuje <strong>Dokumentas</strong> patikrinkite valiutą, numatomas išrašymo ir apmokėjimo datas, mokėjimo sąlygas ir išdavėjo duomenis.",
+      "Skyriuje <strong>Lines</strong> pasirinkite <strong>Pridėti eilutę</strong>. Kiekvienai eilutei nurodykite aprašymą, kiekį, vieneto kainą, nuolaidą (0, jei jos nėra) ir mokesčių skaičiavimą: <strong>Be mokesčių skaičiavimo</strong>, <strong>PVM pridedamas prie neto</strong> arba <strong>PVM įskaičiuotas į kainą</strong>.",
+      "Norėdami prie juodraščio laikyti palaikantį failą, atidarykite <strong>Susietas įrodymas</strong>, pasirinkite jums prieinamą esamą failą, peržiūrėkite jį ir pasirinkite <strong>Susieti šį failą</strong>."
+    ],
+    "after": [
+      "Išsaugojimo mygtuko nėra. Pakeitimai išsaugomi, kai visi privalomi laukai teisingi, o pranešimas virš juodraščio parodo, ar jie išsaugoti. Jei ankstesnio išsaugojimo rezultatas nežinomas, pasirinkite <strong>Patikrinti išsaugojimo būseną</strong>. Jei kas nors kitas išsaugojo kitą versiją, pasirinkite <strong>Tęsti nuo išsaugotos versijos</strong> ir nukopijuokite atgal pakeitimus, kurių dar norite iš žemiau išsaugotų.",
+      "Juodraštis nekuria sąskaitos ir nesukuria skolos. Jį pašalinti galite pasirinkę <strong>Ištrinti juodraštį</strong> iš <strong>Veiksmai</strong>. Ištrinto juodraščio atkurti negalima.",
+      "Agentai ir prijungtos programos gali paruošti Finansų darbą, kad jį patikrintumėte. Žr. <financeAgents>Xero, CFO agentas ir finansų patvirtinimai</financeAgents>."
+    ]
+  },
+  "issue": {
+    "title": "Paruoškite sąskaitą su numeriu ir patvirtinkite išrašymą",
+    "steps": [
+      "Atidarykite išsaugotą juodraštį ir pasirinkite <strong>Peržiūrėti išsaugotą sąskaitą</strong>. Atsakykite į klausimus apie gavėją, prekes ar paslaugas, mokesčius ir datas bei pasirinkite numerių seriją. Pasirinkite <strong>Patikrinti šiuos faktus</strong>.",
+      "Pasirinkite <strong>Paruošti numeruotą dokumentą</strong>. Tai rezervuoja numerį ir fiksuoja jūsų peržiūrėtus duomenis. Sąskaita dar neišrašyta.",
+      "Pasirinkite <strong>Atidaryti numeruoto dokumento paruošimą</strong> arba vėliau raskite jį skyriuje <strong>Paruošta išrašymui</strong>. Pasirinkite <strong>Atsisiųsti fiksuotą PDF</strong>.",
+      "Išsiųskite PDF arba suteikite klientui prieigą prie jo jame nurodytą išrašymo dieną (UTC). Galite jį išsiųsti el. paštu iš Nessie, kaip aprašyta toliau.",
+      "Jei išsiuntėte kitu būdu, pasirinkite <strong>Susieti originalų įrodymą</strong> ir pasirinkite JSON pareiškimą, prikabintą prie šios komandos užduoties. Jame įrašoma, kada ir kaip gavėjui buvo išsiųstas tikslus PDF ar kada jis galėjo su juo susipažinti. <strong>Atsisiųsti tuščią įrodymo šabloną</strong> duoda formos pavyzdį. Tada pasirinkite <strong>Įrašyti šį įrodymą</strong>.",
+      "Čekijos dokumentui, kuriam reikia deklaracijų, kiekvienas atsakingas asmuo naudoja <strong>Atsisiųsti mano deklaraciją</strong>, prikabina savo JSON failą prie komandos užduoties ir įrašo savo sutikimą.",
+      "Pasirinkite <strong>Baigti išrašymą</strong>, tada <strong>Patvirtinti išrašymą</strong>. Rezultatui patikrinti naudokite <strong>Atidaryti išrašytą dokumentą</strong>."
+    ],
+    "after": [
+      "Finansai sąskaitą laiko išrašyta tik tada, kai patvirtinate. Patvirtinimas nieko nesiunčia. Išrašymui išrašymo dieną reikia įrašyto perdavimo ar gavėjo prieigos, todėl planuokite PDF išsiųsti tą pačią dieną.",
+      "Išrašyta sąskaita atsiranda skyriuje <strong>Visos išrašytos</strong>. Atidarykite ją, kad pamatytumėte sumas, jos ginčus ir <strong>Atsisiųsti PDF</strong>."
+    ]
+  },
+  "email": {
+    "title": "Siųsti PDF el. paštu",
+    "text": [
+      "Jums reikia <strong>Mail</strong> pašto dėžutės, bendros su komanda, sąskaitos gavėjo kontakto su el. pašto adresu ir šiandienos datos kaip PDF išrašymo datos (UTC)."
+    ],
+    "steps": [
+      "Numeruotame paruošime atsisiųskite fiksuotą PDF, tada pasirinkite <strong>Siųsti PDF el. paštu</strong>.",
+      "Pasirinkite komandos pašto dėžutę ir patikrinkite gavėją, temą, priedą ir žinutę.",
+      "Pasirinkite <strong>Peržiūrėti laišką</strong>, tada <strong>Siųsti laišką</strong>.",
+      "Jei pašto serveris laišką priėmė, bet Finansai dar neįrašė, pasirinkite <strong>Įrašyti perdavimą</strong>. Tada grįžkite į paruošimą ir patvirtinkite išrašymą."
+    ],
+    "after": [
+      "Jei rezultatas neaiškus, prieš siųsdami dar vieną kopiją, pasirinkite <strong>Patikrinti siuntimo būseną</strong>. Pašto serveris laišką gali būti jau priėmęs."
+    ]
+  },
+  "credits": {
+    "title": "Kredituoti arba atšaukti sąskaitą",
+    "text": [
+      "Išrašytą sąskaitą taisoma kreditine sąskaita. Norint ją atšaukti, reikia nukreditinti visą likusią sumą. Pirminė sąskaita ir visi mokėjimai lieka istorijoje."
+    ],
+    "steps": [
+      "Atidarykite išrašytą sąskaitą ir pasirinkite <strong>Peržiūrėti kreditinę sąskaitą</strong>.",
+      "Nurodykite priežastį, pažymėkite eilutes, kurias mažinate, ir įveskite kiekvieno sumažinimo sumą. Pasirinkite <strong>Patikrinti šiuos faktus</strong>.",
+      "Pasirinkite <strong>Paruošti numeruotą dokumentą</strong>, tada atsisiųskite, išsiųskite ir patvirtinkite jį taip pat, kaip sąskaitą.",
+      "Išrašytą kreditinę sąskaitą atidarykite skiltyje <strong>Finansai</strong> › <strong>Kreditinės sąskaitos</strong>. Kreditui panaudoti pasirinkite <strong>Priskirti sąskaitai</strong>, o jau grąžintai sumai įrašyti – <strong>Įrašyti pastebėtą grąžinimą</strong>."
+    ],
+    "after": [
+      "Kreditinės sąskaitos išrašymas, jos panaudojimas ir pinigų grąžinimas yra atskiri žingsniai. Nepriskirtas kreditas sąskaitos nepadengia, o grąžinimo įrašas jokių pinigų neperveda."
+    ]
+  },
+  "payments": {
+    "title": "Įrašyti mokėjimą ir priskirti jį sąskaitoms",
+    "steps": [
+      "Atidarykite <strong>Finansai</strong> › <strong>Gauti mokėjimai</strong> ir pasirinkite <strong>Įrašyti gautus pinigus</strong>.",
+      "Pasirinkite pirminį skolininką, t. y. klientą, kuris yra skolingas. Jei mokėjo kas nors kitas, įveskite, kas iš tiesų sumokėjo.",
+      "Įveskite sumą, valiutą ir operacijos datą. Pasirinkite <strong>Pasirinkti įrodymą</strong>, įveskite nuorodą iš banko išrašo arba kasos kvito ir pasirinkite <strong>Naudoti šią nuorodą</strong>.",
+      "Pasirinkite <strong>Peržiūrėti įrašą</strong>, tada <strong>Patvirtinti įrašą</strong>.",
+      "Atidarykite mokėjimą ir pasirinkite <strong>Priskirti sąskaitai</strong>. Pasirinkite sąskaitą, įveskite visą pinigų sumą arba jos dalį ir datą, tada peržiūrėkite ir patvirtinkite. Jei žinote, kiek šio priskyrimo dalies ginčijama, įveskite ją. Jei nežinote, palikite laukelį tuščią."
+    ],
+    "after": [
+      "Niekas nepriskiriama automatiškai. Nepriskirti pinigai lieka prieinami, ir juos galima panaudoti tik to paties skolininko, išrašytojo ir valiutos sąskaitoms.",
+      "Norėdami ištaisyti priskyrimą, pasirinkite <strong>Atšaukti visą priskyrimą</strong>, nurodykite priežastį ir priskirkite iš naujo. Norėdami įrašyti sumą, kurią jau grąžinote iš nepanaudotos dalies, pasirinkite <strong>Įrašyti pastebėtą grąžinimą</strong>.",
+      "Jei Nessie negali patvirtinti įrašo rezultato, prieš bandydami dar kartą pasirinkite <strong>Patikrinti pradinį rezultatą</strong>, kad niekas nebūtų įrašyta du kartus."
+    ]
+  },
+  "disputes": {
+    "title": "Įrašyti ir išspręsti ginčą",
+    "steps": [
+      "Atidarykite išrašytą sąskaitą skiltyje <strong>Finansai</strong> › <strong>Sąskaitos</strong> ir pasirinkite <strong>Įrašyti ginčą</strong>.",
+      "Įveskite ginčijamas sumas pagal eilutes, įsigaliojimo datą, priežastį ir kur apie ją pranešta, pavyzdžiui el. laiške ar skambutyje.",
+      "Kai ginčas išspręstas, pasirinkite <strong>Išspręsti ginčą</strong> ir įrašykite datą, priežastį ir šaltinį."
+    ]
+  },
+  "balance": {
+    "title": "Patikrinkite kliento likutį",
+    "text": [
+      "Atidarykite klientą skiltyje <strong>Klientai</strong> ir pasirinkite <strong>Finansai</strong>.",
+      "<strong>Sąskaitų likutis</strong> – tai suma, kurią dar reikia sumokėti pagal išrašytas sąskaitas. <strong>Grynoji padėtis</strong> atima mokėjimus ir kreditus, įrašytus tam pačiam skolininkui, kurių dar nepriskyrėte. Neigiama grynoji padėtis reiškia, kad klientas turi kreditą. Kiekviena valiuta rodoma atskiroje eilutėje. Jei reikalingų įrašų nėra visų, Nessie parodo, kad grynoji padėtis nepasiekiama.",
+      "Pavyzdžiui, neapmokėta 120 £ sąskaita ir 50 £ mokėjimas, dar nepriskirtas sąskaitai, duoda 120 £ sąskaitų likutį ir 70 £ grynąją padėtį."
+    ]
+  },
+  "schedule": {
+    "title": "Žiūrėkite, kas turi būti sumokėta ir kas vėluoja",
+    "text": [
+      "<strong>Sutartiniai mokėjimo terminai</strong>, Finansų apžvalgoje ir kliento Finansų rodinyje, sugrupuoja skolas pagal jūsų sąskaitose sutartas datas. Jis naudoja įrašytus mokėjimo terminus, priskyrimus ir ginčus. Sumos pažymimos <strong>Vėluoja</strong>, <strong>Ginčijama</strong> arba <strong>Nėra mokėjimo termino</strong>.",
+      "Nesiginčijama suma, praėjusi mokėjimo terminą, laikoma vėluojančia, kai įrašai leidžia tik vieną būdą likutį padalyti į ginčijamą ir nesiginčijamą dalis. Jei galimi keli padalijimai, padalijimas lieka neišspręstas."
+    ]
+  },
+  "words": {
+    "title": "Ką reiškia žodžiai",
+    "terms": [
+      {
+        "term": "Juodraštis",
+        "meaning": "Sąskaita, kurią rašote. Ji neturi numerio ir nieko nėra skolinga."
+      },
+      {
+        "term": "Laukia išrašymo",
+        "meaning": "Numeris rezervuotas ir PDF fiksuotas, bet išrašymas dar neįrašytas."
+      },
+      {
+        "term": "Išrašyta",
+        "meaning": "Finansai įrašė dokumentą kaip išrašytą."
+      },
+      {
+        "term": "Neapmokėta",
+        "meaning": "Tai, kas lieka iš sąskaitos po to, kai jai priskirti mokėjimai ir kreditai."
+      },
+      {
+        "term": "Galima priskirti arba grąžinti",
+        "meaning": "Mokėjimo ar kredito dalis, kurios dar nepanaudojote arba negrąžinote."
+      }
+    ]
+  },
+  "good": {
+    "title": "Verta žinoti",
+    "items": [
+      "Finansai automatiškai nekuria mokėjimo nuorodų ir nesiunčia mokėjimo priminimų.",
+      "Likučiai apima tai, kas įrašyta Nessie. Kitur laikomos knygos ir niekieno neįrašyti mokėjimai į juos neįtraukiami.",
+      "Sąrašo puslapis – tai vienas įrašų puslapis, todėl jo neskaitykite kaip bendros sumos.",
+      "Finansai rodo tik pasirinktos komandos įrašus, kuriuos leidžia matyti jūsų prieiga. Kiekvieno verslo subjekto įrašai laikomi atskirai."
+    ]
+  }
+}

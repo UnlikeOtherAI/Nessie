@@ -1,0 +1,77 @@
+{
+  "goal": {
+    "title": "Mida sa teed",
+    "text": [
+      "Alustad kanalit ühe töö jaoks ettevõttes Juniper Studio, mis on väljamõeldud disainistuudio, kaasad sinna kaks kolleegi, peate seal lühikese vestluse ja helistad neile. Lõpuks on kanalis sinu sõnum ja vastus lõimes, oled saatnud otsesõnumi ja alustanud kõnet."
+    ],
+    "items": [
+      "Meeskond, kus on kaks kolleegi, siin Sam ja Priya, kes on oma kutsed vastu võtnud. Vaata <firstTeam>Seadista oma meeskond ja kutsu inimesi</firstTeam>.",
+      "Meeskond, mille kõned kasutavad Jitsit, mis ei vaja kontot. Organisatsiooni omanik või administraator valib selle meeskonna lehel jaotises <strong>Kõned</strong>. Vaata <callService>Vali kõneteenus</callService>."
+    ]
+  },
+  "create": {
+    "title": "1. Loo kanal",
+    "steps": [
+      "Ava vasakul ribal <strong>Kanalid</strong>. Rubriigi <strong>Jagatud kanalid</strong> kõrval vajuta plussi, <strong>Loo kanal</strong>. Avaneb aken <strong>Loo kanal</strong>.",
+      "Väljale <strong>Nimi</strong> kirjuta <strong>client-website</strong>, jäta <strong>Nähtavus</strong> väärtusele <strong>Public</strong> ja vajuta <strong>Loo kanal</strong>. Kanal avaneb ja sina oled selle esimene liige."
+    ]
+  },
+  "people": {
+    "title": "2. Lisa oma kolleegid",
+    "steps": [
+      "Kanali päises vajuta <strong>Liikmed (1)</strong>. Avaneb <strong>Üksikasjad</strong> vahekaardil <strong>Inimesed</strong>.",
+      "Vajuta <strong>Lisa inimesi</strong> ja seejärel Samu ja Priya kõrval <strong>Lisa</strong>."
+    ],
+    "after": [
+      "Sulge <strong>Üksikasjad</strong>. Päises on nüüd kolm liiget ja kanal ilmub Sami ja Priya nimekirja rubriigis <strong>Jagatud kanalid</strong>."
+    ]
+  },
+  "talk": {
+    "title": "3. Kirjuta sõnum ja vasta lõimes",
+    "steps": [
+      "Sõnumikastis kirjuta <strong>@</strong> ja vali Sam, seejärel kirjuta <strong>kas sa saadad uued fotod avalehe jaoks?</strong> ja vajuta Enter. Sinu sõnum ilmub kanalisse ja mainimine juhib Sami tähelepanu sellele.",
+      "Liiguta hiire sinu sõnumi peale ja vajuta <strong>Vasta lõimes</strong>. Kanali kõrvale avaneb paneel <strong>Lõim</strong>.",
+      "Kirjuta paneelis <strong>Vajan neid reedeks.</strong> ja vajuta Enter. Sinu esimese sõnumi all olev riba ütleb, et on üks vastus."
+    ],
+    "after": [
+      "Lõim hoiab järelepärimise koos küsimusega, nii et kanal jääb loetavaks."
+    ]
+  },
+  "direct": {
+    "title": "4. Saada otsesõnum",
+    "steps": [
+      "Rubriigi <strong>Otsesõnumid</strong> kõrval vajuta plussi, <strong>Alusta uut vestlust</strong>. Avaneb leht <strong>Uus sõnum</strong>.",
+      "Väljale <strong>Kellele</strong> otsi Priya ja vali ta. Kirjuta <strong>Kas vaataksid enne, kui Sam fotod saadab, üle värvid?</strong> ja vajuta Enter. Vestlus ilmub rubriigi <strong>Otsesõnumid</strong> alla."
+    ]
+  },
+  "call": {
+    "title": "5. Alusta kõnet",
+    "steps": [
+      "Ava uuesti <strong>client-website</strong> ja vajuta päises <strong>Alusta kõnet</strong>. Avaneb aken <strong>Kõne algas</strong> ja Samile ning Priyale helistatakse.",
+      "Koosoleku avamiseks vajuta <strong>Liitu kõnega</strong>."
+    ],
+    "after": [
+      "Iga kolleeg näeb mis tahes avatud Nessie ekraanil akent <strong>Sissetulev kõne</strong> ja vajutab kas <strong>Vastan</strong>, et liituda, või <strong>Keeldu</strong>. Aken <strong>Kõne algas</strong> näitab jaotises <strong>Vastused</strong> iga vastust."
+    ]
+  },
+  "check": {
+    "title": "Kontrolli, kas see töötas",
+    "text": [
+      "<strong>client-website</strong> loetleb kolm liiget ja näitab sinu sõnumit koos lõimega ning sinu sõnum Priyale on rubriigis <strong>Otsesõnumid</strong>."
+    ],
+    "items": [
+      "Inimesi lisades ei pakuta Samu ega Priyat, sest nad pole oma kutset veel vastu võtnud. Vaata <pending>Vaata, kes on sinu meeskonnas</pending>.",
+      "<strong>Alusta kõnet</strong> ütleb <strong>Lisa veel üks inimene, et kõne alustada</strong>: lisa esmalt kanalisse keegi.",
+      "Kõne ei alga ja palub ühendada konto: sinu meeskond kasutab Google Meeti või Microsoft Teamsi. Vali Jitsi või <callAccount>ühenda konto</callAccount>."
+    ]
+  },
+  "next": {
+    "title": "Mis edasi",
+    "items": [
+      "<firstAgent>Loo oma esimene agent ja anna talle töö</firstAgent>.",
+      "<settings>Muuda kanali seadeid</settings>, näiteks teemat, seda, kes seda näeb, ja seda, kes on selles.",
+      "<respond>Kuidas agendid vastavad</respond> selgitab, mis juhtub, kui agent on kanalis.",
+      "<calls>Kõned</calls> käsitleb vastamata kõnesid ja teisi kõneteenuseid."
+    ]
+  }
+}

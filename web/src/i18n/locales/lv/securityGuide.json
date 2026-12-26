@@ -1,0 +1,202 @@
+{
+  "intro": "Izmantojiet šo lapu, lai redzētu, kā cilvēki un programmas nonāk jūsu Nessie, glabātu slepenās atslēgas, izbeigtu nepazīstamu sesiju un pārbaudītu, kas komandā ir izdarīts.",
+  "where": {
+    "title": "Kur to atrast",
+    "items": [
+      "Atveriet <strong>Admin</strong> → <strong>Drošība</strong>.",
+      "Savām atslēgām, programmām un sesijām atveriet konta izvēlni → <strong>Jūsu iestatījumi</strong> → <strong>Drošība</strong>."
+    ],
+    "after": [
+      "Ikviens redz <strong>Piekļuves atslēgas</strong>, <strong>Nessie MCP</strong> un <strong>Aktīvās sesijas</strong>. <strong>Vienotā pieteikšanās</strong>, <strong>Audita žurnāls</strong> un <strong>Dokumentu koplietošana</strong> ir paredzēti cilvēkiem, kas pārvalda organizāciju."
+    ]
+  },
+  "signIn": {
+    "title": "Kā darbojas pierakstīšanās",
+    "text": [
+      "Kad jūsu Nessie pierakstīs cilvēkus caur UnlikeOtherAI, šis pakalpojums pārvalda jūsu paroli un divpakāpju verifikāciju, un tās mainiet tur. Instalācija bez tā patur savus kontus, un paroles glabā Nessie.",
+      "Nessie var prasīt kodu no jūsu autentifikatora, kad parādāt saglabātu atslēgu. Skatiet <showKey>Parādīt vai nokopēt atslēgu</showKey>. Ja nevarat pierakstīties, skatiet <problems>Pierakstīšanās problēmas</problems>."
+    ]
+  },
+  "sso": {
+    "title": "Pārbaudiet vienoto pieteikšanos",
+    "text": [
+      "Īpašnieki un administratori var redzēt, vai jūsu organizācija pierakstīs cilvēkus caur savu identitātes pakalpojumu. Savienojumu iestata un maina UnlikeOtherAI, nevis Nessie."
+    ],
+    "steps": [
+      "Atveriet <strong>Admin</strong> → <strong>Drošība</strong> → <strong>Vienotā pieteikšanās</strong>.",
+      "Izlasiet katra savienojuma stāvokli sadaļā <strong>Identitātes pakalpojumi</strong> un noteikumu sadaļā <strong>Obligātā pierakstīšanās</strong>.",
+      "Lai mainītu kādu no tiem, organizācijas UnlikeOtherAI īpašnieks nospiež <strong>Pārvaldīt UnlikeOtherAI</strong>."
+    ],
+    "after": [
+      "Obligātā pierakstīšanās ir viens no trim noteikumiem: cilvēki joprojām var izmantot citas atļautās metodes, cilvēki ar pārbaudītu organizācijas e-pasta domēnu drīkst izmantot tikai vienoto pieteikšanos, vai arī visiem organizācijā tā ir jāizmanto. Instalācijai, kas neizmanto UnlikeOtherAI, organizācijas vienotās pieteikšanās nav."
+    ]
+  },
+  "sessions": {
+    "title": "Izrakstīt ierīci",
+    "steps": [
+      "Atveriet <strong>Drošība</strong> un izvēlieties <strong>Aktīvās sesijas</strong>. Tur uzskaitītas ierīces, kas pierakstītas jūsu kontā, un kad katra pēdējo reizi bija aktīva.",
+      "Atrodiet ierīci, ko neizmantojat vai nepazīstat, un nospiediet <strong>Izrakstīties</strong>.",
+      "Apstipriniet <strong>Izrakstīt šo ierīci?</strong> Šī ierīce tiek nekavējoties izrakstīta."
+    ],
+    "after": [
+      "Ierīce, ko izmantojat, ir atzīmēta ar <strong>Šī ierīce</strong>. Lai izrakstītos no šīs, izmantojiet <strong>Izrakstīties</strong> konta izvēlnē."
+    ]
+  },
+  "password": {
+    "title": "Mainiet savu paroli",
+    "text": [
+      "Tas attiecas uz instalācijām, kas patur savus kontus. Ja jūsu konts pierakstās caur identitātes pakalpojumu, mainiet paroli tajā."
+    ],
+    "steps": [
+      "Atveriet <strong>Drošība</strong> → <strong>Aktīvās sesijas</strong> un atrodiet <strong>Parole</strong>.",
+      "Ievadiet savu <strong>Pašreizējo paroli</strong>, tad <strong>Jauno paroli</strong> vismaz 8 rakstzīmes garu un vēlreiz zem <strong>Apstiprināt jauno paroli</strong>.",
+      "Nospiediet <strong>Mainīt paroli</strong>."
+    ]
+  },
+  "keys": {
+    "title": "Pievienot atslēgu",
+    "text": [
+      "Piekļuves atslēga ir saglabāts noslēpums, piemēram, pakalpojuma pilnvara, ko aģenti var izmantot, jums to neielīmējot sarunā."
+    ],
+    "steps": [
+      "Atveriet <strong>Drošība</strong> → <strong>Piekļuves atslēgas</strong> un nospiediet <strong>Pievienot atslēgu</strong>.",
+      "Ievadiet <strong>Noslēpuma atslēgu</strong> — noslēpuma nosaukumu: lielie burti, cipari un apakšsvītras, sākot ar burtu. Tad ievadiet tā <strong>Vērtību</strong>.",
+      "Ja palīdz, pievienojiet <strong>Lietotājvārdu</strong>, <strong>Tīmekļa adresi</strong> un <strong>Piezīmi</strong>.",
+      "Sadaļā <strong>Pieejams</strong> izvēlieties <strong>Tikai man</strong>, <strong>Projekts</strong>, <strong>Šī komanda</strong> vai <strong>Visa organizācija</strong>.",
+      "Nospiediet <strong>Saglabāt noslēpumu</strong>."
+    ],
+    "after": [
+      "Atslēgu projektam, komandai vai organizācijai var saglabāt tikai organizācijas īpašnieks vai administrators. Ikvienas citas atslēga tiek saglabāta kā viņa paša.",
+      "Lai parādītu, kopētu vai labotu atslēgu, skatiet <showKey>Parādīt vai nokopēt atslēgu</showKey> un <editKey>Labot atslēgu</editKey>."
+    ]
+  },
+  "precedence": {
+    "title": "Zināt, kura atslēga tiek izmantota",
+    "text": [
+      "Tā pati noslēpuma atslēga var būt saglabāta vairākos līmeņos. Kārtība ir organizācija, komanda, projekts un tad jūsu pašu. Visspecifiskākā uzvar.",
+      "Lai to apturētu, īpašnieks vai administrators, saglabājot koplietotu atslēgu, ieslēdz <strong>Neļaut pārrakstīt</strong>. Tad platākā atslēga uzvar, un zem tās nevar pievienot jaunu atslēgu ar tādu pašu nosaukumu."
+    ],
+    "items": [
+      "<strong>Kur tā nāk no</strong> rāda <strong>Efektīvā</strong> atslēgai, kas tiek izmantota, un <strong>Bloķēta</strong> atslēgai, kas neļauj pārrakstīt.",
+      "Atslēga, kas ir pelēkota, nav tā, kas tiek izmantota. Kolonnā ir teikts, kas to pārraksta vai bloķē."
+    ]
+  },
+  "revoke": {
+    "title": "Atsaukt atslēgu",
+    "steps": [
+      "Atrodiet atslēgu sadaļā <strong>Piekļuves atslēgas</strong> un nospiediet <strong>Atsaukt</strong>.",
+      "Apstipriniet <strong>Atsaukt šo atslēgu?</strong> ar <strong>Atsaukt noslēpumu</strong>. Atslēga pārstāj darboties visur, kur tā tika izmantota."
+    ],
+    "after": [
+      "Savas atslēgas varat atsaukt paši. Organizācijas īpašnieki un administratori var atsaukt koplietotās. Ieslēdziet <strong>Rādīt atsauktās</strong>, lai redzētu atsauktās un beigušās atslēgas."
+    ]
+  },
+  "programs": {
+    "title": "Pārvaldīt programmas, kas pierakstītas kā jūs",
+    "text": [
+      "Programma, piemēram, ChatGPT, Claude vai kodēšanas aģents, var pierakstīties kā jūs caur Nessie MCP. Tā strādā ar jūsu piekļuvi. Skatiet <connect>Savienojiet savu aģentu ar Nessie</connect>."
+    ],
+    "steps": [
+      "Atveriet <strong>Drošība</strong> → <strong>Nessie MCP</strong>.",
+      "Skatiet <strong>Programmas, pieteiktas kā jūs</strong>: katru programmu, to, vai tā ir <strong>Aktīvs</strong>, <strong>Beidzies</strong> vai <strong>Atsaukta</strong>, un kad tai beidzas derīgums.",
+      "Nospiediet programmu, lai redzētu, ko tā var darīt, uz kurām komandām un pastkastēm tai ir piekļuve un kad tā pēdējo reizi tika izmantota.",
+      "Lai izbeigtu tās piekļuvi, nospiediet <strong>Atsaukt</strong>."
+    ],
+    "after": [
+      "Piekļuve ir spēkā līdz norādītajam datumam vai līdz tā tiek atsaukta vai 90 dienas netiek izmantota.",
+      "Lai savienotu komandrindas aģentu, nospiediet <strong>Savienot aģentu</strong>, ievadiet <strong>Savienošanas kodu</strong>, ko rāda rīks, izlasiet, ko tas varēs darīt, un nospiediet <strong>Atļaut</strong>. Atļaujiet tikai tad, ja tikko esat palaidis šo rīku paši."
+    ]
+  },
+  "codingSessions": {
+    "title": "Ļaut programmai sākt kodēšanas sesijas",
+    "text": [
+      "Tas tiek piedāvāts tikai jūsu pašu aktīvajai programmai, kurai ir atļauja <strong>Vadīt kodēšanas darbu</strong>."
+    ],
+    "steps": [
+      "Atveriet programmu sadaļā <strong>Programmas, pieteiktas kā jūs</strong>.",
+      "Sadaļā <strong>Sākt kodēšanas sesijas</strong> izvēlieties <strong>T3 vidi</strong> un <strong>Nessie aģentu</strong>.",
+      "Nospiediet <strong>Atļaut sākšanu</strong>. Lai to vēlāk atsauktu, nospiediet <strong>Atsaukt</strong> šajā sadaļā."
+    ]
+  },
+  "organisationPrograms": {
+    "title": "Kontrolēt organizācijas savienotās programmas",
+    "text": [
+      "Organizācijas administratori redz <strong>Organizācijas savienotos aģentus</strong> cilnē <strong>Nessie MCP</strong> sadaļā Admin. Katrā ierakstā ir norādīts, kā tas darbojas (<strong>Darbojas kā</strong>), un to var atsaukt.",
+      "Ja izslēdzat <strong>Atļaut aģenta savienošanu</strong>, jaunas programmas vairs netiek apstiprinātas. Jau savienotās programmas arī nevar darboties organizācijas komandās, kamēr šī iespēja ir izslēgta."
+    ]
+  },
+  "audit": {
+    "title": "Meklēt audita žurnālā",
+    "text": [
+      "Īpašnieki un administratori var redzēt, kas ko darīja. Žurnālā ir tā komanda, kurā strādājat, kā arī ieraksti par organizāciju kopumā. Lai redzētu citu komandu, pārslēdzieties uz to."
+    ],
+    "steps": [
+      "Atveriet <strong>Admin</strong> → <strong>Drošība</strong> → <strong>Audita žurnāls</strong>.",
+      "Sašauriniet sarakstu ar laukiem <strong>Kas</strong>, <strong>Ko</strong>, <strong>Kur</strong>, <strong>No</strong> un <strong>Kam</strong> un izvēlieties <strong>Visi</strong>, <strong>Izdevās</strong>, <strong>Noraidīts</strong> vai <strong>Neizdevās</strong>.",
+      "Nospiediet ierakstu, lai to atvērtu. <strong>Notīrīt filtrus</strong> parāda visu no jauna."
+    ],
+    "after": [
+      "<strong>Kas</strong> saraksts rāda līdz 100 visaktīvākajiem cilvēkiem un programmām."
+    ]
+  },
+  "entry": {
+    "title": "Kā lasīt audita ierakstu",
+    "items": [
+      "<strong>Kas notika</strong>: kad, kas, ko, rezultāts un iemesls, kā arī ieraksts, komanda, projekts vai saruna, uz ko tas attiecas.",
+      "<strong>Informācija</strong>: viss pārējais, kas ierakstīts kopā ar darbību.",
+      "<strong>Ieraksts</strong>: darbības kods, veicējs, pieprasījums, IP adrese, pārlūkprogramma vai lietotne un ieraksta numurs.",
+      "<strong>Saistītie</strong>: citi tā paša cilvēka ieraksti vai ieraksti par to pašu darbību."
+    ]
+  },
+  "verify": {
+    "title": "Pārbaudīt un eksportēt audita žurnālu",
+    "steps": [
+      "Nospiediet <strong>Pārbaudīt integritāti</strong>. Tiek pārbaudīts katrs organizācijas ieraksts pret iepriekšējo.",
+      "Izlasiet rezultātu. Tajā ir norādīts, vai visi ieraksti ir pārbaudīti, cik vecāku ierakstu nevar pārbaudīt, jo tie ir pirms pārbaudes ieviešanas, vai kur ķēde nesakrīt. Lai redzētu ierakstu, nospiediet <strong>Atvērt šo ierakstu</strong>.",
+      "Lai izveidotu kopiju, iestatiet filtrus un nospiediet <strong>Eksportēt</strong>. Jūs saņemsiet CSV failu ar visiem atbilstošajiem ierakstiem vai visiem, ja filtri nav iestatīti."
+    ],
+    "after": [
+      "Ja ķēde nesakrīt, tas nozīmē, ka ieraksts ir mainīts, dzēsts, pievienots vai pārvietots. Katrs eksports pats tiek ierakstīts žurnālā."
+    ]
+  },
+  "sharing": {
+    "title": "Kontrolēt dokumentu kopīgošanu ar saiti",
+    "text": [
+      "Saite ļauj kādam atvērt dokumentu bez pierakstīšanās. Tā ir atļauta, ja vien to neizslēdzat. Lai kopīgotu dokumentu, skatiet <shareDocument>Dokumenta kopīgošana ar saiti</shareDocument>."
+    ],
+    "steps": [
+      "Atveriet <strong>Admin</strong> → <strong>Drošība</strong> → <strong>Dokumentu kopīgošana</strong>.",
+      "Organizācijai iestatiet <strong>Atļaut kopīgošanu ar saiti</strong>. Komandas to ievēro, ja vien neizvēlas citādi. Ieslēdziet <strong>Tas pats visām komandām</strong>, lai komandas nevarētu izvēlēties.",
+      "Komandai, kurā esat, iestatiet <strong>Atļaut kopīgošanu ar saiti</strong> šajā komandā.",
+      "Pārbaudiet kopīgoto saišu sarakstu. Nospiediet <strong>Pārtraukt kopīgošanu</strong>, lai visiem izbeigtu saiti."
+    ],
+    "after": [
+      "Kamēr kopīgošana ir izslēgta, esošās saites neatveras."
+    ]
+  },
+  "words": {
+    "title": "Ko nozīmē vārdi",
+    "terms": [
+      {
+        "term": "Sesija",
+        "meaning": "Viena pierakstīta ierīce vai pārlūkprogramma."
+      },
+      {
+        "term": "Piekļuves atslēga",
+        "meaning": "Saglabāts noslēpums, ko Nessie un tās aģenti var izmantot."
+      },
+      {
+        "term": "Slepenā atslēga",
+        "meaning": "Piekļuves atslēgas nosaukums, pēc kura izlemj, kura atslēga ir spēkā."
+      },
+      {
+        "term": "Savienota programma",
+        "meaning": "Programma, kurai esat atļāvis darboties Nessie kā jums."
+      },
+      {
+        "term": "Noraidīts",
+        "meaning": "Audita žurnālā: kāds mēģinājums tika veikts, bet netika atļauts."
+      }
+    ]
+  }
+}

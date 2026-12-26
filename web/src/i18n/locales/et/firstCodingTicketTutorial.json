@@ -1,0 +1,69 @@
+{
+  "goal": {
+    "title": "Mida sa teed",
+    "text": [
+      "Kirjutad pileti väikese muudatuse kohta kohviku veebisaidil, laset agendil sellele alustada koodimisseansi oma arvutis ja vaatad üle tagasi tuleva tõmbetaotluse. Seansi alustad ise projekti kanalist, nii näed iga osa enne, kui lased agendil pileteid ilma järelevalveta töödelda."
+    ],
+    "items": [
+      "Oma arvuti, mis on ühendatud meeskonnaga ja millel on kohviku veebisaidi hoidla. Vaata <computer>Ühenda Nessie Computer ja lase agendil seda kasutada</computer>.",
+      "<t3>T3 Code</t3> töötab selles arvutis, on sisse logitud Claude Code'iga või Codexiga ning hoidla on lisatud projektina. Arvuti peab suutma ka GitHubis või Forgejos haru üles lükata ja tõmbetaotluse avada.",
+      "Projekt koos tahvliga, mille liige sa oled ja mida saad muuta. Vaata <project>Planeeri töö tahvlil</project>.",
+      "Meeskonnaga jagatud agent, mis on lisatud projekti <channels>kanalile</channels> ja millel on lubatud töötada sinu arvutis vahekaardil <computers>Agendid</computers>. Selles õpetuses nimetatakse teda <strong>CTO</strong>. Vaata <agent>Loo oma esimene agent</agent>.",
+      "Kinnitatud hoidla webhook projektis. Nessie ei alusta T3 Code'i seanssi ilma selleta. Selle seadistamiseks on vaja organisatsiooni omanikku või administraatorit ja olemasolevat pileti külge seotud tõmbetaotlust: järgi <repository>Saada GitHubi või Forgejo ülevaated tagasi koodimisseansile</repository>."
+    ]
+  },
+  "write": {
+    "title": "1. Kirjuta pilet",
+    "steps": [
+      "Ava projekti tahvel ja vajuta <strong>Uus ülesanne</strong>. Avaneb uue pileti aken.",
+      "Väljale <strong>Pealkiri</strong> kirjuta <strong>Lisa pühapäeva lahtiolekuajad</strong>.",
+      "Väljale <strong>Kirjeldus</strong> kirjuta: „Näita lahtiolekuaegade lehel pühapäeva kohta 10:00 kuni 16:00. Jäta tööpäevade ajad nii, nagu need on.”",
+      "Vajuta <strong>Loo ülesanne</strong>. Pilet ilmub tahvlile numbriga, mis koosneb sinu projekti lühendist ja loendist, näiteks <strong>CAF-1</strong>."
+    ]
+  },
+  "start": {
+    "title": "2. Alusta tööd",
+    "steps": [
+      "Ava projekti kanal ja vajuta sõnumikastis nuppu <strong>Käivita arvutis</strong>. Avaneb sama nimega aken.",
+      "Jaotises <strong>Agent</strong> vali <strong>CTO</strong>. Jaotises <strong>Mida see tohib teha</strong> vali <strong>Kohalikud rakendused selles arvutis</strong> ja jaotises <strong>Arvuti</strong> vali <strong>Privaatne arvuti</strong>.",
+      "Väljale <strong>Juhis</strong> kirjuta: „Loe pilet CAF-1. Alusta kohviku veebisaidi hoidlas T3 Code'i seanssi, et muudatus teha, testid käivitada ja avada tõmbetaotlus, mis nimetab CAF-1. Ütle mulle tõmbetaotluse aadress.” Kasuta oma pileti numbrit.",
+      "Vajuta <strong>Alusta arvuti käivitust</strong>. Sinu juhis ilmub kanalisse ja agent vastab, kui seanss on alanud."
+    ]
+  },
+  "follow": {
+    "title": "3. Jälgi koodimisseanssi",
+    "steps": [
+      "Ava külgribal <strong>Dev</strong> ja vajuta selle menüüs <strong>T3 Sessions</strong>. Uus seanss on nimekirjas, nimetatud projekti ja töö järgi.",
+      "Ava seanss. Näed juhiseid, mille see sai, mida koodiagent kirjutas ja iga tööriista, mida ta käivitas. Oota, kuni see teatab tõmbetaotlusest."
+    ],
+    "after": [
+      "Kui seanss küsib kinnitust või saladust, ava see T3 Code'is ja vasta seal. Et anda lisajuhiseid, kirjuta sõnumiväljale ja vajuta <strong>Saada</strong>."
+    ]
+  },
+  "review": {
+    "title": "4. Vaata tõmbetaotlus üle",
+    "steps": [
+      "Ava tõmbetaotlus aadressil, mille agent või seanss sulle andis, GitHubis või Forgejos. Loe muudetud failid ja selle kontrollide tulemused.",
+      "Kui midagi tuleb muuta, saada seansile sõnum, mis täpselt, ja oota, kuni ta uuesti üles lükkab. Kui oled rahul, kinnita ja ühenda tõmbetaotlus.",
+      "Ava pilet tahvlil, kleebi tõmbetaotluse aadress kommentaarikasti ja vajuta <strong>Postita</strong>. Seejärel lohista pilet olekusse <strong>Valmis</strong>."
+    ]
+  },
+  "check": {
+    "title": "Kontrolli, kas see töötas",
+    "text": [
+      "See töötas, kui ühendatud tõmbetaotlus näitab pühapäeva aegu ja nimetab sinu pileti ning pilet on olekus <strong>Valmis</strong>."
+    ],
+    "items": [
+      "Agent ütleb, et tuleb kinnitada ja lubada hoidla webhook. Ülal olevast nimekirjast puudub webhook või see on peatatud: järgi <repository>webhooki samme</repository> ja vali käivitajal <strong>Jätka</strong>.",
+      "Agent ütleb, et T3 Code ei tööta või ei leia väljavõtet. Ava arvutis T3 Code, veendu, et hoidla on üks tema projektidest, ja vajuta uuesti <strong>Käivita arvutis</strong>."
+    ]
+  },
+  "next": {
+    "title": "Mis edasi",
+    "items": [
+      "<devTickets>Jälgi pileti tööd rubriigis Dev</devTickets>.",
+      "<unattended>Lase agendil pileteid töödelda, kui sa eemal oled</unattended>.",
+      "<factory>Seadista töövoog sõltumatu ülevaatusega</factory>."
+    ]
+  }
+}

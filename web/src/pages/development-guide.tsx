@@ -5,6 +5,7 @@ import { linkTags } from '../i18n/link-tags'
 import { Rich } from '../i18n/rich'
 import { DocFigure } from './doc-media'
 import { FactoryLink } from './factory-link'
+import { GuideSection } from './guide-section'
 
 const tags = linkTags({
   boardSources: '/docs/board-sources',
@@ -72,6 +73,8 @@ export const DevelopmentGuidePage = () => {
       <p>{copy.tickets.choice}</p>
       <p>{copy.tickets.review}</p>
       <p>{copy.tickets.missing}</p>
+
+      <GuideSection copy={copy.unattended} id="unattended-ticket-work" tags={tags} />
 
       <h2 id="dev-section">{copy.dev.title}</h2>
       <Para text={copy.dev.intro} />

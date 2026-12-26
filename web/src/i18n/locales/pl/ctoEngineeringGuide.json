@@ -226,6 +226,16 @@
         "<strong>Diagnostyka retro ze śladów</strong><br/>Sprawdzaj najczęstsze błędy narzędzi, pętle ponowień i efekt zasad przed/po",
         "<code>nessie_retro_run_traces</code>",
         "Odczyt<br/><code>coding_sessions_read</code>"
+      ],
+      [
+        "<strong>Coding sessions</strong><br/>Odczyt sesji T3, uruchamianie i porządkowanie wątków oraz prośba o zaimportowanie wcześniejszej historii T3. Zatwierdzanie, rejestrowanie i potwierdzanie na komputerze pozostają po Twojej stronie",
+        "<code>nessie_t3_catalog_http_orchestration_shellSnapshot</code><br/><code>nessie_coding_session_schema_get</code><br/><code>nessie_t3_session_rpc_orchestration_launchThread</code><br/><code>nessie_dev_thread_organize</code>, <code>nessie_dev_thread_group</code><br/><code>nessie_retained_import_issuers_list</code>, <code>nessie_retained_issuer_enrollment_request</code>, <code>nessie_retained_import_grants_list</code>",
+        "Odczyt / Zapis<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"
+      ],
+      [
+        "<strong>Builds</strong><br/>Lista buildów zespołu i odczyt jednego z nich. Zatrzymać build może tylko osoba z uprawnieniem do sterowania nim, na jego stronie w Nessie",
+        "<code>nessie_dev_builds_list</code><br/><code>nessie_dev_build_get</code>",
+        "Odczyt<br/><code>coding_sessions_read</code>"
       ]
     ],
     "recipeTitle": "Przykład: sprawdź i dostrój projekt z Claude Code lub Codex",

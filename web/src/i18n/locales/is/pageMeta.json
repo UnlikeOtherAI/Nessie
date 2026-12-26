@@ -2,6 +2,14 @@
   "docs": {
     "sidebar": "Leiðbeiningar",
     "categories": {
+      "tutorials": {
+        "label": "Kennslur",
+        "summary": "Skref fyrir skref leiðbeiningar um fyrstu verkin sem nýtt teymi vinnur í Nessie."
+      },
+      "chat": {
+        "label": "Teymisspjall",
+        "summary": "Talaðu í rásum og beinum skilaboðum, hringdu hvert í annað og fylgstu með pósti og ólesnum samtölum."
+      },
       "agents": {
         "label": "Umboðsmenn",
         "summary": "Búðu til umboðsmenn, talaðu við þá og láttu þá vinna samkvæmt áætlunum og atburðum."
@@ -18,13 +26,21 @@
         "label": "Viðskiptavinir og sala",
         "summary": "Svaraðu viðskiptavinum á öllum rásum, haltu utan um CRM og nærðu listana."
       },
+      "finance": {
+        "label": "Fjármál",
+        "summary": "Haltu sjóðbókinni, sendu reikninga, greiddu birgjum, keyrðu launavinnslu og lokaðu mánuðinum."
+      },
       "computers": {
         "label": "Tölvur",
         "summary": "Gefðu umboðsmönnum alvöru tölvu og láttu þá keyra á gervigreindarlíkönunum sem þú hefur þegar."
       },
+      "admin": {
+        "label": "Stjórnun",
+        "summary": "Stýrðu fólki, teymum, öryggi, gervigreindarlíkönum og reikningum fyrir stofnunina þína."
+      },
       "connect": {
         "label": "Setja upp og tengja",
-        "summary": "Settu upp Nessie, notaðu API þess og tengdu ChatGPT, Claude og MCP-verkfæri."
+        "summary": "Settu upp Nessie, kynntu þér hvernig það virkar, notaðu API-ið og tengdu ChatGPT, Claude og MCP-verkfæri."
       }
     },
     "menu": {
@@ -51,6 +67,11 @@
       "navLabel": "CRM og samskiptaleiðir við viðskiptavini",
       "title": "CRM-kerfi og allar samskiptaleiðir við viðskiptavini, sameiginleg með umboðsmönnunum þínum",
       "summary": "Eitt CRM-kerfi fyrir fólk og umboðsmenn, með vefspjalli, textaskilaboðum, Facebook, Instagram, sameiginlegum pósthólfum, fréttabréfum og samfélagsmiðlum."
+    },
+    "teamFinance": {
+      "navLabel": "Fjármál teymisins",
+      "title": "Haldið bókhaldi teymisins með Nessie Fjármálum",
+      "summary": "Sjáið hvað viðskiptavinur skuldar enn, finnið kvittunina á bak við kostnað og stemmið bókhaldið af við bankayfirlit."
     },
     "employees": {
       "navLabel": "Stafrænir starfsmenn",
@@ -287,15 +308,230 @@
       "title": "Þjónusta við viðskiptavini sem svarar úr því sem þú veist",
       "summary": "Allar samskiptaleiðir viðskiptavina í einu pósthólfi. Umboðsmaður svarar úr skjölunum sem þú valdir, á tungumáli viðskiptavinarins, og lætur manneskju taka við þegar hann er óviss."
     },
-    "teamFinance": {
-      "navLabel": "Fjármál teymisins",
-      "title": "Haldið bókhaldi teymisins með Nessie Fjármálum",
-      "summary": "Sjáið hvað viðskiptavinur skuldar enn, finnið kvittunina á bak við kostnað og stemmið bókhaldið af við bankayfirlit."
-    },
     "inboxGuide": {
       "navLabel": "Innhólf",
       "title": "Tölvupóstur og ólesið í Innhólfi",
       "summary": "Tengdu pósthólf, flokkaðu og svaraðu pósti, náðu upp svörum og breyttu skilaboðum í verkefni."
+    },
+    "financeGuide": {
+      "navLabel": "Fjármál",
+      "title": "Haltu bókhaldi teymisins þíns",
+      "summary": "Opnaðu Finance, samþykktu skilmálana, veldu hverjir mega nota bækurnar og settu upp fyrirtækin þín."
+    },
+    "financeCash": {
+      "navLabel": "Sjóðbók",
+      "title": "Skráðu peninga og geymdu kvittanir",
+      "summary": "Bættu við reikningum, skráðu færslur, geymdu kvittanir, notaðu sniðmát og áætlanir og leiðréttu mistök."
+    },
+    "financeBank": {
+      "navLabel": "Banki og afstemming",
+      "title": "Berðu bækurnar saman við bankann",
+      "summary": "Tengdu banka til að sjá stöður, fluttu inn yfirlit, paraðu línur og lokaðu tímabilinu."
+    },
+    "financeSuppliers": {
+      "navLabel": "Birgjar og reikningar",
+      "title": "Fylgstu með reikningum birgja og því sem þú skuldar",
+      "summary": "Bættu við birgjum, skráðu reikninga, greiðslur og inneignir og sjáðu hvað er á gjalddaga."
+    },
+    "financeInvoicing": {
+      "navLabel": "Reikningar og greiðslur",
+      "title": "Sendu viðskiptavinum reikninga og skráðu greiðslur þeirra",
+      "summary": "Stilltu upplýsingar útgefanda, gefðu út númeraða reikninga og kreditreikninga, skráðu greiðslur og sjáðu hvað hver viðskiptavinur skuldar."
+    },
+    "financeLedger": {
+      "navLabel": "Höfuðbók og skýrslur",
+      "title": "Haltu bókunum, keyrðu skýrslur og lokaðu mánuðinum",
+      "summary": "Settu upp höfuðbókina, bókaðu færslur, lestu sjóðs- og bókhaldsskýrslur og sendu bókaranum mánaðargögnin."
+    },
+    "financePayroll": {
+      "navLabel": "Launavinnsla",
+      "title": "Launavinnsla",
+      "summary": "Settu upp vinnuveitendur og launahlutverk, keyrðu og samþykktu laun, gefðu út launaseðla og skráðu hverjir hafa fengið greitt."
+    },
+    "financeCompliance": {
+      "navLabel": "Skil og skrár",
+      "title": "Fylgstu með skilafrestum og breytingum í skrám",
+      "summary": "Haltu skilafrestum hvers fyrirtækis með áminningum, fylgstu með opinberum skrám og flettu upp því sem hvert land krefst."
+    },
+    "financeAgents": {
+      "navLabel": "Umboðsmenn og samþykktir",
+      "title": "Notaðu umboðsmenn og tengd forrit með Finance",
+      "summary": "Samþykktu það sem forrit leggur til, tengdu Xero, láttu CFO-umboðsmanninn vinna og notaðu Finance úr Claude eða ChatGPT."
+    },
+    "channelsGuide": {
+      "navLabel": "Rásir og skilaboð",
+      "title": "Talaðu við teymið þitt í rásum og beinum skilaboðum",
+      "summary": "Búðu til rásir og gakktu í þær, sendu bein skilaboð, svaraðu í þráðum og veldu hvernig umboðsmenn svara."
+    },
+    "callsGuide": {
+      "navLabel": "Símtöl",
+      "title": "Hefja og svara símtölum",
+      "summary": "Hringdu í fólkið í samtali, svaraðu eða hafnaðu símtölum og veldu Google Meet, Jitsi eða Microsoft Teams."
+    },
+    "workflowsGuide": {
+      "navLabel": "Verkflæði",
+      "title": "Keyrðu fastar skrefaraðir með verkflæði",
+      "summary": "Teiknaðu, prófaðu, settu upp og keyrðu verkflæði í Nessie, ræstu þau sjálfvirkt og lagaðu keyrslu sem mistókst."
+    },
+    "taskSetsGuide": {
+      "navLabel": "Hópverk",
+      "title": "Vinndu þig í gegnum lista með hópverki",
+      "summary": "Gefðu líkani skrá eða lista yfir atriði, láttu það vinna þau eitt í einu og geymdu hverja niðurstöðu."
+    },
+    "emailAddressesGuide": {
+      "navLabel": "Tölvupóstur og undirskriftir",
+      "title": "Settu upp netföng fyrirtækisins og undirskriftir",
+      "summary": "Bættu við netföngum teymisins, veldu hverjir nota þau og gefðu útsendum tölvupósti undirskrift fyrirtækisins."
+    },
+    "phoneNumbersGuide": {
+      "navLabel": "Símanúmer",
+      "title": "Sjáðu um símanúmer, textaskilaboð og símtöl",
+      "summary": "Bættu við símanúmeri fyrirtækisins, veldu hver svarar textaskilaboðum þess og símtölum og athugaðu hvað símtöl kosta."
+    },
+    "contactFormsGuide": {
+      "navLabel": "Tengiliðaeyðublöð",
+      "title": "Taktu við skilaboðum með tengiliðaeyðublaði",
+      "summary": "Búðu til tengiliðaeyðublað fyrir vefsíðuna þína og lestu skilaboðin sem fólk sendir í gegnum það."
+    },
+    "deepwaterGuide": {
+      "navLabel": "Rannsókn með DeepWater",
+      "title": "Rannsakaðu spurningu með DeepWater",
+      "summary": "Komdu þér saman við DeepWater um hvað skal rannsaka, fylgstu með framvindunni, lestu síðan skýrsluna og athugaðu heimildirnar í Documents."
+    },
+    "aiModelsGuide": {
+      "navLabel": "Gervigreindarlíkön og kostnaður",
+      "title": "Veldu gervigreindarlíkön og sjáðu hvað þau kosta",
+      "summary": "Hvað hvert líkanastig keyrir á og kostar, hvar líkönin keyra, hverjir mega velja stig og notkun á þinni eigin gervigreindaráskrift eða tölvu."
+    },
+    "connectionsGuide": {
+      "navLabel": "Tengingar og verkfæri",
+      "title": "Sjáðu um tengingar, öpp og verkfæri fyrirtækisins",
+      "summary": "Fyrir stjórnendur: sjáðu hvað fyrirtækið hefur tengt, læstu eða krefstu forrita og veldu hvaða verkfæri umboðsmenn mega nota."
+    },
+    "personalAssistant": {
+      "navLabel": "Einkaaðstoðarmaður",
+      "title": "Vinndu með persónulega aðstoðarmanninum þínum",
+      "summary": "Biddu þinn eigin aðstoðarmann um að finna, skrifa, tímasetja og fylgja eftir hlutum, með þínum heimildum."
+    },
+    "teamsGuide": {
+      "navLabel": "Teymi og stofnun",
+      "title": "Stýrðu stofnuninni þinni og teymum hennar",
+      "summary": "Búðu til og endurnefndu teymi, veldu merki, tímabelti og þema stofnunarinnar, notaðu þitt eigið vistfang teymisins og eyddu teymi."
+    },
+    "securityGuide": {
+      "navLabel": "Öryggi",
+      "title": "Haltu aðgangi þínum og teymisins öruggum",
+      "summary": "Stýrðu setum, aðgangslyklum og pöruðum forritum, skoðaðu aðgerðaskrána og stjórnaðu deilingu skjala með hlekk."
+    },
+    "deepTestGuide": {
+      "navLabel": "DeepTest öryggisyfirferðir",
+      "title": "Láttu fara yfir öryggi í safni",
+      "summary": "Staðfestu auðkenni þitt, undirritaðu samkomulagið, láttu DeepTest fara yfir safn og lestu það sem það finnur."
+    },
+    "desktopAppGuide": {
+      "navLabel": "Skjáborðsforrit",
+      "title": "Notaðu Nessie Desktop á Mac eða Windows tölvu",
+      "summary": "Settu upp skjáborðsforrit Nessie, sjáðu hvað það bætir við vafrann og uppfærðu, settu út eða fjarlægðu það."
+    },
+    "googleWorkspaceGuide": {
+      "navLabel": "Google Workspace",
+      "title": "Tengdu Google Workspace",
+      "summary": "Tengdu Google-reikninginn þinn og veldu hvað umboðsmenn mega gera í Gmail, Calendar, Meet, Contacts, Drive, Docs, Sheets og Slides."
+    },
+    "firstCustomerTutorial": {
+      "navLabel": "Svaraðu viðskiptavinum",
+      "title": "Svaraðu viðskiptavinum úr einu innhólfi",
+      "summary": "Settu spjallbólu á vefsíðuna þína, láttu umboðsmann svara út frá þínum eigin minnispunktum, taktu síðan samtalið yfir og svaraðu í innhólfi Clients."
+    },
+    "firstOutreachTutorial": {
+      "navLabel": "Skrifaðu á tengiliðalista",
+      "title": "Sendu einn skilaboð á lista yfir tengiliði",
+      "summary": "Bættu tengiliðum á lista, skrifaðu einn tölvupóst, yfirfarðu hverjir fá hann, sendu hann og athugaðu hvað var sent."
+    },
+    "firstNewsletterTutorial": {
+      "navLabel": "Sendu fréttabréf",
+      "title": "Sendu fyrsta fréttabréfið þitt",
+      "summary": "Settu upp sendanda og áskriftareyðublað, hannaðu tölvupóst, prófaðu hann, sendu hann og lestu niðurstöðurnar."
+    },
+    "firstAgentTutorial": {
+      "navLabel": "Búðu til fyrsta umboðsmanninn",
+      "title": "Búðu til fyrsta umboðsmanninn og gefðu honum verk",
+      "summary": "Búðu til umboðsmann, bættu honum í rás, biddu hann um eitt verk og lestu svarið hans."
+    },
+    "scheduledAgentTutorial": {
+      "navLabel": "Tímasettu umboðsmann",
+      "title": "Láttu umboðsmann vinna verk eftir áætlun",
+      "summary": "Láttu umboðsmann birta samantekt alla virka morgna, prófaðu hana einu sinni og finndu keyrslurnar hans."
+    },
+    "agentApprovalsTutorial": {
+      "navLabel": "Samþykktu vinnu umboðsmanns",
+      "title": "Láttu umboðsmann spyrja áður en hann aðhefst",
+      "summary": "Láttu umboðsmann skrifa tölvupóst sem fer aðeins út þegar þú samþykkir hann og finndu fyrri ákvarðanir þínar."
+    },
+    "siteAgentsGuide": {
+      "navLabel": "Vefumboðsmenn",
+      "title": "Bættu vefumboðsmanni við vefsíðuna þína",
+      "summary": "Settu upp spjallaðstoðarmann fyrir vefsíðuna þína, settu upp handritið hans, stýrðu hverjir mega nota hann og kenndu honum verklag."
+    },
+    "firstInvoiceTutorial": {
+      "navLabel": "Sendu reikning",
+      "title": "Sendu fyrsta reikninginn þinn og skráðu greiðsluna",
+      "summary": "Settu upp fyrirtækið þitt, gefðu út og sendu einn reikning í tölvupósti og skráðu peningana þegar þeir berast."
+    },
+    "firstBooksTutorial": {
+      "navLabel": "Haltu sjóðbók",
+      "title": "Haltu sjóðbók og berðu hana saman við bankann",
+      "summary": "Bættu við reikningi, skráðu tvær færslur með kvittun, fluttu síðan inn bankayfirlit, paraðu það og lokaðu því."
+    },
+    "connectAiAppTutorial": {
+      "navLabel": "Notaðu Nessie úr Claude",
+      "title": "Notaðu Nessie úr Claude",
+      "summary": "Tengdu Claude við Nessie, veldu hvað það má gera, spurðu það um verk teymisins þíns og láttu það búa til verkmiða."
+    },
+    "firstProjectTutorial": {
+      "navLabel": "Skipuleggðu verk á spjaldi",
+      "title": "Skipuleggðu verk á spjaldi og láttu umboðsmann fá verkmiða",
+      "summary": "Búðu til verkefni og spjald, bættu við þremur verkmiðum, færðu einn þeirra og láttu umboðsmann vinna annan."
+    },
+    "firstKnowledgeSpaceTutorial": {
+      "navLabel": "Deildu skjölunum þínum",
+      "title": "Settu skjölin þín þar sem teymið og umboðsmenn geta notað þau",
+      "summary": "Búðu til sameiginlegt svæði, bættu við síðu og skrá, hleyptu samstarfsfélaga og umboðsmanni inn og spurðu spurningar."
+    },
+    "firstWorkflowTutorial": {
+      "navLabel": "Sjálfvirkt með verkflæði",
+      "title": "Gerðu rútínuverk sjálfvirkt með verkflæði",
+      "summary": "Teiknaðu tveggja þrepa verkflæði sem les vefsíðu og lætur umboðsmann draga hana saman, prófaðu það síðan og keyrðu."
+    },
+    "firstTeamTutorial": {
+      "navLabel": "Settu upp teymið þitt",
+      "title": "Settu upp teymið þitt og bjóddu fólki",
+      "summary": "Nefndu teymið þitt, gefðu því mynd, bjóddu tveimur samstarfsfélögum og stilltu þinn eigin prófíl."
+    },
+    "firstChannelTutorial": {
+      "navLabel": "Stofnaðu rás",
+      "title": "Stofnaðu rás, talaðu og hringdu",
+      "summary": "Búðu til rás, bættu við fólki, svaraðu í þræði, sendu bein skilaboð og hefðu símtal."
+    },
+    "modelsAndCostTutorial": {
+      "navLabel": "Líkön og kostnaður",
+      "title": "Veldu stig gervigreindarlíkana og stýrðu kostnaði",
+      "summary": "Berðu saman stig líkana, takmarkaðu þau dýru, stilltu stig umboðsmanns og sjáðu hvað var notað."
+    },
+    "firstComputerTutorial": {
+      "navLabel": "Tengdu tölvu",
+      "title": "Tengdu Nessie Computer og láttu umboðsmann nota hana",
+      "summary": "Settu upp Nessie Computer á Mac eða Windows tölvu, láttu einn umboðsmann nota hana og sjáðu skrána sem umboðsmaðurinn semur þar."
+    },
+    "firstCodingTicketTutorial": {
+      "navLabel": "Forritaðu verkmiða með umboðsmanni",
+      "title": "Láttu umboðsmann skrifa kóða fyrir verkmiða",
+      "summary": "Skrifaðu verkmiða, láttu umboðsmann ræsa kóðunarlotu á tölvunni þinni, fylgdu henni og yfirfarðu pull requestið."
+    },
+    "ownAiModelTutorial": {
+      "navLabel": "Keyrðu þitt eigið gervigreindarlíkan",
+      "title": "Keyrðu umboðsmann á líkani í þinni eigin tölvu",
+      "summary": "Keyrðu lítið líkan með Ollama í þinni eigin tölvu, veldu það fyrir einn umboðsmann og athugaðu að tölvan þín skrifaði svarið."
     }
   }
 }

@@ -1,0 +1,194 @@
+{
+  "purpose": {
+    "title": "Para que serve",
+    "text": [
+      "O razão geral guarda os livros da sua equipa: o plano de contas, os diários lançados nele e os períodos que fechou. Os relatórios mostram o seu caixa e a sua posição contabilística, e no fim do mês pode transferir um pacote de registos para o seu contabilista.",
+      "Os movimentos de caixa, as faturas e as faturas de fornecedores só chegam aos mapas contabilísticos depois de os registar no razão."
+    ]
+  },
+  "where": {
+    "title": "Onde o encontrar",
+    "items": [
+      "<strong>Admin</strong> › <strong>Definições de finanças</strong> › <strong>Configuração do razão</strong>, para configurar os livros e as contas.",
+      "<strong>Finanças</strong> › <strong>Razão geral</strong>, com <strong>Plano de contas</strong>, <strong>Diários e atividade</strong>, <strong>Revisão de origem</strong> e <strong>Fecho do período</strong>.",
+      "<strong>Finanças</strong> › <strong>Relatórios</strong>, com <strong>Relatórios de caixa</strong> e <strong>Mapas contabilísticos</strong>. A visão geral das Finanças também tem um botão <strong>Relatórios</strong>.",
+      "<strong>Finanças</strong> › <strong>Fecho do mês</strong>.",
+      "<strong>Admin</strong> › <strong>Definições de finanças</strong> › <strong>Relatórios</strong>, para a moeda de reporte e as taxas de câmbio."
+    ],
+    "after": [
+      "As aplicações Nessie para iPhone, iPad e Android têm os seus próprios ecrãs de razão, extrato e fecho do mês."
+    ]
+  },
+  "before": {
+    "title": "Antes de começar",
+    "items": [
+      "Aceite as condições das Finanças e verifique o seu acesso em <finance>Finanças: comece aqui</finance>. O que pode ver e fazer no razão depende do seu acesso às Finanças na equipa selecionada.",
+      "Registe primeiro o dinheiro: veja o <financeCash>livro de caixa</financeCash>, a <financeInvoicing>faturação</financeInvoicing> e os <financeSuppliers>fornecedores e faturas de compra</financeSuppliers>."
+    ]
+  },
+  "setup": {
+    "title": "Configurar os livros",
+    "steps": [
+      "Abra <strong>Admin</strong> › <strong>Definições de finanças</strong> › <strong>Configuração do razão</strong>.",
+      "Escolha a <strong>Moeda dos livros</strong> e a <strong>Primeira data contabilística</strong> e, depois, escolha <strong>Configurar contas</strong>. Não pode alterar nenhuma das duas depois.",
+      "Adicione as suas contas e, depois, registe os saldos iniciais com data da primeira data contabilística."
+    ]
+  },
+  "accounts": {
+    "title": "Construir o plano de contas",
+    "steps": [
+      "Abra <strong>Finanças</strong> › <strong>Razão geral</strong> › <strong>Plano de contas</strong> e escolha <strong>Adicionar conta</strong>.",
+      "Introduza o <strong>Código da conta</strong> e o <strong>Nome da conta</strong>, e escolha o <strong>Tipo de conta</strong>: <strong>Ativo</strong>, <strong>Passivo</strong>, <strong>Capital próprio</strong>, <strong>Receitas</strong> ou <strong>Despesa</strong>.",
+      "Escolha a linha de uma conta para ver os diários que a usam."
+    ]
+  },
+  "journals": {
+    "title": "Registar e anular diários",
+    "steps": [
+      "Abra <strong>Razão geral</strong> › <strong>Diários e atividade</strong> e escolha <strong>Novo diário</strong>. Precisa de pelo menos duas contas.",
+      "Escolha o <strong>Tipo de diário</strong>: <strong>Saldos iniciais</strong>, <strong>Diário manual</strong>, <strong>Acréscimo</strong> ou <strong>Ajustamento</strong>. Os saldos iniciais têm de ter data da primeira data contabilística.",
+      "Introduza a <strong>Data contabilística</strong> e uma descrição e, depois, preencha cada linha com uma conta, débito ou crédito e um montante. Use <strong>Adicionar linha</strong> para mais. Os totais de débito e crédito têm de coincidir.",
+      "Escolha <strong>Registar diário</strong>."
+    ],
+    "after": [
+      "Para corrigir um diário já registado, abra-o e escolha <strong>Anular diário</strong>. Indique uma data num período aberto e o motivo. A anulação lança todas as linhas no lado oposto e o original fica no histórico."
+    ]
+  },
+  "sources": {
+    "title": "Lançar no razão os registos guardados",
+    "text": [
+      "A Revisão de origem lista os registos das Finanças que guardou: <strong>Movimento de caixa</strong>, <strong>Fatura ou nota de crédito emitida</strong>, <strong>Pagamento de cliente</strong>, <strong>Reembolso a cliente</strong>, <strong>Fatura de fornecedor</strong> e <strong>Ajustamento de fatura de fornecedor</strong>. Altere o <strong>Tipo de registo</strong> nos filtros para ver cada tipo."
+    ],
+    "steps": [
+      "Abra <strong>Razão geral</strong> › <strong>Revisão de origem</strong>.",
+      "Num registo marcado <strong>Pronto para rever</strong>, escolha <strong>Rever para lançamento</strong>.",
+      "Verifique a descrição, escolha uma conta e um lado para cada linha e faça com que os débitos e créditos coincidam com o montante do registo.",
+      "Escolha <strong>Registar diário</strong>."
+    ],
+    "after": [
+      "Um registo noutra moeda mostra <strong>Precisa de uma taxa exata</strong> até guardar uma taxa para a sua data em <strong>Definições de finanças</strong> › <strong>Relatórios</strong>.",
+      "Para um movimento de caixa, um pagamento ou um reembolso de cliente, o Nessie pode sugerir registos correspondentes. Se dois descreverem o mesmo dinheiro, escolha a correspondência em <strong>Mesmo pagamento ou reembolso</strong> para que seja lançada uma só vez. Para lançar o registo separadamente, escolha <strong>Lançar este registo separadamente</strong> e indique um motivo.",
+      "Se a data do registo estiver num período fechado, indique uma data contabilística num período aberto e o <strong>Motivo do ajustamento</strong>. O diário mantém a data e o motivo originais.",
+      "As alterações ao razão propostas por um agente ou por um programa ligado ficam à espera em <strong>Aprovações do razão</strong>. Veja <financeAgents>Xero, o agente CFO e as aprovações financeiras</financeAgents>."
+    ]
+  },
+  "close": {
+    "title": "Fechar um período contabilístico",
+    "text": [
+      "Fechar bloqueia, de forma permanente, a data que escolher e todas as datas anteriores. Reveja antes os relatórios e os registos não lançados."
+    ],
+    "steps": [
+      "Abra <strong>Razão geral</strong> › <strong>Fecho do período</strong>.",
+      "Introduza <strong>Fechar até (inclusive)</strong>. O Nessie mostra quantos registos de origem ainda não estão lançados até essa data.",
+      "Escolha <strong>Revisão de origem</strong> para os verificar. Se ainda restarem registos por lançar e fechar na mesma, assinale <strong>Revi os registos de origem não lançados para este fecho.</strong>",
+      "Introduza o motivo e escolha <strong>Fechar período</strong>."
+    ],
+    "after": [
+      "Lance mais tarde um registo que encontre com uma data num período aberto, como ajustamento."
+    ]
+  },
+  "cashReports": {
+    "title": "Rever saldos de caixa e fluxo de caixa",
+    "steps": [
+      "Abra <strong>Finanças</strong> › <strong>Relatórios</strong> › <strong>Relatórios de caixa</strong>.",
+      "Nos filtros, defina <strong>De</strong> e <strong>Até</strong>, escolha uma moeda de reporte se quiser totais convertidos e escolha <strong>Aplicar período</strong>.",
+      "Verifique os saldos até à data final, incluindo as contas arquivadas.",
+      "Escolha uma moeda em <strong>Fluxo de caixa</strong> para filtrar os <strong>Movimentos de origem</strong> e, depois, abra um movimento para ver o seu registo."
+    ],
+    "after": [
+      "O <strong>Fluxo de caixa</strong> mostra recebimentos, pagamentos e movimento líquido em cada moeda original. As transferências aparecem nos movimentos de origem e ficam fora dos totais do fluxo de caixa. As correções contam na data da correção.",
+      "Os totais convertidos usam a taxa guardada para a data de lançamento de cada movimento e indicam quantos movimentos foram deixados de fora. O botão <strong>Preferências</strong> ao lado dessa mensagem abre <strong>Definições de finanças</strong> › <strong>Relatórios</strong>, onde pode acrescentar as taxas em falta."
+    ]
+  },
+  "statements": {
+    "title": "Ler os mapas contabilísticos",
+    "steps": [
+      "Abra <strong>Finanças</strong> › <strong>Relatórios</strong> › <strong>Mapas contabilísticos</strong> e defina o período nos filtros.",
+      "Escolha <strong>Balancete</strong>, <strong>Demonstração de resultados</strong> ou <strong>Balanço</strong>.",
+      "Abra a linha de uma conta para ver os seus lançamentos e, depois, abra um lançamento para ver o seu diário. Escolha <strong>Voltar aos mapas</strong> para regressar.",
+      "Escolha <strong>Manter esta versão na ligação</strong> para fixar as datas e a posição no diário, para que os lançamentos posteriores não alterem os valores nessa ligação.",
+      "Transfira a versão no ecrã como <strong>CSV</strong> ou <strong>JSON</strong>."
+    ],
+    "after": [
+      "Os mapas incluem apenas diários lançados, até à posição do diário indicada. <strong>Rever registos de origem</strong> leva-o aos registos das mesmas datas."
+    ]
+  },
+  "monthEnd": {
+    "title": "Fechar o mês e enviar os registos ao seu contabilista",
+    "steps": [
+      "Abra <strong>Finanças</strong> › <strong>Fecho do mês</strong> e escolha o <strong>Mês</strong>. Inicialmente, está selecionado o mês anterior.",
+      "Resolva as verificações: <strong>Recibos por lançar</strong>, <strong>Linhas bancárias sem correspondência</strong> e <strong>Fontes não lançadas até ao fim do mês</strong>. Escolha uma linha para abrir o que resta.",
+      "Escolha <strong>Fecho do período</strong> se quiser bloquear o mês no razão.",
+      "Para incluir uma confirmação de entrega ou outra prova, anexe-a a um pedido desta equipa, escolha <strong>Ligar prova de entrega a partir de um pedido</strong> e selecione o ficheiro.",
+      "Se aparecer uma escolha de país em <strong>Pacote para</strong>, escolha um país ou <strong>Revisão interna</strong>. Os pacotes por país cobrem meses de 2026.",
+      "Se puder exportar processamento salarial, assinale <strong>Incluir processamento salarial finalizado</strong> para o pôr no mesmo ZIP.",
+      "Escolha <strong>Transferir o ZIP mensal</strong>."
+    ],
+    "after": [
+      "Abra <code>manifest.json</code> no ZIP antes de o partilhar. Lista o que foi incluído e as lacunas conhecidas, como valores em falta ou ficheiros originais. Um pacote grande chega em ficheiros numerados com um índice: mantenha-os numa só pasta e abra o ficheiro .001 no 7-Zip.",
+      "O pacote contém papéis de trabalho dos registos desta equipa. O seu contabilista entrega separadamente as declarações exigidas, e o Nessie não entrega nada. Os colaboradores de processamento salarial autorizados também podem transferir, por si, os papéis de trabalho salariais: veja <financePayroll>Processamento salarial</financePayroll>."
+    ]
+  },
+  "export": {
+    "title": "Congelar uma exportação de caixa para o seu contabilista",
+    "steps": [
+      "Em <strong>Finanças</strong> › <strong>Relatórios</strong> › <strong>Relatórios de caixa</strong>, aplique o período.",
+      "Em <strong>Exportação para o contabilista</strong>, escolha <strong>Congelar exportação</strong>.",
+      "Escolha <strong>CSV</strong> ou <strong>JSON</strong> ao lado da hora guardada. Para transferir os mesmos dados mais tarde, aplique o mesmo período e use a exportação guardada."
+    ],
+    "after": [
+      "Uma exportação congelada guarda os saldos inicial e final, os movimentos de caixa, as taxas, os detalhes do extrato bancário e as ligações aos originais. Os créditos a receber e as faturas de fornecedores até à data final são incluídos quando os pode ler, e o ficheiro indica qualquer secção que tenha deixado de fora. Para transferir uma exportação que contenha créditos a receber, precisa de acesso a eles.",
+      "Uma equipa que tenha registado créditos a receber pode congelar uma exportação antes de acrescentar uma conta de caixa, se puder ver e criar registos de caixa e ler os créditos a receber."
+    ]
+  },
+  "reporting": {
+    "title": "Definir preferências de reporte e taxas de câmbio",
+    "steps": [
+      "Abra <strong>Admin</strong> › <strong>Definições de finanças</strong> › <strong>Relatórios</strong>.",
+      "Escolha a <strong>Moeda de reporte</strong>, o <strong>Fuso horário de reporte</strong> e o mês e o dia em que começa o seu ano financeiro e, depois, escolha <strong>Guardar preferências de reporte</strong>.",
+      "Para guardar uma taxa de conversão, escolha <strong>Adicionar taxa de câmbio</strong>. Introduza as duas moedas, a data da taxa, a taxa e a sua origem e, depois, escolha <strong>Guardar taxa de câmbio</strong>.",
+      "Para substituir uma taxa guardada, abra-a e escolha <strong>Corrigir taxa</strong>. As versões anteriores ficam no histórico.",
+      "Use <strong>Pré-visualizar conversão</strong> para verificar um par de moedas, a data e o montante."
+    ],
+    "after": [
+      "O Nessie só converte quando uma taxa guardada corresponde ao sentido e à data exata. O montante e a moeda originais ficam como foram registados. Um ano financeiro não pode começar a 29 de fevereiro."
+    ]
+  },
+  "words": {
+    "title": "O que significam as palavras",
+    "terms": [
+      {
+        "term": "Nos livros",
+        "meaning": "O registo tem um diário no razão."
+      },
+      {
+        "term": "Pronto para rever",
+        "meaning": "O registo está guardado e à espera de ser lançado por si."
+      },
+      {
+        "term": "Precisa de uma taxa exata",
+        "meaning": "Nenhuma taxa de câmbio guardada corresponde à moeda e à data do registo."
+      },
+      {
+        "term": "Antes da data de abertura",
+        "meaning": "O registo tem data anterior à sua primeira data contabilística."
+      },
+      {
+        "term": "Num período fechado",
+        "meaning": "A data do registo está bloqueada, por isso é lançado como ajustamento."
+      },
+      {
+        "term": "Lançado depois deste relatório",
+        "meaning": "O diário foi lançado depois da versão do relatório que está a ler."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bom saber",
+    "items": [
+      "Os livros pertencem à equipa selecionada. Nada é partilhado com outra equipa.",
+      "Os relatórios de caixa são construídos a partir dos movimentos de caixa, e os mapas contabilísticos a partir dos diários lançados, por isso os valores podem diferir.",
+      "Os relatórios de caixa não são uma demonstração do lucro legal nem do imposto devido."
+    ]
+  }
+}

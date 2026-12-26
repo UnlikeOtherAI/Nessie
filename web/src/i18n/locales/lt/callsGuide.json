@@ -1,0 +1,110 @@
+{
+  "purpose": {
+    "title": "Kam tai skirta",
+    "text": [
+      "Pradėkite vaizdo skambutį iš pokalbio, ir Nessie skambina jame esantiems žmonėms. Pats skambutis vyksta susitikimų paslaugoje, kurią naudoja jūsų komanda: Google Meet, Jitsi ar Microsoft Teams."
+    ]
+  },
+  "where": {
+    "title": "Kur tai rasti",
+    "text": [
+      "Atidarykite kanalą arba tiesioginę žinutę ir antraštėje paspauskite <strong>Pradėti skambutį</strong>. Kol skambutis vyksta, tas pats mygtukas rodo <strong>Prisijungti prie skambučio</strong>. Taip pat galite paprašyti savo Asmeninio asistento pradėti skambutį."
+    ]
+  },
+  "before": {
+    "title": "Prieš pradedant",
+    "items": [
+      "Turite būti pokalbio narys, ir jame turi būti bent dar vienas žmogus. Pastaboje sau skambučio mygtuko nėra.",
+      "Pokalbyje su agentu mygtukas vadinasi <strong>Skambinti savo asistentui</strong> — tai balso skambutis su agentu. Žr. <voice>balso skambučiai</voice>.",
+      "Jūsų komandai reikia skambučių paslaugos, o kai kurioms paslaugoms reikia prijungtos jūsų paskyros. Žr. toliau esančias skiltis."
+    ]
+  },
+  "start": {
+    "title": "Pradėkite skambutį",
+    "steps": [
+      "Atidarykite pokalbį ir paspauskite <strong>Pradėti skambutį</strong>.",
+      "Langas <strong>Skambutis pradėtas</strong> rodo naudojamą paslaugą, o kol kiti yra skambinami, — <strong>Laukiama atsakymų</strong>.",
+      "Paspauskite <strong>Prisijungti prie skambučio</strong>, kad atidarytumėte susitikimą. <strong>Kopijuoti nuorodą</strong> nukopijuoja jo adresą."
+    ],
+    "items": [
+      "<strong>Atsakymai</strong> rodo kiekvieną žmogų kaip <strong>Laukiama atsakymo</strong>, <strong>Priimta</strong>, <strong>Atmesta</strong>, <strong>Praleista</strong> arba <strong>Atšaukta</strong>.",
+      "<strong>Atšaukti skambutį</strong> sustabdo skambėjimą, kol niekas dar neprisijungė. <strong>Baigti skambutį</strong> užbaigia vykstantį skambutį.",
+      "Kanale vienu metu vyksta vienas skambutis. Jei jau vyksta vienas, <strong>Skambutis jau vyksta</strong> siūlo <strong>Prisijungti prie esamo skambučio</strong>."
+    ]
+  },
+  "answer": {
+    "title": "Priimkite arba atmeskite skambutį",
+    "text": [
+      "Visi kiti pokalbyje esantys žmonės gauna skambutį. Langas <strong>Gaunamas skambutis</strong> pasirodo bet kuriame Nessie ekrane, kurį jie turi atidarytą, su skambėjimo signalu, o jų telefonas ar naršyklė gali rodyti pranešimą."
+    ],
+    "steps": [
+      "Perskaitykite, kas pradėjo skambutį ir kuriame kanale.",
+      "Paspauskite <strong>Priimti</strong>, kad atidarytumėte susitikimą, arba <strong>Atmesti</strong>, kad pasakytumėte, jog neprisijungsite."
+    ],
+    "after": [
+      "Skambėjimo signalas tyli veikiant Dėmesio režimui ir tylos valandoms. Jei skambutis jau atidarytas, langas tai nurodo, ir vis tiek galite prisijungti per nuorodą."
+    ]
+  },
+  "missed": {
+    "title": "Raskite praleistą skambutį",
+    "text": [
+      "Skambutis skambės 45 sekundes, nebent jūsų diegimas nustatytas kitaip. Jei per tą laiką niekas nepriims, skambutis pažymimas kaip praleistas: kanale pasirodo žinutė <strong>Praleistas skambutis</strong>, o žmonės, kurie neatsiliepė, gauna pranešimą. Nuoroda lieka prieinama, kol susitikimas dar vyksta."
+    ]
+  },
+  "provider": {
+    "title": "Pasirinkite skambučių paslaugą",
+    "text": [
+      "Organizacijos savininkas ar administratorius pasirenka paslaugą kiekvienai komandai. Naujoje komandoje pradedama nuo Google Meet, todėl, kol kas nors jos nepakeis, žmogui, pradedančiam skambutį, reikia prijungtos Google paskyros."
+    ],
+    "steps": [
+      "Atidarykite <strong>Administravimas</strong>, tada <strong>Komandos</strong>, ir pasirinkite komandą.",
+      "Skiltyje <strong>Bendra</strong> raskite <strong>Skambučiai</strong>.",
+      "Pasirinkite paslaugą. Naujus tos komandos skambučius naudos ją."
+    ],
+    "after": [
+      "Jitsi paskyros nereikia. Google Meet ir Microsoft Teams siūlomi tik tada, kai jūsų Nessie diegimas jiems nustatytas."
+    ]
+  },
+  "connect": {
+    "title": "Prijunkite Google ar Microsoft",
+    "text": [
+      "Kai jūsų komanda naudoja Google Meet ar Microsoft Teams, žmogui, pradedančiam skambutį, reikia savo prijungtos paskyros, nes susitikimas sukuriamas toje paskyroje. Pakviestiems žmonėms reikia tik nuorodos."
+    ],
+    "items": [
+      "<strong>Google Meet.</strong> Jei Nessie paklaus, paspauskite <strong>Prijungti Google</strong> ir leiskite kurti Google Meet nuorodas. Žr. <accounts>prijungtos paskyros</accounts>.",
+      "<strong>Microsoft Teams.</strong> Paspauskite <strong>Prijungti Microsoft</strong>. Teams susitikimams reikia darbo ar mokyklos paskyros. Kiekvienas susitikimas rezervuojamas vienai valandai, ir į jį galima prisijungti ir po to.",
+      "Jei prijungėte daugiau nei vieną Microsoft paskyrą, atjunkite tą, kurios nenorite naudoti."
+    ]
+  },
+  "meetings": {
+    "title": "Perskaitykite susitikimo kortelę",
+    "text": [
+      "Susitikimas, kurį agentas paskelbia pokalbyje, rodomas kaip kortelė, pažymėta <strong>Prisijungęs</strong> arba <strong>Asmeniškai</strong>. Atsakymai skaičiuojami kaip <strong>Priimta</strong>, <strong>Atmesta</strong>, <strong>Galbūt</strong> ir <strong>Neatsakyta</strong>. Norėdami suplanuoti susitikimą patys, naudokite <calendar>komandos kalendorių</calendar>."
+    ]
+  },
+  "words": {
+    "title": "Ką reiškia žodžiai",
+    "terms": [
+      {
+        "term": "Skambutis",
+        "meaning": "Tiesioginis vaizdo susitikimas, pradėtas iš pokalbio."
+      },
+      {
+        "term": "Skambučių paslauga",
+        "meaning": "Google Meet, Jitsi ar Microsoft Teams, kuriame vyksta susitikimas."
+      },
+      {
+        "term": "Skambėjimas",
+        "meaning": "Trumpas laikas, per kurį kitų žmonių prašoma priimti arba atmesti skambutį."
+      }
+    ]
+  },
+  "good": {
+    "title": "Verta žinoti",
+    "items": [
+      "Nessie sukuria nuorodą ir atlieka skambėjimą. Susitikimas atsidaro skambučių paslaugoje, todėl Nessie neperduoda ir neįrašo jo garso ar vaizdo. Įrašymas, jei jis yra, yra tos paslaugos funkcija.",
+      "Nessie saugo pastabą, kas buvo pakviestas į skambutį ir kaip jie atsakė.",
+      "Norėdami kalbėtis su agentu balsu, žr. <voice>balso skambučiai</voice>."
+    ]
+  }
+}

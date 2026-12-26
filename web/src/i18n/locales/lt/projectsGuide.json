@@ -9,9 +9,9 @@
     "title": "Kur juos rasti",
     "items": [
       "<strong>Projektai</strong> pagrindinėje navigacijoje išvardija jūsų komandos projektus. Išskleiskite vieną, kad pasiektumėte jo <strong>Apžvalgą</strong>, <strong>Lentas</strong>, <strong>Docs</strong>, <strong>Skydelius</strong> ir <strong>Nustatymus</strong>.",
-      "Po sąrašu esantis <strong>Naršyti visus projektus</strong> rodo dabartinės komandos projektus, įskaitant viešus projektus, prie kurių dar neprisijungėte.",
+      "<strong>Naršyti visus projektus</strong>, esantis sąrašo apačioje, atveria puslapį <strong>Visi projektai</strong>. Jame rodomi dabartinės komandos vieši projektai, įskaitant tuos, prie kurių neprisijungėte, ir projektai, kuriuose esate. Apsaugoti projektai, kuriuose nesate, nerodomi, nebent esate organizacijos savininkas ar administratorius.",
       "<strong>Naujas projektas</strong>, sąrašo apačioje, ir <strong>Kurti naują</strong> → <strong>Projektas</strong> pradeda naują.",
-      "Telefone išskleistame projekto sąraše skiltyje <strong>Projektai</strong> pasirinkite jo sekciją."
+      "Telefone naudokite išplėstą projektą skiltyje <strong>Projektai</strong>, kad pasirinktumėte jo skyrių. Žr. <phone>Lentos ir projektai telefone</phone>."
     ]
   },
   "before": {
@@ -104,7 +104,7 @@
   "sharedTeams": {
     "title": "Projektai, bendrinami su kita komanda",
     "text": [
-      "Kai projekto lenta bendrinama su kita komanda, mažas tos komandos paveikslėlis rodomas šalia projekto pavadinimo sąrašuose ir projekto viršuje. Gauta lenta rodo komandos, iš kurios ji atėjo, paveikslėlį."
+      "Kai projekto lenta bendrinama su kita komanda, tos komandos mažas paveikslėlis rodomas šalia projekto pavadinimo sąrašuose ir projekto viršuje. Gautos lentos paveikslėlis rodo komandą, iš kurios ji atėjo. Bendrinimą atlieka žmogus sąmoningai. Žr. <share>Bendrinkite lentą su kita komanda</share>."
     ]
   },
   "agents": {
@@ -125,7 +125,16 @@
   "general": {
     "title": "Pavadinimas, aprašymas ir paveikslėlis",
     "text": [
-      "Skiltyje <strong>Nustatymai</strong> → <strong>Bendra</strong> pakeiskite projekto <strong>Pavadinimą</strong>, <strong>Aprašymą</strong> arba <strong>Projekto paveikslėlį</strong>. Pasirinkite jaustuką arba įkelkite paveikslėlį. Pakeitimai išsaugomi juos atliekant."
+      "Projekto <strong>Pavadinimą</strong>, <strong>Aprašymą</strong> ar <strong>Projekto paveikslėlį</strong> keiskite skiltyje <strong>Nustatymai</strong> → <strong>Bendra</strong>. Meniu projekto eilutėje <strong>Projektai</strong> atveria tą patį puslapį su <strong>Projekto nustatymai</strong>. Pakeitimai išsaugomi, kai juos darote."
+    ],
+    "steps": [
+      "Atidarykite projekto <strong>Nustatymai</strong> → <strong>Bendra</strong>.",
+      "Norėdami pervadinti, įveskite naują <strong>Pavadinimą</strong>.",
+      "Jei norite emoji paveikslėlio, pasirinkite <strong>Pasirinkti emoji</strong>, o jei jau yra – <strong>Keisti emoji</strong>, ir pasirinkite vieną.",
+      "Jei norite nuotraukos, pasirinkite <strong>Įkelti nuotrauką</strong> arba <strong>Pakeisti nuotrauką</strong>. Vilkite paveikslėlį, kad jį sureguliuotumėte, priartinkite slankikliu ir pasirinkite <strong>Naudoti nuotrauką</strong>."
+    ],
+    "after": [
+      "Projektas turi arba emoji, arba nuotrauką, bet ne abu: pasirinkus vieną, kitas pakeičiamas. Nuotraukos gali būti PNG ar JPG failai, geriausiai tinka kvadratiniai vaizdai."
     ]
   },
   "shortcut": {
@@ -207,13 +216,134 @@
   },
   "liveVerification": {
     "title": "Patikra įdiegtoje aplinkoje",
-    "text": "Projekto nustatymuose pasirinkite įdiegtą HTTPS svetainę ir, jei reikia, komandos bandomąją lentą. Užduotis lieka atvira, kol patikros sėkmingos."
+    "text": [
+      "Tiesioginis patikrinimas neleidžia užduočiai pereiti į Atlikta, kol nepraeina patikra įdiegtoje svetainėje. Taigi sujungtas pakeitimas laikomas baigtu tik tada, kai jis veikia ten, kur jį naudoja žmonės."
+    ],
+    "steps": [
+      "Atidarykite projekto <strong>Nustatymai</strong> → <strong>Tiesioginis patikrinimas</strong>.",
+      "Skiltyje <strong>Įdiegta svetainė</strong> įveskite įdiegtos API HTTPS adresą. Ji turi nurodyti, kokią versiją vykdo.",
+      "Jei patikros turės kurti užduotis, pasirinkite <strong>Bandomasis projektas (neprivaloma)</strong> ir <strong>Bandomoji lenta</strong>.",
+      "Įrašykite <strong>Forgejo saugykla</strong>, tik jei norite sujungimus Forgejo rašyti rankiniu būdu.",
+      "Pasirinkite <strong>Išsaugoti</strong>."
+    ],
+    "after": [
+      "Kad išsaugotumėte šiuos nustatymus, turite būti komandos savininkas ar administratorius, galintis taip pat keisti projektą. Kai išsaugoma pirmoji svetainė, projektui reikalingas tiesioginis patikrinimas. <strong>Išvalyti tikslą</strong> pašalina svetainę, o užduotys, kurioms reikalinga patikra, laukia, kol nustatysite ją iš naujo."
+    ]
   },
   "qualityReadiness": {
     "title": "Programinės įrangos atsekamumo spragos ir inžinerijos signalai",
     "text": [
       "Programinės įrangos projektuose <strong>Apžvalga</strong> rodo keturias ramias veiklos korteles, kai reikia dėmesio — <strong>Reikia jūsų veiksmų</strong>, <strong>Tiesioginis inžinerijos pulsas</strong>, <strong>Klientų ir gamybos spaudimas</strong> ir <strong>Pasikartojančios agento klaidos</strong> (su vieno paspaudimo veiksmais <strong>Pažymėti kaip laikomąsi</strong> ir <strong>Atšaukti</strong>) — bei trūkstamas atsekamumo patikras: klaidų sekimą, strigčių ataskaitas (pvz., Sentry), serverių stebėseną, produkto analitiką ar klientų atsiliepimus, tiesioginio tikrinimo tikslą ir <code>development.md</code>. Kiekviena eilutė atveria nustatymus.",
       "Netaikomam punktui pasirinkite <strong>Nereikia</strong> arba paslėpkite patikras ne programinės įrangos projektams. Punktus atkursite arba patikras naujam projektui įjungsite skiltyje <strong>Nustatymai</strong> → <strong>Bendra</strong>. Išsamų vadovų, retrospektyvų ir MCP aprašymą rasite <cto>CTO ir inžinerija</cto>."
+    ]
+  },
+  "star": {
+    "title": "Pažymėkite projektą žvaigždute",
+    "text": [
+      "Žvaigždutė laiko projektus, kuriuos naudojate dažniausiai, viršuje skiltyje <strong>Projektai</strong>. Žvaigždutės yra jūsų pačių; jos nekeičia, ką mato kiti."
+    ],
+    "steps": [
+      "Skiltyje <strong>Projektai</strong> pasirinkite projekto eilutės žvaigždutę. Telefono ir planšetės programose atidarykite eilutės meniu ir pridėkite jį į <strong>Pažymėtas žvaigždute</strong>.",
+      "Projektas persikelia į <strong>Pažymėtas žvaigždute</strong> ir atsiduria virš kitų projektų.",
+      "Norėdami pašalinti žvaigždutę, skiltyje <strong>Pažymėtas žvaigždute</strong> atidarykite projekto eilutės meniu ir pasirinkite pašalinti jį iš <strong>Pažymėtas žvaigždute</strong>."
+    ],
+    "after": [
+      "Archyvuotas projektas žvaigždutės neturi."
+    ]
+  },
+  "inviteGuest": {
+    "title": "Pakvieskite svečią į projektą",
+    "text": [
+      "Svečias – tai asmuo iš už komandos ribų, kuris dirba tik jūsų pasirinktuose projektuose. Komandos savininkai ir administratoriai gali pakviesti svečią iš projekto; <guests>Pakvieskite svečią į pasirinktus projektus</guests> paaiškina, ką svečias gali matyti."
+    ],
+    "steps": [
+      "Atidarykite projekto <strong>Nustatymai</strong> → <strong>Žmonės</strong> ir pasirinkite <strong>Kviesti svečią</strong>.",
+      "Įveskite jo el. pašto adresą, patikrinkite, ar pažymėti reikiami projektai, ir pasirinkite <strong>Siųsti kvietimą</strong>."
+    ]
+  },
+  "computers": {
+    "title": "Bendrinkite kompiuterį su projektu",
+    "text": [
+      "Kompiuteris, prijungtas per Nessie Computer, gali būti bendrinamas su projektu, kad jo nariai galėtų juo naudotis to projekto darbui. <computers>Nessie Computer</computers> paaiškina, kaip prijungti kompiuterį."
+    ],
+    "steps": [
+      "Atidarykite projekto <strong>Nustatymai</strong> → <strong>Kompiuteriai</strong> ir pasirinkite <strong>Bendrinkite kompiuterį</strong>.",
+      "Pasirinkite vieną iš prijungtų kompiuterių. Jis atsidaro skirtuke <strong>Žmonės</strong>. Kompiuteriui, kurį kas nors kitas jums bendrino kaip administratorius, pasirinkite <strong>Visi kompiuteriai</strong> ir atidarykite jį ten.",
+      "Skiltyje <strong>Projektai</strong> pasirinkite projektą laukelyje <strong>Pasirinkite projektą</strong>, tada – <strong>Pridėti projektą</strong>."
+    ],
+    "after": [
+      "Kompiuterio bendrinimas su projektu leidžia ir komandos administratoriams jį tvarkyti. Norėdami nutraukti, tame pačiame skirtuke šalia projekto pasirinkite <strong>Pašalinti</strong>."
+    ]
+  },
+  "liveEvals": {
+    "title": "Pridėkite tiesioginę patikrą prie užduoties",
+    "steps": [
+      "Atidarykite užduotį ir raskite <strong>Patikros</strong>.",
+      "Patikrą aprašykite laukelyje <strong>Nauja patikra</strong>.",
+      "Pasirinkite <strong>Patikros būdas</strong>.",
+      "Pasirinkite <strong>Pridėti patikrą</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Kontrolinis sąrašas",
+        "meaning": "Įprasta patikra, kurią asmuo ar agentas pažymi. Tai nėra tiesioginė patikra."
+      },
+      {
+        "term": "HTTPS atsakymas",
+        "meaning": "Nessie įdiegtoje svetainėje kreipiasi į <strong>Užklausos kelias</strong> ir sėkmingame atsakyme ieško <strong>Tikėtinas atsakymo tekstas</strong>."
+      },
+      {
+        "term": "Sukurti ir archyvuoti bandomąją užduotį",
+        "meaning": "Nessie per įdiegtą svetainę bandomojoje lentoje sukuria juodraštinę užduotį, ją perskaito ir archyvuoja. Tai veikia tik tada, kai įdiegta svetainė yra ta pati Nessie, kurioje dirbate."
+      },
+      {
+        "term": "Stebėtas srautas",
+        "meaning": "Kas nors kitas nei pakeitimo autorius jį išbando ir įrašo, kas įvyko. Skiltyje <strong>Galimas blokuojantis žingsnis</strong> galite nurodyti, kad jam gali reikėti <strong>Reikia žmogaus paspaudimo</strong>, <strong>Reikia įrenginio</strong> ar <strong>Reikia išorinės paskyros ar rakto</strong>."
+      }
+    ],
+    "after": [
+      "Bet kas, galintis keisti projektą, gali pridėti tiesioginę patikrą. Keisti ar šalinti ją gali tik komandos savininkai ir administratoriai. Užduotį, kuri jau yra Atlikta, pirmiausia reikia atidaryti iš naujo. Tiesioginė patikra užduočiai nustato patikrinimo reikalavimą net tada, kai projektas dar neturi įdiegtos svetainės."
+    ]
+  },
+  "liveResults": {
+    "title": "Paleiskite patikrą ir perskaitykite rezultatą",
+    "text": [
+      "Užduoties langelis <strong>Tiesioginis patikrinimas</strong> rodo būseną, įdiegtą svetainę, sujungtus ir įdiegtus commit'us ir kiekvienos patikros rezultatą."
+    ],
+    "steps": [
+      "Palaukite, kol įdiegta svetainė pateiks sujungtą pakeitimą, tada pasirinkite <strong>Patikrinti dar kartą</strong>. Tai gali padaryti kiekvienas, kas gali redaguoti užduotį.",
+      "Stebėtam srautui pasirinkite rezultatą, parašykite <strong>Stebėtas rezultatas</strong> ir pasirinkite <strong>Įrašyti rezultatą</strong>. Tai gali įrašyti komandos savininkai ir administratoriai bei priskirtas testuojantis agentas.",
+      "Jei žingsnis blokuojamas, atlikite jį patys, pasirinkite <strong>Patikrinti dar kartą</strong> ir įrašykite naują rezultatą."
+    ],
+    "terms": [
+      {
+        "term": "Nustatyti patikrinimą",
+        "meaning": "Projektas dar neturi įdiegtos svetainės. Užduotis lieka ne Atlikta."
+      },
+      {
+        "term": "Laukiama diegimo",
+        "meaning": "Svetainė dar nepateikia sujungto pakeitimo."
+      },
+      {
+        "term": "Laukiama tiesioginio patikrinimo",
+        "meaning": "Įdiegta versija patvirtinta. Tiesioginės patikros dar turi praeiti."
+      },
+      {
+        "term": "Tiesioginė patikra nepavyko",
+        "meaning": "Užduotis grįžo į Vykdoma. Prieš ruošiant pataisą perskaitykite gedimą."
+      },
+      {
+        "term": "Blokuota tiesioginiam patikrinimui",
+        "meaning": "Kas nors turi atlikti žingsnį. Užduotis lieka ne Atlikta."
+      },
+      {
+        "term": "Patvirtinta tiesiogiai",
+        "meaning": "Patikros praėjo, o užduotį galima perkelti į Atlikta."
+      }
+    ],
+    "after": [
+      "Komandos savininkai ir administratoriai užduotyje taip pat mato <strong>Sujungimo įrašas ir testuotojas</strong>. Ten jie pasirenka <strong>Rašantis agentas</strong> ir <strong>Nepriklausomas testuojantis agentas</strong>, tada – <strong>Priskirti testuotoją</strong>. Agentas, kuris parašė pakeitimą, negali jo testuoti.",
+      "Užduočiai, kurios darbas nebuvo pristatytas per prijungtą saugyklą, ir projektui, kuriame nustatyta Forgejo saugykla, jie taip pat gali įvesti <strong>Sujungtas Forgejo pull request</strong> ir visą <strong>Sujungtas commit</strong>, tada pasirinkti <strong>Įrašyti sujungimą</strong>. Užduotis rodo, kas jį įrašė, ir nurodo <strong>Sujungimas nepatvirtintas su serveriu</strong>."
     ]
   }
 }

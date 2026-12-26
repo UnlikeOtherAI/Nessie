@@ -1,0 +1,76 @@
+{
+  "goal": {
+    "title": "ما الذي ستفعله",
+    "text": [
+      "ستُعدّ نشاط سباكة اسمه Kettle Lane Plumbing، وتُصدر فاتورة بقيمة 120 جنيهاً إسترلينياً لمقهى Marigold Café عن استبدال صنبور، وترسل ملف PDF بالبريد الإلكتروني، ثم تسجّل الدفعة. في النهاية تكون لديك فاتورة صادرة وقد خُصّص لها المبلغ المدفوع.",
+      "المثال يتعلق بتاجر فردي في المملكة المتحدة غير مسجّل لضريبة القيمة المضافة، وعميل في المملكة المتحدة. إذا كان نشاطك مسجّلاً لضريبة القيمة المضافة أو كان عميلك في الخارج، فاقرأ <countryRules>ما تغطيه قواعد البلد</countryRules> قبل أن تبدأ. تُطبّق المملكة المتحدة ضريبة القيمة المضافة بالسعر القياسي وفق سياسة لتوقيت الضريبة لا تستطيع Finance تسجيلها حالياً. تتحقق Finance مما تُدخله، ولا تقدّم نصيحة ضريبية، لذلك أجب بما هو صحيح بالنسبة لنشاطك."
+    ],
+    "items": [
+      "فريق لديه Finance، ولا يوجد له كيان تجاري بعد. Finance تُجرَّب حالياً مع عدد محدود من الفرق.",
+      "إذن من مسؤول على المنصة، يُمنح في قواعد الوصول، لإدارة الكيانات التجارية والمُصدِرين ومسودات الفواتير والفواتير والدفعات المستلمة. لا يملك مالك الفريق أو مسؤوله هذه الصلاحيات تلقائياً. انظر <access>من يستطيع استخدام الدفاتر</access>.",
+      "<businesses>سجل نشاط</businesses> لمقهى Marigold Café و<contacts>سجل شخص</contacts> لجهة اتصالك هناك، مع عنوان بريد إلكتروني، في <strong>العملاء</strong>.",
+      "<mailboxes>صندوق بريد مشترك مع الفريق</mailboxes> في <strong>Mail</strong>.",
+      "عميل وافق على تلقي الفواتير بالبريد الإلكتروني. تسأل Finance عن ذلك، ولن تُصدر هذه الفاتورة بدونه.",
+      "وقت إرسال الفاتورة يكون في اليوم الذي تحمل تاريخه. تحسب Finance ذلك اليوم بتوقيت UTC."
+    ]
+  },
+  "setUp": {
+    "title": "1. أعدّ نشاطك التجاري",
+    "steps": [
+      "افتح <strong>المالية</strong>. اقرأ <terms>شروط Finance</terms> حتى نهايتها، ضع علامة على البنود الأربعة، ثم اختر <strong>قبول ومتابعة</strong>. إذا كنت قد قبلتها من قبل، تفتح Finance مباشرة.",
+      "افتح <strong>Admin</strong> › <strong>إعدادات المالية</strong> › <strong>الكيانات التجارية</strong> واختر <strong>إضافة كيان تجاري</strong>. أدخل <strong>Kettle Lane Plumbing</strong> في <strong>اسم الكيان</strong>، واختر <strong>United Kingdom</strong> في <strong>البلد</strong> و<strong>Sole trader</strong> في <strong>نوع الكيان</strong>، ثم اختر <strong>حفظ الكيان</strong>. يظهر النشاط في القائمة.",
+      "افتح <strong>Admin</strong> › <strong>إعدادات المالية</strong> › <strong>Issuer and numbering</strong> واختر <strong>تعبئة من الكيان التجاري</strong>. تحت <strong>تفاصيل النشاط</strong>، أضف <strong>سطر العنوان 1</strong> و<strong>المدينة</strong> و<strong>الرمز البريدي</strong> و<strong>Issuer contact details</strong>. تحت <strong>الضرائب والقواعد</strong>، تحقق أن <strong>VAT registration</strong> تقول <strong>Not VAT registered</strong>، وأدخل التاريخ الذي أصبح صحيحاً منذ ذلك الحين في <strong>VAT status valid from</strong>، واختر <strong>بلا تاريخ انتهاء</strong>. تحت <strong>المظهر والشعار</strong>، أدخل حسابك تحت <strong>تفاصيل البنك والدفع</strong>، ثم <strong>14</strong> في <strong>Default due days</strong> و<strong>Payment due within 14 days</strong> في <strong>Default payment terms</strong>. اختر <strong>حفظ تفاصيل المُصدِر</strong>. يعرض Nessie عبارة <strong>Recorded by Finance.</strong>",
+      "في تبويب <strong>الترقيم</strong>، اختر <strong>Invoice</strong> في <strong>Document type</strong>، وأدخل <strong>INV-</strong> في <strong>Number prefix</strong> و<strong>1</strong> في <strong>First number</strong>، ثم اختر <strong>إنشاء سلسلة ترقيم</strong>. تظهر السلسلة في القائمة."
+    ]
+  },
+  "draft": {
+    "title": "2. أعدّ مسودة الفاتورة",
+    "steps": [
+      "افتح <strong>المالية</strong> › <strong>Invoices</strong> واختر <strong>فاتورة جديدة</strong>. في تبويب <strong>الأطراف</strong>، اختر <strong>اختيار من يُفوتر له</strong>، ثم اختر Marigold Café واختر <strong>نسخ الاسم الحالي إلى هذه المسودة</strong>. املأ <strong>سطر العنوان 1</strong> و<strong>المدينة</strong> و<strong>الرمز البريدي</strong> و<strong>Country code</strong> (<strong>GB</strong>). بعد ذلك اختر <strong>Choose delivery contact</strong>، واختر جهة اتصالك، ثم اختر زر <strong>Use</strong> الذي يعرض بريدها الإلكتروني.",
+      "في تبويب <strong>Document</strong>، تحقق أن العملة <strong>GBP</strong>، وأن تاريخ الإصدار المقصود هو اليوم، وأن تاريخ الاستحقاق بعد 14 يوماً، وأن شروط الدفع معبأة. في تبويب <strong>Lines</strong>، اختر <strong>إضافة بند</strong> وأدخل <strong>Replace kitchen tap</strong>، والكمية <strong>1</strong>، وسعر الوحدة <strong>120.00</strong>، والخصم <strong>0</strong>. اختر <strong>بلا حساب ضريبي</strong>."
+    ],
+    "after": [
+      "لا يوجد زر حفظ. تُحفظ المسودة تلقائياً بعد أن تصبح الحقول المطلوبة صحيحة، ثم تعرض الرسالة فوقها عبارة <strong>Saved to Finance.</strong>"
+    ]
+  },
+  "issue": {
+    "title": "3. أصدرها وأرسلها",
+    "text": [
+      "للإصدار فحوصات خاصة به. يُحجز الرقم أولاً، وتُعدّ الفاتورة صادرة بعد أن تسجّل Finance أنك أرسلتها في تاريخ إصدارها."
+    ],
+    "steps": [
+      "اختر <strong>Review saved invoice</strong>. اختر <strong>Numbering series</strong> الخاصة بك وأجب عن الأسئلة، واترك الاختيارية فارغة: البلدان الاثنان <strong>United Kingdom (GB)</strong>، ونوع المستلم <strong>Business</strong>، ونوع التوريد <strong>Services</strong>، وحالة التوريد <strong>Completed</strong>، ومعالجة الخصم <strong>None</strong>، والدفع المبكر <strong>لا</strong>، واليوم تاريخاً لـ<strong>Supply date</strong>. اختر <strong>Next</strong>: المعالجة الضريبية <strong>Domestic, not VAT registered</strong>، وحالة المعرّف الضريبي <strong>Not allocated</strong> (لا يملك المقهى في هذا المثال معرّفاً)، وأساس تاريخ الاستحقاق <strong>Agreed date</strong>، واتفاق المستند الإلكتروني <strong>نعم</strong>، واليوم تاريخاً لـ<strong>Planned customer availability date</strong>. اختر <strong>Next</strong>، وأدخل <strong>Accounting period end</strong> لفترتك الحالية، واختر <strong>لا</strong> لـ«legal hold»، ثم اختر <strong>التحقق من هذه المعلومات</strong>.",
+      "اختر <strong>Prepare numbered document</strong>، ثم <strong>Open numbered preparation</strong>. اختر <strong>Download fixed PDF</strong> وتحقق منه. تقول الصفحة إن الرقم محجوز والإصدار قيد الانتظار.",
+      "اختر <strong>Email the PDF</strong>، ثم اختر صندوق بريد فريقك، واختر <strong>Review email</strong> ثم <strong>Send email</strong>. يقول Nessie إن خادم البريد قبل الرسالة وإن Finance حفظت عملية الإرسال. إذا عرض <strong>تسجيل الإرسال</strong> بدلاً من ذلك، فاختره.",
+      "اختر <strong>Finalise issuance</strong>، ثم <strong>Confirm issuance</strong>. اختر <strong>Open issued document</strong>. تظهر الفاتورة الآن تحت <strong>كل ما صدر</strong>."
+    ]
+  },
+  "payment": {
+    "title": "4. سجّل الدفعة",
+    "text": [
+      "افعل ذلك عندما تصل الـ120 جنيهاً إسترلينياً إلى بنكك. تسجيلها لا يحرك أي أموال."
+    ],
+    "steps": [
+      "افتح <strong>المالية</strong> › <strong>المدفوعات المستلمة</strong> واختر <strong>Record received money</strong>. اختر Marigold Café من <strong>Choose debtor</strong>، وأدخل <strong>Marigold Café</strong> تحت <strong>Who actually paid</strong>، ثم <strong>120.00</strong> و<strong>GBP</strong> وتاريخ وصول المال. اختر <strong>اختيار المستند الداعم</strong>، واكتب المرجع من كشف حسابك البنكي، واختر <strong>استخدام هذا المرجع</strong>، ثم <strong>مراجعة التسجيل</strong> و<strong>تأكيد التسجيل</strong>.",
+      "اختر <strong>Open payment</strong>، ثم <strong>Allocate to an invoice</strong>. اختر فاتورتك، وأدخل <strong>120.00</strong> والتاريخ، واترك الجزء المتنازع عليه فارغاً، ثم اختر <strong>مراجعة التسجيل</strong> و<strong>تأكيد التسجيل</strong>."
+    ]
+  },
+  "check": {
+    "title": "تحقق أن العملية نجحت",
+    "text": [
+      "تُظهر الدفعة أنه لم يبقَ شيء تحت <strong>Available to allocate or refund</strong>، وتظهر فاتورتك في <strong>المالية</strong> › <strong>Invoices</strong> › <strong>كل ما صدر</strong>."
+    ],
+    "items": [
+      "إذا رفضت الحقائق أو كان الإصدار غير متاح، فتحقق أن تاريخ الإصدار وتاريخ التوريد وتاريخ توفر العميل المخطط له هي اليوم، وأن العنوانين مكتملان، وأن تواريخ حالة ضريبة القيمة المضافة معبأة. ثم تحقق من <access>صلاحياتك</access>. المزيد في <issue>التحضير والإصدار</issue>.",
+      "إذا كان <strong>Email the PDF</strong> مفقوداً أو محجوباً، فحمّل ملف PDF الثابت أولاً، وتحقق أن المسودة كان لها جهة اتصال للتسليم بعنوان بريد إلكتروني، وأن للفريق صندوق بريد مشتركاً، وأرسل في يوم الإصدار. انظر <email>إرسال ملف PDF بالبريد الإلكتروني</email>."
+    ]
+  },
+  "next": {
+    "title": "الخطوات التالية",
+    "items": [
+      "<credits>أصدر إشعاراً دائناً أو ألغِ فاتورة</credits> إذا كان فيها شيء خاطئ.",
+      "<overdue>اطّلع على ما هو مستحق ومتأخر</overdue>.",
+      "<booksTutorial>احتفظ بدفتر النقدية وقارنه بالبنك</booksTutorial>."
+    ]
+  }
+}

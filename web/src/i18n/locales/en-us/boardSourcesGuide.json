@@ -127,5 +127,29 @@
     "after": [
       "These moves need <strong>Read & write</strong>. When someone closes an issue in GitHub, it appears in <strong>Closed</strong> regardless of how it was closed or whether it still has the progress label."
     ]
+  },
+  "providers": {
+    "title": "What each provider needs",
+    "text": [
+      "Which buttons you see under <strong>Account</strong> depends on how your Nessie has been set up. Jira and Trello appear only when sign-in for them has been set up."
+    ],
+    "terms": [
+      {
+        "term": "GitHub",
+        "meaning": "Sign in, or paste a personal access token with the scopes listed under <before>Before you start</before>. Under <strong>What to bring in</strong>, choose a repository or project."
+      },
+      {
+        "term": "Jira",
+        "meaning": "Sign in to Jira. Under <strong>What to bring in</strong>, choose a project; the list shows the site and project key beside each name."
+      },
+      {
+        "term": "Trello",
+        "meaning": "Sign in to Trello. Under <strong>What to bring in</strong>, choose one of your open boards."
+      },
+      {
+        "term": "Linear",
+        "meaning": "Paste a <strong>Personal API key</strong>, or sign in where that is offered. Create the key in Linear under Settings → Security & access. Give it Read to copy a team onto a board, or Read and Write if moving a card here should move the issue. Under <strong>What to bring in</strong>, choose a team."
+      }
+    ]
   }
 }

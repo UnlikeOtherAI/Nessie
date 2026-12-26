@@ -1,0 +1,110 @@
+{
+  "purpose": {
+    "title": "Untuk apa ini",
+    "text": [
+      "Mulai panggilan video dari percakapan dan Nessie menghubungi orang-orang di dalamnya. Panggilannya sendiri berjalan di layanan rapat yang dipakai tim Anda: Google Meet, Jitsi atau Microsoft Teams."
+    ]
+  },
+  "where": {
+    "title": "Di mana menemukannya",
+    "text": [
+      "Buka saluran atau pesan langsung dan tekan <strong>Mulai panggilan</strong> di header. Selama panggilan berjalan, tombol yang sama bertuliskan <strong>Gabung panggilan</strong>. Anda juga dapat meminta Asisten Pribadi Anda untuk memulai panggilan."
+    ]
+  },
+  "before": {
+    "title": "Sebelum Anda mulai",
+    "items": [
+      "Anda harus menjadi anggota percakapan, dan percakapan itu memerlukan sedikitnya satu orang lain. Catatan untuk diri sendiri tidak memiliki tombol panggilan.",
+      "Dalam percakapan dengan agen, tombolnya adalah <strong>Hubungi asisten Anda</strong>, yaitu panggilan suara dengan agen. Lihat <voice>panggilan suara</voice>.",
+      "Tim Anda memerlukan layanan panggilan, dan sebagian layanan memerlukan akun Anda yang terhubung. Lihat bagian di bawah."
+    ]
+  },
+  "start": {
+    "title": "Mulai panggilan",
+    "steps": [
+      "Buka percakapan dan tekan <strong>Mulai panggilan</strong>.",
+      "Jendela <strong>Panggilan dimulai</strong> menampilkan layanan yang digunakan dan <strong>Menunggu respons</strong> selagi yang lain sedang dihubungi.",
+      "Tekan <strong>Gabung panggilan</strong> untuk membuka rapat. <strong>Salin tautan</strong> menyalin alamatnya."
+    ],
+    "items": [
+      "<strong>Respons</strong> menampilkan setiap orang sebagai <strong>Menunggu respons</strong>, <strong>Diterima</strong>, <strong>Ditolak</strong>, <strong>Terlewat</strong> atau <strong>Dibatalkan</strong>.",
+      "<strong>Batalkan panggilan</strong> menghentikan dering sebelum ada yang bergabung. <strong>Akhiri panggilan</strong> mengakhiri panggilan yang sedang berlangsung.",
+      "Sebuah saluran hanya memiliki satu panggilan pada satu waktu. Jika sudah ada yang berjalan, <strong>Panggilan sudah berlangsung</strong> menawarkan <strong>Gabung panggilan yang ada</strong>."
+    ]
+  },
+  "answer": {
+    "title": "Menjawab atau menolak panggilan",
+    "text": [
+      "Semua orang lain dalam percakapan dihubungi. Jendela <strong>Panggilan masuk</strong> muncul di layar Nessie mana pun yang mereka buka, dengan nada dering, dan ponsel atau browser mereka dapat menampilkan peringatan."
+    ],
+    "steps": [
+      "Baca siapa yang memulai panggilan dan di saluran mana.",
+      "Tekan <strong>Terima</strong> untuk membuka rapat, atau <strong>Tolak</strong> untuk menyatakan Anda tidak akan bergabung."
+    ],
+    "after": [
+      "Nada dering tetap senyap selama mode Fokus dan jam tenang. Jika panggilan sudah dibuka, jendela akan menyatakannya dan Anda tetap dapat bergabung lewat tautan."
+    ]
+  },
+  "missed": {
+    "title": "Mencari panggilan yang terlewat",
+    "text": [
+      "Panggilan berdering selama 45 detik, kecuali instalasi Anda diatur berbeda. Jika tidak ada yang menjawab dalam waktu itu, panggilan ditandai sebagai terlewat: pesan <strong>Panggilan terlewat</strong> muncul di saluran dan orang yang tidak merespons menerima peringatan. Tautan tetap tersedia selama rapat masih berjalan."
+    ]
+  },
+  "provider": {
+    "title": "Pilih layanan panggilan",
+    "text": [
+      "Pemilik atau admin organisasi memilih layanan untuk setiap tim. Tim baru mulai dengan Google Meet, jadi sampai seseorang mengubahnya, orang yang memulai panggilan memerlukan akun Google yang terhubung."
+    ],
+    "steps": [
+      "Buka <strong>Admin</strong>, lalu <strong>Tim</strong>, dan pilih timnya.",
+      "Di <strong>Umum</strong>, temukan <strong>Panggilan</strong>.",
+      "Pilih layanannya. Panggilan baru di tim itu menggunakannya."
+    ],
+    "after": [
+      "Jitsi tidak memerlukan akun. Google Meet dan Microsoft Teams hanya ditawarkan jika instalasi Nessie Anda telah diatur untuknya."
+    ]
+  },
+  "connect": {
+    "title": "Hubungkan Google atau Microsoft",
+    "text": [
+      "Jika tim Anda memakai Google Meet atau Microsoft Teams, orang yang memulai panggilan memerlukan akunnya sendiri yang terhubung, karena rapat dibuat di akun itu. Orang yang hanya diundang cukup memiliki tautannya."
+    ],
+    "items": [
+      "<strong>Google Meet.</strong> Jika Nessie meminta, tekan <strong>Hubungkan Google</strong> dan izinkan untuk membuat tautan Google Meet. Lihat <accounts>akun terhubung</accounts>.",
+      "<strong>Microsoft Teams.</strong> Tekan <strong>Hubungkan Microsoft</strong>. Rapat Teams memerlukan akun kerja atau sekolah. Setiap rapat dipesan selama satu jam dan dapat dimasuki setelah itu.",
+      "Jika Anda telah menghubungkan lebih dari satu akun Microsoft, putuskan yang tidak ingin digunakan."
+    ]
+  },
+  "meetings": {
+    "title": "Membaca kartu rapat",
+    "text": [
+      "Rapat yang diposting agen dalam percakapan muncul sebagai kartu bertanda <strong>Daring</strong> atau <strong>Tatap muka</strong>. Kartu menghitung balasan sebagai <strong>Diterima</strong>, <strong>Ditolak</strong>, <strong>Mungkin</strong> dan <strong>Belum dijawab</strong>. Untuk mengatur rapat sendiri, gunakan <calendar>kalender tim</calendar>."
+    ]
+  },
+  "words": {
+    "title": "Arti kata-katanya",
+    "terms": [
+      {
+        "term": "Panggilan",
+        "meaning": "Rapat video langsung yang dimulai dari percakapan."
+      },
+      {
+        "term": "Layanan panggilan",
+        "meaning": "Google Meet, Jitsi atau Microsoft Teams, tempat rapat berlangsung."
+      },
+      {
+        "term": "Berdering",
+        "meaning": "Waktu singkat ketika orang lain diminta untuk menerima atau menolak."
+      }
+    ]
+  },
+  "good": {
+    "title": "Perlu diketahui",
+    "items": [
+      "Nessie membuat tautannya dan mengurus dering. Rapat dibuka di layanan panggilan, jadi Nessie tidak membawa atau merekam suara atau gambarnya. Perekaman, jika ada, adalah fitur dari layanan tersebut.",
+      "Nessie mencatat siapa yang diundang ke panggilan dan bagaimana mereka menanggapinya.",
+      "Untuk berbicara dengan agen melalui suara, lihat <voice>panggilan suara</voice>."
+    ]
+  }
+}

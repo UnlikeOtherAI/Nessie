@@ -160,7 +160,7 @@
     "writes": {
       "heading": "Skrifað er í afrit, og aðeins manneskja beitir þeim",
       "draft": "Umboðsmaður skrifar aldrei í skrárnar þínar. <code>file.write</code> býr til afmarkað copy-on-write tré undir eigin ástandsmöppu Nessie Computer, lykilað við keyrsluna, og síðari lestur og listar fyrir þá keyrslu sjá drögin. Verk í gestinum, þar með taldar forritunarsetur, nota sama copy-on-write vinnusvæði.",
-      "promote": "Að beita drögum á raunverulegu vinnumöppuna er ein aðgerð — <code>workspace.promote</code> — og það er eina hýsilskrifun í kerfinu. Hún hefur enga skemu sem líkanið sér: enginn umboðsmaður, enginn aðstoðarmaður og engin slóð sem kallandinn gefur getur breytt drögum í hýsilskrifun. Þess í stað opnar manneskja <strong>Yfirfarnu drögin þín</strong>, ýtir á <strong>Yfirfara beitingu</strong> og staðfestir með núverandi lykilorði sínu. Þjónninn athugar síðan aftur staðfesta yfirferðarsamantektina, samantekt manifestsins, upprunakeyrsluna, notandann og umboðsmanninn, heimildarendurskoðunina, aðgerðarheimildina og gildandi staðbundna stefnu áður en hann býr til skipunina. Á vélinni endurbyggir Nessie Computer manifestið sjálft og hafnar samantekt sem hefur breyst — þannig að breyting sem gerð er eftir yfirferðina getur ekki laumast inn á samþykki yfirferðarinnar.",
+      "promote": "Að beita drögum á raunverulega vinnusvæðið er ein aðgerð, <code>workspace.promote</code>, og hún er eina skrifaðgerðin á tölvunni í kerfinu. Hún hefur enga skema sem líkanið sér: enginn umboðsmaður, enginn aðstoðarmaður og engin slóð frá kallanda getur breytt drögum í skrifaðgerð á tölvunni. Í staðinn opnar manneskja <strong>Yfirfarin drög þín</strong>, ýtir á <strong>Yfirfara og beita</strong> og staðfestir með núverandi lykilorði. Þjónninn athugar þá aftur samþykkta yfirferðarsamantektina, samantektina á lista yfir skrár, upprunakeyrsluna, notandann og umboðsmanninn, heimildarútgáfuna, aðgangsheimildina fyrir aðgerðina og virku staðbundnu reglurnar áður en skipunin er búin til. Nessie Computer endurbyggir listann sjálf á tölvunni og hafnar samantekt sem hefur breyst, þannig að breyting sem var gerð eftir yfirferðina kemst ekki inn á samþykki yfirferðarinnar.",
       "apply": "Beitingin sjálf byggir á lýsandi bendlum og er skráð í dagbók. Innfædda hjálparforritið fær vinnumöppurótina og drögin sem þegar opnar möppulýsingar, aldrei sem slóðir; það sannreynir sérhvern hluta með aðgerðum án fylgingar á tengla, hafnar táknrænum tenglum, harðum tenglum, sérskrám og yfirferðum milli festinga, og heldur dagbók sem annað hvort lýkur staðfestu manifesti eða endurheimtir upprunalega áður en nokkuð annað keyrir."
     },
     "guest": {
@@ -179,7 +179,7 @@
       "heading": "Hvað stjórnandi veitir, og hvernig hann tekur það til baka",
       "exact": "Heimildin til að nota tölvu er ekki einn rofi. Umboðsmaður getur kallað aðgerð aðeins þegar hann hefur heimild fyrir þá <em>nákvæmu</em> tölvu og þá <em>nákvæmu</em> aðgerð, <em>og</em> venjuleg rökræn verkfærastefna leyfir það, <em>og</em> umfang keyrslunnar passar, <em>og</em> eigin staðbundna stefna vélarinnar leyfir það. Að veita einni tölvu aðgerð heimilar þar af leiðandi ekkert á annarri, og ekkert nær lengra en eigandi vélarinnar leyfir á henni.",
       "immediate": "Aðgangur umboðsmanna og deiling taka báðir gildi strax á síðunni sjálfri, án samþykkisskrefs, lykilorðsbeiðni eða nýrrar auðkenningar. Á flipanum <strong>Umboðsmenn</strong> tölvunnar slekkur stjórnandi eða kveikir á aðgangi umboðsmanns að vélinni beint; á <strong>Fólk</strong> veitir hann manneskju Getur notað eða Stjórnandi, eða víkkar notkun út í verkefni eða alla í núverandi teymi, á sama hátt. Í þínu eigin samtali við aðstoðarmanninn — aðeins þar, aldrei í sameiginlegri rás, áætluðu verki eða keyrslu annars umboðsmanns — getur aðstoðarmaðurinn í staðinn undirbúið breytingu á aðgangi umboðsmanns eða úthlutun, sem birtir staðfestingarspjald í því samtali; ekkert breytist fyrr en þú ýtir á Leyfa aðgang á því, og spjalltexti er aldrei staðfesting.",
-      "password": "Tvær breytingar krefjast enn þess að þú slærð inn núverandi lykilorð aftur á þeirri stundu sem staðfest er: úthlutun sem aðstoðarmaðurinn undirbjó og gefur manneskju, en ekki umboðsmanni, vélina; og viðvarandi stefna sem leyfir samstarfsfólki að ræsa skipanir á henni í nafni eiganda hennar, eftirlitslaus verkstefnan. Aftenging eða fjarlæging vélar biður viljandi um hvorugt, því rofi til að stöðva ætti aldrei að vera erfiðari að ná í en það sem hann stöðvar. Birting yfirfarinna drasga krefst þess alltaf. Endurskoðunarslóðin skráir þann sem framkvæmdi og þátttöku aðstoðarmannsins sérstaklega.",
+      "password": "Tvær breytingar krefjast enn þess að þú slærð inn núverandi lykilorð aftur þegar þú staðfestir: úthlutun sem aðstoðarmaður undirbýr og gefur manneskju, en ekki umboðsmanni, tölvuna; og beiting yfirfarinna draga. Að aftengja eða fjarlægja vél biður vísvitandi um hvorugt, því rofi til að stöðva kerfið má aldrei vera erfiðari að ná í en það sem hann stöðvar. Skráin yfir aðgerðir skráir aðgerðir manneskjunnar og aðkomu aðstoðarmannsins sitt í hvoru lagi.",
       "states": "Tölva fer í gegnum lítið og skýrt sett af stöðum:",
       "lifecycle": "Opnaðu <strong>Turn off or remove</strong> á síðu tölvunnar. Notaðu <strong>Turn off for now</strong> til að stöðva nýja vinnu og <strong>Turn on</strong> til að halda áfram. <strong>Disconnect</strong> lýkur pöruninni. <strong>Remove from Nessie</strong> fjarlægir einnig tölvuna af listanum. Ef þú gerðir hlé á henni á tölvunni skaltu halda áfram þar."
     }
@@ -258,6 +258,46 @@
       "Opnaðu línu fyrir <strong>Overview</strong>, tengistöðu tölvunnar og hvað hún getur gert. Notaðu <strong>Sessions</strong> í hausnum til að finna lotur á öllum tölvunum þínum.",
       "Fyrir tölvur verkefnis skaltu opna <strong>Settings</strong> › <strong>Computers</strong> í því verkefni. Ef breyting á staðbundinni möppu þarf samþykki þitt skaltu nota <strong>Review edits</strong> fyrir ofan listann.",
       "<strong>Online</strong> þýðir að vélin er tengd. Athugaðu <strong>People</strong> og <strong>Agents</strong> á síðu tölvunnar fyrir aðgang. Ef vélin er <strong>Offline</strong> eða <strong>Turned off</strong> skaltu fylgja <recovery>Komdu tölvu aftur á netið</recovery>."
+    ]
+  },
+  "overview": {
+    "title": "Skoðaðu og endurnefndu tölvu",
+    "text": [
+      "Hver tölva hefur sína eigin síðu með flipunum <strong>Yfirlit</strong>, <strong>Umboðsmenn</strong>, <strong>Fólk</strong>, <strong>Sessions</strong> og <strong>Virkni</strong>, og <strong>Samstilling</strong> þegar þú sérð skjalasamstillingu. Efst á síðunni sést hvort hún er á netinu, stýrikerfið, hvenær hún sást síðast og hvernig þú getur notað hana."
+    ],
+    "steps": [
+      "Opnaðu tölvuna úr <strong>Computers</strong>.",
+      "Til að endurnefna hana ýtirðu á nafnið efst á síðunni, skrifar nýja nafnið og staðfestir. Aðeins stjórnendur tölvunnar geta endurnefnt hana.",
+      "Lestu <strong>Núna</strong> á flipanum <strong>Yfirlit</strong>: stöðu tölvunnar og hversu margar sessions eru í gangi. <strong>Sjá sessions</strong> opnar þær.",
+      "Lestu <strong>Stillt í Nessie</strong> til að sjá nafnið, <strong>Umboðsmenn sem mega nota hana</strong> og <strong>Hver getur notað hana</strong>. Stjórnendur geta breytt þeim með <strong>Velja umboðsmenn</strong> og <strong>Change</strong>.",
+      "Lestu kaflann undir <strong>Stillt á</strong> og nafni tölvunnar til að sjá það sem var leyft á vélinni sjálfri: <strong>Möppur sem umboðsmenn mega lesa</strong>, <strong>Forrit sem umboðsmenn mega keyra (skipanalínutól)</strong>, <strong>Öpp sem umboðsmenn mega nota</strong> og <strong>Gervigreind sem keyrir á þessari tölvu</strong>. Þessu breytirðu í Nessie Computer á þeirri vél, ekki í Nessie, og aðeins stjórnendur tölvunnar sjá listana."
+    ],
+    "after": [
+      "Í Nessie Desktop býður tölvan sem þú notar einnig upp á <strong>Ræsa eða stöðva Nessie Computer á þessu tæki</strong>."
+    ]
+  },
+  "activity": {
+    "title": "Sjáðu hvað tölva hefur gert",
+    "steps": [
+      "Opnaðu tölvuna og veldu <strong>Virkni</strong>.",
+      "Undir <strong>Bíður samþykkis þíns</strong> velurðu <strong>Yfirfara breytingar</strong> til að skoða breytingar sem umboðsmaður gerði á afriti af einni af möppunum þínum. Raunverulegu skrárnar þínar haldast óbreyttar þar til þú samþykkir þær.",
+      "Undir <strong>Nýlega</strong>, sem stjórnendur tölvunnar sjá, lestu hvað hefur keyrt: <strong>Vafri í Chrome</strong>, <strong>Kóðunarlota</strong> eða <strong>Vinna í afritum möppa</strong>, og hvort það er að ræsast, keyra, lokið, mistókst, missti tenginguna eða þarfnast skoðunar.",
+      "Veldu <strong>Opna samtalið</strong> til að sjá hvar beðið var um vinnuna."
+    ]
+  },
+  "localApps": {
+    "title": "Notaðu staðbundin forrit á tölvu",
+    "text": [
+      "Staðbundin forrit eru önnur forrit á tölvunni sem bjóða umboðsmönnum verkfæri, til dæmis Kelpie, T3 Code og verkfæraþjóna sem þegar eru settir upp fyrir Claude Code eða Codex og keyra á vélinni sjálfri. Í nýtengdu teymi eru öll uppsett staðbundin forrit kveikt þar til einhver slekkur á þeim. Teymi sem var tengt áður heldur aðeins því sem eigandi þess nefndi. Tölva býður mest átta."
+    ],
+    "steps": [
+      "Í Nessie Computer á vélinni opnarðu <strong>Aðgangur</strong> › <strong>Local apps</strong> og slekkur á því sem umboðsmenn eiga ekki að nota.",
+      "Í Nessie sjá stjórnendur á <strong>Yfirlit</strong> tölvunnar hvaða staðbundin forrit eru tiltæk og hver eru ekki uppsett eða mistókst að ræsa.",
+      "Í samtali velurðu <strong>Keyra á tölvu</strong>. Veldu <strong>Fulltrúa</strong>, stilltu <strong>Hvað það má gera</strong> á <strong>Staðbundin forrit á þessari tölvu</strong>, veldu <strong>Tölva</strong>, skrifaðu <strong>Fyrirmæli</strong> og veldu <strong>Ræsa keyrslu á tölvu</strong>.",
+      "Á meðan umboðsmaðurinn hefur staðbundnu forritin sýnir skilaboðareiturinn nafn tölvunnar og hvenær þau hætta. Veldu <strong>Ljúka</strong> til að stöðva fyrr."
+    ],
+    "after": [
+      "Umboðsmaðurinn heldur staðbundnu forritunum fyrir síðari skilaboð þín í þessu samtali. Því lýkur þegar þú velur <strong>Ljúka</strong>, eftir tvær klukkustundir án notkunar eða tólf klukkustundir í heildina, eða þegar tölvan er slökkt eða aftengd eða aðgangur þinn er afturkallaður. Aðeins sú manneskja sem ræsti það sér <strong>Ljúka</strong>. Stillingar forritsins sjálfs eru áfram á tölvunni og Nessie fær aðeins heiti forritsins."
     ]
   }
 }

@@ -1,0 +1,101 @@
+{
+  "purpose": {
+    "title": "What it is for",
+    "text": [
+      "Start a video call from a conversation and Nessie rings the people in it. The call itself runs in the meeting service your team uses: Google Meet, Jitsi or Microsoft Teams."
+    ]
+  },
+  "where": {
+    "title": "Where to find it",
+    "text": [
+      "Open a channel or a direct message and press <strong>Start a call</strong> in the header. While a call is running, the same button reads <strong>Join call</strong>. You can also ask your Personal Assistant to start a call."
+    ]
+  },
+  "before": {
+    "title": "Before you start",
+    "items": [
+      "You must be a member of the conversation, and it needs at least one other person. A note to yourself has no call button.",
+      "In a conversation with an agent the button is <strong>Call your assistant</strong>, which is a voice call with the agent. See <voice>voice calls</voice>.",
+      "Your team needs a call service, and some services need your account connected. See the sections below."
+    ]
+  },
+  "start": {
+    "title": "Start a call",
+    "steps": [
+      "Open the conversation and press <strong>Start a call</strong>.",
+      "The <strong>Call started</strong> window shows the service in use and <strong>Waiting for responses</strong> while the others are being rung.",
+      "Press <strong>Join call</strong> to open the meeting. <strong>Copy link</strong> copies its address."
+    ],
+    "items": [
+      "<strong>Responses</strong> shows each person as <strong>Waiting for response</strong>, <strong>Accepted</strong>, <strong>Declined</strong>, <strong>Missed</strong> or <strong>Cancelled</strong>.",
+      "<strong>Cancel call</strong> stops the ringing before anyone has joined. <strong>End call</strong> ends a call that is under way.",
+      "A channel has one call at a time. If one is already running, <strong>Call already in progress</strong> offers <strong>Join existing call</strong>."
+    ]
+  },
+  "answer": {
+    "title": "Answer or decline a call",
+    "text": [
+      "Everyone else in the conversation is rung. An <strong>Incoming call</strong> window appears on any Nessie screen they have open, with a ringtone, and their phone or browser can show an alert."
+    ],
+    "steps": [
+      "Read who started the call and in which channel.",
+      "Press <strong>Accept</strong> to open the meeting, or <strong>Decline</strong> to say you will not join."
+    ],
+    "after": [
+      "The ringtone stays silent during Focus mode and quiet hours. If the call is already open, the window says so and you can still join from the link."
+    ]
+  },
+  "missed": {
+    "title": "Find a missed call",
+    "text": [
+      "A call rings for 45 seconds, unless your installation is set differently. If nobody accepts in that time, the call is marked as missed: a <strong>Missed call</strong> message appears in the channel and the people who did not respond get an alert. The link stays available while the meeting is still running."
+    ]
+  },
+  "provider": {
+    "title": "Choose the call service",
+    "text": [
+      "An organisation owner or admin chooses the service for each team. A new team starts with Google Meet, so until someone changes it, the person who starts a call needs a connected Google account."
+    ],
+    "steps": [
+      "Open <strong>Admin</strong>, then <strong>Teams</strong>, and choose the team.",
+      "On <strong>General</strong>, find <strong>Calls</strong>.",
+      "Choose the service. New calls in that team use it."
+    ],
+    "after": [
+      "Jitsi needs no account. Google Meet and Microsoft Teams are offered only when your Nessie installation has been set up for them."
+    ]
+  },
+  "connect": {
+    "title": "Connect Google or Microsoft",
+    "text": [
+      "When your team uses Google Meet or Microsoft Teams, the person who starts the call needs their own account connected, because the meeting is made in that account. People who are invited only need the link."
+    ],
+    "items": [
+      "<strong>Google Meet.</strong> If Nessie asks, press <strong>Connect Google</strong> and allow it to create Google Meet links. See <accounts>connected accounts</accounts>.",
+      "<strong>Microsoft Teams.</strong> Press <strong>Connect Microsoft</strong>. Teams meetings need a work or school account. Each meeting is booked for one hour and can be joined after that.",
+      "If you have connected more than one Microsoft account, disconnect the one you do not want used."
+    ]
+  },
+  "meetings": {
+    "title": "Read a meeting card",
+    "text": [
+      "A meeting that an agent posts in a conversation appears as a card marked <strong>Online</strong> or <strong>In person</strong>. It counts the replies as <strong>Accepted</strong>, <strong>Declined</strong>, <strong>Maybe</strong> and <strong>Not answered</strong>. To arrange a meeting yourself, use the <calendar>team calendar</calendar>."
+    ]
+  },
+  "words": {
+    "title": "What the words mean",
+    "terms": [
+      { "term": "Call", "meaning": "A live video meeting started from a conversation." },
+      { "term": "Call service", "meaning": "Google Meet, Jitsi or Microsoft Teams, where the meeting takes place." },
+      { "term": "Ringing", "meaning": "The short time in which the other people are asked to accept or decline." }
+    ]
+  },
+  "good": {
+    "title": "Good to know",
+    "items": [
+      "Nessie makes the link and does the ringing. The meeting opens in the call service, so Nessie does not carry or record its sound or picture. Recording, if any, is a feature of that service.",
+      "Nessie keeps a note of who was invited to a call and how they responded.",
+      "To talk with an agent by voice, see <voice>voice calls</voice>."
+    ]
+  }
+}

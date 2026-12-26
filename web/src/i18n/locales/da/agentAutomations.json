@@ -6,12 +6,11 @@
       "<strong>Spørg i samtalen.</strong> Fortæl en agent, hvad den skal gøre og hvornår — „hver mandag kl. 8.00, opsummér sidste uges tickets“ — og den gemmer selv planen.",
       "En agents side → <strong>Triggere</strong>: hvad der vækker denne agent. En organisationsejer eller administrator ser dens teamtriggere og sine egne private; alle andre ser de triggere, de selv har sat op i deres egne samtaler med agenten. Engangsplaner, der allerede er kørt, står under <strong>Færdig</strong>. <strong>Bed … om en ny plan</strong> åbner din samtale med agenten, som selv kan oprette en plan. En organisationsejer eller administrator får også <strong>Tilføj selv en trigger</strong>, som åbner formularen for enhver triggertype.",
       "<strong>Admin</strong> → <strong>Automatiseringer</strong> → <strong>Planer og triggere</strong> — de triggere, du har adgang til, med filtre efter agent, projekt, type og status.",
-      "Åbn Arbejdsgange på telefonen eller tabletten, og tryk på Importér. Vælg en .workflow.json-fil, kontrollér navnet, og tryk på Importér igen. Arbejdsgangen åbnes som et udkast.",
-      "Åbn en arbejdsgang i designværktøjet på din telefon eller tablet. Træk et trin for at flytte det. Tryk på udgangen på det første trin, og vælg det næste på listen for at forbinde dem.",
+      "<workflows>Arbejdsgange</workflows> og <batchJobs>batchjobs</batchJobs> har deres egne faner ved siden af triggerne under <strong>Automatiseringer</strong>.",
       "En anden samtale med din <strong>Personlige assistent</strong> end dens hovedsamtale → <strong>Triggere</strong>: de triggere, du har sat op, som poster der. Kun du ser dem.",
       "Når det kun er dig og en agent, kan du åbne en hvilken som helst samtale undtagen hovedsamtalen og vælge <strong>Triggere</strong> for at se de triggere, der poster der. Alt andet, der poster der, står under <strong>Poster også her</strong>.",
       "I en kanal skal du åbne <strong>Detaljer</strong> → <strong>Automatiseringer</strong> for at se, hvad der er sat op for kanalen.",
-      "Et projekts tavlekolonneindstillinger, en dokumentmappe og en mailboks’ mailindstillinger tilbyder de triggere, der hører hjemme dér: ticketændring, dokumentændring og modtaget mail."
+      "En dokumentmappe og en postkasses mailindstillinger tilbyder de triggere, der hører til dem: dokumentændring og mail modtaget. En projekttavle tilbyder <strong>Opsæt med Projektlederen</strong> til <tickets>ticketarbejde</tickets>."
     ]
   },
   "before": {
@@ -27,7 +26,7 @@
       "<strong>Plan</strong> — én gang på et fastsat tidspunkt, eller efter en gentagende plan som <strong>Hverdage 9.00</strong>, i den tidszone du vælger.",
       "<strong>Interval</strong> — hvert bestemt antal minutter, fra en første kørsel du vælger, eventuelt indtil et tidspunkt for <strong>Stop efter</strong>.",
       "<strong>Hændelse</strong> — når noget sker i Nessie, fx at en opgave skifter status, at en workflow afsluttes, en ny kommentar på teamets Facebook-side eller Instagram-konto, eller at modtagere åbner et nyhedsbrev.",
-      "<strong>Webhook</strong> — når en anden tjeneste kalder Nessie med denne triggers egen nøgle. Vælg upålideligt input for at sortere uden at starte agenten. Mistænkelige input venter på gennemgang. Du kan gemme kategorien og referencen i DeepCRM, hvilket kan starte dine automatiseringer.",
+      "<strong>Webhook</strong>: når en anden tjeneste kalder Nessie med denne triggers egen nøgle. Ved data fra personer eller tjenester, du ikke stoler på, se <untrusted>Sortér utroet input</untrusted>.",
       "<strong>Ticketændring</strong> — når en person tildeler et ticket til agenten eller flytter det til en kolonne for påbegyndt arbejde. Hvert ticket får sin egen arbejdstråd. Dets <strong>Arbejde startet</strong>-kort og nyheder kommer i en samtale pr. projekt: ejerens for en privat agent, eller den persons, der startede arbejdet, for en delt agent.",
       "<strong>Dokumentændring</strong> — efter at en person gemmer et projektdokument, agenten følger. Den gennemgår ændringen i en tråd.",
       "<strong>Modtaget mail</strong> — når mail kommer ind i en mailboks: <strong>Gennemgå mail</strong>, <strong>Forbered et svar</strong> eller <strong>Svar automatisk</strong>.",
@@ -126,9 +125,9 @@
   "subscriptions": {
     "title": "Få en agents opdateringer via mail",
     "steps": [
-      "På en delt agents side skal du åbne <strong>Adgang</strong> og slå <strong>Send mig det, den sender</strong> til. Kontakten er tilgængelig for agenter, der har tilladelse til at sende mail til abonnenter.",
+      "På en delt agents side skal du åbne <strong>Avanceret</strong> → <strong>Adgang</strong> og slå <strong>Send mig det, den sender</strong> til. Kontakten er tilgængelig for agenter, der må sende mail til abonnenter.",
       "Når agenten sender en opdatering til abonnenter, kommer den fra agentens egen mailadresse. Hvis opdateringen bruger materiale, som ikke alle abonnenter kan læse, beder agenten om en gennemgang i samtalen, før den sender.",
-      "Gå tilbage til <strong>Adgang</strong>, og slå kontakten fra for at stoppe dine opdateringer. Hver holdkammerat administrerer sit eget abonnement."
+      "Gå tilbage til <strong>Avanceret</strong> → <strong>Adgang</strong> og slå kontakten fra for at stoppe dine opdateringer. Hver holdkammerat administrerer sit eget abonnement."
     ]
   },
   "words": {
@@ -149,13 +148,12 @@
       "Triggere på din Personlige assistent er kun dine. De skriver i din egen samtale med den, medmindre du beder den planlægge en opgave eller en besked til en kanal, du er medlem af.",
       "En triggers side linker under <strong>Destination</strong> til den samtale, den poster i, medmindre det er agentens hovedsamtale eller en samtale, du ikke kan åbne. Står den samtale under <strong>Igangværende</strong>, så brug <strong>Flyt opdateringer til en ny samtale</strong> i dens menu; vil du flytte én rutine eller en engangspåmindelse, så sig det til agenten. Se <conversations>arbejde med en agent</conversations>.",
       "Bortset fra din Personlige assistent tager indbyggede agenter ikke imod triggere fra formularen. Du kan stadig bede en indbygget agent i en samtale om at planlægge arbejde: bed for eksempel Dashboarddesigneren om at opdatere et dashboard efter en tidsplan. Til en webhook, en hændelse eller en anden slags trigger bruger du din Personlige assistent eller en af dine egne agenter.",
-      "Workflows og batchjobs ligger ved siden af triggere i <strong>Admin</strong> → <strong>Automatiseringer</strong>. Kør arbejdsgangen i editoren for at opdatere eksemplerne på trinnenes resultater for det valgte team. Åbn et batchjob i det team, hvor du oprettede det. Kataloget over arbejdsgange tæller de installationer, du kan se i det valgte team.",
+      "Åbn et batchjob i det team, hvor du oprettede det. Arbejdsgangslisten tæller kun de installationer, du kan se i det valgte team.",
       "Når en arbejdsgang når et blokeret trin, venter den. En administrator kan åbne kørslen og fjerne blokeringen eller springe trinnet over. Hvis kørslen annulleres, starter de ventende trin ikke.",
       "Hvis en hændelse starter en arbejdsgang med et agenttrin, som en person skal starte, mislykkes kørslen. Åbn kørslen for at se årsagen. Start en ny kørsel manuelt med dine egne rettigheder.",
       "Om samtaler, godkendelser og at stoppe en kørsel, se <conversations>arbejde med en agent</conversations>."
     ]
   },
-  "repository": "Vælg først en projektkanal. Hvis opsætningen får timeout, skal du vente 90 sekunder og bede CTO’en om at oprette forbindelse igen før reparation eller udskiftning af den hemmelige nøgle. Vælg GitHub eller Forgejo under Udløsere, og start lokale apps på din Nessie Computer. Når CTO’en svarer, skal du selv svare på startbeskeden med arkiv, pull request og opgave. For Forgejo gemmer du et applikationstoken lokalt med fj auth add-token. Brug en Nessie Computer med arkivappen og tilladelse til at administrere webhooks. Åbn udløseren, og genoptag den efter den signerede test. Testen starter intet arbejde. Bed CTO’en reparere forbindelsen eller skifte den hemmelige nøgle. Efter aktivering tjekker Nessie kodearkivet og sender nyt fra gennemgang og kontroller til den oprindelige T3 Code-session. Jævnlige tjek fanger manglende opdateringer. Se resultaterne i udløserens historik. Udløseren modtager hændelser for alle pull requests i kodearkivet. Den valgte PR bruges kun til bekræftelse. Når du sletter udløseren, skal du fjerne den angivne webhook separat i kodearkivet.",
   "sentry": {
     "title": "Gør Sentry-problemer til fejltickets",
     "steps": [
@@ -164,7 +162,7 @@
       "Vælg <strong>Nessie-projekt</strong>, <strong>Board</strong> og <strong>Tickettype</strong> Bug. Under <strong>Send Sentry-projekter til epics</strong> skriver du hvert Sentry-projekts slug og vælger dets epic.",
       "Behold <strong>Nye og regredierede problemer</strong> for at begrænse trafikken. <strong>Hver fejlhændelse</strong> kræver Sentry Business eller Enterprise og et abonnement på fejl-webhooks.",
       "I Sentry opretter du en intern integration. Indsæt dens client secret i <strong>Sentry client secret</strong>, og tryk derefter på <strong>Opret trigger</strong>. Kopiér den resulterende <strong>Webhook-URL</strong> over i Sentry, og abonnér på issue-webhooks.",
-      "Under Nessie <strong>Apps</strong> forbinder du et skrivebeskyttet Sentry-integrationstoken, delt med projektet, og giver agenten dens godkendte læseværktøjer. Under agentens fane <strong>Adgang</strong> slår du <strong>Læs ticket</strong> og <strong>Opdatér ticket</strong> til. Brug en kanal i destinationsprojektet, og bed agenten om at bevare den eksisterende beskrivelse, når den tilføjer fund."
+      "I Nessie <strong>Apps</strong> skal du forbinde et projektdelt skrivebeskyttet Sentry-adgangstoken og give agenten dens godkendte læseværktøjer. Under agentens <strong>Avanceret</strong> → <strong>Adgang</strong> slår du <strong>Læs ticket</strong> og <strong>Opdater ticket</strong> til. Brug en kanal i destinationsprojektet, og bed agenten om at bevare den eksisterende beskrivelse, når den tilføjer fund."
     ],
     "limits": "Hvert Sentry-problem får ét ticket og en første analyse. Gentagne hændelser opdaterer dets kvittering uden en ny modelkørsel; regressioner tillader én opfølgning pr. problem pr. UTC-dag. Menneskelige ændringer af ticketet bliver. Mange forskellige problemer kan stadig give mange analyser, så brug dine agenters og teamets udgiftsgrænser, hvor det er nødvendigt.",
     "recovery": "Tjek leveringshistorikken på triggeren, hvis et ticket ikke dukker op. Gendan adgangen eller ret destinationen, så kan den gemte levering forsøges igen. Test fra Sentry; Kør nu er ikke tilgængelig. For at skifte hemmeligheden indsætter du den nye og trykker på Gem client secret. Den gemte hemmelighed vises aldrig igen."
@@ -189,5 +187,162 @@
   "failurePause": {
     "title": "Pause efter fejl",
     "text": "En planlagt udløser sættes på pause efter tre fejl i træk. Se fejlen under Udløsere, og genoptag efter rettelsen."
+  },
+  "events": {
+    "title": "Vælg hændelsen",
+    "text": [
+      "En hændelsestrigger vækker en agent, når noget sker. I formularen for din egen eller en delt agent vælger du den under <strong>Hvad sker der</strong>. Din personlige assistent og <workflows>arbejdsgange</workflows> har kortere formularer."
+    ],
+    "terms": [
+      {
+        "term": "Mail modtaget",
+        "meaning": "Mail kommer ind i en postkasse. Den vises, når der er en postkasse, du kan bruge."
+      },
+      {
+        "term": "Nogen kommenterer et opslag",
+        "meaning": "Hver ny offentlig kommentar på én Facebook-side eller Instagram-konto, i det opslags egen tråd. Forbind kontoen under <strong>Clients</strong> → <strong>Kanaler</strong>, vælg den under <strong>Kanal</strong>, og vælg derefter <strong>Foreslå svar til godkendelse</strong> eller <strong>Svar automatisk</strong>."
+      },
+      {
+        "term": "Modtagere åbner, klikker på eller afmelder sig et nyhedsbrev",
+        "meaning": "Det modtagerne har gjort, siden agenten sidst blev orienteret, med en tråd for hver kampagne. De nyhedsbreve, den følger, vælges under <strong>Clients</strong> → <strong>Nyhedsbrev</strong>."
+      },
+      {
+        "term": "Nyt GitHub-issue",
+        "meaning": "Vælg <strong>Projekt</strong> og <strong>GitHub-kilde</strong>, og skriv <strong>Instruktioner</strong>. Repositoryet skal være forbundet under <strong>Forbundne kilder</strong> i tavlens indstillinger med <strong>Læs og skriv</strong>, og agenten skal allerede være i en offentlig kanal i projektet. Eksisterende issues springes over. Etiketter, kommentarer og lukning skrives tilbage til GitHub; prioritet forbliver i Nessie."
+      },
+      {
+        "term": "Teknisk triage for Support",
+        "meaning": "Agenten vurderer de issues, Support knytter til en ticket, mens Support svarer kunden. Vælg <strong>Kanal</strong>, <strong>Projekt</strong> og <strong>Tavle</strong>."
+      },
+      {
+        "term": "En anden hændelse (avanceret)",
+        "meaning": "Skriv <strong>Instruktioner</strong>, åbn derefter <strong>Avanceret</strong> og angiv <strong>Hændelsesnavne</strong>, ét pr. linje. <strong>Hændelsesfilter JSON</strong> er valgfri."
+      }
+    ],
+    "after": [
+      "Disse hændelser gælder altid for hele teamet og har ingen <strong>Kør nu</strong>."
+    ]
+  },
+  "documentChange": {
+    "title": "Væk en agent, når et dokument ændres",
+    "steps": [
+      "I <documents>Dokumenter</documents> åbner du menuen for en mappe, et dokument eller en fil og vælger <strong>Fortæl en agent, når dette ændrer sig…</strong>. Du kan også åbne agentens side → <strong>Triggere</strong> → <strong>Tilføj selv en trigger</strong> → <strong>Dokumentændring</strong>.",
+      "Vælg den offentlige projektkanal og <strong>Mellemrum</strong>. Snæver det ind med <strong>Mappe</strong>, <strong>Sider</strong> (op til 50) eller <strong>Etiketter</strong>.",
+      "Under <strong>Væk agenten ved</strong> vælger du <strong>Dokumenter</strong>, <strong>Filer</strong> eller begge.",
+      "Under <strong>Væk den ved</strong> vælger du <strong>Hver gemning</strong> eller <strong>En udgivelse</strong>. Slå <strong>Væk også ved andres gemninger</strong> til, hvis du vil have dem med også.",
+      "Angiv <strong>Ventetid (sekunder)</strong>. Den er 180, medmindre du ændrer den, og den kan være fra 10 til 3600. Alle gemninger inden for ventetiden vækker agenten én gang.",
+      "Skriv <strong>Instruktioner</strong> og opret triggeren."
+    ],
+    "items": [
+      "Menupunktet vises i et mellemrum, som alle i kanalen kan læse, for personer, der må oprette triggere.",
+      "Regneark vækker den aldrig, og agentens egne gemninger gør det heller ikke.",
+      "Agenten gennemgår hvert dokument i sin egen tråd. Dokumentet viser, at det blev sendt til gennemgang, og senere, at det blev gennemgået.",
+      "Hvis agenten mister adgangen, eller mellemrummet bliver smallere end kanalen, stopper triggeren. Ret adgangen og vælg <strong>Genoptag</strong>. Den har ingen <strong>Kør nu</strong>."
+    ]
+  },
+  "ticketWork": {
+    "title": "Start arbejde fra en ticket",
+    "steps": [
+      "På tavlen vælger du <strong>Konfigurér</strong> → <strong>Tavleindstillinger…</strong> → <strong>Generelt</strong> → <strong>Opsæt med Projektlederen</strong>. Vil du selv udfylde formularen, åbner du agentens side → <strong>Triggere</strong> → <strong>Tilføj selv en trigger</strong> → <strong>Ticketændring</strong>.",
+      "Vælg <strong>Tavle</strong> og, hvis du vil, <strong>Tickettyper</strong>.",
+      "Slå <strong>Start, når en ticket tildeles denne agent</strong> til, sæt flueben ved kolonnerne under <strong>Start arbejdet, når en ticket kommer ind i</strong>, eller begge dele.",
+      "Under <strong>Arbejdet slutter, når en ticket kommer ind i</strong> vælger du de kolonner, der afslutter arbejdet.",
+      "Skriv <strong>Arbejdsgangsinstruktioner</strong> og opret triggeren."
+    ],
+    "items": [
+      "Kun en person, der kan redigere tavlen, starter arbejdet ved at flytte en ticket. Et træk foretaget af en agent, en API-token eller en forbundet tavle gør det ikke.",
+      "<strong>Tildel ticketen til agenten, når arbejdet starter</strong> tager en ticket, som ingen har.",
+      "For at starte kun i hånden, vælger du <strong>Kun når jeg bekræfter Kør nu</strong>. Åbn derefter ticketen, vælg <strong>Kør nu</strong> ved siden af reglen, og bekræft med <strong>Start denne ticket</strong>.",
+      "For en privat agent vælger du et <strong>Arbejdsprojekt</strong>, og arbejdet starter først, når en person tildeler agenten en ticket.",
+      "En kolonne, som en regel bruger, viser et mærke <strong>Agent-workflow</strong>. Se <boards>opsætning af en workflow med Projektlederen</boards>.",
+      "Agenten har brug for ticketværktøjer for at arbejde på ticketen, og de er slået fra, indtil de gives. Åbn dens <strong>Avanceret</strong> → <strong>Adgang</strong> og kontrollér, at <strong>Læs ticket</strong>, <strong>Kommentér på ticket</strong> og <strong>Flyt ticket</strong> er slået til."
+    ]
+  },
+  "ticketMachine": {
+    "title": "Giv ticketarbejdet en computer",
+    "text": [
+      "Ticketarbejde, der kræver kode eller en terminal, kører på en <computers>Nessie Computer</computers>. Agenten skal være tilføjet til en privat computer."
+    ],
+    "steps": [
+      "Åbn <strong>Admin</strong> → <strong>Computere</strong>, og åbn computeren.",
+      "Tilføj agenten under computerens fane <strong>Agenter</strong>."
+    ],
+    "after": [
+      "Når agenten fjernes, stopper den flere kommandoer, og dens ticketsessioner på computeren lukkes. Er computeren offline, lukkes de, når den forbinder igen. Der er ingen grænse for timer eller udgifter, der stopper arbejdet."
+    ]
+  },
+  "workflowStart": {
+    "title": "Start en workflow fra en trigger",
+    "steps": [
+      "Åbn <workflows>workflowen</workflows>, og derefter dens installation.",
+      "Under <strong>Triggere</strong> vælger du <strong>Tilføj trigger</strong>. Du kan også oprette en ny trigger et andet sted og sætte <strong>Målets type</strong> til <strong>Workflow</strong>.",
+      "Vælg <strong>Plan</strong>, <strong>Interval</strong>, <strong>Webhook</strong>, <strong>Hændelse</strong> eller <strong>Manuel</strong>, og udfyld den."
+    ],
+    "after": [
+      "En workflow-trigger gælder for hele teamet. En kørsel, der startes automatisk, kan ikke køre et agenttrin, der kræver en person: start den workflow selv."
+    ]
+  },
+  "untrusted": {
+    "title": "Sortér utroet input",
+    "text": [
+      "Brug dette til en webhook, der modtager tekst fra fremmede, for eksempel en offentlig formular. Jev kontrollerer og sorterer hver levering uden at starte agenten, åbne links eller læse dine filer."
+    ],
+    "steps": [
+      "Åbn agentens side → <strong>Triggere</strong> → <strong>Tilføj selv en trigger</strong>, og vælg <strong>Webhook</strong>.",
+      "Under <strong>Webhook-kilde</strong> vælger du <strong>Upålideligt input</strong>.",
+      "Angiv 2 til 8 kategorier, adskilt af kommaer.",
+      "For at gemme en post for tydeligt input sætter du flueben ved <strong>Opret en DeepCRM-post for tydeligt input</strong> og udfylder <strong>Objektslug</strong>, <strong>Slug for titelfelt</strong> og <strong>Slug for kategorifelt</strong>. Dine CRM-automatiseringer kan så køre.",
+      "Opret triggeren, og giv afsenderen dens adresse. Læs det, der kommer ind, i triggerens leveringshistorik."
+    ],
+    "terms": [
+      {
+        "term": "Sorteret",
+        "meaning": "Inputtet var tydeligt og har en kategori."
+      },
+      {
+        "term": "Mulig manipulation og Skal gennemgås",
+        "meaning": "Det bliver i leveringshistorikken, så du kan kigge på det."
+      },
+      {
+        "term": "Se det oprindelige input · gemmes i 7 dage",
+        "meaning": "Åbner det, der blev sendt. Derefter er originalen ikke længere tilgængelig."
+      }
+    ],
+    "after": [
+      "Triggeren er altid privat og starter aldrig en kørsel. Kategorierne og CRM-felterne låses, når den er oprettet.",
+      "Den accepterer JSON op til 16 KiB og 30 nye leveringer i minuttet. Identiske leveringer tælles én gang."
+    ]
+  },
+  "repositoryGuide": {
+    "title": "Send GitHub- eller Forgejo-reviews tilbage til en kodesession",
+    "text": [
+      "Denne trigger sender opdateringer om review og CI på en pull request tilbage til T3 Code-sessionen, der arbejder på den."
+    ],
+    "steps": [
+      "Kontrollér, at du ejer Nessie Computer, har adgang til projektet og er organisationsejer eller administrator. Agenten skal have adgangen Projektoperatør og adgang til computeren, og den skal være i kanalen.",
+      "Log ind på GitHub eller Forgejo fra kommandolinjen på computeren med en konto, der må administrere repositoryets webhooks. Til Forgejo gemmer du et programtoken.",
+      "Åbn agentens side → <strong>Triggere</strong> → <strong>Tilføj selv en trigger</strong>, vælg <strong>Webhook</strong> og derefter <strong>GitHub / Forgejo</strong> under <strong>Webhook-kilde</strong>.",
+      "Vælg en projektkanal, og start <strong>Lokale apps</strong> på din Nessie Computer.",
+      "Når CTO’en svarer, skal du selv svare på startbeskeden med repositoryet, pull requesten og ticketen.",
+      "Vent, til den signerede test er verificeret, og åbn derefter triggeren og vælg <strong>Genoptag</strong>. Testen starter ingen arbejde."
+    ],
+    "items": [
+      "Hvis opsætningen fejler på grund af timeout, skal du vente 90 sekunder og bede CTO’en forbinde igen, før du retter afsenderen eller skifter dens hemmelighed.",
+      "Triggeren modtager hændelser for hver pull request i repositoryet. Den du navngiver, bruges til at verificere forbindelsen.",
+      "Nessie tjekker også repositoryet regelmæssigt for at hente opdateringer, den gik glip af.",
+      "Triggerens leveringshistorik viser, hvad der kom ind, og om computeren kunne verificere det.",
+      "Når du sletter triggeren, skal du selv fjerne den webhook, den nævner, fra repositoryet."
+    ]
+  },
+  "takeOver": {
+    "title": "Genautorisér eller overtag en trigger",
+    "steps": [
+      "Åbn en trigger markeret <strong>Kræver genautorisation</strong>, og læs hvorfor den stoppede.",
+      "Ret årsagen, og vælg derefter <strong>Genautorisér</strong>.",
+      "Hvis en anden har autoriseret en trigger for hele teamet, siger Nessie det. Vælg <strong>Overtag og genautorisér</strong> for at starte den igen med agentens adgang. For en Sentry-webhook bruger overtagelse din adgang til destinationsprojektet."
+    ],
+    "after": [
+      "Kun en organisationsejer eller administrator kan gøre det, i det team hvor triggeren blev oprettet."
+    ]
   }
 }

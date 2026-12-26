@@ -1,0 +1,80 @@
+{
+  "goal": {
+    "title": "Què faràs",
+    "text": [
+      "Decidireu quant costa la IA a Juniper Studio, un estudi de disseny inventat. Al final, els dos nivells de model més cars estaran oberts només als administradors, un agent funcionarà en un nivell que haureu triat, sabreu què limita la despesa i sabreu on llegir què s’ha usat.",
+      "Nessie no té cap pressupost que aturi la feina a una xifra que establiu vosaltres. Els crèdits es paguen per endavant, i la feina que els necessita es pausa quan s’acaben."
+    ],
+    "items": [
+      "Sou propietaris de l’organització o un dels seus administradors, i gestioneu la facturació. Vegeu <whoBills>Qui pot veure la facturació</whoBills>.",
+      "La facturació està configurada per a l’organització. Vegeu <setUp>Configura la facturació</setUp>.",
+      "Un agent per provar un nivell. Vegeu <firstAgent>Crea el vostre primer agent i dona-li una feina</firstAgent>."
+    ]
+  },
+  "prices": {
+    "title": "1. Compareu què costen els nivells",
+    "steps": [
+      "A la barra lateral esquerra trieu <strong>Admin</strong>, i després <strong>Models d’IA</strong>. Cerqueu <strong>Nivells que trien les persones</strong>, que enumera els nivells de <strong>Baixa</strong> a <strong>Ultra</strong>.",
+      "Llegiu la línia de cada fila que mostra quantes respostes o tasques més llargues compra un nombre de crèdits. Un nivell més alt en compra menys."
+    ],
+    "after": [
+      "Les xifres són estimacions a partir dels preus actuals dels models, no un pressupost. Un nivell que mostra <strong>No ofert aquí.</strong> no es pot triar, i el podeu ignorar més avall."
+    ]
+  },
+  "limit": {
+    "title": "2. Reserveu els nivells cars per als administradors",
+    "steps": [
+      "Al final de la fila de <strong>Max</strong>, sota <strong>Organització</strong>, trieu <strong>Només administradors</strong>.",
+      "Feu el mateix a la fila de <strong>Ultra</strong>. Cada canvi es desa en el moment que el trieu."
+    ],
+    "after": [
+      "Ara només els administradors poden triar <strong>Max</strong> o <strong>Ultra</strong> per a un agent. Qui podia parlar amb un agent abans encara ho pot fer."
+    ]
+  },
+  "agent": {
+    "title": "3. Trieu un nivell per a un agent",
+    "steps": [
+      "Trieu <strong>Admin</strong>, després <strong>Agents</strong>, i premeu el vostre agent. S’obre a la pestanya <strong>Quant a</strong>.",
+      "Sota <strong>Model</strong>, trieu <strong>Mitjana</strong>, que serveix per a la majoria de feines. L’elecció es desa, i l’agent l’usa des de la seva propera execució."
+    ]
+  },
+  "ceiling": {
+    "title": "4. Definiu què limita la despesa",
+    "steps": [
+      "Trieu <strong>Admin</strong>, després <strong>Ús + facturació</strong>. S’obre <strong>Crèdits i facturació</strong>. Llegiu <strong>Saldo de crèdits</strong>: això és el que la feina pot gastar abans de pausar-se.",
+      "Llegiu la línia sota <strong>Compra crèdits</strong> i <strong>Recàrrega automàtica</strong>, que indica si la recàrrega automàtica està activada. Deixeu-la desactivada, perquè res no afegeixi crèdits sense vosaltres."
+    ],
+    "after": [
+      "Si més endavant activeu la recàrrega automàtica, cada opció que podeu triar indica la quantitat màxima que afegirà en un mes."
+    ]
+  },
+  "usage": {
+    "title": "5. Trobeu què s’ha usat",
+    "steps": [
+      "A <strong>Crèdits i facturació</strong>, llegiu <strong>Facturat fins ara</strong> per als càrrecs d’aquest període.",
+      "Premeu <strong>Mostra els cicles de facturació</strong>, després <strong>Mostra el cicle</strong> en un mes. <strong>Càrrecs d’ús</strong> enumera el que ha consumit crèdits."
+    ],
+    "after": [
+      "Una organització nova pot no tenir encara cap cicle. La pàgina aleshores diu <strong>Encara no hi ha cicles de facturació disponibles.</strong>"
+    ]
+  },
+  "check": {
+    "title": "Comproveu que ha funcionat",
+    "text": [
+      "A <strong>Models d’IA</strong>, les files <strong>Max</strong> i <strong>Ultra</strong> mostren <strong>Només administradors</strong>, i el <strong>Model</strong> del vostre agent mostra <strong>Mitjana</strong>."
+    ],
+    "items": [
+      "No podeu canviar qui pot triar un nivell: només els propietaris i administradors de l’organització poden definir la columna <strong>Organització</strong>. Vegeu <access>Qui pot triar un nivell</access>.",
+      "<strong>Compra crèdits</strong> i <strong>Recàrrega automàtica</strong> no es poden premer, o no se us mostra la pàgina: demaneu-ho a la persona que gestiona la facturació. Vegeu <whoBills>Qui pot veure la facturació</whoBills>."
+    ]
+  },
+  "next": {
+    "title": "Què segueix",
+    "items": [
+      "<budgets>Pressupostos de crèdits</budgets> explica què mostra un pressupost antic i per què no atura la feina.",
+      "<topUp>Compreu crèdits o configureu la recàrrega automàtica</topUp>.",
+      "<levels>Nivells de model</levels> i <thinking>Raonament</thinking> expliquen què canvia cada opció.",
+      "<ownModel>Executeu un agent amb un model al vostre propi ordinador</ownModel>, que no usa els crèdits de la vostra organització."
+    ]
+  }
+}

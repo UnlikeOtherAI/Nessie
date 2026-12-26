@@ -12,7 +12,7 @@
       "Í valmynd skilaboðanna geturðu afritað tengil sem opnar þau í réttu teymi og samtali eða merkt þau sem ólesin hjá þér.",
       "Opnaðu <strong>Innhólf</strong> efst í <strong>Rásum</strong> til að sjá ólesið eftir verkefnum, <strong>Beinum</strong> og <strong>Sameiginlegum</strong>. Pikkaðu á skilaboð til að opna þau í samtalinu. Aðeins rásir sem þú tilheyrir teljast með. Í hvert sinn sem þú gengur í rás byrjar talningin á núlli.",
       "Í <strong>Rásum</strong> sýnir hver samanbrotinn hluti heildarfjölda ólesinna atriða í hlutanum.",
-      "Í símaforritunum skaltu opna <strong>Rásir</strong> og ýta á fljótandi <strong>+</strong> fyrir ofan neðstu flipana. Veldu <strong>Skilaboð</strong>, <strong>Verkefni</strong>, <strong>Rás</strong> eða <strong>Fulltrúa</strong>. Valkosturinn <strong>Verkliður</strong> birtist ef þú ert með verkefni þar sem þú getur stofnað verkliði.",
+      "Í símaforritunum, opnaðu <strong>Rásir</strong> og pikkaðu á fljótandi <strong>+</strong> fyrir ofan neðstu flipana. Veldu <strong>Skilaboð</strong> eða <strong>Rás</strong>. <strong>Verkefni</strong>, <strong>Fulltrúi</strong> og <strong>Verkmiði</strong> birtast ef þú mátt búa þau til.",
       "Í farsímaforritinu skaltu ýta á <strong>Meira</strong> á neðstu yfirlitsstikunni. Plúshnappurinn er falinn á meðan valmyndin er opin.",
       "<strong>Persónulegur aðstoðarmaður</strong> í valmyndinni til vinstri er samtalið við þinn eigin aðstoðarmann. Biddu aðstoðarmanninn þinn að leita að einhverjum á núverandi félagalista teymisins.",
       "Hver umboðsmaður sem þú talar við er með samtöl sín undir nafni sínu í valmyndinni. <strong>Nýtt samtal</strong> byrjar annað.",
@@ -168,8 +168,23 @@
   "progress": {
     "title": "Fylgstu með vinnu sem tekur nokkur skref",
     "items": [
-      "Fyrir vinnu sem umboðsmaðurinn á að halda áfram með milli keyrslna skaltu velja <strong>Set goal</strong> í skilaboðareitnum. Lýstu því hvað telst lokið og sendu skilaboðin. Markmiðsspjaldið sýnir stöðuna og býður upp á <strong>Pause</strong>, <strong>Resume</strong> eða <strong>Stop</strong> eftir því sem við á. Sendu eftirfylgni í sama samtali ef kröfurnar breytast.",
+      "Markmið er verk sem þú vilt að umboðsmaðurinn haldi áfram við yfir nokkrar keyrslur þar til það er klárað.",
       "Þegar umboðsmaðurinn birtir verkefnaspjald skaltu lesa fjölda lokinna skrefa og fella út skrefin sem eru eftir til að sjá hvað er óunnið. Spjaldið uppfærist eftir því sem umboðsmaðurinn vinnur sig í gegnum verkefnið."
+    ],
+    "steps": [
+      "Í samtali við umboðsmann, skrifaðu hvað þú vilt og hvað teldist klárað.",
+      "Ýttu á <strong>Setja markmið</strong> í skilaboðareitnum í stað Senda. Þetta sendir skilaboðin þín sem markmið.",
+      "Fylgstu með markmiðsspjaldinu. Það sýnir stöðuna, hvers kyns hindrun og hvað þarf að vera satt til að markmiðið teljist klárað.",
+      "Ýttu á <strong>Gera hlé</strong> til að halda því, <strong>Resume</strong> til að halda áfram, eða <strong>Stop</strong> til að ljúka því. Spjaldið býður aðeins upp á það sem á við.",
+      "Til að breyta markmiðinu, biddu um það í sama samtali."
+    ],
+    "ticket": "Fyrir vinnu á verkmiða, opnaðu verkmiðann og ýttu á <strong>Keyra sem markmið</strong> á vinnu umboðsmannsins. Þú þarft heimild til að breyta töflu verkmiðans.",
+    "states": [
+      "<strong>Virk</strong>: umboðsmaðurinn vinnur að því.",
+      "<strong>Bíður</strong>: hann bíður eftir einhverju, svo sem svari eða samþykki.",
+      "<strong>Í bið</strong>: einhver hélt því. Ýttu á <strong>Resume</strong>.",
+      "<strong>Blocked (Stöðvað)</strong>: það getur ekki haldið áfram. Spjaldið segir hvers vegna.",
+      "<strong>Lokið</strong> eða <strong>Cancelled</strong>: það er lokið."
     ]
   },
   "steer": {
@@ -200,7 +215,7 @@
     "intro": "Áður en aðgerð sem þarfnast manneskju fer fram stöðvast umboðsmaðurinn og birtir spjald í samtalinu sem hann vinnur í. Spjaldið segir hvað hann vill gera og hvers vegna.",
     "steps": [
       "Lestu spjaldið. Notaðu <strong>Show the details</strong> þegar það er í boði til að skoða hvað umboðsmaðurinn vill gera. Ef hann biður um að birta athugasemd við verkmiða með skjámyndum skaltu athuga bæði athugasemdina og myndirnar áður en þú samþykkir.",
-      "Ýttu á <strong>Samþykkja</strong>, eða <strong>Senda</strong> fyrir tölvupóst, til að leyfa honum að halda áfram. Umboðsmaðurinn heldur áfram þar sem hann stöðvaðist.",
+      "Ýttu á <strong>Samþykkja</strong> til að leyfa því að halda áfram. Fyrir tölvupóst er hnappurinn <strong>Senda</strong>, eða <strong>Senda tölvupóst</strong> þegar umboðsmaðurinn skrifaði hann úr eigin netfangi. Umboðsmaðurinn heldur áfram þar sem hann stoppaði.",
       "Ýttu á <strong>Cancel</strong> til að hafna fyrirhugaðri aðgerð. Ef þú vilt aðra breytingu skaltu útskýra hana í samtalinu svo umboðsmaðurinn geti undirbúið nýja tillögu."
     ],
     "notes": [
@@ -208,7 +223,7 @@
       "Sum spjöld bjóða upp á fleiri en eitt svar. Tillaga Umboðsmannahönnuðarins hefur til dæmis <strong>Samþykkja</strong>, <strong>Breyta</strong> og <strong>Hafna</strong>.",
       "Ef þú ert sá sem þarf að samþykkja en sérð ekki það samtal kemur spjaldið einnig í samtalið við Persónulega aðstoðarmanninn þinn.",
       "Fyrir tölvupóst úr þínu eigin Gmail vistar <strong>Samþykkja og ekki spyrja aftur</strong> eða <strong>Hætta að spyrja áður en tölvupóstur er sendur</strong> (<strong>fyrir í dag</strong>, <strong>í 30 daga</strong> eða <strong>þar til ég slekk á því</strong>) reglu. Þú getur afturkallað hana undir <strong>Tengdir reikningar</strong>. Hún gildir aldrei um áætlun eða sjálfvirkni.",
-      "Það er enginn sérstakur listi yfir samþykki. Þau eru alltaf í því samtali sem þau komu úr.",
+      "Í Nessie er enginn sérstakur listi yfir samþykktir. Þær eru í samtalinu sem þær komu úr. Spjaldið fyrir tölvupóst úr netfangi umboðsmannsins lokast þegar þú svarar, og endurskoðunarskráin geymir ákvörðunina. Forrit sem þú tengdir getur skráð og afgreitt þær sem bíða eftir þér, ef þú heimilaðir það; sjá <connect>Tengja forrit</connect>.",
       "Svaraðu samþykkis- eða heimildarspjaldi með stýringunum á spjaldinu sjálfu. Ef spjald biður þig að skrá þig inn hjá þjónustuaðila gerirðu það af spjaldinu.",
       "Þú getur opnað síðuna eða verkefnalistann af birtingarspjaldinu jafnvel eftir að þú hefur tekið ákvörðun."
     ],
@@ -276,7 +291,7 @@
     "title": "Þegar eitthvað fer úrskeiðis",
     "items": [
       "Ef keyrsla mistekst segir umboðsmaðurinn í samtalinu hvers vegna, með orðum: líkan sem er upptekið, skilríki sem þarf að uppfæra, samtal sem er of langt fyrir líkanið.",
-      "Síða umboðsmannsins skráir þær undir <strong>Virkni</strong> → <strong>Keyrslur sem mistókust</strong>.",
+      "Síða umboðsmannsins sýnir þau undir <strong>Virkni</strong> → <strong>Verkefni sem mistókust</strong>.",
       "Flestar villur segja hver getur lagað þær. Spurðu aftur þegar búið er að laga þær."
     ]
   },
@@ -323,9 +338,9 @@
     "title": "Raddsímtöl við fulltrúa",
     "intro": "Hafðu raddsamtal í beinni við fulltrúa úr haus samtalsins. Hljóð fer beint á milli tækis þíns og Fish Audio, OpenAI eða Google á meðan textauppskrift streymir inn í samtalið.",
     "steps": [
-      "Opnaðu samtal við fulltrúann sem þú vilt hringja í og ýttu á símtalshnappinn í hausnum. Í símaforritunum skaltu leyfa aðgang að hljóðnemanum þegar beðið er um það.",
-      "Um → Líkan → Fleiri valkostir → Rödd — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
-      "Notaðu Til baka í spjall á meðan símtali stendur til að skoða samþykktir, kort eða svör án þess að slíta sambandinu."
+      "Opnaðu samtalið þitt við umboðsmanninn og ýttu á símtalshnappinn í hausnum. Í símaforritunum, leyfðu aðgang að hljóðnema þegar beðið er um það.",
+      "Talaðu. Það sem þú og umboðsmaðurinn segið birtist í samtalinu sem texti meðan þú talar.",
+      "Ýttu á <strong>Aftur í spjall</strong> til að sjá samþykktir, spjöld eða svör án þess að ljúka símtalinu. Ýttu á <strong>Ljúka símtali</strong> til að leggja á."
     ],
     "notes": [
       "Hrátt hljóð frá hljóðnema og hátalara fer beint til Fish Audio, OpenAI eða Google og er aldrei vistað né áframsent sem hljóð af Nessie.",
@@ -333,6 +348,13 @@
       "Ef samband rofnar áður en síðasti skammtur er staðfestur geymir Nessie móttekinn texta og merkir skráningu og niðurhalsskrá sem ófullbúna.",
       "Símtal stendur á meðan inneign er til að greiða fyrir það. Ef hún klárast meðan á símtalinu stendur heyrir þú þrjú stutt píp um það bil mínútu fyrir lok, fulltrúinn kveður og símtalsskráin segir að inneignin hafi klárast.",
       "Forritin fyrir iPhone, iPad og Android hringja með sömu rödd og vefurinn: Fish Audio, OpenAI eða Google, eftir því hvað er stillt fyrir fulltrúann."
+    ],
+    "voice": "Til að velja röddina, opnaðu síðu umboðsmannsins, <strong>Um</strong> → <strong>Líkan</strong> → <strong>Fleiri valkostir</strong> → <strong>Rödd</strong>. Listinn er flokkaður sem <strong>Fish Audio (Live 3)</strong>, <strong>OpenAI voice (gpt-live-1.1)</strong> og <strong>Google voice (gemini-4-live)</strong>; <strong>Sjálfgefið í uppsetningu</strong> lætur Nessie þitt velja. Símtöl í símanúmer nota sérstaka stillingu, <agentPhone>Rödd símtala</agentPhone>."
+  },
+  "respond": {
+    "title": "Þegar umboðsmenn svara",
+    "text": [
+      "Hver rás ákveður hvenær umboðsmenn hennar svara án þess að vera nefndir, undir <strong>Details</strong> → <strong>Hvernig umboðsmenn svara</strong>. Sjá <channels>Rásir og bein skilaboð</channels> til að setja það upp."
     ]
   }
 }

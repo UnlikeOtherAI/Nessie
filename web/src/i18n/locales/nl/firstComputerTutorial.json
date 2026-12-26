@@ -1,0 +1,74 @@
+{
+  "goal": {
+    "title": "Wat je gaat doen",
+    "text": [
+      "Je verbindt je eigen Mac of Windows-pc met je Nessie-team, laat één agent die gebruiken en vraagt de agent om daar een bestand te schrijven. De agent schrijft het in een aparte kopie, zodat je eigen bestanden blijven zoals ze zijn tot je ze goedkeurt."
+    ],
+    "items": [
+      "Een Mac met een Apple-chip (M1 of nieuwer) met macOS 15 of later, of een 64-bits pc met Windows 10 of 11. De installatiegids geeft de details voor <mac>Mac</mac> en <windows>Windows</windows>.",
+      "Een Nessie-account in het team waarvoor de computer gaat werken, geopend in je webbrowser met dat team geselecteerd. Om je eigen computer te verbinden heb je geen speciale rol nodig.",
+      "Een eigen privéagent. In deze tutorial heet hij <strong>Café-helper</strong>. Om er een te maken, zie <agent>Maak je eerste agent</agent>."
+    ]
+  },
+  "connect": {
+    "title": "1. Installeer en verbind Nessie Computer",
+    "steps": [
+      "Open op de computer die je verbindt <strong>Admin</strong> → <strong>Computers</strong> en druk op <strong>Downloaden voor Mac</strong> of <strong>Downloaden voor Windows</strong>. Het installatieprogramma wordt gedownload.",
+      "Installeer het. Op een Mac open je het bestand, sleep je <strong>Nessie Computer</strong> naar Apps, open je het en sta je de achtergrondhulp toe in Systeeminstellingen als macOS daarom vraagt. Op Windows voer je het installatieprogramma uit, controleer je dat de uitgever UnlikeOtherAI s.r.o. is, en open je daarna <strong>Nessie Computer</strong> via Start. De app toont een code van acht cijfers.",
+      "Druk in Nessie Computer op <strong>Nessie openen om te voltooien</strong>. Nessie opent in je browser met het venster <strong>Een computer toevoegen</strong>, met de computer waartoe de code hoort.",
+      "Controleer de naam van de computer en het team, en druk daarna op <strong>Koppelen</strong>. Nessie test de verbinding en toont daarna <strong>Computer verbonden</strong>, met de map die agents mogen gebruiken: een map met de naam Nessie in je thuismap.",
+      "Druk op <strong>Doorgaan</strong>, deel hem met niemand en druk op <strong>Opslaan en agents kiezen</strong>. De pagina van de computer opent op het tabblad <strong>Agents</strong>."
+    ],
+    "after": [
+      "De code werkt één keer en blijft tien minuten geldig. Is hij verlopen, vraag dan een nieuwe aan in Nessie Computer. De <connect>verbindingsstappen</connect> behandelen de andere gevallen."
+    ]
+  },
+  "allow": {
+    "title": "2. Laat één agent het gebruiken",
+    "steps": [
+      "Zet de schakelaar naast <strong>Café-helper</strong> aan. Die wordt meteen opgeslagen, en de agent mag deze computer nu gebruiken binnen wat Nessie Computer daar toestaat.",
+      "Open <strong>Admin</strong> → <strong>Agents</strong> → <strong>Mijn</strong>, selecteer <strong>Café-helper</strong> en druk op <strong>Gesprek openen</strong>. Je privégesprek met de agent opent."
+    ]
+  },
+  "ask": {
+    "title": "3. Vraag de agent iets te doen",
+    "text": [
+      "Je start werk op een computer vanuit het gesprek. Je kiest voor dit ene verzoek wat de agent daar mag doen."
+    ],
+    "steps": [
+      "Druk op de knop <strong>Uitvoeren op een computer</strong> in het berichtveld. Een venster met dezelfde naam opent, met <strong>Café-helper</strong> onder <strong>Agent</strong>.",
+      "Kies onder <strong>Wat het mag doen</strong> <strong>Een conceptkopie schrijven en controleren</strong>. Je computer verschijnt onder <strong>Computer</strong> als <strong>Privécomputer</strong>; selecteer hem als hij nog niet is geselecteerd.",
+      "Typ bij <strong>Instructie</strong>: „Schrijf een bestand met de naam specials.txt met de specials van vandaag: worteltaart £3 en tomatensoep £4,50. Geef daarna een lijst van wat je hebt gewijzigd.”",
+      "Druk op <strong>Computerrun starten</strong>. Je instructie verschijnt in het gesprek, en de agent werkt en antwoordt dat hij <code>specials.txt</code> heeft gemaakt."
+    ]
+  },
+  "see": {
+    "title": "4. Bekijk wat hij heeft gedaan",
+    "steps": [
+      "Open <strong>Admin</strong> → <strong>Computers</strong>, selecteer je computer en kies <strong>Activiteit</strong>. Onder <strong>Wacht op je goedkeuring</strong> zie je <strong>Wijzigingen in één bestand</strong>.",
+      "Open de map Nessie in je thuismap. Die bevat <code>specials.txt</code> niet, omdat de agent in een kopie heeft geschreven en jij die nog niet hebt goedgekeurd."
+    ],
+    "after": [
+      "Laat de wijziging voorlopig staan. Goedkeuren vraagt je te bevestigen wie je bent; de <activity>sectie over computeractiviteit</activity> behandelt het controleren van wijzigingen."
+    ]
+  },
+  "check": {
+    "title": "Controleer of het gelukt is",
+    "text": [
+      "Het is gelukt als het antwoord van de agent <code>specials.txt</code> noemt en het tabblad <strong>Activiteit</strong> van de computer <strong>Wijzigingen in één bestand</strong> toont."
+    ],
+    "items": [
+      "<strong>Geen computer klaar</strong>, gevolgd door een reden, in het venster <strong>Uitvoeren op een computer</strong>. Zegt het dat hier geen computer met deze agent is gedeeld, zet dan de schakelaar van de agent aan op het tabblad <strong>Agents</strong> van de computer. Zegt het dat de computers die het kan gebruiken offline zijn, maak de computer dan wakker en open Nessie Computer: zie <offline>Een computer weer online krijgen</offline>.",
+      "De agent heeft geantwoord, maar er wacht niets op goedkeuring. Vraag opnieuw met <strong>Een conceptkopie schrijven en controleren</strong> en laat „geef een lijst van wat je hebt gewijzigd” in de instructie staan, zodat de agent zijn kopie controleert."
+    ]
+  },
+  "next": {
+    "title": "Wat hierna",
+    "items": [
+      "<whoCanUse>Bepaal wie de computer verder mag gebruiken</whoCanUse>.",
+      "<operations>Zie wat een agent verder met een computer kan doen</operations>.",
+      "<codingTicket>Laat een agent code schrijven voor een ticket</codingTicket>.",
+      "<ownModel>Laat een agent draaien op een model op je eigen computer</ownModel>."
+    ]
+  }
+}

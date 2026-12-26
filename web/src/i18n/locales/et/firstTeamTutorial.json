@@ -1,0 +1,79 @@
+{
+  "goal": {
+    "title": "Mida sa teed",
+    "text": [
+      "Seadistad väljamõeldud disainistuudio Juniper Studio meeskonna. Lõpuks on sinu meeskonnal oma nimi ja pilt, kaks kolleegi on kutsutud, üks neist on administraator ning sinu profiil näitab sinu fotot ja nime, mille järgi agendid sind kutsuvad."
+    ],
+    "items": [
+      "Nessie Cloudi konto, mis omab organisatsiooni, näiteks see, millega just registreerusid. Vaata <signUp>Alusta Nessie Cloudiga</signUp>.",
+      "Kahe kolleegi e-posti aadressid.",
+      "Ruudukujuline pilt meeskonnale ja sinu foto PNG- või JPEG-failidena. Meeskonna pilt peab olema 1 MB või väiksem."
+    ]
+  },
+  "name": {
+    "title": "1. Anna meeskonnale nimi",
+    "text": [
+      "Sinu meeskonna nimi ja pilt ütlevad kolleegidele, millisesse meeskonda nad on liitunud. Neid saavad muuta ainult organisatsiooni omanikud ja administraatorid."
+    ],
+    "steps": [
+      "Vali vasakpoolsel ribal <strong>Admin</strong>, seejärel <strong>Inimesed</strong>. Jaotises <strong>Inimesed ja organisatsioon</strong> vali <strong>Meeskonnad</strong> ja vajuta oma meeskonda. Avaneb vahekaart <strong>Üldine</strong>.",
+      "Väljale <strong>Meeskonna nimi</strong> kirjuta <strong>Juniper Studio</strong> ja vajuta Enter. Leht ütleb <strong>Salvestatud</strong>.",
+      "Jaotises <strong>Meeskonna avatar</strong> vajuta <strong>Laadi pilt üles</strong> ja vali oma meeskonna pilt. Uus pilt ilmub nupu kõrvale."
+    ],
+    "after": [
+      "Meeskonnavahetaja näitab nüüd Juniper Studiot ja selle pilti."
+    ]
+  },
+  "invite": {
+    "title": "2. Kutsu kaks kolleegi",
+    "text": [
+      "Enne kutsete saatmist määra, mida uued liikmed saavad avada. Liikmed saavad alati kasutada Dokumente ja Kanaleid."
+    ],
+    "steps": [
+      "Vali <strong>Admin</strong>, seejärel <strong>Inimesed</strong>. Vahekaardil <strong>Liikmed</strong> ava <strong>Meeskonna jaotiste vaikeseaded</strong> ja määra <strong>Dev</strong> väärtuseks <strong>Keela</strong>, sest stuudios ei kirjuta keegi tarkvara. Jäta teised jaotised nii, nagu need on.",
+      "Vajuta <strong>Kutsu inimesi</strong> ja vali <strong>Kutsu e-posti teel</strong>. Sisesta väljale <strong>E-post</strong> <strong>sam@example.com</strong>, kasutades oma kolleegi päris aadressi, seejärel kirjuta väljale <strong>Nimi (valikuline)</strong> <strong>Sam</strong> ja vajuta <strong>Saada kutse</strong>. Teade ütleb <strong>Kutse saadetud</strong>.",
+      "Kutsu teine kolleeg samamoodi, kasutades tema aadressi ja nime <strong>Priya</strong>.",
+      "Ava vahekaart <strong>Ootel kutsed</strong>. Mõlemad kutsed on loetletud, kuni kolleegid need e-posti teel vastu võtavad."
+    ]
+  },
+  "admin": {
+    "title": "3. Tee üks kolleeg administraatoriks",
+    "text": [
+      "Kutsutud inimesed liituvad liikmetena. Sam aitab sul meeskonda juhtida, seega saab Samist administraator. Tee see siis, kui Sam on kutse vastu võtnud."
+    ],
+    "steps": [
+      "Vahekaardil <strong>Liikmed</strong> vajuta Samile.",
+      "Jaotises <strong>Roll</strong> vali <strong>Admin</strong>. Muudatus salvestub kohe, kui selle valid."
+    ],
+    "after": [
+      "Samu rida vahekaardil <strong>Liikmed</strong> näitab nüüd <strong>Admin</strong>. Priya jääb <strong>Liikmeks</strong>."
+    ]
+  },
+  "profile": {
+    "title": "4. Seadista oma profiil",
+    "steps": [
+      "Ava oma konto menüü ja vali <strong>Sinu seaded</strong>, seejärel <strong>Profiil</strong>, kui see pole juba avatud.",
+      "Oma foto all vajuta <strong>Asenda foto</strong> (kui fotot pole, on nupu tekst <strong>Laadi foto üles</strong>), vali oma fail, paiguta see ja vajuta <strong>Salvesta foto</strong>. Sinu uus foto ilmub.",
+      "Jaotises <strong>Kuidas sa välja paistad</strong> kirjuta väljale <strong>Nimi või pöördumisvorm</strong>, mida agendid peaksid sind kutsuma, näiteks <strong>Alex</strong>, ja vajuta <strong>Salvesta</strong>. Leht ütleb <strong>Salvestatud.</strong>"
+    ]
+  },
+  "check": {
+    "title": "Kontrolli, et see õnnestus",
+    "text": [
+      "Meeskonnavahetaja näitab <strong>Juniper Studiot</strong> koos sinu pildiga. <strong>Admin</strong> → <strong>Inimesed</strong> loetleb sind ning loetleb Samu ja Priyat, kui nad on kutse vastu võtnud."
+    ],
+    "items": [
+      "Kutset ei saadetud, sest Nessie küsib makset või ütleb, et kõik kohad on kasutusel: vaata <seats>Kohad ja kutsed</seats>.",
+      "Kutse näitab <strong>Ootab organisatsiooni administraatori kinnitust.</strong>: sinu sisselogimisteenuse pakkuja peab selle kõigepealt kinnitama. Vaata <approval>Kinnitust ootavad kutsed</approval>."
+    ]
+  },
+  "next": {
+    "title": "Mis edasi",
+    "items": [
+      "<firstChannel>Alusta kanalit, vestle, vasta lõimes ja helista</firstChannel>.",
+      "<roles>Vali õige juurdepääsutase</roles> selgitab iga rolli ja jaotise seadet.",
+      "<teams>Meeskonnad ja sinu organisatsioon</teams> käsitleb organisatsiooni nime, logo, värve ja rohkem meeskondi.",
+      "<yourSettings>Sinu seaded</yourSettings> käsitleb teavitusi, välimust ja ühendatud kontosid."
+    ]
+  }
+}

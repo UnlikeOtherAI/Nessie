@@ -1,0 +1,189 @@
+{
+  "purpose": {
+    "title": "Wofür Workflows da sind",
+    "text": [
+      "Ein Workflow ist eine feste Folge von Schritten, die Nessie in der Reihenfolge ausführt, die Sie zeichnen: eine Seite abrufen, prüfen, ob sie sich geändert hat, einen Agenten bitten, sie anzusehen, eine Nachricht veröffentlichen. Verwenden Sie einen, wenn dieselbe Arbeit jedes Mal auf dieselbe Weise geschehen muss.",
+      "Damit ein Agent eine Aufgabe per Timer oder nach einem Ereignis erledigt, reicht ein <automations>Trigger</automations>."
+    ]
+  },
+  "where": {
+    "title": "Wo Sie sie finden",
+    "items": [
+      "<strong>Admin</strong> → <strong>Automatisierungen</strong> → <strong>Arbeitsabläufe</strong> listet die Workflows auf. <strong>Neuer Workflow</strong> öffnet den Designer.",
+      "Öffnen Sie in der Liste einen Workflow, um seine Schritte und Installationen zu sehen, und dann eine Installation, um ihre Trigger und Läufe zu sehen.",
+      "<strong>Was ist fehlgeschlagen?</strong> oben in der Liste zeigt fehlgeschlagene Läufe aus jeder Installation, die Sie sehen können.",
+      "Für die Softwareauslieferung gibt es einen zweiten Designer unter <strong>Dev</strong> → <strong>Arbeit</strong> → <strong>Arbeitsabläufe</strong>, mit <strong>Veröffentlichen</strong> und Ticket-Abhängigkeiten. Siehe <factory>Software Factory</factory>. Diese Seite behandelt die Workflows unter Automatisierungen.",
+      "Die Apps für Telefon und Tablet haben denselben Reiter Arbeitsabläufe, mit <strong>Neuer Workflow</strong>, <strong>Importieren</strong> und dem Designer."
+    ]
+  },
+  "before": {
+    "title": "Bevor Sie beginnen",
+    "items": [
+      "Ein Eigentümer oder Administrator der Organisation erstellt, ändert, installiert und löscht Workflows und fügt ihnen Trigger hinzu. Andere Mitglieder können fehlgeschlagene Läufe öffnen, auf die sie Zugriff haben.",
+      "Ein Agentenschritt braucht einen Agenten und einen Kanal, in dem er arbeiten kann. Siehe <agents>Agenten</agents>."
+    ]
+  },
+  "draw": {
+    "title": "Einen Workflow zeichnen",
+    "steps": [
+      "Öffnen Sie <strong>Admin</strong> → <strong>Automatisierungen</strong> → <strong>Arbeitsabläufe</strong> und wählen Sie <strong>Neuer Workflow</strong>.",
+      "Geben Sie ihm im Feld oben einen Namen.",
+      "Fügen Sie den ersten Schritt über die Kacheln links auf der Zeichenfläche hinzu oder klicken Sie mit der rechten Maustaste auf die Zeichenfläche. Auf einem Touchscreen halten Sie gedrückt. Ein Workflow beginnt meist mit einem Trigger-Schritt.",
+      "Fügen Sie den nächsten Schritt über das <strong>+</strong> am Ausgang des vorherigen Schritts hinzu. Der neue Schritt wird danach platziert und verbunden.",
+      "Wählen Sie einen Schritt aus, um die <strong>Schritt-Einstellungen</strong> zu öffnen. Geben Sie ihm einen <strong>Namen</strong> und füllen Sie die Felder für seine Art aus.",
+      "Wählen Sie <strong>Workflow erstellen</strong>. Von da an speichert sich der Workflow beim Ändern selbst."
+    ],
+    "items": [
+      "<strong>Verbindungen:</strong> Ziehen Sie vom Ausgang eines Schritts zum nächsten. Jeder Schritt muss Teil einer einzigen Kette sein. Ein Schritt hat eine ausgehende Verbindung, außer ein Klassifikator, der für jedes Ergebnis eine hat. Zweige können sich nicht wieder vereinen, und die Kette darf keine Schleife bilden.",
+      "<strong>Bewegen:</strong> <strong>Auswählen (V)</strong> zieht Schritte, und <strong>Verschieben (H)</strong> zieht die Zeichenfläche. <strong>Alle Schritte zeigen</strong> passt den ganzen Workflow auf den Bildschirm.",
+      "<strong>Schritt entfernen:</strong> Wählen Sie ihn aus und wählen Sie <strong>Schritt entfernen</strong> oder drücken Sie Entf. Nessie fragt vorher nach, weil es kein Rückgängig gibt.",
+      "<strong>In den Telefon-Apps:</strong> Ziehen Sie einen Schritt, um ihn zu verschieben. Um zwei Schritte zu verbinden, tippen Sie auf den Ausgang des ersten und wählen den nächsten aus der Liste."
+    ],
+    "after": [
+      "Speichert jemand anderes denselben Workflow, während Sie ihn bearbeiten, sagt die Kopfzeile <strong>Jemand anderes hat diesen Workflow gespeichert. Deine Arbeitsfläche bleibt erhalten.</strong> Wählen Sie <strong>Meine behalten</strong>, um Ihre Version zu speichern, oder <strong>Deren Version übernehmen</strong>, um die andere zu laden.",
+      "Sie können auch Ihren persönlichen Assistenten bitten, einen Workflow zu entwerfen, und ihn dann hier öffnen."
+    ]
+  },
+  "kinds": {
+    "title": "Die Arten von Schritten",
+    "terms": [
+      {
+        "term": "Auslöser",
+        "meaning": "Markiert, wo der Workflow beginnt: Ereignis, Intervall, manuell, geplant oder Webhook. Er startet dadurch nichts von selbst. Fügen Sie den echten Zeitplan, Webhook oder das Ereignis zur <triggers>Installation</triggers> hinzu."
+      },
+      {
+        "term": "Agentenschritt",
+        "meaning": "Ein Agent erledigt einen Teil der Arbeit. Wählen Sie den Agenten und den <strong>Kanal</strong>, schreiben Sie die <strong>Anweisung</strong> und, falls gewünscht, einen <strong>Betreff (optional)</strong>, einen kurzen Namen für die Aufgabe. Der Betreff startet keinen neuen Thread: Der Agent antwortet im Kanal."
+      },
+      {
+        "term": "Websuche und Web-Abruf",
+        "meaning": "Durchsucht das Web mit einer <strong>Suchanfrage</strong> oder liest eine Seite unter einer <strong>URL</strong>. Dabei ist kein Agent beteiligt."
+      },
+      {
+        "term": "Status abrufen, Status speichern und Änderung erkennen",
+        "meaning": "Behält einen Wert zwischen den Läufen unter einem <strong>Statusschlüssel</strong>. Status abrufen liest ihn, Status speichern legt ihn ab, und Änderung erkennen vergleicht einen <strong>Zu vergleichenden Wert</strong> mit dem, was beim letzten Mal gespeichert wurde."
+      },
+      {
+        "term": "Nachricht senden",
+        "meaning": "Veröffentlicht eine feste Nachricht, ohne einen Agenten laufen zu lassen. Der Schritt hat noch keine eigenen Felder: Fügen Sie unter <strong>Erweitertes JSON</strong> <code>body</code> und <code>channelId</code> hinzu. Die ID des Kanals ist der letzte Teil seiner Adresse."
+      },
+      {
+        "term": "Umformen",
+        "meaning": "Formt die Ausgabe eines früheren Schritts mit einem JMESPath-Ausdruck um. Führen Sie zuerst einen Test aus; dann zeigt das Feld jede frühere Ausgabe, sodass Sie daraus Felder wählen können."
+      },
+      {
+        "term": "Klassifikator",
+        "meaning": "Stellt einem Modell eine Frage und schickt den Lauf je nach Antwort auf einen Weg. Siehe <classify>Eine Frage stellen und verzweigen</classify>."
+      }
+    ],
+    "after": [
+      "Um ein Ergebnis von einem Schritt an den nächsten weiterzugeben, verwenden Sie <strong>Ausgabe eines vorherigen Schritts verwenden</strong> oder fügen Sie in ein Feld ein Merkmal wie <code>steps.STEP.output.result</code> in doppelten geschweiften Klammern ein. Nessie trägt es ein, wenn der Lauf ausgeführt wird.",
+      "Importierte Workflows können auch einen Schritt <strong>Umgebung starten</strong> enthalten."
+    ]
+  },
+  "classify": {
+    "title": "Eine Frage stellen und verzweigen",
+    "steps": [
+      "Fügen Sie einen Schritt <strong>Klassifikator</strong> hinzu und wählen Sie die Art der Antwort: <strong>Eine Option wählen</strong>, <strong>Ja oder nein</strong> oder <strong>Bewertung</strong>.",
+      "Schreiben Sie die <strong>Frage</strong>. Lassen Sie <strong>Was gelesen wird (optional)</strong> leer, damit er die Eingabe des Laufs und die Ausgabe jedes früheren Schritts erhält.",
+      "Bei <strong>Eine Option wählen</strong> nennen Sie zwei bis 16 Ergebnisse und beschreiben, wann jedes gewählt wird. Setzen Sie <strong>Mindestvertrauen (%)</strong>, damit zweifelhafte Antworten an <strong>Nicht sicher</strong> gehen. Bei 0 wird immer die beste Vermutung genommen.",
+      "Bei <strong>Ja oder nein</strong> setzen Sie <strong>Ja ab (%)</strong> und beschreiben, falls hilfreich, was als Ja und was als Nein gilt.",
+      "Bei <strong>Bewertung</strong> beschreiben Sie die <strong>Skala</strong> mit zwei bis zehn Stufen, die niedrigste zuerst, und teilen dann 0 bis 100 in bis zu acht <strong>Bereiche</strong> auf.",
+      "Wählen Sie für jedes Ergebnis <strong>Auf eigenem Weg fortfahren</strong> oder <strong>Hier beenden</strong>. Mindestens eines muss weitergehen.",
+      "Fügen Sie nach jedem Ergebnis über dessen eigenes <strong>+</strong> Schritte hinzu."
+    ],
+    "after": [
+      "Nur die Schritte auf dem gewählten Weg laufen. Die anderen werden als <strong>Übersprungen</strong> markiert, und der Lauf geht weiter."
+    ]
+  },
+  "test": {
+    "title": "Einen Workflow testen",
+    "steps": [
+      "Wählen Sie im Designer <strong>Testlauf</strong>. Nessie speichert den Workflow, installiert ihn, falls er noch nicht installiert ist, und startet einen Lauf.",
+      "Beobachten Sie die Schritte auf der Zeichenfläche. Wählen Sie einen Schritt aus, um seinen <strong>Letzten Testlauf</strong> zu sehen, mit Ergebnis, Fehler und Ausgabe."
+    ],
+    "after": [
+      "Ein Testlauf ist ein echter Lauf. Nachrichten werden gesendet, Agenten arbeiten und gespeicherte Werte ändern sich. Richten Sie ihn auf einen Testkanal, wenn das wichtig ist."
+    ]
+  },
+  "install": {
+    "title": "Installieren und ausführen",
+    "text": [
+      "Ein gespeicherter Workflow tut von allein nichts. Eine Installation ist die Kopie, die laufen kann und an die Trigger angehängt werden."
+    ],
+    "steps": [
+      "Öffnen Sie den Workflow in der Liste. Er zeigt <strong>Entwurf</strong>, bis er eine Installation hat.",
+      "Wählen Sie <strong>Installieren</strong>.",
+      "Wählen Sie auf der Installation <strong>Lauf starten</strong>.",
+      "Öffnen Sie einen Lauf unter <strong>Läufe</strong>, um die <strong>Laufeingabe</strong>, die <strong>Laufausgabe</strong> und was jeder Schritt getan hat zu sehen."
+    ],
+    "after": [
+      "Eine Installation kann <strong>Aktiv</strong>, <strong>Pausiert</strong> oder <strong>Deaktiviert</strong> sein. Solange sie nicht aktiv ist, starten ihre Läufe und Trigger nicht."
+    ]
+  },
+  "triggers": {
+    "title": "Automatisch starten",
+    "steps": [
+      "Öffnen Sie die Installation und wählen Sie unter <strong>Auslöser</strong> die Option <strong>Auslöser hinzufügen</strong>.",
+      "Wählen Sie einen Zeitplan, ein Intervall, einen Webhook, ein Ereignis oder einen manuellen Auslöser und füllen Sie ihn aus.",
+      "Wählen Sie <strong>Auslöser erstellen</strong>. Er erscheint jetzt auf der Installation; öffnen Sie ihn, um seinen Verlauf zu sehen."
+    ],
+    "after": [
+      "Die Einstellungen für jede Art finden Sie unter <automations>Auslöser und Automatisierungen</automations>."
+    ]
+  },
+  "failed": {
+    "title": "Einen fehlgeschlagenen oder blockierten Lauf beheben",
+    "steps": [
+      "Wählen Sie in der Workflow-Liste <strong>Was ist fehlgeschlagen?</strong> oder öffnen Sie den Lauf über seine Installation.",
+      "Lesen Sie den Fehler im Lauf und im fehlgeschlagenen Schritt. <strong>Eingabe</strong> und <strong>Ausgabe</strong> zeigen, was der Schritt erhalten und zurückgegeben hat.",
+      "Beheben Sie die Ursache und wählen Sie dann <strong>Erneut versuchen</strong>. Nessie startet einen neuen Lauf und zeigt, welchen Lauf er wiederholt."
+    ],
+    "items": [
+      "<strong>Abbrechen</strong> beendet einen wartenden oder laufenden Lauf. Schritte, die noch nicht begonnen haben, starten nicht.",
+      "<strong>Blockieren</strong> hält einen Schritt zurück, der noch wartet. Der Lauf wartet, wenn er dort ankommt.",
+      "<strong>Entsperren</strong> lässt einen blockierten Schritt laufen.",
+      "<strong>Überspringen</strong> übergeht einen wartenden oder blockierten Schritt."
+    ],
+    "after": [
+      "Diese Steuerungen sind für Eigentümer und Administratoren der Organisation gedacht. Ein Lauf, der mit <strong>Dieser Workflow läuft als Dienst. Damit dieser Agentenschritt ausgeführt werden kann, muss eine Person den Workflow starten.</strong> fehlschlägt, wurde automatisch gestartet. Wählen Sie <strong>Lauf starten</strong>, um ihn mit Ihren eigenen Berechtigungen auszuführen."
+    ]
+  },
+  "transfer": {
+    "title": "Exportieren, importieren und löschen",
+    "steps": [
+      "Um eine Kopie zu behalten oder einen Workflow zu verschieben, öffnen Sie ihn und wählen Sie <strong>Exportieren</strong>. Sie erhalten eine Datei <code>.workflow.json</code>.",
+      "Um einen Workflow hereinzuholen, wählen Sie neben dem Suchfeld in der Workflow-Liste <strong>Importieren</strong> und die Datei aus. Er kommt als Entwurf an.",
+      "Um einen Entwurf zu entfernen, öffnen Sie ihn und wählen Sie <strong>Löschen</strong>. Ein installierter Workflow kann nicht gelöscht werden."
+    ]
+  },
+  "words": {
+    "title": "Was die Begriffe bedeuten",
+    "terms": [
+      {
+        "term": "Entwurf",
+        "meaning": "Gespeichert, noch ohne Installation."
+      },
+      {
+        "term": "Aktiv",
+        "meaning": "Installiert und bereit zu laufen. Die Liste kann auch angeben, wie viele Installationen aktiv sind."
+      },
+      {
+        "term": "Lauf-Status",
+        "meaning": "<strong>Ausstehend</strong>, <strong>Läuft</strong>, <strong>Abgeschlossen</strong>, <strong>Fehlgeschlagen</strong> oder <strong>Abgebrochen</strong>."
+      },
+      {
+        "term": "Schritt-Status",
+        "meaning": "Dasselbe, ohne Abgebrochen, dazu <strong>Blockiert</strong>, was auf jemanden wartet, und <strong>Übersprungen</strong>, was nicht gelaufen ist."
+      }
+    ]
+  },
+  "good": {
+    "title": "Gut zu wissen",
+    "items": [
+      "Workflows gehören zu dem Team, das Sie gewählt haben.",
+      "Agentenschritte in einem Lauf, den eine Person gestartet hat, verwenden die Berechtigungen dieser Person.",
+      "Für Arbeit an einer Liste vieler Datensätze, einen nach dem anderen, verwenden Sie <taskSets>Stapelaufgaben</taskSets>."
+    ]
+  }
+}

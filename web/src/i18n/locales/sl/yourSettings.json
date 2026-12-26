@@ -15,24 +15,29 @@
         "V sistemih iOS in Android izberite ekipo, nato odprite <strong>Admin</strong>. Če te možnosti ne vidite, jo poiščite pod <strong>Več</strong>. Vaša dovoljenja v tej ekipi določajo, katere nastavitve lahko spreminjate."
       ],
       "items": [
-        "<strong>Profil</strong> — kako ste prikazani.",
-        "<strong>Povezani računi</strong> → <strong>E-pošta</strong> — vaši poštni in koledarski računi ter to, kaj vaša ekipa vidi iz vašega koledarja.",
-        "<strong>Videz</strong> — barve, navigacija, velikost besedila in druge nastavitve prikaza.",
-        "<strong>Obvestila</strong> — katera obvestila se dostavijo in kdaj.",
-        "<strong>Varnost</strong> → <strong>Dostopni ključi</strong> — ključi in prijave, shranjeni za integracije."
+        "<strong>Profil</strong>: vaša fotografija, stanje, kako se prikažete, vaša telefonska številka in izbira obvestil.",
+        "<strong>Obvestila</strong>: katera obvestila se dostavijo in kdaj.",
+        "<strong>Videz</strong>: teme, navigacija, velikost besedila in portreti agentov.",
+        "<strong>Stanje</strong>: kaj počnete, prikazano ob vašem imenu, in njegovi urniki.",
+        "<strong>Google</strong>: vaši računi Google in kaj sme Nessie vanje.",
+        "<strong>Povezani računi</strong>: vaši računi za e-pošto, klepet, orodje za projekte, brskalnik, AI in aplikacije.",
+        "<strong>Vaši računalniki</strong>: računalniki, ki ste jih povezali. Glejte <computers>Nessie Computer</computers>.",
+        "<strong>Varnost</strong>: vaši dostopni ključi, seje in programi, prijavljeni kot vi."
+      ],
+      "after": [
+        "Gost ekipe ne vidi <strong>Google</strong>, <strong>Povezanih računov</strong> ali <strong>Vaših računalnikov</strong>."
       ]
     },
     "appearance": {
       "title": "Spremenite videz Nessie",
       "items": [
-        "Odprite <strong>Vaše nastavitve</strong> → <strong>Videz</strong> → <strong>Barve</strong>, da izberete <strong>Temo</strong> za svoj račun.",
-        "Tema <strong>Classic</strong> sledi nastavitvi prikaza telefona: v temnem načinu je ozadje ogljeno sivo, v svetlem pa belo.",
+        "Odprite <strong>Vaše nastavitve</strong> → <strong>Videz</strong> → <strong>Barve</strong>, da izberete <strong>Temo</strong> za svoj račun. Glejte <themes>Izberite temo</themes>.",
         "Pod <strong>Slogi</strong> izberite <strong>Velikost besedila</strong> ali <strong>Slog navigacije</strong>. <strong>Klasično</strong> prikaže pogovore agenta ob klepetu. <strong>Drevo</strong> jih prikaže pod agentom v levem meniju in odpre dokumente kot drevo.",
         "Kjer jo aplikacija podpira, spremenite <strong>Ikono aplikacije</strong> pod <strong>Slogi</strong>.",
         "Če želite spremeniti jezik Nessie, odprite meni računa in izberite <strong>Jezik</strong>."
       ],
       "after": [
-        "<strong>Portreti agentov</strong> prikazujejo nastavitve portretov ekipe. Lastniki in skrbniki organizacije jih lahko spremenijo za ekipo."
+        "<strong>Portreti agentov</strong> določa, kako se rišejo agenti vaše ekipe. Glejte <portraits>portreti agentov</portraits>."
       ]
     },
     "navigation": {
@@ -53,7 +58,8 @@
         "Odprite <strong>Vaše nastavitve</strong> → <strong>Obvestila</strong>. Isti kontrolniki so v <strong>Profilu</strong>. Spremembe se shranijo sproti."
       ],
       "items": [
-        "Pod <strong>Potisna</strong> uporabite <strong>Potisna obvestila omogočena</strong>, da nadzorujete dostavo. Pod <strong>Obvesti me o</strong> izberite želene vrste, na primer <strong>Sporočila kanalov</strong> ali <strong>Omembe</strong>. Izklopite <strong>Prikaži besedilo sporočila</strong>, da besedilo sporočila ne bo v potisnih obvestilih. V obvestilih o neposrednih sporočilih se ime pogovora prikaže le, če se razlikuje od imena pošiljatelja.",
+        "Pod <strong>Push</strong> z <strong>Potisna obvestila vklopljena</strong> upravljate dostavo, pod <strong>Obvesti me o</strong> pa izberete vrste. Glejte <kinds>kaj pošlje posamezna vrsta</kinds>.",
+        "Izklopite <strong>Prikaži besedilo sporočila</strong>, če želite besedilo sporočil držati iz potisnih obvestil. Obvestila o neposrednih sporočilih prikažejo ime pogovora samo, kadar se razlikuje od imena pošiljatelja.",
         "Ko je prikaz besedila sporočil vklopljen, lahko obvestila o odgovorih z več kot 20 besedami prikažejo enovrstični povzetek, ki ga napiše agent. Pri krajših odgovorih se prikaže besedilo sporočila.",
         "Vklopite <strong>Mirne ure</strong> in izberite <strong>Začetek</strong>, <strong>Konec</strong> ter <strong>Časovni pas</strong>, da po urniku utišate dostavo.",
         "Če želite premor v vseh napravah Nessie, uporabite <strong>Način osredotočenosti</strong> → <strong>Začasno ustavi motnje</strong>. Ta ustavi potisna obvestila, značke aplikacije in poudarjanje neprebranih elementov, dokler ga ne izklopite.",
@@ -113,7 +119,7 @@
     "microsoft": {
       "title": "Poveži koledar Microsoft",
       "text": [
-        "Vaš koledar je lahko Googlov ali Microsoftov. Koledar Google povežete v razdelku <strong>Koledar in Meet</strong>. Za Microsoft:"
+        "Vaš koledar je lahko Google ali Microsoft. Koledar Google povežete v <googleGuide>Vaše nastavitve → Google</googleGuide>. Za Microsoft:"
       ],
       "steps": [
         "V razdelku <strong>E-pošta</strong> pritisnite <strong>Poveži poštni predal</strong>, izberite <strong>Microsoft</strong> in se prijavite. Račun se poveže za e-pošto.",
@@ -150,6 +156,9 @@
       "title": "Dostopni ključi",
       "text": [
         "<strong>Varnost</strong> → <strong>Dostopni ključi</strong> prikazuje ključe in prijave, shranjene za integracije: vaše in tiste, ki pripadajo organizaciji, ekipi, v kateri delate, in njenim projektom. Njihove vrednosti ostanejo v trezorju."
+      ],
+      "after": [
+        "Za dodajanje, preklic ali omejitev ključa glejte <security>Varnost in prijava</security>."
       ]
     },
     "showKey": {
@@ -182,6 +191,280 @@
       "items": [
         "Vaša barva, kako vas nagovarjajo agenti in kaj vaša ekipa vidi iz vašega koledarja, veljajo v eni organizaciji. V drugi organizaciji izbirate znova.",
         "Račun Google ali Microsoft pripada ekipi, v kateri ste ga povezali."
+      ]
+    },
+    "photo": {
+      "title": "Spremenite profilno fotografijo",
+      "steps": [
+        "Odprite <strong>Vaše nastavitve</strong> → <strong>Profil</strong>.",
+        "Pod <strong>Profilna fotografija</strong> pritisnite <strong>Naloži fotografijo</strong> ali <strong>Zamenjaj fotografijo</strong> in izberite datoteko PNG, JPG ali WebP do 5 MB.",
+        "Povlecite sliko, da jo premaknete, in z drsnikom povečajte. Pritisnite <strong>Shrani fotografijo</strong>."
+      ],
+      "after": [
+        "Pritisnite <strong>Odstrani</strong>, če želite odstraniti svojo fotografijo.",
+        "Če se prijavljate z UnlikeOtherAI, ta hrani vašo fotografijo, zato sprememba tukaj velja povsod, kjer uporabljate ta račun."
+      ]
+    },
+    "telephone": {
+      "title": "Dodajte svojo telefonsko številko",
+      "text": [
+        "<strong>Telefonska številka</strong> je pod <strong>Profil</strong>, ko se prijavite z UnlikeOtherAI. Gosti je nimajo."
+      ],
+      "steps": [
+        "Vpišite svojo številko s klicno kodo, na primer +44, in pritisnite <strong>Shrani številko</strong>.",
+        "Če ima vaša ekipa številko za SMS v isti državi, vam Nessie pošlje kodo po SMS-u. Če ne pride nobena, pritisnite <strong>Preveri mojo številko</strong>.",
+        "Vpišite <strong>Šestmestna koda</strong> in pritisnite <strong>Potrdi kodo</strong>. Številka se nato prikaže kot <strong>Preverjeno</strong>."
+      ],
+      "after": [
+        "<strong>Vidno sodelavcem</strong> določa, ali ekipa vidi številko. Ko spremenite preverjeno številko, stara ostane aktivna, dokler ne preverite nove."
+      ]
+    },
+    "status": {
+      "title": "Nastavite svoje stanje",
+      "text": [
+        "Stanje pove, kaj počnete. Njegova slika se prikaže ob vašem imenu in je vaše v vseh ekipah ene organizacije."
+      ],
+      "steps": [
+        "Odprite meni računa in izberite <strong>Nastavi stanje</strong> ali, ko ga imate, <strong>Uredi stanja</strong>. Lahko odprete tudi <strong>Vaše nastavitve</strong> → <strong>Stanje</strong>.",
+        "Za pogosto stanje pritisnite <strong>Na sestanku</strong>, <strong>Bolan</strong> ali <strong>Dopust</strong> ob <strong>Hitro dodajanje</strong>. Ustvari se in vklopi.",
+        "Za svoje stanje pritisnite <strong>Novo stanje</strong>, izberite <strong>Ikono</strong>, vpišite <strong>Oznako</strong> in pritisnite <strong>Dodaj stanje</strong>.",
+        "Na strani stanja izberite <strong>Samodejno počisti</strong>: <strong>Nikoli</strong> ali čas od 15 minut do 24 ur. Novo stanje je nastavljeno, da se počisti po eni uri.",
+        "Vklopite <strong>Aktivno</strong>, da ga prikažete."
+      ],
+      "after": [
+        "Hkrati je lahko vklopljeno samo eno stanje. Vaša stanja so navedena tudi v meniju računa: izberite enega, da ga prikažete, ali uporabite <strong>Počisti stanje</strong>, da ga odstranite."
+      ]
+    },
+    "statusSchedule": {
+      "title": "Vklopite stanje po urniku",
+      "steps": [
+        "Odprite stanje in pritisnite <strong>Dodaj urnik</strong>.",
+        "Izberite <strong>Vrsto</strong>. Za <strong>Tedensko</strong> izberite dneve, <strong>Začetni čas</strong>, <strong>Končni čas</strong> in <strong>Časovni pas</strong>. Za <strong>Obdobje datumov</strong> vnesite, kdaj se <strong>Začne</strong> in kdaj <strong>Konča</strong>.",
+        "Pritisnite <strong>Dodaj urnik</strong>."
+      ],
+      "after": [
+        "Stanje se ob načrtovanem času vklopi samo. Če ga ročno izklopite, to ne ustavi urnika, ki teče."
+      ]
+    },
+    "availability": {
+      "title": "Pokažite, ali ste na voljo",
+      "text": [
+        "Meni vašega računa prikazuje vašo razpoložljivost: <strong>Aktivno</strong>, <strong>Odsoten</strong> ali <strong>Brez povezave</strong>. Pod njim izberite eno od treh nastavitev."
+      ],
+      "terms": [
+        {
+          "term": "Samodejno",
+          "meaning": "Nessie odloči. Prikažete se kot odsotni po petih minutah brez dejavnosti ali medtem ko je Nessie skrita v ozadju."
+        },
+        {
+          "term": "Aktivno",
+          "meaning": "Prikažete se kot aktivni, medtem ko je Nessie povezana, ne glede na to, ali jo uporabljate."
+        },
+        {
+          "term": "Odsoten",
+          "meaning": "Prikažete se kot odsotni, dokler ne izberete kaj drugega."
+        }
+      ],
+      "after": [
+        "Ko je Nessie zaprta ali je izgubila povezavo, se prikažete kot brez povezave, ne glede na to, kaj ste izbrali."
+      ]
+    },
+    "themes": {
+      "title": "Izberite temo",
+      "text": [
+        "Pod <strong>Videz</strong> → <strong>Barve</strong> izberite temo. <strong>Uporabi privzeto za ekipo</strong> sledi temu, ki jo je nastavila vaša ekipa ali organizacija; tema, ki jo izberete sami, ima pred tem privzetim prednost."
+      ],
+      "terms": [
+        {
+          "term": "Nessie",
+          "meaning": "Mornarsko modra navigacija ob belem delovnem ozadju."
+        },
+        {
+          "term": "Sandstone",
+          "meaning": "Tople peščene površine s kontrolniki v barvi opeke."
+        },
+        {
+          "term": "Classic",
+          "meaning": "Slivova navigacija ob skoraj belem ozadju strani. Na telefonu sledi videzu telefona: temno sivo ozadje v temnem načinu in belo v svetlem."
+        },
+        {
+          "term": "Midnight",
+          "meaning": "Nevtralne površine v sivi barvi z jasnim modrim poudarkom."
+        },
+        {
+          "term": "Daylight",
+          "meaning": "Svetle površine, temno besedilo in modri poudarki."
+        },
+        {
+          "term": "Black & White",
+          "meaning": "Bele površine s črnimi in sivimi kontrolniki."
+        },
+        {
+          "term": "Gozd, Morje, Sončni zahod, Roza, Grafit",
+          "meaning": "Temne teme v zeleni, modro-zeleni, oranžni, slivovi in sivi barvi."
+        },
+        {
+          "term": "High Contrast",
+          "meaning": "Največja ločitev besedila, kontrolnikov in površin."
+        },
+        {
+          "term": "System",
+          "meaning": "Sledi svetlemu ali temnemu načinu vaše naprave."
+        }
+      ],
+      "after": [
+        "Če ima vaša organizacija svoje barve ali je nekdo naložil temo, se te prikažejo na istem seznamu. Barve organizacije nastavite v <teams>Ekipe in vaša organizacija</teams>."
+      ]
+    },
+    "customTheme": {
+      "title": "Naložite svojo temo",
+      "text": [
+        "Skrbniki ekipe lahko dodajo teme za svojo ekipo. Skrbniki organizacije jih lahko dodajo za ekipo ali za vso organizacijo."
+      ],
+      "steps": [
+        "Pod <strong>Barve</strong> pritisnite <strong>Naloži lastno temo</strong>.",
+        "Če potrebujete izhodišče, pritisnite <strong>Prenesi primer</strong> in uredite datoteko v njej.",
+        "Izberite svojo <strong>datoteko ZIP</strong>. Lahko je največ 128 KiB. Nessie prikaže ime teme in barve ali pove, kaj je narobe z datoteko.",
+        "Pod <strong>Na voljo za</strong> izberite <strong>Ta ekipa</strong> ali <strong>Organizacija</strong>. Vklopite <strong>Naredi privzeto</strong>, če naj jo dobijo ljudje, ki si niso izbrali teme.",
+        "Pritisnite <strong>Naloži</strong>."
+      ],
+      "after": [
+        "Privzeto temo kasneje spremenite tako, da jo izberete pod <strong>Privzeta tema</strong>. Če upravljate obe ravni, <strong>Privzeto za</strong> izbere, katero nastavljate, privzeto ekipe pa ima prednost pred privzetim za organizacijo.",
+        "Če želite odstraniti naloženo temo, pritisnite gumb za brisanje v njeni vrstici in potrdite. Vsak, ki jo uporablja, dobi privzeto temo svoje ekipe."
+      ]
+    },
+    "portraits": {
+      "title": "Izberite, kako izgledajo portreti agentov",
+      "text": [
+        "Pod <strong>Videz</strong> → <strong>Portreti agentov</strong> lastniki in skrbniki organizacije izberejo <strong>Slog portreta</strong> za ekipo. Vsi drugi lahko vidijo, kateri slog je v uporabi."
+      ],
+      "items": [
+        "Slogi so <strong>Prijazni strokovnjaki</strong>, <strong>Fotorealistični strokovnjaki</strong>, <strong>Gozdni vodniki</strong>, <strong>Retro pomočniki</strong>, <strong>Začarana miza</strong>, <strong>Mali Nessiji</strong> in <strong>Popolnoma po meri</strong>.",
+        "Za <strong>Popolnoma po meri</strong> opišite svoj slog v do 200 znakih.",
+        "Lastniki in skrbniki vidijo tudi slog <strong>Za vso organizacijo</strong>. Izbira ekipe ima prednost, razen če je vklopljeno <strong>Enak slog za vse ekipe</strong>.",
+        "Ko spremenite slog, se ponudi, da se obstoječi portreti narišejo znova. Preklop na pripravljen portret je brezplačen, vsak nov portret pa se zaračuna ekipi; naloženi posnetki ostanejo, kakršni so."
+      ]
+    },
+    "notificationKinds": {
+      "title": "O čem vas lahko obvestimo",
+      "text": [
+        "Vsaka vrsta je na začetku vklopljena."
+      ],
+      "terms": [
+        {
+          "term": "Sporočila kanalov",
+          "meaning": "Nove objave v kanalih, v katerih ste."
+        },
+        {
+          "term": "Omembe",
+          "meaning": "Sporočila, ki vas omenjajo z @."
+        },
+        {
+          "term": "Opozorila o proračunu",
+          "meaning": "Proračun doseže stopnjo opozorila. To stikalo vidijo samo lastniki in skrbniki organizacije."
+        },
+        {
+          "term": "Napake načrtovanih opravil",
+          "meaning": "Načrtovano opravilo je prenehalo teči in potrebuje pozornost."
+        },
+        {
+          "term": "Dodeljeno delo",
+          "meaning": "Projektno delo, ki vam ga je dodelil drug človek."
+        },
+        {
+          "term": "Objavljeno znanje",
+          "meaning": "Strani znanja, ki so na novo objavljene tam, kjer imate dostop."
+        },
+        {
+          "term": "Stranke, ki potrebujejo pozornost",
+          "meaning": "Kanal Strank je treba znova povezati, agent potrebuje pomoč pri stranki ali so samodejni odgovori zaustavljeni."
+        },
+        {
+          "term": "Seje kodiranja",
+          "meaning": "Seja kodiranja na vašem računalniku čaka na vaš odgovor, dokonča svoj korak, odpove ali se zapre."
+        }
+      ],
+      "after": [
+        "Nessie preskoči obvestilo samo, kadar je aplikacija v ospredju in že prikazuje natanko ta pogovor ali stran. Sicer dobite pasico, vaše registrirane naprave pa sistemsko obvestilo.",
+        "Utišan pogovor ne pošlje potisnega obvestila, tudi če vas kdo omeni. Opozorilo se še vedno prikaže v vašem zvončku. Objave, ki jih skrbniki označijo kot obvezne, vas dosežejo tudi iz utišanega pogovora; glejte <channels>Kanali in neposredna sporočila</channels>."
+      ]
+    },
+    "supervisionChoices": {
+      "title": "Opozorila o osebah, ki jih nadzirate",
+      "text": [
+        "Skrbniki ekipe vidijo tudi <strong>Člani pod nadzorom</strong> pod <strong>Obvestila</strong>. Izberite, katera od <strong>Stiska</strong>, <strong>Vaše smernice</strong> in <strong>Izogibanje pravilu</strong> vas opozarjajo. Opozorila o <strong>Varnost</strong> so vedno vklopljena.",
+        "Glejte <supervision>kaj pomeni vsako opozorilo</supervision>."
+      ]
+    },
+    "accounts": {
+      "title": "Vaši povezani računi",
+      "text": [
+        "<strong>Povezani računi</strong> našteje prijave, ki jih imate pri drugih storitvah, po en zavihek za vsak namen. Google ima svojo stran, <strong>Google</strong>; glejte <googleGuide>Povežite Google Workspace</googleGuide>."
+      ],
+      "terms": [
+        {
+          "term": "E-pošta",
+          "meaning": "Vaši računi za e-pošto in koledar, razen Google, ter kaj ekipa vidi od vašega koledarja."
+        },
+        {
+          "term": "Klepet",
+          "meaning": "Vaša povezava s Slackom."
+        },
+        {
+          "term": "Orodja za projekte",
+          "meaning": "Računi, s katerimi se prijavljajo orodja za vstopnice in kodo vaših projektov."
+        },
+        {
+          "term": "Brskalniki",
+          "meaning": "<browsers>Oblačni brskalnik</browsers>, ki ga uporabljajo vaši agenti, in spletna mesta, v katera ste jih prijavili."
+        },
+        {
+          "term": "Ponudnik AI-sklepanja",
+          "meaning": "Načrt AI, ki ga že plačujete, ali <localModels>model na vašem računalniku</localModels>, na katerem naj tečejo agenti, ki jih imate."
+        },
+        {
+          "term": "Aplikacije",
+          "meaning": "Aplikacije, ki ste jih povezali zase; katerikoli agent, s katerim se pogovarjate, jih lahko uporabi za vas."
+        }
+      ],
+      "after": [
+        "Odprite račun, da vidite <strong>Agenti z dostopom</strong>, <strong>Preveri dostop</strong> in <strong>Uporabljeno v</strong>, kjer je prikazano, kaj preneha delovati, če račun izgine. Pri računih Slack, Microsoft in Google lahko izberete tudi <strong>Ponovno sinhroniziraj</strong>, <strong>Prekini povezavo</strong> ali <strong>Delete imported data</strong>, ki izbriše uvožene podatke. Uvoženo ostane, dokler ga ne izbrišete."
+      ]
+    },
+    "accountStatus": {
+      "title": "Kaj pomeni stanje računa",
+      "terms": [
+        {
+          "term": "Povezano",
+          "meaning": "Deluje."
+        },
+        {
+          "term": "Potrebuje pozornost",
+          "meaning": "Nekaj je prenehalo delovati, na primer potekla prijava ali načrt brez kvote. Stavek ob njem pove, kaj storiti."
+        },
+        {
+          "term": "Ni dokončano",
+          "meaning": "Začeli ste povezovati aplikacijo, vendar niste dokončali prijave."
+        },
+        {
+          "term": "Izklopljeno",
+          "meaning": "Prekinjeno ali izklopljeno. Nič ga ne uporablja, dokler ni znova vklopljeno ali povezano."
+        },
+        {
+          "term": "Napaka",
+          "meaning": "Ni uspelo. Sledite stavku ob njem, navadno z ponovno sinhronizacijo ali ponovnim povezovanjem."
+        }
+      ]
+    },
+    "usage": {
+      "title": "Pomagajte izboljšati Nessie",
+      "text": [
+        "Na dnu <strong>Profil</strong>, kjer vaš Nessie zbira števila izdelka, je <strong>Pomagajte izboljšati Nessie</strong> z enim stikalom: <strong>Deli števila izdelka</strong>. Privzeto je vklopljeno in velja za brskalnik ali aplikacijo, ki jo uporabljate."
+      ],
+      "items": [
+        "Šteje se: odprta področja, čas aktivnosti, uspešno ali neuspešno poslana sporočila, ustvarjanje nalog in dokumentov, platforma ter približna država.",
+        "Ni vključeno: imena, identifikatorji računa ali naprave, besedilo sporočil, naslovi dokumentov, naslovi strani ali natančna lokacija.",
+        "Izklop počisti števila, ki še niso poslana. Dnevni seštevki, ki so že združeni, se za eno osebo ne morejo odstraniti."
       ]
     }
   }

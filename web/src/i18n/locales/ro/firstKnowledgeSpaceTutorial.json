@@ -1,0 +1,71 @@
+{
+  "goal": {
+    "title": "Ce veți face",
+    "text": [
+      "Veți configura un dosar partajat pentru documentele sălii unei cafenele, veți pune în el o pagină scrisă și un fișier încărcat, veți lăsa să intre un coleg și un agent și veți cere agentului să răspundă la o întrebare pe baza lor."
+    ],
+    "items": [
+      "Un coleg care este deja în echipa dvs. Vezi <firstTeam>Configurați echipa și invitați persoane</firstTeam>.",
+      "Un agent propriu cu care puteți vorbi, cu un model ales. Vezi <firstAgent>Creați primul agent</firstAgent>.",
+      "Un fișier text scurt pe calculatorul dvs., numit <strong>price-list.txt</strong>, cu două rânduri: <em>Flat white 3.20</em> și <em>Lapte de ovăz 0.40 extra</em>."
+    ]
+  },
+  "space": {
+    "title": "1. Creați spațiul",
+    "text": [
+      "Un spațiu este un dosar partajat, cu propriul acces. Îl creați pentru ca aceste documente să aparțină unui grup, nu doar vouă."
+    ],
+    "steps": [
+      "Alegeți <strong>Documente</strong> în bara din stânga. Se deschide lista de documente pentru echipa în care sunteți.",
+      "Alegeți <strong>Nou</strong> → <strong>Spațiu…</strong>. Se deschide dialogul <strong>Creați un spațiu</strong>.",
+      "Scrieți <strong>Sala</strong> la <strong>Nume</strong>, lăsați <strong>Vizibilitate</strong> pe <strong>Privat</strong>, bifați agentul dvs. la <strong>Agenți</strong> și alegeți <strong>Creați spațiu</strong>. <strong>Sala</strong> apare sub <strong>Spații</strong>."
+    ]
+  },
+  "documents": {
+    "title": "2. Adăugați documentele",
+    "steps": [
+      "Deschideți <strong>Sala</strong> și alegeți <strong>Nou</strong> → <strong>Document</strong>. Se deschide un editor.",
+      "Scrieți <strong>Program de funcționare</strong> ca titlu și, în text, <em>Deschidem între 8 și 17 în fiecare zi. Joi și vineri rămânem deschiși până la 21.</em> Apoi alegeți <strong>Publică</strong>. Pagina apare în dosar; o ciornă nu ar fi găsită de căutare.",
+      "Înapoi în dosar, alegeți <strong>Nou</strong> → <strong>Încărcați…</strong> și selectați <strong>price-list.txt</strong>. Progresul apare jos, în dosar, apoi fișierul apare lângă pagina dvs."
+    ]
+  },
+  "share": {
+    "title": "3. Lăsați colegul să intre",
+    "steps": [
+      "Cu <strong>Sala</strong> deschisă, alegeți <strong>Partajare și setări</strong>, butonul cu cursoare din bară. Se deschide dialogul <strong>Setările spațiului</strong>. Agentul dvs. este deja bifat la <strong>Agenți cu acces</strong>.",
+      "Bifați colegul la <strong>Persoane cu acces</strong>, apoi alegeți <strong>Închide</strong>. Modificarea se salvează pe măsură ce o faceți, iar colegul găsește acum <strong>Sala</strong> în propriile <strong>Documente</strong>."
+    ],
+    "after": [
+      "Un spațiu <strong>Privat</strong> este deschis pentru dvs. și pentru persoanele și agenții pe care îi adăugați. Vezi <spaceSettings>Schimbați cine este în spațiu</spaceSettings>."
+    ]
+  },
+  "ask": {
+    "title": "4. Întrebați agentul",
+    "steps": [
+      "Deschideți <strong>Admin</strong> → <strong>Agenți</strong>, alegeți agentul dvs., apoi <strong>Deschide conversația</strong>.",
+      "Trimiteți: <em>Folosind documentele din Sala, la ce oră închidem vineri și cât costă un flat white cu lapte de ovăz?</em> Agentul caută în spațiu și răspunde."
+    ],
+    "after": [
+      "Răspunsul ar trebui să fie <strong>21:00</strong> și <strong>3.60</strong>."
+    ]
+  },
+  "check": {
+    "title": "Verificați că a funcționat",
+    "text": [
+      "Agentul dă ambele cifre din cele două documente. Dacă spune că nu le poate găsi:"
+    ],
+    "items": [
+      "Deschideți <strong>Sala</strong> → <strong>Partajare și setări</strong> și verificați că agentul dvs. este bifat la <strong>Agenți cu acces</strong>.",
+      "Dacă pagina este marcată <strong>Ciornă</strong>, deschideți-o și alegeți <strong>Publică</strong>. Un fișier tocmai încărcat poate dura puțin până devine căutabil, deci întrebați din nou. Vezi <files>Încărcați fișiere și deschideți-le</files>."
+    ]
+  },
+  "next": {
+    "title": "Ce urmează",
+    "items": [
+      "<write>Scrieți și publicați un document</write>: ciorne, etichete și legături între pagini.",
+      "<visibility>Cine poate vedea ce</visibility> și <ask>Cereți unui agent să citească sau să scrie</ask>.",
+      "<channel>Porniți un canal și vorbiți cu echipa</channel>.",
+      "<scheduled>Lăsați un agent să facă ceva după un program</scheduled>."
+    ]
+  }
+}

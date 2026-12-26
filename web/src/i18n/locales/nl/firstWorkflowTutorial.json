@@ -1,0 +1,67 @@
+{
+  "goal": {
+    "title": "Wat je gaat doen",
+    "text": [
+      "Je bouwt een workflow in twee stappen voor een café: Nessie leest de openbare webpagina van een leverancier, daarna plaatst een agent een korte samenvatting ervan in een kanaal. Je test hem, laat hem één keer lopen en leest de run."
+    ],
+    "items": [
+      "Je moet organisatie-eigenaar of -beheerder zijn, want alleen zij maken en starten workflows. Zie <roles>Toegangsniveaus</roles>.",
+      "Een gedeelde agent, geen privéagent, die aan een kanaal is toegevoegd. Zie <firstAgent>Maak je eerste agent</firstAgent> en <sharing>Wie hem kan gebruiken en wie hem kan wijzigen</sharing>.",
+      "Een kanaal voor de samenvatting. Zie <firstChannel>Start een kanaal en praat met je team</firstChannel>.",
+      "Het adres van een openbare webpagina om in de gaten te houden, zoals de nieuwspagina van een leverancier."
+    ]
+  },
+  "draw": {
+    "title": "1. Teken de workflow",
+    "steps": [
+      "Open <strong>Admin</strong> → <strong>Automatiseringen</strong> → <strong>Workflows</strong> en kies <strong>Nieuwe workflow</strong>. De ontwerper opent met een leeg canvas.",
+      "Typ in het naamveld bovenaan <strong>Leveranciersnieuws</strong>.",
+      "Kies links op het canvas <strong>Tools</strong>, dan <strong>Web Fetch</strong>. Selecteer de nieuwe stap en typ in <strong>Staplinstellingen</strong> bij <strong>URL</strong> het adres van je pagina, beginnend met https://.",
+      "Kies de <strong>+</strong> bij de uitvoer van de Web Fetch-stap, dan <strong>Agents</strong> en je agent. De agentstap verschijnt erna, al verbonden.",
+      "Selecteer de agentstap. Kies je kanaal onder <strong>Kanaal</strong>. Schrijf bij <strong>Instructie</strong>: <em>Vat deze pagina samen in drie korte regels voor het team van het café:</em> en kopieer daarna het token dat onder <strong>Uitvoer van eerdere stap gebruiken</strong> voor Web Fetch staat, aan het eind ervan.",
+      "Kies <strong>Workflow aanmaken</strong>. De knop verdwijnt en de workflow slaat zichzelf vanaf nu op."
+    ],
+    "after": [
+      "Het token geeft de tekst van de pagina aan de agent door. Zie <draw>Een workflow tekenen</draw>."
+    ]
+  },
+  "test": {
+    "title": "2. Test hem",
+    "text": [
+      "Een testrun is een echte run: je agent werkt en plaatst een bericht in het kanaal."
+    ],
+    "steps": [
+      "Kies <strong>Testrun</strong>. Nessie slaat de workflow op, installeert hem en start een run.",
+      "Als de run is afgelopen, selecteer je elke stap en kijk je onder <strong>Laatste testrun</strong>. Beide tonen <strong>Voltooid</strong>."
+    ]
+  },
+  "run": {
+    "title": "3. Laat hem lopen en lees de run",
+    "text": [
+      "De testrun heeft de workflow al geïnstalleerd, dus je hoeft niets met de hand te installeren. Een installatie is de kopie die loopt."
+    ],
+    "steps": [
+      "Ga terug naar <strong>Admin</strong> → <strong>Automatiseringen</strong> → <strong>Workflows</strong>, open <strong>Leveranciersnieuws</strong> en daarna de installatie ervan. Kies <strong>Run starten</strong>.",
+      "Open onder <strong>Runs</strong> de nieuwste run. Je ziet de <strong>Run-uitvoer</strong> en wat elke stap heeft gedaan."
+    ]
+  },
+  "check": {
+    "title": "Controleer of het gelukt is",
+    "text": [
+      "De run is <strong>Voltooid</strong>, en de drie regels van de agent over de pagina verschijnen in je kanaal. Als de run is mislukt:"
+    ],
+    "items": [
+      "Als de agentstap zegt <strong>Agenttaak is niet beschikbaar voor deze workflowrun.</strong>, zit de agent niet in dat kanaal. Voeg hem toe via <strong>Details</strong> → <strong>Agents</strong> van het kanaal en laat de run daarna opnieuw lopen.",
+      "Als de Web Fetch-stap is mislukt, controleer dan of het adres bij <strong>URL</strong> opent zonder dat je moet inloggen. De fout staat bij de stap; zie <failed>Een mislukte of geblokkeerde run oplossen</failed>."
+    ]
+  },
+  "next": {
+    "title": "Wat volgt",
+    "items": [
+      "<triggers>Start hem automatisch</triggers>: voeg een schema toe zodat hij elke ochtend loopt.",
+      "<install>Installeer en laat hem lopen</install>: pauzeer of schakel een installatie uit.",
+      "<batch>Batchtaken</batch> om een lijst één item tegelijk af te werken.",
+      "<scheduled>Laat een agent iets op een schema doen</scheduled>."
+    ]
+  }
+}

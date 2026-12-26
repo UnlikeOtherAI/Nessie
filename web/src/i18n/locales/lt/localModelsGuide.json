@@ -30,7 +30,7 @@
     "items": [
       "<strong>Administravimas</strong> › <strong>DI modeliai</strong> › <strong>DI žmonių kompiuteriuose</strong>: ar žmonės apskritai gali naudoti DI savo kompiuteriuose. Tik organizacijos savininkai ir administratoriai.",
       "Mac ir Windows kompiuteriuose atidarykite Nessie Computer, viršuje pasirinkite komandą, tada atidarykite skirtuką <strong>AI</strong>. Claude Code ir Codex raskite skiltyje <strong>Šiame kompiuteryje</strong>, o serverius – skiltyje <strong>Modelių serveriai</strong>.",
-      "Agento skirtukas <strong>Nustatymai</strong> › <strong>Modelis</strong>, skiltyje <strong>Jūsų kompiuteriai</strong>: kur jį pasirenkate.",
+      "Agento skirtukas <strong>Apie</strong> › <strong>Modelis</strong>, skiltyje <strong>Jūsų kompiuteriai</strong>: čia jį pasirenkate.",
       "<strong>Jūsų nustatymai</strong> › <strong>Prijungtos paskyros</strong> › <strong>DI inferencijos teikėjas</strong>: kiekvieno kompiuterio vietiniai modeliai su <strong>Pristabdyti vietinius modelius</strong> ir <strong>Atjungti vietinius modelius</strong>."
     ]
   },
@@ -63,8 +63,8 @@
     "steps": [
       "Kompiuteryje vieną kartą prisijunkite prie Codex ar Claude Code: terminale paleiskite <code>codex</code> ar <code>claude</code>.",
       "Atidarykite Nessie Computer, pasirinkite komandą ir atidarykite <strong>DI</strong>. Skiltyje <strong>Šiame kompiuteryje</strong> programa rodo paskyrą, prie kurios prisijungusi, ir jos jungiklis įjungtas.",
-      "„Nessie“ atidarykite agento <strong>Nustatymai</strong> › <strong>Modelis</strong>. Skiltyje <strong>Jūsų kompiuteriai</strong> pasirinkite <strong>Codex kompiuteryje</strong> arba <strong>Claude Code kompiuteryje</strong> ir kompiuterio pavadinimą.",
-      "Perskaitykite pastabą po lauku — jūsų užklausos ir atsakymai keliauja į OpenAI ar Anthropic pagal jūsų planą — ir išsaugokite."
+      "Nessie atidarykite agento skirtuką <strong>Apie</strong> › <strong>Modelis</strong>. Skiltyje <strong>Jūsų kompiuteriai</strong> pasirinkite <strong>Codex kompiuteryje</strong> arba <strong>Claude Code kompiuteryje</strong> ir kompiuterio pavadinimą.",
+      "Perskaitykite pastabą po lauku: jūsų užklausos ir atsakymai pagal jūsų planą keliauja į OpenAI arba Anthropic. Pasirinkimas išsaugomas pats."
     ],
     "after": [
       "Daugiau informacijos, įskaitant tai, ką daryti, kai atsijungta: <agents>Paleiskite jį Codex ar Claude Code</agents>."
@@ -112,19 +112,19 @@
   "choose": {
     "title": "Pasirinkite jį agentui",
     "steps": [
-      "Atidarykite agento skirtuką <strong>Nustatymai</strong> ir eikite į <strong>Modelis</strong>.",
+      "Atidarykite agento skirtuką <strong>Apie</strong> ir eikite į <strong>Modelis</strong>.",
       "Atidarykite modelio lauką. Skiltyje <strong>Jūsų kompiuteriai</strong> pasirinkite modelį; modelis iš pridėto serverio pavadinamas pagal serverį, pavyzdžiui „Studio GPU · qwen3:8b“. Rašymas lauke ieško pagal bet kurį iš pavadinimų.",
-      "Išsaugokite. Tuomet agento puslapyje nurodoma, kur jis veikia."
+      "Pasirinkimas išsaugomas pats."
     ],
     "after": [
-      "Kompiuteryje patvirtinimo nėra: pasirinkimas ir išsaugojimas ir yra patvirtinimas, ir tai gali padaryti tik kompiuterio savininkas."
+      "Kompiuteryje patvirtinimo nereikia: modelio pasirinkimas ir yra patvirtinimas, o tai gali padaryti tik kompiuterio savininkas."
     ]
   },
   "check": {
     "title": "Patikrinkite, ar veikia",
     "steps": [
       "Paklauskite agento ko nors trumpo jo pokalbyje.",
-      "Patikrinkite, ar jis atsako ir ar pokalbio antraštė arba jo puslapis nurodo kompiuterį, kuriame jis veikia.",
+      "Patikrinkite, ar jis atsako. Pažiūrėkite į tašką šalia agento vardo pokalbyje: jame rašoma <strong>Vietinis modelis prisijungęs</strong>.",
       "Jei neatsako, perskaitykite žinutę po jo modelio lauku, kompiuterio <strong>DI, veikiantį šiame kompiuteryje</strong> skiltyje <strong>Administravimas</strong> › <strong>Kompiuteriai</strong> ir <strong>DI inferencijos teikėją</strong> savo nustatymuose. Žodžiai paaiškinti žemiau."
     ],
     "after": [
@@ -136,6 +136,25 @@
     "text": [
       "Komandos agentas, veikiantis jūsų kompiuteryje, atsako jūsų komandos draugams tik tol, kol bendrinate tą kompiuterį su visa komanda: <strong>Visiems iš</strong> jūsų komandos, kompiuterio meniu <strong>Prieiga</strong> kompiuterių sąraše arba jo skirtuke <strong>Žmonės</strong>. Jūsų komandos draugai tuomet mato „Veikia“ kompiuteryje, bendrinamame su jūsų komanda. Išjungus bendrinimą, jų kita žinutė laukia jūsų.",
       "Visi dalijasi kompiuterio pajėgumais. Modelio serveris vienu metu atsako į vieną užklausą, nebent jo savininkas tai padidina. Codex ar Claude Code kompiuteryje atsako į keturias vienu metu, o ChatGPT planas — į dvi. Užklausos virš šio skaičiaus laukia savo eilės; niekas nepasitraukia į priekį."
+    ]
+  },
+  "pause": {
+    "title": "Pristabdykite, tęskite arba atjunkite",
+    "text": [
+      "Naudokite tai, kai norite kompiuterio modelių savo darbui arba kai agentai turi nebenaudoti jų."
+    ],
+    "steps": [
+      "Atidarykite <strong>Jūsų nustatymai</strong> › <strong>Prijungtos paskyros</strong> › <strong>AI inference provider</strong> ir raskite kompiuterį skiltyje <strong>Local Ollama</strong>. Ten taip pat išvardyti modeliai iš kitų jūsų modelių serverių.",
+      "Paspauskite <strong>Pristabdyti vietinius modelius</strong>. Nessie nebesiunčia užklausų jokiam vietiniam modeliui tame kompiuteryje, kol jį vėl įjungsite.",
+      "Paspauskite <strong>Tęsti vietinius modelius</strong>, kai kompiuteris vėl pasiruošęs priimti užklausas."
+    ],
+    "items": [
+      "<strong>Atjungti vietinius modelius</strong> prašo patvirtinimo. Tada agentai nebenaudoja to kompiuterio vietinių modelių, o kompiuteris lieka prijungtas prie Nessie su kitais leidimais. Eilutėje tada rašoma <strong>Panaikinta – prijunkite iš naujo, kad agentas galėtų ją naudoti.</strong>",
+      "Skiltyje <strong>Išplėstinė</strong> <strong>Vienu metu užklausos</strong> nustato, kiek užklausų kompiuteris atsako vienu metu, nuo 1 iki 16. Visi jo vietiniai modeliai naudoja tą patį skaičių.",
+      "Tie patys valdikliai yra paties kompiuterio puslapyje: <strong>Administravimas</strong> › <strong>Kompiuteriai</strong>, atidarykite kompiuterį, tada skiltyje <strong>DI, veikiantis šiame kompiuteryje</strong> – <strong>Išjunkite arba įjunkite juos</strong>. Claude Code ir Codex ten turi savo pristabdymo ir atjungimo mygtukus.",
+      "Telefono ir planšetės programose jie yra <strong>Administravimas</strong> › <strong>DI modeliai</strong>.",
+      "ChatGPT planai turi savo mygtukus <strong>Pristabdyti ChatGPT</strong> ir <strong>Atjungti ChatGPT nuo Nessie</strong>.",
+      "Jei <strong>Tęsti vietinius modelius</strong> yra pilka, o eilutėje rašoma <strong>Patvirtinkite šiame kompiuteryje, kad ankstesnė Ollama užklausa sustojo, prieš tęsiant vietinius modelius.</strong>, Nessie negalėjo nustatyti, ar ankstesnė užklausa baigėsi. Įsitikinkite, kad ji sustojo, pavyzdžiui, uždarę Ollama ir vėl ją atidarę, tada tame kompiuteryje paleiskite šią komandą ir tęskite."
     ]
   },
   "words": {
@@ -195,7 +214,7 @@
       "Pasirinkite <strong>Pridėti ChatGPT planą</strong>. Suteikite ryšiui pažįstamą pavadinimą, pavyzdžiui, „ChatGPT OR Main“ arba „Darbo paskyra“.",
       "Pasirinkite <strong>Prisijungti su ChatGPT</strong> ir vykdykite bet kokį jūsų įdiegtoje versijoje rodomą patvirtinimą.",
       "Jūsų naršyklė atidaro OpenAI prisijungimą. Pasirinkite paskyrą su norimu planu ir baikite prisijungti.",
-      "Grįžkite į Nessie Computer. Kai planas rodo <strong>Prisijungta</strong>, atidarykite Nessie <strong>Jūsų nustatymai</strong> › <strong>Prijungtos paskyros</strong> › <strong>DI planai</strong>.",
+      "Grįžkite į Nessie Computer. Kai plane rodoma <strong>Prisijungta</strong>, atidarykite Nessie <strong>Jūsų nustatymai</strong> › <strong>Prijungtos paskyros</strong> › <strong>AI inference provider</strong>.",
       "Raskite savo pavadintą ChatGPT ryšį ir pasirinkite jo <strong>Modelis</strong>. Sąrašas gaunamas iš kompiuteryje prisijungtos paskyros; pavyzdžiui, Sol, Terra ar Luna pasirodo tik tuo atveju, jei paskyra juos siūlo."
     ],
     "after": [
@@ -210,10 +229,12 @@
     "title": "Vietinis diktavimas anglų kalba",
     "text": [
       "Nessie programoje atidarykite <strong>Administravimas</strong> › <strong>AI modeliai</strong> › <strong>Balsas ir garsas</strong>. Jei jūsų įrenginyje galima <strong>Vietinis anglų kalbos diktavimas</strong>, atsisiųskite jo modelį ir pirmą kartą įrašydami leiskite naudoti mikrofoną. Pokalbyje naudokite mikrofoną diktuoti ir prieš siųsdami peržiūrėkite tekstą.",
+      "Modelis yra 663 MB atsisiuntimas ir tik anglų kalba. Jam reikia bent 2 GB laisvos vietos ir 64 bitų įrenginio su bent 8 GB atminties. Įrenginyje, kuris to neatitinka, programa tai praneša ir atsisiuntimo nesiūlo.",
       "Mac ir Windows versijose, kurių avataro meniu yra <strong>Nessie Dictation</strong>, pasirinkite ją, kad atidarytumėte diktavimo langą. Mac taip pat galite rasti <strong>Nessie</strong> › <strong>Įrankiai</strong> skiltyje <strong>Diktavimas</strong>. Vietiniam diktavimui iš naršyklės nustatyti naudokite vietinę programą.",
       "Atpažinimas vykdomas jūsų įrenginyje. Atsisiuntimas tęsiamas, kol programa atidaryta, ir atnaujinamas, kai ją atidarote iš naujo. Prieš pateikdama modelį programa patikrina failus.",
       "Kai vietinis diktavimas išjungtas, komandos modelis siunčia įrašą į jūsų komandos kalbos paslaugą. Prieš siųsdami patikrinkite tekstą.",
-      "Telefone arba planšetėje tame pačiame puslapyje galite pašalinti atsisiųstą modelį, kad atlaisvintumėte vietos, ir vėliau atsisiųsti jį iš naujo."
+      "Telefone ar planšetėje skiltyje <strong>Balsas ir garsas</strong> yra <strong>Atidaryti diktavimą ir istoriją</strong>. Tai atidaro ekraną <strong>Diktavimas</strong>, kuriame atsisiunčiate modelį ir įjungiate ar išjungiate diktavimą mygtuku <strong>Įjungti diktavimą</strong>.",
+      "Mac ir Windows kompiuteriuose, kad nustotumėte naudoti modelį, skiltyje <strong>Balsas ir garsas</strong> pasirinkite <strong>Išjungti vietinį diktavimą</strong>, o kad grįžtumėte – <strong>Įjungti vietinį diktavimą</strong>. Norėdami ištrinti atsisiųstą modelį, Diktavimo lange atidarykite <strong>Nustatymai</strong> › <strong>Modeliai</strong> ir šalia jo paspauskite <strong>Pašalinti</strong>."
     ]
   },
   "article": {
@@ -228,6 +249,54 @@
       "Jei jūsų įdiegta Nessie programa diktavimo skiltyje siūlo <strong>Klaviatūros sąranka</strong>, pirmiausia atsisiųskite modelį ir leiskite Nessie naudoti mikrofoną. Atidarykite <strong>Klaviatūros sąranka</strong>, kad įjungtumėte klaviatūrą.",
       "Android telefone įjunkite <strong>Nessie Dictation</strong> telefono klaviatūros nustatymuose ir pasirinkite ją teksto lauke. Palieskite <strong>Diktuoti</strong>, kalbėkite, tada palieskite <strong>Stabdyti ir įterpti</strong>. Jei matote <strong>Leisti mikrofoną</strong> arba <strong>Nustatyti diktavimą</strong>, atidarykite tai, kad užbaigtumėte sąranką Nessie.",
       "iPhone telefone pridėkite <strong>Nessie Dictation</strong> skiltyje <strong>Nustatymai</strong> › <strong>Bendra</strong> › <strong>Klaviatūra</strong> › <strong>Klaviatūros</strong> ir įjunkite diktavimo <strong>Leisti visą prieigą</strong>. Įprastame teksto lauke pasirinkite ją gaublio klavišu. Pasirinkite <strong>Diktuoti Nessie</strong>, įrašykite Nessie, tada grįžkite ir per dvi minutes palieskite stenogramą, kad ją įterptumėte."
+    ]
+  },
+  "computerKeyboard": {
+    "title": "Naudokite telefoną kaip kompiuterio klaviatūrą",
+    "text": [
+      "Kalbėkite arba rašykite telefone, o žodžiai pasirodys toje programoje kompiuteryje, kuri turi fokusą. Android telefonas jungiasi per Bluetooth kaip klaviatūra. iPhone arba iPad siunčia tekstą per jūsų vietinį tinklą į Nessie diktavimo langą Mac ar Windows kompiuteryje.",
+      "Nessie programoje atidarykite diktavimo ekraną: <strong>Administravimas</strong> › <strong>DI modeliai</strong> › <strong>Balsas ir garsas</strong> › <strong>Atidaryti diktavimą ir istoriją</strong>. Tada paspauskite <strong>Kompiuterio klaviatūra</strong>.",
+      "Kad diktuotumėte, pirmiausia telefone <dictation>atsisiųskite anglų kalbos modelį</dictation>. Be jo galite rašyti."
+    ]
+  },
+  "computerKeyboardAndroid": {
+    "title": "Android: jungtis per Bluetooth",
+    "text": [
+      "Jums reikia Android 9 ar naujesnės versijos ir kompiuterio su Bluetooth. Kompiuteryje nieko neįdiegiate."
+    ],
+    "steps": [
+      "Įjunkite Bluetooth telefone ir kompiuteryje.",
+      "Ekrane <strong>Kompiuterio klaviatūra</strong> paspauskite <strong>Paleisti klaviatūrą</strong> ir leiskite leidimus, kurių prašo Android.",
+      "Kompiuteriui, su kuriuo dar nesate susieję, paspauskite <strong>Padaryti matomą 2 minutėms</strong>, kompiuterio Bluetooth nustatymuose pridėkite telefoną ir patvirtinkite susiejimo užklausas.",
+      "Grįžę į Nessie, sąraše pasirinkite savo kompiuterį.",
+      "Kompiuteryje pasirinkite JAV klaviatūros išdėstymą ir išjunkite Caps Lock bei įvesties metodus. Tada įjunkite <strong>Pasirinkau standartinį JAV klaviatūros išdėstymą, išjungiau Caps Lock ir įvesties metodus šiame kompiuteryje.</strong>",
+      "Kompiuteryje spustelėkite teksto lauką.",
+      "Laikykite didelį mygtuką, kad kalbėtumėte, arba bakstelėkite jį, kad pradėtumėte, ir bakstelėkite dar kartą, kad baigtumėte. Patikrinkite ir pataisykite tekstą lauke, tada paspauskite <strong>Įvesti kompiuteryje</strong>."
+    ],
+    "items": [
+      "Galima įvesti tik spausdinamus JAV išdėstymo simbolius. Jei tekste yra akcentų, emoji, eilučių lūžių ar tabuliacijų, nieko neišsiunčiama.",
+      "<strong>Enter</strong>, <strong>Backspace</strong>, <strong>Tab</strong>, <strong>Esc</strong> ir rodyklių mygtukai paspaudžia tuos klavišus kompiuteryje.",
+      "Rašydami laikykite ekraną atidarytą. Nessie nemato lauko kompiuteryje, todėl prieš siųsdami ką nors antrą kartą, jį patikrinkite."
+    ]
+  },
+  "computerKeyboardIphone": {
+    "title": "iPhone ir iPad: rašykite per savo tinklą",
+    "text": [
+      "Jums reikia Mac arba Windows kompiuterio su Nessie diktavimo langu, prijungto prie to paties Wi-Fi tinklo kaip telefonas. Žr. <desktop>Nessie darbalaukio programa</desktop>."
+    ],
+    "steps": [
+      "Kompiuteryje atidarykite Diktavimo langą ir eikite į <strong>Nustatymai</strong> › <strong>Telefonas</strong>. Įjunkite <strong>Telefonas kaip klaviatūra</strong> ir paspauskite <strong>Rodyti poravimo kodą</strong>.",
+      "Telefono ekrane <strong>Kompiuterio klaviatūra</strong> paspauskite <strong>Nuskaityti poravimo kodą</strong> ir nukreipkite kamerą į kodą.",
+      "Jei nuskaityti nepavyksta, paspauskite <strong>Įveskite kodą rankiniu būdu</strong> ir pasirinkite kompiuterį. Patikrinkite, ar abu ekranai rodo tą patį pirštų atspaudą, įveskite 6 skaitmenų kodą ir paspauskite <strong>Poruoti</strong>.",
+      "Kompiuteryje spustelėkite teksto lauką.",
+      "Laikykite didelį mygtuką, kad kalbėtumėte, arba bakstelėkite jį, kad pradėtumėte, ir bakstelėkite dar kartą, kad baigtumėte. Tekstas įvedamas kompiuteryje, kai tik atpažįstamas. Taip pat galite rašyti lauke ir paspausti <strong>Įvesti kompiuteryje</strong>."
+    ],
+    "items": [
+      "Kiekvienas poravimo kodas veikia vieną kartą, dvi minutes. Kai telefonas paklausia, leiskite prieigą prie vietinio tinklo.",
+      "Mac kompiuteryje leiskite programai skiltyje <strong>Sistemos nustatymai</strong> › <strong>Privatumas ir sauga</strong> › <strong>Prieinamumas</strong>, kitaip ji negali įvesti teksto.",
+      "Tekstas patenka į priekyje esančią programą kompiuteryje, niekada pačiam Nessie. Jis praeina per kompiuterio iškarpinę, kuri jį išlaiko ir vėliau.",
+      "Jūsų kalba paverčiama tekstu telefone, o tekstas tiesiai nukeliauja į kompiuterį jūsų tinklu.",
+      "Norėdami atsieti, telefone paspauskite <strong>Pamiršti kompiuterį</strong>, arba kompiuteryje skiltyje <strong>Poruoti telefonai</strong> šalia telefono paspauskite <strong>Pašalinti</strong>."
     ]
   },
   "dictationAppearance": "Sistemose „Windows“ ir „Mac“ pasirinkite temą skiltyje Jūsų nustatymai → Išvaizda → Spalvos. Diktavimo langas ir įrašymo juosta atnaujinami, net kai yra atverti. Atidarius diktavimą iš „Nessie“ sistemoje „iOS“ arba „Android“, taip pat naudojama ta pati tema.",
@@ -251,7 +320,7 @@
     ],
     "after": [
       "Naudokite <strong>Istorija</strong>, kad rastumėte ir nukopijuotumėte stenogramą. Norėdami pakeisti, kiek laiko ji saugoma, atidarykite <strong>Nustatymai</strong>. Palaikomuose Apple leidimuose istorijos ekrane rodoma, ar tekstas sinchronizuojamas per iCloud. Ištrynimai taip pat sinchronizuojami. Garsas lieka įrenginyje.",
-      "Mac ir Windows suderinamos vietinės programos gali naudoti diktavimo paslaugą. Skiltyje <strong>Balsas ir garsas</strong> › <strong>Kitos programos</strong> išjunkite prieigą arba sukurkite naują raktą."
+      "Mac ir Windows kompiuteriuose suderinamos vietinės programos gali naudotis diktavimo paslauga. Atidarykite <strong>Balsas ir garsas</strong> ir raskite <strong>Kitos šiame kompiuteryje esančios programos</strong>. Išjunkite <strong>Bendrinti su kitomis programomis</strong>, kad nustotumėte bendrinti, arba pasirinkite <strong>Sukurti naują raktą</strong>, kad atjungtumėte programas, naudojančias dabartinį. <strong>Rodyti prieigos raktą</strong> parodo raktą."
     ],
     "text": [
       "Kai Mac arba Windows matote <strong>Įjungti bet kurioje programoje</strong>, galite nustatyti diktavimą programoje ties žymekliu."

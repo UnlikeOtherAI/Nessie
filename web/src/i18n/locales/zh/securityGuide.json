@@ -1,0 +1,202 @@
+{
+  "intro": "使用此页面查看人员和程序如何进入你的 Nessie,保管密钥,结束你不认识的会话,并检查团队中已完成的操作。",
+  "where": {
+    "title": "在哪里找到它",
+    "items": [
+      "打开 <strong>管理后台</strong> → <strong>安全</strong>。",
+      "要管理你自己的密钥、程序和会话,请打开账户菜单 → <strong>你的设置</strong> → <strong>安全</strong>。"
+    ],
+    "after": [
+      "所有人都能看到 <strong>Access keys</strong>、<strong>Nessie MCP</strong> 和 <strong>活动会话</strong>。<strong>单点登录</strong>、<strong>审计日志</strong> 和 <strong>文档共享</strong> 供管理组织的人使用。"
+    ]
+  },
+  "signIn": {
+    "title": "登录的运作方式",
+    "text": [
+      "当你的 Nessie 通过 UnlikeOtherAI 为人们登录时,该服务负责管理你的密码和两步验证,你需要在那里更改它们。不使用它的安装版本保留自己的账户,密码由 Nessie 保存。",
+      "当你显示已保存的密钥时,Nessie 可能会要求输入身份验证器中的代码。见 <showKey>显示或复制密钥</showKey>。如果你无法登录,见 <problems>登录问题</problems>。"
+    ]
+  },
+  "sso": {
+    "title": "检查单点登录",
+    "text": [
+      "所有者和管理员可以查看你的组织是否通过其自有的身份提供方为人们登录。该连接在 UnlikeOtherAI 中设置和更改,而不是在 Nessie 中。"
+    ],
+    "steps": [
+      "打开 <strong>管理后台</strong> → <strong>安全</strong> → <strong>单点登录</strong>。",
+      "在 <strong>身份提供方</strong> 下阅读每个连接的状态,并在 <strong>必需的登录方式</strong> 下阅读规则。",
+      "要更改其中任何一项,组织的 UnlikeOtherAI 所有者需按 <strong>在 UnlikeOtherAI 中管理</strong>。"
+    ],
+    "after": [
+      "必需的登录方式有三种规则之一:人们仍可使用其他允许的方式;拥有已验证组织电子邮件域名的人必须使用单点登录;或者组织中的所有人都必须使用。不使用 UnlikeOtherAI 的安装版本没有组织单点登录。"
+    ]
+  },
+  "sessions": {
+    "title": "让一台设备退出登录",
+    "steps": [
+      "打开 <strong>安全</strong>,选择 <strong>活动会话</strong>。列表会显示登录你账户的设备,以及每台设备最后活动的时间。",
+      "找到你不再使用或不认识的设备,然后按 <strong>退出登录</strong>。",
+      "确认 <strong>让此设备退出登录?</strong>。该设备会立即退出登录。"
+    ],
+    "after": [
+      "你正在使用的设备会标记为 <strong>此设备</strong>。要退出这台设备,请使用账户菜单中的 <strong>退出登录</strong>。"
+    ]
+  },
+  "password": {
+    "title": "更改你的密码",
+    "text": [
+      "此说明适用于保留自己账户的安装版本。如果你的账户通过身份提供方登录,请在该提供方处更改密码。"
+    ],
+    "steps": [
+      "打开 <strong>安全</strong> → <strong>活动会话</strong>,找到 <strong>密码</strong>。",
+      "输入你的 <strong>当前密码</strong>,然后输入至少 8 个字符的 <strong>新密码</strong>,并在 <strong>确认新密码</strong> 下再次输入。",
+      "按 <strong>更改密码</strong>。"
+    ]
+  },
+  "keys": {
+    "title": "添加密钥",
+    "text": [
+      "访问密钥是一种已保存的机密,例如某个服务的令牌,代理无需你把它粘贴到对话中即可使用。"
+    ],
+    "steps": [
+      "打开 <strong>安全</strong> → <strong>Access keys</strong>,然后按 <strong>添加密钥</strong>。",
+      "输入 <strong>密钥名称</strong>,即该机密的名称:大写字母、数字和下划线,以字母开头。然后输入其 <strong>值</strong>。",
+      "如有需要,可添加 <strong>用户名</strong>、<strong>网址</strong> 和 <strong>备注</strong>。",
+      "在 <strong>可见范围</strong> 下选择 <strong>仅我</strong>、<strong>某个项目</strong>、<strong>本团队</strong> 或 <strong>整个组织</strong>。",
+      "按 <strong>保存密钥</strong>。"
+    ],
+    "after": [
+      "只有组织所有者或管理员才能为项目、团队或组织保存密钥。其他人的密钥会保存为他们自己的。",
+      "要显示、复制或编辑密钥,见 <showKey>显示或复制密钥</showKey> 和 <editKey>编辑密钥</editKey>。"
+    ]
+  },
+  "precedence": {
+    "title": "了解使用哪个密钥",
+    "text": [
+      "同一个机密密钥可以在多个层级保存。顺序为组织、团队、项目,然后是你自己的。最具体的那个生效。",
+      "要阻止这种情况,所有者或管理员在保存共享密钥时开启 <strong>防止覆盖</strong>。此时较宽泛的密钥会生效,并且不能在其下添加同名的新密钥。"
+    ],
+    "items": [
+      "<strong>来源</strong> 会为正在使用的密钥显示 <strong>生效中</strong>,为阻止覆盖的密钥显示 <strong>已锁定</strong>。",
+      "变暗的密钥不是正在使用的那个。该列会说明是什么覆盖或锁定了它。"
+    ]
+  },
+  "revoke": {
+    "title": "撤销密钥",
+    "steps": [
+      "在 <strong>Access keys</strong> 下找到该密钥,然后按 <strong>撤销</strong>。",
+      "确认 <strong>撤销此密钥?</strong>,并按 <strong>撤销密钥</strong>。该密钥在所有使用它的地方都会停止工作。"
+    ],
+    "after": [
+      "你可以撤销自己的密钥。组织所有者和管理员可以撤销共享的密钥。开启 <strong>显示已撤销</strong> 可查看已撤销和已过期的密钥。"
+    ]
+  },
+  "programs": {
+    "title": "管理以你身份登录的程序",
+    "text": [
+      "ChatGPT、Claude 或编程代理等程序可以通过 Nessie MCP 以你的身份登录。它使用你的访问权限。见 <connect>将你的代理连接到 Nessie</connect>。"
+    ],
+    "steps": [
+      "打开 <strong>安全</strong> → <strong>Nessie MCP</strong>。",
+      "阅读<strong>以你身份登录的程序</strong>：每个程序是<strong>生效中</strong>、<strong>已过期</strong>还是<strong>已撤销</strong>，以及何时到期。",
+      "点按某个程序，查看它能做什么、能访问哪些团队和邮箱，以及上次使用的时间。",
+      "要结束其访问权限，请点按<strong>撤销</strong>。"
+    ],
+    "after": [
+      "访问权限持续到所示日期为止，或在被撤销，或90天未使用后失效。",
+      "要配对命令行智能体，请点按<strong>配对智能体</strong>，输入工具显示的<strong>配对码</strong>，阅读它将能做什么，然后点按<strong>Allow</strong>。只有在你刚刚亲自运行过该工具时才允许。"
+    ]
+  },
+  "codingSessions": {
+    "title": "让程序启动编码会话",
+    "text": [
+      "此功能仅提供给你自己的、已启用<strong>控制编码工作</strong>权限的生效程序。"
+    ],
+    "steps": [
+      "从<strong>以你身份登录的程序</strong>中打开该程序。",
+      "在<strong>启动编码会话</strong>下，选择一个<strong>T3 环境</strong>和一个<strong>Nessie 智能体</strong>。",
+      "点按<strong>Allow starts</strong>。稍后要收回授权，请在该部分点按<strong>撤销</strong>。"
+    ]
+  },
+  "organisationPrograms": {
+    "title": "管理组织的配对程序",
+    "text": [
+      "组织管理员可在管理后台的<strong>Nessie MCP</strong>标签页中看到<strong>组织配对智能体</strong>。每一项都会显示它的<strong>工作身份</strong>，并可以撤销。",
+      "关闭<strong>允许智能体配对</strong>会阻止批准新的程序。关闭期间，已配对的程序也无法在组织的团队中执行操作。"
+    ]
+  },
+  "audit": {
+    "title": "搜索审计日志",
+    "text": [
+      "所有者和管理员可以查看谁做了什么。日志显示你正在工作的团队，以及整个组织的相关条目。要查看其他团队，请切换到该团队。"
+    ],
+    "steps": [
+      "打开<strong>管理后台</strong> → <strong>安全</strong> → <strong>审计日志</strong>。",
+      "使用<strong>对象</strong>、<strong>项目</strong>、<strong>位置</strong>、<strong>发件人</strong>和<strong>收件人</strong>缩小范围，并选择<strong>全部</strong>、<strong>成功</strong>、<strong>已拒绝</strong>或<strong>失败</strong>。",
+      "点按条目可将其打开。点按<strong>清除筛选</strong>可再次显示所有内容。"
+    ],
+    "after": [
+      "<strong>对象</strong>最多列出100个最活跃的人员和程序。"
+    ]
+  },
+  "entry": {
+    "title": "阅读审计条目",
+    "items": [
+      "<strong>What happened</strong>：发生的时间、人员、操作、结果及原因，以及所涉及的记录、团队、项目或对话。",
+      "<strong>Details</strong>：记录在该操作中的其他任何信息。",
+      "<strong>记录</strong>：操作代码、执行者、请求、IP 地址、浏览器或应用以及条目编号。",
+      "<strong>相关</strong>：同一人员的其他条目，或同一操作的其他条目。"
+    ]
+  },
+  "verify": {
+    "title": "检查并导出审计日志",
+    "steps": [
+      "点按<strong>验证完整性</strong>。它会将组织的每个条目与其前一个条目进行核对。",
+      "阅读结果。它会说明所有条目均已验证、有多少较早的条目早于验证功能因而无法检查，或说明记录链在何处不匹配。点按<strong>打开该条目</strong>可查看它。",
+      "要保存副本，请设置筛选条件，然后点按<strong>导出</strong>。你会得到一个 CSV 文件，其中包含每个匹配的条目；如果未设置任何筛选条件，则包含全部条目。"
+    ],
+    "after": [
+      "记录链不匹配，意味着某个条目被更改、删除、添加或移动。每次导出本身也会记录在日志中。"
+    ]
+  },
+  "sharing": {
+    "title": "控制通过链接共享文档",
+    "text": [
+      "链接让人无需登录即可打开文档。除非你将其关闭，否则允许使用。要共享文档，请参阅<shareDocument>通过链接共享文档</shareDocument>。"
+    ],
+    "steps": [
+      "打开<strong>管理后台</strong> → <strong>安全</strong> → <strong>文档共享</strong>。",
+      "在组织层面设置<strong>允许通过链接共享</strong>。除非团队另行选择，否则各团队都会遵循此设置。开启<strong>所有团队相同</strong>可阻止团队自行选择。",
+      "对于你所在的团队，在该团队中设置<strong>允许通过链接共享于</strong>。",
+      "查看通过链接共享的内容列表。点按<strong>停止共享</strong>，可对所有人结束某个链接。"
+    ],
+    "after": [
+      "共享关闭期间，现有链接无法打开。"
+    ]
+  },
+  "words": {
+    "title": "各词语的含义",
+    "terms": [
+      {
+        "term": "会话",
+        "meaning": "一台已登录的设备或浏览器。"
+      },
+      {
+        "term": "访问密钥",
+        "meaning": "一个可供 Nessie 及其智能体使用的已保存机密。"
+      },
+      {
+        "term": "机密密钥",
+        "meaning": "访问密钥的名称，用于决定以哪一个为准。"
+      },
+      {
+        "term": "已配对的程序",
+        "meaning": "你允许以你的身份在 Nessie 中工作的程序。"
+      },
+      {
+        "term": "已拒绝",
+        "meaning": "在审计日志中：有人尝试执行某项操作，但未获允许。"
+      }
+    ]
+  }
+}

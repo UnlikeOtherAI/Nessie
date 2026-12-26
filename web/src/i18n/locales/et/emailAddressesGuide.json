@@ -1,0 +1,121 @@
+{
+  "purpose": {
+    "title": "Milleks see on",
+    "text": [
+      "Seadista e-posti aadressid, millelt sinu ettevõte kirjutab, näiteks müügi- või tugiaadress, vali, milliseid agente neid tohib kasutada, ja lisa väljuvale kirjale ettevõtte allkiri."
+    ]
+  },
+  "where": {
+    "title": "Kust seda leida",
+    "items": [
+      "<strong>Admin</strong> › <strong>E-posti aadressid</strong> loetleb sinu enda ühendatud kontod ning organisatsiooni omanikele ja administraatoritele valitud meeskonna jagatud aadressid. Aadressi lehe avamiseks vajuta sellele.",
+      "Sama lehe vahekaart <strong>E-posti allkirjad</strong> sisaldab allkirju. See on nähtav organisatsiooni omanikele ja administraatoritele ning inimestele, kes haldavad meeskonna allkirju.",
+      "Sinu enda allkirja andmed ja valik on jaotises <strong>Sinu seaded</strong> › <strong>Profiil</strong>.",
+      "Aadressilt klientidele vastamiseks lisa see Clientsi. Vaata <channels>Kliendikanalid</channels>. Oma kirjade lugemiseks vaata <inbox>E-posti postkasti</inbox>."
+    ]
+  },
+  "personal": {
+    "title": "Ühenda oma aadress",
+    "steps": [
+      "Ava <strong>Admin</strong> › <strong>E-posti aadressid</strong> ja vajuta <strong>Ühenda isiklik e-post</strong>.",
+      "Sisesta oma e-posti aadress ja vajuta <strong>Jätka</strong>. Nessie otsib serveri seaded ja küsib, mida sisselogimiseks vaja on."
+    ],
+    "after": [
+      "Isiklik aadress jääb privaatseks, kui sa seda meeskonnaga ei jaga."
+    ]
+  },
+  "team": {
+    "title": "Lisa meeskonna aadress",
+    "text": [
+      "Pead olema organisatsiooni omanik või administraator ja meeskond peab olema valitud."
+    ],
+    "steps": [
+      "Ava <strong>Admin</strong> › <strong>E-posti aadressid</strong> ja vajuta <strong>Lisa aadress</strong>.",
+      "Sisesta aadress, vajuta <strong>Jätka</strong> ja logi sisse, kui sinult seda palutakse.",
+      "Jaotises <strong>Millised agendid saavad seda kasutada?</strong> lülita sisse agendid, kes tohivad selles tegutseda, ja vajuta <strong>Jätka</strong>. Iga agendi saadetud kiri ootab sinu kinnitust.",
+      "Jaotises <strong>Kas sellelt vastatakse klientidele?</strong> vajuta <strong>Lisa Clientsi</strong>, et aadress läheks meeskonna jagatud postkasti, või <strong>Mitte praegu</strong>."
+    ],
+    "after": [
+      "Kui aadress on ühendatud, dialoogi sulgemine seda ei eemalda. Kaks küsimust saad hiljem vastata aadressi lehel ja Clientsis.",
+      "Clientsi postkastist vastamine on alguses välja lülitatud. Lülita see sisse kanali lehel nupuga <strong>Aktiveeri saatmine</strong>."
+    ]
+  },
+  "share": {
+    "title": "Jaga aadressit meeskonnaga",
+    "text": [
+      "Et aadress, mille ise ühendasid, muutuks meeskonna omaks, ava selle leht, vajuta <strong>Jaga</strong> ja meeskonna nime. Jagamine toimib ainult ühes suunas. <share>Kanali jagamine meeskonnaga</share> selgitab, mida meeskond saab ja mis jääb privaatseks."
+    ]
+  },
+  "page": {
+    "title": "Halda aadressi",
+    "text": [
+      "Aadressi leht näitab selle olekut ja sõltuvalt kontost neid osi:"
+    ],
+    "items": [
+      "<strong>Saabuva posti toimingud</strong>: millised agendid loevad uut posti, jaotises <strong>Postkasti lugejad</strong>.",
+      "Selle aadressi allkirjaseaded.",
+      "Agendid, kellel on sellele ligipääs.",
+      "Kus aadressi kasutatakse.",
+      "Postkastide muutmise ja ühenduse katkestamise nupud inimestele, kes neid kasutada tohivad."
+    ]
+  },
+  "signature": {
+    "title": "Kirjuta ettevõtte allkiri",
+    "text": [
+      "Organisatsioonil on üks ettevõtte vaikeallkiri. Selle kirjutavad organisatsiooni omanikud ja administraatorid. Muudatus jõuab igale aadressile, mis seda kasutab, alates järgmisest saadetud kirjast."
+    ],
+    "steps": [
+      "Ava <strong>Admin</strong> › <strong>E-posti aadressid</strong> › <strong>E-posti allkirjad</strong>.",
+      "Jaotises <strong>Alusta kujundusest</strong> vali <strong>Lihtne</strong>, <strong>Logo vasakul</strong>, <strong>Bänneriga</strong> või <strong>Kompaktne</strong>. <strong>Muuda kujundust</strong> pakub need uuesti.",
+      "Kirjuta lõpetus. Kasuta <strong>Sisesta väli</strong>, et lisada andmed, mis inimeseti erinevad.",
+      "Lisa logo, bänner, lingid, rõhuvärv, eraldusjoon või väiketrükk. Pilt võib olla kuni 500 KB.",
+      "Kontrolli eelvaadet, lülita <strong>Kasuta kõigis e-posti aadressides</strong> sisse või välja ja vajuta <strong>Salvesta allkiri</strong>."
+    ],
+    "after": [
+      "Lüliti all ütleb Nessie, mitmel aadressil allkiri on."
+    ]
+  },
+  "fields": {
+    "title": "Otsusta, milliseid andmeid inimesed täidavad",
+    "text": [
+      "Samal vahekaardil jaotises <strong>Allkirja väljad</strong> lisa väli, näiteks mobiilinumber, nupuga <strong>Lisa väli</strong>. <strong>Ametikoht</strong> ja <strong>Telefon</strong> on alguses olemas. Nimeta väli nii, nagu küsid seda inimeselt.",
+      "Nessie täidab <code>{EMAIL}</code> aadressiga, millelt kiri saadetakse. Iga inimene täidab teised väljad jaotises <strong>Sinu seaded</strong> › <strong>Profiil</strong>. Rida, mille väljad on kõik tühjad, jäetakse välja.",
+      "Praegu jääb <code>{FULL_NAME}</code> tühjaks, kui inimene allkirjastab oma kirja organisatsioonis, mis logib sisse ühekordse sisselogimisega. Lisa nime jaoks oma väli."
+    ],
+    "after": [
+      "Välja eemaldamine kustutab ka kõigi vastused sellele. Seda ei saa tagasi võtta."
+    ]
+  },
+  "library": {
+    "title": "Hoia mitut allkirja",
+    "text": [
+      "Vahekaardi ülaosas olev loend <strong>E-posti allkirjad</strong> sisaldab <strong>Ettevõtte vaikeallkirja</strong>, <strong>Organisatsiooni allkirju</strong> ja <strong>Meeskonna allkirju</strong>. Vali rühma all <strong>Lisa allkiri</strong>, nimeta see ja salvesta. Allkirja kustutamisel lähevad selle kasutajad tagasi ettevõtte vaikeallkirjale."
+    ]
+  },
+  "mine": {
+    "title": "Vali oma allkiri",
+    "steps": [
+      "Ava <strong>Sinu seaded</strong> › <strong>Profiil</strong> ja leia allkirja osa.",
+      "Jaotises <strong>Minu allkiri sellele meeskonnale</strong> vali allkiri. See ilmub siis, kui on olemas muid allkirju peale ettevõtte vaikeallkirja.",
+      "Täida <strong>Sinu andmed</strong> ja vajuta <strong>Salvesta andmed</strong>."
+    ],
+    "after": [
+      "Kui kirjutad e-kirja, otsustab juhtnupp <strong>Ettevõtte allkiri</strong>, kas just see kiri kannab allkirja."
+    ]
+  },
+  "address": {
+    "title": "Määra ühe aadressi allkiri",
+    "text": [
+      "Aadressi lehel lülita <strong>Kasuta ettevõtte allkirja</strong> sisse või välja. <strong>Järgi ettevõtte seadet</strong> viib tagasi ettevõtte valiku juurde.",
+      "Jaotises <strong>Kui agent vastab omal algatusel</strong> vali <strong>Allkirjasta inimesena</strong> ja vali <strong>Kelle kontaktandmed</strong>, või vali <strong>Allkirjasta agendina</strong> ja kirjuta <strong>Rida agendi nime all</strong>."
+    ]
+  },
+  "good": {
+    "title": "Hea teada",
+    "items": [
+      "Meeskonna aadresse saavad lisada ainult organisatsiooni omanikud ja administraatorid.",
+      "Meeskonna aadress kuulub meeskonda, mis sul lisamise ajal valitud oli. Teistes meeskondades seda ei näe.",
+      "Allkirja hilisem muudatus ei muuda juba saadetud kirju."
+    ]
+  }
+}

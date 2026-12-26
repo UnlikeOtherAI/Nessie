@@ -9,7 +9,7 @@
     "title": "Kust neid leida",
     "items": [
       "Jaotises <strong>Projektid</strong> laienda projekt ja vali <strong>Tahvlid</strong>. Iga tahvel on loetletud selle all; projekti vaikimisi tahvel avaneb esimesena.",
-      "Telefonis ava projekt; tahvlid on riba tahvli ülaosas.",
+      "Telefonis ava projekt; tahvlid on riba tahvli ülaosas. Vaata <phone>Tahvlid ja projektid telefonis</phone>.",
       "<strong>Loo uus</strong> → <strong>Pilet</strong> lisab piletit mis tahes projekti ja tahvlisse rakenduse igast kohast.",
       "Pileti otsimine pealkirja järgi avab selle tema tahvlil."
     ]
@@ -38,8 +38,8 @@
   "boardSettings": {
     "title": "Tahvli seaded",
     "text": [
-      "Ava tahvel ja vali <strong>Seadista</strong> → <strong>Tahvli seaded…</strong>. Selle vahekaardid on <strong>Üldine</strong>, <strong>Veerud</strong>, <strong>Jälgijad</strong>, <strong>Sildid</strong>, <strong>Tüübid</strong> ja <strong>Ühendatud allikad</strong>. Jaotises <strong>Üldine</strong> nimetad tahvli ümber, muudad selle ikooni ning valid <strong>Muuda vaikimisi</strong>, et teha sellest tahvel, millega projekt avaneb.",
-      "Ava tahvli seadetes jagamine ning vali tiim ja õigus. Tiim saab vaadata, vaadata ja kommenteerida, luua pileteid ja muuta isiklikult endale määratud pileteid või muuta kõiki muudetavaid pileteid. Oma piletite õigusega määratakse uus pilet selle loojale. Kui vastutaja muutub või eemaldatakse, saab looja endiselt lugeda ja kommenteerida. Muuda või eemalda õigus tiimi real. Jagatud tahvel on projektide loendis."
+      "Ava tahvel ja vali <strong>Seadista</strong> → <strong>Tahvli seaded…</strong>. Selle sakid on <strong>Üldine</strong>, <strong>Veerud</strong>, <strong>Jälgijad</strong>, <strong>Sildid</strong>, <strong>Tüübid</strong>, <strong>Ühendatud allikad</strong> ja <strong>Jagamine</strong>. Jaotises <strong>Üldine</strong> nimetad tahvli ümber, muudad selle ikooni ja võid valida <strong>Määra vaikimisi</strong>, et see oleks tahvel, mille projekt avab.",
+      "Külaline ei näe sakki <strong>Jagamine</strong>. Vaata <share>Jaga tahvlit teise meeskonnaga</share>, mida see sakk teeb."
     ]
   },
   "columns": {
@@ -156,7 +156,7 @@
     ],
     "after": [
       "Kontrollid ei liiguta kunagi piletit: sa võid pileti liigutada veergu Valmis ka siis, kui kontrollid on veel märkimata. Dokumendi lingi valimine avab dokumendi Dokumentides, kus faili saab alla laadida; link ei anna kellelegi juurdepääsu dokumendile, mida ta ei saanud varem avada.",
-      "Töövoog on rangem. See ei saa liigutada piletit veergu Valmis, kui kontroll on märkimata, kui just töövoos ei ole seda lubatud koos põhjendusega, mis postitatakse piletile. Avaldatud saiti kontrollivad kontrollid hoiavad pileti lahti ilma eranditeta kõigi jaoks, kuni need läbitakse."
+      "Töövoog on rangem. See ei saa liigutada piletit valmis olekusse, kui Eval on märkimata, välja arvatud juhul, kui see oli töövoos põhjendusega lubatud; põhjendus postitatakse piletile. Evaalid, mis kontrollivad elavat saiti, hoiavad piletit valmis olekust väljas kõigi jaoks, kuni need läbivad. <live>Live-kontroll</live> selgitab, kuidas neid seadistada."
     ]
   },
   "finish": {
@@ -312,5 +312,77 @@
       "alt": "Tahvli seadete vahekaart Üldine koos tahvli nime ja ikooniga, märkusega, et see on vaikimisi tahvel, Projektijuhi jaotisega nupuga Seadista projektijuhiga ja nupuga Kustuta tahvel.",
       "caption": "Tahvli seaded → Üldine, kus asub projektijuht."
     }
+  },
+  "shareBoard": {
+    "title": "Jaga tahvlit teise meeskonnaga",
+    "text": [
+      "Meeskonnad on eraldi: teine meeskond ei näe sinu oma midagi, kui keegi seda ei jaga. Jagad ühe tahvli korraga ja tahtlikult meeskonnaga, kuhu kuulud. See meeskond saab ainult selle tahvli, mitte projekti ega selle teisi tahvleid."
+    ],
+    "steps": [
+      "Ava tahvel ja vali <strong>Seadista</strong> → <strong>Tahvli seaded…</strong> → <strong>Jagamine</strong>. Kui näed tahvlit, kuid ei saa seadeid muuta, vali <strong>Seadista</strong> → <strong>Jagamine</strong>.",
+      "Vali <strong>Jaga oma esimese meeskonnaga</strong> või <strong>Jaga tahvlit</strong>, kui tahvel on juba jagatud.",
+      "Jaotises <strong>Meeskond</strong> vali meeskond. Loendis on teised meeskonnad, kuhu kuuled, sealhulgas meeskonnad teistes organisatsioonides.",
+      "Jaotises <strong>Juurdepääs</strong> vali, mida see meeskond võib teha.",
+      "Vali <strong>Jaga tahvlit</strong>. Meeskond ilmub jaotisse <strong>Meeskonnad, kellel on juurdepääs</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Võib vaadata",
+        "meaning": "Lugeda tahvlit, selle pileteid ja nende kommentaare."
+      },
+      {
+        "term": "Võib vaadata ja kommenteerida",
+        "meaning": "Lisaks lisada kommentaare piletitele."
+      },
+      {
+        "term": "Võib luua ja muuta oma pileteid",
+        "meaning": "Lisaks luua pileteid, mis määratakse nende loojale, ja muuta nende piletite pealkirja, kirjeldust, veergu ja prioriteeti, mis on neile määratud. Teistel piletitel, sealhulgas sellel, mis on ümber määratud või määramata, saavad nad vaadata ja kommenteerida."
+      },
+      {
+        "term": "Võib muuta",
+        "meaning": "Lisaks luua pileteid ja muuta mis tahes piletit, mida saab jagatud tahvlilt muuta, pealkirja, kirjeldust, veergu ja prioriteeti."
+      }
+    ],
+    "after": [
+      "Juurdepääsu muutmiseks või lõpetamiseks vali meeskonna kõrvalt <strong>Muuda juurdepääsu</strong>, vali teine tase või <strong>Ei ole juurdepääsu</strong> ja vali <strong>Salvesta</strong>.",
+      "Jagamist saab muuta ainult meeskond, kellele tahvel kuulub, ja sul peab olema selles täisliikmelisus, mitte külalisstaatus. Iga, kes saab projekti avada, võib anda <strong>Võib vaadata</strong>. Ülejäänud kolm taset nõuavad õigust muuta projekti tahvleid."
+    ]
+  },
+  "sharedBoard": {
+    "title": "Ava sinu meeskonnaga jagatud tahvel",
+    "steps": [
+      "Lülitu meeskonda, kellega tahvel jagati, ja vali <strong>Projektid</strong> → <strong>Browse all projects</strong>.",
+      "Jaotises <strong>Selle meeskonnaga jagatud tahvlid</strong> vali tahvel. Jaotis ilmub ainult siis, kui midagi on jagatud.",
+      "Vaata tahvli nime kõrval olevat silti, mis on sinu juurdepääsutase. Väike pilt näitab meeskonda, kust tahvel tuli.",
+      "Piletit lugemiseks vali see. Õige juurdepääsu korral saad kommenteerida, seda muuta või valida <strong>Uus ülesanne</strong>."
+    ],
+    "after": [
+      "Jagatud tahvel kuvatakse loendina, sealhulgas arhiveeritud piletid. Pilet näitab pealkirja, kirjeldust, veergu, prioriteeti ja kommentaare. Vastutajaid, silte, tüüpe, manuseid ja seotud dokumente ei näidata.",
+      "Mõnda piletit saab ainult lugeda: arhiveeritud, millele ei saa ka kommentaare lisada, GitHubi, Jira, Linearisse või Trellosse seotud pileteid ja pileteid, millel on olnud kinnitus või töövoo samm. Piletit, mis vajab <live>live-kontrolli</live>, ei saa liigutada valmis olekusse enne, kui kontroll läbib.",
+      "Projekt ise jääb sinu meeskonnale suletuks. Sinu meeskonna külalised jagatud tahvleid ei saa."
+    ]
+  },
+  "clientTicket": {
+    "title": "Pilet kliendivestlusest",
+    "text": [
+      "Pilet, mis tehti vestlusest kliendiga, ütleb <strong>Loodud kliendivestlusest</strong>. Selle kõrval olev <strong>Ava vestlus</strong> viib sind sinna, kui sul on lubatud seda vestlust lugeda."
+    ],
+    "after": [
+      "Selle tegemiseks vaata <clients>Muuda vestlus piletiks</clients>."
+    ]
+  },
+  "phone": {
+    "title": "Tahvlid ja projektid telefonis",
+    "text": [
+      "iPhone’i ja Androidi rakendustel on projektide ja tahvlite jaoks oma ekraanid."
+    ],
+    "items": [
+      "Projekti valimine jaotises <strong>Projektid</strong> avab selle tahvli telefonis ja selle <strong>Ülevaate</strong> tahvelarvutis. Ülaosas olevad sakid liiguvad projekti jaotiste vahel, sealhulgas <strong>Ülevaade</strong>, <strong>Tahvlid</strong>, <strong>Dokumendid</strong>, <strong>Töölauad</strong> ja <strong>Seaded</strong>.",
+      "Kui projektil on mitu tahvlit, on nende nimed piletite kohal. Kaardi- ja reavaates vali <strong>All</strong> või nende all olev veeru nimi, et loend sellele veerule piirata.",
+      "Pluss-nupp lisab pileti. Tahvli ülaosas saad seda filtreerida, avada <strong>Tahvli seaded…</strong> ja avada menüü ühendatud allikate sünkroonimiseks, lõpetatud piletite arhiveerimiseks, projekti liikmete vaatamiseks ja <strong>New board…</strong>. Milline kirjed ilmuvad, sõltub tahvlist ja sinu juurdepääsust.",
+      "Pilet avaneb lehena. Pärast pealkirja või kirjelduse muutmist vali <strong>Salvesta</strong>.",
+      "Tahvli seadetel on samad sakid mis veebis. Projekti seaded pakuvad <strong>Üldine</strong>, <strong>Inimesed</strong>, <strong>Tahvlid</strong>, <strong>Väljad</strong>, <strong>Arvutid</strong> ja <strong>Live-kontroll</strong>.",
+      "Sinu meeskonnaga jagatud tahvlid on loetletud ekraanil <strong>Kõik projektid</strong> jaotises <strong>Selle meeskonnaga jagatud tahvlid</strong>."
+    ]
   }
 }

@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Ce veți face",
+    "text": [
+      "Veți lăsa agentul unei cafenele să scrie un e-mail către un client, iar e-mailul pleacă numai după ce confirmați. Veți aproba unul, veți refuza altul și veți găsi ambele decizii. Nessie întreabă înainte de fiecare e-mail pe care un agent îl scrie de la propria adresă. Dumneavoastră activați această posibilitate și nu există o setare separată de aprobare."
+    ],
+    "items": [
+      "Să aveți un agent creat de dumneavoastră. Acest tutorial folosește Menu writer din <firstAgent>Creați primul agent</firstAgent>.",
+      "E-mailul trebuie configurat pe Nessie. Dacă nu este, <email>setările de e-mail</email> ale agentului spun <strong>E-mailul nu este disponibil încă aici.</strong>",
+      "Să fiți proprietar sau administrator al organizației, ca să citiți jurnalul de audit din ultimul pas. Vedeți <roles>nivelurile de acces</roles>.",
+      "Să aveți o adresă de e-mail proprie, care să ia locul clientului."
+    ]
+  },
+  "allow": {
+    "title": "1. Lăsați agentul să scrie e-mailuri",
+    "steps": [
+      "Deschideți <strong>Admin</strong>, apoi <strong>Agenți</strong>, alegeți <strong>Partajate</strong> și selectați Menu writer. Alegeți <strong>Avansat</strong>, apoi <strong>Acces</strong>, și mergeți la <strong>E-mail</strong>. Vedeți adresa de e-mail a agentului.",
+      "Activați <strong>Primește e-mail</strong>. Acum, persoanele din echipă pot scrie agentului, iar următorul comutator devine disponibil.",
+      "Activați <strong>Poate scrie e-mailuri pentru ca dumneavoastră să le trimiteți</strong>. Sub el citiți <strong>Dumneavoastră apăsați Trimite la fiecare.</strong>"
+    ]
+  },
+  "approve": {
+    "title": "2. Cereți un e-mail și aprobați-l",
+    "steps": [
+      "În partea de sus a paginii agentului, apăsați <strong>Deschide conversația</strong>. Trimiteți următorul text, punând adresa dumneavoastră în locul lui [your address]: „Trimite un e-mail la [your address] cu subiectul Comanda dumneavoastră de catering. Spune că livrăm 20 de prânzuri vineri la ora 12:00 și semnează din partea cafenelei.”",
+      "Așteptați cardul cu titlul <strong>E-mail de trimis</strong>. Citiți cui merge, subiectul și mesajul. Nu s-a trimis încă nimic.",
+      "Apăsați <strong>Trimite e-mail</strong>. Cardul se închide, Menu writer își continuă lucrul, iar e-mailul ajunge la adresa dumneavoastră."
+    ],
+    "after": [
+      "Un card la care nu răspunde nimeni expiră după 30 de minute, iar în acest caz nu se trimite nimic."
+    ]
+  },
+  "decline": {
+    "title": "3. Refuzați unul",
+    "steps": [
+      "În aceeași conversație, trimiteți: „Trimite din nou un e-mail la aceeași adresă ca să spui că livrarea este de acum gratuită.” Apare un nou card <strong>E-mail de trimis</strong>.",
+      "Apăsați <strong>Anulează</strong>. Cardul se închide, iar e-mailul nu se trimite. Ca să obțineți alt mesaj, spuneți lui Menu writer ce să schimbe."
+    ]
+  },
+  "history": {
+    "title": "4. Găsiți deciziile dumneavoastră",
+    "text": [
+      "Cardul nu rămâne în conversație după ce răspundeți. Jurnalul de audit păstrează înregistrarea."
+    ],
+    "steps": [
+      "Deschideți <strong>Admin</strong>, apoi <strong>Securitate</strong>, apoi <strong>Jurnal de audit</strong>. Pentru asta este nevoie de un proprietar sau administrator al organizației.",
+      "Găsiți intrările <strong>Aprobare acordată</strong> și <strong>Aprobare refuzată</strong>. Puteți restrânge lista cu <strong>Ce</strong>. Apăsați o intrare ca să vedeți cine a decis și când."
+    ]
+  },
+  "check": {
+    "title": "Verificați că a funcționat",
+    "text": [
+      "Ați terminat când primul e-mail se află în căsuța dumneavoastră, al doilea nu sosește niciodată, iar jurnalul de audit arată ambele decizii. Dacă nu apare niciun card, verificați acestea."
+    ],
+    "items": [
+      "Agentul spune că nu poate trimite e-mail. Verificați că <strong>Primește e-mail</strong> și <strong>Poate scrie e-mailuri pentru ca dumneavoastră să le trimiteți</strong> sunt ambele activate. Vedeți <email>adresa sa de e-mail</email>.",
+      "Nu dumneavoastră ați creat agentul. Cardul trebuie să-l aprobe proprietarul agentului. Vedeți <ownership>cine poate schimba un agent</ownership>."
+    ]
+  },
+  "next": {
+    "title": "Ce urmează",
+    "items": [
+      "<cards>Răspundeți la ce cere un agent</cards>, inclusiv la celelalte tipuri de carduri.",
+      "<audit>Căutați în jurnalul de audit</audit>.",
+      "<customer>Răspundeți clienților dintr-o singură căsuță</customer>."
+    ]
+  }
+}

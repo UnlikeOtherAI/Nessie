@@ -1,0 +1,180 @@
+{
+  "purpose": {
+    "title": "Cad is DeepTest ann",
+    "text": [
+      "Déanann DeepTest athbhreithniú ar an gcód i stór le haghaidh laigí slándála, agus taispeánann sé an cód taobh thiar de gach ceann acu. Nascann tú stór, léann samhlacha AI DeepTest é, agus dúshlánaíonn athbhreithnitheoir AI eile, neamhspleách, na torthaí tromchúiseacha sula bhfeiceann tusa iad. Ní athraíonn DeepTest do chód riamh."
+    ]
+  },
+  "where": {
+    "title": "Cá bhfaighear é",
+    "items": [
+      "Roghnaigh <strong>Dev</strong>, ansin <strong>DeepTest</strong>.",
+      "Liostaítear tionscadail slándála sa roghchlár <strong>Tionscadail</strong> freisin, marcáilte le triantán rabhaidh. Ciallaíonn glas go bhfuil do aitheantas gan fíorú fós.",
+      "Ar iPhone agus Android, tá DeepTest faoi <strong>Tuilleadh</strong>, ansin <strong>Dev</strong>."
+    ]
+  },
+  "before": {
+    "title": "Sula dtosaíonn tú",
+    "text": [
+      "Is contúirteach liosta na laigí i do bhogearraí má thagann sé i lámha mícheart. Mar sin seiceálann DeepTest cé a úsáideann é, agus aontaíonn d’eagraíocht cad is féidir é a úsáid air. Caithfidh tú a bheith sínithe isteach le UnlikeOtherAI Authenticator, agus ní mór DeepTest a shocrú ar fhreastalaí Nessie.",
+      "Go dtí go mbeidh rochtain agat, tairgeann an leathanach <strong>Oscail an tuarascáil sampla</strong>: athbhreithniú críochnaithe ar sheirbhís íocaíochtaí fhíorchosúil le seacht dtorthaí, ionas gur féidir leat a fheiceáil cad a bhíonn i gceann athbhreithnithe."
+    ],
+    "steps": [
+      "Roghnaigh <strong>Fíoraigh le Stripe</strong> agus tabhair do Stripe grianghraf de do phas, de do cheadúnas tiomána nó de do chárta aitheantais, agus féinphictiúr. Déanann tú é seo uair amháin. Deir an leathanach go bhfuil Stripe ag seiceáil do cháipéisí agus go nuashonraítear é féin nuair a bhíonn an seiceáil críochnaithe.",
+      "Mura n-éiríonn leis an seiceáil, deir an leathanach cén fáth (níor léadh an grianghraf, níor mheaitseáil an féinphictiúr, tá an cáipéis imithe in éag, nó dúnadh an seiceáil sula raibh sí críochnaithe). Roghnaigh <strong>Bain triail eile as le Stripe</strong>.",
+      "Roghnaigh <strong>Léigh agus sínigh</strong> chun an comhaontú a oscailt. Síníonn duine amháin a bhfuil an t-údarás chuige, thar ceann na heagraíochta uile, uair amháin. Deir sé go n-úsáidfidh an eagraíocht DeepTest ar bhogearraí amháin atá léi nó a bhfuil cead scríofa aici le tástáil.",
+      "Clóscríobh <strong>Do ról ag</strong> d’eagraíocht, marcáil an dá bhosca, agus brúigh an cnaipe <strong>Sínigh do</strong>, a chríochnaíonn le hainm d’eagraíochta.",
+      "Má ba cheart go sínfeadh duine eile, roghnaigh <strong>Iarr ar dhuine eile sínithe</strong>, roghnaigh an duine agus roghnaigh <strong>Seol iarratas</strong>. Seolann Nessie teachtaireacht chucu le nasc. Fíoraíonn siad a n-aitheantas, ansin léann siad agus síníonn siad."
+    ],
+    "after": [
+      "Osclaíonn <strong>Léigh an comhaontú</strong> é am ar bith. Nuair a bheidh d’aitheantas fíoraithe agus an comhaontú sínithe, is féidir leat tionscadal slándála a thosú."
+    ]
+  },
+  "create": {
+    "title": "Cruthaigh tionscadal slándála",
+    "text": [
+      "Déanann gach tionscadal slándála athbhreithniú ar stór amháin. Tá ceithre chéim i gcruthú tionscadail: stór, cead, daoine agus réidh."
+    ],
+    "steps": [
+      "Roghnaigh <strong>Tionscadal nua</strong>. Osclaíonn fuinneog an tionscadail nua ar <strong>Cá bhfuil an cód?</strong>",
+      "Fan <strong>Freastalaí Git eile</strong> roghnaithe. Oibríonn sé le haon stór is féidir leat a bhaint amach le seoladh agus comhartha, lena n-áirítear stórais ar GitHub agus GitLab. Deir na roghanna GitHub agus GitLab nach bhfuil cuntas nasctha.",
+      "Cuir isteach an <strong>Seoladh an stóir</strong> (an seoladh a chlónálfá ó), <strong>Comhartha rochtana léite amháin</strong> a ligeann duit an stór sin amháin a léamh, agus an <strong>Brainse</strong>. Roghnaigh <strong>Lean ar aghaidh</strong>.",
+      "Marcáil an ráiteas go bhfuil an stór ag d’eagraíocht, nó go bhfuil cead scríofa aici ó úinéir an stóir chun é a thástáil. Taifeadtar d’ainm fíoraithe agus an dáta leis. Roghnaigh <strong>Lean ar aghaidh</strong>.",
+      "Tabhair <strong>Ainm an tionscadail</strong> don tionscadal, cuir leis na <strong>Daoine a fhéadfaidh é a oscailt</strong> agus roghnaigh <strong>Cruthaigh tionscadal</strong>.",
+      "Roghnaigh <strong>Oscail an tionscadal</strong>."
+    ],
+    "after": [
+      "Déanann cruthú an tionscadail iarracht a chéad athbhreithniú a thosú freisin. Mura deir an tionscadal fós <strong>Níor athbhreithníodh fós</strong>, roghnaigh <strong>Tosaigh athbhreithniú</strong>."
+    ]
+  },
+  "review": {
+    "title": "Lean athbhreithniú",
+    "steps": [
+      "Oscail an tionscadal. Insíonn an stádas ag barr an scáileáin cá bhfuil an t-athbhreithniú.",
+      "Agus athbhreithniú ar siúl, féach ar <strong>Seiceálacha críochnaithe</strong> chun a fheiceáil cé chomh fada is atá sé. Taispeántar torthaí thíos de réir mar a dheimhníonn DeepTest iad.",
+      "Fág an leathanach más mian leat. Leanann an t-athbhreithniú ar aghaidh ag rith, agus is féidir le hathbhreithniú ar stór mór uaireanta an chloig a thógáil.",
+      "Nuair a bheidh athbhreithniú críochnaithe, roghnaigh <strong>Athbhreithnigh arís</strong> chun ceann eile a rith. Roghnaigh <strong>Léirmheasanna</strong> chun gach athbhreithniú ar an stór a fheiceáil, cathain a thosaigh sé, a thorthaí agus cé mhéad torthaí a bhí aige."
+    ],
+    "after": [
+      "Tá cluaisín <strong>Tionscadail</strong> ar leathanach baile DeepTest a liostaíonn gach tionscadal slándála lena athbhreithniú is déanaí, cé mhéad den stór a seiceáladh agus na torthaí oscailte."
+    ]
+  },
+  "findings": {
+    "title": "Léigh na torthaí",
+    "steps": [
+      "Oscail an tionscadal agus roghnaigh <strong>Torthaí</strong>. Tá tromchúisí, an toradh, cé chomh cinnte is atá DeepTest agus a ticéad ag gach líne.",
+      "Roghnaigh toradh. Tosaíonn an leathanach leis an rud atá mícheart, ansin <strong>Cá</strong>, <strong>Fuarthas</strong> agus <strong>Riail briste</strong>.",
+      "Léigh <strong>Cad a fuair DeepTest</strong> agus <strong>Fianaise</strong>, an cód a bhfuil an toradh bunaithe air. Insíonn sé an mheaitseálann an cód an tiomantas athbhreithnithe nó nach bhféadfaí é a chur i gcomparáid leis.",
+      "Léigh <strong>Cén fáth a bhfuil sé tábhachtach</strong> agus <strong>Conas é a shocrú</strong>.",
+      "Seiceáil <strong>Dara tuairim</strong>. Ní sheoltar torthaí faoi Ard chuig dara athbhreithnitheoir."
+    ],
+    "terms": [
+      {
+        "term": "Criticiúil",
+        "meaning": "Is féidir le duine ar bith é a úsáid anois chun teacht ar shonraí nó ar airgead."
+      },
+      {
+        "term": "Ard",
+        "meaning": "Laige thromchúiseach a theastaíonn rochtain nó scil áirithe chun í a úsáid."
+      },
+      {
+        "term": "Meán",
+        "meaning": "Dochar teoranta, nó deacair teacht air."
+      },
+      {
+        "term": "Íseal",
+        "meaning": "Laghdaíonn sé cosaint gan bealach isteach a oscailt."
+      },
+      {
+        "term": "Deimhnithe",
+        "meaning": "Cruthaíonn an cód é. Maidir le torthaí Criticiúil agus Ard, d’aontaigh athbhreithnitheoir eile leis freisin."
+      },
+      {
+        "term": "Is dócha",
+        "meaning": "Tugann an cód le fios é, ach ní fhéadfaí céim amháin a chruthú ón gcód amháin."
+      },
+      {
+        "term": "Teastaíonn d’athbhreithniú",
+        "meaning": "Níor fhéad DeepTest cinneadh a dhéanamh. Ba cheart do dhuine a bhfuil eolas aige ar an gcóras an cás a scrúdú."
+      }
+    ]
+  },
+  "tickets": {
+    "title": "Athraigh toradh ina ticéad",
+    "text": [
+      "Ní thiontaíonn toradh ina ticéad go dtí go n-iarrann duine ticéad air."
+    ],
+    "steps": [
+      "Oscail an toradh.",
+      "Roghnaigh <strong>Ticéad</strong> sa cheanntásc. Cruthaíonn Nessie ticéad ar bhord an tionscadail slándála agus osclaíonn sé an bord ag an ticéad sin.",
+      "Ina dhiaidh sin, roghnaigh <strong>Oscail ticéad</strong> ar an toradh céanna chun filleadh air."
+    ],
+    "after": [
+      "Taispeánann colún an tickéid <strong>Le déanamh</strong>, <strong>Ar siúl</strong> nó <strong>Socraithe, gan athseiceáil</strong>."
+    ]
+  },
+  "coverage": {
+    "title": "Féach cad a seiceáladh",
+    "steps": [
+      "Oscail an tionscadal agus roghnaigh <strong>Cad a seiceáladh</strong>.",
+      "Léigh <strong>Comhaid</strong>. Is comhaid foinse iad <strong>Seiceáilte</strong> a bhfuil gach riail curtha i bhfeidhm orthu, clúdaíonn <strong>Léite le haghaidh comhthéacs</strong> cumraíocht, doiciméadacht agus tástálacha, agus clúdaíonn <strong>Fágtha amach</strong> spleáchais, cód gineadh, íomhánna agus comhaid eile nach bhfuil aon rud le hathbhreithniú iontu.",
+      "Léigh <strong>Rialacha</strong>. Do gach riail taispeánann sé na háiteanna a seiceáladh, a ritheadh, a theip orthu agus nach raibh cinneadh déanta orthu.",
+      "Léigh <strong>Cad nach féidir leis an athbhreithniú seo a insint duit</strong> sula nglacann tú le toradh glan mar chruthúnas."
+    ]
+  },
+  "people": {
+    "title": "Roghnaigh cé a fhéadfaidh tionscadal a oscailt",
+    "steps": [
+      "Oscail an tionscadal agus brúigh an cnaipe <strong>Baill</strong>, a thaispeánann cé mhéad atá ann.",
+      "Chun duine a chur leis, faigh iad faoi <strong>Daoine a fhéadfaidh é a oscailt</strong> agus roghnaigh <strong>Cuir leis an tionscadal</strong>.",
+      "Chun duine a bhaint, roghnaigh <strong>Bain as an tionscadal</strong> in aice lena ainm. Ní mór do thionscadal duine amháin ar a laghad a choinneáil."
+    ],
+    "after": [
+      "Fíoraíonn gach duine a cuireadh leis a aitheantas sula n-oscailtear an tionscadal dóibh. Feiceann duine a cuireadh le tionscadal agus nach bhfuil fíoraithe leathanach amháin a iarrann orthu a n-aitheantas a fhíorú.",
+      "Léiríonn an cluaisín <strong>Rochtain</strong> ar leathanach baile DeepTest an comhaontú sínithe, do aitheantas féin agus gach duine i dtionscadal slándála, agus an bhfuil siad fíoraithe."
+    ]
+  },
+  "words": {
+    "title": "Cad atá i gciall na bhfocal",
+    "terms": [
+      {
+        "term": "Níor athbhreithníodh fós",
+        "meaning": "Níor rith aon athbhreithniú ar stór an tionscadail seo."
+      },
+      {
+        "term": "Ag ullmhú",
+        "meaning": "Tá DeepTest ag tarraingt an stóir agus ag obair amach cad is gá a sheiceáil."
+      },
+      {
+        "term": "Ag athbhreithniú",
+        "meaning": "Tá athbhreithniú ar siúl."
+      },
+      {
+        "term": "Críochnaithe",
+        "meaning": "Tá an t-athbhreithniú is déanaí críochnaithe."
+      },
+      {
+        "term": "Teastaíonn uait",
+        "meaning": "Stop an t-athbhreithniú agus teastaíonn rud éigin uait, mar shampla rochtain nua ar an stór."
+      },
+      {
+        "term": "Stoptha",
+        "meaning": "Stopadh an t-athbhreithniú."
+      },
+      {
+        "term": "Theip air",
+        "meaning": "Níor críochnaigh an t-athbhreithniú."
+      }
+    ]
+  },
+  "good": {
+    "title": "Go maith le fios",
+    "items": [
+      "Ní léann DeepTest an stór ach amháin. Ní bhrúann sé, ní oscaileann sé iarratais tarraingthe ná ní athraíonn sé socruithe riamh. Seoltar an cód a léann sé chuig na soláthraithe AI atá ainmnithe sa chomhaontú, agus ní sheolann sé aon rud chuig do fhreastalaithe mura sínítear údarú tástála ar leith ag d’eagraíocht.",
+      "Stórálann Nessie an comhartha rochtana criptithe agus úsáidtear é amháin chun an cód a fháil le haghaidh athbhreithnithe.",
+      "Ní fheiceann ach baill tionscadail slándála a thorthaí, agus caithfidh gach duine acu a bheith fíoraithe. Ní fheiceann riarthóirí foirne agus eagraíochta lasmuigh den tionscadal iad. Ní bhíonn torthaí le feiceáil riamh i gcuardach, i <strong>Cainéil</strong> ná i dtionscadail eile.",
+      "Coinníonn Stripe na grianghraif ón seiceáil aitheantais. Insítear do Nessie an toradh amháin: d’ainm fíoraithe agus an dáta.",
+      "Baineann tionscadail slándála leis an bhfoireann roghnaithe. Baineann d’aitheantas fíoraithe agus an comhaontú sínithe leis an eagraíocht ar fad."
+    ]
+  }
+}

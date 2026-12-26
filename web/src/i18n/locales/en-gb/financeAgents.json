@@ -1,0 +1,150 @@
+{
+  "purpose": {
+    "title": "What agents and connected programs can do with Finance",
+    "text": [
+      "Agents in Nessie can prepare financial work from your mail, files and accounting system. A program you connect, such as Claude or ChatGPT, can read your Finance records and prepare changes. Anything that commits money records waits for a person, unless you gave a program permission to decide approvals for you."
+    ]
+  },
+  "where": {
+    "title": "Where to find it",
+    "items": [
+      "Requests to approve sit on the Finance page of the record they would change: see <approvals>Review and approve a request</approvals>.",
+      "The <strong>CFO</strong> agent is in <strong>Admin</strong> › <strong>Agents</strong> › <strong>Built-in</strong>.",
+      "Xero is in <strong>Apps</strong> › <strong>Xero</strong>."
+    ]
+  },
+  "before": {
+    "title": "Before you start",
+    "text": [
+      "Accept the Finance terms and check your Finance access: see <finance>Finance: start here</finance>. An agent or program never gets more access than the person it acts for."
+    ]
+  },
+  "approvals": {
+    "title": "Review and approve a request",
+    "text": [
+      "When a connected program prepares a money entry, a sign-off or an issued document, nothing changes until a person approves it. The program usually gives you a link to the request."
+    ],
+    "items": [
+      "<strong>Cash book approvals</strong>: on <cash>Accounts, Transactions, the transaction, the receipt or the scheduled entry</cash>, and on <bank>bank reconciliation</bank> for statement and match requests.",
+      "<strong>Payable approvals</strong>: on the <suppliers>supplier or bill</suppliers>.",
+      "<strong>Ledger approvals</strong>: on the <ledger>General ledger</ledger>.",
+      "Invoices, credit notes, evidence, the emailing of a PDF, payments received, allocations, refunds, disputes, the issuer and number series: on the <invoicing>page of that draft, document, payment or issuer setup</invoicing>.",
+      "Xero books ownership: under <strong>Ownership requests</strong> in <strong>Apps</strong> › <strong>Xero</strong> › <strong>Overview</strong>."
+    ],
+    "after": [
+      "Open the request and check the amounts, accounts, dates, supplier or client and files it shows. Choose <strong>Approve</strong> to carry it out, or <strong>Decline</strong>. The request then reads <strong>Approved</strong> or <strong>Rejected</strong>; one that was withdrawn or left too long reads <strong>Cancelled</strong> or <strong>Expired</strong>.",
+      "Approving needs the same Finance permission as doing the action yourself. Approving a transfer updates the cash book only and sends no money."
+    ]
+  },
+  "connectXero": {
+    "title": "Connect Xero",
+    "text": [
+      "Xero is optional: Finance in Nessie works without it. Connect it when you want an agent to work in your Xero books."
+    ],
+    "steps": [
+      "Open <strong>Apps</strong> › <strong>Xero</strong> and choose <strong>Connect</strong>.",
+      "Sign in to Xero yourself and choose the organisation.",
+      "Open the agent that should use Xero and, on its <strong>Tools</strong> tab, allow the Xero tools it needs."
+    ],
+    "after": [
+      "The Xero tools read the organisation, chart of accounts, tax rates, contacts and supplier bills. They can create contacts, create and edit draft supplier bills, and attach a file of up to 10 MB to a bill. These tools do not approve or pay bills. On a shared connection each person signs in with their own Xero account."
+    ]
+  },
+  "books": {
+    "title": "Say which team owns the Xero books",
+    "text": [
+      "An ownership declaration reserves a Xero organisation’s sales records for one Nessie team. It does not let anyone read or change those records, and agents do not need it to use the Xero tools. You need Finance books View and Admin permission for the team; if you do not have them, the page offers <strong>Access rules</strong>."
+    ],
+    "steps": [
+      "Open <strong>Apps</strong> › <strong>Xero</strong> › <strong>Overview</strong> and, under <strong>Books ownership</strong>, choose the <strong>Connection</strong>.",
+      "Choose <strong>Review ownership</strong> and check the team, the Xero books and the connection.",
+      "Tick <strong>I confirm that all relevant sales records in these Xero books belong to this Nessie team.</strong> Choose <strong>Save declaration</strong>, then <strong>Confirm ownership</strong>."
+    ],
+    "after": [
+      "Only one Nessie team on an installation can hold the same Xero books. <strong>Retire declaration</strong> ends it; the history is kept."
+    ]
+  },
+  "cfo": {
+    "title": "Put the CFO agent to work",
+    "text": [
+      "<strong>CFO</strong> is a built-in agent for bookkeeping. It rebuilds and keeps a company’s books from real records such as mail, shop order histories and the accounting system you connect. It is not an accountant or tax adviser."
+    ],
+    "steps": [
+      "Open <strong>Admin</strong> › <strong>Agents</strong> › <strong>Built-in</strong>, choose <strong>CFO</strong> and <strong>Open conversation</strong>.",
+      "Say which company, period, accounting system and countries the work covers.",
+      "Answer whether you want drafts only, which prepares records for you to review, or full record preparation, which also carries out the accounting steps you agree.",
+      "Answer its questions as they come. It writes your decisions into a rulebook so it does not ask twice, and keeps a register of each purchase."
+    ],
+    "after": [
+      "CFO looks up the current rules for your country before it starts and notes its sources. It has a second agent recalculate its figures before it uses them. Before any payment it shows you the payee, amount, currency, account and purpose and waits for your answer; this is an instruction it follows, not a lock in the software, so check what it has access to. It does not sign in as you, and it does not file tax returns: you or your accountant do that.",
+      "To give it standing rules, publish a document called <strong>finance.md</strong> in a Documents space your team can see. A <strong>finance.md</strong> in a project overrides the team one. Keep it short: only the start of a long one is loaded."
+    ]
+  },
+  "files": {
+    "title": "Ask an agent about your Finance figures",
+    "text": [
+      "Agents in Nessie, CFO included, cannot read or change the records on the Finance pages. Give them a file."
+    ],
+    "steps": [
+      "Open <strong>Finance</strong> › <strong>Reports</strong>, choose the period and <strong>Apply period</strong>.",
+      "Under <strong>Accountant export</strong>, choose <strong>Freeze export</strong>, then download the <strong>CSV</strong>.",
+      "Attach the file in a private conversation with the agent and ask your question, for example which bills are overdue or for a summary by supplier."
+    ],
+    "after": [
+      "The export covers the period you chose and lists any sections it left out, so say which period you mean. Anyone who can read the conversation can open the file."
+    ]
+  },
+  "programs": {
+    "title": "Use Finance from a connected program",
+    "text": [
+      "Connect Claude, ChatGPT or another program as described in <connect>Connect an app to Nessie</connect>. It works in one team at a time, as you."
+    ],
+    "terms": [
+      {
+        "term": "Read Finance",
+        "meaning": "The program can read the cash book, receipts, bank statements, reports, invoice drafts, invoices, credit notes and payments that your permissions allow. Client details also need <strong>Read Clients</strong>."
+      },
+      {
+        "term": "Prepare Finance records",
+        "meaning": "It can save receipts, suppliers, categories, scheduled entries, matches, report settings, exports and invoice drafts, and prepare requests for you to approve."
+      },
+      {
+        "term": "Decide approvals for you",
+        "meaning": "It can approve or decline requests in your name, Finance requests included. Leave this off if you want every money record to be approved by you."
+      }
+    ],
+    "after": [
+      "With Read Finance and Prepare Finance records only, these stay with a person: recording money, posting or voiding a receipt, signing off a statement, supplier bills and their payments, ledger entries and period close, and issuing and emailing invoices. The program opens a request for them.",
+      "A browser assistant on a Finance page can see only the page’s title and the Finance navigation, not your records."
+    ]
+  },
+  "words": {
+    "title": "What the words mean",
+    "terms": [
+      {
+        "term": "Pending",
+        "meaning": "Waiting for a person’s decision."
+      },
+      {
+        "term": "Approved",
+        "meaning": "A person agreed and the change was made."
+      },
+      {
+        "term": "Rejected",
+        "meaning": "The request was declined; nothing changed."
+      },
+      {
+        "term": "Expired",
+        "meaning": "Nobody decided in time."
+      }
+    ]
+  },
+  "good": {
+    "title": "Good to know",
+    "items": [
+      "Finance records belong to the selected team, and no request crosses to another team.",
+      "Nessie does not move money. Recording a payment or approving a transfer only changes the books.",
+      "Check figures an agent produces before you rely on them or send them on."
+    ]
+  }
+}

@@ -1,0 +1,257 @@
+{
+  "purpose": {
+    "title": "Wofür es da ist",
+    "text": [
+      "Ein Kanal ist ein gemeinsamer Raum für ein Thema, eine Arbeit oder eine Gruppe von Personen. Eine Direktnachricht ist eine private Unterhaltung mit einer oder wenigen Personen. Agenten können an beiden teilnehmen, sodass die Antwort auf eine Frage dort bleibt, wo Ihr Team sie sehen kann.",
+      "Diese Seite behandelt den Teamchat. Die Arbeit mit einem Agenten hat <agentChat>eine eigene Anleitung</agentChat>."
+    ]
+  },
+  "where": {
+    "title": "So finden Sie ihn",
+    "text": [
+      "Öffnen Sie <strong>Kanäle</strong>. Das Menü daneben listet Ihre Räume unter <strong>Projekte</strong>, <strong>Gemeinsame Kanäle</strong> und <strong>Direktnachrichten</strong> auf. Räume, die Sie mit Stern markieren, stehen unter <strong>Mit Stern markiert</strong>, und der <strong>Posteingang</strong> enthält <strong>Threads</strong> und <strong>Ungelesene Nachrichten</strong>."
+    ],
+    "items": [
+      "Um einen Kanal anzulegen, drücken Sie <strong>Erstellen</strong> und wählen <strong>Kanal</strong>, oder drücken Sie neben <strong>Gemeinsame Kanäle</strong> auf <strong>Kanal erstellen</strong>.",
+      "Um einen Kanal in einem Projekt anzulegen, wählen Sie unter diesem Projekt <strong>Kanal zum Projekt hinzufügen</strong>.",
+      "Um jemandem zu schreiben, drücken Sie <strong>Erstellen</strong> und wählen <strong>Nachricht</strong>, oder drücken Sie neben <strong>Direktnachrichten</strong> auf <strong>Neuen Chat beginnen</strong>."
+    ]
+  },
+  "before": {
+    "title": "Bevor Sie beginnen",
+    "text": [
+      "Sie müssen beim Team angemeldet sein, in dem Sie sich unterhalten möchten. Kanäle gehören zu einem Team, daher ändert ein Teamwechsel die Liste.",
+      "<guests>Gäste</guests> sehen nur die Kanäle der Projekte, zu denen sie eingeladen wurden, und ihre eigenen Direktnachrichten. Ein Gast kann nur innerhalb eines seiner Projekte einen Kanal anlegen."
+    ]
+  },
+  "createChannel": {
+    "title": "Einen Kanal anlegen",
+    "steps": [
+      "Drücken Sie <strong>Erstellen</strong> und wählen Sie <strong>Kanal</strong>. Das Fenster <strong>Kanal erstellen</strong> öffnet sich.",
+      "Geben Sie einen <strong>Namen</strong> ein. Verwenden Sie Kleinbuchstaben, Ziffern und Bindestriche. Leerzeichen werden zu Bindestrichen.",
+      "Wählen Sie unter <strong>Sichtbarkeit</strong> <strong>Öffentlich</strong> oder <strong>Geschützt</strong>.",
+      "Drücken Sie <strong>Kanal erstellen</strong>. Der Kanal öffnet sich, und Sie sind sein erstes Mitglied."
+    ],
+    "items": [
+      "<strong>Öffentlich.</strong> Alle in Ihrem Team können den Kanal finden, lesen und ihm beitreten.",
+      "<strong>Geschützt.</strong> Personen außerhalb des Kanals können seinen Namen finden und um Beitritt bitten. Sie können seine Nachrichten nicht lesen, seine Beschreibung nicht sehen und nicht sehen, wer darin ist."
+    ],
+    "after": [
+      "Ein Kanalname kann unter den gemeinsamen Kanälen nur einmal verwendet werden und innerhalb jedes Projekts ebenfalls nur einmal. Jedes Team beginnt mit #general und #random."
+    ]
+  },
+  "join": {
+    "title": "Einem Kanal beitreten oder Zugriff anfragen",
+    "text": [
+      "Jeder öffentliche Kanal Ihres Teams ist unter <strong>Gemeinsame Kanäle</strong> oder in seinem Projekt aufgelistet, egal ob Sie ihm beigetreten sind. Sie können ihn zuerst lesen."
+    ],
+    "steps": [
+      "Öffnen Sie den öffentlichen Kanal.",
+      "Drücken Sie im Kopfbereich <strong>Beitreten</strong>. Jetzt können Sie im Kanal schreiben."
+    ],
+    "after": [
+      "Ein geschützter Kanal, dem Sie nicht angehören, zeigt ein Schloss. Öffnen Sie ihn und drücken Sie <strong>Zugriff anfragen</strong>. Jedes Mitglied dieses Kanals kann <strong>Zugriff gewähren</strong> drücken; die Anfrage und die Antwort werden in der Unterhaltung festgehalten. Ein Mitglied kann Sie auch direkt hinzufügen."
+    ]
+  },
+  "write": {
+    "title": "Nachrichten schreiben und darauf reagieren",
+    "steps": [
+      "Öffnen Sie den Kanal und tippen Sie in das Nachrichtenfeld.",
+      "Drücken Sie die Eingabetaste, um zu senden, oder drücken Sie <strong>Nachricht senden</strong>. Umschalt und Eingabetaste zusammen beginnen eine neue Zeile."
+    ],
+    "items": [
+      "<strong>Jemanden erwähnen.</strong> Tippen Sie @ und wählen Sie eine Person oder einen Agenten. Mit den Pfeiltasten nach oben und unten bewegen Sie sich durch die Liste, mit der Eingabetaste oder Tab wählen Sie aus, und mit Esc schließen Sie sie. Siehe <mention>was passiert, wenn sie nicht im Kanal sind</mention>.",
+      "<strong>Einen Kanal erwähnen.</strong> Tippen Sie # und wählen Sie einen Kanal.",
+      "<strong>Dateien anhängen.</strong> Drücken Sie <strong>Dateien anhängen</strong>, ziehen Sie Dateien in die Unterhaltung oder fügen Sie einen Screenshot ein.",
+      "<strong>Reagieren.</strong> Drücken Sie auf einer Nachricht <strong>Emoji-Reaktion hinzufügen</strong>. Drücken Sie eine Reaktion unter der Nachricht, um Ihre hinzuzufügen oder zurückzunehmen."
+    ],
+    "after": [
+      "Wenn ein Agent, den Sie erwähnen, nicht im Kanal ist, antwortet er erst, wenn er hinzugefügt wurde. Nessie bietet an, ihn hinzuzufügen und zu antworten."
+    ]
+  },
+  "change": {
+    "title": "Eine Nachricht bearbeiten oder löschen",
+    "text": [
+      "Zeigen Sie auf eine Nachricht, um ihre Aktionen zu sehen, oder öffnen Sie ihr Menü auf einem Touchscreen. Außerdem können Sie <strong>Nachricht kopieren</strong>, <strong>Link zur Nachricht kopieren</strong> und, wenn Sie Mitglied sind, <strong>Als ungelesen markieren</strong>."
+    ],
+    "steps": [
+      "Drücken Sie bei Ihrer eigenen Nachricht auf <strong>Nachricht bearbeiten</strong>.",
+      "Ändern Sie den Text und drücken Sie <strong>Speichern</strong>. Die Nachricht wird als bearbeitet markiert."
+    ],
+    "after": [
+      "Um Ihre eigene Nachricht zu entfernen, drücken Sie <strong>Nachricht löschen</strong> und bestätigen Sie mit <strong>Löschen</strong>. Das lässt sich nicht rückgängig machen, und die Unterhaltung zeigt, dass die Nachricht gelöscht wurde.",
+      "Ankündigungen, die eine Bestätigung verlangen, Antworten auf Agentenkarten und Recherchekarten lassen sich nicht bearbeiten. In einem schreibgeschützten Kanal können nur Personen, die Ankündigungen veröffentlichen dürfen, sie bearbeiten oder löschen."
+    ]
+  },
+  "threads": {
+    "title": "In einem Thread antworten",
+    "steps": [
+      "Drücken Sie bei einer Nachricht auf <strong>Im Thread antworten</strong>. Das Feld <strong>Thread</strong> öffnet sich.",
+      "Schreiben Sie Ihre Antwort. Damit sie auch im Kanal erscheint, setzen Sie das Häkchen bei <strong>Auch senden an</strong> und geben Sie den Kanalnamen an.",
+      "Senden Sie die Antwort. Eine Leiste unter der ersten Nachricht zeigt, wie viele Antworten es gibt und wann die letzte eingegangen ist."
+    ],
+    "items": [
+      "Sie folgen einem Thread, sobald Sie seine erste Nachricht geschrieben, darauf geantwortet haben oder darin erwähnt wurden.",
+      "Um Ihre Threads gemeinsam zu sehen, öffnen Sie den <strong>Posteingang</strong> und dann <strong>Threads</strong>. Sie können <strong>Nur ungelesene</strong> anzeigen, <strong>Alle als gelesen markieren</strong> oder <strong>Als gelesen markieren</strong> drücken und <strong>Thread öffnen</strong> drücken.",
+      "Threads gehen nur eine Ebene tief. Wird die erste Nachricht gelöscht, bleiben die Antworten, aber niemand kann weitere hinzufügen."
+    ]
+  },
+  "direct": {
+    "title": "Eine Direktnachricht senden",
+    "steps": [
+      "Drücken Sie <strong>Erstellen</strong> und wählen Sie <strong>Nachricht</strong>. Die Seite <strong>Neue Nachricht</strong> öffnet sich.",
+      "Suchen Sie bei <strong>An</strong> nach Personen oder Agenten und wählen Sie sie aus.",
+      "Schreiben Sie Ihre Nachricht und senden Sie sie. Die Unterhaltung erscheint unter <strong>Direktnachrichten</strong>."
+    ],
+    "items": [
+      "Wählen Sie eine Person für ein Gespräch unter vier Augen, mehrere Personen für eine Gruppe oder niemanden für eine Notiz an sich selbst.",
+      "Die Personen in einer Direktnachricht bleiben gleich. Um weitere Personen hinzuzuholen, legen Sie einen Kanal an.",
+      "Ein Inhaber oder Administrator der Organisation kann eine Unterhaltung starten, in der Agenten mit anderen Personen zusammenarbeiten. Jede Person kann einem gemeinsamen Agenten, den sie nutzen darf, oder ihrem eigenen Assistenten einzeln schreiben.",
+      "Unter <strong>Details</strong> einer Direktnachricht finden Sie <strong>Allgemein</strong>, <strong>Personen</strong> und <strong>Benachrichtigungen</strong>. Um ihr einen anderen Namen zu geben, siehe <agentChat>Arbeiten mit Agenten</agentChat>."
+    ]
+  },
+  "settings": {
+    "title": "Die Einstellungen eines Kanals ändern",
+    "text": [
+      "Drücken Sie im Kopfbereich des Kanals auf <strong>Details</strong>. Jedes Mitglied des Kanals kann seine Einstellungen ändern, ebenso ein Inhaber oder Administrator der Organisation. Alle anderen können sie lesen. Änderungen werden sofort gespeichert."
+    ],
+    "steps": [
+      "Öffnen Sie <strong>Details</strong> und bleiben Sie bei <strong>Allgemein</strong>.",
+      "Ändern Sie den <strong>Namen</strong>, das <strong>Thema</strong> oder die <strong>Beschreibung</strong> oder wählen Sie unter <strong>Wer kann es sehen</strong>, wer den Kanal sehen kann."
+    ],
+    "items": [
+      "<strong>Personen.</strong> Suchen Sie nach Mitgliedern, drücken Sie <strong>Personen hinzufügen</strong> oder <strong>Aus Kanal entfernen</strong>. Die Mitgliederzahl im Kopfbereich öffnet dieselbe Liste.",
+      "<strong>Agenten.</strong> Ein Inhaber oder Administrator der Organisation fügt Agenten hinzu und entfernt sie. Mitglieder können <strong>Meinen Assistenten hinzufügen</strong> verwenden. Ein privater Agent kann keinem gemeinsamen Kanal beitreten, und ein schreibgeschützter Kanal nimmt keine Agenten auf.",
+      "<strong>Benachrichtigungen.</strong> Mitglieder können <strong>Diese Unterhaltung stummschalten</strong> drücken. Ihre Geräte bleiben dann bei neuen Nachrichten still, und Erwähnungen von Ihnen erreichen trotzdem Ihre Benachrichtigungen. Siehe <mute>eine Unterhaltung stummschalten</mute>.",
+      "<strong>Webhooks.</strong> Lassen Sie ein anderes System in den Kanal schreiben. Siehe <webhooks>Kanal-Webhooks</webhooks>."
+    ],
+    "after": [
+      "Unter <strong>Archivieren oder löschen</strong> blendet <strong>Archiv</strong> den Kanal aus der Liste aus, und <strong>Wiederherstellen</strong> holt ihn zurück. Solange er archiviert ist, kann ein anderer Kanal den Namen übernehmen; dann lässt er sich unter diesem Namen nicht mehr wiederherstellen. <strong>Löschen</strong> entfernt den Kanal für alle darin und lässt sich nicht rückgängig machen."
+    ]
+  },
+  "announcements": {
+    "title": "Eine Ankündigung veröffentlichen, die Personen bestätigen müssen",
+    "text": [
+      "Ein Inhaber oder Administrator der Organisation oder ein Inhaber oder Administrator des Teams des Kanals richtet dies unter <strong>Details</strong>, <strong>Allgemein</strong>, <strong>Ankündigungen</strong> ein."
+    ],
+    "steps": [
+      "Machen Sie den Kanal <strong>Öffentlich</strong> und entfernen Sie alle Agenten, Trigger und Workflows, die ihn verwenden.",
+      "Schalten Sie <strong>Für Mitglieder schreibgeschützt</strong> ein. Dann können nur noch Administratoren der Organisation und des Teams posten, nachdem sie dem Kanal beigetreten sind.",
+      "Schreiben Sie die Ankündigung, setzen Sie das Häkchen bei <strong>Bestätigung erforderlich</strong> und senden Sie sie."
+    ],
+    "items": [
+      "<strong>Verbindliche Admin-Ankündigungen</strong> sendet für jeden Admin-Beitrag eine Benachrichtigung an jede aktive Person im Team oder in der Organisation des Kanals. Das Stummschalten des Kanals schaltet diese nicht ab, und der Kanal muss öffentlich bleiben.",
+      "Leser drücken <strong>Bestätigen</strong>. Bei einer Ankündigung, die eine Bestätigung verlangt, sind Antworten ausgeschaltet.",
+      "Der Verfasser und andere Ankündigungs-Admins drücken auf <strong>Bestätigungen anzeigen</strong>, um zu sehen, wer bestätigt hat, wer sie gesehen, aber nicht bestätigt hat, und wer sie noch nicht gesehen hat.",
+      "Der Admin, der sie veröffentlicht hat, kann <strong>Nicht bestätigte erinnern</strong> drücken."
+    ],
+    "after": [
+      "Die Liste der Personen, die um eine Bestätigung gebeten werden, wird beim Veröffentlichen festgelegt, und Sie selbst stehen nicht darauf. Bei einem gemeinsamen Kanal ist es die Organisation; bei einem Projektkanal ist es das Team. Sie müssen dem Kanal nicht beitreten."
+    ]
+  },
+  "respond": {
+    "title": "Antworten der Agents",
+    "text": [
+      "Ohne eigene Einstellungen funktioniert ein Kanal so: Ein Agent, den Sie namentlich erwähnen, antwortet immer. Eine Nachricht, die nur Personen erwähnt, bekommt keine Agentenantwort. Bei anderen Nachrichten entscheidet Nessie, ob ein Agent antworten, reagieren oder sich heraushalten soll. Von Agenten geschriebene Nachrichten lösen nie eine Antwort aus. In einem Kanal mit mehreren Personen antwortet der Agent in einem Thread unter Ihrer Nachricht.",
+      "Sie können das für einen Kanal ändern. Mitglieder des Kanals sowie Inhaber und Administratoren der Organisation können diese Einstellungen bearbeiten."
+    ],
+    "steps": [
+      "Öffnen Sie den Kanal und drücken Sie <strong>Details</strong>.",
+      "Wählen Sie <strong>Antworten der Agents</strong>.",
+      "Schalten Sie <strong>Jev für diesen Kanal verwenden</strong> ein. Jev hilft Agenten zu entscheiden, wann sie antworten, eine Nachricht bestätigen oder Folgearbeit erledigen.",
+      "Schreiben Sie das Wichtige unter <strong>Kanalleitlinien</strong>.",
+      "Legen Sie <strong>Mindestsicherheit (%)</strong> fest. Darunter ergreift Nessie keine automatische Aktion, obwohl ein angesprochener Agent trotzdem antworten kann."
+    ],
+    "items": [
+      "<strong>Bestätigungen.</strong> Wählen Sie eine <strong>Reaktion</strong> und beschreiben Sie unter <strong>Wann es passt</strong>, wann sie verwendet wird. <strong>Reaktion hinzufügen</strong> fügt eine weitere hinzu, bis zu 16.",
+      "<strong>Entscheidungen und Folgearbeit.</strong> Drücken Sie <strong>Entscheidung hinzufügen</strong>, bis zu 8. Geben Sie ihr einen <strong>Name der Entscheidung</strong>, schreiben Sie unter <strong>Was soll entschieden werden?</strong> die Frage und listen Sie 2 bis 16 Ergebnisse auf, jeweils mit einer Regel unter <strong>Wann dieses Ergebnis wählen</strong>.",
+      "Stellen Sie bei jedem Ergebnis <strong>Nächste Aktion</strong> auf <strong>Keine weitere Arbeit</strong> oder auf einen Agenten, und beschreiben Sie die <strong>Aufgabe für den Agent</strong>. Mindestens ein Ergebnis jeder Entscheidung muss nichts tun. Der Kanal braucht einen Agenten, bevor Sie einen beauftragen können."
+    ],
+    "after": [
+      "Einstellungen werden gespeichert, sobald Sie sie ändern. Schalten Sie Jev aus, bleiben Ihre Auswahlen für später erhalten. Folgearbeit läuft mit den Rechten der Person, die die Einstellungen zuletzt gespeichert hat; Genehmigungen gelten weiterhin, und die Arbeit stoppt, wenn diese Person den Zugriff verliert. Ihr persönlicher Assistent kann diese Einstellungen für Sie ebenfalls lesen und ändern."
+    ]
+  },
+  "automations": {
+    "title": "Die Automatisierungen in einem Kanal ansehen",
+    "steps": [
+      "Öffnen Sie den Kanal und drücken Sie <strong>Details</strong>.",
+      "Wählen Sie <strong>Automatisierungen</strong>. Jeder Workflow, der im Kanal installiert ist, wird mit seinem Status und seinem letzten Lauf aufgelistet."
+    ],
+    "items": [
+      "<strong>Jetzt starten</strong> startet einen Workflow, der <strong>Aktiv</strong> ist.",
+      "Inhaber und Administratoren der Organisation können <strong>Pausieren</strong> oder <strong>Fortsetzen</strong> drücken.",
+      "<strong>Offen</strong> zeigt den Workflow. Siehe <workflows>Workflows</workflows>, um einen zu erstellen."
+    ]
+  },
+  "search": {
+    "title": "Einen Kanal durchsuchen",
+    "steps": [
+      "Drücken Sie im Kopfbereich des Kanals <strong>Nachrichten suchen</strong>.",
+      "Tippen Sie in <strong>Nachrichten in diesem Kanal suchen</strong>. Jedes Ergebnis zeigt den Verfasser, die Uhrzeit und einen Ausschnitt der Nachricht.",
+      "Drücken Sie ein Ergebnis, um dorthin zu springen. Drücken Sie Esc, um die Suche zu schließen."
+    ]
+  },
+  "star": {
+    "title": "Einen Kanal griffbereit halten",
+    "steps": [
+      "Öffnen Sie den Kanal und drücken Sie im Kopfbereich <strong>Zu Favoriten hinzufügen</strong>. Er wandert im Menü zu <strong>Mit Stern markiert</strong>.",
+      "Um ihn wieder herauszunehmen, drücken Sie <strong>Aus Favoriten entfernen</strong>."
+    ],
+    "after": [
+      "Sterne gehören Ihnen und dem Team, in dem Sie sich befinden."
+    ]
+  },
+  "reminders": {
+    "title": "Die Erinnerungen zur Nachverfolgung eines Agenten prüfen",
+    "text": [
+      "Ein Agent kann planen, auf eine Unterhaltung zurückzukommen. Wenn eine Direktnachricht oder ein Kanal, dem Sie beigetreten sind, eine wartende Erinnerung hat, zeigt der Kopfbereich <strong>Erinnerungen zur Nachverfolgung</strong>."
+    ],
+    "steps": [
+      "Drücken Sie <strong>Erinnerungen zur Nachverfolgung</strong>. <strong>Details</strong> öffnet sich mit der Liste.",
+      "Lesen Sie die Notiz und den Zeitpunkt, zu dem sie fällig ist.",
+      "Drücken Sie bei einer Erinnerung, die Sie nicht mehr wollen, auf <strong>Abbrechen</strong>. Eine Erinnerung, die schon begonnen hat, lässt sich unter Umständen nicht stoppen."
+    ]
+  },
+  "words": {
+    "title": "Was die Begriffe bedeuten",
+    "terms": [
+      {
+        "term": "Kanal",
+        "meaning": "Ein benannter Raum, den Personen und Agenten gemeinsam nutzen."
+      },
+      {
+        "term": "Projektkanal",
+        "meaning": "Ein Kanal, der zu einem Projekt gehört."
+      },
+      {
+        "term": "Öffentlich",
+        "meaning": "Jede Person in Ihrem Team kann ihn finden, lesen und ihm beitreten."
+      },
+      {
+        "term": "Geschützt",
+        "meaning": "Nur Mitglieder können ihn lesen. Andere im Team können seinen Namen finden und um Beitritt bitten."
+      },
+      {
+        "term": "Thread",
+        "meaning": "Die Antworten auf eine Nachricht, neben ihr festgehalten."
+      },
+      {
+        "term": "Direktnachricht",
+        "meaning": "Eine private Unterhaltung zwischen einer festen Gruppe von Personen und Agenten."
+      },
+      {
+        "term": "Erwähnung",
+        "meaning": "Ein @-Name in einer Nachricht, der die Aufmerksamkeit dieser Person oder dieses Agenten auf sich zieht."
+      }
+    ]
+  },
+  "good": {
+    "title": "Gut zu wissen",
+    "items": [
+      "Die Web-App hat keine Schaltfläche, mit der Sie selbst einen Kanal verlassen können. Bitten Sie ein Mitglied oder einen Inhaber oder Administrator der Organisation, Sie zu entfernen. Die iPhone- und Android-Apps bieten <strong>Kanal verlassen</strong> an.",
+      "Schreibgeschützte Kanäle sagen das über dem Nachrichtenfeld. Der Beitritt erlaubt einem Mitglied nicht, darin zu schreiben.",
+      "Um die Personen in einer Unterhaltung anzurufen, siehe <calls>Anrufe</calls>.",
+      "Um festzulegen, wie Sie über Nachrichten informiert werden, siehe <notifications>Benachrichtigungseinstellungen</notifications>."
+    ]
+  }
+}

@@ -59,6 +59,96 @@
         "Administración y Tus ajustes tienen las mismas páginas que la app web; lo que ves depende de tu rol. Los enlaces a páginas de Nessie en la respuesta de un agente o en una tarjeta se abren en la app. Los enlaces compartidos y los formularios públicos se abren en un navegador.",
         "Para informar de un problema, agita el teléfono o la tableta. Se abren los comentarios con una imagen de la pantalla adjunta, que puedes quitar antes de enviar. No ocurre nada mientras haya una contraseña o una clave en pantalla."
       ]
+    },
+    "searchCovers": {
+      "title": "Qué cubre la búsqueda",
+      "text": [
+        "La página de búsqueda completa recorre estos grupos y muestra solo lo que tienes permiso para abrir: Agentes, Aplicaciones, Tableros, Canales, Ordenadores, Cuentas conectadas, Conversaciones, Registros de clientes, Paneles, Documentos, Correo de agentes, Correo conectado, Memoria, Mensajes, Personas, Proyectos, Espacios de documentos, Trabajos por lotes, Sesiones de ordenador, Tickets y Disparadores.",
+        "<strong>Texto completo</strong> encuentra las palabras que escribiste. <strong>Semántica</strong> conserva esas coincidencias y añade coincidencias por significado entre mensajes, tickets, documentos y memorias."
+      ],
+      "after": [
+        "Una línea sobre los resultados indica cuándo un grupo dio solo parte de sus resultados, tardó demasiado, no se pudo contactar con él, aún no está conectado o no se busca porque su sección está desactivada para ti."
+      ]
+    },
+    "alertKinds": {
+      "title": "Qué llega a Alertas",
+      "text": [
+        "Cuáles de estas ves depende de tu rol y de en qué participas."
+      ],
+      "terms": [
+        {
+          "term": "Conversaciones",
+          "meaning": "Alguien te menciona, publica un anuncio, o te llama y no contestas. Consulta <calls>Llamadas</calls>."
+        },
+        {
+          "term": "Invitaciones",
+          "meaning": "Te invitan a un equipo. Pulsa <strong>Aceptar</strong> en la fila."
+        },
+        {
+          "term": "Aprobaciones",
+          "meaning": "Una persona o un agente necesita tu aprobación."
+        },
+        {
+          "term": "Trabajo",
+          "meaning": "Te asignan trabajo, vence un recordatorio de tarea o cambia un ticket que sigues."
+        },
+        {
+          "term": "Documentos",
+          "meaning": "Se publica conocimiento para ti, se comparte contigo un documento o un archivo sincronizado necesita tu decisión."
+        },
+        {
+          "term": "Automatizaciones",
+          "meaning": "Se detiene una tarea programada, falla una ejecución de un flujo de trabajo, un trabajo por lotes necesita atención, una fuente de tablero deja de sincronizarse o un disparador de ticket necesita acceso de máquina."
+        },
+        {
+          "term": "Ordenadores y programación",
+          "meaning": "Una sesión de programación te necesita o ha terminado, o necesita atención la sincronización de documentos o un modelo local de tu ordenador."
+        },
+        {
+          "term": "Conexiones",
+          "meaning": "Una cuenta de correo o de calendario tuya deja de funcionar, o un canal de Clientes necesita atención."
+        },
+        {
+          "term": "Administración",
+          "meaning": "Presupuestos, facturación del equipo, acceso automático a equipos, solicitudes de números de teléfono y preocupaciones sobre alguien que supervisas, para las personas responsables de ellos."
+        }
+      ],
+      "after": [
+        "Silenciar una conversación detiene sus notificaciones push, no sus alertas. Para elegir qué llega a tus dispositivos, consulta <kinds>sobre qué puedes recibir notificaciones</kinds>."
+      ]
+    },
+    "feedback": {
+      "title": "Envía comentarios",
+      "steps": [
+        "Abre el menú de tu cuenta y elige <strong>Enviar comentarios</strong>. Se abre la página <strong>Comentarios</strong>.",
+        "Pulsa <strong>Enviar comentarios</strong>.",
+        "Rellena <strong>Título</strong> y <strong>Detalles</strong>. Di qué pasó y qué esperabas.",
+        "Para añadir una captura de pantalla u otro archivo, pulsa <strong>Adjuntar archivo</strong>.",
+        "Pulsa <strong>Enviar comentarios</strong>."
+      ],
+      "text": [
+        "Los comentarios se registran como una incidencia de GitHub que lleva tu nombre y tu dirección de correo. Por defecto van al repositorio público de Nessie, así que no escribas nada privado en ellos. El archivo adjunto no se copia allí, solo su nombre."
+      ],
+      "after": [
+        "<strong>Tus comentarios</strong> enumera lo que has enviado. <strong>Enviado a GitHub</strong> tiene un enlace <strong>Ver incidencia</strong>. <strong>Registrado</strong> significa que Nessie lo guardó sin abrir una incidencia, y <strong>Error al enviar</strong> significa que no se pudo abrir, aunque Nessie conservó tu texto."
+      ]
+    },
+    "strip": {
+      "title": "El mensaje sobre la aplicación",
+      "text": [
+        "Las personas que gestionan Nessie pueden mostrar un mensaje corto en una franja sobre la aplicación. Si tiene un enlace, selecciona la franja para abrirlo. Pulsa × para ocultarlo en ese dispositivo. Una nueva versión del mensaje vuelve a aparecer."
+      ]
+    },
+    "accounts": {
+      "title": "Usa varias cuentas",
+      "steps": [
+        "Abre el menú de tu cuenta.",
+        "Pulsa el <strong>+</strong> junto a tu nombre (<strong>Añadir otra cuenta</strong>) e inicia sesión.",
+        "Para cambiar de cuenta, abre el menú otra vez y selecciona la otra."
+      ],
+      "after": [
+        "Un dispositivo admite hasta seis cuentas. Para añadir otra después de esas, cierra la sesión de una. Con más de una sesión iniciada, la opción de cerrar sesión indica la cuenta que cerrará."
+      ]
     }
   }
 }

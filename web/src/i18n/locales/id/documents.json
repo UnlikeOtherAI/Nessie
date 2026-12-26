@@ -36,10 +36,25 @@
       "steps": [
         "Buka <strong>Cari</strong> di bilah atas dan ketik sedikitnya dua karakter.",
         "Pilih <strong>Teks lengkap</strong> untuk mencari kata-kata yang Anda masukkan, atau <strong>Semantik</strong> untuk menyertakan kecocokan berdasarkan makna jika tersedia.",
-        "Buka dokumen dari hasil <strong>Pengetahuan</strong>. Pencarian menggunakan tim yang dipilih dan akses Anda."
+        "Buka dokumen dari hasil <strong>Dokumen</strong>. Pencarian menggunakan tim yang dipilih dan akses Anda."
       ],
       "after": [
-        "Jika file yang diunggah tidak ada dalam hasil, klik kanan barisnya lalu buka <strong>Dapatkan Info</strong>. <strong>Dapat dicari</strong> menunjukkan apakah Nessie telah mengindeksnya atau alasannya tidak bisa."
+        "Jika berkas yang diunggah tidak ada dalam hasil, buka <getInfo>Dapatkan Info</getInfo> untuk melihat apakah Nessie sudah mengindeksnya atau mengapa tidak bisa."
+      ]
+    },
+    "getInfo": {
+      "title": "Lihat siapa yang dapat melihat berkas dan apakah pencarian menemukannya",
+      "steps": [
+        "Klik kanan dokumen, berkas, folder, atau ruang dan pilih <strong>Dapatkan Info</strong>, atau pilih item itu dan tekan Ctrl+I (Cmd+I di Mac).",
+        "Baca rinciannya. Tekan jalur di sebelah <strong>Di mana</strong> untuk pergi ke folder itu, atau tekan <strong>Berbagi</strong> untuk mengubah siapa yang memiliki akses."
+      ],
+      "items": [
+        "<strong>Jenis</strong>, <strong>Ukuran</strong>, <strong>Dibuat</strong> dan <strong>Diubah</strong> menjelaskan item itu. Folder juga menampilkan apa yang <strong>Berisi</strong>.",
+        "<strong>Di disk</strong> muncul ketika item memakai penyimpanan lebih banyak daripada ukurannya, misalnya karena versi sebelumnya disimpan.",
+        "<strong>Berbagi</strong> menyatakan dengan kata-kata sederhana siapa yang dapat melihatnya.",
+        "<strong>Pencarian</strong> menampilkan <strong>Dapat dicari</strong>, <strong>Mengindeks…</strong> atau <strong>Menyiapkan pencarian…</strong>. Untuk folder, ini menghitung yang dapat dicari, yang masih diindeks, dan yang belum diindeks.",
+        "<strong>Pengindeksan gagal</strong> berarti Nessie tidak dapat membacanya. Tekan <strong>Coba lagi</strong>, atau pilih <strong>Coba indeks lagi</strong> dari menu item jika Anda dapat mengeditnya.",
+        "<strong>Belum diindeks</strong> memberikan alasannya: dokumen masih berupa draf, berkas itu berjenis yang tidak dapat dicari, berkasnya lebih dari 128 MiB, tidak ada teks yang ditemukan di dalamnya, atau spreadsheet belum memiliki versi tersimpan."
       ]
     },
     "places": {
@@ -89,7 +104,7 @@
       "title": "Tulis dan terbitkan dokumen",
       "steps": [
         "Buka dokumen dan tekan <strong>Sunting</strong>.",
-        "Tulis. Judul, daftar, tabel, tautan, dan gambar semuanya berfungsi, dan perubahan Anda tersimpan saat Anda mengetik.",
+        "Tulis. Pada dokumen yang sudah ada, perubahan Anda disimpan saat Anda mengetik.",
         "Tekan <strong>Terbitkan</strong> saat dokumen siap untuk orang lain, atau simpan sebagai draf. Tekan <strong>Selesai</strong> untuk berhenti menyunting."
       ],
       "items": [
@@ -97,8 +112,32 @@
         "<strong>Draf.</strong> Dokumen yang ditandai <strong>Draf</strong> belum diterbitkan. Pencarian hanya menemukannya setelah diterbitkan. Perubahan disimpan dalam draf yang sama hingga diterbitkan.",
         "<strong>Label.</strong> Ketik label di bawah teks; koma atau spasi mengubah setiap label menjadi tag yang dapat digunakan untuk mencari dokumen.",
         "<strong>Tautan antardokumen.</strong> Ketik <strong>[[</strong> dan awal judul untuk menautkan dokumen lain. Jika belum ada, Nessie menawarkan untuk membuatnya. Sebuah dokumen mencantumkan dokumen yang menautkannya di bawah <strong>Ditautkan dari</strong>.",
-        "<strong>Lampiran.</strong> <strong>Tambahkan lampiran</strong> di bagian bawah dokumen menambahkan berkas ke dalamnya, tanpa menaruhnya di folder.",
-        "<strong>Asisten.</strong> Tombol <strong>Asisten</strong> di kanan atas membuka agen di samping dokumen. Ia membaca dokumen yang sedang Anda buka dan dapat mengeditnya untuk Anda, melalui Sunting dan simpan yang sama dengan yang Anda gunakan."
+        "<strong>Asisten halaman.</strong> Tombol <strong>Asisten halaman</strong> di pojok kanan atas membuka agen di samping dokumen. Agen membaca dokumen yang sedang Anda buka dan dapat mengeditnya untuk Anda, melalui Edit dan simpan yang sama seperti Anda."
+      ]
+    },
+    "format": {
+      "title": "Format teks",
+      "text": [
+        "Bilah di atas teks memiliki <strong>Tebal</strong>, <strong>Miring</strong>, <strong>Judul 1</strong>, <strong>Judul 2</strong>, <strong>Daftar berpoin</strong>, <strong>Daftar bernomor</strong>, <strong>Kutipan</strong>, <strong>Kode sebaris</strong>, <strong>Blok kode</strong>, <strong>Tautkan</strong> dan <strong>Tautkan dokumen</strong>."
+      ],
+      "items": [
+        "Untuk menambahkan tautan web, pilih kata-katanya, tekan <strong>Tautkan</strong>, ketik alamatnya dan tekan Enter. Alamat kosong menghapus tautan.",
+        "Bilah ini tidak memiliki tombol untuk tabel atau gambar. Tabel dan gambar yang sudah ada di dokumen tetap ditampilkan.",
+        "Dokumen baru tidak disimpan sampai Anda menekan <strong>Terbitkan</strong> atau <strong>Simpan sebagai draf</strong>. Anda dapat menambahkan komentar perubahan untuk menjelaskan apa yang berubah.",
+        "Pada dokumen yang sudah disimpan, <strong>Tindakan dokumen lainnya</strong> → <strong>Beri nama versi ini…</strong> memberi nama pada teks saat ini."
+      ]
+    },
+    "attachments": {
+      "title": "Lampirkan berkas ke dokumen",
+      "steps": [
+        "Buka dokumen.",
+        "Tekan <strong>Tambah lampiran</strong> dan pilih satu berkas.",
+        "Berkas tercantum di bawah <strong>Lampiran</strong>, di bawah teks, dengan jumlah berkas yang dilampirkan."
+      ],
+      "items": [
+        "Beralih antara <strong>Tampilan daftar</strong> dan <strong>Tampilan kisi</strong>. Buka pratinjau, unduh berkas, atau hapus dari daftar. Penghapusan meminta konfirmasi terlebih dahulu.",
+        "Setelah dokumen memiliki lampiran, Anda juga dapat menyeret berkas lain ke daftar.",
+        "Lampiran menjadi milik dokumen. Lampiran tidak muncul di folder. Menambah dan menghapus memerlukan izin untuk mengedit."
       ]
     },
     "files": {
@@ -111,9 +150,51 @@
         "<strong>Pratinjau.</strong> PDF, gambar, video, audio, dan berkas teks dibuka di Dokumen. Berkas Office lainnya, buku, dan berkas panjang dibuka sebagai pratinjau teks yang dapat dicari; unduh berkas untuk melihat tata letak aslinya.",
         "<strong>Dokumen Word.</strong> Unggah berkas .docx untuk mengimpor teks dan struktur dasarnya ke dokumen Nessie yang dapat diedit. Formatnya mungkin berbeda. Berkas asli tetap tersedia untuk diunduh, bahkan setelah dokumen diedit.",
         "<strong>Berkas spreadsheet.</strong> Berkas .xlsx, .csv, atau .tsv yang diunggah menjadi spreadsheet yang dapat Anda edit di sini. Lihat <spreadsheets>Spreadsheet</spreadsheets>.",
-        "<strong>Berkas teks.</strong> Berkas Markdown, HTML, dan teks biasa dapat diedit langsung dengan <strong>Sunting Markdown</strong>, <strong>Sunting HTML</strong>, atau <strong>Sunting berkas teks</strong>.",
+        "<strong>Berkas teks.</strong> Buka berkas Markdown dan tekan <strong>Edit</strong> untuk mengubahnya. Berkas HTML dibuka dengan kodenya dan halamannya, yang dijelaskan di <websiteCode>kode halaman</websiteCode>.",
         "<strong>Versi baru file.</strong> Jika Anda mengedit file di aplikasi lain, pilih <strong>Unggah versi baru…</strong> dari menu file lalu pilih file yang telah direvisi. Tautan dan riwayat versinya tetap bersamanya.",
         "<strong>Arsip.</strong> Berkas .zip atau arsip lain menampilkan isinya dengan <strong>View archive contents</strong>. <strong>Unarchive</strong> memasukkannya ke folder baru di sampingnya. Anda dapat menyimpan ZIP untuk diunduh nanti. Arsip asli tetap berada di tempatnya setelah diekstrak."
+      ]
+    },
+    "longFile": {
+      "title": "Cari di dalam berkas panjang",
+      "text": [
+        "Buku, berkas panjang, dan berkas Office yang tidak diimpor dibuka sebagai <strong>Pratinjau dapat dibaca</strong>: teks berkas, dibagi menjadi beberapa bagian."
+      ],
+      "steps": [
+        "Ketik di <strong>Cari dalam berkas ini</strong> dan tekan <strong>Cari</strong>.",
+        "Tekan <strong>Baca bagian</strong> di sebelah hasil untuk membuka bagian itu, atau ketik nomor di <strong>Bagian</strong> dan tekan <strong>Buka</strong>."
+      ],
+      "after": [
+        "Jika Nessie tidak dapat menyelesaikan persiapan pratinjau, tekan <strong>Coba persiapan lagi</strong>. Berkas yang lebih dari 128 MiB tidak memiliki pratinjau: unduh saja."
+      ]
+    },
+    "workbooks": {
+      "title": "Lacak riset pada berkas Excel baris demi baris",
+      "text": [
+        "Mengunggah berkas .xlsx dengan <strong>Unggah…</strong> menjadikannya spreadsheet. Berkas Excel yang masih berupa berkas, misalnya yang disimpan dari percakapan, dibuka sebagai <strong>Pratinjau buku kerja</strong>. Pilih <strong>Lembar kerja</strong>, atau masukkan angka di <strong>Buka baris</strong> dan tekan <strong>Buka</strong>. Berkas asli tidak berubah."
+      ],
+      "steps": [
+        "Tekan <strong>Proses baris</strong> untuk menyiapkan tugas batch yang memproses berkas. Lihat <taskSets>tugas batch</taskSets>.",
+        "Tekan <strong>Tautkan spreadsheet progres</strong> dan pilih spreadsheet tempat agen Anda mencatat risetnya. Lembar kerja pertamanya memerlukan kolom <strong>Baris sumber</strong> dan <strong>Status riset</strong>, dan memerlukan versi tersimpan. Anda memerlukan izin untuk mengedit berkas.",
+        "Tekan <strong>Muat ulang progres</strong> untuk membaca versi tersimpan terbaru. Pratinjau menampilkan status di sebelah setiap baris."
+      ],
+      "items": [
+        "<strong>Baris sumber</strong> adalah nomor baris di berkas Excel asli, dengan judul dihitung sebagai baris 1.",
+        "<strong>Status riset</strong> menerima Belum dimulai, Sedang diriset, Selesai, Duplikat, Coba lagi, Diblokir, atau Dilewati.",
+        "<strong>Unduh salinan beranotasi</strong> menyimpan nilai lembar kerja dengan progres yang ditambahkan. Format, rumus, dan lembar kerja lain tetap ada di unduhan asli.",
+        "Berkas CSV, TSV, SQLite, JSON, atau JSONL memiliki <strong>Proses dengan Batch Job</strong> di bawah <strong>Tindakan file lainnya</strong>."
+      ]
+    },
+    "storage": {
+      "title": "Apa yang harus dilakukan saat penyimpanan penuh",
+      "text": [
+        "Strip di bagian bawah Dokumen menampilkan berapa banyak penyimpanan yang dipakai organisasi Anda dan, jika ada batas yang ditetapkan, batasnya."
+      ],
+      "items": [
+        "Ketika penyimpanan hampir penuh, unggahan memberi peringatan <strong>Ini mungkin melebihi penyimpanan Anda</strong> dan menyebutkan berapa yang tersisa.",
+        "Berkas yang tidak muat menampilkan <strong>Tidak diunggah — penyimpanan penuh</strong>, dan berkas yang menunggu di belakangnya dapat menampilkan <strong>Dilewati — penyimpanan penuh</strong>. Salinan menampilkan <strong>Tidak disalin — penyimpanan penuh</strong>.",
+        "Untuk membuat ruang, hapus berkas yang diunggah yang tidak Anda perlukan lagi. Versinya ikut dihapus dari penyimpanan. Mengarsipkan dokumen tetap menyimpan apa yang disimpannya.",
+        "Pemilik atau admin organisasi dapat menaikkan batas di <strong>Admin</strong> → <strong>Penggunaan operasional</strong>, di bawah <strong>Kuota penyimpanan</strong>. Batas kosong berarti tidak terbatas."
       ]
     },
     "saveAttachment": {
@@ -162,7 +243,7 @@
       "title": "Wireframe",
       "text": [
         "Wireframe adalah sketsa sederhana dari situs web atau aplikasi: apa yang ada di setiap halaman dan bagaimana halaman-halamannya terhubung, sebelum ada yang memilih warna. Pilih <strong>Baru</strong> → <strong>Wireframe</strong> dan jelaskan seperti Anda menjelaskan situs web. Halaman muncul satu demi satu saat digambar.",
-        "Ikuti tautan di pratinjau, atau pilih halaman dari daftar di sebelahnya. <strong>Point & ask</strong>, <strong>Undo</strong>, dan <strong>Redo</strong> bekerja seperti pada situs web. <strong>Cards</strong> dan <strong>Lines</strong> mengubah cara wireframe digambar bagi setiap orang yang membukanya, dan <strong>Fullscreen</strong> menampilkan satu halaman saja.",
+        "Ikuti tautan di pratinjau, atau pilih halaman dari daftar di sebelahnya. <strong>Point & ask</strong>, <strong>Urungkan</strong> dan <strong>Redo</strong> bekerja seperti di situs web. <strong>Cards</strong> dan <strong>Lines</strong> mengubah cara wireframe digambar untuk setiap orang yang membukanya, dan <strong>Layar penuh</strong> menampilkan satu halaman sendirian. Di layar sempit, tekan <strong>Berkas</strong> untuk membuka daftar halaman.",
         "Percakapan ini bersifat pribadi untuk Anda. Editan yang disimpan terlihat bagi semua orang yang dapat membuka wireframe."
       ]
     },
@@ -196,7 +277,7 @@
     "sharing": {
       "title": "Siapa yang dapat melihat apa",
       "text": [
-        "Di mana dokumen berada menentukan siapa yang dapat melihatnya. Buka <strong>Dapatkan Info</strong>, atau <strong>Berbagi…</strong> di menunya, untuk melihat jawabannya untuk dokumen mana pun dengan kata-kata sederhana."
+        "Di mana dokumen berada menentukan siapa yang dapat melihatnya. Buka <strong>Dapatkan Info</strong>, atau <strong>Bagikan</strong> di menunya, untuk melihat jawabannya untuk dokumen mana pun dengan kata-kata sederhana."
       ],
       "items": [
         "<strong>Dokumen Saya</strong> — hanya Anda, ditambah siapa pun yang Anda bagikan dokumennya.",
@@ -208,7 +289,7 @@
     "share": {
       "title": "Bagikan dokumen dari Dokumen Saya",
       "steps": [
-        "Klik kanan dokumen, berkas, atau folder dan pilih <strong>Berbagi…</strong>.",
+        "Klik kanan dokumen, berkas, atau folder dan pilih <strong>Bagikan</strong>.",
         "Pilih seseorang di <strong>Tambahkan seseorang…</strong>.",
         "Pilih <strong>Dapat melihat</strong> agar mereka dapat membaca dan mengunduhnya, atau <strong>Dapat menyunting</strong> agar mereka juga dapat mengubahnya.",
         "Tekan <strong>Selesai</strong>. Mereka langsung melihatnya di <strong>Dibagikan kepada saya</strong>; tidak ada yang perlu menyetujuinya."
@@ -216,6 +297,31 @@
       "after": [
         "Orang yang dapat menyunting dokumen Anda tetap tidak dapat membagikan, memindahkan, menerbitkan, atau menghapusnya. Perubahan mereka disimpan sebagai versi atas nama mereka, dan Anda yang menerbitkannya. Berbagi folder juga mencakup konten yang ditambahkan kemudian. Kelola akses di tim pemilik dokumen. Penerima hanya dapat melihat dokumen dan nama folder yang boleh mereka akses. Dokumen yang dibagikan tidak muncul dalam pencarian orang lain.",
         "Jika Anda membagikan dokumen langsung kepada seseorang, tujuan yang dijalankan atas namanya dapat membaca teks dokumen selama akses berbagi masih berlaku. Penerima dapat membaca jawaban yang tersimpan dalam percakapan tujuan selama dokumen masih dibagikan dan penerima memiliki akses ke sumber lainnya."
+      ]
+    },
+    "removeShared": {
+      "title": "Hapus sesuatu dari Dibagikan kepada saya",
+      "steps": [
+        "Buka <strong>Dibagikan kepada saya</strong> dan klik kanan item itu.",
+        "Pilih <strong>Hapus dari Dibagikan kepada saya</strong>."
+      ],
+      "after": [
+        "Ini langsung mengakhiri pembagian untuk Anda, tanpa bertanya lagi. Untuk mendapatkan item itu kembali, minta orang yang membagikannya untuk membagikannya kepada Anda lagi."
+      ]
+    },
+    "projectRead": {
+      "title": "Biarkan proyek membaca versi yang dipublikasikan",
+      "text": [
+        "Dokumen yang dipublikasikan dalam proyek dapat dibatasi hanya untuk orang yang boleh membaca apa yang menjadi dasarnya, misalnya percakapan pribadi yang dipakai agen. Mempublikasikan saja tidak membukanya untuk semua orang di proyek."
+      ],
+      "steps": [
+        "Buka dokumen yang dipublikasikan.",
+        "Di bawah judul, tekan <strong>Biarkan … membaca ini</strong>, yang memuat nama proyek.",
+        "Baca teks yang ditampilkan, yang persis seperti yang akan dilihat proyek, lalu tekan <strong>Bagikan</strong>."
+      ],
+      "after": [
+        "Semua orang di proyek kemudian dapat membaca teks yang dipublikasikan itu, dan balasan email yang sudah Anda izinkan dapat mengutipnya. Draf dan berkas asalnya tetap pribadi. Versi yang dipublikasikan baru memerlukan tinjauan baru.",
+        "Tekan <strong>Berhenti berbagi</strong> di dialog yang sama untuk menariknya kembali. Anda perlu dapat mengelola dokumen dan membaca semua yang menjadi dasarnya."
       ]
     },
     "links": {
@@ -230,13 +336,21 @@
         "Bagikan dokumen atau file kepada seseorang yang tidak memiliki akun Nessie. Anda dapat membagikan dokumen tim atau proyek yang bisa Anda buka dan sunting, atau dokumen milik Anda di <strong>Dokumen Saya</strong>, jika tim Anda mengizinkan berbagi dengan tautan. Dokumen sensitif dan dokumen privat milik agen tidak dapat dibagikan dengan cara ini."
       ],
       "steps": [
-        "Di Dokumen atau berkas agen, klik kanan berkas lalu pilih Bagikan.",
+        "Di Dokumen atau berkas agen, klik kanan berkas dan pilih <strong>Bagikan</strong>.",
         "Batasi jumlah unduhan (standarnya tiga), tentukan waktu kedaluwarsa, atau izinkan semua orang yang memiliki tautan atau satu penerima saja. Penerima yang ditentukan harus memasukkan kode dari email. Tautan kedaluwarsa satu jam setelah unduhan pertama.",
-        "Buat tautan, lalu salin atau kirim melalui email. Penerima membuka halaman dan memilih Unduh. Anda dapat menghentikan berbagi dari dialog yang sama."
+        "Buat tautannya, lalu salin atau kirim lewat email dari dialog. Penerima membuka halaman dan memilih <strong>Unduh</strong>. Anda dapat berhenti berbagi dari dialog yang sama."
       ],
       "after": [
         "Sebuah tautan dapat menampilkan versi dokumen yang lebih baru. Tautan berhenti terbuka jika dokumen diarsipkan, dihapus, atau dibuat sensitif. Memindahkan dokumen ke tim lain mencabut tautan tersebut.",
-        "Pemilik atau admin organisasi dapat membuka <strong>Keamanan</strong> → <strong>Berbagi dokumen</strong> di tim yang dipilih. Menonaktifkan berbagi tautan di sana memblokir tautan yang ada selama pengaturan itu nonaktif. Untuk menonaktifkan URL tertentu secara permanen, pilih <strong>Hentikan berbagi</strong> untuk tautan tersebut. Berbagi dokumen lagi akan membuat URL baru."
+        "Pemilik atau admin organisasi dapat membuka <strong>Keamanan</strong> → <strong>Berbagi dokumen</strong> di tim yang dipilih. Menonaktifkan berbagi tautan di sana memblokir tautan yang ada selama pengaturan itu nonaktif. Untuk menonaktifkan URL tertentu secara permanen, pilih <strong>Hentikan berbagi</strong> untuk tautan tersebut. Berbagi dokumen lagi akan membuat URL baru.",
+        "Di <strong>Berbagi dokumen</strong>, <strong>Sama untuk setiap tim</strong> mencegah tim memilih secara berbeda dari organisasi. Daftar dokumen yang dibagikan lewat tautan di tim yang dipilih juga ada di sana, masing-masing dengan <strong>Berhenti berbagi</strong>."
+      ],
+      "items": [
+        "Dokumen tertulis juga memiliki sakelar <strong>Siapa pun yang memiliki tautan dapat melihat</strong>, yang menampilkannya kepada siapa pun yang memiliki alamatnya, tanpa masuk. Untuk halaman web, sakelar ini muncul lebih dulu, dan opsi unduhan ada di bawah <strong>Kirim berkas untuk diunduh sebagai gantinya</strong>.",
+        "Spreadsheet, folder, dan wireframe belum dapat dibagikan lewat tautan. Dialog menyatakannya, dan juga menyatakan kapan organisasi Anda mematikan berbagi lewat tautan.",
+        "Item yang memiliki tautan ditandai <strong>Dibagikan lewat tautan</strong> di folder dan di <strong>Dapatkan Info</strong>.",
+        "Jika tautan ada tetapi tidak lagi dapat dibuka, sakelarnya tertulis <strong>Simpan tautan ini</strong>. Matikan untuk menonaktifkan alamat itu.",
+        "Penerima tidak memerlukan akun. Untuk tautan yang dibatasi pada satu alamat, mereka menekan <strong>Kirim kode ke email saya</strong>, memasukkan <strong>Kode unduh</strong> dari kotak masuk mereka, lalu menekan <strong>Unduh</strong>. Dokumen tertulis dengan gambar diunduh sebagai berkas ZIP."
       ]
     },
     "organise": {
@@ -248,6 +362,33 @@
         "<strong>Ganti nama</strong> (F2) mengubah namanya di tempat.",
         "<strong>Pindahkan ke…</strong> membuka pemilih folder. Anda juga dapat menyeret item ke sebuah folder. Jika pemindahan akan mengubah siapa yang dapat melihatnya, Nessie memberi tahu siapa yang akan melihatnya setelahnya dan bertanya terlebih dahulu.",
         "<strong>Hapus</strong> bertanya sekali untuk satu dokumen atau folder kecil. Menghapus folder yang berisi lebih banyak, atau beberapa item sekaligus, bertanya untuk kedua kalinya, karena itu menghapus semua yang ada di dalamnya untuk semua orang. Penghapusan tidak dapat dibatalkan."
+      ]
+    },
+    "copyItems": {
+      "title": "Salin dokumen ke folder lain",
+      "text": [
+        "Anda dapat menyalin di antara folder tingkat atas: Dokumen Saya, folder proyek, ruang, dan dokumen agen. Di dalam salah satunya, Anda dapat memindahkan item tetapi tidak menyalinnya."
+      ],
+      "steps": [
+        "Klik kanan sebuah item dan pilih <strong>Pindahkan ke…</strong>, atau pilih beberapa item terlebih dahulu.",
+        "Buka folder tingkat atas lain dan pilih tempat item harus pergi.",
+        "Baca siapa yang akan melihatnya di sana, lalu tekan <strong>Salin ke sini</strong>. <strong>Pindahkan ke sini</strong> memindahkannya sebagai gantinya."
+      ],
+      "items": [
+        "Anda juga dapat menyeret item ke folder lain, yang akan menanyakan <strong>Pindahkan ke sini</strong> atau <strong>Salin ke sini</strong>. Tahan Alt (Option di Mac) saat melepas untuk langsung menyalin. Jika Anda hanya dapat membaca aslinya, menyeret adalah cara untuk menyalinnya.",
+        "Salinan adalah dokumen baru dengan teks saat ini, labelnya, dan lampirannya. Salinan tidak memiliki riwayat versi, komentar, catatan, atau berbagi. Dari dokumen yang dipublikasikan, teks yang dipublikasikan yang disalin.",
+        "Nessie menolak pemindahan yang akan menampilkan konten terbatas kepada lebih banyak orang, dan menampilkan <strong>Tidak disalin — penyimpanan penuh</strong> saat tidak ada ruang."
+      ]
+    },
+    "archiveDocument": {
+      "title": "Arsipkan dokumen",
+      "steps": [
+        "Buka dokumen.",
+        "Tekan <strong>Tindakan dokumen lainnya</strong> dan pilih <strong>Arsipkan dokumen</strong>.",
+        "Konfirmasi dengan <strong>Arsipkan dokumen</strong>."
+      ],
+      "after": [
+        "Dokumen keluar dari folder dan riwayat versinya tetap disimpan. Dokumen tidak memiliki tombol untuk mengembalikannya, jadi arsipkan hanya yang sudah selesai Anda kerjakan. Menu ini muncul jika Anda dapat mengelola dokumen."
       ]
     },
     "bulk": {
@@ -262,6 +403,20 @@
         "ZIP memuat hingga 500 item dan 60 MiB. ZIP menyertakan isi folder yang dipilih yang dapat Anda baca. Dokumen tiba sebagai Markdown atau HTML, spreadsheet sebagai .xlsx, wireframe sebagai .wf.zip, dan file dalam format aslinya. Jika pilihan terlalu besar, unduh dalam batch yang lebih kecil."
       ]
     },
+    "keyboard": {
+      "title": "Bekerja dengan keyboard",
+      "text": [
+        "Di tampilan <strong>Kolom</strong> dan <strong>Daftar</strong>, pilih item dan gunakan tombol-tombol ini. Jika tertulis Ctrl, gunakan Cmd di Mac."
+      ],
+      "items": [
+        "Up dan Down memindahkan pilihan, dengan Shift untuk memilih rentang. Home dan End melompat ke item pertama dan terakhir.",
+        "Enter membuka item. Right membuka folder dan Left kembali.",
+        "Ketik awal sebuah nama untuk melompat ke sana.",
+        "F2 mengganti nama, Delete menghapus setelah bertanya, dan Escape menghapus pilihan.",
+        "Ctrl+A memilih semuanya, Ctrl+I membuka <strong>Dapatkan Info</strong>, dan Ctrl+Shift+N membuat folder baru. Browser mungkin menyimpan Ctrl+Shift+N untuk dirinya sendiri.",
+        "Shift+F10 atau tombol Menu membuka menu item."
+      ]
+    },
     "phone": {
       "title": "Di ponsel Anda",
       "text": [
@@ -269,12 +424,22 @@
       ],
       "items": [
         "Gunakan tombol + untuk dokumen baru. Menu membuat folder, spreadsheet, tabel, dan wireframe, mengimpor spreadsheet, serta mengunggah berkas.",
-        "Ketuk sebuah baris untuk menulis di dalamnya. Tombol di atasnya memformat kata yang Anda pilih, atau yang Anda ketik berikutnya. Anda dapat menerbitkan dokumen dan menamai versi. Kata yang belum tersimpan tetap di ponsel. Dokumen dengan konten yang tidak bisa diedit aplikasi dibuka hanya untuk dilihat.",
+        "Ketuk baris untuk menulis di dalamnya. Tombol di atasnya memformat kata yang Anda pilih, atau yang Anda ketik berikutnya, dan editor juga menawarkan <strong>Daftar tugas</strong>, <strong>Pemisah</strong>, <strong>Tabel</strong>, <strong>Garis bawah</strong> dan <strong>Coret</strong>. Anda dapat mempublikasikan dokumen dan memberi nama versi.",
         "Spreadsheet dapat dibuat, diimpor, dan diedit di aplikasi. Lihat <spreadsheets>Spreadsheet</spreadsheets>.",
         "Berkas teks dapat diedit. Suara dan video diputar di halaman berkas itu sendiri. PDF dan gambar dibuka di penampil ponsel. Berkas HTML memiliki <strong>Preview</strong> dan <strong>Code</strong>, dan yang Anda ubah di Code tersimpan sendiri. Aplikasi menggambar halamannya sendiri dan tidak pernah menjalankan skripnya, jadi tampilannya bisa berbeda di peramban; tekan <strong>Unduh</strong> untuk menyimpan berkas dan membukanya di sana. Berkas SVG juga digambar, dan wireframe terbuka dengan halaman dan tautan yang berfungsi. Ketuk berkas SVG untuk memperbesar.",
         "<strong>Edit dengan agen</strong> pada wireframe atau berkas HTML membuka obrolan dengan agen yang dapat mengubahnya. Obrolan ini bersifat pribadi untuk Anda. Semua orang yang dapat membuka berkas melihat apa yang disimpan. Yang lainnya ada di menu <strong>Lainnya</strong> pada <strong>Detail</strong>: versi, komentar, berbagi, dan untuk wireframe <strong>Cards</strong> atau <strong>Lines</strong>.",
         "Untuk menambahkan catatan, sentuh dan tahan untuk memilih kata dalam paragraf, lalu ketuk <strong>Tambahkan catatan</strong>. Ketuk bagian yang ditandai untuk membaca catatannya dan membalas. Jika pilihan melewati jeda baris, catatan mengambil kata-kata sebelum jeda itu. Anda tidak dapat memilih kata dalam blok kode untuk catatan.",
-        "<strong>Riwayat versi</strong> menampilkan satu teks, bukan dua kolom. Kata yang dihapus diberi tanda minus dan dicoret. Kata yang ditambahkan diberi tanda plus dan digarisbawahi."
+        "<strong>Riwayat versi</strong> menampilkan satu teks, bukan dua kolom. Kata yang dihapus diberi tanda minus dan dicoret. Kata yang ditambahkan diberi tanda plus dan digarisbawahi.",
+        "Dokumen dengan konten yang tidak dapat disimpan aplikasi akan terbuka untuk dibaca. <strong>Tetap edit</strong> bertanya lebih dulu, karena menyimpan menghapus apa yang tidak dapat dipertahankan editor.",
+        "Kata yang belum tersimpan tetap ada di ponsel. Kata itu muncul sebagai <strong>Kata yang belum disimpan di perangkat ini</strong>, tempat <strong>Pulihkan kata saya</strong> mengembalikannya.",
+        "Menu sebuah item memiliki <strong>Pindahkan atau salin</strong>. <strong>Bagikan</strong> mencakup tautan publik dan unduhan, dan dokumen proyek yang dipublikasikan menawarkan <strong>Biarkan proyek membaca ini</strong>.",
+        "Berkas Excel memiliki <strong>Pratinjau buku kerja</strong>, <strong>Proses baris</strong>, dan spreadsheet progres yang ditautkan."
+      ]
+    },
+    "ownWindow": {
+      "title": "Buka dokumen di jendelanya sendiri",
+      "text": [
+        "Di <desktop>aplikasi desktop Nessie</desktop>, membuka dokumen atau berkas memberinya jendela sendiri, dengan judul sesuai namanya. Jendela ini memiliki lampiran, riwayat versi, komentar, dan editor yang sama, tanpa bilah sisi. Di browser, dokumen terbuka di samping folder Anda."
       ]
     },
     "download": {
@@ -321,6 +486,12 @@
         "Versi tersimpan dan pembuatan tetap ada selama dokumen ada. Penggantian nama, pemindahan, pengarsipan, dan penerbitan disimpan 31 hari, dan daftar menyebutkan mulai tanggal berapa ia bisa menjawab. Daftar yang terpotong mengatakannya; daftar itu tidak pernah tampak lengkap."
       ]
     },
+    "research": {
+      "title": "Riset dengan DeepWater",
+      "text": [
+        "DeepWater meriset sebuah pertanyaan dan menulis laporan yang dapat Anda buka di Dokumen. Mulai dengan <strong>Riset</strong> di sebelah kotak pesan dalam percakapan, atau di bawah <strong>Dokumen</strong>. Lihat <deepwater>Riset dengan DeepWater</deepwater>."
+      ]
+    },
     "agents": {
       "title": "Agen dan dokumen",
       "text": [
@@ -343,6 +514,17 @@
       "title": "Lihat siapa yang ada dalam dokumen",
       "text": [
         "Ketika orang lain — orang atau agen — membuka dokumen atau spreadsheet yang sama, gambar mereka muncul di bagian atas, dan posisi mereka dalam teks ditandai. Arahkan kursor ke gambar untuk melihat di mana mereka berada."
+      ]
+    },
+    "connected": {
+      "title": "Apa yang dapat dilakukan ChatGPT atau Claude dengan dokumen Anda",
+      "text": [
+        "Program yang Anda hubungkan bekerja atas nama Anda, dalam izin yang Anda berikan. Lihat <connect>Hubungkan ChatGPT dan Claude</connect>."
+      ],
+      "items": [
+        "ChatGPT dan Claude dapat mencantumkan dan membaca dokumen, membuat dan mengedit draf, serta mengubah spreadsheet.",
+        "Claude dan program lain yang terhubung ke konektor lengkap Nessie juga dapat mencari dokumen, meminta draf dipublikasikan dengan persetujuan Anda, mengunggah berkas, mengedit wireframe, dan bekerja dengan tabel.",
+        "Mereka dapat melihat bagaimana dokumen dibagikan lewat tautan dan menghentikan tautan, jika Anda mengizinkannya. Mereka tidak dapat membuatnya."
       ]
     },
     "triggers": {
@@ -382,25 +564,9 @@
       "title": "Perlu diketahui",
       "items": [
         "Dokumen termasuk dalam satu tim. Tidak ada yang berasal dari tim lain yang muncul di sini, untuk pemilik dan admin organisasi sekalipun.",
-        "Dokumen yang dihapus tidak dapat dipulihkan. Dokumen yang diarsipkan hilang dari foldernya, tetapi versinya tetap disimpan.",
+        "Dokumen yang dihapus tidak dapat dipulihkan. Dokumen yang <archive>diarsipkan</archive> menyimpan versinya, tetapi Dokumen tidak memiliki tombol untuk mengembalikannya.",
         "Agen mengikuti akses yang sama dengan orang. Agen yang tidak diizinkan masuk ke sebuah ruang tidak dapat membaca isinya, siapa pun yang memintanya.",
         "Aplikasi AI terhubung seperti ChatGPT dan Claude dapat membaca dan menyunting dokumen Anda atas nama Anda. Lihat <connect>Hubungkan ChatGPT dan Claude</connect>."
-      ]
-    },
-    "research": {
-      "title": "Riset dengan DeepWater",
-      "text": [
-        "Buka <strong>Riset</strong> di samping kotak pesan dalam percakapan atau utas balasan, atau di <strong>Dokumen</strong>. Jika tidak tersedia, ikuti petunjuk penyiapan; pemilik atau admin organisasi dapat mengaktifkannya untuk tim."
-      ],
-      "steps": [
-        "Masukkan pertanyaan dan latar belakang, lalu susun rencana bersama DeepWater. Balas perencana untuk memperjelas bab. Tinjau usulannya sebelum memulai.",
-        "Pilih kedalaman riset, tingkat perincian bab, dan bahasa laporan. Pengaturan lanjutan mencakup kualitas pencarian, bahasa sumber, kebaruan, dan gaya penulisan. Kedalaman menentukan upaya riset; perincian bab bukan jumlah kata yang pasti. Perubahan dikirim bersama balasan berikutnya atau saat Anda memulai.",
-        "Pilih laporan lengkap atau ringkasan saja, lalu mulai. Kartu riset diperbarui dalam percakapan. Anda dapat membuka ringkasan yang tersimpan saat laporan lengkap masih disusun. Buka hasilnya di Dokumen untuk memeriksa kutipan, atau unduh laporan dan sumber."
-      ],
-      "items": [
-        "Pembatalan mengirim permintaan berhenti; tunggu konfirmasi. Riset yang dihentikan tidak dapat dilanjutkan. Mencoba impor lagi menyimpan kembali hasil yang sudah ada, bukan mengulangi riset. Jika akses berubah, ikuti pesan untuk memulai riset baru.",
-        "Permintaan riset yang belum dimulai bersifat pribadi. Publikasi di research.deepwater.live dinonaktifkan secara bawaan; mengaktifkannya membuat laporan yang selesai menjadi publik.",
-        "Pada detail laporan, Disertasi memilih bab menyeluruh dengan penyusunan lebih luas dan peninjauan bukti. Prosesnya dapat lebih lama, tanpa panjang yang tetap. Kedalaman riset tetap terpisah. Hanya ringkasan melewati penyusunan laporan akhir, termasuk disertasi. Biarkan DeepWater memilih mengembalikan kedua pengaturan detail kepada perencana."
       ]
     }
   },
@@ -423,7 +589,7 @@
     },
     "newMenu": {
       "alt": "Menu Baru: Folder, Dokumen, Spreadsheet, Situs web, Wireframe, dan Unggah.",
-      "caption": "Baru menambahkan folder, dokumen, spreadsheet, situs web, atau wireframe, atau mengunggah berkas."
+      "caption": "Baru menambahkan folder, dokumen, spreadsheet, tabel, situs web, atau wireframe, atau mengunggah berkas."
     },
     "website": {
       "alt": "Situs web sebuah kafe terbuka di sebelah obrolan dengan Web Designer. Judul halaman terpilih, dan pesan “Buat ini lebih pendek dan taruh di tengah” hampir dikirim.",
@@ -442,7 +608,7 @@
       "caption": "Bagikan dari Dokumen Saya: pilih seseorang dan apakah mereka dapat melihat atau menyunting."
     },
     "menu": {
-      "alt": "Menu untuk sebuah dokumen: Buka, Sunting, Dapatkan Info, Berbagi, Riwayat versi, Ganti nama, Pindahkan ke, Salin tautan, dan Hapus.",
+      "alt": "Menu untuk dokumen: Buka, Edit, Dapatkan Info, Bagikan, Riwayat versi, Ganti nama, Pindahkan ke, Salin tautan, dan Hapus.",
       "caption": "Klik kanan dokumen atau folder mana pun untuk menunya."
     },
     "select": {

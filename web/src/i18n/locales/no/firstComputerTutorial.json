@@ -1,0 +1,74 @@
+{
+  "goal": {
+    "title": "Det du skal gjøre",
+    "text": [
+      "Du skal koble din egen Mac eller Windows-PC til Nessie-teamet ditt, la én agent bruke den, og be agenten skrive en fil der. Agenten skriver den i en egen kopi, så dine egne filer forblir uendret til du godkjenner dem."
+    ],
+    "items": [
+      "En Mac med Apple-brikke (M1 eller nyere) som kjører macOS 15 eller nyere, eller en 64-biters Windows 10- eller 11-PC. Installasjonsveiledningen har detaljene for <mac>Mac</mac> og <windows>Windows</windows>.",
+      "En Nessie-konto i teamet datamaskinen skal arbeide for, åpnet i nettleseren din med det teamet valgt. Du trenger ingen spesiell rolle for å koble til din egen datamaskin.",
+      "En egen privat agent. Denne opplæringen kaller den <strong>Café-hjelper</strong>. For å lage en, se <agent>Opprett din første agent</agent>."
+    ]
+  },
+  "connect": {
+    "title": "1. Installer og koble til Nessie Computer",
+    "steps": [
+      "På datamaskinen du kobler til, åpner du <strong>Admin</strong> → <strong>Maskiner</strong> og trykker <strong>Last ned for Mac</strong> eller <strong>Last ned for Windows</strong>. Installasjonsprogrammet lastes ned.",
+      "Installer det. På en Mac åpner du filen, drar <strong>Nessie Computer</strong> til Programmer, åpner den og tillater bakgrunnshjelperen i Systeminnstillinger hvis macOS spør. På Windows kjører du installasjonsprogrammet, kontrollerer at utgiveren er UnlikeOtherAI s.r.o., og åpner deretter <strong>Nessie Computer</strong> fra Start. Appen viser en kode på åtte siffer.",
+      "I Nessie Computer trykker du <strong>Åpne Nessie for å fullføre</strong>. Nessie åpnes i nettleseren din med vinduet <strong>Legg til en datamaskin</strong>, som viser hvilken datamaskin koden tilhører.",
+      "Kontroller datamaskinens navn og teamet, og trykk deretter <strong>Koble til</strong>. Nessie tester tilkoblingen og viser deretter <strong>Datamaskin tilkoblet</strong>, med mappen agenter kan bruke: en mappe som heter Nessie i hjemmemappen din.",
+      "Trykk <strong>Fortsett</strong>, del den med ingen, og trykk <strong>Lagre og velg agenter</strong>. Datamaskinens side åpnes på fanen <strong>Agenter</strong>."
+    ],
+    "after": [
+      "Koden fungerer én gang og varer i ti minutter. Hvis den har utløpt, henter du en ny i Nessie Computer. <connect>Trinnene for tilkobling</connect> dekker de andre tilfellene."
+    ]
+  },
+  "allow": {
+    "title": "2. La én agent bruke den",
+    "steps": [
+      "Slå på bryteren ved siden av <strong>Café-hjelper</strong>. Den lagres med en gang, og agenten kan nå bruke denne datamaskinen innenfor det Nessie Computer tillater der.",
+      "Åpne <strong>Admin</strong> → <strong>Agenter</strong> → <strong>Mine</strong>, velg <strong>Café-hjelper</strong> og trykk <strong>Åpne samtale</strong>. Din private samtale med agenten åpnes."
+    ]
+  },
+  "ask": {
+    "title": "3. Be agenten gjøre noe",
+    "text": [
+      "Du starter arbeid på en datamaskin fra samtalen. Du velger hva agenten har lov til å gjøre der, for denne ene forespørselen."
+    ],
+    "steps": [
+      "Trykk knappen <strong>Kjør på en maskin</strong> i meldingsfeltet. Et vindu med samme navn åpnes, med <strong>Café-hjelper</strong> under <strong>Agent</strong>.",
+      "Under <strong>Hva den kan gjøre</strong> velger du <strong>Skriv og gjennomgå et utkast</strong>. Datamaskinen din vises under <strong>Maskin</strong> som <strong>Privat maskin</strong>; velg den hvis den ikke allerede er valgt.",
+      "Skriv under <strong>Instruks</strong>: «Skriv en fil som heter specials.txt med dagens tilbud: gulrotkake £3 og tomatsuppe £4,50. List deretter opp hva du endret.»",
+      "Trykk <strong>Start kjøring på maskin</strong>. Instruksen din vises i samtalen, og agenten arbeider og svarer at den har laget <code>specials.txt</code>."
+    ]
+  },
+  "see": {
+    "title": "4. Se hva den gjorde",
+    "steps": [
+      "Åpne <strong>Admin</strong> → <strong>Maskiner</strong>, velg datamaskinen din og velg <strong>Aktivitet</strong>. Under <strong>Venter på godkjenningen din</strong> ser du <strong>Endringer i én fil</strong>.",
+      "Åpne Nessie-mappen i hjemmemappen din. Den inneholder ikke <code>specials.txt</code>, fordi agenten skrev i en kopi, og du har ikke godkjent den."
+    ],
+    "after": [
+      "La endringen ligge der foreløpig. Å godkjenne den krever at du bekrefter hvem du er; <activity>delen om aktivitet på datamaskinen</activity> dekker gjennomgang av endringer."
+    ]
+  },
+  "check": {
+    "title": "Kontroller at det fungerte",
+    "text": [
+      "Det fungerte hvis agentens svar nevner <code>specials.txt</code>, og fanen <strong>Aktivitet</strong> på datamaskinen lister <strong>Endringer i én fil</strong>."
+    ],
+    "items": [
+      "<strong>Ingen datamaskin klar</strong>, etterfulgt av en årsak, i vinduet <strong>Kjør på en maskin</strong>. Hvis det står at ingen datamaskin er delt med denne agenten her, slår du på agentens bryter under fanen <strong>Agenter</strong> på datamaskinen. Hvis det står at datamaskinene den kunne brukt er frakoblet, vekker du datamaskinen og åpner Nessie Computer: se <offline>Få en datamaskin tilbake på nett</offline>.",
+      "Agenten svarte, men ingenting venter på godkjenning. Spør igjen med <strong>Skriv og gjennomgå et utkast</strong>, og behold «list opp hva du endret» i instruksen, slik at agenten gjennomgår sin kopi."
+    ]
+  },
+  "next": {
+    "title": "Hva kan du gjøre videre",
+    "items": [
+      "<whoCanUse>Bestem hvem andre som kan bruke datamaskinen</whoCanUse>.",
+      "<operations>Se hva ellers en agent kan gjøre med en datamaskin</operations>.",
+      "<codingTicket>La en agent skrive kode for en oppgave</codingTicket>.",
+      "<ownModel>Kjør en agent på en modell på din egen datamaskin</ownModel>."
+    ]
+  }
+}

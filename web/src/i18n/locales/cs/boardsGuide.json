@@ -9,7 +9,7 @@
     "title": "Kde je najdete",
     "items": [
       "V <strong>Projektech</strong> rozbalte projekt a zvolte <strong>Nástěnky</strong>. Každá nástěnka je uvedena pod ním; výchozí nástěnka projektu se otevře jako první.",
-      "V telefonu otevřete projekt; nástěnky jsou jako pás nahoře nad nástěnkou.",
+      "V telefonu otevřete projekt; nástěnky jsou v pruhu nahoře na nástěnce. Viz <phone>Nástěnky a projekty v telefonu</phone>.",
       "<strong>Vytvořit nové</strong> → <strong>Úkol</strong> přidá úkol do libovolného projektu a nástěnky odkudkoli v aplikaci.",
       "Vyhledání úkolu podle názvu jej otevře na jeho nástěnce."
     ]
@@ -38,8 +38,8 @@
   "boardSettings": {
     "title": "Nastavení nástěnky",
     "text": [
-      "Otevřete nástěnku a zvolte <strong>Konfigurovat</strong> → <strong>Nastavení nástěnky…</strong>. Její záložky jsou <strong>Obecné</strong>, <strong>Sloupce</strong>, <strong>Sledující</strong>, <strong>Štítky</strong>, <strong>Typy</strong> a <strong>Připojené zdroje</strong>. Na záložce <strong>Obecné</strong> nástěnku přejmenujete, změníte její ikonu a zvolíte <strong>Nastavit jako výchozí</strong>, aby se projekt otvíral na ní.",
-      "V nastavení nástěnky otevřete Sdílení a vyberte tým a oprávnění. Tým může nástěnku prohlížet, také komentovat, vytvářet tikety a upravovat ty přidělené sobě, nebo upravovat všechny upravitelné tikety. V režimu vlastních tiketů se nový tiket přidělí autorovi. Po změně či odebrání přiřazení může autor dál číst a komentovat. Oprávnění lze změnit či odebrat v řádku týmu. Sdílená nástěnka je v přehledu projektů."
+      "Otevřete nástěnku a zvolte <strong>Nastavit</strong> → <strong>Nastavení tabule…</strong>. Karty jsou <strong>Obecné</strong>, <strong>Sloupce</strong>, <strong>Sledující</strong>, <strong>Štítky</strong>, <strong>Typy</strong>, <strong>Připojené zdroje</strong> a <strong>Sdílení</strong>. Na kartě <strong>Obecné</strong> přejmenujete nástěnku, změníte její ikonu a stiskem <strong>Nastavit jako výchozí</strong> ji nastavíte jako nástěnku, kterou se projekt otevírá.",
+      "Host nevidí kartu <strong>Sdílení</strong>. Co tato karta dělá, najdete v <share>Sdílení nástěnky s jiným týmem</share>."
     ]
   },
   "columns": {
@@ -156,7 +156,7 @@
     ],
     "after": [
       "Ověření úkol nikdy nepřesunou: do sloupce Hotovo ho můžete přesunout i s nezaškrtnutými ověřeními. Odkaz na dokument ho otevře v Dokumentech, kde lze soubor stáhnout; odkaz nikomu nedává přístup k dokumentu, který dřív otevřít nemohl.",
-      "Pracovní postup je přísnější. Nemůže přesunout tiket do Hotovo, dokud je některé ověření nezaškrtnuté, pokud to pracovní postup v daném kroku nepovolil s důvodem, který se zveřejní v tiketu. Ověření, která kontrolují živý web, drží tiket mimo Hotovo pro všechny, dokud neprojdou."
+      "Pracovní postup je přísnější. Nemůže přesunout úkol do stavu Hotovo, dokud je některé hodnocení nezaškrtnuté, pokud to pracovní postup nedovoluje s uvedeným důvodem, který se zveřejní u úkolu. Hodnocení, která kontrolují živý web, drží úkol mimo stav Hotovo pro všechny, dokud neprojdou. <live>Ověření v nasazeném prostředí</live> vysvětluje, jak je nastavit."
     ]
   },
   "finish": {
@@ -312,5 +312,77 @@
       "alt": "Záložka Obecné nastavení nástěnky s názvem nástěnky, ikonou, poznámkou, že jde o výchozí nástěnku, sekcí Project Manager s tlačítkem Nastavit s Project Managerem a tlačítkem Smazat nástěnku.",
       "caption": "Nastavení nástěnky → Obecné, kde je Project Manager."
     }
+  },
+  "shareBoard": {
+    "title": "Sdílení nástěnky s jiným týmem",
+    "text": [
+      "Týmy jsou oddělené: jiný tým neuvidí nic z vašeho, pokud to někdo nesdílí. Sdílíte vždy jednu nástěnku, záměrně, s jiným týmem, do kterého patříte. Tento tým dostane jen tuto nástěnku, ne projekt ani jeho další nástěnky."
+    ],
+    "steps": [
+      "Otevřete nástěnku a zvolte <strong>Nastavit</strong> → <strong>Nastavení tabule…</strong> → <strong>Sdílení</strong>. Pokud nástěnku vidíte, ale nemůžete měnit její nastavení, zvolte <strong>Nastavit</strong> → <strong>Sdílení</strong>.",
+      "Zvolte <strong>Sdílet s prvním týmem</strong>, nebo <strong>Sdílet nástěnku</strong>, pokud je nástěnka už sdílená.",
+      "Pod <strong>Týmový</strong> zvolte tým. Seznam obsahuje ostatní týmy, do kterých patříte, včetně týmů v jiných organizacích.",
+      "Pod <strong>Přístup</strong> zvolte, co smí daný tým dělat.",
+      "Zvolte <strong>Sdílet nástěnku</strong>. Tým se objeví pod <strong>Týmy s přístupem</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Může zobrazit",
+        "meaning": "Číst nástěnku, její úkoly a jejich komentáře."
+      },
+      {
+        "term": "Může zobrazit a komentovat",
+        "meaning": "Navíc přidávat komentáře k úkolům."
+      },
+      {
+        "term": "Může vytvářet a upravovat vlastní úkoly",
+        "meaning": "Navíc vytvářet úkoly, které se přiřadí tomu, kdo je vytvoří, a upravovat název, popis, sloupec a prioritu úkolů přiřazených jim. U ostatních úkolů, včetně úkolu, který byl znovu přiřazen nebo nepřiřazen, mohou jen zobrazit a komentovat."
+      },
+      {
+        "term": "Může upravovat",
+        "meaning": "Navíc vytvářet úkoly a upravovat název, popis, sloupec a prioritu jakéhokoli úkolu, který lze upravit ze sdílené nástěnky."
+      }
+    ],
+    "after": [
+      "Chcete-li přístup změnit nebo ukončit, zvolte vedle týmu <strong>Upravit přístup</strong>, vyberte jinou úroveň nebo <strong>Bez přístupu</strong> a zvolte <strong>Uložit</strong>.",
+      "Sdílení může měnit jen tým, který nástěnku vlastní, a musíte v něm být plnohodnotný člen, ne host. Kdokoli, kdo může otevřít projekt, může nastavit <strong>Může zobrazit</strong>. Ostatní tři úrovně vyžadují oprávnění měnit nástěnky projektu."
+    ]
+  },
+  "sharedBoard": {
+    "title": "Otevření nástěnky sdílené s vaším týmem",
+    "steps": [
+      "Přepněte se do týmu, s nímž byla nástěnka sdílena, a pak zvolte <strong>Projekty</strong> → <strong>Procházet všechny projekty</strong>.",
+      "Pod <strong>Nástěnky sdílené s tímto týmem</strong> zvolte nástěnku. Sekce se zobrazí jen tehdy, když je něco sdíleno.",
+      "Zkontrolujte štítek vedle názvu nástěnky, který ukazuje vaši úroveň přístupu. Malý obrázek ukazuje tým, ze kterého nástěnka pochází.",
+      "Zvolte úkol, abyste ho přečetli. S odpovídajícím přístupem můžete komentovat, upravit ho nebo zvolit <strong>Nový úkol</strong>."
+    ],
+    "after": [
+      "Sdílená nástěnka se zobrazuje jako seznam, včetně archivovaných úkolů. Úkol ukazuje název, popis, sloupec, prioritu a komentáře. Řešitelé, štítky, typy, přílohy a propojené dokumenty se nezobrazují.",
+      "Některé úkoly lze jen číst: archivované, které také nepřijímají komentáře, úkoly propojené s GitHubem, Jirou, Linearem nebo Trellem a úkoly, které měly schválení nebo krok pracovního postupu. Úkol, který potřebuje <live>ověření v nasazeném prostředí</live>, nelze přesunout do stavu Hotovo, dokud kontrola neprojde.",
+      "Samotný projekt zůstává pro váš tým zavřený. Hosté vašeho týmu sdílené nástěnky nedostanou."
+    ]
+  },
+  "clientTicket": {
+    "title": "Úkol z konverzace v sekci Klienti",
+    "text": [
+      "Úkol, který vznikl z konverzace se zákazníkem, uvádí <strong>Vytvořeno z konverzace v sekci Klienti</strong>. Vedle něj vás tlačítko <strong>Otevřít konverzaci</strong> tam přenese, pokud smíte danou konverzaci číst."
+    ],
+    "after": [
+      "Jak ho vytvořit, viz <clients>Převedení konverzace na úkol</clients>."
+    ]
+  },
+  "phone": {
+    "title": "Nástěnky a projekty v telefonu",
+    "text": [
+      "Aplikace pro iPhone a Android mají vlastní obrazovky pro projekty a nástěnky."
+    ],
+    "items": [
+      "Výběr projektu v <strong>Projekty</strong> v telefonu otevře jeho nástěnku, na tabletu jeho <strong>Přehled</strong>. Karty nahoře přepínají mezi sekcemi projektu, včetně <strong>Přehled</strong>, <strong>Nástěnky</strong>, <strong>Dokumenty</strong>, <strong>Dashboardy</strong> a <strong>Nastavení</strong>.",
+      "Když má projekt více nástěnek, jejich názvy jsou nad úkoly. V zobrazení karet a řádků zvolte pod nimi <strong>Vše</strong> nebo název sloupce a seznam se zúží na tento sloupec.",
+      "Tlačítko plus přidá úkol. Nahoře na nástěnce ji můžete filtrovat, otevřít <strong>Nastavení tabule…</strong> a otevřít nabídku pro synchronizaci připojených zdrojů, archivaci dokončených úkolů, členy projektu a <strong>Nová tabule…</strong>. Které položky se zobrazí, závisí na nástěnce a vašem přístupu.",
+      "Úkol se otevře jako list. Po úpravě jeho názvu nebo popisu zvolte <strong>Uložit</strong>.",
+      "Nastavení nástěnky má stejné karty jako na webu. Nastavení projektu nabízí <strong>Obecné</strong>, <strong>Lidé</strong>, <strong>Nástěnky</strong>, <strong>Pole</strong>, <strong>Počítače</strong> a <strong>Ověření v nasazeném prostředí</strong>.",
+      "Nástěnky sdílené s vaším týmem jsou uvedeny pod <strong>Nástěnky sdílené s tímto týmem</strong> na obrazovce <strong>Všechny projekty</strong>."
+    ]
   }
 }

@@ -70,6 +70,9 @@
         "crm": {
           "label": "CRM dhe kanalet e klientëve"
         },
+        "teamFinance": {
+          "label": "Financat e ekipit"
+        },
         "softwareFactory": {
           "label": "Fabrika e softuerit"
         },
@@ -103,9 +106,6 @@
         "industries": {
           "label": "Industritë",
           "summary": "Dhoma arratisjeje, restorante, arkitektë, ndërtues, birrari dhe të tjera."
-        },
-        "teamFinance": {
-          "label": "Financat e ekipit"
         }
       }
     },
@@ -151,6 +151,7 @@
       "title": "Zgjidhjet",
       "sales": "Departamenti i shitjeve",
       "crm": "CRM dhe kanalet e klientëve",
+      "teamFinance": "Financat e ekipit",
       "softwareFactory": "Fabrika e softuerit",
       "projectManagement": "Menaxhimi i projekteve",
       "localAi": "Modelet tuaja të IA-së",
@@ -161,8 +162,7 @@
       "support": "Mbështetja e klientëve",
       "sharedDocuments": "Dokumentet e përbashkëta",
       "employees": "Punonjësit digjitalë",
-      "industries": "Industritë",
-      "teamFinance": "Financat e ekipit"
+      "industries": "Industritë"
     },
     "documentation": {
       "title": "Dokumentacioni"

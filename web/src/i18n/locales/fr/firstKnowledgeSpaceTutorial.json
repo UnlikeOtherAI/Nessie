@@ -1,0 +1,71 @@
+{
+  "goal": {
+    "title": "Ce que vous allez faire",
+    "text": [
+      "Vous allez créer un dossier partagé pour les documents de salle d’un café, y mettre une page écrite et un fichier importé, faire entrer un collègue et un agent, puis demander à l’agent de répondre à une question à partir de ces documents."
+    ],
+    "items": [
+      "Un collègue qui fait déjà partie de votre équipe. Voir <firstTeam>Configurer votre équipe et inviter des personnes</firstTeam>.",
+      "Un agent à vous, avec lequel vous pouvez discuter, et un modèle choisi. Voir <firstAgent>Créer votre premier agent</firstAgent>.",
+      "Un court fichier texte sur votre ordinateur appelé <strong>price-list.txt</strong> avec deux lignes : <em>Flat white 3.20</em> et <em>Oat milk 0.40 extra</em>."
+    ]
+  },
+  "space": {
+    "title": "1. Créer l’espace",
+    "text": [
+      "Un espace est un dossier partagé avec ses propres accès. Vous en créez un pour que ces documents appartiennent à un groupe et non à vous seul."
+    ],
+    "steps": [
+      "Choisissez <strong>Docs</strong> dans la barre de gauche. Documents s’ouvre pour l’équipe dans laquelle vous vous trouvez.",
+      "Choisissez <strong>Nouveau</strong> → <strong>Espace…</strong>. La boîte de dialogue <strong>Créer un espace</strong> s’ouvre.",
+      "Saisissez <strong>Salle</strong> dans <strong>Nom</strong>, laissez <strong>Visibilité</strong> sur <strong>Privé</strong>, cochez votre agent sous <strong>Agents</strong> et choisissez <strong>Créer l’espace</strong>. <strong>Salle</strong> apparaît sous <strong>Espaces</strong>."
+    ]
+  },
+  "documents": {
+    "title": "2. Ajouter les documents",
+    "steps": [
+      "Ouvrez <strong>Salle</strong> et choisissez <strong>Nouveau</strong> → <strong>Document</strong>. Un éditeur s’ouvre.",
+      "Saisissez <strong>Horaires d’ouverture</strong> comme titre et, dans le texte, <em>Nous ouvrons de 8 h à 17 h tous les jours. Le jeudi et le vendredi, nous restons ouverts jusqu’à 21 h.</em> Choisissez ensuite <strong>Publier</strong>. La page apparaît dans le dossier ; un brouillon ne serait pas trouvé par la recherche.",
+      "De retour dans le dossier, choisissez <strong>Nouveau</strong> → <strong>Importer…</strong> et sélectionnez <strong>price-list.txt</strong>. La progression s’affiche en bas du dossier, puis le fichier apparaît à côté de votre page."
+    ]
+  },
+  "share": {
+    "title": "3. Faire entrer votre collègue",
+    "steps": [
+      "Avec <strong>Salle</strong> ouvert, choisissez <strong>Partage et paramètres</strong>, le bouton à curseurs de la barre d’outils. La boîte de dialogue <strong>Paramètres de l’espace</strong> s’ouvre. Votre agent est déjà coché sous <strong>Agents autorisés</strong>.",
+      "Cochez votre collègue sous <strong>Personnes ayant accès</strong>, puis choisissez <strong>Fermer</strong>. La modification est enregistrée au fur et à mesure, et votre collègue trouve maintenant <strong>Salle</strong> dans son propre <strong>Docs</strong>."
+    ],
+    "after": [
+      "Un espace <strong>Privé</strong> est ouvert à vous et aux personnes et agents que vous ajoutez. Voir <spaceSettings>Modifier les personnes d’un espace</spaceSettings>."
+    ]
+  },
+  "ask": {
+    "title": "4. Interroger votre agent",
+    "steps": [
+      "Ouvrez <strong>Admin</strong> → <strong>Agents</strong>, choisissez votre agent, puis <strong>Ouvrir la conversation</strong>.",
+      "Envoyez : <em>D’après les documents de Salle, à quelle heure fermons-nous le vendredi et combien coûte un flat white au lait d’avoine ?</em> L’agent cherche dans l’espace et répond."
+    ],
+    "after": [
+      "La réponse doit être <strong>21:00</strong> et <strong>3.60</strong>."
+    ]
+  },
+  "check": {
+    "title": "Vérifier que cela a fonctionné",
+    "text": [
+      "L’agent donne les deux chiffres à partir de vos deux documents. S’il dit qu’il ne les trouve pas :"
+    ],
+    "items": [
+      "Ouvrez <strong>Salle</strong> → <strong>Partage et paramètres</strong> et vérifiez que votre agent est coché sous <strong>Agents autorisés</strong>.",
+      "Si la page est marquée <strong>Brouillon</strong>, ouvrez-la et choisissez <strong>Publier</strong>. Un fichier que vous venez d’importer peut prendre un moment avant d’être consultable, alors posez la question à nouveau. Voir <files>Importer des fichiers et les ouvrir</files>."
+    ]
+  },
+  "next": {
+    "title": "Et ensuite",
+    "items": [
+      "<write>Rédiger et publier un document</write> : brouillons, étiquettes et liens entre les pages.",
+      "<visibility>Qui peut voir quoi</visibility> et <ask>Demander à un agent de lire ou d’écrire</ask>.",
+      "<channel>Démarrer un canal et discuter avec votre équipe</channel>.",
+      "<scheduled>Faire exécuter quelque chose à un agent selon un calendrier</scheduled>."
+    ]
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "goal": {
+    "title": "Çfarë do të bëni",
+    "text": [
+      "Konfiguroni një formular regjistrimi, bashkohuni vetë me listën e tij, hartoni një email, testojeni, dërgojeni dhe lexoni rezultatet. Shembulli është Juniper Café që dërgon lajme për menynë e pranverës. Lexuesi juaj i parë jeste ju, kështu që asgjë nuk arrin te askush tjetër."
+    ],
+    "items": [
+      "Një kuti postare e ekipit për të dërguar. Një pronar ose administrator i organizatës shton një; shihni <mailbox>Shtoni një adresë të ekipit</mailbox>.",
+      "Regjistrime klientësh të konfiguruara për ekipin tuaj, gjë që ndodh automatikisht. Shihni <crm>Kontaktet dhe CRM</crm> nëse një faqe thotë ndryshe.",
+      "Një adresë email tuajën për t’u regjistruar me të."
+    ]
+  },
+  "sender": {
+    "title": "1. Konfiguroni dërguesin",
+    "steps": [
+      "Hapni <strong>Klientët</strong> › <strong>Buletini</strong> › <strong>Cilësimet</strong> dhe gjeni <strong>Dërgimi</strong>. Kutia juaj postare e ekipit është e listuar te <strong>Adresat nga të cilat dërgohet</strong>.",
+      "Shkruani adresën postare të kafesë te <strong>Adresa postare</strong> dhe klikoni jashtë kutisë. Nessie e shtyp atë në fundin e çdo emaili, dhe shfaqet <strong>U ruajt.</strong>"
+    ]
+  },
+  "signup": {
+    "title": "2. Krijoni një formular regjistrimi dhe bashkohuni me të",
+    "steps": [
+      "Hapni <strong>Klientët</strong> › <strong>Buletini</strong> › <strong>Formularët e regjistrimit</strong> dhe shtypni <strong>Krijo formularin</strong>. Shkruani <strong>Juniper news</strong> te <strong>Emër</strong>, lëreni <strong>Njerëzit bashkohen</strong> në listën e tyre të re, dhe shtypni <strong>Krijo formularin</strong>.",
+      "Te skeda <strong>Formulari</strong>, kontrolloni që <strong>Email konfirmimi nga</strong> tregon kutinë tuaj postare të ekipit; nëse jo, zgjidhni atë.",
+      "Hapni <strong>Shto në faqen tënde</strong> dhe, te <strong>Lidhja me formularin</strong>, shtypni <strong>E hapur</strong>. Shkruani adresën tuaj email në faqe dhe dërgojeni, më pas shtypni butonin te emaili që vjen. Tani jeni në listë, dhe skeda <strong>Regjistrimet</strong> e formularit ju tregon si <strong>Në listë</strong> pas pak pritjeje."
+    ]
+  },
+  "design": {
+    "title": "3. Dizajnoni emailin",
+    "steps": [
+      "Hapni <strong>Klientët</strong> › <strong>Buletini</strong> › <strong>Fushatat</strong> dhe shtypni <strong>Fushatë e re</strong>. Shkruani <strong>Menyja e pranverës</strong> te <strong>Emër</strong> dhe zgjidhni listën tuaj të re te <strong>Dërgo te</strong>.",
+      "Te <strong>Nis nga</strong>, zgjidhni <strong>Dizajnet</strong> dhe shtypni <strong>Shfleto 51 dizajne</strong>. Zgjidhni <strong>Ushqim dhe pije</strong>, hapni një dizajn që ju pëlqen, shtypni <strong>Përdor këtë dizajn</strong> dhe më pas <strong>Krijo fushatën</strong>.",
+      "Te faqja e fushatës, nën <strong>Kontrollo para se të dërgosh</strong>, gjeni <strong>Nga</strong>: zgjidhni kutinë tuaj postare te <strong>Address</strong> dhe shkruani <strong>Juniper Café</strong> te <strong>Emër</strong>. Më pas vendosni <strong>Rreshti i subjektit</strong> si <strong>Menyja jonë e pranverës është këtu</strong>.",
+      "Shtypni <strong>Redakto emailin</strong>. Zgjidhni titullin e dizajnit, shkruani tuajin, si <strong>Pranvera në tavolinë</strong>, dhe shtypni <strong>U bë</strong>. Ndërtuesi ruan ndërsa punoni."
+    ],
+    "after": [
+      "Zëvendësoni çdo fjalë tjetër shembull në dizajn përpara se ta dërgoni te lexuesit e vërtetë."
+    ]
+  },
+  "send": {
+    "title": "4. Testoni, dërgoni dhe lexoni rezultatet",
+    "steps": [
+      "Shtypni <strong>Dërgo një provë te kutia ime</strong>. Nessie thotë për cilën adresë u dërgua. Hapeni emailin dhe lexojeni ashtu si do ta lexonte një lexues.",
+      "Shtypni <strong>Dërgo…</strong>. Nessie llogarit kush e merr, më pas shtypni <strong>Dërgo te 1 person</strong>. Një email i dërguar nuk mund të tërhiqet mbrapsht.",
+      "Hapni emailin që arrin te adresa me të cilën u regjistruat dhe klikoni një lidhje në të. Më pas hapeni përsëri fushatën te <strong>Fushatat</strong> dhe lexoni <strong>Përmbledhja</strong>, që tregon hapjet, klikimet, çregjistrimet dhe emailet e kthyera."
+    ]
+  },
+  "check": {
+    "title": "Kontrolloni që funksionoi",
+    "text": [
+      "Fushata është shënuar <strong>Dërguar</strong>, dhe <strong>Marrësit</strong> liston adresën tuaj dhe atë që keni bërë. Hapjet dhe klikimet mund të duhet kohë për t’u shfaqur."
+    ],
+    "items": [
+      "<strong>Nuk ka email konfirmimi.</strong> Shikoni te dosja e spamit, dhe kontrolloni kutinë postare të zgjedhur te <strong>Email konfirmimi nga</strong>. Skeda <strong>Regjistrimet</strong> mund ta dërgojë përsëri konfirmimin. Shihni <signups>Mblidhni regjistrime në faqen tuaj</signups>.",
+      "<strong>Nuk mund të shtypni Dërgo.</strong> Faqja thotë <strong>Ende e nevojshme</strong> dhe emëron çfarë mungon: një listë, një dërgues, një subjekt ose emaili."
+    ]
+  },
+  "next": {
+    "title": "Çfarë më pas",
+    "items": [
+      "<site>Vendosni formularin e regjistrimit në faqen tuaj</site>",
+      "<builder>Përdorni më shumë blloqe të ndërtuesit</builder>",
+      "<contact>Merrni mesazhe me një formular kontakti</contact>",
+      "<workflow>Automatizoni një rutinë me një workflow</workflow>"
+    ]
+  }
+}

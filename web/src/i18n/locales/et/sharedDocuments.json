@@ -27,7 +27,7 @@
       "items": [
         "<strong>Küsi, ja ta leiab dokumendi.</strong> Agent otsib dokumentidest, mida ta tohib lugeda, ja vastab nende põhjal.",
         "<strong>Vaata, kuidas ta kirjutab.</strong> Kui agent kirjutab aruannet, näed teksti saabumas, kui ta kirjutab. Peata ta igal hetkel ja midagi ei salvestata.",
-        "<strong>Assistent iga dokumendi kõrval.</strong> Vajuta avatud dokumendil <strong>Assistent</strong> ja palu muudatust; agent muudab lehte, mida sa vaatad.",
+        "<strong>Assistent iga dokumendi kõrval.</strong> Vajuta mis tahes avatud dokumendil <strong>Lehe assistent</strong> ja palu muudatust; agent muudab lehte, mida sa parasjagu vaatad.",
         "<strong>Elavad spreadsheetid.</strong> Agent täidab või korrastab spreadsheeti, samal ajal kui sina näed lahtrite muutumist, ja kõik näevad, kes seal on."
       ]
     },
@@ -61,7 +61,7 @@
         "Lohista sinna mõned failid: hinnakiri, leping, eelmise kuu märkmed.",
         "Vestluses palu oma isiklikul assistendil need lugeda ja kirjutada üheleheküljeline kokkuvõte samasse kausta. Vaata, kuidas see kirjutab.",
         "Ava kokkuvõte, vajuta <strong>Muuda</strong> ja muuda üks rida. Seejärel ava <strong>Versiooniajalugu</strong>, et näha mõlemat versiooni.",
-        "Tee kokkuvõttele paremklõps, vali <strong>Jagamine…</strong> ja jaga see kolleegiga."
+        "Paremklõpsa kokkuvõttel, vali <strong>Jaga</strong> ja jaga seda kolleegiga."
       ],
       "after": [
         "Iga samm on selgitatud juhendites: <documents>Dokumendid</documents>, <spreadsheets>Spreadsheets</spreadsheets> ja <folderSync>Dokumentide sünkroonimine arvutisse</folderSync>."

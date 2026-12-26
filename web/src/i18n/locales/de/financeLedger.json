@@ -1,0 +1,194 @@
+{
+  "purpose": {
+    "title": "Wofür es da ist",
+    "text": [
+      "Das Hauptbuch enthält die Bücher Ihres Teams: den Kontenplan, die darauf gebuchten Buchungen und die abgeschlossenen Perioden. Berichte zeigen Ihre Zahlungen und Ihre buchhalterische Lage, und zum Monatsende können Sie ein Paket mit Unterlagen für Ihre Steuerberatung herunterladen.",
+      "Zahlungsbuchungen, Rechnungen und Lieferantenrechnungen erscheinen erst in den Buchhaltungsberichten, nachdem Sie sie im Hauptbuch erfasst haben."
+    ]
+  },
+  "where": {
+    "title": "So finden Sie ihn",
+    "items": [
+      "<strong>Admin</strong> › <strong>Finanzeinstellungen</strong> › <strong>Hauptbuch einrichten</strong>, um die Bücher und Konten einzurichten.",
+      "<strong>Finanzen</strong> › <strong>Hauptbuch</strong>, mit <strong>Kontenplan</strong>, <strong>Buchungen und Verlauf</strong>, <strong>Belegprüfung</strong> und <strong>Periodenabschluss</strong>.",
+      "<strong>Finanzen</strong> › <strong>Berichte</strong>, mit <strong>Zahlungsberichte</strong> und <strong>Buchhaltungsberichte</strong>. Die Finanzübersicht hat außerdem eine Schaltfläche <strong>Berichte</strong>.",
+      "<strong>Finanzen</strong> › <strong>Monatsabschluss</strong>.",
+      "<strong>Admin</strong> › <strong>Finanzeinstellungen</strong> › <strong>Berichtswesen</strong>, für die Berichtswährung und Wechselkurse."
+    ],
+    "after": [
+      "Die Nessie-Apps für iPhone, iPad und Android haben eigene Ansichten für Hauptbuch, Kontoauszug und Monatsabschluss."
+    ]
+  },
+  "before": {
+    "title": "Bevor Sie beginnen",
+    "items": [
+      "Akzeptieren Sie die Finanzbedingungen und prüfen Sie Ihren Zugriff unter <finance>Finanzen: Erste Schritte</finance>. Was Sie im Hauptbuch sehen und tun können, hängt von Ihrem Finanzzugriff im ausgewählten Team ab.",
+      "Erfassen Sie zuerst das Geld: siehe <financeCash>Zahlungsbuch</financeCash>, <financeInvoicing>Rechnungsstellung</financeInvoicing> und <financeSuppliers>Lieferanten und Rechnungen</financeSuppliers>."
+    ]
+  },
+  "setup": {
+    "title": "Die Bücher einrichten",
+    "steps": [
+      "Öffnen Sie <strong>Admin</strong> › <strong>Finanzeinstellungen</strong> › <strong>Hauptbuch einrichten</strong>.",
+      "Wählen Sie die <strong>Buchführungswährung</strong> und den <strong>Ersten Buchungstag</strong> und wählen Sie dann <strong>Buchführung einrichten</strong>. Beides können Sie danach nicht mehr ändern.",
+      "Legen Sie Ihre Konten an und erfassen Sie danach die Eröffnungssalden mit Datum des ersten Buchungstags."
+    ]
+  },
+  "accounts": {
+    "title": "Den Kontenplan aufbauen",
+    "steps": [
+      "Öffnen Sie <strong>Finanzen</strong> › <strong>Hauptbuch</strong> › <strong>Kontenplan</strong> und wählen Sie <strong>Konto hinzufügen</strong>.",
+      "Tragen Sie die <strong>Kontonummer</strong> und den <strong>Kontoname</strong> ein und wählen Sie die <strong>Kontoart</strong>: <strong>Vermögen</strong>, <strong>Verbindlichkeit</strong>, <strong>Eigenkapital</strong>, <strong>Erträge</strong> oder <strong>Ausgabe</strong>.",
+      "Wählen Sie die Zeile eines Kontos, um die Buchungen zu sehen, die es verwenden."
+    ]
+  },
+  "journals": {
+    "title": "Buchungen erfassen und stornieren",
+    "steps": [
+      "Öffnen Sie <strong>Hauptbuch</strong> › <strong>Buchungen und Verlauf</strong> und wählen Sie <strong>Neue Buchung</strong>. Sie brauchen mindestens zwei Konten.",
+      "Wählen Sie die <strong>Buchungsart</strong>: <strong>Anfangsbestände</strong>, <strong>Manuelle Buchung</strong>, <strong>Periodenabgrenzung</strong> oder <strong>Korrekturbuchung</strong>. Anfangsbestände müssen mit dem Datum des ersten Buchungstags versehen sein.",
+      "Tragen Sie das <strong>Buchungsdatum</strong> und eine Beschreibung ein und füllen Sie dann jede Zeile mit einem Konto, Soll oder Haben und einem Betrag aus. Mit <strong>Zeile hinzufügen</strong> fügen Sie weitere hinzu. Die Summen von Soll und Haben müssen übereinstimmen.",
+      "Wählen Sie <strong>Buchung erfassen</strong>."
+    ],
+    "after": [
+      "Um eine erfasste Buchung zu korrigieren, öffnen Sie sie und wählen Sie <strong>Buchung stornieren</strong>. Geben Sie ein Datum in einer offenen Periode und den Grund an. Die Stornierung bucht jede Zeile auf der Gegenseite, und die ursprüngliche Buchung bleibt im Verlauf erhalten."
+    ]
+  },
+  "sources": {
+    "title": "Gespeicherte Belege ins Hauptbuch buchen",
+    "text": [
+      "Die Belegprüfung listet die gespeicherten Finanzbelege auf: <strong>Zahlungsbuchung</strong>, <strong>Ausgangsrechnung oder Gutschrift</strong>, <strong>Kundenzahlung</strong>, <strong>Kundenerstattung</strong>, <strong>Lieferantenrechnung</strong> und <strong>Korrektur einer Lieferantenrechnung</strong>. Ändern Sie den <strong>Belegart</strong> in den Filtern, um jede Art zu sehen."
+    ],
+    "steps": [
+      "Öffnen Sie <strong>Hauptbuch</strong> › <strong>Belegprüfung</strong>.",
+      "Bei einem Beleg mit der Markierung <strong>Prüfbereit</strong> wählen Sie <strong>Zur Buchung prüfen</strong>.",
+      "Prüfen Sie die Beschreibung, wählen Sie je Zeile ein Konto und die Seite und sorgen Sie dafür, dass Soll und Haben dem Betrag des Belegs entsprechen.",
+      "Wählen Sie <strong>Buchung erfassen</strong>."
+    ],
+    "after": [
+      "Ein Beleg in einer anderen Währung zeigt <strong>Passender Wechselkurs fehlt</strong>, bis Sie für sein Datum einen Kurs unter <strong>Finanzeinstellungen</strong> › <strong>Berichtswesen</strong> speichern.",
+      "Bei einer Zahlungsbuchung, Kundenzahlung oder Erstattung schlägt Nessie unter Umständen passende Belege vor. Beschreiben zwei Belege dasselbe Geld, wählen Sie den Treffer unter <strong>Dieselbe Zahlung oder Erstattung</strong>, damit er nur einmal gebucht wird. Um den Beleg getrennt zu buchen, wählen Sie <strong>Diesen Beleg einzeln buchen</strong> und geben Sie einen Grund an.",
+      "Liegt das Datum des Belegs in einer abgeschlossenen Periode, geben Sie ein Buchungsdatum in einer offenen Periode und den <strong>Grund der Korrektur</strong> an. Die Buchung behält das ursprüngliche Datum und den ursprünglichen Grund.",
+      "Änderungen am Hauptbuch, die ein Agent oder ein verbundenes Programm vorschlägt, warten unter <strong>Freigaben für das Hauptbuch</strong>. Siehe <financeAgents>Xero, der CFO-Agent und Finanzfreigaben</financeAgents>."
+    ]
+  },
+  "close": {
+    "title": "Eine Buchungsperiode abschließen",
+    "text": [
+      "Der Abschluss sperrt das gewählte Datum und alle früheren Daten dauerhaft. Prüfen Sie zuerst die Berichte und die nicht gebuchten Belege."
+    ],
+    "steps": [
+      "Öffnen Sie <strong>Hauptbuch</strong> › <strong>Periodenabschluss</strong>.",
+      "Tragen Sie <strong>Abschluss bis einschließlich</strong> ein. Nessie zeigt, wie viele Belege bis zu diesem Datum noch nicht gebucht sind.",
+      "Wählen Sie <strong>Belegprüfung</strong>, um sie zu prüfen. Bleiben einige ungebucht und schließen Sie trotzdem ab, kreuzen Sie <strong>Ich habe die nicht gebuchten Belege für diesen Abschluss geprüft.</strong> an.",
+      "Tragen Sie den Grund ein und wählen Sie <strong>Periode abschließen</strong>."
+    ],
+    "after": [
+      "Einen Beleg, den Sie später finden, buchen Sie mit einem Datum in einer offenen Periode als Korrektur."
+    ]
+  },
+  "cashReports": {
+    "title": "Kassenbestände und Zahlungsströme prüfen",
+    "steps": [
+      "Öffnen Sie <strong>Finanzen</strong> › <strong>Berichte</strong> › <strong>Zahlungsberichte</strong>.",
+      "Stellen Sie in den Filtern <strong>Von</strong> und <strong>Bis</strong> ein, wählen Sie eine Berichtswährung, wenn Sie umgerechnete Summen wünschen, und wählen Sie <strong>Zeitraum anwenden</strong>.",
+      "Prüfen Sie die Salden bis zum Enddatum, einschließlich archivierter Konten.",
+      "Wählen Sie unter <strong>Zahlungsströme</strong> eine Währung, um die <strong>Zugrunde liegende Buchungen</strong> zu filtern, und öffnen Sie dann eine Buchung, um ihren Beleg zu sehen."
+    ],
+    "after": [
+      "<strong>Zahlungsströme</strong> zeigt Eingänge, Ausgänge und die Nettobewegung in jeder Originalwährung. Umbuchungen erscheinen bei den zugrunde liegenden Buchungen und bleiben aus den Summen der Zahlungsströme heraus. Korrekturen zählen am Datum der Korrektur.",
+      "Umgerechnete Summen verwenden den gespeicherten Kurs für das Buchungsdatum jeder Buchung und zeigen, wie viele Buchungen ausgelassen wurden. Die Schaltfläche <strong>Einstellungen</strong> neben dieser Meldung öffnet <strong>Finanzeinstellungen</strong> › <strong>Berichtswesen</strong>, wo Sie die fehlenden Kurse hinzufügen können."
+    ]
+  },
+  "statements": {
+    "title": "Die Buchhaltungsberichte lesen",
+    "steps": [
+      "Öffnen Sie <strong>Finanzen</strong> › <strong>Berichte</strong> › <strong>Buchhaltungsberichte</strong> und legen Sie den Zeitraum in den Filtern fest.",
+      "Wählen Sie <strong>Saldenliste</strong>, <strong>Gewinn- und Verlustrechnung</strong> oder <strong>Bilanz</strong>.",
+      "Öffnen Sie eine Kontenzeile, um ihre Buchungen zu sehen, und öffnen Sie dann eine Buchung, um ihre Buchung anzusehen. Wählen Sie <strong>Zurück zu den Berichten</strong>, um zurückzukehren.",
+      "Wählen Sie <strong>Diese Version im Link festhalten</strong>, damit die Daten und die Stelle im Buchungsverlauf fest bleiben und spätere Buchungen die Zahlen unter diesem Link nicht ändern.",
+      "Laden Sie die angezeigte Version als <strong>CSV</strong> oder <strong>JSON</strong> herunter."
+    ],
+    "after": [
+      "Die Berichte enthalten nur gebuchte Buchungen bis zur angezeigten Stelle im Buchungsverlauf. <strong>Quelldatensätze prüfen</strong> führt Sie zu den Belegen für dieselben Daten."
+    ]
+  },
+  "monthEnd": {
+    "title": "Den Monat abschließen und Ihrer Steuerberatung die Unterlagen schicken",
+    "steps": [
+      "Öffnen Sie <strong>Finanzen</strong> › <strong>Monatsabschluss</strong> und wählen Sie den <strong>Monat</strong>. Der letzte Monat ist zunächst ausgewählt.",
+      "Erledigen Sie die Prüfungen: <strong>Zu erfassende Belege</strong>, <strong>Nicht zugeordnete Bankumsätze</strong> und <strong>Bis Monatsende ungebuchte Belege</strong>. Wählen Sie eine Zeile, um die offenen Punkte zu öffnen.",
+      "Wählen Sie <strong>Periodenabschluss</strong>, wenn Sie den Monat im Hauptbuch sperren möchten.",
+      "Um eine Einreichungsbestätigung oder anderen Nachweis aufzunehmen, hängen Sie ihn an ein Ticket in diesem Team, wählen Sie <strong>Einreichungsnachweis aus einem Ticket verknüpfen</strong> und wählen Sie die Datei.",
+      "Erscheint unter <strong>Paket für</strong> eine Länderauswahl, wählen Sie ein Land oder <strong>Interne Prüfung</strong>. Länderpakete decken Monate im Jahr 2026 ab.",
+      "Wenn Sie Lohndaten exportieren dürfen, setzen Sie das Häkchen bei <strong>Abgeschlossene Lohnläufe einbeziehen</strong>, damit sie im selben ZIP-Archiv liegen.",
+      "Wählen Sie <strong>Monatspaket als ZIP herunterladen</strong>."
+    ],
+    "after": [
+      "Öffnen Sie <code>manifest.json</code> im ZIP-Archiv, bevor Sie es weitergeben. Die Datei nennt, was enthalten ist, und die bekannten Lücken, etwa fehlende Werte oder Originaldateien. Ein großes Paket kommt als nummerierte Dateien mit einem Index: Bewahren Sie sie in einem Ordner auf und öffnen Sie die Datei .001 mit 7-Zip.",
+      "Das Paket enthält Arbeitsunterlagen aus den Belegen dieses Teams. Ihre Steuerberatung reicht erforderliche Meldungen separat ein, Nessie reicht nichts ein. Berechtigte Lohnbuchhaltung kann Lohn-Arbeitsunterlagen auch selbst herunterladen: siehe <financePayroll>Lohn</financePayroll>."
+    ]
+  },
+  "export": {
+    "title": "Einen Zahlungsexport für Ihre Steuerberatung festschreiben",
+    "steps": [
+      "Legen Sie unter <strong>Finanzen</strong> › <strong>Berichte</strong> › <strong>Zahlungsberichte</strong> den Zeitraum fest.",
+      "Wählen Sie unter <strong>Export für die Buchhaltung</strong> die Option <strong>Festen Export speichern</strong>.",
+      "Wählen Sie neben der gespeicherten Zeit <strong>CSV</strong> oder <strong>JSON</strong>. Um dieselben Daten später erneut herunterzuladen, wählen Sie denselben Zeitraum und verwenden Sie den gespeicherten Export."
+    ],
+    "after": [
+      "Ein fester Export behält die Anfangs- und Endsalden, Zahlungsbuchungen, Kurse, Angaben zum Kontoauszug und Verknüpfungen zu den Originalen. Forderungen und Lieferantenrechnungen bis zum Enddatum sind enthalten, wenn Sie sie einsehen können. Die Datei nennt jeden Abschnitt, der fehlt. Um einen Export mit Forderungen herunterzuladen, brauchen Sie Zugriff darauf.",
+      "Ein Team mit erfassten Forderungen kann einen Export festschreiben, bevor es ein Zahlungskonto anlegt, wenn Sie Zahlungsbelege einsehen und anlegen dürfen und die Forderungen lesen können."
+    ]
+  },
+  "reporting": {
+    "title": "Berichtseinstellungen und Wechselkurse festlegen",
+    "steps": [
+      "Öffnen Sie <strong>Admin</strong> › <strong>Finanzeinstellungen</strong> › <strong>Berichtswesen</strong>.",
+      "Wählen Sie die <strong>Berichtswährung</strong>, die <strong>Zeitzone für Berichte</strong> und den Monat und Tag, an dem Ihr Geschäftsjahr beginnt, und wählen Sie dann <strong>Berichtseinstellungen speichern</strong>.",
+      "Um einen Umrechnungskurs zu speichern, wählen Sie <strong>Wechselkurs hinzufügen</strong>. Tragen Sie die beiden Währungen, das Kursdatum, den Kurs und seine Quelle ein und wählen Sie dann <strong>Wechselkurs speichern</strong>.",
+      "Um einen gespeicherten Kurs zu ersetzen, öffnen Sie ihn und wählen Sie <strong>Kurs korrigieren</strong>. Frühere Fassungen bleiben im Verlauf erhalten.",
+      "Mit <strong>Umrechnung anzeigen</strong> prüfen Sie ein Währungspaar, das Datum und den Betrag."
+    ],
+    "after": [
+      "Nessie rechnet nur um, wenn ein gespeicherter Kurs zur Richtung und zum genauen Datum passt. Der ursprüngliche Betrag und die Währung bleiben so, wie sie erfasst wurden. Ein Geschäftsjahr kann nicht am 29. Februar beginnen."
+    ]
+  },
+  "words": {
+    "title": "Was die Begriffe bedeuten",
+    "terms": [
+      {
+        "term": "Im Hauptbuch",
+        "meaning": "Der Beleg hat eine Buchung im Hauptbuch."
+      },
+      {
+        "term": "Prüfbereit",
+        "meaning": "Der Beleg ist gespeichert und wartet darauf, dass Sie ihn buchen."
+      },
+      {
+        "term": "Passender Wechselkurs fehlt",
+        "meaning": "Kein gespeicherter Wechselkurs passt zur Währung und zum Datum des Belegs."
+      },
+      {
+        "term": "Vor dem Eröffnungsdatum",
+        "meaning": "Der Beleg ist auf einen Tag vor Ihrem ersten Buchungstag datiert."
+      },
+      {
+        "term": "In einer abgeschlossenen Periode",
+        "meaning": "Das Datum des Belegs ist gesperrt, daher wird er als Korrektur gebucht."
+      },
+      {
+        "term": "Nach diesem Bericht gebucht",
+        "meaning": "Die Buchung wurde nach der Fassung des Berichts gebucht, die Sie gerade lesen."
+      }
+    ]
+  },
+  "good": {
+    "title": "Gut zu wissen",
+    "items": [
+      "Die Bücher gehören zum ausgewählten Team. Nichts wird mit einem anderen Team geteilt.",
+      "Zahlungsberichte entstehen aus Zahlungsbuchungen, Buchhaltungsberichte aus gebuchten Buchungen. Deshalb können ihre Zahlen abweichen.",
+      "Zahlungsberichte sind keine Erfolgsrechnung für steuerliche Zwecke und zeigen keine fällige Steuer."
+    ]
+  }
+}

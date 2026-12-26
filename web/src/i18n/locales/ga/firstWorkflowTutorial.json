@@ -1,0 +1,67 @@
+{
+  "goal": {
+    "title": "Cad a dhéanfaidh tú",
+    "text": [
+      "Tógfaidh tú sreabhadh oibre dhá chéim do chaifé: léann Nessie leathanach gréasáin poiblí soláthraí, ansin postálann gníomhaire achoimre ghearr de i gcainéal. Tástálfaidh tú é, rithfidh tú uair amháin é agus léifidh tú an rith."
+    ],
+    "items": [
+      "Ní mór duit a bheith ina úinéir nó riarthóir eagraíochta, toisc gur iadsan amháin a chruthaíonn agus a reáchtálann sreafaí oibre. Féach <roles>Leibhéil rochtana</roles>.",
+      "Gníomhaire roinnte, ní príobháideach, a cuireadh le cainéal. Féach <firstAgent>Cruthaigh do chéad ghníomhaire</firstAgent> agus <sharing>Cé atá in ann é a úsáid agus cé atá in ann é a athrú</sharing>.",
+      "Cainéal don achoimre. Féach <firstChannel>Tosaigh cainéal agus labhair le do fhoireann</firstChannel>.",
+      "Seoladh leathanaigh gréasáin phoiblí le faire air, mar leathanach nuachta soláthraí."
+    ]
+  },
+  "draw": {
+    "title": "1. Tarraing an sreabhadh oibre",
+    "steps": [
+      "Oscail <strong>Admin</strong> → <strong>Uathoibriúcháin</strong> → <strong>Workflows</strong> agus roghnaigh <strong>Sreabhadh oibre nua</strong>. Osclaíonn an dearthóir le canbháis fholamh.",
+      "Sa réimse ainm ag barr an leathanaigh, clóscríobh <strong>Nuacht an tsoláthraí</strong>.",
+      "Ar thaobh na láimhe clé den chanbháis, roghnaigh <strong>Uirlisí</strong>, ansin <strong>Tarraing gréasán</strong>. Roghnaigh an chéim nua, agus in <strong>Socruithe céime</strong> clóscríobh seoladh do leathanaigh, ag tosú le https://, in <strong>URL</strong>.",
+      "Roghnaigh an <strong>+</strong> ar aschur chéim Tarraing gréasán, ansin <strong>Gníomhairí</strong> agus do ghníomhaire. Tagann an chéim ghníomhaire tar éis é, nasctha cheana féin.",
+      "Roghnaigh an chéim ghníomhaire. Roghnaigh do chainéal faoi <strong>Cainéal</strong>. In <strong>Treoir</strong>, scríobh <em>Déan achoimre ar an leathanach seo i dtrí líne ghearra do fhoireann an chaifé:</em> agus ansin cóipeáil an comhartha a thaispeántar faoi <strong>Úsáid aschur céime roimhe</strong> don Tarraing gréasán go deireadh na líne sin.",
+      "Roghnaigh <strong>Cruthaigh sreabhadh oibre</strong>. Imíonn an cnaipe agus sábhálann an sreabhadh oibre é féin ón am sin amach."
+    ],
+    "after": [
+      "Is é an comhartha an rud a thugann téacs an leathanaigh don ghníomhaire. Féach <draw>Tarraing sreabhadh oibre</draw>."
+    ]
+  },
+  "test": {
+    "title": "2. Tástáil é",
+    "text": [
+      "Is rith fíor é rith tástála: oibríonn do ghníomhaire agus postálann sé sa chainéal."
+    ],
+    "steps": [
+      "Roghnaigh <strong>Rith tástála</strong>. Sábhálann Nessie an sreabhadh oibre, suiteálann sé é agus tosaíonn sé rith.",
+      "Nuair a chríochnaíonn an rith, roghnaigh gach céim agus féach faoi <strong>An tástáil dheireanach</strong>. Taispeánann an dá cheann <strong>Críochnaithe</strong>."
+    ]
+  },
+  "run": {
+    "title": "3. Rith é agus léigh an rith",
+    "text": [
+      "Shuiteáil an rith tástála an sreabhadh oibre cheana, mar sin níl aon rud le suiteáil de láimh. Is é an suiteáil an cóip a ritheann."
+    ],
+    "steps": [
+      "Téigh ar ais go <strong>Admin</strong> → <strong>Uathoibriúcháin</strong> → <strong>Workflows</strong>, oscail <strong>Nuacht an tsoláthraí</strong> agus ansin a suiteáil. Roghnaigh <strong>Tosaigh rith</strong>.",
+      "Faoi <strong>Rití</strong>, oscail an rith is nuaí. Feiceann tú a <strong>Aschur an rite</strong> agus cad a rinne gach céim."
+    ]
+  },
+  "check": {
+    "title": "Seiceáil gur oibrigh sé",
+    "text": [
+      "Tá an rith <strong>Críochnaithe</strong>, agus tagann an trí líne ón ngníomhaire faoin leathanach le feiceáil i do chainéal. Mura n-éireodh leis an rith:"
+    ],
+    "items": [
+      "Má deir an chéim ghníomhaire <strong>Níl sprioc an tasc ghníomhaire ar fáil don rith sreabhadh oibre seo.</strong>, níl an gníomhaire sa chainéal sin. Cuir leis ó <strong>Details</strong> → <strong>Gníomhairí</strong> an chainéil, agus rith arís é.",
+      "Má theip ar an gcéim Tarraing gréasán, seiceáil go n-oscailtear an seoladh in <strong>URL</strong> gan sínithe isteach. Tá an earráid ar an gcéim; féach <failed>Socraigh rith a theip nó a cuireadh bac air</failed>."
+    ]
+  },
+  "next": {
+    "title": "An chéad chéim eile",
+    "items": [
+      "<triggers>Tosaigh go huathoibríoch é</triggers>: cuir sceideal leis ionas go reáchtálfar é gach maidin.",
+      "<install>Suiteáil agus rith é</install>: cuir suiteáil ar sos nó díchumasaigh í.",
+      "<batch>Jabanna baisc</batch> chun liosta a oibriú ceann amháin ag an am.",
+      "<scheduled>Cuir gníomhaire ag obair de réir sceidil</scheduled>."
+    ]
+  }
+}

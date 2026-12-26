@@ -127,5 +127,29 @@
     "after": [
       "Ti premiki potrebujejo <strong>Branje in pisanje</strong>. Ko nekdo zapre zadevo v GitHubu, se prikaže v <strong>Zaprtо</strong>, ne glede na način zaprtja ali na to, ali ima še vedno oznako napredka."
     ]
+  },
+  "providers": {
+    "title": "Kaj potrebuje vsak ponudnik",
+    "text": [
+      "Gumbe, ki jih vidite pod <strong>Račun</strong>, določa, kako je nastavljen vaš Nessie. Jira in Trello se prikažeta samo, če je prijava zanju nastavljena."
+    ],
+    "terms": [
+      {
+        "term": "GitHub",
+        "meaning": "Prijavite se ali prilepite osebni žeton za dostop z dovoljenji, navedenimi pod <before>Preden začnete</before>. Pod <strong>Kaj prinesti</strong> izberite repozitorij ali projekt."
+      },
+      {
+        "term": "Jira",
+        "meaning": "Prijavite se v Jira. Pod <strong>Kaj prinesti</strong> izberite projekt; seznam ob vsakem imenu prikaže spletno mesto in ključ projekta."
+      },
+      {
+        "term": "Trello",
+        "meaning": "Prijavite se v Trello. Pod <strong>Kaj prinesti</strong> izberite eno od svojih odprtih tabel."
+      },
+      {
+        "term": "Linear",
+        "meaning": "Prilepite <strong>Osebni API ključ</strong> ali se prijavite, kjer je to ponujeno. Ključ ustvarite v Linearu pod Settings → Security & access. Dajte mu Read, če želite ekipo kopirati na tablo, ali Read in Write, če naj premik kartice tukaj premakne tudi težavo. Pod <strong>Kaj prinesti</strong> izberite ekipo."
+      }
+    ]
   }
 }

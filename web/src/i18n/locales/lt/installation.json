@@ -10,17 +10,22 @@
     "access": "UOA turi galėti per HTTPS viešuoju adresu gauti pasirašytą API konfigūraciją ir viešuosius raktus. Jei API turi tik privatų adresą, išbandyk paslaugas atskirai ir pasakyk, kas trukdo prisijungti."
   },
   "needs": {
-    "heading": "Paleiskite Nessie savo kompiuteryje",
-    "intro": "Norėdami prijungti kompiuterį prie esamos komandos, <computers>įdiekite Nessie Computer</computers>. Norėdami paleisti visą platformą, atlikite toliau nurodytus veiksmus.",
-    "open": "Kai paslaugos bus parengtos, šiame kompiuteryje atverkite <app>Nessie</app>. Pirmajai savininko paskyrai sukurti naudokite privačią sąrankos nuorodą iš API. Neleiskite, kad šis vietinis diegimas būtų pasiekiamas iš viešojo interneto.",
+    "heading": "Įdiekite Nessie savo kompiuteryje",
+    "intro": "Tai paleidžia visą platformą viename kompiuteryje, kad naudotumėte tame kompiuteryje. Jei norite prijungti kompiuterį prie jau esančios komandos, <computers>įdiekite Nessie Computer</computers>. Jums reikia:",
+    "open": "Atidarykite <app>Nessie</app> šiame kompiuteryje. Pirmą paskyrą sukurti galite atidarę vienkartinę nustatymo nuorodą, įrašytą privačiame žurnale. Neleiskite šio diegimo į viešą internetą. Žurnalas yra:",
     "production": "Diegimas serveryje",
     "items": [
       "<strong>PostgreSQL su <code>pgvector</code>.</strong> Tai būtina ir nepakeičiama: migracijos vykdo <code>CREATE EXTENSION vector</code> ir sukuria <code>vector(1024)</code> stulpelius. Produkcinėje aplinkoje naudojamas <code>pgvector/pgvector:pg17</code>.",
-      "<strong>Node 22 ir pnpm.</strong> Kiekvienas <code>infrastructure/docker/</code> esantis Dockerfile naudoja <code>node:22-slim</code>, o saugyklos šakniniame <code>package.json</code> nurodyta konkreti paketų tvarkyklės versija (<code>pnpm@10.22.0</code>).",
+      "<strong>Node.js 22 arba 24 ir pnpm.</strong> Kiekvienas Dockerfile <code>infrastructure/docker/</code> kataloge kuriamas remiantis <code>node:22-slim</code>, o saugykla fiksuoja paketų tvarkyklę root <code>package.json</code> faile (<code>pnpm@10.22.0</code>).",
       "<strong>Su OpenAI suderinama modelio galinė prieiga ir jos raktas.</strong> Per ją veikia ir agentai, ir įterpiniai. Žr. toliau „Inferencijos konfigūravimas“.",
       "<strong>Su S3 suderinama objektų saugykla</strong> reikalinga visiems diegimams, išskyrus vietinę kūrimo aplinką. Už <code>local</code> režimo ribų įkėlimas į vietinį diską atmetamas ir sistema nepasileidžia, o ne veikia ribotai. Žr. „Vienas kompiuteris arba valdoma debesijos aplinka“."
     ],
-    "tooling": "Toliau aprašytam konteinerių diegimui reikia Docker ir atvirkštinio tarpinio serverio, o iš interneto pasiekiamai sistemai – domeno ir TLS."
+    "tooling": "Toliau aprašytam konteinerių diegimui reikia Docker ir atvirkštinio tarpinio serverio, o iš interneto pasiekiamai sistemai – domeno ir TLS.",
+    "ports": "Prievadai 5454 ir 5455 turi būti laisvi arba nustatykite <code>NESSIE_API_PORT</code> ir <code>NESSIE_ADMIN_PORT</code> į du kitus laisvus prievadus ir naudokite scenarijaus išvestą adresą. Paleiskite jį kaip paprastas vartotojas, ne kaip root, ir kiekvieną kartą tas pats vartotojas. Naudokite naują kopiją ir terminalą, kuriame nėra kitos diegimo prisijungimo informacijos. GitHub paskyros arba Remember paskyros jums nereikia.",
+    "run": "Klonuokite saugyklą ir paleiskite diegimo scenarijų. Jis įdiegia fiksuotus paketus, sukuria Nessie, paleidžia PostgreSQL Docker aplinkoje, paruošia duomenų bazę ir paleidžia programą. Palikite terminalą atidarytą:",
+    "ready": "Palaukite pranešimo, kad Nessie paruoštas. Tada patikrinkite iš antro terminalo. Veikiantis diegimas atsako <code>\"ready\":true</code>. Tai tikrina Nessie ir jos duomenų bazę, o ne jokį modelį ar kitą paslaugą, kurią prijungiate:",
+    "owner": "Sukurkite savininko paskyrą su savo el. pašto adresu ir slaptažodžiu, kurio niekur kitur nenaudojate. Niekada nesidalykite nuoroda ar žurnalu. Jei nuoroda nebegalioja, sustabdykite programą ir paleiskite ją iš naujo, kad gautumėte naują.",
+    "failed": "Jei scenarijus sustoja anksčiau, nei Nessie paruoštas, perskaitykite tą patį žurnalą."
   },
   "components": {
     "heading": "Komponentai ir jų ryšiai",
@@ -89,7 +94,8 @@
   "inference": {
     "heading": "Inferencijos konfigūravimas",
     "chat": "Pokalbiai suderinami su OpenAI. <code>NESSIE_MODEL_BASE_URL</code> nurodo galinę prieigą, <code>NESSIE_MODEL_API_KEY</code> – prieigos raktą, o <code>NESSIE_MODEL_PROVIDER</code> – adapterį. Nessie turi <code>openai</code>, <code>kimi</code> ir <code>deepseek</code> adapterius, o kitus teikėjus pasiekia per bendrą su OpenAI suderinamą jungtį. <code>NESSIE_MODEL_NAME</code> nustato numatytąjį diegimo modelį, tačiau atskiram agentui parinktas modelis turi viršenybę.",
-    "embeddings": "<strong>Įterpiniai nukreipiami atskirai</strong>, nes pokalbių teikėjas gali jų apskritai nepalaikyti – pavyzdžiui, DeepSeek neturi įterpinių galinės prieigos. Kiekvienas nenustatytas <code>NESSIE_EMBEDDING_*</code> laukas paveldi pokalbių teikėjo reikšmę, todėl nieko nenustačius įterpiniai kuriami per pokalbių galinę prieigą. Jei pokalbių teikėjas įterpinių kurti negali, nustatykite <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> ir, jei tarpinis serveris nukreipia pagal paslaugą, jos segmentą. Neteisinga konfigūracija nesukelia aiškios klaidos: atminties atkūrimas ir žinių bazės paieška toliau veikia tik pagal žodžius, o žurnale įrašoma <code>kb_search: query embedding failed</code>."
+    "embeddings": "<strong>Įterpiniai nukreipiami atskirai</strong>, nes pokalbių teikėjas gali jų apskritai nepalaikyti – pavyzdžiui, DeepSeek neturi įterpinių galinės prieigos. Kiekvienas nenustatytas <code>NESSIE_EMBEDDING_*</code> laukas paveldi pokalbių teikėjo reikšmę, todėl nieko nenustačius įterpiniai kuriami per pokalbių galinę prieigą. Jei pokalbių teikėjas įterpinių kurti negali, nustatykite <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> ir, jei tarpinis serveris nukreipia pagal paslaugą, jos segmentą. Neteisinga konfigūracija nesukelia aiškios klaidos: atminties atkūrimas ir žinių bazės paieška toliau veikia tik pagal žodžius, o žurnale įrašoma <code>kb_search: query embedding failed</code>.",
+    "local": "Vieno kompiuterio diegime naudojama Ollama tame pačiame kompiuteryje, nebent nustatote kitaip. Žr. <local>Suteikite agentams modelį</local>."
   },
   "signIn": {
     "mobileLaunch": "Jei reikia prisijungti iš naujo, programa atveria prisijungimo ekraną. Viršuje pasirinkite komandą, kad ją pakeistumėte visoje programėlėje. Kai viename įrenginyje pakeičiate temą ar susikaupimo režimą, pakeitimas matomas ir kituose įrenginiuose, kuriuose esate prisijungę.",
@@ -150,6 +156,52 @@
     "title": "Raskite komandą, į kurią buvote pakviesti",
     "text": [
       "Jei prisijungę nematote komandos, patikrinkite, ar naudojote pakviestą paskyrą, ir dar kartą atidarykite pradinį kvietimą. Jei vis tiek negalite patekti, paprašykite kvietusio asmens patikrinti adresą ir jūsų prieigą prie komandos."
+    ]
+  },
+  "choose": {
+    "title": "Pasirinkite, kaip paleisti Nessie",
+    "terms": [
+      {
+        "term": "Nessie Cloud",
+        "meaning": "Mes ją paleidžiame, o jūs prisijungiate naršyklėje. Pradėkite nuo <cloud>Pradėkite naudotis „Nessie Cloud“</cloud>."
+      },
+      {
+        "term": "Vienas jūsų kompiuteris",
+        "meaning": "Visa platforma Linux arba macOS kompiuteryje, naudojama tame kompiuteryje. Žr. <local>Įdiekite Nessie savo kompiuteryje</local>."
+      },
+      {
+        "term": "Serveris jūsų komandai",
+        "meaning": "Paleidžiate jį savo infrastruktūroje su vienu prisijungimu, domenu ir objektų saugykla. Žr. <server>Diegimas serveryje</server>."
+      },
+      {
+        "term": "Tik prijungti kompiuterį",
+        "meaning": "Jūsų komanda jau turi Nessie, o jūs norite, kad jos agentai dirbtų jūsų kompiuteryje. <computers>Įdiekite Nessie Computer</computers>."
+      }
+    ],
+    "after": [
+      "Jei Nessie paleidžiate patys, <licence>Nessie Source License</licence> nustato sąlygas: gaunate visas funkcijas su bet kokiu žmonių ir agentų skaičiumi, mokate už savo serverį ir prijungtas paslaugas, o kai kurioms organizacijoms reikia mokamos licencijos."
+    ]
+  },
+  "localModel": {
+    "title": "Suteikite agentams modelį",
+    "text": [
+      "Nessie paleidžiama, o savininko paskyrą galite sukurti be modelio, bet agentams atsakymams reikia modelio. Pagal numatytuosius nustatymus vietinis diegimas naudoja <ollama>Ollama</ollama> tame pačiame kompiuteryje, šiuo adresu:"
+    ],
+    "steps": [
+      "Įdiekite ir paleiskite Ollama.",
+      "Kitame terminale atsisiųskite pokalbių modelį ir įterpimų modelį. Diegimo scenarijus jų neatsisiunčia."
+    ],
+    "after": [
+      "Norėdami naudoti kitą teikėją, prieš paleisdami Nessie nustatykite <code>NESSIE_MODEL_PROVIDER</code>, <code>NESSIE_MODEL_BASE_URL</code>, <code>NESSIE_MODEL_NAME</code> ir <code>NESSIE_MODEL_API_KEY</code>. Įterpimų modelis turi grąžinti 1 024 skaičius. Žr. <inference>Modelių nustatymas</inference>."
+    ]
+  },
+  "localCare": {
+    "title": "Sustabdykite, paleiskite iš naujo ir padarykite atsarginę kopiją",
+    "text": [
+      "Norėdami sustabdyti Nessie, pirmame terminale paspauskite Ctrl+C. Kad vėl paleistumėte, iš kopijos katalogo paleiskite:"
+    ],
+    "after": [
+      "Prieš atnaujindami kartu padarykite dviejų dalykų atsarginę kopiją: duomenų bazę, kuri yra atskirame Docker tome, ir visą aplanką <code>~/.nessie/self-host</code>, kuriame laikomi jūsų įkelti failai ir raktai, atrakinantys saugomus duomenis. Atsargines kopijas laikykite privačiai. Jei ištrinsite tomą arba prarasite raktus, duomenys gali būti neatkuriami."
     ]
   }
 }

@@ -1,0 +1,72 @@
+{
+  "goal": {
+    "title": "Cosa farai",
+    "text": [
+      "Pianificherai il menu primaverile di un caffè su una bacheca: un progetto, una bacheca, tre ticket, e uno di quei ticket svolto da un agente."
+    ],
+    "items": [
+      "Devi essere proprietario o amministratore dell’organizzazione (vedi <roles>Livelli di accesso</roles>), perché solo loro possono dare a un agente gli strumenti per i ticket e la regola che lo avvia.",
+      "Ti serve un agente privato di tua proprietà, con un modello scelto. Vedi <firstAgent>Crea il tuo primo agente</firstAgent> e, per la differenza tra privato e condiviso, <sharing>Chi può usarlo e chi può modificarlo</sharing>."
+    ]
+  },
+  "project": {
+    "title": "1. Crea il progetto e la sua bacheca",
+    "steps": [
+      "In <strong>Progetti</strong>, scegli <strong>Nuovo progetto</strong>. Si apre la finestra <strong>Crea un progetto</strong>.",
+      "Scrivi <strong>Menu primavera</strong> in <strong>Nome</strong> e scegli <strong>Crea progetto</strong>. Il progetto si apre con una bacheca già presente, <strong>Bacheca principale</strong>.",
+      "Nell’elenco <strong>Progetti</strong>, sotto <strong>Menu primavera</strong>, scegli <strong>Nuova bacheca</strong>, il pulsante con il più accanto a <strong>Bacheche</strong>. Si apre la finestra <strong>Nuova bacheca</strong>.",
+      "Scrivi <strong>Lancio del menu</strong> in <strong>Nome</strong>, lascia <strong>Inizia con le colonne predefinite</strong> e scegli <strong>Crea board</strong>. La nuova bacheca si apre con le colonne <strong>Da fare</strong>, <strong>In corso</strong>, <strong>Revisione</strong> e <strong>Fine</strong>."
+    ]
+  },
+  "tickets": {
+    "title": "2. Aggiungi tre ticket e spostane uno",
+    "steps": [
+      "In <strong>Lancio del menu</strong>, scegli <strong>Nuova attività</strong>, scrivi <strong>Proponi tre piatti di primavera</strong> in <strong>Titolo</strong> e scegli <strong>Crea attività</strong>. Il ticket compare in <strong>Da fare</strong>.",
+      "Aggiungine altri due allo stesso modo, con titolo <strong>Stabilisci il prezzo dei nuovi piatti</strong> e <strong>Stampa le schede del menu</strong>. <strong>Da fare</strong> ora contiene tre schede.",
+      "Trascina la scheda <strong>Stabilisci il prezzo dei nuovi piatti</strong> in <strong>In corso</strong>. Resta lì, e il suo stato è ora quello di quella colonna."
+    ],
+    "after": [
+      "Vedi <columns>Colonne</columns> per sapere cosa rappresenta ogni colonna."
+    ]
+  },
+  "agent": {
+    "title": "3. Imposta l’agente per lavorare sui ticket",
+    "text": [
+      "Un agente non inizia su un ticket finché non ha gli strumenti per usarlo e una regola che dice di iniziare."
+    ],
+    "steps": [
+      "Apri <strong>Admin</strong> → <strong>Agenti</strong> → <strong>I miei</strong>, scegli il tuo agente, poi <strong>Avanzate</strong> → <strong>Accesso</strong>. Sotto <strong>Strumenti e app</strong>, in <strong>Progetti e ticket</strong>, attiva <strong>Leggi ticket</strong>, <strong>Commenta ticket</strong> e <strong>Sposta ticket</strong>. Ogni interruttore viene salvato appena lo attivi.",
+      "Scegli la scheda <strong>Trigger</strong>, poi <strong>Aggiungi un trigger manualmente</strong>. In <strong>Nome del trigger</strong> scrivi <strong>Ticket menu primavera</strong>, e scegli il tipo di trigger <strong>Modifica ticket</strong>. Il modulo mostra le impostazioni dei ticket.",
+      "Scegli <strong>Menu primavera</strong> sotto <strong>Progetto di lavoro</strong> e <strong>Lancio del menu</strong> sotto <strong>Bacheca</strong>. In <strong>Istruzioni di lavoro</strong>, scrivi: <em>Leggi il ticket. Aggiungi un commento con tre idee di piatti di primavera, una riga per ciascuna. Poi sposta il ticket in Revisione.</em> Scegli <strong>Crea trigger</strong>. Il trigger compare nella scheda <strong>Trigger</strong>."
+    ]
+  },
+  "handover": {
+    "title": "4. Affida il ticket all’agente",
+    "steps": [
+      "Torna in <strong>Progetti</strong> → <strong>Menu primavera</strong> → <strong>Lancio del menu</strong> e apri <strong>Proponi tre piatti di primavera</strong>. Sotto <strong>Assegnatario</strong>, scegli il tuo agente. La scelta viene salvata subito e avvia il lavoro.",
+      "Nello stesso ticket, scegli <strong>Apri il thread di lavoro</strong>. Vedi l’agente al lavoro, e lì pubblica i suoi progressi."
+    ],
+    "after": [
+      "Una scheda <strong>Lavoro avviato</strong> compare anche nella tua conversazione con l’agente, sotto <strong>In svolgimento</strong>. Vedi <started>Quando un agente inizia sul tuo ticket</started>."
+    ]
+  },
+  "check": {
+    "title": "Verifica che sia andato a buon fine",
+    "text": [
+      "Il ticket ha un nuovo commento con tre idee di piatti, e la sua scheda è in <strong>Revisione</strong>. Se non è così:"
+    ],
+    "items": [
+      "Il ticket dice <strong>Non era configurato alcun trigger per questa assegnazione.</strong> La regola manca, oppure ne indica un’altra bacheca. Controlla <strong>Progetto di lavoro</strong> e <strong>Bacheca</strong> nel trigger, poi scegli di nuovo l’agente sotto <strong>Assegnatario</strong>. Vedi <trigger>Avvia il lavoro da un ticket</trigger>.",
+      "L’agente è stato eseguito ma non ha aggiunto alcun commento né spostato la scheda. Controlla i tre interruttori degli strumenti al passo 3; vedi <access>Scegli cosa può usare</access>."
+    ]
+  },
+  "next": {
+    "title": "Cosa fare dopo",
+    "items": [
+      "<trigger>Avvia il lavoro da un ticket</trigger>: avvia il lavoro quando un ticket entra in una colonna, e scegli cosa lo conclude.",
+      "<projectCreate>Crea un progetto</projectCreate>: visibilità, membri e impostazioni.",
+      "<knowledge>Metti i tuoi documenti dove il team e gli agenti possono usarli</knowledge>.",
+      "<coding>Fai scrivere codice a un agente per un ticket</coding>."
+    ]
+  }
+}

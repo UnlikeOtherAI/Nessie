@@ -1,0 +1,165 @@
+{
+  "purpose": {
+    "title": "Hva det er til for",
+    "text": [
+      "Administratorer bestemmer hva selskapet har koblet til for agentene sine, hvilke apper folk kan eller må koble til, og hvilke koblede verktøy agenter kan bruke. Denne siden dekker de oppgavene. For å koble til en tjeneste selv, se <connectApp>Koble til en tjeneste i Apps</connectApp>."
+    ]
+  },
+  "where": {
+    "title": "Slik finner du den",
+    "items": [
+      "<strong>Admin</strong> → <strong>Selskapstilkoblinger</strong>: delte postkasser, startsiden for nettleseren og låste apper. Bare eiere og administratorer i organisasjonen.",
+      "<strong>Admin</strong> → <strong>Apps</strong>: lås en app eller gjør den påkrevd.",
+      "<strong>Admin</strong> → <strong>Avansert</strong> → <strong>Verktøyregister</strong>: godkjenn eller deaktiver verktøy. Bare eiere og administratorer i organisasjonen."
+    ]
+  },
+  "company": {
+    "title": "Se hva selskapet har koblet til",
+    "text": [
+      "Under <strong>Kontoer</strong> lister <strong>Selskapstilkoblinger</strong> kontoene til teamet du jobber i og kontoene til hele organisasjonen. Hver rad sier hvem den tilhører."
+    ],
+    "steps": [
+      "Åpne <strong>Admin</strong> → <strong>Selskapstilkoblinger</strong>.",
+      "Velg en konto for å åpne siden.",
+      "Bruk <strong>Agenter med tilgang</strong> for å velge hvilke agenter som kan jobbe med den, <strong>Sjekk tilgang</strong> for å teste én agent steg for steg, og <strong>Brukt i</strong> for å se hva som ville slutte å virke hvis kontoen ble fjernet."
+    ],
+    "after": [
+      "For å se et annet teams tilkoblinger, bytt til det teamet. Hvis en tilkobling slutter å virke, se <repair>Reparer eller koble fra en tjeneste</repair>."
+    ]
+  },
+  "mailbox": {
+    "title": "Koble til en delt postkasse",
+    "text": [
+      "En delt postkasse er en som support@ eller hello@, som teamet allerede bruker. Agenter leser den og svarer fra den direkte; ingenting kopieres inn i Nessie."
+    ],
+    "steps": [
+      "Åpne <strong>Admin</strong> → <strong>Selskapstilkoblinger</strong> og finn <strong>Delte postkasser for</strong> teamet ditt.",
+      "Skriv inn adressen til postkassen og fortsett. Nessie slår opp innstillingene for e-postserveren. Logg inn hos leverandøren, eller skriv inn passordet eller app-passordet den ber om.",
+      "Åpne den nye postkassen i listen og slå på agentene som får bruke den."
+    ],
+    "after": [
+      "En agent trenger også at e-postverktøyene er slått på i sin egen verktøyliste. Tilgangen til en postkasse sier hvilken postkasse agenten kan bruke; bryteren for verktøyet sier om den i det hele tatt kan bruke postkasser.",
+      "En firma-e-postadresse som Nessie tilbyr, settes opp et annet sted; se <emailAddresses>Firma-e-postadresser</emailAddresses>. For Gmail- og Drive-kontoer, se <google>Google Workspace</google>."
+    ]
+  },
+  "browser": {
+    "title": "Sett startsiden for skybrowseren",
+    "text": [
+      "Nessie leverer skybrowseren; det finnes ingen konto å koble til. Seksjonen <strong>Nettleser</strong> under <strong>Selskapstilkoblinger</strong> sier om skybrowsere er tilkoblet, og hvis en pris er satt, hva ett minutt koster."
+    ],
+    "steps": [
+      "I seksjonen <strong>Nettleser</strong> finner du <strong>Startside for hele organisasjonen</strong> eller startsiden for teamet ditt.",
+      "Skriv inn en offentlig nettadresse. En nettleser åpner der før en agent går noe annet sted. La feltet stå tomt for å følge nivået over."
+    ],
+    "after": [
+      "Nettlesertid betales med forhåndsbetalte kreditter; se <billing>Kreditter og betaling</billing>. For å bruke en nettleser sammen med en agent, se <browsers>Nettlesere</browsers>."
+    ]
+  },
+  "locked": {
+    "title": "Lås en app",
+    "text": [
+      "Medlemmer kan ikke koble til en låst app selv. Kontoer som allerede er koblet til, fortsetter å virke til noen fjerner dem."
+    ],
+    "steps": [
+      "Åpne <strong>Apps</strong>, åpne appen og gå til <strong>Administrer</strong>.",
+      "Trykk på <strong>Lås for organisasjonen din</strong> og bekreft."
+    ],
+    "after": [
+      "Appene du har låst, står oppført under <strong>Låste apper</strong> på <strong>Selskapstilkoblinger</strong>, der du kan låse dem opp. De som driver en Nessie-installasjon kan også låse en app for alle organisasjoner på den, og bare de kan oppheve den låsen.",
+      "En app som sier at den er blokkert for organisasjonen din, kan ikke kobles til i det hele tatt."
+    ]
+  },
+  "required": {
+    "title": "Gjør en app påkrevd",
+    "text": [
+      "Hver person blir bedt om å koble til en påkrevd app med sin egen konto. Et teams eiere og administratorer kan gjøre en app påkrevd for teamet sitt. Eiere og administratorer i organisasjonen kan også gjøre den påkrevd for hele organisasjonen eller for et prosjekt."
+    ],
+    "steps": [
+      "Åpne <strong>Apps</strong> og åpne appen.",
+      "Hvis appen allerede har en konto, åpner du <strong>Kontoer</strong>. Ellers trykker du på <strong>Koble til for deg</strong> og lar <strong>Hvem kan bruke den</strong> stå på <strong>Bare deg</strong>.",
+      "Slå på <strong>Påkrevd for hele teamet</strong>, <strong>Påkrevd for hele organisasjonen</strong> eller <strong>Påkrevd for et prosjekt</strong>. For et prosjekt velger du det først.",
+      "Endre <strong>Prioritet</strong> hvis du vil. Lavere tall vises først."
+    ],
+    "after": [
+      "Bryteren lagres med en gang, enten du går videre og kobler til appen selv eller ikke. Apper innebygd i Nessie kan ikke gjøres påkrevd.",
+      "En person som ikke har koblet til en påkrevd app, ser <strong>Obligatoriske handlinger</strong> når de logger inn eller laster siden på nytt, med <strong>Koble til</strong> ved siden av hver app. De kan lukke den, og vil se den igjen. Et prosjektkrav når medlemmene av prosjektet. Gjester blir ikke spurt."
+    ]
+  },
+  "registry": {
+    "title": "Se gjennom verktøyregisteret",
+    "text": [
+      "Registeret lister hvert verktøy en agent kan få: de som Nessie leverer, de som kommer fra koblede apper, og de fra en sammenkoblet økt."
+    ],
+    "steps": [
+      "Åpne <strong>Admin</strong> → <strong>Avansert</strong> → <strong>Verktøyregister</strong>.",
+      "Snevre inn listen med fanene <strong>Alle</strong>, <strong>Innebygd</strong>, <strong>Egendefinert</strong>, <strong>Apps</strong> og <strong>Økt</strong>, statusfilteret eller <strong>Søk i verktøy</strong>.",
+      "Velg et verktøy for å lese hva det gjør, og hvilke agenter som kan bruke det."
+    ]
+  },
+  "approve": {
+    "title": "Godkjenn eller deaktiver et koblet verktøy",
+    "text": [
+      "Et verktøy fra en app koblet til for et team, prosjekt eller en organisasjon venter på gjennomgang før noen agent kan kalle det. Hvis appen senere endrer hva et verktøy gjør, venter det igjen. Innebygde verktøy gjennomgås ikke her."
+    ],
+    "steps": [
+      "I registeret velger du <strong>Venter på gjennomgang</strong> i statusfilteret.",
+      "Åpne et verktøy, les hva det gjør, og trykk på <strong>Godkjenn</strong> eller <strong>Deaktiver</strong>.",
+      "For å avgjøre flere samtidig, kryss av dem i listen, trykk på <strong>Gjennomgå valgte verktøy</strong>, og deretter <strong>Godkjenn valgte</strong> eller <strong>Deaktiver valgte</strong>."
+    ],
+    "after": [
+      "Sjekk hva hvert verktøy gjør før du godkjenner det. Noen kan endre eller slette data. Ingen agent kan kalle et deaktivert verktøy. Fanen <strong>Administrer</strong> i en app tilbyr også å gjennomgå de nye funksjonene."
+    ]
+  },
+  "agents": {
+    "title": "Velg hvilke agenter som får et verktøy",
+    "text": [
+      "Å godkjenne et verktøy gir ikke alltid det til en agent. Hva du gjør videre, avhenger av hva verktøyets side sier under <strong>Agenttilgang</strong>."
+    ],
+    "items": [
+      "Hvis verktøyet er av som standard, slår du på raden til hver agent som skal ha det. Å slå av en rad fjerner bare den tillatelsen.",
+      "Ellers velger du verktøyet på hver agents egen side, sammen med resten av verktøyene. Se <agentAccess>Gi en agent tilgang</agentAccess>."
+    ],
+    "after": [
+      "En apps side viser hvem som kan bruke den under <strong>Agenter med tilgang</strong>. Din personlige assistent har alltid hvert innebygde verktøy den kvalifiserer til."
+    ]
+  },
+  "overrides": {
+    "title": "Se hva et team setter for seg selv",
+    "text": [
+      "Åpne <strong>Admin</strong> → <strong>Team</strong>, åpne teamet og velg <strong>Overstyringer</strong>. Den viser verdiene som gjelder for teamet, inkludert <strong>Tilkoblede postbokser</strong>, <strong>Nettlesertilgang</strong> og <strong>Startside</strong>. Hver rad åpner siden der innstillingen endres. Fanen er bare fylt ut for teamet du jobber i. Se <teams>Team og organisasjonen din</teams>."
+    ]
+  },
+  "words": {
+    "title": "Hva ordene betyr",
+    "terms": [
+      {
+        "term": "Venter på gjennomgang",
+        "meaning": "Verktøyet venter på en administrator. Ingen agent kan kalle det ennå."
+      },
+      {
+        "term": "Aktiv",
+        "meaning": "Verktøyet er godkjent eller følger med Nessie. En agent som har fått det, kan kalle det."
+      },
+      {
+        "term": "Deaktivert",
+        "meaning": "Ingen agent kan kalle verktøyet."
+      },
+      {
+        "term": "Låst",
+        "meaning": "Medlemmer kan ikke koble til appen selv. Eksisterende kontoer fortsetter å virke."
+      },
+      {
+        "term": "Påkrevd",
+        "meaning": "Hver person kravet når, blir bedt om å koble til sin egen konto."
+      }
+    ]
+  },
+  "good": {
+    "title": "Greit å vite",
+    "items": [
+      "Selskapstilkoblinger er det selskapet har logget inn på. Apps er katalogen over tjenester som kan kobles til.",
+      "Et annet teams tilkoblinger vises ikke før du bytter til det.",
+      "Å gjøre en app påkrevd kobler den ikke til for noen: hver person logger inn med sin egen konto."
+    ]
+  }
+}

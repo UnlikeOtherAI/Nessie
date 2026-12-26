@@ -1,0 +1,59 @@
+{
+  "goal": {
+    "title": "Ką darysite",
+    "text": [
+      "Agentas kiekvieno darbo savaitės rytą kavinės kanale #virtuve paskelbs trumpą santrauką. Pabaigoje turėsite grafiką, kurį vieną kartą išbandėte, ir žinosite, kur išvardyti jo paleidimai."
+    ],
+    "items": [
+      "Agentas, kuris jau yra kanale. Šiame vadove naudojamas Meniu rašytojas kanale #virtuve iš <firstAgent>Sukurkite pirmąjį agentą</firstAgent>.",
+      "Būti organizacijos savininku ar administratoriumi. Jums to reikia, kad grafiką galėtumėte paleisti rankiniu būdu iš agento puslapio. Žr. <roles>prieigos lygius</roles>."
+    ]
+  },
+  "ask": {
+    "title": "1. Paprašykite grafiko",
+    "steps": [
+      "Atidarykite kanalą #virtuve ir išsiųskite įprastą žinutę, pavyzdžiui: „Baigiasi bazilikas. Kas gali užsakyti daugiau?“ Dabar santraukoje yra apie ką pranešti.",
+      "Įrašykite @, sąraše pasirinkite Meniu rašytojas ir pridėkite: „Kiekvieną darbo dieną 8:00 čia paskelbk trumpą santrauką apie tai, kas nuo paskutinės darbo dienos parašyta šiame kanale, ir išvardyk visus klausimus, į kuriuos niekas neatsakė. Grafiką pavadink Virtuvės santrauka.“ Paspauskite <strong>Siųsti žinutę</strong>.",
+      "Perskaitykite atsakymą. Meniu rašytojas sako, kad grafikas išsaugotas ir kada jis bus paleistas kitą kartą. Jei jis ko nors klausia, pavyzdžiui, jūsų laiko juostos, atsakykite."
+    ],
+    "after": [
+      "Kadangi tai paprašėte patys, grafikas yra privatus: jis veikia pagal jūsų prieigą, o tik jūs jį matote ir galite keisti."
+    ]
+  },
+  "review": {
+    "title": "2. Patikrinkite, kas buvo išsaugota",
+    "steps": [
+      "Atidarykite <strong>Administravimas</strong>, tada <strong>Agentai</strong>, pasirinkite <strong>Bendri</strong> ir pažymėkite Meniu rašytojas. Atsidaro jo puslapis.",
+      "Pasirinkite <strong>Paleidikliai</strong>. Sąraše matote paleidiklį Virtuvės santrauka.",
+      "Paspauskite jo pavadinimą. Paleidiklio puslapyje rodoma, kada jis veikia, ir <strong>Kitas paleidimas</strong>, kuris turėtų būti 8:00 artimiausią darbo dieną."
+    ]
+  },
+  "test": {
+    "title": "3. Paleiskite vieną kartą",
+    "steps": [
+      "Paleidiklio puslapyje paspauskite <strong>Paleisti dabar</strong>. Eilutė po <strong>Naujausi pristatymai</strong> rodo bandymą, o <strong>Pristatyta</strong> reiškia, kad Meniu rašytojas pradėjo darbą.",
+      "Grįžkite į #virtuve ir palaukite įrašo. Jame turėtų būti paminėtas bazilikų klausimas kaip neatsakytas."
+    ],
+    "after": [
+      "Kiekvienas vėlesnis paleidimas pridedamas prie <strong>Naujausi pristatymai</strong> tame pačiame puslapyje."
+    ]
+  },
+  "check": {
+    "title": "Patikrinkite, ar pavyko",
+    "text": [
+      "Grafikas veikia, kai <strong>Naujausi pristatymai</strong> rodo jūsų bandomąjį paleidimą ir santrauka yra #virtuve. Jei ne, patikrinkite šiuos dalykus."
+    ],
+    "items": [
+      "Pristatymas rodo <strong>Nepavyko</strong> arba <strong>Praleista</strong>. Perskaitykite šalia esančią priežastį. Žr. <history>kodėl paleidiklis paleistas ar nepaleistas</history>.",
+      "Nėra paleidiklio Virtuvės santrauka. Meniu rašytojas grafiko neišsaugojo. Išsiųskite užklausą dar kartą su diena, laiku ir tuo, ką skelbti. Žr. <conversation>grafikas iš pokalbio</conversation>."
+    ]
+  },
+  "next": {
+    "title": "Kas toliau",
+    "items": [
+      "<manage>Pristabdykite, pakeiskite ar ištrinkite paleidiklį</manage>. Jei sukūrėte jį tik šiam bandymui, pristabdykite dabar.",
+      "<types>Sužinokite, ką dar gali pažadinti agentą</types>.",
+      "<approvals>Padarykite, kad agentas prieš veikdamas klaustų</approvals>."
+    ]
+  }
+}

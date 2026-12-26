@@ -1,0 +1,169 @@
+{
+  "purpose": {
+    "title": "À quoi cela sert",
+    "text": [
+      "Votre entreprise peut avoir ses propres numéros de téléphone dans Nessie, pour les SMS, les appels ou les deux. Les SMS des clients peuvent arriver dans la boîte de réception Clients ou être transmis à un agent, et un agent peut répondre aux appels."
+    ]
+  },
+  "where": {
+    "title": "Où le trouver",
+    "items": [
+      "<strong>Admin</strong> › <strong>Numéros de téléphone</strong> comporte trois onglets : <strong>Numéros</strong>, <strong>Demandes</strong> et <strong>Appels</strong>, avec <strong>Ajouter un numéro</strong> en haut. Réservé aux propriétaires et administrateurs de l’organisation.",
+      "<strong>Admin</strong> › <strong>Équipes</strong> › votre équipe › <strong>Numéros de téléphone</strong> liste les numéros de l’équipe sélectionnée et la personne qui répond à chacun.",
+      "Les appels auxquels vous avez participé se trouvent sous <strong>Mes appels</strong> dans <strong>Vos paramètres</strong> › <strong>Profil</strong>.",
+      "Pour lire et répondre aux SMS dans Clients, ajoutez le numéro comme canal. Voir <channels>Canaux clients</channels>."
+    ]
+  },
+  "before": {
+    "title": "Avant de commencer",
+    "items": [
+      "La personne qui ajoute un numéro doit être propriétaire ou administrateur de l’organisation.",
+      "Votre serveur Nessie a besoin de sa connexion au fournisseur de SMS. S’il n’en a pas, l’écran le signale, et la personne qui gère le serveur peut la configurer.",
+      "Ayez la raison sociale, le numéro d’immatriculation et l’adresse de l’entreprise qui sera propriétaire du numéro, ainsi que les documents demandés par le pays.",
+      "Les SMS et les appels sur un numéro d’équipe sont payés avec les crédits prépayés de l’équipe. Voir <billing>Crédits et facturation</billing>."
+    ]
+  },
+  "add": {
+    "title": "Ajouter un numéro",
+    "steps": [
+      "Ouvrez <strong>Admin</strong> › <strong>Numéros de téléphone</strong> et cliquez sur <strong>Ajouter un numéro</strong>.",
+      "Choisissez le pays sous <strong>De quel pays doit provenir le numéro ?</strong> Les pays qui exigent une adresse locale, ou dont les règles ne sont pas confirmées, apparaissent quand vous activez <strong>Afficher tous les pays</strong>. Si une entreprise a déjà fait une demande, vous pouvez la choisir sous <strong>Entité juridique</strong>.",
+      "Si le pays propose un choix, sélectionnez appels, SMS ou les deux, puis le <strong>Type de numéro</strong> : <strong>Mobile</strong>, <strong>Local</strong>, <strong>National</strong> ou <strong>Gratuit</strong>. <strong>Aperçu des numéros</strong> montre jusqu’à trois exemples. Ils ne sont pas réservés. Cliquez sur <strong>Suivant</strong>.",
+      "Remplissez les informations de l’entreprise et envoyez les documents demandés par le pays. Chaque fichier est un PDF, un JPEG ou un PNG de moins de 5 Mo. Vos réponses sont enregistrées au fur et à mesure.",
+      "Si une vérification d’identité est demandée, effectuez-la. Voir la section sur l’identité plus bas.",
+      "Indiquez un <strong>E-mail de contact de la demande</strong> et cliquez sur <strong>Envoyer la demande</strong>. Le fournisseur envoie les mises à jour de statut à cette adresse.",
+      "Une fois la demande approuvée, choisissez votre numéro ou vos numéros. Donnez un nom à chacun si vous le souhaitez, choisissez une adresse professionnelle si le numéro en exige une, et vérifiez le prix mensuel.",
+      "Cliquez sur le bouton qui indique combien de numéros vous ajoutez et le prix mensuel, puis payez. Chaque numéro fait l’objet d’un paiement mensuel distinct."
+    ],
+    "after": [
+      "Si les prix n’apparaissent pas, choisissez la région de facturation de votre organisation lorsque Nessie le demande."
+    ]
+  },
+  "status": {
+    "title": "Suivre votre demande",
+    "text": [
+      "Ouvrez <strong>Admin</strong> › <strong>Numéros de téléphone</strong> › <strong>Demandes</strong> et cliquez sur une demande. Vous pouvez quitter pendant que le fournisseur l’examine. Cliquez sur <strong>Vérifier l’état</strong> pour interroger de nouveau. Pour arrêter une demande, choisissez <strong>Annuler la demande</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Brouillon",
+        "meaning": "Pas encore envoyée. Vous pouvez reprendre là où vous en étiez."
+      },
+      {
+        "term": "Envoyée ou En cours d’examen",
+        "meaning": "Le fournisseur l’examine."
+      },
+      {
+        "term": "Approuvée provisoirement",
+        "meaning": "L’examen n’est pas terminé. Attendez l’état Approuvée avant de choisir un numéro."
+      },
+      {
+        "term": "Action requise",
+        "meaning": "Quelque chose doit être corrigé. Ouvrez la demande, modifiez ce qui est demandé et envoyez-la de nouveau."
+      },
+      {
+        "term": "Approuvé",
+        "meaning": "Vous pouvez choisir un numéro."
+      },
+      {
+        "term": "Expirée",
+        "meaning": "L’approbation a expiré. Demandez à la personne qui gère votre serveur Nessie."
+      },
+      {
+        "term": "Annulée",
+        "meaning": "Fermée. Vous pouvez démarrer une nouvelle demande pour la même entreprise et le même pays."
+      }
+    ]
+  },
+  "identity": {
+    "title": "Vérifier l’identité du représentant",
+    "text": [
+      "Certaines demandes demandent à la personne qui représente l’entreprise de prouver son identité, sous <strong>Vérifier l’identité du représentant</strong>. Cette vérification est distincte de l’approbation de la demande."
+    ],
+    "steps": [
+      "Ayez prête la pièce d’identité originale demandée, et utilisez un appareil avec une caméra.",
+      "Cliquez sur <strong>Démarrer la vérification d’identité</strong>.",
+      "Cliquez sur <strong>Ouvrir sur cet appareil</strong>, ou scannez le code avec un autre appareil.",
+      "Suivez les instructions du fournisseur et lisez son avis de consentement avant de partager quoi que ce soit.",
+      "Revenez dans Nessie et cliquez sur <strong>Vérifier l’état</strong>. Fermer la page du fournisseur ne signifie pas que vous êtes vérifié."
+    ],
+    "after": [
+      "Le lien expire. Si c’est le cas, cliquez sur <strong>Obtenir un nouveau lien</strong>. Ne partagez le lien avec personne."
+    ]
+  },
+  "team": {
+    "title": "Attribuer le numéro à une équipe et configurer la messagerie",
+    "text": [
+      "Un numéro appartient à une seule équipe. Quand vous ouvrez un numéro qui n’a pas d’équipe alors qu’une équipe est sélectionnée, Nessie l’attribue à cette équipe puis configure seul la messagerie. La page affiche <strong>Préparation de votre numéro</strong> pendant ce temps, et la configuration continue si vous quittez la page.",
+      "Si la configuration s’arrête avec un message, cliquez sur <strong>Continuer la configuration</strong>. Tant que la configuration n’est pas terminée, le numéro affiche <strong>Configuration requise</strong>."
+    ]
+  },
+  "owner": {
+    "title": "Choisir à qui appartient le numéro",
+    "text": [
+      "Avec l’équipe du numéro sélectionnée, ouvrez le numéro et choisissez sous <strong>À qui appartient ce numéro ?</strong> : <strong>Numéro d’équipe</strong>, <strong>Mon numéro personnel</strong> ou <strong>Numéro d’un autre membre</strong>. Pour transférer un numéro personnel à quelqu’un d’autre, faites-en d’abord un numéro d’équipe."
+    ]
+  },
+  "answering": {
+    "title": "Choisir qui répond aux SMS et aux appels",
+    "steps": [
+      "Avec l’équipe du numéro sélectionnée, ouvrez le numéro.",
+      "Sous <strong>Où doivent arriver les SMS ?</strong>, choisissez <strong>Boîte Clients</strong> ou un agent. Un numéro personnel propose l’assistant personnel de cette personne à la place de la boîte Clients.",
+      "Sous <strong>Quel agent doit répondre aux appels ?</strong>, choisissez un agent, ou <strong>SMS uniquement</strong> (<strong>Appels désactivés</strong> sur un numéro réservé aux appels) pour ne prendre aucun appel."
+    ],
+    "after": [
+      "Seuls les coéquipiers qui ont vérifié leur propre numéro de téléphone peuvent envoyer des SMS au numéro.",
+      "Choisir un agent pour les SMS lui permet de répondre seul, et l’autorise à dépenser les crédits prépayés de l’équipe pour ces réponses.",
+      "Les appels commencent désactivés. Les activer ne coûte rien en soi. Les appels et l’audio en direct sont facturés à la minute, et l’usage du modèle est facturé aux jetons."
+    ]
+  },
+  "countries": {
+    "title": "Dans quels pays un numéro peut envoyer des SMS",
+    "text": [
+      "Un numéro envoie des SMS dans son propre pays. Pour envoyer des SMS vers d’autres pays, écrivez à <email/>. Des messages venant de numéros étrangers peuvent encore arriver, selon les opérateurs, mais en recevoir un ne permet pas d’y répondre."
+    ]
+  },
+  "calls": {
+    "title": "Voir et passer des appels",
+    "text": [
+      "Ouvrez le numéro depuis <strong>Admin</strong> › <strong>Équipes</strong> › votre équipe › <strong>Numéros de téléphone</strong>. Les personnes qui gèrent le numéro voient sa liste <strong>Appels</strong> : l’autre numéro, le <strong>Statut</strong>, l’<strong>Heure</strong>, l’<strong>Appelant</strong>, la <strong>Durée</strong> et les <strong>Crédits téléphoniques</strong>."
+    ],
+    "items": [
+      "Avec les appels activés, saisissez un <strong>Numéro à appeler</strong> et cliquez sur <strong>Appeler</strong>. Le numéro appelé doit être dans le même pays que le vôtre.",
+      "Pendant qu’un appel sonne ou est connecté, vous pouvez cliquer sur <strong>Terminer l’appel</strong>. Un appel connecté peut être transmis avec <strong>Transférer</strong>.",
+      "<strong>Historique des appels</strong> montre ce que l’agent a dit, aux personnes qui ont participé à l’appel. La parole de l’appelant n’est pas enregistrée et il n’y a pas de lecture.",
+      "<strong>Mes appels</strong> dans <strong>Vos paramètres</strong> › <strong>Profil</strong> liste les appels auxquels vous avez participé."
+    ]
+  },
+  "usage": {
+    "title": "Vérifier l’usage des appels et les crédits",
+    "text": [
+      "Sous <strong>Admin</strong> › <strong>Numéros de téléphone</strong> › <strong>Appels</strong>, choisissez un <strong>Mois</strong> pour voir le nombre d’appels, le temps de connexion, les minutes facturées et les crédits téléphoniques pour chaque personne. L’usage des jetons du modèle est facturé à part."
+    ],
+    "items": [
+      "Il n’y a pas de limite d’appel à fixer. Un appel dure tant que les crédits prépayés de l’équipe le couvrent, jusqu’à quatre heures.",
+      "Si les crédits s’épuisent, l’appelant entend trois brefs bips environ une minute avant la fin, l’agent dit au revoir, et la liste affiche <strong>Terminé : crédits épuisés</strong>. Un appel qui atteint les quatre heures affiche <strong>Terminé : durée d’appel maximale atteinte</strong>.",
+      "Sous <strong>SMS prépayés</strong> sur un numéro d’équipe, vous pouvez mettre de côté des crédits existants de l’équipe pour les SMS entrants : saisissez un montant sous <strong>Crédits supplémentaires pour les SMS entrants</strong> et cliquez sur <strong>Réserver des crédits</strong>."
+    ]
+  },
+  "manage": {
+    "title": "Mettre en pause ou restituer un numéro",
+    "steps": [
+      "Ouvrez le numéro depuis <strong>Admin</strong> › <strong>Numéros de téléphone</strong>.",
+      "Sous <strong>Mettre en pause ou restituer</strong>, cliquez sur <strong>Mettre l’envoi en pause</strong> ou, sur un numéro réservé aux appels, sur <strong>Suspendre les appels</strong>. La location mensuelle continue.",
+      "Pour rendre le numéro, cliquez sur <strong>Restituer le numéro</strong>. Les appels et messages à venir s’arrêtent, et vous ne pourrez peut-être pas récupérer le même numéro."
+    ],
+    "after": [
+      "<strong>Modifier le numéro</strong> sous <strong>Détails du numéro</strong> change son nom et sa description. Les modifications s’enregistrent seules."
+    ]
+  },
+  "good": {
+    "title": "Bon à savoir",
+    "items": [
+      "Un numéro est facturé chaque mois. Les SMS et les appels sont facturés en plus.",
+      "Un long SMS peut être découpé en plusieurs segments facturés.",
+      "Un numéro restitué ne peut plus recevoir d’appels ni envoyer ou recevoir de SMS.",
+      "L’appel d’urgence et l’identification de l’appelant sont des réglages du fournisseur. Ils ne sont pas gérés dans Nessie."
+    ]
+  }
+}

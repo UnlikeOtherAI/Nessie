@@ -160,7 +160,7 @@
     "writes": {
       "heading": "Scrierile merg într-o copie, iar doar o persoană le promovează",
       "draft": "Un agent nu scrie niciodată în fișierele dvs. <code>file.write</code> creează un arbore copy-on-write delimitat în directorul de stare propriu al Nessie Computer, legat de rulare, iar citirile și listările ulterioare pentru acea rulare văd schița. Lucrul pe invitat, inclusiv sesiunile de programare, folosește același spațiu de lucru copy-on-write.",
-      "promote": "Aplicarea unei schițe la spațiul de lucru real este o singură operație — <code>workspace.promote</code> — și este singura scriere pe gazdă din sistem. Nu are deloc o schemă destinată modelului: niciun agent, niciun asistent și nicio cale furnizată de apelant nu pot transforma o schiță într-o scriere pe gazdă. În schimb, o persoană deschide <strong>Ciornele revizuite</strong>, apasă <strong>Promovarea revizuită</strong> și confirmă cu parola sa actuală. Serverul reverifică apoi digestul de revizuire confirmat, digestul manifestului, rularea de origine, utilizatorul și agentul, revizia autorizării, grant-ul operației și politica locală activă, înainte să creeze comanda. Pe mașină, Nessie Computer reconstruiește singur manifestul și refuză un digest care s-a schimbat — astfel încât o editare făcută după revizuire nu poate intra în aprobarea revizuirii.",
+      "promote": "Aplicarea unei ciorne în spațiul de lucru real este o singură operațiune, <code>workspace.promote</code>, și este singura scriere pe gazdă din sistem. Nu are nicio schemă vizibilă pentru model: niciun agent, niciun asistent și nicio cale furnizată de apelant nu pot transforma o ciornă într-o scriere pe gazdă. În schimb, o persoană deschide <strong>Ciornele dvs. revizuite</strong>, apasă <strong>Revizuiți și aplicați</strong> și confirmă cu parola actuală. Serverul verifică apoi digestul de revizuire confirmat, digestul manifestului, rularea de origine, utilizatorul și agentul, revizia autorizației, permisiunea operațiunii și politica locală activă, înainte să creeze comanda. Pe calculator, Nessie Computer reconstruiește singur manifestul și refuză un digest care s-a schimbat, astfel încât o modificare făcută după revizuire nu poate trece sub aprobarea revizuirii.",
       "apply": "Aplicarea propriu-zisă se bazează pe descriptori și este jurnalizată. Ajutor-ul nativ primește rădăcina spațiului de lucru și schița ca descriptori de director deja deschiși, niciodată ca căi; validează fiecare componentă cu operații fără urmărirea legăturilor, refuză legăturile simbolice, legăturile dure, fișierele speciale și traversările de montare și păstrează un jurnal all-or-recover, astfel încât un crash fie termină manifestul validat, fie restaurează originalul înainte ca orice altceva să ruleze."
     },
     "guest": {
@@ -172,14 +172,14 @@
     "credentials": {
       "heading": "Credențiale",
       "store": "Niciun depozit de credențiale al gazdei nu este montat vreodată într-un invitat. Nici keychain-ul, nici <code>~/.codex</code> sau <code>~/.claude</code>, nici un token global de CLI, nici o variabilă de mediu care poartă o cheie API. Singura autentificare acceptată pentru o sesiune de programare gestionată este un fișier de autentificare privat al proprietarului, al cărui conținut este citit doar de constructorul de initrd controlat de proprietar — niciodată de Nessie, niciodată de descriptor, niciodată de un jurnal sau de un argument de comandă — și mutat o singură dată într-un home privat în interiorul invitatului, care este distrus odată cu VM-ul. Acel invitat poate ajunge la exact o singură origine.",
-      "browser": "Răsfoițirul invitatului este și mai strict: fiecare sesiune primește un profil privat nou de browser și refuză unul pregătit de spațiul de lucru, astfel încât pornește fără cookie-uri, fără extensii și fără nicio stare de autentificare moștenită.",
+      "browser": "Browserul invitatului este și mai strict: fiecare sesiune primește un profil privat nou de browser și refuză unul pregătit de spațiul de lucru, astfel încât pornește fără cookie-uri, fără extensii și fără nicio stare de autentificare moștenită.",
       "persisted": "Datele locale brute pot ajunge la un furnizor de modele doar în interiorul unei rulări explicite și delimitate. Ce persistă Nessie sunt manifeste redactate, digesturi ale argumentelor și politicii, digesturi ale rezultatelor și stare structurată. Conținutul fișierelor, ieșirea din terminal, DOM-ul browserului, credențialele și factorii de autentificare sunt interzise în înregistrările bazei de date, în intrările de audit, în jurnale, în evenimentele în timp real și în rapoartele de erori."
     },
     "grants": {
       "heading": "Ce acordă un operator și cum le retrage",
       "exact": "Permisiunea de a folosi un computer nu este un singur comutator. Un agent poate invoca o operație doar când deține un grant pentru acel computer <em>exact</em> și pentru acea operație <em>exactă</em>, <em>și</em> politica logică obișnuită a instrumentului o permite, <em>și</em> domeniul rulării se potrivește, <em>și</em> politica locală a mașinii o permite. Acordarea unei operații unui computer nu autorizează, deci, nimic pe altul, iar nimic nu ajunge mai departe decât permite proprietarul mașinii.",
       "immediate": "Accesul agentului și partajarea iau efect amândouă imediat, pe pagina în sine, fără continuare de aprobare, fără solicitare de parolă și fără pas de reautentificare. Pe fila <strong>Agenți</strong> a computerului, un manager activează sau dezactivează direct accesul unui agent la mașină; pe <strong>Persoane</strong> acordă unei persoane Poate folosi sau Admin ori extind folosirea la un proiect sau la toată lumea din echipa curentă, în același mod. În propria conversație cu asistentul personal — doar acolo, niciodată într-un canal partajat, într-un job programat sau în rularea altui agent —, asistentul poate pregăti în schimb o modificare de acces sau de atribuire pentru agent, care postează un card de confirmare în acea conversație; nimic nu se schimbă până nu apăsați Permite accesul pe el, iar textul de chat nu este niciodată o confirmare.",
-      "password": "Două modificări cer încă să reintroduceți parola actuală în momentul confirmării: o atribuire pregătită de asistent, care îi dă mașina unei persoane, nu unui agent; și o politică permanentă care permite colegilor să pornească comenzi pe ea în calitate de proprietar — politica de lucru pe tichete fără supraveghere. Deconectarea sau eliminarea unei mașini nu cer deliberat niciuna dintre acestea, pentru că un întrerupător de urgență nu trebuie să fie niciodată mai greu de atins decât ceea ce oprește. Promovarea unei schițe revizuite cere mereu. Jurnalul de audit înregistrează separat persoana care a acționat și implicarea asistentului.",
+      "password": "Două modificări vă cer încă să reintroduceți parola actuală în momentul confirmării: o atribuire pregătită de un asistent, care îi dă computerul unei persoane, nu unui agent, și promovarea unei ciorne revizuite. Deconectarea sau scoaterea unui computer nu cere deliberat niciuna dintre ele, deoarece un buton de oprire de urgență nu trebuie să fie niciodată mai greu de atins decât ceea ce oprește. Jurnalul de audit înregistrează separat persoana care acționează și implicarea asistentului.",
       "states": "Un computer trece printr-un set mic și explicit de stări:",
       "lifecycle": "Deschideți <strong>Dezactivați sau eliminați</strong> de pe pagina computerului. Utilizați <strong>Dezactivați pentru moment</strong> pentru a opri munca nouă și <strong>Activați</strong> pentru a relua. <strong>Disconnect</strong> încheie împerecherea. <strong>Remove from Nessie</strong> elimină și computerul din listă. Dacă l-ați întrerupt pe computer, reluați-l acolo."
     }
@@ -258,6 +258,46 @@
       "Deschideți un rând pentru <strong>Overview</strong>, starea conexiunii computerului și ce poate face acesta. Utilizați <strong>Sessions</strong> în antet pentru a găsi sesiuni pe computerele dvs.",
       "Pentru computerele unui proiect, deschideți <strong>Settings</strong> › <strong>Computers</strong> ale proiectului respectiv. Dacă o modificare a folderului local necesită aprobarea dvs., utilizați <strong>Review edits</strong> deasupra listei.",
       "<strong>Online</strong> înseamnă că aparatul este conectat. Verificați <strong>People</strong> și <strong>Agents</strong> pe pagina computerului pentru acces. Dacă aparatul este <strong>Offline</strong> sau <strong>Oprit</strong>, urmați <recovery>Readuceți un computer online</recovery>."
+    ]
+  },
+  "overview": {
+    "title": "Verificați și redenumiți un computer",
+    "text": [
+      "Fiecare computer are propria pagină, cu filele <strong>Prezentare generală</strong>, <strong>Agenți</strong>, <strong>Persoane</strong>, <strong>Sessions</strong> și <strong>Activitate</strong>, și <strong>Sincronizare</strong> atunci când puteți vedea sincronizarea documentelor. În partea de sus a paginii se vede dacă este online, sistemul de operare, când a fost văzut ultima dată și cum îl puteți folosi."
+    ],
+    "steps": [
+      "Deschideți computerul din <strong>Computere</strong>.",
+      "Ca să-l redenumiți, apăsați numele din partea de sus a paginii, scrieți noul nume și confirmați. Doar administratorii computerului îl pot redenumi.",
+      "Citiți <strong>Chiar acum</strong> din fila <strong>Prezentare generală</strong>: starea computerului și câte sesiuni rulează. <strong>Vezi sesiunile</strong> le deschide.",
+      "Citiți <strong>Setat în Nessie</strong> ca să vedeți numele, <strong>Agenții care îl pot folosi</strong> și <strong>Cine îl poate folosi</strong>. Administratorii le pot schimba cu <strong>Alegeți agenții</strong> și <strong>Change</strong>.",
+      "Citiți partea cu titlul <strong>Setat pe</strong>, urmat de numele computerului, pentru ce a fost permis pe aparatul însuși: <strong>Dosare pe care agenții le pot citi</strong>, <strong>Programe pe care agenții le pot rula (instrumente din linia de comandă)</strong>, <strong>Aplicații pe care agenții le pot folosi</strong> și <strong>AI care rulează pe acest computer</strong>. Acestea se schimbă în Nessie Computer de pe aparatul respectiv, nu în Nessie, iar listele le văd doar administratorii computerului."
+    ],
+    "after": [
+      "În Nessie Desktop, computerul pe care îl folosiți oferă și <strong>Porniți sau opriți Nessie Computer pe acest dispozitiv</strong>."
+    ]
+  },
+  "activity": {
+    "title": "Vedeți ce a făcut un computer",
+    "steps": [
+      "Deschideți computerul și alegeți <strong>Activitate</strong>.",
+      "Sub <strong>Așteaptă aprobarea dvs.</strong>, alegeți <strong>Revizuiți modificările</strong> ca să vedeți modificările pe care un agent le-a făcut într-o copie a unuia dintre dosarele dvs. Fișierele reale rămân neschimbate până le aprobați.",
+      "Sub <strong>Recent</strong>, pe care o văd administratorii computerului, citiți ce a rulat: <strong>Browser în Chrome-ul dvs.</strong>, <strong>Sesiune de cod</strong> sau <strong>Lucru în copii de dosare</strong>, și dacă pornește, rulează, s-a terminat, a eșuat, și-a pierdut conexiunea sau are nevoie de o verificare.",
+      "Alegeți <strong>Deschideți conversația</strong> ca să vedeți de unde a fost cerută lucrarea."
+    ]
+  },
+  "localApps": {
+    "title": "Folosiți aplicații locale pe un computer",
+    "text": [
+      "Aplicațiile locale sunt alte programe de pe computer care oferă instrumente agenților, cum ar fi Kelpie, T3 Code și serverele de instrumente deja configurate pentru Claude Code sau Codex, care rulează pe aparatul însuși. Pe o echipă nou conectată, fiecare aplicație locală instalată rămâne activată până când cineva o dezactivează. O echipă conectată mai devreme păstrează doar ce a numit proprietarul ei. Un computer oferă cel mult opt."
+    ],
+    "steps": [
+      "În Nessie Computer de pe aparat, deschideți <strong>Acces</strong> › <strong>Aplicații locale</strong> și dezactivați tot ce agenții nu ar trebui să folosească.",
+      "În Nessie, administratorii văd pe <strong>Prezentare generală</strong> a computerului ce aplicații locale sunt disponibile și care nu sunt instalate sau nu au reușit să pornească.",
+      "Într-o conversație, alegeți <strong>Rulați pe un computer</strong>. Alegeți un <strong>Agent</strong>, setați <strong>Ce poate face</strong> la <strong>Aplicații locale pe acest computer</strong>, alegeți un <strong>Computer</strong>, scrieți o <strong>Instrucțiune</strong> și alegeți <strong>Porniți rularea pe computer</strong>.",
+      "Cât timp agentul are aplicațiile locale, caseta de mesaje arată numele computerului și ora la care se termină. Alegeți <strong>Încheie</strong> ca să opriți mai devreme."
+    ],
+    "after": [
+      "Agentul păstrează aplicațiile locale pentru mesajele dvs. ulterioare din acea conversație. Acest lucru se oprește când alegeți <strong>Încheie</strong>, după două ore fără utilizare sau douăsprezece ore în total, sau când computerul este oprit sau deconectat ori accesul dvs. este retras. Doar persoana care a pornit-o vede <strong>Încheie</strong>. Setările proprii ale programului rămân pe computer, iar Nessie primește doar numele aplicației."
     ]
   }
 }

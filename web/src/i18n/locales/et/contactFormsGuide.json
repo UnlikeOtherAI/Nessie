@@ -1,0 +1,136 @@
+{
+  "purpose": {
+    "title": "Milleks see on",
+    "text": [
+      "Kontaktivorm võimaldab inimestel kirjutada sinu meeskonnale sinu veebilehelt, rakendusest või lingi kaudu. Iga sõnum hoitakse Nessie'is, saatja lisatakse sinu CRM-i ja vormi enda nimekirja ning meeskonna postkasti saab sellest teavitada."
+    ]
+  },
+  "where": {
+    "title": "Kust seda leida",
+    "items": [
+      "<strong>Kliendid</strong> › <strong>Kontaktid</strong> › <strong>Kontaktivormid</strong> loetleb meeskonna vormid, üleval <strong>Uus kontaktivorm</strong>.",
+      "Igal vormil on kolm vahekaarti: <strong>Vorm</strong>, <strong>Lisa oma veebilehele</strong> ja <strong>Sõnumid</strong>.",
+      "Veebilehel aktiivne vorm on ka jaotises <strong>Kanalid</strong>, kui <strong>Kuva jaotises Kanalid</strong> on sisse lülitatud."
+    ]
+  },
+  "before": {
+    "title": "Enne alustamist",
+    "items": [
+      "Kõik meeskonnas saavad luua ja muuta meeskonna vorme.",
+      "Et sõnumitest e-posti teel teavitust saada ja turundusnõusoleku kinnituskirja saata, ühenda meeskonna postkast. Vaata <email>ettevõtte e-posti aadresse</email>.",
+      "Et saatjad lisataks sinu CRM-i, peab meeskonnal olema oma CRM. Ilma selleta sõnum ikka hoitakse. Vaata <crm>kontakte ja CRM-i</crm>."
+    ]
+  },
+  "build": {
+    "title": "Koosta vorm",
+    "steps": [
+      "Vajuta <strong>Uus kontaktivorm</strong>.",
+      "Anna sellele meeskonna jaoks <strong>Nimi</strong>, vali <strong>Inimesed liituvad</strong> (oma uus nimekiri või teise kontaktivormi nimekiri) ja <strong>Keel</strong>, seejärel vajuta <strong>Loo vorm</strong>.",
+      "Vahekaardil <strong>Vorm</strong> kirjuta, mida vorm ütleb: pealkiri, pealkirja all olev rida, nupp ja sõnad, mis kuvatakse pärast saatmist. Tühi seade kasutab hallilt kuvatud sõnu.",
+      "Määra <strong>Väljad</strong>. Vali <strong>Lisa väli…</strong>, anna igale väljale <strong>Silt</strong> ja <strong>Tüüp</strong>, märgi <strong>Kohustuslik</strong>, kui sellele peab vastama, ning liiguta välju üles või alla.",
+      "Jaotises <strong>Teavita seda postkasti</strong> vali, kes saab iga sõnumi kohta e-kirja, või jäta <strong>Keegi ei saa e-kirja</strong>.",
+      "Jaotises <strong>Nad jõuavad</strong> vali Nessie'i tänulehekülg või oma veebilehe leht. See kehtib siis, kui sinu veebileht vormi otse saadab.",
+      "Kontrolli <strong>Eelvaadet</strong>."
+    ]
+  },
+  "fields": {
+    "title": "Vali väljad",
+    "text": [
+      "Need on väljade liigid:"
+    ],
+    "items": [
+      "<strong>E-post</strong>, saatja e-posti aadress.",
+      "<strong>Tekst</strong> ja <strong>Sõnum</strong>, üks rida või pikem märkus.",
+      "<strong>Telefon</strong>.",
+      "<strong>Rippmenüü</strong> ja <strong>Raadionupud</strong>, üks valik sinu variantidest. Kirjuta üks variant reale.",
+      "<strong>Märkeruut</strong> ja <strong>Mitu märkeruutu</strong>.",
+      "<strong>Turundusnõusoleku märkeruut</strong>, mis küsib nõusolekut turundussõnumite saatmiseks."
+    ],
+    "after": [
+      "<strong>Salvestatakse</strong> nimetab CRM-i välja, kuhu vastus kirjutatakse. Väli võib olla ka <strong>Hoitakse ainult sõnumiga</strong>."
+    ]
+  },
+  "consent": {
+    "title": "Küsi turundusnõusolekut",
+    "text": [
+      "Turundusnõusoleku märkeruut ei ole kunagi kohustuslik. Sulle kirjutamine ei ole nõusolek turundusele, seega vorm täidab ainult nimekirju, mis nõuavad nõusolekut.",
+      "Kes märkeruudu märgib, saab kinnituskirja. Nimekirja kampaaniad jõuavad temani alles pärast seda, kui ta on oma lingil klõpsanud. Kui ta seda 30 päeva jooksul ei tee, näitab sõnum <strong>Ei kinnitatud kunagi</strong>."
+    ]
+  },
+  "install": {
+    "title": "Lisa vorm oma veebilehele",
+    "steps": [
+      "Ava vorm ja vali <strong>Lisa oma veebilehele</strong>.",
+      "Jaotises <strong>Lisamiskood</strong> vajuta <strong>Kopeeri kood</strong> ja kleebi see sinu veebilehele kohta, kus vorm peaks ilmuma.",
+      "Või jaga <strong>Vormi linki</strong>, mis avab vormi eraldi lehel. See sobib rakendusse, sõnumisse või QR-koodi.",
+      "Kui tööd teeb arendaja või kodeerimisassistent, vajuta <strong>Kopeeri lähteülesanne</strong>."
+    ]
+  },
+  "visitor": {
+    "title": "Mida külastaja näeb",
+    "text": [
+      "Külastaja täidab sinu väljad ja vajutab sinu nuppu. Seejärel näitab vorm väljade asemel sinu sõnu pärast saatmist. Tavaline vorm, mis postitatakse sinu enda veebilehelt, saadab need Nessie'i tänulehele või sinu valitud lehele.",
+      "Kui kohustuslik väli on tühi või e-posti aadress ei kehti, vorm ütleb seda. Kui ühest aadressist tuleb liiga palju sõnumeid, palub see proovida hiljem.",
+      "Robotite peatamiseks on igal vormil peidetud lõksuväli, brauseri enda tehtav kontroll ja piirangud, kui tihti üks koht saab saata."
+    ]
+  },
+  "messages": {
+    "title": "Loe sõnumeid",
+    "steps": [
+      "Ava vorm ja vali <strong>Sõnumid</strong>.",
+      "Otsi või kasuta <strong>Näita</strong>, et loetleda <strong>Kõik</strong>, <strong>Lugemata</strong> või <strong>Küsitud turunduse kohta</strong>.",
+      "Vajuta sõnumit. Sealt saad <strong>Vasta e-kirjaga</strong>, <strong>Ava kirje</strong> CRM-is või <strong>Kustuta sõnum</strong>."
+    ],
+    "after": [
+      "Sõnumi kustutamine eemaldab selle kõigi jaoks. CRM-i kirje ja selle koht nimekirjas jäävad alles.",
+      "Meeskonna postkasti e-kiri loetleb iga vastuse ja sellele vastamine kirjutab inimesele."
+    ]
+  },
+  "words": {
+    "title": "Mida sõnad tähendavad",
+    "terms": [
+      {
+        "term": "Võtab sõnumeid vastu",
+        "meaning": "Vorm töötab."
+      },
+      {
+        "term": "Ei võta sõnumeid vastu",
+        "meaning": "Vormi nimekiri on kustutatud. Vali vahekaardil <strong>Vorm</strong> teine nimekiri."
+      },
+      {
+        "term": "Kinnitus saadeti",
+        "meaning": "Inimene märkis turundusnõusoleku kasti ja pole veel kinnitanud."
+      },
+      {
+        "term": "Turundus kinnitatud",
+        "meaning": "Inimene kinnitas e-kirjaga."
+      },
+      {
+        "term": "Ei kinnitatud kunagi",
+        "meaning": "Kinnitust ei klõpsatud õigeks ajaks."
+      },
+      {
+        "term": "Ajutine aadress",
+        "meaning": "Aadress pärineb ajutisest e-posti teenusest."
+      },
+      {
+        "term": "Saadetud ebatavaliselt kiiresti",
+        "meaning": "Vorm täideti kiiremini, kui inimene tavaliselt täidab."
+      },
+      {
+        "term": "Saadetud mitu korda",
+        "meaning": "Sama aadress on meeskonna kontaktivormidele viimase päeva jooksul varem kirjutanud."
+      }
+    ]
+  },
+  "good": {
+    "title": "Hea teada",
+    "items": [
+      "Meeskonnal võib olla kuni 50 kontaktivormi.",
+      "Ühe rea vastus võib olla kuni 500 tähemärki ja sõnum kuni 5,000.",
+      "Sõnumid kustutatakse aasta pärast. CRM-i kirjed jäävad alles.",
+      "Vormi kustutamine peatab selle sinu veebilehel ja lingi ning kustutab selle sõnumid. Inimesed, kes on juba selle nimekirjas, jäävad sinna.",
+      "Uudiskirja tellimuste kogumiseks kasuta selle asemel tellimisvormi. Vaata <newsletters>Uudiskirjad</newsletters>."
+    ]
+  }
+}

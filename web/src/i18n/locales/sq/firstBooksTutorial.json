@@ -1,0 +1,69 @@
+{
+  "goal": {
+    "title": "Çfarë do të bëni",
+    "text": [
+      "Do të mbani një libër të vogël arke për Juniper Corner Café: një llogari bankare, £240.00 hyrje, £86.40 dalje me dëftesën e saj, dhe një pasqyrë bankare të përputhur dhe të mbyllur. Në fund bilanci i librit dhe bilanci bankar përputhen në £653.60.",
+      "Këto janë regjistrime reale në librat e ekipit tuaj. Për të praktikuar, përdorni një ekip të mbajtur për të provuar gjëra."
+    ],
+    "items": [
+      "Një ekip që ka Financat. Financat po provohen me një numër të kufizuar ekipesh.",
+      "Roli <strong>Kontabilisti</strong>. Shihni <access>kush mund ta përdorë librin</access>.",
+      "Një skedar dëftese për blerjen prej £86.40: PDF, JPEG ose PNG, deri në 10 MiB. Çdo imazh i qartë është i mirë për praktikë.",
+      "Nëse ekipi ka tashmë një libër arke, përdorni vetëm llogarinë e re dhe lini të tjerat ashtu si janë."
+    ]
+  },
+  "record": {
+    "title": "1. Shtoni një llogari dhe regjistroni dy transaksione",
+    "steps": [
+      "Hapni <strong>Financat</strong> › <strong>Llogaritë</strong>. Nëse shfaqen kushtet e Financave, lexoni ato, vendosni shenjën te katër deklaratat dhe zgjidhni <strong>Prano & vazhdo</strong>. Zgjidhni <strong>Shto llogari</strong>, shkruani <strong>Llogaria rrjedhëse</strong> si <strong>Emër</strong>, zgjidhni <strong>GBP</strong> te <strong>Monedha</strong>, mbajeni <strong>Datën</strong> të sotme, shkruani <strong>500.00</strong> te <strong>Bilanci fillestar</strong> dhe zgjidhni <strong>Shto llogari</strong>. Llogaria shfaqet me bilancin e saj.",
+      "Hapni <strong>Financat</strong> › <strong>Transaksionet</strong> dhe zgjidhni <strong>Regjistro transaksionin</strong>. Zgjidhni <strong>Llogaria rrjedhëse</strong> nën <strong>Llogaria</strong>, mbajeni <strong>Datën</strong> të sotme, shkruani <strong>Porosia e katering-ut</strong> te <strong>Përshkrimin</strong> dhe <strong>240.00</strong> te <strong>Shuma</strong>, pastaj zgjidhni <strong>Regjistro transaksionin</strong>. Nessie thotë se është ruajtur në librin e arkës së ekipit.",
+      "Regjistroni një transaksion të dytë në të njëjtën mënyrë: <strong>Kokrrat e kafesë</strong>, shuma <strong>-86.40</strong>. Shenja minus e bën dalje parash."
+    ],
+    "after": [
+      "Llogaria tani mban £653.60."
+    ]
+  },
+  "receipt": {
+    "title": "2. Bashkëngjitni dëftesën",
+    "steps": [
+      "Hapni <strong>Financat</strong> › <strong>Dëftesat</strong> dhe zgjidhni <strong>Shto dëftesë</strong>. Zgjidhni <strong>Zgjidh skedarin</strong> nën <strong>Skedari origjinal</strong> dhe zgjidhni dëftesën tuaj. Shkruani <strong>Kokrrat e kafesë</strong> te <strong>Përshkrimin</strong>, sot te <strong>Datë</strong>, <strong>GBP</strong> dhe <strong>86.40</strong>, pastaj zgjidhni <strong>Shto dëftesë</strong>. Dëftesa ruhet si <strong>Në pritje të regjistrimit</strong>.",
+      "Hapni dëftesën, zgjidhni <strong>Gjej një shpenzim ekzistues</strong>, zgjidhni regjistrimin <strong>Kokrrat e kafesë</strong> dhe zgjidhni <strong>Lidh dëftesën</strong>. Dëftesa kalon te <strong>Regjistruar</strong>. Asnjë bilanc nuk ndryshon."
+    ]
+  },
+  "importStatement": {
+    "title": "3. Importoni pasqyrën bankare",
+    "text": [
+      "Zakonisht e shkarkoni këtë skedar nga banka juaj. Për mësimin, përdorni dy rreshtat më poshtë dhe zëvendësoni <code>YYYY-MM-DD</code> me datën e sotme."
+    ],
+    "steps": [
+      "Hapni <strong>Financat</strong> › <strong>Rakordimi bankar</strong> dhe zgjidhni <strong>Importo pasqyrën</strong>. Zgjidhni <strong>Llogaria rrjedhëse</strong>, shkruani sot te <strong>Data e mbarimit të pasqyrës</strong> dhe <strong>653.60</strong> te <strong>Bilanci bankar i mbylljes</strong>. Zgjidhni <strong>Ngjit CSV në vend të kësaj</strong>, ngjitni rreshtat te <strong>Teksti CSV</strong> dhe zgjidhni <strong>Shqyrto importin</strong>. Të dy rreshtat shënohen si <strong>Rresht i ri</strong>. Zgjidhni <strong>Importo pasqyrën</strong>. Pasqyra hapet."
+    ]
+  },
+  "close": {
+    "title": "4. Përputhni rreshtat dhe mbyllni pasqyrën",
+    "steps": [
+      "Te pasqyra, zgjidhni <strong>Shqyrto rreshtat e pa lidhur</strong>. Hapni rreshtin <strong>Porosia e katering-ut</strong>, zgjidhni regjistrimin nën <strong>Transaksionet e përshtatshme</strong> dhe zgjidhni <strong>Lidh transaksionin</strong>. Rreshti tani është i përputhur.",
+      "Kthehuni dhe bëni të njëjtën gjë për <strong>Kokrrat e kafesë</strong>. <strong>Rreshtat e pa lidhur</strong> është bosh.",
+      "Hapni skedën <strong>Pasqyrat</strong> dhe zgjidhni pasqyrën. <strong>Diferenca</strong> është zero. Zgjidhni <strong>Mbyll pasqyrën</strong> dhe konfirmoni. Pasqyra ndryshon nga <strong>E hapur</strong> në <strong>E mbyllur</strong>."
+    ]
+  },
+  "check": {
+    "title": "Kontrolloni që funksionoi",
+    "text": [
+      "Pasqyra thotë <strong>E mbyllur</strong>, <strong>Bilanci i librit</strong> është £653.60 dhe <strong>Diferenca</strong> është zero."
+    ],
+    "items": [
+      "Nëse <strong>Shqyrto importin</strong> raporton një rresht, kontrolloni që çdo datë të jetë e sotmja, e shkruar si vit, muaj, ditë me vija ndarëse, dhe që shumat të përdorin pikën dhjetore. Shihni <statements>importimin e një pasqyre</statements>.",
+      "Nëse mungon <strong>Mbyll pasqyrën</strong>, diçka deri në datën e mbarimit është ende e pa përputhur, ose diferenca nuk është zero. Çdo transaksion i regjistruar në këtë llogari deri në atë datë ka nevojë edhe për rreshtin e vet në pasqyrë. Shihni <closing>mbylljen e një pasqyre</closing>."
+    ]
+  },
+  "next": {
+    "title": "Çfarë vijon",
+    "items": [
+      "<categories>Kategorizoni dhe etiketoni transaksionet</categories>.",
+      "<receipts>Regjistroni një dëftesë dhe shpenzimin nga ajo</receipts>, kur paratë nuk janë futur ende.",
+      "<schedules>Planifikoni një regjistrim që përsëritet</schedules>, ose <reopen>hapni përsëri një pasqyrë</reopen> për ta korrigjuar.",
+      "<invoiceTutorial>Dërgoni faturën tuaj të parë dhe regjistroni pagesën e saj</invoiceTutorial>."
+    ]
+  }
+}

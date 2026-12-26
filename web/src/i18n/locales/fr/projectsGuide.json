@@ -9,9 +9,9 @@
     "title": "Où les trouver",
     "items": [
       "<strong>Projets</strong> dans la navigation principale liste les projets de votre équipe. Développez-en un pour accéder à sa <strong>Vue d’ensemble</strong>, à ses <strong>Tableaux</strong>, à ses <strong>Docs</strong>, à ses <strong>Tableaux de bord</strong> et à ses <strong>Réglages</strong>.",
-      "<strong>Browse all projects</strong>, sous la liste, montre les projets de votre équipe actuelle, y compris les projets publics auxquels vous n'avez pas rejoint.",
+      "<strong>Parcourir tous les projets</strong>, sous la liste, ouvre la page <strong>Tous les projets</strong>. Elle affiche les projets publics de votre équipe actuelle, y compris ceux que vous n’avez pas rejoints, ainsi que les projets dont vous faites partie. Les projets protégés dont vous ne faites pas partie ne sont pas listés, sauf si vous êtes propriétaire ou administrateur de l’organisation.",
       "<strong>Nouveau projet</strong>, sous la liste, et <strong>Créer</strong> → <strong>Projet</strong> en démarrent un nouveau.",
-      "Sur un téléphone, utilisez le projet développé dans <strong>Projects</strong> pour choisir sa section."
+      "Sur un téléphone, utilisez le projet développé dans <strong>Projets</strong> pour choisir sa section ; voir <phone>Tableaux et projets sur un téléphone</phone>."
     ]
   },
   "before": {
@@ -104,7 +104,7 @@
   "sharedTeams": {
     "title": "Projets partagés avec une autre équipe",
     "text": [
-      "Quand un tableau d’un projet est partagé avec une autre équipe, la petite image de cette équipe apparaît à côté du nom du projet dans les listes et en haut du projet. Un tableau reçu montre l’image de l’équipe dont il provient."
+      "Quand un tableau d’un projet est partagé avec une autre équipe, la petite image de cette équipe apparaît à côté du nom du projet dans les listes et en haut du projet. Un tableau que vous avez reçu affiche l’image de l’équipe d’origine. Le partage est un geste volontaire d’une personne ; voir <share>Partager un tableau avec une autre équipe</share>."
     ]
   },
   "agents": {
@@ -125,7 +125,16 @@
   "general": {
     "title": "Nom, description et image",
     "text": [
-      "Sous <strong>Paramètres</strong> → <strong>Général</strong>, changez le <strong>Nom</strong>, la <strong>Description</strong> ou la <strong>Image du projet</strong> du projet. Choisissez un emoji ou téléchargez une image. Les modifications sont enregistrées au fur et à mesure."
+      "Modifiez le <strong>Nom</strong>, la <strong>Description</strong> ou l’<strong>Image du projet</strong> sous <strong>Réglages</strong> → <strong>Général</strong>. Le menu sur la ligne du projet dans <strong>Projets</strong> ouvre la même page avec <strong>Paramètres du projet</strong>. Les modifications sont enregistrées au fur et à mesure."
+    ],
+    "steps": [
+      "Ouvrez les <strong>Réglages</strong> du projet → <strong>Général</strong>.",
+      "Pour le renommer, saisissez le nouveau <strong>Nom</strong>.",
+      "Pour une image en emoji, choisissez <strong>Choisir un emoji</strong>, ou <strong>Changer l’emoji</strong> s’il en a déjà un, puis sélectionnez-en un.",
+      "Pour une photo, choisissez <strong>Importer une photo</strong>, ou <strong>Remplacer la photo</strong>. Faites glisser l’image pour la placer, zoomez avec le curseur et choisissez <strong>Utiliser la photo</strong>."
+    ],
+    "after": [
+      "Un projet a un emoji ou une photo, mais pas les deux : en choisir un remplace l’autre. Les photos peuvent être des fichiers PNG ou JPG, et les images carrées donnent le meilleur résultat."
     ]
   },
   "shortcut": {
@@ -207,13 +216,134 @@
   },
   "liveVerification": {
     "title": "Vérification en conditions réelles",
-    "text": "Dans les paramètres du projet, choisissez le site HTTPS déployé et, si besoin, un tableau de test de l’équipe. Le ticket reste ouvert jusqu’à la réussite des vérifications."
+    "text": [
+      "La vérification en conditions réelles garde un ticket hors de Terminé tant qu’un contrôle sur le site déployé n’a pas réussi. Ainsi, une modification fusionnée n’est considérée comme finie que lorsqu’elle fonctionne là où les gens l’utilisent."
+    ],
+    "steps": [
+      "Ouvrez les <strong>Paramètres</strong> du projet → <strong>Vérification en conditions réelles</strong>.",
+      "Sous <strong>Site déployé</strong>, saisissez l’adresse HTTPS de l’API déployée. Elle doit indiquer la révision qu’elle exécute.",
+      "Si les contrôles doivent créer des tickets, choisissez un <strong>Projet de test (facultatif)</strong> et un <strong>Tableau de test</strong>.",
+      "Renseignez le <strong>Dépôt Forgejo</strong> seulement si vous voulez enregistrer à la main les fusions Forgejo.",
+      "Choisissez <strong>Enregistrer</strong>."
+    ],
+    "after": [
+      "Pour enregistrer ces réglages, vous devez être propriétaire ou administrateur de l’équipe et pouvoir aussi modifier le projet. Une fois le premier site enregistré, le projet exige la vérification en conditions réelles. <strong>Retirer la cible</strong> supprime le site, et les tickets qui exigent un contrôle attendent que vous en définissiez un nouveau."
+    ]
   },
   "qualityReadiness": {
     "title": "Suivi qualité logiciel incomplet et signaux d’ingénierie",
     "text": [
       "Dans les projets logiciels, l’<strong>Aperçu</strong> affiche quatre cartes opérationnelles sobres lorsqu’un point demande attention — <strong>Demande votre action</strong>, <strong>Activité d’ingénierie en direct</strong>, <strong>Pression clients et production</strong> et <strong>Erreurs répétées de l’agent</strong> (avec les actions directes <strong>Marquer respectée</strong> et <strong>Retirer</strong>) — ainsi que les vérifications de traçabilité manquantes pour le suivi des bugs, les rapports de plantage (comme Sentry), la surveillance des serveurs, l’analytique produit ou les retours clients, une cible de vérification en direct et <code>development.md</code>. Chaque ligne mène directement à la configuration.",
       "Choisissez <strong>Inutile</strong> pour tout élément non applicable ou masquez les vérifications pour les projets non logiciels. Rétablissez des éléments masqués ou activez les vérifications sur un nouveau projet dans <strong>Paramètres</strong> → <strong>Général</strong>. Consultez <cto>CTO et ingénierie</cto> pour le guide complet des manuels, rétros et MCP."
+    ]
+  },
+  "star": {
+    "title": "Mettre un projet en favori",
+    "text": [
+      "Les favoris gardent en haut de <strong>Projets</strong> les projets que vous utilisez le plus. Les favoris sont personnels ; ils ne changent rien à ce que voient les autres."
+    ],
+    "steps": [
+      "Dans <strong>Projets</strong>, cliquez sur l’étoile sur la ligne du projet. Dans les applications pour téléphone et tablette, ouvrez le menu de la ligne et ajoutez-le aux <strong>Favoris</strong> à partir de là.",
+      "Le projet passe dans <strong>Favoris</strong>, au-dessus des autres projets.",
+      "Pour retirer l’étoile, ouvrez le menu sur la ligne du projet dans <strong>Favoris</strong> et choisissez de le retirer des <strong>Favoris</strong>."
+    ],
+    "after": [
+      "Un projet archivé n’a pas d’étoile."
+    ]
+  },
+  "inviteGuest": {
+    "title": "Inviter un invité dans un projet",
+    "text": [
+      "Un invité est une personne extérieure à l’équipe qui ne travaille que dans les projets que vous choisissez. Les propriétaires et administrateurs de l’équipe peuvent en inviter un depuis le projet ; <guests>Inviter un invité dans des projets choisis</guests> explique ce qu’un invité peut voir."
+    ],
+    "steps": [
+      "Ouvrez les <strong>Réglages</strong> → <strong>Personnes</strong> du projet et choisissez <strong>Inviter un invité</strong>.",
+      "Saisissez son adresse e-mail, vérifiez que les bons projets sont cochés et choisissez <strong>Envoyer l’invitation</strong>."
+    ]
+  },
+  "computers": {
+    "title": "Partager un ordinateur avec un projet",
+    "text": [
+      "Un ordinateur connecté avec Nessie Computer peut être partagé avec un projet, pour que ses membres puissent l’utiliser pour le travail de ce projet. <computers>Nessie Computer</computers> explique comment en connecter un."
+    ],
+    "steps": [
+      "Ouvrez les <strong>Réglages</strong> → <strong>Ordinateurs</strong> du projet et choisissez <strong>Partager un ordinateur</strong>.",
+      "Choisissez un des ordinateurs que vous avez connectés. Il s’ouvre sur son onglet <strong>Personnes</strong>. Pour un ordinateur que quelqu’un d’autre a partagé avec vous en tant qu’administrateur, choisissez <strong>Tous les ordinateurs</strong> et ouvrez-le depuis là.",
+      "Sous <strong>Projets</strong>, choisissez le projet dans <strong>Choisir un projet</strong>, puis <strong>Ajouter un projet</strong>."
+    ],
+    "after": [
+      "Partager un ordinateur avec un projet permet aussi aux administrateurs de l’équipe de le gérer. Pour arrêter, cliquez sur <strong>Supprimer</strong> à côté du projet, dans le même onglet."
+    ]
+  },
+  "liveEvals": {
+    "title": "Ajouter un contrôle en conditions réelles à un ticket",
+    "steps": [
+      "Ouvrez le ticket et repérez <strong>Vérifications</strong>.",
+      "Rédigez le contrôle dans <strong>Nouvelle vérification</strong>.",
+      "Choisissez une <strong>Méthode de vérification</strong>.",
+      "Choisissez <strong>Ajouter une vérification</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Liste de contrôle",
+        "meaning": "Une vérification ordinaire qu’une personne ou un agent coche. Ce n’est pas un contrôle en conditions réelles."
+      },
+      {
+        "term": "Réponse HTTPS",
+        "meaning": "Nessie demande le <strong>Chemin de la requête</strong> sur le site déployé et cherche le <strong>Texte attendu dans la réponse</strong> dans une réponse réussie."
+      },
+      {
+        "term": "Créer et archiver un ticket bac à sable",
+        "meaning": "Nessie crée un ticket de brouillon sur le tableau de test par le site déployé, le lit et l’archive. Cela ne fonctionne que si le site déployé est le même Nessie que celui dans lequel vous travaillez."
+      },
+      {
+        "term": "Parcours observé",
+        "meaning": "Une personne autre que l’auteur de la modification l’essaie et consigne ce qui s’est passé. Sous <strong>Blocage possible</strong>, vous pouvez indiquer qu’il peut <strong>Nécessiter un clic</strong>, <strong>Nécessiter un appareil</strong> ou <strong>Nécessiter un compte ou une clé externe</strong>."
+      }
+    ],
+    "after": [
+      "Toute personne qui peut modifier le projet peut ajouter un contrôle en conditions réelles. La modification ou la suppression d’un contrôle est réservée aux propriétaires et administrateurs de l’équipe. Un ticket déjà dans Terminé doit d’abord être rouvert. Un contrôle en conditions réelles impose la vérification au ticket, même avant que le projet ait un site déployé."
+    ]
+  },
+  "liveResults": {
+    "title": "Lancer le contrôle et lire le résultat",
+    "text": [
+      "La case <strong>Vérification en conditions réelles</strong> du ticket affiche l’état, le site déployé, les commits fusionnés et déployés, et le résultat de chaque contrôle."
+    ],
+    "steps": [
+      "Attendez que le site déployé serve la modification fusionnée, puis choisissez <strong>Vérifier à nouveau</strong>. Toute personne qui peut modifier le ticket peut le faire.",
+      "Pour un parcours observé, choisissez le résultat, rédigez le <strong>Résultat observé</strong> et choisissez <strong>Enregistrer le résultat</strong>. Les propriétaires et administrateurs de l’équipe, ainsi que l’agent testeur attribué, peuvent l’enregistrer.",
+      "Si une étape est bloquée, effectuez cette étape vous-même, choisissez <strong>Vérifier à nouveau</strong> et enregistrez le nouveau résultat."
+    ],
+    "terms": [
+      {
+        "term": "Configurer la vérification",
+        "meaning": "Le projet n’a pas encore de site déployé. Le ticket reste hors de Terminé."
+      },
+      {
+        "term": "En attente du déploiement",
+        "meaning": "Le site ne sert pas encore la modification fusionnée."
+      },
+      {
+        "term": "En attente de la vérification en conditions réelles",
+        "meaning": "La révision déployée est confirmée. Les vérifications en conditions réelles doivent encore réussir."
+      },
+      {
+        "term": "Contrôle en conditions réelles échoué",
+        "meaning": "Le ticket revient dans En cours. Lisez l’échec avant de préparer une correction."
+      },
+      {
+        "term": "Bloqué en conditions réelles",
+        "meaning": "Quelqu’un doit achever une étape. Le ticket reste hors de Terminé."
+      },
+      {
+        "term": "Vérifié en conditions réelles",
+        "meaning": "Les contrôles ont réussi et le ticket peut passer à Terminé."
+      }
+    ],
+    "after": [
+      "Les propriétaires et administrateurs de l’équipe voient aussi <strong>Fusion et responsable des tests</strong> sur le ticket. Ils y choisissent l’<strong>Agent auteur</strong> et un <strong>Agent de test indépendant</strong>, puis <strong>Attribuer les tests</strong>. Un agent qui a écrit la modification ne peut pas la tester.",
+      "Pour un ticket dont le travail n’a pas été livré par un dépôt connecté, et dans un projet dont un dépôt Forgejo est défini, ils peuvent aussi saisir la <strong>Demande de fusion intégrée dans Forgejo</strong> et le <strong>Commit fusionné</strong> complet, puis choisir <strong>Enregistrer la fusion</strong>. Le ticket indique qui l’a enregistrée et affiche <strong>Fusion non confirmée par le serveur</strong>."
     ]
   }
 }

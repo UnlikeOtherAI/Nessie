@@ -1,0 +1,79 @@
+{
+  "goal": {
+    "title": "ما الذي ستفعله",
+    "text": [
+      "ستُعدّ فريق استوديو تصميم متخيّل اسمه Juniper Studio. في النهاية يصبح لفريقك اسمه وصورته، وتُدعى زميلان، واحد منهما مسؤول، ويعرض ملفك الشخصي صورتك والاسم الذي ينادي به الوكلاء."
+    ],
+    "items": [
+      "حساب Nessie Cloud يملك المؤسسة، مثل الحساب الذي سجلت به للتو. انظر <signUp>البدء مع Nessie Cloud</signUp>.",
+      "عنوانا البريد الإلكتروني لزميلين.",
+      "صورة مربعة للفريق وصورة شخصية لك، بصيغة PNG أو JPEG. يجب ألا يتجاوز حجم صورة الفريق 1 MB."
+    ]
+  },
+  "name": {
+    "title": "1. سمِّ الفريق",
+    "text": [
+      "يخبر اسمك وصورتك الزملاء بالفريق الذي انضموا إليه. لا يستطيع تغييرهما إلا مالكو المؤسسة ومسؤولوها."
+    ],
+    "steps": [
+      "في الشريط الجانبي الأيسر، اختر <strong>Admin</strong>، ثم <strong>الأشخاص</strong>. تحت <strong>الأشخاص والمؤسسة</strong>، اختر <strong>Teams</strong> واضغط على فريقك. يفتح تبويب <strong>General</strong>.",
+      "في <strong>اسم الفريق</strong>، اكتب <strong>Juniper Studio</strong> واضغط Enter. تقول الصفحة <strong>Saved</strong>.",
+      "تحت <strong>صورة الفريق</strong>، اضغط <strong>رفع صورة</strong> واختر صورة فريقك. تظهر الصورة الجديدة بجانب الزر."
+    ],
+    "after": [
+      "يعرض مبدّل الفرق الآن Juniper Studio وصورته."
+    ]
+  },
+  "invite": {
+    "title": "2. ادعُ زميلين",
+    "text": [
+      "حدّد ما يستطيع الأعضاء الجدد فتحه قبل أن تدعو أحداً. يستطيع الأعضاء استخدام Docs وChannels في كل الأحوال."
+    ],
+    "steps": [
+      "اختر <strong>Admin</strong>، ثم <strong>الأشخاص</strong>. في تبويب <strong>الأعضاء</strong>، افتح <strong>Team section defaults</strong> واضبط <strong>Dev</strong> على <strong>Deny</strong>، لأن لا أحد في الاستوديو يكتب برامج. اترك الأقسام الأخرى كما هي.",
+      "اضغط <strong>Invite people</strong> واختر <strong>Invite by email</strong>. أدخل <strong>sam@example.com</strong> في <strong>البريد الإلكتروني</strong>، باستخدام العنوان الحقيقي لزميلك، ثم اكتب <strong>Sam</strong> في <strong>Name (optional)</strong> واضغط <strong>Send invitation</strong>. تقول رسالة <strong>Invitation sent</strong>.",
+      "ادعُ زميلك الثاني بالطريقة نفسها، بعنوانه والاسم <strong>Priya</strong>.",
+      "افتح تبويب <strong>Pending invitations</strong>. تظهر الدعوتان حتى يقبلهما زميلاك عبر البريد الإلكتروني."
+    ]
+  },
+  "admin": {
+    "title": "3. اجعل أحد الزملاء مسؤولاً",
+    "text": [
+      "يدخل الأشخاص الذين تدعوهم بصفة أعضاء. سيساعدك Sam في إدارة الفريق، لذلك يصبح Sam مسؤولاً. افعل ذلك بعد أن يقبل Sam الدعوة."
+    ],
+    "steps": [
+      "في تبويب <strong>الأعضاء</strong>، اضغط على Sam.",
+      "تحت <strong>Role</strong>، اختر <strong>Admin</strong>. يُحفظ التغيير فور اختياره."
+    ],
+    "after": [
+      "يعرض صف Sam في <strong>الأعضاء</strong> الآن <strong>Admin</strong>. تبقى Priya <strong>Member</strong>."
+    ]
+  },
+  "profile": {
+    "title": "4. اضبط ملفك الشخصي",
+    "steps": [
+      "افتح قائمة حسابك واختر <strong>إعداداتك</strong>، ثم <strong>الملف الشخصي</strong> إذا لم يكن مفتوحاً.",
+      "تحت صورتك، اضغط <strong>استبدال الصورة</strong> (ويكتب <strong>رفع صورة</strong> إذا لم تكن هناك صورة)، واختر ملفك، وضعه في موضعه، واضغط <strong>حفظ الصورة</strong>. تظهر صورتك الجديدة.",
+      "تحت <strong>How you appear</strong>، اكتب في <strong>Name or form of address</strong> الاسم الذي ينبغي للوكلاء أن ينادوك به، مثل <strong>Alex</strong>، واضغط <strong>Save</strong>. تقول الصفحة <strong>تم الحفظ.</strong>"
+    ]
+  },
+  "check": {
+    "title": "تحقق أن العملية نجحت",
+    "text": [
+      "يعرض مبدّل الفرق <strong>Juniper Studio</strong> مع صورتك. تسرد <strong>Admin</strong> → <strong>الأشخاص</strong> اسمك، وتسرد Sam وPriya بعد أن يقبلا."
+    ],
+    "items": [
+      "لم تُرسل دعوة لأن Nessie يطلب الدفع أو يقول إن كل المقاعد مستخدمة: انظر <seats>المقاعد والدعوات</seats>.",
+      "تعرض دعوة <strong>بانتظار موافقة مسؤول المؤسسة.</strong>: يجب أن يوافق عليها مزود تسجيل الدخول أولاً. انظر <approval>الدعوات بانتظار الموافقة</approval>."
+    ]
+  },
+  "next": {
+    "title": "الخطوات التالية",
+    "items": [
+      "<firstChannel>ابدأ قناة، وتحدّث، وردّ في سلسلة، واتصل</firstChannel>.",
+      "<roles>اختر مستوى الصلاحية المناسب</roles> يشرح كل دور وكل إعداد للأقسام.",
+      "<teams>الفرق ومؤسستك</teams> يغطي اسم المؤسسة وشعارها وألوانها والفرق الأخرى.",
+      "<yourSettings>إعداداتك</yourSettings> يغطي الإشعارات والمظهر والحسابات المربوطة."
+    ]
+  }
+}

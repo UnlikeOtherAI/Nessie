@@ -11,21 +11,54 @@
       "Chun ríomhairí a athrú, athoscail an roghnóir agus roghnaigh ceann eile. Baineann <strong>Clear browser choice</strong> an rogha do theachtaireachtaí amach anseo. Úsáid <strong>Activity in this conversation</strong> chun jab brabhsálaí a sheiceáil nó brúigh <strong>Stop</strong> agus é ag obair."
     ]
   },
+  "manage": {
+    "title": "Bainistigh do bhrabhsálaithe nasctha",
+    "text": [
+      "Liostaítear duit gach Mac nó ríomhaire Windows ar a bhfuil tú sínithe isteach in Nessie, agus gach brabhsálaí Kelpie atá sínithe isteach lena chuntas. Ní fheiceann ach tusa an liosta."
+    ],
+    "steps": [
+      "Oscail <strong>Do shocruithe</strong> › <strong>Cuntais nasctha</strong> › <strong>Brabhsálaithe</strong>. Ó <strong>Roghnaigh brabhsálaí</strong>, is féidir leat brú ar <strong>Bainistigh do bhrabhsálaithe</strong> freisin.",
+      "Faoi <strong>Do bhrabhsálaithe</strong>, brúigh <strong>Dícheangail</strong> ar thaobh brabhsálaí nach dteastaíonn uait a thuilleadh go n-úsáidfeadh Nessie é, agus deimhnigh. Stopann sé ag glacadh le hobair ó Nessie, agus stopfar an obair atá ar siúl cheana féin ann.",
+      "Chun go n-oibreoidh sé arís, brúigh <strong>Ceadaigh nasc</strong>. Taispeántar as líne é go dtí go ndéanann an ríomhaire sin nasc arís.",
+      "Faoi <strong>Do ghníomhaíocht brabhsálaí</strong>, seiceáil cad a rinne do bhrabhsálaithe sa fhoireann ina bhfuil tú, agus brúigh <strong>Stop</strong> ar thaobh na hoibre atá fós ar siúl."
+    ],
+    "terms": [
+      {
+        "term": "Réidh",
+        "meaning": "Tá an brabhsálaí nasctha agus is féidir leis obair a ghlacadh."
+      },
+      {
+        "term": "Ar fáil le hoscailt",
+        "meaning": "Tá an ríomhaire sínithe isteach agus is féidir le Nessie fuinneog an bhrabhsálaí a oscailt nuair is gá."
+      },
+      {
+        "term": "Curtha ar sos, Sínithe amach, As líne",
+        "meaning": "Ní féidir leis an mbrabhsálaí obair a ghlacadh anois. Atosaigh é, sínigh isteach, nó oscail an aip ar an ríomhaire sin."
+      },
+      {
+        "term": "Dícheangailte",
+        "meaning": "Dhícheangail tú é. Brúigh <strong>Ceadaigh nasc</strong> chun é a úsáid arís."
+      }
+    ],
+    "after": [
+      "Ní chúlaíonn obair a stopadh an rud a tharla cheana féin ar leathanach gréasáin."
+    ]
+  },
   "where": {
     "title": "Cá bhfaighear é",
     "items": [
       "<strong>Sa chomhrá.</strong> Nuair a úsáideann an gníomhaire a bhrabhsálaí, tá pictiúr beo de ar an gcúinne íochtarach ar dheis den chomhrá, os cionn an bhosca teachtaireachta.",
       "<strong>Colún an Bhrabhsálaí.</strong> Brúigh <strong>Brabhsálaí</strong> sa stiall ar dheis de chomhrá leis an ngníomhaire. Ar fhón, tá <strong>Brabhsálaí</strong> i gceanntásc na comhrá.",
       "<strong>Do bhrabhsálaí féin.</strong> Oscail do chomhrá leat féin agus brúigh <strong>Brabhsálaí</strong>. Is anseo a logálann tú isteach sna cuntais a úsáideann do ghníomhairí.",
-      "<strong>Cé a fhéadfaidh brabhsálaí a úsáid.</strong> Oscail an gníomhaire, ansin <strong>Rochtain</strong>, agus faigh an lasc <strong>Brabhsálaí</strong> faoi <strong>Brabhsálaí sa scamall</strong>."
+      "<strong>Cé atá in ann brabhsálaí a úsáid.</strong> Oscail an gníomhaire, ansin <strong>Ardchéimnithe</strong> → <strong>Rochtain</strong>, agus faigh an lasc <strong>Brabhsálaí</strong> faoi <strong>Brabhsálaí sa scamall</strong>."
     ]
   },
   "before": {
     "title": "Sula n-úsáideann tú an brabhsálaí sa néal",
     "steps": [
-      "Socraíonn forúsáideoir don ásc iomlán Nessie an cuntas comhroinnte Browserbase faoi <strong>Forúsáideoirí → Brabhsálaithe néil</strong>. Ní theastaíonn eochair API uait. Féach ar d’iarmhéid réamhíoctha faoi <strong>Billeáil</strong>. Gearrtar táille ar am brabhsálaí in aghaidh gach nóiméid a thosaítear, ag an bpraghas a thaispeántar i socruithe an bhrabhsálaí. Íocann Nessie an síntiús míosúil seasta.",
+      "Socraíonn superuser Nessie an cuntas comhroinnte Browserbase faoi <strong>Super users → Cloud browsers</strong>. Soláthraíonn Nessie an cuntas sin, mar sin ní nascann tú ceann ar bith agus ní theastaíonn eochair API uait. Seiceáil do chothromas réamhíoctha faoi <strong>Credits and billing</strong>. Cuirtear am brabhsálaí i rith ar gach nóiméad tosaithe, ag an bpraghas a thaispeántar i socruithe an bhrabhsálaí. Íocann Nessie an fo-scríbhinn mhíosúil shocraithe.",
       "Má deir an brabhsálaí gur gá aird a thabhairt ar an mbilleáil, roghnaigh <strong>Oscail Billeáil</strong> nó déan teagmháil le riarthóir d’eagraíochta.",
-      "Cas ar <strong>Brabhsálaí</strong> ar chluaisín <strong>Rochtain</strong> an ghníomhaire. Ní oscailfidh gníomhaire gan é brabhsálaí riamh.",
+      "Cas air <strong>Brabhsálaí</strong> faoi <strong>Ardchéimnithe</strong> → <strong>Rochtain</strong> an ghníomhaire chun brabhsáil íoctha sa scamall a cheadú.",
       "Logáil isteach uair amháin sna cuntais ba chóir don ghníomhaire a úsáid, mar a dhéantar cur síos air faoi <signIn>Logálacha isteach agus pasfhocail</signIn>."
     ]
   },
@@ -77,6 +110,22 @@
       "Má chuaigh an rialú in éag, brúigh <strong>Take control</strong> arís. Má tá fuinneog eile agat i seilbh an rialaithe, brúigh <strong>Take control here</strong> chun é a bhogadh."
     ]
   },
+  "controls": {
+    "title": "Úsáid rialuithe an bhrabhsálaí",
+    "text": [
+      "Taispeánann colún an Bhrabhsálaí na cluaisíní a bhí ar oscailt sa bhrabhsálaí agus cathain a feiceadh go deireanach iad. Brúigh <strong>Oscail brabhsálaí</strong> chun iad a thabhairt ar ais. Chun an leathanach a thiomáint, brúigh <strong>Lán-scáileán</strong> agus glac smacht. Tá na barraí seo a leanas ann:"
+    ],
+    "items": [
+      "<strong>Ar ais</strong>, <strong>Ar aghaidh</strong> agus <strong>Athlódáil</strong>.",
+      "Liosta de na cluaisíní, nuair a bhfuil níos mó ná ceann amháin ar oscailt.",
+      "An réimse seoltaí. Glacann sé seoltaí <code>https</code> amháin; brúigh Enter chun dul ann.",
+      "<strong>Méid fuinneoige</strong>: <strong>Laptop</strong>, <strong>Deasc</strong>, <strong>Leathan</strong>, <strong>Tablet</strong> nó <strong>Fón</strong>. Má tá duine eile ag úsáid an bhrabhsálaí, is féidir leis an méid athrú nuair a bheidh tusa ar an mbrabhsálaí leat féin.",
+      "<strong>Baile</strong>, a théann chuig an leathanach baile."
+    ],
+    "after": [
+      "Oscailtear brabhsálaí nua ar an leathanach baile. Chun do cheann féin a shocrú, oscail <strong>Do shocruithe</strong> › <strong>Cuntais nasctha</strong> › <strong>Brabhsálaithe</strong> agus líon isteach <strong>Leathanach baile</strong>. Socraíonn úinéirí agus riarthóirí na heagraíochta leathanaigh bhaile na heagraíochta agus na foirne faoi <strong>Naisc na cuideachta</strong>, agus is féidir leo iad a ghlasáil. Fág an réimse folamh chun an leibhéal thuas a úsáid."
+    ]
+  },
   "handoff": {
     "title": "Sínigh isteach nuair a thugann an gníomhaire an brabhsálaí duit",
     "steps": [
@@ -85,12 +134,52 @@
       "Roghnaigh an cnaipe <strong>Hand back to</strong> le hainm do ghníomhaire. Freagraíonn sé seo an cárta ionas gur féidir leis an ngníomhaire leanúint ar aghaidh."
     ]
   },
+  "reset": {
+    "title": "Sínigh amach agus athshocraigh brabhsálaí",
+    "text": [
+      "Glanann athshocrú gach sínithe isteach sa bhrabhsálaí agus tosaíonn sé arís gan aon chluaisíní sábháilte. Ní féidir leat suíomh amháin a bhaint de féin."
+    ],
+    "steps": [
+      "Le haghaidh do bhrabhsálaí pearsanta nó brabhsálaí na foirne, oscail do chomhrá leat féin, brúigh <strong>Brabhsálaí</strong> agus roghnaigh <strong>Pearsanta</strong> nó <strong>Foireann</strong>. Le haghaidh brabhsálaí gníomhaire, is féidir leat an gníomhaire a oscailt freisin, ansin <strong>Ardchéimnithe</strong> → <strong>Rochtain</strong>.",
+      "Dún an brabhsálaí má tá sé ar oscailt.",
+      "Brúigh <strong>Sínigh amach & athshocraigh</strong> agus deimhnigh."
+    ],
+    "items": [
+      "Ní féidir ach leatsa do bhrabhsálaí pearsanta a athshocrú.",
+      "Is féidir le duine ar bith a shínigh isteach i suíomh sa bhrabhsálaí foirne an brabhsálaí foirne a athshocrú, nó úinéir nó riarthóir na heagraíochta. Bíonn tionchar ag an athshocrú ar gach gníomhaire den fhoireann.",
+      "Ní shínítear amach thú ó na seirbhísí féin trí athshocrú. Chun sin a dhéanamh, úsáid leathanach slándála gach seirbhíse.",
+      "<strong>Do shínithe isteach sa bhrabhsálaí</strong>, faoi <strong>Cuntais nasctha</strong> › <strong>Brabhsálaithe</strong>, liostaíonn sé na seirbhísí ar shínigh tú isteach iontu agus cé acu brabhsálaí a bhfuil gach ceann acu aige."
+    ]
+  },
   "signIn": {
     "title": "Logálacha isteach agus pasfhocail",
     "items": [
       "<strong>Logáil isteach uair amháin.</strong> Oscail do chomhrá leat féin, brúigh <strong>Brabhsálaí</strong>, roghnaigh <strong>Foireann</strong> agus logáil isteach sa chuntas mar a dhéanann tú i gcónaí. Iarrann Nessie ort a dheimhniú go roinntear an logáil isteach leis an bhfoireann ar fad. Ó shin i leith, oibríonn gníomhairí a bhfuil rochtain brabhsálaí acu sa chuntas sin.",
       "<strong>Pearsanta fanann pearsanta.</strong> Roghnaigh <strong>Pearsanta</strong> do do chuntais féin. Úsáidtear iad i do chomhráite príobháideacha le do ghníomhairí féin amháin.",
       "<strong>Fanann pasfhocail le daoine.</strong> Nuair a theastaíonn pasfhocal nó cód ó leathanach, iarrann an gníomhaire air ort le cárta sa chomhrá. Téann an méid a chlóscríobhann tú díreach isteach sa réimse ar an leathanach sin; ní fheiceann an gníomhaire riamh é, agus ní choinnítear sa chomhrá é."
+    ]
+  },
+  "which": {
+    "title": "Roghnaigh do bhrabhsálaí pearsanta, brabhsálaí na foirne nó fuinneog phríobháideach",
+    "text": [
+      "Sa chomhrá leat féin, brúigh <strong>Brabhsálaí</strong> agus roghnaigh ceann amháin sula mbrúann tú <strong>Oscail brabhsálaí</strong>. Tá <strong>Pearsanta</strong> roghnaithe ar dtús."
+    ],
+    "terms": [
+      {
+        "term": "Pearsanta",
+        "meaning": "Do bhrabhsálaí féin sa fhoireann seo. Fanann na suíomhanna ar a bhfuil tú sínithe isteach sínithe isteach do do Chúntóir Pearsanta agus do do ghníomhaithe pearsanta i do chomhráite príobháideacha, agus do dhaoine eile ní fhanann."
+      },
+      {
+        "term": "Foireann",
+        "meaning": "Brabhsálaí na foirne. Is féidir le gach gníomhaire den fhoireann seo na suíomhanna ar a bhfuil tú sínithe isteach a úsáid. Sula nglacann tú smacht, fiafraíonn Nessie <strong>An roinnfidh tú do shínithe isteach leis an bhfoireann ar fad?</strong> Brúigh <strong>Roinn leis an bhfoireann</strong> chun leanúint ar aghaidh."
+      },
+      {
+        "term": "Príobháideach",
+        "meaning": "Fuinneog do shuíomh nach bhfuil muinín agat as. Ní shábháiltear aon rud: ní shábháiltear sínithe isteach ná cluaisíní."
+      }
+    ],
+    "after": [
+      "Nuair a bheidh tú críochnaithe i mbrabhsálaí a d’oscail tú féin, brúigh <strong>Déanta</strong>."
     ]
   },
   "words": {

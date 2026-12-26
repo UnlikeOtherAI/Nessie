@@ -1,0 +1,76 @@
+{
+  "goal": {
+    "title": "Què faràs",
+    "text": [
+      "Configuraràs un negoci de lampisteria, Kettle Lane Plumbing, facturaràs £120 a Marigold Café per canviar una aixeta, enviaràs el PDF per correu i registraràs el pagament. Al final tindràs una factura emesa amb el pagament assignat.",
+      "L'exemple és un autònom del Regne Unit que no està registrat a efectes d'IVA, amb un client del Regne Unit. Si el teu negoci està registrat a l'IVA o el client és a l'estranger, llegeix <countryRules>què cobreixen les normes de cada país</countryRules> abans de començar. L'IVA estàndard del Regne Unit necessita una política de punt impositiu que Finances encara no pot registrar. Finances revisa el que introdueixes; no dona assessorament fiscal, així que respon amb el que és cert per al teu negoci."
+    ],
+    "items": [
+      "Un equip que tingui Finances, encara sense entitat empresarial. Finances s'està provant amb un nombre limitat d'equips.",
+      "Permís d'un administrador de la plataforma, donat a Regles d'accés, per gestionar entitats empresarials, emissors, esborranys de factura, factures i pagaments rebuts. Un propietari o administrador de l'equip no els té per defecte. Vegeu <access>qui pot fer servir els llibres</access>.",
+      "Un <businesses>registre d'empresa</businesses> per a Marigold Café i un <contacts>registre de persona</contacts> per al teu contacte allà, amb una adreça de correu, a <strong>Clients</strong>.",
+      "Una <mailboxes>bústia compartida amb l'equip</mailboxes> a <strong>Mail</strong>.",
+      "Un client que hagi acceptat rebre factures per correu. Finances ho demana, i no emetrà aquesta factura si no ho ha acceptat.",
+      "Envia la factura el dia que la datis. Finances compta aquest dia en UTC."
+    ]
+  },
+  "setUp": {
+    "title": "1. Configura el teu negoci",
+    "steps": [
+      "Obre <strong>Finances</strong>. Llegeix els <terms>termes de Finances</terms> fins al final, marca les quatre declaracions i tria <strong>Accepta i continua</strong>. Si ja els havies acceptat, Finances s'obre de seguida.",
+      "Obre <strong>Admin</strong> › <strong>Configuració de finances</strong> › <strong>Entitats empresarials</strong> i tria <strong>Afegeix una entitat empresarial</strong>. Escriu <strong>Kettle Lane Plumbing</strong> com a <strong>Nom de l’entitat</strong>, tria <strong>Regne Unit</strong> a <strong>País</strong> i <strong>Autònom</strong> a <strong>Tipus d’entitat</strong>, i després tria <strong>Desa l’entitat</strong>. El negoci apareix a la llista.",
+      "Obre <strong>Admin</strong> › <strong>Configuració de finances</strong> › <strong>Emissor i numeració</strong> i tria <strong>Omple des de l’entitat empresarial</strong>. A <strong>Dades de l’empresa</strong>, afegeix <strong>Adreça, línia 1</strong>, <strong>Població</strong>, <strong>Codi postal</strong> i <strong>Dades de contacte de l’emissor</strong>. A <strong>Impostos i normes</strong>, comprova que <strong>Registre a l’IVA</strong> diu <strong>No registrat a l’IVA</strong>, escriu la data des de la qual és cert a <strong>Estat de l’IVA vàlid des de</strong> i tria <strong>Sense data de fi</strong>. A <strong>Aparença i logotip</strong>, escriu el teu compte a <strong>Dades bancàries i de pagament</strong>, després <strong>14</strong> a <strong>Dies de venciment per defecte</strong> i <strong>Pagament en 14 dies</strong> a <strong>Condicions de pagament per defecte</strong>. Tria <strong>Desa les dades de l’emissor</strong>. Nessie mostra <strong>Registrat per Finances.</strong>",
+      "A la pestanya <strong>Numeració</strong>, tria <strong>Factura</strong> com a <strong>Tipus de document</strong>, escriu <strong>INV-</strong> a <strong>Prefix del número</strong> i <strong>1</strong> a <strong>Primer número</strong>, i després tria <strong>Crea la sèrie de numeració</strong>. La sèrie apareix a la llista."
+    ]
+  },
+  "draft": {
+    "title": "2. Redacta la factura",
+    "steps": [
+      "Obre <strong>Finances</strong> › <strong>Factures</strong> i tria <strong>Nova factura</strong>. A la pestanya <strong>Parts</strong>, tria <strong>Tria a qui facturar</strong>, selecciona Marigold Café i tria <strong>Copia el nom actual en aquest esborrany</strong>. Omple <strong>Adreça, línia 1</strong>, <strong>Població</strong>, <strong>Codi postal</strong> i <strong>Codi de país</strong> (<strong>GB</strong>). Després tria <strong>Choose delivery contact</strong>, selecciona el teu contacte i tria el botó <strong>Usa</strong> que mostra la seva adreça de correu.",
+      "A la pestanya <strong>Document</strong>, comprova que la moneda és <strong>GBP</strong>, que la data d'emissió prevista és avui, que la data de venciment és 14 dies més tard i que les condicions de pagament estan omplertes. A la pestanya <strong>Lines</strong>, tria <strong>Afegeix línia</strong> i escriu <strong>Canvia l'aixeta de la cuina</strong>, quantitat <strong>1</strong>, preu unitari <strong>120.00</strong> i descompte <strong>0</strong>. Tria <strong>Sense càlcul d’impostos</strong>."
+    ],
+    "after": [
+      "No hi ha cap botó Desa. L'esborrany es desa sol quan els camps obligatoris són vàlids, i el missatge de sobre diu aleshores <strong>Desat a Finances.</strong>"
+    ]
+  },
+  "issue": {
+    "title": "3. Emet-la i envia-la",
+    "text": [
+      "L'emissió té les seves pròpies comprovacions. El número es reserva primer, i la factura compta com a emesa quan Finances té un registre que l'has enviat el dia d'emissió."
+    ],
+    "steps": [
+      "Tria <strong>Revisa la factura desada</strong>. Escull la teva <strong>Sèrie de numeració</strong> i respon les preguntes, deixant en blanc les opcionals: els dos països <strong>Regne Unit (GB)</strong>, tipus de destinatari <strong>Empresa</strong>, tipus de prestació <strong>Serveis</strong>, estat de la prestació <strong>Completada</strong>, tractament del descompte <strong>Cap</strong>, pagament anticipat <strong>No</strong> i avui com a <strong>Data de la prestació</strong>. Tria <strong>Següent</strong>: tractament fiscal <strong>Nacional, no registrat a l'IVA</strong>, estat de l'identificador fiscal <strong>No assignat</strong> (la cafeteria d'aquest exemple no en té), base de la data de venciment <strong>Data acordada</strong>, acord de document electrònic <strong>Sí</strong> i avui com a <strong>Data prevista de disponibilitat del client</strong>. Tria <strong>Següent</strong>, introdueix la <strong>Data de final del període comptable</strong> del teu període actual i <strong>No</strong> per a una retenció legal, i després tria <strong>Comprova aquests fets</strong>.",
+      "Tria <strong>Prepara el document numerat</strong>, i després <strong>Obre la preparació numerada</strong>. Tria <strong>Descarrega el PDF fixat</strong> i revisa'l. La pàgina diu que el número està reservat i l'emissió està pendent.",
+      "Tria <strong>Envia el PDF per correu</strong>, selecciona la bústia de l'equip, tria <strong>Revisa el correu</strong> i després <strong>Envia el correu</strong>. Nessie diu que el servidor de correu ha acceptat el correu i que Finances ha desat l'enviament. Si en comptes d'això ofereix <strong>Registra l’enviament</strong>, tria'l.",
+      "Tria <strong>Finalitza l'emissió</strong>, i després <strong>Confirma l'emissió</strong>. Tria <strong>Obre el document emès</strong>. La factura ara apareix a <strong>Totes les emeses</strong>."
+    ]
+  },
+  "payment": {
+    "title": "4. Registra el pagament",
+    "text": [
+      "Fes-ho quan els £120 arribin al teu banc. Registrar-ho no mou cap diner."
+    ],
+    "steps": [
+      "Obre <strong>Finances</strong> › <strong>Pagaments rebuts</strong> i tria <strong>Registra diners rebuts</strong>. Tria Marigold Café amb <strong>Tria el deutor</strong>, escriu <strong>Marigold Café</strong> a <strong>Qui ha pagat realment</strong>, després <strong>120.00</strong>, <strong>GBP</strong> i la data en què van arribar els diners. Tria <strong>Tria la prova</strong>, escriu la referència del teu extracte bancari, tria <strong>Usa aquesta referència</strong>, després <strong>Revisa el registre</strong> i <strong>Confirma el registre</strong>.",
+      "Tria <strong>Obre el pagament</strong>, i després <strong>Assigna a una factura</strong>. Tria la teva factura, escriu <strong>120.00</strong> i la data, deixa buida la part en disputa, i després tria <strong>Revisa el registre</strong> i <strong>Confirma el registre</strong>."
+    ]
+  },
+  "check": {
+    "title": "Comprova que ha funcionat",
+    "text": [
+      "El pagament no mostra res pendent a <strong>Disponible per assignar o reemborsar</strong>, i la teva factura apareix a <strong>Finances</strong> › <strong>Factures</strong> › <strong>Totes les emeses</strong>."
+    ],
+    "items": [
+      "Si els fets són rebutjats o l'emissió no està disponible, comprova que la data d'emissió, la data de la prestació i la data prevista de disponibilitat són avui, que les dues adreces són completes i que les dates de l'estat de l'IVA estan omplertes. Després comprova els teus <access>permisos</access>. Més a <issue>preparar i emetre</issue>.",
+      "Si <strong>Envia el PDF per correu</strong> no hi és o està bloquejat, descarrega primer el PDF fixat, comprova que l'esborrany tenia un contacte de lliurament amb adreça de correu i que l'equip té una bústia compartida, i envia-la el dia d'emissió. Vegeu <email>enviar el PDF per correu</email>."
+    ]
+  },
+  "next": {
+    "title": "Què segueix",
+    "items": [
+      "<credits>Abona o cancel·la una factura</credits> si alguna cosa hi era malament.",
+      "<overdue>Mira què és pendent de cobrament i vençut</overdue>.",
+      "<booksTutorial>Porta un llibre de caixa i compara'l amb el banc</booksTutorial>."
+    ]
+  }
+}

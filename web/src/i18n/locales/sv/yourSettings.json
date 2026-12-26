@@ -15,24 +15,29 @@
         "Välj ditt team innan du öppnar <strong>Admin</strong> i iOS eller Android. Om du inte ser alternativet kan du leta under <strong>Mer</strong>. Dina behörigheter i teamet avgör vilka inställningar du kan ändra."
       ],
       "items": [
-        "<strong>Profil</strong> — hur du visas.",
-        "<strong>Anslutna konton</strong> → <strong>E-post</strong> — dina e-post- och kalenderkonton, och vad ditt team ser av din kalender.",
-        "<strong>Utseende</strong> — färger, navigation, textstorlek och andra visningsinställningar.",
-        "<strong>Aviseringar</strong> — vilka aviseringar som levereras och när.",
-        "<strong>Säkerhet</strong> → <strong>Åtkomstnycklar</strong> — nycklar och inloggningar som sparats för integrationer."
+        "<strong>Profil</strong>: ditt foto, din status, hur du visas, ditt telefonnummer och dina aviseringsval.",
+        "<strong>Aviseringar</strong>: vilka aviseringar som levereras och när.",
+        "<strong>Utseende</strong>: teman, navigering, textstorlek och agentporträtt.",
+        "<strong>Status</strong>: vad du gör, visat bredvid ditt namn, och dina scheman.",
+        "<strong>Google</strong>: dina Google-konton och vad Nessie får komma åt i dem.",
+        "<strong>Anslutna konton</strong>: dina e-post-, chatt-, projektverktygs-, webbläsar-, AI- och appkonton.",
+        "<strong>Dina datorer</strong>: datorerna du har anslutit. Se <computers>Nessie Computer</computers>.",
+        "<strong>Säkerhet</strong>: dina åtkomstnycklar, sessioner och de program som är inloggade som du."
+      ],
+      "after": [
+        "En gäst i ett team ser inte <strong>Google</strong>, <strong>Anslutna konton</strong> eller <strong>Dina datorer</strong>."
       ]
     },
     "appearance": {
       "title": "Ändra hur Nessie ser ut",
       "items": [
-        "Öppna <strong>Dina inställningar</strong> → <strong>Utseende</strong> → <strong>Färger</strong> för att välja ett <strong>Tema</strong> för kontot.",
-        "Temat <strong>Classic</strong> följer telefonens skärminställning: kolgrå bakgrund i mörkt läge och vit i ljust läge.",
+        "Öppna <strong>Dina inställningar</strong> → <strong>Utseende</strong> → <strong>Färger</strong> för att välja ett <strong>Tema</strong> för ditt konto. Se <themes>Välj ett tema</themes>.",
         "Under <strong>Stilar</strong> väljer du <strong>Textstorlek</strong> eller <strong>Navigationstil</strong>. <strong>Klassisk</strong> listar en agents konversationer bredvid chatten. <strong>Träd</strong> listar dem under agenten i vänstermenyn och öppnar dokument som ett träd.",
         "Där appen stöder det ändrar du <strong>Appikon</strong> under <strong>Stilar</strong>.",
         "Om du vill byta språk i Nessie öppnar du kontomenyn och väljer <strong>Språk</strong>."
       ],
       "after": [
-        "<strong>Agentporträtt</strong> visar teamets porträttinställningar. Organisationsägare och administratörer kan ändra dem för teamet."
+        "<strong>Agentporträtt</strong> avgör hur ditt teams agenter ritas. Se <portraits>agentporträtt</portraits>."
       ]
     },
     "navigation": {
@@ -53,7 +58,8 @@
         "Öppna <strong>Dina inställningar</strong> → <strong>Aviseringar</strong>. Samma kontroller finns under <strong>Profil</strong>. Ändringar sparas medan du gör dem."
       ],
       "items": [
-        "Under <strong>Push</strong> använder du <strong>Push aktiverat</strong> för att styra leveransen. Under <strong>Meddela mig om</strong> väljer du önskade typer, till exempel <strong>Kanalmeddelanden</strong> eller <strong>Omnämnanden</strong>. Stäng av <strong>Visa meddelandetext</strong> för att hålla meddelandetext borta från pushaviseringar. I notiser om direktmeddelanden visas samtalets namn bara om det skiljer sig från avsändarens namn.",
+        "Under <strong>Push</strong>, använd <strong>Push aktiverad</strong> för att styra leveransen, och välj typer under <strong>Meddela mig om</strong>. Se <kinds>vad varje typ skickar</kinds>.",
+        "Stäng av <strong>Visa meddelandetext</strong> för att hålla meddelandetexten utanför push-notiserna. Aviseringar för direktmeddelanden visar konversationens namn endast när det skiljer sig från avsändarens namn.",
         "När meddelandetext visas kan aviseringar för svar på över 20 ord visa en sammanfattning på en rad från agenten. För kortare svar visas meddelandetexten.",
         "Slå på <strong>Vilotider</strong> och välj <strong>Start</strong>, <strong>Slut</strong> och <strong>Tidszon</strong> för att tysta leveransen enligt ett schema.",
         "Om du vill pausa på alla dina Nessie-enheter använder du <strong>Fokusläge</strong> → <strong>Pausa distraktioner</strong>. Det pausar pushaviseringar, appmärken och markeringar för olästa tills du stänger av det.",
@@ -113,7 +119,7 @@
     "microsoft": {
       "title": "Anslut en Microsoft-kalender",
       "text": [
-        "Din kalender kan vara Google eller Microsoft. En Google-kalender ansluts under <strong>Kalender och Meet</strong>. För Microsoft:"
+        "Din kalender kan vara Google eller Microsoft. En Google-kalender ansluts under <googleGuide>Dina inställningar → Google</googleGuide>. För Microsoft:"
       ],
       "steps": [
         "Tryck på <strong>Anslut brevlåda</strong> under <strong>E-post</strong>, välj <strong>Microsoft</strong> och logga in. Kontot ansluts för e-post.",
@@ -150,6 +156,9 @@
       "title": "Åtkomstnycklar",
       "text": [
         "<strong>Säkerhet</strong> → <strong>Åtkomstnycklar</strong> listar nycklar och inloggningar som sparats för integrationer: dina egna, och organisationens, teamets du arbetar i och dess projekts. Värdena stannar i valvet."
+      ],
+      "after": [
+        "För att lägga till, återkalla eller begränsa en nyckel, se <security>Säkerhet och inloggning</security>."
       ]
     },
     "showKey": {
@@ -182,6 +191,280 @@
       "items": [
         "Din färg, vad agenter kallar dig och vad ditt team ser av din kalender gäller i en organisation. I en annan organisation väljer du på nytt.",
         "Ett Google- eller Microsoft-konto hör till teamet där du anslöt det."
+      ]
+    },
+    "photo": {
+      "title": "Byt din profilbild",
+      "steps": [
+        "Öppna <strong>Dina inställningar</strong> → <strong>Profil</strong>.",
+        "Under <strong>Profilfoto</strong>, tryck på <strong>Ladda upp foto</strong> eller <strong>Byt foto</strong> och välj en PNG-, JPG- eller WebP-fil på upp till 5 MB.",
+        "Dra bilden för att flytta den och använd reglaget för att zooma. Tryck på <strong>Spara foto</strong>."
+      ],
+      "after": [
+        "Tryck på <strong>Ta bort</strong> för att ta bort ditt foto.",
+        "Om du loggar in med UnlikeOtherAI, lagrar den ditt foto, så en ändring här gäller överallt där du använder det kontot."
+      ]
+    },
+    "telephone": {
+      "title": "Lägg till ditt telefonnummer",
+      "text": [
+        "<strong>Telefonnummer</strong> finns under <strong>Profil</strong> när du loggar in med UnlikeOtherAI. Gäster har inte det."
+      ],
+      "steps": [
+        "Skriv ditt nummer med landskod, till exempel +44, och tryck på <strong>Spara nummer</strong>.",
+        "Om ditt team har ett SMS-nummer i samma land skickar Nessie en kod till dig. Om ingen kommer, tryck på <strong>Verifiera mitt nummer</strong>.",
+        "Skriv den <strong>Sexsiffriga koden</strong> och tryck på <strong>Bekräfta kod</strong>. Numret visas sedan som <strong>Verifierad</strong>."
+      ],
+      "after": [
+        "<strong>Synligt för kollegor</strong> avgör om ditt team ser numret. När du ändrar ett verifierat nummer förblir det gamla aktivt tills du har verifierat det nya."
+      ]
+    },
+    "status": {
+      "title": "Ställ in din status",
+      "text": [
+        "En status visar vad du gör. Dess bild visas bredvid ditt namn, och den är din i alla team i en och samma organisation."
+      ],
+      "steps": [
+        "Öppna din kontomeny och välj <strong>Skapa en status</strong>, eller <strong>Redigera statusar</strong> när du har en. Du kan också öppna <strong>Dina inställningar</strong> → <strong>Status</strong>.",
+        "För en vanlig status, tryck på <strong>I ett möte</strong>, <strong>Sjuk</strong> eller <strong>Semester</strong> bredvid <strong>Snabbtillägg</strong>. Den skapas och slås på.",
+        "För en egen status, tryck på <strong>Ny status</strong>, välj en <strong>Ikon</strong>, skriv en <strong>Etikett</strong> och tryck på <strong>Lägg till status</strong>.",
+        "På statusens sida, välj <strong>Rensa automatiskt</strong>: <strong>Aldrig</strong>, eller en tid från 15 minuter till 24 timmar. En ny status är inställd på att rensas efter 1 timme.",
+        "Slå på <strong>Aktiv</strong> för att visa den."
+      ],
+      "after": [
+        "Endast en status kan vara påslagen åt gången. Dina statusar finns också listade i kontomenyn: markera en för att visa den, eller använd <strong>Rensa status</strong> för att ta bort den."
+      ]
+    },
+    "statusSchedule": {
+      "title": "Slå på en status enligt schema",
+      "steps": [
+        "Öppna statusen och tryck på <strong>Lägg till schema</strong>.",
+        "Välj en <strong>Typ</strong>. För <strong>Varje vecka</strong>, välj dagarna, en <strong>Starttid</strong>, en <strong>Sluttid</strong> och en <strong>Tidszon</strong>. För <strong>Datumintervall</strong>, ange när den <strong>Startar</strong> och <strong>Slutar</strong>.",
+        "Tryck på <strong>Lägg till schema</strong>."
+      ],
+      "after": [
+        "Statusen slås på av sig själv vid den schemalagda tiden. Att stänga av den för hand stoppar inte ett schema som körs."
+      ]
+    },
+    "availability": {
+      "title": "Visa om du är tillgänglig",
+      "text": [
+        "Din kontomeny visar din tillgänglighet: <strong>Aktiv</strong>, <strong>Borta</strong> eller <strong>Offline</strong>. Välj en av tre inställningar under den."
+      ],
+      "terms": [
+        {
+          "term": "Auto",
+          "meaning": "Nessie avgör. Du visas som borta efter fem minuter utan aktivitet, eller medan Nessie är dold i bakgrunden."
+        },
+        {
+          "term": "Aktiv",
+          "meaning": "Du visas som aktiv medan Nessie är ansluten, oavsett om du använder det eller inte."
+        },
+        {
+          "term": "Borta",
+          "meaning": "Du visas som borta tills du väljer något annat."
+        }
+      ],
+      "after": [
+        "När Nessie är stängt eller har tappat anslutningen visas du som offline, oavsett vad du valde."
+      ]
+    },
+    "themes": {
+      "title": "Välj ett tema",
+      "text": [
+        "Under <strong>Utseende</strong> → <strong>Färger</strong>, välj ett tema. <strong>Använd teamets standard</strong> följer det som ditt team eller din organisation har angett; ett tema du väljer själv har företräde framför den standarden."
+      ],
+      "terms": [
+        {
+          "term": "Nessie",
+          "meaning": "Marinblå navigering runt en vit arbetsyta."
+        },
+        {
+          "term": "Sandstone",
+          "meaning": "Varma sandytor med terrakottakontroller."
+        },
+        {
+          "term": "Classic",
+          "meaning": "Plommonfärgad navigering bredvid en nästan vit sida. I en telefon följer det i stället telefonens utseende: en kolgrå bakgrund i mörkt läge och en vit i ljust läge."
+        },
+        {
+          "term": "Midnight",
+          "meaning": "Neutrala skifferytor med en tydlig blå accent."
+        },
+        {
+          "term": "Daylight",
+          "meaning": "Ljusa ytor, mörk text och blå accenter."
+        },
+        {
+          "term": "Black & White",
+          "meaning": "Vita ytor med svarta och grå kontroller."
+        },
+        {
+          "term": "Mörka teman: Forest, Ocean, Sunset, Rose och Graphite",
+          "meaning": "Mörka teman i grönt, turkos, orange, plommon och grått."
+        },
+        {
+          "term": "High Contrast",
+          "meaning": "Största möjliga skillnad för text, kontroller och ytor."
+        },
+        {
+          "term": "System",
+          "meaning": "Följer enhetens inställning för ljust eller mörkt."
+        }
+      ],
+      "after": [
+        "Om din organisation har egna färger, eller någon har laddat upp ett tema, visas de i samma lista. Organisationens färger ställs in under <teams>Team och din organisation</teams>."
+      ]
+    },
+    "customTheme": {
+      "title": "Ladda upp ett eget tema",
+      "text": [
+        "Teamadministratörer kan lägga till teman för sitt team. Organisationsadministratörer kan lägga till dem för ett team eller för hela organisationen."
+      ],
+      "steps": [
+        "Under <strong>Färger</strong>, tryck på <strong>Ladda upp eget tema</strong>.",
+        "Om du behöver en utgångspunkt, tryck på <strong>Ladda ner exempel</strong> och redigera filen inuti.",
+        "Välj din <strong>ZIP-fil</strong>. Den kan vara högst 128 KiB. Nessie visar temats namn och färger, eller säger vad som är fel med filen.",
+        "Under <strong>Tillgänglig för</strong>, välj <strong>Det här teamet</strong> eller <strong>Organisation</strong>. Slå på <strong>Gör till standard</strong> om personer som inte har valt ett tema ska få det.",
+        "Tryck på <strong>Ladda upp</strong>."
+      ],
+      "after": [
+        "För att ändra standarden senare, välj den under <strong>Standardtema</strong>. Om du sköter båda nivåerna, avgör <strong>Standard för</strong> vilken du ställer in, och ett teams standard har företräde framför organisationens.",
+        "För att ta bort ett uppladdat tema, tryck på raderingsknappen på dess rad och bekräfta. Den som använder det får teamets standard."
+      ]
+    },
+    "portraits": {
+      "title": "Välj hur agentporträtt ser ut",
+      "text": [
+        "Under <strong>Utseende</strong> → <strong>Agentporträtt</strong> väljer organisationens ägare och administratörer <strong>Porträttstil</strong> för ett team. Alla andra kan se vilken stil som används."
+      ],
+      "items": [
+        "Stilarna är <strong>Friendly Professionals</strong>, <strong>Photorealistic Professionals</strong>, <strong>Woodland Guides</strong>, <strong>Retro Helpers</strong>, <strong>Enchanted Desk</strong>, <strong>Little Nessies</strong> och <strong>Completely Custom</strong>.",
+        "För <strong>Completely Custom</strong>, beskriv din stil med högst 200 tecken.",
+        "Ägare och administratörer ser också en stil <strong>För hela organisationen</strong>. Ett teams eget val har företräde om inte <strong>Samma stil för alla team</strong> är på.",
+        "Om du ändrar stilen erbjuds att rita om befintliga porträtt. Att byta till ett färdigt porträtt är gratis, varje ny teckning debiteras teamet, och uppladdade bilder förblir som de är."
+      ]
+    },
+    "notificationKinds": {
+      "title": "Vad du kan få aviseringar om",
+      "text": [
+        "Varje typ är påslagen från början."
+      ],
+      "terms": [
+        {
+          "term": "Kanalmeddelanden",
+          "meaning": "Nya inlägg i kanaler du tillhör."
+        },
+        {
+          "term": "Omnämnanden",
+          "meaning": "Meddelanden som @nämner dig."
+        },
+        {
+          "term": "Budgetaviseringar",
+          "meaning": "En budget når sin varningsnivå. Endast organisationens ägare och administratörer ser den här omkopplaren."
+        },
+        {
+          "term": "Misslyckade schemalagda uppgifter",
+          "meaning": "En schemalagd uppgift som slutade köras och behöver uppmärksamhet."
+        },
+        {
+          "term": "Tilldelat arbete",
+          "meaning": "Projektarbete som en annan person tilldelade dig."
+        },
+        {
+          "term": "Publicerad kunskap",
+          "meaning": "Kunskapssidor som nyss publicerats där du har åtkomst."
+        },
+        {
+          "term": "Kunder som behöver uppmärksamhet",
+          "meaning": "En Kunder-kanal behöver anslutas om, en agent behöver hjälp med en kund, eller automatiska svar är pausade."
+        },
+        {
+          "term": "Kodningssessioner",
+          "meaning": "En kodningssession på din egen dator väntar på ditt svar, avslutar sin tur, misslyckas eller stängs."
+        }
+      ],
+      "after": [
+        "Nessie hoppar över en avisering endast när appen är i fokus och redan visar just den konversationen eller sidan. Annars får du en banderoll i Nessie, och dina registrerade enheter får systemaviseringen.",
+        "En tystad konversation skickar ingen push, även när du blir omnämnd. Aviseringen syns fortfarande i din klocka. Tillkännagivanden som administratörer markerar som obligatoriska når dig även från en tystad konversation; se <channels>Kanaler och direktmeddelanden</channels>."
+      ]
+    },
+    "supervisionChoices": {
+      "title": "Aviseringar om personer du övervakar",
+      "text": [
+        "Teamadministratörer ser också <strong>Medlemmar under tillsyn</strong> under <strong>Aviseringar</strong>. Välj vilka av <strong>Nöd</strong>, <strong>Dina riktlinjer</strong> och <strong>Kringgå en regel</strong> som ska larma dig. <strong>Säkerhet</strong>-aviseringar är alltid på.",
+        "Se <supervision>vad varje avisering betyder</supervision>."
+      ]
+    },
+    "accounts": {
+      "title": "Dina anslutna konton",
+      "text": [
+        "<strong>Anslutna konton</strong> listar de inloggningar du har hos andra tjänster, med en flik för varje ändamål. Google har en egen sida, <strong>Google</strong>; se <googleGuide>Anslut Google Workspace</googleGuide>."
+      ],
+      "terms": [
+        {
+          "term": "E-post",
+          "meaning": "Dina e-post- och kalenderkonton som inte är Google, och vad ditt team ser av din kalender."
+        },
+        {
+          "term": "Chatt",
+          "meaning": "Din Slack-anslutning."
+        },
+        {
+          "term": "Projektverktyg",
+          "meaning": "Konton som dina projekts ärende- och kodverktyg loggar in med."
+        },
+        {
+          "term": "Webbläsare",
+          "meaning": "Den <browsers>molnbaserade webbläsaren</browsers> dina agenter använder och de webbplatser du har loggat in dem på."
+        },
+        {
+          "term": "Leverantör av AI-inferens",
+          "meaning": "En AI-plan du redan betalar för, eller en <localModels>modell på din egen dator</localModels>, som agenter du äger ska köra på."
+        },
+        {
+          "term": "Appar",
+          "meaning": "Appar du har anslutit för dig själv, som vilken agent du pratar med får använda åt dig."
+        }
+      ],
+      "after": [
+        "Öppna ett konto för att se <strong>Agenter med åtkomst</strong>, <strong>Kontrollera åtkomst</strong> och <strong>Används i</strong>, som visar vad som slutar fungera om kontot försvinner. För Slack-, Microsoft- och Google-konton kan du också <strong>Synkronisera igen</strong>, <strong>Koppla från</strong> eller <strong>Radera importerade data</strong>. Det som importerats finns kvar tills du raderar det."
+      ]
+    },
+    "accountStatus": {
+      "title": "Vad ett kontos status betyder",
+      "terms": [
+        {
+          "term": "Ansluten",
+          "meaning": "Fungerar."
+        },
+        {
+          "term": "Behöver uppmärksamhet",
+          "meaning": "Något har slutat, till exempel en utgången inloggning eller en plan som har slut på kvot. Meningen bredvid säger vad du ska göra."
+        },
+        {
+          "term": "Inte slutförd",
+          "meaning": "Du började ansluta en app och slutförde inte inloggningen."
+        },
+        {
+          "term": "Avstängd",
+          "meaning": "Frånkopplad eller avstängd. Ingenting använder den förrän den slås på eller ansluts igen."
+        },
+        {
+          "term": "Fel",
+          "meaning": "Det misslyckades. Följ meningen bredvid, vanligtvis genom att synkronisera igen eller ansluta igen."
+        }
+      ]
+    },
+    "usage": {
+      "title": "Hjälp till att förbättra Nessie",
+      "text": [
+        "Längst ner under <strong>Profil</strong>, där din Nessie samlar produktstatistik, finns <strong>Hjälp till att förbättra Nessie</strong> med en omkopplare: <strong>Dela produktstatistik</strong>. Den är på som standard och gäller för webbläsaren eller appen du använder."
+      ],
+      "items": [
+        "Räknas: öppnade områden, aktiv tid, slutförda eller misslyckade meddelandeutskick, skapande av uppgifter och dokument, plattform och ungefärligt land.",
+        "Ingår inte: namn, konto- eller enhetsidentifierare, meddelandetext, dokumenttitlar, sidadresser eller exakt plats.",
+        "Att stänga av den rensar de räkningar som inte har skickats än. Dagliga summor som redan har slagits ihop kan inte tas bort för en enskild person."
       ]
     }
   }

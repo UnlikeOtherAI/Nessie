@@ -1,0 +1,64 @@
+{
+  "goal": {
+    "title": "Mitä teet",
+    "text": [
+      "Ajat pienen mallin omalla Mac- tai Windows-tietokoneellasi Ollaman avulla, valitset sen yhdelle yksityiselle agentille ja tarkistat, että tietokoneesi kirjoitti vastauksen. Nessie lähettää silti pyynnön, joten agentin siihen tarvitsema luettava tieto kulkee tietokoneellesi."
+    ],
+    "items": [
+      "Tietokone, joka on jo yhdistetty tiimiisi Nessie Computerilla ja joka on päällä. Katso <firstComputer>Yhdistä Nessie Computer</firstComputer>.",
+      "Riittävästi vapaata levytilaa ja muistia mallille. Esimerkki, <code>qwen3:8b</code>, on noin 5 Gt:n lataus.",
+      "Oma yksityinen agentti. Tässä opastuksessa sitä kutsutaan nimellä <strong>Kahvilan apuri</strong>. Sen luominen: katso <firstAgent>Luo ensimmäinen agenttisi</firstAgent>.",
+      "Tekoäly ihmisten omilla tietokoneilla on sallittu organisaatiossasi. Organisaation omistaja tai ylläpitäjä kytkee sen päälle kerran: katso <allow>Salli tekoäly ihmisten omilla tietokoneilla</allow>."
+    ]
+  },
+  "install": {
+    "title": "1. Saa malli käyntiin",
+    "steps": [
+      "Asenna Ollama yhdistetylle tietokoneellesi <ollama>Ollaman lataussivulta</ollama> ja avaa se. Ollama toimii sen jälkeen taustalla.",
+      "Avaa Macissa Terminal tai Windowsissa PowerShell, kirjoita <code>ollama pull qwen3:8b</code> ja paina Enter. Malli latautuu, ja komento ilmoittaa onnistumisesta, kun se on valmis."
+    ]
+  },
+  "offer": {
+    "title": "2. Tarkista, että Nessie Computer näkee mallin",
+    "steps": [
+      "Avaa Nessie Computer, valitse yläreunasta tiimisi ja avaa välilehti <strong>AI</strong>.",
+      "Etsi kohdasta <strong>Mallipalvelimet</strong> <strong>Ollama</strong>. Siinä lukee <strong>Verkossa</strong>, tämän tietokoneen osoite ja <code>qwen3:8b</code>. Sinun ei tarvitse lisätä sitä: Nessie Computer löytää Ollaman sen tavallisesta portista."
+    ],
+    "after": [
+      "Jos malli puuttuu, paina <strong>Tarkista yhteydet</strong>."
+    ]
+  },
+  "choose": {
+    "title": "3. Valitse malli yhdelle agentille",
+    "steps": [
+      "Avaa Nessiessä <strong>Ylläpito</strong> → <strong>Agentit</strong> → <strong>Minun</strong> ja valitse <strong>Kahvilan apuri</strong>. Agentin sivu aukeaa välilehdelle <strong>Tietoja</strong>.",
+      "Avaa kohdassa <strong>Malli</strong> mallikenttä ja kirjoita <code>qwen3</code>. Malli näkyy kohdassa <strong>Sinun tietokoneesi</strong>.",
+      "Valitse se. Valinta tallentuu heti, ja muuttuu vain tämä agentti."
+    ]
+  },
+  "talk": {
+    "title": "4. Puhu agentille",
+    "steps": [
+      "Paina agentin sivulla <strong>Avaa keskustelu</strong>. Vihreä piste agentin nimen vieressä yläreunassa kertoo <strong>Paikallinen malli käynnissä</strong>, kun osoitat sitä.",
+      "Kirjoita ”Kirjoita lyhyt liitutaulurivi tämän päivän porkkanakakulle, 3 £ palalta.” ja lähetä se. Agentti vastaa. Ensimmäinen vastaus voi kestää kauemmin, kun malli latautuu."
+    ]
+  },
+  "check": {
+    "title": "Tarkista, että se toimi",
+    "text": [
+      "Heti vastauksen jälkeen kirjoita samaan terminaali-ikkunaan <code>ollama ps</code>. Se listaa <code>qwen3:8b</code>-mallin ladatuksi, koska tietokoneesi on juuri ajanut sen. Agentti, joka on asetettu käyttämään tietokoneellasi olevaa mallia, ei koskaan palaa pilvimalliin, joten vastaus tuli sieltä."
+    ],
+    "items": [
+      "Malli ei ole kohdassa <strong>Sinun tietokoneesi</strong>. Tarkista, että tietokone on päällä Nessie Computerin kanssa ja Ollama on auki, ja että tekoäly ihmisten omilla tietokoneilla on sallittu. Paina sitten välilehdellä <strong>AI</strong> <strong>Tarkista yhteydet</strong> ja lataa agentin sivu uudelleen.",
+      "Vastausta ei tule ja agentin nimen vieressä oleva piste muuttuu punaiseksi. Kun osoitat sitä, lukee <strong>Paikallinen malli ei ole käytössä</strong>. Avaa Ollama ja Nessie Computer sillä tietokoneella ja katso <words>Mitä sanat tarkoittavat</words>."
+    ]
+  },
+  "next": {
+    "title": "Mitä seuraavaksi",
+    "items": [
+      "<share>Anna tiimisi käyttää mallia</share>.",
+      "<server>Yhdistä toinen mallipalvelin</server>.",
+      "<models>Vertaa malleja ja seuraa kustannuksia</models>."
+    ]
+  }
+}

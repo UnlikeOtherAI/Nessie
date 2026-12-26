@@ -6,12 +6,11 @@
       "<strong>Pyeteni në bisedë.</strong> Thuajini një agjenti çfarë të bëjë dhe kur — “çdo të hënë në orën 8:00, përmblidh biletat e javës së kaluar” — dhe ai vetë e ruan orarin.",
       "Faqja e një agjenti → <strong>Aktivizuesit</strong>: çfarë e zgjon këtë agjent. Një pronar ose administrator i organizatës sheh aktivizuesit e tij të ekipit dhe aktivizuesit e vet privatë; çdokush tjetër sheh aktivizuesit që ka vendosur në bisedat e veta me të. Orarët një herë që kanë ekzekutuar tashmë listohen nën <strong>E kryer</strong>. <strong>Pyet … për një orar të ri</strong> hap bisedën tuaj me agjentin, i cili mund të vendosë vetë një orar. Një pronar ose administrator i organizatës ka edhe <strong>Shto vetë një aktivizues</strong>, që hap formularin për çdo lloj aktivizuesi.",
       "<strong>Admin</strong> → <strong>Automatizimet</strong> → <strong>Orarët dhe aktivizuesit</strong> — aktivizuesit ku keni qasje, me filtra sipas agjentit, projektit, llojit dhe gjendjes.",
-      "Në telefon ose tablet, hapni rrjedhat e punës dhe prekni Importo. Zgjidhni një skedar .workflow.json, kontrolloni emrin dhe prekni përsëri Importo. Rrjedha e punës hapet si draft.",
-      "Në telefon ose tablet, hapni një rrjedhë pune në redaktues. Tërhiqni një hap për ta zhvendosur. Për të lidhur dy hapa, prekni daljen e hapit të parë dhe zgjidhni hapin tjetër nga lista.",
+      "<workflows>Rrjedhat e punës</workflows> dhe <batchJobs>punët në grup</batchJobs> kanë skedat e tyre pranë aktivizuesve në <strong>Automatizimet</strong>.",
       "Një bisedë me <strong>Asistentin personal</strong> që nuk është biseda e tij kryesore → <strong>Aktivizuesit</strong>: aktivizuesit që keni vendosur e që publikojnë aty. Vetëm ju i shihni.",
       "Kur jeni vetëm ti dhe një agjent, hap çdo bisedë që nuk është biseda kryesore e tij dhe zgjidh <strong>Aktivizuesit</strong> për të parë aktivizuesit që publikojnë aty. Çdo gjë tjetër që publikon aty renditet nën <strong>Publikon edhe këtu</strong>.",
       "Në një kanal, hapni <strong>Detajet</strong> → <strong>Automatizimet</strong> për të parë çfarë është konfiguruar për atë kanal.",
-      "Cilësimet e kolonave të një tabele projekti, një dosje dokumentesh dhe cilësimet e emailit të një kutie postare ofrojnë aktivizuesit që u përkasin: ndryshim biletë, ndryshim dokumenti dhe email i marrë."
+      "Një dosje dokumentesh dhe cilësimet e email-it të një kutie postare ofrojnë aktivizuesit që i takojnë atje: ndryshim dokumenti dhe email i marrë. Një tabelë projekti ofron <strong>Konfiguro me Menaxherin e projektit</strong> për <tickets>punën me bileta</tickets>."
     ]
   },
   "before": {
@@ -27,7 +26,7 @@
       "<strong>Orar</strong> — një herë në një kohë të caktuar, ose sipas një orari të përsëritur si <strong>E hënë–E premte 9:00</strong>, në zonën kohore që zgjidhni.",
       "<strong>Interval</strong> — çdo sa minuta, nga një ekzekutim i parë që zgjidhni, me një kufi opsional të <strong>Ndalo pas</strong>.",
       "<strong>Ngjarje</strong> — kur ndodh diçka në Nessie, si ndryshimi i gjendjes së një detyre, përfundimi i një rrjedhe pune, një koment i ri në faqen Facebook ose llogarinë Instagram të ekipit, ose kur marrësit hapin një buletin.",
-      "<strong>Webhook</strong> — kur një shërbim tjetër e thërret Nessie me çelësin e vet të aktivizuesit. Zgjidhni hyrjen e pabesuar për të renditur të dhënat pa nisur agjentin. Hyrjet e dyshimta presin shqyrtim. Ruajtja e kategorisë dhe referencës në DeepCRM mund të nisë automatizimet tuaja.",
+      "<strong>Webhook</strong>: kur një shërbim tjetër e thërret Nessie me çelësin e vetë këtij aktivizuesi. Për të dhënat nga persona ose shërbime që nuk i besoni, shihni <untrusted>Ndani të dhënat e pabesuara</untrusted>.",
       "<strong>Ndryshim biletë</strong> — kur një person i cakton një biletë agjentit ose e zhvendos në një kolonë fillimi pune. Çdo biletë merr fijen e vet të punës. Karta <strong>Puna filloi</strong> dhe lajmet e saj shkojnë në një bisedë për projektin: te pronari, për një agjent privat, ose te personi që nisi punën, për një agjent të përbashkët.",
       "<strong>Ndryshim dokumenti</strong> — pasi një person ruan një dokument projekti që agjenti e ndjek. Ai e shqyrton ndryshimin në një fije.",
       "<strong>Email i marrë</strong> — kur mbërrin mail në një kutì postare: <strong>Shqyrto emailin</strong>, <strong>Përgatit një përgjigje</strong> ose <strong>Përgjigju automatikisht</strong>.",
@@ -126,9 +125,9 @@
   "subscriptions": {
     "title": "Merrni përditësimet e një agjenti me email",
     "steps": [
-      "Në faqen e një agjenti të përbashkët, hapni <strong>Qasja</strong> dhe aktivizoni <strong>Më dërgo me email atë që dërgon</strong>. Ky çelës është i disponueshëm për agjentët që lejohen t’u dërgojnë email abonentëve.",
+      "Në faqen e një agjenti të përbashkët, hapni <strong>Të avancuara</strong> → <strong>Qasja</strong> dhe aktivizoni <strong>Më dërgo me email atë që dërgon</strong>. Ky çelës është i disponueshëm për agjentët e lejuar t’u dërgojnë email abonentëve.",
       "Kur agjenti u dërgon një përditësim abonentëve, ai vjen nga adresa e emailit të vetë agjentit. Nëse përditësimi përdor materiale që jo të gjithë abonentët mund t’i lexojnë, agjenti kërkon një rishikim në bisedë para dërgimit.",
-      "Kthehuni te <strong>Qasja</strong> dhe çaktivizoni çelësin për të ndaluar përditësimet tuaja. Çdo anëtar i ekipit menaxhon abonimin e vet."
+      "Kthehuni te <strong>Të avancuara</strong> → <strong>Qasja</strong> dhe fikeni çelësin për të ndaluar përditësimet tuaja. Çdo anëtar i ekipit e menaxhon abonimin e vet."
     ]
   },
   "words": {
@@ -149,13 +148,12 @@
       "Aktivizuesit te Asistenti juaj personal janë vetëm të juajt. Ata publikojnë në bisedën tuaj me të, përveç rastit kur i kërkoni të programojë një punë ose një mesazh për një kanal ku jeni anëtar.",
       "Faqja e një aktivizuesi lidh nën <strong>Destinacioni</strong> bisedën ku publikon, përveç rastit kur ajo është biseda kryesore e agjentit ose një bisedë që nuk mund ta hapësh. Nëse ajo bisedë renditet nën <strong>Në vazhdim</strong>, përdor <strong>Zhvendos përditësimet në një bisedë të re</strong> në menynë e saj; për të zhvendosur një rutinë të vetme ose një kujtesë të njëhershme, thuaja agjentit. Shih <conversations>punën me një agjent</conversations>.",
       "Përveç Asistentit tënd personal, agjentëve të integruar nuk mund t’u shtosh aktivizues nga formulari. Megjithatë, mund t’i kërkosh një agjenti të integruar në bisedë të planifikojë punë: për shembull, kërkoji Dashboard Designer të përditësojë një panel sipas një orari. Për një webhook, një ngjarje ose një lloj tjetër aktivizuesi, përdor Asistentin tënd personal ose një nga agjentët e tu.",
-      "Rrjedhat e punës dhe punët me grup qëndrojnë pranë aktivizuesve te <strong>Admin</strong> → <strong>Automatizimet</strong>. Ekzekutoni rrjedhën e punës në redaktues për të përditësuar shembujt e rezultateve të hapave për ekipin e zgjedhur. Hapeni detyrën në grup në ekipin ku e krijuat. Katalogu i rrjedhave të punës numëron instalimet që mund të shihni në ekipin e zgjedhur.",
+      "Hapni një punë në grup te ekipi ku e krijuat. Lista e rrjedhave të punës numëron vetëm instalimet që shihni në ekipin e zgjedhur.",
       "Kur rrjedha e punës arrin te një hap i bllokuar, ajo pret. Një administrator mund të hapë ekzekutimin dhe ta zhbllokojë ose ta kapërcejë atë hap. Nëse ekzekutimi anulohet, hapat në pritje nuk nisin.",
       "Nëse një ngjarje nis një rrjedhë pune me një hap agjenti që duhet ta nisë një person, ekzekutimi dështon. Hapeni ekzekutimin për të parë arsyen. Nisni manualisht një ekzekutim të ri me lejet tuaja.",
       "Për bisedat, miratimet dhe ndalimin e një ekzekutimi, shihni <conversations>punën me një agjent</conversations>."
     ]
   },
-  "repository": "Zgjidhni fillimisht një kanal projekti. Nëse mbaron koha e konfigurimit, prisni 90 sekonda dhe kërkojini drejtorit teknik të rilidhet përpara riparimit ose ndryshimit të çelësit sekret. Te aktivizuesit, zgjidhni GitHub ose Forgejo dhe nisni aplikacionet lokale në Nessie Computer tuaj. Pasi të përgjigjet drejtori teknik, përgjigjuni vetë mesazhit fillestar me depon, kërkesën për bashkim dhe detyrën. Për Forgejo ruajeni lokalisht tokenin e aplikacionit me komandën fj auth add-token. Përdorni një Nessie Computer me aplikacionin e depove dhe të drejtat për menaxhimin e webhook-eve. Hapni aktivizuesin dhe rifillojeni pas testit të nënshkruar. Testi nuk nis punë. Kërkojini drejtorit teknik të riparojë lidhjen ose të ndryshojë çelësin sekret. Pas aktivizimit, Nessie kontrollon depon dhe i dërgon përditësimet nga shqyrtimet dhe kontrollet në sesionin fillestar të T3 Code. Kontrollet periodike gjejnë përditësimet e humbura. Shikoni rezultatet në historikun e aktivizuesit. Aktivizuesi merr ngjarjet e të gjitha kërkesave për bashkim në depo. Kërkesa e zgjedhur shërben vetëm për verifikim. Pasi të fshini aktivizuesin, hiqni veçmas nga depoja webhook-un e treguar.",
   "sentry": {
     "title": "Ktheni problemet e Sentry në bileta gabimesh",
     "steps": [
@@ -164,7 +162,7 @@
       "Zgjidhni <strong>Projektin e Nessie</strong>, <strong>Tabelën</strong> dhe <strong>Llojin e biletës</strong> Gabim. Te <strong>Drejto projektet e Sentry te epikat</strong>, shkruani slug-un e çdo projekti Sentry dhe zgjidhni epikën e tij.",
       "Mbajeni <strong>Problemet e reja dhe të rikthyera</strong> për të kufizuar trafikun. <strong>Çdo ngjarje gabimi</strong> kërkon Sentry Business ose Enterprise dhe një abonim në webhook gabimesh.",
       "Në Sentry, krijoni një integrim të brendshëm. Ngjitni sekretin e klientit te <strong>Sekreti i klientit në Sentry</strong>, pastaj shtypni <strong>Krijo aktivizuesin</strong>. Kopjoni <strong>URL-në e webhook-ut</strong> që del në Sentry dhe abonohuni te webhook-ët e problemeve.",
-      "Në <strong>Aplikacionet</strong> e Nessie, lidhni një token leximi të Sentry të ndarë me projektin dhe jepini agjentit mjetet e shqyrtuara të leximit. Te skeda <strong>Qasja</strong> e agjentit, aktivizoni <strong>Lexo biletën</strong> dhe <strong>Përditëso biletën</strong>. Përdorni një kanal të projektit destinacion dhe i thoni agjentit të ruajë përshkrimin ekzistues kur shton gjetjet."
+      "Te <strong>Apps</strong> të Nessie, lidhni një shenjë integrimi Sentry vetëm për lexim, të ndarë me projektin, dhe i jepni agjentit mjetet e rishikuara të leximit. Nën <strong>Të avancuara</strong> → <strong>Qasja</strong> të agjentit, aktivizoni <strong>Lexo biletën</strong> dhe <strong>Përditëso biletën</strong>. Përdorni një kanal të projektit të destinacionit dhe i thoni agjentit të ruajë përshkrimin ekzistues kur shton gjetjet."
     ],
     "limits": "Çdo problem i Sentry merr një biletë dhe një analizë fillestare. Ngjarjet e përsëritura e përditësojnë marrjen e tij pa një ekzekutim tjetër modeli; rikthimet lejojnë një ndjekje për çdo problem në ditë sipas UTC. Ndryshimet njerëzore në biletë mbeten në vend. Shumë probleme të ndryshme mund të shkaktojnë ende shumë analiza, ndaj përdorni kontrollet e shpenzimeve të agjentit dhe të ekipit aty ku nevojiten.",
     "recovery": "Kontrolloni historikun e dërgimeve te aktivizuesi nëse një biletë nuk shfaqet. Rivendosni qasjen ose riparoni destinacionin e saj dhe dërgimi i ruajtur mund të riprovohet. Provoni nga Sentry; Ekzekuto tani nuk është i disponueshëm. Për të rrotulluar sekretin, ngjitni të zëvendësuarin dhe shtypni Ruaj sekretin e klientit. Sekreti i ruajtur nuk shfaqet më."
@@ -189,5 +187,162 @@
   "failurePause": {
     "title": "Pauzë pas dështimeve",
     "text": "Një aktivizues i planifikuar ndalet pas tri dështimeve radhazi. Shihni gabimin te Aktivizuesit dhe rifilloni pas rregullimit."
+  },
+  "events": {
+    "title": "Zgjidhni ngjarjen",
+    "text": [
+      "Një aktivizues ngjarjeje e zgjon një agjent kur ndodh diçka. Në formularin e një agjenti tuaj ose të përbashkët, zgjidheni nën <strong>Çfarë ndodh</strong>. <workflows>Rrjedhat e punës</workflows> dhe Asistenti juaj personal kanë formularë më të shkurtër."
+    ],
+    "terms": [
+      {
+        "term": "Email i marrë",
+        "meaning": "Mail vjen në një kuti postare. Shfaqet kur keni një kuti postare që mund ta përdorni."
+      },
+      {
+        "term": "Dikush komenton një postim",
+        "meaning": "Çdo koment i ri publik në një Faqe Facebook ose llogari Instagram, në fillin e vetë postimit. Lidhni llogarinë nën <strong>Klientët</strong> → <strong>Kanalet</strong>, zgjidhni <strong>Kanalin</strong>, pastaj zgjidhni <strong>Sugjero përgjigje për miratim</strong> ose <strong>Përgjigju automatikisht</strong>."
+      },
+      {
+        "term": "Marrësit hapin, klikojnë ose çregjistrohen nga një buletin",
+        "meaning": "Çfarë bënë marrësit që nga hera e fundit që agjenti u njoftua, me një fill për çdo fushatë. Buletinet që ndjek zgjidhen te <strong>Klientët</strong> → <strong>Buletini</strong>."
+      },
+      {
+        "term": "Çështje e re në GitHub",
+        "meaning": "Zgjidhni <strong>Projekt</strong> dhe <strong>Burimin GitHub</strong> dhe shkruani <strong>Udhëzimet</strong>. Depoja duhet të jetë lidhur nën <strong>Burimet e lidhura</strong> në cilësimet e tabelës, me <strong>Lexim dhe shkrim</strong>, dhe agjenti duhet të jetë tashmë në një kanal publik të atij projekti. Çështjet ekzistuese kalohen. Etiketat, komentet dhe mbyllja shkruhen përsëri në GitHub; prioriteti mbetet në Nessie."
+      },
+      {
+        "term": "Triazhë teknike për Mbështetjen",
+        "meaning": "Agjenti vlerëson çështjet që Mbështetja i lidh me një biletë, ndërsa Mbështetja i përgjigjet klientit. Zgjidhni <strong>Kanalin</strong>, <strong>Projekt</strong> dhe <strong>Tabela</strong>."
+      },
+      {
+        "term": "Një ngjarje tjetër (e avancuar)",
+        "meaning": "Shkruani <strong>Udhëzimet</strong>, pastaj hapni <strong>Të avancuara</strong> dhe listoni <strong>Emrat e ngjarjeve</strong>, një për rresht. <strong>Filtri i ngjarjes JSON</strong> është opsional."
+      }
+    ],
+    "after": [
+      "Këto ngjarje janë gjithmonë në nivel ekipi dhe nuk kanë <strong>Ekzekuto tani</strong>."
+    ]
+  },
+  "documentChange": {
+    "title": "Zgjoni një agjent kur ndryshon një dokument",
+    "steps": [
+      "Te <documents>Dokumentet</documents>, hapni menynë e një dosjeje, dokumenti ose skedari dhe zgjidhni <strong>Thuaji një agjenti kur ndryshon kjo…</strong>. Mund të hapni edhe faqen e agjentit → <strong>Aktivizuesit</strong> → <strong>Shto vetë një aktivizues</strong> → <strong>Ndryshim dokumenti</strong>.",
+      "Zgjidhni kanalin publik të projektit dhe <strong>Hapësirën</strong>. Ngushtojeni me <strong>Dosjen</strong>, <strong>Faqet</strong> (deri në 50) ose <strong>Etiketat</strong>.",
+      "Nën <strong>Zgjoje agjentin mbi</strong>, zgjidhni <strong>Dokumentet</strong>, <strong>Skedarët</strong> ose të dyja.",
+      "Nën <strong>Zgjoje atë në</strong>, zgjidhni <strong>Çdo ruajtje</strong> ose <strong>Një publikim</strong>. Aktivizoni <strong>Zgjoje gjithashtu te ruajtjet e një agjenti tjetër</strong> nëse i dëshironi edhe ato.",
+      "Vendosni <strong>Dritaren e qetësisë (sekonda)</strong>. Është 180 nëse nuk e ndryshoni, nga 10 deri në 3600. Të gjitha ruajtjet brenda saj e zgjojnë agjentin një herë.",
+      "Shkruani <strong>Udhëzimet</strong> dhe krijoni aktivizuesin."
+    ],
+    "items": [
+      "Zgjedhja e menysë shfaqet në një hapësirë që çdo person në kanal mund ta lexojë, për personat që mund të krijojnë aktivizues.",
+      "Fletët e llogaritjes nuk e zgjojnë kurrë, as ruajtjet e vetë agjentit.",
+      "Agjenti shqyrton çdo dokument në një fill të vetin. Dokumenti tregon që është dërguar për shqyrtim dhe, më vonë, që është shqyrtuar.",
+      "Nëse agjenti humbet qasjen, ose hapësira bëhet më e ngushtë se kanali, aktivizuesi ndalet. Rregulloni qasjen dhe zgjidhni <strong>Rifillo</strong>. Nuk ka <strong>Ekzekuto tani</strong>."
+    ]
+  },
+  "ticketWork": {
+    "title": "Filloni punën nga një biletë",
+    "steps": [
+      "Në tabelë, zgjidhni <strong>Konfiguro</strong> → <strong>Cilësimet e tabelës…</strong> → <strong>Të përgjithshme</strong> → <strong>Konfiguro me Menaxherin e projektit</strong>. Për ta plotësuar vetë formularin, hapni faqen e agjentit → <strong>Aktivizuesit</strong> → <strong>Shto vetë një aktivizues</strong> → <strong>Ndryshim biletë</strong>.",
+      "Zgjidhni <strong>Tabelën</strong> dhe, nëse dëshironi, <strong>Llojet e biletave</strong>.",
+      "Aktivizoni <strong>Fillo kur një biletë i caktohet këtij agjenti</strong>, zgjidhni kolonat nën <strong>Fillo punën kur një biletë hyn</strong>, ose të dyja.",
+      "Nën <strong>Puna mbaron kur një biletë hyn</strong>, zgjidhni kolonat që e mbyllin punën.",
+      "Shkruani <strong>Udhëzimet e rrjedhës së punës</strong> dhe krijoni aktivizuesin."
+    ],
+    "items": [
+      "Vetëm një person që mund ta ndryshojë tabelën e nis punën duke lëvizur një biletë. Një lëvizje nga një agjent, një shenjë API ose një tabelë e lidhur nuk e nis.",
+      "<strong>Caktoje biletën agjentit kur fillon puna</strong> merr një biletë që nuk e ka askush.",
+      "Për ta nisur vetëm me dorë, zgjidhni <strong>Vetëm kur konfirmoj Ekzekuto tani</strong>. Pastaj hapni biletën, zgjidhni <strong>Ekzekuto tani</strong> pranë rregullit dhe konfirmoni me <strong>Fillo këtë biletë</strong>.",
+      "Për një agjent privat zgjidhni një <strong>Projekt pune</strong>, dhe puna fillon vetëm kur një person ia cakton agjentit një biletë.",
+      "Një kolonë që përdor një rregull shfaq një shenjë <strong>Rrjedhën e punës së agjentit</strong>. Shihni <boards>konfigurimin e një rrjedhe pune me Menaxherin e projektit</boards>.",
+      "Agjenti ka nevojë për mjetet e biletave për të punuar mbi biletën, dhe ato janë të fikura derisa të jepen. Hapni <strong>Të avancuara</strong> → <strong>Qasja</strong> të tij dhe kontrolloni që <strong>Lexo biletën</strong>, <strong>Komento në biletë</strong> dhe <strong>Zhvendos biletën</strong> të jenë të aktivizuara."
+    ]
+  },
+  "ticketMachine": {
+    "title": "I jepni punës së biletës një kompjuter",
+    "text": [
+      "Puna me bileta që kërkon kod ose terminal ekzekutohet në një <computers>Nessie Computer</computers>. Agjenti duhet të shtohet në një kompjuter privat."
+    ],
+    "steps": [
+      "Hapni <strong>Admin</strong> → <strong>Kompjuterët</strong> dhe hapni kompjuterin.",
+      "Te skeda e tij <strong>Agjentët</strong>, shtoni agjentin."
+    ],
+    "after": [
+      "Heqja e agjentit ndal komandat e mëtejshme dhe mbyll sesionet e tij të biletave në atë kompjuter. Nëse kompjuteri është jashtë linje, ato mbyllen kur lidhet përsëri. Nuk ka kufi orësh ose shpenzimesh që e ndalon punën."
+    ]
+  },
+  "workflowStart": {
+    "title": "Nisni një rrjedhë pune nga një aktivizues",
+    "steps": [
+      "Hapni <workflows>rrjedhën e punës</workflows> dhe pastaj instalimin e saj.",
+      "Nën <strong>Aktivizuesit</strong>, zgjidhni <strong>Shto aktivizues</strong>. Mund të krijoni edhe një aktivizues të ri diku tjetër dhe ta vendosni <strong>Llojin e objektivit</strong> në <strong>Rrjedhën e punës</strong>.",
+      "Zgjidhni <strong>Orar</strong>, <strong>Interval</strong>, <strong>Webhook</strong>, <strong>Ngjarje</strong> ose <strong>Manual</strong> dhe plotësojeni."
+    ],
+    "after": [
+      "Një aktivizues rrjedhe pune është në nivel ekipi. Një ekzekutim që nis automatikisht nuk mund të ekzekutojë një hap të agjentit që kërkon një person: nisni vetë atë rrjedhë pune."
+    ]
+  },
+  "untrusted": {
+    "title": "Ndani hyrjet e pabesuara",
+    "text": [
+      "Përdoreni për një webhook që merr tekst nga të huaj, si një formular publik. Jev kontrollon dhe ndan çdo dërgesë pa e nisur agjentin, pa hapur lidhje dhe pa lexuar skedarët tuaj."
+    ],
+    "steps": [
+      "Hapni faqen e agjentit → <strong>Aktivizuesit</strong> → <strong>Shto vetë një aktivizues</strong> dhe zgjidhni <strong>Webhook</strong>.",
+      "Nën <strong>Burimi i webhook-ut</strong>, zgjidhni <strong>Hyrje e pabesuar</strong>.",
+      "Shkruani 2 deri në 8 kategori, të ndara me presje.",
+      "Për të mbajtur një regjistër të hyrjeve të qarta, shenjoni <strong>Krijo një regjistrim DeepCRM për hyrjen e qartë</strong> dhe plotësoni <strong>Slug-un e objektit</strong>, <strong>Slug-un e fushës së titullit</strong> dhe <strong>Slug-un e fushës së kategorisë</strong>. Automatizimet e CRM-it tuaj mund të ekzekutohen pastaj.",
+      "Krijoni aktivizuesin dhe i jepni adresën dërguesit. Lexoni çfarë arrin në historikun e dërgesave të aktivizuesit."
+    ],
+    "terms": [
+      {
+        "term": "Të renditura",
+        "meaning": "Hyrja ishte e qartë dhe ka një kategori."
+      },
+      {
+        "term": "Manipulim i mundshëm dhe Duhet shqyrtim",
+        "meaning": "Mbetet në historikun e dërgesave që ta shikoni ju."
+      },
+      {
+        "term": "Shiko hyrjen origjinale · ruhet për 7 ditë",
+        "meaning": "Hap atë që u dërgua. Pas kësaj origjinali nuk është më i disponueshëm."
+      }
+    ],
+    "after": [
+      "Aktivizuesi është gjithmonë privat dhe nuk nis kurrë një ekzekutim. Kategoritë dhe fushat e CRM-it janë të fiksuara pasi të krijohet.",
+      "Pranon JSON deri në 16 KiB dhe 30 dërgesa të reja në minutë. Dërgesat identike numërohen vetëm një herë."
+    ]
+  },
+  "repositoryGuide": {
+    "title": "Ktheni shqyrtimet e GitHub ose Forgejo te një sesion kodimi",
+    "text": [
+      "Ky aktivizues kthen përditësimet e shqyrtimit dhe CI mbi një pull request te sesioni T3 Code që punon mbi të."
+    ],
+    "steps": [
+      "Kontrolloni që jeni pronari i Nessie Computer, keni qasje te projekti dhe jeni pronar ose administrator i organizatës. Agjenti ka nevojë për lejen Operator i projektit dhe qasje te kompjuteri, dhe duhet të jetë në kanal.",
+      "Në atë kompjuter, identifikohuni te GitHub ose Forgejo nga linja e komandave, me një llogari që mund të menaxhojë webhook-et e depos. Për Forgejo, ruani një shenjë aplikacioni.",
+      "Hapni faqen e agjentit → <strong>Aktivizuesit</strong> → <strong>Shto vetë një aktivizues</strong>, zgjidhni <strong>Webhook</strong>, pastaj <strong>GitHub / Forgejo</strong> nën <strong>Burimi i webhook-ut</strong>.",
+      "Zgjidhni një kanal projekti dhe nisni <strong>Aplikacionet lokale</strong> në Nessie Computer tuaj.",
+      "Kur CTO të përgjigjet, përgjigjuni vetë mesazhit të nisjes me depon, pull request-in dhe biletën.",
+      "Prisni që testi i nënshkruar të verifikohet, pastaj hapni aktivizuesin dhe zgjidhni <strong>Rifillo</strong>. Testi nuk nis asnjë punë."
+    ],
+    "items": [
+      "Nëse konfigurimi skadon, prisni 90 sekonda dhe kërkoni që CTO të rilidhet para se të riparoni dërguesin ose ta rrotulloni sekretin e tij.",
+      "Aktivizuesi merr ngjarje për çdo pull request në depo. Ai që emërtoni ju përdoret për të verifikuar lidhjen.",
+      "Nessie e kontrollon gjithashtu depon rregullisht, për të rikuperuar përditësimet që i humbi.",
+      "Historiku i dërgesave të aktivizuesit tregon çfarë arriti dhe nëse kompjuteri mund ta verifikonte.",
+      "Pasi të fshini aktivizuesin, hiqeni vetë webhook-un që emërton ai nga depoja."
+    ]
+  },
+  "takeOver": {
+    "title": "Ri-autorizoni ose merrni në dorë një aktivizues",
+    "steps": [
+      "Hapni një aktivizues të shënuar <strong>Duhet ri-autorizim</strong> dhe lexoni pse u ndal.",
+      "Rregulloni shkakun, pastaj zgjidhni <strong>Ri-autorizo</strong>.",
+      "Nëse dikush tjetër autorizoi një aktivizues në nivel ekipi, Nessie e thotë këtë. Zgjidhni <strong>Merr në dorë dhe ri-autorizo</strong> për ta rinisur me qasjen e agjentit. Për një webhook Sentry, marrja në dorë përdor qasjen tuaj te projekti i destinacionit."
+    ],
+    "after": [
+      "Këtë mund ta bëjë vetëm një pronar ose administrator i organizatës, në ekipin ku u krijua aktivizuesi."
+    ]
   }
 }

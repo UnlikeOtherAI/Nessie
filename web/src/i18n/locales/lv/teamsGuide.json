@@ -1,0 +1,207 @@
+{
+  "intro": "Jūsu organizācijā ir jūsu komandas, un katrā komandā ir savs darbs. Organizācijas īpašnieki un administratori izmanto šo lapu, lai izveidotu komandas, dotu tām nosaukumus un adreses, iestatītu, kā izskatās organizācija, un arhivētu komandu, kas vairs nav vajadzīga.",
+  "how": {
+    "title": "Kā organizācija, komandas un projekti savienojas",
+    "text": [
+      "Jūsu organizācijai ir viena vai vairākas komandas. Katrai komandai ir savi projekti, sarunas, aģenti, dokumenti un savienojumi. Projekts pastāv vienā komandā.",
+      "Komandas ir atdalītas. Tas, ko izveido viena komanda, nav redzams citā, pat organizācijas īpašniekam vai administratoram. Lai strādātu citā komandā, pārslēdzieties uz to. Organizācija kopīgo savus cilvēkus, īpašniekus un administratorus, iestatījumus un norēķinus."
+    ],
+    "items": [
+      "Organizācijas <strong>Īpašnieks</strong> vai <strong>Administrators</strong> pārvalda organizāciju un tās komandas. Abiem ir vienādas pārvaldības tiesības. Tikai īpašnieks var nodot īpašumtiesības.",
+      "Vienas komandas īpašnieks vai administrators pārvalda šīs komandas cilvēkus: tās dalībniekus, viesus un uzraudzītos dalībniekus. Skatiet <people>Cilvēki un pierakstīšanās</people>.",
+      "<strong>Norēķinu pārvaldnieks</strong> var redzēt organizācijas kopīgo kredītu atlikumu un veikt maksājumus. Skatiet <billing>Norēķini</billing>."
+    ]
+  },
+  "where": {
+    "title": "Kur to atrast",
+    "items": [
+      "Atveriet <strong>Admin</strong> → <strong>Cilvēki</strong>, tad <strong>Pārskats</strong>, <strong>Teams</strong> vai <strong>Organizācija</strong> sadaļā <strong>Cilvēki un organizācija</strong>.",
+      "Lai izveidotu komandu, atveriet pašreizējās komandas nosaukumu vai attēlu, lai atvērtu <strong>Teams</strong>, tad izvēlieties <strong>Pievienot komandu vai ģimeni</strong>."
+    ],
+    "after": [
+      "<strong>Pārskats</strong> un <strong>Organizācija</strong> ir paredzēti organizācijas īpašniekiem un administratoriem. Citi cilvēki var redzēt komandu sarakstu, bet nevar to mainīt."
+    ]
+  },
+  "overview": {
+    "title": "Pārbaudiet, kas prasa lēmumu",
+    "text": [
+      "<strong>Pārskats</strong> uzskaita tikai to, kas gaida lēmumu. Nospiediet rindu, lai atvērtu lapu, kur to izlemt."
+    ],
+    "items": [
+      "Uzaicinājumi, ko neviens nav pieņēmis, tostarp tie, kas gaida apstiprinājumu jūsu pierakstīšanās pakalpojumā.",
+      "Grafiki, kas ir apstājušies.",
+      "Biļetes, kas gaida datoru, kas ir bezsaistē.",
+      "Uzņēmumu vai komandu konti, kam vajag uzmanību.",
+      "Automātiskie komandas piekļuves noteikumi, kam nepieciešama atkārtota autorizācija.",
+      "DeepCRM vairs neatjauno komandas aģentu rīkus.",
+      "Aģenti joprojām izmanto modeli, kas ir izslēgts.",
+      "Kredīti ir beigušies vai automātiskā papildināšana prasa uzmanību."
+    ],
+    "after": [
+      "Kad nekas negaida, lapā ir rakstīts <strong>Nekas neprasa lēmumu</strong>. Ja tā nevar kaut ko pārbaudīt, tā to saka, lai tukšu sarakstu nevarētu sajaukt ar pilnīgu kārtību."
+    ]
+  },
+  "create": {
+    "title": "Izveidot komandu",
+    "text": [
+      "Organizācijas īpašnieki un administratori var pievienot komandu organizācijai, kurā atrodas. Tam vajadzīgs Nessie, kas pierakstīšanās notiek ar UnlikeOtherAI."
+    ],
+    "steps": [
+      "Atveriet pašreizējās komandas nosaukumu vai attēlu un izvēlieties <strong>Pievienot komandu vai ģimeni</strong>.",
+      "Izvēlieties cilni <strong>Organizācijas nosaukumā</strong>, ar jūsu organizācijas nosaukumu.",
+      "Ievadiet <strong>Nosaukumu</strong>. Pārbaudiet <strong>Address</strong> vai ierakstiet savu.",
+      "Nospiediet <strong>Izveidot komandu</strong>."
+    ],
+    "after": [
+      "Nessie atver jauno komandu. Lai tā vietā izveidotu atsevišķu organizāciju, skatiet <install>Sākt darbu ar Nessie Cloud</install>."
+    ]
+  },
+  "address": {
+    "title": "Pārdēvēt komandu un mainīt tās adresi",
+    "text": [
+      "Admin atveriet <strong>Teams</strong> un nospiediet komandu. Cilnē <strong>Vispārīgi</strong> ir tās nosaukums, adrese, attēls un zvanu pakalpojumu sniedzējs."
+    ],
+    "steps": [
+      "Pārslēdzieties uz komandu, kuru vēlaties mainīt. Ar UnlikeOtherAI komandu var pārdēvēt tikai no tās iekšpuses.",
+      "Ierakstiet jauno <strong>Komandas nosaukumu</strong>, tad nospiediet Enter vai pārejiet uz citu lauku. Nosaukums tiek saglabāts.",
+      "Lai mainītu adresi, ierakstiet jaunu <strong>Komandas adresi</strong>. Izlasiet rindu, kurā redzamas vecā un jaunā adrese, tad nospiediet <strong>Mainīt adresi</strong>."
+    ],
+    "items": [
+      "Vecā adrese pārstāj darboties, tiklīdz to maināt.",
+      "Adresē ir no 2 līdz 63 rakstzīmēm: burti, cipari un defises. Tā sākas un beidzas ar burtu vai ciparu, nesatur divas defises pēc kārtas un nav tikai cipari. Daži vārdi ir rezervēti.",
+      "Nosaukums pieder jūsu UnlikeOtherAI komandai, tāpēc, to pārdēvējot šeit, tas tiek pārdēvēts arī citos UnlikeOtherAI produktos."
+    ]
+  },
+  "picture": {
+    "title": "Iestatīt komandas attēlu",
+    "steps": [
+      "Pārslēdzieties uz komandu, atveriet to no <strong>Teams</strong> sadaļā Admin un atrodiet <strong>Komandas avatārs</strong> cilnē <strong>Vispārīgi</strong>.",
+      "Nospiediet <strong>Augšupielādēt attēlu</strong> un izvēlieties PNG, JPEG vai WebP attēlu līdz 1 MB. Vislabāk darbojas kvadrātveida attēli.",
+      "Lai atgrieztos pie ģenerēta attēla, nospiediet <strong>Noņemt</strong>."
+    ],
+    "after": [
+      "To var mainīt tikai organizācijas īpašnieki un administratori. Attēlu glabā UnlikeOtherAI, tāpēc tas parādās arī šai komandai citos UnlikeOtherAI produktos. Tas ir atsevišķs no organizācijas logotipa."
+    ]
+  },
+  "calls": {
+    "title": "Izvēlieties, kur atveras komandas zvani",
+    "text": [
+      "Komandas cilnē <strong>Vispārīgi</strong> sadaļā <strong>Zvani</strong> izvēlieties <strong>Google Meet</strong>, <strong>Jitsi</strong> vai <strong>Microsoft Teams</strong>. Pakalpojumu sniedzēju, kas jūsu Nessie nav iestatīts, izvēlēties nevar. Skatiet <calls>Zvani</calls>."
+    ]
+  },
+  "overrides": {
+    "title": "Pārbaudiet, ko komanda pārraksta",
+    "text": [
+      "Cilnē <strong>Pārrakstīšana</strong> ir redzami vienas komandas spēkā esošie iestatījumi, no kurienes katrs nāk un vai tas ir bloķēts. Nospiediet rindu, lai atvērtu lapu, kur šo iestatījumu maina."
+    ],
+    "steps": [
+      "Pārslēdzieties uz komandu. Citas komandas cilne vispirms prasa pārslēgties uz to.",
+      "Atveriet komandu no <strong>Teams</strong> un izvēlieties <strong>Pārrakstīšana</strong>."
+    ],
+    "items": [
+      "<strong>Modeļi</strong>: <strong>Kur darbojas modeļi</strong> un <strong>Lokālie datori</strong>.",
+      "<strong>Aģenti</strong>: <strong>Aģenta portreta stils</strong> un <strong>Laika josla</strong>.",
+      "<strong>Savienojumi</strong>: <strong>Pievienotās pastkastes</strong>, <strong>Piekļuve pārlūkprogrammai</strong> un <strong>Sākumlapa</strong>.",
+      "<strong>Dokumenti</strong>: <strong>Dokumentu kopīgošana</strong>.",
+      "<strong>Noslēpumi</strong>: <strong>Pieejamās atslēgas</strong>."
+    ],
+    "after": [
+      "Pelēkā rindā ir teikts, kas var atvērt šo iestatījumu."
+    ]
+  },
+  "profile": {
+    "title": "Iestatīt organizācijas nosaukumu, logotipu un laika joslu",
+    "steps": [
+      "Admin atveriet <strong>Organizācija</strong>. Jūs esat cilnē <strong>Profils</strong>.",
+      "Mainiet <strong>Organizācijas nosaukumu</strong>, tad nospiediet Enter vai pārejiet uz citu lauku.",
+      "Sadaļā <strong>Logotips</strong> nospiediet <strong>Augšupielādēt logotipu</strong> vai <strong>Aizstāt logotipu</strong>, novietojiet attēlu un nospiediet <strong>Saglabāt logotipu</strong>. Vislabāk darbojas kvadrātveida PNG vai JPG.",
+      "Sadaļā <strong>Laika josla</strong> izvēlieties organizācijas noklusējumu un, ja vēlaties, arī savai komandai."
+    ],
+    "after": [
+      "Logotips tiek rādīts sānjoslā un pierakstīšanās ekrānā. Ar UnlikeOtherAI organizācijas pārdēvēšana šeit pārdēvē to visur, kur šis konts tiek izmantots.",
+      "Noklusējuma laika josla attiecas uz cilvēkiem, kas nav iestatījuši savu, un uz aģentu darbu, ko neviens nav uzsācis, piemēram, grafiku. Tā nemaina nevienas personas paša laika joslu."
+    ]
+  },
+  "theme": {
+    "title": "Dot organizācijai savas krāsas",
+    "text": [
+      "Organizācijas motīvs tiek piedāvāts visiem organizācijā un ir noklusējums ikvienam, kas nav izvēlējies motīvu. Cilvēki joprojām var izvēlēties jebkuru citu motīvu sadaļā <yourSettings>Jūsu iestatījumi</yourSettings>."
+    ],
+    "steps": [
+      "Admin atveriet <strong>Organizācija</strong> un izvēlieties cilni <strong>Izskats</strong>.",
+      "Sadaļā <strong>Izskats</strong> izvēlieties <strong>Gaišs</strong> vai <strong>Tumšs</strong>.",
+      "Izvēlieties <strong>Akcenta</strong> krāsu, tad <strong>Fonu</strong>. Izslēdziet <strong>Iegūt no akcenta</strong>, ja vēlaties pats izvēlēties <strong>Sānjoslas</strong> krāsu.",
+      "Izlasiet <strong>Pārbaudes</strong> blakus laukiem."
+    ],
+    "after": [
+      "Lietotne rāda jūsu krāsas, kamēr esat šajā lapā, un, kad to atstājat, atgriežas jūsu pašu motīvs. Lai paturētu organizācijas motīvu, izvēlieties to sadaļā Izskats <yourSettings>Jūsu iestatījumi</yourSettings>.",
+      "Izmaiņas tiek saglabātas, kamēr tās veicat. Kombinācija, kas neiztur bloķējošu pārbaudi, piemēram, akcents, kas neizceļas uz fona, netiek saglabāta, kamēr to neizlabojat. <strong>Pārbaudes</strong> brīdina arī par lietām, kas ir atļautas, bet grūti salasāmas.",
+      "Lai atgrieztos pie standarta motīviem, nospiediet <strong>Noņemt motīvu</strong>. Ikviens, kas nav izvēlējies motīvu, atgriežas pie Sandstone."
+    ]
+  },
+  "ownAddress": {
+    "title": "Izmantojiet savu komandas adresi",
+    "text": [
+      "Jūs varat vērst jums piederošu domēnu uz vienu komandu. Atverot to, cilvēki tiek novirzīti uz komandas parasto adresi, kas turpina darboties."
+    ],
+    "steps": [
+      "Pārslēdzieties uz komandu. Atveriet <strong>Admin</strong> → <strong>Enterprise</strong> vai <strong>Organizācija</strong> → <strong>Profils</strong> → <strong>Pielāgots domēns šai komandai</strong>.",
+      "Ievadiet domēnu bez protokola, porta vai ceļa un nospiediet <strong>Saglabāt domēnu</strong>.",
+      "Pie sava domēna nodrošinātāja pievienojiet CNAME un TXT ierakstus, ko rāda Nessie. Izmantojiet režīmu tikai DNS. Saknes domēnam izmantojiet saplacinātu CNAME vai ALIAS.",
+      "Nospiediet <strong>Pārbaudīt DNS</strong>. Kad abi ieraksti ir pareizi, lapā ir rakstīts <strong>Abi DNS ieraksti ir pareizi.</strong> un tiek parādīta pievienotā adrese."
+    ],
+    "after": [
+      "DNS izmaiņas var prasīt laiku, līdz tās sasniedz katru atrisinātāju. Ja pārbaude neizdodas, lapā ir teikts, kuru ierakstu labot. Lai pārtrauktu izmantot savu domēnu, nospiediet <strong>Atvienot domēnu</strong>.",
+      "Šo lapu redz tikai organizācijas īpašnieki un administratori Nessie ar UnlikeOtherAI pierakstīšanos. Ja tur rakstīts, ka pielāgotie domēni nav konfigurēti, jūsu Nessie tos nepiedāvā."
+    ]
+  },
+  "delete": {
+    "title": "Dzēst komandu",
+    "text": [
+      "Komandas dzēšana to arhivē un aptur tās norēķinus. Visi zaudē piekļuvi, tostarp pievienotie datori un programmas, kas pieteiktas kā cilvēki. Tā arī arhivē komandu UnlikeOtherAI un katrā produktā, kas ar to savienots.",
+      "Nekas netiek izdzēsts. Komanda tiek atzīmēta pastāvīgai dzēšanai, un šī dzēšana ir apturēta."
+    ],
+    "steps": [
+      "Pārslēdzieties uz komandu, kuru vēlaties dzēst.",
+      "Atveriet <strong>Admin</strong> → <strong>Papildu</strong> un izvēlieties <strong>Bīstamā zona</strong>.",
+      "Nospiediet <strong>Dzēst komandu</strong>, tad <strong>Jā, turpināt</strong>.",
+      "Izlasiet otro jautājumu un nospiediet <strong>Jā, dzēst komandu</strong>. Lai apturētu jebkurā no jautājumiem, nospiediet <strong>Paturēt komandu</strong>."
+    ],
+    "after": [
+      "To var izdarīt tikai organizācijas īpašnieks vai administrators, kas pierakstījies ar UnlikeOtherAI. Komandas paši administratori var atvērt <strong>Bīstamā zona</strong>, bet komandu dzēst nevar."
+    ]
+  },
+  "archived": {
+    "title": "Pēc komandas arhivēšanas",
+    "text": [
+      "Kamēr komanda aptur norēķinus, Nessie rāda <strong>Arhivē</strong> un komandas nosaukumu. Tas var aizņemt dažas minūtes. Tad tas apstiprina, ka komanda ir arhivēta, ka visi ir izrakstīti un ka norēķini ir apturēti. Nospiediet <strong>Turpināt uz pierakstīšanos</strong>.",
+      "Ja redzat <strong>Arhivēšana nav apstiprināta</strong>, norēķini un piekļuve var joprojām būt aktīvi. Pārbaudiet savienojumu un nospiediet <strong>Mēģināt vēlreiz</strong>. <strong>Iziet bez apstiprinājuma</strong> ved uz pierakstīšanos bez šī apstiprinājuma.",
+      "Citas komandas un visai organizācijai paredzētie abonementi netiek ietekmēti. Jau veiktie maksājumi, atlikumi un juridiskie ieraksti tiek saglabāti."
+    ]
+  },
+  "words": {
+    "title": "Ko nozīmē vārdi",
+    "terms": [
+      {
+        "term": "Organizācija",
+        "meaning": "Jūsu uzņēmums vai grupa. Tajā ir komandas, cilvēki un norēķini."
+      },
+      {
+        "term": "Komanda",
+        "meaning": "Atsevišķa darba telpa ar saviem projektiem, sarunām un aģentiem."
+      },
+      {
+        "term": "Projekts",
+        "meaning": "Viens darba gabals vienā komandā."
+      },
+      {
+        "term": "Visai organizācijai",
+        "meaning": "Komanda, kurā ir visi organizācijas cilvēki, tostarp tie, kas pievienojas vēlāk."
+      },
+      {
+        "term": "Iestatījusi organizācija, Bloķējusi organizācija",
+        "meaning": "Cilnē <strong>Pārrakstīšana</strong>: no kurienes nāk vērtība un vai komanda to var mainīt."
+      }
+    ]
+  }
+}

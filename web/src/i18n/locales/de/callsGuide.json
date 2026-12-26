@@ -1,0 +1,110 @@
+{
+  "purpose": {
+    "title": "Wofür es da ist",
+    "text": [
+      "Starten Sie einen Videoanruf aus einer Unterhaltung, und Nessie klingelt bei den Personen darin. Der Anruf selbst läuft im Meeting-Dienst, den Ihr Team verwendet: Google Meet, Jitsi oder Microsoft Teams."
+    ]
+  },
+  "where": {
+    "title": "So finden Sie ihn",
+    "text": [
+      "Öffnen Sie einen Kanal oder eine Direktnachricht und drücken Sie im Kopfbereich <strong>Anruf starten</strong>. Während ein Anruf läuft, heißt dieselbe Schaltfläche <strong>Anruf beitreten</strong>. Sie können auch Ihren persönlichen Assistenten bitten, einen Anruf zu starten."
+    ]
+  },
+  "before": {
+    "title": "Bevor Sie beginnen",
+    "items": [
+      "Sie müssen Mitglied der Unterhaltung sein, und sie braucht mindestens eine weitere Person. Eine Notiz an sich selbst hat keine Anruf-Schaltfläche.",
+      "In einer Unterhaltung mit einem Agenten heißt die Schaltfläche <strong>Assistenten anrufen</strong>. Das ist ein Sprachanruf mit dem Agenten. Siehe <voice>Sprachanrufe</voice>.",
+      "Ihr Team braucht einen Anrufdienst, und manche Dienste brauchen ein verbundenes Konto von Ihnen. Siehe die Abschnitte unten."
+    ]
+  },
+  "start": {
+    "title": "Einen Anruf starten",
+    "steps": [
+      "Öffnen Sie die Unterhaltung und drücken Sie <strong>Anruf starten</strong>.",
+      "Das Fenster <strong>Anruf gestartet</strong> zeigt den verwendeten Dienst und <strong>Wartet auf Antwort</strong>, während die anderen angerufen werden.",
+      "Drücken Sie <strong>Anruf beitreten</strong>, um das Meeting zu öffnen. <strong>Link kopieren</strong> kopiert seine Adresse."
+    ],
+    "items": [
+      "<strong>Antworten</strong> zeigt jede Person als <strong>Wartet auf Antwort</strong>, <strong>Angenommen</strong>, <strong>Abgelehnt</strong>, <strong>Verpasst</strong> oder <strong>Abgebrochen</strong>.",
+      "<strong>Anruf abbrechen</strong> stoppt das Klingeln, bevor jemand beigetreten ist. <strong>Anruf beenden</strong> beendet einen laufenden Anruf.",
+      "Ein Kanal hat jeweils nur einen Anruf. Läuft bereits einer, bietet <strong>Anruf läuft bereits</strong> <strong>Bestehendem Anruf beitreten</strong> an."
+    ]
+  },
+  "answer": {
+    "title": "Einen Anruf annehmen oder ablehnen",
+    "text": [
+      "Alle anderen in der Unterhaltung werden angerufen. Ein Fenster <strong>Eingehender Anruf</strong> erscheint auf jedem Nessie-Bildschirm, den sie geöffnet haben, mit einem Klingelton, und ihr Telefon oder Browser kann eine Benachrichtigung zeigen."
+    ],
+    "steps": [
+      "Lesen Sie, wer den Anruf gestartet hat und in welchem Kanal.",
+      "Drücken Sie <strong>Annehmen</strong>, um das Meeting zu öffnen, oder <strong>Ablehnen</strong>, um zu sagen, dass Sie nicht teilnehmen."
+    ],
+    "after": [
+      "Während des Fokusmodus und der Ruhezeiten bleibt der Klingelton stumm. Ist der Anruf schon geöffnet, sagt das Fenster das, und Sie können trotzdem über den Link beitreten."
+    ]
+  },
+  "missed": {
+    "title": "Einen verpassten Anruf finden",
+    "text": [
+      "Ein Anruf klingelt 45 Sekunden lang, sofern Ihre Installation nicht anders eingestellt ist. Nimmt in dieser Zeit niemand an, wird der Anruf als verpasst markiert: Im Kanal erscheint eine Nachricht <strong>Verpasster Anruf</strong>, und die Personen, die nicht geantwortet haben, bekommen eine Benachrichtigung. Der Link bleibt verfügbar, solange das Meeting noch läuft."
+    ]
+  },
+  "provider": {
+    "title": "Den Anrufdienst wählen",
+    "text": [
+      "Ein Inhaber oder Administrator der Organisation wählt den Dienst für jedes Team. Ein neues Team startet mit Google Meet; bis jemand das ändert, braucht die Person, die einen Anruf startet, ein verbundenes Google-Konto."
+    ],
+    "steps": [
+      "Öffnen Sie <strong>Admin</strong>, dann <strong>Teams</strong>, und wählen Sie das Team.",
+      "Suchen Sie unter <strong>Allgemein</strong> nach <strong>Anrufe</strong>.",
+      "Wählen Sie den Dienst. Neue Anrufe in diesem Team nutzen ihn."
+    ],
+    "after": [
+      "Jitsi braucht kein Konto. Google Meet und Microsoft Teams werden nur angeboten, wenn Ihre Nessie-Installation dafür eingerichtet wurde."
+    ]
+  },
+  "connect": {
+    "title": "Google oder Microsoft verbinden",
+    "text": [
+      "Wenn Ihr Team Google Meet oder Microsoft Teams nutzt, braucht die Person, die den Anruf startet, ihr eigenes verbundenes Konto, weil das Meeting in diesem Konto erstellt wird. Eingeladene Personen brauchen nur den Link."
+    ],
+    "items": [
+      "<strong>Google Meet.</strong> Wenn Nessie fragt, drücken Sie <strong>Google verbinden</strong> und erlauben Sie, Google-Meet-Links zu erstellen. Siehe <accounts>verbundene Konten</accounts>.",
+      "<strong>Microsoft Teams.</strong> Drücken Sie <strong>Microsoft verbinden</strong>. Teams-Meetings brauchen ein Geschäfts- oder Schulkonto. Jedes Meeting wird für eine Stunde gebucht und kann danach noch betreten werden.",
+      "Wenn Sie mehr als ein Microsoft-Konto verbunden haben, trennen Sie das, das nicht verwendet werden soll."
+    ]
+  },
+  "meetings": {
+    "title": "Eine Meeting-Karte lesen",
+    "text": [
+      "Ein Meeting, das ein Agent in einer Unterhaltung veröffentlicht, erscheint als Karte mit <strong>Online</strong> oder <strong>Vor Ort</strong>. Sie zählt die Antworten als <strong>Angenommen</strong>, <strong>Abgelehnt</strong>, <strong>Vielleicht</strong> und <strong>Keine Antwort</strong>. Um selbst ein Meeting zu vereinbaren, nutzen Sie den <calendar>Teamkalender</calendar>."
+    ]
+  },
+  "words": {
+    "title": "Was die Begriffe bedeuten",
+    "terms": [
+      {
+        "term": "Anruf",
+        "meaning": "Ein Live-Videomeeting, das aus einer Unterhaltung heraus gestartet wird."
+      },
+      {
+        "term": "Anrufdienst",
+        "meaning": "Google Meet, Jitsi oder Microsoft Teams, dort findet das Meeting statt."
+      },
+      {
+        "term": "Klingeln",
+        "meaning": "Die kurze Zeit, in der die anderen Personen gebeten werden, anzunehmen oder abzulehnen."
+      }
+    ]
+  },
+  "good": {
+    "title": "Gut zu wissen",
+    "items": [
+      "Nessie erstellt den Link und übernimmt das Klingeln. Das Meeting öffnet sich im Anrufdienst, deshalb überträgt oder speichert Nessie weder dessen Ton noch Bild. Eine Aufzeichnung, falls es sie gibt, ist eine Funktion dieses Dienstes.",
+      "Nessie hält fest, wer zu einem Anruf eingeladen war und wie die Personen geantwortet haben.",
+      "Um mit einem Agenten per Sprache zu sprechen, siehe <voice>Sprachanrufe</voice>."
+    ]
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "goal": {
+    "title": "Čo urobíte",
+    "text": [
+      "Napíšete úlohu na malú zmenu na webe kaviarne, nechajte agenta spustiť na vašom počítači reláciu kódovania pre ňu a skontrolujete žiadosť o zlúčenie, ktorá sa vráti. Reláciu spustíte sami z kanála projektu, aby ste videli každú časť, skôr než necháte agenta spracovávať úlohy bez dozoru."
+    ],
+    "items": [
+      "Vlastný počítač pripojený k tímu, na ktorom je repozitár webu kaviarne. Pozrite si <computer>Pripojte Nessie Computer a nechajte agenta ho používať</computer>.",
+      "<t3>T3 Code</t3> spustený na tom počítači, prihlásený do Claude Code alebo Codex, s pridaným repozitárom ako projektom. Počítač musí tiež vedieť odoslať vetvu a otvoriť žiadosť o zlúčenie na GitHub alebo Forgejo.",
+      "Projekt s nástenkou, v ktorom ste členom a môžete ho upravovať. Pozrite si <project>Plánovanie práce na nástenke</project>.",
+      "Agent zdieľaný s tímom, pridaný do <channels>kanála</channels> projektu a povolený na vašom počítači na karte <computers>Agenti</computers>. Tento návod ho volá <strong>CTO</strong>. Pozrite si <agent>Vytvorenie prvého agenta</agent>.",
+      "Overený webhook repozitára v projekte. Nessie bez neho nespustí reláciu T3 Code. Nastavenie vyžaduje vlastníka alebo správcu organizácie a existujúcu žiadosť o zlúčenie prepojenú s úlohou: postupujte podľa <repository>Vrátenie recenzií z GitHub alebo Forgejo do relácie kódovania</repository>."
+    ]
+  },
+  "write": {
+    "title": "1. Napíšte úlohu",
+    "steps": [
+      "Otvorte nástenku projektu a stlačte <strong>Nová úloha</strong>. Otvorí sa okno novej úlohy.",
+      "Do poľa <strong>Názov</strong> napíšte <strong>Pridať nedeľné otváracie hodiny</strong>.",
+      "Do poľa <strong>Popis</strong> napíšte: „Na stránke s otváracími hodinami zobrazte pre nedeľu 10:00 až 16:00. Pracovné hodiny počas týždňa nechajte, ako sú.“",
+      "Stlačte <strong>Vytvoriť úlohu</strong>. Úloha sa zobrazí na nástenke s číslom zloženým zo skratky vášho projektu a poradového čísla, napríklad <strong>CAF-1</strong>."
+    ]
+  },
+  "start": {
+    "title": "2. Začnite prácu",
+    "steps": [
+      "Otvorte kanál projektu a v okne správy stlačte tlačidlo <strong>Spustiť na počítači</strong>. Otvorí sa okno s rovnakým názvom.",
+      "V časti <strong>Agent</strong> vyberte <strong>CTO</strong>. V časti <strong>Čo smie robiť</strong> vyberte <strong>Miestne aplikácie na tomto počítači</strong> a v časti <strong>Počítač</strong> vyberte <strong>Súkromný počítač</strong>.",
+      "Do poľa <strong>Pokyn</strong> napíšte: „Prečítaj úlohu CAF-1. Spusti reláciu T3 Code v repozitári webu kaviarne, urob zmenu, spusti testy a otvor žiadosť o zlúčenie, ktorá uvádza CAF-1. Povedz mi adresu žiadosti o zlúčenie.“ Použite číslo svojej úlohy.",
+      "Stlačte <strong>Spustiť beh na počítači</strong>. Váš pokyn sa zobrazí v kanáli a agent odpovie, keď reláciu spustí."
+    ]
+  },
+  "follow": {
+    "title": "3. Sledujte reláciu kódovania",
+    "steps": [
+      "V bočnom paneli otvorte <strong>Dev</strong> a v jeho ponuke stlačte <strong>T3 Sessions</strong>. Nová relácia je v zozname, pomenovaná podľa projektu a práce.",
+      "Otvorte reláciu. Vidíte pokyny, ktoré dostala, čo napísal kódovací agent a každý nástroj, ktorý spustil. Počkajte, kým nahlási žiadosť o zlúčenie."
+    ],
+    "after": [
+      "Ak relácia žiada schválenie alebo tajný údaj, otvorte ju v T3 Code a odpovedzte tam. Ak chcete dať ďalšie pokyny, napíšte do poľa správy a stlačte <strong>Odoslať</strong>."
+    ]
+  },
+  "review": {
+    "title": "4. Skontrolujte žiadosť o zlúčenie",
+    "steps": [
+      "Otvorte žiadosť o zlúčenie na adrese, ktorú vám dal agent alebo relácia, na GitHub alebo Forgejo. Prečítajte si zmenené súbory a výsledky kontrol.",
+      "Ak je čokoľvek potrebné zmeniť, pošlite reláciu správu, v ktorej napíšete čo, a potom počkajte, kým znova odošle zmeny. Keď ste spokojní, schváľte žiadosť o zlúčenie a zlúčte ju.",
+      "Otvorte úlohu na nástenke, vložte adresu žiadosti o zlúčenie do poľa komentára a stlačte <strong>Odoslať</strong>. Potom presuňte úlohu do <strong>Hotovo</strong>."
+    ]
+  },
+  "check": {
+    "title": "Skontrolujte, či to funguje",
+    "text": [
+      "Funguje to, ak zlúčená žiadosť o zlúčenie ukazuje nedeľné hodiny a uvádza vašu úlohu a úloha je v <strong>Hotovo</strong>."
+    ],
+    "items": [
+      "Agent hovorí, aby ste overili a zapli webhook repozitára. Webhook zo zoznamu hore chýba alebo je pozastavený: postupujte podľa <repository>krokov pre webhook</repository> a na spúšťači vyberte <strong>Obnoviť</strong>.",
+      "Agent hovorí, že T3 Code nebeží alebo nevie nájsť kópiu repozitára. Otvorte T3 Code na počítači, skontrolujte, že repozitár je jedným z jeho projektov, a znova stlačte <strong>Spustiť na počítači</strong>."
+    ]
+  },
+  "next": {
+    "title": "Čo ďalej",
+    "items": [
+      "<devTickets>Sledujte prácu na úlohách v sekcii Dev</devTickets>.",
+      "<unattended>Nechajte agenta spracovávať úlohy, kým ste preč</unattended>.",
+      "<factory>Nastavte pracovný postup s nezávislou kontrolou</factory>."
+    ]
+  }
+}

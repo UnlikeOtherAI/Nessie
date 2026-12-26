@@ -5,7 +5,7 @@
   "macos": {
     "intelCli": "Komandų eilutė iš pirminio kodo",
     "heading": "macOS",
-    "body": "Reikia Apple silicon ir macOS 15 arba naujesnės versijos. Atidarykite DMG, nutempkite Nessie Computer į Applications ir paleiskite. Kai prašoma, sistemos nustatymuose leiskite foninę pagalbinę tarnybą."
+    "body": "Reikia Apple silicon ir macOS 15 arba naujesnės versijos. Atidarykite DMG, vilkite Nessie Computer į Programas ir atidarykite. Kai paprašoma, leiskite jos fono pagalbinei programai sistemos nustatymuose. Programa nepalaiko Intel Mac kompiuterių. Intel Mac su macOS 12 ar naujesne versija komandinę eilutę galite susikurti iš šaltinio kodo pagal toliau pateiktą nuorodą; darbas, kuriam reikia smėlio dėžės virtualios mašinos, turi vykti kitame kompiuteryje."
   },
   "windows": {
     "heading": "„Nessie Computer“ Windows",
@@ -27,7 +27,7 @@
       "Įveskite kodą ir pasirinkite <strong>Tęsti</strong>. Patikrinkite kompiuterio pavadinimą bei pasirinktą komandą, tada pasirinkite <strong>Prijungti</strong>. Kodas veikia vieną kartą ir baigia galioti po dešimties minučių. Jei jo galiojimas baigėsi, Nessie Computer pasirinkite <strong>Gauti naują kodą</strong>.",
       "Kol Nessie tikrina ryšį, laikykite Nessie Computer atidarytą, o mašiną – aktyvią. Kai matote <strong>Kompiuteris prijungtas</strong>, peržiūrėkite rodomus aplankus ir programas."
     ],
-    "desktop": "Nessie Desktop Windows arba Linux programoje, jei diegimo skirtuke siūloma <strong>Prijungti šį kompiuterį</strong>, pasirinkite tai, kad prijungtumėte naudojamą mašiną."
+    "desktop": "Nessie Desktop sistemoje Windows, jei diegimo skirtuke siūloma <strong>Prijungti šį kompiuterį</strong>, pasirinkite ją, kad prijungtumėte kompiuterį, kuriuo naudojatės."
   },
   "startupHeading": "Paleidimas, būsena ir atnaujinimai",
   "reconnect": {
@@ -51,11 +51,34 @@
       {
         "term": "Problema",
         "meaning": "Paveiktoje mašinoje atidarykite Nessie Computer ir perskaitykite tos komandos pranešimą. Jei vietinio nustatymo pakeisti nepavyko, paraginti naudokite <strong>Bandyti dar kartą</strong>."
+      },
+      {
+        "term": "Baigiama",
+        "meaning": "Baigia turimą darbą ir nieko naujo nebeima."
+      },
+      {
+        "term": "Nebaigta",
+        "meaning": "Nessie Computer jame nuo pridėjimo nesusisiekė. Palikite programą atidarytą; šis puslapis atsinaujina pats."
       }
     ],
     "after": [
       "Jei pridėsite komandą, kuri jau prijungta, Nessie Computer atidarys esamą jos ryšį ir išlaikys leidimus. Jei neprisijungę atšaukiate susiejimą, dialogą galite uždaryti. Atšaukimas baigiamas, kai ryšys grįžta."
     ]
   },
-  "startup": "Mac ir Windows kompiuteriuose naudokite <strong>Nustatymai</strong> › <strong>Atidaryti Nessie Computer prisijungus</strong>, jei norite, kad programa būtų paleista prisijungiant. <strong>Paleisti komandą iš naujo, jei ji sustoja</strong> iš naujo paleidžia nutrauktą ryšį. Pristabdyta komanda lieka pristabdyta, kol ją tęsite."
+  "startup": "Mac ir Windows kompiuteriuose naudokite <strong>Nustatymai</strong> › <strong>Atidaryti Nessie Computer prisijungus</strong>, jei norite, kad programa būtų paleista prisijungiant. <strong>Paleisti komandą iš naujo, jei ji sustoja</strong> iš naujo paleidžia nutrauktą ryšį. Pristabdyta komanda lieka pristabdyta, kol ją tęsite.",
+  "share": {
+    "title": "Bendrinkite kompiuterį jį prijungdami",
+    "text": [
+      "Po <strong>Kompiuteris prijungtas</strong> pasirinkite <strong>Tęsti</strong>. Kitame žingsnyje klausiama, ar bendrinti kompiuterį su komanda. Kol kas jį gali naudoti tik jūs."
+    ],
+    "steps": [
+      "Norėdami leisti naudotis visai komandai, įjunkite <strong>Visiems iš</strong>, o po to komandos pavadinimą.",
+      "Arba po <strong>Arba nurodykite žmones</strong> pridėkite žmones, kurie turėtų juo naudotis. Kiekvienas iš jų gauna <strong>Gali naudoti</strong>.",
+      "Pasirinkite <strong>Išsaugoti ir pasirinkti agentus</strong>. Nessie išsaugo bendrinimą ir atidaro kompiuterio skirtuką <strong>Agentai</strong>, kuriame pasirenkate, kurie agentai gali juo naudotis.",
+      "Norėdami palikti tik sau, pasirinkite <strong>Tik aš kol kas</strong>. Atsidaro kompiuterio puslapis."
+    ],
+    "after": [
+      "Tai galite pakeisti vėliau kompiuterio skirtuke <strong>Žmonės</strong>. Jei bendrinimo išsaugoti nepavyksta, žingsnis tai pasako, ir galite bandyti dar kartą arba bendrinti vėliau iš kompiuterio puslapio."
+    ]
+  }
 }

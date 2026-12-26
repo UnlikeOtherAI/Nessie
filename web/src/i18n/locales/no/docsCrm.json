@@ -150,5 +150,89 @@
     "text": [
       "Hvis en opprettingsdialog sier at forespørselen venter på et resultat, bruker du <strong>Prøv igjen</strong> i dialogen. Nessie kontrollerer den samme forespørselen og holder detaljene låst til den kjenner resultatet. Vent på det opprinnelige resultatet før du starter en ny post."
     ]
+  },
+  "importSpreadsheet": {
+    "title": "Importer kontakter fra et regneark",
+    "text": [
+      "Bruk dette for en liste du allerede har i et regneark. Det krever at kunderegistre er satt opp for det valgte teamet."
+    ],
+    "steps": [
+      "Åpne <strong>Legg til kontakter</strong>, velg <strong>Importer</strong> og deretter <strong>Fil</strong>. Last opp en CSV-, XLSX-, XLS- eller ODS-fil med en overskriftsrad, eller velg <strong>Bruk et regneark lagret i Dokumenter</strong>, finn det og velg det. Et lagret regneark leses slik det var da det ble lagret; senere endringer er ikke med.",
+      "Hvis Nessie ikke kan se hva kolonnene inneholder, ber den deg om å <strong>Si hva hver kolonne inneholder.</strong> Velg et felt, <strong>Utelat</strong> eller <strong>Ny opplysning…</strong> for hver kolonne. Én kolonne må inneholde navnet. Bruk <strong>Endre regneark eller overskriftsrad</strong> hvis den leste feil.",
+      "Gå gjennom personene som ble funnet. Fjern haken for dem du ikke vil ha, søk med <strong>Søk blant disse personene</strong>, og åpne <strong>Vis dem</strong> for å se rader som ikke kan legges til, for eksempel en feil e-postadresse eller et telefonnummer uten landkode. <strong>Endre</strong> ved siden av kolonnene går tilbake til tilordningen.",
+      "Velg en liste under <strong>Legg til i liste</strong> hvis du vil, og trykk deretter <strong>Legg til … kontakter</strong>. Personer som allerede finnes blant kontaktene dine, legges ikke til to ganger, men blir med i listen.",
+      "Når den er ferdig, viser <strong>Se hvilke</strong> hva som skjedde med hver rad. <strong>Åpne person</strong> viser posten, <strong>Kjør denne raden på nytt</strong> prøver en usikker en gang til, og <strong>Last ned problemer som CSV</strong> lagrer radene som hadde problemer."
+    ],
+    "after": [
+      "Én import tar en fil på opptil 8 MB, 10 000 rader, 100 kolonner og 20 regneark.",
+      "Hvis du lukker dialogen mens den legger til, settes importen på pause. Åpne <strong>Legg til kontakter</strong> igjen for å <strong>Fortsett importen</strong> eller <strong>Utelat resten</strong>. Rader du har mellomlagret slettes når importen er ferdig eller avbrutt, eller etter 24 timer.",
+      "En usikker rad kan allerede ha en post. Sjekk CRM-et ditt før du importerer den igjen.",
+      "Hvis CRM-et må godkjenne en ny opplysning først, skrives ingenting før du godkjenner den der og prøver igjen.",
+      "Importer kan også sendes gjennom <api>API-et</api>, som virker som deg, med dine tillatelser og de samme trinnene og grensene. En <connect>tilkoblet AI-app</connect> kan også kjøre en."
+    ]
+  },
+  "peopleList": {
+    "title": "Finn personer i listen",
+    "text": [
+      "<strong>Clients</strong> › <strong>Kontakter</strong> › <strong>Personer</strong> viser hver persons <strong>Navn</strong>, <strong>Kanaler</strong>, <strong>Livssyklustrinn</strong>, <strong>E-post</strong>, <strong>Telefon</strong> og hvor mange samtaler som er <strong>Åpen</strong>."
+    ],
+    "items": [
+      "<strong>Søk i personer</strong> ser på navn, e-postadresser og telefonnumre. Det er skjult mens du filtrerer på trinn.",
+      "Med mer enn ett team velger du et team eller <strong>Alle team</strong>. I ett team begrenser <strong>Alle livssyklustrinn</strong> listen til ett trinn.",
+      "Kontakter som ikke er i CRM-et ennå, vises først, deretter de som er <strong>I CRM-et</strong>. <strong>Vis alle</strong> åpner resten.",
+      "Når listen bare viser én konto, nevner en brikke <strong>Nådd gjennom</strong> den.",
+      "Hver rad har <strong>Legg til i liste</strong>. Siden har <strong>Legg til kontakter</strong> og <strong>Slettet</strong>."
+    ]
+  },
+  "customFields": {
+    "title": "Legg til egne felt",
+    "text": [
+      "Egne felt holder det den standard posten ikke har, for eksempel et medlemsnummer eller en kontraktsdato. Åpne <strong>Felt</strong> øverst under <strong>Personer</strong>, <strong>Virksomheter</strong> eller <strong>Lokasjoner</strong>. Bare eiere og administratorer i teamet kan legge til eller endre dem."
+    ],
+    "steps": [
+      "Trykk <strong>Legg til felt</strong>, gi det et <strong>Navn</strong> og velg en <strong>Type</strong>, for eksempel <strong>Tekst</strong>, <strong>Tall</strong>, <strong>Dato</strong>, <strong>Ja / nei</strong>, <strong>Valg fra en liste</strong> eller <strong>Lenke til en post</strong>.",
+      "For en liste med valg legger du dem til med <strong>Legg til valg</strong>. Slå på <strong>Kan inneholde mer enn én verdi</strong> hvis én post kan trenge flere.",
+      "Legg til <strong>Hjelpetekst</strong> for å forklare feltet til den som fyller det ut, og trykk deretter <strong>Lagre</strong>."
+    ],
+    "after": [
+      "Et felts type kan ikke endres etter at det er opprettet, og eksisterende valg kan ikke fjernes. <strong>Arkiver</strong> skjuler et felt; verdiene ligger fortsatt i CRM-ets historikk. Noen felt styres av CRM-et og er skrivebeskyttet."
+    ]
+  },
+  "crmStages": {
+    "title": "Endre livssyklustrinnene på poster",
+    "text": [
+      "Trinnene på en persons post er CRM-ets egne. De er atskilt fra salgstrinnene som brukes av Innboks og Utboks, beskrevet i <clients>veiledningen for Clients</clients>."
+    ],
+    "steps": [
+      "Åpne valget <strong>Livssyklustrinn</strong> på en post og velg <strong>Rediger disse livssyklustrinnene</strong>, hvis det tilbys.",
+      "Gi et trinn nytt navn, velg ikon og farge, fjern det, eller trykk <strong>Legg til trinn</strong>. Det kan være opptil 30.",
+      "Endringene dine lagres etter hvert som du gjør dem. Fjernede trinn blir værende på historiske poster."
+    ]
+  },
+  "mergeUnlinked": {
+    "title": "Slå sammen en kontakt som ikke er i CRM-et ennå",
+    "text": [
+      "Når noen har skrevet fra en ny adresse eller et nytt nummer, kan du koble kontakten til den du allerede har, før eller uten at du oppretter en post."
+    ],
+    "steps": [
+      "Åpne <strong>Ikke i CRM-et ennå</strong> og trykk <strong>Koble</strong> for å åpne kontakten. Der kan du også <strong>Koble til en person</strong> eller <strong>Opprett en person</strong>.",
+      "Under <strong>E-poster og numre</strong> trykker du <strong>Slå sammen med…</strong> og søker etter navn, adresse eller nummer for kontakten som er samme person.",
+      "Velg <strong>Behold denne kontakten</strong> eller <strong>Behold denne posten</strong>. Huk av for <strong>Slå også sammen postene i DeepCRM</strong> hvis begge har en post du vil slå sammen, og trykk deretter <strong>Slå sammen</strong>."
+    ],
+    "after": [
+      "<strong>Opphev sammenslåing</strong> angrer en sammenslåing. Kontaktens historikk viser hva som ble slått sammen. Bare en leder for hver kanal kontaktene kom inn gjennom, kan slå dem sammen.",
+      "For å skille ut én adresse eller ett nummer, åpne menyen for den og velg <strong>Flytt til en ny kontakt</strong>."
+    ]
+  },
+  "directories": {
+    "title": "Bla i andre posttyper",
+    "text": [
+      "CRM-et ditt kan ha andre typer poster enn personer, virksomheter og lokasjoner. Hvilke typer som finnes, avhenger av teamets CRM."
+    ],
+    "steps": [
+      "Åpne en post, gå til <strong>Detaljer</strong> og trykk <strong>Åpne postkatalog</strong>. Administratorer kan også åpne <strong>Felt</strong>, deretter <strong>Egne data</strong> og <strong>Posttyper</strong>, og velge en type.",
+      "Bruk <strong>Søk i poster</strong> for å finne en, eller <strong>Opprett post</strong> for å legge til en.",
+      "Under <strong>Vis poster</strong> bytter du mellom <strong>Aktiv</strong> og <strong>Slettet</strong>."
+    ]
   }
 }

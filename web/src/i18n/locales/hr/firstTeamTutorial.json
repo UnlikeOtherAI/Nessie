@@ -1,0 +1,79 @@
+{
+  "goal": {
+    "title": "Što ćete učiniti",
+    "text": [
+      "Postavit ćete tim izmišljenog studija dizajna, Juniper Studio. Na kraju vaš tim ima vlastiti naziv i sliku, dva kolege su pozvana, jedan od njih je administrator, a vaš profil prikazuje vašu fotografiju i ime kojim vas agenti oslovljavaju."
+    ],
+    "items": [
+      "Račun Nessie Cloud koji je vlasnik organizacije, primjerice onaj s kojim ste se upravo registrirali. Pogledajte <signUp>Počnite s Nessie Cloudom</signUp>.",
+      "Adrese e-pošte dvaju kolega.",
+      "Kvadratna slika za tim i vaša fotografija, kao datoteke PNG ili JPEG. Slika tima mora biti 1 MB ili manja."
+    ]
+  },
+  "name": {
+    "title": "1. Imenujte tim",
+    "text": [
+      "Vaš naziv i slika kolegama govore u koji su tim ušli. Samo vlasnici i administratori organizacije mogu ih mijenjati."
+    ],
+    "steps": [
+      "U lijevoj traci odaberite <strong>Administracija</strong>, zatim <strong>Osobe</strong>. Pod <strong>Osobe i organizacija</strong> odaberite <strong>Timove</strong> i pritisnite svoj tim. Otvara se kartica <strong>Općenito</strong>.",
+      "U <strong>Naziv tima</strong> upišite <strong>Juniper Studio</strong> i pritisnite Enter. Stranica kaže <strong>Spremljeno</strong>.",
+      "Pod <strong>Avatar tima</strong> pritisnite <strong>Prenesi sliku</strong> i odaberite sliku svog tima. Nova slika se pojavljuje pokraj gumba."
+    ],
+    "after": [
+      "Preklopnik tima sada prikazuje Juniper Studio i njegovu sliku."
+    ]
+  },
+  "invite": {
+    "title": "2. Pozovite dva kolege",
+    "text": [
+      "Prije nego što koga pozovete, postavite što novi članovi mogu otvarati. Članovi uvijek mogu koristiti Dokumente i Kanale."
+    ],
+    "steps": [
+      "Odaberite <strong>Administracija</strong>, zatim <strong>Osobe</strong>. Na kartici <strong>Članovi</strong> otvorite <strong>Zadane postavke odjeljaka tima</strong> i postavite <strong>Dev</strong> na <strong>Odbij</strong>, jer nitko u studiju ne piše softver. Ostale odjeljke ostavite kako jesu.",
+      "Pritisnite <strong>Pozovi ljude</strong> i odaberite <strong>Pozovi e-poštom</strong>. Upišite <strong>sam@example.com</strong> pod <strong>E-pošta</strong>, koristeći stvarnu adresu svog kolege, zatim upišite <strong>Sam</strong> u <strong>Ime (neobavezno)</strong> i pritisnite <strong>Pošalji pozivnicu</strong>. Poruka kaže <strong>Pozivnica je poslana</strong>.",
+      "Pozovite drugog kolegu na isti način, s njegovom adresom i imenom <strong>Priya</strong>.",
+      "Otvorite karticu <strong>Čekajuće pozivnice</strong>. Obje pozivnice su navedene dok ih kolege ne prihvate e-poštom."
+    ]
+  },
+  "admin": {
+    "title": "3. Jednog kolegu postavite za administratora",
+    "text": [
+      "Ljudi koje pozovete postaju članovi. Sam će vam pomoći voditi tim, pa Sam postaje administrator. Učinite to kad Sam prihvati pozivnicu."
+    ],
+    "steps": [
+      "Na kartici <strong>Članovi</strong> pritisnite Sam.",
+      "Pod <strong>Uloga</strong> odaberite <strong>Administracija</strong>. Promjena se sprema čim je odaberete."
+    ],
+    "after": [
+      "Samov redak na <strong>Članovi</strong> sada prikazuje <strong>Administracija</strong>. Priya ostaje <strong>Član</strong>."
+    ]
+  },
+  "profile": {
+    "title": "4. Postavite svoj profil",
+    "steps": [
+      "Otvorite izbornik svog računa i odaberite <strong>Vaše postavke</strong>, zatim <strong>Profil</strong> ako nije već otvoren.",
+      "Ispod svoje fotografije pritisnite <strong>Zamijeni fotografiju</strong> (piše <strong>Prenesi fotografiju</strong> ako je nema), odaberite datoteku, postavite je i pritisnite <strong>Spremi fotografiju</strong>. Pojavljuje se vaša nova fotografija.",
+      "Pod <strong>Kako izgledate</strong> upišite što vas agenti trebaju oslovljavati u <strong>Ime ili oblik obraćanja</strong>, primjerice <strong>Alex</strong>, i pritisnite <strong>Spremi</strong>. Stranica kaže <strong>Spremljeno.</strong>"
+    ]
+  },
+  "check": {
+    "title": "Provjerite da je uspjelo",
+    "text": [
+      "Preklopnik tima prikazuje <strong>Juniper Studio</strong> s vašom fotografijom. <strong>Administracija</strong> → <strong>Osobe</strong> navodi vas, a Sama i Priyu navodi kad prihvate."
+    ],
+    "items": [
+      "Pozivnica nije poslana jer Nessie traži plaćanje ili kaže da su sva mjesta zauzeta: pogledajte <seats>Mjesta i pozivnice</seats>.",
+      "Pozivnica prikazuje <strong>Čeka odobrenje administratora organizacije.</strong>: vaš pružatelj prijave mora je prvo odobriti. Pogledajte <approval>Pozivnice koje čekaju odobrenje</approval>."
+    ]
+  },
+  "next": {
+    "title": "Što dalje",
+    "items": [
+      "<firstChannel>Pokrenite kanal, razgovarajte, odgovorite u niti i nazovite</firstChannel>.",
+      "<roles>Odaberite pravu razinu pristupa</roles> objašnjava svaku ulogu i postavku odjeljka.",
+      "<teams>Timovi i vaša organizacija</teams> obuhvaća naziv organizacije, logotip, boje i više timova.",
+      "<yourSettings>Vaše postavke</yourSettings> obuhvaćaju obavijesti, izgled i povezane račune."
+    ]
+  }
+}

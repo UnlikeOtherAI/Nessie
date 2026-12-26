@@ -1,0 +1,110 @@
+{
+  "purpose": {
+    "title": "Do czego to służy",
+    "text": [
+      "Rozpocznij połączenie wideo z rozmowy, a Nessie zadzwoni do osób w niej. Samo połączenie działa w usłudze spotkań, której używa twój zespół: Google Meet, Jitsi albo Microsoft Teams."
+    ]
+  },
+  "where": {
+    "title": "Gdzie to znaleźć",
+    "text": [
+      "Otwórz kanał albo wiadomość bezpośrednią i naciśnij <strong>Rozpocznij połączenie</strong> w nagłówku. Gdy połączenie trwa, ten sam przycisk brzmi <strong>Dołącz do połączenia</strong>. Możesz też poprosić swojego Osobistego asystenta, by rozpoczął połączenie."
+    ]
+  },
+  "before": {
+    "title": "Zanim zaczniesz",
+    "items": [
+      "Musisz być członkiem rozmowy, a w rozmowie musi być co najmniej jedna inna osoba. Notatka do samego siebie nie ma przycisku połączenia.",
+      "W rozmowie z agentem przycisk brzmi <strong>Call your assistant</strong>, a to połączenie głosowe z agentem. Zobacz <voice>połączenia głosowe</voice>.",
+      "Twój zespół potrzebuje usługi połączeń, a niektóre usługi wymagają podłączenia twojego konta. Zobacz sekcje poniżej."
+    ]
+  },
+  "start": {
+    "title": "Rozpocznij połączenie",
+    "steps": [
+      "Otwórz rozmowę i naciśnij <strong>Rozpocznij połączenie</strong>.",
+      "Okno <strong>Połączenie rozpoczęte</strong> pokazuje używaną usługę, a <strong>Waiting for responses</strong> pojawia się, gdy trwa dzwonienie do pozostałych.",
+      "Naciśnij <strong>Dołącz do połączenia</strong>, aby otworzyć spotkanie. <strong>Kopiuj link</strong> kopiuje jego adres."
+    ],
+    "items": [
+      "<strong>Odpowiedzi</strong> pokazuje każdą osobę jako <strong>Waiting for response</strong>, <strong>Zaakceptowano</strong>, <strong>Odrzucone</strong>, <strong>Nieodebrane</strong> albo <strong>Anulowany</strong>.",
+      "<strong>Cancel call</strong> przerywa dzwonienie, zanim ktokolwiek dołączy. <strong>Zakończ połączenie</strong> kończy połączenie, które trwa.",
+      "Kanał ma jedno połączenie naraz. Jeśli jakieś już trwa, <strong>Call already in progress</strong> oferuje <strong>Join existing call</strong>."
+    ]
+  },
+  "answer": {
+    "title": "Odbierz albo odrzuć połączenie",
+    "text": [
+      "Dzwoni się do wszystkich pozostałych w rozmowie. Okno <strong>Połączenie przychodzące</strong> pojawia się na każdym ekranie Nessie, który mają otwarty, z dzwonkiem, a ich telefon albo przeglądarka może pokazać alert."
+    ],
+    "steps": [
+      "Przeczytaj, kto rozpoczął połączenie i w jakim kanale.",
+      "Naciśnij <strong>Przyjmij</strong>, aby otworzyć spotkanie, albo <strong>Odrzuć</strong>, aby powiedzieć, że nie dołączysz."
+    ],
+    "after": [
+      "Dzwonek milczy w trybie skupienia i w godzinach ciszy. Jeśli połączenie jest już otwarte, okno to mówi, a ty nadal możesz dołączyć z linku."
+    ]
+  },
+  "missed": {
+    "title": "Znajdź nieodebrane połączenie",
+    "text": [
+      "Połączenie dzwoni przez 45 sekund, chyba że twoja instalacja jest ustawiona inaczej. Jeśli nikt nie odbierze w tym czasie, połączenie zostaje oznaczone jako nieodebrane: w kanale pojawia się wiadomość <strong>Missed call</strong>, a osoby, które nie odpowiedziały, dostają alert. Link pozostaje dostępny, dopóki spotkanie trwa."
+    ]
+  },
+  "provider": {
+    "title": "Wybierz usługę połączeń",
+    "text": [
+      "Usługę dla każdego zespołu wybiera właściciel albo administrator organizacji. Nowy zespół zaczyna od Google Meet, więc dopóki ktoś tego nie zmieni, osoba rozpoczynająca połączenie potrzebuje podłączonego konta Google."
+    ],
+    "steps": [
+      "Otwórz <strong>Administracja</strong>, potem <strong>Zespoły</strong> i wybierz zespół.",
+      "W sekcji <strong>Ogólne</strong> znajdź <strong>Połączenia</strong>.",
+      "Wybierz usługę. Nowe połączenia w tym zespole będą z niej korzystać."
+    ],
+    "after": [
+      "Jitsi nie wymaga konta. Google Meet i Microsoft Teams są oferowane tylko wtedy, gdy twoja instalacja Nessie została dla nich skonfigurowana."
+    ]
+  },
+  "connect": {
+    "title": "Połącz Google albo Microsoft",
+    "text": [
+      "Gdy twój zespół używa Google Meet albo Microsoft Teams, osoba rozpoczynająca połączenie potrzebuje podłączonego własnego konta, bo spotkanie jest tworzone na tym koncie. Osoby tylko zaproszone potrzebują samego linku."
+    ],
+    "items": [
+      "<strong>Google Meet.</strong> Jeśli Nessie o to poprosi, naciśnij <strong>Połącz Google</strong> i zezwól mu na tworzenie linków Google Meet. Zobacz <accounts>połączone konta</accounts>.",
+      "<strong>Microsoft Teams.</strong> Naciśnij <strong>Połącz Microsoft</strong>. Spotkania Teams wymagają konta służbowego lub szkolnego. Każde spotkanie jest rezerwowane na godzinę i można do niego dołączyć także po tym czasie.",
+      "Jeśli połączyłeś więcej niż jedno konto Microsoft, rozłącz to, którego nie chcesz używać."
+    ]
+  },
+  "meetings": {
+    "title": "Czytaj kartę spotkania",
+    "text": [
+      "Spotkanie, które agent publikuje w rozmowie, pojawia się jako karta oznaczona <strong>Online</strong> albo <strong>In person</strong>. Liczy odpowiedzi jako <strong>Zaakceptowano</strong>, <strong>Odrzucone</strong>, <strong>Maybe</strong> i <strong>Not answered</strong>. Aby samemu umówić spotkanie, użyj <calendar>kalendarza zespołu</calendar>."
+    ]
+  },
+  "words": {
+    "title": "Znaczenie słów",
+    "terms": [
+      {
+        "term": "Połączenie",
+        "meaning": "Spotkanie wideo na żywo, rozpoczęte z rozmowy."
+      },
+      {
+        "term": "Usługa połączeń",
+        "meaning": "Google Meet, Jitsi albo Microsoft Teams, gdzie odbywa się spotkanie."
+      },
+      {
+        "term": "Dzwonienie",
+        "meaning": "Krótki czas, w którym pozostałe osoby są proszone o przyjęcie albo odrzucenie."
+      }
+    ]
+  },
+  "good": {
+    "title": "Warto wiedzieć",
+    "items": [
+      "Nessie tworzy link i prowadzi dzwonienie. Spotkanie otwiera się w usłudze połączeń, więc Nessie nie przenosi ani nie nagrywa jego dźwięku czy obrazu. Nagrywanie, jeśli jest, to funkcja tej usługi.",
+      "Nessie zapisuje, kto został zaproszony na połączenie i jak odpowiedział.",
+      "Aby rozmawiać z agentem głosem, zobacz <voice>połączenia głosowe</voice>."
+    ]
+  }
+}

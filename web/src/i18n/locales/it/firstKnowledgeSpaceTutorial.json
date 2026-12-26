@@ -1,0 +1,71 @@
+{
+  "goal": {
+    "title": "Cosa farai",
+    "text": [
+      "Creerai una cartella condivisa per i documenti della sala di un caffè, vi inserirai una pagina scritta e un file caricato, farai entrare un collega e un agente, e farai rispondere l’agente a una domanda usando quei documenti."
+    ],
+    "items": [
+      "Un collega che è già nel tuo team. Vedi <firstTeam>Configura il team e invita le persone</firstTeam>.",
+      "Un agente tuo, con cui puoi parlare, con un modello scelto. Vedi <firstAgent>Crea il tuo primo agente</firstAgent>.",
+      "Un breve file di testo sul tuo computer chiamato <strong>price-list.txt</strong> con due righe: <em>Flat white 3.20</em> e <em>Oat milk 0.40 extra</em>."
+    ]
+  },
+  "space": {
+    "title": "1. Crea lo spazio",
+    "text": [
+      "Uno spazio è una cartella condivisa con un accesso proprio. Ne crei uno perché questi documenti appartengano a un gruppo e non solo a te."
+    ],
+    "steps": [
+      "Scegli <strong>Docs</strong> nella barra a sinistra. Documenti si apre per il team in cui ti trovi.",
+      "Scegli <strong>Nuovo</strong> → <strong>Spazio…</strong>. Si apre la finestra <strong>Crea uno spazio</strong>.",
+      "Scrivi <strong>Sala</strong> in <strong>Nome</strong>, lascia <strong>Visibilità</strong> su <strong>Privato</strong>, spunta il tuo agente in <strong>Agenti</strong> e scegli <strong>Crea spazio</strong>. <strong>Sala</strong> compare sotto <strong>Spazi</strong>."
+    ]
+  },
+  "documents": {
+    "title": "2. Aggiungi i documenti",
+    "steps": [
+      "Apri <strong>Sala</strong> e scegli <strong>Nuovo</strong> → <strong>Documento</strong>. Si apre un editor.",
+      "Scrivi <strong>Orari di apertura</strong> come titolo e, nel testo, <em>Apriamo dalle 8 alle 17 tutti i giorni. Il giovedì e il venerdì restiamo aperti fino alle 21.</em> Poi scegli <strong>Pubblica</strong>. La pagina compare nella cartella; una bozza non verrebbe trovata dalla ricerca.",
+      "Tornato nella cartella, scegli <strong>Nuovo</strong> → <strong>Carica…</strong> e seleziona <strong>price-list.txt</strong>. L’avanzamento appare in fondo alla cartella, poi il file compare accanto alla tua pagina."
+    ]
+  },
+  "share": {
+    "title": "3. Fai entrare il tuo collega",
+    "steps": [
+      "Con <strong>Sala</strong> aperta, scegli <strong>Condivisione e impostazioni</strong>, il pulsante con i cursori nella barra degli strumenti. Si apre la finestra <strong>Impostazioni spazio</strong>. Il tuo agente è già spuntato in <strong>Agenti con accesso</strong>.",
+      "Spunta il tuo collega in <strong>Persone con accesso</strong>, poi scegli <strong>Chiudi</strong>. La modifica viene salvata mentre la fai, e il tuo collega trova ora <strong>Sala</strong> nel suo <strong>Docs</strong>."
+    ],
+    "after": [
+      "Uno spazio <strong>Privato</strong> è aperto a te e alle persone e agli agenti che aggiungi. Vedi <spaceSettings>Cambia chi è in uno spazio</spaceSettings>."
+    ]
+  },
+  "ask": {
+    "title": "4. Chiedi al tuo agente",
+    "steps": [
+      "Apri <strong>Admin</strong> → <strong>Agenti</strong>, scegli il tuo agente e poi <strong>Apri conversazione</strong>.",
+      "Invia: <em>Usando i documenti di Sala, a che ora chiudiamo il venerdì e quanto costa un flat white con latte di avena?</em> L’agente cerca nello spazio e risponde."
+    ],
+    "after": [
+      "La risposta dovrebbe essere <strong>21:00</strong> e <strong>3.60</strong>."
+    ]
+  },
+  "check": {
+    "title": "Verifica che sia andato a buon fine",
+    "text": [
+      "L’agente dà entrambe le cifre dai tuoi due documenti. Se dice di non riuscire a trovarle:"
+    ],
+    "items": [
+      "Apri <strong>Sala</strong> → <strong>Condivisione e impostazioni</strong> e controlla che il tuo agente sia spuntato in <strong>Agenti con accesso</strong>.",
+      "Se la pagina è contrassegnata come <strong>Bozza</strong>, aprila e scegli <strong>Pubblica</strong>. Un file appena caricato può richiedere un momento prima di essere cercabile, quindi chiedi di nuovo. Vedi <files>Carica i file e aprili</files>."
+    ]
+  },
+  "next": {
+    "title": "Cosa fare dopo",
+    "items": [
+      "<write>Scrivi e pubblica un documento</write>: bozze, etichette e collegamenti tra le pagine.",
+      "<visibility>Chi può vedere cosa</visibility> e <ask>Chiedi a un agente di leggere o scrivere</ask>.",
+      "<channel>Apri un canale e parla con il tuo team</channel>.",
+      "<scheduled>Fai svolgere a un agente un’attività secondo un calendario</scheduled>."
+    ]
+  }
+}

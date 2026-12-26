@@ -1,0 +1,202 @@
+{
+  "intro": "Šiame puslapyje matote, kaip žmonės ir programos patenka į jūsų Nessie, saugote slaptus raktus, nutraukiate sesiją, kurios neatpažįstate, ir tikrinate, kas atlikta komandoje.",
+  "where": {
+    "title": "Kur tai rasti",
+    "items": [
+      "Atidarykite <strong>Administravimas</strong> → <strong>Sauga</strong>.",
+      "Savo raktams, programoms ir sesijoms atidarykite paskyros meniu → <strong>Jūsų nustatymai</strong> → <strong>Sauga</strong>."
+    ],
+    "after": [
+      "Visi mato <strong>Prieigos raktai</strong>, <strong>Nessie MCP</strong> ir <strong>Aktyvios sesijos</strong>. <strong>Vieningas prisijungimas</strong>, <strong>Veiksmų žurnalas</strong> ir <strong>Dokumentų bendrinimas</strong> skirti žmonėms, kurie tvarko organizaciją."
+    ]
+  },
+  "signIn": {
+    "title": "Kaip veikia prisijungimas",
+    "text": [
+      "Kai jūsų Nessie žmones prijungia per UnlikeOtherAI, ši paslauga tvarko jūsų slaptažodį ir dviejų žingsnių patvirtinimą, o juos keičiate ten. Diegimas be jos turi savo paskyras, o slaptažodžius saugo Nessie.",
+      "Nessie gali paprašyti kodo iš jūsų autentifikatoriaus, kai rodote įrašytą raktą. Žr. <showKey>Rodyti arba kopijuoti raktą</showKey>. Jei negalite prisijungti, žr. <problems>Prisijungimo problemos</problems>."
+    ]
+  },
+  "sso": {
+    "title": "Patikrinkite vieningą prisijungimą",
+    "text": [
+      "Savininkai ir administratoriai gali matyti, ar jų organizacija prijungia žmones per savo tapatybės teikėją. Ryšys nustatomas ir keičiamas UnlikeOtherAI, o ne Nessie."
+    ],
+    "steps": [
+      "Atidarykite <strong>Administravimas</strong> → <strong>Sauga</strong> → <strong>Vieningas prisijungimas</strong>.",
+      "Skiltyje <strong>Tapatybės teikėjai</strong> perskaitykite kiekvieno ryšio būseną, o skiltyje <strong>Privalomas prisijungimas</strong> – taisyklę.",
+      "Norėdami ką nors pakeisti, organizacijos UnlikeOtherAI savininkas paspaudžia <strong>Tvarkyti UnlikeOtherAI</strong>."
+    ],
+    "after": [
+      "Privalomas prisijungimas yra viena iš trijų taisyklių: žmonės dar gali naudoti kitus leidžiamus būdus; žmonės, turintys patvirtintą organizacijos el. pašto domeną, turi naudoti vieningą prisijungimą; arba vieningą prisijungimą turi naudoti visi organizacijos nariai. Diegimas, kuris nenaudoja UnlikeOtherAI, neturi organizacijos vieningo prisijungimo."
+    ]
+  },
+  "sessions": {
+    "title": "Atjunkite įrenginį",
+    "steps": [
+      "Atidarykite <strong>Sauga</strong> ir pasirinkite <strong>Aktyvios sesijos</strong>. Čia išvardyti įrenginiai, prisijungę prie jūsų paskyros, ir kada kiekvienas paskutinį kartą buvo aktyvus.",
+      "Raskite įrenginį, kurio nenaudojate ar neatpažįstate, ir paspauskite <strong>Atsijungti</strong>.",
+      "Patvirtinkite <strong>Atjungti šį įrenginį?</strong> Tas įrenginys iš karto atjungiamas."
+    ],
+    "after": [
+      "Įrenginys, kuriuo naudojatės, pažymėtas <strong>Šis įrenginys</strong>. Norėdami atsijungti nuo jo, naudokite <strong>Atsijungti</strong> paskyros meniu."
+    ]
+  },
+  "password": {
+    "title": "Pakeiskite slaptažodį",
+    "text": [
+      "Tai taikoma diegimams, kurie turi savo paskyras. Jei jūsų paskyra prisijungia per tapatybės teikėją, slaptažodį keiskite per tą teikėją."
+    ],
+    "steps": [
+      "Atidarykite <strong>Sauga</strong> → <strong>Aktyvios sesijos</strong> ir raskite <strong>Slaptažodis</strong>.",
+      "Įveskite savo <strong>Dabartinis slaptažodis</strong>, tada <strong>Naujas slaptažodis</strong>, bent iš 8 simbolių, ir dar kartą skiltyje <strong>Patvirtinkite naują slaptažodį</strong>.",
+      "Paspauskite <strong>Keisti slaptažodį</strong>."
+    ]
+  },
+  "keys": {
+    "title": "Pridėkite raktą",
+    "text": [
+      "Prieigos raktas – tai įrašyta paslaptis, pavyzdžiui, paslaugos prieigos žetonas, kurį agentai gali naudoti, nereikalaudami, kad jį įklijuotumėte į pokalbį."
+    ],
+    "steps": [
+      "Atidarykite <strong>Sauga</strong> → <strong>Prieigos raktai</strong> ir paspauskite <strong>Pridėti raktą</strong>.",
+      "Įveskite <strong>Slapto rakto pavadinimas</strong> – paslapties pavadinimą: didžiąsias raides, skaičius ir pabraukimus, pradedant raide. Tada įveskite jo <strong>Reikšmė</strong>.",
+      "Jei padeda, pridėkite <strong>Vartotojo vardas</strong>, <strong>Interneto adresas</strong> ir <strong>Pastaba</strong>.",
+      "Skiltyje <strong>Prieinama</strong> pasirinkite <strong>Tik man</strong>, <strong>Projektas</strong>, <strong>Ši komanda</strong> arba <strong>Visa organizacija</strong>.",
+      "Paspauskite <strong>Įrašyti paslaptį</strong>."
+    ],
+    "after": [
+      "Raktą projektui, komandai ar organizacijai įrašyti gali tik organizacijos savininkas ar administratorius. Kito asmens raktas įrašomas kaip jo paties.",
+      "Norėdami rodyti, kopijuoti ar redaguoti raktą, žr. <showKey>Rodyti arba kopijuoti raktą</showKey> ir <editKey>Redaguoti raktą</editKey>."
+    ]
+  },
+  "precedence": {
+    "title": "Žinokite, koks raktas naudojamas",
+    "text": [
+      "Tas pats slapto rakto pavadinimas gali būti įrašytas keliais lygiais. Tvarka: organizacija, komanda, projektas, tada jūsų pačių. Laimi konkretesnis.",
+      "Kad to būtų išvengta, savininkas ar administratorius įrašydamas bendrą raktą įjungia <strong>Neleisti perrašyti</strong>. Tada platesnis raktas lieka galioti, o po juo naujo rakto tuo pačiu pavadinimu pridėti negalima."
+    ],
+    "items": [
+      "<strong>Iš kur ateina</strong> rodo <strong>Veikiantis</strong> raktui, kuris naudojamas, ir <strong>Užrakintas</strong> raktui, kuris neleidžia perrašyti.",
+      "Išblukęs raktas nėra naudojamas. Stulpelyje nurodoma, kas jį perrašo ar užrakina."
+    ]
+  },
+  "revoke": {
+    "title": "Panaikinkite raktą",
+    "steps": [
+      "Raskite raktą skiltyje <strong>Prieigos raktai</strong> ir paspauskite <strong>Panaikinti</strong>.",
+      "Patvirtinkite <strong>Panaikinti šį raktą?</strong> paspausdami <strong>Panaikinti paslaptį</strong>. Raktas nustoja veikti visur, kur buvo naudojamas."
+    ],
+    "after": [
+      "Savo raktus galite panaikinti. Organizacijos savininkai ir administratoriai gali panaikinti bendrus raktus. Įjunkite <strong>Rodyti panaikintus</strong>, kad matytumėte panaikintus ir pasibaigusius raktus."
+    ]
+  },
+  "programs": {
+    "title": "Tvarkykite programas, prisijungusias kaip jūs",
+    "text": [
+      "Programa, pavyzdžiui, ChatGPT, Claude ar kodavimo agentas, gali prisijungti kaip jūs per Nessie MCP. Ji veikia su jūsų prieiga. Žr. <connect>Prijunkite savo agentą prie Nessie</connect>."
+    ],
+    "steps": [
+      "Atidarykite <strong>Sauga</strong> → <strong>Nessie MCP</strong>.",
+      "Perskaitykite <strong>Programos, prisijungusios jūsų vardu</strong>: kiekvieną programą, ar ji <strong>Aktyvi</strong>, <strong>Pasibaigęs</strong> ar <strong>Panaikinta</strong>, ir kada ji pasibaigs.",
+      "Paspauskite programą, kad pamatytumėte, ką ji gali daryti, kurias komandas ir pašto dėžutes ji gali pasiekti ir kada ji buvo paskutinį kartą naudota.",
+      "Norėdami nutraukti jos prieigą, paspauskite <strong>Panaikinti</strong>."
+    ],
+    "after": [
+      "Prieiga galioja iki nurodytos datos arba kol ji panaikinama, arba kol 90 dienų nenaudojama.",
+      "Norėdami susieti komandinės eilutės agentą, paspauskite <strong>Susieti agentą</strong>, įveskite įrankio parodytą <strong>Susiejimo kodą</strong>, perskaitykite, ką jis galės daryti, ir paspauskite <strong>Leisti</strong>. Leiskite tik tada, jei ką tik patys paleidote tą įrankį."
+    ]
+  },
+  "codingSessions": {
+    "title": "Leisti programai pradėti kodavimo sesijas",
+    "text": [
+      "Tai siūloma jūsų pačių aktyviai programai, kuri turi leidimą <strong>Valdyti kodavimo darbą</strong>."
+    ],
+    "steps": [
+      "Atidarykite programą iš <strong>Programos, prisijungusios jūsų vardu</strong>.",
+      "Skiltyje <strong>Pradėti kodavimo sesijas</strong> pasirinkite <strong>T3 aplinką</strong> ir <strong>Nessie agentą</strong>.",
+      "Paspauskite <strong>Leisti pradžias</strong>. Vėliau atšaukti galite paspaudę <strong>Panaikinti</strong> toje skiltyje."
+    ]
+  },
+  "organisationPrograms": {
+    "title": "Valdyti organizacijos susietas programas",
+    "text": [
+      "Organizacijos administratoriai mato <strong>Organizacijos susietus agentus</strong> Administravimo skirtuke <strong>Nessie MCP</strong>. Kiekvienas įrašas nurodo, kieno vardu <strong>Veikia kaip</strong>, ir jį galima panaikinti.",
+      "Išjungus <strong>Leisti agentų susiejimą</strong>, nebepatvirtinamos naujos programos. Jau susietos programos taip pat negali veikti organizacijos komandose, kol ši parinktis išjungta."
+    ]
+  },
+  "audit": {
+    "title": "Ieškoti veiksmų žurnale",
+    "text": [
+      "Savininkai ir administratoriai mato, kas ką darė. Žurnale rodoma komanda, su kuria dirbate, ir įrašai apie visą organizaciją. Norėdami pamatyti kitą komandą, persijunkite į ją."
+    ],
+    "steps": [
+      "Atidarykite <strong>Administravimas</strong> → <strong>Sauga</strong> → <strong>Veiksmų žurnalas</strong>.",
+      "Susiaurinkite su <strong>Kas</strong>, <strong>Kas</strong>, <strong>Kur</strong>, <strong>Nuo</strong> ir <strong>Kam</strong>, ir pasirinkite <strong>Visi</strong>, <strong>Pavyko</strong>, <strong>Atmesta</strong> arba <strong>Nepavyko</strong>.",
+      "Paspauskite įrašą, kad jį atidarytumėte. <strong>Išvalyti filtrus</strong> parodo viską iš naujo."
+    ],
+    "after": [
+      "<strong>Kas</strong> rodo iki 100 aktyviausių asmenų ir programų."
+    ]
+  },
+  "entry": {
+    "title": "Skaityti veiksmų žurnalo įrašą",
+    "items": [
+      "<strong>Kas įvyko</strong>: kada, kas, ką, rezultatas ir priežastis, bei susijęs įrašas, komanda, projektas ar pokalbis.",
+      "<strong>Išsami informacija</strong>: viskas kita, įrašyta su veiksmu.",
+      "<strong>Įrašas</strong>: veiksmo kodas, veikėjas, užklausa, IP adresas, naršyklė ar programa ir įrašo numeris.",
+      "<strong>Susiję</strong>: kiti to paties asmens įrašai arba įrašai dėl to paties veiksmo."
+    ]
+  },
+  "verify": {
+    "title": "Patikrinti ir eksportuoti veiksmų žurnalą",
+    "steps": [
+      "Paspauskite <strong>Tikrinti vientisumą</strong>. Tikrinamas kiekvienas organizacijos įrašas, palyginus su ankstesniu.",
+      "Perskaitykite rezultatą. Jame nurodoma, ar visi įrašai patikrinti, kiek senesnių įrašų sukurta prieš tikrinimą ir todėl negali būti patikrinta, arba kur pėdsakas nesutampa. Paspauskite <strong>Atidaryti tą įrašą</strong>, kad jį pamatytumėte.",
+      "Norėdami nusikopijuoti, nustatykite filtrus ir paspauskite <strong>Eksportuoti</strong>. Gausite CSV failą su kiekvienu atitinkančiu įrašu arba visais, jei filtras nenustatytas."
+    ],
+    "after": [
+      "Nesutampantis pėdsakas reiškia, kad įrašas buvo pakeistas, pašalintas, pridėtas arba perkeltas. Kiekvienas eksportas pats įrašomas į žurnalą."
+    ]
+  },
+  "sharing": {
+    "title": "Valdyti dokumentų dalijimąsi nuoroda",
+    "text": [
+      "Nuoroda leidžia kam nors atidaryti dokumentą neprisijungus. Ji leidžiama, nebent ją išjungiate. Norėdami dalytis dokumentu, žr. <shareDocument>Dalytis dokumentu nuoroda</shareDocument>."
+    ],
+    "steps": [
+      "Atidarykite <strong>Administravimas</strong> → <strong>Sauga</strong> → <strong>Dokumentų dalijimasis</strong>.",
+      "Organizacijai nustatykite <strong>Leisti dalytis nuoroda</strong>. Komandos seka šią nuostatą, nebent pasirenka kitaip. Įjunkite <strong>Tas pats visoms komandoms</strong>, kad jos nebegalėtų rinktis.",
+      "Komandai, kurioje esate, nustatykite <strong>Leisti dalytis nuoroda</strong> toje komandoje.",
+      "Patikrinkite sąrašą to, kas bendrinama nuoroda. Paspauskite <strong>Nutraukti dalijimąsi</strong>, kad nuoroda būtų nutraukta visiems."
+    ],
+    "after": [
+      "Kol dalijimasis išjungtas, esamos nuorodos neatsidaro."
+    ]
+  },
+  "words": {
+    "title": "Ką reiškia žodžiai",
+    "terms": [
+      {
+        "term": "Sesija",
+        "meaning": "Vienas prisijungęs įrenginys arba naršyklė."
+      },
+      {
+        "term": "Prieigos raktas",
+        "meaning": "Išsaugota slaptoji informacija, kuria gali naudotis Nessie ir jos agentai."
+      },
+      {
+        "term": "Slaptasis raktas",
+        "meaning": "Prieigos rakto pavadinimas, pagal kurį nustatoma, kuris raktas turi pirmenybę."
+      },
+      {
+        "term": "Susieta programa",
+        "meaning": "Programa, kurią leidote veikti Nessie jūsų vardu."
+      },
+      {
+        "term": "Atmesta",
+        "meaning": "Veiksmų žurnale: kažkas buvo bandyta, bet neleista."
+      }
+    ]
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "goal": {
+    "title": "Què faràs",
+    "text": [
+      "Configuraràs l'equip d'un estudi de disseny inventat, Juniper Studio. Al final, el teu equip tindrà nom i imatge pròpia, s'hauran convidat dos companys, un d'ells serà administrador, i el teu perfil mostrarà la teva foto i el nom que els agents fan servir per dirigir-se a tu."
+    ],
+    "items": [
+      "Un compte de Nessie Cloud que sigui propietari de l'organització, com el que acabes de crear. Vegeu <signUp>Comença amb Nessie Cloud</signUp>.",
+      "Les adreces de correu de dos companys.",
+      "Una imatge quadrada per a l'equip i una foto teva, en fitxers PNG o JPEG. La imatge de l'equip ha de pesar 1 MB o menys."
+    ]
+  },
+  "name": {
+    "title": "1. Posa nom a l'equip",
+    "text": [
+      "El nom i la imatge diuen als companys a quin equip s'han unit. Només els propietaris i administradors de l'organització els poden canviar."
+    ],
+    "steps": [
+      "A la barra de l'esquerra, tria <strong>Admin</strong>, i després <strong>Persones</strong>. A <strong>Persones i organització</strong>, tria <strong>Equips</strong> i prem el teu equip. S'obre la pestanya <strong>General</strong>.",
+      "A <strong>Nom de l’equip</strong>, escriu <strong>Juniper Studio</strong> i prem Intro. La pàgina diu <strong>Desat</strong>.",
+      "Sota <strong>Avatar de l’equip</strong>, prem <strong>Puja una imatge</strong> i tria la imatge del teu equip. La imatge nova apareix al costat del botó."
+    ],
+    "after": [
+      "El selector d'equips ara mostra Juniper Studio i la seva imatge."
+    ]
+  },
+  "invite": {
+    "title": "2. Convida dos companys",
+    "text": [
+      "Abans de convidar ningú, decideix a què poden accedir els membres nous. Els membres sempre poden fer servir Documents i Canals."
+    ],
+    "steps": [
+      "Tria <strong>Admin</strong>, i després <strong>Persones</strong>. A la pestanya <strong>Membres</strong>, obre <strong>Valors per defecte de les seccions de l’equip</strong> i posa <strong>Dev</strong> en <strong>Denega</strong>, perquè ningú de l'estudi no escriu programari. Deixa la resta de seccions com estan.",
+      "Prem <strong>Convida persones</strong> i tria <strong>Convida per correu electrònic</strong>. Escriu <strong>sam@example.com</strong> a <strong>Correu electrònic</strong>, amb l'adreça real del teu company, després escriu <strong>Sam</strong> a <strong>Nom (opcional)</strong> i prem <strong>Envia la invitació</strong>. Un missatge diu <strong>Invitació enviada</strong>.",
+      "Convida el teu segon company de la mateixa manera, amb la seva adreça i el nom <strong>Priya</strong>.",
+      "Obre la pestanya <strong>Invitacions pendents</strong>. Les dues invitacions apareixen a la llista fins que els companys les acceptin pel correu."
+    ]
+  },
+  "admin": {
+    "title": "3. Fes un company administrador",
+    "text": [
+      "Les persones que convides s'uneixen com a membres. Sam t'ajudarà a dirigir l'equip, així que Sam es fa administrador. Fes-ho quan Sam hagi acceptat la invitació."
+    ],
+    "steps": [
+      "A la pestanya <strong>Membres</strong>, prem Sam.",
+      "Sota <strong>Rol</strong>, tria <strong>Admin</strong>. El canvi es desa en triar-lo."
+    ],
+    "after": [
+      "La fila de Sam a <strong>Membres</strong> ara mostra <strong>Admin</strong>. Priya es queda com a <strong>Membre</strong>."
+    ]
+  },
+  "profile": {
+    "title": "4. Configura el teu perfil",
+    "steps": [
+      "Obre el menú del teu compte i tria <strong>La teva configuració</strong>, i després <strong>Perfil</strong> si no està obert ja.",
+      "Sota la teva foto, prem <strong>Substitueix la foto</strong> (diu <strong>Puja la foto</strong> si no n'hi ha cap), tria el teu fitxer, posiciona'l i prem <strong>Desa la foto</strong>. La teva foto nova apareix.",
+      "Sota <strong>Com apareixes</strong>, escriu com han de dir-te els agents a <strong>Nom o forma de tractament</strong>, per exemple <strong>Alex</strong>, i prem <strong>Desa</strong>. La pàgina diu <strong>Desat.</strong>"
+    ]
+  },
+  "check": {
+    "title": "Comprova que ha funcionat",
+    "text": [
+      "El selector d'equips mostra <strong>Juniper Studio</strong> amb la teva imatge. <strong>Admin</strong> → <strong>Persones</strong> et mostra a tu, i mostra Sam i Priya quan hagin acceptat."
+    ],
+    "items": [
+      "No s'ha enviat una invitació perquè Nessie demana pagament o diu que totes les places estan en ús: vegeu <seats>Places i invitacions</seats>.",
+      "Una invitació mostra <strong>Esperant que un administrador de l’organització l’aprovi.</strong>: el teu proveïdor d'inici de sessió l'ha d'aprovar primer. Vegeu <approval>Invitacions pendents d'aprovació</approval>."
+    ]
+  },
+  "next": {
+    "title": "Què segueix",
+    "items": [
+      "<firstChannel>Obre un canal, parla, respon en un fil i truca</firstChannel>.",
+      "<roles>Tria el nivell d'accés adequat</roles> explica cada rol i la configuració de cada secció.",
+      "<teams>Equips i la teva organització</teams> cobreix el nom, el logotip, els colors de l'organització i més equips.",
+      "<yourSettings>La teva configuració</yourSettings> cobreix les notificacions, l'aparença i els comptes connectats."
+    ]
+  }
+}

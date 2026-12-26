@@ -1,0 +1,66 @@
+{
+  "goal": {
+    "title": "Kaj boste naredili",
+    "text": [
+      "Poslali boste eno e-pošto kratkemu seznamu stikov, preverili, kdo jo bo dobil, preden odide, in pogledali, kaj je bilo poslano. Primer je kavarna Juniper Café, ki trem stalnim gostom sporoča, da je ob ponedeljkih zaprta."
+    ],
+    "items": [
+      "Kanal e-pošte v izbrani ekipi, ki lahko pošilja. Da ga ustvarite, <share>delite e-poštni naslov s svojo ekipo</share> ali <email>ga povežite</email>.",
+      "Za ustvarjanje in pošiljanje serije morate upravljati ta kanal ali biti lastnik ali skrbnik organizacije.",
+      "Zapisi strank, nastavljeni za vašo ekipo, kar se zgodi samodejno. Glejte <crm>Kontakti in CRM</crm>, če stran pravi drugače.",
+      "Trije e-poštni naslovi, ki jih lahko odprete, da vidite, kako sporočilo prispe."
+    ]
+  },
+  "contacts": {
+    "title": "1. Dodajte stike na seznam",
+    "steps": [
+      "Odprite <strong>Clients</strong>, pritisnite <strong>+</strong> poleg <strong>Stiki</strong> in izberite <strong>Dodajte stike</strong>. Pod <strong>Kako</strong> izberite <strong>Prilepi besedilo</strong>.",
+      "V polje <strong>Besedilo z ljudmi</strong> vpišite tri vrstice, vsako z imenom in enim od vaših naslovov: <strong>Sam Hill</strong>, <strong>Priya Nair</strong> in <strong>Tom Reed</strong>. Pritisnite <strong>Najdi stike</strong>. Nessie pokaže ljudi, ki jih je prebral, s kljukico ob vsakem.",
+      "Pod <strong>Dodaj na seznam</strong> izberite <strong>Nov seznam…</strong> in pod <strong>Ime seznama</strong> vpišite <strong>Redni gostje kavarne</strong>. Pritisnite <strong>Dodaj 3 v Redni gostje kavarne</strong>, nato <strong>Opravljeno</strong>."
+    ],
+    "after": [
+      "Seznam se prikaže pod <strong>Stiki</strong>. Dodajanje ljudi nikomur ne pošlje sporočila."
+    ]
+  },
+  "write": {
+    "title": "2. Napišite sporočilo",
+    "text": [
+      "Zaprtje je nekaj, kar morajo ljudje vedeti, zato ta serija uporablja namen <strong>Storitev</strong>. Za ponudbe in novice uporabite <strong>Trženje</strong>; doseže samo ljudi, katerih soglasje za trženje je potrjeno."
+    ],
+    "steps": [
+      "Odprite <strong>Clients</strong> › <strong>Obveščanje</strong> › <strong>Serije</strong> in pritisnite <strong>Nova serija</strong>.",
+      "Pod <strong>Ime</strong> vpišite <strong>Zaprtje v ponedeljek</strong>, pod <strong>Pošlji iz</strong> izberite svoj kanal e-pošte, pod <strong>Za</strong> izberite <strong>Redni gostje kavarne</strong> in nastavite <strong>Namen</strong> na <strong>Storitev</strong>.",
+      "Pustite <strong>Predloga</strong> na <strong>Napišite svoje sporočilo</strong>. Vpišite <strong>Zaprti v ponedeljek</strong> kot <strong>Zadevo</strong> in v sporočilo vpišite <code>Hi {{first_name}}, Juniper Café is closed on Monday for repairs. We open again on Tuesday.</code>",
+      "Pritisnite <strong>Ustvari osnutek</strong>. Odpre se stran serije in shranjuje vaše spremembe sproti."
+    ]
+  },
+  "send": {
+    "title": "3. Preglejte in pošljite",
+    "steps": [
+      "Pritisnite <strong>Preglej…</strong>. Nessie prebere seznam, nato pokaže, kdo dobi sporočilo, kdo ne in zakaj, vzorec z resničnim imenom in ocenjeni strošek.",
+      "Preberite vzorec, nato pritisnite <strong>Pošlji 3 osebam</strong>. Poslanega sporočila ni mogoče preklicati."
+    ],
+    "after": [
+      "Sporočila odhajajo nekaj na minuto, stran pa lahko zapustite."
+    ]
+  },
+  "check": {
+    "title": "Preverite, ali je delovalo",
+    "text": [
+      "Stran serije šteje, kaj je bilo poslano, <strong>Prejemniki</strong> pa navajajo vsako osebo in kaj se je zgodilo. Ko vsi trije pokažejo <strong>Poslano</strong>, poglejte v svoje tri predale. Poslano pomeni, da je bilo sporočilo predano vašemu ponudniku e-pošte; e-pošta ne potrjuje dostave."
+    ],
+    "items": [
+      "<strong>Vašega kanala ni pod Pošlji iz.</strong> Ne more poslati še ali na njem ne morete odgovarjati. <channel>Povežite e-poštni naslov</channel> pojasni, kako naslov ekipe začne pošiljati.",
+      "<strong>Nekdo pravi Ni poslano.</strong> Razlog je ob njegovem imenu, na primer ni številke ali naslova ali pa je v zadnjih 24 urah dobil drugo serijo. <follow>Spremljajte serijo med pošiljanjem</follow> ima več."
+    ]
+  },
+  "next": {
+    "title": "Kaj naprej",
+    "items": [
+      "<templates>Shranjujte besedila v predlogah</templates>",
+      "<outbox>Preverite sporočila, ki jih je pripravil agent, eno za drugim</outbox>",
+      "<inbox>Odgovorite na odgovore v nabiralniku Clients</inbox>",
+      "<newsletter>Pošljite svojo prvo e-novico</newsletter>"
+    ]
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "goal": {
+    "title": "Mitä teet",
+    "text": [
+      "Perustat kirjanpitokevyen yrityksen Kettle Lane Plumbing, laskutat Marigold Caféta 120 punnalla hanan vaihdosta, lähetät PDF-tiedoston sähköpostitse ja kirjaat maksun. Lopuksi sinulla on laadittu lasku, jonka maksu on kohdistettu siihen.",
+      "Esimerkki koskee Ison-Britannian yksityisyrittäjää, joka ei ole rekisteröity arvonlisäverovelvolliseksi, ja asiakasta Isossa-Britanniassa. Jos yrityksesi on arvonlisäverovelvollinen tai asiakas on ulkomailla, lue <countryRules>mitä maakohtaiset säännöt kattavat</countryRules> ennen aloittamista. Ison-Britannian yleinen arvonlisävero edellyttää verotuspäivän käytäntöä, jota Talous ei vielä pysty kirjaamaan. Talous tarkistaa syötteesi, mutta se ei anna veroneuvontaa, joten vastaa sen mukaan, mikä on totta sinun yrityksessäsi."
+    ],
+    "items": [
+      "Tiimi, jolla on Talous, eikä vielä liiketoimintayksikköä. Taloutta kokeillaan rajatulla määrällä tiimejä.",
+      "Alustan ylläpitäjän lupa, joka annetaan kohdassa Käyttöoikeudet, hallita liiketoimintayksiköitä, laskuttajia, laskuluonnoksia, laskuja ja saatuja maksuja. Tiimin omistajalla tai ylläpitäjällä näitä oikeuksia ei ole oletuksena. Katso <access>kuka voi käyttää kirjanpitoa</access>.",
+      "<businesses>Yritystietue</businesses> Marigold Caféta varten ja <contacts>henkilötietue</contacts> yhteyshenkilöllesi siellä, sähköpostiosoitteen kanssa, kohdassa <strong>Clients</strong>.",
+      "<mailboxes>Tiimin kanssa jaettu postilaatikko</mailboxes> kohdassa <strong>Mail</strong>.",
+      "Asiakas, joka on suostunut vastaanottamaan laskut sähköpostitse. Talous kysyy tätä, eikä laadi laskua ilman sitä.",
+      "Lähetä lasku samana päivänä, jonka päivämääräksi merkitset sen. Talous laskee tämän päivän UTC-ajassa."
+    ]
+  },
+  "setUp": {
+    "title": "1. Perusta yrityksesi",
+    "steps": [
+      "Avaa <strong>Talous</strong>. Lue <terms>Talousehdot</terms> loppuun asti, rastita kaikki neljä väitettä ja valitse <strong>Hyväksy ja jatka</strong>. Jos olet hyväksynyt ne aiemmin, Talous avautuu heti.",
+      "Avaa <strong>Ylläpito</strong> › <strong>Talousasetukset</strong> › <strong>Liiketoimintayksiköt</strong> ja valitse <strong>Lisää liiketoimintayksikkö</strong>. Kirjoita <strong>Yksikön nimi</strong> -kenttään <strong>Kettle Lane Plumbing</strong>, valitse <strong>Maa</strong>-kohdasta <strong>Iso-Britannia</strong> ja <strong>Yksikön tyyppi</strong> -kohdasta <strong>Yksityisyrittäjä</strong> ja valitse sitten <strong>Tallenna yksikkö</strong>. Yritys näkyy listassa.",
+      "Avaa <strong>Ylläpito</strong> › <strong>Talousasetukset</strong> › <strong>Laskuttaja ja numerointi</strong> ja valitse <strong>Täytä liiketoimintayksiköstä</strong>. Lisää kohdassa <strong>Yrityksen tiedot</strong> <strong>Osoiterivi 1</strong>, <strong>Kaupunki</strong>, <strong>Postinumero</strong> ja <strong>Laskuttajan yhteystiedot</strong>. Kohdassa <strong>Vero ja säännöt</strong> tarkista, että <strong>Arvonlisäverovelvollisuus</strong> on <strong>Ei arvonlisäverovelvollinen</strong>, kirjoita <strong>Arvonlisäveron tila voimassa alkaen</strong> -kenttään päivämäärä, josta lähtien tämä on pitänyt paikkansa, ja valitse <strong>Ei päättymispäivää</strong>. Kohdassa <strong>Ulkoasu ja logo</strong> kirjoita tilisi kohtaan <strong>Pankki- ja maksutiedot</strong>, sitten <strong>14</strong> kenttään <strong>Oletuseräpäivä (päivää)</strong> ja <strong>Maksu erääntyy 14 päivän kuluessa</strong> kenttään <strong>Oletusmaksuehdot</strong>. Valitse <strong>Tallenna laskuttajan tiedot</strong>. Nessie näyttää tekstin <strong>Recorded by Finance.</strong>",
+      "Valitse <strong>Numerointi</strong>-välilehdeltä <strong>Document type</strong> -kentän arvoksi <strong>Invoice</strong>, kirjoita <strong>Number prefix</strong> -kenttään <strong>INV-</strong> ja <strong>First number</strong> -kenttään <strong>1</strong> ja valitse sitten <strong>Luo numerosarja</strong>. Sarja näkyy listassa."
+    ]
+  },
+  "draft": {
+    "title": "2. Laadi lasku luonnoksena",
+    "steps": [
+      "Avaa <strong>Talous</strong> › <strong>Laskut</strong> ja valitse <strong>Uusi lasku</strong>. Valitse <strong>Osapuolet</strong>-välilehdeltä <strong>Valitse laskutettava</strong>, valitse Marigold Café ja valitse <strong>Kopioi nykyinen nimi tähän luonnokseen</strong>. Täytä <strong>Osoiterivi 1</strong>, <strong>Kaupunki</strong>, <strong>Postinumero</strong> ja <strong>Maatunnus</strong> (<strong>GB</strong>). Valitse sitten <strong>Valitse toimituksen yhteyshenkilö</strong>, valitse yhteyshenkilösi ja valitse painike <strong>Käytä</strong>, jossa näkyy hänen sähköpostiosoitteensa.",
+      "Valitse <strong>Dokumentti</strong>-välilehdeltä, että valuutta on <strong>GBP</strong>, laadintapäivä on tänään, eräpäivä on 14 päivän päästä ja maksuehdot on täytetty. Valitse <strong>Rivit</strong>-välilehdeltä <strong>Lisää rivi</strong> ja kirjoita <strong>Replace kitchen tap</strong>, määrä <strong>1</strong>, yksikköhinta <strong>120.00</strong> ja alennus <strong>0</strong>. Valitse <strong>Ei verolaskentaa</strong>."
+    ],
+    "after": [
+      "Tallennuspainiketta ei ole. Luonnos tallentuu itsestään, kun pakolliset kentät ovat kunnossa, ja sen yläpuolella oleva viesti kertoo sitten <strong>Saved to Finance.</strong>"
+    ]
+  },
+  "issue": {
+    "title": "3. Laadi lasku ja lähetä se",
+    "text": [
+      "Laskun laadinnassa on omat tarkistuksensa. Numero varataan ensin, ja lasku katsotaan laaditulle, kun Talouteen on kirjattu tieto, että lähetit sen laadintapäivänä."
+    ],
+    "steps": [
+      "Valitse <strong>Tarkista tallennettu lasku</strong>. Valitse <strong>Numerosarja</strong> ja vastaa kysymyksiin jättäen valinnaiset tyhjiksi: molemmat maat <strong>Iso-Britannia (GB)</strong>, vastaanottajan tyyppi <strong>Yritys</strong>, toimituksen tyyppi <strong>Palvelut</strong>, toimituksen tila <strong>Valmis</strong>, alennuksen käsittely <strong>Ei mitään</strong>, aiempi maksu <strong>Ei</strong> ja tämä päivä <strong>Toimituspäivä</strong> -kentässä. Valitse <strong>Seuraava</strong>: verokohtelu <strong>Kotimainen, ei arvonlisäverovelvollinen</strong>, verotunnuksen tila <strong>Ei myönnetty</strong> (tässä esimerkin kahvilalla ei ole sellaista), eräpäivän perusta <strong>Sovittu päivä</strong>, sähköisen asiakirjan sopimus <strong>Kyllä</strong> ja tämä päivä kenttään <strong>Suunniteltu asiakkaan saatavuuspäivä</strong>. Valitse <strong>Seuraava</strong>, kirjoita nykyisen tilikauden päättymispäivä kenttään <strong>Tilikauden päättymispäivä</strong> ja <strong>Ei</strong> oikeudelliseen pidätykseen, ja valitse sitten <strong>Tarkista nämä tiedot</strong>.",
+      "Valitse <strong>Valmistele numeroitu asiakirja</strong> ja sitten <strong>Avaa numeroitu valmistelu</strong>. Valitse <strong>Lataa kiinteä PDF</strong> ja tarkista se. Sivu kertoo, että numero on varattu ja laadinta on kesken.",
+      "Valitse <strong>Lähetä PDF sähköpostitse</strong>, valitse tiimin postilaatikko, valitse <strong>Tarkista sähköposti</strong> ja sitten <strong>Lähetä sähköposti</strong>. Nessie kertoo, että postipalvelin hyväksyi sähköpostin ja Talous tallensi lähetyksen. Jos se tarjoaa sen sijaan <strong>Kirjaa lähetys</strong>, valitse se.",
+      "Valitse <strong>Viimeistele laadinta</strong> ja sitten <strong>Vahvista laadinta</strong>. Valitse <strong>Avaa laadittu asiakirja</strong>. Lasku näkyy nyt kohdassa <strong>Kaikki laaditut</strong>."
+    ]
+  },
+  "payment": {
+    "title": "4. Kirjaa maksu",
+    "text": [
+      "Tee tämä, kun 120 puntaa saapuu pankkitilillesi. Kirjaaminen ei siirrä rahaa mihinkään."
+    ],
+    "steps": [
+      "Avaa <strong>Talous</strong> › <strong>Saadut maksut</strong> ja valitse <strong>Kirjaa saatu raha</strong>. Valitse Marigold Café kohdalla <strong>Valitse velallinen</strong>, kirjoita <strong>Kuka todella maksoi</strong> -kenttään <strong>Marigold Café</strong>, sitten <strong>120.00</strong>, <strong>GBP</strong> ja päivä, jona raha saapui. Valitse <strong>Valitse todiste</strong>, kirjoita viite pankkitiliotteestasi, valitse <strong>Käytä tätä viitettä</strong> ja sitten <strong>Tarkista kirjaus</strong> ja <strong>Vahvista kirjaus</strong>.",
+      "Valitse <strong>Avaa maksu</strong> ja sitten <strong>Kohdista laskuun</strong>. Valitse lasku, kirjoita <strong>120.00</strong> ja päivä, jätä riidanalainen osa tyhjäksi ja valitse sitten <strong>Tarkista kirjaus</strong> ja <strong>Vahvista kirjaus</strong>."
+    ]
+  },
+  "check": {
+    "title": "Tarkista, että se onnistui",
+    "text": [
+      "Maksun kohdalla <strong>Käytettävissä kohdistukseen tai hyvitykseen</strong> ei näy mitään jäljellä, ja laskusi näkyy kohdassa <strong>Talous</strong> › <strong>Laskut</strong> › <strong>Kaikki laaditut</strong>."
+    ],
+    "items": [
+      "Jos tiedot hylätään tai laadinta ei ole käytettävissä, tarkista, että laadintapäivä, toimituspäivä ja suunniteltu saatavuuspäivä ovat tänään, että molemmat osoitteet ovat täydellisiä ja että arvonlisäveron tilan päivämäärät on täytetty. Tarkista sen jälkeen <access>oikeutesi</access>. Lisätietoja kohdassa <issue>laadinta ja laatiminen</issue>.",
+      "Jos <strong>Lähetä PDF sähköpostitse</strong> puuttuu tai on estetty, lataa ensin kiinteä PDF, tarkista, että luonnoksessa oli toimituksen yhteyshenkilö sähköpostiosoitteella ja että tiimillä on jaettu postilaatikko, ja lähetä laadintapäivänä. Katso <email>PDF:n lähettäminen sähköpostitse</email>."
+    ]
+  },
+  "next": {
+    "title": "Mitä seuraavaksi",
+    "items": [
+      "<credits>Hyvitä tai peruuta lasku</credits>, jos siinä oli jotain väärin.",
+      "<overdue>Katso, mitä on erääntymässä ja myöhässä</overdue>.",
+      "<booksTutorial>Pidä kassakirjaa ja tarkista se pankkitiliä vastaan</booksTutorial>."
+    ]
+  }
+}

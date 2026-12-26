@@ -1,0 +1,143 @@
+{
+  "purpose": {
+    "title": "Tenir les données financières de votre équipe",
+    "text": [
+      "Finances est l’endroit où une équipe tient ses comptes : comptes bancaires, reçus, relevés bancaires, factures fournisseurs, factures émises et paie. Chaque équipe a ses propres données, et rien n’est partagé entre les équipes.",
+      "Finances enregistre les mouvements d’argent. Enregistrer une transaction ou un paiement ne déplace aucun argent à votre banque."
+    ]
+  },
+  "where": {
+    "title": "Où le trouver",
+    "text": [
+      "Sélectionnez votre équipe, puis ouvrez <strong>Finances</strong> dans la navigation principale. Vous ne voyez que les entrées de menu auxquelles vous avez accès."
+    ],
+    "items": [
+      "<strong>Finances</strong> (la vue d’ensemble) et <strong>Ma paie et mes frais</strong>.",
+      "<strong>Recettes et dépenses</strong> : <strong>Reçus</strong>, <strong>Transactions</strong>, <strong>Comptes</strong>, <strong>Fournisseurs et factures</strong> et <strong>Rapprochement bancaire</strong>.",
+      "<strong>Ventes</strong> : <strong>Factures</strong>, <strong>Avoirs</strong>, <strong>Paiements reçus</strong> et <strong>Clients</strong>.",
+      "<strong>Personnel et paie</strong> et <strong>Comptabilité</strong> : paie, clôture mensuelle, conformité, rapports et grand livre.",
+      "<strong>Paramètres financiers</strong> : également sous <strong>Admin</strong> › <strong>Paramètres financiers</strong>."
+    ]
+  },
+  "terms": {
+    "title": "Accepter les conditions de Finances",
+    "text": [
+      "Chaque personne accepte les conditions une fois avant d’utiliser Finances, y compris <strong>Ma paie et mes frais</strong>, <strong>Paramètres financiers</strong> et les outils Finances qu’un agent utilise pour vous."
+    ],
+    "steps": [
+      "Ouvrez <strong>Finances</strong>. La fenêtre <strong>Conditions d’utilisation et mentions légales Finances et agent CFO</strong> s’ouvre.",
+      "Lisez les conditions et faites défiler jusqu’en bas. Les quatre déclarations sous le texte deviennent disponibles.",
+      "Cochez les quatre déclarations. <strong>Accepter et continuer</strong> devient disponible.",
+      "Choisissez <strong>Accepter et continuer</strong>. Finances s’ouvre. Si vous choisissez <strong>Refuser et quitter</strong>, vous revenez aux Canaux."
+    ],
+    "after": [
+      "Les quatre déclarations indiquent que Nessie est un logiciel et un outil d’IA, et non une société agréée, un conseiller fiscal, un commissaire aux comptes ou un cabinet comptable ; que vous et votre entreprise vérifiez les chiffres et êtes responsables des déclarations et des paiements ; que l’IA, les calculs et les données de tiers peuvent être erronés, si bien qu’une personne compétente doit les relire ; et que vous acceptez la limitation de responsabilité de la clause 1.",
+      "Les textes anglais et tchèque font foi. Lorsqu’une nouvelle version des conditions est publiée, il vous est demandé de l’accepter à nouveau."
+    ]
+  },
+  "access": {
+    "title": "Choisir qui peut utiliser les comptes",
+    "text": [
+      "Être propriétaire ou administrateur d’une équipe ne donne pas à lui seul accès aux données Finances. L’accès au livre de caisse et l’accès à la paie sont accordés séparément."
+    ],
+    "steps": [
+      "Ouvrez <strong>Admin</strong> › <strong>Paramètres financiers</strong> › <strong>Accès</strong>.",
+      "Choisissez une personne sous <strong>Membre de l’équipe</strong>.",
+      "Sous <strong>Rôle dans le livre de caisse</strong>, choisissez <strong>Lecture du livre de caisse</strong> ou <strong>Comptable</strong>. Choisissez <strong>Aucun rôle attribué</strong> pour retirer le rôle.",
+      "Choisissez <strong>Enregistrer le rôle</strong>."
+    ],
+    "after": [
+      "Une personne ayant le rôle <strong>Lecture du livre de caisse</strong> peut consulter le livre de caisse. Un <strong>Comptable</strong> peut aussi enregistrer des transactions, modifier des reçus et rapprocher des écritures bancaires. Annuler un reçu et déconnecter une banque exigent une autorisation distincte que le rôle Comptable ne comprend pas ; un administrateur de la plateforme l’ajoute dans Règles d’accès.",
+      "Le formulaire de rôle n’est affiché qu’à un propriétaire ou administrateur d’équipe à qui un administrateur de la plateforme a permis de transmettre ces autorisations. Vous ne pouvez pas vous attribuer un rôle du livre de caisse, et les invités ne sont pas listés.",
+      "Les <strong>Rôles de paie</strong> se trouvent sur le même écran : <strong>Gestionnaire de paie</strong>, <strong>Approbateur de paie</strong>, <strong>Paramétrage de la paie</strong> et <strong>Comptable (lecture seule)</strong>. Le seul propriétaire ou administrateur actif d’une équipe peut choisir <strong>Vous-même</strong> pour les rôles de gestionnaire, d’approbateur et de paramétrage. Voir <financePayroll>Paie</financePayroll>.",
+      "Un administrateur de la plateforme gère dans Règles d’accès les autorisations pour les factures, avoirs, brouillons, émetteurs et règlements. Enregistrer un paiement et l’affecter à une facture exigent des autorisations sur les règlements."
+    ]
+  },
+  "overview": {
+    "title": "Lire la vue d’ensemble de Finances",
+    "text": [
+      "<strong>Finances</strong> › <strong>Finances</strong> montre ce qui attend et ce que vous détenez. Il contient les boutons <strong>Ajouter un justificatif</strong> et, si vous pouvez créer des factures, <strong>Nouvelle facture</strong>."
+    ],
+    "items": [
+      "<strong>À faire</strong> liste les <strong>Reçus à saisir</strong> et les <strong>Lignes bancaires non rapprochées</strong>, chacun avec un nombre. Lorsqu’il n’y a rien en attente, il indique que vos reçus et lignes bancaires sont à jour.",
+      "<strong>Soldes de trésorerie</strong> affiche les soldes à la date imprimée au-dessus d’eux, avec un bouton <strong>Rapports</strong>.",
+      "Si vous voyez les factures, la vue d’ensemble résume aussi les soldes des factures et l’<strong>Échéancier contractuel</strong>. Voir <financeInvoicing>Facturation</financeInvoicing>."
+    ],
+    "after": [
+      "Une nouvelle équipe voit à la place les premières étapes : <strong>Ajoutez le compte utilisé pour vos paiements</strong>, <strong>Enregistrez votre premier justificatif ou importez un relevé bancaire</strong> et <strong>Configurez la facturation lorsque vous souhaitez facturer un client</strong>.",
+      "Sans accès aux comptes, vous pouvez quand même déposer des reçus et voir votre propre paie sous <strong>Ma paie et mes frais</strong>. Finances est aussi en test avec un nombre limité d’équipes ; lorsque l’accès n’est pas ouvert à la vôtre, la vue d’ensemble l’indique."
+    ]
+  },
+  "entities": {
+    "title": "Configurer vos entités commerciales",
+    "text": [
+      "Une entité commerciale est une société, un entrepreneur individuel, une société de personnes ou un jeu de comptes personnel. Ajoutez-en une pour chaque entreprise dont votre équipe tient les comptes."
+    ],
+    "steps": [
+      "Ouvrez <strong>Admin</strong> › <strong>Paramètres financiers</strong> › <strong>Entités</strong>.",
+      "Choisissez <strong>Ajouter une entité</strong>. Le formulaire s’ouvre.",
+      "Saisissez le <strong>Nom de l’entité</strong>, le <strong>Pays</strong> (un pays de l’UE ou le Royaume-Uni), le <strong>Type d’entité</strong> et la <strong>Devise</strong>. La devise est remplie selon le pays.",
+      "Ajoutez les données d’immatriculation et fiscales qui s’appliquent. Cochez <strong>Définir comme entité par défaut</strong> si c’est l’entreprise principale.",
+      "Choisissez <strong>Enregistrer l’entité</strong>. L’entreprise apparaît dans la liste."
+    ],
+    "after": [
+      "Dans la liste, vous pouvez ouvrir les <strong>Paramètres de facturation</strong>, ouvrir le calendrier de conformité de l’entreprise, ou choisir <strong>Définir par défaut</strong> ou <strong>Archiver</strong>. Il n’est pas possible de modifier une entreprise enregistrée sur cet écran. La première entreprise que vous ajoutez reprend les données tenues avant elle.",
+      "<strong>Comptes</strong>, <strong>Transactions</strong>, <strong>Reçus</strong>, fournisseurs et rapprochement bancaire affichent les comptes de l’entreprise par défaut. Choisir une autre entreprise dans la vue d’ensemble change les paramètres de facturation et les vues de facturation et de conformité, pas le livre de caisse. <strong>Définir par défaut</strong> change le livre de caisse que voit toute l’équipe."
+    ]
+  },
+  "phone": {
+    "title": "Utiliser Finances sur votre téléphone",
+    "text": [
+      "Sur votre téléphone, ouvrez Finances depuis la barre d’onglets ou depuis Clients."
+    ],
+    "items": [
+      "Ouvrez <strong>Filtres</strong> à côté du titre d’une liste pour chercher ou affiner les résultats. Le chiffre sur l’icône indique combien de filtres sont actifs.",
+      "Lorsque vous ajoutez un reçu sur un iPhone ou un téléphone Android, <strong>Photographier le reçu</strong> utilise l’appareil photo.",
+      "Vos entreprises se trouvent sous <strong>Entités</strong> dans la vue d’ensemble."
+    ]
+  },
+  "assistant": {
+    "title": "Obtenir de l’aide sur une page Finances",
+    "text": [
+      "Chaque page Finances a un panneau <strong>Aide</strong> qui explique la page. Vous pouvez l’afficher ou le masquer. Lorsque le chat d’assistance est activé, il peut expliquer les étapes et vous aider à trouver une page. Il ne peut pas lire les noms, montants ou fichiers affichés à l’écran."
+    ]
+  },
+  "words": {
+    "title": "Le sens des termes",
+    "terms": [
+      {
+        "term": "Livre de caisse",
+        "meaning": "Les comptes de votre équipe et l’argent qui y entre et en sort."
+      },
+      {
+        "term": "Entité commerciale",
+        "meaning": "Une entreprise dont votre équipe tient les comptes."
+      },
+      {
+        "term": "Entreprise par défaut",
+        "meaning": "L’entreprise dont l’équipe voit le livre de caisse."
+      },
+      {
+        "term": "Rapprocher",
+        "meaning": "Vérifier que le relevé de la banque et vos données concordent."
+      },
+      {
+        "term": "Comptabilisé",
+        "meaning": "Enregistré dans les comptes. Une fiche comptabilisée se corrige par une écriture inverse, elle n’est pas supprimée."
+      }
+    ]
+  },
+  "guides": {
+    "title": "Les guides Finances",
+    "items": [
+      "<financeCash>Livre de caisse</financeCash> : comptes, transactions et reçus.",
+      "<financeBank>Banque et rapprochement</financeBank> : connexions bancaires et relevés.",
+      "<financeSuppliers>Fournisseurs et factures</financeSuppliers> : ce que vous devez.",
+      "<financeInvoicing>Facturation</financeInvoicing> : factures, avoirs et paiements reçus.",
+      "<financeLedger>Grand livre général et rapports</financeLedger> : journaux, états et clôture mensuelle.",
+      "<financePayroll>Paie</financePayroll> : personnes, cycles de paie et bulletins.",
+      "<financeCompliance>Conformité</financeCompliance> : échéances et registres.",
+      "<financeAgents>Xero, agents et approbations</financeAgents> : examiner ce que les agents et les programmes connectés demandent à faire."
+    ]
+  }
+}

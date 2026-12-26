@@ -127,5 +127,29 @@
     "after": [
       "Für diese Verschiebungen ist <strong>Lesen und Schreiben</strong> erforderlich. Wenn jemand ein Issue in GitHub schließt, erscheint es unter <strong>Geschlossen</strong>, unabhängig davon, wie es geschlossen wurde und ob das Fortschrittslabel noch vorhanden ist."
     ]
+  },
+  "providers": {
+    "title": "Was jeder Anbieter braucht",
+    "text": [
+      "Welche Schaltflächen Sie unter <strong>Konto</strong> sehen, hängt davon ab, wie Ihr Nessie eingerichtet wurde. Jira und Trello erscheinen nur, wenn die Anmeldung dafür eingerichtet wurde."
+    ],
+    "terms": [
+      {
+        "term": "GitHub",
+        "meaning": "Melden Sie sich an oder fügen Sie ein persönliches Zugriffstoken mit den unter <before>Bevor Sie anfangen</before> genannten Berechtigungen ein. Wählen Sie unter <strong>Was importiert werden soll</strong> ein Repository oder Projekt."
+      },
+      {
+        "term": "Jira",
+        "meaning": "Melden Sie sich bei Jira an. Wählen Sie unter <strong>Was importiert werden soll</strong> ein Projekt; die Liste zeigt neben jedem Namen die Website und den Projektschlüssel."
+      },
+      {
+        "term": "Trello",
+        "meaning": "Melden Sie sich bei Trello an. Wählen Sie unter <strong>Was importiert werden soll</strong> eines Ihrer offenen Boards."
+      },
+      {
+        "term": "Linear",
+        "meaning": "Fügen Sie einen <strong>Persönlichen API-Schlüssel</strong> ein oder melden Sie sich dort an, wo das angeboten wird. Erstellen Sie den Schlüssel in Linear unter Settings → Security & access. Geben Sie Lesezugriff, um ein Team auf ein Board zu kopieren, oder Lese- und Schreibzugriff, wenn das Verschieben einer Karte hier das Issue verschieben soll. Wählen Sie unter <strong>Was importiert werden soll</strong> ein Team."
+      }
+    ]
   }
 }

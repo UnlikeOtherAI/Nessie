@@ -1,0 +1,196 @@
+{
+  "purpose": {
+    "title": "Čemu služi",
+    "text": [
+      "Financije čuvaju vaše fakture i odobrenja te bilježe što su klijenti platili. Napišete nacrt, rezervirate broj uz fiksni PDF, pošaljete ga, potvrdite da je izdan, a zatim svaku uplatu primijenite na fakture koje pokriva. Koliko koji klijent još duguje proizlazi iz tih zapisa.",
+      "Financije bilježe novac koji je već prešao. Ne naplaćuju klijentu niti uzimaju novac s bankovnog računa."
+    ]
+  },
+  "where": {
+    "title": "Gdje ga pronaći",
+    "items": [
+      "<strong>Financije</strong> › <strong>Fakture</strong>, s prikazima <strong>Sve izdano</strong>, <strong>Nacrti</strong> i <strong>Spremno za izdavanje</strong>.",
+      "<strong>Financije</strong> › <strong>Odobrenja</strong> i <strong>Financije</strong> › <strong>Primljene uplate</strong>.",
+      "<strong>Administracija</strong> › <strong>Postavke financija</strong> › <strong>Izdavatelj i numeriranje</strong>, za podatke o vašem poslovanju i nizove brojeva.",
+      "Zapis klijenta u <strong>Clients</strong> › <strong>Financije</strong>, za ono što taj klijent duguje."
+    ],
+    "after": [
+      "Nessie aplikacije za iPhone, iPad i Android imaju vlastite zaslone za fakture, odobrenja i primljene uplate."
+    ]
+  },
+  "before": {
+    "title": "Prije nego što počnete",
+    "items": [
+      "Prihvatite uvjete za Financije i provjerite svoj pristup. <finance>Financije: počnite ovdje</finance> objašnjava oboje.",
+      "Dodajte svaku tvrtku, obrt ili drugo poslovanje za koje izdajete fakture kao <finance>poslovni subjekt</finance>.",
+      "Postavite <crm>zapise o klijentima</crm> tima. Faktura se klijentu izdaje iz tih zapisa."
+    ]
+  },
+  "issuer": {
+    "title": "Postavite izdavatelja, logotip i nizove brojeva",
+    "text": [
+      "Svaki poslovni subjekt čuva vlastite podatke o poslovanju, logotip, izgled, bankovne podatke, nizove brojeva, nacrte i izdane fakture. Da otvorite postavke jednog subjekta, odaberite <strong>Postavke fakture</strong> na pregledu Financija ili pod <strong>Postavke financija</strong> › <strong>Poslovni subjekti</strong>."
+    ],
+    "steps": [
+      "Otvorite <strong>Administracija</strong> › <strong>Postavke financija</strong> › <strong>Izdavatelj i numeriranje</strong>. Ako tim ima više poslovanja, pod <strong>Poslovni subjekt</strong> odaberite ono koje postavljate.",
+      "Ako ništa još nije spremljeno, možete odabrati <strong>Popuni iz poslovnog subjekta</strong> da krenete od zapisa subjekta.",
+      "U <strong>Podaci o tvrtki</strong> upišite pravni naziv, pravni oblik, adresu, registracije te kontakt i podatke registra koji moraju biti na vašim dokumentima.",
+      "U <strong>Porez i pravila</strong> provjerite državu, odaberite valutu i upišite registraciju PDV-a s datumima važenja. Upisujte samo datume koje možete dokazati. Nepoznat datum završetka i bez datuma završetka su različiti odgovori.",
+      "U <strong>Izgled i logotip</strong> učitajte logotip u PNG ili JPEG formatu do 2 MiB, između 16 i 4.096 piksela sa svake strane. Odaberite njegov položaj i veličinu, <strong>Predložak fakture</strong> (<strong>Classic</strong>, <strong>Modern</strong>, <strong>Minimal</strong> ili <strong>Executive</strong>), veličinu papira, boju naglaska, jezik fakture i stupce koji se prikazuju.",
+      "Pod <strong>Bankovni podaci i podaci o plaćanju</strong> upišite račun, upute za plaćanje, zadani broj dana do dospijeća i zadane uvjete plaćanja.",
+      "Odaberite <strong>Preuzmi uzorak PDF-a</strong> da provjerite raspored, zatim <strong>Spremi podatke izdavatelja</strong>.",
+      "Pod <strong>Numeriranje</strong> odaberite vrstu dokumenta, prefiks sastavljen od slova A do Z, znamenki 0 do 9, / ili -, te prvi nekorišteni broj. Odaberite <strong>Stvori niz numeracije</strong>. Fakture i odobrenja trebaju zasebne nizove."
+    ],
+    "after": [
+      "Možete spremiti nepotpune podatke, ali spremanje ih ne omogućuje izdavanje dokumenta. Promjene logotipa i izgleda primjenjuju se na fakture izdane poslije. Dokumenti koji su već izdani ostaju kakvi jesu. Brojevi se nikada ne koriste dvaput.",
+      "Uređivanje ovih podataka i stvaranje niza zahtijevaju dopuštenje. Pitajte administratora tima o <strong>Postavke financija</strong> › <strong>Pristup</strong>."
+    ]
+  },
+  "countryRules": {
+    "title": "Što pokrivaju pravila država",
+    "text": [
+      "Država izdavanja slijedi poslovni subjekt. Nessie ima pravila za fakturiranje za 27 zemalja EU-a i Ujedinjenu Kraljevinu. Datumi izdavanja i isporuke dokumenta moraju biti u 2026. ili 2027., ili u 2026. ako koristite jedan od dvaju starijih skupova pravila za Ujedinjenu Kraljevinu ili Češku označenih s 2026. Kada odaberete državu, kartica u <strong>Porez i pravila</strong> prikazuje njezinu valutu, standardne i snižene stope PDV-a, format broja PDV-a, poslovni registar, koliko se dugo zapisi moraju čuvati i njezin položaj za elektroničko fakturiranje u 2026."
+    ],
+    "items": [
+      "Pravila pokrivaju fakture sa standardnom, sniženom, nultom i oslobođenom stopom, fakture poduzeća koje nije registrirano za PDV, obrnuto oporezivanje između poduzeća u EU-u, izvoze izvan područja PDV-a te lokalnu pretvorbu PDV-a na fakturi u stranoj valuti.",
+      "Opcije označene s <strong>(nepodržano)</strong>, kao što su gotovinsko računovodstvo, paušalni porez, sheme marže, PDV grupe, samofakturiranje i Sjeverna Irska, ne mogu se koristiti za izdavanje dokumenta.",
+      "Ujedinjena Kraljevina: standardna stopa PDV-a zahtijeva i datirano pravilo o trenutku nastanka porezne obveze uz dokaze. Ova stranica pokazuje je li takvo pravilo zabilježeno i ne može ga dodati. Bez njega ne možete izdati fakturu sa standardnom stopom za Ujedinjenu Kraljevinu.",
+      "Češka: osobe odgovorne za transakciju i za knjiženje svaka evidentiraju izjavu prije nego se dokument može izdati.",
+      "Tamo gdje država zahtijeva strukturirane elektroničke fakture, kartica to kaže. Provjerite to prije nego se oslonite na PDF ondje."
+    ]
+  },
+  "drafts": {
+    "title": "Napišite nacrt fakture",
+    "steps": [
+      "Otvorite <strong>Financije</strong> › <strong>Fakture</strong> i odaberite <strong>Nova faktura</strong>. Isti gumb nalazi se na pregledu Financija. Zadane vrijednosti izdavatelja mogu popuniti valutu, datum izdavanja, datum dospijeća i uvjete plaćanja.",
+      "U <strong>Stranke</strong> odaberite <strong>Odaberi tko se fakturira</strong>. Dodajte platitelja ako netko drugi plaća i kontakt za dostavu ako ćete PDF poslati e-poštom. Kontakt za dostavu mora imati adresu e-pošte.",
+      "Za naziv na dokumentu upišite ga ili odaberite <strong>Kopiraj trenutni naziv u ovaj nacrt</strong>.",
+      "U <strong>Dokument</strong> provjerite valutu, predviđene datume izdavanja i dospijeća, uvjete plaćanja i podatke izdavatelja.",
+      "U <strong>Lines</strong> odaberite <strong>Dodaj redak</strong>. Svakom retku upišite opis, količinu, jediničnu cijenu, popust (0 ako ga nema) i izračun poreza: <strong>Bez izračuna poreza</strong>, <strong>Porez dodan na neto</strong> ili <strong>Porez uključen u cijenu</strong>.",
+      "Da uz nacrt zadržite prateću datoteku, otvorite <strong>Priloženi dokazi</strong>, odaberite postojeću datoteku koju možete pročitati, pregledajte je i odaberite <strong>Poveži ovu datoteku</strong>."
+    ],
+    "after": [
+      "Nema gumba Spremi. Promjene se spremaju kada su sva obavezna polja ispravna, a poruka iznad nacrta kaže jesu li spremljene. Ako prethodno spremanje ima nepoznat ishod, odaberite <strong>Provjeri status spremanja</strong>. Ako je netko drugi spremio drugu verziju, odaberite <strong>Nastavi od spremljene verzije</strong> i ponovno unesite promjene koje još želite iz onih sačuvanih ispod.",
+      "Nacrt ne stvara fakturu ni dug. Da ga uklonite, odaberite <strong>Obriši nacrt</strong> pod <strong>Radnje</strong>. Obrisani nacrt ne može se vratiti.",
+      "Agenti i povezani programi mogu pripremiti posao Financija za vašu provjeru. Pogledajte <financeAgents>Xero, agent CFO i odobrenja za financije</financeAgents>."
+    ]
+  },
+  "issue": {
+    "title": "Pripremite brojčanu fakturu i potvrdite izdavanje",
+    "steps": [
+      "Otvorite spremljeni nacrt i odaberite <strong>Pregledaj spremljenu fakturu</strong>. Odgovorite na pitanja o primatelju, isporuci, porezu i datumima te odaberite niz numeracije. Odaberite <strong>Provjeri ove činjenice</strong>.",
+      "Odaberite <strong>Pripremi brojčani dokument</strong>. Time se rezervira broj i fiksiraju pregledani podaci. Faktura još nije izdana.",
+      "Odaberite <strong>Otvori brojčanu pripremu</strong> ili je potražite kasnije pod <strong>Spremno za izdavanje</strong>. Odaberite <strong>Preuzmi fiksni PDF</strong>.",
+      "Pošaljite PDF ili klijentu omogućite pristup njemu na datum izdavanja ispisan na njemu (UTC). Možete ga poslati e-poštom iz Nessiea, kako je opisano u nastavku.",
+      "Ako ste ga poslali na drugi način, odaberite <strong>Poveži izvorni dokaz</strong> i izaberite JSON izjavu priloženu uz zadatak u ovom timu. Ona bilježi kada i kako je primatelj dobio točan PDF ili mu je imao pristup. <strong>Preuzmi prazan predložak dokaza</strong> daje vam oblik za popunjavanje. Zatim odaberite <strong>Evidentiraj ovaj dokaz</strong>.",
+      "Za češki dokument koji zahtijeva izjave, svaka odgovorna osoba koristi <strong>Preuzmi moju izjavu</strong>, priloži svoju JSON datoteku uz zadatak tima i evidentira vlastito prihvaćanje.",
+      "Odaberite <strong>Završi izdavanje</strong>, zatim <strong>Potvrdi izdavanje</strong>. Otvorite <strong>Otvori izdani dokument</strong> da provjerite rezultat."
+    ],
+    "after": [
+      "Financije fakturu računaju kao izdanu tek nakon što potvrdite. Potvrda ništa ne šalje. Izdavanje zahtijeva evidentiran prijenos ili pristup primatelja na datum izdavanja, zato planirajte slanje PDF-a tog dana.",
+      "Izdana faktura pojavljuje se pod <strong>Sve izdano</strong>. Otvorite je da vidite iznose, reklamacije i <strong>Preuzmi PDF</strong>."
+    ]
+  },
+  "email": {
+    "title": "Pošalji PDF e-poštom",
+    "text": [
+      "Trebate poštanski sandučić u <strong>Mailu</strong> koji je zajednički s timom, kontakt za dostavu s adresom e-pošte na nacrtu, a današnji datum mora biti datum izdavanja na PDF-u (UTC)."
+    ],
+    "steps": [
+      "U numeriranoj pripremi preuzmite fiksni PDF, zatim odaberite <strong>Pošalji PDF e-poštom</strong>.",
+      "Odaberite timski poštanski sandučić i provjerite primatelja, predmet, privitak i poruku.",
+      "Odaberite <strong>Pregledaj e-poštu</strong>, zatim <strong>Pošalji e-poštu</strong>.",
+      "Ako je poslužitelj pošte prihvatio e-poruku, ali je Financije još nisu spremile, odaberite <strong>Evidentiraj slanje</strong>. Zatim se vratite na pripremu i potvrdite izdavanje."
+    ],
+    "after": [
+      "Ako ishod nije jasan, odaberite <strong>Provjeri status slanja</strong> prije nego što pošaljete još jedan primjerak. Poslužitelj pošte je možda već prihvatio poruku."
+    ]
+  },
+  "credits": {
+    "title": "Izdajte odobrenje ili poništite račun",
+    "text": [
+      "Izdani račun ispravlja se odobrenjem. Za poništavanje odobrite cijeli preostali iznos. Originalni račun i sve uplate ostaju u povijesti."
+    ],
+    "steps": [
+      "Otvorite izdani račun i odaberite <strong>Pregledaj odobrenje</strong>.",
+      "Upišite razlog, odaberite retke koje smanjujete i unesite svako smanjenje. Odaberite <strong>Provjeri ove činjenice</strong>.",
+      "Odaberite <strong>Pripremi numerirani dokument</strong>, zatim ga preuzmite, pošaljite i zaključite na isti način kao račun.",
+      "Otvorite izdano odobrenje iz <strong>Financije</strong> › <strong>Odobrenja</strong>. Odaberite <strong>Dodijeli računu</strong> da iskoristite odobrenje ili <strong>Evidentiraj zabilježeni povrat</strong> za novac koji ste već vratili."
+    ],
+    "after": [
+      "Izdavanje odobrenja, njegova primjena i vraćanje novca su odvojeni koraci. Odobrenje koje nije dodijeljeno ne plaća račun, a zapis o povratu ne šalje nikakav novac."
+    ]
+  },
+  "payments": {
+    "title": "Evidentirajte uplatu i primijenite je na račune",
+    "steps": [
+      "Otvorite <strong>Financije</strong> › <strong>Primljene uplate</strong> i odaberite <strong>Evidentiraj primljeni novac</strong>.",
+      "Odaberite izvornog dužnika, odnosno klijenta koji duguje novac. Ako je netko drugi platio, upišite tko je stvarno platio.",
+      "Upišite iznos, valutu i datum transakcije. Odaberite <strong>Odaberi dokaz</strong>, upišite referencu s izvoda banke ili gotovinskog računa i odaberite <strong>Upotrijebi ovu referencu</strong>.",
+      "Odaberite <strong>Pregledaj zapis</strong>, zatim <strong>Potvrdi zapis</strong>.",
+      "Otvorite uplatu i odaberite <strong>Dodijeli računu</strong>. Odaberite račun, upišite cijeli ili dio novca te datum, zatim pregledajte i potvrdite. Ako znate koliki je dio ove raspodjele sporan, upišite ga. Ostavite polje prazno kad to ne znate."
+    ],
+    "after": [
+      "Ništa se ne dodjeljuje automatski. Novac koji nije dodijeljen ostaje dostupan, a možete ga primijeniti samo na račune istog dužnika, izdavatelja i valute.",
+      "Da biste ispravili raspodjelu, odaberite <strong>Poništi cijelu raspodjelu</strong>, upišite razlog i ponovno dodijelite. Da biste evidentirali novac koji ste već vratili iz nedodijeljenog iznosa, odaberite <strong>Evidentiraj zabilježeni povrat</strong>.",
+      "Ako Nessie ne može potvrditi ishod zapisa, odaberite <strong>Provjeri izvorni ishod</strong> prije ponovnog pokušaja, kako se ništa ne bi evidentiralo dvaput."
+    ]
+  },
+  "disputes": {
+    "title": "Evidentirajte i riješite spor",
+    "steps": [
+      "Otvorite izdani račun iz <strong>Financije</strong> › <strong>Računi</strong> i odaberite <strong>Evidentiraj spor</strong>.",
+      "Upišite sporne iznose po retku, datum početka važenja, razlog i mjesto gdje je spor prijavljen, npr. e-poštom ili pozivom.",
+      "Kad je spor riješen, odaberite <strong>Riješi spor</strong> i evidentirajte datum, razlog i izvor."
+    ]
+  },
+  "balance": {
+    "title": "Provjerite saldo klijenta",
+    "text": [
+      "Otvorite klijenta u <strong>Clients</strong> i odaberite <strong>Financije</strong>.",
+      "<strong>Saldo računa</strong> je iznos koji se još duguje na izdanim računima. <strong>Neto pozicija</strong> oduzima uplate i odobrenja evidentirana za istog dužnika koje još niste primijenili. Negativna neto pozicija znači da klijent ima kredit. Svaka valuta prikazana je u zasebnom retku. Ako nisu dostupni svi potrebni zapisi, Nessie kaže da neto pozicija nije dostupna.",
+      "Na primjer, otvoreni račun od 120 £ i uplata od 50 £ koja još nije primijenjena daju saldo računa od 120 £ i neto poziciju od 70 £."
+    ]
+  },
+  "schedule": {
+    "title": "Pogledajte što dospijeva i što je dospjelo",
+    "text": [
+      "<strong>Ugovoreni rokovi dospijeća</strong>, na pregledu Financija i u prikazu Financija klijenta, grupira iznose koji se duguju prema datumima dogovorenima na vašim računima. Koristi evidentirane datume dospijeća, raspodjele i sporove. Iznosi su označeni s <strong>Dospjelo</strong>, <strong>Sporno</strong> ili <strong>Nema datuma dospijeća</strong>.",
+      "Nesporni iznos nakon datuma dospijeća smatra se dospjelim kad zapisi dopuštaju samo jedan način podjele saldo na sporni i nesporni dio. Ako je moguće više podjela, podjela ostaje neriješena."
+    ]
+  },
+  "words": {
+    "title": "Što znače pojmovi",
+    "terms": [
+      {
+        "term": "Nacrt",
+        "meaning": "Račun koji pišete. Nema broja i ništa se ne duguje."
+      },
+      {
+        "term": "Čeka izdavanje",
+        "meaning": "Broj je rezerviran i PDF je fiksiran, ali izdavanje još nije evidentirano."
+      },
+      {
+        "term": "Izdano",
+        "meaning": "Financije su evidentirale dokument kao izdan."
+      },
+      {
+        "term": "Preostalo za naplatu",
+        "meaning": "Ono što ostaje od računa nakon uplata i odobrenja dodijeljenih tom računu."
+      },
+      {
+        "term": "Dostupno za dodjelu ili povrat",
+        "meaning": "Dio uplate ili odobrenja koji još niste primijenili ili vratili."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobro je znati",
+    "items": [
+      "Financije ne stvaraju poveznice za plaćanje i ne šalju podsjetnike za plaćanje automatski.",
+      "Salda obuhvaćaju ono što je evidentirano u Nessieju. Knjige vođene drugdje i uplate koje nitko nije evidentirao nisu uključene.",
+      "Stranica s popisom prikazuje jednu stranicu zapisa, zato je ne čitajte kao ukupan iznos.",
+      "Financije prikazuju samo zapise odabranog tima kojima vaš pristup omogućuje pristup. Zapisi svakog poslovnog subjekta čuvaju se odvojeno."
+    ]
+  }
+}

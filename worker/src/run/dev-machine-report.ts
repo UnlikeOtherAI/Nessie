@@ -12,6 +12,7 @@ type Machine = (Capacity | Placement)['machines'][number]
 type Report = Pick<Capacity, 'placement' | 'unassignedEnvironments' | 'machinesOmitted' | 'nextMachineOffset'
   | 'unassignedEnvironmentsOmitted'> & {
   catalogue?: Placement['catalogue']
+  endedSessionId?: string
   machines: Machine[]
   standaloneRepository?: z.infer<typeof StandaloneT3RepositoryStatusSchema>
 }

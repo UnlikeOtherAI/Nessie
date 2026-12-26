@@ -1,0 +1,76 @@
+{
+  "goal": {
+    "title": "Co zrobisz",
+    "text": [
+      "Założysz firmę hydrauliczną Kettle Lane Plumbing, wystawisz fakturę dla Marigold Café na £120 za wymianę kranu, wyślesz PDF e-mailem i zarejestrujesz płatność. Na koniec masz wystawioną fakturę, do której przypisane są pieniądze.",
+      "Przykładem jest brytyjski jednoosobowy przedsiębiorca, który nie jest zarejestrowany do VAT, oraz klient z Wielkiej Brytanii. Jeśli twoja firma jest zarejestrowana do VAT albo klient mieszka za granicą, przeczytaj przed startem, <countryRules>co obejmują reguły krajowe</countryRules>. Standardowa stawka VAT w Wielkiej Brytanii wymaga zasady momentu powstania obowiązku podatkowego, której Finanse jeszcze nie mogą zapisać. Finanse sprawdzają to, co wpiszesz; nie udzielają porad podatkowych, więc odpowiadaj tym, co jest prawdą dla twojej firmy."
+    ],
+    "items": [
+      "Zespół, który ma Finanse, bez jeszcze żadnego podmiotu gospodarczego. Finanse są testowane z ograniczoną liczbą zespołów.",
+      "Zgoda administratora platformy, nadana w Regułach dostępu, na zarządzanie podmiotami gospodarczymi, wystawcami, szkicami faktur, fakturami i otrzymanymi płatnościami. Właściciel albo administrator zespołu nie ma tych uprawnień domyślnie. Zob. <access>kto może korzystać z ksiąg</access>.",
+      "Zapis <businesses>firmy</businesses> dla Marigold Café i zapis <contacts>osoby</contacts> dla twojego kontaktu tam, z adresem e-mail, w sekcji <strong>Clients</strong>.",
+      "<mailboxes>Skrzynka pocztowa udostępniona zespołowi</mailboxes> w sekcji <strong>Mail</strong>.",
+      "Klient, który zgodził się otrzymywać faktury e-mailem. Finanse o to pytają i bez tego nie wystawią tej faktury.",
+      "Czas, aby wysłać fakturę w dniu, który na niej wpisujesz. Finanse liczą ten dzień w UTC."
+    ]
+  },
+  "setUp": {
+    "title": "1. Skonfiguruj swoją firmę",
+    "steps": [
+      "Otwórz <strong>Finanse</strong>. Przeczytaj do końca <terms>warunki Finansów</terms>, zaznacz wszystkie cztery oświadczenia i wybierz <strong>Przyjmij i kontynuuj</strong>. Jeśli już je zaakceptowałeś, Finanse otworzą się od razu.",
+      "Otwórz <strong>Administracja</strong> › <strong>Ustawienia finansów</strong> › <strong>Podmioty gospodarcze</strong> i wybierz <strong>Dodaj podmiot gospodarczy</strong>. Wpisz <strong>Kettle Lane Plumbing</strong> jako <strong>Nazwę podmiotu</strong>, wybierz <strong>Wielka Brytania</strong> w polu <strong>Kraj</strong> i <strong>Jednoosobowa działalność gospodarcza</strong> w polu <strong>Typ podmiotu</strong>, a następnie wybierz <strong>Zapisz podmiot</strong>. Firma pojawi się na liście.",
+      "Otwórz <strong>Administracja</strong> › <strong>Ustawienia finansów</strong> › <strong>Wystawca i numeracja</strong> i wybierz <strong>Uzupełnij z podmiotu gospodarczego</strong>. W sekcji <strong>Dane firmy</strong> dodaj <strong>Adres, wiersz 1</strong>, <strong>Miejscowość</strong>, <strong>Kod pocztowy</strong> i <strong>Dane kontaktowe wystawcy</strong>. W sekcji <strong>Podatki i zasady</strong> sprawdź, czy przy <strong>Rejestracja VAT</strong> jest <strong>Niezarejestrowany do VAT</strong>, wpisz datę, od której tak jest, w polu <strong>Status VAT obowiązuje od</strong>, i wybierz <strong>Bez daty końcowej</strong>. W sekcji <strong>Wygląd i logo</strong> wpisz swoje konto w polu <strong>Dane bankowe i płatności</strong>, potem <strong>14</strong> w polu <strong>Domyślna liczba dni do płatności</strong> oraz <strong>Płatność w ciągu 14 dni</strong> w polu <strong>Domyślne warunki płatności</strong>. Wybierz <strong>Zapisz dane wystawcy</strong>. Nessie pokazuje <strong>Zapisane przez Finanse.</strong>",
+      "Na karcie <strong>Numeracja</strong> wybierz <strong>Faktura</strong> jako <strong>Typ dokumentu</strong>, wpisz <strong>INV-</strong> w polu <strong>Prefiks numeru</strong> i <strong>1</strong> w polu <strong>Pierwszy numer</strong>, a następnie wybierz <strong>Utwórz serię numeracji</strong>. Seria pojawi się na liście."
+    ]
+  },
+  "draft": {
+    "title": "2. Przygotuj szkic faktury",
+    "steps": [
+      "Otwórz <strong>Finanse</strong> › <strong>Faktury</strong> i wybierz <strong>Nowa faktura</strong>. Na karcie <strong>Kontrahenci</strong> wybierz <strong>Wybierz odbiorcę faktury</strong>, wskaż Marigold Café i wybierz <strong>Skopiuj obecną nazwę do tego szkicu</strong>. Uzupełnij jego <strong>Adres, wiersz 1</strong>, <strong>Miejscowość</strong>, <strong>Kod pocztowy</strong> i <strong>Kod kraju</strong> (<strong>GB</strong>). Następnie wybierz <strong>Wybierz kontakt do dostawy</strong>, wskaż swój kontakt i naciśnij przycisk <strong>Użyj</strong> pokazujący jego adres e-mail.",
+      "Na karcie <strong>Dokument</strong> sprawdź, czy waluta to <strong>GBP</strong>, planowana data wystawienia to dzisiaj, termin płatności to 14 dni później i warunki płatności są wpisane. Na karcie <strong>Pozycje</strong> wybierz <strong>Dodaj pozycję</strong> i wpisz <strong>Wymiana kranu w kuchni</strong>, ilość <strong>1</strong>, cenę jednostkową <strong>120.00</strong> i rabat <strong>0</strong>. Wybierz <strong>Bez obliczania podatku</strong>."
+    ],
+    "after": [
+      "Nie ma przycisku Zapisz. Szkic zapisuje się sam, gdy wymagane pola są poprawne, a wiadomość nad nim pokazuje wtedy <strong>Zapisano w Finansach.</strong>"
+    ]
+  },
+  "issue": {
+    "title": "3. Wystaw i wyślij",
+    "text": [
+      "Wystawienie ma własne kontrole. Numer jest najpierw rezerwowany, a faktura uznawana jest za wystawioną, gdy Finanse mają zapis, że wysłałeś ją w dniu wystawienia."
+    ],
+    "steps": [
+      "Wybierz <strong>Sprawdź zapisaną fakturę</strong>. Wybierz swoją <strong>Serię numeracji</strong> i odpowiedz na pytania, pomijając opcjonalne: oba kraje <strong>Wielka Brytania (GB)</strong>, typ odbiorcy <strong>Firma</strong>, rodzaj dostawy <strong>Usługi</strong>, status dostawy <strong>Zakończona</strong>, sposób traktowania rabatu <strong>Brak</strong>, wcześniejsza płatność <strong>Nie</strong> oraz dzisiejsza data w polu <strong>Data dostawy</strong>. Wybierz <strong>Dalej</strong>: sposób opodatkowania <strong>Krajowa, niezarejestrowana do VAT</strong>, status identyfikatora podatkowego <strong>Nie przydzielono</strong> (kawiarnia w tym przykładzie go nie ma), podstawa terminu płatności <strong>Uzgodniona data</strong>, zgoda na dokument elektroniczny <strong>Tak</strong> oraz dzisiejsza data w polu <strong>Planowana data dostępności klienta</strong>. Wybierz <strong>Dalej</strong>, wpisz <strong>Koniec okresu rozliczeniowego</strong> dla swojego bieżącego okresu i <strong>Nie</strong> przy wstrzymaniu prawnym, a następnie wybierz <strong>Sprawdź te dane</strong>.",
+      "Wybierz <strong>Przygotuj dokument z numerem</strong>, a potem <strong>Otwórz przygotowanie dokumentu z numerem</strong>. Wybierz <strong>Pobierz utrwalony PDF</strong> i sprawdź go. Strona mówi, że numer jest zarezerwowany, a wystawienie oczekuje na zatwierdzenie.",
+      "Wybierz <strong>Wyślij PDF e-mailem</strong>, wskaż skrzynkę zespołu, wybierz <strong>Sprawdź e-mail</strong>, a następnie <strong>Wyślij e-mail</strong>. Nessie pokazuje, że serwer poczty przyjął wiadomość, a Finanse zapisały wysyłkę. Jeśli zamiast tego pojawi się <strong>Zapisz wysyłkę</strong>, wybierz ją.",
+      "Wybierz <strong>Zakończ wystawianie</strong>, a potem <strong>Potwierdź wystawienie</strong>. Wybierz <strong>Otwórz wystawiony dokument</strong>. Faktura pojawi się teraz w <strong>Wszystkie wystawione</strong>."
+    ]
+  },
+  "payment": {
+    "title": "4. Zarejestruj płatność",
+    "text": [
+      "Zrób to, gdy £120 trafi na twoje konto w banku. Zapisanie tego nie przenosi żadnych pieniędzy."
+    ],
+    "steps": [
+      "Otwórz <strong>Finanse</strong> › <strong>Otrzymane płatności</strong> i wybierz <strong>Zarejestruj otrzymane pieniądze</strong>. Wybierz Marigold Café przez <strong>Wybierz dłużnika</strong>, wpisz <strong>Marigold Café</strong> pod <strong>Kto faktycznie zapłacił</strong>, a potem <strong>120.00</strong>, <strong>GBP</strong> i datę, w której pieniądze dotarły. Wybierz <strong>Wybierz dowód</strong>, wpisz numer referencyjny z wyciągu bankowego, wybierz <strong>Użyj tego odniesienia</strong>, a następnie <strong>Sprawdź zapis</strong> i <strong>Potwierdź zapis</strong>.",
+      "Wybierz <strong>Otwórz płatność</strong>, a potem <strong>Przypisz do faktury</strong>. Wybierz swoją fakturę, wpisz <strong>120.00</strong> i datę, zostaw część sporną pustą, a następnie wybierz <strong>Sprawdź zapis</strong> i <strong>Potwierdź zapis</strong>."
+    ]
+  },
+  "check": {
+    "title": "Sprawdź, czy się udało",
+    "text": [
+      "Płatność nie pokazuje nic pozostałego w <strong>Dostępne do przypisania lub zwrotu</strong>, a twoja faktura jest na liście w <strong>Finanse</strong> › <strong>Faktury</strong> › <strong>Wszystkie wystawione</strong>."
+    ],
+    "items": [
+      "Jeśli dane są odrzucane albo wystawienie jest niedostępne, sprawdź, czy data wystawienia, data dostawy i planowana data dostępności to dzisiaj, czy oba adresy są kompletne i czy daty statusu VAT są uzupełnione. Potem sprawdź swoje <access>uprawnienia</access>. Więcej w <issue>przygotowanie i wystawianie</issue>.",
+      "Jeśli <strong>Wyślij PDF e-mailem</strong> brakuje albo jest zablokowane, najpierw pobierz utrwalony PDF, sprawdź, czy szkic miał kontakt do dostawy z adresem e-mail i czy zespół ma wspólną skrzynkę, a wyślij w dniu wystawienia. Zob. <email>wysyłanie PDF e-mailem</email>."
+    ]
+  },
+  "next": {
+    "title": "Co dalej",
+    "items": [
+      "<credits>Wystaw fakturę korygującą albo anuluj fakturę</credits>, jeśli coś na niej było błędne.",
+      "<overdue>Zobacz, co jest do zapłaty i zaległe</overdue>.",
+      "<booksTutorial>Prowadź księgę kasową i sprawdzaj ją z bankiem</booksTutorial>."
+    ]
+  }
+}

@@ -1,0 +1,202 @@
+{
+  "intro": "Sellel lehel näed, kuidas inimesed ja programmid sinu Nessie’sse pääsevad, hoiad saladusi võtmeid, lõpetad seansi, mida ei tunne ära, ning kontrollid, mis meeskonnas tehtud on.",
+  "where": {
+    "title": "Kust seda leida",
+    "items": [
+      "Ava <strong>Admin</strong> → <strong>Turvalisus</strong>.",
+      "Oma võtmete, programmide ja seansside jaoks ava konto menüü → <strong>Sinu seaded</strong> → <strong>Turvalisus</strong>."
+    ],
+    "after": [
+      "Kõik näevad <strong>Access keys</strong>, <strong>Nessie MCP</strong> ja <strong>Aktiivsed seansid</strong>. <strong>Ühekordne sisselogimine</strong>, <strong>Auditilogi</strong> ja <strong>Dokumentide jagamine</strong> on mõeldud organisatsiooni haldajatele."
+    ]
+  },
+  "signIn": {
+    "title": "Kuidas sisselogimine toimib",
+    "text": [
+      "Kui sinu Nessie logib inimesed sisse UnlikeOtherAI kaudu, haldab see teenus sinu parooli ja kaheastmelist kinnitust ning sa muudad neid seal. Paigaldus ilma selleta hoiab oma kontosid, mille paroolid on Nessie’s.",
+      "Nessie võib küsida koodi sinu autentimisrakendusest, kui näitad salvestatud võtit. Vaata <showKey>Kuva või kopeeri võti</showKey>. Kui ei saa sisse logida, vaata <problems>Sisselogimise probleemid</problems>."
+    ]
+  },
+  "sso": {
+    "title": "Kontrolli ühekordset sisselogimist",
+    "text": [
+      "Omanikud ja administraatorid näevad, kas sinu organisatsioon logib inimesed sisse oma identiteedipakkuja kaudu. Ühendus seadistatakse ja muudetakse UnlikeOtherAI-s, mitte Nessie’s."
+    ],
+    "steps": [
+      "Ava <strong>Admin</strong> → <strong>Turvalisus</strong> → <strong>Ühekordne sisselogimine</strong>.",
+      "Loe iga ühenduse olek jaotises <strong>Identiteedipakkujad</strong> ja reegel jaotises <strong>Nõutav sisselogimine</strong>.",
+      "Kumbagi muutmiseks vajutab organisatsiooni UnlikeOtherAI omanik nuppu <strong>Halda UnlikeOtherAI-s</strong>."
+    ],
+    "after": [
+      "Nõutav sisselogimine on üks kolmest reeglist: inimesed võivad endiselt kasutada muid lubatud meetodeid, inimesed kinnitatud organisatsiooni e-posti domeeniga peavad kasutama ühekordset sisselogimist või peab seda kasutama kogu organisatsioon. Paigaldus, mis ei kasuta UnlikeOtherAI-d, ei oma organisatsiooni ühekordset sisselogimist."
+    ]
+  },
+  "sessions": {
+    "title": "Logi seade välja",
+    "steps": [
+      "Ava <strong>Turvalisus</strong> ja vali <strong>Aktiivsed seansid</strong>. Seal on loetletud sinu kontole sisse logitud seadmed ja iga viimane aktiivsus.",
+      "Leia seade, mida ei kasuta või ei tunne ära, ja vajuta <strong>Logi välja</strong>.",
+      "Kinnita <strong>Logi see seade välja?</strong> See seade logitakse kohe välja."
+    ],
+    "after": [
+      "Seade, mida kasutad, on märgitud <strong>See seade</strong>. Selle seadme väljalogimiseks kasuta konto menüüs nuppu <strong>Logi välja</strong>."
+    ]
+  },
+  "password": {
+    "title": "Muuda oma parooli",
+    "text": [
+      "See kehtib paigaldustele, mis hoiavad oma kontosid. Kui sinu konto logib sisse identiteedipakkuja kaudu, muuda parooli selle pakkujaga."
+    ],
+    "steps": [
+      "Ava <strong>Turvalisus</strong> → <strong>Aktiivsed seansid</strong> ja leia <strong>Parool</strong>.",
+      "Sisesta oma <strong>Praegune parool</strong>, seejärel <strong>Uus parool</strong> vähemalt 8 märgiga ja uuesti jaotises <strong>Kinnita uus parool</strong>.",
+      "Vajuta <strong>Muuda parooli</strong>."
+    ]
+  },
+  "keys": {
+    "title": "Lisa võti",
+    "text": [
+      "Juurdepääsuvõti on salvestatud saladus, näiteks teenuse žeton, mida agendid saavad kasutada, ilma et sina seda vestlusse kleepiksid."
+    ],
+    "steps": [
+      "Ava <strong>Turvalisus</strong> → <strong>Access keys</strong> ja vajuta <strong>Lisa võti</strong>.",
+      "Sisesta <strong>Saladuse nimi</strong>, ehk saladuse nimi: suurtähed, numbrid ja allkriipsud, algus tähega. Seejärel sisesta <strong>Väärtus</strong>.",
+      "Kui see aitab, lisa <strong>Kasutajanimi</strong>, <strong>Veebiaadress</strong> ja <strong>Märkus</strong>.",
+      "Jaotises <strong>Kellele saadaval</strong> vali <strong>Ainult mina</strong>, <strong>Projekt</strong>, <strong>See meeskond</strong> või <strong>Kogu organisatsioon</strong>.",
+      "Vajuta <strong>Salvesta saladus</strong>."
+    ],
+    "after": [
+      "Ainult organisatsiooni omanik või administraator saab salvestada võtme projekti, meeskonna või organisatsiooni jaoks. Kõigi teiste võti salvestatakse nende enda omana.",
+      "Võtme kuvamiseks, kopeerimiseks või muutmiseks vaata <showKey>Kuva või kopeeri võti</showKey> ja <editKey>Muuda võtit</editKey>."
+    ]
+  },
+  "precedence": {
+    "title": "Tea, millist võtit kasutatakse",
+    "text": [
+      "Sama saladuse nimega võtit saab salvestada mitmel tasemel. Järjekord on organisatsioon, meeskond, projekt ja siis sinu oma. Kõige konkreetsem võidab.",
+      "Selle peatamiseks lülitab omanik või administraator jagatud võtme salvestamisel sisse <strong>Takista ülekirjutamist</strong>. Siis võidab laiem võti ja selle alla ei saa lisada uut sama nimega võtit."
+    ],
+    "items": [
+      "<strong>Kust see tuleb</strong> näitab kasutusel olevale võtmele <strong>Kehtiv</strong> ja ülekirjutamist takistavale võtmele <strong>Lukus</strong>.",
+      "Tuhmistatud võti ei ole see, mida kasutatakse. Veerg ütleb, mis seda ülekirjutab või lukustab."
+    ]
+  },
+  "revoke": {
+    "title": "Tühista võti",
+    "steps": [
+      "Leia võti jaotisest <strong>Access keys</strong> ja vajuta <strong>Tühista</strong>.",
+      "Kinnita <strong>Tühista see võti?</strong> nupuga <strong>Tühista saladus</strong>. Võti lakkab töötamast kõikjal, kus seda kasutati."
+    ],
+    "after": [
+      "Sa saad tühistada oma võtmed. Organisatsiooni omanikud ja administraatorid saavad tühistada jagatud võtmed. Tühistatud ja aegunud võtmete nägemiseks lülita sisse <strong>Näita tühistatuid</strong>."
+    ]
+  },
+  "programs": {
+    "title": "Halda programme, mis on sisse logitud sinu nimel",
+    "text": [
+      "Programm, nagu ChatGPT, Claude või kodeerimisagent, saab sisse logida sinu nimel Nessie MCP kaudu. See töötab sinu juurdepääsuga. Vaata <connect>Ühenda oma agent Nessie’ga</connect>."
+    ],
+    "steps": [
+      "Ava <strong>Turvalisus</strong> → <strong>Nessie MCP</strong>.",
+      "Loe <strong>Programmid, mis on sisse logitud sinu nimel</strong>: iga programm, kas see on <strong>Aktiivne</strong>, <strong>Aegunud</strong> või <strong>Tühistatud</strong>, ja millal see aegub.",
+      "Vajuta programmile, et näha, mida see teha saab, milliste meeskondade ja postkastideni see ulatub ning millal seda viimati kasutati.",
+      "Et selle juurdepääs lõpetada, vajuta <strong>Tühista</strong>."
+    ],
+    "after": [
+      "Juurdepääs kestab kuni näidatud kuupäevani või kuni see tühistatakse või läheb 90 päeva kasutamata.",
+      "Käsurea agendi sidumiseks vajuta <strong>Seo agent</strong>, sisesta tööriista näidatud <strong>Sidumiskood</strong>, loe läbi, mida ta teha saab, ja vajuta <strong>Luba</strong>. Luba ainult siis, kui oled just ise selle tööriista käivitanud."
+    ]
+  },
+  "codingSessions": {
+    "title": "Lase programmil alustada kodeerimisseansse",
+    "text": [
+      "See on pakutud sinu enda aktiivsele programmile, millel on luba <strong>Juhi kodeerimistööd</strong>."
+    ],
+    "steps": [
+      "Ava programm jaotisest <strong>Programmid, mis on sisse logitud sinu nimel</strong>.",
+      "Jaotises <strong>Alusta kodeerimisseansse</strong> vali <strong>T3 keskkond</strong> ja <strong>Nessie agent</strong>.",
+      "Vajuta <strong>Luba alustamine</strong>. Et see hiljem tagasi võtta, vajuta selles jaotises <strong>Tühista</strong>."
+    ]
+  },
+  "organisationPrograms": {
+    "title": "Juhi organisatsiooni sidutud programme",
+    "text": [
+      "Organisatsiooni administraatorid näevad Adminis vahekaardil <strong>Nessie MCP</strong> jaotist <strong>Organisatsiooni sidutud agendid</strong>. Igal kirjel on näidatud, kelle nimel ta <strong>Töötab kui</strong>, ja seda saab tühistada.",
+      "Kui <strong>Luba agendi sidumine</strong> välja lülitada, uusi programme enam ei kinnitata. Juba seotud programmid ei saa selle väljalülitamise ajal organisatsiooni meeskondades tegutseda."
+    ]
+  },
+  "audit": {
+    "title": "Otsi auditilogist",
+    "text": [
+      "Omanikud ja administraatorid näevad, kes mida tegi. Logi näitab meeskonda, kus sa töötad, ning organisatsiooni tervikut puudutavaid kirjeid. Et näha teist meeskonda, lülitu sinna."
+    ],
+    "steps": [
+      "Ava <strong>Admin</strong> → <strong>Turvalisus</strong> → <strong>Auditilogi</strong>.",
+      "Kitsenda filtreid väljadega <strong>Kes</strong>, <strong>Mis</strong>, <strong>Kus</strong>, <strong>Saatja</strong> ja <strong>Kellele</strong> ning vali <strong>Kõik</strong>, <strong>Õnnestus</strong>, <strong>Keelduti</strong> või <strong>Ebaõnnestus</strong>.",
+      "Kirje avamiseks vajuta sellel. <strong>Tühista filtrid</strong> näitab taas kõike."
+    ],
+    "after": [
+      "<strong>Kes</strong> loetleb kuni 100 kõige aktiivsemat inimest ja programmi."
+    ]
+  },
+  "entry": {
+    "title": "Loe auditikirjet",
+    "items": [
+      "<strong>Mis juhtus</strong>: millal, kes, mis, tulemus ja põhjus ning kirje, meeskond, projekt või vestlus, mida see puudutas.",
+      "<strong>Üksikasjad</strong>: kõik muu, mis tegevusega koos salvestati.",
+      "<strong>Kirje</strong>: tegevuse kood, tegija, päring, IP-aadress, brauser või rakendus ja kirje number.",
+      "<strong>Seotud</strong>: sama inimese teised kirjed või sama tegevuse kirjed."
+    ]
+  },
+  "verify": {
+    "title": "Kontrolli ja ekspordi auditilogi",
+    "steps": [
+      "Vajuta <strong>Kontrolli terviklikkust</strong>. See kontrollib organisatsiooni iga kirjet eelmise vastu.",
+      "Loe tulemust. Seal öeldakse, et kõik kirjed on kinnitatud, kui palju vanemaid kirjeid on kinnitamisest varasemad ja seetõttu kontrollimata, või kus ahel ei klapi. Vajuta <strong>Ava see kirje</strong>, et seda näha.",
+      "Koopia tegemiseks sea filtrid ja vajuta <strong>Ekspordi</strong>. Saad CSV-faili kõigist vastavatest kirjetest, või kõigist, kui filtrit pole seatud."
+    ],
+    "after": [
+      "Ahel, mis ei klapi, tähendab, et kirjet on muudetud, eemaldatud, lisatud või nihutatud. Iga eksport salvestatakse ise logisse."
+    ]
+  },
+  "sharing": {
+    "title": "Halda dokumentide jagamist lingiga",
+    "text": [
+      "Link lubab kellelgi avada dokumendi ilma sisselogimata. See on lubatud, kui sa seda välja ei lülita. Dokumendi jagamiseks vaata <shareDocument>Dokumendi jagamine lingiga</shareDocument>."
+    ],
+    "steps": [
+      "Ava <strong>Admin</strong> → <strong>Turvalisus</strong> → <strong>Dokumentide jagamine</strong>.",
+      "Organisatsioonile määra <strong>Luba jagamine lingiga</strong>. Meeskonnad järgivad seda, kui nad ise teisiti ei vali. Lülita sisse <strong>Sama kõigile meeskondadele</strong>, et neil valikut ei oleks.",
+      "Sinu meeskonnale määra <strong>Luba jagamine lingiga</strong> selles meeskonnas.",
+      "Vaata üle, mida on jagatud lingiga. Lingi lõpetamiseks kõigi jaoks vajuta <strong>Lõpeta jagamine</strong>."
+    ],
+    "after": [
+      "Kui jagamine on välja lülitatud, lingid ei avane."
+    ]
+  },
+  "words": {
+    "title": "Mida sõnad tähendavad",
+    "terms": [
+      {
+        "term": "Seanss",
+        "meaning": "Üks sisselogitud seade või brauser."
+      },
+      {
+        "term": "Juurdepääsuvõti",
+        "meaning": "Salvestatud salasõna, mida Nessie ja selle agendid saavad kasutada."
+      },
+      {
+        "term": "Saladusvõti",
+        "meaning": "Juurdepääsuvõtme nimi, mille järgi otsustatakse, kumb võidab."
+      },
+      {
+        "term": "Seotud programm",
+        "meaning": "Programm, mille oled lubanud töötada Nessies sinu nimel."
+      },
+      {
+        "term": "Keelduti",
+        "meaning": "Auditilogis: midagi üritati, aga seda ei lubatud."
+      }
+    ]
+  }
+}

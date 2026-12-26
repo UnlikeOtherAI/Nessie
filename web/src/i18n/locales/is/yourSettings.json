@@ -15,24 +15,29 @@
         "Í iOS og Android skaltu velja teymið þitt áður en þú opnar <strong>Stjórnun</strong>. Ef valkosturinn sést ekki skaltu leita að honum undir <strong>Meira</strong>. Heimildir þínar í teyminu ráða því hvaða stillingum þú getur breytt."
       ],
       "items": [
-        "<strong>Prófíll</strong> — hvernig þú birtist.",
-        "<strong>Tengdir reikningar</strong> → <strong>Tölvupóstur</strong> — póst- og dagatalsreikningarnir þínir og það sem teymið þitt sér af dagatalinu þínu.",
-        "<strong>Appearance</strong> — litir, leiðsögn, textastærð og aðrar birtingarstillingar.",
-        "<strong>Notifications</strong> — hvaða tilkynningar berast og hvenær.",
-        "<strong>Öryggi</strong> → <strong>Aðgangslyklar</strong> — lyklar og innskráningar vistaðar fyrir samþættingar."
+        "<strong>Prófíll</strong>: mynd þín, staða, hvernig þú birtist, símanúmer og tilkynningavalkostir.",
+        "<strong>Tilkynningar</strong>: hvaða tilkynningar eru sendar og hvenær.",
+        "<strong>Útlit</strong>: þemu, leiðsögn, textastærð og myndir umboðsmanna.",
+        "<strong>Staða</strong>: hvað þú ert að gera, birt við hliðina á nafninu þínu, og áætlanir hennar.",
+        "<strong>Google</strong>: Google-reikningarnir þínir og það sem Nessie má nálgast í þeim.",
+        "<strong>Tengdir reikningar</strong>: póstur þinn, spjall, verkefnatól, vafri, gervigreind og forritareikningar.",
+        "<strong>Tölvurnar þínar</strong>: tölvurnar sem þú hefur tengt. Sjá <computers>Nessie Computer</computers>.",
+        "<strong>Öryggi</strong>: aðgangslyklar þínir, setur og forrit skráð inn sem þú."
+      ],
+      "after": [
+        "Gestur í teymi sér ekki <strong>Google</strong>, <strong>Tengdir reikningar</strong> eða <strong>Tölvurnar þínar</strong>."
       ]
     },
     "appearance": {
       "title": "Breyttu útliti Nessie",
       "items": [
-        "Opnaðu <strong>Your settings</strong> → <strong>Appearance</strong> → <strong>Colours</strong> til að velja <strong>Theme</strong> fyrir reikninginn þinn.",
-        "Þemað <strong>Classic</strong> fylgir útlitsstillingu símans: kolgrár bakgrunnur í dökkri stillingu og hvítur í ljósri.",
+        "Opnaðu <strong>Stillingarnar þínar</strong> → <strong>Útlit</strong> → <strong>Litir</strong> til að velja <strong>Þema</strong> fyrir reikninginn þinn. Sjá <themes>Veldu þema</themes>.",
         "Undir <strong>Styles</strong> skaltu velja <strong>Text size</strong> eða <strong>Navigation style</strong>. <strong>Classic</strong> sýnir samtöl umboðsmanns við hlið spjallsins. <strong>Tree</strong> sýnir þau undir umboðsmanninum í vinstri valmyndinni og opnar skjöl sem tré.",
         "Þar sem forritið styður það skaltu breyta <strong>App icon</strong> undir <strong>Styles</strong>.",
         "Til að breyta tungumáli Nessie skaltu opna reikningsvalmyndina og velja <strong>Language</strong>."
       ],
       "after": [
-        "<strong>Agent portraits</strong> sýnir myndstillingar teymisins. Eigendur og stjórnendur fyrirtækis geta breytt þeim fyrir teymið."
+        "<strong>Myndir umboðsmanna</strong> stillir hvernig umboðsmenn teymisins þíns eru teiknaðir. Sjá <portraits>myndir umboðsmanna</portraits>."
       ]
     },
     "navigation": {
@@ -53,7 +58,8 @@
         "Opnaðu <strong>Your settings</strong> → <strong>Notifications</strong>. Sömu stjórntæki eru á <strong>Profile</strong>. Breytingar vistast um leið og þú gerir þær."
       ],
       "items": [
-        "Undir <strong>Push</strong> skaltu nota <strong>Push enabled</strong> til að stjórna afhendingu. Undir <strong>Notify me about</strong> skaltu velja tegundirnar sem þú vilt, svo sem <strong>Channel messages</strong> eða <strong>Mentions</strong>. Slökktu á <strong>Show message text</strong> til að halda texta skilaboða utan ýtitilkynninga. Í tilkynningum um einkaskilaboð birtist heiti samtalsins aðeins ef það er annað en nafn sendandans.",
+        "Undir <strong>Ýtitilkynningar</strong>, notaðu <strong>Ýtitilkynningar virkar</strong> til að stjórna afhendingu, og veldu gerðir undir <strong>Láta mig vita um</strong>. Sjá <kinds>hvað hver gerð sendir</kinds>.",
+        "Slökktu á <strong>Sýna skilaboðatexta</strong> til að halda texta skilaboða úr ýtitilkynningum. Tilkynningar um beinskilaboð sýna heiti samtalsins aðeins þegar það er annað en nafn sendanda.",
         "Þegar skilaboðatexti er sýndur geta tilkynningar um svör sem eru lengri en 20 orð sýnt einnar línu samantekt frá aðstoðarmanninum. Fyrir styttri svör birtist texti skilaboðanna.",
         "Kveiktu á <strong>Quiet hours</strong> og veldu <strong>Start</strong>, <strong>End</strong> og <strong>Time zone</strong> til að stilla afhendingu niður samkvæmt tímaáætlun.",
         "Fyrir hlé á öllum Nessie-tækjunum þínum skaltu nota <strong>Focus mode</strong> → <strong>Pause distractions</strong>. Það setur ýtitilkynningar, forritamerki og áherslu á ólesið í bið þar til þú slekkur á því.",
@@ -113,7 +119,7 @@
     "microsoft": {
       "title": "Tengja Microsoft-dagatal",
       "text": [
-        "Dagatalið þitt getur verið frá Google eða Microsoft. Google-dagatal er tengt í <strong>Dagatal og Meet</strong>. Fyrir Microsoft:"
+        "Dagatalið þitt getur verið Google eða Microsoft. Google-dagatal er tengt á <googleGuide>Stillingarnar þínar → Google</googleGuide>. Fyrir Microsoft:"
       ],
       "steps": [
         "Í <strong>Tölvupóstur</strong> skaltu ýta á <strong>Tengja pósthólf</strong>, velja <strong>Microsoft</strong> og skrá þig inn. Reikningurinn er tengdur fyrir tölvupóst.",
@@ -150,6 +156,9 @@
       "title": "Aðgangslyklar",
       "text": [
         "<strong>Öryggi</strong> → <strong>Aðgangslyklar</strong> sýnir lykla og innskráningar sem vistaðar eru fyrir samþættingar: þína eigin og þá sem tilheyra fyrirtækinu, teyminu sem þú vinnur í og verkefnum þess. Gildin haldast í hvelfingunni."
+      ],
+      "after": [
+        "Til að bæta við, afturkalla eða takmarka lykil, sjá <security>Öryggi og innskráningu</security>."
       ]
     },
     "showKey": {
@@ -182,6 +191,280 @@
       "items": [
         "Liturinn þinn, hvað umboðsmenn kalla þig og hvað teymið þitt sér af dagatalinu þínu gilda í einu fyrirtæki. Í öðru fyrirtæki velur þú aftur.",
         "Google- eða Microsoft-reikningur tilheyrir teyminu þar sem þú tengdir hann."
+      ]
+    },
+    "photo": {
+      "title": "Breyttu prófílmyndinni þinni",
+      "steps": [
+        "Opnaðu <strong>Stillingarnar þínar</strong> → <strong>Prófíll</strong>.",
+        "Undir <strong>Prófílmynd</strong>, ýttu á <strong>Hlaða upp mynd</strong> eða <strong>Skipta um mynd</strong> og veldu PNG-, JPG- eða WebP-skrá allt að 5 MB.",
+        "Dragðu myndina til að færa hana og notaðu rennuna til að zooma. Ýttu á <strong>Vista mynd</strong>."
+      ],
+      "after": [
+        "Ýttu á <strong>Fjarlægja</strong> til að taka myndina þína burt.",
+        "Ef þú skráir þig inn með UnlikeOtherAI geymir hann myndina þína, svo breyting hér gildir alls staðar þar sem þú notar þann reikning."
+      ]
+    },
+    "telephone": {
+      "title": "Bættu við símanúmerinu þínu",
+      "text": [
+        "<strong>Símanúmer</strong> er undir <strong>Prófíl</strong> þegar þú skráir þig inn með UnlikeOtherAI. Gestir hafa það ekki."
+      ],
+      "steps": [
+        "Skrifaðu númerið þitt með landsnúmeri, eins og +44, og ýttu á <strong>Vista númer</strong>.",
+        "Ef teymið þitt er með textanúmer í sama landi sendir Nessie þér kóða í SMS. Ef enginn kemur, ýttu á <strong>Staðfesta númerið mitt</strong>.",
+        "Skrifaðu <strong>Sex stafa kóðann</strong> og ýttu á <strong>Staðfesta kóða</strong>. Númerið birtist þá sem <strong>Sannprófað</strong>."
+      ],
+      "after": [
+        "<strong>Sýnilegt samstarfsfólki</strong> ákveður hvort teymið þitt sér númerið. Þegar þú breytir sannprófuðu númeri er það gamla áfram virkt þar til þú sannprófar það nýja."
+      ]
+    },
+    "status": {
+      "title": "Stilltu stöðuna þína",
+      "text": [
+        "Staða segir hvað þú ert að gera. Mynd hennar birtist við hliðina á nafninu þínu, og hún er þín í öllum teymum einnar stofnunar."
+      ],
+      "steps": [
+        "Opnaðu reikningsvalmyndina þína og veldu <strong>Setja upp stöðu</strong>, eða <strong>Breyta stöðum</strong> þegar þú átt eina. Þú getur líka opnað <strong>Stillingarnar þínar</strong> → <strong>Staða</strong>.",
+        "Fyrir algenga stöðu, ýttu á <strong>Á fundi</strong>, <strong>Veikur</strong> eða <strong>Í fríi</strong> við hliðina á <strong>Fljótleg viðbót</strong>. Hún er búin til og kveikt er á henni.",
+        "Fyrir þína eigin, ýttu á <strong>Ný staða</strong>, veldu <strong>Tákn</strong>, skrifaðu <strong>Merkimiða</strong> og ýttu á <strong>Bæta við stöðu</strong>.",
+        "Á síðu stöðunnar, veldu <strong>Hreinsa sjálfkrafa</strong>: <strong>Aldrei</strong>, eða tíma frá 15 mínútum upp í 24 klukkustundir. Ný staða er stillt á að hreinsast eftir 1 klukkustund.",
+        "Kveiktu á <strong>Virk</strong> til að sýna hana."
+      ],
+      "after": [
+        "Aðeins ein staða getur verið kveikt í einu. Stöðurnar þínar eru líka á listanum í reikningsvalmyndinni: veldu eina til að sýna hana, eða notaðu <strong>Hreinsa stöðu</strong> til að fjarlægja hana."
+      ]
+    },
+    "statusSchedule": {
+      "title": "Kveiktu á stöðu eftir áætlun",
+      "steps": [
+        "Opnaðu stöðuna og ýttu á <strong>Bæta við áætlun</strong>.",
+        "Veldu <strong>Gerð</strong>. Fyrir <strong>Vikulega</strong>, veldu dagana, <strong>Upphafstíma</strong>, <strong>Lokatíma</strong> og <strong>Tímabelti</strong>. Fyrir <strong>Dagsetningarbil</strong>, skrifaðu hvenær hún <strong>Hefst</strong> og <strong>Lýkur</strong>.",
+        "Ýttu á <strong>Bæta við áætlun</strong>."
+      ],
+      "after": [
+        "Staðan kveikist sjálf á áætluðum tíma. Ef þú slekkur á henni handvirkt stöðvast ekki áætlun sem er í gangi."
+      ]
+    },
+    "availability": {
+      "title": "Sýndu hvort þú ert til taks",
+      "text": [
+        "Reikningsvalmyndin þín sýnir hvort þú ert til taks: <strong>Virk</strong>, <strong>Fjarverandi</strong> eða <strong>Ótengt</strong>. Veldu eina af þremur stillingum undir henni."
+      ],
+      "terms": [
+        {
+          "term": "Sjálfvirkt",
+          "meaning": "Nessie ákveður. Þú birtist sem fjarverandi eftir fimm mínútur án virkni eða meðan Nessie er falið í bakgrunni."
+        },
+        {
+          "term": "Virk",
+          "meaning": "Þú birtist sem virk meðan Nessie er tengt, hvort sem þú ert að nota það eða ekki."
+        },
+        {
+          "term": "Fjarverandi",
+          "meaning": "Þú birtist sem fjarverandi þar til þú velur eitthvað annað."
+        }
+      ],
+      "after": [
+        "Þegar Nessie er lokað eða hefur misst tenginguna sést að þú ert ótengd(ur), sama hvað þú valdir."
+      ]
+    },
+    "themes": {
+      "title": "Veldu þema",
+      "text": [
+        "Undir <strong>Útlit</strong> → <strong>Litir</strong>, veldu þema. <strong>Nota sjálfgefið fyrir teymi</strong> fylgir því sem teymið þitt eða stofnunin hefur stillt; þema sem þú velur sjálf/ur gengur framar þeim sjálfgefna."
+      ],
+      "terms": [
+        {
+          "term": "Nessie",
+          "meaning": "Dökkblá leiðsögn í kringum hvítt vinnusvæði."
+        },
+        {
+          "term": "Sandstone",
+          "meaning": "Heitir sandfletir með terrakottu-stýringum."
+        },
+        {
+          "term": "Klassískt",
+          "meaning": "Plómulituð leiðsögn við hliðina á nærhvítri síðu. Í síma fylgir það útliti símans í staðinn: kolgrár bakgrunnur í dökkri stillingu og hvítur í ljósri stillingu."
+        },
+        {
+          "term": "Miðnætti",
+          "meaning": "Hlutlausir skífuflettir með skýrum bláum áherslulit."
+        },
+        {
+          "term": "Dagsbirta",
+          "meaning": "Ljósir fletir, dökkur texti og bláir áherslulitir."
+        },
+        {
+          "term": "Svart og hvítt",
+          "meaning": "Hvítir fletir með svörtum og gráum stýringum."
+        },
+        {
+          "term": "Skógur, Hafið, Sólsetur, Rós, Grafít",
+          "meaning": "Dökk þemu í grænu, blágrænu, appelsínugulu, plómulitu og gráu."
+        },
+        {
+          "term": "Mikil birtuskil",
+          "meaning": "Mesti aðskilnaður fyrir texta, stýringar og fleti."
+        },
+        {
+          "term": "Kerfi",
+          "meaning": "Fylgir ljósri eða dökkri stillingu tækisins þíns."
+        }
+      ],
+      "after": [
+        "Ef stofnunin þín hefur sína eigin liti, eða einhver hefur hlaðið upp þema, birtast þau í sama lista. Litir stofnunar eru stilltir undir <teams>Teymi og fyrirtæki þitt</teams>."
+      ]
+    },
+    "customTheme": {
+      "title": "Hladdu upp þínu eigin þema",
+      "text": [
+        "Stjórnendur teyma geta bætt þemum við teymið sitt. Stjórnendur stofnunar geta bætt þeim við eitt teymi eða alla stofnunina."
+      ],
+      "steps": [
+        "Undir <strong>Litir</strong>, ýttu á <strong>Hlaða upp sérsniðnu þema</strong>.",
+        "Ef þú þarft upphafspunkt, ýttu á <strong>Sækja dæmi</strong> og breyttu skránni inni í henni.",
+        "Veldu <strong>ZIP-skrána</strong> þína. Hún má mest vera 128 KiB. Nessie sýnir heiti þemans og liti þess, eða segir hvað er að skránni.",
+        "Undir <strong>Aðgengilegt</strong>, veldu <strong>Þetta teymi</strong> eða <strong>Stofnun</strong>. Kveiktu á <strong>Gera sjálfgefið</strong> ef fólk sem hefur ekki valið þema á að fá það.",
+        "Ýttu á <strong>Hlaða upp</strong>."
+      ],
+      "after": [
+        "Til að breyta sjálfgefna þemanu síðar, veldu það undir <strong>Sjálfgefið þema</strong>. Ef þú stýrir báðum stigum velur <strong>Sjálfgefið fyrir</strong> hvort þeirra þú ert að stilla, og sjálfgefið þema teymis gengur framar sjálfgefna þema stofnunarinnar.",
+        "Til að fjarlægja þema sem hlaðið var upp, ýttu á eyðingarhnappinn á línunni þess og staðfestu. Hver sem notar það fær sjálfgefið þema teymisins."
+      ]
+    },
+    "portraits": {
+      "title": "Veldu hvernig myndir umboðsmanna líta út",
+      "text": [
+        "Undir <strong>Útlit</strong> → <strong>Myndir umboðsmanna</strong> velja eigendur og stjórnendur stofnunar <strong>Stíl mynda</strong> fyrir teymi. Allir aðrir geta séð hvaða stíll er í notkun."
+      ],
+      "items": [
+        "Stílarnir eru <strong>Vingjarnlegir fagmenn</strong>, <strong>Ljósmyndarealískir fagmenn</strong>, <strong>Skógarleiðsögumenn</strong>, <strong>Retró-hjálparar</strong>, <strong>Töfraskrifborðið</strong>, <strong>Litlu Nessie-arnir</strong> og <strong>Alveg sérsniðið</strong>.",
+        "Fyrir <strong>Alveg sérsniðið</strong>, lýstu stílnum þínum í allt að 200 stöfum.",
+        "Eigendur og stjórnendur sjá líka stíl <strong>Fyrir alla stofnunina</strong>. Val teymis gengur framar nema <strong>Sami stíll fyrir öll teymi</strong> sé kveikt.",
+        "Þegar stíl er breytt er boðið að teikna fyrri myndir upp á nýtt. Að skipta yfir í tilbúna mynd er ókeypis, hver ný teikning er rukkuð á teymið þitt, og upphlaðnar myndir haldast óbreyttar."
+      ]
+    },
+    "notificationKinds": {
+      "title": "Um hvað þú getur fengið tilkynningar",
+      "text": [
+        "Allar gerðir eru kveiktar í upphafi."
+      ],
+      "terms": [
+        {
+          "term": "Skilaboð í rásum",
+          "meaning": "Nýjar færslur í rásum sem þú ert í."
+        },
+        {
+          "term": "Tilvísanir",
+          "meaning": "Skilaboð sem @nefna þig."
+        },
+        {
+          "term": "Viðvaranir um fjárhagsáætlun",
+          "meaning": "Fjárhagsáætlun nær viðvörunarmörkum sínum. Aðeins eigendur og stjórnendur stofnunar sjá þennan rofa."
+        },
+        {
+          "term": "Bilanir í áætluðum verkefnum",
+          "meaning": "Áætlað verkefni sem hætti að keyra og þarfnast athygli."
+        },
+        {
+          "term": "Úthlutuð verk",
+          "meaning": "Verkefnavinna sem önnur manneskja úthlutaði þér."
+        },
+        {
+          "term": "Birt þekking",
+          "meaning": "Þekkingarsíður sem nýlega hafa verið birtar þar sem þú hefur aðgang."
+        },
+        {
+          "term": "Viðskiptavinir sem þarfnast athygli",
+          "meaning": "Rás viðskiptavina þarfnast endurtengingar, umboðsmaður þarfnast hjálpar við viðskiptavin, eða sjálfvirk svör eru í bið."
+        },
+        {
+          "term": "Kóðunarlotur",
+          "meaning": "Kóðunarlota á þinni eigin tölvu bíður eftir svari þínu, lýkur umferð sinni, mistekst eða lokast."
+        }
+      ],
+      "after": [
+        "Nessie sleppir tilkynningu aðeins þegar forritið er í fókus og sýnir þegar nákvæmlega það samtal eða síðu. Annars staðar í Nessie færðu borða, og skráð tæki fá kerfistilkynninguna.",
+        "Þagnað samtal sendir enga ýtitilkynningu, jafnvel þegar þú ert nefnd(ur). Viðvörunin birtist samt í bjöllunni þinni. Tilkynningar sem stjórnendur merkja sem skyldubundnar ná til þín jafnvel úr þögguðu samtali; sjá <channels>Rásir og bein skilaboð</channels>."
+      ]
+    },
+    "supervisionChoices": {
+      "title": "Viðvaranir um fólk sem þú hefur eftirlit með",
+      "text": [
+        "Stjórnendur teyma sjá líka <strong>Meðlimir undir eftirliti</strong> undir <strong>Tilkynningar</strong>. Veldu hvaða af <strong>Vanlíðan</strong>, <strong>Leiðbeiningarnar þínar</strong> og <strong>Að fara í kringum reglu</strong> vara þig við. <strong>Öryggi</strong>-viðvaranir eru alltaf kveiktar.",
+        "Sjá <supervision>hvað hver viðvörun þýðir</supervision>."
+      ]
+    },
+    "accounts": {
+      "title": "Tengdu reikningarnir þínir",
+      "text": [
+        "<strong>Tengdir reikningar</strong> listar innskráningarnar sem þú átt hjá öðrum þjónustum, með einum flipa fyrir hvern tilgang. Google hefur sína eigin síðu, <strong>Google</strong>; sjá <googleGuide>Tengdu Google Workspace</googleGuide>."
+      ],
+      "terms": [
+        {
+          "term": "Tölvupóstur",
+          "meaning": "Póst- og dagatalsreikningar þínir annarra en Google, og það sem teymið þitt sér af dagatalinu þínu."
+        },
+        {
+          "term": "Spjall",
+          "meaning": "Slack-tengingin þín."
+        },
+        {
+          "term": "Verkefnatól",
+          "meaning": "Reikningar sem miðar og kóðunartól verkefna þinna skrá sig inn með."
+        },
+        {
+          "term": "Vafrar",
+          "meaning": "<browsers>Skýjavafrinn</browsers> sem umboðsmenn þínir nota og síðurnar sem þú skráðir þá inn á."
+        },
+        {
+          "term": "Veitandi gervigreindarlíkana",
+          "meaning": "Gervigreindaráætlun sem þú borgar þegar fyrir, eða <localModels>líkan á þinni eigin tölvu</localModels>, sem umboðsmenn sem þú átt geta keyrt á."
+        },
+        {
+          "term": "Forrit",
+          "meaning": "Forrit sem þú tengdir fyrir sjálfa(n) þig, og hvaða umboðsmenn sem þú talar við mega nota fyrir þig."
+        }
+      ],
+      "after": [
+        "Opnaðu reikning til að sjá <strong>Umboðsmenn með aðgang</strong>, <strong>Athuga aðgang</strong> og <strong>Notað í</strong>, sem sýnir hvað hættir að virka ef reikningurinn hverfur. Fyrir Slack-, Microsoft- og Google-reikninga getur þú líka notað <strong>Endursamstilla</strong>, <strong>Aftengja</strong> eða <strong>Eyða innfluttum gögnum</strong>. Það sem var flutt inn helst þar til þú eyðir því."
+      ]
+    },
+    "accountStatus": {
+      "title": "Hvað staða reiknings þýðir",
+      "terms": [
+        {
+          "term": "Tengt",
+          "meaning": "Virkar."
+        },
+        {
+          "term": "Þarfnast athygli",
+          "meaning": "Eitthvað hefur stöðvast, svo sem útrunnin innskráning eða áætlun sem er komin yfir kvóta. Setningin við hliðina segir hvað eigi að gera."
+        },
+        {
+          "term": "Ekki lokið",
+          "meaning": "Þú byrjaðir að tengja forrit og lauk ekki innskráningu."
+        },
+        {
+          "term": "Slökkt",
+          "meaning": "Aftengt eða slökkt. Ekkert notar það fyrr en kveikt er á því eða það er tengt aftur."
+        },
+        {
+          "term": "Villa",
+          "meaning": "Það mistókst. Fylgdu setningunni við hliðina, venjulega með því að endursamstilla eða tengja aftur."
+        }
+      ]
+    },
+    "usage": {
+      "title": "Hjálpaðu til við að bæta Nessie",
+      "text": [
+        "Neðst í <strong>Prófíl</strong>, þar sem Nessie þitt safnar notkunartölum, er <strong>Hjálpaðu til við að bæta Nessie</strong> með einum rofa: <strong>Deila notkunartölum</strong>. Hann er kveiktur sjálfgefið og gildir fyrir vafrann eða forritið sem þú notar."
+      ],
+      "items": [
+        "Talið: opnuð svæði, virkur tími, sendingar skilaboða sem tókust eða mistókust, sköpun verkefna og skjala, stýrikerfi og áætlað land.",
+        "Ekki innifalið: nöfn, auðkenni reiknings eða tækis, texti skilaboða, heiti skjala, vefslóðir síðna eða nákvæm staðsetning.",
+        "Að slökkva á því hreinsar talningarnar sem ekki hafa verið sendar. Dagssamtölur sem þegar eru sameinaðar er ekki hægt að fjarlægja fyrir einn einstakling."
       ]
     }
   }

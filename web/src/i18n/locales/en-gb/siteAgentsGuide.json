@@ -1,0 +1,169 @@
+{
+  "purpose": {
+    "title": "What site agents are for",
+    "text": [
+      "A site agent is a chat assistant you add to a website or web product. It helps the person with the page they are on: it can explain it, fill in fields and use its controls while they watch.",
+      "Each site has its own agent and setup, and you add one line of script to the site."
+    ]
+  },
+  "where": {
+    "title": "Where to find them",
+    "text": [
+      "Switch to the team that will own the site agent, open <strong>Admin</strong> and choose <strong>Site agents</strong>. It is also a tab beside your agents. The list shows each <strong>Product name</strong>, <strong>Site address</strong> and <strong>Status</strong>."
+    ]
+  },
+  "before": {
+    "title": "Before you start",
+    "items": [
+      "You need to be an organisation owner or admin. Each site agent belongs to the team you have selected.",
+      "You need a site served over HTTPS whose pages, and content security policy, you can change.",
+      "People who use the chat need a Nessie account and a team, unless your product vouches for its own visitors. That is described below."
+    ]
+  },
+  "add": {
+    "title": "Add a site agent",
+    "steps": [
+      "In <strong>Site agents</strong>, choose <strong>Add site agent</strong>.",
+      "Enter the <strong>Product name</strong>, 2 to 80 characters. Visitors’ chat knows the agent by this name.",
+      "Enter the <strong>Site address</strong>: your site’s exact origin, as described under Which addresses work.",
+      "Switch on <strong>Available in Nessie</strong> if your team should also chat with this agent in Nessie and give it tools or schedules. <strong>Open agent</strong> then takes you to its settings.",
+      "Add <strong>Setup notes</strong> if you want to keep notes about the site for administrators. The chat on your site does not read them.",
+      "Choose <strong>Save setup</strong>. To change it later, open the agent, edit <strong>Product setup</strong> and choose <strong>Save changes</strong>."
+    ],
+    "after": [
+      "Saving does not start a trial or a subscription."
+    ]
+  },
+  "install": {
+    "title": "Put the script on your site",
+    "steps": [
+      "Open the site agent and find <strong>Install on your site</strong>.",
+      "Copy the <strong>Installation script</strong>. It looks like the line below, with your own installation id in place of the placeholder.",
+      "Add it to the pages where people should be able to ask for help, then load one of those pages."
+    ],
+    "after": [
+      "By default the script shows its own button that opens the chat. To place the chat inside an element of your own instead, add <code>data-mount</code> with that element’s id and <code>data-launcher=\"false\"</code>. The script can be loaded on any number of pages; a new full page load starts a new chat."
+    ]
+  },
+  "address": {
+    "title": "Which addresses work",
+    "items": [
+      "Use the exact origin: <code>https://</code>, the host name and, only if it is not the usual one, the port.",
+      "Leave out paths, query strings and wildcards. A trailing slash is accepted.",
+      "Each subdomain is a separate address. A script registered for one does not work on another.",
+      "The address must use HTTPS."
+    ]
+  },
+  "policy": {
+    "title": "Allow it in your content security policy",
+    "text": [
+      "If your site sends a content security policy, it has to allow the script, its connection to the API and the chat frame. On Nessie Cloud that means these entries:"
+    ],
+    "after": [
+      "The chat button also uses inline styles, so a policy that forbids them needs to allow them for it to appear correctly. When you host Nessie yourself, use your own API and web app addresses."
+    ]
+  },
+  "signIn": {
+    "title": "How a visitor signs in",
+    "steps": [
+      "The visitor opens the chat and sees <strong>Sign in to use chat.</strong> They choose <strong>Sign in</strong>.",
+      "In the <strong>Connect Nessie chat</strong> window they sign in with UnlikeOtherAI, choose a <strong>Team</strong> and choose <strong>Continue</strong>.",
+      "They return to the site and can ask their question."
+    ],
+    "after": [
+      "Your site never receives their sign-in details or profile. A site whose own sign-in works with Nessie’s can hand over the team the person already chose, so they skip these steps. Your developers have to build that connection."
+    ]
+  },
+  "visitors": {
+    "title": "Let your product’s own visitors in",
+    "text": [
+      "Visitors without a Nessie account can get page help when your product has already verified them. This takes work from your developers: the product’s server must sign short-lived tokens with a private key that matches the public key you register here."
+    ],
+    "steps": [
+      "Sign in to Nessie with UnlikeOtherAI as an administrator and open the site agent.",
+      "Under <strong>Authenticated product visitors</strong>, enter the <strong>Opaque product tenant reference</strong>: 16 to 128 letters, numbers, hyphens or underscores that stand for the customer in your product.",
+      "Paste the <strong>Public signing key (JWK)</strong>, a public RSA key.",
+      "Choose <strong>Authorize product visitors</strong>."
+    ],
+    "after": [
+      "Your team’s AI credits pay for these visitors. They get help with the page, and their conversations are saved by Nessie. Renew the authorisation when Nessie says it needs renewal. <strong>Disable product visitors</strong> ends it."
+    ]
+  },
+  "abilities": {
+    "title": "What the agent can do on a page",
+    "items": [
+      "Read what is visible on the current page and follow visible links on the same site.",
+      "Fill in fields and use buttons and other controls, one step at a time.",
+      "Use actions that your developers have registered for the page.",
+      "Show the person a picture of the current view. The assistant itself cannot see the picture."
+    ],
+    "after": [
+      "It works with the visitor’s own access to your site. It leaves out hidden, private, password and payment card fields. It cannot read pages the person is not on or call your server directly. Doing something on the page is not proof that your product saved it, so ask people to check important changes."
+    ]
+  },
+  "teaching": {
+    "title": "Teach it a procedure",
+    "text": [
+      "An organisation owner or admin of the team that owns the site agent can teach it how to do a job on the site. Other people’s chats then use what was saved."
+    ],
+    "steps": [
+      "Open the chat on your site, signed in with the owning team. You see <strong>Teaching is on. Procedures are checked for private information before they are saved.</strong>",
+      "Explain the job, and ask the assistant to remember how to do it.",
+      "Read the steps it proposes, then choose <strong>Save procedure</strong>."
+    ],
+    "after": [
+      "Nessie checks the text for private information first. If it cannot make it safe, it says <strong>This procedure could not be saved. Remove private details and try again.</strong> A saved procedure describes controls and steps, not customers or records. When the page’s actions change, teach it again."
+    ]
+  },
+  "pays": {
+    "title": "Who pays for the AI usage",
+    "items": [
+      "For a signed-in Nessie user, the team they chose pays, under its own model and credit rules.",
+      "For your product’s own visitors, the team that authorised them pays.",
+      "Checking a procedure before saving it also uses paid AI requests, even when it is refused.",
+      "If credits run out, the chat shows a billing message. Someone who manages billing can add credits, and other members can ask for them."
+    ],
+    "after": [
+      "A session can make 60 requests and procedure checks in ten minutes on one site agent. One request can take up to 24 steps."
+    ]
+  },
+  "remove": {
+    "title": "Delete a site agent",
+    "steps": [
+      "Open the site agent and choose <strong>Delete setup</strong>.",
+      "Confirm with <strong>Delete setup</strong>."
+    ],
+    "after": [
+      "This removes the site agent and its setup, and the installation script stops connecting. Remove the script from your site as well."
+    ]
+  },
+  "words": {
+    "title": "What the words mean",
+    "terms": [
+      {
+        "term": "Site agent",
+        "meaning": "One agent and its setup for one site."
+      },
+      {
+        "term": "Installation script",
+        "meaning": "The line of code that puts the chat on your site. The id in it identifies the setup and grants no access by itself."
+      },
+      {
+        "term": "Origin",
+        "meaning": "The start of a web address: the protocol, host name and port, without any path."
+      },
+      {
+        "term": "Procedure",
+        "meaning": "Saved, general steps for doing a job on your site."
+      }
+    ]
+  },
+  "good": {
+    "title": "Good to know",
+    "items": [
+      "For people signed in to Nessie, the chat lasts for the browser session and Nessie does not keep a transcript.",
+      "The chat on your site does not use the agent’s documents, memories, tools or private instructions, even when the agent is available in Nessie.",
+      "A separate site agent for each product keeps their setup and access apart."
+    ]
+  }
+}

@@ -8,17 +8,23 @@
   "where": {
     "title": "在哪里找到",
     "items": [
-      "打开<strong>频道</strong>。<strong>收件箱</strong>是菜单的第一部分，位于<strong>已加星标</strong>、<strong>项目</strong>、<strong>频道</strong>和<strong>私信</strong>之上。",
+      "打开<strong>频道</strong>。<strong>收件箱</strong>是菜单的第一个部分，位于<strong>已加星标</strong>、<strong>项目</strong>、<strong>共享渠道</strong>和<strong>私信</strong>之上。",
       "<strong>讨论串</strong>和未读消息现在都在<strong>收件箱</strong>里，不再单独列在菜单顶部。邮件、讨论串和未读消息的旧链接会在那里打开。",
-      "在<strong>您的设置</strong> → <strong>已连接账户</strong>，或<strong>管理</strong> → <strong>电子邮件地址</strong>中，选择<strong>打开邮件</strong>。"
+      "在<strong>您的设置</strong> → <strong>已连接账户</strong>，或<strong>管理</strong> → <strong>电子邮件地址</strong>中，选择<strong>打开邮件</strong>。",
+      "连接邮箱后，相同的邮件也会出现在<clients>客户</clients> › <strong>邮箱</strong> › <strong>全部</strong>下。"
     ]
   },
   "connect": {
     "title": "连接电子邮件账户",
+    "text": [
+      "你可以从<strong>你的设置</strong> → <strong>已连接的账户</strong> → <strong>电子邮件</strong> → <strong>连接邮箱</strong>开始，也可以从<strong>客户</strong> › <strong>邮箱</strong>中点击<strong>连接邮箱</strong>开始。在未连接任何邮箱时，<strong>连接电子邮件</strong>也会出现在<strong>频道</strong>中的<strong>收件箱</strong>下。"
+    ],
     "steps": [
-      "在<strong>收件箱</strong>旁按 <strong>+</strong>，选择<strong>连接邮箱</strong>。",
-      "选择 Gmail、Microsoft 365 或其他地址。Gmail 和 Microsoft 365 需要在服务商处登录。其他地址使用其 IMAP 和 SMTP 服务器及密码。",
-      "邮箱会显示在<strong>收件箱</strong>下。其 <strong>⋯</strong> 菜单中有<strong>邮箱设置</strong>和<strong>立即同步</strong>。"
+      "如果出现<strong>你的电子邮件在哪里？</strong>的提问，请选择<strong>Gmail</strong>、<strong>iCloud Mail</strong>或<strong>其他电子邮件地址</strong>。否则，请输入你的电子邮件地址，然后按<strong>继续</strong>。Nessie 会查找相关设置。",
+      "对于 Google 或 Microsoft，请通过服务商安全登录。对于其他地址，请输入你的密码。部分服务商（包括 iCloud）需要应用专用密码，你需要在该服务商的账户中创建。",
+      "如果你愿意，可以为此连接命名，然后按<strong>连接</strong>。",
+      "如果找不到设置，请输入<strong>邮件服务器</strong>，或选择<strong>输入所有设置</strong>，并填写你的<strong>电子邮件</strong>、<strong>用户名</strong>、<strong>密码</strong>，以及接收和发送的<strong>邮件服务器</strong>、<strong>端口</strong>和<strong>安全</strong>。将端口和安全保持为<strong>自动</strong>，即可尝试标准设置。仅支持加密连接。",
+      "该邮箱会出现在<strong>收件箱</strong>下。要选择哪些智能体可以使用它，请从<strong>你的设置</strong> → <strong>已连接的账户</strong>打开其账户页面，然后前往<strong>Agents with access</strong>。"
     ]
   },
   "privacy": {
@@ -151,6 +157,38 @@
       "智能体只有在获得邮箱访问权限后才会读取它。",
       "智能体从<strong>仅您自己</strong>邮箱读到的内容不会向同事显示。",
       "删除操作可以从<strong>废纸篓</strong>中恢复。"
+    ]
+  },
+  "manage": {
+    "title": "编辑、测试或断开邮箱连接",
+    "items": [
+      "从<strong>你的设置</strong> → <strong>已连接的账户</strong>打开邮箱的账户页面。这些控件仅适用于你使用密码输入的邮件服务器。",
+      "<strong>编辑</strong>可更改名称、密码或服务器，并在保存前检查新的登录信息。如需保留密码，请将其留空。",
+      "<strong>测试</strong>会检查连接，并显示<strong>邮箱连接正常。</strong>，或说明不正常的原因。",
+      "<strong>Disconnect</strong>会立即移除你的智能体的访问权限。邮箱本身的内容不会受到影响。",
+      "连接个人邮箱的人负责管理它。对于共享邮箱，由所有者或管理员负责。"
+    ]
+  },
+  "problems": {
+    "title": "邮箱需要处理时",
+    "text": [
+      "菜单中的邮箱上会出现一个带有<strong>需要处理</strong>字样的警告标记。在<strong>邮箱</strong>中，邮箱可能显示<strong>已登出</strong>并带有<strong>重新连接</strong>，或在邮件访问被关闭或不允许读取时显示<strong>检查邮箱设置</strong>。"
+    ],
+    "items": [
+      "<strong>再次登录以恢复同步。</strong>：重新连接邮箱。",
+      "<strong>邮箱同步已关闭。</strong>或<strong>此邮箱不允许读取。</strong>：检查邮箱设置。",
+      "服务商的速率限制或超时：稍等片刻，然后刷新。",
+      "如果显示文件夹视图已更改，请刷新。如果服务商不支持某个搜索筛选条件，请将其移除。",
+      "在连接或测试时出现密码被拒绝或安全连接被拒绝的提示。请检查密码，或使用应用专用密码。",
+      "如果你的组织不允许此应用访问邮件，请询问你的邮件管理员。"
+    ]
+  },
+  "gmailDrafts": {
+    "title": "需要 Gmail 才能处理的 Gmail 草稿",
+    "items": [
+      "带有附件的 Gmail 草稿，或包含 Nessie 无法安全编辑的内容的草稿，必须从 Gmail 发送。请使用<strong>打开 Gmail 发送此草稿</strong>。",
+      "如果较早的版本可能已是 Gmail 草稿，请重试原始文本以将其恢复，或在发送你的修改之前选择<strong>创建新的 Gmail 草稿</strong>。",
+      "如果无法确认草稿更新或发送是否成功，请查看你的 Gmail 草稿或已发送邮件。Nessie 不会再次发送。然后重新撰写一封新邮件。"
     ]
   }
 }

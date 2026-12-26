@@ -1,0 +1,69 @@
+{
+  "goal": {
+    "title": "Ne yapacaksınız",
+    "text": [
+      "Juniper Corner Café için küçük bir kasa defteri tutacaksınız: bir banka hesabı, £240.00 giriş, fişiyle birlikte £86.40 çıkış ve eşleştirilip kapatılmış bir banka ekstresi. Sonunda defter bakiyesi ile banka bakiyesi £653.60 olarak eşleşir.",
+      "Bunlar ekibinizin defterlerinde gerçek kayıtlardır. Denemek için, denemeler için ayrılmış bir ekip kullanın."
+    ],
+    "items": [
+      "Finans bulunan bir ekip. Finans, sınırlı sayıda ekiple denenmektedir.",
+      "<strong>Muhasebeci</strong> rolü. Bkz. <access>defterleri kimin kullanabileceği</access>.",
+      "£86.40'lık satın alma için bir makbuz dosyası: PDF, JPEG veya PNG, en fazla 10 MiB. Pratik için net bir görüntü yeterlidir.",
+      "Ekibin zaten bir kasa defteri varsa, yalnızca yeni hesabı kullanın ve diğerlerine dokunmayın."
+    ]
+  },
+  "record": {
+    "title": "1. Bir hesap ekleyin ve iki işlem kaydedin",
+    "steps": [
+      "<strong>Finans</strong> › <strong>Hesaplar</strong> bölümünü açın. Finans koşulları görünürse, bunları okuyun, dört beyanı işaretleyin ve <strong>Kabul et ve devam et</strong> seçeneğini seçin. <strong>Hesap ekle</strong> seçeneğini seçin, <strong>Ad</strong> olarak <strong>Vadesiz hesap</strong> yazın, <strong>Para birimi</strong> olarak <strong>GBP</strong> seçin, bugünkü <strong>Tarih</strong>i bırakın, <strong>Açılış bakiyesi</strong> olarak <strong>500.00</strong> girin ve <strong>Hesap ekle</strong> seçeneğini seçin. Hesap, bakiyesiyle birlikte görünür.",
+      "<strong>Finans</strong> › <strong>İşlemler</strong> bölümünü açın ve <strong>İşlemi kaydet</strong> seçeneğini seçin. <strong>Hesap</strong> altında <strong>Vadesiz hesap</strong> seçeneğini seçin, bugünkü <strong>Tarih</strong>i bırakın, <strong>Açıklama</strong> olarak <strong>Catering siparişi</strong> ve <strong>Tutar</strong> olarak <strong>240.00</strong> girin, ardından <strong>İşlemi kaydet</strong> seçeneğini seçin. Nessie, bunun ekibin kasa defterine kaydedildiğini söyler.",
+      "İkinci işlemi aynı şekilde kaydedin: <strong>Kahve çekirdekleri</strong>, tutar <strong>-86.40</strong>. Eksi işareti, bunun çıkan para olduğunu gösterir."
+    ],
+    "after": [
+      "Hesapta artık £653.60 var."
+    ]
+  },
+  "receipt": {
+    "title": "2. Makbuzu ekleyin",
+    "steps": [
+      "<strong>Finans</strong> › <strong>Makbuzlar</strong> bölümünü açın ve <strong>Makbuz ekle</strong> seçeneğini seçin. <strong>Özgün dosya</strong> altında <strong>Dosya seç</strong> seçeneğini seçin ve makbuzunuzu seçin. <strong>Açıklama</strong> olarak <strong>Kahve çekirdekleri</strong>, <strong>Tarih</strong> olarak bugünü, <strong>GBP</strong> ve <strong>86.40</strong> girin, ardından <strong>Makbuzu ekle</strong> seçeneğini seçin. Makbuz <strong>Kayıt bekleyen</strong> olarak dosyalanır.",
+      "Makbuzu açın, <strong>Mevcut bir gideri bul</strong> seçeneğini seçin, <strong>Kahve çekirdekleri</strong> kaydını seçin ve <strong>Makbuzu bağla</strong> seçeneğini seçin. Makbuz <strong>Kaydedildi</strong> durumuna geçer. Bakiye değişmez."
+    ]
+  },
+  "importStatement": {
+    "title": "3. Banka ekstresini içe aktarın",
+    "text": [
+      "Bu dosyayı normalde bankanızdan indirirsiniz. Eğitim için aşağıdaki iki satırı kullanın ve <code>YYYY-MM-DD</code> yerine bugünün tarihini yazın."
+    ],
+    "steps": [
+      "<strong>Finans</strong> › <strong>Banka mutabakatı</strong> bölümünü açın ve <strong>Ekstre içe aktar</strong> seçeneğini seçin. <strong>Vadesiz hesap</strong> seçeneğini seçin, <strong>Ekstre bitiş tarihi</strong> olarak bugünü ve <strong>Banka kapanış bakiyesi</strong> olarak <strong>653.60</strong> girin. <strong>Bunun yerine CSV yapıştır</strong> seçeneğini seçin, satırları <strong>CSV metni</strong> alanına yapıştırın ve <strong>İçe aktarımı gözden geçir</strong> seçeneğini seçin. İki satır da <strong>Yeni satır</strong> olarak işaretlenir. <strong>Ekstre içe aktar</strong> seçeneğini seçin. Ekstre açılır."
+    ]
+  },
+  "close": {
+    "title": "4. Satırları eşleştirin ve ekstreyi kapatın",
+    "steps": [
+      "Ekstrede <strong>Eşleşmeyen satırları gözden geçir</strong> seçeneğini seçin. <strong>Catering siparişi</strong> satırını açın, <strong>Uygun işlemler</strong> altındaki kaydı seçin ve <strong>İşlemi eşleştir</strong> seçeneğini seçin. Satır artık eşleşmiştir.",
+      "Geri dönün ve <strong>Kahve çekirdekleri</strong> için aynısını yapın. <strong>Eşleşmeyen satırlar</strong> boş olur.",
+      "<strong>Ekstreler</strong> sekmesini açın ve ekstreyi seçin. <strong>Fark</strong> sıfırdır. <strong>Ekstreyi kapat</strong> seçeneğini seçin ve onaylayın. Ekstre <strong>Açın</strong> durumundan <strong>Closed</strong> durumuna geçer."
+    ]
+  },
+  "check": {
+    "title": "Çalıştığını kontrol edin",
+    "text": [
+      "Ekstre <strong>Closed</strong> yazar, <strong>Defter bakiyesi</strong> £653.60 olur ve <strong>Fark</strong> sıfırdır."
+    ],
+    "items": [
+      "<strong>İçe aktarımı gözden geçir</strong> bir satırı bildirirse, her tarihin bugünün tarihi olduğunu, yıl, ay, gün sırasıyla tire ile yazıldığını ve tutarların ondalık nokta kullandığını kontrol edin. Bkz. <statements>ekstre içe aktarma</statements>.",
+      "<strong>Ekstreyi kapat</strong> görünmüyorsa, bitiş tarihine kadar bir şey hâlâ eşleşmemiştir ya da fark sıfır değildir. O tarihe kadar bu hesaba kaydedilen her işlemin ekstre satırına da ihtiyacı vardır. Bkz. <closing>ekstre kapatma</closing>."
+    ]
+  },
+  "next": {
+    "title": "Sırada ne var",
+    "items": [
+      "<categories>İşlemleri kategorize edin ve etiketleyin</categories>.",
+      "<receipts>Bir makbuzu dosyalayın ve giderini ondan kaydedin</receipts>, para henüz girilmemişse.",
+      "<schedules>Tekrarlayan bir kayıt zamanlayın</schedules> ya da düzeltmek için <reopen>bir ekstreyi yeniden açın</reopen>.",
+      "<invoiceTutorial>İlk faturanızı gönderin ve ödemesini kaydedin</invoiceTutorial>."
+    ]
+  }
+}

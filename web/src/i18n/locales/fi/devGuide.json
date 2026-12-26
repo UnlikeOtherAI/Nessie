@@ -8,7 +8,7 @@
     "items": [
       "Avaa Dev-osiossa Työ ja valitse Työnkulut. Aloita mallista tai tyhjältä pohjalta. Muokkaa vaihetta napauttamalla sitä. Tallenna luonnos ja julkaise versio. Muokkaa tiketin suunnitelmaa sen riippuvuuksissa.",
       "Avaa <strong>Dev</strong> pääsivupalkista kohdan <strong>Projektit</strong> alta. Se avautuu sivulle <strong>Työ</strong>.",
-      "Devin valikossa on kolme sivua, <strong>Työ</strong>, <strong>Koneet</strong> ja <strong>Epäonnistuva CI</strong>, sitten <strong>Tarvitsee sinua</strong> ja <strong>Keskeneräiset tiketit</strong>, joissa on yksi rivi tikettiä kohti. T3 Code -istuntosi ovat niiden jälkeen kohdassa <strong>T3 Sessions</strong>; avaa tai sulje luettelo painamalla sitä.",
+      "Dev-valikossa on kuusi sivua: <strong>Työ</strong>, <strong>Koneet</strong>, <strong>Builderella</strong>, <strong>Epäonnistuva CI</strong>, <strong>DeepTest</strong> ja <strong>Malliasetukset</strong>. Niiden jälkeen tulevat <strong>Tarvitsee sinua</strong> ja <strong>Käynnissä olevat tiketit</strong>, yksi rivi tikettiä kohden. T3 Code -istuntosi ovat kohdan <strong>T3 Sessions</strong> alla. Avaa tai sulje luettelo painamalla sitä.",
       "Puhelimella Dev avautuu valikkoonsa. Valitse sieltä <strong>Työ</strong> tai tiketti.",
       "Koneen oma sivu avautuu sen riviltä sivulla <strong>Koneet</strong>. Siinä on välilehdet <strong>Seuranta</strong>, <strong>Tietokoneistunnot</strong> ja <strong>Saatavuus</strong> sekä ylhäällä <strong>Keskeytä kaikki työ</strong>. <strong>Seuranta</strong> näyttää kaaviona suorittimen ja grafiikan käytön viimeisten 60 sekunnin ajalta; puhelin- ja tablettisovelluksissa voit lukea yksittäisen hetken koskettamalla kaaviota."
     ]
@@ -89,7 +89,7 @@
       "<strong>Omat tietokoneesi:</strong> oma työsi tulee ensin. Ne ottavat tiimin tikettejä vain, kun lainaat ne.",
       "<strong>Sinulle jaetut:</strong> muiden tietokoneet, joita saat käyttää."
     ],
-    "columns": "Vihreä kuvake kertoo, että tietokone on verkossa. Jokainen rivi näyttää, montako <strong>Koodausistunnot</strong>-paikkaa on käytössä koneen sallimasta määrästä (<strong>4/6 käytössä</strong>), ja sen alla <strong>Ottaa työtä</strong> tai miksi ei; saako <strong>Koonnit</strong> ajaa; sekä koneen <strong>Kuormitus</strong>, suoritin ja muisti. Kuormitus luetaan, kun sivu on auki; <strong>Ei lukemaa</strong> tarkoittaa, ettei kone ole raportoinut viimeiseen 30 sekuntiin, usein siksi, että se on offline-tilassa. Valitse <strong>Reaaliaikainen kuormitus</strong>, niin näet kaikkien koneiden reaaliaikaiset lukemat.",
+    "columns": "Vihreä kuvake tarkoittaa, että tietokone on verkossa. Jokaisella rivillä näkyy, kuinka monta <strong>Koodausistuntoa</strong> on käynnissä ja kuinka monta kone sallii (<strong>4 / 6 käytössä</strong>), sekä sen alla <strong>Ottaa työtä</strong> tai syy, miksi ei. Lisäksi näkyy, saavatko <strong>Koonnit</strong> käynnistyä, sekä <strong>Kuormitus</strong>, suoritin ja muisti. Kuormitus luetaan, kun sivu on auki. <strong>Ei lukemaa</strong> tarkoittaa, että kone ei ole ilmoittautunut viimeisen 30 sekunnin aikana, usein siksi, että se on offline-tilassa. Valitse <strong>Reaaliaikainen kuormitus</strong> nähdäksesi jokaisen koneen reaaliaikaiset lukemat tai <strong>Koonnit</strong> tiimin koonnit.",
     "t3": "Alhaalla osio <strong>T3 Code</strong> luettelee Devin käyttämät T3 Code -yhteydet, sen, onko kukin <strong>Yhdistetty</strong>, ja tietokoneen, jolla se <strong>Pyörii</strong>.",
     "figure": {
       "alt": "Devin Koneet-sivu: tiimin koneet, omat tietokoneet ja sinulle jaetut tietokoneet, kussakin käytössä olevat koodausistunnot, koonnit ja kuormitus, sekä T3 Code -yhteydet.",
@@ -156,7 +156,7 @@
   },
   "apps": {
     "title": "Dev puhelinsovelluksissa",
-    "intro": "Avaa puhelinsovelluksissa <strong>Lisää</strong> ja valitse <strong>Dev</strong>. Se avautuu valikkoonsa (<strong>Työ</strong>, <strong>Koneet</strong> ja <strong>Epäonnistuva CI</strong>, sitten tiketit, jotka tarvitsevat sinua, ja keskeneräiset tiketit), ja voit vetää alas millä tahansa näytöllä lukeaksesi sen uudelleen.",
+    "intro": "Puhelinsovelluksissa avaa <strong>Lisää</strong> ja valitse <strong>Dev</strong>. Se avautuu omaan valikkoonsa (<strong>Työ</strong>, <strong>Koneet</strong>, <strong>Builderella</strong>, <strong>Epäonnistuva CI</strong>, <strong>DeepTest</strong> ja <strong>Malliasetukset</strong>, sitten tiketit, joissa tarvitaan sinua, ja käynnissä olevat tiketit). Voit vetää mitä tahansa näyttöä alas, jos haluat lukea sen uudelleen.",
     "items": [
       "<strong>Työ</strong>: vaihda välillä <strong>Käynnissä</strong> ja <strong>Valmis</strong> ja avaa tiketti.",
       "Tiketti: lue sen vaihe, sen koodausistunnot ja <strong>Mitä tapahtui</strong> ja valitse alusta tai kone kohdassa <strong>Missä se pyörii</strong>. Kun istunto odottaa sinua, paina <strong>Vastaa T3 Codessa</strong>.",
@@ -279,7 +279,148 @@
   },
   "deepTest": {
     "title": "DeepTest",
-    "preview": "Avaa <strong>Dev → DeepTest</strong>, niin voit lukea esimerkkiraportin ja kokeilla henkilöllisyyden tarkistusta ja sopimusta esimerkkitiedoilla.",
-    "access": "Avaa sitten <strong>Pääsy</strong>, niin näet esimerkkisopimuksen ja henkilöllisyyden tarkistuksen simuloidun tilan. Henkilöluettelo näkyy, kun tällä välilehdellä on tietoturvaprojekti."
+    "preview": "Avaa <strong>Dev → DeepTest</strong>, jos haluat tarkistaa repositorion koodin tietoturvaheikkouksien varalta. Ennen ensimmäistä tarkistusta vahvistat henkilöllisyytesi, ja organisaatiosi hyväksyy DeepTest-sopimuksen.",
+    "access": "<deepTest>Repositorion tietoturvatarkistuksen tekeminen</deepTest> selittää jokaisen vaiheen, kuinka löydöksiä luetaan ja kuka ne näkee."
+  },
+  "dashboard": {
+    "title": "Seuraa tietokoneen kuormitusta ja tilien kiintiöitä",
+    "steps": [
+      "Avaa <strong>Dev → Koneet</strong> ja valitse <strong>Reaaliaikainen kuormitus</strong> kaikille koneille, tai avaa yksi kone ja valitse <strong>Seuranta</strong>.",
+      "Valitse asettelu: <strong>Mittarit</strong>, <strong>Palkit</strong> tai <strong>Historia</strong>. Valintasi muistetaan laitteella.",
+      "Lue <strong>CPU</strong>, <strong>GPU</strong>, <strong>Muisti</strong>, <strong>Levy</strong> ja <strong>VRAM</strong> viimeisen 60 sekunnin historian kanssa. <strong>Suurimmat prosessit</strong> listaa, mikä käyttää konetta, ja koko taulukko on koneen omalla sivulla.",
+      "Lue <strong>Tilien kiintiöt</strong> tietokoneillasi kirjautuneiden koodaussovellusten tilausrajoista, mukaan lukien Claude Code, Codex, Kimi, Grok-verkkosivusto, Grok Build, Cursor, Antigravity ja OpenCode Go. Viikkokiintiö näkyy ensimmäisenä, ja sen vieressä on aika, jolloin se nollautuu."
+    ],
+    "terms": [
+      {
+        "term": "Live",
+        "meaning": "Lukemia saapuu."
+      },
+      {
+        "term": "Yhdistetään…",
+        "meaning": "Nessie avaa lukemat."
+      },
+      {
+        "term": "Ei vastaa",
+        "meaning": "Tietokone ei vastaa."
+      },
+      {
+        "term": "Odotetaan järjestelmälukemia",
+        "meaning": "Tietokone on yhdistetty, mutta se ei ole vielä lähettänyt lukemia."
+      },
+      {
+        "term": "Viimeisin lukema",
+        "meaning": "Luvut ovat vanhoja. Ne ovat viimeisimmästä saadusta ilmoituksesta."
+      },
+      {
+        "term": "Lukemia ei voitu ladata",
+        "meaning": "Nessie ei saanut haettua lukemia."
+      }
+    ],
+    "after": [
+      "Vain henkilö, joka yhdisti tietokoneen, näkee sen tilien kiintiöt. Tili, joka on kirjautunut useille tietokoneille, näkyy kerran eikä lukuja lasketa yhteen. Lukemia kerätään vain silloin, kun joku katselee niitä. Grok-verkkosivuston rajat näet avaamalla kyseisellä tietokoneella SysMon-sovelluksen ja kirjautumalla Grokiin."
+    ]
+  },
+  "buildStates": {
+    "title": "Lue, mitä koonti tekee",
+    "text": [
+      "Jokainen koonti näyttää <strong>Kulunut aika</strong>, <strong>Varattu</strong>, <strong>Vaiheet</strong> ja <strong>Viimeisin tapahtuma</strong>, ja yhden näistä sanoista. <strong>Kysy avustajaltasi</strong> avaa keskustelun henkilökohtaisen avustajasi kanssa koonnista ja jättää sen käyntiin."
+    ],
+    "terms": [
+      {
+        "term": "Odottaa",
+        "meaning": "Koonti ei ole alkanut."
+      },
+      {
+        "term": "Ei voi käynnistyä",
+        "meaning": "Jokainen sille ilmoitettu este on pysyvä, joten odottaminen ei auta."
+      },
+      {
+        "term": "Käynnissä",
+        "meaning": "Koonti toimii."
+      },
+      {
+        "term": "Hiljaa",
+        "meaning": "Koonti on käynnissä, eikä se ole tulostanut mitään hetkeen."
+      },
+      {
+        "term": "Näyttää jumittuneelta",
+        "meaning": "Builderella ei raportoi tulostetta, ja vähintään minuutin ajan suoritin ja muisti ovat tuskin muuttuneet."
+      },
+      {
+        "term": "Käyttö tuntematon",
+        "meaning": "Ei ole lukemaa siitä, kuinka paljon koonti käyttää."
+      },
+      {
+        "term": "Yli oman osuuden",
+        "meaning": "Koonti käyttää enemmän kuin varasi. Rajat ovat suosituksia, joten koonnit voivat tehdä näin."
+      },
+      {
+        "term": "Ei raporttia",
+        "meaning": "Sitä suorittava kone lakkasi ilmoittamasta. Koonti voi silti olla käynnissä."
+      },
+      {
+        "term": "Pysäytetään",
+        "meaning": "Nessie odottaa, että Builderella vahvistaa siivouksen ja vapauttaa, mitä koonti piti hallussaan."
+      },
+      {
+        "term": "Pysäytetty",
+        "meaning": "Koonti pysäytettiin."
+      },
+      {
+        "term": "Päättynyt",
+        "meaning": "Koonti on päättynyt."
+      },
+      {
+        "term": "Siivous tarkistetaan",
+        "meaning": "Koonti on päättynyt, ja sen siivous tarkistetaan."
+      }
+    ]
+  },
+  "stopBuild": {
+    "title": "Pysäytä koonti tai poistu yhteisestä koonnista",
+    "text": [
+      "Painikkeet näkyvät vain, kun sinulla on koontiin hallinta."
+    ],
+    "steps": [
+      "Avaa koonti.",
+      "Valitse <strong>Pysäytä koonti</strong> käynnissä olevalle koonnille, <strong>Poista jonosta</strong> odottavalle tai <strong>Poistu yhteisestä koonnista</strong>, jota muutkin odottavat.",
+      "Lue vahvistus. Käynnistyneelle koonnille rastita <strong>Ymmärrän, että työ voi vielä olla kesken.</strong>",
+      "Vahvista tai valitse <strong>Jatka käyntiä</strong>, jos muutat mielesi."
+    ],
+    "after": [
+      "Resurssit pysyvät varattuina, kunnes siivous on vahvistettu. Yhteisestä koonnista poistuminen voi jättää sen käyntiin: muut voivat yhä käyttää sitä, ja Builderella pysäyttää sen vain, jos olit viimeinen. Jos Nessie kertoo, ettei pysäytystä ole vahvistettu, tarkista Builderella ennen uutta yritystä."
+    ]
+  },
+  "failingCi": {
+    "title": "Seuraa epäonnistuvia tarkistuksia repositorioissasi",
+    "text": [
+      "<strong>Epäonnistuva CI</strong> listaa pull requestit, joissa tarkistukset epäonnistuvat valitsemissasi repositorioissa. Se lukee ne tiimin GitHub-yhteyden kautta, ei tietokoneidesi kautta."
+    ],
+    "steps": [
+      "Avaa <strong>Dev → Epäonnistuva CI</strong>. Jos GitHub ei ole yhdistetty, valitse <strong>Hallitse GitHub-yhteyttä</strong>.",
+      "Valitse <strong>Valitse repositoriot</strong>, etsi jokainen <strong>Hae GitHub-repositorioita</strong> -kentällä, valitse se ja valitse <strong>Valmis</strong>. Vain valitut repositoriot tarkistetaan.",
+      "Aseta <strong>Pull requestit repositoriota kohden</strong> (aluksi 3, välillä 1–20).",
+      "Valitse <strong>Lajittele</strong>: <strong>Viimeksi päivitetyt ensin</strong>, <strong>Vanhimmat päivitykset ensin</strong> tai <strong>Repositorion nimi</strong>.",
+      "Valitse <strong>Päivitä</strong> lukeaksesi tarkistukset uudelleen."
+    ],
+    "after": [
+      "Repositorioiden valinta, raja ja lajittelujärjestys tallennetaan käyttämällesi laitteelle. Jos joitakin tuloksia ei voitu lukea, sivu kertoo, että luettelo voi olla puutteellinen, eikä merkitse niitä onnistuneiksi."
+    ]
+  },
+  "t3Permissions": {
+    "title": "Hyväksy T3:n suorittaminen tietokoneella ja tuo T3-historia",
+    "text": [
+      "Nämä vaiheet koskevat Windows-tietokoneita, ja ne tehdään tietokoneen <strong>Istunnot</strong>-välilehdeltä. Pyynnöt tulevat kyseisellä koneella olevalta Nessie Computerilta, joten mitään ei näy ennen kuin se tarjoaa pyynnön."
+    ],
+    "steps": [
+      "Avaa tietokone, valitse <strong>Istunnot</strong> ja valitse <strong>T3-suoritusoikeus</strong>.",
+      "Kohdassa <strong>Salli T3:n suorittaminen tällä tietokoneella</strong> valitse saatavilla olevasta pyynnöstä <strong>Tarkista pyyntö</strong>.",
+      "Vahvista pyyntö suojatussa Nessie Computer -ikkunassa tietokoneella ja päivitä sitten sivu.",
+      "Anna kirjautumiskoodi ja valitse <strong>Hyväksy tälle tiimille</strong>. Oikeus on voimassa enintään 24 tuntia. <strong>Peruuta oikeus</strong> lopettaa sen, mutta ei peru jo suoritettua työtä.",
+      "Tuodaksesi aiemmat T3-istunnot tietokoneen omistaja valitsee <strong>Tuo T3-historia</strong>, sitten <strong>Pyydä oikeutta</strong> lähteelle, jonka tietokone tarjoaa, sitten <strong>Tarkista oikeus</strong> ja hyväksyy kirjautumiskoodilla. Sen jälkeen lähetä pyyntö <strong>Tuo säilytetty T3-historia</strong> ja vahvista se Nessie Computerissa."
+    ],
+    "after": [
+      "Jos sivu kertoo, ettei nykyistä pyyntöä ole saatavilla, avaa tietokoneella Nessie Computer ja tarkista, että sen suojattu palvelu on yhteydessä. Jos se kertoo, ettei tietokone ole tarjonnut säilytettyä T3-lähdettä, tuotavaa historiaa ei ole. Tuontioikeuden peruuttaminen ei poista jo kopioitua historiaa."
+    ]
   }
 }

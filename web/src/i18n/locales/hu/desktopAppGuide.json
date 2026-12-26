@@ -1,0 +1,179 @@
+{
+  "title": "A Nessie asztali alkalmazás használata Macen vagy Windows PC-n",
+  "summary": "Telepítse a Nessie asztali alkalmazást, nézze meg, mit tud a böngészőhöz képest, és frissítse, telepítse vagy távolítsa el.",
+  "navLabel": "Asztali alkalmazás",
+  "purpose": {
+    "title": "Mire való",
+    "text": [
+      "A Nessie asztali alkalmazás a Nessie saját ablakban a számítógépén. Ugyanabba a csapatba jelentkezik be, és ugyanazokat a beszélgetéseket, ügynököket, dokumentumokat és táblákat látja, mint a böngészőben.",
+      "Olyan dolgokat tud, amelyekre a böngészőfül nem képes, és engedélyezheti, hogy az ügynökei azon a számítógépen dolgozzanak, ahol telepítve van."
+    ]
+  },
+  "adds": {
+    "title": "Mit tud a böngészőhöz képest",
+    "items": [
+      "<nessie>A Nessie Computer már benne van</nessie>, így nincs szükség más letöltésre, hogy összekapcsolja ezt a számítógépet.",
+      "A fiókmenü <strong>Böngésző megnyitása ezen az eszközön</strong> parancsa <browser>olyan böngészőt nyit meg a számítógépen, amelyet az ügynökei használhatnak</browser>.",
+      "A <dictation>Nessie Diktálás</dictation> az angol nyelvű beszédet szöveggé alakítja a számítógépén.",
+      "A dokumentumok <documents>saját ablakban nyílnak meg</documents>.",
+      "Macen saját <menus>menüsori parancsai</menus> és <alerts>értesítései</alerts> vannak."
+    ]
+  },
+  "where": {
+    "title": "Mielőtt elkezdené",
+    "text": [
+      "Az alkalmazást a <download>letöltési oldalról</download> szerezheti be. Ezeknek készült:"
+    ],
+    "items": [
+      "Apple szilíciumos Macek, macOS 15 vagy újabb verzióval.",
+      "64 bites Windows PC-k."
+    ],
+    "after": [
+      "Intel Macekhez és Linuxhoz nincs asztali alkalmazás. Ott a Nessie a böngészőben működik."
+    ]
+  },
+  "mac": {
+    "title": "Telepítés Macre",
+    "steps": [
+      "A <download>letöltési oldalon</download> töltse le a Nessie for Mac alkalmazást.",
+      "Nyissa meg a letöltött fájlt, és húzza a Nessie-t az Alkalmazások mappába.",
+      "Nyissa meg a Nessie-t az Alkalmazásokból, és jelentkezzen be. A bejelentkezés a szokásos böngészőben nyílik meg, majd visszairányít az alkalmazásba."
+    ],
+    "after": [
+      "Ha bezárta a böngészőt, vagy meggondolta magát, az alkalmazásban válassza a <strong>Cancel sign-in</strong> lehetőséget, és kezdje elölről."
+    ]
+  },
+  "windows": {
+    "title": "Telepítés Windowsra",
+    "steps": [
+      "A <download>letöltési oldalon</download> töltse le a Nessie for Windows alkalmazást.",
+      "Futtassa a letöltött fájlt. A Nessie a saját Windows-fiókjába települ, és nincs szükség rendszergazdai jogra.",
+      "Nyissa meg a Nessie-t, és jelentkezzen be. A bejelentkezés a szokásos böngészőben nyílik meg, majd visszairányít az alkalmazásba."
+    ]
+  },
+  "menus": {
+    "title": "Menüsori parancsok Macen",
+    "text": [
+      "A képernyő tetején lévő menükben ezek a parancsok találhatók:"
+    ],
+    "items": [
+      "A <strong>Nessie</strong> menün belül a <strong>Tools</strong> menüpont: a <strong>Dictation</strong> és az <strong>Böngésző megnyitása</strong>.",
+      "A <strong>Window</strong> menü: <strong>Böngésző megnyitása</strong>.",
+      "A <strong>Mail</strong> menü: <strong>New Email</strong>, <strong>Reply</strong>, <strong>Reply All</strong>, <strong>Forward</strong>, <strong>Archive</strong>, <strong>Mark Unread</strong> és <strong>Flag</strong>, mellettük a billentyűparancs látszik. Akkor működnek, ha a Nessie főablaka van előtérben."
+    ],
+    "after": [
+      "A Nessie Desktopnak nincs saját ikonja a Windows órája mellett vagy a Mac menüsorának jobb oldalán. Az ott látható pluszjeles ikon a <setup>Nessie Computer</setup>hez tartozik."
+    ]
+  },
+  "companion": {
+    "title": "Számítógép csatlakoztatása az ügynökökhöz",
+    "text": [
+      "Az ügynököknek nincs saját számítógépük. A Nessie asztali alkalmazás tartalmazza mindazt, amire szükség van ahhoz, hogy az ügynökök az Önét használhassák. Ön dönti el, mely csapatok és személyek használhatják. A lépések Macen és Windowson eltérnek."
+    ]
+  },
+  "companionMac": {
+    "title": "Macen",
+    "steps": [
+      "A Nessie asztali alkalmazásban nyissa meg a <strong>Számítógépek</strong> részt, és válassza az <strong>Add a computer</strong> lehetőséget.",
+      "Válassza a <strong>Yes, it is installed</strong> lehetőséget, majd a <strong>Gép hozzáadása? Nyissa meg a Nessie Computer alkalmazást</strong> lehetőséget.",
+      "A Nessie Computerben válassza az <strong>Add another team</strong> lehetőséget. Megjelenik egy nyolcjegyű kód.",
+      "Nyomja meg a <strong>Copy</strong> gombot, illessze be a kódot a Nessie-be, és kövesse a lépéseket a <strong>Connect</strong> gombig."
+    ],
+    "after": [
+      "A Nessie Computerben választja ki azokat a mappákat, programokat és weboldalakat, amelyeket az ügynökök használhatnak. Lásd: <setup>csapat csatlakoztatása</setup>."
+    ]
+  },
+  "companionWindows": {
+    "title": "Windowson",
+    "steps": [
+      "A Nessie asztali alkalmazásban nyissa meg a <strong>Számítógépek</strong> részt, és válassza az <strong>Add a computer</strong> lehetőséget.",
+      "Válassza a <strong>Connect this computer</strong> lehetőséget.",
+      "Válassza ki azt a mappát, amelyet az ügynökök olvashatnak.",
+      "Amikor a Nessie megjeleníti a <strong>Computer connected</strong> üzenetet, válassza a <strong>Folytatás</strong> lehetőséget, és döntse el, ki más használhatja."
+    ],
+    "after": [
+      "Így csatlakoztatott számítógép csak akkor működik, ha a Nessie asztali alkalmazás fut. Ha bezárja, majd újra megnyitja az alkalmazást, nyissa meg a számítógépet a <strong>Számítógépek</strong> részben, válassza a <strong>Nessie Computer indítása vagy leállítása ezen az eszközön</strong> lehetőséget, majd a <strong>Start computer</strong> gombot.",
+      "Ha a számítógépnek folyamatosan elérhetőnek kell lennie, vagy ha programokat és további mappákat is engedélyezne, telepítse a <setup>Nessie Computert</setup>, és azt csatlakoztassa."
+    ]
+  },
+  "browser": {
+    "title": "Ügynökök által használható böngésző megnyitása",
+    "steps": [
+      "Kattintson a profilképére a fiókmenü megnyitásához.",
+      "Válassza az <strong>Böngésző megnyitása ezen az eszközön</strong> lehetőséget."
+    ],
+    "after": [
+      "A <browser>Böngészők</browser> című rész leírja, hogyan választhat böngészőt egy ügynöknek, és mit tehet ott."
+    ]
+  },
+  "dictation": {
+    "title": "Diktálás ezen a számítógépen",
+    "text": [
+      "Nyissa meg a fiókmenüt, és válassza a <strong>Nessie Dictation</strong> lehetőséget. Macen a <strong>Nessie</strong> menü <strong>Tools</strong> pontjából is választhatja a <strong>Dictation</strong> lehetőséget. A beállítás, a billentyűparancsok és az adatvédelem a <dictation>diktálás a számítógépén</dictation> című részben található."
+    ]
+  },
+  "documents": {
+    "title": "Dokumentumok saját ablakban",
+    "text": [
+      "Ha a dokumentumböngészőből nyit meg egy dokumentumot, az saját ablakban nyílik meg, így egy beszélgetés vagy egy tábla mellett tarthatja nyitva. A mappák továbbra is a főablakban nyílnak meg. Webböngészőben a dokumentum a lista mellett nyílik meg."
+    ]
+  },
+  "alerts": {
+    "title": "Értesítések Macen",
+    "steps": [
+      "A Nessie asztali alkalmazásban nyissa meg a <strong>Az Ön beállításai</strong> részt, majd a <strong>Értesítések</strong> pontot.",
+      "Kapcsolja be a <strong>Push enabled</strong> beállítást, és engedélyezze a kérést a macOS-ben.",
+      "Ha nem érkezik értesítés, ellenőrizze a Macen a <strong>Rendszerbeállítások</strong> → <strong>Értesítések</strong> alatt, hogy a Nessie engedélyezve van-e."
+    ],
+    "after": [
+      "A Dockban a Nessie ikonján lévő szám az olvasatlan üzeneteket, a hozzárendelt munkát és a közzétett tudást számolja. Az értesítések és a szám az alkalmazás kilépése után megállnak."
+    ]
+  },
+  "updates": {
+    "title": "Tartsa naprakészen",
+    "text": [
+      "A Nessie-ben végrehajtott változások ugyanúgy jutnak el az alkalmazásba, mint a böngészőbe: amikor az alkalmazás újratöltődik.",
+      "Az alkalmazásnak saját verziói is vannak. Ha újabb verziót talál, megkérdezi: <strong>Update Nessie?</strong> Válassza az <strong>Update now</strong>, a <strong>Remind me tomorrow</strong> vagy a <strong>Skip this version</strong> lehetőséget. A frissítés újraindítja az alkalmazást.",
+      "A legfrissebb verziót a <download>letöltési oldalról</download> is letöltheti, és a meglévő fölé telepítheti. Az MSI-fájlból telepített alkalmazás nem frissül magától."
+    ]
+  },
+  "deploy": {
+    "title": "Telepítés az egész cégben",
+    "text": [
+      "Windowsra a <download>letöltési oldal</download> egy MSI-fájlt kínál szoftvertelepítő eszközök számára, így a rendszergazda sok PC-re telepítheti a Nessie-t.",
+      "A telepítő eszköznek a későbbi verziókat is el kell juttatnia, mert az MSI-telepítés magától nem frissül."
+    ]
+  },
+  "remove": {
+    "title": "Eltávolítás",
+    "steps": [
+      "Ha csatlakoztatta ezt a számítógépet, nyissa meg a <strong>Számítógépek</strong> részben, és először válassza a <strong>Remove from Nessie</strong> lehetőséget. Ha csak az alkalmazást távolítja el, a számítógép a Nessie-ben marad.",
+      "Lépjen ki a Nessie-ből.",
+      "Macen húzza a Nessie-t az Alkalmazásokból a Kukába. Windowson a Windows beállításaiban, a telepített alkalmazások listájából távolítsa el a Nessie-t."
+    ]
+  },
+  "words": {
+    "title": "A szavak jelentése",
+    "terms": [
+      {
+        "term": "Nessie asztali alkalmazás",
+        "meaning": "Az alkalmazás, amelyben dolgozik, Macre vagy Windows PC-re telepítve."
+      },
+      {
+        "term": "A Nessie Computer",
+        "meaning": "Az a rész, amely lehetővé teszi, hogy az ügynökök használjanak egy számítógépet. Az asztali alkalmazással együtt települ, de külön alkalmazásként is létezik azokhoz a számítógépekhez, amelyeken nincs szükség magára a Nessie-re."
+      },
+      {
+        "term": "MSI",
+        "meaning": "Egyfajta Windows-telepítőcsomag, amelyet a cégek szoftvertelepítő eszközei fel tudnak telepíteni."
+      }
+    ]
+  },
+  "good": {
+    "title": "Jó tudni",
+    "items": [
+      "A csapata adatai ugyanúgy működnek, mint a böngészőben. A kiválasztott csapat dönti el, mit lát.",
+      "A Mac- és Windows-letöltéseket a UnlikeOtherAI s.r.o. írja alá, a Mac-alkalmazást pedig az Apple ellenőrzi."
+    ]
+  }
+}

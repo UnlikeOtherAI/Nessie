@@ -160,7 +160,7 @@
     "writes": {
       "heading": "Il-kitbiet imorru f’kopja, u persuna biss tippromwovihom",
       "draft": "Aġent qatt ma jikteb fuq il-fajls tiegħek. <code>file.write</code> joħloq siġra limitata copy-on-write taħt id-direttorju tal-istat ta’ Nessie Computer innifsu, marbuta mat-tmexxija, u l-qari u l-listi sussegwenti għal dik it-tmexxija jaraw l-abbozz. Ix-xogħol tal-guest, inklużi s-sessjonijiet tal-kodifikazzjoni, juża l-istess scratch copy-on-write.",
-      "promote": "Applikazzjoni ta’ abbozz fuq ix-xogħol reali hija operazzjoni waħda — <code>workspace.promote</code> — u hija l-unika kitba fuq il-host fis-sistema. Għandha l-ebda skema li tiffaċċja l-mudell: l-ebda aġent, l-ebda assistent u l-ebda path mogħti mill-caller ma jista’ jdawwar abbozz f’kitba fuq il-host. Minflok, persuna tiftaħ <strong>L-abbozzi rivedut tiegħek</strong>, tagħfas <strong>Irrevedi l-promozzjoni</strong>, u tikkonferma bil-password attwali tagħha. Is-server imbagħad jerfa’ d-digest tar-reviżjoni rikonoxxut, id-digest tal-manifest, it-tmexxija oriġinali, l-utent u l-aġent, ir-reviżjoni tal-awtorizzazzjoni, il-grant tal-operazzjoni u l-politika lokali attiva qabel ma joħloq il-kmand. Fuq il-magna, Nessie Computer jerġa’ jibni l-manifest innifsu u jirrifjuta digest li nbidel — sabiex editjar li sar wara r-reviżjoni ma jkunx jista’ jgħaddi bl-approvazzjoni tar-reviżjoni.",
+      "promote": "Il-qlib ta’ abbozz fl-ispazju ħaqq tax-xogħol huwa operazzjoni waħda — <code>workspace.promote</code> — u hija l-unika kitba fuq il-host fis-sistema. M’għandha l-ebda skema viżibbli għall-mudell: l-ebda aġent, l-ebda assistent u l-ebda path mogħti mill-chiamer ma jista’ jdawwar abbozz f’kitba fuq il-host. Minflok, persuna tiftaħ <strong>L-abbozzi rivistu tiegħek</strong>, tikklikkja <strong>Irrevedi u applika</strong>, u tikkonferma bil-password attwali tagħha. Imbagħad is-server jerġa’ jivverifika d-digest tar-reviżjoni rikonoxxuta, id-digest tal-manifest, ir-run, l-utent u l-aġent li oriġinaw l-operazzjoni, ir-reviżjoni tal-awtorizzazzjoni, il-grant tal-operazzjoni u l-policy lokali attiva, qabel ma joħloq il-kmand. Fuq il-magna, Nessie Computer jerġa’ jibni l-manifest waħdu u jirrifjuta digest li nbidel — għalhekk ebda editjar wara r-reviżjoni ma jista’ jgħaddi bl-approvazzjoni tar-reviżjoni.",
       "apply": "L-applikazzjoni nnifisha hija bbażata fuq deskrittur u miktuba fil-ġurnal. L-helper nattiv jirċievi l-għerq tax-xogħol u l-abbozz bħala descriptors tad-direttorju diġà miftuħa, mhux bħala path; jivvalida kull komponent b’operazzjonijiet li ma jsegwux il-links, jirrifjuta symbolic links, hard links, fajls speċjali u attraversar ta’ mount, u jżomm ġurnal ‘kollox jew irkupru’ sabiex crash jew jagħmel lil manifest ivvalidat jew jerġa’ jpoġġi l-oriġinali qabel ma jmexxi xi ħaġa oħra."
     },
     "guest": {
@@ -179,7 +179,7 @@
       "heading": "Dak li operatur jagħti, u kif jieħu lura",
       "exact": "Il-permess biex tuża kompjuter mhuwiex swiċċ wieħed. Aġent jista’ jsejjaħ operazzjoni biss meta jkollu grant għall-kompjuter <em>eżatt</em> u l-operazzjoni <em>eżatta</em>, <em>u</em> l-politika loġika ordinarja tal-għodda tippermettiha, <em>u</em> l-iskop tal-tmexxija jaqbel, <em>u</em> l-politika lokali tal-magna tippermettiha. Li tagħti lil kompjuter wieħed operazzjoni ma tawtorizza xejn fuq ieħor, u xejn ma jilħaq aktar minn dak li s-sid tal-magna jippermetti fuqha.",
       "immediate": "L-aċċess tal-aġent u l-qsim iseħħu minnufih fuq il-paġna nnifisha, mingħajr kontinwazzjoni ta’ approvazzjoni, talba għall-password jew pass ta’ awtentikazzjoni ġdida. Fuq it-tab <strong>Aġenti</strong> tal-kompjuter, maniġer jixgħel jew jitfi l-aċċess ta’ aġent għall-magna direttament; fuq <strong>Persuni</strong> jagħtu lil persuna Jista’ juża jew Amministratur, jew jestendu l-użu għal proġett jew għal kulħadd fit-tim attwali, bl-istess mod. Fil-konversazzjoni privata tal-assistent personali tiegħek — hemm biss, qatt f’kanal kondiviż, f’xogħol skedat jew f’tmexxija ta’ aġent ieħor — l-assistent jista’ minflok iħejji bidla fl-aċċess ta’ aġent jew fl-assenjament, li titlaq kartuna ta’ konferma f’dik il-konversazzjoni; xejn ma jinbidel sakemm tagħfas Ippermetti l-aċċess fuqha, u test ta’ chat qatt ma jsir konferma.",
-      "password": "Tnejn mill-bidliet għadhom jeħtieġu li terġa’ tidħol il-password attwali tiegħek fil-mument tal-konferma: assenjament imħejji mill-assistent li jagħti lil persuna, u mhux lil aġent, il-magna; u politika permanenti li tħalli kollegi jibdew kmandi fuqha bħala sidha, il-politika tax-xogħol mingħajr superviżjoni tal-biljetti. Id-diskonnessjoni jew it-tneħħija ta’ magna intenzjonalment ma titlobx la wieħed u lanqas l-ieħor, għax kill switch qatt m’għandu jkun iktar iebes biex jintlaħaq minn dak li jwaqqaf. Il-promozzjoni ta’ abbozz irrivedut dejjem titlobhom. Il-ġurnal tal-audit jirrekordja l-persuna li taġixxi u l-involviment tal-assistent separatament.",
+      "password": "Żewġ bidliet għadhom jeħtieġu li terġa’ tikteb il-password attwali tiegħek fil-mument tal-konferma: assenjazzjoni ppreparata mill-assistent li tagħti lil persuna, mhux lil aġent, il-magna; u l-promozzjoni ta’ abbozz rivist. Id-diskonnessjoni jew it-tneħħija ta’ magna ma titlobx xejn minn dan, għax swiċċ tal-waqfien qatt m’għandu jkun aktar iebes biex tilħqu minn dak li jwaqqaf. Ir-reġistru tal-verifika jirrekord il-persuna li taġixxi u l-involviment tal-assistent separatament.",
       "states": "Kompjuter jgħaddi minn sett żgħir u espliċitu ta’ stati:",
       "lifecycle": "Iftaħ <strong>Itfi jew neħħi</strong> fil-paġna tal-kompjuter. Uża <strong>Itfi għalissa</strong> biex twaqqaf xogħol ġdid u <strong>Ixgħel</strong> biex tkompli. <strong>Skonnettja</strong> ttemm it-tqabbil. <strong>Neħħi minn Nessie</strong> tneħħi wkoll il-kompjuter mil-lista. Jekk tqegħditu f’pawża fuq il-kompjuter, kompli hemm."
     }
@@ -258,6 +258,46 @@
       "Iftaħ ringiela għal <strong>Ħarsa ġenerali</strong>, l-istatus tal-konnessjoni tal-kompjuter u x’jista’ jagħmel. Uża <strong>Sessjonijiet</strong> fl-intestatura biex issib sessjonijiet bejn il-kompjuters tiegħek.",
       "Għall-kompjuters ta’ proġett, iftaħ <strong>Settings</strong> › <strong>Kompjuters</strong> ta’ dak il-proġett. Jekk bidla f’folder lokali teħtieġ l-approvazzjoni tiegħek, uża <strong>Irrevedi l-editji</strong> fuq il-lista.",
       "<strong>Online</strong> tfisser li l-magna hija konnessa. Iċċekkja <strong>Nies</strong> u <strong>Aġenti</strong> fil-paġna tal-kompjuter għall-aċċess. Jekk il-magna tkun <strong>Offline</strong> jew <strong>Mitfi</strong>, segwi <recovery>Erġa’ ġib kompjuter online</recovery>."
+    ]
+  },
+  "overview": {
+    "title": "Iċċekkja u ssemmi mill-ġdid kompjuter",
+    "text": [
+      "Kull kompjuter għandu l-paġna tiegħu bit-tabs <strong>Ħarsa ġenerali</strong>, <strong>Aġenti</strong>, <strong>Persuni</strong>, <strong>Sessjonijiet</strong> u <strong>Attività</strong>, u <strong>Sinkronizza</strong> meta tara s-sinkronizzazzjoni tad-dokumenti. Fil-quċċata tal-paġna tidher jekk huwiex online, is-sistema operattiva tiegħu, meta kien l-aħħar li ġie mħares u kif tista’ tużah."
+    ],
+    "steps": [
+      "Iftaħ il-kompjuter minn <strong>Kompjuters</strong>.",
+      "Biex issemmih mill-ġdid, ikklikkja l-isem fil-quċċata tal-paġna, ikteb l-isem il-ġdid u ikkonferma. Amministraturi tal-kompjuter biss jistgħu jissemmuh mill-ġdid.",
+      "Aqra <strong>Issa stess</strong> fuq it-tab <strong>Ħarsa ġenerali</strong>: l-istatus tal-kompjuter u kemm sessjonijiet qed jaħdmu. <strong>Ara s-sessjonijiet</strong> jiftaħhom.",
+      "Aqra <strong>Issettjat f’Nessie</strong> biex tara l-isem, <strong>Aġenti li jistgħu jużawh</strong> u <strong>Min jista’ jużah</strong>. L-amministraturi jistgħu jbiddlu dawn bl-<strong>Agħżel l-aġenti</strong> u <strong>Ibdel</strong>.",
+      "Aqra t-taqsima intitolata <strong>Issettjat fuq</strong> segwita mill-isem tal-kompjuter għal dak li tħalla fuq il-magna nnifisha: <strong>Folders li l-aġenti jistgħu jaqraw</strong>, <strong>Programmi li l-aġenti jistgħu jmexxu (għodod tal-command line)</strong>, <strong>Apps li l-aġenti jistgħu jużaw</strong> u <strong>IA li taħdem fuq dan il-kompjuter</strong>. Dawn tbiddilhom f’Nessie Computer fuq dik il-magna, mhux f’Nessie, u l-listi jarahom biss l-amministraturi tal-kompjuter."
+    ],
+    "after": [
+      "Fi Nessie Desktop, il-kompjuter li qed tuża joffri wkoll <strong>Ibda jew waqqaf Nessie Computer fuq dan l-apparat</strong>."
+    ]
+  },
+  "activity": {
+    "title": "Ara x’għamel kompjuter",
+    "steps": [
+      "Iftaħ il-kompjuter u agħżel <strong>Attività</strong>.",
+      "Taħt <strong>Qed tistenna l-approvazzjoni tiegħek</strong>, agħżel <strong>Ara l-editjar</strong> biex tħares bidliet li aġent għamel fuq kopja ta’ wieħed mill-folders tiegħek. Il-fajls veri tiegħek jibqgħu kif inhuma sakemm tapprovahom.",
+      "Taħt <strong>Dan l-aħħar</strong>, li l-amministraturi tal-kompjuter jaraw, aqra dak li tmexxa: <strong>Browser fil-Chrome tiegħek</strong>, <strong>Sessjoni tal-kodifikazzjoni</strong> jew <strong>Xogħol f’kopji ta’ folders</strong>, u jekk qed jibda, qed jaħdem, spiċċa, falla, tilef il-konnessjoni jew jeħtieġ ħarsa.",
+      "Agħżel <strong>Iftaħ il-konversazzjoni</strong> biex tara fejn intalab ix-xogħol."
+    ]
+  },
+  "localApps": {
+    "title": "Uża apps lokali fuq kompjuter",
+    "text": [
+      "L-apps lokali huma programmi oħra fuq il-kompjuter li joffru għodod lill-aġenti, bħal Kelpie, T3 Code u servers tal-għodod diġà mqabbda għal Claude Code jew Codex li jaħdmu fuq il-magna nnifisha. Fi tim li għadu kif ġie konness, kull app lokali installata tibqa’ mixgħula sakemm xi ħadd iwaqqafha. Tim konness qabel iżomm biss dak li ssemma s-sid tiegħu. Kompjuter joffri mhux aktar minn tmienja."
+    ],
+    "steps": [
+      "F’Nessie Computer fuq il-magna, iftaħ <strong>Aċċess</strong> › <strong>Apps lokali</strong> u itfi kull ma l-aġenti m’għandhomx jużaw.",
+      "F’Nessie, l-amministraturi jaraw fuq il-<strong>Ħarsa ġenerali</strong> tal-kompjuter liema apps lokali huma disponibbli u liema ma humiex installati jew falla jibdew.",
+      "F’konversazzjoni, agħżel <strong>Mexxi fuq kompjuter</strong>. Agħżel <strong>Aġent</strong>, issettja <strong>X’jista’ jagħmel</strong> għal <strong>Apps lokali fuq dan il-kompjuter</strong>, agħżel <strong>Kompjuter</strong>, ikteb <strong>Istruzzjoni</strong> u agħżel <strong>Ibda run tal-kompjuter</strong>.",
+      "Waqt li l-aġent ikollu l-apps lokali, il-kaxxa tal-messaġġi turi l-isem tal-kompjuter u l-ħin meta jispiċċaw. Agħżel <strong>Spiċċa</strong> biex tieqaf qabel."
+    ],
+    "after": [
+      "L-aġent iżomm l-apps lokali għall-messaġġi tiegħek sussegwenti f’dik il-konversazzjoni. Dan jieqaf meta tagħżel <strong>Spiċċa</strong>, wara sagħtejn mingħajr użu jew tnax-il siegħa b’kollox, jew meta l-kompjuter jitfi jew jitneħħa l-konnessjoni tiegħu, jew meta l-aċċess tiegħek jitneħħa. Persuna li bdiet dan biss tara <strong>Spiċċa</strong>. Is-settings tal-programm jibqgħu fuq il-kompjuter, u Nessie tirċievi biss l-isem tal-app."
     ]
   }
 }

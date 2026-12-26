@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import type { DevThreadLink, PrismaClient } from '@prisma/client'
 import { ticketWriterFence } from '@nessie/executor-manage'
-import { launchGrant } from '../../src/run/dev-ticket-writer.js'
+import { launchGrant, readableEndedSession } from '../../src/run/dev-ticket-writer.js'
 import { digest } from '../../src/run/dev-ticket-workspace.js'
 import { fixtureRoute } from './dev-ticket-writer.js'
 import { bindFixtureDevHost } from './dev-verified-host.js'
@@ -24,8 +24,10 @@ export async function createWakeWriter(db: PrismaClient, seed: Parameters<typeof
 
 import { randomUUID } from 'node:crypto'
 import { DevT3Client } from '@nessie/mcp-manage'
+import { createConsumedSourceSink } from '@nessie/runtime/consumed-source-sink'
 import { changeEnvironment } from '../../../api/src/services/dev-environments.js'
 import { reconcileWithdrawnWriter } from '../../src/control/dev-ticket-reconcile.js'
+import { runDevMachines } from '../../src/run/dev-machine-tools.js'
 import { runDevThread } from '../../src/run/dev-thread-tools.js'
 import { fixtureRead, fixtureStart } from './dev-ticket-writer.js'
 import { newTask, ticketWorkToolContext } from './ticket-work-fixture.js'
@@ -148,6 +150,21 @@ export async function checkWithdrawnLaunch(parent: ReturnType<typeof ticketWorkT
         // T3 refuses a new worktree on the stopped session's branch, so the next one continues in that worktree.
         await prisma.task.update({ where: { id: activeTask }, data: { status: 'in_progress' } })
         const stopped = id
+        // The ticket agent still checks the result of a session that ended, but cannot continue it.
+        const reader = { ...ctx, consumedSources: createConsumedSourceSink() }
+        const record = await runDevThread('dev_thread_read', { sessionId: stopped }, reader, connect)
+        assert.match('notice' in record ? String(record.notice) : '', /has ended/)
+        const machines = JSON.parse((await runDevMachines(reader, connect)).outputPreview!)
+        assert.equal(machines.endedSessionId, stopped, 'the agent can find the session it has to check')
+        await assert.rejects(runDevThread('dev_thread_send', { sessionId: stopped, requestKey: randomUUID(),
+          message: 'One more turn' }, ctx, connect), /has ended/)
+        const reassigned = async (assignmentRevision: { increment: number } | { decrement: number }) =>
+          prisma.task.update({ where: { id: activeTask }, data: { assignmentRevision } })
+        await reassigned({ increment: 1 })
+        await assert.rejects(runDevThread('dev_thread_read', { sessionId: stopped }, reader, connect), /Stale/)
+        assert.equal(await readableEndedSession(prisma, { workId: work.id, taskId: activeTask, teamId,
+          agentId }), undefined, 'a session it may not read is not offered')
+        await reassigned({ decrement: 1 })
         const branch = 'nessie/' + activeTask + '/' + work.id
         const fresh = { type: 'worktree', baseRef: 'origin/main', branch, startFromOrigin: true }
         const kept = { type: 'existing_worktree', worktreePath: '/fixture', branch }
@@ -177,8 +194,8 @@ export async function checkWithdrawnLaunch(parent: ReturnType<typeof ticketWorkT
     assert.equal(row.noWork, !lost)
     assert.equal(row.sessionId, lost ? threadId : null)
     assert.equal(archived, lost)
-    assert.deepEqual(actions, lost ? ['t3_thread_launch', 't3_thread_list', 't3_thread_read', 't3_thread_interrupt',
-      't3_thread_organize', 't3_thread_read'] : ['t3_thread_launch'])
+    assert.deepEqual(actions, lost ? ['t3_thread_launch', 't3_thread_list', 't3_thread_read', 't3_thread_read',
+      't3_thread_interrupt', 't3_thread_organize', 't3_thread_read'] : ['t3_thread_launch'])
   }
   assert.equal(launches, 8)
 }

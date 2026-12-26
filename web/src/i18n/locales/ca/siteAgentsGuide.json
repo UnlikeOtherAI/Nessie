@@ -1,0 +1,169 @@
+{
+  "purpose": {
+    "title": "Per a què serveixen els agents del lloc",
+    "text": [
+      "Un agent del lloc és un assistent de xat que afegeixes a un lloc web o a un producte web. Ajuda la persona amb la pàgina on és: la pot explicar, omplir camps i usar-ne els controls mentre ella ho mira.",
+      "Cada lloc té el seu propi agent i configuració, i afegeixes una línia de script al lloc."
+    ]
+  },
+  "where": {
+    "title": "On trobar-los",
+    "text": [
+      "Canvia a l’equip que tindrà l’agent del lloc, obre <strong>Admin</strong> i tria <strong>Agents del lloc</strong>. També és una pestanya al costat dels teus agents. La llista mostra cada <strong>Nom del producte</strong>, <strong>Adreça del lloc</strong> i <strong>Estat</strong>."
+    ]
+  },
+  "before": {
+    "title": "Abans de començar",
+    "items": [
+      "Has de ser propietari o administrador de l’organització. Cada agent del lloc pertany a l’equip que tens seleccionat.",
+      "Necessites un lloc servit per HTTPS i les pàgines del qual, i la seva política de seguretat de contingut, puguis canviar.",
+      "Les persones que usen el xat necessiten un compte de Nessie i un equip, tret que el teu producte garanteixi els seus propis visitants. Això es descriu més avall."
+    ]
+  },
+  "add": {
+    "title": "Afegeix un agent del lloc",
+    "steps": [
+      "A <strong>Agents del lloc</strong>, tria <strong>Afegeix un agent del lloc</strong>.",
+      "Introdueix el <strong>Nom del producte</strong>, de 2 a 80 caràcters. El xat dels visitants coneix l’agent amb aquest nom.",
+      "Introdueix la <strong>Adreça del lloc</strong>: l’origen exacte del teu lloc, tal com es descriu a Quines adreces funcionen.",
+      "Activa <strong>Disponible a Nessie</strong> si el teu equip també ha de xatejar amb aquest agent a Nessie i donar-li eines o horaris. <strong>Obre l’agent</strong> us porta després a la seva configuració.",
+      "Afegeix <strong>Notes de configuració</strong> si vols guardar notes sobre el lloc per als administradors. El xat del teu lloc no les llegeix.",
+      "Tria <strong>Desa la configuració</strong>. Per canviar-la més tard, obre l’agent, edita <strong>Configuració del producte</strong> i tria <strong>Desa els canvis</strong>."
+    ],
+    "after": [
+      "Desar no inicia cap prova ni cap subscripció."
+    ]
+  },
+  "install": {
+    "title": "Posa l’script al teu lloc",
+    "steps": [
+      "Obre l’agent del lloc i busca <strong>Instal·la al teu lloc</strong>.",
+      "Copia l’<strong>Script d’instal·lació</strong>. Sembla la línia de sota, amb el teu propi identificador d’instal·lació en lloc del marcador.",
+      "Afegeix-lo a les pàgines on la gent ha de poder demanar ajuda i després carrega una d’aquestes pàgines."
+    ],
+    "after": [
+      "Per defecte, l’script mostra el seu propi botó que obre el xat. Per col·locar el xat dins d’un element teu, afegeix <code>data-mount</code> amb l’id d’aquest element i <code>data-launcher=\"false\"</code>. L’script es pot carregar en qualsevol nombre de pàgines; una nova càrrega completa de la pàgina inicia un xat nou."
+    ]
+  },
+  "address": {
+    "title": "Quines adreces funcionen",
+    "items": [
+      "Fes servir l’origen exacte: <code>https://</code>, el nom de l’host i, només si no és l’habitual, el port.",
+      "No incloguis camins, cadenes de consulta ni comodins. S’accepta una barra final.",
+      "Cada subdomini és una adreça diferent. Un script registrat per a un no funciona en un altre.",
+      "L’adreça ha d’usar HTTPS."
+    ]
+  },
+  "policy": {
+    "title": "Permet-ho a la teva política de seguretat de contingut",
+    "text": [
+      "Si el teu lloc envia una política de seguretat de contingut, ha de permetre l’script, la seva connexió a l’API i el marc del xat. A Nessie Cloud, això vol dir aquestes entrades:"
+    ],
+    "after": [
+      "El botó del xat també fa servir estils en línia, així que una política que els prohibeixi els ha de permetre perquè aparegui correctament. Quan allotges Nessie tu mateix, fes servir les teves pròpies adreces de l’API i de l’aplicació web."
+    ]
+  },
+  "signIn": {
+    "title": "Com inicia sessió un visitant",
+    "steps": [
+      "El visitant obre el xat i veu <strong>Inicia sessió per usar el xat.</strong> Tria <strong>Inicia sessió</strong>.",
+      "A la finestra <strong>Connecta el xat de Nessie</strong> inicia sessió amb UnlikeOtherAI, tria un <strong>Equip</strong> i tria <strong>Continua</strong>.",
+      "Torna al lloc i pot fer la seva pregunta."
+    ],
+    "after": [
+      "El teu lloc mai no rep les seves dades d’inici de sessió ni el seu perfil. Un lloc on el seu propi inici de sessió funciona amb el de Nessie pot passar-li l’equip que la persona ja ha triat, de manera que s’ho salta aquests passos. Els teus desenvolupadors han de crear aquesta connexió."
+    ]
+  },
+  "visitors": {
+    "title": "Deixa entrar els visitants del teu propi producte",
+    "text": [
+      "Els visitants sense compte de Nessie poden rebre ajuda a la pàgina quan el teu producte ja els ha verificat. Això suposa feina per als teus desenvolupadors: el servidor del producte ha de signar fitxes de vida curta amb una clau privada que coincideixi amb la clau pública que registres aquí."
+    ],
+    "steps": [
+      "Inicia sessió a Nessie amb UnlikeOtherAI com a administrador i obre l’agent del lloc.",
+      "A <strong>Visitants autenticats del producte</strong>, introdueix la <strong>Referència opaca de l’inquilí del producte</strong>: de 16 a 128 lletres, números, guions o guions baixos que representen el client al teu producte.",
+      "Enganxa la <strong>Clau pública de signatura (JWK)</strong>, una clau RSA pública.",
+      "Tria <strong>Autoritza els visitants del producte</strong>."
+    ],
+    "after": [
+      "Els crèdits d’IA del teu equip paguen per a aquests visitants. Reben ajuda amb la pàgina, i Nessie desa les seves converses. Renova l’autorització quan Nessie digui que cal renovar-la. <strong>Desactiva els visitants del producte</strong> ho acaba."
+    ]
+  },
+  "abilities": {
+    "title": "Què pot fer l’agent en una pàgina",
+    "items": [
+      "Llegir el que es veu a la pàgina actual i seguir els enllaços visibles del mateix lloc.",
+      "Omplir camps i usar botons i altres controls, un pas a la vegada.",
+      "Usar accions que els teus desenvolupadors han registrat per a la pàgina.",
+      "Mostrar a la persona una imatge de la vista actual. L’assistent en si no pot veure la imatge."
+    ],
+    "after": [
+      "Funciona amb l’accés que el visitant té al teu lloc. Deixa fora els camps ocults, privats, de contrasenya i de targeta de pagament. No pot llegir pàgines on la persona no és ni trucar directament al teu servidor. Fer alguna cosa a la pàgina no demostra que el teu producte l’hagi desat, així que demana a la gent que revisi els canvis importants."
+    ]
+  },
+  "teaching": {
+    "title": "Ensenya-li un procediment",
+    "text": [
+      "Un propietari o administrador de l’organització, de l’equip que és propietari de l’agent del lloc, pot ensenyar-li a fer una feina al lloc. Els xats d’altres persones fan servir després el que s’ha desat."
+    ],
+    "steps": [
+      "Obre el xat del teu lloc, amb sessió iniciada amb l’equip propietari. Veus <strong>L’ensenyament està activat. Els procediments es comproven per si contenen informació privada abans de desar-se.</strong>",
+      "Explica la feina i demana a l’assistent que recordi com fer-la.",
+      "Llegeix els passos que proposa i tria <strong>Desa el procediment</strong>."
+    ],
+    "after": [
+      "Nessie revisa primer el text per si conté informació privada. Si no pot fer-lo segur, diu <strong>Aquest procediment no s’ha pogut desar. Treu els detalls privats i torna-ho a provar.</strong> Un procediment desat descriu controls i passos, no clients ni registres. Quan canviïn les accions de la pàgina, ensenya-li-ho de nou."
+    ]
+  },
+  "pays": {
+    "title": "Qui paga l’ús d’IA",
+    "items": [
+      "Per a un usuari de Nessie amb sessió iniciada, paga l’equip que ha triat, amb les seves pròpies regles de models i crèdits.",
+      "Per als visitants del teu propi producte, paga l’equip que els ha autoritzat.",
+      "Comprovar un procediment abans de desar-lo també fa servir sol·licituds d’IA de pagament, fins i tot quan es rebutja.",
+      "Si s’acaben els crèdits, el xat mostra un missatge de facturació. Algú que gestioni la facturació pot afegir crèdits, i els altres membres poden demanar-ne."
+    ],
+    "after": [
+      "Una sessió pot fer 60 sol·licituds i comprovacions de procediments en deu minuts amb un agent del lloc. Una sol·licitud pot fer fins a 24 passos."
+    ]
+  },
+  "remove": {
+    "title": "Suprimeix un agent del lloc",
+    "steps": [
+      "Obre l’agent del lloc i tria <strong>Suprimeix la configuració</strong>.",
+      "Confirma amb <strong>Suprimeix la configuració</strong>."
+    ],
+    "after": [
+      "Això elimina l’agent del lloc i la seva configuració, i l’script d’instal·lació deixa de connectar. Treu també l’script del teu lloc."
+    ]
+  },
+  "words": {
+    "title": "Què volen dir les paraules",
+    "terms": [
+      {
+        "term": "Agent del lloc",
+        "meaning": "Un agent i la seva configuració per a un lloc."
+      },
+      {
+        "term": "Script d’instal·lació",
+        "meaning": "La línia de codi que posa el xat al teu lloc. L’identificador que hi ha dins identifica la configuració i no dona accés per si mateix."
+      },
+      {
+        "term": "Origen",
+        "meaning": "L’inici d’una adreça web: el protocol, el nom de l’host i el port, sense cap camí."
+      },
+      {
+        "term": "Procediment",
+        "meaning": "Passos desats i generals per fer una feina al teu lloc."
+      }
+    ]
+  },
+  "good": {
+    "title": "Per saber-ho",
+    "items": [
+      "Per a les persones que han iniciat sessió a Nessie, el xat dura mentre dura la sessió del navegador i Nessie no guarda cap transcripció.",
+      "El xat del teu lloc no fa servir els documents, els records, les eines ni les instruccions privades de l’agent, fins i tot quan l’agent està disponible a Nessie.",
+      "Un agent del lloc separat per a cada producte manté la seva configuració i el seu accés separats."
+    ]
+  }
+}

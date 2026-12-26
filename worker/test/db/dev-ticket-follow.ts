@@ -64,7 +64,8 @@ export async function checkFollowedSession(seed: Awaited<ReturnType<typeof seedT
       return { outcome: 'woken', workId: wake.workId }
     },
   }
-  const { instanceId } = await prisma.devEnvironment.findFirstOrThrow({ where: { threads: { some: { id } } } })
+  const { environmentId } = await prisma.devThreadLink.findUniqueOrThrow({ where: { id } })
+  const { instanceId } = await prisma.devEnvironment.findUniqueOrThrow({ where: { id: environmentId } })
   const sweep = () => checkDevThreadRequest(prisma, { id, workId: before.workId, triggerId: seed.triggerId,
     instanceId: instanceId! }, { resolve: async () => null }, seam, connect, routes)
   await sweep()

@@ -12,7 +12,7 @@
       "I roghchlár na teachtaireachta, cóipeáil a nasc chun í a oscailt sa bhfoireann cheart agus sa chomhrá ceart, nó marcáil mar neamhléite duit féin í.",
       "Oscail an <strong>Bosca isteach</strong> ag barr <strong>Cainéil</strong> chun neamhléite a fheiceáil de réir tionscadail, <strong>Díreach</strong> agus <strong>Comhroinnte</strong>. Tapáil teachtaireacht chun í a oscailt sa chomhrá. Ní chomhairtear ach cainéil a bhfuil tú iontu. Gach uair a théann tú isteach i gcainéal, tosaíonn an líon ag náid.",
       "Faoi <strong>Cainéil</strong>, taispeánann gach rannán fillte líon iomlán na míreanna neamhléite atá ann.",
-      "Sna haipeanna fóin, oscail <strong>Cainéil</strong> agus tapáil an <strong>+</strong> ar foluain os cionn na gcluaisíní thíos. Roghnaigh <strong>Teachtaireacht</strong>, <strong>Tionscadal</strong>, <strong>Cainéal</strong> nó <strong>Gníomhaire</strong>. Feicfidh tú <strong>Ticéad</strong> má tá tionscadal agat inar féidir leat ticéid a chruthú.",
+      "Sna haipeanna fóin, oscail <strong>Cainéil</strong> agus tapáil an <strong>+</strong> snámhach os cionn na gcluaisíní bunaidh. Roghnaigh <strong>Teachtaireacht</strong> nó <strong>Cainéal</strong>. Taispeántar <strong>Tionscadal</strong>, <strong>Gníomhaire</strong> agus <strong>Ticéad</strong> má tá cead agat iad a chruthú.",
       "San aip mhóibíleach, tapáil <strong>Tuilleadh</strong> ar an mbarra nascleanúna ag bun an scáileáin. Bíonn an cnaipe móide i bhfolach fad a bhíonn an roghchlár ar oscailt.",
       "<strong>Cúntóir Pearsanta</strong> sa roghchlár ar thaobh na láimhe clé is comhrá do do chúntóra féin é. Iarr ar do chúntóir duine a aimsiú ar liosta reatha bhaill na foirne.",
       "Tá a chomhráite ag gach gníomhaire a labhraíonn tú leis faoina ainm sa roghchlár. Tosaíonn <strong>Comhrá nua</strong> ceann eile.",
@@ -168,8 +168,23 @@
   "progress": {
     "title": "Lean obair a thógann roinnt céimeanna",
     "items": [
-      "Maidir le hobair ar cheart don ghníomhaire leanúint uirthi thar ritheanna, roghnaigh <strong>Set goal</strong> sa bhosca teachtaireachta. Déan cur síos ar an rud a mheasfaí a bheith críochnaithe agus seol an teachtaireacht. Taispeánann an cárta sprice a staid agus tairgeann sé <strong>Pause</strong>, <strong>Resume</strong> nó <strong>Stop</strong> nuair atá siad ar fáil. Seol beart leantach sa chomhrá céanna má athraíonn na riachtanais.",
+      "Is obair í sprioc a theastaíonn uait go leanfadh an gníomhaire uirthi thar roinnt rithe go dtí go bhfuil sí críochnaithe.",
       "Nuair a phostálann an gníomhaire cárta le déanamh, léigh líon na gcéimeanna críochnaithe agus leathnaigh na céimeanna atá fágtha chun a fheiceáil cad atá fágtha. Nuashonraítear an cárta de réir mar a théann an gníomhaire tríd an liosta le déanamh."
+    ],
+    "steps": [
+      "I gcomhrá le gníomhaire, scríobh cad is mian leat agus cad a chuirfeadh críoch air.",
+      "Brúigh <strong>Socraigh sprioc</strong> sa bhosca teachtaireachta in ionad Seol. Seolann sé seo do theachtaireacht mar spriocchuspóir.",
+      "Féach ar an gcárta spriocha. Taispeánann sé an staid, aon bhac agus cad é a chaithfidh a bheith fíor le go gcuirfear an sprioc i gcrích.",
+      "Brúigh <strong>Pause</strong> chun é a stopadh, <strong>Resume</strong> chun leanúint ar aghaidh, nó <strong>Stop</strong> chun deireadh a chur leis. Ní thairgeann an cárta ach an rud a bhaineann leis.",
+      "Chun an sprioc a athrú, iarr sa chomhrá céanna."
+    ],
+    "ticket": "Maidir le hobair ar ticéad, oscail an ticéad agus brúigh <strong>Rith mar sprioc</strong> ar obair an ghníomhaire. Tá cead eagarthóireachta ar chlár an ticéid de dhíth ort.",
+    "states": [
+      "<strong>Gníomhach</strong>: tá an gníomhaire ag obair ar a son.",
+      "<strong>Ag fanacht</strong>: tá sé ag fanacht le rud éigin, mar fhreagra nó ceadú.",
+      "<strong>Curtha ar sos</strong>: chuir duine ar sos é. Brúigh <strong>Resume</strong>.",
+      "<strong>Blocáilte</strong>: ní féidir leis leanúint ar aghaidh. Insíonn an cárta cén fáth.",
+      "<strong>Complete</strong> nó <strong>Cancelled</strong>: tá sé críochnaithe."
     ]
   },
   "steer": {
@@ -200,7 +215,7 @@
     "intro": "Sula ndéanfaidh an gníomhaire gníomh a theastaíonn duine dó, stopann sé agus postálann sé cárta sa chomhrá ina bhfuil sé ag obair. Deir an cárta cad ba mhaith leis a dhéanamh agus cén fáth.",
     "steps": [
       "Léigh an cárta. Úsáid <strong>Show the details</strong> nuair a thairgtear é chun iniúchadh a dhéanamh ar a bhfuil an gníomhaire ag iarraidh a dhéanamh. Má tá sé ag iarraidh trácht ticéid le scáileáin scáileáin a phostáil, seiceáil an trácht agus na híomhánna sula gceadaíonn tú é.",
-      "Brúigh <strong>Ceadaigh</strong>, nó <strong>Seol</strong> le haghaidh ríomhphoist, chun ligean dó dul ar aghaidh. Leanann an gníomhaire ón áit ar stop sé.",
+      "Brúigh <strong>Ceadaigh</strong> chun ligean dó dul ar aghaidh. Le haghaidh ríomhphoist is é <strong>Seol</strong> an cnaipe, nó <strong>Seol ríomhphost</strong> nuair a scríobh an gníomhaire é óna sheoladh féin. Leanann an gníomhaire ar aghaidh far ar stop sé.",
       "Brúigh <strong>Cancel</strong> chun an gníomh molta a dhiúltú. Más mian leat athrú eile, mínigh é sa chomhrá ionas gur féidir leis an ngníomhaire moladh nua a ullmhú."
     ],
     "notes": [
@@ -208,7 +223,7 @@
       "Tairgeann cuid de na cártaí níos mó ná freagra amháin. Tá <strong>Glac leis</strong>, <strong>Cuir in eagar</strong> agus <strong>Diúltaigh</strong> ar thairiscint Dearthóir na nGníomhairí, mar shampla.",
       "Má tusa an duine a chaithfidh ceadú a thabhairt ach nach féidir leat an comhrá sin a fheiceáil, tagann an cárta chuig do chomhrá Chúntóra Pearsanta freisin.",
       "Maidir le ríomhphost ó do Gmail féin, sábhálann <strong>Ceadaigh, agus ná fiafraigh arís</strong> nó <strong>Stop ag fiafraí sula seoltar ríomhphost</strong> (<strong>don lá inniu</strong>, <strong>ar feadh 30 lá</strong> nó <strong>go dtí go múchaim é</strong>) riail. Is féidir leat é a chúlghairm i <strong>Cuntais nasctha</strong>. Ní bhaineann sé riamh le sceideal ná le huathoibriú.",
-      "Níl liosta ar leith de cheaduithe ann. Bíonn siad i gcónaí sa chomhrá ónar tháinig siad.",
+      "I Nessie níl liosta ar leith de cheaduithe. Tá siad sa chomhrá as ar tháinig siad. Dúnann an cárta do ríomhphost ó sheoladh an ghníomhaire nuair a fhreagraíonn tú air, agus coinníonn an loga iniúchta an cinneadh. Is féidir le clár a nasc tú na cinn atá ag fanacht leat a liostú agus a chinneadh, má cheadaigh tú é; féach <connect>Nasc aip</connect>.",
       "Freagair cárta ceadaithe nó ceada leis na rialtáin ar an gcárta féin. Má iarrann cárta ort síniú isteach le soláthraí, déan sin ón gcárta.",
       "Is féidir leat an leathanach nó an liosta tascanna a oscailt ón gcárta foilsithe fiú tar éis duit cinneadh a dhéanamh."
     ],
@@ -276,7 +291,7 @@
     "title": "Nuair a théann rud éigin mícheart",
     "items": [
       "Má theipeann ar rith, insíonn an gníomhaire cén fáth sa chomhrá, i bhfocail: samhail atá gnóthach, teastas a theastaíonn a nuashonrú, comhrá atá ró-fhada dá shamhail.",
-      "Liostálann leathanach an ghníomhaire iad faoi <strong>Gníomhaíocht</strong> → <strong>Rití a theip</strong>.",
+      "Liostaíonn leathanach an ghníomhaire iad faoi <strong>Gníomhaíocht</strong> → <strong>Tascanna a theip</strong>.",
       "Insíonn an chuid is mó de na teipeanna cé atá in ann iad a dheisiú. Iarr arís nuair a bheidh sé socraithe."
     ]
   },
@@ -323,9 +338,9 @@
     "title": "Glaonna gutha le gníomhaire",
     "intro": "Tosaigh comhrá gutha beo le gníomhaire ó cheanntásc an chomhrá. Téann an fhuaim díreach idir do ghléas agus Fish Audio, OpenAI nó Google, agus sruthaítear an tras-scríbhinn téacs isteach sa chomhrá.",
     "steps": [
-      "Oscail comhrá leis an ngníomhaire is mian leat glaoch air agus brúigh an cnaipe glaonna sa cheanntásc. Sna haipeanna fóin, ceadaigh rochtain ar an micreafón nuair a iarrtar ort.",
-      "Maidir leis → Samhail → Tuilleadh roghanna → Guth — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
-      "Úsáid Ar ais go dtí an comhrá le linn glaonna chun ceaduithe, cártaí nó freagraí a fheiceáil gan an glao a bhriseadh."
+      "Oscail do chomhrá leis an ngníomhaire agus brúigh cnaipe an ghlao sa cheann. Sna haipeanna fóin, ceadaigh rochtain don mhicreafón nuair a iarrtar.",
+      "Labhair. Taispeántar go téacsúil sa chomhrá an rud a deir tú agus a deir an gníomhaire agus tú ag caint.",
+      "Brúigh <strong>Back to chat</strong> chun ceadaithe, cártaí nó freagraí a fheiceáil gan an glao a chríochnú. Brúigh <strong>Críochnaigh glao</strong> chun an glao a dhúnadh."
     ],
     "notes": [
       "Seoltar amhfhuaim an mhicreafóin agus an challaire go díreach chuig Fish Audio, OpenAI nó Google agus ní shábhálann Nessie riamh í mar fhuaim.",
@@ -333,6 +348,13 @@
       "Má thiteann an nasc roimh dhearbhú na baisce deiridh, coinníonn Nessie an téacs a fuarthas agus marcálann sé an taifead agus an comhad mar pháirteach.",
       "Maireann glao fad is atá creidmheasanna ann chun íoc as. Má ritheann siad amach le linn an ghlao, cloisfidh tú trí bhíp ghearra timpeall nóiméad roimh an deireadh, déarfaidh an gníomhaire slán, agus luafaidh taifead an ghlao gur rith na creidmheasanna amach.",
       "Déanann na haipeanna iPhone, iPad agus Android glaonna leis an nguth céanna is atá ar an ngréasán: Fish Audio, OpenAI nó Google, de réir shocrú an ghníomhaire."
+    ],
+    "voice": "Chun an guth a roghnú, oscail leathanach an ghníomhaire, <strong>Faoi</strong> → <strong>Samhail</strong> → <strong>Tuilleadh roghanna</strong> → <strong>Guth</strong>. Tá an liosta grúpaithe mar <strong>Fish Audio (Live 3)</strong>, <strong>OpenAI voice (gpt-live-1.1)</strong> agus <strong>Google voice (gemini-4-live)</strong>; fágann <strong>Deployment default</strong> an rogha faoi do Nessie. Úsáideann glaonna ar uimhir ghutháin socrú ar leith, <agentPhone>Guth teileafóin</agentPhone>."
+  },
+  "respond": {
+    "title": "Nuair a fhreagraíonn gníomhairí",
+    "text": [
+      "Socraíonn gach cainéal cathain a fhreagraíonn a ghníomhairí gan a bheith luaite, faoi <strong>Details</strong> → <strong>Conas a fhreagraíonn gníomhairí</strong>. Féach <channels>Cainéil agus teachtaireachtaí díreacha</channels> chun a shocrú."
     ]
   }
 }

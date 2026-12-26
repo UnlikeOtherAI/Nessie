@@ -226,6 +226,16 @@
         "<strong>Diagnostika retrospektive nga gjurmët</strong><br/>Shqyrtoni pikat e nxehta të gabimeve të mjeteve, ciklet e përsëritura të provave dhe ndikimin para/pas të rregullave",
         "<code>nessie_retro_run_traces</code>",
         "Lexim<br/><code>coding_sessions_read</code>"
+      ],
+      [
+        "<strong>Sesionet e kodimit</strong><br/>Lexo sesionet T3, nis dhe organizo fijet, dhe kërko të importosh historikun e mëparshëm të T3. Miratimi, regjistrimi dhe konfirmimi në kompjuter mbeten me ty",
+        "<code>nessie_t3_catalog_http_orchestration_shellSnapshot</code><br/><code>nessie_coding_session_schema_get</code><br/><code>nessie_t3_session_rpc_orchestration_launchThread</code><br/><code>nessie_dev_thread_organize</code>, <code>nessie_dev_thread_group</code><br/><code>nessie_retained_import_issuers_list</code>, <code>nessie_retained_issuer_enrollment_request</code>, <code>nessie_retained_import_grants_list</code>",
+        "Lexim / Shkrim<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"
+      ],
+      [
+        "<strong>Build-et</strong><br/>Liston build-et e ekipit dhe lexo një prej tyre. Vetëm dikush me kontroll mund ta ndalojë një build, në faqen e tij në Nessie",
+        "<code>nessie_dev_builds_list</code><br/><code>nessie_dev_build_get</code>",
+        "Lexim<br/><code>coding_sessions_read</code>"
       ]
     ],
     "recipeTitle": "Shembull: auditoni dhe rregulloni një projekt nga Claude Code ose Codex",

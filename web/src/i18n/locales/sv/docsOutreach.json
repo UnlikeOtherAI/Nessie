@@ -69,7 +69,7 @@
       "Fyll i <strong>Namn</strong>, <strong>Till vad den är till för</strong> och <strong>Skriven först i</strong>, och tryck sedan på <strong>Skapa mall</strong>.",
       "Skriv formuleringen för varje kanal. En text kan vara upp till 1 600 tecken; ett e-postmeddelande har en ämnesrad och ett meddelande.",
       "Tryck på <strong>Lägg till ett språk</strong>, eller använd <strong>Översätt…</strong> på det första språket, för att lägga till de andra.",
-      "För WhatsApp, öppna formuleringens meny och välj <strong>Skicka för godkännande</strong>. Meta kontrollerar varje WhatsApp-formulering innan den kan öppna en konversation."
+      "En WhatsApp-formulering har <strong>Skicka för godkännande</strong> i sin meny. Det fungerar inte med ett WhatsApp-nummer som är anslutet under <channels>Clients-kanaler</channels>."
     ],
     "after": [
       "En mall kan också läggas in i ett svar i inkorgen med <strong>Infoga mall</strong>."
@@ -159,7 +159,7 @@
     "items": [
       "En batch når högst 500 personer, och ingen får mer än en batch inom 24 timmar.",
       "Marknadsförings-sms får en rad för avregistrering och marknadsförings-e-post en avregistreringslänk, tillagda åt dig.",
-      "Du kan sätta upp WhatsApp-batcher och få deras mallar godkända, men WhatsApp-batcher levereras ännu inte. Använd sms eller e-post tills vidare.",
+      "WhatsApp-utskick levereras inte ännu, och ett WhatsApp-nummer som är anslutet under <channels>Clients-kanaler</channels> kan inte få mallar godkända. Använd sms eller e-post tills vidare.",
       "Utkorgen fungerar för sms- och e-postkanaler. Den personliga assistenten förbereder inte utkorgsmeddelanden; en agent på kanalen gör det."
     ]
   }

@@ -14,11 +14,11 @@
     "items": [
       "<strong>Canaux.</strong> Des canaux publics que toute l’équipe peut rejoindre, et des canaux protégés que seuls leurs membres peuvent ouvrir.",
       "<strong>Fils.</strong> Les réponses restent sous le message auquel elles répondent, avec leur propre compteur de non-lus, pour que le chat principal reste lisible.",
-      "<strong>Messages directs.</strong> Écrivez à une personne ou à un petit groupe, et transformez une conversation en groupe quand quelqu’un d’autre doit la rejoindre.",
+      "<strong>Messages directs.</strong> Écrivez à une personne ou à un petit groupe. Pour en ajouter, créez un canal.",
       "<strong>Mentions et notifications.</strong> Mentionnez une personne ou un agent. Les compteurs de non-lus et une cloche montrent ce qui attend, et une mention vous parvient sur ordinateur ou sur téléphone sous forme de notification.",
       "<strong>Fichiers.</strong> Déposez un fichier dans un message. Chaque conversation garde ses fichiers dans un seul onglet, et un clic enregistre un fichier dans Documents.",
       "<strong>Réactions, modifications et recherche.</strong> Réagissez avec un emoji, modifiez ou supprimez ce que vous avez écrit, et cherchez dans les messages d’un canal.",
-      "<strong>Appels.</strong> Lancez un appel depuis une conversation et les appareils des personnes présentes sonnent. L’appel lui-même se déroule dans le service de réunion que votre équipe utilise, comme Google Meet ou Jitsi.",
+      "<strong>Appels.</strong> Démarrez un appel depuis une conversation : il fait sonner les personnes qui s’y trouvent. L’appel a lieu dans le service de réunion utilisé par votre équipe, comme Google Meet, Jitsi ou Microsoft Teams.",
       "<strong>Webhooks.</strong> Vos autres systèmes peuvent publier dans un canal : la compilation est terminée, une commande est arrivée."
     ]
   },

@@ -14,11 +14,11 @@
     "items": [
       "<strong>Kanalet.</strong> Publike, ku mund të hyjë kushdo në ekip, dhe të mbrojtura, që mund t’i hapin vetëm anëtarët e tyre.",
       "<strong>Fijet e bisedës.</strong> Përgjigjet qëndrojnë nën mesazhin që i përgjigjen, me numrin e tyre të palexuarve, që biseda kryesore të mbetet e lexueshme.",
-      "<strong>Mesazhet e drejtpërdrejta.</strong> Shkruani një personi ose një grupi të vogël, dhe ktheni një bisedë në grup kur duhet të bashkohet dikush tjetër.",
+      "<strong>Mesazhet e drejtpërdrejta.</strong> Shkruaj një personi ose një grupi të vogël. Për të sjellë më shumë njerëz, nis një kanal.",
       "<strong>Përmendjet dhe njoftimet.</strong> Përmendni një person ose një agjent. Numrat e palexuarve dhe një zile tregojnë çfarë pret, dhe një përmendje arrin në kompjuterin ose telefonin tuaj si njoftim.",
       "<strong>Skedarët.</strong> Hidhni një skedar në një mesazh. Çdo bisedë i mban skedarët në një skedë, dhe një shtypje e ruan një skedar te Dokumentet.",
       "<strong>Reagimet, redaktimet dhe kërkimi.</strong> Reagoni me emoji, redaktoni ose fshini atë që keni shkruar dhe kërkoni te mesazhet e një kanali.",
-      "<strong>Thirrjet.</strong> Nisni një thirrje nga një bisedë dhe u bie zilja pajisjeve të njerëzve në të, si në një thirrje telefonike. Vetë thirrja zhvillohet në shërbimin e takimeve që përdor ekipi juaj, si Google Meet ose Jitsi.",
+      "<strong>Thirrjet.</strong> Nis një thirrje nga një bisedë dhe ajo i thërret personat në të. Vetë thirrja zhvillohet në shërbimin e takimeve që përdor ekipi yt, si Google Meet, Jitsi ose Microsoft Teams.",
       "<strong>Webhook-et.</strong> Sistemet tuaja të tjera mund të postojnë në një kanal: ndërtimi përfundoi, hyri një porosi."
     ]
   },

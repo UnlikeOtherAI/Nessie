@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Mida sa teed",
+    "text": [
+      "Ühendad Claude'i Nessie'ga, valid, mida see tohib teha, küsid sellelt, millised projektid su meeskonnal on, ning laseed sellel luua ühe pileti. Samuti leiad koha, kust selle ühenduse katkestada."
+    ],
+    "items": [
+      "Nessie konto meeskonnas, millel on vähemalt üks projekt, mille tahvlit sa võid muuta. Kui sul ühtegi pole, tee enne <project>oma esimene projekt</project>.",
+      "Claude'i konto, mis lubab lisada konnektorit. Team- või Enterprise-plaanil lisab omanik selle kõigile; vaata <claude>Claude'i ühendamist</claude>.",
+      "Organisatsioon, mis lubab ühendatud programme. Selle administraatorid saavad <organisation>selle välja lülitada</organisation>."
+    ]
+  },
+  "add": {
+    "title": "1. Lisa Nessie Claude'ile",
+    "steps": [
+      "Ava Claude veebis või Claude Desktopis jaotis Kohanda › Konnektorid, vali Lisa ja vali kohandatud veebikonnektori valik. Claude näitab uue konnektori vormi.",
+      "Nimeta see Nessie'ks, sisesta selle URL-ina allpool olevates sammudes näidatud aadress ja vali Jätka. Claude näitab seadeid, mille leidis.",
+      "OAuth kliendi jaoks vali Logi kohe sisse ja Registreeri automaatselt ning lõpeta konnektori lisamine. Sinu brauser avab Nessie."
+    ]
+  },
+  "allow": {
+    "title": "2. Luba ühendus Nessie's",
+    "steps": [
+      "Kui Nessie küsib, kus ühendust üle vaadata, vali <strong>Jätka brauseris</strong> ja logi sisse, kui seda palutakse.",
+      "Kui näed <strong>Millist meeskonda soovid ühendada?</strong>, vali meeskond, kus on sinu projekt. Avaneb aken <strong>Ühenda programm</strong>.",
+      "Kontrolli kontot, meeskonda ja aadressi, kuhu tagasi lähed, ning seda, et õiguste hulgas on <strong>Loe tahvleid</strong> ja <strong>Muuda tahvleid</strong>. Jäta teised valikud nii, nagu need on.",
+      "Vali <strong>Luba</strong>. Lähed tagasi Claude'i, kellel on nüüd Nessie konnektorina."
+    ],
+    "after": [
+      "Luba ühendus ainult siis, kui oled selle ise just alustanud. Claude saab selles meeskonnas teha seda, mida sinu oma konto, ekraanil olevate õiguste piires."
+    ]
+  },
+  "ask": {
+    "title": "3. Küsi oma meeskonna töö kohta",
+    "steps": [
+      "Alusta Claude'is uut vestlust ja saada „Loetle minu Nessie projektid”. Kui Claude enne tööriista kasutamist küsib, luba see. Vastuses nimetatakse projektid, mida näed selles meeskonnas."
+    ]
+  },
+  "change": {
+    "title": "4. Lase Claude'il luua pilet",
+    "steps": [
+      "Samas vestluses saada „Loo pilet nimega Telli aknapesija projektis Poe remont”, kasutades ühe oma projekti nime. Claude ütleb, millise pileti ta lõi.",
+      "Ava Nessie's selle projekti tahvel. Uus pilet on seal ja su meeskond näeb seda nagu iga teist."
+    ]
+  },
+  "disconnect": {
+    "title": "5. Leia, kust see ühendus katkestada",
+    "steps": [
+      "Ava Nessie's kontomenüü, vali <strong>Sinu seaded</strong> › <strong>Turvalisus</strong> ja vali <strong>Nessie MCP</strong>. Loendi pealkiri on <strong>Programmid, mis on sisse logitud sinu nimel</strong>.",
+      "Leia loendist Claude. Selle reas olev <strong>Tühista</strong> lõpetab selle ligipääsu kohe, küsimata uuesti, seega vajuta seda ainult siis, kui tahad ühenduse katkestada."
+    ]
+  },
+  "check": {
+    "title": "Kontrolli, et see töötas",
+    "text": [
+      "Pilet on projekti tahvlil ja Claude ilmub jaotisse <strong>Programmid, mis on sisse logitud sinu nimel</strong> olekuga <strong>Aktiivne</strong>.",
+      "Kui Nessie ütleb <strong>See ühendusetaotlus on aegunud või juba vastatud.</strong>, siis kinnitusvaade ootas rohkem kui kümme minutit või oli juba kasutatud. Alusta uuesti Claude'ist. Kui Claude ütleb, et mõni õigus puudub, tühista ühendus, ühenda uuesti ja märgi see õigus. Vaata <trouble>kui midagi läheb valesti</trouble>."
+    ]
+  },
+  "next": {
+    "title": "Mis edasi",
+    "items": [
+      "Vaata <can>mida ühendatud rakendus teha saab</can>.",
+      "Ühenda selle asemel või lisaks <chatgpt>ChatGPT</chatgpt>.",
+      "<teams>Lisa ühendusele veel üks meeskond</teams>."
+    ]
+  }
+}

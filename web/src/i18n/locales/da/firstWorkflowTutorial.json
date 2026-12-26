@@ -1,0 +1,67 @@
+{
+  "goal": {
+    "title": "Det skal du gøre",
+    "text": [
+      "Du bygger en arbejdsgang i to trin for et café: Nessie læser en leverandørs offentlige webside, og derefter sender en agent et kort resumé af den i en kanal. Du tester den, kører den én gang og læser kørslen."
+    ],
+    "items": [
+      "Du skal være organisationsejer eller -administrator, fordi kun de opretter og kører arbejdsgange. Se <roles>Adgangsniveauer</roles>.",
+      "En delt agent, ikke en privat, som er føjet til en kanal. Se <firstAgent>Opret din første agent</firstAgent> og <sharing>Hvem der kan bruge den, og hvem der kan ændre den</sharing>.",
+      "En kanal til resuméet. Se <firstChannel>Start en kanal og tal med dit team</firstChannel>.",
+      "Adressen på en offentlig webside, der skal overvåges, fx en leverandørs nyhedsside."
+    ]
+  },
+  "draw": {
+    "title": "1. Tegn arbejdsgangen",
+    "steps": [
+      "Åbn <strong>Admin</strong> → <strong>Automatiseringer</strong> → <strong>Arbejdsgange</strong> og vælg <strong>Ny arbejdsgang</strong>. Designeren åbner med et tomt lærred.",
+      "I navnefeltet øverst skriver du <strong>Leverandørnyheder</strong>.",
+      "Til venstre på lærredet vælger du <strong>Værktøjer</strong>, og derefter <strong>Webhentning</strong>. Vælg det nye trin, og skriv i <strong>Trinindstillinger</strong> din sides adresse, som starter med https://, i <strong>URL</strong>.",
+      "Vælg <strong>+</strong> på outputtet af trinnet Webhentning, og derefter <strong>Agenter</strong> og din agent. Agenttrinnet vises efter det, allerede forbundet.",
+      "Vælg agenttrinnet. Vælg din kanal under <strong>Kanal</strong>. I <strong>Instruktion</strong> skriver du <em>Opsummér denne side i tre korte linjer til caféens team:</em> og kopierer derefter tokenet, der vises under <strong>Brug output fra tidligere trin</strong> for Webhentning, til sidst i teksten.",
+      "Vælg <strong>Opret arbejdsgang</strong>. Knappen forsvinder, og arbejdsgangen gemmer sig selv fra nu af."
+    ],
+    "after": [
+      "Tokenet er det, der giver sidens tekst til agenten. Se <draw>Tegn en arbejdsgang</draw>."
+    ]
+  },
+  "test": {
+    "title": "2. Test den",
+    "text": [
+      "En testkørsel er en rigtig kørsel: din agent arbejder og skriver i kanalen."
+    ],
+    "steps": [
+      "Vælg <strong>Testkørsel</strong>. Nessie gemmer arbejdsgangen, installerer den og starter en kørsel.",
+      "Når kørslen slutter, vælger du hvert trin og kigger under <strong>Seneste testkørsel</strong>. Begge viser <strong>Afsluttet</strong>."
+    ]
+  },
+  "run": {
+    "title": "3. Kør den, og læs kørslen",
+    "text": [
+      "Testkørslen installerede allerede arbejdsgangen, så der er intet at installere i hånden. En installation er den kopi, der kører."
+    ],
+    "steps": [
+      "Gå tilbage til <strong>Admin</strong> → <strong>Automatiseringer</strong> → <strong>Arbejdsgange</strong>, åbn <strong>Leverandørnyheder</strong> og derefter dens installation. Vælg <strong>Start kørsel</strong>.",
+      "Under <strong>Kørsler</strong> åbner du den nyeste kørsel. Du ser dens <strong>Kørselsoutput</strong> og, hvad hvert trin gjorde."
+    ]
+  },
+  "check": {
+    "title": "Kontrollér, at det virkede",
+    "text": [
+      "Kørslen er <strong>Afsluttet</strong>, og agentens tre linjer om siden vises i din kanal. Hvis kørslen fejlede:"
+    ],
+    "items": [
+      "Hvis agenttrinnet siger <strong>Agentopgavens mål er ikke tilgængeligt for denne arbejdsgangskørsel.</strong>, er agenten ikke i den kanal. Tilføj den under kanalens <strong>Detaljer</strong> → <strong>Agenter</strong>, og kør derefter igen.",
+      "Hvis trinnet Webhentning fejlede, skal du kontrollere, at adressen i <strong>URL</strong> åbner uden login. Fejlen står på trinnet; se <failed>Ret en mislykket eller blokeret kørsel</failed>."
+    ]
+  },
+  "next": {
+    "title": "Næste skridt",
+    "items": [
+      "<triggers>Start den automatisk</triggers>: tilføj en plan, så den kører hver morgen.",
+      "<install>Installér og kør den</install>: sæt en installation på pause, eller deaktiver den.",
+      "<batch>Batchjob</batch> til at arbejde igennem en liste ét element ad gangen.",
+      "<scheduled>Lad en agent gøre noget efter en plan</scheduled>."
+    ]
+  }
+}

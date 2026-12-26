@@ -63,6 +63,22 @@
         "<strong>Ktoś inny zmienił wiersz wcześniej.</strong> Komórka pokazuje najnowszą wartość, a komunikat mówi, kto ją zmienił. <strong>Użyj mojej</strong> przywraca twoją wartość."
       ]
     },
+    "column": {
+      "title": "Skonfiguruj kolumnę",
+      "steps": [
+        "Naciśnij <strong>+</strong> na końcu nagłówka, aby dodać kolumnę. Aby ją zmienić, otwórz jej menu i wybierz <strong>Edytuj kolumnę</strong>. <strong>Wstaw kolumnę po lewej</strong> i <strong>Wstaw kolumnę po prawej</strong> dodają kolumnę obok niej.",
+        "Wpisz <strong>Nazwę</strong> i wybierz <strong>Typ</strong>.",
+        "Dla liczby lub liczby całkowitej możesz podać <strong>Jednostkę</strong>, na przykład £ albo kg, a dla liczby <strong>Miejsca po przecinku</strong> od 0 do 10. Dla wyboru wypisz <strong>Wybory</strong> przez <strong>Dodaj wybór</strong> i użyj strzałek, aby je uporządkować.",
+        "W sekcji <strong>Co zawiera</strong> napisz, co trafia do kolumny.",
+        "Włącz <strong>Nie może być pusta</strong> albo <strong>Bez duplikatów</strong>, jeśli są potrzebne.",
+        "Naciśnij <strong>Dodaj kolumnę</strong> albo <strong>Zapisz</strong>."
+      ],
+      "after": [
+        "Jeśli stoją na drodze istniejące wiersze, Nessie mówi, ile ich jest, i proponuje <strong>Pokaż te wiersze</strong>. Zmiana typu, która opróżniłaby wartości, mówi o tym na przycisku, zanim go naciśniesz. Wyboru, którego używają wiersze, nie można usunąć, dopóki nie zmienisz tych wierszy.",
+        "<strong>Dla agentów</strong> pokazuje, po edycji kolumny, klucz, którym agenci się do niej odwołują.",
+        "<strong>Ukryj</strong> w menu kolumny usuwa ją z siatki bez kasowania; przycisk <strong>Kolumny</strong> ją przywraca."
+      ]
+    },
     "filter": {
       "title": "Filtrowanie, sortowanie i podsumowanie",
       "text": [
@@ -74,7 +90,9 @@
         "<strong>Kolumny</strong> pokazuje i ukrywa kolumny.",
         "<strong>Podsumuj</strong> grupuje wiersze według jednej do trzech kolumn i pokazuje dla każdej grupy <strong>Liczbę wierszy</strong> oraz, jeśli chcesz, sumy, średnie, najmniejszą lub największą wartość albo liczbę różnych wartości w kolumnie. Kliknij grupę, aby zobaczyć jej wiersze.",
         "<strong>Szukaj w tej tabeli</strong> znajduje wiersze, w których jakakolwiek kolumna tekstowa zawiera to, co wpiszesz.",
-        "Wiersz pod siatką może pokazać sumę dla każdej kolumny: <strong>Dodaj sumę</strong>, potem wybierz Wypełnione, Puste, Różne wartości, Suma, Średnia, Najmniejsza lub Największa. Liczy wiersze, które pokazują filtr i wyszukiwanie."
+        "Wiersz pod siatką może pokazać sumę dla każdej kolumny: <strong>Dodaj sumę</strong>, potem wybierz Wypełnione, Puste, Różne wartości, Suma, Średnia, Najmniejsza lub Największa. Liczy wiersze, które pokazują filtr i wyszukiwanie.",
+        "<strong>Daty w filtrze.</strong> Kolumna daty może też być <strong>ten tydzień</strong>, <strong>ten miesiąc</strong>, <strong>poprzedni miesiąc</strong> albo <strong>w ostatnich… dniach</strong>.",
+        "<strong>Daty w podsumowaniu.</strong> Gdy grupujesz według kolumny daty, wybierz <strong>według dnia</strong>, <strong>według tygodnia</strong>, <strong>według miesiąca</strong> lub <strong>według roku</strong>. Domyślnie jest według miesiąca."
       ]
     },
     "ask": {
@@ -88,6 +106,21 @@
       "after": [
         "Jeśli zdanie nie jest tym, o co chodziło, naciśnij <strong>Zmień</strong> i dopasuj warunki klikając. <strong>Ułóż ręcznie</strong> otwiera ten sam kreator bez pytania o cokolwiek. Pytanie tylko czyta tabelę, więc nigdy nie zmienia wiersza.",
         "Nessie używa modelu AI twojego zespołu, aby zamienić pytanie na zapytanie. Modelowi wysyła kolumny tej tabeli i twoich innych tabel, nigdy wiersze."
+      ]
+    },
+    "askCode": {
+      "title": "Edytuj pytanie jako kod",
+      "text": [
+        "Edytor kodu zapisuje pytanie w całości. Może wyrażać warunki, których kreator nie potrafi narysować, na przykład grupę w grupie."
+      ],
+      "steps": [
+        "W <strong>Zadaj pytanie</strong> naciśnij przycisk ⋯ u góry panelu i wybierz <strong>Edytuj jako kod (zaawansowane)</strong>.",
+        "Zmień tekst w sekcji <strong>Jako kod</strong>. Kolumny są nazwane kluczami, których używają agenci; widzisz je w sekcji <strong>Dla agentów</strong>, gdy edytujesz kolumnę.",
+        "Naciśnij <strong>Zastosuj</strong>. Jeśli coś jest nie tak, zdania pod edytorem mówią, co i gdzie, i nic się nie zmienia.",
+        "Naciśnij <strong>Uruchom</strong>."
+      ],
+      "after": [
+        "Jeśli kreator może pokazać twoje pytanie, otwiera się z nim. Jeśli nie, pytanie zostaje jako kod, a <strong>Uruchom</strong> używa go tak, jak jest napisany. <strong>Zamknij kod</strong> zamyka edytor, a <strong>Zbuduj ręcznie</strong> otwiera zamiast niego kreator."
       ]
     },
     "views": {
@@ -111,6 +144,18 @@
         "Każdy, kto widzi tabelę, może też zmieniać jej wiersze i kolumny. Historia i cofanie to siatka bezpieczeństwa.",
         "Aby zmienić, kto widzi tabelę, otwórz jej menu <strong>Więcej</strong>, wybierz <strong>Ustawienia tabeli</strong> i zmień <strong>Kto może ją widzieć i zmieniać</strong>. Otwarcie tabeli projektu dla całego zespołu jest proponowane tylko osobie, która może zmieniać ten projekt, i tylko człowiek może to zrobić, nigdy agent.",
         "Tabela, której ktoś nie może zobaczyć, nie pojawia się na jego liście. Zespoły nigdy nie widzą tabel innych zespołów."
+      ]
+    },
+    "manage": {
+      "title": "Znajdź, zmień nazwę, udostępnij link lub usuń tabelę",
+      "steps": [
+        "W <strong>Dokumenty</strong> otwórz <strong>Tabele</strong>, wpisz w polu <strong>Znajdź tabelę po nazwie</strong> i otwórz tabelę.",
+        "Aby zmienić jej nazwę, naciśnij nazwę u góry, wpisz nową i naciśnij Enter. Nazwę można też zmienić w <strong>Więcej</strong> → <strong>Ustawienia tabeli</strong>.",
+        "Aby kogoś do niej odesłać, wybierz <strong>Więcej</strong> → <strong>Kopiuj link</strong>. Ta osoba nadal potrzebuje dostępu do tabeli, żeby ją otworzyć.",
+        "Aby ją usunąć, wybierz <strong>Więcej</strong> → <strong>Usuń tabelę</strong> i potwierdź."
+      ],
+      "after": [
+        "Usuniętą tabelę można przywrócić przez 30 dni z sekcji <strong>Ostatnio usunięte</strong>."
       ]
     },
     "agents": {

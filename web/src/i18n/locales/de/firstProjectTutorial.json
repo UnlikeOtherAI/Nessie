@@ -1,0 +1,72 @@
+{
+  "goal": {
+    "title": "Was Sie tun werden",
+    "text": [
+      "Sie planen die Frühlingskarte eines Cafés auf einem Board: ein Projekt, ein Board, drei Tickets, und eines dieser Tickets wird von einem Agenten erledigt."
+    ],
+    "items": [
+      "Sie müssen Inhaber oder Administrator der Organisation sein (siehe <roles>Zugriffsstufen</roles>), denn nur sie können einem Agenten die Ticket-Werkzeuge und die Regel geben, die ihn startet.",
+      "Sie brauchen einen privaten Agenten, der Ihnen gehört, mit einem gewählten Modell. Siehe <firstAgent>Ihren ersten Agenten erstellen</firstAgent> und zum Unterschied zwischen privat und geteilt <sharing>Wer ihn nutzen und wer ihn ändern kann</sharing>."
+    ]
+  },
+  "project": {
+    "title": "1. Projekt und sein Board anlegen",
+    "steps": [
+      "Wählen Sie unter <strong>Projekte</strong> <strong>Neues Projekt</strong>. Der Dialog <strong>Projekt erstellen</strong> öffnet sich.",
+      "Tippen Sie unter <strong>Namen</strong> <strong>Frühlingsmenü</strong> ein und wählen Sie <strong>Projekt erstellen</strong>. Das Projekt öffnet sich mit einem bereits angelegten Board, <strong>Hauptboard</strong>.",
+      "Wählen Sie in der Liste <strong>Projekte</strong> unter <strong>Frühlingsmenü</strong> <strong>Neues Board</strong>, den Plus-Knopf neben <strong>Boards</strong>. Der Dialog <strong>Neues Board</strong> öffnet sich.",
+      "Tippen Sie unter <strong>Namen</strong> <strong>Menü-Start</strong> ein, lassen Sie <strong>Mit den Standardspalten beginnen</strong> und wählen Sie <strong>Board erstellen</strong>. Das neue Board öffnet sich mit den Spalten <strong>Zu erledigen</strong>, <strong>In Arbeit</strong>, <strong>Review</strong> und <strong>Erledigt</strong>."
+    ]
+  },
+  "tickets": {
+    "title": "2. Drei Tickets hinzufügen und eines verschieben",
+    "steps": [
+      "Wählen Sie auf <strong>Menü-Start</strong> <strong>Neue Aufgabe</strong>, tippen Sie unter <strong>Titel</strong> <strong>Drei Frühlingsgerichte vorschlagen</strong> ein und wählen Sie <strong>Aufgabe erstellen</strong>. Das Ticket erscheint unter <strong>Zu erledigen</strong>.",
+      "Fügen Sie auf die gleiche Weise zwei weitere hinzu, mit den Titeln <strong>Neue Gerichte kalkulieren</strong> und <strong>Speisekarten drucken</strong>. <strong>Zu erledigen</strong> enthält jetzt drei Karten.",
+      "Ziehen Sie die Karte <strong>Neue Gerichte kalkulieren</strong> nach <strong>In Arbeit</strong>. Sie bleibt dort, und ihr Status ist jetzt der dieser Spalte."
+    ],
+    "after": [
+      "Siehe <columns>Spalten</columns>, wofür eine Spalte steht."
+    ]
+  },
+  "agent": {
+    "title": "3. Den Agenten für die Arbeit an Tickets einrichten",
+    "text": [
+      "Ein Agent beginnt erst an einem Ticket, wenn er die Werkzeuge dafür und eine Regel hat, die den Start vorgibt."
+    ],
+    "steps": [
+      "Öffnen Sie <strong>Admin</strong> → <strong>Agenten</strong> → <strong>Meine</strong>, wählen Sie Ihren Agenten und dann <strong>Erweitert</strong> → <strong>Zugriff</strong>. Schalten Sie unter <strong>Tools und Apps</strong> bei <strong>Projekte und Tickets</strong> <strong>Read Ticket</strong>, <strong>Zu Ticket kommentieren</strong> und <strong>Ticket verschieben</strong> ein. Jeder Schalter wird beim Drücken gespeichert.",
+      "Wählen Sie die Registerkarte <strong>Auslöser</strong> und dann <strong>Auslöser selbst hinzufügen</strong>. Tippen Sie bei <strong>Name des Auslösers</strong> <strong>Frühlingsmenü-Tickets</strong> ein und wählen Sie den Auslösertyp <strong>Ticketänderung</strong>. Das Formular zeigt die Einstellungen für Tickets.",
+      "Wählen Sie unter <strong>Arbeitsprojekt</strong> <strong>Frühlingsmenü</strong> und unter <strong>Board</strong> <strong>Menü-Start</strong>. Schreiben Sie unter <strong>Arbeitsanweisungen</strong>: <em>Lesen Sie das Ticket. Fügen Sie einen Kommentar mit drei Ideen für Frühlingsgerichte hinzu, jeweils eine Zeile. Verschieben Sie das Ticket dann nach Review.</em> Wählen Sie <strong>Auslöser erstellen</strong>. Der Auslöser steht auf der Registerkarte <strong>Auslöser</strong>."
+    ]
+  },
+  "handover": {
+    "title": "4. Das Ticket dem Agenten übergeben",
+    "steps": [
+      "Gehen Sie zurück zu <strong>Projekte</strong> → <strong>Frühlingsmenü</strong> → <strong>Menü-Start</strong> und öffnen Sie <strong>Drei Frühlingsgerichte vorschlagen</strong>. Wählen Sie unter <strong>Zuständig</strong> Ihren Agenten. Die Auswahl wird sofort gespeichert und startet die Arbeit.",
+      "Wählen Sie im selben Ticket <strong>Arbeits-Thread öffnen</strong>. Sie sehen den Agenten arbeiten, und er schreibt dort seinen Fortschritt."
+    ],
+    "after": [
+      "Eine Karte <strong>Arbeit begonnen</strong> erscheint auch in Ihrer Unterhaltung mit dem Agenten, unter <strong>Laufend</strong>. Siehe <started>Wenn ein Agent an Ihrem Ticket startet</started>."
+    ]
+  },
+  "check": {
+    "title": "Prüfen, ob es geklappt hat",
+    "text": [
+      "Das Ticket hat einen neuen Kommentar mit drei Gerichtsideen, und seine Karte steht unter <strong>Review</strong>. Ist das nicht der Fall:"
+    ],
+    "items": [
+      "Das Ticket zeigt <strong>Für diese Zuweisung war kein Auslöser eingerichtet.</strong> Die Regel fehlt oder nennt ein anderes Board. Prüfen Sie <strong>Arbeitsprojekt</strong> und <strong>Board</strong> am Auslöser und wählen Sie dann den Agenten unter <strong>Zuständig</strong> erneut. Siehe <trigger>Arbeit aus einem Ticket starten</trigger>.",
+      "Der Agent hat gearbeitet, aber keinen Kommentar hinzugefügt oder die Karte nicht verschoben. Prüfen Sie die drei Werkzeugschalter aus Schritt 3; siehe <access>Auswählen, was er verwenden darf</access>."
+    ]
+  },
+  "next": {
+    "title": "Wie es weitergeht",
+    "items": [
+      "<trigger>Arbeit aus einem Ticket starten</trigger>: Arbeit beginnen, sobald ein Ticket in eine Spalte kommt, und festlegen, was sie abschließt.",
+      "<projectCreate>Ein Projekt anlegen</projectCreate>: Sichtbarkeit, Mitglieder und Einstellungen.",
+      "<knowledge>Legen Sie Ihre Dokumente dort ab, wo Team und Agenten sie nutzen können</knowledge>.",
+      "<coding>Einen Agenten Code für ein Ticket schreiben lassen</coding>."
+    ]
+  }
+}

@@ -226,6 +226,16 @@
         "<strong>Spårbaserad retrodiagnostik</strong><br/>Inspektera vanliga verktygsfel, upprepade omförsöksloopar och före/efter-effekt av regler",
         "<code>nessie_retro_run_traces</code>",
         "Läs<br/><code>coding_sessions_read</code>"
+      ],
+      [
+        "<strong>Kodningssessioner</strong><br/>Läs T3-sessioner, starta och ordna trådar, och be om att importera tidigare T3-historik. Att godkänna, registrera och bekräfta på datorn sker hos dig",
+        "<code>nessie_t3_catalog_http_orchestration_shellSnapshot</code><br/><code>nessie_coding_session_schema_get</code><br/><code>nessie_t3_session_rpc_orchestration_launchThread</code><br/><code>nessie_dev_thread_organize</code>, <code>nessie_dev_thread_group</code><br/><code>nessie_retained_import_issuers_list</code>, <code>nessie_retained_issuer_enrollment_request</code>, <code>nessie_retained_import_grants_list</code>",
+        "Läs / Skriv<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"
+      ],
+      [
+        "<strong>Byggen</strong><br/>Lista teamets byggen och läs ett. Bara någon med kontroll kan stoppa ett bygge, på dess sida i Nessie",
+        "<code>nessie_dev_builds_list</code><br/><code>nessie_dev_build_get</code>",
+        "Läs<br/><code>coding_sessions_read</code>"
       ]
     ],
     "recipeTitle": "Exempel: granska och finjustera ett projekt från Claude Code eller Codex",

@@ -1,0 +1,202 @@
+{
+  "intro": "Koristite ovu stranicu da vidite kako ljudi i programi ulaze u vaš Nessie, čuvate tajne ključeve, prekinete sesiju koju ne prepoznajete i proverite šta je urađeno u timu.",
+  "where": {
+    "title": "Gde ga pronaći",
+    "items": [
+      "Otvorite <strong>Admin</strong> → <strong>Bezbednost</strong>.",
+      "Za svoje ključeve, programe i sesije otvorite meni naloga → <strong>Vaša podešavanja</strong> → <strong>Bezbednost</strong>."
+    ],
+    "after": [
+      "Svi vide <strong>Ključeve pristupa</strong>, <strong>Nessie MCP</strong> i <strong>Aktivne sesije</strong>. <strong>Jedinstvena prijava</strong>, <strong>Evidencija radnji</strong> i <strong>Deljenje dokumenata</strong> su za ljude koji upravljaju organizacijom."
+    ]
+  },
+  "signIn": {
+    "title": "Kako radi prijava",
+    "text": [
+      "Kada vaš Nessie prijavljuje ljude preko UnlikeOtherAI, taj servis upravlja vašom lozinkom i dvostepenom verifikacijom, pa ih menjate tamo. Instalacija bez njega čuva sopstvene naloge, a lozinke drži Nessie.",
+      "Nessie može tražiti kod iz vaše aplikacije za autentifikaciju kada prikažete sačuvani ključ. Pogledajte <showKey>Prikažite ili kopirajte ključ</showKey>. Ako se ne možete prijaviti, pogledajte <problems>Probleme sa prijavom</problems>."
+    ]
+  },
+  "sso": {
+    "title": "Proverite jedinstvenu prijavu",
+    "text": [
+      "Vlasnici i administratori mogu da vide da li vaša organizacija prijavljuje ljude preko sopstvenog servisa za identitet. Veza se podešava i menja u UnlikeOtherAI, a ne u Nessie-ju."
+    ],
+    "steps": [
+      "Otvorite <strong>Admin</strong> → <strong>Bezbednost</strong> → <strong>Jedinstvena prijava</strong>.",
+      "Pročitajte stanje svake veze pod <strong>Provajderi identiteta</strong> i pravilo pod <strong>Obavezna prijava</strong>.",
+      "Da promenite bilo koje od toga, vlasnik organizacije u UnlikeOtherAI pritisne <strong>Upravljaj u UnlikeOtherAI</strong>."
+    ],
+    "after": [
+      "Obavezna prijava je jedno od tri pravila: ljudi i dalje mogu koristiti druge dozvoljene načine, ljudi sa potvrđenim domenom e-pošte organizacije moraju koristiti jedinstvenu prijavu, ili to moraju svi u organizaciji. Instalacija koja ne koristi UnlikeOtherAI nema jedinstvenu prijavu organizacije."
+    ]
+  },
+  "sessions": {
+    "title": "Odjavite uređaj",
+    "steps": [
+      "Otvorite <strong>Bezbednost</strong> i izaberite <strong>Aktivne sesije</strong>. Navodi uređaje prijavljene na vaš nalog i kada je svaki poslednji put bio aktivan.",
+      "Pronađite uređaj koji ne koristite ili ne prepoznajete i pritisnite <strong>Odjavi se</strong>.",
+      "Potvrdite <strong>Odjaviti ovaj uređaj?</strong> Taj uređaj se odmah odjavljuje."
+    ],
+    "after": [
+      "Uređaj koji koristite označen je sa <strong>Ovaj uređaj</strong>. Da se odjavite sa njega, koristite <strong>Odjavi se</strong> u meniju naloga."
+    ]
+  },
+  "password": {
+    "title": "Promenite lozinku",
+    "text": [
+      "Ovo važi za instalacije koje čuvaju sopstvene naloge. Ako se vaš nalog prijavljuje preko provajdera identiteta, promenite lozinku kod tog provajdera."
+    ],
+    "steps": [
+      "Otvorite <strong>Bezbednost</strong> → <strong>Aktivne sesije</strong> i pronađite <strong>Lozinka</strong>.",
+      "Unesite svoju <strong>Trenutnu lozinku</strong>, zatim <strong>Novu lozinku</strong> od najmanje 8 znakova, i ponovo pod <strong>Potvrdite novu lozinku</strong>.",
+      "Pritisnite <strong>Promeni lozinku</strong>."
+    ]
+  },
+  "keys": {
+    "title": "Dodajte ključ",
+    "text": [
+      "Ključ pristupa je sačuvana tajna, na primer token za neki servis, koju agenti mogu da koriste bez da je vi lepite u razgovor."
+    ],
+    "steps": [
+      "Otvorite <strong>Bezbednost</strong> → <strong>Pristupni ključevi</strong> i pritisnite <strong>Dodaj ključ</strong>.",
+      "Unesite <strong>Ključ tajne</strong>, naziv tajne: velika slova, brojevi i donje crte, počinje slovom. Zatim unesite njenu <strong>Vrednost</strong>.",
+      "Ako pomaže, dodajte <strong>Korisničko ime</strong>, <strong>Web adresu</strong> i <strong>Belešku</strong>.",
+      "Pod <strong>Dostupno za</strong>, izaberite <strong>Samo mene</strong>, <strong>Projekat</strong>, <strong>Ovaj tim</strong> ili <strong>Cela organizacija</strong>.",
+      "Pritisnite <strong>Sačuvaj tajnu</strong>."
+    ],
+    "after": [
+      "Samo vlasnik ili administrator organizacije može sačuvati ključ za projekat, tim ili organizaciju. Ključ svakog drugog čuva se kao njegov lični.",
+      "Da prikažete, kopirate ili izmenite ključ, pogledajte <showKey>Prikažite ili kopirajte ključ</showKey> i <editKey>Izmenite ključ</editKey>."
+    ]
+  },
+  "precedence": {
+    "title": "Znajte koji ključ se koristi",
+    "text": [
+      "Isti tajni ključ može biti sačuvan na više nivoa. Redosled je organizacija, tim, projekat, pa vaš lični. Najkonkretniji pobeđuje.",
+      "Da to zaustavite, vlasnik ili administrator uključuje <strong>Spreči prepisivanje</strong> pri čuvanju deljenog ključa. Tada širi ključ pobeđuje, i novi ključ sa istim nazivom ne može se dodati ispod njega."
+    ],
+    "items": [
+      "<strong>Odakle dolazi</strong> prikazuje <strong>Efektivan</strong> za ključ koji se koristi i <strong>Zaključan</strong> za onaj koji sprečava prepisivanje.",
+      "Zatamnjen ključ nije onaj koji se koristi. Kolona kaže šta ga prepisuje ili zaključava."
+    ]
+  },
+  "revoke": {
+    "title": "Opozovite ključ",
+    "steps": [
+      "Pronađite ključ pod <strong>Pristupni ključevi</strong> i pritisnite <strong>Opozovi</strong>.",
+      "Potvrdite <strong>Opozvati ovaj ključ?</strong> sa <strong>Opozovi tajnu</strong>. Ključ prestaje da radi svuda gde je korišćen."
+    ],
+    "after": [
+      "Možete opozvati svoje ključeve. Vlasnici i administratori organizacije mogu opozvati deljene. Uključite <strong>Prikaži opozvane</strong> da vidite opozvane i istekle ključeve."
+    ]
+  },
+  "programs": {
+    "title": "Upravljajte programima prijavljenim kao vi",
+    "text": [
+      "Program kao što su ChatGPT, Claude ili agent za kodiranje može se prijaviti kao vi preko Nessie MCP. Radi sa vašim pristupom. Pogledajte <connect>Povežite svog agenta sa Nessie-jem</connect>."
+    ],
+    "steps": [
+      "Otvorite <strong>Bezbednost</strong> → <strong>Nessie MCP</strong>.",
+      "Pročitajte <strong>Programi prijavljeni kao vi</strong>: svaki program, da li je <strong>Aktivno</strong>, <strong>Istekao</strong> ili <strong>Opozvan</strong>, i kada ističe.",
+      "Pritisnite program da vidite šta sme da radi, do kojih timova i sandučića može da dođe i kada je poslednji put korišćen.",
+      "Da biste prekinuli njegov pristup, pritisnite <strong>Opozovi</strong>."
+    ],
+    "after": [
+      "Pristup traje do prikazanog datuma, ili dok se ne opozove, ili dok 90 dana ne bude korišćen.",
+      "Da biste uparili agenta iz komandne linije, pritisnite <strong>Upari agenta</strong>, unesite <strong>Kod za uparivanje</strong> koji alat prikazuje, pročitajte šta će moći da radi i pritisnite <strong>Dopusti</strong>. Dopustite ga samo ako ste upravo sami pokrenuli taj alat."
+    ]
+  },
+  "codingSessions": {
+    "title": "Dozvolite programu da pokreće sesije kodiranja",
+    "text": [
+      "Ovo se nudi za vaš sopstveni aktivni program koji ima dozvolu <strong>Upravljanje radom na kodu</strong>."
+    ],
+    "steps": [
+      "Otvorite program iz <strong>Programi prijavljeni kao vi</strong>.",
+      "Pod <strong>Pokretanje sesija kodiranja</strong>, izaberite <strong>T3 okruženje</strong> i <strong>Nessie agenta</strong>.",
+      "Pritisnite <strong>Dopusti pokretanja</strong>. Da biste to kasnije povukli, pritisnite <strong>Opozovi</strong> u tom odeljku."
+    ]
+  },
+  "organisationPrograms": {
+    "title": "Upravljajte uparenim programima za organizaciju",
+    "text": [
+      "Administratori organizacije vide <strong>Upareni agenti organizacije</strong> na kartici <strong>Nessie MCP</strong> u Adminu. Svaki unos kaže ko je <strong>Radi kao</strong> i može se opozvati.",
+      "Kada isključite <strong>Dozvoli uparivanje agenata</strong>, novi programi se više ne odobravaju. Programi koji su već upareni takođe ne mogu da deluju u timovima organizacije dok je to isključeno."
+    ]
+  },
+  "audit": {
+    "title": "Pretražite evidenciju radnji",
+    "text": [
+      "Vlasnici i administratori mogu da vide ko je šta uradio. Evidencija prikazuje tim u kome radite, zajedno sa unosima o organizaciji kao celini. Da biste videli drugi tim, prebacite se na njega."
+    ],
+    "steps": [
+      "Otvorite <strong>Admin</strong> → <strong>Bezbednost</strong> → <strong>Evidencija radnji</strong>.",
+      "Suzite prikaz pomoću <strong>Ko</strong>, <strong>Šta</strong>, <strong>Gde</strong>, <strong>Od</strong> i <strong>Za</strong>, i izaberite <strong>Sve</strong>, <strong>Uspešno</strong>, <strong>Odbijeno</strong> ili <strong>Neuspešno</strong>.",
+      "Pritisnite unos da ga otvorite. <strong>Obriši filtere</strong> ponovo prikazuje sve."
+    ],
+    "after": [
+      "<strong>Ko</strong> prikazuje do 100 najaktivnijih ljudi i programa."
+    ]
+  },
+  "entry": {
+    "title": "Pročitajte unos u evidenciji",
+    "items": [
+      "<strong>Šta se desilo</strong>: kada, ko, šta, ishod i razlog, kao i zapis, tim, projekat ili razgovor koji je uključen.",
+      "<strong>Detalji</strong>: sve ostalo što je zabeleženo uz radnju.",
+      "<strong>Zapis</strong>: šifra radnje, izvršilac, zahtev, IP adresa, pregledač ili aplikacija i broj unosa.",
+      "<strong>Povezano</strong>: drugi unosi iste osobe ili iste radnje."
+    ]
+  },
+  "verify": {
+    "title": "Proverite i izvezite evidenciju radnji",
+    "steps": [
+      "Pritisnite <strong>Proveri integritet</strong>. Ona proverava svaki unos organizacije u odnosu na prethodni.",
+      "Pročitajte rezultat. On kaže da su svi unosi provereni, koliko starijih unosa je nastalo pre provere pa ne mogu da se provere, ili gde se trag ne poklapa. Pritisnite <strong>Otvori taj unos</strong> da ga vidite.",
+      "Da biste sačuvali kopiju, postavite filtere i pritisnite <strong>Izvoz</strong>. Dobijate CSV fajl sa svakim odgovarajućim unosom, ili svim unosima ako nema filtera."
+    ],
+    "after": [
+      "Trag koji se ne poklapa znači da je unos promenjen, uklonjen, dodat ili premešten. Svaki izvoz se i sam beleži u evidenciji."
+    ]
+  },
+  "sharing": {
+    "title": "Upravljajte deljenjem dokumenata linkom",
+    "text": [
+      "Link omogućava nekome da otvori dokument bez prijavljivanja. Dozvoljen je dok ga ne isključite. Da biste podelili dokument, pogledajte <shareDocument>Podelite dokument linkom</shareDocument>."
+    ],
+    "steps": [
+      "Otvorite <strong>Admin</strong> → <strong>Bezbednost</strong> → <strong>Deljenje dokumenata</strong>.",
+      "Za organizaciju, podesite <strong>Dozvoli deljenje linkom</strong>. Timovi to prate, osim ako sami ne odluče drugačije. Uključite <strong>Isto za svaki tim</strong> da biste sprečili da timovi biraju.",
+      "Za tim u kome ste, podesite <strong>Dozvoli deljenje linkom u</strong> tom timu.",
+      "Proverite spisak onoga što je podeljeno linkom. Pritisnite <strong>Prekini deljenje</strong> da biste zaustavili link za sve."
+    ],
+    "after": [
+      "Dok je deljenje isključeno, postojeći linkovi se ne otvaraju."
+    ]
+  },
+  "words": {
+    "title": "Šta znače reči",
+    "terms": [
+      {
+        "term": "Sesija",
+        "meaning": "Jedan uređaj ili pregledač na kome ste prijavljeni."
+      },
+      {
+        "term": "Pristupni ključ",
+        "meaning": "Sačuvana tajna koju Nessie i njegovi agenti mogu da koriste."
+      },
+      {
+        "term": "Tajni ključ",
+        "meaning": "Naziv pristupnog ključa, koji se koristi da se odredi koji će važiti."
+      },
+      {
+        "term": "Upareni program",
+        "meaning": "Program koji ste dopustili da radi u Nessieju kao vi."
+      },
+      {
+        "term": "Odbijeno",
+        "meaning": "U evidenciji radnji: nešto je pokušano i nije bilo dozvoljeno."
+      }
+    ]
+  }
+}

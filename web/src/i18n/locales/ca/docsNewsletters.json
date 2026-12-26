@@ -21,7 +21,7 @@
       "Una bústia de l'equip des de la qual enviar, connectada a <strong>Admin</strong> › <strong>Adreces de correu</strong>. Les respostes hi tornen.",
       "Una llista de contactes de l'equip seleccionat. Consulta <lists>Contactes i el CRM</lists>. Comprova que puguis llegir els destinataris i enviar des de la bústia abans de programar una campanya.",
       "La teva adreça postal a <strong>Butlletí</strong> › <strong>Configuració</strong> › <strong>Enviament</strong>. S'imprimeix al peu de cada correu electrònic.",
-      "També pots gestionar les adreces d’enviament directament des de la configuració del butlletí.",
+      "També pots gestionar les adreces des d’on s’envia a <strong>Butlletí</strong> › <strong>Configuració</strong>, sota <strong>S'està enviant</strong>.",
       "Si no hi ha cap remitent disponible, connecta una bústia des de l’esborrany o el formulari de subscripció."
     ]
   },
@@ -74,7 +74,7 @@
     "steps": [
       "Ves a <strong>Clients</strong> › <strong>Butlletí</strong> › <strong>Campanyes</strong> i prem <strong>Campanya nova</strong>.",
       "Posa-li un <strong>Nom</strong> per al teu equip, tria a qui <strong>Enviar a</strong>, escull un disseny, una maqueta o una de les teves plantilles, o una campanya anterior, a <strong>Comença a partir de</strong>, i prem <strong>Crea la campanya</strong>.",
-      "La pàgina de la campanya enumera el que encara falta a <strong>Comprova abans d'enviar</strong>. Tria l'adreça <strong>De</strong> i escriu l'<strong>Assumpte</strong> i el <strong>Text de vista prèvia</strong>.",
+      "La pàgina de la campanya llista el que encara falta sota <strong>Comprova abans d’enviar</strong>. Tria l’adreça <strong>De</strong>, omple al costat el <strong>Nom</strong> del remitent, i escriu l’<strong>Assumpte</strong> i el <strong>Text de vista prèvia</strong>. <strong>Envia…</strong> no està disponible fins que s’omple el nom.",
       "Prem <strong>Escriu el correu</strong>. S'obre l'editor.",
       "Afegeix blocs de la llista de l'esquerra i defineix les tipografies i els colors a <strong>Estil del correu</strong>. Es desa a mesura que avances. Prem <strong>Fet</strong> per tornar.",
       "Prem <strong>Envia una prova a la meva safata d'entrada</strong> i llegeix-la com la llegirà un destinatari.",
@@ -198,14 +198,8 @@
   },
   "contact": {
     "title": "Rep missatges amb un formulari de contacte",
-    "steps": [
-      "Ves a <strong>Contactes</strong> › <strong>Formularis de contacte</strong> i prem <strong>Formulari de contacte nou</strong>.",
-      "Tria la llista a la qual s'uneix la gent i la <strong>Llengua</strong>, i després prem <strong>Crea el formulari</strong>.",
-      "A la pestanya <strong>Formulari</strong>, defineix els <strong>Camps</strong> —correu, nom, telèfon, missatge, opcions, caselles de verificació— i, sota <strong>Informa aquesta bústia</strong>, tria qui rep un correu per a cada missatge.",
-      "Copia el codi de <strong>Afegeix-lo a la teva web</strong>, o comparteix l'enllaç."
-    ],
-    "after": [
-      "Cada missatge es guarda a la pestanya <strong>Missatges</strong>, i la persona s'associa a un registre del teu CRM o s'afegeix com a registre nou. La casella de màrqueting mai no és obligatòria. Qui la marca rep un correu de confirmació, i les campanyes només li arriben després que confirmi."
+    "text": [
+      "Un formulari de contacte va al teu lloc web o funciona com a enllaç. Cada missatge es guarda, el seu remitent s’afegeix al teu CRM i a la llista del formulari, i es pot avisar una bústia de l’equip. Trobaràs els formularis a <strong>Clients</strong> › <strong>Contactes</strong> › <strong>Formularis de contacte</strong>. <contactForms>Formularis de contacte</contactForms> explica com construir-ne un, afegir-lo al teu lloc i llegir-ne els missatges."
     ]
   },
   "words": {
@@ -245,7 +239,21 @@
       "Qualsevol persona de l'equip pot escriure i enviar a les llistes de l'equip, des d'una bústia des de la qual tingui permís per enviar.",
       "Les teves imatges surten d'una sola carpeta de Documents, que tries a <strong>Configuració</strong> › <strong>Imatges</strong>. Les imatges d'estoc de Nessie no necessiten cap carpeta.",
       "Els botons, els enllaços, el peu i el text sobre una franja o una targeta de color prenen un color que es pot llegir sobre el que hi ha darrere, tret que en triïs un tu mateix.",
-      "Per aturar els robots dels teus formularis, afegeix Cloudflare Turnstile o hCaptcha a <strong>Configuració</strong> › <strong>Protecció contra el correu brossa</strong>."
+      "Per afegir una verificació de robots del teu propi proveïdor als teus formularis, vegeu <strong>Protecció contra spam</strong> a <strong>Configuració</strong>."
+    ]
+  },
+  "settings": {
+    "title": "Configura els ajustos del butlletí",
+    "text": [
+      "Obre <strong>Clients</strong> › <strong>Butlletí</strong> › <strong>Configuració</strong>. Els ajustos s’apliquen a l’equip seleccionat. Els avisos de nous subscriptors els tries tu."
+    ],
+    "items": [
+      "<strong>S'està enviant</strong>: sota <strong>Adreces des d’on enviar</strong>, mira les bústies de l’equip des d’on pots enviar, o connecta’n una. Escriu la teva <strong>Adreça postal</strong>. Apareix al peu de cada correu electrònic, tal com demana la llei.",
+      "<strong>Imatges</strong>: prem <strong>Tria una carpeta</strong>, tria una carpeta a Documents i prem <strong>Usa aquesta carpeta</strong>. Les pujades des del constructor també hi van.",
+      "<strong>Protecció contra spam</strong>: els formularis ja tenen protecció integrada. Per afegir Cloudflare Turnstile o hCaptcha, tria un <strong>Proveïdor de verificació</strong>, escriu la <strong>Clau del lloc</strong> i la <strong>Clau secreta</strong> del teu propi compte i prem <strong>Desa la protecció</strong>. La clau secreta no es torna a mostrar mai. Per a Turnstile, afegeix als noms de host del widget cada lloc on va el formulari. Després activa <strong>Verificació gestionada</strong> sota <strong>Protecció</strong> a cada formulari d’inscripció que la vulgui demanar."
+    ],
+    "after": [
+      "L’enllaç per donar-se de baixa d’un correu obre una pàgina on el lector tria <strong>Aquest butlletí</strong> o tots els butlletins del teu equip, pot dir per què, i prem <strong>Dóna’t de baixa</strong>. Té efecte de seguida. La pàgina després ofereix <strong>Torna a subscriure’t</strong> en cas que hagi estat un error."
     ]
   }
 }

@@ -1,0 +1,180 @@
+{
+  "purpose": {
+    "title": "Para que serve o DeepTest",
+    "text": [
+      "O DeepTest revê o código de um repositório à procura de fragilidades de segurança e mostra o código por trás de cada uma. Liga um repositório, os modelos de IA do DeepTest leem-no, e um segundo revisor de IA, independente, questiona as conclusões graves antes de as ver. O DeepTest nunca altera o seu código."
+    ]
+  },
+  "where": {
+    "title": "Onde o encontrar",
+    "items": [
+      "Escolha <strong>Dev</strong> e depois <strong>DeepTest</strong>.",
+      "Os projetos de segurança também aparecem no menu <strong>Projetos</strong>, marcados com um triângulo de aviso. Um cadeado indica que a sua identidade ainda não foi verificada.",
+      "No iPhone e no Android, o DeepTest está em <strong>Mais</strong> e depois em <strong>Dev</strong>."
+    ]
+  },
+  "before": {
+    "title": "Antes de começar",
+    "text": [
+      "Uma lista dos pontos fracos do seu software é perigosa nas mãos erradas. Por isso, o DeepTest verifica quem o usa, e a sua organização concorda com aquilo em que pode ser usado. Tem de ter sessão iniciada com o UnlikeOtherAI Authenticator, e o DeepTest tem de estar configurado no seu servidor Nessie.",
+      "Enquanto não tiver acesso, a página oferece <strong>Abrir o relatório de exemplo</strong>: uma revisão concluída de um serviço de pagamentos fictício com sete conclusões, para ver como é uma revisão."
+    ],
+    "steps": [
+      "Escolha <strong>Verificar com a Stripe</strong> e entregue à Stripe uma fotografia do seu passaporte, carta de condução ou cartão de identidade e uma selfie. Faz isto apenas uma vez. A página indica que a Stripe está a verificar os seus documentos e atualiza-se sozinha quando a verificação terminar.",
+      "Se a verificação falhar, a página diz porquê (não foi possível ler a fotografia, a selfie não coincidiu, o documento expirou ou a verificação foi fechada antes de terminar). Escolha <strong>Tentar de novo com a Stripe</strong>.",
+      "Escolha <strong>Ler e assinar</strong> para abrir o acordo. Uma pessoa com autoridade para o fazer assina pela organização inteira, uma única vez. Diz que a organização só usará o DeepTest em software que possui ou para o qual tem autorização escrita para testar.",
+      "Escreva <strong>O seu cargo na</strong> sua organização, marque as duas caixas e carregue no botão <strong>Assinar pela</strong>, que termina com o nome da sua organização.",
+      "Se outra pessoa deve assinar, escolha <strong>Pedir a outra pessoa que assine</strong>, escolha a pessoa e carregue em <strong>Enviar pedido</strong>. O Nessie envia-lhe uma mensagem com uma ligação. A pessoa verifica a sua identidade, depois lê e assina."
+    ],
+    "after": [
+      "<strong>Ler o acordo</strong> abre-o a qualquer momento. Quando a sua identidade estiver verificada e o acordo assinado, pode iniciar um projeto de segurança."
+    ]
+  },
+  "create": {
+    "title": "Criar um projeto de segurança",
+    "text": [
+      "Cada projeto de segurança revê um repositório. Criar um projeto tem quatro passos: repositório, autorização, pessoas e pronto."
+    ],
+    "steps": [
+      "Escolha <strong>Novo projeto</strong>. A janela do novo projeto abre-se em <strong>Onde está o código?</strong>",
+      "Mantenha selecionado <strong>Outro servidor Git</strong>. Funciona com qualquer repositório a que consiga aceder com um endereço e um token, incluindo repositórios no GitHub e no GitLab. As opções GitHub e GitLab indicam que nenhuma conta está ligada.",
+      "Introduza o <strong>Endereço do repositório</strong> (o endereço a partir do qual faria o clone), um <strong>Token de acesso só de leitura</strong> que possa ler apenas esse repositório, e o <strong>Ramo</strong>. Escolha <strong>Continuar</strong>.",
+      "Marque a declaração de que a sua organização é dona do repositório, ou tem autorização escrita do seu proprietário para o testar. O seu nome verificado e a data ficam registados com ela. Escolha <strong>Continuar</strong>.",
+      "Dê ao projeto um <strong>Nome do projeto</strong>, acrescente as <strong>Pessoas que a podem abrir</strong> e escolha <strong>Criar projeto</strong>.",
+      "Escolha <strong>Abrir o projeto</strong>."
+    ],
+    "after": [
+      "Criar o projeto também tenta iniciar a sua primeira revisão. Se o projeto ainda disser <strong>Ainda não revisto</strong>, escolha <strong>Iniciar uma revisão</strong>."
+    ]
+  },
+  "review": {
+    "title": "Acompanhar uma revisão",
+    "steps": [
+      "Abra o projeto. O estado no topo indica em que ponto está a revisão.",
+      "Enquanto uma revisão decorre, veja <strong>Verificações concluídas</strong> para saber até onde chegou. As conclusões aparecem em baixo à medida que o DeepTest as confirma.",
+      "Pode sair da página se quiser. A revisão continua a decorrer, e a revisão de um repositório grande pode demorar horas.",
+      "Quando uma revisão terminar, escolha <strong>Rever de novo</strong> para fazer outra. Escolha <strong>Avaliações</strong> para ver todas as revisões do repositório, quando começaram, o resultado e quantas conclusões tiveram."
+    ],
+    "after": [
+      "A página inicial do DeepTest tem um separador <strong>Projetos</strong> que lista cada projeto de segurança com a sua revisão mais recente, a parte do repositório verificada e as conclusões abertas."
+    ]
+  },
+  "findings": {
+    "title": "Ler as conclusões",
+    "steps": [
+      "Abra o projeto e escolha <strong>Conclusões</strong>. Cada linha tem uma gravidade, a conclusão, o grau de confiança do DeepTest e o seu ticket.",
+      "Escolha uma conclusão. A página começa pelo que está errado e depois por <strong>Onde</strong>, <strong>Encontrado</strong> e <strong>Regra violada</strong>.",
+      "Leia <strong>O que o DeepTest encontrou</strong> e a <strong>Prova</strong>, o código em que a conclusão assenta. Indica se o código corresponde ao commit revisto ou se não foi possível compará-lo com ele.",
+      "Leia <strong>Porque importa</strong> e <strong>Como corrigir</strong>.",
+      "Veja a <strong>Segunda opinião</strong>. As conclusões abaixo de Alta não são enviadas a um segundo revisor."
+    ],
+    "terms": [
+      {
+        "term": "Crítica",
+        "meaning": "Qualquer pessoa a pode usar agora para chegar a dados ou dinheiro."
+      },
+      {
+        "term": "Alta",
+        "meaning": "Uma fragilidade grave que exige algum acesso ou competência para ser usada."
+      },
+      {
+        "term": "Média",
+        "meaning": "Dano limitado, ou difícil de alcançar."
+      },
+      {
+        "term": "Baixa",
+        "meaning": "Enfraquece uma proteção sem abrir uma entrada."
+      },
+      {
+        "term": "Confirmada",
+        "meaning": "O código prova-a. Nas conclusões Crítica e Alta, um segundo revisor também concordou."
+      },
+      {
+        "term": "Provável",
+        "meaning": "O código aponta para ela, mas um passo não pode ser provado só pelo código."
+      },
+      {
+        "term": "Precisa da sua revisão",
+        "meaning": "O DeepTest não conseguiu decidir. Alguém que conheça o sistema deve olhar para ela."
+      }
+    ]
+  },
+  "tickets": {
+    "title": "Transformar uma conclusão num ticket",
+    "text": [
+      "Uma conclusão só se torna um ticket quando alguém o pede."
+    ],
+    "steps": [
+      "Abra a conclusão.",
+      "Escolha <strong>Ticket</strong> no cabeçalho. O Nessie cria um ticket no quadro do projeto de segurança e abre o quadro nesse ticket.",
+      "Mais tarde, escolha <strong>Abrir ticket</strong> na mesma conclusão para voltar a ele."
+    ],
+    "after": [
+      "A coluna do ticket mostra <strong>A fazer</strong>, <strong>Em curso</strong> ou <strong>Corrigida, por reverificar</strong>."
+    ]
+  },
+  "coverage": {
+    "title": "Ver o que foi verificado",
+    "steps": [
+      "Abra o projeto e escolha <strong>O que foi verificado</strong>.",
+      "Leia <strong>Ficheiros</strong>. Os ficheiros <strong>Verificados</strong> são ficheiros de código a que foram aplicadas todas as regras, <strong>Lido para contexto</strong> abrange a configuração, a documentação e os testes, e <strong>Fica de fora</strong> abrange as dependências, o código gerado, as imagens e outros ficheiros sem nada a rever.",
+      "Leia <strong>Regras</strong>. Para cada regra, mostra os locais verificados, aprovados, reprovados e por decidir.",
+      "Leia <strong>O que esta revisão não consegue dizer</strong> antes de tratar um resultado limpo como prova."
+    ]
+  },
+  "people": {
+    "title": "Escolher quem pode abrir um projeto",
+    "steps": [
+      "Abra o projeto e carregue no botão <strong>Membros</strong>, que mostra quantos são.",
+      "Para acrescentar alguém, encontre-o em <strong>Pessoas que a podem abrir</strong> e escolha <strong>Adicionar ao projeto</strong>.",
+      "Para remover alguém, escolha <strong>Remover do projeto</strong> ao lado do nome. Um projeto tem de manter pelo menos uma pessoa."
+    ],
+    "after": [
+      "Cada pessoa acrescentada verifica a sua identidade antes de o projeto se abrir para ela. Uma pessoa acrescentada a um projeto que não foi verificada vê apenas uma página a pedir-lhe que verifique a sua identidade.",
+      "O separador <strong>Acesso</strong> na página inicial do DeepTest mostra o acordo assinado, a sua própria identidade e cada pessoa de um projeto de segurança, e se cada uma está verificada."
+    ]
+  },
+  "words": {
+    "title": "O que significam as palavras",
+    "terms": [
+      {
+        "term": "Ainda não revisto",
+        "meaning": "Ainda não foi feita nenhuma revisão do repositório deste projeto."
+      },
+      {
+        "term": "A preparar",
+        "meaning": "O DeepTest está a obter o repositório e a calcular o que deve verificar."
+      },
+      {
+        "term": "A rever",
+        "meaning": "Uma revisão está a decorrer."
+      },
+      {
+        "term": "Terminada",
+        "meaning": "A revisão mais recente terminou."
+      },
+      {
+        "term": "Precisa de si",
+        "meaning": "A revisão parou e precisa de algo da sua parte, por exemplo de um novo acesso ao repositório."
+      },
+      {
+        "term": "Parada",
+        "meaning": "A revisão foi parada."
+      },
+      {
+        "term": "Falhou",
+        "meaning": "A revisão não foi concluída."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bom saber",
+    "items": [
+      "O DeepTest apenas lê o repositório. Nunca envia alterações, não abre pedidos de integração nem altera definições. O código que lê é enviado aos fornecedores de IA indicados no acordo, e não envia nada para os seus servidores, a menos que a sua organização assine uma autorização de teste separada.",
+      "O Nessie guarda o token de acesso cifrado e usa-o apenas para obter o código para as revisões.",
+      "Só os membros de um projeto de segurança veem as suas conclusões, e cada um tem de estar verificado. Os administradores da equipa e da organização fora do projeto não as veem. As conclusões nunca aparecem na pesquisa, em <strong>Canais</strong> ou noutros projetos.",
+      "A Stripe guarda as fotografias da verificação de identidade. Ao Nessie é comunicado apenas o resultado: o seu nome verificado e a data.",
+      "Os projetos de segurança pertencem à equipa selecionada. A sua identidade verificada e o acordo assinado aplicam-se a toda a organização."
+    ]
+  }
+}

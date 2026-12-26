@@ -1,0 +1,71 @@
+{
+  "goal": {
+    "title": "Kaj boste naredili",
+    "text": [
+      "Nastavili boste skupno mapo za dokumente kavarniškega strežnega dela, vanjo dali napisano stran in naloženo datoteko, dodali enega sodelavca in enega agenta ter dali agentu, da odgovori na vprašanje iz njiju."
+    ],
+    "items": [
+      "Sodelavec, ki je že v vaši ekipi. Glejte <firstTeam>Nastavite ekipo in povabite ljudi</firstTeam>.",
+      "Agent, ki je vaš in se z njim lahko pogovarjate, z izbranim modelom. Glejte <firstAgent>Ustvarite prvega agenta</firstAgent>.",
+      "Kratka besedilna datoteka na vašem računalniku z imenom <strong>price-list.txt</strong> z dvema vrsticama: <em>Flat white 3.20</em> in <em>Oat milk 0.40 extra</em>."
+    ]
+  },
+  "space": {
+    "title": "1. Ustvarite prostor",
+    "text": [
+      "Prostor je skupna mapa z lastnim dostopom. Ustvarite ga, da ti dokumenti pripadajo skupini, ne samo vam."
+    ],
+    "steps": [
+      "Izberite <strong>Dokumenti</strong> v levem stolpcu. Dokumenti se odprejo za ekipo, v kateri ste.",
+      "Izberite <strong>Novo</strong> → <strong>Prostor…</strong>. Odpre se pogovorno okno <strong>Ustvarite prostor</strong>.",
+      "V polje <strong>Ime</strong> vpišite <strong>Strežni del</strong>, <strong>Vidnost</strong> pustite na <strong>Zasebno</strong>, pod <strong>Agenti</strong> označite svojega agenta in izberite <strong>Ustvari prostor</strong>. <strong>Strežni del</strong> se prikaže pod <strong>Prostori</strong>."
+    ]
+  },
+  "documents": {
+    "title": "2. Dodajte dokumente",
+    "steps": [
+      "Odprite <strong>Strežni del</strong> in izberite <strong>Novo</strong> → <strong>Dokument</strong>. Odpre se urejevalnik.",
+      "Za naslov vpišite <strong>Odpiralni čas</strong>, v besedilo pa <em>Odprti smo vsak dan od 8 do 17. Ob četrtkih in petkih ostanemo odprti do 21.</em> Nato izberite <strong>Objavi</strong>. Stran je navedena v mapi; osnutka iskanje ne bi našlo.",
+      "V mapi izberite <strong>Novo</strong> → <strong>Naloži…</strong> in izberite <strong>price-list.txt</strong>. Napredek se prikaže na dnu mape, nato je datoteka navedena poleg vaše strani."
+    ]
+  },
+  "share": {
+    "title": "3. Dodajte sodelavca",
+    "steps": [
+      "Ko je <strong>Strežni del</strong> odprt, izberite <strong>Deljenje in nastavitve</strong>, gumb z drsniki v orodni vrstici. Odpre se pogovorno okno <strong>Nastavitve prostora</strong>. Vaš agent je pod <strong>Agenti z dostopom</strong> že označen.",
+      "Pod <strong>Ljudje z dostopom</strong> označite svojega sodelavca in izberite <strong>Zapri</strong>. Sprememba se shrani takoj, vaš sodelavec pa zdaj najde <strong>Strežni del</strong> v svojih <strong>Dokumentih</strong>."
+    ],
+    "after": [
+      "<strong>Zasebni</strong> prostor je odprt vam ter ljudem in agentom, ki jih dodate. Glejte <spaceSettings>Spremenite, kdo je v prostoru</spaceSettings>."
+    ]
+  },
+  "ask": {
+    "title": "4. Vprašajte svojega agenta",
+    "steps": [
+      "Odprite <strong>Admin</strong> → <strong>Agenti</strong>, izberite svojega agenta in nato <strong>Odpri pogovor</strong>.",
+      "Pošljite: <em>Na podlagi dokumentov Strežni del, ob kateri uri zapiramo v petek in koliko stane flat white z oat milk?</em> Agent preišče prostor in odgovori."
+    ],
+    "after": [
+      "Odgovor naj bo <strong>21:00</strong> in <strong>3.60</strong>."
+    ]
+  },
+  "check": {
+    "title": "Preverite, ali je delovalo",
+    "text": [
+      "Agent navede obe številki iz vaših dveh dokumentov. Če pravi, da ju ne najde:"
+    ],
+    "items": [
+      "Odprite <strong>Strežni del</strong> → <strong>Deljenje in nastavitve</strong> in preverite, da je vaš agent pod <strong>Agenti z dostopom</strong> označen.",
+      "Če je stran označena z <strong>Osnutek</strong>, jo odprite in izberite <strong>Objavi</strong>. Datoteka, ki ste jo šele naložili, lahko potrebuje trenutek, preden jo je mogoče iskati, zato vprašajte znova. Glejte <files>Naložite datoteke in jih odprite</files>."
+    ]
+  },
+  "next": {
+    "title": "Kaj naprej",
+    "items": [
+      "<write>Napišite in objavite dokument</write>: osnutke, oznake in povezave med stranmi.",
+      "<visibility>Kdo lahko vidi kaj</visibility> in <ask>prosite agenta, naj bere ali piše</ask>.",
+      "<channel>Začnite kanal in se pogovarjajte s svojo ekipo</channel>.",
+      "<scheduled>Naj agent nekaj naredi po urniku</scheduled>."
+    ]
+  }
+}

@@ -1,0 +1,165 @@
+{
+  "purpose": {
+    "title": "Għalxiex hu",
+    "text": [
+      "L-amministraturi jiddeċiedu x'ikkonnettja l-kumpanija għall-aġenti tagħha, liema apps in-nies jistgħu jew għandhom jgħaqqdu, u liema għodod konnessi l-aġenti jistgħu jużaw. Din il-paġna tkopri dawk ix-xogħlijiet. Biex tgħaqqad servizz għalik innifsek, ara <connectApp>Qabbad servizz f'Apps</connectApp>."
+    ]
+  },
+  "where": {
+    "title": "Fejn issibu",
+    "items": [
+      "<strong>Amministrazzjoni</strong> → <strong>Konnessjonijiet tal-kumpanija</strong>: mailboxes kondiviżi, il-paġna ewlenija tal-browser u apps illokkjati. Sidien u amministraturi tal-organizzazzjoni biss.",
+      "<strong>Amministrazzjoni</strong> → <strong>Apps</strong>: illokkja app jew ħalliha meħtieġa.",
+      "<strong>Amministrazzjoni</strong> → <strong>Avvanzat</strong> → <strong>Reġistru tal-għodod</strong>: approva jew iddiżattiva għodod. Sidien u amministraturi tal-organizzazzjoni biss."
+    ]
+  },
+  "company": {
+    "title": "Ara x'ikkonnettjat il-kumpanija",
+    "text": [
+      "Taħt <strong>Kontijiet</strong>, <strong>Konnessjonijiet tal-kumpanija</strong> jelenka l-kontijiet tat-tim li qed taħdem fih u dawk ta' l-organizzazzjoni kollha. Kull ringiela tgħid ta' min hu."
+    ],
+    "steps": [
+      "Iftaħ <strong>Amministrazzjoni</strong> → <strong>Konnessjonijiet tal-kumpanija</strong>.",
+      "Agħżel kont biex tiftaħ il-paġna tiegħu.",
+      "Uża <strong>Aġenti b’aċċess</strong> biex tagħżel liema aġenti jistgħu jaħdmu miegħu, <strong>Iċċekkja l-aċċess</strong> biex tittestja aġent pass b'pass, u <strong>Użat f’</strong> biex tara x'jieqaf jaħdem jekk il-kont jitneħħa."
+    ],
+    "after": [
+      "Biex tara konnessjonijiet ta' tim ieħor, aqleb għal dak it-tim. Jekk konnessjoni tieqaf taħdem, ara <repair>Irrepara jew iskonnettja servizz</repair>."
+    ]
+  },
+  "mailbox": {
+    "title": "Qabbad mailbox kondiviża",
+    "text": [
+      "Mailbox kondiviża hija waħda bħal support@ jew hello@ li t-tim diġà juża. L-aġenti jaqrawha u jwieġbu minnha direttament; xejn ma jiġi kopjat f'Nessie."
+    ],
+    "steps": [
+      "Iftaħ <strong>Amministrazzjoni</strong> → <strong>Konnessjonijiet tal-kumpanija</strong> u sib <strong>Mailboxes kondiviżi għal</strong> it-tim tiegħek.",
+      "Daħħal l-indirizz tal-mailbox u kompli. Nessie jfittex is-settings tas-server tal-posta. Issinjaw mal-provider, jew daħħal il-password jew il-password speċifika għall-app li jitlob.",
+      "Iftaħ il-mailbox il-ġdida fil-lista u ixgħel l-aġenti li jistgħu jużawha."
+    ],
+    "after": [
+      "Aġent għandu bżonn ukoll l-għodod tal-mailbox mixgħula fil-lista tal-għodod tiegħu stess. L-aċċess għal mailbox jgħid liema mailbox jista' juża; l-iswiċċ tal-għodda jgħid jekk jistax juża mailboxes xejn.",
+      "Indirizz tal-posta elettronika tal-kumpanija li Nessie jipprovdi jinħadem f'post ieħor; ara <emailAddresses>Indirizzi tal-posta elettronika tal-kumpanija</emailAddresses>. Għal kontijiet Gmail u Drive, ara <google>Google Workspace</google>."
+    ]
+  },
+  "browser": {
+    "title": "Issettja l-paġna ewlenija tal-browser fuq il-cloud",
+    "text": [
+      "Nessie jipprovdi l-browser fuq il-cloud; m'hemm l-ebda kont x'tgħaqqad. It-taqsima <strong>Browser</strong> taħt <strong>Konnessjonijiet tal-kumpanija</strong> tgħid jekk il-browsers fuq il-cloud huma konnessi u, fejn ikun issettjat prezz, kemm jiswa minuta."
+    ],
+    "steps": [
+      "Fit-taqsima <strong>Browser</strong>, sib <strong>Paġna ewlenija għall-organizzazzjoni kollha</strong> jew il-paġna ewlenija tat-tim tiegħek.",
+      "Daħħal indirizz pubbliku tal-web. Browser jinfetaħ hemmhekk qabel ma aġent imur xi mkien ieħor. Ħalli l-kamp vojt biex issegwi l-livell ta' fuq."
+    ],
+    "after": [
+      "Il-ħin tal-browser jitħallas bil-krediti bil-quddiem; ara <billing>Krediti u kontijiet</billing>. Biex tuża browser ma' aġent, ara <browsers>Browsers</browsers>."
+    ]
+  },
+  "locked": {
+    "title": "Illokkja app",
+    "text": [
+      "Membri ma jistgħux jgħaqqdu app illokkjata huma nfushom. Kontijiet diġà konnessi jibqgħu jaħdmu sakemm xi ħadd ineħħihom."
+    ],
+    "steps": [
+      "Iftaħ <strong>Apps</strong>, iftaħ l-app u mur għal <strong>Immaniġġja</strong>.",
+      "Agħfas <strong>Illokkja għall-organizzazzjoni tiegħek</strong> u ikkonferma."
+    ],
+    "after": [
+      "L-apps li illokkjajt jidhru taħt <strong>Apps illokkjati</strong> f'<strong>Konnessjonijiet tal-kumpanija</strong>, fejn tista' tneħħi l-lokk. In-nies li jmexxu Nessie jistgħu wkoll jillokkjaw app għal kull organizzazzjoni fuqha, u huma biss jistgħu jneħħu dak il-lokk.",
+      "App li tgħid li hija mblukkata għall-organizzazzjoni tiegħek ma tistax tiġi konnessa xejn."
+    ]
+  },
+  "required": {
+    "title": "Ħalli app meħtieġa",
+    "text": [
+      "Kull persuna tintalab tgħaqqad app meħtieġa bil-kont tagħha. Sidien u amministraturi tat-tim jistgħu jagħmlu app meħtieġa għat-tim tagħhom. Sidien u amministraturi tal-organizzazzjoni jistgħu jagħmluha meħtieġa wkoll għall-organizzazzjoni kollha jew għal proġett."
+    ],
+    "steps": [
+      "Iftaħ <strong>Apps</strong> u iftaħ l-app.",
+      "Jekk l-app diġà għandha kont, iftaħ <strong>Kontijiet</strong>. Inkella agħfas <strong>Connect for you</strong> u ħalli <strong>Min jista' jużaha</strong> fuq <strong>Jiena biss</strong>.",
+      "Ixgħel <strong>Obbligatorju għat-tim kollu</strong>, <strong>Obbligatorju għall-organizzazzjoni kollha</strong> jew <strong>Obbligatorju għal proġett</strong>. Għal proġett, agħżlu l-ewwel.",
+      "Jekk trid, ibdel il-<strong>Prijorità</strong>. Numri iżgħar jidhru l-ewwel."
+    ],
+    "after": [
+      "L-iswiċċ jinħażen minnufih, kemm jekk tkompli tgħaqqad l-app int stess kemm jekk le. Apps mibnija f'Nessie ma jistgħux jiġu meħtieġa.",
+      "Persuna li ma tkunx għaqqdet app meħtieġa tara <strong>Azzjonijiet meħtieġa</strong> meta tiffirma jew terġa' tgħabba l-paġna, b'<strong>Connect</strong> ħdejn kull app. Tista' tagħlqu, u jerġa' jidhirlha. Ir-rekwiżit ta' proġett jilħaq lill-membri ta' dak il-proġett. Mistiedna ma jintalbux."
+    ]
+  },
+  "registry": {
+    "title": "Ħares fir-Reġistru tal-għodod",
+    "text": [
+      "Ir-reġistru jelenka kull għodda li aġent jista' jingħata: dawk li Nessie jibgħat, dawk li ġejjin minn apps konnessi, u dawk minn sessjoni mqabbla."
+    ],
+    "steps": [
+      "Iftaħ <strong>Amministrazzjoni</strong> → <strong>Avvanzat</strong> → <strong>Reġistru tal-għodod</strong>.",
+      "Naqqas il-lista bit-tabs <strong>Kollha</strong>, <strong>Built-in</strong>, <strong>Custom</strong>, <strong>Apps</strong> u <strong>Sessjoni</strong>, bil-filtru tal-istatus jew bi <strong>Fittex għodod</strong>.",
+      "Agħżel għodda biex taqra x'tagħmel u liema aġenti jistgħu jużawha."
+    ]
+  },
+  "approve": {
+    "title": "Approva jew iddiżattiva għodda konnessa",
+    "text": [
+      "Għodda minn app konnessa għal tim, proġett jew organizzazzjoni tistenna reviżjoni qabel ma aġent jista' jsejjaħha. Jekk l-app mbagħad tbiddel x'tagħmel għodda, terġa' tistenna. Għodod built-in ma jiġux rivedutin hawn."
+    ],
+    "steps": [
+      "Fir-reġistru, agħżel <strong>Qed tistenna reviżjoni</strong> fil-filtru tal-istatus.",
+      "Iftaħ għodda, aqra x'tagħmel, u agħfas <strong>Approva</strong> jew <strong>Iddiżattiva</strong>.",
+      "Biex tiddeċiedi diversi f'daqqa, immarkahom fil-lista, agħfas <strong>Irrevedi l-għodod magħżula</strong>, imbagħad <strong>Approva l-magħżula</strong> jew <strong>Iddiżattiva l-magħżula</strong>."
+    ],
+    "after": [
+      "Iċċekkja x'jagħmel kull għodda qabel ma tapprovaha. Xi wħud jistgħu jibdlu jew iħassru dejta. Ebda aġent ma jista' jsejjaħ għodda diżattivata. It-tab <strong>Immaniġġja</strong> ta' app joffri wkoll li tirrevedi l-kapaċitajiet il-ġodda tagħha."
+    ]
+  },
+  "agents": {
+    "title": "Agħżel liema aġenti jirċievu għodda",
+    "text": [
+      "Approvazzjoni ta' għodda ma tagħtiha dejjem lil aġent. Dak li tagħmel wara jiddependi fuq dak li l-paġna tal-għodda tgħid taħt <strong>Aċċess tal-aġent</strong>."
+    ],
+    "items": [
+      "Jekk l-għodda hija mitfija b'mod awtomatiku, ixgħel ir-ringiela ta' kull aġent li għandu jkollha. Itfi r-ringiela tneħħi biss dak il-permess.",
+      "Inkella, agħżel l-għodda fil-paġna ta' kull aġent flimkien mal-għodod l-oħra tiegħu. Ara <agentAccess>Agħti lil aġent aċċess</agentAccess>."
+    ],
+    "after": [
+      "Il-paġna ta' app turi min jista' jużaha taħt <strong>Aġenti b’aċċess</strong>. L-Assistent Personali dejjem għandu kull għodda built-in li hu eliġibbli għaliha."
+    ]
+  },
+  "overrides": {
+    "title": "Ara x'jistabbilixxi tim għalih innifsu",
+    "text": [
+      "Iftaħ <strong>Amministrazzjoni</strong> → <strong>Timijiet</strong>, iftaħ it-tim u agħżel <strong>Overrides</strong>. Juri l-valuri li japplikaw għat-tim, inklużi <strong>Kaxex tal-posta konnessi</strong>, <strong>Aċċess għall-browser</strong> u <strong>Paġna ewlenija</strong>. Kull ringiela tiftaħ il-paġna fejn is-settings jinbidlu. It-tab jimtela biss għat-tim li qed taħdem fih. Ara <teams>It-timijiet u l-organizzazzjoni tiegħek</teams>."
+    ]
+  },
+  "words": {
+    "title": "X’ifissru l-kliem",
+    "terms": [
+      {
+        "term": "Qed tistenna reviżjoni",
+        "meaning": "L-għodda qed tistenna admin. Ebda aġent ma jista' jsejjaħha s'issa."
+      },
+      {
+        "term": "Attiva",
+        "meaning": "L-għodda hija approvata jew tiġi ma' Nessie. Aġent li jingħata din jista' jsejjaħha."
+      },
+      {
+        "term": "Diżattivata",
+        "meaning": "Ebda aġent ma jista' jsejjaħ l-għodda."
+      },
+      {
+        "term": "Illokkjata",
+        "meaning": "In-nies ma jistgħux jgħaqqdu l-app huma nfushom. Kontijiet eżistenti jibqgħu jaħdmu."
+      },
+      {
+        "term": "Obbligatorju",
+        "meaning": "Kull persuna li r-rekwiżit jilħaq tintalab tgħaqqad il-kont tagħha stess."
+      }
+    ]
+  },
+  "good": {
+    "title": "Affarijiet utli li jridu jkunu magħrufa",
+    "items": [
+      "Il-konnessjonijiet tal-kumpanija huma dawk li l-kumpanija ffirmat fihom. Apps huwa l-katalgu tas-servizzi li jistgħu jiġu konnessi.",
+      "Il-konnessjonijiet ta' tim ieħor ma jidhrux sakemm ma taqleb għalih.",
+      "Li titlob app bħala obbligatorja ma tgħaqqadhiex għal ħadd: kull persuna tiffirma bil-kont tagħha stess."
+    ]
+  }
+}

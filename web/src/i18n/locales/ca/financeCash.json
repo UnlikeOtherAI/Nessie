@@ -1,0 +1,219 @@
+{
+  "purpose": {
+    "title": "Registra diners i guarda els justificants",
+    "text": [
+      "El llibre de caixa guarda els comptes del teu equip, els diners que entren i surten d’ells i els justificants de cada despesa. Et dona un saldo que pots comprovar amb el teu banc."
+    ]
+  },
+  "where": {
+    "title": "On trobar-ho",
+    "text": [
+      "Obre <strong>Finances</strong> i, sota <strong>Diners que entren i surten</strong>:"
+    ],
+    "items": [
+      "<strong>Comptes</strong> per als comptes i els saldos.",
+      "<strong>Transaccions</strong> per als diners que entren, surten o es mouen entre comptes. Els seus botons <strong>Plantilles de transacció</strong> i <strong>Assentaments programats</strong> obren aquestes llistes.",
+      "<strong>Justificants</strong> per als justificants.",
+      "<strong>La meva nòmina i despeses</strong> per entregar un justificant d’una despesa teva."
+    ]
+  },
+  "before": {
+    "title": "Abans de començar",
+    "text": [
+      "Accepta les condicions de Finances i ten un rol del llibre de caixa: vegeu <finance>Finances</finance>. Un lector només pot mirar; un comptable pot registrar i editar.",
+      "Si el teu equip té més d’una empresa, el llibre de caixa mostra l’empresa predeterminada."
+    ]
+  },
+  "accounts": {
+    "title": "Afegeix i gestiona comptes",
+    "steps": [
+      "Obre <strong>Finances</strong> › <strong>Comptes</strong> i tria <strong>Afegeix un compte</strong>.",
+      "Escriu el <strong>Nom</strong>, la <strong>Divisa</strong>, la <strong>Data</strong> i el <strong>Saldo inicial</strong>. La divisa no es pot canviar després.",
+      "Tria <strong>Afegeix un compte</strong>. El compte apareix amb el seu saldo.",
+      "Obre un compte per veure el seu <strong>Estat</strong>, el <strong>Saldo inicial</strong>, el <strong>Saldo</strong> i les transaccions. Per veure el saldo d’un dia anterior, posa <strong>Fins a</strong> als filtres i aplica’ls. Es mostra com a <strong>Saldo fins a la data seleccionada</strong>.",
+      "Tria <strong>Gestiona el compte</strong> per a <strong>Canvia el nom del compte</strong>, <strong>Arxiva el compte</strong> o <strong>Reactiva el compte</strong>. Acaba les programacions pendents del compte abans d’arxivar-lo."
+    ],
+    "after": [
+      "Un compte arxivat conserva el seu historial i el seu saldo. Reactiva’l per tornar a registrar-hi moviments."
+    ]
+  },
+  "record": {
+    "title": "Registra diners que entren, surten o es mouen entre comptes",
+    "text": [
+      "Una transacció registra diners que ja s’han mogut."
+    ],
+    "steps": [
+      "Obre <strong>Finances</strong> › <strong>Transaccions</strong> i tria <strong>Registra la transacció</strong>. També pots començar des d’un compte.",
+      "Tria el <strong>Compte</strong> i escriu la <strong>Data</strong>, la <strong>Descripció</strong> i l’<strong>Import</strong>. Fes servir un import positiu per als diners que entren i un import negatiu per als que surten.",
+      "Si vols, tria un <strong>Proveïdor</strong> o un <strong>Justificant de despesa</strong>.",
+      "Tria <strong>Registra la transacció</strong>. Finances confirma que es desa al llibre de caixa de l’equip."
+    ],
+    "after": [
+      "Per als diners que es mouen entre els teus propis comptes, tria <strong>Registra una transferència</strong>. Tria el <strong>Compte</strong> i el <strong>Compte de destinació</strong>, i després escriu la <strong>Data</strong>, la <strong>Descripció</strong> i l’<strong>Import</strong>. Si les divises són diferents, escriu també l’<strong>Import rebut</strong>. Una <strong>Comissió de la transferència</strong> opcional es registra per separat com a despesa. La transferència només registra el moviment; el fas al teu banc."
+    ]
+  },
+  "reverse": {
+    "title": "Corregeix una transacció",
+    "steps": [
+      "Obre l’apunt des de <strong>Transaccions</strong> o des del seu compte.",
+      "Tria <strong>Anul·la la transacció</strong> o <strong>Anul·la la transferència</strong>.",
+      "Escriu la <strong>Data</strong> i el <strong>Motiu de l’anul·lació</strong> i confirma. Finances afegeix un apunt contrari i conserva l’original."
+    ],
+    "after": [
+      "Anul·lar una transferència compensa els dos comptes i qualsevol comissió registrada.",
+      "Primer treu la coincidència de l’extracte bancari, comprovant els dos comptes en cas d’una transferència. En un període tancat, reobre primer l’extracte. Si l’apunt ve d’un justificant, obre el justificant i anul·la’l."
+    ]
+  },
+  "categories": {
+    "title": "Categoritzar i etiquetar transaccions",
+    "text": [
+      "Les categories indiquen per a què van els diners. Les etiquetes hi afegeixen les teves pròpies marques."
+    ],
+    "steps": [
+      "Obre <strong>Admin</strong> › <strong>Configuració de finances</strong> › <strong>Categories i etiquetes</strong>. Tria <strong>Afegeix una categoria</strong> i escriu un <strong>Nom</strong> i un <strong>Tipus</strong> (<strong>Despesa</strong>, <strong>Ingrés</strong> o <strong>Comissió de la transferència</strong>), o tria <strong>Afegeix una etiqueta</strong>.",
+      "Obre una transacció i, sota <strong>Categories i etiquetes</strong>, tria <strong>Edita les categories i les etiquetes</strong>.",
+      "Tria una categoria i afegeix les etiquetes que vulguis. Per repartir l’import entre categories, tria <strong>Afegeix una divisió</strong>. Les parts tenen el mateix signe i sumen l’import de la transacció en la seva divisa.",
+      "Tria <strong>Desa la classificació</strong>. L’<strong>Historial de classificació</strong> mostra els valors anteriors i qui els ha canviat quan se’n coneix el nom."
+    ],
+    "after": [
+      "Les transferències entre els teus propis comptes poden tenir etiquetes però no categoria.",
+      "A la configuració pots <strong>Canvia el nom</strong>, <strong>Arxiva</strong> o <strong>Restaura</strong> una categoria o una etiqueta. Les arxivades continuen a les transaccions passades però no es poden tornar a assignar. Selecciona un nom per veure les transaccions que hi corresponen."
+    ]
+  },
+  "templates": {
+    "title": "Reutilitza una transacció amb una plantilla",
+    "steps": [
+      "Obre <strong>Finances</strong> › <strong>Transaccions</strong>, tria <strong>Plantilles de transacció</strong> i després <strong>Nova plantilla</strong>.",
+      "Tria el <strong>Tipus de transacció</strong>: <strong>Ingrés</strong>, <strong>Despesa</strong> o <strong>Transferència</strong>. Escriu un <strong>Nom</strong>, el <strong>Compte</strong> i els valors per defecte que vulguis reutilitzar. Una transferència també té un <strong>Compte de destinació</strong>.",
+      "Desa-la. La plantilla apareix a la llista.",
+      "Obre-la i tria <strong>Usa la plantilla</strong>. S’obre un apunt nou amb aquests valors. Comprova la data i els imports i després registra’l."
+    ],
+    "after": [
+      "Obre una plantilla i tria <strong>Edita la plantilla</strong> per canviar-la, o <strong>Arxiva la plantilla</strong> per treure-la de la llista. Les transaccions ja registrades es mantenen."
+    ]
+  },
+  "schedules": {
+    "title": "Programa un assentament que es repeteix",
+    "text": [
+      "Una programació et recorda quan toca un assentament. No es registra res fins que el confirmis."
+    ],
+    "steps": [
+      "Obre <strong>Finances</strong> › <strong>Transaccions</strong>, tria <strong>Assentaments programats</strong> i després <strong>Nova programació</strong>.",
+      "Tria el <strong>Tipus de transacció programada</strong> (<strong>Assentament</strong> o <strong>Transferència</strong>), el <strong>Compte</strong>, la <strong>Descripció</strong> i l’<strong>Import</strong>. En un assentament, un import negatiu vol dir diners que surten.",
+      "Posa la primera <strong>Data</strong>, la <strong>Freqüència</strong> (<strong>Dies</strong>, <strong>Setmanes</strong>, <strong>Mesos</strong> o <strong>Anys</strong>) i <strong>Repeteix cada</strong>.",
+      "Sota <strong>Acaba</strong>, tria <strong>Sense data de fi</strong>, <strong>En una data de fi</strong> o <strong>Després d’un nombre d’ocurrències</strong>.",
+      "Revisa <strong>Properes ocurrències</strong> i desa.",
+      "Quan toqui un assentament, obre la programació i tria <strong>Registra l’assentament</strong>, després confirma la descripció i l’import. O tria <strong>Omet l’assentament</strong>."
+    ],
+    "after": [
+      "Per a programacions mensuals i anuals, <strong>Quan falta el dia</strong> ofereix <strong>Usa l’últim dia del mes</strong> o <strong>Omet aquell mes</strong>. El <strong>Fus horari</strong> comença com a UTC; escriu el teu, com ara Europe/London.",
+      "Pots triar <strong>Edita la programació</strong> per canviar les dates pendents, <strong>Pausa la programació</strong>, <strong>Reprèn la programació</strong> o <strong>Cancel·la la programació</strong>. En reprendre, tria <strong>Guarda les dates perdudes per revisar</strong> o <strong>Omet les dates anteriors</strong>. <strong>Historial d’ocurrències</strong> mostra què ha passat amb cada data."
+    ]
+  },
+  "receipts": {
+    "title": "Arxiva un justificant i registra la despesa",
+    "steps": [
+      "Obre <strong>Finances</strong> › <strong>Justificants</strong> i tria <strong>Afegeix un justificant</strong>.",
+      "Adjunta el <strong>Fitxer original</strong> amb <strong>Tria un fitxer</strong>: XML, PDF, JPEG o PNG, fins a 10 MiB. Al telèfon pots fer servir <strong>Fes una foto del justificant</strong>. Comprova que la data i el total es llegeixin bé.",
+      "Si vols, tria <strong>Llegeix els detalls del justificant</strong> per omplir el comerciant, la data, la divisa, el total i l’IVA imprès. Fa servir el model del teu equip, pot tenir càrrecs i no funciona amb XML. Comprova cada valor.",
+      "Escriu la <strong>Descripció</strong>, la <strong>Data</strong>, la <strong>Divisa</strong> i l’<strong>Import</strong> que mostra el justificant, més qualsevol <strong>Proveïdor desat</strong> i altres detalls, i desa. Si el fitxer ja està arxivat, tria <strong>Obre el justificant desat</strong>.",
+      "Obre el justificant desat i tria <strong>Registra la despesa</strong>. Selecciona un <strong>Compte</strong> en la divisa del justificant i la <strong>Data de pagament</strong>. La despesa es registra i el justificant passa a <strong>Registrat</strong>."
+    ],
+    "after": [
+      "Les pestanyes <strong>Pendent d’entrada</strong>, <strong>Registrat</strong>, <strong>Anul·lat</strong> i <strong>Totes les entrades</strong> filtren la llista. Selecciona el fitxer original per veure’l o descarregar-lo. <strong>Edita el justificant</strong> canvia un justificant que encara no està registrat.",
+      "Per desfer un justificant, treu qualsevol coincidència bancària, obre’l i tria <strong>Anul·la el justificant</strong>. Escriu un <strong>Motiu</strong> i una <strong>Data de correcció</strong> si ja s’havia registrat una despesa. L’original es queda a <strong>Historial del justificant</strong>. Anul·lar requereix un permís propi.",
+      "Un justificant adjunt a una factura de proveïdor es gestiona des de la factura. Vegeu <financeSuppliers>Proveïdors i factures</financeSuppliers>."
+    ]
+  },
+  "lines": {
+    "title": "Detalla un justificant per línies",
+    "steps": [
+      "Obre un justificant que encara no estigui registrat i ves a <strong>Línies de detall</strong>.",
+      "Tria <strong>Afegeix una línia de justificant</strong> o <strong>Edita les línies</strong>.",
+      "Per a cada línia, escriu la quantitat i el preu unitari, tria si el <strong>Preu del justificant</strong> és <strong>Sense IVA</strong> o <strong>Amb IVA inclòs</strong>, i posa el <strong>Tractament fiscal</strong> i el <strong>Tipus d’IVA (%)</strong>.",
+      "Desa. Les línies han de sumar l’import del justificant abans de poder registrar o vincular la despesa."
+    ]
+  },
+  "suggest": {
+    "title": "Tria la categoria de la despesa",
+    "steps": [
+      "Al justificant, ves a <strong>Categoria de la despesa</strong>.",
+      "Tria <strong>Suggereix categoria</strong> per preguntar al model del teu equip, i accepta el suggeriment després de comprovar-lo amb l’original. O tria <strong>Tria una categoria</strong> i després <strong>Desa la categoria</strong>."
+    ],
+    "after": [
+      "La categoria s’aplica a la despesa quan la registres o la vincules. Afegeix primer les categories a <strong>Admin</strong> › <strong>Configuració de finances</strong> › <strong>Categories i etiquetes</strong>. Si el fitxer no es pot llegir o no hi ha cap model disponible, tria tu la categoria."
+    ]
+  },
+  "matching": {
+    "title": "Vincula un justificant a una despesa que ja has registrat",
+    "steps": [
+      "Obre un justificant no registrat i tria <strong>Cerca una despesa existent</strong>. O obre una despesa de sortida a <strong>Transaccions</strong> i tria <strong>Cerca un justificant</strong>.",
+      "Selecciona el registre que coincideix i tria <strong>Vincular justificant</strong>. L’import i la divisa han de coincidir, i si tots dos indiquen un proveïdor ha de ser el mateix."
+    ],
+    "after": [
+      "Les línies del justificant han de sumar, i el període de caixa ha d’estar obert. Vincular no canvia cap saldo ni cap coincidència bancària, i l’original es queda al justificant.",
+      "Per desfer-ho, obre el justificant, tria <strong>Desvincula el justificant</strong> i escriu un <strong>Motiu</strong>. Per a un període tancat, primer reobre l’extracte a <strong>Conciliació bancària</strong>."
+    ]
+  },
+  "employee": {
+    "title": "Entrega un justificant de la teva pròpia despesa",
+    "text": [
+      "Qualsevol persona amb accés a <strong>La meva nòmina i despeses</strong> pot enviar un justificant a comptabilitat."
+    ],
+    "steps": [
+      "Obre <strong>Finances</strong> › <strong>La meva nòmina i despeses</strong> i, a <strong>Justificants</strong>, tria <strong>Afegeix un justificant</strong>.",
+      "Adjunta el fitxer i omple els detalls. Sota <strong>Qui ha pagat?</strong> tria <strong>Ho he pagat jo</strong> o <strong>L’empresa (targeta o compte)</strong>.",
+      "Tria <strong>Envia a comptabilitat</strong>. El justificant mostra <strong>Enviat a comptabilitat</strong>, i després <strong>Acceptat</strong> o <strong>Retornat per corregir</strong>.",
+      "Si es retorna, corregeix-lo i torna a triar <strong>Envia a comptabilitat</strong>. <strong>Enviaments anteriors</strong> mostra els detalls anteriors i el motiu. El fitxer original es queda adjunt."
+    ],
+    "after": [
+      "Si Finances no pot confirmar que el teu justificant s’ha desat, tria <strong>Comprova</strong> abans d’enviar-lo de nou.",
+      "Una persona de comptabilitat obre <strong>Finances</strong> › <strong>Justificants</strong> › <strong>Justificants per revisar</strong>, i després tria <strong>Accepta el justificant</strong> o <strong>Retorna per corregir</strong> i escriu <strong>Què cal corregir?</strong>. Un justificant acceptat apareix a <strong>Justificants</strong>; <strong>Obre el justificant</strong> l’obre.",
+      "Per a les nòmines, vegeu <financePayroll>Nòmina</financePayroll>."
+    ]
+  },
+  "lookup": {
+    "title": "Comprova si un desament no confirmat s’ha fet",
+    "steps": [
+      "Obre <strong>Finances</strong> › <strong>Final de mes</strong> i tria <strong>Cerca una operació de Finances</strong>.",
+      "Escriu la <strong>Clau de l’operació</strong>, o tria una de les claus llistades de desaments no confirmats.",
+      "Tria <strong>Cerca registres</strong>. Finances mostra quan es va registrar, amb <strong>Obre el registre</strong>, o indica que l’operació no està disponible."
+    ],
+    "after": [
+      "El botó només apareix si tens el permís de recuperació d’operacions de l’equip. També cal permís per veure el registre."
+    ]
+  },
+  "words": {
+    "title": "Què volen dir les paraules",
+    "terms": [
+      {
+        "term": "Conciliat",
+        "meaning": "L’apunt està vinculat a una línia d’un extracte bancari."
+      },
+      {
+        "term": "Sense conciliar",
+        "meaning": "L’apunt encara no està vinculat a cap línia d’extracte bancari."
+      },
+      {
+        "term": "Pendent d’entrada",
+        "meaning": "Un justificant arxivat sense cap despesa registrada ni vinculada."
+      },
+      {
+        "term": "Anul·lat",
+        "meaning": "Un justificant que es va cancel·lar. Es queda al registre."
+      },
+      {
+        "term": "Venciment",
+        "meaning": "Un apunt programat que espera que el registris o l’omets."
+      }
+    ]
+  },
+  "good": {
+    "title": "Per saber-ho",
+    "items": [
+      "Un administrador pot donar accés per separat per afegir i editar justificants, registrar despeses i anul·lar justificants.",
+      "Quan un programa o agent demana canviar el llibre de caixa, una persona ho aprova: vegeu <financeAgents>Xero, agents i aprovacions</financeAgents>.",
+      "Per comprovar els llibres amb el teu banc, vegeu <financeBank>Banc i conciliació</financeBank>."
+    ]
+  }
+}

@@ -63,6 +63,22 @@
         "<strong>Niekto iný zmenil riadok skôr.</strong> Bunka zobrazí najnovšiu hodnotu a správa povie, kto ju zmenil. <strong>Použiť moju</strong> vráti vašu hodnotu."
       ]
     },
+    "column": {
+      "title": "Nastavte stĺpec",
+      "steps": [
+        "Stlačte <strong>+</strong> na konci hlavičky, ak chcete pridať stĺpec. Ak ho chcete zmeniť, otvorte jeho ponuku a vyberte <strong>Upraviť stĺpec</strong>. <strong>Vložiť stĺpec vľavo</strong> a <strong>Vložiť stĺpec vpravo</strong> pridajú stĺpec vedľa neho.",
+        "Napíšte <strong>Názov</strong> a vyberte <strong>Typ</strong>.",
+        "Pri type Číslo alebo Celé číslo môžete zadať <strong>Jednotku</strong>, napríklad £ alebo kg, a pri type Číslo <strong>Desatinné miesta</strong>, od 0 do 10. Pri type Výber uveďte <strong>Možnosti</strong> pomocou <strong>Pridať možnosť</strong> a šípkami ich zoraďte.",
+        "V časti <strong>Čo obsahuje</strong> napíšte, čo má patriť do stĺpca.",
+        "Zapnite <strong>Nesmie byť prázdne</strong> alebo <strong>Bez duplicít</strong>, ak ich potrebujete.",
+        "Stlačte <strong>Pridať stĺpec</strong> alebo <strong>Uložiť</strong>."
+      ],
+      "after": [
+        "Ak vám v ceste stoja existujúce riadky, Nessie povie koľko a ponúkne <strong>Zobraziť tieto riadky</strong>. Zmena typu, ktorá by vyprázdnila hodnoty, to uvedie na tlačidle ešte pred stlačením. Možnosť, ktorú ešte používajú riadky, sa nedá odstrániť, kým tie riadky nezmeníte.",
+        "<strong>Pre agentov</strong> pri úprave stĺpca zobrazuje kľúč, ktorým ho agenti volajú.",
+        "<strong>Skryť</strong> v ponuke stĺpca ho vyberie z mriežky bez odstránenia; tlačidlo <strong>Stĺpce</strong> ho vráti späť."
+      ]
+    },
     "filter": {
       "title": "Filtrovanie, zoradenie a zhrnutie",
       "text": [
@@ -74,7 +90,9 @@
         "<strong>Stĺpce</strong> zobrazia a skryjú stĺpce.",
         "<strong>Zhrnúť</strong> zoskupí riadky podľa jedného až troch stĺpcov a pri každej skupine ukáže <strong>Počet riadkov</strong> a podľa potreby súčty, priemery, najnižšiu alebo najvyššiu hodnotu, alebo koľko rôznych hodnôt má stĺpec. Kliknutím na skupinu uvidíte jej riadky.",
         "<strong>Hľadať v tabuľke</strong> nájde riadky, v ktorých niektorý textový stĺpec obsahuje to, čo napíšete.",
-        "Riadok pod mriežkou môže zobraziť súčet pre každý stĺpec: <strong>Pridať súčet</strong>, potom zvoľte Vyplnené, Prázdne, Rôzne hodnoty, Súčet, Priemer, Najnižšia alebo Najvyššia. Počíta riadky, ktoré zobrazuje filter a hľadanie."
+        "Riadok pod mriežkou môže zobraziť súčet pre každý stĺpec: <strong>Pridať súčet</strong>, potom zvoľte Vyplnené, Prázdne, Rôzne hodnoty, Súčet, Priemer, Najnižšia alebo Najvyššia. Počíta riadky, ktoré zobrazuje filter a hľadanie.",
+        "<strong>Dátumy vo filtri.</strong> Stĺpec s dátumom môže byť aj <strong>tento týždeň</strong>, <strong>tento mesiac</strong>, <strong>minulý mesiac</strong> alebo <strong>za posledných… dní</strong>.",
+        "<strong>Dátumy v súhrne.</strong> Keď zoskupujete podľa stĺpca s dátumom, vyberte <strong>podľa dňa</strong>, <strong>podľa týždňa</strong>, <strong>podľa mesiaca</strong> alebo <strong>podľa roka</strong>. Začína sa podľa mesiaca."
       ]
     },
     "ask": {
@@ -88,6 +106,21 @@
       "after": [
         "Ak veta nie je tým, čo ste mysleli, stlačte <strong>Zmeniť</strong> a podmienky upravte kliknutím. <strong>Zostaviť ručne</strong> otvorí ten istý nástroj bez akýchkoľvek otázok. Otázka iba číta tabuľku, takže nikdy nezmení riadok.",
         "Nessie používa AI model vášho tímu, aby otázku preložil na dopyt. Modelu posiela stĺpce tejto tabuľky a vašich ostatných tabuliek, nikdy riadky."
+      ]
+    },
+    "askCode": {
+      "title": "Upravte otázku ako kód",
+      "text": [
+        "Editor kódu zapíše otázku celú. Dokáže vyjadriť podmienky, ktoré tvorca nedokáže nakresliť, napríklad skupinu v skupine."
+      ],
+      "steps": [
+        "V časti <strong>Položiť otázku</strong> stlačte tlačidlo ⋯ v hornej časti panela a vyberte <strong>Upraviť ako kód (pokročilé)</strong>.",
+        "Zmeňte text pod <strong>Ako kód</strong>. Stĺpce sa pomenúvajú kľúčmi, ktoré používajú agenti; zobrazia sa pod <strong>Pre agentov</strong>, keď upravujete stĺpec.",
+        "Stlačte <strong>Použiť</strong>. Ak je niečo zle, vety pod editorom povedia čo a kde a nič sa nezmení.",
+        "Stlačte <strong>Spustiť</strong>."
+      ],
+      "after": [
+        "Ak tvorca dokáže vašu otázku zobraziť, otvorí sa s ňou. Ak nie, otázka zostane ako kód a <strong>Spustiť</strong> ju použije tak, ako je napísaná. <strong>Zavrieť kód</strong> zatvorí editor a <strong>Zostaviť ručne</strong> otvorí tvorcu."
       ]
     },
     "views": {
@@ -111,6 +144,18 @@
         "Každý, kto vidí tabuľku, môže meniť aj jej riadky a stĺpce. História a vrátenie zmien sú poistka.",
         "Ak chcete zmeniť, kto môže vidieť tabuľku, otvorte jej ponuku <strong>Viac</strong>, zvoľte <strong>Nastavenia tabuľky</strong> a zmeňte <strong>Kto ju môže vidieť a meniť</strong>. Sprístupnenie tabuľky projektu celému tímu sa ponúkne len tomu, kto môže daný projekt meniť, a urobiť to môže len človek, nikdy agent.",
         "Tabuľka, ktorú niekto nemôže vidieť, sa v jeho zozname neobjaví. Tímy nikdy nevidia tabuľky iných tímov."
+      ]
+    },
+    "manage": {
+      "title": "Nájdite, premenujte, prepojte alebo odstráňte tabuľku",
+      "steps": [
+        "V <strong>Dokumenty</strong> otvorte <strong>Tabuľky</strong>, do poľa <strong>Nájsť tabuľku podľa názvu</strong> napíšte názov a potom tabuľku otvorte.",
+        "Ak ju chcete premenovať, stlačte jej názov hore, napíšte nový a stlačte Enter. Názov sa dá zmeniť aj v <strong>Viac</strong> → <strong>Nastavenia tabuľky</strong>.",
+        "Ak chcete niekoho na ňu poslať, vyberte <strong>Viac</strong> → <strong>Kopírovať odkaz</strong>. Na otvorenie tabuľky stále potrebuje prístup k nej.",
+        "Ak ju chcete odstrániť, vyberte <strong>Viac</strong> → <strong>Odstrániť tabuľku</strong> a potvrďte."
+      ],
+      "after": [
+        "Odstránenú tabuľku možno do 30 dní obnoviť v <strong>Nedávno odstránené</strong>."
       ]
     },
     "agents": {

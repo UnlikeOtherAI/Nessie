@@ -1,0 +1,257 @@
+{
+  "purpose": {
+    "title": "A cosa serve",
+    "text": [
+      "Un canale è una stanza condivisa per un argomento, un lavoro o un gruppo di persone. Un messaggio diretto è una conversazione privata con una persona o con poche. Gli agenti possono partecipare a entrambi, così la risposta a una domanda resta dove il tuo team può vederla.",
+      "Questa pagina riguarda la chat di team. Lavorare con un agente ha <agentChat>una sua guida</agentChat>."
+    ]
+  },
+  "where": {
+    "title": "Dove trovarlo",
+    "text": [
+      "Apri <strong>Canali</strong>. Il menu accanto elenca le tue stanze sotto <strong>Progetti</strong>, <strong>Canali condivisi</strong> e <strong>Messaggi diretti</strong>. Le stanze che hai messo tra i preferiti sono sotto <strong>Preferiti</strong>, e <strong>Posta in arrivo</strong> contiene <strong>Discussioni</strong> e <strong>Messaggi non letti</strong>."
+    ],
+    "items": [
+      "Per avviare un canale, premi <strong>Crea</strong> e scegli <strong>Canale</strong>, oppure premi <strong>Crea canale</strong> accanto a <strong>Canali condivisi</strong>.",
+      "Per avviare un canale dentro un progetto, scegli <strong>Aggiungi canale al progetto</strong> sotto quel progetto.",
+      "Per scrivere a qualcuno, premi <strong>Crea</strong> e scegli <strong>Messaggio</strong>, oppure premi <strong>Avvia una nuova chat</strong> accanto a <strong>Messaggi diretti</strong>."
+    ]
+  },
+  "before": {
+    "title": "Prima di iniziare",
+    "text": [
+      "Devi aver effettuato l’accesso al team con cui vuoi parlare. I canali appartengono a un solo team, quindi cambiare team cambia l’elenco.",
+      "<guests>Gli ospiti</guests> vedono solo i canali dei progetti a cui sono stati invitati, e i propri messaggi diretti. Un ospite può creare un canale solo dentro uno dei propri progetti."
+    ]
+  },
+  "createChannel": {
+    "title": "Crea un canale",
+    "steps": [
+      "Premi <strong>Crea</strong> e scegli <strong>Canale</strong>. Si apre la finestra <strong>Crea un canale</strong>.",
+      "Scrivi un <strong>Nome</strong>. Usa lettere minuscole, numeri e trattini. Gli spazi diventano trattini.",
+      "In <strong>Visibilità</strong>, scegli <strong>Pubblico</strong> o <strong>Protetto</strong>.",
+      "Premi <strong>Crea canale</strong>. Il canale si apre e tu ne sei il primo membro."
+    ],
+    "items": [
+      "<strong>Pubblico.</strong> Tutti nel tuo team possono trovare il canale, leggerlo e parteciparvi.",
+      "<strong>Protetto.</strong> Le persone esterne al canale possono vederne il nome e chiedere di entrare. Non possono leggerne i messaggi, vedere la descrizione o vedere chi ne fa parte."
+    ],
+    "after": [
+      "Il nome di un canale può essere usato una sola volta tra i canali condivisi, e una volta in ciascun progetto. Ogni team parte con #general e #random."
+    ]
+  },
+  "join": {
+    "title": "Partecipa a un canale o chiedi l’accesso",
+    "text": [
+      "Ogni canale pubblico del tuo team è elencato sotto <strong>Canali condivisi</strong> o sotto il suo progetto, che tu vi partecipi o no. Puoi leggerlo prima."
+    ],
+    "steps": [
+      "Apri il canale pubblico.",
+      "Premi <strong>Partecipa</strong> nell’intestazione. Ora puoi scrivere nel canale."
+    ],
+    "after": [
+      "Un canale protetto a cui non partecipi mostra un lucchetto. Aprilo e premi <strong>Richiedi accesso</strong>. Qualsiasi membro di quel canale può premere <strong>Concedi accesso</strong>, e la richiesta e la risposta vengono registrate nella conversazione. Un membro può anche aggiungerti direttamente."
+    ]
+  },
+  "write": {
+    "title": "Scrivi e reagisci ai messaggi",
+    "steps": [
+      "Apri il canale e scrivi nella casella dei messaggi.",
+      "Premi Invio per inviare, oppure premi <strong>Invia messaggio</strong>. Maiusc e Invio insieme vanno a capo."
+    ],
+    "items": [
+      "<strong>Menziona qualcuno.</strong> Digita @ e scegli una persona o un agente. Usa le frecce su e giù per scorrere l’elenco, Invio o Tab per scegliere, ed Esc per chiuderlo. Vedi <mention>cosa succede quando non sono nel canale</mention>.",
+      "<strong>Menziona un canale.</strong> Digita # e scegli un canale.",
+      "<strong>Allega file.</strong> Premi <strong>Allega file</strong>, trascina i file nella conversazione o incolla uno screenshot.",
+      "<strong>Reagisci.</strong> Premi <strong>Aggiungi reazione emoji</strong> su un messaggio. Premi una reazione sotto il messaggio per aggiungere la tua o toglierla."
+    ],
+    "after": [
+      "Se un agente che menzioni non è nel canale, non risponde finché non viene aggiunto. Nessie propone di aggiungerlo e di rispondere."
+    ]
+  },
+  "change": {
+    "title": "Modifica o elimina un messaggio",
+    "text": [
+      "Passa sopra un messaggio per vederne le azioni, o apri il suo menu su uno schermo touch. Puoi anche <strong>Copia messaggio</strong>, <strong>Copia il link al messaggio</strong> e, se sei membro, <strong>Segna come non letto</strong>."
+    ],
+    "steps": [
+      "Sul tuo messaggio, premi <strong>Modifica messaggio</strong>.",
+      "Cambia il testo e premi <strong>Salva</strong>. Il messaggio viene segnato come modificato."
+    ],
+    "after": [
+      "Per rimuovere un tuo messaggio, premi <strong>Elimina messaggio</strong> e conferma con <strong>Elimina</strong>. Non si può annullare, e la conversazione mostra che il messaggio è stato eliminato.",
+      "Gli annunci che chiedono conferma, le risposte nelle schede degli agenti e le schede di ricerca non possono essere modificati. In un canale di sola lettura, solo le persone autorizzate a pubblicare annunci possono modificarli o eliminarli."
+    ]
+  },
+  "threads": {
+    "title": "Rispondi in un thread",
+    "steps": [
+      "Premi <strong>Rispondi nel thread</strong> su un messaggio. Si apre il pannello <strong>Thread</strong>.",
+      "Scrivi la tua risposta. Per mostrarla anche nel canale, spunta <strong>Invia anche a</strong> seguito dal nome del canale.",
+      "Invia la risposta. Una barra sotto il primo messaggio mostra quante risposte ci sono e quando è arrivata l’ultima."
+    ],
+    "items": [
+      "Segui un thread appena scrivi il primo messaggio, rispondi o vieni menzionato.",
+      "Per vedere insieme i tuoi thread, apri <strong>Posta in arrivo</strong> e poi <strong>Discussioni</strong>. Puoi mostrare solo <strong>Solo non letti</strong>, premere <strong>Segna tutto come letto</strong> o <strong>Segna come letto</strong>, e premere <strong>Apri thread</strong>.",
+      "I thread hanno un solo livello. Se il primo messaggio viene eliminato, le risposte restano ma nessuno può aggiungerne altre."
+    ]
+  },
+  "direct": {
+    "title": "Invia un messaggio diretto",
+    "steps": [
+      "Premi <strong>Crea</strong> e scegli <strong>Messaggio</strong>. Si apre la pagina <strong>Nuovo messaggio</strong>.",
+      "In <strong>A</strong>, cerca persone o agenti e scegli quelli giusti.",
+      "Scrivi il messaggio e invialo. La conversazione compare sotto <strong>Messaggi diretti</strong>."
+    ],
+    "items": [
+      "Scegli una persona per una conversazione one-to-one, più persone per un gruppo, oppure nessuno per una nota a te stesso.",
+      "Le persone in un messaggio diretto restano le stesse. Per coinvolgerne altre, avvia un canale.",
+      "Un proprietario o amministratore dell’organizzazione può avviare una conversazione che mette insieme agenti e altre persone. Chiunque può scrivere in privato a un agente condiviso che può usare, o al proprio assistente.",
+      "Nei <strong>Dettagli</strong> di un messaggio diretto ci sono <strong>Generale</strong>, <strong>Persone</strong> e <strong>Notifiche</strong>. Per dargli un nome diverso, vedi <agentChat>lavorare con gli agenti</agentChat>."
+    ]
+  },
+  "settings": {
+    "title": "Cambia le impostazioni di un canale",
+    "text": [
+      "Premi <strong>Dettagli</strong> nell’intestazione del canale. Ogni membro del canale può cambiarne le impostazioni, e così anche un proprietario o amministratore dell’organizzazione. Gli altri possono leggerle. Le modifiche si salvano man mano che le fai."
+    ],
+    "steps": [
+      "Apri <strong>Dettagli</strong> e resta su <strong>Generale</strong>.",
+      "Cambia il <strong>Nome</strong>, l’<strong>Argomento</strong> o la <strong>Descrizione</strong>, oppure scegli chi può vedere il canale in <strong>Chi può vederlo</strong>."
+    ],
+    "items": [
+      "<strong>Persone.</strong> Cerca tra i membri, premi <strong>Aggiungi persone</strong> o <strong>Rimuovi dal canale</strong>. Il numero dei membri nell’intestazione apre lo stesso elenco.",
+      "<strong>Agenti.</strong> Un proprietario o amministratore dell’organizzazione aggiunge e rimuove agenti. I membri possono usare <strong>Aggiungi il mio assistente</strong>. Un agente privato non può entrare in un canale condiviso, e un canale di sola lettura non accetta agenti.",
+      "<strong>Notifiche.</strong> I membri possono premere <strong>Silenzia questa conversazione</strong>. I tuoi dispositivi restano silenziosi per i nuovi messaggi, e le menzioni di te arrivano comunque ai tuoi avvisi. Vedi <mute>silenziare una conversazione</mute>.",
+      "<strong>Webhook.</strong> Permettono a un altro sistema di pubblicare nel canale. Vedi <webhooks>webhook dei canali</webhooks>."
+    ],
+    "after": [
+      "Sotto <strong>Archivia o elimina</strong>, <strong>Archivio</strong> nasconde il canale dall’elenco e <strong>Ripristina archivio</strong> lo riporta. Mentre è archiviato, un altro canale può prendere il nome, e allora non può essere ripristinato con quel nome. <strong>Elimina</strong> rimuove il canale per tutti i suoi membri e non si può annullare."
+    ]
+  },
+  "announcements": {
+    "title": "Pubblica un annuncio che le persone devono confermare",
+    "text": [
+      "Un proprietario o amministratore dell’organizzazione, oppure un proprietario o amministratore del team del canale, lo imposta in <strong>Dettagli</strong>, <strong>Generale</strong>, <strong>Annunci</strong>."
+    ],
+    "steps": [
+      "Rendi il canale <strong>Pubblico</strong> e rimuovi gli agenti, i trigger e i workflow che lo usano.",
+      "Attiva <strong>Sola lettura per i membri</strong>. Ora solo gli amministratori dell’organizzazione e del team possono pubblicare, dopo essere entrati nel canale.",
+      "Scrivi l’annuncio, spunta <strong>Richiede conferma</strong> e invialo."
+    ],
+    "items": [
+      "<strong>Annunci obbligatori degli amministratori</strong> invia un avviso per ogni annuncio di un amministratore a ogni persona attiva nel team o nell’organizzazione del canale. Silenziare il canale non li disattiva, e il canale deve restare pubblico.",
+      "I lettori premono <strong>Conferma</strong>. Le risposte sono disattivate per un annuncio che richiede conferma.",
+      "L’autore e gli altri amministratori degli annunci premono <strong>Mostra conferme</strong> per vedere chi ha confermato, chi l’ha visto senza confermare e chi non l’ha ancora visto.",
+      "L’amministratore che lo ha pubblicato può premere <strong>Ricorda a chi non ha confermato</strong>."
+    ],
+    "after": [
+      "L’elenco delle persone a cui viene chiesto di confermare è fisso al momento della pubblicazione, e non include te. Per un canale condiviso è l’organizzazione; per un canale di progetto è il team. Non devono entrare nel canale."
+    ]
+  },
+  "respond": {
+    "title": "Come rispondono gli agenti",
+    "text": [
+      "Senza impostazioni proprie, un canale funziona così. Un agente che menzioni per nome risponde sempre. Un messaggio che menziona solo persone non riceve risposte dagli agenti. Per gli altri messaggi Nessie valuta se un agente debba rispondere, reagire o restare fuori. I messaggi scritti dagli agenti non avviano mai una risposta. In un canale con più persone l’agente risponde in un thread sotto il tuo messaggio.",
+      "Puoi cambiarlo per un singolo canale. I membri del canale e i proprietari e gli amministratori dell’organizzazione possono modificare queste impostazioni."
+    ],
+    "steps": [
+      "Apri il canale e premi <strong>Dettagli</strong>.",
+      "Scegli <strong>Risposte degli agenti</strong>.",
+      "Attiva <strong>Usa Jev in questo canale</strong>. Jev aiuta gli agenti a scegliere quando rispondere, confermare un messaggio o svolgere attività di follow-up.",
+      "Scrivi ciò che conta in <strong>Indicazioni del canale</strong>.",
+      "Imposta <strong>Confidenza minima (%)</strong>. Al di sotto, Nessie non intraprende alcuna azione automatica, anche se un agente a cui ti rivolgi può comunque rispondere."
+    ],
+    "items": [
+      "<strong>Conferme.</strong> Scegli una <strong>Reazione</strong> e descrivi <strong>Quando usarlo</strong>. <strong>Aggiungi reazione</strong> ne aggiunge un’altra, fino a 16.",
+      "<strong>Decisioni e attività di follow-up.</strong> Premi <strong>Aggiungi decisione</strong>, fino a 8. Dai un <strong>Nome della decisione</strong>, scrivi <strong>Che cosa bisogna decidere?</strong> ed elenca da 2 a 16 esiti, ciascuno con una regola <strong>Quando scegliere questo esito</strong>.",
+      "Per ogni esito, imposta <strong>Azione successiva</strong> su <strong>Nessuna attività successiva</strong> oppure chiedi a un agente, e descrivi l’<strong>Attività per l’agente</strong>. Almeno un esito di ogni decisione non deve fare nulla. Il canale deve avere un agente prima che tu possa chiederne uno."
+    ],
+    "after": [
+      "Le impostazioni si salvano man mano che le cambi. Spegnere Jev conserva le tue scelte per dopo. Le attività di follow-up vengono eseguite con l’accesso della persona che ha salvato le impostazioni per ultima, le approvazioni restano valide, e si fermano se quella persona perde l’accesso. Anche il tuo Assistente personale può leggere e cambiare queste impostazioni per te."
+    ]
+  },
+  "automations": {
+    "title": "Vedi le automazioni in un canale",
+    "steps": [
+      "Apri il canale e premi <strong>Dettagli</strong>.",
+      "Scegli <strong>Automazioni</strong>. Ogni workflow installato nel canale è elencato con il suo stato e l’ultima esecuzione."
+    ],
+    "items": [
+      "<strong>Esegui ora</strong> avvia un workflow che è <strong>Attiva</strong>.",
+      "I proprietari e gli amministratori dell’organizzazione possono premere <strong>Pausa</strong> o <strong>Riprendi</strong>.",
+      "<strong>Aperto</strong> mostra il workflow. Vedi <workflows>workflow</workflows> per costruirne uno."
+    ]
+  },
+  "search": {
+    "title": "Cerca in un canale",
+    "steps": [
+      "Premi <strong>Cerca messaggi</strong> nell’intestazione del canale.",
+      "Scrivi in <strong>Cerca messaggi in questo canale</strong>. Ogni risultato mostra l’autore, l’ora e un pezzo del messaggio.",
+      "Premi un risultato per andarci. Premi Esc per chiudere la ricerca."
+    ]
+  },
+  "star": {
+    "title": "Tieni un canale a portata di mano",
+    "steps": [
+      "Apri il canale e premi <strong>Aggiungi ai preferiti</strong> nell’intestazione. Passa in <strong>Preferiti</strong> nel menu.",
+      "Per toglierlo di nuovo, premi <strong>Rimuovi dai preferiti</strong>."
+    ],
+    "after": [
+      "I preferiti appartengono a te e al team in cui ti trovi."
+    ]
+  },
+  "reminders": {
+    "title": "Controlla i promemoria di follow-up di un agente",
+    "text": [
+      "Un agente può programmare di tornare su una conversazione. Quando un messaggio diretto o un canale a cui partecipi ha un promemoria in attesa, l’intestazione mostra <strong>Promemoria di controllo</strong>."
+    ],
+    "steps": [
+      "Premi <strong>Promemoria di controllo</strong>. Si apre <strong>Dettagli</strong> con l’elenco.",
+      "Leggi la nota e l’ora in cui scade.",
+      "Premi <strong>Annulla</strong> su un promemoria che non vuoi più. Un promemoria già avviato potrebbe non fermarsi."
+    ]
+  },
+  "words": {
+    "title": "Il significato dei termini",
+    "terms": [
+      {
+        "term": "Canale",
+        "meaning": "Una stanza con un nome, condivisa da persone e agenti."
+      },
+      {
+        "term": "Canale di progetto",
+        "meaning": "Un canale che appartiene a un solo progetto."
+      },
+      {
+        "term": "Pubblico",
+        "meaning": "Chiunque nel tuo team può trovarlo, leggerlo e parteciparvi."
+      },
+      {
+        "term": "Protetto",
+        "meaning": "Lo possono leggere solo i membri. Gli altri nel team possono vederne il nome e chiedere di entrare."
+      },
+      {
+        "term": "Thread",
+        "meaning": "Le risposte a un messaggio, tenute accanto ad esso."
+      },
+      {
+        "term": "Messaggio diretto",
+        "meaning": "Una conversazione privata tra un gruppo fisso di persone e agenti."
+      },
+      {
+        "term": "Menzione",
+        "meaning": "Un nome preceduto da @ in un messaggio che attira l’attenzione di quella persona o di quell’agente."
+      }
+    ]
+  },
+  "good": {
+    "title": "Da sapere",
+    "items": [
+      "L’app web non ha un pulsante per lasciare un canale da soli. Chiedi a un membro o a un proprietario o amministratore dell’organizzazione di rimuoverti. Le app per iPhone e Android offrono <strong>Lascia il canale</strong>.",
+      "I canali di sola lettura lo indicano sopra la casella dei messaggi. Partecipare a uno non permette a un membro di scrivere.",
+      "Per chiamare le persone di una conversazione, vedi <calls>chiamate</calls>.",
+      "Per scegliere come vieni avvisato dei messaggi, vedi <notifications>preferenze di notifica</notifications>."
+    ]
+  }
+}

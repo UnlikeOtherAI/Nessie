@@ -3,7 +3,6 @@
   "where": {
     "title": "Hol találja",
     "items": [
-      "Az átadási hivatkozás azt a beszélgetést nyitja meg, amelybe a kérés érkezett.",
       "Válaszd ki a csapatodat, majd nyisd meg az <strong>Adminisztráció</strong> → <strong>Ügynökök</strong> menüt. A <strong>Saját</strong> nézetben a privát ügynökeidet, a <strong>Megosztott</strong> nézetben a látható csapatszintű ügynököket, a <strong>Beépített</strong> nézetben pedig a Nessie részeként elérhető ügynököket találod.",
       "A lista tetején az <strong>Új ügynök</strong>, vagy a <strong>Létrehozás</strong> menü → <strong>Ügynök</strong> új ügynököt indít.",
       "A lap megnyitásához válassz egy ügynököt a listából. Ha felajánlja a <strong>Beszélgetés megnyitása</strong> lehetőséget, használd az ügynökkel való kommunikációhoz. Ugyanerről a képernyőről válts az <strong>Ügynökáruház</strong> nézetre, hogy megtaláld a csapatodhoz hozzáadható ügynököket.",
@@ -13,7 +12,7 @@
   "kinds": {
     "title": "Az ügynökök három típusa",
     "items": [
-      "<strong>Az Ön Személyi asszisztense.</strong> Mindenkinek van ilyen. A beszélgetése csak Önnek látható, és ott az Ön jogosultságaival dolgozik: az Ön dokumentumaival, fiókjaival, projektjeivel.",
+      "<strong>Az Ön Személyi asszisztense.</strong> Mindenkinek van egy. A beszélgetése csak Önnek látszik, és ott az Ön jogosultságával dolgozik: az Ön dokumentumaival, fiókjaival és projektjeivel. Lásd: <assistant>az Ön Személyi asszisztense</assistant>.",
       "<strong>Beépített ügynökök.</strong> A <strong>A Nessie biztosítja</strong> jelöléssel szerepelnek, és minden csapatban ugyanazok. Mindegyikkel van Önnek egy privát beszélgetése, ott az Ön jogosultságaival dolgozik, és csak akkor változnak, amikor a Nessie frissül.",
       "<strong>Saját ügynökei.</strong> Azok, amelyeket a csapata hoz létre. Egy privát ügynök a <strong>Sajátjaim</strong> alatt, egy megosztott pedig a <strong>Megosztott</strong> alatt jelenik meg."
     ],
@@ -57,7 +56,7 @@
     "note": "A beépített eszközök bekapcsolva indulnak, hacsak ki nem kapcsolja őket; a csatlakoztatott alkalmazások és a védett eszközök kikapcsolva indulnak."
   },
   "hire": {
-    "advertising": "Az ügynökök áruházában vegye fel a hirdetési ügynököt, és nyissa meg a beszélgetést. Kérdezze meg, mely ügyfelekhez fér hozzá a csapata az UnlikeOtherAI-bejelentkezésével. Válasszon ügyfelet, mielőtt egy kampányról kérdez. Módosítás jóváhagyása előtt ellenőrizze a fiókot, az összeget és a dátumokat. Ha az eredmény bizonytalan, újabb próbálkozás előtt kérje a kampány ellenőrzését. Közzététel előtt ellenőrizze a hirdetés tartalmát és a tényleges célzást. Az Amazonnál nézze meg a terméket és a licitet is. Az Amazon és a Microsoft esetén az időszakra szánt összeg helyi foglalás. A napi költés meghaladhatja az átlagot, a szolgáltató pedig nem igazolt teljes költési plafont. Kép vagy videó feltöltéséhez nyissa meg az ügyfél anyagait a jóváhagyott kérelemből. Kérje a csapat riasztásait és az auditnaplóban szereplő döntéseket. A jóváhagyási kérelemben hivatkozást talál a platform hivatalos költségkeret-szabályaira. Ha a kampány az ellenőrzés során megváltozik, kérje meg az ügynököt, hogy mutassa meg az aktuális változatot és tegyen új javaslatot. Kérje meg az ügynököt, hogy keressen országot vagy nyelvet a vázlathoz, módosítsa a kampány adatait vagy borítóképét, vagy frissítse egy adott nyelv és platform szövegét.",
+    "advertising": "Az <strong>Advertising Agent</strong> azoknak az ügyfeleknek a hirdetéseit kezeli, akik az AdGoes.live-on szerepelnek Önnél. Az Ön UnlikeOtherAI-bejelentkezésével olvassa az adatait, ezért nem kell neki token vagy szolgáltatói jelszó, és minden változtatás előtt kér jóváhagyást.",
     "title": "Nessie által biztosított ügynök felvétele",
     "intro": "A Nessie egy-egy feladatra készült ügynököket biztosít. Az első az <strong>Értékesítési vezető</strong>: munkát keres a vállalkozásnak, és segít megnyerni, a Nessie értékesítési módszerét követve. A felvételekor megosztott ügynökként csatlakozik a csapatához, és az Öné lesz. Az utasításait, modelljét és eszközeit ugyanúgy módosíthatja, mint egy saját készítésű ügynökét.",
     "steps": [
@@ -93,7 +92,31 @@
         "Mindegyiknek saját kapcsolója van az <strong>Első lépések</strong> alatt annak, aki megadhatja vagy visszavonhatja."
       ],
       "note": "Az Értékesítési vezető ezek közül semmit nem kér."
-    }
+    },
+    "advertisingSteps": [
+      "Nyissa meg az <strong>Admin</strong> → <strong>Agent Store</strong> részt. Az <strong>Advertising Agent</strong> kártyáján nyomja meg a <strong>Felvétel</strong> gombot, majd nyissa meg a beszélgetését.",
+      "Kérdezze meg, mely ügyfeleket éri el a csapata. Válasszon egyet, mielőtt hirdetésről kérdezne.",
+      "Kezdje egy kérdéssel vagy vázlattal, például az adott ügyfél hirdetéseivel és azok teljesítményével.",
+      "Amikor változtatást javasol, olvassa el a kártyát. Ellenőrizze az ügyfelet és a pontos változtatást. Ha a változtatás költést jelent, ellenőrizze a hirdetési fiókot, a napi keretet, a pénznemet és az időzónát.",
+      "Nyomja meg a <strong>Jóváhagyás</strong> gombot, ha engedélyezi az adott változtatást, vagy a <strong>Mégse</strong> gombot, ha elutasítja. Minden változtatáshoz külön jóváhagyás kell.",
+      "Ha az eredmény nem egyértelmű, vagy időtúllépés történik, kérje meg az ügynököt, hogy ellenőrizze a kampányt, mielőtt újra próbálkozik."
+    ],
+    "advertisingTermsIntro": "A jóváhagyási kártya ezeket mutatja:",
+    "advertisingTerms": [
+      "<strong>Ügyfél</strong> és <strong>Hirdetési fiók</strong>: kinek a hirdetéséről van szó, és melyik fiók fizet.",
+      "<strong>Napi keret</strong> és <strong>Élettartam-maximum</strong>: a napi összeg, és ahol a szolgáltató megadja, a legtöbb, amit elkölthet.",
+      "<strong>Időzóna</strong>, <strong>Kezdés</strong>, <strong>Vége</strong> vagy <strong>Megjelenési dátumok (beleértve)</strong>: mikor fut, a hirdetési fiók ütemezési időzónájában. A <strong>Vége (kizárva)</strong> azt jelenti, hogy a megjelenítés abban a pillanatban leáll.",
+      "<strong>Helyi foglalás</strong>: amit a Nessie a teljes ütemezésre tart fenn ott, ahol a szolgáltató átlagos napi keretet ad meg, ahogy az Amazon és a Microsoft is. Ez nem élettartam-korlát, és a napi költés meghaladhatja az átlagot.",
+      "<strong>Átnézendő kreatív</strong> és <strong>Érvényes célzás</strong>: a mentett hirdetés és közönség, amelyet a szüneteltetett hirdetés közzététele előtt ellenőriz. Amazon esetén a termékoldalt és a licitet is ellenőrizze.",
+      "<strong>Szolgáltatói költségkeret-feltételek</strong>: a szolgáltató saját szabályai, a hivatalos költségkeret-szabályzatra mutató hivatkozással."
+    ],
+    "advertisingNotes": [
+      "Kép vagy videó feltöltéséhez a jóváhagyott kérésnél használja az <strong>Ügyfél eszközeinek megnyitása</strong> gombot. Hirdetési fiók csatlakoztatásához a kártyáján használja a <strong>Tovább a szolgáltatóhoz</strong> gombot.",
+      "Csapata riasztásait és az auditált döntéseket ügyfél kiválasztása nélkül is kérheti. Riasztást nyugtázni a kártyán történő jóváhagyással lehet.",
+      "Ha a kampány az átnézés közben megváltozik, kérje meg az ügynököt, hogy mutassa meg az aktuális változatot, és javasolja újra a változtatást.",
+      "Megkeresheti a vázlat országait és nyelveit, szerkesztheti a kampány részleteit vagy a borítóképet, és frissítheti a mentett szöveget egy nyelvhez és platformhoz.",
+      "Az egyes műveletek be- és kikapcsolásához nyissa meg a felvett ügynök <strong>Speciális</strong> → <strong>Hozzáférés</strong> → <strong>Eszközök és alkalmazások</strong> részét, és használja az <strong>AdGoes.live</strong> szakaszt."
+    ]
   },
   "store": {
     "title": "Keress és ossz meg példányokat az Ügynökáruházban",
@@ -131,7 +154,7 @@
       "<strong>Teendők</strong> — újrahasználható ellenőrzőlisták, amelyeken végigmegy, ha a teendők be vannak kapcsolva.",
       "<strong>Al-ügynökök</strong> — azok az ügynökök, akiknek munkát adhat át.",
       "<strong>Triggerek</strong> — minden, ami felébreszti: ütemezések, események, webhookok és kézi indítások. Lásd: <automations>triggerek és automatizálás</automations>.",
-      "<strong>Speciális</strong> — ritkán megnyitott dolgok: a <strong>Dokumentumok</strong>, az <strong>Emlékek</strong>, a <strong>Hozzáférés</strong> (mit használhat és ki használhatja) és az <strong>Aktivitás</strong> (beszélgetések és sikertelen futtatások), majd a teendők kapcsolója és az ügynök törlése."
+      "<strong>Speciális</strong>: ritkán megnyitott rész, amely a <strong>Dokumentumokat</strong>, az <strong>Emlékeket</strong>, a <strong>Hozzáférést</strong> (mire használhatja és ki használhatja) és a <strong>Tevékenységet</strong> (<strong>Beszélgetések</strong>, <strong>Sikertelen feladatok</strong> és <strong>Az általa indított segédek</strong>) tartalmazza, majd a teendőlista kapcsolója és az ügynök törlése."
     ],
     "header": "Az oldal tetején a <strong>Beszélgetés megnyitása</strong> elérhető azoknál az ügynököknél, akikkel közvetlenül beszélhetsz. Ha meg tudsz nézni egy megosztott ügynököt, de nem szerkesztheted, a <strong>Saját másolat létrehozása</strong> lehetőséggel készíthetsz saját példányt. A név alatt, minden lapon láthatod, mit csinál az ügynök, és ki kezeli. Munka közben megjelenik a <strong>Leállítás</strong> gomb.",
     "figureAlt": "Egy ügynök oldala a Névjegy lapon, a lapok sorával a Névjegytől a Speciálisig",
@@ -167,7 +190,7 @@
     "items": [
       "Az <strong>Utasítások</strong>, a <strong>Névjegy</strong> lapon, adják minden futtatás kiindulópontját. Írja le, mire való az ügynök, hogyan dolgozzon, és mikor kérdezzen rá. Ezek az ügynök <code>AGENTS.md</code> dokumentumaként mentődnek. A beszélgetésekből megismert preferenciák az ügynök memóriájában maradnak. Az ügynök állandó utasításait itt szerkesztheti.",
       "Az utasítások olyan hosszúak lehetnek, amilyet a munka megkíván: az ügynök mindig teljes egészében elolvassa őket. Ha hosszúak, a <strong>Névjegy</strong> jelzi ezt, mert a rövidebb utasítások több helyet hagynak magának a munkának.",
-      "Az utasítások alatti <strong>További beállítások</strong> tartalmazza a <strong>Hang és modor</strong> részt: ebből derül ki, hogyan beszél az ügynök az emberekkel (válasszon stílust, például a <strong>Tömör és egyenes</strong> lehetőséget, majd szerkessze a szöveget), és milyen hangon beszél hívásban. A munkastílusa a <code>personality.md</code> fájlban van.",
+      "Az utasítások alatti <strong>További beállítások</strong> tartalmazza a <strong>Hang és stílus</strong> részt: a <strong>Hogyan beszél az ügynök Önnel</strong> alatt válasszon stílust, például a <strong>Tömör és egyenes</strong> stílust, majd szerkessze a szöveget. Munkastílusa a <code>personality.md</code> fájlban van. A hívásokon használt hangot a <strong>Modell</strong> alatt állíthatja be.",
       "A <strong>Speciális</strong> → <strong>Dokumentumok</strong> az ügynök saját dokumentumtere. Ide tegye a referenciaanyagokat, és munka közben ezeket olvassa. Egy dokumentum szűkebb körben is megosztható, mint maga az ügynök.",
       "Ha az <strong>Információk</strong> alatt a <strong>Kötelező utasítások visszaállítása</strong> jelenik meg, valaki archivált egy fájlt, amelyre az ügynöknek szüksége van. Az ügynök kezelője a <strong>Kötelező fájl visszaállítása</strong> lehetőséggel állíthatja vissza a mentett előzményekkel együtt.",
       "Ha az <strong>Információk</strong> lapon újabb piszkozat jelenik meg, nézze át a <strong>Piszkozat megnyitása</strong> gombbal. Válassza a <strong>Piszkozat használata (v…)</strong> vagy a <strong>Jelenlegi verzió megtartása</strong> lehetőséget, majd erősítse meg a választását. Mindkét verzió megmarad az előzményekben. A verzió kiválasztásához jogosultság kell az ügynök szerkesztéséhez és a fájl összes verziójának olvasásához.",
@@ -215,7 +238,7 @@
   },
   "phone": {
     "title": "Hangja telefonon",
-    "text": "<strong>Névjegy</strong> → <strong>Modell</strong> → <strong>További beállítások</strong> → <strong>Telefonos hang</strong> menüpontban választható ki az a modell és hang, amelyen az ügynök telefonhívás közben beszél. A csapat telefonszámait magukat a Clients-ben kell beállítani; lásd: <crm>telefonszámok és ügyfélcsatornák</crm>. Vendéggel folytatott híváskor az ügynök a privát utasításai használata nélkül üdvözli a hívót."
+    "text": "A <strong>Névjegy</strong> → <strong>Modell</strong> → <strong>További beállítások</strong> → <strong>Telefonos hang</strong> azt határozza meg, milyen modellel és hanggal beszél az ügynök telefonhíváson. Ez különbözik a <strong>Hang</strong> beállítástól, amely szintén a <strong>További beállítások</strong> alatt van, és az alkalmazásból indított hívások hangja. A csapat telefonszámait magukat a Clients részben állítják be; lásd: <crm>telefonszámok és ügyfélcsatornák</crm>. Vendéghívásoknál az ügynök a privát utasításai nélkül köszönti a hívót."
   },
   "model": {
     "title": "Válassza ki a modelljét",
@@ -223,11 +246,11 @@
       "Nyissa meg az ügynök <strong>Névjegy</strong> lapját, és lépjen a <strong>Modell</strong> részre.",
       "A <strong>Mennyire legyen képes?</strong> alatt válasszon szintet, az <strong>Alacsony</strong> és az <strong>Ultra</strong> között. Mindegyik megmutatja a modellt, amelyen fut, és nagyjából azt, hány választ vagy hosszabb feladatot vásárol egy adott mennyiségű kredit; a magasabb szint ugyanannyi munkáért többet kerül. Az a szint, amelyet nem választhat, szürke, és megmondja, miért; lásd: <levelAccess>Ki választhat szintet</levelAccess>.",
       "A <strong>Gondolkodás</strong> alatt hagyja a <strong>Standard</strong> beállítást, vagy válassza a <strong>Gyors</strong> lehetőséget a gyorsabb válaszokhoz, illetve a <strong>Mély</strong> lehetőséget az alaposabbakhoz; lásd: <thinking>Gondolkodás</thinking>.",
-      "Nyissa meg a <strong>További beállítások</strong> részt, ha az ügynököt saját modelljei valamelyikén szeretné futtatni, az <strong>Erőfeszítést</strong> (mennyire gondolkodjon keményen a modell) a saját modelljén állítani, és a <strong>Munkakontextust</strong>, amely hosszú feladatoknál azt is eldöntheti, mit tartson szem előtt az ügynök."
+      "A <strong>További beállítások</strong> alatt állítsa be a <strong>Munkakörnyezet</strong> értékét és a hívás <strong>Hang</strong> beállítását. Saját modell esetén itt megjelenik a <strong>Gondolkodás</strong> is, amely megadja, mennyire gondolkodjon keményen a modell."
     ],
     "notes": [
       "Szintet választ, soha nem modellt név szerint. Azok, akik a Nessie-t üzemeltetik, választják ki az egyes szintek mögötti modellt és azt, mennyire gondolkodik keményen. Ha ezt megváltoztatják, az ügynöke az új modellt a következő futtatásától használja.",
-      "Claude a következtetési ráfordítás legalacsonyabb beállításánál is gondolkodhat.",
+      "Saját modell esetén a <strong>Ki</strong> csak ott kapcsolja ki a gondolkodást, ahol a modell engedi. Egyes modellek a legalacsonyabb beállításukon még gondolkodnak egy kicsit.",
       "A szintek mögötti modell attól is függhet, hol engedélyezi a szervezete a modelljei futtatását; lásd: <residency>Hol futnak a modellek</residency>. Ha csapata egy régióban fut, a szint alatti sor ezt jelzi, például: „Az Európai Unióban dolgozzák fel.“",
       "Ha egy ügynököt már meglévő MI-előfizetésén szeretne futtatni, csatlakoztassa a <strong>Csatlakoztatott fiókok</strong> menüpontban. Egy ügynök saját számítógépen futó modellen is futhat; lásd: <localModels>MI-modellek a saját számítógépeken</localModels>.",
       "Ha nincs beállítva modell arra a helyre, ahol a csapat modelljei futhatnak, a modellmező ezt jelzi, és megnevezi a helyet. Válasszon egyet a saját modelljei közül, vagy kérje meg a tulajdonost vagy adminisztrátort, hogy válasszon másik helyet.",
@@ -246,7 +269,7 @@
         "Azok, akik a Nessie-t üzemeltetik, döntik el, mit jelent a Standard és a Mély az egyes szinteken. Az Ön választása megtartja jelentését, ha az ügynököt másik szintre helyezi át.",
         "Ha egy szint már nem kínálja az ügynök választását, az ügynök a Standardot használja, a modellmezője pedig ezt jelzi.",
         "A Gyors vagy Mély a szint mellett jelenik meg az ügynök <strong>Névjegy</strong> lapján és a csatorna ügynök-panelén, például: <strong>Magas · Mély gondolkodás</strong>. A Standard nem tesz hozzá semmit.",
-        "Saját modellen nincs Gondolkodás-vezérlő: a <strong>További beállítások</strong> az <strong>Erőfeszítés</strong> beállítást a szolgáltató saját skáláján tartja meg."
+        "Saját modell esetén a szint <strong>Gondolkodás</strong> választásai helyettesítve vannak: a <strong>További beállítások</strong> alatt a <strong>Gondolkodás</strong> a szolgáltató saját skáláján jelenik meg, a <strong>Ki</strong> értéktől az <strong>Ultra</strong>-ig."
       ]
     },
     "residency": {
@@ -321,6 +344,22 @@
         "Csak a számítógép tulajdonosa választhatja ki saját ügynökeihez.",
         "A program maga sosem futtat eszközöket. Javasolja őket, és a Nessie az ügynök saját jogosultságaival futtatja le, mint bármely más modell esetében.",
         "Nem kérjük Öntől a kontextusablakot: a program maga kezeli a sajátját."
+      ]
+    },
+    "workingContext": {
+      "title": "Munkakörnyezet",
+      "text": [
+        "A <strong>Modell</strong> → <strong>További beállítások</strong> alatt a <strong>Munkakörnyezet</strong> azt határozza meg, hogyan kezeli az ügynök a feladat közben szem előtt tartandó információkat. Nem korlátozza, mennyit költhet egy feladat."
+      ],
+      "terms": [
+        {
+          "term": "Alapértelmezett",
+          "meaning": "A szokásos mód. Minden ügynök ebben indul."
+        },
+        {
+          "term": "Ügynök kezeli",
+          "meaning": "Az ügynök dönti el, mit tart meg, mit rövidít le és mit kér le újra a munka közben. Ez hosszú feladatoknál segíthet. A költség és a minőség a modelltől függ."
+        }
       ]
     }
   },
@@ -397,7 +436,7 @@
       "<strong>Privát</strong> / <strong>Megosztott</strong> — ki láthatja és használhatja az ügynököt.",
       "<strong>Az Ön tulajdonában</strong> / <strong>Csapat tulajdona</strong> — ki módosíthatja.",
       "<strong>Segítő</strong> — egy ideiglenes ügynök, amelyet egy másik ügynök indított a munkája egy részére.",
-      "<strong>Figyelmet igényel</strong> — a Névjegy lapon: valami megakadályozza, hogy az ügynök a rendeltetésszerűen dolgozzon, például egy már nem kínált modell vagy egy leállt trigger. Hivatkozik a javításra."
+      "<strong>Figyelmet igényel</strong>: a Névjegy fülön olyasmi áll, ami megakadályozza, hogy az ügynök rendesen működjön, például olyan modell, amelyet már nem kínálnak, vagy olyan trigger, amely leállt. A javításhoz vezető linket ad; lásd: <attention>A Figyelmet igényel jelzés javítása</attention>."
     ]
   },
   "good": {
@@ -408,6 +447,177 @@
       "Minden e-mailt, amelyet egy ügynök ír, addig egy személy <strong>Küldés</strong> gombjának megnyomására vár.",
       "Az ügynökökkel való beszélgetéshez, a munkájuk irányításához és az általuk feltett kérdések megválaszolásához lásd: <conversations>munka egy ügynökkel</conversations>.",
       "Egy csatlakoztatott alkalmazás, például a ChatGPT vagy a Claude, módosíthat helyetted egy ügynököt, miután engedélyezted az <strong>Ügynökök létrehozása és módosítása</strong> jogosultságot; lásd: <connectAgents>Ügynök módosítása csatlakoztatott alkalmazásból</connectAgents>."
+    ]
+  },
+  "clientsChannels": {
+    "title": "Figyelje a Clients csatornáit",
+    "text": [
+      "Az ügynök <strong>Speciális</strong> → <strong>Hozzáférés</strong> oldalán a <strong>Clients csatornák</strong> felsorolja az összes ügyfélcsatornát, amelyen dolgozik. Nyomjon egy csatornára, hogy megnyissa az oldalát, ahol a szerepét és utasításait módosíthatja."
+    ],
+    "items": [
+      "<strong>Ez a csatorna le van választva.</strong> Nyomja meg a <strong>Csatorna megnyitása</strong> gombot, és csatlakoztassa újra.",
+      "<strong>Ez a csatorna jelenleg csak olvasni tud üzeneteket.</strong> Az ügynök ide nem küldhet válaszokat, amíg ezt nem javítják a csatorna oldalán.",
+      "<strong>Az ügynök hozzáférését ezen a csatornán meg kell újítani.</strong> Nyomja meg a <strong>Csatorna megnyitása</strong> gombot, és újítsa meg a szerepét.",
+      "A weboldali csevegés sora azt is megmutatja, mely mappákból válaszol, mi az automatikus válasz ma, és szünetel-e.",
+      "Ha az ügynököt egy másik csatornára szeretné tenni, nyomja meg a <strong>Hozzáadás egy másik csatornához</strong> gombot."
+    ]
+  },
+  "memberChats": {
+    "title": "Hagyja, hogy a csapat egyesével csevegjen egy megosztott ügynökkel",
+    "text": [
+      "A tag általában csatornában találkozik a megosztott ügynökkel. Szervezettulajdonos vagy rendszergazda minden csapattagnak privát csevegést is adhat vele."
+    ],
+    "steps": [
+      "Nyissa meg az ügynök <strong>Speciális</strong> fülét, válassza a <strong>Hozzáférés</strong> részt, és keresse meg a <strong>Ki használhatja</strong> mezőt.",
+      "Kapcsolja be a <strong>Csapattagok egyesével cseveghetnek vele</strong> kapcsolót."
+    ],
+    "after": [
+      "Mindenki a saját csevegését kapja, és az ügynök ott azzal dolgozik, amit az adott személy láthat. A csapat többi tagja nem látja ezt a csevegést.",
+      "A kapcsoló a csapata által készített megosztott ügynökhöz tartozik. Beépített ügynököknél és alügynököknél nem érhető el. Ha az ügynököt több személlyel közös csevegésbe teszi, ahhoz továbbra is szervezettulajdonos vagy rendszergazda kell.",
+      "Amíg ki van kapcsolva, ilyen csevegést csak az ügynök tulajdonosa és a szervezet tulajdonosai és rendszergazdái indíthatnak. Felügyelt tag továbbra is csak azokat az ügynököket használhatja, amelyeket az adminisztrátorai engedélyeznek."
+    ]
+  },
+  "needsAttention": {
+    "title": "A Figyelmet igényel jelzés javítása",
+    "text": [
+      "A <strong>Névjegy</strong> fülön <strong>Figyelmet igényel</strong> lista jelenik meg, ha valami megakadályozza, hogy az ügynök rendesen működjön. Minden sor linket ad a javítás helyére."
+    ],
+    "terms": [
+      {
+        "term": "A modelljét már nem lehet használni, ezért nem tud új munkát indítani.",
+        "meaning": "Nyomja meg a <strong>Másik modell választása</strong> gombot, és válasszon szintet vagy modellt a <strong>Modell</strong> alatt."
+      },
+      {
+        "term": "Az e-mail-címe fel van függesztve",
+        "meaning": "Utána következik az ok, ha van. Nyomja meg az <strong>E-mail beállításainak megnyitása</strong> gombot."
+      },
+      {
+        "term": "Egy trigger leállt.",
+        "meaning": "Ezt a szervezet tulajdonosai és rendszergazdái látják, több esetén darabszámmal. Nyomja meg a <strong>Triggerek megnyitása</strong> gombot, javítsa ki az okot, majd lásd: <automations>triggerek és automatizálás</automations>."
+      },
+      {
+        "term": "Egy önállóan indított feladata meghiúsult.",
+        "meaning": "Nyomja meg a <strong>Lássa, mi romlott el</strong> gombot. Megnyílik a <strong>Tevékenység</strong>, amely megmondja az okát."
+      }
+    ],
+    "after": [
+      "Ha az ügynök egyik látható csatornában sincs, ez a <strong>Hol dolgozik</strong> alatt jelenik meg. Adja hozzá a csatornából."
+    ]
+  },
+  "memoryService": {
+    "title": "Csatlakoztassa a memóriaszolgáltatást, és ellenőrizze",
+    "text": [
+      "A megtanult emlékeket külön memóriaszolgáltatás tárolja, amelyet az Ön Nessie-üzemeltetője csatlakoztat. Az alkalmazásban Önnek nincs mit beállítania, és az <strong>Emlékek</strong> oldal nem mutatja, hogy a szolgáltatás csatlakoztatva van-e."
+    ],
+    "steps": [
+      "Nyissa meg az <strong>Apps</strong> részt, válassza a <strong>Verified by Nessie</strong> lehetőséget, és jelölje ki a <strong>Memória</strong> elemet.",
+      "A <strong>Kapcsolat</strong> alatt nyomja meg a <strong>Kapcsolat ellenőrzése</strong> gombot. A Nessie Ön nevében egy olvasást és egy mentést kísérel meg, és nem ír emléket.",
+      "Olvassa el az eredményt az <strong>Emlékek olvasása</strong> és az <strong>Emlékek mentése</strong> sorban."
+    ],
+    "terms": [
+      {
+        "term": "Működik",
+        "meaning": "Ez a rész csatlakoztatva van."
+      },
+      {
+        "term": "Ezen a Nessie-n nincs beállítva",
+        "meaning": "Az üzemeltetők nem csatlakoztattak memóriaszolgáltatást."
+      },
+      {
+        "term": "Ebben a csapatban az Ön UnlikeOtherAI-bejelentkezése szükséges",
+        "meaning": "Jelentkezzen be az UnlikeOtherAI-val ebben a csapatban, majd ellenőrizze újra."
+      },
+      {
+        "term": "Nincs párosítva ezzel a Nessie-val: a memóriaszolgáltatás ki van kapcsolva, vagy más titkot tárol",
+        "meaning": "Kérdezze meg azokat, akik a Nessie-t üzemeltetik."
+      },
+      {
+        "term": "A memóriaszolgáltatás elutasította",
+        "meaning": "Kérdezze meg azokat, akik a Nessie-t üzemeltetik."
+      },
+      {
+        "term": "A memóriaszolgáltatás nem válaszolt; próbálja újra hamarosan",
+        "meaning": "Várjon egy kicsit, és ellenőrizze újra."
+      }
+    ]
+  },
+  "agentMail": {
+    "title": "Olvassa egy ügynök leveleit",
+    "text": [
+      "Nyissa meg az ügynök <strong>Speciális</strong> → <strong>Hozzáférés</strong> → <strong>E-mail</strong> részét, és nyomja meg a <strong>Postafiók megnyitása</strong> gombot. A leveleket itt olvashatja, de írni nem tud. A cím a tetején van."
+    ],
+    "items": [
+      "A <strong>Beérkezett</strong>, az <strong>Elküldve</strong>, a <strong>Karantén</strong> és a <strong>Spam</strong> különböző leveleket mutat.",
+      "A <strong>Beérkezett</strong> és az <strong>Elküldve</strong> mappában használja a <strong>Levelek keresése</strong> mezőt, majd nyomja meg a <strong>Keresés</strong> gombot. Nyomjon egy találatra, hogy megnyissa a beszélgetést az adott levélnél.",
+      "Ha Ön kezeli az ügynököt, minden kapott levélnél gombok állnak rendelkezésre: a beérkezettben a <strong>Megjelölés spamként</strong> vagy a <strong>Feladó letiltása</strong>, a karanténban az <strong>Átengedés a Beérkezettbe</strong>, a <strong>Megjelölés spamként</strong> vagy a <strong>Feladó letiltása</strong>, a spamben pedig a <strong>Visszaállítás a Beérkezettbe</strong> vagy a <strong>Feladó letiltása</strong>. Egy levél visszaállítása a feladónak is engedélyezi a küldést.",
+      "A <strong>Spam</strong> vagy a <strong>Karantén</strong> mappában lévő levél hét nappal azután törlődik, hogy oda került. A visszatartott levélnél látszik a dátum.",
+      "Ha az oldal azt írja, hogy nem olvashatja az ügynök e-mailjeit, nyomja meg az <strong>Hozzáférés megnyitása</strong> gombot."
+    ]
+  },
+  "agentMailReasons": {
+    "title": "Miért lett visszatartva egy levél",
+    "items": [
+      "<strong>A levelezési szolgáltató rosszindulatú programot talált ebben az üzenetben.</strong>",
+      "<strong>A feladó domainje nem erősítette meg, hogy ő küldte ezt.</strong>",
+      "<strong>A levelezési szolgáltató spamnek jelölte ezt.</strong>",
+      "<strong>Valaki spamnek jelölte ezt.</strong>",
+      "<strong>A feladó nincs benne ebben a csapatban vagy az engedélyezett listán.</strong>",
+      "<strong>A feladó címét nem lehetett ellenőrizni.</strong>",
+      "<strong>A feladó le van tiltva.</strong>",
+      "<strong>Túl sok üzenet érkezett az elmúlt órában.</strong>",
+      "<strong>A Jev olyan szöveget talált, amely az ügynök irányítását vagy átvételét célozza.</strong>",
+      "<strong>Túl hosszú ahhoz, hogy a Jev ellenőrizze. Csak akkor engedje át, ha megbízik benne.</strong>"
+    ]
+  },
+  "todos": {
+    "title": "Dolgozzon végig egy ügynök teendőin",
+    "text": [
+      "A teendő egy ellenőrzőlista, amelyen az ügynök lépésenként dolgozik végig. A sablon olyan ellenőrzőlista, amelyet megőriz, és újra meg újra elindít.",
+      "Nyissa meg az ügynök <strong>Teendők</strong> fülét. Ha a teendők ki vannak kapcsolva, a fülön a <strong>Teendők engedélyezése ehhez az ügynökhöz</strong> kapcsoló látszik. A <strong>Speciális</strong> fülön is megtalálható. Ezt csak szervezettulajdonos vagy rendszergazda kapcsolhatja be vagy ki."
+    ],
+    "steps": [
+      "Nyomja meg a <strong>Új teendő</strong> gombot. Ha sablont szeretne készíteni, kapcsolja be a <strong>Mentés sablonként</strong> kapcsolót.",
+      "Ahol a <strong>Láthatóságát</strong> beállíthatja, válassza a <strong>Csak Ön</strong> vagy a <strong>Megosztva a csapattal</strong> lehetőséget.",
+      "Adjon címet, sablon esetén pedig nevet és leírást.",
+      "A <strong>Lépések sorrendben</strong> részben minden lépésnek adjon <strong>Címet</strong> és <strong>Utasításait</strong>. További lépéshez használja a <strong>Lépés hozzáadása</strong> gombot, a sorrend megváltoztatásához pedig a nyilakat.",
+      "Nyomja meg a <strong>Teendő létrehozása</strong> vagy a <strong>Sablon létrehozása</strong> gombot. A lista megjeleníti a teendőt az állapotával és a haladásával."
+    ],
+    "after": [
+      "Mindenki, aki láthatja az ügynököt, olvashatja a megosztott teendő lépéseit, ezért jelszavakat és kulcsokat ne írjon bele."
+    ]
+  },
+  "todoRun": {
+    "title": "Futtasson egy teendőt, és kövesse",
+    "steps": [
+      "Nyomjon egy teendőre a listában, hogy megnyissa.",
+      "Válassza a <strong>Futtatás csatornája</strong> mezőt, és nyomja meg a <strong>Futtatás most</strong> gombot. Az ügynöknek abban a csatornában kell lennie; a privát teendő csak az Ön saját beszélgetésében fut.",
+      "Figyelje a lépéseket. Mindegyik <strong>Függőben</strong>, <strong>Folyamatban</strong>, <strong>Befejezve</strong>, <strong>Sikertelen</strong> vagy <strong>Kihagyva</strong> lehet. A lépés állapotát Ön is beállíthatja, ha Ön hozta létre a teendőt, Ön az ügynök tulajdonosa, vagy szervezettulajdonos vagy rendszergazda.",
+      "Nyomja meg a <strong>Szál megnyitása</strong> gombot a beszélgetés olvasásához, vagy a <strong>Teendő megszakítása</strong> gombot a leállításhoz."
+    ],
+    "after": [
+      "A teendő <strong>Nyitott</strong>, <strong>Folyamatban</strong>, <strong>Befejezve</strong> vagy <strong>Visszavonva</strong> lehet. A nyitott teendőn a <strong>Sablon készítése</strong> gomb a lépéseit a következő alkalomra menti."
+    ]
+  },
+  "todoTemplates": {
+    "title": "Használjon és ismételjen meg egy sablont",
+    "items": [
+      "A <strong>Teendő létrehozása sablonból</strong> egy friss teendőt indít egy <strong>Aktív</strong> sablonból. A sablon lehet <strong>Piszkozat</strong> vagy <strong>Archivált</strong> is.",
+      "A <strong>Szerkesztés</strong> a sablont módosítja. Gépelés közben automatikusan mentődik. Az <strong>Archiválás</strong> visszavonja.",
+      "Az <strong>Ismétlés ütemezéssel</strong> a sablon bizonyos óránként fut le. Válassza a <strong>Csatornát</strong> és a <strong>Gyakoriság (órában)</strong> mezőt, majd nyomja meg az <strong>Ütemezés létrehozása</strong> gombot. Ezt szervezettulajdonosok és rendszergazdák tehetik meg.",
+      "Megosztott sablonokat csak szervezettulajdonosok és rendszergazdák kezelhetnek. Az Ön privát sablonjait Ön módosíthatja.",
+      "Egy ügynök megosztott sablont javasolhat. Ez a <strong>az ügynök javasolta</strong> és a <strong>jóváhagyásra vár</strong> jelölést mutatja, amíg egy rendszergazda nem válaszol a kártyára a beszélgetésben. Az ügynök által az Ön privát munkájához javasolt sablon azonnal használható."
+    ]
+  },
+  "phoneApps": {
+    "title": "Ügynökök a telefonos alkalmazásokban",
+    "text": [
+      "Az iPhone, iPad és Android alkalmazásoknak saját képernyőjük van az ügynökökhöz. Nyissa meg az <strong>Admin</strong> menüt az alsó sávban vagy a <strong>Továbbiak</strong> alatt, majd az <strong>Ügynökök</strong> részt."
+    ],
+    "items": [
+      "Használja a <strong>Saját</strong>, a <strong>Megosztott</strong> és a <strong>Beépített</strong> címkéket, és az <strong>Új ügynök</strong> gombot, ha újat ad hozzá. Az <strong>Agent Store</strong> az <strong>Ügynökök</strong> mellett lévő fül.",
+      "Az ügynök oldalán ugyanazok a fülek vannak, mint a weben. A <strong>Dokumentumok</strong>, az <strong>Emlékek</strong>, a <strong>Hozzáférés</strong> és a <strong>Tevékenység</strong> sorok a <strong>Speciális</strong> alatt vannak.",
+      "Az ügynök megváltoztatásához a segítséget a neve alatti <strong>Design Assistant</strong> sor adja, nem a címsorban lévő gomb.",
+      "Az <strong>Agent Store-ba való közzététel</strong>, az e-mail-postafiók és a <strong>Beszélgetés megnyitása</strong> is itt van."
     ]
   }
 }

@@ -1,0 +1,136 @@
+{
+  "purpose": {
+    "title": "A cosa serve",
+    "text": [
+      "Un modulo di contatto permette alle persone di scrivere al tuo team dal tuo sito web, da un’app o da un link. Ogni messaggio viene conservato in Nessie, il mittente viene aggiunto al tuo CRM e alla lista del modulo, e una casella del team può essere avvisata."
+    ]
+  },
+  "where": {
+    "title": "Dove trovarlo",
+    "items": [
+      "<strong>Clienti</strong> › <strong>Contatti</strong> › <strong>Moduli di contatto</strong> elenca i moduli del team, con <strong>Nuovo modulo di contatto</strong> in cima.",
+      "Ogni modulo ha tre schede: <strong>Modulo</strong>, <strong>Aggiungi al tuo sito</strong> e <strong>Messaggi</strong>.",
+      "Un modulo attivo su un sito web compare anche sotto <strong>Canali</strong> finché è attiva l’opzione <strong>Mostra in Canali</strong>."
+    ]
+  },
+  "before": {
+    "title": "Prima di iniziare",
+    "items": [
+      "Tutti nel team possono creare e modificare i moduli del team.",
+      "Per essere avvisato dei messaggi via email, e per inviare la conferma di marketing, collega una casella del team. Vedi <email>Indirizzi email aziendali</email>.",
+      "Perché i mittenti vengano aggiunti al tuo CRM, il team deve avere il suo CRM. Senza, il messaggio viene comunque conservato. Vedi <crm>Contatti e il CRM</crm>."
+    ]
+  },
+  "build": {
+    "title": "Crea un modulo",
+    "steps": [
+      "Premi <strong>Nuovo modulo di contatto</strong>.",
+      "Dagli un <strong>Nome</strong> per il tuo team, scegli <strong>Le persone si iscrivono a</strong> (una propria nuova lista, oppure la lista di un altro modulo di contatto) e la <strong>Lingua</strong>, poi premi <strong>Crea il modulo</strong>.",
+      "Nella scheda <strong>Modulo</strong>, scrivi ciò che il modulo dice: il titolo, la riga sotto il titolo, il pulsante e le parole mostrate dopo l’invio. Un’impostazione vuota usa le parole mostrate in grigio.",
+      "Imposta i <strong>Campi</strong>. Scegli <strong>Aggiungi un campo…</strong>, dai a ciascun campo un’<strong>Etichetta</strong> e un <strong>Tipo</strong>, contrassegnalo come <strong>Obbligatorio</strong> se deve essere compilato, e sposta i campi su o giù.",
+      "Sotto <strong>Avvisa questa casella</strong>, scegli chi riceve un’email per ogni messaggio, oppure lascia <strong>Nessuno riceve email</strong>.",
+      "Sotto <strong>La persona arriva su</strong>, scegli la pagina di ringraziamento di Nessie o una pagina del tuo sito. Questo vale quando il tuo sito invia il modulo direttamente.",
+      "Controlla l’<strong>Anteprima</strong>."
+    ]
+  },
+  "fields": {
+    "title": "Scegli i campi",
+    "text": [
+      "Questi sono i tipi di campo:"
+    ],
+    "items": [
+      "<strong>E-mail</strong>, l’indirizzo email del mittente.",
+      "<strong>Testo</strong> e <strong>Messaggio</strong>, una sola riga oppure una nota più lunga.",
+      "<strong>Telefono</strong>.",
+      "<strong>Menu a tendina</strong> e <strong>Pulsanti di opzione</strong>, una scelta tra le tue opzioni. Scrivi un’opzione per riga.",
+      "<strong>Casella di spunta</strong> e <strong>Più caselle di spunta</strong>.",
+      "<strong>Casella per il marketing</strong>, che chiede il consenso a inviare marketing."
+    ],
+    "after": [
+      "<strong>Salvato in</strong> indica il campo del CRM in cui viene scritta una risposta. Un campo può anche essere <strong>Conservato solo con il messaggio</strong>."
+    ]
+  },
+  "consent": {
+    "title": "Chiedi il consenso al marketing",
+    "text": [
+      "La casella per il marketing non è mai obbligatoria. Scriverti non equivale a un consenso al marketing, quindi un modulo riempie solo le liste che richiedono il consenso.",
+      "Chi spunta la casella riceve un’email di conferma. Le campagne alla lista lo raggiungono solo dopo che ha premuto il suo link. Se non lo preme entro 30 giorni, il messaggio mostra <strong>Mai confermato</strong>."
+    ]
+  },
+  "install": {
+    "title": "Aggiungi il modulo al tuo sito web",
+    "steps": [
+      "Apri il modulo e scegli <strong>Aggiungi al tuo sito</strong>.",
+      "Sotto <strong>Codice di incorporamento</strong>, premi <strong>Copia codice</strong> e incollalo nel tuo sito dove deve comparire il modulo.",
+      "Oppure condividi il <strong>Link al modulo</strong>, che apre il modulo su una pagina a sé. Va bene per un’app, un messaggio o un codice QR.",
+      "Se a fare il lavoro è uno sviluppatore o un assistente di programmazione, premi <strong>Copia le istruzioni</strong>."
+    ]
+  },
+  "visitor": {
+    "title": "Che cosa vede il visitatore",
+    "text": [
+      "Il visitatore compila i tuoi campi e preme il tuo pulsante. Il modulo poi mostra le tue parole dopo l’invio al posto dei campi. Un modulo semplice inviato dal tuo sito le porta alla pagina di ringraziamento di Nessie o alla pagina che hai scelto.",
+      "Se un campo obbligatorio è vuoto o l’indirizzo email non è valido, il modulo lo segnala. Se troppi messaggi arrivano da un solo indirizzo, chiede di riprovare più tardi.",
+      "Per fermare i bot, ogni modulo ha un campo trappola nascosto, un controllo che il browser esegue da solo e limiti su quante volte un solo punto può inviare."
+    ]
+  },
+  "messages": {
+    "title": "Leggi i messaggi",
+    "steps": [
+      "Apri il modulo e scegli <strong>Messaggi</strong>.",
+      "Cerca, oppure usa <strong>Mostra</strong> per elencare <strong>Tutte</strong>, <strong>Non letti</strong> o <strong>Marketing richiesto</strong>.",
+      "Premi un messaggio. Da lì puoi <strong>Rispondi via email</strong>, <strong>Apri scheda</strong> nel CRM, oppure <strong>Elimina messaggio</strong>."
+    ],
+    "after": [
+      "Eliminare un messaggio lo rimuove per tutti. La scheda nel CRM e il suo posto nella lista restano.",
+      "L’email alla casella del team elenca ogni risposta, e rispondere a quella email scrive alla persona."
+    ]
+  },
+  "words": {
+    "title": "Il significato dei termini",
+    "terms": [
+      {
+        "term": "Riceve messaggi",
+        "meaning": "Il modulo funziona."
+      },
+      {
+        "term": "Non riceve messaggi",
+        "meaning": "La lista del modulo è stata eliminata. Scegli un’altra lista nella scheda <strong>Modulo</strong>."
+      },
+      {
+        "term": "Conferma inviata",
+        "meaning": "La persona ha spuntato la casella del marketing e non ha ancora confermato."
+      },
+      {
+        "term": "Marketing confermato",
+        "meaning": "La persona ha confermato via email."
+      },
+      {
+        "term": "Mai confermato",
+        "meaning": "La conferma non è stata premuta in tempo."
+      },
+      {
+        "term": "Indirizzo usa e getta",
+        "meaning": "L’indirizzo proviene da un servizio di email temporanea."
+      },
+      {
+        "term": "Inviato insolitamente in fretta",
+        "meaning": "Il modulo è stato compilato più in fretta di quanto una persona di solito faccia."
+      },
+      {
+        "term": "Inviato più volte",
+        "meaning": "Lo stesso indirizzo ha già scritto ai moduli di contatto del team nell’ultimo giorno."
+      }
+    ]
+  },
+  "good": {
+    "title": "Da sapere",
+    "items": [
+      "Un team può avere fino a 50 moduli di contatto.",
+      "Una risposta su una riga può arrivare a 500 caratteri e un messaggio a 5,000.",
+      "I messaggi vengono eliminati dopo un anno. Le schede del CRM restano.",
+      "Eliminare un modulo lo ferma sul tuo sito web e nel suo link, e ne elimina i messaggi. Le persone già nella sua lista restano lì.",
+      "Per raccogliere iscrizioni alla newsletter, usa invece un modulo di iscrizione. Vedi <newsletters>Newsletter</newsletters>."
+    ]
+  }
+}

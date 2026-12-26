@@ -1,0 +1,233 @@
+{
+  "purpose": {
+    "title": "Mihin eräajot on tarkoitettu",
+    "text": [
+      "Eräajo käy listan läpi yksi kohde kerrallaan: se tutkii jokaisen yrityksen spreadsheetissä tai tiivistää jokaisen tietueen tiedostosta. Yksi malli tekee saman työn jokaiselle kohteelle, ja Nessie säilyttää jokaisen tuloksen.",
+      "Valikossa ominaisuus on nimeltään <strong>Eräajot</strong>. Sen sivut kutsuvat jokaista tehtäväjoukoksi. Ne ovat sama asia."
+    ]
+  },
+  "where": {
+    "title": "Mistä ne löytyvät",
+    "items": [
+      "<strong>Ylläpito</strong> → <strong>Automaatiot</strong> → <strong>Eräajot</strong> → <strong>Uusi tehtäväjoukko</strong>.",
+      "Avaa Dokumenteissa CSV-, TSV-, SQLite-, JSON- tai JSON Lines -tiedosto ja valitse sitten <strong>Muut tiedostotoiminnot</strong> → <strong>Käsittele eräajolla</strong>. Ladatussa Excel-työkirjassa valitse <strong>Käsittele rivit</strong>.",
+      "Avaa tehtäväjoukko luettelosta nähdäksesi sen edistymisen ja kohteet.",
+      "Puhelin- ja tablet-sovelluksissa Eräajot löytyvät myös kohdasta Automaatiot."
+    ]
+  },
+  "before": {
+    "title": "Ennen kuin aloitat",
+    "items": [
+      "Tarvitset mallin, joka tekee työn: yhden organisaatiosi malleista, yhden omasta mallipaketistasi tai paikallisen mallin tietokoneella, joka on yhdistetty Nessieen. Katso <models>Paikalliset mallit</models>.",
+      "Syötteenä käytettävä tiedosto on ensin ladattava <documents>Dokumentteihin</documents>.",
+      "Tehtäväjoukko on sinun. Se kuuluu valitsemaasi tiimiin, ja vain sinä näet sen ja voit ajaa sen."
+    ]
+  },
+  "create": {
+    "title": "Luo tehtäväjoukko",
+    "steps": [
+      "Valitse <strong>Uusi tehtäväjoukko</strong>.",
+      "Anna sille <strong>Nimi</strong> ja <strong>Tavoite</strong>.",
+      "Kohdassa <strong>Yhteiset ohjeet</strong> kerro, mitä jokaiselle kohteelle tehdään, miltä tulos näyttää ja miten kirjataan, ettei mitään löytynyt.",
+      "Valitse käsittelijä, syöte, tuloste ja halutessasi agentti, joka jatkaa työtä sen jälkeen.",
+      "Valitse <strong>Luo tehtäväjoukko</strong>. Se tallentuu <strong>Luonnoksena</strong>; mikään ei käynnisty ennen kuin aloitat sen."
+    ],
+    "after": [
+      "Kun tehtäväjoukko on kesken, avaa sen sivulla <strong>Muokkaa tehtäväjoukkoa</strong> muuttaaksesi sitä. Muutokset tallentuvat heti, kun teet ne. Et voi muokata, kun kohde on käynnissä, ja syötetiedosto on lukittu, kun joukossa on kohteita."
+    ]
+  },
+  "processor": {
+    "title": "Valitse, kuka käsittelee kunkin kohteen",
+    "terms": [
+      {
+        "term": "Käsittelijämalli",
+        "meaning": "Malli, joka käy kohteet läpi. Paikallinen malli ei koskaan siirry pilvimalliin."
+      },
+      {
+        "term": "Tutkimustyökalut",
+        "meaning": "<strong>Ei verkkotutkimusta</strong> tai <strong>Käsittelijän asetettu haku</strong>. Paikallinen malli tarvitsee Ollama-haun asetettuna tietokoneelleen; ilman sitä ajo pysähtyy ja kertoo siitä."
+      },
+      {
+        "term": "Rinnakkaiset pyynnöt tehtäväjoukkojen välillä",
+        "meaning": "Jokainen tehtäväjoukko käsittelee yhden kohteen kerrallaan. Tämä rajoittaa, kuinka monta tehtäväjoukkoa käyttää samaa käsittelijää samanaikaisesti. Oletus on 1."
+      },
+      {
+        "term": "Yrityksiä kohdetta kohden enintään",
+        "meaning": "Kuinka monta kertaa epäonnistunutta kohdetta yritetään uudelleen ennen kuin joukko pysähtyy. Oletus on 3 ja suurin sallittu 10."
+      }
+    ]
+  },
+  "input": {
+    "title": "Valitse syöte",
+    "text": [
+      "Valitse tiedosto kohdasta <strong>Syötetiedosto</strong> tai jätä se pois ja lisää kohteet itse. Joukko käyttää valitsemaasi versiota, vaikka tiedostoa muokattaisiin myöhemmin."
+    ],
+    "terms": [
+      {
+        "term": "Tiedostomuoto",
+        "meaning": "CSV, TSV, XLSX, SQLite, JSON tai JSON Lines. Nessie täyttää tämän tiedoston perusteella; muuta, jos se arvasi väärin."
+      },
+      {
+        "term": "Laskentataulukko, Taulukko ja Tietueen polku",
+        "meaning": "Missä tietueet ovat: <strong>Laskentataulukko</strong> työkirjassa, <strong>Taulukko</strong> SQLitessä (pakollinen) tai <strong>Tietueen polku</strong> JSONissa. Jätä tietueen polku tyhjäksi, jos tiedosto on lista ylimmällä tasolla."
+      },
+      {
+        "term": "Otsikkorivi, Ensimmäinen rivi ja Viimeinen rivi",
+        "meaning": "Rivi, jolla kenttien nimet ovat, yleensä 1, ja käsiteltävä väli. Jätä ensimmäinen ja viimeinen rivi tyhjiksi, jos haluat käsitellä kaiken."
+      },
+      {
+        "term": "Avainkenttä",
+        "meaning": "Valinnainen. Kenttä, joka tunnistaa jokaisen tietueen, kuten company_id."
+      },
+      {
+        "term": "Syötekentät",
+        "meaning": "Mitä kenttiä kukin kohde saa, yksi per rivi muodossa <code>name = source field or column number</code>. Jätä tyhjäksi, jos haluat kaikki."
+      }
+    ]
+  },
+  "manual": {
+    "title": "Lisää kohteet itse",
+    "steps": [
+      "Luo tehtäväjoukko ilman syötetiedostoa.",
+      "Valitse sen sivulla <strong>Lisää kohde</strong>, kun se on vielä luonnos.",
+      "Kirjoita <strong>Kohteen ohjeet</strong>. Aseta <strong>Syötetyypiksi</strong> Teksti tai JSON ja täytä <strong>Syötetiedot</strong>, jos kohde niitä tarvitsee.",
+      "Jos kohde rakentuu aiempien kohteiden varaan, valitse ne kohdassa <strong>Lisää edeltävä kohde</strong>. Niiden tulokset annetaan tälle kohteelle.",
+      "Valitse <strong>Lisää kohde</strong>. Kohteet käsitellään näytetyssä järjestyksessä."
+    ]
+  },
+  "output": {
+    "title": "Valitse, minne tulokset menevät",
+    "text": [
+      "Jokainen tulos säilyy tehtäväjoukossa. <strong>Tallenna tulokset muodossa</strong> päättää, kirjoittaako Nessie myös tiedoston."
+    ],
+    "terms": [
+      {
+        "term": "Tulokset tässä tehtäväjoukossa",
+        "meaning": "Ei tiedostoa. Avaa jokainen kohde lukeaksesi sen tuloksen."
+      },
+      {
+        "term": "Tiedostot Dokumenteissa",
+        "meaning": "<strong>Teksti</strong>- tai <strong>JSON Lines</strong> -tiedosto valitsemassasi <strong>Tulostekansiossa</strong>."
+      },
+      {
+        "term": "Uusi Excel-spreadsheet",
+        "meaning": "Uusi työkirja tulostekansiossa. Kohdassa <strong>Tulossarakkeet</strong> kirjoita yksi sarake per rivi muodossa <code>column name = result field</code>; mallin on palautettava nuo kentät."
+      },
+      {
+        "term": "Säilytä alkuperäiset sarakkeet",
+        "meaning": "Kopioi jokaisen Excel-syötteen rivin uuteen työkirjaan ja lisää sarake Tutkimuksen tila sekä omat tulossarakkeet. Tarvitaan laskentataulukko ja otsikkorivi. Muita taulukoita, muotoilua ja kaavoja ei kopioida, eikä alkuperäistä tiedostoa muuteta."
+      }
+    ]
+  },
+  "receiver": {
+    "title": "Anna tulokset agentille",
+    "steps": [
+      "Kohdassa <strong>Vastaanottaja (valinnainen)</strong> valitse <strong>Vastaanottava agentti</strong>.",
+      "Valitse <strong>Vastaanottajan keskustelu</strong>, jossa työ jatkuu.",
+      "Kirjoita <strong>Vastaanottajan ohjeet</strong>. Kun joukko valmistuu, agentti saa tulokset ohjeineen."
+    ],
+    "after": [
+      "Joukkosivu näyttää toimituksen tilana <strong>Ei lähetetty</strong>, <strong>Odottaa</strong>, <strong>Toimitettu</strong> tai <strong>Estynyt</strong>. Jos toimitus on estynyt, tarkista keskustelu ja valitse <strong>Yritä toimitusta uudelleen</strong>. Valmiita kohteita ei ajeta uudelleen. Se, että agentti on keskustelussa, ei yksinään anna sille lupaa jakaa siellä tietoja, joita muut eivät näe."
+    ]
+  },
+  "run": {
+    "title": "Aloita, keskeytä ja peruuta",
+    "steps": [
+      "Valitse <strong>Aloita käsittely</strong>. Tiedosto tuodaan ensin, ja sen jälkeen kohteet käsitellään yksi kerrallaan.",
+      "Seuraa valmiiden kohteiden määrää. <strong>Avaa käsiteltävä kohde</strong> näyttää juuri käynnissä olevan kohteen, ja <strong>Päivitä</strong> lukee uusimman tilan.",
+      "Keskeyttääksesi hetkeksi valitse <strong>Keskeytä tehtäväjoukko</strong>. Käsiteltävä kohde pysähtyy, ja joukko odottaa. <strong>Jatka tehtäväjoukkoa</strong> jatkaa ajoa ja säilyttää valmiit tulokset.",
+      "Lopettaaksesi lopullisesti valitse <strong>Peru tehtäväjoukko</strong>. Peruttua joukkoa ei voi jatkaa."
+    ],
+    "after": [
+      "Kun ajo päättyy, <strong>Avaa tallennettu tulos</strong> avaa tiedoston, ja <strong>Avaa syötetiedosto</strong> sekä <strong>Avaa vastaanottajan keskustelu</strong> vievät muihin kahteen päähän."
+    ]
+  },
+  "items": {
+    "title": "Yritä kohdetta uudelleen tai ohita se",
+    "steps": [
+      "Avaa kohde taulukossa <strong>Kohteet</strong>. Siinä näkyvät tila, syy, yritysten määrä, syöte ja mahdollinen tulos.",
+      "Jos kohde epäonnistui tai odottaa edeltävää kohdetta, valitse <strong>Yritä kohdetta uudelleen</strong> tai <strong>Ohita kohde</strong>. Vain seuraava keskeneräinen kohde voidaan yrittää uudelleen tai ohittaa.",
+      "Kohteen ohittamisen jälkeen joukko keskeytyy. Valitse <strong>Jatka tehtäväjoukkoa</strong>."
+    ],
+    "after": [
+      "Voit muokata ohjeita, syötettä ja edeltäviä kohteita kohteessa, joka ei ole valmis. Kohde, jonka edeltävä kohde ohitettiin, pysyy estyneenä, kunnes muutat sen edeltäviä kohteita."
+    ]
+  },
+  "attention": {
+    "title": "Kun joukko vaatii huomiota",
+    "text": [
+      "Joukkosivu näyttää syyn. Korjaa se ja jatka joukkoa tai yritä kohdetta uudelleen."
+    ],
+    "terms": [
+      {
+        "term": "Käsittelijä",
+        "meaning": "Se on offline-tilassa, keskeytetty tai ilman vapaita paikkoja; sen yhteys tai oikeus on muuttunut; tai se ei saanut kohdetta valmiiksi. Käynnistä tai jatka tietokonetta, yhdistä malli tai tilaus uudelleen tai valitse käsittelijä uudelleen. Paikallinen käsittelijä, joka on ollut offline yli 30 minuuttia, antaa hälytyksen."
+      },
+      {
+        "term": "Laite ei voi vahvistaa, että generointi pysähtyi",
+        "meaning": "Vapauta varattu paikka kyseisellä tietokoneella ennen kuin siellä ajetaan mitään muuta."
+      },
+      {
+        "term": "Tämä kohde ei mahdu valitun mallin kontekstiin",
+        "meaning": "Valitse vähemmän kenttiä tai malli, jossa on suurempi konteksti. Nessie ei leikkaa syötettä lyhyemmäksi."
+      },
+      {
+        "term": "Malli toisti samat vaiheet tai pyysi työkalua, jota se ei voi käyttää",
+        "meaning": "Tarkista ohjeet ja tutkimusasetus, ja yritä kohdetta uudelleen tai ohita se."
+      },
+      {
+        "term": "Viimeisimmän pyynnön tulos katosi",
+        "meaning": "Malli on ehkä jo tehnyt työn. Yritä uudelleen vain, jos kohteen ajaminen uudelleen on turvallista."
+      },
+      {
+        "term": "Tämä kohde saavutti yritysrajansa",
+        "meaning": "Lue kohde ja yritä sitä uudelleen tai ohita se."
+      },
+      {
+        "term": "Ollama-haku",
+        "meaning": "Aseta se tietokoneelle tai korvaa hylätty tunnistetieto. Jos kiintiö on käytetty loppuun, odota sen nollautumista. Jos vastaus on liian suuri, kysy kapeampi kysymys."
+      },
+      {
+        "term": "Tulos ei vastaa spreadsheetiä",
+        "meaning": "Tulos ei ole kelvollista JSONia, kartoitettu kenttä puuttuu tai arvo on liian pitkä Excel-soluun. Muuta ohjeita tai kartoitusta tai tallenna JSON Lines -muodossa ja yritä uudelleen."
+      },
+      {
+        "term": "Syöte tai tuloste ei ole saatavilla tai se on muuttunut",
+        "meaning": "Palauta pääsysi tai tiedosto. Jos tiedosto itse muuttui, luo uusi joukko haluamastasi versiosta. Jos tulostekansio on poissa, valitse toinen."
+      },
+      {
+        "term": "Vastaanottajaan ei saatu yhteyttä",
+        "meaning": "Tulokset on tallennettu. Tarkista agentin keskustelu ja sen oikeus lukea ne ja yritä toimitusta uudelleen."
+      },
+      {
+        "term": "Pääsysi tarvitsee uuden valtuutuksen",
+        "meaning": "Palauta pääsysi organisaatioon ja syötteeseen ja yritä uudelleen."
+      },
+      {
+        "term": "Pyydä ylläpitäjää tarkistamaan tämä joukko",
+        "meaning": "Tietuetta tai oikeutta ei voitu vahvistaa. Organisaation ylläpitäjän on katsottava sitä."
+      }
+    ]
+  },
+  "words": {
+    "title": "Mitä sanat tarkoittavat",
+    "terms": [
+      {
+        "term": "Joukon tila",
+        "meaning": "<strong>Luonnos</strong>, <strong>Tuodaan</strong>, <strong>Valmis</strong>, <strong>Käsitellään</strong>, <strong>Odottaa</strong> (kapasiteetin tai tietokoneen vuoksi), <strong>Keskeytetty</strong>, <strong>Vaatii huomiota</strong>, <strong>Valmistunut</strong> tai <strong>Peruttu</strong>."
+      },
+      {
+        "term": "Kohteen tila",
+        "meaning": "<strong>Odottaa</strong>, <strong>Käsitellään</strong>, <strong>Valmistunut</strong>, <strong>Epäonnistui</strong>, <strong>Ohitettu</strong> tai <strong>Odottaa edeltävää kohdetta</strong>."
+      }
+    ]
+  },
+  "good": {
+    "title": "Hyvä tietää",
+    "items": [
+      "Väliaikaiset odotukset tietokoneelle tai vapaalle paikalle eivät kuluta yrityksiä.",
+      "Kulutustavoitteet eivät koskaan pysäytä seuraavaa kohdetta eivätkä vaihda mallia. Käyttö kirjataan silti, eikä palveluntarjoaja, jolla ei ole jäljellä luottoa, voi vastata.",
+      "Kiinteään sarjaan erilaisia vaiheita varten käytä <workflows>työnkulkua</workflows>."
+    ]
+  }
+}

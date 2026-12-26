@@ -1,0 +1,59 @@
+{
+  "goal": {
+    "title": "Çfarë do të bësh",
+    "text": [
+      "Do të bësh që një agjent të postojë një përmbledhje të shkurtër në kanalin #kuzhina të një kafeneje çdo mëngjes të ditës së punës. Në fund ke një orar që e ke provuar një herë, dhe di ku listohen ekzekutimet e tij."
+    ],
+    "items": [
+      "Një agjent që është tashmë në një kanal. Ky udhëzues përdor Hartuesin e menusë në #kuzhina nga <firstAgent>Krijo agjentin tënd të parë</firstAgent>.",
+      "Të jesh pronar ose administrator i organizatës. Të duhet kjo për të ekzekutuar orarin me dorë nga faqja e agjentit. Shiko <roles>nivelet e qasjes</roles>."
+    ]
+  },
+  "ask": {
+    "title": "1. Kërko orarin",
+    "steps": [
+      "Hap kanalin #kuzhina dhe dërgo një mesazh të zakonshëm, për shembull: “Na ka mbetur pak borzilok. Kush mund të porosisë më shumë?” Përmbledhja tani ka çfarë të raportojë.",
+      "Shkruaj @, zgjidh Hartuesi i menusë nga lista dhe shto: “Çdo ditë pune në orën 8:00, posto këtu një përmbledhje të shkurtër të asaj që u shkrua në këtë kanal që nga dita e fundit e punës, dhe listo çdo pyetje që nuk mori përgjigje. Quaje orarin Përmbledhja e kuzhinës.” Shtyp <strong>Dërgo mesazhin</strong>.",
+      "Lexo përgjigjen. Hartuesi i menusë thotë që orari është ruajtur dhe kur ekzekutohet herën e ardhshme. Nëse pyet diçka, si zona jote kohore, përgjigju."
+    ],
+    "after": [
+      "Meqenëse e kërkove ti, orari është privat për ty: ekzekutohet me qasjen tënde, dhe vetëm ti e sheh dhe mund ta ndryshosh."
+    ]
+  },
+  "review": {
+    "title": "2. Kontrollo çfarë u ruajt",
+    "steps": [
+      "Hap <strong>Admin</strong>, pastaj <strong>Agjentët</strong>, zgjidh <strong>Të ndarë</strong> dhe zgjidh Hartuesi i menusë. Hapet faqja e tij.",
+      "Zgjidh <strong>Aktivizuesit</strong>. Lista shfaq një aktivizues të quajtur Përmbledhja e kuzhinës.",
+      "Shtyp emrin e tij. Faqja e aktivizuesit tregon kur ekzekutohet dhe <strong>Ekzekutimin e ardhshëm</strong>, që duhet të jetë 8:00 të ditës së ardhshme të punës."
+    ]
+  },
+  "test": {
+    "title": "3. Ekzekuto një herë",
+    "steps": [
+      "Te faqja e aktivizuesit, shtyp <strong>Ekzekuto tani</strong>. Një rresht nën <strong>Dorëzimet e fundit</strong> tregon tentativën, dhe <strong>Dorëzuar</strong> do të thotë që Hartuesi i menusë filloi punën.",
+      "Kthehu te #kuzhina dhe prit postimin. Duhet të përmendë pyetjen për borzilokun si pa përgjigje."
+    ],
+    "after": [
+      "Çdo ekzekutim i mëvonshëm shtohet në <strong>Dorëzimet e fundit</strong> në të njëjtën faqe."
+    ]
+  },
+  "check": {
+    "title": "Kontrollo që funksionoi",
+    "text": [
+      "Orari funksionon kur <strong>Dorëzimet e fundit</strong> tregon ekzekutimin tënd provë dhe përmbledhja është në #kuzhina. Nëse jo, kontrollo këto."
+    ],
+    "items": [
+      "Dorëzimi thotë <strong>Dështoi</strong> ose <strong>Anashkaluar</strong>. Lexo arsyen pranë tij. Shiko <history>pse një aktivizues u ekzekutua ose nuk u ekzekutua</history>.",
+      "Nuk ka aktivizuesin Përmbledhja e kuzhinës. Hartuesi i menusë nuk e ruajti orarin. Dërgoje kërkesën përsëri me ditën, orën dhe atë që duhet të postojë. Shiko <conversation>orar nga një bisedë</conversation>."
+    ]
+  },
+  "next": {
+    "title": "Çfarë vjen më pas",
+    "items": [
+      "<manage>Pezullo, ndrysho ose fshi aktivizuesin</manage>. Pezullo tani nëse e ke bërë vetëm për ta provuar.",
+      "<types>Shiko çfarë tjetër mund ta zgjojë një agjent</types>.",
+      "<approvals>Bëje një agjent të pyesë përpara se të veprojë</approvals>."
+    ]
+  }
+}

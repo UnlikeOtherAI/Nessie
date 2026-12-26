@@ -1,0 +1,74 @@
+{
+  "goal": {
+    "title": "Ne yapacaksınız",
+    "text": [
+      "Kendi Mac'inizi ya da Windows bilgisayarınızı Nessie ekibinize bağlayacak, bir ajanın onu kullanmasına izin verecek ve ajandan orada bir dosya yazmasını isteyeceksiniz. Ajan dosyayı ayrı bir kopyada yazar; böylece siz onaylayana kadar kendi dosyalarınız olduğu gibi kalır."
+    ],
+    "items": [
+      "Apple çipli (M1 ya da daha yeni) ve macOS 15 veya üstü çalışan bir Mac ya da 64 bit Windows 10 veya 11 bilgisayar. Kurulum kılavuzu <mac>Mac</mac> ve <windows>Windows</windows> için ayrıntıları içerir.",
+      "Bilgisayarın çalışacağı ekipte bir Nessie hesabı; web tarayıcınızda o ekip seçili olarak açık. Kendi bilgisayarınızı bağlamak için özel bir role gerek yoktur.",
+      "Kendinize ait özel bir ajan. Bu eğitimde ona <strong>Kafe yardımcısı</strong> denir. Bir ajan oluşturmak için bkz. <agent>İlk ajanınızı oluşturun</agent>."
+    ]
+  },
+  "connect": {
+    "title": "1. Nessie Computer'ı kurun ve bağlayın",
+    "steps": [
+      "Bağlayacağınız bilgisayarda <strong>Yönetici</strong> → <strong>Computers</strong> bölümünü açın ve <strong>Mac için indir</strong> ya da <strong>Windows için indir</strong> düğmesine basın. Kurulum dosyası iner.",
+      "Kurun. Mac'te dosyayı açın, <strong>Nessie Computer</strong> simgesini Uygulamalar klasörüne sürükleyin, açın ve macOS sorarsa Sistem Ayarları'nda arka plan yardımcısına izin verin. Windows'ta kurulum programını çalıştırın, yayımcının UnlikeOtherAI s.r.o. olduğunu kontrol edin, ardından Başlat'tan <strong>Nessie Computer</strong> uygulamasını açın. Uygulama sekiz haneli bir kod gösterir.",
+      "Nessie Computer içinde <strong>Tamamlamak için Nessie'yi aç</strong> düğmesine basın. Nessie tarayıcınızda açılır ve kodun ait olduğu bilgisayarı gösteren <strong>Bilgisayar ekle</strong> penceresi görünür.",
+      "Bilgisayarın adını ve ekibi kontrol edin, ardından <strong>Bağlan</strong> düğmesine basın. Nessie bağlantıyı sınar ve <strong>Bilgisayar bağlandı</strong> yazısını gösterir; ajanların kullanabileceği klasörle birlikte: ana klasörünüzdeki Nessie adlı klasör.",
+      "<strong>Devam et</strong> düğmesine basın, bunu kimseyle paylaşmayın ve <strong>Kaydet ve ajan seç</strong> düğmesine basın. Bilgisayarın sayfası <strong>Ajanlar</strong> sekmesinde açılır."
+    ],
+    "after": [
+      "Kod bir kez çalışır ve on dakika geçerlidir. Süresi dolduysa Nessie Computer içinde yeni bir kod alın. Diğer durumlar için <connect>bağlantı adımlarına</connect> bakın."
+    ]
+  },
+  "allow": {
+    "title": "2. Bir ajanın onu kullanmasına izin verin",
+    "steps": [
+      "<strong>Kafe yardımcısı</strong>'nın yanındaki anahtarı açın. Ayar hemen kaydedilir ve ajan artık Nessie Computer'ın orada izin verdiği sınırlar içinde bu bilgisayarı kullanabilir.",
+      "<strong>Yönetici</strong> → <strong>Ajanlar</strong> → <strong>Benim</strong> bölümünü açın, <strong>Kafe yardımcısı</strong>'nı seçin ve <strong>Sohbeti aç</strong> düğmesine basın. Ajanla özel sohbetiniz açılır."
+    ]
+  },
+  "ask": {
+    "title": "3. Ajandan bir şey yapmasını isteyin",
+    "text": [
+      "Bir bilgisayarda işi sohbetten başlatırsınız. Bu tek istek için ajanın orada neler yapabileceğini siz seçersiniz."
+    ],
+    "steps": [
+      "Mesaj kutusundaki <strong>Bir bilgisayarda çalıştır</strong> düğmesine basın. Aynı adlı bir pencere açılır ve <strong>Ajan</strong> altında <strong>Kafe yardımcısı</strong> görünür.",
+      "<strong>Neler yapabilir</strong> altında <strong>Taslak yaz ve incele</strong> seçeneğini seçin. Bilgisayarınız <strong>Bilgisayar</strong> altında <strong>Özel bilgisayar</strong> olarak görünür; seçili değilse onu seçin.",
+      "<strong>Talimat</strong> alanına şunu yazın: “Bugünkü özel menülerle specials.txt adında bir dosya yaz: havuçlu kek £3 ve domates çorbası £4.50. Sonra neyi değiştirdiğini listele.”",
+      "<strong>Bilgisayar çalıştırmasını başlat</strong> düğmesine basın. Talimatınız sohbette görünür; ajan çalışır ve <code>specials.txt</code> dosyasını oluşturduğunu yanıtlar."
+    ]
+  },
+  "see": {
+    "title": "4. Ne yaptığını görün",
+    "steps": [
+      "<strong>Yönetici</strong> → <strong>Computers</strong> bölümünü açın, bilgisayarınızı seçin ve <strong>Etkinlik</strong> seçeneğini seçin. <strong>Onayınızı bekliyor</strong> altında <strong>Tek dosyadaki düzenlemeler</strong> görürsünüz.",
+      "Ana klasörünüzdeki Nessie klasörünü açın. Ajan bir kopyaya yazdığı ve siz onaylamadığınız için <code>specials.txt</code> dosyası orada yoktur."
+    ],
+    "after": [
+      "Düzenlemeyi şimdilik olduğu yerde bırakın. Onaylamak, kim olduğunuzu doğrulamanızı ister; <activity>bilgisayar etkinliği bölümü</activity> düzenlemelerin incelenmesini anlatır."
+    ]
+  },
+  "check": {
+    "title": "Çalıştığını kontrol edin",
+    "text": [
+      "Ajanın yanıtında <code>specials.txt</code> adı geçiyorsa ve bilgisayarın <strong>Etkinlik</strong> sekmesinde <strong>Tek dosyadaki düzenlemeler</strong> listeleniyorsa işe yaramıştır."
+    ],
+    "items": [
+      "<strong>Bir bilgisayarda çalıştır</strong> penceresinde <strong>Hazır bilgisayar yok</strong> ve bir neden yazıyorsa. Burada bu ajanla paylaşılmış bir bilgisayar yoksa, bilgisayarın <strong>Ajanlar</strong> sekmesinde ajanın anahtarını açın. Erişilebilir bilgisayarların çevrimdışı olduğu yazıyorsa, bilgisayarı uyandırın ve Nessie Computer'ı açın: bkz. <offline>bir bilgisayarı yeniden çevrimiçi yapın</offline>.",
+      "Ajan yanıt verdi ama onay bekleyen bir şey yok. <strong>Taslak yaz ve incele</strong> seçeneğiyle yeniden sorun ve talimatta “neyi değiştirdiğini listele” ifadesini tutun; böylece ajan kendi kopyasını gözden geçirir."
+    ]
+  },
+  "next": {
+    "title": "Sırada ne var",
+    "items": [
+      "<whoCanUse>Bilgisayarı başka kimlerin kullanabileceğine karar verin</whoCanUse>.",
+      "<operations>Bir ajanın bir bilgisayarda başka neler yapabileceğine bakın</operations>.",
+      "<codingTicket>Bir ajana bir talep için kod yazdırın</codingTicket>.",
+      "<ownModel>Bir ajanı kendi bilgisayarınızdaki bir modelde çalıştırın</ownModel>."
+    ]
+  }
+}

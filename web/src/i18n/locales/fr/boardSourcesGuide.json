@@ -127,5 +127,29 @@
     "after": [
       "Ces déplacements exigent <strong>Lecture et écriture</strong>. Quand quelqu’un ferme une issue dans GitHub, elle apparaît dans <strong>Fermé</strong>, quel que soit le mode de fermeture ou si elle conserve encore l’étiquette de progression."
     ]
+  },
+  "providers": {
+    "title": "Ce dont chaque fournisseur a besoin",
+    "text": [
+      "Les boutons que vous voyez sous <strong>Compte</strong> dépendent de la configuration de votre Nessie. Jira et Trello n’apparaissent que lorsque la connexion à ces services a été configurée."
+    ],
+    "terms": [
+      {
+        "term": "GitHub",
+        "meaning": "Connectez-vous, ou collez un jeton d’accès personnel avec les autorisations listées sous <before>Avant de commencer</before>. Sous <strong>Éléments à importer</strong>, choisissez un dépôt ou un projet."
+      },
+      {
+        "term": "Jira",
+        "meaning": "Connectez-vous à Jira. Sous <strong>Éléments à importer</strong>, choisissez un projet ; la liste affiche le site et la clé du projet à côté de chaque nom."
+      },
+      {
+        "term": "Trello",
+        "meaning": "Connectez-vous à Trello. Sous <strong>Éléments à importer</strong>, choisissez l’un de vos tableaux ouverts."
+      },
+      {
+        "term": "Linear",
+        "meaning": "Collez une <strong>Clé API personnelle</strong>, ou connectez-vous là où cela est proposé. Créez la clé dans Linear sous Paramètres → Sécurité et accès. Donnez l’accès Lecture pour copier une équipe sur un tableau, ou Lecture et Écriture si déplacer une carte ici doit déplacer l’issue. Sous <strong>Éléments à importer</strong>, choisissez une équipe."
+      }
+    ]
   }
 }

@@ -2,7 +2,7 @@
   "what": {
     "heading": "Czym jest API",
     "oneApi": "Interfejs HTTP API Nessie zwraca kod JSON. Używaj opisanych tu tras i formatów żądań w integracjach, które logują się jako osoba.",
-    "versioning": "Opisane tu trasy HTTP używają <code>/api</code> bez segmentu wersji. Zdalni klienci MCP korzystają z <code>POST /mcp</code> oraz dokumentów wykrywania."
+    "versioning": "Większość tras działa pod <code>/api/v1/</code>, a potem nazwa działu, na przykład <code>tasks</code> albo <code>knowledge</code>. Logowanie, sprawdzenia stanu i odbiorniki dla usług zewnętrznych działają pod <code>/api</code> bez segmentu wersji. Zdalni klienci MCP używają <code>POST /mcp</code> i jego dokumentów wykrywania."
   },
   "baseUrl": {
     "heading": "Bazowy adres URL",
@@ -12,7 +12,7 @@
   "auth": {
     "heading": "Uwierzytelnianie",
     "intro": "Każde żądanie poza małym zestawem celowo publicznych tras zawiera token dostępu w standardowym nagłówku:",
-    "token": "Po zalogowaniu API wydaje krótkotrwały token sesji. Użyj go jako poświadczenia bearer i w razie potrzeby odśwież sesję. <strong>Klucze dostępu</strong> w Nessie przechowują sekrety narzędzi i integracji. W przypadku dostępu do HTTP API użyj poniższego procesu logowania.",
+    "token": "API wydaje krótkotrwały token sesji po zalogowaniu. Użyj tego tokenu jako swojego poświadczenia i odnawiaj sesję w razie potrzeby. Nie ma osobistego klucza API: program działający jako ty loguje się jako ty. Ekran <strong>Klucze dostępu</strong> w Nessie przechowuje poświadczenia, których agenci i narzędzia używają do połączeń z innymi usługami. Nie tworzy kluczy do tego API. Wysyłanie zdarzeń przez webhook używa własnych kluczy, opisanych w <hooks>Wysyłanie zdarzeń do Nessie</hooks>.",
     "getting": {
       "heading": "Uzyskiwanie tokenu",
       "session": "<code>POST /api/auth/session</code> tworzy sesję. Odpowiada tokenem dostępu i tożsamością wywołującego, a token odnowienia ustawia jako osobny plik cookie HTTP-only.",
@@ -37,7 +37,7 @@
     },
     "other": {
       "heading": "Poświadczenia inne niż tokeny sesji",
-      "body": "Istnieją dwa inne poświadczenia okaziciela i żadne z nich nie jest kluczem ogólnego przeznaczenia. Poświadczenie urządzenia głosowego jest przyjmowane tylko na trasach połączeń głosowych, a poświadczenie dostępu agenta — tylko na punkcie końcowym MCP. Przedstawienie któregokolwiek z nich gdziekolwiek indziej jest odrzucane kodem <code>403</code> z nazwą poświadczenia, a nie ponawiane jako słabsza sesja — zobacz <mcp>MCP i połączone narzędzia</mcp>, jak wydawane jest poświadczenie agenta."
+      "body": "Poświadczenia urządzeń głosowych i poświadczenia dostępu agentów to także poświadczenia typu bearer i żadne z nich nie jest kluczem ogólnego użytku. Poświadczenie urządzenia głosowego działa tylko na trasach połączeń głosowych; poświadczenie dostępu agenta działa tylko na punkcie MCP. Przedstawienie któregokolwiek w innym miejscu jest odrzucane kodem <code>403</code> z nazwą poświadczenia, a nie ponawiane jako słabsza sesja. Jak wydawane jest poświadczenie agenta, zobacz <mcp>MCP i połączone narzędzia</mcp>. Webhooki mają własne klucze, które działają tylko na <hooks>ich adresach odbiorczych</hooks>."
     }
   },
   "firstRequest": {
@@ -108,87 +108,207 @@
     "columns": {
       "family": "Rodzina",
       "prefix": "Prefiks",
-      "covers": "Czego dotyczy"
+      "covers": "Czego dotyczy",
+      "who": "Kto może go wywołać"
     },
     "rows": {
       "agents": {
         "covers": "Definicje agentów, ich powiązania z kanałami, rozmowy, zadania i status.",
-        "family": "Agenci"
+        "family": "Agenci",
+        "who": "Członkowie, dla agentów, które widzą. Zmiany zależą od twoich praw do agenta."
       },
       "approvals": {
         "covers": "Kolejka działań, których agent nie może podjąć samodzielnie, oraz jedno wywołanie, które je rozstrzyga.",
-        "family": "Zatwierdzenia"
+        "family": "Zatwierdzenia",
+        "who": "Członkowie uprawnieni do rozstrzygnięcia żądania."
       },
       "audit": {
-        "covers": "Hashowany łańcuchowo dziennik audytu organizacji z punktem końcowym weryfikacji. Dla właścicieli i administratorów.",
-        "family": "Audyt"
+        "covers": "Łańcuchowo haszowany dziennik audytu organizacji, z punktem weryfikacji.",
+        "family": "Audyt",
+        "who": "Właściciele i administratorzy organizacji."
       },
       "auth": {
         "covers": "Logowanie, odnowienie, wylogowanie, bieżąca tożsamość, sesje własne osoby.",
-        "family": "Uwierzytelnianie"
+        "family": "Uwierzytelnianie",
+        "who": "Trasy logowania są otwarte. Reszta działa na twoim własnym logowaniu."
       },
       "calls": {
         "covers": "Połączenia na kanale oraz sesja asystenta głosowego, transkrypcja i tokeny urządzeń.",
-        "family": "Połączenia i głos"
+        "family": "Połączenia i głos",
+        "who": "Członkowie, dla kanałów, w których są."
       },
       "channels": {
         "covers": "Model rozmów: kanały zawierają wątki, wątki zawierają wiadomości, odpowiedzi zagnieżdżają się pod korzeniem.",
-        "family": "Kanały i wątki"
+        "family": "Kanały i wątki",
+        "who": "Członkowie, dla kanałów, które widzą."
       },
       "connectedTools": {
         "covers": "Serwery MCP, do których ta instancja się odwołuje. Zobacz <mcp>MCP i połączone narzędzia</mcp>.",
-        "family": "Połączone narzędzia"
+        "family": "Połączone narzędzia",
+        "who": "Członkowie, w zakresie tego, czym mogą zarządzać."
       },
       "cost": {
-        "covers": "Rozliczanie tokenów i kosztów, budżety i czasy uruchomień; osobno kredyty i doładowania. Dla właścicieli i administratorów.",
-        "family": "Koszty i użycie"
+        "covers": "Rozliczanie tokenów i kosztów, budżetów i czasów uruchomień; osobno plany, kredyty i doładowania.",
+        "family": "Koszty i użycie",
+        "who": "Ledger: tylko operatorzy platformy. Rozliczenia: zalogowane osoby, w zakresie, na jaki pozwala usługa rozliczeń."
       },
       "executors": {
         "covers": "Komputery, na których pracują agenci, ich środowiska oraz kanał, przez który łączy się Nessie Computer.",
-        "family": "Komputery"
+        "family": "Komputery",
+        "who": "Osoby, z którymi komputer jest udostępniony. Nessie Computer łączy się własnym poświadczeniem."
       },
       "health": {
-        "covers": "Żywotność i gotowość, obie publiczne. <code>/api/health/ready</code> sprawdza też bazę danych.",
-        "family": "Stan"
+        "covers": "Żywotność i gotowość. <code>/api/health/ready</code> sprawdza też bazę danych.",
+        "family": "Stan",
+        "who": "Każdy."
       },
       "knowledge": {
         "covers": "Przestrzenie wersjonowanych stron i plików z komentarzami, linkami zwrotnymi i wyszukiwaniem.",
-        "family": "Wiedza"
+        "family": "Wiedza",
+        "who": "Członkowie, dla tego, co zostało im udostępnione."
       },
       "mail": {
         "covers": "Podłączone skrzynki pocztowe, skrzynki agentów oraz szkice napisane przez agenta do zatwierdzenia przez osobę.",
-        "family": "Poczta"
+        "family": "Poczta",
+        "who": "Właściciel skrzynki i osoby, z którymi jest udostępniona."
       },
       "organisation": {
-        "covers": "Administracja najemcą, zespołami i członkostwem, łącznie z zaproszeniami.",
-        "family": "Organizacja i zespoły"
+        "covers": "Administracja organizacją, zespołami i członkostwem, w tym zaproszenia.",
+        "family": "Organizacja i zespoły",
+        "who": "Członkowie mogą czytać jej części. Zarządzają nią właściciele i administratorzy."
       },
       "projects": {
-        "covers": "Śledzenie pracy: tablice i kolumny w projekcie, zadania na nich, iteracje nad nimi.",
-        "family": "Projekty i tablice"
+        "covers": "Śledzenie pracy: tablice i kolumny w projekcie oraz zadania na nich.",
+        "family": "Projekty i tablice",
+        "who": "Członkowie, dla projektów, które mogą otworzyć."
       },
       "runs": {
         "covers": "Żywe uruchomienia agentów: anulowanie, kontynuacja, ponowne uruchomienie, powiązanie z komputerem.",
-        "family": "Uruchomienia"
+        "family": "Uruchomienia",
+        "who": "Członkowie, którzy widzą uruchomienie. Zatrzymanie go lub zmiana wymaga praw do niego."
       },
       "search": {
         "covers": "Jedno wyszukiwanie w wybranym zespole, które zwraca tylko to, co możesz czytać, i podaje, co przeszukało.",
-        "family": "Wyszukiwanie"
+        "family": "Wyszukiwanie",
+        "who": "Członkowie."
       },
       "secrets": {
         "covers": "Magazyn poświadczeń tylko do zapisu z jawnymi uprawnieniami oraz warstwowe wartości konfiguracji.",
-        "family": "Sekrety i ustawienia"
+        "family": "Sekrety i ustawienia",
+        "who": "Członkowie, dla własnych wpisów. Wspólne wymagają praw do zespołu lub agenta."
       },
       "triggers": {
         "covers": "Harmonogramy i webhooki uruchamiające pracę agentów, wraz z historią uruchomień.",
-        "family": "Wyzwalacze"
+        "family": "Wyzwalacze",
+        "who": "Członkowie, dla wyzwalaczy, które widzą. Zmiany wymagają praw do wyzwalacza."
       },
       "uploads": {
         "covers": "Najpierw wgraj plik, a następnie połącz zwrócony identyfikator z wiadomością.",
-        "family": "Wgrywanie"
+        "family": "Wgrywanie",
+        "who": "Członkowie."
+      },
+      "agentLibrary": {
+        "covers": "Sklep agentów, szablony agentów i umiejętności, z których mogą korzystać agenci.",
+        "family": "Biblioteka agentów",
+        "who": "Członkowie. Niektóre zmiany wymagają administratorów lub operatorów platformy."
+      },
+      "workPlanning": {
+        "covers": "Połączone zewnętrzne tablice, cele, zestawy zadań wsadowych i wspólne tablice.",
+        "family": "Planowanie pracy",
+        "who": "Członkowie, dla projektów, które mogą otworzyć."
+      },
+      "workflows": {
+        "covers": "Definicje przepływów pracy, instalacje i uruchomienia.",
+        "family": "Przepływy pracy",
+        "who": "Członkowie. Niektóre zmiany wymagają uprawnień do administracji przepływami."
+      },
+      "events": {
+        "covers": "Publikowanie nazwanego zdarzenia. Zobacz <hooks>Wysyłanie zdarzeń do Nessie</hooks>.",
+        "family": "Zdarzenia",
+        "who": "Właściciele i administratorzy organizacji."
+      },
+      "policy": {
+        "covers": "Reguły polityki i sprawdzenia tego, co jest dozwolone.",
+        "family": "Reguły dostępu",
+        "who": "Reguły: operatorzy platformy. Sprawdzanie własnego dostępu: członkowie."
+      },
+      "receivers": {
+        "covers": "Adresy, które odbierają dostawy z innych systemów. Zobacz <hooks>Wysyłanie zdarzeń do Nessie</hooks>.",
+        "family": "Przychodzące webhooki",
+        "who": "Każdy, kto ma klucz webhooka, podpis albo tajny adres."
+      },
+      "people": {
+        "covers": "Profile, statusy, nadzór i ochrona.",
+        "family": "Osoby",
+        "who": "Członkowie. Niektóre części są ograniczone do danej osoby, jej przełożonego albo recenzenta."
+      },
+      "clientWork": {
+        "covers": "Rozmowy z klientami, kontakty, klienci, importy i Outbox.",
+        "family": "Klienci",
+        "who": "Członkowie z dostępem do Clients, w zakresie na jaki pozwalają ich prawa dostępu."
+      },
+      "clientChannels": {
+        "covers": "Połączone kanały klientów, czat na stronie, agenci stron i konfiguracja dostawców.",
+        "family": "Kanały klientów",
+        "who": "Członkowie z prawami do kanału. Część konfiguracji wymaga właścicieli albo administratorów."
+      },
+      "crm": {
+        "covers": "Rekordy CRM, profile, sugestie i synchronizacja z HubSpot.",
+        "family": "Synchronizacja CRM",
+        "who": "Członkowie z dostępem do rekordów."
+      },
+      "calendars": {
+        "covers": "Kalendarze Nessie i połączone konta Google.",
+        "family": "Kalendarze i Google",
+        "who": "Osoba, która połączyła konto, i osoby, z którymi kalendarz jest udostępniony."
+      },
+      "phone": {
+        "covers": "Numery, konfiguracja wiadomości tekstowych i głos.",
+        "family": "Telefon i SMS-y",
+        "who": "Członkowie z prawami do numeru. Zakup i konfiguracja są dodatkowo ograniczone."
+      },
+      "finance": {
+        "covers": "Gotówka, fakturowanie, rachunki dostawców, ledger, wypłaty i podatki.",
+        "family": "Finanse",
+        "who": "Osoby z dostępem do Finance. Każde działanie jest sprawdzane względem ich uprawnień."
+      },
+      "tables": {
+        "covers": "Schematy, wiersze, zapisane widoki i importy baz danych zespołu, tam, gdzie są włączone.",
+        "family": "Tabele zespołu",
+        "who": "Członkowie, dla tabel, które mogą czytać lub zmieniać."
+      },
+      "models": {
+        "covers": "Dostawcy, modele, routing, poziomy, osobiste subskrypcje modeli i modele lokalne.",
+        "family": "Modele AI",
+        "who": "Dostawcy, modele i routing: właściciele i administratorzy organizacji. Subskrypcje: każda osoba dla siebie."
+      },
+      "apps": {
+        "covers": "Sklep z aplikacjami, połączenia aplikacji, produkty i narzędzia.",
+        "family": "Aplikacje i narzędzia",
+        "who": "Członkowie dla własnych połączeń. Wspólne narzędzia i zatwierdzenia wymagają właścicieli albo administratorów."
+      },
+      "dashboards": {
+        "covers": "Pulpity, widżety i ich źródła danych.",
+        "family": "Pulpity",
+        "who": "Członkowie, dla pulpitów udostępnionych im."
+      },
+      "devSessions": {
+        "covers": "Sesje kodowania i sesje przeglądarki, które działają na komputerze.",
+        "family": "Kodowanie i przeglądarki",
+        "who": "Właściciel komputera i osoby, z którymi jest udostępniony."
+      },
+      "platform": {
+        "covers": "Operacje na poziomie całego wdrożenia, ogłoszenia i konfiguracja powiadomień push.",
+        "family": "Obsługa platformy",
+        "who": "Operatorzy platformy."
+      },
+      "publicForms": {
+        "covers": "Skrypt agenta strony, zapisy do newslettera, formularze kontaktowe i czat na stronie.",
+        "family": "Strona publiczna",
+        "who": "Odwiedzający stronę, w ramach własnych sprawdzeń każdej trasy."
       }
     },
-    "rights": "Uprawnienia są egzekwowane dla każdej trasy, a nie dla rodziny. Ogólnie: dziennik audytu, księga kosztów, reguły polityki i płaszczyzna sterowania wnioskowaniem to powierzchnie dla właścicieli i administratorów organizacji, podczas gdy rozmowy, projekty, wiedza i zatwierdzenia są otwarte dla każdego członka i zawężone do tego, co ten członek faktycznie widzi."
+    "rights": "Prawa są egzekwowane na poziomie trasy, a nie rodziny, więc ostatnia kolumna jest podsumowaniem. Wybrany zespół jest granicą danych: żądanie po zalogowaniu działa w obrębie jednego zespołu, a bycie właścicielem organizacji nie otwiera treści innego zespołu. Operator platformy to osoba, która prowadzi wdrożenie; to nie to samo co właściciel organizacji."
   },
   "examples": {
     "heading": "Przykłady krok po kroku",
@@ -208,6 +328,32 @@
       "created": "Nowa wiadomość to <code>201</code>:",
       "replay": "Powtórka z tym samym kluczem idempotentności odpowiada <code>200</code> z oryginalną wiadomością i pustą tablicą <code>pendingAgentInvites</code>, ponieważ pierwsza próba już wykonała powiadomienia i wysyłkę, które ta tablica opisuje.",
       "refusals": "Warto obsłużyć jawnie dwie odmowy na tej trasie. Treść przekraczająca limit długości czatu to <code>413 MESSAGE_TOO_LARGE</code>, a właściwą odpowiedzią jest wgranie tekstu jako pliku. Treść strukturalnie przypominająca poświadczenie to <code>422 SECRET_INTERCEPTED</code> — serwer odmawia, zanim wiadomość zostanie zapisana, wysłana lub zalogowana, a poświadczenie należy do <code>/api/v1/workflows/secrets</code>."
+    }
+  },
+  "webhooks": {
+    "heading": "Wysyłanie zdarzeń do Nessie",
+    "intro": "Są trzy sposoby, by inny system powiedział Nessie, że coś się wydarzyło. Wybierz według tego, co ma nastąpić dalej: wstawić wiadomość na kanał, uruchomić agenta albo zgłosić nazwane zdarzenie, na które może zareagować każdy pasujący wyzwalacz.",
+    "channel": {
+      "heading": "Publikuj na kanale",
+      "body": "Webhook kanału to tajny adres, który publikuje to, co wyślesz, jako wiadomość na jednym kanale. Nie budzi żadnego agenta. Adres jest poświadczeniem, więc trzymaj go w tajemnicy. Utwórz go w szczegółach kanału i przeczytaj <channelDocs>Webhooki kanału</channelDocs>, gdzie są kroki.",
+      "format": "Wyślij <code>POST</code> z treścią JSON lub zwykłym tekstem, do 64 KiB. W JSON wiadomość jest odczytywana z <code>text</code>, <code>content</code>, <code>message</code> albo <code>markdown</code>, z opcjonalnym <code>title</code>; wiadomość może mieć do 8 000 znaków.",
+      "responses": "Dostarczenie odpowiada <code>200</code> z <code>duplicate</code>, <code>messageId</code> i <code>ok</code>. Powtórzenie wartości <code>Idempotency-Key</code>, <code>X-Nessie-Delivery-Id</code> albo <code>X-GitHub-Delivery</code> odpowiada <code>duplicate: true</code> i nic nowego nie publikuje. Nieznany adres to <code>404</code>, kanał zarchiwizowany lub usunięty to <code>410</code>, pusta wiadomość to <code>400</code>, inny typ treści to <code>415</code>, a zbyt wiele żądań to <code>429</code> (60 na minutę dla każdego webhooka, 600 na minutę dla każdego adresu wysyłki)."
+    },
+    "trigger": {
+      "heading": "Uruchom agenta przez jego wyzwalacz",
+      "body": "Wyzwalacz webhook na agencie uruchamia tego agenta, gdy nadejdzie dostawa. Ustaw go tak, jak opisano w <automations>Automatyzacje agentów</automations>. Są dwa adresy odbiorcze, a wyzwalacz używa jednego z nich.",
+      "key": "Wyzwalacz bez sekretu podpisu używa wspólnego adresu i własnego klucza. Otwórz wyzwalacz i w sekcji <strong>Webhook endpoint</strong> wybierz <strong>Create a secret</strong>. Klucz jest pokazany tylko raz. Wyślij go jako token bearer albo w <code>X-Nessie-Trigger-Key</code>:",
+      "signed": "Wyzwalacz z sekretem podpisu ma własny adres i nie przyjmuje tam klucza ani na wspólnym adresie. Wyślij <code>X-Nessie-Signature</code> z szesnastkowym HMAC-SHA256 dokładnych bajtów treści, używając sekretu podpisu. Prefiks <code>sha256=</code> jest dozwolony. Sekret podpisu o długości od 16 do 2 048 znaków podajesz jako <code>webhookSigningSecret</code>, gdy tworzysz wyzwalacz przez API. Wyzwalacze Sentry i repozytoriów zamiast tego sprawdzają podpis własny dostawcy.",
+      "address": "Używaj adresów pokazanych tutaj, zaczynających się od <code>/api/triggers</code>, na swoim hoście API. Nie znajdują się pod <code>/api/v1</code>.",
+      "accepted": "Treść musi być JSON. Dostawa trafia do kolejki i dostaje odpowiedź <code>202</code>, zanim agent się uruchomi:",
+      "dedupe": "Aby ponowna próba nie uruchomiła wyzwalacza dwa razy, wyślij tę samą wartość w <code>X-Nessie-Delivery-Id</code>, <code>X-GitHub-Delivery</code> albo <code>X-Request-Id</code>. Powtórka odpowiada <code>existing: true</code>. Bez jednego z tych nagłówków każde żądanie uruchamia wyzwalacz.",
+      "refusals": "Odmowy: <code>401</code> przy brakującym kluczu lub złym podpisie, <code>403</code> przy kluczu, który nie pasuje do żadnego wyzwalacza, <code>404</code> przy podpisanym adresie bez takiego wyzwalacza, <code>409</code>, gdy wyzwalacz jest niedostępny albo agent nie jest w żadnym kanale, <code>415</code> dla treści, która nie jest JSON, oraz <code>429</code> z <code>Retry-After</code>, gdy jest zbyt wiele żądań.",
+      "untrusted": "Wyzwalacz ustawiony tak, by przyjmował dane od ludzi lub systemów, którym nie ufasz, przyjmuje tylko treść JSON do 16 KiB i odpowiada <code>429</code>, gdy jego kolejka przyjęć jest pełna."
+    },
+    "events": {
+      "heading": "Publikuj nazwane zdarzenie",
+      "body": "<code>POST /api/v1/workflows/events</code> zgłasza zdarzenie, na które reagują wyzwalacze zdarzeń systemowych. Wymaga tokenu sesji, a wywołać je może tylko właściciel albo administrator organizacji. Wyślij <code>eventType</code> i opcjonalnie <code>payload</code> oraz <code>dedupeKey</code>.",
+      "responses": "Odpowiedź to <code>202</code> z <code>accepted</code>, <code>eventType</code>, <code>existing</code> i <code>source</code>. Powtórzenie <code>dedupeKey</code> dla tego samego zdarzenia odpowiada <code>existing: true</code>. Nazwy, które Nessie zgłasza sam, są odrzucane kodem <code>400 EVENT_NAME_RESERVED</code>."
     }
   }
 }

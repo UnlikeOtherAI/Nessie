@@ -14,11 +14,11 @@
     "items": [
       "<strong>Kanallar.</strong> Ekipteki herkesin katılabildiği herkese açık kanallar ve yalnızca üyelerinin açabildiği korumalı kanallar.",
       "<strong>Konu dizileri.</strong> Yanıtlar yanıtladıkları mesajın altında, kendi okunmamış sayacıyla durur; böylece ana sohbet okunaklı kalır.",
-      "<strong>Doğrudan mesajlar.</strong> Bir kişiye ya da küçük bir gruba yazın; başkasının katılması gerektiğinde konuşmayı gruba çevirin.",
+      "<strong>Doğrudan mesajlar.</strong> Bir kişiye ya da küçük bir gruba yazın. Daha fazla kişi eklemek için bir kanal başlatın.",
       "<strong>Bahsetmeler ve bildirimler.</strong> Bir kişiden ya da ajandan bahsedin. Okunmamış sayaçları ve bir zil neyin beklediğini gösterir; bahsetme bilgisayarınıza veya telefonunuza bildirim olarak ulaşır.",
       "<strong>Dosyalar.</strong> Bir dosyayı mesaja bırakın. Her konuşma dosyalarını tek bir sekmede tutar ve tek bir basış dosyayı Belgeler’e kaydeder.",
       "<strong>Tepkiler, düzenleme ve arama.</strong> Emoji ile tepki verin, yazdığınızı düzenleyin veya silin ve bir kanalın mesajlarında arama yapın.",
-      "<strong>Aramalar.</strong> Bir konuşmadan arama başlatın; konuşmadaki kişilerin cihazları telefon gibi çalar. Aramanın kendisi, ekibinizin kullandığı görüşme hizmetinde, örneğin Google Meet veya Jitsi’de yapılır.",
+      "<strong>Aramalar.</strong> Bir sohbetten arama başlatın, o sohbetteki kişiler çalar. Arama, ekibinizin kullandığı Google Meet, Jitsi ya da Microsoft Teams gibi toplantı hizmetinde yürür.",
       "<strong>Webhook’lar.</strong> Diğer sistemleriniz bir kanala yazabilir: yazılım derlemesi tamamlandı, bir sipariş geldi."
     ]
   },

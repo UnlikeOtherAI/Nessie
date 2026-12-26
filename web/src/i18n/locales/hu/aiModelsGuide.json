@@ -1,0 +1,176 @@
+{
+  "purpose": {
+    "title": "Mire való",
+    "text": [
+      "Az ügynökök MI-modellekkel írják a válaszaikat. A szervezete modelljei közül soha nem név szerint választ: szintet választ, a szint határozza meg a modellt és azt, mennyire gondolkodik keményen. Ez az oldal leírja, mit futtat az egyes szintek, hol dolgozzák fel a kéréseket, ki választhatja az egyes szinteket, és mit használhat még."
+    ]
+  },
+  "where": {
+    "title": "Hol találja",
+    "items": [
+      "<strong>Admin</strong> → <strong>MI-modellek</strong>. Mindenki megnyithatja. A szervezet tulajdonosai és rendszergazdái ott módosítják a beállításokat, a csapat saját tulajdonosai és rendszergazdái a csapat részét, mindenki más pedig elolvassa, mi érvényes, és kitől kérdezhet.",
+      "Az oldalnak két fülje van: a <strong>Modellek</strong> a szintekhez és helyekhez, a <strong>Hang és hanganyag</strong> pedig a használt eszközön lévő diktáláshoz.",
+      "Egy ügynöknek egy szintet úgy választ, hogy megnyitja az ügynököt, és a <strong>Modell</strong> részhez lép. Lásd: <agentModel>Modell kiválasztása</agentModel>."
+    ]
+  },
+  "levels": {
+    "title": "Modellszintek",
+    "text": [
+      "A <strong>Szintek, amelyek közül az emberek választhatnak</strong> részben minden sor egy szint. Megmondja, mire való a szint, hogy egy adott számú kredit hány választ vagy hosszabb feladatot vesz meg rajta, és melyik modellt futtatja a csapat, amelyben dolgozik."
+    ],
+    "terms": [
+      {
+        "term": "Alacsony",
+        "meaning": "Gyors, rutinszerű munka a legalacsonyabb költségen."
+      },
+      {
+        "term": "Közepes",
+        "meaning": "A költség és a minőség jó egyensúlya a legtöbb munkához."
+      },
+      {
+        "term": "Magas",
+        "meaning": "Erősebb érvelés nehezebb kérdésekhez, magasabb költséggel."
+      },
+      {
+        "term": "Extra magas",
+        "meaning": "Összetett munka, amely sok lépésen át gondos mérlegelést igényel."
+      },
+      {
+        "term": "Maximum",
+        "meaning": "A legnehezebb problémák. Lassabb és drágább."
+      },
+      {
+        "term": "Ultra",
+        "meaning": "A legképesebb modell a legnagyobb erőfeszítésével. A leglassabb és a legdrágább."
+      }
+    ],
+    "after": [
+      "A Nessie üzemeltetői döntik el, melyik modell van az egyes szintek mögött, és mennyit gondolkodik. Ha ezt megváltoztatják, az ügynökök a következő futásuktól az új modellt használják.",
+      "Egy ügynök beállítható úgy, hogy többet vagy kevesebbet gondolkodjon, mint a szintje. Lásd: <thinking>Gondolkodás</thinking>.",
+      "Az a szint, amely <strong>Itt nem kínált.</strong> feliratot mutat, nem választható: ahol a csapata modelljei futnak, nincs hozzá beállított modell, vagy egy rendszergazda kikapcsolta."
+    ]
+  },
+  "prices": {
+    "title": "Mibe kerül egy szint",
+    "text": [
+      "A szervezete modelljeivel végzett munka kreditekkel fizethető. Magasabb szint ugyanazért a munkáért többe kerül.",
+      "A szinteket az egyes sorokon látható becslés alapján hasonlítsa össze: hány választ vagy hosszabb feladatot vesz meg egy meghatározott számú kredit. Az aktuális modellárakból számítják, ezért útmutató, nem ajánlat. Közzétett ár nélküli szint nem mutat becslést.",
+      "Az oldal nem sorolja fel az egyes modellek árait. Kredit vásárlásához, az egyenleg ellenőrzéséhez vagy annak megtekintéséhez, mit számláztak, nyissa meg az <strong>Admin</strong> → <strong>Jóváírások és számlázás</strong> részt; lásd: <billing>Jóváírások és számlázás</billing>."
+    ],
+    "after": [
+      "Egy régióban való futtatás felárral jár, ahogy a következő szakasz magyarázza. A saját MI-előfizetés vagy a saját számítógépen futó modell nem használja a szervezete kreditjeit."
+    ]
+  },
+  "residency": {
+    "title": "Hol futnak a modellek",
+    "text": [
+      "A szervezet tulajdonosai és rendszergazdái döntik el, hol dolgozzák fel az MI-modellekhez érkező kéréseket. Ez nem változtatja meg, hol tárolja a Nessie a dokumentumait vagy beszélgetéseit."
+    ],
+    "steps": [
+      "Nyissa meg az <strong>Admin</strong> → <strong>MI-modellek</strong> menüpontot.",
+      "A <strong>Hol futnak a modellek</strong> alatt válassza a <strong>Bárhol</strong>, a <strong>Csak Egyesült Államok</strong> vagy a <strong>Csak Európai Unió</strong> lehetőséget. Minden kártya megmutatja az árát és az általa futtatott modelleket.",
+      "Olvassa el a párbeszédablakot, amely felsorolja, mi változik, majd erősítse meg a helyet megnevező gombbal."
+    ],
+    "items": [
+      "<strong>Bárhol</strong>: minden szolgáltató a régiói közül bármelyikben feldolgozza a kérést, amelyet választ, a <strong>Szabványos ár</strong> szerint. Ez addig marad érvényben, amíg valaki mást nem választ. Nem tartalmazza Kínát: a Nessie nem kínál kínai szolgáltatók modelljeit.",
+      "<strong>Csak Egyesült Államok</strong> vagy <strong>Csak Európai Unió</strong>: minden kérést ott dolgoznak fel. Az egy régióban futó csapat 10%-kal többe kerül, mint a Bárhol. A modellszolgáltatók számolják fel ezt, és nekik megy, nem a Nessie-nak.",
+      "<strong>Nem elérhető</strong>: a Nessie-ban ahhoz a helyhez nincs beállított modell, ezért nem választható. Kérdezze meg azokat, akik üzemeltetik."
+    ],
+    "after": [
+      "Minden ügynök a következő futásánál változik. A már futó feladatok ott fejeződnek be, ahol elkezdődtek. Egy szint eltérő modellen futhat az egyik helyen, mint a másikon, mert egy modell csak ott érhető el, ahol a szolgáltatója feldolgozhatja."
+    ]
+  },
+  "require": {
+    "title": "Kötelezze minden csapatra",
+    "text": [
+      "A szervezet helye csak alapértelmezés, hacsak nem kötelezi."
+    ],
+    "steps": [
+      "Kapcsolja be az <strong>Ezeket a beállításokat kötelezővé tenni minden csapatnak</strong> kapcsolót. A párbeszédablak megmondja, hány csapat fog átkerülni.",
+      "Erősítse meg. Minden csapat most a szervezet helyén fut, a szervezet szintbeállításaival, és egyik csapat sem módosíthatja azokat."
+    ],
+    "after": [
+      "A kapcsoló kikapcsolt állapotában egy csapat máshol is futhat, és szigorúbbá teheti a szinteket. Egy csapatra való választáshoz váltson arra a csapatra, és a csapat neve melletti <strong>Hol futnak a modellek</strong> részben válassza a <strong>Kövesse a szervezetet</strong> lehetőséget vagy a három hely egyikét. Ezt megteheti a szervezet tulajdonosa és rendszergazdája, valamint a csapat saját tulajdonosai és rendszergazdái. A kapcsoló újbóli kikapcsolása minden csapatnak visszaadja azt, amit korábban választott."
+    ]
+  },
+  "access": {
+    "title": "Ki választhat szintet",
+    "text": [
+      "Minden szint nyitott <strong>Mindenki</strong>, <strong>Csak adminisztrátorok</strong> vagy <strong>Senki</strong> számára. Ez azt dönti el, ki választhatja ki a szintet egy ügynöknek, nem azt, hogy ki beszélhet az ügynökkel."
+    ],
+    "steps": [
+      "Nyissa meg az <strong>Admin</strong> → <strong>MI-modellek</strong> menüpontot, és lépjen a <strong>Szintek, amelyek közül az emberek választhatnak</strong> részre.",
+      "A szint sorának végén válassza ki, ki használhatja. A <strong>Szervezet</strong> oszlop minden csapatra vonatkozik. A csapata nevét viselő oszlop csak arra a csapatra.",
+      "Ha az ügynökök már olyan szintet használnak, amelyet <strong>Senki</strong> értékre állított, olvassa el a párbeszédablakot, amely megmondja, hányan és melyik szinten fognak futni, majd erősítse meg."
+    ],
+    "after": [
+      "Egy csapat egy szintet szigorúbbá tehet a szervezetnél, de lazábbá soha. Legalább egy szintnek elérhetőnek kell maradnia. Itt az adminisztrátorok a szervezet tulajdonosai és rendszergazdái, valamint a csapat saját tulajdonosai és rendszergazdái.",
+      "Az olyan szinten lévő ügynök, amely <strong>Csak adminisztrátorok</strong> lesz, megtartja azt. Az olyan szinten lévő ügynök, amely <strong>Senki</strong> lesz, a legközelebbi alatta lévő még felajánlott szinten fut, vagy a legalacsonyabb felette lévőn, és ha újra felajánlják, visszaáll a mentett szintjére."
+    ]
+  },
+  "ownComputers": {
+    "title": "MI az emberek saját számítógépén",
+    "text": [
+      "Az emberek ügynököket futtathatnak a saját számítógépükön üzemeltetett modellen, vagy ott telepített Codexen vagy Claude Code-on. A szervezet tulajdonosai és rendszergazdái döntik el, hogy ez engedélyezett-e, az <strong>Admin</strong> → <strong>MI-modellek</strong> részben, az <strong>MI az emberek saját számítógépén</strong> alatt.",
+      "Az engedélyezés nem választ számítógépet vagy modellt senkinek. Lásd: <localModels>MI-modellek a saját számítógépeken</localModels>, hogy hogyan kapcsolja be, zárja le minden csapatra, és hogyan csatlakoztasson számítógépet."
+    ]
+  },
+  "personalPlan": {
+    "title": "Használja saját MI-előfizetését",
+    "steps": [
+      "Nyissa meg ezt: <strong>Az Ön beállításai</strong> → <strong>Csatlakoztatott fiókok</strong> → <strong>MI-szolgáltató</strong>.",
+      "A <strong>Személyes modellelőfizetések</strong> alatt nyomja meg a szolgáltatója <strong>Csatlakoztatás</strong> gombját, illessze be a kulcsot az <strong>Előfizetési kulcs</strong> mezőbe, majd nyomja meg az <strong>Előfizetés csatlakoztatása</strong> gombot.",
+      "Nyissa meg az ügynököt, lépjen a <strong>Modell</strong> részhez, és a <strong>További beállítások</strong> alatt futtassa a saját modelljén."
+    ],
+    "after": [
+      "A kapcsolata privát marad. Mások használhatnak olyan ügynököt, amelyet Ön rendelt hozzájuk, vagy cserélhetik annak modelljét, de a kapcsolatát nem kezelhetik és nem használhatják újra. Ha bontja az előfizetést, az arra futni állított ügynökök leállnak, amíg újra nem csatlakoztatja, vagy másik modellt nem választ.",
+      "A ChatGPT-előfizetés helyette a Nessie Computeren keresztül csatlakozik; lásd: <chatgpt>ChatGPT-előfizetés csatlakoztatása</chatgpt>."
+    ]
+  },
+  "audio": {
+    "title": "Diktáljon egy modellel az eszközén",
+    "text": [
+      "A <strong>Hang és hanganyag</strong> fülön a <strong>Helyi angol diktálás</strong> a beszédet szöveggé alakítja az Ön eszközén, használati díj nélkül. Ezek a beállítások arra az eszközre vonatkoznak, és nem változtatják meg a csapata modelljeit."
+    ],
+    "steps": [
+      "Nyissa meg a Nessie alkalmazást az eszközön, majd az <strong>Admin</strong> → <strong>MI-modellek</strong> → <strong>Hang és hanganyag</strong> részt.",
+      "Nyomja meg az <strong>Ingyenes modell letöltése</strong> gombot. A letöltés 663 MB, és legalább 2 GB szabad hely kell hozzá.",
+      "Amikor az oldal jelzi, hogy az angol diktálás kész, nyomja meg a mikrofont egy beszélgetésben, beszéljen, és küldés előtt ellenőrizze a szöveget."
+    ],
+    "after": [
+      "A helyi diktáláshoz 64 bites eszköz kell, legalább 8 GB memóriával. Böngésző nem tudja letölteni a modellt. Az asztali és telefonos alkalmazásokról bővebben: <dictation>Helyi angol diktálás</dictation>."
+    ]
+  },
+  "words": {
+    "title": "A szavak jelentése",
+    "terms": [
+      {
+        "term": "Szint",
+        "meaning": "Amit egy ügynöknek a modell helyett választ. Hat van belőlük, az Alacsonytól az Ultráig."
+      },
+      {
+        "term": "Ezen fut",
+        "meaning": "Az a modell, amely a csapatában egy szintre válaszol."
+      },
+      {
+        "term": "Kövesse a szervezetet",
+        "meaning": "A csapat a szervezet helyét használja, és annak változásával együtt változik."
+      },
+      {
+        "term": "A szervezet írja elő",
+        "meaning": "Egy szervezettulajdonos vagy rendszergazda minden csapatra beállította a helyet."
+      },
+      {
+        "term": "Személyes modell",
+        "meaning": "Valakinek a számítógépén lévő modell, vagy az általa fizetett MI-előfizetés. A szervezet sem nem választja ki, sem nem fizeti."
+      }
+    ]
+  },
+  "good": {
+    "title": "Jó tudni",
+    "items": [
+      "A Hol futnak a modellek a szervezete által fizetett modelleket fedi le. Nem állítja le egy személy saját számítógépén lévő modellt.",
+      "Másik csapat beállításainak módosításához előbb váltson arra a csapatra."
+    ]
+  }
+}

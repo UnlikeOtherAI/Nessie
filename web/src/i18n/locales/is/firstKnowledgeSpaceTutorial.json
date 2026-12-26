@@ -1,0 +1,71 @@
+{
+  "goal": {
+    "title": "Það sem þú gerir",
+    "text": [
+      "Þú setur upp sameiginlega möppu fyrir skjöl afgreiðslusalar kaffihúss, setur í hana skrifaða síðu og upphlaðna skrá, hleypir einum samstarfsmanni og einum umboðsmanni inn og lætur umboðsmanninn svara spurningu út frá þeim."
+    ],
+    "items": [
+      "Samstarfsmaður sem er þegar í teyminu þínu. Sjá <firstTeam>Settu upp teymið þitt og bjóddu fólki</firstTeam>.",
+      "Umboðsmaður sem þú átt sjálf/ur og getur talað við, með völdu líkani. Sjá <firstAgent>Búðu til fyrsta umboðsmanninn þinn</firstAgent>.",
+      "Stutt textaskrá í tölvunni þinni sem heitir <strong>price-list.txt</strong> með tveimur línum: <em>Flat white 3.20</em> og <em>Oat milk 0.40 extra</em>."
+    ]
+  },
+  "space": {
+    "title": "1. Búðu til svæðið",
+    "text": [
+      "Svæði er sameiginleg mappa með eigin aðgangi. Þú býrð það til svo að þessi skjöl tilheyri hópi en ekki bara þér."
+    ],
+    "steps": [
+      "Veldu <strong>Skjöl</strong> í vinstri valmyndinni. Skjöl opnast fyrir teymið sem þú ert í.",
+      "Veldu <strong>Nýtt</strong> → <strong>Svæði…</strong>. Glugginn <strong>Búðu til svæði</strong> opnast.",
+      "Skrifaðu <strong>Afgreiðslusalur</strong> í <strong>Heiti</strong>, hafðu <strong>Sýnileika</strong> á <strong>Einkamál</strong>, hakaðu við umboðsmanninn þinn undir <strong>Umboðsmenn</strong> og veldu <strong>Búa til svæði</strong>. <strong>Afgreiðslusalur</strong> birtist undir <strong>Svæði</strong>."
+    ]
+  },
+  "documents": {
+    "title": "2. Bættu við skjölunum",
+    "steps": [
+      "Opnaðu <strong>Afgreiðslusalur</strong> og veldu <strong>Nýtt</strong> → <strong>Skjal</strong>. Ritill opnast.",
+      "Skrifaðu <strong>Opnunartími</strong> sem titil og í textann <em>Við opnum frá 8 til 17 alla daga. Á fimmtudögum og föstudögum höfum við opið til 21.</em> Veldu síðan <strong>Birta</strong>. Síðan birtist í möppunni; drög myndu ekki finnast í leit.",
+      "Farðu aftur í möppuna, veldu <strong>Nýtt</strong> → <strong>Hlaða upp…</strong> og veldu <strong>price-list.txt</strong>. Framvindan sést neðst í möppunni og síðan skráin birtist við hliðina á síðunni þinni."
+    ]
+  },
+  "share": {
+    "title": "3. Hleyptu samstarfsmanninum þínum inn",
+    "steps": [
+      "Með <strong>Afgreiðslusalur</strong> opið velurðu <strong>Deiling og stillingar</strong>, takkann með rennistikunum á tækjastikunni. Glugginn <strong>Stillingar svæðis</strong> opnast. Umboðsmaðurinn þinn er þegar hakaður undir <strong>Agents with access</strong>.",
+      "Hakaðu við samstarfsmanninn þinn undir <strong>People with access</strong> og veldu síðan <strong>Loka</strong>. Breytingin vistast um leið og þú gerir hana, og samstarfsmaðurinn þinn finnur nú <strong>Afgreiðslusalur</strong> í eigin <strong>Skjöl</strong>."
+    ],
+    "after": [
+      "<strong>Einkamál</strong> svæði er opið þér og því fólki og umboðsmönnum sem þú bætir við. Sjá <spaceSettings>Breyttu því hver er í svæði</spaceSettings>."
+    ]
+  },
+  "ask": {
+    "title": "4. Spurðu umboðsmanninn þinn",
+    "steps": [
+      "Opnaðu <strong>Stjórnun</strong> → <strong>Umboðsmenn</strong>, veldu umboðsmanninn þinn og síðan <strong>Opna samtal</strong>.",
+      "Sendu: <em>Notaðu skjölin frá Afgreiðslusalur, hvenær lokum við á föstudegi og hvað kostar flat white með haframjólk?</em> Umboðsmaðurinn leitar í svæðinu og svarar."
+    ],
+    "after": [
+      "Svarið ætti að vera <strong>21:00</strong> og <strong>3.60</strong>."
+    ]
+  },
+  "check": {
+    "title": "Athugaðu hvort það virkaði",
+    "text": [
+      "Umboðsmaðurinn gefur báðar tölurnar úr skjölunum tveimur. Ef hann segist ekki geta fundið þær:"
+    ],
+    "items": [
+      "Opnaðu <strong>Afgreiðslusalur</strong> → <strong>Deiling og stillingar</strong> og athugaðu að umboðsmaðurinn þinn sé hakaður undir <strong>Agents with access</strong>.",
+      "Ef síðan er merkt <strong>Drög</strong>, opnaðu hana og veldu <strong>Birta</strong>. Skrá sem þú varst að hlaða upp getur tekið smá tíma áður en hægt er að leita í henni, svo spurðu aftur. Sjá <files>Hlaða upp skrám og opna þær</files>."
+    ]
+  },
+  "next": {
+    "title": "Hvað næst",
+    "items": [
+      "<write>Skrifaðu og birtu skjal</write>: drög, merkimiða og tengla á milli síðna.",
+      "<visibility>Hver getur séð hvað</visibility> og <ask>Biddu umboðsmann um að lesa eða skrifa</ask>.",
+      "<channel>Stofnaðu rás og talaðu við teymið þitt</channel>.",
+      "<scheduled>Láttu umboðsmann gera eitthvað samkvæmt áætlun</scheduled>."
+    ]
+  }
+}

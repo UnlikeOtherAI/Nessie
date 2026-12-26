@@ -8,7 +8,7 @@
     "items": [
       "În Dev, deschideți Lucru și alegeți Fluxuri de lucru. Porniți de la un șablon sau o planșă goală. Atingeți un pas pentru a-l edita. Salvați schița și publicați o versiune. Modificați planul tichetului în secțiunea de dependențe.",
       "Deschideți <strong>Dev</strong> din bara laterală principală, sub <strong>Projects</strong> (Proiecte). Se deschide pe <strong>Work</strong> (Lucru).",
-      "Meniul Dev are trei pagini, <strong>Work</strong>, <strong>Machines</strong> (Mașini) și <strong>Failing CI</strong> (CI cu erori), apoi <strong>Needs you</strong> (Vă așteaptă) și <strong>Tickets in progress</strong> (Tichete în lucru), cu un rând pentru fiecare tichet. Sesiunile dumneavoastră T3 Code vin după ele, sub <strong>T3 Sessions</strong>; apăsați pe el pentru a deschide sau închide lista.",
+      "Meniul Dev are șase pagini: <strong>Work</strong>, <strong>Machines</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> și <strong>Preferințe modele</strong>, apoi <strong>Necesită atenția dvs.</strong> și <strong>Tickete în lucru</strong>, cu un rând pentru fiecare ticket. Sesiunile dvs. T3 Code sunt sub <strong>T3 Sessions</strong>, după ele. Apăsați-l ca să deschideți sau să închideți lista.",
       "Pe telefon, Dev se deschide pe meniul său. Alegeți de acolo <strong>Work</strong> sau un tichet.",
       "Pagina unei mașini se deschide din rândul ei din <strong>Machines</strong>. Are filele <strong>Monitor</strong> (Monitorizare), <strong>Computer sessions</strong> (Sesiuni ale computerelor) și <strong>Availability</strong> (Disponibilitate), iar sus <strong>Pause all work</strong> (Pune pe pauză tot lucrul). <strong>Monitor</strong> arată într-un grafic utilizarea procesorului și a plăcii grafice din ultimele 60 de secunde; în aplicațiile pentru telefon și tabletă, atingeți graficul ca să citiți un anumit moment."
     ]
@@ -89,7 +89,7 @@
       "<strong>Your computers (Computerele dumneavoastră):</strong> lucrul dumneavoastră are prioritate. Preiau tichete ale echipei doar când le împrumutați.",
       "<strong>Shared with you (Partajate cu dumneavoastră):</strong> computerele altor persoane pe care le puteți folosi."
     ],
-    "columns": "O pictogramă verde indică faptul că mașina este online. Fiecare rând arată câte <strong>Coding sessions</strong> rulează din câte permite mașina (<strong>4 of 6 in use</strong>, adică 4 din 6 ocupate) și, dedesubt, <strong>Taking work</strong> (Preia lucru) sau de ce nu; dacă pot rula <strong>Builds</strong> (Compilări); și <strong>Load</strong> (Încărcarea), CPU și memoria. Încărcarea se citește cât timp pagina este deschisă; <strong>No reading</strong> (Nicio măsurătoare) înseamnă că mașina nu a raportat în ultimele 30 de secunde, adesea pentru că este offline. Alegeți <strong>Live load</strong> (Încărcare în direct) pentru valorile în direct ale tuturor mașinilor.",
+    "columns": "Un pictogram verde înseamnă că el computer este online. Fiecare rând arată câte <strong>Sesiuni de codare</strong> rulează din câte permite mașina (<strong>4 din 6 în uz</strong>) și, sub acestea, <strong>Taking work</strong> sau de ce nu; dacă pot rula <strong>Builds</strong>; și <strong>Load</strong>, CPU-ul și memoria. Load se citește cât timp este deschisă pagina; <strong>No reading</strong> înseamnă că mașina nu s-a raportat în ultimele 30 de secunde, adesea pentru că este offline. Alegeți <strong>Live load</strong> pentru citirile în timp real ale fiecărei mașini sau <strong>Builds</strong> pentru build-urile echipei.",
     "t3": "Secțiunea <strong>T3 Code</strong> din partea de jos listează conexiunile T3 Code pe care le folosește Dev, dacă fiecare este <strong>Connected</strong> (Conectată) și computerul pe care rulează (<strong>Runs on</strong>, Rulează pe).",
     "figure": {
       "alt": "Pagina Machines din Dev: mașinile echipei, computerele dumneavoastră și computerele partajate cu dumneavoastră, fiecare cu sesiunile de programare în uz, compilările și încărcarea, apoi conexiunile T3 Code.",
@@ -156,7 +156,7 @@
   },
   "apps": {
     "title": "Dev în aplicațiile pentru telefon",
-    "intro": "În aplicațiile pentru telefon, deschideți <strong>More</strong> și alegeți <strong>Dev</strong>. Se deschide pe meniul său (<strong>Work</strong>, <strong>Machines</strong> și <strong>Failing CI</strong>, apoi tichetele care vă așteaptă și tichetele în lucru), iar pe orice ecran puteți trage în jos pentru a-l citi din nou.",
+    "intro": "În aplicațiile de telefon, deschideți <strong>Mai multe</strong> și alegeți <strong>Dev</strong>. Se deschide la meniul lui (<strong>Work</strong>, <strong>Machines</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> și <strong>Preferințe modele</strong>, apoi tickete care necesită atenția dvs. și tickete în lucru), iar puteți trage în jos pe orice ecran ca să-l reîncărcați.",
     "items": [
       "<strong>Work</strong>: comutați între <strong>In progress</strong> (În lucru) și <strong>Done</strong> (Finalizate) și deschideți un tichet.",
       "Un tichet: citiți etapa lui, sesiunile lui de programare și <strong>What happened</strong> (Ce s-a întâmplat), apoi alegeți platforma sau mașina la <strong>Where it runs</strong> (Unde rulează). Când o sesiune vă așteaptă, apăsați <strong>Answer in T3 Code</strong> (Răspunde în T3 Code).",
@@ -279,7 +279,148 @@
   },
   "deepTest": {
     "title": "DeepTest",
-    "preview": "Deschide <strong>Dev → DeepTest</strong> pentru a citi un raport demonstrativ și a încerca verificarea identității și acordul cu date de exemplu.",
-    "access": "Apoi deschide <strong>Acces</strong> pentru a vedea acordul demonstrativ și starea simulată a verificării identității. Lista de persoane apare când în această filă există un proiect de securitate."
+    "preview": "Deschideți <strong>Dev → DeepTest</strong> ca să fie verificat pentru slăbiciuni de securitate codul dintr-un depozit. Înainte de prima verificare, vă confirmați identitatea, iar organizația dvs. semnează acordul DeepTest.",
+    "access": "<deepTest>Rularea unei verificări de securitate pentru un depozit</deepTest> explică fiecare pas, cum se citesc constatările și cine le poate vedea."
+  },
+  "dashboard": {
+    "title": "Urmăriți încărcarea unui computer și cotele de cont",
+    "steps": [
+      "Deschideți <strong>Dev → Machines</strong> și alegeți <strong>Live load</strong> pentru fiecare mașină, sau deschideți o mașină și alegeți <strong>Monitor</strong>.",
+      "Alegeți un aspect: <strong>Cadrane</strong>, <strong>Bare</strong> sau <strong>Istoric</strong>. Alegerea dvs. este reținută pe dispozitiv.",
+      "Citiți <strong>CPU</strong>, <strong>GPU</strong>, <strong>Memorie</strong>, <strong>Disc</strong> și <strong>VRAM</strong>, cu istoricul ultimelor 60 de secunde. <strong>Procese principale</strong> listează ce folosește mașina, cu tabelul complet pe pagina proprie a mașinii.",
+      "Citiți <strong>Cote de cont</strong> pentru limitele abonamentelor aplicațiilor de codare conectate pe computerele dvs., inclusiv Claude Code, Codex, Kimi, site-ul Grok, Grok Build, Cursor, Antigravity și OpenCode Go. Mai întâi se arată alocația săptămânală, cu momentul când se resetează."
+    ],
+    "terms": [
+      {
+        "term": "Live",
+        "meaning": "Citirile sosesc."
+      },
+      {
+        "term": "Se conectează…",
+        "meaning": "Nessie deschide citirile."
+      },
+      {
+        "term": "Not answering",
+        "meaning": "Computerul nu răspunde."
+      },
+      {
+        "term": "Se așteaptă citirile sistemului",
+        "meaning": "Computerul este conectat, dar nu a trimis încă citiri."
+      },
+      {
+        "term": "Ultima citire",
+        "meaning": "Cifrele sunt vechi. Provin de la ultimul raport primit."
+      },
+      {
+        "term": "Citirile nu au putut fi încărcate",
+        "meaning": "Nessie nu a putut obține citirile."
+      }
+    ],
+    "after": [
+      "Doar persoana care a conectat un computer îi poate vedea cotele de cont. Un cont conectat pe mai multe computere apare o singură dată și nu se adună. Citirile se colectează doar cât timp cineva le vizualizează. Pentru limitele site-ului Grok, deschideți aplicația SysMon de pe acel computer și conectați-vă la Grok."
+    ]
+  },
+  "buildStates": {
+    "title": "Citiți ce face un build",
+    "text": [
+      "Fiecare build arată <strong>Trecut</strong>, <strong>Rezervat</strong>, <strong>Pași</strong> și <strong>Ultima activitate</strong>, cu unul dintre aceste cuvinte. <strong>Întreabă asistentul</strong> deschide o conversație cu Asistentul dvs. personal despre build și o lasă să ruleze."
+    ],
+    "terms": [
+      {
+        "term": "Așteaptă",
+        "meaning": "Build-ul nu a pornit."
+      },
+      {
+        "term": "Nu poate porni",
+        "meaning": "Fiecare obstacol raportat pentru el este permanent, deci așteptarea nu ajută."
+      },
+      {
+        "term": "În rulare",
+        "meaning": "Build-ul lucrează."
+      },
+      {
+        "term": "Liniștit",
+        "meaning": "Build-ul rulează și nu a afișat nimic de ceva vreme."
+      },
+      {
+        "term": "Pare blocat",
+        "meaning": "Builderella nu raportează niciun rezultat, iar de cel puțin un minut procesorul și memoria aproape nu s-au schimbat."
+      },
+      {
+        "term": "Utilizare necunoscută",
+        "meaning": "Nu există nicio citire a cât folosește build-ul."
+      },
+      {
+        "term": "Peste partea lui",
+        "meaning": "Build-ul folosește mai mult decât a rezervat. Limitele sunt orientative, deci build-urile pot face asta."
+      },
+      {
+        "term": "Fără raport",
+        "meaning": "Mașina care îl rulează a încetat să mai raporteze. Build-ul poate rula în continuare."
+      },
+      {
+        "term": "Se oprește",
+        "meaning": "Nessie așteaptă ca Builderella să confirme curățarea și eliberarea a ceea ce ținea build-ul."
+      },
+      {
+        "term": "Oprit",
+        "meaning": "Build-ul a fost oprit."
+      },
+      {
+        "term": "Finished",
+        "meaning": "Build-ul s-a încheiat."
+      },
+      {
+        "term": "Se verifică curățarea",
+        "meaning": "Build-ul s-a încheiat și curățarea lui este verificată."
+      }
+    ]
+  },
+  "stopBuild": {
+    "title": "Opriți un build sau părăsiți unul comun",
+    "text": [
+      "Butoanele apar doar când aveți controlul asupra build-ului."
+    ],
+    "steps": [
+      "Deschideți build-ul.",
+      "Alegeți <strong>Oprește build-ul</strong> pentru un build care rulează, <strong>Scoate din coadă</strong> pentru unul care așteaptă sau <strong>Părăsește build-ul comun</strong> pentru unul la care mai așteaptă și alții.",
+      "Citiți confirmarea. Pentru un build care a pornit, bifați <strong>Înțeleg că lucrul poate fi încă în desfășurare.</strong>",
+      "Confirmați sau alegeți <strong>Lasă să ruleze</strong> dacă vă răzgândiți."
+    ],
+    "after": [
+      "Resursele rămân rezervate până când curățarea este confirmată. Părăsirea unui build comun îl poate lăsa să ruleze în continuare: alți oameni îl pot folosi în continuare, iar Builderella îl oprește doar dacă ați fost ultimul. Dacă Nessie spune că oprirea nu este confirmată, verificați Builderella înainte să încercați din nou."
+    ]
+  },
+  "failingCi": {
+    "title": "Urmăriți verificările care eșuează în depozitele dvs.",
+    "text": [
+      "<strong>Failing CI</strong> listează cererile pull cu verificări care eșuează, din depozitele pe care le alegeți. Le citește prin conexiunea GitHub a echipei, nu prin computerele dvs."
+    ],
+    "steps": [
+      "Deschideți <strong>Dev → Failing CI</strong>. Dacă GitHub nu este conectat, alegeți <strong>Gestionează conexiunea GitHub</strong>.",
+      "Alegeți <strong>Alege depozitele</strong>, găsiți fiecare cu <strong>Caută depozite GitHub</strong>, selectați-l și alegeți <strong>Gata</strong>. Se verifică doar depozitele selectate.",
+      "Setați <strong>Cereri pull pe depozit</strong> (3 la început, de la 1 la 20).",
+      "Alegeți <strong>Sortează după</strong>: <strong>Actualizate recent, primele</strong>, <strong>Actualizările cele mai vechi, primele</strong> sau <strong>Numele depozitului</strong>.",
+      "Alegeți <strong>Reîmprospătați</strong> ca să citiți din nou verificările."
+    ],
+    "after": [
+      "Alegerea depozitelor, limita și ordinea de sortare sunt salvate pe dispozitivul pe care îl folosiți. Dacă unele rezultate nu au putut fi citite, pagina spune că lista poate fi incompletă și nu le arată ca trecute."
+    ]
+  },
+  "t3Permissions": {
+    "title": "Aprobați ca T3 să ruleze pe un computer și importați istoricul T3",
+    "text": [
+      "Acești pași sunt pentru computerele Windows, din fila <strong>Sessions</strong> a unui computer. Cererile vin de la Nessie Computer de pe acea mașină, deci nu apare nimic până când nu oferă una."
+    ],
+    "steps": [
+      "Deschideți computerul, alegeți <strong>Sessions</strong> și alegeți <strong>Permisiunea de execuție T3</strong>.",
+      "Sub <strong>Permite T3 să ruleze pe acest computer</strong>, alegeți <strong>Revizuiește cererea</strong> la o cerere disponibilă.",
+      "Confirmați cererea în caseta protejată Nessie Computer de pe computer, apoi reîmprospătați pagina.",
+      "Introduceți codul de conectare și alegeți <strong>Aprobă pentru această echipă</strong>. Permisiunea durează până la 24 de ore. <strong>Revocă permisiunea</strong> o oprește și nu anulează lucrul deja rulat.",
+      "Ca să aduceți sesiunile T3 mai vechi, proprietarul computerului alege <strong>Importă istoricul T3</strong>, apoi <strong>Cere permisiunea</strong> pentru o sursă pe care o oferă computerul, apoi <strong>Revizuiește permisiunea</strong> și aprobă cu codul de conectare. După aceea, trimiteți cererea <strong>Importă istoricul T3 păstrat</strong> și confirmați-o în Nessie Computer."
+    ],
+    "after": [
+      "Dacă pagina spune că nu există o cerere curentă disponibilă, deschideți Nessie Computer pe computer și verificați că serviciul său protejat este conectat. Dacă spune că computerul nu a oferit o sursă T3 păstrată, nu există istoric de importat. Revocarea unei permisiuni de import nu șterge istoricul deja copiat."
+    ]
   }
 }

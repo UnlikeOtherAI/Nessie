@@ -1,0 +1,121 @@
+{
+  "purpose": {
+    "title": "Hva det er til for",
+    "text": [
+      "Sett opp e-postadressene virksomheten din skriver fra, for eksempel en salgs- eller støtteadresse, velg hvilke agenter som kan bruke dem, og gi utgående e-post en firmasignatur."
+    ]
+  },
+  "where": {
+    "title": "Slik finner du den",
+    "items": [
+      "<strong>Admin</strong> › <strong>E-postadresser</strong> viser dine egne tilkoblede kontoer og, for eiere og administratorer i organisasjonen, det valgte teamets delte adresser. Trykk på en adresse for å åpne siden for den.",
+      "Fanen <strong>E-postsignaturer</strong> på samme side inneholder signaturene. Den vises for eiere og administratorer i organisasjonen og for personer som administrerer teamets signaturer.",
+      "Dine egne signaturopplysninger og valg finner du under <strong>Dine innstillinger</strong> › <strong>Profil</strong>.",
+      "For å svare kunder fra en adresse, legg den til i Clients. Se <channels>Kundekanaler</channels>. For å lese din egen e-post, se <inbox>E-postinnboks</inbox>."
+    ]
+  },
+  "personal": {
+    "title": "Koble til din egen adresse",
+    "steps": [
+      "Åpne <strong>Admin</strong> › <strong>E-postadresser</strong> og trykk på <strong>Koble til personlig e-post</strong>.",
+      "Skriv inn e-postadressen din og trykk på <strong>Fortsett</strong>. Nessie slår opp serverinnstillingene og spør etter det som trengs for å logge inn."
+    ],
+    "after": [
+      "En personlig adresse er privat, med mindre du deler den med teamet ditt."
+    ]
+  },
+  "team": {
+    "title": "Legg til en teamadresse",
+    "text": [
+      "Du må være eier eller administrator i organisasjonen, med teamet valgt."
+    ],
+    "steps": [
+      "Åpne <strong>Admin</strong> › <strong>E-postadresser</strong> og trykk på <strong>Legg til adresse</strong>.",
+      "Skriv inn adressen, trykk på <strong>Fortsett</strong> og logg inn når du blir bedt om det.",
+      "Under <strong>Hvilke agenter kan bruke den?</strong> slår du på agentene som kan jobbe med den, og trykker på <strong>Fortsett</strong>. Hver e-post en agent sender fra den, venter på din godkjenning.",
+      "Under <strong>Svar kunder fra den?</strong> trykker du på <strong>Legg til i Clients</strong> for å legge den i teamets delte innboks, eller på <strong>Ikke nå</strong>."
+    ],
+    "after": [
+      "Når adressen er tilkoblet, beholder du den når du lukker dialogen. Du kan svare på de to spørsmålene senere, på adressens side og i Clients.",
+      "Svar fra Clients-innboksen starter avslått. Slå det på med <strong>Aktiver sending</strong> på kanalens side."
+    ]
+  },
+  "share": {
+    "title": "Del en adresse med teamet ditt",
+    "text": [
+      "For å gjøre en adresse du selv har koblet til, til teamets, åpner du siden og trykker på <strong>Del med</strong> og teamets navn. Deling går bare én vei. <share>Del en kanal med teamet ditt</share> forklarer hva teamet får, og hva som forblir privat."
+    ]
+  },
+  "page": {
+    "title": "Administrer en adresse",
+    "text": [
+      "Siden til en adresse viser statusen og, avhengig av kontoen, disse delene:"
+    ],
+    "items": [
+      "<strong>Handlinger for innkommende e-post</strong>: hvilke agenter som leser ny e-post, under <strong>Innboksielesere</strong>.",
+      "Signaturinnstillingene for denne adressen.",
+      "Agentene som har tilgang til den.",
+      "Hvor adressen brukes.",
+      "Knapper for å redigere eller koble fra en postboks, for personene som har lov til å bruke dem."
+    ]
+  },
+  "signature": {
+    "title": "Skriv firmasignaturen",
+    "text": [
+      "Organisasjonen har én standard firmasignatur. Eiere og administratorer i organisasjonen skriver den. En endring gjelder alle adresser som bruker den, fra og med neste e-post som sendes."
+    ],
+    "steps": [
+      "Åpne <strong>Admin</strong> › <strong>E-postadresser</strong> › <strong>E-postsignaturer</strong>.",
+      "Under <strong>Start fra et design</strong> velger du <strong>Enkel</strong>, <strong>Logo til venstre</strong>, <strong>Med banner</strong> eller <strong>Kompakt</strong>. <strong>Endre design</strong> viser valgene på nytt.",
+      "Skriv avslutningen. Bruk <strong>Sett inn felt</strong> for opplysninger som er forskjellige fra person til person.",
+      "Legg til en logo, et banner, lenker, en aksentfarge, en skillelinje eller småskrift. Et bilde kan være opptil 500 KB.",
+      "Sjekk forhåndsvisningen, slå <strong>Bruk på alle e-postadresser</strong> av eller på, og trykk på <strong>Lagre signatur</strong>."
+    ],
+    "after": [
+      "Under bryteren står det hvor mange adresser signaturen gjelder for."
+    ]
+  },
+  "fields": {
+    "title": "Bestem hvilke opplysninger folk fyller inn",
+    "text": [
+      "Under <strong>Signaturfelt</strong> på samme fane legger du til et felt, for eksempel et mobilnummer, med <strong>Legg til felt</strong>. <strong>Stilling</strong> og <strong>Telefon</strong> finnes fra start. Gi feltet navnet på spørsmålet folk skal svare på.",
+      "Nessie fyller inn <code>{EMAIL}</code> med adressen e-posten sendes fra. Hver person skriver inn de andre feltene under <strong>Dine innstillinger</strong> › <strong>Profil</strong>. En linje der alle feltene er tomme, blir utelatt.",
+      "Foreløpig er <code>{FULL_NAME}</code> tom når en person signerer sin egen e-post i en organisasjon som logger inn med single sign-on, så legg til et eget felt for navnet."
+    ],
+    "after": [
+      "Når du fjerner et felt, slettes også alles svar på det. Dette kan ikke angres."
+    ]
+  },
+  "library": {
+    "title": "Ha flere signaturer",
+    "text": [
+      "Listen <strong>E-postsignaturer</strong> øverst på fanen inneholder <strong>Standard for firmaet</strong>, <strong>Organisasjonssignaturer</strong> og <strong>Teamsignaturer</strong>. Velg <strong>Legg til en signatur</strong> under gruppen du vil ha, gi den et navn og lagre. Når du sletter en signatur, får personene som brukte den, firmaets standardsignatur."
+    ]
+  },
+  "mine": {
+    "title": "Velg din egen signatur",
+    "steps": [
+      "Åpne <strong>Dine innstillinger</strong> › <strong>Profil</strong> og finn signaturdelen.",
+      "Under <strong>Min signatur for dette teamet</strong> velger du en signatur. Den vises når det finnes signaturer i tillegg til standarden for firmaet.",
+      "Fyll inn <strong>Dine opplysninger</strong> og trykk på <strong>Lagre opplysninger</strong>."
+    ],
+    "after": [
+      "Når du skriver en e-post, avgjør kontrollen <strong>Firmasignatur</strong> om den ene e-posten skal ha signaturen."
+    ]
+  },
+  "address": {
+    "title": "Velg signaturen for én adresse",
+    "text": [
+      "På adressens side slår du <strong>Bruk firmasignaturen</strong> av eller på. <strong>Følg firmainnstillingen</strong> går tilbake til firmaets valg.",
+      "Under <strong>Når en agent svarer av seg selv</strong> velger du <strong>Signer som en person</strong> og velger <strong>Hvis kontaktopplysninger</strong>, eller <strong>Signer som agenten</strong> og skriver <strong>Linje under agentens navn</strong>."
+    ]
+  },
+  "good": {
+    "title": "Greit å vite",
+    "items": [
+      "Bare eiere og administratorer i organisasjonen kan legge til teamadresser.",
+      "En teamadresse tilhører teamet som var valgt da du la den til. Den vises ikke i andre team.",
+      "En senere endring av en signatur endrer ikke e-post som allerede er sendt."
+    ]
+  }
+}

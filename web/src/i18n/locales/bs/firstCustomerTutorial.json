@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Šta ćete raditi",
+    "text": [
+      "Postavićete oblačić za chat na svoju web stranicu, dozvoliti agentu da odgovori posjetiocu iz vaših bilješki, zatim preuzeti razgovor i sami odgovoriti. Imaćete jedan radni kanal čije poruke stižu u Primljenu poštu Klijenata. Primjer je kafić Juniper Café."
+    ],
+    "items": [
+      "Web stranica koju možete uređivati, ili neko ko može u nju nalijepiti jednu liniju koda.",
+      "Prostor u Dokumentima s <strong>Vidljivost</strong> postavljenom na <strong>Organizacija</strong>, koji sadrži objavljenu stranicu s vašim radnim vremenom. Pogledajte <space>Kreirajte prostor</space> i <publish>Pišite i objavljujte</publish>.",
+      "Bilo koji član tima može uraditi ostale korake."
+    ]
+  },
+  "create": {
+    "title": "1. Kreirajte chat",
+    "steps": [
+      "Otvorite <strong>Klijenti</strong> i pritisnite <strong>+</strong> pored <strong>Primljena pošta</strong>. Otvara se dijalog <strong>Dodaj kanal</strong>.",
+      "Pod <strong>Chat na web stranici</strong>, pritisnite <strong>Dodaj chat na web stranici</strong>. Kratak obrazac zamjenjuje listu kanala.",
+      "Nazovite ga <strong>Juniper Café website</strong>, unesite adresu svoje web stranice pod <strong>Za koju web stranicu je?</strong> i pritisnite <strong>Kreiraj</strong>. Upišite adresu tačno onako kako je posjetioci vide, bez https://, jer se www.juniper.example i juniper.example broje kao dvije stranice. Stranica dizajna chata se otvara s pregledom."
+    ]
+  },
+  "agent": {
+    "title": "2. Dozvolite agentu da odgovara",
+    "text": [
+      "Nessie ima ugrađenog agenta za podršku. On odgovara samo iz fascikli koje mu date i predaje chat vašem timu kada odgovora nema."
+    ],
+    "steps": [
+      "Pod <strong>Ko odgovara</strong>, pritisnite <strong>Neka podrška odgovara automatski</strong>. Podrška se pojavljuje pod <strong>Agenti</strong> s ulogom <strong>Odgovara automatski</strong>.",
+      "Pod <strong>Odgovori iz ovih fascikli</strong>, izaberite svoj prostor pod <strong>Dodaj fasciklu</strong>. Njegov naziv se pojavljuje iznad liste."
+    ]
+  },
+  "install": {
+    "title": "3. Postavite ga na svoju web stranicu",
+    "steps": [
+      "Pod <strong>Postavite ga na svoju web stranicu</strong>, pritisnite <strong>Kopiraj kod</strong> i nalijepite liniju u svoju stranicu neposredno prije zatvarajuće oznake body, zatim objavite stranicu. Ovo vam može uraditi onaj ko vodi stranicu.",
+      "Otvorite svoju web stranicu, kliknite oblačić za chat i pošaljite <strong>Da li ste otvoreni nedjeljom?</strong>. Odgovor podrške se pojavljuje u chatu, a status stranice dizajna mijenja se i kaže da je chat aktivan na vašoj stranici."
+    ]
+  },
+  "answer": {
+    "title": "4. Odgovorite sami",
+    "steps": [
+      "Otvorite <strong>Klijenti</strong> › <strong>Primljena pošta</strong> › <strong>Nedodijeljeno</strong> i otvorite razgovor. Red na vrhu razgovora kaže da su automatski odgovori uključeni.",
+      "Pritisnite <strong>Preuzmi</strong>. Agent prestaje odgovarati u ovom razgovoru.",
+      "Pod <strong>Odgovori</strong>, upišite <strong>Da, otvoreni smo nedjeljom od devet do dva.</strong> i pritisnite <strong>Pošalji</strong>. Posjetilac vidi vašu poruku u chatu na vašoj web stranici."
+    ],
+    "after": [
+      "Da razgovor vratite podršci, pritisnite <strong>Nastavi automatske odgovore</strong>."
+    ]
+  },
+  "check": {
+    "title": "Provjerite da je radilo",
+    "text": [
+      "Pitanje posjetioca, odgovor agenta i vaš odgovor svi su u jednom razgovoru pod <strong>Primljena pošta</strong>. Ako nešto nedostaje:"
+    ],
+    "items": [
+      "<strong>Nema oblačića na vašoj web stranici.</strong> Adresa pod <strong>Sačuvajte je na sigurnom</strong> mora se tačno poklapati sa stranicom. Kada stranica bude odbijena, stranica dizajna to navodi i nudi dugme za njeno dodavanje. <website>Postavite chat na svoju web stranicu</website> ima više.",
+      "<strong>Podrška ne odgovara.</strong> Status na stranici dizajna kaže kada nije izabrana nijedna fascikla ili nijedan agent ne odgovara. Provjerite da je stranica u vašem prostoru objavljena, kako bi Nessie mogao da je pretraži."
+    ]
+  },
+  "next": {
+    "title": "Šta slijedi",
+    "items": [
+      "<services>Ko može odgovarati i šta agenti smiju raditi</services>",
+      "<inbox>Dodjeljujte, zatvarajte i pišite razgovore</inbox>",
+      "<crm>Vodite evidenciju o ljudima koji pišu</crm>",
+      "<outreach>Pošaljite jednu poruku listi kontakata</outreach>"
+    ]
+  }
+}

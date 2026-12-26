@@ -1,0 +1,58 @@
+{
+  "goal": {
+    "title": "O que vai fazer",
+    "text": [
+      "Vai criar um agente que escreve as descrições do quadro de giz de um pequeno café, colocá-lo num canal e obter a primeira resposta. No fim, tem um agente partilhado a que a sua equipa pode voltar a perguntar amanhã."
+    ],
+    "items": [
+      "Tenha sessão iniciada na sua equipa. Veja <signIn>iniciar sessão na sua equipa</signIn>.",
+      "Seja proprietário ou administrador da organização, porque só eles podem acrescentar um agente a um canal. Veja <roles>níveis de acesso</roles>.",
+      "Tenha créditos ou um modelo próprio em que os agentes possam funcionar. Criar o agente com o Redator de agentes usa créditos. Veja <billing>faturação</billing>."
+    ]
+  },
+  "create": {
+    "title": "1. Criar o agente",
+    "steps": [
+      "Carregue em <strong>Criar</strong> e escolha <strong>Agente</strong>. A nova página do agente abre no separador <strong>Criar</strong>, com o chat do Redator de agentes ao lado de um <strong>Rascunho</strong> vazio.",
+      "No chat, escreva o seguinte e carregue em <strong>Enviar</strong>: “Dê-lhe o nome Redator de ementas. Escreve as descrições do quadro de giz para a comida do nosso café. No máximo duas frases simpáticas, e nunca inventa ingredientes. Partilhe-o com a equipa.” O Redator de agentes preenche o <strong>Rascunho</strong>. Se fizer uma pergunta, responda-lhe.",
+      "Leia o <strong>Rascunho</strong>. Deve mostrar o nome Redator de ementas e <strong>Partilhadas com a equipa</strong>. Se mostrar <strong>Só você</strong>, peça ao Redator de agentes que partilhe o agente com a equipa.",
+      "Carregue em <strong>Criar agente</strong>. Abre-se a sua própria conversa com o Redator de ementas."
+    ]
+  },
+  "add": {
+    "title": "2. Colocá-lo num canal",
+    "steps": [
+      "Carregue em <strong>Criar</strong> e escolha <strong>Canal</strong>. Em <strong>Nome</strong>, escreva <code>kitchen</code>, deixe a <strong>Visibilidade</strong> em <strong>Público</strong> e carregue em <strong>Criar canal</strong>. Abre-se o novo canal.",
+      "Carregue em <strong>Detalhes</strong> no cabeçalho do canal e escolha <strong>Agentes</strong>. Em <strong>Adicionar a este canal</strong>, carregue em <strong>Adicionar</strong> ao lado de Redator de ementas. Isto exige um proprietário ou administrador da organização. O Redator de ementas passa a aparecer entre os agentes do canal."
+    ]
+  },
+  "ask": {
+    "title": "3. Pedir-lhe algo",
+    "steps": [
+      "Volte à conversa #kitchen. Na caixa de mensagem, escreva @, escolha Redator de ementas na lista e acrescente: “A sopa de hoje é de tomate assado com manjericão. Escreva, por favor, a linha do quadro de giz.” Carregue em <strong>Enviar mensagem</strong>. A sua mensagem aparece com o nome do Redator de ementas.",
+      "Aguarde pela resposta. Ela aparece por baixo da sua mensagem, no canal ou como um tópico. Se for um tópico, abra as respostas por baixo da sua mensagem. Deve ver uma ou duas frases sobre a sopa."
+    ],
+    "after": [
+      "Para mudar a redação, responda por baixo da resposta e volte a mencionar o Redator de ementas, por exemplo: “@Redator de ementas mais curto, por favor.”"
+    ]
+  },
+  "check": {
+    "title": "Verificar se funcionou",
+    "text": [
+      "Terminou quando o Redator de ementas respondeu em #kitchen. Se não chegar nada, verifique estes dois pontos."
+    ],
+    "items": [
+      "O Redator de ementas não está no canal. Abra <strong>Detalhes</strong>, depois <strong>Agentes</strong>, e adicione-o. Se não for possível carregar no botão <strong>Adicionar</strong>, peça a um proprietário ou administrador da organização. Veja <settings>as definições de um canal</settings>.",
+      "O nome foi escrito à mão e não escolhido da lista, por isso é texto simples. Escreva @ novamente, escolha Redator de ementas e volte a enviar a mensagem. Veja <respond>como os agentes respondem</respond>."
+    ]
+  },
+  "next": {
+    "title": "O que vem a seguir",
+    "items": [
+      "<scheduled>Fazer com que um agente faça algo de forma agendada</scheduled>.",
+      "<instructions>Alterar o que lhe é pedido que faça</instructions>.",
+      "<access>Escolher o que pode usar</access>, como a pesquisa na web ou os seus documentos.",
+      "<conversations>Trabalhar com agentes em conversas e canais</conversations>."
+    ]
+  }
+}

@@ -12,7 +12,7 @@
       "Në menynë e mesazhit, kopjoni lidhjen për ta hapur në ekipin dhe bisedën përkatëse, ose shënojeni si të palexuar për vete.",
       "Hapni <strong>Kutinë hyrëse</strong> në krye të <strong>Kanaleve</strong> për të parë të palexuarat sipas projektit, <strong>Direkte</strong> dhe <strong>të Përbashkëta</strong>. Prekni një mesazh për ta hapur në bisedë. Numërohen vetëm kanalet ku bëni pjesë. Sa herë hyni në një kanal, numri nis nga zero.",
       "Te <strong>Kanalet</strong>, çdo seksion i palosur tregon numrin e përgjithshëm të elementeve të palexuara që përmban.",
-      "Në aplikacionet për telefon, hapni <strong>Kanalet</strong> dhe prekni <strong>+</strong> pluskues mbi skedat e poshtme. Zgjidhni <strong>Mesazh</strong>, <strong>Projekt</strong>, <strong>Kanal</strong> ose <strong>Agjent</strong>. Opsioni <strong>Detyrë</strong> shfaqet nëse keni një projekt ku mund të krijoni detyra.",
+      "Në aplikacionet e telefonit, hapni <strong>Kanalet</strong> dhe prekni <strong>+</strong> lundruese mbi skedat e poshtme. Zgjidhni <strong>Mesazhi</strong> ose <strong>Kanalin</strong>. <strong>Projekt</strong>, <strong>Agjent</strong> dhe <strong>Biletë</strong> shfaqen nëse keni leje t’i krijoni.",
       "Në aplikacionin për celular, prekni <strong>Më shumë</strong> në shiritin e poshtëm të navigimit. Butoni plus fshihet sa kohë që menuja është e hapur.",
       "<strong>Asistenti personal</strong> në menunë e majtë është biseda e asistentit tuaj personal. Kërkojini asistentit të gjejë dikë në listën aktuale të anëtarëve të ekipit.",
       "Çdo agjent me të cilin flisni ka bisedat e veta nën emrin e tij në menu. <strong>Bisedë e re</strong> hap një tjetër.",
@@ -168,8 +168,23 @@
   "progress": {
     "title": "Ndiqni punën që kërkon disa hapa",
     "items": [
-      "Për punën që agjenti duhet të vazhdojë ta ndjekë gjatë ekzekutimeve, zgjidhni <strong>Vendos objektiv</strong> në kutinë e mesazhit. Përshkruani çfarë do të quhej e përfunduar dhe dërgojeni mesazhin. Karta e objektivit tregon gjendjen dhe ofron <strong>Ndalo përkohësisht</strong>, <strong>Rifillo</strong> ose <strong>Ndalo</strong> kur janë të disponueshme. Dërgoni një vazhdim në të njëjtën bisedë nëse kërkesat ndryshojnë.",
+      "Një qëllim është punë që dëshironi që agjenti ta vazhdojë përgjatë disa ekzekutimeve derisa të mbarojë.",
       "Kur agjenti publikon një kartë detyrash, lexoni numrin e hapave të përfunduar dhe zgjeroni hapat e mbetur për të parë çfarë ka mbetur. Karta përditësohet ndërsa agjenti punon me detyrën."
+    ],
+    "steps": [
+      "Në një bisedë me një agjent, shkruani çfarë dëshironi dhe çfarë do të konsiderohej e përfunduar.",
+      "Shtypni <strong>Cakto qëllimin</strong> te kutia e mesazhit në vend të Dërgo. Kjo e dërgon mesazhin tuaj si qëllim.",
+      "Shikoni kartën e qëllimit. Ajo tregon gjendjen, çdo pengesë dhe çfarë duhet të jetë e vërtetë që qëllimi të konsiderohet i përfunduar.",
+      "Shtypni <strong>Pauzë</strong> për ta mbajtur, <strong>Rifillo</strong> për të vazhduar, ose <strong>Ndalo</strong> për ta mbyllur. Karta ofron vetëm ato që zbatohen.",
+      "Për të ndryshuar qëllimin, pyetni në të njëjtën bisedë."
+    ],
+    "ticket": "Për punë mbi një biletë, hapni biletën dhe shtypni <strong>Ekzekuto si qëllim</strong> te puna e agjentit. Ju duhet leje për të ndryshuar tabelën e biletës.",
+    "states": [
+      "<strong>Aktiv</strong>: agjenti punon drejt tij.",
+      "<strong>Në pritje</strong>: pret diçka, si një përgjigje ose një miratim.",
+      "<strong>Në pauzë</strong>: dikush e mbajti. Shtypni <strong>Rifillo</strong>.",
+      "<strong>E bllokuar</strong>: nuk mund të vazhdojë. Karta thotë pse.",
+      "<strong>Përfunduar</strong> ose <strong>Anulua</strong>: ka mbaruar."
     ]
   },
   "steer": {
@@ -200,7 +215,7 @@
     "intro": "Para një veprimi që kërkon një person, agjenti ndalet dhe publikon një kartelë në bisedën ku po punon. Kartela thotë çfarë dëshiron të bëjë dhe pse.",
     "steps": [
       "Lexoni kartën. Përdorni <strong>Shfaq detajet</strong> kur ofrohet për të parë çfarë dëshiron të bëjë agjenti. Nëse kërkon të postojë një koment bilete me pamje ekrani, kontrolloni komentin dhe imazhet para miratimit.",
-      "Shtypni <strong>Mirato</strong>, ose <strong>Dërgo</strong> për një email, për ta lënë të vazhdojë. Agjenti vazhdon aty ku u ndal.",
+      "Shtypni <strong>Miro</strong> për ta lënë të vazhdojë. Për një email, butoni është <strong>Dërgo</strong>, ose <strong>Dërgo email</strong> kur agjenti e ka shkruar nga adresa e vet. Agjenti vazhdon aty ku u ndal.",
       "Shtypni <strong>Anulo</strong> për të refuzuar veprimin e propozuar. Nëse dëshironi një ndryshim tjetër, shpjegojeni në bisedë që agjenti të përgatisë një propozim të ri."
     ],
     "notes": [
@@ -208,7 +223,7 @@
       "Disa kartela ofrojnë më shumë se një përgjigje. Propozimi i Dizajnuesit të agjentëve, për shembull, ka <strong>Prano</strong>, <strong>Redakto</strong> dhe <strong>Refuzo</strong>.",
       "Nëse jeni personi që duhet të miratojë por nuk e shihni atë bisedë, kartela vjen edhe te biseda e Asistentit tuaj personal.",
       "Për emailin nga Gmail-i juaj, <strong>Miro dhe mos pyet përsëri</strong> ose <strong>Ndalo së pyeturi para dërgimit të emailit</strong> (<strong>për sot</strong>, <strong>për 30 ditë</strong> ose <strong>deri sa ta fik unë</strong>) ruan një rregull. Mund ta anuloni te <strong>Llogaritë e lidhura</strong>. Nuk zbatohet kurrë për një orar ose automatizim.",
-      "Nuk ka listë të veçantë miratimesh. Ato janë gjithmonë në bisedën nga erdhën.",
+      "Në Nessie nuk ka një listë të veçantë miratimesh. Ato janë në bisedën nga erdhën. Karta për një email nga adresa e vetë agjentit mbyllet kur ia përgjigjeni, dhe regjistri i auditimit e ruan vendimin. Një program që keni lidhur mund t’i listojë dhe t’i vendosë ato që presin për ju, nëse e keni lejuar; shihni <connect>Lidhni një aplikacion</connect>.",
       "Përgjigjuni një karte miratimi ose lejeje me butonat në vetë kartën. Nëse një kartë ju kërkon të hyni te një ofrues, bëjeni nga karta.",
       "Faqen ose listën e detyrave mund ta hapni nga karta e publikimit edhe pasi të keni marrë vendimin."
     ],
@@ -276,7 +291,7 @@
     "title": "Kur diçka shkon keq",
     "items": [
       "Nëse një ekzekutim dështon, agjenti thotë arsyen në bisedë, me fjalë: një model i zënë, një kredencial që duhet përditësuar, një bisedë shumë e gjatë për modelin e saj.",
-      "Faqja e agjentit i liston te <strong>Aktiviteti</strong> → <strong>Ekzekutimet që dështuan</strong>.",
+      "Faqja e agjentit i liston nën <strong>Aktiviteti</strong> → <strong>Detyrat që dështuan</strong>.",
       "Shumicën e dështimeve i thonë kush mund t’i rregullojë. Pyesni sërish pasi të jetë rregulluar."
     ]
   },
@@ -323,9 +338,9 @@
     "title": "Thirrjet zanore me një agjent",
     "intro": "Nisni një bisedë zanore drejtpërdrejt me një agjent nga kreu i bisedës. Audioja kalon direkt mes pajisjes suaj dhe Fish Audio, OpenAI ose Google, ndërsa transkripti me tekst ruhet në bisedë.",
     "steps": [
-      "Hapni një bisedë me agjentin që dëshironi të telefononi dhe shtypni butonin e thirrjes në krye. Në aplikacionet për telefon, lejoni hyrjen te mikrofoni kur t’ju kërkohet.",
-      "Rreth agjentit → Modeli → Më shumë opsione → Zëri — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
-      "Përdorni Kthehu te biseda gjatë thirrjes për të parë miratimet, kartat ose përgjigjet pa e ndërprerë audion."
+      "Hapni bisedën tuaj me agjentin dhe shtypni butonin e thirrjes në kokë. Në aplikacionet e telefonit, lejoni qasjen te mikrofoni kur të pyetet.",
+      "Flisni. Çfarë thoni ju dhe agjenti shfaqet në bisedë si tekst ndërsa flisni.",
+      "Shtypni <strong>Kthehu te biseda</strong> për të parë miratimet, kartat ose përgjigjet pa e mbyllur thirrjen. Shtypni <strong>Mbyll thirrjen</strong> për ta ndërprerë."
     ],
     "notes": [
       "Audioja e papërpunuar e mikrofonit dhe altoparlantit shkon drejtpërdrejt te Fish Audio, OpenAI ose Google dhe nuk ruhet e as ritransmetohet kurrë si audio nga Nessie.",
@@ -333,6 +348,13 @@
       "Nëse lidhja ndërpritet para konfirmimit të grupit të fundit, Nessie ruan tekstin e marrë dhe i shënon regjistrin e skedarin si të pjesshëm.",
       "Një telefonatë zgjat për sa kohë ka kredite për ta paguar. Nëse mbarojnë gjatë telefonatës, rreth një minutë para fundit do të dëgjoni tri bip-e të shkurtra, agjenti do t’ju përshëndesë dhe regjistrimi i telefonatës do të tregojë se kreditet mbaruan.",
       "Aplikacionet për iPhone, iPad dhe Android telefonojnë me të njëjtin zë si në ueb: Fish Audio, OpenAI ose Google, sipas cilësimit të agjentit."
+    ],
+    "voice": "Për të zgjedhur zërin, hapni faqen e agjentit, <strong>Rreth</strong> → <strong>Modeli</strong> → <strong>Opsione të tjera</strong> → <strong>Zëri</strong>. Lista grupohet si <strong>Fish Audio (Live 3)</strong>, <strong>OpenAI voice (gpt-live-1.1)</strong> dhe <strong>Google voice (gemini-4-live)</strong>; <strong>Parazgjedhja e vendosjes</strong> ia lë zgjedhjen Nessie-t tuaj. Thirrjet në një numër telefoni përdorin një cilësim të veçantë, <agentPhone>Zëri i telefonit</agentPhone>."
+  },
+  "respond": {
+    "title": "Kur u përgjigjen agjentët",
+    "text": [
+      "Çdo kanal vendos kur agjentët e tij përgjigjen pa u përmendur, nën <strong>Detajet</strong> → <strong>Si u përgjigjen agjentët</strong>. Shihni <channels>Kanalet dhe mesazhet direkte</channels> për si ta konfiguroni."
     ]
   }
 }

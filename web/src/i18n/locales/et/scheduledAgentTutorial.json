@@ -1,0 +1,59 @@
+{
+  "goal": {
+    "title": "Mida sa teed",
+    "text": [
+      "Lased agendil postitada lühikese kokkuvõtte kohviku kanalisse #köök igal tööpäeva hommikul. Lõpuks on sul ajakava, mille oled korra testinud, ja tead, kust selle käivitused on nähtavad."
+    ],
+    "items": [
+      "Agent, kes on juba kanalis. See õpetus kasutab agenti Menüükirjutaja kanalis #köök, mille lõid lingilt <firstAgent>Loo oma esimene agent</firstAgent>.",
+      "Organisatsiooni omanik või administraator. Seda on vaja, et käivitada ajakava agendi lehelt käsitsi. Vaata <roles>juurdepääsutasemeid</roles>."
+    ]
+  },
+  "ask": {
+    "title": "1. Küsi ajakava",
+    "steps": [
+      "Ava kanal #köök ja saada tavaline sõnum, näiteks: „Basiilikut on vähe. Kes saab rohkem tellida?“ Kokkuvõttel on nüüd midagi, millest teatada.",
+      "Kirjuta @, vali nimekirjast Menüükirjutaja ja lisa: „Igal tööpäeval kell 8:00 postita siia lühike kokkuvõte sellest, mida selles kanalis kirjutati alates viimasest tööpäevast, ning loetle kõik küsimused, millele keegi ei vastanud. Nimeta ajakava Köögi kokkuvõte.“ Vajuta <strong>Saada sõnum</strong>.",
+      "Loe vastust. Menüükirjutaja ütleb, et ajakava on salvestatud ja millal see järgmist korda käivitub. Kui ta midagi küsib, näiteks sinu ajavööndit, vasta sellele."
+    ],
+    "after": [
+      "Kuna sina selle küsisid, on ajakava ainult sinu oma: see töötab sinu õigustel ning ainult sina näed seda ja saad seda muuta."
+    ]
+  },
+  "review": {
+    "title": "2. Kontrolli, mis salvestati",
+    "steps": [
+      "Ava <strong>Admin</strong>, seejärel <strong>Agendid</strong>, vali <strong>Jagatud</strong> ja vali Menüükirjutaja. Avaneb tema leht.",
+      "Vali <strong>Päästikud</strong>. Nimekirjas on päästik nimega Köögi kokkuvõte.",
+      "Vajuta selle nime. Päästiku leht näitab, millal see käivitub, ja selle <strong>Järgmine käivitus</strong>, mis peaks olema järgmisel tööpäeval kell 8:00."
+    ]
+  },
+  "test": {
+    "title": "3. Käivita see üks kord",
+    "steps": [
+      "Päästiku lehel vajuta <strong>Käivita kohe</strong>. Rida jaotises <strong>Viimased saadetised</strong> näitab katset ja <strong>Saadetud</strong> tähendab, et Menüükirjutaja alustas tööd.",
+      "Mine tagasi kanalisse #köök ja oota postitust. Selles peaks olema basiilikuküsimus märgitud vastamata olevana."
+    ],
+    "after": [
+      "Iga hilisem käivitus lisatakse samal lehel jaotisse <strong>Viimased saadetised</strong>."
+    ]
+  },
+  "check": {
+    "title": "Kontrolli, et see töötas",
+    "text": [
+      "Ajakava töötab, kui jaotises <strong>Viimased saadetised</strong> on näha sinu testkäivitus ja kokkuvõte on kanalis #köök. Kui ei ole, kontrolli neid asju."
+    ],
+    "items": [
+      "Saadetis ütleb <strong>Ebaõnnestus</strong> või <strong>Vahele jäetud</strong>. Loe selle kõrval olevat põhjust. Vaata <history>miks päästik käivitus või ei käivitunud</history>.",
+      "Päästikut Köögi kokkuvõte ei ole. Menüükirjutaja ei salvestanud ajakava. Saada päring uuesti koos päeva, kellaaja ja postitatava sisuga. Vaata <conversation>ajakava vestlusest</conversation>."
+    ]
+  },
+  "next": {
+    "title": "Mis edasi",
+    "items": [
+      "<manage>Peata, muuda või kustuta päästik</manage>. Peata see kohe, kui tegid selle ainult proovimiseks.",
+      "<types>Vaata, mis veel saab agendi äratada</types>.",
+      "<approvals>Pane agent enne tegutsemist küsima</approvals>."
+    ]
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "goal": {
+    "title": "Què faràs",
+    "text": [
+      "Planejaràs la carta de primavera d'un cafè en un tauler: un projecte, un tauler, tres tasques i una d'aquestes tasques feta per un agent."
+    ],
+    "items": [
+      "Cal ser propietari o administrador de l'organització (vegeu <roles>Nivells d'accés</roles>), perquè només ells poden donar a un agent les eines de tasques i la regla que el posa en marxa.",
+      "Cal un agent privat de què ets propietari, amb un model escollit. Vegeu <firstAgent>Crea el teu primer agent</firstAgent> i, per a la diferència entre privat i compartit, <sharing>Qui el pot fer servir i qui el pot canviar</sharing>."
+    ]
+  },
+  "project": {
+    "title": "1. Crea el projecte i el seu tauler",
+    "steps": [
+      "A <strong>Projectes</strong>, tria <strong>Projecte nou</strong>. S'obre el diàleg <strong>Crea un projecte</strong>.",
+      "Escriu <strong>Carta de primavera</strong> a <strong>Nom</strong> i tria <strong>Crea el projecte</strong>. El projecte s'obre amb un tauler ja creat, <strong>Tauler principal</strong>.",
+      "A la llista de <strong>Projectes</strong>, sota <strong>Carta de primavera</strong>, tria <strong>Tauler nou</strong>, el botó més al costat de <strong>Taulers</strong>. S'obre el diàleg <strong>Tauler nou</strong>.",
+      "Escriu <strong>Llançament de la carta</strong> a <strong>Nom</strong>, deixa <strong>Comença amb les columnes per defecte</strong> i tria <strong>Crea el tauler</strong>. El tauler nou s'obre amb les columnes <strong>Per fer</strong>, <strong>En curs</strong>, <strong>Revisió</strong> i <strong>Fet</strong>."
+    ]
+  },
+  "tickets": {
+    "title": "2. Afegeix tres tasques i mou-ne una",
+    "steps": [
+      "A <strong>Llançament de la carta</strong>, tria <strong>Tasca nova</strong>, escriu <strong>Suggereix tres plats de primavera</strong> a <strong>Títol</strong> i tria <strong>Crea la tasca</strong>. La tasca apareix a <strong>Per fer</strong>.",
+      "Afegeix-ne dues més de la mateixa manera, amb els títols <strong>Fixa el preu dels plats nous</strong> i <strong>Imprimeix les targetes de la carta</strong>. <strong>Per fer</strong> ara té tres targetes.",
+      "Arrossega la targeta <strong>Fixa el preu dels plats nous</strong> a <strong>En curs</strong>. Hi queda, i el seu estat és ara el de la columna."
+    ],
+    "after": [
+      "Vegeu <columns>Columnes</columns> per saber què representa cada columna."
+    ]
+  },
+  "agent": {
+    "title": "3. Configura l'agent perquè treballi les tasques",
+    "text": [
+      "Un agent no comença una tasca fins que té les eines per fer-la servir i una regla que li diu que comenci."
+    ],
+    "steps": [
+      "Obre <strong>Admin</strong> → <strong>Agents</strong> → <strong>Les meves</strong>, tria el teu agent, i després <strong>Avançat</strong> → <strong>Accés</strong>. A <strong>Eines i aplicacions</strong>, a <strong>Projectes i tasques</strong>, activa <strong>Llegeix la tasca</strong>, <strong>Comenta la tasca</strong> i <strong>Mou la tasca</strong>. Cada interruptor es desa en prémer-lo.",
+      "Tria la pestanya <strong>Disparadors</strong>, i després <strong>Afegeix un disparador tu mateix</strong>. Escriu <strong>Tasques de la carta de primavera</strong> a <strong>Nom del disparador</strong>, i tria el tipus de disparador <strong>Canvi de tiquet</strong>. El formulari mostra la configuració de la tasca.",
+      "Tria <strong>Carta de primavera</strong> a <strong>Projecte de treball</strong> i <strong>Llançament de la carta</strong> a <strong>Tauler</strong>. A <strong>Instruccions del flux de treball</strong>, escriu: <em>Llegeix la tasca. Afegeix un comentari amb tres idees de plats de primavera, una línia cadascuna. Després mou la tasca a Revisió.</em> Tria <strong>Crea el disparador</strong>. El disparador apareix a la pestanya <strong>Disparadors</strong>."
+    ]
+  },
+  "handover": {
+    "title": "4. Passa la tasca a l'agent",
+    "steps": [
+      "Torna a <strong>Projectes</strong> → <strong>Carta de primavera</strong> → <strong>Llançament de la carta</strong> i obre <strong>Suggereix tres plats de primavera</strong>. A <strong>Persona assignada</strong>, tria el teu agent. L'elecció es desa de seguida i comença la feina.",
+      "A la mateixa tasca, tria <strong>Obre el fil de feina</strong>. Veuràs l'agent treballant, i hi publica el seu progrés."
+    ],
+    "after": [
+      "Una targeta <strong>Feina iniciada</strong> també apareix a la teva conversa amb l'agent, sota <strong>En curs</strong>. Vegeu <started>Quan un agent comença una tasca teva</started>."
+    ]
+  },
+  "check": {
+    "title": "Comprova que ha funcionat",
+    "text": [
+      "La tasca té un comentari nou amb tres idees de plats, i la seva targeta és a <strong>Revisió</strong>. Si no és així:"
+    ],
+    "items": [
+      "La tasca diu <strong>No s'ha configurat cap disparador per a aquesta assignació.</strong> La regla no hi és, o porta a un altre tauler. Comprova <strong>Projecte de treball</strong> i <strong>Tauler</strong> del disparador, i després torna a triar l'agent a <strong>Persona assignada</strong>. Vegeu <trigger>Inicia la feina des d'una tasca</trigger>.",
+      "L'agent ha funcionat però no ha afegit cap comentari o no ha mogut la targeta. Comprova els tres interruptors d'eines del pas 3; vegeu <access>Tria què pot fer servir</access>."
+    ]
+  },
+  "next": {
+    "title": "Què segueix",
+    "items": [
+      "<trigger>Inicia la feina des d'una tasca</trigger>: comença la feina quan una tasca entra a una columna, i tria què la acaba.",
+      "<projectCreate>Crea un projecte</projectCreate>: visibilitat, membres i configuració.",
+      "<knowledge>Posa els teus documents on els pugui fer servir l'equip i els agents</knowledge>.",
+      "<coding>Fes que un agent escrigui codi per a una tasca</coding>."
+    ]
+  }
+}

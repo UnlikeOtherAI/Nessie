@@ -63,6 +63,22 @@
         "<strong>Neko drugi je prvi promijenio red.</strong> Ćelija prikazuje posljednju vrijednost, a poruka kaže ko ju je promijenio. <strong>Koristi moju</strong> vraća vašu vrijednost."
       ]
     },
+    "column": {
+      "title": "Podesite kolonu",
+      "steps": [
+        "Pritisnite <strong>+</strong> na kraju zaglavlja da dodate kolonu. Da promijenite jednu, otvorite njen meni i izaberite <strong>Uredi kolonu</strong>. <strong>Umetni kolonu lijevo</strong> i <strong>Umetni kolonu desno</strong> dodaju kolonu pored nje.",
+        "Upišite <strong>Naziv</strong> i izaberite <strong>Vrstu</strong>.",
+        "Za Broj ili Cijeli broj možete zadati <strong>Jedinicu</strong>, kao što su £ ili kg, a za Broj i <strong>Decimalna mjesta</strong>, od 0 do 10. Za Izbor, unesite <strong>Izbore</strong> pomoću <strong>Dodaj izbor</strong> i koristite strelice da ih poredate.",
+        "Pod <strong>Šta sadrži</strong>, navedite šta ide u kolonu.",
+        "Uključite <strong>Ne može biti prazno</strong> ili <strong>Bez duplikata</strong> ako su vam potrebni.",
+        "Pritisnite <strong>Dodaj kolonu</strong> ili <strong>Sačuvaj</strong>."
+      ],
+      "after": [
+        "Ako postojeći redovi smetaju, Nessie kaže koliko ih ima i nudi <strong>Prikaži ove redove</strong>. Promjena vrste koja bi ispraznila vrijednosti to kaže na dugmetu prije nego što je pritisnete. Izbor koji redovi još koriste ne može se ukloniti dok ne promijenite te redove.",
+        "<strong>Za agente</strong>, kada uređujete kolonu, prikazuje ključ kojim je agenti pozivaju.",
+        "<strong>Sakrij</strong> u meniju kolone uklanja je iz mreže bez brisanja; dugme <strong>Kolone</strong> je vraća."
+      ]
+    },
     "filter": {
       "title": "Filtriranje, sortiranje i sažimanje",
       "text": [
@@ -74,7 +90,9 @@
         "<strong>Kolone</strong> prikazuje i skriva kolone.",
         "<strong>Sažmi</strong> grupiše redove po jednoj do tri kolone i za svaku grupu prikazuje <strong>Broj redova</strong> i, ako želite, zbirove, prosjeke, najmanju ili najveću vrijednost, ili koliko različitih vrijednosti kolona ima. Kliknite grupu da vidite njene redove.",
         "<strong>Pretraži ovu tabelu</strong> pronalazi redove u kojima bilo koja tekstualna kolona sadrži ono što ukucate.",
-        "Red ispod mreže može prikazati zbir za svaku kolonu: <strong>Dodaj ukupno</strong>, pa izaberite Popunjeno, Prazno, Različite vrijednosti, Zbir, Prosjek, Najniža ili Najviša. Računa redove koje prikazuju filter i pretraga."
+        "Red ispod mreže može prikazati zbir za svaku kolonu: <strong>Dodaj ukupno</strong>, pa izaberite Popunjeno, Prazno, Različite vrijednosti, Zbir, Prosjek, Najniža ili Najviša. Računa redove koje prikazuju filter i pretraga.",
+        "<strong>Datumi u filteru.</strong> Kolona s datumom može biti i <strong>ova sedmica</strong>, <strong>ovaj mjesec</strong>, <strong>prošli mjesec</strong> ili <strong>u posljednjih... dana</strong>.",
+        "<strong>Datumi u sažetku.</strong> Kada grupišete po koloni s datumom, izaberite <strong>po danu</strong>, <strong>po sedmici</strong>, <strong>po mjesecu</strong> ili <strong>po godini</strong>. Počinje s mjesecom."
       ]
     },
     "ask": {
@@ -88,6 +106,21 @@
       "after": [
         "Ako rečenica nije ono što ste mislili, pritisnite <strong>Promijeni</strong> i podesite uslove klikom. <strong>Napravi ručno</strong> otvara isti graditelj bez ikakvog pitanja. Pitanje samo čita tabelu, pa nikad ne mijenja red.",
         "Nessie koristi AI model vašeg tima da pitanje pretvori u upit. Modelu šalje kolone ove tabele i vaših drugih tabela, nikad redove."
+      ]
+    },
+    "askCode": {
+      "title": "Uredite pitanje kao kod",
+      "text": [
+        "Editor koda ispisuje pitanje u cijelosti. Može izraziti uslove koje graditelj ne može nacrtati, kao što je grupa unutar grupe."
+      ],
+      "steps": [
+        "U <strong>Postavi pitanje</strong> pritisnite dugme ⋯ na vrhu panela i izaberite <strong>Uredi kao kod (napredno)</strong>.",
+        "Promijenite tekst pod <strong>Kao kod</strong>. Kolone se imenuju ključevima koje agenti koriste, prikazanim pod <strong>Za agente</strong> kada uređujete kolonu.",
+        "Pritisnite <strong>Primijeni</strong>. Ako nešto nije u redu, rečenice ispod editora kažu šta i gdje, a ništa se ne mijenja.",
+        "Pritisnite <strong>Pokreni</strong>."
+      ],
+      "after": [
+        "Ako graditelj može prikazati vaše pitanje, otvara se s njim. Ako ne može, pitanje ostaje kao kod, a <strong>Pokreni</strong> ga koristi kako je napisano. <strong>Zatvori kod</strong> zatvara editor, a <strong>Napravi ručno</strong> otvara graditelj umjesto toga."
       ]
     },
     "views": {
@@ -111,6 +144,18 @@
         "Ko god može da vidi tabelu, može mijenjati njene redove i kolone. Istorija i poništavanje su mreža sigurnosti.",
         "Da promijenite ko može da vidi tabelu, otvorite njen meni <strong>Više</strong>, izaberite <strong>Postavke tabele</strong> i promijenite <strong>Ko može da vidi i mijenja</strong>. Otvaranje tabele projekta cijelom timu nudi se samo nekome ko može da mijenja taj projekat, i to samo osoba, nikad agent.",
         "Tabela koju neko ne može da vidi ne pojavljuje se na njegovom spisku. Timovi nikad ne vide tabele jedni drugih."
+      ]
+    },
+    "manage": {
+      "title": "Pronađite, preimenujte, povežite ili obrišite tabelu",
+      "steps": [
+        "U <strong>Dokumenti</strong>, otvorite <strong>Tabele podataka</strong> i upišite u <strong>Pronađi tabelu po nazivu</strong>, zatim otvorite tabelu.",
+        "Da je preimenujete, pritisnite njen naziv na vrhu, upišite novi i pritisnite Enter. Naziv se može promijeniti i u <strong>Više</strong> → <strong>Postavke tabele</strong>.",
+        "Da nekoga pošaljete do nje, izaberite <strong>Više</strong> → <strong>Kopiraj link</strong>. I dalje im treba pristup tabeli da je otvore.",
+        "Da je obrišete, izaberite <strong>Više</strong> → <strong>Obriši tabelu</strong> i potvrdite."
+      ],
+      "after": [
+        "Obrisana tabela može se vratiti 30 dana iz <strong>Nedavno obrisano</strong>."
       ]
     },
     "agents": {

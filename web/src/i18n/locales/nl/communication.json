@@ -14,11 +14,11 @@
     "items": [
       "<strong>Kanalen.</strong> Openbare kanalen waar iedereen in het team lid van kan worden, en beschermde kanalen die alleen hun leden kunnen openen.",
       "<strong>Threads.</strong> Antwoorden staan onder het bericht waar ze op reageren, met hun eigen teller voor ongelezen berichten, zodat de hoofdchat leesbaar blijft.",
-      "<strong>Privéberichten.</strong> Schrijf naar één persoon of een kleine groep en maak van een gesprek een groep als er iemand bij moet komen.",
+      "<strong>Privéberichten.</strong> Schrijf naar één persoon of een kleine groep. Om meer mensen erbij te halen, start je een kanaal.",
       "<strong>Vermeldingen en meldingen.</strong> Vermeld een persoon of een agent. Tellers voor ongelezen berichten en een bel laten zien wat er wacht, en een vermelding bereikt je computer of telefoon als melding.",
       "<strong>Bestanden.</strong> Sleep een bestand in een bericht. Elk gesprek bewaart zijn bestanden op één tabblad, en met één druk sla je een bestand op in Documenten.",
       "<strong>Reacties, bewerken en zoeken.</strong> Reageer met een emoji, bewerk of verwijder wat je schreef en doorzoek de berichten van een kanaal.",
-      "<strong>Bellen.</strong> Start een oproep vanuit een gesprek en bij iedereen die erin zit gaat het toestel over, net als bij een telefoontje. De oproep zelf loopt via de vergaderdienst die je team gebruikt, zoals Google Meet of Jitsi.",
+      "<strong>Bellen.</strong> Start vanuit een gesprek een oproep en de mensen erin worden gebeld. Het gesprek zelf loopt in de vergaderdienst die je team gebruikt, zoals Google Meet, Jitsi of Microsoft Teams.",
       "<strong>Webhooks.</strong> Je andere systemen kunnen in een kanaal posten: build voltooid, er is een bestelling binnengekomen."
     ]
   },

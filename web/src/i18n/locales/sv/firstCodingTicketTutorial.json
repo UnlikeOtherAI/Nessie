@@ -1,0 +1,69 @@
+{
+  "goal": {
+    "title": "Det här gör du",
+    "text": [
+      "Du skriver ett ärende för en liten ändring på en cafés webbplats, låter en agent starta en kodningssession för det på din dator och granskar den pull request som kommer tillbaka. Du startar sessionen själv från projektets kanal, så att du ser varje del innan du låter en agent arbeta med ärenden utan tillsyn."
+    ],
+    "items": [
+      "En egen dator, ansluten till teamet, med caféets webbplatsrepository på. Se <computer>Anslut en Nessie Computer och låt en agent använda den</computer>.",
+      "<t3>T3 Code</t3> igång på datorn, inloggad i Claude Code eller Codex, med repositoryt tillagt som ett projekt. Datorn behöver också kunna skicka en gren och öppna en pull request på GitHub eller Forgejo.",
+      "Ett projekt med en tavla, som du är medlem i och kan redigera. Se <project>Planera arbete på en tavla</project>.",
+      "En agent som är delad med teamet, tillagd i projektets <channels>kanal</channels> och tillåten på din dator på sin <computers>flik Agenter</computers>. I den här genomgången kallas den <strong>CTO</strong>. Se <agent>Skapa din första agent</agent>.",
+      "En verifierad repository-webhook i projektet. Nessie startar inte en T3 Code-session utan den. Att sätta upp den kräver en organisationsägare eller administratör och en befintlig pull request kopplad till ett ärende. Följ <repository>Skicka tillbaka GitHub- eller Forgejo-granskningar till en kodningssession</repository>."
+    ]
+  },
+  "write": {
+    "title": "1. Skriv ärendet",
+    "steps": [
+      "Öppna projektets tavla och välj <strong>Ny uppgift</strong>. Fönstret för nytt ärende öppnas.",
+      "Skriv <strong>Lägg till öppettiderna på söndag</strong> i <strong>Titel</strong>.",
+      "Skriv i <strong>Beskrivning</strong>: “Visa 10:00 till 16:00 för söndag på sidan med öppettider. Behåll vardagstiderna som de är.”",
+      "Välj <strong>Skapa uppgift</strong>. Ärendet visas på tavlan med ett nummer bestående av projektets förkortning och en räknare, till exempel <strong>CAF-1</strong>."
+    ]
+  },
+  "start": {
+    "title": "2. Starta arbetet",
+    "steps": [
+      "Öppna projektets kanal och välj knappen <strong>Kör på en dator</strong> i meddelanderutan. Ett fönster med samma namn öppnas.",
+      "Under <strong>Agent</strong> väljer du <strong>CTO</strong>. Under <strong>Vad den får göra</strong> väljer du <strong>Lokala appar på den här datorn</strong>, och under <strong>Dator</strong> väljer du <strong>Privat dator</strong>.",
+      "Skriv under <strong>Instruktion</strong>: “Läs ärende CAF-1. Starta en T3 Code-session i caféwebbplatsens repository, gör ändringen, kör testerna och öppna en pull request som nämner CAF-1. Skriv adressen till pull requesten till mig.” Använd ditt eget ärendenummer.",
+      "Välj <strong>Starta datorkörning</strong>. Din instruktion visas i kanalen, och agenten svarar när den har startat sessionen."
+    ]
+  },
+  "follow": {
+    "title": "3. Följ kodningssessionen",
+    "steps": [
+      "Öppna <strong>Dev</strong> i sidofältet och välj <strong>T3 Sessions</strong> i dess meny. Den nya sessionen finns med i listan, namngiven efter projektet och arbetet.",
+      "Öppna sessionen. Du ser instruktionerna den fick, vad kodningsagenten skrev och varje verktyg den körde. Vänta tills den rapporterar pull requesten."
+    ],
+    "after": [
+      "Om sessionen begär ett godkännande eller en hemlighet öppnar du den i T3 Code och svarar där. För att ge den fler instruktioner skriver du i meddelandefältet och väljer <strong>Skicka</strong>."
+    ]
+  },
+  "review": {
+    "title": "4. Granska pull requesten",
+    "steps": [
+      "Öppna pull requesten på den adress som agenten eller sessionen gav dig, på GitHub eller Forgejo. Läs de ändrade filerna och resultaten av kontrollerna.",
+      "Om något behöver ändras skickar du sessionen ett meddelande om vad, och väntar sedan tills den pushar igen. När du är nöjd godkänner du och slår samman pull requesten.",
+      "Öppna ärendet på tavlan, klistra in pull requestens adress i kommentarsrutan och välj <strong>Publicera</strong>. Dra sedan ärendet till <strong>Klar</strong>."
+    ]
+  },
+  "check": {
+    "title": "Kontrollera att det fungerade",
+    "text": [
+      "Det fungerade om den sammanslagna pull requesten visar söndagens öppettider och anger ditt ärende, och ärendet ligger i <strong>Klar</strong>."
+    ],
+    "items": [
+      "Agenten säger att du ska verifiera och aktivera en repository-webhook. Webhooken från listan överst saknas eller är pausad: följ <repository>stegen för webhooken</repository> och välj <strong>Återuppta</strong> på utlösaren.",
+      "Agenten säger att T3 Code inte körs eller inte hittar en utcheckning. Öppna T3 Code på datorn, kontrollera att repositoryt är ett av dess projekt och välj <strong>Kör på en dator</strong> igen."
+    ]
+  },
+  "next": {
+    "title": "Vad händer sedan",
+    "items": [
+      "<devTickets>Följ ärendearbete i Dev</devTickets>.",
+      "<unattended>Låt en agent arbeta med ärenden medan du är borta</unattended>.",
+      "<factory>Sätt upp ett arbetsflöde med oberoende granskning</factory>."
+    ]
+  }
+}

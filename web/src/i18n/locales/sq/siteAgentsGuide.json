@@ -1,0 +1,169 @@
+{
+  "purpose": {
+    "title": "Për çfarë shërbejnë agjentët e faqes",
+    "text": [
+      "Një agjent faqeje është një asistent me bisedë që e shtoni te një sajt ose produkt web. Ai ndihmon personin me faqen ku ndodhet: mund ta shpjegojë, të plotësojë fusha dhe të përdorë kontrollet e saj ndërsa ai shikon.",
+      "Çdo sajt ka agjentin dhe konfigurimin e vet, dhe ju shtoni një rresht skripti te sajti."
+    ]
+  },
+  "where": {
+    "title": "Ku t’i gjeni",
+    "text": [
+      "Kaloni te ekipi që do ta zotërojë agjentin e faqes, hapni <strong>Admin</strong> dhe zgjidhni <strong>Agjentët e faqes</strong>. Është edhe një skedë pranë agjentëve tuaj. Lista tregon çdo <strong>Emri i produktit</strong>, <strong>Adresa e faqes</strong> dhe <strong>Statusi</strong>."
+    ]
+  },
+  "before": {
+    "title": "Para se të filloni",
+    "items": [
+      "Duhet të jeni pronar ose administrator i organizatës. Çdo agjent faqeje i takon ekipit që keni zgjedhur.",
+      "Duhet një sajt i shërbyer me HTTPS, ku mund t’i ndryshoni faqet dhe politikën e sigurisë së përmbajtjes.",
+      "Personat që përdorin bisedën duhet të kenë një llogari Nessie dhe një ekip, përveç nëse produkti juaj i garanton vizitorët e vet. Kjo përshkruhet më poshtë."
+    ]
+  },
+  "add": {
+    "title": "Shtoni një agjent faqeje",
+    "steps": [
+      "Te <strong>Agjentët e faqes</strong>, klikoni <strong>Shto agjent faqeje</strong>.",
+      "Shkruani <strong>Emri i produktit</strong>, 2 deri në 80 karaktere. Biseda e vizitorëve e njeh agjentin me këtë emër.",
+      "Shkruani <strong>Adresa e faqes</strong>: origjinën e saktë të sajtit tuaj, siç përshkruhet te Cilat adresa funksionojnë.",
+      "Ndizni <strong>E disponueshme në Nessie</strong> nëse ekipi juaj duhet të bisedojë me këtë agjent edhe në Nessie dhe t’i japë veglat ose orarin. <strong>Hap agjentin</strong> ju çon te cilësimet e tij.",
+      "Shtoni <strong>Shënimet e konfigurimit</strong> nëse doni të mbani shënime për sajtin për administratorët. Biseda në sajtin tuaj nuk i lexon ato.",
+      "Zgjidhni <strong>Ruaj konfigurimin</strong>. Për ta ndryshuar më vonë, hapni agjentin, redaktoni <strong>Konfigurimin e produktit</strong> dhe zgjidhni <strong>Ruaj ndryshimet</strong>."
+    ],
+    "after": [
+      "Ruajtja nuk nis një provë ose një abonim."
+    ]
+  },
+  "install": {
+    "title": "Vendosni skriptin në sajtin tuaj",
+    "steps": [
+      "Hapni agjentin e faqes dhe gjeni <strong>Instalo në sajtin tënd</strong>.",
+      "Kopjoni <strong>Skriptin e instalimit</strong>. Duket si rreshti më poshtë, me id-në tuaj të instalimit në vend të vendmbajtësit.",
+      "Shtojeni te faqet ku njerëzit duhet të mund të kërkojnë ndihmë, pastaj ngarkoni një nga ato faqe."
+    ],
+    "after": [
+      "Si parazgjedhje, skripti shfaq butonin e vet që hap bisedën. Për ta vendosur bisedën brenda një elementi tuaj, shtoni <code>data-mount</code> me id-në e atij elementi dhe <code>data-launcher=\"false\"</code>. Skripti mund të ngarkohet në çdo numër faqesh; një ngarkim i ri i plotë i faqes nis një bisedë të re."
+    ]
+  },
+  "address": {
+    "title": "Cilat adresa funksionojnë",
+    "items": [
+      "Përdorni origjinën e saktë: <code>https://</code>, emrin e serverit dhe, vetëm nëse nuk është ai i zakonshmi, portën.",
+      "Mos përfshini shtigje, vargje pyetjesh ose karaktere wildcard. Një shenjë / në fund pranohet.",
+      "Çdo nënndomain është një adresë e veçantë. Një skript i regjistruar për njërën nuk funksionon në tjetrën.",
+      "Adresa duhet të përdorë HTTPS."
+    ]
+  },
+  "policy": {
+    "title": "Lejoje në politikën tuaj të sigurisë së përmbajtjes",
+    "text": [
+      "Nëse sajti juaj dërgon një politikë sigurie përmbajtjeje, ajo duhet të lejojë skriptin, lidhjen e tij me API-n dhe kornizën e bisedës. Në Nessie Cloud kjo do të thotë këto hyrje:"
+    ],
+    "after": [
+      "Butoni i bisedës përdor gjithashtu stile inline, kështu që një politikë që i ndalon duhet t’i lejojë ato që të shfaqet saktë. Kur e strehoni vetë Nessie, përdorni adresat tuaja të API-t dhe të aplikacionit web."
+    ]
+  },
+  "signIn": {
+    "title": "Si hyn një vizitor",
+    "steps": [
+      "Vizitori hap bisedën dhe sheh <strong>Hyr për të përdorur bisedën.</strong> Ai zgjedh <strong>Hyr</strong>.",
+      "Në dritaren <strong>Lidh bisedën e Nessie</strong> hyn me UnlikeOtherAI, zgjedh një <strong>Ekip</strong> dhe zgjedh <strong>Vazhdo</strong>.",
+      "Kthehet te sajti dhe mund ta bëjë pyetjen e vet."
+    ],
+    "after": [
+      "Sajti juaj nuk merr kurrë të dhënat e hyrjes ose profilin e tyre. Një sajt, hyrja e të cilit funksionon me atë të Nessie, mund t’i japë ekipin që personi e ka zgjedhur tashmë, kështu që ai i kalon këto hapa. Zhvilluesit tuaj duhet ta ndërtojnë atë lidhje."
+    ]
+  },
+  "visitors": {
+    "title": "Lejoni vizitorët e vetë të produktit tuaj",
+    "text": [
+      "Vizitorët pa llogari Nessie mund të marrin ndihmë në faqe kur produkti juaj i ka verifikuar tashmë. Kjo kërkon punë nga zhvilluesit tuaj: serveri i produktit duhet të nënshkruajë shenja me jetë të shkurtër me një çelës privat që përputhet me çelësin publik që regjistroni këtu."
+    ],
+    "steps": [
+      "Hyni në Nessie me UnlikeOtherAI si administrator dhe hapni agjentin e faqes.",
+      "Te <strong>Vizitorët e autentikuar të produktit</strong>, shkruani <strong>Referencën opake të qiramarrësit të produktit</strong>: 16 deri në 128 shkronja, numra, vizë ose nënvizim që përfaqësojnë klientin në produktin tuaj.",
+      "Ngjisni <strong>Çelësin publik nënshkrues (JWK)</strong>, një çelës publik RSA.",
+      "Zgjidhni <strong>Autorizo vizitorët e produktit</strong>."
+    ],
+    "after": [
+      "Kredisë AI të ekipit tuaj paguan për këta vizitorë. Ata marrin ndihmë me faqen, dhe bisedat e tyre ruhen nga Nessie. Rinovoni autorizimin kur Nessie thotë se duhet rinovuar. <strong>Çaktivizo vizitorët e produktit</strong> e ndalon."
+    ]
+  },
+  "abilities": {
+    "title": "Çfarë mund të bëjë agjenti në një faqe",
+    "items": [
+      "Lexon çfarë shihet në faqen aktuale dhe ndjek lidhjet e dukshme të të njëjtit sajt.",
+      "Plotëson fusha dhe përdor butona dhe kontrolle të tjera, një hap në herë.",
+      "Përdor veprimet që zhvilluesit tuaj i kanë regjistruar për faqen.",
+      "I tregon personit një foto të pamjes aktuale. Vetë asistenti nuk e sheh foton."
+    ],
+    "after": [
+      "Punon me qasjen që ka vizitori në sajtin tuaj. Lë jashtë fushat e fshehura, private, të fjalëkalimit dhe të kartës së pagesës. Nuk mund të lexojë faqe ku personi nuk është dhe nuk mund ta thërrasë drejtpërdrejt serverin tuaj. Të bësh diçka në faqe nuk është prova që produkti juaj e ruajti, kështu që kërkoni nga njerëzit të kontrollojnë ndryshimet e rëndësishme."
+    ]
+  },
+  "teaching": {
+    "title": "Mësojini një procedurë",
+    "text": [
+      "Një pronar ose administrator i organizatës, i ekipit që zotëron agjentin e faqes, mund t’i mësojë se si të bëjë një punë në sajt. Bisedat e të tjerëve përdorin atëherë atë që u ruajt."
+    ],
+    "steps": [
+      "Hapni bisedën në sajtin tuaj, të hyrë me ekipin pronar. Shihni <strong>Mësimi është aktiv. Procedurat kontrollohen për informacion privat përpara se të ruhen.</strong>",
+      "Shpjegoni punën dhe kërkoni nga asistenti të mbajë mend si ta bëjë.",
+      "Lexoni hapat që propozon, pastaj zgjidhni <strong>Ruaj procedurën</strong>."
+    ],
+    "after": [
+      "Nessie kontrollon fillimisht tekstin për informacion privat. Nëse nuk mund ta bëjë të sigurt, shfaq <strong>Kjo procedurë nuk mund të ruhet. Hiqni detajet private dhe provoni përsëri.</strong> Një procedurë e ruajtur përshkruan kontrollet dhe hapat, jo klientët ose regjistrimet. Kur veprimet e faqes ndryshojnë, mësojini përsëri."
+    ]
+  },
+  "pays": {
+    "title": "Kush paguan për përdorimin e AI",
+    "items": [
+      "Për një përdorues të hyrë të Nessie, ekipi që ai zgjodhi paguan, sipas modelit dhe rregullave të veta të kredive.",
+      "Për vizitorët e vetë të produktit tuaj, paguan ekipi që i autorizoi.",
+      "Kontrollimi i një procedure përpara se ta ruani përdor gjithashtu kërkesa AI me pagesë, edhe kur refuzohet.",
+      "Nëse kreditë mbarojnë, biseda shfaq një mesazh faturimi. Dikush që menaxhon faturimin mund të shtojë kredi, dhe anëtarët e tjerë mund t’i kërkojnë ato."
+    ],
+    "after": [
+      "Një sesion mund të bëjë 60 kërkesa dhe kontrolle procedurash në dhjetë minuta, në një agjent faqeje. Një kërkesë mund të marrë deri në 24 hapa."
+    ]
+  },
+  "remove": {
+    "title": "Fshi një agjent faqeje",
+    "steps": [
+      "Hapni agjentin e faqes dhe zgjidhni <strong>Fshi konfigurimin</strong>.",
+      "Konfirmoni me <strong>Fshi konfigurimin</strong>."
+    ],
+    "after": [
+      "Kjo heq agjentin e faqes dhe konfigurimin e tij, dhe skripti i instalimit ndalon së lidhuri. Hiqeni edhe skriptin nga sajti juaj."
+    ]
+  },
+  "words": {
+    "title": "Çfarë do të thonë fjalët",
+    "terms": [
+      {
+        "term": "Agjenti i faqes",
+        "meaning": "Një agjent dhe konfigurimi i tij për një sajt."
+      },
+      {
+        "term": "Skripti i instalimit",
+        "meaning": "Rreshti i kodit që e vendos bisedën në sajtin tuaj. Id-ja në të identifikon konfigurimin dhe nuk jep qasje vetëm me vete."
+      },
+      {
+        "term": "Origjina",
+        "meaning": "Fillimi i një adrese web: protokolli, emri i serverit dhe porta, pa asnjë shtegë."
+      },
+      {
+        "term": "Procedura",
+        "meaning": "Hapa të ruajtur dhe të përgjithshëm për të bërë një punë në sajtin tuaj."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobi për të ditur",
+    "items": [
+      "Për personat e hyrë në Nessie, biseda zgjat për sesionin e shfletuesit dhe Nessie nuk mban transkript.",
+      "Biseda në sajtin tuaj nuk i përdor dokumentet, kujtesën, veglat ose udhëzimet private të agjentit, edhe kur agjenti është i disponueshëm në Nessie.",
+      "Një agjent faqeje veç për secilin produkt mban konfigurimin dhe qasjen e tyre të ndara."
+    ]
+  }
+}

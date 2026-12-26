@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Co budete dělat",
+    "text": [
+      "Necháte agenta kavárny napsat e-mail zákazníkovi. E-mail odejde až poté, co ho potvrdíte. Jeden schválíte, jeden zamítnete a obě rozhodnutí najdete. Nessie se zeptá před každým e-mailem, který agent napíše ze své vlastní adresy. Tuto možnost zapnete a žádné samostatné nastavení schvalování nevybíráte."
+    ],
+    "items": [
+      "Agenta, kterého jste vytvořili. Tento návod používá Menu writer z <firstAgent>Vytvořte prvního agenta</firstAgent>.",
+      "E-mail musí být na vašem Nessie nastaven. Pokud není, <email>nastavení e-mailu</email> agenta říká <strong>E-mail zde zatím není dostupný.</strong>",
+      "Být vlastníkem nebo správcem organizace, abyste mohli v posledním kroku číst protokol auditu. Viz <roles>úrovně přístupu</roles>.",
+      "Vlastní e-mailovou adresu, která zastoupí zákazníka."
+    ]
+  },
+  "allow": {
+    "title": "1. Povolte agentovi psát e-maily",
+    "steps": [
+      "Otevřete <strong>Správa</strong>, pak <strong>Agenti</strong>, zvolte <strong>Sdílení</strong> a vyberte Menu writer. Zvolte <strong>Pokročilé</strong>, pak <strong>Přístup</strong> a přejděte na <strong>E-mail</strong>. Uvidíte e-mailovou adresu agenta.",
+      "Zapněte <strong>Přijímat e-maily</strong>. Lidé v týmu teď mohou agentovi psát a objeví se další přepínač.",
+      "Zapněte <strong>Může psát e-maily, které odešlete vy</strong>. Pod ním čtete: <strong>Každý odešlete sami tlačítkem Odeslat.</strong>"
+    ]
+  },
+  "approve": {
+    "title": "2. Požádejte o e-mail a schvalte ho",
+    "steps": [
+      "Nahoře na stránce agenta stiskněte <strong>Otevřít konverzaci</strong>. Odešlete tuto zprávu a na místo, kde je [your address], napište svou adresu: „Pošli e-mail na [your address] s předmětem Vaše catering objednávka. Napiš, že v pátek doručíme 20 obědů ve 12:00, a podepiš ho jménem kavárny.“",
+      "Počkejte na kartu s nadpisem <strong>E-mail k odeslání</strong>. Přečtěte si, komu je určen, předmět a zprávu. Zatím nic neodešlo.",
+      "Stiskněte <strong>Odeslat e-mail</strong>. Karta se zavře, Menu writer pokračuje a e-mail dorazí na vaši adresu."
+    ],
+    "after": [
+      "Karta, na kterou nikdo neodpoví, vyprší po 30 minutách a nic se neodešle."
+    ]
+  },
+  "decline": {
+    "title": "3. Zamítněte jeden",
+    "steps": [
+      "Ve stejné konverzaci napište: „Pošli e-mail znovu na stejnou adresu a oznam, že doručení je od teď zdarma.“ Objeví se nová karta <strong>E-mail k odeslání</strong>.",
+      "Stiskněte <strong>Zrušit</strong>. Karta se zavře a e-mail se neodešle. Chcete-li jiný text, řekněte Menu writer, co má změnit."
+    ]
+  },
+  "history": {
+    "title": "4. Najděte svá rozhodnutí",
+    "text": [
+      "Karta po zodpovězení v konverzaci nezůstane. Protokol auditu si záznam uchová."
+    ],
+    "steps": [
+      "Otevřete <strong>Správa</strong>, pak <strong>Zabezpečení</strong>, pak <strong>Protokol auditu</strong>. To vyžaduje vlastníka nebo správce organizace.",
+      "Najděte položky <strong>Schválení potvrzeno</strong> a <strong>Schválení zamítnuto</strong>. Seznam můžete zúžit pomocí <strong>Co</strong>. Stiskněte položku a uvidíte, kdo a kdy rozhodl."
+    ]
+  },
+  "check": {
+    "title": "Ověřte, že to funguje",
+    "text": [
+      "Hotovo: první e-mail je ve vaší schránce, druhý nikdy nepřijde a protokol auditu ukazuje obě rozhodnutí. Pokud se žádná karta neobjeví, zkontrolujte tyto body."
+    ],
+    "items": [
+      "Agent říká, že nemůže posílat e-maily. Zkontrolujte, že jsou zapnuté <strong>Přijímat e-maily</strong> i <strong>Může psát e-maily, které odešlete vy</strong>. Viz <email>jeho e-mailová adresa</email>.",
+      "Agenta jste nevytvořili. Kartu musí zodpovědět vlastník agenta. Viz <ownership>kdo může agenta měnit</ownership>."
+    ]
+  },
+  "next": {
+    "title": "Co dál",
+    "items": [
+      "<cards>Odpovězte na to, na co se agent ptá</cards>, včetně jiných typů karet.",
+      "<audit>Prohledejte protokol auditu</audit>.",
+      "<customer>Odpovídejte zákazníkům z jedné schránky</customer>."
+    ]
+  }
+}

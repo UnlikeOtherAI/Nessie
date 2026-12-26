@@ -1,0 +1,72 @@
+{
+  "goal": {
+    "title": "Mida sa teed",
+    "text": [
+      "Planeerid kohviku kevadmenüü tahvlil: projekt, tahvel, kolm piletit ja üks neist, mille lahendab agent."
+    ],
+    "items": [
+      "Pead olema organisatsiooni omanik või administraator (vaata <roles>Juurdepääsutasemed</roles>), sest ainult nemad saavad anda agendile piletitööriistad ja reegli, mis töö käivitab.",
+      "Vajad oma privaatset agenti, kellele on valitud mudel. Vaata <firstAgent>Loo oma esimene agent</firstAgent> ja privaatse ning jagatud erinevuse kohta <sharing>Kes seda kasutada ja muuta saab</sharing>."
+    ]
+  },
+  "project": {
+    "title": "1. Loo projekt ja selle tahvel",
+    "steps": [
+      "Jaotises <strong>Projektid</strong> vali <strong>Uus projekt</strong>. Avaneb dialoog <strong>Loo projekt</strong>.",
+      "Sisesta väljale <strong>Nimi</strong> <strong>Kevadmenüü</strong> ja vali <strong>Loo projekt</strong>. Projekt avaneb koos ühe tahvliga, <strong>Põhitahvel</strong>.",
+      "Jaotises <strong>Projektid</strong> vali projekti <strong>Kevadmenüü</strong> all <strong>Uus tahvel</strong>, pluss-nupu, mis on <strong>Tahvlite</strong> kõrval. Avaneb dialoog <strong>Uus tahvel</strong>.",
+      "Sisesta väljale <strong>Nimi</strong> <strong>Menüü väljalaskmine</strong>, jäta <strong>Alusta vaikimisi veergudega</strong> ja vali <strong>Loo tahvel</strong>. Uus tahvel avaneb veergudega <strong>Teha</strong>, <strong>Töös</strong>, <strong>Ülevaatus</strong> ja <strong>Valmis</strong>."
+    ]
+  },
+  "tickets": {
+    "title": "2. Lisa kolm piletit ja teisalda üks",
+    "steps": [
+      "Tahvlil <strong>Menüü väljalaskmine</strong> vali <strong>Uus ülesanne</strong>, sisesta väljale <strong>Pealkiri</strong> <strong>Soovita kolm kevadist rooga</strong> ja vali <strong>Loo ülesanne</strong>. Pilet ilmub veergu <strong>Teha</strong>.",
+      "Lisa kaks veel samal viisil pealkirjadega <strong>Hinnasta uued road</strong> ja <strong>Trüki menüükaardid</strong>. Veerus <strong>Teha</strong> on nüüd kolm kaarti.",
+      "Lohista kaart <strong>Hinnasta uued road</strong> veergu <strong>Töös</strong>. Kaart jääb sinna ja selle staatus on nüüd selle veeru oma."
+    ],
+    "after": [
+      "Vaata, mida iga veerg tähendab, jaotisest <columns>Veerud</columns>."
+    ]
+  },
+  "agent": {
+    "title": "3. Seadista agent piletitega töötama",
+    "text": [
+      "Agent ei alusta pileti kallal enne, kui tal on tööriistad selle kasutamiseks ja reegel, mis ütleb, et alustada."
+    ],
+    "steps": [
+      "Ava <strong>Admin</strong> → <strong>Agendid</strong> → <strong>Minu</strong>, vali oma agent ja seejärel <strong>Täpsemalt</strong> → <strong>Juurdepääs</strong>. Jaotises <strong>Tööriistad ja rakendused</strong> lülita jaotises <strong>Projektid ja piletid</strong> sisse <strong>Loe piletit</strong>, <strong>Kommenteeri piletit</strong> ja <strong>Teisalda piletit</strong>. Iga lüliti salvestub kohe, kui seda vajutad.",
+      "Vali vahekaart <strong>Päästikud</strong>, seejärel <strong>Lisa päästik ise</strong>. Väljale <strong>Päästiku nimi</strong> kirjuta <strong>Kevadmenüü piletid</strong> ja vali päästiku tüübiks <strong>Pileti muutus</strong>. Vorm näitab pileti seadeid.",
+      "Vali jaotises <strong>Töö projekt</strong> <strong>Kevadmenüü</strong> ja jaotises <strong>Tahvel</strong> <strong>Menüü väljalaskmine</strong>. Väljale <strong>Töövoo juhised</strong> kirjuta: <em>Loe pilet. Lisa kommentaar kolme kevadroa ideega, igaüks eraldi real. Seejärel teisalda pilet veergu Ülevaatus.</em> Vali <strong>Loo päästik</strong>. Päästik on loetletud vahekaardil <strong>Päästikud</strong>."
+    ]
+  },
+  "handover": {
+    "title": "4. Anna pilet agendile",
+    "steps": [
+      "Mine tagasi jaotisesse <strong>Projektid</strong> → <strong>Kevadmenüü</strong> → <strong>Menüü väljalaskmine</strong> ja ava <strong>Soovita kolm kevadist rooga</strong>. Jaotises <strong>Vastutaja</strong> vali oma agent. Valik salvestub kohe ja käivitab töö.",
+      "Samas piletis vali <strong>Ava töölõim</strong>. Näed agenti tööd ja tema edenemine ilmub sinna."
+    ],
+    "after": [
+      "Kaart <strong>Töö on alanud</strong> ilmub ka sinu vestlusse agendiga jaotises <strong>Käimasolevad</strong>. Vaata <started>Kui agent alustab sinu piletil tööd</started>."
+    ]
+  },
+  "check": {
+    "title": "Kontrolli, et see õnnestus",
+    "text": [
+      "Pileti juures on uus kommentaar kolme roa ideega ja selle kaart on veerus <strong>Ülevaatus</strong>. Kui ei ole:"
+    ],
+    "items": [
+      "Pilet ütleb <strong>Selle määramise jaoks ei ole päästikut seadistatud.</strong> Reegel puudub või nimetab teist tahvlit. Kontrolli päästiku väljasid <strong>Töö projekt</strong> ja <strong>Tahvel</strong> ning vali seejärel agent uuesti jaotises <strong>Vastutaja</strong>. Vaata <trigger>Töö käivitamine piletist</trigger>.",
+      "Agent töötas, aga ei lisanud kommentaari ega teisaldanud kaarti. Kontrolli kolme tööriistalülitit sammus 3; vaata <access>Vali, mida ta tohib kasutada</access>."
+    ]
+  },
+  "next": {
+    "title": "Mis edasi",
+    "items": [
+      "<trigger>Töö käivitamine piletist</trigger>: alusta tööd, kui pilet satub veergu, ja vali, mis selle lõpetab.",
+      "<projectCreate>Loo projekt</projectCreate>: nähtavus, liikmed ja seaded.",
+      "<knowledge>Pane oma dokumendid kohta, kus meeskond ja agendid saavad neid kasutada</knowledge>.",
+      "<coding>Lase agendil kirjutada kood pileti jaoks</coding>."
+    ]
+  }
+}

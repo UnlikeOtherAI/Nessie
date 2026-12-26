@@ -173,5 +173,30 @@
     "after": [
       "Seuls les personnes autorisées à supprimer le tableau de bord voient cette action. La suppression le supprime définitivement, ainsi que sa conversation partagée et ses mises à jour planifiées."
     ]
+  },
+  "dataSources": {
+    "title": "D’où viennent les données du tableau de bord",
+    "text": [
+      "Un widget lit une source. Un tableau de bord peut utiliser trois types de données."
+    ],
+    "items": [
+      "Les propres tickets du projet. Demandez au Concepteur de tableaux de bord ; aucune connexion ni aucun jeton n’est nécessaire.",
+      "Un service connecté, lu en HTTPS. Il peut être actualisé selon un calendrier.",
+      "Un fichier joint dans la conversation. C’est une importation statique : elle montre le fichier tel qu’il était et ne s’actualise pas."
+    ],
+    "after": [
+      "Si vous ajoutez vous-même un widget et qu’il n’y a rien à choisir, le panneau affiche <strong>Aucune source de données connectée pour le moment</strong>. Demandez au Concepteur de tableaux de bord de créer une source, ou choisissez <strong>Ouvrir Applications et connexions</strong> pour <connections>connecter une application</connections> d’abord.",
+      "Lorsqu’un tableau de bord est ouvert à côté d’une conversation, <strong>Notes sur les sources</strong> sous celui-ci liste chaque source que vous pouvez voir et la marque <strong>Source HTTPS</strong> ou <strong>importation statique</strong>."
+    ]
+  },
+  "rename": {
+    "title": "Renommer un tableau de bord",
+    "steps": [
+      "Ouvrez le tableau de bord et choisissez son nom en haut.",
+      "Saisissez le nouveau nom et appuyez sur Entrée. Échap conserve l’ancien nom. Dans les applications pour téléphone et tablette, choisissez <strong>Renommer le tableau de bord</strong> dans le menu en haut à droite."
+    ],
+    "after": [
+      "Le renommage est réservé à la personne qui a créé le tableau de bord, ainsi qu’aux propriétaires et administrateurs de l’organisation. Les tableaux de bord d’un projet archivé ne peuvent pas être renommés."
+    ]
   }
 }

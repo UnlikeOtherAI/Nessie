@@ -63,6 +63,22 @@
         "<strong>Outra pessoa alterou a linha primeiro.</strong> A célula mostra o valor mais recente e uma mensagem indica quem o alterou. <strong>Usar o meu</strong> repõe o seu valor."
       ]
     },
+    "column": {
+      "title": "Configurar uma coluna",
+      "steps": [
+        "Carregue em <strong>+</strong> no fim do cabeçalho para acrescentar uma coluna. Para a alterar, abra o seu menu e escolha <strong>Editar coluna</strong>. <strong>Inserir coluna à esquerda</strong> e <strong>Inserir coluna à direita</strong> acrescentam uma ao lado dela.",
+        "Escreva o <strong>Nome</strong> e escolha o <strong>Tipo</strong>.",
+        "Para um Número ou um Número inteiro pode indicar uma <strong>Unidade</strong>, como £ ou kg, e, para um Número, as <strong>Casas decimais</strong>, de 0 a 10. Para uma Escolha, liste as <strong>Opções</strong> com <strong>Adicionar uma opção</strong>, e use as setas para as ordenar.",
+        "Em <strong>O que contém</strong>, diga o que vai na coluna.",
+        "Ative <strong>Não pode ficar vazio</strong> ou <strong>Sem duplicados</strong>, se precisar.",
+        "Carregue em <strong>Adicionar coluna</strong> ou em <strong>Guardar</strong>."
+      ],
+      "after": [
+        "Se as linhas existentes o impedirem, o Nessie diz quantas são e oferece <strong>Mostrar estas linhas</strong>. Uma mudança de tipo que deixaria valores vazios avisa disso no botão antes de carregar. Uma opção que as linhas ainda usam não pode ser removida enquanto não alterar essas linhas.",
+        "<strong>Para agentes</strong>, ao editar uma coluna, mostra a chave pela qual os agentes a chamam.",
+        "<strong>Ocultar</strong> no menu da coluna tira-a da grelha sem a eliminar; o botão <strong>Colunas</strong> a repõe."
+      ]
+    },
     "filter": {
       "title": "Filtrar, ordenar e resumir",
       "text": [
@@ -74,7 +90,9 @@
         "<strong>Colunas</strong> mostra e oculta colunas.",
         "<strong>Resumir</strong> agrupa as linhas por uma a três colunas e mostra, para cada grupo, o <strong>Número de linhas</strong> e, se quiser, totais, médias, o valor mais baixo ou mais alto, ou quantos valores diferentes tem uma coluna. Clique num grupo para ver as suas linhas.",
         "<strong>Pesquisar esta tabela</strong> encontra linhas em que alguma coluna de texto contém o que escreve.",
-        "A linha abaixo da grelha pode mostrar um total por coluna: <strong>Adicionar um total</strong>, e depois escolha Preenchido, Vazio, Valores diferentes, Total, Média, Mais baixo ou Mais alto. Conta as linhas que o filtro e a pesquisa mostram."
+        "A linha abaixo da grelha pode mostrar um total por coluna: <strong>Adicionar um total</strong>, e depois escolha Preenchido, Vazio, Valores diferentes, Total, Média, Mais baixo ou Mais alto. Conta as linhas que o filtro e a pesquisa mostram.",
+        "<strong>Datas num filtro.</strong> Uma coluna de data também pode ser <strong>esta semana</strong>, <strong>este mês</strong>, <strong>o mês passado</strong> ou <strong>nos últimos… dias</strong>.",
+        "<strong>Datas num resumo.</strong> Quando agrupa por uma coluna de data, escolha <strong>por dia</strong>, <strong>por semana</strong>, <strong>por mês</strong> ou <strong>por ano</strong>. Começa por mês."
       ]
     },
     "ask": {
@@ -88,6 +106,21 @@
       "after": [
         "Se a frase não for o que queria, carregue em <strong>Alterar</strong> e ajuste as condições clicando. <strong>Criar manualmente</strong> abre o mesmo construtor sem perguntar nada. Uma pergunta apenas lê a tabela, por isso nunca altera uma linha.",
         "O Nessie usa o modelo de IA da sua equipa para transformar a pergunta numa consulta. Envia ao modelo as colunas desta tabela e das suas outras tabelas, nunca as linhas."
+      ]
+    },
+    "askCode": {
+      "title": "Editar uma pergunta como código",
+      "text": [
+        "O editor de código escreve a pergunta por inteiro. Pode expressar condições que o construtor não consegue desenhar, como um grupo dentro de outro grupo."
+      ],
+      "steps": [
+        "Em <strong>Fazer uma pergunta</strong>, carregue no botão ⋯ no topo do painel e escolha <strong>Editar como código (avançado)</strong>.",
+        "Altere o texto em <strong>Como código</strong>. As colunas são identificadas pelas chaves que os agentes usam, mostradas em <strong>Para agentes</strong> quando edita uma coluna.",
+        "Carregue em <strong>Aplicar</strong>. Se algo estiver errado, as frases por baixo do editor dizem o quê e onde, e nada muda.",
+        "Carregue em <strong>Executar</strong>."
+      ],
+      "after": [
+        "Se o construtor conseguir mostrar a sua pergunta, abre com ela. Se não conseguir, a pergunta fica como código e <strong>Executar</strong> usa-a tal como está escrita. <strong>Fechar o código</strong> fecha o editor, e <strong>Criar manualmente</strong> abre o construtor."
       ]
     },
     "views": {
@@ -111,6 +144,18 @@
         "Quem pode ver uma tabela pode alterar as suas linhas e colunas. O histórico e o desfazer são a rede de segurança.",
         "Para alterar quem pode ver uma tabela, abra o menu <strong>Mais</strong>, escolha <strong>Definições da tabela</strong> e altere <strong>Quem pode ver e alterar</strong>. Abrir uma tabela de projeto a toda a equipa só é oferecido a quem pode alterar esse projeto, e só a uma pessoa, nunca a um agente.",
         "Uma tabela que alguém não pode ver não aparece na lista dessa pessoa. As equipas nunca veem as tabelas de outras equipas."
+      ]
+    },
+    "manage": {
+      "title": "Procurar, mudar o nome, ligar ou eliminar uma tabela",
+      "steps": [
+        "Em <strong>Docs</strong>, abra <strong>Tabelas</strong> e escreva em <strong>Procurar uma tabela pelo nome</strong>, depois abra a tabela.",
+        "Para lhe mudar o nome, carregue no nome no topo, escreva o novo e carregue em Enter. O nome também pode ser alterado em <strong>Mais</strong> → <strong>Definições da tabela</strong>.",
+        "Para enviar alguém para ela, escolha <strong>Mais</strong> → <strong>Copiar ligação</strong>. Essa pessoa continua a precisar de acesso à tabela para a abrir.",
+        "Para a eliminar, escolha <strong>Mais</strong> → <strong>Eliminar tabela</strong> e confirme."
+      ],
+      "after": [
+        "Uma tabela eliminada pode ser recuperada durante 30 dias em <strong>Eliminados recentemente</strong>."
       ]
     },
     "agents": {

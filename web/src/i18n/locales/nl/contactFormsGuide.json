@@ -1,0 +1,136 @@
+{
+  "purpose": {
+    "title": "Waarvoor het dient",
+    "text": [
+      "Een contactformulier laat mensen je team schrijven vanaf je website, een app of een link. Elk bericht wordt in Nessie bewaard, de afzender wordt toegevoegd aan je CRM en aan de eigen lijst van het formulier, en een teampostvak kan ervan op de hoogte worden gebracht."
+    ]
+  },
+  "where": {
+    "title": "Waar je het vindt",
+    "items": [
+      "<strong>Clients</strong> › <strong>Contacten</strong> › <strong>Contactformulieren</strong> toont de formulieren van het team, met bovenaan <strong>Nieuw contactformulier</strong>.",
+      "Elk formulier heeft drie tabbladen: <strong>Formulier</strong>, <strong>Aan je site toevoegen</strong> en <strong>Berichten</strong>.",
+      "Een formulier dat live op een website staat, staat ook onder <strong>Kanalen</strong> zolang <strong>Tonen onder Kanalen</strong> aan staat."
+    ]
+  },
+  "before": {
+    "title": "Voordat je begint",
+    "items": [
+      "Iedereen in het team kan de formulieren van het team maken en wijzigen.",
+      "Om per e-mail over berichten te worden geïnformeerd, en om de marketingbevestiging te versturen, koppel je een teampostvak. Zie <email>Zakelijke e-mailadressen</email>.",
+      "Om afzenders aan je CRM te laten toevoegen, heeft je team zijn CRM nodig. Zonder CRM blijft het bericht toch bewaard. Zie <crm>Contacten en de CRM</crm>."
+    ]
+  },
+  "build": {
+    "title": "Een formulier bouwen",
+    "steps": [
+      "Druk op <strong>Nieuw contactformulier</strong>.",
+      "Geef het een <strong>Naam</strong> voor je team, kies bij <strong>Mensen komen binnen via</strong> (een eigen nieuwe lijst, of de lijst van een ander contactformulier) en de <strong>Taal</strong>, en druk daarna op <strong>Formulier aanmaken</strong>.",
+      "Schrijf op het tabblad <strong>Formulier</strong> wat het formulier zegt: de titel, de regel onder de titel, de knop en de woorden die na het verzenden worden getoond. Een leeg veld gebruikt de woorden die grijs worden getoond.",
+      "Stel de <strong>Velden</strong> in. Kies <strong>Veld toevoegen…</strong>, geef elk veld een <strong>Label</strong> en een <strong>Soort</strong>, markeer het als <strong>Verplicht</strong> als het moet worden ingevuld, en verplaats velden omhoog of omlaag.",
+      "Kies onder <strong>Meld dit postvak</strong> wie een e-mail krijgt voor elk bericht, of laat <strong>Niemand krijgt een e-mail</strong> staan.",
+      "Kies onder <strong>Ze komen terecht op</strong> de bedankpagina van Nessie of een pagina op je site. Dit geldt wanneer je site het formulier rechtstreeks verstuurt.",
+      "Controleer de <strong>Voorbeeldweergave</strong>."
+    ]
+  },
+  "fields": {
+    "title": "Kies de velden",
+    "text": [
+      "Dit zijn de soorten velden:"
+    ],
+    "items": [
+      "<strong>E-mail</strong>, het e-mailadres van de afzender.",
+      "<strong>Tekst</strong> en <strong>Bericht</strong>, een regel of een langere notitie.",
+      "<strong>Telefoon</strong>.",
+      "<strong>Keuzelijst</strong> en <strong>Keuzerondjes</strong>, één keuze uit je opties. Zet elke optie op een eigen regel.",
+      "<strong>Selectievakje</strong> en <strong>Meerdere selectievakjes</strong>.",
+      "<strong>Selectievakje voor marketing</strong>, dat toestemming vraagt om marketing te sturen."
+    ],
+    "after": [
+      "<strong>Opgeslagen in</strong> noemt het CRM-veld waarnaar een antwoord wordt geschreven. Een veld kan ook <strong>Alleen bewaard bij het bericht</strong> zijn."
+    ]
+  },
+  "consent": {
+    "title": "Toestemming voor marketing vragen",
+    "text": [
+      "Het selectievakje voor marketing is nooit verplicht. Dat je iemand schrijft, is geen toestemming voor marketing, dus een formulier vult alleen lijsten die toestemming vereisen.",
+      "Wie het vakje aanvinkt, krijgt een bevestigingsmail. Campagnes naar de lijst bereiken hen pas nadat ze op de link hebben gedrukt. Drukken ze er niet binnen 30 dagen op, dan toont het bericht <strong>Nooit bevestigd</strong>."
+    ]
+  },
+  "install": {
+    "title": "Voeg het formulier toe aan je website",
+    "steps": [
+      "Open het formulier en kies <strong>Aan je site toevoegen</strong>.",
+      "Druk onder <strong>Insluitcode</strong> op <strong>Code kopiëren</strong> en plak hem op je website waar het formulier moet verschijnen.",
+      "Of deel de <strong>Link naar het formulier</strong>, die het formulier op een eigen pagina opent. Dat past bij een app, een bericht of een QR-code.",
+      "Als een ontwikkelaar of codeerassistent het werk doet, druk je op <strong>De opdracht kopiëren</strong>."
+    ]
+  },
+  "visitor": {
+    "title": "Wat de bezoeker ziet",
+    "text": [
+      "De bezoeker vult je velden in en drukt op je knop. Het formulier toont dan je woorden na het verzenden in plaats van de velden. Een eenvoudig formulier dat vanaf je eigen site wordt verstuurd, stuurt de bezoeker naar de bedankpagina van Nessie of naar de pagina die je hebt gekozen.",
+      "Is een verplicht veld leeg of is het e-mailadres ongeldig, dan zegt het formulier dat. Komen er te veel berichten van één adres, dan vraagt het om het later opnieuw te proberen.",
+      "Om bots tegen te houden, heeft elk formulier een verborgen valveld, een controle die de browser zelf doet en grenzen aan hoe vaak één plek kan versturen."
+    ]
+  },
+  "messages": {
+    "title": "De berichten lezen",
+    "steps": [
+      "Open het formulier en kies <strong>Berichten</strong>.",
+      "Zoek, of gebruik <strong>Tonen</strong> om <strong>Alles</strong>, <strong>Ongelezen</strong> of <strong>Om marketing gevraagd</strong> te tonen.",
+      "Druk op een bericht. Daarvandaan kun je <strong>Per e-mail beantwoorden</strong>, <strong>Record openen</strong> in de CRM, of <strong>Bericht verwijderen</strong>."
+    ],
+    "after": [
+      "Een bericht verwijderen haalt het weg voor iedereen. Het CRM-record en de plek ervan op de lijst blijven bestaan.",
+      "De e-mail naar het teampostvak somt elk antwoord op, en antwoorden daarop schrijft naar de persoon."
+    ]
+  },
+  "words": {
+    "title": "Wat de woorden betekenen",
+    "terms": [
+      {
+        "term": "Ontvangt berichten",
+        "meaning": "Het formulier werkt."
+      },
+      {
+        "term": "Ontvangt geen berichten",
+        "meaning": "De lijst van het formulier is verwijderd. Kies een andere lijst op het tabblad <strong>Formulier</strong>."
+      },
+      {
+        "term": "Bevestiging verstuurd",
+        "meaning": "De persoon heeft het marketingvakje aangevinkt en heeft nog niet bevestigd."
+      },
+      {
+        "term": "Marketing bevestigd",
+        "meaning": "De persoon heeft per e-mail bevestigd."
+      },
+      {
+        "term": "Nooit bevestigd",
+        "meaning": "De bevestiging is niet op tijd aangeklikt."
+      },
+      {
+        "term": "Wegwerpadres",
+        "meaning": "Het adres komt van een tijdelijke e-mailservice."
+      },
+      {
+        "term": "Ongewoon snel verstuurd",
+        "meaning": "Het formulier is sneller ingevuld dan een mens gewoonlijk doet."
+      },
+      {
+        "term": "Vaak verstuurd",
+        "meaning": "Hetzelfde adres heeft de afgelopen dag al eerder naar de contactformulieren van het team geschreven."
+      }
+    ]
+  },
+  "good": {
+    "title": "Goed om te weten",
+    "items": [
+      "Een team kan tot 50 contactformulieren hebben.",
+      "Een antwoord van één regel mag 500 tekens zijn en een bericht tot 5.000.",
+      "Berichten worden na een jaar verwijderd. De CRM-records blijven bestaan.",
+      "Een formulier verwijderen haalt het van je website en uit de link, en verwijdert de berichten ervan. Mensen die al op de lijst staan, blijven daar staan.",
+      "Om in plaats daarvan aanmeldingen voor de nieuwsbrief te verzamelen, gebruik je een aanmeldformulier. Zie <newsletters>Nieuwsbrieven</newsletters>."
+    ]
+  }
+}

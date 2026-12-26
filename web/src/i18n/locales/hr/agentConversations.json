@@ -12,7 +12,7 @@
       "U izborniku poruke kopirajte poveznicu da biste je otvorili u odgovarajućem timu i razgovoru ili je za sebe označite kao nepročitanu.",
       "Otvorite <strong>Pristiglu poštu</strong> na vrhu <strong>Kanala</strong> da vidite nepročitano po projektima te <strong>Izravne</strong> i <strong>Zajedničke</strong>. Dodirnite poruku da je otvorite u razgovoru. Broje se samo kanali kojima pripadate. Pri svakom pridruživanju kanalu brojač kreće od nule.",
       "U prikazu <strong>Kanali</strong> svaka sažeta kategorija prikazuje ukupan broj nepročitanih stavki u njoj.",
-      "U aplikacijama za telefon otvorite <strong>Kanali</strong> i dodirnite plutajući <strong>+</strong> iznad donjih kartica. Odaberite <strong>Poruka</strong>, <strong>Projekt</strong>, <strong>Kanal</strong> ili <strong>Agent</strong>. Opcija <strong>Zadatak</strong> prikazuje se ako imate projekt u kojem možete stvarati zadatke.",
+      "U aplikacijama za telefon otvorite <strong>Kanali</strong> i dodirnite plutajući <strong>+</strong> iznad donjih kartica. Izaberite <strong>Poruka</strong> ili <strong>Kanal</strong>. <strong>Projekt</strong>, <strong>Agent</strong> i <strong>Zadatak</strong> se pojavljuju ako ih smijete stvarati.",
       "U mobilnoj aplikaciji dodirnite <strong>Više</strong> na donjoj navigacijskoj traci. Gumb plus skriven je dok je izbornik otvoren.",
       "<strong>Personal Assistant</strong> u lijevom izborniku je razgovor s vašim vlastitim asistentom. Zamolite asistenta da pronađe osobu na trenutačnom popisu članova tima.",
       "Svaki agent s kojim razgovarate ima svoje razgovore pod njegovim imenom u izborniku. <strong>Novi razgovor</strong> pokreće novi.",
@@ -168,8 +168,23 @@
   "progress": {
     "title": "Pratite posao koji traje nekoliko koraka",
     "items": [
-      "Za posao koji agent treba nastaviti kroz više pokretanja odaberite <strong>Postavi cilj</strong> u okviru za poruku. Opišite što se smatra dovršenim i pošaljite poruku. Kartica cilja prikazuje njegovo stanje i nudi <strong>Pauziraj</strong>, <strong>Nastavi</strong> ili <strong>Zaustavi</strong>, prema potrebi. Pošaljite dopunu u istom razgovoru ako se zahtjevi promijene.",
+      "Cilj je rad koji želite da agent nastavlja kroz više pokretanja dok ne završi.",
       "Kada agent objavi karticu zadataka, pročitajte broj dovršenih koraka i proširite preostale korake da biste vidjeli što je još potrebno. Kartica se ažurira dok agent prolazi kroz zadatak."
+    ],
+    "steps": [
+      "U razgovoru s agentom napišite što želite i što bi se smatralo završenim.",
+      "Umjesto Pošalji pritisnite <strong>Postavi cilj</strong> u polju za poruku. Time se vaša poruka šalje kao cilj.",
+      "Pratite karticu cilja. Prikazuje stanje, eventualnu prepreku i ono što mora biti ispunjeno da bi se cilj smatrao završenim.",
+      "Pritisnite <strong>Pauziraj</strong> da ga zadržite, <strong>Nastavi</strong> da nastavi ili <strong>Zaustavi</strong> da ga završite. Kartica nudi samo ono što vrijedi.",
+      "Da promijenite cilj, pitajte u istom razgovoru."
+    ],
+    "ticket": "Za rad na zadatku otvorite zadatak i pritisnite <strong>Pokreni kao cilj</strong> na agentovu radu. Potrebno vam je dopuštenje za uređivanje ploče zadatka.",
+    "states": [
+      "<strong>Aktivno</strong>: agent radi na tome.",
+      "<strong>Čeka se</strong>: čeka nešto, primjerice odgovor ili odobrenje.",
+      "<strong>Pauzirano</strong>: netko ga je zadržao. Pritisnite <strong>Nastavi</strong>.",
+      "<strong>Blokirano</strong>: ne može dalje. Kartica kaže zašto.",
+      "<strong>Završeno</strong> ili <strong>Otkazan</strong>: cilj je gotov."
     ]
   },
   "steer": {
@@ -200,7 +215,7 @@
     "intro": "Prije radnje koja traži osobu, agent staje i objavljuje karticu u razgovoru u kojem radi. Kartica kaže što želi učiniti i zašto.",
     "steps": [
       "Pročitajte karticu. Ako je ponuđeno, upotrijebite <strong>Prikaži pojedinosti</strong> da biste pregledali što agent želi učiniti. Ako traži objavu komentara na karti s fotografijama zaslona, prije odobravanja provjerite komentar i slike.",
-      "Pritisnite <strong>Odobri</strong>, odnosno <strong>Pošalji</strong> za e-poruku, da mu dopustite nastavak. Agent nastavlja tamo gdje je stao.",
+      "Pritisnite <strong>Odobri</strong> da se nastavi. Za e-poštu gumb je <strong>Pošalji</strong>, odnosno <strong>Pošalji e-poštu</strong> kad ju je agent napisao sa svoje adrese. Agent nastavlja tamo gdje je stao.",
       "Pritisnite <strong>Otkaži</strong> da biste odbili predloženu radnju. Ako želite drugu izmjenu, objasnite je u razgovoru kako bi agent mogao pripremiti novi prijedlog."
     ],
     "notes": [
@@ -208,7 +223,7 @@
       "Neke kartice nude više od jednog odgovora. Prijedlog Agent Designera, primjerice, ima <strong>Prihvati</strong>, <strong>Uredi</strong> i <strong>Odbij</strong>.",
       "Ako ste osoba koja mora odobriti, ali ne vidi taj razgovor, karticu dobivate i u razgovoru s Personal Assistantom.",
       "Za e-poštu iz vašeg Gmaila, <strong>Odobri i više ne pitaj</strong> ili <strong>Prestani pitati prije slanja e-pošte</strong> (<strong>za danas</strong>, <strong>za 30 dana</strong> ili <strong>dok ne isključim</strong>) sprema pravilo. Možete ga poništiti pod <strong>Povezani računi</strong>. Nikad se ne primjenjuje na raspored ni na automatizaciju.",
-      "Nema zasebnog popisa odobrenja. Uvijek su u razgovoru iz kojeg potječu.",
+      "U Nessieju nema zasebnog popisa odobrenja. Nalaze se u razgovoru iz kojeg potječu. Kartica za e-poštu s agentove adrese zatvara se čim odgovorite, a revizijski zapisnik čuva odluku. Program koji ste povezali može popisati i odlučiti o onima koji čekaju vas, ako ste to dopustili; pogledajte <connect>Povežite aplikaciju</connect>.",
       "Na karticu za odobrenje ili dopuštenje odgovorite kontrolama na samoj kartici. Ako kartica traži da se prijavite kod pružatelja usluge, učinite to s kartice.",
       "Stranicu ili popis zadataka možete otvoriti s kartice za objavu i nakon odluke."
     ],
@@ -276,7 +291,7 @@
     "title": "Kad nešto pođe po zlu",
     "items": [
       "Ako pokretanje ne uspije, agent u razgovoru kaže zašto, riječima: model je zauzet, vjerodajnicu treba ažurirati, razgovor je predugačak za njegov model.",
-      "Stranica agenta ih navodi pod <strong>Aktivnost</strong> → <strong>Neuspjela pokretanja</strong>.",
+      "Stranica agenta ih navodi pod <strong>Aktivnost</strong> → <strong>Zadaci koji nisu uspjeli</strong>.",
       "Većina grešaka kaže tko ih može ispraviti. Kad se ispravi, pitajte ponovno."
     ]
   },
@@ -323,9 +338,9 @@
     "title": "Glasovni pozivi s agentom",
     "intro": "Pokrenite glasovni razgovor uživo s agentom iz zaglavlja razgovora. Zvuk ide izravno između vašeg uređaja i Fish Audio, OpenAI-ja ili Googlea, dok se tekstualni prijepis pohranjuje u razgovor.",
     "steps": [
-      "Otvorite razgovor s agentom kojeg želite nazvati i pritisnite gumb za poziv u zaglavlju. U aplikacijama za telefon na upit dopustite pristup mikrofonu.",
-      "O agentu → Model → Više mogućnosti → Glas — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
-      "Upotrijebite Natrag na razgovor tijekom poziva kako biste vidjeli odobrenja, kartice ili odgovore bez prekidanja zvuka."
+      "Otvorite razgovor s agentom i pritisnite gumb za poziv u zaglavlju. U aplikacijama za telefon dopustite pristup mikrofonu kad se to zatraži.",
+      "Govorite. Ono što vi i agent kažete pojavljuje se u razgovoru kao tekst dok govorite.",
+      "Pritisnite <strong>Natrag na razgovor</strong> da vidite odobrenja, kartice ili odgovore bez prekidanja poziva. Pritisnite <strong>Završi poziv</strong> da spustite slušalicu."
     ],
     "notes": [
       "Sirovi zvuk mikrofona i zvučnika šalje se izravno Fish Audio, OpenAI-ju ili Googleu i Nessie ga nikada ne pohranjuje niti prosljeđuje kao audio.",
@@ -333,6 +348,13 @@
       "Ako se veza prekine prije potvrde posljednje serije, Nessie čuva primljeni tekst te označava zapis i datoteku kao djelomične.",
       "Poziv traje dok ima kredita za njegovo plaćanje. Ako ponestane tijekom poziva, otprilike minutu prije kraja čut ćete tri kratka zvučna signala, agent će se pozdraviti, a zapis poziva navest će da je ponestalo kredita.",
       "Aplikacije za iPhone, iPad i Android zovu istim glasom kao web: Fish Audio, OpenAI ili Google, ovisno o postavci agenta."
+    ],
+    "voice": "Za izbor glasa otvorite stranicu agenta: <strong>O agentu</strong> → <strong>Model</strong> → <strong>Više opcija</strong> → <strong>Glas</strong>. Popis je grupiran kao <strong>Fish Audio (Live 3)</strong>, <strong>OpenAI voice (gpt-live-1.1)</strong> i <strong>Google voice (gemini-4-live)</strong>; <strong>Zadana vrijednost za instalaciju</strong> prepušta izbor vašem Nessieju. Pozivi na telefonski broj koriste zasebnu postavku, <agentPhone>Glas za telefon</agentPhone>."
+  },
+  "respond": {
+    "title": "Kad agenti odgovaraju",
+    "text": [
+      "Svaki kanal sam odlučuje kad njegovi agenti odgovaraju bez spominjanja, pod <strong>Detalji</strong> → <strong>Kako agenti odgovaraju</strong>. Pogledajte <channels>Kanali i izravne poruke</channels> za postavljanje."
     ]
   }
 }

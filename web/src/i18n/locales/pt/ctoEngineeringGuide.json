@@ -226,6 +226,16 @@
         "<strong>Diagnóstico de retro por rastros</strong><br/>Inspecione focos recentes de erros em ferramentas, ciclos de retry e impacto antes/depois das regras",
         "<code>nessie_retro_run_traces</code>",
         "Leitura<br/><code>coding_sessions_read</code>"
+      ],
+      [
+        "<strong>Sessões de programação</strong><br/>Ler sessões T3, iniciar e organizar tópicos e pedir a importação do histórico T3 anterior. A aprovação, a inscrição e a confirmação no computador continuam a ser feitas por si",
+        "<code>nessie_t3_catalog_http_orchestration_shellSnapshot</code><br/><code>nessie_coding_session_schema_get</code><br/><code>nessie_t3_session_rpc_orchestration_launchThread</code><br/><code>nessie_dev_thread_organize</code>, <code>nessie_dev_thread_group</code><br/><code>nessie_retained_import_issuers_list</code>, <code>nessie_retained_issuer_enrollment_request</code>, <code>nessie_retained_import_grants_list</code>",
+        "Leitura / Escrita<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"
+      ],
+      [
+        "<strong>Builds</strong><br/>Listar os builds da equipa e ler um deles. Só quem tem controlo pode parar um build, na sua página no Nessie",
+        "<code>nessie_dev_builds_list</code><br/><code>nessie_dev_build_get</code>",
+        "Leitura<br/><code>coding_sessions_read</code>"
       ]
     ],
     "recipeTitle": "Exemplo: audite e ajuste um projeto a partir do Claude Code ou Codex",

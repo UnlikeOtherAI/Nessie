@@ -1,0 +1,119 @@
+{
+  "purpose": {
+    "title": "What compliance and registers are for",
+    "text": [
+      "<strong>Compliance & registers</strong> keeps the filing deadlines of your businesses in one list, reminds the team before they fall due, and records changes on official business registers. It does not prepare or send any return."
+    ]
+  },
+  "where": {
+    "title": "Where to find it",
+    "items": [
+      "In <strong>Finance</strong>, choose <strong>Compliance & registers</strong> in the Finance menu.",
+      "From the list of businesses in <strong>Finance settings</strong> › <strong>Business entities</strong>, and from the business selector on the Finance overview, you can open it for one business."
+    ]
+  },
+  "before": {
+    "title": "Before you start",
+    "text": [
+      "Add your businesses first, with their country, registration number and VAT registration: see <finance>Finance: start here</finance>. Anyone with cash book access can read this page. Adding, generating or changing anything needs the <strong>Bookkeeper</strong> role or an equivalent permission."
+    ]
+  },
+  "deadlines": {
+    "title": "Generate the deadlines for a business",
+    "steps": [
+      "On the <strong>Deadlines</strong> tab, choose one business in <strong>Filter by entity</strong>.",
+      "Choose the <strong>Tax year</strong> (2025, 2026 or 2027).",
+      "Choose <strong>Generate 2026 calendar</strong>, with your year in place of 2026."
+    ],
+    "after": [
+      "Nessie creates the deadlines from the business’s country, type, VAT registration and financial year, and starts watching its main national register. Check the dates with your accountant: they come from Nessie’s list of rules and your own case may differ, for example with an extension.",
+      "Generating the same year again keeps the dates you adjusted."
+    ]
+  },
+  "add": {
+    "title": "Add your own deadline",
+    "steps": [
+      "Choose <strong>Add reminder / deadline</strong>.",
+      "Enter the <strong>Business entity</strong>, <strong>Title</strong>, <strong>Authority</strong> and <strong>Due date</strong>. Choose the <strong>Category</strong>, <strong>Export format</strong> and <strong>Cadence</strong>, and add notes if you like.",
+      "In <strong>Reminder days before (comma-separated)</strong>, keep 30, 14, 7, 3, 1 or enter up to 12 numbers from 0 to 365.",
+      "Choose <strong>Save deadline</strong>."
+    ]
+  },
+  "adjust": {
+    "title": "Change a date or mark a filing done",
+    "steps": [
+      "To move a date or change its reminders, choose <strong>Adjust date & reminders</strong>, enter the new <strong>Due date</strong> and a <strong>Reason for adjustment</strong>, then choose <strong>Save changes</strong>.",
+      "When the filing has been made, choose <strong>Mark submitted</strong>."
+    ],
+    "after": [
+      "An adjusted deadline shows both its new date and the statutory one. <strong>Mark submitted</strong> only records it in Nessie, stops its reminders and cannot be undone on this page. To keep the filing itself as evidence, link it from a ticket on the month end page: see <ledger>General ledger, reports and month end</ledger>."
+    ]
+  },
+  "reminders": {
+    "title": "Reminders",
+    "text": [
+      "On the reminder days, Nessie sends an alert to the team members who can use Finance. Choose the alert to open the deadlines of that business."
+    ]
+  },
+  "registers": {
+    "title": "Watch a national register",
+    "steps": [
+      "Open <strong>National registers</strong> and choose <strong>Monitor register</strong>.",
+      "Choose the <strong>Business entity</strong> and enter its <strong>External company ID</strong>, its number on that register.",
+      "Choose a <strong>Monitor mode</strong> and then <strong>Save monitor</strong>."
+    ],
+    "after": [
+      "Nessie can check the Czech ARES register, UK Companies House, France’s Annuaire des Entreprises and Finland’s PRH itself (<strong>Auto API</strong>), about every six hours; <strong>Check now</strong> checks at once. For other countries, use <strong>Open portal</strong>, look the business up and choose <strong>Record register check</strong> to enter the legal name, status, VAT status and next due dates. If an automatic check fails, record one by hand in the same way."
+    ]
+  },
+  "changes": {
+    "title": "Review register changes",
+    "text": [
+      "When a check differs from the previous one, it appears under <strong>Recent register changes</strong> marked <strong>Needs review</strong>, with the old and new values. The first check of a business lists every value found.",
+      "Nessie applies the change at once: it updates the business’s legal name and VAT details and the accounts or confirmation statement due dates. <strong>Acknowledge</strong> only records that you have seen it, so check the business and its deadlines, and correct anything that is wrong."
+    ]
+  },
+  "catalogue": {
+    "title": "Look up what each country asks for",
+    "text": [
+      "The <strong>28-country exports</strong> tab lists, for the 27 EU countries and the United Kingdom, the tax authority, the filings with their format, frequency and due-date rule, and the official registers with a link to each portal. Choose a country in <strong>Country</strong> to see only one. The names and rules are in English.",
+      "The list is a reference. It does not create or download the filing files. Your accountant or your filing software does that."
+    ]
+  },
+  "words": {
+    "title": "What the words mean",
+    "terms": [
+      {
+        "term": "Overdue deadlines",
+        "meaning": "Open deadlines whose date has passed."
+      },
+      {
+        "term": "Due within 30 days",
+        "meaning": "Open deadlines coming up in the next month."
+      },
+      {
+        "term": "Unreviewed changes",
+        "meaning": "Register changes nobody has acknowledged."
+      },
+      {
+        "term": "Active monitors",
+        "meaning": "Registers being watched."
+      },
+      {
+        "term": "Submitted",
+        "meaning": "Someone has marked the filing as made."
+      },
+      {
+        "term": "Synced from register",
+        "meaning": "The date came from a register check."
+      }
+    ]
+  },
+  "good": {
+    "title": "Good to know",
+    "items": [
+      "Deadlines and registers belong to the selected team and to one business each.",
+      "Nessie does not file returns, and a reminder is no guarantee that a list of deadlines is complete."
+    ]
+  }
+}

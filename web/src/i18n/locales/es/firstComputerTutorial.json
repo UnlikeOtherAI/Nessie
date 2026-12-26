@@ -1,0 +1,74 @@
+{
+  "goal": {
+    "title": "Qué vas a hacer",
+    "text": [
+      "Vas a conectar tu propio Mac o PC con Windows a tu equipo de Nessie, dejar que un agente lo use y pedirle que escriba allí un archivo. El agente lo escribe en una copia aparte, así que tus archivos siguen igual hasta que los apruebes."
+    ],
+    "items": [
+      "Un Mac con chip Apple (M1 o posterior) con macOS 15 o posterior, o un PC con Windows 10 u 11 de 64 bits. La guía de instalación tiene los detalles para <mac>Mac</mac> y <windows>Windows</windows>.",
+      "Una cuenta de Nessie en el equipo que va a trabajar para el ordenador, abierta en tu navegador web con ese equipo seleccionado. No necesitas ningún rol especial para conectar tu propio ordenador.",
+      "Un agente privado propio. Este tutorial lo llama <strong>Ayudante del café</strong>. Para crear uno, consulta <agent>Crea tu primer agente</agent>."
+    ]
+  },
+  "connect": {
+    "title": "1. Instala y conecta Nessie Computer",
+    "steps": [
+      "En el ordenador que vas a conectar, abre <strong>Admin</strong> → <strong>Ordenadores</strong> y pulsa <strong>Descargar para Mac</strong> o <strong>Descargar para Windows</strong>. El instalador se descarga.",
+      "Instálalo. En un Mac, abre el archivo, arrastra <strong>Nessie Computer</strong> a Aplicaciones, ábrelo y permite su asistente en segundo plano en Ajustes del Sistema si macOS lo pide. En Windows, ejecuta el instalador, comprueba que el editor es UnlikeOtherAI s.r.o. y, después, abre <strong>Nessie Computer</strong> desde Inicio. La app muestra un código de ocho dígitos.",
+      "En Nessie Computer, pulsa <strong>Abrir Nessie para terminar</strong>. Nessie se abre en tu navegador con la ventana <strong>Añadir un ordenador</strong>, que muestra el ordenador al que pertenece el código.",
+      "Comprueba el nombre del ordenador y el equipo, y después pulsa <strong>Conectar</strong>. Nessie prueba la conexión y muestra <strong>Ordenador conectado</strong>, con la carpeta que pueden usar los agentes: una carpeta llamada Nessie en tu carpeta personal.",
+      "Pulsa <strong>Continuar</strong>, no la compartas con nadie y pulsa <strong>Guardar y elegir agentes</strong>. La página del ordenador se abre en su pestaña <strong>Agentes</strong>."
+    ],
+    "after": [
+      "El código funciona una sola vez y dura diez minutos. Si ha caducado, obtén uno nuevo en Nessie Computer. Los <connect>pasos de conexión</connect> cubren los demás casos."
+    ]
+  },
+  "allow": {
+    "title": "2. Deja que un agente lo use",
+    "steps": [
+      "Activa el interruptor junto a <strong>Ayudante del café</strong>. Se guarda al momento, y el agente ya puede usar este ordenador dentro de lo que Nessie Computer permite allí.",
+      "Abre <strong>Admin</strong> → <strong>Agentes</strong> → <strong>Mías</strong>, selecciona <strong>Ayudante del café</strong> y pulsa <strong>Abrir conversación</strong>. Se abre tu conversación privada con el agente."
+    ]
+  },
+  "ask": {
+    "title": "3. Pide al agente que haga algo",
+    "text": [
+      "Empiezas un trabajo en un ordenador desde la conversación. Eliges lo que el agente puede hacer allí para esta única petición."
+    ],
+    "steps": [
+      "Pulsa el botón <strong>Ejecutar en un ordenador</strong> del cuadro de mensaje. Se abre una ventana con el mismo nombre, con <strong>Ayudante del café</strong> en <strong>Agente</strong>.",
+      "En <strong>Qué puede hacer</strong>, elige <strong>Escribir y revisar una copia de borrador</strong>. Tu ordenador aparece en <strong>Ordenador</strong> como <strong>Ordenador privado</strong>; selecciónalo si todavía no lo está.",
+      "En <strong>Instrucción</strong>, escribe: «Escribe un archivo llamado specials.txt con los platos del día: tarta de zanahoria 3 £ y sopa de tomate 4,50 £. Después, enumera lo que has cambiado.»",
+      "Pulsa <strong>Iniciar ejecución en el ordenador</strong>. Tu instrucción aparece en la conversación, y el agente trabaja y responde que ha creado <code>specials.txt</code>."
+    ]
+  },
+  "see": {
+    "title": "4. Mira lo que ha hecho",
+    "steps": [
+      "Abre <strong>Admin</strong> → <strong>Ordenadores</strong>, selecciona tu ordenador y elige <strong>Actividad</strong>. En <strong>Esperando tu aprobación</strong> verás <strong>Cambios en un archivo</strong>.",
+      "Abre la carpeta Nessie en tu carpeta personal. No contiene <code>specials.txt</code>, porque el agente escribió en una copia y tú todavía no lo has aprobado."
+    ],
+    "after": [
+      "Deja el cambio como está por ahora. Aprobarlo te pide que confirmes quién eres; la <activity>sección de actividad del ordenador</activity> explica cómo revisar los cambios."
+    ]
+  },
+  "check": {
+    "title": "Comprueba que funcionó",
+    "text": [
+      "Funcionó si la respuesta del agente menciona <code>specials.txt</code> y la pestaña <strong>Actividad</strong> del ordenador muestra <strong>Cambios en un archivo</strong>."
+    ],
+    "items": [
+      "<strong>No hay ningún ordenador listo</strong>, seguido de un motivo, en la ventana <strong>Ejecutar en un ordenador</strong>. Si dice que aquí no hay ningún ordenador compartido con este agente, activa el interruptor del agente en la pestaña <strong>Agentes</strong> del ordenador. Si dice que los ordenadores que podría usar están desconectados, despierta el ordenador y abre Nessie Computer: consulta <offline>Vuelve a poner en línea un ordenador</offline>.",
+      "El agente respondió, pero no hay nada pendiente de aprobación. Vuelve a pedirlo con <strong>Escribir y revisar una copia de borrador</strong> y mantén en la instrucción «enumera lo que has cambiado», para que el agente revise su copia."
+    ]
+  },
+  "next": {
+    "title": "Qué sigue",
+    "items": [
+      "<whoCanUse>Decide quién más puede usar el ordenador</whoCanUse>.",
+      "<operations>Mira qué más puede hacer un agente con un ordenador</operations>.",
+      "<codingTicket>Haz que un agente escriba código para un ticket</codingTicket>.",
+      "<ownModel>Ejecuta un agente con un modelo en tu propio ordenador</ownModel>."
+    ]
+  }
+}

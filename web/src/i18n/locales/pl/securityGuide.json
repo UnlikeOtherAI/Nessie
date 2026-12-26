@@ -1,0 +1,202 @@
+{
+  "intro": "Na tej stronie zobaczysz, jak osoby i programy wchodzą do twojego Nessie, przechowujesz klucze sekretne, kończysz sesję, której nie rozpoznajesz, i sprawdzisz, co zostało zrobione w zespole.",
+  "where": {
+    "title": "Gdzie to znaleźć",
+    "items": [
+      "Otwórz <strong>Admin</strong> → <strong>Bezpieczeństwo</strong>.",
+      "Aby zobaczyć swoje klucze, programy i sesje, otwórz menu konta → <strong>Twoje ustawienia</strong> → <strong>Bezpieczeństwo</strong>."
+    ],
+    "after": [
+      "Wszyscy widzą <strong>Klucze dostępu</strong>, <strong>Nessie MCP</strong> i <strong>Aktywne sesje</strong>. <strong>Logowanie jednokrotne</strong>, <strong>Dziennik audytu</strong> i <strong>Udostępnianie dokumentów</strong> są dla osób zarządzających organizacją."
+    ]
+  },
+  "signIn": {
+    "title": "Jak działa logowanie",
+    "text": [
+      "Gdy twój Nessie loguje osoby przez UnlikeOtherAI, ta usługa zarządza twoim hasłem i weryfikacją dwuetapową, a zmieniasz je tam. Instalacja bez niej prowadzi własne konta, a hasła przechowuje Nessie.",
+      "Nessie może poprosić o kod z aplikacji uwierzytelniającej, gdy pokazujesz zapisany klucz. Zobacz <showKey>Pokaż lub skopiuj klucz</showKey>. Jeśli nie możesz się zalogować, zobacz <problems>Problemy z logowaniem</problems>."
+    ]
+  },
+  "sso": {
+    "title": "Sprawdź logowanie jednokrotne",
+    "text": [
+      "Właściciele i administratorzy mogą zobaczyć, czy ich organizacja loguje osoby przez własnego dostawcę tożsamości. Połączenie ustawia się i zmienia w UnlikeOtherAI, a nie w Nessie."
+    ],
+    "steps": [
+      "Otwórz <strong>Admin</strong> → <strong>Bezpieczeństwo</strong> → <strong>Logowanie jednokrotne</strong>.",
+      "W sekcji <strong>Dostawcy tożsamości</strong> przeczytaj stan każdego połączenia, a w sekcji <strong>Wymagane logowanie</strong> — regułę.",
+      "Aby cokolwiek zmienić, właściciel organizacji w UnlikeOtherAI naciska <strong>Zarządzaj w UnlikeOtherAI</strong>."
+    ],
+    "after": [
+      "Wymagane logowanie to jedna z trzech reguł: osoby nadal mogą używać innych dozwolonych metod, osoby z zweryfikowaną firmową domeną e-mail muszą używać logowania jednokrotnego albo robi to każdy w organizacji. Instalacja, która nie korzysta z UnlikeOtherAI, nie ma logowania jednokrotnego organizacji."
+    ]
+  },
+  "sessions": {
+    "title": "Wyloguj urządzenie",
+    "steps": [
+      "Otwórz <strong>Bezpieczeństwo</strong> i wybierz <strong>Aktywne sesje</strong>. Lista pokazuje urządzenia zalogowane na twoje konto i czas ostatniej aktywności każdego z nich.",
+      "Znajdź urządzenie, którego nie używasz albo nie rozpoznajesz, i naciśnij <strong>Wyloguj</strong>.",
+      "Potwierdź <strong>Wylogować to urządzenie?</strong>. To urządzenie zostaje wylogowane od razu."
+    ],
+    "after": [
+      "Urządzenie, którego używasz, jest oznaczone jako <strong>To urządzenie</strong>. Aby wylogować się z niego, użyj <strong>Wyloguj</strong> w menu konta."
+    ]
+  },
+  "password": {
+    "title": "Zmień hasło",
+    "text": [
+      "Dotyczy to instalacji, które prowadzą własne konta. Jeśli twoja loguje cię przez dostawcę tożsamości, zmień hasło u tego dostawcy."
+    ],
+    "steps": [
+      "Otwórz <strong>Bezpieczeństwo</strong> → <strong>Aktywne sesje</strong> i znajdź <strong>Hasło</strong>.",
+      "Wpisz swoje <strong>Obecne hasło</strong>, potem <strong>Nowe hasło</strong> o długości co najmniej 8 znaków i jeszcze raz w polu <strong>Potwierdź nowe hasło</strong>.",
+      "Naciśnij <strong>Zmień hasło</strong>."
+    ]
+  },
+  "keys": {
+    "title": "Dodaj klucz",
+    "text": [
+      "Klucz dostępu to zapisany sekret, na przykład token do usługi, którego agenci mogą używać bez wklejania go do rozmowy."
+    ],
+    "steps": [
+      "Otwórz <strong>Bezpieczeństwo</strong> → <strong>Klucze dostępu</strong> i naciśnij <strong>Dodaj klucz</strong>.",
+      "Wpisz <strong>Klucz sekretu</strong>, czyli nazwę sekretu: wielkie litery, cyfry i podkreślenia, zaczynając od litery. Następnie wpisz jego <strong>Wartość</strong>.",
+      "Jeśli to pomoże, dodaj <strong>Nazwę użytkownika</strong>, <strong>Adres strony</strong> i <strong>Notatkę</strong>.",
+      "W polu <strong>Dostępne dla</strong> wybierz <strong>Tylko mnie</strong>, <strong>Projekt</strong>, <strong>Ten zespół</strong> albo <strong>Cała organizacja</strong>.",
+      "Naciśnij <strong>Zapisz sekret</strong>."
+    ],
+    "after": [
+      "Klucz dla projektu, zespołu albo całej organizacji może zapisać tylko właściciel lub administrator organizacji. Klucz każdej innej osoby zostaje zapisany jako jej własny.",
+      "Aby pokazać, skopiować lub edytować klucz, zobacz <showKey>Pokaż lub skopiuj klucz</showKey> i <editKey>Edytuj klucz</editKey>."
+    ]
+  },
+  "precedence": {
+    "title": "Sprawdź, który klucz jest używany",
+    "text": [
+      "Ten sam klucz sekretny może być zapisany na więcej niż jednym poziomie. Kolejność to: organizacja, zespół, projekt, a potem twój własny. Wygrywa najbardziej szczegółowy.",
+      "Aby temu zapobiec, właściciel lub administrator włącza <strong>Zapobiegaj nadpisaniom</strong> przy zapisywaniu wspólnego klucza. Wtedy szerszy klucz wygrywa, a nowego klucza o tej samej nazwie nie można dodać pod nim."
+    ],
+    "items": [
+      "<strong>Skąd pochodzi</strong> pokazuje <strong>Aktywny</strong> przy kluczu w użyciu i <strong>Zablokowany</strong> przy kluczu, który zapobiega nadpisaniom.",
+      "Przygaszony klucz nie jest tym, który jest w użyciu. W kolumnie widać, co go nadpisuje albo blokuje."
+    ]
+  },
+  "revoke": {
+    "title": "Odwołaj klucz",
+    "steps": [
+      "Znajdź klucz w sekcji <strong>Klucze dostępu</strong> i naciśnij <strong>Odwołaj</strong>.",
+      "Potwierdź <strong>Odwołać ten klucz?</strong> przyciskiem <strong>Odwołaj sekret</strong>. Klucz przestaje działać wszędzie, gdzie był używany."
+    ],
+    "after": [
+      "Możesz odwołać własne klucze. Właściciele i administratorzy organizacji mogą odwoływać wspólne. Włącz <strong>Pokaż odwołane</strong>, aby zobaczyć odwołane i wygasłe klucze."
+    ]
+  },
+  "programs": {
+    "title": "Zarządzaj programami zalogowanymi jako ty",
+    "text": [
+      "Program, taki jak ChatGPT, Claude albo agent kodujący, może zalogować się jako ty przez Nessie MCP. Działa z twoim dostępem. Zobacz <connect>Połącz swojego agenta z Nessie</connect>."
+    ],
+    "steps": [
+      "Otwórz <strong>Bezpieczeństwo</strong> → <strong>Nessie MCP</strong>.",
+      "Przeczytaj <strong>Programy zalogowane na Twoje konto</strong>: każdy program, czy jest <strong>Aktywna</strong>, <strong>Wygasłe</strong> czy <strong>Odwołany</strong>, i kiedy wygasa.",
+      "Naciśnij program, aby zobaczyć, co może robić, do jakich zespołów i skrzynek ma dostęp i kiedy był ostatnio używany.",
+      "Aby zakończyć jego dostęp, naciśnij <strong>Odwołaj</strong>."
+    ],
+    "after": [
+      "Dostęp trwa do pokazanej daty albo do odwołania, albo do 90 dni bez użycia.",
+      "Aby sparować agenta z wiersza poleceń, naciśnij <strong>Sparuj agenta</strong>, wpisz <strong>Kod parowania</strong>, który pokazuje narzędzie, przeczytaj, co będzie mogło robić, i naciśnij <strong>Zezwól</strong>. Zezwól tylko wtedy, gdy właśnie sam uruchomiłeś to narzędzie."
+    ]
+  },
+  "codingSessions": {
+    "title": "Pozwól programowi uruchamiać sesje kodowania",
+    "text": [
+      "Ta opcja jest dostępna dla twojego własnego aktywnego programu, który ma uprawnienie <strong>Kontroluj pracę kodową</strong>."
+    ],
+    "steps": [
+      "Otwórz program z <strong>Programy zalogowane na Twoje konto</strong>.",
+      "W sekcji <strong>Uruchamiaj sesje kodowania</strong> wybierz <strong>Środowisko T3</strong> i <strong>Agenta Nessie</strong>.",
+      "Naciśnij <strong>Zezwól na starty</strong>. Aby to później cofnąć, naciśnij <strong>Odwołaj</strong> w tej sekcji."
+    ]
+  },
+  "organisationPrograms": {
+    "title": "Kontroluj sparowane programy organizacji",
+    "text": [
+      "Administratorzy organizacji widzą <strong>Sparowani agenci organizacji</strong> na karcie <strong>Nessie MCP</strong> w Admin. Każdy wpis mówi, kim jest <strong>Działa jako</strong>, i można go odwołać.",
+      "Wyłączenie opcji <strong>Zezwalaj na parowanie agentów</strong> zatrzymuje zatwierdzanie nowych programów. Programy, które już są sparowane, także nie mogą działać w zespołach organizacji, gdy opcja jest wyłączona."
+    ]
+  },
+  "audit": {
+    "title": "Przeszukaj dziennik audytu",
+    "text": [
+      "Właściciele i administratorzy widzą, kto co zrobił. Dziennik pokazuje zespół, w którym pracujesz, razem z wpisami dotyczącymi całej organizacji. Aby zobaczyć inny zespół, przełącz się na niego."
+    ],
+    "steps": [
+      "Otwórz <strong>Admin</strong> → <strong>Bezpieczeństwo</strong> → <strong>Dziennik audytu</strong>.",
+      "Zawęź wyniki przez <strong>Kto</strong>, <strong>Co</strong>, <strong>Gdzie</strong>, <strong>Od</strong> i <strong>Do</strong>, a potem wybierz <strong>Wszystkie</strong>, <strong>Udane</strong>, <strong>Odmówiono</strong> albo <strong>Nieudane</strong>.",
+      "Naciśnij wpis, aby go otworzyć. <strong>Wyczyść filtry</strong> pokazuje wszystko ponownie."
+    ],
+    "after": [
+      "<strong>Kto</strong> wymienia do 100 najbardziej aktywnych osób i programów."
+    ]
+  },
+  "entry": {
+    "title": "Przeczytaj wpis dziennika audytu",
+    "items": [
+      "<strong>Co się stało</strong>: kiedy, kto, co, wynik i powód, a także rekord, zespół, projekt lub rozmowa, których to dotyczy.",
+      "<strong>Szczegóły</strong>: wszystko inne, co zapisano przy tej czynności.",
+      "<strong>Rekord</strong>: kod czynności, wykonujący, żądanie, adres IP, przeglądarka lub aplikacja i numer wpisu.",
+      "<strong>Powiązane</strong>: inne wpisy tej samej osoby albo dotyczące tej samej czynności."
+    ]
+  },
+  "verify": {
+    "title": "Sprawdź i wyeksportuj dziennik audytu",
+    "steps": [
+      "Naciśnij <strong>Sprawdź integralność</strong>. Każdy wpis organizacji zostaje porównany z poprzednim.",
+      "Przeczytaj wynik. Pokazuje, że wszystkie wpisy zostały zweryfikowane, ile starszych wpisów powstało przed weryfikacją i nie da się ich sprawdzić, albo gdzie ślad się nie zgadza. Naciśnij <strong>Otwórz ten wpis</strong>, aby go zobaczyć.",
+      "Aby zrobić kopię, ustaw filtry i naciśnij <strong>Eksport</strong>. Dostaniesz plik CSV z każdym pasującym wpisem, albo ze wszystkimi, jeśli nie ustawiono filtra."
+    ],
+    "after": [
+      "Ślad, który się nie zgadza, oznacza, że wpis został zmieniony, usunięty, dodany albo przeniesiony. Każdy eksport jest sam zapisany w dzienniku."
+    ]
+  },
+  "sharing": {
+    "title": "Kontroluj udostępnianie dokumentów przez link",
+    "text": [
+      "Link pozwala komuś otworzyć dokument bez logowania. Jest dozwolony, dopóki go nie wyłączysz. Aby udostępnić dokument, zobacz <shareDocument>Udostępnij dokument przez link</shareDocument>."
+    ],
+    "steps": [
+      "Otwórz <strong>Admin</strong> → <strong>Bezpieczeństwo</strong> → <strong>Udostępnianie dokumentów</strong>.",
+      "Dla organizacji ustaw <strong>Zezwalaj na udostępnianie przez link</strong>. Zespoły stosują tę zasadę, chyba że wybiorą inaczej. Włącz <strong>Taki sam dla każdego zespołu</strong>, aby uniemożliwić im wybór.",
+      "Dla zespołu, w którym pracujesz, ustaw <strong>Zezwalaj na udostępnianie przez link w</strong> tym zespole.",
+      "Sprawdź listę tego, co jest udostępnione przez link. Naciśnij <strong>Zatrzymaj udostępnianie</strong>, aby zakończyć link dla wszystkich."
+    ],
+    "after": [
+      "Dopóki udostępnianie jest wyłączone, istniejące linki się nie otwierają."
+    ]
+  },
+  "words": {
+    "title": "Znaczenie słów",
+    "terms": [
+      {
+        "term": "Sesja",
+        "meaning": "Jedno zalogowane urządzenie albo jedna przeglądarka."
+      },
+      {
+        "term": "Klucz dostępu",
+        "meaning": "Zapisany sekret, którego mogą używać Nessie i jego agenci."
+      },
+      {
+        "term": "Klucz sekretu",
+        "meaning": "Nazwa klucza dostępu, używana do ustalenia, który z nich wygrywa."
+      },
+      {
+        "term": "Sparowany program",
+        "meaning": "Program, któremu pozwoliłeś pracować w Nessie jako ty."
+      },
+      {
+        "term": "Odmówiono",
+        "meaning": "W dzienniku audytu: coś zostało podjęte próbą i nie zostało dozwolone."
+      }
+    ]
+  }
+}

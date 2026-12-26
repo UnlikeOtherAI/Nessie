@@ -69,7 +69,7 @@
       "填写<strong>名称</strong>、<strong>用途</strong>和<strong>最先撰写于</strong>，然后按下<strong>创建模板</strong>。",
       "为每个渠道撰写措辞。短信最多可达 1,600 个字符；电子邮件则包含主题和正文。",
       "按下<strong>添加语言</strong>，或在第一种语言上使用<strong>翻译…</strong>，以添加其他语言。",
-      "对于 WhatsApp，打开措辞的菜单并选择<strong>提交审批</strong>。Meta 会先检查每一条 WhatsApp 措辞，然后才允许其开启对话。"
+      "WhatsApp 文案的菜单中有<strong>提交审批</strong>。它不适用于在<channels>客户渠道</channels>下连接的 WhatsApp 号码。"
     ],
     "after": [
       "模板还可以通过<strong>插入模板</strong>放入收件箱中的回复里。"
@@ -159,7 +159,7 @@
     "items": [
       "一个批次最多发送给 500 人，且任何人在 24 小时内都不会收到超过一个批次。",
       "营销短信会自动添加退订说明，营销电子邮件会自动添加退订链接。",
-      "你可以设置 WhatsApp 批次并获得其模板的批准，但 WhatsApp 批次目前尚无法送达。暂请使用短信或电子邮件。",
+      "WhatsApp 批量发送尚未提供，在<channels>客户渠道</channels>下连接的 WhatsApp 号码无法获得模板审批。暂时请使用短信或电子邮件。",
       "发件箱适用于短信和电子邮件渠道。个人助理不会准备发件箱消息；由该渠道上的智能体来准备。"
     ]
   }

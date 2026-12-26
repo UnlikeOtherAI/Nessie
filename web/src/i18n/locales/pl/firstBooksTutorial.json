@@ -1,0 +1,69 @@
+{
+  "goal": {
+    "title": "Co zrobisz",
+    "text": [
+      "Będziesz prowadzić małą księgę kasową dla Juniper Corner Café: jedno konto bankowe, £240.00 wpływu, £86.40 wydatku z jego rachunkiem oraz wyciąg bankowy dopasowany i zamknięty. Na koniec saldo księgowe i saldo banku zgadzają się na poziomie £653.60.",
+      "To są prawdziwe zapisy w księgach twojego zespołu. Do ćwiczeń użyj zespołu przeznaczonego do testów."
+    ],
+    "items": [
+      "Zespół, który ma Finanse. Finanse są testowane z ograniczoną liczbą zespołów.",
+      "Rola <strong>Księgowy</strong>. Zob. <access>kto może korzystać z ksiąg</access>.",
+      "Plik z rachunkiem za zakup za £86.40: PDF, JPEG lub PNG, do 10 MiB. Do ćwiczeń wystarczy każdy czytelny obraz.",
+      "Jeśli zespół ma już księgę kasową, użyj tylko nowego konta i nie ruszaj pozostałych."
+    ]
+  },
+  "record": {
+    "title": "1. Dodaj konto i zarejestruj dwie transakcje",
+    "steps": [
+      "Otwórz <strong>Finanse</strong> › <strong>Konta</strong>. Jeśli pojawią się warunki Finansów, przeczytaj je, zaznacz cztery oświadczenia i wybierz <strong>Przyjmij i kontynuuj</strong>. Wybierz <strong>Dodaj konto</strong>, wpisz <strong>Konto bieżące</strong> jako <strong>Nazwę</strong>, wybierz <strong>GBP</strong> jako <strong>Walutę</strong>, zostaw dzisiejszą <strong>Datę</strong>, wpisz <strong>500.00</strong> jako <strong>Saldo otwarcia</strong> i wybierz <strong>Dodaj konto</strong>. Konto pojawi się wraz z saldem.",
+      "Otwórz <strong>Finanse</strong> › <strong>Transakcje</strong> i wybierz <strong>Zarejestruj transakcję</strong>. Wybierz <strong>Konto bieżące</strong> w sekcji <strong>Konto</strong>, zostaw dzisiejszą <strong>Datę</strong>, wpisz <strong>Zamówienie cateringowe</strong> jako <strong>Opis</strong> i <strong>240.00</strong> jako <strong>Kwotę</strong>, a następnie wybierz <strong>Zarejestruj transakcję</strong>. Nessie potwierdza, że zapisano ją w księdze kasowej zespołu.",
+      "Zarejestruj drugą transakcję w ten sam sposób: <strong>Ziarna kawy</strong>, kwota <strong>-86.40</strong>. Znak minus oznacza wydatek."
+    ],
+    "after": [
+      "Na koncie są teraz £653.60."
+    ]
+  },
+  "receipt": {
+    "title": "2. Dołącz rachunek",
+    "steps": [
+      "Otwórz <strong>Finanse</strong> › <strong>Rachunki</strong> i wybierz <strong>Dodaj rachunek</strong>. W sekcji <strong>Oryginalny plik</strong> wybierz <strong>Wybierz plik</strong> i wskaż swój rachunek. Jako <strong>Opis</strong> wpisz <strong>Ziarna kawy</strong>, jako <strong>Datę</strong> dzisiejszą, <strong>GBP</strong> i <strong>86.40</strong>, a następnie wybierz <strong>Dodaj rachunek</strong>. Rachunek zostanie zapisany jako <strong>Oczekuje na wpis</strong>.",
+      "Otwórz rachunek, wybierz <strong>Znajdź istniejący wydatek</strong>, zaznacz wpis <strong>Ziarna kawy</strong> i wybierz <strong>Połącz rachunek</strong>. Rachunek przejdzie do statusu <strong>Zarejestrowane</strong>. Saldo się nie zmienia."
+    ]
+  },
+  "importStatement": {
+    "title": "3. Zaimportuj wyciąg bankowy",
+    "text": [
+      "Zwykle pobierasz ten plik z banku. Do ćwiczenia użyj dwóch poniższych wierszy i zamień <code>YYYY-MM-DD</code> na dzisiejszą datę."
+    ],
+    "steps": [
+      "Otwórz <strong>Finanse</strong> › <strong>Uzgadnianie bankowe</strong> i wybierz <strong>Importuj wyciąg</strong>. Wybierz <strong>Konto bieżące</strong>, wpisz dzisiejszą datę jako <strong>Data końca wyciągu</strong> i <strong>653.60</strong> jako <strong>Saldo końcowe banku</strong>. Wybierz <strong>Wklej CSV zamiast tego</strong>, wklej wiersze w pole <strong>Tekst CSV</strong> i wybierz <strong>Sprawdź import</strong>. Oba wiersze są oznaczone jako <strong>Nowa pozycja</strong>. Wybierz <strong>Importuj wyciąg</strong>. Wyciąg się otworzy."
+    ]
+  },
+  "close": {
+    "title": "4. Dopasuj pozycje i zamknij wyciąg",
+    "steps": [
+      "Na wyciągu wybierz <strong>Sprawdź niedopasowane pozycje</strong>. Otwórz pozycję <strong>Zamówienie cateringowe</strong>, zaznacz wpis w sekcji <strong>Kwalifikujące się transakcje</strong> i wybierz <strong>Dopasuj transakcję</strong>. Pozycja jest teraz dopasowana.",
+      "Wróć i zrób to samo dla <strong>Ziarna kawy</strong>. <strong>Niedopasowane pozycje</strong> są puste.",
+      "Otwórz zakładkę <strong>Wyciągi</strong> i zaznacz wyciąg. <strong>Różnica</strong> wynosi zero. Wybierz <strong>Zamknij wyciąg</strong> i potwierdź. Status wyciągu zmienia się z <strong>Otwarty</strong> na <strong>Zamknięty</strong>."
+    ]
+  },
+  "check": {
+    "title": "Sprawdź, czy się udało",
+    "text": [
+      "Wyciąg pokazuje <strong>Zamknięty</strong>, jego <strong>Saldo księgowe</strong> wynosi £653.60, a <strong>Różnica</strong> wynosi zero."
+    ],
+    "items": [
+      "Jeśli <strong>Sprawdź import</strong> zgłasza wiersz, sprawdź, czy każda data jest dzisiejsza, zapisana jako rok, miesiąc i dzień z myślnikami, oraz czy kwoty używają kropki dziesiętnej. Zob. <statements>importowanie wyciągu</statements>.",
+      "Jeśli brakuje <strong>Zamknij wyciąg</strong>, coś do daty końcowej jest nadal niedopasowane albo różnica nie wynosi zero. Każda transakcja zapisana na tym koncie do tej daty potrzebuje też swojej pozycji z wyciągu. Zob. <closing>zamykanie wyciągu</closing>."
+    ]
+  },
+  "next": {
+    "title": "Co dalej",
+    "items": [
+      "<categories>Kategoryzuj i oznaczaj transakcje</categories>.",
+      "<receipts>Zarchiwizuj rachunek i zarejestruj z niego wydatek</receipts>, gdy pieniądze nie zostały jeszcze wpisane.",
+      "<schedules>Zaplanuj powtarzający się wpis</schedules> albo <reopen>otwórz wyciąg ponownie</reopen>, aby go poprawić.",
+      "<invoiceTutorial>Wyślij swoją pierwszą fakturę i zarejestruj jej płatność</invoiceTutorial>."
+    ]
+  }
+}

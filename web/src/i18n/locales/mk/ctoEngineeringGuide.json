@@ -226,6 +226,16 @@
         "<strong>Дијагностика за ретро од траги</strong><br/>Прегледајте ги најчестите грешки на алатките, циклусите на повторување и влијанието пред/потоа на правилата",
         "<code>nessie_retro_run_traces</code>",
         "Читање<br/><code>coding_sessions_read</code>"
+      ],
+      [
+        "<strong>Кодирачки сесии</strong><br/>Читајте T3 сесии, покренувајте и организирајте нишки и побарајте да увезете претходна T3 историја. Одобрувањето, запишувањето и потврдувањето на компјутерот остануваат кај вас",
+        "<code>nessie_t3_catalog_http_orchestration_shellSnapshot</code><br/><code>nessie_coding_session_schema_get</code><br/><code>nessie_t3_session_rpc_orchestration_launchThread</code><br/><code>nessie_dev_thread_organize</code>, <code>nessie_dev_thread_group</code><br/><code>nessie_retained_import_issuers_list</code>, <code>nessie_retained_issuer_enrollment_request</code>, <code>nessie_retained_import_grants_list</code>",
+        "Читање / Запишување<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"
+      ],
+      [
+        "<strong>Градби</strong><br/>Наведете ги градбите на тимот и прочитајте една. Само некој со контрола може да запре градба, на нејзината страница во Nessie",
+        "<code>nessie_dev_builds_list</code><br/><code>nessie_dev_build_get</code>",
+        "Читање<br/><code>coding_sessions_read</code>"
       ]
     ],
     "recipeTitle": "Пример: проверете и прилагодете проект од Claude Code или Codex",

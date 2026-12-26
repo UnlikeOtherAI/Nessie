@@ -1,0 +1,176 @@
+{
+  "purpose": {
+    "title": "La ce servește",
+    "text": [
+      "Agenții își scriu răspunsurile cu modele AI. Nu alegeți niciodată un model al organizației după nume: alegeți un nivel, iar nivelul stabilește modelul și cât de mult gândește. Această pagină explică pe ce rulează fiecare nivel, unde sunt procesate cererile, cine poate alege fiecare nivel și ce altceva puteți folosi."
+    ]
+  },
+  "where": {
+    "title": "Unde îl găsiți",
+    "items": [
+      "<strong>Admin</strong> → <strong>Modele AI</strong>. Oricine o poate deschide. Proprietarii și administratorii organizației schimbă setările de acolo, proprietarii și administratorii unei echipe schimbă partea echipei, iar ceilalți citesc ce se aplică și cui să se adreseze.",
+      "Pagina are două file: <strong>Modele</strong> pentru niveluri și locuri, și <strong>Voce și audio</strong> pentru dictare pe dispozitivul pe care îl folosiți.",
+      "Ca să alegeți un nivel pentru un agent, deschideți agentul și mergeți la <strong>Model</strong>. Vedeți <agentModel>Alegeți modelul lui</agentModel>."
+    ]
+  },
+  "levels": {
+    "title": "Niveluri de model",
+    "text": [
+      "Sub <strong>Niveluri din care aleg oamenii</strong>, fiecare rând este un nivel. Arată la ce servește nivelul, câte răspunsuri sau sarcini mai lungi cumpără un număr de credite pe el și modelul pe care rulează pentru echipa în care lucrați."
+    ],
+    "terms": [
+      {
+        "term": "Scăzută",
+        "meaning": "Lucru rapid, de rutină, la cel mai mic cost."
+      },
+      {
+        "term": "Medie",
+        "meaning": "Un echilibru bun între cost și calitate pentru majoritatea lucrărilor."
+      },
+      {
+        "term": "Ridicată",
+        "meaning": "Raționament mai puternic pentru întrebări mai dificile, la un cost mai mare."
+      },
+      {
+        "term": "Extra ridicat",
+        "meaning": "Lucru complex, care cere o gândire atentă pe mulți pași."
+      },
+      {
+        "term": "Maxim",
+        "meaning": "Cele mai grele probleme. Mai lent și mai scump."
+      },
+      {
+        "term": "Ultra",
+        "meaning": "Cel mai capabil model, la cel mai mare efort. Cel mai lent și cel mai scump."
+      }
+    ],
+    "after": [
+      "Cei care administrează Nessie aleg modelul din spatele fiecărui nivel și cât gândește acesta. Când îl schimbă, agenții folosesc modelul nou de la următoarea rulare.",
+      "Un agent poate fi setat să gândească mai mult sau mai puțin decât nivelul lui. Vedeți <thinking>Gândire</thinking>.",
+      "Un nivel care afișează <strong>Nu este oferit aici.</strong> nu poate fi ales: nu există un model configurat pentru el acolo unde rulează modelele echipei dumneavoastră, sau un administrator l-a dezactivat."
+    ]
+  },
+  "prices": {
+    "title": "Cât costă un nivel",
+    "text": [
+      "Lucrul pe modelele organizației dumneavoastră se plătește cu credite. Un nivel mai ridicat costă mai mult pentru aceeași lucrare.",
+      "Comparați nivelurile după estimarea de pe fiecare rând: câte răspunsuri sau sarcini mai lungi cumpără un număr dat de credite. Estimarea se calculează din prețurile actuale ale modelelor, deci este un ghid și nu o ofertă. Un nivel fără preț publicat nu arată nicio estimare.",
+      "Pagina nu listează prețurile fiecărui model. Ca să cumpărați credite, să verificați soldul sau să vedeți ce s-a taxat, deschideți <strong>Admin</strong> → <strong>Credite și facturare</strong>; vedeți <billing>Credite și facturare</billing>."
+    ],
+    "after": [
+      "Rularea într-o regiune adaugă la preț, după cum explică secțiunea următoare. Un plan AI propriu sau un model pe propriul computer nu folosește creditele organizației dumneavoastră."
+    ]
+  },
+  "residency": {
+    "title": "Unde rulează modelele",
+    "text": [
+      "Proprietarii și administratorii organizației aleg unde sunt procesate cererile către modelele AI. Asta nu schimbă unde stochează Nessie documentele sau conversațiile dumneavoastră."
+    ],
+    "steps": [
+      "Deschideți <strong>Admin</strong> → <strong>Modele AI</strong>.",
+      "Sub <strong>Unde rulează modelele</strong>, alegeți <strong>Oriunde</strong>, <strong>Doar Statele Unite</strong> sau <strong>Doar Uniunea Europeană</strong>. Fiecare card arată prețul lui și modelele pe care le rulează.",
+      "Citiți fereastra de dialog, care listează ce se schimbă, apoi confirmați cu butonul care numește locul."
+    ],
+    "items": [
+      "<strong>Oriunde</strong>: fiecare furnizor procesează o cerere în regiunea pe care o alege dintre ale sale, la <strong>Preț standard</strong>. Se aplică până când cineva alege altfel. Nu include China: Nessie nu oferă modele de la furnizori chinezi.",
+      "<strong>Doar Statele Unite</strong> sau <strong>Doar Uniunea Europeană</strong>: fiecare cerere este procesată acolo. O echipă care rulează într-o singură regiune costă cu 10% mai mult decât la Oriunde. Furnizorii modelelor percep această taxă, iar banii merg la ei, nu la Nessie.",
+      "<strong>Indisponibil</strong>: nu există modele configurate pentru acel loc pe Nessie-ul dumneavoastră, deci nu poate fi ales. Întrebați persoanele care îl administrează."
+    ],
+    "after": [
+      "Fiecare agent se schimbă la următoarea rulare. Rulările deja în curs se termină acolo unde au început. Un nivel poate rula pe un model diferit într-un loc față de altul, pentru că un model este oferit doar acolo unde furnizorul său îl poate procesa."
+    ]
+  },
+  "require": {
+    "title": "Cereți-l pentru fiecare echipă",
+    "text": [
+      "Locul organizației este doar un implicit, dacă nu îl cereți."
+    ],
+    "steps": [
+      "Activați <strong>Cere aceste setări pentru fiecare echipă</strong>. Fereastra de dialog spune câte echipe se vor muta.",
+      "Confirmați. Fiecare echipă rulează acum în locul organizației, cu setările de niveluri ale organizației, iar nicio echipă nu le poate schimba."
+    ],
+    "after": [
+      "Cu comutatorul dezactivat, o echipă poate rula în altă parte și poate face niveluri mai stricte. Ca să alegeți pentru o singură echipă, comutați la acea echipă și, sub <strong>Unde rulează modelele pentru</strong> și numele echipei, alegeți <strong>Urmează organizația</strong> sau unul dintre cele trei locuri. Pot face asta proprietarii și administratorii organizației și proprietarii și administratorii echipei. Dezactivarea din nou a comutatorului îi redă fiecărei echipe ce alesese înainte."
+    ]
+  },
+  "access": {
+    "title": "Cine poate alege un nivel",
+    "text": [
+      "Fiecare nivel este deschis pentru <strong>Toată lumea</strong>, pentru <strong>Doar administratorii</strong> sau pentru <strong>Nimeni</strong>. Asta decide cine poate alege nivelul pentru un agent, nu cine poate vorbi cu agentul."
+    ],
+    "steps": [
+      "Deschideți <strong>Admin</strong> → <strong>Modele AI</strong> și mergeți la <strong>Niveluri din care aleg oamenii</strong>.",
+      "La capătul rândului unui nivel, alegeți cine îl poate folosi. Coloana <strong>Organizație</strong> acoperă fiecare echipă. Coloana cu numele echipei dumneavoastră acoperă doar acea echipă.",
+      "Dacă agenții folosesc deja un nivel pe care l-ați setat la <strong>Nimeni</strong>, citiți fereastra de dialog, care spune câți și pe ce nivel vor rula, apoi confirmați."
+    ],
+    "after": [
+      "O echipă poate face un nivel mai strict decât organizația, niciodată mai puțin strict. Trebuie să rămână disponibil cel puțin un nivel. Administratorii de aici sunt proprietarii și administratorii organizației și proprietarii și administratorii echipei.",
+      "Un agent de pe un nivel care devine <strong>Doar administratorii</strong> îl păstrează. Un agent de pe un nivel care devine <strong>Nimeni</strong> rulează pe cel mai apropiat nivel de mai jos care este încă oferit, sau pe cel mai de jos de deasupra, și revine la nivelul salvat dacă acesta este oferit din nou."
+    ]
+  },
+  "ownComputers": {
+    "title": "AI pe computerele oamenilor",
+    "text": [
+      "Oamenii pot rula agenți pe un model găzduit pe propriul computer sau pe Codex ori Claude Code instalate acolo. Proprietarii și administratorii organizației decid dacă acest lucru este permis, în <strong>Admin</strong> → <strong>Modele AI</strong>, sub <strong>AI pe computerele oamenilor</strong>.",
+      "Permiterea nu alege un computer sau un model pentru nimeni. Vedeți <localModels>Modele AI pe propriile computere</localModels> pentru cum îl activați, îl blocați pentru fiecare echipă și conectați un computer."
+    ]
+  },
+  "personalPlan": {
+    "title": "Folosiți propriul plan AI",
+    "steps": [
+      "Deschideți <strong>Setările dvs.</strong> → <strong>Conturi conectate</strong> → <strong>Furnizor de inferență AI</strong>.",
+      "Sub <strong>Abonamentele personale la modele</strong>, apăsați butonul <strong>Link</strong> al furnizorului dumneavoastră, lipiți cheia în <strong>Cheia abonamentului</strong> și apăsați <strong>Conectează abonamentul</strong>.",
+      "Deschideți agentul, mergeți la <strong>Model</strong> și, sub <strong>Mai multe opțiuni</strong>, rulați-l pe propriul model."
+    ],
+    "after": [
+      "Conexiunea dumneavoastră rămâne privată. Alte persoane pot folosi un agent căruia i l-ați atribuit sau pot înlocui modelul acelui agent, dar nu pot gestiona sau refolosi conexiunea dumneavoastră. Dacă deconectați un abonament, agenții setați să ruleze pe el se opresc până când îl reconectați sau alegeți alt model.",
+      "Un plan ChatGPT se conectează în schimb prin Nessie Computer; vedeți <chatgpt>Conectați un plan ChatGPT</chatgpt>."
+    ]
+  },
+  "audio": {
+    "title": "Dictați cu un model de pe dispozitivul dumneavoastră",
+    "text": [
+      "Pe fila <strong>Voce și audio</strong>, <strong>Dictarea locală în engleză</strong> transformă vorbirea în text pe propriul dispozitiv, fără taxe de utilizare. Aceste setări aparțin acelui dispozitiv și nu schimbă modelele echipei dumneavoastră."
+    ],
+    "steps": [
+      "Deschideți aplicația Nessie de pe dispozitiv, apoi <strong>Admin</strong> → <strong>Modele AI</strong> → <strong>Voce și audio</strong>.",
+      "Apăsați <strong>Descarcă modelul gratuit</strong>. Descărcarea are 663 MB și are nevoie de cel puțin 2 GB de spațiu liber.",
+      "Când pagina spune că dictarea în engleză este gata, apăsați microfonul într-o conversație, vorbiți și verificați textul înainte să trimiteți."
+    ],
+    "after": [
+      "Dictarea locală are nevoie de un dispozitiv pe 64 de biți cu cel puțin 8 GB de memorie. Un browser nu poate descărca modelul. Mai multe despre aplicațiile pentru desktop și telefon sunt în <dictation>Dictarea locală în engleză</dictation>."
+    ]
+  },
+  "words": {
+    "title": "Ce înseamnă cuvintele",
+    "terms": [
+      {
+        "term": "Nivel",
+        "meaning": "Ce alegeți pentru un agent în locul unui model. Există până la șase, de la Scăzut până la Ultra."
+      },
+      {
+        "term": "Rulează pe",
+        "meaning": "Modelul care răspunde pentru un nivel din echipa dumneavoastră."
+      },
+      {
+        "term": "Urmează organizația",
+        "meaning": "Echipa folosește locul organizației și se schimbă odată cu acesta."
+      },
+      {
+        "term": "Impus de organizație",
+        "meaning": "Un proprietar sau administrator al organizației a stabilit locul pentru fiecare echipă."
+      },
+      {
+        "term": "Modelul propriu al unei persoane",
+        "meaning": "Un model de pe computerul cuiva sau un plan AI pe care îl plătește acea persoană. Organizația nu îl alege și nu îl plătește."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bine de știut",
+    "items": [
+      "Unde rulează modelele acoperă modelele pe care le plătește organizația dumneavoastră. Nu oprește un model de pe computerul unei persoane.",
+      "Ca să schimbați setările altei echipe, comutați mai întâi la acea echipă."
+    ]
+  }
+}

@@ -30,15 +30,44 @@
         "Ha a táblázatot típusoszlopokat tartalmazó listaként szeretnéd használni, válaszd a <strong>Táblázat készítése ebből</strong> lehetőséget. A <tables>Táblázatokba importálás</tables> külön példányt készít a legutóbb mentett verzióból."
       ]
     },
+    "openFile": {
+      "title": "Dokumentumok között már meglévő fájl megnyitása",
+      "text": [
+        "Egy .xlsx, .csv vagy .tsv fájl fájlként lehet a Dokumentumokban, nem spreadsheetként, például egy beszélgetésből mentve. Ott olvashatja, és spreadsheetté alakíthatja, hogy módosítani tudja."
+      ],
+      "steps": [
+        "Nyissa meg a fájl menüjét, vagy nyissa meg a fájlt.",
+        "Válassza a <strong>Megnyitás spreadsheetként</strong> lehetőséget. A Nessie beolvassa a fájlt, és új spreadsheetet nyit ugyanabban a mappában."
+      ],
+      "after": [
+        "Az eredeti fájl változatlanul ott marad, ahol volt. Ez más, mint a számítógépéről behozott fájl: az rögtön spreadsheetet hoz létre. Egy mappába fájlt választani úgy lehet, hogy a mappa üres részére jobb gombbal kattint, és a <strong>.xlsx, .csv vagy .tsv fájlból</strong> lehetőséget választja.",
+        "A mappát szerkeszthetőnek kell látnia. Egy régi .xls fájl esetén a lehetőség szürke: mentse .xlsx formátumban, és azt töltse fel."
+      ]
+    },
     "edit": {
       "title": "Munka a rácsban",
       "items": [
         "<strong>Képletek és formázás.</strong> A képletek, a számformátumok, a betűtípusok, a színek, a szegélyek, a rögzített sorok és oszlopok, valamint több munkalap egy spreadsheetben mind működnek. A <strong>Formátum</strong> megjeleníti vagy elrejti a formázó eszköztárat.",
         "<strong>Rendezés.</strong> Jelöljön ki egy tartományt, és nyomja meg a <strong>Rendezés…</strong> gombot. Rendezzen egy vagy több oszlop szerint, és jelölje be az <strong>Az adatoknak van fejléc-sora</strong> lehetőséget, hogy a címsorok felül maradjanak.",
-        "<strong>Szűrés.</strong> A <strong>Szűrés</strong> minden oszlophoz szűrőt ad. Szűrhet a bejelölt értékek, vagy egy feltétel szerint, például <strong>Nagyobb mint</strong> vagy <strong>Szöveg tartalmazza</strong>. A rács feletti sáv felsorolja a használt szűrőket; az <strong>Összes törlése</strong> eltávolítja őket.",
+        "<strong>Szűrés.</strong> A <strong>Szűrés</strong> minden oszlophoz szűrőt ad. Szűrjön a kipipált értékekre, vagy olyan feltételre, mint a <strong>Nagyobb mint</strong> vagy a <strong>Szöveg tartalmazza</strong>. A rács fölötti sáv felsorolja a használt szűrőket; a <strong>Mind törlése</strong> eltávolítja őket. Az értékek változása után a <strong>Újra alkalmazás</strong> ismét ellenőrzi a sorokat a szűrők szerint.",
         "<strong>Keresés &amp; csere.</strong> Kereshet ebben a munkalapon, az összes munkalapon vagy egy tartományban, a kis- és nagybetű egyezésének, a teljes cellák egyezésének, a képletekben való keresésnek vagy a reguláris kifejezések használatának beállításaival.",
         "<strong>Teljes képernyő.</strong> Kitölti az ablakot a ráccsal.",
         "<strong>Telefonon vagy táblagépen.</strong> Az alkalmazásokban koppintson egy cellára a kijelöléséhez, majd újra a szerkesztéséhez. Tartomány kijelöléséhez húzza a kerek fogantyúkat, teljes sorhoz vagy oszlophoz pedig koppintson a fejlécre. Képlet írása közben egy cellára koppintva a cella címe kerül be. Oszlop szélességének módosításához jelölje ki az oszlopot, és húzza a fejlécén lévő fogantyút."
+      ]
+    },
+    "formulas": {
+      "title": "Képletek és több munkalap használata",
+      "text": [
+        "Írjon képletet egy cellába vagy a rács fölötti képletsorba, = jellel kezdve. Hivatkozhat más munkalapok celláira is."
+      ],
+      "items": [
+        "<strong>Böngészőben.</strong> Az alul lévő fülek a munkalapok. A plusz gombbal adjon hozzá egyet, és a fülre duplán kattintva nevezze át.",
+        "Kattintson jobb gombbal egy fülre, vagy nyomja meg a nyilát, hogy a munkalapot balra vagy jobbra mozgassa, átnevezze, színét megváltoztassa, másolatot készítsen belőle, elrejtse vagy törölje. Az utolsó látható munkalap nem rejthető el és nem törölhető.",
+        "A plusz mellett lévő munkalapjegyzék gomb felsorolja az összes munkalapot. Válasszon ott egy rejtett munkalapot, hogy újra megjelenjen.",
+        "<strong>Az alkalmazásokban.</strong> A rács alatti <strong>Munkalapok</strong> alatt ezek vannak: <strong>Munkalap hozzáadása</strong>, <strong>Átnevezés…</strong>, <strong>Másolat</strong>, <strong>Fülszín</strong>, <strong>Mozgatás balra</strong>, <strong>Mozgatás jobbra</strong>, <strong>Elrejtés</strong>, <strong>Megjelenítés</strong> és <strong>Törlés</strong>."
+      ],
+      "after": [
+        "Az alkalmazások maguk nem számolják ki a képleteket. Az ott beírt képlet addig úgy látszik, ahogy beírta, amíg a Nessie vissza nem küldi az eredményt, így offline állapotban így marad."
       ]
     },
     "together": {

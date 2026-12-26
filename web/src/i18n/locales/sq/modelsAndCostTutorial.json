@@ -1,0 +1,80 @@
+{
+  "goal": {
+    "title": "Çfarë do të bësh",
+    "text": [
+      "Do të vendosësh sa kushton IA te Juniper Studio, një studio dizajni e shpikur. Në fund, dy nivelet më të shtrenjta të modelit janë të hapura vetëm për administratorët, një agjent punon me një nivel që ke zgjedhur, e di çfarë kufizon shpenzimet dhe e di ku të lexosh çfarë është përdorur.",
+      "Nessie nuk ka një buxhet që ndalon punën me një shifër që ti vendos. Kreditet paguhen paraprakisht, dhe puna që ka nevojë për ta pezullohet kur ata mbarojnë."
+    ],
+    "items": [
+      "Je pronar i organizatës ose një nga administratorët e saj, dhe menaxho faturimin e saj. Shiko <whoBills>Kush mund ta shohë faturimin</whoBills>.",
+      "Faturimi është përgatitur për organizatën. Shiko <setUp>Përgatit faturimin</setUp>.",
+      "Një agjent për të provuar një nivel. Shiko <firstAgent>Krijo agjentin tënd të parë dhe jepi një punë</firstAgent>."
+    ]
+  },
+  "prices": {
+    "title": "1. Krahaso sa kushtojnë nivelet",
+    "steps": [
+      "Në shiritin e majtë zgjidh <strong>Admin</strong>, pastaj <strong>Modelet e IA-së</strong>. Gjej <strong>Nivelet nga të cilat zgjedhin njerëzit</strong>, që liston nivelet nga <strong>E ulët</strong> deri te <strong>Ultra</strong>.",
+      "Lexo rreshtin te çdo rresht që tregon sa përgjigje ose sa punë më të gjata blen një numër kreditesh. Një nivel më i lartë blen më pak prej tyre."
+    ],
+    "after": [
+      "Shifrat janë vlerësime nga çmimet aktuale të modeleve, jo një ofertë. Një nivel që shfaq <strong>Nuk ofrohet këtu.</strong> nuk mund të zgjidhet, dhe mund ta injorosh më poshtë."
+    ]
+  },
+  "limit": {
+    "title": "2. Mbaj nivelet e shtrenjta vetëm për administratorët",
+    "steps": [
+      "Në fund të rreshtit <strong>Max</strong>, nën <strong>Organizata</strong>, zgjidh <strong>Vetëm administratorët</strong>.",
+      "Bëj të njëjtën gjë te rreshti <strong>Ultra</strong>. Çdo ndryshim ruhet në momentin që e zgjedh."
+    ],
+    "after": [
+      "Tani vetëm administratorët mund të zgjedhin <strong>Max</strong> ose <strong>Ultra</strong> për një agjent. Kushdo që mund të fliste me një agjent më parë, ende mund ta bëjë."
+    ]
+  },
+  "agent": {
+    "title": "3. Zgjidh një nivel për një agjent",
+    "steps": [
+      "Zgjidh <strong>Admin</strong>, pastaj <strong>Agjentët</strong>, dhe shtyp agjentin tënd. Hapet te skeda <strong>Rreth</strong>.",
+      "Nën <strong>Modeli</strong>, zgjidh <strong>Mesatare</strong>, që i përshtatet shumicës së punës. Zgjedhja ruhet, dhe agjenti e përdor nga ekzekutimi i tij i radhës."
+    ]
+  },
+  "ceiling": {
+    "title": "4. Vendos çfarë kufizon shpenzimet",
+    "steps": [
+      "Zgjidh <strong>Admin</strong>, pastaj <strong>Përdorimi + Faturimi</strong>. Hapet <strong>Kredite dhe faturimi</strong>. Lexo <strong>Bilancin e kredive</strong>: kjo është ajo që punët mund ta përdorin para se të pezullohen.",
+      "Lexo rreshtin nën <strong>Blej kredite</strong> dhe <strong>Rimbushja automatike</strong>, që thotë nëse rimbushja automatike është e aktivizuar. Lëre të fikur, që asgjë të mos shtojë kredite pa ty."
+    ],
+    "after": [
+      "Nëse më vonë e aktivizon rimbushjen automatike, çdo opsion që mund të zgjedhësh thotë sa është shuma maksimale që do të shtojë në muaj."
+    ]
+  },
+  "usage": {
+    "title": "5. Gjej çfarë është përdorur",
+    "steps": [
+      "Te <strong>Kredite dhe faturimi</strong>, lexo <strong>Faturuar deri tani</strong> për tarifat e kësaj periudhe.",
+      "Shtyp <strong>Shih ciklet e faturimit</strong>, pastaj <strong>Shiko ciklin</strong> te një muaj. <strong>Tarifat e përdorimit</strong> liston çfarë ka konsumuar kredite."
+    ],
+    "after": [
+      "Një organizatë e re mund të mos ketë ende një cikël. Faqja atëherë thotë <strong>Nuk ka ende cikle faturimi të disponueshme.</strong>"
+    ]
+  },
+  "check": {
+    "title": "Kontrollo që funksionoi",
+    "text": [
+      "Te <strong>Modelet e IA-së</strong>, rreshtat <strong>Max</strong> dhe <strong>Ultra</strong> shfaqin <strong>Vetëm administratorët</strong>, dhe <strong>Modeli</strong> i agjentit tënd shfaq <strong>Mesatare</strong>."
+    ],
+    "items": [
+      "Nuk mund të ndryshosh kush mund të zgjedhë një nivel: vetëm pronarët dhe administratorët e organizatës mund ta vendosin kolonën <strong>Organizata</strong>. Shiko <access>Kush mund të zgjedhë një nivel</access>.",
+      "<strong>Blej kredite</strong> dhe <strong>Rimbushja automatike</strong> nuk mund të shtypen, ose faqja nuk të shfaqet: pyet personin që menaxhon faturimin. Shiko <whoBills>Kush mund ta shohë faturimin</whoBills>."
+    ]
+  },
+  "next": {
+    "title": "Çfarë vjen më pas",
+    "items": [
+      "<budgets>Buxhetet e kredive</budgets> shpjegon çfarë tregon një buxhet më i vjetër dhe pse nuk ndal punën.",
+      "<topUp>Blej kredite ose vendos rimbushjen automatike</topUp>.",
+      "<levels>Nivelet e modelit</levels> dhe <thinking>Arsyetimi</thinking> shpjegojnë çfarë ndryshon çdo zgjedhje.",
+      "<ownModel>Ekzekuto një agjent me një model në kompjuterin tënd</ownModel>, që nuk përdor kreditet e organizatës sate."
+    ]
+  }
+}

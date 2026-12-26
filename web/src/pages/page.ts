@@ -14,16 +14,19 @@ import type { Catalogs, CopyGetter, Namespace } from '../i18n/catalog'
 export type PageGroup = 'solutions' | 'industries' | 'resources' | 'why' | 'none'
 
 /**
- * Where a `/docs/` page sits in the documentation: one category per area a
- * person works in, then installing and connecting Nessie
- * (skills/product-docs/SKILL.md). The header's Docs menu, the docs sidebar and
- * the docs home all draw this one tree (`docs-tree.ts`).
+ * Where a `/docs/` page sits in the documentation: the tutorials first, then
+ * one category per area a person works in, then running the organisation, then
+ * installing and connecting Nessie (skills/product-docs/SKILL.md). The
+ * header's Docs menu, the docs sidebar and the docs home all draw this one
+ * tree (`docs-tree.ts`).
  */
-export type DocsCategory = 'agents' | 'projects' | 'documents' | 'clients' | 'computers' | 'connect'
+export type DocsCategory =
+  | 'tutorials' | 'chat' | 'agents' | 'projects' | 'documents' | 'clients' | 'finance' | 'computers'
+  | 'admin' | 'connect'
 
 /** The categories, in reading order. */
 export const DOCS_CATEGORIES: readonly DocsCategory[] = [
-  'agents', 'projects', 'documents', 'clients', 'computers', 'connect',
+  'tutorials', 'chat', 'agents', 'projects', 'documents', 'clients', 'finance', 'computers', 'admin', 'connect',
 ]
 
 /** A page's words about itself, in the reader's language. */
@@ -71,6 +74,29 @@ export const commonCopy = (key: keyof Catalogs['common']['pages']) =>
 /** Page metadata shared by navigation and search. */
 export const pageMetaCopy = (key: keyof Catalogs['pageMeta']['pages']) =>
   (get: CopyGetter): PageCopy => get('pageMeta').pages[key]
+
+/**
+ * A `/docs/` guide whose catalog has the page's key. `docsParent` hangs it
+ * under another guide of the same category; `namespaces` are catalogs it
+ * reads beyond its own.
+ */
+export function docsGuide(
+  path: `/docs/${string}`,
+  key: Namespace & keyof Catalogs['pageMeta']['pages'],
+  Component: ComponentType,
+  docsCategory: DocsCategory,
+  more: { docsParent?: `/docs/${string}`; namespaces?: Namespace[] } = {},
+): Page {
+  return {
+    Component,
+    copy: pageMetaCopy(key),
+    docsCategory,
+    group: 'resources',
+    namespaces: [key, ...(more.namespaces ?? [])],
+    path,
+    ...(more.docsParent ? { docsParent: more.docsParent } : {}),
+  }
+}
 
 /** An article in the Solutions menu, whose one catalog has the page's key. */
 export function solutionArticle(path: string, key: Namespace & keyof Catalogs['pageMeta']['pages'], Component: ComponentType): Page {

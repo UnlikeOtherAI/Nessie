@@ -1,0 +1,233 @@
+{
+  "purpose": {
+    "title": "Čemu služe serijski poslovi",
+    "text": [
+      "Serijski posao obrađuje popis jednu po jednu stavku: istražuje svaku tvrtku u spreadsheetu ili sažima svaki zapis u datoteci. Jedan model radi isti posao za svaku stavku, a Nessie čuva svaki rezultat.",
+      "Izbornik tu funkciju zove <strong>Serijski poslovi</strong>. Njezine stranice svaki takav posao zovu skup zadataka. Riječ je o istoj stvari."
+    ]
+  },
+  "where": {
+    "title": "Gdje ih pronaći",
+    "items": [
+      "<strong>Administracija</strong> → <strong>Automatizacije</strong> → <strong>Serijski poslovi</strong> → <strong>Novi skup zadataka</strong>.",
+      "U Dokumentima otvorite datoteku CSV, TSV, SQLite, JSON ili JSON Lines, zatim <strong>Više radnji s datotekom</strong> → <strong>Obradi serijskim poslom</strong>. Na učitanoj Excel radnoj knjizi odaberite <strong>Obradi retke</strong>.",
+      "Otvorite skup zadataka na popisu da vidite njegov napredak i stavke.",
+      "I aplikacije za telefon i tablet imaju Serijske poslove pod Automatizacijama."
+    ]
+  },
+  "before": {
+    "title": "Prije nego što počnete",
+    "items": [
+      "Potreban vam je model koji će obaviti posao: jedan od modela vaše organizacije, jedan iz vašeg plana modela ili lokalni model na računalu povezanom s Nessiejem. Pogledajte <models>Lokalne modele</models>.",
+      "Za datoteku kao ulaz najprije je učitajte u <documents>Dokumente</documents>.",
+      "Skup zadataka je vaš. Pripada timu koji ste odabrali, a samo ga vi možete vidjeti i pokretati."
+    ]
+  },
+  "create": {
+    "title": "Stvorite skup zadataka",
+    "steps": [
+      "Odaberite <strong>Novi skup zadataka</strong>.",
+      "Dajte mu <strong>Naziv</strong> i <strong>Cilj</strong>.",
+      "Pod <strong>Zajedničke upute</strong> opišite što treba učiniti sa svakom stavkom, kakav treba biti rezultat i kako zabilježiti da ništa nije pronađeno.",
+      "Odaberite obradu, ulaz, izlaz i, ako želite, agenta koji će preuzeti nakon toga.",
+      "Odaberite <strong>Stvori skup zadataka</strong>. Sprema se kao <strong>Nacrt</strong>; ništa se ne pokreće dok ga ne pokrenete."
+    ],
+    "after": [
+      "Dok je skup zadataka nedovršen, otvorite <strong>Uredi skup zadataka</strong> na njegovoj stranici da ga promijenite. Promjene se spremaju čim ih napravite. Ne možete uređivati dok je stavka u tijeku, a ulazna datoteka je fiksna kada skup ima stavke."
+    ]
+  },
+  "processor": {
+    "title": "Odaberite tko obrađuje svaku stavku",
+    "terms": [
+      {
+        "term": "Model za obradu",
+        "meaning": "Model koji radi kroz stavke. Lokalni model nikada ne prelazi na model u oblaku."
+      },
+      {
+        "term": "Alati za istraživanje",
+        "meaning": "<strong>Bez web istraživanja</strong> ili <strong>Pretraživanje koje je postavljeno za obradu</strong>. Lokalni model treba imati postavljeno Ollama pretraživanje na svom računalu; bez njega se posao zaustavlja i to kaže."
+      },
+      {
+        "term": "Paralelni zahtjevi kroz skupove zadataka",
+        "meaning": "Svaki skup zadataka obrađuje jednu stavku u jednom trenutku. Ovo ograničava koliko skupova zadataka istovremeno koristi isti procesor. Zadano je 1."
+      },
+      {
+        "term": "Najveći broj pokušaja po stavci",
+        "meaning": "Koliko se puta neuspjela stavka pokuša prije nego se skup zaustavi. Zadano je 3, a najviše 10."
+      }
+    ]
+  },
+  "input": {
+    "title": "Odaberite ulaz",
+    "text": [
+      "Odaberite datoteku pod <strong>Ulazna datoteka</strong> ili je izostavite i sami dodajte stavke. Skup koristi verziju koju ste odabrali, čak i ako se datoteka kasnije uredi."
+    ],
+    "terms": [
+      {
+        "term": "Format datoteke",
+        "meaning": "CSV, TSV, XLSX, SQLite, JSON ili JSON Lines. Nessie ga popunjava iz datoteke; promijenite ga ako je pogodio krivo."
+      },
+      {
+        "term": "List, Tablica i Put do zapisa",
+        "meaning": "Gdje su zapisi: <strong>List</strong> u radnoj knjizi, <strong>Tablica</strong> u SQLite-u (obavezno) ili <strong>Put do zapisa</strong> u JSON-u. Ostavite put do zapisa praznim ako je datoteka popis na vrhu."
+      },
+      {
+        "term": "Redak zaglavlja, Prvi redak i Zadnji redak",
+        "meaning": "Redak s nazivima polja, obično 1, i raspon koji se obrađuje. Ostavite prvi i zadnji redak praznima da obradite sve."
+      },
+      {
+        "term": "Ključno polje",
+        "meaning": "Neobavezno. Polje koje identificira svaki zapis, kao što je company_id."
+      },
+      {
+        "term": "Ulazna polja",
+        "meaning": "Koja polja dobiva svaka stavka, po jedno u retku kao <code>naziv = izvorno polje ili broj stupca</code>. Ostavite prazno da uključite sva."
+      }
+    ]
+  },
+  "manual": {
+    "title": "Dodajte stavke sami",
+    "steps": [
+      "Stvorite skup zadataka bez ulazne datoteke.",
+      "Na njegovoj stranici odaberite <strong>Dodaj stavku</strong> dok je još nacrt.",
+      "Napišite <strong>Upute za stavku</strong>. Postavite <strong>Vrstu ulaza</strong> na Tekst ili JSON i ispunite <strong>Ulazne podatke</strong> ako ih stavka treba.",
+      "Ako stavka ovisi o prethodnima, odaberite ih pod <strong>Dodaj preduvjet</strong>. Njihovi se rezultati predaju ovoj stavki.",
+      "Odaberite <strong>Dodaj stavku</strong>. Stavke se pokreću redom kojim su prikazane."
+    ]
+  },
+  "output": {
+    "title": "Odaberite gdje idu rezultati",
+    "text": [
+      "Svaki rezultat čuva se na skupu zadataka. <strong>Spremi rezultate kao</strong> odlučuje hoće li Nessie napisati i datoteku."
+    ],
+    "terms": [
+      {
+        "term": "Rezultati u ovom skupu zadataka",
+        "meaning": "Bez datoteke. Otvorite svaku stavku da pročitate njezin rezultat."
+      },
+      {
+        "term": "Datoteke u Dokumentima",
+        "meaning": "Datoteka <strong>Tekst</strong> ili <strong>JSON Lines</strong> u <strong>Izlaznoj mapi</strong> koju odaberete."
+      },
+      {
+        "term": "Novi Excel spreadsheet",
+        "meaning": "Nova radna knjiga u izlaznoj mapi. Pod <strong>Stupci rezultata</strong> napišite jedan stupac po retku kao <code>naziv stupca = polje rezultata</code>; model mora vratiti ta polja."
+      },
+      {
+        "term": "Zadrži izvorne stupce",
+        "meaning": "Kopira svaki redak Excel ulaza u novu radnu knjigu i dodaje stupac Status istraživanja i vaše stupce rezultata. Potrebni su list i redak zaglavlja. Ostali listovi, oblikovanje i formule se ne kopiraju, a vaša datoteka se ne mijenja."
+      }
+    ]
+  },
+  "receiver": {
+    "title": "Predajte rezultate agentu",
+    "steps": [
+      "Pod <strong>Primatelj (neobavezno)</strong> odaberite <strong>Agent primatelj</strong>.",
+      "Odaberite <strong>Razgovor primatelja</strong> u kojem treba nastaviti.",
+      "Napišite <strong>Upute primatelju</strong>. Kada se skup završi, agent s njima dobiva rezultate."
+    ],
+    "after": [
+      "Stranica skupa prikazuje isporuku kao <strong>Nije poslano</strong>, <strong>Na čekanju</strong>, <strong>Isporučeno</strong> ili <strong>Blokirano</strong>. Ako je blokirano, provjerite razgovor i odaberite <strong>Pokušaj isporuku ponovno</strong>. Gotove stavke se ne pokreću ponovno. To što je agent u razgovoru samo po sebi ne dopušta mu da tamo dijeli podatke koje drugi možda ne bi smjeli vidjeti."
+    ]
+  },
+  "run": {
+    "title": "Pokrenite, pauzirajte i otkažite",
+    "steps": [
+      "Odaberite <strong>Pokreni obradu</strong>. Datoteka se prvo uvozi, zatim se stavke pokreću jedna po jedna.",
+      "Pratite broj dovršenih stavki. <strong>Otvori trenutnu stavku</strong> prikazuje onu koja se sada izvodi, a <strong>Osvježi</strong> čita najnovije stanje.",
+      "Da se zaustavite na neko vrijeme, odaberite <strong>Pauziraj skup zadataka</strong>. Trenutna stavka se zaustavlja, zatim skup čeka. <strong>Nastavi skup zadataka</strong> nastavlja i čuva završene rezultate.",
+      "Da zaustavite zauvijek, odaberite <strong>Otkaži skup zadataka</strong>. Otkazani skup ne može se nastaviti."
+    ],
+    "after": [
+      "Kada se završi, <strong>Otvori spremljeni izlaz</strong> otvara datoteku, a <strong>Otvori ulaznu datoteku</strong> i <strong>Otvori razgovor primatelja</strong> vode vas na druga dva kraja."
+    ]
+  },
+  "items": {
+    "title": "Ponovite ili preskočite stavku",
+    "steps": [
+      "Otvorite stavku u tablici <strong>Stavke</strong>. Prikazuje status, razlog, broj pokušaja, ulaz i sve rezultate.",
+      "Ako je neuspjela ili čeka preduvjet, odaberite <strong>Ponovi stavku</strong> ili <strong>Preskoči stavku</strong>. Ponoviti ili preskočiti može se samo sljedeću nedovršenu stavku.",
+      "Nakon preskakanja skup je pauziran. Odaberite <strong>Nastavi skup zadataka</strong>."
+    ],
+    "after": [
+      "Možete urediti upute, ulaz i preduvjete stavke koja nije dovršena. Stavka čiji je preduvjet preskočen ostaje blokirana dok ne promijenite njezine preduvjete."
+    ]
+  },
+  "attention": {
+    "title": "Kada skup treba pozornost",
+    "text": [
+      "Stranica skupa prikazuje razlog. Ispravite ga, zatim nastavite skup ili ponovite stavku."
+    ],
+    "terms": [
+      {
+        "term": "Procesor",
+        "meaning": "Nije na mreži, pauziran je ili nema slobodnih mjesta; njegova veza ili dopuštenje su se promijenili; ili nije mogao završiti stavku. Pokrenite ili nastavite računalo, ponovno povežite model ili pretplatu ili ponovno odaberite procesor. Lokalni procesor koji je bio van mreže više od 30 minuta podiže upozorenje."
+      },
+      {
+        "term": "Uređaj ne može potvrditi da je generiranje stalo",
+        "meaning": "Riješite zauzeto mjesto na tom računalu prije nego što se bilo što drugo tamo pokrene."
+      },
+      {
+        "term": "Ova stavka ne staje u kontekst odabranog modela",
+        "meaning": "Odaberite manje polja ili model s većim kontekstom. Nessie ne skraćuje ulaz."
+      },
+      {
+        "term": "Model je ponovio iste korake ili zatražio alat koji ne može koristiti",
+        "meaning": "Pregledajte upute i postavku istraživanja, zatim ponovite ili preskočite stavku."
+      },
+      {
+        "term": "Rezultat zadnjeg zahtjeva je izgubljen",
+        "meaning": "Model je možda već obavio posao. Ponovite samo ako je ponovno pokretanje stavke sigurno."
+      },
+      {
+        "term": "Ova stavka je dosegla granicu pokušaja",
+        "meaning": "Pročitajte stavku, zatim je ponovite ili preskočite."
+      },
+      {
+        "term": "Ollama pretraživanje",
+        "meaning": "Postavite ga na računalu ili zamijenite odbijeno vjerodajnicu. Ako je kvota iskorištena, pričekajte da se resetira. Ako je odgovor prevelik, postavite uže pitanje."
+      },
+      {
+        "term": "Rezultat ne odgovara spreadsheetu",
+        "meaning": "Rezultat nije ispravan JSON, nedostaje mapirano polje ili je vrijednost predugačka za Excel ćeliju. Promijenite upute ili mapiranje, ili spremite kao JSON Lines, zatim ponovite."
+      },
+      {
+        "term": "Ulaz ili izlaz nisu dostupni ili su promijenjeni",
+        "meaning": "Vratite svoj pristup ili datoteku. Ako se sama datoteka promijenila, stvorite novi skup iz verzije koju želite. Ako izlazne mape više nema, odaberite drugu."
+      },
+      {
+        "term": "Primatelj se ne može dosegnuti",
+        "meaning": "Rezultati su spremljeni. Provjerite razgovor agenta i njegovo dopuštenje da ih čita, zatim ponovite isporuku."
+      },
+      {
+        "term": "Vaš pristup treba ponovno odobrenje",
+        "meaning": "Vratite svoj pristup organizaciji i ulazu, zatim ponovite."
+      },
+      {
+        "term": "Zamolite administratora da pregleda ovaj skup",
+        "meaning": "Zapis ili dopuštenje nije se mogao provjeriti. Administrator organizacije treba ga pogledati."
+      }
+    ]
+  },
+  "words": {
+    "title": "Što znače pojmovi",
+    "terms": [
+      {
+        "term": "Status skupa",
+        "meaning": "<strong>Nacrt</strong>, <strong>Uvoz</strong>, <strong>Spremno</strong>, <strong>Obrađuje se</strong>, <strong>Čeka se</strong> (zbog kapaciteta ili računala), <strong>Pauzirano</strong>, <strong>Potrebna pozornost</strong>, <strong>Završeno</strong> ili <strong>Otkazan</strong>."
+      },
+      {
+        "term": "Status stavke",
+        "meaning": "<strong>Na čekanju</strong>, <strong>Obrađuje se</strong>, <strong>Završeno</strong>, <strong>Neuspjelo</strong>, <strong>Preskočeno</strong> ili <strong>Čeka preduvjet</strong>."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobro je znati",
+    "items": [
+      "Privremena čekanja na računalo ili slobodno mjesto ne troše pokušaje.",
+      "Ciljevi potrošnje nikada ne zaustavljaju sljedeću stavku niti mijenjaju model. Potrošnja se i dalje bilježi, a pružatelj bez preostalih kredita ne može odgovoriti.",
+      "Za fiksni niz različitih koraka koristite <workflows>tijek rada</workflows>."
+    ]
+  }
+}

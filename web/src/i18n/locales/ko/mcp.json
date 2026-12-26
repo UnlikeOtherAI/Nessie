@@ -63,7 +63,7 @@
     },
     "tools": {
       "heading": "에이전트에게 도구 주기",
-      "projection": "서버를 연결한다고 해서 그 도구가 누구에게나 넘어가지는 않습니다. 인스턴스가 설치되면 Nessie는 그것을 점검하고, 광고하는 각 도구를 도구 레지스트리에 투영합니다. 이것이 관리자의 <code>/admin/advanced/tools</code>에 표시되는 목록입니다. 기본 제공 도구, MCP 도구, 번들 도구, 컴퓨터 도구가 하나의 목록에 있으며, 각각 출처와 상태가 함께 나옵니다.",
+      "projection": "서버를 연결한다고 해서 그 도구가 누구에게나 제공되는 것은 아닙니다. 인스턴스가 설치되면 Nessie가 이를 점검하고, 서버가 알리는 각 도구를 도구 레지스트리에 등록합니다. 소유자와 관리자는 <strong>관리</strong>, <strong>고급</strong>, <strong>도구 레지스트리</strong>에서 이를 볼 수 있습니다. 기본 도구, MCP 도구, 번들 도구, 컴퓨터 도구가 하나의 목록에 나오며, 각 도구의 출처와 상태가 함께 표시됩니다.",
       "status": "투영된 도구는 세 가지 상태 중 하나입니다. <code>active</code>, <code>pending_review</code>, <code>disabled</code>입니다. 공유 범위 설치에서 온 도구는 <code>pending_review</code>로 도착하며, 에이전트가 보기 전에 그 페이지에서 승인해야 합니다. 여러분의 <code>user</code> 범위 설치에서 온 도구는 노출되는 사람이 여러분뿐이므로 바로 active 상태입니다. 검토는 일회성 절차가 아니라 반복됩니다. 나중의 점검에서 도구의 설명이나 스키마가 달라진 것이 발견되면, 그 도구는 <code>pending_review</code>로 돌아가고 누군가 그 변경을 볼 때까지 제공되지 않습니다.",
       "whoMayCall": "활성 도구를 어떤 에이전트가 호출할 수 있는지는 두 가지 방식 중 하나로 정해집니다.",
       "callItems": [
@@ -71,7 +71,7 @@
         "그 밖의 경우 도구는 범위가 닿는 에이전트에게 기본으로 켜져 있으며, 개별 에이전트는 도구의 상세 패널에서 끌 수 있습니다."
       ],
       "grants": "부여는 정확히 하나의 주체, 즉 역할이나 에이전트 중 하나만 지정하며, 둘을 함께 지정하지 않습니다. 거부는 허용보다 우선합니다. <code>user</code> 범위 연결에서는 이 질문이 생기지 않습니다. 그 사람과 대화하는 모든 에이전트가 사용할 수 있으며, 명시적으로 끄는 것만이 그것을 막습니다.",
-      "wrongPlace": "잘못된 곳에서 찾기 쉬운 것이 하나 있습니다. 관리자의 <code>/settings/accounts</code>는 <em>연결된 계정</em>입니다. Slack, 메일함, 모델 구독, 그리고 외부 보드를 뒷받침하는 Linear, Jira, GitHub, Trello의 OAuth 연결이 여기에 있습니다. MCP 커넥터는 <code>/admin/apps</code>에 있으며, 그것들이 만든 도구는 <code>/admin/advanced/tools</code>에 있습니다."
+      "wrongPlace": "커넥터는 엉뚱한 곳에서 찾기 쉽습니다. 설정의 <strong>연결된 계정</strong>에는 Slack, 메일함, 모델 구독, 그리고 외부 보드를 뒷받침하는 Linear, Jira, GitHub, Trello 로그인이 있습니다. MCP 커넥터는 <strong>Apps</strong>에 있고, 이들이 만든 도구는 <strong>도구 레지스트리</strong>에 있습니다."
     },
     "approvals": {
       "heading": "도구 호출의 승인 게이트",
@@ -79,9 +79,8 @@
       "intro": "두 가지 별개의 게이트가 있으며, 그 설정 방식이 다릅니다.",
       "items": [
         "<strong>구조적 게이트</strong>는 특정 기본 제공 도구의 속성이며 설정할 수 없습니다. 에이전트 자신의 메일함이나 연결된 메일함에서 메일을 보내는 것, Gmail 초안을 보내는 것, 메일 계정을 연결 해제하는 것, 캘린더 일정을 만들고 바꾸고 취소하는 것, 그리고 브라우저가 로그인되어 있지 않은 사이트에 쓰는 브라우저 작업이 모두 이 방식으로 게이트됩니다. 이들은 보통의 30분 대신 24시간 동안 답할 수 있습니다.",
-        "<strong>정책 게이트</strong>는 <code>tool</code>/<code>invoke</code> 쌍의 정책 규칙에서 옵니다. 호출을 허용하는 규칙은 <code>requiresApproval</code>을 가질 수 있으며, 검증된 승인이 없으면 평가는 실행하지 않고 <code>APPROVAL_REQUIRED</code>를 반환합니다. 규칙은 거부 우선으로 평가되며, 범위 순서로 정렬됩니다."
-      ],
-      "gap": "도구에 대해 <code>requiresApproval</code> 정책 규칙을 어떤 관리 화면이 작성하는지는 아직 확인하지 못했습니다. 데이터 모델과 강제 적용은 모두 갖춰져 있지만, 그런 규칙을 쓰는 화면은 확인하지 못했습니다."
+        "<strong>정책 게이트</strong>는 <code>tool</code>/<code>invoke</code> 쌍에 대한 정책 규칙에서 나옵니다. 호출을 허용하는 규칙에는 <code>requiresApproval</code>을 둘 수 있으며, 검증된 승인이 없으면 평가 결과는 실행하지 않고 <code>APPROVAL_REQUIRED</code>를 반환합니다. 규칙은 거부를 먼저 평가하며 범위별로 정렬됩니다. Nessie의 어떤 화면도 이 설정을 기록하지 않습니다. 플랫폼 운영자가 API를 통해 이런 규칙을 추가합니다."
+      ]
     }
   },
   "officialConnectors": {
@@ -92,7 +91,7 @@
       "body": "<strong>Apps</strong>을 열고 <strong>Verified by Nessie</strong>를 선택하세요. <strong>Every app Nessie supports</strong>에서 Nessie가 연결하는 모든 서비스를 검색할 수 있으며, <strong>Load more</strong>를 누르면 나머지 목록이 표시됩니다. <strong>Made by Nessie</strong>는 Nessie가 직접 실행하는 앱, <strong>Built into Nessie</strong>는 Nessie 자체 커넥터, <strong>Reviewed by Nessie</strong>는 공급업체의 자체 커넥터를 뜻합니다. Nessie는 공급업체가 이를 공개하는지와 로그인 방법을 확인했지만 실제 계정으로 사용해 보지는 않았습니다.",
       "audience": "앱을 연결할 때 계정을 사용할 사람을 선택하세요. 사용자 지정으로 사람, 프로젝트 또는 모든 프로젝트를 추가할 수 있습니다. 나중에 앱의 계정 탭에서 변경할 수 있습니다.",
       "accounts": "어떤 앱이든 같은 대상 안에서도 필요한 만큼 연결된 계정을 추가할 수 있습니다. 연결할 때 샌드박스나 라이브 같은 선택적 계정 레이블을 입력하거나 나중에 대상 편집에서 수정하세요. Odoo, Google Analytics, Stripe, Fermentea의 경우 각 계정에 <strong>Accounts</strong>의 <strong>Basic tools</strong>와 <strong>Full toolset</strong> 스위치도 제공됩니다. Basic은 에이전트에게 일상적인 도구를 제공하고, Full은 서비스가 문서화한 모든 작업을 추가합니다.",
-      "required": "각 구성원은 필수 앱마다 자신의 계정을 연결합니다. 팀 관리자는 팀 전체에 앱 연결을 요구할 수 있으며, 조직 관리자는 조직 전체나 프로젝트에도 요구할 수 있습니다. 로그인하거나 페이지를 새로 고친 후 각 필수 앱 옆의 연결을 선택하세요. 우선순위 숫자가 작을수록 먼저 표시됩니다."
+      "required": "구성원마다 필요한 각 앱의 개인 계정을 연결합니다. 팀 관리자는 팀에 앱을 필수로 지정할 수 있습니다. 조직 관리자는 조직 또는 프로젝트에도 필수로 지정할 수 있습니다. 로그인하거나 새로 고칠 때 필수 앱 옆의 연결을 고르세요. 우선순위 번호가 낮을수록 먼저 나타납니다. 구성원마다 무엇을 연결하는지, 어디에서 하는지는 <connections>연결</connections>을 참고하세요."
     },
     "odoo": {
       "heading": "Odoo",
@@ -110,14 +109,7 @@
       "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets, Slides",
       "purpose": "Google 계정을 연결하면 대화하는 에이전트가 Gmail, Google Calendar, Meet, 연락처, Drive, Docs, Sheets, Slides로 작업할 수 있습니다. 권한은 하나씩 직접 선택하며, 에이전트는 내 계정을 내 대화에서만 사용합니다.",
       "where": "설정에서 <strong>Google</strong>을 선택합니다. <strong>Apps</strong>의 Gmail, Google Drive, Google Docs, Google Sheets, Google Slides에서도 같은 곳으로 갑니다. <strong>Connect</strong>를 선택한 다음 <strong>Manage Google services</strong>를 선택하세요.",
-      "before": "본인의 Google 계정을 사용하세요. Google Workspace 조직에서는 관리자가 부여할 수 있는 권한을 정합니다.",
-      "steps": [
-        "<strong>Permissions</strong>에서 에이전트가 할 수 있는 일을 켭니다. 예: <strong>Find and read your Google Drive files</strong>, <strong>Create and add to your Google Docs</strong>, <strong>Add and change rows in your Google Sheets</strong>.",
-        "<strong>Grant selected permissions</strong>를 선택하거나, 목록 전체에 대해 <strong>Grant all permissions</strong>를 선택합니다.",
-        "Google 동의 화면에서 권한을 승인합니다. Nessie로 돌아오면 계정이 목록에 표시됩니다.",
-        "나중에 권한을 추가하려면 계정을 열고 옆의 <strong>Grant</strong>를 선택합니다. 연결을 끊지 않고 하나를 중지하려면 <strong>Block</strong>를 선택합니다."
-      ],
-      "goodToKnow": "에이전트는 사용자로서 작업하며 내 Google 계정이 열 수 있는 것만 봅니다. 에이전트가 Google 문서를 만들거나 텍스트를 추가하거나 Google 스프레드시트를 변경하기 전에 Nessie가 정확한 텍스트나 모든 셀을 보여 주고 승인을 기다립니다. 에이전트는 Drive의 파일을 변경, 이동, 공유, 삭제하지 않습니다. 부여하지 않은 권한이 필요하면 에이전트가 개인 비서와의 대화에 Google 설정으로 가는 버튼을 넣습니다. <strong>Not available yet</strong>로 표시된 권한은 아직 이 Nessie 설치에서 켜져 있지 않습니다. 설치를 운영하는 사람이 켤 수 있습니다."
+      "more": "각 권한은 직접 허용합니다. 에이전트가 Google 문서나 시트에 쓰기 전에는 Nessie가 먼저 묻습니다. 에이전트는 Drive의 파일을 바꾸거나, 옮기거나, 공유하거나, 삭제하지 않습니다. 단계, 권한, 권한이 없을 때 할 일은 <google>Google Workspace</google>를 읽으세요."
     },
     "googleAnalytics": {
       "heading": "Google Analytics",
@@ -363,14 +355,14 @@
     },
     "connect": {
       "heading": "연결하는 두 가지 방법",
-      "browser": "브라우저를 열 수 있는 앱, 즉 ChatGPT, Claude, Claude Code, Codex는 MCP 인가 프로필을 사용합니다. PKCE(S256)를 쓰는 OAuth 2.1, <code>POST /mcp/oauth/register</code>의 동적 클라이언트 등록, 갱신 토큰, 리소스 지시자를 사용합니다. 앱은 사람을 <code>/settings/security</code>로 보내고, 그 사람은 앱이 할 수 있는 일과 자신의 팀 중 어디에 닿게 할지 고릅니다. 그러면 브라우저가 코드와 함께 앱으로 돌아갑니다. 액세스 토큰은 1시간 동안 유효하며, 각 갱신 토큰은 한 번만 쓸 수 있습니다. 연결은 취소되거나 90일 동안 사용되지 않을 때까지 유지됩니다.",
+      "browser": "브라우저를 열 수 있는 앱(ChatGPT, Claude, Claude Code, Codex)은 MCP 인증 프로필을 사용합니다. PKCE(S256)를 쓰는 OAuth 2.1, <code>POST /mcp/oauth/register</code>에서의 동적 클라이언트 등록, 갱신 토큰, 리소스 표시자를 씁니다. 앱은 사람을 <strong>보안</strong> 설정으로 보냅니다. 사람은 앱이 할 수 있는 일과 앱이 닿을 수 있는 팀을 고르고, 브라우저는 코드를 가지고 앱으로 돌아갑니다. 액세스 토큰은 한 시간 동안 유효하며, 갱신 토큰은 한 번만 쓸 수 있습니다. 연결은 취소되거나 90일 동안 쓰이지 않을 때까지 유지됩니다.",
       "device": "명령줄 에이전트는 브라우저를 제어하지 않으며 콜백 URL을 호스팅할 수도 없으므로, 대신 기기 인가 부여(RFC 8628)로 페어링합니다.",
       "steps": [
         "에이전트는 <code>clientName</code>과 원하는 <code>scopes</code>를 담아 <code>POST /mcp/auth/device</code>를 호출합니다. 그러면 <code>device_code</code>, 짧은 <code>user_code</code>, <code>verification_uri</code>, 쿼리에 코드가 이미 들어 있는 <code>verification_uri_complete</code>, 그리고 폴링 <code>interval</code>과 <code>expires_in</code>을 돌려받습니다. 에이전트는 그 URI를 출력합니다.",
-        "사람이 로그인한 상태에서 <code>/settings/security</code>에서 그 URI를 엽니다. 어떤 에이전트가 요청하는지, 어느 계정으로 작동할지, 언제까지인지, 정확히 무엇을 할 수 있을지를 보고 <strong>허용</strong> 또는 <strong>허용 안 함</strong>을 고릅니다.",
+        "로그인한 상태에서 사람이 <strong>보안</strong> 설정에서 그 URI를 엽니다. 어떤 에이전트가 요청하는지, 누구의 계정으로 작업하는지, 언제까지인지, 그리고 정확히 무엇을 할 수 있는지 봅니다. 그다음 <strong>허용</strong> 또는 <strong>허용 안 함</strong>을 고릅니다.",
         "에이전트는 <code>deviceCode</code>와 함께 <code>POST /mcp/auth/token</code>을 폴링하며, <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code>, <code>access_denied</code>를 따릅니다. 성공하면 <code>{ access_token, token_type, scope, expires_at }</code>을 받습니다. <code>\"refresh\": true</code>로 시작한 에이전트는 <code>refresh_token</code>과 <code>expires_in</code>도 받고, 같은 경로에서 갱신하며, 사용되는 동안 연결을 유지합니다."
       ],
-      "humanStep": "처음에는 요청된 권한이 모두 선택되어 있습니다. 체크를 해제해 하나씩 선택하거나, 전체 선택 후 허용하지 않을 권한만 해제하세요. 개별 선택으로 전환하면 처음에는 아무 권한도 선택되어 있지 않습니다. 어느 방법이든 사람이 참여하는 단계가 있습니다. 자격 증명은 사람의 권한을 물려받으므로, 사람이 그것을 빌려주기로 선택해야 합니다. 여기에는 아무것도 없는 데서 접근을 만들어 내는 기능이 없습니다. 연결 기능은 <code>/admin/security?tab=programs</code>에서 조직 전체에 대해 끌 수도 있으며, 그 답은 에이전트가 시작할 때가 아니라 누군가 연결을 허용할 때 확인됩니다."
+      "humanStep": "앱이 승인 권한을 요구하지 않는다면 <strong>요청한 모든 권한</strong>이 선택되어 있습니다. 선택을 해제하면 빈 목록에서 시작해 권한을 하나씩 고를 수 있습니다. 앱이 승인 권한도 요구한다면 이 체크 상자는 보이지 않습니다. 각 권한이 목록에 나오며, 승인 권한은 선택 해제 상태이고 나머지는 선택 상태입니다. <strong>모두 선택</strong>과 <strong>모두 해제</strong>는 승인 권한을 제외한 모든 권한을 바꿉니다. 두 경우 모두 사람이 직접 결정해야 합니다. 자격 증명은 사람의 권한을 그대로 물려받기 때문에, 그 권한을 빌려주는 것은 사람이 선택해야 합니다. 여기서는 아무것도 없는 곳에서 접근 권한을 만들어 내지 않습니다. 조직 전체에 대해서는 <strong>관리자 › 보안 › Nessie MCP</strong>에서 연결을 끌 수 있습니다. 이 설정은 에이전트가 연결을 시작할 때가 아니라, 누군가 연결을 허용할 때 확인됩니다."
     },
     "discovery": {
       "heading": "탐색",
@@ -406,7 +398,9 @@
         "mailWrite": "해당 메일박스의 메일 정리, 초안 작성, 이메일 관련 작업",
         "mailSend": "매번 묻지 않고 해당 메일박스에서 보내기. 각 이메일은 15초 동안 취소할 수 있음",
         "channelsRead": "읽지 않음 요약, 스레드, 채널, 다이렉트 메시지",
-        "channelsWrite": "대화를 읽음으로 표시하고 내 이름으로 메시지 게시"
+        "channelsWrite": "대화를 읽음으로 표시하고 내 이름으로 메시지 게시",
+        "approvalsRead": "팀에서 내 결정을 기다리는 요청",
+        "approvalsWrite": "그 요청을 내 이름으로 승인하거나 거절하기"
       },
       "missingScope": "필요한 범위 없이 한 호출은 전송 오류가 아니라 어떤 범위를 요청해야 하는지 알려 주는 도구 결과로 돌아갑니다. 그래서 모델은 벽에 부딪혀 재시도하는 대신 유용한 내용을 보고할 수 있습니다.",
       "trackers": "외부 추적기를 위한 별도의 도구 계열은 없습니다. 보드는 작업이 Nessie에서 시작되었든, Linear, Jira, GitHub, Trello에서 미러링되었든 같은 보드입니다. 그래서 하나의 도구 세트가 둘 다를 다루며, 모든 작업에는 어디에서 왔는지 표시됩니다. 달라지는 것은 쓰기입니다. 읽기 전용 소스에서 미러링된 보드는 쓰기를 말로 거부하며, 티켓은 다른 시스템이 소유하고 있어서 재시도해도 도움이 되지 않는다는 것을 에이전트에게 알려 줍니다."
@@ -436,6 +430,186 @@
         "뉴스레터 보고서는 읽기 전용입니다. 발송 전에 새 수신자를 확인하세요.",
         "Nessie에서 문서 게시를 승인합니다. 금액 기록, 명세서 승인, 청구서 발행 또는 발송과 같은 재무 작업에는 여전히 사람이 필요합니다."
       ]
+    },
+    "sections": {
+      "heading": "도구 영역과 섹션",
+      "intro": "Nessie는 MCP 도구를 영역으로 묶고, 각 영역을 다시 섹션으로 나누어, 앱이 필요한 것만 불러오도록 합니다. 앱은 섹션 목록을 본 다음, 하나를 읽고, 그 안의 도구를 실행합니다. 도구를 실행하려면 아래 권한이 필요하며, 이름이 적힌 경우에는 그 팀의 해당 Nessie 부분도 필요하고, 해당 기록에 대한 여러분의 접근 권한도 있어야 합니다.",
+      "discovery": [
+        "<code>nessie_tool_section_list</code>는 영역, 섹션, 긴 작업을 위한 안내, 아직 허용되지 않은 권한을 나열합니다. 검색도 할 수 있습니다.",
+        "<code>nessie_tool_section_get</code>은 한 섹션의 안내와 도구 이름을 읽거나, 지정한 도구의 입력 형식을 읽습니다.",
+        "<code>nessie_skill_get</code>은 섹션 안내 또는 긴 작업을 위한 안내를, 그 안에 적힌 도구의 형식과 함께 읽습니다.",
+        "<code>nessie_tool_run_read</code>, <code>nessie_tool_run_write</code>, <code>nessie_tool_run_delete</code>는 도구를 실행합니다. 도구가 읽기, 변경, 삭제 중 무엇을 하는지에 따라 고릅니다.",
+        "<code>nessie_team_list</code>는 연결된 팀을 나열하고, <code>nessie_team_target</code>은 그중 한 팀의 주소를 알려 줍니다."
+      ],
+      "columns": {
+        "section": "섹션",
+        "covers": "다루는 내용",
+        "read": "읽기",
+        "change": "변경",
+        "needs": "필요한 팀 부분"
+      },
+      "none": "없음",
+      "areas": {
+        "projects": "프로젝트",
+        "clients": "고객",
+        "admin": "관리자",
+        "computers": "컴퓨터",
+        "finance": "재무"
+      },
+      "rows": {
+        "projects": {
+          "title": "프로젝트와 티켓",
+          "covers": "프로젝트, 보드, 티켓, 체크리스트, 평가, 라벨, 유형, 의존 관계, 품질 준비 상태, 엔지니어링 수정 사항."
+        },
+        "documents": {
+          "title": "문서",
+          "covers": "지식 공간, 문서, 파일, 와이어프레임, 공개 링크 공유, 게시 요청."
+        },
+        "spreadsheets": {
+          "title": "spreadsheet",
+          "covers": "시트, 범위, 수식, 셀 검색, 행, 열, 서식."
+        },
+        "tables": {
+          "title": "테이블",
+          "covers": "팀 테이블: 행, 열, 저장된 보기, CSV 또는 Excel 가져오기와 내보내기. 팀 데이터베이스를 사용하도록 설정된 곳에서만 나타납니다."
+        },
+        "mail": {
+          "title": "메일",
+          "covers": "연결된 메일함: 검색, 읽기, 정리, 초안 작성, 실행 취소 기능이 있는 보내기, Nessie로 메일 옮기기."
+        },
+        "channelsInbox": {
+          "title": "채널 받은 편지함",
+          "covers": "읽지 않은 메시지, 방, 개인 메시지, 스레드, 검색. 읽음으로 표시하고 답장하기."
+        },
+        "calendar": {
+          "title": "캘린더",
+          "covers": "누가 바쁜지, 자리를 비웠는지, 비어 있는지, 여러분의 근무 시간과 휴가, 회의, Nessie 캘린더."
+        },
+        "clientsInbox": {
+          "title": "고객: 받은 편지함",
+          "covers": "이메일, 문자, Facebook, Instagram, 채팅에서 나누는 고객 대화: 답장하고, 번역하고, 영업 단계를 정합니다."
+        },
+        "clientsOutbox": {
+          "title": "고객: 보낼 편지함",
+          "covers": "준비된 이메일과 문자를 검토하고, 수정하고, 예약하고, 보냅니다. 아직 공유되지 않은 문서가 있거나 비공개 메일함에서 나온 이메일은 사람이 직접 보냅니다."
+        },
+        "clientsSignatures": {
+          "title": "고객: 이메일 서명",
+          "covers": "회사 서명, 그 항목, 구성원별 값, 메일함 기본값."
+        },
+        "clientsContacts": {
+          "title": "고객: 연락처",
+          "covers": "고객, 연락처 목록, 신원 연결, 중복 병합."
+        },
+        "clientsCrm": {
+          "title": "고객: CRM",
+          "covers": "CRM 기록, 필드, 관계, 기록부, 프로필, 결정, 제안."
+        },
+        "clientsImports": {
+          "title": "고객: 가져오기",
+          "covers": "가져오기 출처, 그리고 연락처 가져오기의 준비, 매핑, 실행."
+        },
+        "clientsFollowups": {
+          "title": "고객: 후속 조치",
+          "covers": "고객에 대한 후속 작업."
+        },
+        "clientsOutreach": {
+          "title": "고객: 아웃리치",
+          "covers": "아웃리치 묶음과 재사용 가능한 메시지 서식, 보내기와 취소를 포함합니다."
+        },
+        "clientsNewsletters": {
+          "title": "고객: 뉴스레터",
+          "covers": "뉴스레터 디자인, 보내기, 예약, 그리고 수신자, 자산, 설정."
+        },
+        "clientsForms": {
+          "title": "고객: 양식",
+          "covers": "뉴스레터 가입 양식, 웹사이트 문의 양식, 가입과 제출."
+        },
+        "clientsChannels": {
+          "title": "고객: 채널",
+          "covers": "고객 이메일 계정, Facebook과 Instagram, 웹사이트 채팅, 접근 권한, 에이전트와 서비스."
+        },
+        "clientsPhone": {
+          "title": "고객: 전화",
+          "covers": "번호 신청과 구매, 누가 받는지, 전화 걸기와 돌리기."
+        },
+        "financeCash": {
+          "title": "재무: 현금과 영수증",
+          "covers": "현금 입출금, 영수증, 은행 명세서, 분류."
+        },
+        "financeBilling": {
+          "title": "재무: 청구와 송장",
+          "covers": "재무 고객, 송장, 크레딧, PDF, 정산, 분쟁. 일부 세부 정보는 보드, 고객, 메일의 읽기 권한도 필요합니다."
+        },
+        "financePayables": {
+          "title": "재무: 공급업체 청구서",
+          "covers": "공급업체 청구서와 그에 대해 제안된 변경."
+        },
+        "financeLedger": {
+          "title": "재무: 총계정원장과 장부",
+          "covers": "원장 이벤트와 명세서, 그리고 제안된 분개와 마감."
+        },
+        "financeReports": {
+          "title": "재무: 보고서와 환율",
+          "covers": "현금 보고서, 내보내기, 미수금 일정, 보고 설정, 환율."
+        },
+        "approvals": {
+          "title": "승인",
+          "covers": "결정을 기다리는 요청, 문서 게시 요청과 에이전트 지시 초안을 포함합니다. 에이전트 초안에는 <code>agents_write</code>도 필요합니다."
+        },
+        "agents": {
+          "title": "에이전트",
+          "covers": "에이전트와 그 설정, 접근 권한, 컴퓨터, 스킬, 메모리, 방, 트리거, 하위 에이전트, 템플릿."
+        },
+        "builds": {
+          "title": "개발: 빌드",
+          "covers": "빌드 작업자 용량, 대기열 지연, 빌드 진행 상황."
+        },
+        "codingSessions": {
+          "title": "코딩 세션",
+          "covers": "연결된 컴퓨터의 코딩 세션, 세션 시작과 정리, 모델 기본 설정, 회고 추적."
+        },
+        "website": {
+          "title": "웹사이트",
+          "covers": "팀이 등록한 웹사이트에서 쓰는 호스팅 브라우저."
+        },
+        "team": {
+          "title": "팀",
+          "covers": "팀 아바타 바꾸기. 범위는 필요 없고, 승인 화면에서 <strong>팀 아바타 바꾸기</strong> 체크 상자만 선택하면 됩니다."
+        }
+      },
+      "filing": "일부 변경은 다른 영역에도 닿으므로 그 권한도 필요합니다. 예를 들어 메일을 보드, 문서 공간, 재무로 옮기는 경우나, 고객 대화에서 티켓을 만드는 경우입니다.",
+      "teamAddress": "한 팀에서만 작동해야 하는 프로그램은 그 팀의 주소를 쓸 수 있습니다. 같은 호스트에서 <code>/mcp/teams/</code>에 팀 ID를 붙인 주소입니다. <code>nessie_team_target</code>이 이 주소를 돌려주며, 다른 팀의 ID는 거부됩니다. 해당 팀은 이 연결에 허용된 팀이어야 합니다.",
+      "chatgpt": "<code>/mcp/chatgpt</code>는 Nessie ChatGPT 앱을 위한 더 짧은 도구 목록을 제공합니다. 이 주소들은 모두 <code>POST</code>만 받습니다."
     }
+  },
+  "agentRequest": {
+    "title": "에이전트가 요청한 앱 연결하기",
+    "text": [
+      "대화 중인 에이전트에게 앱이 필요하면, 대화에 <strong>앱 연결</strong> 카드를 띄울 수 있습니다."
+    ],
+    "steps": [
+      "어떤 에이전트가 요청하는지, 카드가 무엇을 사용한다고 말하는지 확인하세요. 그다음 <strong>연결</strong>과 앱 이름이 적힌 버튼을 고르세요.",
+      "제공자의 로그인을 마치세요. 브라우저가 창을 막았다면 <strong>로그인 열기 ↗</strong>를 고르세요. 앱에 키가 필요하면 키를 입력하고 <strong>키 저장 및 확인</strong>을 고르세요.",
+      "카드에 <strong>연결할 항목 고르기</strong>라고 나오면, 에이전트가 작업할 조직을 고르세요."
+    ],
+    "after": [
+      "연결은 본인만 쓸 수 있으며, 카드는 요청한 사람만 사용할 수 있습니다. 요청은 30분 뒤에 만료됩니다. 새 카드를 받으려면 에이전트에게 다시 요청하세요. <strong>연결할 수 없음</strong>이라고 나오는 카드에는 <strong>다시 시도</strong>가 있습니다."
+    ]
+  },
+  "customApp": {
+    "title": "스토어에 없는 앱 추가하기",
+    "text": [
+      "제공자가 원격 MCP 서버의 주소를 알려 주면 직접 추가할 수 있습니다."
+    ],
+    "steps": [
+      "<strong>Apps</strong>를 열고 <strong>사용자 지정 앱 추가</strong>를 고르세요.",
+      "안전한 주소를 <strong>앱 주소</strong>에 붙여 넣고, 원하면 <strong>이름</strong>을 입력한 다음 <strong>앱 추가</strong>를 고르세요.",
+      "Nessie가 앱이 연결되는 방식을 확인하고, 계정을 만들기 전에 로그인 정보를 보여 줍니다.",
+      "<strong>Connect for you</strong>를 고르거나, 공유 대상을 위해 설정하려면 <strong>프로젝트 또는 채널용 연결</strong>을 고른 다음 로그인을 마치세요."
+    ],
+    "after": [
+      "신뢰하는 제공자의 주소만 추가하세요. 앱에 넘긴 에이전트는 앱에 정보를 보낼 수 있습니다. 공유 연결에서는 조직 소유자나 관리자가 앱의 <strong>Manage</strong> 탭에서 <strong>새 기능 검토</strong>로 확인하기 전까지 새 기능을 쓸 수 없습니다."
+    ]
   }
 }

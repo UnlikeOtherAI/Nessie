@@ -150,5 +150,89 @@
     "text": [
       "Jei kūrimo dialoge nurodyta, kad užklausa laukia rezultato, tame dialoge naudokite <strong>Bandyti dar kartą</strong>. Nessie patikrina tą pačią užklausą ir jos informaciją palieka užrakintą, kol sužino rezultatą. Prieš pradėdami naują įrašą palaukite pirminio rezultato."
     ]
+  },
+  "importSpreadsheet": {
+    "title": "Importuokite kontaktus iš skaičiuoklės",
+    "text": [
+      "Naudokite tai sąrašui, kurį jau laikote skaičiuoklėje. Tam reikia, kad pasirinktai komandai būtų nustatyti klientų įrašai."
+    ],
+    "steps": [
+      "Atidarykite <strong>Pridėkite kontaktų</strong>, pasirinkite <strong>Importuoti</strong>, tada <strong>Failas</strong>. Įkelkite CSV, XLSX, XLS arba ODS failą su antraštės eilute, arba pasirinkite <strong>Naudoti skaičiuoklę, išsaugotą Dokumentuose</strong>, suraskite ją ir pasirinkite. Išsaugota skaičiuoklė nuskaitoma tokią, kokia buvo išsaugota; vėlesni pakeitimai neįtraukiami.",
+      "Jei Nessie negali nustatyti, ką stulpeliai reiškia, ji paprašo <strong>Nurodykite, ką kiekvienas stulpelis reiškia.</strong> Kiekvienam stulpeliui pasirinkite lauką, <strong>Palikti</strong> arba <strong>Nauja detalė…</strong>. Vienas stulpelis turi laikyti pavadinimą. Jei ji nuskaitė ne tą darbalapį, naudokite <strong>Keisti darbalapį ar antraštės eilutę</strong>.",
+      "Peržiūrėkite rastus žmones. Panaikinkite žymėjimą nuo tų, kurių nenorite, ieškokite su <strong>Rasti tarp šių žmonių</strong> ir atidarykite <strong>Rodyti juos</strong>, kad pamatytumėte eilutes, kurių pridėti negalima, pavyzdžiui neteisingą el. pašto adresą ar telefono numerį be šalies kodo. <strong>Keisti</strong> šalia stulpelių grąžina į susiejimą.",
+      "Jei norite, pasirinkite sąrašą skiltyje <strong>Pridėti į sąrašą</strong>, tada paspauskite <strong>Pridėti … kontaktų</strong>. Žmonės, jau esantys jūsų kontaktuose, nepridedami dar kartą, bet į sąrašą įtraukiami.",
+      "Kai importas baigiasi, <strong>Žiūrėti, kurie</strong> išvardija, kas nutiko kiekvienai eilutei. <strong>Atidaryti asmenį</strong> parodo įrašą, <strong>Pakartoti šią eilutę</strong> bando neaiškią eilutę dar kartą, o <strong>Atsisiųsti problemų CSV</strong> išsaugo eilutes, kuriose buvo problemų."
+    ],
+    "after": [
+      "Vienas importas gali apimti iki 8 MB failą, 10 000 eilučių, 100 stulpelių ir 20 darbalapių.",
+      "Uždarius dialogą, kol vyksta pridėjimas, importas sustabdomas. Norėdami <strong>Tęsti importą</strong> arba <strong>Palikti likusius</strong>, vėl atidarykite <strong>Pridėkite kontaktų</strong>. Paruoštos eilutės ištrinamos, kai importas baigiasi arba atšaukiamas, arba po 24 valandų.",
+      "Neaiški eilutė gali jau turėti įrašą. Prieš importuodami ją dar kartą, patikrinkite savo CRM.",
+      "Jei CRM pirmiausia turi patvirtinti naują detalę, nieko neįrašoma, kol jos nepatvirtinate ten ir nebandote iš naujo.",
+      "Importus taip pat galima siųsti per <api>API</api>, kuris veikia jūsų vardu, su jūsų leidimais ir tais pačiais žingsniais bei ribomis. <connect>Prijungta DI programa</connect> taip pat gali paleisti vieną."
+    ]
+  },
+  "peopleList": {
+    "title": "Raskite žmones sąraše",
+    "text": [
+      "<strong>Klientai</strong> › <strong>Kontaktai</strong> › <strong>Žmonės</strong> rodo kiekvieno asmens <strong>Pavadinimą</strong>, <strong>Kanalus</strong>, <strong>Gyvavimo etapą</strong>, <strong>El. paštas</strong>, <strong>Telefonas</strong> ir kiek pokalbių yra <strong>Atvira</strong>."
+    ],
+    "items": [
+      "<strong>Ieškoti žmonių</strong> ieško pagal vardus, el. pašto adresus ir telefono numerius. Kol filtruojate pagal etapą, ši paieška paslėpta.",
+      "Su daugiau nei viena komanda pasirinkite komandą arba <strong>Visos komandos</strong>. Vienoje komandoje <strong>Visi gyvavimo etapai</strong> susiaurina sąrašą iki etapo.",
+      "Pirmiausia išvardijami kontaktai, kurių dar nėra jūsų CRM, o po jų – esantys <strong>Jūsų CRM</strong>. <strong>Rodyti visus</strong> atveria likusius.",
+      "Kai sąraše rodoma tik viena paskyra, žymė <strong>Pasiekta per</strong> ją nurodo.",
+      "Kiekvienoje eilutėje yra <strong>Pridėti į sąrašą</strong>. Puslapyje yra <strong>Pridėkite kontaktų</strong> ir <strong>Ištrinti</strong>."
+    ]
+  },
+  "customFields": {
+    "title": "Pridėkite papildomus laukus",
+    "text": [
+      "Papildomi laukai saugo tai, ko nėra standartiniame įraše, pavyzdžiui narystės numerį ar sutarties datą. Atidarykite <strong>Laukai</strong> viršuje, <strong>Žmonės</strong>, <strong>Įmonės</strong> ar <strong>Vietos</strong> puslapyje. Juos pridėti ar keisti gali tik komandos savininkai ir administratoriai."
+    ],
+    "steps": [
+      "Paspauskite <strong>Pridėti lauką</strong>, suteikite jam <strong>Pavadinimą</strong> ir pasirinkite <strong>Tipą</strong>, pavyzdžiui <strong>Tekstas</strong>, <strong>Skaičius</strong>, <strong>Data</strong>, <strong>Taip / ne</strong>, <strong>Pasirinkimas iš sąrašo</strong> arba <strong>Susietis su įrašu</strong>.",
+      "Jei reikia sąrašo pasirinkimų, pridėkite juos su <strong>Pridėti pasirinkimą</strong>. Įjunkite <strong>Gali turėti daugiau nei vieną reikšmę</strong>, jei vienam įrašui gali prireikti kelių.",
+      "Pridėkite <strong>Pagalbos tekstą</strong>, kad paaiškintumėte lauką tam, kas jį pildo, tada paspauskite <strong>Išsaugoti</strong>."
+    ],
+    "after": [
+      "Lauko tipo sukūrus pakeisti nebegalima, o esamų pasirinkimų pašalinti negalima. <strong>Archyvuoti</strong> paslepia lauką; jo reikšmės lieka CRM istorijoje. Kai kuriuos laukus tvarko CRM, ir jie tik skaitomi."
+    ]
+  },
+  "crmStages": {
+    "title": "Keiskite gyvavimo etapus įrašuose",
+    "text": [
+      "Etapai asmens įraše priklauso jūsų pačių CRM. Jie atskiri nuo pardavimų etapų, kuriuos naudoja Gautieji ir Siuntimo dėžutė, aprašytų <clients>Clients vadove</clients>."
+    ],
+    "steps": [
+      "Įraše atidarykite pasirinkimą <strong>Gyvavimo etapas</strong> ir, jei jis siūlomas, pasirinkite <strong>Redaguoti tuos gyvavimo etapus</strong>.",
+      "Pervardykite etapą, pasirinkite jo piktogramą ir spalvą, pašalinkite jį arba paspauskite <strong>Pridėti etapą</strong>. Jų gali būti iki 30.",
+      "Pakeitimai išsaugomi, kai juos darote. Pašalinti etapai lieka istoriniuose įrašuose."
+    ]
+  },
+  "mergeUnlinked": {
+    "title": "Sujunkite kontaktą, kurio dar nėra CRM",
+    "text": [
+      "Kai kas nors parašė iš naujo adreso ar numerio, galite sujungti tą kontaktą su jau turimu, prieš kuriant įrašą arba be jo."
+    ],
+    "steps": [
+      "Atidarykite <strong>Dar nėra CRM</strong> ir paspauskite <strong>Susieti</strong>, kad atvertumėte kontaktą. Ten taip pat galite <strong>Susieti su asmeniu</strong> arba <strong>Sukurti asmenį</strong>.",
+      "Skiltyje <strong>El. laiškai ir numeriai</strong> paspauskite <strong>Sujungti į…</strong> ir ieškokite pagal vardą, adresą ar numerį kontakto, kuris yra tas pats asmuo.",
+      "Pasirinkite <strong>Palikti šį kontaktą</strong> arba <strong>Palikti šį įrašą</strong>. Pažymėkite <strong>Taip pat sujungti įrašus DeepCRM</strong>, jei abu turi įrašą, kurį norite sujungti, tada paspauskite <strong>Sujungti</strong>."
+    ],
+    "after": [
+      "<strong>Atšaukti sujungimą</strong> panaikina sujungimą. Kontakto istorijoje matyti, kas buvo sujungta. Sujungti gali tik kiekvieno kanalo, per kurį kontaktai atėjo, vadovas.",
+      "Norėdami atskirti vieną adresą ar numerį, atidarykite jo meniu ir pasirinkite <strong>Perkelti į naują kontaktą</strong>."
+    ]
+  },
+  "directories": {
+    "title": "Naršykite kitų tipų įrašus",
+    "text": [
+      "Jūsų CRM gali saugoti ir kitokių tipų įrašus, be žmonių, įmonių ir vietų. Kokie tipai egzistuoja, priklauso nuo jūsų komandos CRM."
+    ],
+    "steps": [
+      "Atidarykite įrašą, eikite į <strong>Išsami informacija</strong> ir paspauskite <strong>Atidaryti įrašų katalogą</strong>. Administratoriai taip pat gali atidaryti <strong>Laukai</strong>, tada <strong>Papildomi duomenys</strong> ir <strong>Įrašų tipai</strong>, ir pasirinkti tipą.",
+      "Norėdami surasti įrašą, naudokite <strong>Ieškoti įrašų</strong>, arba <strong>Sukurti įrašą</strong>, kad pridėtumėte naują.",
+      "Skiltyje <strong>Rodyti įrašus</strong> perjunkite tarp <strong>Aktyvių</strong> ir <strong>Ištrintų</strong> įrašų."
+    ]
   }
 }

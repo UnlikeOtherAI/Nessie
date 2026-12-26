@@ -5,7 +5,7 @@
   "macos": {
     "intelCli": "Linie de comandă din codul sursă",
     "heading": "macOS",
-    "body": "Necesită Apple silicon și macOS 15 sau mai nou. Deschideți DMG, trageți Nessie Computer în Applications și deschideți aplicația. La cerere, permiteți serviciul auxiliar în fundal din configurările sistemului."
+    "body": "Necesită Apple silicon și macOS 15 sau mai nou. Deschideți DMG-ul, trageți Nessie Computer în Applications și deschideți-l. Permiteți helper-ul său de fundal în Setările sistemului atunci când vi se cere. Aplicația nu acceptă Mac-urile Intel. Pe un Mac Intel cu macOS 12 sau mai nou, puteți construi linia de comandă din sursă, folosind linkul de mai jos; lucrul care necesită o mașină virtuală sandbox trebuie făcut pe alt computer."
   },
   "windows": {
     "heading": "Nessie Computer pentru Windows",
@@ -27,7 +27,7 @@
       "Introdu codul și alege <strong>Continue</strong>. Verificați numele computerului și echipa selectată, apoi alegeți <strong>Connect</strong>. Codul funcționează o dată și expiră după zece minute. Dacă expiră, alegeți <strong>Obțineți un nou cod</strong> în Nessie Computer.",
       "Ține computerul Nessie deschis și aparatul treaz în timp ce Nessie testează conexiunea. Când vedeți <strong>Computer conectat</strong>, examinați folderele și programele afișate."
     ],
-    "desktop": "În Nessie Desktop pe Windows sau Linux, dacă fila de instalare oferă <strong>Conectați acest computer</strong>, alegeți-l pentru a conecta mașina pe care o utilizați."
+    "desktop": "În Nessie Desktop pe Windows, dacă fila de instalare oferă <strong>Conectați acest computer</strong>, alegeți-o ca să conectați aparatul pe care îl folosiți."
   },
   "startupHeading": "Pornire, stare și actualizări",
   "reconnect": {
@@ -51,11 +51,34 @@
       {
         "term": "Problemă",
         "meaning": "Deschide computerul Nessie pe mașina afectată și citește mesajul pentru acea echipă. Dacă o modificare a setărilor locale nu a reușit, utilizați <strong>Încercați din nou</strong> când vi se solicită."
+      },
+      {
+        "term": "Se termină",
+        "meaning": "Își termină lucrul pe care îl are și nu mai preia nimic nou."
+      },
+      {
+        "term": "Neterminat",
+        "meaning": "Nessie Computer de pe el nu a luat legătura de când a fost adăugat. Lăsați aplicația deschisă acolo; această pagină se actualizează singură."
       }
     ],
     "after": [
       "Dacă adăugați o echipă care este deja conectată, Nessie Computer își deschide conexiunea existentă și își păstrează permisiunile. Dacă anulați asocierea în timp ce sunteți offline, puteți închide caseta de dialog. Anularea se termină când conexiunea revine."
     ]
   },
-  "startup": "Pe Mac și Windows, utilizați <strong>Settings</strong> › <strong>Deschideți computerul Nessie atunci când mă conectez</strong> dacă doriți să înceapă la conectare. <strong>Reporniți o echipă dacă se oprește</strong> repornește o conexiune întreruptă. O echipă pe care o întrerupeți rămâne întreruptă până când o reluați."
+  "startup": "Pe Mac și Windows, utilizați <strong>Settings</strong> › <strong>Deschideți computerul Nessie atunci când mă conectez</strong> dacă doriți să înceapă la conectare. <strong>Reporniți o echipă dacă se oprește</strong> repornește o conexiune întreruptă. O echipă pe care o întrerupeți rămâne întreruptă până când o reluați.",
+  "share": {
+    "title": "Partajați un computer în timp ce îl conectați",
+    "text": [
+      "După <strong>Computer conectat</strong>, alegeți <strong>Continuă</strong>. Pasul următor întreabă dacă partajați computerul cu echipa. Până acum, doar dvs. îl puteți folosi."
+    ],
+    "steps": [
+      "Ca să-l poată folosi toată echipa, activați <strong>Toți din</strong>, urmat de numele echipei dvs.",
+      "Sau, sub <strong>Ori numiți persoane</strong>, adăugați persoanele care ar trebui să-l folosească. Fiecare primește <strong>Poate folosi</strong>.",
+      "Alegeți <strong>Salvați și alegeți agenții</strong>. Nessie salvează partajarea și deschide fila <strong>Agenți</strong> a computerului, unde alegeți ce agenți îl pot folosi.",
+      "Ca să-l păstrați doar pentru dvs., alegeți <strong>Doar eu deocamdată</strong>. Se deschide pagina computerului."
+    ],
+    "after": [
+      "Puteți schimba asta mai târziu, în fila <strong>Persoane</strong> a computerului. Dacă partajarea nu poate fi salvată, pasul o spune, iar dvs. puteți încerca din nou sau o puteți partaja mai târziu din pagina computerului."
+    ]
+  }
 }

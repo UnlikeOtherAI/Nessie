@@ -1,0 +1,74 @@
+{
+  "goal": {
+    "title": "Yang akan Anda lakukan",
+    "text": [
+      "Anda akan menghubungkan Mac atau PC Windows Anda sendiri ke tim Nessie Anda, membiarkan satu agen memakainya, dan meminta agen menulis sebuah berkas di sana. Agen menulisnya di salinan terpisah, sehingga berkas Anda sendiri tetap seperti semula sampai Anda menyetujuinya."
+    ],
+    "items": [
+      "Mac dengan chip Apple (M1 atau yang lebih baru) yang menjalankan macOS 15 atau lebih baru, atau PC Windows 10 atau 11 64-bit. Panduan instalasi memuat rinciannya untuk <mac>Mac</mac> dan <windows>Windows</windows>.",
+      "Akun Nessie di tim tempat komputer itu akan bekerja, dibuka di peramban web Anda dengan tim tersebut dipilih. Anda tidak memerlukan peran khusus untuk menghubungkan komputer Anda sendiri.",
+      "Agen pribadi milik Anda sendiri. Tutorial ini menyebutnya <strong>Asisten kafe</strong>. Untuk membuatnya, lihat <agent>Buat agen pertama Anda</agent>."
+    ]
+  },
+  "connect": {
+    "title": "1. Pasang dan hubungkan Nessie Computer",
+    "steps": [
+      "Di komputer yang Anda hubungkan, buka <strong>Admin</strong> → <strong>Komputer</strong> dan tekan <strong>Unduh untuk Mac</strong> atau <strong>Unduh untuk Windows</strong>. Pemasangnya akan terunduh.",
+      "Pasang. Di Mac, buka berkasnya, seret <strong>Nessie Computer</strong> ke Aplikasi, buka, dan izinkan pembantu latar belakangnya di Pengaturan Sistem jika macOS memintanya. Di Windows, jalankan pemasang, periksa bahwa penerbitnya adalah UnlikeOtherAI s.r.o., lalu buka <strong>Nessie Computer</strong> dari Start. Aplikasi menampilkan kode delapan digit.",
+      "Di Nessie Computer, tekan <strong>Buka Nessie untuk menyelesaikan</strong>. Nessie terbuka di peramban Anda dengan jendela <strong>Tambah komputer</strong> yang menampilkan komputer milik kode tersebut.",
+      "Periksa nama komputer dan tim, lalu tekan <strong>Hubungkan</strong>. Nessie menguji koneksi lalu menampilkan <strong>Komputer terhubung</strong>, dengan folder yang boleh dipakai agen: folder bernama Nessie di folder home Anda.",
+      "Tekan <strong>Lanjutkan</strong>, jangan bagikan dengan siapa pun, lalu tekan <strong>Simpan dan pilih agen</strong>. Halaman komputer terbuka di tab <strong>Agen</strong>."
+    ],
+    "after": [
+      "Kode hanya berlaku sekali dan bertahan selama sepuluh menit. Jika sudah kedaluwarsa, dapatkan kode baru di Nessie Computer. <connect>Langkah koneksi</connect> membahas kasus lainnya."
+    ]
+  },
+  "allow": {
+    "title": "2. Biarkan satu agen memakainya",
+    "steps": [
+      "Nyalakan sakelar di samping <strong>Asisten kafe</strong>. Sakelar langsung tersimpan, dan agen sekarang boleh memakai komputer ini dalam batas yang diizinkan Nessie Computer di sana.",
+      "Buka <strong>Admin</strong> → <strong>Agen</strong> → <strong>Milik saya</strong>, pilih <strong>Asisten kafe</strong> dan tekan <strong>Buka percakapan</strong>. Percakapan pribadi Anda dengan agen terbuka."
+    ]
+  },
+  "ask": {
+    "title": "3. Minta agen melakukan sesuatu",
+    "text": [
+      "Anda memulai pekerjaan di komputer dari percakapan. Anda memilih apa yang boleh dilakukan agen di sana untuk permintaan ini saja."
+    ],
+    "steps": [
+      "Tekan tombol <strong>Jalankan di komputer</strong> di kotak pesan. Jendela dengan nama yang sama terbuka, dengan <strong>Asisten kafe</strong> di bawah <strong>Agen</strong>.",
+      "Di bawah <strong>Apa yang boleh dilakukannya</strong>, pilih <strong>Tulis dan tinjau salinan draf</strong>. Komputer Anda muncul di bawah <strong>Komputer</strong> sebagai <strong>Komputer pribadi</strong>; pilih jika belum terpilih.",
+      "Di <strong>Instruksi</strong>, ketik: “Tulis berkas bernama specials.txt dengan menu spesial hari ini: kue wortel £3 dan sup tomat £4.50. Lalu daftarkan apa yang Anda ubah.”",
+      "Tekan <strong>Mulai eksekusi komputer</strong>. Instruksi Anda muncul di percakapan, dan agen bekerja serta menjawab bahwa ia telah membuat <code>specials.txt</code>."
+    ]
+  },
+  "see": {
+    "title": "4. Lihat apa yang dilakukannya",
+    "steps": [
+      "Buka <strong>Admin</strong> → <strong>Komputer</strong>, pilih komputer Anda dan pilih <strong>Aktivitas</strong>. Di bawah <strong>Menunggu persetujuan Anda</strong>, Anda melihat <strong>Perubahan pada satu file</strong>.",
+      "Buka folder Nessie di folder home Anda. Folder itu tidak berisi <code>specials.txt</code>, karena agen menulis ke salinan dan Anda belum menyetujuinya."
+    ],
+    "after": [
+      "Biarkan perubahan itu di tempatnya untuk sekarang. Menyetujuinya meminta Anda mengonfirmasi siapa Anda; <activity>bagian aktivitas komputer</activity> membahas peninjauan perubahan."
+    ]
+  },
+  "check": {
+    "title": "Periksa apakah berhasil",
+    "text": [
+      "Berhasil jika jawaban agen menyebut <code>specials.txt</code> dan tab <strong>Aktivitas</strong> komputer mencantumkan <strong>Perubahan pada satu file</strong>."
+    ],
+    "items": [
+      "<strong>Tidak ada komputer siap</strong>, diikuti alasannya, di jendela <strong>Jalankan di komputer</strong>. Jika tertulis bahwa tidak ada komputer yang dibagikan dengan agen ini di sini, nyalakan sakelar agen di tab <strong>Agen</strong> pada komputer. Jika tertulis bahwa komputer yang dapat dipakai sedang luring, bangunkan komputer dan buka Nessie Computer: lihat <offline>Kembalikan komputer ke daring</offline>.",
+      "Agen menjawab tetapi tidak ada yang menunggu persetujuan. Tanyakan lagi dengan <strong>Tulis dan tinjau salinan draf</strong> dan pertahankan “daftarkan apa yang Anda ubah” di instruksi, agar agen meninjau salinannya."
+    ]
+  },
+  "next": {
+    "title": "Langkah berikutnya",
+    "items": [
+      "<whoCanUse>Tentukan siapa lagi yang boleh memakai komputer</whoCanUse>.",
+      "<operations>Lihat apa lagi yang dapat dilakukan agen dengan komputer</operations>.",
+      "<codingTicket>Minta agen menulis kode untuk sebuah tiket</codingTicket>.",
+      "<ownModel>Jalankan agen dengan model di komputer Anda sendiri</ownModel>."
+    ]
+  }
+}

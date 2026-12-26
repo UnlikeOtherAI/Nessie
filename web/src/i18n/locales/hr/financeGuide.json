@@ -1,0 +1,143 @@
+{
+  "purpose": {
+    "title": "Čuvajte novčane zapise svog tima",
+    "text": [
+      "Financije su mjesto na kojem tim vodi svoje knjige: račune, potvrde, izvode banke, račune dobavljača, fakture i obračun plaća. Svaki tim ima vlastite zapise i ništa se ne dijeli među timovima.",
+      "Financije bilježe novac. Evidentiranje transakcije ili uplate ne pomiče nikakav novac u vašoj banci."
+    ]
+  },
+  "where": {
+    "title": "Gdje ga pronaći",
+    "text": [
+      "Odaberite svoj tim, zatim otvorite <strong>Financije</strong> u glavnoj navigaciji. Vidite samo stavke izbornika kojima imate pristup."
+    ],
+    "items": [
+      "<strong>Financije</strong> (pregled) i <strong>Moja plaća i troškovi</strong>.",
+      "<strong>Novac primljen i izdan</strong>: <strong>Potvrde</strong>, <strong>Transakcije</strong>, <strong>Računi</strong>, <strong>Dobavljači i računi</strong> i <strong>Usklađivanje banke</strong>.",
+      "<strong>Prodaja</strong>: <strong>Fakture</strong>, <strong>Odobrenja</strong>, <strong>Primljene uplate</strong> i <strong>Clients</strong>.",
+      "<strong>Ljudi i plaće</strong> i <strong>Knjige</strong>: obračun plaća, kraj mjeseca, usklađenost, izvještaji i glavna knjiga.",
+      "<strong>Postavke financija</strong>: također pod <strong>Administracija</strong> › <strong>Postavke financija</strong>."
+    ]
+  },
+  "terms": {
+    "title": "Prihvatite uvjete za Financije",
+    "text": [
+      "Svaka osoba prihvaća uvjete jednom prije korištenja Financija, uključujući <strong>Moja plaća i troškovi</strong>, <strong>Postavke financija</strong> i alate Financija koje agent koristi umjesto vas."
+    ],
+    "steps": [
+      "Otvorite <strong>Financije</strong>. Otvara se prozor <strong>Uvjeti za Finance i CFO agenta i pravno odricanje</strong>.",
+      "Pročitajte uvjete i pomaknite se do dna. Četiri izjave ispod njih postaju dostupne.",
+      "Označite sve četiri izjave. Gumb <strong>Prihvati i nastavi</strong> postaje dostupan.",
+      "Odaberite <strong>Prihvati i nastavi</strong>. Otvaraju se Financije. Ako odaberete <strong>Odbij i izađi</strong>, vraćate se na Kanale."
+    ],
+    "after": [
+      "Četiri izjave kažu da je Nessie softverski i AI alat te da nije ovlaštena tvrtka, porezni savjetnik, revizor ni računovodstvena tvrtka; da vi i vaše poslovanje provjeravate brojke i odgovorni ste za prijave i plaćanje; da AI, izračuni i podaci trećih strana mogu biti netočni pa ih mora pregledati stručna osoba; te da prihvaćate ograničenje odgovornosti iz članka 1.",
+      "Mjerodavni su engleski i češki tekst. Kada se objavi nova verzija uvjeta, od vas se traži da ih ponovno prihvatite."
+    ]
+  },
+  "access": {
+    "title": "Odredite tko smije koristiti knjige",
+    "text": [
+      "Biti vlasnik ili administrator tima sam po sebi ne otvara zapise Financija. Pristup blagajničkoj knjizi i pristup obračunu plaća dodjeljuju se zasebno."
+    ],
+    "steps": [
+      "Otvorite <strong>Administracija</strong> › <strong>Postavke financija</strong> › <strong>Pristup</strong>.",
+      "Odaberite osobu pod <strong>Član tima</strong>.",
+      "Pod <strong>Uloga za blagajničku knjigu</strong> odaberite <strong>Čitatelj blagajničke knjige</strong> ili <strong>Knjigovođa</strong>. Odaberite <strong>Nema dodijeljene uloge</strong> da uklonite ulogu.",
+      "Odaberite <strong>Spremi ulogu</strong>."
+    ],
+    "after": [
+      "<strong>Čitatelj blagajničke knjige</strong> može pregledavati blagajničku knjigu. <strong>Knjigovođa</strong> može i evidentirati transakcije, uređivati potvrde i usklađivati stavke banke. Poništavanje potvrde i prekid veze s bankom zahtijevaju zasebno dopuštenje koje uloga Knjigovođa ne uključuje; administrator platforme ga dodaje u Pravilima pristupa.",
+      "Obrazac za uloge prikazuje se samo vlasniku ili administratoru tima kojemu je administrator platforme dopustio prosljeđivanje tih dopuštenja. Ne možete sami sebi dodijeliti ulogu za blagajničku knjigu, a gosti nisu navedeni.",
+      "<strong>Uloge za obračun plaća</strong> nalaze se na istom zaslonu: <strong>Upravitelj obračuna plaća</strong>, <strong>Odobritelj obračuna plaća</strong>, <strong>Postavljanje obračuna plaća</strong> i <strong>Računovođa (samo čitanje)</strong>. Jedini aktivni vlasnik ili administrator tima može za uloge upravitelja, odobritelja i postavljanja odabrati <strong>Vi sami</strong>. Pogledajte <financePayroll>Plaće</financePayroll>.",
+      "Administrator platforme upravlja dopuštenjima za fakture, odobrenja, nacrte, izdavatelje i namire u Pravilima pristupa. Evidentiranje uplate i njezina primjena na fakturu zahtijevaju dopuštenja za namire."
+    ]
+  },
+  "overview": {
+    "title": "Pročitajte pregled Financija",
+    "text": [
+      "<strong>Financije</strong> › <strong>Financije</strong> pokazuju što čeka i što držite. Ima gumbe <strong>Dodaj potvrdu</strong> i, ako možete izrađivati fakture, <strong>Nova faktura</strong>."
+    ],
+    "items": [
+      "<strong>Za napraviti</strong> navodi <strong>Potvrde koje čekaju unos</strong> i <strong>Nepovezane retke banke</strong>, svaki s brojem. Kada ništa ne čeka, piše da su vaše potvrde i retci banke ažurni.",
+      "<strong>Salda blagajne</strong> prikazuju salda do datuma ispisanog iznad njih, uz gumb <strong>Izvještaji</strong>.",
+      "Ako vidite fakture, pregled također sažima salda faktura i <strong>Ugovoreni rokovi dospijeća</strong>. Pogledajte <financeInvoicing>Fakturiranje</financeInvoicing>."
+    ],
+    "after": [
+      "Novi tim umjesto toga vidi prve korake: <strong>Dodajte račun s kojeg plaćate</strong>, <strong>Evidentirajte prvu potvrdu ili uvezite izvod banke</strong> i <strong>Postavite fakturiranje kada budete spremni naplaćivati klijentu</strong>.",
+      "Bez pristupa knjigama i dalje možete predavati potvrde i vidjeti vlastitu plaću pod <strong>Moja plaća i troškovi</strong>. Financije se također isprobavaju s ograničenim brojem timova; ako nisu otvorene vašem, pregled to kaže."
+    ]
+  },
+  "entities": {
+    "title": "Postavite svoje poslovne subjekte",
+    "text": [
+      "Poslovni subjekt je tvrtka, obrt, partnerstvo ili osobne knjige. Dodajte jedan za svako poslovanje za koje vaš tim vodi zapise."
+    ],
+    "steps": [
+      "Otvorite <strong>Administracija</strong> › <strong>Postavke financija</strong> › <strong>Poslovni subjekti</strong>.",
+      "Odaberite <strong>Dodaj poslovni subjekt</strong>. Otvara se obrazac.",
+      "Upišite <strong>Naziv subjekta</strong>, <strong>Državu</strong> (zemlju EU-a ili Ujedinjenu Kraljevinu), <strong>Vrstu subjekta</strong> i <strong>Valutu</strong>. Valuta se popunjava prema državi.",
+      "Dodajte registracijske i porezne podatke koji vrijede. Označite <strong>Postavi kao zadani subjekt</strong> ako je ovo glavno poslovanje.",
+      "Odaberite <strong>Spremi subjekt</strong>. Poslovanje se pojavljuje na popisu."
+    ],
+    "after": [
+      "Na popisu možete otvoriti <strong>Postavke fakture</strong>, otvoriti kalendar usklađenosti poslovanja, odabrati <strong>Postavi kao zadano</strong> ili <strong>Arhiviraj</strong>. Na ovom zaslonu nema načina za uređivanje spremljenog poslovnog subjekta. Prvi poslovni subjekt koji dodate preuzima zapise vođene prije njega.",
+      "<strong>Računi</strong>, <strong>Transakcije</strong>, <strong>Potvrde</strong>, dobavljači i usklađivanje banke prikazuju knjige zadanog poslovnog subjekta. Odabir drugog poslovnog subjekta na pregledu mijenja postavke fakture te prikaze faktura i usklađenosti, ne blagajničku knjigu. <strong>Postavi kao zadano</strong> mijenja koju blagajničku knjigu cijeli tim vidi."
+    ]
+  },
+  "phone": {
+    "title": "Koristite Financije na telefonu",
+    "text": [
+      "Na telefonu otvorite Financije iz trake kartica ili iz Clientsa."
+    ],
+    "items": [
+      "Otvorite <strong>Filteri</strong> pored naslova popisa da pretražite ili suzite rezultate. Broj na ikoni pokazuje koliko je filtera aktivno.",
+      "Kada dodajete potvrdu na iPhoneu ili Android telefonu, <strong>Snimi fotografiju potvrde</strong> koristi kameru.",
+      "Vaši poslovni subjekti nalaze se pod <strong>Poslovni subjekti</strong> na pregledu."
+    ]
+  },
+  "assistant": {
+    "title": "Zatražite pomoć na stranici Financija",
+    "text": [
+      "Svaka stranica Financija ima panel <strong>Pomoć</strong> koji objašnjava stranicu. Možete ga prikazati ili sakriti. Ondje gdje je uključen chat asistenta, on može objasniti korake i pomoći vam pronaći stranicu. Ne može čitati imena, iznose ni datoteke prikazane na vašem zaslonu."
+    ]
+  },
+  "words": {
+    "title": "Što znače pojmovi",
+    "terms": [
+      {
+        "term": "Blagajnička knjiga",
+        "meaning": "Računi vašeg tima i novac evidentiran na njima, primljen i izdan."
+      },
+      {
+        "term": "Poslovni subjekt",
+        "meaning": "Jedno poslovanje čije knjige vodi vaš tim."
+      },
+      {
+        "term": "Zadani poslovni subjekt",
+        "meaning": "Poslovanje čiju blagajničku knjigu tim vidi."
+      },
+      {
+        "term": "Uskladiti",
+        "meaning": "Provjeriti da se izvod banke i vaši zapisi podudaraju."
+      },
+      {
+        "term": "Proknjiženo",
+        "meaning": "Evidentirano u knjigama. Proknjiženi zapis ispravlja se suprotnim unosom, ne brisanjem."
+      }
+    ]
+  },
+  "guides": {
+    "title": "Vodiči za Financije",
+    "items": [
+      "<financeCash>Blagajnička knjiga</financeCash>: računi, transakcije i potvrde.",
+      "<financeBank>Banka i usklađivanje</financeBank>: veze s bankom i izvodi.",
+      "<financeSuppliers>Dobavljači i računi</financeSuppliers>: što dugujete.",
+      "<financeInvoicing>Fakturiranje</financeInvoicing>: fakture, odobrenja i primljene uplate.",
+      "<financeLedger>Glavna knjiga i izvještaji</financeLedger>: dnevnici, izvodi i kraj mjeseca.",
+      "<financePayroll>Plaće</financePayroll>: ljudi, obračuni plaća i platni listići.",
+      "<financeCompliance>Usklađenost</financeCompliance>: rokovi i registri.",
+      "<financeAgents>Xero, agenti i odobrenja</financeAgents>: pregled onoga što agenti i povezani programi traže da naprave."
+    ]
+  }
+}

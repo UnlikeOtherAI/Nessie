@@ -1,0 +1,110 @@
+{
+  "purpose": {
+    "title": "Mire való",
+    "text": [
+      "Videóhívást egy beszélgetésből is indíthat, és a Nessie felhívja az abban lévő embereket. Maga a hívás a csapata által használt értekezleti szolgáltatásban fut: Google Meet, Jitsi vagy Microsoft Teams."
+    ]
+  },
+  "where": {
+    "title": "Hol találja",
+    "text": [
+      "Nyisson meg egy csatornát vagy egy közvetlen üzenetet, és nyomja meg a fejlécben a <strong>Hívás indítása</strong> gombot. Amíg hívás zajlik, ugyanez a gomb <strong>Csatlakozás a híváshoz</strong> feliratot mutat. Személyi asszisztensét is megkérheti, hogy indítson hívást."
+    ]
+  },
+  "before": {
+    "title": "Mielőtt elkezdené",
+    "items": [
+      "A beszélgetés tagjának kell lennie, és legalább egy másik személynek is részt kell vennie benne. Egy saját magának írt jegyzetnél nincs hívás gomb.",
+      "Egy ügynökkel folytatott beszélgetésben a gomb felirata <strong>Hívás az asszisztensének</strong>, ami hangos hívás az ügynökkel. Lásd: <voice>hangos hívások</voice>.",
+      "A csapatának hívásszolgáltatásra van szüksége, és néhány szolgáltatáshoz csatlakoztatnia kell a fiókját. Lásd az alábbi részeket."
+    ]
+  },
+  "start": {
+    "title": "Hívás indítása",
+    "steps": [
+      "Nyissa meg a beszélgetést, és nyomja meg a <strong>Hívás indítása</strong> gombot.",
+      "A <strong>Hívás elindult</strong> ablak mutatja a használt szolgáltatást, és a <strong>Válaszra várunk</strong> üzenetet, amíg a többieket hívják.",
+      "A <strong>Csatlakozás a híváshoz</strong> gombbal megnyithatja az értekezletet. A <strong>Hivatkozás másolása</strong> a címét másolja vágólapra."
+    ],
+    "items": [
+      "A <strong>Válaszok</strong> mindenkit megmutat: <strong>Válaszra vár</strong>, <strong>Elfogadva</strong>, <strong>Elutasítva</strong>, <strong>Nem fogadott</strong> vagy <strong>Visszavonva</strong> állapotban.",
+      "A <strong>Hívás visszavonása</strong> leállítja a csengetést, mielőtt bárki csatlakozna. A <strong>Hívás befejezése</strong> a folyamatban lévő hívást fejezi be.",
+      "Egy csatornában egyszerre csak egy hívás lehet. Ha már fut egy, a <strong>Hívás már folyamatban van</strong> üzenet a <strong>Meglévő híváshoz csatlakozás</strong> lehetőséget kínálja."
+    ]
+  },
+  "answer": {
+    "title": "Hívás fogadása vagy elutasítása",
+    "text": [
+      "A beszélgetés minden más tagját felhívják. A <strong>Bejövő hívás</strong> ablak bármelyik megnyitott Nessie-képernyőn megjelenik csengőhanggal, és a telefonjuk vagy a böngészőjük értesítést is mutathat."
+    ],
+    "steps": [
+      "Olvassa el, ki indította a hívást, és melyik csatornában.",
+      "Nyomja meg az <strong>Elfogadás</strong> gombot az értekezlet megnyitásához, vagy az <strong>Elutasítás</strong> gombot, ha nem szeretne csatlakozni."
+    ],
+    "after": [
+      "A csengőhang a Fókusz módban és a csendes órákban néma marad. Ha a hívás már nyitva van, az ablak ezt jelzi, és a hivatkozáson keresztül továbbra is csatlakozhat."
+    ]
+  },
+  "missed": {
+    "title": "Nem fogadott hívás megkeresése",
+    "text": [
+      "A hívás 45 másodpercig cseng, hacsak az Ön telepítése másképp nincs beállítva. Ha ezalatt senki nem fogadja, a hívás nem fogadottként jelölődik meg: a csatornában megjelenik egy <strong>Nem fogadott hívás</strong> üzenet, és akik nem válaszoltak, értesítést kapnak. A hivatkozás addig elérhető, amíg az értekezlet fut."
+    ]
+  },
+  "provider": {
+    "title": "Válassza ki a hívásszolgáltatást",
+    "text": [
+      "A szervezet tulajdonosa vagy rendszergazdája választja ki a szolgáltatást csapatonként. Egy új csapat Google Meet szolgáltatással indul, így amíg valaki nem változtatja meg, a hívást indító személynek csatlakoztatott Google-fiókra van szüksége."
+    ],
+    "steps": [
+      "Nyissa meg az <strong>Admin</strong> menüpontot, majd a <strong>Csapatok</strong> részt, és válassza ki a csapatot.",
+      "Az <strong>Általános</strong> részen keresse meg a <strong>Hívások</strong> részt.",
+      "Válassza ki a szolgáltatást. Az adott csapat új hívásai azt fogják használni."
+    ],
+    "after": [
+      "A Jitsi-hoz nincs szükség fiókra. A Google Meet és a Microsoft Teams csak akkor érhető el, ha a Nessie telepítése be van állítva hozzájuk."
+    ]
+  },
+  "connect": {
+    "title": "Google vagy Microsoft csatlakoztatása",
+    "text": [
+      "Ha csapata Google Meet vagy Microsoft Teams szolgáltatást használ, a hívást indító személynek a saját fiókját kell csatlakoztatnia, mert az értekezletet abban a fiókban hozzák létre. Akiket csak meghívtak, azoknak elég a hivatkozás."
+    ],
+    "items": [
+      "<strong>Google Meet.</strong> Ha a Nessie kéri, nyomja meg a <strong>Google csatlakoztatása</strong> gombot, és engedélyezze a Google Meet-hivatkozások létrehozását. Lásd: <accounts>csatlakoztatott fiókok</accounts>.",
+      "<strong>Microsoft Teams.</strong> Nyomja meg a <strong>Microsoft csatlakoztatása</strong> gombot. A Teams-értekezletekhez munkahelyi vagy iskolai fiók kell. Minden értekezlet egy órára foglalt, és ezután is csatlakozni lehet hozzá.",
+      "Ha egynél több Microsoft-fiókot csatlakoztatott, válassza le azt, amelyet nem szeretné használni."
+    ]
+  },
+  "meetings": {
+    "title": "Értekezleti kártya olvasása",
+    "text": [
+      "Az ügynök által egy beszélgetésben közzétett értekezlet <strong>Online</strong> vagy <strong>Személyesen</strong> jelölésű kártyaként jelenik meg. A válaszokat <strong>Elfogadva</strong>, <strong>Elutasítva</strong>, <strong>Talán</strong> és <strong>Nem válaszolt</strong> szerint számolja. Ha saját maga szervez értekezletet, használja a <calendar>csapatnaptárt</calendar>."
+    ]
+  },
+  "words": {
+    "title": "A szavak jelentése",
+    "terms": [
+      {
+        "term": "Hívás",
+        "meaning": "Egy beszélgetésből indított élő videóértekezlet."
+      },
+      {
+        "term": "Hívásszolgáltatás",
+        "meaning": "Google Meet, Jitsi vagy Microsoft Teams, ahol az értekezlet zajlik."
+      },
+      {
+        "term": "Csengetés",
+        "meaning": "Az a rövid idő, amely alatt a többi embert felkérik, hogy fogadják el vagy utasítsák el a hívást."
+      }
+    ]
+  },
+  "good": {
+    "title": "Jó tudni",
+    "items": [
+      "A Nessie elkészíti a hivatkozást és elvégzi a csengetést. Az értekezlet a hívásszolgáltatásban nyílik meg, így a Nessie nem viszi tovább és nem rögzíti annak hangját vagy képét. Az esetleges felvétel a szolgáltatás funkciója.",
+      "A Nessie nyilvántartja, kit hívtak meg egy hívásba, és hogyan válaszoltak.",
+      "Ha ügynökkel szeretne hangosan beszélni, lásd: <voice>hangos hívások</voice>."
+    ]
+  }
+}

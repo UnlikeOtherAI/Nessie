@@ -1,0 +1,189 @@
+{
+  "purpose": {
+    "title": "İş akışları ne için kullanılır",
+    "text": [
+      "İş akışı, Nessie'nin çizdiğiniz sırayla çalıştırdığı sabit bir adım dizisidir: bir sayfayı getirmek, değişip değişmediğini kontrol etmek, bir ajana bakmasını istemek, bir ileti göndermek. Aynı işin her seferinde aynı şekilde yapılması gerektiğinde bunu kullanın.",
+      "Bir ajanın bir işi zamanlayıcıda veya bir olaydan sonra yapmasını istiyorsanız bir <automations>tetikleyici</automations> yeterlidir."
+    ]
+  },
+  "where": {
+    "title": "Nerede bulunur",
+    "items": [
+      "<strong>Yönetici</strong> → <strong>Otomasyonlar</strong> → <strong>İş akışları</strong> iş akışlarını listeler. <strong>Yeni iş akışı</strong> tasarımcıyı açar.",
+      "Listede bir iş akışını açarak adımlarını ve kurulumlarını görün; ardından bir kurulumu açarak tetikleyicilerini ve çalışmalarını görün.",
+      "Listenin üstündeki <strong>Ne başarısız oldu?</strong> bölümü, görebildiğiniz her kurulumdan başarısız çalışmaları gösterir.",
+      "Yazılım teslimi için <strong>Dev</strong> → <strong>İş</strong> → <strong>İş akışları</strong> altında, <strong>Yayınla</strong> ve bilet bağımlılıklarıyla birlikte ikinci bir tasarımcı vardır. Bkz. <factory>Yazılım Fabrikası</factory>. Bu sayfa Otomasyonlar'daki iş akışlarını anlatır.",
+      "Telefon ve tablet uygulamalarında, <strong>Yeni iş akışı</strong>, <strong>İçe aktar</strong> ve tasarımcı bulunan aynı İş akışları sekmesi vardır."
+    ]
+  },
+  "before": {
+    "title": "Başlamadan önce",
+    "items": [
+      "Bir kuruluş sahibi veya yöneticisi iş akışı oluşturur, değiştirir, kurar ve siler; onlara tetikleyici ekler. Diğer üyeler, erişimleri olan başarısız çalışmaları açabilir.",
+      "Bir ajan adımının çalışması için bir ajana ve onun çalışacağı bir kanala ihtiyacı vardır. Bkz. <agents>Ajanlar</agents>."
+    ]
+  },
+  "draw": {
+    "title": "Bir iş akışı çizin",
+    "steps": [
+      "<strong>Yönetici</strong> → <strong>Otomasyonlar</strong> → <strong>İş akışları</strong> bölümünü açın ve <strong>Yeni iş akışı</strong> seçeneğini seçin.",
+      "Üstteki alana bir ad verin.",
+      "Tuvalin solundaki kutucuklardan ilk adımı ekleyin ya da tuvale sağ tıklayın. Dokunmatik ekranda basılı tutun. Bir iş akışı genellikle bir tetikleyici adımıyla başlar.",
+      "Önceki adımın çıktısındaki <strong>+</strong> ile sonraki adımı ekleyin. Yeni adım bundan sonra yerleşir ve bağlanır.",
+      "Bir adımı seçerek <strong>Adım ayarları</strong>'nı açın. Ona bir <strong>Ad</strong> verin ve türüne göre alanları doldurun.",
+      "<strong>İş akışı oluştur</strong> seçeneğini seçin. Bundan sonra iş akışı, siz değiştirdikçe kendini kaydeder."
+    ],
+    "items": [
+      "<strong>Bağlantılar:</strong> bir adımın çıktısından bir sonraki adıma sürükleyin. Her adım tek bir zincirin parçası olmalıdır. Bir adımın bir çıkış bağlantısı vardır; yalnızca bir sınıflandırıcı her sonuç için bir tane taşır. Dallar yeniden birleşemez ve zincir döngüye giremez.",
+      "<strong>Gezinme:</strong> <strong>Seç (V)</strong> adımları sürükler, <strong>Gezin (H)</strong> tuvali sürükler. <strong>Tüm adımları göster</strong> bütün iş akışını ekrana sığdırır.",
+      "<strong>Adım kaldırma:</strong> adımı seçin ve <strong>Adımı kaldır</strong> seçeneğini seçin ya da Delete tuşuna basın. Geri alma olmadığı için Nessie önce sorar.",
+      "<strong>Telefon uygulamalarında:</strong> bir adımı taşımak için sürükleyin. İki adımı bağlamak için ilk adımın çıkışına dokunun ve listeden sonrakini seçin."
+    ],
+    "after": [
+      "Siz düzenlerken başka biri aynı iş akışını kaydederse üst bilgide <strong>Bir başkası bu iş akışını kaydetti — tuvaliniz korunuyor</strong> yazısı çıkar. Kendi sürümünüzü kaydetmek için <strong>Benimkini koru</strong>, onlarınkini yüklemek için <strong>Onlarınkini al</strong> seçeneğini seçin.",
+      "Kişisel Asistanınızdan bir iş akışı taslağı hazırlamasını isteyip, ardından onu burada açabilirsiniz."
+    ]
+  },
+  "kinds": {
+    "title": "Adım türleri",
+    "terms": [
+      {
+        "term": "Trigger (Tetikleyici)",
+        "meaning": "İş akışının nerede başladığını gösterir: olay, aralık, elle, zamanlanmış veya webhook. Kendiliğinden hiçbir şey başlatmaz. Gerçek zamanlamayı, webhook'u veya olayı <triggers>kuruluma</triggers> ekleyin."
+      },
+      {
+        "term": "Ajan adımı",
+        "meaning": "Bir ajan bir işi yapar. Ajanı ve <strong>Kanal</strong>'ı seçin, <strong>Talimat</strong> yazın ve isterseniz işin kısa adı olan <strong>Konu (isteğe bağlı)</strong> girin. Konu yeni bir ileti dizisi başlatmaz: ajan kanalda yanıt verir."
+      },
+      {
+        "term": "Web Search ve Web Fetch",
+        "meaning": "Bir <strong>Arama sorgusu</strong> ile web'de arama yapın veya bir <strong>URL</strong>'deki tek bir sayfayı okuyun. Bir ajan işe karışmaz."
+      },
+      {
+        "term": "State Get, State Put ve Change Detect",
+        "meaning": "Bir değeri çalıştırmalar arasında bir <strong>Durum anahtarı</strong> altında saklayın. State Get okur, State Put kaydeder, Change Detect ise bir <strong>Karşılaştırılacak değer</strong>i geçen sefer kaydedilenle karşılaştırır."
+      },
+      {
+        "term": "Message Send",
+        "meaning": "Bir ajan çalıştırmadan sabit bir ileti gönderir. Henüz kendi alanları yok: <strong>Gelişmiş JSON</strong> altına <code>body</code> ve <code>channelId</code> ekleyin. Kanalın kimliği, adresinin son kısmıdır."
+      },
+      {
+        "term": "Transform",
+        "meaning": "Bir JMESPath ifadesiyle önceki bir adımın çıktısını yeniden biçimlendirir. Önce bir test çalıştırın; panel önceki her çıktıyı gösterir, böylece içinden alan seçebilirsiniz."
+      },
+      {
+        "term": "Sınıflandırıcı",
+        "meaning": "Bir modele tek bir soru sorar ve çalıştırmayı yanıta göre bir yola yönlendirir. Bkz. <classify>Bir soru sorun ve dallandırın</classify>."
+      }
+    ],
+    "after": [
+      "Bir sonucu bir adımdan diğerine aktarmak için <strong>Önceki adımın çıktısını kullan</strong> seçeneğini kullanın ya da bir alana <code>steps.STEP.output.result</code> gibi bir belirteci çift süslü parantez içinde yapıştırın. Çalıştırma yürütüldüğünde Nessie bunu doldurur.",
+      "İçe aktarılan iş akışları ayrıca bir <strong>Ortam başlat</strong> adımı da içerebilir."
+    ]
+  },
+  "classify": {
+    "title": "Bir soru sorun ve dallandırın",
+    "steps": [
+      "Bir <strong>Sınıflandırıcı</strong> adımı ekleyin ve yanıt türünü seçin: <strong>Bir seçenek seç</strong>, <strong>Evet veya hayır</strong> ya da <strong>Puan</strong>.",
+      "<strong>Soru</strong>yu yazın. Ona çalıştırmanın girdisini ve önceki her adımın çıktısını vermek için <strong>Ne okur (isteğe bağlı)</strong> alanını boş bırakın.",
+      "<strong>Bir seçenek seç</strong> için iki ila 16 sonuç adlandırın ve her birinin ne zaman seçileceğini yazın. Şüpheli yanıtları <strong>Emin değilim</strong> seçeneğine göndermek için <strong>En düşük güven (%)</strong> ayarlayın. 0 olduğunda en iyi tahmin her zaman alınır.",
+      "<strong>Evet veya hayır</strong> için <strong>Evet olma oranı (%)</strong> ayarlayın ve yardımcı olacaksa neyin evet, neyin hayır sayılacağını yazın.",
+      "<strong>Puan</strong> için en düşük seviyeden başlayarak iki ila on seviyeden oluşan bir <strong>Ölçek</strong> tanımlayın, ardından 0 ila 100 aralığını en fazla sekiz <strong>Aralık</strong>a bölün.",
+      "Her sonuç için <strong>Kendi yolunda devam et</strong> veya <strong>Burada dur</strong> seçin. En az biri devam etmelidir.",
+      "Her sonucun kendi <strong>+</strong> düğmesiyle, her sonuçtan sonra adımlar ekleyin."
+    ],
+    "after": [
+      "Yalnızca seçilen yoldaki adımlar çalışır. Diğerleri <strong>Atlandı</strong> olarak işaretlenir ve çalıştırma devam eder."
+    ]
+  },
+  "test": {
+    "title": "Bir iş akışını test edin",
+    "steps": [
+      "Tasarımcıda <strong>Test çalıştırması</strong> seçeneğini seçin. Nessie iş akışını kaydeder, henüz kurulmadıysa kurar ve bir çalıştırma başlatır.",
+      "Tuvaldeki adımları izleyin. <strong>Son test çalıştırması</strong>nı, sonucu, hatayı ve çıktıyı görmek için bir adım seçin."
+    ],
+    "after": [
+      "Test çalıştırması gerçek bir çalıştırmadır. İletiler gönderilir, ajanlar çalışır ve kaydedilen değerler değişir. Bu önemliyse onu bir test kanalına yöneltin."
+    ]
+  },
+  "install": {
+    "title": "Kurun ve çalıştırın",
+    "text": [
+      "Kaydedilmiş bir iş akışı kendi başına hiçbir şey yapmaz. Kurulum, çalışabilen ve tetikleyicilerin bağlandığı kopyadır."
+    ],
+    "steps": [
+      "Listede iş akışını açın. Bir kurulumu olana kadar <strong>Taslak</strong> olarak görünür.",
+      "<strong>Install</strong>’ı seçin.",
+      "Kurulumda <strong>Çalıştırmayı başlat</strong> seçeneğini seçin.",
+      "<strong>Çalıştırmalar</strong> altında bir çalıştırmayı açarak <strong>Çalıştırma girdisi</strong>ni, <strong>Çalıştırma çıktısı</strong>nı ve her adımın ne yaptığını görün."
+    ],
+    "after": [
+      "Bir kurulum <strong>Aktif</strong>, <strong>Duraklatıldı</strong> veya <strong>Devre dışı</strong> olabilir. Aktif değilse çalıştırmaları ve tetikleyicileri başlamaz."
+    ]
+  },
+  "triggers": {
+    "title": "Otomatik başlatın",
+    "steps": [
+      "Kurulumu açın ve <strong>Tetikleyiciler</strong> altında <strong>Tetikleyici ekle</strong> seçeneğini seçin.",
+      "Bir zamanlama, aralık, webhook, olay veya elle tetikleyici seçin ve doldurun.",
+      "<strong>Tetikleyici oluştur</strong> seçeneğini seçin. Artık kurulumda görünür; geçmişini görmek için açın."
+    ],
+    "after": [
+      "Her türün ayarları <automations>Tetikleyiciler ve otomasyonlar</automations> bölümündedir."
+    ]
+  },
+  "failed": {
+    "title": "Başarısız veya engellenmiş bir çalıştırmayı düzeltin",
+    "steps": [
+      "İş akışı listesinde <strong>Ne başarısız oldu?</strong> seçeneğini seçin ya da çalıştırmayı kurulumundan açın.",
+      "Çalıştırmadaki ve başarısız olan adımdaki hatayı okuyun. <strong>Girdi</strong> ve <strong>Çıktı</strong>, adımın neyi aldığını ve neyi döndürdüğünü gösterir.",
+      "Nedeni düzeltin, ardından <strong>Yeniden dene</strong> seçeneğini seçin. Nessie yeni bir çalıştırma başlatır ve bunun hangi çalıştırmanın yeniden denemesi olduğunu gösterir."
+    ],
+    "items": [
+      "<strong>İptal et</strong> bekleyen veya çalışan bir çalıştırmayı durdurur. Henüz başlamamış adımlar başlamaz.",
+      "<strong>Engelle</strong> hâlâ bekleyen bir adımı tutar. Çalıştırma o adıma gelince bekler.",
+      "<strong>Engeli kaldır</strong> engellenmiş bir adımın çalışmasına izin verir.",
+      "<strong>Atla</strong> bekleyen veya engellenmiş bir adımı geçer."
+    ],
+    "after": [
+      "Bu denetimler kuruluş sahipleri ve yöneticileri içindir. <strong>Bu iş akışı bir hizmet olarak çalışır. Bu ajan adımını çalıştırmak için bir kişinin iş akışını başlatması gerekir.</strong> yazısıyla başarısız olan bir çalıştırma otomatik başlatılmıştır: onu kendi izinlerinizle çalıştırmak için <strong>Çalıştırmayı başlat</strong> seçeneğini seçin."
+    ]
+  },
+  "transfer": {
+    "title": "Dışa aktarın, içe aktarın ve silin",
+    "steps": [
+      "Bir kopyasını tutmak veya bir iş akışını taşımak için onu açın ve <strong>Dışa aktar</strong> seçeneğini seçin. <code>.workflow.json</code> dosyası alırsınız.",
+      "Bir iş akışını getirmek için iş akışı listesinde arama alanının yanındaki <strong>İçe aktar</strong> seçeneğini seçin ve dosyayı seçin. Taslak olarak gelir.",
+      "Bir taslağı kaldırmak için onu açın ve <strong>Sil</strong> seçeneğini seçin. Kurulmuş bir iş akışı silinemez."
+    ]
+  },
+  "words": {
+    "title": "Sözcüklerin anlamı",
+    "terms": [
+      {
+        "term": "Taslak",
+        "meaning": "Kaydedilmiş; henüz kurulumu yok."
+      },
+      {
+        "term": "Aktif",
+        "meaning": "Kurulmuş ve çalışmaya hazır. Liste, kurulumlardan kaçının aktif olduğunu da gösterebilir."
+      },
+      {
+        "term": "Çalıştırma durumu",
+        "meaning": "<strong>Bekliyor</strong>, <strong>Çalışıyor</strong>, <strong>Tamamlandı</strong>, <strong>Başarısız</strong> veya <strong>İptal edildi</strong>."
+      },
+      {
+        "term": "Adım durumu",
+        "meaning": "Aynısı, ancak İptal edildi olmadan; ayrıca birini bekleyen <strong>Engellendi</strong> ve çalışmamış <strong>Atlandı</strong>."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bilmeniz iyi olur",
+    "items": [
+      "İş akışları, seçtiğiniz ekibe aittir.",
+      "Bir kişinin başlattığı çalıştırmadaki ajan adımları o kişinin izinlerini kullanır.",
+      "Tek tek, çok sayıda kayıttan oluşan bir liste üzerinde iş yapmak için <taskSets>toplu işleri</taskSets> kullanın."
+    ]
+  }
+}

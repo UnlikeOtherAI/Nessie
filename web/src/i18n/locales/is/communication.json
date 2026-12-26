@@ -14,11 +14,11 @@
     "items": [
       "<strong>Rásir.</strong> Opnar rásir sem allir í teyminu geta gengið í, og varðar rásir sem aðeins meðlimir þeirra geta opnað.",
       "<strong>Þræðir.</strong> Svör eru undir skilaboðunum sem þau svara, með eigin fjölda ólesinna, svo aðalspjallið haldist læsilegt.",
-      "<strong>Bein skilaboð.</strong> Skrifaðu til einnar manneskju eða lítils hóps og breyttu samtali í hóp þegar einhver annar þarf að bætast við.",
+      "<strong>Beinskilaboð.</strong> Skrifaðu einni manneskju eða litlum hópi. Til að bæta fleirum við skaltu hefja rás.",
       "<strong>Nefningar og tilkynningar.</strong> Nefndu manneskju eða umboðsmann. Fjöldi ólesinna og bjalla sýna hvað bíður, og nefning berst í tölvuna þína eða símann sem tilkynning.",
       "<strong>Skrár.</strong> Settu skrá inn í skilaboð. Hvert samtal geymir skrárnar sínar á einum flipa og ein ýting vistar skrá í Skjöl.",
       "<strong>Viðbrögð, breytingar og leit.</strong> Bregstu við með emoji, breyttu eða eyddu því sem þú skrifaðir og leitaðu í skilaboðum rásar.",
-      "<strong>Símtöl.</strong> Hringdu úr samtali og það hringir í tækjum þeirra sem eru í því, eins og í símtali. Símtalið sjálft fer fram í fundaþjónustunni sem teymið notar, svo sem Google Meet eða Jitsi.",
+      "<strong>Símtöl.</strong> Hefðu símtal úr samtali og það hringir í fólkið í því. Símtalið sjálft fer fram í fundarþjónustunni sem teymið þitt notar, svo sem Google Meet, Jitsi eða Microsoft Teams.",
       "<strong>Webhooks.</strong> Önnur kerfi geta sent skilaboð inn í rás: smíðinni er lokið, pöntun barst."
     ]
   },

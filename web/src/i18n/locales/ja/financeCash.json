@@ -1,0 +1,219 @@
+{
+  "purpose": {
+    "title": "お金を記録し、領収書を保管する",
+    "text": [
+      "現金出納帳には、チームの口座、そこへ出入りしたお金の記録、そして各費用の裏付けとなる領収書が保管されます。銀行と照らし合わせられる残高が表示されます。"
+    ]
+  },
+  "where": {
+    "title": "場所",
+    "text": [
+      "<strong>財務</strong>を開き、<strong>入金と出金</strong>の下で次を選びます。"
+    ],
+    "items": [
+      "口座と残高は<strong>アカウント</strong>にあります。",
+      "入金、出金、口座間の移動は<strong>取引</strong>にあります。そのボタンの<strong>取引テンプレート</strong>と<strong>定期取引</strong>を押すと、それぞれの一覧が開きます。",
+      "領収書は<strong>領収書</strong>にあります。",
+      "ご自身の領収書を提出するには、<strong>自分の給与と経費</strong>を使います。"
+    ]
+  },
+  "before": {
+    "title": "始める前に",
+    "text": [
+      "財務の利用規約に同意し、現金出納帳の役割を持っている必要があります。<finance>財務</finance>をご覧ください。閲覧者は見られるだけです。経理担当は記録と編集ができます。",
+      "チームに事業が複数ある場合、現金出納帳には既定の事業が表示されます。"
+    ]
+  },
+  "accounts": {
+    "title": "口座を追加して管理する",
+    "steps": [
+      "<strong>財務</strong> › <strong>アカウント</strong>を開き、<strong>口座を追加</strong>を選びます。",
+      "<strong>名前</strong>、<strong>通貨</strong>、<strong>日付</strong>、<strong>開始残高</strong>を入力します。通貨は後から変更できません。",
+      "<strong>口座を追加</strong>を選びます。口座が残高とともに表示されます。",
+      "口座を開くと、<strong>ステータス</strong>、<strong>開始残高</strong>、<strong>残高</strong>、取引が表示されます。過去のある日の残高を見るには、フィルターで<strong>期日</strong>を設定して適用します。表示は<strong>選択した日付時点の残高</strong>になります。",
+      "<strong>口座を管理</strong>を選ぶと、<strong>口座の名前を変更</strong>、<strong>口座をアーカイブ</strong>、<strong>口座を再有効化</strong>ができます。アーカイブする前に、その口座の今後の予定を終了してください。"
+    ],
+    "after": [
+      "アーカイブされた口座は、履歴と残高が残ります。その口座に再び記録するには、再有効化します。"
+    ]
+  },
+  "record": {
+    "title": "口座への入金、出金、口座間の移動を記録する",
+    "text": [
+      "取引は、すでに動いたお金を記録するものです。"
+    ],
+    "steps": [
+      "<strong>財務</strong> › <strong>取引</strong>を開き、<strong>取引を記録</strong>を選びます。口座から始めることもできます。",
+      "<strong>口座</strong>を選び、<strong>日付</strong>、<strong>説明</strong>、<strong>金額</strong>を入力します。入金はプラスの金額、出金はマイナスの金額にします。",
+      "必要に応じて、<strong>仕入先</strong>または<strong>経費の領収書</strong>を選びます。",
+      "<strong>取引を記録</strong>を選びます。財務はチームの現金出納帳に保存されたことを確認します。"
+    ],
+    "after": [
+      "ご自身の口座の間で動かしたお金は、<strong>振替を記録</strong>を選びます。<strong>口座</strong>と<strong>振替先口座</strong>を選び、<strong>日付</strong>、<strong>説明</strong>、<strong>金額</strong>を入力します。通貨が異なる場合は、<strong>受取金額</strong>も入力します。任意の<strong>振替手数料</strong>は、費用として別に記録されます。振替では動きだけを記録します。実際の送金は銀行で行ってください。"
+    ]
+  },
+  "reverse": {
+    "title": "取引を訂正する",
+    "steps": [
+      "<strong>取引</strong>または口座から、記録を開きます。",
+      "<strong>取引を逆仕訳</strong>または<strong>振替を逆仕訳</strong>を選びます。",
+      "<strong>日付</strong>と<strong>取消の理由</strong>を入力して確定します。財務は反対の記録を追加し、元の記録は残します。"
+    ],
+    "after": [
+      "振替を逆仕訳すると、両方の口座と記録された手数料が相殺されます。",
+      "先に銀行明細との照合を解除してください。振替の場合は、両方の口座を確認します。締められた期間では、先に明細書を再開します。記録が領収書から作られたものであれば、代わりに領収書を開いて無効にします。"
+    ]
+  },
+  "categories": {
+    "title": "取引にカテゴリとタグを付ける",
+    "text": [
+      "カテゴリは、お金が何のためのものだったかを示します。タグは、ご自身で付ける任意のラベルです。"
+    ],
+    "steps": [
+      "<strong>管理</strong> › <strong>財務設定</strong> › <strong>カテゴリとタグ</strong>を開きます。<strong>カテゴリを追加</strong>を選び、<strong>名前</strong>と<strong>種類</strong>（<strong>費用</strong>、<strong>収益</strong>、<strong>振替手数料</strong>）を入力するか、<strong>タグを追加</strong>を選びます。",
+      "取引を開き、<strong>カテゴリとタグ</strong>の下で<strong>カテゴリとタグを編集</strong>を選びます。",
+      "カテゴリを選び、必要なタグを追加します。金額をカテゴリごとに分けるには、<strong>分割を追加</strong>を選びます。各部分は同じ符号で、取引の通貨の金額に合計が一致する必要があります。",
+      "<strong>分類を保存</strong>を選びます。<strong>分類の履歴</strong>には、以前の値と、名前が分かる場合は変更した人が表示されます。"
+    ],
+    "after": [
+      "ご自身の口座の間の振替には、タグを付けられますが、カテゴリは付けられません。",
+      "設定では、カテゴリやタグの<strong>名前を変更</strong>、<strong>アーカイブ</strong>、<strong>復元</strong>ができます。アーカイブされたものは、過去の取引には残りますが、再び割り当てることはできません。名前を選ぶと、一致する取引が表示されます。"
+    ]
+  },
+  "templates": {
+    "title": "テンプレートを使って取引を再利用する",
+    "steps": [
+      "<strong>財務</strong> › <strong>取引</strong>を開き、<strong>取引テンプレート</strong>、次に<strong>新規テンプレート</strong>を選びます。",
+      "<strong>取引の種類</strong>を選びます。<strong>収益</strong>、<strong>費用</strong>、<strong>振替</strong>のいずれかです。<strong>名前</strong>、<strong>口座</strong>、再利用したい既定値を入力します。振替には<strong>振替先口座</strong>もあります。",
+      "保存します。テンプレートが一覧に表示されます。",
+      "テンプレートを開き、<strong>テンプレートを使用</strong>を選びます。その値が入った新しい記録が開きます。日付と金額を確認してから、記録します。"
+    ],
+    "after": [
+      "テンプレートを開き、<strong>テンプレートを編集</strong>で変更するか、<strong>テンプレートをアーカイブ</strong>で一覧から外せます。すでに記録された取引は残ります。"
+    ]
+  },
+  "schedules": {
+    "title": "繰り返す記録を予定する",
+    "text": [
+      "予定は、記録の期日を知らせるものです。確定するまで、何も記録されません。"
+    ],
+    "steps": [
+      "<strong>財務</strong> › <strong>取引</strong>を開き、<strong>定期取引</strong>、次に<strong>新規スケジュール</strong>を選びます。",
+      "<strong>予定取引の種類</strong>（<strong>記録</strong>または<strong>振替</strong>）、<strong>口座</strong>、<strong>説明</strong>、<strong>金額</strong>を選びます。記録の場合、マイナスの金額は出金です。",
+      "最初の<strong>日付</strong>、<strong>頻度</strong>（<strong>日</strong>、<strong>週</strong>、<strong>月</strong>、<strong>年</strong>）、<strong>繰り返し間隔</strong>を設定します。",
+      "<strong>終了</strong>の下で、<strong>終了日なし</strong>、<strong>終了日を指定</strong>、<strong>回数を指定して終了</strong>のいずれかを選びます。",
+      "<strong>今後の発生日</strong>を確認して保存します。",
+      "記録の期日が来たら、予定を開いて<strong>記録を追加</strong>を選び、説明と金額を確認します。<strong>取引をスキップ</strong>を選ぶこともできます。"
+    ],
+    "after": [
+      "毎月と毎年の予定では、<strong>その日がない場合</strong>で<strong>月末日を使う</strong>か<strong>その月をスキップ</strong>を選べます。<strong>タイムゾーン</strong>は UTC から始まります。Europe/London など、ご自身のものを入力してください。",
+      "<strong>予定を編集</strong>で今後の日付を変更したり、<strong>予定を一時停止</strong>、<strong>予定を再開</strong>、<strong>予定をキャンセル</strong>を選んだりできます。再開するときは、<strong>見逃した日付を確認用に残す</strong>または<strong>それより前の日付をスキップ</strong>を選びます。<strong>発生履歴</strong>には、各日付に何が起きたかが表示されます。"
+    ]
+  },
+  "receipts": {
+    "title": "領収書を保管し、経費を記録する",
+    "steps": [
+      "<strong>財務</strong> › <strong>領収書</strong>を開き、<strong>領収書を追加</strong>を選びます。",
+      "<strong>ファイルを選択</strong>で<strong>元のファイル</strong>を添付します。XML、PDF、JPEG、PNG に対応し、最大10 MiBです。スマートフォンでは、<strong>領収書の写真を撮る</strong>を使えます。日付と合計が読めることを確認してください。",
+      "必要に応じて<strong>領収書の詳細を読み取る</strong>を選ぶと、店名、日付、通貨、合計、印字された付加価値税が入力されます。チームのモデルを使い、料金が発生することがあります。XML では使えません。各値を確認してください。",
+      "領収書に書かれている<strong>説明</strong>、<strong>日付</strong>、<strong>通貨</strong>、<strong>金額</strong>を入力し、必要に応じて<strong>保存済みの仕入先</strong>とそのほかの詳細を入れて保存します。そのファイルがすでに保管されている場合は、<strong>保管済みの領収書を開く</strong>を選びます。",
+      "保存した領収書を開き、<strong>経費を記録</strong>を選びます。領収書の通貨の<strong>口座</strong>と<strong>支払日</strong>を選択します。経費が記録され、領収書は<strong>記録済み</strong>に移ります。"
+    ],
+    "after": [
+      "<strong>記録待ち</strong>、<strong>記録済み</strong>、<strong>無効化済み</strong>、<strong>すべての記録</strong>のタブで一覧を絞り込みます。元のファイルを選ぶと、表示またはダウンロードできます。<strong>領収書を編集</strong>は、まだ記録されていない領収書を変更します。",
+      "領収書を取り消すには、銀行の照合を解除し、領収書を開いて<strong>領収書を無効化</strong>を選びます。<strong>理由</strong>を入力します。経費がすでに記録されていた場合は、<strong>訂正日</strong>も入力します。元の領収書は<strong>領収書履歴</strong>に残ります。無効化には、別の権限が必要です。",
+      "仕入先の請求書に添付された領収書は、その請求書から扱います。<financeSuppliers>仕入先と請求書</financeSuppliers>をご覧ください。"
+    ]
+  },
+  "lines": {
+    "title": "領収書を明細ごとに分ける",
+    "steps": [
+      "まだ記録されていない領収書を開き、<strong>明細</strong>に進みます。",
+      "<strong>領収書の明細を追加</strong>または<strong>明細を編集</strong>を選びます。",
+      "各明細について、数量と単価を入力します。領収書の<strong>価格</strong>が<strong>税抜き</strong>か<strong>税込み</strong>かを選び、<strong>税の扱い</strong>と<strong>税率（%）</strong>を設定します。",
+      "保存します。経費を記録または紐付ける前に、明細の合計が領収書の金額と一致している必要があります。"
+    ]
+  },
+  "suggest": {
+    "title": "経費のカテゴリを選ぶ",
+    "steps": [
+      "領収書の<strong>経費カテゴリ</strong>に進みます。",
+      "<strong>カテゴリを提案</strong>を選ぶと、チームのモデルに提案を求めます。元のファイルと照らし合わせて確認してから、提案を承認します。または<strong>カテゴリを選ぶ</strong>を選び、<strong>カテゴリを保存</strong>を選びます。"
+    ],
+    "after": [
+      "経費を記録または紐付けるときに、そのカテゴリが適用されます。先に<strong>管理</strong> › <strong>財務設定</strong> › <strong>カテゴリとタグ</strong>でカテゴリを追加してください。ファイルを読めない場合や利用できるモデルがない場合は、ご自身でカテゴリを選んでください。"
+    ]
+  },
+  "matching": {
+    "title": "記録済みの経費に領収書を紐付ける",
+    "steps": [
+      "記録されていない領収書を開き、<strong>既存の経費を検索</strong>を選びます。または<strong>取引</strong>で支出の経費を開き、<strong>領収書を検索</strong>を選びます。",
+      "一致する記録を選び、<strong>領収書を紐付ける</strong>を選びます。金額と通貨が一致している必要があります。両方に仕入先が記載されている場合は、同じ仕入先でなければなりません。"
+    ],
+    "after": [
+      "領収書の明細の合計が一致していること、そして現金の期間が開いていることが必要です。紐付けによって残高や銀行の照合は変わらず、元のファイルも領収書に残ります。",
+      "取り消すには、領収書を開き、<strong>領収書の紐付けを解除</strong>を選んで<strong>理由</strong>を入力します。締められた期間の場合は、先に<strong>銀行照合</strong>で明細書を再開してください。"
+    ]
+  },
+  "employee": {
+    "title": "ご自身の領収書を提出する",
+    "text": [
+      "<strong>自分の給与と経費</strong>にアクセスできる人は、誰でも経理に領収書を送れます。"
+    ],
+    "steps": [
+      "<strong>財務</strong> › <strong>自分の給与と経費</strong>を開き、<strong>領収書</strong>で<strong>領収書を追加</strong>を選びます。",
+      "ファイルを添付し、詳細を入力します。<strong>支払ったのは誰ですか？</strong>の下で<strong>自分で支払った</strong>または<strong>会社（カードまたは口座）</strong>を選びます。",
+      "<strong>経理に送る</strong>を選びます。領収書には<strong>経理に送信済み</strong>と表示され、その後<strong>承認済み</strong>または<strong>差し戻し</strong>になります。",
+      "差し戻された場合は、内容を直して、もう一度<strong>経理に送る</strong>を選びます。<strong>過去の提出内容</strong>には、以前の詳細と理由が表示されます。元のファイルは添付されたままです。"
+    ],
+    "after": [
+      "領収書が保存されたことを財務で確認できない場合は、もう一度送る前に<strong>確認</strong>を選んでください。",
+      "経理担当は<strong>財務</strong> › <strong>領収書</strong> › <strong>確認する領収書</strong>を開き、<strong>領収書を承認</strong>または<strong>修正のため差し戻す</strong>を選んで、<strong>何を修正する必要がありますか？</strong>を入力します。承認された領収書は<strong>領収書</strong>に表示されます。<strong>領収書を開く</strong>で開けます。",
+      "給与明細については、<financePayroll>給与</financePayroll>をご覧ください。"
+    ]
+  },
+  "lookup": {
+    "title": "確認されなかった保存が完了したかを確認する",
+    "steps": [
+      "<strong>財務</strong> › <strong>月次締め</strong>を開き、<strong>財務処理を検索</strong>を選びます。",
+      "<strong>処理キー</strong>を入力するか、確認されていない保存の処理キーの一覧から1つ選びます。",
+      "<strong>レコードを検索</strong>を選びます。財務は記録された日時を表示し、<strong>レコードを開く</strong>が表示されます。処理を利用できない場合は、その旨が表示されます。"
+    ],
+    "after": [
+      "このボタンは、チームの処理の復旧権限がある場合にだけ表示されます。レコードを表示する権限も必要です。"
+    ]
+  },
+  "words": {
+    "title": "表示される状態の意味",
+    "terms": [
+      {
+        "term": "照合済み",
+        "meaning": "その記録は、銀行明細の1行と結びついています。"
+      },
+      {
+        "term": "未照合",
+        "meaning": "その記録は、まだ銀行明細の行と結びついていません。"
+      },
+      {
+        "term": "記録待ち",
+        "meaning": "保管されていますが、経費が記録も紐付けもされていない領収書です。"
+      },
+      {
+        "term": "無効化済み",
+        "meaning": "取り消された領収書です。記録としては残ります。"
+      },
+      {
+        "term": "期限",
+        "meaning": "記録するかスキップするかの判断を待っている予定の記録です。"
+      }
+    ]
+  },
+  "good": {
+    "title": "知っておくと役立つこと",
+    "items": [
+      "管理者は、領収書の追加と編集、経費の記録、領収書の無効化について、それぞれ別々にアクセスを与えられます。",
+      "プログラムやエージェントが現金出納帳の変更を求めた場合は、人が承認します。<financeAgents>Xero、エージェント、承認</financeAgents>をご覧ください。",
+      "帳簿を銀行と照らし合わせるには、<financeBank>銀行と照合</financeBank>をご覧ください。"
+    ]
+  }
+}

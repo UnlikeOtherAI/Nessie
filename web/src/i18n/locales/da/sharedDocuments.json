@@ -27,7 +27,7 @@
       "items": [
         "<strong>Spørg, og den finder dokumentet.</strong> En agent søger i de dokumenter, den må læse, og svarer ud fra dem.",
         "<strong>Se den skrive.</strong> Når en agent skriver en rapport, ser du teksten komme, mens den skriver. Stop den på et hvilket som helst tidspunkt, og intet gemmes.",
-        "<strong>En assistent ved siden af hvert dokument.</strong> Tryk på <strong>Assistent</strong> på et hvilket som helst åbent dokument, og bed om en ændring; agenten redigerer den side, du kigger på.",
+        "<strong>En assistent ved siden af hvert dokument.</strong> Tryk på <strong>Sideassistent</strong> på et åbent dokument, og bed om en ændring; agenten redigerer den side, du kigger på.",
         "<strong>Levende spreadsheets.</strong> En agent udfylder eller rydder op i et spreadsheet, mens du ser cellerne ændre sig, og alle ser, hvem der er i det."
       ]
     },
@@ -61,7 +61,7 @@
         "Træk et par filer ind i den: en prisliste, en kontrakt, sidste måneds noter.",
         "I en samtale beder du din personlige assistent om at læse dem og skrive et resumé på én side i den samme mappe. Se den skrive.",
         "Åbn resuméet, tryk på <strong>Redigér</strong>, og ændr en linje. Åbn derefter <strong>Versionshistorik</strong> for at se begge versioner.",
-        "Højreklik på resuméet, vælg <strong>Deling…</strong>, og del det med en kollega."
+        "Højreklik på resuméet, vælg <strong>Del</strong>, og del det med en kollega."
       ],
       "after": [
         "Hvert trin forklares i guiderne: <documents>Dokumenter</documents>, <spreadsheets>Spreadsheets</spreadsheets> og <folderSync>Synkronisér dokumenter til din computer</folderSync>."

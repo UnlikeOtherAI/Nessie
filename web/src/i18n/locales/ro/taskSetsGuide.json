@@ -1,0 +1,233 @@
+{
+  "purpose": {
+    "title": "La ce servesc sarcinile în lot",
+    "text": [
+      "O sarcină în lot parcurge o listă un element pe rând: cercetează fiecare companie dintr-un tabel de calcul sau rezumă fiecare înregistrare dintr-un fișier. Un model face aceeași muncă pentru fiecare element, iar Nessie păstrează fiecare rezultat.",
+      "Meniul numește funcția <strong>Sarcini în lot</strong>. Paginile ei numesc fiecare sarcină un set de sarcini. Sunt același lucru."
+    ]
+  },
+  "where": {
+    "title": "Unde le găsiți",
+    "items": [
+      "<strong>Admin</strong> → <strong>Automatizări</strong> → <strong>Sarcini în lot</strong> → <strong>Set nou de sarcini</strong>.",
+      "În Documente, deschideți un fișier CSV, TSV, SQLite, JSON sau JSON Lines, apoi <strong>Mai multe acțiuni pentru fișier</strong> → <strong>Procesați cu sarcina în lot</strong>. Pe un registru Excel încărcat, alegeți <strong>Procesați rândurile</strong>.",
+      "Deschideți un set de sarcini din listă ca să vedeți progresul și elementele lui.",
+      "Aplicațiile de telefon și tabletă au Sarcini în lot și ele sub Automatizări."
+    ]
+  },
+  "before": {
+    "title": "Înainte de a începe",
+    "items": [
+      "Aveți nevoie de un model care să facă lucrul: unul dintre modelele organizației dvs., unul din propriul plan de modele sau un model local pe un calculator conectat la Nessie. Vedeți <models>Modele locale</models>.",
+      "Pentru un fișier ca intrare, încărcați-l mai întâi în <documents>Documente</documents>.",
+      "Un set de sarcini este al dvs. Aparține echipei selectate, iar doar dvs. îl puteți vedea și rula."
+    ]
+  },
+  "create": {
+    "title": "Creați un set de sarcini",
+    "steps": [
+      "Alegeți <strong>Set nou de sarcini</strong>.",
+      "Dați-i un <strong>Nume</strong> și un <strong>Obiectiv</strong>.",
+      "Sub <strong>Instrucțiuni comune</strong>, spuneți ce trebuie făcut cu fiecare element, cum trebuie să arate rezultatul și cum se consemnează că nu s-a găsit nimic.",
+      "Alegeți procesorul, intrarea, ieșirea și, dacă doriți, un agent care să preia după aceea.",
+      "Alegeți <strong>Creează setul de sarcini</strong>. Se salvează ca <strong>Ciornă</strong>; nimic nu rulează până nu îl porniți."
+    ],
+    "after": [
+      "Cât timp un set de sarcini nu este terminat, deschideți <strong>Editează setul de sarcini</strong> pe pagina lui ca să-l schimbați. Modificările se salvează pe măsură ce le faceți. Nu puteți edita cât timp un element rulează, iar fișierul de intrare este fixat odată ce setul are elemente."
+    ]
+  },
+  "processor": {
+    "title": "Alegeți cine procesează fiecare element",
+    "terms": [
+      {
+        "term": "Model procesor",
+        "meaning": "Modelul care lucrează prin elemente. Un model local nu trece niciodată pe un model din cloud."
+      },
+      {
+        "term": "Instrumentele de cercetare",
+        "meaning": "<strong>Fără cercetare pe web</strong> sau <strong>Căutarea configurată a procesorului</strong>. Un model local are nevoie de căutarea Ollama configurată pe calculatorul lui; fără ea, sarcina se oprește și spune asta."
+      },
+      {
+        "term": "Cereri paralele între seturile de sarcini",
+        "meaning": "Fiecare set de sarcini rulează un element pe rând. Aceasta limitează câte seturi de sarcini folosesc același procesor în același timp. Implicit este 1."
+      },
+      {
+        "term": "Încercări maxime pe element",
+        "meaning": "De câte ori este încercat un element care eșuează înainte ca setul să se oprească. Implicit este 3, iar maximul este 10."
+      }
+    ]
+  },
+  "input": {
+    "title": "Alegeți intrarea",
+    "text": [
+      "Alegeți un fișier sub <strong>Fișier de intrare</strong> sau lăsați-l gol și adăugați singuri elemente. Setul folosește versiunea pe care ați ales-o, chiar dacă fișierul este editat mai târziu."
+    ],
+    "terms": [
+      {
+        "term": "Format fișier",
+        "meaning": "CSV, TSV, XLSX, SQLite, JSON sau JSON Lines. Nessie completează asta din fișier; schimbați-l dacă a ghicit greșit."
+      },
+      {
+        "term": "Foaie de calcul, Tabel și Cale către înregistrări",
+        "meaning": "Unde sunt înregistrările: <strong>Foaia de calcul</strong> dintr-un registru, <strong>Tabelul</strong> din SQLite (obligatoriu) sau <strong>Calea către înregistrări</strong> din JSON. Lăsați calea către înregistrări goală dacă fișierul este o listă de la nivelul de sus."
+      },
+      {
+        "term": "Rândul antetului, Primul rând și Ultimul rând",
+        "meaning": "Rândul cu numele câmpurilor, de obicei 1, și intervalul de procesat. Lăsați primul și ultimul rând goale ca să procesați totul."
+      },
+      {
+        "term": "Câmp cheie",
+        "meaning": "Opțional. Un câmp care identifică fiecare înregistrare, precum company_id."
+      },
+      {
+        "term": "Câmpuri de intrare",
+        "meaning": "Ce câmpuri primește fiecare element, câte unul pe linie, ca <code>nume = câmpul sursă sau numărul coloanei</code>. Lăsați gol ca să includeți toate."
+      }
+    ]
+  },
+  "manual": {
+    "title": "Adăugați singuri elemente",
+    "steps": [
+      "Creați setul de sarcini fără fișier de intrare.",
+      "Pe pagina lui, alegeți <strong>Adaugă element</strong> cât timp este încă ciornă.",
+      "Scrieți <strong>Instrucțiunile elementului</strong>. Setați <strong>Tipul intrării</strong> la Text sau JSON și completați <strong>Datele de intrare</strong> dacă elementul are nevoie de ele.",
+      "Dacă elementul se bazează pe cele anterioare, alegeți-le sub <strong>Adaugă o condiție prealabilă</strong>. Rezultatele lor sunt transmise acestui element.",
+      "Alegeți <strong>Adaugă element</strong>. Elementele rulează în ordinea afișată."
+    ]
+  },
+  "output": {
+    "title": "Alegeți unde ajung rezultatele",
+    "text": [
+      "Fiecare rezultat este păstrat în setul de sarcini. <strong>Salvează rezultatele ca</strong> decide dacă Nessie scrie și un fișier."
+    ],
+    "terms": [
+      {
+        "term": "Rezultate în acest set de sarcini",
+        "meaning": "Niciun fișier. Deschideți fiecare element ca să citiți rezultatul."
+      },
+      {
+        "term": "Fișiere în Documente",
+        "meaning": "Un fișier <strong>Text</strong> sau <strong>JSON Lines</strong> în <strong>Dosarul de ieșire</strong> pe care îl alegeți."
+      },
+      {
+        "term": "Un tabel de calcul Excel nou",
+        "meaning": "Un registru nou în dosarul de ieșire. Sub <strong>Coloanele rezultatului</strong>, scrieți câte o coloană pe linie ca <code>numele coloanei = câmpul rezultatului</code>; modelul trebuie să returneze acele câmpuri."
+      },
+      {
+        "term": "Păstrează coloanele originale",
+        "meaning": "Copiază fiecare rând al intrării Excel în registrul nou și adaugă o coloană Stare cercetare și coloanele dvs. de rezultat. Are nevoie de o foaie de calcul și de un rând de antet. Celelalte foi, formatarea și formulele nu sunt copiate, iar fișierul dvs. nu este modificat."
+      }
+    ]
+  },
+  "receiver": {
+    "title": "Predați rezultatele unui agent",
+    "steps": [
+      "Sub <strong>Destinatar (opțional)</strong>, alegeți un <strong>Agent destinatar</strong>.",
+      "Alegeți <strong>Conversația destinatarului</strong> unde trebuie să continue.",
+      "Scrieți <strong>Instrucțiunile destinatarului</strong>. Când setul se termină, agentul primește rezultatele împreună cu acestea."
+    ],
+    "after": [
+      "Pagina setului arată livrarea ca <strong>Netrimis</strong>, <strong>În așteptare</strong>, <strong>Livrat</strong> sau <strong>Blocat</strong>. Dacă este blocată, verificați conversația și alegeți <strong>Reîncearcă livrarea</strong>. Elementele terminate nu se mai rulează din nou. Faptul că se află într-o conversație nu îi permite singur unui agent să partajeze acolo date pe care ceilalți nu le văd."
+    ]
+  },
+  "run": {
+    "title": "Porniți, puneți pe pauză și anulați",
+    "steps": [
+      "Alegeți <strong>Pornește procesarea</strong>. Mai întâi se importă un fișier, apoi elementele rulează unul câte unul.",
+      "Urmăriți numărul elementelor terminate. <strong>Deschide elementul curent</strong> arată cel care rulează acum, iar <strong>Reîmprospătați</strong> citește cea mai recentă stare.",
+      "Ca să vă opriți pentru o vreme, alegeți <strong>Pune setul de sarcini pe pauză</strong>. Elementul curent se oprește, apoi setul așteaptă. <strong>Reluați setul de sarcini</strong> continuă și păstrează rezultatele terminate.",
+      "Ca să vă opriți definitiv, alegeți <strong>Anulează setul de sarcini</strong>. Un set anulat nu poate fi reluat."
+    ],
+    "after": [
+      "Când se termină, <strong>Deschide rezultatul salvat</strong> deschide fișierul, iar <strong>Deschide fișierul de intrare</strong> și <strong>Deschide conversația destinatarului</strong> vă duc la celelalte două capete."
+    ]
+  },
+  "items": {
+    "title": "Reîncercați sau săriți un element",
+    "steps": [
+      "Deschideți elementul din tabelul <strong>Elemente</strong>. Arată starea, motivul, numărul de încercări, intrarea și orice rezultat.",
+      "Dacă a eșuat sau așteaptă o condiție prealabilă, alegeți <strong>Reîncearcă elementul</strong> sau <strong>Sari peste element</strong>. Doar următorul element nefinalizat poate fi reîncercat sau sărit.",
+      "După o săritură, setul este pus pe pauză. Alegeți <strong>Reluați setul de sarcini</strong>."
+    ],
+    "after": [
+      "Puteți edita instrucțiunile, intrarea și condițiile prealabile ale unui element care nu s-a terminat. Un element a cărui condiție prealabilă a fost sărită rămâne blocat până schimbați condițiile prealabile."
+    ]
+  },
+  "attention": {
+    "title": "Când un set are nevoie de atenție",
+    "text": [
+      "Pagina setului arată motivul. Remediați-l, apoi reluați setul sau reîncercați elementul."
+    ],
+    "terms": [
+      {
+        "term": "Procesorul",
+        "meaning": "Este offline, pus pe pauză sau fără locuri; conexiunea sau permisiunea lui s-a schimbat; ori nu a putut termina elementul. Porniți sau reporniți calculatorul, reconectați modelul sau abonamentul ori selectați din nou procesorul. Un procesor local offline de peste 30 de minute declanșează o alertă."
+      },
+      {
+        "term": "Dispozitivul nu poate confirma că generarea s-a oprit",
+        "meaning": "Rezolvați locul ocupat de pe acel calculator înainte ca altceva să ruleze acolo."
+      },
+      {
+        "term": "Acest element nu încape în contextul modelului ales",
+        "meaning": "Selectați mai puține câmpuri sau alegeți un model cu un context mai mare. Nessie nu scurtează intrarea."
+      },
+      {
+        "term": "Modelul a repetat aceiași pași sau a cerut o unealtă pe care nu o poate folosi",
+        "meaning": "Verificați instrucțiunile și setarea de cercetare, apoi reîncercați sau săriți elementul."
+      },
+      {
+        "term": "Rezultatul ultimei cereri s-a pierdut",
+        "meaning": "Modelul ar fi putut deja să facă lucrul. Reîncercați doar dacă rularea din nou a elementului este sigură."
+      },
+      {
+        "term": "Acest element a atins limita de reîncercări",
+        "meaning": "Citiți elementul, apoi reîncercați-l sau săriți-l."
+      },
+      {
+        "term": "Căutarea Ollama",
+        "meaning": "Configurați-o pe calculator sau înlocuiți o credențială respinsă. Dacă cota s-a epuizat, așteptați să se reseteze. Dacă un răspuns este prea mare, puneți o întrebare mai restrânsă."
+      },
+      {
+        "term": "Rezultatul nu se potrivește cu tabelul de calcul",
+        "meaning": "Rezultatul nu este JSON valid, un câmp mapat lipsește sau o valoare este prea lungă pentru o celulă Excel. Schimbați instrucțiunile sau maparea ori salvați ca JSON Lines, apoi reîncercați."
+      },
+      {
+        "term": "Intrarea sau ieșirea nu este disponibilă sau s-a schimbat",
+        "meaning": "Restabiliți accesul dvs. sau fișierul. Dacă fișierul în sine s-a schimbat, creați un set nou din versiunea dorită. Dacă dosarul de ieșire nu mai există, alegeți altul."
+      },
+      {
+        "term": "Destinatarul nu a putut fi contactat",
+        "meaning": "Rezultatele sunt salvate. Verificați conversația agentului și permisiunea lui de a le citi, apoi reîncercați livrarea."
+      },
+      {
+        "term": "Accesul dvs. trebuie reautorizat",
+        "meaning": "Restabiliți accesul dvs. la organizație și la intrare, apoi reîncercați."
+      },
+      {
+        "term": "Cereți unui administrator să verifice acest set",
+        "meaning": "O înregistrare sau o permisiune nu a putut fi verificată. Un administrator al organizației trebuie să se uite la el."
+      }
+    ]
+  },
+  "words": {
+    "title": "Ce înseamnă cuvintele",
+    "terms": [
+      {
+        "term": "Starea setului",
+        "meaning": "<strong>Ciornă</strong>, <strong>Se importă</strong>, <strong>Pregătit</strong>, <strong>Se procesează</strong>, <strong>În așteptare</strong> (pentru capacitate sau un calculator), <strong>Pus pe pauză</strong>, <strong>Necesită atenție</strong>, <strong>Finalizat</strong> sau <strong>Anulat</strong>."
+      },
+      {
+        "term": "Starea elementului",
+        "meaning": "<strong>În așteptare</strong>, <strong>Se procesează</strong>, <strong>Finalizat</strong>, <strong>Eșuat</strong>, <strong>Omis</strong> sau <strong>Așteaptă o condiție prealabilă</strong>."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bine de știut",
+    "items": [
+      "Așteptările temporare pentru un calculator sau un loc liber nu consumă încercări.",
+      "Țintele de cheltuială nu opresc niciodată următorul element și nu schimbă modelul. Utilizarea se înregistrează în continuare, iar un furnizor fără credit nu poate răspunde.",
+      "Pentru o serie fixă de pași diferiți, folosiți un <workflows>flux de lucru</workflows>."
+    ]
+  }
+}

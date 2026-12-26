@@ -30,15 +30,44 @@
         "Për ta përdorur tabelën si listë me kolona të tipizuara, zgjidhni <strong>Bëj tabelë nga kjo</strong>. <tables>Importojeni në Tabela</tables> për të punuar me një kopje të veçantë të versionit të fundit të ruajtur."
       ]
     },
+    "openFile": {
+      "title": "Hap një skedar që është tashmë te Dokumentet",
+      "text": [
+        "Një .xlsx, .csv ose .tsv mund të jetë te Dokumentet si skedar, jo si spreadsheet, për shembull një skedar i ruajtur nga një bisedë. Mund ta lexoni atje, dhe e shndërroni në spreadsheet për ta ndryshuar."
+      ],
+      "steps": [
+        "Hapni menynë e skedarit, ose hapeni vetë skedarin.",
+        "Zgjidhni <strong>Hap si spreadsheet</strong>. Nessie e lexon skedarin dhe hap një spreadsheet të ri në të njëjtën dosje."
+      ],
+      "after": [
+        "Skedari origjinal mbetet aty ku është, i pandryshuar. Kjo ndryshon nga sjellja e një skedari nga kompjuteri juaj: ai krijon menjëherë një spreadsheet. Për të zgjedhur një skedar për një dosje, klikoni me të djathtën një pjesë boshe të dosjes dhe zgjidhni <strong>Nga një .xlsx, .csv ose .tsv</strong>.",
+        "Duhet të mund ta redaktoni dosjen. Një skedar i vjetër .xls ka opsionin të hirtë: ruajeni si .xlsx dhe ngarkojeni atë."
+      ]
+    },
     "edit": {
       "title": "Punoni në rrjetë",
       "items": [
         "<strong>Formulat dhe formatimi.</strong> Formulat, formatet e numrave, shkronjat, ngjyrat, kufijtë, rreshtat dhe kolonat e ngrira, dhe disa fletë në një spreadsheet, funksionojnë të gjitha. <strong>Formati</strong> shfaq ose fsheh shiritin e formatimit.",
         "<strong>Rendit.</strong> Zgjidhni një varg dhe shtypni <strong>Rendit…</strong>. Rendit sipas një ose më shumë kolonash, dhe shënoni <strong>Të dhënat kanë rresht titulli</strong> për të mbajtur titujt lart.",
-        "<strong>Filtro.</strong> <strong>Filtro</strong> shton një filtër në çdo kolonë. Filtro sipas vlerave që shënoni, ose sipas një kushti si <strong>Më i madh se</strong> ose <strong>Teksti përmban</strong>. Shiriti mbi rrjetë liston filtrat në përdorim; <strong>Pastro të gjitha</strong> i heq ata.",
+        "<strong>Filtri.</strong> <strong>Filtro</strong> shton një filtër te çdo kolonë. Filtroni sipas vlerave që vini shenjë, ose sipas një kushti si <strong>Më e madhe se</strong> ose <strong>Teksti përmban</strong>. Shiriti mbi rrjetën liston filtrat në përdorim; <strong>Pastro të gjitha</strong> i heq ata. Pasi ndryshojnë vlerat, <strong>Apliko përsëri</strong> kontrollon rreshtat sipas filtrave përsëri.",
         "<strong>Gjej &amp; zëvendëso.</strong> Kërko në këtë fletë, në të gjitha fletët ose në një varg, me opsione për përputhje të shkronjave, përputhje të qelizave të plota, kërkim brenda formulave ose përdorim shprehjesh të rregullta.",
         "<strong>Ekran i plotë.</strong> Mbush dritaren me rrjetën.",
         "<strong>Në telefon ose tablet.</strong> Në aplikacione, prekni një qelizë për ta zgjedhur dhe prekeni përsëri për ta redaktuar. Tërhiqni dorezat e rrumbullakëta për të zgjedhur një varg, ose prekni një titull për gjithë rreshtin a kolonën. Ndërsa shkruani një formulë, prekja e një qelize fut adresën e saj. Për të ndryshuar gjerësinë e një kolone, zgjidheni kolonën dhe tërhiqni dorezën te titulli i saj."
+      ]
+    },
+    "formulas": {
+      "title": "Përdorni formula dhe disa fletë",
+      "text": [
+        "Shkruani një formulë në një qelizë ose në shiritin e formulave mbi rrjetën, duke filluar me =. Ajo mund t’i referohet qelizave në fletë të tjera."
+      ],
+      "items": [
+        "<strong>Në shfletues.</strong> Skedat në fund janë fletët. Përdorni butonin plus për të shtuar një të re, dhe klikoni dy herë një skedë për ta riemëruar.",
+        "Klikoni me të djathtën një skedë, ose shtypni shigjetën e saj, për ta zhvendosur fletën majtas ose djathtas, për ta riemëruar, për të ndryshuar ngjyrën e saj, për ta dyfishuar, për ta fshehur ose për ta fshirë. Fleta e fundit e dukshme nuk mund të fshihet ose të fshihet nga lista e fletëve.",
+        "Butoni i listës së fletëve pranë plusit liston çdo fletë. Zgjidhni atje një fletë të fshehur për ta shfaqur sërish.",
+        "<strong>Në aplikacione.</strong> <strong>Fletët</strong> nën rrjetë përmban <strong>Shto fletë</strong>, <strong>Riemëro…</strong>, <strong>Dyfisho</strong>, <strong>Ngjyra e skedës</strong>, <strong>Zhvendos majtas</strong>, <strong>Zhvendos djathtas</strong>, <strong>Fshih</strong>, <strong>Shfaq</strong> dhe <strong>Fshi</strong>."
+      ],
+      "after": [
+        "Aplikacionet nuk i llogarisin vetë formulat. Një formulë që shkruani atje shfaqet ashtu si e shkruat derisa Nessie të kthejë rezultatin, kështu që kur jeni offline mbetet kështu."
       ]
     },
     "together": {

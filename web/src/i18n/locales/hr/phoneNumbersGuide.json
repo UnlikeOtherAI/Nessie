@@ -1,0 +1,169 @@
+{
+  "purpose": {
+    "title": "Čemu služi",
+    "text": [
+      "Vaša tvrtka u Nessieju može imati vlastite telefonske brojeve za poruke, pozive ili oboje. Poruke od kupaca mogu stizati u prijemni sandučić za klijente ili u agenta, a agent može odgovarati na pozive."
+    ]
+  },
+  "where": {
+    "title": "Gdje ga pronaći",
+    "items": [
+      "<strong>Admin</strong> › <strong>Telefonski brojevi</strong> ima tri kartice: <strong>Brojevi</strong>, <strong>Aplikacije</strong> i <strong>Pozivi</strong>, s gumbom <strong>Dodaj broj</strong> na vrhu. Namijenjeno je vlasnicima i administratorima organizacije.",
+      "<strong>Admin</strong> › <strong>Timove</strong> › vaš tim › <strong>Telefonski brojevi</strong> prikazuje brojeve odabranog tima i tko se na svaki od njih javlja.",
+      "Pozivi u kojima ste sudjelovali nalaze se pod <strong>Moji pozivi</strong> u <strong>Vaše postavke</strong> › <strong>Profil</strong>.",
+      "Da biste čitali i odgovarali na poruke u Klijentima, dodajte broj kao kanal. Pogledajte <channels>Kanali za klijente</channels>."
+    ]
+  },
+  "before": {
+    "title": "Prije nego što počnete",
+    "items": [
+      "Osoba koja dodaje broj mora biti vlasnik ili administrator organizacije.",
+      "Vaš Nessie poslužitelj treba vezu s pružateljem SMS usluga. Ako je nema, ekran to kaže, a tko upravlja poslužiteljem može je postaviti.",
+      "Pripremite pravni naziv, matični broj i adresu tvrtke koja će biti vlasnik broja te dokumente koje država traži.",
+      "Poruke i pozivi na broj tima plaćaju se iz unaprijed uplaćenih kredita tima. Pogledajte <billing>Stanje kredita i naplata</billing>."
+    ]
+  },
+  "add": {
+    "title": "Dodajte broj",
+    "steps": [
+      "Otvorite <strong>Admin</strong> › <strong>Telefonski brojevi</strong> i pritisnite <strong>Dodaj broj</strong>.",
+      "Odaberite državu pod <strong>Iz koje zemlje treba biti broj?</strong> Države kojima je potrebna lokalna adresa ili čija pravila nisu potvrđena pojavljuju se kad uključite <strong>Prikaži sve države</strong>. Ako je tvrtka ranije podnijela zahtjev, možete je odabrati pod <strong>Pravni subjekt</strong>.",
+      "Ako država nudi izbor, odaberite pozive, poruke ili oboje, a zatim <strong>Vrstu broja</strong>: <strong>Mobilni</strong>, <strong>Lokalni</strong>, <strong>Nacionalni</strong> ili <strong>Besplatni</strong>. <strong>Pretpregled brojeva</strong> prikazuje do tri primjera. Nisu rezervirani. Pritisnite <strong>Sljedeće</strong>.",
+      "Ispunite podatke o tvrtki i učitajte dokumente koje država traži. Svaka datoteka je PDF, JPEG ili PNG manja od 5 MB. Vaši odgovori spremaju se dok radite.",
+      "Ako se traži provjera identiteta, dovršite je. Pogledajte odjeljak o identitetu u nastavku.",
+      "Upišite <strong>Kontaktnu e-adresu za zahtjev</strong> i pritisnite <strong>Pošalji zahtjev</strong>. Pružatelj šalje obavijesti o statusu na tu adresu.",
+      "Kad zahtjev bude odobren, odaberite svoj broj ili brojeve. Po želji imenujte svaki, odaberite poslovnu adresu ako je broju potrebna i provjerite mjesečnu cijenu.",
+      "Pritisnite gumb koji pokazuje koliko brojeva dodajete i mjesečnu cijenu, a zatim platite. Svaki broj je zasebna mjesečna uplata."
+    ],
+    "after": [
+      "Ako se cijene ne pojave, odaberite regiju naplate svoje organizacije kad Nessie to zatraži."
+    ]
+  },
+  "status": {
+    "title": "Pratite svoj zahtjev",
+    "text": [
+      "Otvorite <strong>Admin</strong> › <strong>Telefonski brojevi</strong> › <strong>Aplikacije</strong> i pritisnite zahtjev. Možete otići dok pružatelj pregledava zahtjev. Pritisnite <strong>Provjeri status</strong> da ponovno pitate. Da biste zaustavili zahtjev, odaberite <strong>Otkaži zahtjev</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Nacrt",
+        "meaning": "Još nije poslano. Možete nastaviti tamo gdje ste stali."
+      },
+      {
+        "term": "Poslano ili Na pregledu",
+        "meaning": "Pružatelj ga pregledava."
+      },
+      {
+        "term": "Privremeno odobreno",
+        "meaning": "Pregled nije završen. Pričekajte da piše Odobreno prije nego što odaberete broj."
+      },
+      {
+        "term": "Potrebna radnja",
+        "meaning": "Nešto treba ispraviti. Otvorite zahtjev, promijenite što se traži i ponovno ga pošaljite."
+      },
+      {
+        "term": "Odobreno",
+        "meaning": "Možete odabrati broj."
+      },
+      {
+        "term": "Isteklo",
+        "meaning": "Odobrenje je isteklo. Pitajte onoga tko upravlja vašim Nessie poslužiteljem."
+      },
+      {
+        "term": "Otkazano",
+        "meaning": "Zatvoreno. Možete pokrenuti novi zahtjev za istu tvrtku i državu."
+      }
+    ]
+  },
+  "identity": {
+    "title": "Provjerite identitet predstavnika",
+    "text": [
+      "Neki zahtjevi traže da osoba koja zastupa tvrtku dokaže tko je, pod <strong>Provjerite identitet predstavnika</strong>. Ova provjera odvojena je od odobrenja zahtjeva."
+    ],
+    "steps": [
+      "Pripremite traženu originalnu ispravu i koristite uređaj s kamerom.",
+      "Pritisnite <strong>Započni provjeru identiteta</strong>.",
+      "Pritisnite <strong>Otvori na ovom uređaju</strong> ili skenirajte kod drugim uređajem.",
+      "Slijedite upute pružatelja i pročitajte njegovu obavijest o privoli prije nego što bilo što podijelite.",
+      "Vratite se u Nessie i pritisnite <strong>Provjeri status</strong>. Zatvaranje stranice pružatelja ne znači da ste provjereni."
+    ],
+    "after": [
+      "Poveznica istječe. Ako istekne, pritisnite <strong>Zatražite novu poveznicu za provjeru</strong>. Poveznicu nemojte dijeliti ni s kim."
+    ]
+  },
+  "team": {
+    "title": "Dodijelite broj timu i postavite poruke",
+    "text": [
+      "Broj pripada jednom timu. Kad otvorite broj koji nema tim dok je odabran neki tim, Nessie ga dodjeljuje tom timu i zatim sam postavlja poruke. Stranica dok to traje pokazuje <strong>Pripremamo vaš broj</strong>, a postupak se nastavlja i ako odete.",
+      "Ako se postavljanje zaustavi uz poruku, pritisnite <strong>Nastavi postavljanje</strong>. Dok postavljanje ne završi, broj pokazuje <strong>Potrebno postavljanje</strong>."
+    ]
+  },
+  "owner": {
+    "title": "Odaberite čiji je broj",
+    "text": [
+      "Uz odabrani tim broja, otvorite broj i odaberite pod <strong>Tko je vlasnik ovog broja?</strong>: <strong>Broj tima</strong>, <strong>Moj osobni broj</strong> ili <strong>Broj drugog člana tima</strong>. Da biste osobni broj prenijeli nekome drugome, prvo ga ponovno pretvorite u broj tima."
+    ]
+  },
+  "answering": {
+    "title": "Odaberite tko odgovara na poruke i pozive",
+    "steps": [
+      "Uz odabrani tim broja, otvorite broj.",
+      "Pod <strong>Kamo bi dolazne poruke trebale ići?</strong> odaberite <strong>Prijemni sandučić za klijente</strong> ili agenta. Osobni broj nudi Personal Assistant te osobe umjesto prijemnog sandučića za klijente.",
+      "Pod <strong>Koji agent treba odgovarati na pozive?</strong> odaberite agenta ili <strong>Samo poruke</strong> (<strong>Pozivi isključeni</strong> na broju samo za pozive) da ne primate nijedan poziv."
+    ],
+    "after": [
+      "Broj mogu slati poruke samo članovi tima koji su potvrdili vlastiti telefonski broj.",
+      "Ako za poruke odaberete agenta, on može sam odgovarati i ovlašten je trošiti unaprijed uplaćene kredite tima na te odgovore.",
+      "Pozivi počinju isključeni. Njihovo uključivanje samo po sebi ne košta ništa. Pozivi i zvuk uživo naplaćuju se po minuti, a upotreba modela naplaćuje se po tokenima."
+    ]
+  },
+  "countries": {
+    "title": "Koje države broj može slati poruke",
+    "text": [
+      "Broj šalje poruke unutar vlastite države. Da biste slali poruke u druge države, pišite na <email/>. Poruke sa stranih brojeva i dalje mogu stizati, ovisno o operaterima, ali primanje takve poruke ne znači da možete odgovoriti."
+    ]
+  },
+  "calls": {
+    "title": "Pogledajte i uputite pozive",
+    "text": [
+      "Otvorite broj iz <strong>Admin</strong> › <strong>Timove</strong> › vaš tim › <strong>Telefonski brojevi</strong>. Ljudi koji upravljaju brojem vide njegov popis <strong>Pozivi</strong>: drugi broj, <strong>Status</strong>, <strong>Vrijeme</strong>, <strong>Pozivatelj</strong>, <strong>Trajanje</strong> i <strong>Telefonski krediti</strong>."
+    ],
+    "items": [
+      "Kad su pozivi uključeni, upišite <strong>Broj za poziv</strong> i pritisnite <strong>Pozovi</strong>. Broj koji zovete mora biti u istoj državi kao i vaš.",
+      "Dok poziv zvoni ili je spojen, možete pritisnuti <strong>Završi poziv</strong>. Spojeni poziv može se proslijediti gumbom <strong>Prebaci</strong>.",
+      "<strong>Povijest poziva</strong> pokazuje što je agent rekao, osobama koje su sudjelovale u pozivu. Govor pozivatelja se ne snima i nema reprodukcije.",
+      "<strong>Moji pozivi</strong> u <strong>Vaše postavke</strong> › <strong>Profil</strong> navodi pozive u kojima ste sudjelovali."
+    ]
+  },
+  "usage": {
+    "title": "Provjerite upotrebu poziva i kredit",
+    "text": [
+      "Pod <strong>Admin</strong> › <strong>Telefonski brojevi</strong> › <strong>Pozivi</strong> odaberite <strong>Mjesec</strong> da vidite broj poziva, vrijeme povezivanja, naplaćene minute i telefonske kredite za svaku osobu. Tokeni modela naplaćuju se zasebno."
+    ],
+    "items": [
+      "Nema ograničenja poziva koje biste postavljali. Poziv traje koliko ga pokrivaju unaprijed uplaćeni krediti tima, do četiri sata.",
+      "Ako krediti ponestanu, pozivatelj čuje tri kratka zvučna signala otprilike minutu prije kraja, agent se oprašta i popis pokazuje <strong>Završeno: ponestalo je kredita</strong>. Poziv koji dosegne četiri sata pokazuje <strong>Završeno: dosegnuta je najduža dužina poziva</strong>.",
+      "Pod <strong>Unaprijed plaćene poruke</strong> na broju tima možete izdvojiti postojeće kredite tima za dolazne poruke: upišite iznos pod <strong>Dodatni krediti za dolazne poruke</strong> i pritisnite <strong>Izdvoji kredite</strong>."
+    ]
+  },
+  "manage": {
+    "title": "Pauzirajte ili oslobodite broj",
+    "steps": [
+      "Otvorite broj iz <strong>Admin</strong> › <strong>Telefonski brojevi</strong>.",
+      "Pod <strong>Pauziraj ili oslobodi</strong> pritisnite <strong>Pauziraj slanje</strong> ili, na broju samo za pozive, <strong>Pauziraj pozive</strong>. Mjesečni najam se nastavlja.",
+      "Da biste se odrekli broja, pritisnite <strong>Oslobodi broj</strong>. Budući pozivi i poruke prestaju, a možda nećete moći dobiti isti broj natrag."
+    ],
+    "after": [
+      "<strong>Uredi broj</strong> pod <strong>Pojedinosti broja</strong> mijenja njegov naziv i opis. Promjene se spremaju same."
+    ]
+  },
+  "good": {
+    "title": "Dobro je znati",
+    "items": [
+      "Broj se naplaćuje svaki mjesec. Poruke i pozivi naplaćuju se dodatno.",
+      "Duga poruka može se podijeliti na nekoliko naplaćenih dijelova.",
+      "Oslobođeni broj ne može primati pozive niti slati ili primati poruke.",
+      "Hitni pozivi i identifikacija pozivatelja postavke su pružatelja. Ne upravljaju se u Nessieju."
+    ]
+  }
+}

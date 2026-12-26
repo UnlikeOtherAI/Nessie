@@ -27,7 +27,7 @@
       "items": [
         "<strong>Demana-ho i trobarà el document.</strong> Un agent cerca els documents que té permès llegir i respon a partir d'ells.",
         "<strong>Mira com escriu.</strong> Quan un agent escriu un informe, veus com arriba el text mentre l'escriu. Atura'l en qualsevol moment i no es desa res.",
-        "<strong>Un assistent al costat de cada document.</strong> Prem <strong>Assistent</strong> a qualsevol document obert i demana un canvi; l'agent edita la pàgina que estàs mirant.",
+        "<strong>Un assistent al costat de cada document.</strong> Prem <strong>Assistent de la pàgina</strong> en qualsevol document obert i demana un canvi; l’agent edita la pàgina que estàs mirant.",
         "<strong>Spreadsheets en directe.</strong> Un agent omple o ordena un spreadsheet mentre tu veus com canvien les cel·les, i tothom veu qui hi és."
       ]
     },
@@ -61,7 +61,7 @@
         "Arrossega-hi uns quants fitxers: una llista de preus, un contracte, les notes del mes passat.",
         "En una conversa, demana al teu Assistent personal que els llegeixi i escrigui un resum d'una pàgina a la mateixa carpeta. Mira com l'escriu.",
         "Obre el resum, prem <strong>Edita</strong> i canvia una línia. Després obre <strong>Historial de versions</strong> per veure les dues versions.",
-        "Fes clic dret al resum, tria <strong>Compartició…</strong> i comparteix-lo amb un company."
+        "Fes clic dret al resum, tria <strong>Comparteix</strong> i comparteix-lo amb un company."
       ],
       "after": [
         "Cada pas s'explica a les guies: <documents>Documents</documents>, <spreadsheets>Spreadsheets</spreadsheets> i <folderSync>Sincronitza els documents amb el teu ordinador</folderSync>."

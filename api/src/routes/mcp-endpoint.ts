@@ -13,6 +13,7 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { FastifyInstance } from 'fastify'
 
 import { sendApiError } from '../lib/api.js'
+import { BILLING_ACCESS_PAUSED_MESSAGE } from '../lib/billing-access-hook.js'
 import { taskEventOriginFor } from '../lib/task-event-origin.js'
 import { createMcpAgentsRuntime, type McpAgentsRuntime } from '../mcp/agents-runtime.js'
 import type { McpClientsRuntime } from '../mcp/clients-runtime.js'
@@ -212,6 +213,7 @@ export const registerMcpEndpointRoutes = (
       const codingSessions = createT3CodingSessionToolGateway(codingSessionServices)
       const disconnected = new AbortController()
       reply.raw.once('close', () => disconnected.abort())
+      const checkBillingAccess = app.checkBillingAccess
       // One tool context per team a call runs in: the same predicates every
       // time, each closed over that team's actor rather than the approving one.
       const inheritMailboxAccess = canInheritMcpResources(credential, request.mcpAccessInheritanceEnabled === true)
@@ -232,7 +234,9 @@ export const registerMcpEndpointRoutes = (
             if (!id) return null
             for (const team of await standingPathTeam(prisma, current.credential, authority, id)) {
               const admitted = await admitStandingTeam(deps, authority, current.actorContext, team)
-              if (admitted) return { actorContext: admitted, inheritanceEnabled }
+              if (admitted && (!checkBillingAccess || await checkBillingAccess(admitted, request.log))) {
+                return { actorContext: admitted, inheritanceEnabled }
+              }
             }
             return null
           }
@@ -241,7 +245,9 @@ export const registerMcpEndpointRoutes = (
           if (!team) return null
           const admitted = await admitAgentTeam(prisma, { base: current.actorContext, team },
             deps.authorizeUoa, authority)
-          return admitted.ok ? { actorContext: admitted.actorContext, inheritanceEnabled } : null
+          if (!admitted.ok) return null
+          if (checkBillingAccess && !await checkBillingAccess(admitted.actorContext, request.log)) return null
+          return { actorContext: admitted.actorContext, inheritanceEnabled }
         }, disconnected.signal),
         adminOrigin: resolveAdminOrigin(deps.config),
         teamUrl: teamUrlFor(deps, teamActor),
@@ -350,6 +356,17 @@ export const registerMcpEndpointRoutes = (
       if (targetId && !target) {
         return sendApiError(reply, 403, 'TEAM_NOT_CONNECTED', 'This connection does not include that team.')
       }
+      if (targetId && target && checkBillingAccess) {
+        let fixedActor = pathContext
+        if (!fixedActor) {
+          const admitted = await admitAgentTeam(prisma, { base: actorContext, team: target },
+            deps.authorizeUoa, authority, false)
+          if (admitted.ok) fixedActor = admitted.actorContext
+        }
+        if (fixedActor && !await checkBillingAccess(fixedActor, request.log)) {
+          return sendApiError(reply, 402, 'BILLING_ACCESS_REQUIRED', BILLING_ACCESS_PAUSED_MESSAGE)
+        }
+      }
       // Outside an evaluation stack the header is not looked at.
       const skillEvalArm = skillEval ? skillEvalArmOf(request.headers[SKILL_EVAL_ARM_HEADER]) : undefined
       if (skillEvalArm === 'invalid') {
@@ -362,6 +379,9 @@ export const registerMcpEndpointRoutes = (
         ...(target ? { pathTeamId: targetId } : {}),
         contextIn: async (team, section) => {
           const admittedContext = async (actor: AuthorizedActionContext) => {
+            if (checkBillingAccess && !await checkBillingAccess(actor, request.log)) {
+              return { code: 'BILLING_ACCESS_REQUIRED', error: BILLING_ACCESS_PAUSED_MESSAGE }
+            }
             if (section && !await canUseTeamSection(prisma, actor, section)) {
               return { code: 'TEAM_SECTION_DENIED', error: 'You do not have access to this section in the selected team.' }
             }

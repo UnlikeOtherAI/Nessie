@@ -1,0 +1,189 @@
+{
+  "purpose": {
+    "title": "Hvad arbejdsgange er til",
+    "text": [
+      "En arbejdsgang er en fast række af trin, som Nessie kører i den rækkefølge, du tegner dem: hent en side, kontrollér om den er ændret, bed en agent kigge på den, send en besked. Brug en, når det samme arbejde skal ske på samme måde hver gang.",
+      "For at få en agent til at udføre et job på en timer eller efter en begivenhed, er en <automations>trigger</automations> nok."
+    ]
+  },
+  "where": {
+    "title": "Sådan finder du dem",
+    "items": [
+      "<strong>Admin</strong> → <strong>Automatiseringer</strong> → <strong>Arbejdsgange</strong> viser arbejdsgangene. <strong>Ny arbejdsgang</strong> åbner designeren.",
+      "Åbn en arbejdsgang på listen for at se dens trin og installationer, og åbn derefter en installation for at se dens triggere og kørsler.",
+      "<strong>Hvad fejlede?</strong> øverst på listen viser fejlede kørsler fra alle installationer, du kan se.",
+      "Til softwareleverance findes en anden designer under <strong>Dev</strong> → <strong>Arbejde</strong> → <strong>Arbejdsgange</strong>, med <strong>Publicér</strong> og ticketafhængigheder. Se <factory>Software Factory</factory>. Denne side dækker arbejdsgangene i Automatiseringer.",
+      "Telefon- og tablet-appene har den samme fane Arbejdsgange, med <strong>Ny arbejdsgang</strong>, <strong>Importér</strong> og designeren."
+    ]
+  },
+  "before": {
+    "title": "Før du begynder",
+    "items": [
+      "En organisationsejer eller administrator opretter, ændrer, installerer og sletter arbejdsgange og tilføjer triggere til dem. Andre medlemmer kan åbne fejlede kørsler, de har adgang til.",
+      "Et agenttrin kræver en agent og en kanal, den kan arbejde i. Se <agents>Agenter</agents>."
+    ]
+  },
+  "draw": {
+    "title": "Tegn en arbejdsgang",
+    "steps": [
+      "Åbn <strong>Admin</strong> → <strong>Automatiseringer</strong> → <strong>Arbejdsgange</strong>, og vælg <strong>Ny arbejdsgang</strong>.",
+      "Giv den et navn i feltet øverst.",
+      "Tilføj det første trin fra flisene til venstre på lærredet, eller højreklik på lærredet. På en berøringsskærm, tryk og hold. En arbejdsgang starter normalt med et triggertrin.",
+      "Tilføj det næste trin med <strong>+</strong> på det foregående trins output. Det nye trin placeres efter det og forbindes.",
+      "Vælg et trin for at åbne <strong>Trinindstillinger</strong>. Giv det et <strong>Navn</strong>, og udfyld felterne for dets type.",
+      "Vælg <strong>Opret arbejdsgang</strong>. Fra da af gemmer arbejdsgangen sig selv, mens du ændrer den."
+    ],
+    "items": [
+      "<strong>Forbindelser:</strong> træk fra et trins output til det næste trin. Hvert trin skal være en del af en kæde. Et trin har én forbindelse ud, undtagen en klassificerer, som har én for hvert udfald. Grene kan ikke samles igen, og kæden kan ikke køre i en løkke.",
+      "<strong>Flytte rundt:</strong> <strong>Vælg (V)</strong> trækker trin, og <strong>Flyt rundt (H)</strong> trækker lærredet. <strong>Vis alle trin</strong> tilpasser hele arbejdsgangen til skærmen.",
+      "<strong>Fjern et trin:</strong> vælg det, og vælg <strong>Fjern trin</strong>, eller tryk på Delete. Nessie spørger først, fordi der ikke er nogen fortryd-funktion.",
+      "<strong>I telefon-appene:</strong> træk et trin for at flytte det. For at forbinde to trin, tryk på det første trins output, og vælg det næste fra listen."
+    ],
+    "after": [
+      "Hvis nogen andre gemmer den samme arbejdsgang, mens du redigerer, står der i sidehovedet <strong>Nogen andre gemte denne arbejdsgang — dit lærred er gemt</strong>. Vælg <strong>Behold mit</strong> for at gemme dit, eller <strong>Tag deres</strong> for at indlæse deres.",
+      "Du kan også bede din personlige assistent om at udkaste en arbejdsgang og derefter åbne den her."
+    ]
+  },
+  "kinds": {
+    "title": "Trintyperne",
+    "terms": [
+      {
+        "term": "Udløser",
+        "meaning": "Markerer, hvor arbejdsgangen starter: hændelse, interval, manuel, planlagt eller webhook. Den starter ikke noget af sig selv. Tilføj den rigtige plan, webhook eller hændelse til <triggers>installationen</triggers>."
+      },
+      {
+        "term": "Agenttrin",
+        "meaning": "En agent udfører et stykke arbejde. Vælg agenten og <strong>Kanal</strong>, skriv <strong>Instruktion</strong> og, hvis du vil, et <strong>Emne (valgfrit)</strong>, et kort navn til jobbet. Emnet starter ikke en ny tråd: agenten svarer i kanalen."
+      },
+      {
+        "term": "Websøgning og Webhentning",
+        "meaning": "Søg på nettet med en <strong>Søgeforespørgsel</strong>, eller læs én side ved en <strong>URL</strong>. Ingen agent er involveret."
+      },
+      {
+        "term": "Tilstand hent, Tilstand gem og Ændringsregistrering",
+        "meaning": "Gem en værdi mellem kørsler under en <strong>Tilstandsnøgle</strong>. Tilstand hent læser den, Tilstand gem gemmer den, og Ændringsregistrering sammenligner en <strong>Værdi der skal sammenlignes</strong> med det, der blev gemt sidst."
+      },
+      {
+        "term": "Beskedafsendelse",
+        "meaning": "Sender en fast besked uden at køre en agent. Den har endnu ingen egne felter: tilføj <code>body</code> og <code>channelId</code> under <strong>Avanceret JSON</strong>. Kanalens id er den sidste del af dens adresse."
+      },
+      {
+        "term": "Transformér",
+        "meaning": "Omformer output fra et tidligere trin med et JMESPath-udtryk. Kør en test først, så viser panelet hvert tidligere output, og du kan vælge felter fra det."
+      },
+      {
+        "term": "Klassificerer",
+        "meaning": "Stiller en model ét spørgsmål og sender kørslen ad en sti efter svaret. Se <classify>Stil et spørgsmål og forgren</classify>."
+      }
+    ],
+    "after": [
+      "For at sende et resultat fra ét trin til det næste, brug <strong>Brug output fra tidligere trin</strong>, eller indsæt et token som <code>steps.STEP.output.result</code> med dobbelte krølleparenteser i et felt. Nessie udfylder det, når kørslen udføres.",
+      "Importerede arbejdsgange kan også indeholde et trin <strong>Start miljø</strong>."
+    ]
+  },
+  "classify": {
+    "title": "Stil et spørgsmål og forgren",
+    "steps": [
+      "Tilføj et trin <strong>Klassificerer</strong>, og vælg svartypen: <strong>Vælg én mulighed</strong>, <strong>Ja eller nej</strong> eller <strong>Score</strong>.",
+      "Skriv <strong>Spørgsmål</strong>. Lad <strong>Hvad den læser (valgfrit)</strong> være tomt for at give den kørslens input og hvert tidligere trins output.",
+      "For <strong>Vælg én mulighed</strong>, navngiv to til 16 udfald, og angiv hvornår hvert skal vælges. Sæt <strong>Mindste sikkerhed (%)</strong> for at sende tvivlsomme svar til <strong>Ikke sikker</strong>. Ved 0 tages det bedste bud altid.",
+      "For <strong>Ja eller nej</strong>, sæt <strong>Ja fra (%)</strong> og, hvis det hjælper, beskriv hvad der tæller som ja og som nej.",
+      "For <strong>Score</strong>, beskriv <strong>Skalaen</strong> i to til ti niveauer, lavest først, og del derefter 0 til 100 op i op til otte <strong>Intervaller</strong>.",
+      "For hvert udfald, vælg <strong>Fortsæt på sin egen sti</strong> eller <strong>Stop her</strong>. Mindst ét skal fortsætte.",
+      "Tilføj trin efter hvert udfald med dets eget <strong>+</strong>."
+    ],
+    "after": [
+      "Kun trinene på den valgte sti kører. De andre markeres <strong>Sprunget over</strong>, og kørslen fortsætter."
+    ]
+  },
+  "test": {
+    "title": "Test en arbejdsgang",
+    "steps": [
+      "I designeren vælger du <strong>Testkørsel</strong>. Nessie gemmer arbejdsgangen, installerer den, hvis den ikke er installeret endnu, og starter en kørsel.",
+      "Følg trinene på lærredet. Vælg et trin for at se dets <strong>Seneste testkørsel</strong> med resultat, fejl og output."
+    ],
+    "after": [
+      "En testkørsel er en rigtig kørsel. Beskeder sendes, agenter arbejder, og gemte værdier ændres. Peg den på en testkanal, hvis det betyder noget."
+    ]
+  },
+  "install": {
+    "title": "Installér og kør den",
+    "text": [
+      "En gemt arbejdsgang gør intet af sig selv. En installation er kopien, der kan køre, og som triggere er knyttet til."
+    ],
+    "steps": [
+      "Åbn arbejdsgangen på listen. Den viser <strong>Kladde</strong>, indtil den har en installation.",
+      "Vælg <strong>Installer</strong>.",
+      "På installationen vælger du <strong>Start kørsel</strong>.",
+      "Åbn en kørsel under <strong>Kørsler</strong> for at se <strong>Kørselsinput</strong>, <strong>Kørselsoutput</strong> og hvad hvert trin gjorde."
+    ],
+    "after": [
+      "En installation kan være <strong>Aktiv</strong>, <strong>Pauset</strong> eller <strong>Deaktiveret</strong>. Medmindre den er aktiv, starter dens kørsler og triggere ikke."
+    ]
+  },
+  "triggers": {
+    "title": "Start den automatisk",
+    "steps": [
+      "Åbn installationen, og under <strong>Triggere</strong> vælger du <strong>Tilføj trigger</strong>.",
+      "Vælg en plan, et interval, en webhook, en hændelse eller en manuel trigger, og udfyld den.",
+      "Vælg <strong>Opret trigger</strong>. Den vises nu på installationen; åbn den for at se dens historik."
+    ],
+    "after": [
+      "Indstillingerne for hver type findes under <automations>Triggere og automatiseringer</automations>."
+    ]
+  },
+  "failed": {
+    "title": "Ret en fejlet eller blokeret kørsel",
+    "steps": [
+      "Vælg <strong>Hvad fejlede?</strong> på arbejdsgangslisten, eller åbn kørslen fra dens installation.",
+      "Læs fejlen på kørslen og på det trin, der fejlede. <strong>Input</strong> og <strong>Output</strong> viser, hvad trinet modtog og returnerede.",
+      "Ret årsagen, og vælg derefter <strong>Prøv igen</strong>. Nessie starter en ny kørsel og viser, hvilken kørsel den er et nyt forsøg på."
+    ],
+    "items": [
+      "<strong>Annuller</strong> stopper en afventende eller kørende kørsel. Trin, der ikke er startet, starter ikke.",
+      "<strong>Bloker</strong> holder et trin, der stadig afventer. Kørslen venter, når den kommer til det.",
+      "<strong>Fjern blokering</strong> lader et blokeret trin køre.",
+      "<strong>Spring over</strong> springer et afventende eller blokeret trin over."
+    ],
+    "after": [
+      "Disse kontroller er til organisationens ejere og administratorer. En kørsel, der fejler med <strong>Denne arbejdsgang kører som en tjeneste. En person skal starte arbejdsgangen for at køre dette agenttrin.</strong>, blev startet automatisk: vælg <strong>Start kørsel</strong> for at køre den med dine egne tilladelser."
+    ]
+  },
+  "transfer": {
+    "title": "Eksportér, importér og slet",
+    "steps": [
+      "For at beholde en kopi eller flytte en arbejdsgang, åbn den og vælg <strong>Eksportér</strong>. Du får en fil <code>.workflow.json</code>.",
+      "For at hente en ind, vælg <strong>Importér</strong> ved siden af søgefeltet på arbejdsgangslisten, og vælg filen. Den kommer som en kladde.",
+      "For at fjerne en kladde, åbn den og vælg <strong>Slet</strong>. En arbejdsgang, der er installeret, kan ikke slettes."
+    ]
+  },
+  "words": {
+    "title": "Hvad ordene betyder",
+    "terms": [
+      {
+        "term": "Kladde",
+        "meaning": "Gemt, uden installation endnu."
+      },
+      {
+        "term": "Aktiv",
+        "meaning": "Installeret og klar til at køre. Listen kan også vise, hvor mange af installationerne der er aktive."
+      },
+      {
+        "term": "Kørselsstatus",
+        "meaning": "<strong>Afventer</strong>, <strong>Kører</strong>, <strong>Afsluttet</strong>, <strong>Mislykkedes</strong> eller <strong>Annulleret</strong>."
+      },
+      {
+        "term": "Trinstatus",
+        "meaning": "Den samme, uden Annulleret, plus <strong>Blokeret</strong>, som venter på nogen, og <strong>Sprunget over</strong>, som ikke kørte."
+      }
+    ]
+  },
+  "good": {
+    "title": "Godt at vide",
+    "items": [
+      "Arbejdsgange hører til det team, du har valgt.",
+      "Agenttrin i en kørsel, som en person startede, bruger den persons tilladelser.",
+      "Til arbejde med en liste af mange poster, én ad gangen, brug <taskSets>batchjobs</taskSets>."
+    ]
+  }
+}

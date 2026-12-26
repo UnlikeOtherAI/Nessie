@@ -1,0 +1,59 @@
+{
+  "goal": {
+    "title": "Det du skal gjøre",
+    "text": [
+      "Du skal få en agent til å publisere et kort sammendrag i kafeens kanal #kjokken hver ukedagsmorgen. Til slutt har du en plan du har testet én gang, og du vet hvor kjøringene står oppført."
+    ],
+    "items": [
+      "En agent som allerede er i en kanal. Veiledningen bruker Menyskriver i #kjokken fra <firstAgent>Opprett din første agent</firstAgent>.",
+      "Være eier eller administrator i organisasjonen. Du trenger dette for å kjøre planen manuelt fra agentens side. Se <roles>tilgangsnivåer</roles>."
+    ]
+  },
+  "ask": {
+    "title": "1. Be om planen",
+    "steps": [
+      "Åpne kanalen #kjokken og send en vanlig melding, for eksempel: «Vi er tomme for basilikum. Hvem kan bestille mer?» Sammendraget har nå noe å rapportere.",
+      "Skriv @, velg Menyskriver fra listen og legg til: «Hver ukedag kl. 08.00, publiser et kort sammendrag her av det som er skrevet i denne kanalen siden siste arbeidsdag, og list opp alle spørsmål som ingen har svart på. Kall planen Kjøkkensammendrag.» Trykk på <strong>Send melding</strong>.",
+      "Les svaret. Menyskriver sier at planen er lagret, og når den kjører neste gang. Hvis den spør om noe, for eksempel tidssonen din, svar på det."
+    ],
+    "after": [
+      "Fordi du ba om den, er planen privat for deg: den kjører med din tilgang, og bare du ser den og kan endre den."
+    ]
+  },
+  "review": {
+    "title": "2. Kontroller det som ble lagret",
+    "steps": [
+      "Åpne <strong>Admin</strong>, deretter <strong>Agenter</strong>, velg <strong>Delte</strong> og velg Menyskriver. Siden åpnes.",
+      "Velg <strong>Utløsere</strong>. En utløser som heter Kjøkkensammendrag står oppført.",
+      "Trykk på navnet. Utløserens side viser når den kjører, og <strong>Neste kjøring</strong>, som skal være kl. 08.00 neste ukedag."
+    ]
+  },
+  "test": {
+    "title": "3. Kjør den én gang",
+    "steps": [
+      "På utløserens side trykker du på <strong>Kjør nå</strong>. En linje under <strong>Nylige leveranser</strong> viser forsøket, og <strong>Levert</strong> betyr at Menyskriver begynte på jobben.",
+      "Gå tilbake til #kjokken og vent på innlegget. Det bør nevne basilikum-spørsmålet som ubesvart."
+    ],
+    "after": [
+      "Hver senere kjøring legges til under <strong>Nylige leveranser</strong> på samme side."
+    ]
+  },
+  "check": {
+    "title": "Sjekk at det virket",
+    "text": [
+      "Planen fungerer når <strong>Nylige leveranser</strong> viser testkjøringen din, og sammendraget står i #kjokken. Hvis ikke, sjekk dette."
+    ],
+    "items": [
+      "Leveransen sier <strong>Mislyktes</strong> eller <strong>Hoppet over</strong>. Les årsaken ved siden av. Se <history>hvorfor en utløser kjørte eller ikke kjørte</history>.",
+      "Det finnes ingen utløser som heter Kjøkkensammendrag. Menyskriver lagret ikke planen. Send forespørselen på nytt med dagen, tidspunktet og hva som skal publiseres. Se <conversation>plan fra en samtale</conversation>."
+    ]
+  },
+  "next": {
+    "title": "Hva kommer etterpå",
+    "items": [
+      "<manage>Sett på pause, endre eller slett utløseren</manage>. Sett den på pause nå hvis du laget den bare for å prøve dette.",
+      "<types>Se hva ellers som kan vekke en agent</types>.",
+      "<approvals>Få en agent til å spørre før den handler</approvals>."
+    ]
+  }
+}

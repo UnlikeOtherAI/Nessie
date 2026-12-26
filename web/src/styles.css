@@ -1860,18 +1860,27 @@ button {
   color: rgba(255, 255, 255, 0.4);
 }
 
-/* A category row leads with a close-up of its docs-home scene. */
+/* A category row leads with a close-up of its docs-home scene. Ten categories
+   have to fit under the header of a laptop window, so a row is one line of
+   name and one of summary beside a small picture. */
 .n-nav .n-docs-menu-category-link {
-  grid-template-columns: 56px minmax(0, 1fr);
-  column-gap: 14px;
+  grid-template-columns: 40px minmax(0, 1fr);
+  column-gap: 12px;
+  padding-block: 6px;
+}
+
+.n-nav .n-docs-menu-category-link span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .n-docs-menu-art {
   grid-row: span 2;
   align-self: center;
-  width: 56px;
-  height: 56px;
-  border-radius: 10px;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
 }
 
 .n-nav .n-docs-menu-category-shown .n-docs-menu-category-link {
@@ -1981,6 +1990,7 @@ button {
   .n-nav .n-docs-menu-category-link {
     grid-template-columns: 44px minmax(0, 1fr);
     align-items: center;
+    padding-block: 10px;
   }
 
   .n-docs-menu-art {

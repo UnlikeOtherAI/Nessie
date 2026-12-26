@@ -1,0 +1,80 @@
+{
+  "goal": {
+    "title": "O que vai fazer",
+    "text": [
+      "Vai decidir quanto custa a IA na Juniper Studio, um estúdio de design inventado. No fim, os dois níveis de modelo mais caros ficam abertos só para administradores, um agente funciona com um nível que escolheu, sabe o que limita os gastos e sabe onde ler o que foi usado.",
+      "A Nessie não tem um orçamento que pare o trabalho num valor que defina. Os créditos são pagos antecipadamente, e o trabalho que precisa deles fica em pausa quando acabam."
+    ],
+    "items": [
+      "É proprietário da organização ou um dos seus administradores, e gere a faturação. Veja <whoBills>Quem pode ver a faturação</whoBills>.",
+      "A faturação está configurada para a organização. Veja <setUp>Configurar a faturação</setUp>.",
+      "Um agente para testar um nível. Veja <firstAgent>Criar o seu primeiro agente e dar-lhe um trabalho</firstAgent>."
+    ]
+  },
+  "prices": {
+    "title": "1. Comparar o custo dos níveis",
+    "steps": [
+      "Na barra lateral esquerda escolha <strong>Admin</strong>, depois <strong>Modelos de IA</strong>. Encontre <strong>Níveis que as pessoas escolhem</strong>, que lista os níveis de <strong>Baixa</strong> a <strong>Ultra</strong>.",
+      "Leia a linha de cada linha que mostra quantas respostas ou tarefas mais longas um número de créditos compra. Um nível mais alto compra menos."
+    ],
+    "after": [
+      "Os valores são estimativas dos preços atuais dos modelos, não um orçamento. Um nível que mostra <strong>Não disponível aqui.</strong> não pode ser escolhido, e pode ignorá-lo abaixo."
+    ]
+  },
+  "limit": {
+    "title": "2. Reservar os níveis caros para administradores",
+    "steps": [
+      "No fim da linha <strong>Max</strong>, em <strong>Organização</strong>, escolha <strong>Apenas administradores</strong>.",
+      "Faça o mesmo na linha <strong>Ultra</strong>. Cada alteração é guardada assim que a escolhe."
+    ],
+    "after": [
+      "Agora só os administradores podem escolher <strong>Max</strong> ou <strong>Ultra</strong> para um agente. Quem já podia falar com um agente continua a poder."
+    ]
+  },
+  "agent": {
+    "title": "3. Escolher um nível para um agente",
+    "steps": [
+      "Escolha <strong>Admin</strong>, depois <strong>Agentes</strong>, e carregue no seu agente. Abre-se no separador <strong>Sobre</strong>.",
+      "Em <strong>Modelo</strong>, escolha <strong>Medium</strong>, que serve para a maioria do trabalho. A escolha é guardada, e o agente usa-a a partir da próxima execução."
+    ]
+  },
+  "ceiling": {
+    "title": "4. Definir o que limita os gastos",
+    "steps": [
+      "Escolha <strong>Admin</strong>, depois <strong>Utilização + Faturação</strong>. Abre-se <strong>Créditos e faturamento</strong>. Leia <strong>Saldo de créditos</strong>: é o que o trabalho pode usar antes de ficar em pausa.",
+      "Leia a linha abaixo de <strong>Comprar créditos</strong> e <strong>Recarga automática</strong>, que indica se a recarga automática está ativa. Deixe-a desligada, para que nada acrescente créditos sem que você saiba."
+    ],
+    "after": [
+      "Se mais tarde ativar a recarga automática, cada opção que pode escolher indica o valor máximo que acrescentará num mês."
+    ]
+  },
+  "usage": {
+    "title": "5. Encontrar o que foi usado",
+    "steps": [
+      "Em <strong>Créditos e faturamento</strong>, leia <strong>Faturado até agora</strong> para os encargos deste período.",
+      "Carregue em <strong>Ver ciclos de faturamento</strong>, depois em <strong>Ver ciclo</strong> num mês. <strong>Encargos de utilização</strong> lista o que consumiu créditos."
+    ],
+    "after": [
+      "Uma organização nova pode ainda não ter nenhum ciclo. Nesse caso, a página diz <strong>Ainda não há ciclos de faturamento disponíveis.</strong>"
+    ]
+  },
+  "check": {
+    "title": "Confirmar que funcionou",
+    "text": [
+      "Em <strong>Modelos de IA</strong>, as linhas <strong>Max</strong> e <strong>Ultra</strong> mostram <strong>Apenas administradores</strong>, e o <strong>Modelo</strong> do seu agente mostra <strong>Medium</strong>."
+    ],
+    "items": [
+      "Não pode alterar quem pode escolher um nível: só os proprietários e administradores da organização podem definir a coluna <strong>Organização</strong>. Veja <access>Quem pode escolher um nível</access>.",
+      "<strong>Comprar créditos</strong> e <strong>Recarga automática</strong> não se podem carregar, ou a página não lhe é mostrada: peça à pessoa que gere a faturação. Veja <whoBills>Quem pode ver a faturação</whoBills>."
+    ]
+  },
+  "next": {
+    "title": "O que vem a seguir",
+    "items": [
+      "<budgets>Orçamentos de créditos</budgets> explica o que mostra um orçamento antigo e porque não para o trabalho.",
+      "<topUp>Comprar créditos ou configurar a recarga automática</topUp>.",
+      "<levels>Níveis de modelo</levels> e <thinking>Raciocínio</thinking> explicam o que muda com cada escolha.",
+      "<ownModel>Executar um agente num modelo no seu próprio computador</ownModel>, o que não usa os créditos da sua organização."
+    ]
+  }
+}

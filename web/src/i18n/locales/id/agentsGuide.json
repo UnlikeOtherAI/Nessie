@@ -3,7 +3,6 @@
   "where": {
     "title": "Di mana menemukannya",
     "items": [
-      "Tautan serah terima membuka percakapan yang menerima permintaan.",
       "Pilih tim Anda, lalu buka <strong>Admin</strong> → <strong>Agen</strong>. Gunakan <strong>Milik saya</strong> untuk agen pribadi Anda, <strong>Dibagikan</strong> untuk agen tim yang dapat Anda lihat, dan <strong>Bawaan</strong> untuk agen yang disertakan bersama Nessie.",
       "<strong>Agen baru</strong> di bagian atas daftar itu, atau menu <strong>Buat</strong> → <strong>Agen</strong>, untuk membuat agen baru.",
       "Pilih agen dari daftar untuk membuka halamannya. Jika tersedia <strong>Buka percakapan</strong>, gunakan itu untuk berbicara dengannya. Beralih ke <strong>Agent Store</strong> dari layar yang sama untuk menemukan agen yang dapat Anda tambahkan ke tim.",
@@ -13,7 +12,7 @@
   "kinds": {
     "title": "Tiga jenis agen",
     "items": [
-      "<strong>Asisten Pribadi Anda.</strong> Setiap orang memilikinya. Percakapannya bersifat pribadi bagi Anda, dan di sana ia bekerja dengan izin Anda: dokumen, akun, dan proyek Anda.",
+      "<strong>Asisten Pribadi Anda.</strong> Setiap orang memilikinya. Percakapannya bersifat pribadi bagi Anda, dan di sana ia bekerja dengan izin Anda: dokumen, akun, dan proyek Anda. Lihat <assistant>Asisten Pribadi Anda</assistant>.",
       "<strong>Agen bawaan.</strong> Ditandai <strong>Disediakan oleh Nessie</strong> dan sama di setiap tim. Setiap agen memiliki percakapan pribadi dengan Anda, bekerja dengan izin Anda di sana, dan hanya berubah saat Nessie diperbarui.",
       "<strong>Agen Anda sendiri.</strong> Agen yang dibuat tim Anda. Agen pribadi muncul di <strong>Milik saya</strong>; agen bersama muncul di <strong>Bersama</strong>."
     ],
@@ -57,7 +56,7 @@
     "note": "Alat bawaan aktif kecuali Anda mematikannya; aplikasi terhubung dan alat yang dilindungi mati secara default."
   },
   "hire": {
-    "advertising": "Rekrut agen periklanan di toko agen, lalu buka percakapan. Tanyakan klien mana yang dapat diakses tim melalui akun UnlikeOtherAI Anda. Pilih klien sebelum menanyakan kampanye. Periksa akun, jumlah, dan tanggal sebelum menyetujui perubahan. Jika hasilnya belum jelas, minta agen memeriksa kampanye sebelum mencoba lagi. Sebelum penayangan, periksa materi iklan dan penargetan yang berlaku. Untuk Amazon, periksa produk dan penawaran. Pada Amazon dan Microsoft, jumlah untuk periode penayangan dicadangkan secara lokal. Belanja harian dapat melampaui rata-rata dan penyedia belum memverifikasi batas total. Untuk mengunggah gambar atau video, buka aset klien dari permintaan yang telah disetujui. Minta daftar peringatan tim dan keputusan yang tercatat dalam log auditnya. Permintaan persetujuan menyertakan tautan ke kebijakan anggaran resmi platform. Jika kampanye berubah saat Anda meninjaunya, minta agen menampilkan versi terkini dan membuat usulan baru. Minta agen mencari negara atau bahasa untuk draf, mengubah detail atau gambar sampul kampanye, atau memperbarui teks untuk bahasa dan platform tertentu.",
+    "advertising": "<strong>Advertising Agent</strong> mengelola kampanye klien yang Anda miliki di AdGoes.live. Agen ini membaca data Anda dengan masuk UnlikeOtherAI Anda, jadi Anda tidak memberinya token atau kata sandi vendor, dan ia meminta persetujuan Anda sebelum setiap perubahan.",
     "title": "Pekerjakan agen yang disediakan Nessie",
     "intro": "Nessie menyediakan agen yang dibuat untuk satu pekerjaan. Yang pertama adalah <strong>Direktur Penjualan</strong>: ia mencari pekerjaan untuk bisnis dan membantu memenangkannya, dengan mengikuti metode penjualan Nessie. Setelah dipekerjakan, ia ditambahkan ke tim Anda sebagai agen bersama yang Anda miliki. Anda mengubah instruksi, model, dan alatnya seperti pada agen yang Anda buat sendiri.",
     "steps": [
@@ -93,7 +92,31 @@
         "Masing-masing punya sakelar sendiri di <strong>Memulai</strong> bagi yang boleh memberikan atau mencabutnya."
       ],
       "note": "Direktur Penjualan tidak meminta satu pun dari ini."
-    }
+    },
+    "advertisingSteps": [
+      "Buka <strong>Admin</strong> → <strong>Toko Agen</strong>. Pada kartu <strong>Advertising Agent</strong>, tekan <strong>Pekerjakan</strong>, lalu buka percakapannya.",
+      "Tanyakan klien mana yang dapat diakses tim Anda. Pilih satu sebelum Anda bertanya tentang kampanye.",
+      "Mulai dengan pertanyaan atau draf, misalnya kampanye klien itu dan hasilnya.",
+      "Ketika agen mengusulkan perubahan, baca kartunya. Periksa klien dan perubahan persisnya. Jika perubahan dapat membelanjakan uang, periksa akun iklan, anggaran harian, mata uang, dan zona waktu.",
+      "Tekan <strong>Setujui</strong> untuk mengizinkan satu perubahan itu, atau <strong>Batal</strong> untuk menolaknya. Setiap perubahan memerlukan persetujuannya sendiri.",
+      "Jika hasilnya tidak jelas atau kehabisan waktu, minta agen memeriksa kampanyenya sebelum Anda mencoba lagi."
+    ],
+    "advertisingTermsIntro": "Yang ditampilkan kartu persetujuan:",
+    "advertisingTerms": [
+      "<strong>Klien</strong> dan <strong>Akun iklan</strong>: milik siapa kampanyenya dan akun mana yang membayar.",
+      "<strong>Anggaran harian</strong> dan <strong>Maksimum seumur hidup</strong>: angka harian dan, jika penyedia memilikinya, jumlah paling banyak yang boleh dibelanjakan.",
+      "<strong>Zona waktu</strong>, <strong>Mulai</strong>, <strong>Akhir</strong>, atau <strong>Tanggal pengiriman (termasuk)</strong>: kapan kampanye berjalan, dalam zona waktu jadwal akun iklan. <strong>Akhir (tidak termasuk)</strong> berarti pengiriman berhenti pada saat itu.",
+      "<strong>Cadangan lokal</strong>: jumlah yang ditahan Nessie untuk seluruh jadwal jika penyedia menetapkan anggaran harian rata-rata, seperti Amazon dan Microsoft. Ini bukan batas seumur hidup, dan pengeluaran harian dapat melebihi rata-rata.",
+      "<strong>Materi iklan untuk ditinjau</strong> dan <strong>Target efektif</strong>: iklan dan audiens yang tersimpan untuk diperiksa sebelum iklan yang dijeda diterapkan. Untuk Amazon, periksa juga daftar produk dan tawarannya.",
+      "<strong>Ketentuan anggaran penyedia</strong>: aturan penyedia sendiri, dengan tautan ke kebijakan anggaran resminya."
+    ],
+    "advertisingNotes": [
+      "Untuk mengunggah gambar atau video, gunakan <strong>Buka aset klien</strong> pada permintaan yang disetujui. Untuk menghubungkan akun iklan, gunakan <strong>Lanjutkan ke penyedia</strong> pada kartunya.",
+      "Anda dapat meminta peringatan tim dan keputusan audit tanpa memilih klien. Untuk mengakui sebuah peringatan, Anda menyetujuinya pada kartu.",
+      "Jika kampanye berubah saat Anda meninjaunya, minta agen menampilkan versi terbaru dan mengusulkan perubahan lagi.",
+      "Agen dapat menemukan negara dan bahasa draf, mengedit detail kampanye atau gambar sampul, dan memperbarui salinan tersimpan untuk satu bahasa dan platform.",
+      "Untuk menyalakan atau mematikan operasi tunggal, buka <strong>Lanjutan</strong> → <strong>Akses</strong> → <strong>Alat dan aplikasi</strong> pada agen yang dipekerjakan, lalu gunakan bagian <strong>AdGoes.live</strong>."
+    ]
   },
   "store": {
     "title": "Temukan dan bagikan salinan di Agent Store",
@@ -131,7 +154,7 @@
       "<strong>Daftar tugas</strong> — daftar periksa yang dapat dipakai ulang dan dikerjakannya, saat daftar tugas diaktifkan.",
       "<strong>Sub-agen</strong> — agen yang dapat diberinya pekerjaan.",
       "<strong>Pemicu</strong> — semua yang membangunkannya: jadwal, peristiwa, webhook, dan pemicu manual. Lihat <automations>pemicu dan otomatisasi</automations>.",
-      "<strong>Lanjutan</strong> — hal-hal yang jarang Anda buka: <strong>Dokumen</strong>-nya, <strong>Memori</strong>-nya, <strong>Akses</strong>-nya (yang boleh dipakainya dan siapa yang boleh memakainya), dan <strong>Aktivitas</strong>-nya (percakapan dan eksekusi yang gagal), lalu sakelar daftar tugas dan menghapus agen."
+      "<strong>Lanjutan</strong>: hal-hal yang jarang Anda buka, yaitu <strong>Dokumen</strong>, <strong>Memori</strong>, <strong>Akses</strong> (apa yang boleh dipakainya dan siapa yang boleh memakainya), dan <strong>Aktivitas</strong> (<strong>Percakapan</strong>, <strong>Tugas yang gagal</strong>, dan <strong>Pembantu yang dimulainya</strong>), lalu sakelar daftar tugas dan penghapusan agen."
     ],
     "header": "Di bagian atas halaman, <strong>Buka percakapan</strong> tersedia untuk agen yang dapat Anda ajak bicara langsung. Jika Anda dapat melihat agen bersama tetapi tidak dapat mengeditnya, gunakan <strong>Buat salinan milik Anda</strong> untuk membuat salinan sendiri. Di bawah nama, pada setiap tab, Anda dapat melihat apa yang sedang dilakukan agen dan siapa yang mengelolanya. <strong>Hentikan</strong> muncul saat agen bekerja.",
     "figureAlt": "Halaman agen pada tab Tentang, dengan deretan tab dari Tentang sampai Lanjutan",
@@ -167,7 +190,7 @@
     "items": [
       "<strong>Instruksi</strong>, di tab <strong>Tentang</strong>, adalah tempat setiap eksekusi dimulai. Jelaskan untuk apa agen itu, bagaimana ia harus bekerja, dan kapan ia harus bertanya. Instruksi disimpan sebagai dokumen <code>AGENTS.md</code> milik agen. Preferensi yang dipelajari agen dari percakapan tersimpan dalam memori. Untuk mengubah instruksi tetap agen, edit instruksi tersebut di sini.",
       "Instruksi boleh sepanjang yang dibutuhkan pekerjaan: agen selalu membacanya secara utuh. Jika panjang, <strong>Tentang</strong> akan menyebutkannya, karena instruksi yang lebih pendek menyisakan lebih banyak ruang untuk pekerjaan itu sendiri.",
-      "<strong>Opsi lainnya</strong> di bawah instruksi berisi <strong>Suara dan gaya</strong>: cara agen berbicara dengan orang (pilih gaya seperti <strong>Singkat dan langsung</strong>, lalu edit kalimatnya) dan suara yang digunakannya dalam panggilan. Gaya kerjanya disimpan di <code>personality.md</code>.",
+      "<strong>Opsi lainnya</strong> di bawah instruksi berisi <strong>Suara dan gaya</strong>: di bawah <strong>Cara agen berbicara kepada Anda</strong>, pilih gaya seperti <strong>Singkat dan langsung</strong>, lalu edit kata-katanya. Gaya kerjanya disimpan di <code>personality.md</code>. Suara yang dipakainya dalam panggilan diatur di bawah <strong>Model</strong>.",
       "<strong>Lanjutan</strong> → <strong>Dokumen</strong> adalah ruang dokumen milik agen itu. Simpan materi referensi di sana, dan agen akan membacanya saat bekerja. Sebuah dokumen dapat dibagikan lebih sempit daripada agennya.",
       "Jika <strong>Tentang</strong> menampilkan <strong>Pulihkan petunjuk yang diperlukan</strong>, seseorang telah mengarsipkan file yang dibutuhkan agen. Orang yang mengelola agen dapat memilih <strong>Pulihkan file yang diperlukan</strong> untuk mengembalikannya beserta riwayat yang tersimpan.",
       "Jika ada draf yang lebih baru di tab <strong>Tentang</strong>, pilih <strong>Buka draf</strong> untuk meninjaunya. Pilih <strong>Gunakan draf v…</strong> atau <strong>Pertahankan versi saat ini</strong>, lalu konfirmasi pilihan Anda. Kedua versi tetap ada di riwayat. Untuk memilih versi, Anda harus dapat mengedit agen dan membaca semua versi berkas.",
@@ -215,7 +238,7 @@
   },
   "phone": {
     "title": "Suaranya di telepon",
-    "text": "<strong>Tentang</strong> → <strong>Model</strong> → <strong>Opsi lainnya</strong> → <strong>Suara telepon</strong> memilih model dan suara yang digunakan agen saat panggilan telepon. Nomor telepon tim sendiri disiapkan di Klien; lihat <crm>nomor telepon dan saluran pelanggan</crm>. Dalam panggilan dengan tamu, agen menyapa penelepon tanpa menggunakan instruksi pribadinya."
+    "text": "<strong>Tentang</strong> → <strong>Model</strong> → <strong>Opsi lainnya</strong> → <strong>Suara telepon</strong> memilih model dan suara yang dipakai agen saat berbicara dalam panggilan telepon. Ini terpisah dari <strong>Suara</strong>, juga di bawah <strong>Opsi lainnya</strong>, yaitu suara untuk panggilan yang Anda buat dari aplikasi. Nomor telepon tim diatur di Klien; lihat <crm>nomor telepon dan saluran pelanggan</crm>. Pada panggilan tamu, agen menyapa penelepon tanpa memakai instruksi pribadinya."
   },
   "model": {
     "title": "Pilih modelnya",
@@ -223,11 +246,11 @@
       "Buka tab <strong>Tentang</strong> agen dan buka <strong>Model</strong>.",
       "Di bawah <strong>Seberapa cakap seharusnya agen ini?</strong>, pilih satu tingkat, dari <strong>Rendah</strong> sampai <strong>Ultra</strong>. Setiap tingkat menunjukkan model yang dijalankannya dan perkiraan berapa banyak balasan atau tugas yang lebih panjang yang bisa dibeli sejumlah kredit; tingkat yang lebih tinggi lebih mahal untuk pekerjaan yang sama. Tingkat yang tidak boleh Anda pilih akan abu-abu dan menjelaskan alasannya; lihat <levelAccess>Siapa yang bisa memilih tingkat</levelAccess>.",
       "Di bawah <strong>Berpikir</strong>, pertahankan <strong>Standar</strong>, atau pilih <strong>Cepat</strong> untuk balasan yang lebih cepat atau <strong>Mendalam</strong> untuk balasan yang lebih cermat; lihat <thinking>Berpikir</thinking>.",
-      "Buka <strong>Opsi lainnya</strong> untuk menjalankan agen dengan salah satu model Anda sendiri, untuk mengatur <strong>Usaha</strong> (seberapa keras model berpikir) pada model Anda sendiri, dan untuk <strong>Konteks kerja</strong>, yang dapat membiarkan agen memutuskan apa yang perlu diingat pada tugas panjang."
+      "Buka <strong>Opsi lainnya</strong> untuk mengatur <strong>Konteks kerja</strong> dan <strong>Suara</strong> panggilan. Pada salah satu model Anda sendiri, juga muncul <strong>Berpikir</strong>, yang mengatur seberapa keras model itu berpikir."
     ],
     "notes": [
       "Anda memilih tingkat, tidak pernah model menurut nama. Orang yang menjalankan Nessie memilih model di balik setiap tingkat dan seberapa keras ia berpikir. Ketika mereka mengubahnya, agen Anda memakai model baru mulai dari eksekusi berikutnya.",
-      "Claude tetap dapat berpikir pada pengaturan upaya penalaran terendah.",
+      "Pada model Anda sendiri, <strong>Nonaktif</strong> mematikan berpikir hanya jika model mengizinkannya. Beberapa model tetap berpikir sedikit, pada tingkat terendahnya.",
       "Model di balik tingkat juga bergantung pada tempat model organisasi Anda boleh berjalan; lihat <residency>Tempat model berjalan</residency>. Ketika tim Anda berjalan di satu wilayah, baris di bawah tingkat akan menyebutkannya, misalnya “Diproses di Uni Eropa.”",
       "Untuk menjalankan agen dengan paket AI yang sudah Anda bayar, hubungkan di <strong>Akun terhubung</strong>. Agen juga dapat berjalan dengan model di komputer Anda sendiri; lihat <localModels>model AI di komputer Anda sendiri</localModels>.",
       "Jika tidak ada model yang disiapkan untuk tempat model tim Anda boleh berjalan, kolom model akan menyebutkannya dan menyebut tempatnya. Pilih salah satu model Anda sendiri, atau minta pemilik atau admin memilih tempat lain.",
@@ -246,7 +269,7 @@
         "Orang yang menjalankan Nessie menentukan arti Standar dan Mendalam di setiap tingkat. Pilihan Anda tetap bermakna ketika Anda memindahkan agen ke tingkat lain.",
         "Jika suatu tingkat berhenti menawarkan pilihan agen, agen memakai Standar, dan kolom modelnya menyebutkan hal itu.",
         "Cepat atau Mendalam tampil di samping tingkat pada tab <strong>Tentang</strong> agen dan di laci agen saluran, misalnya <strong>Tinggi · Berpikir mendalam</strong>. Standar tidak menambahkan apa pun.",
-        "Pada model Anda sendiri tidak ada kontrol Berpikir: <strong>Opsi lainnya</strong> tetap menyediakan <strong>Usaha</strong>, dalam skala milik penyedia."
+        "Pada salah satu model Anda sendiri, pilihan <strong>Berpikir</strong> tingkat diganti: <strong>Opsi lainnya</strong> menampilkan <strong>Berpikir</strong> pada skala penyedia sendiri, dari <strong>Nonaktif</strong> sampai <strong>Ultra</strong>."
       ]
     },
     "residency": {
@@ -321,6 +344,22 @@
         "Hanya pemilik komputer yang dapat memilihnya, untuk agen miliknya sendiri.",
         "Program itu tidak pernah menjalankan alat sendiri. Ia mengusulkannya, dan Nessie menjalankannya dengan izin agen itu sendiri, seperti model lain.",
         "Anda tidak diminta jendela konteks: program itu mengelolanya sendiri."
+      ]
+    },
+    "workingContext": {
+      "title": "Konteks kerja",
+      "text": [
+        "Di bawah <strong>Model</strong> → <strong>Opsi lainnya</strong>, <strong>Konteks kerja</strong> menentukan cara agen menangani apa yang harus diingatnya selama tugas. Ini tidak membatasi apa yang boleh dibelanjakan sebuah tugas."
+      ],
+      "terms": [
+        {
+          "term": "Standar",
+          "meaning": "Cara biasa. Setiap agen dimulai dari sini."
+        },
+        {
+          "term": "Dikelola agen",
+          "meaning": "Agen memutuskan apa yang disimpan, diringkas, atau diambil ulang selama bekerja. Ini dapat membantu tugas yang panjang. Biaya dan kualitasnya bergantung pada model."
+        }
       ]
     }
   },
@@ -397,7 +436,7 @@
       "<strong>Pribadi</strong> / <strong>Bersama</strong> — siapa yang dapat melihat dan menggunakan agen.",
       "<strong>Dimiliki oleh Anda</strong> / <strong>Dimiliki tim</strong> — siapa yang dapat mengubahnya.",
       "<strong>Pembantu</strong> — agen sementara yang dimulai agen lain untuk sebagian pekerjaannya.",
-      "<strong>Perlu perhatian</strong> — di tab Tentang: ada sesuatu yang menghentikan agen bekerja semestinya, seperti model yang tidak lagi ditawarkan atau pemicu yang berhenti. Statusnya menautkan ke perbaikannya."
+      "<strong>Perlu perhatian</strong>: pada tab Tentang, ada sesuatu yang menghentikan agen bekerja sebagaimana mestinya, misalnya model yang tidak lagi ditawarkan atau pemicu yang berhenti. Tautannya menuju perbaikan; lihat <attention>Perbaiki yang dilaporkan Perlu perhatian</attention>."
     ]
   },
   "good": {
@@ -408,6 +447,177 @@
       "Setiap email yang ditulis agen menunggu seseorang menekan <strong>Kirim</strong>.",
       "Untuk berbicara dengan agen, mengarahkan pekerjaan mereka, dan menjawab pertanyaan mereka, lihat <conversations>bekerja dengan agen</conversations>.",
       "Aplikasi terhubung seperti ChatGPT atau Claude dapat mengubah agen untuk Anda setelah Anda mengizinkan <strong>Buat dan ubah agen</strong>; lihat <connectAgents>Ubah agen dari aplikasi yang terhubung</connectAgents>."
+    ]
+  },
+  "clientsChannels": {
+    "title": "Pantau saluran Kliennya",
+    "text": [
+      "Pada halaman <strong>Lanjutan</strong> → <strong>Akses</strong> agen, <strong>Saluran Klien</strong> mencantumkan setiap saluran pelanggan yang ditanganinya. Tekan saluran untuk membuka halamannya, tempat perannya dan instruksinya diubah."
+    ],
+    "items": [
+      "<strong>Saluran ini terputus.</strong> Tekan <strong>Buka kanal</strong> dan sambungkan ulang.",
+      "<strong>Saluran ini saat ini hanya dapat membaca pesan.</strong> Agen tidak dapat mengirim balasan di sana sebelum ini diperbaiki pada halaman saluran.",
+      "<strong>Akses agen pada saluran ini perlu diperbarui.</strong> Tekan <strong>Buka kanal</strong> dan perbarui perannya.",
+      "Baris obrolan situs web juga menampilkan folder tempat ia menjawab, balasan otomatis hari ini, dan apakah balasan itu dijeda.",
+      "Untuk menempatkan agen di saluran lain, tekan <strong>Tambahkan ke saluran lain</strong>."
+    ]
+  },
+  "memberChats": {
+    "title": "Biarkan seluruh tim mengobrol satu lawan satu dengan agen bersama",
+    "text": [
+      "Anggota biasanya bertemu agen bersama di kanal. Pemilik atau admin organisasi juga dapat memberi setiap orang di tim obrolan pribadi dengannya."
+    ],
+    "steps": [
+      "Buka tab <strong>Lanjutan</strong> agen, pilih <strong>Akses</strong>, lalu cari <strong>Siapa yang boleh menggunakannya</strong>.",
+      "Nyalakan <strong>Orang di tim dapat mengobrol dengannya satu lawan satu</strong>."
+    ],
+    "after": [
+      "Setiap orang mendapat obrolan sendiri, dan agen bekerja di sana dengan apa yang dapat dilihat orang itu. Tidak ada orang lain di tim yang melihat obrolan itu.",
+      "Sakelar ini untuk agen bersama yang dibuat tim Anda. Sakelar ini tidak tersedia untuk agen bawaan atau sub-agen. Memasukkan agen ke obrolan dengan beberapa orang tetap memerlukan pemilik atau admin organisasi.",
+      "Selama sakelar ini mati, hanya pemilik agen dan pemilik serta admin organisasi yang dapat memulai obrolan seperti itu. Anggota yang diawasi tetap hanya dapat memakai agen yang diizinkan admin mereka."
+    ]
+  },
+  "needsAttention": {
+    "title": "Perbaiki yang dilaporkan Perlu perhatian",
+    "text": [
+      "Tab <strong>Tentang</strong> menampilkan daftar <strong>Perlu perhatian</strong> ketika ada sesuatu yang menghentikan agen bekerja sebagaimana mestinya. Setiap baris memiliki tautan ke tempat Anda memperbaikinya."
+    ],
+    "terms": [
+      {
+        "term": "Modelnya tidak lagi tersedia, sehingga tidak dapat memulai pekerjaan baru.",
+        "meaning": "Tekan <strong>Pilih model lain</strong> dan pilih tingkat atau model di bawah <strong>Model</strong>."
+      },
+      {
+        "term": "Alamat emailnya ditangguhkan",
+        "meaning": "Alasannya menyusul, jika ada. Tekan <strong>Buka pengaturan emailnya</strong>."
+      },
+      {
+        "term": "Sebuah pemicu berhenti berjalan.",
+        "meaning": "Pemilik dan admin organisasi melihat ini, dengan jumlah jika ada beberapa. Tekan <strong>Buka Pemicu</strong>, perbaiki penyebabnya, lalu lihat <automations>pemicu dan otomatisasi</automations>."
+      },
+      {
+        "term": "Tugas yang dimulainya sendiri gagal.",
+        "meaning": "Tekan <strong>Lihat apa yang salah</strong>. Ini membuka <strong>Aktivitas</strong>, yang menjelaskan alasannya."
+      }
+    ],
+    "after": [
+      "Jika agen tidak berada di kanal mana pun yang dapat Anda lihat, hal itu ditampilkan di bawah <strong>Tempat ia bekerja</strong>. Tambahkan agen dari kanal."
+    ]
+  },
+  "memoryService": {
+    "title": "Sambungkan layanan memori dan periksa",
+    "text": [
+      "Memori yang dipelajari disimpan oleh layanan memori terpisah, yang disambungkan oleh pengelola Nessie Anda. Tidak ada yang perlu Anda atur di aplikasi, dan halaman <strong>Memori</strong> tidak menyatakan apakah layanannya tersambung."
+    ],
+    "steps": [
+      "Buka <strong>Apps</strong>, pilih <strong>Diverifikasi oleh Nessie</strong>, lalu pilih <strong>Memori</strong>.",
+      "Di bawah <strong>Koneksi</strong>, tekan <strong>Periksa koneksi</strong>. Nessie mencoba satu bacaan dan satu simpanan atas nama Anda dan tidak menulis memori apa pun.",
+      "Baca hasilnya untuk <strong>Membaca memori</strong> dan <strong>Menyimpan memori</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Berfungsi",
+        "meaning": "Bagian itu tersambung."
+      },
+      {
+        "term": "Belum diatur di Nessie ini",
+        "meaning": "Orang yang menjalankannya belum menyambungkan layanan memori."
+      },
+      {
+        "term": "Memerlukan masuk UnlikeOtherAI Anda di tim ini",
+        "meaning": "Masuk dengan UnlikeOtherAI di tim ini, lalu periksa lagi."
+      },
+      {
+        "term": "Tidak dipasangkan dengan Nessie ini: layanan memori dimatikan atau memegang rahasia yang berbeda",
+        "meaning": "Tanyakan kepada orang yang menjalankan Nessie Anda."
+      },
+      {
+        "term": "Layanan memori menolaknya",
+        "meaning": "Tanyakan kepada orang yang menjalankan Nessie Anda."
+      },
+      {
+        "term": "Layanan memori tidak menjawab; coba lagi sebentar lagi",
+        "meaning": "Tunggu sebentar lalu periksa lagi."
+      }
+    ]
+  },
+  "agentMail": {
+    "title": "Baca surat agen",
+    "text": [
+      "Buka <strong>Lanjutan</strong> → <strong>Akses</strong> → <strong>Email</strong> pada agen, lalu tekan <strong>Buka kotak masuk</strong>. Anda dapat membaca surat di sini tetapi tidak dapat menulisnya. Alamatnya ada di bagian atas."
+    ],
+    "items": [
+      "<strong>Kotak Masuk</strong>, <strong>Terkirim</strong>, <strong>Karantina</strong>, dan <strong>Spam</strong> menampilkan surat yang berbeda.",
+      "Di <strong>Kotak Masuk</strong> dan <strong>Terkirim</strong>, gunakan <strong>Cari email</strong>, lalu tekan <strong>Cari</strong>. Tekan sebuah hasil untuk membuka percakapannya pada pesan itu.",
+      "Jika Anda mengelola agen, setiap pesan yang diterima memiliki tombol: <strong>Tandai sebagai spam</strong> atau <strong>Blokir pengirim</strong> di kotak masuk, <strong>Lepaskan ke Kotak Masuk</strong>, <strong>Tandai sebagai spam</strong> atau <strong>Blokir pengirim</strong> di karantina, dan <strong>Pulihkan ke Kotak Masuk</strong> atau <strong>Blokir pengirim</strong> di spam. Memulihkan pesan juga mengizinkan pengirimnya.",
+      "Surat di <strong>Spam</strong> atau <strong>Karantina</strong> dihapus tujuh hari setelah tiba di sana. Pesan yang ditahan menampilkan tanggalnya.",
+      "Jika halaman mengatakan Anda tidak dapat membaca email agen, tekan <strong>Buka Akses</strong>."
+    ]
+  },
+  "agentMailReasons": {
+    "title": "Mengapa sebuah pesan ditahan",
+    "items": [
+      "<strong>Layanan surat menemukan malware dalam pesan ini.</strong>",
+      "<strong>Domain pengirim tidak mengonfirmasi bahwa ia mengirim pesan ini.</strong>",
+      "<strong>Layanan surat menandai ini sebagai spam.</strong>",
+      "<strong>Seseorang menandai ini sebagai spam.</strong>",
+      "<strong>Pengirim tidak ada di tim ini atau dalam daftar yang diizinkan.</strong>",
+      "<strong>Alamat pengirim tidak dapat diverifikasi.</strong>",
+      "<strong>Pengirim diblokir.</strong>",
+      "<strong>Terlalu banyak pesan masuk dalam satu jam terakhir.</strong>",
+      "<strong>Jev menemukan teks yang mencoba memberi instruksi atau mengambil alih agen.</strong>",
+      "<strong>Terlalu panjang untuk diperiksa Jev. Lepaskan hanya jika Anda memercayainya.</strong>"
+    ]
+  },
+  "todos": {
+    "title": "Kerjakan daftar tugas agen",
+    "text": [
+      "Daftar tugas adalah daftar periksa yang dikerjakan agen, satu langkah demi satu langkah. Templat adalah daftar periksa yang Anda simpan dan mulai lagi berulang kali.",
+      "Buka tab <strong>Daftar tugas</strong> agen. Jika daftar tugas mati, tab itu menampilkan sakelar <strong>Aktifkan daftar tugas untuk agen ini</strong>. Sakelar itu juga ada di tab <strong>Lanjutan</strong>. Hanya pemilik atau admin organisasi yang dapat menyalakan atau mematikannya."
+    ],
+    "steps": [
+      "Tekan <strong>Daftar tugas baru</strong>. Nyalakan <strong>Simpan sebagai templat</strong> untuk membuat templat sebagai gantinya.",
+      "Jika <strong>Visibilitas</strong> ditawarkan, pilih <strong>Hanya Anda</strong> atau <strong>Dibagikan dengan tim</strong>.",
+      "Beri judul, atau nama dan deskripsi untuk sebuah templat.",
+      "Di bawah <strong>Langkah berurutan</strong>, beri setiap langkah <strong>Judul</strong> dan <strong>Instruksi</strong>. Gunakan <strong>Tambah langkah</strong> untuk menambah lagi, dan panah untuk mengubah urutannya.",
+      "Tekan <strong>Buat daftar tugas</strong> atau <strong>Buat templat</strong>. Daftar itu muncul di daftar dengan statusnya dan kemajuannya."
+    ],
+    "after": [
+      "Setiap orang yang dapat melihat agen dapat membaca langkah-langkah daftar tugas bersama, jadi jangan masukkan kata sandi dan kunci."
+    ]
+  },
+  "todoRun": {
+    "title": "Jalankan daftar tugas dan ikuti",
+    "steps": [
+      "Tekan sebuah daftar tugas dalam daftar untuk membukanya.",
+      "Pilih <strong>Kanal untuk dijalankan</strong> dan tekan <strong>Jalankan sekarang</strong>. Agen harus berada di kanal itu; daftar tugas pribadi hanya berjalan dalam percakapan Anda sendiri dengannya.",
+      "Pantau langkah-langkahnya. Setiap langkah berstatus <strong>Tertunda</strong>, <strong>Sedang dikerjakan</strong>, <strong>Selesai</strong>, <strong>Gagal</strong>, atau <strong>Dilewati</strong>. Anda dapat mengatur status sebuah langkah sendiri jika Anda yang membuat daftar tugasnya, memiliki agennya, atau merupakan pemilik atau admin organisasi.",
+      "Tekan <strong>Buka utas</strong> untuk membaca percakapannya, atau <strong>Batalkan daftar tugas</strong> untuk menghentikannya."
+    ],
+    "after": [
+      "Daftar tugas berstatus <strong>Terbuka</strong>, <strong>Sedang dikerjakan</strong>, <strong>Selesai</strong>, atau <strong>Dibatalkan</strong>. <strong>Jadikan templat</strong> pada daftar tugas yang terbuka menyimpan langkah-langkahnya untuk lain waktu."
+    ]
+  },
+  "todoTemplates": {
+    "title": "Gunakan dan ulangi templat",
+    "items": [
+      "<strong>Buat daftar tugas dari templat</strong> memulai daftar tugas baru dari templat yang <strong>Aktif</strong>. Templat juga dapat berstatus <strong>Draf</strong> atau <strong>Diarsipkan</strong>.",
+      "<strong>Edit</strong> mengubah templat. Perubahan tersimpan saat Anda mengetik. <strong>Arsipkan</strong> menonaktifkannya.",
+      "<strong>Ulangi sesuai jadwal</strong> menjalankannya setiap sekian jam. Pilih <strong>Kanal</strong> dan <strong>Setiap (jam)</strong>, lalu tekan <strong>Buat jadwal</strong>. Pemilik dan admin organisasi dapat melakukan ini.",
+      "Hanya pemilik dan admin organisasi yang dapat mengelola templat bersama. Templat pribadi Anda boleh Anda ubah.",
+      "Agen dapat mengusulkan templat bersama. Templat itu menampilkan <strong>diusulkan oleh agen</strong> dan <strong>menunggu persetujuan</strong> sampai admin menjawab kartu di percakapan. Templat yang diusulkannya untuk pekerjaan pribadi Anda dapat langsung dipakai."
+    ]
+  },
+  "phoneApps": {
+    "title": "Agen di aplikasi ponsel",
+    "text": [
+      "Aplikasi iPhone, iPad, dan Android memiliki layar agen sendiri. Buka <strong>Admin</strong>, di bilah bawah atau di bawah <strong>Lainnya</strong>, lalu <strong>Agen</strong>."
+    ],
+    "items": [
+      "Gunakan chip <strong>Milik saya</strong>, <strong>Bersama</strong>, dan <strong>Bawaan</strong>, dan <strong>Agen baru</strong> untuk menambah satu. <strong>Toko Agen</strong> adalah tab di samping <strong>Agen</strong>.",
+      "Halaman agen memiliki tab yang sama dengan di web. <strong>Dokumen</strong>, <strong>Memori</strong>, <strong>Akses</strong>, dan <strong>Aktivitas</strong> adalah baris di bawah <strong>Lanjutan</strong>.",
+      "Bantuan untuk mengubah agen adalah baris <strong>Asisten Desain</strong> di bawah namanya, bukan tombol di bilah judul.",
+      "<strong>Terbitkan ke Toko Agen</strong>, kotak masuk email, dan <strong>Buka percakapan</strong> juga ada di sana."
     ]
   }
 }

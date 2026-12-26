@@ -10,17 +10,22 @@
     "access": "UOA ha de poder accedir per HTTPS a la configuració signada i a les claus públiques de l’API en una adreça pública. Si l’API només té una adreça privada, prova els serveis per separat i explica’m què impedeix iniciar sessió."
   },
   "needs": {
-    "heading": "Executa Nessie a la teva màquina",
-    "intro": "Per connectar un ordinador a un equip existent, <computers>instal·la Nessie Computer</computers>. Per executar tota la plataforma, segueix els passos següents.",
-    "open": "Quan els serveis estiguin a punt, obre <app>Nessie</app> en aquesta màquina. Fes servir l’enllaç privat de configuració de l’API per crear el primer compte de propietari. No exposis aquesta instal·lació local a la internet pública.",
+    "heading": "Instal·la Nessie al teu propi ordinador",
+    "intro": "Això executa tota la plataforma en una màquina, perquè tu l'usis en aquella màquina. Per connectar un ordinador a un equip existent, <computers>instal·la Nessie Computer</computers>. Necessites:",
+    "open": "Obre <app>Nessie</app> en aquesta màquina. Per crear el primer compte, obre l'enllaç de configuració d'un sol ús escrit al registre privat. Mantén aquesta instal·lació fora d'internet públic. El registre és a:",
     "production": "Desplegament en un servidor",
     "items": [
       "<strong>PostgreSQL amb <code>pgvector</code>.</strong> És imprescindible i no es pot substituir: les migracions executen <code>CREATE EXTENSION vector</code> i creen columnes <code>vector(1024)</code>. En producció s’utilitza <code>pgvector/pgvector:pg17</code>.",
-      "<strong>Node 22 i pnpm.</strong> Tots els Dockerfile de <code>infrastructure/docker/</code> parteixen de <code>node:22-slim</code>, i el repositori fixa el gestor de paquets al <code>package.json</code> de l’arrel (<code>pnpm@10.22.0</code>).",
+      "<strong>Node.js 22 o 24 i pnpm.</strong> Cada Dockerfile de <code>infrastructure/docker/</code> es construeix sobre <code>node:22-slim</code>, i el repositori fixa el seu gestor de paquets al <code>package.json</code> arrel (<code>pnpm@10.22.0</code>).",
       "<strong>Un endpoint de model compatible amb OpenAI i una clau.</strong> Tant els agents com les incrustacions hi passen. Consulta «Configuració de la inferència» més avall.",
       "<strong>Emmagatzematge d’objectes compatible amb S3</strong>, per a qualsevol desplegament que no sigui el d’un desenvolupador local. Les càrregues al disc local es rebutgen fora del mode <code>local</code>, i això fa fallar l’inici en lloc de permetre un arrencament degradat. Consulta «Una màquina o un núvol gestionat»."
     ],
-    "tooling": "Per al desplegament amb contenidors descrit més avall calen Docker i un proxy invers; si s’hi ha de poder accedir des d’internet, també calen un domini i TLS."
+    "tooling": "Per al desplegament amb contenidors descrit més avall calen Docker i un proxy invers; si s’hi ha de poder accedir des d’internet, també calen un domini i TLS.",
+    "ports": "Els ports 5454 i 5455 han d'estar lliures, o defineix <code>NESSIE_API_PORT</code> i <code>NESSIE_ADMIN_PORT</code> amb dos altres ports lliures i fes servir l'adreça que mostra l'script. Executa'l com a usuari normal, no com a root, i sempre com el mateix usuari. Fes servir un checkout nou i un terminal que no tingui credencials d'un altre desplegament. No cal un compte de GitHub ni un compte de Remember.",
+    "run": "Clona el repositori i executa l'script d'instal·lació. Instal·la els paquets fixats, construeix Nessie, inicia PostgreSQL a Docker, prepara la base de dades i inicia l'aplicació. Deixa el terminal obert:",
+    "ready": "Espera el missatge que diu que Nessie està a punt. Després, comprova-ho des d'un segon terminal. Una instal·lació que funciona respon amb <code>\"ready\":true</code>. Això comprova Nessie i la seva base de dades, no cap model ni altre servei que connectis:",
+    "owner": "Crea el compte de propietari amb la teva pròpia adreça de correu i una contrasenya que no facis servir a cap altre lloc. No comparteixis mai l'enllaç ni el registre. Si l'enllaç ha caducat, atura l'aplicació i torna-la a iniciar per obtenir-ne un de nou.",
+    "failed": "Si l'script s'atura abans que Nessie estigui a punt, llegeix el mateix registre."
   },
   "components": {
     "heading": "Els components i com encaixen",
@@ -89,7 +94,8 @@
   "inference": {
     "heading": "Configurar la inferència",
     "chat": "El xat és compatible amb OpenAI. <code>NESSIE_MODEL_BASE_URL</code> indica l’endpoint, <code>NESSIE_MODEL_API_KEY</code> la credencial bearer i <code>NESSIE_MODEL_PROVIDER</code> el nom de l’adaptador. Nessie inclou adaptadors per a <code>openai</code>, <code>kimi</code> i <code>deepseek</code>; la resta es connecten amb el connector genèric compatible amb OpenAI. <code>NESSIE_MODEL_NAME</code> defineix el model predeterminat del desplegament, tot i que la selecció de model de cada agent té prioritat.",
-    "embeddings": "<strong>Les incrustacions s’encaminen per separat</strong>, perquè pot ser que el proveïdor de xat no les ofereixi; per exemple, DeepSeek no té cap endpoint d’incrustacions. Cada camp <code>NESSIE_EMBEDDING_*</code> que no s’hagi definit hereta el valor del proveïdor de xat. Per tant, si no se’n configura cap, les incrustacions s’envien a l’endpoint de xat. Si el proveïdor de xat no pot generar incrustacions, defineix <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> i el segment de servei si el proxy hi encamina les peticions. Si la configuració és incorrecta, l’error no és evident: la recuperació de memòria i la cerca a la base de coneixement es degraden a una cerca lèxica i continuen, mentre registren <code>kb_search: query embedding failed</code>."
+    "embeddings": "<strong>Les incrustacions s’encaminen per separat</strong>, perquè pot ser que el proveïdor de xat no les ofereixi; per exemple, DeepSeek no té cap endpoint d’incrustacions. Cada camp <code>NESSIE_EMBEDDING_*</code> que no s’hagi definit hereta el valor del proveïdor de xat. Per tant, si no se’n configura cap, les incrustacions s’envien a l’endpoint de xat. Si el proveïdor de xat no pot generar incrustacions, defineix <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> i el segment de servei si el proxy hi encamina les peticions. Si la configuració és incorrecta, l’error no és evident: la recuperació de memòria i la cerca a la base de coneixement es degraden a una cerca lèxica i continuen, mentre registren <code>kb_search: query embedding failed</code>.",
+    "local": "Una instal·lació en un sol ordinador fa servir Ollama a la mateixa màquina, tret que defineixis aquestes variables. Vegeu <local>Dona un model als agents</local>."
   },
   "signIn": {
     "mobileLaunch": "Si cal tornar a iniciar sessió, l’aplicació obre la pantalla d’inici de sessió. Utilitza el selector d’equip de la part superior per canviar d’equip a tota l’aplicació. Si canvies el tema o el mode de concentració en un dispositiu, el canvi també es mostra als altres dispositius on has iniciat sessió.",
@@ -150,6 +156,52 @@
     "title": "Troba l’equip al qual t’han convidat",
     "text": [
       "Si no veus l’equip després d’iniciar sessió, comprova que has fet servir el compte convidat i torna a obrir la invitació original. Si encara no hi pots entrar, demana a la persona que t’ha convidat que comprovi l’adreça i el teu accés a l’equip."
+    ]
+  },
+  "choose": {
+    "title": "Tria com executar Nessie",
+    "terms": [
+      {
+        "term": "Nessie Cloud",
+        "meaning": "Nosaltres l'executem i tu inicies sessió des del navegador. Comença amb <cloud>Comença amb Nessie Cloud</cloud>."
+      },
+      {
+        "term": "Un ordinador propi",
+        "meaning": "La plataforma completa en una màquina Linux o macOS, per usar-la en aquella màquina. Vegeu <local>Instal·la Nessie al teu propi ordinador</local>."
+      },
+      {
+        "term": "Un servidor per al teu equip",
+        "meaning": "L'executes a la teva pròpia infraestructura amb inici de sessió únic, un domini i emmagatzematge d'objectes. Vegeu <server>Desplegament en un servidor</server>."
+      },
+      {
+        "term": "Connecta només un ordinador",
+        "meaning": "El teu equip ja té Nessie i vols que els seus agents treballin a la teva màquina. <computers>Instal·la Nessie Computer</computers>."
+      }
+    ],
+    "after": [
+      "Si executes Nessie tu mateix, la <licence>Nessie Source License</licence> en fixa les condicions: tens totes les funcions amb qualsevol nombre de persones i agents, pagues el teu propi allotjament i els serveis que connectes, i algunes organitzacions necessiten una llicència de pagament."
+    ]
+  },
+  "localModel": {
+    "title": "Dona un model als agents",
+    "text": [
+      "Nessie s'inicia i pots crear el compte de propietari sense cap model, però els agents n'necessiten un per respondre. Per defecte, una instal·lació local fa servir <ollama>Ollama</ollama> a la mateixa màquina, en aquesta adreça:"
+    ],
+    "steps": [
+      "Instal·la i inicia Ollama.",
+      "En un altre terminal, descarrega el model de xat i el model d'embeddings. L'script d'instal·lació no els descarrega."
+    ],
+    "after": [
+      "Per fer servir un altre proveïdor, defineix <code>NESSIE_MODEL_PROVIDER</code>, <code>NESSIE_MODEL_BASE_URL</code>, <code>NESSIE_MODEL_NAME</code> i <code>NESSIE_MODEL_API_KEY</code> abans d'iniciar Nessie. El model d'embeddings ha de retornar 1.024 números. Vegeu <inference>Configuració de la inferència</inference>."
+    ]
+  },
+  "localCare": {
+    "title": "Atura, reinicia i fes una còpia de seguretat",
+    "text": [
+      "Prem Ctrl+C al primer terminal per aturar Nessie. Per tornar-lo a iniciar, executa això des del checkout:"
+    ],
+    "after": [
+      "Abans d'actualitzar, fes una còpia de seguretat de dues coses juntes: la base de dades, que està al seu propi volum de Docker, i tota la carpeta <code>~/.nessie/self-host</code>, que conté els fitxers pujats i les claus que desbloquegen les dades protegides. Guarda les còpies en privat. Si elimines el volum o perds les claus, és possible que les dades no es puguin recuperar."
     ]
   }
 }

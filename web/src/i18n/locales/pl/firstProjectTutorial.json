@@ -1,0 +1,72 @@
+{
+  "goal": {
+    "title": "Co zrobisz",
+    "text": [
+      "Zaplanujesz wiosenne menu kawiarni na tablicy: projekt, tablicę, trzy zgłoszenia i jedno z nich wykonane przez agenta."
+    ],
+    "items": [
+      "Musisz być właścicielem lub administratorem organizacji (zobacz <roles>Poziomy dostępu</roles>), bo tylko oni mogą dać agentowi narzędzia do zgłoszeń i regułę, która go uruchamia.",
+      "Potrzebujesz prywatnego agenta, którego jesteś właścicielem, z wybranym modelem. Zobacz <firstAgent>Utwórz swojego pierwszego agenta</firstAgent> oraz, by poznać różnicę między prywatnym a wspólnym, <sharing>Kto może go używać i kto może go zmieniać</sharing>."
+    ]
+  },
+  "project": {
+    "title": "1. Utwórz projekt i jego tablicę",
+    "steps": [
+      "W <strong>Projekty</strong> wybierz <strong>Nowy projekt</strong>. Otworzy się okno <strong>Utwórz projekt</strong>.",
+      "Wpisz <strong>Wiosenne menu</strong> w polu <strong>Nazwa</strong> i wybierz <strong>Utwórz projekt</strong>. Projekt otworzy się z jedną tablicą, <strong>Główną tablicę</strong>.",
+      "Na liście <strong>Projekty</strong>, pod <strong>Wiosenne menu</strong>, wybierz <strong>Nowa tablica</strong>, czyli przycisk plus obok <strong>Tablice</strong>. Otworzy się okno <strong>Nowa tablica</strong>.",
+      "Wpisz <strong>Uruchomienie menu</strong> w polu <strong>Nazwa</strong>, zostaw zaznaczone <strong>Zacznij od domyślnych kolumn</strong> i wybierz <strong>Utwórz tablicę</strong>. Nowa tablica otworzy się z kolumnami <strong>Do zrobienia</strong>, <strong>W toku</strong>, <strong>Przegląd</strong> i <strong>Gotowe</strong>."
+    ]
+  },
+  "tickets": {
+    "title": "2. Dodaj trzy zgłoszenia i przenieś jedno",
+    "steps": [
+      "Na <strong>Uruchomienie menu</strong> wybierz <strong>Nowe zadanie</strong>, wpisz <strong>Zaproponuj trzy wiosenne dania</strong> w polu <strong>Tytuł</strong> i wybierz <strong>Utwórz zadanie</strong>. Zgłoszenie pojawi się w kolumnie <strong>Do zrobienia</strong>.",
+      "Dodaj dwa kolejne w ten sam sposób, z tytułami <strong>Wycena nowych dań</strong> i <strong>Drukowanie kart menu</strong>. W kolumnie <strong>Do zrobienia</strong> są teraz trzy karty.",
+      "Przeciągnij kartę <strong>Wycena nowych dań</strong> do kolumny <strong>W toku</strong>. Zostaje tam, a jej status jest teraz taki, jak ta kolumna."
+    ],
+    "after": [
+      "Co oznacza każda kolumna, zobacz w <columns>Kolumny</columns>."
+    ]
+  },
+  "agent": {
+    "title": "3. Ustaw agenta do pracy nad zgłoszeniami",
+    "text": [
+      "Agent nie zaczyna pracy nad zgłoszeniem, dopóki nie ma narzędzi do jego obsługi i reguły, która mu każe zacząć."
+    ],
+    "steps": [
+      "Otwórz <strong>Administracja</strong> → <strong>Agenci</strong> → <strong>Moje</strong>, wybierz swojego agenta, a potem <strong>Zaawansowane</strong> → <strong>Dostęp</strong>. W sekcji <strong>Narzędzia i aplikacje</strong>, w części <strong>Projects & tickets</strong>, włącz <strong>Odczyt zgłoszenia</strong>, <strong>Komentowanie zgłoszenia</strong> i <strong>Przeniesienie zgłoszenia</strong>. Każdy przełącznik zapisuje się od razu po naciśnięciu.",
+      "Wybierz kartę <strong>Wyzwalacze</strong>, a potem <strong>Dodaj wyzwalacz samodzielnie</strong>. W polu <strong>Nazwę wyzwalacza</strong> wpisz <strong>Spring menu tickets</strong> i wybierz typ wyzwalacza <strong>Zmiana zgłoszenia</strong>. Formularz pokaże ustawienia zgłoszenia.",
+      "Wybierz <strong>Wiosenne menu</strong> w polu <strong>Projekt pracy</strong> i <strong>Uruchomienie menu</strong> w polu <strong>Tablicę</strong>. W polu <strong>Instrukcje przepływu pracy</strong> napisz: <em>Przeczytaj zgłoszenie. Dodaj komentarz z trzema pomysłami na wiosenne dania, po jednym w wierszu. Potem przenieś zgłoszenie do Przeglądu.</em> Wybierz <strong>Utwórz wyzwalacz</strong>. Wyzwalacz pojawi się na karcie <strong>Wyzwalacze</strong>."
+    ]
+  },
+  "handover": {
+    "title": "4. Przekaż zgłoszenie agentowi",
+    "steps": [
+      "Wróć do <strong>Projekty</strong> → <strong>Wiosenne menu</strong> → <strong>Uruchomienie menu</strong> i otwórz <strong>Zaproponuj trzy wiosenne dania</strong>. W polu <strong>Osobę przypisaną</strong> wybierz swojego agenta. Wybór zapisuje się od razu i uruchamia pracę.",
+      "W tym samym zgłoszeniu wybierz <strong>Otwórz wątek pracy</strong>. Zobaczysz agenta przy pracy; zamieszcza tam postępy."
+    ],
+    "after": [
+      "Karta <strong>Rozpoczęta praca</strong> pojawia się też w rozmowie z agentem, w sekcji <strong>Bieżące</strong>. Zobacz <started>Kiedy agent zaczyna pracę nad twoim zgłoszeniem</started>."
+    ]
+  },
+  "check": {
+    "title": "Sprawdź, czy się udało",
+    "text": [
+      "Zgłoszenie ma nowy komentarz z trzema pomysłami na dania, a jego karta jest w kolumnie <strong>Przegląd</strong>. Jeśli nie:"
+    ],
+    "items": [
+      "Zgłoszenie pokazuje <strong>Dla tego przypisania nie skonfigurowano wyzwalacza.</strong> Reguła brakuje albo wskazuje inną tablicę. Sprawdź <strong>Projekt pracy</strong> i <strong>Tablicę</strong> w wyzwalaczu, a potem ponownie wybierz agenta w polu <strong>Osobę przypisaną</strong>. Zobacz <trigger>Uruchamianie pracy ze zgłoszenia</trigger>.",
+      "Agent wykonał pracę, ale nie dodał komentarza ani nie przeniósł karty. Sprawdź trzy przełączniki narzędzi z kroku 3; zobacz <access>Wybierz, czego może używać</access>."
+    ]
+  },
+  "next": {
+    "title": "Co dalej",
+    "items": [
+      "<trigger>Uruchamianie pracy ze zgłoszenia</trigger>: zaczynaj pracę, gdy zgłoszenie trafi do kolumny, i wybierz, co ją kończy.",
+      "<projectCreate>Utwórz projekt</projectCreate>: widoczność, członkowie i ustawienia.",
+      "<knowledge>Umieść swoje dokumenty tam, gdzie zespół i agenci mogą z nich korzystać</knowledge>.",
+      "<coding>Zleć agentowi napisanie kodu do zgłoszenia</coding>."
+    ]
+  }
+}

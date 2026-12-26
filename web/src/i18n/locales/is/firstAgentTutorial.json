@@ -1,0 +1,58 @@
+{
+  "goal": {
+    "title": "Það sem þú gerir",
+    "text": [
+      "Þú býrð til fulltrúa sem skrifar lýsingar á krítartöflu fyrir lítið kaffihús, setur hann í rás og færð fyrsta svarið hans. Í lokin ertu með sameiginlegan fulltrúa sem teymið þitt getur spurt aftur á morgun."
+    ],
+    "items": [
+      "Vertu skráð/ur inn í teymið þitt. Sjá <signIn>innskráningu í teymið þitt</signIn>.",
+      "Vertu eigandi eða stjórnandi stofnunarinnar, því aðeins þeir geta bætt fulltrúa í rás. Sjá <roles>aðgangsstig</roles>.",
+      "Hafðu inneignir eða þitt eigið líkan sem fulltrúar geta keyrt á. Að búa til fulltrúann með Fulltrúahönnuðinum notar inneignir. Sjá <billing>reikningagerð</billing>."
+    ]
+  },
+  "create": {
+    "title": "1. Búðu til fulltrúann",
+    "steps": [
+      "Ýttu á <strong>Búa til</strong> og veldu <strong>Fulltrúi</strong>. Nýja fulltrúasíðan opnast á flipanum <strong>Búa til</strong>, með spjalli Fulltrúahönnuðarins við hliðina á tómum <strong>Drögum</strong>.",
+      "Í spjallinu skaltu skrifa eftirfarandi og ýta á <strong>Senda</strong>: „Nefndu hann Matseðlahöfundur. Hann skrifar lýsingar á krítartöflu fyrir matinn í kaffihúsinu okkar. Í mesta lagi tvær vinalegar setningar, og hann býr aldrei til hráefni. Deildu honum með teyminu.“ Fulltrúahönnuðurinn fyllir út <strong>Drögin</strong>. Ef hann spyr þig spurningar skaltu svara henni.",
+      "Lestu <strong>Drögin</strong>. Þar ætti að standa nafnið Matseðlahöfundur og <strong>Deilt með teyminu</strong>. Ef þar stendur <strong>Aðeins þú</strong> skaltu biðja Fulltrúahönnuðinn um að deila fulltrúanum með teyminu.",
+      "Ýttu á <strong>Búa til umboðsmann</strong>. Þitt eigið samtal við Matseðlahöfundinn opnast."
+    ]
+  },
+  "add": {
+    "title": "2. Settu hann í rás",
+    "steps": [
+      "Ýttu á <strong>Búa til</strong> og veldu <strong>Rás</strong>. Í <strong>Heiti</strong> skaltu slá inn <code>kitchen</code>, láta <strong>Sýnileika</strong> vera á <strong>Public</strong> og ýta á <strong>Búa til rás</strong>. Nýja rásin opnast.",
+      "Ýttu á <strong>Details</strong> í haus rásarinnar og veldu <strong>Umboðsmenn</strong>. Undir <strong>Bæta við þessa rás</strong> skaltu ýta á <strong>Bæta við</strong> við hliðina á Matseðlahöfundinum. Þetta krefst eiganda eða stjórnanda stofnunarinnar. Matseðlahöfundur birtist nú meðal fulltrúa rásarinnar."
+    ]
+  },
+  "ask": {
+    "title": "3. Biddu hann um eitthvað",
+    "steps": [
+      "Farðu aftur í samtalið #kitchen. Í skilaboðareitnum skaltu slá inn @, velja Matseðlahöfund af listanum og bæta við: „Súpa dagsins er ristaður tómatur með basil. Skrifaðu línuna á krítartöfluna, takk.“ Ýttu á <strong>Senda skilaboð</strong>. Skilaboðin þín birtast með nafni Matseðlahöfundar í þeim.",
+      "Bíddu eftir svarinu. Það birtist undir skilaboðunum þínum, annaðhvort í rásinni eða sem þráður. Ef það er þráður skaltu opna svörin undir skilaboðunum þínum. Þú ættir að sjá eina eða tvær setningar um súpuna."
+    ],
+    "after": [
+      "Til að breyta orðalaginu skaltu svara undir svarinu og nefna Matseðlahöfund aftur, til dæmis: „@Matseðlahöfundur styttra, takk.“"
+    ]
+  },
+  "check": {
+    "title": "Athugaðu að það virkaði",
+    "text": [
+      "Þú ert búin/n þegar Matseðlahöfundur hefur svarað í #kitchen. Ef ekkert berst skaltu athuga þessi tvö atriði."
+    ],
+    "items": [
+      "Matseðlahöfundur er ekki í rásinni. Opnaðu <strong>Details</strong>, síðan <strong>Umboðsmenn</strong>, og bættu honum við. Ef ekki er hægt að ýta á hnappinn <strong>Bæta við</strong> skaltu biðja eiganda eða stjórnanda stofnunarinnar um það. Sjá <settings>stillingar rásar</settings>.",
+      "Nafnið var slegið inn handvirkt en ekki valið af listanum, þess vegna er það venjulegur texti. Skrifaðu @ aftur, veldu Matseðlahöfund og sendu skilaboðin aftur. Sjá <respond>hvernig fulltrúar svara</respond>."
+    ]
+  },
+  "next": {
+    "title": "Hvað næst",
+    "items": [
+      "<scheduled>Láttu fulltrúa gera eitthvað samkvæmt áætlun</scheduled>.",
+      "<instructions>Breyttu því sem honum er sagt að gera</instructions>.",
+      "<access>Veldu hvað hann má nota</access>, svo sem vefleit eða skjölin þín.",
+      "<conversations>Vinndu með fulltrúum í samtölum og rásum</conversations>."
+    ]
+  }
+}

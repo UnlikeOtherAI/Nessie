@@ -1,0 +1,77 @@
+{
+  "goal": {
+    "title": "Çfarë do të bëni",
+    "text": [
+      "Do të hapni një kanal për një punë te Juniper Studio, një studio dizajni e shpikur, do të silleni dy kolegë brenda, do të mbani një bisedë të shkurtër atje dhe do t’i telefononi. Në fund kanali ka mesazhin tuaj me një përgjigje në një fije, keni dërguar një mesazh të drejtpërdrejtë dhe keni filluar një thirrje."
+    ],
+    "items": [
+      "Një ekip me dy kolegë, këtu Sam dhe Priya, që kanë pranuar ftesat e tyre. Shihni <firstTeam>Konfiguroni ekipin tuaj dhe ftoni persona</firstTeam>.",
+      "Një ekip ku thirrjet përdorin Jitsi, që nuk kërkon llogari. Një pronar ose administrator i organizatës e zgjedh te <strong>Thirrjet</strong> në faqen e ekipit. Shihni <callService>Zgjidhni shërbimin e thirrjeve</callService>."
+    ]
+  },
+  "create": {
+    "title": "1. Krijoni kanalin",
+    "steps": [
+      "Hapni <strong>Kanalet</strong> në shiritin e majtë. Pranë <strong>Kanalet e përbashkëta</strong>, zgjidhni shenjën plus, <strong>Krijo kanal</strong>. Dritarja <strong>Krijo një kanal</strong> hapet.",
+      "Te <strong>Emër</strong>, shkruani <strong>client-website</strong>, lëreni <strong>Dukshmërinë</strong> te <strong>Publik</strong> dhe zgjidhni <strong>Krijo kanal</strong>. Kanali hapet dhe ju jeni anëtari i parë i tij."
+    ]
+  },
+  "people": {
+    "title": "2. Shtoni kolegët",
+    "steps": [
+      "Te koka e kanalit, zgjidhni <strong>Anëtarët (1)</strong>. <strong>Detajet</strong> hapen te <strong>Personat</strong>.",
+      "Zgjidhni <strong>Shto persona</strong>, pastaj zgjidhni <strong>Shto</strong> pranë Sam dhe pranë Priya."
+    ],
+    "after": [
+      "Mbyllni <strong>Detajet</strong>. Koka tani numëron tre anëtarë, dhe kanali shfaqet në listën e Sam dhe të Priya nën <strong>Kanalet e përbashkëta</strong>."
+    ]
+  },
+  "talk": {
+    "title": "3. Shkruani një mesazh dhe përgjigjuni në një fije",
+    "steps": [
+      "Te kutia e mesazhit, shkruani <strong>@</strong> dhe zgjidhni Sam, pastaj shkruani <strong>a mund të dërgosh fotot e reja për faqen kryesore?</strong> dhe shtypni Enter. Mesazhi juaj shfaqet në kanal, dhe përmendja ia tërheq vërejtjen Sam.",
+      "Vendosni miun mbi mesazhin tuaj dhe zgjidhni <strong>Përgjigju në fije</strong>. Paneli <strong>Fija</strong> hapet pranë kanalit.",
+      "Shkruani <strong>Më duhen deri të premten.</strong> në panel dhe shtypni Enter. Një shirit nën mesazhin tuaj të parë thotë se ka një përgjigje."
+    ],
+    "after": [
+      "Një fije mban vazhdimin me pyetjen, që kanali të mbetet i lexueshëm."
+    ]
+  },
+  "direct": {
+    "title": "4. Dërgoni një mesazh të drejtpërdrejtë",
+    "steps": [
+      "Pranë <strong>Mesazhet e drejtpërdrejta</strong>, zgjidhni shenjën plus, <strong>Fillo bisedë të re</strong>. Faqja <strong>Mesazh i ri</strong> hapet.",
+      "Te <strong>Për</strong>, kërkoni Priya dhe zgjidhni. Shkruani <strong>A mund t’i shikosh ngjyrat përpara se Sam të dërgojë fotot?</strong> dhe shtypni Enter. Biseda shfaqet nën <strong>Mesazhet e drejtpërdrejta</strong>."
+    ]
+  },
+  "call": {
+    "title": "5. Filloni një thirrje",
+    "steps": [
+      "Hapni <strong>client-website</strong> përsëri dhe zgjidhni <strong>Fillo një thirrje</strong> te koka. Dritarja <strong>Thirrja filloi</strong> hapet, dhe Sam dhe Priya po thirren.",
+      "Zgjidhni <strong>Bashkohu me thirrjen</strong> për të hapur takimin."
+    ],
+    "after": [
+      "Çdo koleg sheh një dritare <strong>Thirrje hyrëse</strong> në çdo ekran të Nessie që ka hapur, dhe zgjedh <strong>Prano</strong> për t’u bashkuar ose <strong>Refuzo</strong>. Dritarja <strong>Thirrja filloi</strong> tregon çdo përgjigje nën <strong>Përgjigjet</strong>."
+    ]
+  },
+  "check": {
+    "title": "Kontrolloni që funksionoi",
+    "text": [
+      "<strong>client-website</strong> liston tre anëtarë dhe shfaq mesazhin tuaj me fijen e tij, dhe mesazhi juaj për Priya është nën <strong>Mesazhet e drejtpërdrejta</strong>."
+    ],
+    "items": [
+      "Sam ose Priya nuk ofrohen kur shtoni persona: ende nuk e kanë pranuar ftesën. Shihni <pending>Shikoni kush është në ekipin tuaj</pending>.",
+      "<strong>Fillo një thirrje</strong> thotë <strong>Shto një person tjetër për të filluar një thirrje</strong>: shtoni fillimisht dikë në kanal.",
+      "Thirrja nuk fillon dhe kërkon të lidhni një llogari: ekipi juaj përdor Google Meet ose Microsoft Teams. Zgjidhni Jitsi, ose <callAccount>lidhni llogarinë</callAccount>."
+    ]
+  },
+  "next": {
+    "title": "Çfarë vijon",
+    "items": [
+      "<firstAgent>Krijoni agjentin tuaj të parë dhe jepini një detyrë</firstAgent>.",
+      "<settings>Ndryshoni cilësimet e një kanali</settings>, si temën, kush e sheh dhe kush është brenda.",
+      "<respond>Si i përgjigjen agjentët</respond> shpjegon çfarë ndodh kur një agjent është në kanal.",
+      "<calls>Thirrjet</calls> mbulon thirrjet e humbura dhe shërbimet e tjera të thirrjeve."
+    ]
+  }
+}

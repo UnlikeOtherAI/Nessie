@@ -2,7 +2,7 @@
   "what": {
     "heading": "Çfarë është API",
     "oneApi": "API-ja HTTP e Nessie kthen JSON. Përdorni rrugët dhe formatet e kërkesave të përshkruara këtu për integrimet që identifikohen si person.",
-    "versioning": "Rrugët HTTP të përshkruara këtu përdorin <code>/api</code> pa segment versioni. Klientët MCP në distancë përdorin <code>POST /mcp</code> dhe dokumentet e zbulimit të tij."
+    "versioning": "Shumica e rrugëve ndodhen nën <code>/api/v1/</code> pasuar nga një emër seksioni si <code>tasks</code> ose <code>knowledge</code>. Hyrja, kontrollet e shëndetit dhe marrësit për shërbimet e jashtme ndodhen nën <code>/api</code> pa segment versioni. Klientët MCP të largët përdorin <code>POST /mcp</code> dhe dokumentet e tij të zbulimit."
   },
   "baseUrl": {
     "heading": "URL bazë",
@@ -12,7 +12,7 @@
   "auth": {
     "heading": "Vërtetimi",
     "intro": "Çdo kërkesë jashtë një grupi të vogël rrugësh me qëllimisht publike mban një token qasjeje në kokën standarde:",
-    "token": "API-ja lëshon një token sesioni me jetë të shkurtër pas hyrjes. Përdoreni atë si kredencial bartës dhe rinovoni sesionin sipas nevojës. <strong>Çelësat e qasjes</strong> në Nessie ruajnë sekretet për mjetet dhe integrimet. Për qasje në API-në HTTP, përdorni rrjedhën e hyrjes më poshtë.",
+    "token": "API-ja jep një shenjë sesioni me jetë të shkurtër pas hyrjes. Përdoreni atë shenjë si kredencialin tuaj bearer dhe rinovoni sesionin sipas nevojës. Nuk ka çelës personal API: një program që vepron në emrin tuaj hyn si ju. Ekrani <strong>Çelësat e qasjes</strong> në Nessie mban kredencialet që agjentët dhe mjetet i përdorin për të arritur shërbime të tjera. Nuk krijon çelësa për këtë API. Dërgimi i ngjarjeve me webhook përdor çelësat e veta, të përshkruar te <hooks>Dërgimi i ngjarjeve në Nessie</hooks>.",
     "getting": {
       "heading": "Marrja e një tokeni",
       "session": "<code>POST /api/auth/session</code> krijon një sesion. Përgjigjet me tokenin e qasjes dhe identitetin e thirrësit, dhe e vendos tokenin e rinovimit si një cookie të veçantë vetëm-HTTP.",
@@ -37,7 +37,7 @@
     },
     "other": {
       "heading": "Kredencialet që nuk janë tokene sesioni",
-      "body": "Ekzistojnë dy kredenciale të tjera bearer, dhe asnjëra nuk është çelës për përdorim të përgjithshëm. Një kredencial pajisjeje zërit pranohet vetëm te rrugët e thirrjeve zanore; një kredencial qasjeje agjenti pranohet vetëm te endpoint-i MCP. Paraqitja e njërit prej tyre kudo tjetër refuzohet me <code>403</code> që e emërton kredencialin, dhe nuk riprovohet si sesion më i dobët — shihni <mcp>MCP dhe mjetet e lidhura</mcp> për mënyrën si lëshohet kredenciali i agjentit."
+      "body": "Kredencialet e pajisjes së zërit dhe kredencialet e qasjes së agjentit janë gjithashtu kredenciale bearer, dhe asnjëra nuk është çelës për përdorim të përgjithshëm. Një kredenciale pajisjeje zëri pranohet vetëm te rrugët e thirrjeve zanore; një kredenciale qasjeje agjenti pranohet vetëm te endpoint-i MCP. Paraqitja e njërës kudo tjetër refuzohet me <code>403</code> që emëron kredencialin, dhe nuk riprovohet si sesion më i dobët. Shihni <mcp>MCP dhe mjetet e lidhura</mcp> për si lëshohet kredenciali i agjentit. Webhook-et kanë çelësat e tyre, që funksionojnë vetëm te <hooks>adresat e tyre marrëse</hooks>."
     }
   },
   "firstRequest": {
@@ -108,87 +108,207 @@
     "columns": {
       "family": "Familja",
       "prefix": "Prefiksi",
-      "covers": "Çfarë mbulon"
+      "covers": "Çfarë mbulon",
+      "who": "Kush mund ta thërrasë"
     },
     "rows": {
       "agents": {
         "covers": "Përkufizimet e agjentëve, lidhjet e tyre me kanalet, bisedat, detyrat dhe gjendjet.",
-        "family": "Agjentët"
+        "family": "Agjentët",
+        "who": "Anëtarët, për agjentët që mund t’i shohin. Ndryshimet varen nga të drejtat tuaja mbi agjentin."
       },
       "approvals": {
         "covers": "Radha e veprimeve që një agjent nuk mund t’i kryejë vetë, dhe thirrja e vetme që i zgjidh ato.",
-        "family": "Miratimet"
+        "family": "Miratimet",
+        "who": "Anëtarët që lejohen të vendosin për kërkesën."
       },
       "audit": {
-        "covers": "Gjurma e auditimit të organizatës me zinxhir hash, me endpoint verifikimi. Pronarët dhe administratorët.",
-        "family": "Auditimi"
+        "covers": "Gjurma e auditimit e organizatës me hash-zinxhir, me një endpoint verifikimi.",
+        "family": "Auditimi",
+        "who": "Pronarët dhe administratorët e organizatës."
       },
       "auth": {
         "covers": "Hyrja, rinovimi, dalja, identiteti aktual, sesionet vetjake të një personi.",
-        "family": "Vërtetimi"
+        "family": "Vërtetimi",
+        "who": "Rrugët e hyrjes janë të hapura. Pjesa tjetër vepron me hyrjen tuaj."
       },
       "calls": {
         "covers": "Telefonatat brenda kanalit, dhe sesioni, transkriptimi dhe tokenët e pajisjes së asistentit zanor.",
-        "family": "Telefonatat dhe zëri"
+        "family": "Telefonatat dhe zëri",
+        "who": "Anëtarët, për kanalet ku janë."
       },
       "channels": {
         "covers": "Modeli i bisedës: kanalet mbajnë fije, fijet mbajnë mesazhe, përgjigjet futen nën një rrënjë.",
-        "family": "Kanalet dhe fijet"
+        "family": "Kanalet dhe fijet",
+        "who": "Anëtarët, për kanalet që mund t’i shohin."
       },
       "connectedTools": {
         "covers": "Serverët MCP që kjo instancë i thërret. Shihni <mcp>MCP dhe mjetet e lidhura</mcp>.",
-        "family": "Mjetet e lidhura"
+        "family": "Mjetet e lidhura",
+        "who": "Anëtarët, brenda asaj që mund të menaxhojnë."
       },
       "cost": {
-        "covers": "Llogaritja e tokenëve dhe kostos, buxhetet dhe kohët e ekzekutimit; ndarazi, kreditet dhe rimbushjet. Pronarët dhe administratorët.",
-        "family": "Kostoja dhe përdorimi"
+        "covers": "Llogaritja e shenjave dhe kostove, buxhetet dhe kohët e ekzekutimit; veçmas, planet, kreditet dhe mbushjet.",
+        "family": "Kostoja dhe përdorimi",
+        "who": "Libri: vetëm operatorët e platformës. Faturimi: personat e identifikuar, brenda asaj që shërbimi i faturimit u lejon."
       },
       "executors": {
         "covers": "Kompjuterët ku punojnë agjentët, mjediset e tyre, dhe kanali nëpër të cilin lidhet Nessie Computer.",
-        "family": "Kompjuterët"
+        "family": "Kompjuterët",
+        "who": "Personat me të cilët ndahet një kompjuter. Nessie Computer lidhet me kredencialin e vet."
       },
       "health": {
-        "covers": "Gjallësia dhe gatishmëria, të dyja publike. <code>/api/health/ready</code> kontrollon edhe bazën e të dhënave.",
-        "family": "Shëndeti"
+        "covers": "Gjallësia dhe gatishmëria. <code>/api/health/ready</code> kontrollon edhe bazën e të dhënave.",
+        "family": "Shëndeti",
+        "who": "Kushdo."
       },
       "knowledge": {
         "covers": "Hapësira faqesh dhe skedarësh me versione, me komente, lidhje prapa dhe kërkim.",
-        "family": "Njohuria"
+        "family": "Njohuria",
+        "who": "Anëtarët, për atë që ndahet me ta."
       },
       "mail": {
         "covers": "Kutitë e lidhura postare, kutitë postare të agjentëve, dhe draftet që shkroi një agjent për t’i miratuar një person.",
-        "family": "Posta"
+        "family": "Posta",
+        "who": "Pronari i kutisë postare dhe personat me të cilët ndahet."
       },
       "organisation": {
-        "covers": "Administrimi i qiramarrësit, i ekipit dhe i anëtarësimit, përfshirë ftesat.",
-        "family": "Organizata dhe ekipet"
+        "covers": "Administrimi i organizatës, ekipit dhe anëtarësisë, përfshi ftesat.",
+        "family": "Organizata dhe ekipet",
+        "who": "Anëtarët mund të lexojnë pjesë të tij. Pronarët dhe administratorët e menaxhojnë."
       },
       "projects": {
-        "covers": "Gjurmimi i punës: tabelat dhe kolonat nën një projekt, detyrat mbi to, iteracionet mbi to.",
-        "family": "Projektet dhe tabelat"
+        "covers": "Ndjekja e punës: tabelat dhe kolonat nën një projekt, dhe detyrat mbi to.",
+        "family": "Projektet dhe tabelat",
+        "who": "Anëtarët, për projektet që mund t’i hapin."
       },
       "runs": {
         "covers": "Ekzekutimet e drejtpërdrejta të agjentëve: anulim, vazhdim, rinisje, lidhje me një kompjuter.",
-        "family": "Ekzekutimet"
+        "family": "Ekzekutimet",
+        "who": "Anëtarët që mund ta shohin ekzekutimin. Ndalimi ose ndryshimi i tij kërkon të drejta mbi të."
       },
       "search": {
         "covers": "Një kërkim i vetëm në ekipin e zgjedhur, që kthen vetëm atë që mund të lexoni dhe tregon se ku kërkoi.",
-        "family": "Kërkimi"
+        "family": "Kërkimi",
+        "who": "Anëtarët."
       },
       "secrets": {
         "covers": "Ruajtje kredencialesh vetëm për shkrim me leje të qarta, dhe vlera konfigurimi të shtresuara.",
-        "family": "Sekretet dhe cilësimet"
+        "family": "Sekretet dhe cilësimet",
+        "who": "Anëtarët për hyrjet e tyre. Ato të ndara kërkojnë të drejta mbi atë ekip ose agjent."
       },
       "triggers": {
         "covers": "Orare dhe webhook-ë që nisin punën e agjentëve, me historikun e tyre të ekzekutimeve.",
-        "family": "Aktivizuesit"
+        "family": "Aktivizuesit",
+        "who": "Anëtarët, për aktivizuesit që mund t’i shohin. Ndryshimet kërkojnë të drejta mbi aktivizuesin."
       },
       "uploads": {
         "covers": "Ngarkoni një skedar së pari, pastaj lidhni id-në e kthyer me një mesazh.",
-        "family": "Ngarkimet"
+        "family": "Ngarkimet",
+        "who": "Anëtarët."
+      },
+      "agentLibrary": {
+        "covers": "Dyqani i agjentëve, shabllonet e agjentëve dhe aftësitë që mund t’i përdorin agjentët.",
+        "family": "Biblioteka e agjentëve",
+        "who": "Anëtarët. Disa ndryshime kërkojnë administratorë ose operatorë të platformës."
+      },
+      "workPlanning": {
+        "covers": "Tabela të jashtme të lidhura, qëllime, grupe detyrash në grup dhe tabela të përbashkëta.",
+        "family": "Planifikimi i punës",
+        "who": "Anëtarët, për projektet që mund t’i hapin."
+      },
+      "workflows": {
+        "covers": "Përkufizimet e rrjedhave të punës, instalimet dhe ekzekutimet.",
+        "family": "Rrjedhat e punës",
+        "who": "Anëtarët. Disa ndryshime kërkojnë të drejta administrimi të rrjedhave të punës."
+      },
+      "events": {
+        "covers": "Publikimi i një ngjarjeje me emër. Shihni <hooks>Dërgimi i ngjarjeve në Nessie</hooks>.",
+        "family": "Ngjarjet",
+        "who": "Pronarët dhe administratorët e organizatës."
+      },
+      "policy": {
+        "covers": "Rregullat e politikës dhe kontrollet e asaj që lejohet.",
+        "family": "Rregullat e qasjes",
+        "who": "Rregullat: operatorët e platformës. Kontrolli i qasjes suaj: anëtarët."
+      },
+      "receivers": {
+        "covers": "Adresat që marrin dërgesa nga sisteme të tjera. Shihni <hooks>Dërgimi i ngjarjeve në Nessie</hooks>.",
+        "family": "Webhook-et hyrëse",
+        "who": "Kushdo që mban çelësin, nënshkrimin ose adresën e fshehtë të webhook-ut."
+      },
+      "people": {
+        "covers": "Profilet, gjendjet, mbikëqyrja dhe mbrojtja.",
+        "family": "Persona",
+        "who": "Anëtarët. Disa pjesë kufizohen te vetë personi, mbikëqyrësi i tij ose një shqyrtues."
+      },
+      "clientWork": {
+        "covers": "Bisedat me klientët, kontaktet, klientët, importet dhe Outbox-i.",
+        "family": "Klientë",
+        "who": "Anëtarët me Clients, për atë që lejojnë rregullat e tyre të qasjes."
+      },
+      "clientChannels": {
+        "covers": "Kanalet e lidhura të klientëve, biseda e faqes, agjentët e faqes dhe konfigurimi i ofruesve.",
+        "family": "Kanalet e klientëve",
+        "who": "Anëtarët me të drejta mbi kanalin. Disa konfigurime kërkojnë pronarë ose administratorë."
+      },
+      "crm": {
+        "covers": "Regjistrimet e CRM-it, profilet, sugjerimet dhe sinkronizimi me HubSpot.",
+        "family": "Sinkronizimi i CRM-it",
+        "who": "Anëtarët me qasje te regjistrimet."
+      },
+      "calendars": {
+        "covers": "Kalendarët e Nessie-t dhe llogaritë e lidhura të Google.",
+        "family": "Kalendarët dhe Google",
+        "who": "Personi që lidhi llogarinë, dhe personat me të cilët ndahet një kalendar."
+      },
+      "phone": {
+        "covers": "Numrat, konfigurimi i mesazheve me tekst dhe zëri.",
+        "family": "Telefoni dhe mesazhet",
+        "who": "Anëtarët me të drejta mbi numrin. Blerja dhe konfigurimi kufizohen edhe më shumë."
+      },
+      "finance": {
+        "covers": "Arka, faturimi, faturat e furnitorëve, libri i përgjithshëm, pagat dhe taksat.",
+        "family": "Financa",
+        "who": "Personat të cilëve u është dhënë qasja te Financat. Çdo veprim kontrollohet me lejet e tyre."
+      },
+      "tables": {
+        "covers": "Skemat, rreshtat, pamjet e ruajtura dhe importet për bazat e të dhënave të ekipit, aty ku është aktivizuar.",
+        "family": "Tabelat e ekipit",
+        "who": "Anëtarët, për tabelat që mund t’i lexojnë ose ndryshojnë."
+      },
+      "models": {
+        "covers": "Ofruesit, modelet, dërgimi, nivelet, abonimet personale te modelet dhe modelet lokale.",
+        "family": "Modelet IA",
+        "who": "Ofruesit, modelet dhe dërgimi: pronarët dhe administratorët e organizatës. Abonimet: çdo person për të vetat."
+      },
+      "apps": {
+        "covers": "Dyqani i aplikacioneve, lidhjet e aplikacioneve, produktet dhe mjetet.",
+        "family": "Aplikacionet dhe mjetet",
+        "who": "Anëtarët për lidhjet e tyre. Mjetet dhe miratimet e përbashkëta kërkojnë pronarë ose administratorë."
+      },
+      "dashboards": {
+        "covers": "Paneli, widget-et dhe burimet e tyre të të dhënave.",
+        "family": "Panelet",
+        "who": "Anëtarët, për panelet e ndara me ta."
+      },
+      "devSessions": {
+        "covers": "Sesionet e kodimit dhe sesionet e shfletuesit që ekzekutohen në një kompjuter.",
+        "family": "Kodimi dhe shfletuesit",
+        "who": "Pronari i kompjuterit dhe personat me të cilët ndahet."
+      },
+      "platform": {
+        "covers": "Veprimet në të gjithë vendosjen, njoftimet dhe konfigurimi i push-it.",
+        "family": "Funksionimi i platformës",
+        "who": "Operatorët e platformës."
+      },
+      "publicForms": {
+        "covers": "Skripti i agjentit të faqes, regjistrimi në buletin, formularët e kontaktit dhe biseda e faqes.",
+        "family": "Faqja publike",
+        "who": "Vizitorët e faqes, brenda kontrolleve të secilës rrugë."
       }
     },
-    "rights": "Të drejtat zbatohen për çdo rrugë, jo për çdo familje. Në përgjithësi: regjistri i auditimit, libri i kostove, rregullat e politikave dhe plani i kontrollit të inferencës janë sipërfaqe për pronarët dhe administratorët e organizatës, ndërsa bisedat, projektet, njohuria dhe miratimet janë të hapura për çdo anëtar dhe ngushtohen sipas asaj që ai anëtar mund të shohë me të vërtetë."
+    "rights": "Të drejtat zbatohen për çdo rrugë, jo për çdo familje, prandaj kolona e fundit është një përmbledhje. Ekipi i zgjedhur është kufiri i të dhënave: një kërkesë e identifikuar punon brenda një ekipi, dhe të qenit pronar i organizatës nuk hap përmbajtjen e një ekipi tjetër. Një operator i platformës është një person që drejton vendosjen, gjë që nuk është e njëjtë me pronarin e organizatës."
   },
   "examples": {
     "heading": "Shembuj të punuar",
@@ -208,6 +328,32 @@
       "created": "Një mesazh i ri është <code>201</code>:",
       "replay": "Një riprodhim me të njëjtin çelës idempotencës përgjigjet me <code>200</code> dhe mesazhin origjinal me një <code>pendingAgentInvites</code> bosh, sepse përpjekja e parë e ka bërë tashmë njoftimin dhe dërgimin që përshkruan grupi.",
       "refusals": "Dy refuzime në këtë rrugë meritojnë trajtim të qartë. Përmbajtja mbi kufirin e gjatësisë së bisedës është <code>413 MESSAGE_TOO_LARGE</code>, dhe përgjigjja e duhur është të ngarkoni tekstin si skedar. Përmbajtja që duket strukturalisht si kredencial është <code>422 SECRET_INTERCEPTED</code> — serveri refuzon përpara se mesazhi të ruhet, dërgohet ose regjistrohet, dhe kredenciali i përket <code>/api/v1/workflows/secrets</code>."
+    }
+  },
+  "webhooks": {
+    "heading": "Dërgimi i ngjarjeve në Nessie",
+    "intro": "Ka tre mënyra me të cilat një sistem tjetër i thotë Nessie-t që ka ndodhur diçka. Zgjidhni sipas asaj që duhet të ndodhë më pas: vendosni një mesazh në një kanal, nisni një agjent, ose ngrini një ngjarje të emërtuar që çdo aktivizues përkatës mund të reagojë ndaj saj.",
+    "channel": {
+      "heading": "Postoje në një kanal",
+      "body": "Një webhook kanali është një adresë e fshehtë që postos atë që dërgoni si mesazh në një kanal. Nuk zgjon asnjë agjent. Adresa është kredenciali, prandaj mbajeni private. Krijojeni te detajet e kanalit dhe lexoni <channelDocs>Webhook-et e kanalit</channelDocs> për hapat.",
+      "format": "Dërgoni <code>POST</code> me një trup JSON ose tekst të thjeshtë deri në 64 KiB. Në JSON, mesazhi lexohet nga <code>text</code>, <code>content</code>, <code>message</code> ose <code>markdown</code>, me një <code>title</code> opsional; një mesazh mund të ketë deri në 8,000 karaktere.",
+      "responses": "Një dërgesë përgjigjet me <code>200</code> me <code>duplicate</code>, <code>messageId</code> dhe <code>ok</code>. Përsëritja e një vlere <code>Idempotency-Key</code>, <code>X-Nessie-Delivery-Id</code> ose <code>X-GitHub-Delivery</code> përgjigjet me <code>duplicate: true</code> dhe nuk postos asgjë të re. Një adresë e panjohur është <code>404</code>, një kanal i arkivuar ose i fshirë <code>410</code>, një mesazh bosh <code>400</code>, një lloj tjetër përmbajtjeje <code>415</code>, dhe shumë kërkesa <code>429</code> (60 në minutë për çdo webhook, 600 në minutë për çdo adresë dërgimi)."
+    },
+    "trigger": {
+      "heading": "Nisni një agjent përmes aktivizuesit të tij",
+      "body": "Një aktivizues webhook mbi një agjent e nis atë agjent kur arrin një dërgesë. Konfigurojeni siç përshkruhet te <automations>Automatizimet e agjentit</automations>. Ka dy adresa marrëse, dhe një aktivizues përdor njërën prej tyre.",
+      "key": "Një aktivizues pa sekret nënshkrimi përdor adresën e përbashkët dhe çelësin e vet. Hapeni aktivizuesin dhe, nën <strong>Pika e fundit e webhook-ut</strong>, zgjidhni <strong>Krijo një sekret</strong>. Çelësi shfaqet vetëm një herë. Dërgojeni si shenjë bearer, ose në <code>X-Nessie-Trigger-Key</code>:",
+      "signed": "Një aktivizues me sekret nënshkrimi ka adresën e vet dhe nuk pranon asnjë çelës atje ose në adresën e përbashkët. Dërgoni <code>X-Nessie-Signature</code> me HMAC-SHA256 heksadecimal të bajtëve të saktë të trupit, duke përdorur sekretin e nënshkrimit. Lejohet prefiksi <code>sha256=</code>. Mund të jepni një sekret nënshkrimi, 16 deri në 2,048 karaktere, si <code>webhookSigningSecret</code> kur krijoni aktivizuesin përmes API-së. Aktivizuesit e Sentry dhe të depove verifikojnë në vend të kësaj nënshkrimin e vetë ofruesit.",
+      "address": "Përdorni adresat e shfaqura këtu, që fillojnë me <code>/api/triggers</code>, në pritësin tuaj API. Ato nuk ndodhen nën <code>/api/v1</code>.",
+      "accepted": "Trupi duhet të jetë JSON. Një dërgesë vendoset në radhë dhe përgjigjet me <code>202</code> përpara se agjenti të nisë:",
+      "dedupe": "Për të mos e nisur dy herë një riprovim, dërgoni të njëjtën vlerë në <code>X-Nessie-Delivery-Id</code>, <code>X-GitHub-Delivery</code> ose <code>X-Request-Id</code>. Një përsëritje përgjigjet me <code>existing: true</code>. Pa asnjërën prej këtyre, çdo kërkesë nis një ekzekutim.",
+      "refusals": "Refuzimet: <code>401</code> për një çelës që mungon ose një nënshkrim të gabuar, <code>403</code> për një çelës që nuk përputhet me asnjë aktivizues, <code>404</code> për një adresë të nënshkruar pa aktivizues të tillë, <code>409</code> kur aktivizuesi nuk është i disponueshëm ose agjenti nuk është në asnjë kanal, <code>415</code> për një trup që nuk është JSON, dhe <code>429</code> me <code>Retry-After</code> kur ka shumë kërkesa.",
+      "untrusted": "Një aktivizues i vendosur të marrë hyrje nga persona ose sisteme që nuk i besoni pranon vetëm një trup JSON deri në 16 KiB, dhe përgjigjet me <code>429</code> kur marrja e tij është e plotë."
+    },
+    "events": {
+      "heading": "Publikoni një ngjarje të emërtuar",
+      "body": "<code>POST /api/v1/workflows/events</code> ngre një ngjarje që reagojnë aktivizuesit e ngjarjeve të sistemit. Kërkon një shenjë sesioni, dhe vetëm një pronar ose administrator i organizatës mund ta thërrasë. Dërgoni <code>eventType</code>, dhe opsionalisht <code>payload</code> dhe një <code>dedupeKey</code>.",
+      "responses": "Përgjigjja është <code>202</code> me <code>accepted</code>, <code>eventType</code>, <code>existing</code> dhe <code>source</code>. Përsëritja e një <code>dedupeKey</code> për të njëjtën ngjarje përgjigjet me <code>existing: true</code>. Emrat që Nessie i ngre vetë refuzohen me <code>400 EVENT_NAME_RESERVED</code>."
     }
   }
 }

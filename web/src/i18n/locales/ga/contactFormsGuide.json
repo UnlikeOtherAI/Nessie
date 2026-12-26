@@ -1,0 +1,136 @@
+{
+  "purpose": {
+    "title": "Cad chuige a bhfuil sé",
+    "text": [
+      "Ligeann foirm teagmhála do dhaoine scríobh chuig d’fhoireann ó do shuíomh gréasáin, aip nó nasc. Coinnítear gach teachtaireacht in Nessie, cuirtear an seoltóir le do CRM agus le liosta na foirme féin, agus is féidir bosca poist foirne a chur ar an eolas faoi."
+    ]
+  },
+  "where": {
+    "title": "Cá bhfaighear é",
+    "items": [
+      "<strong>Clients</strong> › <strong>Teagmhálaithe</strong> › <strong>Foirmeacha teagmhála</strong> liostaíonn foirmeacha na foirne, agus <strong>Foirm teagmhála nua</strong> ag barr an liosta.",
+      "Tá trí chluaisín ag gach foirm: <strong>Foirme</strong>, <strong>Cuir le do shuíomh</strong> agus <strong>Teachtaireachtaí</strong>.",
+      "Liostaítear foirm atá beo ar shuíomh gréasáin faoi <strong>Cainéil</strong> freisin fad a bhíonn <strong>Taispeáin faoi Chainéil</strong> ar siúl."
+    ]
+  },
+  "before": {
+    "title": "Sula dtosaíonn tú",
+    "items": [
+      "Is féidir le gach duine san fhoireann foirmeacha na foirne a chruthú agus a athrú.",
+      "Chun a bheith ar an eolas faoi theachtaireachtaí trí ríomhphost, agus chun an deimhniú margaíochta a sheoladh, nasc bosca poist foirne. Féach <email>Seoltaí ríomhphoist cuideachta</email>.",
+      "Chun go gcuirfear seoltóirí le do CRM, teastaíonn CRM ó d’fhoireann. Gan é, coinnítear an teachtaireacht fós. Féach <crm>Teagmhálaithe agus an CRM</crm>."
+    ]
+  },
+  "build": {
+    "title": "Tóg foirm",
+    "steps": [
+      "Brúigh <strong>Foirm teagmhála nua</strong>.",
+      "Tabhair <strong>Ainm</strong> dó do d’fhoireann, roghnaigh <strong>Tagann daoine isteach</strong> (a liosta nua féin, nó liosta foirme teagmhála eile) agus an <strong>Teanga</strong>, agus brúigh <strong>Cruthaigh foirm</strong>.",
+      "Ar chluaisín <strong>Foirme</strong>, scríobh cad a deir an fhoirm: an teideal, an líne faoin teideal, an cnaipe agus na focail a thaispeántar tar éis seoladh. Úsáidtear na focail a thaispeántar i liath má fhágtar an socrú folamh.",
+      "Socraigh na <strong>Réimsí</strong>. Roghnaigh <strong>Cuir réimse leis…</strong>, tabhair <strong>Lipéad</strong> agus <strong>Cineál</strong> do gach réimse, marcáil <strong>Éigeantach</strong> má caithfear freagra a thabhairt air, agus bog na réimsí suas nó síos.",
+      "Faoi <strong>Inis don bhosca poist seo</strong>, roghnaigh cé a fhaigheann ríomhphost do gach teachtaireacht, nó fág <strong>Ní sheoltar ríomhphost ar bith</strong>.",
+      "Faoi <strong>Téann siad go</strong>, roghnaigh leathanach buíochais Nessie nó leathanach ar do shuíomh. Baineann sé seo leis nuair a fhoilsíonn do shuíomh an fhoirm go díreach.",
+      "Seiceáil an <strong>Réamhamharc</strong>."
+    ]
+  },
+  "fields": {
+    "title": "Roghnaigh na réimsí",
+    "text": [
+      "Seo iad cineálacha na réimsí:"
+    ],
+    "items": [
+      "<strong>Ríomhphost</strong>, seoladh ríomhphoist an tseoltóra.",
+      "<strong>Téacs</strong> agus <strong>Teachtaireacht</strong>, líne amháin nó nóta níos faide.",
+      "<strong>Guthán</strong>.",
+      "<strong>Roghchlár titim-síos</strong> agus <strong>Cnaipí raidió</strong>, rogha amháin as do roghanna. Scríobh rogha amháin ar gach líne.",
+      "<strong>Bosca marcála</strong> agus <strong>Roinnt boscaí marcála</strong>.",
+      "<strong>Bosca marcála margaíochta</strong>, a iarrann toiliú chun margaíocht a sheoladh."
+    ],
+    "after": [
+      "Ainmníonn <strong>Sábháiltear i</strong> réimse CRM ar scríobhtar freagra isteach ann. Is féidir réimse a choinneáil <strong>leis an teachtaireacht amháin</strong> freisin."
+    ]
+  },
+  "consent": {
+    "title": "Iarr toiliú margaíochta",
+    "text": [
+      "Ní éilítear an bosca marcála margaíochta riamh. Ní chiallaíonn scríobh chugat aontú le margaíocht, mar sin líonann foirm liostaí a éilíonn toiliú amháin.",
+      "Faigheann duine a mharcálann an bosca ríomhphost deimhnithe. Ní shroicheann feachtais chuig an liosta iad ach tar éis dóibh a nasc a bhrú. Mura mbrúnn siad laistigh de 30 lá é, taispeánann an teachtaireacht <strong>Níor deimhníodh riamh</strong>."
+    ]
+  },
+  "install": {
+    "title": "Cuir an fhoirm le do shuíomh gréasáin",
+    "steps": [
+      "Oscail an fhoirm agus roghnaigh <strong>Cuir le do shuíomh</strong>.",
+      "Faoi <strong>Cód leabaithe</strong>, brúigh <strong>Cóipeáil cód</strong> agus greamaigh isteach ar do shuíomh gréasáin é san áit ar cheart go mbeadh an fhoirm le feiceáil.",
+      "Nó roinn an <strong>Nasc chuig an bhfoirm</strong>, a osclaíonn an fhoirm ar leathanach ar leith. Oireann sé d’aip, do theachtaireacht nó do chód QR.",
+      "Má tá forbróir nó cúntóir códaithe ag déanamh na hoibre, brúigh <strong>Cóipeáil an brief</strong>."
+    ]
+  },
+  "visitor": {
+    "title": "Cad a fheiceann an cuairteoir",
+    "text": [
+      "Líonann an cuairteoir do réimsí agus brúann sé do chnaipe. Ansin taispeánann an fhoirm na focail agat tar éis seoladh in ionad na réimsí. Seolann foirm shimplí a fhoilsítear ó do shuíomh féin iad chuig leathanach buíochais Nessie nó chuig an leathanach a roghnaigh tú.",
+      "Má tá réimse éigeantach folamh nó nach bhfuil an seoladh ríomhphoist bailí, deir an fhoirm sin. Má thagann an iomarca teachtaireachtaí ó sheoladh amháin, iarrann sí orthu iarracht a dhéanamh ar ball.",
+      "Chun bots a stopadh, tá réimse folaithe ‘gaiste’ ag gach foirm, seiceáil a dhéanann an brabhsálaí leis féin agus teorainneacha ar cé chomh minic is féidir le háit amháin seoladh."
+    ]
+  },
+  "messages": {
+    "title": "Léigh na teachtaireachtaí",
+    "steps": [
+      "Oscail an fhoirm agus roghnaigh <strong>Teachtaireachtaí</strong>.",
+      "Cuardaigh, nó úsáid <strong>Taispeáin</strong> chun <strong>Uile</strong>, <strong>Neamhléite</strong> nó <strong>Iarradh margaíocht</strong> a liostú.",
+      "Brúigh teachtaireacht. Uaidh sin is féidir leat <strong>Freagair le ríomhphost</strong>, <strong>Oscail taifead</strong> sa CRM, nó <strong>Scrios teachtaireacht</strong>."
+    ],
+    "after": [
+      "Nuair a scriosann tú teachtaireacht, baintear di do gach duine é. Fanann taifead an CRM agus a áit ar an liosta.",
+      "Liostaíonn an ríomhphost chuig bosca poist na foirne gach freagra, agus scríobhann freagra air chuig an duine."
+    ]
+  },
+  "words": {
+    "title": "Cad atá i gciall na bhfocal",
+    "terms": [
+      {
+        "term": "Ag glacadh teachtaireachtaí",
+        "meaning": "Oibríonn an fhoirm."
+      },
+      {
+        "term": "Gan teachtaireachtaí a ghlacadh",
+        "meaning": "Scriosadh liosta na foirme. Roghnaigh liosta eile ar chluaisín <strong>Foirme</strong>."
+      },
+      {
+        "term": "Seoladh an deimhniú",
+        "meaning": "Mharcáil an duine an bosca margaíochta agus níor dhearbhaigh sé go fóill é."
+      },
+      {
+        "term": "Margaíocht deimhnithe",
+        "meaning": "Dheimhnigh an duine trí ríomhphost."
+      },
+      {
+        "term": "Níor deimhníodh riamh",
+        "meaning": "Níor brúdh an deimhniú in am."
+      },
+      {
+        "term": "Seoladh ar iasacht",
+        "meaning": "Tagann an seoladh ó sheirbhís ríomhphoist shealadach."
+      },
+      {
+        "term": "Seoladh go neamhghnách tapa",
+        "meaning": "Líonadh an fhoirm níos tapúla ná mar a dhéanann duine de ghnáth."
+      },
+      {
+        "term": "Seoladh go minic",
+        "meaning": "Scríobh an seoladh céanna chuig foirmeacha teagmhála na foirne roimhe seo sa lá atá caite."
+      }
+    ]
+  },
+  "good": {
+    "title": "Go maith le fios",
+    "items": [
+      "Is féidir le foireann suas le 50 foirm teagmhála a bheith aici.",
+      "Is féidir le freagra líne amháin a bheith suas le 500 carachtar agus teachtaireacht suas le 5,000.",
+      "Scriostar teachtaireachtaí tar éis bliana. Fanann taifid an CRM.",
+      "Má scriosann tú foirm, stopann sí ar do shuíomh gréasáin agus ar a nasc, agus scriostar a teachtaireachtaí. Fanann na daoine atá ar a liosta cheana féin ansin.",
+      "Chun clárúcháin nuachlitrí a bhailiú ina ionad, úsáid foirm chlárúcháin. Féach <newsletters>Nuachlitreacha</newsletters>."
+    ]
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "purpose": {
+    "title": "Til hvers samræmi og skrár eru",
+    "text": [
+      "<strong>Samræmi og skrár</strong> heldur skilafrestum rekstrareininga þinna á einum lista, minnir teymið á þá áður en þeir falla á og skráir breytingar í opinberum fyrirtækjaskrám. Það undirbýr eða sendir engin skil."
+    ]
+  },
+  "where": {
+    "title": "Hvar þetta er",
+    "items": [
+      "Í <strong>Fjármál</strong> velurðu <strong>Samræmi og skrár</strong> í Fjármálavalmyndinni.",
+      "Af lista yfir fyrirtæki undir <strong>Fjármálastillingar</strong> › <strong>Rekstrareiningar</strong>, og af fyrirtækjavalinu á Fjármálayfirlitinu, getur þú opnað síðuna fyrir eitt fyrirtæki."
+    ]
+  },
+  "before": {
+    "title": "Áður en þú byrjar",
+    "text": [
+      "Bættu fyrirtækjunum þínum fyrst við, með landi þeirra, skráningarnúmeri og VSK-skráningu: sjá <finance>Fjármál: byrjaðu hér</finance>. Hver sem hefur aðgang að sjóðbókinni getur lesið þessa síðu. Að bæta við, búa til eða breyta einhverju krefst hlutverksins <strong>Bókari</strong> eða sambærilegrar heimildar."
+    ]
+  },
+  "deadlines": {
+    "title": "Búðu til skilafresti fyrir fyrirtæki",
+    "steps": [
+      "Á flipanum <strong>Skilafrestir</strong> velurðu eitt fyrirtæki í <strong>Sía eftir rekstrareiningu</strong>.",
+      "Veldu <strong>Skattár</strong> (2025, 2026 eða 2027).",
+      "Veldu <strong>Búa til 2026 dagatal</strong>, með þínu ári í stað 2026."
+    ],
+    "after": [
+      "Nessie býr til skilafrestina út frá landi fyrirtækisins, tegund, VSK-skráningu og reikningsári, og byrjar að fylgjast með helstu landsskrá þess. Athugaðu dagsetningarnar með endurskoðandanum þínum: þær koma af reglulista Nessie og þitt mál getur verið öðruvísi, til dæmis með framlengingu.",
+      "Ef sama ár er búið til aftur haldast dagsetningarnar sem þú breyttir."
+    ]
+  },
+  "add": {
+    "title": "Bættu við eigin skilafresti",
+    "steps": [
+      "Veldu <strong>Bæta við áminningu / skilafresti</strong>.",
+      "Sláðu inn <strong>Rekstrareiningu</strong>, <strong>Titil</strong>, <strong>Yfirvald</strong> og <strong>Gjalddaga</strong>. Veldu <strong>Flokk</strong>, <strong>Útflutningssnið</strong> og <strong>Tíðni</strong>, og bættu við athugasemdum ef þú vilt.",
+      "Í <strong>Áminning dögum fyrir (aðskilið með kommum)</strong> skaltu hafa 30, 14, 7, 3, 1 eða slá inn allt að 12 tölur frá 0 til 365.",
+      "Veldu <strong>Vista skilafrest</strong>."
+    ]
+  },
+  "adjust": {
+    "title": "Breyttu dagsetningu eða merktu skil sem lokið",
+    "steps": [
+      "Til að færa dagsetningu eða breyta áminningum skaltu velja <strong>Aðlaga dagsetningu og áminningar</strong>, slá inn nýjan <strong>Gjalddaga</strong> og <strong>Ástæðu aðlögunar</strong>, og velja síðan <strong>Vista breytingar</strong>.",
+      "Þegar skilin hafa verið gerð skaltu velja <strong>Merkja sem sent</strong>."
+    ],
+    "after": [
+      "Aðlagaður skilafrestur sýnir bæði nýju dagsetninguna og lögboðna dagsetningu. <strong>Merkja sem sent</strong> skráir það aðeins í Nessie, stöðvar áminningar þess og er ekki hægt að afturkalla á þessari síðu. Til að geyma skilin sjálf sem sönnun skaltu tengja þau úr miða á mánaðarlokasíðunni: sjá <ledger>Höfuðbók, skýrslur og mánaðarlok</ledger>."
+    ]
+  },
+  "reminders": {
+    "title": "Áminningar",
+    "text": [
+      "Á áminningardögum sendir Nessie viðvörun til þeirra í teyminu sem geta notað Fjármál. Veldu viðvörunina til að opna skilafresti þess fyrirtækis."
+    ]
+  },
+  "registers": {
+    "title": "Fylgstu með landsskrá",
+    "steps": [
+      "Opnaðu <strong>Landsskrár</strong> og veldu <strong>Fylgjast með skrá</strong>.",
+      "Veldu <strong>Rekstrareiningu</strong> og sláðu inn <strong>Ytra auðkenni fyrirtækis</strong>, númer þess í þeirri skrá.",
+      "Veldu <strong>Eftirlitsstillingu</strong> og síðan <strong>Vista eftirlit</strong>."
+    ],
+    "after": [
+      "Nessie getur sjálft athugað tékknesku ARES-skrána, UK Companies House, franska Annuaire des Entreprises og finnsku PRH (<strong>Sjálfvirkt API</strong>), u.þ.b. á sex klukkustunda fresti; <strong>Athuga núna</strong> athugar strax. Fyrir önnur lönd skaltu nota <strong>Opna gátt</strong>, fletta fyrirtækinu upp og velja <strong>Skrá athugun í skrá</strong> til að slá inn löglegt heiti, stöðu, VSK-stöðu og næstu gjalddaga. Ef sjálfvirk athugun mistekst skaltu skrá hana handvirkt á sama hátt."
+    ]
+  },
+  "changes": {
+    "title": "Yfirfara breytingar í skrám",
+    "text": [
+      "Þegar athugun er frábrugðin þeirri fyrri birtist hún undir <strong>Nýlegar breytingar í skrám</strong> merkt <strong>Þarfnast yfirferðar</strong>, með gömlu og nýju gildunum. Fyrsta athugun fyrirtækis tekur upp hvert gildi sem finnst.",
+      "Nessie beitir breytingunni strax: hún uppfærir löglegt heiti fyrirtækisins, VSK-upplýsingar og gjalddaga ársreikninga eða staðfestingaryfirlýsinga. <strong>Staðfesta</strong> skráir aðeins að þú hafir séð hana, svo athugaðu fyrirtækið og skilafrestina þess, og leiðréttu það sem er rangt."
+    ]
+  },
+  "catalogue": {
+    "title": "Flettu upp hverju hvert land fer fram á",
+    "text": [
+      "Flipinn <strong>Útflutningar fyrir 28 lönd</strong> sýnir fyrir 27 ESB-lönd og Bretland skattyfirvöldin, skilin með sniði þeirra, tíðni og gjalddagareglu, og opinberu skrárnar með tengli á hverja gátt. Veldu land í <strong>Land</strong> til að sjá aðeins eitt. Heitin og reglurnar eru á ensku.",
+      "Listinn er uppflettirit. Hann býr ekki til eða sækir skilaskrárnar. Endurskoðandinn þinn eða skilahugbúnaðurinn gerir það."
+    ]
+  },
+  "words": {
+    "title": "Hvað orðin þýða",
+    "terms": [
+      {
+        "term": "Liðnir skilafrestir",
+        "meaning": "Opnir skilafrestir sem dagsetningin er liðin."
+      },
+      {
+        "term": "Gjalddagi innan 30 daga",
+        "meaning": "Opnir skilafrestir sem koma upp í næsta mánuði."
+      },
+      {
+        "term": "Óyfirfarnar breytingar",
+        "meaning": "Breytingar í skrám sem enginn hefur staðfest."
+      },
+      {
+        "term": "Virk eftirlit",
+        "meaning": "Skrár sem er fylgst með."
+      },
+      {
+        "term": "Sent inn",
+        "meaning": "Einhver hefur merkt skilin sem gerð."
+      },
+      {
+        "term": "Samstillt úr skrá",
+        "meaning": "Dagsetningin kom úr athugun í skrá."
+      }
+    ]
+  },
+  "good": {
+    "title": "Gott að vita",
+    "items": [
+      "Skilafrestir og skrár tilheyra völdu teymi og hverju fyrirtæki fyrir sig.",
+      "Nessie skilar ekki skilum, og áminning er engin trygging fyrir því að listi skilafresta sé tæmandi."
+    ]
+  }
+}

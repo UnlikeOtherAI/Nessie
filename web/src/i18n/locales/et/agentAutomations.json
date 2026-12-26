@@ -6,12 +6,11 @@
       "<strong>Küsi vestluses.</strong> Ütle agendile, mida ja millal teha — „igal esmaspäeval kell 8.00 võta kokku eelmise nädala piletid“ — ning ta salvestab ajastuse ise.",
       "Agendi lehel → <strong>Päästikud</strong>: mis seda agenti äratab. Organisatsiooni omanik või administraator näeb selle meeskonna päästikuid ja enda privaatseid; kõik teised näevad päästikuid, mille nad on agendiga oma vestlustes seadistanud. Ühekordsed ajastused, mis on juba käivitunud, on loetletud jaotises <strong>Lõpetatud</strong>. <strong>Küsi … uut ajastust</strong> avab vestluse agendiga, kes saab ajastuse ise seadistada. Organisatsiooni omanik või administraator näeb ka nuppu <strong>Lisa päästik ise</strong>, mis avab vormi igat tüüpi päästiku jaoks.",
       "<strong>Admin</strong> → <strong>Automaatika</strong> → <strong>Ajastused ja päästikud</strong> — päästikud, millele sul on ligipääs, mida saab filtreerida agendi, projekti, tüübi ja oleku järgi.",
-      "Ava telefonis või tahvelarvutis töövood ja puuduta nuppu „Impordi“. Vali fail laiendiga .workflow.json, kontrolli selle nime ja puuduta uuesti nuppu „Impordi“. Töövoog avaneb mustandina.",
-      "Ava telefonis või tahvelarvutis töövoog redaktoris. Sammu liigutamiseks lohista seda. Kahe sammu ühendamiseks puuduta esimese sammu väljundit ja vali loendist järgmine samm.",
+      "<workflows>Töövood</workflows> ja <batchJobs>partiitööd</batchJobs> on oma sakid päästikute kõrval jaotises <strong>Automaatika</strong>.",
       "Mõni muu vestlus sinu <strong>isikliku assistendiga</strong> peale selle põhivestluse → <strong>Päästikud</strong>: sinu seadistatud päästikud, mis sinna postitavad. Neid näed ainult sina.",
       "Kui oled agendiga kahekesi, ava mis tahes vestlus peale tema põhivestluse ja vali <strong>Päästikud</strong>, et näha sinna postitavaid päästikuid. Kõik muu, mis sinna postitab, on loendis <strong>Siia postitab ka</strong>.",
       "Kanalis ava <strong>Details</strong> → <strong>Automations</strong>, et näha, mis on selle kanali jaoks seadistatud.",
-      "Projektitahvli veergude seadistused, dokumendikaust ja postkasti e-posti seaded pakuvad päästikuid, mis neisse kuuluvad: pileti muutus, dokumendi muutus ja saabunud e-kiri."
+      "Dokumendikaust ja postkasti e-posti seaded pakuvad sinna sobivaid päästikuid: dokumendi muutus ja e-kiri saabunud. Projektitahvel pakub <strong>Seadista projektijuhiga</strong> <tickets>piletitööde</tickets> jaoks."
     ]
   },
   "before": {
@@ -27,7 +26,7 @@
       "<strong>Ajastus</strong> — kord kindlal ajal või korduv ajastus, näiteks <strong>Tööpäevad 9:00</strong>, valitud ajavööndis.",
       "<strong>Intervall</strong> — iga mitme minuti järel, alates valitud esimesest käivitusest, valikuliselt kuni ajani <strong>Peata pärast</strong>.",
       "<strong>Sündmus</strong> — kui Nessies midagi juhtub, näiteks pileti oleku muutus, töövoo lõppemine, uus kommentaar meeskonna Facebooki lehel või Instagrami kontol või saajate uudiskirja avamine.",
-      "<strong>Veebikonks</strong> — kui mõni teine teenus kutsub Nessiet selle päästiku enda võtmega. Vali ebausaldusväärne sisend, et sortida andmeid agenti käivitamata. Kahtlased sisendid jäävad ülevaatamiseks. Soovi korral saad salvestada kategooria ja viite DeepCRM-i, mis võib käivitada sinu automaatikareeglid.",
+      "<strong>Veebikonks</strong>: kui mõni muu teenus kutsub Nessiet selle päästiku enda võtmega. Usaldamatutest inimestest või teenustest pärit andmete kohta vaata <untrusted>Sorteeri usaldamatu sisend</untrusted>.",
       "<strong>Pileti muutus</strong> — kui inimene määrab pileti agendile või viib selle töö alustamise veergu. Igal piletil on oma töölõim. Selle kaart <strong>Töö on alanud</strong> ja uudised lähevad projekti vestlusse: privaatse agendi puhul omaniku vestlusse, jagatud agendi puhul selle inimese vestlusse, kes töö alustas.",
       "<strong>Dokumendi muutus</strong> — pärast seda, kui inimene salvestab projektidokumendi, mida agent jälgib. Agent vaatab muudatuse üle lõimes.",
       "<strong>E-kiri saabunud</strong> — kui postkasti jõuab kiri: <strong>Vaata e-kiri üle</strong>, <strong>Valmista vastus ette</strong> või <strong>Vasta automaatselt</strong>.",
@@ -126,9 +125,9 @@
   "subscriptions": {
     "title": "Saada agenti uuendused e-posti teel",
     "steps": [
-      "Jaga agenti lehel avage <strong>Access</strong> ja lülitage sisse <strong>Email me what it sends</strong>. Lülitus on saadaval agentidele, kes on lubatud saata uudise tellijatele.",
+      "Jagatud agendi lehel ava <strong>Täpsemalt</strong> → <strong>Juurdepääs</strong> ja lülita sisse <strong>Saada mulle, mida ta saadab</strong>. Lüliti on saadaval agentidele, kes tohivad tellijaid e-posti teel teavitada.",
       "Kui agent saadab uudise tellijatele, tuleb see agenti enda e-posti aadressilt. Kui uudises kasutatakse materjali, mida kõik tellijad ei saa lugeda, küsib agent enne saatmist ülevaatust vestluses.",
-      "Tagasi <strong>Access</strong> ja lülitage lülitus välja, et peatada oma uudised. Iga meeskonnakaaslane haldab oma tellimust."
+      "Mine tagasi <strong>Täpsemalt</strong> → <strong>Juurdepääs</strong> ja lülita lüliti välja, et oma uuendused lõpetada. Iga meeskonnaliige haldab oma tellimust ise."
     ]
   },
   "words": {
@@ -149,13 +148,12 @@
       "Sinu isikliku assistendi päästikud on ainult sinu omad. Need postitavad sinu enda vestlusse assistendiga, välja arvatud juhul, kui palud tal ajastada töö või sõnumi kanalisse, mille liige oled.",
       "Päästiku leht lingib väljal <strong>Siht</strong> vestluse, kuhu see postitab, välja arvatud juhul, kui see on agendi põhivestlus või vestlus, mida sa avada ei saa. Kui see vestlus on loendis <strong>Käimasolevad</strong>, kasuta selle menüüs valikut <strong>Teisalda uuendused uude vestlusesse</strong>; ühe rutiini või ühekordse meeldetuletuse teisaldamiseks ütle seda agendile. Vaata <conversations>agendiga töötamist</conversations>.",
       "Peale sinu isikliku assistendi ei saa sisseehitatud agentidele vormi kaudu päästikuid lisada. Sisseehitatud agendilt saad siiski vestluses paluda töö ajastamist: näiteks palu armatuurlaua kujundajal armatuurlauda ajakava järgi uuendada. Veebihaagi, sündmuse või muud liiki päästiku jaoks kasuta oma isiklikku assistenti või mõnda oma agenti.",
-      "Töövood ja partiitööd asuvad päästikute kõrval jaotises <strong>Admin</strong> → <strong>Automaatika</strong>. Käivita töövoog redaktoris, et värskendada valitud tiimi töövoosammude näidisväljundeid. Ava pakktöö meeskonnas, kus selle lõid. Töövoogude kataloog loendab installid, mida valitud meeskonnas näed.",
+      "Ava partiitöö meeskonnas, kus selle lõid. Töövoogude loend loeb ainult need paigaldused, mida näed valitud meeskonnas.",
       "Kui töövoog jõuab blokeeritud sammuni, jääb see ootele. Administraator saab avada käivituse ja sammu blokeeringu eemaldada või sammu vahele jätta. Käivituse tühistamisel ei alustata ootel samme.",
       "Kui sündmus käivitab töövoo, mille agendisammu peab käivitama inimene, siis käitus nurjub. Põhjuse nägemiseks avage käitus. Alustage uut käitust käsitsi oma õigustega.",
       "Vestluste, kinnituste ja töö peatamise kohta vaata <conversations>agendiga töötamist</conversations>."
     ]
   },
-  "repository": "Vali esmalt projekti kanal. Kui seadistamise aeg saab otsa, oota 90 sekundit ja palu tehnoloogiajuhil enne parandamist või salajase võtme vahetamist ühendus uuesti luua. Valige päästikute all GitHub või Forgejo ja käivitage oma Nessie Computeris kohalikud rakendused. Kui CTO on vastanud, vastake ise algsele sõnumile ja lisage hoidla, liitmistaotlus ja tööpilet. Forgejo jaoks salvestage rakenduse pääsmik kohalikult käsuga fj auth add-token. Kasutage Nessie Computerit koos hoidlarakenduse ja veebihaakide haldamise õigustega. Avage päästik ja jätkake pärast allkirjastatud testi. Test ei käivita tööd. Paluge CTO-l ühendus parandada või salavõti vahetada. Pärast aktiveerimist kontrollib Nessie hoidlat ning saadab ülevaatuste ja kontrollide uuendused algsesse T3 Code’i seanssi. Korrapärane kontroll leiab vahele jäänud uuendused. Tulemused leiad päästiku ajaloost. Päästik võtab vastu kõigi hoidla tõmbetaotluste sündmusi. Valitud taotlust kasutatakse ainult kontrollimiseks. Pärast päästiku kustutamist eemalda hoidlast eraldi ka näidatud veebihaak.",
   "sentry": {
     "title": "Muuda Sentry probleemid veateadeteks",
     "steps": [
@@ -164,7 +162,7 @@
       "Vali <strong>Nessie projekt</strong>, <strong>Tahvel</strong> ja vea <strong>Pileti tüüp</strong>. Jaotises <strong>Marsruudi Sentry projektid epic'utele</strong> sisesta iga Sentry projekti slug ja vali selle epic.",
       "Hoia <strong>Uued ja taas tekkinud probleemid</strong>, et piirata liiklust. <strong>Iga veasündmus</strong> nõuab Sentry Business või Enterprise paketti ja vea veebikonksu tellimust.",
       "Loo Sentryst sisemine integratsioon. Kleebi selle kliendisaladus väljale <strong>Sentry kliendisaladus</strong> ja vajuta <strong>Loo päästik</strong>. Kopeeri tekkiv <strong>Veebikonksu URL</strong> Sentrysse ja telli probleemide veebikonksud.",
-      "Nessie <strong>Rakendustes</strong> ühenda projektiga jagatud, ainult lugemiseks mõeldud Sentry integratsiooni token ja anna agendile tema läbi vaadatud lugemistööriistad. Agendi vahekaardil <strong>Ligipääs</strong> lülita sisse <strong>Loe piletit</strong> ja <strong>Uuenda piletit</strong>. Kasuta sihtprojekti kanalit ning palu agendil leidude lisamisel säilitada olemasolev kirjeldus."
+      "Nessie <strong>Apps</strong>-is ühenda projektiga jagatud ainult-lugemise Sentry integratsioonitõke ja anna agendile selle üle vaadatud lugemistööriistad. Agendi <strong>Täpsemalt</strong> → <strong>Juurdepääs</strong> all lülita sisse <strong>Loe piletit</strong> ja <strong>Uuenda piletit</strong>. Kasuta sihtprojekti kanalit ja ütle agendile, et leidude lisamisel jätaks olemasoleva kirjelduse alles."
     ],
     "limits": "Iga Sentry probleem saab ühe pileti ja esialgse analüüsi. Korduvad sündmused uuendavad selle kviitungit ilma uut mudelikäitust tegemata; taastekkimised lubavad iga probleemi kohta ühe järelkontrolli UTC-päeva kohta. Inimese tehtud muudatused pileti juures jäävad alles. Paljud erinevad probleemid võivad siiski põhjustada palju analüüse, seega kasuta vajaduse korral oma agendi ja meeskonna kulupiiranguid.",
     "recovery": "Kui pilet ei ilmu, kontrolli päästiku edastusajalugu. Taasta ligipääs või paranda sihtkoht ning salvestatud edastus võib uuesti proovida. Testi Sentryst; Käivita kohe ei ole saadaval. Saladuse vahetamiseks kleebi uus ja vajuta Salvesta kliendisaladus. Salvestatud saladust ei kuvata enam kunagi."
@@ -189,5 +187,162 @@
   "failurePause": {
     "title": "Peatamine pärast tõrkeid",
     "text": "Ajastatud päästik peatub pärast kolme järjestikust tõrget. Vaata päästiku viga ja jätka pärast parandamist."
+  },
+  "events": {
+    "title": "Vali sündmus",
+    "text": [
+      "Sündmuse päästik äratab agendi, kui midagi juhtub. Oma või jagatud agendi vormis vali see jaotises <strong>Mis juhtub</strong>. Sinu isiklikul abilisel ja <workflows>töövoogudel</workflows> on lühemad vormid."
+    ],
+    "terms": [
+      {
+        "term": "E-kiri saabunud",
+        "meaning": "Postkasti saabub kiri. See on loendis, kui on postkast, mida saad kasutada."
+      },
+      {
+        "term": "Keegi kommenteerib postitust",
+        "meaning": "Iga uus avalik kommentaar ühel Facebooki lehel või Instagrami kontol, selle postituse oma lõimes. Ühenda konto jaotises <strong>Kliendid</strong> → <strong>Kanalid</strong>, vali see jaotises <strong>Kanal</strong> ja vali siis <strong>Paku vastuseid kinnitamiseks</strong> või <strong>Vasta automaatselt</strong>."
+      },
+      {
+        "term": "Saajad avavad, klõpsavad või loobuvad uudiskirjast",
+        "meaning": "Mida saajad tegid pärast seda, kui agendile viimati teada anti, iga kampaania kohta oma lõimes. Jälgitavad uudiskirjad valitakse jaotises <strong>Kliendid</strong> → <strong>Uudiskiri</strong>."
+      },
+      {
+        "term": "Uus GitHubi probleem",
+        "meaning": "Vali <strong>Projekt</strong> ja <strong>GitHubi allikas</strong> ning kirjuta <strong>Juhised</strong>. Hoidla peab olema tahvli seadete jaotises <strong>Ühendatud allikad</strong> ühendatud õigusega <strong>Read & write</strong> ja agent peab juba olema selle projekti avalikus kanalis. Olemasolevad probleemid jäetakse vahele. Sildid, kommentaarid ja sulgemine kirjutatakse GitHubi tagasi; prioriteet jääb Nessiesse."
+      },
+      {
+        "term": "Tehniline esmane hindamine tugiteenusele",
+        "meaning": "Agent hindab probleeme, mida tugiteenus seob piletiga, kuni tugiteenus vastab kliendile. Vali <strong>Kanal</strong>, <strong>Projekt</strong> ja <strong>Tahvel</strong>."
+      },
+      {
+        "term": "Muu sündmus (täpsem)",
+        "meaning": "Kirjuta <strong>Juhised</strong>, seejärel ava <strong>Täpsemalt</strong> ja loetle <strong>Sündmuste nimed</strong>, üks igale reale. <strong>Sündmuse filter JSON</strong> on valikuline."
+      }
+    ],
+    "after": [
+      "Need sündmused on alati kogu meeskonda hõlmavad ega oma <strong>Käivita kohe</strong> nuppu."
+    ]
+  },
+  "documentChange": {
+    "title": "Äratada agent, kui dokument muutub",
+    "steps": [
+      "Jaotises <documents>Dokumendid</documents> ava kausta, dokumendi või faili menüü ja vali <strong>Ütle agendile, kui see muutub…</strong>. Võid ka avada agendi lehe → <strong>Päästikud</strong> → <strong>Lisa päästik ise</strong> → <strong>Dokumendi muutus</strong>.",
+      "Vali avalik projektikanal ja <strong>Tühik</strong>. Kitsenda valikuga <strong>Kaust</strong>, <strong>Lehed</strong> (kuni 50) või <strong>Sildid</strong>.",
+      "Jaotises <strong>Ärata agent</strong> vali <strong>Dokumendid</strong>, <strong>Failid</strong> või mõlemad.",
+      "Jaotises <strong>Ärata ta</strong> vali <strong>Iga salvestus</strong> või <strong>Avaldamine</strong>. Lülita sisse <strong>Ärata ka teise agendi salvestuste peale</strong>, kui soovid neid ka.",
+      "Määra <strong>Vaikeaeg (sekundites)</strong>. See on 180, kui ei muuda, vahemikus 10 kuni 3600. Kõik salvestused selle aja sees äratavad agendi üks kord.",
+      "Kirjuta <strong>Juhised</strong> ja loo päästik."
+    ],
+    "items": [
+      "Menüükirje ilmub tühikusse, mida kõik kanalis näevad, neile, kes saavad päästikuid luua.",
+      "Spreadsheet’id ei ärata seda ja seda ei ärata ka agendi enda salvestused.",
+      "Agent vaatab iga dokumendi üle eraldi lõimes. Dokument näitab, et see saadeti ülevaatusse, ja hiljem, et see on üle vaadatud.",
+      "Kui agent kaotab ligipääsu või tühik muutub kanalist kitsamaks, päästik peatub. Paranda ligipääs ja vali <strong>Jätka</strong>. Sellel ei ole <strong>Käivita kohe</strong>."
+    ]
+  },
+  "ticketWork": {
+    "title": "Alusta tööd pileti põhjal",
+    "steps": [
+      "Tahvlil vali <strong>Seadista</strong> → <strong>Tahvli seaded…</strong> → <strong>Üldine</strong> → <strong>Seadista projektijuhiga</strong>. Vormi ise täitmiseks ava agendi leht → <strong>Päästikud</strong> → <strong>Lisa päästik ise</strong> → <strong>Pileti muutus</strong>.",
+      "Vali <strong>Tahvel</strong> ja vajadusel <strong>Piletitüübid</strong>.",
+      "Lülita sisse <strong>Alusta tööd, kui pilet määratakse sellele agendile</strong>, märgi ruudud veergudes jaotises <strong>Alusta tööd, kui pilet siseneb</strong> või tee mõlemad.",
+      "Jaotises <strong>Töö lõpeb, kui pilet siseneb</strong> vali veerud, mis töö lõpetavad.",
+      "Kirjuta <strong>Töövoo juhised</strong> ja loo päästik."
+    ],
+    "items": [
+      "Töö alustab ainult inimene, kes võib tahvlit muuta, pileti liigutamisega. Agendi, API tõkke või ühendatud tahvli liigutus seda ei tee.",
+      "<strong>Määra pilet tööde alustamisel agendile</strong> võtab enda pileti, mida keegi pole võtnud.",
+      "Et alustada ainult käsitsi, vali <strong>Ainult siis, kui kinnitan Käivita kohe</strong>. Seejärel ava pilet, vali reegli kõrval <strong>Käivita kohe</strong> ja kinnita nupuga <strong>Alusta seda piletit</strong>.",
+      "Privaatse agendi puhul vali <strong>Töö projekt</strong> ja töö algab alles siis, kui inimene määrab agendi piletile.",
+      "Veerg, mida reegel kasutab, näitab märki <strong>Agendi töövoog</strong>. Vaata <boards>töövoo seadistamist projektijuhiga</boards>.",
+      "Agent vajab piletitööriistu, et pileti kallal töötada, ja need on välja lülitatud, kuni need antakse. Ava tema <strong>Täpsemalt</strong> → <strong>Juurdepääs</strong> ja kontrolli, et <strong>Loe piletit</strong>, <strong>Kommenteeri piletit</strong> ja <strong>Teisalda piletit</strong> on sisse lülitatud."
+    ]
+  },
+  "ticketMachine": {
+    "title": "Anna piletitööle arvuti",
+    "text": [
+      "Piletitöö, mis vajab koodi või terminali, käib <computers>Nessie Computeris</computers>. Agent peab olema lisatud privaatsesse arvutisse."
+    ],
+    "steps": [
+      "Ava <strong>Admin</strong> → <strong>Arvutid</strong> ja ava arvuti.",
+      "Selle sakil <strong>Agendid</strong> lisa agent."
+    ],
+    "after": [
+      "Agendi eemaldamine lõpetab edasised käsud ja sulgeb tema piletiseansid selles arvutis. Kui arvuti on võrguühenduseta, sulguvad need, kui arvuti uuesti ühendub. Ükski tunni- ega kulupiirang töö ei peata."
+    ]
+  },
+  "workflowStart": {
+    "title": "Alusta töövoogu päästikust",
+    "steps": [
+      "Ava <workflows>töövoog</workflows> ja seejärel selle paigaldus.",
+      "Jaotises <strong>Päästikud</strong> vali <strong>Lisa päästik</strong>. Võid ka luua uue päästiku mujal ja määrata <strong>Sihtmärgi tüüp</strong> väärtuseks <strong>Töövoog</strong>.",
+      "Vali <strong>Ajastus</strong>, <strong>Intervall</strong>, <strong>Veebikonks</strong>, <strong>Sündmus</strong> või <strong>Käsitsi</strong> ja täida see."
+    ],
+    "after": [
+      "Töövoo päästik kehtib kogu meeskonnale. Automaatselt käivitatud jooks ei saa käivitada agendi sammu, mis nõuab inimest: käivita see töövoog ise."
+    ]
+  },
+  "untrusted": {
+    "title": "Sorteeri ebausaldusväärne sisend",
+    "text": [
+      "Kasuta seda veebikonksi puhul, mis võtab vastu võõrastelt tulevat teksti, näiteks avalikku vormi. Jev kontrollib ja sorteerib iga saabumise ilma agenti käivitamata, linke avamata ja sinu faile lugemata."
+    ],
+    "steps": [
+      "Ava agendi leht → <strong>Päästikud</strong> → <strong>Lisa päästik ise</strong> ja vali <strong>Veebikonks</strong>.",
+      "Jaotises <strong>Allikas</strong> vali <strong>Ebausaldusväärne sisend</strong>.",
+      "Sisesta 2 kuni 8 kategooriat, eraldatud komadega.",
+      "Selleks et hoida arvestust selgete sisendite kohta, märgi <strong>Loo selge sisendi jaoks DeepCRM kirje</strong> ja täida <strong>Objekti slug</strong>, <strong>Pealkirjavälja slug</strong> ja <strong>Kategooriavälja slug</strong>. Su CRM-i automaatika saab seejärel käivituda.",
+      "Loo päästik ja anna selle aadress saatjale. Loe, mis saabub päästiku saatmisajaloost."
+    ],
+    "terms": [
+      {
+        "term": "Sorteeritud",
+        "meaning": "Sisend oli selge ja sellel on kategooria."
+      },
+      {
+        "term": "Võimalik manipuleerimine ja Vajab ülevaatust",
+        "meaning": "See jääb saatmisajalukku, et sa seda vaataksid."
+      },
+      {
+        "term": "Vaata algset sisendit · hoitakse 7 päeva",
+        "meaning": "Avab saadetud sisu. Pärast seda ei ole algne sisu enam saadaval."
+      }
+    ],
+    "after": [
+      "Päästik on alati privaatne ega käivita kunagi jooksu. Kategooriad ja CRM-i väljad on pärast loomist fikseeritud.",
+      "See võtab vastu JSON-i kuni 16 KiB ja 30 uut saadetist minutis. Identsed saadetised loetakse üheks."
+    ]
+  },
+  "repositoryGuide": {
+    "title": "Saada GitHubi või Forgejo ülevaated tagasi kodeerimisseansile",
+    "text": [
+      "See päästik saadab pull requesti ülevaate- ja CI-uuendused tagasi T3 Code seansile, mis selle kallal töötab."
+    ],
+    "steps": [
+      "Kontrolli, et sa omad Nessie Computeri, sul on ligipääs projektile ja oled organisatsiooni omanik või administraator. Agendil peab olema luba Projekti operaator ning ligipääs arvutile ja ta peab olema kanalis.",
+      "Selles arvutis logi käsurealt sisse GitHubi või Forgejo, kasutades kontot, mis võib hallata hoidla veebikonkse. Forgejo puhul salvesta rakenduse tõke.",
+      "Ava agendi leht → <strong>Päästikud</strong> → <strong>Lisa päästik ise</strong>, vali <strong>Veebikonks</strong>, seejärel <strong>GitHub / Forgejo</strong> jaotises <strong>Allikas</strong>.",
+      "Vali projekti kanal ja käivita oma Nessie Computeris <strong>Kohalikud rakendused</strong>.",
+      "Kui CTO vastab, vasta käivitussõnumile ise hoidla, pull requesti ja piletiga.",
+      "Oota, kuni allkirjastatud test on kinnitatud, seejärel ava päästik ja vali <strong>Jätka</strong>. Test ei käivita ühtegi tööd."
+    ],
+    "items": [
+      "Kui seadistus aegub, oota 90 sekundit ja palu CTO-l uuesti ühenduda, enne kui parandad saatja või vahetad selle salasõna.",
+      "Päästik saab sündmusi iga pull requesti kohta hoidlas. Ühenduse kinnitamiseks kasutatakse seda, mille nimetasid.",
+      "Nessie kontrollib hoidlat ka korrapäraselt, et taastada uuendused, mis jäid vahele.",
+      "Päästiku saatmisajalugu näitab, mis saabus ja kas arvuti suutis seda kinnitada.",
+      "Pärast päästiku kustutamist eemalda hoidlast ise veebikonks, mille see nimetab."
+    ]
+  },
+  "takeOver": {
+    "title": "Anna päästikule uus luba või võta see üle",
+    "steps": [
+      "Ava päästik, mis on märgitud <strong>Vajab uut luba</strong>, ja loe, miks see peatus.",
+      "Kõrvalda põhjus ja vali <strong>Anna uuesti luba</strong>.",
+      "Kui keegi teine andis meeskonna päästikule loa, ütleb Nessie seda. Vali <strong>Võta üle ja anna uuesti luba</strong>, et see käivitada uuesti agendi ligipääsuga. Sentry veebikonksu puhul kasutab ülevõtmine sinu ligipääsu sihtprojektile."
+    ],
+    "after": [
+      "Seda saab teha ainult organisatsiooni omanik või administraator selles meeskonnas, kus päästik seadistati."
+    ]
   }
 }

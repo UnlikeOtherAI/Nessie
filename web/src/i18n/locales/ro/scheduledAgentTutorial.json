@@ -1,0 +1,59 @@
+{
+  "goal": {
+    "title": "Ce veți face",
+    "text": [
+      "Veți face ca un agent să publice un rezumat scurt pe canalul #kitchen al cafenelei, în fiecare dimineață de zi lucrătoare. La final aveți un program pe care l-ați testat o dată și știți unde sunt listate rulările lui."
+    ],
+    "items": [
+      "Un agent care este deja într-un canal. Acest tutorial folosește Menu writer din #kitchen, de la <firstAgent>Creați primul agent</firstAgent>.",
+      "Să fiți proprietar sau administrator al organizației. Aveți nevoie de asta ca să rulați programul manual din pagina agentului. Vedeți <roles>nivelurile de acces</roles>."
+    ]
+  },
+  "ask": {
+    "title": "1. Cereți programul",
+    "steps": [
+      "Deschideți canalul #kitchen și trimiteți un mesaj obișnuit, de exemplu: „Ne-a rămas puțin busuioc. Cine poate comanda mai mult?” Rezumatul are acum ce să raporteze.",
+      "Scrieți @, alegeți Menu writer din listă și adăugați: „În fiecare zi de lucru la 8:00, publică aici un rezumat scurt al celor scrise în acest canal de la ultima zi lucrătoare și enumeră orice întrebare la care nu a răspuns nimeni. Numiți programul Rezumat bucătărie.” Apăsați <strong>Trimite mesajul</strong>.",
+      "Citiți răspunsul. Menu writer spune că programul este salvat și când rulează următoarea dată. Dacă întreabă ceva, de exemplu fusul dumneavoastră orar, răspundeți."
+    ],
+    "after": [
+      "Pentru că l-ați cerut dumneavoastră, programul este privat pentru dumneavoastră: rulează cu accesul dumneavoastră, iar doar dumneavoastră îl vedeți și îl puteți schimba."
+    ]
+  },
+  "review": {
+    "title": "2. Verificați ce s-a salvat",
+    "steps": [
+      "Deschideți <strong>Admin</strong>, apoi <strong>Agenți</strong>, alegeți <strong>Partajate</strong> și selectați Menu writer. Se deschide pagina lui.",
+      "Alegeți <strong>Declanșatoare</strong>. Apare un declanșator numit Rezumat bucătărie.",
+      "Apăsați numele lui. Pagina declanșatorului arată când rulează și <strong>Next run</strong>, care ar trebui să fie 8:00 în următoarea zi lucrătoare."
+    ]
+  },
+  "test": {
+    "title": "3. Rulați-l o dată",
+    "steps": [
+      "Pe pagina declanșatorului, apăsați <strong>Rulează acum</strong>. O linie de sub <strong>Recent deliveries</strong> arată încercarea, iar <strong>Delivered</strong> înseamnă că Menu writer a început lucrul.",
+      "Reveniți în #kitchen și așteptați postarea. Ar trebui să menționeze întrebarea despre busuioc, ca fără răspuns."
+    ],
+    "after": [
+      "Fiecare rulare ulterioară se adaugă la <strong>Recent deliveries</strong>, pe aceeași pagină."
+    ]
+  },
+  "check": {
+    "title": "Verificați că a funcționat",
+    "text": [
+      "Programul funcționează când <strong>Recent deliveries</strong> arată rularea dumneavoastră de test și rezumatul este în #kitchen. Dacă nu este, verificați acestea."
+    ],
+    "items": [
+      "Livrarea spune <strong>Failed</strong> sau <strong>Skipped</strong>. Citiți motivul de lângă ea. Vedeți <history>de ce a rulat sau nu a rulat un declanșator</history>.",
+      "Nu există declanșatorul Rezumat bucătărie. Menu writer nu a salvat programul. Trimiteți din nou cererea, cu ziua, ora și ce să publice. Vedeți <conversation>programul dintr-o conversație</conversation>."
+    ]
+  },
+  "next": {
+    "title": "Ce urmează",
+    "items": [
+      "<manage>Puneți pe pauză, schimbați sau ștergeți declanșatorul</manage>. Puneți-l acum pe pauză dacă l-ați făcut doar ca să încercați.",
+      "<types>Vedeți ce altceva poate trezi un agent</types>.",
+      "<approvals>Faceți un agent să ceară voie înainte să acționeze</approvals>."
+    ]
+  }
+}

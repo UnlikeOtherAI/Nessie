@@ -2,7 +2,7 @@
   "purpose": {
     "title": "Per a què serveix",
     "text": [
-      "Un canal és una adreça a la qual t'escriuen els teus clients: una bombolla de xat a la teva web, la teva pàgina de Facebook o el teu compte d'Instagram, una adreça de correu electrònic, un número de mòbil o un número de WhatsApp Business. El connectes una vegada, per a tu o per al teu equip, i els seus missatges arriben a la safata d'entrada de Clients, on els responen tu, el teu equip i els agents que hi posis."
+      "Un canal és una adreça on t’escriuen els clients: una bombolla de xat al teu lloc web, la teva pàgina de Facebook o el compte d’Instagram, una adreça de correu, un número de mòbil, un número de WhatsApp Business o, en un servidor preparat per a això, Apple Messages for Business. Connecta’l una vegada, i els seus missatges arriben a la safata de Clients, on tu, el teu equip i els agents que hi poses responeu."
     ]
   },
   "where": {
@@ -10,17 +10,18 @@
     "items": [
       "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Canals</strong> enumera tots els canals, amb <strong>Afegeix un canal</strong> a la part superior.",
       "Al menú de Clients, cada canal té la seva pròpia fila sota <strong>Safata d'entrada</strong> › <strong>Comptes</strong>, i els teus canals personals estan marcats amb <strong>Només tu</strong>. El + al costat de <strong>Safata d'entrada</strong> també obre <strong>Afegeix un canal</strong>.",
-      "Els números de mòbil són a <strong>Admin</strong> › <strong>Números de telèfon</strong>, i les adreces de correu compartides a <strong>Admin</strong> › <strong>Adreces de correu</strong>. Obre la teva adreça a la llista d’adreces electròniques per gestionar-ne la configuració. Només els propietaris i administradors de l’organització poden gestionar les adreces electròniques de l’equip i els números de telèfon."
+      "Els números de mòbil són a <strong>Admin</strong> › <strong>Números de telèfon</strong>, i les adreces de correu compartides a <strong>Admin</strong> › <strong>Adreces de correu</strong>. Obre la teva pròpia adreça dins d’Adreces de correu per gestionar-ne la configuració. Només els propietaris i administradors de l’organització poden gestionar les adreces de correu i els números de telèfon de l’equip. Vegeu <phoneNumbers>Números de telèfon</phoneNumbers> i <emailAddresses>Adreces de correu i signatures</emailAddresses>."
     ]
   },
   "before": {
     "title": "Abans de començar",
     "items": [
-      "Qualsevol persona de l'equip pot afegir un xat web, una adreça de correu, un número de mòbil o un número de WhatsApp. Facebook i Instagram requereixen un propietari o administrador de l'organització.",
+      "Qualsevol persona de l’equip pot afegir un xat al lloc web, una adreça de correu o un número de WhatsApp. Facebook, Instagram i Apple Messages for Business necessiten un propietari o administrador de l’organització.",
       "Per a Facebook i Instagram: una pàgina de Facebook que gestiones amb la tasca de Missatgeria, i, per a Instagram, un compte professional vinculat a aquesta pàgina.",
       "Per al correu: una adreça en què pugueu iniciar sessió. Els propietaris i administradors de l'organització també poden afegir una bústia d'equip connectada a <strong>Admin</strong> › <strong>Adreces de correu</strong>.",
-      "Per a un número de mòbil: un número que un propietari o administrador de l'organització ha afegit a <strong>Admin</strong> › <strong>Números de telèfon</strong>, per a tu o per al teu equip.",
-      "Per a WhatsApp: un número de WhatsApp Business que pots verificar en iniciar sessió amb Meta."
+      "Per a un número de mòbil: primer un propietari o administrador de l’organització l’afegeix a <strong>Admin</strong> › <strong>Números de telèfon</strong>. Pots afegir el teu número personal. Un número de l’equip el pot afegir qui gestiona l’equip o el canal d’aquell número.",
+      "Per a WhatsApp: un número de WhatsApp Business que pots verificar en iniciar sessió amb Meta.",
+      "Per a Apple Messages for Business: una marca aprovada per Apple que qui gestiona el teu servidor de Nessie ha configurat per al teu equip."
     ]
   },
   "audience": {
@@ -95,12 +96,7 @@
   "sms": {
     "title": "Afegir un número de telèfon",
     "text": [
-      "Un propietari o administrador de l'organització afegeix un número a <strong>Admin</strong> › <strong>Números de telèfon</strong> › <strong>Afegeix un número</strong>. Tria el país on vols el número i l’empresa que el sol·licita.",
-      "Cerca el país pel nom. Cada resultat mostra la bandera, els tipus de número que s’hi ofereixen i les icones amb les etiquetes de trucades o SMS. Per defecte, hi apareixen els països que accepten l’adreça actual de l’empresa per a almenys un tipus de número. Activa <strong>Mostra tots els països</strong> a sobre de la llista per incloure-hi els que exigeixen una adreça local o tenen les condicions pendents de confirmar.",
-      "Si hi ha números per a trucades i SMS, aquesta opció apareix seleccionada. Segons l’oferta, també pots triar només trucades o només SMS. A continuació, tria entre els tipus disponibles un número mòbil, local, nacional o gratuït.",
-      "Comprova quina adreça de l’empresa i quins documents exigeix el país per a aquest tipus de número. Indica l’adreça física de l’empresa. Si et demanen un justificant de l’adreça, adjunta’l en un fitxer a part. Pots reutilitzar un document de registre de la mateixa empresa si el país de destinació l’accepta.",
-      "Abans de l’aprovació, <strong>Vista prèvia dels números</strong> mostra fins a tres exemples. La vista prèvia no reserva cap número. Un cop tinguis l’aprovació, si cal, tria entre tots els números disponibles que coincideixin amb els teus criteris en el moment de la compra i comprova el preu mensual abans de confirmar.",
-      "Les trucades comencen desactivades. Per fer-les servir, tria per separat qui respon i autoritza els càrrecs per trucades. Si el número rep SMS, selecciona l’equip i a <strong>On han d'anar els SMS entrants?</strong> tria <strong>Safata d'entrada de Clients</strong> o un agent."
+      "Un propietari o administrador de l’organització afegeix números a <strong>Admin</strong> › <strong>Números de telèfon</strong> › <strong>Afegeix número</strong>. <phoneNumbers>Números de telèfon</phoneNumbers> explica la sol·licitud, la comprovació d’identitat, qui contesta les trucades i quant costen. Per llegir i respondre els SMS d’un número a Clients, afegeix-lo com a canal:"
     ],
     "steps": [
       "A <strong>Afegeix un canal</strong>, prem <strong>Connecta</strong> a <strong>SMS</strong>.",
@@ -183,7 +179,7 @@
     "after": [
       "L'agent les rep cada vegada que arriba un missatge d'un client en aquest canal, separades del que ha escrit el client. No li arriben enlloc més.",
       "Poden tenir fins a 4.000 caràcters. Buida la caixa per treure-les.",
-      "La pestanya <strong>Accés</strong> de l'agent, a <strong>Canals de Clients</strong>, llista tots els canals en què és i si hi té instruccions."
+      "A <strong>Avançat</strong> → <strong>Accés</strong> de l’agent, sota <strong>Canals de Clients</strong>, es llisten tots els canals on està i si hi té instruccions."
     ]
   },
   "services": {
@@ -236,7 +232,7 @@
   "good": {
     "title": "Per saber-ho",
     "items": [
-      "El número de WhatsApp que connectes aquí és per a converses. No s'ofereix per a plantilles d'Outreach sota <strong>Envia per aprovar</strong>.",
+      "Un número de WhatsApp que connectes aquí és per a converses. No pot enviar el text de Contacte per a aprovació ni enviar lots de WhatsApp.",
       "Les respostes de WhatsApp estan disponibles durant 24 hores després de l'últim missatge del client. A Facebook i Instagram, comprova <strong>Respostes</strong> a la pàgina del canal. Hi mostra quan les persones del teu equip poden respondre durant un màxim de set dies.",
       "L'agent d'un xat web només llegeix les carpetes que has triat, encara que pugui veure altres coses en un altre lloc.",
       "Un agent envia com a màxim 8 respostes automàtiques per hora i 30 al dia a una mateixa conversa.",
@@ -256,6 +252,28 @@
       "<strong>WhatsApp.</strong> Si la configuració s'ha interromput, obre el número i selecciona <strong>Acaba la configuració</strong>. Si un canal existent diu <strong>Cal tornar a connectar</strong>, selecciona <strong>Torna a connectar</strong> i tria el mateix número a Meta per conservar l'historial del canal.",
       "<strong>SMS.</strong> A <strong>Administració</strong> › <strong>Números de telèfon</strong>, obre el número i comprova'n els <strong>Detalls</strong>. Si la configuració de missatgeria s'ha interromput, fes servir <strong>Continua la configuració</strong> quan s'ofereixi. Si el proveïdor no ha confirmat el resultat, fes servir <strong>Comprova l'estat</strong> abans de tornar-ho a provar. Si un missatge de l'equip falla per falta de crèdit prepagament, afegeix crèdit a l'equip assignat abans de tornar-ho a provar.",
       "<strong>Chat del lloc web.</strong> Obre la pàgina de disseny del xat i comprova <strong>Mostra'l al teu lloc web</strong> a <strong>Posa'l al teu lloc web</strong>. Si està activat i els visitants encara no poden veure el xat, fes servir <strong>Copia el codi</strong> per comprovar que el lloc té la inserció d'aquest xat. Obre la pàgina publicada i envia un missatge de prova. Comprova que aparegui a <strong>Clients</strong> › <strong>Safata d'entrada</strong>, al compte d'aquest xat."
+    ]
+  },
+  "apple": {
+    "title": "Connecta Apple Messages for Business",
+    "text": [
+      "Respon als clients que escriuen a la teva marca a l’aplicació Missatges d’Apple. Una targeta per a això apareix a <strong>Afegeix un canal</strong> per als propietaris i administradors de l’organització, i només quan el teu servidor de Nessie s’ha configurat per a la teva marca."
+    ],
+    "steps": [
+      "Obre <strong>Admin</strong> › <strong>Clients</strong> › <strong>Canals</strong> i prem <strong>Afegeix un canal</strong>.",
+      "A <strong>Apple Messages for Business</strong>, prem <strong>Connecta</strong>."
+    ],
+    "after": [
+      "El client ha d’escriure primer, des del teu lloc web, la teva aplicació o el teu anunci a Mapes d’Apple. Les respostes són text. Si el client tanca la conversa, no pots respondre fins que torni a escriure. Envia una prova des d’un dispositiu Apple real abans d’explicar-ho als clients."
+    ]
+  },
+  "manage": {
+    "title": "Reordena, reanomena i desconnecta canals",
+    "items": [
+      "<strong>Reordena.</strong> Sota <strong>Safata d’entrada</strong> › <strong>Comptes</strong> al menú de Clients, arrossega una bústia connectada a un lloc nou. Amb el teclat, prem Espai per agafar-la, mou-la amb les tecles de fletxa i prem Espai per deixar-la anar, o prem Escape per cancel·lar. Això apareix quan en tens més d’una.",
+      "<strong>Reanomena.</strong> Obre un canal de correu i prem <strong>Edita</strong>. El nom és el que veu el teu equip a Clients. L’adreça no canvia.",
+      "<strong>Desconnecta.</strong> Obre el canal, prem <strong>Desconnecta el canal</strong> i confirma. Nessie deixa de rebre i enviar missatges per a ell. Les converses que ja són a la Safata d’entrada es mantenen. El botó s’ofereix a les persones que poden desconnectar el canal.",
+      "Per deixar de mostrar un xat al lloc web, desactiva <strong>Mostra al teu lloc web</strong> a la seva pàgina de disseny."
     ]
   }
 }

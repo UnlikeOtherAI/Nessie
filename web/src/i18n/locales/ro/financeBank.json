@@ -1,0 +1,128 @@
+{
+  "purpose": {
+    "title": "Verificați registrele dvs. față de bancă",
+    "text": [
+      "Reconcilierea arată că registrul dvs. de casă și banca sunt de acord. Importați un extras, asociați fiecare linie cu o înregistrare și închideți perioada. Puteți conecta și o bancă, ca să vedeți soldurile și tranzacțiile recente."
+    ]
+  },
+  "where": {
+    "title": "Unde îl găsiți",
+    "items": [
+      "<strong>Finanțe</strong> › <strong>Reconciliere bancară</strong>, cu filele <strong>Linii nepotrivite</strong>, <strong>Linii asociate</strong> și <strong>Extrase</strong>.",
+      "Dintr-un cont de sub <strong>Finanțe</strong> › <strong>Conturi</strong>, alegeți <strong>Reconciliere bancară</strong>.",
+      "<strong>Admin</strong> › <strong>Setările financiare</strong> › <strong>Conexiuni bancare</strong>, sau butonul <strong>Conexiuni bancare</strong> de pe <strong>Conturi</strong> și <strong>Reconciliere bancară</strong>."
+    ]
+  },
+  "before": {
+    "title": "Înainte de a începe",
+    "text": [
+      "Adăugați contul în <financeCash>registrul de casă</financeCash>. Asocierea, importul și conectarea unei bănci necesită rolul <strong>Contabil</strong>; un cititor poate doar să vadă. Dacă echipa dvs. are mai multe afaceri, aceste pagini arată afacerea implicită."
+    ]
+  },
+  "connect": {
+    "title": "Conectați o bancă ca să vedeți soldurile",
+    "text": [
+      "O conexiune este doar pentru citire. Nu adaugă intrări în registrul dvs. de casă și nici linii într-un extras, așa că tot reconciliați cu un fișier importat."
+    ],
+    "steps": [
+      "Deschideți <strong>Admin</strong> › <strong>Setările financiare</strong> › <strong>Conexiuni bancare</strong>.",
+      "Alegeți <strong>Adăugați prima conexiune bancară</strong> sau <strong>Adăugați conexiune bancară</strong>.",
+      "Folosiți <strong>Căutați țări sau bănci</strong>, sau alegeți o țară ori <strong>Toate băncile</strong>, și selectați banca dvs.",
+      "Aprobați accesul doar pentru citire în finAPI. Când vă întoarceți, tabelul arată <strong>Banca</strong>, <strong>Conturi conectate</strong> și <strong>Stare</strong>.",
+      "Deschideți conexiunea ca să vedeți tranzacțiile recente, până la 100 din ultimele 30 de zile. Alegeți <strong>Actualizați datele bancare</strong> ca să le reîmprospătați."
+    ],
+    "after": [
+      "Stările sunt <strong>Se așteaptă consimțământul băncii</strong>, <strong>Linkul de consimțământ a expirat</strong>, <strong>Se verifică consimțământul băncii</strong>, <strong>Connected</strong> și <strong>Se deconectează</strong>. Persoana care a pornit o conexiune poate folosi <strong>Continuați la bancă</strong> sau <strong>Verificați conexiunea</strong> ca s-o finalizeze.",
+      "<strong>Disconnect</strong> oprește accesul și șterge din echipa dvs. soldurile și tranzacțiile salvate. Are nevoie de o permisiune separată, pe care rolul Contabil nu o include.",
+      "Acolo unde conexiunile bancare nu sunt configurate pe instalarea dvs., Finance spune că furnizorul nu este disponibil."
+    ]
+  },
+  "import": {
+    "title": "Importați un extras",
+    "steps": [
+      "Deschideți <strong>Finanțe</strong> › <strong>Reconciliere bancară</strong> și alegeți <strong>Import extras</strong>.",
+      "Alegeți <strong>Contul</strong> și introduceți <strong>Data de final a extrasului</strong> și <strong>Sold bancar de închidere</strong>.",
+      "Adăugați <strong>Fișierul CSV al extrasului</strong>, sau alegeți <strong>Lipiți CSV în schimb</strong>. Fișierul poate avea până la 512 KB și 1.000 de rânduri, salvat ca UTF-8.",
+      "Alegeți <strong>Verifică importul</strong>. Fiecare rând este marcat <strong>Linie nouă</strong> sau <strong>Deja salvată</strong>, iar erorile sunt enumerate. Corectați fișierul și verificați-l din nou, dacă este nevoie.",
+      "Alegeți <strong>Import extras</strong>. Liniile noi apar sub <strong>Linii nepotrivite</strong>."
+    ],
+    "after": [
+      "Coloanele sunt <code>reference,date,description,amount</code>, cu datele ca <code>YYYY-MM-DD</code> și cu punct zecimal în sume. Banii intrați sunt pozitivi, iar banii ieșiți sunt negativi.",
+      "Pentru o perioadă fără activitate, încărcați un fișier cu doar antetele coloanelor. Folosiți o dată de final din perioada deschisă care nu are încă un extras pentru acel cont și soldul de închidere al extrasului anterior, sau soldul de deschidere al contului pentru primul extras.",
+      "Dacă același fișier este deja salvat, alegeți <strong>Vedeți extrasul</strong>."
+    ]
+  },
+  "match": {
+    "title": "Asociați liniile din extras",
+    "steps": [
+      "Sub <strong>Linii nepotrivite</strong>, deschideți o linie. <strong>Tranzacții eligibile</strong> sunt înregistrări din același cont, cu aceeași sumă cu semn.",
+      "Selectați înregistrarea și alegeți <strong>Asociați tranzacția</strong> în fereastra care se deschide.",
+      "Dacă o linie acoperă mai multe înregistrări, cum ar fi un transfer și comisionul lui, alegeți <strong>Combinați tranzacțiile</strong>. Selectați două sau mai multe înregistrări nepotrivite care se adună exact la suma liniei.",
+      "Alegeți <strong>Asociați tranzacțiile selectate</strong> și confirmați. Linia trece la <strong>Linii asociate</strong>."
+    ],
+    "after": [
+      "Dacă nimic nu se potrivește, alegeți <strong>Deschideți Tranzacțiile</strong> și înregistrați mai întâi intrarea. Ca să anulați o asociere, deschideți linia și alegeți <strong>Eliminați asocierea</strong>. Într-un extras închis, trebuie să-l redeschideți mai întâi."
+    ]
+  },
+  "close": {
+    "title": "Închideți un extras",
+    "steps": [
+      "Deschideți fila <strong>Extrase</strong> și selectați extrasul. Arată <strong>Sold contabil</strong>, <strong>Diferență</strong> și ce rămâne nepotrivit.",
+      "Folosiți <strong>Verificați liniile nepotrivite</strong> ca să rezolvați ce a rămas.",
+      "Când fiecare linie și fiecare tranzacție până la data de final sunt asociate și diferența este zero, alegeți <strong>Închideți extrasul</strong>. Starea trece de la <strong>Open</strong> la <strong>Closed</strong>."
+    ],
+    "after": [
+      "Dacă data de final sau soldul de închidere este greșit, alegeți <strong>Corectați detaliile extrasului</strong> și dați un <strong>Motiv</strong>. <strong>Descărcați CSV-ul original</strong> vă dă fișierul pe care l-ați importat."
+    ]
+  },
+  "reopen": {
+    "title": "Redeschideți un extras închis",
+    "steps": [
+      "Deschideți cel mai recent extras închis al contului. Redeschideți mai întâi pe cele ulterioare.",
+      "Alegeți <strong>Redeschideți extrasul</strong>, introduceți un <strong>Motiv</strong> și confirmați. Acum puteți modifica asocierile și înregistrările din acea perioadă.",
+      "Închideți din nou extrasul când se potrivește."
+    ],
+    "after": [
+      "<strong>Istoricul extrasului</strong> păstrează ce s-a schimbat."
+    ]
+  },
+  "history": {
+    "title": "Vedeți cine a schimbat o asociere",
+    "steps": [
+      "Deschideți linia de extras.",
+      "Deschideți <strong>Istoricul asocierii</strong>. Arată <strong>Înainte</strong> și <strong>După</strong> pentru fiecare modificare, ID-ul utilizatorului și ora.",
+      "Alegeți <strong>Vezi tranzacția</strong> ca să deschideți o înregistrare."
+    ]
+  },
+  "words": {
+    "title": "Ce înseamnă cuvintele",
+    "terms": [
+      {
+        "term": "Linie de extras",
+        "meaning": "Un rând din fișierul băncii."
+      },
+      {
+        "term": "Asociată",
+        "meaning": "Linia este legată de una sau mai multe înregistrări din registrul de casă."
+      },
+      {
+        "term": "Sold contabil",
+        "meaning": "Soldul pe care îl arată registrul dvs. de casă la data de final a extrasului."
+      },
+      {
+        "term": "Diferență",
+        "meaning": "Diferența dintre soldul bancar de închidere și soldul contabil."
+      },
+      {
+        "term": "Closed",
+        "meaning": "Perioada s-a încheiat. Asocierile ei sunt blocate până când extrasul este redeschis."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bine de știut",
+    "items": [
+      "Când un program sau un agent cere să modifice o asociere sau un extras, o persoană o aprobă: vezi <financeAgents>Xero, agenți și aprobări</financeAgents>."
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Ticket agents link pull requests sooner and find finished sessions",
+  "changes": [
+    "When a coding session has ended, for example because its pull request merged, the ticket agent now gets the session's ID with its computers. Before, a new run had no way to find the session it had to check.",
+    "A ticket agent can link the pull request its coding session opened while that session is still working. Before, it had to wait for a session with no tests or reviews running, which rarely happened before the merge.",
+    "Linking a pull request now also tells the ticket agent whether it is a draft, its base commit and whether it has conflicts. When the session pushed to a different branch, the answer names the branch it should have used.",
+    "The implement skill now tells coding sessions and their testers never to print the environment or a credential file."
+  ]
+}

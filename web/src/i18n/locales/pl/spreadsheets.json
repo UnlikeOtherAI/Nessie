@@ -30,15 +30,44 @@
         "Aby użyć arkusza kalkulacyjnego jako listy z typizowanymi kolumnami, wybierz <strong>Utwórz tabelę z tego</strong>. <tables>Importuj do Tables</tables>, aby pracować z oddzielną kopią jego ostatniej zapietej wersji."
       ]
     },
+    "openFile": {
+      "title": "Otwórz plik, który już jest w Dokumentach",
+      "text": [
+        "Plik .xlsx, .csv lub .tsv może znajdować się w Dokumentach jako plik, a nie spreadsheet, na przykład zapisany z rozmowy. Możesz go tam przeczytać i zamienić w spreadsheet, aby go zmienić."
+      ],
+      "steps": [
+        "Otwórz menu pliku albo sam plik.",
+        "Wybierz <strong>Otwórz jako spreadsheet</strong>. Nessie odczytuje plik i otwiera nowy spreadsheet w tym samym folderze."
+      ],
+      "after": [
+        "Oryginalny plik zostaje na swoim miejscu, bez zmian. To różni się od importu pliku z komputera: tam od razu powstaje spreadsheet. Aby wybrać plik dla jednego folderu, kliknij prawym przyciskiem puste miejsce w folderze i wybierz <strong>Z pliku .xlsx, .csv lub .tsv</strong>.",
+        "Musisz mieć prawo edycji folderu. Stary plik .xls ma tę opcję wyszarzoną: zapisz go jako .xlsx i prześlij ten plik."
+      ]
+    },
     "edit": {
       "title": "Praca w siatce",
       "items": [
         "<strong>Formuły i formatowanie.</strong> Formuły, formaty liczb, czcionki, kolory, obramowania, zamrożone wiersze i kolumny oraz kilka arkuszy w jednym pliku spreadsheet — wszystko działa. <strong>Format</strong> pokazuje lub ukrywa pasek formatowania.",
         "<strong>Sortowanie.</strong> Zaznacz zakres i naciśnij <strong>Sortuj…</strong>. Sortuj według jednej lub kilku kolumn i zaznacz <strong>Dane mają wiersz nagłówka</strong>, aby nagłówki zostały na górze.",
-        "<strong>Filtrowanie.</strong> <strong>Filtr</strong> dodaje filtr do każdej kolumny. Filtruj po zaznaczonych wartościach albo według warunku, na przykład <strong>Większe niż</strong> lub <strong>Tekst zawiera</strong>. Pasek nad siatką wymienia używane filtry; <strong>Wyczyść wszystko</strong> je usuwa.",
+        "<strong>Filtr.</strong> <strong>Filtr</strong> dodaje filtr do każdej kolumny. Filtruj po wartościach, które zaznaczysz, albo po warunku, na przykład <strong>Większe niż</strong> lub <strong>Tekst zawiera</strong>. Pasek nad siatką wymienia używane filtry; <strong>Wyczyść wszystko</strong> je usuwa. Po zmianie wartości <strong>Zastosuj ponownie</strong> sprawdza wiersze względem filtrów jeszcze raz.",
         "<strong>Znajdź i zamień.</strong> Szukaj w tym arkuszu, we wszystkich arkuszach albo w zakresie, z opcjami dopasowania wielkości liter, całych komórek, wyszukiwania wewnątrz formuł lub wyrażeń regularnych.",
         "<strong>Pełny ekran.</strong> Wypełnia okno siatką.",
         "<strong>Na telefonie lub tablecie.</strong> W aplikacjach dotknij komórki, aby ją zaznaczyć, i dotknij jej ponownie, aby ją edytować. Przeciągnij okrągłe uchwyty, aby zaznaczyć zakres, albo dotknij nagłówka, aby zaznaczyć cały wiersz lub kolumnę. Gdy wpisujesz formułę, dotknięcie komórki wstawia jej adres. Aby zmienić szerokość kolumny, zaznacz ją i przeciągnij uchwyt na jej nagłówku."
+      ]
+    },
+    "formulas": {
+      "title": "Używaj formuł i wielu arkuszy",
+      "text": [
+        "Wpisz formułę w komórkę albo w pasek formuły nad siatką, zaczynając od =. Może ona odwoływać się do komórek na innych arkuszach."
+      ],
+      "items": [
+        "<strong>W przeglądarce.</strong> Karty na dole to arkusze. Użyj przycisku plus, aby dodać arkusz, i kliknij dwukrotnie kartę, aby zmienić jej nazwę.",
+        "Kliknij prawym przyciskiem kartę albo naciśnij jej strzałkę, aby przesunąć arkusz w lewo lub w prawo, zmienić nazwę, zmienić kolor, zduplikować, ukryć lub usunąć. Ostatniego widocznego arkusza nie można ukryć ani usunąć.",
+        "Przycisk listy arkuszy obok plusa wymienia wszystkie arkusze. Wybierz tam ukryty arkusz, aby znów go pokazać.",
+        "<strong>W aplikacjach.</strong> <strong>Arkusze</strong> pod siatką zawiera <strong>Dodaj arkusz</strong>, <strong>Zmień nazwę…</strong>, <strong>Duplikuj</strong>, <strong>Kolor karty</strong>, <strong>Przesuń w lewo</strong>, <strong>Przesuń w prawo</strong>, <strong>Ukryj</strong>, <strong>Pokaż</strong> i <strong>Usuń</strong>."
+      ],
+      "after": [
+        "Aplikacje same nie liczą formuł. Formuła wpisana tam pokazuje się tak, jak ją wpisałeś, aż Nessie odeśle wynik, więc gdy jesteś offline, tak zostaje."
       ]
     },
     "together": {

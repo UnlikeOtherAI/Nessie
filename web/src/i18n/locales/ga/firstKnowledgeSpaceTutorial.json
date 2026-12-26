@@ -1,0 +1,71 @@
+{
+  "goal": {
+    "title": "Cad a dhéanfaidh tú",
+    "text": [
+      "Socróidh tú fillteán roinnte do cháipéisí Os comhair an tí caife. Cuirfidh tú leathanach scríofa agus comhad uaslódáilte ann, ligfidh tú isteach comhghleacaí amháin agus gníomhaire amháin, agus iarrfaidh tú ar an ngníomhaire freagra a thabhairt ar cheist astu."
+    ],
+    "items": [
+      "Comhghleacaí atá sa fhoireann agat cheana. Féach <firstTeam>Socraigh do fhoireann agus tabhair cuireadh do dhaoine</firstTeam>.",
+      "Gníomhaire duit féin ar féidir leat labhairt leis, le samhail roghnaithe. Féach <firstAgent>Cruthaigh do chéad ghníomhaire</firstAgent>.",
+      "Comhad téacs gearr ar do ríomhaire ar a dtugtar <strong>price-list.txt</strong>, le dhá líne: <em>Flat white 3.20</em> agus <em>Bainne coirce 0.40 breise</em>."
+    ]
+  },
+  "space": {
+    "title": "1. Cruthaigh an spás",
+    "text": [
+      "Is fillteán roinnte é spás le rochtain dá chuid féin. Cruthaíonn tú ceann ionas go mbeidh na cáipéisí seo ag grúpa agus ní leatsa amháin."
+    ],
+    "steps": [
+      "Roghnaigh <strong>Docs</strong> sa rian ar thaobh na láimhe clé. Osclaíonn Doiciméid don fhoireann a bhfuil tú inti.",
+      "Roghnaigh <strong>Nua</strong> → <strong>Spás…</strong>. Osclaíonn an dialóg <strong>Cruthaigh spás</strong>.",
+      "Clóscríobh <strong>Os comhair an tí</strong> in <strong>Ainm</strong>, coinnigh <strong>Infheictheacht</strong> ar <strong>Príobháideach</strong>, cuir tic ar do ghníomhaire faoi <strong>Gníomhairí</strong> agus roghnaigh <strong>Cruthaigh spás</strong>. Tá <strong>Os comhair an tí</strong> le feiceáil faoi <strong>Spásanna</strong>."
+    ]
+  },
+  "documents": {
+    "title": "2. Cuir na cáipéisí leis",
+    "steps": [
+      "Oscail <strong>Os comhair an tí</strong> agus roghnaigh <strong>Nua</strong> → <strong>Doiciméad</strong>. Osclaíonn eagarthóir.",
+      "Clóscríobh <strong>Amanna oscailte</strong> mar theideal agus, sa téacs, <em>Bímid oscailte ó 8 go 17 gach lá. Ar an Déardaoin agus an Aoine fanaimid oscailte go 21.</em> Ansin roghnaigh <strong>Foilsigh</strong>. Tá an leathanach liostaithe sa fhillteán; ní aimseoidh an cuardach dréacht.",
+      "Ar ais sa fhillteán, roghnaigh <strong>Nua</strong> → <strong>Uaslódáil…</strong> agus pioc <strong>price-list.txt</strong>. Taispeántar an dul chun cinn ag bun an fhillteáin, agus ansin liostaítear an comhad in aice le do leathanach."
+    ]
+  },
+  "share": {
+    "title": "3. Ligean isteach do chomhghleacaí",
+    "steps": [
+      "Le <strong>Os comhair an tí</strong> oscailte, roghnaigh <strong>Roinnt & socruithe</strong>, an cnaipe sleamhnáin sa bharra uirlisí. Osclaíonn an dialóg <strong>Socruithe spáis</strong>. Tá do ghníomhaire marcáilte cheana faoi <strong>Agents with access</strong>.",
+      "Cuir tic ar do chomhghleacaí faoi <strong>People with access</strong>, ansin roghnaigh <strong>Dún</strong>. Sábháiltear an t-athrú de réir mar a dhéanann tú é, agus feiceann do chomhghleacaí <strong>Os comhair an tí</strong> ina <strong>Docs</strong> féin anois."
+    ],
+    "after": [
+      "Tá spás <strong>Príobháideach</strong> oscailte duitse agus do dhaoine agus do ghníomhairí a chuireann tú leis. Féach <spaceSettings>Athraigh cé atá i spás</spaceSettings>."
+    ]
+  },
+  "ask": {
+    "title": "4. Iarr ar do ghníomhaire",
+    "steps": [
+      "Oscail <strong>Admin</strong> → <strong>Gníomhairí</strong>, roghnaigh do ghníomhaire agus ansin <strong>Oscail comhrá</strong>.",
+      "Seol: <em>Ag baint úsáide as doiciméid Os comhair an tí, cén t-am a dúntar Dé hAoine agus cad a chosnaíonn flat white le bainne coirce?</em> Cuardaíonn an gníomhaire an spás agus freagraíonn sé."
+    ],
+    "after": [
+      "Ba chóir go mbeadh an freagra <strong>21:00</strong> agus <strong>3.60</strong>."
+    ]
+  },
+  "check": {
+    "title": "Seiceáil gur oibrigh sé",
+    "text": [
+      "Tugann an gníomhaire an dá fhigiúr ó na cáipéisí dhá cheann. Mura ndeir sé nach féidir leis iad a aimsiú:"
+    ],
+    "items": [
+      "Oscail <strong>Os comhair an tí</strong> → <strong>Roinnt & socruithe</strong> agus seiceáil go bhfuil do ghníomhaire marcáilte faoi <strong>Agents with access</strong>.",
+      "Mura bhfuil an leathanach marcáilte <strong>Dréacht</strong>, oscail é agus roghnaigh <strong>Foilsigh</strong>. Tógann comhad a uaslódáil tú díreach uaidh sin tamall sula bhfuil sé inchuardaithe, mar sin iarr arís. Féach <files>Uaslódáil comhaid agus oscail iad</files>."
+    ]
+  },
+  "next": {
+    "title": "An chéad chéim eile",
+    "items": [
+      "<write>Scríobh agus foilsigh doiciméad</write>: dréachtanna, lipéid agus naisc idir leathanaigh.",
+      "<visibility>Cé a fheiceann cad</visibility> agus <ask>Iarr ar ghníomhaire léamh nó scríobh</ask>.",
+      "<channel>Tosaigh cainéal agus labhair le do fhoireann</channel>.",
+      "<scheduled>Cuir gníomhaire ag obair de réir sceidil</scheduled>."
+    ]
+  }
+}

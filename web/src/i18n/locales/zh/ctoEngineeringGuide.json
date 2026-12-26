@@ -226,6 +226,16 @@
         "<strong>基于追踪的复盘诊断</strong><br/>检查近期工具错误热点、重复重试循环以及规则生效前后的影响",
         "<code>nessie_retro_run_traces</code>",
         "只读<br/><code>coding_sessions_read</code>"
+      ],
+      [
+        "<strong>编程会话</strong><br/>读取 T3 会话，启动并整理讨论串，并请求导入更早的 T3 历史记录。批准、登记以及在电脑上的确认仍由你本人完成",
+        "<code>nessie_t3_catalog_http_orchestration_shellSnapshot</code><br/><code>nessie_coding_session_schema_get</code><br/><code>nessie_t3_session_rpc_orchestration_launchThread</code><br/><code>nessie_dev_thread_organize</code>, <code>nessie_dev_thread_group</code><br/><code>nessie_retained_import_issuers_list</code>, <code>nessie_retained_issuer_enrollment_request</code>, <code>nessie_retained_import_grants_list</code>",
+        "读 / 写<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"
+      ],
+      [
+        "<strong>构建</strong><br/>列出团队的构建并读取其中一个。只有具备控制权的人才能在 Nessie 中该构建的页面上停止构建",
+        "<code>nessie_dev_builds_list</code><br/><code>nessie_dev_build_get</code>",
+        "只读<br/><code>coding_sessions_read</code>"
       ]
     ],
     "recipeTitle": "示例：从 Claude Code 或 Codex 审计并调优项目",

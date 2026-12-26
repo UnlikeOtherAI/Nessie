@@ -1,0 +1,69 @@
+{
+  "goal": {
+    "title": "Cosa farai",
+    "text": [
+      "Scriverai un ticket per una piccola modifica al sito web di una caffetteria, farai avviare a un agente una sessione di programmazione sul tuo computer, e revisionerai la pull request che ne risulta. Avvii tu la sessione dal canale del progetto, così vedi ogni parte prima di lasciare che un agente lavori sui ticket senza supervisione."
+    ],
+    "items": [
+      "Un computer tuo, collegato al team, con il repository del sito della caffetteria. Vedi <computer>Collega un Nessie Computer e lascia che un agente lo usi</computer>.",
+      "<t3>T3 Code</t3> in esecuzione su quel computer, con accesso a Claude Code o Codex, con il repository aggiunto come progetto. Il computer deve anche poter inviare un ramo e aprire una pull request su GitHub o Forgejo.",
+      "Un progetto con una bacheca, di cui sei membro e che puoi modificare. Vedi <project>Pianifica il lavoro su una bacheca</project>.",
+      "Un agente condiviso con il team, aggiunto al <channels>canale</channels> del progetto e autorizzato sul tuo computer nella sua <computers>scheda Agenti</computers>. In questa esercitazione si chiama <strong>CTO</strong>. Vedi <agent>Crea il tuo primo agente</agent>.",
+      "Un webhook del repository verificato nel progetto. Nessie non avvia una sessione T3 Code senza di esso. Configurarlo richiede un proprietario o amministratore dell’organizzazione e una pull request già esistente collegata a un ticket: segui <repository>Rimanda le revisioni di GitHub o Forgejo a una sessione di programmazione</repository>."
+    ]
+  },
+  "write": {
+    "title": "1. Scrivi il ticket",
+    "steps": [
+      "Apri la bacheca del progetto e premi <strong>Nuova attività</strong>. Si apre la finestra del nuovo ticket.",
+      "In <strong>Titolo</strong>, scrivi <strong>Aggiungi gli orari di apertura della domenica</strong>.",
+      "In <strong>Descrizione</strong>, scrivi: «Mostra dalle 10:00 alle 16:00 per la domenica nella pagina degli orari di apertura. Lascia invariati gli orari dei giorni feriali.»",
+      "Premi <strong>Crea attività</strong>. Il ticket compare sulla bacheca con un numero composto dall’abbreviazione del progetto e da un contatore, per esempio <strong>CAF-1</strong>."
+    ]
+  },
+  "start": {
+    "title": "2. Avvia il lavoro",
+    "steps": [
+      "Apri il canale del progetto e premi il pulsante <strong>Esegui su un computer</strong> nella casella del messaggio. Si apre una finestra con lo stesso nome.",
+      "Sotto <strong>Agente</strong>, scegli <strong>CTO</strong>. Sotto <strong>Cosa può fare</strong>, scegli <strong>App locali su questo computer</strong>, e sotto <strong>Computer</strong>, seleziona <strong>Computer privato</strong>.",
+      "In <strong>Istruzione</strong>, scrivi: «Leggi il ticket CAF-1. Avvia una sessione T3 Code nel repository del sito della caffetteria per fare la modifica, esegui i test e apri una pull request che citi CAF-1. Dimmi l’indirizzo della pull request.» Usa il numero del tuo ticket.",
+      "Premi <strong>Avvia esecuzione sul computer</strong>. La tua istruzione compare nel canale, e l’agente risponde quando ha avviato la sessione."
+    ]
+  },
+  "follow": {
+    "title": "3. Segui la sessione di programmazione",
+    "steps": [
+      "Apri <strong>Dev</strong> nella barra laterale e premi <strong>Sessioni T3</strong> nel suo menu. La nuova sessione è elencata, con il nome del progetto e del lavoro.",
+      "Apri la sessione. Vedi le istruzioni ricevute, ciò che l’agente di programmazione ha scritto e ogni strumento che ha usato. Aspetta che segnali la pull request."
+    ],
+    "after": [
+      "Se la sessione chiede un’approvazione o un segreto, aprila in T3 Code e rispondi lì. Per dare altre istruzioni, scrivi nel campo del messaggio e premi <strong>Invia</strong>."
+    ]
+  },
+  "review": {
+    "title": "4. Revisiona la pull request",
+    "steps": [
+      "Apri la pull request all’indirizzo che ti ha dato l’agente o la sessione, su GitHub o Forgejo. Leggi i file modificati e i risultati dei controlli.",
+      "Se qualcosa va cambiato, invia alla sessione un messaggio che dica cosa, poi aspetta che faccia un nuovo push. Quando sei soddisfatto, approva e unisci la pull request.",
+      "Apri il ticket sulla bacheca, incolla l’indirizzo della pull request nella casella dei commenti e premi <strong>Invia</strong>. Poi trascina il ticket in <strong>Fine</strong>."
+    ]
+  },
+  "check": {
+    "title": "Verifica che abbia funzionato",
+    "text": [
+      "Ha funzionato se la pull request unita mostra gli orari di domenica e cita il tuo ticket, e il ticket è in <strong>Fine</strong>."
+    ],
+    "items": [
+      "L’agente dice di verificare e attivare un webhook del repository. Il webhook dell’elenco in alto manca o è in pausa: segui <repository>i passaggi del webhook</repository> e scegli <strong>Riprendi</strong> sul trigger.",
+      "L’agente dice che T3 Code non è in esecuzione o non trova una copia del repository. Apri T3 Code sul computer, assicurati che il repository sia uno dei suoi progetti, e premi di nuovo <strong>Esegui su un computer</strong>."
+    ]
+  },
+  "next": {
+    "title": "Cosa fare dopo",
+    "items": [
+      "<devTickets>Segui il lavoro sui ticket in Dev</devTickets>.",
+      "<unattended>Lascia che un agente lavori sui ticket mentre sei via</unattended>.",
+      "<factory>Configura un flusso di lavoro con revisione indipendente</factory>."
+    ]
+  }
+}

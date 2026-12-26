@@ -150,5 +150,89 @@
     "text": [
       "Ef stofnunargluggi segir að beiðnin bíði niðurstöðu skaltu nota <strong>Retry</strong> í þeim glugga. Nessie athugar sömu beiðni og heldur upplýsingum hennar læstum þar til niðurstaðan er þekkt. Bíddu eftir upphaflegu niðurstöðunni áður en þú byrjar nýja færslu."
     ]
+  },
+  "importSpreadsheet": {
+    "title": "Flyttu inn tengiliði úr spreadsheet",
+    "text": [
+      "Notaðu þetta fyrir lista sem þú heldur nú þegar í spreadsheet. Það þarf að vera búið að setja upp skrár viðskiptavina fyrir valið teymi."
+    ],
+    "steps": [
+      "Opnaðu <strong>Bæta við tengiliðum</strong>, veldu <strong>Flytja inn</strong> og síðan <strong>Skrá</strong>. Hladdu upp CSV, XLSX, XLS eða ODS skrá með hausröð, eða veldu <strong>Nota spreadsheet vistað í Skjölum</strong>, finndu það og veldu. Vistað spreadsheet er lesið eins og það var þegar það var vistað; síðari breytingar eru ekki með.",
+      "Ef Nessie getur ekki séð hvað dálkarnir geyma biður það þig um að <strong>Segðu hvað hver dálkur geymir.</strong> Veldu reit, <strong>Sleppa</strong> eða <strong>Nýtt atriði…</strong> fyrir hvern dálk. Einn dálkur verður að geyma nafnið. Notaðu <strong>Breyta vinnublaði eða hausröð</strong> ef það las rangan.",
+      "Farðu yfir fólkið sem fannst. Taktu hakið af þeim sem þú vilt ekki, leitaðu með <strong>Leita í þessu fólki</strong>, og opnaðu <strong>Sýna þau</strong> til að sjá línur sem ekki er hægt að bæta við, eins og ógilt netfang eða símanúmer án landsnúmers. <strong>Change</strong> við hliðina á dálkunum fer aftur í tengingarnar.",
+      "Veldu lista undir <strong>Bæta á lista</strong> ef þú vilt, og ýttu síðan á <strong>Bæta við … tengiliðum</strong>. Fólk sem er nú þegar í tengiliðunum þínum er ekki bætt við aftur, en það bætist samt á listann.",
+      "Þegar því lýkur sýnir <strong>Sjá hvaða</strong> hvað varð um hverja línu. <strong>Opna manneskju</strong> sýnir skrána, <strong>Keyra þessa línu aftur</strong> reynir óvissa línu aftur, og <strong>Sækja CSV skrá með vandamálum</strong> vistar línurnar sem höfðu vandamál."
+    ],
+    "after": [
+      "Einn innflutningur tekur skrá af allt að 8 MB, 10.000 línum, 100 dálkum og 20 vinnublöðum.",
+      "Ef þú lokar glugganum meðan verið er að bæta við stöðvast innflutningurinn. Opnaðu <strong>Bæta við tengiliðum</strong> aftur til að <strong>Halda áfram innflutningi</strong> eða <strong>Sleppa restinni</strong>. Línur sem þú hefur undirbúið eyðast þegar innflutningnum lýkur eða honum er hætt, eða eftir 24 klukkustundir.",
+      "Óviss lína gæti þegar haft skrá. Athugaðu CRM þitt áður en þú flytur hana inn aftur.",
+      "Ef CRM þarf fyrst að samþykkja nýtt atriði er ekkert skrifað fyrr en þú samþykkir það þar og reynir aftur.",
+      "Hægt er að senda innflutninga í gegnum <api>API</api>, sem virkar eins og þú, með þínum heimildum og sömu skrefum og mörkum. <connect>Tengt AI forrit</connect> getur líka keyrt einn slíkan."
+    ]
+  },
+  "peopleList": {
+    "title": "Finndu fólk á listanum",
+    "text": [
+      "<strong>Viðskiptavinir</strong> › <strong>Tengiliðir</strong> › <strong>Fólk</strong> sýnir hvert <strong>Heiti</strong>, <strong>Rásir</strong>, <strong>Stig í lífsferli</strong>, <strong>Tölvupóstur</strong>, <strong>Sími</strong> og hversu mörg samtöl eru <strong>Open</strong>."
+    ],
+    "items": [
+      "<strong>Leita í fólki</strong> skoðar heiti, netföng og símanúmer. Hann er falinn meðan þú síar eftir stigi.",
+      "Ef þú ert í fleiri en einu teymi skaltu velja teymi eða <strong>Öll teymi</strong>. Í einu teymi þrengir <strong>Öll lífsferilsstig</strong> listann niður í eitt stig.",
+      "Tengiliðir sem eru ekki í CRM þínu enn eru fyrst á listanum, síðan þeir <strong>Í CRM þínu</strong>. <strong>Sýna allt</strong> opnar restina.",
+      "Þegar listinn sýnir aðeins einn reikning nefnir <strong>Náð í gegnum</strong> merki hann.",
+      "Hver lína hefur <strong>Bæta á lista</strong>. Síðan hefur <strong>Bæta við tengiliðum</strong> og <strong>Eytt</strong>."
+    ]
+  },
+  "customFields": {
+    "title": "Bættu við sérsniðnum reitum",
+    "text": [
+      "Sérsniðnir reitir geyma það sem staðlaða skráin geymir ekki, til dæmis félagsnúmer eða dagsetningu samnings. Opnaðu <strong>Reitir</strong> efst á <strong>Fólk</strong>, <strong>Fyrirtæki</strong> eða <strong>Staðsetningar</strong>. Aðeins eigendur og stjórnendur teyma geta bætt þeim við eða breytt þeim."
+    ],
+    "steps": [
+      "Ýttu á <strong>Bæta við reit</strong>, gefðu honum <strong>Heiti</strong> og veldu <strong>Tegund</strong>, til dæmis <strong>Texti</strong>, <strong>Tala</strong>, <strong>Dagsetning</strong>, <strong>Já / nei</strong>, <strong>Val af lista</strong> eða <strong>Tengill á skrá</strong>.",
+      "Fyrir lista yfir val skaltu bæta þeim við með <strong>Bæta við vali</strong>. Kveiktu á <strong>Má geyma fleiri en eitt gildi</strong> ef ein skrá gæti þurft nokkur.",
+      "Bættu við <strong>Hjálpartexta</strong> til að útskýra reitinn fyrir þeim sem fyllir hann út, ýttu síðan á <strong>Save</strong>."
+    ],
+    "after": [
+      "Tegund reits er ekki hægt að breyta eftir að hann hefur verið búinn til, og núverandi val er ekki hægt að fjarlægja. <strong>Geyma</strong> felur reit; gildi hans haldast í sögu CRM. Sumir reitir eru stýrðir af CRM og eru aðeins til lestrar."
+    ]
+  },
+  "crmStages": {
+    "title": "Breyttu lífsferilsstigum á skrám",
+    "text": [
+      "Stigin á skrá manneskju eru CRM þíns eigin. Þau eru aðskilin frá sölustigunum sem Innhólfið og Outbox nota, sem lýst er í <clients>leiðbeiningunum um Viðskiptavini</clients>."
+    ],
+    "steps": [
+      "Opnaðu valið <strong>Stig í lífsferli</strong> á skrá og veldu <strong>Breyta þessum lífsferilsstigum</strong>, ef það er í boði.",
+      "Endurnefndu stig, veldu tákn og lit, fjarlægðu það, eða ýttu á <strong>Bæta við stigi</strong>. Þau geta verið allt að 30.",
+      "Breytingar þínar eru vistaðar jafnóðum. Fjarlægð stig haldast á sögulegum skrám."
+    ]
+  },
+  "mergeUnlinked": {
+    "title": "Sameinaðu tengilið sem er ekki í CRM enn",
+    "text": [
+      "Þegar einhver skrifaði úr nýju netfangi eða númeri geturðu tengt þann tengilið við þann sem þú átt nú þegar, áður en skrá er búin til eða án þess að búa hana til."
+    ],
+    "steps": [
+      "Opnaðu <strong>Ekki í CRM ennþá</strong> og ýttu á <strong>Tengja</strong> til að opna tengiliðinn. Þar getur þú líka <strong>Tengja við manneskju</strong> eða <strong>Búa til manneskju</strong>.",
+      "Undir <strong>Netföng og númer</strong>, ýttu á <strong>Sameina í…</strong> og leitaðu eftir nafni, netfangi eða númeri að tengiliðnum sem er sama manneskjan.",
+      "Veldu <strong>Halda þessum tengilið</strong> eða <strong>Halda þessari skrá</strong>. Hakaðu við <strong>Sameina líka skrárnar í DeepCRM</strong> ef báðar hafa skrá sem þú vilt sameina, og ýttu síðan á <strong>Sameina</strong>."
+    ],
+    "after": [
+      "<strong>Aftursameina</strong> afturkallar sameiningu. Saga tengiliðarins sýnir hvað var sameinað. Aðeins stjórnandi allra rása sem tengiliðirnir komu í gegnum getur sameinað þá.",
+      "Til að skilja eitt netfang eða númer frá skaltu opna valmynd þess og velja <strong>Færa í nýjan tengilið</strong>."
+    ]
+  },
+  "directories": {
+    "title": "Skoðaðu aðrar tegundir skráa",
+    "text": [
+      "CRM þitt getur geymt aðrar tegundir skráa en fólk, fyrirtæki og staðsetningar. Hvaða tegundir eru til fer eftir CRM teymisins þíns."
+    ],
+    "steps": [
+      "Opnaðu skrá, farðu í <strong>Details</strong> og ýttu á <strong>Opna skrárskrá</strong>. Stjórnendur geta líka opnað <strong>Reitir</strong>, síðan <strong>Sérsniðin gögn</strong> og <strong>Tegundir skráa</strong>, og valið tegund.",
+      "Notaðu <strong>Leita í skrám</strong> til að finna eina, eða <strong>Búa til skrá</strong> til að bæta við.",
+      "Undir <strong>Sýna skrár</strong> skiptirðu á milli <strong>Virk</strong> og <strong>Eytt</strong> skráa."
+    ]
   }
 }

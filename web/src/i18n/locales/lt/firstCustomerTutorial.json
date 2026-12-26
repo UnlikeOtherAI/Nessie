@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Ką darysite",
+    "text": [
+      "Į savo svetainę įdėsite pokalbio burbulą, leisite agentui atsakyti lankytojui pagal jūsų pačių užrašus, o tada pokalbį perimsite ir atsakysite patys. Turėsite vieną veikiantį kanalą, kurio žinutės patenka į Klientų gautuosius. Pavyzdys – kavinė Juniper Café."
+    ],
+    "items": [
+      "Svetainė, kurią galite redaguoti, arba asmuo, kuris gali į ją įklijuoti vieną kodo eilutę.",
+      "Erdvė Dokumentuose su <strong>Matomumas</strong>, nustatytu į <strong>Organizacija</strong>, kurioje yra paskelbtas puslapis su jūsų darbo laiku. Žr. <space>Sukurkite erdvę</space> ir <publish>Rašykite ir skelbkite</publish>.",
+      "Likusius žingsnius gali atlikti bet kuris komandos narys."
+    ]
+  },
+  "create": {
+    "title": "1. Sukurkite pokalbį",
+    "steps": [
+      "Atidarykite <strong>Klientai</strong> ir šalia <strong>Gautieji</strong> paspauskite <strong>+</strong>. Atsidaro langas <strong>Pridėti kanalą</strong>.",
+      "Skiltyje <strong>Svetainės pokalbis</strong> paspauskite <strong>Pridėti svetainės pokalbį</strong>. Trumpa forma pakeičia kanalų sąrašą.",
+      "Pavadinkite jį <strong>Juniper Café svetainė</strong>, po <strong>Kuriai svetainei jis skirtas?</strong> įveskite savo svetainės adresą ir paspauskite <strong>Kurti</strong>. Adresą įveskite taip, kaip jį mato lankytojai, be https://, nes www.juniper.example ir juniper.example skaičiuojamos kaip dvi svetainės. Atsidaro pokalbio dizaino puslapis su peržiūra."
+    ]
+  },
+  "agent": {
+    "title": "2. Leiskite agentui atsakyti",
+    "text": [
+      "Nessie turi įmontuotą agentą Palaikymas. Jis atsako tik iš jūsų nurodytų aplankų, o kai atsakymo neranda, pokalbį perduoda jūsų komandai."
+    ],
+    "steps": [
+      "Skiltyje <strong>Kas atsako</strong> paspauskite <strong>Leisti Palaikymui atsakyti automatiškai</strong>. Palaikymas atsiranda skiltyje <strong>Agentai</strong> su vaidmeniu <strong>Atsako automatiškai</strong>.",
+      "Skiltyje <strong>Atsakymai iš šių aplankų</strong> pasirinkite savo erdvę skiltyje <strong>Pridėti aplanką</strong>. Jos pavadinimas atsiranda virš sąrašo."
+    ]
+  },
+  "install": {
+    "title": "3. Įdėkite į savo svetainę",
+    "steps": [
+      "Skiltyje <strong>Rodyti jūsų svetainėje</strong> paspauskite <strong>Kopijuoti kodą</strong>, įklijuokite eilutę į savo svetainę prieš uždarantį body žymą ir paskelbkite svetainę. Tai gali padaryti už jus tas, kas valdo svetainę.",
+      "Atidarykite savo svetainę, spustelėkite pokalbio burbulą ir išsiųskite <strong>Ar dirbate sekmadienį?</strong>. Pokalbyje atsiranda Palaikymo atsakymas, o dizaino puslapio būsena pasikeičia į tai, kad pokalbis veikia jūsų svetainėje."
+    ]
+  },
+  "answer": {
+    "title": "4. Atsakykite patys",
+    "steps": [
+      "Atidarykite <strong>Klientai</strong> › <strong>Gautieji</strong> › <strong>Nepriskirti</strong> ir atidarykite pokalbį. Pokalbio viršuje esanti eilutė sako, kad automatiniai atsakymai įjungti.",
+      "Paspauskite <strong>Perimti</strong>. Agentas nebeatsako šiame pokalbyje.",
+      "Skiltyje <strong>Atsakymas</strong> įveskite <strong>Taip, sekmadieniais dirbame nuo devynių iki dviejų.</strong> ir paspauskite <strong>Siųsti</strong>. Lankytojas jūsų žinutę mato pokalbyje jūsų svetainėje."
+    ],
+    "after": [
+      "Kad pokalbį grąžintumėte Palaikymui, paspauskite <strong>Tęsti automatinius atsakymus</strong>."
+    ]
+  },
+  "check": {
+    "title": "Patikrinkite, ar pavyko",
+    "text": [
+      "Lankytojo klausimas, agento atsakymas ir jūsų atsakymas yra viename pokalbyje skiltyje <strong>Gautieji</strong>. Jei ko nors trūksta:"
+    ],
+    "items": [
+      "<strong>Svetainėje nėra burbulo.</strong> Adresas skiltyje <strong>Saugokite jį</strong> turi visiškai sutapti su svetaine. Kai puslapis atmetamas, dizaino puslapyje nurodoma, koks tai puslapis, ir siūlomas mygtukas jį pridėti. Daugiau – <website>Įdėkite pokalbį į savo svetainę</website>.",
+      "<strong>Palaikymas neatsako.</strong> Dizaino puslapio būsena nurodo, kai nepasirinktas joks aplankas arba neatsako joks agentas. Patikrinkite, ar jūsų erdvės puslapis paskelbtas, kad Nessie galėtų jame ieškoti."
+    ]
+  },
+  "next": {
+    "title": "Kas toliau",
+    "items": [
+      "<services>Kas gali atsakyti ir ką gali daryti agentai</services>",
+      "<inbox>Priskirkite, užbaikite ir rašykite pokalbius</inbox>",
+      "<crm>Saugokite žmonių, kurie rašo, įrašus</crm>",
+      "<outreach>Išsiųskite vieną žinutę kontaktų sąrašui</outreach>"
+    ]
+  }
+}

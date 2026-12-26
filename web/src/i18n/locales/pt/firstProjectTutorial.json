@@ -1,0 +1,72 @@
+{
+  "goal": {
+    "title": "O que vai fazer",
+    "text": [
+      "Vai planear o menu da primavera de um café num quadro: um projeto, um quadro, três tickets, e um desses tickets feito por um agente."
+    ],
+    "items": [
+      "Precisa de ser proprietário ou administrador da organização (veja <roles>Níveis de acesso</roles>), porque só eles podem dar a um agente as ferramentas de tickets e a regra que o inicia.",
+      "Precisa de um agente privado seu, com um modelo escolhido. Veja <firstAgent>Crie o seu primeiro agente</firstAgent> e, para a diferença entre privado e partilhado, <sharing>Quem o pode usar e quem o pode alterar</sharing>."
+    ]
+  },
+  "project": {
+    "title": "1. Crie o projeto e o seu quadro",
+    "steps": [
+      "Em <strong>Projetos</strong>, escolha <strong>Novo projeto</strong>. Abre-se a caixa de diálogo <strong>Criar um projeto</strong>.",
+      "Escreva <strong>Menu da primavera</strong> em <strong>Nome</strong> e escolha <strong>Criar projeto</strong>. O projeto abre com um quadro já criado, o <strong>Quadro principal</strong>.",
+      "Na lista de <strong>Projetos</strong>, em <strong>Menu da primavera</strong>, escolha <strong>Novo quadro</strong>, o botão de mais ao lado de <strong>Quadros</strong>. Abre-se a caixa de diálogo <strong>Novo quadro</strong>.",
+      "Escreva <strong>Lançamento do menu</strong> em <strong>Nome</strong>, mantenha <strong>Começar com as colunas predefinidas</strong> e escolha <strong>Criar quadro</strong>. O novo quadro abre com as colunas <strong>A fazer</strong>, <strong>Em curso</strong>, <strong>Revisão</strong> e <strong>Concluído</strong>."
+    ]
+  },
+  "tickets": {
+    "title": "2. Acrescente três tickets e mova um",
+    "steps": [
+      "Em <strong>Lançamento do menu</strong>, escolha <strong>Nova tarefa</strong>, escreva <strong>Sugerir três pratos de primavera</strong> em <strong>Título</strong> e escolha <strong>Criar tarefa</strong>. O ticket aparece em <strong>A fazer</strong>.",
+      "Acrescente mais dois da mesma forma, com os títulos <strong>Preço dos novos pratos</strong> e <strong>Imprimir os cartões do menu</strong>. <strong>A fazer</strong> tem agora três cartões.",
+      "Arraste o cartão <strong>Preço dos novos pratos</strong> para <strong>Em curso</strong>. Fica ali, e o seu estado passa a ser o dessa coluna."
+    ],
+    "after": [
+      "Veja <columns>Colunas</columns> para saber o que cada coluna representa."
+    ]
+  },
+  "agent": {
+    "title": "3. Configure o agente para trabalhar tickets",
+    "text": [
+      "Um agente não começa num ticket até ter as ferramentas para o usar e uma regra que diga para começar."
+    ],
+    "steps": [
+      "Abra <strong>Admin</strong> → <strong>Agentes</strong> → <strong>Minhas</strong>, escolha o seu agente e depois <strong>Avançado</strong> → <strong>Acesso</strong>. Em <strong>Ferramentas e apps</strong>, em <strong>Projetos e tickets</strong>, ative <strong>Ler ticket</strong>, <strong>Comentar ticket</strong> e <strong>Mover ticket</strong>. Cada interruptor fica guardado assim que o carrega.",
+      "Escolha o separador <strong>Gatilhos</strong>, depois <strong>Adicionar gatilho manualmente</strong>. Em <strong>Nome do gatilho</strong> escreva <strong>Tickets do menu da primavera</strong> e escolha o tipo de gatilho <strong>Alteração de ticket</strong>. O formulário mostra as definições do ticket.",
+      "Escolha <strong>Menu da primavera</strong> em <strong>Projeto de trabalho</strong> e <strong>Lançamento do menu</strong> em <strong>Quadro</strong>. Em <strong>Instruções do fluxo de trabalho</strong>, escreva: <em>Leia o ticket. Acrescente um comentário com três ideias de pratos da primavera, uma linha cada. Depois mova o ticket para Revisão.</em> Escolha <strong>Criar gatilho</strong>. O gatilho fica listado no separador <strong>Gatilhos</strong>."
+    ]
+  },
+  "handover": {
+    "title": "4. Entregue o ticket ao agente",
+    "steps": [
+      "Volte a <strong>Projetos</strong> → <strong>Menu da primavera</strong> → <strong>Lançamento do menu</strong> e abra <strong>Sugerir três pratos de primavera</strong>. Em <strong>Responsável</strong>, escolha o seu agente. A escolha fica guardada logo e o trabalho começa.",
+      "No mesmo ticket, escolha <strong>Abrir o fio de trabalho</strong>. Vê o agente a trabalhar, e ele publica ali o seu progresso."
+    ],
+    "after": [
+      "Um cartão <strong>Trabalho iniciado</strong> também aparece na sua conversa com o agente, em <strong>Em curso</strong>. Veja <started>Quando um agente começa no seu ticket</started>."
+    ]
+  },
+  "check": {
+    "title": "Verifique se funcionou",
+    "text": [
+      "O ticket tem um comentário novo com três ideias de pratos, e o seu cartão está em <strong>Revisão</strong>. Se não estiver:"
+    ],
+    "items": [
+      "O ticket diz <strong>Não foi configurado nenhum gatilho para esta atribuição.</strong> A regra está em falta, ou indica outro quadro. Verifique <strong>Projeto de trabalho</strong> e <strong>Quadro</strong> no gatilho, depois escolha o agente em <strong>Responsável</strong> outra vez. Veja <trigger>Iniciar trabalho a partir de um ticket</trigger>.",
+      "O agente correu mas não acrescentou comentário nem moveu o cartão. Verifique os três interruptores de ferramentas do passo 3; veja <access>Escolher o que pode usar</access>."
+    ]
+  },
+  "next": {
+    "title": "Próximos passos",
+    "items": [
+      "<trigger>Iniciar trabalho a partir de um ticket</trigger>: comece o trabalho quando um ticket entra numa coluna, e escolha o que o termina.",
+      "<projectCreate>Criar um projeto</projectCreate>: visibilidade, membros e definições.",
+      "<knowledge>Coloque os seus documentos onde a equipa e os agentes os possam usar</knowledge>.",
+      "<coding>Faça com que um agente escreva código para um ticket</coding>."
+    ]
+  }
+}

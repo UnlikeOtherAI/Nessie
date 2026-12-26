@@ -43,20 +43,76 @@
       "useWhen": "Gunakan saat Anda ingin agen"
     },
     "rows": [
-      ["<strong>Pengenalan CTO</strong><br/><code>cto-onboarding</code>", "Penyiapan", "Menjelajahi repositori, papan, dan dokumen proyek, hanya menanyakan hal yang belum jelas, lalu menyusun atau memperbarui buku panduan <code>development.md</code> tim dan proyek Anda."],
-      ["<strong>Hujani saya dengan pertanyaan</strong><br/><code>grill-me</code>", "Perencanaan", "Mewawancarai Anda tentang proyek baru secara menyeluruh lewat kartu pertanyaan, lalu menuliskan ringkasan proyek, catatan keputusan, dan arsitektur di Dokumennya."],
-      ["<strong>Tanya mendalam dengan dokumen</strong><br/><code>grill-with-docs</code>", "Perencanaan", "Mewawancarai Anda secara menyeluruh untuk menyelesaikan ambiguitas desain sebelum pengkodean, berdasarkan dokumen dan basis kode yang ada."],
-      ["<strong>Ke spesifikasi</strong><br/><code>to-spec</code>", "Perencanaan", "Mengubah diskusi yang sudah selaras menjadi spesifikasi produk yang ringkas dan dapat diuji dengan batasan serta contoh yang jelas."],
-      ["<strong>Ke tiket</strong><br/><code>to-tickets</code>", "Perencanaan", "Memecah spesifikasi yang disetujui menjadi tiket irisan vertikal kecil yang dapat diverifikasi secara mandiri di papan proyek."],
-      ["<strong>Desain basis kode</strong><br/><code>codebase-design</code>", "Arsitektur", "Merancang batas modul yang bersih dan menggunakan ulang layar serta helper yang ada sebelum menulis kode baru."],
-      ["<strong>Implementasi</strong><br/><code>implement</code>", "Pembangunan", "Membangun tiket yang disepakati dari awal hingga akhir dengan pengembangan berbasis pengujian, verifikasi nyata, dan pull request bersih di Nessie Computer atau T3 Code."],
-      ["<strong>Diagnosis bug</strong><br/><code>diagnosing-bugs</code>", "Debugging", "Mereproduksi crash atau regresi dengan pengujian yang gagal terlebih dahulu, mengisolasi akar masalah, dan memperbaikinya secara permanen."],
-      ["<strong>Tinjauan kode</strong><br/><code>code-review</code>", "Tinjauan", "Menjalankan tinjauan adversarial bernilai tinggi menggunakan kursi peninjau yang dikonfigurasi, model lintas keluarga, dan aturan tersimpan sebelum penggabungan."],
-      ["<strong>Retrospektif rekayasa</strong><br/><code>retro</code>", "Pembelajaran", "Memeriksa jejak proses terbaru, umpan balik PR, dan aturan tersimpan untuk menghilangkan hambatan, memverifikasi pelajaran lalu, dan memensiunkan aturan usang."],
-      ["<strong>Hubungkan Sentry</strong><br/><code>connect-sentry</code>", "Observabilitas", "Memandu Anda menyambungkan webhook crash Sentry dan pencarian isu baca-saja langsung ke dalam proyek."],
-      ["<strong>Hubungkan Klien ke produk</strong><br/><code>connect-clients-to-product</code>", "Umpan balik", "Menautkan percakapan pelanggan dari Nessie Clients ke backlog rekayasa sambil tetap menjaga batas privasi pelanggan."],
-      ["<strong>Hubungkan sinyal</strong><br/><code>connect-signals</code>", "Observabilitas", "Menghubungkan pelacakan bug, laporan crash, pemantauan server, analitik produk, dan verifikasi langsung untuk menutup celah pelacakan di Ringkasan."],
-      ["<strong>Penjaga janji</strong><br/><code>promise-keeper</code>", "Kualitas", "Menetapkan janji keandalan, kecepatan, atau biaya yang terukur dengan pemeriksaan objektif serta menyambungkan pemeriksaan berkala untuk menjaganya."]
+      [
+        "<strong>Pengenalan CTO</strong><br/><code>cto-onboarding</code>",
+        "Penyiapan",
+        "Menjelajahi repositori, papan, dan dokumen proyek, hanya menanyakan hal yang belum jelas, lalu menyusun atau memperbarui buku panduan <code>development.md</code> tim dan proyek Anda."
+      ],
+      [
+        "<strong>Hujani saya dengan pertanyaan</strong><br/><code>grill-me</code>",
+        "Perencanaan",
+        "Mewawancarai Anda tentang proyek baru secara menyeluruh lewat kartu pertanyaan, lalu menuliskan ringkasan proyek, catatan keputusan, dan arsitektur di Dokumennya."
+      ],
+      [
+        "<strong>Tanya mendalam dengan dokumen</strong><br/><code>grill-with-docs</code>",
+        "Perencanaan",
+        "Mewawancarai Anda secara menyeluruh untuk menyelesaikan ambiguitas desain sebelum pengkodean, berdasarkan dokumen dan basis kode yang ada."
+      ],
+      [
+        "<strong>Ke spesifikasi</strong><br/><code>to-spec</code>",
+        "Perencanaan",
+        "Mengubah diskusi yang sudah selaras menjadi spesifikasi produk yang ringkas dan dapat diuji dengan batasan serta contoh yang jelas."
+      ],
+      [
+        "<strong>Ke tiket</strong><br/><code>to-tickets</code>",
+        "Perencanaan",
+        "Memecah spesifikasi yang disetujui menjadi tiket irisan vertikal kecil yang dapat diverifikasi secara mandiri di papan proyek."
+      ],
+      [
+        "<strong>Desain basis kode</strong><br/><code>codebase-design</code>",
+        "Arsitektur",
+        "Merancang batas modul yang bersih dan menggunakan ulang layar serta helper yang ada sebelum menulis kode baru."
+      ],
+      [
+        "<strong>Implementasi</strong><br/><code>implement</code>",
+        "Pembangunan",
+        "Membangun tiket yang disepakati dari awal hingga akhir dengan pengembangan berbasis pengujian, verifikasi nyata, dan pull request bersih di Nessie Computer atau T3 Code."
+      ],
+      [
+        "<strong>Diagnosis bug</strong><br/><code>diagnosing-bugs</code>",
+        "Debugging",
+        "Mereproduksi crash atau regresi dengan pengujian yang gagal terlebih dahulu, mengisolasi akar masalah, dan memperbaikinya secara permanen."
+      ],
+      [
+        "<strong>Tinjauan kode</strong><br/><code>code-review</code>",
+        "Tinjauan",
+        "Menjalankan tinjauan adversarial bernilai tinggi menggunakan kursi peninjau yang dikonfigurasi, model lintas keluarga, dan aturan tersimpan sebelum penggabungan."
+      ],
+      [
+        "<strong>Retrospektif rekayasa</strong><br/><code>retro</code>",
+        "Pembelajaran",
+        "Memeriksa jejak proses terbaru, umpan balik PR, dan aturan tersimpan untuk menghilangkan hambatan, memverifikasi pelajaran lalu, dan memensiunkan aturan usang."
+      ],
+      [
+        "<strong>Hubungkan Sentry</strong><br/><code>connect-sentry</code>",
+        "Observabilitas",
+        "Memandu Anda menyambungkan webhook crash Sentry dan pencarian isu baca-saja langsung ke dalam proyek."
+      ],
+      [
+        "<strong>Hubungkan Klien ke produk</strong><br/><code>connect-clients-to-product</code>",
+        "Umpan balik",
+        "Menautkan percakapan pelanggan dari Nessie Clients ke backlog rekayasa sambil tetap menjaga batas privasi pelanggan."
+      ],
+      [
+        "<strong>Hubungkan sinyal</strong><br/><code>connect-signals</code>",
+        "Observabilitas",
+        "Menghubungkan pelacakan bug, laporan crash, pemantauan server, analitik produk, dan verifikasi langsung untuk menutup celah pelacakan di Ringkasan."
+      ],
+      [
+        "<strong>Penjaga janji</strong><br/><code>promise-keeper</code>",
+        "Kualitas",
+        "Menetapkan janji keandalan, kecepatan, atau biaya yang terukur dengan pemeriksaan objektif serta menyambungkan pemeriksaan berkala untuk menjaganya."
+      ]
     ]
   },
   "playbooks": {
@@ -141,12 +197,46 @@
       "access": "Efek & cakupan"
     },
     "rows": [
-      ["<strong>Keterampilan agen</strong><br/>Telusuri katalog dan atur Tersedia, Selalu, atau Dikecualikan per keterampilan", "<code>nessie_agent_config_get</code> (<code>aspect: \"skills\"</code>)<br/><code>nessie_agent_skills_set</code>", "Baca / Tulis<br/><code>agents_read</code>, <code>agents_write</code>"],
-      ["<strong>Buku panduan rekayasa</strong><br/>Baca, susun draf, dan ajukan publikasi <code>development.md</code> tim atau proyek", "<code>nessie_doc_list</code>, <code>nessie_doc_read</code><br/><code>nessie_doc_create</code>, <code>nessie_doc_update</code>, <code>nessie_doc_publish</code>", "Baca / Tulis<br/><code>documents_read</code>, <code>documents_write</code>"],
-      ["<strong>Preferensi model Dev</strong><br/>Baca model yang terdeteksi dan perbarui model pengkodean & tinjauan default", "<code>nessie_dev_model_preferences_get</code><br/><code>nessie_dev_model_preferences_set</code>", "Baca / Tulis<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"],
-      ["<strong>Kesehatan & pemeriksaan Ringkasan Proyek</strong><br/>Baca semua 4 kartu sinyal operasional, celah pelacakan, tutup/pulihkan pemeriksaan, selesaikan aturan yang regresi", "<code>nessie_project_quality_readiness_get</code><br/><code>nessie_project_quality_readiness_update</code><br/><code>nessie_project_correction_resolve</code>", "Baca / Tulis<br/><code>boards_read</code>, <code>boards_write</code>"],
-      ["<strong>Aturan rekayasa yang diingat</strong><br/>Daftar, catat, verifikasi (dipatuhi atau terulang), dan pensiunkan aturan proyek atau tim", "<code>nessie_corrections_list</code>, <code>nessie_correction_record</code><br/><code>nessie_correction_verify</code>, <code>nessie_correction_retire</code>", "Baca / Tulis / Hapus<br/><code>boards_read</code>, <code>boards_write</code>"],
-      ["<strong>Diagnostik retro berbasis jejak</strong><br/>Periksa titik panas kesalahan alat terbaru, siklus percobaan ulang berulang, dan dampak aturan sebelum/sesudah", "<code>nessie_retro_run_traces</code>", "Baca<br/><code>coding_sessions_read</code>"]
+      [
+        "<strong>Keterampilan agen</strong><br/>Telusuri katalog dan atur Tersedia, Selalu, atau Dikecualikan per keterampilan",
+        "<code>nessie_agent_config_get</code> (<code>aspect: \"skills\"</code>)<br/><code>nessie_agent_skills_set</code>",
+        "Baca / Tulis<br/><code>agents_read</code>, <code>agents_write</code>"
+      ],
+      [
+        "<strong>Buku panduan rekayasa</strong><br/>Baca, susun draf, dan ajukan publikasi <code>development.md</code> tim atau proyek",
+        "<code>nessie_doc_list</code>, <code>nessie_doc_read</code><br/><code>nessie_doc_create</code>, <code>nessie_doc_update</code>, <code>nessie_doc_publish</code>",
+        "Baca / Tulis<br/><code>documents_read</code>, <code>documents_write</code>"
+      ],
+      [
+        "<strong>Preferensi model Dev</strong><br/>Baca model yang terdeteksi dan perbarui model pengkodean & tinjauan default",
+        "<code>nessie_dev_model_preferences_get</code><br/><code>nessie_dev_model_preferences_set</code>",
+        "Baca / Tulis<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"
+      ],
+      [
+        "<strong>Kesehatan & pemeriksaan Ringkasan Proyek</strong><br/>Baca semua 4 kartu sinyal operasional, celah pelacakan, tutup/pulihkan pemeriksaan, selesaikan aturan yang regresi",
+        "<code>nessie_project_quality_readiness_get</code><br/><code>nessie_project_quality_readiness_update</code><br/><code>nessie_project_correction_resolve</code>",
+        "Baca / Tulis<br/><code>boards_read</code>, <code>boards_write</code>"
+      ],
+      [
+        "<strong>Aturan rekayasa yang diingat</strong><br/>Daftar, catat, verifikasi (dipatuhi atau terulang), dan pensiunkan aturan proyek atau tim",
+        "<code>nessie_corrections_list</code>, <code>nessie_correction_record</code><br/><code>nessie_correction_verify</code>, <code>nessie_correction_retire</code>",
+        "Baca / Tulis / Hapus<br/><code>boards_read</code>, <code>boards_write</code>"
+      ],
+      [
+        "<strong>Diagnostik retro berbasis jejak</strong><br/>Periksa titik panas kesalahan alat terbaru, siklus percobaan ulang berulang, dan dampak aturan sebelum/sesudah",
+        "<code>nessie_retro_run_traces</code>",
+        "Baca<br/><code>coding_sessions_read</code>"
+      ],
+      [
+        "<strong>Sesi pengodean</strong><br/>Baca sesi T3, luncurkan dan atur utas, dan minta impor riwayat T3 sebelumnya. Menyetujui, mendaftarkan, dan mengonfirmasi di komputer tetap menjadi tanggung jawab Anda",
+        "<code>nessie_t3_catalog_http_orchestration_shellSnapshot</code><br/><code>nessie_coding_session_schema_get</code><br/><code>nessie_t3_session_rpc_orchestration_launchThread</code><br/><code>nessie_dev_thread_organize</code>, <code>nessie_dev_thread_group</code><br/><code>nessie_retained_import_issuers_list</code>, <code>nessie_retained_issuer_enrollment_request</code>, <code>nessie_retained_import_grants_list</code>",
+        "Baca / Tulis<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"
+      ],
+      [
+        "<strong>Build</strong><br/>Daftar build tim dan baca salah satunya. Hanya orang yang memiliki kendali yang dapat menghentikan build, di halamannya di Nessie",
+        "<code>nessie_dev_builds_list</code><br/><code>nessie_dev_build_get</code>",
+        "Baca<br/><code>coding_sessions_read</code>"
+      ]
     ],
     "recipeTitle": "Contoh: audit dan sesuaikan proyek dari Claude Code atau Codex",
     "recipeSteps": [

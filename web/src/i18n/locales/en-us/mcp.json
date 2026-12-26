@@ -63,7 +63,7 @@
     },
     "tools": {
       "heading": "Giving an agent a tool",
-      "projection": "Connecting a server does not hand its tools to anybody. When an instance is installed, Nessie probes it and projects each tool it advertises into the tool registry, which is what the admin shows at <code>/admin/advanced/tools</code> — built-in tools, MCP tools, bundle tools and computer tools in one list, each with its source and status.",
+      "projection": "Connecting a server does not hand its tools to anybody. When an instance is installed, Nessie probes it and projects each tool it advertises into the tool registry. Owners and admins see it under <strong>Admin</strong>, <strong>Advanced</strong>, <strong>Tool registry</strong>: built-in tools, MCP tools, bundle tools, and computer tools in one list, each with its source and status.",
       "status": "A projected tool has one of three statuses: <code>active</code>, <code>pending_review</code> or <code>disabled</code>. Tools from a shared-scope install arrive as <code>pending_review</code> and have to be approved on that page before an agent sees them; tools from your own <code>user</code>-scope install are active straight away, because the only person exposed is you. Review is recurring, not a one-off ceremony: if a later probe finds that a tool’s description or schema has drifted, it goes back to <code>pending_review</code> and stops being offered until somebody looks at the change.",
       "whoMayCall": "Which agents may then call an active tool is decided one of two ways:",
       "callItems": [
@@ -71,7 +71,7 @@
         "Otherwise the tool is on by default for the agents in reach of its scope, and individual agents are switched off on the tool’s detail panel."
       ],
       "grants": "A grant names exactly one principal — a role or an agent, never both — and a deny beats an allow. For a <code>user</code>-scope connection the question does not arise: any agent that person talks to can use it, and an explicit switch-off is the only thing that withholds it.",
-      "wrongPlace": "One thing that is easy to look for in the wrong place: <code>/settings/accounts</code> in the admin is <em>connected accounts</em> — Slack, mailboxes, model subscriptions and the OAuth links to Linear, Jira, GitHub and Trello that back external boards. MCP connectors are at <code>/admin/apps</code>, and the tools they produce are at <code>/admin/advanced/tools</code>."
+      "wrongPlace": "Connectors are easy to look for in the wrong place. <strong>Connected accounts</strong> in your settings holds Slack, mailboxes, model subscriptions, and the sign-ins to Linear, Jira, GitHub, and Trello that back external boards. MCP connectors are under <strong>Apps</strong>, and the tools they produce are in <strong>Tool registry</strong>."
     },
     "approvals": {
       "heading": "Approval gates on tool calls",
@@ -79,9 +79,8 @@
       "intro": "There are two distinct gates, and they are configured differently.",
       "items": [
         "<strong>Structural gates</strong> are a property of certain built-in tools and are not configurable. Sending mail from an agent’s own mailbox or from a connected one, sending a Gmail draft, disconnecting a mail account, creating, changing or canceling a calendar event, and a browser action that would write to a site the browser is not signed in to are all gated this way. They get a 24-hour window to be answered rather than the usual 30 minutes.",
-        "<strong>Policy gates</strong> come from policy rules on the <code>tool</code>/<code>invoke</code> pair. A rule that allows an invocation can carry <code>requiresApproval</code>, and without a verified approval the evaluation returns <code>APPROVAL_REQUIRED</code> rather than running. Rules are evaluated deny-first and ordered by scope."
-      ],
-      "gap": "Which admin screen authors a <code>requiresApproval</code> policy rule for a tool — the data model and the enforcement are both in place, but we could not confirm the screen that writes such a rule."
+        "<strong>Policy gates</strong> come from policy rules on the <code>tool</code>/<code>invoke</code> pair. A rule that allows an invocation can carry <code>requiresApproval</code>, and without a verified approval the evaluation returns <code>APPROVAL_REQUIRED</code> rather than running. Rules are evaluated deny-first and ordered by scope. No screen in Nessie writes this setting: a platform operator adds such a rule through the API."
+      ]
     }
   },
   "officialConnectors": {
@@ -92,7 +91,7 @@
       "body": "Open <strong>Apps</strong> and choose <strong>Verified by Nessie</strong>. Under <strong>Every app Nessie supports</strong> you can search every service Nessie connects; <strong>Load more</strong> shows the rest of the list. <strong>Made by Nessie</strong> marks an app Nessie runs itself, <strong>Built into Nessie</strong> one of Nessie’s own connectors, and <strong>Reviewed by Nessie</strong> a vendor’s own connector: Nessie checked that the vendor publishes it and how you sign in, but has not tried it with a real account.",
       "audience": "When connecting an app, choose who can use the account. Choose Custom to add people, projects or all projects. You can change this later under the app’s Accounts tab.",
       "accounts": "Any app can hold as many connected accounts as you need, even within the same audience. Enter an optional account label when you connect — such as Sandbox or Live — or edit it later via Edit audience. For Odoo, Google Analytics, Stripe and Fermentea, each account also has a <strong>Basic tools</strong> and <strong>Full toolset</strong> switch under <strong>Accounts</strong>: Basic gives agents the everyday tools, and Full adds every operation the service documents.",
-      "required": "Each member connects a personal account for each required app. Team admins can require an app for the team. Organization admins can also require it for the organization or a project. At sign-in or after a refresh, choose Connect beside each required app. Lower priority numbers appear first."
+      "required": "Each member connects a personal account for each required app. Team admins can require an app for the team. Organization admins can also require it for the organization or a project. At sign-in or after a refresh, choose Connect beside each required app. Lower priority numbers appear first. See <connections>Connections</connections> for what each person connects and where."
     },
     "odoo": {
       "heading": "Odoo",
@@ -110,14 +109,7 @@
       "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets, and Slides",
       "purpose": "Connect your Google account so the agents you talk to can work with your Gmail, Google Calendar, Meet, Contacts, Drive, Docs, Sheets, and Slides. You choose each permission, and agents use your account only in your own conversations.",
       "where": "In your settings, select <strong>Google</strong>. In <strong>Apps</strong>, Gmail, Google Drive, Google Docs, Google Sheets, and Google Slides lead there too: select <strong>Connect</strong>, then <strong>Manage Google services</strong>.",
-      "before": "Use your own Google account. In a Google Workspace organization, your administrator decides which permissions people may grant.",
-      "steps": [
-        "Under <strong>Permissions</strong>, turn on what agents may do, such as <strong>Find and read your Google Drive files</strong>, <strong>Create and add to your Google Docs</strong>, or <strong>Add and change rows in your Google Sheets</strong>.",
-        "Select <strong>Grant selected permissions</strong>, or <strong>Grant all permissions</strong> for the whole list.",
-        "Approve the permissions on Google’s consent screen. You come back to Nessie, where your account is listed.",
-        "To add a permission later, open the account and select <strong>Grant</strong> next to it. To stop one without disconnecting, select <strong>Block</strong>."
-      ],
-      "goodToKnow": "Agents work as you and see only what your Google account can open. Before an agent creates a Google Doc, adds text to one, or changes a Google Sheet, Nessie shows you the exact text or every cell and waits for your approval. Agents do not change, move, share, or delete files in Drive. If an agent needs a permission you have not granted, it puts a button to your Google settings in your conversation with your Personal Assistant. A permission marked <strong>Not available yet</strong> is not turned on for your Nessie installation yet; whoever runs it can enable it."
+      "more": "You grant each permission yourself, and Nessie asks before an agent writes to a Google Doc or Sheet. Agents do not change, move, share, or delete files in Drive. For the steps, the permissions and what to do when one is missing, read <google>Google Workspace</google>."
     },
     "googleAnalytics": {
       "heading": "Google Analytics",
@@ -363,14 +355,14 @@
     },
     "connect": {
       "heading": "Two ways to connect",
-      "browser": "An app that can open a browser — ChatGPT, Claude, Claude Code, Codex — uses the MCP authorization profile: OAuth 2.1 with PKCE (S256), dynamic client registration at <code>POST /mcp/oauth/register</code>, refresh tokens and resource indicators. The app sends the person to <code>/settings/security</code>, they choose what it may do and which of their teams it reaches, and the browser goes back to the app with a code. Its access token lasts an hour, and each refresh token works once; the connection lasts until it is revoked or goes 90 days unused.",
+      "browser": "An app that can open a browser (ChatGPT, Claude, Claude Code, Codex) uses the MCP authorization profile: OAuth 2.1 with PKCE (S256), dynamic client registration at <code>POST /mcp/oauth/register</code>, refresh tokens, and resource indicators. The app sends the person to their <strong>Security</strong> settings, they choose what it may do and which of their teams it reaches, and the browser goes back to the app with a code. Its access token lasts an hour, and each refresh token works once; the connection lasts until it is revoked or goes 90 days unused.",
       "device": "A command-line agent controls no browser and can host no callback URL, so it pairs with the device authorization grant (RFC 8628) instead.",
       "steps": [
         "The agent calls <code>POST /mcp/auth/device</code> with a <code>clientName</code> and the <code>scopes</code> it wants. It gets back a <code>device_code</code>, a short <code>user_code</code>, a <code>verification_uri</code> and a <code>verification_uri_complete</code> with the code already in the query, plus the poll <code>interval</code> and an <code>expires_in</code>. It prints the URI.",
-        "A person opens that URI while signed in, at <code>/settings/security</code>. They see which agent is asking, whose account it would work as, until when, and exactly what it would be able to do — and they choose <strong>Allow</strong> or <strong>Don’t allow</strong>.",
+        "A person opens that URI while signed in, in their <strong>Security</strong> settings. They see which agent is asking, whose account it would work as, until when, and exactly what it would be able to do, and they choose <strong>Allow</strong> or <strong>Don’t allow</strong>.",
         "The agent polls <code>POST /mcp/auth/token</code> with the <code>deviceCode</code>, honouring <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> and <code>access_denied</code>. On success it receives <code>{ access_token, token_type, scope, expires_at }</code>. An agent that started with <code>\"refresh\": true</code> also receives <code>refresh_token</code> and <code>expires_in</code>, refreshes at the same route, and keeps its connection while it is used."
       ],
-      "humanStep": "All requested permissions are selected. To choose them individually, uncheck All requested permissions. Start with an empty list or use Check all and remove the permissions you don’t want. Either way there is a human step, because the credential inherits a person’s entitlements, so a person has to choose to lend them. Nothing here mints access from nothing. Connecting can also be switched off for a whole organization at <code>/admin/security?tab=programs</code>, and that answer is checked when somebody allows a connection, not when an agent starts one."
+      "humanStep": "If the app asks for no approval permissions, <strong>All requested permissions</strong> is checked. Uncheck it to choose permissions one by one, starting from an empty list. If the app also asks for approval permissions, that box is not shown: each permission is listed, with the approval ones unchecked and the others checked. <strong>Check all</strong> and <strong>Clear all</strong> change every permission except the approval ones. In both cases there is a human step, because the credential inherits a person’s entitlements, so a person has to choose to lend them. Nothing here mints access from nothing. Connecting can also be switched off for a whole organization under <strong>Admin › Security › Nessie MCP</strong>, and that answer is checked when somebody allows a connection, not when an agent starts one."
     },
     "discovery": {
       "heading": "Discovery",
@@ -406,7 +398,9 @@
         "mailWrite": "Organizing mail in those mailboxes, preparing drafts and acting on an email",
         "mailSend": "Sending from those mailboxes, without asking each time. Each email can be undone for 15 seconds",
         "channelsRead": "Your unread summary, threads, channels and direct messages",
-        "channelsWrite": "Marking conversations as read and posting messages as you"
+        "channelsWrite": "Marking conversations as read and posting messages as you",
+        "approvalsRead": "Requests waiting for your decision in the team",
+        "approvalsWrite": "Approving or declining those requests on your behalf"
       },
       "missingScope": "A call without the scope it needs comes back as a tool result naming the scope to ask for, not as a transport error, so the model can report something useful instead of retrying into a wall.",
       "trackers": "There is no separate family of tools for external trackers. A board is a board whether its tasks originate in Nessie or are mirrored from Linear, Jira, GitHub or Trello, so one tool set covers both, and every task says which it is. What differs is writing: a board mirrored from a read-only source refuses a write in words, telling the agent that the other system owns the ticket and that retrying will not help."
@@ -436,6 +430,186 @@
         "Newsletter reports are read-only. Resolve the new audience before delivery.",
         "Approve document publishing in Nessie. Finance actions such as recording money, signing off statements, and issuing or sending invoices still require a person."
       ]
+    },
+    "sections": {
+      "heading": "Tool domains and sections",
+      "intro": "Nessie groups its MCP tools into domains, and each domain into sections, so an app loads only what it needs. The app lists the sections, reads one, then runs a tool from it. Running a tool needs the permission below, the matching part of Nessie in that team where one is named, and your own access to the record.",
+      "discovery": [
+        "<code>nessie_tool_section_list</code> lists domains, sections, guides for longer jobs, and the permissions not yet granted. It can also search.",
+        "<code>nessie_tool_section_get</code> reads one section’s guide and tool names, or the input formats of named tools.",
+        "<code>nessie_skill_get</code> reads a section guide or a guide for a longer job, with the formats of the tools it names.",
+        "<code>nessie_tool_run_read</code>, <code>nessie_tool_run_write</code> and <code>nessie_tool_run_delete</code> run a tool, according to whether it reads, changes, or deletes.",
+        "<code>nessie_team_list</code> lists the connected teams, and <code>nessie_team_target</code> gives the address for one of them."
+      ],
+      "columns": {
+        "section": "Section",
+        "covers": "What it covers",
+        "read": "To read",
+        "change": "To change",
+        "needs": "Team part needed"
+      },
+      "none": "None",
+      "areas": {
+        "projects": "Projects",
+        "clients": "Clients",
+        "admin": "Admin",
+        "computers": "Computers",
+        "finance": "Finance"
+      },
+      "rows": {
+        "projects": {
+          "title": "Projects and tickets",
+          "covers": "Projects, boards, tickets, checklists, evals, labels, types, dependencies, quality readiness, and engineering corrections."
+        },
+        "documents": {
+          "title": "Documents",
+          "covers": "Knowledge spaces, documents, files, wireframes, public link sharing, and publication requests."
+        },
+        "spreadsheets": {
+          "title": "Spreadsheets",
+          "covers": "Sheets, ranges, formulas, cell search, rows, columns, and formatting."
+        },
+        "tables": {
+          "title": "Tables",
+          "covers": "Team tables: rows, columns, saved views, and CSV or Excel import and export. Present only where team databases are enabled."
+        },
+        "mail": {
+          "title": "Mail",
+          "covers": "Connected mailboxes: search, read, organize, draft, send with undo, and file mail into Nessie."
+        },
+        "channelsInbox": {
+          "title": "Channels inbox",
+          "covers": "Unreads, rooms, direct messages, threads, and search; mark as read and reply."
+        },
+        "calendar": {
+          "title": "Calendar",
+          "covers": "Who is busy, away, or free, your hours and time off, meetings, and Nessie calendars."
+        },
+        "clientsInbox": {
+          "title": "Clients: Inbox",
+          "covers": "Customer conversations on email, text, Facebook, Instagram, and chat: reply, translate, and set sales stages."
+        },
+        "clientsOutbox": {
+          "title": "Clients: Outbox",
+          "covers": "Review, edit, schedule, and send prepared emails and texts. An email with a document not yet shared, or from a private mailbox, is sent by a person."
+        },
+        "clientsSignatures": {
+          "title": "Clients: Email signatures",
+          "covers": "The company signature, its fields, members’ values, and mailbox defaults."
+        },
+        "clientsContacts": {
+          "title": "Clients: Contacts",
+          "covers": "Customers, contact lists, identity links, and duplicate merges."
+        },
+        "clientsCrm": {
+          "title": "Clients: CRM",
+          "covers": "CRM records, fields, relations, journals, profiles, decisions, and suggestions."
+        },
+        "clientsImports": {
+          "title": "Clients: Imports",
+          "covers": "Import sources, and staging, mapping, and running contact imports."
+        },
+        "clientsFollowups": {
+          "title": "Clients: Follow-ups",
+          "covers": "Follow-up tasks on customers."
+        },
+        "clientsOutreach": {
+          "title": "Clients: Outreach",
+          "covers": "Outreach batches and reusable message templates, including sending and cancelling."
+        },
+        "clientsNewsletters": {
+          "title": "Clients: Newsletters",
+          "covers": "Designing, sending, and scheduling newsletters, and their audiences, assets, and settings."
+        },
+        "clientsForms": {
+          "title": "Clients: Forms",
+          "covers": "Newsletter signup forms, website contact forms, signups, and submissions."
+        },
+        "clientsChannels": {
+          "title": "Clients: Channels",
+          "covers": "Customer email accounts, Facebook and Instagram, website chats, access, agents, and services."
+        },
+        "clientsPhone": {
+          "title": "Clients: Phone",
+          "covers": "Applying for and buying numbers, who answers them, and placing and transferring calls."
+        },
+        "financeCash": {
+          "title": "Finance: Cash and receipts",
+          "covers": "Cash movements, receipts, bank statements, and categories."
+        },
+        "financeBilling": {
+          "title": "Finance: Billing and invoicing",
+          "covers": "Finance clients, invoices, credits, PDFs, settlements, and disputes. Some details also need board, Clients or mail read permission."
+        },
+        "financePayables": {
+          "title": "Finance: Supplier bills",
+          "covers": "Supplier bills and proposed changes to them."
+        },
+        "financeLedger": {
+          "title": "Finance: General ledger and books",
+          "covers": "Ledger events and statements, and proposed journals and closes."
+        },
+        "financeReports": {
+          "title": "Finance: Reports and FX",
+          "covers": "Cash reports, exports, receivables schedules, reporting settings, and exchange rates."
+        },
+        "approvals": {
+          "title": "Approvals",
+          "covers": "Requests waiting for a decision, including document publication and agent instruction drafts. Agent drafts also need <code>agents_write</code>."
+        },
+        "agents": {
+          "title": "Agents",
+          "covers": "Agents and their settings, access, computers, skills, memory, rooms, triggers, sub-agents, and templates."
+        },
+        "builds": {
+          "title": "Dev: Builds",
+          "covers": "Build worker capacity, queue delays, and build progress."
+        },
+        "codingSessions": {
+          "title": "Coding sessions",
+          "covers": "Coding sessions on connected computers, launching and organizing them, model preferences, and retro traces."
+        },
+        "website": {
+          "title": "Website",
+          "covers": "A hosted browser on your team’s registered website."
+        },
+        "team": {
+          "title": "Team",
+          "covers": "Replacing the team’s avatar. It needs no scope, only the <strong>Replace the team avatar</strong> check on the approval screen."
+        }
+      },
+      "filing": "Some changes reach into another area and need that permission too: filing mail into a board, a document space or Finance, and making a ticket from a customer conversation.",
+      "teamAddress": "A program that should work in one team only can use that team’s own address: <code>/mcp/teams/</code> followed by the team’s id, on the same host. <code>nessie_team_target</code> returns it, and another team’s id is refused there. The team must be one the connection was given.",
+      "chatgpt": "<code>/mcp/chatgpt</code> serves a shorter catalog for the Nessie ChatGPT app. All these addresses accept <code>POST</code> only."
     }
+  },
+  "agentRequest": {
+    "title": "Connect an app an agent asks for",
+    "text": [
+      "When an agent you are talking to needs an app, it can put a <strong>Connect an app</strong> card in the conversation."
+    ],
+    "steps": [
+      "Check which agent is asking and what the card says it will use. Then choose the button that says <strong>Connect</strong> and the app’s name.",
+      "Finish the provider’s sign-in. If the browser blocked the window, choose <strong>Open sign-in ↗</strong>. If the app needs a key, enter it and choose <strong>Save and verify key</strong>.",
+      "If the card says <strong>Choose what to connect</strong>, pick which organization the agent should work in."
+    ],
+    "after": [
+      "The connection is for your own use, and only the person who asked can use the card. A request expires after 30 minutes. Ask the agent again to get a new card. A card that says <strong>Could not connect</strong> offers <strong>Try again</strong>."
+    ]
+  },
+  "customApp": {
+    "title": "Add an app that is not in the store",
+    "text": [
+      "If a provider gives you the address of a remote MCP server, you can add it yourself."
+    ],
+    "steps": [
+      "Open <strong>Apps</strong> and choose <strong>Add a custom app</strong>.",
+      "Paste the secure address into <strong>App address</strong>, give it a <strong>Name</strong> if you like, and choose <strong>Add app</strong>.",
+      "Nessie checks how the app connects and shows you the sign-in details before creating an account.",
+      "Choose <strong>Connect for you</strong>, or <strong>Connect for a project or channel</strong> to set it up for a shared audience, and finish the sign-in."
+    ],
+    "after": [
+      "Add only addresses from a provider you trust: agents you give the app to can send it information. On a shared connection, new capabilities cannot be used until an organization owner or admin reviews them with <strong>Review new capabilities</strong> on the app’s <strong>Manage</strong> tab."
+    ]
   }
 }

@@ -75,7 +75,7 @@
       "Opisz zadanie w polu <strong>Co ma zrobić Codex?</strong> i naciśnij <strong>Start</strong>.",
       "Okno pokazuje <strong>Uruchamianie Codex na …</strong>, a potem otwiera sesję. Wysyłaj kolejne wiadomości, naciśnij <strong>Przerwij</strong>, by zatrzymać turę, i <strong>Zamknij</strong>, by zakończyć sesję, tak jak w każdej innej."
     ],
-    "assistant": "Wybierz model Personal Assistant pod jego <strong>Settings → Model</strong>. Jeśli ten model działa na lokalnym hoście, sprawdź, czy host jest online. Dialog uruchomienia używa Codex na wybranym komputerze. Jeśli uruchomienie wymaga zatwierdzenia lub Nessie nie może stwierdzić, czy Codex się uruchomił, wybierz <strong>Open the conversation</strong> i sprawdź odpowiedź asystenta przed ponownym uruchomieniem.",
+    "assistant": "Wybierz model Asystenta osobistego w sekcji <strong>O agencie → Model</strong>. Jeśli ten model działa na lokalnym hoście, sprawdź, czy host jest online. Jeśli sesja kodowania wymaga zatwierdzenia albo Nessie nie może ustalić, czy się uruchomiła, wybierz <strong>Open the conversation</strong> i sprawdź odpowiedź asystenta, zanim zaczniesz ponownie.",
     "before": "Zezwól swojej Personal Assistant na komputerze pod <strong>Agents</strong>. Jeśli <strong>New session</strong> jest niedostępny, postępuj zgodnie z wiadomością na stronie komputera. Przywróć offline komputer do online, wznow pausowany komputer w Nessie Computer lub dodaj dozwolony folder, jeśli jest brakujący. Jeśli żądanie uruchomienia nie dotarło do Nessie i dialog oferuje <strong>Try again</strong>, użyj go, aby ponowić to samo żądanie. Jeśli komputer nie może otworzyć folderu, popraw podfolder lub wybierz inny folder i uruchom sesję ponownie."
   },
   "answer": {
@@ -235,5 +235,21 @@
       "alt": "Karta Osoby na stronie komputera w Nessie: przełącznik dla wszystkich w zespole, właściciel i osoba z uprawnieniem Może używać oraz projekt.",
       "caption": "Osoby decydują, kto może używać komputera; Agenci decydują, którzy agenci."
     }
+  },
+  "unattended": {
+    "title": "Pozwól agentom pracować nad zgłoszeniami, gdy cię nie ma",
+    "text": [
+      "Włączenie agenta dla komputera to zgoda na pracę nad zgłoszeniami na tym komputerze. Nie ma osobnego uprawnienia do nadania i nic nie trzeba odnawiać."
+    ],
+    "steps": [
+      "Otwórz komputer w <strong>Administracja</strong> › <strong>Komputery</strong> i wybierz <strong>Agenci</strong>.",
+      "Włącz agenta, który obsługuje twoje zgłoszenia.",
+      "Ustaw przepływ pracy zgłoszeń na tablicy projektu przyciskiem <strong>Ustaw z Menedżerem projektu</strong>.",
+      "Aby zatrzymać pracę agenta na tym komputerze, wyłącz go ponownie. Nie wysyła on tam już żadnych poleceń i zamyka swoje sesje zgłoszeń na komputerze."
+    ],
+    "after": [
+      "Praca nad zgłoszeniami działa na koncie komputera, z jego logowaniami do Gita i kodowania. Pytania techniczne i zatwierdzenia nadal trafiają do ciebie, chyba że właściciel komputera pozwolił agentowi zgłoszeń odpowiadać na własne pytania. Wyłączenie agenta to sposób, by go zatrzymać: nic nie kończy pracy nad zgłoszeniami po określonej liczbie godzin ani po określonej kwocie wydatków.",
+      "Lista <strong>Stały dostęp</strong> na karcie <strong>Aktywność</strong> komputera przechowuje tylko wcześniejsze wpisy. Nie musisz tam nic ustawiać."
+    ]
   }
 }

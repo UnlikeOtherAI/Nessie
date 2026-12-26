@@ -1,0 +1,233 @@
+{
+  "purpose": {
+    "title": "Kam skirtos paketinės užduotys",
+    "text": [
+      "Paketinė užduotis apdoroja sąrašą po vieną elementą: ištiria kiekvieną įmonę spreadsheet arba apibendrina kiekvieną įrašą faile. Vienas modelis atlieka tą patį darbą kiekvienam elementui, o Nessie išsaugo visus rezultatus.",
+      "Meniu funkcija vadinama <strong>Paketinės užduotys</strong>. Jos puslapiuose kiekviena vadinama užduočių grupe. Tai tas pats dalykas."
+    ]
+  },
+  "where": {
+    "title": "Kur juos rasti",
+    "items": [
+      "<strong>Administravimas</strong> → <strong>Automatizavimas</strong> → <strong>Paketinės užduotys</strong> → <strong>Nauja užduočių grupė</strong>.",
+      "Dokumentuose atidarykite CSV, TSV, SQLite, JSON ar JSON Lines failą, tada <strong>Daugiau failo veiksmų</strong> → <strong>Apdoroti paketine užduotimi</strong>. Įkeltoje Excel darbo knygoje pasirinkite <strong>Apdoroti eilutes</strong>.",
+      "Sąraše atidarykite užduočių grupę, kad pamatytumėte jos eigą ir elementus.",
+      "Telefono ir planšetės programose Paketinės užduotys taip pat yra skiltyje Automatizavimas."
+    ]
+  },
+  "before": {
+    "title": "Prieš pradedant",
+    "items": [
+      "Reikia modelio, kuris atliktų darbą: vieno iš jūsų organizacijos modelių, modelio pagal jūsų asmeninį modelių planą arba vietinio modelio kompiuteryje, prijungtame prie Nessie. Žr. <models>Vietiniai modeliai</models>.",
+      "Kaip įvesties failą naudokite failą, kurį pirma įkeliate į <documents>Dokumentus</documents>.",
+      "Užduočių grupė yra jūsų. Ji priklauso komandai, kurią pasirinkote, ir tik jūs galite ją matyti ir paleisti."
+    ]
+  },
+  "create": {
+    "title": "Sukurti užduočių grupę",
+    "steps": [
+      "Pasirinkite <strong>Nauja užduočių grupė</strong>.",
+      "Suteikite jai <strong>Pavadinimą</strong> ir <strong>Tikslą</strong>.",
+      "Skiltyje <strong>Bendrosios instrukcijos</strong> nurodykite, ką daryti su kiekvienu elementu, kaip turi atrodyti rezultatas ir kaip įrašyti, kad nieko nerasta.",
+      "Pasirinkite apdorotoją, įvestį, išvestį ir, jei norite, agentą, kuris perims darbą vėliau.",
+      "Pasirinkite <strong>Sukurti užduočių grupę</strong>. Ji išsaugoma kaip <strong>Juodraštis</strong>; nieko nevyksta, kol jos nepradedate."
+    ],
+    "after": [
+      "Kol užduočių grupė nebaigta, norėdami ją pakeisti, jos puslapyje atidarykite <strong>Redaguoti užduočių grupę</strong>. Pakeitimai išsaugomi, kai juos darote. Redaguoti negalite, kol vykdomas elementas, o įvesties failas fiksuojamas, kai grupėje jau yra elementų."
+    ]
+  },
+  "processor": {
+    "title": "Pasirinkite, kas apdoroja kiekvieną elementą",
+    "terms": [
+      {
+        "term": "Apdorojimo modelis",
+        "meaning": "Modelis, kuris apdoroja elementus. Vietinis modelis niekada nepereina į debesies modelį."
+      },
+      {
+        "term": "Tyrimo įrankiai",
+        "meaning": "<strong>Be interneto tyrimo</strong> arba <strong>Apdorojimo modelio sukonfigūruota paieška</strong>. Vietiniam modeliui jo kompiuteryje turi būti nustatyta Ollama paieška; be jos darbas sustoja ir apie tai pranešama."
+      },
+      {
+        "term": "Lygiagretūs užklausos tarp užduočių grupių",
+        "meaning": "Kiekviena užduočių grupė apdoroja po vieną elementą. Tai riboja, kiek užduočių grupių vienu metu naudoja tą patį apdorotoją. Numatytasis dydis yra 1."
+      },
+      {
+        "term": "Didžiausias bandymų skaičius elementui",
+        "meaning": "Kiek kartų bandoma elementą, kurio apdorojimas nepavyksta, prieš grupei sustojant. Numatytasis skaičius yra 3, o didžiausias — 10."
+      }
+    ]
+  },
+  "input": {
+    "title": "Pasirinkite įvestį",
+    "text": [
+      "Pasirinkite failą skiltyje <strong>Įvesties failas</strong> arba palikite tuščią ir elementus pridėkite patys. Grupė naudoja jūsų pasirinktą versiją, net jei failas vėliau pakeičiamas."
+    ],
+    "terms": [
+      {
+        "term": "Failo formatas",
+        "meaning": "CSV, TSV, XLSX, SQLite, JSON ar JSON Lines. Nessie tai užpildo pagal failą; pakeiskite, jei atspėjo neteisingai."
+      },
+      {
+        "term": "Lapas, Lentelė ir Įrašo kelias",
+        "meaning": "Kur yra įrašai: <strong>Lapas</strong> darbo knygoje, <strong>Lentelė</strong> SQLite (privaloma) arba <strong>Įrašo kelias</strong> JSON. Įrašo kelią palikite tuščią, jei failas yra sąrašas viršutiniame lygyje."
+      },
+      {
+        "term": "Antraštės eilutė, Pirmoji eilutė ir Paskutinė eilutė",
+        "meaning": "Eilutė su laukų pavadinimais, paprastai 1, ir eilučių intervalas, kurį apdoroti. Pirmąją ir paskutinę eilutę palikite tuščias, kad būtų apdorota viskas."
+      },
+      {
+        "term": "Pagrindinis laukas",
+        "meaning": "Neprivaloma. Laukas, kuris identifikuoja kiekvieną įrašą, pavyzdžiui company_id."
+      },
+      {
+        "term": "Įvesties laukai",
+        "meaning": "Kuriuos laukus gauna kiekvienas elementas, po vieną eilutėje kaip <code>pavadinimas = šaltinio laukas arba stulpelio numeris</code>. Palikite tuščią, kad būtų įtraukti visi."
+      }
+    ]
+  },
+  "manual": {
+    "title": "Pridėti elementus patiems",
+    "steps": [
+      "Sukurkite užduočių grupę be įvesties failo.",
+      "Jos puslapyje, kol ji dar juodraštis, pasirinkite <strong>Pridėti elementą</strong>.",
+      "Parašykite <strong>Elemento instrukcijas</strong>. Nustatykite <strong>Įvesties tipą</strong> į Tekstas arba JSON ir užpildykite <strong>Įvesties duomenis</strong>, jei elementui jų reikia.",
+      "Jei elementas remiasi ankstesniais, pasirinkite juos skiltyje <strong>Pridėti būtiną sąlygą</strong>. Jų rezultatai perduodami šiam elementui.",
+      "Pasirinkite <strong>Pridėti elementą</strong>. Elementai vykdomi rodoma tvarka."
+    ]
+  },
+  "output": {
+    "title": "Pasirinkite, kur eina rezultatai",
+    "text": [
+      "Kiekvienas rezultatas išsaugomas užduočių grupėje. <strong>Išsaugoti rezultatus kaip</strong> nusprendžia, ar Nessie taip pat įrašo failą."
+    ],
+    "terms": [
+      {
+        "term": "Rezultatai šioje užduočių grupėje",
+        "meaning": "Failo nėra. Atidarykite kiekvieną elementą, kad perskaitytumėte jo rezultatą."
+      },
+      {
+        "term": "Failai Dokumentuose",
+        "meaning": "<strong>Tekstas</strong> arba <strong>JSON Lines</strong> failas, pasirinktame <strong>Išvesties aplanke</strong>."
+      },
+      {
+        "term": "Nauja Excel darbo knyga",
+        "meaning": "Nauja darbo knyga išvesties aplanke. Skiltyje <strong>Rezultatų stulpeliai</strong> įrašykite po vieną stulpelį eilutėje kaip <code>stulpelio pavadinimas = rezultato laukas</code>; modelis turi grąžinti tuos laukus."
+      },
+      {
+        "term": "Išlaikyti originalius stulpelius",
+        "meaning": "Nukopijuoja kiekvieną Excel įvesties eilutę į naują darbo knygą ir prideda stulpelį Tyrimo būsena bei jūsų rezultatų stulpelius. Reikia lapo ir antraštės eilutės. Kiti lapai, formatavimas ir formulės nekopijuojami, o jūsų failas nekeičiamas."
+      }
+    ]
+  },
+  "receiver": {
+    "title": "Perduoti rezultatus agentui",
+    "steps": [
+      "Skiltyje <strong>Gavėjas (neprivaloma)</strong> pasirinkite <strong>Gavėjo agentą</strong>.",
+      "Pasirinkite <strong>Gavėjo pokalbį</strong>, kuriame jis turėtų tęsti darbą.",
+      "Parašykite <strong>Gavėjo instrukcijas</strong>. Kai grupė baigiasi, agentas gauna rezultatus kartu su jomis."
+    ],
+    "after": [
+      "Grupės puslapyje pristatymas rodomas kaip <strong>Neišsiųsta</strong>, <strong>Laukiama</strong>, <strong>Pristatyta</strong> arba <strong>Užblokuota</strong>. Jei jis užblokuotas, patikrinkite pokalbį ir pasirinkite <strong>Bandyti pristatyti iš naujo</strong>. Baigti elementai nevykdomi iš naujo. Vien tai, kad agentas yra pokalbyje, nereiškia, kad jis gali ten bendrinti duomenis, kurių kiti nemato."
+    ]
+  },
+  "run": {
+    "title": "Pradėti, pristabdyti ir atšaukti",
+    "steps": [
+      "Pasirinkite <strong>Pradėti apdorojimą</strong>. Pirma importuojamas failas, tada elementai vykdomi vienas po kito.",
+      "Sekite baigtų elementų skaičių. <strong>Atidaryti dabartinį elementą</strong> rodo šiuo metu vykdomą elementą, o <strong>Atnaujinti</strong> nuskaito naujausią būseną.",
+      "Norėdami sustabdyti laikinai, pasirinkite <strong>Pristabdyti užduočių grupę</strong>. Dabartinis elementas sustoja, tada grupė laukia. <strong>Tęsti užduočių grupę</strong> tęsia darbą ir išlaiko baigtus rezultatus.",
+      "Norėdami sustabdyti visam laikui, pasirinkite <strong>Atšaukti užduočių grupę</strong>. Atšaukta grupė negali būti tęsiama."
+    ],
+    "after": [
+      "Baigus <strong>Atidaryti išsaugotą rezultatą</strong> atidaro failą, o <strong>Atidaryti įvesties failą</strong> ir <strong>Atidaryti gavėjo pokalbį</strong> nuveda prie kitų dviejų galų."
+    ]
+  },
+  "items": {
+    "title": "Bandyti iš naujo arba praleisti elementą",
+    "steps": [
+      "Atidarykite elementą lentelėje <strong>Elementai</strong>. Ten rodoma būsena, priežastis, bandymų skaičius, įvestis ir bet koks rezultatas.",
+      "Jei elementas nepavyko arba laukia būtinos sąlygos, pasirinkite <strong>Bandyti elementą iš naujo</strong> arba <strong>Praleisti elementą</strong>. Bandyti iš naujo ar praleisti galima tik kitą nebaigtą elementą.",
+      "Praleidus elementą, grupė pristabdoma. Pasirinkite <strong>Tęsti užduočių grupę</strong>."
+    ],
+    "after": [
+      "Galite keisti nebaigto elemento instrukcijas, įvestį ir būtinas sąlygas. Elementas, kurio būtina sąlyga buvo praleista, lieka užblokuotas, kol pakeisite jo būtinas sąlygas."
+    ]
+  },
+  "attention": {
+    "title": "Kai grupei reikia dėmesio",
+    "text": [
+      "Grupės puslapyje rodoma priežastis. Ją ištaisykite, tada tęskite grupę arba bandykite elementą iš naujo."
+    ],
+    "terms": [
+      {
+        "term": "Apdorotojas",
+        "meaning": "Jis neprisijungęs, pristabdytas arba neturi laisvų vietų; pasikeitė jo ryšys ar leidimas; arba jis negalėjo užbaigti elemento. Paleiskite ar tęskite kompiuterį, iš naujo prijunkite modelį ar prenumeratą arba vėl pasirinkite apdorotoją. Vietinis apdorotojas, neprisijungęs ilgiau nei 30 minučių, sukelia pranešimą."
+      },
+      {
+        "term": "Įrenginys negali patvirtinti, kad generavimas sustojo",
+        "meaning": "Prieš bet ką kita tame kompiuteryje, panaikinkite užimtą vietą."
+      },
+      {
+        "term": "Šis elementas netelpa į pasirinkto modelio kontekstą",
+        "meaning": "Pasirinkite mažiau laukų arba modelį su didesniu kontekstu. Nessie įvesties nesutrumpina."
+      },
+      {
+        "term": "Modelis kartojo tuos pačius žingsnius arba paprašė įrankio, kurio negali naudoti",
+        "meaning": "Peržiūrėkite instrukcijas ir tyrimo nustatymą, tada bandykite elementą iš naujo arba jį praleiskite."
+      },
+      {
+        "term": "Paskutinės užklausos rezultatas prarastas",
+        "meaning": "Modelis gali jau būti atlikęs darbą. Bandykite iš naujo tik tada, jei elemento vykdymas dar kartą yra saugus."
+      },
+      {
+        "term": "Šis elementas pasiekė bandymų ribą",
+        "meaning": "Perskaitykite elementą, tada bandykite jį iš naujo arba praleiskite."
+      },
+      {
+        "term": "Ollama paieška",
+        "meaning": "Nustatykite ją kompiuteryje arba pakeiskite atmestą prisijungimo duomenų rinkinį. Jei kvota išnaudota, palaukite, kol ji atsinaujins. Jei atsakymas per didelis, užduokite siauresnį klausimą."
+      },
+      {
+        "term": "Rezultatas neatitinka Excel darbo knygos",
+        "meaning": "Rezultatas nėra tinkamas JSON, trūksta susieto lauko arba reikšmė per ilga Excel langelyje. Pakeiskite instrukcijas ar susiejimą arba išsaugokite kaip JSON Lines, tada bandykite iš naujo."
+      },
+      {
+        "term": "Įvestis arba išvestis nepasiekiama arba pakeista",
+        "meaning": "Atkurkite savo prieigą arba failą. Jei pats failas pasikeitė, sukurkite naują grupę iš versijos, kurios norite. Jei išvesties aplanko nebėra, pasirinkite kitą."
+      },
+      {
+        "term": "Gavėjo nepavyko pasiekti",
+        "meaning": "Rezultatai išsaugoti. Patikrinkite agento pokalbį ir jo leidimą juos skaityti, tada bandykite pristatyti iš naujo."
+      },
+      {
+        "term": "Jūsų prieigai reikia naujo leidimo",
+        "meaning": "Atkurkite savo prieigą prie organizacijos ir įvesties, tada bandykite dar kartą."
+      },
+      {
+        "term": "Paprašykite administratoriaus peržiūrėti šią grupę",
+        "meaning": "Įrašo ar leidimo nepavyko patikrinti. Ją turi peržiūrėti organizacijos administratorius."
+      }
+    ]
+  },
+  "words": {
+    "title": "Ką reiškia žodžiai",
+    "terms": [
+      {
+        "term": "Grupės būsena",
+        "meaning": "<strong>Juodraštis</strong>, <strong>Importuojama</strong>, <strong>Paruoštas</strong>, <strong>Apdorojama</strong>, <strong>Laukia</strong> (dėl talpos ar kompiuterio), <strong>Pristabdyta</strong>, <strong>Reikia dėmesio</strong>, <strong>Baigta</strong> arba <strong>Atšaukta</strong>."
+      },
+      {
+        "term": "Elemento būsena",
+        "meaning": "<strong>Laukiama</strong>, <strong>Apdorojama</strong>, <strong>Baigta</strong>, <strong>Nepavyko</strong>, <strong>Praleista</strong> arba <strong>Laukia būtinos sąlygos</strong>."
+      }
+    ]
+  },
+  "good": {
+    "title": "Verta žinoti",
+    "items": [
+      "Laikini laukimai, kol kompiuteris ar laisva vieta, bandymų neeikvoja.",
+      "Išlaidų tikslai niekada nesustabdo kito elemento ir nekeičia modelio. Naudojimas vis tiek įrašomas, o tiekėjas be likusių kreditų negali atsakyti.",
+      "Nustatytai, skirtingų žingsnių serijai naudokite <workflows>darbo eigą</workflows>."
+    ]
+  }
+}

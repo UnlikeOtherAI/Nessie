@@ -1,0 +1,143 @@
+{
+  "purpose": {
+    "title": "What it is for",
+    "text": [
+      "Agents write their answers with AI models. You never pick one of your organisation’s models by name: you pick a level, and the level decides the model and how hard it thinks. This page covers what each level runs on, where requests are processed, who may choose each level and what else you can use."
+    ]
+  },
+  "where": {
+    "title": "Where to find it",
+    "items": [
+      "<strong>Admin</strong> → <strong>AI models</strong>. Everyone can open it. Organisation owners and admins change the settings there, a team’s own owners and admins change the team’s part, and everyone else reads what applies and whom to ask.",
+      "The page has two tabs: <strong>Models</strong> for levels and places, and <strong>Voice and audio</strong> for dictation on the device you are using.",
+      "To choose a level for one agent, open the agent and go to <strong>Model</strong>. See <agentModel>Choose its model</agentModel>."
+    ]
+  },
+  "levels": {
+    "title": "Model levels",
+    "text": [
+      "Under <strong>Levels people choose from</strong>, each row is one level. It says what the level is for, how many replies or longer tasks a number of credits buys on it, and the model it runs on for the team you are working in."
+    ],
+    "terms": [
+      { "term": "Low", "meaning": "Quick, routine work at the lowest cost." },
+      { "term": "Medium", "meaning": "A good balance of cost and quality for most work." },
+      { "term": "High", "meaning": "Stronger reasoning for harder questions, at a higher cost." },
+      { "term": "Extra high", "meaning": "Complex work that needs careful thought across many steps." },
+      { "term": "Max", "meaning": "The hardest problems. Slower and more expensive." },
+      { "term": "Ultra", "meaning": "The most capable model at its highest effort. The slowest and most expensive." }
+    ],
+    "after": [
+      "The people who run Nessie choose the model behind each level and how much it thinks. When they change it, agents use the new model from their next run.",
+      "One agent can be set to think more or less than its level does. See <thinking>Thinking</thinking>.",
+      "A level that shows <strong>Not offered here.</strong> cannot be picked: no model is set up for it where your team’s models run, or an admin has switched it off."
+    ]
+  },
+  "prices": {
+    "title": "What a level costs",
+    "text": [
+      "Work on your organisation’s models is paid for with credits. A higher level costs more for the same work.",
+      "Compare levels by the estimate on each row: how many replies or longer tasks a set number of credits buys. It is worked out from current model prices, so it is a guide and not a quote. A level with no published price shows no estimate.",
+      "The page does not list prices for each model. To buy credits, check the balance or see what was charged, open <strong>Admin</strong> → <strong>Credits and billing</strong>; see <billing>Credits and billing</billing>."
+    ],
+    "after": [
+      "Running in one region adds to the price, as the next section explains. An AI plan of your own, or a model on your own computer, does not use your organisation’s credits."
+    ]
+  },
+  "residency": {
+    "title": "Where models run",
+    "text": [
+      "Organisation owners and admins choose where requests to AI models are processed. It does not change where Nessie stores your documents or conversations."
+    ],
+    "steps": [
+      "Open <strong>Admin</strong> → <strong>AI models</strong>.",
+      "Under <strong>Where models run</strong>, pick <strong>Anywhere</strong>, <strong>United States only</strong> or <strong>European Union only</strong>. Each card shows its price and the models it runs.",
+      "Read the dialog, which lists what changes, then confirm with the button that names the place."
+    ],
+    "items": [
+      "<strong>Anywhere</strong>: each provider processes a request in whichever of its regions it chooses, at <strong>Standard price</strong>. It applies until someone chooses otherwise. It does not include China: Nessie offers no models from Chinese providers.",
+      "<strong>United States only</strong> or <strong>European Union only</strong>: every request is processed there. A team that runs in one region costs 10% more than Anywhere. The model providers charge this and it goes to them, not to Nessie.",
+      "<strong>Not available</strong>: no models are set up for that place on your Nessie, so it cannot be picked. Ask the people who run it."
+    ],
+    "after": [
+      "Each agent changes on its next run. Runs already in progress finish where they started. A level can run on a different model in one place than in another, because a model is offered only where its provider can process it."
+    ]
+  },
+  "require": {
+    "title": "Require it for every team",
+    "text": [
+      "The organisation’s place is only a default unless you require it."
+    ],
+    "steps": [
+      "Switch on <strong>Require these settings for every team</strong>. The dialog says how many teams will move.",
+      "Confirm. Every team now runs in the organisation’s place with the organisation’s level settings, and no team can change them."
+    ],
+    "after": [
+      "With the switch off, a team can run somewhere else and can make levels stricter. To choose for one team, switch to that team and, under <strong>Where models run for</strong> and the team’s name, pick <strong>Follow the organisation</strong> or one of the three places. Organisation owners and admins and the team’s own owners and admins can do this. Turning the switch off again gives each team back what it had chosen before."
+    ]
+  },
+  "access": {
+    "title": "Who can choose a level",
+    "text": [
+      "Each level is open to <strong>Everyone</strong>, to <strong>Admins only</strong>, or to <strong>No one</strong>. This decides who can choose the level for an agent, not who can talk to the agent."
+    ],
+    "steps": [
+      "Open <strong>Admin</strong> → <strong>AI models</strong> and go to <strong>Levels people choose from</strong>.",
+      "At the end of a level’s row, choose who can use it. The <strong>Organisation</strong> column covers every team. The column with your team’s name covers only that team.",
+      "If agents already use a level you set to <strong>No one</strong>, read the dialog, which says how many and which level they will run on, then confirm."
+    ],
+    "after": [
+      "A team can make a level stricter than the organisation, never looser. At least one level must stay available. Admins here are the organisation’s owners and admins and the team’s own owners and admins.",
+      "An agent on a level that becomes <strong>Admins only</strong> keeps it. An agent on a level that becomes <strong>No one</strong> runs on the nearest level below that is still offered, or the lowest one above, and returns to its saved level if it is offered again."
+    ]
+  },
+  "ownComputers": {
+    "title": "AI on people’s own computers",
+    "text": [
+      "People can run agents on a model hosted on their own computer, or on Codex or Claude Code installed there. Organisation owners and admins decide whether this is allowed, on <strong>Admin</strong> → <strong>AI models</strong> under <strong>AI on people’s own computers</strong>.",
+      "Allowing it does not choose a computer or a model for anyone. See <localModels>AI models on your own computers</localModels> for how to switch it on, lock it for every team and connect a computer."
+    ]
+  },
+  "personalPlan": {
+    "title": "Use your own AI plan",
+    "steps": [
+      "Open <strong>Your settings</strong> → <strong>Connected accounts</strong> → <strong>AI inference provider</strong>.",
+      "Under <strong>Personal model subscriptions</strong>, press the <strong>Link</strong> button for your provider, paste the key into <strong>Subscription key</strong> and press <strong>Link subscription</strong>.",
+      "Open the agent, go to <strong>Model</strong> and, under <strong>More options</strong>, run it on your own model."
+    ],
+    "after": [
+      "Your connection stays private. Other people may use an agent you assigned it to, or replace that agent’s model, but they cannot manage or reuse your connection. If you disconnect a subscription, agents set to run on it stop until you reconnect it or choose another model.",
+      "A ChatGPT plan connects through Nessie Computer instead; see <chatgpt>Connect a ChatGPT plan</chatgpt>."
+    ]
+  },
+  "audio": {
+    "title": "Dictate with a model on your device",
+    "text": [
+      "On the <strong>Voice and audio</strong> tab, <strong>Local English dictation</strong> turns speech into text on your own device, free of usage charges. These settings belong to that device and do not change your team’s models."
+    ],
+    "steps": [
+      "Open Nessie’s app on the device, then <strong>Admin</strong> → <strong>AI models</strong> → <strong>Voice and audio</strong>.",
+      "Press <strong>Download free model</strong>. The download is 663 MB and needs at least 2 GB of free space.",
+      "When the page says English dictation is ready, press the microphone in a conversation, speak, and check the text before sending."
+    ],
+    "after": [
+      "Local dictation needs a 64-bit device with at least 8 GB of memory. A browser cannot download the model. There is more about the desktop and phone apps in <dictation>Local English dictation</dictation>."
+    ]
+  },
+  "words": {
+    "title": "What the words mean",
+    "terms": [
+      { "term": "Level", "meaning": "What you pick for an agent instead of a model. There are up to six, from Low to Ultra." },
+      { "term": "Runs on", "meaning": "The model that answers for a level in your team." },
+      { "term": "Follow the organisation", "meaning": "The team uses the organisation’s place and changes when it does." },
+      { "term": "Required by the organisation", "meaning": "An organisation owner or admin has set the place for every team." },
+      { "term": "A person’s own model", "meaning": "A model on someone’s computer, or an AI plan they pay for. The organisation neither chooses it nor pays for it." }
+    ]
+  },
+  "good": {
+    "title": "Good to know",
+    "items": [
+      "Where models run covers the models your organisation pays for. It does not stop a model on a person’s own computer.",
+      "To change the settings of another team, switch to that team first."
+    ]
+  }
+}

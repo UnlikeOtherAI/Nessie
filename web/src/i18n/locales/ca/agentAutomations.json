@@ -6,12 +6,11 @@
       "<strong>Demana-ho a la conversa.</strong> Digues a un agent què ha de fer i quan —«cada dilluns a les 8:00, resumeix les incidències de la setmana passada»— i ell mateix en desarà la programació.",
       "Pàgina d’un agent → <strong>Disparadors</strong>: el que desperta aquest agent. Un propietari o administrador de l’organització en veu els disparadors d’equip i els seus privats; qualsevol altra persona veu els disparadors que ha configurat en les seves pròpies converses amb l’agent. Les programacions d’una sola vegada que ja s’han executat apareixen a <strong>Fet</strong>. <strong>Demana … una programació nova</strong> obre la conversa amb l’agent, que pot configurar una programació ell mateix. Un propietari o administrador de l’organització també té <strong>Afegeix un disparador tu mateix</strong>, que obre el formulari per a qualsevol tipus de disparador.",
       "<strong>Admin</strong> → <strong>Automatitzacions</strong> → <strong>Programacions i disparadors</strong> — els disparadors als quals tens accés, amb filtres per agent, projecte, tipus i estat.",
-      "Al telèfon o a la tauleta, obriu Fluxos de treball i toqueu Importa. Trieu un fitxer .workflow.json, comproveu-ne el nom i torneu a tocar Importa. El flux de treball s’obre com a esborrany.",
-      "Al telèfon o a la tauleta, obre un flux de treball a l’editor. Arrossega un pas per moure’l. Per connectar dos passos, toca la sortida del primer i tria el següent a la llista.",
+      "<workflows>Fluxos de treball</workflows> i <batchJobs>tasques per lots</batchJobs> tenen les seves pròpies pestanyes al costat dels disparadors dins <strong>Automatitzacions</strong>.",
       "Una conversa amb el teu <strong>Assistent personal</strong> que no sigui la principal → <strong>Disparadors</strong>: els disparadors que has configurat que hi publiquen. Només els veus tu.",
       "Quan només hi sou tu i un agent, obre qualsevol conversa que no sigui la seva conversa principal i tria <strong>Disparadors</strong> per veure els disparadors que hi publiquen. Tota la resta que hi publica apareix a <strong>També publica aquí</strong>.",
       "En un canal, obre <strong>Detalls</strong> → <strong>Automatitzacions</strong> per veure què està configurat per a aquest canal.",
-      "La configuració de columnes d'un tauler de projecte, una carpeta de documents i la configuració de correu d'una bústia ofereixen els disparadors que hi pertoquen: canvi de tasca, canvi de document i correu rebut."
+      "Una carpeta de documents i la configuració de correu d’una bústia ofereixen els disparadors que hi pertanyen: canvi de document i correu rebut. Un tauler de projecte ofereix <strong>Configura amb el Gestor de projectes</strong> per a la <tickets>feina amb tiquets</tickets>."
     ]
   },
   "before": {
@@ -27,7 +26,7 @@
       "<strong>Programació</strong> — una vegada a una hora fixada, o en un horari repetitiu com <strong>Dies laborables 9:00</strong>, amb la zona horària que triïs.",
       "<strong>Interval</strong> — cada tants minuts, a partir d'una primera execució que triïs, opcionalment fins a una hora de <strong>Atura després de</strong>.",
       "<strong>Esdeveniment</strong> — quan passa alguna cosa a Nessie, com ara un canvi d'estat d'una tasca, la finalització d'un flux de treball, un comentari nou a la pàgina de Facebook o al compte d'Instagram de l'equip, o quan els destinataris obren un butlletí.",
-      "<strong>Webhook</strong> — quan un altre servei crida Nessie amb la clau pròpia d'aquest disparador. Trieu l’entrada no fiable per classificar dades sense iniciar l’agent. Les entrades sospitoses queden pendents de revisió. Podeu desar la categoria i la referència a DeepCRM i activar les vostres automatitzacions.",
+      "<strong>Webhook</strong>: quan un altre servei crida Nessie amb la clau pròpia d’aquest disparador. Per a dades de persones o serveis que no són de confiança, consulta <untrusted>Ordena l’entrada no fiable</untrusted>.",
       "<strong>Canvi de tiquet</strong> — quan una persona assigna un tiquet a l’agent o el mou a una columna d’inici de feina. Cada tiquet té el seu propi fil de feina. La targeta <strong>Feina iniciada</strong> i les novetats van a una conversa del projecte: la del propietari, si l’agent és privat, o la de la persona que va iniciar la feina, si és compartit.",
       "<strong>Canvi de document</strong> — després que una persona desi un document del projecte que l'agent vigila. Revisa el canvi en un fil.",
       "<strong>Correu rebut</strong> — quan arriba correu a una bústia: <strong>Revisa el correu</strong>, <strong>Prepara una resposta</strong> o <strong>Respon automàticament</strong>.",
@@ -126,9 +125,9 @@
   "subscriptions": {
     "title": "Rep les actualitzacions d’un agent per correu electrònic",
     "steps": [
-      "A la pàgina d’un agent compartit, obre <strong>Accés</strong> i activa <strong>Envia’m per correu el que envia</strong>. L’opció està disponible per als agents autoritzats a enviar correus als subscriptors.",
+      "A la pàgina d’un agent compartit, obre <strong>Avançat</strong> → <strong>Accés</strong> i activa <strong>Envia’m el que enviï</strong>. L’interruptor està disponible per als agents que poden enviar correus als subscriptors.",
       "Quan l’agent envia una actualització als subscriptors, prové de la seva pròpia adreça electrònica. Si l’actualització conté material que no poden llegir tots els subscriptors, l’agent demana una revisió a la conversa abans d’enviar-la.",
-      "Torna a <strong>Accés</strong> i desactiva l’opció per deixar de rebre les teves actualitzacions. Cada company gestiona la seva pròpia subscripció."
+      "Torna a <strong>Avançat</strong> → <strong>Accés</strong> i desactiva l’interruptor per deixar de rebre les actualitzacions. Cada company gestiona la seva pròpia subscripció."
     ]
   },
   "words": {
@@ -149,13 +148,12 @@
       "Els disparadors del teu Assistent personal són només teus. Publiquen a la teva conversa amb ell, tret que li demanis que programi una feina o un missatge per a un canal del qual formes part.",
       "La pàgina d’un disparador enllaça a <strong>Destinació</strong> la conversa on publica, tret que sigui la conversa principal de l’agent o una que no puguis obrir. Si aquesta conversa apareix a <strong>En curs</strong>, fes servir <strong>Mou les actualitzacions a una conversa nova</strong> al seu menú; per moure una sola rutina, o un recordatori únic, digues-ho a l’agent. Consulta <conversations>treballar amb un agent</conversations>.",
       "A part del teu Assistent personal, els agents integrats no admeten disparadors des del formulari. Tot i així, pots demanar a un agent integrat en una conversa que programi feina: per exemple, demana al Dissenyador de quadres de comandament que actualitzi un quadre de comandament amb una programació. Per a un webhook, un esdeveniment o un altre tipus de disparador, fes servir el teu Assistent personal o un dels teus propis agents.",
-      "Els fluxos de treball i les tasques per lots viuen al costat dels disparadors a <strong>Admin</strong> → <strong>Automatitzacions</strong>. Executeu el flux de treball a l’editor per actualitzar les mostres de resultats dels passos de l’equip seleccionat. Obriu el treball per lots a l’equip on el vau crear. El catàleg de fluxos de treball compta les instal·lacions que podeu veure a l’equip seleccionat.",
+      "Obre una tasca per lots a l’equip on la vas crear. La llista de fluxos de treball només compta les instal·lacions que pots veure a l’equip seleccionat.",
       "Quan el flux de treball arriba a un pas bloquejat, s’espera. Un administrador pot obrir l’execució i desbloquejar o ometre el pas. Si es cancel·la l’execució, els passos pendents no començaran.",
       "Si un esdeveniment inicia un flux de treball amb un pas d’agent que ha d’executar una persona, l’execució falla. Obriu-la per veure’n el motiu. Inicieu una execució nova manualment amb els vostres permisos.",
       "Per a les converses, les aprovacions i per aturar una execució, consulta <conversations>treballar amb un agent</conversations>."
     ]
   },
-  "repository": "Tria primer un canal de projecte. Si s’esgota el temps de configuració, espera 90 segons i demana al director tècnic que torni a connectar el repositori abans de reparar la connexió o canviar el secret. A Activadors, tria GitHub o Forgejo i inicia les aplicacions locals al teu Nessie Computer. Quan respongui el CTO, respon personalment al missatge inicial amb el repositori, la sol·licitud de fusió i el tiquet. Per a Forgejo, desa un testimoni d’aplicació localment amb fj auth add-token. Fes servir un Nessie Computer amb l’aplicació de repositoris i permisos per gestionar webhooks. Obre l’activador i reprèn-lo després de la prova signada. La prova no inicia cap feina. Demana al CTO que repari la connexió o canviï la clau secreta. Un cop activat, Nessie comprova el repositori i envia les novetats de les revisions i les proves a la sessió original de T3 Code. Les comprovacions periòdiques recuperen les novetats perdudes. Consulta els resultats a l’historial de l’activador. L’activador rep esdeveniments de totes les sol·licituds de fusió del repositori. La sol·licitud triada només serveix per verificar la connexió. Quan esborris l’activador, elimina per separat el webhook indicat del repositori.",
   "sentry": {
     "title": "Converteix les incidències de Sentry en tiquets d'error",
     "steps": [
@@ -164,7 +162,7 @@
       "Tria el <strong>Projecte de Nessie</strong>, el <strong>Tauler</strong> i el <strong>Tipus de tasca</strong> Error. A <strong>Encamina els projectes de Sentry a èpiques</strong>, escriu l'identificador de cada projecte de Sentry i tria'n l'èpica.",
       "Deixa <strong>Incidències noves i regressions</strong> per limitar el trànsit. <strong>Cada esdeveniment d'error</strong> requereix Sentry Business o Enterprise i una subscripció a webhooks d'errors.",
       "A Sentry, crea una integració interna. Enganxa el seu secret de client a <strong>Secret de client de Sentry</strong> i després prem <strong>Crea el disparador</strong>. Copia l'<strong>URL del webhook</strong> resultant a Sentry i subscriu-te als webhooks d'incidències.",
-      "A <strong>Aplicacions</strong> de Nessie, connecta un testimoni d'integració de Sentry de només lectura compartit amb el projecte i concedeix a l'agent les eines de lectura revisades. A la pestanya <strong>Accés</strong> de l'agent, activa <strong>Llegeix la tasca</strong> i <strong>Actualitza la tasca</strong>. Fes servir un canal del projecte de destinació i digues a l'agent que conservi la descripció existent quan hi afegeixi les conclusions."
+      "A les <strong>Apps</strong> de Nessie, connecta un token d’integració de Sentry només de lectura compartit amb el projecte i concedeix a l’agent les eines de lectura revisades. Sota <strong>Avançat</strong> → <strong>Accés</strong> de l’agent, activa <strong>Llegeix el tiquet</strong> i <strong>Actualitza el tiquet</strong>. Fes servir un canal del projecte de destinació i digues a l’agent que conservi la descripció existent quan afegeixi les troballes."
     ],
     "limits": "Cada incidència de Sentry obté un sol tiquet i una anàlisi inicial. Els esdeveniments repetits actualitzen el seu registre sense una altra execució del model; les regressions permeten un seguiment per incidència i dia UTC. Els canvis humans al tiquet es mantenen. Moltes incidències diferents poden generar moltes anàlisis, així que, si cal, fes servir els controls de despesa de l'agent i de l'equip.",
     "recovery": "Si un tiquet no apareix, revisa l'historial de lliuraments del disparador. Restaura l'accés o repara'n la destinació i el lliurament desat es podrà tornar a intentar. Prova-ho des de Sentry; Executa ara no està disponible. Per canviar el secret, enganxa'n el substitut i prem Desa el secret de client. El secret desat mai no es mostra de nou."
@@ -189,5 +187,162 @@
   "failurePause": {
     "title": "Pausa després d’errors",
     "text": "Un activador programat s’atura després de tres errors consecutius. Consulteu l’error a Activadors i repreneu-lo després de corregir-lo."
+  },
+  "events": {
+    "title": "Tria l’esdeveniment",
+    "text": [
+      "Un disparador d’esdeveniment desperta un agent quan passa alguna cosa. Al formulari del teu agent o d’un agent compartit, tria’l sota <strong>Què passa</strong>. El teu Assistent personal i els <workflows>fluxos de treball</workflows> tenen formularis més curts."
+    ],
+    "terms": [
+      {
+        "term": "Correu rebut",
+        "meaning": "El correu arriba a una bústia. Apareix quan hi ha una bústia que pots fer servir."
+      },
+      {
+        "term": "Algú comenta una publicació",
+        "meaning": "Cada nou comentari públic en una pàgina de Facebook o compte d’Instagram, dins del fil propi d’aquella publicació. Connecta el compte sota <strong>Clients</strong> → <strong>Canals</strong>, tria’l sota <strong>Canal</strong> i després escull <strong>Suggereix respostes per aprovar</strong> o <strong>Respon automàticament</strong>."
+      },
+      {
+        "term": "Destinataris obren, cliquen o es donen de baixa d’un butlletí",
+        "meaning": "El que han fet els destinataris des de la darrera vegada que l’agent en va ser informat, amb un fil per a cada campanya. Els butlletins que segueix es trien a <strong>Clients</strong> → <strong>Butlletí</strong>."
+      },
+      {
+        "term": "Nova incidència de GitHub",
+        "meaning": "Tria el <strong>Projecte</strong> i la <strong>Font de GitHub</strong> i escriu les <strong>Instruccions</strong>. El repositori s’ha de connectar sota <strong>Fonts connectades</strong> a la configuració del tauler amb <strong>Lectura i escriptura</strong>, i l’agent ha d’estar ja en un canal públic d’aquest projecte. Les incidències existents s’ometen. Les etiquetes, els comentaris i el tancament s’escriuen de nou a GitHub; la prioritat es queda a Nessie."
+      },
+      {
+        "term": "Triatge tècnic per a Atenció al client",
+        "meaning": "L’agent avalua les incidències que Atenció al client enllaça a un tiquet, mentre Atenció al client respon el client. Tria el <strong>Canal</strong>, el <strong>Projecte</strong> i el <strong>Tauler</strong>."
+      },
+      {
+        "term": "Un altre esdeveniment (avançat)",
+        "meaning": "Escriu les <strong>Instruccions</strong>, després obre <strong>Avançat</strong> i llista els <strong>Noms d’esdeveniments</strong>, un per línia. El <strong>Filtre d’esdeveniments en JSON</strong> és opcional."
+      }
+    ],
+    "after": [
+      "Aquests esdeveniments són sempre de tot l’equip i no tenen <strong>Executa ara</strong>."
+    ]
+  },
+  "documentChange": {
+    "title": "Desperta un agent quan canvia un document",
+    "steps": [
+      "A <documents>Documents</documents>, obre el menú d’una carpeta, d’un document o d’un fitxer i tria <strong>Avisa un agent quan això canviï…</strong>. També pots obrir la pàgina de l’agent → <strong>Disparadors</strong> → <strong>Afegeix un disparador tu mateix</strong> → <strong>Canvi de document</strong>.",
+      "Tria el canal públic del projecte i l’<strong>Espai</strong>. Redueix-ho amb <strong>Carpeta</strong>, <strong>Pàgines</strong> (fins a 50) o <strong>Etiquetes</strong>.",
+      "Sota <strong>Despertar l’agent en</strong>, tria <strong>Documents</strong>, <strong>Fitxers</strong> o tots dos.",
+      "Sota <strong>Despertar-lo en</strong>, tria <strong>Cada desat</strong> o <strong>Una publicació</strong>. Activa <strong>Despertar també en els desats d’un altre agent</strong> si també els vols.",
+      "Defineix la <strong>Finestra de calma (segons)</strong>. És 180 si no la canvies, de 10 a 3600. Tots els desats dins d’aquesta finestra desperten l’agent una sola vegada.",
+      "Escriu les <strong>Instruccions</strong> i crea el disparador."
+    ],
+    "items": [
+      "L’entrada del menú apareix en un espai que tothom del canal pot llegir, per a les persones que poden crear disparadors.",
+      "Els fulls de càlcul mai no el despertren, ni tampoc els desats del mateix agent.",
+      "L’agent revisa cada document en un fil propi. El document mostra que s’ha enviat a revisió i, més tard, que s’ha revisat.",
+      "Si l’agent perd l’accés, o si l’espai es fa més estret que el canal, el disparador s’atura. Arregla l’accés i tria <strong>Reprèn</strong>. No té <strong>Executa ara</strong>."
+    ]
+  },
+  "ticketWork": {
+    "title": "Comença la feina des d’un tiquet",
+    "steps": [
+      "Al tauler, tria <strong>Configura</strong> → <strong>Configuració del tauler…</strong> → <strong>General</strong> → <strong>Configura amb el Gestor de projectes</strong>. Per omplir tu el formulari, obre la pàgina de l’agent → <strong>Disparadors</strong> → <strong>Afegeix un disparador tu mateix</strong> → <strong>Canvi de tiquet</strong>.",
+      "Tria el <strong>Tauler</strong> i, si vols, els <strong>Tipus de tiquet</strong>.",
+      "Activa <strong>Comença quan un tiquet s’assigni a aquest agent</strong>, marca columnes sota <strong>Comença la feina quan un tiquet entri a</strong>, o totes dues coses.",
+      "Sota <strong>La feina acaba quan un tiquet entra a</strong>, tria les columnes que acaben la feina.",
+      "Escriu les <strong>Instruccions del flux de treball</strong> i crea el disparador."
+    ],
+    "items": [
+      "Només una persona que pot editar el tauler comença la feina movent un tiquet. Un moviment fet per un agent, un token d’API o un tauler connectat no la comença.",
+      "<strong>Assigna el tiquet a l’agent quan comenci la feina</strong> reclama un tiquet que ningú no té.",
+      "Per iniciar-ho només a mà, tria <strong>Només quan jo confirmi Executa ara</strong>. Després obre el tiquet, prem <strong>Executa ara</strong> al costat de la regla i confirma amb <strong>Inicia aquest tiquet</strong>.",
+      "Per a un agent privat tries un <strong>Projecte de treball</strong>, i la feina només comença quan una persona assigna l’agent a un tiquet.",
+      "Una columna que fa servir una regla mostra una insígnia <strong>Flux de treball d’agent</strong>. Consulta <boards>com configurar un flux de treball amb el Gestor de projectes</boards>.",
+      "L’agent necessita eines de tiquets per treballar-hi, i estan desactivades fins que se li concedeixin. Obre <strong>Avançat</strong> → <strong>Accés</strong> de l’agent i comprova que <strong>Llegeix el tiquet</strong>, <strong>Comenta la tasca</strong> i <strong>Mou la tasca</strong> estiguin activats."
+    ]
+  },
+  "ticketMachine": {
+    "title": "Dona a la feina de tiquets un ordinador",
+    "text": [
+      "La feina de tiquets que necessita codi o un terminal s’executa en un <computers>Nessie Computer</computers>. L’agent s’ha d’afegir a un ordinador privat."
+    ],
+    "steps": [
+      "Obre <strong>Admin</strong> → <strong>Ordinadors</strong> i obre l’ordinador.",
+      "A la seva pestanya <strong>Agents</strong>, afegeix l’agent."
+    ],
+    "after": [
+      "En treure l’agent s’aturen les ordres següents i es tanquen les seves sessions de tiquets en aquest ordinador. Si l’ordinador és fora de línia, es tanquen quan es torni a connectar. No hi ha cap límit d’hores ni de despesa que aturi la feina."
+    ]
+  },
+  "workflowStart": {
+    "title": "Inicia un flux de treball des d’un disparador",
+    "steps": [
+      "Obre el <workflows>flux de treball</workflows> i després la seva instal·lació.",
+      "Sota <strong>Disparadors</strong>, tria <strong>Afegeix un disparador</strong>. També pots crear un disparador nou en un altre lloc i posar <strong>Tipus d’objectiu</strong> a <strong>Flux de treball</strong>.",
+      "Tria <strong>Programació</strong>, <strong>Interval</strong>, <strong>Webhook</strong>, <strong>Esdeveniment</strong> o <strong>Manual</strong> i omple’l."
+    ],
+    "after": [
+      "Un disparador de flux de treball és de tot l’equip. Un flux iniciat automàticament no pot executar un pas de l’agent que necessiti una persona: inicia aquest flux tu mateix."
+    ]
+  },
+  "untrusted": {
+    "title": "Ordena l’entrada no fiable",
+    "text": [
+      "Fes-ho servir per a un webhook que rep text d’estranys, com un formulari públic. Jev revisa i ordena cada entrega sense iniciar l’agent, obrir enllaços ni llegir els teus fitxers."
+    ],
+    "steps": [
+      "Obre la pàgina de l’agent → <strong>Disparadors</strong> → <strong>Afegeix un disparador tu mateix</strong> i tria <strong>Webhook</strong>.",
+      "Sota <strong>Origen del webhook</strong>, tria <strong>Entrada no fiable</strong>.",
+      "Escriu de 2 a 8 categories, separades per comes.",
+      "Per guardar un registre de l’entrada clara, marca <strong>Crea un registre de DeepCRM per a l’entrada clara</strong> i omple <strong>Slug de l’objecte</strong>, <strong>Slug del camp de títol</strong> i <strong>Slug del camp de categoria</strong>. Així les teves automatitzacions del CRM poden executar-se.",
+      "Crea el disparador i dona la seva adreça a l’emissor. Llegeix el que arriba a l’historial d’entregues del disparador."
+    ],
+    "terms": [
+      {
+        "term": "Ordenada",
+        "meaning": "L’entrada era clara i té una categoria."
+      },
+      {
+        "term": "Possible manipulació i Cal revisar",
+        "meaning": "Es queda a l’historial d’entregues perquè el miris."
+      },
+      {
+        "term": "Veure l’entrada original · es guarda 7 dies",
+        "meaning": "Obre el que s’ha enviat. Després, l’original ja no està disponible."
+      }
+    ],
+    "after": [
+      "El disparador és sempre privat i mai no inicia una execució. Les categories i els camps del CRM queden fixos un cop es crea.",
+      "Accepta JSON de fins a 16 KiB i 30 entregues noves per minut. Les entregues idèntiques es compten una sola vegada."
+    ]
+  },
+  "repositoryGuide": {
+    "title": "Envia les revisions de GitHub o Forgejo de nou a una sessió de codi",
+    "text": [
+      "Aquest disparador envia les actualitzacions de revisió i de CI d’una pull request de nou a la sessió de T3 Code que hi treballa."
+    ],
+    "steps": [
+      "Comprova que ets propietari del Nessie Computer, que tens accés al projecte i que ets propietari o administrador de l’organització. L’agent necessita la concessió d’Operador del projecte i accés a l’ordinador, i ha d’estar al canal.",
+      "En aquest ordinador, inicia sessió a GitHub o Forgejo des de la línia d’ordres, amb un compte que pugui gestionar els webhooks del repositori. Per a Forgejo, guarda un token d’aplicació.",
+      "Obre la pàgina de l’agent → <strong>Disparadors</strong> → <strong>Afegeix un disparador tu mateix</strong>, tria <strong>Webhook</strong> i després <strong>GitHub / Forgejo</strong> sota <strong>Origen del webhook</strong>.",
+      "Tria un canal de projecte i inicia <strong>Aplicacions locals</strong> al teu Nessie Computer.",
+      "Quan el CTO respongui, respon tu mateix al missatge de llançament amb el repositori, la pull request i el tiquet.",
+      "Espera que la prova signada es verifiqui, després obre el disparador i tria <strong>Reprèn</strong>. La prova no inicia cap feina."
+    ],
+    "items": [
+      "Si la configuració caduca, espera 90 segons i demana al CTO que es torni a connectar abans de reparar l’emissor o rotar-ne el secret.",
+      "El disparador rep esdeveniments de cada pull request del repositori. Es fa servir el que has indicat per verificar la connexió.",
+      "Nessie també revisa el repositori regularment, per recuperar les actualitzacions que s’hagin perdut.",
+      "L’historial d’entregues del disparador mostra què ha arribat i si l’ordinador ho ha pogut verificar.",
+      "Després d’eliminar el disparador, treu tu mateix del repositori el webhook que indica."
+    ]
+  },
+  "takeOver": {
+    "title": "Torna a autoritzar o pren el control d’un disparador",
+    "steps": [
+      "Obre un disparador marcat com a <strong>Cal tornar a autoritzar</strong> i llegeix per què s’ha aturat.",
+      "Corregeix la causa i tria <strong>Torna a autoritzar</strong>.",
+      "Si una altra persona ha autoritzat un disparador de tot l’equip, Nessie ho indica. Tria <strong>Pren el control i torna a autoritzar</strong> per reiniciar-lo amb l’accés de l’agent. Per a un webhook de Sentry, prendre el control fa servir el teu accés al projecte de destinació."
+    ],
+    "after": [
+      "Només un propietari o administrador de l’organització ho pot fer, a l’equip on es va configurar el disparador."
+    ]
   }
 }

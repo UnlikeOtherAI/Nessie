@@ -1,0 +1,77 @@
+{
+  "goal": {
+    "title": "Cad a dhéanfaidh tú",
+    "text": [
+      "Tosóidh tú cainéal le haghaidh píosa oibre ag Juniper Studio, stiúideo dearaidh ficticiúil, tabharfaidh tú beirt chomhghleacaithe isteach ann, beidh comhrá gearr agat ann agus glaofaidh tú orthu. Ag deireadh an tsocraithe beidh do theachtaireacht sa chainéal agus freagra sa snáithe, beidh teachtaireacht dhíreach seolta agat, agus beidh glao tosaithe agat."
+    ],
+    "items": [
+      "Foireann a bhfuil beirt chomhghleacaithe aici, anseo Sam agus Priya, a ghlac lena gcuireadh. Féach <firstTeam>Socraigh do fhoireann agus tabhair cuireadh do dhaoine</firstTeam>.",
+      "Foireann a n-úsáideann a glaonna Jitsi, nach gá cuntas a bheith ann leis. Roghnaíonn úinéir nó riarthóir eagraíochta é faoi <strong>Glaonna</strong> ar leathanach na foirne. Féach <callService>Roghnaigh an tseirbhís glaonna</callService>."
+    ]
+  },
+  "create": {
+    "title": "1. Cruthaigh an cainéal",
+    "steps": [
+      "Oscail <strong>Cainéil</strong> sa cholún ar thaobh na láimhe clé. In aice le <strong>Cainéil roinnte</strong>, brúigh an comhartha móide, <strong>Cruthaigh cainéal</strong>. Osclaíonn an fhuinneog <strong>Cruthaigh cainéal</strong>.",
+      "In <strong>Ainm</strong>, clóscríobh <strong>client-website</strong>, fág <strong>Infheictheacht</strong> ar <strong>Public</strong> agus brúigh <strong>Cruthaigh cainéal</strong>. Osclaíonn an cainéal, agus is tusa a chéad bhall de."
+    ]
+  },
+  "people": {
+    "title": "2. Cuir do chomhghleacaithe leis",
+    "steps": [
+      "I gceannteideal an chainéil, brúigh <strong>Baill (1)</strong>. Osclaíonn <strong>Details</strong> ar <strong>Daoine</strong>.",
+      "Brúigh <strong>Cuir daoine leis</strong>, ansin brúigh <strong>Cuir leis</strong> in aice le Sam agus in aice le Priya."
+    ],
+    "after": [
+      "Dún <strong>Details</strong>. Tá trí bhall ag an gceannteideal anois, agus tagann an cainéal i liosta Sam agus Priya faoi <strong>Cainéil roinnte</strong>."
+    ]
+  },
+  "talk": {
+    "title": "3. Scríobh teachtaireacht agus freagair i snáithe",
+    "steps": [
+      "Sa bhosca teachtaireachta, clóscríobh <strong>@</strong> agus roghnaigh Sam, ansin clóscríobh <strong>an bhfuil tú in ann na grianghraif nua don phríomhleathanach a sheoladh?</strong> agus brúigh Enter. Tagann do theachtaireacht sa chainéal, agus tarraingíonn an luaiteán aird Sam uirthi.",
+      "Bog an cúrsar ar do theachtaireacht agus brúigh <strong>Freagair sa snáithe</strong>. Osclaíonn an panel <strong>Snáithe</strong> in aice leis an gcainéal.",
+      "Clóscríobh <strong>Teastaíonn siad uaim faoin Aoine.</strong> sa phanel agus brúigh Enter. Taispeánann barra faoin gcéad teachtaireacht agat go bhfuil freagra amháin ann."
+    ],
+    "after": [
+      "Coinníonn snáithe an leantach leis an gceist, agus fanann an cainéal inléite."
+    ]
+  },
+  "direct": {
+    "title": "4. Seol teachtaireacht dhíreach",
+    "steps": [
+      "In aice le <strong>Teachtaireachtaí díreacha</strong>, brúigh an comhartha móide, <strong>Tosaigh comhrá nua</strong>. Osclaíonn leathanach <strong>Teachtaireacht nua</strong>.",
+      "In <strong>Chuig</strong>, cuardaigh Priya agus roghnaigh iad. Clóscríobh <strong>An bhféadfá breathnú ar na dathanna sula seolann Sam na grianghraif?</strong> agus brúigh Enter. Tagann an comhrá faoi <strong>Teachtaireachtaí díreacha</strong>."
+    ]
+  },
+  "call": {
+    "title": "5. Tosaigh glao",
+    "steps": [
+      "Oscail <strong>client-website</strong> arís agus brúigh <strong>Tosaigh glao</strong> sa cheannteideal. Osclaíonn an fhuinneog <strong>Glao tosaithe</strong>, agus glaoitear ar Sam agus Priya.",
+      "Brúigh <strong>Tar isteach sa ghlao</strong> chun an cruinniú a oscailt."
+    ],
+    "after": [
+      "Feiceann gach comhghleacaí fuinneog <strong>Glao isteach</strong> ar aon scáileán Nessie atá ar oscailte acu, agus brúigh siad <strong>Glac leis</strong> chun teacht isteach nó <strong>Diúltaigh</strong>. Taispeánann an fhuinneog <strong>Glao tosaithe</strong> gach freagra faoi <strong>Freagraí</strong>."
+    ]
+  },
+  "check": {
+    "title": "Seiceáil gur oibrigh sé",
+    "text": [
+      "Liostálann <strong>client-website</strong> trí bhall, agus taispeánann sé do theachtaireacht lena snáithe, agus tá do theachtaireacht chuig Priya faoi <strong>Teachtaireachtaí díreacha</strong>."
+    ],
+    "items": [
+      "Ní thairgtear Sam nó Priya nuair a chuireann tú daoine leis: níor ghlac siad lena gcuireadh go fóill. Féach <pending>Féach cé atá i do fhoireann</pending>.",
+      "Deir <strong>Tosaigh glao</strong> <strong>Cuir duine eile leis chun glao a thosú</strong>: cuir duine leis an gcainéal ar dtús.",
+      "Ní thosaíonn an glao agus iarrann sé ort cuntas a nascadh: úsáideann do fhoireann Google Meet nó Microsoft Teams. Roghnaigh Jitsi, nó <callAccount>nasc an cuntas</callAccount>."
+    ]
+  },
+  "next": {
+    "title": "Cad é an chéad chéim eile",
+    "items": [
+      "<firstAgent>Cruthaigh do chéad ghníomhaire agus tabhair tasc dó</firstAgent>.",
+      "<settings>Athraigh socruithe an chainéil</settings>, mar shampla a ábhar, cé gur féidir leis é a fheiceáil agus cé atá ann.",
+      "<respond>Conas a fhreagraíonn gníomhairí</respond> a mhíníonn cad a tharlaíonn nuair a bhíonn gníomhaire sa chainéal.",
+      "<calls>Glaonna</calls> clúdaíonn glaonna gan freagra agus na seirbhísí glaonna eile."
+    ]
+  }
+}

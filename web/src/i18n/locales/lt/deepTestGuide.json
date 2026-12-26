@@ -1,0 +1,180 @@
+{
+  "purpose": {
+    "title": "Kam skirtas DeepTest",
+    "text": [
+      "DeepTest peržiūri saugyklos kodą ieškodamas saugumo silpnybių ir parodo kiekvienos kodą. Prijungiate saugyklą, DeepTest dirbtinio intelekto modeliai ją skaito, o antras, nepriklausomas dirbtinio intelekto peržiūrėtojas patikrina rimtas išvadas, prieš jums jas parodant. DeepTest niekada nekeičia jūsų kodo."
+    ]
+  },
+  "where": {
+    "title": "Kur tai rasti",
+    "items": [
+      "Pasirinkite <strong>Dev</strong>, tada <strong>DeepTest</strong>.",
+      "Saugumo projektai taip pat išvardyti meniu <strong>Projektai</strong>, pažymėti įspėjimo trikampiu. Spynelė reiškia, kad jūsų tapatybė dar nepatvirtinta.",
+      "iPhone ir Android telefonuose DeepTest yra skiltyje <strong>Daugiau</strong>, tada <strong>Dev</strong>."
+    ]
+  },
+  "before": {
+    "title": "Prieš pradedant",
+    "text": [
+      "Programinės įrangos silpnųjų vietų sąrašas blogose rankose yra pavojingas. Todėl DeepTest tikrina, kas jį naudoja, o jūsų organizacija sutinka, kam jį galima naudoti. Turite būti prisijungę su UnlikeOtherAI Authenticator, o DeepTest turi būti nustatytas jūsų Nessie serveryje.",
+      "Kol neturite prieigos, puslapyje siūloma <strong>Atidaryti pavyzdinę ataskaitą</strong>: baigta išgalvotos mokėjimų paslaugos peržiūra su septyniomis išvadomis, kad pamatytumėte, kaip atrodo peržiūros ataskaita."
+    ],
+    "steps": [
+      "Pasirinkite <strong>Patvirtinti su Stripe</strong> ir pateikite Stripe savo paso, vairuotojo pažymėjimo ar asmens tapatybės kortelės nuotrauką bei savo nuotrauką (selfie). Tai atliekate vieną kartą. Puslapyje sakoma, kad Stripe tikrina jūsų dokumentus, ir atsinaujina pati, kai patikrinimas baigiasi.",
+      "Jei patikrinimas nepavyksta, puslapyje nurodoma priežastis (nuotraukos nepavyko perskaityti, selfie nesutapo, dokumento galiojimas baigėsi arba patikrinimas buvo nutrauktas prieš jo pabaigą). Pasirinkite <strong>Bandyti dar kartą su Stripe</strong>.",
+      "Pasirinkite <strong>Skaityti ir pasirašyti</strong>, kad atidarytumėte sutartį. Vienas žmogus, turintis tam įgaliojimą, pasirašo už visą organizaciją vieną kartą. Sutartyje sakoma, kad organizacija naudos DeepTest tik programinei įrangai, kuri jai priklauso arba kuriai turi rašytinį leidimą testuoti.",
+      "Įveskite savo pareigas lauke <strong>Jūsų pareigos</strong> savo organizacijoje, pažymėkite abu langelius ir paspauskite mygtuką <strong>Pasirašyti kaip</strong>, kuris baigiasi jūsų organizacijos pavadinimu.",
+      "Jei pasirašyti turėtų kitas žmogus, pasirinkite <strong>Paprašyti kito asmens pasirašyti</strong>, pasirinkite asmenį ir paspauskite <strong>Siųsti prašymą</strong>. Nessie jam atsiunčia žinutę su nuoroda. Jis patvirtina savo tapatybę, tada perskaito ir pasirašo."
+    ],
+    "after": [
+      "<strong>Skaityti sutartį</strong> ją atidaro bet kada. Kai jūsų tapatybė patvirtinta ir sutartis pasirašyta, galite pradėti saugumo projektą."
+    ]
+  },
+  "create": {
+    "title": "Sukurkite saugumo projektą",
+    "text": [
+      "Kiekvienas saugumo projektas peržiūri vieną saugyklą. Projekto kūrimas turi keturis žingsnius: saugykla, leidimas, žmonės ir pasiruošimas."
+    ],
+    "steps": [
+      "Pasirinkite <strong>Naujas projektas</strong>. Naujo projekto langas atsidaro ties <strong>Kur yra kodas?</strong>",
+      "Palikite pasirinktą <strong>Kitas Git serveris</strong>. Jis veikia su bet kuria saugykla, kurią pasiekiate adresu ir prieigos raktu, įskaitant saugyklas GitHub ir GitLab. GitHub ir GitLab pasirinkimuose nurodoma, kad joks paskyra neprijungta.",
+      "Įveskite <strong>Saugyklos adresą</strong> (adresą, iš kurio klonuotumėte), <strong>Tik skaitymo prieigos raktą</strong>, kuris gali skaityti tik tą vieną saugyklą, ir <strong>Šaką</strong>. Pasirinkite <strong>Tęsti</strong>.",
+      "Pažymėkite teiginį, kad jūsų organizacijai priklauso saugykla arba turite jos savininko rašytinį leidimą ją testuoti. Kartu įrašomas jūsų patvirtintas vardas ir data. Pasirinkite <strong>Tęsti</strong>.",
+      "Suteikite projektui <strong>Projekto pavadinimą</strong>, pridėkite <strong>Kas gali tai atidaryti</strong> žmones ir pasirinkite <strong>Sukurti projektą</strong>.",
+      "Pasirinkite <strong>Atidaryti projektą</strong>."
+    ],
+    "after": [
+      "Kuriant projektą taip pat bandoma pradėti pirmąją jo peržiūrą. Jei projekte vis dar rašoma <strong>Dar neperžiūrėta</strong>, pasirinkite <strong>Pradėti peržiūrą</strong>."
+    ]
+  },
+  "review": {
+    "title": "Sekite peržiūrą",
+    "steps": [
+      "Atidarykite projektą. Būsena viršuje rodo, kur yra peržiūra.",
+      "Kol peržiūra vyksta, stebėkite <strong>Atlikti patikrinimai</strong>, kad matytumėte, kiek jau nuveikta. Išvados rodomos žemiau, kai DeepTest jas patvirtina.",
+      "Galite išeiti iš puslapio. Peržiūra toliau vyksta, o didelės saugyklos peržiūra gali trukti valandas.",
+      "Kai peržiūra baigta, pasirinkite <strong>Peržiūrėti dar kartą</strong>, kad paleistumėte kitą. Pasirinkite <strong>Atsiliepimai</strong>, kad pamatytumėte visas saugyklos peržiūras, kada jos prasidėjo, jų rezultatą ir kiek išvadų turėjo."
+    ],
+    "after": [
+      "DeepTest pradžios puslapyje yra skirtukas <strong>Projektai</strong>, kuriame išvardytas kiekvienas saugumo projektas su naujausia peržiūra, kiek saugyklos patikrinta ir atviros išvados."
+    ]
+  },
+  "findings": {
+    "title": "Skaitykite išvadas",
+    "steps": [
+      "Atidarykite projektą ir pasirinkite <strong>Išvados</strong>. Kiekvienoje eilutėje yra sunkumas, išvada, DeepTest pasitikėjimo lygis ir jos užduotis.",
+      "Pasirinkite išvadą. Puslapis pradedamas nuo to, kas negerai, tada <strong>Kur</strong>, <strong>Rasta</strong> ir <strong>Pažeista taisyklė</strong>.",
+      "Perskaitykite <strong>Ką rado DeepTest</strong> ir <strong>Įrodymus</strong> — kodą, kuriuo grindžiama išvada. Nurodoma, ar kodas atitinka peržiūrėtą revizijos įrašą, ar jo nepavyko palyginti su juo.",
+      "Perskaitykite <strong>Kodėl tai svarbu</strong> ir <strong>Kaip tai ištaisyti</strong>.",
+      "Patikrinkite <strong>Antrą nuomonę</strong>. Išvados, žemesnės nei Aukštas, antram peržiūrėtojui nesiunčiamos."
+    ],
+    "terms": [
+      {
+        "term": "Kritinis",
+        "meaning": "Bet kas gali tuo pasinaudoti dabar, kad pasiektų duomenis ar pinigus."
+      },
+      {
+        "term": "Aukšta",
+        "meaning": "Rimta silpnybė, kuriai panaudoti reikia tam tikros prieigos ar įgūdžių."
+      },
+      {
+        "term": "Vidutinė",
+        "meaning": "Ribota žala arba sunku pasiekti."
+      },
+      {
+        "term": "Žema",
+        "meaning": "Silpnina apsaugą, bet neatveria kelio įsibrauti."
+      },
+      {
+        "term": "Patvirtinta",
+        "meaning": "Kodas tai įrodo. Kritinėms ir Aukštoms išvadoms antras peržiūrėtojas taip pat sutiko."
+      },
+      {
+        "term": "Tikėtina",
+        "meaning": "Kodas į tai rodo, bet vieno žingsnio iš paties kodo neįmanoma įrodyti."
+      },
+      {
+        "term": "Reikia jūsų peržiūros",
+        "meaning": "DeepTest negalėjo nuspręsti. Turėtų pažiūrėti žmogus, pažįstantis sistemą."
+      }
+    ]
+  },
+  "tickets": {
+    "title": "Paverskite išvadą užduotimi",
+    "text": [
+      "Išvada netampa užduotimi, kol kas nors jos neprašo."
+    ],
+    "steps": [
+      "Atidarykite išvadą.",
+      "Antraštėje pasirinkite <strong>Užduotis</strong>. Nessie sukuria užduotį saugumo projekto lentoje ir atidaro lentą ties ta užduotimi.",
+      "Vėliau toje pačioje išvadoje pasirinkite <strong>Atidaryti užduotį</strong>, kad vėl į ją grįžtumėte."
+    ],
+    "after": [
+      "Užduočių stulpelyje rodoma <strong>Atlikti</strong>, <strong>Vykdoma</strong> arba <strong>Ištaisyta, dar nepatikrinta</strong>."
+    ]
+  },
+  "coverage": {
+    "title": "Peržiūrėkite, kas patikrinta",
+    "steps": [
+      "Atidarykite projektą ir pasirinkite <strong>Kas patikrinta</strong>.",
+      "Perskaitykite <strong>Failai</strong>. <strong>Patikrinti</strong> failai yra šaltinio failai, kuriems buvo taikytos visos taisyklės; <strong>Skaityta kontekstui</strong> apima konfigūraciją, dokumentaciją ir testus, o <strong>Praleista</strong> apima priklausomybes, generuotą kodą, paveikslėlius ir kitus failus, kuriuose nėra ką peržiūrėti.",
+      "Perskaitykite <strong>Taisykles</strong>. Kiekvienai taisyklei rodomos patikrintos, praėjusios, nepavykusios ir neapibrėžtos vietos.",
+      "Prieš laikydami švarų rezultatą įrodymu, perskaitykite <strong>Ko ši peržiūra negali pasakyti</strong>."
+    ]
+  },
+  "people": {
+    "title": "Pasirinkite, kas gali atidaryti projektą",
+    "steps": [
+      "Atidarykite projektą ir paspauskite mygtuką <strong>Nariai</strong>, kuris parodo, kiek jų yra.",
+      "Norėdami pridėti žmogų, raskite jį skiltyje <strong>Kas gali tai atidaryti</strong> ir pasirinkite <strong>Pridėti į projektą</strong>.",
+      "Norėdami pašalinti žmogų, pasirinkite <strong>Pašalinti iš projekto</strong> šalia jo vardo. Projekte turi likti bent vienas žmogus."
+    ],
+    "after": [
+      "Kiekvienas pridėtas žmogus patvirtina savo tapatybę, prieš tai projektas jam atsidaro. Projekte pridėtas, bet nepatvirtintas žmogus mato tik puslapį, kuriame prašoma patvirtinti tapatybę.",
+      "Skirtuke <strong>Prieiga</strong> DeepTest pradžios puslapyje rodoma pasirašyta sutartis, jūsų pačių tapatybė ir kiekvienas saugumo projekto žmogus, su nurodymu, ar jis patvirtintas."
+    ]
+  },
+  "words": {
+    "title": "Ką reiškia žodžiai",
+    "terms": [
+      {
+        "term": "Dar neperžiūrėta",
+        "meaning": "Šio projekto saugyklos peržiūra dar nebuvo atlikta."
+      },
+      {
+        "term": "Ruošiama",
+        "meaning": "DeepTest atsisiunčia saugyklą ir nustato, ką tikrinti."
+      },
+      {
+        "term": "Peržiūrima",
+        "meaning": "Vyksta peržiūra."
+      },
+      {
+        "term": "Baigta",
+        "meaning": "Naujausia peržiūra baigta."
+      },
+      {
+        "term": "Reikia jūsų",
+        "meaning": "Peržiūra sustojo ir reikia jūsų veiksmo, pavyzdžiui naujos prieigos prie saugyklos."
+      },
+      {
+        "term": "Sustabdyta",
+        "meaning": "Peržiūra buvo sustabdyta."
+      },
+      {
+        "term": "Nepavyko",
+        "meaning": "Peržiūra neužbaigta."
+      }
+    ]
+  },
+  "good": {
+    "title": "Verta žinoti",
+    "items": [
+      "DeepTest tik skaito saugyklą. Jis niekada nesiunčia pakeitimų, neatidaro pull request ir nekeičia nustatymų. Skaitomas kodas siunčiamas dirbtinio intelekto teikėjams, nurodytiems sutartyje, o į jūsų serverius nieko nesiunčia, nebent jūsų organizacija pasirašo atskirą testavimo leidimą.",
+      "Nessie prieigos raktą saugo užšifruotą ir naudoja tik kodui peržiūroms gauti.",
+      "Saugumo projekto išvadas mato tik to projekto nariai, ir kiekvienas jų turi būti patvirtintas. Komandos ir organizacijos administratoriai, nesantys projekte, jų nemato. Išvados niekada nerodomos paieškoje, skiltyje <strong>Kanalai</strong> ar kituose projektuose.",
+      "Stripe saugo tapatybės patikros nuotraukas. Nessie pranešama tik rezultatas: jūsų patvirtintas vardas ir data.",
+      "Saugumo projektai priklauso pasirinktai komandai. Jūsų patvirtinta tapatybė ir pasirašyta sutartis galioja visai organizacijai."
+    ]
+  }
+}

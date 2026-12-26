@@ -8,17 +8,23 @@
   "where": {
     "title": "Cá bhfaighidh tú é",
     "items": [
-      "Oscail <strong>Cainéil</strong>. Is é <strong>Bosca isteach</strong> an chéad chuid den roghchlár, os cionn <strong>Réaltaithe</strong>, <strong>Tionscadail</strong>, <strong>Cainéil</strong> agus <strong>Teachtaireachtaí díreacha</strong>.",
+      "Oscail <strong>Cainéil</strong>. Is é <strong>Bosca isteach</strong> an chéad earnáil ar an roghchlár, os cionn <strong>Réaltaithe</strong>, <strong>Tionscadail</strong>, <strong>Cainéil roinnte</strong> agus <strong>Teachtaireachtaí díreacha</strong>.",
       "Tá <strong>Snáitheanna</strong> agus teachtaireachtaí neamhléite sa <strong>Bhosca isteach</strong> anois, ní i sraitheanna ar leith ag barr an roghchláir. Osclaítear seannaisc chuig post, snáitheanna agus neamhléite ansin.",
-      "In <strong>Do shocruithe</strong> → <strong>Cuntais nasctha</strong>, nó <strong>Riarachán</strong> → <strong>Seoltaí ríomhphoist</strong>, roghnaigh <strong>Oscail post</strong>."
+      "In <strong>Do shocruithe</strong> → <strong>Cuntais nasctha</strong>, nó <strong>Riarachán</strong> → <strong>Seoltaí ríomhphoist</strong>, roghnaigh <strong>Oscail post</strong>.",
+      "Nuair a bheidh bosca poist nasctha, tá an post céanna faoi <clients>Clients</clients> › <strong>Boscaí poist</strong> › <strong>Uile</strong> freisin."
     ]
   },
   "connect": {
     "title": "Cuntas ríomhphoist a nascadh",
+    "text": [
+      "Is féidir leat tosú ó <strong>Do shocruithe</strong> → <strong>Cuntais nasctha</strong> → <strong>Ríomhphost</strong> → <strong>Nasc bosca poist</strong>, nó ó <strong>Clients</strong> › <strong>Boscaí poist</strong> le <strong>Nasc bosca poist</strong>. Fad is nach bhfuil bosca poist nasctha, tá <strong>Nasc ríomhphost</strong> le feiceáil freisin faoi <strong>Bosca isteach</strong> i <strong>Cainéil</strong>."
+    ],
     "steps": [
-      "In aice le <strong>Bosca isteach</strong>, brúigh <strong>+</strong> agus roghnaigh <strong>Nasc bosca poist</strong>.",
-      "Roghnaigh Gmail, Microsoft 365 nó seoladh eile. Iarrann Gmail agus Microsoft 365 ort síniú isteach leis an soláthraí. Úsáideann seoltaí eile a bhfreastalaithe IMAP agus SMTP agus pasfhocal.",
-      "Feictear an bosca poist faoi <strong>Bosca isteach</strong>. Sa roghchlár <strong>⋯</strong> tá <strong>Socruithe an bhosca</strong> agus <strong>Sioncronaigh anois</strong>."
+      "Má iarrtar ort <strong>Cá bhfuil do ríomhphost?</strong>, roghnaigh <strong>Gmail</strong>, <strong>iCloud Mail</strong> nó <strong>Seoladh ríomhphoist eile</strong>. Seachas sin, iontráil do sheoladh ríomhphoist agus brúigh <strong>Lean ar aghaidh</strong>. Féachann Nessie suas na socruithe.",
+      "Maidir le Google nó Microsoft, sínigh isteach go slán leis an soláthraí. Maidir le seoltaí eile, iontráil do phasfhocal. Teastaíonn pasfhocal ar leith don aip ó roinnt soláthraithe, iCloud ina measc, a chruthaíonn tú i do chuntas leis an soláthraí sin.",
+      "Tabhair ainm don nasc más maith leat, ansin brúigh <strong>Nasc</strong>.",
+      "Mura bhfaightear na socruithe, iontráil an <strong>Freastalaí poist</strong>, nó roghnaigh <strong>Iontráil na socruithe go léir</strong> agus líon isteach do <strong>Ríomhphost</strong>, <strong>Ainm úsáideora</strong>, <strong>Pasfhocal</strong> agus an <strong>Freastalaí poist</strong> isteach agus amach, <strong>Port</strong> agus <strong>Slándáil</strong>. Fág na calafoirt agus an tslándáil ar <strong>Uathoibríoch</strong> chun na cinn chaighdeánacha a thriail. Ní thacaítear ach le naisc chriptithe.",
+      "Taispeántar an bosca poist faoi <strong>Bosca isteach</strong>. Chun a roghnú cé na gníomhairí a fhéadfaidh é a úsáid, oscail leathanach a chuntais ó <strong>Do shocruithe</strong> → <strong>Cuntais nasctha</strong> agus téigh go <strong>Agents with access</strong>."
     ]
   },
   "privacy": {
@@ -151,6 +157,38 @@
       "Ní léann gníomhaire bosca poist ach tar éis rochtain a fháil air.",
       "Ní thaispeántar do chomhghleacaithe a léann gníomhaire ó bhosca <strong>Tusa amháin</strong>.",
       "Is féidir caitheamh sa bhruscar a chealú ón <strong>mBruscar</strong>."
+    ]
+  },
+  "manage": {
+    "title": "Cuir in eagar, tástáil nó dínasc bosca poist",
+    "items": [
+      "Oscail leathanach chuntas an bhosca poist ó <strong>Do shocruithe</strong> → <strong>Cuntais nasctha</strong>. Is le haghaidh freastalaithe poist a iontráil tú le pasfhocal atá na rialuithe seo.",
+      "<strong>Cuir in eagar</strong> athraíonn an t-ainm, an pasfhocal nó na freastalaithe, agus seiceálann sé an sínithe isteach nua sula sábhálann sé. Fág an pasfhocal folamh chun é a choinneáil.",
+      "<strong>Tástáil</strong> seiceálann an nasc agus deir <strong>Tá nasc an bhosca phoist ag obair.</strong> nó cén fáth nach bhfuil.",
+      "<strong>Dínasc</strong> baintear rochtain do ghníomhaire ar láthair na huaire. Ní athraítear rud ar bith sa bhosca poist féin.",
+      "Is é an duine a nasc bosca poist pearsanta a bhainistíonn é. I gcás bosca poist roinnte, is úinéir nó riarthóir a dhéanann é."
+    ]
+  },
+  "problems": {
+    "title": "Nuair a theastaíonn aird ó bhosca poist",
+    "text": [
+      "Tagann marc rabhaidh a deir <strong>Teastaíonn aird</strong> ar an mbosca poist sa roghchlár. Faoi <strong>Boscaí poist</strong>, b’fhéidir go ndeir an bosca poist <strong>Logáilte amach</strong> le <strong>Athnasc</strong>, nó <strong>Seiceáil socruithe an bhosca poist</strong> nuair a bhíonn rochtain ar ríomhphost as, nó nuair nach gceadaítear léamh."
+    ],
+    "items": [
+      "<strong>Sínigh isteach arís chun sioncronú a atosú.</strong>: athnasc an bosca poist.",
+      "<strong>Tá sioncronú an bhosca poist as.</strong> nó <strong>Ní cheadaítear léamh ar an mbosca poist seo.</strong>: seiceáil socruithe an bhosca poist.",
+      "Teorainn ráta nó am istigh ag an soláthraí: fan tamall beag agus athnuaigh.",
+      "Má deir sé gur athraigh an dearcadh fillteáin, athnuaigh. Mura dtacaíonn an soláthraí le scagaire cuardaigh, bain é.",
+      "Tagann pasfhocal diúltaithe nó nasc slán diúltaithe le feiceáil agus tú ag nascadh nó ag tástáil. Seiceáil an pasfhocal, nó úsáid pasfhocal ar leith don aip.",
+      "Mura gceadaíonn d’eagraíocht don aip seo rochtain ar ríomhphost, iarr ar do riarthóir ríomhphoist."
+    ]
+  },
+  "gmailDrafts": {
+    "title": "Dréachtanna Gmail a theastaíonn Gmail uathu",
+    "items": [
+      "Ní mór dréacht Gmail le ceangaltáin, nó le hábhar nach féidir le Nessie a chur in eagar go sábháilte, a sheoladh ó Gmail. Úsáid <strong>Oscail Gmail chun an dréacht seo a sheoladh</strong>.",
+      "Mura bhfuil seans ann gur dréacht Gmail é leagan níos luaithe cheana, athdhéan an téacs bunaidh chun é a aisghabháil, nó roghnaigh <strong>Cruthaigh dréacht Gmail nua</strong> sula seolann tú d’athruithe.",
+      "Mura féidir nuashonrú dréachta nó seoladh a dhearbhú, féach i do dhréachtanna Gmail nó i ríomhphost seolta. Ní sheolann Nessie arís é. Ansin tosaigh ríomhphost nua."
     ]
   }
 }
