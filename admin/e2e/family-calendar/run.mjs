@@ -214,7 +214,7 @@ try {
   const shot = async (page, name, fullPage = true) => {
     await page.waitForFunction(() => !document.documentElement.hasAttribute('data-entry-stage'))
     await page.evaluate(() => document.fonts.ready)
-    await page.screenshot({ fullPage, path: resolve(evidence, `${name}.png`) })
+    await page.screenshot({ animations: 'disabled', fullPage, path: resolve(evidence, `${name}.png`) })
   }
   const storedChoice = async () => {
     const result = await request(`/api/v1/workflows/settings/scoped?keys=${KEY}&scope=user`)
@@ -278,6 +278,7 @@ try {
     for (const name of ['Oscar', 'Gran']) assert.ok(fresh.includes(en.freshness.theirs.replace('{{name}}', name)), fresh)
     assert.ok(fresh.includes(en.freshness.yours) && !fresh.includes('Ella'), `what the week covers, and not what it does not: ${fresh}`)
     assert.equal((await page.getByTestId('fcal-settings').textContent()).trim(), en.settings.attention)
+    await page.locator('.fam-block[data-clash]').last().scrollIntoViewIfNeeded()
     await shot(page, `${width}-week`)
     check(`${width} px: seven days from today, each person by their choice, the clash in a sentence, what the week covers`)
 
