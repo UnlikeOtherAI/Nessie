@@ -89,6 +89,7 @@ internal fun CardApproval(card: ConversationCard) {
                 ?: question.ifBlank { context.text("headline") }.ifBlank { approval.text("reason") }
                     .ifBlank { if (live && !batch) waitingSentence(t, action, tool) else "" }
             CardText(headline.takeUnless { it == card.twin }.orEmpty())
+            if (approvalMailPath(tool, id) != null) ApprovalDecision(card, approval, context, tool)
             val answered = answeredSendLine(tool, status)
             CardText(when {
                 setup -> t("approval.setup.audience")
@@ -148,6 +149,27 @@ internal fun answeredSendLine(tool: String, status: String): String? = when {
     tool !in sendTools || status.isEmpty() || status == "pending" -> null
     status == "approved" -> "Approved to be sent."
     else -> "Not sent."
+}
+
+/**
+ * Who answered a request is said on its settled card, as the web card's `ApprovalDecisionLine` does. The format
+ * takes the name and the time. Null for a request nobody answered: its status alone says it expired.
+ */
+internal fun approvalDecisionFormat(status: String, resolver: String, resolvedAt: String): String? = when {
+    resolver.isBlank() || resolvedAt.isBlank() -> null
+    status == "approved" -> "Approved by %1$@ · %2$@"
+    status == "rejected" -> "Rejected by %1$@ · %2$@"
+    else -> null
+}
+
+/** Who approved or rejected an email, and when. A customer reply is an email only on an email channel. */
+@Composable
+private fun ApprovalDecision(card: ConversationCard, approval: JSONObject, context: JSONObject, tool: String) {
+    val resolver = approval.text("resolverId")
+    val format = approvalDecisionFormat(approval.text("status"), resolver, approval.text("resolvedAt")) ?: return
+    if (tool == "clients_reply" && clientReplyProvider(card, context, rememberActions()).value != "email") return
+    val name = resolverName(card, resolver).ifBlank { card.t("someone") }
+    CardText(card.t(format, name, decidedAt(approval)), NessieTextRole.Footnote, NessieColorRole.InkMuted)
 }
 
 /** What became of the document this approval was to publish; asked again while publication is pending. */
@@ -214,18 +236,23 @@ private fun approvalMailPath(tool: String, id: String): String? = when (tool) {
     else -> null
 }
 
+/** The kind of channel a customer reply goes out on: `email`, or the chat product's own name. */
+@Composable
+private fun clientReplyProvider(card: ConversationCard, context: JSONObject, actions: PageActions) =
+    readPage(context.text("commsEndpointId") to LocalGrantRevision.current, actions.version) {
+        require(context.hasCardId("commsEndpointId"))
+        val target = context.text("commsEndpointId")
+        card.session.get(CLIENT_ENDPOINTS).rows("endpoints")
+            .first { it.id.equals(target, ignoreCase = true) }.getString("provider").also { require(it.isNotBlank()) }
+    }
+
 @Composable
 private fun ApprovalClientReply(
     card: ConversationCard, context: JSONObject, id: String, enabled: Boolean,
     decide: (Boolean, Int?, String) -> Unit,
 ) {
     val actions = rememberActions()
-    val provider = readPage(context.text("commsEndpointId") to LocalGrantRevision.current, actions.version) {
-        require(context.hasCardId("commsEndpointId"))
-        val target = context.text("commsEndpointId")
-        card.session.get(CLIENT_ENDPOINTS).rows("endpoints")
-            .first { it.id.equals(target, ignoreCase = true) }.getString("provider").also { require(it.isNotBlank()) }
-    }
+    val provider = clientReplyProvider(card, context, actions)
     when {
         provider.failed -> {
             NessieErrorState(card.t("Approval details are no longer available."),

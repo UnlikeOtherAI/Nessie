@@ -249,6 +249,18 @@ for status in ["rejected", "expired", "cancelled"] {
 }
 check(NativeApprovalModel.answeredSendLine(tool: "calendar_event_create", status: "approved") == nil, "not a send")
 
+// MARK: Who answered
+
+func answered(_ status: String, resolver: String = "u1", at: String = "2026-12-24T09:00:00Z") -> ChatValue {
+  .object(["status": .string(status), "resolverId": .string(resolver), "resolvedAt": .string(at)])
+}
+check(NativeApprovalModel.decisionFormat(answered("approved")) == "Approved by %1$@ · %2$@", "approved by")
+check(NativeApprovalModel.decisionFormat(answered("rejected")) == "Rejected by %1$@ · %2$@", "rejected by")
+check(NativeApprovalModel.decisionFormat(answered("expired")) == nil, "nobody answered")
+check(NativeApprovalModel.decisionFormat(answered("pending")) == nil, "still open")
+check(NativeApprovalModel.decisionFormat(answered("approved", resolver: "")) == nil, "no resolver")
+check(NativeApprovalModel.decisionFormat(answered("approved", at: "")) == nil, "no time")
+
 // MARK: Time
 
 let enUS = Locale(identifier: "en_US")
