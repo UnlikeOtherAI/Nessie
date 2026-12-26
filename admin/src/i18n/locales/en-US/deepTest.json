@@ -467,22 +467,22 @@
     "partialBadge": "Partial · since {{ref}}",
     "security": {
       "label": "Security review",
-      "description": "Code vulnerability and guard audit"
+      "description": "Looks for weaknesses and missing checks in the code"
     },
     "decepticon": {
       "label": "Decepticon",
-      "description": "Autonomous adversarial testing",
+      "description": "Attacks a running system within approved rules",
       "configTitle": "Decepticon engagement (optional)",
       "configHelp": "Leave blank to use the settings DeepTest was set up with.",
       "target": "Target URL or host",
       "workspace": "Workspace path",
       "instruction": "Instruction",
       "instructionPlaceholder": "Focus on authentication and API authorization",
-      "approveRoe": "Approve RoE SHA-256"
+      "approveRoe": "Checksum of the approved rules of engagement (SHA-256)"
     },
     "architecture": {
       "label": "Architecture",
-      "description": "System and dependency architecture review"
+      "description": "Looks at how the system's parts fit together and what depends on what"
     },
     "control": {
       "pause": "Pause",

@@ -477,22 +477,22 @@
     "partialBadge": "Částečná · od {{ref}}",
     "security": {
       "label": "Bezpečnostní kontrola",
-      "description": "Audit zranitelností a ochran kódu"
+      "description": "Hledá v kódu slabiny a chybějící ochrany"
     },
     "decepticon": {
       "label": "Decepticon",
-      "description": "Autonomní penetrační testování",
+      "description": "Útočí na běžící systém v mezích schválených pravidel",
       "configTitle": "Nastavení Decepticon (volitelné)",
       "configHelp": "Ponechte prázdné, pokud se má použít nastavení, se kterým byl DeepTest zprovozněn.",
       "target": "Cílová URL nebo host",
       "workspace": "Cesta k pracovnímu prostoru",
       "instruction": "Instrukce",
       "instructionPlaceholder": "Zaměřit se na autentizaci a autorizaci API",
-      "approveRoe": "Schválení RoE SHA-256"
+      "approveRoe": "Kontrolní součet schválených pravidel (SHA-256)"
     },
     "architecture": {
       "label": "Architektura",
-      "description": "Kontrola architektury systému a závislostí"
+      "description": "Sleduje, jak do sebe části systému zapadají a co na čem závisí"
     },
     "control": {
       "pause": "Pozastavit",

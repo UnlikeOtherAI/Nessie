@@ -470,22 +470,22 @@
     "partialBadge": "Parcial · desde {{ref}}",
     "security": {
       "label": "Revisión de seguridad",
-      "description": "Auditoría de vulnerabilidades y defensas del código"
+      "description": "Busca debilidades y comprobaciones que faltan en el código"
     },
     "decepticon": {
       "label": "Decepticon",
-      "description": "Pruebas adversariales autónomas",
+      "description": "Ataca un sistema en marcha dentro de reglas aprobadas",
       "configTitle": "Configuración de Decepticon (opcional)",
       "configHelp": "Déjalo en blanco para usar los ajustes con los que se configuró DeepTest.",
       "target": "URL o host objetivo",
       "workspace": "Ruta del espacio de trabajo",
       "instruction": "Instrucción",
       "instructionPlaceholder": "Enfocarse en autenticación y autorización de API",
-      "approveRoe": "Aprobar RoE SHA-256"
+      "approveRoe": "Suma de comprobación de las reglas aprobadas (SHA-256)"
     },
     "architecture": {
       "label": "Arquitectura",
-      "description": "Revisión de arquitectura del sistema y dependencias"
+      "description": "Mira cómo encajan las partes del sistema y qué depende de qué"
     },
     "control": {
       "pause": "Pausar",
