@@ -90,7 +90,12 @@ export async function reconcilePull(writer: TicketWriter, route: TicketWorkspace
         + 'work to exactly that branch. A pull request from another branch cannot be linked to the ticket.')
     }
     const tip = branch.parse(found)
-    if (tip.name !== writer.branch || (github ? tip.commit.sha : tip.commit.id) !== input.head) throw mismatch()
+    const pushed = github ? tip.commit.sha : tip.commit.id
+    if (tip.name !== writer.branch || !pushed) throw mismatch()
+    if (pushed !== input.head) {
+      throw new Error('The pushed commit changed. The ticket’s branch is at ' + pushed + ' on the repository host, not at '
+        + input.head + '. Read what the session pushed since, then use that commit.')
+    }
   }
   if (identity.parse(await request('/user')).login !== repo.publisher) throw mismatch()
   const live = repository.parse(await request(root))
