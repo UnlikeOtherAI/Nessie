@@ -10,6 +10,7 @@ import { postAllowedByRuleCard } from './tool-approval-requests.js'
 import { calendarUpdateReachesOthers } from './calendar-update-reach.js'
 import { judgeSendBoundary } from './send-boundary-judge.js'
 import { isPersonalGuestBookingPurpose } from '@nessie/team-admin/personal-guest'
+import { resolveRunTeamId } from '../pa-tools/access.js'
 
 /** Resolve family gates and standing consent without mixing them with tool dispatch. */
 export const applyToolStandingConsent = async (input: {
@@ -111,6 +112,7 @@ export const applyToolStandingConsent = async (input: {
       toolName,
       args,
       organizationId: context.channel.organizationId,
+      teamId: resolveRunTeamId({ actorContext: toolActorContext, channel: context.channel }),
       agentId: context.agent.id,
       requestingUserId: toolActorContext.actionContext.effectiveUserId ?? null,
       interactive: auth.resumeState?.interactive ?? false,

@@ -1,5 +1,8 @@
 import type { PrismaClient } from '@prisma/client'
 
+import { selectUserCalendarConnection } from './calendar-connections.js'
+import { CommsCredentialCoordinatorError } from './comms-credential-coordinator.js'
+
 /**
  * Standing consent for an agent to act on Calendar as a person without asking each
  * time, modelled on `ScopeDisclosureGrant`.
@@ -286,6 +289,8 @@ export const resolveStandingConsentForToolCall = async (
     toolName: string
     args: Record<string, unknown>
     organizationId: string
+    /** The run's team: the calendar a call acts on is chosen inside it, and so is the grant. */
+    teamId: string | null
     agentId: string
     requestingUserId: string | null
     interactive: boolean
@@ -350,31 +355,35 @@ export const resolveStandingConsentForToolCall = async (
 }
 
 /**
- * The mailbox a gated tool call acts on.
+ * The account a gated tool call acts on.
  *
- * A Calendar call resolves the caller's single active Google account — and refuses when there are two,
- * because a grant is per mailbox and guessing which one would spend the wrong
- * person's consent.
+ * A Calendar call acts on the one calendar `selectUserCalendarConnection`
+ * gives the tool itself: the caller's own, in the run's team, Google or
+ * Microsoft. The gate asks the same question, so the grant it reads belongs to
+ * the account that mails the guests. Looking a Google account up separately
+ * spent a Google mailbox's consent on a Microsoft calendar, and one team's
+ * consent in another team. No usable calendar, or two, is no account: it asks.
  */
 const resolveGatedConnectionId = async (
   prisma: PrismaClient,
   input: {
     toolName: string
-    args: Record<string, unknown>
     organizationId: string
+    teamId: string | null
     requestingUserId: string
   },
 ): Promise<string | null> => {
-  if (!input.toolName.startsWith('calendar_')) return null
-  const connections = await prisma.commsConnection.findMany({
-    where: {
+  if (!input.toolName.startsWith('calendar_') || !input.teamId) return null
+  try {
+    const selected = await selectUserCalendarConnection(prisma, {
       organizationId: input.organizationId,
-      ownerUserId: input.requestingUserId,
-      provider: 'google',
-      status: 'active',
-    },
-    select: { id: true },
-    take: 2,
-  })
-  return connections.length === 1 ? (connections[0]?.id ?? null) : null
+      teamId: input.teamId,
+      userId: input.requestingUserId,
+      capabilityId: 'calendar.write',
+    })
+    return selected.id
+  } catch (error) {
+    if (error instanceof CommsCredentialCoordinatorError) return null
+    throw error
+  }
 }

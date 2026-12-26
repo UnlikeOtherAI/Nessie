@@ -13,6 +13,28 @@ const ORG = '00000000-0000-4000-8000-000000000001'
 const OWNER = '00000000-0000-4000-8000-000000000002'
 const CONN = '00000000-0000-4000-8000-000000000003'
 const AGENT = '00000000-0000-4000-8000-000000000004'
+const TEAM = '00000000-0000-4000-8000-000000000005'
+const OTHER_TEAM = '00000000-0000-4000-8000-000000000006'
+const MICROSOFT_CONN = '00000000-0000-4000-8000-000000000007'
+
+type FakeConnection = {
+  id: string
+  provider: 'google' | 'microsoft'
+  grantedScopes: string[]
+  teamId?: string
+}
+
+// The caller's own Google account, with the permission a calendar write needs.
+const googleCalendar: FakeConnection = {
+  id: CONN,
+  provider: 'google',
+  grantedScopes: ['https://www.googleapis.com/auth/calendar.events'],
+}
+const microsoftCalendar: FakeConnection = {
+  id: MICROSOFT_CONN,
+  provider: 'microsoft',
+  grantedScopes: ['Calendars.ReadWrite'],
+}
 
 type FakeGrant = {
   expiresAt: Date | null
@@ -26,20 +48,33 @@ type FakeGrant = {
 const prismaWith = (input: {
   connectionOwner?: string | null
   grant?: FakeGrant | null
+  /** The account the grant was given for. */
+  grantOn?: string
   draftOwner?: string | null
+  connections?: FakeConnection[]
 }): PrismaClient => ({
   commsConnection: {
     findFirst: async () =>
       input.connectionOwner === null
         ? null
         : { ownerUserId: input.connectionOwner ?? OWNER },
-    // A calendar call names no connection, so the resolver looks the caller's
-    // Google accounts up; the fake must model that query too.
-    findMany: async () => [{ id: CONN }],
+    // A calendar call names no connection, so the resolver selects the
+    // caller's calendar in the run's team, one provider at a time, as the
+    // calendar tool does; the fake must model those two queries.
+    findMany: async ({ where }: { where: { provider: string; teamId: string } }) =>
+      (input.connections ?? [googleCalendar])
+        .filter((row) => row.provider === where.provider && (row.teamId ?? TEAM) === where.teamId)
+        .map((row) => ({
+          id: row.id,
+          provider: row.provider,
+          status: 'active',
+          grantedScopes: row.grantedScopes,
+          disabledCapabilities: [],
+        })),
   },
   sendAuthorizationGrant: {
-    findUnique: async () =>
-      input.grant
+    findUnique: async ({ where }: { where: { connectionId_agentId: { connectionId: string } } }) =>
+      input.grant && where.connectionId_agentId.connectionId === (input.grantOn ?? CONN)
         ? {
             id: 'grant-1',
             mode: input.grant.mode ?? 'always',
@@ -135,11 +170,13 @@ const resolve = (
   args: Record<string, unknown>,
   prisma: PrismaClient = prismaWith({ grant: live }),
   updateReachesOthers?: () => Promise<boolean>,
+  teamId: string | null = TEAM,
 ) =>
   resolveStandingConsentForToolCall(prisma, {
     toolName,
     args,
     organizationId: ORG,
+    teamId,
     agentId: AGENT,
     requestingUserId: OWNER,
     interactive: true,
@@ -295,4 +332,54 @@ test('Gmail never invokes a boundary judge or spends a persisted judged grant', 
   assert.deepEqual(await resolve('gmail_draft_send', { draftId: 'd1' }, prismaWith({
     grant: { expiresAt: null, revokedAt: null, mode: 'judged', boundary: 'Routine mail is fine.' },
   })), { outcome: 'ask' })
+})
+
+// The grant read is the grant of the account that mails the guests. A person's
+// consent for their Google mailbox says nothing about their Microsoft calendar.
+test('a Google mailbox grant is not spent on a Microsoft calendar', async () => {
+  const invite = { title: 'Review', attendees: ['jana@example.test'] }
+  const googleMailOnly: FakeConnection = {
+    id: CONN,
+    provider: 'google',
+    grantedScopes: ['https://www.googleapis.com/auth/gmail.send'],
+  }
+  const connections = [googleMailOnly, microsoftCalendar]
+  assert.deepEqual(
+    await resolve('calendar_event_create', invite, prismaWith({ grant: live, connections })),
+    { outcome: 'ask' },
+  )
+  // Consent given for the Microsoft account itself is the one that counts.
+  assert.deepEqual(
+    await resolve('calendar_event_create', invite,
+      prismaWith({ grant: live, grantOn: MICROSOFT_CONN, connections })),
+    { outcome: 'proceed', grantId: 'grant-1' },
+  )
+})
+
+// Teams in one organisation are independent: consent given in one team is not
+// read in another, even for the same person and the same agent.
+test('an account in another team grants nothing in this one', async () => {
+  const invite = { title: 'Review', attendees: ['jana@example.test'] }
+  const elsewhere = prismaWith({ grant: live, connections: [{ ...googleCalendar, teamId: OTHER_TEAM }] })
+  assert.deepEqual(await resolve('calendar_event_create', invite, elsewhere), { outcome: 'ask' })
+  assert.deepEqual(
+    await resolve('calendar_event_create', invite, elsewhere, undefined, OTHER_TEAM),
+    { outcome: 'proceed', grantId: 'grant-1' },
+  )
+  assert.deepEqual(
+    await resolve('calendar_event_create', invite, prismaWith({ grant: live }), undefined, null),
+    { outcome: 'ask' },
+  )
+})
+
+// Two usable calendars are never a guess: the tool refuses, and the gate asks.
+test('two usable calendars ask', async () => {
+  assert.deepEqual(
+    await resolve(
+      'calendar_event_cancel',
+      { eventId: 'e1' },
+      prismaWith({ grant: live, connections: [googleCalendar, microsoftCalendar] }),
+    ),
+    { outcome: 'ask' },
+  )
 })

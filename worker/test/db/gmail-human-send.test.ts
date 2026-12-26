@@ -35,7 +35,8 @@ databaseTest('Gmail exact human receipt fences standing grants, provider dispatc
       await prisma.sendAuthorizationGrant.update({ where: { id: grant.id },
         data: { mode, boundary: 'Routine replies.' } })
       assert.deepEqual(await resolveStandingConsentForToolCall(prisma, { toolName: 'gmail_draft_send',
-        args: { draftId: draft.id }, organizationId, agentId, requestingUserId: memberId, interactive: true }),
+        args: { draftId: draft.id }, organizationId, teamId: endpoint.teamId, agentId, requestingUserId: memberId,
+        interactive: true }),
       { outcome: 'ask' })
     }
     const team = await prisma.team.findUniqueOrThrow({ where: { id: endpoint.teamId } })
