@@ -142,6 +142,10 @@ export const getAlertLink = (
     // Allow calendar. A family maps this address to its own Me page.
     return { to: '/settings/accounts?tab=mail' }
   }
+  if (alert.kind === 'agent_model_health' && alert.actorAgentId) {
+    // The agent's own page, where its model is chosen.
+    return { to: `/admin/agents/${encodeURIComponent(alert.actorAgentId)}` }
+  }
   if (alert.kind === 'executor_folder_sync' && alert.executorId) {
     // The computer's Sync tab, where the request, the problem or the conflict
     // has its button. Spelled as navigation/computers.ts `computerPath` spells

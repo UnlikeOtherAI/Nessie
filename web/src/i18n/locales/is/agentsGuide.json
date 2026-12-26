@@ -254,6 +254,7 @@
       "Hvaða líkan er á bak við stig fer einnig eftir því hvar líkön teymisins mega keyra; sjá <residency>Hvar líkön keyra</residency>. Keyri teymið aðeins á einum stað, segir línan undir stiginu það, til dæmis „Unnið innan Evrópusambandsins.“",
       "Til að keyra umboðsmann á gervigreindaráskrift sem þú greiðir nú þegar fyrir, tengdu hana undir <strong>Tengdir reikningar</strong>. Umboðsmaður getur einnig keyrt á líkani á þinni eigin tölvu; sjá <localModels>gervigreindarlíkön á þínum eigin tölvum</localModels>.",
       "Ef ekkert líkan er sett upp fyrir staðinn þar sem líkön teymisins mega keyra, segir líkanreiturinn það og nefnir staðinn. Veldu eitt af þínum eigin líkönum, eða biddu eiganda eða stjórnanda að velja annan stað.",
+      "Ef líkanið hættir að svara fær eigandi umboðsmannsins eina tilkynningu og flipinn <strong>Um</strong> hjá umboðsmanninum segir frá því. Umboðsmaðurinn heldur sjálfur áfram þegar líkanið virkar aftur; veldu annað líkan ef þú vilt ekki bíða.",
       "Til að keyra hann á líkani sem þú hýsir, með Ollama eða öðrum líkanaþjóni á þinni eigin tölvu eða staðarneti, sjá <localModels>gervigreindarlíkön á þínum eigin tölvum</localModels>. Staðbundin líkön detta aldrei yfir á skýjaveitu."
     ],
     "thinking": {

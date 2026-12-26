@@ -28,6 +28,7 @@ import { authorizeExactSpacePublication } from './exact-space-publication.js'
 import { resolveEffectiveUserId } from '../pa-tools/access.js'
 import { applyRunReplyBookkeeping } from './lifecycle.js'
 import { noteSubscriptionSuccess } from './subscription-health.js'
+import { noteModelWorks } from './model-health.js'
 import type { ExecutionDependencies, RunContext, RunPlanContext } from './types.js'
 import type { RetrievedMemory } from './conversation-types.js'
 import { foldWatchStatus } from './watch-status.js'
@@ -72,6 +73,7 @@ export const completeRunExecution = async (
   // A successful run on a personal subscription clears any transient health
   // problem and records that the credential was actually used.
   await noteSubscriptionSuccess(deps, context)
+  await noteModelWorks(deps, context)
 
   const doorway = input.mailOutcome === 'notify' ? context.deferredMailDoorway : undefined
   // A delayed notification gets a fresh receipt, even if the run outlived the original one.

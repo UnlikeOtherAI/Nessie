@@ -43,6 +43,9 @@ export const userAlertTeamWhere = (
   { kind: 'connection_health', commsConnection: { is: { teamId } } },
   { kind: 'connection_health', mailboxConnection: { is: { organizationId: reader.organizationId, teamId: null,
     ownerUserId: reader.userId } } },
+  // An agent belongs to its team; a personal assistant, which has none, is its owner's in the organisation.
+  { kind: 'agent_model_health', actorAgent: { is: { organizationId: reader.organizationId,
+    OR: [{ teamId }, { teamId: null, ownerUserId: reader.userId }] } } },
   // The team the computer's sync was allowed in (`ExecutorFolderSync.teamId`, a local Team id).
   { kind: 'executor_folder_sync', executor: { is: { folderSync: { is: { teamId } } } } },
   // The local team the computer was visible to its owner in when the alert was

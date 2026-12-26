@@ -27,6 +27,7 @@ internal fun alertDestination(alert: JSONObject): String? {
             nested("safeguardingCase", "caseId").suffix("/")
         "local_inference_health" -> "/settings/accounts?tab=ai" + id("localInferenceHostId").suffix("#local-inference-host-")
         "connection_health" -> "/settings/accounts?tab=mail"
+        "agent_model_health" -> "/admin/agents" + id("actorAgentId").suffix("/")
         // The shift itself; one that was removed opens the person's own calendar.
         "calendar_shift" -> "/calendar" + nested("calendarShift", "eventId").suffix("/events/")
         "executor_folder_sync" -> if (computer.isEmpty()) "/admin/computers" else "/admin/computers/$computer?tab=sync"
@@ -172,6 +173,8 @@ internal fun alertTitle(a: JSONObject, t: PageCopy): String {
                 else -> t("Your %@ account %@ stopped working. Sign in again to reconnect it.", provider, account)
             }
         }
+        "agent_model_health" -> if (name.isEmpty()) t("One of your agents can’t work: its AI model isn’t answering")
+            else t("%@ can’t work: its AI model isn’t answering", name)
         "executor_session" -> {
             val session = a.optJSONObject("executorSession") ?: return t("A coding session needs your attention")
             val reason = t(when (session.text("reason").let { if (it == "waiting") session.text("pendingKind") else it }) {

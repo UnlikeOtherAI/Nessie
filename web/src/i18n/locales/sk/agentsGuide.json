@@ -254,6 +254,7 @@
       "Model za úrovňou môže závisieť aj od toho, kde bežia modely vašej organizácie; pozri <residency>Kde bežia modely</residency>. Keď tím beží v jednom regióne, riadok pod úrovňou to uvedie, napríklad „Spracované v Európskej únii.“",
       "Aby agent bežal na AI pláne, ktorý už platíte, prepojte ho v <strong>Pripojených účtoch</strong>. Agent môže bežať aj na modeli vo vašom vlastnom počítači; pozri <localModels>modely AI na vašich vlastných počítačoch</localModels>.",
       "Ak pre miesto, kde môžu bežať modely vášho tímu, nie je nastavený žiadny model, pole modelu to povie a uvedie miesto. Vyberte si jeden zo svojich vlastných modelov alebo požiadajte vlastníka či správcu, aby vybral iné miesto.",
+      "Keď model prestane odpovedať, vlastník agenta dostane jedno upozornenie a karta <strong>Info</strong> agenta to uvedie. Keď model opäť funguje, agent pokračuje sám; ak nechcete čakať, vyberte iný model.",
       "Ak ho chcete spustiť na modeli, ktorý hostujete cez Ollama alebo iný server modelov vo vašom počítači či lokálnej sieti, pozri <localModels>modely AI na vašich vlastných počítačoch</localModels>. Lokálne modely nikdy nepreskakujú na cloudového poskytovateľa."
     ],
     "thinking": {

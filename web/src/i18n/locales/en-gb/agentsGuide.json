@@ -254,6 +254,7 @@
       "The model behind a level can also depend on where your team’s models run; see <residency>Where models run</residency>. When your team runs in one region, the line under the level says so, for example “Processed in the European Union.”",
       "To run an agent on an AI plan you already pay for, link it in <strong>Connected accounts</strong>. An agent can also run on a model on your own computer; see <localModels>AI models on your own computers</localModels>.",
       "If no model is set up for the place where your team’s models run, the model field says so and names the place. Choose one of your own models, or ask an owner or admin to choose another place.",
+      "If the model stops answering, the agent’s owner gets one notification and the agent’s <strong>About</strong> tab says so. The agent carries on by itself once the model works again; choose another model if you don’t want to wait.",
       "To run it on a model you host, with Ollama or another model server on your own computer or local network, see <localModels>AI models on your own computers</localModels>. Local models never fall back to a cloud provider."
     ],
     "thinking": {

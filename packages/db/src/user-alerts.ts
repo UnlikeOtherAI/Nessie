@@ -13,6 +13,7 @@ import { billingAlertVisibility } from './user-alert-billing.js'
 import { clientsAttentionAlertVisibility } from './user-alert-clients.js'
 import { calendarShiftAlertVisibility } from './user-alert-calendar.js'
 import { connectionHealthAlertVisibility } from './user-alert-connection-health.js'
+import { agentModelHealthAlertVisibility } from './user-alert-agent-model.js'
 import {
   approvalInTeamWhere,
   channelInTeamWhere,
@@ -466,6 +467,7 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput): Prisma.U
         alerts: readerAlertsWhere(input) } },
     },
     ...connectionHealthAlertVisibility(input),
+    agentModelHealthAlertVisibility(input),
     ...calendarShiftAlertVisibility(input),
     ...billingAlertVisibility(input),
   ], input.onlyKinds)

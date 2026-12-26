@@ -155,6 +155,10 @@
     "supervisorConcern": "Etwas, das Sie über {{name}} wissen sollten: {{reason}}",
     "supervisorConcernUnknown": "Etwas, das Sie über ein Gespräch von {{name}} wissen sollten",
     "safeguardingCase": "Ein Schutzfall wartet auf Prüfung",
+    "agentModel": {
+      "named": "{{agent}} kann nicht arbeiten: Das KI-Modell antwortet nicht",
+      "unnamed": "Einer deiner Agenten kann nicht arbeiten: Das KI-Modell antwortet nicht"
+    },
     "connectionHealth": {
       "unknown": "Eines Ihrer E-Mail- oder Kalenderkonten funktioniert nicht mehr. Öffnen Sie es, um es neu zu verbinden.",
       "sign_in_again": "Ihr {{provider}}-Konto {{account}} funktioniert nicht mehr. Melden Sie sich erneut an, um es wieder zu verbinden.",

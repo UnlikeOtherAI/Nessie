@@ -254,6 +254,7 @@
       "Tasojen takana oleva malli riippuu myös siitä, missä tiimisi mallit saavat toimia; katso <residency>Missä mallit toimivat</residency>. Jos tiimisi toimii vain yhdellä alueella, tason alla oleva rivi kertoo sen, esimerkiksi ”Käsitelty Euroopan unionissa.”",
       "Agentin ajamiseksi tekoälytilauksella, jonka jo maksat, yhdistä se kohdassa <strong>Yhdistetyt tilit</strong>. Agentti voi myös käyttää mallia omalla tietokoneellasi; katso <localModels>tekoälymallit omilla tietokoneilla</localModels>.",
       "Jos mallia ei ole asetettu paikalle, jossa tiimin mallit saavat toimia, mallikenttä kertoo sen ja nimeää paikan. Valitse yksi omista malleistasi tai pyydä omistajaa tai ylläpitäjää valitsemaan toinen paikka.",
+      "Jos malli lakkaa vastaamasta, agentin omistaja saa yhden ilmoituksen ja agentin <strong>Tietoja</strong>-välilehti kertoo siitä. Agentti jatkaa itse, kun malli toimii taas; valitse toinen malli, jos et halua odottaa.",
       "Ajaaksesi sen mallilla, jota itse ylläpidät Ollaman tai toisen mallipalvelimen kautta omalla tietokoneellasi tai lähiverkossa, katso <localModels>tekoälymallit omilla tietokoneilla</localModels>. Paikalliset mallit eivät koskaan siirry pilvipalveluntarjoajalle."
     ],
     "thinking": {

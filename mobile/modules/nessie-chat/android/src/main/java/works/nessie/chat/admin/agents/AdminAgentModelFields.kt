@@ -8,18 +8,23 @@ import works.nessie.ui.*
 internal fun agentModelIsMissing(form: AdminAgentForm): Boolean =
     !form.loadingModels && form.selected == null && !form.draft.model.isEmpty
 
-private fun missingWords(form: AdminAgentForm): String = when {
+/** The model is there, but the agent's runs fail because it cannot answer. */
+private fun agentModelIsFailing(form: AdminAgentForm): Boolean =
+    form.agent?.value?.optBoolean("modelFailing") == true
+
+private fun attentionWords(form: AdminAgentForm): String = when {
+    !agentModelIsMissing(form) -> form.session.adminText("agentPage.about.modelFailing")
     form.draft.model.provider == "local/ollama" ->
         form.session.adminText("settingsConnections.localInference.binding.modelUnavailable")
     form.personalPlan -> form.session.adminText("settingsConnections.localInference.personalPlanUnavailable")
     else -> form.session.adminText("agentPage.about.modelUnavailable")
 }
 
-/** Why an agent cannot start work: the model it was given is gone. */
+/** Why an agent cannot work: the model it was given is gone, or does not answer. */
 @Composable
 internal fun AdminAgentModelAttention(form: AdminAgentForm, canChoose: Boolean, choose: () -> Unit) {
-    if (!agentModelIsMissing(form)) return
-    AdminAgentNote(missingWords(form), tone = NessieTone.Warning) {
+    if (!agentModelIsMissing(form) && !agentModelIsFailing(form)) return
+    AdminAgentNote(attentionWords(form), tone = NessieTone.Warning) {
         if (canChoose) {
             NessieButton(
                 form.session.adminText("agentPage.about.chooseModel"), choose, size = NessieButtonSize.Compact,
@@ -115,7 +120,7 @@ private fun ModelNotices(form: AdminAgentForm) {
         }
     }
     if (form.agent == null && agentModelIsMissing(form)) {
-        AdminAgentNote(missingWords(form), tone = NessieTone.Warning)
+        AdminAgentNote(attentionWords(form), tone = NessieTone.Warning)
     }
 }
 

@@ -3787,6 +3787,7 @@ enum UserAlertKind {
   /// the remedy. Written and read in the same deploy: no realtime frame
   /// carries it, and an older replica's visibility predicate has no arm for it.
   connection_health
+  agent_model_health
   /// Planned work changed for somebody: shifts published for them, one moved,
   /// changed or removed, or somebody declined one they planned
   /// (docs/standards/nessie-calendars.md, "The bell"). Written and read in the
@@ -3925,6 +3926,7 @@ model UserAlert {
   @@index([safeguardingCaseId])
   @@index([commsConnectionId])
   @@index([mailboxConnectionId])
+  @@index([actorAgentId, kind], map: "user_alerts_actor_agent_kind_idx")
   @@map("user_alerts")
 }
 
@@ -4749,6 +4751,11 @@ model Agent {
   /// `deep`, or null for Standard (the level's own effort). Resolved with the
   /// level at run time (`thinkingEffort`); ignored on a person's own model.
   thinking                       AgentThinking?                  @map("thinking")
+  /// Why this agent's model cannot answer (a run failure class), set by the
+  /// first run that failed for it and cleared by the next one that ends well.
+  /// The revision counts those failures; each rings the owner's bell once.
+  modelHealthReason              String?                         @map("model_health_reason")
+  modelHealthRevision            Int                             @default(0) @map("model_health_revision")
   /// Set when this agent runs on its owner's personal subscription. The
   /// selection is an explicit pointer, never a parse of `provider`, because a
   /// person may link two accounts at the same provider and the two must be
