@@ -68,6 +68,8 @@ export type BuiltinToolDefinition = {
   sharedAgentOnly?: boolean
   /** Personal connector discovery is withheld from supervised runs. */
   personalConnectorDiscovery?: boolean
+  /** Creating or adding agents to a roster is withheld from supervised runs. */
+  agentManagement?: boolean
   /**
    * Allows an explicitly granted shared agent to use this user-authorized
    * project tool only from a live project conversation or its bounded durable

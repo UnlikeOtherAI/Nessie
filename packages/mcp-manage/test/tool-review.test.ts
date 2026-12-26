@@ -36,8 +36,17 @@ const selectedByWorker = (row: Row, organizationId: string): boolean =>
   && row.enabled
   && row.status === 'active'
 
-const makePrisma = (rows: Row[], managedInstanceIds: string[] = []) => {
+const makePrisma = (rows: Row[], managedInstanceIds: string[] = [], maxUpdates?: number) => {
   const prisma = {
+    $transaction: async <T>(run: (tx: unknown) => Promise<T>): Promise<T> => {
+      const snapshot = rows.map((row) => ({ ...row }))
+      try {
+        return await run(prisma)
+      } catch (error) {
+        rows.splice(0, rows.length, ...snapshot)
+        throw error
+      }
+    },
     mcpServerInstance: {
       findFirst: async (args: { where: { id: string } }) =>
         managedInstanceIds.includes(args.where.id)
@@ -75,6 +84,7 @@ const makePrisma = (rows: Row[], managedInstanceIds: string[] = []) => {
             args.where.id.in.includes(row.id)
             && row.organizationId === args.where.organizationId
           ) {
+            if (maxUpdates !== undefined && count >= maxUpdates) break
             row.status = args.data.status
             count += 1
           }
@@ -179,6 +189,25 @@ test('ids from another organization are refused for the whole set', async () => 
   )
   // All-or-nothing: the in-scope row must not have been quietly approved.
   assert.equal(mine.status, 'pending_review')
+})
+
+test('concurrent visibility narrowing rolls back the batch instead of reporting partial success', async () => {
+  const first = sharedScopeRow('55555555-5555-4555-8555-555555555561')
+  const second = sharedScopeRow('55555555-5555-4555-8555-555555555562')
+  const rows = [first, second]
+  const prisma = makePrisma(rows, [], 1)
+
+  await assert.rejects(
+    () =>
+      setToolRegistryEntriesStatus(prisma, {
+        organizationId: 'org-A',
+        status: 'active',
+        toolRegistryEntryIds: [first.id, second.id],
+      }),
+    /MCP_TOOL_REVIEW_NOT_REVIEWABLE|Every id must reference/,
+  )
+  assert.equal(rows[0]!.status, 'pending_review')
+  assert.equal(rows[1]!.status, 'pending_review')
 })
 
 test('first-party integration projections are refused', async () => {

@@ -368,30 +368,70 @@ const waitForPostgresReady = async (
 
 const LEGACY_LOCAL_DEV_SECRET = 'nessie-local-dev-secret'
 
-export const resolveLocalAuthSecret = (
+export interface LocalAuthResolution {
+  secret: string
+  encryption?: NessieConfig['encryption']
+}
+
+export const resolveLocalAuthConfig = (
   configuredSecret: string | undefined,
+  configuredEncryption: NessieConfig['encryption'],
   configPath: string,
-): string => {
+): LocalAuthResolution => {
   const trimmed = configuredSecret?.trim()
-  if (trimmed && trimmed !== LEGACY_LOCAL_DEV_SECRET) {
-    return trimmed
-  }
+  let existingSecret: string | undefined
+  let existingEncryption: NessieConfig['encryption'] | undefined
   if (existsSync(configPath)) {
     try {
-      const existing = JSON.parse(readFileSync(configPath, 'utf8')) as { auth?: { secret?: unknown } }
-      if (
-        typeof existing.auth?.secret === 'string'
-        && existing.auth.secret.length >= 16
-        && existing.auth.secret !== LEGACY_LOCAL_DEV_SECRET
-      ) {
-        return existing.auth.secret
+      const existing = JSON.parse(readFileSync(configPath, 'utf8')) as {
+        auth?: { secret?: unknown }
+        encryption?: NessieConfig['encryption']
+      }
+      if (typeof existing.auth?.secret === 'string') existingSecret = existing.auth.secret
+      if (existing.encryption?.activeKeyVersion && existing.encryption.keys) {
+        existingEncryption = existing.encryption
       }
     } catch {
       // Unreadable or malformed config file — generate a fresh secret below.
     }
   }
-  return randomBytes(32).toString('base64url')
+
+  const secret = trimmed && trimmed !== LEGACY_LOCAL_DEV_SECRET
+    ? trimmed
+    : existingSecret && existingSecret.length >= 16 && existingSecret !== LEGACY_LOCAL_DEV_SECRET
+      ? existingSecret
+      : randomBytes(32).toString('base64url')
+
+  const rotatedFromLegacy =
+    trimmed === LEGACY_LOCAL_DEV_SECRET || existingSecret === LEGACY_LOCAL_DEV_SECRET
+  if (configuredEncryption.activeKeyVersion) {
+    return { secret, encryption: configuredEncryption }
+  }
+  if (existingEncryption?.activeKeyVersion) {
+    return { secret, encryption: existingEncryption }
+  }
+  if (rotatedFromLegacy) {
+    // Preserve decryption of durable local DB secrets written under the old
+    // default while encrypting all newly written credentials with the fresh key.
+    return {
+      secret,
+      encryption: {
+        activeKeyVersion: 'local-v2',
+        keys: {
+          'local-ephemeral': LEGACY_LOCAL_DEV_SECRET,
+          'local-v2': secret,
+        },
+        legacyKey: LEGACY_LOCAL_DEV_SECRET,
+      },
+    }
+  }
+  return { secret }
 }
+
+export const resolveLocalAuthSecret = (
+  configuredSecret: string | undefined,
+  configPath: string,
+): string => resolveLocalAuthConfig(configuredSecret, { keys: {} }, configPath).secret
 
 const buildLocalConfig = (mode: LaunchMode, env: NodeJS.ProcessEnv): NessieConfig => {
   const baseConfig = loadConfig({
@@ -402,6 +442,11 @@ const buildLocalConfig = (mode: LaunchMode, env: NodeJS.ProcessEnv): NessieConfi
       ...env,
     },
   })
+  const resolvedAuth = resolveLocalAuthConfig(
+    baseConfig.auth.secret,
+    baseConfig.encryption,
+    paths.configPath,
+  )
 
   const config: NessieConfig = {
     ...baseConfig,
@@ -414,9 +459,10 @@ const buildLocalConfig = (mode: LaunchMode, env: NodeJS.ProcessEnv): NessieConfi
     auth: {
       ...baseConfig.auth,
       autoRedirectToSso: false,
-      secret: resolveLocalAuthSecret(baseConfig.auth.secret, paths.configPath),
+      secret: resolvedAuth.secret,
       providers: [],
     },
+    ...(resolvedAuth.encryption ? { encryption: resolvedAuth.encryption } : {}),
     database: {
       ...baseConfig.database,
       url: mode === 'docker' ? DOCKER_DB_URL : baseConfig.database.url,

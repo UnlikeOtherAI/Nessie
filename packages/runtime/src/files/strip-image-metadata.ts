@@ -2,6 +2,7 @@ import { Readable } from 'node:stream'
 
 import sharp from 'sharp'
 import { normalizeMimeType } from './download.js'
+import { stripImageContainerMetadata } from './strip-image-container-metadata.js'
 import { type GeneratedThumbnail, renderImageThumbnail } from './thumbnail.js'
 
 /** Read the display dimensions from the stored raster header. */
@@ -115,7 +116,8 @@ export const prepareImageUpload = async (
       pages > IMAGE_STRIP_MAX_ANIMATED_PAGES
       || (frameWidth > 0 && frameHeight > 0 && frameWidth * frameHeight * pages > IMAGE_STRIP_MAX_PIXELS)
     ) {
-      return { body: Readable.from(original), width: null, height: null }
+      const stripped = stripImageContainerMetadata(original) ?? original
+      return { body: Readable.from(stripped), width: null, height: null }
     }
     const pipeline = sharp(original, { animated: pages > 1, limitInputPixels: IMAGE_STRIP_MAX_PIXELS })
       .rotate() // bake the EXIF orientation into the pixels before stripping it
@@ -131,9 +133,12 @@ export const prepareImageUpload = async (
     const thumbnail = await renderImageThumbnail(data)
     return { body: Readable.from(data), height: info.height, thumbnail, width: info.width }
   } catch {
-    // Undecodable content: store the original bytes untouched rather than
-    // failing the upload.
-    return { body: Readable.from(original), width: null, height: null }
+    // High-resolution images (> IMAGE_STRIP_MAX_PIXELS) throw from sharp's pixel
+    // limit before metadata() returns; strip EXIF/GPS/XMP/text at the container
+    // level without decoding pixels so privacy stripping never fails open.
+    // Genuinely undecodable content returns null and passes through untouched.
+    const stripped = stripImageContainerMetadata(original) ?? original
+    return { body: Readable.from(stripped), width: null, height: null }
   }
 }
 

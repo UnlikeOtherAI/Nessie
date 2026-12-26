@@ -58,57 +58,63 @@ export const setToolRegistryEntriesStatus = async (
 ): Promise<{ status: 'active' | 'disabled'; updatedIds: string[] }> => {
   const requestedIds = Array.from(new Set(input.toolRegistryEntryIds))
 
-  const entries = await prisma.toolRegistryEntry.findMany({
-    select: { id: true, mcpInstanceId: true },
-    where: {
+  return prisma.$transaction(async (tx) => {
+    const db = tx as unknown as PrismaClient
+    const scopeWhere: Prisma.ToolRegistryEntryWhereInput = {
       handlerKind: 'mcp',
       id: { in: requestedIds },
       organizationId: input.organizationId,
       ...(input.visibilityWhere ? { AND: [input.visibilityWhere] } : {}),
-    },
-  })
+    }
 
-  if (entries.length !== requestedIds.length) {
-    throw new McpToolReviewError(
-      TOOL_REVIEW_ERROR_CODES.NOT_REVIEWABLE,
-      'Every id must reference an MCP tool in this organization',
+    const entries = await db.toolRegistryEntry.findMany({
+      select: { id: true, mcpInstanceId: true },
+      where: scopeWhere,
+    })
+
+    if (entries.length !== requestedIds.length) {
+      throw new McpToolReviewError(
+        TOOL_REVIEW_ERROR_CODES.NOT_REVIEWABLE,
+        'Every id must reference an MCP tool in this organization',
+      )
+    }
+
+    // First-party products (DeepWater, DeepSignal) own their projections through
+    // team enablement and the explicit-grant bundle, which reads the registry row's
+    // enabled+active state as its readiness signal. Letting the generic review
+    // route flip those rows would let an owner silently break a bundle the
+    // integration still counts as complete — the same reason generic instance
+    // test/refresh/delete already refuse them.
+    const instanceIds = Array.from(
+      new Set(
+        entries
+          .map((entry) => entry.mcpInstanceId)
+          .filter((id): id is string => id !== null),
+      ),
     )
-  }
-
-  // First-party products (DeepWater, DeepSignal) own their projections through
-  // team enablement and the explicit-grant bundle, which reads the registry row's
-  // enabled+active state as its readiness signal. Letting the generic review
-  // route flip those rows would let an owner silently break a bundle the
-  // integration still counts as complete — the same reason generic instance
-  // test/refresh/delete already refuse them.
-  const instanceIds = Array.from(
-    new Set(
-      entries
-        .map((entry) => entry.mcpInstanceId)
-        .filter((id): id is string => id !== null),
-    ),
-  )
-  const managed = await Promise.all(
-    instanceIds.map((instanceId) =>
-      isManagedIntegrationInstance(prisma, input.organizationId, instanceId),
-    ),
-  )
-  if (managed.some(Boolean)) {
-    throw new McpInstanceError(
-      MCP_INSTANCE_ERROR_CODES.MANAGED_BY_INTEGRATION,
-      'These tools belong to a first-party integration and are managed by that product.',
+    const managed = await Promise.all(
+      instanceIds.map((instanceId) =>
+        isManagedIntegrationInstance(db, input.organizationId, instanceId),
+      ),
     )
-  }
+    if (managed.some(Boolean)) {
+      throw new McpInstanceError(
+        MCP_INSTANCE_ERROR_CODES.MANAGED_BY_INTEGRATION,
+        'These tools belong to a first-party integration and are managed by that product.',
+      )
+    }
 
-  await prisma.toolRegistryEntry.updateMany({
-    data: { status: input.status },
-    where: {
-      handlerKind: 'mcp',
-      id: { in: requestedIds },
-      organizationId: input.organizationId,
-      ...(input.visibilityWhere ? { AND: [input.visibilityWhere] } : {}),
-    },
+    const updated = await db.toolRegistryEntry.updateMany({
+      data: { status: input.status },
+      where: scopeWhere,
+    })
+    if (updated.count !== requestedIds.length) {
+      throw new McpToolReviewError(
+        TOOL_REVIEW_ERROR_CODES.NOT_REVIEWABLE,
+        'Every id must reference an MCP tool in this organization',
+      )
+    }
+
+    return { status: input.status, updatedIds: requestedIds }
   })
-
-  return { status: input.status, updatedIds: requestedIds }
 }

@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url'
 import { CliExpectedError } from '../src/expected-error.js'
 import { databaseAddress, waitForPostgresReady } from '../src/local-postgres.js'
 import { runChecked } from '../src/local-subprocess.js'
-import { resolveLocalAuthSecret, spawnDetachedService, waitForHttp } from '../src/local.js'
+import { resolveLocalAuthConfig, resolveLocalAuthSecret, spawnDetachedService, waitForHttp } from '../src/local.js'
 
 test('a missing detached executable rejects through the caller', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'nessie-cli-'))
@@ -103,6 +103,12 @@ test('resolveLocalAuthSecret never falls back to the legacy static dev secret', 
 
     writeFileSync(configPath, JSON.stringify({ auth: { secret: 'nessie-local-dev-secret' } }))
     assert.notEqual(resolveLocalAuthSecret(undefined, configPath), 'nessie-local-dev-secret')
+    const migrated = resolveLocalAuthConfig(undefined, { keys: {} }, configPath)
+    assert.notEqual(migrated.secret, 'nessie-local-dev-secret')
+    assert.equal(migrated.encryption?.activeKeyVersion, 'local-v2')
+    assert.equal(migrated.encryption?.keys['local-ephemeral'], 'nessie-local-dev-secret')
+    assert.equal(migrated.encryption?.keys['local-v2'], migrated.secret)
+    assert.equal(migrated.encryption?.legacyKey, 'nessie-local-dev-secret')
 
     writeFileSync(configPath, JSON.stringify({ auth: { secret: generated } }))
     assert.equal(resolveLocalAuthSecret(undefined, configPath), generated)

@@ -1,4 +1,4 @@
-import { timingSafeEqual } from 'node:crypto'
+import { createHash, timingSafeEqual } from 'node:crypto'
 
 import { captureNodeFault } from '@nessie/error-reporting/node'
 import Fastify from 'fastify'
@@ -35,6 +35,7 @@ export const MAX_PUSH_TARGETS = 500
 const MAX_DISPATCH_CONCURRENCY = 20
 const RATE_LIMIT_WINDOW_MS = 60_000
 const RATE_LIMIT_MAX_REQUESTS = 600
+const FAILED_AUTH_RATE_LIMIT_MAX_REQUESTS = 60
 const RATE_LIMIT_MAX_BUCKETS = 10_000
 
 const createGatewayRateLimiter = (
@@ -212,9 +213,15 @@ const sendTarget = async (
 }
 
 export const buildGatewayApp = ({ config, sender, logger = true }: BuildGatewayAppOptions) => {
-  const app = Fastify({ logger })
+  const configuredTrustProxy = config.trustProxy
+  const trustProxy = typeof configuredTrustProxy === 'number'
+    ? (configuredTrustProxy <= 0 ? false : (_address: string, hop: number) => hop < configuredTrustProxy)
+    : (configuredTrustProxy ?? false)
+  const app = Fastify({ logger, trustProxy })
   const observeProvider = createProviderOutageTracker()
-  const allowPushRequest = createGatewayRateLimiter()
+  const allowPushRequest = createGatewayRateLimiter(RATE_LIMIT_MAX_REQUESTS, RATE_LIMIT_WINDOW_MS)
+  const allowFailedAuth = createGatewayRateLimiter(FAILED_AUTH_RATE_LIMIT_MAX_REQUESTS, RATE_LIMIT_WINDOW_MS)
+  const authenticatedBucketKey = createHash('sha256').update(config.apiKey).digest('hex')
 
   app.addHook('onSend', async (_request, reply, payload) => {
     reply.header('X-Content-Type-Options', 'nosniff')
@@ -255,14 +262,17 @@ export const buildGatewayApp = ({ config, sender, logger = true }: BuildGatewayA
   app.get('/health', { config: { public: true } }, async () => ({ ok: true }))
 
   app.post('/v1/push', async (request, reply) => {
-    if (!allowPushRequest(request.ip)) {
-      return reply.status(429).send({ error: 'rate_limited' })
-    }
     const authorization = Array.isArray(request.headers.authorization)
       ? request.headers.authorization[0]
       : request.headers.authorization
     if (unauthorized(authorization, config.apiKey)) {
+      if (!allowFailedAuth(request.ip)) {
+        return reply.status(429).send({ error: 'rate_limited' })
+      }
       return reply.status(401).send({ error: 'unauthorized' })
+    }
+    if (!allowPushRequest(authenticatedBucketKey)) {
+      return reply.status(429).send({ error: 'rate_limited' })
     }
 
     const parsed = parseRequestBody(request.body)

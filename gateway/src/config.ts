@@ -90,6 +90,16 @@ const loadPort = (env: NodeJS.ProcessEnv): number => {
   return port
 }
 
+const loadTrustProxy = (env: NodeJS.ProcessEnv): boolean | number | string | undefined => {
+  const value = optional(env, 'GATEWAY_TRUST_PROXY')
+  if (!value) return undefined
+  if (value === 'true') return true
+  if (value === 'false') return false
+  const hops = Number(value)
+  if (Number.isInteger(hops) && hops >= 0) return hops
+  return value
+}
+
 export const loadGatewayConfig = (
   env: NodeJS.ProcessEnv = process.env,
   baseDir: string = process.cwd(),
@@ -97,6 +107,7 @@ export const loadGatewayConfig = (
   apiKey: required(env, 'GATEWAY_API_KEY'),
   host: optional(env, 'GATEWAY_HOST') ?? '0.0.0.0',
   port: loadPort(env),
+  ...(loadTrustProxy(env) !== undefined ? { trustProxy: loadTrustProxy(env) } : {}),
   apns: loadApnsCredentials(env, baseDir),
   fcm: loadFcmCredentials(env),
 })

@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -167,7 +168,7 @@ export const createGeneratedConfig = (mode: LaunchMode, env: NodeJS.ProcessEnv):
     auth: {
       ...baseConfig.auth,
       autoRedirectToSso: false,
-      secret: baseConfig.auth.secret ?? 'nessie-local-dev-secret',
+      secret: baseConfig.auth.secret ?? randomBytes(32).toString('base64url'),
       providers: [],
     },
     database: {

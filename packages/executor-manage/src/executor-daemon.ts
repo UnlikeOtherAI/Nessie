@@ -232,8 +232,11 @@ export const reportExecutorHeartbeat = async (
       throw new ExecutorError(EXECUTOR_ERROR_CODES.DAEMON_PROOF_INVALID, 'Executor proof is invalid.')
     }
     const privatePairing = executor.scopeKind === 'private'
+    // Command polls advance lastSeenAt, so heartbeat-only state orders against t3ConnectObservedAt.
+    const newerHeartbeat = !executor.t3ConnectObservedAt || observedAt > executor.t3ConnectObservedAt
+    const newerLastSeen = !executor.lastSeenAt || observedAt > executor.lastSeenAt
     const discovery = privatePairing && !input.ownerPaused && (executor.status === 'online' || executor.status === 'offline')
-    if (input.ownerPaused && executor.t3SessionFeed) {
+    if (newerHeartbeat && input.ownerPaused && executor.t3SessionFeed) {
       await cancelT3OrganizeTurns(tx, executor.id)
       await tx.executorT3SessionFeed.update({
         where: { executorId: executor.id }, data: { ...clearT3Organize, digest: null, ciphertext: null },
@@ -263,16 +266,16 @@ export const reportExecutorHeartbeat = async (
       && sampled && +now - +sampled <= 30_000 && +sampled - +now <= 5_000
     const retired = await retireT3DevSlots(tx, executor.id,
       complete ? sampled : null, complete ? dev.activeT3ThreadIds! : null, now)
-    const newerHeartbeat = !executor.lastSeenAt || observedAt > executor.lastSeenAt
     const newerLocalMcp = !executor.localMcpObservedAt || observedAt > executor.localMcpObservedAt
+    const acceptedLocalMcp = input.localMcp !== undefined && newerLocalMcp ? input.localMcp : undefined
     // The report this one replaces, for the session intake to compare against.
-    const previousLocalMcp = input.localMcp === undefined || !newerLocalMcp
+    const previousLocalMcp = acceptedLocalMcp === undefined
       ? null
       : (await tx.executor.findUnique({ where: { id: executor.id }, select: { localMcp: true } }))?.localMcp ?? null
     const updated = await tx.executor.update({
       where: { id: executor.id },
       data: {
-        lastSeenAt: newerHeartbeat ? observedAt : executor.lastSeenAt,
+        lastSeenAt: newerLastSeen ? observedAt : executor.lastSeenAt,
         ...monitor.data,
         ...(newer && (dashboard || executor.builderellaObservedAt) ? {
           builderellaObservedAt: observedAt,
@@ -283,29 +286,21 @@ export const reportExecutorHeartbeat = async (
         ...(complete && retired && !('devMonitorCiphertext' in monitor.data) ? { devMonitorCiphertext: null } : {}),
         // A newer signed omission withdraws the suggestion. Other proof-bearing
         // traffic can advance lastSeenAt, so discovery has its own freshness clock.
-        ...(!executor.t3ConnectObservedAt || observedAt > executor.t3ConnectObservedAt ? {
+        ...(newerHeartbeat ? {
           t3ConnectObservedAt: observedAt,
           t3ConnectHost: discovery ? input.t3ConnectHost ?? null : null,
           t3SessionsServiceOnly: privatePairing && input.t3SessionsServiceOnly === true,
         } : {}),
-        // Absent leaves the stored report alone: a daemon that stops reporting
-        // has not told us its servers vanished, and overwriting the last
-        // observation with nothing would destroy the only thing we know.
-        // The same holds for the coding bridge's sessions within a report that
-        // was taken without them: the last list stays until one replaces it.
-        ...(input.localMcp === undefined || !newerLocalMcp
+        // Absent leaves the stored report alone; newerLocalMcp guards out-of-order packets.
+        ...(acceptedLocalMcp === undefined
           ? {}
           : {
-              localMcp: withLastKnownCodingSessions(previousLocalMcp, input.localMcp),
+              localMcp: withLastKnownCodingSessions(previousLocalMcp, acceptedLocalMcp),
               localMcpObservedAt: observedAt,
             }),
-        // Every heartbeat states the owner's pause: present means paused (since
-        // the first report that said so), absent means not. Only a newer
-        // heartbeat may transition ownerPausedAt so a replayed older packet
-        // within the freshness window cannot un-pause the computer.
+        // Only a newer heartbeat may transition ownerPausedAt.
         ...(newerHeartbeat
-          ? { ownerPausedAt: input.ownerPaused === true ? executor.ownerPausedAt ?? observedAt : null }
-          : {}),
+          ? { ownerPausedAt: input.ownerPaused === true ? executor.ownerPausedAt ?? observedAt : null } : {}),
         status: executor.status === 'offline' ? 'online' : executor.status,
         statusDetail: executor.status === 'offline'
           ? 'Authenticated executor daemon connected.'
@@ -329,20 +324,20 @@ export const reportExecutorHeartbeat = async (
     // sessions' turns, interruptions and closes wake their tickets, and a
     // machine back online resumes the work waiting for it (T5).
     await recordTicketWorkHeartbeatCostsInTransaction(tx, {
-      executorId: executor.id, localMcp: input.localMcp, now,
+      executorId: executor.id, localMcp: acceptedLocalMcp, now,
     })
     if (updated.status === 'online') {
       await intakeTicketWorkHeartbeatInTransaction(tx, {
         cameOnline: executorWasOffline(executor, now),
         executorId: executor.id,
-        ...(input.localMcp === undefined ? {} : { localMcp: input.localMcp }),
+        ...(acceptedLocalMcp === undefined ? {} : { localMcp: acceptedLocalMcp }),
         now,
         previousLocalMcp,
       })
     }
     const codingSessionClose = await takeExecutorCodingSessionClosesInTransaction(tx, {
       executorId: executor.id, connectionEpoch: input.connectionEpoch, observedAt,
-      ...(input.localMcp === undefined ? {} : { localMcp: input.localMcp }), now,
+      ...(acceptedLocalMcp === undefined ? {} : { localMcp: acceptedLocalMcp }), now,
     })
     return {
       existingSessionsAllowed: privatePairing,

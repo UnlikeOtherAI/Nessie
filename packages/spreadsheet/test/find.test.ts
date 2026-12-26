@@ -80,11 +80,48 @@ describe('find', () => {
         .matches.map((m) => m.a1),
       ['A2'],
     )
-    assert.throws(
-      () => findInWorkbook(model, { query: '(a+)+b', regex: true }),
-      (error: unknown) => error instanceof SpreadsheetEngineError && error.code === 'SPREADSHEET_UNSUPPORTED_FEATURE',
-    )
+    for (const unsafe of [
+      '(a+)+b',
+      '^((a|a))*$',
+      '(((a|aa)))*',
+      '(?:(?:a|ab))*',
+      '[^](a+)+[\\]]',
+      '[]|(a+)+b',
+      '\\x(a+)+',
+      'a*a*a*b',
+      '.*.*.*.*x',
+    ]) {
+      assert.throws(
+        () => findInWorkbook(model, { query: unsafe, regex: true }),
+        (error: unknown) => error instanceof SpreadsheetEngineError && error.code === 'SPREADSHEET_UNSUPPORTED_FEATURE',
+        `expected refusal for unsafe pattern: ${unsafe}`,
+      )
+    }
+    for (const linearSafe of [
+      '\\d{1,3}(,\\d{3})*',
+      '(cat|dog)+',
+      '(\\d{2}-)+\\d{2}',
+      '^\\s*\\w+\\s*=\\s*\\w+',
+      '.*foo.*bar.*baz.*',
+    ]) {
+      assert.doesNotThrow(
+        () => findInWorkbook(model, { query: linearSafe, regex: true, scope: { kind: 'sheet', sheet: 0 } }),
+        `expected acceptance for linear-safe pattern: ${linearSafe}`,
+      )
+    }
     assert.throws(() => findInWorkbook(model, { query: '' }), SpreadsheetEngineError)
+  })
+
+  it('pre-empts polynomial regex backtracking cleanly via the execution timeout', async () => {
+    const slowModel = await nodeModel('poly-redos')
+    runPaused(slowModel, () => {
+      slowModel.setUserInput(0, 1, 1, 'a'.repeat(4000))
+    })
+    const startedAt = performance.now()
+    const result = findInWorkbook(slowModel, { query: '.*a.*a.*a.*a.*b', regex: true })
+    const elapsedMs = performance.now() - startedAt
+    assert.equal(result.truncated, true)
+    assert.ok(elapsedMs < 1500, `expected polynomial regex to abort quickly, took ${elapsedMs}ms`)
   })
 
   it('truncates past the match limit', () => {

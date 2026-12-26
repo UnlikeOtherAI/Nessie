@@ -68,10 +68,8 @@ export const createOpenAiLikeConnector = (
   // through Ledger — take inline image parts. DeepSeek's chat API is text-only
   // and rejects them, so its turns stay plain strings.
   const supportsVision = provider !== 'deepseek'
-  // A DeepSeek key that is not Ledger's is a person's own (the personal
-  // subscription lane) or a direct deployment; either way the egress is a
-  // caller-influenced vendor host and goes through the pinned dispatcher.
-  const pinnedTransport = provider === 'deepseek' && !ledgerRouted
+  // DeepSeek direct calls and tenant-supplied custom endpoints use the IP-pinned dispatcher.
+  const pinnedTransport = !ledgerRouted && (provider === 'deepseek' || config.pinEgress === true)
   // Resolved once from code-owned facts. The dialect decides the thinking
   // switch, the output-cap field and whether an assistant turn's reasoning is
   // sent back, for `invoke`, `stream` and the raw `fetchCompletion` alike.

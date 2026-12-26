@@ -234,3 +234,38 @@ test('POST /v1/push caps target count and bounds concurrent upstream deliveries'
     await app.close()
   }
 })
+
+test('POST /v1/push authenticates before rate-limiting so unauthenticated floods cannot starve valid pushes', async () => {
+  const { sender } = fakeSender()
+  const app = buildGatewayApp({ config: config(), sender, logger: false })
+  try {
+    // Exhaust failed-auth bucket (60/min) from the same remote IP.
+    for (let i = 0; i < 60; i += 1) {
+      const bad = await app.inject({
+        method: 'POST',
+        url: '/v1/push',
+        headers: { authorization: 'Bearer wrong-key' },
+        payload: { targets: [], payload: { title: 'T', body: 'B' } },
+      })
+      assert.equal(bad.statusCode, 401)
+    }
+    const throttledBad = await app.inject({
+      method: 'POST',
+      url: '/v1/push',
+      headers: { authorization: 'Bearer wrong-key' },
+      payload: { targets: [], payload: { title: 'T', body: 'B' } },
+    })
+    assert.equal(throttledBad.statusCode, 429)
+
+    // Legitimate authenticated caller from the same proxy IP still succeeds.
+    const valid = await app.inject({
+      method: 'POST',
+      url: '/v1/push',
+      headers: { authorization: 'Bearer secret' },
+      payload: { targets: [], payload: { title: 'T', body: 'B' } },
+    })
+    assert.equal(valid.statusCode, 200)
+  } finally {
+    await app.close()
+  }
+})

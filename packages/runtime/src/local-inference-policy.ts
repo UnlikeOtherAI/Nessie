@@ -1,4 +1,5 @@
 import {
+  AGENT_PAIRING_SETTING_KEY,
   DOCUMENT_PUBLIC_LINKS_SETTING_KEY,
   LOCAL_INFERENCE_ENABLED_SETTING_KEY,
   LocalInferenceEnabledSettingValueSchema,
@@ -12,6 +13,7 @@ export { LOCAL_INFERENCE_ENABLED_SETTING_KEY }
  * prevents an arbitrary dotted key from acquiring an administrative bypass.
  */
 export const ADMIN_AUTHORED_SCOPED_SETTING_KEYS = new Set([
+  AGENT_PAIRING_SETTING_KEY,
   LOCAL_INFERENCE_ENABLED_SETTING_KEY,
   DOCUMENT_PUBLIC_LINKS_SETTING_KEY,
 ])

@@ -6,6 +6,7 @@ import { join } from 'node:path'
 
 import { SPREADSHEET_ENGINE_VERSION } from '@nessie/schemas'
 import { isEmptyDiffs, wrapNodeModel, type SpreadsheetEngineModel } from '@nessie/spreadsheet'
+import '@nessie/spreadsheet/node'
 
 import { batchRejected, unsupportedFeature } from './errors.js'
 

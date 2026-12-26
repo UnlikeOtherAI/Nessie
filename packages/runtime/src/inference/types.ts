@@ -36,6 +36,8 @@ export type ModelProviderConfig = {
    * never become a way to steer a request somewhere else.
    */
   extraHeaders?: Record<string, string>
+  /** Force IP-pinned `safeFetch` transport for tenant-configured custom endpoints. */
+  pinEgress?: boolean
 }
 
 export type ProviderHealthStatus =

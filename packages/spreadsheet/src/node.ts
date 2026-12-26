@@ -1,14 +1,56 @@
 import { createRequire } from 'node:module'
 import { readFileSync } from 'node:fs'
+import vm from 'node:vm'
 
 import { SPREADSHEET_ENGINE_VERSION } from '@nessie/schemas'
 
 import { wrapNodeModel, wrapWasmModel, type SpreadsheetEngineModel } from './engine.js'
+import { RegexExecutionTimeoutError, setTimedRegexRunner } from './find.js'
 import { setFormulaTokenizer, type MarkedToken } from './formula-shift.js'
 
 // Engine loading, kept in its own entry point so the browser bundle never pulls
 // the native binding in. The pinned pair is @ironcalc/nodejs 0.8.3 (this file)
 // and @ironcalc/wasm 0.8.4 (the admin, and `loadWasmModelForTests` below).
+
+const regexVmContext = vm.createContext(Object.create(null) as Record<string, unknown>)
+const regexTestScript = new vm.Script('new RegExp(source, flags).test(text)')
+const regexReplaceScript = new vm.Script('text.replace(new RegExp(source, flags), replacement)')
+
+const isVmTimeout = (error: unknown): boolean =>
+  typeof error === 'object'
+  && error !== null
+  && (error as { code?: unknown }).code === 'ERR_SCRIPT_EXECUTION_TIMEOUT'
+
+setTimedRegexRunner({
+  test(source, flags, text, timeoutMs) {
+    regexVmContext.source = source
+    regexVmContext.flags = flags
+    regexVmContext.text = text
+    try {
+      return Boolean(regexTestScript.runInContext(regexVmContext, { timeout: timeoutMs }))
+    } catch (error) {
+      if (isVmTimeout(error)) throw new RegexExecutionTimeoutError()
+      throw error
+    } finally {
+      regexVmContext.text = ''
+    }
+  },
+  replace(source, flags, text, replacement, timeoutMs) {
+    regexVmContext.source = source
+    regexVmContext.flags = flags
+    regexVmContext.text = text
+    regexVmContext.replacement = replacement
+    try {
+      return String(regexReplaceScript.runInContext(regexVmContext, { timeout: timeoutMs }))
+    } catch (error) {
+      if (isVmTimeout(error)) throw new RegexExecutionTimeoutError()
+      throw error
+    } finally {
+      regexVmContext.text = ''
+      regexVmContext.replacement = ''
+    }
+  },
+})
 
 const require = createRequire(import.meta.url)
 

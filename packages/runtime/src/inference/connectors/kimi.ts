@@ -25,7 +25,8 @@ import {
 import { toAnthropicPayload } from './anthropic-messages.js'
 import { createBaseSnapshot } from './model-capabilities.js'
 import { isLedgerEndpoint } from '../../ledger-identity.js'
-import { inferenceTransport } from '../inference-transport.js'
+import { safeFetch } from '../../url-safety.js'
+import { inferenceDispatcherTimeouts, inferenceTransport } from '../inference-transport.js'
 
 const DEFAULT_KIMI_MODEL = 'kimi-for-coding'
 const DEFAULT_KIMI_BASE_URL = 'https://api.kimi.com/coding'
@@ -47,6 +48,7 @@ export const createKimiConnector = (
 
   const baseUrl = config.baseUrl ?? DEFAULT_KIMI_BASE_URL
   const ledgerRouted = isLedgerEndpoint(baseUrl)
+  const pinnedTransport = !ledgerRouted && config.pinEgress === true
   const headers: Record<string, string> = ledgerRouted
     ? {
         Authorization: `Bearer ${config.apiKey}`,
@@ -97,13 +99,24 @@ export const createKimiConnector = (
     invocation?: ProviderInvocationRequest,
   ): Promise<Response> => {
     const path = ledgerRouted ? '/messages' : '/v1/messages'
-    // The idle-limit transport: a slow model is cut off only by the run's idle limit.
-    const response = await inferenceTransport.fetch(`${baseUrl}${path}`, {
+    const init: RequestInit = {
       body: invocation ? serializeProviderWire(invocation, body, 'messages') : JSON.stringify(body),
       headers: { ...requestHeaders, ...headers },
       method: 'POST',
       signal,
-    })
+    }
+    // The idle-limit transport: a slow model is cut off only by the run's idle limit.
+    const response = pinnedTransport
+      ? await safeFetch(
+        new URL(path.replace(/^\//, ''), `${baseUrl.replace(/\/+$/, '')}/`),
+        init,
+        {
+          credentialsPresent: true,
+          dispatcherTimeouts: inferenceDispatcherTimeouts(),
+          maxRedirects: 0,
+        },
+      )
+      : await inferenceTransport.fetch(`${baseUrl}${path}`, init)
 
     if (!response.ok) {
       throw await providerHttpError({

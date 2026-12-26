@@ -1,5 +1,6 @@
 import { Prisma } from '@prisma/client'
 import {
+  AGENT_PAIRING_SETTING_KEY, AgentPairingSettingSchema, AUTOMATIC_MEMBERSHIP_SETTING_KEY,
   DOCUMENT_PUBLIC_LINKS_SETTING_KEY, DocumentPublicLinksSettingSchema, LOCAL_INFERENCE_ENABLED_SETTING_KEY,
   MEMBER_AGENT_RULES_SETTING_KEY, MEMBER_SUPERVISION_SETTING_KEY, personalOnlySettingRefusal,
   SUPERVISED_INVITATIONS_SETTING_KEY, SUPERVISED_MEMBERS_GUIDANCE_SETTING_KEY, TEAM_INTERFACE_SETTING_KEY,
@@ -243,6 +244,17 @@ export const writeScopedSetting = async (
   if (input.key === DOCUMENT_PUBLIC_LINKS_SETTING_KEY
     && (input.scope === 'user' || (input.value !== null && !DocumentPublicLinksSettingSchema.safeParse(input.value).success))) {
     throw new ScopedSettingError('INVALID_SETTING_VALUE', 'Set document links to allowed or off for the organisation or team.')
+  }
+  if (input.key === AGENT_PAIRING_SETTING_KEY
+    && input.value !== null
+    && !AgentPairingSettingSchema.safeParse(input.value).success) {
+    throw new ScopedSettingError('INVALID_SETTING_VALUE', 'Set agent pairing to allowed or off.')
+  }
+  if (input.key === AUTOMATIC_MEMBERSHIP_SETTING_KEY) {
+    throw new ScopedSettingError(
+      'RESERVED_SETTING',
+      'Automatic domain membership is written through /api/v1/identity/organization/automatic-membership only.',
+    )
   }
   if (input.key === THEME_CATALOG_KEY) {
     throw new ScopedSettingError('RESERVED_SETTING', 'Theme catalogs are written through /api/v1/identity/themes only.')

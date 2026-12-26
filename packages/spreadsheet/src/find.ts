@@ -59,8 +59,31 @@ function rejected(message: string): SpreadsheetEngineError {
 }
 
 const FIND_SCAN_TIME_BUDGET_MS = 2_000
+const PER_CELL_REGEX_TIMEOUT_MS = 150
 
-export function compileQuery(options: FindOptions): (text: string) => boolean {
+export class RegexExecutionTimeoutError extends Error {
+  override readonly name = 'RegexExecutionTimeoutError'
+  constructor() {
+    super('regex execution exceeded time budget')
+  }
+}
+
+export interface TimedRegexRunner {
+  test: (source: string, flags: string, text: string, timeoutMs: number) => boolean
+  replace: (source: string, flags: string, text: string, replacement: string, timeoutMs: number) => string
+}
+
+let timedRegexRunner: TimedRegexRunner | null = null
+
+/** Register a runtime-backed pre-emptive regex executor (wired by `@nessie/spreadsheet/node`). */
+export function setTimedRegexRunner(runner: TimedRegexRunner | null): void {
+  timedRegexRunner = runner
+}
+
+export function compileQuery(
+  options: FindOptions,
+  remainingBudgetMs?: () => number,
+): (text: string) => boolean {
   const { query } = options
   if (query === '') throw rejected('find needs a non-empty query')
   if (query.length > 1000) throw rejected('a find query is limited to 1000 characters')
@@ -71,13 +94,27 @@ export function compileQuery(options: FindOptions): (text: string) => boolean {
         'this pattern can backtrack exponentially; nested quantifiers, backreferences and lookaround are not supported',
       )
     }
+    const source = options.wholeCell ? `^(?:${query})$` : query
+    const flags = options.matchCase ? 'u' : 'iu'
     let expression: RegExp
     try {
-      expression = new RegExp(options.wholeCell ? `^(?:${query})$` : query, options.matchCase ? 'u' : 'iu')
+      expression = new RegExp(source, flags)
     } catch (error) {
       throw rejected(`not a usable pattern: ${(error as Error).message}`)
     }
-    return (text) => expression.test(text)
+    return (text) => {
+      if (timedRegexRunner) {
+        const remaining = remainingBudgetMs ? remainingBudgetMs() : FIND_SCAN_TIME_BUDGET_MS
+        if (remaining <= 0) throw new RegexExecutionTimeoutError()
+        return timedRegexRunner.test(
+          source,
+          flags,
+          text,
+          Math.max(1, Math.min(PER_CELL_REGEX_TIMEOUT_MS, Math.ceil(remaining))),
+        )
+      }
+      return expression.test(text)
+    }
   }
   const needle = options.matchCase ? query : query.toLowerCase()
   return (text) => {
@@ -102,9 +139,9 @@ function scopeRanges(
 }
 
 export function findInWorkbook(model: SpreadsheetEngineModel, options: FindOptions): FindResult {
-  const test = compileQuery(options)
-  const limit = options.limit ?? FIND_MATCH_LIMIT
   const deadline = performance.now() + FIND_SCAN_TIME_BUDGET_MS
+  const test = compileQuery(options, () => deadline - performance.now())
+  const limit = options.limit ?? FIND_MATCH_LIMIT
   const matches: SpreadsheetMatch[] = []
   let scanned = 0
   let truncated = false
@@ -119,7 +156,18 @@ export function findInWorkbook(model: SpreadsheetEngineModel, options: FindOptio
         const text = options.inFormulas
           ? (model.cellContent(target.sheet, row, column) ?? '')
           : (model.formattedValue(target.sheet, row, column) ?? '')
-        if (text === '' || !test(text)) continue
+        if (text === '') continue
+        let matched: boolean
+        try {
+          matched = test(text)
+        } catch (error) {
+          if (error instanceof RegexExecutionTimeoutError) {
+            truncated = true
+            break
+          }
+          throw error
+        }
+        if (!matched) continue
         if (matches.length >= limit) {
           truncated = true
           break
@@ -162,10 +210,22 @@ export interface ReplaceResult {
   truncated: boolean
 }
 
-function replaceText(text: string, options: ReplaceOptions): string {
+function replaceText(text: string, options: ReplaceOptions, deadline: number): string {
   if (options.regex) {
+    const source = options.wholeCell ? `^(?:${options.query})$` : options.query
     const flags = options.matchCase ? 'gu' : 'giu'
-    const expression = new RegExp(options.wholeCell ? `^(?:${options.query})$` : options.query, flags)
+    if (timedRegexRunner) {
+      const remaining = deadline - performance.now()
+      if (remaining <= 0) throw new RegexExecutionTimeoutError()
+      return timedRegexRunner.replace(
+        source,
+        flags,
+        text,
+        options.replacement,
+        Math.max(1, Math.min(PER_CELL_REGEX_TIMEOUT_MS, Math.ceil(remaining))),
+      )
+    }
+    const expression = new RegExp(source, flags)
     return text.replace(expression, options.replacement)
   }
   if (options.wholeCell) return options.replacement
@@ -191,13 +251,24 @@ function replaceText(text: string, options: ReplaceOptions): string {
  */
 export function replaceInWorkbook(model: SpreadsheetEngineModel, options: ReplaceOptions): ReplaceResult {
   const found = findInWorkbook(model, options)
+  const replaceDeadline = performance.now() + FIND_SCAN_TIME_BUDGET_MS
   const replaced: ReplacedCell[] = []
   const refused: RefusedCell[] = []
+  let truncated = found.truncated
   for (const match of found.matches) {
     const before = options.inFormulas
       ? (model.cellContent(match.sheet, match.row, match.column) ?? '')
       : (model.formattedValue(match.sheet, match.row, match.column) ?? '')
-    const after = replaceText(before, options)
+    let after: string
+    try {
+      after = replaceText(before, options, replaceDeadline)
+    } catch (error) {
+      if (error instanceof RegexExecutionTimeoutError) {
+        truncated = true
+        break
+      }
+      throw error
+    }
     if (after === before) continue
     if (options.inFormulas && isFormula(after)) {
       const parses = formulaParses(after, options.getTokens ? { getTokens: options.getTokens } : {})
@@ -237,6 +308,6 @@ export function replaceInWorkbook(model: SpreadsheetEngineModel, options: Replac
     ),
     replaced,
     refused,
-    truncated: found.truncated,
+    truncated,
   }
 }

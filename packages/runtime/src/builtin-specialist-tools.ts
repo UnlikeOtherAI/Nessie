@@ -134,6 +134,7 @@ export const SPECIALIST_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       + 'agent_specialist_delegate. Tell the person what you added. Refused when they may not edit you. '
       + 'When your skills list has a guide to designing your team, read it first.',
     sharedAgentOnly: true,
+    agentManagement: true,
     requiresLiveRequester: true,
     safe: false,
     parameters: {

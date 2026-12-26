@@ -41,6 +41,7 @@ export interface GatewayConfig {
   apiKey: string
   host: string
   port: number
+  trustProxy?: boolean | number | string
   apns?: ApnsCredentials
   fcm?: FcmCredentials
 }
