@@ -33,7 +33,7 @@ type NodeSourceOption = {
 }
 
 type WorkflowNodeInspectorProps = {
-  channels: ChannelRecord[]
+  channels: ChannelRecord[] | undefined
   node: WorkflowCanvasNode
   nodeSource?: NodeSourceOption
   nodeSourceOptions: NodeSourceOption[]

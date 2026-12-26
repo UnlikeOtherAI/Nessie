@@ -219,7 +219,12 @@ test('a Message Send step has a channel picker and a message field, not only Adv
   const render = (config: Record<string, unknown>) =>
     renderToStaticMarkup(
       createElement(I18nextProvider, { i18n }, createElement(WorkflowNodeConfigFields, {
-        channels: [{ id: 'channel-1', label: 'Releases' }] as never,
+        channels: [
+          { id: 'channel-1', label: 'Releases', viewerCanPost: true },
+          { id: 'channel-2', label: 'Not joined', viewerCanPost: false },
+          { adminOnlyPosting: true, id: 'channel-3', label: 'Announcements', viewerCanPost: true },
+          { id: 'channel-4', label: 'Assistant', systemChannelType: 'personal_assistant', viewerCanPost: true },
+        ] as never,
         config,
         node: {
           config, id: 'announce', label: 'Message Send', sourceId: 'message_send',
@@ -237,4 +242,15 @@ test('a Message Send step has a channel picker and a message field, not only Adv
   const filled = render({ body: 'Deploy finished', channelId: 'channel-1', toolName: 'message_send' })
   assert.match(filled, />Deploy finished<\/textarea>/)
   assert.doesNotMatch(filled, /Message steps need a channel/)
+
+  // Only rooms a run the person starts can post to are offered.
+  assert.doesNotMatch(empty, /Not joined|Announcements|Assistant/)
+
+  // A saved room that is no longer offered stays the value and says why.
+  const unjoined = render({ body: 'x', channelId: 'channel-2', toolName: 'message_send' })
+  assert.match(unjoined, /<option[^>]*value="channel-2"[^>]*selected=""[^>]*>Not joined<\/option>/)
+  assert.match(unjoined, /You cannot post in this channel/)
+  const deleted = render({ body: 'x', channelId: 'channel-gone', toolName: 'message_send' })
+  assert.match(deleted, /<option[^>]*value="channel-gone"[^>]*selected=""[^>]*>Unavailable channel<\/option>/)
+  assert.match(deleted, /This channel is no longer available/)
 })

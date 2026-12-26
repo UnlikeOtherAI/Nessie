@@ -62,7 +62,8 @@ test('project navigation has no iteration planning sections', () => {
   assert.ok(!keys.includes('insights'))
 })
 
-test('the phone apps offer no backlog or insights tab or row either', () => {
+// A lint check on the text of the native files: no unit test reaches the tab list those screens build.
+test('source check: the phone apps’ code writes no backlog or insights tab or overview row', () => {
   const native = (path: string): string =>
     readFileSync(fileURLToPath(new URL(`../../mobile/modules/nessie-chat/${path}`, import.meta.url)), 'utf8')
   const android = 'android/src/main/java/works/nessie/chat/projects'

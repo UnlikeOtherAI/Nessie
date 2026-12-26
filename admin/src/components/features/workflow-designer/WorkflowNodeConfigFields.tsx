@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
 import { WORKFLOW_TRIGGER_TYPE_LABELS } from '../../../lib/workflow-designer/constants'
+import { postableMessageChannels } from '../../../lib/workflow-designer/message-channels'
 import type { WorkflowCanvasNode } from '../../../lib/workflow-designer/types'
 import type { ChannelRecord } from '../../../lib/api-client'
 import { Notice } from '../../primitives/Notice'
@@ -82,19 +83,27 @@ export const SettingsTextField = ({
   </label>
 )
 
-/** The room a step works in, with the warning its kind gives while none is chosen. */
+/**
+ * The room a step works in, with the warning its kind gives while none is chosen.
+ * A saved room that is no longer offered stays the shown value, with what is wrong
+ * with it, so it can be seen and changed. `channels` is absent while they load.
+ */
 const SettingsChannelField = ({
   channels,
   missing,
+  offered,
   onChange,
   value,
 }: {
-  channels: ChannelRecord[]
+  channels: ChannelRecord[] | undefined
   missing: string
+  offered: ChannelRecord[]
   onChange: (channelId: string) => void
   value: string
 }) => {
   const { t } = useTranslation('workflows')
+  const stale = value && channels && !offered.some((channel) => channel.id === value)
+  const staleChannel = stale ? channels.find((channel) => channel.id === value) : undefined
   return (
     <>
       <label className="grid gap-1.5">
@@ -105,16 +114,21 @@ const SettingsChannelField = ({
           value={value}
         >
           <option value="">{t('chooseChannel')}</option>
-          {channels.map((channel) => (
+          {stale ? (
+            <option disabled value={value}>
+              {staleChannel?.label ?? t('unavailableChannel')}
+            </option>
+          ) : null}
+          {offered.map((channel) => (
             <option key={channel.id} value={channel.id}>
               {channel.label}
             </option>
           ))}
         </select>
       </label>
-      {!value ? (
+      {!value || stale ? (
         <Notice size="sm" tone="warning">
-          {missing}
+          {!value ? missing : staleChannel ? t('channelNotPostable') : t('channelUnavailable')}
         </Notice>
       ) : null}
     </>
@@ -127,7 +141,7 @@ export const WorkflowNodeConfigFields = ({
   node,
   onConfigPatch,
 }: {
-  channels: ChannelRecord[]
+  channels: ChannelRecord[] | undefined
   config: Record<string, unknown>
   node: WorkflowCanvasNode
   onConfigPatch: (patch: Record<string, unknown>) => void
@@ -139,6 +153,7 @@ export const WorkflowNodeConfigFields = ({
         <SettingsChannelField
           channels={channels}
           missing={t('agentNeedsChannel')}
+          offered={channels ?? []}
           onChange={(channelId) => onConfigPatch({ channelId })}
           value={readString(config, 'channelId')}
         />
@@ -168,6 +183,7 @@ export const WorkflowNodeConfigFields = ({
           <SettingsChannelField
             channels={channels}
             missing={t('messageNeedsChannel')}
+            offered={postableMessageChannels(channels ?? [])}
             onChange={(channelId) => onConfigPatch({ channelId })}
             value={readString(config, 'channelId')}
           />

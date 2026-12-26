@@ -4,8 +4,11 @@ import SwiftUI
 // The page's menu, its edit mode and its sheets.
 
 extension DashboardPage {
+  /// A reader who may only look is offered neither Edit nor Rename.
+  var canEdit: Bool { !model.archived && model.detail?.viewerCanEdit == true }
+
   func beginEditing() {
-    guard let detail = model.detail, !model.archived else { return }
+    guard let detail = model.detail, canEdit else { return }
     arrangement.begin(detail)
   }
 
@@ -28,7 +31,7 @@ extension DashboardPage {
     }
     items.append(NessieMenuItem(dashboardsText("designer.follow"), selected: follow) { follow.toggle() })
     items.append(NessieMenuItem(dashboardsText("versions"), icon: .history) { showVersions = true })
-    if !archived {
+    if canEdit {
       items.append(NessieMenuItem(dashboardsText("rename.label"), icon: .pencil) {
         newTitle = model.detail?.title ?? ""
         renaming = true
@@ -46,7 +49,7 @@ extension DashboardPage {
       items.append(NessieMenuItem(dashboardsText("projects.dashboardDetail.done"), icon: .check) {
         arrangement.finish(model)
       })
-    } else if !archived {
+    } else if canEdit {
       items.append(NessieMenuItem(dashboardsText("projects.dashboardDetail.edit"), icon: .pencil) {
         beginEditing()
       })

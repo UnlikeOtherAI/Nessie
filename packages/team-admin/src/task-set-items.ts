@@ -20,7 +20,7 @@ export const validateTaskSetDependencies = async (
     where: { taskSetId, id: { in: ids }, sequence: { lt: sequence } },
   })
   if (count !== ids.length || ids.length !== dependencies.length) {
-    throw new TaskSetError('TASK_SET_DEPENDENCIES', 'Dependencies must name distinct earlier items in this set.')
+    throw new TaskSetError('TASK_SET_DEPENDENCIES', 'Dependencies must name distinct earlier items in this batch job.')
   }
 }
 
@@ -30,7 +30,7 @@ export const appendTaskSetItems = async (
   await lockTaskSet(tx, taskSetId)
   const set = await tx.taskSet.findUniqueOrThrow({ where: { id: taskSetId } })
   if (set.status !== 'draft' || set.inputClosedAt || set.source) {
-    throw new TaskSetError('TASK_SET_CLOSED', 'Add manual tasks while the set is a draft with no source.')
+    throw new TaskSetError('TASK_SET_CLOSED', 'Add manual tasks while the batch job is a draft with no source.')
   }
   let sequence = set.totalItems
   const added = []
@@ -93,7 +93,7 @@ export const updateTaskSetItemForActor = async (
     const item = await tx.taskSetItem.findFirst({ where: { id: itemId, taskSetId: id } })
     if (!item) throw new TaskSetError('TASK_SET_ITEM_NOT_FOUND', 'Task item not found.', 404)
     if (set.currentItemId || !['draft', 'paused', 'blocked'].includes(set.status) || ['running', 'completed', 'skipped'].includes(item.status)) {
-      throw new TaskSetError('TASK_SET_ITEM_BUSY', 'Pause the set to edit an unfinished item.')
+      throw new TaskSetError('TASK_SET_ITEM_BUSY', 'Pause the batch job to edit an unfinished item.')
     }
     if (input.dependencies) await validateTaskSetDependencies(tx, id, item.sequence, input.dependencies)
     if (Buffer.byteLength(JSON.stringify(input.input ?? {})) > 256_000) {

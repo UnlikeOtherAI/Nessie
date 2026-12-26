@@ -19,7 +19,8 @@ import type {
 /**
  * Test-run from the designer: persist the current graph, ensure an
  * installation exists (reusing an active one, installing otherwise), start a
- * run, then poll it while it executes. Step results map back onto canvas
+ * run of the saved graph (the installation keeps the one it was installed
+ * with), then poll it while it executes. Step results map back onto canvas
  * nodes via `stepKey`, which the worker sets to the graph step id — the same
  * id the canvas uses for its nodes.
  */
@@ -144,6 +145,7 @@ export const useWorkflowTestRun = ({
       const startedRun = await startRun.mutateAsync({
         installationId: installation.id,
         input: {},
+        useSavedGraph: true,
       })
       setRunId(startedRun.id)
     } catch (caught) {

@@ -112,26 +112,39 @@ private class AutoInspectorLines(
         }
     }
 
-    /** The room a step works in, with the warning its kind gives while none is chosen. */
-    private fun room(missing: String): Unit = with(lines) {
+    /**
+     * The room a step works in, with the warning its kind gives while none is chosen. A saved room that is no
+     * longer offered stays the shown value, with what is wrong with it, so it can be seen and changed.
+     */
+    private fun room(missing: String, offered: List<AutoValue>): Unit = with(lines) {
         val channel = step.config["channelId"].text
+        val name = { row: AutoValue -> row["label"].text.ifEmpty { row["name"].text } }
+        val stale = channel.isNotEmpty() && sources.channelsRead && offered.none { it.id == channel }
+        val saved = if (stale) sources.channels.firstOrNull { it.id == channel } else null
+        val kept = if (!stale) emptyList() else {
+            listOf(channel to (saved?.let(name) ?: adminText("workflows.unavailableChannel")))
+        }
         select("channel", adminText("workflows.channel"), channel,
-            listOf("" to adminText("workflows.chooseChannel")) +
-                sources.channels.map { it.id to it["label"].text.ifEmpty { it["name"].text } }) {
+            listOf("" to adminText("workflows.chooseChannel")) + kept + offered.map { it.id to name(it) }) {
             patch("channelId", it)
         }
         if (channel.isEmpty()) notice("channel-required", missing, NessieTone.Warning)
+        if (stale) {
+            val wrong = if (saved == null) adminText("workflows.channelUnavailable")
+                else adminText("workflows.channelNotPostable")
+            notice("channel-stale", wrong, NessieTone.Warning)
+        }
     }
 
     private fun agent(): Unit = with(lines) {
-        room(adminText("workflows.agentNeedsChannel"))
+        room(adminText("workflows.agentNeedsChannel"), sources.channels)
         setting("prompt", adminText("workflows.instruction"), adminText("workflows.instructionPlaceholder"),
             area = true)
         setting("subject", adminText("workflows.subjectOptional"), adminText("workflows.threadSubject"))
     }
 
     private fun message(): Unit = with(lines) {
-        room(adminText("workflows.messageNeedsChannel"))
+        room(adminText("workflows.messageNeedsChannel"), postableChannels(sources.channels))
         val label = adminText("workflows.messageBody")
         val body = step.config["body"].text
         field("config-body", label, body, area = true, placeholder = adminText("workflows.messagePlaceholder"),

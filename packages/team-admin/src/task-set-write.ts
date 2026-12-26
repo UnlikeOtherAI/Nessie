@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from 'node:util'
 import { Prisma } from '@prisma/client'
 import {
   personalAssistantHomeKey, TaskSetCreateSchema, TaskSetUpdateSchema, TaskSetProcessorSchema,
@@ -34,6 +35,17 @@ export const validateTaskSetReceiver = async (
     channel: { organizationId: actor.tenant.organizationId, deletedAt: null, members: { some: { userId } } },
   }, select: { id: true } })
   if (!binding) throw new TaskSetError('TASK_SET_RECEIVER', 'Select an agent in a conversation you can access.', 403)
+}
+
+/**
+ * The old handoff names the old receiver. Retiring it, rather than deleting it,
+ * keeps what was sent on record and lets Retry delivery write a new one.
+ */
+const retireTaskSetHandoff = async (tx: Prisma.TransactionClient, taskSetId: string): Promise<void> => {
+  await tx.agentMailboxMessage.updateMany({
+    where: { taskSetId, status: { in: ['queued', 'processing'] } }, data: { status: 'dead_letter' },
+  })
+  await tx.agentMailboxMessage.updateMany({ where: { taskSetId }, data: { correlationId: null } })
 }
 
 export const createTaskSetForActor = async (
@@ -109,12 +121,20 @@ export const updateTaskSetForActor = async (
   return deps.prisma.$transaction(async (tx) => {
     await lockTaskSet(tx, id)
     const set = await tx.taskSet.findUniqueOrThrow({ where: { id } })
-    if (!['draft', 'paused', 'blocked'].includes(set.status) || set.currentItemId) {
-      throw new TaskSetError('TASK_SET_BUSY', 'Wait for the active item to stop before editing the set.')
+    // A finished job whose delivery is blocked may name a receiver that no longer
+    // exists, so that one field stays open: the results are already saved.
+    const undelivered = set.status === 'completed' && set.deliveryStatus === 'blocked'
+    if (undelivered && Object.keys(patch).some((key) => key !== 'receiver')) {
+      throw new TaskSetError('TASK_SET_FINISHED', 'This batch job is finished. Only its receiver can change.')
+    }
+    if (!undelivered && (!['draft', 'paused', 'blocked'].includes(set.status) || set.currentItemId)) {
+      throw new TaskSetError('TASK_SET_BUSY', 'Wait for the active item to stop before editing the batch job.')
     }
     if (patch.source !== undefined && (set.totalItems > 0 || set.inputClosedAt)) {
       throw new TaskSetError('TASK_SET_SOURCE_FROZEN', 'The input revision is frozen; create another batch job.')
     }
+    const receiverChanged = patch.receiver !== undefined && !isDeepStrictEqual(patch.receiver, set.receiver)
+    if (undelivered && receiverChanged) await retireTaskSetHandoff(tx, id)
     const updated = await tx.taskSet.update({ where: { id }, data: {
       ...(patch.name === undefined ? {} : { name: patch.name }),
       ...(patch.objective === undefined ? {} : { objective: patch.objective }),
@@ -127,7 +147,9 @@ export const updateTaskSetForActor = async (
       disclosure: taskSetJson(mergeTaskSetDisclosure(set.disclosure, source?.disclosure, disclosure)),
       ...(patch.output ? { output: taskSetJson(patch.output) } : {}),
       ...(patch.receiver === undefined ? {} : { receiver: patch.receiver ? taskSetJson(patch.receiver) : Prisma.DbNull,
-        deliveryStatus: patch.receiver ? 'pending' : 'none' }),
+        // A finished job sends nothing until its owner chooses Retry delivery.
+        deliveryStatus: patch.receiver ? undelivered ? 'blocked' : 'pending' : 'none' }),
+      ...(undelivered && receiverChanged ? { reason: null } : {}),
       ...(patch.maxAttempts === undefined ? {} : { maxAttempts: patch.maxAttempts }),
       ...(patch.maxParallelRequests === undefined ? {} : { maxParallelRequests: patch.maxParallelRequests }),
       ...(patch.search === undefined ? {} : { search: patch.search }),

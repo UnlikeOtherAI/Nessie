@@ -116,13 +116,15 @@ private fun DashboardContent(state: DashboardPageState, detail: DashboardDetail)
                     session.dashboards("designer.title"), onClick = { state.openDesigner() },
                     variant = NessieButtonVariant.Primary,
                 )
-                NessieButton(
-                    session.dashboards("projects.dashboardDetail.addWidgetYourself"),
-                    onClick = {
-                        state.beginEditing()
-                        state.present(null)
-                    },
-                )
+                if (state.canEdit) {
+                    NessieButton(
+                        session.dashboards("projects.dashboardDetail.addWidgetYourself"),
+                        onClick = {
+                            state.beginEditing()
+                            state.present(null)
+                        },
+                    )
+                }
             }
         }
         DashboardNotes(state, detail)

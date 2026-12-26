@@ -87,7 +87,7 @@
       "Write the <strong>Receiver instructions</strong>. When the job finishes, the agent gets the results with them."
     ],
     "after": [
-      "The job page shows the delivery as <strong>Not sent</strong>, <strong>Pending</strong>, <strong>Delivered</strong> or <strong>Blocked</strong>. If it is blocked, check the conversation and choose <strong>Retry delivery</strong>. The finished items are not run again. Being in a conversation does not by itself let an agent share data there that the others may not see."
+      "The job page shows the delivery as <strong>Not sent</strong>, <strong>Pending</strong>, <strong>Delivered</strong> or <strong>Blocked</strong>. If it is blocked, check the conversation and choose <strong>Retry delivery</strong>. If the receiver is no longer there, open <strong>Change receiver</strong> on the job, choose another one, then choose <strong>Retry delivery</strong>. The finished items are not run again. Being in a conversation does not by itself let an agent share data there that the others may not see."
     ]
   },
   "run": {
@@ -95,7 +95,7 @@
     "steps": [
       "Choose <strong>Start processing</strong>. A file is imported first, then items run one by one.",
       "Follow the count of completed items. <strong>Open current item</strong> shows the one running now, and <strong>Refresh</strong> reads the latest state.",
-      "To stop for a while, choose <strong>Pause batch job</strong>. The current item stops, then the job waits. <strong>Resume batch job</strong> carries on and keeps finished results.",
+      "To stop for a while, choose <strong>Pause batch job</strong>. The current item stops, then the job waits. Once it has stopped, <strong>Resume batch job</strong> carries on and keeps finished results.",
       "To stop for good, choose <strong>Cancel batch job</strong>. A cancelled job cannot be resumed."
     ],
     "after": [
@@ -128,7 +128,7 @@
       { "term": "Ollama search", "meaning": "Set it up on the computer, or replace a rejected credential. If the quota is used up, wait for it to reset. If a response is too large, ask a narrower question." },
       { "term": "The result does not match the spreadsheet", "meaning": "The result is not valid JSON, a mapped field is missing or a value is too long for an Excel cell. Change the instructions or the mapping, or save as JSON Lines, then retry." },
       { "term": "Input or output is unavailable or changed", "meaning": "Restore your access or the file. If the file itself changed, create a new job from the version you want. If the output folder is gone, choose another." },
-      { "term": "The receiver could not be reached", "meaning": "Results are saved. Check the agent’s conversation and its permission to read them, then retry delivery." },
+      { "term": "The receiver could not be reached", "meaning": "Results are saved. Check the agent’s conversation and its permission to read them, or choose another receiver with <strong>Change receiver</strong>, then retry delivery." },
       { "term": "Your access needs reauthorisation", "meaning": "Restore your access to the organisation and to the input, then retry." },
       { "term": "Ask an administrator to review this job", "meaning": "A record or permission could not be verified. An organisation admin needs to look at it." }
     ]

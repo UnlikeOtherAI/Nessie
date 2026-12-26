@@ -73,6 +73,8 @@ export type DashboardSourceNote = {
 
 export type DashboardDetailRecord = DashboardRecord & {
   viewerCanDelete?: boolean
+  /** Whether this reader may rename, arrange and change widgets; a member who may only look cannot. */
+  viewerCanEdit?: boolean
   widgets: DashboardWidgetRecord[]
 }
 

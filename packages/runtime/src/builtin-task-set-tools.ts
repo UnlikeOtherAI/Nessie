@@ -116,7 +116,8 @@ export const TASK_SET_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     id: 'task_set_update', category: 'workflows', label: 'Update Batch Job', safe: false,
     summary: 'Edit the configuration of a stopped batch job.',
     description: 'Patch only changed fields in a draft, paused or blocked job after its current item stops. '
-      + 'The source version and selection are immutable once items exist. Receiver remains optional.',
+      + 'The source version and selection are immutable once items exist. Receiver remains optional. '
+      + 'A finished job whose delivery is blocked takes a new receiver and nothing else; then retry it.',
     parameters: { type: 'object', properties: { taskSetId: id, patch: { type: 'object', properties: configuration } },
       required: ['taskSetId', 'patch'] }, inputSchema: setId.extend({ patch: TaskSetUpdateSchema }),
   },

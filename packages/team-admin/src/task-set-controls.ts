@@ -38,12 +38,12 @@ export const controlTaskSetForActor = async (
       : undefined
     if (receipt?.replay) return taskSetRecord(set)
     if (processor && set.revision !== previous.revision) {
-      throw new TaskSetError('TASK_SET_BUSY', 'The set changed before it could start. Try again.')
+      throw new TaskSetError('TASK_SET_BUSY', 'The batch job changed before it could start. Try again.')
     }
     let parent: Prisma.InputJsonObject | undefined
     if (processor && !receipt) {
       const denied = () => new TaskSetError('TASK_SET_PARENT_REQUIRED',
-        'Starting this set requires an authorized agent run or its owner.', 403)
+        'Starting this batch job requires an authorized agent run or its owner.', 403)
       if (!invocation || invocation.agentId !== actor.actionContext.agentId
         || (actor.actor.actorType !== 'user' && actor.actor.actorType !== 'agent')
         || (actor.actor.actorType === 'user' && actor.actor.actorId !== set.ownerUserId)
@@ -80,7 +80,7 @@ export const controlTaskSetForActor = async (
       return taskSetRecord(updated)
     }
     if (['completed', 'cancelled'].includes(set.status)) {
-      throw new TaskSetError('TASK_SET_FINISHED', 'This set is finished. Create a new set to process it again.')
+      throw new TaskSetError('TASK_SET_FINISHED', 'This batch job is finished. Create a new batch job to process it again.')
     }
     let status = set.status
     if (action.action === 'pause' || action.action === 'cancel') {
@@ -110,10 +110,10 @@ export const controlTaskSetForActor = async (
     } else {
       if (set.currentItemId) throw new TaskSetError('TASK_SET_BUSY', 'Wait for the active processor to stop.')
       if (action.action === 'start' && !['draft', 'ready'].includes(set.status)) {
-        throw new TaskSetError('TASK_SET_ALREADY_STARTED', 'Use Resume to continue this set.')
+        throw new TaskSetError('TASK_SET_ALREADY_STARTED', 'Use Resume to continue this batch job.')
       }
       if (action.action !== 'start' && !['paused', 'blocked', 'waiting'].includes(set.status)) {
-        throw new TaskSetError('TASK_SET_NOT_PAUSED', 'This set is already processing.')
+        throw new TaskSetError('TASK_SET_NOT_PAUSED', 'This batch job is already processing.')
       }
       if (!set.source && set.totalItems === 0) throw new TaskSetError('TASK_SET_EMPTY', 'Add tasks before starting.')
       if (action.action === 'retry') {

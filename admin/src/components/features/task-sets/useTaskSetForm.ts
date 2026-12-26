@@ -34,6 +34,8 @@ const toInput = (draft: FormDraft) => {
 
 export type TaskSetFormProps = {
   sourceLocked?: boolean
+  /** A finished job whose delivery is blocked: only its receiver can change. */
+  receiverOnly?: boolean
   initial: TaskSetCreate
   identity: string
   onSave: (input: TaskSetCreate) => Promise<TaskSetRecord>

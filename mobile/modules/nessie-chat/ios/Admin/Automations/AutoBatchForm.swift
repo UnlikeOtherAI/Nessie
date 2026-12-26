@@ -34,6 +34,8 @@ struct AutoBatchForm: View {
   }
 
   private var locked: Bool { job.map { $0["totalItems"].count > 0 || $0["status"].text != "draft" } ?? false }
+  /// A finished job is only edited to replace the receiver its delivery is blocked on.
+  private var receiverOnly: Bool { job?["status"].text == "completed" }
   private var sourcePage: String { draft.source["pageId"].text }
   private var outputSpace: String { draft.output["spaceId"].text }
 
@@ -61,6 +63,11 @@ struct AutoBatchForm: View {
     .task(id: folders.pagesPath(outputSpace)) {
       await folders.pages.load(session, folders.pagesPath(outputSpace))
     }
+  }
+
+  private func conversations(_ agentID: String) -> [ChatValue] {
+    AutoBatchDraft.receiverChannels(
+      channels.data?.items ?? [], agent: agents.data?.items.first { $0.id == agentID })
   }
 
   private var sourceSpace: String {
@@ -117,7 +124,23 @@ struct AutoBatchForm: View {
   // MARK: Lines
 
   private var items: [AutoItem] {
-    var items = [
+    var items: [AutoItem] = receiverOnly
+      ? [.notice("receiver-only", adminText("taskSets.form.receiverOnly"))] : workItems
+    items += receiverItems
+    if job == nil {
+      if let error = work.error { items.append(.notice("error", error, .danger)) }
+      items.append(.button(
+        "create", work.busy ? adminText("taskSets.form.creating") : adminText("taskSets.create.submit"),
+        primary: true, disabled: work.busy, run: create))
+    } else {
+      items += saver.status(session)
+      items.append(.button("done", adminText("common.close"), run: close))
+    }
+    return items
+  }
+
+  private var workItems: [AutoItem] {
+    var items: [AutoItem] = [
       text("name", adminText("taskSets.form.name"), draft.name, required: true, limit: 200) { $0.name = $1 },
       text("objective", adminText("taskSets.form.objective"), draft.objective, area: true, required: true) {
         $0.objective = $1
@@ -129,16 +152,6 @@ struct AutoBatchForm: View {
     items += limitItems
     items += sourceItems
     items += outputItems
-    items += receiverItems
-    if job == nil {
-      if let error = work.error { items.append(.notice("error", error, .danger)) }
-      items.append(.button(
-        "create", work.busy ? adminText("taskSets.form.creating") : adminText("taskSets.create.submit"),
-        primary: true, disabled: work.busy, run: create))
-    } else {
-      items += saver.status(session)
-      items.append(.button("done", adminText("common.close"), run: close))
-    }
     return items
   }
 
@@ -307,9 +320,11 @@ struct AutoBatchForm: View {
         [("", adminText("taskSets.form.noReceiver"))] + (agents.data?.items ?? []).map {
           ($0.id, $0["name"].text + " · " + String($0.id.prefix(8)))
         }) { next in
+        // A conversation the newly chosen agent is not in is dropped with the old agent.
+        let kept = conversations(next).contains { $0.id == receiver["channelId"].text }
         change { draft in
           draft.receiver = next.isEmpty ? .null : .object([
-            "agentId": .string(next), "channelId": .string(receiver["channelId"].text),
+            "agentId": .string(next), "channelId": .string(kept ? receiver["channelId"].text : ""),
             "instructions": .string(receiver["instructions"].text)
           ])
         }
@@ -319,11 +334,16 @@ struct AutoBatchForm: View {
     if let pending = channels.state(session, adminText("taskSets.form.conversationsError"), prefix: "channels-") {
       items += pending
     } else {
-      items.append(.select("channel", adminText("taskSets.form.receiverConversation"), receiver["channelId"].text,
+      let offered = conversations(receiver["agentId"].text)
+      let chosen = offered.contains { $0.id == receiver["channelId"].text } ? receiver["channelId"].text : ""
+      items.append(.select("channel", adminText("taskSets.form.receiverConversation"), chosen,
         [("", adminText("taskSets.form.chooseConversation"))]
-          + (channels.data?.items ?? []).map { ($0.id, $0["label"].text) }) { next in
+          + offered.map { ($0.id, $0["label"].text) }) { next in
         change { $0.receive("channelId", next) }
       })
+      if offered.isEmpty {
+        items.append(.notice("channel-none", adminText("taskSets.form.noEligibleConversation")))
+      }
     }
     items.append(text("receiver-notes", adminText("taskSets.form.receiverInstructions"),
       receiver["instructions"].text, area: true, required: true) { $0.receive("instructions", $1) })

@@ -3,6 +3,7 @@ import test from 'node:test'
 import { randomUUID } from 'node:crypto'
 import { Prisma } from '@prisma/client'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
+import { controlTaskSetForActor, updateTaskSetForActor, type TaskSetModelDeps } from '@nessie/team-admin'
 import { assertTaskSetDeliveryDestination } from './delivery.js'
 import { taskSetFinalizationFixture } from './finalization-fixture.js'
 import { finalizeTaskSet } from './finalize.js'
@@ -107,6 +108,47 @@ dbTest('receiver retry keeps one mailbox handoff and never reruns completed item
   await f.prisma.agentMailboxMessage.update({ where: { id: mail.id }, data: { status: 'delivered' } })
   await finalizeTaskSet(f.deps, f.set.id)
   assert.equal((await f.prisma.taskSet.findUniqueOrThrow({ where: { id: f.set.id } })).deliveryStatus, 'delivered')
+  assert.equal(await f.prisma.taskSetAttempt.count({ where: { item: { taskSetId: f.set.id } } }), 0)
+})
+
+dbTest('a finished job with a blocked delivery takes a new receiver, and Retry delivery sends it there', async (t) => {
+  const f = await taskSetFinalizationFixture(t)
+  const actor = AuthorizedActionContextSchema.parse(f.origin)
+  const deps = { prisma: f.prisma, ledgerIdentity: null } as TaskSetModelDeps
+  await f.prisma.taskSet.update({ where: { id: f.set.id }, data: {
+    receiver: { agentId: f.receiver.id, channelId: f.channel.id, instructions: 'Report.' }, deliveryStatus: 'pending',
+  } })
+  await finalizeTaskSet(f.deps, f.set.id)
+  const first = await f.prisma.agentMailboxMessage.findFirstOrThrow({ where: { taskSetId: f.set.id } })
+  // The receiver is taken out of the conversation, so the handoff cannot be made.
+  await f.prisma.agentBinding.deleteMany({ where: { agentId: f.receiver.id, channelId: f.channel.id } })
+  await f.prisma.agentMailboxMessage.update({ where: { id: first.id }, data: { status: 'dead_letter' } })
+  await finalizeTaskSet(f.deps, f.set.id)
+  assert.equal((await f.prisma.taskSet.findUniqueOrThrow({ where: { id: f.set.id } })).deliveryStatus, 'blocked')
+
+  const elsewhere = await f.prisma.channel.create({ data: {
+    organizationId: f.org.id, projectId: f.channel.projectId, teamId: f.channel.teamId, label: 'Elsewhere',
+    slug: 'elsewhere', visibility: 'private', members: { create: { userId: f.user.id } },
+  } })
+  await f.prisma.agentBinding.create({ data: { agentId: f.receiver.id, channelId: elsewhere.id } })
+  await assert.rejects(updateTaskSetForActor(deps, actor, f.set.id, { name: 'Other' }), { code: 'TASK_SET_FINISHED' })
+  const changed = await updateTaskSetForActor(deps, actor, f.set.id, {
+    receiver: { agentId: f.receiver.id, channelId: elsewhere.id, instructions: 'Report here.' },
+  })
+  assert.equal(changed.status, 'completed')
+  assert.equal(changed.deliveryStatus, 'blocked')
+  assert.equal(changed.reason, null)
+
+  await controlTaskSetForActor(deps, actor, f.set.id, { action: 'retry' })
+  await finalizeTaskSet(f.deps, f.set.id)
+  const sent = await f.prisma.agentMailboxMessage.findFirstOrThrow({
+    where: { taskSetId: f.set.id, correlationId: `task-set:${f.set.id}` },
+  })
+  assert.equal(sent.channelId, elsewhere.id)
+  assert.equal(sent.status, 'queued')
+  assert.match(sent.body, /Report here\./)
+  const delivery = { ...sent, taskSetId: f.set.id, toAgentId: f.receiver.id }
+  assert.equal(await authorizeTaskSetMailbox(f.prisma, delivery), 'ready')
   assert.equal(await f.prisma.taskSetAttempt.count({ where: { item: { taskSetId: f.set.id } } }), 0)
 })
 

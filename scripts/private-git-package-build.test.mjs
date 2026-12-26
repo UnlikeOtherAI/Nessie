@@ -206,7 +206,7 @@ test('external output and linked source are rejected', () => {
   assert.throws(() => preparePrivateGitPackage(setup), /must not contain links/)
 })
 
-test('no preparation step reaches a repository over SSH', () => {
+test('source check: no preparation script writes an SSH repository address', () => {
   // A machine with no GitHub key must be able to prepare every pinned package.
   const here = dirname(fileURLToPath(import.meta.url))
   for (const name of ['private-git-build-tools.mjs', 'private-git-package-build.mjs', 'private-git-package-recipes.mjs']) {
