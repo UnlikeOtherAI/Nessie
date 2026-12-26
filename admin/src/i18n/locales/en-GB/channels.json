@@ -75,7 +75,7 @@
     "visibility": "Visibility",
     "public": "Public",
     "protected": "Protected",
-    "publicHelp": "Anyone in the organisation can find this channel, read it and join.",
+    "publicHelp": "Anyone in the team can find this channel, read it and join.",
     "protectedHelp": "Shown with a lock. People outside it see only its name and who is in it, and are added by someone already here.",
     "missingTeam": "This project has no resolved team. Channel creation is unavailable.",
     "cancel": "Cancel",
@@ -1371,8 +1371,8 @@
     },
     "visibility": {
       "public": "Public",
-      "publicDescription": "Everyone in the organisation can find it and join.",
-      "publicConsequence": "Choosing Public applies at once: everyone in the organisation can find this channel and join it.",
+      "publicDescription": "Everyone in the team can find it and join.",
+      "publicConsequence": "Choosing Public applies at once: everyone in the team can find this channel and join it.",
       "protected": "Protected",
       "protectedDescription": "Only the people in it can read it. Everyone else has to be added.",
       "protectedConsequence": "Choosing Protected applies at once: people outside this channel can no longer find it, and any computer access a ticket automation has here ends."
