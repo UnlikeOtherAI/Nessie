@@ -12,7 +12,7 @@ import { financeNativeInputCommitment, freezeFinanceNativeIntent } from './commi
 import { FinanceNativeCoreError, refuseFinanceNativeCore as refuse } from './errors.js'
 import { FinanceCashError } from '../finance-cash/values.js'
 import type { FinanceProposalCommit } from '../finance-proposals.js'
-import { resolveFinanceEntityKey, type FinanceEntityRef } from '../finance-entities/scope.js'
+import { FinanceEntityError, resolveFinanceEntityKey, type FinanceEntityRef } from '../finance-entities/scope.js'
 
 type Command = { contractVersion: 1; ledgerId: string; key: string }
 export type FinanceNativeTransaction = {
@@ -162,7 +162,9 @@ export const executeFinanceNativeMutation = async <C extends Command>(db: Prisma
     }, { isolationLevel: 'ReadCommitted', maxWait: 5000, timeout: approval ? 30000 : 15000 })
   } catch (error) {
     await access.recheckDelivery(db)
+    // An unknown or archived business is refused before anything is written.
     if (error instanceof FinanceNativeCoreError || error instanceof FinanceNativeAccessError
+      || error instanceof FinanceEntityError
       || approval && error instanceof FinanceCashError) throw error
     // A transaction/transport error is not evidence of non-acceptance; reconcile the original key.
     throw new FinanceNativeCoreError('transaction_failed', error)

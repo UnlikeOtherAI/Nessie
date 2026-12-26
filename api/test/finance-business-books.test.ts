@@ -1,55 +1,10 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import type { TestContext } from 'node:test'
-import Fastify from 'fastify'
-import { AuthorizedActionContextSchema } from '@nessie/schemas'
-import { FINANCE_CASH_RECOVERY_RESOURCE } from '@nessie/schemas/finance-cash-recovery'
-import { registerFinanceCashRoutes } from '../src/routes/finance-cash.js'
-import type { RouteDeps } from '../src/routes/types.js'
-import { createFinanceEntity } from '../src/services/finance-entities/service.js'
 import { reviewEmployeeReceipt } from '../src/services/finance-employee/review.js'
-import { createPolicyRule } from '../src/services/policy-rules.js'
-import { admitLocalFinanceHuman } from './finance-authority.fixture.js'
-import { cashBook, dbTest } from './finance-cash-book.fixture.js'
+import { dbTest } from './finance-cash-book.fixture.js'
+import { twoBusinesses } from './finance-two-businesses.fixture.js'
 
-const base = '/api/v1/finance'
-const origin = 'https://finance.test'
 const date = '2026-01-02'
-
-/** One team with two businesses, reached only through the routes the pages call. */
-async function twoBusinesses(t: TestContext) {
-  const fixture = await cashBook(t)
-  const { db, scope, user, receiptFiles } = fixture
-  // Finding a saved operation by its key is a permission of its own, given to a person by name.
-  await createPolicyRule(db, { organizationId: scope.organizationId, scope: 'team', scopeId: scope.teamId,
-    action: 'view', resourceType: FINANCE_CASH_RECOVERY_RESOURCE, effect: 'allow', createdBy: user.id,
-    bindings: [{ actorType: 'user', actorId: user.id }] })
-  // The receipt queue is for a person in a browser session, so the actor has one.
-  const actor = await admitLocalFinanceHuman(db, AuthorizedActionContextSchema.parse({
-    actor: { actorType: 'user', actorId: user.id }, tenant: scope,
-    actionContext: { requestId: randomUUID(), sessionId: randomUUID() } }))
-  const usual = await createFinanceEntity(db, scope, { name: 'London Ltd', countryCode: 'GB', currency: 'GBP',
-    entityKind: 'company', isDefault: true })
-  const second = await createFinanceEntity(db, scope, { name: 'Brno s.r.o.', countryCode: 'CZ', currency: 'CZK',
-    entityKind: 'company', isDefault: false })
-  const app = Fastify()
-  t.after(() => app.close())
-  app.addHook('onRequest', async request => { request.authenticatedWith = 'session' })
-  registerFinanceCashRoutes(app, { prisma: db, fileService: receiptFiles.files, requireActorContext: () => actor,
-    requireUserActor: () => true, config: { mode: 'hosted' }, allowedCorsOrigins: new Set([origin]),
-    parseHeaderValue: (value: string) => value, isJsonContentType: () => true } as unknown as RouteDeps)
-  const address = (path: string, business?: string) =>
-    base + path + (business ? (path.includes('?') ? '&' : '?') + 'entityId=' + business : '')
-  const read = async (path: string, business?: string) => app.inject({ url: address(path, business) })
-  const send = async (path: string, command: object, business?: string, key: string = randomUUID()) => app.inject({
-    method: 'POST', url: address(path, business), headers: { origin }, payload: { key, command } })
-  const saved = async (path: string, command: object, business?: string, key?: string) => {
-    const response = await send(path, command, business, key)
-    assert.equal(response.statusCode, 200, response.body)
-    return response.json().data.resultId as string
-  }
-  return { ...fixture, actor, usual, second, read, send, saved }
-}
 
 dbTest('suppliers, bills, categories and reports read and write only the chosen business', async t => {
   const { second, usual, read, send, saved } = await twoBusinesses(t)

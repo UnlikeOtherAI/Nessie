@@ -18,7 +18,6 @@ import { registerFinanceGeneralLedgerStatementRoutes } from './finance-general-l
 import { createFinanceNativeRouteBoundary, parseFinanceNativeTransport as parse } from './finance-native-boundary.js'
 import {
   FinanceEntityError,
-  listFinanceBookProposals,
   readFinanceEntityQuery,
 } from '../services/finance-entities/scope.js'
 import type { RouteDeps } from './types.js'
@@ -83,7 +82,7 @@ export function registerGeneralLedgerRoutes(app: FastifyInstance, deps: RouteDep
   app.get(base + '/proposals', (request, reply) => run(request, reply, false, async actor => {
     const { entityRef, query: rawQuery } = readFinanceEntityQuery(request)
     if (!parse(empty, rawQuery, reply)) return
-    return listFinanceBookProposals(db, actor.tenant, entityRef, () => listGeneralLedgerProposals(db, actor))
+    return listGeneralLedgerProposals(db, actor, entityRef)
   }))
   app.get(base + '/close-review', (request, reply) => run(request, reply, false, async (actor, protect) => {
     const { entityRef, query: rawQuery } = readFinanceEntityQuery(request)

@@ -38,11 +38,12 @@ const proposalFor = (action: FinancePayableCommand['action']) => createFinancePr
   review: FinancePayableProposalReviewSchema,
   receipt: FinancePayableEffectReceiptSchema,
   view: { resourceType: 'finance_cash', action: 'view' },
+  followsBook: true,
   normalize,
   readReview: readFinancePayableProposalReview,
   lockReview: lockFinancePayableBook,
-  // Named, not passed whole: the approval's confirmation follows these and is no business to save under.
-  apply: (db, person, key, command, approval) => saveFinancePayable(db, person, key, command, approval),
+  apply: (db, person, key, command, approval) =>
+    saveFinancePayable(db, person, key, command, approval, approval.entity),
 })
 
 export const financePayableProposalServices = {
@@ -58,12 +59,12 @@ export const openFinancePayableProposal = (db: PrismaClient, actor: AuthorizedAc
   command: FinancePayableCommand) => financePayableProposalServices[command.action].open(db, actor, key, command)
 
 export async function listFinancePayableProposals(db: PrismaClient, actor: AuthorizedActionContext,
-  { supplierId, billId }: { supplierId: string; billId?: string }) {
+  { supplierId, billId }: { supplierId: string; billId?: string }, entityRef?: string) {
   const { bill, ...adjustments } = financePayableProposalServices
   const services = billId ? Object.values(adjustments) : [bill]
   const filter = billId ? { path: ['intent', 'command', 'billId'], equals: billId.toLowerCase() }
     : { path: ['intent', 'command', 'supplierId'], equals: supplierId.toLowerCase() }
-  const pages = await Promise.all(services.map(service => service.list(db, actor, filter)))
+  const pages = await Promise.all(services.map(service => service.list(db, actor, filter, { entityRef })))
   return FinancePayableProposalSchema.array().parse(pages.flat()
     .filter(item => item.review.supplier.id === supplierId.toLowerCase())
     .sort((left, right) => left.expiresAt.localeCompare(right.expiresAt) || left.id.localeCompare(right.id))

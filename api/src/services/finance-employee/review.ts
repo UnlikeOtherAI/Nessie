@@ -8,7 +8,7 @@ import { receiptDetails } from '../finance-cash/receipts.js'
 import { FinanceCashError } from '../finance-cash/values.js'
 
 export async function reviewEmployeeReceipt(db: PrismaClient, actor: AuthorizedActionContext, id: string,
-  decision: { revision: number; reason?: string }) {
+  decision: { revision: number; reason?: string }, entityKey?: string) {
   const accesses = await prepareCashActions(db, actor, ['view', 'edit'])
   const actorId = actor.actor.actorId
   return db.$transaction(async tx => {
@@ -16,11 +16,12 @@ export async function reviewEmployeeReceipt(db: PrismaClient, actor: AuthorizedA
     const key = id
     const inputHash = cashOriginalSha256(Buffer.from(JSON.stringify(['employee-receipt', id, decision.revision])))
     const { organizationId, teamId } = accesses[0]!
-    // The receipt is decided in the business it was sent to, whichever one is the default today.
-    const sent = await tx.financeEmployeeReceipt.findFirst({ where: { id, book: { organizationId, teamId } },
-      select: { book: { select: { entityKey: true } } } })
+    // The receipt is decided in the book it was sent to, whichever business is the default today and even
+    // after its own was archived: the employee is still owed an answer. A named business must be that one.
+    const sent = await tx.financeEmployeeReceipt.findFirst({
+      where: { id, book: { organizationId, teamId, entityKey } }, select: { bookId: true } })
     if (!sent) throw new FinanceCashError('not_found')
-    const book = await openCashCommand(tx, accesses, key, inputHash, { entityKey: sent.book.entityKey })
+    const book = await openCashCommand(tx, accesses, key, inputHash, { bookId: sent.bookId })
     const row = await tx.financeEmployeeReceipt.findFirst({ where: { id, bookId: book.bookId } })
     if (!row) throw new FinanceCashError('not_found')
     if (book.replayed && !decision.reason && book.replayed === row.receiptId) return { id, receiptId: row.receiptId }

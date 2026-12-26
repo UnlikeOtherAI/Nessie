@@ -70,11 +70,14 @@ export function registerFinanceBankConnections(app: FastifyInstance, deps: Route
     ['disconnect', disconnectBank]] as const) {
     app.post(path + '/:id/' + action, (request, reply) => run(request, reply, 'empty', async actor => {
       const params = parse(FinanceBankIdSchema, request.params, reply)
-      if (!params || !parse(empty, readFinanceEntityQuery(request).query, reply)
-        || !parse(empty, request.body, reply)) return
+      const { entityRef, query } = readFinanceEntityQuery(request)
+      if (!params || !parse(empty, query, reply) || !parse(empty, request.body, reply)) return
       const view = await bankAccess(deps.prisma, actor, 'view')
       const write = await bankAccess(deps.prisma, actor, action === 'disconnect' ? 'revoke' : 'link')
-      try { return FinanceBankActionResultSchema.parse(await execute(services, [view, write], params.id)) }
+      try {
+        return FinanceBankActionResultSchema.parse(await execute(services, [view, write], params.id,
+          { entityId: entityRef }))
+      }
       finally { await view.recheckDelivery(deps.prisma); await write.recheckDelivery(deps.prisma) }
     }))
   }

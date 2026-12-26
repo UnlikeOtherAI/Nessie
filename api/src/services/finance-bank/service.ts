@@ -33,8 +33,12 @@ async function commit<T>(db: PrismaClient, grants: Access[], fn: (tx: Prisma.Tra
     return result
   }, { timeout: 30000 })
 }
-const ownedRow = async (db: PrismaClient, scope: Access, id: string) => {
-  const row = await db.financeBankConnection.findFirst({ where: { id, book: bookWhere(scope) } })
+type Book = Awaited<ReturnType<typeof bankBook>>
+/** Every action works in one business's books, so a connection another business keeps is not found. */
+const bankBook = (db: PrismaClient, scope: Access, entityRef?: FinanceEntityRef) =>
+  financeBookScope(db, scope, entityRef?.entityId ?? entityRef?.entityKey)
+const ownedRow = async (db: PrismaClient, book: Book, id: string) => {
+  const row = await db.financeBankConnection.findFirst({ where: { id, book } })
   if (!row) throw notFound()
   return row
 }
@@ -46,7 +50,7 @@ const requireProvider = (deps: BankServices, id: string, environment?: string) =
 export async function readBankSettings(deps: BankServices, actor: AuthorizedActionContext, scope: Access,
   entityRef?: FinanceEntityRef) {
   const db = deps.prisma
-  const book = await financeBookScope(db, scope, entityRef?.entityId ?? entityRef?.entityKey)
+  const book = await bankBook(db, scope, entityRef)
   const [rows, canLink, canDisconnect] = await Promise.all([
     db.financeBankConnection.findMany({ where: { book, status: { not: 'disconnected' },
       OR: [{ actorId: scope.sponsorUserId }, { status: { in: ['connected', 'disconnecting'] } }] },
@@ -68,7 +72,11 @@ export async function startBankConnection(deps: BankServices, grants: Access[], 
   appUrl: string, bankId?: string, entityRef?: FinanceEntityRef) {
   const scope = grants[0]!
   const provider = requireProvider(deps, 'finapi')
-  const previous = await deps.prisma.financeBankConnection.findFirst({ where: { id, book: bookWhere(scope) } })
+  // The business is settled before the bank service creates a link, so a refused request leaves none behind.
+  const target = await resolveFinanceBookScope(deps.prisma, { ...bookWhere(scope), ...entityRef })
+  const previous = await deps.prisma.financeBankConnection.findFirst({ where: { id, book: bookWhere(scope) },
+    include: { book: { select: { entityKey: true } } } })
+  if (previous && previous.book.entityKey !== target.entityKey) throw notFound()
   function resume(row: FinanceBankConnection) {
     if (row.actorId !== scope.sponsorUserId || row.provider !== provider.id || row.status !== 'pending' || row.environment !== provider.environment
       || row.expiresAt.getTime() <= Date.now()) throw conflict()
@@ -81,16 +89,18 @@ export async function startBankConnection(deps: BankServices, grants: Access[], 
   const home = new URL(appUrl.replace(/\/$/, '') + '/admin/finance')
   if (home.protocol !== 'https:' && !(provider.environment === 'sandbox' && ['127.0.0.1', 'localhost'].includes(home.hostname)))
     throw new Error('Bank return requires a secure team address')
-  home.search = new URLSearchParams({ bankReturn: id }).toString()
+  // Consent can finish in a browser that never chose this business, so the address carries it back.
+  if (target.entityId) home.searchParams.set('entityId', target.entityId)
+  home.searchParams.set('bankReturn', id)
   const pending = await provider.start({
     teamId: scope.teamId, actorId: scope.sponsorUserId, returnUrl: home.href, bankId,
   })
   // Only the recorded link is returned. A simultaneous first request may create another
   // unissued, short-lived link upstream, but cannot expose it or associate it with a bank.
   return commit(deps.prisma, grants, async tx => {
-    const target = await resolveFinanceBookScope(tx, { ...bookWhere(scope), ...entityRef })
-    const book = await tx.financeCashBook.upsert({ where: financeBookKeyWhere(target),
-      create: target, update: {}, select: { id: true } })
+    const current = await resolveFinanceBookScope(tx, target)
+    const book = await tx.financeCashBook.upsert({ where: financeBookKeyWhere(current),
+      create: current, update: {}, select: { id: true } })
     const existing = await tx.financeBankConnection.findFirst({ where: { id, bookId: book.id } })
     if (existing) return resume(existing)
     const owner = { id, bookId: book.id, provider: provider.id, environment: provider.environment }
@@ -126,9 +136,11 @@ async function activate(deps: BankServices, grants: Access[], row: FinanceBankCo
   return { id: row.id, status: 'connected' }
 }
 
-export async function finishBankConnection(deps: BankServices, grants: Access[], id: string) {
+export async function finishBankConnection(deps: BankServices, grants: Access[], id: string,
+  entityRef?: FinanceEntityRef) {
   const scope = grants[0]!
-  const row = await ownedRow(deps.prisma, scope, id)
+  const book = await bankBook(deps.prisma, scope, entityRef)
+  const row = await ownedRow(deps.prisma, book, id)
   if (row.actorId !== scope.sponsorUserId) throw notFound()
   if (row.status === 'connected' || row.status === 'disconnected') return { id, status: row.status }
   if (row.status !== 'pending' && row.status !== 'exchanging') throw conflict()
@@ -162,7 +174,7 @@ export async function finishBankConnection(deps: BankServices, grants: Access[],
   const saved = await deps.prisma.financeBankConnection.updateMany({ where: { id, bookId: row.bookId,
     status: 'exchanging', expiresAt: exchangeUntil }, data: { credential } })
   if (!saved.count) {
-    const current = await ownedRow(deps.prisma, scope, id)
+    const current = await ownedRow(deps.prisma, book, id)
     if (current.status === 'connected') return { id, status: 'connected' }
     await provider.disconnect(exchanged.access_token)
     throw conflict()
@@ -170,8 +182,9 @@ export async function finishBankConnection(deps: BankServices, grants: Access[],
   return activate(deps, grants, row, exchanged.access_token)
 }
 
-export async function refreshBankConnection(deps: BankServices, grants: Access[], id: string) {
-  const row = await ownedRow(deps.prisma, grants[0]!, id)
+export async function refreshBankConnection(deps: BankServices, grants: Access[], id: string,
+  entityRef?: FinanceEntityRef) {
+  const row = await ownedRow(deps.prisma, await bankBook(deps.prisma, grants[0]!, entityRef), id)
   if (row.status !== 'connected') throw conflict()
   const credential = readBankCredential(deps.encryptionKeyRing, row)
   if (credential.kind !== 'item') throw conflict()
@@ -196,8 +209,9 @@ export async function refreshBankConnection(deps: BankServices, grants: Access[]
   return { id, status: 'connected' }
 }
 
-export async function disconnectBank(deps: BankServices, grants: Access[], id: string) {
-  const row = await ownedRow(deps.prisma, grants[0]!, id)
+export async function disconnectBank(deps: BankServices, grants: Access[], id: string,
+  entityRef?: FinanceEntityRef) {
+  const row = await ownedRow(deps.prisma, await bankBook(deps.prisma, grants[0]!, entityRef), id)
   if (row.status === 'disconnected') return { id, status: 'disconnected' }
   if ((row.status === 'pending' || row.status === 'exchanging') && row.actorId !== grants[0]!.sponsorUserId) throw notFound()
   const credential = readBankCredential(deps.encryptionKeyRing, row)

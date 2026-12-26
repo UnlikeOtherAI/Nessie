@@ -26,6 +26,8 @@ export async function listEmployeeReceipts(db: PrismaClient, scope: Scope, subje
     where: { ...receiptScope(scope, subject), ...(subject === undefined && !id && { state: 'sent' }), ...(id && { id }) },
     orderBy: [{ reason: { sort: 'asc', nulls: 'last' } }, { submittedAt: 'desc' }, { id: 'asc' }], skip: 25 * (page - 1), take: 26,
     select: { ...select, receiptId: subject === undefined,
+      // Staff see whose books hold the receipt, so the review can name that business and act in it.
+      book: subject === undefined ? { select: { entityId: true } } : false,
       returns: history ? { orderBy: { revision: 'desc' },
         select: { revision: true, facts: true, submittedAt: true, reason: true, reviewedAt: true } } : false },
   })
@@ -33,7 +35,8 @@ export async function listEmployeeReceipts(db: PrismaClient, scope: Scope, subje
   const rows = history ? (await db.$transaction([query], { isolationLevel: 'RepeatableRead' }))[0] : await query
   return EmployeeReceiptPageSchema.parse({ organizationId: scope.organizationId, teamId: scope.teamId,
     more: rows.length > 25,
-    rows: rows.slice(0, 25).map(({ returns, ...row }) => ({ ...row, submittedAt: row.submittedAt.toISOString(),
+    rows: rows.slice(0, 25).map(({ returns, book, ...row }) => ({ ...row, submittedAt: row.submittedAt.toISOString(),
+      ...(book && { entityId: book.entityId }),
       ...(returns && { returns: returns.map(entry => ({ ...entry, submittedAt: entry.submittedAt.toISOString(),
         reviewedAt: entry.reviewedAt?.toISOString() ?? null })) }) })) })
 }
