@@ -12,5 +12,6 @@
     "Projects, tickets and customers now show what is planned for them, and you can plan from there.",
     "Events and shifts can repeat, and you choose whether a change is for one, the following ones or all of them.",
     "The team's week is now under Team, with a month view of who is away or on a shift. Limit who may plan a team calendar if you need to."
-  ]
+  ],
+  "pullRequest": 2030
 }
