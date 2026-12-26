@@ -192,3 +192,27 @@ for (const mime of ['audio/mp4', 'audio/mpeg', 'video/mp4']) {
     assert.equal(storage.streamed.length, 0)
   })
 }
+
+test('attachmentDisposition uses a strict canonical allowlist and never serves SVG inline', () => {
+  for (const unsafe of [
+    'image/svg+xml',
+    'image/SVG+XML',
+    'image/svg+xml; charset=utf-8',
+    ' image/svg+xml ',
+    'text/html',
+    'image/x-icon',
+    'application/xhtml+xml',
+  ]) {
+    assert.equal(attachmentDisposition(unsafe), 'attachment', unsafe)
+  }
+  for (const safe of [
+    'image/png',
+    'IMAGE/JPEG',
+    'image/webp; charset=binary',
+    'image/gif',
+    'image/avif',
+    'application/pdf',
+  ]) {
+    assert.equal(attachmentDisposition(safe), 'inline', safe)
+  }
+})

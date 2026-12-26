@@ -75,6 +75,11 @@ export type WebhookSecrets = {
    * drift from the URL the provider is actually calling.
    */
   callbackUrl?: string
+  /**
+   * Provider-side workspace/organisation id bound to the connection (e.g.
+   * Linear organizationId), checked when verifying with an app-level secret.
+   */
+  externalTenantId?: string
 }
 
 /** Constant-time comparison that cannot leak length through an early return. */

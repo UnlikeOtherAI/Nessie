@@ -179,6 +179,9 @@ const POST_ROUTE_BUCKETS: ReadonlyMap<string, RateLimitBucketName> = new Map([
   ['/api/board-sources/webhooks/:provider/:token', 'boardSourceWebhookIp'],
   ['/api/channel-webhooks/:token', 'channelWebhookIp'],
   ['/api/integrations/email/inbound', 'agentEmailInboundIp'],
+  ['/api/v1/identity/team/custom-domain/test', 'hostsTeamIp'],
+  ['/api/auth/tenant-handoff', 'hostsTeamIp'],
+  ['/api/v1/integrations/mcp/discover', 'mcpOauthIp'],
 ])
 
 /**
@@ -210,9 +213,13 @@ export const resolveGlobalRateLimitBucket = (input: {
   if (syncRoute === EXECUTOR_SYNC_PART_ROUTE) return 'executorSyncBytesIp'
   if (method === 'POST' && input.routePath.startsWith(EXECUTOR_SYNC_PREFIX)) return 'executorSyncIp'
   if (method === 'GET' && input.routePath === '/api/auth/me') return 'authMeIp'
-  if (method === 'GET' && input.routePath === '/api/auth/landing-teams') return 'landingTeamsIp'
-  // The one route that answers whether a team exists at a given address.
-  if (method === 'GET' && input.routePath === '/api/hosts/team') return 'hostsTeamIp'
+  if (method === 'GET' && (input.routePath === '/api/auth/landing-teams' || input.routePath === '/api/auth/accounts')) {
+    return 'landingTeamsIp'
+  }
+  // Routes that answer tenant host addresses or team-slug availability.
+  if (method === 'GET' && (input.routePath === '/api/hosts/team'
+    || input.routePath === '/api/hosts/address'
+    || input.routePath === '/api/v1/identity/teams/slug-available')) return 'hostsTeamIp'
   if (method === 'POST') {
     const named = POST_ROUTE_BUCKETS.get(input.routePath)
     if (named) return named

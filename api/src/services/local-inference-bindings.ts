@@ -12,6 +12,7 @@ import { isExecutorLocalWeightsSource, localInferenceOwnerUserId, ObservedLocalM
   type UoaSessionIdentity, type PersonalInferencePrincipal, isPersonalInferenceBuiltin } from '@nessie/schemas'
 import { LOCAL_INFERENCE_ENABLED_SETTING_KEY } from '@nessie/runtime'
 import { enteredModelContexts, modelContext } from './local-inference-model-context.js'
+import { localInferenceHostTeamScope } from './local-inference-team-scope.js'
 
 export class LocalInferenceBindingError extends Error {
   override readonly name = 'LocalInferenceBindingError'
@@ -95,8 +96,12 @@ export const prepareLocalInferenceBinding = async (
   prisma: PrismaClient,
   input: PrepareLocalInferenceBindingInput, deps: PersonalInferenceAuthorityDeps = {},
 ): Promise<{ bindingId: string }> => {
+  const hostTeamScope = input.selectedTeamId
+    ? [await localInferenceHostTeamScope(prisma, input.organizationId, input.selectedTeamId)]
+    : []
   const host = await prisma.localInferenceHost.findFirst({ where: { id: input.hostId,
-    organizationId: input.organizationId, revokedAt: null }, select: { custodianUserId: true } })
+    organizationId: input.organizationId, revokedAt: null,
+    ...(hostTeamScope.length ? { AND: hostTeamScope } : {}) }, select: { custodianUserId: true } })
   if (!host) throw new LocalInferenceBindingError('NOT_FOUND', 'Agent or local host not found.')
   if (host.custodianUserId !== input.editorUserId) throw new LocalInferenceBindingError('OWNER_CUSTODIAN_MISMATCH',
     'Only the owner of this computer can choose a model on it, for their own agent.')
@@ -117,6 +122,9 @@ export const prepareLocalInferenceBindingInTransaction = async (
 ): Promise<{ bindingId: string }> => {
   await lockLocalInferenceSelectionAuthority(tx, authority)
   await policyLock(tx, input.organizationId)
+  const txHostTeamScope = input.selectedTeamId
+    ? [await localInferenceHostTeamScope(tx, input.organizationId, input.selectedTeamId)]
+    : []
   const [agent, host, editor] = await Promise.all([
     tx.agent.findFirst({
       where: { id: input.agentId, deletedAt: null, OR: [{ organizationId: input.organizationId },
@@ -126,7 +134,8 @@ export const prepareLocalInferenceBindingInTransaction = async (
         updatedAt: true, visibility: true, agentKind: true, systemSlug: true },
     }),
     tx.localInferenceHost.findFirst({
-      where: { id: input.hostId, organizationId: input.organizationId, revokedAt: null },
+      where: { id: input.hostId, organizationId: input.organizationId, revokedAt: null,
+        ...(txHostTeamScope.length ? { AND: txHostTeamScope } : {}) },
       select: {
         authorizationRevision: true, connectionEpoch: true, custodianUserId: true,
         id: true, inventory: true, inventoryObservedAt: true, pausedAt: true,

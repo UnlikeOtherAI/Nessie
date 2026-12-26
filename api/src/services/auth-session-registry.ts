@@ -64,6 +64,7 @@ export const isAuthSessionRevoked = async (
 }
 
 export const DEFAULT_REVOCATION_CACHE_TTL_MS = 30_000
+const MAX_REVOCATION_CACHE_ENTRIES = 10_000
 
 /**
  * One indexed lookup per authenticated request, memoised per process for a
@@ -96,6 +97,16 @@ export const createAuthSessionRevocationChecker = (
       return cached.revoked
     }
     const revoked = await isAuthSessionRevoked(prisma, sessionId)
+    if (cache.size >= MAX_REVOCATION_CACHE_ENTRIES) {
+      for (const [key, entry] of cache) {
+        if (entry.expiresAt <= now) cache.delete(key)
+      }
+      while (cache.size >= MAX_REVOCATION_CACHE_ENTRIES) {
+        const oldest = cache.keys().next().value
+        if (oldest === undefined) break
+        cache.delete(oldest)
+      }
+    }
     cache.set(sessionId, { expiresAt: now + ttlMs, revoked })
     return revoked
   }) as AuthSessionRevocationChecker

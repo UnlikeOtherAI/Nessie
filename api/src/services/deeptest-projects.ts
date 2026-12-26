@@ -17,6 +17,7 @@ import {
   optionalDeepTestClient,
   requireDeepTestClient,
   resolveDeepTestContext,
+  resolveVerifiedSelectedTeamUsers,
   type DeepTestServiceDeps,
   type ResolvedDeepTestContext,
 } from './deeptest-access.js'
@@ -284,9 +285,11 @@ export const createSecurityProject = async (
     )
   }
 
+  const extraUserIds = [...new Set(input.userIds)].filter((id) => id !== ctx.userId)
+  await resolveVerifiedSelectedTeamUsers(deps, ctx, extraUserIds)
   const repositoryUrl = canonicalRepoUrl(input.host, input.repository)
   const encryptedGitToken = input.token ? encryptGitToken(deps.encryptionKeyRing, input.token) : null
-  const memberIds = [...new Set([ctx.userId, ...input.userIds])]
+  const memberIds = [ctx.userId, ...extraUserIds]
 
   const project = await deps.prisma.$transaction(async (tx) => {
     const created = await createProjectInTransaction(tx, {

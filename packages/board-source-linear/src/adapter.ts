@@ -213,17 +213,31 @@ export const createLinearAdapter = (config: LinearAdapterConfig): BoardSourceAda
       if (!signature || !secret) return false
       if (!secureEquals(signature, hmacHex('sha256', secret, request.rawBody))) return false
 
-      // Replay window: Linear stamps the payload, and a delivery older than a
-      // minute is a replay rather than a slow network.
+      // Replay window and tenant scoping: Linear stamps the payload with a
+      // numeric timestamp and organizationId. Fail closed if timestamp is
+      // absent/non-numeric or out of window, and when falling back to the
+      // app-level webhook secret require the payload organizationId to match
+      // this connection's externalTenantId.
       try {
-        const parsed = JSON.parse(request.rawBody) as { webhookTimestamp?: number }
-        if (typeof parsed.webhookTimestamp === 'number') {
-          return Math.abs(Date.now() - parsed.webhookTimestamp) <= 60_000
+        const parsed = JSON.parse(request.rawBody) as {
+          webhookTimestamp?: unknown
+          organizationId?: unknown
         }
+        if (typeof parsed.webhookTimestamp !== 'number' || !Number.isFinite(parsed.webhookTimestamp)) {
+          return false
+        }
+        if (Math.abs(Date.now() - parsed.webhookTimestamp) > 60_000) {
+          return false
+        }
+        if (!secrets.signingSecret && secrets.externalTenantId) {
+          if (typeof parsed.organizationId !== 'string' || parsed.organizationId !== secrets.externalTenantId) {
+            return false
+          }
+        }
+        return true
       } catch {
         return false
       }
-      return true
     },
 
     parseWebhook: (request: WebhookRequest): WebhookDelivery => parseLinearWebhook(request),

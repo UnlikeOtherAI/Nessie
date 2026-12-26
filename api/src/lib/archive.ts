@@ -2,8 +2,9 @@ import { execFile } from 'node:child_process'
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { Readable } from 'node:stream'
 import { promisify } from 'node:util'
-import { gunzipSync } from 'node:zlib'
+import { createGunzip } from 'node:zlib'
 import { readOrdinaryZipFiles } from './archive-zip.js'
 
 const run = promisify(execFile)
@@ -116,29 +117,58 @@ const listContainer = async (path: string): Promise<{
   return { entries, sourceNames }
 }
 
-const gzipEntry = (filename: string, bytes: Buffer): { entries: ArchiveEntry[]; files: Map<string, Buffer> } => {
-  const output = gunzipSync(bytes, { maxOutputLength: MAX_FILE_BYTES + 1 })
-  if (output.length > MAX_FILE_BYTES) throw new Error('Archive file is too large')
+const gunzipCapped = async (bytes: Buffer, maxBytes: number): Promise<Buffer> => {
+  const source = Readable.from([bytes])
+  const gunzip = createGunzip({ chunkSize: 16 * 1024 })
+  source.pipe(gunzip)
+  const chunks: Buffer[] = []
+  let length = 0
+  try {
+    for await (const chunk of gunzip as AsyncIterable<Buffer>) {
+      length += chunk.length
+      if (length > maxBytes) throw new Error('Archive file is too large')
+      chunks.push(chunk)
+    }
+  } finally {
+    source.destroy()
+    gunzip.destroy()
+  }
+  return Buffer.concat(chunks, length)
+}
+
+const gzipEntry = async (
+  filename: string,
+  bytes: Buffer,
+  includeFiles: boolean,
+): Promise<{ entries: ArchiveEntry[]; files: Map<string, Buffer> }> => {
+  const output = await gunzipCapped(bytes, MAX_FILE_BYTES)
   const name = filename.replace(/\.gz$/i, '') || 'file'
   validateName(name)
-  return { entries: [asEntry(name, output.length, false)], files: new Map([[name, output]]) }
+  return {
+    entries: [asEntry(name, output.length, false)],
+    files: includeFiles ? new Map([[name, output]]) : new Map(),
+  }
 }
 
 export const readArchive = async (
   filename: string,
   bytes: Buffer,
   includeFiles = false,
+  onlyEntry?: string,
 ): Promise<{ entries: ArchiveEntry[]; files: Map<string, Buffer> }> => {
   const kind = archiveKind(filename)
   if (!kind || bytes.length > ARCHIVE_MAX_BYTES) throw new Error('Unsupported or oversized archive')
-  if (kind === 'gzip') return gzipEntry(filename, bytes)
+  if (kind === 'gzip') return gzipEntry(filename, bytes, includeFiles)
   return withArchiveFile(bytes, async (path) => {
     const { entries, sourceNames } = await listContainer(path)
     const files = new Map<string, Buffer>()
     if (includeFiles) {
-      const zipFiles = /\.zip$/i.test(filename) ? await readOrdinaryZipFiles(bytes, entries, sourceNames) : undefined
+      const zipFiles = /\.zip$/i.test(filename)
+        ? await readOrdinaryZipFiles(bytes, entries, sourceNames, onlyEntry)
+        : undefined
       for (const entry of entries) {
         if (entry.isDirectory) continue
+        if (onlyEntry !== undefined && entry.name !== onlyEntry) continue
         const zipFile = zipFiles?.get(entry.name)
         if (zipFile) {
           files.set(entry.name, zipFile)

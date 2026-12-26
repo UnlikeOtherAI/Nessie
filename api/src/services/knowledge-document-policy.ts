@@ -1,8 +1,9 @@
 import type { Prisma } from '@prisma/client'
-import { agentInTeamWhere, selectedTeamIdOf, teamViewerOf } from '@nessie/db'
+import { agentInTeamWhere, isSelectedTeam, selectedTeamIdOf, teamViewerOf } from '@nessie/db'
 import { isAgentCoreDocumentPage, type KnowledgePageRecord, type KnowledgeSpaceRecord, type SpaceViewer } from '@nessie/knowledge'
 import { AgentEditAuthorityError, assertAgentFieldAuthority } from '@nessie/runtime'
 import { parseAgentId, parseProjectId, type AuthorizedActionContext, type PolicyDecision } from '@nessie/schemas'
+import { readMemberSupervision } from '@nessie/team-admin'
 import { checkPolicy } from './policy.js'
 
 // Project membership/binding is the entitlement for creating or provisioning
@@ -55,6 +56,13 @@ export const agentCoreDocumentEditRefusal = async (
 ) => {
   if (actorContext.actor.actorType !== 'user') {
     return { status: 403, ...AGENT_CORE_HUMAN_EDIT_REQUIRED }
+  }
+  if (isSelectedTeam(actorContext.tenant.teamId) && await readMemberSupervision(prisma, {
+    organizationId: actorContext.tenant.organizationId,
+    teamId: actorContext.tenant.teamId,
+    userId: actorContext.actor.actorId,
+  })) {
+    return { status: 403, code: 'SUPERVISED_MEMBER', error: "This is for the team's admins. Ask one of them to do it." }
   }
   const agent = await prisma.agent.findFirst({
     where: { id: core.agentId, organizationId: actorContext.tenant.organizationId },

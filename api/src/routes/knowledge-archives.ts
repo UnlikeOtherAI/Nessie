@@ -69,7 +69,7 @@ export const registerKnowledgeArchiveRoutes = (app: FastifyInstance, deps: Knowl
     const item = await source(request, reply, false, query.draftRevision)
     if (!item) return reply
     try {
-      const { entries, files } = await readArchive(item.page.title, item.bytes, true)
+      const { entries, files } = await readArchive(item.page.title, item.bytes, true, query.path)
       const entry = entries.find((row) => row.name === query.path && row.isText)
       if (!entry) return sendApiError(reply, 404, 'ARCHIVE_ENTRY_NOT_FOUND', 'Text entry not found')
       const bytes = files.get(entry.name)

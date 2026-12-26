@@ -7,7 +7,9 @@ export const mailSkill: SectionSkill = {
   when: 'Search, read, organise and draft mail in the selected mailboxes, send with undo, and file mail into Nessie.',
   scopes: {
     read: ['mail_read'],
-    change: ['boards_write', 'documents_write', 'finance_write', 'mail_read', 'mail_send', 'mail_write'],
+    change: [
+      'boards_write', 'calendar_write', 'documents_write', 'finance_write', 'mail_read', 'mail_send', 'mail_write',
+    ],
   },
   things: [
     'mailbox `mailboxId` ← nessie_mail_accounts_list',
