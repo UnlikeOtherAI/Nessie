@@ -91,7 +91,7 @@ const addresses: [path: string, search: string, page: FinanceHelpPageId][] = [
   ['/finance/live/nonsense', '', 'unknown'], ['/finance/live/cash/nonsense', '', 'unknown'],
 ]
 
-test('every live Finance route and tab variant resolves to its own help page', () => {
+test('source check: every Finance route and tab variant written in the router has its own help page', () => {
   for (const [path, search, page] of addresses) {
     assert.equal(financeHelpPage(path, search), page, path + search)
     assert.equal(siteAgentOffersRoute(path), true, path)
@@ -141,7 +141,7 @@ test('every help page is complete in every language and quotes real control name
   }
 })
 
-test('the guide link opens a page the website lists, not an address it only redirects', () => {
+test('source check: the guide link is a page the website’s list writes, not one it only redirects', () => {
   const pages = readFileSync(new URL('../../web/src/pages/docs-pages.ts', import.meta.url), 'utf8')
   const { guide } = financePageHelp('home', text('en-GB'))
   assert.ok(guide)
