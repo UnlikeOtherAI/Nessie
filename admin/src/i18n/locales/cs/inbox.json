@@ -99,7 +99,7 @@
     "budgetOrganization": "Organizace",
     "budgetNamedScope": "{{kind}}: {{name}}",
     "budgetUnknownScope": "{{kind}}",
-    "budgetBlocked": "Limit rozpočtu pro {{scope}} byl překročen {{period}} a automatizace se zastavily.",
+    "budgetBlocked": "{{scope}} {{period}} překročil rozpočet",
     "budgetThreshold": "{{scope}} {{period}} dosáhl varovné hranice rozpočtu",
     "budgetPercent": "{{scope}} {{period}} využil {{percent}} % rozpočtu",
     "budgetScope": {

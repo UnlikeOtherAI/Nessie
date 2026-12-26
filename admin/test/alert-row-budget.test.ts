@@ -76,6 +76,11 @@ test('budget alert scope and message follow the active locale', async () => {
       alert: budgetAlert({ kind: 'threshold', percentUsed: 85, period: 'weekly', scopeName: 'Design', scopeType: 'team' }),
     }))
     assert.match(rendered, />tým: Design tento týden využil 85 % rozpočtu</)
+    // An older 'blocked' row says the same in every language: the budget was passed, nothing stopped.
+    const blocked = renderToStaticMarkup(createElement(AlertRow, {
+      alert: budgetAlert({ kind: 'blocked', percentUsed: 104, period: 'weekly', scopeName: 'Design', scopeType: 'team' }),
+    }))
+    assert.match(blocked, />tým: Design tento týden překročil rozpočet</)
   } finally {
     await i18n.changeLanguage(previousLanguage)
   }

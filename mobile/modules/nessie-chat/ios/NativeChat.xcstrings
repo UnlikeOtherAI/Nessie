@@ -122314,13 +122314,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kdokoli v organizaci může projekt najít a otevřít."
+            "value": "Kdokoli v tomto týmu může projekt najít a otevřít."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Alle in der Organisation können dieses Projekt finden und öffnen."
+            "value": "Alle in diesem Team können dieses Projekt finden und öffnen."
           }
         },
         "en": {
@@ -122344,19 +122344,19 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cualquier persona de la organización puede encontrar y abrir este proyecto."
+            "value": "Cualquier persona de este equipo puede encontrar y abrir este proyecto."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tous les membres de l’organisation peuvent trouver et ouvrir ce projet."
+            "value": "Tous les membres de cette équipe peuvent trouver et ouvrir ce projet."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chiunque nell’organizzazione può trovare e aprire questo progetto."
+            "value": "Chiunque in questo team può trovare e aprire questo progetto."
           }
         }
       }
