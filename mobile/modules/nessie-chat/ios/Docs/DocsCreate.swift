@@ -9,7 +9,7 @@ struct DocsCreate: ViewModifier {
   let owner: DocsOwner
   let listing: DocsListing?
   let folder: DocsPage?
-  let queue: DocsUploadQueue
+  @ObservedObject var queue: DocsUploadQueue
   let navigate: (String) -> Void
   /// What the screen adds to the same menu.
   var extra: [NessieMenuItem] = []
@@ -92,8 +92,23 @@ struct DocsCreate: ViewModifier {
       .modifier(DocsDesignCreate(
         api: api, kind: $designing, place: designPlace.map { place in { place } }, created: open))
       .nessieToast($toast)
-      .modifier(DocsSheetImportResult(api: api, imported: $imported, open: navigate))
+      .modifier(DocsSheetImportResult(api: api, imported: shownImport, open: navigate))
       .task { tables = await DocsAPI.tablesEnabled(api) }
+  }
+
+  /// The spreadsheet being told about: the one just imported, or the oldest an upload built.
+  private var shownImport: Binding<DocsSheetImported?> {
+    Binding(
+      get: { imported ?? queue.imports.first.flatMap(spreadsheet) },
+      set: { value in
+        guard value == nil else { return }
+        if imported != nil { imported = nil } else { queue.dismissImport() }
+      })
+  }
+
+  private func spreadsheet(_ made: ChatValue) -> DocsSheetImported? {
+    guard let target else { return nil }
+    return DocsSheetImported(made) { owner.address(spaceID: target.spaceID, chain: target.chain(to: folder) + [$0]) }
   }
 
   private var additions: [NessieMenuItem] {
@@ -149,7 +164,7 @@ struct DocsCreate: ViewModifier {
     naming = kind
   }
 
-  private static let sheetTypes = ["xlsx", "csv", "tsv"].compactMap { UTType(filenameExtension: $0) }
+  private static let sheetTypes = DocsFileKind.spreadsheetEndings.compactMap { UTType(filenameExtension: $0) }
 
   /// Builds a spreadsheet from a file, and says what the file held that it cannot.
   @MainActor private func importSheet(_ result: Result<[URL], Error>) async {
@@ -158,13 +173,9 @@ struct DocsCreate: ViewModifier {
       guard let source = try result.get().first else { return }
       let file = try DocsPickedFile(copying: source)
       defer { file.discard() }
-      var path = "/api/v1/knowledge/spaces/" + ClientsLink.segment(target.spaceID) + "/spreadsheets/import"
-      if let folder { path += "?parentPageId=" + ClientsLink.segment(folder.id) }
-      let made = try await api.upload(file.bytes(), name: file.name, mime: file.mime, path: path)
+      let made = try await DocsAPI.importSpreadsheet(api, spaceID: target.spaceID, parentID: folder?.id, file: file)
       changed()
-      imported = DocsSheetImported(made) {
-        owner.address(spaceID: target.spaceID, chain: target.chain(to: folder) + [$0])
-      }
+      imported = spreadsheet(made)
     } catch {
       toast = NessieToast((error as? ChatFailure)?.message ?? docsText("error.spreadsheetImport"))
     }

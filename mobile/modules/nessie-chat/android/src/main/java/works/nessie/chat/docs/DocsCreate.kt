@@ -44,15 +44,20 @@ internal fun rememberDocsCreator(
         if (target != null && uri != null && session.active()) {
             actions.submitRecovering("import", { it.refusal(session.docs("error.spreadsheetImport")) }) {
                 val file = DocsPickedFile.of(resolver, uri)
-                var path = "/api/v1/knowledge/spaces/${segment(target.spaceId)}/spreadsheets/import"
-                if (folder != null) path += "?parentPageId=${segment(folder.id)}"
-                val made = session.upload(file.uri.toString(), file.name, file.mime, path)
+                val made = DocsApi.importSpreadsheet(session, target.spaceId, folder?.id, file)
                 actions.refresh()
                 imported = DocsSheetImported.of(made) { owner.address(target.spaceId, target.chain(folder) + it) }
             }
         }
     }
-    DocsSheetImportResult(session, imported, close = { imported = null }) { session.open(it) }
+    // The spreadsheet being told about: the one just imported, or the oldest an upload built.
+    val uploaded = queue.imports.firstOrNull()?.let { made ->
+        target?.let { into -> DocsSheetImported.of(made) { owner.address(into.spaceId, into.chain(folder) + it) } }
+    }
+    DocsSheetImportResult(
+        session, imported ?: uploaded,
+        close = { if (imported != null) imported = null else queue.imports.removeAt(0) },
+    ) { session.open(it) }
     fun ask(kind: String) {
         name = ""
         naming = kind

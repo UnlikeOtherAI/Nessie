@@ -22,6 +22,13 @@ internal enum class DocsFileKind {
     companion object {
         private val archive = Regex("""\.(zip|rar|tar|gz|tgz|tbz2?|txz|7z|tar\.(bz2|xz))$""")
 
+        /**
+         * Whether an upload of this name becomes a spreadsheet, as the web's upload queue decides it. An old `.xls`
+         * cannot be read and is kept as the file it is.
+         */
+        fun makesSpreadsheet(name: String): Boolean =
+            name.substringAfterLast('.', "").lowercase() in setOf("xlsx", "csv", "tsv")
+
         fun of(name: String): DocsFileKind {
             val lower = name.lowercase()
             val ending = lower.substringAfterLast('.', "")

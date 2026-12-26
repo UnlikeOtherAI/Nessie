@@ -18,6 +18,15 @@ internal data class DocsSheetImported(val pageId: String, val address: String, v
     }
 }
 
+/** Builds a spreadsheet from a file. The answer names the page and what the file held that it cannot. */
+internal suspend fun DocsApi.importSpreadsheet(
+    session: PageSession, spaceId: String, parentId: String?, file: DocsPickedFile,
+): JSONObject {
+    var path = "/api/v1/knowledge/spaces/${segment(spaceId)}/spreadsheets/import"
+    if (parentId != null) path += "?parentPageId=" + segment(parentId)
+    return session.upload(file.uri.toString(), file.name, file.mime, path)
+}
+
 /** The server's names for what it leaves out of a file. */
 private val docsSheetLosses = setOf(
     "charts", "images", "pivot_tables", "comments", "macros", "external_links", "form_controls", "slicers",
