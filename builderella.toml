@@ -1812,8 +1812,8 @@ run = "pnpm exec turbo run build --filter=@nessie/api... --concurrency=2"
 description = "Typecheck @nessie/api against workspace declarations"
 hosts = ["any"]
 cpu = 2
-# The worker build and typecheck can run together, each with a heap of up to 5 GB.
-memory = "13GiB"
+# The worker build (a heap of up to 5 GB) and the API check (up to 6 GB) can run together.
+memory = "14GiB"
 caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
 # Uncached, this checks 80 packages; two runs hit the default 45m on busy machines with no error found.
 timeout = "95m"
