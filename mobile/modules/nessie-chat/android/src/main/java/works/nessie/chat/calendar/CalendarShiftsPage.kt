@@ -62,7 +62,7 @@ internal fun CalendarShiftsPage(session: PageSession) {
         }
     }
 
-    ClientsNativeScreen(session, session.cal("title"), actions, read, session.plan("error"),
+    ClientsNativeScreen(session, session.cal("title"), actions, read, session.plan("error"), width = NessieScreenWidth.Full,
         barActions = if (!canPlan) emptyList() else listOf(
             NessieBarAction(NessieIconName.Copy, session.plan("copy.open")) { copying = true },
             NessieBarAction(NessieIconName.Plus, session.plan("new.shift")) { begin(OPEN_ROW) })) {

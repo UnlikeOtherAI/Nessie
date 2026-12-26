@@ -68,7 +68,7 @@ struct ClientsCalendarManagement: View {
     ) {
       if let remove { run(path(remove), "DELETE", nil) }
     }
-    .task { projects = await openProjects() }
+    .planTask(api) { projects = await openProjects() }
   }
 
   private func row(_ calendar: ChatValue) -> some View {

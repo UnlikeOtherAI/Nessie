@@ -89,8 +89,12 @@ struct CalendarEventEditor: View {
         }
       })
       .interactiveDismissDisabled(store.busy != nil || form != start.form)
-      .task(id: store.revision) { await store.load(path) }
-      .task(id: trying) { await trial.ask(trying, answers: event?["answers"] ?? .null, api: api) }
+      .onChange(of: ObjectIdentifier(api), initial: true) { store.bind(api) }
+      .planTask(api, id: store.revision) {
+        store.bind(api)
+        await store.load(path)
+      }
+      .planTask(api, id: trying) { await trial.ask(trying, answers: event?["answers"] ?? .null, api: api) }
       .onChange(of: form) { problem = nil }
   }
 
@@ -99,11 +103,14 @@ struct CalendarEventEditor: View {
       let kinds = ["event", "shift", "journey", "block"].filter {
         $0 != "shift" || plan.canPlan || form.kind == "shift"
       }
-      NessieSegmentedControl(
-        planText("kind.label"),
-        selection: Binding(get: { form.kind }, set: { form = plan.with(kind: $0, form) }),
-        options: kinds.map { NessieOption($0, planText("kind." + $0)) })
-        .nessiePageMargin()
+      // Chips, for four names do not fit beside each other on a phone in every language.
+      NessieChipStrip {
+        ForEach(kinds, id: \.self) { kind in
+          NessieChip(planText("kind." + kind), isSelected: kind == form.kind) { form = plan.with(kind: kind, form) }
+        }
+      }
+      .accessibilityElement(children: .contain)
+      .accessibilityLabel(planText("kind.label"))
     }
     EventBasics(form: $form, plan: plan, fields: fields)
     if keepsPlace { NessieSwitchRow(planText("place.keep"), isOn: $keepPlace) }

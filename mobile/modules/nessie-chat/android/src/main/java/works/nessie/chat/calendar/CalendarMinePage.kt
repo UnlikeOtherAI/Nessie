@@ -67,7 +67,7 @@ internal fun CalendarMinePage(session: PageSession) {
             project = ticket.text("projectId"))
     }
 
-    ClientsNativeScreen(session, session.cal("title"), actions, read, session.plan("error"),
+    ClientsNativeScreen(session, session.cal("title"), actions, read, session.plan("error"), width = NessieScreenWidth.Full,
         barActions = listOf(NessieBarAction(NessieIconName.Plus, session.plan("new.event")) { begin(range.newDay(now)) })) {
         val said = LocalClientsToast.current
         starting?.let { form ->

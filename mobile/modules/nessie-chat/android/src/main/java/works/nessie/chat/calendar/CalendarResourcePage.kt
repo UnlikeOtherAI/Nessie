@@ -23,9 +23,11 @@ internal val bookableKinds = listOf("vehicle", "equipment", "room")
  * shows at once and saves by itself. A choice saves at once, what is typed
  * when the typing rests, one save after another.
  */
-internal class PlanDraft(private val write: suspend (JSONObject) -> Unit) {
-    // Its own scope: what was typed is still saved when the page is left right after.
+internal class PlanDraft(private val session: PageSession, private val path: String, private val saved: () -> Unit) {
+    // Its own scope, and a session that outlives the page, held from the first change until it is saved:
+    // a person may leave before the typing rests.
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private var kept: KeptPage? = null
     private val turn = Mutex()
     private var rest: Job? = null
     private var waiting by mutableStateOf(emptyMap<String, Any>())
@@ -38,6 +40,7 @@ internal class PlanDraft(private val write: suspend (JSONObject) -> Unit) {
     fun set(vararg change: Pair<String, Any>, typed: Boolean = false) {
         shown = shown + change
         waiting = waiting + change
+        if (kept == null) kept = session.keep()
         rest?.cancel()
         rest = scope.launch {
             if (typed) delay(700)
@@ -51,16 +54,23 @@ internal class PlanDraft(private val write: suspend (JSONObject) -> Unit) {
             turn.withLock {
                 val sending = waiting
                 if (sending.isEmpty()) return@withLock
+                if (kept == null) kept = session.keep()
                 waiting = emptyMap()
                 state = NessieSaveState.Saving
                 try {
-                    write(JSONObject().also { sending.forEach { (key, value) -> it.put(key, value) } })
+                    (kept?.session ?: session).exchange(path, "PATCH",
+                        JSONObject().also { sending.forEach { (key, value) -> it.put(key, value) } })
+                    saved()
                     if (waiting.isEmpty()) state = NessieSaveState.Saved
-                } catch (cancelled: CancellationException) {
-                    throw cancelled
-                } catch (_: Exception) {
+                } catch (failed: Exception) {
                     waiting = sending + waiting
                     state = NessieSaveState.Failed
+                    if (failed is CancellationException) throw failed
+                } finally {
+                    if (state != NessieSaveState.Saving) {
+                        kept?.release?.invoke()
+                        kept = null
+                    }
                 }
             }
         }
@@ -82,12 +92,7 @@ internal fun CalendarResourcePage(session: PageSession, kind: String, id: String
     val row = plan?.schedule?.rows(kind)?.firstOrNull { it.id == id }
     val canPlan = plan?.schedule?.optBoolean("canPlan") == true
     val path = "$PLAN_THINGS/$kind/${segment(id)}"
-    val draft = remember(path) {
-        PlanDraft {
-            session.exchange(path, "PATCH", it)
-            actions.refresh()
-        }
-    }
+    val draft = remember(path) { PlanDraft(session, path, actions::refresh) }
     DisposableEffect(draft) { onDispose { draft.save() } }
     LaunchedEffect(row?.toString()) { row?.let(draft::settle) }
     KeepPlanFresh(session, path, read, actions, draft.state == NessieSaveState.Saving)
@@ -209,7 +214,7 @@ private fun ResourceFacts(session: PageSession, plan: PlanAround, kind: String, 
                 members.forEach { user ->
                     val name = session.planName(plan.people.firstOrNull { it.text("userId") == user })
                     NessieListRow(name, leading = NessieRowLeading.Avatar(name),
-                        accessory = if (row.text("leadUserId") == user) NessieRowAccessory.Pill(session.plan("leads")) else NessieRowAccessory.Chevron,
+                        accessory = if (row.text("leadUserId") == user) NessieRowAccessory.Value(session.plan("leads")) else NessieRowAccessory.Chevron,
                         onClick = { session.open(clientsQuery("/calendar", mapOf("tab" to "team", "view" to "week", "people" to user))) })
                 }
             }

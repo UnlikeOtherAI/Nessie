@@ -58,10 +58,11 @@ export const RowName = ({ row, by, words, hours, onRow }: { row: ShiftRow } & Pi
         <button className="cal-who-name" onClick={() => onRow(row)} type="button">
           {row.userId ? words.nameOf({ displayName: row.name, ...(row.self ? { self: true } : {}) }) : row.name}
         </button>
-        {time ? (
+        {time && (planned > 0 || time.hoursMinutes) ? (
           <span className="cal-who-note" data-over={time.hoursMinutes !== null && planned > time.hoursMinutes ? '' : undefined}>
-            {time.hoursMinutes === null ? words.duration(planned)
-              : t('rows.hours', { planned: words.duration(planned), hours: words.duration(time.hoursMinutes) })}
+            {time.hoursMinutes
+              ? t('rows.hours', { planned: words.duration(planned), hours: words.duration(time.hoursMinutes) })
+              : words.duration(planned)}
           </span>
         ) : null}
       </span>

@@ -79,7 +79,7 @@ private struct EventLinks: View {
         linked("customer", nil, icon: .contacts) { findingCustomer = true }
       }
     }
-    .task { projects = (try? await api.get("/api/v1/tasks/projects").items) ?? [] }
+    .planTask(api) { projects = (try? await api.get("/api/v1/tasks/projects").items) ?? [] }
     .nessieSheet(planText("ticket.find"), isPresented: $findingTicket, size: .large) {
       TicketSearchSheet(api: api, filter: "", exclude: []) { ticket in
         findingTicket = false
@@ -122,7 +122,7 @@ struct PlanCustomerName<Row: View>: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: NessieSpace.s0) { row(name ?? planText("customer.one")) }
-      .task(id: customer) {
+      .planTask(api, id: customer) {
         let path = ["", "api", "v1", "comms", "crm-records", "objects", ClientsLink.segment(customer.provider),
                     ClientsLink.segment(customer.team), "objects", ClientsLink.segment(customer.object),
                     ClientsLink.segment(customer.record)].joined(separator: "/")
@@ -150,7 +150,7 @@ private struct PlanCustomerSearch: View {
   var body: some View {
     NessieSearchField(text: $text, placeholder: planText("customer.find"))
       .nessiePageMargin()
-      .task(id: query) { await search(query) }
+      .planTask(api, id: query) { await search(query) }
     if query.count < 2 {
       EmptyView()
     } else if failed {

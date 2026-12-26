@@ -26,12 +26,12 @@ internal class ShiftRowWords(
         else -> NessieRowLeading.Icon(NessieIconName.Tools)
     }
 
-    /** A person's planned hours beside the hours they work, anything else's shifts. */
+    /** A person's planned hours beside the hours they work, when they work any; anything else's shifts. */
     fun load(row: ShiftRow): String? {
         val person = row.person ?: return row.events.count { it.text("kind") == "shift" }.takeIf { it > 0 }
             ?.let { session.planCount("rows.shifts", it) }
         val planned = plannedMinutes(row.events, row.key, range.span)
-        val hours = workingMinutes(person, range.span)
+        val hours = workingMinutes(person, range.span)?.takeIf { it > 0 }
         return when {
             hours != null -> session.plan("rows.hours", "planned" to clock.duration(planned), "hours" to clock.duration(hours))
             planned > 0 -> clock.duration(planned)

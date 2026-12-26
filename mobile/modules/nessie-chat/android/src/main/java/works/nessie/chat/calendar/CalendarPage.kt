@@ -94,7 +94,7 @@ internal fun CalendarPage(session: PageSession) {
 
     fun change(vararg changes: Pair<String, String?>) = session.open(clientsQuery("/calendar", query + ("tab" to "team") + changes))
 
-    ClientsNativeScreen(session, session.cal("title"), actions, read, session.copy("Something went wrong")) {
+    ClientsNativeScreen(session, session.cal("title"), actions, read, session.copy("Something went wrong"), width = NessieScreenWidth.Full) {
         val edit = draft
         fun dismiss() {
             if (actions.busy != null) return

@@ -142,7 +142,7 @@ private fun EventPeople(session: PageSession, clock: PlanClock, detail: JSONObje
                 at("startedAt", "standing.from"), at("finishedAt", "standing.until"), answer?.text("note")?.ifBlank { null },
             ).joinToString(" · ").ifEmpty { null }, subtitleLines = 4, leading = NessieRowLeading.Avatar(name(user)),
                 accessory = if (event.text("leadUserId") == user)
-                    NessieRowAccessory.Pill(session.plan(if (event.text("kind") == "journey") "drives" else "leads"))
+                    NessieRowAccessory.Value(session.plan(if (event.text("kind") == "journey") "drives" else "leads"))
                     else NessieRowAccessory.Chevron,
                 onClick = { session.open(clientsQuery("/calendar", mapOf("tab" to "team", "view" to "week", "day" to day, "people" to user))) })
         }

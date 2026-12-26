@@ -37,7 +37,7 @@ struct ClientsCalendarPage: View {
   }
 
   var body: some View {
-    NessieScreen(surface: .grouped, onRefresh: { await load() }) {
+    NessieScreen(surface: .grouped, width: .full, onRefresh: { await load() }) {
       if let route = ClientsRoute(path: route) { CalendarTabs(route: route, current: "team", navigate: navigate) }
       PlanDates(range: range, now: now, views: ["day", "week"], change: update)
       if let problem {

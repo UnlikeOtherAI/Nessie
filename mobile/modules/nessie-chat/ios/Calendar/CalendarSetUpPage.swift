@@ -48,7 +48,7 @@ struct CalendarSetUpPage: View {
         }
       }
     }
-    .planFresh(store, key: setUp, load: load)
+    .planFresh(store, api: api, key: setUp, load: load)
     .modifier(NewThing(kind: things ?? "crews", store: store, isPresented: $adding, navigate: navigate))
   }
 

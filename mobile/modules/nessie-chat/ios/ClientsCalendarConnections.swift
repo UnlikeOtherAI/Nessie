@@ -32,7 +32,7 @@ struct ClientsCalendarConnections: View {
       }
     }
     .disabled(working)
-    .task { await load() }
+    .planTask(api) { await load() }
   }
 
   @ViewBuilder private func row(_ account: ChatValue) -> some View {

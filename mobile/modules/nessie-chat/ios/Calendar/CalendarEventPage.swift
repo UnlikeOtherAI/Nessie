@@ -42,7 +42,7 @@ struct CalendarEventPage: View {
         }
       }
     }
-    .planFresh(store, key: path) { await store.load(path) }
+    .planFresh(store, api: api, key: path) { await store.load(path) }
     .planEditor($editing, api: api) { id in
       // A copy opens as its own page; a change is read again on this one.
       if id == eventID { store.revision += 1 } else { navigate(CalendarPlan.address(event: id)) }
@@ -98,7 +98,7 @@ struct CalendarEventPage: View {
   }
 
   private func remove(_ scope: String) {
-    store.run("remove") {
+    store.run("remove", again: false) {
       try await api.get(ClientsLink.api(path, ["scope": scope]), "DELETE")
       // The event is gone, so its page is too: back to where it was opened from.
       back()

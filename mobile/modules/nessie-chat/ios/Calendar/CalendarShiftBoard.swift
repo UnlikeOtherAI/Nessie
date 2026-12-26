@@ -25,14 +25,14 @@ struct ShiftRowWords {
     }
   }
 
-  /// A person's planned hours beside the hours they work, anything else's shifts.
+  /// A person's planned hours beside the hours they work, when they work any; anything else's shifts.
   func load(_ row: ShiftRow) -> String? {
     guard let person = row.person else {
       let count = row.events.filter { $0["kind"].text == "shift" }.count
       return count > 0 ? planCount("rows.shifts", count) : nil
     }
     let planned = CalendarPlan.plannedMinutes(row.events, user: row.id, in: range.span)
-    if let hours = CalendarPlan.workingMinutes(person, in: range.span) {
+    if let hours = CalendarPlan.workingMinutes(person, in: range.span), hours > 0 {
       return planText("rows.hours", ["planned": PlanClock.duration(planned), "hours": PlanClock.duration(hours)])
     }
     return planned > 0 ? PlanClock.duration(planned) : nil

@@ -242,7 +242,7 @@ private struct EventPeople: View {
     let said = standing(user).joined(separator: " · ")
     return NessieListRow(
       name(user), subtitle: said.isEmpty ? nil : said, leading: .avatar(NessieAvatar(name: name(user))),
-      accessory: leads ? .pill(planText(event["kind"].text == "journey" ? "drives" : "leads")) : .chevron,
+      accessory: leads ? .value(planText(event["kind"].text == "journey" ? "drives" : "leads")) : .chevron,
       subtitleLines: 4
     ) {
       navigate(ClientsLink.path(["calendar"], query: [

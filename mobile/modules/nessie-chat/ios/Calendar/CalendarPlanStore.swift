@@ -32,6 +32,9 @@ enum PlanAPI {
 
 /// What a calendar page read, and what it is doing. A read that fails later leaves what is on screen; one that
 /// says the reader may no longer see it takes it away. Every change says how it went and has the page read again.
+///
+/// The shell ends a page's session and hands it another whenever its address changes, which other days on the same
+/// page do. The store outlives that, so it is given each session as it comes and asks nothing with one that is over.
 @MainActor
 final class PlanStore: ObservableObject {
   @Published private var values: [String: ChatValue] = [:]
@@ -43,8 +46,10 @@ final class PlanStore: ObservableObject {
   @Published var toast: NessieToast?
   @Published var revision = 0
 
-  let api: ChatAPI
+  private(set) var api: ChatAPI
   init(_ api: ChatAPI) { self.api = api }
+
+  func bind(_ next: ChatAPI) { api = next }
 
   subscript(_ path: String) -> ChatValue? { values[path] }
 
@@ -58,16 +63,17 @@ final class PlanStore: ObservableObject {
   }
 
   func load(_ paths: String?...) async {
+    let api = self.api
     let asked = paths.compactMap { $0 }
     for path in asked where values[path] == nil {
       if let kept = api.cachedGet(path) { values[path] = kept }
     }
     await withTaskGroup(of: Void.self) { group in
-      for path in asked { group.addTask { await self.read(path) } }
+      for path in asked { group.addTask { await self.read(path, api) } }
     }
   }
 
-  private func read(_ path: String) async {
+  private func read(_ path: String, _ api: ChatAPI) async {
     do {
       let value = try await api.get(path, forceNetwork: true)
       guard !Task.isCancelled, api.isActive else { return }
@@ -91,12 +97,11 @@ final class PlanStore: ObservableObject {
       do {
         let said = try await work()
         busy = nil
-        guard api.isActive else { return }
         if let said { toast = NessieToast(said) }
         if again { revision += 1 }
       } catch {
         busy = nil
-        if api.isActive, !Task.isCancelled { problem = planText("problem.failed") }
+        problem = planText("problem.failed")
       }
     }
   }
@@ -141,11 +146,31 @@ final class PlanTrial: ObservableObject {
   }
 }
 
+private struct PlanTaskKey<ID: Equatable>: Equatable {
+  let grant: ClientsGrant
+  let id: ID
+}
+
 extension View {
+  /// What a part of the calendar asks for, asked again when it is about something else or the page's session is new.
+  func planTask<ID: Equatable>(
+    _ api: ChatAPI, id: ID = 0, _ work: @escaping @MainActor () async -> Void
+  ) -> some View {
+    task(id: PlanTaskKey(grant: ClientsGrant(api), id: id)) { await work() }
+  }
+
   /// Every page of the calendar reads itself again when something changes, and when the reader comes back to it.
-  func planFresh(_ store: PlanStore, key: String, load: @escaping @MainActor () async -> Void) -> some View {
-    task(id: key + "#" + String(store.revision)) { await load() }
-      .modifier(ClientsInboxLive(api: store.api, key: "calendar:" + key, interval: 120, events: ["directory.updated"]) {
+  /// `api` is the page's session as it is now.
+  func planFresh(
+    _ store: PlanStore, api: ChatAPI, key: String, load: @escaping @MainActor () async -> Void
+  ) -> some View {
+    onChange(of: ObjectIdentifier(api), initial: true) { store.bind(api) }
+      .planTask(api, id: key + "#" + String(store.revision)) {
+        store.bind(api)
+        await load()
+      }
+      .modifier(ClientsInboxLive(api: api, key: "calendar:" + key, interval: 120, events: ["directory.updated"]) {
+        store.bind(api)
         await load()
       })
       .nessieToast(Binding(get: { store.toast }, set: { store.toast = $0 }))

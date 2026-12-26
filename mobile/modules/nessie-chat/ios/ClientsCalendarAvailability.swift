@@ -53,7 +53,7 @@ struct ClientsCalendarAvailability: View {
       }
     }
     .disabled(busy)
-    .task { if !ready { await load() } }
+    .planTask(api) { if !ready { await load() } }
   }
 
   @ViewBuilder private var hours: some View {

@@ -66,7 +66,7 @@ struct PlannedEvents: View {
       }
     }
     .onChange(of: path) { further = [] }
-    .planFresh(store, key: path) { await store.load(path, setUp) }
+    .planFresh(store, api: api, key: path) { await store.load(path, setUp) }
     .planEditor($starting, api: api) { _ in
       further = []
       store.toast = NessieToast(planText("saved.added"))

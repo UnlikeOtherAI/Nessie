@@ -76,10 +76,12 @@ internal fun CalendarEventEditor(
         actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
         problem?.let { NessieErrorState(session.plan("problem.$it"), layout = NessieStateLayout.Inline) }
         val fields = PlanFields(form.kind, personal, ofShift)
-        if (event == null) NessiePageMargin {
+        // Chips, for four names do not fit beside each other on a phone in every language.
+        if (event == null) {
             val kinds = listOf("event", "shift", "journey", "block").filter { it != "shift" || canPlan || form.kind == "shift" }
-            NessieSegmentedControl(session.plan("kind.label"), form.kind, { set(plan.withKind(form, it)) },
-                kinds.map { NessieOption(it, session.plan("kind.$it")) })
+            NessieChipStrip {
+                kinds.forEach { NessieChip(session.plan("kind.$it"), isSelected = it == form.kind, onClick = { set(plan.withKind(form, it)) }) }
+            }
         }
         EventBasics(session, form, plan, fields, ofShift, ::set)
         if (keepsPlace) NessieSwitchRow(session.plan("place.keep"), keepPlace, { keepPlace = it })

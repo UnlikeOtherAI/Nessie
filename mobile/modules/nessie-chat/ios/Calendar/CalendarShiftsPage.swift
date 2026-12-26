@@ -27,7 +27,7 @@ struct CalendarShiftsPage: View {
   private var plan: PlanAround? { store[path].map { PlanAround(schedule: $0) } }
 
   var body: some View {
-    NessieScreen(surface: .grouped, onRefresh: { await load() }) {
+    NessieScreen(surface: .grouped, width: .full, onRefresh: { await load() }) {
       CalendarTabs(route: route, current: "shifts", navigate: navigate)
       PlanDates(range: range, now: now, change: change)
       if range.isChosen {
@@ -53,7 +53,7 @@ struct CalendarShiftsPage: View {
         }
       }
     }
-    .planFresh(store, key: path, load: load)
+    .planFresh(store, api: api, key: path, load: load)
     .onReceive(Timer.publish(every: 60, on: .main, in: .common).autoconnect()) { now = $0 }
     .planEditor($starting, api: api) { _ in
       store.toast = NessieToast(planText("saved.added"))

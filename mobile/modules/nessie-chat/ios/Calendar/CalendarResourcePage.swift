@@ -10,9 +10,16 @@ final class PlanDraft: ObservableObject {
   private var waiting: [String: ChatValue] = [:]
   private var rest: Task<Void, Never>?
   private var turn: Task<Void, Never>?
-  private let write: @MainActor ([String: Any]) async throws -> Void
+  /// A session that outlives the page, held from the first change until it is saved: a person may leave before the
+  /// typing rests.
+  private var kept: (id: UUID, api: ChatAPI)?
+  private let path: String
+  private let store: PlanStore
 
-  init(_ write: @escaping @MainActor ([String: Any]) async throws -> Void) { self.write = write }
+  init(_ path: String, in store: PlanStore) {
+    self.path = path
+    self.store = store
+  }
 
   /// The row with what was changed over it, until the row says so itself.
   func over(_ row: ChatValue) -> ChatValue {
@@ -23,6 +30,7 @@ final class PlanDraft: ObservableObject {
   func set(_ change: [String: ChatValue], typed: Bool = false) {
     shown.merge(change) { $1 }
     waiting.merge(change) { $1 }
+    hold()
     rest?.cancel()
     rest = Task { [weak self] in
       if typed { try? await Task.sleep(for: .milliseconds(700)) }
@@ -38,16 +46,29 @@ final class PlanDraft: ObservableObject {
       await before?.value
       let sending = waiting
       guard !sending.isEmpty else { return }
+      hold()
       waiting = [:]
       state = .saving
       do {
-        try await write(sending.mapValues(\.json))
+        guard let kept else { throw CancellationError() }
+        try await kept.api.get(path, "PATCH", sending.mapValues(\.json))
+        store.revision += 1
         if waiting.isEmpty { state = .saved }
       } catch {
         waiting = sending.merging(waiting) { $1 }
         state = .failed
       }
+      if state != .saving { letGo() }
     }
+  }
+
+  private func hold() {
+    if kept == nil { kept = ChatSessions.shared.keep(store.api) }
+  }
+
+  private func letGo() {
+    if let kept { ChatSessions.shared.release(kept.id) }
+    kept = nil
   }
 
   /// Once the row says what was typed, the row is what is shown.
@@ -83,10 +104,7 @@ struct CalendarResourcePage: View {
     self.path = path
     let store = PlanStore(api)
     _store = StateObject(wrappedValue: store)
-    _draft = StateObject(wrappedValue: PlanDraft { fields in
-      try await api.get(path, "PATCH", fields)
-      store.revision += 1
-    })
+    _draft = StateObject(wrappedValue: PlanDraft(path, in: store))
   }
 
   private var row: ChatValue? { store[setUp]?[kind].items.first { $0.id == thingID } }
@@ -97,7 +115,7 @@ struct CalendarResourcePage: View {
       NessieLoadState(store.phase(setUp), skeleton: .detail, retry: { store.revision += 1 }, content: page)
     }
     .navigationTitle(name ?? planText("resource.one." + kind))
-    .planFresh(store, key: path) { await store.load(setUp) }
+    .planFresh(store, api: api, key: path) { await store.load(setUp) }
     .onChange(of: row) { _, next in if let next { draft.settle(next) } }
     .onDisappear { draft.save() }
     .nessieConfirm(
@@ -105,7 +123,7 @@ struct CalendarResourcePage: View {
       message: planText("resource.removeHelp." + kind), confirmTitle: planText("remove"),
       cancelTitle: planText("cancel")
     ) {
-      store.run("remove") {
+      store.run("remove", again: false) {
         try await api.get(path, "DELETE")
         back()
         return nil
@@ -313,7 +331,7 @@ private struct ResourceFacts: View {
         let name = planName(user, plan.people, reader: reader)
         NessieListRow(
           name, leading: .avatar(NessieAvatar(name: name)),
-          accessory: row["leadUserId"].text == user ? .pill(planText("leads")) : .chevron
+          accessory: row["leadUserId"].text == user ? .value(planText("leads")) : .chevron
         ) {
           navigate(ClientsLink.path(["calendar"], query: ["tab": "team", "view": "week", "people": user]))
         }

@@ -36,7 +36,7 @@ struct CalendarMinePage: View {
 
   var body: some View {
     let entries = store[week].map { CalendarPlan.own($0, names: names, now: now) } ?? []
-    NessieScreen(surface: .grouped, onRefresh: { await load() }) {
+    NessieScreen(surface: .grouped, width: .full, onRefresh: { await load() }) {
       CalendarTabs(route: route, current: "mine", navigate: navigate)
       PlanDates(range: range, now: now, change: change)
       if range.isChosen || asStrip { PlanDayChoice(range: range, now: now, entries: entries, choose: show) }
@@ -46,7 +46,7 @@ struct CalendarMinePage: View {
     .toolbar {
       NessieBarItems { NessieIconButton(.plus, label: planText("new.event")) { begin(range.newDay(now)) } }
     }
-    .planFresh(store, key: week, load: load)
+    .planFresh(store, api: api, key: week, load: load)
     .onReceive(Timer.publish(every: 60, on: .main, in: .common).autoconnect()) { now = $0 }
     .planEditor($starting, api: api) { _ in
       store.toast = NessieToast(planText("saved.added"))
