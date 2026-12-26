@@ -1,19 +1,22 @@
 import NessieUI
 import SwiftUI
 
-/// The weeks one day is chosen from, each day saying what is on it. A week has none chosen: any of them opens.
+/// The weeks one day is chosen from, each day saying what is on it. A week has none chosen: any of them opens,
+/// and so does any day of a month that is a door to its days.
 struct PlanDayChoice: View {
   let range: PlanRange
   let now: Date
   let entries: [PlanEntry]
   var tone: (PlanEntry) -> NessieTone = planTone
+  var isDoor = false
   let choose: (Date) -> Void
 
   var body: some View {
     let days = range.weeks
     let chosen = days.firstIndex { ClientsCalendarClock.local.isDate($0, inSameDayAs: range.shown) }
     NessieDayGrid(
-      weekdays: days.prefix(7).map(PlanClock.weekday), days: days.map(day), selection: range.isChosen ? chosen : nil
+      weekdays: days.prefix(7).map(PlanClock.weekday), days: days.map(day),
+      selection: range.isChosen && !isDoor ? chosen : nil
     ) { choose(days[$0]) }
       .nessiePageMargin()
   }

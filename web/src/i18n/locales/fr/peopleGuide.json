@@ -200,7 +200,7 @@
       ],
       "steps": [
         "Ouvrez <strong>Clients</strong> et appuyez sur <strong>Équipe</strong> sous <strong>Calendriers</strong>. Pour afficher aussi votre temps, appuyez sur <strong>Configuration</strong>, puis sur <strong>Connecter Google Agenda</strong> ou <strong>Connecter Outlook</strong>. Votre compte apparaît alors sous <strong>Calendriers</strong> : appuyez dessus pour ouvrir votre propre semaine.",
-        "Choisissez <strong>Jour</strong> ou <strong>Semaine</strong>. Appuyez sur <strong>Tout le monde</strong> pour choisir les personnes à afficher, ou sur un nom pour voir la semaine de cette personne.",
+        "Choisissez <strong>Jour</strong>, <strong>Semaine</strong> ou <strong>Mois</strong>. Le mois indique le niveau de remplissage de chaque jour et les absences : appuyez sur un jour pour voir ses horaires. Appuyez sur <strong>Tout le monde</strong> pour choisir les personnes à afficher, ou sur un nom pour voir la semaine de cette personne.",
         "Sous <strong>Configuration</strong>, vérifiez <strong>Vos horaires de travail</strong>. Ils sont d’abord réglés du lundi au vendredi, de 9 h à 17 h : modifiez les heures, ou décochez un jour que vous ne travaillez pas. Ajoutez vos congés sous <strong>Absences</strong>. Les horaires de travail sont exprimés dans votre fuseau horaire.",
         "Choisissez la durée de la réunion, <strong>30 min</strong>, <strong>1 h</strong> ou <strong>2 h</strong>, puis appuyez sur un bloc vert de <strong>Libre pour tous</strong> ou sur <strong>Planifier une réunion</strong>.",
         "Donnez un titre à la réunion, vérifiez les invités et appuyez sur <strong>Créer et inviter</strong>. La réunion est ajoutée à votre propre calendrier, et c’est votre calendrier qui envoie les invitations."

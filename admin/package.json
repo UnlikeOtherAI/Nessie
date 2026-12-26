@@ -11,7 +11,7 @@
     "test:e2e:family-me": "node --max-old-space-size=2048 e2e/family-me/run.mjs",
     "test:e2e:activity": "node --max-old-space-size=2048 e2e/activity-groups/run.mjs",
     "test:e2e:family-parents": "node --max-old-space-size=2048 e2e/family-parents/run.mjs",
-    "test:family-calendar": "node scripts/run-tests.mjs unit test/family-calendar-week.test.ts test/calendar-plan.test.ts test/calendar-shifts.test.ts test/calendar-plan-site-agent.test.ts test/team-calendar-availability.test.ts test/team-calendar-site-agent.test.ts test/team-calendar-help.test.ts",
+    "test:family-calendar": "node scripts/run-tests.mjs unit test/family-calendar-week.test.ts test/calendar-plan.test.ts test/calendar-shifts.test.ts test/calendar-plan-site-agent.test.ts test/team-calendar-availability.test.ts test/team-calendar-month.test.ts test/team-calendar-site-agent.test.ts test/team-calendar-help.test.ts",
     "test:family-me": "node scripts/run-tests.mjs unit test/family-me.test.ts test/family-calendar-week.test.ts",
     "test:ui:family-me": "node scripts/run-tests.mjs ui test/family-me-page.test.ts",
     "test:e2e:credit-notice": "node e2e/app-store-purchases/recovery.mjs",

@@ -4,6 +4,8 @@
   "nextDay": "Día siguiente",
   "previousWeek": "Semana anterior",
   "nextWeek": "Semana siguiente",
+  "previousMonth": "Mes anterior",
+  "nextMonth": "Mes siguiente",
   "today": "Hoy",
   "weekRange": "{{start}} – {{end}}",
   "timeRange": "{{start}} – {{end}}",
@@ -21,7 +23,8 @@
   "view": {
     "label": "Periodo mostrado",
     "day": "Día",
-    "week": "Semana"
+    "week": "Semana",
+    "month": "Mes"
   },
   "grid": {
     "label": "Quién está libre",
@@ -62,8 +65,16 @@
     "more_many": "y {{count}} más",
     "more_other": "y {{count}} más"
   },
+  "month": {
+    "busyFor": "Ocupado durante {{time}}",
+    "partlyAway": "Ausente durante parte del día",
+    "nothing": "Nada planificado",
+    "free": "Todos están libres durante {{time}}",
+    "noFree": "No hay ningún momento en que todos estén libres"
+  },
   "legend": {
     "label": "Qué muestran las filas",
+    "taken": "Lo ocupado que está el día",
     "titled": "Ocupado, con el detalle",
     "busy": "Ocupado",
     "free": "Marcado como libre",
@@ -158,7 +169,7 @@
     "steps": {
       "title": "Ver quién está libre y programar una reunión",
       "step1": "Abre <strong>Clientes</strong> y pulsa <strong>Equipo</strong>, en <strong>Calendarios</strong>. Para ver también tu propio tiempo, pulsa <strong>Configurar</strong> y después <strong>Conectar Google Calendar</strong> o <strong>Conectar Outlook</strong>. Tu cuenta aparece entonces en <strong>Calendarios</strong>: púlsala para abrir tu propia semana.",
-      "step2": "Elige <strong>Día</strong> o <strong>Semana</strong>. Pulsa <strong>Todos</strong> para elegir a quién mostrar, o pulsa un nombre para ver la semana de esa persona.",
+      "step2": "Elige <strong>Día</strong>, <strong>Semana</strong> o <strong>Mes</strong>. El mes muestra lo ocupado que está cada día y quién está ausente: pulsa un día para ver sus horas. Pulsa <strong>Todos</strong> para elegir a quién mostrar, o pulsa un nombre para ver la semana de esa persona.",
       "step3": "En <strong>Configurar</strong>, revisa <strong>Tu horario de trabajo</strong>. Empieza de lunes a viernes, de 9:00 a 17:00: cambia las horas o desmarca un día en que no trabajes. Añade las vacaciones en <strong>Ausencias</strong>. El horario de trabajo está en tu zona horaria.",
       "step4": "Elige cuánto dura la reunión, <strong>30 min</strong>, <strong>1 h</strong> o <strong>2 h</strong>, y luego pulsa un bloque verde en <strong>Libre para todos</strong> o pulsa <strong>Programar una reunión</strong>.",
       "step5": "Ponle un título a la reunión, revisa los invitados y pulsa <strong>Crear e invitar</strong>. La reunión se añade a tu propio calendario, y tu calendario envía las invitaciones."

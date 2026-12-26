@@ -200,7 +200,7 @@
       ],
       "steps": [
         "Åpne <strong>Clients</strong> og trykk på <strong>Team</strong> under <strong>Kalendere</strong>. For å vise din egen tid også, trykk på <strong>Oppsett</strong> og så på <strong>Koble til Google Calendar</strong> eller <strong>Koble til Outlook</strong>. Kontoen din står deretter under <strong>Kalendere</strong>: trykk på den for å åpne din egen uke.",
-        "Velg <strong>Dag</strong> eller <strong>Uke</strong>. Trykk på <strong>Alle</strong> for å velge hvem som skal vises, eller trykk på et navn for å se den personens uke.",
+        "Velg <strong>Dag</strong>, <strong>Uke</strong> eller <strong>Måned</strong>. Månedsvisningen viser hvor full hver dag er og hvem som er borte. Trykk på en dag for å se timene. Trykk på <strong>Alle</strong> for å velge hvem som skal vises, eller trykk på et navn for å se den personens uke.",
         "Under <strong>Oppsett</strong> sjekker du <strong>Din arbeidstid</strong>. Den starter som mandag til fredag, 09:00 til 17:00: endre tidene, eller fjern haken for en dag du ikke jobber. Legg til ferie under <strong>Fravær</strong>. Arbeidstidene gjelder i tidssonen din.",
         "Velg hvor lenge møtet er, <strong>30 min</strong>, <strong>1 t</strong> eller <strong>2 t</strong>, og trykk deretter på en grønn blokk i <strong>Ledig for alle</strong>, eller trykk på <strong>Planlegg et møte</strong>.",
         "Gi møtet en tittel, sjekk gjestene og trykk på <strong>Opprett og inviter</strong>. Møtet legges i din egen kalender, og kalenderen din sender invitasjonene."

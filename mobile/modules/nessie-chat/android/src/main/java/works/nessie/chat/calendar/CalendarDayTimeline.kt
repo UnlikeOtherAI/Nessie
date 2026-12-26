@@ -22,10 +22,20 @@ internal data class CalendarSelection(val collection: String, val owner: String,
 
 private fun eventKey(event: JSONObject) = event.id.ifEmpty { event.text("start") + "/" + event.text("end") }
 
-private fun JSONObject.includesPerson(person: JSONObject): Boolean {
+/** Whether a person is shown beside the one calendar on screen: its events name them. */
+internal fun JSONObject.includesPerson(person: JSONObject): Boolean {
     if (text("kind") == "person") return person.optBoolean("self")
     val userId = person.text("userId")
     return rows("events").any { it.optBoolean("everyone") || userId in it.cardStrings("attendees") }
+}
+
+/** Why a person's own calendar says nothing here. */
+internal fun PageSession.calendarHiddenReason(person: JSONObject): String? = when (person.text("calendar")) {
+    "hidden" -> cal("row.hidden")
+    "not_connected" -> cal("row.notConnected")
+    "unavailable" -> cal("row.unavailable")
+    "needs_permission" -> cal("row.needsPermission")
+    else -> null
 }
 
 private data class TimelineEntry(
@@ -95,13 +105,7 @@ internal fun CalendarDayTimeline(
         val working = person.optJSONObject("workingHours")?.let { calendarWorkingHours(it, day) }
         val details = buildList {
             if (now >= day.start && now < day.end) session.calendarAvailabilityLabel(person, now)?.let(::add)
-            when (person.text("calendar")) {
-                "hidden" -> add(session.cal("row.hidden"))
-                "not_connected" -> add(session.cal("row.notConnected"))
-                "unavailable" -> add(session.cal("row.unavailable"))
-                "needs_permission" -> add(session.cal("row.needsPermission"))
-                else -> Unit
-            }
+            session.calendarHiddenReason(person)?.let(::add)
             person.optJSONObject("workingHours")?.let { hours ->
                 if (working.isNullOrEmpty() && session.cal("notWorking") !in this) add(session.cal("notWorking"))
                 for (interval in working.orEmpty())

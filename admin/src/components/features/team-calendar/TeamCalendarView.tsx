@@ -32,17 +32,22 @@ import {
 import { PeopleFilter } from './PeopleFilter'
 import { ScheduleMeetingDialog } from './ScheduleMeetingDialog'
 import type { TeamCalendarSnapshot } from './team-calendar-site-agent'
+import { TeamMonth } from './TeamMonth'
 import { useCalendarAddress } from './useCalendarAddress'
 import { useTeamCalendarSiteAgent } from './useTeamCalendarSiteAgent'
 import './team-calendar.css'
 
 const LEGEND = ['titled', 'busy', 'free', 'off', 'unknown'] as const
+const MONTH_LEGEND = ['taken', 'off', 'unknown'] as const
+const STEPS = {
+  day: ['previousDay', 'nextDay'], week: ['previousWeek', 'nextWeek'], month: ['previousMonth', 'nextMonth'],
+} as const
 const QUARTER_MS = 15 * 60_000
 const MEETING_INTENT = ['schedule', 'guest'] as const
 
 /**
  * Team, on the Calendar page: who in the team is free, one row per person with time
- * across, for a day or a week, narrowed to the people the address names, with
+ * across, for a day, a week or a month, narrowed to the people the address names, with
  * the stretches everyone is free together and a meeting scheduled from one.
  * It draws the team's week read and nothing else
  * (docs/standards/team-calendar.md), so it shows of each person exactly what
@@ -192,23 +197,23 @@ export const TeamCalendarView = ({ onNew }: {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- use the meeting defaults from this arrival
   }, [meetingIntent.serial, meetingIntent.values])
 
-  const weekView = address.view === 'week'
   const first = address.days[0]!
   const last = address.days[address.days.length - 1]!
-  const heading = weekView
-    ? t('weekRange', { start: formats.range.format(first), end: formats.range.format(last) })
-    : formats.heading.format(first)
+  const heading = address.view === 'day' ? formats.heading.format(first)
+    : address.view === 'month' ? words.month.format(first)
+      : t('weekRange', { start: formats.range.format(first), end: formats.range.format(last) })
+  const [back, on] = STEPS[address.view]
 
   return (
     <div className="tcal" data-layout={phone ? 'single' : 'split'} ref={rootRef}>
       <div className="tcal-toolbar">
         <div className="tcal-dates">
-          <button aria-label={t(weekView ? 'previousWeek' : 'previousDay')} className="admin-button tcal-arrow"
+          <button aria-label={t(back)} className="admin-button tcal-arrow"
             onClick={() => address.step(-1)} type="button">
             <ChevronLeft aria-hidden="true" size={16} strokeWidth={1.8} />
           </button>
           <p aria-live="polite" className="tcal-heading">{heading}</p>
-          <button aria-label={t(weekView ? 'nextWeek' : 'nextDay')} className="admin-button tcal-arrow"
+          <button aria-label={t(on)} className="admin-button tcal-arrow"
             onClick={() => address.step(1)} type="button">
             <ChevronRight aria-hidden="true" size={16} strokeWidth={1.8} />
           </button>
@@ -246,7 +251,7 @@ export const TeamCalendarView = ({ onNew }: {
       </div>
 
       {/* On a phone, a day at a time: its week as a strip, a tap away from any other day of it. */}
-      {phone && !weekView ? (
+      {phone && address.view === 'day' ? (
         <div className="tcal-daystrip">
           {Array.from({ length: 7 }, (_, index) => addDays(startOfWeek(first), index)).map((day) => (
             <button
@@ -293,28 +298,44 @@ export const TeamCalendarView = ({ onNew }: {
         <p className="tcal-state">{t('loading')}</p>
       ) : (
         <>
-          <AvailabilityGrid
-            colours={colours}
-            days={address.days}
-            formats={formats.grid}
-            calendars={{ lanes: shownLanes, nameOf: calendarName, onAdd: addEvent }}
-            // When everyone is free together is the overview's question, not one calendar's.
-            free={focused ? undefined : { blocks: freeBlocks, checked: free.checked.length, total: people.length }}
-            onOpenEvent={openEvent}
-            ownEvents={ownEvents}
-            hours={hours}
-            now={now}
-            nowPercent={nowPosition(now, address.days, hours)}
-            // A name opens that person's week: one row, seven days.
-            onOpenPerson={address.openPersonWeek}
-            onPickSlot={(slot) => startMeeting(slot)}
-            rows={shownRows}
-            statuses={statuses}
-            team={team}
-            todayKey={todayKey}
-          />
+          {address.view === 'month' ? (
+            <TeamMonth
+              calendars={{ shown: shownLanes.map((lane) => lane.calendar), nameOf: calendarName, onAdd: addEvent }}
+              colours={colours}
+              days={address.days}
+              free={focused ? undefined : free}
+              nameOf={nameOf}
+              onOpenDay={(day) => address.show({ view: 'day', day })}
+              onOpenPerson={address.openPersonWeek}
+              people={people}
+              rows={shownRows}
+              todayKey={todayKey}
+              words={words}
+            />
+          ) : (
+            <AvailabilityGrid
+              colours={colours}
+              days={address.days}
+              formats={formats.grid}
+              calendars={{ lanes: shownLanes, nameOf: calendarName, onAdd: addEvent }}
+              // When everyone is free together is the overview's question, not one calendar's.
+              free={focused ? undefined : { blocks: freeBlocks, checked: free.checked.length, total: people.length }}
+              onOpenEvent={openEvent}
+              ownEvents={ownEvents}
+              hours={hours}
+              now={now}
+              nowPercent={nowPosition(now, address.days, hours)}
+              // A name opens that person's week: one row, seven days.
+              onOpenPerson={address.openPersonWeek}
+              onPickSlot={(slot) => startMeeting(slot)}
+              rows={shownRows}
+              statuses={statuses}
+              team={team}
+              todayKey={todayKey}
+            />
+          )}
           <ul aria-label={t('legend.label')} className="tcal-legend">
-            {LEGEND.map((key) => (
+            {(address.view === 'month' ? MONTH_LEGEND : LEGEND).map((key) => (
               <li data-legend={key} key={key}><span aria-hidden="true" className="tcal-legend-mark" />{t(`legend.${key}`)}</li>
             ))}
           </ul>

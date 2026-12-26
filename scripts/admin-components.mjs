@@ -171,6 +171,7 @@ const EXACT_TEST_OWNER = {
   'calendar-shifts': 'settings-ops',
   'team-calendar-availability': 'settings-ops',
   'team-calendar-help': 'settings-ops',
+  'team-calendar-month': 'settings-ops',
   'team-calendar-site-agent': 'settings-ops',
   'team-content-context': 'settings-ops',
   'team-diagram': 'settings-ops',

@@ -61,6 +61,14 @@ export type LaneShade = { key: string; left: number; width: number }
 /** Why a lane draws its blocks, or does not. */
 export type LaneState = 'shown' | 'hidden' | 'unavailable' | 'not_connected' | 'needs_permission'
 
+/** The words for a lane that cannot be drawn. */
+export const LANE_REASONS = {
+  hidden: 'row.hidden',
+  needs_permission: 'row.needsPermission',
+  not_connected: 'row.notConnected',
+  unavailable: 'row.unavailable',
+} as const satisfies Record<Exclude<LaneState, 'shown'>, string>
+
 export type AvailabilityRow = {
   userId: string
   displayName: string | null

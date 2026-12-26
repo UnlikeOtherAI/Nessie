@@ -4,7 +4,6 @@ import androidx.compose.runtime.*
 import kotlinx.coroutines.delay
 import org.json.JSONObject
 import java.text.SimpleDateFormat
-import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 import works.nessie.ui.*
@@ -19,15 +18,7 @@ private fun dayFormat() = SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).apply { is
 internal fun calendarWireDate(raw: String): Date? =
     if (raw.length == 10) runCatching { dayFormat().parse(raw) }.getOrNull() else parseTime(raw)
 
-private fun calendarDay(raw: String?): Calendar = Calendar.getInstance().apply {
-    raw?.let { runCatching { dayFormat().parse(it) }.getOrNull() }?.let { time = it }
-    set(Calendar.HOUR_OF_DAY, 0)
-    set(Calendar.MINUTE, 0)
-    set(Calendar.SECOND, 0)
-    set(Calendar.MILLISECOND, 0)
-}
-
-private fun Calendar.shiftDays(days: Int): Calendar = (clone() as Calendar).apply { add(Calendar.DATE, days) }
+private val TEAM_VIEWS = listOf("day", "week", "month")
 
 /** Team: who is free, and when everybody is. Arranging a meeting starts here. */
 @Composable
@@ -35,13 +26,12 @@ internal fun CalendarPage(session: PageSession) {
     val actions = rememberActions()
     val clock = remember(session.copy) { PlanClock(session) }
     val query = session.clientsQueryValues()
-    val day = calendarDay(query["day"])
-    val week = query["view"] == "week"
-    val monday = day.shiftDays(-((day.get(Calendar.DAY_OF_WEEK) + 5) % 7))
-    val first = if (week) monday else day
-    val count = if (week) 7 else 1
+    val range = PlanRange(query["view"].takeIf { it in TEAM_VIEWS } ?: "day", planDay(query["day"]))
+    val month = range.view == "month"
+    // A month says something of the days beside it too.
+    val reads = if (month) range.read else range.span
     val path = clientsQuery("/api/v1/comms/calendar/team-week", mapOf(
-        "from" to wireTime(first.time), "to" to wireTime(first.shiftDays(count).time),
+        "from" to wireTime(reads.start), "to" to wireTime(reads.end),
         "people" to query["people"].takeIf { query["calendar"] == null || query["account"] != null },
     ))
     var draft by remember(session.route.address) { mutableStateOf<MeetingDraft?>(null) }
@@ -62,8 +52,7 @@ internal fun CalendarPage(session: PageSession) {
             delay(60_000L - value.time % 60_000L)
         }
     }
-    val slots = calendarFreeTime(people, hours.value?.let(::ownWorkingHours),
-        CalendarInterval(first.time, first.shiftDays(count).time), minutes, now)
+    val slots = calendarFreeTime(people, hours.value?.let(::ownWorkingHours), range.span, minutes, now)
     HoldLaunchPush(session, draft != null || adding != null)
     RefreshVisiblePage(session, read.loading || directory.loading || hours.loading || actions.busy != null) {
         actions.refresh()
@@ -76,7 +65,7 @@ internal fun CalendarPage(session: PageSession) {
     var invited by remember(session.route.address, read.accessLost) { mutableStateOf<Int?>(null) }
     fun schedule() {
         val start = slots.firstOrNull()?.start ?: Date((System.currentTimeMillis() + 3_599_999) / 3_600_000 * 3_600_000)
-        draft = MeetingDraft(day.time, start)
+        draft = MeetingDraft(range.shown, start)
     }
     val prepared = read.value != null && !read.loading && !hours.loading && !directory.loading
     LaunchedEffect(prepared, session.route.address) {
@@ -139,7 +128,7 @@ internal fun CalendarPage(session: PageSession) {
         }
         CalendarTabs(session, "team")
         read.value?.let { data ->
-            PlanDates(session, clock, PlanRange(if (week) "week" else "day", day.time), now, listOf("day", "week")) {
+            PlanDates(session, clock, range, now, TEAM_VIEWS) {
                 change(*it.toList().toTypedArray())
             }
             NessiePageMargin {
@@ -168,14 +157,15 @@ internal fun CalendarPage(session: PageSession) {
                     else change("account" to null, "view" to null, "people" to null, "calendar" to null)
                 }
             }
-            for (offset in 0 until count) {
-                val start = first.shiftDays(offset).time
-                val end = first.shiftDays(offset + 1).time
+            fun openWeek(user: String) = change("view" to "week", "people" to user, "account" to null, "calendar" to null)
+            if (month) CalendarTeamMonth(session, clock, range, now, people, calendars, calendars.firstOrNull { it.id == focus },
+                slots, onDay = { change("view" to "day", "day" to planDayKey(it)) }, onPerson = ::openWeek)
+            else for (start in range.days) {
                 NessieSection(title = java.text.DateFormat.getDateInstance(java.text.DateFormat.FULL,
                     session.copy.locale).format(start)) {
-                    CalendarDayTimeline(session, CalendarInterval(start, end), people, calendars,
+                    CalendarDayTimeline(session, CalendarInterval(start, start.plusPlanDays(1)), people, calendars,
                         focus, query["account"], slots, minutes, now,
-                        onPerson = { change("view" to "week", "people" to it, "account" to null, "calendar" to null) },
+                        onPerson = ::openWeek,
                         onFree = { draft = MeetingDraft(start, it) },
                         onEvent = { row, calendar, selection ->
                             // An event kept in Nessie has a page of its own; one of a connected calendar says what it may here.
@@ -191,7 +181,7 @@ internal fun CalendarPage(session: PageSession) {
                     }
                 }
             }
-            CalendarLegend(session, showsFreeTime = focus == null)
+            CalendarLegend(session, showsFreeTime = focus == null, isMonth = month)
             val roster = data.rows("roster").filter { it.text("userId").isNotEmpty() }
             val ids = roster.map { it.text("userId") }.toSet()
             val selected = query["people"].orEmpty().split(',').filter(String::isNotBlank).toSet()

@@ -7,7 +7,7 @@
 // shifts by person, crew, project, place and vehicle, what the plan warns
 // about, drafts published, a shift added from the board, moved by hand and
 // copied to later weeks; one shift opened in full, with everything it links
-// to; and crews, places and vehicles kept under Set up. At 390 px the same
+// to; the team's month; and crews, places and vehicles kept under Set up. At 390 px the same
 // parts are used on a phone, and an installer who may not plan sees, answers,
 // starts and finishes their shifts. The doorways (a project, a ticket, the
 // bell, the menu), an assistant's tools (WebMCP), Czech, German and dark are
@@ -28,6 +28,7 @@ import { phone } from './phone.mjs'
 import { cleanup, hire, MONDAY, seed } from './seed.mjs'
 import { setUp } from './set-up.mjs'
 import { shifts } from './shifts.mjs'
+import { team } from './team.mjs'
 
 const evidence = process.env.CALENDAR_PLAN_EVIDENCE_DIR?.trim()
 assert.ok(evidence && isAbsolute(evidence), 'Set CALENDAR_PLAN_EVIDENCE_DIR to an absolute folder outside the checkout')
@@ -35,7 +36,7 @@ assert.ok(relative(REPO_ROOT, evidence).startsWith('..'), 'CALENDAR_PLAN_EVIDENC
 await mkdir(evidence, { recursive: true })
 const { PrismaClient } = createRequire(resolve(REPO_ROOT, 'api', 'package.json'))('@prisma/client')
 
-const parts = { ownWeek, shifts, setUp, doorways, phone }
+const parts = { ownWeek, shifts, team, setUp, doorways, phone }
 // One part alone while working on it; a proof runs them all, in order.
 const only = process.env.CALENDAR_PLAN_ONLY?.split(',')
 const failed = []

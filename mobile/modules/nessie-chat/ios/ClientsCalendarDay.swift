@@ -24,7 +24,7 @@ struct ClientsCalendarDay: View {
     NessieSectionHeader(PlanClock.long(day))
     if focused == nil { freeTime }
     ForEach(shared, id: \.id, content: calendar)
-    ForEach(people.filter(inFocus), id: \.self, content: person)
+    ForEach(people.filter { Self.holds(focused, $0) }, id: \.self, content: person)
   }
 
   private var freeTime: some View {
@@ -65,10 +65,8 @@ struct ClientsCalendarDay: View {
   }
 
   private func person(_ person: ChatValue) -> some View {
-    let state = ["hidden": "row.hidden", "not_connected": "row.notConnected", "unavailable": "row.unavailable",
-                 "needs_permission": "row.needsPermission"][person["calendar"].text]
     let status = range.contains(now) ? ClientsCalendarClock.status(person, now: now) : nil
-    let about = [status, state.map { calendarText($0) }, hours(person)].compactMap { $0 }
+    let about = [status, Self.reason(person), hours(person)].compactMap { $0 }
     return NessieSection {
       NessieListRow(
         calendarPerson(person), subtitle: about.isEmpty ? nil : about.joined(separator: "\n"),
@@ -101,12 +99,18 @@ struct ClientsCalendarDay: View {
     timeline.padding(.vertical, NessieSpace.s8).nessiePageMargin()
   }
 
-  private func inFocus(_ person: ChatValue) -> Bool {
+  /// Whether a person is shown beside the one calendar on screen: its events name them.
+  static func holds(_ focused: ChatValue?, _ person: ChatValue) -> Bool {
     guard let focused else { return true }
     if focused["kind"].text == "person" { return person["self"].yes }
     return focused["events"].items.contains { event in
       event["everyone"].yes || event["attendees"].items.contains(person["userId"])
     }
+  }
+  /// Why a person's own calendar says nothing here.
+  static func reason(_ person: ChatValue) -> String? {
+    ["hidden": "row.hidden", "not_connected": "row.notConnected", "unavailable": "row.unavailable",
+     "needs_permission": "row.needsPermission"][person["calendar"].text].map { calendarText($0) }
   }
   private func onDay(_ event: ChatValue) -> Bool { ClientsCalendarClock.range(event)?.overlaps(range) == true }
   private func time(_ interval: Range<Date>) -> String {

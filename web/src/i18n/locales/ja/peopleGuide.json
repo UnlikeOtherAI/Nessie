@@ -200,7 +200,7 @@
       ],
       "steps": [
         "<strong>Clients</strong>を開き、<strong>カレンダー</strong>の下にある<strong>チーム</strong>を押します。自分の時間も表示するには、<strong>設定</strong>を押してから<strong>Google カレンダーを接続</strong>または<strong>Outlook を接続</strong>を押します。接続すると、<strong>カレンダー</strong>の一覧にあなたのアカウントが表示されます。それを押すと、自分の 1 週間の予定が開きます。",
-        "<strong>日</strong>または<strong>週</strong>を選びます。<strong>全員</strong>を押して表示する人を選ぶか、名前を押してその人の週を表示します。",
+        "<strong>日</strong>、<strong>週</strong>または<strong>月</strong>を選びます。月表示では、各日がどれくらい埋まっているか、また誰が不在かが分かります。日を押すと、その日の時間が見られます。<strong>全員</strong>を押して表示する人を選ぶか、名前を押してその人の週を表示します。",
         "<strong>設定</strong>の下で<strong>あなたの勤務時間</strong>を確認します。初期値は月曜日から金曜日、09:00〜17:00です。時刻を変えるか、働かない曜日のチェックを外します。<strong>休暇</strong>で休みの予定を追加します。勤務時間はあなたのタイムゾーンで表されます。",
         "ミーティングの長さを<strong>30 分</strong>、<strong>1 時間</strong>、<strong>2 時間</strong>から選び、<strong>全員の空き時間</strong>の緑のブロックを押すか、<strong>ミーティングを予定する</strong>を押します。",
         "ミーティングの件名を入力し、参加者を確認して、<strong>作成して招待</strong>を押します。ミーティングは自分のカレンダーに追加され、招待はカレンダーから送られます。"

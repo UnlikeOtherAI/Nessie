@@ -200,7 +200,7 @@
       ],
       "steps": [
         "Otvorite <strong>Clients</strong> i pritisnite <strong>Tim</strong> pod <strong>Kalendari</strong>. Da prikažete i svoje vrijeme, pritisnite <strong>Postavke</strong>, zatim <strong>Poveži Google Calendar</strong> ili <strong>Poveži Outlook</strong>. Vaš račun se zatim navodi pod <strong>Kalendari</strong>: pritisnite ga da otvorite svoj tjedan.",
-        "Odaberite <strong>Dan</strong> ili <strong>Tjedan</strong>. Pritisnite <strong>Svi</strong> da odaberete osobe za prikaz ili pritisnite ime da vidite tjedan te osobe.",
+        "Odaberite <strong>Dan</strong>, <strong>Tjedan</strong> ili <strong>Mjesec</strong>. Mjesec pokazuje koliko je svaki dan popunjen i tko je odsutan: pritisnite dan da vidite njegove sate. Pritisnite <strong>Svi</strong> da odaberete osobe za prikaz ili pritisnite ime da vidite tjedan te osobe.",
         "Pod <strong>Postavke</strong> provjerite <strong>Vaše radno vrijeme</strong>. Zadano je od ponedjeljka do petka, od 09:00 do 17:00: promijenite vremena ili isključite dan koji ne radite. Godišnji odmor dodajte pod <strong>Odsustva</strong>. Radno vrijeme vrijedi u vašoj vremenskoj zoni.",
         "Odaberite koliko traje sastanak, <strong>30 min</strong>, <strong>1 h</strong> ili <strong>2 h</strong>, zatim pritisnite zeleni blok u <strong>Svi slobodni</strong> ili pritisnite <strong>Zakaži sastanak</strong>.",
         "Dajte sastanku naslov, provjerite goste i pritisnite <strong>Stvori i pozovi</strong>. Sastanak ide u vaš kalendar, a vaš kalendar šalje pozivnice."

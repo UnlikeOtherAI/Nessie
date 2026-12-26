@@ -58,18 +58,14 @@ enum PlanClock {
   static func stamp(_ date: Date) -> String {
     date.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: chatLocale()))
   }
-  static func week(_ first: Date) -> String {
-    func short(_ date: Date) -> String { date.formatted(plain.day().month(.abbreviated)) }
-    return between(short(first), short(ClientsCalendarClock.add(6, to: first)))
-  }
+  static func date(_ date: Date) -> String { date.formatted(plain.day().month(.abbreviated)) }
+  static func week(_ first: Date) -> String { between(date(first), date(ClientsCalendarClock.add(6, to: first))) }
   /// What the days shown are called, beside a button that says the date itself.
   static func heading(_ range: PlanRange) -> String {
     switch range.view {
     case "day": return range.first.formatted(plain.weekday(.wide))
     case "month": return month(range.first)
-    default:
-      func short(_ date: Date) -> String { date.formatted(plain.day().month(.abbreviated)) }
-      return between(short(range.first), short(ClientsCalendarClock.add(-1, to: range.end)))
+    default: return between(date(range.first), date(ClientsCalendarClock.add(-1, to: range.end)))
     }
   }
   static func between(_ start: String, _ end: String) -> String { planText("between", ["start": start, "end": end]) }

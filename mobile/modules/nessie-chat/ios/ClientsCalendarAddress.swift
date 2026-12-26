@@ -117,7 +117,7 @@ enum ClientsCalendarClock {
         slots = slots.flatMap { subtract(block, from: $0) }
       }
     }
-    return Array(slots.filter { $0.upperBound.timeIntervalSince($0.lowerBound) >= Double(minutes * 60) }.prefix(50))
+    return slots.filter { $0.upperBound.timeIntervalSince($0.lowerBound) >= Double(minutes * 60) }
   }
 
   static func status(_ person: ChatValue, now: Date) -> String? {
@@ -158,12 +158,14 @@ struct ClientsCalendarAddress {
   let route: String
   private var items: [URLQueryItem] { URLComponents(string: route)?.queryItems ?? [] }
   subscript(_ name: String) -> String? { items.first { $0.name == name }?.value }
-  var week: Bool { self["view"] == "week" }
   var minutes: Int { [30, 120].contains(Int(self["length"] ?? "") ?? 0) ? Int(self["length"]!)! : 60 }
   var day: Date { ClientsCalendarClock.local.startOfDay(for: self["day"].flatMap(ClientsCalendarClock.date) ?? Date()) }
-  var monday: Date { ClientsCalendarClock.monday(of: day) }
-  var days: [Date] { week ? (0..<7).map { ClientsCalendarClock.add($0, to: monday) } : [day] }
-  var range: Range<Date> { days[0]..<ClientsCalendarClock.add(1, to: days.last!) }
+  static let views = ["day", "week", "month"]
+  var plan: PlanRange {
+    PlanRange(["view": Self.views.first { $0 == self["view"] } ?? "day", "day": ClientsCalendarClock.dayKey(day)])
+  }
+  /// A month says something of the days beside it too.
+  var range: Range<Date> { plan.view == "month" ? plan.read : plan.span }
   var people: [String] {
     var seen = Set<String>()
     return (self["people"] ?? "").split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces).lowercased() }

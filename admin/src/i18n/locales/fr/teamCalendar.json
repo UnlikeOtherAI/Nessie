@@ -4,6 +4,8 @@
   "nextDay": "Jour suivant",
   "previousWeek": "Semaine précédente",
   "nextWeek": "Semaine suivante",
+  "previousMonth": "Mois précédent",
+  "nextMonth": "Mois suivant",
   "today": "Aujourd’hui",
   "weekRange": "{{start}} – {{end}}",
   "timeRange": "{{start}} – {{end}}",
@@ -21,7 +23,8 @@
   "view": {
     "label": "Période affichée",
     "day": "Jour",
-    "week": "Semaine"
+    "week": "Semaine",
+    "month": "Mois"
   },
   "grid": {
     "label": "Qui est libre",
@@ -62,8 +65,16 @@
     "more_many": "et {{count}} autres",
     "more_other": "et {{count}} autres"
   },
+  "month": {
+    "busyFor": "Occupé pendant {{time}}",
+    "partlyAway": "Absent une partie de la journée",
+    "nothing": "Rien de prévu",
+    "free": "Tout le monde est libre pendant {{time}}",
+    "noFree": "Aucun moment où tout le monde est libre"
+  },
   "legend": {
     "label": "Ce que montrent les lignes",
+    "taken": "Niveau d’occupation de la journée",
     "titled": "Occupé, avec le détail",
     "busy": "Occupé",
     "free": "Marqué libre",
@@ -158,7 +169,7 @@
     "steps": {
       "title": "Voir qui est libre et planifier une réunion",
       "step1": "Ouvrez <strong>Clients</strong> et appuyez sur <strong>Équipe</strong> sous <strong>Calendriers</strong>. Pour afficher aussi votre temps, appuyez sur <strong>Configuration</strong>, puis sur <strong>Connecter Google Agenda</strong> ou <strong>Connecter Outlook</strong>. Votre compte apparaît alors sous <strong>Calendriers</strong> : appuyez dessus pour ouvrir votre propre semaine.",
-      "step2": "Choisissez <strong>Jour</strong> ou <strong>Semaine</strong>. Appuyez sur <strong>Tout le monde</strong> pour choisir les personnes à afficher, ou sur un nom pour voir la semaine de cette personne.",
+      "step2": "Choisissez <strong>Jour</strong>, <strong>Semaine</strong> ou <strong>Mois</strong>. Le mois indique le niveau de remplissage de chaque jour et les absences : appuyez sur un jour pour voir ses horaires. Appuyez sur <strong>Tout le monde</strong> pour choisir les personnes à afficher, ou sur un nom pour voir la semaine de cette personne.",
       "step3": "Sous <strong>Configuration</strong>, vérifiez <strong>Vos horaires de travail</strong>. Ils sont d’abord réglés du lundi au vendredi, de 9 h à 17 h : modifiez les heures, ou décochez un jour que vous ne travaillez pas. Ajoutez vos congés sous <strong>Absences</strong>. Les horaires de travail sont exprimés dans votre fuseau horaire.",
       "step4": "Choisissez la durée de la réunion, <strong>30 min</strong>, <strong>1 h</strong> ou <strong>2 h</strong>, puis appuyez sur un bloc vert de <strong>Libre pour tous</strong> ou sur <strong>Planifier une réunion</strong>.",
       "step5": "Donnez un titre à la réunion, vérifiez les invités et appuyez sur <strong>Créer et inviter</strong>. La réunion est ajoutée à votre propre calendrier, et c’est votre calendrier qui envoie les invitations."

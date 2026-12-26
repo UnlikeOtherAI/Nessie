@@ -24,22 +24,20 @@ struct ClientsCalendarPage: View {
   @State private var toast: NessieToast?
   @State private var now = Date()
   private var address: ClientsCalendarAddress { .init(route: route) }
-  private var range: PlanRange {
-    PlanRange(["view": address.week ? "week" : "day", "day": ClientsCalendarClock.dayKey(address.day)])
-  }
+  private var range: PlanRange { address.plan }
   private var calendars: [ChatValue] { week["calendars"].items }
   private var roster: [ChatValue] { week["roster"].items }
   private var people: [ChatValue] { week["people"].items }
   private var focused: ChatValue? { calendars.first { $0.id == address["calendar"] } }
   private var account: ChatValue? { accounts.first { $0.id == address["account"] } }
   private var slots: [Range<Date>] {
-    ClientsCalendarClock.free(people, fallback: ownHours, range: address.range, minutes: address.minutes)
+    ClientsCalendarClock.free(people, fallback: ownHours, range: range.span, minutes: address.minutes)
   }
 
   var body: some View {
     NessieScreen(surface: .grouped, width: .full, onRefresh: { await load() }) {
       if let route = ClientsRoute(path: route) { CalendarTabs(route: route, current: "team", navigate: navigate) }
-      PlanDates(range: range, now: now, views: ["day", "week"], change: update)
+      PlanDates(range: range, now: now, views: ClientsCalendarAddress.views, change: update)
       if let problem {
         NessieErrorState(problem) { revision += 1 }
       } else if loaded != address.request {
@@ -47,13 +45,18 @@ struct ClientsCalendarPage: View {
       } else {
         controls
         let available = slots
-        ForEach(address.days, id: \.self) { day in
-          ClientsCalendarDay(
-            day: day, now: now, people: people, calendars: calendars, focused: focused, slots: available,
-            openPerson: { update(["view": "week", "people": $0["userId"].text]) }, openEvent: open,
-            addEvent: { add($0, on: day) }, meeting: { schedule($0) })
+        if range.view == "month" {
+          ClientsCalendarMonth(
+            range: range, now: now, people: people, calendars: calendars, focused: focused, slots: available,
+            openDay: { update(["view": "day", "day": ClientsCalendarClock.dayKey($0)]) }, openPerson: openWeek)
+        } else {
+          ForEach(range.days, id: \.self) { day in
+            ClientsCalendarDay(
+              day: day, now: now, people: people, calendars: calendars, focused: focused, slots: available,
+              openPerson: openWeek, openEvent: open, addEvent: { add($0, on: day) }, meeting: { schedule($0) })
+          }
         }
-        ClientsCalendarLegend(showsFreeTime: focused == nil)
+        ClientsCalendarLegend(showsFreeTime: focused == nil, isMonth: range.view == "month")
       }
     }
     .navigationTitle(calendarText("title"))
@@ -125,6 +128,7 @@ struct ClientsCalendarPage: View {
   private func update(_ values: [String: String?]) {
     navigate(address.changing(values.merging(["tab": "team"]) { $1 }))
   }
+  private func openWeek(_ person: ChatValue) { update(["view": "week", "people": person["userId"].text]) }
   private func add(_ calendar: ChatValue, on day: Date) {
     let start = ClientsCalendarClock.local.isDateInToday(day) ? ClientsCalendarClock.roundedNow(3600)
       : ClientsCalendarClock.hour(9, of: day)

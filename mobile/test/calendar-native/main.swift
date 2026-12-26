@@ -259,4 +259,49 @@ do {
   expectEqual(CalendarPlan.listed(checks.items, among: ["e1", "e2"]).map { $0["otherEventId"].text }, ["e0"])
 }
 
+// The team's month: a day is as full as the share of its working hours that is taken, and says who is away.
+do {
+  let days = [monday, day(1), day(5)]
+  func plan(_ events: String, off: String = "", hours given: ChatValue = hours) -> [TeamMonthDay] {
+    TeamMonth.days(.object([
+      "userId": .string("a"), "events": json("[\(events)]"), "timeOff": json("[\(off)]"), "workingHours": given
+    ]), days)
+  }
+  func event(_ from: Int, _ to: Int, _ more: String = "") -> String {
+    "{'id':'e\(from)','start':'\(at(from))','end':'\(at(to))'\(more)}"
+  }
+  let busy = plan(event(9, 11, ",'title':'Demo'") + "," + event(10, 13, ",'title':'Fitting'"))
+  expectEqual(busy.map(\.minutes), [240, 0, 0], "a stretch taken twice is taken once")
+  expectEqual(busy[0].taken, 0.5)
+  expectEqual(busy[0].titles, ["Demo", "Fitting"])
+  expectEqual(busy.map(\.off), [false, false, true], "Saturday is not worked")
+  expectEqual(plan("", hours: .null).map(\.off), [false, false, false], "nobody is said not to work who set no hours")
+  expectEqual(plan(event(9, 17, ",'free':true"))[0].minutes, 0, "time marked free is free")
+  expectEqual(plan("", off: event(9, 17)).map(\.away), [.whole, nil, nil], "the working hours are the day")
+  expectEqual(plan("", off: event(13, 17))[0].away, .part)
+  let holiday = plan("{'id':'h','start':'2026-12-07','end':'2026-12-09','allDay':true,'away':true,'title':'Holiday'}")
+  expectEqual(holiday.map(\.away), [.whole, .whole, nil])
+  expectEqual(holiday[0].minutes, 0, "being away is not being busy")
+  let fair = plan("{'id':'f','start':'2026-12-08','end':'2026-12-09','allDay':true,'title':'Trade fair'}")
+  expectEqual(fair.map(\.allDay), [false, true, false])
+  expectEqual(TeamMonth.free([hour(9)..<hour(11), hour(15)..<hour(17)], days).map(\.minutes), [240, 0, 0])
+}
+
+// The month names who is away once, wherever the absence is kept, and folds a shift's journeys into it.
+do {
+  let calendars = [json("{'id':'c1','kind':'team','events':[{'id':'h','title':'Jo on holiday','away':true,'start':'\(at(0))',"
+    + "'end':'\(at(0, 1))'},{'id':'j','kind':'journey','shiftId':'s','title':'Drive','start':'\(at(7))','end':'\(at(8))'}]}")]
+  let people = [
+    json("{'userId':'a','events':[{'id':'x','eventId':'h','away':true,'start':'\(at(0))','end':'\(at(0, 1))'}],'timeOff':[]}"),
+    json("{'userId':'b','events':[{'id':'y','away':true,'start':'\(at(0))','end':'\(at(0, 1))'}],"
+      + "'timeOff':[{'start':'\(at(0, 1))','end':'\(at(0, 2))'}]}")
+  ]
+  let entries = TeamMonth.entries(
+    people: people, calendars: calendars, now: now, name: { $0["userId"].text }, untitled: "No title")
+  expectEqual(entries.map(\.title), ["b", "b", "Jo on holiday"])
+  let route = ClientsCalendarAddress(route: "/calendar?tab=team&view=month&day=2026-12-10")
+  expectEqual(route.plan.days.count, 31)
+  expectEqual(ClientsCalendarClock.dayKey(route.range.lowerBound), "2026-11-30", "a month reads its whole weeks")
+}
+
 print("calendar rules: \(checks) checks pass")

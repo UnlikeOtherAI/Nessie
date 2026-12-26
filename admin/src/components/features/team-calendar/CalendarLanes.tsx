@@ -1,9 +1,8 @@
 import type { NessieCalendar, NessieCalendarEvent } from '@nessie/schemas'
-import { Plus } from 'lucide-react'
 import type { ComponentProps } from 'react'
-import { useTranslation } from 'react-i18next'
 
 import type { CalendarLane } from './availability'
+import { CalendarRowName } from './RowNames'
 
 /**
  * The team's and the projects' calendars kept in Nessie, one row each above
@@ -17,31 +16,13 @@ export const CalendarLanes = ({ lanes, bind, nameOf, onAdd }: {
   /** What an event's block spreads to show its card and its details. */
   bind: (calendar: NessieCalendar, event: NessieCalendarEvent) => ComponentProps<'button'>
   onAdd: (calendar: NessieCalendar) => void
-}) => {
-  const { t } = useTranslation('teamCalendar')
-  return (
+}) => (
     <>
       {lanes.map(({ calendar, blocks }) => {
         const name = nameOf(calendar)
         return (
           <div className="tcal-row tcal-calendar-row" data-calendar-kind={calendar.kind} key={calendar.id} role="row">
-            <div className="tcal-who" role="rowheader">
-              <span className="tcal-who-text">
-                <span className="tcal-calendar-name">{name}</span>
-                <span className="tcal-who-note">{t(`nessie.kind.${calendar.kind}`)}</span>
-              </span>
-              {calendar.canChange ? (
-                <button
-                  aria-label={t('nessie.addEventTo', { name })}
-                  className="admin-button tcal-calendar-add"
-                  onClick={() => onAdd(calendar)}
-                  title={t('nessie.addEventTo', { name })}
-                  type="button"
-                >
-                  <Plus aria-hidden="true" size={16} strokeWidth={1.8} />
-                </button>
-              ) : null}
-            </div>
+            <CalendarRowName calendar={calendar} name={name} onAdd={onAdd} />
             <div className="tcal-lane" role="cell">
               {blocks.map((block) => (
                 <button
@@ -62,5 +43,4 @@ export const CalendarLanes = ({ lanes, bind, nameOf, onAdd }: {
         )
       })}
     </>
-  )
-}
+)

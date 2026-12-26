@@ -7,11 +7,15 @@ import java.util.Calendar
 import java.util.Date
 import works.nessie.ui.*
 
-/** The weeks one day is chosen from, each day saying what is on it. A week has none chosen: any of them opens. */
+/**
+ * The weeks one day is chosen from, each day saying what is on it. A week has
+ * none chosen: any of them opens, and so does any day of a month that is a door
+ * to its days.
+ */
 @Composable
 internal fun PlanDayChoice(
     clock: PlanClock, range: PlanRange, now: Date, entries: List<PlanEntry>, tone: (PlanEntry) -> NessieTone = ::planTone,
-    choose: (Date) -> Unit,
+    isDoor: Boolean = false, choose: (Date) -> Unit,
 ) {
     val days = range.weeks
     val today = planDayKey(now)
@@ -21,7 +25,7 @@ internal fun PlanDayChoice(
         NessieDay(Calendar.getInstance().also { it.time = day }.get(Calendar.DAY_OF_MONTH).toString(),
             (listOf(clock.long(day)) + on.map { it.title }).joinToString(", "), on.map { NessieDayMark(it.title, tone(it)) },
             isToday = planDayKey(day) == today, isMuted = range.view == "month" && (day < range.first || day >= range.end))
-    }, days.indexOfFirst { planDayKey(it) == shown }.takeIf { it >= 0 && range.isChosen }, { choose(days[it]) },
+    }, days.indexOfFirst { planDayKey(it) == shown }.takeIf { it >= 0 && range.isChosen && !isDoor }, { choose(days[it]) },
         Modifier.padding(horizontal = NessieSpace.s16))
 }
 

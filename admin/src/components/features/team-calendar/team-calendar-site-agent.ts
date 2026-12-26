@@ -89,7 +89,7 @@ export const createTeamCalendarCapabilities = (page: TeamCalendarPageTools): Sit
 
   return [{
     name: 'calendar_inspect',
-    description: 'Read the Calendar as it is on screen: the day or week shown, each person’s row (busy, away and '
+    description: 'Read the Calendar as it is on screen: the day, week or month shown, each person’s row (busy, away and '
       + 'free time as far as that person shows the team, their working hours and time off), the calendars kept in '
       + 'Nessie with their events, and the times in "Free for all". A row whose `calendar` is not `connected` is unknown, never free. Events with the same '
       + '`meeting` are one meeting on several rows. References are temporary; inspect again after any change.',
@@ -142,7 +142,7 @@ export const createTeamCalendarCapabilities = (page: TeamCalendarPageTools): Sit
     },
   }, {
     name: 'calendar_show',
-    description: 'Choose what the Calendar shows, as its own controls do: the day or week view, the day, the people '
+    description: 'Choose what the Calendar shows, as its own controls do: the day, week or month view, the day, the people '
       + '(references from calendar_inspect; an empty list shows everyone), one calendar kept in Nessie to narrow the '
       + 'page to (its reference; null shows every calendar again) and the meeting length "Free for all" looks for. '
       + 'Nothing is saved or sent. Inspect again afterwards.',

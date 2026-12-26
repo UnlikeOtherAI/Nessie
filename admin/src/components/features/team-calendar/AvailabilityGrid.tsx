@@ -3,17 +3,15 @@ import type { NessieCalendar, NessieCalendarEvent } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 
 import { userDisplayLabel } from '../../../lib/user-display-label'
-import { useAuthSession } from '../../../providers/AuthSessionProvider'
-import { UserAvatar } from '../../shared/UserAvatar'
 import {
-  clockDifferenceHours, othersInMeeting, zonePlace,
-  type AvailabilityRow, type CalendarLane, type FreeSlotBlock, type LaneBlock, type LaneState, type PersonNow,
-  type VisibleHours,
+  clockDifferenceHours, LANE_REASONS, othersInMeeting, zonePlace,
+  type AvailabilityRow, type CalendarLane, type FreeSlotBlock, type LaneBlock, type PersonNow, type VisibleHours,
 } from './availability'
 import { CalendarLanes } from './CalendarLanes'
 import type { CardPerson } from './EventCard'
 import { EventCardLayer, useEventCards, type CardTarget } from './EventCards'
 import { dayKey, type PersonColour } from './days'
+import { FreeRowName, PersonRowName } from './RowNames'
 
 /** A person of the team, as an event's card names and draws them. */
 export type TeamPerson = { userId: string; displayName: string | null; self: boolean; address?: string }
@@ -24,13 +22,6 @@ export type AvailabilityFormats = {
   /** A block's own day, when it is not the day on screen: "Mon 23 Nov". */
   date: Intl.DateTimeFormat
   time: Intl.DateTimeFormat
-}
-
-const REASONS: Record<Exclude<LaneState, 'shown'>, string> = {
-  hidden: 'row.hidden',
-  needs_permission: 'row.needsPermission',
-  not_connected: 'row.notConnected',
-  unavailable: 'row.unavailable',
 }
 
 /**
@@ -78,7 +69,6 @@ export const AvailabilityGrid = ({
   onOpenEvent: (eventId: string) => void
 }) => {
   const { t, i18n } = useTranslation('teamCalendar')
-  const { token } = useAuthSession()
   const nameOf = (row: { displayName: string | null; self: boolean }) =>
     (row.self ? t('you') : userDisplayLabel(row.displayName))
   // Each event's card: on hover and focus the short one, on press the full one. The meeting under the
@@ -217,14 +207,7 @@ export const AvailabilityGrid = ({
 
       {free ? (
       <div className="tcal-row tcal-free-row" data-free-slots={free.blocks.length} role="row">
-        <div className="tcal-who" role="rowheader">
-          <span className="tcal-who-text">
-            <span className="tcal-free-title">{t('freeTime.title')}</span>
-            {free.checked < free.total ? (
-              <span className="tcal-who-note">{t('freeTime.checked', { checked: free.checked, total: free.total })}</span>
-            ) : null}
-          </span>
-        </div>
+        <FreeRowName checked={free.checked} total={free.total} />
         <div className="tcal-lane" role="cell">
           {free.checked === 0 ? (
             <p className="tcal-unknown"><span>{t('freeTime.nobody')}</span></p>
@@ -259,7 +242,7 @@ export const AvailabilityGrid = ({
         const line = statusLine(statuses?.get(row.userId)) ?? zoneLine(row)
         // A row whose own calendar is not shown may still hold what is planned in Nessie. The blocks then
         // say what is known, and the reason the rest is not moves under the name.
-        const reason = row.state === 'shown' ? null : t(REASONS[row.state])
+        const reason = row.state === 'shown' ? null : t(LANE_REASONS[row.state])
         const partly = reason !== null && row.blocks.some((block) => block.kind !== 'away' || block.title !== undefined)
         return (
           <div
@@ -271,16 +254,12 @@ export const AvailabilityGrid = ({
             key={row.userId}
             role="row"
           >
-            <div className="tcal-who" role="rowheader">
-              <UserAvatar displayName={row.displayName} size={28} token={token} userId={row.userId} />
-              <span className="tcal-who-text">
-                <button className="tcal-who-name" onClick={() => onOpenPerson(row.userId)} title={t('row.openWeek', { name })} type="button">
-                  {name}
-                </button>
-                {line ? <span className="tcal-who-note">{line}</span> : null}
-                {partly ? <span className="tcal-who-note" title={t('row.notCountedFree')}>{reason}</span> : null}
-              </span>
-            </div>
+            <PersonRowName
+              name={name}
+              notes={[...(line ? [{ text: line }] : []), ...(partly ? [{ text: reason, title: t('row.notCountedFree') }] : [])]}
+              onOpen={onOpenPerson}
+              row={row}
+            />
             <div className="tcal-lane" role="cell">
               {row.shades.map((shade) => (
                 <span aria-hidden="true" className="tcal-shade" key={shade.key}

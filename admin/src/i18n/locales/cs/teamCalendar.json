@@ -4,6 +4,8 @@
   "nextDay": "Další den",
   "previousWeek": "Předchozí týden",
   "nextWeek": "Další týden",
+  "previousMonth": "Předchozí měsíc",
+  "nextMonth": "Další měsíc",
   "today": "Dnes",
   "weekRange": "{{start}} – {{end}}",
   "timeRange": "{{start}} – {{end}}",
@@ -21,7 +23,8 @@
   "view": {
     "label": "Zobrazený čas",
     "day": "Den",
-    "week": "Týden"
+    "week": "Týden",
+    "month": "Měsíc"
   },
   "grid": {
     "label": "Kdo má čas",
@@ -64,8 +67,16 @@
     "more_many": "a {{count}} dalších",
     "more_other": "a {{count}} dalších"
   },
+  "month": {
+    "busyFor": "Zaneprázdněn na {{time}}",
+    "partlyAway": "Část dne pryč",
+    "nothing": "Nic naplánováno",
+    "free": "Všichni mají volno {{time}}",
+    "noFree": "Žádný čas, kdy by byli všichni volní"
+  },
   "legend": {
     "label": "Co řádky ukazují",
+    "taken": "Jak plný je den",
     "titled": "Zaneprázdněn, s popisem",
     "busy": "Zaneprázdněn",
     "free": "Označeno jako volno",
@@ -161,7 +172,7 @@
     "steps": {
       "title": "Zjistěte, kdo má čas, a naplánujte schůzku",
       "step1": "Otevřete <strong>Klienti</strong> a v části <strong>Kalendáře</strong> stiskněte <strong>Tým</strong>. Chcete-li vidět i svůj čas, stiskněte <strong>Nastavení</strong> a pak <strong>Připojit Kalendář Google</strong> nebo <strong>Připojit Outlook</strong>. Váš účet se pak objeví v části <strong>Kalendáře</strong>: stisknutím otevřete svůj týden.",
-      "step2": "Zvolte <strong>Den</strong> nebo <strong>Týden</strong>. Tlačítkem <strong>Všichni</strong> vyberete, koho zobrazit, a stisknutím jména uvidíte týden toho člověka.",
+      "step2": "Zvolte <strong>Den</strong>, <strong>Týden</strong> nebo <strong>Měsíc</strong>. Měsíc ukazuje, jak je každý den zaplněný a kdo je pryč: stisknutím dne uvidíte jeho hodiny. Tlačítkem <strong>Všichni</strong> vyberete, koho zobrazit, a stisknutím jména uvidíte týden toho člověka.",
       "step3": "V části <strong>Nastavení</strong> zkontrolujte <strong>Vaše pracovní doba</strong>. Na začátku je to pondělí až pátek, 9:00 až 17:00: změňte časy, nebo odškrtněte den, kdy nepracujete. Dovolenou přidejte v části <strong>Volno</strong>. Pracovní doba platí ve vašem časovém pásmu.",
       "step4": "Zvolte délku schůzky, <strong>30 min</strong>, <strong>1 h</strong> nebo <strong>2 h</strong>, a pak stiskněte zelený blok v řádku <strong>Volno pro všechny</strong>, nebo tlačítko <strong>Naplánovat schůzku</strong>.",
       "step5": "Dejte schůzce název, zkontrolujte hosty a stiskněte <strong>Vytvořit a pozvat</strong>. Schůzka se uloží do vašeho kalendáře a pozvánky rozešle váš kalendář."

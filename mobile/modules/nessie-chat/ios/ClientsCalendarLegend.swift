@@ -5,6 +5,8 @@ import SwiftUI
 struct ClientsCalendarLegend: View {
   /// The row of time everyone has free is drawn only while no single calendar is open.
   let showsFreeTime: Bool
+  /// A month draws how full a day is, not what is on it.
+  var isMonth = false
 
   private struct Mark {
     let tone: NessieTone
@@ -12,7 +14,7 @@ struct ClientsCalendarLegend: View {
   }
 
   private var marks: [Mark] {
-    var marks = [
+    var marks = isMonth ? [Mark(tone: .accent, key: "legend.taken"), Mark(tone: .warning, key: "away")] : [
       Mark(tone: .accent, key: "legend.titled"), Mark(tone: .info, key: "busy"),
       Mark(tone: .neutral, key: "legend.free"), Mark(tone: .warning, key: "away")
     ]

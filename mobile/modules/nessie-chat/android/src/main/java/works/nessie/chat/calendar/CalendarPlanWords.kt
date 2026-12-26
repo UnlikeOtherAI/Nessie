@@ -84,6 +84,7 @@ internal class PlanClock(private val session: PageSession) {
     fun long(value: Date): String = longDay.format(value)
     fun weekday(value: Date): String = weekdayName.format(value)
     fun month(value: Date): String = monthName.format(value)
+    fun date(value: Date): String = date.format(value)
 
     /** What the days shown are called, beside a button that says the date itself. */
     fun heading(range: PlanRange): String = when (range.view) {

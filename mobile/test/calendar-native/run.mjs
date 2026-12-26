@@ -14,7 +14,7 @@ try {
   execFileSync('swiftc', ['-swift-version', '5', ...[
     'ChatWire', 'ChatPath', 'ChatAlertRoute', 'Clients/ClientsRoute', 'ClientsCalendarAddress',
     'Calendar/CalendarPlanModel', 'Calendar/CalendarShiftRows', 'Calendar/CalendarPlanForm',
-    'Calendar/CalendarPlanAround', 'Calendar/CalendarPlanDays',
+    'Calendar/CalendarPlanAround', 'Calendar/CalendarPlanDays', 'Calendar/CalendarTeamMonth',
   ].map(source), here('main.swift'), '-o', executable], { stdio: 'inherit' })
   execFileSync(executable, [], { stdio: 'inherit' })
 } finally {

@@ -45,7 +45,7 @@ internal fun calendarFreeTime(
         val busy = person.rows("timeOff") + person.rows("events").filterNot { it.optBoolean("free") }
         for (block in busy.mapNotNull(::calendarEventInterval)) slots = slots.flatMap { it.subtract(block) }
     }
-    return slots.filter { it.end.time - it.start.time >= minutes * 60_000L }.take(50)
+    return slots.filter { it.end.time - it.start.time >= minutes * 60_000L }
 }
 
 internal fun calendarWorkingHours(hours: JSONObject, window: CalendarInterval): List<CalendarInterval> {
