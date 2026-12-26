@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { createEvent, listEvents, queryFreeBusy, type FetchLike } from '../src/calendar/client.js'
+import { createEvent, eventReachesOthers, listEvents, queryFreeBusy, type FetchLike } from '../src/calendar/client.js'
 
 test('reads out of office and a working location for what they are', async () => {
   const fetchImpl: FetchLike = async () => ({
@@ -137,4 +137,30 @@ test('free/busy accepts a confirmed empty calendar and ignores unrequested calen
   assert.deepEqual(await queryFreeBusy(fetchImpl, 'fixture-token', {
     timeMin: '2026-10-22T10:00:00Z', timeMax: '2026-10-22T11:00:00Z', emails: ['owner'],
   }), [])
+})
+
+test('an event reaches others when anybody but the acting account is on it, or it is not plain that nobody is', async () => {
+  const own = { email: 'me@example.test', self: true }
+  const cases: [string, Record<string, unknown>, boolean][] = [
+    ['no guests', { organizer: own }, false],
+    ['only the acting account', { organizer: own, attendees: [{ email: 'Me@Example.test', self: true }] }, false],
+    ['a guest', { organizer: own, attendees: [own, { email: 'jana@example.test' }] }, true],
+    ['a guest without an address', { organizer: own, attendees: [{ responseStatus: 'accepted' }] }, true],
+    ['a shortened guest list', { organizer: own, attendees: [own], attendeesOmitted: true }, true],
+    ['somebody else’s event', { organizer: { email: 'jana@example.test' } }, true],
+    ['a secondary calendar’s own event',
+      { organizer: { email: 'x@group.calendar.google.com', self: true } }, false],
+    ['a repeating series', { organizer: own, recurrence: ['RRULE:FREQ=WEEKLY'] }, true],
+  ]
+  for (const [name, event, expected] of cases) {
+    const urls: string[] = []
+    const fetchImpl: FetchLike = async (url) => {
+      urls.push(url)
+      return { ok: true, status: 200, json: async () => ({ id: 'e 1', ...event }), text: async () => '' }
+    }
+    assert.equal(await eventReachesOthers(fetchImpl, 'fixture-token', {
+      calendarId: 'team@example.test', eventId: 'e 1', selfEmail: 'me@example.test',
+    }), expected, name)
+    assert.deepEqual(urls, ['https://www.googleapis.com/calendar/v3/calendars/team%40example.test/events/e%201'])
+  }
 })

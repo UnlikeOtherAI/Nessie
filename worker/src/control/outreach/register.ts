@@ -21,7 +21,8 @@ import { createOutreachConsentReader } from './consent.js'
 export const registerOutreachSendSubscription = (
   deps: Pick<WorkerIntegrationSubscriptionDeps,
     'abortSignal' | 'config' | 'encryptionKeyRing' | 'fileService' | 'humanAuthorityAdmission' | 'prisma'
-    | 'subscribe' | 'uoaAssuranceResolver'> & {
+    | 'subscribe' | 'uoaAssuranceResolver'>
+    & Partial<Pick<WorkerIntegrationSubscriptionDeps, 'personDisplays'>> & {
       deepCrm: DeepCrmHumanConnection; secretResolver: CustomerSecretResolver
     },
 ): void => {
@@ -29,6 +30,7 @@ export const registerOutreachSendSubscription = (
   const readConsent = createOutreachConsentReader(deps)
   const send = createOutreachChannelSend({ assuranceResolver: deps.uoaAssuranceResolver,
     encryptionSecret: deps.encryptionKeyRing, files: deps.fileService, prisma: deps.prisma,
+    personDisplays: deps.personDisplays,
     // A marketing email's footer and one-click unsubscribe name the API's and admin's public addresses, and
     // the token in them is signed with the secret the public route verifies with.
     ...(secret ? { publicLinks: () => ({ origins: newsletterOrigins(deps.config), secret }) } : {}),

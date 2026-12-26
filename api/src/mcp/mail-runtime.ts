@@ -1,4 +1,4 @@
-import { listConnectedMailThreads, readConnectedMailConversation } from '@nessie/team-admin'
+import { listConnectedMailThreads, readConnectedMailConversation, signaturePersonName } from '@nessie/team-admin'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { RouteDeps } from '../routes/types.js'
 import { listGrantedMailboxes, type GrantedMailbox } from '../services/mcp-agent/mailbox-grants.js'
@@ -52,6 +52,7 @@ export const createMailRuntime = (deps: RouteDeps, observe: (metric: MailReadMet
       encryptionSecret: deps.encryptionKeyRing,
       threadTokenSecret: deps.authSecret,
       externalMailRead: { signal, allowFolders: true },
+      signaturePersonName: signaturePersonName(deps.prisma, context, deps.personDisplays),
     })
     const resolveUrl = teamUrlFor(deps, context)
     const actions = createMailRuntimeActions(deps, context, actor, readDeps, resolveUrl)

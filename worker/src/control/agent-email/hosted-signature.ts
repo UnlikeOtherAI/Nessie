@@ -1,7 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import type { EmailMediaAuthority } from '@nessie/team-admin/email-media'
 import type { EmailDocumentLinks } from '@nessie/team-admin/email-document-links'
-import { signOutgoingMail, type SignedOutgoingMail } from '@nessie/team-admin'
+import { signOutgoingMail, type SignaturePersonName, type SignedOutgoingMail } from '@nessie/team-admin'
 
 /**
  * The company signature for a hosted agent mailbox's send, appended where the
@@ -13,9 +13,10 @@ export const signHostedEmailDraft = (
   prisma: PrismaClient,
   input: { organizationId: string; agentId: string; mailbox: { id: string; address: string;
     displayName: string | null }; text: string; teamId?: string | null; mediaAuthority: EmailMediaAuthority;
-    documentLinks?: Pick<EmailDocumentLinks, 'findActive'> },
+    documentLinks?: Pick<EmailDocumentLinks, 'findActive'>; personName?: SignaturePersonName },
 ): Promise<SignedOutgoingMail> => signOutgoingMail(prisma, {
   organizationId: input.organizationId, kind: 'agent', mailboxId: input.mailbox.id, address: input.mailbox.address,
   author: { kind: 'agent', agentId: input.agentId, displayName: input.mailbox.displayName ?? undefined },
   body: input.text, teamId: input.teamId, mediaAuthority: input.mediaAuthority, documentLinks: input.documentLinks,
+  personName: input.personName,
 })

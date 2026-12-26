@@ -228,7 +228,7 @@ private fun SignatureMailboxPreview(
     val values = mutableMapOf("EMAIL" to address)
     if (person != null) {
         values.putAll(personValues)
-        values["FULL_NAME"] = if (session.viewer.isUoa) "" else signaturePersonName(session, person)
+        values["FULL_NAME"] = person.text("displayName")
     } else {
         values["FULL_NAME"] = session.adminText("emailSignatures.mailbox.agentFallbackName")
         values["POSITION"] = settings.appsText("agentSubtitle")

@@ -11,6 +11,7 @@ import { inspectEmailBodyMedia } from './email-body-media.js'
 import type { EmailDocumentLinks } from './email-document-links.js'
 import { resolveEmailBodyMedia, resolvedBodyMediaMatches, withBodyInlineBudget,
   type EmailMediaAuthority, type ResolvedEmailBodyMedia } from './email-media-resolve.js'
+import type { SignaturePersonName } from './signature-person-name.js'
 
 /**
  * The company email signature, rendered for one send
@@ -209,7 +210,7 @@ export const isStoredBodyOf = (stored: string, body: string, media?: false): boo
 }
 
 const userSignatureValues = async (
-  db: Db, organizationId: string, userId: string,
+  db: Db, organizationId: string, userId: string, personName: SignaturePersonName | undefined,
 ): Promise<{ fullName: string; values: Record<string, string> } | null> => {
   const member = await db.organizationMember.findFirst({
     where: { organizationId, userId, deactivatedAt: null },
@@ -221,23 +222,23 @@ const userSignatureValues = async (
     where: { organizationId, userId }, select: { value: true, field: { select: { key: true } } },
   })
   return {
-    // Hosted profile fields belong to UOA. Never read a legacy local mirror for a signature.
-    fullName: member.organization.externalOrgId ? '' : member.user.displayName ?? '',
+    // Hosted profile fields belong to UOA: the live name, never the legacy local mirror.
+    fullName: (member.organization.externalOrgId ? await personName?.(userId) : member.user.displayName) ?? '',
     values: Object.fromEntries(rows.map((row) => [row.field.key, row.value])),
   }
 }
 
 /** The values a sender signs with: their own, a chosen contact's, or the agent's. */
 const senderValues = async (
-  db: Db, organizationId: string, sender: EmailSignatureSender,
+  db: Db, organizationId: string, sender: EmailSignatureSender, personName: SignaturePersonName | undefined,
 ): Promise<Record<string, string> | null> => {
   if (sender.kind === 'user') {
-    const own = await userSignatureValues(db, organizationId, sender.userId)
+    const own = await userSignatureValues(db, organizationId, sender.userId, personName)
     return own && { ...own.values, EMAIL: sender.address, FULL_NAME: own.fullName }
   }
   if (!sender.settings.enabled) return null
   if (sender.settings.agentIdentity === 'person' && sender.settings.contactUserId) {
-    const contact = await userSignatureValues(db, organizationId, sender.settings.contactUserId)
+    const contact = await userSignatureValues(db, organizationId, sender.settings.contactUserId, personName)
     if (contact) return { ...contact.values, EMAIL: sender.address, FULL_NAME: contact.fullName }
   }
   return {
@@ -262,6 +263,8 @@ export const resolveEmailSignature = async (
     organizationId: string
     teamId?: string | null
     sender: EmailSignatureSender | (() => Promise<EmailSignatureSender | null>)
+    /** Reads a UOA-bound organisation's live names; without it the name line is left out. */
+    personName?: SignaturePersonName
     publicApiOrigin?: string
     publicAssetUrl?: string | null
     inlinePictures?: boolean
@@ -280,7 +283,7 @@ export const resolveEmailSignature = async (
   const design = template.design == null ? null : SignatureDesignSchema.parse(template.design)
   if (!template.bodyMarkdown.trim() && !design) return null
   const sender = typeof input.sender === 'function' ? await input.sender() : input.sender
-  const values = sender && await senderValues(db, input.organizationId, sender)
+  const values = sender && await senderValues(db, input.organizationId, sender, input.personName)
   if (!values) return null
   const attachmentIds = signatureTemplateAttachmentIds(template.bodyMarkdown, design)
   const images = attachmentIds.length ? await db.emailSignatureImage.findMany({
@@ -309,19 +312,19 @@ export const resolveEmailSignature = async (
 export const resolveMailboxSendSignature = async (
   db: Db,
   input: { organizationId: string; teamId?: string | null; kind: SignatureMailboxKind;
-    mailboxId: string; address: string;
+    mailboxId: string; address: string; personName?: SignaturePersonName;
     author: { kind: 'person'; userId: string; include?: boolean }
       | { kind: 'agent'; agentId: string; displayName?: string } },
 ): Promise<RenderedEmailSignature | null> => {
   const settings = await readMailboxSignatureSettings(db, input)
   if (input.author.kind === 'person') {
     if (!(input.author.include ?? settings.enabled)) return null
-    return resolveEmailSignature(db, { organizationId: input.organizationId, teamId: input.teamId,
+    return resolveEmailSignature(db, { organizationId: input.organizationId, teamId: input.teamId, personName: input.personName,
       sender: { kind: 'user', userId: input.author.userId, address: input.address } })
   }
   if (!settings.enabled) return null
   const author = input.author
-  return resolveEmailSignature(db, { organizationId: input.organizationId, sender: async () => {
+  return resolveEmailSignature(db, { organizationId: input.organizationId, personName: input.personName, sender: async () => {
     const displayName = author.displayName ?? (await db.agent.findFirst({
       where: { id: author.agentId, organizationId: input.organizationId }, select: { name: true } }))?.name
     if (!displayName) return null

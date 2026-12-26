@@ -91,6 +91,9 @@ try {
       const send = action === 'Send' || action === 'attachments'
       await card.getByRole('button', { name: send ? 'Send email' : 'Cancel', exact: true }).click()
       await card.waitFor({ state: 'detached' })
+      const record = page.getByTestId('approval-gate')
+      await record.getByText(send ? 'Action approved' : 'Rejected', { exact: true }).waitFor()
+      assert.equal(await record.getByRole('button').count(), 0, 'An answered card asks nothing')
       if (!send) {
         await page.getByTestId('hosted-review-notice').waitFor({ state: 'detached' })
         await page.screenshot({ path: resolve(output, `hosted-review-cancelled-${action}-${width}.png`),

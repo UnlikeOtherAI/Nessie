@@ -9,7 +9,6 @@ import {
 } from '@nessie/team-admin'
 import { z } from 'zod'
 
-import { resolveWorkerAtRestKeyRing } from '../../at-rest-key-ring.js'
 import { createAgentMessage } from '../execute/agent-message.js'
 import { applyRunReplyBookkeeping } from '../execute/lifecycle.js'
 import { hasConsumedM365SendApproval } from '../execute/m365-send-approval.js'
@@ -188,10 +187,7 @@ export const runM365ComposeTool = async (
     to: args.to,
   }
   const teamId = resolveRunTeamId(context)
-  const draftDeps = {
-    encryptionSecret: context.atRestEncryptionKeyRing ?? resolveWorkerAtRestKeyRing(),
-    fetchImpl: serviceDepsFor(context, deps).fetchImpl,
-  }
+  const draftDeps = serviceDepsFor(context, deps)
   const action = args.draftId
     ? await updateMicrosoftDraftForUser(context.prisma, {
         connectionId: accountId,
@@ -257,10 +253,7 @@ export const runM365SendTool = async (
   }
 
   const teamId = resolveRunTeamId(context)
-  const draftDeps = {
-    encryptionSecret: context.atRestEncryptionKeyRing ?? resolveWorkerAtRestKeyRing(),
-    fetchImpl: serviceDepsFor(context, deps).fetchImpl,
-  }
+  const draftDeps = serviceDepsFor(context, deps)
   let draftActionId = args.draftId
   let expectedFingerprint = args.expectedFingerprint
   if (!draftActionId) {

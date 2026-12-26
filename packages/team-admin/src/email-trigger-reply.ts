@@ -127,6 +127,7 @@ export const replyToEmailTriggerArrival = async (
     const signed = await signOutgoingMail(prisma, { organizationId: owner.organizationId, kind: 'mailbox',
       mailboxId: mailbox.connection.id, address: mailbox.connection.address,
       author: { kind: 'agent', agentId: run.agentId }, body: args.text, teamId: owner.teamId,
+      personName: deps.signaturePersonName,
       mediaAuthority: deps.emailMediaAuthority ?? 'refuse', documentLinks: deps.emailDocumentLinks })
     const root = original.replySafety.conversationId ?? original.messageId
     const assertOwner = await claimEmailTriggerReplyOwner(prisma, permission, root)
@@ -163,7 +164,7 @@ export const replyToEmailTriggerArrival = async (
   await prepareBody?.(args.text)
   const signed = await signOutgoingMail(prisma, { organizationId: owner.organizationId, teamId: owner.teamId,
     kind: 'comms', mailboxId: scope.account.id, address: scope.accountAddress,
-    author: { kind: 'agent', agentId: run.agentId }, body: args.text,
+    author: { kind: 'agent', agentId: run.agentId }, body: args.text, personName: deps.signaturePersonName,
     mediaAuthority: deps.emailMediaAuthority ?? 'refuse', documentLinks: deps.emailDocumentLinks })
   const automaticReplyHtml = await publicEmailHtml(prisma, owner.organizationId, signed)
   const gmailDeps = { ...deps, automaticReply: true as const, automaticReplyHtml }

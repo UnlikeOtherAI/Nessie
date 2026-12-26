@@ -58,8 +58,7 @@ import SwiftUI
       guard request == read, !Task.isCancelled else { return }
       values = data["values"].reachObject.mapValues(\.text)
       values["EMAIL"] = address
-      values["FULL_NAME"] = accountUser["auth"]["providerType"].text == "uoa"
-        ? "" : accountUser["user"]["displayName"].text
+      values["FULL_NAME"] = accountUser["user"]["displayName"].text
       settings = opts; error = ""
       parts = settings["enabled"].yes ? written() : []
     } catch {

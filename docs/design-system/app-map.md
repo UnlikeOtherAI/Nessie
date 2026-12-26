@@ -306,62 +306,27 @@ Counts below are declarations and files, **not independent screens**. Relative c
 
 ### web/src/pages/registry.ts
 
-52 literal route declarations.
+17 literal route declarations.
 
 | Route declaration | Owner hint | Source line |
 | --- | --- | --- |
-| `/new-business` | `Parent-owned` | L78 |
-| `/sales` | `Parent-owned` | L86 |
-| `/marketing` | `Parent-owned` | L97 |
-| `/communication` | `Parent-owned` | L105 |
-| `/support` | `Parent-owned` | L113 |
-| `/employees` | `Parent-owned` | L120 |
-| `/browsers` | `Parent-owned` | L127 |
-| `/agents` | `Parent-owned` | L134 |
-| `/dictation` | `Parent-owned` | L146 |
-| `/site-agents` | `Parent-owned` | L164 |
-| `/docs` | `Parent-owned` | L172 |
-| `/docs/agents` | `Parent-owned` | L180 |
-| `/docs/agent-conversations` | `Parent-owned` | L188 |
-| `/docs/agent-automations` | `Parent-owned` | L196 |
-| `/docs/projects` | `Parent-owned` | L204 |
-| `/docs/boards` | `Parent-owned` | L212 |
-| `/docs/board-sources` | `Parent-owned` | L221 |
-| `/docs/dashboards` | `Parent-owned` | L229 |
-| `/docs/documents` | `Parent-owned` | L237 |
-| `/docs/spreadsheets` | `Parent-owned` | L245 |
-| `/docs/tables` | `Parent-owned` | L253 |
-| `/docs/folder-sync` | `Parent-owned` | L262 |
-| `/docs/clients` | `Parent-owned` | L270 |
-| `/docs/crm` | `Parent-owned` | L278 |
-| `/docs/customer-channels` | `Parent-owned` | L287 |
-| `/docs/newsletters` | `Parent-owned` | L295 |
-| `/docs/outreach` | `Parent-owned` | L303 |
-| `/docs/sales-agent` | `Parent-owned` | L311 |
-| `/docs/browsers` | `Parent-owned` | L319 |
-| `/docs/software-factory` | `Parent-owned` | L327 |
-| `/docs/development` | `Parent-owned` | L335 |
-| `/docs/dev` | `Parent-owned` | L344 |
-| `/docs/cto-engineering` | `Parent-owned` | L353 |
-| `/docs/installation` | `Parent-owned` | L361 |
-| `/docs/using-nessie` | `Parent-owned` | L369 |
-| `/docs/inbox` | `Parent-owned` | L378 |
-| `/docs/people` | `Parent-owned` | L386 |
-| `/docs/your-settings` | `Parent-owned` | L394 |
-| `/docs/billing` | `Parent-owned` | L402 |
-| `/docs/api` | `Parent-owned` | L410 |
-| `/docs/connect` | `Parent-owned` | L418 |
-| `/docs/mcp` | `Parent-owned` | L426 |
-| `/docs/microsoft-365` | `Parent-owned` | L434 |
-| `/docs/executors` | `Parent-owned` | L442 |
-| `/docs/executor-setup` | `Parent-owned` | L451 |
-| `/docs/local-models` | `Parent-owned` | L460 |
-| `/eu` | `Parent-owned` | L467 |
-| `/download` | `Parent-owned` | L476 |
-| `/contact` | `Parent-owned` | L484 |
-| `/terms` | `Parent-owned` | L492 |
-| `/licence` | `Parent-owned` | L504 |
-| `/privacy` | `Parent-owned` | L512 |
+| `/new-business` | `Parent-owned` | L47 |
+| `/sales` | `Parent-owned` | L55 |
+| `/marketing` | `Parent-owned` | L66 |
+| `/communication` | `Parent-owned` | L74 |
+| `/support` | `Parent-owned` | L82 |
+| `/employees` | `Parent-owned` | L89 |
+| `/browsers` | `Parent-owned` | L96 |
+| `/agents` | `Parent-owned` | L103 |
+| `/dictation` | `Parent-owned` | L115 |
+| `/site-agents` | `Parent-owned` | L133 |
+| `/docs` | `Parent-owned` | L141 |
+| `/eu` | `Parent-owned` | L149 |
+| `/download` | `Parent-owned` | L158 |
+| `/contact` | `Parent-owned` | L166 |
+| `/terms` | `Parent-owned` | L174 |
+| `/licence` | `Parent-owned` | L186 |
+| `/privacy` | `Parent-owned` | L194 |
 
 Public web additionally mounts `/` and `*` in `web/src/routes.tsx`.
 
@@ -369,9 +334,9 @@ Public web additionally mounts `/` and `*` in `web/src/routes.tsx`.
 
 Every TSX source under the UI roots is listed below by directory. Hooks and fixture files can also use TSX; this is a completeness index, not a screen count. Native Swift/Rust surfaces are separate renderer implementations; see the catalog boundary section.
 
-[Admin source map](admin-source-map.md) (2320 TSX files)
+[Admin source map](admin-source-map.md) (2321 TSX files)
 
-### web/src: 140 TSX files
+### web/src: 186 TSX files
 
 `web/src/`: App, entry-server, main, routes, site-context
 `web/src/demos/`: browser, core, index, operations, teammates
@@ -379,7 +344,7 @@ Every TSX source under the UI roots is listed below by directory. Hooks and fixt
 `web/src/home/`: assistant, blocks, closing, control, docs-menu, header, hero-headline, hero, newsletter-signup, people-back, pricing, region-badge, region-flags, sales, self-hosting, streaks, suite, support-chat, ui, under-the-hood, wave, work-line
 `web/src/i18n/`: LanguagePicker, LanguageRedirect, link-tags, locale-context, paths, rich, scene-copy
 `web/src/industries/`: UseCasePage, grid
-`web/src/pages/`: agent-automations, agent-conversations, agent-docs, agents-guide, agents, api, billing-guide, board-sources-guide, boards-guide, browsers-guide, browsers, communication, connect, contact, crm-guides, crm, cto-engineering-guide, dashboards-guide, dev-guide, development-guide, dictation, doc-media, docs-card, docs-home, docs-search, docs-sidebar, documents, download, employees, eu, executor-setup, executors, factory-link, folder-sync, guide-section, guide, inbox-guide, install-prompt, installation, legal-text, licence, local-ai, local-models-guide, marketing, mcp, microsoft-365-guide, new-business, not-found, people-guide, privacy, project-management, projects-guide, sales-agent-guide, sales, shared-documents, shell, site-agents, software-factory-guide, software-factory, spreadsheets, support, tables-guide, team-finance, terms, using-nessie, your-settings
+`web/src/pages/`: agent-approvals-tutorial, agent-automations, agent-conversations, agent-docs, agents-guide, agents, ai-models-guide, api, billing-guide, board-sources-guide, boards-guide, browsers-guide, browsers, calls-guide, channels-guide, communication, connect-ai-app-tutorial, connect, connections-guide, contact-forms-guide, contact, crm-guides, crm, cto-engineering-guide, dashboards-guide, deeptest-guide, deepwater-guide, desktop-app-guide, dev-guide, development-guide, dictation, doc-media, docs-card, docs-home, docs-search, docs-sidebar, documents, download, email-addresses-guide, employees, eu, executor-setup, executors, factory-link, finance-agents-guide, finance-bank-guide, finance-cash-guide, finance-compliance-guide, finance-guide, finance-invoicing-guide, finance-ledger-guide, finance-payroll-guide, finance-suppliers-guide, first-agent-tutorial, first-books-tutorial, first-channel-tutorial, first-coding-ticket-tutorial, first-computer-tutorial, first-customer-tutorial, first-invoice-tutorial, first-knowledge-space-tutorial, first-newsletter-tutorial, first-outreach-tutorial, first-project-tutorial, first-team-tutorial, first-workflow-tutorial, folder-sync, google-workspace-guide, guide-section, guide, inbox-guide, install-prompt, installation, legal-text, licence, local-ai, local-models-guide, marketing, mcp-tool-sections, mcp, microsoft-365-guide, models-and-cost-tutorial, moved-sections, new-business, not-found, own-ai-model-tutorial, people-guide, personal-assistant-guide, phone-numbers-guide, privacy, project-management, projects-guide, sales-agent-guide, sales, scheduled-agent-tutorial, security-guide, shared-documents, shell, site-agents-guide, site-agents, software-factory-guide, software-factory, spreadsheets, support, tables-guide, task-sets-guide, team-finance, teams-guide, terms, using-nessie, workflows-guide, your-settings
 `web/src/pages/area-visuals/`: agent-reach, area-hero, browser-reach, crm-record, development-flow, local-ai-routes, marketing-week, parts, sales-day, support-flow, ticket-holders
 `web/src/pages/download/`: hero, products, sections
 `web/src/pages/executor-sections/`: mechanism, operating, overview, parts, security
@@ -421,7 +386,7 @@ Native source files are indexed separately. This is not a count of native screen
 `macos/Nessie/`: App.swift, ChatView.swift, ContentView.swift, HotwordDetector.swift, InputBar.swift, Models.swift, NessieClient.swift, NetworkMonitor.swift, SessionsSidebar.swift, StatusBar.swift, StatusPanel.swift, VoiceManager.swift, VoiceModeView.swift
 `macos/Tests/`: StreamingCheck.swift
 
-### desktop/src-tauri/src: 33 native source files
+### desktop/src-tauri/src: 35 native source files
 
 `desktop/src-tauri/src/`: app_menu.rs, browser_window.rs, dictation.rs, direct_updater.rs, document_window.rs, executor_companion.rs, kelpie.rs, lib.rs, local_inference.rs, main.rs, native_i18n.rs, owned_window.rs, shell.rs, telemetry.rs, window_icons.rs
 `desktop/src-tauri/src/executor_companion/`: code_pairing.rs, dialogs.rs, runtime.rs
@@ -432,4 +397,4 @@ Native source files are indexed separately. This is not a count of native screen
 `desktop/src-tauri/src/local_inference/`: direct_host.rs, identity.rs, origins.rs
 `desktop/src-tauri/src/telemetry/`: tests.rs
 
-[Mobile native source map](mobile-source-map.md) (3014 native source files)
+[Mobile native source map](mobile-source-map.md) (3015 native source files)

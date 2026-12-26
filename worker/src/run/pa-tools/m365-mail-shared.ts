@@ -4,6 +4,7 @@ import { safeFetch } from '@nessie/runtime'
 import type { MicrosoftCapabilityId } from '@nessie/schemas'
 import {
   selectUserMicrosoftConnection,
+  signaturePersonName,
   type Actor,
   type ConnectedMailDeps,
 } from '@nessie/team-admin'
@@ -16,10 +17,10 @@ import type { SaveMailAttachmentDeps } from './mail-attachment-save.js'
 import { recordPrivateMailRead } from './mail-presentation-access.js'
 import {
   explainMicrosoftCredentialFailure,
-  MICROSOFT_365_PAGE,
   recordMicrosoftRead,
   resolveMicrosoftActingUserId,
 } from './microsoft-access.js'
+import { MICROSOFT_365_LINK } from './settings-links.js'
 
 export type M365MailDependencies = {
   fetch?: FetchLike
@@ -34,6 +35,7 @@ export const serviceDepsFor = (
 ): ConnectedMailDeps => ({
   encryptionSecret: context.atRestEncryptionKeyRing ?? resolveWorkerAtRestKeyRing(),
   fetchImpl: (deps.fetch ?? safeFetch) as unknown as ConnectedMailDeps['fetchImpl'],
+  signaturePersonName: signaturePersonName(context.prisma, context.actorContext, context.personDisplays),
 })
 
 export const mailActorFor = (context: BuiltinToolRuntimeContext, userId: string): Actor => ({
@@ -101,7 +103,7 @@ export const resolveM365AccountForAgent = async (
   if (!grant) {
     throw new Error(
       `This agent is not granted access to that Microsoft 365 mailbox. Enable it under Agents with access `
-      + `in Mail settings or ${MICROSOFT_365_PAGE}.`,
+      + `in Mail settings or on ${MICROSOFT_365_LINK}.`,
     )
   }
   return { accountId: grant.id, userId }

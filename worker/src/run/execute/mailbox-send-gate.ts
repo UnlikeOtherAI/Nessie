@@ -1,7 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import { MAILBOX_SEND_TOOL_ID } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
-import { listReachableMailboxes, signOutgoingMail, type ReachableMailbox } from '@nessie/team-admin'
+import { listReachableMailboxes, signaturePersonName, signOutgoingMail, type ReachableMailbox } from '@nessie/team-admin'
 import { hasEmailBodyMedia } from '@nessie/team-admin/email-media'
 import { agentEmailMedia, emailMediaRefusal, runEmailMediaContext } from '../pa-tools/email-body-media.js'
 import { buildToolActorContext } from './policy.js'
@@ -119,6 +119,7 @@ export const buildMailboxSendApprovalHook = (
         kind: 'mailbox', mailboxId: decision.mailboxConnectionId, address: mailbox.address,
         author: { kind: 'agent', agentId: context.agent.id }, body: input.args.text,
         mediaAuthority: media.mediaAuthority, documentLinks: media.documentLinks,
+        personName: signaturePersonName(prisma, actorContext, context.personDisplays),
       }).catch((error: unknown) => emailMediaRefusal(error, 'send'))
     }
     return {

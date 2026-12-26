@@ -7,6 +7,7 @@ import type { RunContext } from './types.js'
 import type { ToolAuthorizationContext } from './tool-authorization-contract.js'
 import type { evaluateToolInvokePolicy } from './policy.js'
 import { postAllowedByRuleCard } from './tool-approval-requests.js'
+import { calendarUpdateReachesOthers } from './calendar-update-reach.js'
 import { judgeSendBoundary } from './send-boundary-judge.js'
 import { isPersonalGuestBookingPurpose } from '@nessie/team-admin/personal-guest'
 
@@ -113,6 +114,7 @@ export const applyToolStandingConsent = async (input: {
       agentId: context.agent.id,
       requestingUserId: toolActorContext.actionContext.effectiveUserId ?? null,
       interactive: auth.resumeState?.interactive ?? false,
+      updateReachesOthers: () => calendarUpdateReachesOthers(prisma, context, toolActorContext, args),
     })
     // Keep the full denied shape: spreading an *allowed* decision would drop
     // `approvalActionType`, which the approval row and its card read.

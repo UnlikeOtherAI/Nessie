@@ -42,22 +42,19 @@ const toRecord = (feedback: Feedback, attachmentFilename: string | null): Feedba
   createdAt: feedback.createdAt.toISOString(),
 })
 
-// Compose the issue body from the user's text plus a provenance footer. The
-// attachment is referenced by filename + id (internal-link only) — Nessie
-// admins can open it via the attachments API; it is never exposed publicly.
-const buildIssueBody = (params: {
+// Compose the issue body: the sender's own words and the id of the stored
+// feedback, by which Nessie staff find the sender inside Nessie. The repository
+// is public by default, so nothing else about the sender goes in: no name, no
+// email address, no organisation, and not the attachment's filename, which a
+// person chose. The attachment's content is never uploaded to GitHub.
+export const buildFeedbackIssueBody = (params: {
   body: string
-  submitter: string
-  organizationId: string
-  attachmentFilename: string | null
+  feedbackId: string
   attachmentId: string | null
-}): string => {
-  const lines = [params.body.trim(), '', '---', `Submitted via Nessie by ${params.submitter}`, `Organization: ${params.organizationId}`]
-  if (params.attachmentFilename && params.attachmentId) {
-    lines.push(`Attachment: ${params.attachmentFilename} (Nessie attachment ${params.attachmentId})`)
-  }
-  return lines.join('\n')
-}
+}): string => [
+  params.body.trim(), '', '---', `Nessie feedback ${params.feedbackId}`,
+  ...(params.attachmentId ? [`Nessie attachment ${params.attachmentId}`] : []),
+].join('\n')
 
 export const createFeedback = async (
   prisma: PrismaClient,
@@ -92,56 +89,38 @@ export const createFeedback = async (
     attachmentFilename = attachment.filename
   }
 
-  const user = await prisma.user.findUnique({ where: { id: owner.userId } })
-  const submitter = user ? `${user.displayName} <${user.email}>` : owner.userId
-
-  // Best-effort GitHub mirroring: feedback is always stored. Without a token we
-  // record status "saved"; on a GitHub error we record "failed" but still keep
-  // the submission so nothing the user wrote is lost.
-  let status = 'saved'
-  let githubIssueNumber: number | null = null
-  let githubIssueUrl: string | null = null
-
-  if (config.github.token) {
-    try {
-      const issue = await createGithubIssue({
-        token: config.github.token,
-        owner: config.github.owner,
-        repo: config.github.repo,
-        title: input.title,
-        body: buildIssueBody({
-          body: input.body,
-          submitter,
-          organizationId: owner.organizationId,
-          attachmentFilename,
-          attachmentId,
-        }),
-      })
-      status = 'submitted'
-      githubIssueNumber = issue.number
-      githubIssueUrl = issue.htmlUrl
-    } catch (error) {
-      // Never lose the submission: record the failure and keep the row.
-      console.warn(
-        '[feedback] GitHub issue creation failed:',
-        error instanceof Error ? error.message : String(error),
-      )
-      status = 'failed'
-    }
-  }
-
-  const feedback = await prisma.feedback.create({
+  // The row comes first: the issue names it by id, and nothing the person wrote
+  // is lost when GitHub does not answer. Without a token it stays "saved".
+  const saved = await prisma.feedback.create({
     data: {
       organizationId: owner.organizationId,
       userId: owner.userId,
       title: input.title,
       body: input.body,
       attachmentId,
-      githubIssueNumber,
-      githubIssueUrl,
-      status,
+      status: 'saved',
     },
   })
+  if (!config.github.token) return toRecord(saved, attachmentFilename)
+
+  let outcome: Pick<Feedback, 'status'> & Partial<Pick<Feedback, 'githubIssueNumber' | 'githubIssueUrl'>>
+  try {
+    const issue = await createGithubIssue({
+      token: config.github.token,
+      owner: config.github.owner,
+      repo: config.github.repo,
+      title: input.title,
+      body: buildFeedbackIssueBody({ body: input.body, feedbackId: saved.id, attachmentId }),
+    })
+    outcome = { status: 'submitted', githubIssueNumber: issue.number, githubIssueUrl: issue.htmlUrl }
+  } catch (error) {
+    console.warn(
+      '[feedback] GitHub issue creation failed:',
+      error instanceof Error ? error.message : String(error),
+    )
+    outcome = { status: 'failed' }
+  }
+  const feedback = await prisma.feedback.update({ where: { id: saved.id }, data: outcome })
 
   return toRecord(feedback, attachmentFilename)
 }

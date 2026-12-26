@@ -63,6 +63,7 @@ const signMessage = async (
   prisma: PrismaClient,
   input: ComposeMicrosoftDraftInput,
   connectionId: string,
+  personName: MicrosoftDraftDeps['signaturePersonName'],
 ): Promise<MicrosoftMailComposeInput> => {
   const message = prepareMessage(input)
   const connection = await prisma.commsConnection.findFirst({
@@ -72,7 +73,7 @@ const signMessage = async (
   if (!connection) return message
   const signature = {
     organizationId: input.organizationId, teamId: connection.teamId, kind: 'comms' as const,
-    mailboxId: connectionId, address: connection.externalUserId,
+    mailboxId: connectionId, address: connection.externalUserId, personName,
     author: { kind: 'person' as const, userId: input.userId, include: input.includeSignature },
   }
   if (message.format === 'rich') {
@@ -100,7 +101,7 @@ export const composeMicrosoftDraftForUser = async (
   const requestId = input.idempotencyKey
   if (!requestId) throw new MicrosoftDraftError('PROVIDER_FAILED', 'missing idempotency key')
   const credential = await loadMicrosoftDraftCredential(prisma, { ...input, capabilityId: 'mail.write' }, deps)
-  const message = await signMessage(prisma, input, credential.id)
+  const message = await signMessage(prisma, input, credential.id, deps.signaturePersonName)
   const request = requestFingerprint(message)
   const key = { connectionId_clientRequestId: { connectionId: credential.id, clientRequestId: requestId } }
   // An idempotency key names one exact provider draft, never new visible words.

@@ -15,6 +15,7 @@ import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { clientsServiceCalendarFor } from '../execute/clients-service-setup.js'
 import { explainGoogleFailure } from './google-access.js'
 import { resolveRunTeamId } from './access.js'
+import { accountPermissionsLink, CONNECTED_ACCOUNTS_LINK, EMAIL_ACCOUNTS_LINK } from './settings-links.js'
 
 export type ToolCalendarCredential = ConnectorConnectionContext & {
   provider: CalendarProvider
@@ -55,21 +56,21 @@ export const calendarCredentialFor = async (
     if (serviceCalendar) throw error
     if (error instanceof MicrosoftCalendarConnectionError) {
       throw new Error(error.code === 'NEEDS_REAUTHORIZATION'
-        ? 'Your Microsoft calendar needs signing in again. Reconnect it under Settings › '
-          + 'Connected accounts › Email (/settings/accounts?tab=mail), then ask me again.'
+        ? `Your Microsoft calendar needs signing in again. Reconnect it under ${EMAIL_ACCOUNTS_LINK}, `
+          + 'then ask me again.'
         : error.code === 'CAPABILITY_BLOCKED'
           ? `You switched off ${capabilityId === 'calendar.write' ? 'calendar changes' : 'the calendar'} for your `
-            + 'Microsoft account in Nessie. Unblock it under the account\'s Permissions '
-            + `(/settings/accounts/comms:${error.connectionId}), then ask me again.`
+            + `Microsoft account in Nessie. Unblock it under the account's ${accountPermissionsLink(error.connectionId)}, `
+            + 'then ask me again.'
         : capabilityId === 'calendar.write'
-          ? 'I cannot change events in your Microsoft calendar yet. Under Settings › Connected accounts › '
-            + 'Email (/settings/accounts?tab=mail), allow its calendar and its changes, then ask me again.'
+          ? `I cannot change events in your Microsoft calendar yet. Under ${EMAIL_ACCOUNTS_LINK}, `
+            + 'allow its calendar and its changes, then ask me again.'
           : 'Your Microsoft account is connected without its calendar. Press "Allow calendar" under '
-            + 'Settings › Connected accounts › Email (/settings/accounts?tab=mail), then ask me again.')
+            + `${EMAIL_ACCOUNTS_LINK}, then ask me again.`)
     }
     if (error instanceof CommsCredentialCoordinatorError && error.code === 'AMBIGUOUS_ACCOUNT') {
       throw new Error('You have more than one calendar connected. Tell me which account to use, '
-        + 'or disconnect the one you do not want at /settings/accounts.')
+        + `or disconnect the one you do not want in ${CONNECTED_ACCOUNTS_LINK}.`)
     }
     return explainGoogleFailure(context, capabilityId, userId, error)
   }

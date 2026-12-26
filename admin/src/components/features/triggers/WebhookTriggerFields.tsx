@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { fieldLabelClass } from './trigger-config'
 import { SentryWebhookFields, type SentryWebhookFieldProps } from './SentryWebhookFields'
 import { getDefaultWebhookState } from './webhook-trigger-form'
+import { triggerWebhookUrl } from './trigger-webhook-url'
 import { UntrustedInputFields } from './UntrustedInputFields'
 import { Notice } from '../../primitives/Notice'
 
@@ -19,7 +20,6 @@ type WebhookTriggerFieldsProps = SentryWebhookFieldProps & {
   mode: 'create' | 'edit'
   reconnect?: 'signed' | 'bearer' | null
   trigger?: AgentTriggerRecord
-  webhookUrl: string
 }
 
 const readOnlyInput = 'admin-input admin-input-compact admin-input-mono cursor-default opacity-80'
@@ -55,7 +55,7 @@ export const WebhookTriggerFields = ({
   mode,
   reconnect,
   trigger,
-  webhookUrl, form, setForm, secret, setSecret,
+  form, setForm, secret, setSecret,
 }: WebhookTriggerFieldsProps) => {
   const { t } = useTranslation('triggers')
   const webhook = form.webhook ?? getDefaultWebhookState()
@@ -79,11 +79,11 @@ export const WebhookTriggerFields = ({
       ? <UntrustedInputFields form={form} setForm={setForm} locked={mode === 'edit'} /> : null}
     {webhook.source === 'repository' ? <Notice tone="info">{t('repository.connect')}</Notice>
       : webhook.source === 'sentry' ? <SentryWebhookFields form={form} setForm={setForm} secret={secret}
-      setSecret={setSecret} trigger={trigger} webhookUrl={webhookUrl} /> : trigger?.hasWebhookSigningSecret ? (
+      setSecret={setSecret} trigger={trigger} /> : trigger?.hasWebhookSigningSecret ? (
       <div className="grid gap-1.5">
         <label className={fieldLabelClass} htmlFor="trigger-webhook-endpoint">{t('facts.endpoint')}</label>
         <input className="admin-input admin-input-mono" id="trigger-webhook-endpoint" readOnly
-          value={webhookUrl.replace(/\/webhook$/, `/${trigger.id}/webhook`)} />
+          value={triggerWebhookUrl(trigger.id)} />
       </div>
     ) : <section className="grid gap-3 rounded-xl border border-[color:var(--sep)] bg-[var(--scrim-weak)] p-4">
     <p className="text-sm text-[color:var(--tx2)]">{t('fields.webhookIntro')}</p>
@@ -94,7 +94,7 @@ export const WebhookTriggerFields = ({
           <label className={fieldLabelClass} htmlFor="trigger-webhook-endpoint">
             {t('fields.sharedEndpoint')}
           </label>
-          <input className={readOnlyInput} disabled id="trigger-webhook-endpoint" value={webhookUrl} />
+          <input className={readOnlyInput} disabled id="trigger-webhook-endpoint" value={triggerWebhookUrl()} />
         </div>
 
         <div className="grid gap-1.5">

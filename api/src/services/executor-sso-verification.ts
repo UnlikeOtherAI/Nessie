@@ -1,6 +1,8 @@
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext, ExecutorSsoVerification } from '@nessie/schemas'
-import { executorAccessVerificationBinding, ExecutorError, EXECUTOR_ERROR_CODES } from '@nessie/executor-manage'
+import {
+  executorVerificationBinding, ExecutorError, EXECUTOR_ERROR_CODES, type ExecutorVerificationTarget,
+} from '@nessie/executor-manage'
 import {
   loadUoaDelegatedIdentitySettings, verifyUoaHumanAction, type UoaAssuranceResolver, type UoaOrgRequestDeps,
 } from '@nessie/runtime'
@@ -9,9 +11,29 @@ export const executorSsoVerificationAvailable = (actor: AuthorizedActionContext)
   actor.actor.actorType === 'user' && !actor.actionContext.agentCredentialId
   && actor.actionContext.uoaIdentity?.tokenVersion != null && loadUoaDelegatedIdentitySettings() !== null
 
+/**
+ * How this person proves themselves again before a prepared change goes through: the password they
+ * have, a code sent to their sign-in email, or nothing this deployment can offer.
+ */
+export const executorVerificationMethod = async (
+  prisma: PrismaClient, actor: AuthorizedActionContext,
+): Promise<'password' | 'sso_code' | 'unavailable'> => {
+  const user = await prisma.user.findUnique({
+    where: { id: actor.actor.actorId }, select: { passwordHash: true },
+  })
+  if (user?.passwordHash) return 'password'
+  return executorSsoVerificationAvailable(actor) ? 'sso_code' : 'unavailable'
+}
+
+/** What the sign-in email says the code is for. */
+const verificationDescription = (kind: ExecutorVerificationTarget['kind'], machine: string): string =>
+  kind === 'workspace_promotion'
+    ? `Apply a reviewed draft to the files on ${machine}`
+    : `Approve machine access changes for ${machine}`
+
 export const executorSsoVerification = async (
   prisma: PrismaClient, actor: AuthorizedActionContext,
-  input: { accessChangeId: string; confirmationToken: string; verification?: ExecutorSsoVerification },
+  input: ExecutorVerificationTarget & { verification?: ExecutorSsoVerification },
   assuranceResolver?: UoaAssuranceResolver,
   transport: UoaOrgRequestDeps = {},
 ) => {
@@ -27,9 +49,9 @@ export const executorSsoVerification = async (
     || link.uoaTokenVersion !== identity.tokenVersion || link.activeOrgId !== identity.organizationId) {
     throw new ExecutorError(EXECUTOR_ERROR_CODES.FRESH_VERIFICATION_REQUIRED, 'Sign in again to verify this change.')
   }
-  const binding = await executorAccessVerificationBinding(prisma, actor, input)
+  const binding = await executorVerificationBinding(prisma, actor, input)
   const machine = await prisma.executor.findUnique({ where: { id: binding.executorId }, select: { label: true } })
   return verifyUoaHumanAction(prisma, actor, { actionDigest: binding.actionDigest,
-    description: `Approve machine access changes for ${machine?.label ?? 'your machine'}`,
+    description: verificationDescription(input.kind, machine?.label ?? 'your machine'),
     verification: input.verification }, assuranceResolver, transport)
 }

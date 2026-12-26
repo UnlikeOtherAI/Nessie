@@ -6,6 +6,7 @@ import { resolveWorkerAtRestKeyRing } from '../../at-rest-key-ring.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { resolveEffectiveUserId, resolveRunTeamId } from './access.js'
 import { requestProviderCapability } from './provider-scope-request.js'
+import { GOOGLE_SETTINGS_LINK } from './settings-links.js'
 
 /**
  * Shared plumbing for every Gmail and Calendar tool: who the call acts as, how
@@ -98,7 +99,7 @@ export const requestGoogleCapability = async (
     ownerUserId,
     providerName: 'Google',
     remedy,
-    settingsPath: '/settings/google',
+    settingsLink: GOOGLE_SETTINGS_LINK,
   })
 }
 
@@ -173,19 +174,19 @@ export const explainGoogleFailure = async (
   if (code === 'CAPABILITY_BLOCKED') {
     throw new Error(
       `You have switched off "${CAPABILITY_ASK[capabilityId]}" for this account. `
-        + 'Turn it back on at /settings/google and ask me again.',
+        + `Turn it back on in ${GOOGLE_SETTINGS_LINK} and ask me again.`,
     )
   }
   if (code === 'NEEDS_REAUTHORIZATION') {
     throw new Error(
-      'Your Google connection needs reauthorizing. Open /settings/google '
+      `Your Google connection needs reauthorizing. Open ${GOOGLE_SETTINGS_LINK} `
         + 'and reconnect, then ask me again.',
     )
   }
   if (code === 'AMBIGUOUS_ACCOUNT') {
     throw new Error(
       'You have more than one Google account connected. Tell me which address '
-        + 'to use, or disconnect the one you do not want at /settings/google.',
+        + `to use, or disconnect the one you do not want in ${GOOGLE_SETTINGS_LINK}.`,
     )
   }
   if (code === 'DRAFT_CHANGED') {

@@ -60,6 +60,8 @@ export type ConnectedMailDeps = {
   sendMailbox?: typeof sendFromMailbox
   emailDocumentLinks?: Pick<import('./email-document-links.js').EmailDocumentLinks, 'findActive'>
   emailMediaAuthority?: import('./email-media.js').EmailMediaAuthority
+  /** The live names a signature shows; built from the acting person's own session. */
+  signaturePersonName?: import('./signature-person-name.js').SignaturePersonName
   /** Reads the email's inline pictures; a signed send with one refuses without it. */
   files?: Pick<import('@nessie/runtime').FileService, 'openStream'>
   /** Testable live-provider read boundary; never supplied by a tool argument. */

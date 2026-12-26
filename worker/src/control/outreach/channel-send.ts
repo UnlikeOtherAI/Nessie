@@ -7,12 +7,14 @@ import {
   outreachEmailCompliance,
   resolveCommsSmsRuntime,
   sendCommsFirstSms,
+  signaturePersonName,
   smsAgentPrepaidAuthority,
   smsReplyDependencies,
   startCommsEmailConversation,
   type CommsReplyAuthor,
   type CommsSmsRuntime,
   type ConnectedMailDeps,
+  type LivePersonDisplayResolver,
   type SmsPrepaidAuthority,
 } from '@nessie/team-admin'
 import { personSmsPrepaidAuthority } from '@nessie/team-admin/uoa-billing'
@@ -71,6 +73,8 @@ export type OutreachChannelSendDeps = {
   files?: Pick<FileService, 'openStream'>
   sendMailbox?: ConnectedMailDeps['sendMailbox']
   assuranceResolver?: UoaAssuranceResolver
+  /** Reads the live name the sender's signature shows. */
+  personDisplays?: LivePersonDisplayResolver
   /** Replaced in tests; by default the one UOA billing boundary the API's own texts use. */
   personSmsPrepaid?: OutreachPersonSmsPrepaid
   /** Absent, a marketing email is not sent: it would go without its way out. */
@@ -138,7 +142,8 @@ Promise<OutreachChannelAnswer> => {
     organizationId: message.batch.organizationId, subject: message.subject ?? '', teamId: message.batch.teamId,
     to: message.to,
   }, { encryptionSecret: deps.encryptionSecret, files: deps.files, sendMailbox: deps.sendMailbox,
-    threadTokenSecret: deps.threadTokenSecret })
+    threadTokenSecret: deps.threadTokenSecret, ...(message.actorContext ? {
+      signaturePersonName: signaturePersonName(deps.prisma, message.actorContext, deps.personDisplays) } : {}) })
   return { kind: 'sent' }
 }
 

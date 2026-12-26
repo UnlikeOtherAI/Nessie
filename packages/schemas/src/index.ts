@@ -281,6 +281,7 @@ export { FINANCE_RESEARCH_REQUESTED_EVENT } from './internal-events/finance-rese
 export * from './internal-events/social-page-comment.js'
 export * from './internal-events/newsletter-activity.js'
 export * from './trigger-configs.js'
+export * from './trigger-webhook.js'
 export * from './untrusted-input.js'
 export * from './agent-reaction.js'
 // The package and template shapes themselves are `@nessie/schemas/agent-packages`, outside this index.
@@ -419,6 +420,7 @@ export * from './task-document-links.js'
 export * from './activity-reads.js'
 
 export * from '@nessie/executor-protocol'
+export * from './executor-promotion-review.js'
 export * from './executor-session-catalog.js'
 export * from './dev-machines.js'
 export { BellaArtifact, BellaDigest, BellaTrustedCheck, BellaRevisionBinding, DevBuildRevision } from './build-revision.js'

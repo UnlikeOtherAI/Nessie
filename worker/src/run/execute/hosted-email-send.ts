@@ -8,7 +8,7 @@ import { lockExternalEmailSources, prepareFrozenEmailAuthority } from '../../con
 import type { PrismaClient } from '@prisma/client'
 import { z } from 'zod'
 import { parseOrganizationId, type AuthorizedActionContext } from '@nessie/schemas'
-import { verifyToolApprovalProof } from '@nessie/team-admin'
+import { signaturePersonName, verifyToolApprovalProof } from '@nessie/team-admin'
 import { FrozenHostedEmailArgsSchema, RequestedHostedEmailArgsSchema,
   type FrozenHostedEmailArgs } from '../../control/agent-email/external-reply.js'
 import { loadAgentMailboxForRun, resolveOutboundRecipients } from '../pa-tools/agent-email-context.js'
@@ -87,7 +87,8 @@ export const resolveHostedEmailSend = async (prisma: PrismaClient, context: RunC
   const signed = await signHostedEmailDraft(prisma, { organizationId: context.channel.organizationId,
     agentId: context.agent.id, mailbox, text: originalArgs.text,
     teamId: context.channel.owningTeamId ?? context.channel.teamId,
-    mediaAuthority: media.mediaAuthority, documentLinks: media.documentLinks })
+    mediaAuthority: media.mediaAuthority, documentLinks: media.documentLinks,
+    personName: signaturePersonName(prisma, actor, context.personDisplays) })
     .catch((error: unknown) => emailMediaRefusal(error, 'send'))
   return capability({ sendKey: `${context.run.id}:${toolCallId}`, args: FrozenHostedEmailArgsSchema.parse({
     to: recipients.to, cc: recipients.cc, bcc: recipients.bcc, subject: recipients.subject, ...signed,

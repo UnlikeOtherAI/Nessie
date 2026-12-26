@@ -33,7 +33,7 @@ import {
   ExecutorWorkspaceReviewRecordResponseSchema,
   OriginatingExecutorWorkspaceReviewRecordResponseSchema,
   ExecutorWorkspacePromotionPrepareRequestSchema,
-  ExecutorWorkspacePromotionRecordResponseSchema,
+  ExecutorWorkspacePromotionReviewSchema,
   PendingExecutorEnrollmentResponseSchema,
   PreparedExecutorWorkspacePromotionResponseSchema,
   PreparedExecutorAccessChangeResponseSchema,
@@ -198,7 +198,7 @@ export type PreparedExecutorWorkspacePromotion = z.infer<
   typeof PreparedExecutorWorkspacePromotionSchema
 >
 
-export const ExecutorWorkspacePromotionRecordSchema = ExecutorWorkspacePromotionRecordResponseSchema
+export const ExecutorWorkspacePromotionRecordSchema = ExecutorWorkspacePromotionReviewSchema
 export type ExecutorWorkspacePromotionRecord = z.infer<
   typeof ExecutorWorkspacePromotionRecordSchema
 >

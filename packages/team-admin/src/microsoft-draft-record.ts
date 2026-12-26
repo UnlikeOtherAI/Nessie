@@ -40,6 +40,7 @@ export type MicrosoftDraftDeps = {
   encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput
   fetchImpl?: ConnectedMailDeps['fetchImpl']
   now?: () => Date
+  signaturePersonName?: ConnectedMailDeps['signaturePersonName']
   /** Trusted server permission boundary; never supplied by a draft body. */
   authorizeDispatch?: <T>(operation: () => Promise<T>) => Promise<T>
 }

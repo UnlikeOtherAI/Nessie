@@ -44,7 +44,7 @@ export const registerCustomerCommsReplyRoutes = (
     try {
       return createApiResponse(CommsConversationStartResultSchema.parse(await startHumanEmailConversation({
         prisma: deps.prisma, uoaIdentityDirectory: deps.uoaIdentityDirectory, encryptionSecret: deps.encryptionKeyRing,
-        threadTokenSecret: deps.authSecret, fileService: deps.fileService,
+        threadTokenSecret: deps.authSecret, fileService: deps.fileService, personDisplays: deps.personDisplays,
         publicAssetUrl: deps.config?.storage?.publicAssetUrl,
         sendMailbox: mail?.sendMailbox,
       }, actor, input, emailMediaPersonForRequest(actor))))
@@ -120,6 +120,7 @@ export const registerCustomerCommsReplyRoutes = (
         threadTokenSecret: deps.authSecret,
         meta: metaReplies,
         humanAuthority: deps.humanAuthority,
+        personDisplays: deps.personDisplays,
         sms,
         fileService: deps.fileService, publicAssetUrl: deps.config?.storage?.publicAssetUrl,
         realtime: { realtimeHub: deps.realtimeHub, buildChannelRealtimeScopes: deps.buildChannelRealtimeScopes },

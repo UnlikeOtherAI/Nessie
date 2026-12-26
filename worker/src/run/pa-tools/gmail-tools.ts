@@ -12,6 +12,7 @@ import {
   composeDraftForUser,
   listConnectedMailAccounts,
   loadUserGoogleCommsCredential,
+  signaturePersonName,
   updateDraftForUser,
   type GmailDraftActionRecord,
 } from '@nessie/team-admin'
@@ -373,7 +374,8 @@ export const runGmailDraftCreateTool = async (
         message: { ...gmailReplyMessage(args), attachments },
         ...(args.replyToThreadId ? { providerThreadId: args.replyToThreadId } : {}),
       },
-      { encryptionSecret: encryptionSecret() },
+      { encryptionSecret: encryptionSecret(),
+        signaturePersonName: signaturePersonName(context.prisma, context.actorContext, context.personDisplays) },
     )
     await postGmailDraftDoorway(context, action)
     const presentation = mailPresentationReference({

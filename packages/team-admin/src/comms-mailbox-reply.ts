@@ -168,7 +168,7 @@ const sendCommsMailboxMessage = async (
   const signed = await signOutgoingMail(prisma, { organizationId: input.organizationId, kind: google ? 'comms' : 'mailbox',
     mailboxId: google?.id ?? connection!.id, address: endpoint.address, body: input.body,
     teamId: endpoint.teamId, documentLinks: deps.emailDocumentLinks,
-    mediaAuthority: deps.emailMediaAuthority ?? 'refuse',
+    mediaAuthority: deps.emailMediaAuthority ?? 'refuse', personName: deps.signaturePersonName,
     bodyMedia: input.bodyMedia, resolvedBodyMedia: input.resolvedBodyMedia,
     author: input.author.kind === 'agent' ? { kind: 'agent', agentId: input.author.agentId }
       : { kind: 'person', userId: input.author.userId } })

@@ -123,6 +123,7 @@ const runJobUnderFence = async (
     return authority
   }
   context.uoaAssuranceResolver = deps.uoaAssuranceResolver
+  context.personDisplays = deps.personDisplays
   context.humanAuthorityAdmission = deps.humanAuthorityAdmission
 
   // What the run is asked: the message's own words as read here, or the override's (`trigger-words.ts`).

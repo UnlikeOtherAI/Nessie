@@ -4,9 +4,9 @@ import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { AgentTriggerRecord } from '../../../lib/api-client'
 import { isRepositorySetupChannel } from '../../../lib/repository-setup-channel'
-import { getBaseUrl } from '../../../lib/api-client'
 import { CopyField } from '../../shared/CopyField'
 import { WebhookSecretControl } from './WebhookSecretControl'
+import { callsOwnAddress, triggerWebhookUrl } from './trigger-webhook-url'
 import { KeyValueList } from '../../shared/KeyValueList'
 import { SectionLabel } from '../../primitives/SectionLabel'
 import {
@@ -50,10 +50,9 @@ type TriggerDetailProps = {
 export function useTriggerFacts({ canManage = false, registry, trigger }: TriggerDetailProps) {
   const { t } = useTranslation('triggers')
   const { t: agentText } = useTranslation('agents')
-  const webhookBaseUrl = getBaseUrl() || window.location.origin.replace(/\/$/, '')
   const intake = trigger.config?.untrustedInput != null
   const sentryWebhook = trigger.type === 'webhook' && trigger.config?.sentry != null
-  const signedWebhook = sentryWebhook || trigger.hasWebhookSigningSecret === true
+  const signedWebhook = callsOwnAddress(trigger)
   const eventNames = getTriggerEventNames(trigger)
   const nextRunRelative = formatRelativeTime(trigger.nextRunAt)
   const ticketFacts = useTicketTriggerFacts(trigger, registry)
@@ -115,12 +114,12 @@ export function useTriggerFacts({ canManage = false, registry, trigger }: Trigge
     ...emailFacts,
     ...watchFacts,
   ]
-  return { t, facts, source, ticketPath, webhookBaseUrl, intake, signedWebhook, sentryWebhook,
+  return { t, facts, source, ticketPath, intake, signedWebhook, sentryWebhook,
     managedEndpoint, agentName, privateReplies }
 }
 
 export const TriggerDetail = ({ canManage = false, registry, trigger }: TriggerDetailProps) => {
-  const { t, facts, source, ticketPath, webhookBaseUrl, intake, signedWebhook, sentryWebhook,
+  const { t, facts, source, ticketPath, intake, signedWebhook, sentryWebhook,
     managedEndpoint, agentName, privateReplies } = useTriggerFacts({ canManage, registry, trigger })
   return (
     // `grid-cols-1` is a `minmax(0, 1fr)` column: an auto column grows to the
@@ -174,7 +173,7 @@ export const TriggerDetail = ({ canManage = false, registry, trigger }: TriggerD
           </p> : null}
           <div className="mt-3 grid grid-cols-1 gap-3 rounded-xl border border-[color:var(--sep)] bg-[color:var(--panel)] p-3">
             <CopyField label={t(sentryWebhook ? 'sentry.endpoint' : 'facts.endpoint')}
-              value={`${webhookBaseUrl}/api/${intake ? '' : 'v1/workflows/'}triggers/${signedWebhook ? `${trigger.id}/` : ''}webhook`} />
+              value={triggerWebhookUrl(signedWebhook ? trigger.id : undefined)} />
             {signedWebhook || !canManage ? null : (
               <WebhookSecretControl hasSecret={trigger.hasWebhookApiKey === true} key={trigger.id}
                 triggerId={trigger.id} />

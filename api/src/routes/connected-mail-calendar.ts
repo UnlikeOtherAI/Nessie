@@ -114,7 +114,7 @@ export const registerConnectedMailCalendarRoutes = (
               body: `RSVP: ${IMIP_PARTSTAT[body.response]} for ${safeSummary}`,
               inReplyTo: message?.messageId ?? undefined,
             },
-            serviceDeps,
+            resolved.composeDeps,
             undefined,
             [{ filename: 'invite.ics', contentType: 'text/calendar; method=REPLY; charset=utf-8', content: Buffer.from(ics, 'utf8') }],
           )

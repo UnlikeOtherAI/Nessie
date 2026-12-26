@@ -14,7 +14,6 @@ import type {
   WorkflowInstallationRecord,
   WorkflowTemplateRecord,
 } from '../../../lib/api-client'
-import { getBaseUrl } from '../../../lib/api-client'
 import {
   buildSubmitPayload,
   getFormTriggerTypeLabel,
@@ -350,8 +349,6 @@ export const useTriggerEditor = ({
     : form.targetKind === 'agent'
       ? selectedAgent?.name
       : templatesById.get(selectedWorkflowInstallation?.workflowTemplateId ?? '')?.name
-  const webhookBaseUrl = getBaseUrl() || window.location.origin.replace(/\/$/, '')
-  const webhookUrl = `${webhookBaseUrl}/api/triggers/webhook`
 
   return { t, agentText, nameInputRef, webhookReconnect, replacementSecret, setReplacementSecret,
     signingSecretRejected, setSigningSecretRejected, formError, setFormError, webhookSigningSecret,
@@ -359,7 +356,7 @@ export const useTriggerEditor = ({
     targetLocked, targetPin, templatesById, isTicketTrigger, privateTicket, isDocumentTrigger, catalogueOffered,
     isEmail, catalogueEvent, eventChannel, worksInProject, agentChannels, targetChannel, placement,
     selectedWorkflowInstallation, emailSave, isSubmitting, savedTrigger, signedConversion, replacementValid,
-    edit, handleClose, handleSubmit, currentTriggerLabel, typeLocked, lockedTargetName, webhookUrl } as const
+    edit, handleClose, handleSubmit, currentTriggerLabel, typeLocked, lockedTargetName } as const
 }
 
 export const TriggerEditorDialog = (props: TriggerEditorDialogProps) => {
@@ -370,7 +367,7 @@ export const TriggerEditorDialog = (props: TriggerEditorDialogProps) => {
     targetLocked, targetPin, templatesById, isTicketTrigger, privateTicket, isDocumentTrigger, catalogueOffered,
     isEmail, catalogueEvent, eventChannel, worksInProject, agentChannels, targetChannel, placement,
     selectedWorkflowInstallation, emailSave, isSubmitting, savedTrigger, signedConversion, replacementValid,
-    edit, handleClose, handleSubmit, currentTriggerLabel, typeLocked, lockedTargetName, webhookUrl } =
+    edit, handleClose, handleSubmit, currentTriggerLabel, typeLocked, lockedTargetName } =
     useTriggerEditor(props)
   return (
     <Dialog
@@ -432,7 +429,7 @@ export const TriggerEditorDialog = (props: TriggerEditorDialogProps) => {
             <IntervalTriggerFields form={form} setForm={setForm} />
           ) : null}
           {form.triggerType === 'webhook' ? (
-            <WebhookTriggerFields mode={mode} trigger={savedTrigger} webhookUrl={webhookUrl}
+            <WebhookTriggerFields mode={mode} trigger={savedTrigger}
               form={form} setForm={form.webhook?.source === 'untrusted'
                 ? next => { setFormError(null); setForm(next) } : setForm}
               secret={webhookSigningSecret} setSecret={setWebhookSigningSecret} reconnect={webhookReconnect}

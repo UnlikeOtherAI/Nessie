@@ -12,7 +12,9 @@ import {
   readSentryWebhookSettings, readRepositorySource,
   triggerVisibilityRevision,
   type SentryWebhookEvent,
+  SIGNED_TRIGGER_WEBHOOK_ROUTE,
   TRIGGER_WEBHOOK_DISPATCH_TOPIC,
+  TRIGGER_WEBHOOK_ROUTE,
   type TriggerEventDispatchJobPayload,
   type TriggerWebhookDispatchJobPayload,
 } from '@nessie/schemas'
@@ -159,7 +161,7 @@ export const registerTriggerIntakeRoutes = (app: FastifyInstance, deps: RouteDep
     )
   }
 
-  app.post('/api/triggers/webhook', { config: { public: true } }, async (request, reply) => {
+  app.post(TRIGGER_WEBHOOK_ROUTE, { config: { public: true } }, async (request, reply) => {
     const apiKey = readWebhookApiKey(request)
     if (!apiKey) {
       sendApiError(reply, 401, 'WEBHOOK_API_KEY_REQUIRED', 'Webhook API key missing')
@@ -208,7 +210,7 @@ export const registerTriggerIntakeRoutes = (app: FastifyInstance, deps: RouteDep
   // sp-webhook: HMAC-signed intake. The trigger is identified by path so its
   // `signingSecret` can be resolved and the signature verified against it.
   app.post(
-    '/api/triggers/:triggerId/webhook',
+    SIGNED_TRIGGER_WEBHOOK_ROUTE,
     { config: { public: true } },
     async (request, reply) => {
       if (!isJsonContentType(request)) {

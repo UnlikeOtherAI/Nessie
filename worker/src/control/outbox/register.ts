@@ -8,8 +8,10 @@ import { OUTBOX_LIMITS, OUTBOX_SEND_TOPIC, OutboxSendJobSchema } from '@nessie/s
 import {
   enqueueOutboxSend,
   resolveCommsSmsRuntime,
+  signaturePersonName,
   settleStaleOutboxClaims,
   SmsDomainError,
+  type LivePersonDisplayResolver,
 } from '@nessie/team-admin'
 import { personSmsPrepaidAuthority } from '@nessie/team-admin/uoa-billing'
 
@@ -33,7 +35,8 @@ const createWorkerEmailDocumentLinks = (): Pick<EmailDocumentLinks, 'findActive'
 
 /** The channel senders a scheduled message goes through, as the person who scheduled it. */
 export const createOutboxWorkerSenders = (deps: Pick<WorkerIntegrationSubscriptionDeps,
-  'config' | 'encryptionKeyRing' | 'fileService' | 'prisma'> & { assuranceResolver?: UoaAssuranceResolver },
+  'config' | 'encryptionKeyRing' | 'fileService' | 'prisma'>
+  & { assuranceResolver?: UoaAssuranceResolver; personDisplays?: LivePersonDisplayResolver },
 ): OutboxWorkerSenders => ({ actorContext, authorize, claim }) => {
   const secret = deps.config.auth.secret ?? null
   const runtime = claim.channel === 'sms'
@@ -43,7 +46,9 @@ export const createOutboxWorkerSenders = (deps: Pick<WorkerIntegrationSubscripti
     email: secret ? { encryptionSecret: deps.encryptionKeyRing, files: deps.fileService, threadTokenSecret: secret,
       emailDocumentLinks: createWorkerEmailDocumentLinks(),
       emailMediaAuthority: actorContext && actorContext.actor.actorId === claim.byUserId
-        ? emailPictureAuthorityForPerson(deps.prisma, actorContext, claim.teamId) : 'refuse' }
+        ? emailPictureAuthorityForPerson(deps.prisma, actorContext, claim.teamId) : 'refuse',
+      ...(actorContext ? {
+        signaturePersonName: signaturePersonName(deps.prisma, actorContext, deps.personDisplays) } : {}) }
       : null,
     sms: runtime ? { runtime, prepaid: async () => {
       // A person's text is paid on their own UOA standing; without a re-admitted authority it cannot be.
@@ -57,7 +62,7 @@ export const createOutboxWorkerSenders = (deps: Pick<WorkerIntegrationSubscripti
 export const registerOutboxSendSubscription = (
   deps: Pick<WorkerIntegrationSubscriptionDeps, 'abortSignal' | 'config' | 'encryptionKeyRing' | 'fileService'
     | 'humanAuthorityAdmission' | 'prisma' | 'subscribe' | 'uoaAssuranceResolver'>
-    & Partial<Pick<WorkerIntegrationSubscriptionDeps, 'realtimeTransport'>>,
+    & Partial<Pick<WorkerIntegrationSubscriptionDeps, 'personDisplays' | 'realtimeTransport'>>,
 ): void => {
   const senders = createOutboxWorkerSenders({ ...deps, assuranceResolver: deps.uoaAssuranceResolver })
   deps.subscribe(OUTBOX_SEND_TOPIC, async (job) => {
