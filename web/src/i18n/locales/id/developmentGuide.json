@@ -236,6 +236,18 @@
       "caption": "Orang menentukan siapa yang boleh menggunakan komputer; Agen menentukan agen mana."
     }
   },
+  "standingRules": {
+    "title": "Tetapkan aturan tetap dari komentar tiket",
+    "text": [
+      "Saat Anda meminta agen di komentar tiket untuk mengikuti suatu aturan mulai sekarang, agen dapat menyimpan kata-kata Anda untuk seluruh proyek. Setiap proses tiket berikutnya di proyek tersebut menerima aturan itu secara otomatis, dan setiap sesi pemrograman baru yang dimulai setelahnya langsung mendapatkannya dalam ringkasannya."
+    ],
+    "items": [
+      "<strong>Siapa yang boleh menetapkan aturan:</strong> hanya orang yang memiliki izin mengedit papan proyek dan menulis komentar baru di tiket tersebut selama pekerjaan agen masih berjalan. Komentar yang diedit, komentar agen, komentar hasil sinkronisasi papan eksternal, dan komentar dengan kunci API tidak pernah disimpan.",
+      "<strong>Apa yang disimpan:</strong> Nessie menyimpan kata-kata Anda persis seperti aslinya dalam bahasanya sendiri — seluruh komentar hingga 500 karakter, atau satu paragraf lengkap yang relevan beserta baris terkaitnya dari komentar yang lebih panjang. Komentar berisi kutipan, blok kode, atau rahasia yang terdeteksi akan ditolak; tulis aturan dengan bersih dalam komentar singkat tersendiri.",
+      "<strong>Batas proyek dan penggantian:</strong> setiap proyek menyimpan hingga 10 aturan aktif dalam anggaran pengiriman bersama sebesar 5.500 karakter agar setiap aturan yang disimpan selalu terbaca. Jika aturan baru melampaui salah satu batas — atau Anda ingin mengubah aturan sebelumnya — agen menampilkan daftar aturan saat ini dan menanyakan mana yang diganti. Menyebutkannya menonaktifkan aturan lama dan menyimpan yang baru dalam satu langkah; mengulang aturan yang sudah ada tidak mengubah apa pun.",
+      "<strong>Sesi yang sudah berjalan:</strong> sesi pemrograman yang dimulai sebelum aturan ditetapkan tidak mengambilnya sendiri. Agen langsung meneruskannya ke sesi tiket saat ini, dan ke sesi tiket aktif lainnya pada pemeriksaan berikutnya."
+    ]
+  },
   "unattended": {
     "title": "Biarkan agen mengerjakan tiket saat Anda pergi",
     "text": [

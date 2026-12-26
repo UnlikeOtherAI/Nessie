@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 
 import {
-  CORRECTION_RULE_MAX_CHARS, DEFAULT_SESSION_CORRECTIONS_LIMIT, recordCorrection,
+  CORRECTION_RULE_MAX_CHARS, DEFAULT_SESSION_CORRECTIONS_LIMIT, recordCorrection, recordCorrectionVerification,
 } from '@nessie/memory'
 import { TICKET_RULE_HINT } from '@nessie/runtime'
 import type { TaskEventOrigin } from '@nessie/schemas'
@@ -170,6 +170,29 @@ runDatabaseTest('a project keeps as many rules as are always told, and swaps one
   const late = await save({ content: wanted, fromComment: asked, replaces: now[1]!.id })
   assert.equal(late.success, false)
   assert.match(late.output, /still going/)
+})
+
+runDatabaseTest(
+  'a ticket rule is refused when existing long corrections leave no room in the delivery block',
+  async (t) => {
+  const { comment, keep, pool, prisma, s, save, scope, task } = await seedRules(t)
+  const longIds: string[] = []
+  for (let n = 1; n <= 9; n += 1) {
+    const saved = await keep(`Dlouhé pravidlo #${n}: ${'a'.repeat(575)}`)
+    await recordCorrectionVerification({ actorId: s.editorId, actorType: 'user', organizationId: s.organizationId,
+      projectId: s.projectId, teamId: s.teamId, thoughtId: saved.correction.id, verdict: 'recurred' }, pool)
+    longIds.push(saved.correction.id)
+  }
+  const incoming = `Od teď hlídej rozpočet: ${'b'.repeat(420)}`
+  const asked = await comment(task.id, incoming)
+  const refused = await save({ content: incoming, fromComment: asked })
+  assert.equal(refused.success, false)
+  assert.match(refused.output, /already has 9 rules/)
+
+  const swapped = await save({ content: incoming, fromComment: asked, replaces: longIds[0] })
+  assert.equal(swapped.success, true, swapped.output)
+  const later = await loadSessionEngineeringContext({ hasExecutorTools: false, isTicketWork: true, pool, prisma, scope })
+  assert.ok(later.block?.includes(incoming), String(later.block))
 })
 
 runDatabaseTest('a comment of someone who cannot edit the board sets no rule', async (t) => {

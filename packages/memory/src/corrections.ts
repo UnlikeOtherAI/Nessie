@@ -3,6 +3,7 @@ import type { Pool } from 'pg'
 import {
   CORRECTION_RULE_MAX_CHARS,
   CORRECTIONS_BLOCK_HEADER,
+  correctionsFitInBlock,
   DEFAULT_SESSION_CORRECTIONS_LIMIT,
   DEFAULT_SESSION_CORRECTIONS_MAX_CHARS,
   formatCorrectionMemoryBlockText,
@@ -32,7 +33,7 @@ import { withTransaction } from './transaction.js'
 export { recordCorrectionVerification } from './correction-lifecycle.js'
 export {
   retireCorrection,
-  CORRECTION_RULE_MAX_CHARS, CORRECTIONS_BLOCK_HEADER,
+  CORRECTION_RULE_MAX_CHARS, CORRECTIONS_BLOCK_HEADER, correctionsFitInBlock,
   DEFAULT_SESSION_CORRECTIONS_LIMIT, DEFAULT_SESSION_CORRECTIONS_MAX_CHARS,
   formatCorrectionMemoryBlockText, formatCorrectionsBlock, formatCorrectionsBlockWithDelivered,
   type CorrectionRecord, type CorrectionScope, type CorrectionStatus, type ListActiveCorrectionsInput,
@@ -111,15 +112,33 @@ export const recordCorrection = async (
     }
 
     const place = { agentId: input.agentId ?? null, includeTeamScope: scope === 'team',
-      organizationId: input.organizationId, projectId: scope === 'project' ? input.projectId! : null, teamId: input.teamId }
-    if (input.atMost && !input.replaces) {
-      const held = await listActiveCorrections({ ...place, limit: input.atMost }, client)
-      if (held.length >= input.atMost) throw new CorrectionLimitError(held)
-    }
+      organizationId: input.organizationId, projectId: scope === 'project' ? input.projectId! : null,
+      teamId: input.teamId }
+    const checkLimit = Boolean(input.atMost || input.maxBlockChars)
+    const capacityLimit = Math.max((input.atMost ?? DEFAULT_SESSION_CORRECTIONS_LIMIT) + 1, 20)
+    const heldBefore = checkLimit
+      ? await listActiveCorrections({ ...place, limit: capacityLimit }, client)
+      : null
     const replaced = input.replaces
       ? await retireCorrection({ ...place, actorId: input.actorId, actorType: input.actorType, reason,
           thoughtId: input.replaces }, client)
       : null
+    if (heldBefore) {
+      const remaining = replaced
+        ? await listActiveCorrections({ ...place, limit: capacityLimit }, client)
+        : heldBefore
+      const candidate: CorrectionRecord = {
+        accessCount: 0, checkedCount: 0, cleanStreak: 0, createdAt: new Date().toISOString(),
+        id: '', importance: 0.9, lastCheckedAt: null, lastNotes: null,
+        privateLineageAttached: privateSources.length > 0,
+        projectId: scope === 'project' ? input.projectId! : null, reason, recurrenceCount: 0,
+        retiredAt: null, rule, scope, status: 'active', teamId: input.teamId,
+      }
+      const maxChars = input.maxBlockChars ?? DEFAULT_SESSION_CORRECTIONS_MAX_CHARS
+      const overCount = Boolean(input.atMost && remaining.length >= input.atMost)
+      const overChars = !correctionsFitInBlock([...remaining, candidate], maxChars)
+      if (overCount || overChars) throw new CorrectionLimitError(heldBefore)
+    }
 
     const metadata = {
       checkedCount: 0,

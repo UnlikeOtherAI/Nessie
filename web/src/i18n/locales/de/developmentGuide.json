@@ -236,6 +236,18 @@
       "caption": "Unter Personen wird festgelegt, wer den Computer nutzen darf; unter Agenten, welche Agenten."
     }
   },
+  "standingRules": {
+    "title": "Eine dauerhafte Regel über einen Ticketkommentar festlegen",
+    "text": [
+      "Wenn Sie einen Agenten in einem Ticketkommentar bitten, eine Regel ab sofort zu befolgen, kann er Ihren Wortlaut für das gesamte Projekt speichern. Jeder spätere Ticketlauf dieses Projekts erhält die Regel automatisch, und jede danach gestartete Programmiersitzung bekommt sie direkt in ihren Auftrag."
+    ],
+    "items": [
+      "<strong>Wer eine Regel festlegen darf:</strong> nur Personen mit Bearbeitungsrechten für das Projektboard, die einen neuen Kommentar zu diesem Ticket schreiben, solange die Arbeit des Agenten noch läuft. Bearbeitete Kommentare, Agentenkommentare, synchronisierte Kommentare externer Boards und Kommentare über API-Schlüssel werden nie gespeichert.",
+      "<strong>Was gespeichert wird:</strong> Nessie übernimmt Ihre Formulierung wörtlich in ihrer Originalsprache — den gesamten Kommentar bis 500 Zeichen oder bei längeren Kommentaren den vollständigen relevanten Absatz samt zugehöriger Zeilen. Kommentare mit Zitaten, Codeblöcken oder erkannten Geheimnissen werden abgelehnt; schreiben Sie die Regel klar in einen eigenen kurzen Kommentar.",
+      "<strong>Projektlimit und Ersetzen:</strong> Jedes Projekt hält bis zu 10 aktive Regeln innerhalb eines gemeinsamen Budgets von 5.500 Zeichen, damit jede gespeicherte Regel immer gelesen wird. Würde eine neue Regel eine der Grenzen überschreiten — oder möchten Sie eine frühere Regel ändern — listet der Agent die aktuellen Regeln auf und fragt, welche ersetzt werden soll. Ihre Angabe zieht die alte Regel zurück und speichert die neue in einem Schritt; das Wiederholen einer bereits gespeicherten Regel ändert nichts.",
+      "<strong>Bereits laufende Sitzungen:</strong> Programmiersitzungen, die vor dem Festlegen der Regel gestartet wurden, übernehmen sie nicht selbstständig. Der Agent leitet sie sofort an die Sitzung des aktuellen Tickets weiter und an die Sitzungen anderer aktiver Tickets, sobald er diese das nächste Mal prüft."
+    ]
+  },
   "unattended": {
     "title": "Agenten Tickets bearbeiten lassen, während Sie abwesend sind",
     "text": [

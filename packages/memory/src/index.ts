@@ -3,6 +3,7 @@ export {
   CORRECTIONS_BLOCK_HEADER,
   CORRECTION_RULE_MAX_CHARS,
   CorrectionLimitError,
+  correctionsFitInBlock,
   DEFAULT_SESSION_CORRECTIONS_LIMIT,
   DEFAULT_SESSION_CORRECTIONS_MAX_CHARS,
   formatCorrectionMemoryBlockText,

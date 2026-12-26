@@ -236,6 +236,18 @@
       "caption": "Personer avgör vem som får använda datorn; Agenter avgör vilka agenter."
     }
   },
+  "standingRules": {
+    "title": "Ange en stående regel från en ärendekommentar",
+    "text": [
+      "När du ber en agent i en ärendekommentar att följa en regel framöver kan den spara dina ord för hela projektet. Varje senare ärendekörning i projektet får regeln automatiskt, och varje ny kodsession som startas efteråt får den i sin uppdragsbeskrivning."
+    ],
+    "items": [
+      "<strong>Vem som får ange en regel:</strong> endast någon med behörighet att redigera projektets tavla, genom att skriva en ny kommentar på ärendet medan agentens arbete fortfarande pågår. Redigerade kommentarer, agentkommentarer, synkroniserade kommentarer från externa tavlor och kommentarer via API-nyckel sparas aldrig.",
+      "<strong>Vad som sparas:</strong> Nessie sparar din formulering ordagrant på sitt ursprungsspråk — hela kommentaren upp till 500 tecken, eller hela det berörda stycket med tillhörande rader i en längre kommentar. Kommentarer med citat, kodblock eller upptäckta hemligheter nekas; skriv regeln rent i en egen kort kommentar.",
+      "<strong>Projektgräns och ersättning:</strong> varje projekt rymmer upp till 10 aktiva regler inom en gemensam leveransbudget på 5 500 tecken så att varje sparad regel alltid läses. Om en ny regel skulle överskrida någon av gränserna — eller om du vill ändra en tidigare regel — listar agenten de nuvarande reglerna och frågar vilken som ska ersättas. När du anger den dras den gamla tillbaka och den nya sparas i ett steg; att upprepa en regel som redan sparats ändrar ingenting.",
+      "<strong>Sessioner som redan körs:</strong> kodsessioner som startade innan regeln sattes tar inte in den automatiskt. Agenten vidarebefordrar den direkt till det aktuella ärendets session och till andra aktiva ärendens sessioner vid nästa kontroll."
+    ]
+  },
   "unattended": {
     "title": "Låt agenter arbeta med ärenden när du är borta",
     "text": [

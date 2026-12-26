@@ -1,6 +1,7 @@
 import { isSelectedTeam, projectOwningTeamId } from '@nessie/db'
 import {
-  CORRECTION_RULE_MAX_CHARS, CorrectionLimitError, DEFAULT_SESSION_CORRECTIONS_LIMIT, recordCorrection,
+  CORRECTION_RULE_MAX_CHARS, CorrectionLimitError, DEFAULT_SESSION_CORRECTIONS_LIMIT,
+  DEFAULT_SESSION_CORRECTIONS_MAX_CHARS, recordCorrection,
 } from '@nessie/memory'
 import { MEMORY_SAVE_TOOL_ID } from '@nessie/runtime'
 import { redactDetectedSecrets, TICKET_WORK_LIVE_STATUSES } from '@nessie/schemas'
@@ -91,12 +92,16 @@ export const saveTicketRule = async (
 
   const { correction, isDuplicate, replaced } = await recordCorrection({ actorId: context.agentId, actorType: 'agent',
     agentId: context.agentId, atMost: DEFAULT_SESSION_CORRECTIONS_LIMIT, channelId: context.channel.id,
-    organizationId: context.channel.organizationId, privateSources: [], projectId,
-    reason: 'A person who can edit the board asked for it on a ticket.', replaces: input.replaces, rule, scope: 'project',
-    teamId, threadId: context.run.threadId, userId: authorUserId }, pool).catch((error: unknown) => {
+    maxBlockChars: DEFAULT_SESSION_CORRECTIONS_MAX_CHARS, organizationId: context.channel.organizationId,
+    privateSources: [], projectId, reason: 'A person who can edit the board asked for it on a ticket.',
+    replaces: input.replaces, rule, scope: 'project', teamId, threadId: context.run.threadId,
+    userId: authorUserId }, pool).catch((error: unknown) => {
     if (!(error instanceof CorrectionLimitError)) throw error
-    throw new Error(`This project already has ${error.held.length} rules, and more would not all be read. Ask on the `
-      + 'ticket which one this replaces, then pass its id as replaces:\n'
+    const guidance = input.replaces
+      ? 'even replacing that one leaves too much text for every rule to be read. Ask on the ticket to replace a '
+        + 'longer rule, shorten this rule, or retire older rules first:'
+      : 'more would not all be read. Ask on the ticket which one this replaces, then pass its id as replaces:'
+    throw new Error(`This project already has ${error.held.length} rules, and ${guidance}\n`
       + error.held.map((held) => `- ${held.id}: ${held.rule}`).join('\n'))
   })
   return `${isDuplicate ? 'Already a rule' : 'Saved as a rule'} of this project (memory ${correction.id}): "${rule}" `

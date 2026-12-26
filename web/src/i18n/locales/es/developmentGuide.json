@@ -236,6 +236,18 @@
       "caption": "Personas decide quién puede usar el ordenador; Agentes decide qué agentes."
     }
   },
+  "standingRules": {
+    "title": "Establecer una regla permanente desde un comentario de ticket",
+    "text": [
+      "Cuando pides a un agente en un comentario de ticket que siga una regla de ahora en adelante, puede guardar tus palabras para todo el proyecto. Cada ejecución posterior de tickets en ese proyecto recibe la regla automáticamente, y cada nueva sesión de programación que empiece después la incluye en su encargo."
+    ],
+    "items": [
+      "<strong>Quién puede establecer una regla:</strong> solo alguien con permiso para editar el tablero del proyecto, publicando un comentario nuevo en ese ticket mientras el trabajo del agente sigue activo. Los comentarios editados, los comentarios de agentes, los sincronizados desde tableros externos y los enviados con clave de API nunca se guardan.",
+      "<strong>Qué se guarda:</strong> Nessie guarda tu redacción exacta en su idioma original: todo el comentario hasta 500 caracteres, o el párrafo completo pertinente y sus líneas enlazadas si el comentario es más largo. Los comentarios con citas, bloques de código o secretos detectados se rechazan; escribe la regla de forma limpia en un comentario corto propio.",
+      "<strong>Límite del proyecto y sustitución:</strong> cada proyecto mantiene hasta 10 reglas activas dentro de un presupuesto compartido de entrega de 5.500 caracteres para que todas las reglas guardadas se lean siempre. Si una regla nueva supera cualquiera de los dos límites — o si quieres cambiar una regla anterior — el agente lista las reglas actuales y pregunta cuál reemplazar. Al indicarla, retira la antigua y guarda la nueva en un solo paso; repetir una regla ya guardada no cambia nada.",
+      "<strong>Sesiones ya en marcha:</strong> las sesiones de programación iniciadas antes de fijar la regla no la recogen por sí solas. El agente la reenvía de inmediato a la sesión del ticket actual, y a las sesiones de otros tickets activos la próxima vez que los revise."
+    ]
+  },
   "unattended": {
     "title": "Deja que los agentes trabajen en tickets mientras no estás",
     "text": [

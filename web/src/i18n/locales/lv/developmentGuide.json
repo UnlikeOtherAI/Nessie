@@ -236,6 +236,18 @@
       "caption": "Cilvēki izlemj, kas var izmantot datoru; Aģenti izlemj, kuri aģenti."
     }
   },
+  "standingRules": {
+    "title": "Pastāvīga noteikuma iestatīšana no uzdevuma komentāra",
+    "text": [
+      "Kad uzdevuma komentārā lūdzat aģentam turpmāk ievērot kādu noteikumu, tas var saglabāt jūsu formulējumu visam projektam. Katra nākamā šī projekta uzdevuma izpilde automātiski saņem šo noteikumu, un katra pēc tam sāktā programmēšanas sesija to saņem savā darba uzdevumā."
+    ],
+    "items": [
+      "<strong>Kurš drīkst iestatīt noteikumu:</strong> tikai persona ar tiesībām rediģēt projekta dēli, pievienojot jaunu komentāru attiecīgajā uzdevumā, kamēr aģenta darbs vēl turpinās. Rediģēti komentāri, aģentu komentāri, no ārējiem dēļiem sinhronizēti komentāri un komentāri ar API atslēgu nekad netiek saglabāti.",
+      "<strong>Kas tiek saglabāts:</strong> Nessie saglabā jūsu formulējumu burtiski oriģinālvalodā — visu komentāru līdz 500 rakstzīmēm vai visu attiecīgo rindkopu ar saistītajām rindām no garāka komentāra. Komentāri ar citātiem, koda blokiem vai atklātiem noslēpumiem tiek noraidīti; uzrakstiet noteikumu skaidri atsevišķā īsā komentārā.",
+      "<strong>Projekta limits un aizstāšana:</strong> katrs projekts glabā līdz 10 aktīviem noteikumiem kopējā 5 500 rakstzīmju piegādes budžetā, lai katrs saglabātais noteikums vienmēr tiktu izlasīts. Ja jauns noteikums pārsniegtu kādu no limitiem — vai vēlaties mainīt iepriekšējo noteikumu — aģents uzskaita pašreizējos noteikumus un jautā, kuru aizstāt. To nosaucot, vecais noteikums tiek noņemts un jaunais saglabāts vienā solī; jau saglabāta noteikuma atkārtošana neko nemaina.",
+      "<strong>Jau notiekošās sesijas:</strong> programmēšanas sesijas, kas sāktas pirms noteikuma iestatīšanas, to pašas neuztver. Aģents to uzreiz pārsūta pašreizējā uzdevuma sesijai un citu aktīvo uzdevumu sesijām nākamajā pārbaudē."
+    ]
+  },
   "unattended": {
     "title": "Ļaujiet aģentiem strādāt ar ticket, kamēr neesat klāt",
     "text": [

@@ -236,6 +236,18 @@
       "caption": "Osebe odločajo, kdo sme uporabljati računalnik; Agenti odločajo, kateri agenti."
     }
   },
+  "standingRules": {
+    "title": "Določitev stalnega pravila iz komentarja na nalogi",
+    "text": [
+      "Ko agenta v komentarju na nalogi prosite, naj odslej upošteva določeno pravilo, lahko vaše besede shrani za celoten projekt. Vsak naslednji zagon naloge v tem projektu samodejno prejme pravilo, vsaka nova programerska seja po tem pa ga dobi v svojem opisu naloge."
+    ],
+    "items": [
+      "<strong>Kdo lahko določi pravilo:</strong> samo oseba z dovoljenjem za urejanje table projekta, ki objavi nov komentar na tej nalogi, medtem ko delo agenta še teče. Urejeni komentarji, komentarji agentov, sinhronizirani komentarji z zunanjih tabel in komentarji prek ključa API se nikoli ne shranijo.",
+      "<strong>Kaj se ohrani:</strong> Nessie dobesedno shrani vaše besedilo v izvirnem jeziku — celoten komentar do 500 znakov ali celoten ustrezen odstavek s povezanimi vrsticami iz daljšega komentarja. Komentarji s citati, bloki kode ali zaznanimi skrivnostmi so zavrnjeni; pravilo jasno zapišite v ločen kratek komentar.",
+      "<strong>Omejitev projekta in zamenjava:</strong> vsak projekt hrani do 10 aktivnih pravil znotraj skupnega proračuna 5.500 znakov, da se vedno prebere vsako shranjeno pravilo. Če bi novo pravilo preseglo katero koli omejitev — ali želite spremeniti prejšnje pravilo — agent našteje trenutna pravila in vpraša, katero naj zamenja. Če ga poimenujete, se staro pravilo umakne in novo shrani v enem koraku; ponovitev že shranjenega pravila ne spremeni ničesar.",
+      "<strong>Že tekoče seje:</strong> programerske seje, ki so se začele pred določitvijo pravila, ga ne prevzamejo same. Agent ga takoj posreduje seji trenutne naloge, sejam drugih aktivnih nalog pa ob naslednjem pregledu."
+    ]
+  },
   "unattended": {
     "title": "Naj agenti delajo naloge, medtem ko vas ni",
     "text": [

@@ -236,6 +236,18 @@
       "caption": "Persuni jiddeċiedi min jista’ juża l-kompjuter; Aġenti jiddeċiedi liema aġenti."
     }
   },
+  "standingRules": {
+    "title": "Issettja regola permanenti minn kumment ta’ biljett",
+    "text": [
+      "Meta titlob aġent f’kumment ta’ biljett biex isegwi regola minn issa ’l quddiem, jista’ jsalva kliemek għall-proġett kollu. Kull eżekuzzjoni ta’ biljett wara dan fuq dak il-proġett tirċievi r-regola awtomatikament, u kull sessjoni ġdida ta’ kodifikazzjoni li tibda wara ġġibha fl-istruzzjonijiet tagħha."
+    ],
+    "items": [
+      "<strong>Min jista’ jissettja regola:</strong> biss xi ħadd bil-permess li jeditja l-bord tal-proġett, meta jippubblika kumment ġdid fuq dak il-biljett waqt li x-xogħol tal-aġent għadu għaddej. Kummenti editjati, kummenti tal-aġenti, kummenti sinkronizzati minn bordijiet esterni u kummenti b’ċavetta API qatt ma jiġu salvati.",
+      "<strong>X’jinżamm:</strong> Nessie jsalva kliemek kelma b’kelma fil-lingwa oriġinali — il-kumment kollu sa 500 karattru, jew il-paragrafu rilevanti sħiħ u l-linji konnessi miegħu minn kumment itwal. Kummenti bi kwotazzjonijiet, blokki ta’ kodiċi jew sigrieti misjuba jiġu rifjutati; ikteb ir-regola b’mod ċar f’kumment qasir għalih.",
+      "<strong>Limitu tal-proġett u sostituzzjoni:</strong> kull proġett iżomm sa 10 regoli attivi fi ħdan baġit kondiviż ta’ kunsinna ta’ 5,500 karattru sabiex kull regola salvata tinqara dejjem. Jekk regola ġdida taqbeż xi wieħed mil-limiti — jew jekk trid tibdel regola preċedenti — l-aġent jelenka r-regoli attwali u jistaqsi liema waħda tissostitwixxi. Li ssemmiha tirtira r-regola l-qadima u ssalva l-ġdida f’pass wieħed; li tirrepeti regola li diġà tinżamm ma tbiddel xejn.",
+      "<strong>Sessjonijiet li diġà għaddejjin:</strong> sessjonijiet ta’ kodifikazzjoni li bdew qabel ma ssettjajt ir-regola ma jaqbduhiex waħedhom. L-aġent jibgħatha minnufih lis-sessjoni tal-biljett attwali, u lis-sessjonijiet tal-biljetti attivi l-oħra meta jiċċekkjahom id-darba li jmiss."
+    ]
+  },
   "unattended": {
     "title": "Ħalli l-aġenti jaħdmu t-tickets waqt li tkun barra",
     "text": [

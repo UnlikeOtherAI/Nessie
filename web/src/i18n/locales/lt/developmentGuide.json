@@ -236,6 +236,18 @@
       "caption": "Žmonės nusprendžia, kas gali naudoti kompiuterį; Agentai nusprendžia, kurie agentai."
     }
   },
+  "standingRules": {
+    "title": "Nuolatinės taisyklės nustatymas iš užduoties komentaro",
+    "text": [
+      "Kai užduoties komentare paprašote agento nuo šiol laikytis tam tikros taisyklės, jis gali išsaugoti jūsų žodžius visam projektui. Kiekvienas vėlesnis šio projekto užduoties vykdymas automatiškai gauna taisyklę, o kiekviena po to pradėta programavimo sesija gauna ją savo užduoties aprašyme."
+    ],
+    "items": [
+      "<strong>Kas gali nustatyti taisyklę:</strong> tik asmuo, turintis teisę redaguoti projekto lentą ir parašantis naują komentarą toje užduotyje, kol agento darbas dar vyksta. Redaguoti komentarai, agentų komentarai, iš išorinių lentų sinchronizuoti komentarai ir API raktu paskelbti komentarai niekada neišsaugomi.",
+      "<strong>Kas išsaugoma:</strong> „Nessie“ išsaugo jūsų formuluotę pažodžiui originalo kalba — visą komentarą iki 500 simbolių arba visą atitinkamą pastraipą su susijusiomis eilutėmis iš ilgesnio komentaro. Komentarai su citatomis, kodo blokais ar aptiktomis paslaptimis atmetami; parašykite taisyklę aiškiai atskirame trumpame komentare.",
+      "<strong>Projekto riba ir pakeitimas:</strong> kiekvienas projektas laiko iki 10 aktyvių taisyklių bendrame 5 500 simbolių perdavimo biudžete, kad kiekviena išsaugota taisyklė visada būtų perskaityta. Jei nauja taisyklė viršytų kurią nors ribą — arba norite pakeisti ankstesnę taisyklę — agentas išvardija esamas taisykles ir paklausia, kurią pakeisti. Ją nurodžius, sena taisyklė panaikinama, o nauja išsaugoma vienu veiksmu; jau išsaugotos taisyklės pakartojimas nieko nekeičia.",
+      "<strong>Jau veikiančios sesijos:</strong> prieš nustatant taisyklę pradėtos programavimo sesijos jos pačios neperima. Agentas ją iš karto perduoda dabartinės užduoties sesijai, o kitų aktyvių užduočių sesijoms — kito patikrinimo metu."
+    ]
+  },
   "unattended": {
     "title": "Leiskite agentams dirbti užduotis, kol jūsų nėra",
     "text": [

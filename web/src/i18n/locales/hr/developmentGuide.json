@@ -236,6 +236,18 @@
       "caption": "People određuje tko smije koristiti računalo; Agents određuje koji agenti."
     }
   },
+  "standingRules": {
+    "title": "Postavite trajno pravilo iz komentara na zadatku",
+    "text": [
+      "Kada u komentaru na zadatku zatražite od agenta da se od sada pridržava nekog pravila, on može spremiti vaše riječi za cijeli projekt. Svako kasnije pokretanje zadatka u tom projektu automatski prima pravilo, a svaka nova sesija programiranja pokrenuta nakon toga dobiva ga u svom sažetku."
+    ],
+    "items": [
+      "<strong>Tko smije postaviti pravilo:</strong> samo osoba s dopuštenjem za uređivanje ploče projekta, objavom novog komentara na tom zadatku dok rad agenta još traje. Uređeni komentari, komentari agenata, sinkronizirani komentari s vanjskih ploča i komentari putem API ključa nikad se ne spremaju.",
+      "<strong>Što se čuva:</strong> Nessie sprema vaš tekst doslovno na izvornom jeziku — cijeli komentar do 500 znakova ili cijeli relevantni odlomak s povezanim recima iz duljeg komentara. Komentari s citatima, blokovima koda ili otkrivenim tajnama odbijaju se; napišite pravilo jasno u zasebnom kratkom komentaru.",
+      "<strong>Ograničenje projekta i zamjena:</strong> svaki projekt čuva do 10 aktivnih pravila unutar zajedničkog proračuna isporuke od 5.500 znakova kako bi svako spremljeno pravilo uvijek bilo pročitano. Ako bi novo pravilo premašilo bilo koje ograničenje — ili želite promijeniti ranije pravilo — agent navodi trenutna pravila i pita koje treba zamijeniti. Njegovim navođenjem staro se pravilo povlači, a novo sprema u jednom koraku; ponavljanje već spremljenog pravila ne mijenja ništa.",
+      "<strong>Sesije koje već rade:</strong> sesije programiranja pokrenute prije postavljanja pravila ne preuzimaju ga same. Agent ga odmah prosljeđuje sesiji trenutnog zadatka, a sesijama drugih aktivnih zadataka pri sljedećoj provjeri."
+    ]
+  },
   "unattended": {
     "title": "Neka agenti rade na tiketima dok vas nema",
     "text": [

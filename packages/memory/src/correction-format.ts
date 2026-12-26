@@ -40,6 +40,8 @@ export type RecordCorrectionInput = {
   /** How many the project or team may hold; at that many a rule has to replace one. */
   atMost?: number
   channelId?: string | null
+  /** Maximum formatted corrections-block size allowed after admitting this rule. */
+  maxBlockChars?: number
   organizationId: string
   privateSources?: readonly PrivateConversationSource[]
   privateToAgentId?: string | null
@@ -190,6 +192,27 @@ export const formatCorrectionMemoryBlockText = (
   return `${prefix}${clipped}${suffix}`
 }
 
+const formatCorrectionLine = (item: CorrectionRecord): string =>
+  `- ${formatCorrectionTag(item)}${item.rule.trim().replace(/\s+/g, ' ')}`
+
+/**
+ * Whether every correction in `corrections` fits verbatim inside the bounded
+ * prompt block of size `maxChars` without truncation or omission.
+ */
+export const correctionsFitInBlock = (
+  corrections: readonly CorrectionRecord[],
+  maxChars = DEFAULT_SESSION_CORRECTIONS_MAX_CHARS,
+): boolean => {
+  let total = CORRECTIONS_BLOCK_HEADER.length
+  if (maxChars < total + 48) return false
+  for (const item of corrections) {
+    const line = formatCorrectionLine(item)
+    if (total + line.length + 1 > maxChars) return false
+    total += line.length + 1
+  }
+  return true
+}
+
 /**
  * Format retrieved corrections into a compact, bounded prompt block framed as
  * team-authored data, returning the exact subset of corrections that fit inside
@@ -206,7 +229,7 @@ export const formatCorrectionsBlockWithDelivered = (
   if (maxChars < total + 48) return { block: null, delivered: [] }
 
   for (const item of corrections) {
-    const line = `- ${formatCorrectionTag(item)}${item.rule.trim().replace(/\s+/g, ' ')}`
+    const line = formatCorrectionLine(item)
     if (total + line.length + 1 > maxChars) {
       if (lines.length === 1) {
         const room = Math.max(40, maxChars - total - 4)

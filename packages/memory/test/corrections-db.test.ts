@@ -322,6 +322,71 @@ runDatabaseTest('corrections enforce two-team isolation, disclosure lineage, eli
       projectId: ids.projectA, teamId: ids.teamA }, pool)).map(({ rule }) => rule)
     assert.equal(rules.length, 3)
     assert.ok(rules.includes('Rule five.') && !rules.includes('Rule six.') && !rules.some((rule) => /four/i.test(rule)))
+
+    // Delivery-budget admission: existing long MCP rules can fill the 5,500-char block before count reaches 10.
+    const budgetProjectId = randomUUID()
+    await pool.query(
+      `INSERT INTO projects (id, name, organization_id, team_id, created_at, updated_at)
+       VALUES ($1, 'Budget Project', $2, $3, now(), now())`,
+      [budgetProjectId, ids.org, ids.teamA],
+    )
+    const longRuleIds: string[] = []
+    for (let i = 0; i < 8; i += 1) {
+      const saved = await recordCorrection({
+        actorId: ids.agent, actorType: 'agent', agentId: ids.agent, organizationId: ids.org,
+        projectId: budgetProjectId, rule: `Long regressed rule #${i + 1}: ${'x'.repeat(575)}`,
+        scope: 'project', teamId: ids.teamA,
+      }, pool)
+      await recordCorrectionVerification({
+        actorId: ids.agent, actorType: 'agent', agentId: ids.agent, organizationId: ids.org,
+        projectId: budgetProjectId, teamId: ids.teamA, thoughtId: saved.correction.id, verdict: 'recurred',
+      }, pool)
+      longRuleIds.push(saved.correction.id)
+    }
+    const shortRule = await recordCorrection({
+      actorId: ids.agent, actorType: 'agent', agentId: ids.agent, organizationId: ids.org,
+      projectId: budgetProjectId, rule: 'Keep commits focused.', scope: 'project', teamId: ids.teamA,
+    }, pool)
+    const incomingRule = `New ticket rule: ${'y'.repeat(470)}`
+    await assert.rejects(
+      () => recordCorrection({
+        actorId: ids.agent, actorType: 'agent', agentId: ids.agent,
+        atMost: DEFAULT_SESSION_CORRECTIONS_LIMIT, maxBlockChars: DEFAULT_SESSION_CORRECTIONS_MAX_CHARS,
+        organizationId: ids.org, projectId: budgetProjectId, rule: incomingRule,
+        scope: 'project', teamId: ids.teamA,
+      }, pool),
+      (err: unknown) => err instanceof CorrectionLimitError && err.held.length === 9,
+    )
+    // Replacing the short rule still overflows 5,500 chars -> refused and rolls back retirement of shortRule.
+    await assert.rejects(
+      () => recordCorrection({
+        actorId: ids.agent, actorType: 'agent', agentId: ids.agent,
+        atMost: DEFAULT_SESSION_CORRECTIONS_LIMIT, maxBlockChars: DEFAULT_SESSION_CORRECTIONS_MAX_CHARS,
+        organizationId: ids.org, projectId: budgetProjectId, replaces: shortRule.correction.id,
+        rule: incomingRule, scope: 'project', teamId: ids.teamA,
+      }, pool),
+      (err: unknown) => err instanceof CorrectionLimitError && err.held.length === 9,
+    )
+    const afterFailedSwap = await listActiveCorrections({
+      agentId: ids.agent, includeTeamScope: false, organizationId: ids.org,
+      projectId: budgetProjectId, teamId: ids.teamA,
+    }, pool)
+    assert.ok(afterFailedSwap.some((item) => item.id === shortRule.correction.id))
+    // Replacing one of the 600-char rules frees enough room so all 9 rules fit verbatim in the delivered block.
+    const admitted = await recordCorrection({
+      actorId: ids.agent, actorType: 'agent', agentId: ids.agent,
+      atMost: DEFAULT_SESSION_CORRECTIONS_LIMIT, maxBlockChars: DEFAULT_SESSION_CORRECTIONS_MAX_CHARS,
+      organizationId: ids.org, projectId: budgetProjectId, replaces: longRuleIds[0],
+      rule: incomingRule, scope: 'project', teamId: ids.teamA,
+    }, pool)
+    assert.equal(admitted.replaced?.id, longRuleIds[0])
+    const deliveredSet = await listActiveCorrections({
+      agentId: ids.agent, includeTeamScope: false, organizationId: ids.org,
+      projectId: budgetProjectId, teamId: ids.teamA,
+    }, pool)
+    const { delivered } = formatCorrectionsBlockWithDelivered(deliveredSet, DEFAULT_SESSION_CORRECTIONS_MAX_CHARS)
+    assert.equal(delivered.length, 9)
+    assert.ok(delivered.some((item) => item.id === admitted.correction.id))
   } finally {
     await pool.query('DELETE FROM organizations WHERE id = $1::uuid', [ids.org])
     await pool.query('DELETE FROM users WHERE id = $1::uuid', [ids.user])
