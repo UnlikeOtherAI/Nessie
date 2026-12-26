@@ -42,13 +42,20 @@ after the other (`Tests/`):
 - `FamilyHomeTests`: Home, the way round every section, asking Nessie, the
   chats, a helper's chat, a new chat, Helpers.
 - `FamilyThingsTests`: lists and a new list, the calendar, one person's week,
-  a day asked for by address, notes, a new note and one that only reads, the
+  a day asked for by address, notes, a new note and one with a table, the
   Safe open and closed.
 - `FamilyParentsTests`: Parents, a child's rules and hours, People, Plan, Me,
   another family, the language.
 - `FamilyChildTests`: Home, a helper's chat, a list and the week as a child, a
   young child's Home and day, the other grown-up, the parents' addresses
-  asked for by a child and by the other grown-up, the dark appearance.
+  asked for by a child and by the other grown-up.
+- `FamilyDarkTests`: the main screens in the dark. The runner turns the
+  simulator's appearance over for them, because a test's own switch changes
+  nothing on the iOS 27 simulators.
+
+Before the walk the runner leaves files where the web page of an earlier build
+kept its data, and beside them one of the agents' browser. After it the page's
+files have to be gone and the browser's still there.
 
 A step that changes something waits until the example server holds it. Every
 step leaves a picture in `.artifacts/shots` (`phone-` and `pad-`), a failed
