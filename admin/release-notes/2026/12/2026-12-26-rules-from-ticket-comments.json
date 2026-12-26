@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "A rule you give an agent on one ticket now holds on the next",
+  "changes": [
+    "When you ask for something from now on in a ticket comment, the agent can keep it as a rule of the project, in your own words. It is told the rule on every later ticket, and every new coding session gets it in its brief. Before, Nessie refused to save it once the agent had read a coding session, so the next ticket started without it.",
+    "Only an unedited comment by someone who can edit the board can set a rule. A project keeps up to ten, and a newer comment can replace an older rule."
+  ]
+}

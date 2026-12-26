@@ -1,6 +1,7 @@
 import type { Prisma, PrismaClient, UserAlertKind } from '@prisma/client'
 import { readTeamSectionPolicy } from '@nessie/db'
-import { allowedTeamSections, type ConfigurableTeamSection } from '@nessie/schemas'
+import { allowedTeamSections, type AuthorizedActionContext, type ConfigurableTeamSection } from '@nessie/schemas'
+import { requestAdmissionFactsOf } from './request-admission-cache.js'
 
 const sectionAlertKinds: Partial<Record<ConfigurableTeamSection, UserAlertKind[]>> = {
   projects: ['task_set_health', 'task_assigned', 'task_due', 'board_ticket_changed', 'board_source_health'],
@@ -11,12 +12,17 @@ const sectionAlertKinds: Partial<Record<ConfigurableTeamSection, UserAlertKind[]
 }
 
 export async function sectionAlertFilter(
-  db: Pick<PrismaClient, 'teamSectionRule' | 'guestSetup'>, reader: { teamId: string; userId: string },
+  db: Pick<PrismaClient, 'teamSectionRule' | 'guestSetup'>,
+  reader: { teamId: string; userId: string; sourceActor?: AuthorizedActionContext },
   presentKinds?: readonly UserAlertKind[],
 ): Promise<Prisma.UserAlertWhereInput> {
   const sections = Object.entries(sectionAlertKinds)
   if (presentKinds && !sections.some(([, kinds]) => kinds.some(kind => presentKinds.includes(kind)))) return {}
-  const allowed = allowedTeamSections(await readTeamSectionPolicy(db, reader.teamId, reader.userId))
+  const admitted = requestAdmissionFactsOf(reader.sourceActor)
+  const policy = admitted && admitted.teamId === reader.teamId && admitted.userId === reader.userId
+    ? admitted.teamSectionPolicy
+    : await readTeamSectionPolicy(db, reader.teamId, reader.userId)
+  const allowed = allowedTeamSections(policy)
   const excluded = sections.flatMap(([section, kinds]) =>
     allowed.includes(section as ConfigurableTeamSection) ? [] : kinds)
   return excluded.length ? { kind: { notIn: excluded } } : {}

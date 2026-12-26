@@ -92,16 +92,19 @@ export const registerCreateThreadMessageRoute = (
     }
 
     const { threadId } = routeParams(request.params, 'threadId')
-    const thread = await findThreadForUser(
-      prisma,
-      threadId,
-      actorContext.actor.actorId,
-      actorContext.tenant.organizationId,
-      selectedTeamIdOf(actorContext.tenant),
-      actorContext.actionContext.uoaIdentity,
-      actorContext.actionContext.uoaTeamRoles,
-      actorContext,
-    )
+    const [thread, workThread] = await Promise.all([
+      findThreadForUser(
+        prisma,
+        threadId,
+        actorContext.actor.actorId,
+        actorContext.tenant.organizationId,
+        selectedTeamIdOf(actorContext.tenant),
+        actorContext.actionContext.uoaIdentity,
+        actorContext.actionContext.uoaTeamRoles,
+        actorContext,
+      ),
+      findTicketWorkThread(prisma, threadId),
+    ])
     if (!thread) {
       sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')
       return reply
@@ -135,7 +138,6 @@ export const registerCreateThreadMessageRoute = (
     // A ticket's work thread: only people who can edit its board write there,
     // asked live on every post, because what they write steers the agent's
     // work (docs/standards/ticket-work.md → "The work thread").
-    const workThread = await findTicketWorkThread(prisma, thread.id)
     if (body.explicitGoalIntent && (actorContext.actor.actorType !== 'user'
       || thread.agentId === null || body.rootMessageId || workThread
       || !body.content?.trim() || body.alsoSendToChannel || body.requiresConfirmation)) {
@@ -363,20 +365,23 @@ export const registerCreateThreadMessageRoute = (
     // Announce the committed message and capture memory through the same
     // post-commit service as voice and conversation opening. Its agent wake
     // and attachment links already committed with the message.
-    await deliverCreatedMessage(
-      { buildChannelRealtimeScopes, messageMemoryCaptureConfig, prisma, realtimeHub },
-      { actorContext, log: request.log, result, thread,
-        ticketWorkThread: ticketWorkSteer },
-    )
+    const [, projectedMessages] = await Promise.all([
+      deliverCreatedMessage(
+        { buildChannelRealtimeScopes, messageMemoryCaptureConfig, prisma, realtimeHub },
+        { actorContext, log: request.log, result, thread,
+          ticketWorkThread: ticketWorkSteer },
+      ),
+      projectMessageAuthors(prisma, [mapMessageRecord(result.message, result.linkedAttachmentCount)], {
+        organizationId: actorContext.tenant.organizationId,
+        teamId: selectedTeamIdOf(actorContext.tenant),
+        uoaIdentity: actorContext.actionContext.uoaIdentity,
+        sourceActor: actorContext,
+      }, deps.personDisplays),
+    ])
 
     return reply.code(201).send(
       createApiResponse({
-        message: ThreadMessageRecordSchema.parse(
-          (await projectMessageAuthors(prisma, [mapMessageRecord(result.message, result.linkedAttachmentCount)], {
-            organizationId:actorContext.tenant.organizationId,teamId:selectedTeamIdOf(actorContext.tenant),
-            uoaIdentity:actorContext.actionContext.uoaIdentity,
-          },deps.personDisplays))[0],
-        ),
+        message: ThreadMessageRecordSchema.parse(projectedMessages[0]),
         pendingAgentInvites: result.pendingAgentInvites,
         // Present only when this message named its conversation (the first
         // top-level message in a still-unnamed agent thread). Additive: every

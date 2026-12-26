@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
 import type { LivePersonDisplayResolver } from '@nessie/team-admin'
-import { organizationPersonNames } from '../src/services/organization-person-names.js'
+import { organizationPersonNames, preloadPersonNames } from '../src/services/organization-person-names.js'
 
 const identity = { organizationId: 'org', subject: 'viewer', teamId: 'team', tokenVersion: 1 }
 const prisma = {} as PrismaClient
@@ -27,4 +27,20 @@ test('a missing reader or authority outage never substitutes copied person field
     throw new Error('provider offline')
   } }
   await assert.rejects(organizationPersonNames(prisma, input, displays)(['owner']), /provider offline/)
+})
+
+test('names read ahead of a board still leave room for the owner of a private agent on it', async () => {
+  const asked: string[][] = []
+  const read = async (userIds: readonly string[]) => {
+    asked.push([...userIds])
+    return new Map(userIds.map((id) => [id, id === 'former' ? null : `Name of ${id}`]))
+  }
+  const names = await preloadPersonNames(read, ['assignee', 'former', 'assignee'])
+  assert.deepEqual(asked, [['assignee', 'former']])
+
+  assert.equal((await names(['assignee', 'former'])).get('former'), null)
+  assert.equal(asked.length, 1, 'somebody already read is not read again, found or not')
+
+  assert.equal((await names(['agent-owner', 'assignee'])).get('agent-owner'), 'Name of agent-owner')
+  assert.deepEqual(asked[1], ['agent-owner'])
 })

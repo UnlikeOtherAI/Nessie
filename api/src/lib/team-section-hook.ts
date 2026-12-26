@@ -6,6 +6,7 @@ import { isPersonsOwnSession } from './person-session.js'
 import { apiResourceTemplate } from './api-resource.js'
 import { sendApiError } from './api.js'
 import { guestMayUseRoute, isGuestActor } from './guest-api-access.js'
+import { requestAdmissionFactsOf } from '../services/request-admission-cache.js'
 
 // Classify the registered template after routing, including parameterised detail and mutation routes.
 const resources: Record<ConfigurableTeamSection, readonly string[]> = {
@@ -61,18 +62,27 @@ export function registerTeamSectionHook(app: FastifyInstance, prisma: PrismaClie
     if (!section) {
       return isGuestActor(actor) && !guestMayUseRoute(template, request.method) ? denySection(reply) : undefined
     }
+    const admittedFacts = requestAdmissionFactsOf(actor)
     const clientFinance = template.startsWith('/api/v1/finance/clients')
     if (clientFinance) {
       const teamId = actor.tenant.teamId ?? actor.actionContext.teamId
       const userId = actor.actor.actorType === 'user' ? actor.actor.actorId : actor.actionContext.effectiveUserId
       if (userId) {
         if (!teamId) return denySection(reply)
-        const allowed = allowedTeamSections(await readTeamSectionPolicy(prisma, teamId, userId, isGuestActor(actor)))
+        const policy = admittedFacts?.teamId === teamId && admittedFacts.userId === userId
+          ? admittedFacts.teamSectionPolicy
+          : await readTeamSectionPolicy(prisma, teamId, userId, isGuestActor(actor))
+        const allowed = allowedTeamSections(policy)
         if (!allowed.includes(section) || !allowed.includes('comms')) return denySection(reply)
       }
       return
     }
-    if (await canUseTeamSection(prisma, actor, section)) return
+    const sectionAllowed = admittedFacts
+      && admittedFacts.teamId === (actor.tenant.teamId ?? actor.actionContext.teamId)
+      && admittedFacts.userId === (actor.actor.actorType === 'user' ? actor.actor.actorId : actor.actionContext.effectiveUserId)
+      ? allowedTeamSections(admittedFacts.teamSectionPolicy).includes(section)
+      : await canUseTeamSection(prisma, actor, section)
+    if (sectionAllowed) return
     if (section === 'admin' && request.method === 'GET' && request.routeOptions.config.directRoomTriggerRead
       && !isAdminActor(actor) && isPersonsOwnSession(request, actor)) {
       request.directRoomTriggersOnly = true

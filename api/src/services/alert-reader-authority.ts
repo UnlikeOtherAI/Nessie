@@ -3,6 +3,7 @@ import { consumeActorHumanAuthority } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { UserAlertReaderAuthority } from '@nessie/db'
 import { UoaSessionAdmissionError } from './uoa-session-admission.js'
+import { requestAdmissionFactsOf } from './request-admission-cache.js'
 
 export type AlertReaderInput = {
   organizationId: string
@@ -84,11 +85,23 @@ export const consumeAlertReaderAuthority = async (
 export const admitAlertReader = async (
   prisma: PrismaClient, actor: AuthorizedActionContext, input: AlertReaderInput,
 ): Promise<AlertReader> => {
-  const organization = await prisma.organization.findUnique({ where: { id: input.organizationId },
-    select: { externalOrgId: true } })
-  if (!organization) throw new UoaSessionAdmissionError('refused')
   refuseUnlessReaderScope(actor, input)
-  const decision = await consumeActorHumanAuthority(prisma, actor)
+  const admitted = requestAdmissionFactsOf(actor)
+  const knownOrg = admitted && admitted.organizationId === input.organizationId
+    ? { externalOrgId: admitted.externalOrgId }
+    : undefined
+  const mayBeLocalUser = actor.actor.actorType === 'user' && (knownOrg ? !knownOrg.externalOrgId : !actor.actionContext.uoaIdentity)
+  const [organization, decision, localTeams] = await Promise.all([
+    knownOrg !== undefined
+      ? Promise.resolve(knownOrg)
+      : prisma.organization.findUnique({ where: { id: input.organizationId }, select: { externalOrgId: true } }),
+    consumeActorHumanAuthority(prisma, actor),
+    mayBeLocalUser
+      ? prisma.teamMember.findMany({ where: { userId: input.userId, teamId: input.teamId,
+          team: { project: { organizationId: input.organizationId } } }, select: { teamId: true } })
+      : Promise.resolve(null),
+  ])
+  if (!organization) throw new UoaSessionAdmissionError('refused')
   if (decision.status === 'unavailable' && organization.externalOrgId) throw new AlertReaderMembershipUnavailableError()
   const currentAuthority = authorityFrom(decision, input, organization.externalOrgId)
   if (currentAuthority) {
@@ -98,7 +111,7 @@ export const admitAlertReader = async (
   }
   // An unbound local reader sees the selected team's announcements while a member of it.
   if (actor.actor.actorType !== 'user') return { currentTeamIds: [] }
-  const teams = await prisma.teamMember.findMany({ where: { userId: input.userId, teamId: input.teamId,
+  const teams = localTeams ?? await prisma.teamMember.findMany({ where: { userId: input.userId, teamId: input.teamId,
     team: { project: { organizationId: input.organizationId } } }, select: { teamId: true } })
   return { currentTeamIds: teams.map(team => team.teamId) }
 }

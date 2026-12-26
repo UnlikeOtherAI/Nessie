@@ -236,6 +236,18 @@
       "caption": "Persones decideix qui pot fer servir l'ordinador; Agents decideix quins agents."
     }
   },
+  "standingRules": {
+    "title": "Estableix una regla permanent des d’un comentari de tiquet",
+    "text": [
+      "Quan demanes a un agent en un comentari de tiquet que segueixi una regla d’ara endavant, pot desar les teves paraules per a tot el projecte. Cada execució posterior de tiquets d’aquest projecte rep la regla automàticament, i cada nova sessió de programació iniciada després la rep al seu resum inicial."
+    ],
+    "items": [
+      "<strong>Qui pot establir una regla:</strong> només algú amb permís per editar el tauler del projecte, publicant un comentari nou en aquell tiquet mentre la feina de l’agent encara està en curs. Els comentaris editats, els comentaris d’agents, els comentaris sincronitzats de taulers externs i els comentaris fets amb clau d’API no es desen mai.",
+      "<strong>Què es conserva:</strong> Nessie desa la teva redacció literalment en el seu idioma: tot el comentari fins a 500 caràcters, o el paràgraf sencer corresponent amb les línies vinculades si el comentari és més llarg. Els comentaris amb cites, blocs de codi o secrets detectats es rebutgen; escriu la regla netament en un comentari breu a part.",
+      "<strong>Límit del projecte i substitució:</strong> cada projecte manté fins a 10 regles actives dins d’un pressupost compartit d’entrega de 5.500 caràcters perquè cada regla desada es llegeixi sempre. Si una regla nova supera qualsevol dels dos límits — o si vols canviar una regla anterior — l’agent llista les regles actuals i pregunta quina cal substituir. Indicar-la retira la vella i desa la nova en un sol pas; repetir una regla ja desada no canvia res.",
+      "<strong>Sessions ja en marxa:</strong> les sessions de programació iniciades abans d’establir la regla no la recullen soles. L’agent la reenvia de seguida a la sessió del tiquet actual, i a les sessions dels altres tiquets actius quan els torni a revisar."
+    ]
+  },
   "unattended": {
     "title": "Deixa que els agents treballin els tickets quan no hi siguis",
     "text": [

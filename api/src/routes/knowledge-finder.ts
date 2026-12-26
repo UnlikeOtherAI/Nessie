@@ -166,18 +166,20 @@ export const registerKnowledgeFinderRoutes = (
       return sendApiError(reply, 404, 'PROJECT_NOT_FOUND', 'Project not found')
     }
     const viewer = await buildViewer(actorContext)
+    const nativeFastPath = !deps.knowledgeProvider
     const result = await listNativeLatestPages(prisma, {
       organizationId: actorContext.tenant.organizationId,
       viewer,
       disclosureViewer: buildDisclosureViewer(viewer) ?? undefined,
+      filterUnreadableVersions: nativeFastPath,
       ...(query.projectId ? { projectId: query.projectId } : {}),
       ...(query.cursor ? { cursor: query.cursor } : {}),
       ...(query.limit === undefined ? {} : { limit: query.limit }),
     })
-    // The SQL pre-filter is the space rule. The definitive per-version read is
-    // the shared one: space membership alone is not sufficient for a
-    // private-derived version, and a virtual row names a page the viewer is
-    // about to open.
+    if (nativeFastPath) {
+      return createApiResponse(result.data, toKnowledgePaginationMeta(result.meta))
+    }
+    // Custom provider fallback: settle version readability and `sharedByLink` through the provider.
     const rows = await provider.listPageSummaries({
       organizationId: actorContext.tenant.organizationId,
       pageIds: result.data.map((row) => row.id),

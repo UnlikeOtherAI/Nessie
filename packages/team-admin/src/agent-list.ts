@@ -8,7 +8,7 @@ import {
 import { AgentAccessUnavailableError, consumeActorHumanAuthority, prepareDerivedActorHumanAuthority } from '@nessie/runtime'
 
 import { agentActivityChannelWhere, mapEntitledAgentRecords } from './agent-activity.js'
-import { agentOwnerPrincipalSelect } from './agent-record.js'
+import { agentOwnerPrincipalSelect, resolveReadableMailboxIds } from './agent-record.js'
 import { readMemberAllowedAgentIds } from './member-agent-rules.js'
 import { hasNameQuery, matchNamedRows } from './name-search.js'
 
@@ -56,6 +56,12 @@ export type AgentEntitlementScope = {
    * it), are entitled.
    */
   allowedAgentIds?: readonly string[] | null
+  /** Live-checked in the current request (`false` elides nested `guest_setups` subqueries). */
+  viewerIsGuest?: boolean
+  /** Same-request preloaded `Organization.externalOrgId`; skips redundant org lookup. */
+  externalOrgId?: string | null
+  /** Pre-resolved active agent-mailbox ids readable by this viewer in `teamId`. */
+  readableMailboxIds?: readonly string[]
 }
 
 const canonicalScopes = new WeakSet<AgentEntitlementScope>()
@@ -64,12 +70,29 @@ const canonicalScopes = new WeakSet<AgentEntitlementScope>()
 export const prepareAgentEntitlementScope = async (
   prisma: PrismaClient, scope: AgentEntitlementScope,
 ): Promise<AgentEntitlementScope | null> => {
-  const organization = await prisma.organization.findUnique({ where: { id: scope.organizationId },
-    select: { externalOrgId: true } })
-  // A supervised member sees only the agents they may use, so a picker never
-  // offers one the server would refuse.
-  const allowedAgentIds = await readMemberAllowedAgentIds(prisma, scope)
-  if (!organization?.externalOrgId) return allowedAgentIds ? { ...scope, allowedAgentIds } : scope
+  const [organization, allowedAgentIds, readableMailboxIds] = await Promise.all([
+    scope.externalOrgId !== undefined
+      ? Promise.resolve({ externalOrgId: scope.externalOrgId })
+      : prisma.organization.findUnique({ where: { id: scope.organizationId }, select: { externalOrgId: true } }),
+    // A supervised member sees only the agents they may use, so a picker never
+    // offers one the server would refuse.
+    readMemberAllowedAgentIds(prisma, scope),
+    scope.readableMailboxIds !== undefined
+      ? Promise.resolve([...scope.readableMailboxIds])
+      : resolveReadableMailboxIds(prisma, {
+          includeAllOrgChannels: scope.includeUnbound,
+          organizationId: scope.organizationId,
+          teamId: scope.teamId,
+          userId: scope.userId,
+          ...(scope.viewerIsGuest !== undefined ? { viewerIsGuest: scope.viewerIsGuest } : {}),
+        }),
+  ])
+  const baseScope: AgentEntitlementScope = {
+    ...scope,
+    ...(allowedAgentIds ? { allowedAgentIds } : {}),
+    ...(readableMailboxIds !== undefined ? { readableMailboxIds } : {}),
+  }
+  if (!organization?.externalOrgId) return baseScope
   const actor = scope.sourceActor
   const human = actor?.actionContext.effectiveUserId
     ?? (actor?.actor.actorType === 'user' ? actor.actor.actorId : undefined)
@@ -87,7 +110,7 @@ export const prepareAgentEntitlementScope = async (
   if (current.status === 'unavailable' || current.status === 'expired') throw new AgentAccessUnavailableError()
   if (current.status !== 'allowed' || current.entitlements.kind !== 'uoa'
     || current.entitlements.userId !== scope.userId || !current.entitlements.teamIds.includes(scope.teamId)) return null
-  const prepared = { ...scope, allowedAgentIds,
+  const prepared = { ...baseScope,
     includeUnbound: ['owner', 'admin'].includes(current.entitlements.organizationRole) }
   canonicalScopes.add(prepared)
   return prepared
@@ -105,8 +128,10 @@ export const buildAgentEntitlementWhere = (
 ): Prisma.AgentWhereInput => {
   const { includeSystemManaged = false, includeUnbound, organizationId, teamId, userId } = scope
   const visibilityFilters: Prisma.AgentWhereInput[] = [
-    buildVisibleAgentWhere({ organizationId, teamId, userId, uoaMembershipVerified: canonicalScopes.has(scope) },
-      includeUnbound),
+    buildVisibleAgentWhere({
+      organizationId, teamId, userId, uoaMembershipVerified: canonicalScopes.has(scope),
+      ...(scope.viewerIsGuest !== undefined ? { viewerIsGuest: scope.viewerIsGuest } : {}),
+    }, includeUnbound),
   ]
 
   if (includeSystemManaged) {
@@ -169,7 +194,12 @@ export const listAgentsForUser = async (
   includeUnbound: boolean,
   includeSystemManaged = false,
   sourceActor?: AuthorizedActionContext,
-  options: { agentIds?: readonly string[]; topLevelOnly?: boolean } = {},
+  options: {
+    agentIds?: readonly string[]
+    topLevelOnly?: boolean
+    viewerIsGuest?: boolean
+    externalOrgId?: string | null
+  } = {},
 ): Promise<AgentRecord[]> => {
   const scope = await prepareAgentEntitlementScope(prisma, {
     sourceActor, includeSystemManaged,
@@ -177,20 +207,29 @@ export const listAgentsForUser = async (
     organizationId,
     teamId,
     userId,
+    ...(options.viewerIsGuest !== undefined ? { viewerIsGuest: options.viewerIsGuest } : {}),
+    ...(options.externalOrgId !== undefined ? { externalOrgId: options.externalOrgId } : {}),
   })
   if (!scope) return []
   const { agentIds } = options
   if (agentIds?.length === 0) return []
   const entitled = buildAgentEntitlementWhere(scope)
-  const agents = await prisma.agent.findMany({
-    where: {
-      ...(agentIds ? { AND: [entitled, { id: { in: [...agentIds] } }] } : entitled),
-      ...(options.topLevelOnly ? { parentAgentId: null } : {}),
-    },
-    include: agentEntitlementInclude(scope),
-    orderBy: { createdAt: 'asc' },
-  })
-  const records = await mapEntitledAgentRecords(prisma, agents, scope)
+  const [agents, visibleChannels] = await Promise.all([
+    prisma.agent.findMany({
+      where: {
+        ...(agentIds ? { AND: [entitled, { id: { in: [...agentIds] } }] } : entitled),
+        ...(options.topLevelOnly ? { parentAgentId: null } : {}),
+      },
+      include: agentEntitlementInclude(scope),
+      orderBy: { createdAt: 'asc' },
+    }),
+    typeof prisma.channel?.findMany === 'function'
+      ? prisma.channel.findMany({ where: agentActivityChannelWhere(scope), select: { id: true } })
+      : Promise.resolve(undefined),
+  ])
+  const records = await mapEntitledAgentRecords(
+    prisma, agents, scope, visibleChannels?.map((channel) => channel.id),
+  )
   if (!agentIds) return records
   const byId = new Map(records.map((record) => [record.id as string, record]))
   return agentIds.flatMap((id) => byId.get(id) ?? [])
@@ -208,11 +247,18 @@ export const findEntitledAgent = async (
 ): Promise<AgentRecord | null> => {
   const prepared = await prepareAgentEntitlementScope(prisma, scope)
   if (!prepared) return null
-  const agent = await prisma.agent.findFirst({
-    where: { ...buildAgentEntitlementWhere(prepared), id: agentId },
-    include: agentEntitlementInclude(scope),
-  })
-  return agent ? (await mapEntitledAgentRecords(prisma, [agent], scope))[0]! : null
+  const [agent, visibleChannels] = await Promise.all([
+    prisma.agent.findFirst({
+      where: { ...buildAgentEntitlementWhere(prepared), id: agentId },
+      include: agentEntitlementInclude(prepared),
+    }),
+    typeof prisma.channel?.findMany === 'function'
+      ? prisma.channel.findMany({ where: agentActivityChannelWhere(prepared), select: { id: true } })
+      : Promise.resolve(undefined),
+  ])
+  return agent
+    ? (await mapEntitledAgentRecords(prisma, [agent], prepared, visibleChannels?.map((channel) => channel.id)))[0]!
+    : null
 }
 
 /** The index is bounded; full selector catalogues keep using listAgentsForUser. */

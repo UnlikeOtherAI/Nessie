@@ -236,6 +236,18 @@
       "caption": "Personer avgjør hvem som kan bruke maskinen; Agenter avgjør hvilke agenter."
     }
   },
+  "standingRules": {
+    "title": "Sett en fast regel fra en sakskommentar",
+    "text": [
+      "Når du ber en agent i en sakskommentar om å følge en regel heretter, kan den lagre ordene dine for hele prosjektet. Hver senere sakskjøring i prosjektet får regelen automatisk, og hver ny kodeøkt som starter etterpå får den med i oppdragsbeskrivelsen."
+    ],
+    "items": [
+      "<strong>Hvem som kan sette en regel:</strong> bare noen med tilgang til å redigere prosjekttavlen, ved å legge inn en ny kommentar på saken mens agentens arbeid fortsatt pågår. Redigerte kommentarer, agentkommentarer, synkroniserte kommentarer fra eksterne tavler og kommentarer med API-nøkkel lagres aldri.",
+      "<strong>Hva som lagres:</strong> Nessie lagrer formuleringen din ordrett på originalspråket — hele kommentaren opptil 500 tegn, eller hele det relevante avsnittet med tilknyttede linjer fra en lengre kommentar. Kommentarer med sitater, kodeblokker eller oppdagede hemmeligheter avvises; skriv regelen rent i en egen kort kommentar.",
+      "<strong>Prosjektgrense og utskifting:</strong> hvert prosjekt holder opptil 10 aktive regler innenfor et felles leveringsbudsjett på 5 500 tegn, slik at hver lagret regel alltid blir lest. Hvis en ny regel ville overskride en av grensene — eller du vil endre en tidligere regel — viser agenten de gjeldende reglene og spør hvilken som skal erstattes. Å oppgi den avslutter den gamle regelen og lagrer den nye i ett steg; å gjenta en regel som allerede er lagret endrer ingenting.",
+      "<strong>Økter som allerede kjører:</strong> kodeøkter som startet før regelen ble satt, plukker den ikke opp av seg selv. Agenten videresender den straks til økten for den gjeldende saken, og til øktene for andre aktive saker neste gang den sjekker dem."
+    ]
+  },
   "unattended": {
     "title": "La agenter jobbe med oppgaver mens du er borte",
     "text": [

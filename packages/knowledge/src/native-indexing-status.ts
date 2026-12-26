@@ -59,6 +59,11 @@ type VersionRow = {
   versionId: string
   attachmentId: string | null
   bodyBytes: number | null
+  attachmentFilename: string | null
+  attachmentMime: string | null
+  attachmentSizeBytes: bigint | null
+  chunkTotal: bigint | number | null
+  chunkUnembedded: bigint | number | null
 }
 
 /** The `knowledge.extract` job key for exactly this (page, version). */
@@ -121,32 +126,74 @@ const jobStatusByPrefix = async (
   return new Map(rows.map((row) => [row.prefix, row.status]))
 }
 
-const loadVersionFacts = async (
+const loadVersionBundle = async (
   prisma: PrismaClient,
   latestForPageIds: string[],
   byVersionIds: string[],
-): Promise<Map<string, VersionFacts>> => {
-  const facts = new Map<string, VersionFacts>()
+): Promise<{
+  versions: Map<string, VersionFacts>
+  attachments: Map<string, AttachmentFacts>
+  chunks: Map<string, ChunkFacts>
+}> => {
+  const versions = new Map<string, VersionFacts>()
+  const attachments = new Map<string, AttachmentFacts>()
+  const chunks = new Map<string, ChunkFacts>()
   const remember = (rows: VersionRow[]): void => {
     for (const row of rows) {
-      facts.set(row.pageId, {
+      versions.set(row.pageId, {
         versionId: row.versionId,
         attachmentId: row.attachmentId,
         bodyBytes: Number(row.bodyBytes ?? 0),
       })
+      if (
+        row.attachmentId
+        && row.attachmentFilename !== null
+        && row.attachmentMime !== null
+        && row.attachmentSizeBytes !== null
+      ) {
+        attachments.set(row.attachmentId, {
+          filename: row.attachmentFilename,
+          mime: row.attachmentMime,
+          sizeBytes: row.attachmentSizeBytes,
+        })
+      }
+      const total = Number(row.chunkTotal ?? 0)
+      if (total > 0) {
+        chunks.set(row.versionId, {
+          total,
+          unembedded: Number(row.chunkUnembedded ?? 0),
+        })
+      }
     }
   }
+  // Join attachment metadata and chunk embedding counts inline so indexing
+  // derivation avoids two extra sequential DB round trips per listing.
   const [latestRows, byVersionRows] = await Promise.all([
     latestForPageIds.length > 0
       ? prisma.$queryRaw<VersionRow[]>(Prisma.sql`
-          SELECT DISTINCT ON (v.page_id)
-                 v.page_id AS "pageId",
-                 v.id AS "versionId",
-                 v.attachment_id AS "attachmentId",
-                 octet_length(coalesce(v.body, '')) AS "bodyBytes"
-          FROM knowledge_page_versions v
-          WHERE v.page_id = ANY(${latestForPageIds}::uuid[])
-          ORDER BY v.page_id, v.version_number DESC, v.draft_revision DESC
+          WITH target AS (
+            SELECT DISTINCT ON (v.page_id)
+                   v.page_id AS "pageId",
+                   v.id AS "versionId",
+                   v.attachment_id AS "attachmentId",
+                   octet_length(coalesce(v.body, '')) AS "bodyBytes"
+            FROM knowledge_page_versions v
+            WHERE v.page_id = ANY(${latestForPageIds}::uuid[])
+            ORDER BY v.page_id, v.version_number DESC, v.draft_revision DESC
+          )
+          SELECT t."pageId", t."versionId", t."attachmentId", t."bodyBytes",
+                 a.filename AS "attachmentFilename",
+                 a.mime AS "attachmentMime",
+                 a.size_bytes AS "attachmentSizeBytes",
+                 ch.total AS "chunkTotal",
+                 ch.unembedded AS "chunkUnembedded"
+          FROM target t
+          LEFT JOIN attachments a ON a.id = t."attachmentId"
+          LEFT JOIN LATERAL (
+            SELECT count(*) AS total, count(*) FILTER (WHERE c.embedding IS NULL) AS unembedded
+            FROM knowledge_page_chunks c
+            WHERE c.version_id = t."versionId"
+          ) ch ON true
         `)
       : Promise.resolve([]),
     byVersionIds.length > 0
@@ -154,40 +201,26 @@ const loadVersionFacts = async (
           SELECT v.page_id AS "pageId",
                  v.id AS "versionId",
                  v.attachment_id AS "attachmentId",
-                 octet_length(coalesce(v.body, '')) AS "bodyBytes"
+                 octet_length(coalesce(v.body, '')) AS "bodyBytes",
+                 a.filename AS "attachmentFilename",
+                 a.mime AS "attachmentMime",
+                 a.size_bytes AS "attachmentSizeBytes",
+                 ch.total AS "chunkTotal",
+                 ch.unembedded AS "chunkUnembedded"
           FROM knowledge_page_versions v
+          LEFT JOIN attachments a ON a.id = v.attachment_id
+          LEFT JOIN LATERAL (
+            SELECT count(*) AS total, count(*) FILTER (WHERE c.embedding IS NULL) AS unembedded
+            FROM knowledge_page_chunks c
+            WHERE c.version_id = v.id
+          ) ch ON true
           WHERE v.id = ANY(${byVersionIds}::uuid[])
         `)
       : Promise.resolve([]),
   ])
   remember(latestRows)
   remember(byVersionRows)
-  return facts
-}
-
-const loadChunkFacts = async (
-  prisma: PrismaClient,
-  versionIds: string[],
-): Promise<Map<string, ChunkFacts>> => {
-  if (versionIds.length === 0) return new Map()
-  // `embedding` is an Unsupported("vector") column, so "how many are still
-  // missing one" cannot be asked through the Prisma client.
-  const rows = await prisma.$queryRaw<Array<{
-    versionId: string
-    total: bigint
-    unembedded: bigint
-  }>>(Prisma.sql`
-    SELECT c.version_id AS "versionId",
-           count(*) AS "total",
-           count(*) FILTER (WHERE c.embedding IS NULL) AS "unembedded"
-    FROM knowledge_page_chunks c
-    WHERE c.version_id = ANY(${versionIds}::uuid[])
-    GROUP BY c.version_id
-  `)
-  return new Map(rows.map((row) => [row.versionId, {
-    total: Number(row.total),
-    unembedded: Number(row.unembedded),
-  }]))
+  return { versions, attachments, chunks }
 }
 
 // Step 4 of the derivation: the chunks of the current version decide between
@@ -354,31 +387,7 @@ export const indexingStatesFor = async (
   }
   if (considered.length === 0) return states
 
-  const versions = await loadVersionFacts(prisma, latestForPageIds, publishedVersionIds)
-  const attachmentIds = Array.from(new Set(
-    Array.from(versions.values())
-      .map((version) => version.attachmentId)
-      .filter((id): id is string => id !== null),
-  ))
-  const versionIds = Array.from(new Set(
-    Array.from(versions.values()).map((version) => version.versionId),
-  ))
-  const [attachmentRows, chunks] = await Promise.all([
-    attachmentIds.length > 0
-      ? prisma.attachment.findMany({
-          where: { id: { in: attachmentIds } },
-          select: { id: true, filename: true, mime: true, sizeBytes: true },
-        })
-      : Promise.resolve([]),
-    loadChunkFacts(prisma, versionIds),
-  ])
-  const attachments = new Map<string, AttachmentFacts>(
-    attachmentRows.map((row) => [row.id, {
-      filename: row.filename,
-      mime: row.mime,
-      sizeBytes: row.sizeBytes,
-    }]),
-  )
+  const { versions, attachments, chunks } = await loadVersionBundle(prisma, latestForPageIds, publishedVersionIds)
   const extractPrefixes: string[] = []
   const embedPrefixes: string[] = []
   for (const page of considered) {

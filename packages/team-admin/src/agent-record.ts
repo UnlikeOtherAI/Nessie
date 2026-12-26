@@ -3,6 +3,7 @@ import {
   buildAgentVisibilityWhere,
   mailboxReadableWhere,
   channelInTeamWhere,
+  teamScopeViewer,
   type AgentVisibilityScope,
 } from '@nessie/db'
 import type {
@@ -58,6 +59,7 @@ export type ChannelReachScope = Pick<AgentVisibilityScope, 'includeAllOrgChannel
    * the mailbox branch completely when empty.
    */
   readableMailboxIds?: readonly string[]
+  viewerIsGuest?: boolean
 }
 
 /**
@@ -120,11 +122,11 @@ export const buildAccessibleChannelWhere = (
     // for channel administrators. A reused personal home keeps its normal gate.
     AND: hasNoReadableMailboxes
       ? [
-          channelInTeamWhere(visibility.teamId, visibility.userId),
+          channelInTeamWhere(visibility.teamId, teamScopeViewer(visibility.userId, visibility.viewerIsGuest)),
           { OR: [{ systemChannelType: null }, { systemChannelType: { notIn: ['client_channel', 'agent_email'] } }] },
         ]
       : [
-          channelInTeamWhere(visibility.teamId, visibility.userId),
+          channelInTeamWhere(visibility.teamId, teamScopeViewer(visibility.userId, visibility.viewerIsGuest)),
           { OR: [{ systemChannelType: null }, { systemChannelType: { not: 'client_channel' } }] },
           { OR: [
             { systemChannelType: null },

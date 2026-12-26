@@ -8,7 +8,7 @@ import {
 import { readerAlertsWhere } from './user-alert-bounds.js'
 import { visibleTriggerWhere } from './trigger-visibility.js'
 import { visibleKnowledgeSpaceWhere } from './knowledge-space-visibility.js'
-import { userAlertTeamWhere } from './user-alert-team.js'
+import { alertTeamBoundaryWhere } from './user-alert-team.js'
 import { billingAlertVisibility } from './user-alert-billing.js'
 import { clientsAttentionAlertVisibility } from './user-alert-clients.js'
 import { calendarShiftAlertVisibility } from './user-alert-calendar.js'
@@ -19,7 +19,9 @@ import {
   channelInTeamWhere,
   knowledgeSpaceInTeamWhere,
   NO_SELECTED_TEAM_ID,
+  projectInTeamWhere,
   taskInTeamWhere,
+  teamScopeViewer,
 } from './team-scope.js'
 
 const TERMINAL_TASK_STATUSES = ['done', 'cancelled'] as const
@@ -64,6 +66,7 @@ const financeComplianceAlertWhere = (input: UserAlertVisibilityInput): Prisma.Us
  * (`readerAlertsWhere`) — so no arm asks about another organisation's rows.
  */
 export const visibleUserAlertWhere = (input: UserAlertVisibilityInput): Prisma.UserAlertWhereInput => {
+  const scopeViewer = teamScopeViewer(input.userId, input.viewerIsGuest)
   const kindArms = filterAlertArmsByKinds([
     {
       kind: 'task_set_health',
@@ -77,7 +80,7 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput): Prisma.U
       kind: 'mention',
       channel: { is: {
         organizationId: input.organizationId,
-        ...(input.teamId ? channelInTeamWhere(input.teamId, input.userId) : {}),
+        ...(input.teamId ? channelInTeamWhere(input.teamId, scopeViewer) : {}),
         OR: [
           { members: { some: { userId: input.userId } } },
           { deletedAt: null, systemChannelType: null, type: { not: 'dm' }, visibility: 'public' },
@@ -88,7 +91,7 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput): Prisma.U
       kind: 'task_due',
       OR: [
         {
-          task: { is: { ...(input.teamId ? { AND: [taskInTeamWhere(input.teamId, input.userId)] } : {}),
+          task: { is: { ...(input.teamId ? { AND: [taskInTeamWhere(input.teamId, scopeViewer)] } : {}),
             archivedAt: null, assigneeUserId: input.userId, organizationId: input.organizationId,
             status: { notIn: [...TERMINAL_TASK_STATUSES, 'failed'] }, remindAt: { lte: new Date() } } },
         },
@@ -99,12 +102,16 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput): Prisma.U
       kind: 'task_assigned',
       task: {
         is: {
-          ...(input.teamId ? { AND: [taskInTeamWhere(input.teamId, input.userId)] } : {}),
           archivedAt: null,
           assigneeUserId: input.userId,
           organizationId: input.organizationId,
           status: { notIn: [...TERMINAL_TASK_STATUSES] },
-          project: { is: { members: { some: { userId: input.userId } } } },
+          project: {
+            is: {
+              ...(input.teamId ? projectInTeamWhere(input.teamId, scopeViewer) : {}),
+              members: { some: { userId: input.userId } },
+            },
+          },
         },
       },
     },
@@ -118,10 +125,15 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput): Prisma.U
       kind: 'board_ticket_changed',
       AND: [
         { task: { is: {
-          ...(input.teamId ? { AND: [taskInTeamWhere(input.teamId, input.userId)] } : {}),
           archivedAt: null,
           organizationId: input.organizationId,
-          project: { is: { deletedAt: null, organizationId: input.organizationId } },
+          project: {
+            is: {
+              ...(input.teamId ? projectInTeamWhere(input.teamId, scopeViewer) : {}),
+              deletedAt: null,
+              organizationId: input.organizationId,
+            },
+          },
         } } },
         { OR: [
           alertAdministratorWhere(input),
@@ -253,7 +265,7 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput): Prisma.U
       kind: 'approval_requested',
       approvalRequest: {
         is: { organizationId: input.organizationId, status: 'pending',
-          ...(input.teamId ? { AND: [approvalInTeamWhere(input.teamId, input.userId)] } : {}) },
+          ...(input.teamId ? { AND: [approvalInTeamWhere(input.teamId, scopeViewer)] } : {}) },
       },
     },
     {
@@ -476,12 +488,11 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput): Prisma.U
     organizationId: input.organizationId,
     userId: input.userId,
     ...alertReaderWhere(input),
-    ...(input.teamId
-      ? { AND: [{ OR: [
-          userAlertTeamWhere(input.teamId, input),
-          ...(includeFinanceCompliance ? [{ kind: 'task_due' as const, ...financeComplianceAlertWhere(input) }] : []),
-        ] }] }
-      : {}),
+    ...alertTeamBoundaryWhere(
+      input.teamId,
+      input,
+      includeFinanceCompliance ? { kind: 'task_due' as const, ...financeComplianceAlertWhere(input) } : null,
+    ),
     ...kindArms,
   }
 }

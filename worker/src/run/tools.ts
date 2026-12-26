@@ -464,7 +464,7 @@ export const executeBuiltinTool = async (
 ): Promise<AgenticToolResult> => {
   // A ticket-work run has no person behind it; tools that act for one refuse.
   const refusal = ticketWorkToolRefusal(toolName, context.actorContext)
-    ?? ticketWorkHostOutputRefusal(toolName, context)
+    ?? ticketWorkHostOutputRefusal(toolName, context, args)
   if (refusal) return { inputSummary: summarizeToolInput(args), output: refusal, success: false }
   // Correct a model's double-encoded object/array arguments before dispatch, so
   // one rule covers every builtin instead of each tool learning it separately.
