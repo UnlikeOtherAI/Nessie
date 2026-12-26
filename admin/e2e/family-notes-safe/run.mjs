@@ -160,8 +160,9 @@ try {
     await dialog.locator('.fnote-new-choice', { hasText: shelfName }).click()
     await page.waitForURL((url) => /\/family\/notes\/[0-9a-f-]{36}$/.test(url.pathname) && url.href !== before)
     const titleField = page.locator('.fnote-editor .kb-document-title')
-    await until(async () => (await titleField.getAttribute('placeholder').catch(() => '')) === 'New note', 'the new note is open')
-    assert.equal(await titleField.inputValue(), '', 'a note nobody has named has only a hint for a title')
+    // Nobody has named it yet: its title is empty, with "New note" as the hint.
+    await until(async () => (await titleField.inputValue().catch(() => null)) === '', 'the new note is open')
+    assert.equal(await titleField.getAttribute('placeholder'), 'New note')
     await titleField.fill(title)
     await page.locator('.fnote-editor [role="textbox"]').click()
     await page.keyboard.type(body)
