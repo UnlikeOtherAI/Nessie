@@ -25,7 +25,10 @@ for (const name of ['core/android/build.gradle.kts', 'core/native/CMakeLists.txt
 if (!existsSync('executor/packaging/session-engine/source.mjs')) {
   throw new Error('Include the pinned executor submodule for the schemas build.')
 }
-if (existsSync('mobile/android') || existsSync('mobile/google-services.json') ||
+// Builderella mounts its Gradle cache at `mobile/android/.gradle`, so check for
+// generated prebuild files rather than the directory itself.
+if (existsSync('mobile/android/app') || existsSync('mobile/android/settings.gradle') ||
+  existsSync('mobile/google-services.json') ||
   existsSync('mobile/variants/family/google-services.json')) {
   throw new Error('Use a clean source archive without generated files or signing material')
 }
