@@ -67,3 +67,13 @@ An end that no push service accepts is retried for an hour. Ended rows are delet
 - `LiveProgressContentSchema` (`packages/schemas/src/live-progress.ts`) is the ActivityKit content state and the FCM
   payload alike. Installed apps keep reading it: add optional fields, never rename or retype one.
 - Browsers and Nessie Desktop have no such notification. They show the list in Settings.
+
+## Checking it
+
+- `admin/e2e/live-progress/run.mjs` (`pnpm --filter @nessie/admin test:e2e:live-progress`, scripted model, its own
+  Postgres database): asked for in a chat, listed in Settings, followed, stopped and switched off.
+- `admin/e2e/live-progress/judgement.mjs`: whether a real model starts it when asked and only then
+  ([evaluation guide](../testing/agent-capability-evaluation-guide.md#live-progress)).
+- `mobile/test/live-progress-native`: an app for the iPhone simulator that starts and updates the activity from buttons.
+  A simulator receives no push-to-start, so only a phone with a signed build proves that part.
+- `mobile/test/android-pages/live-progress`: the same for an Android emulator, driven by a broadcast.
