@@ -916,8 +916,7 @@
       "label": "Odkud",
       "file": "Soubor",
       "linkedin": "LinkedIn",
-      "mailchimp": "Mailchimp",
-      "hubspot": "HubSpot"
+      "mailchimp": "Mailchimp"
     },
     "signIn": {
       "connect": "Připojit {{service}}",
@@ -968,18 +967,6 @@
       "chooseAudience": "Vyberte publikum",
       "noAudiences": "Tento účet Mailchimpu nemá žádné publikum.",
       "readOnly": "Nessie vaše publika jen čte. V Mailchimpu se nic nezmění."
-    },
-    "hubspot": {
-      "title": "Kontakty z HubSpotu",
-      "connectedAs": "HubSpot vašeho týmu ({{account}}) je připojen.",
-      "connected": "HubSpot vašeho týmu je připojen.",
-      "notConnected": "HubSpot zatím pro váš tým není připojen.",
-      "connect": "Připojit HubSpot v Nastavení",
-      "forbidden": "Importovat z HubSpotu může jen vlastník nebo správce týmu.",
-      "which": "Které kontakty",
-      "all": "Všechny kontakty",
-      "sameCrm": "Vaše kontakty z HubSpotu už v Nessie jsou, v části Lidé. Není co importovat.",
-      "openPeople": "Otevřít Lidi"
     },
     "paste": {
       "label": "Text, ve kterém jsou lidé",
