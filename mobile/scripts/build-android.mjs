@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { appendFileSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
@@ -55,8 +55,16 @@ const run = (command, args, cwd) => {
 // Metro resolves workspace package exports from their compiled output.
 run('pnpm', ['run', 'build:packages'], mobileRoot)
 run('pnpm', ['exec', 'expo', 'prebuild', '--clean', '--platform', 'android', '--no-install'], mobileRoot)
+// A machine that builds other things too: the settings `test/android-pages/build-emulator.mjs` explains.
+const shared = process.env.NESSIE_ANDROID_SHARED_MACHINE === '1'
+if (shared) {
+  appendFileSync(path.join(mobileRoot, 'android/app/build.gradle'),
+    "\nreact { extraPackagerArgs = ['--max-workers', '2'] }\nandroid.lint { checkReleaseBuilds false }\n")
+  appendFileSync(path.join(mobileRoot, 'android/gradle.properties'),
+    '\norg.gradle.jvmargs=-Xmx5g -XX:MaxMetaspaceSize=1g\nkotlin.compiler.execution.strategy=in-process\n')
+}
 run(
   process.platform === 'win32' ? 'gradlew.bat' : './gradlew',
-  [target === 'apk' ? 'assembleRelease' : 'bundleRelease', '--no-daemon'],
+  [target === 'apk' ? 'assembleRelease' : 'bundleRelease', '--no-daemon', ...(shared ? ['--max-workers=2'] : [])],
   path.join(mobileRoot, 'android'),
 )

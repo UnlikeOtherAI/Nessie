@@ -146,6 +146,29 @@ prompted. Start Metro on the development machine before opening either client:
 pnpm --dir mobile start --dev-client
 ```
 
+### Upload from the command line
+
+This is the shortest route on a Mac that holds the team's signing certificate. Nobody signs in to Apple: the team's
+App Store Connect API key does it.
+
+```sh
+node mobile/scripts/release-ios.mjs build    # writes .artifacts/ios-release/export/Nessie.ipa
+node mobile/scripts/release-ios.mjs upload   # uploads it, waits for Apple, gives it to the internal testers
+```
+
+The first step also runs on the fleet, as `bella submit mobile-ios-release` with `NESSIE_GOOGLE_SERVICE_INFO_BASE64`
+(the Firebase file) and the variables of the build. It needs `mobile/GoogleService-Info.plist` and these variables, which a protected file outside the repository sets:
+
+| Variable | What it is |
+| --- | --- |
+| `APP_STORE_CONNECT_API_KEY_ID`, `APP_STORE_CONNECT_API_ISSUER_ID`, `APP_STORE_CONNECT_API_KEY_PATH` | The team API key |
+| `NESSIE_IOS_PROFILE`, `NESSIE_IOS_KEYBOARD_PROFILE` | Names of the installed App Store profiles of the app and of its keyboard |
+| `EXPO_PUBLIC_SENTRY_DSN` | Where the app reports its crashes |
+| `NESSIE_IOS_BETA_GROUP` | The testers' group; Nessie Internal unless set |
+
+A profile ends with its certificate, and when the app gains a capability. Make a new one in the developer portal, or with
+the same key through the `profiles` endpoint of the App Store Connect API.
+
 ### Local Xcode alternative
 
 Use this route when the Apple account is available in Xcode or when EAS has not

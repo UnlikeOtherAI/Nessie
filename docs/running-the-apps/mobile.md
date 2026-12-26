@@ -123,7 +123,7 @@ See [publishing-apple-testflight.md](../publishing-apple-testflight.md).
 
 ## Android
 
-- Package `com.unlikeotherai.nessie` (not on Play yet; repo link: `https://build1.unlikeotherai.com/UnlikeOtherAI/Nessie/releases/latest/download/Nessie-Android.apk`).
+- Package `com.unlikeotherai.nessie` (Play: internal testing only; repo link: `https://build1.unlikeotherai.com/UnlikeOtherAI/Nessie/releases/latest/download/Nessie-Android.apk`).
 - **Env (keystore outside repo; place `mobile/google-services.json`):** `NESSIE_ANDROID_KEYSTORE_PATH`, `NESSIE_ANDROID_KEYSTORE_PASSWORD`, `NESSIE_ANDROID_KEY_ALIAS`, `NESSIE_ANDROID_KEY_PASSWORD`, `EXPO_PUBLIC_ADMIN_URL=https://app.nessie.works`, `EXPO_PUBLIC_RELEASE_CHANNEL=direct` (Play: `store`).
 
 ```sh
@@ -132,7 +132,16 @@ adb install -r mobile/android/app/build/outputs/apk/release/app-release.apk
 adb shell monkey -p com.unlikeotherai.nessie 1
 ```
 
-- Prebuild + `assembleRelease` (CI verifies cert, emulator-tests, publishes `Nessie-Android.apk` on tagged GitHub Release). Future Play `.aab`: `pnpm --dir mobile build:play:android` (separate upload key; match direct APK cert in Play App Signing).
+- Prebuild + `assembleRelease` (CI verifies cert, emulator-tests, publishes `Nessie-Android.apk` on tagged GitHub Release). Play bundle: below.
+
+### Google Play
+
+Raise `expo.android.versionCode` in `mobile/app.json` and commit it. Then:
+
+1. Build the bundle on the fleet: `bella submit mobile-android-play-bundle --env NESSIE_GOOGLE_SERVICES_BASE64=… --env EXPO_PUBLIC_SENTRY_DSN=…`. It is signed with a key made for that one build. On a machine that holds the upload key, `pnpm --dir mobile build:play:android` builds it signed.
+2. `node mobile/scripts/release-play.mjs <bundle.aab>` signs it with the upload key and puts it on internal testing. It needs the four `NESSIE_ANDROID_*` variables of the **upload** key (not the direct APK's key, which stays the app signing key in Play) and `NESSIE_PLAY_SERVICE_ACCOUNT`.
+
+Nobody signs in to Play Console. The service account may release Nessie to testing tracks only, and has no key: `gcloud` makes it a token of 15 minutes, for a person with the Service Account Token Creator role on it. While Play lists the app as a draft, only `draft` releases are taken (`release-play.mjs <bundle.aab> internal draft`), and the roll-out is one press in Play Console.
 
 ## Connection recovery
 

@@ -349,6 +349,27 @@ inputs = [
 ]
 run = ["node", "mobile/test/android-pages/build-emulator.mjs", "--abi=arm64-v8a", "--app-only"]
 
+[recipes.mobile-android-play-bundle]
+description = "Builds the Google Play bundle, signed with a key of its own; `release-play.mjs` signs it again and uploads it"
+artifacts = ["mobile/android/app/build/outputs/bundle/release/*.aab"]
+hosts = ["any"]
+requires = ["android-sdk", "jdk>=17"]
+cpu = 2
+memory = "13GiB"
+timeout = "240m"
+# Nothing under mobile/android: the build makes that folder itself and refuses one that is already there.
+caches = [{ name = "node-modules", path = "node_modules", scope = "project" }]
+inputs = [
+  "package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", "turbo.json", "tsconfig.json", "tsconfig.base.json",
+  "eslint.config.js", "scripts", "assets", "admin", "api/package.json", "api/patches", "worker/package.json",
+  "web/package.json", "cli/package.json", "gateway/package.json", "desktop/package.json", "mobile", "native",
+  "executor/package.json", "executor/pnpm-lock.yaml", "executor/LICENSE", "executor/tray-windows/package.json",
+  "executor/packages", "executor/scripts/compile.mjs", "executor/tsconfig.base.json", "executor/packaging/session-engine",
+  "executor/patches/t3-session", "executor/src/t3-session/requests", "packages",
+  "vendor/kelpie",
+]
+run = ["node", "mobile/scripts/build-play-bundle.mjs"]
+
 [recipes.mobile-ios]
 description = "Compiles every Swift screen of the app against NessieUI and runs the Swift checks"
 hosts = ["macos-aarch64"]
@@ -418,6 +439,35 @@ run = "pnpm --filter @nessie/mobile run build:packages"
 name = "build"
 needs = ["packages"]
 run = "node mobile/test/ios-app/build-simulator.mjs"
+
+[recipes.mobile-ios-release]
+description = "Builds the App Store version of the iOS app on the Mac that holds the signing certificate; `release-ios.mjs upload` sends it"
+artifacts = [".artifacts/ios-release/export/Nessie.ipa"]
+hosts = ["macos-aarch64"]
+requires = ["xcode>=16"]
+cpu = 2
+# Two targets compile at a time: four together went over 16 GiB.
+memory = "17GiB"
+timeout = "180m"
+caches = [{ name = "ios-derived-data", path = ".artifacts/ios-release/derived", scope = "recipe" }, { name = "node-modules", path = "node_modules", scope = "project" }]
+inputs = [
+  "package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", "turbo.json", "tsconfig.json", "tsconfig.base.json",
+  "eslint.config.js", "scripts", "assets", "admin", "api/package.json", "api/patches", "worker/package.json",
+  "web/package.json", "cli/package.json", "gateway/package.json", "desktop/package.json", "mobile", "native",
+  "executor/package.json", "executor/pnpm-lock.yaml", "executor/LICENSE", "executor/tray-windows/package.json",
+  "executor/packages", "executor/scripts/compile.mjs", "executor/tsconfig.base.json", "executor/packaging/session-engine",
+  "executor/patches/t3-session", "executor/src/t3-session/requests", "packages",
+  "vendor/kelpie",
+]
+
+[[recipes.mobile-ios-release.steps]]
+name = "install"
+run = "pnpm install --frozen-lockfile --filter nessie --filter @nessie/mobile... --filter @nessie/admin..."
+
+[[recipes.mobile-ios-release.steps]]
+name = "build"
+needs = ["install"]
+run = "node mobile/scripts/release-ios.mjs build"
 
 [recipes.mobile-ios-js]
 description = "Packs only the JavaScript of the simulator app, to swap into one already built"
