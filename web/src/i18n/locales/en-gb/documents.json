@@ -413,7 +413,7 @@
         "Enter opens the item. Right opens a folder and Left goes back.",
         "Type the start of a name to jump to it.",
         "F2 renames, Delete deletes after asking, and Escape clears the selection.",
-        "Ctrl+A selects everything, Ctrl+I opens <strong>Get Info</strong> and Ctrl+Shift+N makes a new folder. A browser may keep Ctrl+Shift+N for itself.",
+        "Ctrl+A selects everything and Ctrl+I opens <strong>Get Info</strong>. Shift+N makes a new folder.",
         "Shift+F10 or the Menu key opens the item’s menu."
       ]
     },
