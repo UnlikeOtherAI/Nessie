@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+
 /**
  * The folders a local policy exposes, by the name that starts every workspace
  * path an agent writes.
@@ -30,11 +32,12 @@ export const ExecutorReachableFolders = ({
   operationKeys,
   workspaceFolders,
 }: ExecutorReachableFoldersProps) => {
+  const { t } = useTranslation('executors')
   if (!workspaceFolders) {
     return (
       <p className="mt-1 text-[color:var(--tx2)]">
-        <span className="font-medium text-[color:var(--tx)]">Folders:</span>{' '}
-        one folder; its name was not provided by this older computer setup.
+        <span className="font-medium text-[color:var(--tx)]">{t('permissions.foldersUnnamed')}</span>{' '}
+        {t('permissions.foldersUnnamedText')}
       </p>
     )
   }
@@ -43,13 +46,13 @@ export const ExecutorReachableFolders = ({
   return (
     <p className="mt-1 text-[color:var(--tx2)]">
       <span className="font-medium text-[color:var(--tx)]">
-        Folders ({workspaceFolders.length}):
+        {t('permissions.folders', { count: workspaceFolders.length })}
       </span>{' '}
       {workspaceFolders.join(', ')}
       {refusesGuestSessions
         ? (
           <span className="text-[color:var(--warning-text)]">
-            {' '}— running programs or coding requires selecting a single folder on the computer.
+            {' '}{t('permissions.foldersSingle')}
           </span>
         )
         : null}
