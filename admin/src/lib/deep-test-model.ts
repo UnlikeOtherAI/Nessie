@@ -200,6 +200,13 @@ export type FindingAnnouncement = {
 }
 
 /**
+ * How long a page waits before it opens the live stream again. A dropped stream comes back in seconds;
+ * one DeepTest keeps refusing is asked for less and less, down to once a minute, while the page
+ * goes on reading the project at its usual pace.
+ */
+export const liveRetryDelayMs = (refusedInARow: number): number => Math.min(60_000, 2_500 * 2 ** refusedInARow)
+
+/**
  * One line per finding, newest first. DeepTest announces a finding when it is found, checked and
  * changed. Only the first is news: the others bring its line up to date, and a rejection removes it.
  */

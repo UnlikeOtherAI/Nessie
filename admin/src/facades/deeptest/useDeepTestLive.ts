@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 
 import {
+  liveRetryDelayMs,
   withAnnouncement,
   type FindingAnnouncement,
   type Review,
@@ -70,6 +71,7 @@ export const useDeepTestLive = (options: {
     let retryTimer: ReturnType<typeof setTimeout> | undefined
     let refreshTimer: ReturnType<typeof setTimeout> | undefined
     let standing: string | null = null
+    let refused = 0
     const announced = new Set<string>()
 
     const refreshProject = () => {
@@ -90,6 +92,7 @@ export const useDeepTestLive = (options: {
         try {
           const msg = JSON.parse(String(event.data)) as Record<string, unknown>
           if (msg.type === 'ready') {
+            refused = 0
             setConnected(true)
           } else if (msg.type === 'track.update' && msg.track && msg.part) {
             const track = msg.track as ReviewPartKind
@@ -130,7 +133,8 @@ export const useDeepTestLive = (options: {
         setConnected(false)
         // Do not aggressively reconnect when auth or project access is denied.
         if (ev.code === 4001 || ev.code === 4403 || ev.code === 4404 || ev.code === 4503) return
-        retryTimer = setTimeout(connect, 2500)
+        retryTimer = setTimeout(connect, liveRetryDelayMs(refused))
+        refused += 1
       })
 
       ws.addEventListener('error', () => {

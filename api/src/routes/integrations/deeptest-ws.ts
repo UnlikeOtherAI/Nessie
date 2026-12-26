@@ -106,6 +106,7 @@ export const registerDeepTestWsRoute = (app: FastifyInstance, deps: RouteDeps): 
       if (!closed && socket.readyState <= 1) {
         const status = error instanceof DeepTestServiceError ? error.statusCode : null
         const code = status === 401 ? 4001 : status === 403 ? 4403 : status === 404 ? 4404 : 1011
+        if (code === 1011) request.log.warn({ err: error, projectId }, 'DeepTest live stream could not be opened')
         socket.close(code, code === 1011 ? 'Live stream unavailable' : 'Access to this project ended')
       }
       cleanup()
@@ -214,8 +215,9 @@ export const registerDeepTestWsRoute = (app: FastifyInstance, deps: RouteDeps): 
           cleanup()
         })
 
-        ws.on('error', () => {
+        ws.on('error', (error) => {
           if (!closed && socket.readyState <= 1) {
+            request.log.warn({ err: error, projectId }, 'DeepTest refused or dropped the live stream')
             socket.close(1011, 'Upstream DeepTest WebSocket unavailable')
           }
           cleanup()
