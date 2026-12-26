@@ -108,6 +108,7 @@ internal suspend fun PageSession.projRows(path: String): List<JSONObject> {
 
 internal suspend fun PageSession.projObj(path: String): JSONObject = page(path).obj("data")
 
+// Backlog and Insights have no tab, as on the web: their pages only open from a direct link.
 internal enum class ProjectTab { Overview, Board, Backlog, Insights, Docs, Dashboards, Settings }
 
 @Composable
@@ -131,8 +132,6 @@ internal fun ProjectSectionTabs(session: PageSession, projectId: String, active:
         tabs = listOf(
             NessieTab(ProjectTab.Overview, session.proj("shell.projectSections.overview")),
             NessieTab(ProjectTab.Board, session.proj("navigation.tileLabels.board")),
-            NessieTab(ProjectTab.Backlog, session.proj("navigation.tileLabels.backlog")),
-            NessieTab(ProjectTab.Insights, session.proj("navigation.tileLabels.insights")),
             NessieTab(ProjectTab.Docs, session.proj("navigation.tileLabels.docs")),
             NessieTab(ProjectTab.Dashboards, session.proj("navigation.tileLabels.dashboards")),
             NessieTab(ProjectTab.Settings, session.proj("navigation.tileLabels.settings")),

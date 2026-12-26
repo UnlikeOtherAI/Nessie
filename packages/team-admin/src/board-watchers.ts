@@ -37,8 +37,8 @@ export type BoardWatcherError =
 
 /** What an agent recipient is told instead, and what the watcher editor says. */
 export const AGENT_WATCHERS_RETIRED_SENTENCE =
-  'Agents no longer watch boards. Agents start work from the column menu: '
-  + '"Start work with an agent…" on a column sets up a ticket trigger.'
+  'Agents no longer watch boards. To have agents work on tickets, choose '
+  + '"Set up with Project Manager" on the General tab of board settings.'
 
 export const isBoardWatcherError = <T>(
   value: T | BoardWatcherError,

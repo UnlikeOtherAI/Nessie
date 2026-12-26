@@ -15,7 +15,7 @@ export const userAlertTeamWhere = (
   { kind: { in: ['task_assigned', 'task_due', 'board_ticket_changed'] }, task: { is: taskInTeamWhere(teamId, reader.userId) } },
   { kind: 'task_set_health', taskSet: { is: { organizationId: reader.organizationId,
     ...taskSetInTeamWhere(teamId) } } },
-  { kind: { in: ['trigger_health', 'trigger_machine_access'] }, trigger: { is: {
+  { kind: 'trigger_health', trigger: { is: {
     healthAlerts: readerAlertsWhere(reader),
     OR: [
       { scopeProject: { is: projectInTeamWhere(teamId, reader.userId) } },

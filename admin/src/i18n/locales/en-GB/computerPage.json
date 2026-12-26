@@ -326,9 +326,9 @@
       "lastReport": "Last report",
       "never": "Not yet"
     },
-    "notSynced": "{{count}} items aren’t synced: spaces left out on purpose, such as restricted ones, documents with nothing to copy yet, and links.",
-    "notSynced_one": "One item isn’t synced: a space left out on purpose, a document with nothing to copy yet, or a link.",
-    "notSynced_other": "{{count}} items aren’t synced: spaces left out on purpose, such as restricted ones, documents with nothing to copy yet, and links.",
+    "notSynced": "{{count}} items aren’t synced: agents’ own spaces, which are left out on purpose, documents with nothing to copy yet, and links.",
+    "notSynced_one": "One item isn’t synced: an agent’s own space, a document with nothing to copy yet, or a link.",
+    "notSynced_other": "{{count}} items aren’t synced: agents’ own spaces, which are left out on purpose, documents with nothing to copy yet, and links.",
     "controls": {
       "pause": "Pause",
       "resume": "Resume",

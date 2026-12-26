@@ -148,11 +148,6 @@ export const getAlertLink = (
     const sessionId = alert.executorSession?.sessionId
     return { to: alert.executorId && sessionId ? devTaskPath(alert.executorId, sessionId) : '/dev' }
   }
-  if (alert.kind === 'trigger_machine_access' && alert.triggerId) {
-    // The ticket trigger an agent set up for the reader, at its Machine access
-    // section, where its author sets the machines up.
-    return { to: `${triggerUrl(alert.triggerId)}#machine-access` }
-  }
   if (alert.kind === 'trigger_health' && alert.triggerId) {
     // The trigger's own screen, rather than a list the reader has to search.
     return { to: triggerUrl(alert.triggerId) }

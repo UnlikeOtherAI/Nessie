@@ -145,7 +145,6 @@ const emptyList = {
 
 const listColumn = (canAuthor: boolean) => createElement(WorkflowsListColumn, {
   canAuthor,
-  designerAvailable: true,
   failedRunsCount: 0,
   filteredTemplates: [],
   onImported: () => {},

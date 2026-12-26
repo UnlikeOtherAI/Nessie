@@ -115,21 +115,12 @@ struct DocsInfoSheet: View {
   }
 
   private func search(_ info: ChatValue) -> String? {
+    guard isFolder(info) else { return DocsBadges.searchSentence(info["ownIndexing"]) }
     let indexing = info["indexing"]
     let (indexed, pending, left) = (indexing["indexed"].count, indexing["pending"].count, indexing["notIndexed"].count)
-    if isFolder(info) {
-      guard indexed + pending + left > 0 else { return nil }
-      return docsText(
-        "info.searchCounts", ["indexed": String(indexed), "pending": String(pending), "notIndexed": String(left)])
-    }
-    if pending > 0 { return docsText("info.indexing") }
-    if indexed > 0 { return docsText("info.searchable") }
-    if left == 0 { return docsText("info.preparing") }
-    switch info["kind"].text {
-    case "document": return docsText("info.notIndexedDraft")
-    case "spreadsheet": return docsText("info.notIndexedUnsaved")
-    default: return docsText("info.notIndexedKind")
-    }
+    guard indexed + pending + left > 0 else { return nil }
+    return docsText(
+      "info.searchCounts", ["indexed": String(indexed), "pending": String(pending), "notIndexed": String(left)])
   }
 
   private func sharing(_ info: ChatValue) -> String {

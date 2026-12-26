@@ -314,7 +314,6 @@
     "collapseChannels": "Kanäle in {{name}} zuklappen",
     "actionsFor": "Projektaktionen für {{name}}",
     "addChannel": "Kanal zum Projekt hinzufügen",
-    "renameIcon": "Name und Symbol ändern",
     "noChannels": "Es gibt noch keine Kanäle.",
     "deleteWarning": "Diese Aktion kann nicht rückgängig gemacht werden.",
     "delete": "Löschen",

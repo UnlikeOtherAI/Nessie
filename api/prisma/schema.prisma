@@ -3719,10 +3719,8 @@ enum UserAlertKind {
   knowledge_shared
   /// A local inference host or exact binding needs an authorised repair.
   local_inference_health
-  /// An agent set up a ticket trigger for this person; its machine access is
-  /// still the machines' owner's to set up. Written and read in the same
-  /// deploy: no push or realtime frame carries it, and an older replica's
-  /// visibility predicate has no arm for it, so it never reads the row.
+  /// Retired: ticket work has no per-trigger machine access, so nothing writes
+  /// or reads this kind. Kept for the rows already stored.
   trigger_machine_access
   /// A budget crossed its warn threshold, or first stopped work, this period;
   /// one row per active owner, pointing at the once-per-period marker. Written

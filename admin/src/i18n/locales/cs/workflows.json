@@ -206,8 +206,6 @@
   "openStepSettings": "Otevřít nastavení kroku",
   "panTool": "Posouvat (H)",
   "selectTool": "Vybírat (V)",
-  "designerNeedsLargerScreen": "Návrhář workflow potřebuje větší obrazovku. Otevřete toto workflow na tabletu nebo počítači.",
-  "noWorkflowsSmallScreen": "Zatím tu nejsou žádné workflow. Vytvořte ho na tabletu nebo počítači.",
   "runStatus": {
     "pending": "Čeká",
     "running": "Probíhá",

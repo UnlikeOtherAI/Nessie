@@ -206,8 +206,6 @@
   "openStepSettings": "Abrir los ajustes del paso",
   "panTool": "Mover (H)",
   "selectTool": "Seleccionar (V)",
-  "designerNeedsLargerScreen": "El diseñador de workflows necesita una pantalla más grande. Abre este workflow en una tableta o un ordenador.",
-  "noWorkflowsSmallScreen": "Aún no hay workflows. Crea uno en una tableta o un ordenador.",
   "runStatus": {
     "pending": "Pendiente",
     "running": "En curso",

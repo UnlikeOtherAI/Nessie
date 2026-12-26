@@ -45,7 +45,7 @@ test('held work opens its trigger’s machine access', () => {
   assert.deepEqual(waiting.title, {
     key: 'overview.computer.title', values: { count: 2, triggerName: 'Build board' },
   })
-  assert.equal(waiting.href, '/admin/automations/triggers/t%201#machine-access')
+  assert.equal(waiting.href, '/admin/computers')
 })
 
 test('accounts needing attention open Company connections, which lists the team’s and the organisation’s', () => {

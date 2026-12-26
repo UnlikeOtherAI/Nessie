@@ -4718,59 +4718,6 @@
         }
       }
     },
-    "%@ needs machine access: set it up from its Machine access section, or with the Agent Designer": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ potřebuje přístup k počítači: nastavte ho v části Přístup k počítači nebo v Návrháři agentů"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ benötigt Zugriff auf einen Computer: Richte ihn im Bereich „Computerzugriff“ oder im Agent Designer ein"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ needs machine access: set it up from its Machine access section, or with the Agent Designer"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ needs machine access: set it up from its Machine access section, or with the Agent Designer"
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ needs machine access: set it up from its Machine access section, or with the Agent Designer"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ necesita acceso al equipo: configúralo en Acceso al equipo o en el Diseñador de agentes"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ nécessite un accès à une machine : configurez-le dans Accès aux machines ou dans le concepteur d’agents"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ richiede l’accesso a un computer: configuralo nella sezione Accesso al computer o nel Designer degli agenti"
-          }
-        }
-      }
-    },
     "%@ needs your approval": {
       "extractionState": "manual",
       "localizations": {
@@ -8843,59 +8790,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Un membro del team ha chiesto al responsabile della fatturazione di controllare i pagamenti"
-          }
-        }
-      }
-    },
-    "A ticket trigger": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Spouštěč úkolů"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ein Ticket-Auslöser"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A ticket trigger"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A ticket trigger"
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A ticket trigger"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un disparador de tickets"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un déclencheur de ticket"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un trigger dei ticket"
           }
         }
       }
@@ -122808,7 +122702,7 @@
         }
       }
     },
-    "Anyone in the organisation can find this project and open it.": {
+    "Anyone in this team can find this project and open it.": {
       "extractionState": "manual",
       "localizations": {
         "cs": {
@@ -122826,19 +122720,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Anyone in the organisation can find this project and open it."
+            "value": "Anyone in this team can find this project and open it."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Anyone in the organisation can find this project and open it."
+            "value": "Anyone in this team can find this project and open it."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Anyone in the organization can find this project and open it."
+            "value": "Anyone in this team can find this project and open it."
           }
         },
         "es": {

@@ -172,7 +172,7 @@ export const AccessReadoutDialog = ({
     projectName,
   )
   const publicAudience = publicLinkOpens(publicLink.data)
-  const teamAudience = publicAudience && access.mode === 'space' && access.visibility === 'team'
+  const teamAudience = publicAudience && access.mode === 'space' && access.visibility === 'organization'
   const explanation = pageId && access.mode === 'project' ? documentsT('publicLinks.projectMembersAccess') : readout.body
 
   const webPage = sharedAsWebPage(subjectKind, title)

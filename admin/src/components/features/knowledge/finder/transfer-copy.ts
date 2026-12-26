@@ -43,7 +43,7 @@ export const transferAudienceLine = (
     return finderText('transferAudienceProject', 'Everyone in the project {{name}} will see {{subject}}.', { name: project, subject })
   }
   if (destination.visibility === 'organization') {
-    return finderText('transferAudienceOrg', 'Everyone in the organisation will see {{subject}}.', { subject })
+    return finderText('transferAudienceOrg', 'Everyone in this team will see {{subject}}.', { subject })
   }
   return finderText('transferAudienceShared', 'People added to {{name}} will see {{subject}}.', { name: destination.name, subject })
 }
@@ -112,8 +112,6 @@ export const transferRefusalSentence = (
       return finderText('transferRefusalAgentCore', 'An agent’s active instructions must stay with the agent.')
     case 'TRANSFER_TASK_BOUND':
       return finderText('transferRefusalTaskBound', 'Documents attached to a ticket must stay in its project.')
-    case 'TRANSFER_COPY_SPREADSHEET':
-      return finderText('transferRefusalSpreadsheetCopy', 'Spreadsheets can be moved, but can’t be copied yet.')
     case 'TRANSFER_WIDENS_BASIS':
       return finderText('transferRefusalWiderAudience', 'This would make restricted content visible to a wider audience.')
     case 'STORAGE_QUOTA_EXCEEDED':

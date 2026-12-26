@@ -56,9 +56,8 @@ export const UserAlertKindSchema = z.enum([
   // sends an unparseable realtime alert to an older replica.
   'local_inference_health',
   'task_set_health',
-  // An agent set up a ticket trigger for this person, and its machine access
-  // is still the machines' owner's to set up. Written in the deploy that adds
-  // it: nothing pushes or streams it, so no older replica is handed one.
+  // Retired: ticket work has no per-trigger machine access any more, so nothing
+  // writes or shows it. The value stays because stored rows still carry it.
   'trigger_machine_access',
   // A budget crossed its warn threshold, or first stopped work, this period.
   // It used to be a push alone, so an owner without a registered device never
@@ -253,10 +252,6 @@ export const UserAlertRecordSchema = z.object({
   taskSetId: z.string().uuid().nullable().optional(),
   knowledgePageId: z.string().uuid().nullable(),
   triggerId: z.string().uuid().nullable(),
-  // The trigger's own name, for the one kind whose line names it
-  // ("<trigger> needs machine access: …"). Optional: older rows and every
-  // other kind carry none.
-  triggerName: z.string().nullable().optional(),
   scheduledTriggerFailure: ScheduledTriggerFailureSchema.optional(),
   // An automatic-membership health alert is actionable only when the bell can
   // name the exact rule that failed. The optional shape preserves old rows

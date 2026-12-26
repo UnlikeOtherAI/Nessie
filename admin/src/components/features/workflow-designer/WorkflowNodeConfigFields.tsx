@@ -8,8 +8,9 @@ import { Notice } from '../../primitives/Notice'
 import { WorkflowClassifierFields } from './WorkflowClassifierFields'
 
 /**
- * The fields a step's kind needs: a channel, an instruction and a subject for
- * an agent; the tool's own arguments for a tool; an expression and a source
+ * The fields a step's kind needs: a channel, an instruction and a task name for
+ * an agent; a channel and the text for Message Send; the tool's own arguments
+ * for any other tool; an expression and a source
  * for a transform; the question and its outcomes for a classifier; and, for
  * a trigger, the sentence that says the real schedule lives elsewhere. Configuration the runtime will reject is flagged
  * while designing, not discovered when the run fails.
@@ -81,6 +82,45 @@ export const SettingsTextField = ({
   </label>
 )
 
+/** The room a step works in, with the warning its kind gives while none is chosen. */
+const SettingsChannelField = ({
+  channels,
+  missing,
+  onChange,
+  value,
+}: {
+  channels: ChannelRecord[]
+  missing: string
+  onChange: (channelId: string) => void
+  value: string
+}) => {
+  const { t } = useTranslation('workflows')
+  return (
+    <>
+      <label className="grid gap-1.5">
+        <span className={settingsLabelClass}>{t('channel')}</span>
+        <select
+          className={`${settingsInputClass} admin-select`}
+          onChange={(event) => onChange(event.target.value)}
+          value={value}
+        >
+          <option value="">{t('chooseChannel')}</option>
+          {channels.map((channel) => (
+            <option key={channel.id} value={channel.id}>
+              {channel.label}
+            </option>
+          ))}
+        </select>
+      </label>
+      {!value ? (
+        <Notice size="sm" tone="warning">
+          {missing}
+        </Notice>
+      ) : null}
+    </>
+  )
+}
+
 export const WorkflowNodeConfigFields = ({
   channels,
   config,
@@ -94,29 +134,14 @@ export const WorkflowNodeConfigFields = ({
 }) => {
   const { t } = useTranslation('workflows')
   if (node.type === 'agent') {
-    const channelId = readString(config, 'channelId')
     return (
       <div className="grid gap-3">
-        <label className="grid gap-1.5">
-          <span className={settingsLabelClass}>{t('channel')}</span>
-          <select
-            className={`${settingsInputClass} admin-select`}
-            onChange={(event) => onConfigPatch({ channelId: event.target.value })}
-            value={channelId}
-          >
-            <option value="">{t('chooseChannel')}</option>
-            {channels.map((channel) => (
-              <option key={channel.id} value={channel.id}>
-                {channel.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        {!channelId ? (
-          <Notice size="sm" tone="warning">
-            {t('agentNeedsChannel')}
-          </Notice>
-        ) : null}
+        <SettingsChannelField
+          channels={channels}
+          missing={t('agentNeedsChannel')}
+          onChange={(channelId) => onConfigPatch({ channelId })}
+          value={readString(config, 'channelId')}
+        />
         <SettingsTextField
           label={t('instruction')}
           multiline
@@ -136,6 +161,31 @@ export const WorkflowNodeConfigFields = ({
 
   if (node.type === 'tool') {
     const toolName = readString(config, 'toolName') || node.sourceId
+    if (toolName === 'message_send') {
+      const body = readString(config, 'body')
+      return (
+        <div className="grid gap-3">
+          <SettingsChannelField
+            channels={channels}
+            missing={t('messageNeedsChannel')}
+            onChange={(channelId) => onConfigPatch({ channelId })}
+            value={readString(config, 'channelId')}
+          />
+          <SettingsTextField
+            label={t('messageBody')}
+            multiline
+            onChange={(value) => onConfigPatch({ body: value })}
+            placeholder={t('messagePlaceholder')}
+            value={body}
+          />
+          {!body ? (
+            <Notice size="sm" tone="warning">
+              {t('sourceRequired', { label: t('messageBody') })}
+            </Notice>
+          ) : null}
+        </div>
+      )
+    }
     const fields = TOOL_FIELDS[toolName] ?? []
     const primaryField = fields[0]
     const missingPrimary =

@@ -6209,19 +6209,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Agents start work from the column menu: “Start work with an agent…” on a board column."
+            "value": "To have agents work on tickets, choose “Set up with Project Manager” on the General tab."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Agents start work from the column menu: “Start work with an agent…” on a board column."
+            "value": "To have agents work on tickets, choose “Set up with Project Manager” on the General tab."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Agents start work from the column menu: “Start work with an agent…” on a board column."
+            "value": "To have agents work on tickets, choose “Set up with Project Manager” on the General tab."
           }
         },
         "cs": {
@@ -24547,19 +24547,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "There are no projects in this organisation yet."
+            "value": "There are no projects in this team yet."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "There are no projects in this organisation yet."
+            "value": "There are no projects in this team yet."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "There are no projects in this organization yet."
+            "value": "There are no projects in this team yet."
           }
         },
         "cs": {
@@ -24653,19 +24653,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Projects in this organisation"
+            "value": "Projects in this team"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Projects in this organisation"
+            "value": "Projects in this team"
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Projects in this organization"
+            "value": "Projects in this team"
           }
         },
         "cs": {
@@ -24918,19 +24918,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Every project in your organisation. Ask a member to add you to one you are not in."
+            "value": "The projects you can see in this team. Ask a member to add you to one you are not in."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Every project in your organisation. Ask a member to add you to one you are not in."
+            "value": "The projects you can see in this team. Ask a member to add you to one you are not in."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Every project in your organization. Ask a member to add you to one you are not in."
+            "value": "The projects you can see in this team. Ask a member to add you to one you are not in."
           }
         },
         "cs": {
@@ -56029,19 +56029,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Everyone in the organisation can read this, along with the project's name and members."
+            "value": "Everyone in this team can read this, along with the project's name and members."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Everyone in the organisation can read this, along with the project's name and members."
+            "value": "Everyone in this team can read this, along with the project's name and members."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Everyone in the organization can read this, along with the project's name and members."
+            "value": "Everyone in this team can read this, along with the project's name and members."
           }
         },
         "cs": {

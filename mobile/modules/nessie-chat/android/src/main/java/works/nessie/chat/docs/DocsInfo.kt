@@ -95,24 +95,13 @@ private fun infoContents(session: PageSession, info: JSONObject): String {
 }
 
 private fun infoSearch(session: PageSession, info: JSONObject): String? {
+    if (!holdsPages(info)) return DocsBadges.searchSentence(session, info.obj("ownIndexing"))
     val indexing = info.obj("indexing")
     val indexed = indexing.optInt("indexed")
     val pending = indexing.optInt("pending")
     val left = indexing.optInt("notIndexed")
-    if (holdsPages(info)) {
-        if (indexed + pending + left == 0) return null
-        return session.docs("info.searchCounts", "indexed" to indexed, "pending" to pending, "notIndexed" to left)
-    }
-    return session.docs(
-        when {
-            pending > 0 -> "info.indexing"
-            indexed > 0 -> "info.searchable"
-            left == 0 -> "info.preparing"
-            info.text("kind") == "document" -> "info.notIndexedDraft"
-            info.text("kind") == "spreadsheet" -> "info.notIndexedUnsaved"
-            else -> "info.notIndexedKind"
-        },
-    )
+    if (indexed + pending + left == 0) return null
+    return session.docs("info.searchCounts", "indexed" to indexed, "pending" to pending, "notIndexed" to left)
 }
 
 private fun infoSharing(session: PageSession, info: JSONObject, names: DocsNames, subject: DocsSubject): String {

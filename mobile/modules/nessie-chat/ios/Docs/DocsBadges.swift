@@ -21,6 +21,17 @@ enum DocsBadges {
 
   static func failedIndexing(_ row: ChatValue) -> Bool { row["indexing"]["state"].text == "failed" }
 
+  /// Get Info's "Search" line: the row's words, and what a row stays quiet about.
+  static func searchSentence(_ state: ChatValue) -> String? {
+    switch (state["state"].text, state["reason"].text) {
+    case ("indexed", _): return docsText("info.searchable")
+    case ("failed", _): return docsText("indexing.failed")
+    case ("not_indexed", "draft"): return docsText("info.notIndexedDraft")
+    case ("not_indexed", "unsaved"): return docsText("info.notIndexedUnsaved")
+    default: return indexing(state)
+    }
+  }
+
   /// Quiet for what is searchable, and for a draft, which is indexed when it is published.
   private static func indexing(_ state: ChatValue) -> String? {
     switch state["state"].text {

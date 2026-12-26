@@ -2,7 +2,6 @@ import { useOpenRoute } from '../navigation/useOpenRoute'
 import { useTranslation } from 'react-i18next'
 import { useCallback, useMemo, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { useWorkflowDesignerAvailable } from '../components/features/workflow-designer/designer-availability'
 import type {
   WorkflowInstallationRecord,
   WorkflowRunRecord,
@@ -57,8 +56,6 @@ export function useWorkflowPage() {
   // The server's rule (`isWorkflowAdmin`): organisation owner or admin, read
   // from the session's roles — the same answer the designer and Test run use.
   const isWorkflowAdmin = useIsOrganizationAdmin()
-
-  const designerAvailable = useWorkflowDesignerAvailable()
 
   const [searchParams, setSearchParams] = useSearchParams()
   const searchQuery = searchParams.get('search') ?? ''
@@ -189,7 +186,7 @@ export function useWorkflowPage() {
       state: { returnTo: workflowsReturnPath },
     })
 
-  return { t, navigate, isWorkflowAdmin, designerAvailable, searchParams, searchQuery, selectedTemplateId,
+  return { t, navigate, isWorkflowAdmin, searchParams, searchQuery, selectedTemplateId,
     selectedInstallationId, selectedRunId, showFailedRuns, updateParams, setSearchQuery, setSelectedRunId,
     setShowFailedRuns, templatesList, failureCount, failedRunsList, failedRuns, installWorkflowTemplate,
     sortedTemplates, filteredTemplates, exactTemplate, selectedTemplate, selectedTemplateInstallations,
@@ -197,7 +194,7 @@ export function useWorkflowPage() {
 }
 
 export const WorkflowsPage = ({ host }: { host?: SettingsTabHostProps }) => {
-  const { t, navigate, isWorkflowAdmin, designerAvailable, searchParams, searchQuery, selectedTemplateId,
+  const { t, navigate, isWorkflowAdmin, searchParams, searchQuery, selectedTemplateId,
     selectedInstallationId, selectedRunId, showFailedRuns, updateParams, setSearchQuery, setSelectedRunId,
     setShowFailedRuns, templatesList, failureCount, failedRunsList, failedRuns, installWorkflowTemplate,
     sortedTemplates, filteredTemplates, exactTemplate, selectedTemplate, selectedTemplateInstallations,
@@ -228,7 +225,6 @@ export const WorkflowsPage = ({ host }: { host?: SettingsTabHostProps }) => {
     'workflows',
     <WorkflowsListColumn
       canAuthor={isWorkflowAdmin}
-      designerAvailable={designerAvailable}
       failedRunsCount={(showFailedRuns ? failedRunsList.total : undefined) ?? failureCount.data ?? failedRuns.length}
       filteredTemplates={filteredTemplates}
       key="workflows"
@@ -271,7 +267,6 @@ export const WorkflowsPage = ({ host }: { host?: SettingsTabHostProps }) => {
               },
             )
           }
-          canEdit={designerAvailable}
           onEdit={() =>
             void navigate(`${WORKFLOW_DESIGNER_PATH}/${selectedTemplate.id}`, {
               state: {
@@ -367,7 +362,7 @@ export const WorkflowsPage = ({ host }: { host?: SettingsTabHostProps }) => {
   return (
     <section className="flex h-full w-full min-h-0 flex-col">
       <ScreenHeader
-        actions={isWorkflowAdmin && designerAvailable ? [{
+        actions={isWorkflowAdmin ? [{
           icon: 'plus',
           id: 'new-workflow',
           label: t('newWorkflow'),

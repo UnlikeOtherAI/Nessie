@@ -19,7 +19,6 @@ export const alertInclude = {
   actorUser: { select: { displayName: true, uoaSub: true } },
   actorAgent: { select: { name: true } },
   automaticMembershipRule: { select: { team: { select: { name: true,externalTeamId:true } } } },
-  trigger: { select: { name: true } },
   budgetAlert: {
     select: { kind: true, percentUsed: true, period: true, scopeId: true, scopeType: true },
   },
@@ -181,7 +180,6 @@ export const mapAlertRecord = (
         ? alert.metadata['scheduledFailure'] : null,
     ).data,
   } : {}),
-  ...(alert.kind === 'trigger_machine_access' ? { triggerName: alert.trigger?.name ?? null } : {}),
   automaticMembershipRuleId: alert.automaticMembershipRuleId ?? null,
   automaticMembershipRuleTeamName: alert.automaticMembershipRule?.team.externalTeamId === null
     ? alert.automaticMembershipRule.team.name : null,

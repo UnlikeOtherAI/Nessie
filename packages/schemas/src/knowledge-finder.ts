@@ -280,6 +280,9 @@ export const KnowledgeItemInfoSchema = z.object({
     // unsupported / too large / draft / failed
     notIndexed: z.number().int().nonnegative(),
   }),
+  // The item's own state. The triple above cannot say why one item is not
+  // searchable, or that indexing it failed. A root folder is `not_applicable`.
+  ownIndexing: KnowledgeIndexingStateSchema,
   createdBy: NonEmptyStringSchema,
   createdAt: NonEmptyStringSchema,
   updatedAt: NonEmptyStringSchema, // max(updated_at) over the subtree

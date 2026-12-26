@@ -3,7 +3,7 @@
     "title": "Task sets",
     "new": "New task set",
     "subtitle": "Process ordered work one item at a time, and keep every result.",
-    "empty": "No task sets yet. Create one here, or choose Process with Task Set in Documents.",
+    "empty": "No task sets yet. Create one here, or choose Process with Batch Job in Documents.",
     "loadError": "Task sets could not be loaded.",
     "loading": "Loading task sets…",
     "tableLabel": "Task sets",

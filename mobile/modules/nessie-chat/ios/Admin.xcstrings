@@ -157462,7 +157462,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "One item isn’t synced: a space left out on purpose, a document with nothing to copy yet, or a link."
+            "value": "One item isn’t synced: an agent’s own space, a document with nothing to copy yet, or a link."
           }
         },
         "cs": {
@@ -157480,13 +157480,13 @@
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "One item isn’t synced: a space left out on purpose, a document with nothing to copy yet, or a link."
+            "value": "One item isn’t synced: an agent’s own space, a document with nothing to copy yet, or a link."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "One item isn’t synced: a space left out on purpose, a document with nothing to copy yet, or a link."
+            "value": "One item isn’t synced: an agent’s own space, a document with nothing to copy yet, or a link."
           }
         },
         "es": {
@@ -157514,7 +157514,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{count}} items aren’t synced: spaces left out on purpose, such as restricted ones, documents with nothing to copy yet, and links."
+            "value": "{{count}} items aren’t synced: agents’ own spaces, which are left out on purpose, documents with nothing to copy yet, and links."
           }
         },
         "cs": {
@@ -157532,13 +157532,13 @@
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{count}} items aren’t synced: spaces left out on purpose, such as restricted ones, documents with nothing to copy yet, and links."
+            "value": "{{count}} items aren’t synced: agents’ own spaces, which are left out on purpose, documents with nothing to copy yet, and links."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{count}} items aren’t synced: spaces left out on purpose, such as restricted ones, documents with nothing to copy yet, and links."
+            "value": "{{count}} items aren’t synced: agents’ own spaces, which are left out on purpose, documents with nothing to copy yet, and links."
           }
         },
         "es": {
@@ -195786,7 +195786,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ticket triggers whose work runs on this machine as its owner, confirmed once."
+            "value": "Earlier records of ticket triggers that were given this computer. To have an agent work tickets here, switch it on under Agents."
           }
         },
         "cs": {
@@ -195804,13 +195804,13 @@
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ticket triggers whose work runs on this machine as its owner, confirmed once."
+            "value": "Earlier records of ticket triggers that were given this computer. To have an agent work tickets here, switch it on under Agents."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ticket triggers whose work runs on this computer as its owner, confirmed once."
+            "value": "Earlier records of ticket triggers that were given this computer. To have an agent work tickets here, switch it on under Agents."
           }
         },
         "es": {
@@ -195942,7 +195942,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ending this access cancels tickets that are working or waiting and closes their coding sessions on these machines. {{author}} must set up access again before any tickets can run on a machine."
+            "value": "Ending this access cancels the tickets still working or waiting under it and closes their coding sessions on these computers. It cannot be set up again: agents now work tickets on the computers they are switched on for."
           }
         },
         "cs": {
@@ -195960,13 +195960,13 @@
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ending this access cancels tickets that are working or waiting and closes their coding sessions on these machines. {{author}} must set up access again before any tickets can run on a machine."
+            "value": "Ending this access cancels the tickets still working or waiting under it and closes their coding sessions on these computers. It cannot be set up again: agents now work tickets on the computers they are switched on for."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ending this access cancels tickets that are working or waiting and closes their coding sessions on these computers. {{author}} must set up access again before any tickets can run on a computer."
+            "value": "Ending this access cancels the tickets still working or waiting under it and closes their coding sessions on these computers. It cannot be set up again: agents now work tickets on the computers they are switched on for."
           }
         },
         "es": {
@@ -195994,7 +195994,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ending this access cancels tickets that are working or waiting and closes their coding sessions on these machines. {{author}} must set up access for “{{trigger}}” again before any tickets can run on a machine."
+            "value": "Ending this access cancels the tickets still working or waiting under “{{trigger}}” and closes their coding sessions on these computers. It cannot be set up again: agents now work tickets on the computers they are switched on for."
           }
         },
         "cs": {
@@ -196012,13 +196012,13 @@
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ending this access cancels tickets that are working or waiting and closes their coding sessions on these machines. {{author}} must set up access for “{{trigger}}” again before any tickets can run on a machine."
+            "value": "Ending this access cancels the tickets still working or waiting under “{{trigger}}” and closes their coding sessions on these computers. It cannot be set up again: agents now work tickets on the computers they are switched on for."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ending this access cancels tickets that are working or waiting and closes their coding sessions on these computers. {{author}} must set up access for “{{trigger}}” again before any tickets can run on a computer."
+            "value": "Ending this access cancels the tickets still working or waiting under “{{trigger}}” and closes their coding sessions on these computers. It cannot be set up again: agents now work tickets on the computers they are switched on for."
           }
         },
         "es": {
@@ -196618,7 +196618,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nothing runs here until {{author}} confirms it."
+            "value": "{{author}} never confirmed it, so nothing runs here under it."
           }
         },
         "cs": {
@@ -196636,13 +196636,13 @@
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nothing runs here until {{author}} confirms it."
+            "value": "{{author}} never confirmed it, so nothing runs here under it."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nothing runs here until {{author}} confirms it."
+            "value": "{{author}} never confirmed it, so nothing runs here under it."
           }
         },
         "es": {
@@ -196670,7 +196670,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{reason}}, so it waits until {{author}} confirms again."
+            "value": "{{reason}}, so nothing runs here under it."
           }
         },
         "cs": {
@@ -196688,13 +196688,13 @@
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{reason}}, so it waits until {{author}} confirms again."
+            "value": "{{reason}}, so nothing runs here under it."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{reason}}, so it waits until {{author}} confirms again."
+            "value": "{{reason}}, so nothing runs here under it."
           }
         },
         "es": {
@@ -196826,7 +196826,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Awaiting confirmation"
+            "value": "Never confirmed"
           }
         },
         "cs": {
@@ -196844,13 +196844,13 @@
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Awaiting confirmation"
+            "value": "Never confirmed"
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Awaiting confirmation"
+            "value": "Never confirmed"
           }
         },
         "es": {
@@ -236970,49 +236970,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The check could not finish. Try Check content again."
+            "value": "The check could not finish. Try Check content again. If it stays unavailable, read the instructions, approve this version in Skill details, then publish it."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kontrolu nelze dokončit. Zkuste znovu Zkontrolovat obsah."
+            "value": "Kontrolu nelze dokončit. Zkuste znovu Zkontrolovat obsah. Pokud zůstane nedostupná, přečtěte si pokyny, schvalte tuto verzi v Podrobnostech dovednosti a zveřejněte ji."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Prüfung konnte nicht abgeschlossen werden. Wählen Sie erneut Inhalt prüfen."
+            "value": "Die Prüfung konnte nicht abgeschlossen werden. Wählen Sie erneut Inhalt prüfen. Bleibt sie nicht verfügbar, lesen Sie die Anweisungen, geben Sie diese Version unter „Details zur Fähigkeit“ frei und veröffentlichen Sie sie."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "The check could not finish. Try Check content again."
+            "value": "The check could not finish. Try Check content again. If it stays unavailable, read the instructions, approve this version in Skill details, then publish it."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "The check could not finish. Try Check content again."
+            "value": "The check could not finish. Try Check content again. If it stays unavailable, read the instructions, approve this version in Skill details, then publish it."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "La comprobación no terminó. Vuelve a elegir Comprobar contenido."
+            "value": "La comprobación no terminó. Vuelve a elegir Comprobar contenido. Si sigue sin estar disponible, lee las instrucciones, aprueba esta versión en Detalles de la habilidad y publícala."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La vérification n’a pas pu se terminer. Réessayez Vérifier le contenu."
+            "value": "La vérification n’a pas pu se terminer. Réessayez Vérifier le contenu. Si elle reste indisponible, lisez les instructions, approuvez cette version dans Détails de la compétence, puis publiez-la."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "La verifica non è terminata. Riprova Verifica contenuto."
+            "value": "La verifica non è terminata. Riprova Verifica contenuto. Se resta non disponibile, leggi le istruzioni, approva questa versione in Dettagli della competenza e pubblicala."
           }
         }
       }
@@ -237022,49 +237022,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A complete check could not pass. Review the instructions and check again."
+            "value": "A complete check could not pass. Review the instructions and check again. If they are right as they stand, approve this version in Skill details, then publish it."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Úplná kontrola neprošla. Projděte pokyny a zopakujte kontrolu."
+            "value": "Úplná kontrola neprošla. Projděte pokyny a zopakujte kontrolu. Pokud jsou v pořádku tak, jak jsou, schvalte tuto verzi v Podrobnostech dovednosti a zveřejněte ji."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die vollständige Prüfung wurde nicht bestanden. Überarbeiten Sie die Anweisungen und prüfen Sie erneut."
+            "value": "Die vollständige Prüfung wurde nicht bestanden. Überarbeiten Sie die Anweisungen und prüfen Sie erneut. Sind sie so richtig, geben Sie diese Version unter „Details zur Fähigkeit“ frei und veröffentlichen Sie sie."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "A complete check could not pass. Review the instructions and check again."
+            "value": "A complete check could not pass. Review the instructions and check again. If they are right as they stand, approve this version in Skill details, then publish it."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "A complete check could not pass. Review the instructions and check again."
+            "value": "A complete check could not pass. Review the instructions and check again. If they are right as they stand, approve this version in Skill details, then publish it."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "La comprobación completa falló. Revisa las instrucciones y comprueba de nuevo."
+            "value": "La comprobación completa falló. Revisa las instrucciones y comprueba de nuevo. Si son correctas tal como están, aprueba esta versión en Detalles de la habilidad y publícala."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La vérification complète a échoué. Révisez les instructions puis vérifiez à nouveau."
+            "value": "La vérification complète a échoué. Révisez les instructions puis vérifiez à nouveau. Si elles sont correctes en l’état, approuvez cette version dans Détails de la compétence, puis publiez-la."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "La verifica completa non è riuscita. Rivedi le istruzioni e ripeti la verifica."
+            "value": "La verifica completa non è riuscita. Rivedi le istruzioni e ripeti la verifica. Se vanno bene così, approva questa versione in Dettagli della competenza e pubblicala."
           }
         }
       }
@@ -238218,49 +238218,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Approval applies to the current instructions and details. Editing them removes the approval until you approve the new version."
+            "value": "Approval applies to the current instructions and details. An approved version can be published when its check is uncertain or unavailable, but never when the check finds a problem. Any edit removes the approval until you approve the new version."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Schválení platí pro aktuální pokyny a údaje. Po úpravě je nutné novou verzi znovu schválit."
+            "value": "Schválení platí pro aktuální pokyny a údaje. Schválenou verzi lze zveřejnit i při nejistém výsledku nebo nedostupné kontrole, nikdy však, když kontrola najde problém. Po úpravě je nutné novou verzi znovu schválit."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Freigabe gilt für die aktuellen Anweisungen und Angaben. Nach Änderungen muss die neue Version erneut freigegeben werden."
+            "value": "Die Freigabe gilt für die aktuellen Anweisungen und Angaben. Eine freigegebene Version lässt sich auch bei unsicherer oder nicht verfügbarer Prüfung veröffentlichen, aber nie, wenn die Prüfung ein Problem findet. Nach Änderungen muss die neue Version erneut freigegeben werden."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Approval applies to the current instructions and details. Editing them removes the approval until you approve the new version."
+            "value": "Approval applies to the current instructions and details. An approved version can be published when its check is uncertain or unavailable, but never when the check finds a problem. Any edit removes the approval until you approve the new version."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Approval applies to the current instructions and details. Editing them removes the approval until you approve the new version."
+            "value": "Approval applies to the current instructions and details. An approved version can be published when its check is uncertain or unavailable, but never when the check finds a problem. Any edit removes the approval until you approve the new version."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "La aprobación se aplica a las instrucciones y los datos actuales. Si se modifican, hay que aprobar la nueva versión."
+            "value": "La aprobación se aplica a las instrucciones y los datos actuales. Una versión aprobada se puede publicar aunque la comprobación sea incierta o no esté disponible, pero nunca si encuentra un problema. Si se modifican, hay que aprobar la nueva versión."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "L’approbation concerne les instructions et les informations actuelles. Toute modification demande une nouvelle approbation."
+            "value": "L’approbation concerne les instructions et les informations actuelles. Une version approuvée peut être publiée même si la vérification est incertaine ou indisponible, mais jamais si elle trouve un problème. Toute modification demande une nouvelle approbation."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "L’approvazione riguarda le istruzioni e i dettagli attuali. Dopo una modifica occorre approvare la nuova versione."
+            "value": "L’approvazione riguarda le istruzioni e i dettagli attuali. Una versione approvata si può pubblicare anche se la verifica è incerta o non disponibile, ma mai se trova un problema. Dopo una modifica occorre approvare la nuova versione."
           }
         }
       }
@@ -389070,7 +389070,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No task sets yet. Create one here, or choose Process with Task Set in Documents."
+            "value": "No task sets yet. Create one here, or choose Process with Batch Job in Documents."
           }
         },
         "cs": {
@@ -389088,13 +389088,13 @@
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "No task sets yet. Create one here, or choose Process with Task Set in Documents."
+            "value": "No task sets yet. Create one here, or choose Process with Batch Job in Documents."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "No task sets yet. Create one here, or choose Process with Task Set in Documents."
+            "value": "No task sets yet. Create one here, or choose Process with Batch Job in Documents."
           }
         },
         "es": {
@@ -390838,7 +390838,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The processor’s authorization changed. Restore access and select it again."
+            "value": "The processor’s authorisation changed. Restore access and select it again."
           }
         },
         "cs": {
@@ -390856,7 +390856,7 @@
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "The processor’s authorization changed. Restore access and select it again."
+            "value": "The processor’s authorisation changed. Restore access and select it again."
           }
         },
         "en-US": {
@@ -391046,7 +391046,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The selected model needs attention. Check its connection and authorization."
+            "value": "The selected model needs attention. Check its connection and authorisation."
           }
         },
         "cs": {
@@ -391064,7 +391064,7 @@
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "The selected model needs attention. Check its connection and authorization."
+            "value": "The selected model needs attention. Check its connection and authorisation."
           }
         },
         "en-US": {
@@ -392658,7 +392658,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your access needs reauthorization. Restore your organization access before retrying."
+            "value": "Your access needs reauthorisation. Restore your organisation access before retrying."
           }
         },
         "cs": {
@@ -392676,7 +392676,7 @@
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your access needs reauthorization. Restore your organization access before retrying."
+            "value": "Your access needs reauthorisation. Restore your organisation access before retrying."
           }
         },
         "en-US": {
@@ -404046,7 +404046,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "channel"
+            "value": "added members"
           }
         },
         "cs": {
@@ -404064,13 +404064,13 @@
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "channel"
+            "value": "added members"
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "channel"
+            "value": "added members"
           }
         },
         "es": {
@@ -404306,7 +404306,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "team"
+            "value": "added members"
           }
         },
         "cs": {
@@ -404324,13 +404324,13 @@
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "team"
+            "value": "added members"
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "team"
+            "value": "added members"
           }
         },
         "es": {
@@ -441169,58 +441169,6 @@
         }
       }
     },
-    "workflows.designerNeedsLargerScreen": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The workflow designer needs a larger screen. Open this workflow on a tablet or a computer."
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Návrhář workflow potřebuje větší obrazovku. Otevřete toto workflow na tabletu nebo počítači."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Der Workflow-Designer braucht einen größeren Bildschirm. Öffne diesen Workflow auf einem Tablet oder Computer."
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The workflow designer needs a larger screen. Open this workflow on a tablet or a computer."
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The workflow designer needs a larger screen. Open this workflow on a tablet or a computer."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El diseñador de workflows necesita una pantalla más grande. Abre este workflow en una tableta o un ordenador."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le concepteur de workflow a besoin d’un écran plus grand. Ouvrez ce workflow sur une tablette ou un ordinateur."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Il designer workflow ha bisogno di uno schermo più grande. Apri questo workflow su un tablet o un computer."
-          }
-        }
-      }
-    },
     "workflows.draft": {
       "localizations": {
         "en": {
@@ -446577,6 +446525,162 @@
         }
       }
     },
+    "workflows.messageBody": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Message"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Message"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Message"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Message"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Message"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Message"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Message"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Message"
+          }
+        }
+      }
+    },
+    "workflows.messageNeedsChannel": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Message steps need a channel. The run fails without one."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Message steps need a channel. The run fails without one."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Message steps need a channel. The run fails without one."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Message steps need a channel. The run fails without one."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Message steps need a channel. The run fails without one."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Message steps need a channel. The run fails without one."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Message steps need a channel. The run fails without one."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Message steps need a channel. The run fails without one."
+          }
+        }
+      }
+    },
+    "workflows.messagePlaceholder": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What should the message say?"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What should the message say?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What should the message say?"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What should the message say?"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What should the message say?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What should the message say?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What should the message say?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What should the message say?"
+          }
+        }
+      }
+    },
     "workflows.missingWorkflowGraph": {
       "localizations": {
         "en": {
@@ -447665,58 +447769,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nessun workflow. Creane uno nel designer."
-          }
-        }
-      }
-    },
-    "workflows.noWorkflowsSmallScreen": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No workflows yet. Build one on a tablet or a computer."
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zatím tu nejsou žádné workflow. Vytvořte ho na tabletu nebo počítači."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Noch keine Workflows. Erstelle einen auf einem Tablet oder Computer."
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No workflows yet. Build one on a tablet or a computer."
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No workflows yet. Build one on a tablet or a computer."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aún no hay workflows. Crea uno en una tableta o un ordenador."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aucun workflow pour le moment. Créez-en un sur une tablette ou un ordinateur."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nessun workflow. Creane uno su un tablet o un computer."
           }
         }
       }
@@ -451470,7 +451522,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Subject (optional)"
+            "value": "Task name (optional)"
           }
         },
         "cs": {
@@ -451488,13 +451540,13 @@
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Subject (optional)"
+            "value": "Task name (optional)"
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Subject (optional)"
+            "value": "Task name (optional)"
           }
         },
         "es": {
@@ -452146,7 +452198,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Thread subject"
+            "value": "A short name for the agent’s task"
           }
         },
         "cs": {
@@ -452164,13 +452216,13 @@
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Thread subject"
+            "value": "A short name for the agent’s task"
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Thread subject"
+            "value": "A short name for the agent’s task"
           }
         },
         "es": {
@@ -458854,7 +458906,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Organize T3 session"
+            "value": "Organise T3 session"
           }
         },
         "cs": {
@@ -458872,7 +458924,7 @@
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Organize T3 session"
+            "value": "Organise T3 session"
           }
         },
         "en-US": {
