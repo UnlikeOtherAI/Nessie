@@ -65,6 +65,11 @@ struct AutoBatchForm: View {
     }
   }
 
+  private func conversations(_ agentID: String) -> [ChatValue] {
+    AutoBatchDraft.receiverChannels(
+      channels.data?.items ?? [], agent: agents.data?.items.first { $0.id == agentID })
+  }
+
   private var sourceSpace: String {
     page.data?.id == sourcePage && !sourcePage.isEmpty ? page.data?["spaceId"].text ?? "" : ""
   }
@@ -315,9 +320,11 @@ struct AutoBatchForm: View {
         [("", adminText("taskSets.form.noReceiver"))] + (agents.data?.items ?? []).map {
           ($0.id, $0["name"].text + " · " + String($0.id.prefix(8)))
         }) { next in
+        // A conversation the newly chosen agent is not in is dropped with the old agent.
+        let kept = conversations(next).contains { $0.id == receiver["channelId"].text }
         change { draft in
           draft.receiver = next.isEmpty ? .null : .object([
-            "agentId": .string(next), "channelId": .string(receiver["channelId"].text),
+            "agentId": .string(next), "channelId": .string(kept ? receiver["channelId"].text : ""),
             "instructions": .string(receiver["instructions"].text)
           ])
         }
@@ -327,11 +334,16 @@ struct AutoBatchForm: View {
     if let pending = channels.state(session, adminText("taskSets.form.conversationsError"), prefix: "channels-") {
       items += pending
     } else {
-      items.append(.select("channel", adminText("taskSets.form.receiverConversation"), receiver["channelId"].text,
+      let offered = conversations(receiver["agentId"].text)
+      let chosen = offered.contains { $0.id == receiver["channelId"].text } ? receiver["channelId"].text : ""
+      items.append(.select("channel", adminText("taskSets.form.receiverConversation"), chosen,
         [("", adminText("taskSets.form.chooseConversation"))]
-          + (channels.data?.items ?? []).map { ($0.id, $0["label"].text) }) { next in
+          + offered.map { ($0.id, $0["label"].text) }) { next in
         change { $0.receive("channelId", next) }
       })
+      if offered.isEmpty {
+        items.append(.notice("channel-none", adminText("taskSets.form.noEligibleConversation")))
+      }
     }
     items.append(text("receiver-notes", adminText("taskSets.form.receiverInstructions"),
       receiver["instructions"].text, area: true, required: true) { $0.receive("instructions", $1) })

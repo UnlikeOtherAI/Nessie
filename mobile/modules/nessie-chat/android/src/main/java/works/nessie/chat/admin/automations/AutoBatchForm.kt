@@ -45,6 +45,9 @@ internal class AutoBatchForm(
     private val source: AutoValue? get() = page.data?.takeIf { sourcePage.isNotEmpty() && it.id == sourcePage }
     private val sourceSpace: String get() = source?.get("spaceId")?.text.orEmpty()
 
+    private fun conversations(agentId: String): List<AutoValue> = AutoBatchDraft.receiverChannels(
+        channels.data?.items.orEmpty(), agents.data?.items.orEmpty().firstOrNull { it.id == agentId })
+
     @Composable
     fun Load() {
         AutoLoad { processors.load(session, "/api/v1/tasks/task-sets/processors") }
@@ -267,19 +270,23 @@ internal class AutoBatchForm(
                 listOf(none) + agents.data?.items.orEmpty().map {
                     it.id to it["name"].text + " · " + it.id.take(8)
                 }) { next ->
+                // A conversation the newly chosen agent is not in is dropped with the old agent.
+                val kept = conversations(next).firstOrNull { it.id == receiver["channelId"].text }?.id.orEmpty()
                 val chosen = if (next.isEmpty()) AutoValue.NULL else autoObject(
-                    "agentId" to next, "channelId" to receiver["channelId"].text,
-                    "instructions" to receiver["instructions"].text)
+                    "agentId" to next, "channelId" to kept, "instructions" to receiver["instructions"].text)
                 change { it.copy(receiver = chosen) }
             }
         }
         if (receiver.isNull) return refused("receiver")
         if (!pending(channels, adminText("taskSets.form.conversationsError"), "channels-")) {
             val none = "" to adminText("taskSets.form.chooseConversation")
-            select("channel", adminText("taskSets.form.receiverConversation"), receiver["channelId"].text,
-                listOf(none) + channels.data?.items.orEmpty().map { it.id to it["label"].text }) { next ->
+            val offered = conversations(receiver["agentId"].text)
+            val chosen = offered.firstOrNull { it.id == receiver["channelId"].text }?.id.orEmpty()
+            select("channel", adminText("taskSets.form.receiverConversation"), chosen,
+                listOf(none) + offered.map { it.id to it["label"].text }) { next ->
                 change { it.receive("channelId", next) }
             }
+            if (offered.isEmpty()) notice("channel-none", adminText("taskSets.form.noEligibleConversation"))
         }
         text("receiver-notes", adminText("taskSets.form.receiverInstructions"), receiver["instructions"].text,
             area = true, required = true) { receive("instructions", it) }

@@ -74,6 +74,15 @@ internal data class AutoBatchDraft(
         val EMPTY = autoObject("provider" to "", "model" to "")
         private val NUMBERS = setOf("headerRow", "firstRow", "lastRow")
 
+        /**
+         * The conversations a receiver agent can be handed a job in: ones its owner is a member of and
+         * the agent is in. The server accepts no other.
+         */
+        fun receiverChannels(channels: List<AutoValue>, agent: AutoValue?): List<AutoValue> {
+            val bound = agent?.get("channelIds")?.items.orEmpty().map { it.text }.toSet()
+            return channels.filter { it["viewerIsMember"].yes && it.id in bound }
+        }
+
         /** A new job, with the file Documents sent it when it did. */
         fun from(query: Map<String, String>): AutoBatchDraft {
             val page = query["sourcePageId"] ?: return AutoBatchDraft()

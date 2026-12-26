@@ -134,6 +134,7 @@
     "conversationsLoading": "Loading conversations…",
     "receiverConversation": "Receiver conversation",
     "chooseConversation": "Choose a conversation",
+    "noEligibleConversation": "This agent is in none of your conversations. Add it to one, or choose another agent.",
     "receiverInstructions": "Receiver instructions",
     "checkField": "Check this field.",
     "creating": "Creating…"

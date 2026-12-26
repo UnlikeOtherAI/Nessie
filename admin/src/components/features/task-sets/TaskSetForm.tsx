@@ -8,6 +8,7 @@ import { QueryState } from '../../shared/QueryState'
 import { SaveStatus } from '../../shared/SaveStatus'
 import { TaskSetSourceFields } from './TaskSetSourceFields'
 import { TaskSetOutputFields } from './TaskSetOutputFields'
+import { receiverChannels } from './receiver-channels'
 
 /**
  * A batch job's work, processor, input, output and receiver. A new one is
@@ -21,6 +22,11 @@ export const TaskSetForm = (props: TaskSetFormProps) => {
   const { sourceLocked = false, receiverOnly = false, saveAsItChanges = false, submitLabel } = props
   const { t, draft, saveError, processors, agents, channels, selected, submit, writes, errorFor, refusal,
     type, patch, create } = useTaskSetForm(props)
+  const conversationsFor = (agentId: string) => receiverChannels(channels.data,
+    agents.data?.find((agent) => agent.id === agentId))
+  const conversations = conversationsFor(draft.receiver?.agentId ?? '')
+  const conversationId = conversations.some((channel) => channel.id === draft.receiver?.channelId)
+    ? draft.receiver?.channelId : ''
   return (
     <form className="grid gap-8" noValidate onBlur={saveAsItChanges ? writes.flush : undefined} onSubmit={(event) => {
       event.preventDefault()
@@ -106,10 +112,14 @@ export const TaskSetForm = (props: TaskSetFormProps) => {
           {receiverOnly ? <p className="text-sm text-[color:var(--tx2)]">{t('form.receiverOnly')}</p> : null}
           <QueryState errorLabel={t('form.agentsError')} loadingLabel={t('form.agentsLoading')} query={agents}>
             {() => <FormField help={t('form.receiverHelp')} label={t('form.receiverAgent')}>
-              <Select onChange={(event) => patch({ receiver: event.target.value ? {
-                agentId: event.target.value, channelId: draft.receiver?.channelId ?? '',
-                instructions: draft.receiver?.instructions ?? '',
-              } : null })} value={draft.receiver?.agentId ?? ''}>
+              <Select onChange={(event) => {
+                const agentId = event.target.value
+                // A conversation the newly chosen agent is not in is dropped with the old agent.
+                const kept = conversationsFor(agentId).find((channel) => channel.id === draft.receiver?.channelId)
+                patch({ receiver: agentId ? {
+                  agentId, channelId: kept?.id ?? '', instructions: draft.receiver?.instructions ?? '',
+                } : null })
+              }} value={draft.receiver?.agentId ?? ''}>
                 <option value="">{t('form.noReceiver')}</option>
                 {(agents.data ?? []).map((agent) => <option key={agent.id} value={agent.id}>
                   {agent.name} · {agent.id.slice(0, 8)}
@@ -119,13 +129,14 @@ export const TaskSetForm = (props: TaskSetFormProps) => {
           </QueryState>
           {draft.receiver ? <>
             <QueryState errorLabel={t('form.conversationsError')} loadingLabel={t('form.conversationsLoading')} query={channels}>
-              {() => <FormField label={t('form.receiverConversation')} required>
+              {() => <FormField label={t('form.receiverConversation')} required
+                help={conversations.length ? undefined : t('form.noEligibleConversation')}>
                 <Select onChange={(event) => {
                   patch({ receiver: { ...draft.receiver!, channelId: event.target.value } })
                 }}
-                  value={draft.receiver?.channelId ?? ''}>
+                  value={conversationId}>
                   <option value="">{t('form.chooseConversation')}</option>
-                  {(channels.data ?? []).map((channel) =>
+                  {conversations.map((channel) =>
                     <option key={channel.id} value={channel.id}>{channel.label}</option>)}
                 </Select>
               </FormField>}
