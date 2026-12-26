@@ -86,7 +86,7 @@ export function registerRetainedImportRoutes(app: FastifyInstance, deps: RouteDe
       return createApiResponse(await revokeRetainedImportGrant(deps.prisma, actor.actorContext, params.grantId))
     } catch (error) { if (sendExecutorError(reply, error)) return reply; throw error }
   })
-  app.post('/api/executor-daemon/retained-import', async (request, reply) => {
+  app.post('/api/executor-daemon/retained-import', { config: { public: true } }, async (request, reply) => {
     const input = parseInput(DaemonOperation, request.body, reply)
     if (!input) return reply
     reply.header('Cache-Control', 'no-store')

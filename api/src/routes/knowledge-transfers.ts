@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 
 import { Prisma } from '@prisma/client'
 import type { FastifyInstance } from 'fastify'
+import { selectedTeamIdOf } from '@nessie/db'
 import { canModifyProject, findAccessibleTask } from '@nessie/team-admin'
 import { createTaskActivityGate } from './task-activity-gate.js'
 import { canWriteSpace, collectTransferSubtree, isSpaceInViewerTeam } from '@nessie/knowledge'
@@ -317,15 +318,36 @@ export const registerKnowledgeTransferRoutes = (
       LIMIT 1
     `)
     const row = rows[0]
-    const payloadOrg = row
+    const payloadRecord = row
       && row.payload
       && typeof row.payload === 'object'
       && !Array.isArray(row.payload)
-      ? (row.payload as Record<string, unknown>)['organizationId']
+      ? (row.payload as Record<string, unknown>)
+      : null
+    const payloadOrg = payloadRecord?.['organizationId']
+    const payloadActor = payloadRecord?.['actor']
+    const payloadActorId = payloadActor && typeof payloadActor === 'object' && !Array.isArray(payloadActor)
+      ? (payloadActor as Record<string, unknown>)['actorId']
       : undefined
-    // A transfer belonging to another tenant is indistinguishable here from one
-    // that never existed.
-    if (!row || payloadOrg !== actorContext.tenant.organizationId) {
+    const payloadAuthority = payloadRecord?.['authority']
+    const payloadOrigin = payloadAuthority && typeof payloadAuthority === 'object' && !Array.isArray(payloadAuthority)
+      ? (payloadAuthority as Record<string, unknown>)['origin']
+      : undefined
+    const payloadTenant = payloadOrigin && typeof payloadOrigin === 'object' && !Array.isArray(payloadOrigin)
+      ? (payloadOrigin as Record<string, unknown>)['tenant']
+      : undefined
+    const payloadTeamId = payloadTenant && typeof payloadTenant === 'object' && !Array.isArray(payloadTenant)
+      ? (payloadTenant as Record<string, unknown>)['teamId']
+      : undefined
+    const selectedTeamId = selectedTeamIdOf(actorContext.tenant)
+    // A transfer belonging to another tenant, team, or actor is indistinguishable
+    // here from one that never existed.
+    if (
+      !row
+      || payloadOrg !== actorContext.tenant.organizationId
+      || payloadActorId !== actorContext.actor.actorId
+      || (selectedTeamId && typeof payloadTeamId === 'string' && payloadTeamId !== selectedTeamId)
+    ) {
       sendApiError(reply, 404, 'TRANSFER_NOT_FOUND', 'Transfer not found')
       return reply
     }

@@ -98,6 +98,7 @@ export type ToolListFilters = {
   status?: ToolRegistryEntryStatus
   source?: ToolRegistrySource
   scopeKey?: string
+  visibilityWhere?: Prisma.ToolRegistryEntryWhereInput
 }
 
 type PrismaToolRegistryRow = Prisma.ToolRegistryEntryGetPayload<{
@@ -185,6 +186,7 @@ export const listToolRegistry = async (
     },
     where: {
       OR: [{ organizationId: null }, { organizationId }],
+      ...(filters.visibilityWhere ? { AND: [filters.visibilityWhere] } : {}),
       ...(filters.status ? { status: filters.status } : {}),
       ...(filters.source ? { source: toPrismaToolRegistrySource(filters.source) as never } : {}),
       ...(filters.scopeKey ? { scopeKey: filters.scopeKey } : {}),
@@ -205,6 +207,7 @@ export type CreateGrantInput = (
   config?: Record<string, unknown>
   roleId?: string | null
   agentId?: string | null
+  visibilityWhere?: Prisma.ToolRegistryEntryWhereInput
 }
 
 export const createGrant = async (
@@ -226,18 +229,21 @@ export const createGrant = async (
     )
   }
 
-  // Scope the registry lookup to the caller's organization. The OR clause
-  // preserves access to global (`organizationId: null`) registry entries while
-  // blocking cross-org access — an owner in org A can no longer manage grants
-  // for tools owned by org B even if they know the id.
+  // Scope the registry lookup to the caller's organization. Agent grants may
+  // target global (`organizationId: null`) tools because `agent.organizationId`
+  // scopes the grant per tenant. Role grants carry no organization column, so
+  // they are restricted to tools owned by the caller's organization.
   const tool = await prisma.toolRegistryEntry.findFirst({
     where: {
       id: input.toolRegistryEntryId,
-      OR: [{ organizationId: null }, { organizationId: input.organizationId }],
+      OR: hasRole
+        ? [{ organizationId: input.organizationId }]
+        : [{ organizationId: null }, { organizationId: input.organizationId }],
+      ...(input.visibilityWhere ? { AND: [input.visibilityWhere] } : {}),
     },
-    select: { id: true },
+    select: { id: true, organizationId: true },
   })
-  if (!tool) {
+  if (!tool || (hasRole && tool.organizationId !== input.organizationId)) {
     throw new ToolGrantError(
       TOOL_GRANT_ERROR_CODES.TOOL_NOT_FOUND,
       `Tool registry entry ${input.toolRegistryEntryId} not found`,
@@ -320,18 +326,21 @@ export const deleteGrant = async (
   toolRegistryEntryId: string,
   grantId: string,
   /** A human request names its person and the team they stand in; maintenance names neither. */
-  actor?: { userId: string; teamId: string },
+  actor?: { userId: string; teamId: string; visibilityWhere?: Prisma.ToolRegistryEntryWhereInput },
 ): Promise<boolean> => {
   const actorUserId = actor?.userId
   // Re-scope the registry lookup so org B cannot delete grants belonging to
   // org A's tool even if it knows the grant id. Same OR rule as createGrant:
-  // global tools (organizationId: null) remain reachable to every org.
+  // global tools (organizationId: null) remain reachable to every org for their
+  // own agent grants, while role grants (`agentId: null`) are only deletable on
+  // tools owned by the caller's organization.
   const tool = await prisma.toolRegistryEntry.findFirst({
     where: {
       id: toolRegistryEntryId,
       OR: [{ organizationId: null }, { organizationId }],
+      ...(actor?.visibilityWhere ? { AND: [actor.visibilityWhere] } : {}),
     },
-    select: { id: true },
+    select: { id: true, organizationId: true },
   })
   if (!tool) return false
 
@@ -340,7 +349,7 @@ export const deleteGrant = async (
       id: grantId,
       toolId: toolRegistryEntryId,
       OR: [
-        { agentId: null },
+        ...(tool.organizationId === organizationId ? [{ agentId: null, tool: { organizationId } }] : []),
         {
           agent: {
             organizationId,

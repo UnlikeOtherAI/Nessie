@@ -12,6 +12,7 @@ import {
   type ModelClient,
 } from '@nessie/runtime'
 import type { FastifyReply } from 'fastify'
+import { API_SECURITY_HEADERS } from '../lib/security-headers.js'
 
 /**
  * A chat that edits what is open beside it: the model is called in-process,
@@ -89,6 +90,7 @@ export const writeSseEvent = (
  */
 export const openEventStream = (reply: FastifyReply, corsHeaders: Record<string, string>): void => {
   reply.raw.writeHead(200, {
+    ...API_SECURITY_HEADERS,
     ...corsHeaders,
     'Cache-Control': 'no-cache',
     'Connection': 'keep-alive',

@@ -25,7 +25,9 @@ import {
 import {
   fromPrismaToolGrantSource,
   setToolRegistryEntriesStatus,
+  toolRegistryInstanceVisibilityWhere,
 } from '@nessie/mcp-manage'
+import { requestMcpAccess } from './instance-access.js'
 import { ensureExecutorLogicalTools } from '@nessie/executor-manage'
 import { agentRealtimeScopes, agentWorkingInTeamWhere, buildAgentVisibilityWhere, selectedTeamIdOf } from '@nessie/db'
 import { ensureBuiltinToolsRegistered } from '../../services/tools.js'
@@ -209,10 +211,12 @@ export const registerMcpToolsRoutes = (
       ensureExecutorLogicalTools(prisma, actorContext.tenant.organizationId),
     ])
 
+    const access = await requestMcpAccess(prisma, actorContext)
     const tools = await listToolRegistry(prisma, actorContext.tenant.organizationId, {
       status: statusParsed?.success ? statusParsed.data : undefined,
       source: sourceParsed?.success ? sourceParsed.data : undefined,
       scopeKey: query.scopeKey,
+      visibilityWhere: toolRegistryInstanceVisibilityWhere(access, actorContext.actor.actorId),
     })
     const withGrants = await attachGrantsToRegistryEntries(
       prisma,
@@ -253,11 +257,13 @@ export const registerMcpToolsRoutes = (
       return reply
     }
 
+    const access = await requestMcpAccess(prisma, actorContext)
     try {
       const result = await setToolRegistryEntriesStatus(prisma, {
         organizationId: actorContext.tenant.organizationId,
         status: body.status,
         toolRegistryEntryIds: body.toolRegistryEntryIds,
+        visibilityWhere: toolRegistryInstanceVisibilityWhere(access, actorContext.actor.actorId),
       })
       return createApiResponse(SetToolRegistryStatusResponseSchema.parse(result))
     } catch (error) {
@@ -380,6 +386,7 @@ export const registerMcpToolsRoutes = (
       return reply
     }
 
+    const access = await requestMcpAccess(prisma, actorContext)
     try {
       const grant = await createGrant(prisma, {
         actorUserId: actorContext.actor.actorId,
@@ -390,6 +397,7 @@ export const registerMcpToolsRoutes = (
         config: body.config,
         roleId: body.roleId,
         agentId: body.agentId,
+        visibilityWhere: toolRegistryInstanceVisibilityWhere(access, actorContext.actor.actorId),
       })
       return reply.code(201).send(createApiResponse(grant))
     } catch (error) {
@@ -410,12 +418,17 @@ export const registerMcpToolsRoutes = (
         rejectExecutorManagedTool(reply)
         return reply
       }
+      const access = await requestMcpAccess(prisma, actorContext)
       const deleted = await deleteGrant(
         prisma,
         actorContext.tenant.organizationId,
         toolRegistryEntryId,
         grantId,
-        { teamId: selectedTeamIdOf(actorContext.tenant), userId: actorContext.actor.actorId },
+        {
+          teamId: selectedTeamIdOf(actorContext.tenant),
+          userId: actorContext.actor.actorId,
+          visibilityWhere: toolRegistryInstanceVisibilityWhere(access, actorContext.actor.actorId),
+        },
       )
       if (!deleted) {
         sendApiError(

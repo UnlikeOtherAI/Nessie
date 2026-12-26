@@ -29,6 +29,7 @@ import {
 } from '@nessie/team-admin'
 
 import { listExecutorAgentAccess } from '../executor-management-reads.js'
+import { canAccessRequestInstance } from '../mcp-instance-access.js'
 import { viewerTeamIds } from './account-reads.js'
 import type { AccountViewer } from './account-sources.js'
 
@@ -164,6 +165,7 @@ const readMailboxGrants = async (
 const readAppGrants = async (
   prisma: PrismaClient,
   viewer: AccountViewer,
+  actor: AuthorizedActionContext,
   instanceId: string,
 ): Promise<AccountAgentGrants | null> => {
   const instance = await prisma.mcpServerInstance.findFirst({
@@ -213,8 +215,9 @@ const readAppGrants = async (
   }
   // A shared connection is granted per agent, one policy entry per
   // capability it provides — the app page's own switch, and owner-only as
-  // the route that writes it is.
+  // the route that writes it is. Enforce selected-team visibility first.
   if (!viewer.isOrganizationAdmin) return null
+  if (!(await canAccessRequestInstance(prisma, actor, instance))) return null
   const explicit = instance.toolRegistryEntries.filter(registryEntryRequiresExplicitPolicy)
   const targets = await listAgentToolPolicyTargets(
     prisma, viewer.organizationId, viewer.userId, viewer.teamId,
@@ -286,7 +289,7 @@ export const readAccountAgentGrants = async (
     case 'mailbox':
       return readMailboxGrants(prisma, viewer, target.id)
     case 'app':
-      return readAppGrants(prisma, viewer, target.id)
+      return readAppGrants(prisma, viewer, actor, target.id)
     case 'computer':
       return readComputerGrants(prisma, actor, target.id)
     default:

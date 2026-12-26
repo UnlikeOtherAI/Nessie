@@ -1,9 +1,13 @@
-import type { FastifyInstance } from 'fastify'
-import type { FileService } from '@nessie/runtime'
-import type { AuthorizedActionContext } from '@nessie/schemas'
+import type { FastifyInstance, FastifyReply } from 'fastify'
+import { selectedTeamIdOf } from '@nessie/db'
+import { canReadSpace, isSpaceInViewerTeam } from '@nessie/knowledge'
+import { projectContentReadLevel, type FileService } from '@nessie/runtime'
+import { isAdminActor, type AuthorizedActionContext } from '@nessie/schemas'
+import { projectInTeamWhere } from '@nessie/team-admin'
 import { z } from 'zod'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import { requireKnowledgePolicy, type KnowledgeRouteDeps } from './knowledge-base-access.js'
+import { isGuestActor } from '../lib/guest-api-access.js'
+import { createKnowledgeAccess, requireKnowledgePolicy, type KnowledgeRouteDeps } from './knowledge-base-access.js'
 
 const StorageUsageQuerySchema = z.object({
   scopeType: z.enum(['organization', 'project', 'team', 'space', 'uploader']).default('organization'),
@@ -17,6 +21,104 @@ const usageScopeId = (
 ): string | null => {
   if (scopeType === 'organization') return actorContext.tenant.organizationId
   return scopeId ?? null
+}
+
+const authorizeStorageScope = async (
+  deps: KnowledgeRouteDeps,
+  access: ReturnType<typeof createKnowledgeAccess>,
+  actorContext: AuthorizedActionContext,
+  scopeType: 'organization' | 'project' | 'team' | 'space' | 'uploader',
+  scopeId: string,
+  reply: FastifyReply,
+): Promise<boolean> => {
+  const organizationId = actorContext.tenant.organizationId
+  const userId = actorContext.actor.actorId
+  const teamId = selectedTeamIdOf(actorContext.tenant)
+  const guest = isGuestActor(actorContext)
+  const admin = !guest && isAdminActor(actorContext)
+
+  if (scopeType === 'organization') {
+    if (!admin) {
+      sendApiError(reply, 403, 'FORBIDDEN', 'Organization administrator access required')
+      return false
+    }
+    return true
+  }
+  if (scopeType === 'team') {
+    if (guest) {
+      sendApiError(reply, 403, 'FORBIDDEN', 'Team storage usage is not available to guests')
+      return false
+    }
+    if (!teamId || scopeId !== teamId) {
+      sendApiError(reply, 404, 'TEAM_NOT_FOUND', 'Team not found')
+      return false
+    }
+    return true
+  }
+  if (scopeType === 'project') {
+    const project = await deps.prisma.project.findFirst({
+      where: {
+        id: scopeId,
+        organizationId,
+        deletedAt: null,
+        AND: [projectInTeamWhere(teamId, userId)],
+      },
+      select: {
+        id: true,
+        isSecurityProject: true,
+        visibility: true,
+        members: { where: { userId }, select: { userId: true }, take: 1 },
+      },
+    })
+    if (!project) {
+      sendApiError(reply, 404, 'PROJECT_NOT_FOUND', 'Project not found')
+      return false
+    }
+    const isMember = project.members.length > 0
+    if (guest && !isMember) {
+      sendApiError(reply, 404, 'PROJECT_NOT_FOUND', 'Project not found')
+      return false
+    }
+    const level = projectContentReadLevel({
+      visibility: project.visibility,
+      isMember,
+      isOrganizationAdmin: project.isSecurityProject ? false : admin,
+    })
+    if (level !== 'full') {
+      sendApiError(reply, 404, 'PROJECT_NOT_FOUND', 'Project not found')
+      return false
+    }
+    return true
+  }
+  if (scopeType === 'space') {
+    const [space, viewer] = await Promise.all([
+      access.provider.getSpace(organizationId, scopeId),
+      access.buildViewer(actorContext),
+    ])
+    if (!space || !isSpaceInViewerTeam(space, viewer) || !canReadSpace(space, viewer)) {
+      sendApiError(reply, 404, 'KNOWLEDGE_SPACE_NOT_FOUND', 'Space not found')
+      return false
+    }
+    return true
+  }
+  if (scopeId === userId) return true
+  if (!admin) {
+    sendApiError(reply, 403, 'FORBIDDEN', 'You can only view your own storage usage')
+    return false
+  }
+  const member = await deps.prisma.organizationMember.findFirst({
+    where: { organizationId, userId: scopeId, deactivatedAt: null },
+    select: { userId: true },
+  })
+  const teamMember = member ? null : await deps.prisma.teamMember.findFirst({
+    where: { teamId, userId: scopeId },
+    select: { userId: true },
+  })
+  if (!member && !teamMember) {
+    sendApiError(reply, 404, 'NOT_FOUND', 'Member not found')
+    return false
+  }
+  return true
 }
 
 const readUsage = async (
@@ -47,6 +149,7 @@ const readUsage = async (
 
 export const registerKnowledgeStorageUsageRoutes = (app: FastifyInstance, deps: KnowledgeRouteDeps): void => {
   const { requireActorContext, fileService } = deps
+  const access = createKnowledgeAccess(deps)
   // ─── Storage usage (reporting) ────────────────────────────────────────────
   app.get('/api/v1/knowledge/storage-usage', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
@@ -59,6 +162,9 @@ export const registerKnowledgeStorageUsageRoutes = (app: FastifyInstance, deps: 
     const scopeId = usageScopeId(actorContext, scopeType, query.scopeId)
     if (!scopeId) {
       return sendApiError(reply, 400, 'SCOPE_ID_REQUIRED', 'scopeId is required for this scope')
+    }
+    if (!(await authorizeStorageScope(deps, access, actorContext, scopeType, scopeId, reply))) {
+      return reply
     }
     const usage = await readUsage(fileService, actorContext.tenant.organizationId, scopeType, scopeId)
     return createApiResponse(usage)

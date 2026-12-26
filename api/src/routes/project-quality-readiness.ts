@@ -44,6 +44,7 @@ export const registerProjectQualityReadinessRoutes = (
       },
       select: {
         id: true,
+        isSecurityProject: true,
         teamId: true,
         visibility: true,
         liveVerificationTarget: true,
@@ -57,20 +58,26 @@ export const registerProjectQualityReadinessRoutes = (
     }
 
     const isMember = project.members.length > 0
+    const effectiveOrgAdmin = project.isSecurityProject ? false : isOrgAdmin
     const access = projectContentReadLevel({
       visibility: project.visibility,
       isMember,
-      isOrganizationAdmin: isOrgAdmin,
+      isOrganizationAdmin: effectiveOrgAdmin,
     })
     if (access !== 'full') {
-      sendApiError(reply, project.visibility === 'protected' ? 404 : 403, 'PROJECT_ACCESS_DENIED', 'Project access denied')
+      sendApiError(
+        reply,
+        project.visibility === 'protected' || project.isSecurityProject ? 404 : 403,
+        'PROJECT_ACCESS_DENIED',
+        'Project access denied',
+      )
       return reply
     }
 
     const effectiveTeamId = project.teamId ?? (isSelectedTeam(teamId) ? teamId : null)
     const canManage = await canModifyProject(
       prisma,
-      { isOrganizationAdmin: isOrgAdmin, organizationId, teamId, userId },
+      { isOrganizationAdmin: effectiveOrgAdmin, organizationId, teamId, userId },
       project.id,
     )
     const readiness = await readProjectQualityReadiness(prisma, {

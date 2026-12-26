@@ -98,6 +98,7 @@ const toToolDescriptor = (entry: ToolRegistryEntry): ToolDescriptor => ({
 export const listToolRegistryEntries = async (
   prisma: PrismaClient,
   organizationId: string,
+  visibilityWhere?: Prisma.ToolRegistryEntryWhereInput,
 ): Promise<ToolRegistryEntry[]> => {
   await Promise.all([
     ensureBuiltinToolsRegistered(prisma, organizationId),
@@ -107,6 +108,7 @@ export const listToolRegistryEntries = async (
   const entries = await prisma.toolRegistryEntry.findMany({
     where: {
       organizationId,
+      ...(visibilityWhere ? { AND: [visibilityWhere] } : {}),
     },
     orderBy: [{ builtin: 'desc' }, { label: 'asc' }],
   })
@@ -117,8 +119,9 @@ export const listToolRegistryEntries = async (
 export const listAvailableTools = async (
   prisma: PrismaClient,
   organizationId: string,
+  visibilityWhere?: Prisma.ToolRegistryEntryWhereInput,
 ): Promise<ToolDescriptor[]> => {
-  const entries = await listToolRegistryEntries(prisma, organizationId)
+  const entries = await listToolRegistryEntries(prisma, organizationId, visibilityWhere)
   return entries.filter((entry) => entry.enabled).map(toToolDescriptor)
 }
 

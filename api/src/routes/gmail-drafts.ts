@@ -348,6 +348,7 @@ export const registerGmailDraftRoutes = (
     return createApiResponse({
       grants: await listSendAuthorizations(prisma, {
         organizationId: actorContext.tenant.organizationId,
+        teamId: selectedTeamIdOf(actorContext.tenant),
         userId: actorContext.actor.actorId,
       }),
     })
@@ -373,6 +374,11 @@ export const registerGmailDraftRoutes = (
     })
     if (!connection) {
       sendApiError(reply, 404, 'NOT_FOUND', 'Connection not found')
+      return reply
+    }
+    const accessibleAgent = await deps.isAgentAccessibleToActor(actorContext, body.agentId)
+    if (!accessibleAgent) {
+      sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
       return reply
     }
     const grant = await grantSendAuthorization(prisma, {
@@ -455,10 +461,11 @@ export const registerGmailDraftRoutes = (
         id: frozen.data.args.draftId,
         organizationId: actorContext.tenant.organizationId,
         ownerUserId: actorContext.actor.actorId,
+        connection: { teamId: selectedTeamIdOf(actorContext.tenant) },
       },
       select: { connectionId: true },
     })
-    if (!action) {
+    if (!action || !(await deps.isAgentAccessibleToActor(actorContext, approval.agentId))) {
       sendApiError(reply, 404, 'NOT_FOUND', 'Approval request not found')
       return reply
     }
@@ -500,6 +507,7 @@ export const registerGmailDraftRoutes = (
     const revoked = await revokeSendAuthorization(prisma, {
       organizationId: actorContext.tenant.organizationId,
       grantId: id,
+      teamId: selectedTeamIdOf(actorContext.tenant),
       userId: actorContext.actor.actorId,
     })
     if (!revoked) {

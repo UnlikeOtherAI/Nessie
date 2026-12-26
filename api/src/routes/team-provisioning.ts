@@ -26,6 +26,8 @@ import {
   type UoaRosterDeps,
 } from '../services/uoa-org-roster.js'
 import type { UoaDirectoryRefreshDeps } from '../services/uoa-directory-refresh.js'
+import { readActorUoaTeams } from '../services/tenant-host-team-access.js'
+import { requestUoaReadOf } from '../services/request-uoa-read.js'
 import type { RouteDeps } from './types.js'
 import { registerCustomDomainRoutes } from './team-custom-domain.js'
 import { registerTenantHostRoutes } from './tenant-hosts.js'
@@ -239,6 +241,24 @@ export const registerTeamProvisioningRoutes = (
 
     const query = parseInput(SlugAvailableQuerySchema, request.query, reply)
     if (!query) return reply
+
+    if (query.scope === 'team') {
+      if (!query.orgId) {
+        return sendApiError(reply, 400, 'ORG_ID_REQUIRED', 'Organisation id is required for team slug availability.')
+      }
+      const holdsCurrentOrg = actorContext.actionContext.uoaIdentity?.organizationId === query.orgId
+      if (!holdsCurrentOrg) {
+        const teams = await readActorUoaTeams(prisma, {
+          identity: actorContext.actionContext.uoaIdentity,
+          organizationId: actorContext.tenant.organizationId,
+          userId: actorContext.actor.actorId,
+        }, { ...directoryDeps, uoaReadScope: requestUoaReadOf(actorContext) }).catch(() => null)
+        if (teams === null) return createApiResponse({ available: null })
+        if (!teams.some((entry) => entry.organizationId === query.orgId)) {
+          return sendApiError(reply, 403, 'FORBIDDEN', 'You do not have access to this organisation.')
+        }
+      }
+    }
 
     try {
       const result = await checkUoaSlugAvailability(

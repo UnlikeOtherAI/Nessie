@@ -1,4 +1,5 @@
 import type { FastifyInstance } from 'fastify'
+import { selectedTeamIdOf } from '@nessie/db'
 import { z } from 'zod'
 import { AGENT_MODEL_TIER_ERROR_CODES, AgentModelFundingSchema, SetAgentModelFundingSchema } from '@nessie/schemas'
 import {
@@ -33,7 +34,16 @@ export const registerAgentModelFundingRoutes = (app: FastifyInstance, deps: Rout
       sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
       return null
     }
-    const teamId = agent.teamId ?? query.teamId ?? actor.tenant.teamId ?? null
+    const selectedTeamId = selectedTeamIdOf(actor.tenant)
+    if (query.teamId && selectedTeamId && query.teamId !== selectedTeamId) {
+      sendApiError(reply, 404, 'TEAM_NOT_FOUND', 'Team not found')
+      return null
+    }
+    if (agent.teamId && selectedTeamId && agent.teamId !== selectedTeamId) {
+      sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
+      return null
+    }
+    const teamId = agent.teamId ?? (selectedTeamId || query.teamId || null)
     if (teamId && !await deps.prisma.team.findFirst({ where: {
       id: teamId, project: { organizationId: actor.tenant.organizationId },
     }, select: { id: true } })) {

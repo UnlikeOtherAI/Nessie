@@ -1,7 +1,7 @@
 import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
-import { ARCHIVE_MAX_BYTES, archiveKind, readArchive } from '../lib/archive.js'
+import { ARCHIVE_MAX_BYTES, archiveKind, readArchive, readArchiveEntry } from '../lib/archive.js'
 import { readStreamCapped } from '../lib/markdown.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { extractKnowledgeArchive } from '../services/knowledge-archive-extract.js'
@@ -69,13 +69,9 @@ export const registerKnowledgeArchiveRoutes = (app: FastifyInstance, deps: Knowl
     const item = await source(request, reply, false, query.draftRevision)
     if (!item) return reply
     try {
-      const { entries, files } = await readArchive(item.page.title, item.bytes, true)
-      const entry = entries.find((row) => row.name === query.path && row.isText)
-      if (!entry) return sendApiError(reply, 404, 'ARCHIVE_ENTRY_NOT_FOUND', 'Text entry not found')
-      const bytes = files.get(entry.name)
-      if (!bytes) return sendApiError(reply, 404, 'ARCHIVE_ENTRY_NOT_FOUND', 'Text entry not found')
-      return createApiResponse({ text: bytes.subarray(0, 256 * 1024).toString('utf8'),
-        truncated: bytes.length > 256 * 1024 })
+      const preview = await readArchiveEntry(item.page.title, item.bytes, query.path)
+      if (!preview) return sendApiError(reply, 404, 'ARCHIVE_ENTRY_NOT_FOUND', 'Text entry not found')
+      return createApiResponse(preview)
     } catch {
       return sendApiError(reply, 400, 'ARCHIVE_UNREADABLE', 'Archive cannot be read')
     }

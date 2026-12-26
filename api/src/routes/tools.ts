@@ -1,7 +1,9 @@
 import type { FastifyInstance } from 'fastify'
+import { toolRegistryInstanceVisibilityWhere } from '@nessie/mcp-manage'
 
 import { CreateToolRegistryEntryBodySchema, ToolDescriptorSchema, ToolRegistryEntrySchema } from '../contracts/tools.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { requestMcpAccess } from './mcp/instance-access.js'
 import {
   listAvailableTools,
   listToolRegistryEntries,
@@ -20,7 +22,12 @@ export const registerToolRoutes = (app: FastifyInstance, deps: RouteDeps): void 
       return reply
     }
 
-    const tools = await listAvailableTools(prisma, actorContext.tenant.organizationId)
+    const access = await requestMcpAccess(prisma, actorContext)
+    const tools = await listAvailableTools(
+      prisma,
+      actorContext.tenant.organizationId,
+      toolRegistryInstanceVisibilityWhere(access, actorContext.actor.actorId),
+    )
     return createApiResponse(ToolDescriptorSchema.array().parse(tools))
   })
 
@@ -34,7 +41,12 @@ export const registerToolRoutes = (app: FastifyInstance, deps: RouteDeps): void 
       return reply
     }
 
-    const entries = await listToolRegistryEntries(prisma, actorContext.tenant.organizationId)
+    const access = await requestMcpAccess(prisma, actorContext)
+    const entries = await listToolRegistryEntries(
+      prisma,
+      actorContext.tenant.organizationId,
+      toolRegistryInstanceVisibilityWhere(access, actorContext.actor.actorId),
+    )
     return createApiResponse(ToolRegistryEntrySchema.array().parse(entries))
   })
 

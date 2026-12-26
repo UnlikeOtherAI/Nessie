@@ -116,6 +116,7 @@ export const registerScopedSettingsRoutes = (
       organizationId: string
       isOwnerOrAdmin: boolean
       scope: SettingScope
+      selectedTeamId?: string | undefined
       teamId?: string | undefined
     },
   ): Promise<boolean> => {
@@ -129,7 +130,10 @@ export const registerScopedSettingsRoutes = (
         sendApiError(reply, 400, 'VALIDATION_ERROR', 'A team setting needs a team.')
         return false
       }
-      if (!(await isTeamInOrganization(prisma, input.organizationId, input.teamId))) {
+      if (
+        (input.selectedTeamId !== undefined && input.teamId !== input.selectedTeamId)
+        || !(await isTeamInOrganization(prisma, input.organizationId, input.teamId))
+      ) {
         // Indistinguishable from a team that does not exist.
         sendApiError(reply, 404, 'NOT_FOUND', 'Team not found')
         return false
@@ -213,7 +217,13 @@ export const registerScopedSettingsRoutes = (
         }
         isOwnerOrAdmin = isAdminRole(membership.role)
       }
-      if (!await authorizeScope(reply, { isOwnerOrAdmin, organizationId, scope, teamId: teamId ?? undefined })) {
+      if (!await authorizeScope(reply, {
+        isOwnerOrAdmin,
+        organizationId,
+        scope,
+        selectedTeamId: actorContext.tenant.teamId,
+        teamId: teamId ?? undefined,
+      })) {
         return null
       }
     }

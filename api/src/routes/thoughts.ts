@@ -4,6 +4,7 @@ import { selectedTeamIdOf } from '@nessie/db'
 
 import {
   CaptureThoughtBodySchema,
+  isAdminActor,
   LinkThoughtsBodySchema,
   RecordOutcomeBodySchema,
   RecordThoughtRecallOutcomeBodySchema,
@@ -255,6 +256,7 @@ export const registerThoughtRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       recallId: id,
       organizationId: actorContext.tenant.organizationId,
       requesterUserId: actorContext.actor.actorId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
       userSignal: body.userSignal,
     })
 
@@ -367,12 +369,22 @@ export const registerThoughtRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     const ts = requireThoughtService(reply)
     if (!ts) return reply
 
-    const actorId = scalarQuery.parse(request.query).actorId ?? null
+    const requestedActorId = scalarQuery.parse(request.query).actorId ?? null
+    if (
+      requestedActorId
+      && requestedActorId !== actorContext.actor.actorId
+      && !isAdminActor(actorContext)
+      && !(await deps.isAgentAccessibleToActor(actorContext, requestedActorId))
+    ) {
+      sendApiError(reply, 404, 'ACTOR_NOT_FOUND', 'Actor not found')
+      return reply
+    }
 
     const stats = await ts.experienceStats(
       actorContext.tenant.organizationId,
-      actorId,
+      requestedActorId,
       selectedTeamIdOf(actorContext.tenant),
+      actorContext.actor.actorType === 'user' ? actorContext.actor.actorId : undefined,
     )
 
     return createApiResponse(stats)

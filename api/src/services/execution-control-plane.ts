@@ -5,8 +5,8 @@ import type {
   ExecutionEnvironmentTerminateJobPayload,
 } from '@nessie/schemas'
 import type { ExecutionEnvironmentInstanceRecord } from '../contracts/execution.js'
-import { enqueueQueueJob } from '@nessie/db'
-import { mapExecutionEnvironmentInstance } from './execution-environments.js'
+import { enqueueQueueJob, selectedTeamIdOf } from '@nessie/db'
+import { instanceVisibleWhere, mapExecutionEnvironmentInstance } from './execution-environments.js'
 
 const asObject = (value: unknown): Record<string, unknown> =>
   value && typeof value === 'object' && !Array.isArray(value)
@@ -26,7 +26,11 @@ export const requestExecutionEnvironmentTermination = async (
     const existing = await tx.executionEnvironmentInstance.findFirst({
       where: {
         id: input.instanceId,
-        organizationId: actorContext.tenant.organizationId,
+        ...instanceVisibleWhere({
+          organizationId: actorContext.tenant.organizationId,
+          teamId: selectedTeamIdOf(actorContext.tenant),
+          userId: actorContext.actor.actorId,
+        }),
       },
     })
     if (!existing) {

@@ -221,7 +221,7 @@ const mapExecutionUsageLedger = (entry: {
 
 const validateChannelOwnership = async (
   prisma: Prisma.TransactionClient | PrismaClient,
-  organizationId: string,
+  visibility: AgentVisibility,
   channelId?: string,
 ): Promise<void> => {
   if (!channelId) {
@@ -231,7 +231,13 @@ const validateChannelOwnership = async (
   const channel = await prisma.channel.findFirst({
     where: {
       id: channelId,
-      organizationId,
+      organizationId: visibility.organizationId,
+      deletedAt: null,
+      ...channelInTeamWhere(visibility.teamId, visibility.userId),
+      OR: [
+        { visibility: 'public' },
+        { members: { some: { userId: visibility.userId } } },
+      ],
     },
     select: { id: true },
   })
@@ -267,6 +273,17 @@ const visibleRunWhere = (visibility: AgentVisibility): Prisma.RunWhereInput => (
         { members: { some: { userId: visibility.userId } } },
       ],
     },
+  },
+})
+
+const workflowRunVisibleWhere = (visibility: AgentVisibility): Prisma.WorkflowRunWhereInput => ({
+  organizationId: visibility.organizationId,
+  installation: {
+    OR: [
+      { teamId: visibility.teamId },
+      { teamId: null, channel: { is: channelInTeamWhere(visibility.teamId, visibility.userId) } },
+      { teamId: null, channelId: null },
+    ],
   },
 })
 
@@ -317,7 +334,7 @@ const validateExecutionEnvironmentReferences = async (
     const workflowRun = await prisma.workflowRun.findFirst({
       where: {
         id: input.workflowRunId,
-        organizationId: visibility.organizationId,
+        ...workflowRunVisibleWhere(visibility),
       },
       select: { id: true },
     })
@@ -333,9 +350,7 @@ const validateExecutionEnvironmentReferences = async (
     const workflowStepRun = await prisma.workflowStepRun.findFirst({
       where: {
         id: input.workflowStepRunId,
-        workflowRun: {
-          organizationId: visibility.organizationId,
-        },
+        workflowRun: workflowRunVisibleWhere(visibility),
       },
       select: {
         workflowRunId: true,
@@ -359,9 +374,13 @@ const validateExecutionEnvironmentReferences = async (
 export const listExecutionEnvironmentTemplates = async (
   prisma: PrismaClient,
   organizationId: string,
+  teamId?: string,
 ): Promise<ExecutionEnvironmentTemplateRecord[]> => {
   const templates = await prisma.executionEnvironmentTemplate.findMany({
-    where: { organizationId },
+    where: {
+      organizationId,
+      ...(teamId ? { OR: [{ teamId }, { teamId: null }] } : {}),
+    },
     orderBy: [{ createdAt: 'desc' }],
   })
 
@@ -385,7 +404,11 @@ export const createExecutionEnvironmentTemplate = async (
 ): Promise<ExecutionEnvironmentTemplateRecord> => {
   await validateChannelOwnership(
     prisma,
-    actorContext.tenant.organizationId,
+    {
+      organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
+      userId: actorContext.actor.actorId,
+    },
     input.channelId,
   )
 
@@ -416,7 +439,7 @@ export const createExecutionEnvironmentTemplate = async (
  * started in, else its agent's and run's — never a sibling team's
  * (docs/standards/team-model.md). Usage and leases read through it.
  */
-const instanceVisibleWhere = (visibility: AgentVisibility): Prisma.ExecutionEnvironmentInstanceWhereInput => ({
+export const instanceVisibleWhere = (visibility: AgentVisibility): Prisma.ExecutionEnvironmentInstanceWhereInput => ({
   organizationId: visibility.organizationId,
   AND: [
     { OR: [{ teamId: visibility.teamId }, { teamId: null, NOT: { agentId: null, runId: null } }] },
@@ -466,12 +489,18 @@ export const requestExecutionEnvironmentLaunch = async (
     workflowStepRunId?: string
   },
 ): Promise<ExecutionEnvironmentInstanceRecord | null> => {
+  const visibility: AgentVisibility = {
+    organizationId: actorContext.tenant.organizationId,
+    teamId: selectedTeamIdOf(actorContext.tenant),
+    userId: actorContext.actor.actorId,
+  }
   const instance = await prisma.$transaction(async (tx) => {
     const template = await tx.executionEnvironmentTemplate.findFirst({
       where: {
         id: input.templateId,
-        organizationId: actorContext.tenant.organizationId,
+        organizationId: visibility.organizationId,
         enabled: true,
+        OR: [{ teamId: visibility.teamId }, { teamId: null }],
       },
       select: {
         channelId: true,
@@ -484,14 +513,10 @@ export const requestExecutionEnvironmentLaunch = async (
 
     await validateChannelOwnership(
       tx,
-      actorContext.tenant.organizationId,
+      visibility,
       input.channelId ?? template.channelId ?? undefined,
     )
-    await validateExecutionEnvironmentReferences(tx, {
-      organizationId: actorContext.tenant.organizationId,
-      teamId: selectedTeamIdOf(actorContext.tenant),
-      userId: actorContext.actor.actorId,
-    }, input)
+    await validateExecutionEnvironmentReferences(tx, visibility, input)
 
     const instanceRow = await tx.executionEnvironmentInstance.create({
       data: {

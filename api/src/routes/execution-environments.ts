@@ -42,6 +42,7 @@ export const registerExecutionEnvironmentRoutes = (app: FastifyInstance, deps: R
     const templates = await listExecutionEnvironmentTemplates(
       prisma,
       actorContext.tenant.organizationId,
+      selectedTeamIdOf(actorContext.tenant),
     )
     return createApiResponse(
       ExecutionEnvironmentTemplateRecordSchema.array().parse(templates),

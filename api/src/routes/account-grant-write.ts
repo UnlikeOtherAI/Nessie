@@ -1,6 +1,6 @@
 import type { FastifyBaseLogger, FastifyReply } from 'fastify'
 import { agentRealtimeScopes, selectedTeamIdOf } from '@nessie/db'
-import { DEV_T3_CATALOG_ID, setAgentToolPolicyForRegistryEntry } from '@nessie/mcp-manage'
+import { canManageInstanceScope, DEV_T3_CATALOG_ID, setAgentToolPolicyForRegistryEntry } from '@nessie/mcp-manage'
 import { type AuthorizedActionContext, type GrantSubjectKind } from '@nessie/schemas'
 import {
   loadManageableMailboxConnection,
@@ -16,6 +16,7 @@ import { sendExecutorError } from './executor-route-errors.js'
 import { mailboxActingMember } from '../services/mailbox-acting-member.js'
 import { sendMailboxConnectionRefusal } from './mailbox-connection-errors.js'
 import { sendMcpError } from './mcp/shared.js'
+import { requestMcpAccess } from './mcp/instance-access.js'
 import type { RouteDeps } from './types.js'
 
 /**
@@ -127,6 +128,13 @@ const writeApp = async (
     )
   }
   if (!personalDev && !deps.requireOrgAdmin(actor, reply)) return 'refused'
+  if (!personalDev) {
+    const access = await requestMcpAccess(deps.prisma, actor)
+    if (!canManageInstanceScope(access, actor.actor.actorId, instance.scopeType, instance.scopeId)) {
+      sendApiError(reply, 404, 'ACCOUNT_NOT_FOUND', 'That account could not be found.')
+      return 'refused'
+    }
+  }
   const explicit = instance.toolRegistryEntries.filter(registryEntryRequiresExplicitPolicy)
   if (explicit.length === 0) {
     return refuseNotGrantable(reply, 'This connection has no capabilities to allow yet.')
