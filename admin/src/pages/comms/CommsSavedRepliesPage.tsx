@@ -165,7 +165,7 @@ const TeamSavedReplies = ({ teamId }: { teamId: string }) => {
                     <span className="font-medium">{page.title}</span>
                     {page.summary ? <p className="text-sm text-[var(--tx2)]">{page.summary}</p> : null}
                   </> },
-                  { key: 'status', header: t('published'), render: ({ page }) => page.status === 'published' ? t('published') : t('draft') },
+                  { key: 'status', header: t('statusColumn'), render: ({ page }) => page.status === 'published' ? t('published') : t('draft') },
                 ]} empty={t('empty')} expandable={false} label={t('title')}
                   onRowClick={({ page }) => void navigate(`/knowledge-base/spaces/${encodeURIComponent(page.spaceId)}?pageId=${encodeURIComponent(page.id)}`)}
                   rowKey={({ page }) => page.id} rows={hits} /> }

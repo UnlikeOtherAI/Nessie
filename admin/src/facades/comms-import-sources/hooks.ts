@@ -28,14 +28,6 @@ export const useImportSourceOptions = (scope: string, enabled: boolean) =>
     schema: CommsImportSourcesSchema,
   })
 
-export const useHubSpotImportLists = (scope: string, enabled: boolean) =>
-  useApiQuery<CommsImportSourceChoice[]>({
-    ...privateRead,
-    enabled,
-    queryFn: async (api) => CommsImportSourceChoicesSchema.parse(await api.get(`${ROOT}/hubspot/lists`)).choices,
-    queryKey: commsImportSourceKeys.hubspotLists(scope),
-  })
-
 export const useMailchimpAudiences = (scope: string, sessionId: string | null) =>
   useApiQuery<CommsImportSourceChoice[]>({
     ...privateRead,

@@ -17,8 +17,9 @@ import { ScreenHeader } from '../../../shared/ScreenHeader'
 import { languageName } from '../LanguagePicker'
 import { FieldsSection } from './FieldsSection'
 import { SubmitForApprovalDialog } from './SubmitForApprovalDialog'
+import { useCommsEndpoints } from '../../../../facades/comms/hooks'
 import { useTemplateRefusal } from './template-errors'
-import { variantGrid, whatsAppTemplateStanding } from './template-model'
+import { variantGrid, whatsAppTemplateSenders, whatsAppTemplateStanding } from './template-model'
 import { TranslateVariantDialog } from './TranslateVariantDialog'
 import { VariantDialog } from './VariantDialog'
 import { VariantTable, type VariantAction } from './VariantTable'
@@ -83,6 +84,11 @@ const TemplateBody = ({ canWrite, onBack, template }: {
   const [restoreError, setRestoreError] = useState('')
   const grid = variantGrid(template)
   const standing = whatsAppTemplateStanding([template])
+  const endpoints = useCommsEndpoints()
+  const submittable = whatsAppTemplateSenders(endpoints.data?.endpoints ?? []).length > 0
+  // Without a channel to submit through, a WhatsApp wording is only ever put into a reply.
+  const lead = (channel: OutreachChannel) =>
+    t(channel === 'whatsapp' && endpoints.data && !submittable ? 'grid.lead.whatsappReplies' : `grid.lead.${channel}`)
   const cellFor = (action: Open) => (action && action.kind !== 'new' && action.kind !== 'archive' ? action.cell : null)
   const actions: PageHeaderAction[] = !canWrite ? [] : archived
     ? [{
@@ -131,12 +137,12 @@ const TemplateBody = ({ canWrite, onBack, template }: {
               </button>
             ) : undefined}
             description={channel === 'whatsapp' && standing.waiting > 0
-              ? t('grid.waiting', { count: standing.waiting }) : t(`grid.lead.${channel}`)}
+              ? t('grid.waiting', { count: standing.waiting }) : lead(channel)}
             key={channel}
             title={t(`channels.${channel}`)}
           >
             {cells.length > 0
-              ? <VariantTable canWrite={writable} cells={cells} channel={channel} onAction={setOpen}
+              ? <VariantTable canSubmitForApproval={submittable} canWrite={writable} cells={cells} channel={channel} onAction={setOpen}
                 sourceLanguage={template.defaultLanguage} />
               : <p className="text-sm text-[color:var(--tx3)]">{t('grid.none', { channel: t(`channels.${channel}`) })}</p>}
           </Section>

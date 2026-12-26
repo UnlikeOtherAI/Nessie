@@ -24,9 +24,6 @@
     "fixedSeatsError": "Select a fixed seat quantity from 1 to 1,000,000.",
     "comparePlans": "Compare plans",
     "actionError": "Something went wrong. Try again.",
-    "unavailable": "Billing is unavailable.",
-    "loading": "Loading customer statement…",
-    "totalDue": "Total due",
     "currencyTotals": "{{count}} currency totals",
     "totalUnavailable": "Unavailable",
     "chargesBreakdown": "Monthly {{monthly}} · Usage {{usage}} · Add-ons {{addons}} · Credits {{credits}}",
@@ -47,24 +44,11 @@
     "currencyTotals_other": "{{count}} currency totals"
   },
   "credits": {
-    "usedByService": "Used by service",
-    "noneUsed": "No credits used yet.",
-    "managerAttribution": "{{users}} users · {{unattributed}} unattributed",
-    "memberAttribution": "Yours {{yours}} · Other team members {{others}} · Unattributed {{unattributed}}",
-    "recentActivity": "Recent activity",
-    "noRecentActivity": "No recent credit activity.",
-    "remaining": "{{amount}} remaining",
     "autoTopUp": "Automatic top-up",
     "paymentStatus": "Payment method: {{status}}",
-    "autoTopUpManagerOnly": "Only a billing manager can change automatic top-up.",
-    "viewStatement": "View statement",
     "buyCredits": "Buy credits",
-    "unavailable": "Credits are unavailable.",
     "loading": "Loading credits…",
     "balance": "Credit balance",
-    "fullTeamDetail": "Full team detail",
-    "yourUsageTeamTotals": "Your usage and team totals",
-    "summary": "{{added}} added · {{used}} used · {{pending}} pending",
     "attention": {
       "low_credits": "Organisation credits are running low.",
       "credits_exhausted": "Organisation credits have run out.",
@@ -152,18 +136,13 @@
     "noServiceActivity": "No connected service activity in this period.",
     "productsUsed": "Products used",
     "noUserUsage": "No per-user metered usage in this period.",
-    "lineItems": "Statement line items",
-    "noLineItems": "No subscription, usage, add-on, credit, or adjustment lines.",
     "usage": "Usage",
     "usageBreakdown": "Usage breakdown",
     "products": "Products",
-    "people": "People",
     "providers": "Providers",
-    "billedBy": "billed by {{product}}",
     "callsLabel": "calls",
     "calledThrough": "Called through",
     "linesOf": "{{lines}} of {{total}} lines",
-    "noMeteredUsage": "No metered usage in this period.",
     "providerGrouping": "The summary is grouped by billed service. Usage by individual AI providers isn’t available here.",
     "usageCharge": "Usage charge",
     "access": {
@@ -331,12 +310,6 @@
       "written_off": "Written off"
     }
   },
-  "paymentMethod": {
-    "missing": "No card",
-    "ready": "Ready",
-    "requires_action": "Needs verification",
-    "expired": "Expired"
-  },
   "recovery": {
     "creditsExhausted": "We’ve run out of tokens, so we can’t process AI requests right now. Please top up to continue.",
     "manage": "Go to billing",
@@ -370,8 +343,7 @@
       "UK": "Bill in pounds (GBP)",
       "US": "Bill in US dollars (USD)",
       "EUROPE": "Bill in euros (EUR)"
-    },
-    "billedIn": "Billed in {{currency}}"
+    }
   },
   "errors": {
     "BILLING_REGION_REQUIRED": "Choose this organisation’s billing region first.",

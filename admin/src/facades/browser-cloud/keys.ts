@@ -21,6 +21,4 @@ export const browserCloudKeys = {
     ['browser-cloud', 'threads', threadId, 'direct', session] as const,
   directBrowserRoot: (threadId?: string) => ['browser-cloud', 'threads', threadId, 'direct'] as const,
   myLogins: ['browser-cloud', 'my-logins'] as const,
-  cookieImport: (importId?: string) =>
-    ['browser-cloud', 'cookie-import', importId ?? 'none'] as const,
 }

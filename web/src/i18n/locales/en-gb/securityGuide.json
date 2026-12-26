@@ -100,7 +100,7 @@
       "Open <strong>Security</strong> → <strong>Nessie MCP</strong>.",
       "Read <strong>Programs signed in as you</strong>: each program, whether it is <strong>Active</strong>, <strong>Expired</strong> or <strong>Revoked</strong>, and when it expires.",
       "Press a program to see what it can do, which teams and mailboxes it can reach and when it was last used.",
-      "To end its access, press <strong>Revoke</strong>."
+      "To end its access, press <strong>Revoke</strong> and confirm."
     ],
     "after": [
       "Access lasts until the date shown, or until it is revoked or goes 90 days without use.",

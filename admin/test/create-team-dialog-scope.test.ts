@@ -146,6 +146,8 @@ test('"Add team" opens on the team tab, titled "Create a team"', async () => {
     assert.equal(selectedTab(body), 'In Alpha Team')
     // The organisation flow stays one click away, with its own copy intact.
     assert.deepEqual(tabLabels(body), ['In Alpha Team', 'New organisation', 'Family'])
+    // Membership belongs to UnlikeOtherAI: there is no organisation-wide choice to make here.
+    assert.equal(body.querySelector('[role="switch"]'), null)
     assert.match(body.textContent ?? '', /Adds a team to your current organisation and opens it\./)
     const submit = [...body.querySelectorAll('button')].find(
       (button) => button.getAttribute('type') === 'submit',
@@ -201,7 +203,7 @@ test('a family asks for its name and nothing else', async () => {
     assert.equal(body.querySelector('h2')?.textContent?.trim(), 'Create a family')
     assert.match(body.textContent ?? '', /Nobody at Alpha Team can see it\./)
     assert.match(body.textContent ?? '', /You become the family’s first parent/)
-    // One field: the family's name. No address, no region, no organisation-wide switch.
+    // One field: the family's name. No address and no region.
     assert.equal(body.querySelectorAll('input').length, 1)
     assert.equal(body.querySelector('input')?.getAttribute('placeholder'), 'e.g. The Carters')
     assert.equal([...body.querySelectorAll('button')].find((button) => button.getAttribute('type') === 'submit')

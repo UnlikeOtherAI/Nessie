@@ -24,7 +24,6 @@ const directSessionOf = (value: string | null): DirectBrowserSession | null =>
   value === 'personal' || value === 'team' || value === 'private' ? value : null
 
 export type AgentScreenPanelProps = {
-  allowCookieImport?: boolean
   embedded?: boolean
   /**
    * The conversation's miniature asked for this browser in full screen —
@@ -67,7 +66,7 @@ export type AgentScreenPanelProps = {
  * thought from the caller.
  */
 export const AgentScreenPanel = ({
-  agent, sessionId, onClose, threadId, embedded = false, allowCookieImport = true,
+  agent, sessionId, onClose, threadId, embedded = false,
   fullscreenRequest = null, onFullscreenChange, onFullscreenRequestHandled,
 }: AgentScreenPanelProps) => {
   const { t } = useTranslation('browserCloud')
@@ -274,7 +273,6 @@ export const AgentScreenPanel = ({
       {handoff ? <BrowserHandoffBar handoff={handoff} /> : null}
       {sessionId === null ? (
         <BrowserLastState
-          allowCookieImport={allowCookieImport}
           agent={agent}
           direct={agent === null ? { onChange: setDirectSession, session: directSession } : undefined}
           onResumed={setAwaitingSessionId}

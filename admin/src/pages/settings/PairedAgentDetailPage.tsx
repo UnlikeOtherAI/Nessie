@@ -6,6 +6,7 @@ import { useLocation, useParams } from 'react-router-dom'
 
 import { PairedAgentDetail } from '../../components/features/paired-agents/PairedAgentDetail'
 import { credentialLifecycle, credentialTone } from '../../components/features/paired-agents/paired-agent-presentation'
+import { RevokeProgramConfirm } from '../../components/features/paired-agents/RevokeProgramConfirm'
 import { FormError } from '../../components/shared/FormActions'
 import { QueryState } from '../../components/shared/QueryState'
 import { SettingsPanel } from '../../components/shared/SettingsPanel'
@@ -40,6 +41,7 @@ const PairedAgentDetailBody = ({ scope }: PairedAgentDetailPageProps) => {
   const credentialsQuery = organization ? orgCredentials : userCredentials
   const revoke = useRevokeAgentAccessCredential()
   const [actionError, setActionError] = useState<string | null>(null)
+  const [confirmingRevoke, setConfirmingRevoke] = useState(false)
 
   // Inside Admin both lists are the one Nessie MCP tab of the one Security page.
   const { pathname } = useLocation()
@@ -104,12 +106,7 @@ const PairedAgentDetailBody = ({ scope }: PairedAgentDetailPageProps) => {
               <Button
                 compact
                 loading={revoke.isPending}
-                onClick={() => {
-                  setActionError(null)
-                  revoke.mutate(credential.id, {
-                    onError: () => setActionError(t('pairedAgents.revokeFailed')),
-                  })
-                }}
+                onClick={() => setConfirmingRevoke(true)}
                 variant="danger"
               >
                 {revoke.isPending ? t('pairedAgents.revoking') : t('pairedAgents.revoke')}
@@ -117,6 +114,17 @@ const PairedAgentDetailBody = ({ scope }: PairedAgentDetailPageProps) => {
             </SettingsRow>
           </SettingsGroup>
         ) : null}
+        <RevokeProgramConfirm
+          onCancel={() => setConfirmingRevoke(false)}
+          onConfirm={() => {
+            setConfirmingRevoke(false)
+            setActionError(null)
+            revoke.mutate(credential.id, {
+              onError: () => setActionError(t('pairedAgents.revokeFailed')),
+            })
+          }}
+          program={confirmingRevoke ? credential : null}
+        />
       </div>
     </SettingsPanel>
   )

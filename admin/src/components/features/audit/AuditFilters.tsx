@@ -2,7 +2,7 @@ import { useMemo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { useAuditSummary } from '../../../facades/audit/hooks'
-import { useProjects, useTeams } from '../../../facades/projects/hooks'
+import { useProjects, useSessionTeam } from '../../../facades/projects/hooks'
 import { TabBar } from '../../primitives/TabBar'
 import { useActorNames } from '../../shared/ActorName'
 import { Input, Select } from '../../shared/FormControls'
@@ -51,7 +51,8 @@ type AuditFiltersProps = {
 export function useAuditChoices(filters: AuditFilterValues, enabled: boolean) {
   const actions = useAuditSummary('action', enabled)
   const actors = useAuditSummary('actorId', enabled)
-  const teams = useTeams()
+  // The trail is the selected team's, so it is the only team an entry can be in.
+  const team = useSessionTeam()
   const projects = useProjects(enabled)
   const resolveActor = useActorNames()
 
@@ -73,7 +74,7 @@ export function useAuditChoices(filters: AuditFilterValues, enabled: boolean) {
       .sort((left, right) => left.label.localeCompare(right.label))
   }, [actions.data?.entries, filters.action])
 
-  return { teams, projects, actorOptions, actionOptions, resolveActor }
+  return { team, projects, actorOptions, actionOptions, resolveActor }
 }
 
 export const AuditFilters = ({
@@ -88,7 +89,7 @@ export const AuditFilters = ({
   total,
 }: AuditFiltersProps) => {
   const { t } = useTranslation('operations')
-  const { teams, projects, actorOptions, actionOptions } = useAuditChoices(filters, enabled)
+  const { team, projects, actorOptions, actionOptions } = useAuditChoices(filters, enabled)
   const count = total === undefined
     ? undefined
     : `${total.toLocaleString('en-GB')} ${total === 1 ? 'entry' : 'entries'}`
@@ -141,11 +142,9 @@ export const AuditFilters = ({
           value={auditWhereValue(filters)}
         >
           <option value="">{t('audit.anywhere')}</option>
-          {(teams.data ?? []).length > 0 ? (
-            <optgroup label={t('audit.teams')}>
-              {(teams.data ?? []).map((team) => (
-                <option key={team.id} value={`team:${team.id}`}>{team.name}</option>
-              ))}
+          {team ? (
+            <optgroup label={t('audit.team')}>
+              <option value={`team:${team.id}`}>{team.name}</option>
             </optgroup>
           ) : null}
           {(projects.data ?? []).length > 0 ? (

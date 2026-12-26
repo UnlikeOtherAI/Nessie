@@ -2,9 +2,7 @@ import { COMMS_CUSTOMER_IMPORT_LIMITS, type CommsImportSources } from '@nessie/s
 import { useCallback, useState } from 'react'
 
 import type { ImportSourceInput } from '../../../../facades/comms-customer-imports/useAddContactsImport'
-import {
-  useHubSpotImportLists, useImportSourceSignIn, useMailchimpAudiences,
-} from '../../../../facades/comms-import-sources/hooks'
+import { useImportSourceSignIn, useMailchimpAudiences } from '../../../../facades/comms-import-sources/hooks'
 import { offeredSources, type ImportSource } from './add-contacts-model'
 
 /** A spreadsheet version saved in Documents, chosen instead of an upload. */
@@ -15,7 +13,7 @@ export type ImportRequest = {
   build: () => Promise<ImportSourceInput>
   /** A file's name, or the saved spreadsheet's title; absent for an app. */
   name?: string
-  reading: 'file' | 'hubspot' | 'linkedin' | 'mailchimp'
+  reading: 'file' | 'linkedin' | 'mailchimp'
 }
 
 const readFile = (file: File): Promise<string> => new Promise((resolve, reject) => {
@@ -34,30 +32,26 @@ const upload = async (file: File): Promise<ImportSourceInput> => {
 
 /**
  * What the Import tab holds: the source chosen and what that source has been
- * given so far — a file, a saved spreadsheet, a sign-in and the audience or
- * list picked from it. `request` is what Continue would read, or null while
+ * given so far — a file, a saved spreadsheet, a sign-in and the audience
+ * picked from it. `request` is what Continue would read, or null while
  * the source still needs something.
  */
-export const useImportChoice = ({ canConnectHubSpot, enabled, scope, sources }: {
-  canConnectHubSpot: boolean
+export const useImportChoice = ({ enabled, scope, sources }: {
   /** The Import tab is on screen. */
   enabled: boolean
   scope: string
   sources: CommsImportSources | null
 }) => {
-  const offered = offeredSources(sources, canConnectHubSpot)
+  const offered = offeredSources(sources)
   const [chosen, setSource] = useState<ImportSource>('file')
   const source = offered.includes(chosen) ? chosen : 'file'
   const [file, setFile] = useState<File | null>(null)
   const [saved, setSaved] = useState<SavedSpreadsheet | null>(null)
   const [fromDocuments, setFromDocuments] = useState(false)
   const [audience, setAudience] = useState('')
-  const [hubspotList, setHubspotList] = useState('')
   const mailchimp = useImportSourceSignIn('mailchimp', scope)
   const linkedin = useImportSourceSignIn('linkedin', scope)
   const audiences = useMailchimpAudiences(scope, enabled && source === 'mailchimp' ? mailchimp.sessionId : null)
-  const hubspot = sources?.hubspot ?? null
-  const hubspotLists = useHubSpotImportLists(scope, enabled && source === 'hubspot' && hubspot?.state === 'ready')
 
   const resetMailchimp = mailchimp.reset
   const resetLinkedin = linkedin.reset
@@ -86,14 +80,9 @@ export const useImportChoice = ({ canConnectHubSpot, enabled, scope, sources }: 
       const { sessionId } = linkedin
       return sessionId ? { build: async () => ({ kind: 'linkedin', sessionId }), reading: 'linkedin' } : null
     }
-    if (source === 'mailchimp') {
-      const { sessionId } = mailchimp
-      return sessionId && audience ? {
-        build: async () => ({ audienceId: audience, kind: 'mailchimp', sessionId }), reading: 'mailchimp',
-      } : null
-    }
-    return hubspot?.state === 'ready' ? {
-      build: async () => ({ kind: 'hubspot', listId: hubspotList || null }), reading: 'hubspot',
+    const { sessionId } = mailchimp
+    return sessionId && audience ? {
+      build: async () => ({ audienceId: audience, kind: 'mailchimp', sessionId }), reading: 'mailchimp',
     } : null
   })()
 
@@ -102,9 +91,6 @@ export const useImportChoice = ({ canConnectHubSpot, enabled, scope, sources }: 
     audiences,
     file,
     fromDocuments,
-    hubspot,
-    hubspotList,
-    hubspotLists,
     linkedin,
     linkedinAvailable: sources?.linkedin.available ?? false,
     mailchimp,
@@ -115,7 +101,6 @@ export const useImportChoice = ({ canConnectHubSpot, enabled, scope, sources }: 
     setAudience,
     setFile,
     setFromDocuments: (next: boolean) => { setFromDocuments(next); setSaved(null); setFile(null) },
-    setHubspotList,
     setSaved,
     setSource: (next: ImportSource) => { setSource(next); setFile(null); setSaved(null); setFromDocuments(false) },
     source,

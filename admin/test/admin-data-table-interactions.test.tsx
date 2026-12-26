@@ -3,6 +3,7 @@ import test from 'node:test'
 
 import { JSDOM } from 'jsdom'
 import { initializeLocalization } from '../src/i18n/i18n.js'
+import { openOverlayIn } from './support/overlay-host'
 import type { McpToolRegistryRecord } from '../src/facades/tool-grants/hooks'
 
 await initializeLocalization()
@@ -15,10 +16,12 @@ const domGlobals = {
   document: dom.window.document,
   Element: dom.window.Element,
   Event: dom.window.Event,
+  getComputedStyle: dom.window.getComputedStyle.bind(dom.window),
   HTMLElement: dom.window.HTMLElement,
   IS_REACT_ACT_ENVIRONMENT: true,
   KeyboardEvent: dom.window.KeyboardEvent,
   MouseEvent: dom.window.MouseEvent,
+  navigator: dom.window.navigator,
   Node: dom.window.Node,
   window: dom.window,
 }
@@ -118,7 +121,7 @@ test('tool selection stays separate from row opening; the row remains keyboard-o
   }
 })
 
-test('paired-agent revoke cannot also open its row and respects its pending state', async (t) => {
+test('paired-agent revoke asks first, cannot also open its row and respects its pending state', async (t) => {
   t.after(installDom())
   const { PairedAgentsTable } = await import('../src/components/features/paired-agents/PairedAgentsTable.js')
   const opened: string[] = []
@@ -153,7 +156,16 @@ test('paired-agent revoke cannot also open its row and respects its pending stat
     const revoke = [...container.querySelectorAll('button')].find((button) => button.textContent?.includes('Revoke'))
     assert.ok(row)
     assert.ok(revoke)
+    const inDialog = (testId: string) =>
+      openOverlayIn(dom.window.document).querySelector(`[data-testid="${testId}"]`) as HTMLButtonElement
+
     await act(async () => { revoke.click() })
+    assert.deepEqual(revoked, [], 'pressing Revoke only asks')
+    await act(async () => { inDialog('confirm-dialog-cancel').click() })
+    assert.deepEqual(revoked, [], 'Cancel keeps the access')
+
+    await act(async () => { revoke.click() })
+    await act(async () => { inDialog('confirm-dialog-confirm').click() })
     assert.deepEqual(revoked, ['credential-1'])
     assert.deepEqual(opened, [])
 

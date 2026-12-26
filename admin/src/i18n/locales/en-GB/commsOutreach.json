@@ -75,7 +75,7 @@
     "OUTREACH_AUDIENCE_TOO_LARGE": "This list has more people than one batch may send to. Use a smaller list.",
     "OUTREACH_BATCH_NOT_FOUND": "This batch does not exist any more.",
     "OUTREACH_BODY_TOO_LONG": "The message is too long for this channel.",
-    "OUTREACH_CHANNEL_UNSUPPORTED": "Batches can go out on SMS, email or WhatsApp channels only.",
+    "OUTREACH_CHANNEL_UNSUPPORTED": "Batches can go out on SMS or email channels only.",
     "OUTREACH_MERGE_FIELD_INVALID": "Something in double braces is not a field. Use lowercase names like {{field}}.",
     "OUTREACH_NOBODY_TO_SEND_TO": "Nobody on the list can be sent this message.",
     "OUTREACH_NOT_AUTHORIZED": "Your sign-in can't send on this channel. Ask a channel manager to add you.",
@@ -150,7 +150,7 @@
       }
     },
     "what": {
-      "body": "Outreach sends one short message to many people on one Clients channel — SMS, email or WhatsApp. You see exactly what each language will say and what it costs before anything goes.",
+      "body": "Outreach sends one short message to many people on one Clients channel, SMS or email. You see exactly what each language will say and what it costs before anything goes.",
       "title": "What this is"
     },
     "who": {
@@ -197,7 +197,7 @@
     "listOption": "{{name}} ({{people}})",
     "name": "Name",
     "nameHelp": "For your team only. People never see it.",
-    "noChannel": "There is no SMS, email or WhatsApp channel you can send on yet.",
+    "noChannel": "There is no SMS or email channel you can send on yet.",
     "noChannelLink": "Connect one in Channels",
     "title": "New batch"
   },

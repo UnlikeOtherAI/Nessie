@@ -41,14 +41,14 @@ export const hasGone = (status: OutreachBatchStatus): boolean =>
 export const isCancellable = (batch: Pick<OutreachBatchSummary, 'cancelRequested' | 'status'>): boolean =>
   !batch.cancelRequested && ['draft', 'proposed', 'approved', 'sending', 'paused'].includes(batch.status)
 
-/** A Clients channel a batch can go out on: SMS, email or WhatsApp, connected, and the reader may send on it. */
+/** A Clients channel a batch can go out on: SMS or email, connected, and the reader may send on it. */
 export const outreachChannelOf = (endpoint: Pick<CommsEndpoint, 'provider'>): OutreachChannel | null =>
   OUTREACH_CHANNELS.find((channel) => channel === endpoint.provider) ?? null
 
-/** A WhatsApp number connected through Meta answers one customer at a time; batches use a template sender. */
+/** WhatsApp batches are not delivered yet, so no WhatsApp channel is offered to send one on. */
 export const sendableEndpoints = (endpoints: readonly CommsEndpoint[]): CommsEndpoint[] =>
   endpoints.filter((endpoint) => outreachChannelOf(endpoint) !== null && endpoint.status === 'active'
-    && endpoint.canReply && (endpoint.provider !== 'whatsapp' || endpoint.whatsAppTemplateSender !== false))
+    && endpoint.canReply && endpoint.provider !== 'whatsapp')
 
 /** Newest first: by when it went, is due, or was last touched. */
 export const batchMoment = (batch: Pick<OutreachBatchSummary, 'scheduledFor' | 'sentAt' | 'updatedAt'>): string =>

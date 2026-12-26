@@ -251,8 +251,10 @@ private struct AdvancedAuditControls: View {
     async let projects = try? session.get("/api/v1/tasks/projects")
     people = Array((await whom?["entries"].items ?? []).map { $0["key"].text }.prefix(100))
     codes = (await what?["entries"].items ?? []).map { $0["key"].text }
-    let group = adminText("operations.audit.teams") + " · "
-    let own = (await teams?.items ?? []).map { NessieOption("team:" + $0.id, group + $0["name"].text) }
+    let group = adminText("operations.audit.team") + " · "
+    // The trail is the selected team's, so it is the only team an entry can be in.
+    let own = (await teams?.items ?? []).filter { $0.id == session.viewer.teamID }
+      .map { NessieOption("team:" + $0.id, group + $0["name"].text) }
     let work = adminText("operations.audit.projects") + " · "
     let all = (await projects?.items ?? []).map { NessieOption("project:" + $0.id, work + $0["name"].text) }
     places = own + all

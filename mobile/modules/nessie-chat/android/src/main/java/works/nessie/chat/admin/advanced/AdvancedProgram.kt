@@ -66,16 +66,27 @@ private fun ProgramDetails(
             if (personal) ProgramAccess(session, actions, program)
             Credential(session, program)
             AdvancedOutcome(actions)
+            var confirming by remember { mutableStateOf(false) }
             if (AdvancedProgramRules.lifecycle(program) == "active") AdvancedButton(
                 if (actions.busy == "revoke") session.adminText("settings.pairedAgents.revoking")
                 else session.adminText("settings.pairedAgents.revoke"),
                 destructive = true, loading = actions.busy == "revoke",
-            ) {
-                actions.run("revoke", session.adminText("settings.pairedAgents.revokeFailed"), exactly = true) {
-                    session.post(AdvancedProgramRules.BASE + "credentials/" + segment(id) + "/revoke")
-                    actions.refresh()
-                }
-            }
+            ) { confirming = true }
+            NessieConfirm(
+                isPresented = confirming,
+                title = session.adminText("settings.pairedAgents.revokeTitle", "name" to program.text("label")),
+                confirmTitle = session.adminText("settings.pairedAgents.revoke"),
+                cancelTitle = session.adminText("settings.common.cancel"),
+                onConfirm = {
+                    confirming = false
+                    actions.run("revoke", session.adminText("settings.pairedAgents.revokeFailed"), exactly = true) {
+                        session.post(AdvancedProgramRules.BASE + "credentials/" + segment(id) + "/revoke")
+                        actions.refresh()
+                    }
+                },
+                onDismiss = { confirming = false },
+                message = session.adminText("settings.pairedAgents.revokeBody"), destructive = true,
+            )
         }
     }
 }

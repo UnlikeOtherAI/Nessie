@@ -41,10 +41,15 @@ struct ReachRights {
   var endpoints: [ChatValue] = []
   var admin = false
   var writer: Bool { admin || endpoints.contains { $0["canManage"].yes } }
+  /// The channels a new batch can go out on. WhatsApp batches are not delivered yet.
   var creators: [ChatValue] {
     endpoints.filter { (admin || $0["canManage"].yes) && $0["status"].text == "active"
-      && reachChannels.contains($0["provider"].text)
-      && ($0["provider"].text != "whatsapp" || $0["whatsAppTemplateSender"] != .flag(false)) }
+      && ["email", "sms"].contains($0["provider"].text) }
+  }
+  /// The channels a WhatsApp wording can be submitted through; a number connected under Channels is not one.
+  var templateSenders: [ChatValue] {
+    endpoints.filter { (admin || $0["canManage"].yes) && $0["status"].text == "active"
+      && $0["provider"].text == "whatsapp" && $0["whatsAppTemplateSender"] != .flag(false) }
   }
 
   static func read(_ api: ChatAPI) async throws -> Self {

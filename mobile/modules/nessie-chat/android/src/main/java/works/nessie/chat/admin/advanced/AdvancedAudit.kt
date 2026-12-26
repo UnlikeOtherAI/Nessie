@@ -180,7 +180,10 @@ private fun AuditControls(
                 .map { NessieOption(kind + it.id, group + " · " + it.text("name")) }
         people = known("actorId").take(100)
         codes = known("action")
-        places = named("/api/v1/identity/teams", "team:", session.adminText("operations.audit.teams")) +
+        // The trail is the selected team's, so it is the only team an entry can be in.
+        val own = named("/api/v1/identity/teams", "team:", session.adminText("operations.audit.team"))
+            .filter { it.value == "team:" + session.viewer.teamId }
+        places = own +
             named("/api/v1/tasks/projects", "project:", session.adminText("operations.audit.projects"))
     }
     fun held(known: List<String>, chosen: String) =

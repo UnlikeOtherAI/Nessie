@@ -7,6 +7,7 @@ import {
   billingOrganisationOverviewV1ConformanceFixture,
   type BillingRecurringAddonsManagerV1,
   type BillingStatementV2,
+  type BillingCreditsManagerV1,
 } from '@unlikeotherai/billing-statement-protocol'
 import { createRoot } from 'react-dom/client'
 import { MemoryRouter } from 'react-router-dom'
@@ -14,7 +15,6 @@ import { MemoryRouter } from 'react-router-dom'
 import { BillingRecoveryNotice } from '../../src/components/features/billing/BillingRecoveryNotice'
 import { UoaOrganisationBillingOverview } from '../../src/components/features/billing/UoaOrganisationBillingOverview'
 import { billingCapabilityKey } from '../../src/facades/billing/hooks'
-import { isManagerCredits } from '../../src/facades/billing/credit-offers'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import '../../src/styles.css'
 
@@ -78,8 +78,7 @@ overview.sections.subscription = { state: 'confirmed', message: 'Current organis
   plan: statement.plan, collection: statement.collection, subscription: statement.subscription,
   capabilities: statement.capabilities, actions: statement.actions,
 } }
-const credit = billingCreditsV1ConformanceFixture
-if (!isManagerCredits(credit)) throw new Error('The purchase fixture requires manager funding options')
+const credit = billingCreditsV1ConformanceFixture as BillingCreditsManagerV1
 overview.financial_scope.organisation_id = scope.organisationId
 overview.financial_scope.mode = credit.collection.stripe_mode === 'live' ? 'live' : 'sandbox'
 overview.sections.funding = { state: 'confirmed', message: 'Organisation funding options.', data: {

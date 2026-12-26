@@ -69,7 +69,7 @@
       "Fill in <strong>Name</strong>, <strong>What it is for</strong> and <strong>Written first in</strong>, then press <strong>Create template</strong>.",
       "Write the wording for each channel. A text can be up to 1,600 characters; an email has a subject and a message.",
       "Press <strong>Add a language</strong>, or use <strong>Translate…</strong> on the first language, to add the others.",
-      "A WhatsApp wording has <strong>Submit for approval</strong> in its menu. It does not work with a WhatsApp number connected under <channels>Customer channels</channels>."
+      "A WhatsApp wording is for replies. A WhatsApp number connected under <channels>Customer channels</channels> cannot submit templates for approval."
     ],
     "after": [
       "A template can also be put into a reply in the Inbox with <strong>Insert template</strong>."

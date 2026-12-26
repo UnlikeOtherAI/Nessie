@@ -166,7 +166,6 @@
       "web": "Website chat",
       "webDescription": "A chat bubble on your own website. Visitors write to you here; you answer from the Inbox or let an agent.",
       "webAction": "Add website chat",
-      "webAdminOnly": "An administrator adds channels.",
       "metaAdminOnly": "An organization owner or admin connects Facebook and Instagram."
     },
     "channelState": {

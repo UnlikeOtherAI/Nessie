@@ -19,7 +19,7 @@
   "chooseTeamTitle": "Choose a team",
   "chooseTeam": "Select the team that will own this site agent.",
   "adminOnlyTitle": "Administrators only",
-  "adminOnly": "Ask a team administrator to manage site agents.",
+  "adminOnly": "Ask an organization owner or admin to manage site agents.",
   "newTitle": "Add site agent",
   "createIntro": "Save the product name and site address to get its installation script.",
   "cancel": "Cancel",

@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { AgentAccessScope } from '../../../facades/agent-access/hooks'
 import { Pill } from '../../primitives/Pill'
@@ -9,6 +10,7 @@ import {
   formatCredentialDate,
   formatLastUsed,
 } from './paired-agent-presentation'
+import { RevokeProgramConfirm } from './RevokeProgramConfirm'
 
 /**
  * The fields both paired-agent lists share. The organisation view adds the
@@ -53,6 +55,7 @@ export const PairedAgentsTable = ({
 }: PairedAgentsTableProps) => {
   const { i18n, t } = useTranslation('settings')
   const { t: pairedT } = useTranslation('settingsConnections')
+  const [pendingRevoke, setPendingRevoke] = useState<PairedAgentRow | null>(null)
   const columns: DataTableColumn<PairedAgentRow>[] = [
     {
       key: 'program',
@@ -113,7 +116,7 @@ export const PairedAgentsTable = ({
           onClick={(event) => {
             // The row opens the credential; revoking must not do both.
             event.stopPropagation()
-            onRevoke(credential.id)
+            setPendingRevoke(credential)
           }}
           type="button"
         >
@@ -124,17 +127,27 @@ export const PairedAgentsTable = ({
   ]
 
   return (
-    <DataTable
-      columns={columns}
-      emptyRow={emptyMessage}
-      expandable={false}
-      label={t('pairedAgents.table')}
-      layout="auto"
-      loading={isLoading}
-      rows={credentials}
-      rowKey={(credential) => credential.id}
-      onRowClick={(credential) => onOpen(credential.id)}
-      rowActionLabel={(credential) => `${t('pairedAgents.open')} ${credential.label}`}
-    />
+    <>
+      <DataTable
+        columns={columns}
+        emptyRow={emptyMessage}
+        expandable={false}
+        label={t('pairedAgents.table')}
+        layout="auto"
+        loading={isLoading}
+        rows={credentials}
+        rowKey={(credential) => credential.id}
+        onRowClick={(credential) => onOpen(credential.id)}
+        rowActionLabel={(credential) => `${t('pairedAgents.open')} ${credential.label}`}
+      />
+      <RevokeProgramConfirm
+        onCancel={() => setPendingRevoke(null)}
+        onConfirm={() => {
+          setPendingRevoke(null)
+          if (pendingRevoke) onRevoke(pendingRevoke.id)
+        }}
+        program={pendingRevoke}
+      />
+    </>
   )
 }

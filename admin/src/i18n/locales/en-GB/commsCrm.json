@@ -912,8 +912,7 @@
       "label": "Where from",
       "file": "File",
       "linkedin": "LinkedIn",
-      "mailchimp": "Mailchimp",
-      "hubspot": "HubSpot"
+      "mailchimp": "Mailchimp"
     },
     "signIn": {
       "connect": "Connect {{service}}",
@@ -964,18 +963,6 @@
       "chooseAudience": "Choose an audience",
       "noAudiences": "This Mailchimp account has no audiences.",
       "readOnly": "Nessie only reads your audiences. Nothing changes in Mailchimp."
-    },
-    "hubspot": {
-      "title": "Contacts from HubSpot",
-      "connectedAs": "Your team’s HubSpot ({{account}}) is connected.",
-      "connected": "Your team’s HubSpot is connected.",
-      "notConnected": "HubSpot is not connected for your team yet.",
-      "connect": "Connect HubSpot in Settings",
-      "forbidden": "Only a team owner or admin can import from HubSpot.",
-      "which": "Which contacts",
-      "all": "All contacts",
-      "sameCrm": "Your HubSpot contacts are already in Nessie, under People. There is nothing to import.",
-      "openPeople": "Open People"
     },
     "paste": {
       "label": "Text with people in it",

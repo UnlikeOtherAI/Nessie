@@ -51,12 +51,13 @@ test('a budget alert names the budget, how far it went and when', () => {
   const named = renderToStaticMarkup(createElement(AlertRow, {
     alert: budgetAlert({ kind: 'blocked', percentUsed: 100, period: 'weekly', scopeName: 'Default Team', scopeType: 'team' }),
   }))
-  assert.match(named, />team: Default Team is over its budget this week, so its automations have stopped</)
+  assert.match(named, />team: Default Team went over its budget this week</)
 
+  // Nothing stops on a budget, so an older 'blocked' row must not say anything did.
   const blocked = renderToStaticMarkup(createElement(AlertRow, {
     alert: budgetAlert({ kind: 'blocked', percentUsed: 104, period: 'weekly', scopeName: 'Acme', scopeType: 'organization' }),
   }))
-  assert.match(blocked, />Acme is over its budget this week, so its automations have stopped</)
+  assert.match(blocked, />Acme went over its budget this week</)
 
   const gone = renderToStaticMarkup(createElement(AlertRow, {
     alert: budgetAlert({ kind: 'threshold', percentUsed: null, period: 'yearly', scopeName: null, scopeType: 'project' }),
@@ -72,9 +73,9 @@ test('budget alert scope and message follow the active locale', async () => {
   try {
     await i18n.changeLanguage('cs')
     const rendered = renderToStaticMarkup(createElement(AlertRow, {
-      alert: budgetAlert({ kind: 'blocked', percentUsed: 100, period: 'weekly', scopeName: 'Design', scopeType: 'team' }),
+      alert: budgetAlert({ kind: 'threshold', percentUsed: 85, period: 'weekly', scopeName: 'Design', scopeType: 'team' }),
     }))
-    assert.match(rendered, />Limit rozpočtu pro tým: Design byl překročen tento týden a automatizace se zastavily\.</)
+    assert.match(rendered, />tým: Design tento týden využil 85 % rozpočtu</)
   } finally {
     await i18n.changeLanguage(previousLanguage)
   }

@@ -44,7 +44,7 @@ and that invalid submissions do not call their mutations. Run with
 screenshots use 1280×800 and 390×844 viewports.
 
 `pnpm --filter @nessie/admin test:e2e:billing-privacy` exercises the fixed-seat
-upgrade refusal in the customer statement at 1280×900 and 390×844. An empty
+upgrade refusal on the plan controls at 1280×900 and 390×844. An empty
 seat count shows the shared inline field error, associates it with the number
 input, and makes no hosted billing request. Credit-budget creation saves only
 when Add budget is clicked. Clicking it with the required cap blank now shows a

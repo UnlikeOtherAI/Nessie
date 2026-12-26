@@ -457,7 +457,7 @@
     "status": "Status",
     "pairAgent": "Pair an agent",
     "programsSignedInAsYou": "Programs signed in as you",
-    "pairDescription": "Claude Code, Codex and other programs, working in Nessie as you. A program reaches exactly what you reach and never more, and it cannot publish a document on its own — that comes back to you as an approval. Everything you lend here you can take back here.",
+    "pairDescription": "Claude Code, Codex and other programs, working in Nessie as you. A program reaches exactly what you reach and never more. Publishing a document needs an approval from you, unless you also let the program decide approvals for you. Everything you lend here you can take back here.",
     "nothingPairedDescription": "Nothing paired yet. No program is holding a credential for your account.",
     "connectApps": {
       "title": "Connect ChatGPT or Claude",
@@ -834,9 +834,9 @@
       "cloud-browser": {
         "name": "Cloud browser",
         "about": "A real browser in the cloud that agents can use to visit websites and take action.",
-        "company": "An owner connects a company or team account in Company connections.",
-        "project": "A run uses your account, your team’s account or the company account.",
-        "you": "Connect your own account below. It powers only the runs you start."
+        "company": "Nessie provides the browser, so there is no company or team account to connect. Set their home pages in Company connections.",
+        "project": "Runs use the browser Nessie provides. There is no project account.",
+        "you": "Nessie provides the browser, so there is no account to connect. Set your home page above."
       },
       "deep-water": {
         "name": "DeepWater research",
@@ -847,7 +847,7 @@
       },
       "google-workspace": {
         "name": "Google Workspace",
-        "about": "Your Google mail, calendar, Meet, Drive, Docs, Sheets, and Slides for the agents you talk to, with each capability granted separately.",
+        "about": "Your Google mail, calendar, contacts, Meet, Drive, Docs, Sheets and Slides for the agents you talk to, with each capability granted separately.",
         "community": "The community Gmail app is also in All apps. You do not need it for a Google account connected here.",
         "company": "A shared inbox connects as a shared mailbox in Company connections.",
         "project": "Not offered: a Google account belongs to one person and is used only when they ask.",

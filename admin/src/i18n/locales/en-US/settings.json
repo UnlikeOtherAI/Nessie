@@ -200,7 +200,7 @@
     "unmuteLabel": "Unmute {{name}}",
     "unmutedSuccess": "{{name}} is no longer muted.",
     "unmuteFailed": "{{name}} could not be unmuted.",
-    "budgetPushDescription": "A budget reaching its warning level, or stopping work, this period.",
+    "budgetPushDescription": "A budget reaching its warning level this period. Work carries on.",
     "mutedLoadFailed": "Muted conversations could not be loaded.",
     "mutedLoading": "Loading muted conversations…",
     "schedule": "Schedule",
@@ -416,7 +416,7 @@
     "dateRequired": "Enter this date.",
     "partialScheduleFailure": "Added {{created}} of {{total}} days. The remaining days could not be saved: {{error}}",
     "removePlan": "Remove plan",
-    "description": "What you are doing, shown beside your name. Each one can carry a schedule that turns it on by itself, and contact rules that decide who still reaches you.",
+    "description": "What you are doing, shown beside your name. Each one can carry a schedule that turns it on by itself.",
     "clearActive": "Clear active",
     "clearFailed": "Your active status could not be cleared. It is still showing.",
     "newStatus": "New status",
@@ -431,7 +431,7 @@
     "active": "Active",
     "responseAgentActive": "Response agent answers during this status",
     "createFailed": "Failed to create status.",
-    "createDescription": "A status says what you are doing. Its schedules and contact rules are set on its own screen.",
+    "createDescription": "A status says what you are doing. Its schedules are set on its own screen.",
     "icon": "Icon",
     "newStatusIcon": "New status icon",
     "label": "Label",
@@ -696,7 +696,7 @@
     "title": "Security",
     "password": "Password",
     "activeSessions": "Active sessions",
-    "sessionsDescription": "Devices currently signed in to your account. Revoking a session signs that device out.",
+    "sessionsDescription": "Devices currently signed in to your account. Sign out any you do not recognize.",
     "currentPassword": "Current password",
     "newPassword": "New password",
     "confirmNewPassword": "Confirm new password",
@@ -924,7 +924,6 @@
     "back": "Back to Paired agents",
     "nothingPaired": "Nothing paired",
     "range": "{{start}}–{{end}} of {{count}}",
-    "description": "Claude Code, Codex and other MCP clients, working in Nessie as you. A paired agent reaches exactly what you reach and never more, and it cannot publish a document on its own — that comes back to you as an approval. Everything you lend here you can take back here.",
     "empty": "Nothing paired yet. No program is holding a credential for your account.",
     "revokeFailed": "That credential could not be revoked. It is still live.",
     "notFound": "This credential could not be found. It may already have been removed.",
@@ -983,7 +982,7 @@
       },
       "documents_write": {
         "label": "Write documents as drafts",
-        "detail": "Create and edit documents as drafts. Publishing one still comes to you as an approval — an agent can ask, but it cannot publish."
+        "detail": "Create and edit documents as drafts. Publishing one needs an approval: from you, or from this program if you also let it decide approvals for you."
       },
       "clients_read": {
         "label": "Read Clients",
@@ -1124,7 +1123,9 @@
       "mailbox": "Claude, ChatGPT or Codex can search the mailboxes you choose when you connect one of them to Nessie. Adding a mailbox here gives no app access.",
       "channel": "An AI app connected to Nessie reads this channel’s conversations with the Read Clients permission, and only what Clients has received. It can’t read the inbox itself.",
       "inbox": "Claude, ChatGPT, or Codex can search your selected Gmail, Microsoft 365, and IMAP mailboxes and read or reply in Channels › Inbox using the permissions you choose when connecting to Nessie. Adding an account here gives no app access."
-    }
+    },
+    "revokeTitle": "Revoke {{name}}?",
+    "revokeBody": "It loses its access at once. To use it again, connect it again."
   },
   "settingsGate": {
     "lockedAt": "This has been set at the {{scope}} level and cannot be changed here.",
@@ -1294,7 +1295,7 @@
       "organizationRole": "Organization role",
       "noOtherRoles": "There are no other roles you can give them.",
       "rolePermissionDenied": "You don’t have permission to change their role.",
-      "ownsOrganization": "They own this organization. Ownership can only be handed over in UnlikeOtherAI.",
+      "ownsOrganization": "They own this organization. Only the owner can hand it over, with Hand over ownership on the new owner’s record.",
       "teamAccess": "Team access",
       "managedTeamsOnly": "Only teams you manage are listed.",
       "noManagedTeams": "You don’t manage any teams.",
@@ -1355,28 +1356,9 @@
       "deactivated": "Deactivated"
     },
     "teamSection": {
-      "invitedBy": "invited by {{name}}",
       "expires": "expires {{date}}",
       "expired": "expired {{date}}",
-      "needsApproval": "Needs approval",
-      "approveFailed": "Couldn’t approve this invitation. Try again.",
-      "approve": "Approve",
-      "denyFailed": "Couldn’t deny this invitation. Try again.",
-      "deny": "Deny",
-      "resendFailed": "Couldn’t resend this invitation. Try again.",
-      "cancelFailed": "Couldn’t cancel this invitation. Try again.",
-      "sentTo": "Invitation sent to {{email}}.",
-      "sendFailed": "Couldn’t send the invitation. Try again.",
-      "inviteHelp": "They’ll get an email with a link to join {{team}}.",
-      "inviteToTeam": "Invite to team",
-      "reconnectFailed": "Couldn’t reconnect this team. Try again.",
-      "teamNotLinked": "This team has lost its connection to UnlikeOtherAI. Reconnect it to see its members.",
-      "membersUnavailable": "Members couldn’t be loaded right now. Try again in a moment.",
-      "openingUoa": "Opening UnlikeOtherAI…",
-      "reconnectTeam": "Reconnect team",
-      "noTeamMembers": "This team has no members yet.",
-      "noTeam": "No team",
-      "noPendingInvitations": "No pending invitations."
+      "noTeam": "No team"
     },
     "invitationStatuses": {
       "pending": "Pending",
@@ -1385,7 +1367,7 @@
       "cancelled": "Canceled",
       "revoked": "Revoked"
     },
-    "teamNotLinked": "{{team}} is not connected to UnlikeOtherAI. Reconnect it to see its members.",
+    "teamNotLinked": "{{team}} is not connected to UnlikeOtherAI, so its members cannot be shown. An administrator has to recreate the team there.",
     "everyone": "Everyone in the organization",
     "everyoneCompact": "Everyone",
     "showInactive": "Show inactive",
@@ -1446,7 +1428,7 @@
       "pending": "Waiting for DNS",
       "revoked": "Released",
       "suspended": "Paused",
-      "verified": "Verified — not on yet"
+      "verified": "Verified, not on yet"
     },
     "addingPeople": "Adding people",
     "notAddingPeople": "Not adding people",

@@ -1432,59 +1432,6 @@
         }
       }
     },
-    " (%@)": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " (%@)"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " (%@)"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " (%@)"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " (%@)"
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " (%@)"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " (%@)"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " (%@)"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " (%@)"
-          }
-        }
-      }
-    },
     "#%@ and its conversations disappear for everyone in it. Nothing here can bring it back.": {
       "extractionState": "manual",
       "localizations": {
@@ -4082,55 +4029,25 @@
         }
       }
     },
-    "%@ is over its budget %@, so its automations have stopped": {
+    "%@ went over its budget %@": {
       "extractionState": "manual",
       "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Limit rozpočtu pro %1$@ byl překročen %2$@ a automatizace se zastavily."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ hat %2$@ das Budget überschritten; Automatisierungen wurden angehalten"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ is over its budget %@, so its automations have stopped"
+            "value": "%@ went over its budget %@"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ is over its budget %2$@, so its automations have stopped"
+            "value": "%1$@ went over its budget %2$@"
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ is over its budget %2$@, so its automations have stopped"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ superó su presupuesto %2$@ y se detuvieron sus automatizaciones"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ a dépassé son budget %2$@ ; ses automatisations sont arrêtées"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ ha superato il budget %2$@: le automazioni sono state fermate"
+            "value": "%1$@ went over its budget %2$@"
           }
         }
       }
@@ -19868,112 +19785,6 @@
         }
       }
     },
-    "Cancel import": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zrušit import"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Import abbrechen"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cancel import"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cancel import"
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cancel import"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cancelar importación"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Annuler l’importation"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Annulla importazione"
-          }
-        }
-      }
-    },
-    "Cancelling…": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rušení…"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wird abgebrochen…"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cancelling…"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cancelling…"
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Canceling…"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cancelando…"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Annulation…"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Annullamento…"
-          }
-        }
-      }
-    },
     "Change": {
       "extractionState": "manual",
       "localizations": {
@@ -20716,59 +20527,6 @@
         }
       }
     },
-    "Choose one of your computers": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vyberte jeden ze svých počítačů"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Einen Ihrer Computer wählen"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Choose one of your computers"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Choose one of your computers"
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Choose one of your computers"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Elige uno de tus ordenadores"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Choisissez un de vos ordinateurs"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Scegli uno dei tuoi computer"
-          }
-        }
-      }
-    },
     "Choose the address that gets replies.": {
       "extractionState": "manual",
       "localizations": {
@@ -20818,59 +20576,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Scegli l’indirizzo che riceve le risposte."
-          }
-        }
-      }
-    },
-    "Chrome asks for its own per-site consent. Nessie never receives your Chrome profile.": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chrome si vyžádá vlastní souhlas pro každý web. Nessie nikdy nezíská váš profil Chrome."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chrome fragt für jede Website separat um Zustimmung. Nessie erhält niemals dein Chrome-Profil."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chrome asks for its own per-site consent. Nessie never receives your Chrome profile."
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chrome asks for its own per-site consent. Nessie never receives your Chrome profile."
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chrome asks for its own per-site consent. Nessie never receives your Chrome profile."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chrome solicita su propio consentimiento para cada sitio. Nessie nunca recibe tu perfil de Chrome."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chrome demande son propre consentement pour chaque site. Nessie ne reçoit jamais votre profil Chrome."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chrome richiede il consenso separato per ogni sito. Nessie non riceve mai il tuo profilo Chrome."
           }
         }
       }
@@ -34639,59 +34344,6 @@
         }
       }
     },
-    "Destination: %@ in its private home.": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cíl: %@ v jeho soukromém prostoru."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ziel: %@ in seinem privaten Bereich."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Destination: %@ in its private home."
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Destination: %@ in its private home."
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Destination: %@ in its private home."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Destino: %@ en su espacio privado."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Destination : %@ dans son espace privé."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Destinazione: %@ nel suo spazio privato."
-          }
-        }
-      }
-    },
     "Detailed": {
       "extractionState": "manual",
       "localizations": {
@@ -40521,59 +40173,6 @@
         }
       }
     },
-    "Exact HTTPS sites": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Přesné weby HTTPS"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Exakte HTTPS-Websites"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Exact HTTPS sites"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Exact HTTPS sites"
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Exact HTTPS sites"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sitios HTTPS exactos"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sites HTTPS exacts"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Siti HTTPS esatti"
-          }
-        }
-      }
-    },
     "Executive": {
       "extractionState": "manual",
       "localizations": {
@@ -45918,59 +45517,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Persona illustrata"
-          }
-        }
-      }
-    },
-    "Import selected Chrome sign-ins": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Importovat vybraná přihlášení z Chromu"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ausgewählte Chrome-Anmeldungen importieren"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Import selected Chrome sign-ins"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Import selected Chrome sign-ins"
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Import selected Chrome sign-ins"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Importar los inicios de sesión de Chrome seleccionados"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Importer les connexions Chrome sélectionnées"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Importa gli accessi di Chrome selezionati"
           }
         }
       }
@@ -55668,59 +55214,6 @@
         }
       }
     },
-    "Nessie has not verified the helper yet. After requesting, open the installed Chrome extension on this computer. If it is not installed or does not answer, cancel this five-minute request and sign in by hand instead.": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nessie zatím tohoto pomocníka neověřila. Po odeslání žádosti otevřete nainstalované rozšíření Chrome na tomto počítači. Pokud není nainstalované nebo neodpoví, zrušte tuto pětiminutovou žádost a přihlaste se ručně."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nessie hat diesen Helfer noch nicht verifiziert. Öffnen Sie nach der Anfrage die installierte Chrome-Erweiterung auf diesem Computer. Ist sie nicht installiert oder antwortet sie nicht, brechen Sie die fünfminütige Anfrage ab und melden Sie sich stattdessen selbst an."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nessie has not verified the helper yet. After requesting, open the installed Chrome extension on this computer. If it is not installed or does not answer, cancel this five-minute request and sign in by hand instead."
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nessie has not verified the helper yet. After requesting, open the installed Chrome extension on this computer. If it is not installed or does not answer, cancel this five-minute request and sign in by hand instead."
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nessie has not verified the helper yet. After requesting, open the installed Chrome extension on this computer. If it is not installed or does not answer, cancel this five-minute request and sign in by hand instead."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nessie aún no ha verificado este complemento. Después de solicitarlo, abre la extensión de Chrome instalada en este ordenador. Si no está instalada o no responde, cancela esta solicitud de cinco minutos e inicia sesión manualmente."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nessie n’a pas encore vérifié cet assistant. Après la demande, ouvrez l’extension Chrome installée sur cet ordinateur. Si elle n’est pas installée ou ne répond pas, annulez cette demande de cinq minutes et connectez-vous manuellement."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nessie non ha ancora verificato questo helper. Dopo la richiesta, apri l’estensione Chrome installata su questo computer. Se non è installata o non risponde, annulla la richiesta di cinque minuti e accedi manualmente."
-          }
-        }
-      }
-    },
     "Nessie hasn’t checked this app. Connect it only if you trust who made it.": {
       "extractionState": "manual",
       "localizations": {
@@ -61913,59 +61406,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Attivo"
-          }
-        }
-      }
-    },
-    "One exact origin per line, up to 20. Redirects and other sites are not selected here.": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jeden přesný origin na řádek, nejvýše 20. Přesměrování ani jiné weby se zde nevybírají."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Eine exakte Origin pro Zeile, höchstens 20. Weiterleitungen und andere Websites werden hier nicht ausgewählt."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "One exact origin per line, up to 20. Redirects and other sites are not selected here."
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "One exact origin per line, up to 20. Redirects and other sites are not selected here."
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "One exact origin per line, up to 20. Redirects and other sites are not selected here."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un origen exacto por línea, hasta 20. Aquí no se seleccionan redirecciones ni otros sitios."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Une origine exacte par ligne, 20 maximum. Les redirections et autres sites ne sont pas sélectionnés ici."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un’origine esatta per riga, fino a 20. Reindirizzamenti e altri siti non vengono selezionati qui."
           }
         }
       }
@@ -74154,112 +73594,6 @@
         }
       }
     },
-    "Request Chrome import": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Požádat Chrome o import"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chrome-Import anfordern"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Request Chrome import"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Request Chrome import"
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Request Chrome import"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Solicitar importación de Chrome"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Demander l’importation depuis Chrome"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Richiedi importazione da Chrome"
-          }
-        }
-      }
-    },
-    "Request expiry: five minutes. Only the sites below are offered to Chrome.": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Žádost vyprší za pět minut. Chromu se nabídnou pouze níže uvedené weby."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Die Anfrage läuft nach fünf Minuten ab. Chrome werden nur die unten aufgeführten Websites angeboten."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Request expiry: five minutes. Only the sites below are offered to Chrome."
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Request expiry: five minutes. Only the sites below are offered to Chrome."
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Request expiry: five minutes. Only the sites below are offered to Chrome."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La solicitud caduca en cinco minutos. Solo se ofrecerán a Chrome los sitios de abajo."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La demande expire dans cinq minutes. Seuls les sites ci-dessous sont proposés à Chrome."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La richiesta scade tra cinque minuti. A Chrome verranno offerti solo i siti elencati qui sotto."
-          }
-        }
-      }
-    },
     "Requesting access…": {
       "extractionState": "manual",
       "localizations": {
@@ -74297,59 +73631,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Solicitando acceso…"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Envoi de la demande…"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Invio della richiesta…"
-          }
-        }
-      }
-    },
-    "Requesting…": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Odesílání žádosti…"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Anfrage wird gesendet…"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Requesting…"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Requesting…"
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Requesting…"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Enviando solicitud…"
           }
         },
         "fr": {
@@ -75315,59 +74596,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ripresa…"
-          }
-        }
-      }
-    },
-    "Retention: selected cookies stay in this private browser until you reset or revoke them.": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vybrané cookies zůstanou v tomto soukromém prohlížeči, dokud je neresetujete nebo neodvoláte."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ausgewählte Cookies bleiben in diesem privaten Browser, bis du sie zurücksetzt oder widerrufst."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Retention: selected cookies stay in this private browser until you reset or revoke them."
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Retention: selected cookies stay in this private browser until you reset or revoke them."
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Retention: selected cookies stay in this private browser until you reset or revoke them."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Las cookies seleccionadas permanecen en este navegador privado hasta que las restablezcas o revoques."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les cookies sélectionnés restent dans ce navigateur privé jusqu’à leur réinitialisation ou révocation."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "I cookie selezionati restano in questo browser privato finché non li reimposti o revochi."
           }
         }
       }
@@ -77275,59 +76503,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Risorsa selezionata"
-          }
-        }
-      }
-    },
-    "Selected Chrome cookies were imported into this private browser.": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vybrané cookies z Chromu byly importovány do tohoto soukromého prohlížeče."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ausgewählte Chrome-Cookies wurden in diesen privaten Browser importiert."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Selected Chrome cookies were imported into this private browser."
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Selected Chrome cookies were imported into this private browser."
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Selected Chrome cookies were imported into this private browser."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Se importaron las cookies de Chrome seleccionadas en este navegador privado."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les cookies Chrome sélectionnés ont été importés dans ce navigateur privé."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "I cookie di Chrome selezionati sono stati importati in questo browser privato."
           }
         }
       }
@@ -93761,112 +92936,6 @@
       },
       "extractionState": "manual"
     },
-    "The import did not complete%@. You can refresh after checking the helper.": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Import nebyl dokončen%@. Po kontrole pomocníka můžete stránku obnovit."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Der Import wurde nicht abgeschlossen%@. Prüfe den Helfer und lade dann die Seite neu."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The import did not complete%@. You can refresh after checking the helper."
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The import did not complete%@. You can refresh after checking the helper."
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The import did not complete%@. You can refresh after checking the helper."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La importación no se completó%@. Comprueba el complemento y actualiza."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "L’importation n’a pas abouti%@. Vérifiez l’assistant, puis actualisez."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "L’importazione non è stata completata%@. Controlla l’helper e aggiorna."
-          }
-        }
-      }
-    },
-    "The import request failed. Check the Chrome helper and try again.": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Žádost o import selhala. Zkontrolujte pomocníka Chrome a zkuste to znovu."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Die Importanfrage ist fehlgeschlagen. Prüfe den Chrome-Helfer und versuche es erneut."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The import request failed. Check the Chrome helper and try again."
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The import request failed. Check the Chrome helper and try again."
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The import request failed. Check the Chrome helper and try again."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La solicitud de importación falló. Comprueba el complemento de Chrome e inténtalo de nuevo."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La demande d’importation a échoué. Vérifiez l’assistant Chrome et réessayez."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La richiesta di importazione non è riuscita. Controlla l’helper di Chrome e riprova."
-          }
-        }
-      }
-    },
     "The local model on your computer could not answer this request. Try again; if it keeps happening, open that computer under Computers and check the AI that runs on it.": {
       "extractionState": "manual",
       "localizations": {
@@ -109230,59 +108299,6 @@
       },
       "extractionState": "manual"
     },
-    "Waiting for Chrome helper · expires in %@.": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "En espera del complemento de Chrome · la solicitud caduca en %@."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Warten auf den Chrome-Helfer · läuft ab in %@."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Waiting for Chrome helper · expires in %@."
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Waiting for Chrome helper · expires in %@."
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Waiting for Chrome helper · expires in %@."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Esperando el complemento de Chrome · caduca en %@."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "En attente de l’assistant Chrome · expiration dans %@."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "In attesa dell’helper di Chrome · scade tra %@."
-          }
-        }
-      }
-    },
     "Waiting for input": {
       "localizations": {
         "cs": {
@@ -114170,59 +113186,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "La tua scelta"
-          }
-        }
-      }
-    },
-    "Your computer": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Váš počítač"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ihr Computer"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your computer"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your computer"
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your computer"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tu ordenador"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Votre ordinateur"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Il tuo computer"
           }
         }
       }

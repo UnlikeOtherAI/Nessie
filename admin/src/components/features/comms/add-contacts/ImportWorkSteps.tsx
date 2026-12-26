@@ -16,7 +16,7 @@ import type { ImportRequest } from './useImportChoice'
 type Flow = ReturnType<typeof useAddContactsImport>
 
 /** What is being read, for the line that says so: a file by its name, an app, or the pasted text. */
-export type Reading = { kind: ImportRequest['reading'] | 'text'; name?: string | undefined }
+export type Reading = { kind: ImportRequest['reading'] | 'hubspot' | 'text'; name?: string | undefined }
 
 const READING_KIND: Record<CommsCustomerImportBatch['source']['kind'], Reading['kind']> = {
   document: 'file', hubspot: 'hubspot', linkedin: 'linkedin', mailchimp: 'mailchimp', text: 'text', upload: 'file',

@@ -924,7 +924,6 @@
     "back": "Torna agli agenti associati",
     "nothingPaired": "Nessun agente associato",
     "range": "{{start}}–{{end}} di {{count}}",
-    "description": "Claude Code, Codex e gli altri client MCP usano Nessie per tuo conto. Un agente associato accede esattamente a ciò a cui accedi tu, senza andare oltre. Non può pubblicare documenti da solo: serve la tua approvazione. Puoi revocare qui ogni accesso concesso.",
     "empty": "Non è ancora associato alcun agente. Nessun programma possiede una credenziale per il tuo account.",
     "revokeFailed": "Impossibile revocare la credenziale. È ancora attiva.",
     "notFound": "Credenziale non trovata. Potrebbe essere già stata rimossa.",
@@ -1356,28 +1355,9 @@
       "deactivated": "Account disattivato"
     },
     "teamSection": {
-      "invitedBy": "invitato da {{name}}",
       "expires": "scade il {{date}}",
       "expired": "scaduto il {{date}}",
-      "needsApproval": "Approvazione necessaria",
-      "approveFailed": "Impossibile approvare l’invito. Riprova.",
-      "approve": "Approva",
-      "denyFailed": "Impossibile rifiutare l’invito. Riprova.",
-      "deny": "Rifiuta",
-      "resendFailed": "Impossibile inviare di nuovo l’invito. Riprova.",
-      "cancelFailed": "Impossibile annullare l’invito. Riprova.",
-      "sentTo": "Invito inviato a {{email}}.",
-      "sendFailed": "Impossibile inviare l’invito. Riprova.",
-      "inviteHelp": "Riceverà un’email con un link per unirsi a {{team}}.",
-      "inviteToTeam": "Invita nel team",
-      "reconnectFailed": "Impossibile riconnettere il team. Riprova.",
-      "teamNotLinked": "Il team ha perso la connessione a UnlikeOtherAI. Riconnettilo per visualizzare i membri.",
-      "membersUnavailable": "Impossibile caricare i membri. Riprova tra poco.",
-      "openingUoa": "Apertura di UnlikeOtherAI…",
-      "reconnectTeam": "Riconnetti team",
-      "noTeamMembers": "Questo team non ha ancora membri.",
-      "noTeam": "Nessun team",
-      "noPendingInvitations": "Nessun invito in attesa."
+      "noTeam": "Nessun team"
     },
     "invitationStatuses": {
       "pending": "In attesa",

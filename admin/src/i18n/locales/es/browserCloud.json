@@ -12,7 +12,6 @@
   },
   "agent": {
     "loadFailed": "No se pudo cargar el navegador de este agente.",
-    "importLink": "para importar los inicios de sesión de Chrome seleccionados.",
     "companyAccount": "Se ejecuta con la cuenta de Browserbase de la empresa.",
     "personalAccount": "Se ejecuta con la cuenta personal de Browserbase de su propietario.",
     "lastUsed": "Último uso: {{date}}.",
@@ -23,7 +22,6 @@
     "signedOut": "No hay ninguna sesión iniciada. Cuando necesite iniciar sesión, lo pedirá en el chat y tú escribirás directamente en el navegador.",
     "signedInTo": "Sesión iniciada en",
     "someone": "Alguien",
-    "importSelected": "Importar los inicios de sesión de Chrome seleccionados",
     "signOutReset": "Cerrar sesión y restablecer",
     "closeBeforeReset": "El navegador está abierto. Ciérralo primero.",
     "resetDescription": "Se borrarán todos los inicios de sesión y se reiniciará el navegador. Esto no cerrará las sesiones en los propios servicios; para hacerlo, usa la página de seguridad de cada servicio.",
@@ -45,54 +43,14 @@
     "platformAccount": "Nessie proporciona la cuenta del navegador en la nube."
   },
   "cloud": {
-    "section": "Navegadores en la nube",
     "browserSection": "Navegador",
-    "scope": {
-      "organization": {
-        "title": "Cuenta de la empresa",
-        "blurb": "Conecta la cuenta de navegador en la nube de la empresa.",
-        "empty": "No hay ninguna cuenta de empresa conectada, así que solo pueden navegar quienes tengan su propia cuenta."
-      },
-      "team": {
-        "title": "Cuenta del equipo",
-        "blurb": "Conecta una cuenta de navegador en la nube para este equipo. Tiene prioridad sobre la cuenta de la empresa y las cuentas personales; los agentes de este equipo la usan de forma predeterminada.",
-        "empty": "No hay ninguna cuenta de equipo conectada, así que el equipo recurrirá a la cuenta de empresa o a las personales."
-      },
-      "user": {
-        "title": "Tu cuenta",
-        "blurb": "Conecta tu propia cuenta de navegador en la nube. Solo sirve para las ejecuciones que tú inicies; el plan gratuito basta para probarla.",
-        "empty": "Conecta tu cuenta para que tus agentes puedan navegar antes de que la empresa se suscriba."
-      }
-    },
-    "health": {
-      "authFailed": "La clave guardada fue rechazada. Sustitúyela para volver a navegar.",
-      "unreachable": "El navegador en la nube no estuvo disponible en el último intento de un agente.",
-      "disabled": "Los inicios de sesión guardados permanecen en tu cuenta. Vuelve a conectarla para usarlos de nuevo.",
-      "attention": "Esta conexión requiere atención."
-    },
     "loading": "Cargando…",
-    "project": "Proyecto",
     "connected": "Conectado",
-    "minutesUsed_one": "Se ha usado {{count}} minuto de navegador",
-    "minutesUsed_other": "Se han usado {{count}} minutos de navegador",
-    "noTimeUsed": "no se ha usado tiempo de navegador",
     "needsAttention": "Requiere atención",
     "disconnected": "Desconectado",
     "disconnect": "Desconectar",
-    "disconnectHelp": "Al desconectar se elimina la clave guardada, pero los inicios de sesión permanecen en Browserbase. Primero hay que cerrar los navegadores abiertos, porque después no se podrá pedir a Browserbase que los detenga.",
-    "disconnectWarning": "Los agentes no podrán abrir un navegador con esta cuenta hasta que se vuelva a conectar. Los inicios de sesión guardados permanecen en Browserbase.",
     "disconnectTitle": "¿Desconectar esta cuenta de Browserbase?",
     "disconnectFailed": "No se pudo desconectar. Revisa los navegadores activos, la facturación pendiente y la limpieza de los navegadores guardados.",
-    "saveFailed": "No se pudo guardar.",
-    "openNow_one": "{{count}} abierto ahora",
-    "openNow_other": "{{count}} abiertos ahora",
-    "minutesUsed_few": "Se han usado {{count}} minutos de navegador",
-    "minutesUsed_many": "Se han usado {{count}} minutos de navegador",
-    "openNow_few": "{{count}} abiertos ahora",
-    "openNow_many": "{{count}} abiertos ahora",
-    "minutesUsed": "Se han usado {{count}} minutos de navegador",
-    "openNow": "{{count}} abiertos ahora",
-    "ownerOnly": "Solo el propietario o administrador de la organización puede conectar, sustituir o desconectar esta cuenta.",
     "accountsLoadFailed": "No se pudieron comprobar las cuentas de navegador guardadas. Inténtalo de nuevo antes de volver a conectarte."
   },
   "connection": {
@@ -237,28 +195,6 @@
     },
     "denied": "Ya no tienes acceso a este navegador. Pide al propietario del agente que habilite Browser.",
     "terminal": "Este navegador se ha cerrado. Abre uno nuevo desde la conversación con este agente."
-  },
-  "import": {
-    "title": "Importar los inicios de sesión de Chrome seleccionados",
-    "description": "Chrome solicita su propio consentimiento para cada sitio. Nessie nunca recibe tu perfil de Chrome.",
-    "destination": "Destino: {{agent}} en su espacio privado.",
-    "retention": "Las cookies seleccionadas permanecen en este navegador privado hasta que las restablezcas o revoques.",
-    "expiry": "La solicitud caduca en cinco minutos. Solo se ofrecerán a Chrome los sitios de abajo.",
-    "executorLabel": "Tu ordenador",
-    "executorPlaceholder": "Elige uno de tus ordenadores",
-    "originsLabel": "Sitios HTTPS exactos",
-    "originsPlaceholder": "https://accounts.example.com",
-    "originsHelp": "Un origen exacto por línea, hasta 20. Aquí no se seleccionan redirecciones ni otros sitios.",
-    "helperNotVerified": "Nessie aún no ha verificado este complemento. Después de solicitarlo, abre la extensión de Chrome instalada en este ordenador. Si no está instalada o no responde, cancela esta solicitud de cinco minutos e inicia sesión manualmente.",
-    "waiting": "Esperando el complemento de Chrome · caduca en {{time}}.",
-    "imported": "Se importaron las cookies de Chrome seleccionadas en este navegador privado.",
-    "failed": "La importación no se completó{{error}}. Comprueba el complemento y actualiza.",
-    "errorCode": " ({{code}})",
-    "cancelling": "Cancelando…",
-    "cancel": "Cancelar importación",
-    "requesting": "Enviando solicitud…",
-    "request": "Solicitar importación de Chrome",
-    "requestFailed": "La solicitud de importación falló. Comprueba el complemento de Chrome e inténtalo de nuevo."
   },
   "grant": {
     "label": "Navegador",

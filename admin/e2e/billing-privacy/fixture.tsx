@@ -4,8 +4,8 @@ import { billingStatementV2ConformanceFixture, type BillingStatementV2 } from '@
 import { createRoot } from 'react-dom/client'
 import { MemoryRouter } from 'react-router-dom'
 
-import { UoaBillingStatementPanel } from '../../src/components/features/billing/UoaBillingStatementPanel'
-import { billingCapabilityKey, billingStatementKey } from '../../src/facades/billing/hooks'
+import { UoaBillingSubscriptionControls } from '../../src/components/features/billing/UoaBillingSubscriptionControls'
+import { billingCapabilityKey } from '../../src/facades/billing/hooks'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import '../../src/styles.css'
 
@@ -45,7 +45,6 @@ const billingActionCalls: string[] = []
 Object.assign(window, { __billingActionCalls: billingActionCalls })
 const client = {
   get: async (path: string) => {
-    if (new URL(path, 'https://fixture.invalid').pathname === '/api/v1/billing-platform/billing/statement') return statement
     if (path === '/api/v1/billing-platform/billing/capability') {
       return { canManageBilling: true, canReadTeamUsage: false, canReadStatement: true, scope }
     }
@@ -62,7 +61,6 @@ queries.setQueryData(billingCapabilityKey(null), {
   canReadTeamUsage: false, canReadStatement: true,
   scope,
 })
-queries.setQueryData(billingStatementKey(scope, 'en-GB'), statement)
 
 await initializeLocalization()
 
@@ -71,8 +69,8 @@ createRoot(document.getElementById('root')!).render(
     <ApiClientProvider client={client}>
       <MemoryRouter>
         <main className="mx-auto max-w-5xl px-6 py-8">
-          <h1 className="text-2xl font-semibold">Customer statement</h1>
-          <UoaBillingStatementPanel />
+          <h1 className="text-2xl font-semibold">Customer plan</h1>
+          <UoaBillingSubscriptionControls subscription={statement} />
         </main>
       </MemoryRouter>
     </ApiClientProvider>

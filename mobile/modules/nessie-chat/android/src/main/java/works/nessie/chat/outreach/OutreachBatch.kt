@@ -150,11 +150,11 @@ internal fun OutreachBatchEditor(
     val channel = rights.endpoints.firstOrNull { it.id == endpoint }?.text("provider").orEmpty()
     ClientMarketingField(label("r.new.name"), name, { name = it.take(120) })
     if (new) PageNote(label("r.new.nameHelp"))
-    if (new && rights.writers.isEmpty()) {
+    if (new && rights.creators.isEmpty()) {
         PageNote(label("r.new.noChannel"))
         PageButton(label("r.new.noChannelLink")) { session.open("/comms/accounts") }
     } else if (new) {
-        ClientMarketingChoice(label("r.new.channel"), endpoint, rights.writers.clientMarketingOptions()) {
+        ClientMarketingChoice(label("r.new.channel"), endpoint, rights.creators.clientMarketingOptions()) {
             endpoint = it
             template = ""
         }

@@ -19,15 +19,14 @@ test('a way or a source is offered only where it can work', () => {
   // Before the server has said what it offers, and where it offers nothing: a form, and a file.
   for (const known of [null, sources()]) {
     assert.deepEqual(offeredWays(known), ['hand', 'import'])
-    assert.deepEqual(offeredSources(known, false), ['file', 'linkedin'])
+    assert.deepEqual(offeredSources(known), ['file', 'linkedin'])
   }
   assert.deepEqual(offeredWays(sources({ text: { available: true } })), ['hand', 'import', 'paste'])
-  assert.deepEqual(offeredSources(sources({ mailchimp: { available: true } }), false), ['file', 'linkedin', 'mailchimp'])
+  assert.deepEqual(offeredSources(sources({ mailchimp: { available: true } })), ['file', 'linkedin', 'mailchimp'])
   // Stored legacy connection state never offers HubSpot outside the agent connector.
   for (const state of ['ready', 'is_crm', 'forbidden', 'not_connected'] as const) {
-    for (const canConnect of [false, true]) {
-      assert.ok(!offeredSources(sources({ hubspot: { account: null, state } }), canConnect).includes('hubspot'))
-    }
+    const offered: string[] = offeredSources(sources({ hubspot: { account: null, state } }))
+    assert.ok(!offered.includes('hubspot'))
   }
 })
 

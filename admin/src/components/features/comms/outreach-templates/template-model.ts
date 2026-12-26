@@ -2,6 +2,7 @@ import {
   OUTREACH_CHANNELS,
   currentTemplateVariants,
   outreachMergeKeys,
+  type CommsEndpoint,
   type MessageTemplate,
   type MessageTemplateVariant,
   type OutreachApprovalState,
@@ -137,5 +138,14 @@ export const APPROVAL_TONE: Record<OutreachApprovalState, 'danger' | 'info' | 'm
 }
 
 /** The provider's rule: Submit is offered for a draft only; any later edit is a new draft. */
+/**
+ * The team's channels a WhatsApp wording can be submitted through. A number connected under Customer
+ * channels is not one, so for most teams there is none and Submit for approval is not offered.
+ */
+export const whatsAppTemplateSenders = <T extends Pick<CommsEndpoint, 'provider' | 'status' | 'whatsAppTemplateSender'>>(
+  endpoints: readonly T[],
+): T[] => endpoints.filter((endpoint) => endpoint.provider === 'whatsapp' && endpoint.status === 'active'
+  && endpoint.whatsAppTemplateSender !== false)
+
 export const canSubmit = (variant: Pick<MessageTemplateVariant, 'approvalState' | 'channel'>): boolean =>
   variant.channel === 'whatsapp' && variant.approvalState === 'draft'

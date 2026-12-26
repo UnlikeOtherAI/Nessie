@@ -24,9 +24,6 @@
     "fixedSeatsError": "Seleziona un numero fisso di posti da 1 a 1.000.000.",
     "comparePlans": "Confronta i piani",
     "actionError": "Si è verificato un errore. Riprova.",
-    "unavailable": "La fatturazione non è disponibile.",
-    "loading": "Caricamento dell’estratto conto…",
-    "totalDue": "Totale dovuto",
     "currencyTotals": "Totali per {{count}} valute",
     "totalUnavailable": "Non disponibile",
     "chargesBreakdown": "Mensile {{monthly}} · Utilizzo {{usage}} · Componenti {{addons}} · Crediti {{credits}}",
@@ -47,24 +44,11 @@
     "currencyTotals_other": "Totali per {{count}} valute"
   },
   "credits": {
-    "usedByService": "Utilizzo per servizio",
-    "noneUsed": "Nessun credito ancora utilizzato.",
-    "managerAttribution": "{{users}} utenti · {{unattributed}} non attribuiti",
-    "memberAttribution": "Tu: {{yours}} · Altri membri: {{others}} · Non attribuiti: {{unattributed}}",
-    "recentActivity": "Attività recente",
-    "noRecentActivity": "Nessun movimento recente di crediti.",
-    "remaining": "{{amount}} rimanenti",
     "autoTopUp": "Ricarica automatica",
     "paymentStatus": "Metodo di pagamento: {{status}}",
-    "autoTopUpManagerOnly": "Solo un responsabile della fatturazione può modificare la ricarica automatica.",
-    "viewStatement": "Vedi estratto conto",
     "buyCredits": "Acquista crediti",
-    "unavailable": "I crediti non sono disponibili.",
     "loading": "Caricamento dei crediti…",
     "balance": "Saldo crediti",
-    "fullTeamDetail": "Dettagli di tutto il team",
-    "yourUsageTeamTotals": "Il tuo utilizzo e i totali del team",
-    "summary": "{{added}} aggiunti · {{used}} utilizzati · {{pending}} in sospeso",
     "attention": {
       "low_credits": "I crediti dell’organizzazione stanno per esaurirsi.",
       "credits_exhausted": "L’organizzazione ha esaurito i crediti.",
@@ -152,18 +136,13 @@
     "noServiceActivity": "Nessuna attività dei servizi connessi in questo periodo.",
     "productsUsed": "Prodotti utilizzati",
     "noUserUsage": "Nessun utilizzo misurato per utente in questo periodo.",
-    "lineItems": "Voci dell’estratto conto",
-    "noLineItems": "Nessuna voce di abbonamento, utilizzo, componente aggiuntivo, credito o rettifica.",
     "usage": "Utilizzo",
     "usageBreakdown": "Dettaglio utilizzo",
     "products": "Prodotti",
-    "people": "Persone",
     "providers": "Fornitori",
-    "billedBy": "fatturato da {{product}}",
     "callsLabel": "chiamate",
     "calledThrough": "Chiamato tramite",
     "linesOf": "{{lines}} di {{total}} voci",
-    "noMeteredUsage": "Nessun utilizzo misurato in questo periodo.",
     "providerGrouping": "Il riepilogo è raggruppato per servizio fatturato. Qui non è disponibile l’utilizzo dei singoli fornitori di IA.",
     "usageCharge": "Costo di utilizzo",
     "access": {
@@ -331,12 +310,6 @@
       "written_off": "Svalutata"
     }
   },
-  "paymentMethod": {
-    "missing": "Nessuna carta",
-    "ready": "Pronta",
-    "requires_action": "Richiede verifica",
-    "expired": "Scaduta"
-  },
   "recovery": {
     "creditsExhausted": "Abbiamo esaurito i token, quindi al momento non possiamo elaborare richieste di IA. Ricarica il credito per continuare.",
     "manage": "Vai alla fatturazione",
@@ -370,8 +343,7 @@
       "UK": "Fatturare in sterline (GBP)",
       "US": "Fatturare in dollari USA (USD)",
       "EUROPE": "Fatturare in euro (EUR)"
-    },
-    "billedIn": "Fatturato in {{currency}}"
+    }
   },
   "errors": {
     "BILLING_REGION_REQUIRED": "Scegli prima la regione di fatturazione di questa organizzazione.",

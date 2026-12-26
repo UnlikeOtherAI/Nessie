@@ -114,7 +114,7 @@ internal fun alertTitle(a: JSONObject, t: PageCopy): String {
             val period = t(when (budget.text("period")) { "weekly" -> "this week"; "yearly" -> "this year"; else -> "this month" })
             val used = budget.opt("percentUsed") as? Number
             when {
-                budget.text("kind") == "blocked" -> t("%@ is over its budget %@, so its automations have stopped", scope, period)
+                budget.text("kind") == "blocked" -> t("%@ went over its budget %@", scope, period)
                 used != null -> t("%@ has used %lld%% of its budget %@", scope, used.toDouble().roundToInt(), period)
                 else -> t("%@ reached its budget’s warning level %@", scope, period)
             }

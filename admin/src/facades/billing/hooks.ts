@@ -10,12 +10,10 @@ import type { RefObject } from 'react'
 import { useQueryClient, type QueryClient } from '@tanstack/react-query'
 import type {
   BillingCancellationConfirmRequest,
-  BillingCreditsV1,
   BillingCustomerLocale,
   BillingHostedRedirectResponse,
   BillingModeBoundAction,
   BillingOrganisationFinancialScopeV1,
-  BillingStatementV2,
 } from '@unlikeotherai/billing-statement-protocol'
 import type {
   MeResponse,
@@ -46,9 +44,7 @@ const PENDING_SCOPE: UoaBillingCapability['scope'] = {
 }
 
 const FUNDING_KEYS = [
-  billingKeys.credits,
   billingKeys.recurringAddons,
-  billingKeys.statement,
   billingKeys.overview,
   billingKeys.capability,
 ] as const
@@ -78,9 +74,6 @@ export const billingCapabilityKey = (scope: BillingSessionScope | null) => [
   scope?.sessionId ?? 'no-session',
 ] as const
 
-export const billingCreditsKey = (scope: UoaBillingCapability['scope'], locale: BillingCustomerLocale) =>
-  scopedKey(billingKeys.credits, scope, locale)
-
 export const billingRecurringAddonsKey = (
   scope: UoaBillingCapability['scope'],
   locale: BillingCustomerLocale,
@@ -92,9 +85,6 @@ export const billingRecurringAddonsKey = (
     locale,
     financialScope ? [financialScope.mode, financialScope.epoch, financialScope.revision] : [],
   )
-
-export const billingStatementKey = (scope: UoaBillingCapability['scope'], locale: BillingCustomerLocale) =>
-  scopedKey(billingKeys.statement, scope, locale)
 
 export const billingPurchaseStatusKey = (
   scope: UoaBillingCapability['scope'],
@@ -125,27 +115,6 @@ export const useUoaBillingCapability = (options: {
     retry: false,
     staleTime: BILLING_CAPABILITY_STALE_MS,
   })
-}
-
-export const useUoaBillingCredits = (options: { pollForAttention?: boolean } = {}) => {
-  const session = useOptionalAuthSession()
-  const pollForAttention = options.pollForAttention === true
-  const foregroundUoaSession = pollForAttention && session?.me?.auth.providerType === 'uoa'
-  const capability = useUoaBillingCapability({ uoaSessionOnly: pollForAttention, pollForAttention })
-  const locale = useBillingLocale()
-  const canRead = capability.isSuccess && capability.data.canManageBilling
-  const query = useApiQuery<BillingCreditsV1>({
-    enabled: canRead && (!pollForAttention || foregroundUoaSession),
-    path: billingApiUrl('/api/v1/billing-platform/billing/credits', locale),
-    queryKey: billingCreditsKey(capability.data?.scope ?? PENDING_SCOPE, locale),
-    refetchInterval: foregroundUoaSession ? 60_000 : false,
-    refetchIntervalInBackground: false,
-    refetchOnWindowFocus: pollForAttention,
-    retry: false,
-    staleTime: 0,
-  })
-  // Disabled queries retain cached data; revoked authority must not expose it.
-  return { ...query, data: canRead ? query.data : undefined }
 }
 
 export const useUoaBillingRecurringAddons = (financialScope: BillingOrganisationFinancialScopeV1) => {
@@ -297,21 +266,6 @@ export const useUoaBillingRecurringAddonCancellationConfirm = () =>
     invalidateOnSuccess: true,
     path: () => '/api/v1/billing-platform/billing/recurring-addons/cancellation/confirm',
   })
-
-export const useUoaBillingStatement = () => {
-  const capability = useUoaBillingCapability()
-  const locale = useBillingLocale()
-  const canRead = capability.isSuccess && capability.data.canManageBilling
-  const query = useApiQuery<BillingStatementV2>({
-    enabled: canRead && capability.data.canReadStatement,
-    path: billingApiUrl('/api/v1/billing-platform/billing/statement', locale),
-    queryKey: billingStatementKey(capability.data?.scope ?? PENDING_SCOPE, locale),
-    refetchOnWindowFocus: false,
-    retry: false,
-    staleTime: 0,
-  })
-  return { ...query, data: canRead ? query.data : undefined }
-}
 
 export const useUoaBillingHostedAction = () =>
   useHostedBillingMutation<BillingModeBoundAction & { id: 'portal' | 'upgrade'; fixedSeatQuantity?: number }>(

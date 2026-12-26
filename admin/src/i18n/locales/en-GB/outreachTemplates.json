@@ -96,7 +96,8 @@
     "lead": {
       "sms": "Up to 1,600 characters. Long texts are sent as several messages.",
       "email": "A subject and a message.",
-      "whatsapp": "Meta approves each wording before it can go to a client outside the 24 hours after they last wrote."
+      "whatsapp": "Meta approves each wording before it can go to a client outside the 24 hours after they last wrote.",
+      "whatsappReplies": "For replies: put it into a conversation within 24 hours of the client’s last message."
     }
   },
   "variant": {

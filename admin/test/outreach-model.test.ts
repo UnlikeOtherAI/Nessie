@@ -68,19 +68,19 @@ test('a send settles every way a message can end, and never more than everybody'
   assert.equal(deliveryShare({ failed: 3, recipients: 2, sent: 3 }), 1)
 })
 
-test('only connected SMS, email and WhatsApp channels the reader may send on are offered', () => {
+test('only connected SMS and email channels the reader may send on are offered', () => {
   const endpoint = (patch: Partial<CommsEndpoint>) => ({ canReply: true, provider: 'sms', status: 'active', ...patch }) as
     CommsEndpoint
   const offered = sendableEndpoints([
     endpoint({ id: 'sms' }), endpoint({ id: 'mail', provider: 'email' }), endpoint({ id: 'wa', provider: 'whatsapp' }),
     endpoint({ id: 'fb', provider: 'facebook' }), endpoint({ id: 'off', status: 'disconnected' }),
     endpoint({ canReply: false, id: 'readonly' }),
-    // A number connected through Meta answers one customer at a time; a template sender sends batches.
+    // WhatsApp batches are not delivered, whichever kind of number it is.
     endpoint({ id: 'wa-meta', provider: 'whatsapp', whatsAppTemplateSender: false }),
     endpoint({ id: 'wa-template', provider: 'whatsapp', whatsAppTemplateSender: true }),
     endpoint({ id: 'mail-flag', provider: 'email', whatsAppTemplateSender: false }),
   ])
-  assert.deepEqual(offered.map((row) => row.id), ['sms', 'mail', 'wa', 'wa-template', 'mail-flag'])
+  assert.deepEqual(offered.map((row) => row.id), ['sms', 'mail', 'mail-flag'])
 })
 
 test('a message needs words, real fields and an email subject; WhatsApp needs a template', () => {

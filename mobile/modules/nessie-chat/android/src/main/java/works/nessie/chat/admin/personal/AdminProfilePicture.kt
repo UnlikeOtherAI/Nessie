@@ -62,7 +62,8 @@ internal fun AdminProfilePicture(session: AdminSession, portrait: Painter?, chan
     }
     AdminPersonalButtons {
         NessieButton(
-            if (portrait == null) session.adminText("settings.avatar.uploadPhoto")
+            // UnlikeOtherAI may be showing an image nobody uploaded.
+            if (session.viewer.isUoa || portrait == null) session.adminText("settings.avatar.uploadPhoto")
             else session.adminText("settings.avatar.replacePhoto"),
             { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
             icon = NessieIconName.Camera, isLoading = actions.busy != null)

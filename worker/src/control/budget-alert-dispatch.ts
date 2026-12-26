@@ -16,11 +16,12 @@ import {
 
 /**
  * Worker consumer for the `budget.alert-dispatch` queue topic. A scope Budget
- * has crossed its warn threshold ('threshold') or first blocked a run
- * ('blocked') this period; the once-per-period dedupe was already claimed by the
- * `budget_alerts` marker before enqueue. This resolves the people who should
- * know — the organisation owners and admins who can inspect and change operational
- * budgets — writes each of them a durable `budget_alert` bell row, then filters
+ * has crossed its warn threshold this period; no budget stops a run
+ * (docs/standards/tech-and-run-budgets.md). The once-per-period dedupe was
+ * already claimed by the `budget_alerts` marker before enqueue. This resolves
+ * the people who should know — the organisation owners and admins who can
+ * inspect and change operational budgets — writes each of them a durable
+ * `budget_alert` bell row, then filters
  * them by their push preferences and delivers through the shared
  * {@link deliverToRecipients} core, deep-linking to `/admin/usage`.
  *
@@ -77,12 +78,14 @@ const resolveRecipientUserIds = async (
 
 const buildBudgetAlertPayload = (payload: BudgetAlertDispatchJobPayload, locale: UiLanguage = 'en-GB'): PushPayload => {
   const scope = budgetScopeLabel(locale, payload.scopeType, payload.scopeName ?? '')
-  const title = payload.kind === 'blocked'
-    ? formatPushCopy(locale, 'budgetBlockedTitle', { scope })
-    : formatPushCopy(locale, payload.percentUsed === null ? 'budgetThresholdTitle' : 'budgetThresholdWithPercentTitle', {
+  const title = formatPushCopy(
+    locale,
+    payload.percentUsed === null ? 'budgetThresholdTitle' : 'budgetThresholdWithPercentTitle',
+    {
       scope,
       percent: payload.percentUsed === null ? '' : new Intl.NumberFormat(locale).format(payload.percentUsed),
-    })
+    },
+  )
   const hasStats = payload.scopeName !== undefined
     && payload.spentTokens !== undefined
     && payload.costLimitUsd !== undefined

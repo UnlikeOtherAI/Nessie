@@ -45,7 +45,8 @@ struct AdminProfilePicture: View {
       if let photo { cropControls(photo) }
       NessieButtonRow {
         NessieButton(
-          portrait == nil
+          // UnlikeOtherAI may be showing an image nobody uploaded.
+          session.viewer.isUOA || portrait == nil
             ? adminText("settings.avatar.uploadPhoto") : adminText("settings.avatar.replacePhoto"),
           icon: .camera, isLoading: runner.isBusy
         ) { choosing = true }
