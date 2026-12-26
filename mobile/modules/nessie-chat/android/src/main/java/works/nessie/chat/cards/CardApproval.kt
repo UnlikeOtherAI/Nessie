@@ -89,8 +89,10 @@ internal fun CardApproval(card: ConversationCard) {
                 ?: question.ifBlank { context.text("headline") }.ifBlank { approval.text("reason") }
                     .ifBlank { if (live && !batch) waitingSentence(t, action, tool) else "" }
             CardText(headline.takeUnless { it == card.twin }.orEmpty())
+            val answered = answeredSendLine(tool, status)
             CardText(when {
                 setup -> t("approval.setup.audience")
+                answered != null -> t(answered)
                 advertising.isEmpty() -> context.text("audience")
                 context.optBoolean("advertisingSpend") -> t("This can spend money on the selected ad account. " +
                     "Check the account, daily budget, currency and time zone before approving.")
@@ -132,6 +134,20 @@ internal fun CardApproval(card: ConversationCard) {
             }
         }
     }
+}
+
+/** The tools whose approval card says who will receive a message once it is approved. */
+private val sendTools = setOf("clients_reply", "clients_text", "email_send", "email_subscribers_send",
+    "gmail_draft_send", "m365_send", "mailbox_send")
+
+/**
+ * What an answered send says in place of "will receive": the web card's `answeredSendLine`. Approval is not
+ * delivery, so an approved send is not called sent. Null while the request is pending.
+ */
+internal fun answeredSendLine(tool: String, status: String): String? = when {
+    tool !in sendTools || status.isEmpty() || status == "pending" -> null
+    status == "approved" -> "Approved to be sent."
+    else -> "Not sent."
 }
 
 /** What became of the document this approval was to publish; asked again while publication is pending. */

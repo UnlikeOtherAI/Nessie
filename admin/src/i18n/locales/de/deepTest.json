@@ -248,8 +248,6 @@
     "failed": "Die Prüfung von {{branch}} bei {{commit}} ist am {{date}} fehlgeschlagen.",
     "start": "Prüfung starten",
     "again": "Erneut prüfen",
-    "stuckAccess": "DeepTest kann {{repository}} nicht mehr lesen: Der Zugriff wurde verweigert. Die Prüfung läuft von selbst weiter, sobald der Zugriff aktualisiert ist.",
-    "fixAccess": "Zugriff in den Einstellungen aktualisieren",
     "tabs": {
       "label": "Sicherheitsprüfung",
       "findings": "Befunde",

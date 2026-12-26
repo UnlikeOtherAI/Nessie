@@ -1,7 +1,7 @@
 import NessieUI
 import SwiftUI
 
-/// A private conversation the person may not read yet: its name, and the way to ask for access.
+/// A protected channel the person may not read yet: its name, and the way to ask for access.
 struct ChannelAccessDoor: View {
   let api: ChatAPI
   let channel: String
@@ -20,7 +20,7 @@ struct ChannelAccessDoor: View {
         VStack(spacing: NessieSpace.s12) {
           Text(entry["label"].text).nessieText(.heading, .ink)
           if !entry["description"].text.isEmpty { Text(entry["description"].text).nessieText(.body, .inkMuted) }
-          Text(L("This is a private channel")).nessieText(.label, .inkMuted)
+          Text(L("This is a protected channel")).nessieText(.label, .inkMuted)
           if entry["accessRequestState"].text == "pending" {
             Text(L("Access requested")).nessieText(.label, .ink)
             Text(L("Your request was sent. Any channel member can grant access."))

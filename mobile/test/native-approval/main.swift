@@ -239,6 +239,16 @@ check(NativeTicketDraft(ticketDraft(mime: "text/html"), approvalID: approval) ==
 check(NativeTicketDraft(ticketDraft(state: "weird"), approvalID: approval) == nil, "state outside the vocabulary")
 check(NativeTicketDraft(ticketDraft(), approvalID: other) == nil, "another approval's comment")
 
+// MARK: Answered sends
+
+check(NativeApprovalModel.answeredSendLine(tool: "mailbox_send", status: "pending") == nil, "still a question")
+check(NativeApprovalModel.answeredSendLine(tool: "mailbox_send", status: "approved") == "Approved to be sent.",
+  "approved send")
+for status in ["rejected", "expired", "cancelled"] {
+  check(NativeApprovalModel.answeredSendLine(tool: "gmail_draft_send", status: status) == "Not sent.", status)
+}
+check(NativeApprovalModel.answeredSendLine(tool: "calendar_event_create", status: "approved") == nil, "not a send")
+
 // MARK: Time
 
 let enUS = Locale(identifier: "en_US")

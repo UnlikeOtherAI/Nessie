@@ -155,7 +155,7 @@
       },
       {
         "term": "Needs you",
-        "meaning": "The review stopped and cannot carry on by itself. If DeepTest can no longer read the repository, give the token access again on the Git server and choose Review again. If the token has expired, start a new security project with a new one."
+        "meaning": "The review stopped before it finished, or somebody paused it in DeepTest. It does not carry on by itself. Choose Review again to run a new one."
       },
       {
         "term": "Stopped",

@@ -41,7 +41,7 @@ internal data class AdvancedTeam(
 
         /** The team in use, by the name people know it by. */
         fun currentName(viewer: AdminViewer): String =
-            current(viewer)?.label ?: viewer.teamName.ifEmpty { viewer.teamId }
+            viewer.teamName.ifEmpty { viewer.teamId }
 
         /** How many of the person's teams a program does not reach. */
         fun others(viewer: AdminViewer, connected: List<String> = emptyList()): Int = all(viewer).count { team ->

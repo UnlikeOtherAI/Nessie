@@ -27,9 +27,22 @@ internal fun CreationPage(session: PageSession) {
 /** The Create menu's website: the Documents sheet, and the page goes in the person's own documents, as on the web. */
 @Composable
 private fun NewWebsite(session: PageSession) {
-    DocsDesignCreate(
-        session, DocsDesignKind.Website, { DocsDesignPlace.own(session) }, close = { session.emit("close") },
-    ) { made -> session.open("/knowledge-base/pages/" + segment(made.pageId)) }
+    // The page is there but the designer could not be asked. It is said before the page opens, as on the web.
+    var unasked by rememberSaveable { mutableStateOf<String?>(null) }
+    fun show(pageId: String) = session.open("/knowledge-base/pages/" + segment(pageId))
+    val page = unasked
+    if (page == null) {
+        DocsDesignCreate(
+            session, DocsDesignKind.Website, { DocsDesignPlace.own(session) }, close = { session.emit("close") },
+        ) { made ->
+            unasked = made.pageId.takeUnless { made.asked }
+            if (made.asked) show(made.pageId)
+        }
+    } else {
+        NessieSheet(session.docs("design.website.title"), isPresented = true, onClose = { show(page) }) {
+            NessiePageMargin { NessieNotice(session.docs("design.notAsked"), tone = NessieTone.Warning) }
+        }
+    }
 }
 
 internal fun channelInput(value: String): String = value.lowercase()
@@ -38,9 +51,8 @@ internal fun channelInput(value: String): String = value.lowercase()
 
 /** What the chosen visibility means for people outside the project or the channel. */
 private fun visibilityHelp(channel: Boolean, everyone: Boolean): String = when {
-    channel && everyone -> "Anyone in the organisation can find this channel, read it and join."
-    channel -> "Shown with a lock. People outside it see only its name and who is in it, " +
-        "and are added by someone already here."
+    channel && everyone -> "Anyone in the team can find this channel, read it and join."
+    channel -> "Shown with a lock. People outside it see only its name and can request access."
     everyone -> "Anyone in this team can find this project and open it."
     else -> "Shown with a lock. People outside it see only its name and members; a member can add them."
 }

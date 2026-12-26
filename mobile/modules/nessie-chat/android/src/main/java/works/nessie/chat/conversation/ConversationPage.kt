@@ -158,7 +158,8 @@ internal fun ConversationPage(session: PageSession) {
         if (agent == null || channel == null) false
         else session.get("/api/v1/messaging/voice/capability").optBoolean("available")
     }
-    val voiceAction = rememberAgentVoiceAction(session, route, agent?.takeIf { voice.value == true }, actions)
+    val voiceAction = rememberAgentVoiceAction(session, route, agent?.takeIf { voice.value == true }, actions,
+        yourAssistant = channel?.text("systemChannelType") == "personal_assistant")
     val move = rememberConversationMove(session, route, current)
     val info = address.section == "info"
     val search = address.section == "search"

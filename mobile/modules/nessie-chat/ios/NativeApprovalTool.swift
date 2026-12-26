@@ -31,9 +31,17 @@ struct NativeToolApproval: View {
       : String(format: L("approval.setup.install"), component, machine)
   }
 
+  /// An answered send's own line, once its "will receive" is no longer true.
+  private var sendAnswer: String? {
+    var status = env.approval["status"].text
+    if status == "pending" && NativeApprovalModel.isExpired(env.approval) { status = "expired" }
+    return NativeApprovalModel.answeredSendLine(tool: gate["toolName"].text, status: status)
+  }
+
   /// Who finds out, or for an advertising operation what the press would authorise.
   private var audience: String {
     if setup { return L("approval.setup.audience") }
+    if let sendAnswer { return L(sendAnswer) }
     guard !advertising.isEmpty else { return context["audience"].text }
     return context["advertisingSpend"].yes
       ? L("This can spend money on the selected ad account. Check the account, daily budget, currency and "

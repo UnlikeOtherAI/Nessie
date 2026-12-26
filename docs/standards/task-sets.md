@@ -1,7 +1,9 @@
 # Sequential task sets
 
+People see one name for the feature: **Batch job**. `task set` is the name in code, routes, tool ids and here.
+
 Task Sets live at **Admin › Automations › Batch jobs** (`/admin/automations?tab=batch-jobs`). A Documents
-file version has a **Process with task set** entry. The same set detail owns
+file version has a **Process with Batch Job** entry. The same set detail owns
 configuration, its paginated Items table, progress, processor availability,
 Pause/Resume/Cancel/Retry/Skip and the saved output link. Health alerts link
 back to this detail. A receiver is optional. An unfinished set's configuration

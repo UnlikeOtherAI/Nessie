@@ -205,7 +205,7 @@
     },
     "upgrading": {
       "heading": "Upgrading",
-      "body": "Upgrade the CLI through Homebrew, APT or DNF, then restart each team’s service with <code>disable</code> followed by <code>enable</code>. WinGet upgrades Nessie Computer for Windows. Direct Nessie Desktop installers offer signed in-app updates; MSI and Debian installs use their package manager. Connected teams and local permissions survive upgrades."
+      "body": "Upgrade the CLI through Homebrew, APT or DNF, then restart each team’s service with <code>disable</code> followed by <code>enable</code>. WinGet upgrades Nessie Computer for Windows. Nessie Desktop does not install new versions by itself yet: download the newest installer from the <download>download page</download> and install it over the one you have. Where a deployment tool installed the MSI, that tool has to deliver the new version. Connected teams and local permissions survive upgrades."
     },
     "removing": {
       "heading": "Stopping and removing",

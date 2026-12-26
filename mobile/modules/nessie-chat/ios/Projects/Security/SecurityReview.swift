@@ -78,7 +78,7 @@ struct SecurityReview: View {
     .nessiePageMargin()
     if state == "stuck" {
       NessieNotice(
-        deepText("review.stuckAccess", ["repository": project["repository"]["label"].text]), tone: .warning
+        deepText(review["stuck"].text == "paused" ? "review.stuckPaused" : "review.stuckBlocked"), tone: .warning
       )
       .nessiePageMargin()
     }

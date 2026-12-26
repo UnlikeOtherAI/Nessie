@@ -8,6 +8,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 import org.json.JSONObject
 import works.nessie.ui.*
 
@@ -24,10 +25,13 @@ internal sealed class DocsSubject(val id: String, val title: String) {
 
 /** What a page is: its size, what it holds, where it is, when it was made and who can see it. */
 @Composable
-internal fun DocsInfoContent(session: PageSession, subject: DocsSubject) {
+internal fun DocsInfoContent(session: PageSession, subject: DocsSubject, reindexed: () -> Unit = {}) {
     var found by remember(subject.id) { mutableStateOf<Pair<JSONObject, DocsNames>?>(null) }
     var failure by remember(subject.id) { mutableStateOf<String?>(null) }
-    LaunchedEffect(subject.id) {
+    var retrying by remember(subject.id) { mutableStateOf(false) }
+    var retried by remember(subject.id) { mutableStateOf(0) }
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(subject.id, retried) {
         try {
             val info = subject.info(session)
             found = info to DocsNames.load(session)
@@ -66,6 +70,30 @@ internal fun DocsInfoContent(session: PageSession, subject: DocsSubject) {
         NessieValueRow(session.docs("info.modified"), day("updatedAt"))
         infoSearch(session, info)?.let { NessieValueRow(session.docs("info.search"), it) }
         NessieValueRow(session.docs("info.sharing"), infoSharing(session, info, names, subject))
+    }
+    if (subject is DocsSubject.Page && info.obj("ownIndexing").text("state") == "failed") {
+        NessiePageMargin {
+            NessieButton(
+                session.docs("indexing.retry"), icon = NessieIconName.Refresh, isLoading = retrying,
+                onClick = {
+                    if (retrying) return@NessieButton
+                    retrying = true
+                    scope.launch {
+                        try {
+                            DocsApi.reindex(session, subject.id)
+                            reindexed()
+                            retried += 1
+                        } catch (error: CancellationException) {
+                            throw error
+                        } catch (error: Exception) {
+                            failure = error.refusal(session.docs("indexing.couldNotStart"))
+                        } finally {
+                            retrying = false
+                        }
+                    }
+                },
+            )
+        }
     }
 }
 

@@ -21,7 +21,9 @@
 - **Channel senders & sweep:** SMS uses `startCommsSmsConversation` / `sendCommsSmsReply` (held → `CONVERSATION_HELD`; agent uses `smsAgentPrepaidAuthority`, person uses `personSmsPrepaidAuthority`, [customer-billing.md](customer-billing.md)); email uses `startCommsEmailConversation` (presser's first email); WhatsApp returns `REPLY_UNAVAILABLE` (`senderUnavailable`; checks exact variant IDs). `outreachSettlementForAnswer` reads message under key (none → table; `failed` → release or failed, `TWILIO_21610` = stop; else `unknown`). 3 consecutive refusals → `providerLimit` (`newsletterPauseMs`, 5m–6h). `withSweepLock('outreach-sweep')` (1m) starts scheduled, revives waits, revives jobless sending (`…:<epoch>:revive:<ten minutes>`), settles paused stale claims.
 - **Admin UI & doorways:** `/comms/outreach` (`OutreachHome`, `?tab=templates`), `/comms/outreach/batches/:id` (`BatchScreen`, `useBatchDraft`, `BatchReviewDialog` using `AgentCardBlocks`, `DeliveryProgress` + `RecipientsTable`), `/comms/outreach/templates/:templateId` (`CommsOutreachTemplatePage`, `variantGrid`, `Translate…`, `useTemplateWriter`). Doorways: `/comms/outreach?new=1&list=<id>`, `OutreachConversationChip` (`GET …/batches?conversationId=`), `NewsletterRecordBlock` (`GET …/batches?recordId=`) via `outreachBatchDoorwayWhere` (`doorways.ts`), `InsertTemplate` (`variantForConversation`, blocks Send while fields unresolved), `WhatsAppTemplatesLine`.
 
-**What the apps offer:** WhatsApp batches are not delivered yet (`channel-send.ts`), so no app offers a WhatsApp
+**New batches go out by SMS or email.** WhatsApp batches are not delivered yet (`channel-send.ts`), so
+`createOutreachBatch` refuses a new one (`OUTREACH_CHANNEL_UNSUPPORTED`) for people and programs alike; batches
+already stored on a WhatsApp channel are left as they are. No app offers a WhatsApp
 channel for a new batch. **Submit for approval** shows only where the team has a template sender
 (`whatsAppTemplateSender`), which no app flow creates.
 

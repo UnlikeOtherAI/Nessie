@@ -78,7 +78,7 @@ test('marketing reaches only confirmed consent; service only stops at the hard s
   assert.equal(service.recipientCount, 1)
 })
 
-test('another team’s channel and a WhatsApp batch without a template are refused', async (t) => {
+test('another team’s channel and a new WhatsApp batch are refused', async (t) => {
   const f = await outreachFixture(t)
   const foreign = await f.prisma.commsEndpoint.create({ data: { address: '+447700900999', externalAccountId: randomUUID(),
     label: 'Other team', organizationId: f.organization.id, provider: 'sms', status: 'active', teamId: f.otherTeam.id } })
@@ -89,7 +89,7 @@ test('another team’s channel and a WhatsApp batch without a template are refus
   const whatsapp = await f.prisma.commsEndpoint.create({ data: { address: '+447700900998', externalAccountId: randomUUID(),
     label: 'WhatsApp', organizationId: f.organization.id, provider: 'whatsapp', status: 'active', teamId: f.team.id } })
   await assert.rejects(createOutreachBatch(f.prisma, f.scope, { ...input, endpointId: whatsapp.id },
-    { status: 'draft' }), { code: 'OUTREACH_TEMPLATE_REQUIRED' })
+    { status: 'draft' }), { code: 'OUTREACH_CHANNEL_UNSUPPORTED' })
   await assert.rejects(createOutreachBatch(f.prisma, f.scope, { ...input, body: 'Hi {{First Name}}',
     endpointId: f.sms.id }, { status: 'draft' }), { code: 'OUTREACH_MERGE_FIELD_INVALID' })
 })

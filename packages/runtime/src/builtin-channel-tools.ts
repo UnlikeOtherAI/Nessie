@@ -37,10 +37,10 @@ export const CHANNEL_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: 'channel_list',
     category: 'channels',
-    summary: 'List visible organization channels and their details.',
+    summary: 'List visible team channels and their details.',
     label: 'List Channels',
     description:
-      'List channels visible in the current organization. Returns each ' +
+      'List channels visible in the current team. Returns each ' +
       'channel id, label, project/team scope, scoped slug, visibility, topic, and whether it is archived. ' +
       'Pass channelId to read that channel\'s decision policy and its bound agent references before editing the policy.',
     parameters: {
@@ -126,11 +126,11 @@ export const CHANNEL_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: 'channel_join',
     category: 'channels',
-    summary: 'Join a public organization channel.',
+    summary: 'Join a public team channel.',
     label: 'Join Channel',
     personalAssistantOnly: true,
     description:
-      'Join a public channel in the current organization. Protected channels ' +
+      'Join a public channel in the current team. Protected channels ' +
       'require an explicit invite and cannot be joined.',
     parameters: {
       type: 'object',
@@ -147,15 +147,15 @@ export const CHANNEL_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: 'channel_create',
     category: 'channels',
-    summary: 'Create a new organization channel.',
+    summary: 'Create a new team channel.',
     label: 'Create Channel',
     personalAssistantOnly: true,
     projectOperator: true,
     description:
-      'Create a new channel in the current organization, acting as the person '
+      'Create a new channel in the current team, acting as the person '
       + 'asking you with exactly their rights; they own it. '
       + 'Pass the projectId and teamId returned by project_list. The name must '
-      + 'be unique within its project. Any member can do this. The result links '
+      + 'be unique within its project. Any team member can do this. The result links '
       + 'the new room as [#label](/channels/<channelId>): the last path segment '
       + 'of that link is the channelId agent_bind_channel takes to put an agent '
       + 'in it; people are invited from the channel page.',
@@ -176,7 +176,7 @@ export const CHANNEL_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
           type: 'string',
           enum: ['public', 'protected'],
           description:
-            'public: any member can find, read and join. protected: it is '
+            'public: anyone in the team can find, read and join. protected: it is '
             + 'listed with a lock and outsiders see only its name and members, '
             + 'so getting in is by invitation and the person you are acting '
             + 'for is its sole member. Always set this from what the person '

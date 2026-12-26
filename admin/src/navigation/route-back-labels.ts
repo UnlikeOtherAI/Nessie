@@ -64,7 +64,6 @@ const routeBackLabelKeys: Record<string, `navigation.parents.${string}`> = {
   'Back to Connected accounts': 'navigation.parents.backConnections',
   'Back to Company connections': 'navigation.parents.backCompanyConnections',
   'Back to Email addresses': 'navigation.parents.backEmailAddresses',
-  'Task Sets': 'navigation.parents.taskSets',
   Sessions: 'navigation.parents.sessions',
 }
 

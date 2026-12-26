@@ -251,8 +251,6 @@
     "failed": "La revisione di {{branch}} al commit {{commit}} non è riuscita il {{date}}.",
     "start": "Avvia una revisione",
     "again": "Rivedi di nuovo",
-    "stuckAccess": "DeepTest non riesce più a leggere {{repository}}: l’accesso è stato rifiutato. La revisione prosegue da sola non appena l’accesso viene aggiornato.",
-    "fixAccess": "Aggiorna l’accesso nelle impostazioni",
     "tabs": {
       "label": "Revisione di sicurezza",
       "findings": "Rilievi",

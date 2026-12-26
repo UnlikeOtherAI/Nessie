@@ -18,7 +18,7 @@ import {
   ensureSecurityFindingTicket,
   getSecurityFindingDetail,
 } from '../src/services/deeptest-findings.js'
-import { fixDueAt } from '../src/services/deeptest-mapper.js'
+import { fixDueAt, mapInvestigationToReview } from '../src/services/deeptest-mapper.js'
 import { canonicalRepoUrl } from '../src/services/deeptest-review-sync.js'
 import { createRequestHelpers } from '../src/lib/request-helpers.js'
 
@@ -525,6 +525,16 @@ test('a finding is due on a date, counted from when it was found by the target i
   assert.equal(fixDueAt(found, 'high'), '2026-12-27T12:00:00.000Z')
   assert.equal(fixDueAt(found, 'medium'), '2027-01-19T12:00:00.000Z')
   assert.equal(fixDueAt(found, 'low'), '2027-03-20T12:00:00.000Z')
+})
+
+test('a waiting review says whether DeepTest paused it or could not finish it', () => {
+  const fallback = {
+    id: 'inv-1', branch: 'main', commit: null, startedAt: '2026-12-20T12:00:00.000Z', finishedAt: null, state: 'running',
+  }
+  const read = (status: string) => mapInvestigationToReview({ id: 'inv-1', status }, fallback, 0)
+  assert.deepEqual([read('paused').state, read('paused').stuck], ['stuck', 'paused'])
+  assert.deepEqual([read('blocked').state, read('blocked').stuck], ['stuck', 'blocked'])
+  assert.equal(read('running').stuck, undefined)
 })
 
 test('a full repository address is cloned as given on every host, and an owner/name gets its host', () => {

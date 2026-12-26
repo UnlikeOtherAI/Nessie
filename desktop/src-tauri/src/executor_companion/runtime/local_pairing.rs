@@ -1,3 +1,4 @@
+use crate::native_i18n::reader_text;
 use std::{
     fs::{self, OpenOptions},
     io::Write,
@@ -48,15 +49,15 @@ fn private_workspace_label(workspace: &Path) -> String {
 pub(crate) fn local_policy_summary(state_dir: &Path) -> Result<(String, Vec<String>), String> {
     let path = state_dir.join(EXECUTOR_STATE_FILE);
     let metadata = fs::symlink_metadata(&path)
-        .map_err(|_| "Nessie Desktop could not read this executor's local policy.".to_owned())?;
+        .map_err(|_| reader_text("computerPolicyUnreadable"))?;
     if metadata.file_type().is_symlink() || !metadata.is_file() {
-        return Err("Nessie Desktop executor state must be an ordinary file.".to_owned());
+        return Err(reader_text("computerStateNotFile"));
     }
     let state: LocalStateSummary =
         serde_json::from_slice(&fs::read(path).map_err(|_| {
-            "Nessie Desktop could not read this executor's local policy.".to_owned()
+            reader_text("computerPolicyUnreadable")
         })?)
-        .map_err(|_| "Nessie Desktop executor state is malformed.".to_owned())?;
+        .map_err(|_| reader_text("computerStateMalformed"))?;
     Ok((
         private_workspace_label(&state.workspace_root),
         state.descriptor.operation_keys,
@@ -73,13 +74,12 @@ pub(crate) fn forget_local_pairing(state_dir: &Path) -> Result<(), String> {
         options.mode(0o600);
     }
     let mut lock = options.open(&lock_path).map_err(|_| {
-        "Nessie Desktop cannot forget this executor while its local state is being updated."
-            .to_owned()
+        reader_text("computerForgetBusy")
     })?;
     let result = (|| {
         writeln!(lock, "{}", std::process::id())
             .and_then(|_| lock.sync_all())
-            .map_err(|_| "Nessie Desktop could not secure the executor state update.".to_owned())?;
+            .map_err(|_| reader_text("computerStateSecureFailed"))?;
         let mut removed_grant = false;
         for name in DEEPTEST_GRANT_FILES {
             let grant_file = state_dir.join(name);
@@ -115,22 +115,21 @@ pub(crate) fn forget_local_pairing(state_dir: &Path) -> Result<(), String> {
             .as_ref()
             .is_some_and(|entry| entry.file_type().is_symlink() || !entry.is_file())
         {
-            return Err("Nessie Desktop executor state must be an ordinary file.".to_owned());
+            return Err(reader_text("computerStateNotFile"));
         }
         let runtime_directory = state_dir.join("runtime");
         if let Ok(metadata) = fs::symlink_metadata(&runtime_directory) {
             if metadata.file_type().is_symlink() || !metadata.is_dir() {
                 return Err(
-                    "Nessie Desktop executor runtime state must be an ordinary directory."
-                        .to_owned(),
+                    reader_text("computerStorageNotFolder"),
                 );
             }
             fs::remove_dir_all(&runtime_directory)
-                .map_err(|_| "Nessie Desktop could not remove local executor drafts.".to_owned())?;
+                .map_err(|_| reader_text("computerDraftsRemoveFailed"))?;
         }
         if metadata.is_some() {
             fs::remove_file(state_file).map_err(|_| {
-                "Nessie Desktop could not forget the local executor pairing.".to_owned()
+                reader_text("computerForgetFailed")
             })?;
         }
         Ok(())

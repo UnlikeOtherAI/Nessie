@@ -620,7 +620,7 @@ finite receipts for the operator's independent billing and publication readback.
 - [ ] A real Help action preserves the current page epoch and completes while
   the Chat frame is hidden. Wait for attached Send/detached Stop before manually
   returning to Chat; require its composer and no error. The full live driver
-  still requires ordinary Save and UOA customer baseline/new-debit evidence.
+  still requires ordinary Save; an operator reads the customer debit in UOA.
 - [ ] Reopen a fresh consumer conversation and verify useful procedural recall
   without the teacher's page content, personal details or private agent context.
 

@@ -1,6 +1,23 @@
 import type { ApprovalGateMetadata, ApprovalRequestRecord, CommsEndpoint } from '@nessie/schemas'
 import { CommsEndpointSchema } from '@nessie/schemas'
 
+/** The tools whose approval card says who will receive a message once it is approved. */
+const SEND_TOOLS = new Set(['clients_reply', 'clients_text', 'email_send', 'email_subscribers_send',
+  'gmail_draft_send', 'm365_send', 'mailbox_send'])
+
+/**
+ * The card's audience line is written when a send is requested: who "will receive" it. Once the request is
+ * answered that line is wrong, so the card says the answer instead. Approval is not delivery, so an approved
+ * send is not called sent.
+ */
+export const answeredSendLine = (
+  toolName: string | undefined,
+  status: string,
+): 'sendApproved' | 'sendNotSent' | null => {
+  if (!toolName || !SEND_TOOLS.has(toolName) || status === 'pending') return null
+  return status === 'approved' ? 'sendApproved' : 'sendNotSent'
+}
+
 /** Presentation evidence only; preview and resolution keep their own server authorization. */
 export const clientsApprovalPresentation = (
   gate: ApprovalGateMetadata | null,

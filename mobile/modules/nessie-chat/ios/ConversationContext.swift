@@ -224,7 +224,9 @@ extension ConversationContext {
       items.append(ConversationBarItem(
         command: .archive, title: L(isArchived ? "Unarchive" : "Archive"), symbol: "archivebox", priority: 20))
     }
-    if isRoom && isMember {
+    // A dashboard's conversation takes its audience from the dashboard, and the server refuses
+    // to change its members, so there is nothing to leave (`canLeaveChannel` on the web).
+    if isRoom && isMember && channel["dashboardId"].text.isEmpty {
       items.append(ConversationBarItem(
         command: .leave, title: L("Leave channel"), symbol: "rectangle.portrait.and.arrow.right",
         priority: 10, destructive: true))

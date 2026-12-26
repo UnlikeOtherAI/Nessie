@@ -90,7 +90,7 @@ const withReview = (project: SecurityProject): SecurityProject => {
   if (state === 'running') return { ...project, open: soFar, review: { ...runningReview, branch: project.repository.branch } }
   if (state === 'clean' && project.review) return { ...project, open: none, review: { ...project.review, findings: 0 } }
   if (state === 'stuck') {
-    const stuck: Review = { ...runningReview, finishedAt: '2026-12-18T08:55:00.000Z', state: 'stuck', stuck: 'access' }
+    const stuck: Review = { ...runningReview, finishedAt: '2026-12-18T08:55:00.000Z', state: 'stuck', stuck: 'blocked' }
     return { ...project, open: soFar, review: stuck }
   }
   return project
@@ -151,7 +151,6 @@ const ProjectRoute = ({ finding = false, identity, projects, setProjects }: {
     <SecurityReviewPage
       coverage={project.review && project.review.state !== 'stuck' && found.id === 'payments' ? paymentsCoverage : null}
       findings={findings} {...helpOpen} memberCount={found.id === 'payments' ? 4 : 3}
-      onFixAccess={() => navigate(`/projects/${found.id}/settings`)}
       onOpenFinding={(id) => navigate(`${securityPath(found.id)}/findings/${id}`)}
       onOpenMembers={() => navigate(`/projects/${found.id}/settings?section=people`)}
       onStartReview={() => setProjects((all) => all.map((item) => item.id === found.id
@@ -172,7 +171,7 @@ const ExampleRoute = ({ finding = false }: { finding?: boolean }) => {
       onBack={() => navigate(`${DEEP_TEST_PATH}/example`)} onOpenTicket={() => undefined} projectName={project.name} />
   }
   return <SecurityReviewPage backLabel="DeepTest" coverage={paymentsCoverage} example findings={paymentsFindings}
-    {...helpOpen} memberCount={4} onBack={() => navigate(DEEP_TEST_PATH)} onFixAccess={() => undefined}
+    {...helpOpen} memberCount={4} onBack={() => navigate(DEEP_TEST_PATH)}
     onOpenFinding={(id) => navigate(`${DEEP_TEST_PATH}/example/findings/${id}`)} onOpenMembers={() => undefined}
     onStartReview={() => undefined} project={project} reviews={paymentsReviews} />
 }

@@ -57,7 +57,6 @@
       "backDocs": "Retour aux documents",
       "backDev": "Retour à Dev",
       "backAgent": "Retour à l’agent",
-      "taskSets": "Ensembles de tâches",
       "sessions": "Sessions",
       "backMail": "Retour aux Boîtes mail",
       "backAutomations": "Retour aux automatisations",
@@ -167,7 +166,6 @@
     "items": {
       "agents": "Agents",
       "workflows": "Flux de travail",
-      "taskSets": "Ensembles de tâches",
       "triggers": "Déclencheurs",
       "tools": "Outils",
       "executors": "Ordinateurs",
@@ -464,7 +462,6 @@
       "status": "Statut",
       "accounts": "Comptes connectés",
       "computers": "Vos ordinateurs",
-      "keys": "Clés enregistrées",
       "usage": "Utilisation",
       "security": "Sécurité",
       "google": "Google",

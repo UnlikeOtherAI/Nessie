@@ -99,7 +99,7 @@
         },
         {
           "term": "Automations",
-          "meaning": "A scheduled task stops, a workflow run fails, a batch job needs attention, a board source stops syncing or a ticket trigger needs machine access."
+          "meaning": "A scheduled task stops, a workflow run fails, a batch job needs attention or a board source stops syncing."
         },
         {
           "term": "Computers and coding",

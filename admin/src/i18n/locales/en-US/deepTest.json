@@ -249,8 +249,8 @@
     "failed": "The review of {{branch}} at {{commit}} failed on {{date}}.",
     "start": "Start a review",
     "again": "Review again",
-    "stuckAccess": "This review stopped and cannot carry on by itself. If DeepTest can no longer read {{repository}}, give the token access to it again on the Git server and choose Review again. If the token has expired, start a new security project with a new one.",
-    "fixAccess": "Open DeepTest",
+    "stuckBlocked": "This review stopped before it finished and cannot carry on by itself. Choose Review again to run a new one.",
+    "stuckPaused": "This review was paused in DeepTest. Choose Review again to run a new one.",
     "tabs": {
       "label": "Security review",
       "findings": "Findings",

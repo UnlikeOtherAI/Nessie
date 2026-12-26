@@ -29,9 +29,7 @@ const PRODUCTION_WINDOWS_SIGNER_EKU: Option<&str> =
     option_env!("NESSIE_DESKTOP_WINDOWS_SIGNER_EKU");
 
 #[cfg(any(test, all(not(debug_assertions), target_os = "linux")))]
-pub(crate) const PACKAGE_INSTALL_REASON: &str =
-    "Executor controls need Nessie installed from the Nessie package, so an administrator owns \
-     its executor runtime.";
+pub(crate) const PACKAGE_INSTALL_KEY: &str = "computerNeedsPackageInstall";
 
 #[cfg(all(not(debug_assertions), target_os = "macos"))]
 pub(super) fn require_release_signature(
@@ -44,7 +42,7 @@ pub(super) fn require_release_signature(
     let expected_team = PRODUCTION_SIGNING_TEAM_ID
         .filter(|team| !team.is_empty() && team.bytes().all(|byte| byte.is_ascii_alphanumeric()))
         .ok_or_else(|| {
-            "Executor controls require a release build with a pinned Developer ID team.".to_owned()
+            crate::native_i18n::reader_text("computerNeedsPinnedTeam")
         })?;
     let bundle = application_bundle_from_resource_dir(resource_dir)?;
     let verified = Command::new("/usr/bin/codesign")
@@ -57,7 +55,7 @@ pub(super) fn require_release_signature(
         .map_err(|_| "Nessie Desktop could not verify its release signature.".to_owned())?
         .success();
     if !verified {
-        return Err("Executor controls require a signed, intact Nessie Desktop release.".to_owned());
+        return Err(crate::native_i18n::reader_text("computerNeedsIntactRelease"));
     }
     let metadata = Command::new("/usr/bin/codesign")
         .args(["-dvv"])
@@ -71,7 +69,7 @@ pub(super) fn require_release_signature(
     {
         Ok(())
     } else {
-        Err("Executor controls require the pinned Developer ID signature.".to_owned())
+        Err(crate::native_i18n::reader_text("computerNeedsPinnedSignature"))
     }
 }
 
@@ -87,9 +85,10 @@ pub(super) fn require_release_signature(
 ) -> Result<(), String> {
     use std::os::unix::fs::MetadataExt;
 
-    let root = fs::canonicalize(resource_dir).map_err(|_| PACKAGE_INSTALL_REASON.to_owned())?;
+    let refusal = || crate::native_i18n::reader_text(PACKAGE_INSTALL_KEY);
+    let root = fs::canonicalize(resource_dir).map_err(|_| refusal())?;
     if !is_package_manager_path(&root) {
-        return Err(PACKAGE_INSTALL_REASON.to_owned());
+        return Err(refusal());
     }
     let names = super::RUNTIME_FIXED_FILES
         .iter()
@@ -98,9 +97,9 @@ pub(super) fn require_release_signature(
     for path in std::iter::once(root.clone()).chain(names)
     {
         let metadata =
-            fs::symlink_metadata(&path).map_err(|_| PACKAGE_INSTALL_REASON.to_owned())?;
+            fs::symlink_metadata(&path).map_err(|_| refusal())?;
         if !is_administrator_owned(metadata.uid(), metadata.mode()) {
-            return Err(PACKAGE_INSTALL_REASON.to_owned());
+            return Err(refusal());
         }
     }
     Ok(())
@@ -169,14 +168,15 @@ pub(crate) fn application_bundle_from_resource_dir(resource_dir: &Path) -> Resul
 mod tests {
     use super::{
         application_bundle_from_resource_dir, is_administrator_owned, is_package_manager_path,
-        PACKAGE_INSTALL_REASON,
+        PACKAGE_INSTALL_KEY,
     };
+    use crate::native_i18n::text;
     use std::path::Path;
 
     #[test]
     fn the_linux_refusal_names_the_remedy_and_no_local_path() {
-        assert!(PACKAGE_INSTALL_REASON.contains("Nessie package"));
-        assert!(!PACKAGE_INSTALL_REASON.contains('/'));
+        assert!(text("en-GB", PACKAGE_INSTALL_KEY).contains("Nessie package"));
+        assert!(!text("en-GB", PACKAGE_INSTALL_KEY).contains('/'));
     }
 
     #[test]

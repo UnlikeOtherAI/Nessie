@@ -127,8 +127,8 @@ export type FindingDetail = FindingSummary & {
 /** A review's state, from the engine's investigation status. */
 export type ReviewState = 'failed' | 'finished' | 'preparing' | 'running' | 'stopped' | 'stuck'
 
-/** Why a review cannot continue without somebody: DeepTest can no longer read the repository. */
-export type StuckReason = 'access'
+/** Why a review waits for somebody: the engine could not finish it, or it was paused in DeepTest. */
+export type StuckReason = 'blocked' | 'paused'
 
 export type ReviewPartKind = 'architecture' | 'security'
 

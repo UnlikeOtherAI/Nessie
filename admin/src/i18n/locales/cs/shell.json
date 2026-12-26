@@ -57,7 +57,6 @@
       "backDocs": "Zpět na dokumenty",
       "backDev": "Zpět na Vývoj",
       "backAgent": "Zpět k agentovi",
-      "taskSets": "Sady úloh",
       "sessions": "Relace",
       "backMail": "Zpět na Schránky",
       "backAutomations": "Zpět na automatizace",
@@ -167,7 +166,6 @@
     "items": {
       "agents": "Agenti",
       "workflows": "Pracovní postupy",
-      "taskSets": "Sady úkolů",
       "triggers": "Spouštěče",
       "tools": "Nástroje",
       "executors": "Počítače",
@@ -464,7 +462,6 @@
       "status": "Stav",
       "accounts": "Připojené účty",
       "computers": "Vaše počítače",
-      "keys": "Uložené klíče",
       "usage": "Využití",
       "security": "Zabezpečení",
       "google": "Google",

@@ -61,12 +61,13 @@ fn require_local_control(app: &AppHandle) -> Result<(), String> {
     }
 }
 
-fn identifier(value: &str, field: &str) -> Result<(), String> {
+/// `refusal` is the native string table's key for what a person is told.
+fn identifier(value: &str, refusal: &str) -> Result<(), String> {
     if value.is_empty()
         || value.len() > 128
         || !value.bytes().all(|byte| byte.is_ascii_alphanumeric() || byte == b'-')
     {
-        return Err(format!("The {field} is malformed."));
+        return Err(crate::native_i18n::reader_text(refusal));
     }
     Ok(())
 }
@@ -218,7 +219,7 @@ fn paired_executors(
     for entry in entries.flatten() {
         let name = entry.file_name().to_string_lossy().into_owned();
         let state_dir = entry.path();
-        if identifier(&name, "executor id").is_ok() && has_executor_state(&state_dir) {
+        if identifier(&name, "computerIdMalformed").is_ok() && has_executor_state(&state_dir) {
             if let (Ok(daemon_status), Ok((workspace_label, operation_keys))) = (
                 daemon_status(state, &name, &state_dir),
                 local_policy_summary(&state_dir),
@@ -249,8 +250,8 @@ pub async fn executor_companion_pair(
     assert_approved_companion_caller(&webview)?;
     require_local_control(&app)?;
     let api_base_url = approved_api_base_url(&api_base_url)?;
-    identifier(&enrollment_id, "enrollment id")?;
-    identifier(&executor_id, "executor id")?;
+    identifier(&enrollment_id, "enrollmentIdMalformed")?;
+    identifier(&executor_id, "computerIdMalformed")?;
     if challenge.is_empty() || challenge.len() > 8_192 || challenge.contains('\0') {
         return Err("The pairing challenge is malformed.".to_owned());
     }
@@ -284,7 +285,7 @@ pub async fn executor_companion_start(
 ) -> Result<ExecutorCompanionStatus, String> {
     assert_approved_companion_caller(&webview)?;
     require_local_control(&app)?;
-    identifier(&executor_id, "executor id")?;
+    identifier(&executor_id, "computerIdMalformed")?;
     // Before the confirmation dialog, not after: asking a person to confirm an
     // action that is then refused is worse than not offering it.
     if menu_bar_supervises_this_mac(&state, &executor_id, &executor_state_dir(&app, &executor_id)?)? {
@@ -305,7 +306,7 @@ pub async fn executor_companion_stop(
 ) -> Result<ExecutorCompanionStatus, String> {
     assert_approved_companion_caller(&webview)?;
     require_local_control(&app)?;
-    identifier(&executor_id, "executor id")?;
+    identifier(&executor_id, "computerIdMalformed")?;
     // A daemon this Desktop started stays Desktop's to stop, so this only refuses
     // when the running daemon is not one of ours to end.
     if menu_bar_supervises_this_mac(&state, &executor_id, &executor_state_dir(&app, &executor_id)?)? {
@@ -328,7 +329,7 @@ pub async fn executor_companion_forget(
 ) -> Result<(), String> {
     assert_approved_companion_caller(&webview)?;
     require_local_control(&app)?;
-    identifier(&executor_id, "executor id")?;
+    identifier(&executor_id, "computerIdMalformed")?;
     let state_dir = executor_state_dir(&app, &executor_id)?;
     let has_paired_state = has_executor_state(&state_dir);
     if !has_local_pairing_material(&state_dir) {
@@ -358,8 +359,8 @@ mod tests {
 
     #[test]
     fn accepts_only_safe_executor_identifiers() {
-        assert!(identifier("00000000-0000-4000-8000-000000000001", "executor id").is_ok());
-        assert!(identifier("../state", "executor id").is_err());
+        assert!(identifier("00000000-0000-4000-8000-000000000001", "computerIdMalformed").is_ok());
+        assert!(identifier("../state", "computerIdMalformed").is_err());
     }
 
     #[test]

@@ -112,7 +112,8 @@ internal fun ConversationInfo(
                     })
                     NessieListRow(copy("Delete channel"), destructive = true, onClick = { delete = true })
                 }
-                if (room && channel.optBoolean("viewerIsMember")) {
+                // A dashboard's conversation takes its audience from the dashboard: nothing to leave.
+                if (room && channel.optBoolean("viewerIsMember") && channel.text("dashboardId").isEmpty()) {
                     NessieListRow(copy("Leave channel"), destructive = true, onClick = { leave = true })
                 }
             }

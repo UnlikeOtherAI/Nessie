@@ -6,7 +6,7 @@ for tool in node pnpm docker curl git; do
   command -v "$tool" >/dev/null || { echo "Missing $tool. See docs/self-hosting.md." >&2; exit 1; }
 done
 docker compose version >/dev/null
-node -e 'if (Number(process.versions.node.split(".")[0]) < 22) throw Error("Use Node.js 22 or 24")'
+node -e 'if (Number(process.versions.node.split(".")[0]) < 22) throw Error("Use Node.js 22 or newer")'
 if [[ ! -f executor/package.json || ! -f vendor/kelpie/package.json ]]; then
   echo "Run git submodule update --init --recursive first." >&2
   exit 1

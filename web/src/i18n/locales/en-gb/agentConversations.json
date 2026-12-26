@@ -20,7 +20,7 @@
       "On an agent’s page, <strong>Open conversation</strong>.",
       "In a channel, type <strong>@</strong> and the agent’s name.",
       "To call an agent, open its conversation in the selected team and use the call button. Saving the transcript requires permission to post in that conversation.",
-      "Your favourites show the people, agents and rooms you can access in the selected team.",
+      "<strong>Starred</strong> shows the people, agents and rooms you can access in the selected team.",
       "In Channels, open the menu beside a project’s name and choose Project settings."
     ]
   },
@@ -38,7 +38,7 @@
     ]
   },
   "channels": {
-    "access": "Open a public channel and choose Join. For a private channel, find it in Search and choose Request access. Any channel member can grant access. The conversation records who asked and who granted it.",
+    "access": "Open a public channel and choose Join. For a protected channel, find it in Search and choose Request access. Any channel member can grant access. The conversation records who asked and who granted it.",
     "title": "Agents in a channel",
     "items": [
       "If a channel looks empty, open <strong>Unread messages</strong> from the channel to find conversations with unread messages.",
@@ -98,7 +98,7 @@
       "An email it writes there is sent only after a person approves it.",
       "It does not use the team’s browser from there.",
       "A one-off reminder it sets there comes back to that conversation. A schedule that repeats gets a conversation of its own, under <strong>Ongoing</strong>.",
-      "In a private channel or group conversation, the agent works the same way for whoever asks: it uses what that person can read, including what others wrote there. Research is the exception: it starts only from what the person asking wrote themselves."
+      "In a protected channel or group conversation, the agent works the same way for whoever asks: it uses what that person can read, including what others wrote there. Research is the exception: it starts only from what the person asking wrote themselves."
     ]
   },
   "handoffs": {

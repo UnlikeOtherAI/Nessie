@@ -22,6 +22,7 @@ import {
 } from '../../../facades/approvals/gate-hooks'
 import { useToasts } from '../../../providers/ToastProvider'
 import { ApprovalDecisionLine } from './ApprovalDecisionLine'
+import { answeredSendLine } from '../../../facades/approvals/presentation'
 import { MailboxSendApprovalPreview } from './MailboxSendApprovalPreview'
 import { AdvertisingApprovalTerms } from './AdvertisingApprovalTerms'
 import { TicketPublicationApprovalPreview } from './TicketPublicationApprovalPreview'
@@ -186,6 +187,7 @@ export const ApprovalGate = ({
   const publication = approval.data?.documentPublicationOutcome
   const publicationResult = publication ? t(`child.approvalGate.document.${publication}`) : null
   const statusLabel = t(`child.approvalGate.status${status.replace(/^./, (char) => char.toUpperCase())}`)
+  const sendAnswer = answeredSendLine(gate.toolName, status)
   if (projectedReceipt) {
     // A read here can authorize the subject link. Answering the request belongs to its original conversation.
     return <div className="mt-2 text-sm" data-testid="approval-receipt">
@@ -316,7 +318,7 @@ export const ApprovalGate = ({
       {/* An answered email's card is a record; who would have received it was part of the question. */}
       {audience && !usesMailForm ? (
         <p className="mt-1 text-sm font-semibold leading-5 text-[color:var(--tx2)]">
-          {audience}
+          {sendAnswer ? t(`child.approvalGate.${sendAnswer}`) : audience}
         </p>
       ) : null}
       {advertising && context ? <AdvertisingApprovalTerms context={context} /> : null}

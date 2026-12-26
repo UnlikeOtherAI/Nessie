@@ -10,6 +10,7 @@ const literal = (text: string) => () => <code>{text}</code>
 
 export const tags: Record<string, (children: ReactNode) => ReactNode> = {
   development: (children) => <LocalLink to="/docs/development">{children}</LocalLink>,
+  download: (children) => <LocalLink to="/download">{children}</LocalLink>,
   localModels: (children) => <LocalLink to="/docs/local-models">{children}</LocalLink>,
   linuxLog: literal('journalctl --user -u nessie-executor@<executorId>'),
   linuxState: literal('~/.local/state/nessie-executor/'),

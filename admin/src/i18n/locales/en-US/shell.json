@@ -57,7 +57,6 @@
       "backDocs": "Back to Docs",
       "backDev": "Back to Dev",
       "backAgent": "Back to agent",
-      "taskSets": "Task Sets",
       "sessions": "Sessions",
       "backMail": "Back to Mailboxes",
       "backAutomations": "Back to Automations",
@@ -167,7 +166,6 @@
     "items": {
       "agents": "Agents",
       "workflows": "Workflows",
-      "taskSets": "Task Sets",
       "triggers": "Triggers",
       "tools": "Tools",
       "executors": "Computers",
@@ -464,7 +462,6 @@
       "status": "Status",
       "accounts": "Connected accounts",
       "computers": "Your computers",
-      "keys": "Saved keys",
       "usage": "Usage",
       "security": "Security",
       "google": "Google",

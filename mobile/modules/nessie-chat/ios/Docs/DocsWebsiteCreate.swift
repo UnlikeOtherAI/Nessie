@@ -9,12 +9,24 @@ struct DocsWebsiteCreate: View {
   let action: ChatAction
   @State private var kind: DocsDesignKind?
   @State private var made: String?
+  /// The page is there but the designer could not be asked. It is said before the page opens, as on the web.
+  @State private var unasked = false
+  @State private var telling = false
 
   var body: some View {
     Color.clear
       .modifier(DocsDesignCreate(
         api: api, kind: $kind, place: { try await DocsDesignPlace.own(api) },
-        created: { made = "/knowledge-base/pages/" + ClientsLink.segment($0.pageID) }, dismissed: leave))
+        created: {
+          made = "/knowledge-base/pages/" + ClientsLink.segment($0.pageID)
+          unasked = !$0.asked
+        },
+        dismissed: { if unasked { telling = true } else { leave() } }))
+      .nessieSheet(docsText("design.website.title"), isPresented: $telling) {
+        NessieNotice(docsText("design.notAsked"), tone: .warning)
+          .nessiePageMargin()
+          .onDisappear(perform: leave)
+      }
       .onAppear { kind = .website }
       .nessieTheme(palette.conversationTheme)
       .environment(\.nessieStrings, palette.conversationStrings)

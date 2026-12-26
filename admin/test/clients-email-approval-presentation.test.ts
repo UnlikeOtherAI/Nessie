@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { ApprovalGateMetadata, ApprovalRequestRecord, CommsEndpoint } from '@nessie/schemas'
-import { clientsApprovalPresentation } from '../src/facades/approvals/presentation.js'
+import { answeredSendLine, clientsApprovalPresentation } from '../src/facades/approvals/presentation.js'
 
 const id = '11111111-1111-4111-8111-111111111111'
 const endpointId = '22222222-2222-4222-8222-222222222222'
@@ -18,6 +18,18 @@ test('exact selected-team email evidence keeps pending and resolved review quiet
       kind: 'email', conversationPath: `/comms/conversations/${conversationId}`,
     })
   }
+})
+
+test('an answered send stops saying who will receive it', () => {
+  for (const tool of ['mailbox_send', 'gmail_draft_send', 'email_subscribers_send', 'clients_reply']) {
+    assert.equal(answeredSendLine(tool, 'pending'), null)
+    assert.equal(answeredSendLine(tool, 'approved'), 'sendApproved')
+    for (const status of ['rejected', 'expired', 'cancelled']) {
+      assert.equal(answeredSendLine(tool, status), 'sendNotSent')
+    }
+  }
+  assert.equal(answeredSendLine('calendar_event_create', 'approved'), null)
+  assert.equal(answeredSendLine(undefined, 'approved'), null)
 })
 
 test('other Clients providers keep their generic approval even when the text mentions email', () => {

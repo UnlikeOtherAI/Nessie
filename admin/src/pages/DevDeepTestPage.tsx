@@ -282,7 +282,6 @@ export const DevDeepTestExamplePage = () => {
       findings={paymentsFindings}
       memberCount={4}
       onBack={back}
-      onFixAccess={nothing}
       onOpenFinding={(findingId) => {
         void openRoute(deepTestExampleFindingPath(findingId))
       }}
