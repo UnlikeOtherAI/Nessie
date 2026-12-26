@@ -7,9 +7,12 @@ import SwiftUI
 struct DocsDesignCreate: ViewModifier {
   let api: ChatAPI
   @Binding var kind: DocsDesignKind?
-  let place: DocsDesignPlace?
+  /// Where the page goes, asked for when it is made. Nil while the screen cannot add anything.
+  let place: (() async throws -> DocsDesignPlace)?
   /// The page is made, and what became of asking for it.
   let created: (DocsStartedDesign) -> Void
+  /// The sheet has gone from the screen, made or not.
+  var dismissed: () -> Void = {}
 
   /// What the sheet was opened for last, while it goes away.
   @State private var last = DocsDesignKind.website
@@ -34,7 +37,7 @@ struct DocsDesignCreate: ViewModifier {
         ) {
           start(brief)
         }
-      ) { form }
+      ) { form.onDisappear(perform: dismissed) }
       .onChange(of: kind) { _, next in
         guard let next else { return }
         last = next
@@ -109,7 +112,7 @@ struct DocsDesignCreate: ViewModifier {
     Task {
       defer { starting = false }
       do {
-        let started = try await DocsDesignChats.start(api, wish, in: place)
+        let started = try await DocsDesignChats.start(api, wish, in: try await place())
         self.kind = nil
         created(started)
       } catch {

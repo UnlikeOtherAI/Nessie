@@ -156,11 +156,13 @@ internal fun ChannelsPage(
                     NessieMenuItem(t("Focus mode"), isSelected = focus) { session.emit("focus") }),
                     // The web's create menu, in its order, with its rules: a ticket needs a project, an agent
                     // the Admin section (`CreateMenuTrigger`).
-                    listOfNotNull("New message" to "message",
-                        if (offers?.ticket == true) "New ticket" to "ticket" else null,
-                        "New channel" to "channel", if (offers?.project == true) "New project" to "project" else null,
-                        if (offers?.agent == true) "New agent" to "agent" else null).map { (title, id) ->
-                        NessieMenuItem(t(title)) { create(id) }
+                    listOfNotNull(t("New message") to "message",
+                        if (offers?.ticket == true) t("New ticket") to "ticket" else null,
+                        t("New channel") to "channel",
+                        if (offers?.project == true) t("New project") to "project" else null,
+                        if (offers?.website == true) session.docs("design.website.title") to "website" else null,
+                        if (offers?.agent == true) t("New agent") to "agent" else null).map { (title, id) ->
+                        NessieMenuItem(title) { create(id) }
                     }))
                 BarTeamPicture(teamName, teamPhoto)
             }

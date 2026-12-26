@@ -71,7 +71,7 @@ export const DEFAULT_NATIVE_SHELL_PRESENTATION: NativeShellPresentation = {
   attentionBadges: zeroAttentionBadges(),
   background: '#1a1d21',
   chromeSurface: '#222629',
-  creationOffers: { agent: true, project: true, ticket: false },
+  creationOffers: { agent: true, project: true, ticket: false, website: true },
   inactive: '#8a8f98',
   listSurface: null,
   listText: null,
@@ -183,6 +183,7 @@ export const reduceNativeShellPresentation = (
       ...current,
       creationOffers: {
         agent: message.agent !== false, project: message.project !== false, ticket: message.ticket === true,
+        website: message.website !== false,
       },
     }
   }

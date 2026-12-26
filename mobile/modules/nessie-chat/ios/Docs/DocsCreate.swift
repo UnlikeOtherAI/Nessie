@@ -89,7 +89,8 @@ struct DocsCreate: ViewModifier {
         }
         .nessiePageMargin()
       }
-      .modifier(DocsDesignCreate(api: api, kind: $designing, place: designPlace, created: open))
+      .modifier(DocsDesignCreate(
+        api: api, kind: $designing, place: designPlace.map { place in { place } }, created: open))
       .nessieToast($toast)
       .modifier(DocsSheetImportResult(api: api, imported: $imported, open: navigate))
       .task { tables = await DocsAPI.tablesEnabled(api) }

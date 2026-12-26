@@ -37,7 +37,7 @@ internal data class DirectoryGroup(
     val entries get() = rows.asSequence().flatMap { sequenceOf(it) + it.children.asSequence() }
 }
 /** What this person may make from the Channels menu, as the web's create menu decides (`CreateMenuTrigger`). */
-internal data class CreationAccess(val agent: Boolean, val project: Boolean, val ticket: Boolean)
+internal data class CreationAccess(val agent: Boolean, val project: Boolean, val ticket: Boolean, val website: Boolean)
 
 internal data class ChannelDirectory(
     val groups: List<DirectoryGroup>,
@@ -290,7 +290,7 @@ internal suspend fun PageSession.directory(): ChannelDirectory = coroutineScope 
         teamRecord?.text("avatarImageUrl").orEmpty(), identity.obj("user").directoryName, guest,
         CreationAccess(agent = may("admin"), project = projectsAllowed && !guest,
             // A ticket needs a project to put it in.
-            ticket = projectsAllowed && held.isNotEmpty()),
+            ticket = projectsAllowed && held.isNotEmpty(), website = !guest),
         waiting, incomplete.toSet())
 }
 

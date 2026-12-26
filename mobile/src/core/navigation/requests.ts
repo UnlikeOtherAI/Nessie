@@ -5,7 +5,7 @@ import { pathnameOf, queryOf } from './address'
 export const creationAddress = (value: string): string | null => {
   switch (value) {
     case 'message': return '/channels/new'
-    case 'channel': case 'project': case 'ticket': return `/compose/${value}`
+    case 'channel': case 'project': case 'ticket': case 'website': return `/compose/${value}`
     case 'agent': return '/admin/agents/new'
   }
   const project = /^channel:([a-zA-Z0-9_-]+)$/.exec(value)?.[1]

@@ -14,21 +14,22 @@ test('the stack reports the screen on top', () => {
 test('the iPad\'s sections are the tabs in their order, with what waits in each and what can be created', () => {
   const copy = { creation: {
     message: 'Message', channel: 'Channel', project: 'Project', agent: 'Agent', ticket: 'Ticket',
-    openMenu: 'Open creation menu',
+    website: 'Website', openMenu: 'Open creation menu',
   } } as unknown as NativeCopy
   const sections = nativeStackSections(
-    TABS, 'projects', { projects: 3, channels: -1 }, copy, { agent: true, project: true, ticket: false })
+    TABS, 'projects', { projects: 3, channels: -1 }, copy, { agent: true, project: true, ticket: false, website: true })
   assert.equal(sections.selected, 'projects')
-  assert.equal(nativeStackSections(TABS, 'finance', {}, copy, { agent: true, project: true, ticket: false }).selected,
+  const offers = { agent: true, project: true, ticket: false, website: true }
+  assert.equal(nativeStackSections(TABS, 'finance', {}, copy, offers).selected,
     null, 'a tab this person does not have')
   assert.deepEqual(sections.items.map(entry => entry.key), TABS.map(tab => tab.key))
   assert.equal(sections.items.find(entry => entry.key === 'projects')?.badge, 3)
   assert.equal(sections.items.find(entry => entry.key === 'channels')?.badge, 0)
   assert.equal(sections.items.find(entry => entry.key === 'channels')?.symbol, 'bubble.left')
-  assert.deepEqual(sections.creation.map(entry => entry.id), ['message', 'channel', 'project', 'agent'])
+  assert.deepEqual(sections.creation.map(entry => entry.id), ['message', 'channel', 'project', 'website', 'agent'])
   assert.equal(sections.creationLabel, 'Open creation menu')
   assert.deepEqual(
-    nativeStackSections(TABS, 'channels', {}, copy, { agent: false, project: true, ticket: true })
+    nativeStackSections(TABS, 'channels', {}, copy, { agent: false, project: true, ticket: true, website: false })
       .creation.map(({ id }) => id),
     ['message', 'channel', 'project', 'ticket'], 'a ticket and an agent are offered only where they can be made')
 })

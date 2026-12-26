@@ -51,6 +51,7 @@
     "phoneApps": {
       "title": "The phone apps",
       "items": [
+        "The iPhone, iPad and Android apps are not out yet: only people who have been given a test build have them.",
         "After the update to the new phone apps, everyone signs in once again. Deleting and reinstalling an app also signs you out.",
         "One phone holds up to six accounts; add and switch them in the account menu. Signing out removes that account’s saved data and notifications from the phone.",
         "The apps keep a copy of chats, projects, tickets, documents, tables, dashboards, Clients lists and Family, so screens open at once and then update.",
