@@ -23,6 +23,8 @@ type CurrentVersionRow = {
   pageId: string
   attachmentId: string | null
   bodyBytes: number | null
+  attachmentMime: string | null
+  attachmentSizeBytes: bigint | null
 }
 
 export type PageRowFacts = {
@@ -39,6 +41,7 @@ export type PageRowFacts = {
 export const pageRowFactsFor = async (
   prisma: PrismaClient,
   pages: readonly Pick<KnowledgePageRecord, 'id' | 'kind'>[],
+  options: { includeShareCount?: boolean } = {},
 ): Promise<Map<string, PageRowFacts>> => {
   const facts = new Map<string, PageRowFacts>()
   const pageIds = pages.filter((page) => page.kind !== 'folder').map((page) => page.id)
@@ -49,39 +52,36 @@ export const pageRowFactsFor = async (
 
   // The "current" version is the published one where there is one, else the
   // newest — the same version the document pane opens, so the size on the row
-  // is the size of what a reader gets.
-  const versions = pageIds.length === 0 ? [] : await prisma.$queryRaw<CurrentVersionRow[]>(Prisma.sql`
-    SELECT DISTINCT ON (p.id)
-           p.id AS "pageId",
-           v.attachment_id AS "attachmentId",
-           octet_length(coalesce(v.body, '')) AS "bodyBytes"
-    FROM knowledge_pages p
-    JOIN knowledge_page_versions v ON v.page_id = p.id
-    WHERE p.id = ANY(${pageIds}::uuid[])
-    ORDER BY p.id, (v.id = p.published_version_id) DESC, v.version_number DESC, v.draft_revision DESC
-  `)
-  const attachmentIds = Array.from(new Set(
-    versions.map((row) => row.attachmentId).filter((id): id is string => id !== null),
-  ))
-  const attachments = attachmentIds.length === 0 ? [] : await prisma.attachment.findMany({
-    where: { id: { in: attachmentIds } },
-    select: { id: true, mime: true, sizeBytes: true },
-  })
-  const attachmentById = new Map(attachments.map((row) => [row.id, row]))
-  const shares = pageIds.length === 0 ? [] : await prisma.knowledgePageShare.groupBy({
-    by: ['pageId'],
-    where: { pageId: { in: pageIds } },
-    _count: { _all: true },
-  })
+  // is the size of what a reader gets. Join attachments inline and read share
+  // counts in parallel so the whole enrichment takes one round trip.
+  const [versions, shares] = await Promise.all([
+    pageIds.length === 0 ? Promise.resolve([]) : prisma.$queryRaw<CurrentVersionRow[]>(Prisma.sql`
+      SELECT DISTINCT ON (p.id)
+             p.id AS "pageId",
+             v.attachment_id AS "attachmentId",
+             octet_length(coalesce(v.body, '')) AS "bodyBytes",
+             a.mime AS "attachmentMime",
+             a.size_bytes AS "attachmentSizeBytes"
+      FROM knowledge_pages p
+      JOIN knowledge_page_versions v ON v.page_id = p.id
+      LEFT JOIN attachments a ON a.id = v.attachment_id
+      WHERE p.id = ANY(${pageIds}::uuid[])
+      ORDER BY p.id, (v.id = p.published_version_id) DESC, v.version_number DESC, v.draft_revision DESC
+    `),
+    pageIds.length === 0 || options.includeShareCount === false
+      ? Promise.resolve([])
+      : prisma.knowledgePageShare.groupBy({
+          by: ['pageId'],
+          where: { pageId: { in: pageIds } },
+          _count: { _all: true },
+        }),
+  ])
   const shareCountByPage = new Map(shares.map((row) => [row.pageId, row._count._all]))
 
   const versionByPage = new Map(versions.map((row) => [row.pageId, row]))
   for (const page of pages) {
     if (page.kind === 'folder') continue
     const version = versionByPage.get(page.id)
-    const attachment = version?.attachmentId
-      ? attachmentById.get(version.attachmentId)
-      : undefined
     facts.set(page.id, {
       // A file's bytes and type are its attachment's; a document's are its
       // body's, and a document has no mime of its own.
@@ -91,9 +91,9 @@ export const pageRowFactsFor = async (
       // reader downloads, and it is what `sizesFor` already counts for Get
       // Info, so a row and the panel above it agree. Its mime stays null: the
       // rendition is a rendition, and a spreadsheet is not a file node.
-      mime: page.kind === 'file' ? attachment?.mime ?? null : null,
+      mime: page.kind === 'file' ? version?.attachmentMime ?? null : null,
       sizeBytes: page.kind === 'file' || page.kind === 'spreadsheet'
-        ? attachment?.sizeBytes.toString() ?? null
+        ? version?.attachmentSizeBytes?.toString() ?? null
         : String(version?.bodyBytes ?? 0),
       shareCount: shareCountByPage.get(page.id) ?? 0,
     })

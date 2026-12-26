@@ -9,7 +9,10 @@ import {
   CHANNELS_INBOX_TOOL_DEFINITIONS,
   GOOGLE_FILE_TOOL_DEFINITIONS,
   MAIL_BRIDGE_TOOL_DEFINITIONS,
+  MEMORY_SAVE_TOOL_ID,
   MICROSOFT_TOOL_DEFINITIONS,
+  savesTicketComment,
+  TICKET_RULE_HINT,
 } from '@nessie/runtime'
 import {
   TICKET_WORK_LIVE_STATUSES,
@@ -125,8 +128,10 @@ export const ticketWorkToolRefusal = (
  * and evals — the other ticket a call names is refused at `authorizeToolExecution`
  * (`ticketWorkStandingRefusal`), and `ticket_comment_add` admits only this
  * ticket anyway (`assertProjectWriteDestination`) — `check_back_in`, which
- * writes only its own reminder, and the coding session tools, which are the
- * machine's own and are not builtins.
+ * writes only its own reminder, the coding session tools, which are the
+ * machine's own and are not builtins, and `memory_save` when it names a
+ * person's comment: what is kept is then cut from that comment, never from
+ * the call (`ticket-rule.ts`).
  */
 export const TICKET_WORK_HOST_OUTPUT_REFUSAL = 'This run has read the machine\'s output, which may be posted only to '
   + 'this ticket (comments, checklists, evals) and its work thread: say it there instead.'
@@ -152,11 +157,13 @@ export const ticketWorkHostOutputRefusal = (
     actorContext: Pick<AuthorizedActionContext, 'actionContext'> | undefined
     consumedSources?: { hostOutputScopes: () => readonly unknown[] } | undefined
   },
+  args: Record<string, unknown> = {},
 ): string | null => isTicketWorkRun(context.actorContext)
   && (context.consumedSources?.hostOutputScopes().length ?? 0) > 0
   && WRITING_TOOL_IDS.has(toolName)
   && !TICKET_WORK_HOST_OUTPUT_WRITES.has(toolName)
-  ? TICKET_WORK_HOST_OUTPUT_REFUSAL
+  && !(toolName === MEMORY_SAVE_TOOL_ID && savesTicketComment(args))
+  ? TICKET_WORK_HOST_OUTPUT_REFUSAL + (toolName === MEMORY_SAVE_TOOL_ID ? ` ${TICKET_RULE_HINT}` : '')
   : null
 
 export type TicketWorkRunFacts = {

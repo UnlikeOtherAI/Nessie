@@ -236,6 +236,18 @@
       "caption": "Kişiler, bilgisayarı kimin kullanabileceğine; Ajanlar ise hangi ajanların kullanabileceğine karar verir."
     }
   },
+  "standingRules": {
+    "title": "Bir bilet yorumundan kalıcı kural belirleyin",
+    "text": [
+      "Bir bilet yorumunda ajandan bundan sonra belirli bir kurala uymasını istediğinizde, sözlerinizi tüm proje için kaydedebilir. Bu projede daha sonra çalışan her bilet akışı kuralı otomatik olarak alır ve ardından başlayan her yeni kodlama oturumunun görev özetine eklenir."
+    ],
+    "items": [
+      "<strong>Kim kural belirleyebilir:</strong> yalnızca projenin panosunu düzenleme iznine sahip olup ajanın çalışması sürerken o bilete yeni yorum yazan kişiler. Düzenlenmiş yorumlar, ajan yorumları, harici panolardan eşitlenen yorumlar ve API anahtarıyla yazılan yorumlar asla kaydedilmez.",
+      "<strong>Ne saklanır:</strong> Nessie kendi ifadenizi kendi dilinde birebir kaydeder — 500 karaktere kadar tüm yorum veya daha uzun bir yorumda ilgili paragrafın tamamı ile bağlı satırları. Alıntı, kod bloğu veya algılanan gizli bilgi içeren yorumlar reddedilir; kuralı ayrı ve kısa bir yorumda temiz biçimde yazın.",
+      "<strong>Proje sınırı ve değiştirme:</strong> kaydedilen her kuralın her zaman okunması için her proje 5.500 karakterlik ortak iletim bütçesi içinde en fazla 10 etkin kural tutar. Yeni bir kural bu sınırlardan birini aşacaksa — ya da önceki bir kuralı değiştirmek istiyorsanız — ajan mevcut kuralları listeler ve hangisinin değiştirileceğini sorar. Onu belirttiğinizde eski kural tek adımda kaldırılır ve yenisi kaydedilir; zaten kayıtlı bir kuralı tekrarlamak hiçbir şeyi değiştirmez.",
+      "<strong>Hâlihazırda çalışan oturumlar:</strong> kural belirlenmeden önce başlamış kodlama oturumları bunu kendiliğinden almaz. Ajan bunu mevcut biletin oturumuna hemen, diğer etkin biletlerin oturumlarına ise bir sonraki kontrolde iletir."
+    ]
+  },
   "unattended": {
     "title": "Siz uzaktayken ajanların görevleri çalışmasına izin verin",
     "text": [

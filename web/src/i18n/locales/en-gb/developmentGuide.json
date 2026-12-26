@@ -236,6 +236,18 @@
       "caption": "People decides who may use the computer; Agents decides which agents."
     }
   },
+  "standingRules": {
+    "title": "Set a standing rule from a ticket comment",
+    "text": [
+      "When you ask an agent to follow a rule from now on in a ticket comment, it can save your words for the whole project. Every later ticket run on that project receives the rule automatically, and every new coding session started afterwards gets it in its brief."
+    ],
+    "items": [
+      "<strong>Who may set a rule:</strong> only someone with permission to edit the project’s board, posting a new comment on that ticket while the agent’s work is still running. Edited comments, agent comments, synced external board comments and API-key comments are never saved.",
+      "<strong>What is kept:</strong> Nessie saves your own wording verbatim in its own language — the whole comment up to 500 characters, or the full relevant paragraph and its connected lines from a longer comment. Comments with quotes, code blocks or detected secrets are refused; write the rule cleanly in a short comment of its own.",
+      "<strong>Project limit and replacement:</strong> each project holds up to 10 active rules within a shared 5,500-character delivery budget so every saved rule is always read. If a new rule would exceed either limit — or if you want to change an earlier rule — the agent lists the current rules and asks which one to replace. Naming it retires the old rule and saves the new one in one step; repeating a rule already kept changes nothing.",
+      "<strong>Sessions already running:</strong> coding sessions that started before you set the rule do not pick it up on their own. The agent forwards it to the current ticket’s session straight away, and to other active tickets’ sessions when it next checks on them."
+    ]
+  },
   "unattended": {
     "title": "Let agents work tickets while you are away",
     "text": [

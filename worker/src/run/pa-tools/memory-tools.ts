@@ -1,5 +1,6 @@
 import { learningMetadataOf, markRecallApplied, markRecallsReferenced, type ThoughtDisclosureLineage } from '@nessie/memory'
-import { attributionFromActorContext, MEMORY_SAVE_KINDS, type MemorySaveKind } from '@nessie/runtime'
+import { attributionFromActorContext, MEMORY_SAVE_KINDS, savesTicketComment, TICKET_RULE_HINT,
+  type MemorySaveKind } from '@nessie/runtime'
 import { NESSIE_SUPPORT_REPORT_TOOL, redactDetectedSecrets } from '@nessie/schemas'
 
 import { roomShareOf, runReplyBasis } from '../execute/agent-message.js'
@@ -8,6 +9,7 @@ import { confinedInternalEventRun } from '../execute/internal-event-run-setup.js
 import { learnedShownByThoughts } from '../execute/learned-recall.js'
 import { truncateForContext } from '../execute/memory-budget.js'
 import { recallMemories } from '../execute/memory.js'
+import { isTicketWorkRun } from '../execute/ticket-work-setup.js'
 import { isInstalledProcedure, memoryIndexEntry } from '../execute/memory-index.js'
 import { memoryEvidenceBody, memoryRecordKind } from '../memory-record-kind.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
@@ -16,6 +18,7 @@ import { buildChannelLink } from './tool-output.js'
 import { nominatePractice } from '../team-practice-batch.js'
 import { earlierVersions, type EarlierVersion } from './memory-history.js'
 import { saveCheckedMemory, type SavedMemory } from './memory-save-check.js'
+import { saveTicketRule } from './ticket-rule.js'
 
 const DEFAULT_SEARCH_LIMIT = 5
 const MAX_SEARCH_LIMIT = 20
@@ -272,8 +275,12 @@ const scopeKey = (scope: { scopeId: string; scopeType: string }): string => `${s
  */
 export const runMemorySaveTool = async (
   context: BuiltinToolRuntimeContext,
-  input: { content: string; kind?: unknown; replaces?: unknown; teamPractice?: unknown },
+  input: { content: string; fromComment?: unknown; kind?: unknown; replaces?: unknown; teamPractice?: unknown },
 ): Promise<string> => {
+  if (savesTicketComment(input)) {
+    return saveTicketRule(context, { content: input.content, fromComment: input.fromComment,
+      replaces: replacedId(input.replaces) })
+  }
   const { capture, run } = requireMemoryRun(context, 'memory_save')
   const content = redactDetectedSecrets(input.content).trim()
   if (!content) throw new Error('memory_save needs the memory\'s content.')
@@ -329,7 +336,8 @@ export const runMemorySaveTool = async (
 
   if (kind === 'preference') {
     if (!asker) {
-      throw new Error('A preference is the person asking\'s own, and nobody is asking in this run.')
+      throw new Error('A preference is the person asking\'s own, and nobody is asking in this run.'
+        + (isTicketWorkRun(context.actorContext) ? ` ${TICKET_RULE_HINT}` : ''))
     }
     if (!runReplyBasis(run).every((scope) => asker.scopeKeys.has(scopeKey(scope)))) {
       throw new Error('This run holds material the person asking cannot open, so it cannot be saved as their memory.')

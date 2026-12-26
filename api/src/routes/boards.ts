@@ -54,10 +54,7 @@ export const registerBoardRoutes = (app: FastifyInstance, deps: RouteDeps): void
 
   const loadProject = async (actorContext: AuthorizedActionContext, projectId: string) => {
     if (!(await isProjectAccessibleToActor(actorContext, projectId))) return null
-    return prisma.project.findFirst({
-      where: { id: projectId, organizationId: actorContext.tenant.organizationId, deletedAt: null },
-      select: { id: true, organizationId: true },
-    })
+    return { id: projectId, organizationId: actorContext.tenant.organizationId }
   }
 
   // Both the board directory and its cards are readable throughout a public project’s team.
@@ -226,12 +223,14 @@ export const registerBoardRoutes = (app: FastifyInstance, deps: RouteDeps): void
     const params = parseInput(BoardRouteParamsSchema, request.params, reply)
     if (!params) return reply
     const { projectId, boardId } = params
-    const access = await loadReadableProject(actorContext, projectId)
+    const [access, board] = await Promise.all([
+      loadReadableProject(actorContext, projectId),
+      findBoard(prisma, projectId, boardId),
+    ])
     if (!access) {
       sendApiError(reply, 404, 'PROJECT_NOT_FOUND', 'Project not found')
       return reply
     }
-    const board = await findBoard(prisma, access.project.id, boardId)
     if (!board) {
       sendApiError(reply, 404, 'BOARD_NOT_FOUND', 'Board not found')
       return reply

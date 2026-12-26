@@ -12,6 +12,7 @@ import {
   type TicketTriggerInstructions,
   type TicketWorkKickoffEvent,
 } from '@nessie/schemas'
+import { TICKET_RULE_HINT } from '@nessie/runtime'
 import { resolveProjectTaskDetailPlacement } from '@nessie/team-admin'
 
 import { endColumnIds } from './ticket-trigger-decision.js'
@@ -211,6 +212,8 @@ const waitingLines = (facts: TicketWorkKickoffFacts): string[] => {
         + 'short note; it replaces this ticket\'s pending reminder. Set awaitsAnswer on ticket_comment_add when your '
         + `comment asks the people on the ticket something: you are woken when ${answeredBy}. Set check_back_in `
         + `as well, if your workflow calls for checking before an answer arrives.`,
+      'A person\'s comment can ask for something from now on, not only on this ticket. Nothing you were told on one ticket '
+        + `reaches the next by itself. ${TICKET_RULE_HINT}`,
       ...(work.wakeNumber > 1
         ? ['On follow-up wakes, read only what changed: pass order="newest" with a small limit on ticket_comment_list '
           + 'and read a short tail on dev_thread_read. Skip re-reading unchanged docs or posting status-only comments when nothing changed.']

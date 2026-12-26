@@ -13,7 +13,7 @@ import { uoaTeamAvatarImageUrl } from './auth.js'
  * its UnlikeOtherAI id and public picture, never a name. A guest of the team is
  * in this project only and is told nothing about its other teams.
  */
-type SharedTeamViewer = { teamId: string; userId: string }
+type SharedTeamViewer = { teamId: string; userId: string; viewerIsGuest?: boolean }
 
 export const sharedProjectTeam = (externalTeamId: string): ProjectSharedTeam => ({
   externalTeamId, avatarImageUrl: uoaTeamAvatarImageUrl(externalTeamId) ?? null,
@@ -23,7 +23,8 @@ const sharedTeamsByProject = async (
   prisma: PrismaClient, viewer: SharedTeamViewer, projectIds: readonly string[],
 ): Promise<Map<string, ProjectSharedTeam[]>> => {
   const teams = new Map<string, ProjectSharedTeam[]>()
-  if (projectIds.length === 0 || await isTeamGuest(prisma, viewer)) return teams
+  const isGuest = viewer.viewerIsGuest !== undefined ? viewer.viewerIsGuest : await isTeamGuest(prisma, viewer)
+  if (projectIds.length === 0 || isGuest) return teams
   const shares = await prisma.resourceShare.findMany({
     where: {
       projectId: { in: [...projectIds] }, sourceTeamId: viewer.teamId, scope: 'board', memberManaged: true,

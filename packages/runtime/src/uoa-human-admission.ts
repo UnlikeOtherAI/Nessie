@@ -88,6 +88,96 @@ type LockedCustody = { kind: string; allTeams: boolean; id: string; subject: str
   organizationId: string; teamId: string; tokenVersion: number; clientDomain: string | null;
   revokedAt: Date | null; expiresAt: Date }
 
+type ConsumeLocalFactsRow = {
+  org_found: boolean
+  org_external_id: string | null
+  user_found: boolean
+  user_uoa_sub: string | null
+  team_found: boolean
+  team_external_org_id: string | null
+  team_external_team_id: string | null
+  team_system_managed: boolean | null
+  local_member_active: boolean
+}
+
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+const canUseSingleSqlConsume = (db: HumanAuthorityAdmissionDb, scope: HumanAuthorityScope): boolean =>
+  typeof db.$queryRaw === 'function'
+  && typeof (db as { $executeRawUnsafe?: unknown }).$executeRawUnsafe === 'function'
+  && UUID_PATTERN.test(scope.organizationId)
+  && UUID_PATTERN.test(scope.userId)
+  && UUID_PATTERN.test(scope.teamId)
+
+const loadConsumeScopeFacts = async (
+  db: HumanAuthorityAdmissionDb,
+  scope: HumanAuthorityScope,
+  isLocalReceipt: boolean,
+): Promise<{
+  organization: { externalOrgId: string | null } | null
+  principal: { uoaSub: string | null } | null
+  team: { externalOrgId: string | null; externalTeamId: string | null; systemManaged: boolean } | null
+  localMembership: boolean
+}> => {
+  if (canUseSingleSqlConsume(db, scope)) {
+    const rows = await db.$queryRaw<ConsumeLocalFactsRow[]>(Prisma.sql`
+      SELECT
+        (o.id IS NOT NULL) AS org_found,
+        o.external_org_id AS org_external_id,
+        (u.id IS NOT NULL) AS user_found,
+        u.uoa_sub AS user_uoa_sub,
+        (t.id IS NOT NULL) AS team_found,
+        t.external_org_id AS team_external_org_id,
+        t.external_team_id AS team_external_team_id,
+        t.system_managed AS team_system_managed,
+        ${isLocalReceipt
+          ? Prisma.sql`EXISTS (
+              SELECT 1 FROM organization_members om
+              WHERE om.organization_id = ${scope.organizationId}::uuid
+                AND om.user_id = ${scope.userId}::uuid
+                AND om.deactivated_at IS NULL
+            )`
+          : Prisma.sql`false`} AS local_member_active
+      FROM (SELECT 1) AS _probe
+      LEFT JOIN organizations o ON o.id = ${scope.organizationId}::uuid
+      LEFT JOIN users u ON u.id = ${scope.userId}::uuid
+      LEFT JOIN teams t ON t.id = ${scope.teamId}::uuid
+        AND EXISTS (
+          SELECT 1 FROM projects p
+          WHERE p.id = t.project_id AND p.organization_id = ${scope.organizationId}::uuid
+        )
+    `)
+    const row = rows[0]
+    if (row && typeof row.org_found === 'boolean') {
+      return {
+        organization: row.org_found ? { externalOrgId: row.org_external_id } : null,
+        principal: row.user_found ? { uoaSub: row.user_uoa_sub } : null,
+        team: row.team_found
+          ? {
+              externalOrgId: row.team_external_org_id,
+              externalTeamId: row.team_external_team_id,
+              systemManaged: Boolean(row.team_system_managed),
+            }
+          : null,
+        localMembership: Boolean(row.local_member_active),
+      }
+    }
+  }
+  const [organization, principal, team, localMembership] = await Promise.all([
+    db.organization.findUnique({ where: { id: scope.organizationId }, select: { externalOrgId: true } }),
+    db.user.findUnique({ where: { id: scope.userId }, select: { uoaSub: true } }),
+    db.team.findFirst({ where: { id: scope.teamId, project: { organizationId: scope.organizationId } },
+      select: { externalOrgId: true, externalTeamId: true, systemManaged: true } }),
+    isLocalReceipt
+      ? db.organizationMember.findFirst({
+          where: { deactivatedAt: null, organizationId: scope.organizationId, userId: scope.userId },
+          select: { id: true },
+        })
+      : Promise.resolve(null),
+  ])
+  return { organization, principal, team, localMembership: Boolean(localMembership) }
+}
+
 
 /** App-owned bounded decisions. Every use still checks exact local custody and stable references.
  * Cached deadlines are absolute UOA deadlines; hops never move them forward. A UOA revocation
@@ -272,18 +362,7 @@ export const createUoaHumanAdmission = (
     if (!prepared || prepared.key !== scopeKey(scope)
       || (prepared.deadline !== null && prepared.deadline <= clock())) return { status: 'expired' }
     const isLocalReceipt = prepared.result.entitlements.kind === 'local'
-    const [organization, principal, team, localMembership] = await Promise.all([
-      db.organization.findUnique({ where: { id: scope.organizationId }, select: { externalOrgId: true } }),
-      db.user.findUnique({ where: { id: scope.userId }, select: { uoaSub: true } }),
-      db.team.findFirst({ where: { id: scope.teamId, project: { organizationId: scope.organizationId } },
-        select: { externalOrgId: true, externalTeamId: true, systemManaged: true } }),
-      isLocalReceipt
-        ? db.organizationMember.findFirst({
-            where: { deactivatedAt: null, organizationId: scope.organizationId, userId: scope.userId },
-            select: { id: true },
-          })
-        : Promise.resolve(null),
-    ])
+    const { organization, principal, team, localMembership } = await loadConsumeScopeFacts(db, scope, isLocalReceipt)
     if (!organization || !principal || !team || team.systemManaged) return { status: 'denied', interactionRequired: false }
     if (isLocalReceipt) {
       if (organization.externalOrgId || principal.uoaSub !== null || scope.uoaIdentity
@@ -293,7 +372,7 @@ export const createUoaHumanAdmission = (
         prefetched: {
           organization,
           principal,
-          localActiveMember: Boolean(localMembership),
+          localActiveMember: localMembership,
         },
       }, deps)
       return local.status === 'allowed' ? { ...local, recheckBy: null }

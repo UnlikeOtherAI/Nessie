@@ -236,6 +236,18 @@
       "caption": "A Személyek dönti el, ki használhatja a számítógépet; az Ügynökök, hogy mely ügynökök."
     }
   },
+  "standingRules": {
+    "title": "Állandó szabály rögzítése jegy-hozzászólásból",
+    "text": [
+      "Ha egy jegy hozzászólásában megkérsz egy ügynököt, hogy mostantól kövessen egy szabályt, a szavaidat elmentheti az egész projekthez. A projekt minden későbbi jegyfuttatása automatikusan megkapja a szabályt, és minden ezt követően induló kódolási munkamenet rövid leírásába is bekerül."
+    ],
+    "items": [
+      "<strong>Ki állíthat be szabályt:</strong> csak az, akinek jogosultsága van a projekt táblájának szerkesztésére, és új hozzászólást ír az adott jegyhez, amíg az ügynök munkája még fut. Szerkesztett hozzászólások, ügynöki hozzászólások, külső tábláról szinkronizált hozzászólások és API-kulccsal írt hozzászólások soha nem kerülnek mentésre.",
+      "<strong>Mi kerül megőrzésre:</strong> a Nessie szó szerint, eredeti nyelvén menti a megfogalmazásodat — 500 karakterig a teljes hozzászólást, hosszabb hozzászólásból pedig a teljes érintett bekezdést a hozzá kapcsolódó sorokkal együtt. Idézeteket, kódblokkokat vagy felismert titkokat tartalmazó hozzászólásokat elutasít; írd le a szabályt tisztán egy külön, rövid hozzászólásban.",
+      "<strong>Projektkorlát és csere:</strong> minden projekt legfeljebb 10 aktív szabályt tart meg egy közös, 5 500 karakteres kézbesítési kereten belül, hogy minden mentett szabályt biztosan elolvassanak. Ha egy új szabály bármelyik korlátot túllépné — vagy egy korábbi szabályt módosítanál —, az ügynök felsorolja a jelenlegi szabályokat, és megkérdezi, melyiket cserélje le. Ennek megnevezése egy lépésben kivezeti a régit és menti az újat; egy már meglévő szabály megismétlése semmin nem változtat.",
+      "<strong>Már futó munkamenetek:</strong> a szabály rögzítése előtt elindított kódolási munkamenetek nem veszik át maguktól. Az ügynök azonnal továbbítja az aktuális jegy munkamenetének, a többi aktív jegy munkamenetének pedig a következő ellenőrzéskor."
+    ]
+  },
   "unattended": {
     "title": "Ügynökök jegyeket dolgozzanak fel, amíg Ön távol van",
     "text": [

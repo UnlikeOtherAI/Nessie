@@ -1,9 +1,10 @@
-import type { Prisma, PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient, UserAlertKind } from '@prisma/client'
 import type { KeysetCursor } from '@nessie/schemas'
 
 const MAX_WINDOW = 400
 
 type AlertOrder = Prisma.UserAlertOrderByWithRelationInput[]
+export type AlertCandidate = { id: string; kind?: UserAlertKind; createdAt: Date }
 
 /**
  * The first `take` alerts matching `visible`, in keyset order after `cursor`.
@@ -28,7 +29,11 @@ export const readVisibleAlertPage = async <T>(
     backwards: boolean
     take: number
     /** Reads the visible alerts of one window, in `orderBy`. */
-    read: (where: Prisma.UserAlertWhereInput, orderBy: AlertOrder) => Promise<T[]>
+    read: (
+      where: Prisma.UserAlertWhereInput,
+      orderBy: AlertOrder,
+      candidates: readonly AlertCandidate[],
+    ) => Promise<T[]>
   },
 ): Promise<T[]> => {
   const order = input.backwards ? 'asc' : 'desc'
@@ -42,14 +47,18 @@ export const readVisibleAlertPage = async <T>(
   let from = input.cursor
   let window = Math.max(input.take * 2, 20)
   for (;;) {
-    const candidates = await prisma.userAlert.findMany({
+    const candidates: AlertCandidate[] = await prisma.userAlert.findMany({
       where: { AND: [input.recipient, ...(from ? [after(from)] : [])] },
       orderBy,
       take: window,
-      select: { id: true, createdAt: true },
+      select: { id: true, kind: true, createdAt: true },
     })
     if (candidates.length > 0) {
-      page.push(...await input.read({ AND: [input.visible, { id: { in: candidates.map(row => row.id) } }] }, orderBy))
+      page.push(...await input.read(
+        { AND: [input.visible, { id: { in: candidates.map(row => row.id) } }] },
+        orderBy,
+        candidates,
+      ))
     }
     const last = candidates.at(-1)
     if (page.length >= input.take || candidates.length < window || !last) return page.slice(0, input.take)

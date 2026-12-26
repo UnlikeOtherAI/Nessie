@@ -16,6 +16,19 @@ export const MEMORY_READ_TOOL_DEFINITION: BuiltinToolDefinition = {
   }, required: ['id'] }, safe: true,
 }
 
+/**
+ * Ticket work has nobody asking, so a rule a person sets there is kept from
+ * their own comment (`worker/src/run/pa-tools/ticket-rule.ts`). Said when the
+ * work starts and by each refusal of a memory it may not write.
+ */
+export const TICKET_RULE_HINT = 'To keep what a person asked for from now on, call '
+  + `${MEMORY_SAVE_TOOL_ID} with fromComment set to the id of their comment on this ticket (ticket_comment_list) and `
+  + 'content set to the sentence that says it, copied word for word.'
+
+/** A `memory_save` that names a comment keeps that comment's words, whatever else the call says. */
+export const savesTicketComment = (args: { fromComment?: unknown }): boolean =>
+  args.fromComment !== undefined && args.fromComment !== null && args.fromComment !== ''
+
 /** The kinds `memory_save` files, and who each is for. */
 export const MEMORY_SAVE_KINDS = ['knowledge', 'procedure', 'template', 'example', 'preference'] as const
 export type MemorySaveKind = (typeof MEMORY_SAVE_KINDS)[number]
@@ -94,6 +107,9 @@ export const MEMORY_SAVE_TOOL_DEFINITION: BuiltinToolDefinition = {
       },
       replaces: { type: 'string',
         description: 'The id of the one memory saved here that this corrects, changes or withdraws, so it no longer holds.' },
+      fromComment: { type: 'string',
+        description: 'On ticket work only: the id of a person\'s comment on this ticket that sets a rule for the whole '
+          + 'project. Copy into content the sentence that says it, word for word.' },
       teamPractice: {
         type: 'object', additionalProperties: false,
         description: 'Nominate privately for team review after this run (four per run). Only a reusable procedure, template or example. '

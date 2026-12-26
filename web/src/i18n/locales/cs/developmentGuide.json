@@ -236,6 +236,18 @@
       "caption": "Lidé určují, kdo smí počítač používat; Agenti určují, které agenty."
     }
   },
+  "standingRules": {
+    "title": "Nastavení trvalého pravidla z komentáře u tiketu",
+    "text": [
+      "Když v komentáři u tiketu požádáte agenta, aby se od teď řídil nějakým pravidlem, může si vaše slova uložit pro celý projekt. Každý další běh na tiketech tohoto projektu pravidlo automaticky dostane a každá nově spuštěná programovací relace ho má rovnou ve svém zadání."
+    ],
+    "items": [
+      "<strong>Kdo může pravidlo nastavit:</strong> jen člověk s oprávněním upravovat nástěnku projektu, který přidá nový komentář k danému tiketu, zatímco práce agenta ještě běží. Upravené komentáře, komentáře agentů, synchronizované komentáře z externích nástěnek ani komentáře přes API klíč se nikdy neukládají.",
+      "<strong>Co se uloží:</strong> Nessie uloží vaše přesné znění v původním jazyce — celý komentář do 500 znaků, nebo celý příslušný odstavec včetně navazujících řádků u delšího komentáře. Komentáře s citacemi, bloky kódu nebo zachycenými tajnými údaji se odmítnou; napište pravidlo čistě do krátkého samostatného komentáře.",
+      "<strong>Limit projektu a nahrazení:</strong> každý projekt drží nejvýše 10 aktivních pravidel ve společném rozpočtu 5 500 znaků, aby se vždy přečetla všechna uložená pravidla. Pokud by nové pravidlo překročilo některý z limitů — nebo chcete změnit dřívější pravidlo — agent vypíše stávající pravidla a zeptá se, které má nahradit. Jeho určením staré pravidlo vyřadí a nové uloží v jednom kroku; zopakování už uloženého pravidla nic nezmění.",
+      "<strong>Již běžící relace:</strong> programovací relace spuštěné před uložením pravidla ho samy nepřevezmou. Agent ho hned předá běžící relaci aktuálního tiketu a relacím ostatních aktivních tiketů při jejich příští kontrole."
+    ]
+  },
   "unattended": {
     "title": "Nechte agenty zpracovávat tikety, když jste pryč",
     "text": [
