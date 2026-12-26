@@ -129,4 +129,4 @@ Wrap root once:
 
 ## What is not in it
 
-Code editors, drag-and-drop boards, and terminal stay on existing renderers or web. Raise gaps under rule 2. New native screens use shared SwiftUI + Compose components from day one.
+Code editors, drag-and-drop boards and the terminal keep the native renderers they have; none is a web page. Raise gaps under rule 2. New native screens use shared SwiftUI + Compose components from day one.

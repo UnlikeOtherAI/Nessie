@@ -17,7 +17,6 @@ type FocusModeContextValue = {
   updating: boolean
 }
 
-/** Exported for the native app, which supplies these values itself (native-admin/host). */
 export const FocusModeContext = createContext<FocusModeContextValue | null>(null)
 
 /**

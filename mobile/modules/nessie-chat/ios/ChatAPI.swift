@@ -15,7 +15,6 @@ final class ChatAPI: ObservableObject {
   private var preparation: Task<ChatDirectory, Error>?
   private(set) var preparedDirectory: ChatDirectory?
   private(set) var preparedTranscript: ChatTranscriptPage?
-  var readyForPresentation = false
   var isActive: Bool { credentialLock.withLock { !token.isEmpty } }
   var preparationProblem: String?
   var cachedHome: ChannelsHomeData?

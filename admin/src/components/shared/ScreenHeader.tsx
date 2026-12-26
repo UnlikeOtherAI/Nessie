@@ -46,8 +46,7 @@ import { useSiteAgentDrawer, useSiteAgentHelp, useSiteAgentRail } from '../../pr
 //     focuses it and the live region announces it (§12).
 //   - **Publishing the screen.** The registry classifies a route but cannot
 //     name it, so the rendered title is published to `navigation/screen.ts`,
-//     where the shell turns it into `document.title` and the native shell's
-//     `nessie:screen` message.
+//     where the shell turns it into `document.title`.
 //
 // `subtitle` and `tabs` are slots inside the one header block — the hero
 // headers' description lines and a Tab host's `TabBar` row — never a second

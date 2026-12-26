@@ -12,13 +12,11 @@ import { readDelegatedCredentialAuthority } from '../uoa-delegated-credential-au
 import { VoiceSessionError } from './voice-session-caps.js'
 
 /**
- * The one credential the native layer is allowed to hold.
+ * The one credential a phone's call holds.
  *
- * The Expo shell's standing rule is that the native app never sees an
- * authenticated Nessie session — auth lives in the WebView. A CallKit call has
- * to survive a locked screen and a suspended WebView, so that rule is amended
- * here rather than broken by accident: the native side may hold *this*, and
- * only the enumerated voice routes accept it.
+ * A CallKit call has to survive a locked screen, where the app cannot renew its
+ * session. So the call holds *this* instead of the session's bearer, and only
+ * the enumerated voice routes accept it.
  *
  * What makes it safe is that it is not a bare stateless JWT. It is a random
  * secret whose digest is a row, so every request re-runs the same revocation
@@ -77,9 +75,8 @@ export type MintedVoiceCredential = {
 /**
  * Mints a credential for one device slot.
  *
- * Called by the SPA on ordinary session auth — the WebView is the only
- * provisioning path, which is what binds the credential to a real sign-in on a
- * real device. `sessionId` is that sign-in's `sid`, so signing out kills every
+ * Called on ordinary session auth, which is the only provisioning path and what
+ * binds the credential to a real sign-in on a real device. `sessionId` is that sign-in's `sid`, so signing out kills every
  * credential it handed to the phone.
  */
 export const mintVoiceDeviceCredential = async (

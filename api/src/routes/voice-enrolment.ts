@@ -117,9 +117,9 @@ export const registerVoiceEnrolmentRoutes = (
   /**
    * Mints the credential the native layer holds during a call.
    *
-   * Ordinary session auth on purpose: the WebView is the only provisioning
-   * path, which is what binds the credential to a real sign-in. The token is
-   * returned once and never again — the server keeps only its digest.
+   * Ordinary session auth on purpose: it is what binds the credential to a real
+   * sign-in. The token is returned once and never again — the server keeps only
+   * its digest.
    */
   app.post('/api/v1/messaging/voice/device-token', async (request, reply) => {
     // No `duringACall` marker, which is the point: a credential minted *by* a

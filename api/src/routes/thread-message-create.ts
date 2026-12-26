@@ -216,7 +216,7 @@ export const registerCreateThreadMessageRoute = (
         identityDirectory:deps.uoaIdentityDirectory,
         humanAuthority: deps.humanAuthority,
       // A signed-in session's composer send — the web admin, the desktop shell
-      // and the iOS/Android WebView all post here. Session tokens only: agent
+      // and the iOS and Android apps all post here. Session tokens only: agent
       // and voice credentials are refused on this route by the auth hook.
       authorship: PERSON_MESSAGE_AUTHORSHIP,
       actorContext,

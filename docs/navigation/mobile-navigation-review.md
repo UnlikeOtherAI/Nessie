@@ -11,7 +11,7 @@ hardware Back continues through the same resolver and paired screen motion.
 
 This adopts a maintained gesture engine, not Ionic's complete router or visual
 component system. It does not turn the WebView into a native view-controller
-stack. The existing header bridge remains the iPhone shell's responsibility.
+stack. The header bridge was the iPhone shell's responsibility.
 
 The owning surface is `PhoneNavigationViewport`; its doorways are route links,
 page Back controls, nested stages, edge Back and Android hardware Back. There
@@ -24,7 +24,7 @@ is no separate navigation path for channels, reply threads or projects.
 | Ionic Core | [Public standalone gesture API](https://ionicframework.com/docs/utilities/gestures); [9.0.5 MIT license](https://github.com/ionic-team/ionic-framework/blob/v9.0.5/core/LICENSE). A long-established cross-platform project with a substantial public ecosystem. | Adopt its frame-coalesced recognition and pointer lifecycle without adding another router. |
 | Ionic React router | [Retained pages and transitions](https://ionicframework.com/docs/react/navigation); [9.0.5 package contract](https://github.com/ionic-team/ionic-framework/blob/v9.0.5/packages/react-router/package.json). MIT. | Its declared React Router peer range is `>=6.4.0 <7`; Nessie uses 7.14. It also takes ownership of outlets and page lifecycles. Not a supported drop-in replacement. |
 | Stackflow | [Mobile stack and swipe-back design](https://stackflow.so/docs/get-started/introduction); [MIT license](https://github.com/daangn/stackflow/blob/main/LICENSE). | Purpose-built for React WebViews; a credible full-stack alternative. Adoption would require replacing the retained activity/history integration and translating every route and state-driven stage, with a smaller ecosystem than Ionic. |
-| React Navigation native stack | [Native iOS and Android implementation](https://reactnavigation.org/docs/native-stack-navigator/); [MIT license](https://github.com/react-navigation/react-navigation/blob/main/packages/native-stack/LICENSE). | Strong option for a future native-screen architecture. The current product renders its screens inside one WebView; wrapping that one view in a navigator cannot animate the individual web screens. Each screen would need a native boundary, with shared state and deep links redesigned. |
+| React Navigation native stack | [Native iOS and Android implementation](https://reactnavigation.org/docs/native-stack-navigator/); [MIT license](https://github.com/react-navigation/react-navigation/blob/main/packages/native-stack/LICENSE). | Strong option for a future native-screen architecture. At the time the product rendered its screens inside one WebView; wrapping that one view in a navigator cannot animate the individual web screens. Each screen would need a native boundary, with shared state and deep links redesigned. |
 
 Nessie uses the [Nessie Source License 1.0](../../LICENSE). Ionic's MIT permission covers commercial use,
 modification and distribution, subject to retaining its copyright and permission

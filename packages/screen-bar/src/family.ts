@@ -2,9 +2,9 @@
  * The Nessie Family screens an installed build draws natively: every `/family*`
  * address. The wire names match `FamilySection` in
  * `mobile/modules/nessie-chat/ios/Family/FamilyRoute.swift` and
- * `mobile/modules/nessie-chat/android/.../family/FamilyRoute.kt`. A build that
- * still hosts the page advertises the ones it has in
- * `window.__nessieNativeShell.nativeFamily`, and the page hands only those over.
+ * `mobile/modules/nessie-chat/android/.../family/FamilyRoute.kt`. Older
+ * phones that host the page advertise the ones they have in
+ * `window.__nessieNativeShell.nativeFamily`.
  */
 export const NATIVE_FAMILY_SECTIONS = [
   'home', 'chats', 'newChat', 'chat', 'lists', 'list', 'calendar', 'notes', 'helpers', 'safe', 'parents', 'people',

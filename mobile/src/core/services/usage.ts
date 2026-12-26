@@ -89,7 +89,7 @@ export class UsageCounter {
       now: () => clock.now(), today: () => dateOf(clock.now()),
       storage: { read: () => this.saved, write: value => this.write(value) },
     })
-    // The hosted Admin screens count what they save with it, and hold its switch.
+    // Shared modules find the counter here, and Your settings holds its switch.
     attachProductUsage(owner)
     let ended = false
     void loading.then(() => { if (!ended) owner.restore() })

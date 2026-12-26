@@ -156,7 +156,7 @@ export const installShell = ({ app, apiOrigin, callbackUrl, showAssistant, repor
     slots: {
       ...SHELL_SLOTS,
       SignedOut, TeamPicker, Entry, Announcement, access, browser, sent: follow?.remember ?? null,
-      assistant: assistant?.receive ?? null, helpTopic: assistant?.nameHelp ?? null,
+      assistant: assistant?.receive ?? null,
       enter: (_core, address) => entrance.enter(address),
       reauthorise: (_core, choice, address) => entrance.reauthorise(choice, address),
       signInReturned: (_core, url) => { entrance.flow.finish(url).catch(report) },

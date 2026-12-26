@@ -111,7 +111,6 @@ export const BUILT_IN_THEMES = [
   },
 ] as const satisfies readonly ThemeOption[]
 
-/** Exported for the native app, which supplies these values itself (native-admin/host). */
 export const ThemeContext = createContext<ThemeContextValue | null>(null)
 
 const systemPrefersDark = (mediaQuery?: MediaQueryList): boolean => {

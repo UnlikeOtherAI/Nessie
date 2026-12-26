@@ -15,14 +15,12 @@ import { PhoneNavigationProvider } from '../src/layouts/admin-shell/PhoneNavigat
 import { ScreenHeader } from '../src/components/shared/ScreenHeader.js'
 import { ColumnBrowserColumn } from '../src/components/shared/column-browser/ColumnBrowserColumn.js'
 import {
-  applyScreen,
-  describeScreen,
   publishScreenTitle,
   resetScreenTitles,
   retireScreenTitle,
-  sameScreen,
   screenDocumentTitle,
   screenTitleFor,
+  useScreenDocumentTitle,
 } from '../src/navigation/screen.js'
 
 ;(globalThis as typeof globalThis & { React: typeof React }).React = React
@@ -128,66 +126,46 @@ test('the header publishes its title under its own route, and the shell reads it
   assert.equal(screenTitleFor('/channels'), '', 'a title never leaks onto another route')
 })
 
-test('document.title follows the header title', () => {
-  const dom = new JSDOM('<!doctype html><html><head><title>Nessie Admin</title></head><body></body></html>')
-  const previous = Object.getOwnPropertyDescriptor(globalThis, 'document')
-  Object.defineProperty(globalThis, 'document', { configurable: true, value: dom.window.document })
+test('the browser tab follows the title of the screen a person stands on', async () => {
+  const dom = new JSDOM('<!doctype html><html><head><title>Nessie Admin</title></head><body><div></div></body></html>')
+  const globals = { document: dom.window.document, window: dom.window, IS_REACT_ACT_ENVIRONMENT: true }
+  const before = Object.keys(globals).map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)] as const)
+  for (const [name, value] of Object.entries(globals)) {
+    Object.defineProperty(globalThis, name, { configurable: true, writable: true, value })
+  }
+  resetScreenTitles()
   try {
-    applyScreen(describeScreen('/threads', 'Threads', true), null)
+    const { createRoot } = await import('react-dom/client')
+    const root = createRoot(dom.window.document.querySelector('div')!)
+    const Shell = ({ pathname }: { pathname: string }) => {
+      useScreenDocumentTitle(pathname)
+      return null
+    }
+    const stand = (pathname: string) => React.act(async () => { root.render(createElement(Shell, { pathname })) })
+
+    await stand('/threads')
+    // A screen whose header has not published yet keeps the product name alone.
+    assert.equal(dom.window.document.title, 'Nessie')
+    await React.act(async () => { publishScreenTitle('/threads', 'Threads') })
     assert.equal(dom.window.document.title, 'Threads · Nessie')
 
-    applyScreen(describeScreen('/channels/chan_1', 'Design review', true), null)
+    // A screen kept beneath the one a person opened does not name the tab.
+    publishScreenTitle('/channels/chan_1', 'Design review')
+    await stand('/channels/chan_1')
     assert.equal(dom.window.document.title, 'Design review · Nessie')
-
-    // A screen whose header has not published yet keeps the product name
-    // alone rather than rendering a leading separator.
-    applyScreen(describeScreen('/channels', '', false), null)
-    assert.equal(dom.window.document.title, 'Nessie')
+    await React.act(async () => { root.unmount() })
   } finally {
-    if (previous) Object.defineProperty(globalThis, 'document', previous)
-    else Reflect.deleteProperty(globalThis, 'document')
+    resetScreenTitles()
+    for (const [name, descriptor] of before) {
+      if (descriptor) Object.defineProperty(globalThis, name, descriptor)
+      else Reflect.deleteProperty(globalThis, name)
+    }
   }
   assert.equal(screenDocumentTitle('  Apps  '), 'Apps · Nessie')
 })
 
-test('the bridge posts nessie:screen with its six fields off the registry, the resolver and the header', () => {
-  const dom = new JSDOM('<!doctype html><html><head><title>x</title></head><body></body></html>')
-  const previous = Object.getOwnPropertyDescriptor(globalThis, 'document')
-  Object.defineProperty(globalThis, 'document', { configurable: true, value: dom.window.document })
-  const posted: string[] = []
-  try {
-    applyScreen(describeScreen('/admin/agents/agent_1', 'Ada', true), (payload) => posted.push(payload))
-  } finally {
-    if (previous) Object.defineProperty(globalThis, 'document', previous)
-    else Reflect.deleteProperty(globalThis, 'document')
-  }
-
-  assert.equal(posted.length, 1)
-  assert.deepEqual(JSON.parse(posted[0] as string), {
-    depth: 2,
-    hasBack: true,
-    path: '/admin/agents/agent_1',
-    screenType: 'detail',
-    section: 'admin',
-    title: 'Ada',
-    // The page type is `screenType`; `type` stays the bridge's own message
-    // discriminant, which is what the native shell switches on.
-    type: 'nessie:screen',
-  })
-
-  // Every field of the message is compared, so a settled change of any one of
-  // them posts and a re-render that changes none of them does not.
-  const screen = describeScreen('/admin/agents/agent_1', 'Ada', true)
-  assert.equal(sameScreen(screen, describeScreen('/admin/agents/agent_1', 'Ada', true)), true)
-  for (const changed of [
-    describeScreen('/admin/agents/agent_2', 'Ada', true),
-    describeScreen('/admin/agents/agent_1', 'Grace', true),
-    describeScreen('/admin/agents/agent_1', 'Ada', false),
-    describeScreen('/admin/agents', 'Agents', true),
-  ]) {
-    assert.equal(sameScreen(screen, changed), false)
-  }
-  assert.equal(sameScreen(null, screen), false)
+test('the shell names the browser tab', () => {
+  assert.match(readSource('../src/layouts/admin-shell/PhoneNavigationProvider.tsx'), /useScreenDocumentTitle\(location\.pathname\)/)
 })
 
 /**

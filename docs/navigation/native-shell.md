@@ -14,12 +14,12 @@ This contract serves the desktop app (`desktop/`, hosted admin window: dictation
 
 ### File export
 
-- Trigger: `nessie:file-export` when `__nessieNativeShell.fileExport` is true. Browsers use download anchor; older shells show update/browser error (never fake blob download).
+- For older phones that host the page. Trigger: `nessie:file-export` when `__nessieNativeShell.fileExport` is true. Browsers use download anchor; older shells show update/browser error (never fake blob download).
 - Framing: opaque `id`, filename, MIME, byte count → sequential base64 chunks (≤256 KiB encoded) → finish; each step waits `nessie:native-file-export-result` (matching `id` + step).
 - Bounds: 1 active transfer, ≤64 MiB decoded, 60 s idle expiry. Invalid filename/MIME/size/seq/chunk fail before OS UI. No URL/bearer token crosses bridge (fetch follows signed redirects, strips auth cross-origin).
 - Sink: private cache staging file. Android folder picker streams new file (no broad storage perm; cancel = fail; re-checks request currentness post-picker). iOS share sheet / Save to Files (return ≠ saved proof).
-- Lifecycle: team retire/sign-out/new doc/closed Admin screen aborts & sends cancel; OS-handed save/share stays user-owned. Staging deleted on done/cancel/fail/idle expiry (killed app retains until OS eviction). Handler: `mobile/src/lib/native-file-export.ts`.
-- Gate: Turbo `test:file-download` + native compile on module dep changes.
+- Lifecycle: team retire/sign-out/new doc/closed Admin screen aborts & sends cancel; OS-handed save/share stays user-owned. Staging deleted on done/cancel/fail/idle expiry (killed app retains until OS eviction). Current apps use the system's export and carry no part of this.
+- Gate: Turbo `test:file-download` (web half).
 
 ### Navigation and native chrome
 
@@ -65,10 +65,10 @@ Legacy iPhone `nativeStack: 1`: [native-stack.md](native-stack.md#older-phones).
   - `window.__nessieChromeThemePublisher` stops injected script; reposts after `REPOST_AFTER_LEGACY_SETTLE_MS` (700 ms vs 600 ms). Unmount posts doc palette once without `chromeSource` (skipped if remounted). Test: `admin/test/native-chrome-theme-bridge.test.ts`.
   - Current apps: `mobile/src/core/theme/service.ts` + `theme-resolution.ts`; sync `node scripts/native-theme-palettes.mjs` (`pnpm lint:native-palettes`).
 - **`nessie:haptic { haptic }`:** `admin/src/lib/haptics.ts` (`light|medium|heavy|selection|success|warning|error`); legacy bridge, else Vibration API (`warning`/`error`); current apps call OS.
-- **App icon switching (iOS):** Your settings → Appearance switches the alternate icon natively via `mobile/modules/nessie-app-icon`. `AppIconLight` via `mobile/plugins/with-light-app-icon.js`; source `assets/logo/generate.py`.
+- **App icon switching (iOS):** Your settings → Appearance switches the alternate icon natively (`AdminAppearanceScreen.swift`). `AppIconLight` via `mobile/plugins/with-light-app-icon.js`; source `assets/logo/generate.py`.
 - **Hosted auth URL ack:** `nessie:connector-authorization { authorizationUrl, requestId? }` (cred-free HTTPS, awaits `Linking.openURL`). With `requestId`, emits `nessie:native-connector-authorization-result` `{ requestId, outcome: 'opened'|'failed' }` (`opened` ≠ payment done). Cap `connectorAuthorizationAcknowledgement: true` (billing fails visibly on error/timeout/missing cap; connectors omit `requestId`).
 - **App Store:** `platform: 'ios'` → `isAppStoreApp() === true` (hides all purchase controls; Android keeps). See [customer-billing.md](../standards/customer-billing.md#app-store-apps-sell-nothing).
-- **Tabs & Clients compat:** `window.__nessieSelectTab` runs `nativeTabRoot` (`admin/src/navigation/native-tab-roots.ts`), mapping legacy `/settings` tap → `/admin` (route untouched). Missing `comms` in `screenSections` projects to last recognized section (real path/type/depth/title/Back; badge 0 until published).
+- **Tabs & Clients compat:** older phones' `window.__nessieSelectTab` maps legacy `/settings` tap → `/admin` (route untouched). Missing `comms` in `screenSections` projects to last recognized section (real path/type/depth/title/Back; badge 0 until published).
   - Default iPhone work order: Channels, Clients, Finance, Projects + **More** (Dev, Docs, Admin, Search). Browser (`MobileTabBar`) shows all 8 if labels fit, else 4 + More via `TabNavigationMenu` (dismiss keeps section; nav/resize closes). Tests: [project-shortcuts.md](../testing/project-shortcuts.md), `test:e2e:mobile-tabs`.
 - **Language:** `nessie:account.language` ∈ `en-GB|en-US|cs|de|fr|it|es` (default `en-GB`, invalid ignored, AsyncStorage). Desktop uses `nessie.language`. Catalogues: `mobile/src/i18n/locales/<locale>/native.json`, `desktop/src-tauri/locales/<locale>/native.json` (CI checks keys).
 

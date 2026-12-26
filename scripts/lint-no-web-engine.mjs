@@ -5,8 +5,15 @@
 // They used to keep the web app in a hidden web view and show it wherever a
 // screen was missing. That page is gone, and with it a second session, a second
 // set of drafts and a second way back. This check fails when a web engine is
-// named again under `mobile/` or `packages/mobile-ui/`, when a manifest there or
-// a workspace patch depends on one, or when Expo's own web views are linked.
+// named again under `mobile/`, `packages/mobile-ui/` or the shared packages the
+// apps bundle, when a manifest there or a workspace patch depends on one, when
+// any library brings `react-native-webview` along, or when Expo's own web views
+// are linked.
+//
+// It reads this repository, not the native code of libraries. Two of them link
+// the system's engine: `expo-constants` can read a web view's user agent, which
+// nothing calls, and React Native reads Android's `CookieManager` for requests
+// and sockets. Neither shows a page.
 //
 // The browser an agent works in (`mobile/modules/nessie-kelpie/`) is a web
 // engine by purpose and is not checked. The system's browser, its sign-in sheet
@@ -20,13 +27,14 @@ import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const REPO_ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)))
-const APPS = ['mobile/', 'packages/mobile-ui/']
+const APPS = ['mobile/', 'packages/mobile-ui/', 'packages/screen-bar/', 'packages/schemas/']
 const BROWSER = 'mobile/modules/nessie-kelpie/'
 const APP_MANIFEST = 'mobile/package.json'
 const WORKSPACE = 'pnpm-workspace.yaml'
+const LOCK = 'pnpm-lock.yaml'
 
 const ENGINE = new RegExp([
-  '\\b(?:WKWebView|UIWebView)\\b', '\\bimport\\s+WebKit\\b', '<WebKit/', '[\'"]WebKit[\'"]',
+  '\\b(?:WKWebView|UIWebView)\\b', '\\bimport\\s+WebKit\\b', '<WebKit/', '[\'"]WebKit(?:/[^\'"]*)?[\'"]',
   '\\bandroidx?\\.webkit\\b', '\\breact-native-webview\\b',
   '@nessie/admin-host', 'pages/admin/native-admin', '\\bmetro-admin\\b',
 ].join('|'), 'g')
@@ -65,6 +73,11 @@ export const problemsOf = (files, exempt = EXEMPT) => {
       for (const line of patched) problems.push(`${file} patches a web engine: ${line.trim()}`)
       continue
     }
+    if (file === LOCK) {
+      const brought = text.split('\n').some(line => /^ {2}'?react-native-webview@/.test(line))
+      if (brought) problems.push(`${file} installs react-native-webview. Find who brings it with pnpm why -r.`)
+      continue
+    }
     if (!checked(file)) continue
     if (path.posix.basename(file) === 'package.json') problems.push(...manifestProblems(file, text))
     if (exempt.has(file)) continue
@@ -77,13 +90,13 @@ export const problemsOf = (files, exempt = EXEMPT) => {
 }
 
 const trackedFiles = root => {
-  const listed = execFileSync('git', ['ls-files', '-z', '--', ...APPS, WORKSPACE],
+  const listed = execFileSync('git', ['ls-files', '-z', '--', ...APPS, WORKSPACE, LOCK],
     { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }).split('\0').filter(Boolean)
   const files = new Map()
   for (const file of listed) {
     const full = path.join(root, file)
     // A file that is deleted and not staged yet is still listed.
-    if ((file !== WORKSPACE && !checked(file)) || !fs.existsSync(full) || !fs.statSync(full).isFile()) continue
+    if ((![WORKSPACE, LOCK].includes(file) && !checked(file)) || !fs.existsSync(full) || !fs.statSync(full).isFile()) continue
     const bytes = fs.readFileSync(full)
     if (!bytes.includes(0)) files.set(file, bytes.toString('utf8'))
   }

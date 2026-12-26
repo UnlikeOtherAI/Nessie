@@ -1,8 +1,8 @@
 /**
- * The Clients sections an installed iOS build can draw as native screens. The
- * wire names match `ClientsSection` in
- * `mobile/modules/nessie-chat/ios/Clients/ClientsRoute.swift`; the build
- * advertises the ones it has finished in `window.__nessieNativeShell.nativeClients`.
+ * The Clients sections of the iOS and Android apps. The wire names match
+ * `ClientsSection` in `mobile/modules/nessie-chat/ios/Clients/ClientsRoute.swift`.
+ * Older phones that host the page advertise the ones they have in
+ * `window.__nessieNativeShell.nativeClients`.
  */
 export const NATIVE_CLIENTS_SECTIONS = [
   'dashboard', 'inbox', 'outbox', 'contacts', 'addContacts', 'records', 'crmSettings', 'businesses',

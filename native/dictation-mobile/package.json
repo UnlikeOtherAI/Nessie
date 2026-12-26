@@ -31,7 +31,6 @@
       "exclude": [
         "nessie-kelpie",
         "nessie-chat",
-        "nessie-app-icon",
         "nessie-immersive",
         "nessie-voice-call",
         "nessie-notifications",

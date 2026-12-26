@@ -124,8 +124,8 @@ export const registerGlobalAuthHook = (
 
     // The voice-scoped device credential, accepted only where a route opts in.
     //
-    // A phone on a locked screen cannot reach the WebView session, so the
-    // native layer holds this instead. It is recognised by its own prefix
+    // A phone on a locked screen cannot renew its session, so the
+    // call holds this instead. It is recognised by its own prefix
     // rather than by trying the JWT verifier first and falling through: a
     // credential that fails here must produce a voice-specific 401 the native
     // client can act on (re-provision, or stop) rather than a generic one.

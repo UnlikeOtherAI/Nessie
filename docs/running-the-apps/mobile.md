@@ -1,6 +1,6 @@
 # Mobile app — push, TestFlight, Android
 
-> [Running the Native Apps](overview.md). No web engine (`pnpm lint:no-web-engine`), except Kelpie (`mobile/modules/nessie-kelpie`, agent browser only).
+> [Running the Native Apps](overview.md). No web page and no web engine of its own (`pnpm lint:no-web-engine`), except Kelpie (`mobile/modules/nessie-kelpie`, agent browser only). Two libraries still link the system's: `expo-constants` has a user-agent helper nothing calls, and React Native reads Android's `CookieManager` for its sockets and requests. Neither shows a page.
 
 ## Architecture & runtime invariants
 
@@ -9,7 +9,7 @@
 - **Launch:** native icon on `#07152C` → cached Channels menu/theme/tab order (no creds/bodies; iOS `ChannelsHomeCache.swift`) while restoring session; sign-out clears.
 - **Origin (`ADMIN_URL`, `mobile/src/app-variant.ts`):** `dev` → `DEV_ADMIN_ORIGIN` (`mobile/src/lib/variant-identity.ts`, Mac LAN IP, Vite proxies `/api`); `prod` → `https://app.nessie.works` (or family). Overrides: `EXPO_PUBLIC_ADMIN_URL`, `EXPO_PUBLIC_CHAT_API_ORIGIN`.
 - **Tabs:** iPhone 4 + More; Android ≤5 (`NessieTabBar`, More at slot 5); iPad sidebar; unfolded iPhone Duo side rail.
-- **Downloads:** native uses OS; Admin uses [file-export](../navigation/native-shell.md#file-export) (≤64 MiB; Android picker; iOS share sheet/Save to Files).
+- **Downloads:** the system's own save and share sheets.
 - **External links:** Meet, Teams, `EXPO_PUBLIC_JITSI_DOMAIN` (default `meet.jit.si`; match `NESSIE_JITSI_DOMAIN`) → OS; other sites → system/in-app browser.
 - **Auth/consent:** `nessie://auth/callback` / `nessie-family://auth/callback` (cancel restores buttons). Refresh cred in Keychain / Keystore (`mobile/modules/nessie-session`). Team switch replaces session server-side (browser only for new account/re-proof). Consent return triggers re-read (not proof).
 - **One-off login code:** code or `{url,token}` JSON (30-min TTL, single-use, invalidated by Renew; [debug-login.md](../standards/debug-login.md)).
@@ -85,7 +85,7 @@ Swap IDs to accessible records; verify cold (terminated + banner) and warm (othe
 
 - **Ownership:** Crashlytics = native crashes (iOS/Android); Sentry = JS faults only (Sentry native handlers disabled). Release = `appId + version + buildNumber`; env = Expo build mode.
 - **Config:**
-  - `EXPO_PUBLIC_SENTRY_DSN` (bundle-time; EAS plaintext env: `production`→`production`, `preview`→`device`; direct APK uses Actions secret; unset = off; [Expo env vars](https://docs.expo.dev/eas/environment-variables/usage/)). Admin controllers share project.
+  - `EXPO_PUBLIC_SENTRY_DSN` (bundle-time; EAS plaintext env: `production`→`production`, `preview`→`device`; direct APK uses Actions secret; unset = off; [Expo env vars](https://docs.expo.dev/eas/environment-variables/usage/)). Every screen shares one project.
   - `SENTRY_ORG`/`SENTRY_PROJECT` (Metro/plugin); uploads off without `SENTRY_AUTH_TOKEN`. Verify JS maps in Sentry, dSYM/mapping in Crashlytics.
   - iOS plist: `com.unlikeotherai.nessie` in `nessie-509313`; local `mobile/GoogleService-Info.plist` (gitignored); EAS **file** var `NESSIE_IOS_GOOGLE_SERVICES_PLIST` (`production`/`preview`; `mobile/app.config.js`).
   - Keep `with-firebase-cocoapods` (RN Firebase 26 defaults to SPM, incompatible w/ static Expo pods; raises pod targets to iOS 17.0 for Xcode 27).

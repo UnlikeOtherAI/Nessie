@@ -131,8 +131,6 @@ export const STORES = [
   // The speech model. The texts are in the dictation module's own database.
   ['mobile/src/lib/dictation-download-store.ts', 2, 'device'],
   ['mobile/src/lib/local-dictation.ts', 1, 'device'],
-  // A file on its way to the system's own export, in the temporary folder.
-  ['mobile/src/lib/native-file-storage.ts', 1, 'session'],
 ]
 
 const OPENS = {

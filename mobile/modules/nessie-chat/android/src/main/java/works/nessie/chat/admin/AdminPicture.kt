@@ -4,7 +4,6 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.BitmapShader
 import android.graphics.Canvas
-import android.graphics.Color
 import android.graphics.ImageDecoder
 import android.graphics.Matrix
 import android.graphics.Paint
@@ -15,7 +14,6 @@ import android.os.Build
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
-import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import java.io.ByteArrayOutputStream
@@ -24,64 +22,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
-private const val pixelsPerUnit = 3
-private const val drawingImageEdge = 512
 private const val cropSide = 512
 private const val cropCorner = 143f
-private val opaqueColour = Regex("#[0-9a-fA-F]{6}")
-
-/**
- * A small square picture a controller describes and this app paints: flat colours, and images fitted whole
- * into the middle of their box. `AdminDrawing` in admin/src/lib/native-admin-presentation.ts.
- * Null when one of its images can't be read. The screen does without the picture then.
- */
-internal suspend fun paintAdminDrawing(drawing: JSONObject): Bitmap? {
-    val size = drawing.optInt("size")
-    val layers = drawing.rows("layers")
-    if (size !in 1..512 || layers.size > 16) return null
-    val images = mutableMapOf<String, Bitmap>()
-    for (layer in layers) {
-        val source = layer.text("image")
-        if (source.isEmpty() || source in images) continue
-        images[source] = readingImage(source, true, drawingImageEdge)?.asAndroidBitmap() ?: return null
-    }
-    return withContext(Dispatchers.Default) {
-        val picture = Bitmap.createBitmap(size * pixelsPerUnit, size * pixelsPerUnit, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(picture)
-        canvas.scale(pixelsPerUnit.toFloat(), pixelsPerUnit.toFloat())
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
-        for (layer in layers) {
-            val left = layer.optDouble("x", 0.0).toFloat()
-            val top = layer.optDouble("y", 0.0).toFloat()
-            val box = RectF(left, top, left + layer.optDouble("width", 0.0).toFloat(),
-                top + layer.optDouble("height", 0.0).toFloat())
-            val image = images[layer.text("image")]
-            val fill = layer.text("fill")
-            if (image != null) {
-                val scale = minOf(box.width() / image.width, box.height() / image.height)
-                val across = image.width * scale / 2
-                val down = image.height * scale / 2
-                canvas.drawBitmap(image, null, RectF(box.centerX() - across, box.centerY() - down,
-                    box.centerX() + across, box.centerY() + down), paint)
-            } else if (opaqueColour.matches(fill)) {
-                paint.color = Color.parseColor(fill)
-                canvas.drawRect(box, paint)
-            }
-        }
-        picture
-    }
-}
-
-@Composable
-internal fun rememberAdminDrawing(drawing: JSONObject): BitmapPainter? {
-    // A new snapshot is a new object with the same text. Paint again only when the text changes.
-    val source = drawing.toString()
-    val picture by produceState<BitmapPainter?>(null, source) {
-        value = null
-        value = paintAdminDrawing(drawing)?.let { BitmapPainter(it.asImageBitmap()) }
-    }
-    return picture
-}
 
 /** The part of the chosen photo that is kept: 1 to 3 times larger, and 0 to 1 across what is cut off. */
 internal data class AdminCrop(val zoom: Double, val x: Double, val y: Double) {

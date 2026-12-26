@@ -11,7 +11,7 @@ Find each changed component's gate here before verifying. Follow [the testing st
 | Native build & release scope | `node --test scripts/native-build-inputs.test.mjs scripts/ci-scope.test.mjs scripts/ci-scope-integration.test.mjs scripts/release-components.test.mjs` | No DB / no native build | [testing.md](../standards/testing.md#verification-scope) |
 | Native screen-bar ordering | `turbo run test --filter=@nessie/mobile` + mobile `tsc`/ESLint; rendered: `admin/e2e/header-actions/native-server.mjs` | `DATABASE_URL`; `NESSIE_HEADER_SOURCE_ROOT` (local only) | [header-actions-audit.md](../design-system/header-actions-audit.md) |
 | iOS device update identity | `node --test scripts/install-ios-device.test.mjs` | No native compile | [ios-device-updates.md](ios-device-updates.md) |
-| Native attachment downloads | `turbo run test:file-download --filter=@nessie/admin --filter=@nessie/mobile` | `DATABASE_URL` (no DB reads; Android compile if native deps change) | [native-shell.md](../navigation/native-shell.md#file-export) |
+| Attachment downloads on older phones that host the page | `turbo run test:file-download --filter=@nessie/admin` | `DATABASE_URL` (no DB reads) | [native-shell.md](../navigation/native-shell.md#file-export) |
 | Admin release versions & native updates | Focused & headless release checks | Local | [focused-gates/admin-release-notes.md](focused-gates/admin-release-notes.md) |
 | Admin architecture boundaries | Layer & boundary checks | Local | [focused-gates/admin-architecture-boundaries.md](focused-gates/admin-architecture-boundaries.md) |
 | Route size boundaries | `turbo run test:route-size-boundaries` + `pnpm lint:size-boundaries` | Standard | [route-size-boundaries.md](../standards/route-size-boundaries.md) |

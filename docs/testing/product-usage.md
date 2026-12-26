@@ -40,8 +40,7 @@ aggregate reports may remain longer. Return buckets count opens, not users.
 ## The phone apps without a page
 
 `mobile/src/core/services/usage.ts` runs the same `ProductUsage` counter in the
-native app and attaches it, so the hosted Admin controllers count their saves
-with it and **Help improve Nessie** in Your settings switches it. The areas
+native app, and **Help improve Nessie** in Your settings switches it. The areas
 come from the same surface registry, by the address on top of the history.
 
 - The choice is kept in the app's own storage, under the same key. The page
@@ -53,7 +52,6 @@ come from the same surface registry, by the address on top of the history.
   Opening another screen counts as one, so first actions and active seconds
   are lower than on the web and must not be compared with it.
 - Messages, tasks and documents created in SwiftUI or Compose are not counted.
-  Only the hosted Admin controllers report operations.
 - React Native cannot refuse a redirect and sends its own user agent and no
   `Origin`. Check that the collector accepts such a request before a release.
 - `EXPO_PUBLIC_PRODUCT_ANALYTICS_ENDPOINT` overrides the address, as

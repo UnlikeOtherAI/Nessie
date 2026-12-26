@@ -133,7 +133,7 @@ export const registerVoiceRoutes = (app: FastifyInstance, deps: RouteDeps): void
    * is accepted on exactly these, and rejected everywhere else in the API —
    * there is no generic route-scoping machinery to lean on, so widening the
    * scope has to be a visible edit at a route. Enrolment is deliberately not
-   * on this list: provisioning is the WebView's job, on an ordinary session.
+   * on this list: provisioning needs an ordinary session.
    */
   const duringACall = { config: { voiceCredential: true } } as const
 
