@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Calendar says where something did not save",
+  "changes": [
+    "When Calendar can't save something, it now says so beside the button you pressed: publishing, answering a shift, adding a crew, place or vehicle, choosing who may plan, and removing an event.",
+    "If something you dragged can't be saved, a message names it, so you can see what moved back.",
+    "The link back to Calendar is now in your own language."
+  ]
+}
