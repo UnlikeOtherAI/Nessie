@@ -96,8 +96,8 @@ extension ChatConversation {
         ChatDocumentRow(document: document) { written = NamedSheet(id: document.id) }
       }
       Color.clear.frame(height: 1).id("end")
-        .onAppear { atEnd = true }
-        .onDisappear { if !isPresentingSheet { atEnd = false } }
+        .onAppear { end.isShown = true }
+        .onDisappear { if !isPresentingSheet { end.isShown = false } }
     }
   }
   /// The conversation's live browser, over the messages and never over the composer.
@@ -116,7 +116,7 @@ extension ChatConversation {
           .background(
             ChatTranscriptScrollStabilizer(
               isSheetPresented: isPresentingSheet,
-              atEnd: atEnd,
+              end: end,
               itemCount: rows.count + live.runs.count
             )
           )
@@ -138,7 +138,7 @@ extension ChatConversation {
         startJump(target)
       }
       .onChange(of: live.runs.map { $0.text.count + $0.thoughts.count }) { _, _ in
-        if atEnd { scroll.scrollTo("end", anchor: .bottom) }
+        if end.isShown { scroll.scrollTo("end", anchor: .bottom) }
       }
       .task(id: pendingSendID) {
         guard pendingSendID != nil else { return }

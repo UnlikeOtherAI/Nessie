@@ -386,14 +386,14 @@ extension ChatConversation {
     if scrollToUnread { scroll.scrollTo("unread", anchor: .top) } else { scroll.scrollTo("end", anchor: .bottom) }
     if !scrollToUnread {
       try? await Task.sleep(nanoseconds: 200_000_000)
-      if atEnd { scroll.scrollTo("end", anchor: .bottom) }
+      if end.isShown { scroll.scrollTo("end", anchor: .bottom) }
     }
   }
   /// The end follows new messages while the person is there, and always follows their own.
   @MainActor func follow(_ scroll: ScrollViewProxy) async {
     guard positioned, let last = rows.last else { return }
     let mine = last["userId"].text == api.userID
-    guard atEnd || mine else { return }
+    guard end.isShown || mine else { return }
     await Task.yield()
     scroll.scrollTo("end", anchor: .bottom)
   }
