@@ -3,7 +3,7 @@ package works.nessie.chat
 import org.json.JSONArray
 import org.json.JSONObject
 
-private const val LIVE_PROGRESS_API = "/api/v1/live-progress"
+private const val LIVE_PROGRESS_API = "/api/v1/messaging/live-progress"
 
 /** Three pieces of work on a person's phone; Stop takes one off, as the server does. */
 internal class ExampleLiveProgress {

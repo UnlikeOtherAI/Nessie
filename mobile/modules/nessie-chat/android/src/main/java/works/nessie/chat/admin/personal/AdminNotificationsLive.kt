@@ -37,7 +37,7 @@ internal fun AdminNotificationsLiveNow(session: AdminSession, parentVersion: Int
     AdvancedRead(
         session, "live-progress", session.adminText("settings.notifications.live.loadFailed"),
         version = actions.version + parentVersion, every = 10_000,
-        load = { adminPersonalList(session, "/api/v1/live-progress") },
+        load = { adminPersonalList(session, "/api/v1/messaging/live-progress") },
     ) { records ->
         if (records.isEmpty()) {
             AdminPersonalHint(session.adminText("settings.notifications.live.empty"))
@@ -48,7 +48,7 @@ internal fun AdminNotificationsLiveNow(session: AdminSession, parentVersion: Int
                         AdminLiveRow(session, record, actions.busy) {
                             actions.adminSave(
                                 session, record.id, session.adminText("settings.notifications.live.stopFailed"),
-                            ) { session.post("/api/v1/live-progress/${segment(record.id)}/stop") }
+                            ) { session.post("/api/v1/messaging/live-progress/${segment(record.id)}/stop") }
                         }
                     }
                 }

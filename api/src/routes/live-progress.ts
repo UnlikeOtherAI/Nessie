@@ -24,14 +24,14 @@ const ownerOf = (actorContext: AuthorizedActionContext): LiveProgressOwner | nul
 export const registerLiveProgressRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const { prisma, requireActorContext } = deps
 
-  app.get('/api/v1/live-progress', async (request, reply) => {
+  app.get('/api/v1/messaging/live-progress', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const owner = ownerOf(actorContext)
     return createApiResponse(owner ? await listLiveProgress(prisma, owner) : [])
   })
 
-  app.post('/api/v1/live-progress/:id/stop', async (request, reply) => {
+  app.post('/api/v1/messaging/live-progress/:id/stop', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const { id } = routeParams(request.params, 'id')
@@ -46,7 +46,7 @@ export const registerLiveProgressRoutes = (app: FastifyInstance, deps: RouteDeps
 
   // The phone reports from the background, where the app holds no session. The
   // key came in the push and speaks for one progress on one phone, nothing else.
-  app.post('/api/v1/live-progress/devices/report', { config: { public: true } }, async (request, reply) => {
+  app.post('/api/v1/messaging/live-progress/devices/report', { config: { public: true } }, async (request, reply) => {
     const report = parseInput(LiveProgressDeviceReportSchema, request.body, reply)
     if (!report) return reply
     if (!await reportLiveProgressDevice(prisma, report)) {

@@ -57,7 +57,7 @@ final class LiveProgressReports {
 
   /// True once the server answered. A 404 settles a report as well: it no longer follows this one.
   private func send(_ report: [String: Any]) async -> Bool {
-    guard let apiOrigin, let url = URL(string: apiOrigin + "/api/v1/live-progress/devices/report"),
+    guard let apiOrigin, let url = URL(string: apiOrigin + "/api/v1/messaging/live-progress/devices/report"),
       let body = try? JSONSerialization.data(withJSONObject: report) else { return false }
     let application = UIApplication.shared
     var work = UIBackgroundTaskIdentifier.invalid

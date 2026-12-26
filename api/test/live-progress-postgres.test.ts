@@ -53,7 +53,7 @@ const setup = async (t: { after(fn: () => Promise<void>): void }) => {
     return startLiveProgress(prisma, { organizationId, teamId, userId, agentId: fixture.agentId,
       channelId: fixture.channelId, threadId: fixture.threadId, source: { ticketIds: [id] } })
   }
-  const list = async () => ((await app.inject({ url: '/api/v1/live-progress' })).json() as
+  const list = async () => ((await app.inject({ url: '/api/v1/messaging/live-progress' })).json() as
     { data: LiveProgressRecord[] }).data
   return { prisma, fixture, app, actorFor, become: (next: AuthorizedActionContext) => { actor = next },
     registerPhone, follow, list }
@@ -91,7 +91,7 @@ databaseTest('a person sees and stops only their own, in the team they are in', 
     [started.id, 'CTO', 1, null])
   assert.equal(mine.path, `/channels/${fixture.channelId}/threads/${fixture.threadId}`)
 
-  const stop = () => app.inject({ method: 'POST', url: `/api/v1/live-progress/${started.id}/stop` })
+  const stop = () => app.inject({ method: 'POST', url: `/api/v1/messaging/live-progress/${started.id}/stop` })
   for (const stranger of [actorFor(fixture.otherId), actorFor(fixture.userId, randomUUID())]) {
     become(stranger)
     assert.deepEqual(await list(), [])
@@ -101,7 +101,8 @@ databaseTest('a person sees and stops only their own, in the team they are in', 
   assert.equal((await list()).length, 1)
   assert.equal((await stop()).statusCode, 204)
   assert.deepEqual(await list(), [])
-  assert.equal((await app.inject({ method: 'POST', url: '/api/v1/live-progress/nonsense/stop' })).statusCode, 404)
+  const unknown = await app.inject({ method: 'POST', url: '/api/v1/messaging/live-progress/nonsense/stop' })
+  assert.equal(unknown.statusCode, 404)
 })
 
 databaseTest('a phone reports with its key and nothing else', async (t) => {
@@ -109,7 +110,9 @@ databaseTest('a phone reports with its key and nothing else', async (t) => {
   await registerPhone('ab'.repeat(32))
   await follow(1)
   const device = await prisma.liveProgressDevice.findFirstOrThrow({ where: { liveProgress: { userId: fixture.userId } } })
-  const report = (payload: object) => app.inject({ method: 'POST', url: '/api/v1/live-progress/devices/report', payload })
+  const report = (payload: object) => app.inject({
+    method: 'POST', url: '/api/v1/messaging/live-progress/devices/report', payload,
+  })
   assert.equal((await report({ key: randomBytes(32).toString('base64url'), dismissed: true })).statusCode, 404)
   assert.equal((await report({ key: device.reportKey })).statusCode, 400)
   assert.equal((await report({ key: device.reportKey, activityToken: 'CD'.repeat(32) })).statusCode, 204)

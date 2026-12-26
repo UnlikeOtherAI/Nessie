@@ -26,7 +26,7 @@ struct AdminNotificationsLive: View {
       AdvancedRead(
         key: "live-progress", version: version + runner.version,
         failure: adminText("settings.notifications.live.loadFailed"), every: 10,
-        load: { try await session.get("/api/v1/live-progress").items }, content: { list($0) })
+        load: { try await session.get("/api/v1/messaging/live-progress").items }, content: { list($0) })
       AdminPersonalProblem(message: runner.error)
     }
   }
@@ -89,7 +89,7 @@ struct AdminNotificationsLive: View {
 
   private func stop(_ record: ChatValue) {
     runner.run(record.id, failure: adminText("settings.notifications.live.stopFailed")) {
-      try await session.post("/api/v1/live-progress/" + adminSegment(record.id) + "/stop")
+      try await session.post("/api/v1/messaging/live-progress/" + adminSegment(record.id) + "/stop")
     }
   }
 }

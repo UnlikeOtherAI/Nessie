@@ -44,7 +44,8 @@ An end that no push service accepts is retried for an hour. Ended rows are delet
   App ID and provisioning profile. `widget-ios/sources.js` is the one list of its Swift files.
 - Push only, so it also starts while the app is closed. The app registers the push-to-start token with the device
   (`liveActivityStartToken`, iOS 17.2 and later). iOS then issues a token for each activity, which the phone reports to
-  `POST /api/v1/live-progress/devices/report` with the key that came in the push: the app has no session at that time.
+  `POST /api/v1/messaging/live-progress/devices/report` with the key that came in the push: the app has no session at
+  that time.
 - iOS ends any activity after 8 hours. Work that still runs gets a new one.
 - APNs has a budget for urgent updates: a new step, state or ticket count goes out with priority 10, a count moving
   inside a step with 5.

@@ -7,7 +7,7 @@ const LIVE_PROGRESS_REFRESH_MS = 10_000
 /** What agents show on this person's phones now (docs/standards/live-progress.md). */
 export const useLiveProgress = () => useAdmittedQuery<LiveProgressRecord[]>({
   queryKey: liveProgressKeys.list,
-  path: '/api/v1/live-progress',
+  path: '/api/v1/messaging/live-progress',
   refetchInterval: LIVE_PROGRESS_REFRESH_MS,
 })
 
@@ -15,5 +15,5 @@ export const useLiveProgress = () => useAdmittedQuery<LiveProgressRecord[]>({
 export const useStopLiveProgress = () => useApiMutation<void, { id: string }>({
   invalidate: [liveProgressKeys.all],
   waitForInvalidation: true,
-  mutationFn: (api, { id }) => api.post(`/api/v1/live-progress/${encodeURIComponent(id)}/stop`),
+  mutationFn: (api, { id }) => api.post(`/api/v1/messaging/live-progress/${encodeURIComponent(id)}/stop`),
 })

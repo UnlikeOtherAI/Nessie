@@ -48,7 +48,7 @@ class LiveProgressStopReceiver : BroadcastReceiver() {
             val origin = LiveProgressMemory.apiOrigin(context) ?: return
             val body = JSONObject().put("key", key).put("dismissed", true).toString()
             try {
-                val address = URL("$origin/api/v1/live-progress/devices/report")
+                val address = URL("$origin/api/v1/messaging/live-progress/devices/report")
                 val connection = address.openConnection() as HttpURLConnection
                 connection.connectTimeout = TIMEOUT_MS
                 connection.readTimeout = TIMEOUT_MS
