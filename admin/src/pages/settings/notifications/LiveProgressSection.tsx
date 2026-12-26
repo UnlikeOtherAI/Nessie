@@ -84,8 +84,9 @@ export const LiveProgressSection = ({ allowed, onAllow, pushEnabled }: {
   const { t } = useTranslation(['settings', 'projects'])
   const root = useRef<HTMLDivElement>(null)
   const query = useLiveProgress()
+  const records = query.data ?? []
   const stop = useStopLiveProgress()
-  useLiveProgressSiteAgent(root, query.data ?? [], (id) => stop.mutateAsync({ id }))
+  useLiveProgressSiteAgent(root, records, (id) => stop.mutateAsync({ id }))
 
   return (
     <div data-testid="live-progress-settings" ref={root}>
@@ -109,7 +110,7 @@ export const LiveProgressSection = ({ allowed, onAllow, pushEnabled }: {
             loadingLabel={t('notifications.live.loading')}
             query={query}
           >
-            {(records) => (
+            {() => (
               <LiveProgressList
                 onStop={(id) => stop.mutate({ id })}
                 pendingId={stop.isPending ? stop.variables?.id ?? null : null}
