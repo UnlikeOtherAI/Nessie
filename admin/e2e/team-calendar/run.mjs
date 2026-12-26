@@ -634,8 +634,8 @@ try {
   // ── Doorways ────────────────────────────────────────────────────────────
   {
     const doorway = await open({ width: 1280 })
-    // Mail is a Clients page the Clients introduction never covers, like the calendar itself.
-    await goto(doorway.page, '/mail')
+    // Another part of the calendar: a page of the Clients section that its introduction never covers.
+    await goto(doorway.page, '/calendar?tab=setup')
     const calendarsToggle = doorway.page.getByRole('button', { name: sidebar.calendars, exact: true })
     const calendarsMenu = doorway.page.locator('#sidebar-nav-calendars')
     const overview = calendarsMenu.getByRole('link', { name: sidebar.calendarTeam, exact: true })
@@ -656,7 +656,7 @@ try {
     await calendarsToggle.click()
     await overview.click()
     await doorway.page.waitForURL(`${ADMIN_URL}/calendar?tab=team`)
-    await doorway.page.getByRole('heading', { level: 1, name: en.title }).waitFor()
+    await doorway.page.locator('.tcal-grid[data-view="day"]').waitFor()
     assert.equal(await overview.getAttribute('aria-current'), 'page')
     // The reader's own account is listed below it, and opens their own week.
     const ownAccount = calendarsMenu.getByRole('link', { name: `owner@${SUFFIX}`, exact: true })
