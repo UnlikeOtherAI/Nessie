@@ -24,7 +24,7 @@ function git(directory, args, input) {
   return result.stdout.trim()
 }
 
-function fixture({ standalone = false } = {}) {
+function fixture({ standalone = false, index = 'export const result: number = 17\n' } = {}) {
   const root = mkdtempSync(join(artifacts, 'case-'))
   const cacheRoot = join(root, '.artifacts/cache')
   mkdirSync(cacheRoot, { recursive: true })
@@ -52,7 +52,7 @@ function fixture({ standalone = false } = {}) {
       target: 'ES2023', module: 'NodeNext', moduleResolution: 'NodeNext', types: [],
       strict: true, declaration: true, rootDir: 'src', outDir: 'dist',
     }, include: ['src/**/*.ts'] }),
-    'packages/target/src/index.ts': 'export const result: number = 17\n',
+    'packages/target/src/index.ts': index,
   }
   const packagePrefix = standalone ? '' : 'packages/target/'
   if (standalone) {
@@ -130,6 +130,24 @@ test('standalone client prepares from a root archive without a subdirectory', as
   const mod = await import(pathToFileURL(join(setup.installed, 'dist/index.js')).href)
   assert.equal(mod.result, 17)
   assert(!existsSync(join(setup.installed, 'UNRELATED-HOOK')))
+})
+
+test('a standalone package compiles against the dependency version it nests, not the root one', async () => {
+  // @remember-ninja/learning pins Zod 4 while the root installation holds Zod 3.
+  const setup = fixture({ standalone: true,
+    index: "import { origin } from 'picked'\nexport const result: 'nested' = origin\n" })
+  const picked = (folder, origin) => {
+    mkdirSync(folder, { recursive: true })
+    writeFileSync(join(folder, 'package.json'), JSON.stringify({ name: 'picked', version: '1.0.0', type: 'module',
+      exports: { '.': { types: './index.d.ts', default: './index.js' } } }))
+    writeFileSync(join(folder, 'index.d.ts'), `export declare const origin: '${origin}'\n`)
+    writeFileSync(join(folder, 'index.js'), `export const origin = '${origin}'\n`)
+  }
+  picked(join(setup.root, 'node_modules/picked'), 'root')
+  picked(join(setup.installed, 'node_modules/picked'), 'nested')
+  preparePrivateGitPackage(setup)
+  const mod = await import(pathToFileURL(join(setup.installed, 'dist/index.js')).href)
+  assert.equal(mod.result, 'nested')
 })
 
 test('changed lock pin is rejected before compilation', () => {

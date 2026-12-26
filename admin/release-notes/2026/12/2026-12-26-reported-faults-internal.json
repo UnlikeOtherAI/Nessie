@@ -14,7 +14,7 @@
     "The Companies House key is read under the one name production sets.",
     "Removed code nothing reached: billing panels no page mounts, dictation strings, the per-trigger machine access leftovers, the copy spreadsheets refusal and the workflow designer’s screen-size check.",
     "The live site-agent check no longer waits for a retired billing route. The self-host check names the Node version it accepts.",
-    "Preparing the pinned Git packages after a script-disabled install fetches every repository over HTTPS, so a machine without a GitHub key can build Nessie.",
+    "Preparing the pinned Git packages after a script-disabled install fetches every repository over HTTPS, and compiles the learning client against the Zod 4 it nests, not the root’s Zod 3. A machine without a GitHub key or the compiled packages can build Nessie.",
     "Nessie Desktop compiles again: the local inference module had lost three imports and still named two removed fields since the crash-reporting change.",
     "The Mac App Store build of Nessie Desktop is recognised by its current app identifier, so it no longer reports itself to the page as a direct download.",
     "Approving a supplier-bill proposal passes the save its approval by name.",
