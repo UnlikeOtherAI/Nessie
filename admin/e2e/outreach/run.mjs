@@ -196,7 +196,7 @@ try {
       assert.equal(await tab.getByRole('table', { name: 'Recipients', exact: true })
         .getByText('Waiting', { exact: true }).count(), 0, 'settled rows follow the live batch counts')
     }
-    if (flow !== '0' && flow !== 'fields') await walkTemplateAndApproval({ open, shoot, tab, width })
+    if (flow !== '0' && flow !== 'fields') await walkTemplateAndApproval({ open, press: (name) => press(tab, name), shoot, tab, width })
     if (flow !== '0') await walkBatchFields({ open, press: (name) => press(tab, name), shoot, tab, width })
     assert.deepEqual(errors, [], `page errors at ${width}px`)
     await context.close()
