@@ -139,11 +139,15 @@ export const runClientsBatchProposeTool = async (
   if (!parsed.success) throw new Error(invalidInput(parsed.error))
   const args = parsed.data
   await assertBatchSourcesShareable(context)
-  const channel = await chooseChannel(context, args.endpointId)
-  stampClientsRead(context, [channel])
   if (!context.toolCallId) throw new Error(BATCH_NOT_PROPOSED)
   const replayed = await alreadyProposed(context)
-  if (replayed) return { outputPreview: `This batch was already proposed: ${replayed}. Nothing more was done.` }
+  if (replayed) {
+    // Before the channel rules for new batches: a batch already proposed, on any channel, is still this call's answer.
+    stampClientsRead(context, await agentClientChannels(context))
+    return { outputPreview: `This batch was already proposed: ${replayed}. Nothing more was done.` }
+  }
+  const channel = await chooseChannel(context, args.endpointId)
+  stampClientsRead(context, [channel])
   if (args.translate && !await translationOn(context, channel.teamId)) {
     throw new Error(BATCH_TRANSLATION_OFF)
   }
