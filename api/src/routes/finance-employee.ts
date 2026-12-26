@@ -49,9 +49,14 @@ export function registerEmployeeReceiptRoutes(app: FastifyInstance, deps: RouteD
   const me = '/api/v1/finance/me/receipts'
   const queue = '/api/v1/finance/expense-review'
   // A list follows the business it is asked for; one receipt is found by its own id anywhere in the team.
-  const queueScope = async (tenant: { organizationId: string; teamId?: string | null }, entityRef?: string) =>
-    entityRef ? financeBookScope(deps.prisma, tenant, entityRef)
-      : { organizationId: tenant.organizationId, teamId: tenant.teamId! }
+  // Generic so the ids keep the types the caller's tenant gives them.
+  type Tenant = { organizationId: string; teamId?: string | null }
+  const queueScope = async <T extends Tenant>(tenant: T, entityRef?: string) => {
+    const team = { organizationId: tenant.organizationId as T['organizationId'],
+      teamId: tenant.teamId as NonNullable<T['teamId']> }
+    if (!entityRef) return team
+    return { ...team, entityKey: (await financeBookScope(deps.prisma, tenant, entityRef)).entityKey }
+  }
   const grants = [{ resourceType: 'finance_cash', action: 'view' }, { resourceType: 'finance_cash', action: 'edit' }] as const
   const upload = { bodyLimit: 14 * 1024 * 1024 + 1024 }
   app.get(me, (req, res) => own(req, res, async access => {
