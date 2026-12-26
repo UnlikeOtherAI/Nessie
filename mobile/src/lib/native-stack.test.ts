@@ -19,7 +19,8 @@ test('the iPad\'s sections are the tabs in their order, with what waits in each 
   const sections = nativeStackSections(
     TABS, 'projects', { projects: 3, channels: -1 }, copy, { agent: true, project: true, ticket: false, website: true })
   assert.equal(sections.selected, 'projects')
-  assert.equal(nativeStackSections(TABS, 'finance', {}, copy, { agent: true, project: true, ticket: false, website: true }).selected,
+  const offers = { agent: true, project: true, ticket: false, website: true }
+  assert.equal(nativeStackSections(TABS, 'finance', {}, copy, offers).selected,
     null, 'a tab this person does not have')
   assert.deepEqual(sections.items.map(entry => entry.key), TABS.map(tab => tab.key))
   assert.equal(sections.items.find(entry => entry.key === 'projects')?.badge, 3)
