@@ -29,6 +29,8 @@ final class FamilyHomeTests: FamilyWalkCase {
     try open()
     home("Sarah")
     visit("chat", title: "Chat")
+    // The section opens where it was left, and the server's reset took that chat away.
+    if button("Back to chats").waitForExistence(timeout: 2) { button("Back to chats").tap() }
     shown(text("Family chat"))
     visit("lists", title: "Lists")
     shown(button("Shopping"))

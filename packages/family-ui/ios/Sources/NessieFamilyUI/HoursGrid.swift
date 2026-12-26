@@ -143,9 +143,10 @@ public struct FamHours: View {
   private var weights: [CGFloat] { days.map { isWeek && $0.id == wide ? 1.8 : 1 } }
   private var tracks: FamTracks { FamTracks(gutter: FamSize.gutter * unit, weights: weights) }
 
-  private func isTight(_ day: FamHoursDay, lanes: Int = 1) -> Bool {
+  /// Whether a block of this day is narrower than `roomy`, or than so many times it.
+  private func isTight(_ day: FamHoursDay, lanes: Int = 1, times: CGFloat = 1) -> Bool {
     let share = (day.id == wide && isWeek ? 1.8 : 1) / weights.reduce(0, +)
-    return width > 0 && (width - FamSize.gutter * unit) * share / CGFloat(lanes) < roomy * unit
+    return width > 0 && (width - FamSize.gutter * unit) * share / CGFloat(lanes) < roomy * times * unit
   }
 
   /// The hours to draw, and how many entries ended before them.
@@ -213,7 +214,9 @@ public struct FamHours: View {
 
   private func shelf(_ day: FamHoursDay) -> some View {
     VStack(spacing: FamSpace.tight) {
-      ForEach(day.shelf) { entry in FamBlock(entry: entry, shape: .shelf, isTight: isTight(day)) }
+      ForEach(day.shelf) { entry in
+        FamBlock(entry: entry, shape: .shelf, isTight: isTight(day), isNarrow: isTight(day, times: 1.7))
+      }
     }
     .padding(.vertical, isWeek ? 6 : 0)
     .padding(.horizontal, isWeek ? FamSpace.tight : 0)
@@ -292,6 +295,8 @@ private struct FamBlock: View {
   let entry: FamHourEntry
   let shape: Shape
   let isTight: Bool
+  /// On the shelf: too narrow for the time beside the title, which has it below then.
+  var isNarrow = false
 
   private var title: some View {
     let quiet = shape == .shelf && entry.isDone
@@ -322,14 +327,18 @@ private struct FamBlock: View {
       }
       .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     case .shelf:
-      HStack(spacing: 7) {
+      let beside = isNarrow
+        ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: 7))
+      HStack(spacing: isTight ? FamSpace.tight : 7) {
         if entry.isJob {
           Circle().fill(entry.isDone ? entry.colour.ink(palette) : .clear)
             .overlay { Circle().strokeBorder(entry.colour.ink(palette), lineWidth: 1.5) }
-            .frame(width: 13, height: 13)
+            .frame(width: isTight ? 10 : 13, height: isTight ? 10 : 13)
         }
-        title.frame(maxWidth: .infinity, alignment: .leading)
-        time
+        beside {
+          title.frame(maxWidth: .infinity, alignment: .leading)
+          time
+        }
       }
       .padding(.vertical, FamSpace.tight)
       .frame(minHeight: 30 * unit)
@@ -341,7 +350,8 @@ private struct FamBlock: View {
     let corner = RoundedRectangle(cornerRadius: FamRadius.block, style: .continuous)
     let hasRing = shape == .shelf && entry.isJob
     return words
-      .padding(.leading, hasRing ? 9 : 11).padding(.trailing, 6)
+      // A narrow block keeps its width for the words, so that none is broken in the middle.
+      .padding(.leading, (hasRing ? 9 : 11) - (isTight ? 3 : 0)).padding(.trailing, isTight ? 3 : 6)
       .background(ink.opacity(palette.tint))
       .overlay(alignment: .leading) { if !hasRing { Rectangle().fill(ink).frame(width: 3.5) } }
       .background(palette.page)

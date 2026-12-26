@@ -101,6 +101,9 @@ private val ROOMY = 104.dp
 /** The same where a time says "10:00 AM". */
 private val ROOMY_LONG = 132.dp
 
+/** On the shelf a block narrower than this many times that has its time below its title. */
+private const val BESIDE = 1.7f
+
 /**
  * A day, or seven beside each other, against the clock. Above the hours stands what has none: whole
  * days and jobs. Overlapping entries stand side by side. In a week the day in hand, `wide`, is drawn
@@ -140,7 +143,7 @@ fun FamHours(
                     shelfLabel, FamType.Small, Modifier.padding(top = 7.dp, end = FamSpace.tight),
                     colour = palette.inkMuted, maxLines = 2, isHeading = true,
                 )
-            }) { Shelf(it, isWeek, isTight = across(it) < roomy) }
+            }) { Shelf(it, isWeek, isTight = across(it) < roomy, isNarrow = across(it) < roomy * BESIDE) }
             if (isWeek) FamLine() else Box(Modifier.height(10.dp))
         }
         if (earlier > 0) {
@@ -196,10 +199,10 @@ private fun Heading(day: FamHoursDay) {
 }
 
 @Composable
-private fun Shelf(day: FamHoursDay, isWeek: Boolean, isTight: Boolean) {
+private fun Shelf(day: FamHoursDay, isWeek: Boolean, isTight: Boolean, isNarrow: Boolean) {
     val room = if (isWeek) Modifier.padding(FamSpace.tight, 6.dp) else Modifier
     Column(room.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(FamSpace.tight)) {
-        for (entry in day.shelf) Block(entry, BlockShape.Shelf, isTight, Modifier.fillMaxWidth())
+        for (entry in day.shelf) Block(entry, BlockShape.Shelf, isTight, Modifier.fillMaxWidth(), isNarrow)
     }
 }
 
@@ -287,7 +290,9 @@ private fun NowLine(modifier: Modifier) {
 private enum class BlockShape { Full, Line, Shelf }
 
 @Composable
-private fun Block(entry: FamHourEntry, shape: BlockShape, isTight: Boolean, modifier: Modifier) {
+private fun Block(
+    entry: FamHourEntry, shape: BlockShape, isTight: Boolean, modifier: Modifier, isNarrow: Boolean = false,
+) {
     val palette = LocalFamPalette.current
     val ink = entry.colour.ink(palette)
     val corner = RoundedCornerShape(FamRadius.block)
@@ -300,6 +305,8 @@ private fun Block(entry: FamHourEntry, shape: BlockShape, isTight: Boolean, modi
     val stripe = if (hasRing) Modifier else Modifier.drawBehind {
         drawRect(ink, size = size.copy(width = 3.5.dp.toPx()))
     }
+    // A narrow block keeps its width for the words, so that none is broken in the middle.
+    val saved = if (isTight) 3.dp else 0.dp
     val box = Modifier
         .alpha(if (entry.isOver) 0.62f else 1f)
         .clip(corner)
@@ -307,23 +314,25 @@ private fun Block(entry: FamHourEntry, shape: BlockShape, isTight: Boolean, modi
         .background(ink.copy(alpha = palette.tint))
         .then(stripe)
         .border(if (entry.isMarked) 2.dp else 1.dp, edge, corner)
-        .padding(start = if (hasRing) 9.dp else 11.dp, end = 6.dp)
+        .padding(start = (if (hasRing) 9.dp else 11.dp) - saved, end = 6.dp - saved)
     val tagged = modifier.testTag("fam.block")
     val label = entry.label
     if (entry.onClick != null) {
         val spoken = Modifier.semantics { contentDescription = label }
         Box(tagged.clip(corner).clickable(role = Role.Button, onClick = entry.onClick).then(spoken).then(box)) {
-            Words(entry, shape, isTight, Modifier.clearAndSetSemantics {})
+            Words(entry, shape, isTight, isNarrow, Modifier.clearAndSetSemantics {})
         }
     } else {
         Box(tagged.clearAndSetSemantics { contentDescription = label }.then(box)) {
-            Words(entry, shape, isTight, Modifier)
+            Words(entry, shape, isTight, isNarrow, Modifier)
         }
     }
 }
 
 @Composable
-private fun Words(entry: FamHourEntry, shape: BlockShape, isTight: Boolean, modifier: Modifier) {
+private fun Words(
+    entry: FamHourEntry, shape: BlockShape, isTight: Boolean, isNarrow: Boolean, modifier: Modifier,
+) {
     val palette = LocalFamPalette.current
     val isQuiet = shape == BlockShape.Shelf && entry.isDone
     val ink = if (isQuiet) palette.inkMuted else palette.ink
@@ -350,17 +359,22 @@ private fun Words(entry: FamHourEntry, shape: BlockShape, isTight: Boolean, modi
         }
         BlockShape.Shelf -> Row(
             modifier.heightIn(min = 30.dp * unit).padding(vertical = FamSpace.tight),
-            horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(if (isTight) FamSpace.tight else 7.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             if (entry.isJob) {
                 val ring = entry.colour.ink(palette)
                 Box(
-                    Modifier.size(13.dp).background(if (entry.isDone) ring else Color.Transparent, CircleShape)
+                    Modifier.size(if (isTight) 10.dp else 13.dp)
+                        .background(if (entry.isDone) ring else Color.Transparent, CircleShape)
                         .border(1.5.dp, ring, CircleShape),
                 )
             }
-            FamText(entry.title, type, Modifier.weight(1f), colour = ink, weight = strong, isStruck = isQuiet)
-            time()
+            Column(Modifier.weight(1f)) {
+                FamText(entry.title, type, colour = ink, weight = strong, isStruck = isQuiet)
+                if (isNarrow) time()
+            }
+            if (!isNarrow) time()
         }
     }
 }

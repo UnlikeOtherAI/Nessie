@@ -210,7 +210,9 @@ export const FamHours = ({ days, earlierLabel, hourLabel, label, nowMinutes, she
             <div className="fam-shelf" key={day.key}>
               {day.shelf.map((entry) => (
                 <Block entry={entry} job={entry.job} key={entry.key}>
-                  <b>{entry.title}</b>{entry.time ? <span>{entry.time}</span> : null}
+                  <span className="fam-block-words">
+                    <b>{entry.title}</b>{entry.time ? <small>{entry.time}</small> : null}
+                  </span>
                 </Block>
               ))}
             </div>
@@ -245,7 +247,7 @@ export const FamHours = ({ days, earlierLabel, hourLabel, label, nowMinutes, she
               top: top(start),
               width: `${100 / lanes}%`,
             }}>
-              <b>{span.title}</b><span>{span.time}</span>
+              <b>{span.title}</b><small>{span.time}</small>
             </Block>
           ))}
           {day.today && nowMinutes !== undefined && nowMinutes >= shown.from * 60 && nowMinutes <= shown.to * 60

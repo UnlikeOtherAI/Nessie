@@ -64,10 +64,10 @@ button.fam-block { cursor: pointer; }
 button.fam-block:hover { filter: brightness(0.97); }
 .fam-block::before { position: absolute; inset: 0 auto 0 0; width: 3.5px; background: var(--fam-person); content: ''; }
 .fam-block b { display: block; max-width: 100%; font: inherit; hyphens: auto; overflow-wrap: break-word; }
-.fam-block span { display: block; color: var(--fam-ink-muted); font: var(--fam-text-small); font-variant-numeric: tabular-nums; }
+.fam-block small { display: block; color: var(--fam-ink-muted); font: var(--fam-text-small); font-variant-numeric: tabular-nums; }
 .fam-block[data-short] { flex-direction: row; align-items: center; gap: 7px; padding-block: 0; }
 .fam-block[data-short] b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.fam-block[data-short] span { flex: none; }
+.fam-block[data-short] small { flex: none; }
 .fam-block[data-clash] { box-shadow: 0 0 0 1px var(--fam-page), inset 0 0 0 1px color-mix(in srgb, var(--fam-alert) 60%, transparent); }
 .fam-block[data-over] { opacity: 0.62; }
 .fam-block[data-marked] { outline: 2px solid var(--fam-good); }
@@ -75,10 +75,20 @@ button.fam-block:hover { filter: brightness(0.97); }
 .fam-block { container-type: inline-size; }
 @container (max-width: 104px) {
   .fam-block b { font: var(--fam-text-small); font-weight: 600; }
-  .fam-block span { display: none; }
+  .fam-block small { display: none; }
 }
 .fam-shelf .fam-block { position: relative; width: 100%; min-height: 30px; flex-direction: row; align-items: center; gap: 7px; padding: 4px 9px; }
 .fam-shelf .fam-block[data-job]::before { position: static; width: 13px; height: 13px; box-sizing: border-box; flex: none; border: 1.5px solid var(--fam-person); border-radius: var(--fam-radius-full); background: none; }
 .fam-shelf .fam-block[data-job][data-done]::before { background: var(--fam-person); }
+.fam-block-words { display: flex; min-width: 0; flex: 1 1 auto; align-items: center; gap: 7px; }
 .fam-shelf .fam-block b { min-width: 0; flex: 1 1 auto; }
+.fam-shelf .fam-block small { flex: none; }
+/* A time goes below its title where there is no room beside it, and a narrow block keeps its width for the words. */
+@container (max-width: 176px) {
+  .fam-block-words { flex-direction: column; align-items: flex-start; gap: 0; }
+}
+@container (max-width: 104px) {
+  .fam-block-words { margin-inline-end: -5px; }
+  .fam-shelf .fam-block[data-job]::before { width: 10px; height: 10px; margin-inline: -4px -3px; }
+}
 .fam-shelf .fam-block[data-done] b { color: var(--fam-ink-muted); text-decoration: line-through; }
