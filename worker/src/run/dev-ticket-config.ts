@@ -83,7 +83,9 @@ export async function followThreadConfig(
     checkedAt: new Date().toISOString(),
     reason: 'Session changed provider or model in T3 Code.',
   }
-  const nextConfigured = { instanceId: thread.providerInstanceId, model: thread.model, options: [] as SelectionOption[] }
+  const nextConfigured = {
+    instanceId: thread.providerInstanceId, model: thread.model, options: [] as SelectionOption[],
+  }
   const updated = await db.$transaction(async tx => {
     const count = await tx.$executeRaw`
       UPDATE dev_ticket_writers

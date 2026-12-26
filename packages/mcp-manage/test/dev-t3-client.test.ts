@@ -289,7 +289,8 @@ test('t3_thread_configure sends options as an object, normalizes responses, and 
 test('findBranch locates a unique live thread on the issued branch and fails closed on ambiguity', async () => {
   const at = '2026-12-26T12:00:00.000Z'
   type Entry = { id: string; branch: string; archived?: boolean; settled?: boolean; readOnly?: true; missing?: boolean }
-  const find = (entries: Entry[], nextCursor: number | null = null, exclude?: string) => new DevT3Client(async (tool, args) => {
+  const find = (entries: Entry[], nextCursor: number | null = null, exclude?: string) =>
+    new DevT3Client(async (tool, args) => {
     if (tool === 't3_thread_list') {
       assert.equal(args.settled, false)
       return { isError: false, content: [], structuredContent: {

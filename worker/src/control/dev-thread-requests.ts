@@ -136,7 +136,8 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
   if (writer && credentialDigest !== link.credentialDigest) return
   const drain = async () => {
     if (!writer || !coordinated || !coordination) return
-    await deliverTicketCoordination({ prisma: db, writer, link: link!, session: coordinated, client, routes, ...coordination })
+    await deliverTicketCoordination({ prisma: db, writer, link: link!, session: coordinated,
+      client, routes, ...coordination })
     await notifyTicketDecisions({ prisma: db, humanAuthority: coordination.humanAuthority,
       realtimeTransport: coordination.realtimeTransport }, writer, link!, coordinated, routes)
   }
