@@ -42,12 +42,14 @@ function createMockHost(spec: {
     if (tool === 't3_project_list') return ok({ projects: [{ id: spec.projectId, title: 'App' }], nextCursor: null })
     if (tool === 't3_project_read') {
       if (args.projectId !== spec.projectId) return err('invalid_request', 'The project was not found.')
-      return ok({ id: spec.projectId, repositoryIdentity: { locator: { source: 'git-remote', remoteUrl: spec.remoteUrl } } })
+      return ok({ id: spec.projectId,
+        repositoryIdentity: { locator: { source: 'git-remote', remoteUrl: spec.remoteUrl } } })
     }
     if (tool === 'orchestrator_capabilities') {
       return ok({ providers: spec.providers.map(p => ({
         providerInstanceId: p.instanceId, driverKind: p.driver, canRunChildTask: true, constraints: [],
-        models: p.models.map(m => ({ id: m.id, ...(m.efforts ? { options: [{ id: 'effort', values: m.efforts }] } : {}) })),
+        models: p.models.map(m => ({ id: m.id,
+          ...(m.efforts ? { options: [{ id: 'effort', values: m.efforts }] } : {}) })),
       })) })
     }
     if (tool === 't3_thread_list') {
@@ -57,8 +59,12 @@ function createMockHost(spec: {
     }
     if (tool === 't3_thread_launch') {
       const ws = args.workspaceStrategy as { type: string; baseRef?: string; branch: string; startFromOrigin?: boolean }
-      if (ws.baseRef?.startsWith('origin/nessie/') && spec.rejectOriginBranch?.()) return err('invalid_request', 'Missing branch')
-      const sel = args.modelSelection as { instanceId: string; model: string; options?: { id: string; value: string | boolean }[] }
+      if (ws.baseRef?.startsWith('origin/nessie/') && spec.rejectOriginBranch?.()) {
+        return err('invalid_request', 'Missing branch')
+      }
+      const sel = args.modelSelection as {
+        instanceId: string; model: string; options?: { id: string; value: string | boolean }[]
+      }
       const threadId = 'thread-' + (++seq)
       const runId = 'run-' + seq
       const created: MockThread = {
@@ -87,20 +93,25 @@ function createMockHost(spec: {
         thread: { threadId: t.threadId, projectId: t.projectId, title: 'Ticket', status: t.status,
           archived: t.archived, settled: t.settled, pendingRequestCount: 0, ...(t.readOnly ? { readOnly: true } : {}),
           branch: t.branch, worktreePath: t.worktreePath, latestRunId: t.latestRunId, activeRunId: t.activeRunId,
-          providerInstanceId: t.providerInstanceId, model: t.model, updatedAt: at, link: `t3-thread://v2/env/${t.threadId}` },
-        recentRuns: runIds.map(runId => ({ runId, startedAt: at, status: t.activeRunId === runId ? 'running' : 'completed',
+          providerInstanceId: t.providerInstanceId, model: t.model, updatedAt: at,
+          link: `t3-thread://v2/env/${t.threadId}` },
+        recentRuns: runIds.map(runId => ({ runId, startedAt: at,
+          status: t.activeRunId === runId ? 'running' : 'completed',
           providerInstanceId: t.providerInstanceId, model: t.model })),
         items, nextPosition: t.items.length ? t.items.length - 1 : null, hasMore: false,
       })
     }
     if (tool === 't3_thread_configure') {
-      const sel = args.modelSelection as { instanceId: string; model: string; options?: Record<string, string | boolean> } | undefined
+      const sel = args.modelSelection as {
+        instanceId: string; model: string; options?: Record<string, string | boolean>
+      } | undefined
       if (sel) {
         t.providerInstanceId = sel.instanceId
         t.model = sel.model
         t.options = sel.options ? Object.entries(sel.options).map(([id, value]) => ({ id, value })) : []
       }
-      return ok({ threadId: t.threadId, modelSelection: { instanceId: t.providerInstanceId, model: t.model, options: t.options } })
+      return ok({ threadId: t.threadId,
+        modelSelection: { instanceId: t.providerInstanceId, model: t.model, options: t.options } })
     }
     if (tool === 't3_thread_send') {
       const runId = 'sent-' + (++seq)
@@ -124,7 +135,9 @@ function createMockHost(spec: {
   return { client, threads, calls, setOffline: (value: boolean) => { offline = value } }
 }
 
-async function createGrantedEnv(prisma: PrismaClient, seed: Seed, remoteEnvironmentId: string, platform: 'macos' | 'linux') {
+async function createGrantedEnv(
+  prisma: PrismaClient, seed: Seed, remoteEnvironmentId: string, platform: 'macos' | 'linux',
+) {
   const platformFacts = platform === 'macos'
     ? { platform: { architecture: 'arm64', os: 'macos', osMajorVersion: 15 },
       sandboxBackend: 'virtualization_framework', supervisor: 'desktop' }
@@ -155,7 +168,10 @@ async function createGrantedEnv(prisma: PrismaClient, seed: Seed, remoteEnvironm
   return { env, machine, instance }
 }
 
-/** Verifies provider switching (`dev_thread_configure` + self-switch) and cross-machine moves (`dev_thread_move` + `t3_thread_handoff`). */
+/**
+ * Verifies provider switching (`dev_thread_configure` + self-switch) and
+ * cross-machine moves (`dev_thread_move` + `t3_thread_handoff`).
+ */
 export async function checkTicketMigration(seed: Seed, baseCtx: Ctx) {
   const { prisma } = baseCtx
   const encryption = 'dev-fixture'
@@ -190,7 +206,8 @@ export async function checkTicketMigration(seed: Seed, baseCtx: Ctx) {
     projectId: 'proj-a', remoteUrl: 'git@github.com:acme/app.git',
     providers: [
       { instanceId: 'codex', driver: 'codex', models: [{ id: 'gpt-5', efforts: ['medium', 'high'] }] },
-      { instanceId: 'claudeAgent', driver: 'claudeAgent', models: [{ id: 'claude-sonnet-4-6', efforts: ['high'] }, { id: 'fable' }] },
+      { instanceId: 'claudeAgent', driver: 'claudeAgent',
+        models: [{ id: 'claude-sonnet-4-6', efforts: ['high'] }, { id: 'fable' }] },
       { instanceId: 'antigravity', driver: 'antigravity', models: [{ id: 'gemini-4-neon' }] },
     ],
   })
@@ -283,8 +300,10 @@ export async function checkTicketMigration(seed: Seed, baseCtx: Ctx) {
   assert.equal((await readWriter(prisma, sessionId))?.intent.provider, 'codex')
   // Fable is never auto-adopted; isolated route refuses unallowlisted provider.
   threadA.model = 'fable'
-  await assert.rejects(runDevThread('dev_thread_send', { sessionId, requestKey: randomUUID(), message: 'Blocked fable' },
-    ctx, connect, routes), /workspace is not confirmed/)
+  await assert.rejects(
+    runDevThread('dev_thread_send', { sessionId, requestKey: randomUUID(), message: 'Blocked fable' },
+      ctx, connect, routes),
+    /workspace is not confirmed/)
   threadA.model = 'gpt-5'
   const isolatedRoute = { ...routeOf(envA, 'dedicated_branch_only', ['codex']), t3ProjectId: 'proj-a' }
   const savedIntent = (await readWriter(prisma, sessionId))!.intent
@@ -292,8 +311,10 @@ export async function checkTicketMigration(seed: Seed, baseCtx: Ctx) {
     data: { intent: { ...savedIntent, policy: digest(isolatedRoute) } as unknown as object } })
   threadA.providerInstanceId = 'claudeAgent'
   threadA.model = 'claude-sonnet-4-6'
-  await assert.rejects(runDevThread('dev_thread_send', { sessionId, requestKey: randomUUID(), message: 'Blocked escape' },
-    ctx, connect, async () => [isolatedRoute]), /workspace is not confirmed/)
+  await assert.rejects(
+    runDevThread('dev_thread_send', { sessionId, requestKey: randomUUID(), message: 'Blocked escape' },
+      ctx, connect, async () => [isolatedRoute]),
+    /workspace is not confirmed/)
   await assert.rejects(runDevThread('dev_thread_move', {
     sessionId, requestKey: randomUUID(), environmentId: envB.env.id, t3ProjectId: 'proj-b',
     modelSelection: { choiceId: choiceId(envB.env.id, 'claudeAgent'), model: 'claude-sonnet-4-6', effort: 'high' },
@@ -316,14 +337,18 @@ export async function checkTicketMigration(seed: Seed, baseCtx: Ctx) {
   // Busy source refused.
   threadA.status = 'running'
   threadA.activeRunId = threadA.latestRunId
-  await assert.rejects(runDevThread('dev_thread_move', moveReq, ctx, connect, routes), /Wait for the current T3 turn on the source Computer/)
+  await assert.rejects(
+    runDevThread('dev_thread_move', moveReq, ctx, connect, routes),
+    /Wait for the current T3 turn on the source Computer/)
   threadA.status = 'completed'
   threadA.activeRunId = null
   // Unpushed branch refused without archiving source.
   await assert.rejects(runDevThread('dev_thread_move', moveReq, ctx, connect, routes), /commit and push/)
   assert.equal(threadA.archived, false)
   // Placement / platform / private-source guards.
-  await prisma.devTicketPlacement.create({ data: { taskId: task.id, pinnedMachineId: envA.machine.id, setByUserId: seed.editorId } })
+  await prisma.devTicketPlacement.create({
+    data: { taskId: task.id, pinnedMachineId: envA.machine.id, setByUserId: seed.editorId },
+  })
   await assert.rejects(runDevThread('dev_thread_move', moveReq, ctx, connect, routes), /pinned_elsewhere/)
   await prisma.devTicketPlacement.delete({ where: { taskId: task.id } })
   await assert.rejects(runDevThread('dev_thread_move', { ...moveReq, platform: 'macos' }, ctx, connect, routes),
@@ -347,7 +372,8 @@ export async function checkTicketMigration(seed: Seed, baseCtx: Ctx) {
   assert.equal(linkOnB.model, 'claude-sonnet-4-6')
   const launchCall = hostB.calls.find(c => c.tool === 't3_thread_launch')!
   assert.deepEqual(launchCall.args.workspaceStrategy, {
-    type: 'worktree', baseRef: 'origin/' + writerBeforeMove.branch, branch: writerBeforeMove.branch, startFromOrigin: true,
+    type: 'worktree', baseRef: 'origin/' + writerBeforeMove.branch,
+    branch: writerBeforeMove.branch, startFromOrigin: true,
   })
   assert.ok(String(launchCall.args.message).includes(expectedMarker))
   assert.deepEqual(await runDevThread('dev_thread_move', moveReq, ctx, connect, routes), moved)
@@ -373,8 +399,10 @@ export async function checkTicketMigration(seed: Seed, baseCtx: Ctx) {
   hostA.threads.set(handedA.threadId, handedA)
   hostA.threads.set(duplicateA.threadId, duplicateA)
   // Ambiguous (>1 live thread on branch) must fail closed and refuse rebind!
-  await assert.rejects(runDevThread('dev_thread_send', { sessionId, requestKey: randomUUID(), message: 'Blocked ambiguous' },
-    ctx, connect, routes), /retired/)
+  await assert.rejects(
+    runDevThread('dev_thread_send', { sessionId, requestKey: randomUUID(), message: 'Blocked ambiguous' },
+      ctx, connect, routes),
+    /retired/)
   // Clear withdrawnAt caused by retired check above and remove duplicate so unique handoff succeeds.
   await prisma.devTicketWriter.update({ where: { id: sessionId }, data: { withdrawnAt: null } })
   hostA.threads.delete(duplicateA.threadId)
@@ -406,7 +434,7 @@ export async function checkTicketMigration(seed: Seed, baseCtx: Ctx) {
   assert.equal((await prisma.devThreadLink.findUniqueOrThrow({ where: { id: sessionId } })).environmentId, envB.env.id)
   assert.equal((await readWriter(prisma, sessionId))?.sessionId, 'handed-to-b-2')
 
-  // dev_thread_move adopt mode: session already handed off to A on codex; move adopts + reconfigures to claudeAgent without launching!
+  // dev_thread_move adopt mode: adopts already handed-off thread on A and switches codex -> claudeAgent.
   hostA.setOffline(false)
   handedA.archived = true
   const preHandedA: MockThread = {
