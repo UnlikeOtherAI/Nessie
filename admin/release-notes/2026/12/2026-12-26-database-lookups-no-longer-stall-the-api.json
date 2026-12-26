@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Nessie answers quickly again under load",
+  "changes": [
+    "Preparing a database call for a large record type took almost 2 ms of processor time, every time. The work is now done once per record type, so pages, live updates and connected computers no longer wait on a busy server."
+  ]
+}
