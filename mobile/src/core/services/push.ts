@@ -4,13 +4,14 @@ import { fieldsOf, readData, ReadRefusedError, textOf } from '../navigation/read
 import { SessionEndedError } from '../session/request'
 import { hexOf, type SecretKeep } from '../sign-in/secrets'
 
-export type PushRegistration = Pick<RegisterDeviceRequest, 'platform' | 'token' | 'appVersion' | 'apnsEnvironment'>
+export type PushRegistration =
+  Pick<RegisterDeviceRequest, 'platform' | 'token' | 'appVersion' | 'apnsEnvironment' | 'liveProgress'>
 
 /** The system's side of notifications. */
 export type PushSource = {
   /** Asks for permission when the person can still be asked, then reads the token. Null: no notifications here. */
   read(): Promise<PushRegistration | null>
-  /** The system replaced the token. */
+  /** The system replaced the token, or what live progress reaches this phone through. */
   onChange(listener: (registration: PushRegistration) => void): () => void
   /** Gives the token up, so nothing sent to it arrives any more. The next `read` asks for one again. */
   giveUp(): Promise<void>
@@ -40,7 +41,8 @@ export const PUSH_REMOVAL_MS = 3000
 export class PushDevice {
   /** The token the server was last told of, whether or not its answer arrived. */
   private told: string | null = null
-  private registered = false
+  /** What the server last took from this phone, null until it answered. */
+  private held: string | null = null
   /** The token that belongs to somebody else for as long as this account is open. */
   private refused: string | null = null
   private run = 0
@@ -54,7 +56,7 @@ export class PushDevice {
   private start(context: CoreServiceContext): () => void {
     const { report, source } = this.parts
     const run = ++this.run
-    this.registered = false
+    this.held = null
     this.refused = null
     const register = (registration: PushRegistration): void => {
       this.queue = this.queue.then(() => run === this.run ? this.register(context, registration) : undefined)
@@ -69,7 +71,7 @@ export class PushDevice {
       source.onChange(registration => { if (run === this.run) register(registration) }),
       // Notifications may have been allowed in the system's settings meanwhile, or the server was away.
       context.onForeground(foreground => {
-        if (foreground && run === this.run && !this.registered && this.refused === null) read()
+        if (foreground && run === this.run && this.held === null && this.refused === null) read()
       }),
     ]
     return () => {
@@ -95,12 +97,13 @@ export class PushDevice {
     }).catch(this.failed)
     await Promise.race([removal, wait(PUSH_REMOVAL_MS)])
     this.told = null
-    this.registered = false
+    this.held = null
     if (!removed) await Promise.race([source.giveUp().catch(report), wait(PUSH_REMOVAL_MS)])
   }
 
   private async register(context: CoreServiceContext, registration: PushRegistration): Promise<void> {
-    if (registration.token === (this.registered ? this.told : this.refused)) return
+    const offered = JSON.stringify(registration)
+    if (this.held === null ? registration.token === this.refused : offered === this.held) return
     const { random, secrets, source } = this.parts
     let deviceRecoveryKey = await secrets.pushKey('push-recovery-key')
     if (deviceRecoveryKey === null) {
@@ -117,7 +120,7 @@ export class PushDevice {
       }))
       const issued = textOf(device.ownershipProof)
       if (issued) await secrets.keepPushKey('push-ownership-proof', issued)
-      this.registered = true
+      this.held = offered
     } catch (error) {
       if (!(error instanceof ReadRefusedError) || error.code !== 'DEVICE_OWNERSHIP_PROOF_REQUIRED') throw error
       // The version before this one registered the token and took its keys along. The person it belongs to

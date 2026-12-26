@@ -1,0 +1,44 @@
+import ActivityKit
+import SwiftUI
+import WidgetKit
+
+@main
+struct NessieLiveProgressWidgets: WidgetBundle {
+  var body: some Widget { LiveProgressWidget() }
+}
+
+/// A piece of an agent's work on the Lock Screen and in the Dynamic Island (docs/standards/live-progress.md). iOS
+/// draws it from the last state the server sent, whether or not the app runs.
+struct LiveProgressWidget: Widget {
+  var body: some WidgetConfiguration {
+    ActivityConfiguration(for: NessieLiveProgressAttributes.self) { context in
+      LiveProgressCard(progress: LiveProgress(context.attributes, context.state))
+    } dynamicIsland: { context in
+      island(LiveProgress(context.attributes, context.state))
+    }
+  }
+
+  private func island(_ progress: LiveProgress) -> DynamicIsland {
+    DynamicIsland {
+      DynamicIslandExpandedRegion(.leading) { OnIsland { LiveProgressAgent(progress: progress) } }
+      DynamicIslandExpandedRegion(.trailing) { OnIsland { LiveProgressCount(progress: progress) } }
+      DynamicIslandExpandedRegion(.bottom) { OnIsland { LiveProgressWork(progress: progress) } }
+    } compactLeading: {
+      OnIsland { LiveProgressMark(progress: progress) }
+    } compactTrailing: {
+      OnIsland {
+        if progress.count == nil { LiveProgressRing(progress: progress) } else { LiveProgressCount(progress: progress) }
+      }
+    } minimal: {
+      OnIsland { LiveProgressRing(progress: progress) }
+    }
+    .widgetURL(progress.address)
+  }
+}
+
+/// The Dynamic Island is black in either appearance.
+private struct OnIsland<Content: View>: View {
+  @ViewBuilder let content: Content
+
+  var body: some View { content.environment(\.nessiePalette, NessieTheme.dark.content) }
+}

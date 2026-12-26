@@ -47,8 +47,12 @@ const rowSelect = {
 
 type Row = Prisma.LiveProgressGetPayload<{ select: typeof rowSelect }>
 
-const NOTHING_READ: LiveProgressContent = { state: 'stopped', parts: 'steps', title: null, detail: null,
+/** What is no longer followed. Work that was called off itself keeps its words, so the person sees which one it was. */
+const NOTHING_LEFT: LiveProgressContent = { state: 'stopped', parts: 'steps', title: null, detail: null,
   detailKey: null, done: 0, total: 0, fraction: 0, stepDone: null, stepTotal: null, stepUnit: null }
+
+const isNothingLeft = (content: LiveProgressContent): boolean =>
+  content.state === 'stopped' && content.title === null && content.total === 0
 
 const isOver = (content: LiveProgressContent): boolean => content.state !== 'working' && content.state !== 'waiting'
 
@@ -82,12 +86,11 @@ const readContent = async (
   deps: LiveProgressSweepDeps, row: Row, stored: LiveProgressContent | null,
   reader: PushRecipientContext | undefined, now: Date,
 ): Promise<LiveProgressContent> => {
-  const stopped = { ...stored ?? NOTHING_READ, state: 'stopped' as const }
-  if (row.endedAt) return stored && isOver(stored) ? stored : stopped
+  if (row.endedAt) return stored && isOver(stored) ? stored : NOTHING_LEFT
   if (!reader || row.agent.deletedAt || liveProgressSwitchedOff(row.user.preferences)
     || now.getTime() - row.changedAt.getTime() >= UNCHANGED_LIFE_MS
-    || now.getTime() - row.startedAt.getTime() >= WHOLE_LIFE_MS) return stopped
-  return await readWork(deps.prisma, row, reader) ?? NOTHING_READ
+    || now.getTime() - row.startedAt.getTime() >= WHOLE_LIFE_MS) return NOTHING_LEFT
+  return await readWork(deps.prisma, row, reader) ?? NOTHING_LEFT
 }
 
 /** A count moving inside one step can wait for a moment that suits the phone; the rest cannot. */
@@ -122,9 +125,9 @@ export const followLiveProgress = async (
   const delivery = { id, agentName: row.agent.name, channelId: row.channelId, threadId: row.threadId,
     changedAt, revision, now, urgent: movedOn(stored, content) }
   const outcomes = await Promise.all(row.devices.map((device, index) => deliverLiveProgress(deps, device, readers[index]
-    ? { ...delivery, ended, content: shown }
+    ? { ...delivery, ended, removed: isNothingLeft(content), content: shown }
     // This phone may no longer show it: it is told only that it is over.
-    : { ...delivery, ended: true, content: NOTHING_READ })))
+    : { ...delivery, ended: true, removed: true, content: NOTHING_LEFT })))
   const overSince = row.endedAt ? now.getTime() - row.endedAt.getTime() : 0
   if (outcomes.includes('retry') && overSince < GIVE_UP_AFTER_MS) return new Date(now.getTime() + RETRY_MS)
   if (ended) return null

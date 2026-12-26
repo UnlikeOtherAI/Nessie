@@ -389,6 +389,18 @@
         "En dempet samtale sender ingen push, selv når du blir nevnt. Varselet vises fortsatt i klokken din. Kunngjøringer administratorer har merket som obligatoriske, når deg også fra en dempet samtale; se <channels>Kanaler og direktemeldinger</channels>."
       ]
     },
+    "liveProgress": {
+      "title": "Live-fremdrift på telefonen din",
+      "text": [
+        "Under <strong>Live-fremdrift</strong> i <strong>Varsler</strong> ser du arbeidet fra agentene som du følger på telefonen din nå. For å begynne å følge et stykke arbeid, <liveProgress>be en agent om live-fremdrift</liveProgress>."
+      ],
+      "items": [
+        "Trykk på <strong>Stopp</strong> ved siden av et stykke arbeid for å fjerne det fra telefonen. Arbeidet fortsetter.",
+        "Slå av <strong>La agenter vise fremdrift på telefonen min</strong> for å fjerne det som er der nå, og for å ikke tillate mer.",
+        "Med <strong>Vis meldingstekst</strong> av viser live-fremdrift bare hvor langt arbeidet er, uten navnet eller stegene.",
+        "<strong>Stille timer</strong> og <strong>Fokusmodus</strong> holder det ikke tilbake, fordi du ba om det."
+      ]
+    },
     "supervisionChoices": {
       "title": "Varsler om personer du veileder",
       "text": [

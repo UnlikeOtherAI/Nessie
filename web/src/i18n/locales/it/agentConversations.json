@@ -187,6 +187,23 @@
       "<strong>Completato</strong> o <strong>Annullato</strong>: è terminato."
     ]
   },
+  "liveProgress": {
+    "title": "Segui l’avanzamento in diretta sul telefono",
+    "intro": "Chiedi a un agente qualsiasi l’avanzamento in diretta e una notifica sul tuo telefono seguirà il lavoro fino al suo completamento. Ti serve l’app Nessie sul telefono, con accesso allo stesso team e con le notifiche consentite.",
+    "steps": [
+      "In una conversazione con l’agente, scrivi cosa vuoi seguire, per esempio <strong>Dammi l’avanzamento in diretta della release</strong> oppure <strong>Metti questi tre ticket sul mio telefono</strong>.",
+      "L’agente lo avvia e ti dice che è sul tuo telefono. Segue la to-do list dell’agente, oppure i ticket che hai indicato.",
+      "Guarda la schermata di blocco o le tue notifiche. Vedi il nome dell’agente, il passaggio attuale, quanti passaggi o ticket sono completati e una barra di avanzamento.",
+      "Toccala per aprire la conversazione in cui hai chiesto."
+    ],
+    "notes": [
+      "<strong>iPhone e iPad.</strong> È una Live Activity nella schermata di blocco e, su un iPhone che ne è dotato, nella Dynamic Island. Richiede iOS 17.2 o successivo. Fai scorrere via la notifica quando non la vuoi più.",
+      "<strong>Android.</strong> È una notifica con una barra di avanzamento che resta al suo posto e non emette suoni. Su Android 16 e versioni successive può comparire anche nella barra di stato come Live Update. Tocca <strong>Interrompi</strong> o fai scorrere via la notifica quando non la vuoi più.",
+      "<strong>Quando il lavoro finisce,</strong> il risultato resta disponibile per un’ora. L’avanzamento in diretta che non cambia da un giorno viene rimosso.",
+      "Puoi seguire cinque lavori alla volta. Toglierne uno dal telefono non ferma il lavoro.",
+      "<settings>L’avanzamento in diretta nelle tue impostazioni</settings> elenca ciò che è ora sul telefono e ha un interruttore per tutto."
+    ]
+  },
   "steer": {
     "title": "Cambiare rotta mentre lavora",
     "steps": [

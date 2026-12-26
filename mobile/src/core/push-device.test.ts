@@ -103,6 +103,20 @@ test('one token is registered once for a session, and a new one follows it with 
   assert.deepEqual([sent[1]?.body.token, sent[1]?.body.ownershipProof], ['token-2', PROOF])
 })
 
+test('live progress reaches this phone through what the system hands out later', async () => {
+  const { context, device, sent, source } = await setUp()
+  device.service.start(context)
+  await settled()
+  const known = { ...phone('token-1'), liveProgress: { startToken: 'ab'.repeat(32) } }
+  source.changed(known)
+  source.changed(known)
+  await settled()
+  source.changed(phone('token-1'))
+  await settled()
+  assert.deepEqual(sent.map(({ body }) => [body.token, body.liveProgress]),
+    [['token-1', undefined], ['token-1', known.liveProgress], ['token-1', undefined]])
+})
+
 test('a phone without permission, or without the server, is registered when the app comes to the front', async () => {
   let works = false
   const { context, device, foreground, messages, sent, source } = await setUp(() =>

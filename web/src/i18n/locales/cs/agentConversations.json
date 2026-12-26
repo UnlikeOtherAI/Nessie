@@ -187,6 +187,23 @@
       "<strong>Dokončeno</strong> nebo <strong>Zrušeno</strong>: skončil."
     ]
   },
+  "liveProgress": {
+    "title": "Získejte živý průběh na svém telefonu",
+    "intro": "Požádejte kteréhokoli agenta o živý průběh a oznámení na vašem telefonu se bude posouvat spolu s prací, dokud nebude hotová. Potřebujete aplikaci Nessie v telefonu, přihlášenou ke stejnému týmu, a povolená oznámení.",
+    "steps": [
+      "V konverzaci s agentem napište, co chcete sledovat, například <strong>Ukaž mi živý průběh vydání</strong> nebo <strong>Dej na můj telefon tyto tři úkoly</strong>.",
+      "Agent ho spustí a řekne, že je ve vašem telefonu. Sleduje vlastní seznam úkolů agenta nebo úkoly, které jste uvedli.",
+      "Podívejte se na zamykací obrazovku nebo na oznámení. Vidíte jméno agenta, aktuální krok, kolik kroků nebo úkolů je hotovo, a ukazatel průběhu.",
+      "Klepnutím na něj otevřete konverzaci, ve které jste o něj požádali."
+    ],
+    "notes": [
+      "<strong>iPhone a iPad.</strong> Je to Live Activity na zamykací obrazovce a v Dynamic Island na iPhonu, který ho má. Vyžaduje iOS 17.2 nebo novější. Když ji už nechcete, odsuňte ji prstem stranou.",
+      "<strong>Android.</strong> Je to oznámení s ukazatelem průběhu, které zůstává na místě a nevydává zvuk. Na Android 16 a novějším se může zobrazit i ve stavovém řádku jako Live Update. Když ho už nechcete, stiskněte <strong>Zastavit</strong> nebo ho odsuňte prstem stranou.",
+      "<strong>Když práce skončí,</strong> výsledek zůstane hodinu. Živý průběh, který se den nezměnil, se odstraní.",
+      "Najednou můžete sledovat pět prací. Když některou odeberete z telefonu, práce se nezastaví.",
+      "<settings>Živý průběh ve Vašem nastavení</settings> vypisuje, co je teď ve vašem telefonu, a má přepínač pro všechno."
+    ]
+  },
   "steer": {
     "title": "Změňte postup během práce",
     "steps": [

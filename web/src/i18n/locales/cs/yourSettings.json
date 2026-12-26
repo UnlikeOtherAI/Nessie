@@ -389,6 +389,18 @@
         "Ztlumená konverzace neposílá push, ani když jste zmíněni. Upozornění se stále objeví ve vašem zvonku. Oznámení, která správci označí jako povinná, se k vám dostanou i z ztlumené konverzace; viz <channels>Kanály a přímé zprávy</channels>."
       ]
     },
+    "liveProgress": {
+      "title": "Živý průběh na vašem telefonu",
+      "text": [
+        "V části <strong>Oznámení</strong> pod <strong>Živý průběh</strong> vidíte práce agentů, které teď sledujete ve svém telefonu. Chcete-li začít sledovat nějakou práci, <liveProgress>požádejte agenta o živý průběh</liveProgress>."
+      ],
+      "items": [
+        "Stiskněte u práce <strong>Zastavit</strong>, aby se odebrala z vašeho telefonu. Práce pokračuje dál.",
+        "Vypněte <strong>Agenti smějí ukazovat průběh na mém telefonu</strong>, aby se odstranilo, co je tam teď, a nepovolovalo se nic dalšího.",
+        "Když je vypnuté <strong>Zobrazovat text zpráv</strong>, živý průběh ukazuje jen to, jak daleko práce pokročila, bez jejího názvu a kroků.",
+        "<strong>Klidové hodiny</strong> ani <strong>Režim soustředění</strong> ho nezadrží, protože jste ho vyžádali."
+      ]
+    },
     "supervisionChoices": {
       "title": "Upozornění o lidech, na které dohlížíte",
       "text": [

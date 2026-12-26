@@ -187,6 +187,23 @@
       "<strong>Fullført</strong> eller <strong>Avbrutt</strong>: det er avsluttet."
     ]
   },
+  "liveProgress": {
+    "title": "Få live-fremdrift på telefonen din",
+    "intro": "Be en hvilken som helst agent om live-fremdrift, så følger et varsel på telefonen din med arbeidet til det er ferdig. Du trenger Nessie-appen på telefonen, logget inn i samme team, med varsler tillatt.",
+    "steps": [
+      "I en samtale med agenten skriver du hva du vil følge, for eksempel <strong>Gi meg live-fremdrift på utgivelsen</strong> eller <strong>Legg disse tre sakene på telefonen min</strong>.",
+      "Agenten starter det og sier at det er på telefonen din. Det følger agentens egen gjøremålsliste, eller sakene du nevnte.",
+      "Se på låseskjermen eller varslene dine. Du ser agentens navn, det nåværende steget, hvor mange steg eller saker som er ferdige, og en fremdriftslinje.",
+      "Trykk på det for å åpne samtalen der du ba om det."
+    ],
+    "notes": [
+      "<strong>iPhone og iPad.</strong> Det er en Live Activity på låseskjermen, og i Dynamic Island på en iPhone som har det. Det krever iOS 17.2 eller nyere. Sveip det bort når du ikke lenger vil ha det.",
+      "<strong>Android.</strong> Det er et varsel med en fremdriftslinje som står på plass og ikke lager lyd. På Android 16 og nyere kan det også vises i statuslinjen som en Live Update. Trykk på <strong>Stopp</strong> eller sveip det bort når du ikke lenger vil ha det.",
+      "<strong>Når arbeidet er ferdig</strong> blir resultatet liggende i en time. Live-fremdrift som ikke har endret seg på en dag, blir fjernet.",
+      "Du kan følge fem stykker arbeid om gangen. Å ta ett av dem bort fra telefonen stopper ikke arbeidet.",
+      "<settings>Live-fremdrift i innstillingene dine</settings> viser hva som er på telefonen din nå, og har en bryter for alt."
+    ]
+  },
   "steer": {
     "title": "Endre kurs mens den jobber",
     "steps": [

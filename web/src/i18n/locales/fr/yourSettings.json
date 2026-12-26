@@ -389,6 +389,18 @@
         "Une conversation en sourdine n’envoie aucune notification push, même si l’on vous mentionne. L’alerte apparaît tout de même dans votre cloche. Les annonces que les administrateurs marquent comme obligatoires vous parviennent même depuis une conversation en sourdine ; voir <channels>Canaux et messages directs</channels>."
       ]
     },
+    "liveProgress": {
+      "title": "Avancement en direct sur votre téléphone",
+      "text": [
+        "Sous <strong>Avancement en direct</strong>, dans <strong>Notifications</strong>, vous voyez les travaux des agents que vous suivez actuellement sur votre téléphone. Pour commencer à suivre un travail, <liveProgress>demandez à un agent l’avancement en direct</liveProgress>."
+      ],
+      "items": [
+        "Appuyez sur <strong>Arrêter</strong> à côté d’un travail pour le retirer de votre téléphone. Le travail se poursuit.",
+        "Désactivez <strong>Autoriser les agents à afficher l’avancement sur mon téléphone</strong> pour retirer ce qui s’y trouve maintenant et n’en autoriser aucun autre.",
+        "Avec <strong>Afficher le texte des messages</strong> désactivé, l’avancement en direct indique où en est le travail, sans son nom ni ses étapes.",
+        "<strong>Heures de silence</strong> et <strong>Mode concentration</strong> ne le retiennent pas, puisque vous l’avez demandé."
+      ]
+    },
     "supervisionChoices": {
       "title": "Alertes sur les personnes que vous supervisez",
       "text": [

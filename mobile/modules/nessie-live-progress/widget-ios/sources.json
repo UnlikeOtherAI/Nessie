@@ -1,0 +1,11 @@
+[
+  "ios/NessieLiveProgressAttributes.swift",
+  "widget-ios/LiveProgress.swift",
+  "widget-ios/LiveProgressViews.swift",
+  "widget-ios/LiveProgressWidget.swift",
+  "../../../packages/mobile-ui/ios/Sources/NessieUI/Foundations/Icons.generated.swift",
+  "../../../packages/mobile-ui/ios/Sources/NessieUI/Foundations/NessieFoundations.swift",
+  "../../../packages/mobile-ui/ios/Sources/NessieUI/Foundations/NessieTheme.swift",
+  "../../../packages/mobile-ui/ios/Sources/NessieUI/Foundations/Tokens.generated.swift",
+  "../../../packages/mobile-ui/ios/Sources/NessieUI/Containers/NessieProgressBar.swift"
+]

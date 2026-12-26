@@ -4,6 +4,7 @@ import { isReactNativeWebView } from '../../../lib/native-shell'
 import { Switch } from '../../../components/primitives/Switch'
 import { FeedbackBanner } from '../FeedbackBanner'
 import { BrowserNotificationsSection } from './BrowserNotificationsSection'
+import { LiveProgressSection } from './LiveProgressSection'
 import { PushPreferenceCard } from './notification-preference-controls'
 import { SettingsGroup, SettingsRow } from '../../../components/shared/SettingsRows'
 import { FieldLabel } from '../../../components/primitives/FieldLabel'
@@ -58,6 +59,12 @@ export const NotificationPreferencesForm = ({
         setPushMessages={switchTo('pushMessages')}
         setPushShowMessagePreviews={switchTo('pushShowMessagePreviews')}
         setPushPublishedKnowledge={switchTo('pushPublishedKnowledge')}
+      />
+
+      <LiveProgressSection
+        allowed={values.pushLiveProgress}
+        onAllow={switchTo('pushLiveProgress')}
+        pushEnabled={values.pushEnabled}
       />
 
       <SettingsGroup title={t('notifications.quietHours')}>

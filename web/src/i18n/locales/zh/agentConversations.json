@@ -187,6 +187,23 @@
       "<strong>Complete（已完成）</strong>或<strong>Cancelled</strong>：它已经结束。"
     ]
   },
+  "liveProgress": {
+    "title": "在手机上获取实时进度",
+    "intro": "向任意智能体索取实时进度后，手机上的通知会随工作推进而更新，直到工作完成。你需要在手机上安装 Nessie 应用，登录同一个团队，并允许通知。",
+    "steps": [
+      "在与智能体的对话中，说明你想跟进的内容，例如 <strong>给我看发布工作的实时进度</strong>，或 <strong>把这三张工单放到我的手机上</strong>。",
+      "智能体会开始跟进，并告诉你它已经显示在你的手机上。它会跟随智能体自己的待办事项列表，或你指定的工单。",
+      "查看你的锁屏或通知。你会看到智能体的名称、当前步骤、已完成的步骤数或工单数，以及一个进度条。",
+      "点按它即可打开你提出请求的对话。"
+    ],
+    "notes": [
+      "<strong>iPhone 和 iPad。</strong>它是锁屏上的 Live Activity，在带有 Dynamic Island 的 iPhone 上也会显示在 Dynamic Island 中。需要 iOS 17.2 或更高版本。不再需要时，将其划走即可。",
+      "<strong>Android。</strong>它是一条带进度条的通知，会固定在原位且不发出声音。在 Android 16 及更高版本上，它还可以作为 Live Update 显示在状态栏中。不再需要时，按<strong>停止</strong>或将其划走即可。",
+      "<strong>工作结束后，</strong>结果会保留一小时。一天内没有变化的实时进度会被移除。",
+      "你最多可以同时跟进五项工作。把某项工作从手机上移除，并不会停止这项工作。",
+      "<settings>Your settings 中的实时进度</settings>会列出你手机上当前显示的内容，并提供一个可以全部关闭的开关。"
+    ]
+  },
   "steer": {
     "title": "在它工作时改变方向",
     "steps": [

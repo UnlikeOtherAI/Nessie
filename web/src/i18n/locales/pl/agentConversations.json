@@ -187,6 +187,23 @@
       "<strong>Zakończony</strong> lub <strong>Anulowany</strong>: cel się zakończył."
     ]
   },
+  "liveProgress": {
+    "title": "Zobacz postęp na żywo na telefonie",
+    "intro": "Poproś dowolnego agenta o postęp na żywo, a powiadomienie na telefonie będzie przesuwać się razem z pracą, aż zostanie skończona. Potrzebujesz aplikacji Nessie w telefonie, zalogowanej do tego samego zespołu, i włączonych powiadomień.",
+    "steps": [
+      "W rozmowie z agentem napisz, co chcesz śledzić, na przykład <strong>Pokaż mi postęp na żywo wydania</strong> albo <strong>Dodaj na mój telefon te trzy zgłoszenia</strong>.",
+      "Agent to uruchamia i informuje, że jest na twoim telefonie. Śledzi własną listę zadań agenta albo zgłoszenia, które wymieniłeś.",
+      "Spójrz na ekran blokady lub na powiadomienia. Widzisz nazwę agenta, bieżący krok, ile kroków lub zgłoszeń jest gotowych, oraz pasek postępu.",
+      "Dotknij go, aby otworzyć rozmowę, w której o to poprosiłeś."
+    ],
+    "notes": [
+      "<strong>iPhone i iPad.</strong> To Live Activity na ekranie blokady, a na iPhonie z Dynamic Island także tam. Wymaga iOS 17.2 lub nowszego. Gdy jej już nie potrzebujesz, odrzuć ją przesunięciem palca.",
+      "<strong>Android.</strong> To powiadomienie z paskiem postępu, które zostaje na miejscu i nie wydaje dźwięku. Na Android 16 i nowszym może też pojawiać się na pasku stanu jako Live Update. Gdy już nie chcesz, naciśnij <strong>Zatrzymaj</strong> albo przesuń palcem, aby je odrzucić.",
+      "<strong>Gdy praca się skończy,</strong> wynik zostaje na godzinę. Postęp na żywo, który przez dzień się nie zmienił, zostaje usunięty.",
+      "Naraz możesz śledzić pięć prac. Usunięcie jednej z telefonu nie zatrzymuje pracy.",
+      "<settings>Postęp na żywo w Twoich ustawieniach</settings> pokazuje, co jest teraz na twoim telefonie, i ma przełącznik dla wszystkiego."
+    ]
+  },
   "steer": {
     "title": "Zmień kierunek w trakcie pracy",
     "steps": [

@@ -389,6 +389,18 @@
         "En dæmpet samtale sender ingen push, også når du bliver omtalt. Advarslen vises stadig i din klokke. Meddelelser, som administratorer markerer som obligatoriske, når dig også fra en dæmpet samtale; se <channels>Kanaler og direkte beskeder</channels>."
       ]
     },
+    "liveProgress": {
+      "title": "Live-fremskridt på din telefon",
+      "text": [
+        "Under <strong>Live-fremskridt</strong> i <strong>Underretninger</strong> ser du det arbejde fra agenter, som du følger på din telefon nu. For at begynde at følge et stykke arbejde skal du <liveProgress>bede en agent om live-fremskridt</liveProgress>."
+      ],
+      "items": [
+        "Tryk på <strong>Stop</strong> ved siden af et stykke arbejde for at fjerne det fra din telefon. Arbejdet fortsætter.",
+        "Slå <strong>Lad agenter vise fremskridt på min telefon</strong> fra for at fjerne det, der er der nu, og for ikke at tillade mere.",
+        "Med <strong>Vis beskedtekst</strong> slået fra viser live-fremskridt kun, hvor langt arbejdet er, uden dets navn eller trin.",
+        "<strong>Stille timer</strong> og <strong>Fokustilstand</strong> holder det ikke tilbage, fordi du har bedt om det."
+      ]
+    },
     "supervisionChoices": {
       "title": "Advarsler om personer, du fører tilsyn med",
       "text": [

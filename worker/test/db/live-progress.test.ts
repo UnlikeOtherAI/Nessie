@@ -126,7 +126,7 @@ runDatabaseTest('a checklist goes to the person\'s phones, moves with its steps 
   await sweep(4)
   assert.equal(activities[2].push.event, 'end')
   assert.equal(activities[2].push.contentState.state, 'done')
-  assert.equal(messages[2].message.data.ended, 'true')
+  assert.deepEqual([messages[2].message.data.ended, messages[2].message.data.removed], ['true', 'false'])
   const over = await row(id)
   assert.ok(over.endedAt)
   assert.equal(over.nextCheckAt, null)
@@ -163,7 +163,7 @@ runDatabaseTest('stopping takes it off the phones, also off an iPhone that repor
   assert.equal(await stopLiveProgress(prisma, { ...owner, userId: randomUUID() }, {}), 0, 'nobody else can stop it')
   assert.equal(await stopLiveProgress(prisma, owner, {}), 1)
   await sweep(1)
-  assert.equal(messages[1].message.data.ended, 'true')
+  assert.deepEqual([messages[1].message.data.ended, messages[1].message.data.removed], ['true', 'true'])
   assert.equal(activities.length, 1)
   const start0 = activities[0].push
   assert.ok(start0.event === 'start')

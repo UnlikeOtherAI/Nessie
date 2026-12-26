@@ -187,6 +187,23 @@
       "<strong>Pabeigts</strong> vai <strong>Cancelled</strong>: tas ir beidzies."
     ]
   },
+  "liveProgress": {
+    "title": "Saņemiet tiešo progresu savā tālrunī",
+    "intro": "Lūdziet jebkuram aģentam tiešo progresu, un paziņojums jūsu tālrunī pārvietosies līdz ar darbu, līdz tas ir pabeigts. Jums vajag Nessie lietotni tālrunī, pieteiktu tajā pašā komandā, un atļautus paziņojumus.",
+    "steps": [
+      "Sarunā ar aģentu pasakiet, ko vēlaties sekot, piemēram, <strong>Parādiet man tiešo progresu par izlaidi</strong> vai <strong>Novietojiet šos trīs uzdevumus manā tālrunī</strong>.",
+      "Aģents to sāk un saka, ka tas ir jūsu tālrunī. Tas seko paša aģenta veicamo darbu sarakstam vai jūsu nosauktajiem uzdevumiem.",
+      "Paskatieties uz bloķēšanas ekrānu vai paziņojumiem. Redzat aģenta vārdu, pašreizējo soli, cik soļu vai uzdevumu ir pabeigti, un progresa joslu.",
+      "Pieskarieties, lai atvērtu sarunu, kurā to lūdzāt."
+    ],
+    "notes": [
+      "<strong>iPhone un iPad.</strong> Tā ir Live Activity bloķēšanas ekrānā un iPhone ar Dynamic Island – arī tur. Nepieciešama iOS 17.2 vai jaunāka versija. Kad vairs nevēlaties, pavelciet to nost.",
+      "<strong>Android.</strong> Tas ir paziņojums ar progresa joslu, kas paliek savā vietā un neskan. Android 16 un jaunākā versijā tas var rādīties arī statusa joslā kā Live Update. Kad vairs nevēlaties, nospiediet <strong>Apturēt</strong> vai pavelciet to nost.",
+      "<strong>Kad darbs beidzas,</strong> rezultāts paliek stundu. Tiešais progress, kas dienu nav mainījies, tiek noņemts.",
+      "Vienlaikus varat sekot piecām darba daļām. Noņemot kādu no tālruņa, darbs netiek apturēts.",
+      "<settings>Tiešais progress jūsu iestatījumos</settings> uzskaita, kas tagad ir jūsu tālrunī, un ir slēdzis visam."
+    ]
+  },
   "steer": {
     "title": "Mainiet virzienu, kamēr tas strādā",
     "steps": [

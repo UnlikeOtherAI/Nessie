@@ -1,5 +1,5 @@
 import { parseNativeHostedLink } from '@nessie/schemas/native-hosted-link'
-import { isAdminDocumentUrl } from '../../lib/admin-url'
+import { internalAdminPath, isAdminDocumentUrl } from '../../lib/admin-url'
 import { isNativeAuthCallbackUrl } from '../../lib/external-auth-result'
 import { pathnameOf, queryOf } from '../navigation/address'
 
@@ -31,6 +31,14 @@ const addressIn = (url: URL, adminUrl: string): string => {
 }
 
 /**
+ * What a tap on a live progress opens (`LiveProgress.swift`, `LiveProgressNotification.kt`), on this app's own
+ * scheme. It names a page of the app and nothing else, because any program may hand over such an address.
+ */
+const liveProgressAddress = (value: string, { consentCallbackUrl }: LinkConfig): string | null =>
+  value.startsWith(`${consentCallbackUrl.split(':', 1)[0] ?? ''}://live-progress?`)
+    ? internalAdminPath(new URLSearchParams(queryOf(value)).get('path')) : null
+
+/**
  * What a link the system handed to the app means. A link to this app's own
  * site always opens in the app, where an unknown address says so; only a link
  * to somewhere else goes to the system browser.
@@ -45,6 +53,8 @@ export const classifyLink = (value: string, config: LinkConfig): Link => {
   }
   // The parser refuses more than unknown sections: a control character or a password in a link is no link.
   if (value.length > 4096 || /[\\\u0000-\u001f\u007f]/.test(value)) return REFUSED
+  const followed = liveProgressAddress(value, config)
+  if (followed) return { kind: 'open', address: followed }
   let url: URL
   try { url = new URL(value) } catch { return REFUSED }
   if ((url.protocol !== 'https:' && url.protocol !== 'http:') || url.username || url.password) return REFUSED

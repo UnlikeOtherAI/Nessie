@@ -389,6 +389,18 @@
         "A némított beszélgetés nem küld push-értesítést, akkor sem, ha megemlítik Önt. A riasztás továbbra is megjelenik a harangikonnál. Az adminok által kötelezőnek jelölt közlemények a némított beszélgetésből is eljutnak Önhöz; lásd: <channels>Csatornák és közvetlen üzenetek</channels>."
       ]
     },
+    "liveProgress": {
+      "title": "Élő haladás a telefonodon",
+      "text": [
+        "Az <strong>Értesítések</strong> alatti <strong>Élő haladás</strong> részben látod az ügynökök munkáit, amelyeket most követsz a telefonodon. Egy munka követésének elindításához <liveProgress>kérj egy ügynöktől élő haladást</liveProgress>."
+      ],
+      "items": [
+        "Egy munka mellett nyomd meg a <strong>Leállítás</strong> gombot, hogy eltávolítsd a telefonodról. A munka tovább folytatódik.",
+        "Kapcsold ki az <strong>Ügynökök haladást mutathatnak a telefonomon</strong> lehetőséget, hogy eltávolítsd, ami most ott van, és ne engedj többet.",
+        "Ha az <strong>Üzenetszöveg megjelenítése</strong> ki van kapcsolva, az élő haladás csak azt mutatja, hol tart a munka, a neve és a lépései nélkül.",
+        "A <strong>Csendes időszak</strong> és a <strong>Fókuszmód</strong> nem tartja vissza, mert te kérted."
+      ]
+    },
     "supervisionChoices": {
       "title": "Riasztások az Ön által felügyelt személyekről",
       "text": [

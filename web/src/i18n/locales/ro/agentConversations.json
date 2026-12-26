@@ -187,6 +187,23 @@
       "<strong>Încheiat</strong> sau <strong>Anulat</strong>: s-a încheiat."
     ]
   },
+  "liveProgress": {
+    "title": "Primiți progresul în timp real pe telefon",
+    "intro": "Cereți oricărui agent progresul în timp real, iar o notificare de pe telefonul dvs. urmărește lucrarea până când se termină. Aveți nevoie de aplicația Nessie pe telefon, conectat la aceeași echipă, cu notificările permise.",
+    "steps": [
+      "Într-o conversație cu agentul, spuneți ce vreți să urmăriți, de exemplu <strong>Dați-mi progresul în timp real al versiunii</strong> sau <strong>Puneți aceste trei tichete pe telefonul meu</strong>.",
+      "Agentul îl pornește și spune că este pe telefonul dvs. Urmărește lista de activități a agentului sau tichetele pe care le-ați numit.",
+      "Uitați-vă la ecranul de blocare sau la notificări. Vedeți numele agentului, pasul curent, câți pași sau câte tichete sunt gata și o bară de progres.",
+      "Atingeți-o ca să deschideți conversația în care ați cerut."
+    ],
+    "notes": [
+      "<strong>iPhone și iPad.</strong> Este un Live Activity pe ecranul de blocare și, pe un iPhone care are Dynamic Island, și acolo. Necesită iOS 17.2 sau o versiune ulterioară. Glisați-o ca s-o eliminați când nu o mai doriți.",
+      "<strong>Android.</strong> Este o notificare cu o bară de progres care rămâne pe loc și nu face zgomot. Pe Android 16 sau o versiune ulterioară poate apărea și în bara de stare, ca Live Update. Apăsați <strong>Oprește</strong> sau glisați-o ca s-o eliminați când nu o mai doriți.",
+      "<strong>Când lucrarea se termină,</strong> rezultatul rămâne o oră. Progresul în timp real care nu s-a schimbat o zi este eliminat.",
+      "Puteți urmări cinci lucrări în același timp. Eliminarea uneia de pe telefon nu oprește lucrarea.",
+      "<settings>Progresul în timp real din Setările dvs.</settings> listează ce este acum pe telefon și are un comutator pentru tot."
+    ]
+  },
   "steer": {
     "title": "Schimbați direcția cât timp lucrează",
     "steps": [

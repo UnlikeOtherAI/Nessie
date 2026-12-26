@@ -41,7 +41,8 @@ private func adminPushSwitches() -> [AdminPushSwitch] {
   ]
 }
 
-/// `/settings/notifications`: focus, push, quiet hours, supervision alerts and muted conversations.
+/// `/settings/notifications`: focus, push, live progress, quiet hours, supervision alerts and muted
+/// conversations.
 struct AdminNotificationsScreen: View {
   let session: AdminSession
   @StateObject var runner = AdminPersonalRunner()
@@ -79,6 +80,9 @@ struct AdminNotificationsScreen: View {
   @ViewBuilder private func preferences(_ preferences: ChatValue) -> some View {
     focus(preferences)
     push(preferences)
+    AdminNotificationsLive(
+      session: session, version: runner.version, allowed: flag(preferences, "pushLiveProgress"),
+      isBusy: runner.isBusy, pushOn: enabled(preferences, "pushEnabled"))
     quietHours(preferences["pushQuietHours"])
     if session.viewer.isOwnerOrAdmin { supervision(preferences["supervisorAlertKinds"]) }
   }

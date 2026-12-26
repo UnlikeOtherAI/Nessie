@@ -389,6 +389,18 @@
         "Konverżazzjoni mmutata ma tibgħat ebda push, anke meta tkun issemmiet. L-alert xorta jidher fil-kampnar tiegħek. Avviżi li l-amministraturi jimmarkaw bħala obbligatorji jilħqu lilek anke minn konverżazzjoni mmutata; ara <channels>Kanali u messaġġi diretti</channels>."
       ]
     },
+    "liveProgress": {
+      "title": "Progress live fuq it-telefon tiegħek",
+      "text": [
+        "Taħt <strong>Progress live</strong> f’<strong>Notifiki</strong> tara x-xogħol tal-aġenti li qed issegwi issa fuq it-telefon tiegħek. Biex tibda ssegwi xogħol, <liveProgress>itlob lil aġent progress live</liveProgress>."
+      ],
+      "items": [
+        "Agħfas <strong>Waqqaf</strong> ħdejn xogħol biex titneħħa mit-telefon tiegħek. Ix-xogħol jibqa’ għaddej.",
+        "Itfi <strong>Ħalli l-aġenti juru l-progress fuq it-telefon tiegħi</strong> biex titneħħa dak li hemm issa u ma jiddaħħal aktar xejn.",
+        "Bl-<strong>Uri t-test tal-messaġġ</strong> mitfi, il-progress live juri kemm qed jimxi x-xogħol, mingħajr l-isem u l-passi tiegħu.",
+        "<strong>Sigħat kwieti</strong> u <strong>Modalità Fokus</strong> ma jżommuhx lura, għax int talabt għalih."
+      ]
+    },
     "supervisionChoices": {
       "title": "Alerts dwar nies li tissorvelja",
       "text": [

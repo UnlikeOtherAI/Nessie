@@ -389,6 +389,18 @@
         "Nutildytas pokalbis nesiunčia push pranešimo, net kai jus paminėjo. Įspėjimas vis tiek rodomas jūsų varpelyje. Pranešimai, kuriuos administratoriai pažymėjo kaip privalomus, pasiekia jus net iš nutildyto pokalbio; žr. <channels>Kanalai ir tiesioginės žinutės</channels>."
       ]
     },
+    "liveProgress": {
+      "title": "Tiesioginė eiga jūsų telefone",
+      "text": [
+        "Skiltyje <strong>Pranešimai</strong>, po <strong>Tiesioginė eiga</strong>, matote agentų darbus, kuriuos dabar stebite telefone. Norėdami pradėti stebėti darbą, <liveProgress>paprašykite agento tiesioginės eigos</liveProgress>."
+      ],
+      "items": [
+        "Šalia darbo paspauskite <strong>Stabdyti</strong>, kad jis būtų pašalintas iš jūsų telefono. Darbas tęsiasi.",
+        "Išjunkite <strong>Agentai gali rodyti eigą mano telefone</strong>, kad būtų pašalinta tai, kas yra dabar, ir daugiau nebūtų leidžiama.",
+        "Kai <strong>Rodyti žinutės tekstą</strong> išjungta, tiesioginė eiga rodo tik tai, kiek darbas pažengęs, be jo pavadinimo ir žingsnių.",
+        "<strong>Tylos valandos</strong> ir <strong>Susikaupimo režimas</strong> jo nesulaiko, nes jį paprašėte."
+      ]
+    },
     "supervisionChoices": {
       "title": "Įspėjimai apie prižiūrimus asmenis",
       "text": [

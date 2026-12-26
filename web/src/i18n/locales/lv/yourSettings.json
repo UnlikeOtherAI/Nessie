@@ -389,6 +389,18 @@
         "Izslēgta saruna nesūta push paziņojumu, pat ja jūs pieminēts. Brīdinājums joprojām parādās jūsu zvanā. Paziņojumi, ko administratori atzīmē kā obligātus, sasniedz jūs arī no izslēgtas sarunas; skatiet <channels>Kanāli un tiešās ziņas</channels>."
       ]
     },
+    "liveProgress": {
+      "title": "Tiešais progress jūsu tālrunī",
+      "text": [
+        "Sadaļā <strong>Paziņojumi</strong>, zem <strong>Tiešais progress</strong>, redzat aģentu darbus, kurus tagad sekojat savā tālrunī. Lai sāktu sekot darbam, <liveProgress>lūdziet aģentam tiešo progresu</liveProgress>."
+      ],
+      "items": [
+        "Nospiediet <strong>Apturēt</strong> blakus darbam, lai to noņemtu no jūsu tālruņa. Darbs turpinās.",
+        "Izslēdziet <strong>Ļaut aģentiem rādīt progresu manā tālrunī</strong>, lai noņemtu to, kas tur ir tagad, un vairs nepieļautu jaunus.",
+        "Ja <strong>Rādīt ziņas tekstu</strong> ir izslēgts, tiešais progress rāda tikai to, cik tālu darbs ir, bez tā nosaukuma un soļiem.",
+        "<strong>Klusie laiki</strong> un <strong>Fokusa režīms</strong> to neaptur, jo to lūdzāt."
+      ]
+    },
     "supervisionChoices": {
       "title": "Brīdinājumi par cilvēkiem, ko uzraugāt",
       "text": [

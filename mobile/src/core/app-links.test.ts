@@ -25,10 +25,15 @@ test('a link to this app opens in the app, and only a link to somewhere else lea
       { kind: 'team', host: 'acme.nessie.works', team: 'sales', address: '/projects/p1' }],
     ['nessie://auth/callback?code=c', { kind: 'sign-in', callbackUrl: 'nessie://auth/callback?code=c' }],
     ['nessie://consent/callback?state=s', { kind: 'consent', callbackUrl: 'nessie://consent/callback?state=s' }],
+    // A tapped live progress, as iOS and as Android write its address.
+    ['nessie://live-progress?path=/channels/c1/threads/t1', { kind: 'open', address: '/channels/c1/threads/t1' }],
+    ['nessie://live-progress?path=%2Fchannels%2Fc1%3Fmessage%3Dm',
+      { kind: 'open', address: '/channels/c1?message=m' }],
     ['https://example.com/page', { kind: 'outside', url: 'https://example.com/page' }],
   ]
   for (const [url, link] of kinds) assert.deepEqual(classifyLink(url, CONFIG), link, url)
-  for (const url of ['nessie://other', 'javascript:alert(1)', 'https://ada:pw@example.com/', 'https://a.example\\b',
+  for (const url of ['nessie://other', 'nessie://live-progress?path=https://example.com/', 'other://live-progress?path=/channels',
+    'javascript:alert(1)', 'https://ada:pw@example.com/', 'https://a.example\\b',
     'https://example.com/\u0000', 'file:///etc/hosts', '', `https://example.com/${'a'.repeat(4096)}`]) {
     assert.deepEqual(classifyLink(url, CONFIG), { kind: 'refused' }, url)
   }

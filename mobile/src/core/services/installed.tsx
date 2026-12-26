@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 import { uuid } from 'expo-modules-core'
 import { Linking, Platform } from 'react-native'
 import { nativeKelpie } from '../../../modules/nessie-kelpie'
+import { nessieLiveProgress } from '../../../modules/nessie-live-progress'
 import { nessieSecrets, saveSessionLocale } from '../../../modules/nessie-session'
 import { appLanguage, chosenLanguage, LANGUAGE_KEY } from '../../i18n/use-native-locale'
 import { completeExternalAuth } from '../../lib/external-auth-session'
@@ -77,6 +78,7 @@ export const installShell = ({ app, apiOrigin, callbackUrl, showAssistant, repor
     openBrowser: url => Linking.openURL(url),
     theme: theme.signInTheme, language: () => language.chosen(),
   })
+  nessieLiveProgress?.configure(apiOrigin)
   const push = new PushDevice({ source: devicePush, secrets: nessieSecrets, random: randomBytes, wait, report })
   const watching = { front: deviceFront, report }
   const attention = new AttentionWatch({ ...watching, icon: showOnIcon })

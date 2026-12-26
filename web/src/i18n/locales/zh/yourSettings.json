@@ -389,6 +389,18 @@
         "静音的对话不会发送推送，即使你被提及也是如此。提醒仍会出现在你的铃铛中。管理员标记为必读的公告即使来自已静音的对话，也会送达你；参见<channels>频道与私信</channels>。"
       ]
     },
+    "liveProgress": {
+      "title": "手机上的实时进度",
+      "text": [
+        "在 <strong>Notifications</strong> 下的 <strong>实时进度</strong>中，你可以看到当前在你手机上跟进的智能体工作。要开始跟进某项工作，请<liveProgress>向智能体索取实时进度</liveProgress>。"
+      ],
+      "items": [
+        "在某项工作旁按<strong>停止</strong>，即可将其从手机上移除。工作本身会继续进行。",
+        "关闭<strong>让智能体在我的手机上显示进度</strong>，即可移除当前显示的内容，并不再允许新的显示。",
+        "关闭<strong>显示消息文本</strong>后，实时进度只显示工作进行到哪一步，不显示工作名称或步骤。",
+        "<strong>Quiet hours</strong> 和 <strong>Focus mode</strong> 不会阻止它显示，因为这是你主动要求的。"
+      ]
+    },
     "supervisionChoices": {
       "title": "关于你所监督人员的提醒",
       "text": [

@@ -389,6 +389,18 @@
         "Una conversazione silenziata non invia push, nemmeno quando sei menzionato. L’avviso compare comunque nella tua campanella. Gli annunci che gli amministratori contrassegnano come obbligatori ti raggiungono anche da una conversazione silenziata; vedi <channels>Canali e messaggi diretti</channels>."
       ]
     },
+    "liveProgress": {
+      "title": "Avanzamento in diretta sul telefono",
+      "text": [
+        "In <strong>Notifiche</strong>, sotto <strong>Avanzamento in diretta</strong>, vedi i lavori degli agenti che stai seguendo ora sul telefono. Per iniziare a seguire un lavoro, <liveProgress>chiedi a un agente l’avanzamento in diretta</liveProgress>."
+      ],
+      "items": [
+        "Premi <strong>Interrompi</strong> accanto a un lavoro per toglierlo dal telefono. Il lavoro prosegue.",
+        "Disattiva <strong>Consenti agli agenti di mostrare l’avanzamento sul mio telefono</strong> per rimuovere ciò che c’è ora e non consentirne altri.",
+        "Con <strong>Mostra il testo dei messaggi</strong> disattivato, l’avanzamento in diretta mostra a che punto è il lavoro, senza il suo nome né i suoi passaggi.",
+        "<strong>Ore di silenzio</strong> e <strong>Modalità concentrazione</strong> non lo trattengono, perché l’hai richiesto."
+      ]
+    },
     "supervisionChoices": {
       "title": "Avvisi sulle persone che supervisioni",
       "text": [

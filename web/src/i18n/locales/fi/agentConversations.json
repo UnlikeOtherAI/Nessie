@@ -187,6 +187,23 @@
       "<strong>Valmis</strong> tai <strong>Peruttu</strong>: se on päättynyt."
     ]
   },
+  "liveProgress": {
+    "title": "Seuraa reaaliaikaista etenemistä puhelimellasi",
+    "intro": "Pyydä mitä tahansa agenttia näyttämään reaaliaikainen eteneminen, ja puhelimesi ilmoitus seuraa työtä, kunnes se on valmis. Tarvitset puhelimeesi Nessie-sovelluksen, kirjautuneena samaan tiimiin, ja ilmoitukset sallittuina.",
+    "steps": [
+      "Keskustelussa agentin kanssa kerro, mitä haluat seurata, esimerkiksi <strong>Näytä reaaliaikainen eteneminen julkaisusta</strong> tai <strong>Laita nämä kolme tikettiä puhelimeeni</strong>.",
+      "Agentti käynnistää seurannan ja kertoo, että se on puhelimellasi. Se seuraa agentin omaa tehtävälistaa tai nimeämiäsi tikettejä.",
+      "Katso lukitusnäyttöäsi tai ilmoituksiasi. Näet agentin nimen, nykyisen vaiheen, kuinka monta vaihetta tai tikettiä on valmis, ja etenemispalkin.",
+      "Napauta sitä avataksesi keskustelun, jossa pyysit sitä."
+    ],
+    "notes": [
+      "<strong>iPhone ja iPad.</strong> Se on Live Activity lukitusnäytöllä, ja iPhonessa, jossa on Dynamic Island, myös siellä. Vaatii iOS 17.2:n tai uudemman. Pyyhkäise pois, kun et enää halua sitä.",
+      "<strong>Android.</strong> Se on ilmoitus etenemispalkilla, joka pysyy paikallaan eikä soi. Android 16:sta alkaen se voi näkyä myös tilapalkissa Live Updatena. Napauta <strong>Pysäytä</strong> tai pyyhkäise pois, kun et enää halua sitä.",
+      "<strong>Kun työ päättyy,</strong> tulos pysyy tunnin ajan. Reaaliaikainen eteneminen, joka ei ole muuttunut vuorokauteen, poistetaan.",
+      "Voit seurata kerrallaan viittä työtä. Työn poistaminen puhelimestasi ei pysäytä sitä.",
+      "<settings>Reaaliaikainen eteneminen kohdassa Asetuksesi</settings> luettelee, mitä puhelimessasi on nyt, ja siinä on kytkin kaikelle."
+    ]
+  },
   "steer": {
     "title": "Muuta suuntaa sen työskennellessä",
     "steps": [

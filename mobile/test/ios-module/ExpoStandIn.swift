@@ -39,6 +39,12 @@ open class BaseModule {
 }
 public typealias Module = AnyModule & BaseModule
 
+open class BaseExpoAppDelegateSubscriber: UIResponder {
+  public override required init() { super.init() }
+}
+public protocol ExpoAppDelegateSubscriberProtocol: UIApplicationDelegate {}
+public typealias ExpoAppDelegateSubscriber = BaseExpoAppDelegateSubscriber & ExpoAppDelegateSubscriberProtocol
+
 open class ExpoView: UIView {
   public private(set) weak var appContext: AppContext?
   public required init(appContext: AppContext? = nil) {

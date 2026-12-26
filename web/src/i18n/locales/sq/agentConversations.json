@@ -187,6 +187,23 @@
       "<strong>Përfunduar</strong> ose <strong>Anulua</strong>: ka mbaruar."
     ]
   },
+  "liveProgress": {
+    "title": "Shikoni progresin e drejtpërdrejtë në telefonin tuaj",
+    "intro": "Kërkoni nga çdo agjent progres të drejtpërdrejtë dhe një njoftim në telefonin tuaj do të ndjekë punën deri në përfundim. Ju duhet aplikacioni Nessie në telefon, i hyrë në të njëjtin ekip, dhe me njoftimet të lejuara.",
+    "steps": [
+      "Në një bisedë me agjentin, shkruani atë që doni të ndiqni, për shembull <strong>Më jepni progres të drejtpërdrejtë për publikimin</strong> ose <strong>Vendosni këto tre biletat në telefonin tim</strong>.",
+      "Agjenti e fillon dhe thotë se është në telefonin tuaj. Ndjek listën e detyrave të vetë agjentit ose biletat që keni emërtuar.",
+      "Shikoni ekranin e kyçjes ose njoftimet tuaja. Shihni emrin e agjentit, hapin aktual, sa hapa ose bileta janë kryer dhe një shirit progresi.",
+      "Prekni për të hapur bisedën ku e keni kërkuar."
+    ],
+    "notes": [
+      "<strong>iPhone dhe iPad.</strong> Është një Live Activity në ekranin e kyçjes, dhe në Dynamic Island në iPhone që e ka. Kërkon iOS 17.2 ose më të ri. Rrëshqiteni për ta larguar kur nuk e doni më.",
+      "<strong>Android.</strong> Është një njoftim me shirit progresi që qëndron në vend dhe nuk nxjerr zë. Në Android 16 e më lart mund të shfaqet edhe në shiritin e statusit si Live Update. Shtypni <strong>Ndalo</strong> ose rrëshqiteni për ta larguar kur nuk e doni më.",
+      "<strong>Kur puna përfundon,</strong> rezultati mbetet për një orë. Progresi i drejtpërdrejtë që nuk ka ndryshuar për një ditë hiqet.",
+      "Mund të ndiqni pesë punë njëherësh. Heqja e një pune nga telefoni nuk e ndalon punën.",
+      "<settings>Progresi i drejtpërdrejtë te Cilësimet tuaja</settings> tregon çfarë ka tani në telefonin tuaj dhe ka një çelës për të gjitha."
+    ]
+  },
   "steer": {
     "title": "Ndryshoni drejtimin ndërsa punon",
     "steps": [

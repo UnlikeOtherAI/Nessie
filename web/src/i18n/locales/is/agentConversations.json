@@ -187,6 +187,23 @@
       "<strong>Lokið</strong> eða <strong>Cancelled</strong>: það er lokið."
     ]
   },
+  "liveProgress": {
+    "title": "Fáðu framvindu í rauntíma í símann þinn",
+    "intro": "Biddu hvaða umboðsmann sem er um framvindu í rauntíma, og tilkynning í símanum þínum fylgir verkinu þar til því er lokið. Þú þarft Nessie-appið í símanum, innskráð(ur) í sama liði, með tilkynningar leyfðar.",
+    "steps": [
+      "Í samtali við umboðsmanninn skaltu segja hvað þú vilt fylgjast með, til dæmis <strong>Gefðu mér framvindu í rauntíma um útgáfuna</strong> eða <strong>Settu þessi þrjú verkmiða á símann minn</strong>.",
+      "Umboðsmaðurinn ræsir það og segir að það sé í símanum þínum. Það fylgir eigin verkefnalista umboðsmannsins, eða verkmiðunum sem þú nefndir.",
+      "Líttu á læsiskjáinn þinn eða tilkynningarnar. Þú sérð nafn umboðsmannsins, núverandi skref, hversu mörg skref eða verkmiðar eru búin og framvindustiku.",
+      "Pikkaðu á hana til að opna samtalið þar sem þú baðst um það."
+    ],
+    "notes": [
+      "<strong>iPhone og iPad.</strong> Þetta er Live Activity á læsiskjánum og, á iPhone sem er með Dynamic Island, einnig þar. Það krefst iOS 17.2 eða nýrra. Strjúktu því burt þegar þú vilt það ekki lengur.",
+      "<strong>Android.</strong> Þetta er tilkynning með framvindustiku sem helst á sínum stað og gefur ekki frá sér hljóð. Á Android 16 og nýrri getur hún líka birst í stöðustikunni sem Live Update. Ýttu á <strong>Stop</strong> eða strjúktu henni burt þegar þú vilt hana ekki lengur.",
+      "<strong>Þegar verkinu lýkur</strong> helst niðurstaðan í klukkustund. Framvinda í rauntíma sem hefur ekki breyst í einn dag er fjarlægð.",
+      "Þú getur fylgst með fimm verkum í einu. Að taka eitt þeirra af símanum þínum stöðvar ekki verkið.",
+      "<settings>Framvinda í rauntíma í stillingunum þínum</settings> sýnir hvað er í símanum þínum núna og hefur rofa fyrir allt."
+    ]
+  },
   "steer": {
     "title": "Breyttu um stefnu á meðan hann vinnur",
     "steps": [

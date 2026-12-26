@@ -187,6 +187,23 @@
       "<strong>Voltooid</strong> of <strong>Geannuleerd</strong>: het is afgelopen."
     ]
   },
+  "liveProgress": {
+    "title": "Live-voortgang op je telefoon volgen",
+    "intro": "Vraag een willekeurige agent om live-voortgang, dan blijft een melding op je telefoon met het werk meebewegen tot het klaar is. Je hebt de Nessie-app op je telefoon nodig, ingelogd in hetzelfde team, met meldingen toegestaan.",
+    "steps": [
+      "Zeg in het gesprek met de agent wat je wilt volgen, bijvoorbeeld <strong>Geef me live-voortgang over de release</strong> of <strong>Zet deze drie tickets op mijn telefoon</strong>.",
+      "De agent start het en zegt dat het op je telefoon staat. Het volgt de eigen to-dolijst van de agent, of de tickets die je hebt genoemd.",
+      "Kijk op je vergrendelscherm of in je meldingen. Je ziet de naam van de agent, de huidige stap, hoeveel stappen of tickets klaar zijn en een voortgangsbalk.",
+      "Tik erop om het gesprek te openen waar je om vroeg."
+    ],
+    "notes": [
+      "<strong>iPhone en iPad.</strong> Het is een Live Activity op het vergrendelscherm, en op een iPhone met Dynamic Island ook daar. Het vereist iOS 17.2 of later. Veeg het weg als je het niet meer wilt.",
+      "<strong>Android.</strong> Het is een melding met een voortgangsbalk die op zijn plek blijft en geen geluid maakt. Op Android 16 en later kan het ook in de statusbalk verschijnen als Live Update. Druk op <strong>Stoppen</strong> of veeg het weg als je het niet meer wilt.",
+      "<strong>Wanneer het werk eindigt</strong> blijft het resultaat een uur staan. Live-voortgang die een dag lang niet is veranderd, wordt verwijderd.",
+      "Je kunt vijf stukken werk tegelijk volgen. Werk van je telefoon halen stopt het werk niet.",
+      "<settings>Live-voortgang in je instellingen</settings> toont wat nu op je telefoon staat en heeft een schakelaar voor alles."
+    ]
+  },
   "steer": {
     "title": "Verander koers terwijl hij werkt",
     "steps": [

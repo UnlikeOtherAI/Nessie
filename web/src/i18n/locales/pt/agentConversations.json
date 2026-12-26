@@ -187,6 +187,23 @@
       "<strong>Concluído</strong> ou <strong>Cancelado</strong>: terminou."
     ]
   },
+  "liveProgress": {
+    "title": "Acompanhe o progresso ao vivo no seu celular",
+    "intro": "Peça a qualquer agente o progresso ao vivo e uma notificação no seu celular acompanha o trabalho até ele terminar. Você precisa do aplicativo Nessie no celular, conectado à mesma equipe, com as notificações permitidas.",
+    "steps": [
+      "Numa conversa com o agente, diga o que você quer acompanhar, por exemplo <strong>Me mostre o progresso ao vivo da versão</strong> ou <strong>Coloque estes três tickets no meu celular</strong>.",
+      "O agente inicia e diz que está no seu celular. Ele acompanha a lista de tarefas do próprio agente ou os tickets que você indicou.",
+      "Olhe a tela de bloqueio ou as suas notificações. Você vê o nome do agente, a etapa atual, quantas etapas ou tickets já foram concluídos e uma barra de progresso.",
+      "Toque nela para abrir a conversa em que você pediu."
+    ],
+    "notes": [
+      "<strong>iPhone e iPad.</strong> É uma Live Activity na tela de bloqueio e, em um iPhone com Dynamic Island, também nela. Precisa de iOS 17.2 ou posterior. Deslize para tirá-la quando não quiser mais.",
+      "<strong>Android.</strong> É uma notificação com uma barra de progresso que fica no lugar e não emite som. No Android 16 ou posterior, também pode aparecer na barra de status como Live Update. Toque em <strong>Parar</strong> ou deslize para tirá-la quando não quiser mais.",
+      "<strong>Quando o trabalho termina,</strong> o resultado fica disponível por uma hora. O progresso ao vivo que não muda por um dia é removido.",
+      "Você pode acompanhar cinco trabalhos por vez. Tirar um deles do celular não para o trabalho.",
+      "<settings>O progresso ao vivo em Suas configurações</settings> lista o que está no seu celular agora e tem um botão para desligar tudo."
+    ]
+  },
   "steer": {
     "title": "Mude de rumo enquanto trabalha",
     "steps": [

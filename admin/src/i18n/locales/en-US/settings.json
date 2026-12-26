@@ -226,6 +226,33 @@
           "description": "They keep trying to get round a rule you set, after being told it stands."
         }
       }
+    },
+    "live": {
+      "title": "Live progress",
+      "description": "Ask an agent to show you how far a piece of work is, for example “Put the progress of the release on my phone”. It appears on your iPhone’s Lock Screen or in your Android notifications, and moves with the work until it is done.",
+      "allow": "Let agents show progress on my phone",
+      "allowDescription": "Only when you ask for it. Switching this off takes away what is there now.",
+      "now": "On your phone now",
+      "empty": "Nothing is on your phone right now.",
+      "loading": "Loading live progress…",
+      "loadFailed": "Live progress could not be loaded.",
+      "checklist": "Checklist",
+      "ticketCount_one": "{{count}} ticket",
+      "ticketCount_other": "{{count}} tickets",
+      "starting": "Starting",
+      "steps": "Steps {{done}}/{{total}}",
+      "tickets": "Tickets {{done}}/{{total}}",
+      "state": {
+        "working": "Working",
+        "waiting": "Waiting",
+        "done": "Done",
+        "failed": "Failed",
+        "stopped": "Stopped"
+      },
+      "stop": "Stop",
+      "stopping": "Stopping…",
+      "stopLabel": "Take “{{name}}” off your phone",
+      "stopFailed": "It could not be taken off your phone."
     }
   },
   "appearance": {

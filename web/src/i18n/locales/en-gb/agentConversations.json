@@ -187,6 +187,23 @@
       "<strong>Complete</strong> or <strong>Cancelled</strong>: it has ended."
     ]
   },
+  "liveProgress": {
+    "title": "Get live progress on your phone",
+    "intro": "Ask any agent for live progress and a notification on your phone moves with the work until it is done. You need the Nessie app on your phone, signed in to the same team, with notifications allowed.",
+    "steps": [
+      "In a conversation with the agent, say what you want to follow, for example <strong>Give me live progress on the release</strong> or <strong>Put these three tickets on my phone</strong>.",
+      "The agent starts it and says that it is on your phone. It follows the agent’s own to-do list, or the tickets you named.",
+      "Look at your Lock Screen or your notifications. You see the agent’s name, the current step, how many steps or tickets are done and a progress bar.",
+      "Tap it to open the conversation where you asked."
+    ],
+    "notes": [
+      "<strong>iPhone and iPad.</strong> It is a Live Activity on the Lock Screen, and in the Dynamic Island on an iPhone that has one. It needs iOS 17.2 or later. Swipe it away when you no longer want it.",
+      "<strong>Android.</strong> It is a notification with a progress bar that stays in place and makes no sound. On Android 16 and later it can also show in the status bar as a Live Update. Press <strong>Stop</strong> or swipe it away when you no longer want it.",
+      "<strong>When the work ends,</strong> the result stays for an hour. Live progress that has not changed for a day is taken away.",
+      "You can follow five pieces of work at a time. Taking one off your phone does not stop the work.",
+      "<settings>Live progress in Your settings</settings> lists what is on your phone now and has a switch for all of it."
+    ]
+  },
   "steer": {
     "title": "Change course while it works",
     "steps": [

@@ -6,7 +6,7 @@ export const channelsInboxSkill: SectionSkill = {
   id: 'channels-inbox',
   section: 'channels-inbox',
   title: 'Channels · Inbox',
-  when: 'Search and read the team’s Channels inbox: unreads, threads, rooms and DMs; mark read and reply. Also what agents show on this person’s phone as live progress.',
+  when: 'Search and read the team’s Channels inbox: unreads, threads, rooms and DMs; mark read and reply.',
   scopes: { read: ['channels_read'], change: ['channels_write'] },
   things: [
     { kind: 'channel', text: '`channelId` ← nessie_channels_list, nessie_channels_search, nessie_channels_inbox_unread' },
@@ -25,6 +25,8 @@ export const channelsInboxSkill: SectionSkill = {
     'nessie_channels_message_send posts as the person who connected this program and refuses text that looks like '
       + 'a secret.',
     'Sharing a personal mail excerpt into a shared room needs `confirmSharedChannel`.',
+    'Live progress is what agents show on this person’s phone; nessie_live_progress_stop takes it off the phone and '
+      + 'leaves the work running.',
   ],
   elsewhere: [
     { section: 'mail', for: 'The mailboxes a shared excerpt comes from' },

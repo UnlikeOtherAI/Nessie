@@ -187,6 +187,23 @@
       "<strong>Abgeschlossen</strong> oder <strong>Abgebrochen</strong>: Es ist beendet."
     ]
   },
+  "liveProgress": {
+    "title": "Live-Fortschritt auf Ihrem Handy verfolgen",
+    "intro": "Bitten Sie einen beliebigen Agenten um Live-Fortschritt, dann begleitet Sie eine Benachrichtigung auf Ihrem Handy durch die Arbeit, bis sie fertig ist. Sie brauchen die Nessie-App auf Ihrem Handy, angemeldet im selben Team, und erlaubte Benachrichtigungen.",
+    "steps": [
+      "Sagen Sie in der Unterhaltung mit dem Agenten, was Sie verfolgen möchten, zum Beispiel <strong>Zeig mir den Live-Fortschritt des Releases</strong> oder <strong>Zeig diese drei Tickets auf meinem Handy</strong>.",
+      "Der Agent startet es und sagt, dass es auf Ihrem Handy läuft. Verfolgt wird die eigene Aufgabenliste des Agenten oder die Tickets, die Sie genannt haben.",
+      "Sehen Sie auf Ihrem Sperrbildschirm oder in Ihren Benachrichtigungen nach. Sie sehen den Namen des Agenten, den aktuellen Schritt, wie viele Schritte oder Tickets erledigt sind, und einen Fortschrittsbalken.",
+      "Tippen Sie darauf, um die Unterhaltung zu öffnen, in der Sie gefragt haben."
+    ],
+    "notes": [
+      "<strong>iPhone und iPad.</strong> Es ist eine Live Activity auf dem Sperrbildschirm und, auf einem iPhone mit Dynamic Island, auch dort. Dafür brauchen Sie iOS 17.2 oder neuer. Wischen Sie es weg, wenn Sie es nicht mehr möchten.",
+      "<strong>Android.</strong> Es ist eine Benachrichtigung mit einem Fortschrittsbalken, die an ihrem Platz bleibt und keinen Ton macht. Ab Android 16 kann sie auch in der Statusleiste als Live Update erscheinen. Drücken Sie <strong>Stoppen</strong> oder wischen Sie sie weg, wenn Sie sie nicht mehr möchten.",
+      "<strong>Wenn die Arbeit endet,</strong> bleibt das Ergebnis eine Stunde lang sichtbar. Live-Fortschritt, der einen Tag lang unverändert geblieben ist, wird entfernt.",
+      "Sie können fünf Arbeiten gleichzeitig verfolgen. Wenn Sie eine Arbeit von Ihrem Handy entfernen, hält das die Arbeit nicht an.",
+      "<settings>Live-Fortschritt in Ihren Einstellungen</settings> zeigt, was gerade auf Ihrem Handy läuft, und hat einen Schalter für alles."
+    ]
+  },
   "steer": {
     "title": "Den Kurs während der Arbeit ändern",
     "steps": [

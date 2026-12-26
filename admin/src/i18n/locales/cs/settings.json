@@ -226,6 +226,35 @@
           "description": "Opakovaně se snaží obejít pravidlo, které jste nastavili, i když ví, že platí."
         }
       }
+    },
+    "live": {
+      "title": "Živý průběh",
+      "description": "Požádejte agenta, aby vám ukazoval, jak daleko je určitá práce, například „Ukazuj mi na telefonu průběh vydání“. Objeví se na zamykací obrazovce iPhonu nebo v oznámeních Androidu a mění se s prací, dokud není hotová.",
+      "allow": "Agenti smějí ukazovat průběh na mém telefonu",
+      "allowDescription": "Jen když o to požádáte. Vypnutím zmizí i to, co na telefonu právě je.",
+      "now": "Právě na vašem telefonu",
+      "empty": "Na telefonu teď nic není.",
+      "loading": "Načítá se živý průběh…",
+      "loadFailed": "Živý průběh se nepodařilo načíst.",
+      "checklist": "Kontrolní seznam",
+      "ticketCount_one": "{{count}} tiket",
+      "ticketCount_few": "{{count}} tikety",
+      "ticketCount_many": "{{count}} tiketu",
+      "ticketCount_other": "{{count}} tiketů",
+      "starting": "Začíná",
+      "steps": "Kroky {{done}}/{{total}}",
+      "tickets": "Tikety {{done}}/{{total}}",
+      "state": {
+        "working": "Pracuje",
+        "waiting": "Čeká",
+        "done": "Hotovo",
+        "failed": "Selhalo",
+        "stopped": "Zastaveno"
+      },
+      "stop": "Zastavit",
+      "stopping": "Zastavuje se…",
+      "stopLabel": "Odebrat „{{name}}“ z telefonu",
+      "stopFailed": "Z telefonu se to nepodařilo odebrat."
     }
   },
   "appearance": {

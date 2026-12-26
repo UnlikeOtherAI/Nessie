@@ -33,6 +33,7 @@ const sections: GuideSection[] = [
     key: 'notifications',
     subsections: [
       { id: 'notification-kinds', key: 'notificationKinds' },
+      { id: 'live-progress', key: 'liveProgress' },
       { id: 'supervision-alert-choices', key: 'supervisionChoices' },
     ],
   },
@@ -70,6 +71,7 @@ const tags = linkTags({
   computers: '/docs/executors',
   googleGuide: '/docs/google-workspace',
   kinds: '/docs/your-settings#notification-kinds',
+  liveProgress: '/docs/agent-conversations#live-progress',
   localModels: '/docs/local-models',
   portraits: '/docs/your-settings#agent-portraits',
   security: '/docs/security',

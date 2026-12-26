@@ -2,6 +2,7 @@ import { AppState, Platform } from 'react-native'
 import { requireOptionalNativeModule } from 'expo-modules-core'
 import * as WebBrowser from 'expo-web-browser'
 import { getChatModule } from '../../../modules/nessie-chat/platform'
+import { nessieLiveProgress } from '../../../modules/nessie-live-progress'
 import { computerLink } from '../../../modules/nessie-phone-keyboard'
 import { USAGE_ENDPOINTS, type UsageBatch } from '../../../../admin/src/lib/product-usage'
 import { detectedTimeZone } from '../../../../admin/src/lib/time-zones'
@@ -63,7 +64,7 @@ export const ringForCall = chat
  * list of `scripts/lint-person-stores.mjs`, with how it is emptied.
  */
 export const forgetPersonHere = async (userId: string): Promise<void> => {
-  await dismissNativeNotificationCards()
+  await Promise.all([dismissNativeNotificationCards(), nessieLiveProgress?.clear()])
   // Last, because it is the one that can fail: whoever called tries again at the next start.
   if (Platform.OS === 'ios') chat?.forgetPerson?.(userId)
   else forgetAndroidPerson(userId)

@@ -389,6 +389,18 @@
         "Utišan pogovor ne pošlje potisnega obvestila, tudi če vas kdo omeni. Opozorilo se še vedno prikaže v vašem zvončku. Objave, ki jih skrbniki označijo kot obvezne, vas dosežejo tudi iz utišanega pogovora; glejte <channels>Kanali in neposredna sporočila</channels>."
       ]
     },
+    "liveProgress": {
+      "title": "Napredek v živo na vašem telefonu",
+      "text": [
+        "Pod <strong>Napredek v živo</strong> v razdelku <strong>Obvestila</strong> vidite dela agentov, ki jih zdaj spremljate na telefonu. Če želite začeti spremljati delo, <liveProgress>zahtevajte od agenta napredek v živo</liveProgress>."
+      ],
+      "items": [
+        "Pritisnite <strong>Ustavi</strong> poleg dela, da ga odstranite s telefona. Delo se nadaljuje.",
+        "Izklopite <strong>Agenti lahko prikazujejo napredek na mojem telefonu</strong>, da odstranite, kar je zdaj tam, in ne dovolite novih.",
+        "Ko je <strong>Prikaži besedilo sporočila</strong> izklopljeno, napredek v živo kaže, kako daleč je delo, brez njegovega imena in korakov.",
+        "<strong>Mirne ure</strong> in <strong>Način osredotočenosti</strong> ga ne zadržita, ker ste ga zahtevali."
+      ]
+    },
     "supervisionChoices": {
       "title": "Opozorila o osebah, ki jih nadzirate",
       "text": [

@@ -226,6 +226,34 @@
           "description": "Sigue intentando saltarse una norma que pusiste, aunque se le ha dicho que sigue en pie."
         }
       }
+    },
+    "live": {
+      "title": "Progreso en directo",
+      "description": "Pide a un agente que te muestre cómo va un trabajo, por ejemplo «Muéstrame el progreso del lanzamiento en el móvil». Aparece en la pantalla bloqueada del iPhone o en las notificaciones de Android y cambia con el trabajo hasta que termina.",
+      "allow": "Permitir que los agentes muestren el progreso en mi móvil",
+      "allowDescription": "Solo cuando lo pides. Si lo desactivas, también desaparece lo que haya ahora.",
+      "now": "Ahora en tu móvil",
+      "empty": "Ahora mismo no hay nada en tu móvil.",
+      "loading": "Cargando el progreso en directo…",
+      "loadFailed": "No se pudo cargar el progreso en directo.",
+      "checklist": "Lista de tareas",
+      "ticketCount_one": "{{count}} ticket",
+      "ticketCount_many": "{{count}} de tickets",
+      "ticketCount_other": "{{count}} tickets",
+      "starting": "Empezando",
+      "steps": "Pasos {{done}}/{{total}}",
+      "tickets": "Tickets {{done}}/{{total}}",
+      "state": {
+        "working": "En marcha",
+        "waiting": "En espera",
+        "done": "Hecho",
+        "failed": "Error",
+        "stopped": "Detenido"
+      },
+      "stop": "Detener",
+      "stopping": "Deteniendo…",
+      "stopLabel": "Quitar «{{name}}» del móvil",
+      "stopFailed": "No se pudo quitar del móvil."
     }
   },
   "appearance": {

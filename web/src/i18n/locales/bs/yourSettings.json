@@ -389,6 +389,18 @@
         "Utišani razgovor ne šalje push, čak ni kada ste spomenuti. Upozorenje se i dalje pojavljuje u vašem zvonu. Objave koje admini označe kao obavezne stižu vam i iz utišanog razgovora; pogledajte <channels>Kanali i direktne poruke</channels>."
       ]
     },
+    "liveProgress": {
+      "title": "Napredak uživo na vašem telefonu",
+      "text": [
+        "Pod <strong>Napredak uživo</strong> u <strong>Obavještenja</strong> vidite rad agenata koji trenutno pratite na telefonu. Da biste počeli pratiti rad, <liveProgress>zamolite agenta za napredak uživo</liveProgress>."
+      ],
+      "items": [
+        "Pritisnite <strong>Zaustavi</strong> pored rada da ga uklonite s telefona. Rad se nastavlja.",
+        "Isključite <strong>Dozvoli agentima da prikazuju napredak na mom telefonu</strong> da biste uklonili ono što je sada prikazano i da se ne dozvoljava ništa novo.",
+        "Kad je <strong>Prikaži tekst poruke</strong> isključeno, napredak uživo pokazuje koliko je rad odmakao, bez njegovog naziva i koraka.",
+        "<strong>Tihe sate</strong> i <strong>Režim fokusa</strong> ga ne zadržavaju jer ste to tražili."
+      ]
+    },
     "supervisionChoices": {
       "title": "Upozorenja o ljudima koje nadzirete",
       "text": [

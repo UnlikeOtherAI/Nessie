@@ -187,6 +187,23 @@
       "<strong>Lest</strong> jew <strong>Ikkanċellat</strong>: spiċċa."
     ]
   },
+  "liveProgress": {
+    "title": "Ara l-progress live fuq it-telefon tiegħek",
+    "intro": "Itlob lil kwalunkwe aġent progress live, u notifika fuq it-telefon tiegħek se tibqa’ ssegwi x-xogħol sakemm jispiċċa. Għandek bżonn l-app ta’ Nessie fuq it-telefon, imdaħħal fl-istess tim, u b’notifiki permessi.",
+    "steps": [
+      "F’konversazzjoni mal-aġent, għid x’tixtieq issegwi, pereżempju <strong>Agħtini progress live dwar ir-rilaxx</strong> jew <strong>Poġġi dawn it-tliet biljetti fuq it-telefon tiegħi</strong>.",
+      "L-aġent jibdiha u jgħid li qed ikun fuq it-telefon tiegħek. Jsegwi l-lista ta’ xogħol tal-aġent innifsu, jew il-biljetti li semmejt.",
+      "Ara l-lock screen tiegħek jew in-notifiki tiegħek. Tara isem l-aġent, il-pass attwali, kemm pass jew biljett huma lesti u l-barra tal-progress.",
+      "Agħfas fuqha biex tiftaħ il-konversazzjoni fejn talbt."
+    ],
+    "notes": [
+      "<strong>iPhone u iPad.</strong> Hija Live Activity fuq il-lock screen, u fid-Dynamic Island fuq iPhone li jkollu wieħed. Teħtieġ iOS 17.2 jew aktar tard. Iżżeqleqha biex titneħħa meta ma tibqax trid.",
+      "<strong>Android.</strong> Hija notifika b’barra tal-progress li tibqa’ fl-istess post u ma tagħmel l-ebda ħoss. Fuq Android 16 u aktar tard tista’ turi wkoll fl-status bar bħala Live Update. Agħfas <strong>Waqqaf</strong> jew iżżeqleqha meta ma tibqax trid din.",
+      "<strong>Meta x-xogħol jispiċċa,</strong> ir-riżultat jibqa’ għal siegħa. Progress live li ma nbidilx għal ġurnata jitneħħa.",
+      "Tista’ ssegwi ħames xogħlijiet f’daqqa. Li tneħħi xogħol minn fuq it-telefon ma jwaqqafx ix-xogħol.",
+      "<settings>Progress live f’Settings tiegħek</settings> jelenka dak li hemm fuq it-telefon tiegħek issa u għandu swiċċ għal kollox."
+    ]
+  },
   "steer": {
     "title": "Ibdel id-direzzjoni waqt li jaħdem",
     "steps": [

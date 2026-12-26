@@ -389,6 +389,18 @@
         "Een gedempt gesprek stuurt geen push, ook niet als je wordt genoemd. De melding verschijnt nog steeds in je bel. Aankondigingen die beheerders als verplicht markeren, bereiken je ook uit een gedempt gesprek; zie <channels>Kanalen en directe berichten</channels>."
       ]
     },
+    "liveProgress": {
+      "title": "Live-voortgang op je telefoon",
+      "text": [
+        "Onder <strong>Live-voortgang</strong> bij <strong>Meldingen</strong> zie je het werk van agenten dat je nu op je telefoon volgt. Om een stuk werk te volgen, <liveProgress>vraag een agent om live-voortgang</liveProgress>."
+      ],
+      "items": [
+        "Druk naast een stuk werk op <strong>Stoppen</strong> om het van je telefoon te halen. Het werk gaat door.",
+        "Zet <strong>Agenten mogen voortgang op mijn telefoon tonen</strong> uit om wat er nu staat te verwijderen en er geen nieuwe meer toe te staan.",
+        "Met <strong>Berichttekst tonen</strong> uit toont live-voortgang alleen hoe ver het werk is, zonder de naam of de stappen.",
+        "<strong>Stille uren</strong> en <strong>Focusmodus</strong> houden het niet tegen, omdat jij erom hebt gevraagd."
+      ]
+    },
     "supervisionChoices": {
       "title": "Meldingen over mensen die je begeleidt",
       "text": [

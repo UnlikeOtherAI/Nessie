@@ -62,6 +62,8 @@ export type LiveProgressDelivery = {
   changedAt: Date
   revision: number
   ended: boolean
+  /** Ended by the person, or not theirs to see any more: nothing of it stays on the phone. */
+  removed: boolean
   /** More than a count moved, so the phone shows it at once. */
   urgent: boolean
   now: Date
@@ -123,7 +125,8 @@ const startActivity = async (
   if (result.deadToken) {
     // The app registers the next token iOS gives it; until then this iPhone cannot be started.
     await deps.prisma.deviceToken.updateMany({
-      where: { id: device.deviceToken.id, liveActivityStartToken: startToken }, data: { liveActivityStartToken: null } })
+      where: { id: device.deviceToken.id, liveActivityStartToken: startToken },
+      data: { liveActivityStartToken: null } })
     await close(deps, device, delivery.now)
     return 'settled'
   }
@@ -141,7 +144,8 @@ const deliverToIphone = async (
   const push = { at: delivery.now, expiresAt: new Date(delivery.now.getTime() + DELIVER_WITHIN_MS),
     contentState: contentState(delivery), urgent: delivery.urgent }
   const result = await deps.senders.activity(creds, { token: device.activityToken }, delivery.ended
-    ? { ...push, event: 'end', urgent: true, dismissAt: new Date(delivery.now.getTime() + FINISHED_SHOWN_MS) }
+    ? { ...push, event: 'end', urgent: true,
+      dismissAt: delivery.removed ? delivery.now : new Date(delivery.now.getTime() + FINISHED_SHOWN_MS) }
     : { ...push, event: 'update' })
   if (result.ok) {
     await sent(deps, device, delivery)
@@ -165,6 +169,7 @@ const deliverToAndroid = async (
     data: {
       kind: ANDROID_KIND, id: delivery.id, key: device.reportKey, agentName: delivery.agentName,
       path: liveProgressPath(delivery), revision: String(delivery.revision), ended: String(delivery.ended),
+      removed: String(delivery.removed),
       content: JSON.stringify(contentState(delivery)),
     },
   })
