@@ -145,7 +145,7 @@ extension ChatAPI {
     let decoded: ChatValue
     if data.isEmpty {
       decoded = .null
-    } else if let parsed = try? JSONDecoder().decode(ChatValue.self, from: data) {
+    } else if let parsed = ChatValue.decodeJSON(data) {
       decoded = parsed
     } else {
       return nil
@@ -231,18 +231,25 @@ extension ChatAPI {
     if !forceNetwork, headers.isEmpty, let cached = resolveCachedRead(path: path, method: method, body: body) {
       return (cached, cachedSyncAt(path))
     }
-    let cached = cachedRecord(path: path, method: method, body: body)
-    let first = try await performDeltaRequest(
-      path: path, method: method, body: body, cached: cached, includeValidators: true, headers: headers
-    )
-    if let resolved = first.resolved {
-      return (resolved, first.syncAt ?? cachedSyncAt(path))
+    let execute: () async throws -> (ChatValue, String?) = { [self] in
+      let cached = cachedRecord(path: path, method: method, body: body)
+      let first = try await performDeltaRequest(
+        path: path, method: method, body: body, cached: cached, includeValidators: true, headers: headers
+      )
+      if let resolved = first.resolved {
+        return (resolved, first.syncAt ?? cachedSyncAt(path))
+      }
+      let recovered = try await performDeltaRequest(
+        path: path, method: method, body: body, cached: nil, includeValidators: false, headers: headers
+      )
+      guard let resolved = recovered.resolved else { throw URLError(.cannotDecodeContentData) }
+      return (resolved, recovered.syncAt)
     }
-    let recovered = try await performDeltaRequest(
-      path: path, method: method, body: body, cached: nil, includeValidators: false, headers: headers
-    )
-    guard let resolved = recovered.resolved else { throw URLError(.cannotDecodeContentData) }
-    return (resolved, recovered.syncAt)
+    if method.uppercased() == "GET", body == nil, headers.isEmpty {
+      let dedupeKey = "\(cacheScope)|\(generation)|\(forceNetwork ? "1" : "0")|\(ChatReadCache.normalizePath(path))"
+      return try await ChatInFlightReads.shared.run(key: dedupeKey, operation: execute)
+    }
+    return try await execute()
   }
 
   private func performDeltaRequest(
@@ -270,5 +277,75 @@ extension ChatAPI {
       requestStartedAt: startedAt, requestEpoch: requestEpoch
     )
     return (resolved, syncAt)
+  }
+}
+
+/// Shared ephemeral `URLSession` pool keyed by origin so Channels, Clients, and child pages
+/// reuse warm HTTP/2 + TLS connections instead of performing a fresh handshake per screen.
+final class ChatSessionPool: @unchecked Sendable {
+  static let shared = ChatSessionPool()
+  private let lock = NSLock()
+  private var sessions: [String: URLSession] = [:]
+
+  func session(for origin: URL) -> URLSession {
+    let key = origin.absoluteString
+    return lock.withLock {
+      if let existing = sessions[key] { return existing }
+      let config = URLSessionConfiguration.ephemeral
+      config.httpShouldSetCookies = false
+      config.urlCache = nil
+      config.httpMaximumConnectionsPerHost = 12
+      let created = URLSession(configuration: config, delegate: ChatRedirects(), delegateQueue: nil)
+      sessions[key] = created
+      return created
+    }
+  }
+
+  func data(for request: URLRequest, in session: URLSession, tag: String) async throws -> (Data, URLResponse) {
+    final class Box: @unchecked Sendable { var task: URLSessionDataTask? }
+    let box = Box()
+    return try await withTaskCancellationHandler {
+      try await withCheckedThrowingContinuation { continuation in
+        let task = session.dataTask(with: request) { data, response, error in
+          if let error {
+            continuation.resume(throwing: error)
+          } else if let data, let response {
+            continuation.resume(returning: (data, response))
+          } else {
+            continuation.resume(throwing: URLError(.badServerResponse))
+          }
+        }
+        task.taskDescription = tag
+        box.task = task
+        if Task.isCancelled { task.cancel() } else { task.resume() }
+      }
+    } onCancel: {
+      box.task?.cancel()
+    }
+  }
+}
+
+/// Coalesces identical in-flight GET reads per `(scope, generation, path, forceNetwork)` so
+/// concurrent views requesting the same endpoint share one network round trip.
+final class ChatInFlightReads: @unchecked Sendable {
+  static let shared = ChatInFlightReads()
+  private let lock = NSLock()
+  private var tasks: [String: Task<(ChatValue, String?), Error>] = [:]
+
+  func run(
+    key: String,
+    operation: @escaping () async throws -> (ChatValue, String?)
+  ) async throws -> (ChatValue, String?) {
+    let (task, isOwner): (Task<(ChatValue, String?), Error>, Bool) = lock.withLock {
+      if let existing = tasks[key] { return (existing, false) }
+      let created = Task { try await operation() }
+      tasks[key] = created
+      return (created, true)
+    }
+    if isOwner {
+      defer { lock.withLock { if tasks[key] == task { tasks.removeValue(forKey: key) } } }
+      return try await task.value
+    }
+    return try await task.value
   }
 }

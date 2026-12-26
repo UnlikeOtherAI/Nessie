@@ -2,6 +2,10 @@ package works.nessie.chat
 
 import androidx.compose.runtime.*
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import org.json.JSONObject
 import works.nessie.ui.*
 
@@ -37,21 +41,40 @@ internal fun RecordsPage(session: PageSession) {
             PageRedirect(session, "/comms/customers")
         } else {
             val read = readPage(session.route.owner to session.route.address, actions.version) {
-                val authorities = session.get("$CLIENTS_API/crm-authorities")
-                val authority = authorities.rows("authorities").firstOrNull {
-                    it.text("teamId") == session.route.team && (!fixed || (it.text("provider") == parts[2] &&
-                        (parts[3] == session.route.team || (family == "customers" &&
-                            parts[3] == it.text("externalTeamId")))))
-                }
-                val catalog = if (authority == null) JSONObject() else {
-                    val identity = segment(authority.text("provider")) + "/" + segment(session.route.team)
-                    session.get("$CLIENTS_API/crm-profiles/$identity/catalog").also {
-                        require(it.text("provider") == authority.text("provider") &&
-                            it.text("teamId") == session.route.team)
+                coroutineScope {
+                    val authoritiesJob = async { session.get("$CLIENTS_API/crm-authorities") }
+                    val specProvider = if (fixed) segment(parts[2]) else ""
+                    val specCatalogJob: Deferred<JSONObject?>? = if (specProvider.isNotEmpty()) async {
+                        try {
+                            session.get("$CLIENTS_API/crm-profiles/$specProvider/${segment(session.route.team)}/catalog")
+                        } catch (cancelled: CancellationException) {
+                            throw cancelled
+                        } catch (_: Exception) {
+                            null
+                        }
+                    } else null
+                    val authorities = authoritiesJob.await()
+                    val authority = authorities.rows("authorities").firstOrNull {
+                        it.text("teamId") == session.route.team && (!fixed || (it.text("provider") == parts[2] &&
+                            (parts[3] == session.route.team || (family == "customers" &&
+                                parts[3] == it.text("externalTeamId")))))
                     }
+                    val catalog = if (authority == null) JSONObject() else {
+                        val expectedProvider = authority.text("provider")
+                        val speculative = if (expectedProvider == parts.getOrNull(2)) specCatalogJob?.await() else null
+                        if (speculative != null && speculative.text("provider") == expectedProvider &&
+                            speculative.text("teamId") == session.route.team) {
+                            speculative
+                        } else {
+                            val identity = segment(expectedProvider) + "/" + segment(session.route.team)
+                            session.get("$CLIENTS_API/crm-profiles/$identity/catalog").also {
+                                require(it.text("provider") == expectedProvider && it.text("teamId") == session.route.team)
+                            }
+                        }
+                    }
+                    RecordCatalogue(authority, catalog,
+                        authorities.rows("teams").any { it.id == session.route.team && it.optBoolean("canConfigure") })
                 }
-                RecordCatalogue(authority, catalog,
-                    authorities.rows("teams").any { it.id == session.route.team && it.optBoolean("canConfigure") })
             }
             ClientsRead(session, read, actions, session.records("detail.unavailable")) { data ->
                 val provider = data.authority?.text("provider").orEmpty()
@@ -109,14 +132,19 @@ private fun RecordDirectory(
     val read = readPage(session.route.owner to path, actions.version) {
         val data = session.get(path)
         // Business and location rows carry facts beside the name, and naming a choice needs the schema.
-        val schemas = if (scope.kind != "businesses" && !location) emptyMap() else data.rows("records")
-            .filter { it.text("teamId") == scope.team && it.text("provider") == scope.provider }
-            .map { it.text("objectId") }.filter { segment(it).isNotEmpty() }.distinct()
-            .associateWith { id ->
-                try { session.get(scope.copy(objectId = id).base + "/schema") }
-                catch (cancelled: CancellationException) { throw cancelled }
-                catch (_: Exception) { JSONObject() }
-            }
+        val schemas = if (scope.kind != "businesses" && !location) emptyMap() else coroutineScope {
+            data.rows("records")
+                .filter { it.text("teamId") == scope.team && it.text("provider") == scope.provider }
+                .map { it.text("objectId") }.filter { segment(it).isNotEmpty() }.distinct()
+                .map { id ->
+                    async {
+                        val schema = try { session.get(scope.copy(objectId = id).base + "/schema") }
+                        catch (cancelled: CancellationException) { throw cancelled }
+                        catch (_: Exception) { JSONObject() }
+                        id to schema
+                    }
+                }.awaitAll().toMap()
+        }
         data to schemas
     }
     ClientsField(session.records("profiles.searchRecords"), draft) { draft = it }

@@ -39,7 +39,12 @@ class NessieChatModule : Module() {
         sendEvent("onDictation", mapOf("id" to id, "command" to command))
     }
     private val renderer = ClientRenderer { sendEvent("onClientRender", it) }
-    private val client by lazy { OkHttpClient.Builder().followRedirects(false).followSslRedirects(false).build() }
+    private val client by lazy {
+        val dispatcher = okhttp3.Dispatcher().apply { maxRequests = 64; maxRequestsPerHost = 16 }
+        OkHttpClient.Builder().dispatcher(dispatcher)
+            .connectionPool(okhttp3.ConnectionPool(10, 5, TimeUnit.MINUTES))
+            .followRedirects(false).followSslRedirects(false).build()
+    }
     private val meetingClient by lazy { client.newBuilder().retryOnConnectionFailure(false).build() }
     /** Live connections stay open, a few for every page kept: OkHttp's five a host would leave a later one waiting. */
     private val streaming by lazy {

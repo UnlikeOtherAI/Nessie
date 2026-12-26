@@ -43,6 +43,37 @@ enum ChatValue: Hashable, Decodable {
   }
   var yes: Bool { self == .flag(true) }
   var id: String { self["id"].text }
+
+  /// Fast JSON decoding via `JSONSerialization` to avoid `JSONDecoder` throwing multiple
+  /// `DecodingError.typeMismatch` errors for every object and array node.
+  static func decodeJSON(_ data: Data) -> ChatValue? {
+    guard !data.isEmpty,
+      let raw = try? JSONSerialization.jsonObject(with: data, options: .fragmentsAllowed)
+    else { return nil }
+    return fromFoundation(raw)
+  }
+
+  private static func fromFoundation(_ raw: Any) -> ChatValue {
+    if raw is NSNull { return .null }
+    if let text = raw as? String { return .string(text) }
+    if let number = raw as? NSNumber {
+      if CFGetTypeID(number) == CFBooleanGetTypeID() {
+        return .flag(number.boolValue)
+      }
+      return .number(number.doubleValue)
+    }
+    if let array = raw as? [Any] {
+      return .array(array.map(fromFoundation))
+    }
+    if let dict = raw as? [String: Any] {
+      var mapped: [String: ChatValue] = Dictionary(minimumCapacity: dict.count)
+      for (key, value) in dict {
+        mapped[key] = fromFoundation(value)
+      }
+      return .object(mapped)
+    }
+    return .null
+  }
   var label: String {
     [self["displayName"].text, self["name"].text, self["label"].text, self["title"].text].first {
       !$0.isEmpty

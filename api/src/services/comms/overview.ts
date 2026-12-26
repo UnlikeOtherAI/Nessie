@@ -46,16 +46,12 @@ export const loadCommsOverviewQueue = async (
   contactLabels: (contactIds: string[]) => Promise<Map<string, string>>,
   viewer?: { actor: AuthorizedActionContext; personDisplays: LivePersonDisplayResolver },
 ): Promise<CommsOverviewQueue> => {
-  const counts = await countOpenCommsConversations(prisma, scope, input.teamId)
-  const tabCounts = { open: counts.all, assigned: counts.assigned, unassigned: counts.unassigned }
-  const pageCount = Math.max(1, Math.ceil(tabCounts[input.tab] / COMMS_OVERVIEW_QUEUE_PAGE_SIZE))
-  const page = Math.min(input.page, pageCount)
-  const conversations = await prisma.commsConversation.findMany({
+  const queryPage = (pageNumber: number) => prisma.commsConversation.findMany({
     where: commsConversationWhere(scope, {
       view: TAB_VIEW[input.tab], state: 'open', teamId: input.teamId,
     }),
     orderBy: COMMS_INBOX_ORDER,
-    skip: (page - 1) * COMMS_OVERVIEW_QUEUE_PAGE_SIZE,
+    skip: (pageNumber - 1) * COMMS_OVERVIEW_QUEUE_PAGE_SIZE,
     take: COMMS_OVERVIEW_QUEUE_PAGE_SIZE,
     select: {
       id: true,
@@ -73,16 +69,44 @@ export const loadCommsOverviewQueue = async (
       },
     },
   })
-  const latestMessages = await loadCommsLatestMessages(prisma, conversations.map((row) => row.id))
+  let counts: Awaited<ReturnType<typeof countOpenCommsConversations>>
+  let conversations: Awaited<ReturnType<typeof queryPage>>
+  let pageCount: number
+  let page: number
+  if (input.page <= 1) {
+    ;[counts, conversations] = await Promise.all([
+      countOpenCommsConversations(prisma, scope, input.teamId),
+      queryPage(1),
+    ])
+    const tabCountsFirst = { open: counts.all, assigned: counts.assigned, unassigned: counts.unassigned }
+    pageCount = Math.max(1, Math.ceil(tabCountsFirst[input.tab] / COMMS_OVERVIEW_QUEUE_PAGE_SIZE))
+    page = 1
+  } else {
+    counts = await countOpenCommsConversations(prisma, scope, input.teamId)
+    const tabCountsNext = { open: counts.all, assigned: counts.assigned, unassigned: counts.unassigned }
+    pageCount = Math.max(1, Math.ceil(tabCountsNext[input.tab] / COMMS_OVERVIEW_QUEUE_PAGE_SIZE))
+    page = Math.min(input.page, pageCount)
+    conversations = await queryPage(page)
+  }
+  const tabCounts = { open: counts.all, assigned: counts.assigned, unassigned: counts.unassigned }
+  if (conversations.length === 0) {
+    return { counts: tabCounts, page, pageCount, rows: [] }
+  }
   const assigneeIds = [...new Set(conversations.flatMap((row) =>
     row.assignedUserId ? [row.assignedUserId] : []))]
-  const people = viewer?.actor.tenant.teamId ? await viewer.personDisplays.resolve(prisma, {
-    organizationId: viewer.actor.tenant.organizationId, teamId: viewer.actor.tenant.teamId,
-    userIds: assigneeIds, identity: viewer.actor.actionContext.uoaIdentity,
-  }) : []
+  const contactIds = [...new Set(conversations.flatMap((row) =>
+    row.streams[0]?.stream.identity ? [row.streams[0].stream.identity.contactId] : []))]
+  const [latestMessages, people, contactNames] = await Promise.all([
+    loadCommsLatestMessages(prisma, conversations.map((row) => row.id)),
+    assigneeIds.length > 0 && viewer?.actor.tenant.teamId
+      ? viewer.personDisplays.resolve(prisma, {
+          organizationId: viewer.actor.tenant.organizationId, teamId: viewer.actor.tenant.teamId,
+          userIds: assigneeIds, identity: viewer.actor.actionContext.uoaIdentity,
+        })
+      : Promise.resolve([]),
+    contactIds.length > 0 ? contactLabels(contactIds) : Promise.resolve(new Map<string, string>()),
+  ])
   const labels = new Map(people.map(person => [person.userId, person.displayName]))
-  const contactNames = await contactLabels([...new Set(conversations.flatMap((row) =>
-    row.streams[0]?.stream.identity ? [row.streams[0].stream.identity.contactId] : []))])
   return {
     counts: tabCounts,
     page,
@@ -139,12 +163,14 @@ export const loadCommsOverviewTeam = async (
 ): Promise<CommsOverviewTeam> => {
   const teamIds = teamId ? [teamId] : commsScopeTeamIds(scope)
   if (teamIds.length === 0) return { members: [] }
-  const roster = await loadCommsRoster(prisma, actor, teamIds, directory)
-  const grouped = await prisma.commsConversation.groupBy({
-    by: ['assignedUserId'],
-    where: commsConversationWhere(scope, { view: 'assigned', state: 'open', teamId }),
-    _count: { _all: true },
-  })
+  const [roster, grouped] = await Promise.all([
+    loadCommsRoster(prisma, actor, teamIds, directory),
+    prisma.commsConversation.groupBy({
+      by: ['assignedUserId'],
+      where: commsConversationWhere(scope, { view: 'assigned', state: 'open', teamId }),
+      _count: { _all: true },
+    }),
+  ])
   const open = new Map(grouped.map((row) => [row.assignedUserId, row._count._all]))
   return {
     members: roster

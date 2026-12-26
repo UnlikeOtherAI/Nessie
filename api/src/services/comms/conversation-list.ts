@@ -50,8 +50,16 @@ export const loadCommsConversationList = async ({ prisma, contacts, stages, acto
   if (query.cursor && !cursor) {
     return { state: 'invalid_cursor' }
   }
-  const salesStages = query.stage && !query.lifecycle ? null : await readInboxSalesStages(prisma, scope)
-  if (query.lifecycle && !salesStages) return { state: 'lifecycle_unavailable' }
+  // Start sales-stage resolution in parallel with conversation selection whenever
+  // the query does not require validating a lifecycle filter before listing.
+  const salesStagesPromise = query.stage && !query.lifecycle
+    ? Promise.resolve(null)
+    : readInboxSalesStages(prisma, scope)
+  let salesStages: Awaited<typeof salesStagesPromise> = null
+  if (query.lifecycle) {
+    salesStages = await salesStagesPromise
+    if (!salesStages) return { state: 'lifecycle_unavailable' }
+  }
   let where = commsConversationWhere(scope, query)
   if (query.stage) {
     // A stage lives in the CRM: it narrows to the contacts it holds there,
@@ -65,18 +73,29 @@ export const loadCommsConversationList = async ({ prisma, contacts, stages, acto
   const senderPage = query.groupBy && !query.lifecycle
     ? await loadCommsSenderList(prisma, where, sort, query.cursor, binding) : null
   const senderIds = senderPage?.groups.map((group) => group.anchorId)
-  const rows = await prisma.commsConversation.findMany({
-    where: senderIds ? { AND: [where, { id: { in: senderIds } }] }
-      : cursor ? { AND: [where, commsConversationsAfter(cursor)] } : where,
-    include: { streams: { include: { stream: { include: {
-      endpoint: { select: {
-        provider: true, audience: true, externalAccountId: true, personalOwnerUserId: true, roomChannelId: true,
-        grants: { where: { userId: actor.actor.actorId }, select: { role: true } },
-      } },
-    } } } } },
-    orderBy: commsConversationOrder(sort),
-    take: 51,
-  })
+  if (senderIds && senderIds.length === 0) {
+    await salesStagesPromise
+    return { state: 'ready', value: { conversations: [] } }
+  }
+  const [rows, resolvedSalesStages] = await Promise.all([
+    prisma.commsConversation.findMany({
+      where: senderIds ? { AND: [where, { id: { in: senderIds } }] }
+        : cursor ? { AND: [where, commsConversationsAfter(cursor)] } : where,
+      include: { streams: { include: { stream: { include: {
+        endpoint: { select: {
+          provider: true, audience: true, externalAccountId: true, personalOwnerUserId: true, roomChannelId: true,
+          grants: { where: { userId: actor.actor.actorId }, select: { role: true } },
+        } },
+      } } } } },
+      orderBy: commsConversationOrder(sort),
+      take: 51,
+    }),
+    query.lifecycle ? Promise.resolve(salesStages) : salesStagesPromise,
+  ])
+  salesStages = resolvedSalesStages
+  if (rows.length === 0) {
+    return { state: 'ready', value: { conversations: [] } }
+  }
 
   const page = senderPage ? senderPage.groups.flatMap((group) => rows.filter((row) => row.id === group.anchorId))
     : rows.slice(0, 50)
