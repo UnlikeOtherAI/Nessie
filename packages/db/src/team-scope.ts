@@ -42,6 +42,19 @@ export const projectInTeamWhere = (selectedTeamId: string, viewer: TeamViewer): 
 export type TeamViewer = string | null
 
 /**
+ * When a caller has already live-checked `guest_setups` for `(teamId, userId)`
+ * in the same request and proved the person is NOT a guest (`isGuest === false`),
+ * every `notGuestWhere(userId)` arm is unconditionally true, so the team-scope
+ * predicates simplify to the non-guest (`null`) form with zero nested
+ * `guest_setups` subqueries. Unknown (`undefined`) or `true` stays fail-closed
+ * and evaluates the full guest predicate in SQL.
+ */
+export const teamScopeViewer = (
+  userId: string | null | undefined,
+  isGuest?: boolean,
+): TeamViewer => (isGuest === false ? null : userId ?? null)
+
+/**
  * The person an action context acts for: the signed-in user, or whoever an
  * agent is working for. Null for an agent working for nobody.
  */

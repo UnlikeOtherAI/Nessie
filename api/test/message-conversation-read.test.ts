@@ -81,5 +81,6 @@ test('the unread query resolves a message-level cursor before the legacy contain
   assert.equal(counts.get(THREAD_ID), 2)
   assert.match(sql, /message_conversation_read_states/)
   assert.match(sql, /COALESCE\(m\.root_message_id, m\.id\)/)
-  assert.match(sql, /COALESCE\(mcrs\.last_read_at, trs\.last_read_at\)/)
+  assert.match(sql, /trs\.last_read_at AS thread_last_read_at/)
+  assert.match(sql, /COALESCE\(mcrs\.last_read_at, r\.thread_last_read_at\)/)
 })

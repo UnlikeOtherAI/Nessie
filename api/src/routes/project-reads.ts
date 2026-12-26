@@ -1,6 +1,6 @@
 import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
-import { selectedTeamIdOf } from '@nessie/db'
+import { selectedTeamIdOf, teamScopeViewer } from '@nessie/db'
 import { z } from 'zod'
 import {
   isMirroredUoaTeamMember,
@@ -23,6 +23,7 @@ import {
 import { ProjectMemberRecordSchema, ProjectRecordSchema } from '../contracts/team.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { withDirectorySharedTeams, withProjectSharedTeams } from '../services/project-shared-teams.js'
+import { requestAdmissionFactsOf } from '../services/request-admission-cache.js'
 import { listSelectedTeamPeople } from '../services/selected-team-people.js'
 import type { RouteDeps } from './types.js'
 
@@ -48,6 +49,21 @@ export const registerProjectReadRoutes = (app: FastifyInstance, deps: RouteDeps)
     limit: z.coerce.number().int().positive().max(50).optional(),
   })
 
+  const projectViewerOf = (actorContext: NonNullable<ReturnType<typeof requireActorContext>>) => {
+    const teamId = selectedTeamIdOf(actorContext.tenant)
+    const admitted = requestAdmissionFactsOf(actorContext)
+    const viewerIsGuest = admitted && admitted.teamId === teamId && admitted.userId === actorContext.actor.actorId
+      ? admitted.isGuest
+      : undefined
+    return {
+      isOrganizationAdmin: isAdminActor(actorContext),
+      organizationId: actorContext.tenant.organizationId,
+      teamId,
+      userId: actorContext.actor.actorId,
+      ...(viewerIsGuest !== undefined ? { viewerIsGuest } : {}),
+    }
+  }
+
   app.get('/api/v1/tasks/projects', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
@@ -55,12 +71,7 @@ export const registerProjectReadRoutes = (app: FastifyInstance, deps: RouteDeps)
     // Anybody but an organisation owner or admin only sees the projects they
     // are a member of. The shared reader is the one the `project_list` tool
     // asks too.
-    const viewer = {
-      isOrganizationAdmin: isAdminActor(actorContext),
-      organizationId: actorContext.tenant.organizationId,
-      teamId: selectedTeamIdOf(actorContext.tenant),
-      userId: actorContext.actor.actorId,
-    }
+    const viewer = projectViewerOf(actorContext)
     const projects = await withProjectSharedTeams(prisma, viewer, await listProjectsForUser(prisma, viewer))
 
     return createApiResponse(ProjectRecordSchema.array().parse(projects))
@@ -76,12 +87,7 @@ export const registerProjectReadRoutes = (app: FastifyInstance, deps: RouteDeps)
 
     const query = parseInput(PaginationParamsSchema, request.query, reply)
     if (!query) return reply
-    const viewer = {
-      isOrganizationAdmin: isAdminActor(actorContext),
-      organizationId: actorContext.tenant.organizationId,
-      teamId: selectedTeamIdOf(actorContext.tenant),
-      userId: actorContext.actor.actorId,
-    }
+    const viewer = projectViewerOf(actorContext)
     const page = await listProjectDirectoryPage(prisma, viewer, query, {
       personDisplays: deps.personDisplays, uoaIdentity: actorContext.actionContext.uoaIdentity,
     })
@@ -133,19 +139,18 @@ export const registerProjectReadRoutes = (app: FastifyInstance, deps: RouteDeps)
     if (!actorContext) return reply
 
     const { projectId } = routeParams(request.params, 'projectId')
-    const viewer = {
-      isOrganizationAdmin: isAdminActor(actorContext),
-      organizationId: actorContext.tenant.organizationId,
-      teamId: selectedTeamIdOf(actorContext.tenant),
-      userId: actorContext.actor.actorId,
-    }
+    const viewer = projectViewerOf(actorContext)
+    const admitted = requestAdmissionFactsOf(actorContext)
+    const externalOrgId = admitted && admitted.organizationId === viewer.organizationId
+      ? admitted.externalOrgId
+      : undefined
     const project = await prisma.project.findFirst({
       where: {
         channelRoot: false,
         deletedAt: null,
         id: projectId,
         organizationId: viewer.organizationId,
-        AND: [projectInTeamWhere(viewer.teamId, viewer.userId)],
+        AND: [projectInTeamWhere(viewer.teamId, teamScopeViewer(viewer.userId, viewer.viewerIsGuest))],
       },
       include: {
         ...projectViewerCountsInclude(viewer.userId),
@@ -174,9 +179,20 @@ export const registerProjectReadRoutes = (app: FastifyInstance, deps: RouteDeps)
       isOrganizationAdmin: project.isSecurityProject ? false : viewer.isOrganizationAdmin,
     })
 
-    const people = await deps.personDisplays.resolve(prisma,{organizationId:actorContext.tenant.organizationId,
-      teamId:selectedTeamIdOf(actorContext.tenant),userIds:project.members.map(member=>member.userId),
-      identity:actorContext.actionContext.uoaIdentity})
+    const peoplePromise = deps.personDisplays.resolve(prisma, {
+      organizationId: actorContext.tenant.organizationId,
+      teamId: viewer.teamId,
+      userIds: project.members.map(member => member.userId),
+      identity: actorContext.actionContext.uoaIdentity,
+      ...(externalOrgId !== undefined ? { externalOrgId } : {}),
+    })
+    const [people, fullRecords] = await Promise.all([
+      peoplePromise,
+      access === 'limited'
+        ? Promise.resolve(null)
+        : withProjectSharedTeams(prisma, viewer, [toProjectRecord(project, { viewerCanWrite:
+            !project.archivedAt && (viewer.isOrganizationAdmin || isMember) })]),
+    ])
     const byId = new Map(people.map(person=>[person.userId,person]))
     const members = project.members.map(member=>({userId:parseUserId(member.userId),
       displayName:byId.get(member.userId)?.displayName ?? null,
@@ -192,8 +208,7 @@ export const registerProjectReadRoutes = (app: FastifyInstance, deps: RouteDeps)
     if (access === 'limited') {
       return createApiResponse(ProjectDirectoryEntrySchema.parse({ access: 'limited', ...base }))
     }
-    const [record] = await withProjectSharedTeams(prisma, viewer, [toProjectRecord(project, { viewerCanWrite:
-      !project.archivedAt && (viewer.isOrganizationAdmin || isMember) })])
+    const [record] = fullRecords!
     return createApiResponse(ProjectDirectoryEntrySchema.parse({
       access: 'full',
       ...base,

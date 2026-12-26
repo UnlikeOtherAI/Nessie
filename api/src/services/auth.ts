@@ -22,6 +22,7 @@ import { resolveUoaBaseUrl } from './uoa-base-url.js'
 import { isUoaConfigured, loadUoaSettings, uoaTeamSignIn } from './uoa-auth.js'
 import type { SessionTokenClaims } from '../auth/session.js'
 import type { AuthProviderDescriptor } from '../contracts/auth.js'
+import { requestAdmissionFactsOf } from './request-admission-cache.js'
 import {
   readCurrentUoaTeamDirectory,
   type UoaDirectoryRefreshDeps,
@@ -104,10 +105,11 @@ export const createActorContextFromClaims = (
   },
 })
 
-export const loadUserMemberships = async (
+const loadUserMembershipsWithInterfaces = async (
   prisma: PrismaClient,
   userId: string,
-): Promise<MeMembership[]> => {
+  extraInterfaceTeamIds: readonly string[] = [],
+): Promise<{ memberships: MeMembership[]; interfaces: Map<string, MeResponse['context']['teamInterface']> }> => {
   // Three flat queries grouped in memory rather than a nested loop: this runs on
   // every /auth/me, and the previous shape issued one project query per
   // organisation plus one team query per project.
@@ -141,7 +143,10 @@ export const loadUserMemberships = async (
 
   type MeTeam = MeMembership['projects'][number]['teams'][number]
   const teamsByProject = new Map<string, MeTeam[]>()
-  const interfaces = await readTeamInterfaces(prisma, teamMembers.map((tm) => tm.team.id))
+  const interfaces = await readTeamInterfaces(prisma, [
+    ...teamMembers.map((tm) => tm.team.id),
+    ...extraInterfaceTeamIds,
+  ])
   for (const tm of teamMembers) {
     // Canonical ownership wins. The old FK is only a transition reader for
     // records the audited backfill has not yet assigned.
@@ -172,13 +177,21 @@ export const loadUserMemberships = async (
     projectsByOrganization.set(pm.project.organizationId, list)
   }
 
-  return orgMembers.flatMap((om) => om.role ? [{
-    organizationId: parseOrganizationId(om.organization.id),
-    ...(om.organization.name ? { organizationName: om.organization.name } : {}),
-    role: om.role,
-    projects: projectsByOrganization.get(om.organizationId) ?? [],
-  }] : [])
+  return {
+    interfaces,
+    memberships: orgMembers.flatMap((om) => om.role ? [{
+      organizationId: parseOrganizationId(om.organization.id),
+      ...(om.organization.name ? { organizationName: om.organization.name } : {}),
+      role: om.role,
+      projects: projectsByOrganization.get(om.organizationId) ?? [],
+    }] : []),
+  }
 }
+
+export const loadUserMemberships = async (
+  prisma: PrismaClient,
+  userId: string,
+): Promise<MeMembership[]> => (await loadUserMembershipsWithInterfaces(prisma, userId)).memberships
 
 const parseHttpUrl = (value: unknown): string | undefined => {
   if (typeof value !== 'string') return undefined
@@ -260,9 +273,18 @@ export const buildMeResponse = async (
   // App-owned custody/transport and matching ephemeral request admission; never durable membership data.
   uoaDirectoryRefreshDeps: UoaDirectoryRefreshDeps & { admittedActor?: AuthorizedActionContext } = {},
 ): Promise<MeResponse> => {
-  const [memberships, uoaDirectory, profile, canonicalRole, teamInterface, supervision, sectionPolicy,
+  const admitted = requestAdmissionFactsOf(uoaDirectoryRefreshDeps.admittedActor)
+  const admittedMatches = Boolean(
+    admitted
+    && admitted.organizationId === claims.org
+    && admitted.teamId === claims.team
+    && admitted.userId === user.id,
+  )
+  const [membershipBundle, uoaDirectory, profile, canonicalRole, uoaTeamInterface, supervision, sectionPolicy,
     guest, projectId] = await Promise.all([
-    claims.providerType === 'uoa' ? Promise.resolve([]) : loadUserMemberships(prisma, user.id),
+    claims.providerType === 'uoa'
+      ? Promise.resolve({ memberships: [] as MeMembership[], interfaces: new Map<string, MeResponse['context']['teamInterface']>() })
+      : loadUserMembershipsWithInterfaces(prisma, user.id, [parseTeamId(claims.team)]),
     loadUoaTeamDirectory(prisma, user.id, {
       identity: claims.uoaIdentity,
       organizationId: parseOrganizationId(claims.org),
@@ -273,12 +295,24 @@ export const buildMeResponse = async (
     claims.providerType === 'uoa' && !uoaDirectoryRefreshDeps.admittedActor?.actor.roles?.[0]
       ? authorizeUoaRequest(claims.uoaIdentity?.organizationId ?? '', claims.uoaIdentity, uoaDirectoryRefreshDeps)
       : Promise.resolve(null),
-    readTeamInterface(prisma, parseTeamId(claims.team)),
+    claims.providerType === 'uoa'
+      ? readTeamInterface(prisma, parseTeamId(claims.team))
+      : Promise.resolve(null),
     readMemberSupervision(prisma, { organizationId: claims.org, teamId: claims.team, userId: user.id }),
-    readTeamSectionPolicy(prisma, claims.team, user.id),
-    isTeamGuest(prisma, { teamId: claims.team, userId: user.id }),
-    guestSessionProject(prisma, { projectId: claims.proj, teamId: claims.team, userId: user.id }),
+    admittedMatches
+      ? Promise.resolve(admitted!.teamSectionPolicy)
+      : readTeamSectionPolicy(prisma, claims.team, user.id),
+    admittedMatches
+      ? Promise.resolve(admitted!.isGuest)
+      : isTeamGuest(prisma, { teamId: claims.team, userId: user.id }),
+    admittedMatches && !admitted!.isGuest
+      ? Promise.resolve(claims.proj)
+      : guestSessionProject(prisma, { projectId: claims.proj, teamId: claims.team, userId: user.id }),
   ])
+  const { memberships } = membershipBundle
+  const teamInterface = uoaTeamInterface
+    ?? membershipBundle.interfaces.get(parseTeamId(claims.team))
+    ?? DEFAULT_TEAM_INTERFACE
 
   // Bound UI permissions use current canonical admission, never stale signed roles.
   let activeRole = memberships.find(membership => membership.organizationId === claims.org)?.role

@@ -52,6 +52,8 @@ export type SpaceViewerTeam = {
    * a page a colleague handed them may be filed under one they are not in.
    */
   allProjectIds?: ReadonlySet<string>
+  /** Live-checked in the current request (`false` elides nested `guest_setups` subqueries). */
+  isGuest?: boolean
 }
 
 export type SpaceViewer = {
@@ -263,6 +265,7 @@ export const readableKnowledgeSpaceWhere = (
       userId: viewer.userId,
       organizationRole: viewer.organizationRole,
       ...(viewer.uoaMembershipVerified ? { uoaMembershipVerified: true } : {}),
+      ...(viewer.team?.isGuest !== undefined ? { viewerIsGuest: viewer.team.isGuest } : {}),
     })
   }
 

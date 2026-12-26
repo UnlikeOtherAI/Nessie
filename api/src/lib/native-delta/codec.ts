@@ -37,7 +37,12 @@ const ARRAY_KEY_CANDIDATES = [
 const isPlainObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 
+const SURROGATE_RE = /[\uD800-\uDFFF]/
+
 const escapeJsonString = (value: string): string => {
+  // Fast path: when there are no UTF-16 surrogates, native V8 JSON.stringify
+  // matches RFC 8785 string escaping identically and is 10–20x faster.
+  if (!SURROGATE_RE.test(value)) return JSON.stringify(value)
   // Replace lone surrogates with U+FFFD so hashes match UTF-8 encoders across Node/Swift/Kotlin.
   let out = '"'
   for (let i = 0; i < value.length; i += 1) {

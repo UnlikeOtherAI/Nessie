@@ -1,7 +1,7 @@
 import type { Prisma } from '@prisma/client'
 import { isAdminRole } from '@nessie/schemas'
 import { buildVisibleAgentWhere } from './agent-visibility.js'
-import { knowledgeSpaceInTeamWhere, NO_SELECTED_TEAM_ID } from './team-scope.js'
+import { knowledgeSpaceInTeamWhere, NO_SELECTED_TEAM_ID, teamScopeViewer } from './team-scope.js'
 
 export type VisibleKnowledgeSpaceWhereInput = {
   organizationId: string
@@ -12,6 +12,8 @@ export type VisibleKnowledgeSpaceWhereInput = {
   /** Current role from the caller's live organisation proof, never a cached profile. */
   organizationRole?: string | null
   userId: string
+  /** Live-checked in the current request (`false` elides nested `guest_setups` subqueries). */
+  viewerIsGuest?: boolean
 }
 
 /**
@@ -30,7 +32,10 @@ export const visibleKnowledgeSpaceWhere = (
 ): Prisma.KnowledgeSpaceWhereInput => ({
   deletedAt: null,
   organizationId: input.organizationId,
-  AND: [knowledgeSpaceInTeamWhere(input.teamId ?? NO_SELECTED_TEAM_ID, input.userId)],
+  AND: [knowledgeSpaceInTeamWhere(
+    input.teamId ?? NO_SELECTED_TEAM_ID,
+    teamScopeViewer(input.userId, input.viewerIsGuest),
+  )],
   OR: [
     {
       ownerAgentId: { not: null },

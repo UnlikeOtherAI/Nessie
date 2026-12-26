@@ -4,8 +4,9 @@ import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { canUseTeamSection, selectedTeamIdOf } from '@nessie/db'
 import { agentActivityChannelWhere, findEntitledAgent, listAgentsForUser, listAgentsPage, prepareAgentEntitlementScope } from '@nessie/team-admin'
-import { AgentRecordSchema, PaginationParamsSchema, isAdminActor } from '@nessie/schemas'
+import { AgentRecordSchema, allowedTeamSections, PaginationParamsSchema, isAdminActor } from '@nessie/schemas'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { requestAdmissionFactsOf } from '../services/request-admission-cache.js'
 import type { RouteDeps } from './types.js'
 
 // Conversation pickers need identities and channel bindings even when Admin is closed.
@@ -46,16 +47,25 @@ export const registerAgentIndexRoutes = (app: FastifyInstance, deps: RouteDeps):
     if (!actorContext) return reply
     const params = parseInput(z.object({ agentId: z.string().uuid() }), request.params, reply, 'params')
     if (!params) return reply
-    const agent = await findEntitledAgent(prisma, params.agentId, {
-      userId: actorContext.actor.actorId,
-      organizationId: actorContext.tenant.organizationId,
-      teamId: selectedTeamIdOf(actorContext.tenant),
-      includeUnbound: isAdminActor(actorContext),
-      includeSystemManaged: true,
-      sourceActor: actorContext,
-    })
+    const admitted = requestAdmissionFactsOf(actorContext)
+    const teamId = selectedTeamIdOf(actorContext.tenant)
+    const admittedMatches = admitted && admitted.teamId === teamId && admitted.userId === actorContext.actor.actorId
+    const [agent, adminSection] = await Promise.all([
+      findEntitledAgent(prisma, params.agentId, {
+        userId: actorContext.actor.actorId,
+        organizationId: actorContext.tenant.organizationId,
+        teamId,
+        includeUnbound: isAdminActor(actorContext),
+        includeSystemManaged: true,
+        sourceActor: actorContext,
+        ...(admittedMatches ? { viewerIsGuest: admitted.isGuest, externalOrgId: admitted.externalOrgId } : {}),
+      }),
+      admittedMatches
+        ? Promise.resolve(allowedTeamSections(admitted.teamSectionPolicy).includes('admin'))
+        : canUseTeamSection(prisma, actorContext, 'admin'),
+    ])
     if (!agent) return sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
-    const schema = await canUseTeamSection(prisma, actorContext, 'admin') ? AgentRecordSchema : channelAgentSchema
+    const schema = adminSection ? AgentRecordSchema : channelAgentSchema
     return createApiResponse(schema.parse(agent))
   })
 
@@ -81,13 +91,19 @@ export const registerAgentIndexRoutes = (app: FastifyInstance, deps: RouteDeps):
       listTab: z.enum(['mine', 'shared', 'built-in']).optional(),
     }), request.query, reply)
     if (!listQuery) return reply
-    const adminSection = await canUseTeamSection(prisma, actorContext, 'admin')
+    const admitted = requestAdmissionFactsOf(actorContext)
+    const teamId = selectedTeamIdOf(actorContext.tenant)
+    const admittedMatches = admitted && admitted.teamId === teamId && admitted.userId === actorContext.actor.actorId
+    const adminSection = admittedMatches
+      ? allowedTeamSections(admitted.teamSectionPolicy).includes('admin')
+      : await canUseTeamSection(prisma, actorContext, 'admin')
     if (listQuery.listTab) {
       if (!adminSection) return sendApiError(reply, 403, 'TEAM_SECTION_DENIED', 'Admin is unavailable in this team.')
       const page = await listAgentsPage(prisma, {
         userId: actorContext.actor.actorId, organizationId: actorContext.tenant.organizationId,
-        teamId: selectedTeamIdOf(actorContext.tenant), includeUnbound: isOrganizationAdmin,
+        teamId, includeUnbound: isOrganizationAdmin,
         includeSystemManaged: true, sourceActor: actorContext,
+        ...(admittedMatches ? { viewerIsGuest: admitted.isGuest, externalOrgId: admitted.externalOrgId } : {}),
       }, listQuery.listTab, listQuery)
       const owners = await hydrateAgentOwnerNames(deps, actorContext, page.data)
       return createApiResponse(AgentRecordSchema.array().parse(owners), page.meta)
@@ -96,9 +112,11 @@ export const registerAgentIndexRoutes = (app: FastifyInstance, deps: RouteDeps):
       prisma,
       actorContext.actor.actorId,
       actorContext.tenant.organizationId,
-      selectedTeamIdOf(actorContext.tenant),
+      teamId,
       isOrganizationAdmin,
-      includeSystemManaged, actorContext,
+      includeSystemManaged,
+      actorContext,
+      admittedMatches ? { viewerIsGuest: admitted.isGuest, externalOrgId: admitted.externalOrgId } : undefined,
     )
     if (!adminSection) return createApiResponse(channelAgentSchema.array().parse(agents))
     return createApiResponse(AgentRecordSchema.array().parse(await hydrateAgentOwnerNames(deps, actorContext, agents)))
