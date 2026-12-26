@@ -249,7 +249,7 @@
   "good": {
     "title": "Bine de știut",
     "items": [
-      "Pregătirea nu trimite nimic. Toată echipa poate citi Cutia de ieșire, dar doar o persoană care poate răspunde pe acel canal îi poate trimite mesajele.",
+      "Pregătirea nu trimite nimic. Toată echipa poate citi Cutia de ieșire, dar doar o persoană care poate răspunde pe acel canal îi poate trimite mesajele. Chiar dacă sarcina este privată, fișa de aprobare arată că întreaga echipă poate citi ciornele.",
       "Cercetarea agentului rulează pe modelul său și folosește creditele echipei dvs., cu excepția cazului în care modelul său rulează pe un computer al dvs.: vedeți <localModels>Modelele AI de pe propriile computere</localModels>.",
       "Mesajele din Cutia de ieșire sunt câte unul pentru fiecare persoană. Ca să trimiteți același mesaj unei liste întregi, folosiți un lot de outreach: vedeți <outreach>Outreach și Cutia de ieșire</outreach>.",
       "Agentul citește Cutia de ieșire a canalelor lui în fiecare listă, inclusiv ce a fost trimis, dacă a ajuns și dacă clientul a răspuns. Pentru a verifica săptămânal fișele clienților, folosiți un program privat. Proprietarul trebuie să aibă acces la fișe și să aprobe sarcina și locul unde agentul publică rezultatele.",

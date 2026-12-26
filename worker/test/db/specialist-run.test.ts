@@ -50,6 +50,7 @@ runDatabaseTest('CTO → saved specialist → temporary worker → coordinator r
       purpose: 'Search documentation and return cited findings.', createdByUserId: scope.userId,
       targetOwnerUserId: scope.userId, enlistmentActorContext: seeded.payload.actorContext,
     } })
+    let temporaryRunId: string | undefined
     const execute = async (runId: string, turns: unknown[]) => {
       scenario = parseScenario({ name: `specialist-${runId}`, turns })
       const job = await prisma.queueJob.findFirstOrThrow({
@@ -67,7 +68,11 @@ runDatabaseTest('CTO → saved specialist → temporary worker → coordinator r
             consumedSources, run: { id: runId, threadId: run.threadId, interactive: false }, runContext: { run },
             humanAuthorityAdmission: pipeline.deps.humanAuthorityAdmission } as unknown as BuiltinToolRuntimeContext
           const check = () => assertOutboxSourcesShareable(context, 'clients_message_prepare')
-          assert.equal(await check(), scope.userId, 'the original requester can review the delegated draft')
+          if (runId === temporaryRunId) {
+            await assert.rejects(check(), /nothing was prepared/, 'a temporary worker has no specialist proof')
+          } else {
+            assert.equal(await check(), scope.userId, 'the original requester can review the delegated draft')
+          }
           assert.equal(consumedSources.requester(), null, 'draft preparation never opens an interactive turn')
           await prisma.message.update({ where: { id: seeded.messageId }, data: { deletedAt: new Date() } })
           await assert.rejects(check(), /nothing was prepared/)
@@ -99,6 +104,7 @@ runDatabaseTest('CTO → saved specialist → temporary worker → coordinator r
       where: { parentRunId: assignment.targetRunId, kind: 'temporary' },
     })
     assert(temporary.targetRunId)
+    temporaryRunId = temporary.targetRunId
     await execute(temporary.targetRunId, answer('Verified constraints: preserve access and use the existing queue.'))
     await sweepAgentDelegations(prisma)
     const librarianReturn = await prisma.run.findFirstOrThrow({

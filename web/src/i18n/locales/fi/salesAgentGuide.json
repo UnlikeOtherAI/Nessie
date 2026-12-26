@@ -249,7 +249,7 @@
   "good": {
     "title": "Hyvä tietää",
     "items": [
-      "Valmistelu ei lähetä mitään. Kaikki tiimissä voivat lukea Lähtevät, mutta vain henkilö, joka voi vastata kyseisellä kanavalla, voi lähettää sen viestit.",
+      "Valmistelu ei lähetä mitään. Kaikki tiimissä voivat lukea Lähtevät, mutta vain henkilö, joka voi vastata kyseisellä kanavalla, voi lähettää sen viestit. Vaikka tehtävä olisi yksityinen, hyväksymiskortissa kerrotaan, että koko tiimi voi lukea luonnokset.",
       "Agentin tutkimus toimii sen mallilla ja käyttää tiimisi krediittejä, ellei sen malli toimi tietokoneella, joka on sinun: katso <localModels>Tekoälymallit omilla tietokoneillasi</localModels>.",
       "Lähtevien viestit ovat yhtä henkilöä varten kerrallaan. Lähettääksesi saman viestin koko listalle käytä tavoitteluerää: katso <outreach>Tavoittelu ja Lähtevät</outreach>.",
       "Agentti lukee kanaviensa Lähtevät jokaisessa listassa, myös mitä lähetettiin, saapuiko se perille ja kirjoittiko asiakas takaisin. Käytä asiakastietojen viikoittaiseen tarkasteluun yksityistä aikataulua. Omistajalla on oltava pääsy tietoihin, ja hänen on hyväksyttävä tehtävä ja paikka, johon agentti julkaisee tulokset.",
