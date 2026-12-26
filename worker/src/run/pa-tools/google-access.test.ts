@@ -7,7 +7,7 @@ import { CommsCredentialCoordinatorError, GmailDraftError } from '@nessie/team-a
 
 import { createConsumedSourceSink } from '../execute/disclosure-basis.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
-import { runCalendarEventsListTool } from './calendar-tools.js'
+import { runCalendarEventsListTool, runCalendarListTool } from './calendar-tools.js'
 import { runContactsSearchTool } from './gmail-organise-tools.js'
 import { runGmailSearchTool, runGmailThreadReadTool } from './gmail-tools.js'
 import { explainGoogleFailure } from './google-access.js'
@@ -282,6 +282,48 @@ for (const { ask, capabilityId, read } of READS_WITH_NO_CONNECTION) {
     ])
   }))
 }
+
+test('one run that meets the same gap twice raises one card, and both answers point at it',
+  () => withAuthSecret(async () => {
+    const words = 'Connect your Google account so I can read your calendar.'
+    for (const destination of [SHARED_ROOM, OWNERS_ASSISTANT_DM]) {
+      const { cards, context, homeCards, published } = makeContext([], destination)
+
+      // Asked at once, as one model turn with two tool calls runs them.
+      const [calendars, events, later] = [
+        ...await Promise.all([
+          rejectionOf(runCalendarListTool(context, {})),
+          rejectionOf(runCalendarEventsListTool(context, {})),
+        ]),
+        await rejectionOf(runCalendarEventsListTool(context, {})),
+      ]
+
+      assert.equal(cards.length + homeCards.length, 1)
+      assert.equal(published.length, 1)
+      const pointer = destination === SHARED_ROOM ? PRIVATELY : 'I have put a Connect Google button in the chat.'
+      assert.deepEqual([calendars, events, later], Array.from({ length: 3 }, () => `${words} ${pointer}`))
+
+      // Another permission is another card, and another run starts afresh.
+      await rejectionOf(runGmailSearchTool(context, {}))
+      assert.equal(cards.length + homeCards.length, 2)
+      const { context: nextRun, cards: nextCards, homeCards: nextHomeCards } = makeContext([], destination)
+      await rejectionOf(runCalendarEventsListTool(nextRun, {}))
+      assert.equal(nextCards.length + nextHomeCards.length, 1)
+    }
+  }))
+
+test('a card whose write failed is raised again by the next call', () => withAuthSecret(async () => {
+  const { cards, context } = makeContext([], OWNERS_ASSISTANT_DM)
+  const prisma = context.prisma as unknown as { $transaction: (work: unknown) => Promise<unknown> }
+  const write = prisma.$transaction
+  prisma.$transaction = async () => { throw new Error('the database is away') }
+
+  assert.equal(await rejectionOf(runCalendarEventsListTool(context, {})), 'the database is away')
+  prisma.$transaction = write
+  await rejectionOf(runCalendarEventsListTool(context, {}))
+
+  assert.equal(cards.length, 1)
+}))
 
 test('an owned mailbox without the agent grant asks for access without posting a connect card',
   () => withAuthSecret(async () => {

@@ -191,6 +191,7 @@ const EXACT_TEST_OWNER = {
   'admin-overview-postgres': 'billing-ops',
   'budget-alert-bell-db': 'billing-ops',
   'checkpoint-secret-rotation': 'billing-ops',
+  'feedback-issue-privacy': 'billing-ops',
   'file-usage-summary': 'billing-ops',
   'global-rate-limit-hook': 'billing-ops',
   'growing-index-pagination': 'billing-ops',

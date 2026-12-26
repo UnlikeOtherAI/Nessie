@@ -17,6 +17,7 @@
     "Revoking a connected program’s access asks you to confirm.",
     "The audit log’s Where filter offers only the selected team.",
     "An answered email approval stays in the conversation and says whether the email was approved or rejected, by whom and when.",
+    "An agent that needs your Google or Microsoft account shows one Connect button in its answer, not one for each step it tried.",
     "If you sign in without a password, you can apply a reviewed draft from a Nessie Computer by confirming with an emailed code.",
     "In Documents, Get Info says why an item is not searchable, including when indexing failed. The import and upload menu rows have their own names.",
     "A DeepTest review that waits says why. Its repository choices, fix-by dates and ticket wording are corrected.",
