@@ -251,8 +251,6 @@
     "failed": "La revisión de {{branch}} en {{commit}} falló el {{date}}.",
     "start": "Iniciar una revisión",
     "again": "Revisar de nuevo",
-    "stuckAccess": "DeepTest ya no puede leer {{repository}}: se rechazó su acceso. La revisión continúa sola en cuanto se actualice el acceso.",
-    "fixAccess": "Actualizar el acceso en Configuración",
     "tabs": {
       "label": "Revisión de seguridad",
       "findings": "Hallazgos",

@@ -111,9 +111,6 @@ export const SecurityProjectPage = () => {
         coverage={detail.coverage}
         findings={detail.findings}
         memberCount={detail.memberCount}
-        onFixAccess={() => {
-          void openRoute(DEEP_TEST_PATH)
-        }}
         onOpenFinding={(findingId) => {
           void openRoute(securityFindingPath(detail.project.id, findingId))
         }}

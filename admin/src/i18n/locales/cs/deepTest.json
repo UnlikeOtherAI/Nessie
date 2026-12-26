@@ -254,8 +254,6 @@
     "failed": "Kontrola větve {{branch}} na commitu {{commit}} selhala {{date}}.",
     "start": "Spustit kontrolu",
     "again": "Zkontrolovat znovu",
-    "stuckAccess": "DeepTest už nemůže číst {{repository}}: přístup byl odmítnut. Kontrola pokračuje sama, jakmile se přístup aktualizuje.",
-    "fixAccess": "Aktualizovat přístup v Nastavení",
     "tabs": {
       "label": "Bezpečnostní kontrola",
       "findings": "Nálezy",

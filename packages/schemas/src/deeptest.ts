@@ -64,7 +64,7 @@ export const DeepTestReviewSchema = z.object({
   finishedAt: z.string().nullable(),
   findings: z.number().int().nonnegative(),
   state: DeepTestReviewStateSchema,
-  stuck: z.literal('access').optional(),
+  stuck: z.enum(['blocked', 'paused']).optional(),
   parts: z.array(
     z.object({
       kind: z.enum(['architecture', 'security']),

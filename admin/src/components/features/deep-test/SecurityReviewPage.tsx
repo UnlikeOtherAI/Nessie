@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next'
 
 import { useNavigationLayout } from '../../../navigation/mobile-shell'
 import { useTabParam } from '../../../navigation/useTabParam'
-import { Button } from '../../primitives/Button'
 import { Notice } from '../../primitives/Notice'
 import { Pill } from '../../primitives/Pill'
 import { TabBar } from '../../primitives/TabBar'
@@ -36,8 +35,6 @@ export type SecurityReviewPageProps = {
   initialHelpOpen?: boolean
   memberCount: number
   onBack?: () => void
-  /** Opens DeepTest, where a new project can be started with a new token. */
-  onFixAccess: () => void
   onOpenFinding: (findingId: string) => void
   onOpenMembers: () => void
   onStartReview: () => void
@@ -52,9 +49,8 @@ export type SecurityReviewPageProps = {
  * its own page, where it can be made a ticket on the project's board.
  */
 export const SecurityReviewPage = ({
-  backLabel, banner, coverage, example = false, findings, initialHelpOpen, memberCount, onBack, onFixAccess,
-  onOpenFinding,
-  onOpenMembers, onStartReview, project, reviews,
+  backLabel, banner, coverage, example = false, findings, initialHelpOpen, memberCount, onBack,
+  onOpenFinding, onOpenMembers, onStartReview, project, reviews,
 }: SecurityReviewPageProps) => {
   const { t } = useTranslation('deepTest')
   const { t: projects } = useTranslation('projects')
@@ -110,10 +106,7 @@ export const SecurityReviewPage = ({
           </div>
           {review?.state === 'stuck' ? (
             <Notice data-testid="deep-test-review-stuck" role="alert" tone="warning">
-              <span className="flex flex-wrap items-center justify-between gap-3">
-                <span className="min-w-0 flex-1">{t('review.stuckAccess', { repository: project.repository.label })}</span>
-                {example ? null : <Button onClick={onFixAccess}>{t('review.fixAccess')}</Button>}
-              </span>
+              {t(review.stuck === 'paused' ? 'review.stuckPaused' : 'review.stuckBlocked')}
             </Notice>
           ) : null}
           {review && active ? <ReviewProgress review={review} /> : null}

@@ -251,8 +251,6 @@
     "failed": "L’examen de {{branch}} au commit {{commit}} a échoué le {{date}}.",
     "start": "Lancer un examen",
     "again": "Relancer l’examen",
-    "stuckAccess": "DeepTest ne peut plus lire {{repository}} : son accès a été refusé. L’examen reprend tout seul une fois l’accès mis à jour.",
-    "fixAccess": "Mettre à jour l’accès dans Paramètres",
     "tabs": {
       "label": "Examen de sécurité",
       "findings": "Constats",

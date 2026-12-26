@@ -126,7 +126,11 @@ export const mapInvestigationToReview = (
   },
   findingCount: number,
 ): Review => {
-  const state = mapReviewState(inv.status || fallback.state)
+  const status = inv.status || fallback.state
+  const state = mapReviewState(status)
+  // DeepTest sends no reason code, so the status is the one fact about why a review waits:
+  // somebody paused it, or the engine could not finish it.
+  const stuck = state === 'stuck' ? (status.toLowerCase() === 'paused' ? 'paused' as const : 'blocked' as const) : null
   const ob = inv.coverage?.obligations ?? inv.progress?.obligations
   const obByStatus = ob?.by_status ?? {}
   const terminalFromStatus =
@@ -151,6 +155,7 @@ export const mapInvestigationToReview = (
     finishedAt: inv.finished_at ?? inv.completed_at ?? fallback.finishedAt,
     findings: Math.max(findingCount, inv.progress?.findings?.total ?? 0),
     state,
+    ...(stuck ? { stuck } : {}),
     parts: [{ kind: 'security', done, total: Math.max(total, done) }],
   }
 }
