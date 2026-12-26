@@ -248,7 +248,7 @@
   "good": {
     "title": "Good to know",
     "items": [
-      "The web app has no button for leaving a channel yourself. Ask a member or an organisation owner or admin to remove you. The iPhone and Android apps offer <strong>Leave channel</strong>.",
+      "To leave a channel on the web, press <strong>Details</strong> in its header, then <strong>Leave channel</strong> at the bottom of <strong>General</strong>. The iPhone and Android apps offer <strong>Leave channel</strong> too. To rejoin a protected channel, request access.",
       "Read-only channels say so above the message box. Joining one does not let a member post in it.",
       "To ring the people in a conversation, see <calls>calls</calls>.",
       "To choose how you are told about messages, see <notifications>notification preferences</notifications>."
