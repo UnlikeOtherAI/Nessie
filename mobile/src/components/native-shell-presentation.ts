@@ -89,8 +89,9 @@ export const DEFAULT_NATIVE_SHELL_PRESENTATION: NativeShellPresentation = {
   phoneHeaderSurface: '#2b2018',
   phoneHeaderText: '#fffdf8',
   phoneOnAccent: '#fffdf8',
-  phoneText: '#2b2018',
-  phoneTextMuted: '#74665b',
+  // Light, for the dark background above: this is what the sign-in pages are written in.
+  phoneText: '#fffdf8',
+  phoneTextMuted: '#b9b1a8',
   statusBarStyle: 'light',
   strongAccent: '#5b21b6',
   themed: false,
