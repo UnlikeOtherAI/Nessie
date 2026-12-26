@@ -7,9 +7,10 @@ import type { ChatTool, ChatToolId } from '../tool-rail/chat-tools'
 import { DetailsDoorways } from './DetailsDoorways'
 import { shouldPollConversationReminders } from '../../../../facades/threads/reminders'
 import { ConversationReminders } from './ConversationReminders'
+import { DetailsLeaveChannel } from './DetailsLeaveChannel'
 import { DetailsRoomForm } from './DetailsRoomForm'
 import { DetailsRoomLifecycle } from './DetailsRoomLifecycle'
-import { isRoom } from './details-sections'
+import { canLeaveChannel, isRoom } from './details-sections'
 
 const GroupConversationMark = () => (
   <svg aria-hidden="true" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="1.7" viewBox="0 0 24 24">
@@ -47,6 +48,7 @@ type DetailsGeneralProps = {
   agentCount: number
   agentTools: readonly ChatTool[]
   channel: ChannelRecord
+  currentUserId: string
   onOpenFiles: () => void
   onOpenTool: (tool: ChatToolId) => void
   peopleCount: number
@@ -57,15 +59,17 @@ type DetailsGeneralProps = {
  * Details › General. Every conversation opens on what it is and what else it
  * holds (its agent's tools, its files). A room adds its name, topic,
  * description, visibility and announcement settings, then Archive and Delete —
- * the Channel tab of the settings dialog this replaced. A person who may not
- * change the room reads the same fields, disabled, with who can change them
- * (plan R9); the announcement settings have a gate of their own. A direct
- * message has nothing a person here renames or archives.
+ * the Channel tab of the settings dialog this replaced — and, for somebody in
+ * it, Leave channel. A person who may not change the room reads the same
+ * fields, disabled, with who can change them (plan R9); the announcement
+ * settings have a gate of their own. A direct message has nothing a person
+ * here renames, archives or leaves.
  */
 export const DetailsGeneral = ({
   agentCount,
   agentTools,
   channel,
+  currentUserId,
   onOpenFiles,
   onOpenTool,
   peopleCount,
@@ -118,6 +122,9 @@ export const DetailsGeneral = ({
             key={channel.id}
           />
           <DetailsRoomLifecycle canManage={canManage} channel={channel} />
+          {canLeaveChannel(channel)
+            ? <DetailsLeaveChannel channel={channel} currentUserId={currentUserId} key={channel.id} />
+            : null}
         </div>
       ) : null}
     </div>

@@ -4,6 +4,7 @@ import test from 'node:test'
 
 import {
   DETAILS_PARAM_SECTIONS,
+  canLeaveChannel,
   detailsPath,
   detailsSectionFromLocation,
   detailsSections,
@@ -30,6 +31,21 @@ test('a room has all seven sections; a direct message has what applies to it', (
     detailsSections({ systemChannelType: 'global_agent', type: 'dm' } as Parameters<typeof detailsSections>[0]),
     ['general', 'people', 'notifications'],
   )
+})
+
+test('a room offers Leave channel to somebody in it, whether or not they may manage it', () => {
+  assert.equal(canLeaveChannel({ type: 'standard', viewerIsMember: true }), true)
+  // An organisation admin reading a room they never joined has nothing to leave.
+  assert.equal(canLeaveChannel({ type: 'standard', viewerIsMember: false }), false)
+  // The server refuses to change the members of these: a direct message, a
+  // system conversation and a dashboard's conversation.
+  assert.equal(canLeaveChannel({ type: 'dm', viewerIsMember: true }), false)
+  assert.equal(canLeaveChannel(
+    { systemChannelType: 'global_agent', type: 'standard', viewerIsMember: true } as Parameters<typeof canLeaveChannel>[0],
+  ), false)
+  assert.equal(canLeaveChannel(
+    { dashboardId: '00000000-0000-4000-8000-000000000001', type: 'standard', viewerIsMember: true },
+  ), false)
 })
 
 test('every Details section has a readable label in all supported locales', () => {

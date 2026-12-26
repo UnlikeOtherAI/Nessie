@@ -30,7 +30,7 @@ struct ConversationPresentations: ViewModifier {
     switch prompt {
     case .rename: return ""
     case .leave:
-      return L("You will stop receiving messages from this channel. A private channel needs an invitation to join again.")
+      return L("You will stop receiving messages from this channel. To rejoin a protected channel, request access.")
     case .archive: return L("This channel will be hidden from the channel list. You can unarchive it later.")
     case .callRefused(let refusal): return refusal.message
     case .failure(let text): return text

@@ -37,7 +37,7 @@ type ChannelGlyphProps = {
 export const ChannelGlyph = ({ className, visibility }: ChannelGlyphProps) => {
   const { t } = useTranslation('common')
   return isProtectedRoom(visibility) ? (
-    <span aria-label={t('visibility.protectedChannel')} className={className} role="img" title={t('visibility.protectedDescription')}>
+    <span aria-label={t('visibility.protectedChannel')} className={className} role="img" title={t('visibility.protectedChannelDescription')}>
       <Icon className="h-3 w-3" name="lock" size="xs" />
     </span>
   ) : (

@@ -113674,54 +113674,24 @@
       },
       "extractionState": "manual"
     },
-    "You will stop receiving messages from this channel. A private channel needs an invitation to join again.": {
+    "You will stop receiving messages from this channel. To rejoin a protected channel, request access.": {
       "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Přestanete dostávat zprávy z tohoto kanálu. Do soukromého kanálu se znovu připojíte jen na pozvání."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Du erhältst keine Nachrichten mehr aus diesem Kanal. Einem privaten Kanal kannst du nur mit einer Einladung wieder beitreten."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You will stop receiving messages from this channel. A private channel needs an invitation to join again."
+            "value": "You will stop receiving messages from this channel. To rejoin a protected channel, request access."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "You will stop receiving messages from this channel. A private channel needs an invitation to join again."
+            "value": "You will stop receiving messages from this channel. To rejoin a protected channel, request access."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "You will stop receiving messages from this channel. A private channel needs an invitation to join again."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dejarás de recibir mensajes de este canal. Para volver a un canal privado necesitarás una invitación."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vous ne recevrez plus les messages de ce canal. Pour rejoindre à nouveau un canal privé, il faut une invitation."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Non riceverai più i messaggi di questo canale. Per rientrare in un canale privato serve un invito."
+            "value": "You will stop receiving messages from this channel. To rejoin a protected channel, request access."
           }
         }
       },
@@ -128261,19 +128231,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Everyone in the organisation can find it and join."
+            "value": "Everyone in the team can find it and join."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Everyone in the organisation can find it and join."
+            "value": "Everyone in the team can find it and join."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Everyone in the organization can find it and join."
+            "value": "Everyone in the team can find it and join."
           }
         },
         "es": {
@@ -128314,19 +128284,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choosing Public applies at once: everyone in the organisation can find this channel and join it."
+            "value": "Choosing Public applies at once: everyone in the team can find this channel and join it."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choosing Public applies at once: everyone in the organisation can find this channel and join it."
+            "value": "Choosing Public applies at once: everyone in the team can find this channel and join it."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choosing Public applies at once: everyone in the organization can find this channel and join it."
+            "value": "Choosing Public applies at once: everyone in the team can find this channel and join it."
           }
         },
         "es": {
@@ -128420,19 +128390,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choosing Protected applies at once: people outside this channel can no longer find it, and any computer access a ticket automation has here ends."
+            "value": "Choosing Protected applies at once: people outside this channel can no longer read it, but can still find its name and request access. Any computer access a ticket automation has here ends."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choosing Protected applies at once: people outside this channel can no longer find it, and any computer access a ticket automation has here ends."
+            "value": "Choosing Protected applies at once: people outside this channel can no longer read it, but can still find its name and request access. Any computer access a ticket automation has here ends."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choosing Protected applies at once: people outside this channel can no longer find it, and any computer access a ticket automation has here ends."
+            "value": "Choosing Protected applies at once: people outside this channel can no longer read it, but can still find its name and request access. Any computer access a ticket automation has here ends."
           }
         },
         "es": {

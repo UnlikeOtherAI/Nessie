@@ -193,7 +193,9 @@ extension ConversationContext {
 
   private func callItems(_ extras: ConversationExtras) -> [ConversationBarItem] {
     if voiceCallSupported(extras) {
-      return [ConversationBarItem(command: .call, title: L("Call your assistant"), symbol: "phone", priority: 50)]
+      // Only the Personal Assistant's conversation calls "your assistant"; any other agent takes a voice call.
+      let title = L(isAssistant ? "Call your assistant" : "Voice call")
+      return [ConversationBarItem(command: .call, title: title, symbol: "phone", priority: 50)]
     }
     guard !isAssistant else { return [] }
     var items: [ConversationBarItem] = []

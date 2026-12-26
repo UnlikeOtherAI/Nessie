@@ -134,7 +134,9 @@ internal fun ConversationInfo(
             session.open("/channels")
         }
     }, onDismiss = { delete = false })
-    NessieConfirm(leave, copy("Leave channel"), copy("conversation.leave"), copy("Cancel"), onConfirm = {
+    NessieConfirm(leave, copy("Leave channel"), copy("conversation.leave"), copy("Cancel"),
+        message = copy("You will stop receiving messages from this channel. To rejoin a protected channel, request access."),
+        onConfirm = {
         actions.submit("leave", copy("Try again")) {
             session.exchange("${route.channelApi}/members/${segment(session.route.user)}", "DELETE")
             session.open("/channels")
