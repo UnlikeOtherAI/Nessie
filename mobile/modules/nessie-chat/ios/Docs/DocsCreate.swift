@@ -61,7 +61,7 @@ struct DocsCreate: ViewModifier {
       }
       .background {
         DocsShortcut(
-          title: docsText("action.newFolder"), key: "n", modifiers: [.command, .shift],
+          title: docsText("action.newFolder"), key: "n", modifiers: .shift,
           action: target == nil ? nil : { ask(.folder) })
       }
       .toolbar {
