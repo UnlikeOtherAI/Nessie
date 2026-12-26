@@ -52,6 +52,38 @@ export interface PushPayload {
   category?: string
 }
 
+/** What starts, updates or ends one ActivityKit Live Activity. */
+export type LiveActivityPush = {
+  /** When this content was true; iOS ignores an update older than the one it shows. */
+  at: Date
+  /** The activity's `ContentState`, exactly as its Swift type decodes it. */
+  contentState: Record<string, unknown>
+  /** How long APNs keeps trying while the phone cannot be reached. */
+  expiresAt: Date
+  /** Whether the phone should show it at once. */
+  urgent: boolean
+} & (
+  | {
+    event: 'start'
+    /** The Swift name of the `ActivityAttributes` type. */
+    attributesType: string
+    attributes: Record<string, unknown>
+    /** iOS starts an activity only with an alert; without a sound it stays silent. */
+    alert: { title: string; body: string }
+  }
+  | { event: 'update' }
+  /** `dismissAt` is when it leaves the Lock Screen; iOS keeps it four hours at most. */
+  | { event: 'end'; dismissAt?: Date }
+)
+
+/** A message the Android app itself handles: it shows nothing on its own. */
+export interface FcmDataMessage {
+  data: Record<string, string>
+  /** While the phone is unreachable only the newest message of a key waits. */
+  collapseKey: string
+  ttlSeconds: number
+}
+
 /** A single device to deliver to. */
 export interface PushTarget {
   /** The native APNs/FCM device token (not an Expo token). */

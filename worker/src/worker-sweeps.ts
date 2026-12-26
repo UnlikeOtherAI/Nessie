@@ -68,6 +68,7 @@ import { startUoaRevocationSweep } from './control/uoa-revocation-sweep.js'
 import { startExecutorOwnerGrantSweep } from './control/executor-owner-grant-sweep.js'
 import { startEntityLinkBackfill } from './control/entity-link-backfill.js'
 import { startFinanceRegisterSyncSweep } from './control/finance-register-sync.js'
+import { startLiveProgressSweep } from './control/live-progress/sweep.js'
 
 export const startWorkerSweeps = (
   deps: WorkerSweepDeps,
@@ -86,6 +87,7 @@ export const startWorkerSweeps = (
   const stopExecutorOwnerGrantSweep = startExecutorOwnerGrantSweep(deps)
   const stopEntityLinkBackfill = startEntityLinkBackfill(deps)
   const stopFinanceRegisterSync = startFinanceRegisterSyncSweep(deps)
+  const stopLiveProgressSweep = startLiveProgressSweep(deps)
   const {
     abortSignal,
     automaticMembershipEnabled,
@@ -483,6 +485,7 @@ const executorLeaseExpiryInterval = setInterval(() => {
       stopExecutorOwnerGrantSweep()
       stopEntityLinkBackfill()
       stopFinanceRegisterSync()
+      stopLiveProgressSweep()
       clearInterval(triggerSweepInterval)
       stopMailSweeps()
       clearInterval(activeCallExpiryInterval)

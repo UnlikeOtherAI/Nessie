@@ -264,3 +264,20 @@ test('default transport refuses to follow redirects (a 307 is not replayed)', as
     globalThis.fetch = realFetch
   }
 })
+
+test('a data message wakes the Android app and shows nothing itself', async () => {
+  const { fetch, calls } = scriptedFetch((call) => call.url.endsWith('/token')
+    ? tokenOk
+    : jsonResponse(200, { name: 'projects/proj-123/messages/0:abc' }))
+  const result = await new FcmClient(creds(), fetch).sendData(
+    { token: 'dev' }, { data: { kind: 'progress' }, collapseKey: 'progress-1', ttlSeconds: 1800 },
+  )
+  assert.equal(result.ok, true)
+  assert.deepEqual(JSON.parse(calls[1].init.body), {
+    message: {
+      token: 'dev',
+      data: { kind: 'progress' },
+      android: { priority: 'high', collapse_key: 'progress-1', ttl: '1800s' },
+    },
+  })
+})

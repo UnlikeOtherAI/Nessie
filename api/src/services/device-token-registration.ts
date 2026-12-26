@@ -75,6 +75,8 @@ export const registerDeviceToken = async (
     appVersion: input.appVersion ?? null,
     inactiveAt: null,
     lastSeenAt: new Date(),
+    liveActivityStartToken: input.platform === 'ios' ? input.liveProgress?.startToken ?? null : null,
+    liveProgress: input.liveProgress !== undefined,
     organizationId: input.organizationId,
     platform: input.platform,
     registrationVersion: input.registrationVersion,

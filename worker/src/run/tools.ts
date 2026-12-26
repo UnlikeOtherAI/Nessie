@@ -91,6 +91,7 @@ import { ticketWorkHostOutputRefusal, ticketWorkToolRefusal } from './execute/ti
 import { PROJECT_STRUCTURE_TOOL_RUNNERS } from './pa-tools/provisioning-structure.js'
 import { REMINDER_TOOL_RUNNERS } from './pa-tools/check-back-in.js'
 import { WATCH_TOOL_RUNNERS } from './watch-tools.js'
+import { LIVE_PROGRESS_TOOL_RUNNERS } from './live-progress-tools.js'
 import { INTERNAL_EVENT_TOOL_RUNNERS } from './pa-tools/event-result-tool.js'
 import { CLIENTS_SERVICE_TOOL_RUNNERS } from './pa-tools/clients-service-result.js'
 import { NEWSLETTER_TOOL_RUNNERS } from './pa-tools/newsletter-tools.js'
@@ -192,13 +193,13 @@ const executeBuiltinToolUncorrected = async (
   // inside, the read that turns their NAMES into ids, and what a project is
   // made of), `check_back_in`, the arrival watches, `event_result_submit`, the newsletter tools,
   // `clients_service_result`, the Slack reads, the Google Drive, Docs,
-  // Sheets and Slides tools, flight search and saving a web picture:
+  // Sheets and Slides tools, flight search, saving a web picture and live progress:
   // dispatched by table.
   const tableTool = [
     TICKET_ACTIVITY_TOOL_RUNNERS, PROJECT_STRUCTURE_TOOL_RUNNERS, REMINDER_TOOL_RUNNERS, WATCH_TOOL_RUNNERS,
     INTERNAL_EVENT_TOOL_RUNNERS,
     NEWSLETTER_TOOL_RUNNERS, CLIENTS_SERVICE_TOOL_RUNNERS, SLACK_TOOL_RUNNERS, GOOGLE_FILE_TOOL_RUNNERS,
-    TRAVEL_TOOL_RUNNERS,
+    TRAVEL_TOOL_RUNNERS, LIVE_PROGRESS_TOOL_RUNNERS,
   ].find((table) => Object.hasOwn(table, toolName))?.[toolName]
   if (tableTool) return wrapTool(inputSummary, () => tableTool(context, args))
   const fileResult = dispatchFileTool(toolName, args, context, inputSummary)

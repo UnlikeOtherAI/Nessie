@@ -73,6 +73,7 @@ export { ALWAYS_AVAILABLE_SCHEDULING_TOOL_IDS } from './builtin-schedule-tools.j
 export { WATCH_FOR_TOOL_ID } from './builtin-watch-tools.js'
 import { SCHEDULE_TOOL_DEFINITIONS } from './builtin-schedule-tools.js'
 import { WATCH_TOOL_DEFINITIONS } from './builtin-watch-tools.js'
+import { LIVE_PROGRESS_TOOL_DEFINITIONS } from './builtin-live-progress-tools.js'
 import {
   FILE_GLOB_TOOL_DEFINITION,
   FILE_READ_TOOL_DEFINITION,
@@ -103,6 +104,7 @@ export {
   APP_SEARCH_TOOL_ID,
 } from './builtin-app-setup-tools.js'
 export { TODO_TOOL_DEFINITIONS } from './builtin-todo-tools.js'
+export { LIVE_PROGRESS_TOOL_DEFINITIONS } from './builtin-live-progress-tools.js'
 export {
   FILE_GLOB_TOOL_DEFINITION,
   FILE_READ_TOOL_DEFINITION,
@@ -478,6 +480,7 @@ export const BUILTIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   MAIL_PRESENT_TOOL_DEFINITION,
   ...APP_SETUP_TOOL_DEFINITIONS,
   ...TODO_TOOL_DEFINITIONS,
+  ...LIVE_PROGRESS_TOOL_DEFINITIONS,
   ...TASK_SET_TOOL_DEFINITIONS,
 ]
 

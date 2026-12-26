@@ -1573,6 +1573,7 @@ model User {
   startedTicketWork        AgentTicketWork[]        @relation("AgentTicketWorkStartedBy")
   authoredStandingPolicies ExecutorStandingPolicy[] @relation("ExecutorStandingPolicyAuthor")
   endedStandingPolicies    ExecutorStandingPolicy[] @relation("ExecutorStandingPolicyEndedBy")
+  liveProgress LiveProgress[]
 
   @@map("users")
   websiteChatCrmIdentityFor CommsWebsiteChatWidget[] @relation("WebsiteChatCrmIdentity")
@@ -2030,6 +2031,7 @@ model Organization {
   thoughtReasonings                ThoughtReasoning[]
   attachments                      Attachment[]
   deviceTokens                     DeviceToken[]
+  liveProgress                     LiveProgress[]
   pushSurfacePresences             UserPushSurfacePresence[]
   webPushSubscriptions             WebPushSubscription[]
   pushDeliverys                    PushDelivery[]
@@ -3391,6 +3393,7 @@ model Team {
   toolGroupEvaluationAttempts ToolGroupEvaluationAttempt[]
   dashboardDataSources       DashboardDataSource[]
   enteredSessions            AuthSession[]             @relation("AuthSessionOrganizationWideTeam")
+  liveProgress LiveProgress[]
 
   @@unique([id, externalOrgId, externalTeamId])
   @@index([projectId])
@@ -3498,6 +3501,7 @@ model Channel {
   agentCards AgentCard[]
   webhooks   ChannelWebhook[]
   nessieSupportLink CommsNessieSupportLink? @relation("NessieSupportLinkChannel")
+  liveProgress LiveProgress[]
 
   @@index([organizationId, type])
   @@index([projectId])
@@ -3626,6 +3630,7 @@ model Thread {
   supervisorConcerns          SupervisorConcern[]
   safeguardingCases           SafeguardingCase[]
   supervisionCheckFailures    SupervisionCheckFailure[]
+  liveProgress LiveProgress[]
 
   @@index([channelId, createdAt])
   /// Partial index `threads_agent_updated_idx` on (agent_id, updated_at DESC)
@@ -4894,6 +4899,7 @@ model Agent {
   newsletterLists NewsletterListAgent[] @relation("NewsletterListAgent")
   outreachBatchesProposed OutreachBatch[] @relation("OutreachBatchProposer")
   outboxRequests OutboxRequest[] @relation("OutboxRequestAgent")
+  liveProgress LiveProgress[]
 
   @@unique([organizationId, id])
   @@unique([organizationId, systemSlug])
@@ -7001,6 +7007,7 @@ model AgentTodo {
   activeRun       Run?               @relation("AgentTodoActiveRun", fields: [activeRunId], references: [id], onDelete: SetNull)
   steps           AgentTodoStep[]
   team            Team               @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  liveProgress LiveProgress[]
 
   @@index([organizationId, agentId, principalUserId, status], map: "agent_todos_principal_inventory_idx")
   @@index([teamId, agentId])
@@ -8388,6 +8395,7 @@ model Task {
   securityFindingTicket    SecurityFindingTicket?
   /// Work planned for this ticket in the calendar: shifts and time set aside.
   nessieCalendarEvents     NessieCalendarEvent[]
+  liveProgress LiveProgressTicket[]
 
   @@unique([projectId, number])
   @@index([agentId, status])
@@ -12218,6 +12226,10 @@ model DeviceToken {
   token                 String
   appVersion            String?              @map("app_version")
   apnsEnvironment       PushApnsEnvironment? @map("apns_environment")
+  /// The installed app can show live progress (docs/standards/live-progress.md).
+  liveProgress          Boolean              @default(false) @map("live_progress")
+  /// ActivityKit's push-to-start token, which iOS replaces from time to time.
+  liveActivityStartToken String?             @map("live_activity_start_token")
   registrationVersion   BigInt               @default(0) @map("registration_version")
   ownershipProofHash    String?              @map("ownership_proof_hash")
   deviceRecoveryKeyHash String?              @map("device_recovery_key_hash")
@@ -12225,11 +12237,92 @@ model DeviceToken {
   lastSeenAt            DateTime             @default(now()) @map("last_seen_at")
   createdAt             DateTime             @default(now()) @map("created_at")
   organization          Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  liveProgressDevices   LiveProgressDevice[]
 
   @@unique([token])
   @@index([organizationId])
   @@index([userId])
   @@map("device_tokens")
+}
+
+// ─── Live progress (docs/standards/live-progress.md) ────────────────────────
+// One piece of an agent's work that one person watches on their phone. The
+// worker reads the followed to-do or tickets again every few seconds and sends
+// the phones only what changed, so no model turn pays for an update.
+model LiveProgress {
+  id             String               @id @default(uuid()) @db.Uuid
+  organizationId String               @map("organization_id") @db.Uuid
+  teamId         String               @map("team_id") @db.Uuid
+  /// Who asked for it and sees it. Nobody else is ever sent it.
+  userId         String               @map("user_id") @db.Uuid
+  agentId        String               @map("agent_id") @db.Uuid
+  /// The conversation it was asked for in: what a tap opens.
+  threadId       String               @map("thread_id") @db.Uuid
+  channelId      String               @map("channel_id") @db.Uuid
+  /// The checklist it follows; null when it follows tickets, or once the checklist is gone.
+  todoId         String?              @map("todo_id") @db.Uuid
+  /// `LiveProgressContent` as last read, before the person's preview choice.
+  content        Json?
+  /// Counts the changes of `content`; a phone holds the one it was last sent.
+  revision       Int                  @default(0)
+  changedAt      DateTime             @default(now()) @map("changed_at")
+  /// When the worker looks again; null once nothing is left to send.
+  nextCheckAt    DateTime?            @default(now()) @map("next_check_at")
+  startedAt      DateTime             @default(now()) @map("started_at")
+  endedAt        DateTime?            @map("ended_at")
+  organization   Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  team           Team                 @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  user           User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  agent          Agent                @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  thread         Thread               @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  channel        Channel              @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  todo           AgentTodo?           @relation(fields: [todoId], references: [id], onDelete: SetNull)
+  tickets        LiveProgressTicket[]
+  devices        LiveProgressDevice[]
+
+  @@index([nextCheckAt])
+  @@index([userId, organizationId, endedAt])
+  @@index([organizationId])
+  @@index([teamId])
+  @@index([agentId])
+  @@index([threadId])
+  @@index([channelId])
+  @@index([todoId])
+  @@map("live_progress")
+}
+
+model LiveProgressTicket {
+  liveProgressId String       @map("live_progress_id") @db.Uuid
+  taskId         String       @map("task_id") @db.Uuid
+  liveProgress   LiveProgress @relation(fields: [liveProgressId], references: [id], onDelete: Cascade)
+  task           Task         @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@id([liveProgressId, taskId])
+  @@index([taskId])
+  @@map("live_progress_tickets")
+}
+
+model LiveProgressDevice {
+  id             String       @id @default(uuid()) @db.Uuid
+  liveProgressId String       @map("live_progress_id") @db.Uuid
+  deviceTokenId  String       @map("device_token_id") @db.Uuid
+  /// What the phone reports with (`LiveProgressDeviceReport`): it speaks for
+  /// this one progress on this one phone, and every push carries it.
+  reportKey      String       @unique @map("report_key")
+  /// iOS: the token this activity is updated through, once the phone reported it.
+  activityToken  String?      @map("activity_token")
+  /// Set before the start is sent, so a crash never starts a second one.
+  startedAt      DateTime?    @map("started_at")
+  /// The last `LiveProgress.revision` the provider accepted.
+  sentRevision   Int?         @map("sent_revision")
+  /// The phone needs nothing more: it was sent the end, swiped away or lost access.
+  endedAt        DateTime?    @map("ended_at")
+  liveProgress   LiveProgress @relation(fields: [liveProgressId], references: [id], onDelete: Cascade)
+  deviceToken    DeviceToken  @relation(fields: [deviceTokenId], references: [id], onDelete: Cascade)
+
+  @@unique([liveProgressId, deviceTokenId])
+  @@index([deviceTokenId])
+  @@map("live_progress_devices")
 }
 
 // ─── Web Push subscription registry (browser push targeting) ────────────────

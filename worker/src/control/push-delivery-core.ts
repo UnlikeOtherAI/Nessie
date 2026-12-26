@@ -82,7 +82,7 @@ export type PushSenders = {
 // which is operator-supplied JSON and therefore attacker-controllable. Validate
 // it, pin the socket to the vetted address, and refuse redirects outright — an
 // unsafe URL throws and that one send fails, which is the correct outcome.
-const safeFcmFetch: FetchLike = (url, init) =>
+export const safeFcmFetch: FetchLike = (url, init) =>
   safeFetch(
     url,
     { method: init.method, headers: init.headers, body: init.body },

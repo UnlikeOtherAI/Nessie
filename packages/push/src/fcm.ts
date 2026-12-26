@@ -10,6 +10,7 @@ import { pushFailure, PushProviderConfigurationError } from './provider-faults.j
 import type { FetchLike } from './transport.js'
 import type {
   FcmCredentials,
+  FcmDataMessage,
   PushFailure,
   PushPayload,
   PushResult,
@@ -132,6 +133,15 @@ export const buildFcmBody = (token: string, payload: PushPayload): string => {
   if (Object.keys(apns).length > 0) message.apns = apns
   return JSON.stringify({ message })
 }
+
+/** Build the FCM v1 body of a data-only message: the app wakes and decides what to show. */
+export const buildFcmDataBody = (token: string, message: FcmDataMessage): string => JSON.stringify({
+  message: {
+    token,
+    data: message.data,
+    android: { priority: 'high', collapse_key: message.collapseKey, ttl: `${message.ttlSeconds}s` },
+  },
+})
 
 type FcmErrorDetail = { '@type'?: string; errorCode?: string; fieldViolations?: Array<{ field?: string }> }
 
@@ -273,7 +283,16 @@ export class FcmClient {
     return parsed.access_token
   }
 
-  async send(target: PushTarget, payload: PushPayload): Promise<PushResult> {
+  send(target: PushTarget, payload: PushPayload): Promise<PushResult> {
+    return this.deliver(() => buildFcmBody(target.token, payload))
+  }
+
+  /** Send a message the Android app handles itself, also while it is not open. */
+  sendData(target: PushTarget, message: FcmDataMessage): Promise<PushResult> {
+    return this.deliver(() => buildFcmDataBody(target.token, message))
+  }
+
+  private async deliver(encode: () => string): Promise<PushResult> {
     let accessToken: string
     try {
       accessToken = await this.accessToken()
@@ -286,7 +305,7 @@ export class FcmClient {
     const url = `https://fcm.googleapis.com/v1/projects/${this.account.projectId}/messages:send`
     let requestBody: string
     try {
-      requestBody = buildFcmBody(target.token, payload)
+      requestBody = encode()
     } catch {
       return pushFailure('fcm', 'payload', 0, 'FCM payload could not be encoded')
     }
@@ -320,3 +339,11 @@ export const sendFcm = (
   payload: PushPayload,
   fetchImpl?: FetchLike,
 ): Promise<PushResult> => new FcmClient(creds, fetchImpl).send(target, payload)
+
+/** One-shot data message, like {@link sendFcm} and with the same `fetchImpl` rule. */
+export const sendFcmData = (
+  creds: FcmCredentials,
+  target: PushTarget,
+  message: FcmDataMessage,
+  fetchImpl?: FetchLike,
+): Promise<PushResult> => new FcmClient(creds, fetchImpl).sendData(target, message)

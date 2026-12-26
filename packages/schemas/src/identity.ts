@@ -125,6 +125,10 @@ export const UserPreferencesSchema = z.object({
   // answer, finished a turn, failed or ended (`executor_session`). Absent
   // means on, for the same reason as the switch above.
   pushCodingSessions: z.boolean().optional(),
+  // Live progress an agent shows on the person's phone when they ask for it
+  // (docs/standards/live-progress.md). Off refuses a new one and ends the
+  // running ones. Absent means on.
+  pushLiveProgress: z.boolean().optional(),
   // Which kinds of "a supervisor should know" an admin is alerted for
   // (`supervisor_concern`). Absent means the default set; safety is always
   // added on read (`supervisorAlertKindsOf`), so it cannot be switched off.

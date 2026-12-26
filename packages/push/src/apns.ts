@@ -12,6 +12,7 @@ import { pushFailure, PushProviderConfigurationError } from './provider-faults.j
 import type { ApnsTransport, ApnsTransportFactory } from './transport.js'
 import type {
   ApnsCredentials,
+  LiveActivityPush,
   PushPayload,
   PushResult,
   PushTarget,
@@ -26,7 +27,7 @@ const APNS_HOSTS = {
 const JWT_TTL_MS = 20 * 60 * 1000
 
 /** APNs reasons that mean the token is permanently invalid. */
-const DEAD_TOKEN_REASONS = new Set(['BadDeviceToken', 'Unregistered'])
+const DEAD_TOKEN_REASONS = new Set(['BadDeviceToken', 'Unregistered', 'ExpiredToken'])
 const CREDENTIAL_REASONS = new Set([
   'BadCertificate', 'BadCertificateEnvironment', 'ExpiredProviderToken', 'Forbidden',
   'InvalidProviderToken', 'MissingProviderToken', 'BadTopic', 'MissingTopic', 'TopicDisallowed',
@@ -59,6 +60,26 @@ export const buildApnsBody = (payload: PushPayload): string => {
   // APNs payload reaches the native deep-link bridge instead of just showing an
   // alert with no actionable destination.
   return JSON.stringify({ aps, ...(payload.data ? { body: payload.data } : {}) })
+}
+
+const epochSeconds = (at: Date): number => Math.floor(at.getTime() / 1000)
+
+/** Build the APNs JSON body that starts, updates or ends a Live Activity. */
+export const buildLiveActivityBody = (push: LiveActivityPush): string => {
+  const aps: Record<string, unknown> = {
+    timestamp: epochSeconds(push.at),
+    event: push.event,
+    'content-state': push.contentState,
+  }
+  if (push.event === 'start') {
+    aps['attributes-type'] = push.attributesType
+    aps.attributes = push.attributes
+    // From iOS 18 the token an activity is updated through is only issued on request.
+    aps['input-push-token'] = 1
+    aps.alert = push.alert
+  }
+  if (push.event === 'end' && push.dismissAt) aps['dismissal-date'] = epochSeconds(push.dismissAt)
+  return JSON.stringify({ aps })
 }
 
 const parseReason = (body: string): string | undefined => {
@@ -115,14 +136,7 @@ export class ApnsClient {
   }
 
   async send(target: PushTarget, payload: PushPayload): Promise<PushResult> {
-    let authorization: string
-    try {
-      authorization = `bearer ${this.authToken()}`
-    } catch {
-      return pushFailure('apns', 'credentials', 0, 'APNs signing failed')
-    }
     const headers: Record<string, string> = {
-      authorization,
       'apns-topic': this.creds.topic,
       'apns-push-type': 'alert',
     }
@@ -133,9 +147,35 @@ export class ApnsClient {
       headers['apns-priority'] = '10'
     }
 
+    return this.deliver(target, headers, () => buildApnsBody(payload))
+  }
+
+  /**
+   * Start, update or end a Live Activity. A start goes to the device's
+   * push-to-start token; an update and an end go to the activity's own token.
+   */
+  sendLiveActivity(target: PushTarget, push: LiveActivityPush): Promise<PushResult> {
+    return this.deliver(target, {
+      'apns-topic': `${this.creds.topic}.push-type.liveactivity`,
+      'apns-push-type': 'liveactivity',
+      // iOS counts 10 against an app's budget and delivers 5 when it suits the phone.
+      'apns-priority': push.urgent ? '10' : '5',
+      'apns-expiration': String(epochSeconds(push.expiresAt)),
+    }, () => buildLiveActivityBody(push))
+  }
+
+  private async deliver(
+    target: PushTarget, messageHeaders: Record<string, string>, encode: () => string,
+  ): Promise<PushResult> {
+    let headers: Record<string, string>
+    try {
+      headers = { authorization: `bearer ${this.authToken()}`, ...messageHeaders }
+    } catch {
+      return pushFailure('apns', 'credentials', 0, 'APNs signing failed')
+    }
     let requestBody: string
     try {
-      requestBody = buildApnsBody(payload)
+      requestBody = encode()
     } catch {
       return pushFailure('apns', 'payload', 0, 'APNs payload could not be encoded')
     }
@@ -194,6 +234,20 @@ export const sendApns = async (
   const client = new ApnsClient(creds)
   try {
     return await client.send(target, payload)
+  } finally {
+    await client.close()
+  }
+}
+
+/** One-shot Live Activity send, like {@link sendApns}. */
+export const sendLiveActivity = async (
+  creds: ApnsCredentials,
+  target: PushTarget,
+  push: LiveActivityPush,
+): Promise<PushResult> => {
+  const client = new ApnsClient(creds)
+  try {
+    return await client.sendLiveActivity(target, push)
   } finally {
     await client.close()
   }

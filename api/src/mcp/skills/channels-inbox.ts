@@ -6,12 +6,13 @@ export const channelsInboxSkill: SectionSkill = {
   id: 'channels-inbox',
   section: 'channels-inbox',
   title: 'Channels · Inbox',
-  when: 'Search and read the team’s Channels inbox: unreads, threads, rooms and DMs; mark read and reply.',
+  when: 'Search and read the team’s Channels inbox: unreads, threads, rooms and DMs; mark read and reply. Also what agents show on this person’s phone as live progress.',
   scopes: { read: ['channels_read'], change: ['channels_write'] },
   things: [
     { kind: 'channel', text: '`channelId` ← nessie_channels_list, nessie_channels_search, nessie_channels_inbox_unread' },
     'followed thread `threadId` ← nessie_channels_threads_list',
     { kind: 'message', text: '`rootMessageId` ← nessie_channels_messages_read, nessie_channels_search' },
+    'live progress `id` ← nessie_live_progress_list',
     { kind: 'project', text: '`projectId` ← nessie_channels_inbox_unread' },
   ],
   links: [

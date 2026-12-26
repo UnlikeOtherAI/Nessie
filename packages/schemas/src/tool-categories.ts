@@ -20,7 +20,7 @@ import { PROJECTS_CATEGORY_SKILL_GUIDE } from './projects-skill.js'
 export const TOOL_CATEGORIES = [
   {
     description: 'Reading, writing and reacting to messages.',
-    discoveryBrief: 'Read and reply in conversations the requester can reach, react to messages, and share work in the appropriate thread. Posting is a visible action and follows conversation access.',
+    discoveryBrief: 'Read and reply in conversations the requester can reach, react to messages, and share work in the appropriate thread. Put live progress of a piece of work on the requester’s phone. Posting is a visible action and follows conversation access.',
     operatingGuide: [
       'First identify the intended conversation and check its reachable history before replying or reacting.',
       'Use the exact message or channel identifier returned by a read. A private source may restrict where an answer can be posted.',

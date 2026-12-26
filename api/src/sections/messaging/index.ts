@@ -6,6 +6,7 @@ import { registerChannelsHomeRoute } from '../../routes/channels-home.js'
 import { registerDeviceRoutes } from '../../routes/devices.js'
 import { registerEventRoutes } from '../../routes/events.js'
 import { registerFavoriteRoutes } from '../../routes/favorites.js'
+import { registerLiveProgressRoutes } from '../../routes/live-progress.js'
 import { registerMeetingLinkRoutes } from '../../routes/meeting-links.js'
 import { registerRelatedRoutes } from '../../routes/related.js'
 import { registerSearchRoutes } from '../../routes/search.js'
@@ -24,6 +25,7 @@ export function registerSection(app: FastifyInstance, context: Context): void {
   registerCallRoutes(app, deps)
   registerMeetingLinkRoutes(app, deps)
   registerDeviceRoutes(app, deps)
+  registerLiveProgressRoutes(app, deps)
   registerWebPushRoutes(app, deps)
   registerFavoriteRoutes(app, deps)
   registerAlertRoutes(app, deps)

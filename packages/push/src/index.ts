@@ -7,8 +7,8 @@
  * VAPID). No database, no stored-secret access, no tenant context — credentials
  * are passed in as plain objects.
  */
-export { sendApns, ApnsClient, buildApnsBody } from './apns.js'
-export { sendFcm, FcmClient, buildFcmBody, parseServiceAccount } from './fcm.js'
+export { sendApns, sendLiveActivity, ApnsClient, buildApnsBody, buildLiveActivityBody } from './apns.js'
+export { sendFcm, sendFcmData, FcmClient, buildFcmBody, buildFcmDataBody, parseServiceAccount } from './fcm.js'
 export { PushSender, type PushSenderOptions } from './push-sender.js'
 export { PushProviderConfigurationError, reportPushProviderFault } from './provider-faults.js'
 export {
@@ -29,6 +29,8 @@ export {
 export type {
   ApnsCredentials,
   FcmCredentials,
+  FcmDataMessage,
+  LiveActivityPush,
   PushPayload,
   PushTarget,
   PushResult,
