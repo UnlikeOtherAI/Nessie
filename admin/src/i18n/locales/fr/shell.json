@@ -215,7 +215,7 @@
       },
       "agentsHome": {
         "storeDescription": "Parcourez et ajoutez des agents que votre équipe peut utiliser.",
-        "automationsDescription": "Gérez les horaires, les déclencheurs, les tâches par lots et les workflows."
+        "automationsDescription": "Gérez les horaires, les déclencheurs, les traitements par lots et les workflows."
       },
       "items": {
         "siteAgents": "Agents de site",

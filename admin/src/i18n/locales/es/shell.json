@@ -215,7 +215,7 @@
       },
       "agentsHome": {
         "storeDescription": "Explora y añade agentes que tu equipo pueda usar.",
-        "automationsDescription": "Gestiona horarios, activadores, tareas por lotes y flujos de trabajo."
+        "automationsDescription": "Gestiona horarios, activadores, trabajos por lotes y flujos de trabajo."
       },
       "items": {
         "siteAgents": "Agentes de sitio",

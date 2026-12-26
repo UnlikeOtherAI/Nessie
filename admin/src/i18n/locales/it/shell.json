@@ -215,7 +215,7 @@
       },
       "agentsHome": {
         "storeDescription": "Esplora e aggiungi agenti che il tuo team può usare.",
-        "automationsDescription": "Gestisci pianificazioni, trigger, processi in batch e flussi di lavoro."
+        "automationsDescription": "Gestisci pianificazioni, trigger, processi batch e flussi di lavoro."
       },
       "items": {
         "siteAgents": "Agenti per siti",
