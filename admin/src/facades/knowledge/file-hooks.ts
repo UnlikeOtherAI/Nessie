@@ -19,6 +19,7 @@ import type { SpreadsheetImportResult } from './spreadsheet-hooks'
 import { refreshWrittenKnowledgePage } from './written-directory'
 
 export type StorageUsage = { usedBytes: string; limitBytes: string | null }
+export type StorageCapacity = { band: 'ok' | 'near_limit' | 'full' }
 export type StorageScopeType = 'organization' | 'project' | 'team' | 'space' | 'uploader'
 
 export const versionDownloadPath = (pageId: string, versionId: string, draftRevision: number | undefined): string =>
@@ -152,11 +153,24 @@ export const useDeleteAttachment = (pageId?: string) =>
     mutationFn: (api, attachmentId: string) => api.delete(`/api/v1/knowledge/attachments/${attachmentId}`),
   })
 
-export const useStorageUsage = (scopeType: StorageScopeType = 'organization', scopeId?: string) =>
+export const useStorageUsage = (
+  scopeType: StorageScopeType = 'organization',
+  scopeId?: string,
+  options?: { enabled?: boolean },
+) =>
   useApiQuery<StorageUsage>({
+    enabled: options?.enabled ?? true,
     keepPrevious: true,
     path: withQueryParams('/api/v1/knowledge/storage-usage', { scopeType, scopeId }),
     queryKey: knowledgeKeys.storageUsage(scopeType, scopeId),
+  })
+
+export const useStorageCapacity = (enabled = true) =>
+  useApiQuery<StorageCapacity>({
+    enabled,
+    keepPrevious: true,
+    path: '/api/v1/knowledge/storage-capacity',
+    queryKey: knowledgeKeys.storageCapacity(),
   })
 
 export type UploadFailureCode = 'STORAGE_QUOTA_EXCEEDED' | 'FILE_TOO_LARGE' | 'NETWORK' | 'REFUSED'

@@ -11,12 +11,14 @@ import {
   AgentPortraitCardRequestSchema,
   portraitCardJobKey,
   BrowserSignInCardRecordSchema,
+  PreparedCardActionsSchema,
   parseChannelId,
   parseThreadId,
   type AgentCardPresenter,
   type AgentCardSpec,
   type AuthorizedActionContext,
   type BrowserSignInCardRecord,
+  type PreparedCardActionSummary,
   type UoaSessionIdentity,
 } from '@nessie/schemas'
 import {
@@ -90,6 +92,7 @@ export const loadReadableCard = async (
       modelReplacement: true,
       mailCompose: true,
       portraitRequest: true,
+      preparedActions: true,
       supportReport: true,
       clientsQuestionCard: true,
       resumeState: true,
@@ -197,7 +200,14 @@ export const presentAgentCard = async (
     if (block.type !== 'secret') continue
     secretDelivery[block.key] = block.destination.kind === 'browser_field' ? 'page' : 'store'
     if (block.destination.kind === 'browser_field') {
-      secretLabels[block.key] = new URL(block.destination.origin).host
+      const host = new URL(block.destination.origin).host
+      const browser = await prisma.agentBrowser.findFirst({
+        where: { id: block.destination.agentBrowserId, organizationId: card.organizationId },
+        select: { principalUserId: true },
+      })
+      secretLabels[block.key] = browser && browser.principalUserId === null
+        ? `${host}, in this team's shared browser`
+        : `${host}, in your browser`
       continue
     }
     if (block.destination.kind === 'vault_secret') {
@@ -246,6 +256,20 @@ export const presentAgentCard = async (
     ? { at: (card.resolvedAt ?? new Date()).toISOString(), byName: resolvedByName }
     : null
 
+  const formatPreparedCaption = (summary: PreparedCardActionSummary): string => {
+    const effect = summary.effectClass === 'external'
+      ? 'external action'
+      : summary.effectClass === 'write'
+        ? 'modifies data'
+        : 'read-only'
+    return `Runs: ${summary.toolTitle} (${effect})`
+  }
+  const parsedPrepared = PreparedCardActionsSchema.safeParse(card.preparedActions)
+  const presentedActions = spec.actions.map((candidate) => {
+    const summary = parsedPrepared.success ? parsedPrepared.data[candidate.key]?.summary : undefined
+    return summary ? { ...candidate, preparedCaption: formatPreparedCaption(summary) } : candidate
+  })
+
   const supportReport = nessieSupportRequestOf(card)
   return {
     ...(supportReport ? { supportReport: await presentNessieSupportCard(prisma, card, supportReport, {
@@ -260,7 +284,7 @@ export const presentAgentCard = async (
     ...(MailComposeCardRecordSchema.safeParse(card.mailCompose).success
       ? { mailCompose: MailComposeCardRecordSchema.parse(card.mailCompose) } : {}),
     action,
-    actions: spec.actions,
+    actions: presentedActions,
     ...(card.run?.threadId === card.threadId ? { postingRunId: card.run.id } : {}),
     agentId: card.agent.id,
     agentName: card.agent.name,

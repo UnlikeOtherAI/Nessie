@@ -1,14 +1,19 @@
 import { KNOWLEDGE_ICONS, KnowledgeGlyph } from './knowledge-icons'
+import { isAdminRole } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 import { useStorageUsage } from '../../../facades/knowledge/file-hooks'
 import { formatBytes } from '../../../lib/upload-xhr'
+import { useAuthSession } from '../../../providers/AuthSessionProvider'
 
-// Compact organization storage usage indicator for the KB header, so users see
-// capacity (and proximity to a quota) before an upload is rejected.
+// Compact organization storage usage indicator for admins in the KB header.
+// Non-admins see upload warnings through the coarse `/storage-capacity` band
+// instead of organization-wide byte totals.
 export const StorageUsageMeter = () => {
   const { t } = useTranslation('knowledgeContent')
-  const { data } = useStorageUsage('organization')
-  if (!data) return null
+  const { me } = useAuthSession()
+  const isAdmin = me?.user.roleIds.some(isAdminRole) ?? false
+  const { data } = useStorageUsage('organization', undefined, { enabled: isAdmin })
+  if (!isAdmin || !data) return null
 
   const used = Number(data.usedBytes)
   const limit = data.limitBytes ? Number(data.limitBytes) : null

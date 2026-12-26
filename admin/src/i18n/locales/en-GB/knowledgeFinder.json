@@ -329,6 +329,8 @@
   "collapseRow": "Collapse {{name}}",
   "openFolderTicket": "Open the ticket this folder belongs to",
   "storageMayExceed": "This may exceed your storage — {{remaining}} left",
+  "storageNearLimit": "Storage is nearly full — this upload may exceed your limit",
+  "storageFull": "Storage is full — new uploads will be declined",
   "move": "Move",
   "reviewChangesInFolder": "Review changes in {{title}}",
   "reviewChangesToDocument": "Review changes to {{title}}",

@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { AgentCardActionSchema } from './agent-card-actions.js'
+import { PresentedAgentCardActionSchema } from './agent-card-actions.js'
 import { MailComposeCardRecordSchema } from './mail-compose-card.js'
 import { AgentPortraitCardOutcomeSchema } from './agent-portrait-card.js'
 import { NessieSupportCardPresenterSchema } from './nessie-support.js'
@@ -111,7 +111,7 @@ export const createAgentCardPresenterSchema = (parts: {
       .strict()
       .nullable(),
     blocks: z.array(parts.blocks),
-    actions: z.array(AgentCardActionSchema),
+    actions: z.array(PresentedAgentCardActionSchema),
     status: parts.status,
     expiresAt: z.string().nullable(),
     action: z.enum(['respond', 'none']),

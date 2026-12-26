@@ -143,11 +143,12 @@ runDatabaseTest('a page password is sealed at the press and the card keeps only 
   const canary = `Canary-${randomUUID()}`
   const { card, run } = await s.postCard(passwordCard(s.store.id))
 
-  // Before the press: the person is told it goes into a page on this host.
+  // Before the press: the person is told it goes into a page on this host and whether the browser is shared.
   const presented = await presentAgentCard(s.prisma, card, s.user.id,
     async () => new Map([[s.user.id, s.user.displayName]]))
   assert.deepEqual(presented?.blocks, [{
-    type: 'secret', key: 'password', label: 'Shop password', destinationLabel: 'shop.example', delivery: 'page',
+    type: 'secret', key: 'password', label: 'Shop password',
+    destinationLabel: "shop.example, in this team's shared browser", delivery: 'page',
   }])
 
   const result = await respondToAgentCard(s.deps as never, {

@@ -1,7 +1,12 @@
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 import { canReadSpace, isSpaceInViewerTeam } from '@nessie/knowledge'
-import { actorHumanAssuranceResolver, projectContentReadLevel, type FileService } from '@nessie/runtime'
+import {
+  actorHumanAssuranceResolver,
+  checkStorageQuota,
+  projectContentReadLevel,
+  type FileService,
+} from '@nessie/runtime'
 import { isAdminActor, type AuthorizedActionContext } from '@nessie/schemas'
 import {
   listTeamMembers,
@@ -256,5 +261,29 @@ export const registerKnowledgeStorageUsageRoutes = (app: FastifyInstance, deps: 
       scopeId,
     )
     return createApiResponse(usage)
+  })
+
+  // Coarse capacity band for any signed-in viewer's selected team so pre-upload
+  // warnings work without exposing exact organisation-wide byte totals to non-admins.
+  app.get('/api/v1/knowledge/storage-capacity', async (request, reply) => {
+    const actorContext = requireActorContext(request, reply)
+    if (!actorContext) return reply
+    const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_space', 'view')
+    if (!decision) return reply
+    const quota = await checkStorageQuota(
+      deps.prisma,
+      {
+        organizationId: actorContext.tenant.organizationId,
+        projectId: null,
+        teamId: selectedTeamIdOf(actorContext.tenant) ?? null,
+      },
+      0,
+    )
+    let band: 'ok' | 'near_limit' | 'full' = 'ok'
+    if (quota.limitBytes !== null && quota.limitBytes > 0n) {
+      if (!quota.allowed || quota.usedBytes >= quota.limitBytes) band = 'full'
+      else if (quota.usedBytes * 10n >= quota.limitBytes * 9n) band = 'near_limit'
+    }
+    return createApiResponse({ band })
   })
 }

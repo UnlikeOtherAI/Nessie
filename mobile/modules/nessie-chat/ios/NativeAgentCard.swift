@@ -202,10 +202,16 @@ struct NativeAgentCard: View {
         if action != quick {
           let danger = action["style"].text == "danger"
           let unchosen = action["submits"].yes && model.isPortrait && form.values["portraitStyle"] == nil
-          NativeCardButton(
-            title: actionLabel(action), role: danger ? .destructive : nil, prominent: prominent(action),
-            disabled: busy || unchosen
-          ) { if danger { confirm = action } else { press(action) } }
+          let preparedCaption = action["preparedCaption"].text
+          VStack(alignment: .leading, spacing: 2) {
+            NativeCardButton(
+              title: actionLabel(action), role: danger ? .destructive : nil, prominent: prominent(action),
+              disabled: busy || unchosen
+            ) { if danger { confirm = action } else { press(action) } }
+            if !preparedCaption.isEmpty {
+              Text(preparedCaption).font(.caption2).foregroundStyle(palette.textMuted)
+            }
+          }
         }
       }
     }

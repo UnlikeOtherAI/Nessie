@@ -31,8 +31,11 @@ export {
   AgentCardActionSchema,
   AgentCardActionStyleSchema,
   AgentCardKeySchema,
+  PresentedAgentCardActionSchema,
+  type AgentCardAction,
   type AgentCardActionStyle,
   type AgentCardKey,
+  type PresentedAgentCardAction,
 } from './agent-card-actions.js'
 export { AgentCardServiceSchema, type AgentCardService } from './agent-card-service.js'
 export {
@@ -374,20 +377,38 @@ export const AgentCardRespondentsSchema = z.union([
 export type AgentCardRespondents = z.infer<typeof AgentCardRespondentsSchema>
 
 /**
- * The exact tool call a card button stands for, prepared by the agent that
- * posts the card (docs/standards/agent-cards.md → "A prepared button runs its
- * call"). `tool` is the name the agent calls it by; `arguments` are complete.
- * Stored server-side only: never part of the spec a viewer receives.
+ * Server-authored summary attached to a model-authored `card_post` prepared
+ * call at post time so viewers see the real tool title and effect class.
  */
-export const PreparedCardActionSchema = z
+export const PreparedCardActionSummarySchema = z
+  .object({
+    toolTitle: z.string().trim().min(1).max(120),
+    effectClass: z.enum(['read', 'write', 'external']),
+  })
+  .strict()
+export type PreparedCardActionSummary = z.infer<typeof PreparedCardActionSummarySchema>
+
+/** Model-supplied prepared action input (`card_post` tool); models may never supply `summary`. */
+export const PreparedCardActionInputSchema = z
   .object({
     tool: z.string().trim().min(1).max(128),
     arguments: z.record(z.unknown()),
   })
   .strict()
+
+/**
+ * The exact tool call a card button stands for, prepared by the agent that
+ * posts the card (docs/standards/agent-cards.md → "A prepared button runs its
+ * call"). `tool` is the name the agent calls it by; `arguments` are complete.
+ * Stored server-side only: never part of the spec a viewer receives.
+ */
+export const PreparedCardActionSchema = PreparedCardActionInputSchema.extend({
+  summary: PreparedCardActionSummarySchema.optional(),
+}).strict()
 export type PreparedCardAction = z.infer<typeof PreparedCardActionSchema>
 
 /** At most one prepared call per button, keyed by the action's key. */
+export const PreparedCardActionsInputSchema = z.record(AgentCardKeySchema, PreparedCardActionInputSchema)
 export const PreparedCardActionsSchema = z.record(AgentCardKeySchema, PreparedCardActionSchema)
 export type PreparedCardActions = z.infer<typeof PreparedCardActionsSchema>
 
@@ -429,7 +450,7 @@ export const CardPostToolInputSchema = z
       'Portrait forms are created by agent_portrait_offer.'),
     respondents: AgentCardRespondentsSchema.optional(),
     wait: z.boolean().optional(),
-    prepared: PreparedCardActionsSchema.optional(),
+    prepared: PreparedCardActionsInputSchema.optional(),
     expiresIn: z
       .number()
       .int()

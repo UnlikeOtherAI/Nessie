@@ -328,6 +328,8 @@
   "collapseRow": "Sbalit {{name}}",
   "openFolderTicket": "Otevřít úkol, ke kterému tato složka patří",
   "storageMayExceed": "Můžete překročit limit úložiště — zbývá {{remaining}}",
+  "storageNearLimit": "Úložiště je téměř plné — toto nahrání může překročit limit",
+  "storageFull": "Úložiště je plné — nová nahrání budou odmítnuta",
   "move": "Přesunout",
   "reviewChangesInFolder": "Zkontrolovat změny ve složce {{title}}",
   "reviewChangesToDocument": "Zkontrolovat změny v dokumentu {{title}}",

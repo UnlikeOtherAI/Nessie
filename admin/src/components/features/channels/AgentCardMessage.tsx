@@ -337,6 +337,7 @@ function AgentCardForm({ card, projectedReceipt }: { card: AgentCardPresenter; p
         label: card.portrait
           ? t(action.submits ? 'child.agentCard.portrait.generate' : 'child.agentCard.portrait.useDefault')
           : action.label,
+        ...(action.preparedCaption ? { caption: action.preparedCaption } : {}),
         style: card.browserLogin ? (readyToHandBack ? 'primary' : 'secondary') : action.style,
         disabled: respond.isPending || (action.submits
           && (!choicesAnswered || (!!card.portrait && !effectiveValues.portraitStyle))),

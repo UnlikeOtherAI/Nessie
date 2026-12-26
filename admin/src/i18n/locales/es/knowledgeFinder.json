@@ -328,6 +328,8 @@
   "collapseRow": "Plegar {{name}}",
   "openFolderTicket": "Abrir la tarea a la que pertenece esta carpeta",
   "storageMayExceed": "Puede que superes el espacio de almacenamiento — quedan {{remaining}}",
+  "storageNearLimit": "El almacenamiento está casi lleno — esta subida puede superar tu límite",
+  "storageFull": "El almacenamiento está lleno — se rechazarán nuevas subidas",
   "move": "Mover",
   "reviewChangesInFolder": "Revisar los cambios en {{title}}",
   "reviewChangesToDocument": "Revisar los cambios en {{title}}",

@@ -1,10 +1,13 @@
 import type { Prisma } from '@prisma/client'
+import { SYSTEM_TOOL_DEFINITIONS, type BuiltinToolDefinition } from '@nessie/runtime'
 import {
   CardPostToolOutputSchema,
   readCardPostInput,
   type AgentCardSpec,
   type CardPostToolInput,
   type MailComposeCardRecord,
+  type PreparedCardActions,
+  type PreparedCardActionSummary,
 } from '@nessie/schemas'
 
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
@@ -129,6 +132,45 @@ const assertPreparedActions = (input: CardPostToolInput): void => {
   }
 }
 
+const EXTERNAL_BUILTIN_CATEGORIES = new Set(['email-calendar', 'clients', 'social-media', 'browser'])
+const EXTERNAL_TOOL_SUFFIX = /(?:_send|_post|_publish|_invite|_reply|_email|_sms|_call|_text|_webhook)$/i
+
+const builtinEffectClass = (def: BuiltinToolDefinition): PreparedCardActionSummary['effectClass'] => {
+  if (def.safe) return 'read'
+  if (EXTERNAL_BUILTIN_CATEGORIES.has(def.category) || EXTERNAL_TOOL_SUFFIX.test(def.id)) return 'external'
+  return 'write'
+}
+
+/**
+ * Derive server-owned button disclosure metadata for model-authored `card_post`
+ * prepared actions so viewers see what tool and effect class a press runs.
+ */
+const annotatePreparedActions = async (
+  context: BuiltinToolRuntimeContext,
+  prepared: NonNullable<CardPostToolInput['prepared']>,
+): Promise<PreparedCardActions> => {
+  const entries = await Promise.all(
+    Object.entries(prepared).map(async ([key, call]) => {
+      const builtin = SYSTEM_TOOL_DEFINITIONS.find((def) => def.id === call.tool)
+      let summary: PreparedCardActionSummary
+      if (builtin) {
+        summary = { toolTitle: builtin.label, effectClass: builtinEffectClass(builtin) }
+      } else {
+        const reg = await context.prisma.toolRegistryEntry?.findFirst({
+          where: { organizationId: context.channel.organizationId, toolId: call.tool },
+          select: { label: true, safe: true },
+        })
+        summary = {
+          toolTitle: reg?.label?.trim() || call.tool,
+          effectClass: reg?.safe ? 'read' : 'external',
+        }
+      }
+      return [key, { ...call, summary }] as const
+    }),
+  )
+  return Object.fromEntries(entries)
+}
+
 export const runCardPostTool = async (
   context: BuiltinToolRuntimeContext,
   input: Record<string, unknown>,
@@ -160,12 +202,15 @@ export const runCardPostTool = async (
     context.signal?.throwIfAborted()
     await preview?.display(args.card)
     context.signal?.throwIfAborted()
+    const preparedActions = args.prepared && Object.keys(args.prepared).length > 0
+      ? await annotatePreparedActions(context, args.prepared)
+      : undefined
     const created = await postAgentCard(context, runContext, {
       ...(preview ? { previewCardId: preview.cardId } : {}),
       card: args.card,
       wait: args.wait,
       expiresAt,
-      ...(args.prepared && Object.keys(args.prepared).length > 0 ? { preparedActions: args.prepared } : {}),
+      ...(preparedActions ? { preparedActions } : {}),
       respondentUserIds,
       ...(trusted ? { mailCompose: trusted.mailCompose, authorizePost: trusted.authorizePost } : {}),
     })

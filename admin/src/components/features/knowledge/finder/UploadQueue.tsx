@@ -4,12 +4,11 @@ import { useTranslation } from 'react-i18next'
 import { useLeaveGuard } from '../../../../providers/useLeaveGuard'
 import {
   useIndexingRefresh,
-  useStorageUsage,
+  useStorageCapacity,
   useUploadDriver,
 } from '../../../../facades/knowledge/file-hooks'
 import { readDroppedItems } from '../../../../hooks/useFileDrop'
 import type { KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
-import { formatBytes } from '../../../../lib/upload-xhr'
 import { familyForFilename } from '../../../shared/file-icons'
 import { knowledgeIconForFamily } from '../knowledge-icons'
 import { ConfirmDialog } from '../../../shared/ConfirmDialog'
@@ -159,15 +158,11 @@ export const UploadQueueRows = ({
  */
 const StorageWarning = ({ queued }: { queued: number }) => {
   const { t } = useTranslation('knowledgeFinder')
-  const { data } = useStorageUsage('organization')
-  if (queued === 0 || !data?.limitBytes) return null
-  const remaining = Number(data.limitBytes) - Number(data.usedBytes)
-  if (!Number.isFinite(remaining) || remaining <= 0) return null
-  const used = Number(data.usedBytes) / Number(data.limitBytes)
-  if (used < 0.9) return null
+  const { data } = useStorageCapacity(queued > 0)
+  if (queued === 0 || !data || data.band === 'ok') return null
   return (
     <span className="shrink-0 text-xs text-[color:var(--danger-text)]">
-      {t('storageMayExceed', { remaining: formatBytes(remaining) })}
+      {t(data.band === 'full' ? 'storageFull' : 'storageNearLimit')}
     </span>
   )
 }

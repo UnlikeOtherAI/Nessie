@@ -115,6 +115,7 @@ export const knowledgeKeys = {
     sheet: string | undefined, firstRow: number, limit: number) =>
     ['knowledge-page', pageId ?? 'none', 'workbook', versionId ?? 'none', draftRevision ?? 0,
       sheet ?? 'first', firstRow, limit] as const,
+  storageCapacity: () => ['knowledge-storage-capacity'] as const,
   storageUsage: (scopeType: string, scopeId?: string) =>
     ['knowledge-storage-usage', scopeType, scopeId ?? 'self'] as const,
   versions,

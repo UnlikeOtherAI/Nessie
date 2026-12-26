@@ -54,3 +54,21 @@ export const AgentCardActionSchema = z
     }
   })
 export type AgentCardAction = z.infer<typeof AgentCardActionSchema>
+
+/**
+ * Presented card action returned to viewers. Carries an optional server-derived
+ * `preparedCaption` on model-authored `card_post` prepared buttons so the person
+ * sees which tool and effect class a click will execute.
+ */
+export const PresentedAgentCardActionSchema = z
+  .object({
+    key: AgentCardKeySchema,
+    label: z.string().trim().min(1).max(24),
+    style: AgentCardActionStyleSchema,
+    submits: z.boolean(),
+    collectsValues: z.boolean().optional(),
+    href: AgentCardActionHrefSchema.optional(),
+    preparedCaption: z.string().trim().min(1).max(180).optional(),
+  })
+  .strict()
+export type PresentedAgentCardAction = z.infer<typeof PresentedAgentCardActionSchema>

@@ -328,6 +328,8 @@
   "collapseRow": "Réduire {{name}}",
   "openFolderTicket": "Ouvrir le ticket auquel ce dossier appartient",
   "storageMayExceed": "Cela risque de dépasser votre espace de stockage — {{remaining}} disponibles",
+  "storageNearLimit": "L’espace de stockage est presque plein — cet envoi risque de dépasser votre limite",
+  "storageFull": "L’espace de stockage est plein — les nouveaux envois seront refusés",
   "move": "Déplacer",
   "reviewChangesInFolder": "Examiner les modifications dans {{title}}",
   "reviewChangesToDocument": "Examiner les modifications de {{title}}",

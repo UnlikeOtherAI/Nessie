@@ -214,6 +214,10 @@ internal fun CardAgent(card: ConversationCard) {
                         variant = if (style == "primary") NessieButtonVariant.Primary
                             else NessieButtonVariant.Secondary,
                         onClick = { ask(action) })
+                    val preparedCaption = action.text("preparedCaption")
+                    if (preparedCaption.isNotBlank()) {
+                        CardText(preparedCaption, NessieTextRole.Footnote, NessieColorRole.InkMuted)
+                    }
                 }
             }
         }

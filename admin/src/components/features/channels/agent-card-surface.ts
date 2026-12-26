@@ -10,6 +10,7 @@ type Action = { event: { name: Command; context: { key: string } } }
 export type CardButton = {
   key: string
   label: string
+  caption?: string
   command: 'respond' | 'openComputer'
   style: 'primary' | 'secondary' | 'danger'
   disabled: boolean
@@ -246,10 +247,15 @@ export function createAgentCardSurface(surfaceId: string, state: CardState,
     if (frame.error) content.push(add('error', { component: 'SubmissionError' }))
     const footer = frame.buttons.map(button => {
       const id = button.command + '_' + button.key
-      return add(id, { component: 'Button', child: text('label_' + id, button.label), action: action(button.command, button.key),
+      const btnNode = add(id, { component: 'Button', child: text('label_' + id, button.label), action: action(button.command, button.key),
         variant: button.style === 'primary' ? 'primary' : 'default' }, { disabled: button.disabled,
         className: actionClass(button.style, frame.portrait), testId: button.command === 'openComputer'
           ? 'agent-card-open-computer' : 'agent-card-action-' + button.key })
+      if (!button.caption) return btnNode
+      return group('wrap_' + id, 'Column', [
+        btnNode,
+        text('caption_' + id, button.caption, { className: 'text-[11px] text-[color:var(--tx3)]' }),
+      ], { className: 'gap-0.5' })
     })
     if (frame.receipt) footer.push(text('receipt', frame.receipt, { className: 'text-xs text-[color:var(--tx2)]',
       role: frame.announceReceipt ? 'status' : undefined }))

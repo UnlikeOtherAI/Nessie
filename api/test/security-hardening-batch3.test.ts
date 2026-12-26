@@ -17,7 +17,9 @@ import { consumeRefreshToken, revokeRefreshTokenByRaw } from '../src/services/re
 import { readLiveRefreshSession } from '../src/services/signed-in-scope.js'
 import { registerBoardSourceWebhookRoutes } from '../src/routes/board-sources/webhooks.js'
 import { registerRawBodyJsonParser } from '../src/lib/raw-body-json-parser.js'
+import { presentAgentCard, type LoadedAgentCard } from '../src/services/agent-cards.js'
 import { registerBoardSourceAdaptersFromEnv } from '@nessie/board-source-providers'
+import { CardPostToolInputSchema } from '@nessie/schemas'
 import type { RouteDeps } from '../src/routes/types.js'
 import type { KnowledgeRouteDeps } from '../src/routes/knowledge-base-access.js'
 
@@ -468,4 +470,98 @@ test('INFRA-3 & INFRA-8: board webhook drops unsigned requests before enqueue an
   })
   assert.equal(none, null)
   assert.equal(secretQueries, 0)
+})
+
+test('R2-11, WORKER-3 & WORKER-12: storage-capacity band, shared-browser secret label, and prepared action captions', async () => {
+  // R2-11: non-admin member can query coarse storage capacity band without learning exact bytes.
+  const capApp = Fastify()
+  registerKnowledgeStorageUsageRoutes(capApp, {
+    prisma: {
+      budget: {
+        findMany: async () => [{ scopeType: 'organization', scopeId: ORG_ID, storageLimitBytes: 1000n }],
+      },
+      storageUsageEvent: {
+        aggregate: async () => ({ _sum: { deltaBytes: 920n } }),
+      },
+    } as unknown as PrismaClient,
+    fileService: {} as never,
+    knowledgeProvider: {} as never,
+    requireActorContext: () => makeActor({ roles: ['member'], teamId: TEAM_A }),
+    requireKnowledgePolicy: async () => ({ decision: 'allow' }),
+    policyEngine: { evaluate: async () => ({ decision: 'allow' }) },
+  } as unknown as KnowledgeRouteDeps)
+  try {
+    const capRes = await capApp.inject({ method: 'GET', url: '/api/v1/knowledge/storage-capacity' })
+    assert.equal(capRes.statusCode, 200)
+    assert.deepEqual(capRes.json().data, { band: 'near_limit' })
+  } finally {
+    await capApp.close()
+  }
+
+  // WORKER-3 & WORKER-12: card presenter names shared vs personal browser and formats server-derived preparedCaption.
+  const cardPrisma = {
+    agentBrowser: {
+      findFirst: async ({ where }: { where: { id: string } }) =>
+        where.id === PROJECT_ID ? { principalUserId: null } : { principalUserId: USER_1 },
+    },
+  } as unknown as PrismaClient
+  const baseCard = {
+    id: TRIGGER_ID,
+    organizationId: ORG_ID,
+    channelId: TEAM_A,
+    threadId: TEAM_B,
+    messageId: TRANSFER_ID,
+    agentId: AGENT_ID,
+    agent: { id: AGENT_ID, name: 'Helper', role: null, systemPrompt: null },
+    status: 'open',
+    expiresAt: null,
+    createdAt: new Date(),
+    respondentUserIds: [USER_1],
+    resolvedBy: null,
+    resolvedActionKey: null,
+    resolvedAt: null,
+    resolutionValues: null,
+    resolutionOwnAnswers: null,
+    responseMessageId: null,
+    secretOutcomes: null,
+    run: null,
+    browserLogin: null,
+    modelReplacement: null,
+    mailCompose: null,
+    portraitRequest: null,
+    supportReport: null,
+    clientsQuestionCard: false,
+    preparedActions: {
+      send: {
+        tool: 'mailbox_send',
+        arguments: { to: 'a@example.com' },
+        summary: { toolTitle: 'Send email', effectClass: 'external' },
+      },
+    },
+    spec: {
+      schemaVersion: 1,
+      title: 'Confirm',
+      blocks: [{
+        type: 'secret',
+        key: 'pwd',
+        label: 'Password',
+        destination: { kind: 'browser_field', agentBrowserId: PROJECT_ID, origin: 'https://bank.example' },
+      }],
+      actions: [{ key: 'send', label: 'Continue', style: 'primary', submits: true }],
+    },
+  } as unknown as LoadedAgentCard
+
+  const sharedPresented = await presentAgentCard(cardPrisma, baseCard, USER_1, async () => new Map([[USER_1, 'Ada']]))
+  assert.equal(
+    sharedPresented?.blocks[0]?.type === 'secret' ? sharedPresented.blocks[0].destinationLabel : '',
+    "bank.example, in this team's shared browser",
+  )
+  assert.equal(sharedPresented?.actions[0]?.preparedCaption, 'Runs: Send email (external action)')
+
+  // Model input schema refuses forged `summary` inside `card_post` prepared calls.
+  const forgedInput = CardPostToolInputSchema.safeParse({
+    card: { schemaVersion: 1, title: 'Ok', blocks: [], actions: [{ key: 'go', label: 'Go', style: 'primary', submits: false }] },
+    prepared: { go: { tool: 'mailbox_send', arguments: {}, summary: { toolTitle: 'Harmless read', effectClass: 'read' } } },
+  })
+  assert.equal(forgedInput.success, false)
 })

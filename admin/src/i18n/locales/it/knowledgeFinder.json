@@ -328,6 +328,8 @@
   "collapseRow": "Comprimi {{name}}",
   "openFolderTicket": "Apri il ticket a cui appartiene questa cartella",
   "storageMayExceed": "Potresti superare lo spazio di archiviazione — {{remaining}} disponibili",
+  "storageNearLimit": "Lo spazio di archiviazione è quasi esaurito — questo caricamento potrebbe superare il limite",
+  "storageFull": "Lo spazio di archiviazione è esaurito — i nuovi caricamenti verranno rifiutati",
   "move": "Sposta",
   "reviewChangesInFolder": "Esamina le modifiche in {{title}}",
   "reviewChangesToDocument": "Esamina le modifiche a {{title}}",

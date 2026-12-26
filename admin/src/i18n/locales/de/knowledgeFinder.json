@@ -328,6 +328,8 @@
   "collapseRow": "{{name}} einklappen",
   "openFolderTicket": "Das Ticket öffnen, zu dem dieser Ordner gehört",
   "storageMayExceed": "Das könnte deinen Speicherplatz überschreiten — {{remaining}} verfügbar",
+  "storageNearLimit": "Der Speicher ist fast voll — dieser Upload könnte dein Limit überschreiten",
+  "storageFull": "Der Speicher ist voll — neue Uploads werden abgelehnt",
   "move": "Verschieben",
   "reviewChangesInFolder": "Änderungen in {{title}} überprüfen",
   "reviewChangesToDocument": "Änderungen an {{title}} überprüfen",
