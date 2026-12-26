@@ -60,7 +60,7 @@ const readSource = (
   const presented = await tx.refreshToken.findUnique({ where: { tokenHash },
     select: refreshTokenSelect }) as RefreshTokenRecord | null
   const now = new Date()
-  if (!presented || presented.revokedAt || presented.expiresAt <= now
+  if (!presented || presented.frameSession || presented.revokedAt || presented.expiresAt <= now
     || presented.userId !== input.userId || presented.sessionId !== input.sessionId
     || presented.providerType !== 'uoa') {
     throw new UoaTeamSessionError('TEAM_SWITCH_REAUTH_REQUIRED')

@@ -1,4 +1,4 @@
-import type { TableImportSkippedRow } from '@nessie/schemas'
+import { neutralizeCsvText, type TableImportSkippedRow } from '@nessie/schemas'
 
 // The skipped rows as a CSV the browser builds from the import's own list:
 // the row's number in the file, the column, the value and why it was left out.
@@ -6,7 +6,7 @@ import type { TableImportSkippedRow } from '@nessie/schemas'
 
 /** One CSV field: quoted when it holds a comma, a quote or a line break; a leading formula sign is defused. */
 export const csvField = (value: string): string => {
-  const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value
+  const safe = neutralizeCsvText(value)
   return /[",\r\n]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe
 }
 

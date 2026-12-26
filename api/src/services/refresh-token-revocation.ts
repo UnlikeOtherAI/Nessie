@@ -13,12 +13,19 @@ export const revokeRefreshTokenByRaw = async (
   prisma: PrismaClient,
   rawToken: string,
   beforeRevoke?: BeforeRefreshFamilyRevocation,
+  options?: { expectFrameSession?: boolean },
 ): Promise<{ userId: string; sessionId?: string } | null> => {
   const record = await prisma.refreshToken.findUnique({
     where: { tokenHash: hashRefreshToken(rawToken) },
-    select: { familyId: true, sessionId: true, userId: true },
+    select: { familyId: true, frameSession: true, sessionId: true, userId: true },
   })
   if (!record) return null
+  if (
+    options?.expectFrameSession !== undefined
+    && Boolean(record.frameSession) !== options.expectFrameSession
+  ) {
+    return null
+  }
   await revokeRefreshFamily(prisma, record.familyId, beforeRevoke)
   return { userId: record.userId, ...(record.sessionId ? { sessionId: record.sessionId } : {}) }
 }

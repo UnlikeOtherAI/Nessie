@@ -12,6 +12,8 @@ import { registerKnowledgeTransferRoutes } from '../src/routes/knowledge-transfe
 import { registerAgentTemplateRoutes } from '../src/routes/agent-templates.js'
 import { HumanBrowserInputSchema } from '../src/contracts/browser-cloud.js'
 import { createInferenceProvider } from '../src/services/inference-providers.js'
+import { consumeRefreshToken, revokeRefreshTokenByRaw } from '../src/services/refresh-token.js'
+import { readLiveRefreshSession } from '../src/services/signed-in-scope.js'
 import type { RouteDeps } from '../src/routes/types.js'
 import type { KnowledgeRouteDeps } from '../src/routes/knowledge-base-access.js'
 
@@ -358,4 +360,63 @@ test('Phase 5 API regressions: scoped settings, agent-template import auth, comp
   assert.equal(HumanBrowserInputSchema.safeParse({ type: 'navigate', url: 'https://127.0.0.1/admin' }).success, false)
   assert.equal(HumanBrowserInputSchema.safeParse({ type: 'navigate', url: 'https://169.254.169.254/latest' }).success, false)
   assert.equal(HumanBrowserInputSchema.safeParse({ type: 'navigate', url: 'https://user:pass@example.com' }).success, false)
+})
+
+test('AUTH-2: frameSession tokens cannot cross cookie/frame boundaries and mismatch revokes the family', async () => {
+  const familyId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+  const sessionId = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
+  const makeRecord = (frameSession: boolean) => ({
+    id: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
+    userId: USER_1,
+    familyId,
+    sessionId,
+    providerId: 'local',
+    providerType: 'local',
+    tokenHash: 'h',
+    revokedAt: null,
+    replacedById: null,
+    replayProtectedUntil: null,
+    expiresAt: new Date(Date.now() + 600_000),
+    frameSession,
+  })
+
+  for (const [storedFrame, expectFrame] of [[true, false], [false, true]] as const) {
+    let familyRevoked = false
+    const record = makeRecord(storedFrame)
+    const tx = {
+      $queryRaw: async () => [{ '?column?': 1 }],
+      refreshToken: {
+        findUnique: async () => record,
+        findFirst: async () => ({ sessionId, userId: USER_1 }),
+        updateMany: async () => {
+          familyRevoked = true
+          return { count: 1 }
+        },
+        count: async () => 0,
+      },
+      uoaSessionCredential: { deleteMany: async () => ({ count: 0 }) },
+      authSession: { updateMany: async () => ({ count: 1 }) },
+    }
+    const prisma = {
+      refreshToken: { findUnique: async () => ({ familyId }) },
+      $transaction: async <T>(fn: (client: typeof tx) => Promise<T>) => fn(tx),
+    } as unknown as PrismaClient
+
+    const result = await consumeRefreshToken(prisma, {
+      authSecret: 'test-secret',
+      rawToken: 'raw-token',
+      expectFrameSession: expectFrame,
+      ttlSeconds: 3600,
+    })
+    assert.deepEqual(result, { ok: false, reason: 'invalid', revokedSessionId: sessionId })
+    assert.equal(familyRevoked, true)
+  }
+
+  // Cookie readers ignore frameSession tokens without revoking or exposing them.
+  const framePrisma = {
+    refreshToken: { findUnique: async () => makeRecord(true) },
+    authSession: { findUnique: async () => null },
+  } as unknown as PrismaClient
+  assert.equal(await readLiveRefreshSession(framePrisma, 'raw-frame-token', new Date()), null)
+  assert.equal(await revokeRefreshTokenByRaw(framePrisma, 'raw-frame-token', undefined, { expectFrameSession: false }), null)
 })

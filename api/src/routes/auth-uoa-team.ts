@@ -115,6 +115,7 @@ export const registerAuthUoaTeamRoute = (
         authSecret,
         encryption: deps.encryptionKeyRing,
         rawToken,
+        expectFrameSession: false,
         ttlSeconds: config.auth.refreshTokenTtlSeconds,
         userAgent: request.headers['user-agent'] ?? null,
         clientType: parseSessionClientType(request.headers[SESSION_CLIENT_HEADER]),

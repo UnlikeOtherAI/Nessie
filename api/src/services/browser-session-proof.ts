@@ -36,9 +36,9 @@ export const matchesLiveBrowserSession = async (
 ): Promise<boolean> => {
   const record = await prisma.refreshToken.findUnique({
     where: { tokenHash: hashRefreshToken(rawToken) },
-    select: { familyId: true, sessionId: true, userId: true },
+    select: { familyId: true, frameSession: true, sessionId: true, userId: true },
   })
-  if (!record || record.familyId !== proof.familyId || record.sessionId !== proof.sessionId
+  if (!record || record.frameSession || record.familyId !== proof.familyId || record.sessionId !== proof.sessionId
     || record.userId !== proof.userId) return false
   const user = await prisma.user.findUnique({ where: { id: proof.userId }, select: { tokenVersion: true } })
   if (!user || user.tokenVersion !== proof.tokenVersion) return false

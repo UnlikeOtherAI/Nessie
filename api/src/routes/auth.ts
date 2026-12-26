@@ -50,6 +50,7 @@ export const createRefreshCookieIssuer = (deps: RouteDeps): IssueRefreshCookie =
         }
       : {}),
     ttlSeconds,
+    frameSession: Boolean(params.frameSession),
     userAgent: request.headers['user-agent'] ?? null,
     clientType: parseSessionClientType(request.headers[SESSION_CLIENT_HEADER]),
     expectedPasswordHash: params.expectedPasswordHash,

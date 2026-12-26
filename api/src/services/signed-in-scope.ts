@@ -78,7 +78,7 @@ export const readLiveRefreshSession = async (
     where: { tokenHash: hashRefreshToken(rawToken) },
     select: refreshTokenSelect,
   }) as RefreshTokenRecord | null
-  if (!record || record.revokedAt || record.expiresAt <= now) return null
+  if (!record || record.frameSession || record.revokedAt || record.expiresAt <= now) return null
   if (await isAuthSessionRevoked(prisma, record.sessionId)) return null
   return record
 }
@@ -90,7 +90,7 @@ export const readReplayableRefreshSession = async (
   const record = await prisma.refreshToken.findUnique({
     where: { tokenHash: hashRefreshToken(rawToken) }, select: refreshTokenSelect,
   }) as RefreshTokenRecord | null
-  if (!record || await isAuthSessionRevoked(prisma, record.sessionId)) return null
+  if (!record || record.frameSession || await isAuthSessionRevoked(prisma, record.sessionId)) return null
   if (record.revokedAt || record.replacedById) {
     const replay = await readReplayDescendant(prisma, { authSecret, root: record, rootRawToken: rawToken, now })
     return replay.ok ? replay.record : null

@@ -87,9 +87,13 @@ type ConsumeInput = UoaRotationCallbacks & {
   }
   userAgent?: string | null
   clientType?: SessionClientType | null
+  /** Require the token's frameSession flag to match the presenting route. */
+  expectFrameSession?: boolean
   now?: Date
   clock?: () => Date
 }
+
+const FRAME_SESSION_MAX_TTL_SECONDS = 30 * 60
 
 type RefreshPreflight =
   | { kind: 'result'; result: ConsumeRefreshTokenResult }
@@ -165,6 +169,16 @@ export const consumeRefreshToken = async (
     }
 
     const requestTime = readClock()
+    if (
+      input.expectFrameSession !== undefined
+      && Boolean(presented.frameSession) !== input.expectFrameSession
+    ) {
+      const revokedSessionId = await revokeRefreshFamilyRows(tx, presented.familyId, requestTime)
+      return {
+        kind: 'result',
+        result: { ok: false, reason: 'invalid', ...(revokedSessionId ? { revokedSessionId } : {}) },
+      }
+    }
     if (presented.revokedAt || presented.replacedById) {
       if (
         input.uoaTeamSwitch
@@ -371,6 +385,13 @@ export const consumeRefreshToken = async (
     // A slow successful UOA refresh must not consume the local response-loss
     // grace period before its deterministic successor is committed.
     const commitTime = readClock()
+    if (
+      input.expectFrameSession !== undefined
+      && Boolean(presented.frameSession) !== input.expectFrameSession
+    ) {
+      const revokedSessionId = await revokeRefreshFamilyRows(tx, presented.familyId, commitTime)
+      return { ok: false, reason: 'invalid', ...(revokedSessionId ? { revokedSessionId } : {}) }
+    }
     if (presented.revokedAt || presented.replacedById) {
       const replay = await resolveReplayDescendant(tx, {
         authSecret: input.authSecret,
@@ -430,8 +451,11 @@ export const consumeRefreshToken = async (
       input.rawToken,
       input.authSecret,
     )
+    const effectiveTtlSeconds = presented.frameSession
+      ? Math.min(input.ttlSeconds, FRAME_SESSION_MAX_TTL_SECONDS)
+      : input.ttlSeconds
     const successorExpiresAt = new Date(
-      Math.min(commitTime.getTime() + input.ttlSeconds * 1000,
+      Math.min(commitTime.getTime() + effectiveTtlSeconds * 1000,
         rotatedUoa?.refreshTokenExpiresAt.getTime() ?? Infinity,
         rotatedUoa?.assurance?.expiresAt.getTime() ?? Infinity),
     )
@@ -452,6 +476,7 @@ export const consumeRefreshToken = async (
         familyId: presented.familyId,
         tokenHash: hashRefreshToken(successorRawToken),
         expiresAt: successorExpiresAt,
+        frameSession: Boolean(presented.frameSession),
         userAgent: input.userAgent ?? undefined,
         clientType: input.clientType ?? undefined,
       },

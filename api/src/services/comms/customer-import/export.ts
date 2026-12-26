@@ -1,4 +1,4 @@
-import type { AuthorizedActionContext } from '@nessie/schemas'
+import { neutralizeCsvText, type AuthorizedActionContext } from '@nessie/schemas'
 import { importNow, type CustomerImportDeps } from './deps.js'
 import { loadCustomerImport } from './store.js'
 import { openImportStaging } from './staging.js'
@@ -6,8 +6,7 @@ import { publicImportReceipt } from './receipts.js'
 
 /** Quote every field and neutralize formula-leading cells after whitespace/control characters. */
 export const importCsvCell = (value: unknown): string => {
-  let text = String(value ?? '')
-  if (/^[\s\u0000-\u001f]*[=+\-@]/.test(text)) text = `'${text}`
+  const text = neutralizeCsvText(String(value ?? ''))
   return `"${text.replace(/"/g, '""')}"`
 }
 export const exportCustomerImportIssues = async (

@@ -162,6 +162,12 @@ export const registerAuthLoginRoute = (
               redirectUri: body.redirectUri,
               theme: body.theme,
               organizationId: body.organizationId,
+            }, {
+              redirectPolicy: {
+                allowedOrigins: deps.allowedCorsOrigins,
+                mode: config.mode,
+                teamHostBaseDomain: deps.teamHostBaseDomain,
+              },
             })
             : null
         if (!exchange) throw new Error('The sign-in exchange is incomplete.')

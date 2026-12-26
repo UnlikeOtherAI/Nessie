@@ -163,6 +163,7 @@ export const registerAuthRefreshRoute = (
         authSecret,
         encryption: encryptionKeyRing,
         rawToken,
+        expectFrameSession: frame,
         ttlSeconds: frame ? Math.min(config.auth.refreshTokenTtlSeconds, 30 * 60) : config.auth.refreshTokenTtlSeconds,
         localeToWrite: localeInput.data.locale,
         userAgent: request.headers['user-agent'] ?? null,

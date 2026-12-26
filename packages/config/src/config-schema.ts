@@ -36,6 +36,8 @@ export const AuthProviderConfigSchema = z.object({
   clientId: z.string().min(1).optional(),
   scopes: z.array(z.string().min(1)).default([]),
   mappingRules: z.record(z.string(), z.string()).default({}),
+  /** Require IdP-asserted `email_verified: true` unless operator explicitly asserts pre-verified directory emails. */
+  emailVerified: z.enum(['required', 'operator_asserted']).default('required'),
 })
 export type AuthProviderConfig = z.infer<typeof AuthProviderConfigSchema>
 

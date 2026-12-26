@@ -2,7 +2,7 @@ import { createWriteStream, type WriteStream } from 'node:fs'
 import { once } from 'node:events'
 
 import ExcelJS from 'exceljs'
-import type { TableCellValue, TableColumnKind } from '@nessie/schemas'
+import { neutralizeCsvText, type TableCellValue, type TableColumnKind } from '@nessie/schemas'
 
 // The two files an export writes, row by row, to a file on disk. CSV keeps
 // every value as the text the table serves; Excel writes decimals and whole
@@ -22,9 +22,12 @@ export type ExportWriter = {
 const BOM = '﻿'
 const NEEDS_QUOTES = /[",\r\n]|^\s|\s$/
 
-const csvField = (value: TableCellValue): string => {
+const NON_TEXT_CSV_KINDS = new Set<TableColumnKind>(['integer', 'decimal', 'boolean', 'date', 'instant'])
+
+const csvField = (value: TableCellValue, neutralize: boolean): string => {
   if (value === null) return ''
-  const text = typeof value === 'string' ? value : String(value)
+  const raw = typeof value === 'string' ? value : String(value)
+  const text = neutralize ? neutralizeCsvText(raw) : raw
   return NEEDS_QUOTES.test(text) ? `"${text.replace(/"/g, '""')}"` : text
 }
 
@@ -41,10 +44,10 @@ export const csvWriter = (path: string): ExportWriter => {
   const line = (fields: readonly string[]) => `${started ? '' : BOM}${fields.join(',')}\r\n`
   return {
     header: async (names) => {
-      await write(stream, line(names.map(csvField)))
+      await write(stream, line(names.map((name) => csvField(name, true))))
       started = true
     },
-    row: (cells) => write(stream, line(cells.map((cell) => csvField(cell.value)))),
+    row: (cells) => write(stream, line(cells.map((cell) => csvField(cell.value, !NON_TEXT_CSV_KINDS.has(cell.kind))))),
     end: async () => {
       stream.end()
       await closed

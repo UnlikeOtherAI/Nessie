@@ -127,4 +127,22 @@ describe('exportCsv', () => {
   it('returns an empty string for an empty sheet', () => {
     assert.equal(exportCsv(createNodeModel('empty'), 0), '')
   })
+
+  it('neutralizes formula-leading text cells while preserving negative numbers', () => {
+    const model = createNodeModel('formula-safe')
+    runPaused(model, () => {
+      model.setUserInput(0, 1, 1, "'=CMD|' /C calc'!A0")
+      model.setUserInput(0, 1, 2, '-5')
+      model.setUserInput(0, 2, 1, ' +1+1')
+      model.setUserInput(0, 2, 2, '＝HYPERLINK("https://evil.example")')
+      model.setUserInput(0, 3, 1, '="=SUM(A1)"')
+      model.setUserInput(0, 3, 2, '=1+1')
+    })
+    const exported = exportCsv(model, 0)
+    assert.deepEqual(parseCsv(exported), [
+      ["'=CMD|' /C calc'!A0", '-5'],
+      ["' +1+1", "'＝HYPERLINK(\"https://evil.example\")"],
+      ["'=SUM(A1)", '2'],
+    ])
+  })
 })

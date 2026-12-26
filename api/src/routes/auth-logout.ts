@@ -177,15 +177,20 @@ export const registerAuthLogoutRoute = (
       if (slot !== null && rawRefreshToken) {
         const presented = await deps.prisma.refreshToken.findUnique({
           where: { tokenHash: hashRefreshToken(rawRefreshToken) },
-          select: { sessionId: true },
+          select: { frameSession: true, sessionId: true },
         })
-        if (!presented || presented.sessionId === sessionId) forgetSlot()
+        if (!presented || (!presented.frameSession && presented.sessionId === sessionId)) forgetSlot()
       }
       return reply.code(204).send()
     }
 
     if (rawRefreshToken) {
-      const revoked = await operations.revokeByRefreshToken(deps.prisma, rawRefreshToken, deps.beforeRevoke)
+      const revoked = await operations.revokeByRefreshToken(
+        deps.prisma,
+        rawRefreshToken,
+        deps.beforeRevoke,
+        { expectFrameSession: false },
+      )
       if (revoked) {
         if (revoked.sessionId) {
           await dropRevokedSession(deps, request, revoked.sessionId)

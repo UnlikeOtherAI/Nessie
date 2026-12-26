@@ -69,7 +69,7 @@ export const registerAuthDebugLoginRoutes = (
       where: { tokenHash: hashRefreshToken(rawToken) }, select: refreshTokenSelect,
     }) : null
     if (source.claims.providerType !== 'uoa' || !source.claims.uoaIdentity || !record
-      || record.userId !== source.claims.sub || record.sessionId !== source.claims.sid
+      || record.frameSession || record.userId !== source.claims.sub || record.sessionId !== source.claims.sid
       || record.revokedAt || record.expiresAt.getTime() <= Date.now()) {
       return sendApiError(reply, 403, 'UOA_SIGN_IN_REQUIRED', 'Sign in with UnlikeOtherAI to create a login code.')
     }

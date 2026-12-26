@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { neutralizeCsvText } from '@nessie/schemas'
 
 import {
   auditLogProjectionWhere,
@@ -44,17 +45,11 @@ export const AUDIT_EXPORT_COLUMNS: readonly Column[] = [
   ['entry_id', (entry) => entry.id],
 ]
 
-// A cell a spreadsheet would evaluate as a formula. The trail holds text other
-// people chose — a channel name, a rejection reason — and an export is opened
-// in exactly the programs that run `=HYPERLINK(…)`, so such a cell is written
-// as text by a leading apostrophe (OWASP's CSV-injection guidance).
-const FORMULA_START = /^[=+\-@\t\r]/
-
 /** One RFC 4180 cell: quoted when it holds a comma, quote or line break. */
 export const csvCell = (value: unknown): string => {
   if (value === null || value === undefined) return ''
   const text = typeof value === 'string' ? value : JSON.stringify(value)
-  const inert = FORMULA_START.test(text) ? `'${text}` : text
+  const inert = neutralizeCsvText(text)
   return /[",\r\n]/.test(inert) ? `"${inert.replace(/"/g, '""')}"` : inert
 }
 

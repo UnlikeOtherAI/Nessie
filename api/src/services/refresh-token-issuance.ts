@@ -32,6 +32,7 @@ type IssueInput = {
   familyId?: string
   userAgent?: string | null
   clientType?: SessionClientType | null
+  frameSession?: boolean
   expectedPasswordHash?: string
 }
 
@@ -72,6 +73,7 @@ export const issueRefreshToken = async (
       expiresAt,
       userAgent: input.userAgent ?? undefined,
       clientType: input.clientType ?? undefined,
+      frameSession: Boolean(input.frameSession),
     },
   })
   const encrypted = input.uoaSession

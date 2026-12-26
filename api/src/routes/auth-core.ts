@@ -164,7 +164,13 @@ export const registerAuthCoreRoutes = (
       }
       try {
         return createApiResponse({
-          authorizeUrl: await buildExternalAuthAuthorizeUrl(provider, query),
+          authorizeUrl: await buildExternalAuthAuthorizeUrl(provider, query, {
+            redirectPolicy: {
+              allowedOrigins: deps.allowedCorsOrigins,
+              mode: config.mode,
+              teamHostBaseDomain: deps.teamHostBaseDomain,
+            },
+          }),
         })
       } catch (error) {
         sendApiError(

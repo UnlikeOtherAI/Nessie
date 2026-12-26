@@ -30,6 +30,12 @@ Supported auth-provider concept shape:
 - `clientId`
 - `scopes`
 - `mappingRules`
+- `emailVerified` (`'required'` by default; `'operator_asserted'` only when the operator guarantees directory emails are pre-verified)
+
+Direct OIDC providers must expose `jwks_uri` on the issuer's origin and return
+a signed `RS256` or `ES256` `id_token` whose `iss`, `aud`, `exp`, and PKCE-bound
+`nonce` verify and whose `sub` matches the `userinfo` response. Redirect URLs
+are restricted to the deployment's allowed origins and native callback schemes.
 
 The public `GET /api/auth/providers` descriptor returns `providerId`, `type`,
 `label`, `enabled`, `autoRedirect`, and a derived `url` — the authenticator's

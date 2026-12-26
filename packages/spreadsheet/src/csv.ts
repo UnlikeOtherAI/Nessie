@@ -1,4 +1,11 @@
-import { SPREADSHEET_LIMITS, type SpreadsheetBatchSummary, type SpreadsheetSelection } from '@nessie/schemas'
+import {
+  neutralizeCsvText,
+  SPREADSHEET_LIMITS,
+  type SpreadsheetBatchSummary,
+  type SpreadsheetSelection,
+} from '@nessie/schemas'
+
+export { neutralizeCsvText } from '@nessie/schemas'
 
 import { rectangleOf, tooLarge } from './a1.js'
 import type { SpreadsheetEngineModel } from './engine.js'
@@ -85,10 +92,15 @@ function quote(field: string, delimiter: string): string {
   return /["\r\n]/.test(field) || field.includes(delimiter) ? `"${field.replace(/"/g, '""')}"` : field
 }
 
+/** IronCalc cell type code for text values (`TYPE()` === 2). */
+const CELL_TYPE_TEXT = 2
+
 /**
  * One sheet's formatted values as CSV. Hidden rows and columns are exported:
  * the engine carries them as height/width 0 and a filter is a view, not a
  * deletion — the same thing Excel does when you save a filtered sheet as CSV.
+ * Text-typed cells with formula-leading characters are neutralized with a
+ * leading apostrophe while numeric values (such as `-5`) stay untouched.
  */
 export function exportCsv(model: SpreadsheetEngineModel, sheet: number, options: ExportCsvOptions = {}): string {
   const delimiter = options.delimiter ?? ','
@@ -99,7 +111,9 @@ export function exportCsv(model: SpreadsheetEngineModel, sheet: number, options:
   for (let row = bounds.r0; row <= bounds.r1; row++) {
     const fields: string[] = []
     for (let column = bounds.c0; column <= bounds.c1; column++) {
-      fields.push(quote(model.formattedValue(sheet, row, column) ?? '', delimiter))
+      const raw = model.formattedValue(sheet, row, column) ?? ''
+      const value = model.cellType(sheet, row, column) === CELL_TYPE_TEXT ? neutralizeCsvText(raw) : raw
+      fields.push(quote(value, delimiter))
     }
     lines.push(fields.join(delimiter))
   }

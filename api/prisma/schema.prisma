@@ -1656,6 +1656,7 @@ model RefreshToken {
   replayProtectedUntil DateTime?             @map("replay_protected_until") @db.Timestamptz(6)
   userAgent            String?               @map("user_agent")
   clientType           String?               @map("client_type")
+  frameSession         Boolean               @default(false) @map("frame_session")
   createdAt            DateTime              @default(now()) @map("created_at")
   user                 User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
   uoaSessionCredential UoaSessionCredential? @relation("UoaSessionLocalToken")

@@ -45,14 +45,15 @@ dbTest('frame sessions have no cookie, expire, and leave the host signed in on d
     const frame = await prisma.refreshToken.findUniqueOrThrow({
       where: { tokenHash: hashRefreshToken(result.frameRefreshToken) },
     })
+    assert.equal(frame.frameSession, true)
     assert.ok(frame.expiresAt.getTime() <= Date.now() + 1800000)
     const rotated = await consumeRefreshToken(prisma, { authSecret: deps.authSecret,
-      rawToken: result.frameRefreshToken, ttlSeconds: 1800 })
+      rawToken: result.frameRefreshToken, expectFrameSession: true, ttlSeconds: 1800 })
     assert.equal(rotated.ok, true)
     if (!rotated.ok) throw new Error('Expected successful frame rotation')
     assert.notEqual(rotated.rawToken, result.frameRefreshToken)
     const recovered = await consumeRefreshToken(prisma, { authSecret: deps.authSecret,
-      rawToken: result.frameRefreshToken, ttlSeconds: 1800 })
+      rawToken: result.frameRefreshToken, expectFrameSession: true, ttlSeconds: 1800 })
     assert.equal(recovered.ok, true)
     if (!recovered.ok) throw new Error('Expected lost-response replay recovery')
     assert.equal(recovered.rawToken, rotated.rawToken)
@@ -69,6 +70,19 @@ dbTest('frame sessions have no cookie, expire, and leave the host signed in on d
     assert.equal(end.headers['set-cookie'], undefined)
     assert.equal(await hasActiveUserSession(prisma, userId, frameSession), false)
     assert.equal(await hasActiveUserSession(prisma, userId, hostSession), true)
+    // A frame token presented as a cookie session is rejected and its family is revoked.
+    const secondFrame = await createRefreshCookieIssuer(deps)(request, reply, {
+      frameSession: true, userId, organizationId, sessionId: randomUUID(),
+      providerId: 'local', providerType: 'local',
+    })
+    assert.ok(secondFrame?.frameRefreshToken)
+    const wrongChannel = await consumeRefreshToken(prisma, {
+      authSecret: deps.authSecret,
+      rawToken: secondFrame.frameRefreshToken,
+      expectFrameSession: false,
+      ttlSeconds: 86400,
+    })
+    assert.equal(wrongChannel.ok, false)
   } finally {
     await app.close()
     await prisma.user.deleteMany({ where: { id: userId } })

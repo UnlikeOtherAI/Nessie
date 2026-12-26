@@ -406,6 +406,18 @@ test('reports directory server, JSON and transport failures with the same fallba
 })
 
 test('retains the userinfo status and treats access refusals and throttling as expected', async () => {
+  const { createHash } = await import('node:crypto')
+  const { exportJWK, generateKeyPair, SignJWT } = await import('jose')
+  const { privateKey, publicKey } = await generateKeyPair('RS256')
+  const jwk = await exportJWK(publicKey)
+  const nonce = createHash('sha256').update('verifier').digest('base64url')
+  const idToken = await new SignJWT({ sub: 'fixture-sub', nonce })
+    .setProtectedHeader({ alg: 'RS256', kid: 'fixture-k1', typ: 'JWT' })
+    .setIssuer('https://idp.example.test')
+    .setAudience('fixture')
+    .setIssuedAt()
+    .setExpirationTime('5m')
+    .sign(privateKey)
   const provider = {
     providerId: 'fixture', type: 'oidc', clientId: 'fixture', clientSecret: secret,
     issuerUrl: 'https://idp.example.test', scopes: [],
@@ -417,11 +429,15 @@ test('retains the userinfo status and treats access refusals and throttling as e
       resolveHost: async () => ['93.184.216.34'],
       fetchImpl: async (input) => {
         const path = new URL(String(input)).pathname
-        if (path.includes('.well-known')) return Response.json({
+        if (path.includes('openid-configuration')) return Response.json({
+          jwks_uri: 'https://idp.example.test/.well-known/jwks.json',
           token_endpoint: 'https://idp.example.test/token',
           userinfo_endpoint: 'https://idp.example.test/userinfo',
         })
-        if (path === '/token') return Response.json({ access_token: secret })
+        if (path.includes('jwks.json')) {
+          return Response.json({ keys: [{ ...jwk, kid: 'fixture-k1', alg: 'RS256', use: 'sig' }] })
+        }
+        if (path === '/token') return Response.json({ access_token: secret, id_token: idToken })
         return new Response(null, { status })
       },
     }), (error: unknown) => {

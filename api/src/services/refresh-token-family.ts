@@ -23,6 +23,7 @@ export type RefreshTokenRecord = {
   replacedById: string | null
   replayProtectedUntil: Date | null
   expiresAt: Date
+  frameSession?: boolean
 }
 
 export const refreshTokenSelect = {
@@ -37,6 +38,7 @@ export const refreshTokenSelect = {
   replacedById: true,
   replayProtectedUntil: true,
   expiresAt: true,
+  frameSession: true,
 } as const
 
 type RefreshFamilyStore = Pick<
@@ -59,6 +61,7 @@ const sameRotationFamily = (
   && left.sessionId === right.sessionId
   && left.providerId === right.providerId
   && left.providerType === right.providerType
+  && Boolean(left.frameSession) === Boolean(right.frameSession)
 
 /** Serialize every decision for one refresh family across all API replicas. */
 export const lockRefreshFamily = async (
