@@ -249,7 +249,7 @@
   "good": {
     "title": "Conviene saber",
     "items": [
-      "Preparar no envía nada. Todo el equipo puede leer la Bandeja de salida, pero solo una persona que puede responder en ese canal puede enviar sus mensajes.",
+      "Preparar no envía nada. Todo el equipo puede leer la Bandeja de salida, pero solo una persona que puede responder en ese canal puede enviar sus mensajes. Aunque la tarea sea privada, la tarjeta de aprobación indica que todo el equipo puede leer los borradores.",
       "La investigación del agente se ejecuta en su modelo y usa los créditos de tu equipo, salvo que su modelo se ejecute en un ordenador tuyo: consulta <localModels>modelos de IA en tus propios ordenadores</localModels>.",
       "Los mensajes de la Bandeja de salida son para una persona cada uno. Para enviar el mismo mensaje a una lista entera, usa un lote de envío masivo: consulta <outreach>Envíos masivos y la bandeja de salida</outreach>.",
       "El agente lee la Bandeja de salida de sus canales en cada lista, incluido lo enviado, si llegó y si el cliente respondió. Para revisar los registros de clientes cada semana, usa una programación privada. Su propietario debe tener acceso a los registros y aprobar la tarea y el lugar donde el agente publicará los resultados.",

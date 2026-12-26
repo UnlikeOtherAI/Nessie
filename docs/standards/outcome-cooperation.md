@@ -39,6 +39,13 @@ Accept/Edit/Decline card with the same safe diagram renderer used elsewhere.
 Only the requester's persisted Accept response authorizes its exact immutable
 revision. A statement supplied by a model is not approval evidence.
 
+Job visibility and draft visibility are separate. An external `clients_outbox`
+destination requires `audience: "team"` on the destination itself. The card
+must tell the requester that everyone on the team can read drafts and that
+sending requires separate approval. Existing private jobs and their agents
+can stay private. Older cards without that disclosure cannot release private
+sources to the Outbox. Present a new revision for approval.
+
 Approval materializes ordinary requester-owned agents through normal creation
 services and job-scoped specialist membership through reserved identities.
 Retries reuse that setup. Stop, replacement and approval share the job lock.

@@ -14,10 +14,9 @@ import {
 } from '@nessie/schemas'
 
 import { OutboxError, type OutboxScope } from './errors.js'
-import { outboxEmailAddressingFor, outboxEmailRecipients } from './email-addressing.js'
+import { reviewOutboxDelivery } from './reviewed-delivery.js'
 import { outboxMessageFor } from './message.js'
-import { checkReviewedRecipients } from './followup-transport.js'
-import { lockOutboxItem, outboxSendableEndpoints, requireOutboxRevision, requireOutboxStatus } from './rows.js'
+import { lockOutboxItem, requireOutboxRevision, requireOutboxStatus } from './rows.js'
 
 /**
  * Sending later (docs/standards/clients-outbox.md → "Scheduling"). A person
@@ -41,34 +40,48 @@ export const enqueueOutboxSend = (
   topic: OUTBOX_SEND_TOPIC,
 })
 
-export const scheduleOutboxItem = async (
+type ScheduleInput = {
+  actor: AuthorizedActionContext; expectedRevision: number; message: OutboxMessage; now: Date; sendAt: Date
+}
+
+/** Media publication and the scheduling write must pass the same checks.
+ * Only the capture made in the scheduling transaction is persisted. */
+const reviewSchedule = async (
   tx: Tx,
   scope: OutboxScope,
   id: string,
-  input: { actor: AuthorizedActionContext; expectedRevision: number; message: OutboxMessage; now: Date; sendAt: Date },
-  capture: OutboxAuthorityCapture = captureSavedActorAuthority,
-): Promise<{ scheduleId: string; sendAt: Date }> => {
+  input: ScheduleInput,
+  capture: OutboxAuthorityCapture,
+) => {
   const row = await lockOutboxItem(tx, scope, id)
   requireOutboxStatus(row, ['to_review', 'scheduled'])
   requireOutboxRevision(row, input.expectedRevision)
-  if (input.sendAt.getTime() <= input.now.getTime()) {
+  if (!(input.sendAt.getTime() > input.now.getTime())) {
     throw new OutboxError('OUTBOX_SCHEDULE_IN_PAST', 'That time has passed')
   }
   if (input.sendAt.getTime() - input.now.getTime() > OUTBOX_LIMITS.scheduleAheadMs) {
     throw new OutboxError('OUTBOX_SCHEDULE_TOO_FAR', 'A message can be scheduled at most 90 days ahead')
   }
   const words = outboxMessageFor(OutboxChannelSchema.parse(row.channel), input.message)
-  const addressing = await outboxEmailAddressingFor(tx, scope, row, input.message)
-  const recipients = addressing && outboxEmailRecipients(addressing, row.recipientAddress)
-  const endpointId = addressing?.emailSenderEndpointId ?? row.endpointId
-  await checkReviewedRecipients(tx, row, scope.userId, endpointId, recipients)
-  if (!(await outboxSendableEndpoints(tx, scope, [endpointId])).has(endpointId)) {
-    throw new OutboxError('OUTBOX_SENDER_UNAVAILABLE', 'You cannot send from this channel')
-  }
+  const { addressing, recipients } = await reviewOutboxDelivery(tx, scope, row, input.message)
   const captured = await capture(tx, scope, input.actor)
   if (captured.decision.status !== 'allowed' || !captured.origin) {
     throw new OutboxError('OUTBOX_NOT_AUTHORIZED', 'Your current sign-in could not authorize a later send')
   }
+  return { row, words, addressing, recipients, origin: captured.origin }
+}
+
+export const admitOutboxScheduleMediaPublication = async (
+  tx: Tx, scope: OutboxScope, id: string, input: ScheduleInput,
+): Promise<void> => {
+  await reviewSchedule(tx, scope, id, input, captureSavedActorAuthority)
+}
+
+export const scheduleOutboxItem = async (
+  tx: Tx, scope: OutboxScope, id: string, input: ScheduleInput,
+  capture: OutboxAuthorityCapture = captureSavedActorAuthority,
+): Promise<{ scheduleId: string; sendAt: Date }> => {
+  const { row, words, addressing, recipients, origin } = await reviewSchedule(tx, scope, id, input, capture)
   const scheduleId = randomUUID()
   await tx.outboxItem.update({ where: { id }, data: {
     ...addressing,
@@ -77,7 +90,7 @@ export const scheduleOutboxItem = async (
     emailMediaRequired: row.channel === 'email' && hasEmailBodyMedia(words.body),
     emailMediaClaimKey: null,
     trackOpens: input.message.trackOpens ?? row.trackOpens, body: words.body, failedAt: null, failureCode: null,
-    revision: { increment: 1 }, scheduleAuthority: captured.origin,
+    revision: { increment: 1 }, scheduleAuthority: origin,
     scheduleId, scheduledByUserId: scope.userId, scheduledFor: input.sendAt, status: 'scheduled',
     subject: words.subject,
   } })

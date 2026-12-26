@@ -249,7 +249,7 @@
   "good": {
     "title": "Goed om te weten",
     "items": [
-      "Voorbereiden verstuurt niets. Iedereen in het team kan de Outbox lezen, maar alleen een persoon die op dat kanaal kan antwoorden, kan de berichten ervan versturen.",
+      "Voorbereiden verstuurt niets. Iedereen in het team kan de Outbox lezen, maar alleen een persoon die op dat kanaal kan antwoorden, kan de berichten ervan versturen. Ook bij een privéopdracht staat op de goedkeuringskaart dat het hele team de concepten kan lezen.",
       "Het onderzoek van de agent draait op zijn model en gebruikt de credits van je team, tenzij zijn model op een van je computers draait: zie <localModels>AI-modellen op je eigen computers</localModels>.",
       "Outbox-berichten zijn elk voor één persoon. Om hetzelfde bericht naar een hele lijst te sturen, gebruik je een outreachbatch: zie <outreach>Outreach en de Outbox</outreach>.",
       "De agent leest de Outbox van zijn kanalen in elke lijst, ook wat is verzonden, of het is aangekomen en of de klant heeft teruggeschreven. Gebruik een privéplanning om klantrecords wekelijks te bekijken. De eigenaar moet toegang hebben tot de records en de taak en de plek waar de agent de resultaten plaatst goedkeuren.",

@@ -22,6 +22,7 @@ export {
 } from './private-email-senders.js'
 export * from './reads.js'
 export * from './reply-anchor.js'
+export { admitOutboxMediaPublication } from './reviewed-delivery.js'
 export * from './rows.js'
 export * from './schedule.js'
 export * from './view.js'

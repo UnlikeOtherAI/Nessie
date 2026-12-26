@@ -75,6 +75,8 @@ export {
   GMAIL_EXTERNAL_METADATA_MAX_BYTES,
   GMAIL_EXTERNAL_THREAD_MAX_BYTES,
   isExternalReadableMessage,
+  findGmailSentThreadId,
+  listGmailInboxChanges,
   listGmailMailThreads,
   readGmailMailThread,
   readGmailMessageThreadId,
