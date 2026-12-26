@@ -72,7 +72,7 @@
       "<strong>Give it a role on a Clients channel</strong> — with a role on a channel it reads that channel, and with a role that drafts or replies it answers customers there. A manager of the channel gives the role. When the row says the role needs renewing, open the channel and renew it.",
       "<strong>Let it run research</strong> — lets it research companies and markets. An organisation owner or admin allows it on the research service’s page. When research is not on for the team, the row says to turn it on first.",
       "<strong>Connect your team’s client records</strong> — the team chooses where its client records are kept. Shown until that choice is made.",
-      "<strong>Let this agent read client records</strong> — switches on the tool that reads client records. An organisation owner or admin does it; the row opens the switch on the agent’s Access."
+      "<strong>Let this agent read client records</strong> — switches on the tool that reads client records. An organisation owner or admin does it; the row opens the switch under the agent’s <strong>Advanced</strong> → <strong>Access</strong>."
     ],
     "rowsAfter": "A row you cannot do yourself says who can, and has no link. When every row is done, the list is replaced by one line: <strong>Ready.</strong> <strong>Open its project conversation to give it work.</strong>",
     "notes": [
