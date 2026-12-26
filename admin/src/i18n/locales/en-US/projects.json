@@ -677,7 +677,7 @@
     "watchersLoading": "Loading watchers…",
     "watchersTell": "Tell",
     "watchersPlaceholder": "Type a name",
-    "watchersAgentHint": "Agents start work from the column menu: “Start work with an agent…” on a board column.",
+    "watchersAgentHint": "To have agents work on tickets, choose “Set up with Project Manager” on the General tab.",
     "openBoard": "Open board",
     "backToBoards": "Back to boards",
     "projectManager": "Project Manager",

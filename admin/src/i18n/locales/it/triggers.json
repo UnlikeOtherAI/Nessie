@@ -827,7 +827,6 @@
       "columnStartsTitle": "I ticket corrispondenti spostati qui avviano il lavoro con {{agents}}",
       "columnStarts": "Flusso dell’agente: {{agents}}",
       "columnActions": "Azioni della colonna {{column}}",
-      "startWorkWithAgent": "Avvia il lavoro con un agente…",
       "triggerName": "Avvia il lavoro da {{column}}",
       "stoppedWakes_one": "Interrotto: usato {{count}} risveglio. {{remedy}}",
       "stoppedWakes_other": "Interrotto: usati {{count}} risvegli. {{remedy}}",

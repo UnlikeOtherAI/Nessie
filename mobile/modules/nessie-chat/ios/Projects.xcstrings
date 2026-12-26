@@ -6209,19 +6209,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Agents start work from the column menu: “Start work with an agent…” on a board column."
+            "value": "To have agents work on tickets, choose “Set up with Project Manager” on the General tab."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Agents start work from the column menu: “Start work with an agent…” on a board column."
+            "value": "To have agents work on tickets, choose “Set up with Project Manager” on the General tab."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Agents start work from the column menu: “Start work with an agent…” on a board column."
+            "value": "To have agents work on tickets, choose “Set up with Project Manager” on the General tab."
           }
         },
         "cs": {

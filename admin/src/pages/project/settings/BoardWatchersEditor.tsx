@@ -20,9 +20,9 @@ type BoardWatchersEditorProps = {
   boardName: string
 }
 
-// Watchers are people. An agent is woken by a ticket trigger, set up from the
-// board's column menu (docs/plans/2026-09-06-board-watchers.md §11), so the
-// address bar offers no agent and says where they went.
+// Watchers are people. An agent is woken by a ticket trigger, set up with the
+// Project Manager from the General tab, so the address bar offers no agent and
+// says where they went.
 const NO_AGENTS: never[] = []
 
 /**

@@ -827,7 +827,6 @@
       "columnStartsTitle": "Matching tickets moved here start work with {{agents}}",
       "columnStarts": "Agent workflow: {{agents}}",
       "columnActions": "{{column}} column actions",
-      "startWorkWithAgent": "Start work with an agent…",
       "triggerName": "Start work from {{column}}",
       "stoppedWakes_one": "Stopped: {{count}} wake used. {{remedy}}",
       "stoppedWakes_other": "Stopped: {{count}} wakes used. {{remedy}}",

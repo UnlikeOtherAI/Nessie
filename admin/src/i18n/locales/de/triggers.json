@@ -827,7 +827,6 @@
       "columnStartsTitle": "Passende Tickets, die hierher verschoben werden, starten die Arbeit mit {{agents}}",
       "columnStarts": "Agentenablauf: {{agents}}",
       "columnActions": "Aktionen für Spalte {{column}}",
-      "startWorkWithAgent": "Arbeit mit einem Agenten starten…",
       "triggerName": "Arbeit aus {{column}} starten",
       "stoppedWakes_one": "Gestoppt: {{count}} Aufweckvorgang genutzt. {{remedy}}",
       "stoppedWakes_other": "Gestoppt: {{count}} Aufweckvorgänge genutzt. {{remedy}}",

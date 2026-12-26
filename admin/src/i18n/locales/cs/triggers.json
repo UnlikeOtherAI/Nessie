@@ -827,7 +827,6 @@
       "columnStartsTitle": "Odpovídající tickety přesunuté sem zahájí práci s {{agents}}",
       "columnStarts": "Postup agenta: {{agents}}",
       "columnActions": "Akce sloupce {{column}}",
-      "startWorkWithAgent": "Zahájit práci s agentem…",
       "triggerName": "Zahájit práci ze sloupce {{column}}",
       "stoppedWakes_one": "Zastaveno: využito {{count}} probuzení. {{remedy}}",
       "stoppedWakes_few": "Zastaveno: využito {{count}} probuzení. {{remedy}}",

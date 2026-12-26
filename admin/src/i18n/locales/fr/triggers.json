@@ -827,7 +827,6 @@
       "columnStartsTitle": "Les tickets correspondants déplacés ici démarrent le travail avec {{agents}}",
       "columnStarts": "Processus de l’agent : {{agents}}",
       "columnActions": "Actions de la colonne {{column}}",
-      "startWorkWithAgent": "Démarrer le travail avec un agent…",
       "triggerName": "Démarrer le travail depuis {{column}}",
       "stoppedWakes_one": "Arrêté : {{count}} réveil utilisé. {{remedy}}",
       "stoppedWakes_other": "Arrêté : {{count}} réveils utilisés. {{remedy}}",

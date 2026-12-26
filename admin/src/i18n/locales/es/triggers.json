@@ -827,7 +827,6 @@
       "columnStartsTitle": "Los tickets que coincidan y se muevan aquí inician el trabajo con {{agents}}",
       "columnStarts": "Flujo del agente: {{agents}}",
       "columnActions": "Acciones de la columna {{column}}",
-      "startWorkWithAgent": "Iniciar trabajo con un agente…",
       "triggerName": "Iniciar trabajo desde {{column}}",
       "stoppedWakes_one": "Detenido: se usó {{count}} activación. {{remedy}}",
       "stoppedWakes_other": "Detenido: se usaron {{count}} activaciones. {{remedy}}",
