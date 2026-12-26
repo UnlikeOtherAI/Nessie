@@ -29,3 +29,19 @@ export const organizationPersonNames = (
   })
   return new Map(people.map(person => [person.userId, person.displayName]))
 }
+
+/**
+ * Reads the names a page is known to need in one go, beside its other reads. Anybody asked for
+ * later who was not in it, such as the owner of somebody's private agent, is read then.
+ */
+export const preloadPersonNames = async (
+  read: TicketPersonNames,
+  userIds: readonly string[],
+): Promise<TicketPersonNames> => {
+  const known = new Set(userIds)
+  const names = await read([...known])
+  return async (wanted) => {
+    const others = [...new Set(wanted)].filter((id) => !known.has(id))
+    return others.length ? new Map([...names, ...await read(others)]) : names
+  }
+}

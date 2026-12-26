@@ -39,7 +39,7 @@ import {
 } from '@nessie/team-admin'
 
 import { canUserReadRunDerivedRecord, filterReadableRunDerivedIds, runIsSearchSafe } from './run-derived-read.js'
-import { organizationPersonNames } from './organization-person-names.js'
+import { organizationPersonNames, preloadPersonNames } from './organization-person-names.js'
 import { requestAdmissionFactsOf } from './request-admission-cache.js'
 
 // These route-facing names keep their established API while the work itself is
@@ -243,22 +243,17 @@ export const listBoardTasksForUser = async (
     })),
     countOpenDependencies(prisma, visible.map(card => card.id), dependencyReaderOf(
       prisma, viewer, taskVisibility)),
-    (() => {
-      const actorIds = [...new Set(visible.flatMap((task) => [
-        ...(task.assigneeUserId ? [task.assigneeUserId] : []),
-        ...(task.ownerUserId ? [task.ownerUserId] : []),
-      ]))]
-      return actorIds.length > 0
-        ? organizationPersonNames(prisma, viewer, viewer.personDisplays)(actorIds)
-        : Promise.resolve(new Map<string, string | null>())
-    })(),
+    preloadPersonNames(
+      organizationPersonNames(prisma, viewer, viewer.personDisplays),
+      visible.flatMap((task) => [task.assigneeUserId, task.ownerUserId].filter((id): id is string => Boolean(id))),
+    ),
   ])
   const projected = new Map(groups.flatMap(group => group.tasks).map(task => [task.id, task]))
   const cards = visible.flatMap(task => projected.has(task.id) ? [projected.get(task.id)!] : [])
   const epics = groups.flatMap(group => group.epics)
   const shown = await projectTicketActors(prisma, cards, {
     organizationId: viewer.organizationId, teamId: viewer.teamId, viewerUserId: viewer.userId,
-    personNames: async () => personNames,
+    personNames,
   })
   return {
     tasks: shown.map(card => ({ ...card, openDependencyCount: openDependencies.get(card.id) ?? 0 })),

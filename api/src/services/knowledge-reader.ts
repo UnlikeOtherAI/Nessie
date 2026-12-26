@@ -88,7 +88,11 @@ export const createKnowledgeReader = (deps: KnowledgeReaderDeps) => {
     )
     const uoa = liveEntitlements?.kind === 'uoa'
     const resolvedRole = uoa ? liveEntitlements.organizationRole : localOrganizationRole
-    const includeUnboundAgents = viewerIsGuest === false && isAdminRole(resolvedRole)
+    // The disclosure viewer also reads agents bound to nothing when an administrator who is no
+    // guest asks. A paired credential arrives without the admission facts that settle that, so
+    // it reads its own list; the shorter one would hide documents the same person's session shows.
+    const disclosureReadsSameAgents = viewerIsGuest === true
+      || (viewerIsGuest === false && resolvedRole !== undefined && !isAdminRole(resolvedRole))
     // Share one visible-agent promise across `loadSpaceViewer` and `resolveViewer`
     // without blocking the parallel wave that resolves projects, channels, and spaces.
     const preloadedSpaceAgents = canPreloadVisibleAgents
@@ -100,7 +104,7 @@ export const createKnowledgeReader = (deps: KnowledgeReaderDeps) => {
           ...(viewerIsGuest !== undefined ? { viewerIsGuest } : {}),
         }, false)
       : undefined
-    const preloadedDisclosureAgents = preloadedSpaceAgents && !includeUnboundAgents
+    const preloadedDisclosureAgents = preloadedSpaceAgents && disclosureReadsSameAgents
       ? preloadedSpaceAgents
       : undefined
     const [disclosureViewer, viewer] = await Promise.all([
