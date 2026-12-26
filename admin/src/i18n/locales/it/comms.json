@@ -166,7 +166,6 @@
       "web": "Chat del sito web",
       "webDescription": "Una bolla di chat sul tuo sito web. I visitatori ti scrivono qui; rispondi dalla posta in arrivo o lascia fare a un agente.",
       "webAction": "Aggiungi chat del sito web",
-      "webAdminOnly": "I canali li aggiunge un amministratore.",
       "metaAdminOnly": "Facebook e Instagram li collega un proprietario o un amministratore dell’organizzazione."
     },
     "channelState": {

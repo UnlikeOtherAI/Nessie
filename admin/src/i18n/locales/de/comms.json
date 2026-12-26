@@ -166,7 +166,6 @@
       "web": "Website-Chat",
       "webDescription": "Eine Chat-Blase auf Ihrer eigenen Website. Besucher schreiben Ihnen hier; Sie antworten aus dem Posteingang oder überlassen es einem Agenten.",
       "webAction": "Website-Chat hinzufügen",
-      "webAdminOnly": "Kanäle fügt eine Administratorin oder ein Administrator hinzu.",
       "metaAdminOnly": "Facebook und Instagram verbinden Inhaber oder Administratoren der Organisation."
     },
     "channelState": {
