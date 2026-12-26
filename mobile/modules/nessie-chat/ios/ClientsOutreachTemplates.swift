@@ -110,12 +110,17 @@ struct ReachTemplate: View {
       }.disabled(!admitted || !writable)
     }
   }
+  /// Without a channel to submit through, a WhatsApp wording is only ever put into a reply.
+  private func lead(_ channel: String) -> String {
+    channel == "whatsapp" && rights.templateSenders.isEmpty
+      ? reachText("t.grid.lead.whatsappReplies") : reachText("t.grid.lead." + channel)
+  }
   @ViewBuilder private func section(_ channel: String) -> some View {
     let variants = template["variants"].items.filter { $0["channel"].text == channel }
     let waiting = variants.filter { $0["approvalState"].text == "submitted" }.count
     Section(reachText("t.grid.label", ["channel": reachText("r.channels." + channel)])) {
       Text(channel == "whatsapp" && waiting > 0 ? reachCount("t.grid.waiting", waiting)
-        : reachText("t.grid.lead." + channel)).font(.footnote).foregroundStyle(.secondary)
+        : lead(channel)).font(.footnote).foregroundStyle(.secondary)
       if variants.isEmpty { Text(reachText("t.list.noWording")) }
       ForEach(variants, id: \.id) { row in
         let language = row["language"].text
@@ -136,7 +141,7 @@ struct ReachTemplate: View {
             if language == template["defaultLanguage"].text {
               Button(reachText("t.grid.translate")) { action = .init(kind: .translate, channel: channel, variant: row) }
             }
-            if channel == "whatsapp" && row["approvalState"].text == "draft" {
+            if channel == "whatsapp" && row["approvalState"].text == "draft" && !rights.templateSenders.isEmpty {
               Button(reachText("t.grid.submit")) { action = .init(kind: .submit, channel: channel, variant: row) }
             }
           }
@@ -209,10 +214,7 @@ private struct ReachWording: View {
   @State private var endpoint = ""
   @State private var busy = false
   @State private var error = ""
-  var channels: [ChatValue] { rights.endpoints.filter {
-    $0["provider"].text == "whatsapp" && $0["status"].text == "active" && $0["whatsAppTemplateSender"] != .flag(false)
-      && (rights.admin || $0["canManage"].yes)
-  } }
+  var channels: [ChatValue] { rights.templateSenders }
   var title: String {
     switch action.kind {
     case .edit: return reachText("t.grid.label", ["channel": reachText("r.channels." + action.channel)])

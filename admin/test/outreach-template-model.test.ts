@@ -10,6 +10,7 @@ import {
   missingLanguages,
   unresolvedTemplateFields,
   outreachChannelOf,
+  whatsAppTemplateSenders,
   variantCells,
   variantForConversation,
   variantGrid,
@@ -136,4 +137,13 @@ test('only the inserted template’s unresolved structural fields prevent sendin
   assert.deepEqual(unresolvedTemplateFields('Hallo {{ reference }}', ['reference']), ['reference'])
   assert.deepEqual(unresolvedTemplateFields('Ciao ABC123', ['reference']), [])
   assert.deepEqual(unresolvedTemplateFields('Quoted {{reference}} in an ordinary reply'), [])
+})
+
+test('Submit for approval is offered only where a team channel can submit templates', () => {
+  const channel = (patch: Record<string, unknown>) => ({ provider: 'whatsapp' as const, status: 'active' as const,
+    whatsAppTemplateSender: true, ...patch })
+  // A number connected under Customer channels, a disconnected sender and another provider submit nothing.
+  assert.deepEqual(whatsAppTemplateSenders([channel({ whatsAppTemplateSender: false }),
+    channel({ status: 'disconnected' }), channel({ provider: 'sms' })]), [])
+  assert.equal(whatsAppTemplateSenders([channel({})]).length, 1)
 })

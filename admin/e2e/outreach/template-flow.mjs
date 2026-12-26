@@ -63,9 +63,8 @@ export const walkTemplateAndApproval = async ({ open, shoot, tab, width }) => {
 
   await open(tab, template(2), 'channels=none')
   await tab.getByRole('button', { name: 'Actions for English' }).click()
-  await tab.getByRole('menuitem', { name: 'Submit for approval', exact: true }).click()
-  await dialog.getByText('No WhatsApp number is connected to this team.', { exact: true }).waitFor()
-  assert.equal(await dialog.getByRole('button', { name: 'Submit', exact: true }).isDisabled(), true)
+  await tab.getByRole('menuitem').first().waitFor()
+  assert.equal(await tab.getByRole('menuitem', { name: 'Submit for approval', exact: true }).count(), 0)
   await picture('template-no-whatsapp-number')
   await tab.keyboard.press('Escape')
 

@@ -14,6 +14,11 @@ internal fun outreachCopy(session: PageSession, key: String, vararg args: Pair<S
 internal data class OutreachRights(val endpoints: List<JSONObject>, val admin: Boolean) {
     val writers get() = endpoints.filter { (admin || it.optBoolean("canManage")) &&
         it.text("status") == "active" && it.text("provider") in listOf("email", "sms", "whatsapp") }
+    /** The channels a new batch can go out on. WhatsApp batches are not delivered yet. */
+    val creators get() = writers.filter { it.text("provider") != "whatsapp" }
+    /** The channels a WhatsApp wording can be submitted through; a number connected under Channels is not one. */
+    val templateSenders get() = writers.filter { it.text("provider") == "whatsapp" &&
+        (it.isNull("whatsAppTemplateSender") || it.optBoolean("whatsAppTemplateSender")) }
     val canWrite get() = admin || endpoints.any { it.optBoolean("canManage") }
 }
 
