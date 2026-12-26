@@ -20407,59 +20407,6 @@
         }
       }
     },
-    "deepTest.review.fixAccess": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Open DeepTest"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Open DeepTest"
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Open DeepTest"
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aktualizovat přístup v Nastavení"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zugriff in den Einstellungen aktualisieren"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Actualizar el acceso en Configuración"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mettre à jour l’accès dans Paramètres"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aggiorna l’accesso nelle impostazioni"
-          }
-        }
-      }
-    },
     "deepTest.review.none": {
       "extractionState": "manual",
       "localizations": {
@@ -21149,55 +21096,48 @@
         }
       }
     },
-    "deepTest.review.stuckAccess": {
+    "deepTest.review.stuckBlocked": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This review stopped and cannot carry on by itself. If DeepTest can no longer read {{repository}}, give the token access to it again on the Git server and choose Review again. If the token has expired, start a new security project with a new one."
+            "value": "This review stopped before it finished and cannot carry on by itself. Choose Review again to run a new one."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "This review stopped and cannot carry on by itself. If DeepTest can no longer read {{repository}}, give the token access to it again on the Git server and choose Review again. If the token has expired, start a new security project with a new one."
+            "value": "This review stopped before it finished and cannot carry on by itself. Choose Review again to run a new one."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "This review stopped and cannot carry on by itself. If DeepTest can no longer read {{repository}}, give the token access to it again on the Git server and choose Review again. If the token has expired, start a new security project with a new one."
+            "value": "This review stopped before it finished and cannot carry on by itself. Choose Review again to run a new one."
           }
-        },
-        "cs": {
+        }
+      }
+    },
+    "deepTest.review.stuckPaused": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "DeepTest už nemůže číst {{repository}}: přístup byl odmítnut. Kontrola pokračuje sama, jakmile se přístup aktualizuje."
+            "value": "This review was paused in DeepTest. Choose Review again to run a new one."
           }
         },
-        "de": {
+        "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "DeepTest kann {{repository}} nicht mehr lesen: Der Zugriff wurde verweigert. Die Prüfung läuft von selbst weiter, sobald der Zugriff aktualisiert ist."
+            "value": "This review was paused in DeepTest. Choose Review again to run a new one."
           }
         },
-        "es": {
+        "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "DeepTest ya no puede leer {{repository}}: se rechazó su acceso. La revisión continúa sola en cuanto se actualice el acceso."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "DeepTest ne peut plus lire {{repository}} : son accès a été refusé. L’examen reprend tout seul une fois l’accès mis à jour."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "DeepTest non riesce più a leggere {{repository}}: l’accesso è stato rifiutato. La revisione prosegue da sola non appena l’accesso viene aggiornato."
+            "value": "This review was paused in DeepTest. Choose Review again to run a new one."
           }
         }
       }

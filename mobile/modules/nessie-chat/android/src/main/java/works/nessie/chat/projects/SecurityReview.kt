@@ -83,8 +83,9 @@ private fun ReviewStatus(session: PageSession, project: JSONObject, findings: Li
     }
     if (state == "stuck") {
         NessiePageMargin {
+            val paused = review?.text("stuck") == "paused"
             NessieNotice(
-                session.deep("review.stuckAccess", "repository" to project.obj("repository").text("label")),
+                session.deep(if (paused) "review.stuckPaused" else "review.stuckBlocked"),
                 tone = NessieTone.Warning,
             )
         }
