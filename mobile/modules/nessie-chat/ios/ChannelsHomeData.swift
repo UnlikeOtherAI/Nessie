@@ -134,7 +134,8 @@ struct ChannelsHomeData {
       data.presence = Self.presenceByUser(bundle["presence"])
       data.products = bundle["products"].items
       return data
-    } catch let failure as ChatFailure where failure.status == 404 || failure.status == 405 {
+    } catch let failure as ChatFailure where [400, 404, 405].contains(failure.status) {
+      // An older server takes “home” for the id of a channel and calls it malformed.
       return try await readLegacy(api, mailAccounts: await mailAccounts?.items ?? [])
     }
   }

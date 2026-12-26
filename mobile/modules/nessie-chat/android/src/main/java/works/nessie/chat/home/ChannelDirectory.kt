@@ -89,7 +89,8 @@ internal suspend fun PageSession.directory(): ChannelDirectory = coroutineScope 
     val bundle = try {
         get("/api/v1/messaging/channels/home")
     } catch (error: PageFailure) {
-        if (error.code == "HTTP_404" || error.code == "HTTP_405") {
+        // An older server takes "home" for the id of a channel and calls it malformed.
+        if (error.code in setOf("HTTP_400", "HTTP_404", "HTTP_405")) {
             return@coroutineScope directoryLegacy(accounts.await(), incomplete)
         }
         throw error
