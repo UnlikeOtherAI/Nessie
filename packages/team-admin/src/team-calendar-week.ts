@@ -6,10 +6,12 @@ import type { EncryptionKeyRingInput, UoaAssuranceResolver } from '@nessie/runti
 import {
   CALENDAR_PROVIDERS,
   calendarCapabilityUsable,
+  isCopyOf,
   noteCalendarFailure,
   readConnectionCalendarRange,
   type CalendarProvider,
   type ConnectedCalendarEvent,
+  type MeetingOccurrence,
 } from './calendar-connections.js'
 import { readCalendarVisibilities } from './calendar-visibility.js'
 import { readTimeOff, readWorkingHours } from './person-availability.js'
@@ -106,9 +108,10 @@ const readPerson = async (
     workingHours: WorkingHours | null; timeOff: TeamCalendarTimeOff[];
     /** The person's own events kept in Nessie, and whether they keep their time there. */
     nessie: ReturnType<NessieWeek['personal']>
-    rows: ConnectionRow[]; range: { timeMin: string; timeMax: string } },
+    rows: ConnectionRow[]; range: { timeMin: string; timeMax: string }
+    answering?: MeetingOccurrence },
 ): Promise<{ row: TeamCalendarPerson; shown: ShownEvent[] }> => {
-  const { person, self, sharing, colour, workingHours, timeOff, nessie, rows, range } = input
+  const { person, self, sharing, colour, workingHours, timeOff, nessie, rows, range, answering } = input
   // The colour, the hours and the time off are the person's own to tell the
   // team, shown with their name whatever they show of their calendar
   // (docs/standards/person-settings.md).
@@ -144,7 +147,8 @@ const readPerson = async (
     return withOwn({ ...base, calendar: 'unavailable', events: [] }, shownEvents(nessie.events, mode))
   }
   const events = [
-    ...results.flatMap((outcome) => (outcome.state === 'connected' ? outcome.events : [])),
+    ...results.flatMap((outcome) => (outcome.state === 'connected' ? outcome.events : []))
+      .filter((event) => !(self && answering && isCopyOf(event, answering))),
     ...nessie.events,
   ]
   // The events are filled in once every person is read: one meeting is on several people's rows.
@@ -157,6 +161,8 @@ export const readTeamCalendarWeek = async (
     actorContext: AuthorizedActionContext; teamId: string; from: string; to: string
     /** Read only these people's calendars; absent or null reads everyone's. */
     people?: readonly string[] | null
+    /** The invitation the reader is answering: their own copy of it is left out, so it cannot clash with itself. */
+    answering?: MeetingOccurrence
   },
 ): Promise<TeamCalendarWeek> => {
   const organizationId = input.actorContext.tenant.organizationId
@@ -208,6 +214,7 @@ export const readTeamCalendarWeek = async (
     nessie: nessie.personal(person.userId),
     rows: rows.filter((row) => row.ownerUserId === person.userId),
     range,
+    answering: input.answering,
   })))
   // An event on the team's or a project's calendar takes time from the people it names.
   const read = nessie.withShared(own)

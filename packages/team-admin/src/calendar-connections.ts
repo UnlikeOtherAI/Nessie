@@ -245,6 +245,17 @@ const meetingKeyOf = (event: { uid?: string; start: string; allDay: boolean }): 
   return { meetingKey: `${event.uid}\n${start}` }
 }
 
+/** One occurrence of one meeting, as an invitation names it: its calendar UID and when it starts. */
+export type MeetingOccurrence = { uid: string; startsAt: string }
+
+/** Whether an event is this calendar's copy of that occurrence. */
+export const isCopyOf = (
+  event: Pick<ConnectedCalendarEvent, 'meetingKey' | 'allDay'>,
+  occurrence: MeetingOccurrence,
+): boolean => event.meetingKey !== undefined && event.meetingKey === meetingKeyOf({
+  uid: occurrence.uid, start: occurrence.startsAt, allDay: event.allDay,
+}).meetingKey
+
 /** The other people on an event and what each answered: each address once, never the account reading it. */
 const guestsOf = (
   attendees: readonly { email: string; responseStatus: string }[], account: string | undefined,
