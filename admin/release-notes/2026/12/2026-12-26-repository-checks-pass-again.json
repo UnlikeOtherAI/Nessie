@@ -3,7 +3,8 @@
   "audience": "internal",
   "title": "The repository checks pass again",
   "changes": [
-    "Lint failed on the main branch because one new test had no component and one iOS file was missing from the list of on-device storage. Both are listed now.",
+    "Lint failed on the main branch, partly because one new test had no component and one iOS file was missing from the list of on-device storage. Both are listed now.",
+    "The iOS and Android apps now have the four texts for an agent that runs on its owner's own Codex. They showed the name of the text before.",
     "The test of web release numbers needs a Linux lock command. It is now skipped on a Mac instead of failing."
   ]
 }

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import type { SecurityProject } from '../src/components/features/deep-test/deep-test-model'
+import type { SecurityProject } from '../src/lib/deep-test-model'
 import { projects as exampleProjects, USERS, VIEWER } from '../src/components/features/deep-test/example/example-data'
 import { previewPeople } from '../src/components/features/deep-test/preview/preview-people'
 

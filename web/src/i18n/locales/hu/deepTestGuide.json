@@ -59,6 +59,34 @@
       "A DeepTest kezdőlapján van egy <strong>Projektek</strong> fül, amely felsorolja az egyes biztonsági projekteket a legutóbbi átnézésükkel, azzal, hogy a tárolónak mekkora részét ellenőrizték, és a nyitott megállapításokkal."
     ]
   },
+  "tracks": {
+    "title": "Válassza ki, mit nézzen át",
+    "text": [
+      "Egy átnézés legfeljebb három irányt futtat egymás mellett. Ezeket projekt létrehozásakor vagy átnézés indításakor választja ki."
+    ],
+    "steps": [
+      "Válassza az <strong>Átnézés indítása</strong> vagy az <strong>Újra átnézés</strong> lehetőséget, jelölje be az irányokat az <strong>Átnézési irányok</strong> alatt, és indítsa el az átnézést.",
+      "Ha csak a változásokat szeretné ellenőrizni, válassza a <strong>Részleges átnézés</strong> lehetőséget, és adja meg az összehasonlítás alapjául szolgáló commitot vagy ágat.",
+      "Minden iránynak saját kártyája van az előrehaladással és a megállapításokkal. A <strong>Szünet</strong>, a <strong>Folytatás</strong>, az <strong>Újra</strong> és a <strong>Mégse</strong> csak az adott irányra vonatkozik."
+    ],
+    "terms": [
+      {
+        "term": "Biztonsági átnézés",
+        "meaning": "Gyengeségeket és hiányzó ellenőrzéseket keres a kódban."
+      },
+      {
+        "term": "Architektúra",
+        "meaning": "Azt nézi, hogyan illeszkednek össze a rendszer részei, és mi mitől függ."
+      },
+      {
+        "term": "Decepticon",
+        "meaning": "Megtámad egy futó rendszert, hogy kiderüljön, mi enged. Csak ott fut, ahol a DeepTestet erre beállították, és csak olyan célpontok ellen, amelyekre a jóváhagyott szabályok vonatkoznak. Máskülönben az irány sikertelen lesz, és megírja, miért."
+      }
+    ],
+    "after": [
+      "Amíg az oldalon az <strong>Élő</strong> felirat látszik, az előrehaladás és az új megállapítások azonnal megjelennek. Az irányok, az élő előrehaladás és a jelentések egyelőre csak a webalkalmazásban érhetők el."
+    ]
+  },
   "findings": {
     "title": "Megállapítások olvasása",
     "steps": [
@@ -122,6 +150,17 @@
       "Olvassa el a <strong>Amit ez az átnézés nem mondhat meg</strong> részt, mielőtt tiszta eredményt bizonyítéknak tekintene."
     ]
   },
+  "reports": {
+    "title": "Jelentés készítése",
+    "steps": [
+      "Nyissa meg a projektet, és válassza a <strong>Jelentések</strong> lehetőséget. A DeepTest minden befejezett irány után készít egy HTML- és egy JSON-jelentést.",
+      "Újabb jelentéshez válasszon irányt és formátumot (HTML, JSON, Markdown vagy PDF), majd a <strong>Jelentés készítése</strong> lehetőséget.",
+      "Ha a <strong>Kész</strong> felirat látszik, válassza a <strong>Megtekintés</strong> lehetőséget az olvasáshoz, vagy a <strong>Letöltés</strong> lehetőséget a mentéshez. A PDF csak letölthető."
+    ],
+    "after": [
+      "A jelentés ugyanazokat a gyenge pontokat sorolja fel, mint a megállapítások, ezért ugyanolyan óvatosan ossza meg."
+    ]
+  },
   "people": {
     "title": "Válassza ki, ki nyithat meg egy projektet",
     "steps": [
@@ -150,12 +189,16 @@
         "meaning": "Átnézés fut."
       },
       {
+        "term": "Szünetel",
+        "meaning": "Valaki szüneteltette az átnézést. A <strong>Folytatás</strong> újraindítja."
+      },
+      {
         "term": "Befejezett",
         "meaning": "A legutóbbi átnézés befejeződött."
       },
       {
         "term": "Önre vár",
-        "meaning": "Az átnézés megállt, és Öntől valamit igényel, például új hozzáférést a tárolóhoz."
+        "meaning": "Néhány ellenőrzést nem sikerült befejezni. Az <strong>Újra</strong> megismétli őket."
       },
       {
         "term": "Leállítva",

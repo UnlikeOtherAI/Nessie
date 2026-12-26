@@ -143,6 +143,9 @@ public struct FamHours: View {
   private var weights: [CGFloat] { days.map { isWeek && $0.id == wide ? 1.8 : 1 } }
   private var tracks: FamTracks { FamTracks(gutter: FamSize.gutter * unit, weights: weights) }
 
+  /// A block narrower than this many times `roomy` has no room for its time beside its title.
+  private static let beside: CGFloat = 1.7
+
   /// Whether a block of this day is narrower than `roomy`, or than so many times it.
   private func isTight(_ day: FamHoursDay, lanes: Int = 1, times: CGFloat = 1) -> Bool {
     let share = (day.id == wide && isWeek ? 1.8 : 1) / weights.reduce(0, +)
@@ -215,7 +218,7 @@ public struct FamHours: View {
   private func shelf(_ day: FamHoursDay) -> some View {
     VStack(spacing: FamSpace.tight) {
       ForEach(day.shelf) { entry in
-        FamBlock(entry: entry, shape: .shelf, isTight: isTight(day), isNarrow: isTight(day, times: 1.7))
+        FamBlock(entry: entry, shape: .shelf, isTight: isTight(day), isNarrow: isTight(day, times: Self.beside))
       }
     }
     .padding(.vertical, isWeek ? 6 : 0)
@@ -249,7 +252,8 @@ public struct FamHours: View {
             let width = room.size.width / CGFloat(place.lanes)
             FamBlock(
               entry: entry, shape: place.end - place.start < Self.oneLine ? .line : .full,
-              isTight: isTight(day, lanes: place.lanes))
+              isTight: isTight(day, lanes: place.lanes),
+              isNarrow: isTight(day, lanes: place.lanes, times: Self.beside))
               .frame(width: max(width - 1, 0), height: max(CGFloat(place.end - place.start) / 60 * hour - 1, 0))
               .offset(x: CGFloat(place.lane) * width, y: top(place.start))
           }
@@ -297,7 +301,8 @@ private struct FamBlock: View {
   let entry: FamHourEntry
   let shape: Shape
   let isTight: Bool
-  /// On the shelf: too narrow for the time beside the title, which has it below then.
+  /// Too narrow for the time beside the title. The shelf has it below then, and a block of one line
+  /// leaves it to the hours beside it.
   var isNarrow = false
 
   private var title: some View {
@@ -325,7 +330,7 @@ private struct FamBlock: View {
     case .line:
       HStack(spacing: 7) {
         title.lineLimit(1)
-        time.minimumScaleFactor(0.8)
+        if !isNarrow { time }
       }
       .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     case .shelf:

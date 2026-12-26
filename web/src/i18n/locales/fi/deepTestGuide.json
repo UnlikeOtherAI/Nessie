@@ -59,6 +59,34 @@
       "DeepTestin etusivulla on välilehti <strong>Projektit</strong>, joka listaa jokaisen tietoturvaprojektin viimeisimmän arvioinnin, kuinka suuri osa repositoriosta tarkistettiin ja avoimet löydökset."
     ]
   },
+  "tracks": {
+    "title": "Valitse, mitä arvioidaan",
+    "text": [
+      "Arviointi ajaa enintään kolme osa-aluetta rinnakkain. Valitset ne, kun luot projektin tai aloitat arvioinnin."
+    ],
+    "steps": [
+      "Valitse <strong>Aloita arviointi</strong> tai <strong>Tarkista uudelleen</strong>, rastita osa-alueet kohdassa <strong>Arvioinnin osa-alueet</strong> ja aloita arviointi.",
+      "Jos haluat tarkistaa vain muutokset, valitse <strong>Osittainen arviointi</strong> ja anna commit tai haara, johon verrataan.",
+      "Jokaisella osa-alueella on oma korttinsa, jossa näkyvät sen eteneminen ja löydökset. <strong>Keskeytä</strong>, <strong>Jatka</strong>, <strong>Yritä uudelleen</strong> ja <strong>Peruuta</strong> koskevat vain sitä."
+    ],
+    "terms": [
+      {
+        "term": "Tietoturva-arviointi",
+        "meaning": "Lukee koodista heikkouksia ja puuttuvia tarkistuksia."
+      },
+      {
+        "term": "Arkkitehtuuri",
+        "meaning": "Lukee, miten järjestelmän osat sopivat yhteen ja mikä riippuu mistäkin."
+      },
+      {
+        "term": "Decepticon",
+        "meaning": "Hyökkää käynnissä olevaan järjestelmään nähdäkseen, mikä antaa periksi. Se toimii vain siellä, missä DeepTest on otettu käyttöön sitä varten, ja vain hyväksyttyjen sääntöjen kattamia kohteita vastaan. Muuten osa-alue epäonnistuu ja kertoo syyn."
+      }
+    ],
+    "after": [
+      "Kun sivulla lukee <strong>Reaaliaikainen</strong>, eteneminen ja uudet löydökset näkyvät heti. Osa-alueet, reaaliaikainen eteneminen ja raportit ovat toistaiseksi vain verkkosovelluksessa."
+    ]
+  },
   "findings": {
     "title": "Lue löydökset",
     "steps": [
@@ -122,6 +150,17 @@
       "Lue <strong>Mitä tämä arvostelu ei voi kertoa</strong> ennen kuin pidät puhdasta tulosta todisteena."
     ]
   },
+  "reports": {
+    "title": "Hanki raportti",
+    "steps": [
+      "Avaa projekti ja valitse <strong>Raportit</strong>. DeepTest tekee HTML- ja JSON-raportin aina, kun osa-alue valmistuu.",
+      "Tee uusi raportti valitsemalla osa-alue ja muoto (HTML, JSON, Markdown tai PDF) ja sitten <strong>Luo raportti</strong>.",
+      "Kun siinä lukee <strong>Valmis</strong>, valitse <strong>Näytä</strong> lukeaksesi sen tai <strong>Lataa</strong> tallentaaksesi sen. PDF:n voi vain ladata."
+    ],
+    "after": [
+      "Raportissa on samat heikot kohdat kuin löydöksissä, joten jaa se yhtä harkiten."
+    ]
+  },
   "people": {
     "title": "Valitse, kuka voi avata projektin",
     "steps": [
@@ -150,12 +189,16 @@
         "meaning": "Arviointi on käynnissä."
       },
       {
+        "term": "Keskeytetty",
+        "meaning": "Joku on keskeyttänyt arvioinnin. <strong>Jatka</strong> jatkaa sitä."
+      },
+      {
         "term": "Päättynyt",
         "meaning": "Viimeisin arviointi on valmis."
       },
       {
         "term": "Tarvitsee sinua",
-        "meaning": "Arviointi pysähtyi ja tarvitsee sinulta jotain, esimerkiksi uutta pääsyä repositorioon."
+        "meaning": "Joitakin tarkistuksia ei saatu valmiiksi. <strong>Yritä uudelleen</strong> toistaa ne."
       },
       {
         "term": "Pysäytetty",

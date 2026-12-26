@@ -16,8 +16,9 @@ import { ProjectAvatar } from '../../shared/ProjectAvatar'
 import { RecipientBar } from '../../shared/RecipientBar'
 import { StepHeading } from '../../shared/StepHeading'
 import { StepStrip } from '../../shared/StepStrip'
-import type { RepositoryHost } from './deep-test-model'
+import type { RepositoryHost, ReviewLaunchConfig, ReviewPartKind } from '../../../lib/deep-test-model'
 import { useDeepTestWords } from './deep-test-words'
+import { defaultTrackPickerValue, toReviewLaunchConfig, TrackPicker, type TrackPickerValue } from './TrackPicker'
 
 export const NEW_PROJECT_STEPS = ['repository', 'permission', 'people', 'ready'] as const
 export type NewProjectStep = (typeof NEW_PROJECT_STEPS)[number]
@@ -27,12 +28,15 @@ export type RepositoryChoice = { branches: readonly string[]; label: string }
 
 export type NewSecurityProject = {
   branch: string
+  decepticon?: ReviewLaunchConfig['decepticon']
   host: RepositoryHost
   name: string
   /** `owner/name` on a connected account, or the address of any other Git server. */
   repository: string
+  scope?: ReviewLaunchConfig['scope']
   /** Only for another Git server: a token that can read the repository and nothing else. */
   token?: string
+  tracks?: ReviewPartKind[]
   userIds: string[]
 }
 
@@ -82,6 +86,7 @@ export const NewSecurityProjectDialog = ({
   const [allowed, setAllowed] = useState(initialStep !== 'repository' && initialStep !== 'permission')
   const [name, setName] = useState(nameFromRepository(first(initialHost)?.label ?? ''))
   const [people, setPeople] = useState<Recipient[]>([])
+  const [trackPicker, setTrackPicker] = useState<TrackPickerValue>(() => defaultTrackPickerValue(['security']))
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
   const [createdId, setCreatedId] = useState<string | null>(initialStep === 'ready' ? 'new' : null)
@@ -111,10 +116,14 @@ export const NewSecurityProjectDialog = ({
     setBusy(true)
     setFailed(false)
     try {
+      const launch = toReviewLaunchConfig(trackPicker)
       const result = await onCreate({
         branch: branch.trim(), host, name: name.trim(), repository,
         ...(host === 'git' ? { token: token.trim() } : {}),
         userIds: people.map((person) => person.id),
+        tracks: launch.tracks,
+        ...(launch.decepticon ? { decepticon: launch.decepticon } : {}),
+        ...(launch.scope ? { scope: launch.scope } : {}),
       })
       if (result.ok) { setCreatedId(result.projectId); setStep('ready') } else setFailed(true)
     } finally { setBusy(false) }
@@ -215,12 +224,13 @@ export const NewSecurityProjectDialog = ({
         {step === 'people' ? (
           <form className="grid gap-4" onSubmit={(event) => {
             event.preventDefault()
-            if (name.trim() && !busy) void create()
+            if (name.trim() && trackPicker.tracks.length > 0 && !busy) void create()
           }}>
             <StepHeading text={t('new.people.text')} title={t('new.people.title')} />
             <FormField label={t('new.people.name')} required>
               <Input disabled={busy} onChange={(event) => setName(event.target.value)} value={name} />
             </FormField>
+            <TrackPicker disabled={busy} onChange={setTrackPicker} value={trackPicker} />
             <div className="grid gap-1.5">
               <RecipientBar agents={[]} closeAfterSelection disabled={busy} label={t('new.people.people')} onChange={setPeople}
                 placeholder={t('new.people.search')} recipients={people} token={null} users={users} />
@@ -230,7 +240,7 @@ export const NewSecurityProjectDialog = ({
             <FormError>{failed ? t('new.people.failed') : null}</FormError>
             <FormActions wrap>
               <Button disabled={busy} onClick={() => setStep('permission')}>{t('back')}</Button>
-              <Button data-testid="deep-test-new-create" disabled={!name.trim()} loading={busy} type="submit" variant="primary">
+              <Button data-testid="deep-test-new-create" disabled={!name.trim() || trackPicker.tracks.length === 0} loading={busy} type="submit" variant="primary">
                 {t(busy ? 'new.people.creating' : 'new.people.create')}
               </Button>
             </FormActions>

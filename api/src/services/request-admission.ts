@@ -60,6 +60,7 @@ const UOA_REVOKED: Refusal = { ok: false, status: 403, code: 'UOA_ACCESS_REVOKED
 export const WEBSOCKET_QUERY_TOKEN_ROUTES = new Set<string>([
   '/api/v1/messaging/activity',
   '/api/v1/executors/browser-sessions/:sessionId/canvas',
+  '/api/v1/integrations/deeptest/projects/:projectId/ws',
   '/api/v1/messaging/voice/sessions/:sessionId/stream',
 ])
 

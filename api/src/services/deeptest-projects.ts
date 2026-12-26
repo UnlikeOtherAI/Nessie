@@ -1,10 +1,7 @@
-import {
-  AT_REST_SECRET_PURPOSE,
-  decryptWithKeyRing,
-  encryptWithKeyRing,
-  type DeepTestFindingRow,
-  type EncryptedParts,
-  type EncryptionKeyRing,
+import type {
+  DeepTestFindingRow,
+  DeepTestReportRow,
+  DeepTestReviewTrack,
 } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { createProjectInTransaction } from '@nessie/team-admin'
@@ -15,16 +12,24 @@ import {
   loadContractAndAccess,
   loadWaitingProjects,
   optionalDeepTestClient,
-  requireDeepTestClient,
   resolveDeepTestContext,
   resolveVerifiedSelectedTeamUsers,
   type DeepTestServiceDeps,
   type ResolvedDeepTestContext,
 } from './deeptest-access.js'
 import {
+  encryptGitToken,
+  normalizeTracks,
+  triggerReviewJob,
+  type ReviewLaunchOptions,
+} from './deeptest-launch.js'
+import {
+  isStandingFinding,
   mapCoverage,
   mapFindingSummary,
   mapInvestigationToReview,
+  mapJobToReview,
+  mapReport,
   mapSeverity,
   mapTaskStatusToTicketProgress,
 } from './deeptest-mapper.js'
@@ -34,72 +39,26 @@ import {
   syncReviewSnapshot,
 } from './deeptest-review-sync.js'
 
-const DEFAULT_PACK = 'software-security'
+export { collectOwnedInvestigationIds } from './deeptest-review-sync.js'
 
-const encryptGitToken = (ring: EncryptionKeyRing, token: string): string =>
-  JSON.stringify(encryptWithKeyRing(ring, AT_REST_SECRET_PURPOSE.deepTestGitToken, token))
+export type { ReviewLaunchOptions }
 
-const decryptGitToken = (ring: EncryptionKeyRing, payload: string | null): string | undefined => {
-  if (!payload) return undefined
-  const parts = JSON.parse(payload) as EncryptedParts
-  return decryptWithKeyRing(ring, AT_REST_SECRET_PURPOSE.deepTestGitToken, parts).plaintext
-}
+const VALID_TRACKS = new Set<DeepTestReviewTrack>(['security', 'decepticon', 'architecture'])
 
-const triggerInvestigation = async (
-  deps: DeepTestServiceDeps,
-  ctx: ResolvedDeepTestContext,
-  project: { id: string; name: string; repositoryUrl: string; branch: string; encryptedGitToken: string | null },
-) => {
-  const client = requireDeepTestClient(deps)
-  const rawToken = decryptGitToken(deps.encryptionKeyRing, project.encryptedGitToken)
-  const credentialRef = rawToken
-    ? (await client.storeSourceCredential(ctx.deepTestCall, rawToken)).credential_ref
-    : undefined
-  const packs = await client.listPacks(ctx.deepTestCall).catch(() => [])
-  const preferredPack =
-    packs.find((p) => p.name === DEFAULT_PACK)?.name ??
-    packs.find((p) => p.name === 'software-architecture')?.name ??
-    packs[0]?.name
-  const pack = preferredPack
-    ? ({ kind: 'installed', name: preferredPack } as const)
-    : ({
-        kind: 'topic',
-        requirement: `Perform a thorough security and architecture vulnerability review of ${project.name}`,
-      } as const)
-
-  const created = await client.createInvestigation(ctx.deepTestCall, {
-    pack,
-    source: {
-      kind: 'git',
-      url: project.repositoryUrl,
-      ref: project.branch,
-      ...(credentialRef ? { credential_ref: credentialRef } : {}),
-    },
-    mode: 'bounded',
-    name: `${project.name} (${project.branch})`.slice(0, 200),
-  })
-  const started = await client.startInvestigation(ctx.deepTestCall, created.id).catch(() => created)
-
-  await deps.prisma.$transaction(async (tx) => {
-    await tx.securityProjectReview.create({
-      data: {
-        projectId: project.id,
-        organizationId: ctx.organizationId,
-        investigationId: started.id,
-        packName: preferredPack ?? 'topic',
-        branch: project.branch,
-        commit: started.source?.revision?.slice(0, 64) ?? null,
-        state: started.status || 'preparing',
-        startedByUserId: ctx.userId,
-        startedAt: started.started_at ? new Date(started.started_at) : new Date(),
-      },
-    })
-    await tx.securityProject.update({
-      where: { projectId: project.id },
-      data: { latestInvestigationId: started.id },
-    })
-  })
-  return started
+export const resolveTrackForInvestigationId = (
+  reviews: Array<{ investigationId: string; trackInvestigations?: unknown }>,
+  investigationId: string,
+): DeepTestReviewTrack | undefined => {
+  for (const row of reviews) {
+    if (row.trackInvestigations && typeof row.trackInvestigations === 'object') {
+      for (const [track, id] of Object.entries(row.trackInvestigations as Record<string, unknown>)) {
+        if (id === investigationId && VALID_TRACKS.has(track as DeepTestReviewTrack)) {
+          return track as DeepTestReviewTrack
+        }
+      }
+    }
+  }
+  return undefined
 }
 
 export const requireAuthorizedSecurityProject = async (
@@ -163,8 +122,6 @@ export const listSecurityProjects = async (
   actorContext: AuthorizedActionContext,
   requestId: string,
 ) => {
-  // Called passively by the Projects sidebar on every page; return an empty list
-  // when the team is not UOA-bound or compliance is not configured on this server.
   if (!deps.uoaCompliance) {
     return { locked: false, projects: [], waiting: [], people: [] }
   }
@@ -216,9 +173,12 @@ export const listSecurityProjects = async (
         const sp = row.securityProject!
         const latest = row.securityProjectReviews[0] ?? null
         const open = { critical: 0, high: 0, medium: 0, low: 0 }
+        const tracks = normalizeTracks(latest?.tracks ?? sp.defaultTracks)
         const fallback = latest
           ? {
-              id: latest.investigationId,
+              id: latest.jobId ?? latest.investigationId,
+              jobId: latest.jobId ?? null,
+              tracks,
               branch: latest.branch,
               commit: latest.commit,
               startedAt: latest.startedAt.toISOString(),
@@ -227,19 +187,27 @@ export const listSecurityProjects = async (
             }
           : null
         let review = fallback
-          ? mapInvestigationToReview({ id: fallback.id, status: fallback.state }, fallback, 0)
+          ? mapInvestigationToReview({ id: latest!.investigationId, status: fallback.state }, fallback, 0)
           : null
         if (client && latest && fallback) {
           try {
-            const [inv, findings] = await Promise.all([
-              client.getInvestigation(ctx.deepTestCall, latest.investigationId),
-              client.listFindings(ctx.deepTestCall, latest.investigationId),
-            ])
-            await syncReviewSnapshot(deps, latest.id, latest, inv)
-            for (const f of findings) {
-              if ((f.status ?? '').toLowerCase() !== 'rejected') open[mapSeverity(f.severity)] += 1
+            if (latest.jobId && client.getJob) {
+              const job = await client.getJob(ctx.deepTestCall, latest.jobId)
+              await syncReviewSnapshot(deps, latest.id, latest, job)
+              for (const [sev, count] of Object.entries(job.findings_by_severity)) {
+                open[mapSeverity(sev)] += count
+              }
+              review = mapJobToReview(job, fallback)
+            } else {
+              const [inv, findings] = await Promise.all([
+                client.getInvestigation(ctx.deepTestCall, latest.investigationId),
+                client.listFindings(ctx.deepTestCall, latest.investigationId),
+              ])
+              await syncReviewSnapshot(deps, latest.id, latest, inv)
+              const standing = findings.filter(isStandingFinding)
+              for (const f of standing) open[mapSeverity(f.severity)] += 1
+              review = mapInvestigationToReview(inv, fallback, standing.length)
             }
-            review = mapInvestigationToReview(inv, fallback, findings.length)
           } catch {
             // Keep persisted review pointer if DeepTest2 is temporarily unreachable.
           }
@@ -253,6 +221,8 @@ export const listSecurityProjects = async (
             label: sp.repositoryLabel,
             branch: sp.branch,
           },
+          defaultTracks: normalizeTracks(sp.defaultTracks),
+          decepticonTarget: sp.decepticonTarget ?? null,
           review,
         }
       }),
@@ -273,6 +243,9 @@ export const createSecurityProject = async (
     branch: string
     token?: string
     userIds: string[]
+    tracks?: DeepTestReviewTrack[]
+    decepticon?: ReviewLaunchOptions['decepticon']
+    scope?: ReviewLaunchOptions['scope']
   },
 ) => {
   const ctx = await resolveDeepTestContext(deps, actorContext, requestId)
@@ -290,6 +263,7 @@ export const createSecurityProject = async (
   const repositoryUrl = canonicalRepoUrl(input.host, input.repository)
   const encryptedGitToken = input.token ? encryptGitToken(deps.encryptionKeyRing, input.token) : null
   const memberIds = [ctx.userId, ...extraUserIds]
+  const tracks = normalizeTracks(input.tracks)
 
   const project = await deps.prisma.$transaction(async (tx) => {
     const created = await createProjectInTransaction(tx, {
@@ -311,22 +285,39 @@ export const createSecurityProject = async (
         branch: input.branch,
         encryptedGitToken,
         permissionDeclaredByUserId: ctx.userId,
+        defaultTracks: tracks,
+        decepticonTarget: input.decepticon?.target ?? null,
+        decepticonWorkspace: input.decepticon?.workspace ?? null,
       },
     })
     return created
   })
 
   let investigationId: string | null = null
+  let jobId: string | null = null
   if (deps.deepTestClient || deps.deepTestIdentity) {
     try {
-      const started = await triggerInvestigation(deps, ctx, {
-        id: project.id,
-        name: project.name,
-        repositoryUrl,
-        branch: input.branch,
-        encryptedGitToken,
-      })
-      investigationId = started.id
+      const started = await triggerReviewJob(
+        deps,
+        ctx,
+        {
+          id: project.id,
+          name: project.name,
+          repositoryUrl,
+          branch: input.branch,
+          encryptedGitToken,
+          defaultTracks: tracks,
+          decepticonTarget: input.decepticon?.target ?? null,
+          decepticonWorkspace: input.decepticon?.workspace ?? null,
+        },
+        {
+          tracks,
+          decepticon: input.decepticon,
+          scope: input.scope,
+        },
+      )
+      investigationId = started.investigationId
+      jobId = started.jobId
     } catch (error) {
       // Log diagnostic details while keeping the project so a review can be retried from the project page.
       console.error('[deeptest] failed to start initial investigation', {
@@ -335,7 +326,7 @@ export const createSecurityProject = async (
       })
     }
   }
-  return { projectId: project.id, investigationId }
+  return { projectId: project.id, investigationId, jobId, tracks }
 }
 
 export const getSecurityProjectDetail = async (
@@ -352,11 +343,15 @@ export const getSecurityProjectDetail = async (
   const tickets = ticketMapFor(project.securityFindingTickets)
 
   let findingsRows: DeepTestFindingRow[] = []
+  let reportRows: DeepTestReportRow[] = []
   let coverage = null
   const reviews = await Promise.all(
     project.securityProjectReviews.map(async (row, index) => {
+      const tracks = normalizeTracks(row.tracks)
       const fallback = {
-        id: row.investigationId,
+        id: row.jobId ?? row.investigationId,
+        jobId: row.jobId ?? null,
+        tracks,
         branch: row.branch,
         commit: row.commit,
         startedAt: row.startedAt.toISOString(),
@@ -365,17 +360,46 @@ export const getSecurityProjectDetail = async (
       }
       if (!client) return mapInvestigationToReview({ id: row.investigationId, status: row.state }, fallback, 0)
       try {
+        if (row.jobId && client.getJob) {
+          const job = await client.getJob(ctx.deepTestCall, row.jobId)
+          await syncReviewSnapshot(deps, row.id, row, job)
+          if (index === 0) {
+            const primaryTrackInv =
+              job.tracks.find((t) => t.track === 'security')?.investigation_id ??
+              job.tracks.find((t) => t.track === 'architecture')?.investigation_id ??
+              job.tracks[0]?.investigation_id ??
+              row.investigationId
+            const [fRows, rRows, cov, reqs] = await Promise.all([
+              client.listJobFindings
+                ? client.listJobFindings(ctx.deepTestCall, row.jobId)
+                : client.listFindings(ctx.deepTestCall, primaryTrackInv),
+              client.listJobReports
+                ? client.listJobReports(ctx.deepTestCall, row.jobId).catch(() => job.tracks.flatMap((t) => t.reports))
+                : Promise.resolve(job.tracks.flatMap((t) => t.reports)),
+              client.getCoverage(ctx.deepTestCall, primaryTrackInv).catch(() => null),
+              client.listRequirements(ctx.deepTestCall, primaryTrackInv).catch(() => []),
+            ])
+            findingsRows = fRows
+            reportRows = rRows
+            coverage = mapCoverage(cov, reqs)
+          }
+          return mapJobToReview(job, fallback)
+        }
         const inv = await client.getInvestigation(ctx.deepTestCall, row.investigationId)
         await syncReviewSnapshot(deps, row.id, row, inv)
         let findingCount = 0
         if (index === 0) {
-          const [fRows, cov, reqs] = await Promise.all([
+          const [fRows, rRows, cov, reqs] = await Promise.all([
             client.listFindings(ctx.deepTestCall, row.investigationId),
+            client.listInvestigationReports
+              ? client.listInvestigationReports(ctx.deepTestCall, row.investigationId).catch(() => [])
+              : Promise.resolve([]),
             client.getCoverage(ctx.deepTestCall, row.investigationId).catch(() => inv.coverage ?? null),
             client.listRequirements(ctx.deepTestCall, row.investigationId).catch(() => []),
           ])
           findingsRows = fRows
-          findingCount = fRows.length
+          reportRows = rRows
+          findingCount = fRows.filter(isStandingFinding).length
           coverage = mapCoverage(cov, reqs)
         }
         return mapInvestigationToReview(inv, fallback, findingCount)
@@ -386,11 +410,14 @@ export const getSecurityProjectDetail = async (
   )
 
   const open = { critical: 0, high: 0, medium: 0, low: 0 }
-  const findings = findingsRows.map((row) => {
-    if ((row.status ?? '').toLowerCase() !== 'rejected') open[mapSeverity(row.severity)] += 1
-    return mapFindingSummary(row, tickets.get(row.id) ?? null)
+  const findings = findingsRows.filter(isStandingFinding).map((row) => {
+    open[mapSeverity(row.severity)] += 1
+    const track = row.track ?? resolveTrackForInvestigationId(project.securityProjectReviews, row.investigation_id)
+    return mapFindingSummary(row, tickets.get(row.id) ?? null, track)
   })
+  const reports = reportRows.map(mapReport)
   const members = await buildProjectMembersRoster(deps, ctx, [project])
+  const hasLatestReview = project.securityProjectReviews.length > 0
   return {
     project: {
       id: project.id,
@@ -401,11 +428,15 @@ export const getSecurityProjectDetail = async (
         label: sp.repositoryLabel,
         branch: sp.branch,
       },
+      defaultTracks: normalizeTracks(sp.defaultTracks),
+      decepticonTarget: sp.decepticonTarget ?? null,
       review: reviews[0] ?? null,
     },
     reviews,
     findings,
     coverage,
+    reports,
+    liveWsPath: hasLatestReview ? `/api/v1/integrations/deeptest/projects/${project.id}/ws` : null,
     memberCount: members.length,
     members,
   }
@@ -416,16 +447,24 @@ export const startSecurityReview = async (
   actorContext: AuthorizedActionContext,
   requestId: string,
   projectId: string,
+  options: ReviewLaunchOptions = {},
 ) => {
   const ctx = await resolveDeepTestContext(deps, actorContext, requestId)
   const project = await requireAuthorizedSecurityProject(deps, ctx, projectId)
   const sp = project.securityProject!
-  const started = await triggerInvestigation(deps, ctx, {
-    id: project.id,
-    name: project.name,
-    repositoryUrl: sp.repositoryUrl,
-    branch: sp.branch,
-    encryptedGitToken: sp.encryptedGitToken,
-  })
-  return { investigationId: started.id, status: started.status }
+  return triggerReviewJob(
+    deps,
+    ctx,
+    {
+      id: project.id,
+      name: project.name,
+      repositoryUrl: sp.repositoryUrl,
+      branch: sp.branch,
+      encryptedGitToken: sp.encryptedGitToken,
+      defaultTracks: sp.defaultTracks,
+      decepticonTarget: sp.decepticonTarget,
+      decepticonWorkspace: sp.decepticonWorkspace,
+    },
+    options,
+  )
 }

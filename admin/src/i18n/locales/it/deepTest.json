@@ -34,6 +34,7 @@
     "none": "Non ancora revisionato",
     "preparing": "Preparazione",
     "running": "In revisione",
+    "paused": "In pausa",
     "finished": "Completata",
     "stuck": "Richiede il tuo intervento",
     "stopped": "Interrotta",
@@ -243,6 +244,7 @@
     "none": "Nessuna revisione di {{repository}} è ancora stata eseguita.",
     "preparing": "Recupero di {{repository}} e definizione di cosa controllare su {{branch}}.",
     "running": "Revisione di {{branch}} al commit {{commit}} dalle {{when}}.",
+    "paused": "La revisione di {{branch}} al commit {{commit}} è in pausa. Riprendila per farla continuare.",
     "finished": "Revisione di {{branch}} al commit {{commit}} completata il {{date}}.",
     "stillOpen_one": "{{open}} rilievo su {{count}} è ancora aperto.",
     "stillOpen_many": "{{open}} rilievi su {{count}} sono ancora aperti.",
@@ -259,11 +261,16 @@
       "label": "Revisione di sicurezza",
       "findings": "Rilievi",
       "checked": "Cosa è stato controllato",
-      "reviews": "Revisioni"
+      "reviews": "Revisioni",
+      "reports": "Report"
     },
     "progress": "Controlli completati",
     "progressCount": "{{done}} di {{total}}",
-    "runningNote": "I rilievi compaiono qui sotto man mano che DeepTest li conferma. Puoi lasciare questa pagina: la revisione continua."
+    "runningNote": "I rilievi compaiono qui sotto man mano che DeepTest li conferma. Puoi lasciare questa pagina: la revisione continua.",
+    "launchTitle": "Avvia una revisione per {{project}}",
+    "launchAction_one": "Avvia 1 traccia",
+    "launchAction_other": "Avvia {{count}} tracce in parallelo",
+    "startFailed": "Impossibile avviare la revisione."
   },
   "findings": {
     "label": "Rilievi",
@@ -325,7 +332,8 @@
     "empty": {
       "title": "Nessuna revisione ancora",
       "text": "Ogni revisione di questo repository è elencata qui."
-    }
+    },
+    "tracks": "Tracce"
   },
   "finding": {
     "lines": "Righe {{from}}–{{to}}",
@@ -447,6 +455,85 @@
     "stops": {
       "title": "L’anteprima finisce qui",
       "text": "I progetti di esempio non hanno bacheca, membri né impostazioni. Un vero progetto di sicurezza li ha, come ogni altro progetto."
+    }
+  },
+  "tracks": {
+    "pickerTitle": "Tracce di revisione",
+    "pickerHelp": "Scegli qualsiasi combinazione. Le tracce selezionate vengono eseguite in parallelo con aggiornamenti live separati.",
+    "atLeastOne": "Seleziona almeno una traccia di revisione.",
+    "findingsCount_one": "1 risultato",
+    "findingsCount_other": "{{count}} risultati",
+    "scopeMode": "Ambito della revisione",
+    "scopeFull": "Revisione completa (tutti i file inclusi)",
+    "scopePartial": "Revisione parziale (da commit / branch)",
+    "changedSince": "Commit o branch di base",
+    "partialBadge": "Parziale · da {{ref}}",
+    "security": {
+      "label": "Revisione sicurezza",
+      "description": "Cerca nel codice debolezze e controlli mancanti"
+    },
+    "decepticon": {
+      "label": "Decepticon",
+      "description": "Attacca un sistema in funzione entro regole approvate",
+      "configTitle": "Ingaggio Decepticon (opzionale)",
+      "configHelp": "Lascia vuoto per usare le impostazioni con cui è stato configurato DeepTest.",
+      "target": "URL o host di destinazione",
+      "workspace": "Percorso workspace",
+      "instruction": "Istruzione",
+      "instructionPlaceholder": "Concentrarsi su autenticazione e autorizzazione API",
+      "approveRoe": "Checksum delle regole approvate (SHA-256)"
+    },
+    "architecture": {
+      "label": "Architettura",
+      "description": "Guarda come si incastrano le parti del sistema e cosa dipende da cosa"
+    },
+    "control": {
+      "pause": "Pausa",
+      "resume": "Riprendi",
+      "retry": "Riprova",
+      "cancel": "Annulla"
+    },
+    "reason": {
+      "noRules": "Decepticon ha bisogno di un obiettivo e di regole approvati in DeepTest. Riprova quando ci sono.",
+      "unfinished_one": "DeepTest non è riuscito a completare 1 controllo. Riprova per ripeterlo.",
+      "unfinished_other": "DeepTest non è riuscito a completare {{count}} controlli. Riprova per ripeterli."
+    }
+  },
+  "live": {
+    "connected": "Live",
+    "reconnecting": "Riconnessione",
+    "announcementsTitle_one": "1 nuovo risultato annunciato live",
+    "announcementsTitle_other": "{{count}} nuovi risultati annunciati live",
+    "clear": "Cancella",
+    "findingToastTitle": "Nuovo risultato DeepTest"
+  },
+  "reports": {
+    "label": "Report",
+    "track": "Traccia",
+    "allTracks": "Tutte le tracce",
+    "format": "Formato",
+    "status": "Stato",
+    "size": "Dimensione",
+    "created": "Creato",
+    "actions": "Azioni",
+    "generate": "Genera report",
+    "view": "Visualizza",
+    "download": "Scarica",
+    "close": "Chiudi",
+    "loading": "Caricamento report…",
+    "pdfInlineNote": "I report PDF non possono essere mostrati inline qui. Usa Scarica per aprire il file.",
+    "generateFailed": "Impossibile richiedere il report.",
+    "previewFailed": "Impossibile caricare il report.",
+    "downloadFailed": "Impossibile scaricare il report.",
+    "state": {
+      "requested": "In coda",
+      "rendering": "Generazione",
+      "ready": "Pronto",
+      "failed": "Fallito"
+    },
+    "empty": {
+      "title": "Nessun report ancora",
+      "text": "I report HTML e JSON vengono creati automaticamente al termine di ogni traccia, oppure puoi generarne uno sopra."
     }
   }
 }

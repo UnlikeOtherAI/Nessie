@@ -1,4 +1,4 @@
-import type { AccessPerson, AccessPersonState } from '../deep-test-model'
+import type { AccessPerson, AccessPersonState } from '../../../../lib/deep-test-model'
 import { accessPeople, projects as exampleProjects, VIEWER } from '../example/example-data'
 import type { DeepTestPreviewState } from './preview-store'
 
