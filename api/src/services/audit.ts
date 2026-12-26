@@ -60,41 +60,53 @@ export type AuditEmitInput = {
   userAgent?: string
 }
 
+const auditEntryFor = (input: AuditEmitInput): Parameters<typeof writeAuditEntry>[1] => ({
+  organizationId: input.actorContext.tenant.organizationId,
+  projectId: input.actorContext.tenant.projectId ?? null,
+  teamId: input.actorContext.tenant.teamId ?? null,
+  channelId: input.actorContext.actionContext.channelId ?? null,
+  actorType: input.actorContext.actor.actorType as 'user' | 'agent' | 'service' | 'system',
+  actorId: input.actorContext.actor.actorId,
+  action: input.action,
+  resourceType: input.resourceType,
+  resourceId: input.resourceId ?? null,
+  outcome: input.outcome,
+  reason: input.reason ?? null,
+  // A paired MCP credential acts as its granting human, so `actorId` alone
+  // cannot say that a program did this rather than the person. Stamped here
+  // rather than per tool: a marker every caller has to remember is a marker
+  // the next tool forgets, which is exactly how board writes ended up
+  // unattributable while document writes were not.
+  metadata: (redactMetadata(
+    input.actorContext.actionContext.agentCredentialId
+      ? {
+          ...input.metadata,
+          agentCredentialId: input.actorContext.actionContext.agentCredentialId,
+          via: 'mcp_agent_credential',
+        }
+      : input.metadata,
+  ) as Prisma.InputJsonValue | undefined) ?? null,
+  requestId: input.actorContext.actionContext.requestId,
+  ipAddress: input.ipAddress ?? null,
+  userAgent: input.userAgent ?? null,
+})
+
+/**
+ * The record a change may not commit without: it is written inside the
+ * change's own transaction, and a failure to write it throws, so both are kept
+ * or neither is.
+ */
+export const recordAuditEventInTransaction = async (
+  tx: Prisma.TransactionClient,
+  input: AuditEmitInput,
+): Promise<void> => writeAuditEntryInTransaction(tx, auditEntryFor(input))
+
 export const emitAuditEvent = async (
   prisma: PrismaClient | Prisma.TransactionClient,
   input: AuditEmitInput,
 ): Promise<void> => {
   try {
-    const entry: Parameters<typeof writeAuditEntry>[1] = {
-      organizationId: input.actorContext.tenant.organizationId,
-      projectId: input.actorContext.tenant.projectId ?? null,
-      teamId: input.actorContext.tenant.teamId ?? null,
-      channelId: input.actorContext.actionContext.channelId ?? null,
-      actorType: input.actorContext.actor.actorType as 'user' | 'agent' | 'service' | 'system',
-      actorId: input.actorContext.actor.actorId,
-      action: input.action,
-      resourceType: input.resourceType,
-      resourceId: input.resourceId ?? null,
-      outcome: input.outcome,
-      reason: input.reason ?? null,
-      // A paired MCP credential acts as its granting human, so `actorId` alone
-      // cannot say that a program did this rather than the person. Stamped here
-      // rather than per tool: a marker every caller has to remember is a marker
-      // the next tool forgets, which is exactly how board writes ended up
-      // unattributable while document writes were not.
-      metadata: (redactMetadata(
-        input.actorContext.actionContext.agentCredentialId
-          ? {
-              ...input.metadata,
-              agentCredentialId: input.actorContext.actionContext.agentCredentialId,
-              via: 'mcp_agent_credential',
-            }
-          : input.metadata,
-      ) as Prisma.InputJsonValue | undefined) ?? null,
-      requestId: input.actorContext.actionContext.requestId,
-      ipAddress: input.ipAddress ?? null,
-      userAgent: input.userAgent ?? null,
-    }
+    const entry = auditEntryFor(input)
     if ('$transaction' in prisma) await writeAuditEntry(prisma, entry)
     else await writeAuditEntryInTransaction(prisma, entry)
   } catch (error) {
