@@ -129,7 +129,8 @@ on('GET /api/v1/knowledge/directory/pages/:page', (ctx) => ({ page: page(ctx), l
 on('GET /api/v1/knowledge/directory/spaces/:space', (ctx) => ({ root: { id: shelf(ctx), canWrite: true } }))
 on('PATCH /api/v1/knowledge/pages/:page', (ctx) => {
   const row = page(ctx)
-  const read = ctx.headers['if-match']
+  // The apps quote the revision, as the header asks; the API takes it with quotes and without.
+  const read = ctx.headers['if-match']?.replace(/^(?:W\/)?"(.*)"$/, '$1')
   if (read !== undefined && Number(read) !== row.revision) throw new Refusal(409, 'KNOWLEDGE_PAGE_REVISION_CONFLICT')
   if ('title' in ctx.body) row.title = ctx.body.title
   if ('summary' in ctx.body) row.summary = ctx.body.summary

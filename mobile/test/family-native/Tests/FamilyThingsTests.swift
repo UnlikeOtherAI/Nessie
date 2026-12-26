@@ -173,14 +173,14 @@ final class FamilyThingsTests: FamilyWalkCase {
     picture("62-note-options")
   }
 
-  func testNewAndReadOnlyNote() throws {
+  func testTableAndNewNote() throws {
     try server("reset")
     try open("/family/notes")
     shown(button("School timetable"))
-    // A note with a table is read here and changed where it was made.
+    // A table is written cell by cell.
     button("School timetable").tap()
-    shown(text("that this editor can't keep"))
-    picture("63-note-read-only")
+    shown(text("Row 1, column 2"))
+    picture("63-note-table")
 
     try open("/family/notes")
     shown(text("My notes"))

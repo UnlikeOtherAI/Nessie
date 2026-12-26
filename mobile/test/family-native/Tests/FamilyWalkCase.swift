@@ -256,16 +256,22 @@ class FamilyWalkCase: XCTestCase {
   func write(_ words: String, into field: XCUIElement) {
     shown(field)
     field.tap()
-    guard words.hasSuffix("\n") else { return field.typeText(words) }
-    // A simulator's keyboard now and then drops a letter: the line is whole before Return sends it.
-    let line = String(words.dropLast())
+    let before = field.value as? String ?? ""
+    let wasEmpty = before.isEmpty || before == field.placeholderValue
+    let line = words.hasSuffix("\n") ? String(words.dropLast()) : words
     field.typeText(line)
-    for _ in 0..<3 {
-      let typed = field.value as? String ?? ""
-      guard typed != line, line.hasPrefix(typed) else { break }
-      field.typeText(String(line.dropFirst(typed.count)))
+    // A simulator's keyboard now and then drops a letter: the line is made whole before it counts.
+    // A password shows only its dots, and is left as it was typed.
+    if wasEmpty, field.elementType != .secureTextField {
+      for _ in 0..<3 {
+        let typed = field.value as? String ?? ""
+        guard typed != line, typed != field.placeholderValue else { break }
+        let whole = line.hasPrefix(typed)
+        if !whole { field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: typed.count)) }
+        field.typeText(whole ? String(line.dropFirst(typed.count)) : line)
+      }
     }
-    field.typeText("\n")
+    if words.hasSuffix("\n") { field.typeText("\n") }
   }
 
   /// A switch is pressed on its knob: the middle of its row is only its name.
@@ -304,8 +310,13 @@ class FamilyWalkCase: XCTestCase {
       format: "label == %@ OR label BEGINSWITH %@ OR label ENDSWITH %@", title, title + ",", ", " + title)
     let found = app.buttons.matching(exact)
     guard found.firstMatch.waitForExistence(timeout: wait) else { return nil }
-    let foot = app.frame.maxY - 110
-    return found.allElementsBoundByIndex.last { $0.frame.midY > foot }
+    // While the app opens the bar is still below the screen, and is no place to press yet.
+    let foot = (app.frame.maxY - 110)..<app.frame.maxY
+    for _ in 0..<10 {
+      if let tab = found.allElementsBoundByIndex.last(where: { foot.contains($0.frame.midY) }) { return tab }
+      Thread.sleep(forTimeInterval: 0.3)
+    }
+    return nil
   }
 
   /// Whether this person is offered a section at all: in the column, or behind More.
