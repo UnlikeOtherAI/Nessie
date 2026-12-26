@@ -41,7 +41,7 @@ An end that no push service accepts is retried for an hour. Ended rows are delet
 
 - `mobile/modules/nessie-live-progress`: the app half, and `widget-ios/`, the WidgetKit extension that draws it from
   NessieUI. `mobile/plugins/with-live-progress.js` adds the extension (`<bundle id>.live-progress`), which needs its own
-  App ID and provisioning profile. `widget-ios/sources.json` is the one list of its Swift files.
+  App ID and provisioning profile. `widget-ios/sources.js` is the one list of its Swift files.
 - Push only, so it also starts while the app is closed. The app registers the push-to-start token with the device
   (`liveActivityStartToken`, iOS 17.2 and later). iOS then issues a token for each activity, which the phone reports to
   `POST /api/v1/live-progress/devices/report` with the key that came in the push: the app has no session at that time.

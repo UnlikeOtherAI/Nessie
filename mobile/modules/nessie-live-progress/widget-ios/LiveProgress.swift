@@ -58,10 +58,10 @@ struct LiveProgress {
     let state = LiveProgressState(word: content.state)
     self.state = state
     let count = content.total > 0 ? "\(content.done)/\(content.total)" : nil
-    let countWords = count.map { "\(Self.word(content.parts == "tickets" ? "tickets" : "steps")) \($0)" }
+    let parts = Self.word(content.parts == "tickets" ? "tickets" : "steps")
     self.count = count
-    self.countWords = countWords
-    headline = content.title ?? countWords ?? Self.word("state.\(state.rawValue)")
+    countWords = count.map { "\(parts) \($0)" }
+    headline = content.title ?? (count == nil ? Self.word("state.\(state.rawValue)") : parts)
     let step = content.detailKey.map { Self.word("column.\($0)") } ?? content.detail
     let counted = content.stepDone.map { done in
       [content.stepTotal.map { "\(done)/\($0)" } ?? "\(done)", content.stepUnit]

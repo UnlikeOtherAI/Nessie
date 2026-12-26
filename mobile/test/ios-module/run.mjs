@@ -4,10 +4,11 @@
 // ExpoModulesCore, WebRTC and the A2UI card are stand-ins; linking, resources and those three still
 // need the app build.
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
+import { existsSync, mkdtempSync, readdirSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import widget from '../../modules/nessie-live-progress/widget-ios/sources.js'
 
 const here = name => fileURLToPath(new URL(name, import.meta.url))
 const modules = here('../../modules/')
@@ -33,8 +34,8 @@ try {
   // Live progress is two programs: the module inside the app, and the widget extension beside it.
   const live = join(modules, 'nessie-live-progress')
   emit('NessieLiveProgress', swiftIn(join(live, 'ios')))
-  const widget = JSON.parse(readFileSync(join(live, 'widget-ios/sources.json'), 'utf8')).map(file => join(live, file))
-  swiftc(['-parse-as-library', '-application-extension', '-module-name', 'NessieLiveProgressWidget', ...widget])
+  swiftc(['-parse-as-library', '-application-extension', '-module-name', 'NessieLiveProgressWidget',
+    ...widget.map(file => join(live, file))])
 
   const chat = swiftIn(join(modules, 'nessie-chat/ios/')).filter(file => !file.endsWith('/BasicChatSurface.swift'))
   // Two small batches at a time keep this under 4 GB, so a Mac somebody works on can run it. Every batch

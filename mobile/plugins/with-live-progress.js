@@ -1,14 +1,13 @@
 const path = require('node:path')
 const { withInfoPlist, withXcodeProject } = require('expo/config-plugins')
 const addAppExtension = require('./ios-app-extension')
-const sources = require('../modules/nessie-live-progress/widget-ios/sources.json')
+const sources = require('../modules/nessie-live-progress/widget-ios/sources')
 
 const MODULE = path.join(__dirname, '../modules/nessie-live-progress')
 
 /**
  * Live progress on iPhone (docs/standards/live-progress.md): the widget
- * extension that draws the Live Activity. The app's pods are not linked into
- * an extension, so it compiles the few files of the design system it uses.
+ * extension that draws the Live Activity.
  */
 module.exports = config => {
   const scheme = Array.isArray(config.scheme) ? config.scheme[0] : config.scheme
