@@ -200,7 +200,6 @@ export const useFinderMenus = ({
         const info = infoTargetFor({ first, rootRow, space, virtualRow })
         if (info) {
           setDialog({
-            indexing: first?.indexing ?? virtualRow?.indexing,
             kind: 'info',
             pageId: first?.id ?? virtualRow?.id,
             spaceId: targetSpace?.spaceId,
@@ -431,7 +430,7 @@ export const useFinderMenus = ({
         label={menuTarget ? finderMenuLabel(menuTarget) : t('actions')}
         onClose={closeMenu} returnFocusRef={returnFocusRef} />
       {dialog?.kind === 'info' ? (
-        <GetInfoDialog indexing={dialog.indexing}
+        <GetInfoDialog
           onBrowseHome={({ folderId, spaceId }) => {
             setDialog(null)
             void navigate(`/knowledge-base/spaces/${encodeURIComponent(spaceId)}${folderId ? `?folder=${encodeURIComponent(folderId)}` : ''}`)

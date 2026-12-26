@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { KnowledgeGlyph } from '../knowledge-icons'
 import { useTranslation } from 'react-i18next'
 import i18n from '../../../../i18n/i18n'
-import type { KnowledgeIndexingState, KnowledgeItemInfo } from '@nessie/schemas'
+import type { KnowledgeItemInfo } from '@nessie/schemas'
 import { ActorName, useActorNames } from '../../../shared/ActorName'
 import { Dialog } from '../../../shared/Dialog'
 import { QueryState } from '../../../shared/QueryState'
@@ -23,6 +23,7 @@ import {
   spaceReadout,
 } from './sharing-copy'
 import { finderFamilyLabel } from './finder-sort'
+import { indexingCopy } from './indexing-copy'
 import { finderText } from './finder-text'
 
 /**
@@ -43,13 +44,6 @@ type GetInfoDialogProps = {
   onClose: () => void
   /** Opens the sharing surface for this item; absent where there is none. */
   onSharing?: () => void
-  /**
-   * The row's own indexing state, from the listing that drew it. Get Info's
-   * own `indexing` is the subtree triple — "2 not indexed" over a folder of
-   * drafts is not a failure — so Retry is offered from this instead, and only
-   * where the pipeline actually failed.
-   */
-  indexing?: KnowledgeIndexingState
   onRetryIndexing?: () => void
   /** Browse to one of the segments of the "Where" line. */
   onBrowseHome?: (input: { spaceId: string; folderId: string | null }) => void
@@ -106,9 +100,9 @@ const contains = (info: KnowledgeItemInfo): string | null => {
 }
 
 /**
- * The Search row. For one item it is the honest sentence for its state; for a
- * folder it is the triple, because "Indexing…" over a folder of 400 files
- * would be true of one of them.
+ * The Search row. One item gets the row glyph's own sentence
+ * (`indexing-copy.ts`); a folder gets the triple, because "Indexing…" over a
+ * folder of 400 files would be true of one of them.
  */
 const searchLine = (info: KnowledgeItemInfo): string | null => {
   if (info.kind === 'folder' || info.kind === 'space') {
@@ -116,22 +110,8 @@ const searchLine = (info: KnowledgeItemInfo): string | null => {
     if (indexed + notIndexed + pending === 0) return null
     return finderText('searchAggregate', '{{indexed}} searchable, {{pending}} indexing, {{notIndexed}} not indexed', { indexed, pending, notIndexed })
   }
-  const { indexed, notIndexed, pending } = info.indexing
-  if (pending > 0) return finderText('indexing', 'Indexing…')
-  if (indexed > 0) return finderText('searchable', 'Searchable')
-  if (notIndexed > 0) {
-    if (info.kind === 'document') {
-      return finderText('notIndexedDraft', 'Not indexed — draft documents are indexed when published')
-    }
-    // A spreadsheet is searchable, just not yet: its text comes from the
-    // projection written with each saved version, so an unsaved one has
-    // nothing to index rather than being the wrong kind of thing to index.
-    // The words are `indexing-copy.ts`'s `unsaved`, because the row's glyph
-    // and this line must not describe one state two ways.
-    if (info.kind === 'spreadsheet') return finderText('notIndexedUnsaved', 'Not indexed — nothing saved to search yet')
-    return finderText('notIndexedUnsupportedFamily', 'Not indexed — {{family}}s aren’t searchable', { family: finderFamilyLabel(familyOf(info)) })
-  }
-  return finderText('preparingSearch', 'Preparing search…')
+  // Empty for a kind with nothing to index, which draws no row.
+  return indexingCopy(info.ownIndexing, finderFamilyLabel(familyOf(info))).sentence || null
 }
 
 const sharingLine = (info: KnowledgeItemInfo): string => {
@@ -275,7 +255,6 @@ const InfoBody = ({
 }
 
 export const GetInfoDialog = ({
-  indexing,
   onBrowseHome,
   onClose,
   onOpenTicket,
@@ -310,7 +289,7 @@ export const GetInfoDialog = ({
             // Offered only where retrying is a real answer: a pipeline that
             // actually failed. "Not indexed — draft" is not a failure, and a
             // Retry beside it would promise something no retry can do.
-            onRetryIndexing={indexing?.state === 'failed' ? onRetryIndexing : undefined}
+            onRetryIndexing={indexingCopy(info.ownIndexing).retry ? onRetryIndexing : undefined}
           />
         ) : null)}
       </QueryState>

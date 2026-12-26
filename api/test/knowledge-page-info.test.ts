@@ -7,6 +7,7 @@ import { PrismaClient } from '@prisma/client'
 import {
   createNativeKnowledgeProvider,
   getKnowledgePageInfo,
+  knowledgeExtractJobKey,
   loadSpaceViewer,
 } from '@nessie/knowledge'
 import type { AuthorizedActionContext, KnowledgeItemInfo } from '@nessie/schemas'
@@ -172,11 +173,22 @@ dbTest('Get Info adds up everything inside, and refuses a stranger', async (t) =
   assert.equal(fileInfo.mime, 'application/pdf')
   assert.deepEqual(fileInfo.counts, { folders: 0, documents: 0, files: 0, spreadsheets: 0 })
 
+  // The triple counts a file whose indexing gave up as "not indexed"; the
+  // item's own state is what says it failed.
+  await prisma.$executeRaw`
+    UPDATE queue_jobs SET status = 'dead' WHERE idempotency_key = ${knowledgeExtractJobKey(file.id, second.id)}
+  `
+  const failedResponse = await infoAs('alice', `/api/v1/knowledge/pages/${file.id}/info`)
+  const failedInfo = (failedResponse.json() as { data: KnowledgeItemInfo }).data
+  assert.deepEqual(failedInfo.ownIndexing, { state: 'failed', stage: 'extract' })
+  assert.deepEqual(failedInfo.indexing, { indexed: 0, pending: 0, notIndexed: 1 })
+
   const spaceResponse = await infoAs('alice', `/api/v1/knowledge/spaces/${space.id}/info`)
   assert.equal(spaceResponse.statusCode, 200, spaceResponse.body)
   const spaceInfo = (spaceResponse.json() as { data: KnowledgeItemInfo }).data
   assert.equal(spaceInfo.target, 'space')
   assert.equal(spaceInfo.kind, 'space')
+  assert.deepEqual(spaceInfo.ownIndexing, { state: 'not_applicable' })
   // For a space the ledger is the authority on what the quota charges.
   assert.equal(spaceInfo.storageBytes, SPACE_LEDGER_BYTES.toString())
   assert.deepEqual(spaceInfo.counts, { folders: 1, documents: 1, files: 1, spreadsheets: 0 })
