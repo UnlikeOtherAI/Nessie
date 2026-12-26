@@ -54,7 +54,7 @@ export type ToolCatalogResult = {
 }
 
 export type ToolCatalogSnapshot = {
-  revision: string; activeIds: string[]; activeFingerprints: Record<string, string>
+  revision: string; activeIds: string[]; activeFingerprints?: Record<string, string>
   descriptors: ToolSchemaDescriptor[]; instructions: string; schemaBytes: number; schemaTokens: number
 }
 
