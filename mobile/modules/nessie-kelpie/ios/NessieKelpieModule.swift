@@ -24,15 +24,9 @@ public final class NessieKelpieModule: Module {
                 } catch { promise.reject("ERR_KELPIE", "Native browser unavailable") }
             }
         }.runOnQueue(.main)
-        AsyncFunction("pageSites") { (promise: Promise) in
-            Task { @MainActor in promise.resolve(await EarlierPage.sites()) }
-        }
-        AsyncFunction("removePageSites") { (sites: [String], promise: Promise) in
-            Task { @MainActor in
-                await EarlierPage.remove(sites)
-                promise.resolve(nil)
-            }
-        }
+        AsyncFunction("pageSites") { EarlierPage.sites() }
+        AsyncFunction("removePageSites") { (sites: [String]) in EarlierPage.remove(sites) }
+        AsyncFunction("removePageFolders") { try EarlierPage.removeFolders() }
         AsyncFunction("retire") { MainActor.assumeIsolated { self.retireBinding() } }.runOnQueue(.main)
         OnDestroy { Task { @MainActor in self.retireBinding() } }
     }

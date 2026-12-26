@@ -1,8 +1,8 @@
+@import '@nessie/family-ui/styles.css';
 @import './family-cards.css';
 
-/* The family shell's own layout. Colours, radii and the font come from the
-   `:root[data-shell='family']` tokens in admin/src/styles.css; nothing here
-   names a colour. Class names start with `family-`. */
+/* Where the family's shell and pages put the parts of `@nessie/family-ui`.
+   How a part looks is the design system's; nothing here names a colour. */
 
 .family-frame {
   position: fixed;
@@ -11,167 +11,36 @@
   left: 0;
   display: flex;
   height: var(--app-live-height, 100dvh);
-  background: var(--family-paper);
-  color: var(--family-ink);
-  font-family: var(--family-font);
+  background: var(--fam-page);
+  color: var(--fam-ink);
+  font-family: var(--fam-font);
 }
 
 .family-frame[data-navigation='single'] { flex-direction: column; }
+.family-main { display: flex; min-width: 0; min-height: 0; flex: 1 1 auto; overflow: clip; background: var(--fam-page); }
 
-.family-main {
-  display: flex;
-  min-width: 0;
-  min-height: 0;
-  flex: 1 1 auto;
-  overflow: clip;
-  background: var(--family-paper);
+/* A tablet held upright keeps its width for the page: the sidebar is its icons. */
+@media (max-width: 1000px) {
+  .fam-sidebar { width: calc(76px * var(--fam-scale)); padding-inline: 12px; }
+  .fam-sidebar-mark { margin-inline: auto; }
+  .fam-sidebar-mark span { display: none; }
+  .fam-sidebar .fam-tab { justify-content: center; padding: 0; }
+  .fam-sidebar .fam-tab-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .fam-sidebar .fam-tab-count { position: absolute; top: 2px; right: 0; left: auto; }
 }
 
-/* ── Rail (wider than a phone) ── */
-.family-rail {
-  display: flex;
-  width: 96px;
-  flex: none;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  padding: 16px 0;
-  overflow-y: auto;
-  border-right: 1px solid var(--family-line);
-  background: var(--family-card);
-}
+/* ── More, as a sheet from the bottom ── */
+.family-more-sheet { display: flex; flex-direction: column; padding: 10px 12px calc(16px + env(safe-area-inset-bottom)); border-radius: var(--fam-radius-tile) var(--fam-radius-tile) 0 0; background: var(--fam-sheet); color: var(--fam-ink); font-family: var(--fam-font); }
+.family-more-handle { width: 36px; height: 5px; margin: 0 auto 10px; border-radius: var(--fam-radius-full); background: var(--fam-line); }
+.family-more-row { display: flex; min-height: max(52px, var(--fam-press)); align-items: center; gap: 14px; padding: 0 10px; border: 0; border-radius: var(--fam-radius-button); background: none; color: var(--fam-ink); cursor: pointer; font: var(--fam-text-item); letter-spacing: var(--fam-track-item); text-align: start; }
+.family-more-row svg { width: calc(23px * var(--fam-scale)); height: calc(23px * var(--fam-scale)); color: var(--fam-ink-muted); }
+.family-more-row:hover { background: var(--fam-surface); }
+.family-more-row[aria-current='page'],
+.family-more-row[aria-current='page'] svg { color: var(--fam-link); }
 
-.family-rail-mark {
-  display: grid;
-  width: 52px;
-  height: 52px;
-  margin-bottom: 10px;
-  place-items: center;
-  border-radius: var(--family-radius-item);
-}
-
-.family-rail-mark img { width: 52px; height: 52px; object-fit: contain; }
-
-.family-nav-item {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
-  width: 76px;
-  padding: 9px 0 7px;
-  border: 0;
-  border-radius: var(--family-radius-item);
-  background: transparent;
-  color: var(--family-muted);
-  cursor: pointer;
-  font: inherit;
-  font-size: calc(12px * var(--family-scale));
-  font-weight: 700;
-  line-height: 1.2;
-}
-
-.family-nav-item svg { width: calc(26px * var(--family-scale)); height: calc(26px * var(--family-scale)); }
-.family-nav-item:hover { background: var(--family-soft); }
-/* What waits in a section: the shared unread badge, at the icon's shoulder. */
-.family-nav-count { position: absolute; top: 2px; left: 50%; margin-left: 6px; line-height: 1; pointer-events: none; }
-.family-nav-item[aria-current='page'] { background: var(--family-loch); color: var(--family-blue); }
-.family-nav-item:focus-visible,
-.family-picture-button:focus-visible,
-.family-more-row:focus-visible,
-.family-button:focus-visible {
-  outline: 3px solid var(--family-blue);
-  outline-offset: 2px;
-}
-
-.family-rail-picture { margin-top: auto; padding-top: 10px; }
-
-.family-picture-button {
-  display: inline-flex;
-  padding: 3px;
-  border: 0;
-  border-radius: var(--family-radius-pill);
-  background: transparent;
-  cursor: pointer;
-}
-
-.family-picture-button[aria-current='page'] { box-shadow: 0 0 0 3px var(--family-blue); }
-
-/* ── Phone tab bar ── */
-.family-tabbar {
-  display: flex;
-  flex: none;
-  justify-content: space-around;
-  align-items: center;
-  min-height: 74px;
-  padding: 4px 4px calc(6px + env(safe-area-inset-bottom));
-  border-top: 1px solid var(--family-line);
-  background: var(--family-card);
-}
-
-.family-tabbar .family-nav-item { width: auto; min-width: 64px; flex: 1 1 0; max-width: 84px; padding: 6px 0; }
-
-/* ── More sheet ── */
-.family-more-sheet {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 12px 16px calc(16px + env(safe-area-inset-bottom));
-  border-radius: var(--family-radius-card) var(--family-radius-card) 0 0;
-  background: var(--family-card);
-  color: var(--family-ink);
-  font-family: var(--family-font);
-}
-
-.family-more-handle {
-  width: 40px;
-  height: 5px;
-  margin: 0 auto 8px;
-  border-radius: var(--family-radius-pill);
-  background: var(--family-rule);
-}
-
-.family-more-title { margin: 0 4px 6px; font-size: calc(18px * var(--family-scale)); font-weight: 800; }
-
-.family-more-row {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  min-height: 56px;
-  padding: 8px 12px;
-  border: 0;
-  border-radius: var(--family-radius-item);
-  background: transparent;
-  color: var(--family-ink);
-  cursor: pointer;
-  font: inherit;
-  font-size: calc(17px * var(--family-scale));
-  font-weight: 700;
-  text-align: left;
-}
-
-.family-more-row svg { width: 26px; height: 26px; color: var(--family-muted); }
-.family-more-row:hover { background: var(--family-soft); }
-.family-more-row[aria-current='page'] { background: var(--family-loch); color: var(--family-blue); }
-.family-more-row[aria-current='page'] svg { color: var(--family-blue); }
-
-/* ── A person's colour ──
-   One rule for every section: an element names the person's colour with
-   `data-person-colour` and draws with `--family-person`. The colours are the
-   person palette (`--person-<name>`, docs/standards/person-settings.md);
-   `family` is an entry for the whole family. */
-[data-person-colour='orange'] { --family-person: var(--person-orange); }
-[data-person-colour='blue'] { --family-person: var(--person-blue); }
-[data-person-colour='green'] { --family-person: var(--person-green); }
-[data-person-colour='violet'] { --family-person: var(--person-violet); }
-[data-person-colour='pink'] { --family-person: var(--person-pink); }
-[data-person-colour='sun'] { --family-person: var(--person-sun); }
-[data-person-colour='family'] { --family-person: var(--family-muted); }
-
-/* ── Shared parts: page frame, card, buttons, empty state, portrait ── */
-/* A page is exactly as wide as the frame gives it: never wider, so a title too
-   long for a phone is cut short with an ellipsis by the shared header instead
-   of widening the page past the frame, which clips it on the right. */
+/* ── A page ──
+   Exactly as wide as the frame gives it: never wider, so a title too long for
+   a phone is cut short by the shared header instead of widening the page. */
 .family-page {
   display: flex;
   width: 100%;
@@ -179,133 +48,37 @@
   max-width: 100%;
   min-height: 100%;
   flex-direction: column;
-  background: var(--family-paper);
-  color: var(--family-ink);
-  font-family: var(--family-font);
-  /* The shared ScreenHeader's own sizes, at the family's scale. */
-  --page-gutter: 32px;
-  --page-header-height: 76px;
-  --page-header-title-font-size: calc(30px * var(--family-scale));
+  background: var(--fam-page);
+  color: var(--fam-ink);
+  font: var(--fam-text-body);
+  letter-spacing: var(--fam-track-body);
 }
 
-/* The header block closes with no rule: the paper is the edge. */
-.family-page > header { border-bottom-color: transparent; }
-.family-page > header { min-width: 0; max-width: 100%; }
-.family-page > header h1 { min-width: 0; font-weight: 800; letter-spacing: -0.02em; }
+/* The shared ScreenHeader, in the family's type. */
+.family-page,
+.family-chat-list { --page-gutter: 40px; --page-header-height: calc(48px + 40px * var(--fam-scale)); --page-header-title-font-size: calc(29px * var(--fam-scale)); --page-header-action-height: 44px; }
+.family-split-list :is(.family-page, .family-chat-list) { --page-gutter: 20px; }
+.family-frame[data-navigation='single'] :is(.family-page, .family-chat-list) { --page-gutter: var(--fam-space-page); --page-header-height: calc(34px + 34px * var(--fam-scale)); }
+.family-frame[data-navigation='single'] .family-page:has(> header .page-header-eyebrow) { --page-header-height: calc(34px + 50px * var(--fam-scale)); }
+:is(.family-page, .family-chat-list) > header { min-width: 0; max-width: 100%; border-bottom-color: transparent; }
+:is(.family-page, .family-chat-list) > header :is(h1, h2) { min-width: 0; color: var(--fam-ink); font: var(--fam-text-title); letter-spacing: var(--fam-track-title); text-transform: none; }
+/* A screen reached from another carries its name beside Back, one size down. */
+:is(.family-page, .family-chat-list) > header:has(.page-header-leading:not(:empty)) :is(h1, h2) { font: var(--fam-text-lead); letter-spacing: var(--fam-track-lead); }
+.family-page > header .page-header-eyebrow { overflow: visible; color: var(--fam-ink-muted); font: var(--fam-text-note); letter-spacing: var(--fam-track-note); text-transform: none; }
+.family-page > header .page-header-eyebrow::first-letter { text-transform: uppercase; }
+.family-page > header .page-header-below { color: var(--fam-ink-muted); font: var(--fam-text-note); }
 /* A root has no Back, so the empty leading lane takes no room beside the title. */
-.family-page > header .page-header-leading:empty { display: none; }
+:is(.family-page, .family-chat-list) > header .page-header-leading:empty { display: none; }
+:is(.family-page, .family-chat-list) > header .admin-page-action { border-radius: var(--fam-radius-button); }
 
-.family-page-body {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  padding: 4px var(--page-gutter) 32px;
-}
+.family-page-body { display: flex; min-width: 0; flex-direction: column; gap: var(--fam-space-section); padding: 8px var(--page-gutter) 48px; }
+.family-frame[data-navigation='single'] .family-page-body { padding: 4px var(--page-gutter) 32px; }
 
-.family-frame[data-navigation='single'] .family-page {
-  --page-gutter: 18px;
-  --page-header-height: 60px;
-  --page-header-title-font-size: calc(26px * var(--family-scale));
-}
+/* A person at the size the shared screen asks for. */
+.family-person { display: inline-flex; flex: none; }
 
-.family-frame[data-navigation='single'] .family-page-body { gap: 14px; padding-bottom: 24px; }
-
-.family-card {
-  padding: 16px 20px;
-  border: 1px solid var(--family-line);
-  border-radius: var(--family-radius-card);
-  background: var(--family-card);
-}
-
-/* A child's cards stand on a soft edge, like the buttons do; the place they are in is sunny. */
-:root[data-family-view='child'] .family-card,
-:root[data-family-view='young'] .family-card { border-width: 2px; box-shadow: 0 4px 0 var(--family-line); }
-:root[data-family-view='child'] .family-nav-item[aria-current='page'],
-:root[data-family-view='young'] .family-nav-item[aria-current='page'] { background: var(--family-sun); color: var(--family-ink); }
-:root[data-family-view='child'] .family-page > header h1,
-:root[data-family-view='young'] .family-page > header h1,
-:root[data-family-view='child'] .family-chat-list > header h1,
-:root[data-family-view='young'] .family-chat-list > header h1 { color: var(--family-blue-deep); }
-
-.family-card-title { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: calc(18px * var(--family-scale)); font-weight: 800; }
-
-.family-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: var(--family-press);
-  padding: 0 18px;
-  border: 0;
-  border-radius: var(--family-radius-pill);
-  background: var(--family-blue);
-  box-shadow: 0 4px 0 var(--family-blue-deep);
-  color: var(--family-on-colour);
-  cursor: pointer;
-  font: inherit;
-  font-size: calc(15px * var(--family-scale));
-  font-weight: 700;
-  white-space: nowrap;
-  transition: transform 120ms ease, box-shadow 120ms ease;
-}
-
-.family-button:hover { box-shadow: 0 2px 0 var(--family-blue-deep); transform: translateY(2px); }
-.family-button:disabled { cursor: default; opacity: 0.55; transform: none; }
-
-.family-button[data-tone='quiet'] {
-  background: transparent;
-  box-shadow: inset 0 0 0 2px var(--family-ink);
-  color: var(--family-ink);
-}
-
-.family-button[data-tone='quiet']:hover { background: var(--family-soft); transform: none; }
-
-.family-empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-  max-width: 520px;
-  margin: 24px auto 0;
-  padding: 32px 28px;
-  border: 1px solid var(--family-line);
-  border-radius: var(--family-radius-card);
-  background: var(--family-card);
-  text-align: center;
-}
-
-.family-empty-title { margin: 0; font-size: calc(20px * var(--family-scale)); font-weight: 800; }
-.family-empty-body { margin: 0; color: var(--family-muted); font-size: calc(16px * var(--family-scale)); line-height: 1.5; text-wrap: pretty; }
-
-.family-portrait {
-  display: block;
-  flex: none;
-  border-radius: var(--family-radius-item);
-  background: var(--family-loch);
-  object-fit: cover;
-}
-
-/* ── The shared dictation button, at the family's press size in a family field ── */
-:root[data-shell='family'] :is(.fhome-ask, .flist-add-field) .voice-dictation-button {
-  width: var(--family-press);
-  height: var(--family-press);
-  flex: none;
-  background: none;
-  color: var(--family-muted);
-  cursor: pointer;
-}
-
-:root[data-shell='family'] :is(.fhome-ask, .flist-add-field) .voice-dictation-button:hover:not(:disabled) {
-  background: var(--family-soft);
-  color: var(--family-ink);
-}
-
-:root[data-shell='family'] :is(.fhome-ask, .flist-add-field) .voice-dictation-button:focus-visible {
-  outline: 3px solid var(--family-blue);
-  outline-offset: 2px;
-}
-
-:root[data-shell='family'] :is(.fhome-ask, .flist-add-field) .voice-dictation-button svg {
-  width: calc(20px * var(--family-scale));
-  height: calc(20px * var(--family-scale));
-}
+/* ── The shared dictation button, inside a family field ── */
+:root[data-shell='family'] .fam-field .voice-dictation-button { width: var(--fam-press); height: var(--fam-press); flex: none; border-radius: var(--fam-radius-full); background: none; color: var(--fam-ink); cursor: pointer; }
+:root[data-shell='family'] .fam-field .voice-dictation-button:hover:not(:disabled) { background: var(--fam-pressed); }
+:root[data-shell='family'] .fam-field .voice-dictation-button:focus-visible { outline: 2px solid var(--fam-link); outline-offset: 2px; }
+:root[data-shell='family'] .fam-field .voice-dictation-button svg { width: calc(22px * var(--fam-scale)); height: calc(22px * var(--fam-scale)); }

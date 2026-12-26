@@ -18,6 +18,7 @@ public enum NessieButtonSize: String, CaseIterable, Sendable {
 /// The look of `NessieButton`, for a `Button` whose label is more than a title and an icon.
 public struct NessieButtonStyle: ButtonStyle {
   @Environment(\.nessiePalette) private var palette
+  @Environment(\.nessieLook) private var look
   @Environment(\.isEnabled) private var isEnabled
   private let variant: NessieButtonVariant
   private let size: NessieButtonSize
@@ -45,7 +46,8 @@ public struct NessieButtonStyle: ButtonStyle {
   private func fill(pressed: Bool) -> Color {
     switch variant {
     case .primary: return destructive ? palette.danger : palette.accent
-    case .secondary: return pressed ? palette.surfacePressed : palette.surface
+    case .secondary:
+      return pressed ? palette.surfacePressed : (look.isOpen ? palette.surfaceRaised : palette.surface)
     case .tinted: return destructive ? palette.dangerSoft : palette.accentSoft
     case .plain: return .clear
     }
@@ -61,10 +63,10 @@ public struct NessieButtonStyle: ButtonStyle {
       .multilineTextAlignment(.center)
       .padding(.horizontal, variant == .plain ? NessieSpace.s4 : NessieSpace.s16)
       .frame(maxWidth: fullWidth ? .infinity : nil, minHeight: height)
-      .background(fill(pressed: configuration.isPressed), in: RoundedRectangle.nessie(NessieRadius.md))
+      .background(fill(pressed: configuration.isPressed), in: RoundedRectangle.nessie(look.controlRadius))
       .overlay {
-        if variant == .secondary {
-          RoundedRectangle.nessie(NessieRadius.md).strokeBorder(palette.border, lineWidth: NessieSize.borderWidth)
+        if variant == .secondary && !look.isOpen {
+          RoundedRectangle.nessie(look.controlRadius).strokeBorder(palette.border, lineWidth: NessieSize.borderWidth)
         }
       }
       .opacity(isEnabled ? (dimmed ? NessieOpacity.pressed : 1) : NessieOpacity.disabled)

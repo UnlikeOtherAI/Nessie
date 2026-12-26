@@ -134,9 +134,9 @@ struct ChatMessageProse: View {
         Text(L("This card is unavailable.")).foregroundStyle(palette.textMuted)
       }
     }
-    .padding(.leading, assistant ? 8 : 0)
+    .padding(.leading, assistant && !palette.bubbles ? 8 : 0)
     .overlay(alignment: .leading) {
-      if assistant { Rectangle().fill(palette.contentAccent).frame(width: 2) }
+      if assistant && !palette.bubbles { Rectangle().fill(palette.contentAccent).frame(width: 2) }
     }
     .task(id: TextLoad(request: active, recheck: recheck)) {
       guard let active, result?.request != active, let text = await store.cardText(active),

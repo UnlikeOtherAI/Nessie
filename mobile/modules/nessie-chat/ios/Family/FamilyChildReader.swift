@@ -1,348 +1,256 @@
 import NessieUI
 import SwiftUI
 
-/// What of a child's chats is open: one chat, what helpers remembered, or the list alone.
-enum FamilyChildOpen: Equatable {
-  case chat(String)
-  case memories
-}
-
-/// A child's chats with helpers as a parent reads them. Held in memory only, never kept on the
-/// device; a refusal clears it.
-@MainActor final class FamilyChildReaderStore: ObservableObject {
+/// `/family/parents/children/:userId/chats/:threadId` — one of a child's chats with helpers, for
+/// a parent to read. Nothing here writes to the chat: there is no composer, no reaction and no
+/// read receipt. Under it, a parent can add a house rule for the helper they have just read.
+struct FamilyChildChatPage: View {
   let api: ChatAPI
   let userID: String
-  @Published private(set) var chats: NessieLoadPhase<(items: [ChatValue], truncated: Bool)> = .loading
-
-  init(api: ChatAPI, userID: String) {
-    self.api = api
-    self.userID = userID
-  }
-
-  var base: String { FamilyParentsAPI.person(userID) + "/supervision" }
-
-  var items: [ChatValue] {
-    if case .loaded(let value) = chats { return value.items }
-    return []
-  }
-
-  func load() async {
-    do {
-      let read = try await api.get(base + "/conversations", forceNetwork: true)
-      guard !Task.isCancelled, api.isActive else { return }
-      chats = .loaded((read["items"].items, read["truncated"].yes))
-    } catch {
-      guard !Task.isCancelled, api.isActive else { return }
-      if case .loaded = chats, !DocsAPI.withdrawn(error) { return }
-      chats = .failed(familyHomeText("shell.supervision.reader.loadFailed"))
-    }
-  }
-
-  static func agents(_ chat: ChatValue) -> String {
-    familyList(chat["agents"].items.map(familyChildAgentName))
-  }
-
-  static func title(_ chat: ChatValue) -> String {
-    let title = chat["title"].text
-    if !title.isEmpty { return title }
-    return chat["kind"].text == "group" ? chat["roomLabel"].text : agents(chat)
-  }
-
-  static func when(_ text: String) -> String {
-    FamilyDay.instant(text)?.formatted(
-      Date.FormatStyle(date: .abbreviated, time: .shortened, locale: chatLocale())) ?? ""
-  }
-}
-
-private func familyReaderText(_ key: String, _ values: [String: String] = [:]) -> String {
-  familyHomeText("shell.supervision.reader." + key, values)
-}
-
-struct FamilyChildChatList: View {
-  @ObservedObject var store: FamilyChildReaderStore
-  let childName: String
-  let open: FamilyChildOpen?
-  let choose: (FamilyChildOpen) -> Void
-
-  var body: some View {
-    VStack(spacing: NessieSpace.s16) {
-      NessieNotice(familyReaderText("readOnly", ["name": childName])).nessiePageMargin()
-      NessieLoadState(store.chats, retry: { Task { await store.load() } }, content: { value in
-        if value.items.isEmpty {
-          NessieEmptyState(familyReaderText("empty", ["name": childName]), icon: .message)
-        } else {
-          NessieSection(
-            familyReaderText("conversations"), footer: value.truncated ? familyReaderText("truncated") : nil
-          ) {
-            ForEach(value.items, id: \.threadKey) { row($0) }
-          }
-        }
-      })
-      NessieSection {
-        NessieListRow(
-          familyReaderText("memories"), subtitle: familyReaderText("memoriesHint", ["name": childName]),
-          leading: .icon(.sparkles), accessory: .chevron, isSelected: open == .memories
-        ) { choose(.memories) }
-      }
-    }
-  }
-
-  private func row(_ chat: ChatValue) -> some View {
-    let agents = FamilyChildReaderStore.agents(chat)
-    let group = chat["kind"].text == "group"
-    let line = familyDetails(
-      familyReaderText(group ? "group" : "withAgents", ["agents": agents]),
-      FamilyChildReaderStore.when(chat["lastMessageAt"].text))
-    let unchecked = chat["unchecked"].yes
-    let id = chat["threadId"].text
-    return NessieListRow(
-      FamilyChildReaderStore.title(chat), subtitle: line, leading: .icon(.message),
-      accessory: unchecked ? .pill(familyReaderText("unchecked"), tone: .warning) : .chevron,
-      isSelected: open == .chat(id), subtitleLines: 3
-    ) { choose(.chat(id)) }
-    .accessibilityHint(unchecked ? familyReaderText("uncheckedHint") : "")
-  }
-}
-
-extension ChatValue {
-  /// The key a supervised chat is listed under.
-  fileprivate var threadKey: String { self["threadId"].text }
-}
-
-/// One chat, read-only and in plain text, newest at the bottom.
-struct FamilyChildFeed: View {
-  @ObservedObject var store: FamilyChildReaderStore
   let threadID: String
-  let chat: ChatValue?
-
-  @State private var messages: NessieLoadPhase<[ChatValue]> = .loading
-  @State private var older = ""
-  @State private var loadingOlder = false
-  @State private var attempt = 0
-
-  private var api: ChatAPI { store.api }
-  private var thread: String { store.base + "/conversations/" + ClientsLink.segment(threadID) }
-
-  var body: some View {
-    VStack(alignment: .leading, spacing: NessieSpace.s8) {
-      if chat?["unchecked"].yes == true {
-        NessieNotice(familyReaderText("uncheckedHint"), tone: .warning).nessiePageMargin()
-      }
-      NessieLoadState(messages, retry: { attempt += 1 }, content: { rows in
-        if rows.isEmpty {
-          NessieEmptyState(familyReaderText("noMessages"), icon: .message)
-        } else {
-          if !older.isEmpty {
-            NessieButton(
-              familyReaderText("earlier"), variant: .secondary, fullWidth: true, isLoading: loadingOlder
-            ) { Task { await earlier() } }
-            .nessiePageMargin()
-          }
-          ForEach(rows, id: \.id) { row($0) }
-        }
-      })
-    }
-    .task(id: [threadID, String(attempt)]) {
-      messages = .loading
-      older = ""
-      // Read again while open, as the web does, keeping the earlier pages already shown.
-      while !Task.isCancelled {
-        await newest()
-        do { try await Task.sleep(for: .seconds(15)) } catch { return }
-      }
-    }
-  }
-
-  private func row(_ message: ChatValue) -> some View {
-    let assistant = message["role"].text == "assistant"
-    let agent = chat?["agents"].items.first { $0.id == message["agentId"].text }
-    let author = assistant
-      ? agent.map(familyChildAgentName) ?? familyText("chat.nessie")
-      : familyHouseName(message["author"]["displayName"].text)
-    return NessieMessageRow(
-      author: author, time: FamilyChildReaderStore.when(message["createdAt"].text),
-      avatar: NessieAvatar(name: author, icon: assistant ? .bot : nil),
-      note: message["editedAt"].text.isEmpty ? nil : L("(edited)")
-    ) {
-      if !message["deletedAt"].text.isEmpty {
-        Text(L("Message deleted")).nessieText(.body, .inkMuted)
-      } else if message["restricted"].yes {
-        Text(L("This reply used sources you don’t have access to, so it isn’t shown."))
-        .nessieText(.body, .inkMuted)
-      } else {
-        Text(message["content"].text).nessieText(.body, .ink)
-          .fixedSize(horizontal: false, vertical: true)
-          .textSelection(.enabled)
-        if message["attachmentCount"] != .number(0) {
-          FamilyChildFiles(
-            api: api, listPath: thread + "/messages/" + ClientsLink.segment(message.id) + "/attachments",
-            filePath: thread + "/attachments/")
-        }
-      }
-    }
-  }
-
-  @MainActor private func page(before: String) async throws -> (rows: [ChatValue], older: String) {
-    var path = thread + "/messages"
-    if !before.isEmpty { path += "?before=" + ClientsLink.segment(before) }
-    let read = try await api.page(path, forceNetwork: true)
-    let more = read["meta"]["hasMore"].yes ? read["meta"]["nextCursor"].text : ""
-    return (read["data"].items, more)
-  }
-
-  @MainActor private func newest() async {
-    do {
-      let read = try await page(before: "")
-      guard !Task.isCancelled, api.isActive else { return }
-      if case .loaded(let shown) = messages {
-        let fresh = Set(read.rows.map(\.id))
-        let first = read.rows.first?["createdAt"].text ?? ""
-        messages = .loaded(shown.filter { !fresh.contains($0.id) && $0["createdAt"].text < first } + read.rows)
-      } else {
-        messages = .loaded(read.rows)
-        older = read.older
-      }
-    } catch {
-      guard !Task.isCancelled, api.isActive else { return }
-      if case .loaded = messages, !DocsAPI.withdrawn(error) { return }
-      messages = .failed(familyReaderText("loadFailed"))
-    }
-  }
-
-  @MainActor private func earlier() async {
-    guard !loadingOlder, !older.isEmpty, case .loaded(let shown) = messages else { return }
-    loadingOlder = true
-    defer { loadingOlder = false }
-    do {
-      let read = try await page(before: older)
-      guard !Task.isCancelled, api.isActive else { return }
-      let held = Set(shown.map(\.id))
-      messages = .loaded(read.rows.filter { !held.contains($0.id) } + shown)
-      older = read.older
-    } catch {
-      guard api.isActive else { return }
-      if DocsAPI.withdrawn(error) { messages = .failed(familyReaderText("loadFailed")) }
-    }
-  }
-}
-
-/// The files of one supervised message, opened from the supervisors' own addresses.
-private struct FamilyChildFiles: View {
-  let api: ChatAPI
-  let listPath: String
-  let filePath: String
-
-  @State private var files: [ChatValue] = []
-  @State private var preview: URL?
-  @State private var folder: URL?
-  @State private var busy = false
-  @State private var problem: String?
-
-  var body: some View {
-    VStack(alignment: .leading, spacing: NessieSpace.s4) {
-      if let problem { NessieNotice(problem, tone: .danger) }
-      ForEach(files, id: \.id) { file in
-        NessieListRow(file["filename"].text, leading: .icon(.paperclip)) { Task { await open(file) } }
-      }
-    }
-    .task { await load() }
-    .filePreview($preview, api: api)
-    .onChange(of: preview) { _, shown in if shown == nil { discard() } }
-    .onDisappear { if preview == nil { discard() } }
-  }
-
-  private func discard() {
-    folder.map(DocsFiles.remove)
-    folder = nil
-  }
-
-  @MainActor private func load() async {
-    do {
-      let rows = try await api.get(listPath, forceNetwork: true).items
-      guard !Task.isCancelled, api.isActive else { return }
-      files = rows
-      problem = nil
-    } catch {
-      guard !Task.isCancelled, api.isActive else { return }
-      problem = familyHouseText("files.attachmentsLoadError")
-    }
-  }
-
-  @MainActor private func open(_ file: ChatValue) async {
-    guard !busy else { return }
-    busy = true
-    problem = nil
-    defer { busy = false }
-    do {
-      let target = try DocsFiles.temporaryFolder()
-      let url = target.appendingPathComponent(mediaCopyName(file["filename"].text, mime: file["mime"].text))
-      do {
-        try await api.download(filePath + ClientsLink.segment(file.id), to: url)
-      } catch {
-        DocsFiles.remove(target)
-        throw error
-      }
-      discard()
-      folder = target
-      preview = url
-    } catch {
-      guard api.isActive else { return }
-      problem = familyHouseText("files.openFailed")
-    }
-  }
-}
-
-/// What helpers remembered from the child's chats.
-struct FamilyChildMemories: View {
-  @ObservedObject var store: FamilyChildReaderStore
-  let childName: String
 
   private struct Loaded {
-    let items: [ChatValue]
-    let serviceDown: Bool
+    let child: FamilyChild
+    /// The chat's row from the child's list; null when it is no longer among the newest.
+    let chat: ChatValue
+    var messages: [ChatValue]
+    var cursor: String?
   }
 
   @State private var phase: NessieLoadPhase<Loaded> = .loading
-  @State private var attempt = 0
+  @State private var revision = 0
+  @State private var earlier = false
+  @StateObject private var opener = FamilyFileOpener()
+  @State private var refusal: String?
+
+  private var base: String {
+    "/api/v1/identity/people/" + ClientsLink.segment(userID) + "/supervision/conversations/"
+      + ClientsLink.segment(threadID)
+  }
 
   var body: some View {
-    NessieLoadState(phase, retry: { attempt += 1 }, content: { value in
-      if value.serviceDown {
-        NessieNotice(familyReaderText("memoryServiceUnavailable"), tone: .warning).nessiePageMargin()
+    NessieScreen(surface: .grouped, onRefresh: { await load() }, content: {
+      NessieLoadState(phase, skeleton: .detail, retry: { revision += 1 }, content: { loaded in
+        NessieNotice(
+          familyText("shell.supervision.reader.readOnly", ["name": loaded.child.name]),
+          title: familyText("shell.supervision.reader.readOnlyBadge"), tone: .info
+        )
+        .nessiePageMargin()
+        if loaded.chat["unchecked"].yes {
+          NessieNotice(
+            familyText("shell.supervision.reader.uncheckedHint"),
+            title: familyText("shell.supervision.reader.unchecked"), tone: .warning
+          )
+          .nessiePageMargin()
+        }
+        if let refusal { FamilyRefusalLine(text: refusal) }
+        if loaded.cursor != nil {
+          NessieButton(
+            familyText("shell.supervision.reader.earlier"), variant: .plain, fullWidth: true, isLoading: earlier
+          ) { Task { await readEarlier() } }
+          .nessiePageMargin()
+        }
+        if loaded.messages.isEmpty {
+          NessieEmptyState(familyText("shell.supervision.reader.noMessages"), icon: .message)
+        }
+        ForEach(loaded.messages, id: \.id) { message in row(message, loaded) }
+        if !loaded.chat["agents"].items.isEmpty {
+          FamilyChatHouseRule(api: api, child: loaded.child, helpers: loaded.chat["agents"].items)
+        }
+      })
+    })
+    .navigationTitle(title)
+    .familyFilePreview(opener)
+    .task(id: revision) {
+      await load()
+      // A chat left open keeps up with what is said in it.
+      while !Task.isCancelled {
+        try? await Task.sleep(nanoseconds: 20_000_000_000)
+        if !Task.isCancelled { await load() }
       }
-      if value.items.isEmpty {
-        NessieEmptyState(familyReaderText("memoriesEmpty", ["name": childName]), icon: .sparkles)
-      } else {
-        NessieSection(familyReaderText("memories")) {
-          ForEach(value.items, id: \.id) { memory in
-            NessieListRow(
-              memory["text"].text,
-              subtitle: familyDetails(
-                memory["agent"] == .null ? nil : familyChildAgentName(memory["agent"]),
-                FamilyChildReaderStore.when(memory["createdAt"].text)),
-              titleLines: 100)
+    }
+    .accessibilityElement(children: .contain)
+    .accessibilityIdentifier("family.child.chat")
+  }
+
+  private var title: String {
+    guard case .loaded(let loaded) = phase, !loaded.chat.isNull else { return familyText("parents.child.chatTitle") }
+    return FamilyChildChats.title(loaded.chat)
+  }
+
+  @ViewBuilder private func row(_ message: ChatValue, _ loaded: Loaded) -> some View {
+    if message["role"].text != "system" {
+      let helper = message["role"].text == "assistant"
+      let author = name(message, loaded)
+      let time = FamilyDay.instant(message["createdAt"].text).map {
+        familyDetails(FamilyDay.dayAndMonth($0), FamilyDay.time($0)) ?? ""
+      } ?? ""
+      NessieMessageRow(
+        author: author, time: time,
+        avatar: NessieAvatar(name: author, icon: helper ? .bot : nil, size: .sm), side: .theirs(named: true)
+      ) {
+        NessieBubble(isMine: false) { words(message) }
+        if message["attachmentCount"].count >= 1, message["deletedAt"].isNull, !message["restricted"].yes {
+          FamilyChildChatFiles(api: api, base: base, messageID: message.id, opener: opener) {
+            refusal = familyText("shell.supervision.reader.loadFailed")
           }
         }
-      }
-    })
-    .task(id: attempt) {
-      while !Task.isCancelled {
-        await load()
-        do { try await Task.sleep(for: .seconds(30)) } catch { return }
       }
     }
   }
 
+  @ViewBuilder private func words(_ message: ChatValue) -> some View {
+    if message["restricted"].yes {
+      Text(L("Restricted message")).nessieText(.body, .inkMuted)
+    } else if !message["deletedAt"].isNull {
+      Text(L("Message deleted")).nessieText(.body, .inkMuted)
+    } else {
+      NessieRichText(attributed: AttributedString(NessieRichMarkdown(chatMessageText(message)).rendered))
+        .textSelection(.enabled)
+    }
+  }
+
+  /// Who said it: the name the message carries, the helper's from the chat's row, or the child.
+  private func name(_ message: ChatValue, _ loaded: Loaded) -> String {
+    let said = message["author"].label
+    if !said.isEmpty { return said }
+    if message["role"].text == "assistant" {
+      let helper = loaded.chat["agents"].items.first { $0.id == message["agentId"].text }
+      return helper?["name"].text ?? familyText("parents.rule.helpers")
+    }
+    return loaded.child.name
+  }
+
+  @MainActor private func readEarlier() async {
+    guard case .loaded(var loaded) = phase, let cursor = loaded.cursor, !earlier else { return }
+    earlier = true
+    defer { earlier = false }
+    guard let page = try? await api.page(base + "/messages?before=" + ClientsLink.segment(cursor)),
+      api.isActive, !Task.isCancelled
+    else { return }
+    loaded.messages = Self.ordered(page["data"].items + loaded.messages)
+    loaded.cursor = page["meta"]["hasMore"].yes ? page["meta"]["nextCursor"].text : nil
+    phase = .loaded(loaded)
+  }
+
+  private static func ordered(_ messages: [ChatValue]) -> [ChatValue] {
+    var seen = Set<String>()
+    return messages.filter { seen.insert($0.id).inserted }
+      .sorted { ($0["createdAt"].text, $0.id) < ($1["createdAt"].text, $1.id) }
+  }
+
   @MainActor private func load() async {
     do {
-      let read = try await store.api.get(store.base + "/memories", forceNetwork: true)
-      guard !Task.isCancelled, store.api.isActive else { return }
-      phase = .loaded(
-        Loaded(items: read["items"].items, serviceDown: read["memoryService"].text == "unavailable"))
+      async let chats = try? FamilySupervision.conversations(api, userID: userID)
+      async let people = try? api.get(
+        "/api/v1/identity/people?team=" + ClientsLink.segment(api.teamID) + "&status=ACTIVE&limit=100")
+      let page = try await api.page(base + "/messages")
+      let chat = await chats?["items"].items.first { $0["threadId"].text == threadID } ?? .null
+      let person = await people?["items"].items.first { $0["userId"].text == userID }
+      guard !Task.isCancelled, api.isActive else { return }
+      var messages = page["data"].items
+      var cursor = page["meta"]["hasMore"].yes ? page["meta"]["nextCursor"].text : nil
+      // Earlier pages already read stay; the newest page is laid over them.
+      if case .loaded(let before) = phase, !before.messages.isEmpty {
+        messages += before.messages
+        cursor = before.cursor
+      }
+      let name = person?["displayName"].text.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+      phase = .loaded(Loaded(
+        child: FamilyChild(userID: userID, name: name.isEmpty ? familyText("chat.someone") : name),
+        chat: chat, messages: Self.ordered(messages), cursor: cursor))
     } catch {
-      guard !Task.isCancelled, store.api.isActive else { return }
-      if case .loaded = phase, !DocsAPI.withdrawn(error) { return }
-      phase = .failed(familyReaderText("loadFailed"))
+      guard !Task.isCancelled, api.isActive else { return }
+      if case .loaded = phase { return }
+      phase = .failed(familyText("shell.supervision.reader.loadFailed"))
+    }
+  }
+}
+
+/// The files of one message of a child's chat, read through the parents' own routes.
+struct FamilyChildChatFiles: View {
+  let api: ChatAPI
+  let base: String
+  let messageID: String
+  @ObservedObject var opener: FamilyFileOpener
+  let failed: () -> Void
+
+  @State private var files: [ChatValue] = []
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: NessieSpace.s6) {
+      ForEach(files, id: \.id) { file in
+        NessieAttachmentPill(
+          name: file["filename"].text,
+          icon: file["mime"].text.hasPrefix("image/") ? .fileImage : .file,
+          progress: opener.opening == file.id ? 0 : nil,
+          action: {
+            let path = base + "/attachments/" + ClientsLink.segment(file.id)
+            opener.open(api, id: file.id, name: file["filename"].text, path: { path }, failed: failed)
+          })
+      }
+    }
+    .task(id: messageID) {
+      let listed = try? await api.get(base + "/messages/" + ClientsLink.segment(messageID) + "/attachments")
+      guard !Task.isCancelled, api.isActive else { return }
+      files = listed?.items ?? []
+    }
+  }
+}
+
+/// `/family/parents/children/:userId/memories` — what helpers remembered from a child's chats.
+struct FamilyChildMemoriesPage: View {
+  let api: ChatAPI
+  let userID: String
+
+  @State private var phase: NessieLoadPhase<ChatValue> = .loading
+  @State private var name = ""
+  @State private var revision = 0
+
+  var body: some View {
+    NessieScreen(surface: .grouped, onRefresh: { await load() }, content: {
+      NessieLoadState(phase, skeleton: .list, retry: { revision += 1 }, content: { answer in
+        if answer["memoryService"].text == "unavailable" {
+          NessieNotice(familyText("shell.supervision.reader.memoryServiceUnavailable"), tone: .warning)
+            .nessiePageMargin()
+        }
+        if answer["items"].items.isEmpty {
+          NessieEmptyState(
+            familyText("shell.supervision.reader.memoriesEmpty", ["name": name]), icon: .sparkles)
+        } else {
+          NessieSection {
+            ForEach(answer["items"].items, id: \.id) { memory in
+              let when = FamilyDay.instant(memory["createdAt"].text).map(FamilyDay.dayAndMonth)
+              NessieListRow(
+                memory["text"].text, subtitle: familyDetails(memory["agent"]["name"].text, when),
+                leading: .icon(.sparkles, tone: .neutral), titleLines: 12)
+            }
+          }
+          .accessibilityElement(children: .contain)
+          .accessibilityIdentifier("family.child.memories")
+        }
+      })
+    })
+    .navigationTitle(
+      name.isEmpty
+        ? familyText("shell.supervision.reader.memories") : familyText("parents.child.memoriesTitle", ["name": name]))
+    .task(id: revision) { await load() }
+  }
+
+  @MainActor private func load() async {
+    do {
+      async let people = try? api.get(
+        "/api/v1/identity/people?team=" + ClientsLink.segment(api.teamID) + "&status=ACTIVE&limit=100")
+      let answer = try await api.get(
+        "/api/v1/identity/people/" + ClientsLink.segment(userID) + "/supervision/memories")
+      let person = await people?["items"].items.first { $0["userId"].text == userID }
+      guard !Task.isCancelled, api.isActive else { return }
+      name = person?["displayName"].text.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+      phase = .loaded(answer)
+    } catch {
+      guard !Task.isCancelled, api.isActive else { return }
+      if case .loaded = phase { return }
+      phase = .failed(familyText("shell.supervision.reader.loadFailed"))
     }
   }
 }

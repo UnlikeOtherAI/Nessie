@@ -15,5 +15,5 @@ internal fun PageSession.familyRefusalText(failure: Exception, fallback: String)
         "HTTP_502", "HTTP_504" -> "serviceUnavailable"
         else -> return fallback
     }
-    return famHouse("forms.$key")
+    return fam("forms.$key")
 }

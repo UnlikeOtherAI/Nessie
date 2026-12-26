@@ -9,13 +9,13 @@ import {
 } from '@nessie/schemas'
 
 import { supervisionKeys } from '../../facades/supervision/keys'
-import { useTaskAssignees } from '../../facades/tasks/hooks'
 import { peopleKeys } from '../../facades/users/keys'
 import { useMemberInvitations } from '../../facades/users/member-roster'
 import { userDisplayLabel } from '../../lib/user-display-label'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
-import { personColours, type PersonColour } from '../../components/features/team-calendar/days'
+import type { PersonColour } from '../../components/features/team-calendar/days'
+import { useFamilyColours } from '../shell/useFamilyColours'
 
 /** How a family names a member: a team admin is a parent, a supervised member a child, anyone else a grown-up. */
 export type FamilyRole = 'parent' | 'grown-up' | 'child'
@@ -30,7 +30,7 @@ export type FamilyMember = {
   avatarUrl: string | null
   role: FamilyRole
   ageBand: SupervisionAgeBand | null
-  colour: PersonColour
+  colour: PersonColour | 'family'
   self: boolean
 }
 
@@ -44,8 +44,8 @@ const rosterKey = (teamId: string) => [...peopleKeys.all, 'family-parents', team
  * child (docs/plans/2026-11-17-family-teams/parents-and-children.md#roles):
  * the team's roster as UOA (or, unbound, the install) answers it through
  * `GET /api/v1/identity/people`, the role from the roster, and supervision from
- * `GET /api/v1/identity/people/:userId/supervision`, and each person's chosen colour from
- * `GET /api/v1/tasks/assignees` (as Lists reads it). Nothing of it is stored:
+ * `GET /api/v1/identity/people/:userId/supervision`, and each person's colour as every family
+ * screen draws it (`useFamilyColours`). Nothing of it is stored:
  * every read is one the work interface already makes.
  */
 export const useFamilyMembers = (options: { invitations?: boolean } = {}) => {
@@ -67,14 +67,13 @@ export const useFamilyMembers = (options: { invitations?: boolean } = {}) => {
     })),
   })
   const supervisionById = new Map(supervision.flatMap((query) => (query.data ? [[query.data.userId, query.data]] : [])))
-  const assignees = useTaskAssignees()
-  const chosenColours = new Map((assignees.data ?? []).map((user) => [user.id, user.colour ?? null]))
+  const colours = useFamilyColours()
   const invitations = useMemberInvitations('team', options.invitations === true && roster.data?.source === 'provider',
     teamId || undefined)
 
   // Rebuilt each render: a family is a handful of rows, and the supervision
   // answers arrive one query at a time.
-  const people = rows.map((row) => {
+  const members: FamilyMember[] = rows.map((row) => {
       const role = row.teamRole ?? ('orgRole' in row ? row.orgRole : undefined)
       const mark = row.userId ? supervisionById.get(row.userId) : undefined
       return {
@@ -87,13 +86,10 @@ export const useFamilyMembers = (options: { invitations?: boolean } = {}) => {
         role: (isAdminRole(role) ? 'parent' : mark?.supervised ? 'child' : 'grown-up') as FamilyRole,
         ageBand: mark?.ageBand ?? null,
         self: row.userId === me?.user.id,
+        // Somebody the install does not know yet has no colour of their own.
+        colour: (row.userId ? colours.get(row.userId) : undefined) ?? 'family' as const,
       }
   })
-  // Each person in the colour they chose, as Calendar and Lists draw them, else the family's turn.
-  const colours = personColours(people.map((person) => ({
-    userId: person.key, colour: person.userId ? chosenColours.get(person.userId) ?? null : null,
-  })))
-  const members: FamilyMember[] = people.map((person) => ({ ...person, colour: colours.get(person.key)! }))
 
   return {
     members,

@@ -152,12 +152,12 @@ internal fun FamilyListItemSheet(
             }
         }
         NessieSection(footer = session.fam("lists.sheet.dayHelp")) {
-            NessieSwitchRow(session.fam("lists.sheet.day"), hasDay, { hasDay = it }, icon = NessieIconName.Calendar)
+            NessieSwitchRow(session.fam("lists.sheet.day"), hasDay, { hasDay = it })
             if (hasDay) {
                 NessiePageMargin {
                     LocalDateTimeRow(session.copy, session.fam("lists.sheet.day"), day, { day = it })
                 }
-                NessieSwitchRow(session.fam("lists.sheet.time"), hasTime, { hasTime = it }, icon = NessieIconName.Clock)
+                NessieSwitchRow(session.fam("lists.sheet.time"), hasTime, { hasTime = it })
                 if (hasTime) NessiePageMargin {
                     LocalDateTimeRow(
                         session.copy, session.fam("lists.sheet.time"), time, { time = it }, mode = NessieDateMode.Time)

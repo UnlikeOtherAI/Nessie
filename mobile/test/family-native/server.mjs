@@ -1,306 +1,304 @@
-// A loopback server for the native Nessie Family screens: the Carter family, with the answers the
-// real routes give (shapes read from a running Nessie on 2026-12-22). The token names who is asking:
-// `parent` (Sarah), `tom` (10 to 12) or `mia` (6 to 7). `GET /__state` returns what it holds;
-// `POST /__reset` starts again.
+// A loopback Nessie for the native Nessie Family app: sign-in as the real routes do it, and the
+// Carter family behind it, with the answers the real routes give (`households.mjs`).
+//
+// Signing in: `GET /api/auth/providers/uoa/authorize` returns this server's own sign-in page,
+// which hands the app a code the way the provider's page does; the app exchanges it, and from
+// then on renews with the credential the answer set. The walkthrough steers it with:
+//   POST /__reset                      start again
+//   GET  /__state                      what the server holds
+//   POST /__who?person=tom             who the sign-in page signs in next (parent, jo, tom, mia, alex)
+//   POST /__keep?person=tom            forget every stored sign-in but that person's (nobody's without one)
+//   POST /__set?tokenLife=125          how long access lasts, in seconds
+//   POST /__set?landsOutside=1         sign-in arrives in a team that is no family
+//   POST /__set?switchRefused=1        the provider wants the person there before a family opens
+import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import { createServer } from 'node:http'
+import { ALEX, blank, carters } from './households.mjs'
+import { account } from './routes-people.mjs'
+import './routes-chat.mjs'
+import './routes-plan.mjs'
+import './routes-things.mjs'
+import { Answer, Refusal, found, route } from './routing.mjs'
 
-const id = (number) => `a0000000-0000-4000-8000-${String(number).padStart(12, '0')}`
-const TEAM = id(1)
-const PROJECT = id(2)
-const people = {
-  parent: { id: id(11), displayName: 'Sarah Carter', roleIds: ['owner'], supervised: false, ageBand: null, colour: '#7c3aed' },
-  jo: { id: id(12), displayName: 'Jo Carter', roleIds: ['member'], supervised: false, ageBand: null, colour: '#0f766e' },
-  tom: { id: id(13), displayName: 'Tom Carter', roleIds: ['member'], supervised: true, ageBand: '10-12', colour: '#b45309' },
-  mia: { id: id(14), displayName: 'Mia Carter', roleIds: ['member'], supervised: true, ageBand: '6-7', colour: '#be185d' },
-}
-const BASIL = id(21)
-const ASSISTANT = id(22)
-const rooms = { family: id(31), jo: id(32), trip: id(33), basil: id(34), assistant: id(35) }
-const threads = { family: id(41), jo: id(42), trip: id(43), basil: id(44), assistant: id(45) }
-const lists = { shopping: id(51), toDo: id(52), trip: id(53) }
-const FAMILY_CALENDAR = id(61)
+const REDIRECT = 'nessie-family://auth/callback'
+const COOKIE = 'nessie_refresh'
+let world
 
-const DAY = 24 * 60 * 60 * 1000
-const now = () => new Date()
-const stamp = (date) => date.toISOString()
-/** A local time on a day counted from today (0 is today), so the next seven days always hold the same things. */
-function at(day, hour = 0, minute = 0) {
-  const date = now()
-  date.setDate(date.getDate() + day)
-  date.setHours(hour, minute, 0, 0)
-  return date
-}
-/** A moment so many minutes from now: what a young child's day calls "Now" and "Next". */
-const fromNow = (minutes) => new Date(Date.now() + minutes * 60 * 1000)
-const ago = (minutes) => stamp(fromNow(-minutes))
-
-let boards, tasks, events, calendars, sent, next
-
-function columns(board) {
-  return [
-    { id: `${board}-open`, name: 'To do', category: 'todo', position: 0 },
-    { id: `${board}-done`, name: 'Done', category: 'done', position: 1 },
-  ]
-}
-
-function board(boardId, name, position, isDefault, made) {
-  return { id: boardId, name, position, isDefault, columns: columns(boardId), createdAt: made, archivedAt: null }
-}
-
-function task(boardId, title, more = {}) {
-  next += 1
-  const done = more.done === true
-  return {
-    id: id(1000 + next), boardId, projectId: PROJECT, columnId: `${boardId}-${done ? 'done' : 'open'}`, position: null,
-    status: done ? 'done' : 'todo', title, detail: more.detail ?? null, dueDate: more.due ?? null,
-    assigneeUserId: more.who ?? null, archivedAt: null, createdAt: ago(600 - next), updatedAt: ago(300 - next),
-  }
-}
-
-function event(title, start, end, more = {}) {
-  next += 1
-  return {
-    id: id(2000 + next), title, start: stamp(start), end: stamp(end), allDay: more.allDay === true,
-    location: more.location ?? null, notes: more.notes ?? null, away: false,
-    everyone: !more.people, attendees: more.people ?? [],
-  }
-}
-
+/** The stored sign-ins outlive a reset, as they outlive a restart of the app: they open the new Carters. */
 function reset() {
-  next = 0
-  sent = []
-  boards = [
-    board(lists.toDo, 'To do', 0, true, '2026-11-02T09:00:00.000Z'),
-    board(lists.shopping, 'Shopping', 1, false, '2026-11-02T09:00:01.000Z'),
-    board(lists.trip, 'Skiing trip', 2, false, '2026-12-01T18:30:00.000Z'),
-  ]
-  tasks = [
-    task(lists.shopping, 'Milk'),
-    task(lists.shopping, 'Porridge oats'),
-    task(lists.shopping, 'Clementines', { detail: 'The small sweet ones, two nets.' }),
-    task(lists.shopping, 'Wrapping paper', { who: people.jo.id }),
-    task(lists.shopping, 'Bread', { done: true }),
-    task(lists.toDo, 'Book the dentist', { who: people.parent.id, due: stamp(at(1, 0)) }),
-    task(lists.toDo, 'Tidy your room', { who: people.tom.id, due: stamp(at(0, 17)) }),
-    task(lists.toDo, 'Feed the fish', { who: people.mia.id, due: stamp(at(0, 0)) }),
-    task(lists.toDo, 'Return library books', { due: stamp(at(-2, 0)) }),
-    task(lists.toDo, 'Post the cards', { done: true, who: people.jo.id }),
-    task(lists.trip, 'Wax the skis'),
-    task(lists.trip, 'Find the passports', { who: people.parent.id }),
-  ]
-  calendars = [{ id: FAMILY_CALENDAR, kind: 'team', name: 'Carter family', mine: false, canChange: true }]
-  events = [
-    // On now and next whenever the walk runs, so a young child's day always has both.
-    event('Piano lesson', fromNow(-20), fromNow(25), { people: [people.mia.id], location: 'Music school' }),
-    event('Tea together', fromNow(50), fromNow(110)),
-    // Two things at once for Tom.
-    event('Football', at(0, 16), at(0, 17, 30), { people: [people.tom.id], location: 'School field' }),
-    event('Tom’s dentist', at(0, 17), at(0, 17, 30), { people: [people.tom.id] }),
-    event('Swimming lesson', at(1, 10), at(1, 11), { people: [people.mia.id], location: 'Leisure centre' }),
-    event('Parents’ evening', at(1, 18), at(1, 19, 30), { people: [people.parent.id, people.jo.id] }),
-    event('Grandma visits', at(2), at(4), { allDay: true, notes: 'She arrives on the 11:40 train.' }),
-    event('Film night', at(3, 19), at(3, 21)),
-  ]
-}
-
-function channel(key, more) {
-  return {
-    id: rooms[key], label: key, type: 'dm', systemChannelType: null, dmUserId: null, isGroupDm: false,
-    visibility: 'private', scope: 'team', projectId: null, teamName: 'Carter family', defaultThreadId: threads[key],
-    unreadCount: 0, lastMessageAt: null, topic: null, archivedAt: null, viewerIsMember: true,
-    createdAt: '2026-11-02T09:00:00.000Z', ...more,
+  for (const stream of world?.streams ?? []) stream.response.end()
+  const home = carters()
+  const kept = [...world?.credentials ?? []].filter(([, { key }]) => home.people[key])
+  world = {
+    // Sarah has a second family, so Me has somewhere to switch to.
+    homes: [home, blank('Beach house', home.people.parent)], loose: { alex: ALEX },
+    outside: { org: randomUUID(), team: randomUUID() }, preferences: {}, sessions: new Map(),
+    credentials: new Map(kept.map(([value, { key }]) => [value, { key, home }])),
+    codes: new Map(), made: new Map(), streams: new Set(), who: 'parent', tokenLife: 3600, landsOutside: false,
+    switchRefused: false, signIns: 0, renewals: 0, signOuts: 0, events: 0,
+    emit(thread, name) {
+      this.events += 1
+      for (const stream of this.streams) {
+        if (stream.thread === thread || stream.thread === '*') stream.response.write(`event: ${name}\nid: ${this.events}\ndata: {}\n\n`)
+      }
+    },
   }
 }
 
-function channelsFor(person) {
-  const all = [
-    channel('family', {
-      label: 'general', type: 'standard', visibility: 'public', projectId: PROJECT, unreadCount: person === 'parent' ? 2 : 0,
-      lastMessageAt: ago(12),
-    }),
-    channel('trip', { label: 'trip', type: 'standard', topic: 'Skiing trip', lastMessageAt: ago(95) }),
-    channel('basil', { label: 'Basil', lastMessageAt: ago(240) }),
-    channel('assistant', { label: 'Nessie', systemChannelType: 'personal_assistant', lastMessageAt: ago(1500) }),
-  ]
-  if (person === 'parent') all.push(channel('jo', { label: 'Jo Carter', dmUserId: people.jo.id, unreadCount: 1, lastMessageAt: ago(40) }))
-  // A child is not in the grown-ups' planning room.
-  return people[person].supervised ? all.filter((row) => row.id !== rooms.trip) : all
+const encoded = (value) => Buffer.from(JSON.stringify(value)).toString('base64url')
+/** Access shaped like the real token: the app reads when it runs out from the token itself. */
+function access(key, home) {
+  const exp = Math.floor(Date.now() / 1000) + world.tokenLife
+  const token = [encoded({ alg: 'none', typ: 'JWT' }), encoded({ sub: key, exp, jti: randomUUID() }), 'example'].join('.')
+  world.sessions.set(token, { key, home, exp })
+  return token
 }
-
-function message(number, minutes, content, author) {
-  const agent = typeof author === 'string'
-  return {
-    id: id(3000 + number), role: agent ? 'assistant' : 'user', content, createdAt: ago(minutes), rootMessageId: null,
-    deletedAt: null, attachmentCount: 0, userId: agent ? null : author.id, agentId: agent ? author : null,
-    author: agent ? null : { id: author.id, displayName: author.displayName },
-  }
+function credential(key, home) {
+  const value = randomBytes(32).toString('base64url')
+  world.credentials.set(value, { key, home })
+  return value
 }
-
-function messages(thread) {
-  if (thread === threads.family) return [
-    message(1, 30, 'Who is collecting Mia from piano on Wednesday?', people.parent),
-    message(2, 12, 'I can, I finish at three.', people.jo),
-  ]
-  if (thread === threads.jo) return [message(3, 40, 'Did you find the **passports**?', people.jo)]
-  if (thread === threads.trip) return [message(4, 95, 'Skis are booked for the 27th.', people.parent)]
-  if (thread === threads.basil) return [message(5, 240, 'Lentil soup tonight: you have everything but the bread.', BASIL)]
-  return []
+/** A sign-in or a renewal's answer: access, who it is for, and the next renewal credential. */
+function grant(key, home) {
+  return new Answer({
+    data: { token: access(key, home), me: account(world, key, home) },
+    headers: { 'set-cookie': `${COOKIE}=${credential(key, home)}; Path=/api/auth; HttpOnly; SameSite=Lax; Max-Age=2592000` },
+  })
 }
-
-function week() {
-  const roster = Object.values(people)
-  return {
-    from: stamp(at(0)), to: stamp(at(7)),
-    roster: roster.map((row) => ({ userId: row.id, displayName: row.displayName, colour: row.colour })),
-    people: roster.map((row) => ({
-      userId: row.id, displayName: row.displayName, sharing: 'details', calendar: 'not_connected', events: [], connections: [],
-    })),
-    items: tasks.filter((row) => row.dueDate && !row.archivedAt).map((row) => ({
-      id: row.id, title: row.title, due: row.dueDate, assigneeUserId: row.assigneeUserId, done: row.status === 'done',
-    })),
-    calendars: calendars.map((row) => ({ ...row, events })),
+const familiesOf = (key) => world.homes.filter((home) => home.people[key])
+const held = (request) => /(?:^|;\s*)nessie_refresh=([A-Za-z0-9_-]+)/.exec(request.headers.cookie ?? '')?.[1]
+function session(request) {
+  const token = (request.headers.authorization ?? '').replace(/^Bearer /, '')
+  // The Android page probe asks as somebody by their name alone.
+  if (world.homes[0].people[token]) return { key: token, home: world.homes[0], exp: Infinity }
+  const known = world.sessions.get(token)
+  if (!known) throw new Refusal(401, 'UNAUTHORIZED')
+  if (known.exp * 1000 < Date.now()) throw new Refusal(401, 'TOKEN_EXPIRED')
+  return known
+}
+/** A browser keeps the credential in a cookie jar; an app has to say that it keeps its own. */
+function native(request) {
+  if (!['native-ios', 'native-android'].includes(request.headers['x-nessie-session-client'])) {
+    throw new Refusal(400, 'SESSION_CLIENT_REQUIRED')
   }
 }
 
-class Refusal extends Error {
-  constructor(status, code) {
-    super(code)
-    this.status = status
+/** The sign-in routes (`api/src/routes/auth-login.ts`, `auth-refresh.ts`). */
+function signIn(request, url, body) {
+  const path = url.pathname
+  const method = request.method
+  if (method === 'GET' && path === '/api/auth/providers') {
+    return [{ providerId: 'uoa', type: 'uoa', label: 'UnlikeOtherAI', enabled: true, autoRedirect: true, url: null, teamSignIn: true }]
   }
-}
-
-function found(row) {
-  if (!row) throw new Refusal(404, 'NOT_FOUND')
-  return row
-}
-
-function taskRoute(method, [taskId, action], body, asker) {
-  if (taskId === 'assignees') return Object.values(people).map(({ id: userId, displayName, colour }) => ({ id: userId, displayName, colour }))
-  if (taskId === 'archive-done') {
-    for (const row of tasks) if (row.boardId === body.boardId && row.status === 'done') row.archivedAt = stamp(now())
-    return { archived: true }
+  if (method === 'GET' && path === '/api/auth/providers/uoa/authorize') {
+    const query = url.searchParams
+    if (query.get('redirectUri') !== REDIRECT) throw new Refusal(400, 'REDIRECT_NOT_ALLOWED')
+    if (!/^[A-Za-z0-9_-]{43}$/.test(query.get('codeChallenge') ?? '') || !query.get('state')) throw new Refusal(400, 'VALIDATION_ERROR')
+    const page = new URL('/__sign-in', `http://${request.headers.host}`)
+    for (const name of ['codeChallenge', 'state', 'teamHint']) if (query.get(name)) page.searchParams.set(name, query.get(name))
+    return { authorizeUrl: page.href }
   }
-  if (!taskId) {
-    const made = task(body.boardId, body.title)
-    Object.assign(made, { createdAt: stamp(now()), updatedAt: stamp(now()), createdByUserId: asker.id })
-    tasks.push(made)
-    return made
-  }
-  const row = found(tasks.find((item) => item.id === taskId))
-  if (action === 'attachments') return { attachments: [] }
-  if (action === 'move') {
-    const done = body.columnId.endsWith('-done')
-    Object.assign(row, { columnId: body.columnId, status: done ? 'done' : 'todo' })
-  } else if (action === 'assign') {
-    row.assigneeUserId = body.assigneeUserId
-  } else if (method === 'PATCH') {
-    Object.assign(row, body)
-  }
-  if (method !== 'GET') row.updatedAt = stamp(now())
-  return row
-}
-
-function boardRoute(method, [boardId, action], body) {
-  if (!boardId && method === 'GET') return boards
-  if (!boardId) {
-    next += 1
-    const made = board(id(4000 + next), body.name, boards.length, false, stamp(now()))
-    boards.push(made)
-    return made
-  }
-  const row = found(boards.find((item) => item.id === boardId && !item.archivedAt))
-  if (action === 'tasks') return { tasks: tasks.filter((item) => item.boardId === boardId) }
-  if (action === 'remove') {
-    row.archivedAt = stamp(now())
-    return { removed: true }
-  }
-  if (method === 'PATCH') row.name = body.name
-  return row
-}
-
-function calendarRoute(method, parts, body) {
-  if (parts[0] === 'events') {
-    const index = events.findIndex((row) => row.id === parts[1])
-    if (index < 0) throw new Refusal(404, 'NOT_FOUND')
-    if (method === 'DELETE') return events.splice(index, 1)[0]
-    events[index] = { ...events[index], location: null, notes: null, ...body }
-    return events[index]
-  }
-  if (!parts[0]) {
-    calendars = [{ id: FAMILY_CALENDAR, kind: 'team', name: body.name, mine: false, canChange: true }]
-    return calendars[0]
-  }
-  const made = event(body.title, new Date(body.start), new Date(body.end), { allDay: body.allDay })
-  Object.assign(made, body)
-  events.push(made)
-  return made
-}
-
-function respond(method, path, body, person) {
-  if (path === '/__reset') reset()
-  if (path.startsWith('/__')) return { boards, tasks, events, sent }
-  const asker = found(people[person])
-  if (path === '/api/auth/me') return {
-    user: { id: asker.id, displayName: asker.displayName, roleIds: asker.roleIds },
-    context: { teamId: TEAM, organizationId: id(3), teamInterface: 'family', supervised: asker.supervised, ageBand: asker.ageBand },
-  }
-  const route = path.replace('/api/v1/', '').split('/')
-  const rest = route.slice(1).join('/')
-  if (route[0] === 'identity' && rest === 'users') return Object.entries(people).map(([key, row]) => ({
-    id: row.id, displayName: row.displayName,
-    channelIds: [rooms.family, ...(row.supervised ? [] : [rooms.trip]), ...(key === 'jo' ? [rooms.jo] : [])],
-  }))
-  if (route[0] === 'agents' && rest === 'recruits') return { recruits: [{ key: 'basil', hiredAgentId: BASIL }] }
-  if (route[0] === 'agents') return [
-    { id: BASIL, name: 'Basil', channelIds: [rooms.basil] },
-    { id: ASSISTANT, name: 'Nessie', channelIds: [rooms.assistant] },
-  ]
-  if (route[0] === 'messaging') {
-    if (rest === 'channels') return channelsFor(person)
-    if (rest === 'personal-assistant') return {
-      agent: { id: ASSISTANT }, channel: { id: rooms.assistant, defaultThreadId: threads.assistant }, thread: { id: threads.assistant },
+  if (method === 'POST' && path === '/api/auth/session') {
+    native(request)
+    // Another of the person's families, opened from the sign-in they have (`teamSession`, `auth-login-recovery.ts`).
+    if (body.teamSession) {
+      const asking = session(request)
+      const home = world.homes.find((row) => row.external.team === body.expectedTeam?.teamId)
+      if (!home?.people[asking.key]) throw new Refusal(403, 'TEAM_NOT_AVAILABLE')
+      if (world.switchRefused) throw new Refusal(403, 'INTERACTION_REQUIRED')
+      return grant(asking.key, home)
     }
-    if (route[1] === 'threads' && route[3] === 'messages' && method === 'GET') return messages(route[2])
-    if (route[1] === 'threads' && route[3] === 'messages') {
-      sent.push({ thread: route[2], ...body })
-      return { message: { id: id(5000 + sent.length) } }
+    const code = world.codes.get(body.code)
+    world.codes.delete(body.code)
+    const proof = createHash('sha256').update(String(body.codeVerifier ?? '')).digest('base64url')
+    if (!code || body.providerId !== 'uoa' || body.redirectUri !== REDIRECT || proof !== code.challenge) {
+      throw new Refusal(401, 'EXTERNAL_AUTH_FAILED')
     }
-    if (rest === 'channels/conversations') return { id: rooms.basil, defaultThreadId: threads.basil }
+    world.signIns += 1
+    if (body.locale) world.preferences[code.key] = { ...world.preferences[code.key], language: body.locale }
+    return grant(code.key, code.home)
   }
-  if (route[0] === 'tasks' && route[1] === 'projects' && route[2] === PROJECT && route[3] === 'boards') {
-    return boardRoute(method, route.slice(4), body)
+  if (method === 'POST' && path === '/api/auth/refresh') {
+    native(request)
+    const kept = held(request)
+    if (!kept) throw new Refusal(401, 'NO_REFRESH_TOKEN')
+    const known = world.credentials.get(kept)
+    // A credential works once.
+    world.credentials.delete(kept)
+    if (!known) throw new Refusal(401, 'REFRESH_INVALID')
+    world.renewals += 1
+    // A language chosen in the app travels with a renewal: the identity provider keeps it.
+    if (body.locale) world.preferences[known.key] = { ...world.preferences[known.key], language: body.locale }
+    return grant(known.key, known.home)
   }
-  if (route[0] === 'tasks') return taskRoute(method, route.slice(1), body, asker)
-  if (route[0] === 'comms' && rest === 'providers') return { providers: [{ provider: 'google', available: true }] }
-  if (route[0] === 'comms' && rest === 'calendar/team-week') return week()
-  if (route[0] === 'comms' && route[1] === 'calendars') return calendarRoute(method, route.slice(2), body)
-  throw new Refusal(404, 'NOT_FOUND')
+  if (method === 'POST' && path === '/api/auth/uoa/team') {
+    native(request)
+    const asking = session(request)
+    const kept = held(request)
+    if (!kept || !world.credentials.has(kept)) throw new Refusal(401, 'REFRESH_INVALID')
+    const home = world.homes.find((row) => row.external.org === body.organizationId && row.external.team === body.teamId)
+    if (!home?.people[asking.key]) throw new Refusal(403, 'TEAM_SWITCH_FORBIDDEN')
+    if (world.switchRefused) throw new Refusal(403, 'INTERACTION_REQUIRED')
+    world.credentials.delete(kept)
+    return grant(asking.key, home)
+  }
+  if (method === 'DELETE' && path === '/api/auth/session') {
+    world.sessions.delete((request.headers.authorization ?? '').replace(/^Bearer /, ''))
+    world.credentials.delete(held(request))
+    world.signOuts += 1
+    return { signedOut: true }
+  }
+  if (method === 'POST' && path === '/api/v1/identity/teams/organizations') {
+    const asking = session(request)
+    if (body.interface !== 'family' || !String(body.name ?? '').trim() || !body.idempotencyKey) throw new Refusal(400, 'VALIDATION_ERROR')
+    let home = world.made.get(body.idempotencyKey)
+    if (!home) {
+      const maker = asking.home?.people[asking.key] ?? world.loose[asking.key]
+      home = blank(String(body.name).trim(), maker)
+      world.made.set(body.idempotencyKey, home)
+      world.homes.push(home)
+    }
+    return new Answer({
+      status: 201,
+      data: {
+        externalOrgId: home.external.org, externalTeamId: home.external.team, organizationId: home.org, teamId: home.team,
+        name: home.name, interface: 'family',
+      },
+    })
+  }
+  return undefined
 }
 
-/** The reader's own row is marked, as the real routes mark it. */
-function marked(reply, asker) {
-  if (!reply?.roster) return reply
-  const self = (row) => ({ ...row, self: row.userId === asker })
-  return { ...reply, roster: reply.roster.map(self), people: reply.people.map(self) }
+/** The provider's page, as far as an app can tell: it knows who is there and hands back a code. */
+function signInPage(url) {
+  const query = url.searchParams
+  const key = world.who
+  const hinted = world.homes.find((home) => home.external.team === query.get('teamHint') && home.people[key])
+  const home = hinted ?? (world.landsOutside ? null : familiesOf(key)[0] ?? null)
+  if (url.pathname === '/__sign-in/go') {
+    const code = randomBytes(24).toString('base64url')
+    world.codes.set(code, { key, home, challenge: query.get('codeChallenge') })
+    // Asking for a family by name is what the provider wanted: the next switch is let through.
+    if (hinted) world.switchRefused = false
+    const back = new URL(REDIRECT)
+    back.searchParams.set('code', code)
+    back.searchParams.set('state', query.get('state') ?? '')
+    return new Answer({ status: 302, headers: { location: back.href }, body: '' })
+  }
+  const name = (familiesOf(key)[0]?.people[key] ?? world.loose[key]).displayName
+  const next = '/__sign-in/go' + url.search
+  const body = `<!doctype html><meta name="viewport" content="width=device-width"><meta http-equiv="refresh" content="2;url=${next.replaceAll('&', '&amp;')}">`
+    + `<body style="font: 17px -apple-system; margin: 48px 24px"><h1 style="font-size: 22px">Example sign-in</h1><p>Signing in as ${name}.</p>`
+  return new Answer({ body, type: 'text/html; charset=utf-8' })
+}
+
+/** What the walkthrough reads back: the Carters' things, and how the app has signed in. */
+function state() {
+  const home = world.homes[0]
+  const shelfOf = (spaceId) => Object.entries(home.spaces).find(([, id]) => id === spaceId)?.[0].split(':')[0] ?? ''
+  return {
+    tasks: home.tasks, events: home.events, boards: home.boards, sent: home.sent,
+    notes: home.pages.map((row) => ({ title: row.title, text: row.latestVersion.body, status: row.status, shelf: shelfOf(row.spaceId), kind: row.kind })),
+    logins: home.secrets.map((row) => ({ purpose: row.description, userName: row.userName, status: row.status })),
+    rules: [...Object.values(home.rules).flat(), ...home.rulesForAll].map((row) => row.text),
+    helpers: home.helpers.map((row) => ({ name: row.name, key: row.recruitKey, access: [...home.access[row.id]] })),
+    rooms: home.rooms.map((row) => ({ label: row.label, topic: row.topic, members: [...row.members], helpers: row.helpers.size })),
+    invitations: home.invitations.map((row) => ({ email: row.email, name: row.name, status: row.status, child: row.supervision !== null })),
+    people: Object.values(home.people).map((row) => ({ name: row.displayName, supervised: row.supervised, ageBand: row.ageBand })),
+    settings: Object.fromEntries(Object.values(home.people).map((row) => [row.key, JSON.stringify(home.settings[row.id] ?? {})])),
+    languages: Object.fromEntries(Object.entries(world.preferences).map(([key, kept]) => [key, kept.language ?? ''])),
+    families: world.homes.map((row) => row.name), keepers: home.safeProject.members.size, devices: home.devices.length,
+    signIns: world.signIns, renewals: world.renewals, signOuts: world.signOuts, sessions: world.sessions.size,
+    credentials: world.credentials.size,
+  }
+}
+
+function hook(request, url) {
+  const query = url.searchParams
+  if (url.pathname.startsWith('/__sign-in')) return signInPage(url)
+  if (url.pathname === '/__reset') reset()
+  if (url.pathname === '/__who') world.who = found(query.get('person'))
+  if (url.pathname === '/__set') {
+    if (query.has('tokenLife')) world.tokenLife = Number(query.get('tokenLife'))
+    if (query.has('landsOutside')) world.landsOutside = query.get('landsOutside') === '1'
+    if (query.has('switchRefused')) world.switchRefused = query.get('switchRefused') === '1'
+  }
+  if (url.pathname === '/__keep') {
+    for (const [value, { key }] of world.credentials) if (key !== query.get('person')) world.credentials.delete(value)
+    world.sessions.clear()
+  }
+  return state()
+}
+
+/** The one file of a multipart upload (`ChatAPI.upload`). */
+function upload(request, raw) {
+  const boundary = /boundary=(.+)$/.exec(request.headers['content-type'] ?? '')?.[1]
+  if (!boundary) return null
+  const marker = Buffer.from('--' + boundary)
+  for (let start = raw.indexOf(marker); start >= 0;) {
+    const end = raw.indexOf(marker, start + marker.length)
+    if (end < 0) break
+    const part = raw.subarray(start + marker.length + 2, end - 2)
+    const split = part.indexOf('\r\n\r\n')
+    const head = part.subarray(0, split).toString('utf8')
+    const name = /filename="([^"]*)"/.exec(head)?.[1]
+    if (name !== undefined) {
+      return { name, mime: /Content-Type: (.+)/i.exec(head)?.[1].trim() ?? 'application/octet-stream', bytes: part.subarray(split + 4) }
+    }
+    start = end
+  }
+  return null
+}
+
+function respond(request, url, raw) {
+  if (url.pathname.startsWith('/__')) return hook(request, url)
+  const multipart = (request.headers['content-type'] ?? '').startsWith('multipart/form-data')
+  const body = multipart || raw.length === 0 ? null : JSON.parse(raw.toString('utf8'))
+  const signed = signIn(request, url, body ?? {})
+  if (signed !== undefined) return signed
+  const asking = session(request)
+  if (!asking.home) throw new Refusal(403, 'TEAM_REQUIRED')
+  const match = found(route(request.method, url.pathname))
+  return match.handler({
+    world, home: asking.home, key: asking.key, asker: found(asking.home.people[asking.key], 'USER_NOT_FOUND'), params: match.params,
+    query: url.searchParams, body: body ?? {}, headers: request.headers, file: multipart ? upload(request, raw) : null,
+  })
 }
 
 reset()
 const server = createServer(async (request, response) => {
-  let text = ''
-  for await (const part of request) text += part
-  const path = request.url.split('?')[0]
-  const person = (request.headers.authorization ?? '').replace('Bearer ', '')
-  let status = 200
-  let reply
+  const parts = []
+  for await (const part of request) parts.push(part)
+  const url = new URL(request.url, `http://${request.headers.host}`)
+  let answer
   try {
-    const data = marked(respond(request.method, path, text ? JSON.parse(text) : null, person), people[person]?.id)
-    reply = { data, meta: { hasMore: false, nextCursor: null } }
+    const result = respond(request, url, Buffer.concat(parts))
+    answer = result instanceof Answer ? result : new Answer({ data: result })
   } catch (error) {
-    status = error.status ?? 500
-    reply = { error: { code: error.message, message: error.message } }
+    if (!(error instanceof Refusal)) console.log('FAILED', request.method, url.pathname, error.stack)
+    answer = new Answer({ status: error.status ?? 500, error: { code: error.message, message: error.message } })
   }
-  if (!path.startsWith('/__')) console.log(request.method, path, person, status)
-  response.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(reply))
+  if (!url.pathname.startsWith('/__') || url.pathname.startsWith('/__sign-in')) console.log(request.method, url.pathname + url.search.slice(0, 60), answer.status)
+  if (answer.stream) {
+    response.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store' })
+    response.write(': open\n\n')
+    const stream = { thread: answer.stream, response }
+    world.streams.add(stream)
+    request.on('close', () => world.streams.delete(stream))
+    return
+  }
+  if (answer.body !== undefined) {
+    response.writeHead(answer.status, { 'content-type': answer.type ?? 'text/plain', 'cache-control': 'no-store', ...answer.headers })
+    response.end(answer.body)
+    return
+  }
+  if (answer.status === 204) {
+    response.writeHead(204).end()
+    return
+  }
+  const reply = answer.error ? { error: answer.error } : { data: answer.data, meta: answer.meta ?? { hasMore: false, nextCursor: null, prevCursor: null } }
+  response.writeHead(answer.status, { 'content-type': 'application/json', 'cache-control': 'no-store', ...answer.headers })
+  response.end(JSON.stringify(reply))
 })
 // Port 0 lets the system choose a free one; the line below tells run.sh which.
 server.listen(Number(process.env.FAMILY_PORT ?? 6533), '127.0.0.1', () => console.log(`ready ${server.address().port}`))

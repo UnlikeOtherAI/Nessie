@@ -1,3 +1,4 @@
+import { FamRow, FamRowIcon } from '@nessie/family-ui'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -12,7 +13,7 @@ import { useFamilyMembers } from './useFamilyMembers'
 import './family-parents.css'
 
 /**
- * Parents (`mockups/c-grownups.html`, `d-phones.html`): a card per child —
+ * Parents: a row per child —
  * their picture in their colour, name, age, their newest chat with a helper,
  * and a mark when something needs a parent — then the way to People and to
  * the plan. Only parents (the team's admins) reach it; every read behind it
@@ -37,31 +38,22 @@ export const FamilyParentsPage = () => {
                   body={t('children.empty')}
                 />
               ) : (
-                <div className="fpar-children">
+                <div className="fam-list">
                   {family.children.map((child) => <ChildCard child={child} key={child.key} />)}
                 </div>
               )}
             </FamilyCard>
-            <div className="fpar-links">
-              <button className="fpar-link" data-testid="fpar-open-people" onClick={() => void openRoute(FAMILY_PARENTS_PEOPLE)}
-                type="button">
-                <span className="fpar-link-text">
-                  <b>{t('links.people')}</b>
-                  <small>{t('links.peopleHint', {
-                    adults: t('links.adults', { count: adults }),
-                    children: t('links.children', { count: family.children.length }),
-                  })}</small>
-                </span>
-                <Icon name="chevronRight" />
-              </button>
-              <button className="fpar-link" data-testid="fpar-open-plan" onClick={() => void openRoute(FAMILY_PARENTS_PLAN)}
-                type="button">
-                <span className="fpar-link-text">
-                  <b>{t('links.plan')}</b>
-                  <small>{t('links.planHint')}</small>
-                </span>
-                <Icon name="chevronRight" />
-              </button>
+            <div className="fam-list">
+              <FamRow data-testid="fpar-open-people" end={<Icon name="chevronRight" />}
+                line={t('links.peopleHint', {
+                  adults: t('links.adults', { count: adults }),
+                  children: t('links.children', { count: family.children.length }),
+                })}
+                onOpen={() => void openRoute(FAMILY_PARENTS_PEOPLE)}
+                picture={<FamRowIcon><Icon name="users" /></FamRowIcon>} title={t('links.people')} />
+              <FamRow data-testid="fpar-open-plan" end={<Icon name="chevronRight" />} line={t('links.planHint')}
+                onOpen={() => void openRoute(FAMILY_PARENTS_PLAN)}
+                picture={<FamRowIcon><Icon name="contacts" /></FamRowIcon>} title={t('links.plan')} />
             </div>
             <p className="fpar-note">{t('children.told')}</p>
           </div>

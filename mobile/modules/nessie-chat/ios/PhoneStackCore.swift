@@ -90,7 +90,7 @@ extension PhoneStackHost {
     core.tab = message.tab ?? ""
     core.entries = entries
     route = Route(key: top.key, generation: generation, parent: entries.dropLast().last?.address)
-    if navigation.isNavigationBarHidden { navigation.setNavigationBarHidden(false, animated: false) }
+    if !family { dressBar(over: nil, animated: false) }
     pad?.routed()
     pad?.homeController?.store.selectedPath = top.address
     setPhoneClientsSplit(message.clientsSplit == true && pad == nil)
@@ -169,14 +169,18 @@ extension PhoneStackHost {
     }
     let tapped = core.tapped as? ChatScreenController
     let adopted = tapped.flatMap { ChatPath.retainedKey($0.path) == ChatPath.retainedKey(entry.address) ? $0 : nil }
+    let isFamilyRoot = family && core.entries.first?.key == entry.key && FamilyRoute(path: entry.address) != nil
     if let chat = core.shelf[entry.key] as? ChatScreenController ?? adopted {
       chat.bind(api, ledgerKey: entry.key)
+      chat.isFamilyRoot = isFamilyRoot
       return core.keep(chat, for: entry.key)
     }
-    return core.keep(ChatScreenController(
+    let chat = ChatScreenController(
       api: api, path: entry.address, ledgerKey: entry.key,
       titleHint: (screens.last as? MenuScreenController)?.pressedTitle ?? pad?.pressedTitle, palette: palette
-    ) { [weak self] screen, id, value in self?.conversation(screen, id, value) }, for: entry.key)
+    ) { [weak self] screen, id, value in self?.conversation(screen, id, value) }
+    chat.isFamilyRoot = isFamilyRoot
+    return core.keep(chat, for: entry.key)
   }
 
   private func coreInbox(
@@ -216,7 +220,6 @@ extension PhoneStackHost {
     } else {
       core.list = nil
     }
-    core.list?.selection.current = message.current
     pad.setList(section: message.section, page: core.list)
   }
 

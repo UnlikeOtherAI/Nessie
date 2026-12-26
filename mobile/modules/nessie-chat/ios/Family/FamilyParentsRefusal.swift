@@ -5,11 +5,11 @@ import Foundation
 func familyRefusalText(_ error: Error, _ fallback: String) -> String {
   guard let failure = error as? ChatFailure, let status = failure.status else { return fallback }
   switch status {
-  case 401: return familyHouseText("forms.signInAgain")
-  case 403: return familyHouseText("forms.forbidden")
+  case 401: return familyText("forms.signInAgain")
+  case 403: return familyText("forms.forbidden")
   case 503 where failure.code == "UOA_AUTHORIZATION_UNAVAILABLE":
-    return familyHouseText("forms.accessUnavailable")
-  case 502, 503, 504: return familyHouseText("forms.serviceUnavailable")
+    return familyText("forms.accessUnavailable")
+  case 502, 503, 504: return familyText("forms.serviceUnavailable")
   default: return fallback
   }
 }

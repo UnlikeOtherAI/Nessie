@@ -1,3 +1,4 @@
+import NessieFamilyUI
 import NessieUI
 import PhotosUI
 import SwiftUI
@@ -12,7 +13,6 @@ struct FamilyListPage: View {
 
   @StateObject private var model = FamilyListModel()
   @State private var draft = ""
-  @State private var showTicked = false
   @State private var openItem: FamilyListItem?
   @State private var renaming = false
   @State private var newName = ""
@@ -23,10 +23,7 @@ struct FamilyListPage: View {
   @State private var listError: String?
   @State private var picking = false
   @State private var photo: PhotosPickerItem?
-  @State private var shooting = false
   @State private var photoState = FamilyPhotoToList.State.idle
-  /// Said instead of the usual line when the camera, not the sending, was the problem.
-  @State private var cameraProblem: String?
 
   private var loaded: FamilyListModel.Loaded? {
     if case .loaded(let value) = model.phase { return value }
@@ -34,19 +31,20 @@ struct FamilyListPage: View {
   }
 
   var body: some View {
-    NessieScreen(surface: .grouped, onRefresh: { await model.load(api, boardID: boardID) }, content: {
-      NessieLoadState(
-        model.phase, skeleton: .list, retry: { Task { await model.load(api, boardID: boardID) } },
-        content: { content($0) })
-    })
-    .navigationTitle(loaded?.list.name ?? familyText("lists.title"))
-    .toolbar {
-      if let loaded, loaded.viewer.parent {
-        NessieBarItems {
+    FamilyScreen(
+      loaded?.list.name ?? familyText("lists.title"), spacing: FamSpace.pad,
+      onRefresh: { await model.load(api, boardID: boardID) },
+      actions: {
+        if let loaded, loaded.viewer.parent {
           NessieMoreButton(items: manageItems(loaded)).accessibilityLabel(familyText("lists.manage.label"))
         }
-      }
-    }
+      },
+      content: {
+        FamilyLoad(phase: model.phase, rows: 6, retry: { Task { await model.load(api, boardID: boardID) } }, content: {
+          content($0)
+        })
+        .nessiePageMargin()
+      })
     .sheet(item: $openItem) { item in
       FamilyListItemSheet(api: api, item: item.task, people: loaded?.people ?? []) { changed in
         openItem = nil
@@ -77,20 +75,7 @@ struct FamilyListPage: View {
     .onChange(of: photo) { _, selected in
       guard let selected, let list = loaded?.list else { return }
       photo = nil
-      Task {
-        do {
-          guard let file = try await FamilyPhotoFile(selected) else { throw URLError(.cannotDecodeContentData) }
-          await sendPhoto(file, list: list)
-        } catch {
-          guard api.isActive else { return }
-          photoState = .failed
-        }
-      }
-    }
-    .photoCamera(isPresented: $shooting) { outcome in
-      if outcome == .refused { cameraProblem = familyText("native.camera.denied") }
-      guard let data = outcome.data, let list = loaded?.list else { return }
-      Task { await sendPhoto(.taken(data), list: list) }
+      Task { await sendPhoto(selected, list: list) }
     }
     .modifier(ClientsInboxLive(
       api: api, key: "family-list:\(boardID)", interval: 60,
@@ -99,44 +84,30 @@ struct FamilyListPage: View {
     .task { await model.load(api, boardID: boardID) }
   }
 
+  private var refusals: [String] {
+    [photoState == .failed ? familyText("lists.photo.failed") : nil, model.refusal, listError].compactMap { $0 }
+  }
+
   @ViewBuilder private func content(_ loaded: FamilyListModel.Loaded) -> some View {
     let kind = loaded.list.kind
     let open = model.open
     let ticked = model.ticked
-    Text(open.isEmpty ? familyText("lists.count.none") : familyCount("lists.count.left", open.count))
-      .nessieText(.label, .inkMuted)
-      .nessiePageMargin()
     FamilyAddItemField(
-      api: api, text: $draft, placeholder: familyText(placeholderKey(kind)), busy: model.adding,
-      photo: kind == .shopping
-        ? FamilyAddItemField.Photo(
-          sending: photoState == .sending, pick: { picking = true }, shoot: { shooting = true })
-        : nil
+      text: $draft, placeholder: familyText(placeholderKey(kind)), busy: model.adding,
+      photo: kind == .shopping ? FamilyAddItemField.Photo(sending: photoState == .sending) { picking = true } : nil
     ) { add() }
-    if let cameraProblem {
-      FamilyRefusalLine(text: cameraProblem)
-    } else if photoState == .failed {
-      FamilyRefusalLine(text: familyText("lists.photo.failed"))
-    }
-    if let refusal = model.refusal { FamilyRefusalLine(text: refusal) }
-    if let listError { FamilyRefusalLine(text: listError) }
-    NessieSection {
-      if open.isEmpty {
-        NessieEmptyState(familyText(ticked.isEmpty ? emptyKey(kind) : "lists.empty.allTicked"), icon: .checkCircle)
-      } else {
-        ForEach(open) { row($0, people: loaded.people) }
-      }
+    ForEach(refusals, id: \.self) { FamilyRefusal($0) }
+    if open.isEmpty {
+      FamEmpty(familyText(ticked.isEmpty ? emptyKey(kind) : "lists.empty.allTicked"), icon: .checkCircle)
+    } else {
+      FamRows { ForEach(open) { row($0, people: loaded.people) } }
     }
     if !ticked.isEmpty {
-      NessieSectionHeader(
+      FamSection(
         familyText(kind == .shopping ? "lists.ticked.got" : "lists.ticked.done", ["n": String(ticked.count)]),
-        isExpanded: $showTicked
-      ) {
-        NessieLink(familyText("lists.ticked.clear")) { confirmClear = true }
-      }
-      if showTicked {
-        NessieSection { ForEach(ticked) { row($0, people: loaded.people) } }
-      }
+        trailing: { FamLink(familyText("lists.ticked.clear")) { confirmClear = true } },
+        content: { FamRows { ForEach(ticked) { row($0, people: loaded.people) } } })
+      .padding(.top, FamSpace.inner)
     }
   }
 
@@ -217,17 +188,15 @@ struct FamilyListPage: View {
 
   @MainActor private func clear() async {
     listError = nil
-    if await model.clearTicked(api) {
-      showTicked = false
-    } else {
-      listError = familyText("lists.clear.failed")
-    }
+    if !(await model.clearTicked(api)) { listError = familyText("lists.clear.failed") }
   }
 
-  @MainActor private func sendPhoto(_ file: FamilyPhotoFile, list: FamilyList) async {
-    cameraProblem = nil
+  @MainActor private func sendPhoto(_ selected: PhotosPickerItem, list: FamilyList) async {
     photoState = .sending
-    let channel = await FamilyPhotoToList.send(file, list: list, api: api)
+    var channel: String?
+    if let file = try? await FamilyPhotoFile(selected) {
+      channel = await FamilyPhotoToList.send(file, list: list, api: api)
+    }
     guard api.isActive else { return }
     photoState = channel == nil ? .failed : .idle
     if let channel { navigate(FamilyRoute.conversation(channel)) }
@@ -239,61 +208,27 @@ struct FamilyListPage: View {
 struct FamilyAddItemField: View {
   struct Photo {
     let sending: Bool
-    /// The photo library.
     let pick: () -> Void
-    /// The camera, when the device has one.
-    let shoot: (() -> Void)?
   }
 
-  @Binding private var text: String
-  private let placeholder: String
-  private let busy: Bool
-  private let photo: Photo?
-  private let add: () -> Void
-  @State private var dictation: ChatDictation
-  @Environment(\.scenePhase) private var scenePhase
-
-  init(api: ChatAPI, text: Binding<String>, placeholder: String, busy: Bool, photo: Photo?, add: @escaping () -> Void) {
-    _text = text
-    self.placeholder = placeholder
-    self.busy = busy
-    self.photo = photo
-    self.add = add
-    _dictation = State(initialValue: ChatDictation(api: api))
-  }
+  @Binding var text: String
+  let placeholder: String
+  let busy: Bool
+  let photo: Photo?
+  let add: () -> Void
 
   var body: some View {
-    NessieRowLayout {
-      NessieIcon(.plus, role: .inkSubtle)
-    } content: {
-      NessieTextField(placeholder, text: $text)
-        .submitLabel(.done)
-        .onSubmit(add)
-        .accessibilityLabel(familyText("lists.add.label"))
-    } trailing: {
-      HStack(spacing: NessieSpace.s4) {
-        ChatDictationButton(dictation: dictation) { words in text = String(chatDictatedText(text, words).prefix(500)) }
-        NessieIconButton(.arrowUp, label: familyText("lists.add.label"), variant: .filled, size: .compact, action: add)
-          .disabled(busy || text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-      }
-    }
-    .chatDictationLifetime(dictation, phase: scenePhase)
-    ChatDictationNotice(dictation: dictation)
-    if let photo {
-      // The library, and the camera when the device has one: the two ways the web's one file control offers.
-      NessieButtonRow {
-        NessieButton(
-          familyText(photo.sending ? "lists.photo.sending" : "lists.photo.button"), icon: .image,
-          variant: .plain, size: .compact, isLoading: photo.sending, action: photo.pick
-        )
-        if let shoot = photo.shoot, PhotoCamera.available {
-          NessieButton(
-            familyText("native.camera.take"), icon: .camera, variant: .plain, size: .compact, action: shoot
-          )
+    FamField(placeholder, text: $text, label: familyText("lists.add.label"), icon: .plus, onSubmit: add) {
+      if let photo {
+        if photo.sending {
+          ProgressView().frame(minWidth: 44, minHeight: 44).accessibilityLabel(familyText("lists.photo.sending"))
+        } else {
+          FamRoundButton(.camera, label: familyText("lists.photo.button"), action: photo.pick)
         }
       }
-      .disabled(photo.sending)
-      .nessiePageMargin()
+      if !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+        FamRoundButton(.arrowUp, label: familyText("lists.add.label"), tone: .action, action: add).disabled(busy)
+      }
     }
   }
 }
@@ -308,39 +243,13 @@ struct FamilyListItemRow: View {
   var body: some View {
     let title = item.title.isEmpty ? familyText("lists.untitled") : item.title
     let day = FamilyLists.dayLine(item.task, now: Date())
-    // A ticked item keeps its day, quietly said, as on the web; only an open one says it is late.
-    let dayRole: NessieColorRole = !item.ticked && day?.overdue == true ? .dangerText : .inkMuted
-    let hasPhoto = item.task["attachmentCount"].count >= 1
-    NessieRowLayout {
-      Button(action: onToggle) { NessieSelectionMark(.multiple, isOn: item.ticked) }
-        .buttonStyle(.plain)
-        .frame(minWidth: NessieSize.touchTarget, minHeight: NessieSize.touchTarget)
-        .accessibilityLabel(familyText(item.ticked ? "lists.item.untick" : "lists.item.tick", ["title": title]))
-    } content: {
-      Button(action: onOpen) {
-        VStack(alignment: .leading, spacing: NessieSpace.s2) {
-          Text(title).nessieText(.body, item.ticked ? .inkSubtle : .ink).strikethrough(item.ticked)
-          if day != nil || hasPhoto {
-            HStack(spacing: NessieSpace.s8) {
-              if let day { Text(day.text).nessieText(.footnote, dayRole) }
-              if hasPhoto {
-                NessieIcon(.image, size: .sm, role: .inkMuted, label: familyText("lists.item.hasPhoto"))
-              }
-            }
-          }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .contentShape(Rectangle())
-      }
-      .buttonStyle(.plain)
-      .accessibilityLabel(familyText("lists.item.open", ["title": title]))
-    } trailing: {
+    FamTickRow(
+      title, note: day?.text, isLate: day?.overdue ?? false, isDone: item.ticked,
+      tickLabel: familyText(item.ticked ? "lists.item.untick" : "lists.item.tick", ["title": title]),
+      openLabel: familyText("lists.item.open", ["title": title]), onToggle: onToggle, onOpen: onOpen
+    ) {
       if let person {
-        HStack(spacing: NessieSpace.s4) {
-          FamilyColourDots(colours: [person.colour])
-          NessieAvatar(name: person.name, size: .sm)
-            .accessibilityLabel(familyText("lists.item.for", ["name": person.name]))
-        }
+        FamDisc(person.disc).accessibilityLabel(familyText("lists.item.for", ["name": person.name]))
       }
     }
   }

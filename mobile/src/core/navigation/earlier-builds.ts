@@ -9,7 +9,7 @@ import { nessieSites, removeEarlierPage } from './earlier-page'
 const UNREAD = ['nessie.native.theme.v1', 'nessie.native.tabs.v1']
 const OLD_ADMIN_HOST_PREFIX = 'nessie.admin-host:'
 
-/** A web engine needs the main thread for a moment to say what it keeps, so the first screens go before it. */
+/** Clearing the page away is work for the disk, so the first screens go before it. */
 const AFTER_START_MS = 10_000
 
 const forgetLegacyAdminHost = async (): Promise<void> => {

@@ -60,7 +60,14 @@ export const familyPeopleOf = (
 export const entryPeople = (entry: WeekEntry): readonly string[] =>
   entry.userId ? [entry.userId] : entry.people ?? []
 
-const eventEntries = (person: TeamCalendarPerson): WeekEntry[] => person.events.map((event) => {
+/**
+ * What a person shares of their own time. The server also puts each entry of a
+ * calendar kept in Nessie on the row of everybody it names; one whose calendar
+ * is in the same answer (`kept`) is drawn from there, once and whole.
+ */
+const eventEntries = (
+  person: TeamCalendarPerson, kept: ReadonlySet<string>,
+): WeekEntry[] => person.events.filter((event) => !kept.has(event.eventId ?? event.id)).map((event) => {
   const start = event.allDay ? localDate(event.start) : new Date(event.start)
   const end = event.allDay ? localDate(event.end) : new Date(event.end)
   return {
@@ -179,8 +186,9 @@ export const layoutWeek = (week: TeamCalendarWeek | undefined, days: readonly Da
   const members = [...(week?.roster ?? []), ...(week?.people ?? [])]
   const memberIds = new Set(members.map((person) => person.userId))
   const selfId = members.find((person) => person.self)?.userId ?? null
+  const kept = new Set((week?.calendars ?? []).flatMap((calendar) => calendar.events.map((event) => event.id)))
   const entries = [
-    ...(week?.people ?? []).flatMap(eventEntries),
+    ...(week?.people ?? []).flatMap((person) => eventEntries(person, kept)),
     ...(week?.calendars ?? []).flatMap((calendar) => calendarEntries(calendar, selfId, memberIds)),
     ...(week?.items ?? []).map((item) => itemEntry(item, memberIds)),
   ]
@@ -203,9 +211,6 @@ export const dayFor = (day: WeekDay, userId: string | null): WeekDay => {
   return { ...day, clashes: entries.filter((entry) => entry.clash).length, entries }
 }
 
-/** The most dots a day of the strip draws before it says "+". */
-export const STRIP_DOTS = 4
-
 /** Who has something on a day, for its dots: each person once, `family` for the whole family's. */
 export const dayPeople = (day: WeekDay): string[] => {
   const seen = new Set<string>()
@@ -216,22 +221,11 @@ export const dayPeople = (day: WeekDay): string[] => {
   return [...seen]
 }
 
-export type DayGroup = { kind: 'day'; day: WeekDay } | { kind: 'quiet'; days: WeekDay[] }
-
-/**
- * The days as the list draws them: a day with something stands alone, and so
- * does one that is always open (today and tomorrow, so an empty one still says
- * so). A run of later days with nothing on is one quiet line.
- */
-export const groupDays = (days: readonly WeekDay[], alwaysOpen: ReadonlySet<string>): DayGroup[] => {
-  const groups: DayGroup[] = []
-  for (const day of days) {
-    const last = groups.at(-1)
-    if (day.entries.length > 0 || alwaysOpen.has(day.key)) groups.push({ day, kind: 'day' })
-    else if (last?.kind === 'quiet') last.days.push(day)
-    else groups.push({ days: [day], kind: 'quiet' })
-  }
-  return groups
+/** Where a timed entry stands in a day, in minutes from its midnight; a day it only passes through is filled. */
+export const minutesOf = (entry: Pick<WeekEntry, 'end' | 'start'>, day: Date): { start: number; end: number } => {
+  const next = addDays(day, 1)
+  const clock = (date: Date): number => date.getHours() * 60 + date.getMinutes()
+  return { end: entry.end >= next ? 24 * 60 : clock(entry.end), start: entry.start < day ? 0 : clock(entry.start) }
 }
 
 /**

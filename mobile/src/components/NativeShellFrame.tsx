@@ -16,6 +16,7 @@ import type { TabDef } from '../lib/tabs'
 import { useNativeFocusChrome } from '../lib/use-native-focus-chrome'
 import type { NativeShellDisplay } from '../lib/use-native-shell-display'
 import { AndroidDock } from './AndroidDock'
+import { FamilyShellChrome, type FamilyShell } from './FamilyShellChrome'
 import { DUO_TAB_RAIL_GAP, DUO_TAB_RAIL_WIDTH, DuoNativeTabRail } from './DuoNativeTabRail'
 import { IphoneNativeTabBar } from './IphoneNativeTabBar'
 import { NativeCreationMenu } from './NativeCreationMenu'
@@ -63,6 +64,8 @@ type Props = {
   display: NativeShellDisplay
   nativeCopy: NativeCopy
   presentation: NativeShellPresentation
+  /** Nessie Family's sections, which stand in place of the tabs and beside the screens on a tablet. */
+  family: FamilyShell | null
   /** Grows when UIKit may have put its own status bar ink back. */
   statusInkRevision: number
 }
@@ -71,12 +74,12 @@ type Props = {
 export const NativeShellFrame = ({
   starting, cachedHomeExpected, renderLaunchList, launchListPainted, front, stackTop, renderScreens, renderSheets,
   currentPath, atTabRoot, fullScreen, tabs, index, onIndexChange, onMore, creationAvailable, creationCovered,
-  dismissCreationMenuVersion, onCreate, display, nativeCopy, presentation, statusInkRevision,
+  dismissCreationMenuVersion, onCreate, display, family, nativeCopy, presentation, statusInkRevision,
 }: Props): React.JSX.Element => {
   const { androidKeyboardOpen, duoLayout, insets, keyboardOverlap, tablet } = display
   const inFront = front !== null
   const launchList = renderLaunchList !== null
-  const tabsOnSide = duoLayout !== null
+  const tabsOnSide = duoLayout !== null && family === null
   // The stack has a bar from its first screen on, or at once when it opens on the list of the last run.
   const stackShowing = stackTop.bar && !inFront
   const cachedHome = cachedHomeExpected && !inFront && currentPath === null
@@ -88,7 +91,8 @@ export const NativeShellFrame = ({
   const onHome = (stackTop.kind === 'home' && stackShowing) || cachedHome
   const showTabs = launchList || onHome || (!inFront && currentPath !== null && !fullScreen)
   const showSideTabs = showTabs && tabsOnSide
-  const contentLeft = duoLayout ? Math.max(duoLayout.left, insets.left, DUO_TAB_RAIL_GAP) : 0
+  const contentLeft = family && !inFront ? family.width
+    : duoLayout ? Math.max(duoLayout.left, insets.left, DUO_TAB_RAIL_GAP) : 0
   const contentRight = duoLayout ? Math.max(
     duoLayout.right, insets.right, showSideTabs ? DUO_TAB_RAIL_WIDTH + 2 * DUO_TAB_RAIL_GAP : 0,
   ) : 0
@@ -142,7 +146,9 @@ export const NativeShellFrame = ({
       {inFront ? <View style={screens}>{front}</View> : null}
 
       {/* A later sibling, so that Android draws it over the screens. */}
-      {showTabs && IS_ANDROID && !tabsOnSide && !androidKeyboardOpen ? (
+      {family && showTabs && (family.width > 0 || !androidKeyboardOpen) ? <FamilyShellChrome {...family} /> : null}
+
+      {showTabs && !family && IS_ANDROID && !tabsOnSide && !androidKeyboardOpen ? (
         <AndroidDock navigationState={navigationState} bottom={insets.bottom}
           palette={{ rail: chromeSurface, railInk: inactive, accent, onAccent: nativeReadableForeground(
             accent, phoneOnAccent,
@@ -151,7 +157,7 @@ export const NativeShellFrame = ({
           onIndexChange={onIndexChange} onMore={onMore} />
       ) : null}
 
-      {showTabs && IS_IOS && !IS_IPAD && !tabsOnSide ? (
+      {showTabs && !family && IS_IOS && !IS_IPAD && !tabsOnSide ? (
         <IphoneNativeTabBar tabs={tabs} bottomInset={insets.bottom} navigationState={navigationState}
           onIndexChange={onIndexChange} onMore={onMore}
           {...resolveIphoneTabBarTintColors({ dockOverList: overList, ...theme })} />

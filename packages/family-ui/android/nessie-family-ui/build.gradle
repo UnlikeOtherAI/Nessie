@@ -1,0 +1,42 @@
+// NessieFamilyUI for Jetpack Compose: package `works.nessie.family.ui`, the family app's own look on
+// top of NessieUI. It builds the way `nessie-ui` does (see that module's build.gradle): inside a host
+// app that includes it by path, or in this folder's own Gradle project.
+buildscript {
+    def kotlinVersion = rootProject.ext.has('kotlinVersion') ? rootProject.ext.kotlinVersion : '2.1.20'
+    repositories { google(); mavenCentral() }
+    dependencies {
+        classpath "org.jetbrains.kotlin:compose-compiler-gradle-plugin:${kotlinVersion}"
+    }
+}
+
+apply plugin: 'com.android.library'
+apply plugin: 'org.jetbrains.kotlin.android'
+apply plugin: 'org.jetbrains.kotlin.plugin.compose'
+
+def hostValue = { String name, Object fallback -> rootProject.ext.has(name) ? rootProject.ext.get(name) : fallback }
+def standalone = rootProject.name == 'NessieFamilyUI'
+
+android {
+    namespace 'works.nessie.family.ui'
+    compileSdk hostValue('compileSdkVersion', 36)
+    defaultConfig { minSdk hostValue('minSdkVersion', 24) }
+    buildFeatures { compose true }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    // The cases the web and iOS halves are checked with too.
+    testOptions.unitTests.all { systemProperty 'family.hours', file('../../tests/hours.json').path }
+}
+
+tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+        allWarningsAsErrors = standalone
+    }
+}
+
+dependencies {
+    api project(':nessie-ui')
+    testImplementation 'junit:junit:4.13.2'
+}

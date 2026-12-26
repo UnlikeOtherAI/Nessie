@@ -1,21 +1,24 @@
+import { FamDisc } from '@nessie/family-ui'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Switch } from '../../components/primitives/Switch'
 import { QueryState } from '../../components/shared/QueryState'
-import { UserAvatar } from '../../components/shared/UserAvatar'
 import { useAddProjectMember, useProjectMembers, useRemoveProjectMember } from '../../facades/projects/hooks'
 import { useMemberSupervision } from '../../facades/supervision/hooks'
 import { useLocalRoster } from '../../facades/users/member-roster'
 import { claimError } from '../../lib/claimed-errors'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
-import { FamilyPicture } from '../shell'
+import { familyPerson, FamilyPicture, useFamilyColours } from '../shell'
 import { safePeople, type RosterPerson, type SafePerson } from './safe-model'
 
 const KeeperPicture = ({ person }: { person: SafePerson }) => {
-  const { me, token } = useAuthSession()
-  return person.userId === me?.user.id ? <FamilyPicture size={36} />
-    : <UserAvatar displayName={person.name} size={36} token={token} userId={person.userId} />
+  const { me } = useAuthSession()
+  const colours = useFamilyColours()
+  return person.userId === me?.user.id ? <FamilyPicture size="large" /> : (
+    <FamDisc person={familyPerson({ colour: colours.get(person.userId) ?? 'family', displayName: person.name,
+      userId: person.userId })} size="large" />
+  )
 }
 
 const GrownUpRow = ({ inSafe, onToggle, pending, person }: {

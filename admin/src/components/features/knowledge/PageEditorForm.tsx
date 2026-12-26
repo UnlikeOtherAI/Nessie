@@ -95,6 +95,7 @@ export const PageEditorForm = ({
   showChangeComment,
   spaceName,
   titleError,
+  titlePlaceholder,
   values,
 }: {
   bodyFormat?: 'markdown'
@@ -115,6 +116,8 @@ export const PageEditorForm = ({
   showChangeComment: boolean
   spaceName: string
   titleError?: string
+  /** What stands in an empty title, where the page is not called a document. */
+  titlePlaceholder?: string
   values: PageFormValues
 }) => {
   const { t } = useTranslation('knowledgeContent')
@@ -195,7 +198,7 @@ export const PageEditorForm = ({
           onBlur={onCommit}
           onChange={(event) => onChange({ title: event.target.value })}
           onKeyDown={commitOnEnter}
-          placeholder={t('titlePlaceholder')}
+          placeholder={titlePlaceholder ?? t('titlePlaceholder')}
           value={title}
         />
         {titleError ? (

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { FamLink, FamRow } from '@nessie/family-ui'
 
 import { AgentAvatar } from '../../components/shared/AgentAvatar'
 import { useThreadMessages } from '../../facades/threads/hooks'
@@ -72,10 +73,9 @@ export const HelperRepliesCard = ({ chats, helpers, now, parent }: {
     if (!parent) return null
     return (
       <HomeCard testId="fhome-helpers" title={t('helpers.title')}>
-        <button className="fhome-line-button" data-testid="fhome-helpers-add" onClick={() => void openRoute('/family/helpers?tab=add')}
-          type="button">
+        <FamLink data-testid="fhome-helpers-add" onClick={() => void openRoute('/family/helpers?tab=add')}>
           {t('helpers.none')}
-        </button>
+        </FamLink>
       </HomeCard>
     )
   }
@@ -89,20 +89,15 @@ export const HelperRepliesCard = ({ chats, helpers, now, parent }: {
       {probes}
       <HomeCard failed={failed && replies.length === 0} loading={!settled && replies.length === 0}
         onRetry={() => { setStates(new Map()); setAttempt((value) => value + 1) }} testId="fhome-helpers" title={t('helpers.title')}>
-        <ul className="fhome-rows">
+        <ul className="fam-list">
           {replies.map((reply) => {
             const agent = helpers.find((candidate) => candidate.id === reply.agentId)
             if (!agent) return null
             return (
               <li key={reply.channelId}>
-                <button className="fhome-row" data-testid="fhome-helper-reply"
-                  onClick={() => void openRoute(familyConversationPath(reply.channelId))} type="button">
-                  <AgentAvatar agent={agent} size={40} token={token} />
-                  <span className="fhome-row-text">
-                    <b>{agent.name}</b>
-                    <small>{reply.text}</small>
-                  </span>
-                </button>
+                <FamRow data-testid="fhome-helper-reply" line={reply.text}
+                  onOpen={() => void openRoute(familyConversationPath(reply.channelId))}
+                  picture={<AgentAvatar agent={agent} size={38} token={token} />} title={agent.name} />
               </li>
             )
           })}

@@ -161,7 +161,7 @@ fun NessieSheet(
         ),
         onDismissRequest = { if (!busy) onClose() },
         sheetState = state,
-        shape = RoundedCornerShape(topStart = NessieRadius.xl, topEnd = NessieRadius.xl),
+        shape = RoundedCornerShape(topStart = look.sheetRadius, topEnd = look.sheetRadius),
         containerColor = palette.surface,
         contentColor = palette.ink,
         tonalElevation = NessieSpace.s0,
@@ -335,7 +335,7 @@ fun NessieConfirm(
                 NessieTextScale { NessieText(it, role = NessieTextRole.Label, color = NessieColorRole.InkMuted) }
             }
         },
-        shape = RoundedCornerShape(NessieRadius.xl),
+        shape = RoundedCornerShape(look.sheetRadius),
         containerColor = LocalNessiePalette.current.surface,
         tonalElevation = NessieSpace.s0,
     )

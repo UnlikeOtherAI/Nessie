@@ -1,4 +1,5 @@
 import { ApiClientError } from '@nessie/client-core'
+import { FamButton } from '@nessie/family-ui'
 import type { NessieRecruitSummary } from '@nessie/schemas'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -10,7 +11,7 @@ import { HelperAccess } from '../helpers/HelperAccess'
 import { HelperCard } from '../helpers/HelperCard'
 import { helperAccessLabel } from '../helpers/helper-access'
 import { helperAudienceLabel, helperCopy, helperPortraitOf, isFamilyRecruitKey, type FamilyRecruitKey } from '../helpers/helper-copy'
-import { FamilyButton, FamilyCard, HelperPortrait } from '../shell'
+import { FamilyCard, HelperPortrait } from '../shell'
 import type { SetupFrameProps } from './FamilySetupPage'
 import { SetupStepFrame } from './SetupStepFrame'
 import { accessToGrant, initialAccessChoice, suggestedHelpers } from './steps'
@@ -84,16 +85,16 @@ const SuggestedHelper = ({ offer }: { offer: Offer }) => {
   const action = added ? <span className="fsetup-connected">{t('helpers.added', { name })}</span>
     : !recruit.available ? <span className="fsetup-note">{t('helpers.notReady')}</span>
       : !recruit.canHire ? null : (
-        <FamilyButton aria-label={t('helpers.addNamed', { name })} data-testid={`family-setup-add-${key}`}
-          disabled={hire.isPending} onClick={add}>
+        <FamButton aria-label={t('helpers.addNamed', { name })} data-testid={`family-setup-add-${key}`}
+          disabled={hire.isPending} onClick={add} size="compact">
           {hire.isPending ? t('helpers.adding') : t('helpers.add')}
-        </FamilyButton>
+        </FamButton>
       )
 
   return (
     <HelperCard
       about={copy.about}
-      actions={action}
+      action={action}
       chip={helperAudienceLabel(recruit, helpersT)}
       extra={recruit.hiredAgentId ? <HelperAccess agentId={recruit.hiredAgentId} name={name} />
         : recruit.access.length > 0 ? (
@@ -120,7 +121,7 @@ const SuggestedHelper = ({ offer }: { offer: Offer }) => {
       ) : error ? <p className="fsetup-error" role="alert">{error}</p> : null}
       job={copy.job}
       name={name}
-      portrait={<HelperPortrait helper={helperPortraitOf(key)} label={name} size={64} />}
+      portrait={<HelperPortrait helper={helperPortraitOf(key)} label={name} size={52} />}
       testId={`family-setup-helper-${key}`}
     />
   )

@@ -5,7 +5,7 @@ import { menuSlotOf, type MenuSlot } from './menu-slots'
 import type { NavEntry } from './presenter'
 import { stackOf, topOf, type NavState } from './reducer'
 import { LIST_SCREEN, RecentTabs, type CoreScene, type SceneNeeds, type ScenePresenter } from './scene'
-import { openBeside, padListOf } from './stack-publisher'
+import { padListOf } from './stack-publisher'
 
 /** One Compose view (`AndroidPagesModule.kt`): a screen, a section's list or a sheet. */
 export type AndroidLayer = {
@@ -91,8 +91,12 @@ export class AndroidScreens implements ScenePresenter {
     entry: NavEntry, shown: boolean, scene: CoreScene, beside: AndroidLayer['palette'],
   ): AndroidLayer | null {
     const slot = slotOf(entry)
-    if (slot === null) return page(entry, shown, scene, beside)
     const root = stackOf(scene.state, entry.tab)[0]?.key === entry.key
+    // A family section's first screen stands over the tab bar; what it opened fills the window (`floor`).
+    if (entry.tab.startsWith('family-')) {
+      return page(entry, shown, scene, { familyRoot: String(root) })
+    }
+    if (slot === null) return page(entry, shown, scene, beside)
     return this.menu(slot, entry.key, shown, scene, {
       menuTitle: menuTitle(slot, scene.copy), menuLeading: root ? 'team' : 'back',
     })
@@ -102,9 +106,7 @@ export class AndroidScreens implements ScenePresenter {
     const { slot, path } = padListOf(scene.state)
     if (slot) return this.menu(slot, LIST_SCREEN, true, scene, palette)
     const owner = path ? scene.owner(LIST_SCREEN) : null
-    const current = openBeside(scene.state, path)
-    return owner
-      ? { key: LIST_SCREEN, owner, shown: true, palette: current ? { ...palette, current } : palette } : null
+    return owner ? { key: LIST_SCREEN, owner, shown: true, palette } : null
   }
 
   private menu(

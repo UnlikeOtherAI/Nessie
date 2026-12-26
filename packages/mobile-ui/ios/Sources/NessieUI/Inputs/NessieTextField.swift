@@ -3,6 +3,7 @@ import SwiftUI
 /// The frame every field shares: surface, border, and the focus and error states.
 struct NessieFieldChrome: ViewModifier {
   @Environment(\.nessiePalette) private var palette
+  @Environment(\.nessieLook) private var look
   @Environment(\.isEnabled) private var isEnabled
   let focused: Bool
   let hasError: Bool
@@ -10,18 +11,17 @@ struct NessieFieldChrome: ViewModifier {
 
   func body(content: Content) -> some View {
     let strong = focused || hasError
-    let stroke = hasError ? palette.danger : (focused ? palette.accent : palette.border)
+    let edge = look.isOpen ? Color.clear : palette.border
+    let stroke = hasError ? palette.danger : (focused ? palette.accent : edge)
+    let shape = RoundedRectangle.nessie(look.controlRadius)
     content
       .padding(.horizontal, NessieSpace.s12)
       .frame(minHeight: minHeight)
-      .background(palette.surface, in: RoundedRectangle.nessie(NessieRadius.md))
-      .overlay {
-        RoundedRectangle.nessie(NessieRadius.md)
-          .strokeBorder(stroke, lineWidth: strong ? NessieSpace.s2 : NessieSize.borderWidth)
-      }
+      .background(look.isOpen ? palette.surfaceRaised : palette.surface, in: shape)
+      .overlay { shape.strokeBorder(stroke, lineWidth: strong ? NessieSpace.s2 : NessieSize.borderWidth) }
       .overlay {
         if focused {
-          RoundedRectangle.nessie(NessieRadius.md + NessieSize.focusRing)
+          RoundedRectangle.nessie(look.controlRadius + NessieSize.focusRing)
             .stroke(hasError ? palette.dangerSoft : palette.accentSoft, lineWidth: NessieSize.focusRing)
             .padding(-NessieSize.focusRing / 2)
         }
@@ -234,6 +234,7 @@ extension NessieInlineField where Content == EmptyView {
 /// The search field above a list. It filters as the person types; the list below shows the result.
 public struct NessieSearchField: View {
   @Environment(\.nessiePalette) private var palette
+  @Environment(\.nessieLook) private var look
   @Environment(\.nessieStrings) private var strings
   @Binding private var text: String
   private let placeholder: String?
@@ -261,7 +262,7 @@ public struct NessieSearchField: View {
       }
     }
     .padding(.horizontal, NessieSpace.s12)
-    .frame(minHeight: NessieSize.controlCompact)
-    .background(palette.surfaceRaised, in: RoundedRectangle.nessie(NessieRadius.md))
+    .frame(minHeight: look.isOpen ? NessieSize.controlRegular : NessieSize.controlCompact)
+    .background(palette.surfaceRaised, in: RoundedRectangle.nessie(look.controlRadius))
   }
 }

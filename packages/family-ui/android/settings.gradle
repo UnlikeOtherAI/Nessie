@@ -1,0 +1,8 @@
+// The native Android half of the family design system, as a Gradle project of its own. A host app
+// does not use this file: it includes both library modules by path. The Gradle wrapper is NessieUI's:
+// `../../mobile-ui/android/gradlew -p . :nessie-family-ui:testDebugUnitTest`.
+pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+dependencyResolutionManagement { repositories { google(); mavenCentral() } }
+rootProject.name = 'NessieFamilyUI'
+include ':nessie-ui', ':nessie-family-ui'
+project(':nessie-ui').projectDir = file('../../mobile-ui/android/nessie-ui')

@@ -4,32 +4,31 @@ import SwiftUI
 /// `/family/parents/plan` — plan and payment. This app takes no payments (App Store rule 3.1.1):
 /// it shows the plan, the bill and the credits, and can cancel, and it never offers to buy.
 struct FamilyPlanPage: View {
-  let screen: FamilyScreen
-  @Environment(\.horizontalSizeClass) private var sizeClass
+  let api: ChatAPI
+  let navigate: (String) -> Void
   @Environment(\.scenePhase) private var scenePhase
   @StateObject private var store: FamilyPlanStore
 
-  init(screen: FamilyScreen) {
-    self.screen = screen
-    _store = StateObject(wrappedValue: FamilyPlanStore(api: screen.api))
+  init(api: ChatAPI, navigate: @escaping (String) -> Void) {
+    self.api = api
+    self.navigate = navigate
+    _store = StateObject(wrappedValue: FamilyPlanStore(api: api))
   }
 
   var body: some View {
-    NessieScreen(
-      surface: .grouped, width: sizeClass == .regular ? .full : .readable, onRefresh: { await store.load() },
-      content: {
-      Text(familyHouseText("parents.plan.subtitle")).nessieText(.footnote, .inkMuted).nessiePageMargin()
+    NessieScreen(surface: .grouped, onRefresh: { await store.load() }, content: {
+      Text(familyText("parents.plan.subtitle")).nessieText(.footnote, .inkMuted).nessiePageMargin()
       NessieLoadState(store.capability, skeleton: .detail, retry: reload, content: { manages in
         if manages {
-          FamilyPlanOverview(store: store, navigate: screen.navigate)
-          Text(familyHouseText("parents.plan.parentsOnly")).nessieText(.footnote, .inkMuted).nessiePageMargin()
+          FamilyPlanOverview(store: store, navigate: navigate)
+          Text(familyText("parents.plan.parentsOnly")).nessieText(.footnote, .inkMuted).nessiePageMargin()
         } else {
-          NessieNotice(familyHouseText("parents.plan.managerOnly")).nessiePageMargin()
-          FamilyFundingRequest(api: screen.api)
+          NessieNotice(familyText("parents.plan.managerOnly")).nessiePageMargin()
+          FamilyFundingRequest(api: api)
         }
       })
     })
-    .navigationTitle(familyHouseText("parents.plan.title"))
+    .navigationTitle(familyText("parents.plan.title"))
     .task { await store.load() }
     .onChange(of: scenePhase) { _, phase in
       if phase == .active { reload() }
@@ -37,6 +36,29 @@ struct FamilyPlanPage: View {
   }
 
   private func reload() { Task { await store.load() } }
+}
+
+/// What belongs together under one heading, as one row of its section: a figure, its notes, its buttons.
+struct FamilyPlanFacts<Content: View>: View {
+  @ViewBuilder var content: Content
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: NessieSpace.s8) { content }
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .padding(.bottom, NessieSpace.s12)
+      .nessiePageMargin()
+  }
+}
+
+/// One muted line. The billing service leaves out what it has nothing to say about.
+struct FamilyPlanLine: View {
+  private let text: String
+
+  init(_ text: String) { self.text = text }
+
+  var body: some View {
+    if !text.isEmpty { Text(text).nessieText(.footnote, .inkMuted) }
+  }
 }
 
 /// A parent who does not look after payments asks the one who does. The service picks who is told.

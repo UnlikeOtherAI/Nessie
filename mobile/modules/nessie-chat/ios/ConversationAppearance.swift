@@ -24,7 +24,9 @@ extension View {
 }
 
 extension ChatPalette {
-  var conversationTheme: NessieTheme {
+  var conversationTheme: NessieTheme { theme ?? workTheme }
+
+  private var workTheme: NessieTheme {
     var theme = NessieTheme.builtIn(contentScheme)
     theme.content.surface = surface
     theme.content.surfaceRaised = controlSurface
@@ -49,6 +51,15 @@ extension ChatPalette {
     theme.bar.surface = rail
     theme.bar.ink = railInk
     return theme
+  }
+
+  /// The same colours for words on the accent: a message of the reader's own in its bubble.
+  var onBubble: ChatPalette {
+    let ink = values["contentOnAccent"] ?? "#ffffff"
+    var own = values
+    for role in ["text", "textMuted", "link"] { own[role] = ink }
+    own["contentSelection"] = "rgba(255, 255, 255, 0.18)"
+    return ChatPalette(values: own)
   }
 
   var conversationStrings: NessieStrings {

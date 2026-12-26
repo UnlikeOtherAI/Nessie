@@ -1,81 +1,133 @@
 package works.nessie.chat
 
 import androidx.compose.runtime.*
+import kotlinx.coroutines.launch
 import org.json.JSONObject
 import works.nessie.ui.*
 
-internal enum class FamilyChatDialog { Rename, Add, Leave }
+internal enum class FamilyChatSheet { Rename, Add, Leave }
 
 /**
- * A group chat's three controls, which anyone in it may use: rename it, add people (and, for a
- * parent, helpers), or leave it.
+ * What whoever manages a chat the family made can do to it: give it a name, add people and
+ * helpers, and leave. Each is the room's own writer, so the server's rules decide.
  */
 @Composable
 internal fun FamilyChatManage(
-    session: PageSession,
-    open: FamilyOpenChat,
-    dialog: FamilyChatDialog?,
-    close: () -> Unit,
-    changed: () -> Unit,
+    session: PageSession, chat: FamilyChat, users: List<JSONObject>, helpers: List<FamilyHelper>,
+    sheet: FamilyChatSheet?, close: () -> Unit, changed: () -> Unit, left: () -> Unit, refused: (String) -> Unit,
 ) {
-    val actions = rememberActions()
-    val channelPath = "/api/v1/messaging/channels/${segment(open.chat.id)}"
-    var draft by remember(dialog) { mutableStateOf(open.channel.text("topic").take(120)) }
-    var people by remember(dialog) { mutableStateOf(emptySet<String>()) }
-    var helpers by remember(dialog) { mutableStateOf(emptySet<String>()) }
-    LaunchedEffect(dialog) { if (dialog != null) actions.clearError() }
-    val held = open.chat.people.map { it.id }.toSet()
-    val addablePeople = familyChoosablePeople(open.users, open.viewer.userId).filter { it.id !in held }
-    // A helper joins a room only by a parent's hand, and only one that can be in a room with others.
-    val heldHelpers = open.chat.helpers.map { it.id }.toSet()
-    val addableHelpers = if (!open.channel.optBoolean("viewerCanManageAgents")) emptyList()
-        else familyChoosableHelpers(open.agents, open.viewer.parent).filter {
-            !it.optBoolean("dmAddressable") && !it.optBoolean("systemManaged") && it.id !in heldHelpers
+    val scope = rememberCoroutineScope()
+    val channel = chat.channel
+    val room = "/api/v1/messaging/channels/${segment(channel.id)}"
+    var name by remember { mutableStateOf("") }
+    var people by remember { mutableStateOf(emptySet<String>()) }
+    var chosen by remember { mutableStateOf(emptySet<String>()) }
+    var busy by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(sheet) {
+        if (sheet == null) return@LaunchedEffect
+        name = channel.text("topic")
+        people = emptySet()
+        chosen = emptySet()
+        error = null
+    }
+    fun JSONObject.isIn() = channel.id in strings("channelIds")
+    val peopleToAdd = users.filter { it.id != session.route.user && it.text("deactivatedAt").isEmpty() && !it.isIn() }
+    // Helpers join only where this person may bind one.
+    val helpersToAdd = if (channel.optBoolean("viewerCanManageAgents")) helpers.filter { !it.agent.isIn() } else emptyList()
+    val failed = session.fam("chat.manage.failed")
+
+    NessieSheet(
+        session.fam("chat.manage.renameTitle"), sheet == FamilyChatSheet.Rename, { if (!busy) close() },
+        confirm = NessieSheetAction(session.fam("chat.manage.save"), enabled = !busy, isLoading = busy) {
+            busy = true
+            scope.launch {
+                val saved = familyTry {
+                    session.exchange(room, "PATCH", JSONObject().put("topic", name.trim().take(120)))
+                }
+                busy = false
+                if (saved) {
+                    close()
+                    changed()
+                } else error = failed
+            }
+        },
+    ) {
+        NessiePageMargin {
+            NessieFormField(session.fam("chat.manage.nameLabel"), error = error) {
+                NessieTextField(name, { name = it }, session.fam("chat.new.namePlaceholder"), hasError = error != null,
+                    maxLength = 120)
+            }
         }
-    val failure = session.fam("chat.manage.failed")
-    fun perform(after: () -> Unit, write: suspend () -> Unit) = actions.submit("manage", failure) {
-        write()
-        close()
-        after()
     }
 
     NessieSheet(
-        session.fam("chat.manage.renameTitle"), dialog == FamilyChatDialog.Rename, close,
+        session.fam("chat.manage.addTitle"), sheet == FamilyChatSheet.Add, { if (!busy) close() },
+        size = NessieSheetSize.Large,
         confirm = NessieSheetAction(
-            session.fam("chat.manage.save"), enabled = draft.isNotBlank(), isLoading = actions.busy != null,
-        ) { perform(changed) { session.exchange(channelPath, "PATCH", JSONObject().put("topic", draft.trim())) } },
+            session.fam("chat.manage.add"), enabled = !busy && (people.isNotEmpty() || chosen.isNotEmpty()),
+            isLoading = busy,
+        ) {
+            busy = true
+            error = null
+            scope.launch {
+                // Everyone ticked is added one by one; whoever was refused stays ticked.
+                people.toList().forEach { person ->
+                    if (familyTry { session.post("$room/members", JSONObject().put("userId", person)) }) people = people - person
+                }
+                chosen.toList().forEach { helper ->
+                    val path = "/api/v1/agents/${segment(helper)}/bindings"
+                    if (familyTry { session.post(path, JSONObject().put("channelId", channel.id)) }) chosen = chosen - helper
+                }
+                busy = false
+                changed()
+                if (people.isEmpty() && chosen.isEmpty()) close() else error = failed
+            }
+        },
     ) {
-        NessieFormField(session.fam("chat.manage.nameLabel"), error = actions.error) {
-            NessieTextField(draft, { draft = it }, session.familyChatName(open.chat), maxLength = 120)
-        }
-    }
-    val nobody = addablePeople.isEmpty() && addableHelpers.isEmpty()
-    NessieSheet(
-        session.fam("chat.manage.addTitle"), dialog == FamilyChatDialog.Add, close, size = NessieSheetSize.Large,
-        confirm = if (nobody) null else NessieSheetAction(
-            session.fam("chat.manage.add"), enabled = people.isNotEmpty() || helpers.isNotEmpty(),
-            isLoading = actions.busy != null,
-        ) { perform(changed) { session.familyAddToChat(open.chat.id, people.toList(), helpers.toList()) } },
-    ) {
-        if (nobody) {
+        if (peopleToAdd.isEmpty() && helpersToAdd.isEmpty()) {
             NessieEmptyState(session.fam("chat.manage.nobodyToAdd"), icon = NessieIconName.Users)
-        } else {
-            FamilyChoiceList(
-                session, addablePeople, addableHelpers, people, helpers, { people = it }, { helpers = it })
-            actions.error?.let { FamilyRefusalLine(it) }
         }
+        if (peopleToAdd.isNotEmpty()) {
+            NessieSection(title = session.fam("chat.new.who")) {
+                peopleToAdd.forEach { person ->
+                    key(person.id) {
+                        NessieChoiceRow(
+                            person.text("displayName"), person.id in people,
+                            { people = if (person.id in people) people - person.id else people + person.id },
+                            kind = NessieChoiceKind.Multiple,
+                        )
+                    }
+                }
+            }
+        }
+        if (helpersToAdd.isNotEmpty()) {
+            NessieSection(title = session.fam("chat.new.helpers")) {
+                helpersToAdd.forEach { helper ->
+                    key(helper.id) {
+                        NessieChoiceRow(
+                            helper.name, helper.id in chosen,
+                            { chosen = if (helper.id in chosen) chosen - helper.id else chosen + helper.id },
+                            detail = session.helperJob(helper).ifEmpty { null }, kind = NessieChoiceKind.Multiple,
+                        )
+                    }
+                }
+            }
+        }
+        error?.let { FamilyRefusalLine(it) }
     }
+
     NessieConfirm(
-        dialog == FamilyChatDialog.Leave, session.fam("chat.manage.leaveTitle"),
-        session.fam("chat.manage.leaveConfirm"), session.fam("chat.manage.cancel"),
+        sheet == FamilyChatSheet.Leave, session.fam("chat.manage.leaveTitle"), session.fam("chat.manage.leaveConfirm"),
+        session.fam("chat.manage.cancel"),
         onConfirm = {
-            perform({ session.emit("back") }) {
-                session.exchange("$channelPath/members/${segment(open.viewer.userId)}", "DELETE")
+            scope.launch {
+                val gone = familyTry { session.exchange("$room/members/${segment(session.route.user)}", "DELETE") }
+                close()
+                if (gone) left() else refused(failed)
             }
         },
         onDismiss = close,
         message = session.fam("chat.manage.leaveBody"),
     )
-    // Leaving closes its question before the server answers, so a refusal is said on the page.
-    if (dialog == null) actions.error?.let { FamilyRefusalLine(it) }
 }

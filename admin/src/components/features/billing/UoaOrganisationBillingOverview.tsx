@@ -34,7 +34,8 @@ const Funding = ({ data }: { data: BillingOrganisationFundingV1 }) => {
   </section>
 }
 
-export const UoaOrganisationBillingOverview = () => {
+/** `oneTeam`: the organisation is one team, as a family is, so its scope is not said. */
+export const UoaOrganisationBillingOverview = ({ oneTeam = false }: { oneTeam?: boolean }) => {
   const { t, i18n } = useTranslation('billing')
   const overview = useUoaOrganisationBilling()
   const data = overview.data
@@ -45,9 +46,11 @@ export const UoaOrganisationBillingOverview = () => {
   return <QueryState query={overview} errorLabel={t('overview.unavailable')} loadingLabel={t('credits.loading')}>
     {() => data && <div className="grid min-w-0 grid-cols-1 gap-8" data-testid="organisation-billing-overview"
       key={`${data.financial_scope.organisation_id}:${data.financial_scope.epoch}:${data.financial_scope.revision}`}>
-      <p className="text-sm text-[color:var(--tx2)]" data-testid="billing-mode">
-        {t(`overview.${data.financial_scope.mode}`)} · {t('overview.organisation')}
-      </p>
+      {!(oneTeam && data.financial_scope.mode === 'live') && (
+        <p className="text-sm text-[color:var(--tx2)]" data-testid="billing-mode">
+          {t(`overview.${data.financial_scope.mode}`)}{!oneTeam && ` · ${t('overview.organisation')}`}
+        </p>
+      )}
       <div className="grid min-w-0 grid-cols-1 gap-8 md:grid-cols-2">
         <BillingReadSection title={t('overview.billToday')} section={data.sections.accrued_bill} {...status}>
           {(bill) => <section className="grid content-start gap-2" data-testid="accrued-bill">

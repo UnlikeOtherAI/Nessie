@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useReducer, useState, useSyncExternalS
 import { Platform, StyleSheet, View } from 'react-native'
 import { NessieToastHost, type NessieToast } from '@nessie/mobile-ui'
 import type { NativeChatAction } from '../../../modules/nessie-chat'
+import { APP_VARIANT } from '../../app-variant'
 import { AndroidPage, returningToAndroid } from '../../components/AndroidPages'
 import { DictationPaletteProvider } from '../../components/DictationSurface'
 import { nativeChatPalette } from '../../components/native-chat-palette'
@@ -27,6 +28,7 @@ import { useDirectAndroidUpdate } from '../../lib/use-direct-android-update'
 import { useNativeShellDisplay, type NativeShellDisplay } from '../../lib/use-native-shell-display'
 import { ProjectTabPictures } from './ProjectTabPictures'
 import { isFullScreenTaskRoute, type CoreLayout } from './address'
+import { FAMILY_WIDE, familyChromeModel, familyColumnWidth, familyPlace, familyTabOf } from './family-chrome'
 import { ScreenTheme } from '../theme/ScreenTheme'
 import { AndroidMoreSheet } from './AndroidMoreSheet'
 import { AndroidScreenLayers } from './AndroidScreenLayers'
@@ -41,14 +43,20 @@ const IS_ANDROID = Platform.OS === 'android'
 /** The width from which Compose pages leave room for a list (`androidPageColumns`). */
 const ANDROID_WIDE = 720
 
-const layoutOf = (display: NativeShellDisplay): CoreLayout => IS_ANDROID
-  ? { platform: 'android', besideList: display.tablet && display.windowWidth >= ANDROID_WIDE }
-  : { platform: 'ios', besideList: display.nativeFormFactor === 'ipad' }
+const IS_FAMILY = APP_VARIANT.id === 'family'
+/** The family's bar before it has measured itself: an icon over a word, above the home indicator. */
+const FAMILY_BAR = 56
+
+const layoutOf = (display: NativeShellDisplay): CoreLayout => IS_FAMILY
+  // A family's screens have the whole window: a tablet's column holds its sections, never a list.
+  ? { platform: IS_ANDROID ? 'android' : 'ios', besideList: false }
+  : IS_ANDROID ? { platform: 'android', besideList: display.tablet && display.windowWidth >= ANDROID_WIDE }
+    : { platform: 'ios', besideList: display.nativeFormFactor === 'ipad' }
 
 /** Clients also has two columns on a large phone held sideways, on the web and in both apps alike. */
 const withClientsColumn = (layout: CoreLayout, display: NativeShellDisplay): CoreLayout => ({
   ...layout,
-  clientsColumn: !layout.besideList
+  clientsColumn: !IS_FAMILY && !layout.besideList
     && isLargeLandscapeWindow({ height: display.windowHeight, width: display.windowWidth }),
 })
 
@@ -78,6 +86,7 @@ export function CoreShell() {
   const [pickerOpen, setPickerOpen] = useState(false)
   const closePicker = useCallback(() => setPickerOpen(false), [])
   const [entering, setEntering] = useState(false)
+  const [familyBar, setFamilyBar] = useState(0)
   const [toast, setToast] = useState<NessieToast | null>(null)
   const [startupTabs] = useState(readStartupNativeTabs)
   /** The tab touched while the session was still on its way. */
@@ -169,19 +178,41 @@ export function CoreShell() {
     && (starting || (signedIn && currentPath === '/channels' && !top?.missing))
 
   const fullScreen = currentPath !== null && isFullScreenTaskRoute(currentPath, display.tablet)
-  const sideTabs = display.duoLayout !== null
+  const familyAt = IS_FAMILY
+    ? familyPlace({ width: display.windowWidth, wide: display.tablet && display.windowWidth >= FAMILY_WIDE }) : null
+  const familyBarHeight = familyBar || FAMILY_BAR + display.insets.bottom
+  const sideTabs = display.duoLayout !== null && !IS_FAMILY
   const landscapeRail = display.nativeFormFactor === 'large-phone-landscape' && sideTabs
-  const clearance = IS_ANDROID
-    ? display.androidKeyboardOpen ? 0 : androidDockClearance(display.insets.bottom, !sideTabs && !fullScreen)
+  const clearance = familyAt
+    // Compose pages keep the system bar's room themselves; UIKit keeps the home indicator's.
+    ? display.androidKeyboardOpen ? 0
+      : familyAt === 'bar' ? familyBarHeight : IS_ANDROID ? display.insets.bottom : 0
+    : IS_ANDROID ? display.androidKeyboardOpen ? 0
+      : androidDockClearance(display.insets.bottom, !sideTabs && !fullScreen)
     : display.keyboardOpen || besideList || landscapeRail || fullScreen ? 0
       : getIphoneTabBarHostHeight(display.insets.bottom)
   const covered = moreOpen || pickerOpen || entering
   useShakeReport(core, signedIn && !front && !launching && !covered && !state.sheet && reportsAt(currentPath))
-  const palette = (theme: NativeShellPresentation) => nativeChatPalette(theme, clearance, locale)
+  const palette = (theme: NativeShellPresentation): Record<string, string> => ({
+    ...nativeChatPalette(theme, clearance, locale),
+    // The room under a family screen that has no bar.
+    ...familyAt && { floor: String(display.androidKeyboardOpen ? 0 : display.insets.bottom) },
+  })
   const { Announcement, Entry, TeamPicker: Picker } = core.slots
   /** A first screen has nothing at its foot that a person writes in or decides with. */
   const announces = signedIn && !front && stackOf(state).length === 1 && !state.sheet && !covered
     && !display.keyboardOpen && !display.androidKeyboardOpen
+
+  const family = familyAt ? {
+    model: familyChromeModel(tabs, sections?.barCount ?? tabs.length, selected ?? '', familyAt, presentation),
+    palette: palette(presentation), width: familyColumnWidth(familyAt, presentation.family?.view),
+    barHeight: familyBarHeight, barShown: stackOf(state).length <= 1, floor: display.insets.bottom,
+    onSelect: (section: string) => {
+      const tab = familyTabOf(section)
+      if (tab) chooseTab(tab)
+    },
+    onBarHeight: setFamilyBar,
+  } : null
 
   return (
     <>
@@ -195,7 +226,7 @@ export function CoreShell() {
         launchListPainted={launch.painted} front={front} stackTop={stackTop}
         renderScreens={(theme, creationClearance) => android
           ? <AndroidScreenLayers screens={android} palette={palette(theme)} covered={covered} receive={receive} />
-          : <StackView receive={receive}
+          : <StackView family={IS_FAMILY} receive={receive}
             palette={{ ...palette(theme), creationClearance: String(creationClearance) }} />}
         renderSheets={theme => stack && state.sheet
           ? <IosSheet key={state.sheet.key} address={state.sheet.address} owner={core.owner(state.sheet.key)}
@@ -205,7 +236,7 @@ export function CoreShell() {
         onIndexChange={next => { if (tabs[next]) chooseTab(tabs[next].key) }}
         creationAvailable={creationOwner !== null} creationCovered={covered || state.sheet !== null}
         dismissCreationMenuVersion={dismissMenusVersion} onCreate={action => core.create(action)}
-        display={display} nativeCopy={nativeCopy} presentation={presentation}
+        display={display} family={family} nativeCopy={nativeCopy} presentation={presentation}
         statusInkRevision={statusInkRevision} />
       {sections && <ProjectTabPictures core={core} projects={sections.shortcuts} selected={selected ?? ''}
         team={presentation.teamContextId ?? null} colors={morePalette} />}

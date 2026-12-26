@@ -9,15 +9,21 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
+import works.nessie.family.ui.FamAppearance
 import works.nessie.ui.*
 
 internal val LocalPagePalette = compositionLocalOf<Map<String, String>> { emptyMap() }
 
-/** Keep the three scopes independent. A team can choose light pages and a dark navigation bar. */
+/**
+ * Keep the three scopes independent. A team can choose light pages and a dark navigation bar.
+ * Nessie Family draws with a whole theme of its own ([FamilyLook]) in place of the palette's.
+ */
 @Composable
 internal fun PagesTheme(copy: PageCopy, palette: Map<String, String>, content: @Composable () -> Unit) {
     val system = nessieSystemTheme()
-    val theme = remember(palette, system) {
+    val width = LocalConfiguration.current.screenWidthDp
+    val family = remember(palette, width) { FamilyLook.of(palette, width) }
+    val theme = family?.theme ?: remember(palette, system) {
         fun scope(background: String, text: String, muted: String?): NessiePalette {
             val dark = palette[background]?.let(NessieColor::isDarkSurface) ?: system.content.isDark
             val base = if (dark) NessieThemes.dark.content else NessieThemes.light.content
@@ -66,5 +72,10 @@ internal fun PagesTheme(copy: PageCopy, palette: Map<String, String>, content: @
         LocalContext provides localized,
         LocalResources provides localized.resources,
         LocalConfiguration provides localized.resources.configuration,
-    ) { NessieTheme(theme, strings, textScale, content) }
+    ) {
+        if (family == null) NessieTheme(theme, strings, textScale, content)
+        else NessieTheme(theme, strings, textScale * family.view.scale) {
+            FamAppearance(family.palette, family.view, content)
+        }
+    }
 }

@@ -11,15 +11,22 @@ import org.json.JSONObject
 
 private const val FAMILY_BILLING = "/api/v1/billing-platform/billing"
 
-/** The billing page's own words, kept under `billing.` in `FamilyHousehold.xcstrings`. */
+/** The billing page's own words, kept under `billing.` in `Family.xcstrings`. */
 internal fun PageSession.famBilling(key: String, vararg values: Pair<String, Any?>): String =
-    famHouse("billing.$key", *values)
+    fam("billing.$key", *values)
+
+/** The languages the billing service writes in. */
+internal fun PageSession.familyBillingLocale(): String {
+    val language = copy.locale.language
+    if (language != "en") return if (language in setOf("cs", "de", "es", "fr", "it")) language else "en-GB"
+    return if (copy.locale.country == "US") "en-US" else "en-GB"
+}
 
 /** A refusal the billing service names is said in its own words; anything else is the page's one line. */
 internal fun PageSession.familyBillingError(error: Exception): String {
     val code = familyBillingCode(error)
     val key = "billing.errors.$code"
-    val known = famHouse(key)
+    val known = fam(key)
     if (code.isNotEmpty() && known != key) return known
     return familyRefusalText(error, famBilling("statement.actionError"))
 }

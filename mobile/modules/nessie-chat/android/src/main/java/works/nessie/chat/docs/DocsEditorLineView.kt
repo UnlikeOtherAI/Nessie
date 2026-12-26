@@ -14,7 +14,9 @@ import works.nessie.ui.*
 
 /** One row of the editor. The chosen row is a text field; the others read as the document does. */
 @Composable
-internal fun DocsEditorLineView(editor: DocsEditorSession, line: DocsEditorLine, writing: DocsWriting) {
+internal fun DocsEditorLineView(
+    editor: DocsEditorSession, line: DocsEditorLine, writing: DocsWriting, isQuiet: Boolean,
+) {
     val session = editor.session
     val selected = writing.selected == line.path
     val runs = when (val block = line.block) {
@@ -59,7 +61,8 @@ internal fun DocsEditorLineView(editor: DocsEditorSession, line: DocsEditorLine,
                 line.block !is DocsBlock.Table -> DocsBlockView(session, line.block) {}
             }
         }
-        NessieMoreButton(lineMenu(editor, line, writing))
+        // A picture or a table cannot be chosen by writing in it, so its menu always stands there.
+        if (!isQuiet || selected || !line.isText) NessieMoreButton(lineMenu(editor, line, writing))
     }
 }
 

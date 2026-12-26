@@ -1,68 +1,7 @@
 /* Family Notes's layout. Shared split shell lives in family/shell/family-split.css. */
 
-/* ── The search field and the two shelves ── */
-.fnote-search {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 48px;
-  margin: 0 0 18px;
-  padding: 0 16px;
-  border: 1px solid var(--family-line);
-  border-radius: var(--family-radius-pill);
-  background: var(--family-card);
-  color: var(--family-muted);
-}
-
-.fnote-search:focus-within { border-color: var(--family-blue); }
-
-.fnote-search input {
-  flex: 1 1 auto;
-  min-width: 0;
-  border: 0;
-  background: transparent;
-  color: var(--family-ink);
-  font: inherit;
-  font-size: calc(16px * var(--family-scale));
-  outline: none;
-}
-
-.fnote-shelf + .fnote-shelf { margin-top: 22px; }
-
-.fnote-shelf-title {
-  margin: 0;
-  color: var(--family-muted);
-  font-size: calc(13px * var(--family-scale));
-  font-weight: 800;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-}
-
-.fnote-shelf-who { margin: 2px 0 10px; color: var(--family-muted); font-size: calc(14px * var(--family-scale)); }
-.fnote-shelf-empty { margin: 0; padding: 14px 16px; border: 1px dashed var(--family-line); border-radius: var(--family-radius-item); color: var(--family-muted); font-size: calc(15px * var(--family-scale)); }
-
-.fnote-cards { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-
-.fnote-card {
-  display: grid;
-  width: 100%;
-  gap: 2px;
-  padding: 12px 16px;
-  border: 1px solid var(--family-line);
-  border-radius: var(--family-radius-item);
-  background: var(--family-card);
-  color: var(--family-ink);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.fnote-card:hover { border-color: var(--family-rule); box-shadow: var(--family-shadow); }
-.fnote-card:focus-visible { outline: 3px solid var(--family-blue); outline-offset: 2px; }
-.fnote-card[aria-current='page'] { border-color: var(--family-blue); background: var(--family-loch); }
-.fnote-card-title { overflow: hidden; font-size: calc(17px * var(--family-scale)); font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
-.fnote-card-line { overflow: hidden; color: var(--family-ink); font-size: calc(15px * var(--family-scale)); text-overflow: ellipsis; white-space: nowrap; }
-.fnote-card-when { color: var(--family-muted); font-size: calc(13px * var(--family-scale)); }
+/* ── The two shelves ── */
+.fnote-shelf-empty { margin: 10px 0 0; color: var(--fam-ink-muted); font: var(--fam-text-body); letter-spacing: var(--fam-track-body); text-wrap: pretty; }
 
 /* ── New note: which shelf ── */
 .fnote-new { display: grid; gap: 10px; }
@@ -71,7 +10,7 @@
   display: grid;
   gap: 2px;
   padding: 16px 18px;
-  border: 2px solid var(--family-line);
+  border: 1px solid var(--family-line);
   border-radius: var(--family-radius-item);
   background: var(--family-card);
   color: var(--family-ink);
@@ -81,12 +20,12 @@
 }
 
 .fnote-new-choice:hover:not(:disabled) { border-color: var(--family-blue); background: var(--family-loch); }
-.fnote-new-choice:focus-visible { outline: 3px solid var(--family-blue); outline-offset: 2px; }
+.fnote-new-choice:focus-visible { outline: 2px solid var(--family-blue); outline-offset: 2px; }
 .fnote-new-choice:disabled { cursor: progress; opacity: 0.6; }
-.fnote-new-choice-title { font-size: calc(18px * var(--family-scale)); font-weight: 800; }
+.fnote-new-choice-title { font-size: calc(18px * var(--family-scale)); font-weight: 600; }
 .fnote-new-choice-who { color: var(--family-muted); font-size: calc(14px * var(--family-scale)); }
 
-.fnote-error { margin: 0; color: var(--danger-text); font-size: calc(15px * var(--family-scale)); font-weight: 700; }
+.fnote-error { margin: 0; color: var(--danger-text); font-size: calc(15px * var(--family-scale)); font-weight: 500; }
 .fnote-note-error { padding: 0 var(--page-gutter, 24px) 8px; }
 
 /* ── One note ── */
@@ -96,7 +35,7 @@
 
 .fnote-editor { display: flex; min-height: 0; flex: 1 1 auto; flex-direction: column; }
 .fnote-editor .kb-editor-body { max-width: 820px; padding: 8px 24px 48px; }
-.fnote-editor .kb-document-title { color: var(--family-ink); font-family: var(--family-font); font-size: calc(30px * var(--family-scale)); font-weight: 800; letter-spacing: -0.02em; }
+.fnote-editor .kb-document-title { color: var(--family-ink); font-family: var(--family-font); font-size: calc(30px * var(--family-scale)); font-weight: 600; letter-spacing: -0.024em; }
 .fnote-editor .kb-prose { font-family: var(--family-font); font-size: calc(17px * var(--family-scale)); line-height: 1.65; }
 .fnote-editor .kb-editor-body > .mt-8 { margin-top: 16px; min-height: 18rem; }
 

@@ -9,13 +9,29 @@
 import { chromium } from 'playwright-core'
 import { VIEWPORTS, chromiumPath, headed } from './config.mjs'
 
+// A read a journey is still answering when it closes its context is nobody's failure: without this,
+// `route.fetch` throws outside every `try` and ends the whole run.
+const settleRoutesOnClose = (browser) => {
+  const newContext = browser.newContext.bind(browser)
+  browser.newContext = async (options) => {
+    const context = await newContext(options)
+    const close = context.close.bind(context)
+    context.close = async (reason) => {
+      await context.unrouteAll({ behavior: 'ignoreErrors' })
+      await close(reason)
+    }
+    return context
+  }
+  return browser
+}
+
 export const launchBrowser = async () => {
   const executablePath = chromiumPath()
   try {
-    return await chromium.launch({
+    return settleRoutesOnClose(await chromium.launch({
       ...(executablePath ? { executablePath } : {}),
       headless: !headed(),
-    })
+    }))
   } catch (error) {
     const hint = executablePath
       ? `CHROMIUM_PATH=${executablePath} did not launch`

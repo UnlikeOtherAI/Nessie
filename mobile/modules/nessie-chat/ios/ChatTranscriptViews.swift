@@ -65,13 +65,27 @@ struct ChatAuthorAvatar: View {
   let identity: ChatIdentity
   var size: CGFloat = 34
 
+  /// Where the product draws its people as discs in their own colours (Nessie Family), so does a
+  /// conversation: one letter on a wash of the colour, as `NessieAvatar` does.
+  private var isDisc: Bool { !identity.isAgent && palette.theme?.look.isOpen == true }
+  private var own: Color? { isDisc ? palette.theme?.look.people[identity.name] : nil }
+
+  private var glyph: String {
+    if identity.isAgent { return identity.glyph.isEmpty ? "⚡" : identity.glyph }
+    return isDisc ? identity.name.first(where: \.isLetter).map { String($0).uppercased() } ?? "" : ""
+  }
+
+  private var background: Color {
+    if let own { return own.opacity(palette.contentScheme == .dark ? 0.21 : 0.13) }
+    return identity.isAgent
+      ? ChatPalette.css(identity.background, default: palette.controlSurface) : palette.controlSurface
+  }
+
   var body: some View {
     ChatAvatar(
       name: identity.name, photo: ChatAvatarSpec(paths: identity.paths, remote: identity.remote).encoded ?? "",
-      glyph: identity.isAgent ? (identity.glyph.isEmpty ? "⚡" : identity.glyph) : "", size: size,
-      background: identity.isAgent
-        ? ChatPalette.css(identity.background, default: palette.controlSurface) : palette.controlSurface,
-      foreground: identity.isAgent && !identity.background.isEmpty ? nil : palette.text
+      glyph: glyph, size: size, background: background,
+      foreground: identity.isAgent && !identity.background.isEmpty ? nil : own ?? palette.text, round: isDisc
     )
     .environment(\.chatAPI, api)
   }
@@ -219,9 +233,13 @@ struct ChatThinkingBubble: View {
         }
       }
     }
-    .padding(.leading, 10).padding(.vertical, 6)
-    .overlay(RoundedRectangle(cornerRadius: 12)
-      .strokeBorder(palette.divider, style: StrokeStyle(lineWidth: 1, dash: [4])))
+    .padding(.leading, palette.bubbles ? 6 : 10).padding(.vertical, 6)
+    .overlay {
+      if !palette.bubbles {
+        RoundedRectangle(cornerRadius: 12)
+          .strokeBorder(palette.divider, style: StrokeStyle(lineWidth: 1, dash: [4]))
+      }
+    }
     .padding(.horizontal, 14).padding(.vertical, 4)
   }
 }
@@ -234,7 +252,17 @@ struct ChatStreamingRow: View {
   let identity: ChatIdentity
   let mentions: ChatMentions
 
-  var body: some View {
+  @ViewBuilder var body: some View {
+    if palette.bubbles {
+      NessieBubble(isMine: false) { ChatMarkdown(text: run.text, mentions: mentions) }
+        .accessibilityElement(children: .contain).accessibilityLabel(identity.name)
+        .nessiePageMargin().padding(.vertical, 6).frame(maxWidth: .infinity, alignment: .leading)
+    } else {
+      row
+    }
+  }
+
+  private var row: some View {
     HStack(alignment: .top, spacing: 10) {
       ChatAuthorAvatar(api: api, identity: identity, size: 34)
       VStack(alignment: .leading, spacing: 5) {

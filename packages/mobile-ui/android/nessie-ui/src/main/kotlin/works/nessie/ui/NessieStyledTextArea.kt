@@ -94,7 +94,7 @@ fun NessieStyledTextArea(
             .focusRequester(focus)
             .onFocusChanged { focused = it.isFocused }
             .semantics { contentDescription = placeholder },
-        textStyle = NessieTextRole.Body.style.copy(color = palette.ink),
+        textStyle = nessieTextStyle(NessieTextRole.Body).copy(color = palette.ink),
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
         onTextLayout = { caret.layout = it },
         cursorBrush = SolidColor(palette.link),

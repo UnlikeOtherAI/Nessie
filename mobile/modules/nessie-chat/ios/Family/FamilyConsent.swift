@@ -6,18 +6,12 @@ import SwiftUI
 @MainActor enum FamilyConsent {
   static let providers = ["google", "microsoft"]
 
-  /// The providers this installation offers.
-  static func offered(_ api: ChatAPI) async throws -> [String] {
-    try await api.get("/api/v1/comms/providers")["providers"].items
-      .filter { $0["available"].yes && providers.contains($0["provider"].text) }
-      .map { $0["provider"].text }
-  }
-
+  /// With no capability list, the server asks again for what the account already had.
   /// True once connected, false when the person closed the browser. A refusal or a wrong answer
   /// throws.
   static func connect(
     _ api: ChatAPI, browser: WebAuthenticationSession, provider: String, connectionID: String?,
-    calendarOnly: Bool
+    capabilities: [String]?
   ) async throws -> Bool {
     guard providers.contains(provider) else { throw URLError(.badURL) }
     let state = UUID().uuidString.lowercased()
@@ -28,7 +22,7 @@ import SwiftUI
     var body: [String: Any] = [
       "nativeReturn": ["app": family ? "family" : "nessie", "transport": "session", "state": state]
     ]
-    if calendarOnly { body["capabilities"] = ["calendar.read"] }
+    if let capabilities { body["capabilities"] = capabilities }
     if let connectionID { body["connectionId"] = connectionID }
     let result = try await api.get("/api/v1/comms/connections/" + provider + "/start", "POST", body)
     guard api.isActive, let url = URL(string: result["authorizeUrl"].text), url.scheme == "https" else {

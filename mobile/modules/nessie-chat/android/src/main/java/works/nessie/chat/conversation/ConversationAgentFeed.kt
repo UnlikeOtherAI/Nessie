@@ -115,8 +115,8 @@ internal fun ConversationAgentFeed(
                     older = row.id != rows.lastOrNull()?.id, family = family) { thoughts = it }
             }
             items(runs, key = { "run:${it.first}" }) { (id, run) ->
-                if (run.text("content").isNotEmpty()) ConversationReply(session, run, agents)
-                else ConversationRun(session, run, agents, actions) { thoughts = id }
+                if (run.text("content").isNotEmpty()) ConversationReply(session, channel, run, agents)
+                else ConversationRun(session, channel, run, agents, actions) { thoughts = id }
             }
         }
     }
