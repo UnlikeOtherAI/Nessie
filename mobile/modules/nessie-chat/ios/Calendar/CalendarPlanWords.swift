@@ -15,6 +15,13 @@ private func planFilled(_ text: String, _ values: [String: String]) -> String {
   values.reduce(text) { $0.replacingOccurrences(of: "{{" + $1.key + "}}", with: $1.value) }
 }
 
+/// What an event is called where only its name is told: a shift's journey is named after it, so it says which way.
+func planTitle(_ event: ChatValue) -> String {
+  let title = event["title"].text
+  let leg = event["leg"].text
+  return title.isEmpty || leg.isEmpty ? title : title + ", " + planText("travel." + leg)
+}
+
 /// What a person is called on the calendar: "You" for the reader.
 func planName(_ user: String, _ people: [ChatValue], reader: String) -> String {
   if !user.isEmpty, user == reader { return planText("you") }
@@ -70,6 +77,15 @@ enum PlanClock {
   }
   static func between(_ start: String, _ end: String) -> String { planText("between", ["start": start, "end": end]) }
   static func hours(_ start: Date, _ end: Date) -> String { between(time(start), time(end)) }
+  /// The hours of a stretch inside one day, or that it takes the day whole.
+  static func hours(_ range: Range<Date>, on day: Date) -> String {
+    range == ClientsCalendarClock.dayRange(day) ? planText("allDay") : hours(range.lowerBound, range.upperBound)
+  }
+  /// Time off, which is kept in hours and mostly taken in days.
+  static func away(_ start: Date, _ end: Date) -> String {
+    let days = [start, end].allSatisfy { ClientsCalendarClock.local.startOfDay(for: $0) == $0 }
+    return whole(start, end, allDay: days)
+  }
 
   static func duration(_ minutes: Int) -> String {
     let hours = max(0, minutes) / 60

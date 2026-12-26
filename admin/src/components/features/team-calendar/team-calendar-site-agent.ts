@@ -62,6 +62,8 @@ const eventOf = (event: TeamCalendarPerson['events'][number]) => ({
   start: event.start, end: event.end, allDay: event.allDay,
   kind: event.away ? 'away' : event.free ? 'free' : 'busy',
   ...(event.title !== undefined ? { title: event.title } : {}),
+  // Which way a shift's journey goes: it is named after its shift.
+  ...(event.leg ? { journey: event.leg } : {}),
   ...(event.location ? { location: event.location } : {}),
   ...(event.guests ? { guests: event.guests } : {}),
   ...(event.moreGuests ? { moreGuests: event.moreGuests } : {}),
@@ -124,7 +126,8 @@ export const createTeamCalendarCapabilities = (page: TeamCalendarPageTools): Sit
           // The page is narrowed to this calendar: its row in the menu was pressed, or calendar_show named it.
           ...(calendar.id === shown.calendarId ? { shownAlone: true } : {}),
           events: calendar.events.slice(0, MAX_EVENTS).map((event) => ({
-            title: event.title, start: event.start, end: event.end, allDay: event.allDay,
+            title: event.title, ...(event.leg ? { journey: event.leg } : {}),
+            start: event.start, end: event.end, allDay: event.allDay,
             ...(event.location ? { location: event.location } : {}), away: event.away,
             people: event.everyone ? 'everyone' : shown.roster
               .filter((person) => event.attendees.includes(person.userId)).map((person) => shown.nameOf(person)),

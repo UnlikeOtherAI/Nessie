@@ -29,8 +29,7 @@ export const CheckList = ({ checks, sentence, eventOf, words }: {
             <span className="cal-check-what">{sentence(check)}</span>
             {event ? (
               <span className="cal-row-note">
-                {[event.title, event.leg ? words.t(`travel.${event.leg}`) : undefined,
-                  words.when(new Date(event.start), new Date(event.end), event.allDay)].filter(Boolean).join(', ')}
+                {[words.titleOf(event), words.when(new Date(event.start), new Date(event.end), event.allDay)].join(', ')}
               </span>
             ) : null}
           </span>

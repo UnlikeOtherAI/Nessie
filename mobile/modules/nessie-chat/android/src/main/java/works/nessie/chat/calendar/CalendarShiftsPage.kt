@@ -155,13 +155,9 @@ internal fun PlanChecks(
     checks.forEach { check ->
         val event = opens?.let { key -> events.firstOrNull { it.id == check.text(key) } }
         val span = event?.let(::calendarEventInterval)
-        // A journey of a shift by which way it goes: both are named after the shift.
-        val way = event?.text("leg").orEmpty()
         NessieListRow(session.checkSentence(check, clock, people, bookables) { id -> events.firstOrNull { it.id == id } }, titleLines = 4,
-            subtitle = if (event == null || span == null) null else listOf(
-                event.text("title"), if (way.isEmpty()) "" else session.plan(if (way == "back") "travel.back" else "travel.there"),
-                clock.whole(span.start, span.end, event.optBoolean("allDay")),
-            ).filter(String::isNotEmpty).joinToString(", "),
+            subtitle = if (event == null || span == null) null
+                else session.planTitle(event) + ", " + clock.whole(span.start, span.end, event.optBoolean("allDay")),
             leading = NessieRowLeading.Icon(NessieIconName.Warning, NessieTone.Warning),
             accessory = event?.let { NessieRowAccessory.Chevron },
             onClick = event?.let { { session.open(calendarEventAddress(it.id)) } })

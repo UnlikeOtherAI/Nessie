@@ -332,6 +332,7 @@ export const TeamCalendarView = ({ onNew }: {
               statuses={statuses}
               team={team}
               todayKey={todayKey}
+              words={words}
             />
           )}
           <ul aria-label={t('legend.label')} className="tcal-legend">

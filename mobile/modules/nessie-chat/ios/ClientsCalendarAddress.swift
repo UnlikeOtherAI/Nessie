@@ -48,12 +48,6 @@ enum ClientsCalendarClock {
       end > start else { return nil }
     return start..<end
   }
-  static func times(_ range: Range<Date>, includingDate: Bool = true) -> String {
-    let formatter = DateIntervalFormatter()
-    formatter.dateStyle = includingDate ? .short : .none
-    formatter.timeStyle = .short
-    return formatter.string(from: range.lowerBound, to: range.upperBound)
-  }
   static func roundedNow(_ seconds: Double) -> Date {
     Date(timeIntervalSince1970: ceil(Date().timeIntervalSince1970 / seconds) * seconds)
   }
@@ -125,8 +119,9 @@ enum ClientsCalendarClock {
     let events = connected ? person["events"].items : []
     let off = person["timeOff"].items
     func until(_ key: String, _ instant: Date) -> String {
-      let time = instant.formatted(date: local.isDate(instant, inSameDayAs: now) ? .omitted : .abbreviated, time: .shortened)
-      return calendarText(key, ["time": time])
+      let today = local.isDate(instant, inSameDayAs: now)
+      let style = Date.FormatStyle(date: today ? .omitted : .abbreviated, time: .shortened, locale: chatLocale())
+      return calendarText(key, ["time": instant.formatted(style)])
     }
     func covering(_ blocks: [Range<Date>]) -> Date? {
       var end = now

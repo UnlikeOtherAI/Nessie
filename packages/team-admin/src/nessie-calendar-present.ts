@@ -57,6 +57,10 @@ const answersTo = (row: Answering): Answer[] => {
 export const saidNo = (row: Answering, userId: string): boolean =>
   answersTo(row).some((answer) => answer.userId === userId && answer.answer === 'declined')
 
+/** Which way a shift's journey goes. A journey of its own goes one way and says nothing. */
+export const legOf = (row: Pick<NessieEventRow, 'shiftId' | 'leg'>): Pick<NessieCalendarEvent, 'leg'> =>
+  (row.shiftId ? { leg: row.leg === 'back' ? 'back' : 'there' } : {})
+
 /** The rows as this reader sees them, in the order given. */
 export const presentNessieEvents = async (
   db: NessieCalendarDb,
@@ -127,7 +131,8 @@ export const presentNessieEvents = async (
       ...(row.breakMinutes !== null ? { breakMinutes: row.breakMinutes } : {}),
       ...(row.distanceKm !== null ? { distanceKm: row.distanceKm } : {}),
       ...(booked.length > 0 ? { bookables: booked } : {}),
-      ...(row.shiftId ? { shiftId: row.shiftId, leg: row.leg === 'back' ? 'back' as const : 'there' as const } : {}),
+      ...(row.shiftId ? { shiftId: row.shiftId } : {}),
+      ...legOf(row),
       ...(repeat && row.seriesId ? { seriesId: row.seriesId, repeat } : {}),
       ...(answers.length > 0 ? { answers: answers.map((answer) => ({
         userId: answer.userId,

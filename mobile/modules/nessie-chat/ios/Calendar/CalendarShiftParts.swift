@@ -54,21 +54,12 @@ struct PlanChecks: View {
   /// Nil in the editor, where nothing is to be left.
   var navigate: ((String) -> Void)?
 
-  /// Which event it is: a journey of a shift by which way it goes, since both are named after the shift.
-  private func about(_ event: ChatValue) -> String {
-    let leg = event["leg"].text
-    return [
-      event["title"].text, leg.isEmpty ? "" : planText(leg == "back" ? "travel.back" : "travel.there"),
-      PlanClock.whole(event)
-    ].filter { !$0.isEmpty }.joined(separator: ", ")
-  }
-
   var body: some View {
     ForEach(Array(checks.enumerated()), id: \.offset) { _, check in
       let event = events.first { !$0.id.isEmpty && $0.id == check[opens].text }
       NessieListRow(
         planCheckSentence(check, people: people, bookables: bookables, events: events, reader: reader),
-        subtitle: event.map(about),
+        subtitle: event.map { planTitle($0) + ", " + PlanClock.whole($0) },
         leading: .icon(.warning, tone: .warning), accessory: navigate == nil || event == nil ? .none : .chevron,
         titleLines: 4, action: navigate.flatMap { navigate in
           event.map { event in { navigate(CalendarPlan.address(event: event.id)) } }

@@ -55,6 +55,9 @@ export const useCalendarWords = () => {
         (calendar.kind === 'person' ? t('calendar.mine')
           // The calendar for shifts is named by what it is until somebody names it.
           : calendar.name || (calendar.schedule ? t('calendar.schedule') : '')),
+      /** What an event is called where only its name is told: a shift's journey, named after it, says which way. */
+      titleOf: (event: { title: string; leg?: 'there' | 'back' | undefined }): string =>
+        (event.leg ? `${event.title}, ${t(`travel.${event.leg}`)}` : event.title),
       dueDate: (value: string): string => day.format(localDate(value)),
     }
   }, [locale, t])

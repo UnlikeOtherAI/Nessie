@@ -2,7 +2,7 @@ import type { Prisma, PrismaClient } from '@prisma/client'
 import type { NessieCalendar, NessieCalendarEvent, TeamCalendarPerson } from '@nessie/schemas'
 
 import { isOnlineEvent, type ConnectedCalendarEvent } from './calendar-connections.js'
-import { presentNessieEvents, saidNo, whereItIs } from './nessie-calendar-present.js'
+import { legOf, presentNessieEvents, saidNo, whereItIs } from './nessie-calendar-present.js'
 import {
   listNessieCalendars, readNessieCalendarOwners, readTeamNessieEvents, type TeamNessieEvent,
 } from './nessie-calendars.js'
@@ -119,7 +119,7 @@ export const readNessieWeek = async (
                 ...(isOnlineEvent({ location }) ? { online: true as const } : {}),
                 // Who it takes time from: it is the team's (or the project's) own to tell its readers.
                 ...(event.everyone ? { everyone: true as const } : { people: event.attendeeUserIds }),
-                eventId: event.id, kind: event.kind,
+                eventId: event.id, kind: event.kind, ...legOf(event),
               },
               meetingKey: `nessie:${event.id}`,
             }

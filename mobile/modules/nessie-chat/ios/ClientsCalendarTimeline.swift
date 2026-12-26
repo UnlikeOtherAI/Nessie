@@ -16,7 +16,7 @@ struct ClientsCalendarTimeline: View {
     let ticks = [0, 6, 12, 18].compactMap { hour -> NessieCalendarTick? in
       guard let value = ClientsCalendarClock.local.date(bySettingHour: hour, minute: 0, second: 0, of: day),
             range.contains(value) else { return nil }
-      return NessieCalendarTick(position(value, in: range), value.formatted(date: .omitted, time: .shortened))
+      return NessieCalendarTick(position(value, in: range), PlanClock.time(value))
     }
     // Shading means outside working hours, so a row without hours has none.
     let working = hours == .null ? [NessieCalendarSpan(0, 1)]
@@ -50,7 +50,8 @@ struct ClientsCalendarTimeline: View {
 
   private func block(_ interval: Range<Date>, in range: Range<Date>, title: String,
                      tone: NessieTone, action: (() -> Void)? = nil) -> NessieCalendarBlock {
-    let times = ClientsCalendarClock.times(interval.clamped(to: range), includingDate: false)
-    return NessieCalendarBlock(span(interval, in: range), label: title + " · " + times, tone: tone, action: action)
+    NessieCalendarBlock(
+      span(interval, in: range), label: title + " · " + PlanClock.hours(interval.clamped(to: range), on: day),
+      tone: tone, action: action)
   }
 }

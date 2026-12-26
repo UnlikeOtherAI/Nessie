@@ -244,6 +244,14 @@ test('a team larger than a family takes its colours from the whole palette, chos
   assert.deepEqual(['a', 'c', 'd', 'e', 'f', 'g'].map((id) => colours.get(id)), ['blue', 'violet', 'orange', 'pink', 'sun', 'blue'])
 })
 
+test("a shift's journey keeps the way it goes: it carries the shift's name", () => {
+  const [row] = layoutAvailability([person('petr', { events: [
+    timed('there', at(0, 7), at(0, 8), { title: 'Roof install', leg: 'there' }),
+    timed('shift', at(0, 8), at(0, 16), { title: 'Roof install' }),
+  ] })], [MONDAY], DEFAULT_VISIBLE_HOURS)
+  assert.deepEqual(row!.blocks.map((block) => [block.id, block.leg]), [['there', 'there'], ['shift', undefined]])
+})
+
 test('one meeting on several rows names the other people in it, in row order', () => {
   const demo = (id: string) => timed(id, at(0, 10), at(0, 11), { title: 'Demo', meeting: 'm1' })
   const rows = layoutAvailability([

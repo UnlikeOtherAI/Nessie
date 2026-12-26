@@ -2,6 +2,7 @@ import Foundation
 
 // The words belong to the app; these checks need none of them.
 func localizedText(_ key: String, table: String) -> String { key }
+func chatLocale() -> Locale { Locale(identifier: "en-GB") }
 func L(_ key: String) -> String { key }
 
 var checks = 0

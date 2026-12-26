@@ -111,8 +111,9 @@ internal fun CalendarAvailability(session: PageSession, actions: PageActions, ho
         fun saveEntries(next: List<JSONObject>) =
             save(OFF, if (next.isEmpty()) JSONObject.NULL else JSONObject().put("entries", JSONArray(next)))
 
+        val clock = remember(session.copy) { PlanClock(session) }
         ahead.forEach { row ->
-            PageNote(session.copy.date(row.text("start")) + " · " + session.copy.date(row.text("end")))
+            calendarEventInterval(row)?.let { PageNote(clock.away(it.start, it.end)) }
             PageButton(t("timeOff.remove"), actions.busy == null) { saveEntries(kept.filter { it.id != row.id }) }
         }
         LocalDateTimeRow(session.copy, t("timeOff.from"), from, { from = it },

@@ -40,6 +40,8 @@ export type LaneBlock = {
   end: Date
   /** Absent for a busy block: the reader may know only the time. */
   title?: string
+  /** Which way a shift's journey goes: it is named after its shift. */
+  leg?: 'there' | 'back'
   location?: string
   /** Who it is with, where its owner shows guests. */
   guests?: string[]
@@ -119,7 +121,7 @@ export const visibleHoursFor = (people: readonly TeamCalendarPerson[], days: rea
 }
 
 type Stretch = TimeInterval
-  & Pick<LaneBlock, 'kind' | 'allDay' | 'title' | 'location' | 'guests' | 'moreGuests' | 'meeting' | 'guestReplies'
+  & Pick<LaneBlock, 'kind' | 'allDay' | 'title' | 'leg' | 'location' | 'guests' | 'moreGuests' | 'meeting' | 'guestReplies'
     | 'online' | 'people' | 'everyone' | 'eventId'> & { id: string }
 
 const stretchesOf = (person: TeamCalendarPerson): Stretch[] => [
@@ -129,6 +131,7 @@ const stretchesOf = (person: TeamCalendarPerson): Stretch[] => [
     kind: event.away ? 'away' : event.free ? 'free' : 'busy',
     allDay: event.allDay,
     ...(event.title !== undefined ? { title: event.title } : {}),
+    ...(event.leg ? { leg: event.leg } : {}),
     ...(event.location ? { location: event.location } : {}),
     ...(event.guests ? { guests: event.guests } : {}),
     ...(event.moreGuests ? { moreGuests: event.moreGuests } : {}),

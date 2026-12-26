@@ -105,7 +105,9 @@ sharing works with all four unchanged.
   event never goes back to being a draft.
 - **A shift's journeys follow it** (`shiftId`, `leg` `there` or `back`). Move the
   shift, change its people or remove it, and they go with it. Changing the
-  journey itself changes the shift's travel.
+  journey itself changes the shift's travel. Both are named after the shift, so
+  wherever only a name is told it says which way it goes (`titleOf` on the web,
+  `planTitle` in the apps); the team's week carries `leg` for that.
 - **A crew brings what it has.** Naming a crew without naming people brings its
   people, its lead and the vehicles it usually takes. Changing the crew changes
   its shifts still ahead.

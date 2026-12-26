@@ -94,7 +94,7 @@ struct ClientsCalendarAvailability: View {
     ForEach(entries.filter { ending($0) > Date() }, id: \.self) { entry in
       if let start = ClientsCalendarClock.date(entry["start"] ?? ""), ending(entry) > start {
         HStack(spacing: NessieSpace.s0) {
-          NessieListRow(ClientsCalendarClock.times(start..<ending(entry)), leading: .icon(.sun))
+          NessieListRow(PlanClock.away(start, ending(entry)), leading: .icon(.sun))
           NessieIconButton(.trash, label: calendarText("timeOff.remove")) {
             saveEntries(entries.filter { $0["id"] != entry["id"] })
           }

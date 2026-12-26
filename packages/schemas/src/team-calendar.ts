@@ -128,10 +128,12 @@ export const TeamCalendarEventSchema = z.object({
   everyone: z.literal(true).optional(),
   /**
    * For an event of a calendar kept in Nessie, shown with its title: the event
-   * itself, so it can be opened, and what kind it is. Never on a busy block.
+   * itself, so it can be opened, what kind it is, and which way a shift's
+   * journey goes: it is named after its shift. Never on a busy block.
    */
   eventId: z.string().optional(),
   kind: NessieEventKindSchema.optional(),
+  leg: z.enum(['there', 'back']).optional(),
   /**
    * One meeting on more than one person's row in this answer: events carrying
    * the same `meeting` are one meeting. Present only on an event shown with

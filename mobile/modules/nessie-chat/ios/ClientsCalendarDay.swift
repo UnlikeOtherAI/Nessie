@@ -113,9 +113,7 @@ struct ClientsCalendarDay: View {
      "needs_permission": "row.needsPermission"][person["calendar"].text].map { calendarText($0) }
   }
   private func onDay(_ event: ChatValue) -> Bool { ClientsCalendarClock.range(event)?.overlaps(range) == true }
-  private func time(_ interval: Range<Date>) -> String {
-    ClientsCalendarClock.times(interval, includingDate: false)
-  }
+  private func time(_ interval: Range<Date>) -> String { PlanClock.hours(interval, on: day) }
 
   private func events(_ events: [ChatValue], calendar: ChatValue?) -> some View {
     ForEach(events.filter(onDay).sorted { $0["start"].text < $1["start"].text }, id: \.self) { event in
@@ -128,7 +126,7 @@ struct ClientsCalendarDay: View {
   }
 
   static func title(_ event: ChatValue) -> String {
-    if !event["title"].text.isEmpty { return event["title"].text }
+    if !event["title"].text.isEmpty { return planTitle(event) }
     return calendarText(event["away"].yes ? "away" : event["free"].yes ? "free" : "busy")
   }
 }

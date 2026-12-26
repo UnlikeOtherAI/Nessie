@@ -102,6 +102,13 @@ dbTest('journeys keep to their shift: its time, its people and its vehicle', asy
     fromPlaceId: [depot.id, site.id].sort()[0], toPlaceId: [depot.id, site.id].sort()[1], distanceKm: 32, minutes: 45,
   }], 'the next shift there knows how long the way takes')
 
+  // On the team's week all three carry the shift's name, so a journey says which way it goes.
+  const week = (await team.call<TeamCalendarWeek>('GET', `/api/v1/comms/calendar/team-week?${WEEK}`)).data
+  assert.deepEqual(week.people.find((person) => person.userId === users.petr)!.events
+    .map((event) => [event.title, event.kind, event.leg]).sort(), [
+    [made.title, 'journey', 'back'], [made.title, 'journey', 'there'], [made.title, 'shift', undefined],
+  ])
+
   // The shift moves and loses Eva; its journeys do the same without being asked.
   await team.call('PATCH', `${EVENTS}/${made.id}`, { start: at('09:00'), attendees: [users.petr] })
   const moved = await team.detail(made.id)

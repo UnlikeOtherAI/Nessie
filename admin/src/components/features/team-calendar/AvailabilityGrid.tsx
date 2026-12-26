@@ -3,6 +3,7 @@ import type { NessieCalendar, NessieCalendarEvent } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 
 import { userDisplayLabel } from '../../../lib/user-display-label'
+import type { CalendarWords } from '../calendar/useCalendarWords'
 import {
   clockDifferenceHours, LANE_REASONS, othersInMeeting, zonePlace,
   type AvailabilityRow, type CalendarLane, type FreeSlotBlock, type LaneBlock, type PersonNow, type VisibleHours,
@@ -31,7 +32,7 @@ export type AvailabilityFormats = {
  */
 export const AvailabilityGrid = ({
   rows, days, hours, now, nowPercent, statuses, colours, formats, todayKey, onOpenPerson, free, onPickSlot, team,
-  calendars, ownEvents, onOpenEvent,
+  calendars, ownEvents, onOpenEvent, words,
 }: {
   rows: readonly AvailabilityRow[]
   days: readonly Date[]
@@ -67,6 +68,7 @@ export const AvailabilityGrid = ({
   ownEvents: ReadonlySet<string>
   /** Open an event kept in Nessie in full. */
   onOpenEvent: (eventId: string) => void
+  words: CalendarWords
 }) => {
   const { t, i18n } = useTranslation('teamCalendar')
   const nameOf = (row: { displayName: string | null; self: boolean }) =>
@@ -148,7 +150,7 @@ export const AvailabilityGrid = ({
   const cardOfCalendarEvent = (calendar: NessieCalendar, event: NessieCalendarEvent): CardTarget => ({
     onOpen: () => onOpenEvent(event.id),
     model: {
-      title: event.title, kind: event.away ? 'away' : 'busy', titled: true,
+      title: words.titleOf(event), kind: event.away ? 'away' : 'busy', titled: true,
       when: timesOf(new Date(event.start), new Date(event.end), event.allDay),
       ...(event.location ? { where: event.location } : {}),
       ...whereOf(event.location, /^https?:\/\//iu.test(event.location?.trim() ?? '')),
@@ -161,7 +163,7 @@ export const AvailabilityGrid = ({
     },
   })
   const whatOf = (block: LaneBlock) =>
-    block.title !== undefined ? block.title || t('untitled')
+    block.title !== undefined ? words.titleOf({ title: block.title || t('untitled'), leg: block.leg })
       : t(block.kind === 'away' ? 'away' : block.kind === 'free' ? 'free' : 'busy')
   // A time later today reads as a time; one on another day names its day too.
   const untilOf = (until: Date) => (dayKey(until) === dayKey(now)
@@ -234,7 +236,7 @@ export const AvailabilityGrid = ({
 
       {calendars ? (
         <CalendarLanes bind={(calendar, event) => cards.handlers(() => cardOfCalendarEvent(calendar, event))}
-          lanes={calendars.lanes} nameOf={calendars.nameOf} onAdd={calendars.onAdd} />
+          lanes={calendars.lanes} nameOf={calendars.nameOf} onAdd={calendars.onAdd} titleOf={words.titleOf} />
       ) : null}
 
       {rows.map((row) => {
@@ -281,8 +283,7 @@ export const AvailabilityGrid = ({
                   type="button"
                 >
                   <span aria-hidden="true" className="tcal-block-text">
-                    {block.title !== undefined ? block.title || t('untitled')
-                      : block.allDay || block.kind === 'away' ? whatOf(block) : ''}
+                    {block.title !== undefined || block.allDay || block.kind === 'away' ? whatOf(block) : ''}
                   </span>
                 </button>
               ))}

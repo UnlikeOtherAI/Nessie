@@ -21,6 +21,13 @@ internal fun PageSession.planCount(key: String, count: Int, vararg values: Pair<
     return plan("$key:$form", *values).replace("%lld", count.toString())
 }
 
+/** What an event is called where only its name is told: a shift's journey is named after it, so it says which way. */
+internal fun PageSession.planTitle(event: JSONObject): String {
+    val title = event.text("title")
+    val leg = event.text("leg")
+    return if (title.isEmpty() || leg.isEmpty()) title else title + ", " + plan("travel.$leg")
+}
+
 /** What a person is called on the calendar: "You" for the reader. */
 internal fun PageSession.planName(person: JSONObject?): String = when {
     person == null -> plan("someone")
@@ -119,6 +126,9 @@ internal class PlanClock(private val session: PageSession) {
             else -> between("${day(start)} ${time(start)}", "${day(end)} ${time(end)}")
         }
     }
+
+    /** Time off, which is kept in hours and mostly taken in days. */
+    fun away(start: Date, end: Date): String = whole(start, end, allDay = listOf(start, end).all { it == it.atPlanHour(0) })
 
     /** What a row says of an entry on one day: the hours that are on it. With no day it says the day too. */
     fun on(entry: PlanEntry, day: Date?): String {

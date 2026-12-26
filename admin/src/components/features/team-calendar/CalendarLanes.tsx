@@ -10,9 +10,10 @@ import { CalendarRowName } from './RowNames'
  * its title: hovering shows its card, pressing its details, and the plus adds
  * one where the reader may: a team's calendar can be left to its planners.
  */
-export const CalendarLanes = ({ lanes, bind, nameOf, onAdd }: {
+export const CalendarLanes = ({ lanes, bind, nameOf, titleOf, onAdd }: {
   lanes: readonly CalendarLane[]
   nameOf: (calendar: NessieCalendar) => string
+  titleOf: (event: NessieCalendarEvent) => string
   /** What an event's block spreads to show its card and its details. */
   bind: (calendar: NessieCalendar, event: NessieCalendarEvent) => ComponentProps<'button'>
   onAdd: (calendar: NessieCalendar) => void
@@ -26,7 +27,7 @@ export const CalendarLanes = ({ lanes, bind, nameOf, onAdd }: {
             <div className="tcal-lane" role="cell">
               {blocks.map((block) => (
                 <button
-                  aria-label={[name, block.event.title, block.event.location].filter(Boolean).join(', ')}
+                  aria-label={[name, titleOf(block.event), block.event.location].filter(Boolean).join(', ')}
                   className="tcal-block tcal-calendar-event"
                   data-kind={block.event.away ? 'away' : 'busy'}
                   data-titled=""
@@ -35,7 +36,7 @@ export const CalendarLanes = ({ lanes, bind, nameOf, onAdd }: {
                   style={{ left: `${block.left}%`, width: `${block.width}%` }}
                   type="button"
                 >
-                  <span aria-hidden="true" className="tcal-block-text">{block.event.title}</span>
+                  <span aria-hidden="true" className="tcal-block-text">{titleOf(block.event)}</span>
                 </button>
               ))}
             </div>
