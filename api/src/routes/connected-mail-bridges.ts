@@ -8,7 +8,6 @@ import {
   PERSON_MESSAGE_AUTHORSHIP,
   ShareMailToChannelInputSchema,
   buildEntityPath,
-  type AuthorizedActionContext,
   type ConnectedMailConversation,
 } from '@nessie/schemas'
 import {
@@ -24,9 +23,8 @@ import {
   readConnectedMailConversation,
   taskTeamScope,
   type Actor,
-  type ConnectedMailDeps,
 } from '@nessie/team-admin'
-import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
+import type { FastifyInstance } from 'fastify'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { financeBookKeyWhere } from '../services/finance-entities/scope.js'
 import { taskEventOriginFor } from '../lib/task-event-origin.js'
@@ -41,19 +39,10 @@ import { deliverCreatedMessage } from '../services/message-delivery.js'
 import { createHumanTask } from '../services/tasks.js'
 import type { RouteDeps } from './types.js'
 import { registerConnectedMailCalendarRoutes } from './connected-mail-calendar.js'
+import type { createConnectedMailRouteContext } from './connected-mail-route-context.js'
 
-type ActorFn = (
-  request: FastifyRequest,
-  reply: FastifyReply,
-) => { context: AuthorizedActionContext; mailActor: Actor } | null
-
-export type ConnectedMailBridgeOptions = {
-  actor: ActorFn
-  requireMutation: (request: FastifyRequest, reply: FastifyReply) => boolean
-  fail: (reply: FastifyReply, error: unknown) => FastifyReply
-  serviceDeps: ConnectedMailDeps
-  noStore: (reply: FastifyReply) => void
-}
+/** What the mail routes share: the route context itself, so its actor carries everything a route may use. */
+export type ConnectedMailBridgeOptions = ReturnType<typeof createConnectedMailRouteContext>
 
 const reviewMailPath = (input: { source: string; accountId: string; threadId: string; folder?: string }) =>
   `/channels/inbox/mail/${encodeURIComponent(input.source)}/${encodeURIComponent(input.accountId)}`
