@@ -8,12 +8,15 @@
     "A filing deadline can be set back with Mark not submitted.",
     "Get Info offers Retry indexing when a document could not be indexed.",
     "The organisation and profile screens show the real team and organisation names.",
-    "A DeepTest review that waits says why.",
+    "A DeepTest review that waits says why, and a new DeepTest project says when its first review could not start.",
     "The new channel form says team, and that people outside a protected channel request access.",
     "A dashboard conversation no longer offers Leave channel.",
     "The batch action is named for the file type, as on the web.",
     "Project screens no longer show Backlog and Insights doorways that the web does not have.",
     "An agent’s cloud browser tab no longer points to the removed Chrome sign-in import.",
-    "An answered send says Approved to be sent or Not sent."
+    "An answered send says Approved to be sent or Not sent, by whom and when.",
+    "A stopped outreach batch says how many messages went out before it stopped.",
+    "Calls for one phone number show that number’s latest calls.",
+    "Submit for approval on a WhatsApp template is offered only where Nessie can submit it."
   ]
 }

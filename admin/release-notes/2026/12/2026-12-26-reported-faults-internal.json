@@ -18,6 +18,15 @@
     "Nessie Desktop compiles again: the local inference module had lost three imports and still named two removed fields since the crash-reporting change.",
     "The Mac App Store build of Nessie Desktop is recognised by its current app identifier, so it no longer reports itself to the page as a direct download.",
     "Approving a supplier-bill proposal passes the save its approval by name.",
-    "The feedback privacy test belongs to an API test component, and the calendar schedule test passes lint."
+    "The feedback privacy test belongs to an API test component, and the calendar schedule test passes lint.",
+    "A migration adds the contact list to each contact form submission, fills it from the form and keeps it filled with a trigger, so a waiting marketing confirmation keeps the list it was given.",
+    "The HubSpot import source is gone from the API as well: stored reads answer 410.",
+    "A judged standing calendar permission is weighed only for a new event or a change to an event nobody else is on. Cancelling, and a change to an event with guests, ask.",
+    "A mailbox send is signed once, at the approval gate, and the approved body is the one sent.",
+    "Reading, verifying, confirming and rejecting a Nessie Computer draft check the originating run’s team.",
+    "Verify integrity returns the id of a broken audit entry only when the viewer can open it.",
+    "An agent that lacks a Google or Microsoft account raises one Connect card per account, whichever tool needed it. A new agent-communication scenario covers it.",
+    "Desktop checks the left-running marker under the lock before and after it claims a start, and forgets a computer Nessie refuses.",
+    "Two unused keyword checks are deleted from the worker’s content tools."
   ]
 }
