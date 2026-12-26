@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
@@ -29,6 +29,7 @@ import { OwnPayrollDetails, useOwnPayrollDetails } from './OwnPayrollDetails'
 import { OwnPayslips } from './OwnPayslips'
 import { mePath, ownApi, reviewApi, reviewPath, useEmployeeReceipts, useOwnPayslips } from './useEmployeeFinance'
 import { FinanceBusinessLine } from '../entities/FinanceBusinessLine'
+import { useActiveFinanceEntity, withFinanceEntityParam } from '../../../../facades/finance-entities/active-entity'
 
 const tabs = ['receipts', 'payslips', 'details', 'time'] as const
 const detailPath = (id: string, staff: boolean) => staff ? reviewPath + '&submission=' + id : mePath + '/receipts/' + id
@@ -66,12 +67,15 @@ function EmployeeReceiptDetail({ row, staff, canUse, refresh }: {
   const [returning, setReturning] = useState(false)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const { hasMultiple } = useActiveFinanceEntity()
+  // A staff row says whose books hold the receipt. The file and the decision go to those books.
+  const owned = (path: string) => withFinanceEntityParam(path, row.entityId ?? null, false)
   const decide = async (note?: string) => {
     if (!canUse() || busy) return
     setError('')
     setBusy(true)
     try {
-      await api.post(reviewApi + '/' + row.id, { revision: row.revision, ...(note && { reason: note }) })
+      await api.post(owned(reviewApi + '/' + row.id), { revision: row.revision, ...(note && { reason: note }) })
       refresh()
     } catch (failure) { setError(cashErrorKey(failure)) }
     finally { setBusy(false) }
@@ -93,13 +97,17 @@ function EmployeeReceiptDetail({ row, staff, canUse, refresh }: {
       {missingReturns && <p>{t('employee.earlierUnavailable')}</p>}
     </details>}
     <button className="admin-button admin-button-secondary admin-button-wrap employee-receipt-download" onClick={() => {
-      if (canUse()) void downloadAuthedPath((staff ? reviewApi : ownApi) + '/' + row.id + '/original', row.filename,
+      if (canUse()) void downloadAuthedPath(owned((staff ? reviewApi : ownApi) + '/' + row.id + '/original'), row.filename,
         session?.token ?? null).catch(() => setError('unavailable'))
     }}><Icon name="download" /><span className="grid min-w-0 text-start">
       <span>{t('cash.download')}</span><span className="font-normal text-[color:var(--tx2)] [overflow-wrap:anywhere]">{row.filename}</span>
     </span></button>
     {staff && row.state === 'accepted' && row.receiptId && <button type="button" className="admin-button admin-button-primary"
-      onClick={() => { if (canUse() && row.receiptId) void open(cashReceiptPath(row.receiptId)) }}>{t('cash.openReceipt')}</button>}
+      onClick={() => {
+        if (!canUse() || !row.receiptId) return
+        const path = cashReceiptPath(row.receiptId)
+        void open(hasMultiple ? owned(path) : path)
+      }}>{t('cash.openReceipt')}</button>}
     {staff && row.state === 'sent' && <div className="flex flex-wrap gap-2">
       <button disabled={busy} className="admin-button admin-button-primary" onClick={() => { void decide() }}>{t('employee.accept')}</button>
       <button disabled={busy} className="admin-button admin-button-secondary" onClick={() => setReturning(true)}>{t('employee.return')}</button>
@@ -135,6 +143,15 @@ export function EmployeeFinancePage({ staff = false }: { staff?: boolean }) {
   const showingTime = !creating && !reference && !staff && tab === 'time'
   const showingPay = !creating && !reference && !staff && tab === 'payslips' && (payroll.data?.available || payroll.isError)
   const detail = reference ? query.data?.rows.find(row => row.id === reference) : undefined
+  // A link can open a receipt that another business holds. The page changes to that business before it
+  // shows the receipt, so it is never read or decided under another one's name.
+  const { entities, bookEntityId, selectEntity } = useActiveFinanceEntity()
+  const owner = (staff && detail?.entityId) || null
+  const elsewhere = owner !== null && owner !== bookEntityId
+  const switchTo = elsewhere && entities.some(entity => entity.id === owner) ? owner : null
+  useEffect(() => {
+    if (switchTo) selectEntity(switchTo)
+  }, [selectEntity, switchTo])
   const base = staff ? reviewPath : mePath
   const title = creating ? t('cash.action.receipt') : reference ? t('cash.receipt') : t(staff ? 'employee.queue' : 'employee.title')
   return <div className="flex h-full min-h-0 min-w-0 flex-col" data-nessie-private>
@@ -142,7 +159,7 @@ export function EmployeeFinancePage({ staff = false }: { staff?: boolean }) {
       actions={!staff && !reference && !creating && !showingPay && !showingTime && !showingDetails && query.data ? [{ id: 'add', label: t('cash.action.receipt'),
         priority: 100, primary: true, onSelect: () => { if (query.canUse()) void open(mePath + '/receipts/new?draft=' + crypto.randomUUID()) } }] : []} />
     <PageBody><div className="grid gap-4">
-      {staff && <FinanceBusinessLine />}
+      {staff && (!reference || (detail && !elsewhere)) && <FinanceBusinessLine />}
       {!staff && !reference && !creating && (details.data?.available || showingDetails || timeAvailable || showingTime || payroll.data?.available || tab === 'payslips' && payroll.isError) &&
         <TabBar ariaLabel={t('employee.title')} value={tab} onChange={setTab}
           items={[...(payroll.data?.available || showingPay ? [{ value: 'payslips' as const, label: t('employee.payslips') }] : []),
@@ -156,7 +173,8 @@ export function EmployeeFinancePage({ staff = false }: { staff?: boolean }) {
           : !query.data ? <p role="status">{t('cash.loading')}</p>
           : creating ? <EmployeeReceiptForm draftId={z.string().uuid().safeParse(params.get('draft')).data}
               canUse={query.canUse} onSaved={id => { void open(detailPath(id, false)) }} />
-          : reference ? detail ? <EmployeeReceiptDetail key={detail.id} row={detail} staff={staff}
+          : reference ? switchTo ? <p role="status">{t('cash.loading')}</p>
+            : detail ? <EmployeeReceiptDetail key={detail.id} row={detail} staff={staff}
               canUse={query.canUse} refresh={query.refetch} />
             : <p>{t('cash.recordMissing')}</p>
           : <>
