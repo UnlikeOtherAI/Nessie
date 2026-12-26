@@ -27,6 +27,7 @@ import { FinanceViewTabs } from '../FinanceViewTabs'
 import { CashFacts } from './CashFacts'
 import { LedgerReportFilters, LedgerStatementsWorkspace } from './LedgerStatementsWorkspace'
 import { ReportingForm } from './ReportingForm'
+import { useFinanceBookScope } from '../../../../facades/finance-entities/book-scope'
 
 const secondary = 'admin-button admin-button-secondary admin-button-wrap min-h-11'
 const reportViews = ['cash', 'accounting'] as const
@@ -67,6 +68,7 @@ function CashReportResults({ period, selection, onFilter }: {
     ...(selection.flow && { flow: selection.flow }),
     ...(selection.sourceCurrency && { sourceCurrency: selection.sourceCurrency }),
   })
+  const { entityId } = useFinanceBookScope()
   const [busy, setBusy] = useState(false)
   const [status, setStatus] = useState('')
   const report = query.data
@@ -85,7 +87,7 @@ function CashReportResults({ period, selection, onFilter }: {
   const download = async (id: string, format: 'csv' | 'json') => {
     if (!query.canUse() || busy) return
     setBusy(true); setStatus('')
-    try { await downloadCashReport(id, format, period, readToken?.() ?? null, query.canUse) }
+    try { await downloadCashReport(id, format, period, readToken?.() ?? null, query.canUse, entityId) }
     catch { setStatus('exportFailed') }
     finally { setBusy(false) }
   }

@@ -23,6 +23,7 @@ import { PageBody } from '../../../shared/PageBody'
 import { FormField } from '../../../shared/FormField'
 import { Select } from '../../../shared/FormControls'
 import { FinanceReadState } from '../FinanceReadState'
+import { FinanceBusinessLine } from '../entities/FinanceBusinessLine'
 
 export function MonthlyAccountantPackage() {
   const { t, i18n } = useTranslation('finance')
@@ -57,6 +58,7 @@ export function MonthlyAccountantPackage() {
   return <div className="flex min-h-0 flex-1 flex-col" data-nessie-private>
     <ScreenHeader title={t('cashReports.monthEnd')} onBack={() => { void open('/finance') }} />
     <PageBody><div className="grid gap-3">
+      <FinanceBusinessLine />
     <div className="flex flex-wrap items-end gap-3">
       <FormField label={t('cashReports.packageMonth')}>
         <FinanceInput type="month" value={month} onChange={e => {

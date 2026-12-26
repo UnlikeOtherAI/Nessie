@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useOptionalAuthSession } from '../../../../providers/AuthSessionProvider'
 import { isCurrentTeamContent, readTeamContentContext, runInAdmittedTeamContent,
   type TeamContentContext } from '../../../../lib/team-content-context'
+import { useFinanceBookPath } from '../../../../facades/finance-entities/book-scope'
 import { archiveErrorKey, saveMonthlyArchive } from '../../../../facades/finance-cash-reports/package-download'
 import { PayrollIdentityConfirmation } from '../employee/PayrollIdentityConfirmation'
 
@@ -12,7 +13,8 @@ type Download = {
 
 export function ArchiveDownload(props: Download) {
   const context = readTeamContentContext()
-  return <DownloadAction key={context.generation + props.path} {...props} context={context} />
+  const path = useFinanceBookPath()(props.path)
+  return <DownloadAction key={context.generation + path} {...props} path={path} context={context} />
 }
 
 function DownloadAction({ path, filename, label, primary, canUse, onSaved, context }:

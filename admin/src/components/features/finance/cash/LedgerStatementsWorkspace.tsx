@@ -23,6 +23,7 @@ import {
   ledgerStatements, type LedgerPeriodDates,
 } from './ledger-statement-model'
 import { ReportingForm } from './ReportingForm'
+import { useFinanceBookScope } from '../../../../facades/finance-entities/book-scope'
 
 const reportsPath = '/finance/live/cash/reports'
 const ledgerPath = '/finance/live/general-ledger'
@@ -83,12 +84,13 @@ function LedgerActivityView({ id, selection, back, changePage }: {
 function LedgerStatementDownloads({ report, canUse }: { report: FinanceLedgerStatement; canUse: () => boolean }) {
   const { t } = useTranslation('finance')
   const readToken = useOptionalAuthSession()?.readCurrentToken
+  const { entityId } = useFinanceBookScope()
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
   const download = async (format: 'csv' | 'json') => {
     if (busy || !canUse()) return
     setBusy(true); setFailed(false)
-    try { await downloadLedgerStatement(report, format, readToken?.() ?? null, canUse) }
+    try { await downloadLedgerStatement(report, format, readToken?.() ?? null, canUse, entityId) }
     catch { if (canUse()) setFailed(true) }
     finally { setBusy(false) }
   }

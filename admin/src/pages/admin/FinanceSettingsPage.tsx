@@ -4,12 +4,14 @@ import { useLocation, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { lazyDoorway } from '../../hooks/lazy-doorway'
 import { ConnectedFinanceNativeProvider } from '../../components/features/finance/native-summary/ConnectedFinanceNativeProvider'
+import { FinanceBusinessLine } from '../../components/features/finance/entities/FinanceBusinessLine'
 import { useFinanceNativeIntegration } from '../../components/features/finance/native-summary/integration'
 import { FinanceLiveHelp } from '../../components/features/finance/help/FinanceLiveHelp'
 import { FinanceTermsGate } from '../../components/features/finance/terms/FinanceTermsGate'
 import { LedgerAccountForm, LedgerDrafts, LedgerSetupForm } from '../../components/features/finance/general-ledger/LedgerForms'
 import { FinanceKeyValueList } from '../../components/features/finance/FinanceProposalSection'
 import { FinanceReadState } from '../../components/features/finance/FinanceReadState'
+import { useActiveFinanceEntity } from '../../facades/finance-entities/active-entity'
 import { useGeneralLedger } from '../../facades/finance-general-ledger'
 import { useFinancePageAdmission } from '../../facades/finance-page-read'
 import { financeSettingsPayrollOrigin, financeSettingsTabs } from '../../navigation/finance-settings-paths'
@@ -84,22 +86,28 @@ function LedgerSettings() {
     ? <LedgerSetupForm today={data.today} canUse={query.canUse} onSaved={query.refetch} />
     : <p>{t('ledger.errors.denied')}</p>}</>}</LedgerDrafts>
 }
+// These sections belong to one business. The others cover the team or choose their own business.
+const bookSections: readonly string[] = ['banks', 'reporting', 'labels', 'ledger']
+
 function SettingsContent() {
   const { t } = useTranslation('finance')
   const { issuer } = useFinanceNativeIntegration()
   const { enabled, identity } = useFinancePageAdmission()
+  const { bookEntityId } = useActiveFinanceEntity()
   const { pathname, state } = useLocation()
   const open = useOpenRoute()
   const [section, setSection] = useTabParam('section', financeSettingsTabs, 'banks',
     { clears: ['tab', 'ratePage', 'rateFrom', 'rateTo', 'rateDate', 'proposal', 'bankReturn', 'add', 'employer'] })
+  const books = bookSections.includes(section)
   return <div className="flex h-full min-h-0 min-w-0 flex-col" data-nessie-private>
     <ScreenHeader title={t('bankSettings.settings')} leading={<Icon name="settings" size="lg" />}
       onBack={() => { void open(financeSettingsPayrollOrigin(state) ?? '/admin', { replace: true }) }} />
     <PageBody>{enabled ? <>
       <TabBar ariaLabel={t('bankSettings.settings')} value={section} touchTarget role="tablist" idPrefix="finance-settings" onChange={setSection}
         items={financeSettingsTabs.map(value => ({ value, label: t('bankSettings.tabs.' + value) }))} />
-      <div key={identity + pathname + section} role="tabpanel" id={'finance-settings-tabpanel-' + section}
+      <div key={identity + pathname + section + (books ? bookEntityId ?? '' : '')} role="tabpanel" id={'finance-settings-tabpanel-' + section}
         aria-labelledby={'finance-settings-tab-' + section} className="grid min-w-0 gap-4">
+        {books && <FinanceBusinessLine />}
         {section === 'entities' && <FinanceBusinessEntitiesPanel />}
         {section === 'access' && <><FinanceTeamAccess /><PayrollAccess /></>}
         {section === 'banks' && <BankConnections />}

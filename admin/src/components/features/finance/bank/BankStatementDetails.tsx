@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { FinanceCashCommandSchema } from '@nessie/schemas/finance-cash'
 import { useCashPage } from '../../../../facades/finance-cash/api'
 import { bankDate, bankDecisionModel, bankInstant, bankListPath, bankStatementModel, type BankDecision } from '../../../../facades/finance-cash/bank-model'
+import { useFinanceBookPath } from '../../../../facades/finance-entities/book-scope'
 import { downloadAuthedPath } from '../../../../lib/uploads'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useOptionalAuthSession } from '../../../../providers/AuthSessionProvider'
@@ -18,6 +19,7 @@ import { FinanceKeyValueList } from '../FinanceProposalSection'
 import { BankFeedback } from './BankFeedback'
 import { BankStatementProposals } from './BankStatementProposals'
 import { useBankMutation } from './useBankMutation'
+import { FinanceBusinessLine } from '../entities/FinanceBusinessLine'
 
 const commandFor = { close: 'statementClose', reopen: 'statementReopen', correct: 'statementCorrect' } as const
 
@@ -29,6 +31,7 @@ export function BankStatementDetails({ id, accountId, proposalId }: {
   const locale = i18n.language
   const open = useOpenRoute()
   const session = useOptionalAuthSession()
+  const bookPath = useFinanceBookPath()
   const [selected, setDecision] = useState<{ decision: BankDecision; revision: number }>()
   const decision = selected?.decision
   const [values, setValues] = useState<Record<string, string>>({})
@@ -65,6 +68,7 @@ export function BankStatementDetails({ id, accountId, proposalId }: {
       actions={canWrite ? model?.decisions.map((action, index) => ({ id: action, label: t('bank.action.' + action),
         primary: index === 0, priority: 100 - index, onSelect: () => request(action) })) : []} />
     <PageBody>
+      <FinanceBusinessLine />
       {!query.data ? <BankFeedback error={query.isError ? query.error : undefined} retry={query.refetch} />
         : !statement || !model ? <p role="alert">{t('bank.missing')}</p> : <>
           <BankStatementProposals statementId={id.toLowerCase()} accountId={accountId}
@@ -77,7 +81,7 @@ export function BankStatementDetails({ id, accountId, proposalId }: {
               onClick={() => {
                 if (!query.canUse()) return
                 setProblem(undefined)
-                void downloadAuthedPath('/api/v1/finance/cash/statements/' + id + '/original',
+                void downloadAuthedPath(bookPath('/api/v1/finance/cash/statements/' + id + '/original'),
                   statement.filename!, session?.token ?? null).catch(setProblem)
               }}>{t('bank.download')}</Button> : null}
           </Section>

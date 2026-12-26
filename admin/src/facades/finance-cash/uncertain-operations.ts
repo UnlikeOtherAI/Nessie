@@ -4,25 +4,32 @@ import { scopedContentStorageKey, type TeamContentContext } from '../../lib/team
 
 const prefix = 'finance:check-operation:'
 
+/** `entityId` is null for the team's default business, whose operations need no business named. */
+export type UncertainCashOperation = { key: string; entityId: string | null }
+
 // Separate from the replay slot. Reading a receipt must never issue a fresh key for a retried command.
-export function markCashOperation(scope: TeamContentContext, key: string, uncertain: boolean) {
+export function markCashOperation(
+  scope: TeamContentContext, key: string, uncertain: boolean, entityId: string | null = null,
+) {
   const slot = scopedContentStorageKey(prefix + key, scope)
   if (!slot) return
-  if (uncertain) writeStored(slot, true)
+  if (uncertain) writeStored(slot, entityId ?? true)
   else removeStored(slot)
 }
 
-export function uncertainCashOperations() {
+export function uncertainCashOperations(): UncertainCashOperation[] {
   const start = scopedContentStorageKey(prefix)
   if (!start) return []
-  const keys: string[] = []
+  const operations: UncertainCashOperation[] = []
   try {
     for (let index = 0; index < window.localStorage.length; index++) {
       const slot = window.localStorage.key(index)
-      if (!slot?.startsWith(start) || readStored(slot) !== true) continue
+      if (!slot?.startsWith(start)) continue
+      const stored = readStored(slot)
+      if (stored !== true && typeof stored !== 'string') continue
       const parsed = FinanceCashRecoveryKeySchema.safeParse(slot.slice(start.length))
-      if (parsed.success) keys.push(parsed.data)
+      if (parsed.success) operations.push({ key: parsed.data, entityId: stored === true ? null : stored })
     }
   } catch { return [] }
-  return keys.sort()
+  return operations.sort((left, right) => left.key < right.key ? -1 : 1)
 }

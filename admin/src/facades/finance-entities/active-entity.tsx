@@ -1,7 +1,9 @@
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useLocation, useSearchParams } from 'react-router-dom'
 import { useFinanceEntities, type FinanceEntity } from './api'
 import { useFinancePageAdmission } from '../finance-page-read'
+
+export { withFinanceEntityParam } from './book-scope'
 
 type ActiveFinanceEntityValue = {
   readonly entities: readonly FinanceEntity[]
@@ -12,6 +14,11 @@ type ActiveFinanceEntityValue = {
   readonly entityLoadFailed: boolean
   readonly entitySelectionInvalid: boolean
   readonly hasMultiple: boolean
+  /** The business whose books the pages work on: null is the default one, '' one that cannot be named. */
+  readonly bookEntityId: string | null
+  /** False until the business is known. A refresh of the list keeps the business already in use. */
+  readonly bookReady: boolean
+  readonly bookIsDefault: boolean
   selectEntity(entityId: string): void
 }
 
@@ -47,6 +54,9 @@ const fallbackValue: ActiveFinanceEntityValue = {
   entityLoadFailed: false,
   entitySelectionInvalid: false,
   hasMultiple: false,
+  bookEntityId: null,
+  bookReady: true,
+  bookIsDefault: true,
   selectEntity: () => undefined,
 }
 
@@ -94,6 +104,15 @@ export function ActiveFinanceEntityProvider({ children }: { children: ReactNode 
     return entities[0] ?? null
   }, [defaultEntityId, entities, entitySelectionInvalid, remembered, urlEntityId])
 
+  // Finance links inside a page do not repeat `?entityId=`. Remember the business an address opened,
+  // so the next page keeps working on the same books.
+  const openedId = urlEntityId ? activeEntity?.id : undefined
+  useEffect(() => {
+    if (!openedId || !teamKey) return
+    setSelectedByTeam(prev => prev[teamKey] === openedId ? prev : { ...prev, [teamKey]: openedId })
+    writeStoredEntityId(teamKey, openedId)
+  }, [openedId, teamKey])
+
   const selectEntity = useCallback((entityId: string) => {
     const match = entities.find(e => e.id === entityId || e.slug === entityId)
     if (!match) return
@@ -116,34 +135,36 @@ export function ActiveFinanceEntityProvider({ children }: { children: ReactNode 
     ? null
     : (activeEntity?.id ?? urlEntityId ?? (entityLoadFailed ? remembered : null))
 
+  const isLoading = Boolean(admission.enabled && query.isLoading)
+  // Returning to the tab reads the list again. Until it answers, the books stay on the business in use.
+  const settled = useRef<{ teamKey: string; entityId: string | null; defaultEntityId: string | null } | null>(null)
+  if (admission.enabled && !isLoading && !entityLoadFailed)
+    settled.current = { teamKey, entityId: activeEntityId, defaultEntityId }
+  const known = settled.current?.teamKey === teamKey ? settled.current : null
+  const bookEntityId = entitySelectionInvalid ? '' : (activeEntityId ?? known?.entityId ?? null)
+  const bookReady = bookEntityId !== null || known !== null || !isLoading
+  const bookIsDefault = bookEntityId === null
+    || bookEntityId === (defaultEntityId ?? known?.defaultEntityId ?? null)
+
   const value = useMemo<ActiveFinanceEntityValue>(() => ({
     entities,
     activeEntity,
     activeEntityId,
     defaultEntityId,
-    isLoading: Boolean(admission.enabled && query.isLoading),
+    isLoading,
     entityLoadFailed,
     entitySelectionInvalid,
     hasMultiple: entities.length > 1,
+    bookEntityId,
+    bookReady,
+    bookIsDefault,
     selectEntity,
   }), [
-    activeEntity, activeEntityId, admission.enabled, defaultEntityId, entities, entityLoadFailed,
-    entitySelectionInvalid, query.isLoading, selectEntity,
+    activeEntity, activeEntityId, bookEntityId, bookIsDefault, bookReady, defaultEntityId, entities,
+    entityLoadFailed, entitySelectionInvalid, isLoading, selectEntity,
   ])
 
   return <ActiveFinanceEntityContext.Provider value={value}>{children}</ActiveFinanceEntityContext.Provider>
 }
 
 export const useActiveFinanceEntity = (): ActiveFinanceEntityValue => useContext(ActiveFinanceEntityContext)
-
-export function withFinanceEntityParam(
-  path: string,
-  entityId: string | null | undefined,
-  preserveEmpty = false,
-): string {
-  if (!entityId && !preserveEmpty) return path
-  const [pathname, rawSearch = ''] = path.split('?')
-  const params = new URLSearchParams(rawSearch)
-  params.set('entityId', entityId ?? '')
-  return `${pathname}?${params.toString()}`
-}

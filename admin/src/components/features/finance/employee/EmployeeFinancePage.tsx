@@ -28,6 +28,7 @@ import { PayrollTimePage, useTime } from '../payroll-time/PayrollTimePage'
 import { OwnPayrollDetails, useOwnPayrollDetails } from './OwnPayrollDetails'
 import { OwnPayslips } from './OwnPayslips'
 import { mePath, ownApi, reviewApi, reviewPath, useEmployeeReceipts, useOwnPayslips } from './useEmployeeFinance'
+import { FinanceBusinessLine } from '../entities/FinanceBusinessLine'
 
 const tabs = ['receipts', 'payslips', 'details', 'time'] as const
 const detailPath = (id: string, staff: boolean) => staff ? reviewPath + '&submission=' + id : mePath + '/receipts/' + id
@@ -141,6 +142,7 @@ export function EmployeeFinancePage({ staff = false }: { staff?: boolean }) {
       actions={!staff && !reference && !creating && !showingPay && !showingTime && !showingDetails && query.data ? [{ id: 'add', label: t('cash.action.receipt'),
         priority: 100, primary: true, onSelect: () => { if (query.canUse()) void open(mePath + '/receipts/new?draft=' + crypto.randomUUID()) } }] : []} />
     <PageBody><div className="grid gap-4">
+      {staff && <FinanceBusinessLine />}
       {!staff && !reference && !creating && (details.data?.available || showingDetails || timeAvailable || showingTime || payroll.data?.available || tab === 'payslips' && payroll.isError) &&
         <TabBar ariaLabel={t('employee.title')} value={tab} onChange={setTab}
           items={[...(payroll.data?.available || showingPay ? [{ value: 'payslips' as const, label: t('employee.payslips') }] : []),

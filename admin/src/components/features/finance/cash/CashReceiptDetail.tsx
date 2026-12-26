@@ -11,6 +11,7 @@ import {
 } from '../../../../facades/finance-cash/receipts'
 import { useFinancePageAdmission } from '../../../../facades/finance-page-read'
 import { payablePath } from '../../../../facades/finance-payables/model'
+import { useFinanceBookPath } from '../../../../facades/finance-entities/book-scope'
 import { downloadAuthedPath } from '../../../../lib/uploads'
 import { LOCAL_BACK_PRIORITY, useLocalBack } from '../../../../navigation/LocalBackContext'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
@@ -29,12 +30,14 @@ import { CashReceiptCategory } from './CashReceiptCategory'
 import { CashReceiptLines } from './CashReceiptLines'
 import { CashReceiptDetach, CashReceiptMatching } from './CashReceiptMatching'
 import { CashReceiptProposals } from './CashReceiptProposals'
+import { FinanceBusinessLine } from '../entities/FinanceBusinessLine'
 
 export function CashReceiptDetail({ id }: { id: string }) {
   const { t, i18n } = useTranslation('finance')
   const { t: tOperations } = useTranslation('operations')
   const { t: tCommon } = useTranslation('common')
   const session = useOptionalAuthSession()
+  const bookPath = useFinanceBookPath()
   const { openAttachment, attachmentViewer } = useAttachmentViewer(session?.token ?? null)
   const { identity } = useFinancePageAdmission()
   const open = useOpenRoute()
@@ -77,7 +80,7 @@ export function CashReceiptDetail({ id }: { id: string }) {
   const download = () => {
     if (!detail || !query.canUse()) return
     setFeedback('')
-    void downloadAuthedPath(cashReceiptOriginalPath(detail.id), detail.filename, session?.token ?? null)
+    void downloadAuthedPath(bookPath(cashReceiptOriginalPath(detail.id)), detail.filename, session?.token ?? null)
       .catch(() => setFeedback('unavailable'))
   }
   return <FinanceInventoryScreen
@@ -93,6 +96,7 @@ export function CashReceiptDetail({ id }: { id: string }) {
         }} /></PageFooter> : null}
     </>}
   >
+    <FinanceBusinessLine />
     {feedback ? <p role={feedback === 'unavailable' ? 'alert' : 'status'}>{t('cash.' + feedback)}</p> : null}
     {!parsedId.success ? <p role="alert">{t('cash.receiptMissing')}</p>
       : query.isError || !detail ? <FinanceReadState
@@ -132,7 +136,7 @@ export function CashReceiptDetail({ id }: { id: string }) {
     {detail ? <Section title={t('cash.original')}>
       {detail.originalMime ? <AttachmentFileButton attachment={{
         id: detail.id, filename: detail.filename, mime: detail.originalMime,
-        downloadPath: cashReceiptOriginalPath(detail.id), privateContent: true,
+        downloadPath: bookPath(cashReceiptOriginalPath(detail.id)), privateContent: true,
       }} onOpen={attachment => { if (query.canUse()) openAttachment(attachment) }} /> :
         <div className="grid justify-items-start gap-2">
           <p className="break-all"><bdi>{detail.filename}</bdi></p>

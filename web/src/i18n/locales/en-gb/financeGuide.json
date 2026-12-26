@@ -82,7 +82,8 @@
     ],
     "after": [
       "In the list you can open <strong>Invoice settings</strong>, open the business’s compliance calendar, choose <strong>Set as default</strong> or <strong>Archive</strong>. There is no way to edit a saved business on this screen. The first business you add takes over the records kept before it.",
-      "<strong>Accounts</strong>, <strong>Transactions</strong>, <strong>Receipts</strong>, suppliers and bank reconciliation show the books of the default business. Choosing another business on the overview changes the invoice settings, invoice and compliance views, not the cash book. <strong>Set as default</strong> changes which cash book the whole team sees."
+      "Each business keeps its own books. The business you choose on the overview is the one whose accounts, transactions, receipts, suppliers, bank statements, reports and ledger you see and change. When the team has more than one business, those pages name it at the top. The choice is yours alone and changes nothing for other people.",
+      "The default business is the one you see until you choose another. Staff expenses, payroll and entries prepared by an agent always go to its books."
     ]
   },
   "phone": {

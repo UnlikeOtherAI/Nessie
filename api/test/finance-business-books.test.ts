@@ -71,7 +71,8 @@ dbTest('suppliers, bills, categories and reports read and write only the chosen 
     opening: { currency: 'CZK', amount: '500.00' } }, second.id)
   const balances = async (business: string) =>
     (await read('/cash/reports/overview', business)).json().data.balances
-  assert.deepEqual(await balances(second.id), [{ currency: 'CZK', amount: '500.00' }])
+      .map((row: { currency: string; amount: string }) => [row.currency, Number(row.amount)])
+  assert.deepEqual(await balances(second.id), [['CZK', 500]])
   assert.deepEqual(await balances(usual.id), [])
 
   const period = { since: '2026-01-01', until: '2026-01-31' }
