@@ -255,7 +255,8 @@
       "Če želite zaganjati samo ročno, izberite <strong>Samo ko potrdim Zaženi zdaj</strong>. Nato odprite nalogo, pri pravilu izberite <strong>Zaženi zdaj</strong> in potrdite z <strong>Začni to nalogo</strong>.",
       "Za zasebnega agenta izberete <strong>Delovni projekt</strong>, delo pa se začne šele, ko mu oseba dodeli nalogo.",
       "Stolpec, ki ga uporablja pravilo, prikaže značko <strong>Delovni tok agenta</strong>. Glejte <boards>nastavitev delovnega toka z Vodjo projekta</boards>.",
-      "Agent za delo na nalogi potrebuje orodja za naloge, ta so izklopljena, dokler jih ne dodelite. Odprite njegov <strong>Napredno</strong> → <strong>Dostop</strong> in preverite, ali so vklopljeni <strong>Preberi nalogo</strong>, <strong>Komentiraj nalogo</strong> in <strong>Premakni nalogo</strong>."
+      "Agent za delo na nalogi potrebuje orodja za naloge, ta so izklopljena, dokler jih ne dodelite. Odprite njegov <strong>Napredno</strong> → <strong>Dostop</strong> in preverite, ali so vklopljeni <strong>Preberi nalogo</strong>, <strong>Komentiraj nalogo</strong> in <strong>Premakni nalogo</strong>.",
+      "Agent lahko tudi shranjuje dokumente v projektu ter označuje preverjanja in korake kontrolnega seznama pri nalogi. Dokument, ki ga je shranil, takoj najdete po besedah v njem. Iskanje po pomenu ga najde, ko ga naslednjič shrani človek."
     ]
   },
   "ticketMachine": {

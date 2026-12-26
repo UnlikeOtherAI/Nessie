@@ -255,7 +255,8 @@
       "For å starte bare for hånd, velger du <strong>Bare når jeg bekrefter Kjør nå</strong>. Deretter åpner du saken, velger <strong>Kjør nå</strong> ved siden av regelen og bekrefter med <strong>Start denne saken</strong>.",
       "For en privat agent velger du et <strong>Arbeidsprosjekt</strong>, og arbeidet starter bare når en person tildeler agenten en sak.",
       "En kolonne som en regel bruker, viser et merke <strong>Agentarbeidsflyt</strong>. Se <boards>sette opp en arbeidsflyt med Project Manager</boards>.",
-      "Agenten trenger saksverktøy for å jobbe med saken, og de er av til de gis. Åpne <strong>Avansert</strong> → <strong>Tilgang</strong> og kontroller at <strong>Les sak</strong>, <strong>Kommenter sak</strong> og <strong>Flytt sak</strong> er slått på."
+      "Agenten trenger saksverktøy for å jobbe med saken, og de er av til de gis. Åpne <strong>Avansert</strong> → <strong>Tilgang</strong> og kontroller at <strong>Les sak</strong>, <strong>Kommenter sak</strong> og <strong>Flytt sak</strong> er slått på.",
+      "Agenten kan også lagre dokumenter i prosjektet og krysse av kontrollene og stegene i sjekklisten på saken. Et dokument den har lagret, finner du med en gang ut fra ordene i det. Søk etter betydning finner det etter at en person lagrer det neste gang."
     ]
   },
   "ticketMachine": {

@@ -255,7 +255,8 @@
       "Da se pokreće samo ručno, izaberite <strong>Samo kad potvrdim Pokreni sada</strong>. Zatim otvorite tiket, izaberite <strong>Pokreni sada</strong> pored pravila i potvrdite s <strong>Pokreni ovaj tiket</strong>.",
       "Za privatnog agenta birate <strong>Radni projekat</strong>, a rad počinje tek kad osoba dodijeli agenta tiketu.",
       "Kolona koju koristi pravilo prikazuje oznaku <strong>Tok rada agenta</strong>. Pogledajte <boards>podešavanje toka rada s Menadžerom projekta</boards>.",
-      "Agentu su potrebni alati za tikete da radi na tiketu, a isključeni su dok ih ne dobije. Otvorite njegove <strong>Napredno</strong> → <strong>Pristup</strong> i provjerite da su <strong>Čitaj tiket</strong>, <strong>Komentiraj tiket</strong> i <strong>Premjesti tiket</strong> uključeni."
+      "Agentu su potrebni alati za tikete da radi na tiketu, a isključeni su dok ih ne dobije. Otvorite njegove <strong>Napredno</strong> → <strong>Pristup</strong> i provjerite da su <strong>Čitaj tiket</strong>, <strong>Komentiraj tiket</strong> i <strong>Premjesti tiket</strong> uključeni.",
+      "Agent može i spremati dokumente u projektu te označavati provjere i korake spiska zadataka na tiketu. Dokument koji je spremio odmah možete naći po riječima u njemu. Pretraga po značenju nalazi ga nakon što ga osoba sljedeći put spremi."
     ]
   },
   "ticketMachine": {

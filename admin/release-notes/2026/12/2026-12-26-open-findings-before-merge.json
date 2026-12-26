@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Coding agents fix every real finding before they merge",
+  "changes": [
+    "When a reviewer approves a pull request but still lists a real finding, the agent now has it fixed before the merge. A merge ends the ticket's coding session, so a finding left open needed a second session."
+  ]
+}

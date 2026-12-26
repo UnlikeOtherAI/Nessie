@@ -255,7 +255,8 @@
       "Et alustada ainult käsitsi, vali <strong>Ainult siis, kui kinnitan Käivita kohe</strong>. Seejärel ava pilet, vali reegli kõrval <strong>Käivita kohe</strong> ja kinnita nupuga <strong>Alusta seda piletit</strong>.",
       "Privaatse agendi puhul vali <strong>Töö projekt</strong> ja töö algab alles siis, kui inimene määrab agendi piletile.",
       "Veerg, mida reegel kasutab, näitab märki <strong>Agendi töövoog</strong>. Vaata <boards>töövoo seadistamist projektijuhiga</boards>.",
-      "Agent vajab piletitööriistu, et pileti kallal töötada, ja need on välja lülitatud, kuni need antakse. Ava tema <strong>Täpsemalt</strong> → <strong>Juurdepääs</strong> ja kontrolli, et <strong>Loe piletit</strong>, <strong>Kommenteeri piletit</strong> ja <strong>Teisalda piletit</strong> on sisse lülitatud."
+      "Agent vajab piletitööriistu, et pileti kallal töötada, ja need on välja lülitatud, kuni need antakse. Ava tema <strong>Täpsemalt</strong> → <strong>Juurdepääs</strong> ja kontrolli, et <strong>Loe piletit</strong>, <strong>Kommenteeri piletit</strong> ja <strong>Teisalda piletit</strong> on sisse lülitatud.",
+      "Agent saab ka projekti dokumente salvestada ning pileti kontrolle ja kontrollnimekirja samme ära märkida. Tema salvestatud dokumendi leiad kohe selles olevate sõnade järgi. Tähenduse järgi otsing leiab selle pärast seda, kui inimene selle järgmine kord salvestab."
     ]
   },
   "ticketMachine": {

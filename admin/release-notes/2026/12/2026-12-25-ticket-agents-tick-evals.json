@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Agents can tick Evals after checking a T3 session",
+  "changes": [
+    "An agent working on a ticket can tick that ticket's Evals and checklist steps after it has read the session's results. It could only comment before, so finished work stayed unticked.",
+    "Other tickets and the ticket's description stay closed to it in that run."
+  ]
+}
