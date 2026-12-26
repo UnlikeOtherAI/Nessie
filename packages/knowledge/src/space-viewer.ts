@@ -11,16 +11,19 @@ const loadViewerTeam = async (
   organizationId: string,
   teamId: string | null,
   viewer: TeamViewer,
+  viewerIsGuest?: boolean,
 ): Promise<SpaceViewerTeam | null> => {
   if (!teamId) return null
-  const guest = viewer !== null && await isTeamGuest(prisma, { teamId, userId: viewer })
+  const guest = viewer !== null
+    && (viewerIsGuest !== undefined ? viewerIsGuest : await isTeamGuest(prisma, { teamId, userId: viewer }))
+  const scopeViewer = viewerIsGuest === false ? null : viewer
   const [projects, agents, allProjects] = await Promise.all([
     prisma.project.findMany({
-      where: { organizationId, ...teamContentProjectWhere(teamId, viewer) },
+      where: { organizationId, ...teamContentProjectWhere(teamId, scopeViewer) },
       select: { id: true, archivedAt: true },
     }),
     prisma.agent.findMany({
-      where: { organizationId, ...agentInTeamWhere(teamId, viewer) },
+      where: { organizationId, ...agentInTeamWhere(teamId, scopeViewer) },
       select: { id: true },
     }),
     guest
@@ -35,6 +38,7 @@ const loadViewerTeam = async (
     archivedProjectIds: new Set(projects.filter((project) => project.archivedAt).map((project) => project.id)),
     agentIds: new Set(agents.map((agent) => agent.id)),
     viewer,
+    isGuest: guest,
     ...(allProjects ? { allProjectIds: new Set(allProjects.map((project) => project.id)) } : {}),
   }
 }
@@ -66,6 +70,11 @@ const loadUserViewer = async (
   userId: string,
   teamId: string | null,
   liveEntitlements?: LiveEntitlements,
+  hints: {
+    viewerIsGuest?: boolean
+    localOrganizationRole?: string | null
+    preloadedVisibleAgentIds?: readonly string[] | Promise<readonly string[]>
+  } = {},
 ): Promise<SpaceViewer> => {
   // A user viewer is never inferred from persisted membership. In an UOA
   // tenant the passed proof is `/org/me`; in an unbound tenant it is the
@@ -80,7 +89,7 @@ const loadUserViewer = async (
   // team is in only the projects they were invited to.
   const mirroredTeamIds = uoa ? liveEntitlements.teamIds.filter((id) => id === teamId) : []
   const [team, memberships, mirrored, visibleAgentIds, localMembership] = await Promise.all([
-    loadViewerTeam(prisma, organizationId, teamId, userId),
+    loadViewerTeam(prisma, organizationId, teamId, userId, hints.viewerIsGuest),
     prisma.projectMember.findMany({
       select: { projectId: true },
       where: { userId, project: { organizationId } },
@@ -90,16 +99,19 @@ const loadUserViewer = async (
       : prisma.team.findMany({
           select: { projectId: true },
           where: { id: { in: mirroredTeamIds }, externalTeamId: { not: null }, project: { organizationId },
-            ...notGuestWhere(userId) },
+            ...(hints.viewerIsGuest === false ? {} : notGuestWhere(userId)) },
         }),
-    listVisibleAgentIdsForUser(prisma, {
-      organizationId,
-      teamId,
-      userId,
-      ...(uoa ? { uoaMembershipVerified: true } : {}),
-    }),
-    uoa
-      ? Promise.resolve(null)
+    hints.preloadedVisibleAgentIds !== undefined
+      ? Promise.resolve(hints.preloadedVisibleAgentIds).then((ids) => [...ids])
+      : listVisibleAgentIdsForUser(prisma, {
+          organizationId,
+          teamId,
+          userId,
+          ...(uoa ? { uoaMembershipVerified: true } : {}),
+          ...(hints.viewerIsGuest !== undefined ? { viewerIsGuest: hints.viewerIsGuest } : {}),
+        }),
+    uoa || hints.localOrganizationRole !== undefined
+      ? Promise.resolve(hints.localOrganizationRole ? { role: hints.localOrganizationRole } : null)
       : prisma.organizationMember.findFirst({
           where: { deactivatedAt: null, organizationId, userId },
           select: { role: true },
@@ -205,6 +217,12 @@ export const loadSpaceViewer = async (
      * service principal ignores it.
      */
     teamId: string | null
+    /** Live-checked in the current request (`false` elides nested `guest_setups` subqueries). */
+    viewerIsGuest?: boolean
+    /** Same-request preloaded active local role; avoids redundant `organizationMember.findFirst`. */
+    localOrganizationRole?: string | null
+    /** Same-request preloaded visible agent ids; avoids duplicate `Agent.findMany`. */
+    preloadedVisibleAgentIds?: readonly string[] | Promise<readonly string[]>
   },
 ): Promise<SpaceViewer> => {
   if (principal.actorType === 'service') {
@@ -220,7 +238,11 @@ export const loadSpaceViewer = async (
     }
   }
   if (principal.actorType === 'user') {
-    return loadUserViewer(prisma, organizationId, principal.actorId, options.teamId, options.liveEntitlements)
+    return loadUserViewer(prisma, organizationId, principal.actorId, options.teamId, options.liveEntitlements, {
+      viewerIsGuest: options.viewerIsGuest,
+      localOrganizationRole: options.localOrganizationRole,
+      preloadedVisibleAgentIds: options.preloadedVisibleAgentIds,
+    })
   }
   const delegatedUserId = options.effectiveUserId
   const baseEntitled = delegatedUserId

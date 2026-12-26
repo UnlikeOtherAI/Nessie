@@ -236,6 +236,18 @@
       "caption": "Inimesed otsustab, kes arvutit kasutada tohib; Agendid otsustab, millised agendid."
     }
   },
+  "standingRules": {
+    "title": "Püsiva reegli määramine pileti kommentaarist",
+    "text": [
+      "Kui palud agendil pileti kommentaaris edaspidi kindlat reeglit järgida, saab ta sinu sõnastuse salvestada kogu projekti jaoks. Iga järgmine selle projekti pileti käivitus saab reegli automaatselt ning iga pärast seda alustatud koodiseanss saab selle oma juhistesse."
+    ],
+    "items": [
+      "<strong>Kes tohib reegli määrata:</strong> ainult inimene, kellel on õigus projekti tahvlit muuta, lisades piletile uue kommentaari ajal, mil agendi töö veel käib. Muudetud kommentaare, agentide kommentaare, välistelt tahvlitelt sünkroonitud kommentaare ega API-võtmega lisatud kommentaare ei salvestata kunagi.",
+      "<strong>Mida säilitatakse:</strong> Nessie salvestab sinu sõnastuse sõna-sõnalt algses keeles — kogu kommentaari kuni 500 tähemärgi ulatuses või pikema kommentaari puhul kogu asjakohase lõigu koos sellega seotud ridadega. Tsitaate, koodiplokke või tuvastatud saladusi sisaldavad kommentaarid lükatakse tagasi; kirjuta reegel selgelt eraldi lühikesse kommentaari.",
+      "<strong>Projekti piirang ja asendamine:</strong> iga projekt hoiab kuni 10 aktiivset reeglit ühise 5500-tähemärgise edastusmahu piires, et iga salvestatud reegel oleks alati loetud. Kui uus reegel ületaks kummagi piiri — või soovid muuta varasemat reeglit — loetleb agent kehtivad reeglid ja küsib, milline asendada. Selle nimetamine eemaldab vana reegli ja salvestab uue ühe sammuga; juba salvestatud reegli kordamine ei muuda midagi.",
+      "<strong>Juba töötavad seansid:</strong> enne reegli määramist alanud koodiseansid ei võta seda ise üle. Agent edastab selle kohe praeguse pileti seansile ja teiste aktiivsete piletite seanssidele järgmisel kontrollil."
+    ]
+  },
   "unattended": {
     "title": "Lase agentidel tickete töödelda, kui sa pole kohal",
     "text": [

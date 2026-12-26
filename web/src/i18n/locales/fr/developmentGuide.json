@@ -236,6 +236,18 @@
       "caption": "Personnes décide qui peut utiliser l’ordinateur ; Agents décide quels agents."
     }
   },
+  "standingRules": {
+    "title": "Définir une règle permanente depuis un commentaire de ticket",
+    "text": [
+      "Lorsque vous demandez à un agent dans un commentaire de ticket de suivre une règle désormais, il peut enregistrer votre formulation pour tout le projet. Chaque exécution ultérieure de ticket dans ce projet reçoit la règle automatiquement, et chaque nouvelle session de code démarrée ensuite l’intègre dans son brief."
+    ],
+    "items": [
+      "<strong>Qui peut définir une règle :</strong> uniquement une personne autorisée à modifier le tableau du projet, en publiant un nouveau commentaire sur ce ticket pendant que le travail de l’agent est encore en cours. Les commentaires modifiés, les commentaires d’agents, les commentaires synchronisés depuis un tableau externe et ceux publiés par clé API ne sont jamais enregistrés.",
+      "<strong>Ce qui est conservé :</strong> Nessie enregistre votre formulation mot pour mot dans sa langue d’origine — tout le commentaire jusqu’à 500 caractères, ou le paragraphe complet concerné et ses lignes liées dans un commentaire plus long. Les commentaires contenant des citations, des blocs de code ou des secrets détectés sont refusés ; écrivez la règle clairement dans un court commentaire dédié.",
+      "<strong>Limite du projet et remplacement :</strong> chaque projet conserve jusqu’à 10 règles actives dans un budget de transmission partagé de 5 500 caractères afin que chaque règle enregistrée soit toujours lue. Si une nouvelle règle dépasse l’une de ces limites — ou si vous souhaitez modifier une règle existante — l’agent liste les règles actuelles et demande laquelle remplacer. La nommer retire l’ancienne et enregistre la nouvelle en une seule étape ; répéter une règle déjà enregistrée ne change rien.",
+      "<strong>Sessions déjà en cours :</strong> les sessions de code démarrées avant l’ajout de la règle ne la récupèrent pas d’elles-mêmes. L’agent la transmet immédiatement à la session du ticket en cours, et aux sessions des autres tickets actifs lors de son prochain contrôle."
+    ]
+  },
   "unattended": {
     "title": "Laisser les agents traiter des tickets pendant votre absence",
     "text": [

@@ -64,6 +64,7 @@ const EXACT_TEST_OWNER = {
   'profile-avatar-patch-gate': 'foundation',
   'public-origin': 'foundation',
   'raw-body-json-parser-postgres': 'foundation',
+  'request-admission-facts': 'foundation',
   'request-admission-round-trips': 'foundation',
   'request-team-name': 'foundation',
   'route-size-boundaries': 'foundation',

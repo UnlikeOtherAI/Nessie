@@ -1,5 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { projectInTeamWhere } from '@nessie/db'
+import { projectInTeamWhere, teamScopeViewer } from '@nessie/db'
 import type { EntitySearchGenerator, GeneratorQuery, SearchHit } from '@nessie/retrieval'
 import { buildEntityPath, buildPage, decodeKeysetCursor, resolvePageLimit, parseProjectId, parseUserId,
   type PaginationParams, type ProjectDirectoryEntry } from '@nessie/schemas'
@@ -47,7 +47,7 @@ const directoryWhere = (
         ],
       }),
   AND: [
-    projectInTeamWhere(viewer.teamId, viewer.userId),
+    projectInTeamWhere(viewer.teamId, teamScopeViewer(viewer.userId, viewer.viewerIsGuest)),
     ...(options.ids ? [{ id: { in: [...options.ids] } }] : []),
   ],
 })

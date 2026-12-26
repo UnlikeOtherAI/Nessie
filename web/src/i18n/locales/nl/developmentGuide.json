@@ -236,6 +236,18 @@
       "caption": "Personen bepaalt wie de computer mag gebruiken; Agents bepaalt welke agents dat mogen."
     }
   },
+  "standingRules": {
+    "title": "Een vaste regel instellen via een ticketreactie",
+    "text": [
+      "Wanneer je een agent in een ticketreactie vraagt om voortaan een regel te volgen, kan hij jouw formulering opslaan voor het hele project. Elke latere ticketrun in dat project krijgt de regel automatisch mee, en elke nieuwe codeersessie die daarna start ontvangt hem in de opdracht."
+    ],
+    "items": [
+      "<strong>Wie een regel mag instellen:</strong> alleen iemand met bewerkrechten op het projectbord, door een nieuwe reactie op dat ticket te plaatsen terwijl het werk van de agent nog loopt. Bewerkte reacties, reacties van agents, gesynchroniseerde reacties van externe borden en reacties via een API-sleutel worden nooit opgeslagen.",
+      "<strong>Wat wordt bewaard:</strong> Nessie slaat je eigen formulering letterlijk op in de oorspronkelijke taal — de hele reactie tot 500 tekens, of de volledige relevante alinea en bijbehorende regels uit een langere reactie. Reacties met citaten, codeblokken of gedetecteerde geheimen worden geweigerd; schrijf de regel helder in een eigen korte reactie.",
+      "<strong>Projectlimiet en vervangen:</strong> elk project bewaart maximaal 10 actieve regels binnen een gedeeld leveringsbudget van 5.500 tekens, zodat elke opgeslagen regel altijd wordt gelezen. Als een nieuwe regel een van beide limieten zou overschrijden — of als je een eerdere regel wilt wijzigen — somt de agent de huidige regels op en vraagt welke vervangen moet worden. Door die te noemen wordt de oude ingetrokken en de nieuwe in één stap opgeslagen; een al bewaarde regel herhalen verandert niets.",
+      "<strong>Sessies die al lopen:</strong> codeersessies die vóór het instellen van de regel zijn gestart, nemen hem niet vanzelf over. De agent stuurt hem direct door naar de sessie van het huidige ticket, en naar sessies van andere actieve tickets bij de volgende controle."
+    ]
+  },
   "unattended": {
     "title": "Laat agents tickets werken terwijl je weg bent",
     "text": [

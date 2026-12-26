@@ -4,7 +4,13 @@ import test from 'node:test'
 import { Pool } from 'pg'
 
 import {
+  CORRECTION_RULE_MAX_CHARS,
+  CorrectionLimitError,
+  DEFAULT_SESSION_CORRECTIONS_LIMIT,
+  DEFAULT_SESSION_CORRECTIONS_MAX_CHARS,
+  formatCorrectionMemoryBlockText,
   formatCorrectionsBlock,
+  formatCorrectionsBlockWithDelivered,
   listActiveCorrections,
   logCorrectionRecallsInjected,
   recordCorrection,
@@ -17,7 +23,7 @@ const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 test('formatCorrectionsBlock returns null for empty input, frames as team-authored data, and enforces compact budget', () => {
   assert.equal(formatCorrectionsBlock([]), null)
 
-  const longItems = Array.from({ length: 8 }, (_, idx) => ({
+  const longItems = Array.from({ length: 16 }, (_, idx) => ({
     accessCount: idx,
     checkedCount: idx,
     cleanStreak: 0,
@@ -39,10 +45,17 @@ test('formatCorrectionsBlock returns null for empty input, frames as team-author
 
   const block = formatCorrectionsBlock(longItems)
   assert.ok(block)
-  assert.ok(block.length <= 1200, `Expected <= 1200 chars, got ${block.length}`)
+  assert.ok(block.length <= DEFAULT_SESSION_CORRECTIONS_MAX_CHARS, `Too long: ${block.length}`)
+  assert.ok(formatCorrectionsBlockWithDelivered(longItems).delivered.length < longItems.length)
   assert.match(block, /never override security, grants, or approvals/i)
   assert.doesNotMatch(block, /verified from team memory/i)
   assert.match(block, /\[RECURRED 2x\]/)
+
+  // A project keeps no more rules than are told in full: as many of the longest as it may hold all fit.
+  const full = longItems.slice(0, DEFAULT_SESSION_CORRECTIONS_LIMIT)
+    .map((item) => ({ ...item, rule: 'a'.repeat(CORRECTION_RULE_MAX_CHARS) }))
+  assert.equal(formatCorrectionsBlockWithDelivered(full).delivered.length, DEFAULT_SESSION_CORRECTIONS_LIMIT)
+  for (const item of full) assert.ok(formatCorrectionMemoryBlockText(item).includes(item.rule))
 })
 
 runDatabaseTest('corrections enforce two-team isolation, disclosure lineage, eligibility on verify, and retirement', async () => {
@@ -288,6 +301,92 @@ runDatabaseTest('corrections enforce two-team isolation, disclosure lineage, eli
     }, pool)
     assert.equal(afterRetire.length, 1)
     assert.equal(afterRetire[0]?.id, first.correction.id)
+
+    // Two saved at once cannot both take the last place, and the same words said twice are one.
+    const at = (rule: string, atMost: number, replaces?: string) => recordCorrection({
+      actorId: ids.agent, actorType: 'agent', agentId: ids.agent, atMost, organizationId: ids.org,
+      projectId: ids.projectA, replaces, rule, scope: 'project', teamId: ids.teamA,
+    }, pool)
+    const race = await Promise.allSettled([at('Rule two.', 2), at('Rule three.', 2)])
+    assert.deepEqual(race.map(({ status }) => status).sort(), ['fulfilled', 'rejected'])
+    const refused = race.find((entry) => entry.status === 'rejected')!
+    assert.ok(refused.reason instanceof CorrectionLimitError)
+    assert.equal(refused.reason.held.length, 2)
+    const twins = await Promise.all([at('Rule four.', 3), at('RULE  four.', 3)])
+    assert.deepEqual(twins.map(({ isDuplicate }) => isDuplicate).sort(), [false, true])
+    const swapped = await at('Rule five.', 3, twins[0]!.correction.id)
+    assert.equal(swapped.replaced?.id, twins[0]!.correction.id)
+    assert.equal((await at('Rule five.', 3, first.correction.id)).replaced, null)
+    await assert.rejects(at('Rule six.', 3, twins[0]!.correction.id), /not found/)
+    const rules = (await listActiveCorrections({ agentId: ids.agent, includeTeamScope: false, organizationId: ids.org,
+      projectId: ids.projectA, teamId: ids.teamA }, pool)).map(({ rule }) => rule)
+    assert.equal(rules.length, 3)
+    assert.ok(rules.includes('Rule five.') && !rules.includes('Rule six.') && !rules.some((rule) => /four/i.test(rule)))
+
+    // Delivery-budget admission: existing long MCP rules can fill the 5,500-char block before count reaches 10.
+    const budgetProjectId = randomUUID()
+    await pool.query(
+      `INSERT INTO projects (id, name, organization_id, team_id, created_at, updated_at)
+       VALUES ($1, 'Budget Project', $2, $3, now(), now())`,
+      [budgetProjectId, ids.org, ids.teamA],
+    )
+    const longRuleIds: string[] = []
+    for (let i = 0; i < 8; i += 1) {
+      const saved = await recordCorrection({
+        actorId: ids.agent, actorType: 'agent', agentId: ids.agent, organizationId: ids.org,
+        projectId: budgetProjectId, rule: `Long regressed rule #${i + 1}: ${'x'.repeat(575)}`,
+        scope: 'project', teamId: ids.teamA,
+      }, pool)
+      await recordCorrectionVerification({
+        actorId: ids.agent, actorType: 'agent', agentId: ids.agent, organizationId: ids.org,
+        projectId: budgetProjectId, teamId: ids.teamA, thoughtId: saved.correction.id, verdict: 'recurred',
+      }, pool)
+      longRuleIds.push(saved.correction.id)
+    }
+    const shortRule = await recordCorrection({
+      actorId: ids.agent, actorType: 'agent', agentId: ids.agent, organizationId: ids.org,
+      projectId: budgetProjectId, rule: 'Keep commits focused.', scope: 'project', teamId: ids.teamA,
+    }, pool)
+    const incomingRule = `New ticket rule: ${'y'.repeat(470)}`
+    await assert.rejects(
+      () => recordCorrection({
+        actorId: ids.agent, actorType: 'agent', agentId: ids.agent,
+        atMost: DEFAULT_SESSION_CORRECTIONS_LIMIT, maxBlockChars: DEFAULT_SESSION_CORRECTIONS_MAX_CHARS,
+        organizationId: ids.org, projectId: budgetProjectId, rule: incomingRule,
+        scope: 'project', teamId: ids.teamA,
+      }, pool),
+      (err: unknown) => err instanceof CorrectionLimitError && err.held.length === 9,
+    )
+    // Replacing the short rule still overflows 5,500 chars -> refused and rolls back retirement of shortRule.
+    await assert.rejects(
+      () => recordCorrection({
+        actorId: ids.agent, actorType: 'agent', agentId: ids.agent,
+        atMost: DEFAULT_SESSION_CORRECTIONS_LIMIT, maxBlockChars: DEFAULT_SESSION_CORRECTIONS_MAX_CHARS,
+        organizationId: ids.org, projectId: budgetProjectId, replaces: shortRule.correction.id,
+        rule: incomingRule, scope: 'project', teamId: ids.teamA,
+      }, pool),
+      (err: unknown) => err instanceof CorrectionLimitError && err.held.length === 9,
+    )
+    const afterFailedSwap = await listActiveCorrections({
+      agentId: ids.agent, includeTeamScope: false, organizationId: ids.org,
+      projectId: budgetProjectId, teamId: ids.teamA,
+    }, pool)
+    assert.ok(afterFailedSwap.some((item) => item.id === shortRule.correction.id))
+    // Replacing one of the 600-char rules frees enough room so all 9 rules fit verbatim in the delivered block.
+    const admitted = await recordCorrection({
+      actorId: ids.agent, actorType: 'agent', agentId: ids.agent,
+      atMost: DEFAULT_SESSION_CORRECTIONS_LIMIT, maxBlockChars: DEFAULT_SESSION_CORRECTIONS_MAX_CHARS,
+      organizationId: ids.org, projectId: budgetProjectId, replaces: longRuleIds[0],
+      rule: incomingRule, scope: 'project', teamId: ids.teamA,
+    }, pool)
+    assert.equal(admitted.replaced?.id, longRuleIds[0])
+    const deliveredSet = await listActiveCorrections({
+      agentId: ids.agent, includeTeamScope: false, organizationId: ids.org,
+      projectId: budgetProjectId, teamId: ids.teamA,
+    }, pool)
+    const { delivered } = formatCorrectionsBlockWithDelivered(deliveredSet, DEFAULT_SESSION_CORRECTIONS_MAX_CHARS)
+    assert.equal(delivered.length, 9)
+    assert.ok(delivered.some((item) => item.id === admitted.correction.id))
   } finally {
     await pool.query('DELETE FROM organizations WHERE id = $1::uuid', [ids.org])
     await pool.query('DELETE FROM users WHERE id = $1::uuid', [ids.user])
