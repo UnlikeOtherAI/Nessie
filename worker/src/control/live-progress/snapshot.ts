@@ -2,8 +2,9 @@ import type { Prisma, PrismaClient } from '@prisma/client'
 import { canUserReadRunDerivedRecord } from '@nessie/runtime'
 import {
   AgentTodoStepProgressSchema, COLUMN_CATEGORIES, isAdminRole, LIVE_PROGRESS_DETAIL_MAX, LIVE_PROGRESS_TITLE_MAX,
-  statusToCategory, truncateUtf16Safe, type LiveProgressContent, type LiveProgressState,
+  statusToCategory, type LiveProgressContent, type LiveProgressState,
 } from '@nessie/schemas'
+import { truncateUtf16Safe } from '@nessie/schemas/dev-model-preferences'
 import { isTerminalAgentTodoRunStatus, personReadableTaskWhere, readTaskBoardLocations } from '@nessie/team-admin'
 
 import type { PushRecipientContext } from '../push-recipient-authority.js'

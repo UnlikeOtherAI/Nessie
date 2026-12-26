@@ -64,8 +64,8 @@ const admitDevice = async (
   if (deviceToken.userId !== row.userId || !deviceToken.liveProgress) return null
   try {
     const reader = await admitPushRecipient({ prisma: deps.prisma, organizationId: row.organizationId,
-      surface: { kind: 'channel', channelId: row.channelId }, humanAuthorityAdmission: deps.humanAuthorityAdmission,
-      personDisplays: deps.personDisplays }, deviceToken)
+      surface: { kind: 'channel', channelId: row.channelId, threadId: row.threadId, rootMessageId: null },
+      humanAuthorityAdmission: deps.humanAuthorityAdmission, personDisplays: deps.personDisplays }, deviceToken)
     return reader.teamId === row.teamId ? reader : null
   } catch (error) {
     if (error instanceof PushRecipientDeniedError) return null
