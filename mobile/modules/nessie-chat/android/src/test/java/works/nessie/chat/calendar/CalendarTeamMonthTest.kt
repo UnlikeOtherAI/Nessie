@@ -44,10 +44,10 @@ class CalendarTeamMonthTest {
     @Test
     fun anAbsenceIsNamedOnceAndAJourneyIsFoldedIntoItsShift() {
         val calendars = listOf(json("{'id':'c1','kind':'team','events':[" +
-            "{'id':'h','title':'Jo on holiday','away':true,'start':'${at(0)}','end':'${at(0, 1)}'}," +
+            "{'id':'h','title':'Jo on holiday','away':true,'attendees':['a'],'start':'${at(0)}','end':'${at(0, 1)}'}," +
             "{'id':'j','kind':'journey','shiftId':'s','title':'Drive','start':'${at(7)}','end':'${at(8)}'}]}"))
         val people = listOf(
-            json("{'userId':'a','events':[{'id':'x','eventId':'h','away':true,'start':'${at(0)}','end':'${at(0, 1)}'}],'timeOff':[]}"),
+            json("{'userId':'a','events':[],'timeOff':[{'start':'${at(0)}','end':'${at(0, 1)}'}]}"),
             json("{'userId':'b','events':[{'id':'y','away':true,'start':'${at(0)}','end':'${at(0, 1)}'}]," +
                 "'timeOff':[{'start':'${at(0, 1)}','end':'${at(0, 2)}'}]}"))
         val entries = teamMonthEntries(people, calendars, now, "No title") { it.text("userId") }

@@ -19,7 +19,8 @@ struct ClientsCalendarMonth: View {
       people: focused == nil ? people : [],
       calendars: focused.map { [$0] } ?? calendars.filter { $0["kind"].text != "person" }, now: now,
       name: calendarPerson, untitled: planText("untitled"))
-    PlanDayChoice(range: range, now: now, entries: entries, tone: shiftTone, isDoor: true, choose: openDay)
+    PlanDayChoice(
+      range: range, now: now, entries: entries, tone: { $0.away ? .warning : .accent }, isDoor: true, choose: openDay)
     NessieCalendarGrid(ticks: ticks, lanes: (focused == nil ? [free] : []) + shown.map(lane), now: today)
       .nessiePageMargin()
   }

@@ -69,21 +69,25 @@ internal fun teamMonthFree(slots: List<CalendarInterval>, days: List<Date>): Lis
 
 /**
  * What the month names on its days: who is away, and what the calendars kept
- * in Nessie hold. An absence kept on one of those is named there, not a second
- * time by the person.
+ * in Nessie hold. An absence kept on one of those is also the time off of
+ * everybody it names, so it is named there and not again by the person.
  */
 internal fun teamMonthEntries(
     people: List<JSONObject>, calendars: List<JSONObject>, now: Date, untitled: String, name: (JSONObject) -> String,
 ): List<PlanEntry> {
     val events = calendars.flatMap { it.rows("events") }
-    val kept = events.map { it.id }.toSet()
+    val gone = events.filter { it.optBoolean("away") }
     val held = events.filter { it.text("shiftId").isEmpty() }.mapNotNull { planEntry(it, "", now) }
         .map { it.copy(title = it.title.ifBlank { untitled }) }
     val absent = people.flatMap { person ->
-        val away = person.rows("events").filter { it.optBoolean("away") && it.text("eventId") !in kept }
-        (away + person.rows("timeOff")).mapIndexedNotNull { index, stretch ->
+        val user = person.text("userId")
+        val told = gone.filter { it.optBoolean("everyone") || user in peopleOn(it) }
+        val away = (person.rows("events").filter { it.optBoolean("away") } + person.rows("timeOff")).filterNot { stretch ->
+            told.any { it.text("start") == stretch.text("start") && it.text("end") == stretch.text("end") }
+        }
+        away.mapIndexedNotNull { index, stretch ->
             calendarEventInterval(stretch)?.let {
-                PlanEntry("away:${person.text("userId")}:$index", "off", name(person), it.start, it.end, true, away = true)
+                PlanEntry("away:$user:$index", "off", name(person), it.start, it.end, true, away = true)
             }
         }
     }
@@ -103,7 +107,8 @@ internal fun CalendarTeamMonth(
     val named = teamMonthEntries(if (focused == null) people else emptyList(),
         focused?.let(::listOf) ?: calendars.filter { it.text("kind") != "person" }, now, session.plan("untitled"),
         session::calendarPerson)
-    PlanDayChoice(clock, range, now, named, ::shiftTone, isDoor = true, choose = onDay)
+    PlanDayChoice(clock, range, now, named, { if (it.away) NessieTone.Warning else NessieTone.Accent }, isDoor = true,
+        choose = onDay)
 
     val days = range.days
     val count = days.size.toDouble()

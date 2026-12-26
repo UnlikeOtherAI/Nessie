@@ -59,12 +59,12 @@ enum TeamMonth {
   }
 
   /// What the month names on its days: who is away, and what the calendars kept in Nessie hold. An absence kept
-  /// on one of those is named there, not a second time by the person.
+  /// on one of those is also the time off of everybody it names, so it is named there and not again by the person.
   static func entries(
     people: [ChatValue], calendars: [ChatValue], now: Date, name: (ChatValue) -> String, untitled: String
   ) -> [PlanEntry] {
     let events = calendars.flatMap { $0["events"].items }
-    let kept = Set(events.map(\.id))
+    let gone = events.filter { $0["away"].yes }
     let held = events.filter { $0["shiftId"].text.isEmpty }.compactMap { event -> PlanEntry? in
       guard let entry = CalendarPlan.entry(event, user: "", now: now) else { return nil }
       return entry.title.isEmpty ? PlanEntry(
@@ -72,11 +72,15 @@ enum TeamMonth {
         away: entry.away, draft: entry.draft, event: event, address: entry.address) : entry
     }
     let absent = people.flatMap { person -> [PlanEntry] in
-      let away = person["events"].items.filter { $0["away"].yes && !kept.contains($0["eventId"].text) }
-      return (away + person["timeOff"].items).enumerated().compactMap { index, stretch in
+      let user = person["userId"].text
+      let told = gone.filter { $0["everyone"].yes || CalendarPlan.people(on: $0).contains(user) }
+      let away = (person["events"].items.filter { $0["away"].yes } + person["timeOff"].items).filter { stretch in
+        !told.contains { $0["start"] == stretch["start"] && $0["end"] == stretch["end"] }
+      }
+      return away.enumerated().compactMap { index, stretch in
         ClientsCalendarClock.range(stretch).map {
           PlanEntry(
-            id: "away:" + person["userId"].text + ":" + String(index), kind: "off", title: name(person),
+            id: "away:" + user + ":" + String(index), kind: "off", title: name(person),
             start: $0.lowerBound, end: $0.upperBound, allDay: true, away: true)
         }
       }
