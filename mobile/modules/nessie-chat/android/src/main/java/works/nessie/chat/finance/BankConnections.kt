@@ -123,7 +123,7 @@ internal fun BankConnections(session: PageSession) {
             }
             NessiePageMargin {
                 NessieButton(session.finance("common.helpRail.guide"), {
-                    urls.openUri("https://nessie.works/docs/clients#finance-bank-reconciliation")
+                    urls.openUri("https://nessie.works/docs/finance-bank")
                 })
             }
         }

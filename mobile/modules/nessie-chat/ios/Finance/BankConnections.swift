@@ -40,7 +40,7 @@ struct BankConnections: View {
           list(data, rows: rows, add: add)
         }
         NessieButton(financeCopy("common.helpRail.guide")) {
-          if let url = URL(string: "https://nessie.works/docs/clients#finance-bank-reconciliation") { openURL(url) }
+          if let url = URL(string: "https://nessie.works/docs/finance-bank") { openURL(url) }
         }.nessiePageMargin()
       })
       .disabled(busy)

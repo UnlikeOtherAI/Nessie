@@ -107,7 +107,7 @@ function TeamBanks() {
       ]} />}
     {!provider && page.canLink && <p role="status">{t('bankSettings.unavailable')}</p>}
     {provider?.environment === 'sandbox' && <p className="text-sm text-[var(--tx2)]">{t('bankSettings.sandbox')}</p>}
-    <GuideLink href="https://nessie.works/docs/clients#finance-bank-reconciliation" />
+    <GuideLink href="https://nessie.works/docs/finance-bank" />
     {picker && canAdd && <BankPicker busy={busy} error={notice === 'retry'} onClose={() => setPicker(false)} onSelect={bankId => {
       const key = startKey.current.get(bankId) ?? crypto.randomUUID()
       startKey.current.set(bankId, key)
