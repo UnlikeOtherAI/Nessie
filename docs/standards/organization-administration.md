@@ -37,7 +37,10 @@ The home for shared saved keys is **Security → Access keys**
 key that reaches the viewer; the working team's page has a doorway in
 **Overrides → Available keys**. Both roles can create, rotate, revoke, lock
 and delegate shared keys, choosing in the form whether a new key is the
-team's or the whole organisation's. Personal keys remain in **Personal → Saved keys**.
+team's or the whole organisation's. A person's own keys are in the same list:
+the account menu → **Your settings** → **Security** → **Access keys**
+(`/settings/security?tab=keys`; `/settings/keys` and `/admin/personal/keys`
+redirect there).
 
 The same parity covers model catalogues, usage and budgets, audit,
 apps and connectors, execution environments, automations,
