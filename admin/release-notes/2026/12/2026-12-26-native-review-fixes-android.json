@@ -12,6 +12,7 @@
     "A new ticket you start from the board after closing one for an epic is no longer put into that epic.",
     "A form you swipe away while it is saving comes back until it has saved. Before, the page under it stopped taking taps.",
     "Open record in a form response, and Open accounts in a meeting, close the sheet and show the page you asked for.",
-    "On a tablet, Back closes the open email again after you have searched in Channels."
+    "On a tablet, Back closes the open email again after you have searched in Channels.",
+    "The hint in an empty field on the sign-in pages no longer looks like text you typed."
   ]
 }
