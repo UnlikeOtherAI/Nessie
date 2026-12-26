@@ -86,6 +86,7 @@ async function exercise(prisma, model, browser, seed) {
   await section.getByRole('button', { name: 'Take “3 tickets” off your phone' }).click()
   await section.getByText('Nothing is on your phone right now.').waitFor({ timeout: 60_000 })
   assert.equal(await prisma.liveProgress.count({ where: { endedAt: null } }), 0)
+  assert.equal(new URL(page.url()).pathname, '/settings/notifications')
 
   // 4. Switched off, asking again puts nothing on the phone.
   await section.getByRole('switch').click()

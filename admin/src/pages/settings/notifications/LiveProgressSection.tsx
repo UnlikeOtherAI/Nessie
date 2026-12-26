@@ -2,6 +2,7 @@ import type { LiveProgressRecord } from '@nessie/schemas'
 import type { TFunction } from 'i18next'
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
 import { Switch } from '../../../components/primitives/Switch'
 import { EmptyState } from '../../../components/shared/EmptyState'
 import { QueryState } from '../../../components/shared/QueryState'
@@ -48,10 +49,10 @@ export const LiveProgressList = ({ onStop, pendingId, records }: {
         const pending = pendingId === record.id
         return (
           <Row
-            href={record.path}
             key={record.id}
             subtitle={liveProgressStanding(record, t)}
-            title={name}
+            // Stop sits in the row, so the row itself is not a link: the work's name is.
+            title={<Link className="hover:underline" to={record.path}>{name}</Link>}
             trailing={(
               <button
                 aria-label={t('notifications.live.stopLabel', { name })}

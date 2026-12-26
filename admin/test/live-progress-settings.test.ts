@@ -62,6 +62,8 @@ test('a built-in board column is named in the person\'s language', async () => {
 test('every row has a Stop that names what it stops, and says when it is on its way', async () => {
   const markup = await render('en-GB', [checklist, oneTicket], oneTicket.id)
   assert.match(markup, /aria-label="Take “Release 2\.4” off your phone"/)
+  // Inside the row's link it would open the work as well as stop it.
+  assert.doesNotMatch(markup, /<a [^>]*>(?:(?!<\/a>).)*<button/)
   assert.match(markup, /aria-label="Take “Fix the login page” off your phone"[^>]*disabled=""[^>]*>Stopping…</)
 })
 
