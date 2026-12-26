@@ -185,12 +185,6 @@ internal fun ProjectOverviewPage(session: PageSession, projectId: String) {
                         accessory = NessieRowAccessory.Chevron,
                         onClick = { session.open("${projPath(projectId, "docs")}/tables") },
                     )
-                    NessieListRow(
-                        session.proj("navigation.tileLabels.insights"),
-                        leading = NessieRowLeading.Icon(NessieIconName.BarChart),
-                        accessory = NessieRowAccessory.Chevron,
-                        onClick = { session.open(projPath(projectId, "insights")) },
-                    )
                     ProjectDoorwayRows(session, projectId, actions.version)
                     NessieListRow(
                         session.proj("navigation.tileLabels.settings"),

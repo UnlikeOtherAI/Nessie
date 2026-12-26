@@ -145,11 +145,6 @@ struct ProjectOverviewPage: View {
               accessory: .chevron
             ) { navigate(ProjectsRoute.project(projectID, tab: "docs") + "/tables") }
           }
-          NessieListRow(
-            projectsText("navigation.tileLabels.insights"),
-            leading: .icon(.barChart),
-            accessory: .chevron
-          ) { navigate(ProjectsRoute.project(projectID, tab: "insights")) }
           ProjectDoorwayRows(api: api, projectID: projectID, navigate: navigate)
           NessieListRow(
             projectsText("navigation.tileLabels.settings"),
