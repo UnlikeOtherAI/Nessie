@@ -6,10 +6,10 @@
     "Create offers New website, and says so when the designer could not be asked.",
     "Finance shows the business you chose on the cash, bank, supplier and ledger screens.",
     "A filing deadline can be set back with Mark not submitted.",
-    "Get Info offers Retry indexing when a document could not be indexed.",
+    "Get Info offers Retry indexing when a document could not be indexed, to people who can edit it.",
     "The organisation and profile screens show the real team and organisation names.",
     "A DeepTest review that waits says why, and a new DeepTest project says when its first review could not start.",
-    "The new channel form says team, and that people outside a protected channel request access.",
+    "The new channel form says team, and that others in the team can find a protected channel and request access.",
     "A dashboard conversation no longer offers Leave channel.",
     "The batch action is named for the file type, as on the web.",
     "Project screens no longer show Backlog and Insights doorways that the web does not have.",
@@ -18,6 +18,12 @@
     "The assistant’s call button is called Call your assistant, as on the web and iPhone.",
     "A stopped outreach batch says how many messages went out before it stopped.",
     "Calls for one phone number show that number’s latest calls.",
-    "Submit for approval on a WhatsApp template is offered only where Nessie can submit it."
+    "Submit for approval on a WhatsApp template is offered only where Nessie can submit it.",
+    "Archived channels have their own list at the bottom of Channels, where you can open one and unarchive it.",
+    "A spreadsheet uploaded to Documents becomes a spreadsheet, as on the web.",
+    "With a keyboard attached, Shift+N makes a new folder in Documents.",
+    "Test run in the workflow designer runs the workflow as you saved it. The Message Send step lists only channels you can post in.",
+    "A finished batch job whose delivery was blocked can be given another receiver. Receiver lists offer only conversations the chosen agent is in.",
+    "People who can only view a dashboard are no longer offered Edit or Rename."
   ]
 }

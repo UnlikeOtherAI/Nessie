@@ -27,6 +27,13 @@
     "Verify integrity returns the id of a broken audit entry only when the viewer can open it.",
     "An agent that lacks a Google or Microsoft account raises one Connect card per account, whichever tool needed it. A new agent-communication scenario covers it.",
     "Desktop checks the left-running marker under the lock before and after it claims a start, and forgets a computer Nessie refuses.",
-    "Two unused keyword checks are deleted from the worker’s content tools."
+    "Two unused keyword checks are deleted from the worker’s content tools.",
+    "A Finance request from a connected program stores the book key of the business it was filed for. Feeds filter by it and approval applies it there. Until every API replica runs this version, an older replica rejects a request written by a newer one.",
+    "Receipt review rows carry the id of the business that holds the receipt, and the decision is written to that book. Bank connections are finished, refreshed and disconnected only in the business they belong to.",
+    "The Finance business resolver lives in @nessie/team-admin, shared by the API and the worker. Both Save to Finance paths resolve the business once and return the receipt page that names it.",
+    "A payroll payment date is checked in the time zone of the payroll book’s own business.",
+    "Leaving a channel and admitting a member write their audit record inside the change’s own transaction.",
+    "New program tool nessie_channels_leave. Dashboard reads return viewerCanEdit. A designer test run sends useSavedGraph, which only workflow admins may use; every other run keeps the installed graph.",
+    "A register check accepts manual as its only recorder."
   ]
 }
