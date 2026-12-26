@@ -294,6 +294,7 @@
   "linkCopied": "Link copied",
   "couldNotRemoveThat": "Couldn’t remove that",
   "couldNotStartIndexing": "Couldn’t start indexing",
+  "indexingAgain": "Indexing again…",
   "couldNotRenameThat": "Couldn’t rename that",
   "actions": "Actions",
   "rowActions": "Actions for {{name}}",

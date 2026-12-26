@@ -280,7 +280,7 @@ export const useFinderMenus = ({
         const id = first?.id ?? virtualRow?.id
         if (!id) return
         reindex.mutate(id, { onError: failed(t('couldNotStartIndexing')) })
-        pushToast({ body: '', title: 'Indexing again…' })
+        pushToast({ body: '', title: t('indexingAgain') })
       },
       sharing: () => openSharingFor(target),
       showInFolder: () => {
