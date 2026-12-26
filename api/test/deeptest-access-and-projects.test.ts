@@ -11,12 +11,12 @@ import {
   type DeepTestServiceDeps,
 } from '../src/services/deeptest-access.js'
 import {
-  addSecurityProjectMember,
   createSecurityProject,
   getSecurityProjectDetail,
   listSecurityProjects,
 } from '../src/services/deeptest-projects.js'
 import {
+  addSecurityProjectMember,
   ensureSecurityFindingTicket,
   getSecurityFindingDetail,
 } from '../src/services/deeptest-findings.js'
@@ -604,10 +604,11 @@ test('DeepTest rejects cross-team or guest userIds when selected-team roster is 
     project: {
       findFirst: async () => ({
         id: PROJECT_ID, name: 'Payments API', organizationId: ORG_ID, teamId: TEAM_ID,
+        securityProject: { projectId: PROJECT_ID },
         members: [{ userId: ALICE_ID, role: 'owner', user: users.get(ALICE_ID) }],
       }),
     },
-    projectMember: { create: async () => { throw new Error('must not add foreign member') } },
+    projectMember: { upsert: async () => { throw new Error('must not add foreign member') } },
   }
   const deps: DeepTestServiceDeps = {
     prisma: fakePrisma as unknown as DeepTestServiceDeps['prisma'],

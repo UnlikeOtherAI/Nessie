@@ -140,13 +140,14 @@ export const executorLocalInferenceDaemonStillAuthorized = async (
     return executorPersonalDaemonStillAuthorized(tx, authorization.host, authorization.personalAuthority)
   }
   if (authorization.executorConnectionEpoch === null) {
-    return await tx.localInferenceHost.count({
+    return (await tx.localInferenceHost.findFirst({
       where: {
         id: authorization.host.id,
         revokedAt: null,
         connectionEpoch: authorization.host.connectionEpoch,
       },
-    }) === 1
+      select: { id: true },
+    })) !== null
   }
   const executor = await currentExecutor(tx, authorization.host)
   if (executor === null || executor.activeConnectionEpoch.toString() !== authorization.executorConnectionEpoch) {
@@ -156,16 +157,18 @@ export const executorLocalInferenceDaemonStillAuthorized = async (
   // new work, while receipts of what it already ran still settle — unless the
   // host itself has been revoked.
   if (authorization.host.role === 'local_cli' && (purpose === 'result' || purpose === 'termination')) {
-    return await tx.localInferenceHost.count({
+    return (await tx.localInferenceHost.findFirst({
       where: { id: authorization.host.id, revokedAt: null },
-    }) === 1
+      select: { id: true },
+    })) !== null
   }
-  return await tx.localInferenceHost.count({
+  return (await tx.localInferenceHost.findFirst({
     where: {
       id: authorization.host.id,
       revokedAt: null,
       ...(authorization.host.role === 'local_cli' ? { cliWithdrawnAt: null } : {}),
       connectionEpoch: authorization.host.connectionEpoch,
     },
-  }) === 1
+    select: { id: true },
+  })) !== null
 }

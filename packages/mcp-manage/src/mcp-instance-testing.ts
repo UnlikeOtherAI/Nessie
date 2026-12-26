@@ -325,10 +325,13 @@ export const testInstance = async (
         healthLastCheckedAt: now, lastError: null,
       },
     })
+    // A first-party connector's tools are its manifest, projected with their classes.
+    const source = firstPartySourceOf(live.catalogEntry.defaultTransportConfig)
     const endpointUrl = live.endpoint.transport === 'http' || live.endpoint.transport === 'sse'
       ? live.endpoint.url
       : null
     const mayWriteCatalogState = live.catalogEntry.organizationId !== null
+      || Boolean(source)
       || (!remoteAddressConfigOf(live.catalogEntry.defaultTransportConfig)
         && endpointMatchesCatalogDefault(live.catalogEntry, endpointUrl))
     // Imported integrations retain a factual candidate until a maintainer validates outcomes.
@@ -336,8 +339,6 @@ export const testInstance = async (
       where: { id: live.instance.catalogEntryId, purposeDescriptor: { equals: Prisma.DbNull } },
       data: { purposeDescriptor: preparePurposeCandidate(descriptors) as Prisma.InputJsonValue },
     })
-    // A first-party connector's tools are its manifest, projected with their classes.
-    const source = firstPartySourceOf(live.catalogEntry.defaultTransportConfig)
     if (ticketOnly) {
       await projectMcpToolDescriptors(tx, {
         organizationId, instance: live.instance, descriptors: [DEV_T3_GRANT],
