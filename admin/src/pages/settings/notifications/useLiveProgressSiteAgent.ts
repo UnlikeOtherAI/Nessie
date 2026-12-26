@@ -4,7 +4,9 @@ import { useSiteAgentCapabilities } from '../../../hooks/useSiteAgentCapabilitie
 
 /** The same list and Stop for a program that works on this page. */
 export const useLiveProgressSiteAgent = (
-  root: RefObject<HTMLDivElement | null>, records: readonly LiveProgressRecord[], stop: (id: string) => Promise<unknown>,
+  root: RefObject<HTMLDivElement | null>,
+  records: readonly LiveProgressRecord[],
+  stop: (id: string) => Promise<unknown>,
 ): void => {
   useSiteAgentCapabilities(root, [{
     name: 'live_progress_list',
