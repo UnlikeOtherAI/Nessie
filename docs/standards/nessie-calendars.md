@@ -299,7 +299,9 @@ days and hours are drawn):
   the hours of that day, then everything on it as rows.
 - **Week** on Shifts has a line for each person, crew, project, place or vehicle across
   the seven days (`ShiftRoster`), then the same things as rows. A line's name opens what
-  it stands for. On Mine a tablet draws a line of hours for each day; a phone has the
+  it stands for. A tablet draws the seven days as a board, each block taking its day whole
+  and saying what it is and when (`PlanAxis.cells`); a phone's days are too narrow for
+  words, so there a block is a bar at its hours. On Mine a tablet draws a line of hours for each day; a phone has the
   strip of days instead, each opening, and goes straight to the rows.
 - **Month** is a grid of whole weeks. A phone marks a day with dots, a tablet names
   what is on it. The chosen day is listed under it.
