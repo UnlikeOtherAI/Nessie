@@ -63,7 +63,7 @@ wiring; it makes no provider calls and does not claim real SES delivery.
 Hosted `email_send` approval uses the existing canonical `MailApprovalForm`,
 loading only the exact live-entitled frozen draft. A separate local headless
 journey checks full recipients/body, Send and Cancel, rejected draft reads, and
-resolved-card disappearance at both widths. It also opens a reviewed text file
+the decided card that replaces the form at both widths. It also opens a reviewed text file
 in the shared viewer and downloads its exact bytes with the viewer's token.
 Run `pnpm --filter @nessie/admin test:e2e:agent-email-review` headless locally.
 The render-free approval wiring and seven-locale notice regressions run through

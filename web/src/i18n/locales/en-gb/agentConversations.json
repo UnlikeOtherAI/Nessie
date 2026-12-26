@@ -223,7 +223,7 @@
       "Some cards offer more than one answer. The Agent Designer’s proposal, for example, has <strong>Accept</strong>, <strong>Edit</strong> and <strong>Decline</strong>.",
       "If you are the person who must approve but cannot see that conversation, the card also comes to your Personal Assistant conversation.",
       "For email from your own Gmail, <strong>Approve, and don’t ask again</strong> or <strong>Stop asking before sending email</strong> (<strong>for today</strong>, <strong>for 30 days</strong> or <strong>until I turn it off</strong>) saves a rule. You can take it back in <strong>Connected accounts</strong>. It never applies to a schedule or an automation.",
-      "In Nessie there is no separate list of approvals. They are in the conversation they came from. The card for an email from the agent’s own address closes once you answer it, and the audit log keeps the decision. A program you connected can list and decide the ones waiting for you, if you allowed it; see <connect>Connect an app</connect>.",
+      "In Nessie there is no separate list of approvals. They are in the conversation they came from. Once you answer, the card stays and says what was decided. On the web, an email’s card also says who decided and when. The audit log keeps the decision too. A program you connected can list and decide the ones waiting for you, if you allowed it; see <connect>Connect an app</connect>.",
       "Answer an approval or permission card with the controls on the card itself. If a card asks you to sign in to a provider, do that from the card.",
       "You can open the page or to-do list from the publication card even after you decide."
     ],
