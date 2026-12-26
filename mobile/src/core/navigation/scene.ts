@@ -58,6 +58,10 @@ export class RecentTabs {
 
   constructor(private readonly limit = KEPT_TABS) {}
 
+  clear(): void {
+    this.keys = []
+  }
+
   use(state: NavState): readonly string[] {
     if (state.generation !== this.generation) {
       this.generation = state.generation

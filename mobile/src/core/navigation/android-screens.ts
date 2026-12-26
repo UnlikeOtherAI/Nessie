@@ -60,11 +60,15 @@ export class AndroidScreens implements ScenePresenter {
   setForeground(foreground: boolean): void {
     this.backgrounded = !foreground
     if (foreground) this.trimmed = false
-    else this.columns.clear()
+    else {
+      this.recent.clear()
+      this.columns.clear()
+    }
   }
 
   trimMemory(): void {
     this.trimmed = true
+    this.recent.clear()
     this.columns.clear()
   }
 
@@ -95,6 +99,7 @@ export class AndroidScreens implements ScenePresenter {
   }
 
   leave(): void {
+    this.recent.clear()
     this.columns.clear()
     this.trimmed = false
     this.show(NOTHING)
