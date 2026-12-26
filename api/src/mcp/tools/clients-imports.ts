@@ -34,9 +34,7 @@ const Sources = z.object({ query: z.string().trim().min(1).max(200).optional(), 
 const AfterOrdinal = z.number().int().min(0).default(0)
 const PeopleLimit = COMMS_CUSTOMER_IMPORT_LIMITS.peoplePage
 const SessionId = z.string().uuid().describe('The session id from nessie_clients_import_source_connect.')
-const { options: [upload, document, text, mailchimp, linkedin] } = CommsCustomerImportCreateSchema.shape.source
 const Create = CommsCustomerImportCreateSchema.omit({ teamId: true })
-  .extend({ source: z.discriminatedUnion('kind', [upload, document, text, mailchimp, linkedin]) })
 
 const SourceReadKind = z.enum(['documents', 'session', 'audiences'])
 const ImportReadView = z.enum(['summary', 'people', 'issues']).default('summary')

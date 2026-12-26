@@ -13,6 +13,7 @@ import { CustomerImportError } from './errors.js'
  * next page starts. No credential is ever staged.
  */
 export const CustomerImportRemoteSchema = z.object({
+  // `hubspot` is read only: an import staged before HubSpot moved to its connector still opens, and none is made.
   kind: z.enum(['mailchimp', 'linkedin', 'hubspot']),
   sessionId: z.string().uuid().nullable(),
   target: z.string().max(64).nullable(),
