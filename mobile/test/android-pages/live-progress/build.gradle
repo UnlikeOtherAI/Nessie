@@ -1,0 +1,26 @@
+// The sources of `mobile/modules/nessie-live-progress` without Expo, so they compile and show on an emulator.
+plugins {
+    id 'com.android.library'
+    id 'org.jetbrains.kotlin.android'
+}
+def module = '../../../modules/nessie-live-progress/android/src'
+android {
+    namespace 'works.nessie.progress'
+    compileSdk 36
+    defaultConfig { minSdk 26 }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    kotlinOptions { jvmTarget = '17' }
+    sourceSets.main.java.srcDir "$module/main/java"
+    sourceSets.main.res.srcDir "$module/main/res"
+    sourceSets.test.java.srcDir "$module/test/java"
+    testOptions.unitTests.all { testLogging { events 'failed'; exceptionFormat = 'full' } }
+}
+tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach { exclude '**/*Module.kt' }
+dependencies {
+    implementation project(':nessie-ui')
+    // The versions of the module itself.
+    implementation 'com.google.firebase:firebase-messaging:25.0.1'
+    implementation 'androidx.core:core-ktx:1.17.0'
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20240303'
+}

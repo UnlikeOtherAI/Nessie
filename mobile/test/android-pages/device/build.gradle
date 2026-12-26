@@ -22,3 +22,4 @@ tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
 }
 apply from: '../../../modules/nessie-chat/android/page-copy.gradle'
 apply from: '../../../modules/nessie-chat/android/libraries.gradle'
+dependencies { implementation project(':live-progress') }
