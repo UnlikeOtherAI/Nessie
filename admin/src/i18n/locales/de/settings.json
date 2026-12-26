@@ -200,7 +200,7 @@
     "unmuteLabel": "Stummschaltung für {{name}} aufheben",
     "unmutedSuccess": "{{name}} ist nicht mehr stummgeschaltet.",
     "unmuteFailed": "Die Stummschaltung für {{name}} konnte nicht aufgehoben werden.",
-    "budgetPushDescription": "Ein Budget erreicht die Warnstufe oder stoppt die Arbeit in diesem Zeitraum.",
+    "budgetPushDescription": "Ein Budget erreicht in diesem Zeitraum die Warnstufe. Die Arbeit läuft weiter.",
     "mutedLoadFailed": "Stummgeschaltete Unterhaltungen konnten nicht geladen werden.",
     "mutedLoading": "Stummgeschaltete Unterhaltungen werden geladen…",
     "schedule": "Zeitplan",
@@ -417,7 +417,7 @@
     "partialScheduleFailure": "{{created}} von {{total}} Tagen hinzugefügt. Die übrigen Tage konnten nicht gespeichert werden: {{error}}",
     "removePlan": "Zeitplan entfernen",
     "removeScheduleFailed": "Zeitplan konnte nicht entfernt werden.",
-    "description": "Was du gerade machst, wird neben deinem Namen angezeigt. Jeder Status kann einen Zeitplan haben, der ihn automatisch aktiviert, sowie Kontaktregeln, die festlegen, wer dich erreicht.",
+    "description": "Was du gerade machst, wird neben deinem Namen angezeigt. Jeder Status kann einen Zeitplan haben, der ihn automatisch aktiviert.",
     "clearActive": "Aktiven Status löschen",
     "clearFailed": "Dein aktiver Status konnte nicht gelöscht werden. Er wird weiterhin angezeigt.",
     "newStatus": "Neuer Status",
@@ -432,7 +432,7 @@
     "active": "Aktiv",
     "responseAgentActive": "Der Antwortagent antwortet während dieses Status",
     "createFailed": "Status konnte nicht erstellt werden.",
-    "createDescription": "Ein Status zeigt, was du gerade machst. Zeitpläne und Kontaktregeln legst du auf der eigenen Statusseite fest.",
+    "createDescription": "Ein Status zeigt, was du gerade machst. Zeitpläne legst du auf der eigenen Statusseite fest.",
     "icon": "Symbol",
     "newStatusIcon": "Symbol für neuen Status",
     "label": "Bezeichnung",
@@ -696,7 +696,7 @@
     "title": "Sicherheit",
     "password": "Passwort",
     "activeSessions": "Aktive Sitzungen",
-    "sessionsDescription": "Geräte, die derzeit bei deinem Konto angemeldet sind. Wenn du eine Sitzung widerrufst, wird das Gerät abgemeldet.",
+    "sessionsDescription": "Geräte, die derzeit bei deinem Konto angemeldet sind. Melde alle Geräte ab, die du nicht kennst.",
     "currentPassword": "Aktuelles Passwort",
     "newPassword": "Neues Passwort",
     "confirmNewPassword": "Neues Passwort bestätigen",
@@ -982,7 +982,7 @@
       },
       "documents_write": {
         "label": "Dokumententwürfe erstellen",
-        "detail": "Dokumente als Entwurf erstellen und bearbeiten. Zum Veröffentlichen ist weiterhin Ihre Freigabe erforderlich. Der Agent kann sie anfragen, aber nicht selbst veröffentlichen."
+        "detail": "Dokumente als Entwurf erstellen und bearbeiten. Zum Veröffentlichen ist eine Freigabe nötig: von Ihnen oder von diesem Programm, wenn Sie ihm erlauben, auch Freigaben für Sie zu erteilen."
       },
       "clients_read": {
         "label": "Klienten lesen",
@@ -1123,7 +1123,9 @@
       "mailbox": "Claude, ChatGPT oder Codex können die Postfächer durchsuchen, die du beim Verbinden mit Nessie auswählst. Ein hier hinzugefügtes Postfach gibt keiner App Zugriff.",
       "channel": "Eine mit Nessie verbundene KI-App liest die Gespräche dieses Kanals mit der Berechtigung „Klienten lesen“, und nur das, was Klienten empfangen hat. Das Postfach selbst kann sie nicht lesen.",
       "inbox": "Claude, ChatGPT oder Codex können deine ausgewählten Gmail-, Microsoft-365- und IMAP-Postfächer durchsuchen und Kanäle › Posteingang gemäß deinen Freigaben bei der Verbindung mit Nessie lesen oder beantworten. Ein hier verbundenes Konto gewährt noch keinen App-Zugriff."
-    }
+    },
+    "revokeTitle": "{{name}} widerrufen?",
+    "revokeBody": "Es verliert sofort seinen Zugriff. Um es wieder zu verwenden, verbinde es erneut."
   },
   "settingsGate": {
     "lockedAt": "Diese Einstellung wurde auf der Ebene {{scope}} festgelegt und kann hier nicht geändert werden.",
@@ -1293,7 +1295,7 @@
       "organizationRole": "Organisationsrolle",
       "noOtherRoles": "Sie können keine weitere Rolle vergeben.",
       "rolePermissionDenied": "Sie dürfen die Rolle nicht ändern.",
-      "ownsOrganization": "Diese Person ist Eigentümer der Organisation. Die Eigentümerschaft kann nur in UnlikeOtherAI übertragen werden.",
+      "ownsOrganization": "Diese Person ist Eigentümer dieser Organisation. Nur der Eigentümer kann sie übertragen, und zwar mit „Eigentümerschaft übertragen“ im Datensatz des neuen Eigentümers.",
       "teamAccess": "Teamzugriff",
       "managedTeamsOnly": "Es werden nur Teams angezeigt, die Sie verwalten.",
       "noManagedTeams": "Sie verwalten keine Teams.",
@@ -1365,7 +1367,7 @@
       "cancelled": "Storniert",
       "revoked": "Widerrufen"
     },
-    "teamNotLinked": "{{team}} ist nicht mit UnlikeOtherAI verbunden. Stelle die Verbindung wieder her, um die Mitglieder zu sehen.",
+    "teamNotLinked": "{{team}} ist nicht mit UnlikeOtherAI verbunden, daher können die Mitglieder nicht angezeigt werden. Ein Administrator muss das Team dort neu anlegen.",
     "everyone": "Alle in der Organisation",
     "everyoneCompact": "Alle",
     "showInactive": "Inaktive anzeigen",
@@ -1426,7 +1428,7 @@
       "pending": "Wartet auf DNS",
       "revoked": "Freigegeben",
       "suspended": "Pausiert",
-      "verified": "Bestätigt — noch nicht aktiv"
+      "verified": "Bestätigt, noch nicht aktiv"
     },
     "addingPeople": "Personen werden hinzugefügt",
     "notAddingPeople": "Keine Personen werden hinzugefügt",

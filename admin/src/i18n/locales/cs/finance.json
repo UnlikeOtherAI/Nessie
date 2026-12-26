@@ -129,7 +129,8 @@
     "json": "JSON",
     "downloadcsv": "Stáhnout CSV uložené dne {{date}}",
     "downloadjson": "Stáhnout JSON uložený dne {{date}}",
-    "invalidPeriod": "Počáteční datum musí být nejpozději v den koncového data."
+    "invalidPeriod": "Počáteční datum musí být nejpozději v den koncového data.",
+    "noCountryPackage": "Pro tento měsíc není k dispozici balíček za zemi. Můžete stáhnout interní balíček k přezkoumání."
   },
   "cashLabels": {
     "actor": "Změnil(a)",
@@ -1745,7 +1746,7 @@
   },
   "access": {
     "title": "Přístup k financím",
-    "about": "Ve Financích najdete účty, účtenky a přehledy týmu. O potřebnou roli požádejte správce týmu, který spravuje přístup k financím. Oprávnění k fakturám, konceptům a vystavovatelům spravuje správce platformy v pravidlech přístupu.",
+    "about": "Finance uchovávají účty, účtenky a přehledy tohoto týmu. O roli, kterou potřebujete, požádejte správce týmu, který spravuje přístup k Financím. Oprávnění k fakturám, dobropisům, přijatým platbám, konceptům a vystavovatelům spravuje správce platformy v pravidlech přístupu.",
     "person": "Člen týmu",
     "choose": "Vyberte osobu",
     "role": "Role v peněžním deníku",
@@ -1830,6 +1831,7 @@
     "addTitle": "Přidat podnikatelský subjekt",
     "empty": "Zatím nejsou přidány žádné subjekty.",
     "defaultBadge": "Výchozí",
+    "business": "Firma",
     "vatLabel": "DIČ {{number}}",
     "kinds": {
       "company": "Firma",
@@ -1898,6 +1900,7 @@
       "addDeadline": "Přidat připomínku / termín",
       "saveDeadline": "Uložit termín",
       "markSubmitted": "Označit jako podané",
+      "markNotSubmitted": "Označit jako nepodáno",
       "adjust": "Upravit datum a připomínky",
       "saveAdjustment": "Uložit změny",
       "addMonitor": "Sledovat rejstřík",
@@ -1994,7 +1997,7 @@
       "noChanges": "Zatím nebyly zaznamenány žádné změny.",
       "acknowledged": "Potvrzeno",
       "needsReview": "Vyžaduje kontrolu",
-      "manualOnlyHint": "Živá kontrola přes API není pro tuto zemi dostupná; použijte Ruční portál nebo Kontrolu agentem."
+      "manualOnlyHint": "Nessie si registr této země nemůže sám ověřit. Vyhledejte firmu na portálu registru a zapište, co zjistíte."
     },
     "catalogue": {
       "countryFilter": "Země",

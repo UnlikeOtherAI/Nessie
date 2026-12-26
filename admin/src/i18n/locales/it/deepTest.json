@@ -41,7 +41,7 @@
   },
   "welcome": {
     "lead": "DeepTest analizza il tuo codice alla ricerca di punti deboli di sicurezza e mostra il codice dietro ciascuno di essi.",
-    "how": "Colleghi un repository. I modelli di IA di DeepTest lo leggono, e un secondo revisore IA indipendente mette alla prova i rilievi più gravi. Ogni rilievo finisce in un progetto come ticket: cosa non va, il codice che lo mostra e come risolverlo. DeepTest non modifica mai il tuo codice.",
+    "how": "Colleghi un repository. I modelli di IA di DeepTest lo leggono, e un secondo revisore IA indipendente mette alla prova i rilievi più gravi. Ogni rilievo spiega cosa non va, mostra il codice che lo riguarda e come risolverlo, e puoi trasformarlo in un ticket. DeepTest non modifica mai il tuo codice.",
     "example": {
       "group": "Com’è una revisione",
       "title": "Apri il report di esempio",
@@ -159,7 +159,7 @@
     },
     "people": {
       "title": "Persone nei progetti di sicurezza",
-      "text": "Tutte le persone aggiunte a un progetto di sicurezza, e se possono già aprirlo. Le persone si aggiungono e si rimuovono in Impostazioni › Persone di ciascun progetto.",
+      "text": "Tutte le persone aggiunte a un progetto di sicurezza, e se possono già aprirlo. Per aggiungere o rimuovere persone, apri il progetto e scegli Membri.",
       "person": "Persona",
       "identity": "Identità",
       "verifiedOn": "Verificata il {{date}}",
@@ -189,8 +189,8 @@
       "title": "Dove si trova il codice?",
       "text": "DeepTest legge solo il repository. Non esegue mai push, non apre pull request e non modifica impostazioni. Il codice che legge viene inviato ai fornitori di IA indicati nell’accordo.",
       "host": "Dove si trova il repository",
-      "githubText": "Un repository a cui il tuo account GitHub collegato può accedere.",
-      "gitlabText": "Un repository a cui il tuo account GitLab collegato può accedere.",
+      "githubText": "Un repository su GitHub, letto con un token che crei lì.",
+      "gitlabText": "Un repository su GitLab, letto con un token che crei lì.",
       "gitText": "Qualsiasi repository raggiungibile con un indirizzo e un token di sola lettura: Forgejo, Bitbucket, il tuo server.",
       "branch": "Branch",
       "address": "Indirizzo del repository",
@@ -210,7 +210,7 @@
       "name": "Nome del progetto",
       "people": "Persone che possono aprirlo",
       "search": "Aggiungi persone per nome",
-      "note": "Ogni persona aggiunta verifica la propria identità con Stripe prima che il progetto si apra per lei. Puoi aggiungere e rimuovere persone più tardi in Impostazioni › Persone del progetto.",
+      "note": "Ogni persona che aggiungi verifica la propria identità con Stripe prima che il progetto si apra per lei. Per aggiungere o rimuovere persone più tardi, apri il progetto e scegli Membri.",
       "failed": "Il progetto non è stato creato.",
       "starts": "Creando il progetto avvia la sua prima revisione.",
       "create": "Crea progetto",
@@ -219,13 +219,14 @@
     "ready": {
       "title": "{{name}} è pronto",
       "fallbackName": "Il progetto",
-      "text": "La prima revisione è partita. I rilievi compaiono nel progetto man mano che DeepTest li conferma, ciascuno con un ticket nella bacheca del progetto.",
+      "text": "La prima revisione è partita. I rilievi compaiono nel progetto man mano che DeepTest li conferma.",
       "onlyYou": "Per ora solo tu puoi aprirlo.",
       "people_one": "{{count}} persona potrà aprirlo dopo aver verificato la propria identità.",
       "people_many": "{{count}} persone potranno aprirlo dopo aver verificato la propria identità.",
       "people_other": "{{count}} persone potranno aprirlo dopo aver verificato la propria identità.",
       "close": "Chiudi",
-      "open": "Apri il progetto"
+      "open": "Apri il progetto",
+      "notStarted": "Il progetto è stato creato, ma non è stato possibile avviare la prima revisione. Apri il progetto e scegli Avvia una revisione."
     }
   },
   "ask": {
@@ -251,6 +252,8 @@
     "failed": "La revisione di {{branch}} al commit {{commit}} non è riuscita il {{date}}.",
     "start": "Avvia una revisione",
     "again": "Rivedi di nuovo",
+    "stuckBlocked": "Questa revisione si è fermata prima di finire e non può proseguire da sola. Scegli Rivedi di nuovo per avviarne una nuova.",
+    "stuckPaused": "Questa revisione è stata messa in pausa in DeepTest. Scegli Rivedi di nuovo per avviarne una nuova.",
     "tabs": {
       "label": "Revisione di sicurezza",
       "findings": "Rilievi",
@@ -268,7 +271,7 @@
     "confidence": "Affidabilità",
     "ticket": "Ticket",
     "open": "Apri {{title}}",
-    "ticketPending": "Ticket in preparazione",
+    "ticketPending": "Nessun ticket ancora",
     "empty": {
       "noneYet": {
         "title": "Nessuna revisione ancora",
@@ -425,7 +428,7 @@
     },
     "progress": {
       "title": "Mentre una revisione è in corso",
-      "body": "La revisione di un repository grande può richiedere ore. I rilievi compaiono man mano che vengono confermati e ognuno riceve il suo ticket. Non devi tenere aperta la pagina."
+      "body": "La revisione di un repository grande può richiedere ore. I rilievi compaiono man mano che vengono confermati. Per farne correggere uno, aprilo e scegli Ticket. Non devi tenere aperta la pagina."
     }
   },
   "preview": {

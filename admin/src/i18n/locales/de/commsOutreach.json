@@ -75,7 +75,7 @@
     "OUTREACH_AUDIENCE_TOO_LARGE": "Diese Liste hat mehr Personen, als eine Aussendung erreichen darf. Nehmen Sie eine kleinere Liste.",
     "OUTREACH_BATCH_NOT_FOUND": "Diese Aussendung gibt es nicht mehr.",
     "OUTREACH_BODY_TOO_LONG": "Die Nachricht ist für diesen Kanal zu lang.",
-    "OUTREACH_CHANNEL_UNSUPPORTED": "Aussendungen gehen nur über SMS-, E-Mail- oder WhatsApp-Kanäle.",
+    "OUTREACH_CHANNEL_UNSUPPORTED": "Aussendungen gehen nur über SMS- oder E-Mail-Kanäle.",
     "OUTREACH_MERGE_FIELD_INVALID": "Etwas in doppelten geschweiften Klammern ist kein Feld. Verwenden Sie Kleinbuchstaben wie {{field}}.",
     "OUTREACH_NOBODY_TO_SEND_TO": "Niemand auf der Liste kann diese Nachricht bekommen.",
     "OUTREACH_NOT_AUTHORIZED": "Mit Ihrer Anmeldung können Sie auf diesem Kanal nicht senden. Bitten Sie einen Kanalverwalter, Sie hinzuzufügen.",
@@ -150,7 +150,7 @@
       }
     },
     "what": {
-      "body": "Outreach sendet eine kurze Nachricht an viele Personen über einen Clients-Kanal — SMS, E-Mail oder WhatsApp. Bevor etwas hinausgeht, sehen Sie genau, was in jeder Sprache dasteht und was es kostet.",
+      "body": "Outreach sendet eine kurze Nachricht an viele Personen über einen Clients-Kanal, per SMS oder E-Mail. Bevor etwas hinausgeht, sehen Sie genau, was in jeder Sprache dasteht und was es kostet.",
       "title": "Was das ist"
     },
     "who": {
@@ -197,7 +197,7 @@
     "listOption": "{{name}} ({{people}})",
     "name": "Name",
     "nameHelp": "Nur für Ihr Team. Empfänger sehen ihn nie.",
-    "noChannel": "Es gibt noch keinen SMS-, E-Mail- oder WhatsApp-Kanal, auf dem Sie senden können.",
+    "noChannel": "Es gibt noch keinen SMS- oder E-Mail-Kanal, über den Sie senden können.",
     "noChannelLink": "Unter Kanäle verbinden",
     "title": "Neue Aussendung"
   },

@@ -24,7 +24,10 @@
     "createAgent": "Créer un agent",
     "ticket": "Ticket",
     "ticketDescription": "Ajouter un ticket au tableau d’un projet",
-    "createTicket": "Créer un ticket"
+    "createTicket": "Créer un ticket",
+    "website": "Site web",
+    "websiteDescription": "Dites à quoi il sert et regardez-le se construire",
+    "createWebsite": "Créer le site web"
   },
   "updates": {
     "title": "Mettre {app} à jour ?",

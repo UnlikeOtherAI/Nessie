@@ -96,7 +96,8 @@
     "lead": {
       "sms": "Fino a 1.600 caratteri. Un testo lungo parte come più messaggi.",
       "email": "Un oggetto e un messaggio.",
-      "whatsapp": "Meta approva ogni testo prima che possa raggiungere un cliente oltre le 24 ore dal suo ultimo messaggio."
+      "whatsapp": "Meta approva ogni testo prima che possa raggiungere un cliente oltre le 24 ore dal suo ultimo messaggio.",
+      "whatsappReplies": "Per le risposte: inseriscila in una conversazione entro 24 ore dall’ultimo messaggio del cliente."
     }
   },
   "variant": {

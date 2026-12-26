@@ -129,7 +129,8 @@
     "json": "JSON",
     "downloadcsv": "Descargar CSV guardado el {{date}}",
     "downloadjson": "Descargar JSON guardado el {{date}}",
-    "invalidPeriod": "Elige una fecha de inicio anterior o igual a la fecha final."
+    "invalidPeriod": "Elige una fecha de inicio anterior o igual a la fecha final.",
+    "noCountryPackage": "No hay paquete de país para este mes. Puedes descargar el paquete de revisión interna."
   },
   "cashLabels": {
     "actor": "Modificado por",
@@ -1744,7 +1745,7 @@
   },
   "access": {
     "title": "Acceso a Finanzas",
-    "about": "Finanzas contiene las cuentas, los recibos y los informes del equipo. Pide el rol que necesitas a un administrador del equipo que gestione el acceso a Finanzas. Un administrador de la plataforma gestiona los permisos de facturas, borradores y emisores en las reglas de acceso.",
+    "about": "Finanzas contiene las cuentas, los recibos y los informes del equipo. Pide el rol que necesitas a un administrador del equipo que gestione el acceso a Finanzas. Un administrador de la plataforma gestiona los permisos de facturas, notas de crédito, pagos recibidos, borradores y emisores en las reglas de acceso.",
     "person": "Miembro del equipo",
     "choose": "Elige una persona",
     "role": "Rol en el libro de caja",
@@ -1829,6 +1830,7 @@
     "addTitle": "Añadir entidad comercial",
     "empty": "Todavía no hay entidades añadidas.",
     "defaultBadge": "Predeterminada",
+    "business": "Empresa",
     "vatLabel": "IVA {{number}}",
     "kinds": {
       "company": "Empresa",
@@ -1897,6 +1899,7 @@
       "addDeadline": "Añadir recordatorio / plazo",
       "saveDeadline": "Guardar plazo",
       "markSubmitted": "Marcar como presentado",
+      "markNotSubmitted": "Marcar como no presentado",
       "adjust": "Ajustar fecha y recordatorios",
       "saveAdjustment": "Guardar cambios",
       "addMonitor": "Vigilar registro",
@@ -1993,7 +1996,7 @@
       "noChanges": "Aún no se han registrado cambios.",
       "acknowledged": "Confirmado",
       "needsReview": "Requiere revisión",
-      "manualOnlyHint": "Las comprobaciones por API en directo no están disponibles para este país; usa Portal manual o Comprobación por agente."
+      "manualOnlyHint": "Nessie no puede comprobar por sí mismo el registro de este país. Busca la empresa en el portal del registro y anota lo que encuentres."
     },
     "catalogue": {
       "countryFilter": "País",

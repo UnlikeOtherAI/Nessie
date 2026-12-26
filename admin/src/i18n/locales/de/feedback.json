@@ -3,7 +3,7 @@
   "title": "Feedback",
   "compose": {
     "heading": "Feedback senden",
-    "description": "Teile uns mit, was funktioniert und was nicht. Dein Feedback wird als GitHub-Issue erfasst.",
+    "description": "Teile uns mit, was funktioniert und was nicht. Dein Titel und deine Angaben werden als öffentliches GitHub-Issue erfasst, ohne deinen Namen und deine E-Mail-Adresse. Füge nichts Privates hinzu. Eine angehängte Datei bleibt in Nessie.",
     "title": "Titel",
     "titlePlaceholder": "Kurze Zusammenfassung",
     "details": "Details",

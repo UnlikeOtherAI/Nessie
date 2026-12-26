@@ -408,7 +408,7 @@
     },
     "speech": {
       "title": "Voix et style",
-      "description": "La voix utilisée lors d’un appel et la manière dont cet agent s’adresse aux personnes.",
+      "description": "Manière dont cet agent parle aux personnes partout. La voix utilisée lors des appels se règle sous Modèle → Plus d’options.",
       "voiceHelp": "Utilisée lorsqu’une personne appelle cet agent. Sinon, la voix par défaut du déploiement s’applique.",
       "voice": "Voix",
       "deploymentDefault": "Valeur par défaut du déploiement",

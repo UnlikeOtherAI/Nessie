@@ -81,7 +81,7 @@
     "OUTREACH_AUDIENCE_TOO_LARGE": "Seznam má víc lidí, než smí jedna rozesílka oslovit. Použijte menší seznam.",
     "OUTREACH_BATCH_NOT_FOUND": "Tato rozesílka už neexistuje.",
     "OUTREACH_BODY_TOO_LONG": "Zpráva je pro tento kanál příliš dlouhá.",
-    "OUTREACH_CHANNEL_UNSUPPORTED": "Rozesílky mohou odcházet jen přes SMS, e-mail nebo WhatsApp.",
+    "OUTREACH_CHANNEL_UNSUPPORTED": "Rozesílky mohou odcházet jen přes kanály SMS nebo e-mail.",
     "OUTREACH_MERGE_FIELD_INVALID": "Něco ve dvojitých složených závorkách není pole. Použijte malá písmena, třeba {{field}}.",
     "OUTREACH_NOBODY_TO_SEND_TO": "Tuto zprávu nemůže dostat nikdo ze seznamu.",
     "OUTREACH_NOT_AUTHORIZED": "Ze svého přihlášení nemůžete na tomto kanálu odesílat. Požádejte správce kanálu, ať vás přidá.",
@@ -156,7 +156,7 @@
       }
     },
     "what": {
-      "body": "Oslovení pošle jednu krátkou zprávu mnoha lidem přes jeden kanál Klientů — SMS, e-mail nebo WhatsApp. Než cokoli odejde, uvidíte přesně, co bude v každém jazyce psát a kolik to bude stát.",
+      "body": "Oslovení pošle jednu krátkou zprávu mnoha lidem přes jeden kanál Klientů, SMS nebo e-mail. Než cokoli odejde, uvidíte přesně, co bude v každém jazyce psát a kolik to bude stát.",
       "title": "Co to je"
     },
     "who": {
@@ -203,7 +203,7 @@
     "listOption": "{{name}} ({{people}})",
     "name": "Název",
     "nameHelp": "Jen pro váš tým. Lidé ho neuvidí.",
-    "noChannel": "Zatím nemáte kanál SMS, e-mailu ani WhatsAppu, na kterém můžete odesílat.",
+    "noChannel": "Zatím nemáte kanál SMS ani e-mailu, na kterém můžete odesílat.",
     "noChannelLink": "Připojte ho v Kanálech",
     "title": "Nová rozesílka"
   },

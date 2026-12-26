@@ -4473,6 +4473,36 @@
             "state": "translated",
             "value": "%1$@ went over its budget %2$@"
           }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ překročil rozpočet %2$@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ hat sein Budget von %2$@ überschritten."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ superó su presupuesto de %2$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ a dépassé son budget %2$@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ha superato il suo budget %2$@"
+          }
         }
       }
     },
@@ -8996,6 +9026,36 @@
             "state": "translated",
             "value": "A batch job needs attention"
           }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dávková úloha potřebuje pozornost"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Stapelauftrag benötigt Aufmerksamkeit"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un trabajo por lotes necesita atención"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un traitement par lots demande votre attention"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un processo batch richiede attenzione"
+          }
         }
       }
     },
@@ -13100,6 +13160,36 @@
             "state": "translated",
             "value": "Admin announcements create in-app alerts for everyone in this channel’s team."
           }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oznámení od správce vytvářejí upozornění v aplikaci pro všechny v týmu tohoto kanálu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ankündigungen von Admins erzeugen In-App-Benachrichtigungen für alle im Team dieses Kanals."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los anuncios de administración crean alertas en la app para todas las personas del equipo de este canal."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les annonces de l’administrateur créent des alertes dans l’application pour tout le monde dans l’équipe de ce canal."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gli annunci dell’amministrazione creano avvisi nell’app per tutti nel team di questo canale."
+          }
         }
       }
     },
@@ -16034,6 +16124,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Approved to be sent."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schváleno k odeslání."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zum Senden freigegeben."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aprobado para enviar."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Approuvé pour envoi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Approvato per l’invio."
           }
         }
       }
@@ -61022,6 +61142,36 @@
             "state": "translated",
             "value": "Not sent."
           }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neodesláno."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht gesendet."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No enviado."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non envoyé."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non inviato."
+          }
         }
       }
     },
@@ -100361,6 +100511,36 @@
             "state": "translated",
             "value": "This is a protected channel"
           }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toto je chráněný kanál"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das ist ein geschützter Kanal"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este es un canal protegido"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce canal est protégé"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo è un canale protetto"
+          }
         }
       }
     },
@@ -113036,6 +113216,36 @@
             "state": "translated",
             "value": "You will stop receiving messages from this channel. To rejoin a protected channel, request access."
           }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Přestanete dostávat zprávy z tohoto kanálu. Chcete-li se znovu připojit k chráněnému kanálu, požádejte o přístup."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du erhältst keine Nachrichten mehr aus diesem Kanal. Um einem geschützten Kanal wieder beizutreten, fordere Zugang an."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dejarás de recibir mensajes de este canal. Para volver a unirte a un canal protegido, solicita acceso."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous ne recevrez plus les messages de ce canal. Pour rejoindre un canal protégé, demandez l’accès."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smetterai di ricevere messaggi da questo canale. Per rientrare in un canale protetto, richiedi l’accesso."
+          }
         }
       },
       "extractionState": "manual"
@@ -121058,6 +121268,36 @@
             "state": "translated",
             "value": "Admin announcements notify everyone in this channel’s team. These alerts are always on."
           }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oznámení od správce upozorní všechny v týmu tohoto kanálu. Tato upozornění jsou vždy zapnutá."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ankündigungen von Admins benachrichtigen alle im Team dieses Kanals. Diese Benachrichtigungen sind immer aktiv."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los anuncios de administración avisan a todas las personas del equipo de este canal. Estas alertas están siempre activadas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les annonces de l’administrateur préviennent tout le monde dans l’équipe de ce canal. Ces alertes sont toujours activées."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gli annunci dell’amministrazione avvisano tutti nel team di questo canale. Questi avvisi sono sempre attivi."
+          }
         }
       }
     },
@@ -121929,6 +122169,36 @@
             "state": "translated",
             "value": "Anyone in the team can find this channel, read it, and join."
           }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kdokoli v týmu může tento kanál najít, číst ho a připojit se."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle im Team können diesen Kanal finden, lesen und ihm beitreten."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cualquier persona del equipo puede encontrar este canal, leerlo y unirse."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout le monde dans l’équipe peut trouver ce canal, le lire et le rejoindre."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chiunque nel team può trovare questo canale, leggerlo e unirsi."
+          }
         }
       }
     },
@@ -121951,6 +122221,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Shown with a lock. People outside it see only its name and can request access."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zobrazeno se zámkem. Lidé mimo něj vidí jen jeho název a mohou požádat o přístup."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit Schloss dargestellt. Personen außerhalb des Kanals sehen nur seinen Namen und können Zugang anfordern."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se muestra con un candado. Las personas ajenas al canal solo ven su nombre y pueden solicitar acceso."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Affiché avec un cadenas. Les personnes extérieures ne voient que son nom et peuvent demander l’accès."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrato con un lucchetto. Chi è fuori vede solo il suo nome e può richiedere l’accesso."
           }
         }
       }
@@ -127419,13 +127719,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Každý v organizaci může kanál najít a připojit se."
+            "value": "Každý v týmu může kanál najít a připojit se."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Alle in der Organisation können den Kanal finden und ihm beitreten."
+            "value": "Alle im Team können ihn finden und ihm beitreten."
           }
         },
         "en": {
@@ -127449,19 +127749,19 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cualquier persona de la organización puede encontrar el canal y unirse."
+            "value": "Cualquier persona del equipo puede encontrarlo y unirse."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tout le monde dans l’organisation peut trouver le canal et le rejoindre."
+            "value": "Tout le monde dans l’équipe peut trouver le canal et le rejoindre."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tutti nell’organizzazione possono trovare il canale e parteciparvi."
+            "value": "Tutti nel team possono trovare il canale e parteciparvi."
           }
         }
       }
@@ -127472,13 +127772,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Volba Veřejný platí hned: kanál pak může najít a připojit se k němu každý v organizaci."
+            "value": "Volba Veřejný platí hned: kanál pak může najít a připojit se k němu každý v týmu."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Öffentlich gilt sofort: Alle in der Organisation können diesen Kanal finden und ihm beitreten."
+            "value": "Öffentlich gilt sofort: Alle im Team können diesen Kanal finden und ihm beitreten."
           }
         },
         "en": {
@@ -127502,19 +127802,19 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Elegir Público se aplica al momento: cualquier persona de la organización podrá encontrar este canal y unirse."
+            "value": "Elegir Público se aplica al momento: cualquier persona del equipo podrá encontrar este canal y unirse a él."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choisir Public s’applique aussitôt : tout le monde dans l’organisation pourra trouver ce canal et le rejoindre."
+            "value": "Choisir Public s’applique aussitôt : tout le monde dans l’équipe pourra trouver ce canal et le rejoindre."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scegliere Pubblico vale subito: tutti nell’organizzazione potranno trovare il canale e parteciparvi."
+            "value": "Scegliere Pubblico vale subito: tutti nel team possono trovare questo canale e parteciparvi."
           }
         }
       }
@@ -127578,13 +127878,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Volba Chráněný platí hned: lidé mimo tento kanál už kanál nenajdou a skončí zdejší přístup počítačů přes automatizace úkolů."
+            "value": "Volba Chráněný platí hned: lidé mimo tento kanál v něm už nemohou číst, ale mohou stále najít jeho název a požádat o přístup. Skončí zdejší přístup počítačů přes automatizace úkolů."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Geschützt gilt sofort: Personen außerhalb dieses Kanals können ihn nicht mehr finden, und Computerzugriffe durch Ticket-Automatisierungen hier enden."
+            "value": "Geschützt gilt sofort: Personen außerhalb dieses Kanals können ihn nicht mehr lesen, können aber weiterhin seinen Namen finden und Zugang anfordern. Computerzugriffe durch Ticket-Automatisierungen hier enden."
           }
         },
         "en": {
@@ -127608,19 +127908,19 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Elegir Protegido se aplica al momento: las personas ajenas al canal ya no podrán encontrarlo y terminará el acceso informático que las automatizaciones de tareas tengan aquí."
+            "value": "Elegir Protegido se aplica al momento: las personas ajenas al canal ya no podrán leerlo, pero sí seguirán viendo su nombre y podrán solicitar acceso. Terminará el acceso informático que las automatizaciones de tareas tengan aquí."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choisir Protégé s’applique aussitôt : les personnes extérieures ne pourront plus trouver ce canal, et les accès informatiques accordés ici par une automatisation de ticket prennent fin."
+            "value": "Choisir Protégé s’applique aussitôt : les personnes extérieures à ce canal ne pourront plus le lire, mais pourront encore voir son nom et demander l’accès. Tout accès informatique qu’une automatisation de ticket a ici prend fin."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scegliere Protetto vale subito: chi è fuori dal canale non potrà più trovarlo e termina l’accesso dei computer concesso qui dalle automazioni dei ticket."
+            "value": "Scegliere Protetto vale subito: chi è fuori dal canale non potrà più leggerlo, ma potrà ancora trovarne il nome e richiedere l’accesso. Termina l’accesso dei computer concesso qui dalle automazioni dei ticket."
           }
         }
       }

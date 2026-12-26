@@ -457,7 +457,7 @@
     "status": "État",
     "pairAgent": "Associer un agent",
     "programsSignedInAsYou": "Programmes connectés en votre nom",
-    "pairDescription": "Claude Code, Codex et d’autres programmes utilisent Nessie en votre nom. Un programme dispose exactement des mêmes accès que vous, jamais davantage, et ne peut pas publier seul un document — votre approbation reste nécessaire. Vous pouvez retirer ici tout accès accordé.",
+    "pairDescription": "Claude Code, Codex et d’autres programmes qui travaillent dans Nessie à votre place. Un programme atteint exactement ce que vous atteignez, jamais davantage. La publication d’un document nécessite votre approbation, sauf si vous laissez aussi le programme statuer sur les approbations à votre place. Tout ce que vous prêtez ici, vous pouvez le reprendre ici.",
     "nothingPairedDescription": "Aucun programme n’est associé pour le moment. Aucun programme ne détient d’identifiant pour votre compte.",
     "connectApps": {
       "title": "Connecter ChatGPT ou Claude",
@@ -635,6 +635,10 @@
       "disconnectBody": "Les agents cesseront d’utiliser {{engine}} sur cet ordinateur. Il reste déconnecté jusqu’à ce que l’ordinateur soit de nouveau associé.",
       "disconnectTitle": "Déconnecter {{engine}} ?",
       "sharedCapacity": "Nombre de demandes auxquelles {{engine}} répond en même temps sur cet ordinateur."
+    },
+    "runtime": {
+      "computer": "S’exécute sur votre Nessie Computer.",
+      "desktop": "S’exécute sur votre Nessie Desktop."
     }
   },
   "accountsPresentation": {
@@ -830,9 +834,9 @@
       "cloud-browser": {
         "name": "Navigateur cloud",
         "about": "Un vrai navigateur cloud que les agents peuvent utiliser pour consulter des sites et agir.",
-        "company": "Un propriétaire connecte un compte d’entreprise ou d’équipe dans Connexions de l’entreprise.",
-        "project": "Une exécution utilise votre compte, celui de l’équipe ou celui de l’entreprise.",
-        "you": "Connectez votre compte ci-dessous. Il ne sert qu’aux exécutions que vous lancez."
+        "company": "Nessie fournit le navigateur, il n’y a donc aucun compte d’entreprise ou d’équipe à connecter. Définissez leurs pages d’accueil dans Connexions de l’entreprise.",
+        "project": "Les exécutions utilisent le navigateur fourni par Nessie. Il n’existe aucun compte de projet.",
+        "you": "Nessie fournit le navigateur, il n’y a donc aucun compte à connecter. Définissez votre page d’accueil ci-dessus."
       },
       "deep-water": {
         "name": "Recherche DeepWater",
@@ -843,7 +847,7 @@
       },
       "google-workspace": {
         "name": "Google Workspace",
-        "about": "Votre messagerie, agenda, Meet, Drive, Docs, Sheets et Slides Google pour vos agents, avec des autorisations accordées séparément.",
+        "about": "Votre messagerie, agenda, contacts, Meet, Drive, Docs, Sheets et Slides Google pour les agents avec lesquels vous échangez, avec chaque autorisation accordée séparément.",
         "community": "L’application communautaire Gmail figure aussi dans Toutes les applications. Elle n’est pas nécessaire pour un compte Google connecté ici.",
         "company": "Une boîte partagée se connecte comme boîte partagée dans Connexions de l’entreprise.",
         "project": "Non proposé : un compte Google appartient à une personne et n’est utilisé qu’à sa demande.",

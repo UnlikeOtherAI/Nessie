@@ -23,7 +23,7 @@
   },
   "standing": {
     "status": {
-      "preparing": "Čeká na potvrzení",
+      "preparing": "Nikdy nepotvrzeno",
       "live": "Aktivní",
       "suspended": "Pozastavený",
       "ended": "Ukončený"
@@ -35,8 +35,8 @@
       "fallback": "Změnila se některá závislost"
     },
     "state": {
-      "suspendedLine": "{{reason}}, proto čeká na nové potvrzení od uživatele {{author}}.",
-      "preparingLine": "Dokud {{author}} vše nepotvrdí, nic se nespustí.",
+      "suspendedLine": "{{reason}}, takže pod ním tady nic neběží.",
+      "preparingLine": "{{author}} to nikdy nepotvrdil, takže pod tím tady nic neběží.",
       "header": "Stav"
     },
     "ticketsHeader": "Tikety",
@@ -54,7 +54,7 @@
     "agentMissing": "Nepojmenovaný agent",
     "setUpBy": "nastavil uživatel {{author}}",
     "title": "Trvalý přístup",
-    "description": "Spouštěče tiketů, jejichž úlohy běží na tomto počítači pod účtem jeho vlastníka po jednorázovém potvrzení.",
+    "description": "Dřívější záznamy spouštěčů tiketů, které dostaly tento počítač. Aby agent zpracovával tikety zde, zapněte ho v části Agenti.",
     "loadError": "Trvalý přístup se nepodařilo načíst.",
     "loading": "Načítání trvalého přístupu…",
     "empty": "Na tomto počítači neběží úlohy žádného spouštěče.",
@@ -65,8 +65,8 @@
       "action": "Ukončit",
       "aria": "Ukončit trvalý přístup pro {{trigger}}",
       "failed": "Trvalý přístup se nepodařilo ukončit. Zkuste to znovu.",
-      "bodyNamed": "Ukončením tohoto přístupu se zruší úkoly, které právě běží nebo čekají, a zavřou se jejich relace kódování na těchto počítačích. {{author}} musí přístup k aktivačnímu pravidlu „{{trigger}}“ znovu nastavit, než bude možné na počítači spustit další úkoly.",
-      "bodyDeleted": "Ukončením tohoto přístupu se zruší úkoly, které právě běží nebo čekají, a zavřou se jejich relace kódování na těchto počítačích. {{author}} musí přístup znovu nastavit, než bude možné na počítači spustit další úkoly."
+      "bodyNamed": "Ukončením tohoto přístupu se zruší úkoly, které ještě běží nebo čekají pod „{{trigger}}“, a zavřou se jejich relace kódování na těchto počítačích. Znovu nastavit to nelze: agenti nyní zpracovávají úkoly na počítačích, pro které jsou zapnutí.",
+      "bodyDeleted": "Ukončením tohoto přístupu se zruší úkoly, které ještě běží nebo čekají pod ním, a zavřou se jejich relace kódování na těchto počítačích. Znovu nastavit to nelze: agenti nyní zpracovávají úkoly na počítačích, pro které jsou zapnutí."
     },
     "tickets_one": "{{count}} úkol právě běží",
     "tickets_few": "{{count}} úkoly právě běží",
@@ -467,6 +467,28 @@
     "localApps": {
       "label": "Místní aplikace v tomto počítači",
       "description": "Programy, které vlastník počítače povolil v jeho místní konfiguraci – například místní prohlížeč nebo kódovacího agenta. Agent vidí nástroje každého programu."
-    }
+    },
+    "title": "Spustit na počítači",
+    "intro": "Vyberte agenta z této konverzace a to, co smí dělat na počítači. Vidíte jen, o jaký typ počítače jde; jeho název a to, kdo ho dalším může používat, zůstává soukromé.",
+    "agent": "Agent",
+    "agentLabel": "Agent pro běh na počítači",
+    "capability": "Co smí dělat",
+    "capabilityLabel": "Schopnost počítače",
+    "computer": "Počítač",
+    "noneReady": "Žádný počítač není připraven: {{reason}}.",
+    "checkFailed": "Nepodařilo se zjistit, které počítače jsou připraveny. Zkuste to znovu.",
+    "readyFor": "Připraveno na 5 minut",
+    "scope": {
+      "private": "Soukromý počítač",
+      "project": "Projektový počítač",
+      "organization": "Počítač organizace"
+    },
+    "instruction": "Pokyn",
+    "instructionLabel": "Pokyn pro běh na počítači",
+    "instructionPlaceholder": "Řekněte agentovi, co má na počítači udělat.",
+    "startFailed": "Běh se nepodařilo spustit. Zkuste to znovu.",
+    "cancel": "Zrušit",
+    "start": "Spustit běh na počítači",
+    "starting": "Spouštění…"
   }
 }

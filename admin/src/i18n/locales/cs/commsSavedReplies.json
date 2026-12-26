@@ -50,5 +50,6 @@
   "importFailed": "Export se nepodařilo importovat. Zkontrolujte formát a oprávnění a opakujte akci; známá ID se sladí.",
   "createReplyLead": "Krátká odpověď, kterou tým používá opakovaně. V odpovědi napište / a vložte ji; mohou ji použít i agenti.",
   "newReplyHelp": "Podle něj se odpověď najde při psaní /.",
-  "replyCreated": "„{{title}}“ je připraveno k použití."
+  "replyCreated": "„{{title}}“ je připraveno k použití.",
+  "statusColumn": "Stav"
 }

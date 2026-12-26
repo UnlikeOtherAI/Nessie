@@ -4,8 +4,9 @@
   "identity": "Unternehmensdaten",
   "commercial": "Kontakt und Registerangaben",
   "countryAndRules": "Land, Währung und Regeln",
-  "countryHint": "Wählen Sie das Ausstellungsland aus allen 27 EU-Mitgliedstaaten und dem Vereinigten Königreich, die Währung und das Regelwerk 2026.",
-  "supportedBounds": "Die Regeln 2026 decken inländische Standard-, ermäßigte, Null-, steuerfreie und Kleinunternehmer-Rechnungen, innergemeinschaftliches B2B-Reverse-Charge, steuerfreie Ausfuhren sowie Fremdwährungs-USt-Umrechnung in allen 27 EU-Staaten und dem Vereinigten Königreich ab.",
+  "countryRules": "{{country}} ({{code}}): EU- und UK-Rechnungsregeln, {{from}} bis {{through}}",
+  "countryHint": "Wählen Sie das Land, aus dem das Unternehmen ausstellt, seine Währung und das Regelwerk für seine Belege. Jedes Regelwerk zeigt, für welche Daten es gilt.",
+  "supportedBounds": "Die Regelwerke der EU und des Vereinigten Königreichs decken Inlandsrechnungen mit Normal-, ermäßigtem und Nullsatz, Rechnungen von Unternehmen ohne USt-Registrierung, innergemeinschaftliches B2B-Reverse-Charge, Ausfuhren außerhalb des Anwendungsbereichs und in Landeswährung umgerechnete USt ab. Die älteren Inlandsregelwerke des Vereinigten Königreichs und Tschechiens decken nur Inlandsrechnungen mit Normalsatz oder von Unternehmen ohne USt-Registrierung ab.",
   "vat": "Zeitlich gültiger Umsatzsteuerstatus",
   "datedHint": "Erfassen Sie die tatsächliche Gültigkeit. Ein unbekanntes Enddatum bedeutet nicht unbegrenzte Gültigkeit. Verwenden Sie JJJJ-MM-TT.",
   "ukTaxPoint": "Britischer Umsatzsteuerzeitpunkt",
@@ -99,8 +100,8 @@
       "eu_branch": "EU-Zweigniederlassung"
     },
     "rules": {
-      "GB": "Britische inländische Geschäftsbelege — 2026",
-      "CZ": "Tschechische inländische Geschäftsbelege — 2026",
+      "GB": "Nur britische Inlandsbelege: ältere Regeln, {{from}} bis {{through}}",
+      "CZ": "Nur tschechische Inlandsbelege: ältere Regeln, {{from}} bis {{through}}",
       "retained": "Gespeicherte Regeln beibehalten (nicht unterstützt)"
     },
     "territory": {
@@ -208,10 +209,10 @@
     "prefillAction": "Aus Geschäftseinheit übernehmen"
   },
   "jurisdiction": {
-    "title": "{{country}} ({{code}}) — Rechnungsrecht 2026",
+    "title": "{{country}} ({{code}}): Rechnungsrecht",
     "none": "Keine",
     "eInvoicingPdfAllowed": "PDF zulässig (Inland B2B)",
-    "eInvoicingMandate": "E-Rechnungspflicht 2026",
+    "eInvoicingMandate": "E-Rechnungspflicht",
     "currency": "Gesetzliche Währung",
     "standardVat": "Regelsteuersatz",
     "reducedVat": "Ermäßigte Steuersätze",

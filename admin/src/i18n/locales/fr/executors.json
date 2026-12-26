@@ -23,7 +23,7 @@
   },
   "standing": {
     "status": {
-      "preparing": "En attente de confirmation",
+      "preparing": "Jamais confirmé",
       "live": "Actif",
       "suspended": "Suspendu",
       "ended": "Terminé"
@@ -35,8 +35,8 @@
       "fallback": "Un élément nécessaire a changé"
     },
     "state": {
-      "suspendedLine": "{{reason}} ; {{author}} doit confirmer à nouveau.",
-      "preparingLine": "Rien ne s’exécute tant que {{author}} n’a pas confirmé.",
+      "suspendedLine": "{{reason}}, donc rien ne s’exécute ici sous son nom.",
+      "preparingLine": "{{author}} ne l’a jamais confirmé, donc rien ne s’exécute ici sous son nom.",
       "header": "État"
     },
     "ticketsHeader": "Tickets",
@@ -54,7 +54,7 @@
     "agentMissing": "Agent sans nom",
     "setUpBy": "configuré par {{author}}",
     "title": "Accès permanent",
-    "description": "Déclencheurs de tickets dont les tâches s’exécutent sur cet ordinateur avec les droits de son propriétaire, après une seule confirmation.",
+    "description": "Anciens enregistrements des déclencheurs de tickets auxquels cet ordinateur a été attribué. Pour qu’un agent traite des tickets ici, activez-le dans Agents.",
     "loadError": "Impossible de charger les accès permanents.",
     "loading": "Chargement des accès permanents…",
     "empty": "Aucun déclencheur n’exécute de tâche sur cet ordinateur.",
@@ -65,8 +65,8 @@
       "action": "Terminer",
       "aria": "Mettre fin à l’accès permanent pour {{trigger}}",
       "failed": "Impossible de mettre fin à l’accès permanent. Réessayez.",
-      "bodyNamed": "Mettre fin à cet accès annule les tickets en cours ou en attente et ferme leurs sessions de codage sur ces ordinateurs. {{author}} devra reconfigurer l’accès pour « {{trigger}} » avant que des tickets puissent être exécutés sur un ordinateur.",
-      "bodyDeleted": "Mettre fin à cet accès annule les tickets en cours ou en attente et ferme leurs sessions de codage sur ces ordinateurs. {{author}} devra reconfigurer l’accès avant que des tickets puissent être exécutés sur un ordinateur."
+      "bodyNamed": "Mettre fin à cet accès annule les tickets encore en cours ou en attente sous « {{trigger}} » et ferme leurs sessions de codage sur ces ordinateurs. Il ne peut pas être reconfiguré : les agents traitent désormais les tickets sur les ordinateurs pour lesquels ils sont activés.",
+      "bodyDeleted": "Mettre fin à cet accès annule les tickets encore en cours ou en attente sous cet accès et ferme leurs sessions de codage sur ces ordinateurs. Il ne peut pas être reconfiguré : les agents traitent désormais les tickets sur les ordinateurs pour lesquels ils sont activés."
     },
     "tickets_one": "{{count}} ticket traité ici",
     "tickets_other": "{{count}} tickets traités ici",
@@ -465,6 +465,28 @@
     "localApps": {
       "label": "Applications locales sur cet ordinateur",
       "description": "Les programmes que le propriétaire de cet ordinateur a activés dans sa configuration locale, par exemple un navigateur local ou un agent de code. L’agent voit les outils propres à chaque programme."
-    }
+    },
+    "title": "Exécuter sur un ordinateur",
+    "intro": "Choisissez un agent de cette conversation et ce qu’il peut faire sur un ordinateur. Vous ne voyez que le type d’ordinateur ; son nom et les personnes qui peuvent l’utiliser restent privés.",
+    "agent": "Agent",
+    "agentLabel": "Agent d’exécution sur ordinateur",
+    "capability": "Ce qu’il peut faire",
+    "capabilityLabel": "Capacité de l’ordinateur",
+    "computer": "Ordinateur",
+    "noneReady": "Aucun ordinateur prêt : {{reason}}.",
+    "checkFailed": "Impossible de vérifier les ordinateurs prêts. Réessayez.",
+    "readyFor": "Prêt pendant 5 minutes",
+    "scope": {
+      "private": "Ordinateur privé",
+      "project": "Ordinateur du projet",
+      "organization": "Ordinateur de l’organisation"
+    },
+    "instruction": "Instruction",
+    "instructionLabel": "Instruction d’exécution sur ordinateur",
+    "instructionPlaceholder": "Indiquez à l’agent ce qu’il doit faire sur l’ordinateur.",
+    "startFailed": "L’exécution n’a pas pu démarrer. Réessayez.",
+    "cancel": "Annuler",
+    "start": "Démarrer l’exécution sur ordinateur",
+    "starting": "Démarrage…"
   }
 }

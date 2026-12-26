@@ -123,7 +123,7 @@
     "homeConversation": "La tua conversazione con lui è privata, e lì lavora con le tue autorizzazioni."
   },
   "config": {
-    "effort": "Ragionamento",
+    "effort": "Sforzo di ragionamento",
     "effortHelp": "Quanto pensa il modello. Non limita la spesa che un'attività può spendere.",
     "personalEffortRequired": "Questo modello ChatGPT richiede ragionamento. Seleziona un livello supportato o un altro modello.",
     "effortHints": {

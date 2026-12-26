@@ -200,7 +200,7 @@
     "unmuteLabel": "Afficher {{name}}",
     "unmutedSuccess": "{{name}} n’est plus masquée.",
     "unmuteFailed": "Impossible d’afficher {{name}}.",
-    "budgetPushDescription": "Un budget atteint son seuil d’alerte ou arrête le travail pendant cette période.",
+    "budgetPushDescription": "Un budget atteint son seuil d’alerte pendant cette période. Le travail se poursuit.",
     "mutedLoadFailed": "Impossible de charger les conversations masquées.",
     "mutedLoading": "Chargement des conversations masquées…",
     "schedule": "Planning",
@@ -417,7 +417,7 @@
     "partialScheduleFailure": "{{created}} jours sur {{total}} ont été ajoutés. Les autres jours n’ont pas pu être enregistrés : {{error}}",
     "removePlan": "Supprimer le planning",
     "removeScheduleFailed": "Impossible de supprimer le planning.",
-    "description": "Votre activité, affichée à côté de votre nom. Chaque statut peut avoir un planning qui l’active automatiquement et des règles de contact qui déterminent qui peut vous joindre.",
+    "description": "Votre activité, affichée à côté de votre nom. Chaque statut peut avoir un planning qui l’active automatiquement.",
     "clearActive": "Effacer le statut actif",
     "clearFailed": "Impossible d’effacer votre statut actif. Il reste affiché.",
     "newStatus": "Nouveau statut",
@@ -432,7 +432,7 @@
     "active": "Actif",
     "responseAgentActive": "L’agent de réponse répond pendant ce statut",
     "createFailed": "Impossible de créer le statut.",
-    "createDescription": "Un statut indique votre activité. Ses plannings et règles de contact se règlent sur sa propre page.",
+    "createDescription": "Un statut indique votre activité. Ses plannings se règlent sur sa propre page.",
     "icon": "Icône",
     "newStatusIcon": "Icône du nouveau statut",
     "label": "Libellé",
@@ -696,7 +696,7 @@
     "title": "Sécurité",
     "password": "Mot de passe",
     "activeSessions": "Sessions actives",
-    "sessionsDescription": "Appareils actuellement connectés à votre compte. Révoquer une session déconnecte l’appareil.",
+    "sessionsDescription": "Appareils actuellement connectés à votre compte. Déconnectez ceux que vous ne reconnaissez pas.",
     "currentPassword": "Mot de passe actuel",
     "newPassword": "Nouveau mot de passe",
     "confirmNewPassword": "Confirmer le nouveau mot de passe",
@@ -982,7 +982,7 @@
       },
       "documents_write": {
         "label": "Rédiger des documents",
-        "detail": "Créer et modifier des brouillons. Toute publication nécessite votre approbation : l’agent peut la demander, mais ne peut pas publier lui-même."
+        "detail": "Créer et modifier des brouillons. La publication d’un document nécessite une approbation de votre part, ou de la part de ce programme si vous lui laissez aussi le soin de statuer sur les approbations à votre place."
       },
       "clients_read": {
         "label": "Lire Clients",
@@ -1124,7 +1124,9 @@
       "mailbox": "Claude, ChatGPT ou Codex peuvent rechercher dans les boîtes mail que vous choisissez en les connectant à Nessie. Ajouter une boîte mail ici ne donne accès à aucune application.",
       "channel": "Une application d’IA connectée à Nessie lit les conversations de ce canal avec l’autorisation Lire Clients, et seulement ce que Clients a reçu. Elle ne peut pas lire la boîte mail elle-même.",
       "inbox": "Claude, ChatGPT ou Codex peuvent rechercher dans vos boîtes Gmail, Microsoft 365 et IMAP sélectionnées et lire ou répondre dans Canaux › Boîte de réception selon les autorisations choisies lors de la connexion à Nessie. Ajouter un compte ici ne donne aucun accès."
-    }
+    },
+    "revokeTitle": "Révoquer {{name}} ?",
+    "revokeBody": "Il perd son accès immédiatement. Pour l’utiliser à nouveau, reconnectez-le."
   },
   "settingsGate": {
     "lockedAt": "Ce paramètre a été défini au niveau {{scope}} et ne peut pas être modifié ici.",
@@ -1294,7 +1296,7 @@
       "organizationRole": "Rôle dans l’organisation",
       "noOtherRoles": "Aucun autre rôle ne peut lui être attribué.",
       "rolePermissionDenied": "Vous n’avez pas l’autorisation de modifier son rôle.",
-      "ownsOrganization": "Cette personne est propriétaire de l’organisation. Le transfert de propriété se fait uniquement dans UnlikeOtherAI.",
+      "ownsOrganization": "Cette personne est propriétaire de cette organisation. Seul le propriétaire peut la transférer, avec Transférer la propriété sur la fiche du nouveau propriétaire.",
       "teamAccess": "Accès aux équipes",
       "managedTeamsOnly": "Seules les équipes que vous gérez sont affichées.",
       "noManagedTeams": "Vous ne gérez aucune équipe.",
@@ -1366,7 +1368,7 @@
       "cancelled": "Annulée",
       "revoked": "Révoquée"
     },
-    "teamNotLinked": "{{team}} n’est pas connecté à UnlikeOtherAI. Reconnectez-le pour afficher ses membres.",
+    "teamNotLinked": "{{team}} n’est pas connecté à UnlikeOtherAI, ses membres ne peuvent donc pas être affichés. Un administrateur doit recréer l’équipe là-bas.",
     "everyone": "Tout le monde dans l’organisation",
     "everyoneCompact": "Tout le monde",
     "showInactive": "Afficher les inactifs",
@@ -1427,7 +1429,7 @@
       "pending": "En attente du DNS",
       "revoked": "Libéré",
       "suspended": "En pause",
-      "verified": "Vérifié — pas encore activé"
+      "verified": "Vérifié, pas encore activé"
     },
     "addingPeople": "Ajout de personnes",
     "notAddingPeople": "Aucun ajout",

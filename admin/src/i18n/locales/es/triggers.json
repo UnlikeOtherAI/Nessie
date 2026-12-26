@@ -830,8 +830,8 @@
       "visibility": "solo es legible para {{audience}}"
     },
     "visibility": {
-      "team": "los miembros del equipo",
-      "channel": "los miembros del canal",
+      "team": "los miembros añadidos",
+      "channel": "los miembros añadidos",
       "owner": "su propietario",
       "project": "los miembros del proyecto",
       "organization": "los miembros de la organización",

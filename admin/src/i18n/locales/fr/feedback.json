@@ -3,7 +3,7 @@
   "title": "Commentaires",
   "compose": {
     "heading": "Envoyer un commentaire",
-    "description": "Dites-nous ce qui fonctionne ou non. Votre commentaire sera enregistré comme issue GitHub.",
+    "description": "Dites-nous ce qui fonctionne ou non. Votre titre et vos détails sont déposés comme issue GitHub publique, sans votre nom ni votre adresse e-mail. N’incluez rien de privé. Un fichier joint reste dans Nessie.",
     "title": "Titre",
     "titlePlaceholder": "Résumé court",
     "details": "Détails",

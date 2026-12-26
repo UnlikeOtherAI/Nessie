@@ -457,7 +457,7 @@
     "status": "Stato",
     "pairAgent": "Abbina un agente",
     "programsSignedInAsYou": "Programmi connessi come te",
-    "pairDescription": "Claude Code, Codex e altri programmi usano Nessie per tuo conto. Un programma ha esattamente i tuoi stessi accessi, mai di più, e non può pubblicare un documento da solo: serve la tua approvazione. Puoi revocare qui ogni accesso concesso.",
+    "pairDescription": "Claude Code, Codex e altri programmi, che lavorano in Nessie per tuo conto. Un programma raggiunge esattamente ciò che raggiungi tu, mai di più. Pubblicare un documento richiede una tua approvazione, a meno che tu non permetta anche al programma di decidere le approvazioni per te. Puoi revocare qui ogni accesso concesso.",
     "nothingPairedDescription": "Non c’è ancora nulla di abbinato. Nessun programma possiede una credenziale per il tuo account.",
     "connectApps": {
       "title": "Collegare ChatGPT o Claude",
@@ -635,6 +635,10 @@
       "disconnectBody": "Gli agenti smetteranno di usare {{engine}} su questo computer. Resta disconnesso finché il computer non viene associato di nuovo.",
       "disconnectTitle": "Disconnettere {{engine}}?",
       "sharedCapacity": "Quante richieste {{engine}} gestisce contemporaneamente su questo computer."
+    },
+    "runtime": {
+      "computer": "Funziona sul tuo Nessie Computer.",
+      "desktop": "Funziona sul tuo Nessie Desktop."
     }
   },
   "accountsPresentation": {
@@ -830,9 +834,9 @@
       "cloud-browser": {
         "name": "Browser cloud",
         "about": "Un vero browser cloud che gli agenti possono usare per visitare siti e agire.",
-        "company": "Un proprietario collega un account aziendale o del team in Connessioni aziendali.",
-        "project": "Un’esecuzione usa il tuo account, quello del team o quello aziendale.",
-        "you": "Collega il tuo account qui sotto. Sarà usato solo per le esecuzioni che avvii."
+        "company": "Nessie fornisce il browser, quindi non c’è alcun account aziendale o di team da collegare. Imposta le pagine iniziali in Connessioni aziendali.",
+        "project": "Le esecuzioni usano il browser fornito da Nessie. Non c’è alcun account di progetto.",
+        "you": "Nessie fornisce il browser, quindi non c’è alcun account da collegare. Imposta la tua pagina iniziale qui sopra."
       },
       "deep-water": {
         "name": "Ricerca DeepWater",
@@ -843,7 +847,7 @@
       },
       "google-workspace": {
         "name": "Google Workspace",
-        "about": "La tua posta, il calendario, Meet, Drive, Documenti, Fogli e Presentazioni di Google per i tuoi agenti, con autorizzazioni concesse separatamente.",
+        "about": "La tua posta, il calendario, i contatti, Meet, Drive, Documenti, Fogli e Presentazioni di Google per gli agenti con cui parli, con ogni autorizzazione concessa separatamente.",
         "community": "L’app Gmail della community è anche in Tutte le app. Non serve per un account Google collegato qui.",
         "company": "Una casella condivisa si collega come casella condivisa in Connessioni aziendali.",
         "project": "Non disponibile: un account Google appartiene a una persona e si usa solo su sua richiesta.",

@@ -41,7 +41,7 @@
   },
   "welcome": {
     "lead": "DeepTest prüft Ihren Code auf Sicherheitsschwachstellen und zeigt zu jeder Schwachstelle den dazugehörigen Code.",
-    "how": "Sie verbinden ein Repository. Die KI-Modelle von DeepTest lesen es, und ein zweiter, unabhängiger KI-Prüfer hinterfragt die schwerwiegenden Befunde. Jeder Befund landet als Ticket in einem Projekt: was falsch ist, der Code, der es zeigt, und wie es behoben wird. DeepTest verändert nie Ihren Code.",
+    "how": "Sie verbinden ein Repository. Die KI-Modelle von DeepTest lesen es, und ein zweiter, unabhängiger KI-Prüfer hinterfragt die schwerwiegenden Befunde. Jeder Befund zeigt, was falsch ist, den dazugehörigen Code und wie er behoben wird. Sie können ihn in ein Ticket umwandeln. DeepTest verändert nie Ihren Code.",
     "example": {
       "group": "So sieht eine Prüfung aus",
       "title": "Beispielbericht öffnen",
@@ -158,7 +158,7 @@
     },
     "people": {
       "title": "Personen in Sicherheitsprojekten",
-      "text": "Alle, die einem Sicherheitsprojekt hinzugefügt wurden, und ob sie es schon öffnen können. Personen werden in jedem Projekt unter Einstellungen › Personen hinzugefügt und entfernt.",
+      "text": "Alle, die einem Sicherheitsprojekt hinzugefügt wurden, und ob sie es schon öffnen können. Um Personen hinzuzufügen oder zu entfernen, öffnen Sie das Projekt und wählen Sie Mitglieder.",
       "person": "Person",
       "identity": "Identität",
       "verifiedOn": "Bestätigt am {{date}}",
@@ -188,8 +188,8 @@
       "title": "Wo liegt der Code?",
       "text": "DeepTest liest nur das Repository. Es pusht nie, öffnet keine Pull Requests und ändert keine Einstellungen. Der gelesene Code wird an die KI-Anbieter gesendet, die in der Vereinbarung genannt sind.",
       "host": "Wo das Repository liegt",
-      "githubText": "Ein Repository, das Ihr verbundenes GitHub-Konto lesen kann.",
-      "gitlabText": "Ein Repository, das Ihr verbundenes GitLab-Konto lesen kann.",
+      "githubText": "Ein Repository auf GitHub, das mit einem Token gelesen wird, das Sie dort erstellen.",
+      "gitlabText": "Ein Repository auf GitLab, das mit einem Token gelesen wird, das Sie dort erstellen.",
       "gitText": "Jedes Repository, das Sie mit einer Adresse und einem Nur-Lese-Token erreichen: Forgejo, Bitbucket, Ihr eigener Server.",
       "branch": "Branch",
       "address": "Repository-Adresse",
@@ -209,7 +209,7 @@
       "name": "Projektname",
       "people": "Personen, die es öffnen können",
       "search": "Personen nach Namen hinzufügen",
-      "note": "Jede hinzugefügte Person bestätigt ihre Identität bei Stripe, bevor sich das Projekt für sie öffnet. Sie können Personen später unter Einstellungen › Personen im Projekt hinzufügen und entfernen.",
+      "note": "Jede Person, die Sie hinzufügen, bestätigt ihre Identität bei Stripe, bevor sich das Projekt für sie öffnet. Um Personen später hinzuzufügen oder zu entfernen, öffnen Sie das Projekt und wählen Sie Mitglieder.",
       "failed": "Das Projekt wurde nicht erstellt.",
       "starts": "Mit dem Erstellen des Projekts beginnt die erste Prüfung.",
       "create": "Projekt erstellen",
@@ -218,12 +218,13 @@
     "ready": {
       "title": "{{name}} ist bereit",
       "fallbackName": "Das Projekt",
-      "text": "Die erste Prüfung hat begonnen. Befunde erscheinen im Projekt, sobald DeepTest sie bestätigt, jeder mit einem Ticket auf dem Board des Projekts.",
+      "text": "Die erste Prüfung hat begonnen. Befunde erscheinen im Projekt, sobald DeepTest sie bestätigt.",
       "onlyYou": "Vorerst kann nur Sie es öffnen.",
       "people_one": "{{count}} Person kann es öffnen, sobald sie ihre Identität bestätigt hat.",
       "people_other": "{{count}} Personen können es öffnen, sobald sie ihre Identität bestätigt haben.",
       "close": "Schließen",
-      "open": "Projekt öffnen"
+      "open": "Projekt öffnen",
+      "notStarted": "Das Projekt wurde angelegt, aber seine erste Prüfung konnte nicht gestartet werden. Öffnen Sie das Projekt und wählen Sie Prüfung starten."
     }
   },
   "ask": {
@@ -248,6 +249,8 @@
     "failed": "Die Prüfung von {{branch}} bei {{commit}} ist am {{date}} fehlgeschlagen.",
     "start": "Prüfung starten",
     "again": "Erneut prüfen",
+    "stuckBlocked": "Diese Prüfung wurde beendet, bevor sie fertig war, und kann nicht von allein weiterlaufen. Wählen Sie Erneut prüfen, um eine neue zu starten.",
+    "stuckPaused": "Diese Prüfung wurde in DeepTest pausiert. Wählen Sie Erneut prüfen, um eine neue zu starten.",
     "tabs": {
       "label": "Sicherheitsprüfung",
       "findings": "Befunde",
@@ -265,7 +268,7 @@
     "confidence": "Gewissheit",
     "ticket": "Ticket",
     "open": "{{title}} öffnen",
-    "ticketPending": "Ticket wird geschrieben",
+    "ticketPending": "Noch kein Ticket",
     "empty": {
       "noneYet": {
         "title": "Noch keine Prüfung",
@@ -422,7 +425,7 @@
     },
     "progress": {
       "title": "Während eine Prüfung läuft",
-      "body": "Die Prüfung eines großen Repositorys kann Stunden dauern. Befunde erscheinen, sobald sie bestätigt sind, und jeder bekommt sein Ticket. Sie müssen die Seite nicht geöffnet lassen."
+      "body": "Die Prüfung eines großen Repositorys kann Stunden dauern. Befunde erscheinen, sobald sie bestätigt sind. Um einen beheben zu lassen, öffnen Sie ihn und wählen Sie Ticket. Sie müssen die Seite nicht geöffnet lassen."
     }
   },
   "preview": {

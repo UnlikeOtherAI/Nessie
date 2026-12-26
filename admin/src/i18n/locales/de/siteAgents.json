@@ -19,7 +19,7 @@
   "chooseTeamTitle": "Team auswählen",
   "chooseTeam": "Wählen Sie das Team, dem dieser Website-Agent gehören soll.",
   "adminOnlyTitle": "Nur für Administratoren",
-  "adminOnly": "Bitten Sie einen Teamadministrator, Website-Agenten zu verwalten.",
+  "adminOnly": "Bitten Sie einen Eigentümer oder Administrator der Organisation, Website-Agenten zu verwalten.",
   "newTitle": "Website-Agent hinzufügen",
   "createIntro": "Speichere Produktname und Website-Adresse, um das Installationsskript zu erhalten.",
   "cancel": "Abbrechen",

@@ -19,7 +19,7 @@
   "chooseTeamTitle": "Scegli un team",
   "chooseTeam": "Seleziona il team proprietario di questo agente per sito.",
   "adminOnlyTitle": "Solo amministratori",
-  "adminOnly": "Chiedi a un amministratore del team di gestire gli agenti per siti.",
+  "adminOnly": "Chiedi a un proprietario o a un amministratore dell’organizzazione di gestire gli agenti per siti.",
   "newTitle": "Aggiungi agente per sito",
   "createIntro": "Salva il nome del prodotto e l’indirizzo del sito per ottenere lo script di installazione.",
   "cancel": "Annulla",

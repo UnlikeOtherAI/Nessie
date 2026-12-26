@@ -63,7 +63,7 @@
     "shareTitle": "Sdílet „{{title}}“",
     "anyoneDescription": "Dokument může otevřít kdokoli s odkazem, i bez přihlášení a mimo {{organization}}.",
     "revocationDescription": "Vypnutím odkaz přestane fungovat. Dokument už neotevře nikdo, kdo odkaz má.",
-    "teamAndLink": "Dokument vidí všichni v týmu i kdokoli s odkazem.",
+    "teamAndLink": "Dokument vidí všichni v tomto týmu i kdokoli s odkazem.",
     "youAndLink": "Jen vy a kdokoli s odkazem.",
     "alsoPublic": "Dokument vidí také kdokoli s odkazem.",
     "blockedHeadline": "Tento dokument nemůžete sdílet pomocí odkazu",
@@ -292,6 +292,7 @@
       }
     }
   },
+  "processWithBatchJob": "Zpracovat s dávkovou úlohou",
   "moreFileActions": "Další akce souboru",
   "download": "Stáhnout",
   "fileActions": "Akce souboru",
@@ -575,6 +576,11 @@
     "started": "Stahování bylo zahájeno.",
     "codeFailed": "Zkontrolujte kód nebo si vyžádejte nový. Platnost odkazu možná vypršela.",
     "privateFile": "Soukromé stažení"
+  },
+  "visibilityDescription": {
+    "organization": "Všichni v tomto týmu",
+    "team": "Vy, lidé, které přidáte, a agenti, kteří pracují v kanálech tohoto týmu",
+    "channel": "Jen vy a lidé nebo agenti, které přidáte"
   },
   "newDesign": {
     "website": {

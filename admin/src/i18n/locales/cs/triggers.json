@@ -830,8 +830,8 @@
       "visibility": "mohou číst pouze {{audience}}"
     },
     "visibility": {
-      "team": "členové týmu",
-      "channel": "členové kanálu",
+      "team": "přidaní členové",
+      "channel": "přidaní členové",
       "owner": "vlastník",
       "project": "členové projektu",
       "organization": "členové organizace",

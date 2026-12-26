@@ -200,7 +200,7 @@
     "unmuteLabel": "Riattiva {{name}}",
     "unmutedSuccess": "{{name}} non è più silenziata.",
     "unmuteFailed": "Impossibile riattivare {{name}}.",
-    "budgetPushDescription": "Un budget raggiunge la soglia di avviso o interrompe il lavoro in questo periodo.",
+    "budgetPushDescription": "Un budget raggiunge la soglia di avviso in questo periodo. Il lavoro prosegue.",
     "mutedLoadFailed": "Impossibile caricare le conversazioni silenziate.",
     "mutedLoading": "Caricamento delle conversazioni silenziate…",
     "schedule": "Programmazione",
@@ -417,7 +417,7 @@
     "partialScheduleFailure": "Aggiunti {{created}} giorni su {{total}}. Non è stato possibile salvare i restanti: {{error}}",
     "removePlan": "Rimuovi programma",
     "removeScheduleFailed": "Impossibile rimuovere il programma.",
-    "description": "Cosa stai facendo, mostrato accanto al tuo nome. Ogni stato può avere una pianificazione che lo attiva automaticamente e regole di contatto che decidono chi può raggiungerti.",
+    "description": "Cosa stai facendo, mostrato accanto al tuo nome. Ogni stato può avere una pianificazione che lo attiva automaticamente.",
     "clearActive": "Cancella stato attivo",
     "clearFailed": "Impossibile cancellare lo stato attivo. È ancora visibile.",
     "newStatus": "Nuovo stato",
@@ -432,7 +432,7 @@
     "active": "Attivo",
     "responseAgentActive": "L’agente di risposta risponde durante questo stato",
     "createFailed": "Impossibile creare lo stato.",
-    "createDescription": "Uno stato indica cosa stai facendo. Pianificazioni e regole di contatto si configurano nella pagina dedicata.",
+    "createDescription": "Uno stato indica cosa stai facendo. Le sue pianificazioni si configurano nella pagina dedicata.",
     "icon": "Icona",
     "newStatusIcon": "Icona del nuovo stato",
     "label": "Etichetta",
@@ -696,7 +696,7 @@
     "title": "Sicurezza",
     "password": "Password",
     "activeSessions": "Sessioni attive",
-    "sessionsDescription": "Dispositivi attualmente connessi al tuo account. Revocando una sessione disconnetti il dispositivo.",
+    "sessionsDescription": "Dispositivi attualmente connessi al tuo account. Disconnetti quelli che non riconosci.",
     "currentPassword": "Password attuale",
     "newPassword": "Nuova password",
     "confirmNewPassword": "Conferma nuova password",
@@ -982,7 +982,7 @@
       },
       "documents_write": {
         "label": "Creare bozze di documenti",
-        "detail": "Creare e modificare bozze. La pubblicazione richiede comunque la tua approvazione: l’agente può chiederla, ma non pubblicare."
+        "detail": "Creare e modificare bozze. Per pubblicarne una serve un’approvazione: la tua, oppure quella di questo programma se gli permetti di decidere anche le approvazioni per te."
       },
       "clients_read": {
         "label": "Leggere Clienti",
@@ -1124,7 +1124,9 @@
       "mailbox": "Claude, ChatGPT o Codex possono cercare nelle caselle che scegli quando li colleghi a Nessie. Aggiungere qui una casella non dà accesso a nessuna app.",
       "channel": "Un’app di IA collegata a Nessie legge le conversazioni di questo canale con il permesso Leggere Clienti, e solo ciò che Clienti ha ricevuto. Non può leggere la casella stessa.",
       "inbox": "Claude, ChatGPT o Codex possono cercare nelle caselle Gmail, Microsoft 365 e IMAP scelte e leggere o rispondere in Canali › Posta in arrivo secondo i permessi concessi collegandosi a Nessie. Aggiungere un account qui non concede accesso ad alcuna app."
-    }
+    },
+    "revokeTitle": "Revocare {{name}}?",
+    "revokeBody": "Perde subito l’accesso. Per usarlo di nuovo, ricollegalo."
   },
   "settingsGate": {
     "lockedAt": "Questa impostazione è stata definita a livello {{scope}} e non può essere modificata qui.",
@@ -1294,7 +1296,7 @@
       "organizationRole": "Ruolo nell’organizzazione",
       "noOtherRoles": "Non puoi assegnare altri ruoli.",
       "rolePermissionDenied": "Non hai l’autorizzazione per modificare il ruolo.",
-      "ownsOrganization": "È proprietario dell’organizzazione. Il trasferimento della proprietà è possibile solo in UnlikeOtherAI.",
+      "ownsOrganization": "È proprietario dell’organizzazione. Solo il proprietario può trasferirla, con Trasferisci proprietà nella scheda del nuovo proprietario.",
       "teamAccess": "Accesso ai team",
       "managedTeamsOnly": "Sono elencati solo i team che gestisci.",
       "noManagedTeams": "Non gestisci alcun team.",
@@ -1366,7 +1368,7 @@
       "cancelled": "Annullato",
       "revoked": "Revocato"
     },
-    "teamNotLinked": "{{team}} non è collegato a UnlikeOtherAI. Ricollegalo per visualizzarne i membri.",
+    "teamNotLinked": "{{team}} non è collegato a UnlikeOtherAI, quindi i suoi membri non possono essere mostrati. Un amministratore deve ricreare il team lì.",
     "everyone": "Tutti nell’organizzazione",
     "everyoneCompact": "Tutti",
     "showInactive": "Mostra inattivi",
@@ -1427,7 +1429,7 @@
       "pending": "In attesa del DNS",
       "revoked": "Rilasciato",
       "suspended": "In pausa",
-      "verified": "Verificato — non ancora attivo"
+      "verified": "Verificato, non ancora attivo"
     },
     "addingPeople": "Aggiunta persone",
     "notAddingPeople": "Nessuna aggiunta",

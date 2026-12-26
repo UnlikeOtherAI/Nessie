@@ -6766,49 +6766,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Thinking"
+            "value": "Reasoning effort"
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Přemýšlení"
+            "value": "Úroveň uvažování"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Denken"
+            "value": "Denkaufwand"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Thinking"
+            "value": "Reasoning effort"
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Thinking"
+            "value": "Reasoning effort"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Razonamiento"
+            "value": "Esfuerzo de razonamiento"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Réflexion"
+            "value": "Effort de raisonnement"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ragionamento"
+            "value": "Sforzo di ragionamento"
           }
         }
       }
@@ -59078,49 +59078,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The voice a call is spoken in, and how this agent talks to people everywhere."
+            "value": "How this agent talks to people everywhere. The voice it uses on calls is set under Model → More options."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hlas při hovoru a způsob, jakým tento agent všude komunikuje."
+            "value": "Jak tento agent všude mluví s lidmi. Hlas, kterým mluví při hovorech, nastavíte v Model → Další možnosti."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Stimme bei Anrufen und die Ausdrucksweise dieses Agenten."
+            "value": "Die Ausdrucksweise dieses Agenten gegenüber Personen überall. Die Stimme bei Anrufen legen Sie unter Modell → Weitere Optionen fest."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "The voice a call is spoken in, and how this agent talks to people everywhere."
+            "value": "How this agent talks to people everywhere. The voice it uses on calls is set under Model → More options."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "The voice a call is spoken in, and how this agent talks to people everywhere."
+            "value": "How this agent talks to people everywhere. The voice it uses on calls is set under Model → More options."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "La voz de las llamadas y cómo se comunica este agente con las personas."
+            "value": "Cómo habla este agente con las personas en todas partes. La voz que usa en las llamadas se configura en Modelo → Más opciones."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La voix utilisée lors d’un appel et la manière dont cet agent s’adresse aux personnes."
+            "value": "Manière dont cet agent parle aux personnes partout. La voix utilisée lors des appels se règle sous Modèle → Plus d’options."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "La voce usata nelle chiamate e il modo in cui l’agente parla alle persone."
+            "value": "Come questo agente parla alle persone ovunque. La voce usata nelle chiamate si imposta in Modello → Altre opzioni."
           }
         }
       }
@@ -120178,49 +120178,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gmail, Google Calendar and Meet, for you or for the whole company."
+            "value": "Gmail, Calendar, Meet, Contacts, Drive, Docs, Sheets and Slides, from your own Google account."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gmail, Google Kalendář a Meet pro vás nebo celou společnost."
+            "value": "Gmail, Kalendář, Meet, Kontakty, Disk, Dokumenty, Tabulky a Prezentace z vašeho vlastního účtu Google."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gmail, Google Kalender und Meet – für dich oder das ganze Unternehmen."
+            "value": "Gmail, Kalender, Meet, Kontakte, Drive, Docs, Tabellen und Präsentationen, aus deinem eigenen Google-Konto."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gmail, Google Calendar and Meet, for you or for the whole company."
+            "value": "Gmail, Calendar, Meet, Contacts, Drive, Docs, Sheets and Slides, from your own Google account."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gmail, Google Calendar and Meet, for you or for the whole company."
+            "value": "Gmail, Calendar, Meet, Contacts, Drive, Docs, Sheets and Slides, from your own Google account."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gmail, Google Calendar y Meet, para ti o para toda la empresa."
+            "value": "Gmail, Calendar, Meet, Contacts, Drive, Docs, Sheets y Slides, desde tu propia cuenta de Google."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gmail, Google Calendar et Meet, pour vous ou toute l’entreprise."
+            "value": "Gmail, Agenda, Meet, Contacts, Drive, Docs, Sheets et Slides, depuis votre propre compte Google."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gmail, Google Calendar e Meet, per te o per tutta l’azienda."
+            "value": "Gmail, Calendar, Meet, Contatti, Drive, Documenti, Fogli e Presentazioni, dal tuo account Google."
           }
         }
       }
@@ -138633,58 +138633,6 @@
         }
       }
     },
-    "browserCloud.agent.importLink": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "to import selected Chrome sign-ins."
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "importovat vybraná přihlášení z Chromu."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": ", um ausgewählte Chrome-Anmeldungen zu importieren."
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "to import selected Chrome sign-ins."
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "to import selected Chrome sign-ins."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "para importar los inicios de sesión de Chrome seleccionados."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "pour importer les connexions Chrome sélectionnées."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "per importare gli accessi di Chrome selezionati."
-          }
-        }
-      }
-    },
     "browserCloud.agent.lastState": {
       "localizations": {
         "en": {
@@ -150801,6 +150749,578 @@
         }
       }
     },
+    "computerPage.localApps.badge.available": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "available"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dostupná"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "verfügbar"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "available"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "available"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "disponible"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "disponible"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "disponibile"
+          }
+        }
+      }
+    },
+    "computerPage.localApps.badge.handshake_failed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "connection failed"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "připojení selhalo"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verbindung fehlgeschlagen"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "connection failed"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "connection failed"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "error de conexión"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "échec de la connexion"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "connessione non riuscita"
+          }
+        }
+      }
+    },
+    "computerPage.localApps.badge.launch_failed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "launch failed"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "spuštění selhalo"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start fehlgeschlagen"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "launch failed"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "launch failed"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "error al abrir"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "échec du lancement"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "avvio non riuscito"
+          }
+        }
+      }
+    },
+    "computerPage.localApps.badge.missingFromReport": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "not in the last report"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "není v posledním hlášení"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nicht im letzten Bericht"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "not in the last report"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "not in the last report"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "no está en el último informe"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "absent du dernier rapport"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "non presente nell’ultimo report"
+          }
+        }
+      }
+    },
+    "computerPage.localApps.badge.neverReported": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "never reported"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nikdy nenahlášeno"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nie gemeldet"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "never reported"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "never reported"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nunca informado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "jamais signalé"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mai segnalato"
+          }
+        }
+      }
+    },
+    "computerPage.localApps.badge.not_installed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "not installed"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nenainstalována"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nicht installiert"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "not installed"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "not installed"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "no instalado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "non installée"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "non installata"
+          }
+        }
+      }
+    },
+    "computerPage.localApps.badge.not_probed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "not checked"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nezkontrolováno"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nicht geprüft"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "not checked"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "not checked"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sin comprobar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "non vérifiée"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "non controllata"
+          }
+        }
+      }
+    },
+    "computerPage.localApps.badge.pair": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pair on the device"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "spárovat na zařízení"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "auf dem Gerät koppeln"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pair on the device"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pair on the device"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "emparejar en el dispositivo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "à appairer sur l’appareil"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "associa sul dispositivo"
+          }
+        }
+      }
+    },
+    "computerPage.localApps.badge.paired": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "paired"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "spárováno"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "gekoppelt"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "paired"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "paired"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "emparejado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "appairé"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "associato"
+          }
+        }
+      }
+    },
+    "computerPage.localApps.badge.unavailable": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "unavailable"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nedostupná"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nicht verfügbar"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "unavailable"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "unavailable"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "no disponible"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "indisponible"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "non disponibile"
+          }
+        }
+      }
+    },
+    "computerPage.localApps.badge.unsupported_platform": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "unsupported platform"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nepodporovaná platforma"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plattform nicht unterstützt"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "unsupported platform"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "unsupported platform"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "plataforma no compatible"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "plateforme non prise en charge"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "piattaforma non supportata"
+          }
+        }
+      }
+    },
     "computerPage.localApps.choose": {
       "localizations": {
         "en": {
@@ -150849,6 +151369,110 @@
           "stringUnit": {
             "state": "translated",
             "value": "Per eseguire programmi o scrivere codice, scegli una sola cartella sul computer."
+          }
+        }
+      }
+    },
+    "computerPage.localApps.codingSessions": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coding sessions"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Programovací relace"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coding-Sitzungen"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coding sessions"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coding sessions"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesiones de programación"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sessions de codage"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sessioni di coding"
+          }
+        }
+      }
+    },
+    "computerPage.localApps.devicesUnchecked": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nearby Kelpie devices have not been checked yet."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Okolní zařízení Kelpie zatím nebyla zkontrolována."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nahe Kelpie-Geräte wurden noch nicht geprüft."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nearby Kelpie devices have not been checked yet."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nearby Kelpie devices have not been checked yet."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todavía no se han comprobado los dispositivos Kelpie cercanos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les appareils Kelpie à proximité n’ont pas encore été vérifiés."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I dispositivi Kelpie vicini non sono ancora stati controllati."
           }
         }
       }
@@ -150957,6 +151581,58 @@
         }
       }
     },
+    "computerPage.localApps.heading": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Local apps"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Místní aplikace"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lokale Apps"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Local apps"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Local apps"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplicaciones locales"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Applications locales"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App locali"
+          }
+        }
+      }
+    },
     "computerPage.localApps.isolated": {
       "localizations": {
         "en": {
@@ -151009,6 +151685,58 @@
         }
       }
     },
+    "computerPage.localApps.lastSeen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "last seen {{age}}"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "naposledy viděno {{age}}"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "zuletzt gesehen {{age}}"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "last seen {{age}}"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "last seen {{age}}"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "visto por última vez {{age}}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "vu pour la dernière fois {{age}}"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "visto l’ultima volta {{age}}"
+          }
+        }
+      }
+    },
     "computerPage.localApps.launch_failed": {
       "localizations": {
         "en": {
@@ -151057,6 +151785,214 @@
           "stringUnit": {
             "state": "translated",
             "value": "Impossibile avviare {{name}}. Controlla l’app sul computer."
+          }
+        }
+      }
+    },
+    "computerPage.localApps.missingFromReport": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This app is permitted, but the computer did not include it in its last update."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tato aplikace je povolena, ale počítač ji nezahrnul do poslední aktualizace."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese App ist erlaubt, der Computer hat sie aber in seinem letzten Update nicht aufgeführt."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This app is permitted, but the computer did not include it in its last update."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This app is permitted, but the computer did not include it in its last update."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta aplicación está permitida, pero el ordenador no la incluyó en su última actualización."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette application est autorisée, mais l’ordinateur ne l’a pas incluse dans sa dernière mise à jour."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questa app è consentita, ma il computer non l’ha inclusa nel suo ultimo aggiornamento."
+          }
+        }
+      }
+    },
+    "computerPage.localApps.neverReported": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This app is permitted, but the computer has not reported its status yet."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tato aplikace je povolena, ale počítač zatím nenahlásil svůj stav."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese App ist erlaubt, der Computer hat ihren Status aber noch nicht gemeldet."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This app is permitted, but the computer has not reported its status yet."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This app is permitted, but the computer has not reported its status yet."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta aplicación está permitida, pero el ordenador todavía no ha informado de su estado."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette application est autorisée, mais l’ordinateur n’a pas encore signalé son statut."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questa app è consentita, ma il computer non ha ancora segnalato il suo stato."
+          }
+        }
+      }
+    },
+    "computerPage.localApps.noDevices": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No nearby browsers found. Open Kelpie on the device you want to use."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Žádné okolní prohlížeče nebyly nalezeny. Otevřete Kelpie na zařízení, které chcete použít."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine nahen Browser gefunden. Öffnen Sie Kelpie auf dem Gerät, das Sie nutzen möchten."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No nearby browsers found. Open Kelpie on the device you want to use."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No nearby browsers found. Open Kelpie on the device you want to use."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se encontraron navegadores cercanos. Abre Kelpie en el dispositivo que quieras usar."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun navigateur à proximité trouvé. Ouvrez Kelpie sur l’appareil que vous voulez utiliser."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessun browser vicino trovato. Apri Kelpie sul dispositivo che vuoi usare."
+          }
+        }
+      }
+    },
+    "computerPage.localApps.noReport": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The computer has not reported whether these apps are available yet."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Počítač zatím nenahlásil, zda jsou tyto aplikace dostupné."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Computer hat noch nicht gemeldet, ob diese Apps verfügbar sind."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The computer has not reported whether these apps are available yet."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The computer has not reported whether these apps are available yet."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El ordenador todavía no ha informado de si estas aplicaciones están disponibles."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’ordinateur n’a pas encore indiqué si ces applications sont disponibles."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il computer non ha ancora segnalato se queste app sono disponibili."
           }
         }
       }
@@ -151165,6 +152101,110 @@
         }
       }
     },
+    "computerPage.localApps.note": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Status when the computer last checked in; it may have changed since."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stav z doby, kdy se počítač naposledy ohlásil; mohl se od té doby změnit."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stand, als sich der Computer zuletzt meldete; er kann sich seitdem geändert haben."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Status when the computer last checked in; it may have changed since."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Status when the computer last checked in; it may have changed since."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estado cuando el ordenador se conectó por última vez; puede haber cambiado desde entonces."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Statut au moment où l’ordinateur s’est signalé pour la dernière fois ; il a pu changer depuis."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stato al momento dell’ultimo controllo del computer; potrebbe essere cambiato da allora."
+          }
+        }
+      }
+    },
+    "computerPage.localApps.observed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "observed {{age}}"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "zjištěno {{age}}"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "beobachtet {{age}}"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "observed {{age}}"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "observed {{age}}"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "observado {{age}}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "observé {{age}}"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "osservato {{age}}"
+          }
+        }
+      }
+    },
     "computerPage.localApps.pair": {
       "localizations": {
         "en": {
@@ -151213,6 +152253,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Apri Kelpie su questo dispositivo per abbinarlo."
+          }
+        }
+      }
+    },
+    "computerPage.localApps.pairFirst": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Kelpie on this device to pair it before an agent can use it."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na tomto zařízení otevřete Kelpie a spárujte ho, než ho agent může použít."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffnen Sie Kelpie auf diesem Gerät, um es zu koppeln, bevor ein Agent es nutzen kann."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Kelpie on this device to pair it before an agent can use it."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Kelpie on this device to pair it before an agent can use it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre Kelpie en este dispositivo para emparejarlo antes de que un agente pueda usarlo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrez Kelpie sur cet appareil pour le jumeler avant qu’un agent puisse l’utiliser."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apri Kelpie su questo dispositivo per associarlo prima che un agente possa usarlo."
           }
         }
       }
@@ -157520,13 +158612,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jedna položka se nesynchronizuje: záměrně vynechaný prostor, dokument, ve kterém zatím nic není, nebo odkaz."
+            "value": "Jedna položka se nesynchronizuje: vlastní prostor agenta, dokument, ve kterém zatím není co kopírovat, nebo odkaz."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ein Element wird nicht synchronisiert: ein absichtlich ausgelassener Bereich, ein Dokument, das noch nichts zum Kopieren hat, oder ein Link."
+            "value": "Ein Element wird nicht synchronisiert: ein eigener Bereich eines Agenten, ein Dokument, das noch nichts zum Kopieren hat, oder ein Link."
           }
         },
         "en-GB": {
@@ -157544,19 +158636,19 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un elemento no se sincroniza: un espacio que se deja fuera a propósito, un documento que aún no tiene nada que copiar o un enlace."
+            "value": "Un elemento no se sincroniza: el espacio propio de un agente, un documento que aún no tiene nada que copiar o un enlace."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un élément n’est pas synchronisé : un espace laissé de côté exprès, un document qui n’a encore rien à copier ou un lien."
+            "value": "Un élément n’est pas synchronisé : l’espace propre d’un agent, un document qui n’a encore rien à copier ou un lien."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un elemento non viene sincronizzato: uno spazio escluso di proposito, un documento che non ha ancora nulla da copiare o un collegamento."
+            "value": "Un elemento non viene sincronizzato: lo spazio proprio di un agente, un documento che non ha ancora nulla da copiare o un collegamento."
           }
         }
       }
@@ -157572,13 +158664,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{count}} položek se nesynchronizuje: záměrně vynechané prostory, například omezené, dokumenty, ve kterých zatím nic není, a odkazy."
+            "value": "{{count}} položek se nesynchronizuje: vlastní prostory agentů, které jsou záměrně vynechány, dokumenty, ve kterých zatím není co kopírovat, a odkazy."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{count}} Elemente werden nicht synchronisiert: absichtlich ausgelassene Bereiche, etwa eingeschränkte, Dokumente, die noch nichts zum Kopieren haben, und Links."
+            "value": "{{count}} Elemente werden nicht synchronisiert: eigene Bereiche der Agenten, die absichtlich ausgelassen werden, Dokumente, die noch nichts zum Kopieren haben, und Links."
           }
         },
         "en-GB": {
@@ -157596,19 +158688,19 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{count}} elementos no se sincronizan: espacios que se dejan fuera a propósito, como los restringidos, documentos que aún no tienen nada que copiar y enlaces."
+            "value": "{{count}} elementos no se sincronizan: los espacios propios de los agentes, que se dejan fuera a propósito, documentos que aún no tienen nada que copiar y enlaces."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{count}} éléments ne sont pas synchronisés : des espaces laissés de côté exprès, comme les espaces restreints, des documents qui n’ont encore rien à copier et des liens."
+            "value": "{{count}} éléments ne sont pas synchronisés : les espaces propres aux agents, laissés de côté exprès, des documents qui n’ont encore rien à copier et des liens."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{count}} elementi non vengono sincronizzati: spazi esclusi di proposito, come quelli riservati, documenti che non hanno ancora nulla da copiare e collegamenti."
+            "value": "{{count}} elementi non vengono sincronizzati: spazi propri degli agenti, esclusi di proposito, documenti che non hanno ancora nulla da copiare e collegamenti."
           }
         }
       }
@@ -195844,13 +196936,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spouštěče tiketů, jejichž úlohy běží na tomto počítači pod účtem jeho vlastníka po jednorázovém potvrzení."
+            "value": "Dřívější záznamy spouštěčů tiketů, které dostaly tento počítač. Aby agent zpracovával tikety zde, zapněte ho v části Agenti."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ticketauslöser, deren Arbeit nach einmaliger Bestätigung auf diesem Computer unter dessen Besitzerkonto läuft."
+            "value": "Frühere Einträge zu Ticketauslösern, denen dieser Computer übergeben wurde. Damit ein Agent hier Tickets bearbeitet, schalte ihn unter „Agenten“ ein."
           }
         },
         "en-GB": {
@@ -195868,19 +196960,19 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Activadores de tickets cuyo trabajo se ejecuta en este ordenador con los permisos de su propietario tras una sola confirmación."
+            "value": "Registros anteriores de activadores de tareas a los que se dio este ordenador. Para que un agente trabaje aquí en las tareas, actívalo en Agentes."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Déclencheurs de tickets dont les tâches s’exécutent sur cet ordinateur avec les droits de son propriétaire, après une seule confirmation."
+            "value": "Anciens enregistrements des déclencheurs de tickets auxquels cet ordinateur a été attribué. Pour qu’un agent traite des tickets ici, activez-le dans Agents."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Trigger di ticket che eseguono attività su questo computer con i diritti del proprietario, dopo una sola conferma."
+            "value": "Registrazioni precedenti dei trigger di ticket a cui è stato assegnato questo computer. Per far lavorare qui i ticket a un agente, attivalo in Agenti."
           }
         }
       }
@@ -196000,13 +197092,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ukončením tohoto přístupu se zruší úkoly, které právě běží nebo čekají, a zavřou se jejich relace kódování na těchto počítačích. {{author}} musí přístup znovu nastavit, než bude možné na počítači spustit další úkoly."
+            "value": "Ukončením tohoto přístupu se zruší úkoly, které ještě běží nebo čekají pod ním, a zavřou se jejich relace kódování na těchto počítačích. Znovu nastavit to nelze: agenti nyní zpracovávají úkoly na počítačích, pro které jsou zapnutí."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wenn du diesen Zugriff beendest, werden laufende und wartende Tickets abgebrochen und ihre Coding-Sitzungen auf diesen Rechnern geschlossen. {{author}} muss den Zugriff erneut einrichten, bevor Tickets auf einem Rechner ausgeführt werden können."
+            "value": "Wenn du diesen Zugriff beendest, werden laufende und wartende Tickets darunter abgebrochen und ihre Coding-Sitzungen auf diesen Computern geschlossen. Er lässt sich nicht erneut einrichten: Agenten bearbeiten Tickets jetzt auf den Computern, für die sie eingeschaltet sind."
           }
         },
         "en-GB": {
@@ -196024,19 +197116,19 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Al finalizar este acceso se cancelan las tareas en curso o en espera y se cierran sus sesiones de programación en estos ordenadores. {{author}} tendrá que configurar de nuevo el acceso antes de que se puedan ejecutar tareas en un ordenador."
+            "value": "Al finalizar este acceso se cancelan las tareas en curso o en espera asociadas a él y se cierran sus sesiones de programación en estos ordenadores. No se puede volver a configurar: los agentes ahora trabajan en las tareas de los ordenadores en los que están activados."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mettre fin à cet accès annule les tickets en cours ou en attente et ferme leurs sessions de codage sur ces ordinateurs. {{author}} devra reconfigurer l’accès avant que des tickets puissent être exécutés sur un ordinateur."
+            "value": "Mettre fin à cet accès annule les tickets encore en cours ou en attente sous cet accès et ferme leurs sessions de codage sur ces ordinateurs. Il ne peut pas être reconfiguré : les agents traitent désormais les tickets sur les ordinateurs pour lesquels ils sont activés."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Terminare questo accesso annulla i ticket in corso o in attesa e chiude le relative sessioni di coding su questi computer. {{author}} dovrà configurare di nuovo l’accesso prima che i ticket possano essere eseguiti su un computer."
+            "value": "Terminare questo accesso annulla i ticket ancora in corso o in attesa sotto di esso e chiude le relative sessioni di coding su questi computer. Non può essere configurato di nuovo: ora gli agenti lavorano i ticket sui computer per cui sono attivati."
           }
         }
       }
@@ -196052,13 +197144,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ukončením tohoto přístupu se zruší úkoly, které právě běží nebo čekají, a zavřou se jejich relace kódování na těchto počítačích. {{author}} musí přístup k aktivačnímu pravidlu „{{trigger}}“ znovu nastavit, než bude možné na počítači spustit další úkoly."
+            "value": "Ukončením tohoto přístupu se zruší úkoly, které ještě běží nebo čekají pod „{{trigger}}“, a zavřou se jejich relace kódování na těchto počítačích. Znovu nastavit to nelze: agenti nyní zpracovávají úkoly na počítačích, pro které jsou zapnutí."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wenn du diesen Zugriff beendest, werden laufende und wartende Tickets abgebrochen und ihre Coding-Sitzungen auf diesen Rechnern geschlossen. {{author}} muss den Zugriff für „{{trigger}}“ erneut einrichten, bevor Tickets auf einem Rechner ausgeführt werden können."
+            "value": "Wenn du diesen Zugriff beendest, werden laufende und wartende Tickets unter „{{trigger}}“ abgebrochen und ihre Coding-Sitzungen auf diesen Computern geschlossen. Er lässt sich nicht erneut einrichten: Agenten bearbeiten Tickets jetzt auf den Computern, für die sie eingeschaltet sind."
           }
         },
         "en-GB": {
@@ -196076,19 +197168,19 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Al finalizar este acceso se cancelan las tareas en curso o en espera y se cierran sus sesiones de programación en estos ordenadores. {{author}} tendrá que configurar de nuevo el acceso de «{{trigger}}» antes de que se puedan ejecutar tareas en un ordenador."
+            "value": "Al finalizar este acceso se cancelan las tareas en curso o en espera bajo «{{trigger}}» y se cierran sus sesiones de programación en estos ordenadores. No se puede volver a configurar: los agentes ahora trabajan en las tareas de los ordenadores en los que están activados."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mettre fin à cet accès annule les tickets en cours ou en attente et ferme leurs sessions de codage sur ces ordinateurs. {{author}} devra reconfigurer l’accès pour « {{trigger}} » avant que des tickets puissent être exécutés sur un ordinateur."
+            "value": "Mettre fin à cet accès annule les tickets encore en cours ou en attente sous « {{trigger}} » et ferme leurs sessions de codage sur ces ordinateurs. Il ne peut pas être reconfiguré : les agents traitent désormais les tickets sur les ordinateurs pour lesquels ils sont activés."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Terminare questo accesso annulla i ticket in corso o in attesa e chiude le relative sessioni di coding su questi computer. {{author}} dovrà configurare di nuovo l’accesso per “{{trigger}}” prima che i ticket possano essere eseguiti su un computer."
+            "value": "Terminare questo accesso annulla i ticket ancora in corso o in attesa sotto “{{trigger}}” e chiude le relative sessioni di coding su questi computer. Non può essere configurato di nuovo: ora gli agenti lavorano i ticket sui computer per cui sono attivati."
           }
         }
       }
@@ -196676,13 +197768,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dokud {{author}} vše nepotvrdí, nic se nespustí."
+            "value": "{{author}} to nikdy nepotvrdil, takže pod tím tady nic neběží."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bis {{author}} bestätigt, wird hier nichts ausgeführt."
+            "value": "{{author}} hat sie nie bestätigt, daher läuft hier nichts unter ihr."
           }
         },
         "en-GB": {
@@ -196700,19 +197792,19 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No se ejecutará nada hasta que {{author}} lo confirme."
+            "value": "{{author}} nunca lo confirmó, así que aquí no se ejecuta nada bajo su autoría."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rien ne s’exécute tant que {{author}} n’a pas confirmé."
+            "value": "{{author}} ne l’a jamais confirmé, donc rien ne s’exécute ici sous son nom."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Non verrà eseguito nulla finché {{author}} non conferma."
+            "value": "{{author}} non l’ha mai confermato, quindi qui non viene eseguito nulla sotto il suo nome."
           }
         }
       }
@@ -196728,13 +197820,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{reason}}, proto čeká na nové potvrzení od uživatele {{author}}."
+            "value": "{{reason}}, takže pod ním tady nic neběží."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{reason}}. Die Freigabe wartet auf eine erneute Bestätigung durch {{author}}."
+            "value": "{{reason}}, daher läuft hier nichts unter ihr."
           }
         },
         "en-GB": {
@@ -196752,19 +197844,19 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{reason}}. {{author}} debe volver a confirmarlo."
+            "value": "{{reason}}, así que aquí no se ejecuta nada bajo su autoría."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{reason}} ; {{author}} doit confirmer à nouveau."
+            "value": "{{reason}}, donc rien ne s’exécute ici sous son nom."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{reason}}: {{author}} deve confermare di nuovo."
+            "value": "{{reason}}, quindi qui non viene eseguito nulla sotto il suo nome."
           }
         }
       }
@@ -196884,13 +197976,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Čeká na potvrzení"
+            "value": "Nikdy nepotvrzeno"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wartet auf Bestätigung"
+            "value": "Nie bestätigt"
           }
         },
         "en-GB": {
@@ -196908,19 +198000,19 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pendiente de confirmación"
+            "value": "Nunca confirmado"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "En attente de confirmation"
+            "value": "Jamais confirmé"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "In attesa di conferma"
+            "value": "Mai confermato"
           }
         }
       }
@@ -219847,58 +220939,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Équipe"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Team"
-          }
-        }
-      }
-    },
-    "operations.audit.teams": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Teams"
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Týmy"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Teams"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Teams"
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Teams"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Equipos"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Équipes"
           }
         },
         "it": {
@@ -256834,49 +257874,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verified — not on yet"
+            "value": "Verified, not on yet"
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ověřeno — zatím vypnuto"
+            "value": "Ověřeno, zatím vypnuto"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bestätigt — noch nicht aktiv"
+            "value": "Bestätigt, noch nicht aktiv"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verified — not on yet"
+            "value": "Verified, not on yet"
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verified — not on yet"
+            "value": "Verified, not on yet"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verificado — aún no activo"
+            "value": "Verificado, todavía no activo"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vérifié — pas encore activé"
+            "value": "Vérifié, pas encore activé"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verificato — non ancora attivo"
+            "value": "Verificato, non ancora attivo"
           }
         }
       }
@@ -265310,49 +266350,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "They own this organisation. Ownership can only be handed over in UnlikeOtherAI."
+            "value": "They own this organisation. Only the owner can hand it over, with Hand over ownership on the new owner’s record."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jsou vlastníkem této organizace. Vlastnictví lze předat pouze v UnlikeOtherAI."
+            "value": "Jsou vlastníkem této organizace. Předat vlastnictví může jen vlastník v záznamu nového vlastníka pomocí možnosti Předat vlastnictví."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Diese Person ist Eigentümer der Organisation. Die Eigentümerschaft kann nur in UnlikeOtherAI übertragen werden."
+            "value": "Diese Person ist Eigentümer dieser Organisation. Nur der Eigentümer kann sie übertragen, und zwar mit „Eigentümerschaft übertragen“ im Datensatz des neuen Eigentümers."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "They own this organisation. Ownership can only be handed over in UnlikeOtherAI."
+            "value": "They own this organisation. Only the owner can hand it over, with Hand over ownership on the new owner’s record."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "They own this organization. Ownership can only be handed over in UnlikeOtherAI."
+            "value": "They own this organization. Only the owner can hand it over, with Hand over ownership on the new owner’s record."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Es propietario de esta organización. La propiedad solo se puede transferir en UnlikeOtherAI."
+            "value": "Son propietarios de esta organización. Solo el propietario puede transferirla, con Transferir propiedad en el registro del nuevo propietario."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cette personne est propriétaire de l’organisation. Le transfert de propriété se fait uniquement dans UnlikeOtherAI."
+            "value": "Cette personne est propriétaire de cette organisation. Seul le propriétaire peut la transférer, avec Transférer la propriété sur la fiche du nouveau propriétaire."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "È proprietario dell’organizzazione. Il trasferimento della proprietà è possibile solo in UnlikeOtherAI."
+            "value": "È proprietario dell’organizzazione. Solo il proprietario può trasferirla, con Trasferisci proprietà nella scheda del nuovo proprietario."
           }
         }
       }
@@ -270770,49 +271810,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{team}} is not connected to UnlikeOtherAI. Reconnect it to see its members."
+            "value": "{{team}} is not connected to UnlikeOtherAI, so its members cannot be shown. An administrator has to recreate the team there."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tým {{team}} není připojený k UnlikeOtherAI. Znovu ho připojte, abyste zobrazili jeho členy."
+            "value": "Tým {{team}} není připojený k UnlikeOtherAI, a proto nelze zobrazit jeho členy. Administrátor musí tým tam znovu vytvořit."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{team}} ist nicht mit UnlikeOtherAI verbunden. Stelle die Verbindung wieder her, um die Mitglieder zu sehen."
+            "value": "{{team}} ist nicht mit UnlikeOtherAI verbunden, daher können die Mitglieder nicht angezeigt werden. Ein Administrator muss das Team dort neu anlegen."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{team}} is not connected to UnlikeOtherAI. Reconnect it to see its members."
+            "value": "{{team}} is not connected to UnlikeOtherAI, so its members cannot be shown. An administrator has to recreate the team there."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{team}} is not connected to UnlikeOtherAI. Reconnect it to see its members."
+            "value": "{{team}} is not connected to UnlikeOtherAI, so its members cannot be shown. An administrator has to recreate the team there."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{team}} no está conectado a UnlikeOtherAI. Vuelve a conectarlo para ver a sus miembros."
+            "value": "{{team}} no está conectado a UnlikeOtherAI, así que no se pueden mostrar sus miembros. Un administrador tiene que volver a crear el equipo allí."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{team}} n’est pas connecté à UnlikeOtherAI. Reconnectez-le pour afficher ses membres."
+            "value": "{{team}} n’est pas connecté à UnlikeOtherAI, ses membres ne peuvent donc pas être affichés. Un administrateur doit recréer l’équipe là-bas."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{team}} non è collegato a UnlikeOtherAI. Ricollegalo per visualizzarne i membri."
+            "value": "{{team}} non è collegato a UnlikeOtherAI, quindi i suoi membri non possono essere mostrati. Un amministratore deve ricreare il team lì."
           }
         }
       }
@@ -271810,49 +272850,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A budget reaching its warning level, or stopping work, this period."
+            "value": "A budget reaching its warning level this period. Work carries on."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rozpočet dosáhne výstražné úrovně nebo v tomto období zastaví práci."
+            "value": "Rozpočet v tomto období dosáhne výstražné úrovně. Práce pokračuje."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ein Budget erreicht die Warnstufe oder stoppt die Arbeit in diesem Zeitraum."
+            "value": "Ein Budget erreicht in diesem Zeitraum die Warnstufe. Die Arbeit läuft weiter."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "A budget reaching its warning level, or stopping work, this period."
+            "value": "A budget reaching its warning level this period. Work carries on."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "A budget reaching its warning level, or stopping work, this period."
+            "value": "A budget reaching its warning level this period. Work carries on."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un presupuesto alcanza el nivel de aviso o detiene el trabajo durante este período."
+            "value": "Un presupuesto alcanza su nivel de aviso durante este período. El trabajo sigue."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un budget atteint son seuil d’alerte ou arrête le travail pendant cette période."
+            "value": "Un budget atteint son seuil d’alerte pendant cette période. Le travail se poursuit."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un budget raggiunge la soglia di avviso o interrompe il lavoro in questo periodo."
+            "value": "Un budget raggiunge la soglia di avviso in questo periodo. Il lavoro prosegue."
           }
         }
       }
@@ -283453,6 +284493,58 @@
         }
       }
     },
+    "settings.pairedAgents.revokeBody": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It loses its access at once. To use it again, connect it again."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Okamžitě ztratí přístup. Chcete-li jej znovu použít, znovu jej připojte."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es verliert sofort seinen Zugriff. Um es wieder zu verwenden, verbinde es erneut."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It loses its access at once. To use it again, connect it again."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It loses its access at once. To use it again, connect it again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pierde su acceso de inmediato. Para volver a usarlo, conéctalo de nuevo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il perd son accès immédiatement. Pour l’utiliser à nouveau, reconnectez-le."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perde subito l’accesso. Per usarlo di nuovo, ricollegalo."
+          }
+        }
+      }
+    },
     "settings.pairedAgents.revokeFailed": {
       "localizations": {
         "en": {
@@ -283501,6 +284593,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Impossibile revocare la credenziale. È ancora attiva."
+          }
+        }
+      }
+    },
+    "settings.pairedAgents.revokeTitle": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revoke {{name}}?"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zrušit přístup pro {{name}}?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{name}} widerrufen?"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revoke {{name}}?"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revoke {{name}}?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Revocar {{name}}?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Révoquer {{name}} ?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revocare {{name}}?"
           }
         }
       }
@@ -286526,49 +287670,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Create and edit documents as drafts. Publishing one still comes to you as an approval — an agent can ask, but it cannot publish."
+            "value": "Create and edit documents as drafts. Publishing one needs an approval: from you, or from this program if you also let it decide approvals for you."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vytvářet a upravovat koncepty. Publikování stále vyžaduje vaše schválení — agent o něj může požádat, ale sám publikovat nemůže."
+            "value": "Vytvářet a upravovat dokumenty jako koncepty. Publikování dokumentu vyžaduje schválení: vaše, nebo tohoto programu, pokud mu také necháte rozhodovat o schváleních za vás."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dokumente als Entwurf erstellen und bearbeiten. Zum Veröffentlichen ist weiterhin Ihre Freigabe erforderlich. Der Agent kann sie anfragen, aber nicht selbst veröffentlichen."
+            "value": "Dokumente als Entwurf erstellen und bearbeiten. Zum Veröffentlichen ist eine Freigabe nötig: von Ihnen oder von diesem Programm, wenn Sie ihm erlauben, auch Freigaben für Sie zu erteilen."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Create and edit documents as drafts. Publishing one still comes to you as an approval — an agent can ask, but it cannot publish."
+            "value": "Create and edit documents as drafts. Publishing one needs an approval: from you, or from this program if you also let it decide approvals for you."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Create and edit documents as drafts. Publishing one still comes to you as an approval — an agent can ask, but it cannot publish."
+            "value": "Create and edit documents as drafts. Publishing one needs an approval: from you, or from this program if you also let it decide approvals for you."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Crear y editar borradores. La publicación sigue requiriendo tu aprobación: el agente puede solicitarla, pero no publicar por su cuenta."
+            "value": "Crear y editar documentos como borradores. Publicar uno necesita una aprobación: tuya, o de este programa si también le permites decidir las aprobaciones por ti."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Créer et modifier des brouillons. Toute publication nécessite votre approbation : l’agent peut la demander, mais ne peut pas publier lui-même."
+            "value": "Créer et modifier des brouillons. La publication d’un document nécessite une approbation de votre part, ou de la part de ce programme si vous lui laissez aussi le soin de statuer sur les approbations à votre place."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Creare e modificare bozze. La pubblicazione richiede comunque la tua approvazione: l’agente può chiederla, ma non pubblicare."
+            "value": "Creare e modificare bozze. Per pubblicarne una serve un’approvazione: la tua, oppure quella di questo programma se gli permetti di decidere anche le approvazioni per te."
           }
         }
       }
@@ -302074,49 +303218,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Devices currently signed in to your account. Revoking a session signs that device out."
+            "value": "Devices currently signed in to your account. Sign out any you do not recognise."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zařízení aktuálně přihlášená k vašemu účtu. Zrušením relace toto zařízení odhlásíte."
+            "value": "Zařízení aktuálně přihlášená k vašemu účtu. Odhlaste ta, která nepoznáváte."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Geräte, die derzeit bei deinem Konto angemeldet sind. Wenn du eine Sitzung widerrufst, wird das Gerät abgemeldet."
+            "value": "Geräte, die derzeit bei deinem Konto angemeldet sind. Melde alle Geräte ab, die du nicht kennst."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Devices currently signed in to your account. Revoking a session signs that device out."
+            "value": "Devices currently signed in to your account. Sign out any you do not recognise."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Devices currently signed in to your account. Revoking a session signs that device out."
+            "value": "Devices currently signed in to your account. Sign out any you do not recognize."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dispositivos con la sesión iniciada en tu cuenta. Al revocar una sesión, se cierra la sesión de ese dispositivo."
+            "value": "Dispositivos con la sesión iniciada en tu cuenta. Cierra la sesión de cualquiera que no reconozcas."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Appareils actuellement connectés à votre compte. Révoquer une session déconnecte l’appareil."
+            "value": "Appareils actuellement connectés à votre compte. Déconnectez ceux que vous ne reconnaissez pas."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dispositivi attualmente connessi al tuo account. Revocando una sessione disconnetti il dispositivo."
+            "value": "Dispositivi attualmente connessi al tuo account. Disconnetti quelli che non riconosci."
           }
         }
       }
@@ -304986,49 +306130,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "What you are doing, shown beside your name. Each one can carry a schedule that turns it on by itself, and contact rules that decide who still reaches you."
+            "value": "What you are doing, shown beside your name. Each one can carry a schedule that turns it on by itself."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Co právě děláte, zobrazené vedle vašeho jména. Každý stav může mít plán, který jej automaticky zapne, a pravidla kontaktů určující, kdo se vám dovolá."
+            "value": "Co právě děláte, zobrazené vedle vašeho jména. Každý stav může mít plán, který jej automaticky zapne."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Was du gerade machst, wird neben deinem Namen angezeigt. Jeder Status kann einen Zeitplan haben, der ihn automatisch aktiviert, sowie Kontaktregeln, die festlegen, wer dich erreicht."
+            "value": "Was du gerade machst, wird neben deinem Namen angezeigt. Jeder Status kann einen Zeitplan haben, der ihn automatisch aktiviert."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "What you are doing, shown beside your name. Each one can carry a schedule that turns it on by itself, and contact rules that decide who still reaches you."
+            "value": "What you are doing, shown beside your name. Each one can carry a schedule that turns it on by itself."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "What you are doing, shown beside your name. Each one can carry a schedule that turns it on by itself, and contact rules that decide who still reaches you."
+            "value": "What you are doing, shown beside your name. Each one can carry a schedule that turns it on by itself."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lo que estás haciendo, junto a tu nombre. Cada estado puede tener un horario que lo active automáticamente y reglas de contacto que deciden quién puede comunicarse contigo."
+            "value": "Lo que estás haciendo, junto a tu nombre. Cada estado puede tener un horario que lo active automáticamente."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Votre activité, affichée à côté de votre nom. Chaque statut peut avoir un planning qui l’active automatiquement et des règles de contact qui déterminent qui peut vous joindre."
+            "value": "Votre activité, affichée à côté de votre nom. Chaque statut peut avoir un planning qui l’active automatiquement."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cosa stai facendo, mostrato accanto al tuo nome. Ogni stato può avere una pianificazione che lo attiva automaticamente e regole di contatto che decidono chi può raggiungerti."
+            "value": "Cosa stai facendo, mostrato accanto al tuo nome. Ogni stato può avere una pianificazione che lo attiva automaticamente."
           }
         }
       }
@@ -328490,49 +329634,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "An owner connects a company or team account in Company connections."
+            "value": "Nessie provides the browser, so there is no company or team account to connect. Set their home pages in Company connections."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vlastník připojí firemní nebo týmový účet v části Firemní připojení."
+            "value": "Prohlížeč poskytuje Nessie, takže není žádný firemní ani týmový účet k připojení. Domovské stránky nastavte v části Firemní připojení."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ein Eigentümer verbindet ein Unternehmens- oder Teamkonto unter Unternehmensverbindungen."
+            "value": "Nessie stellt den Browser bereit, daher gibt es kein Unternehmens- oder Teamkonto zu verbinden. Lege ihre Startseiten unter Unternehmensverbindungen fest."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "An owner connects a company or team account in Company connections."
+            "value": "Nessie provides the browser, so there is no company or team account to connect. Set their home pages in Company connections."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "An owner connects a company or team account in Company connections."
+            "value": "Nessie provides the browser, so there is no company or team account to connect. Set their home pages in Company connections."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un propietario conecta una cuenta de empresa o equipo en Conexiones de empresa."
+            "value": "Nessie proporciona el navegador, así que no hay ninguna cuenta de empresa o de equipo que conectar. Configura sus páginas de inicio en Conexiones de empresa."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un propriétaire connecte un compte d’entreprise ou d’équipe dans Connexions de l’entreprise."
+            "value": "Nessie fournit le navigateur, il n’y a donc aucun compte d’entreprise ou d’équipe à connecter. Définissez leurs pages d’accueil dans Connexions de l’entreprise."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un proprietario collega un account aziendale o del team in Connessioni aziendali."
+            "value": "Nessie fornisce il browser, quindi non c’è alcun account aziendale o di team da collegare. Imposta le pagine iniziali in Connessioni aziendali."
           }
         }
       }
@@ -328594,49 +329738,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A run uses your account, your team’s account or the company account."
+            "value": "Runs use the browser Nessie provides. There is no project account."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Běh používá váš účet, týmový účet nebo firemní účet."
+            "value": "Běhy používají prohlížeč, který poskytuje Nessie. Projekt nemá žádný účet."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ein Lauf verwendet dein Konto, das Teamkonto oder das Unternehmenskonto."
+            "value": "Läufe verwenden den von Nessie bereitgestellten Browser. Es gibt kein Projektkonto."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "A run uses your account, your team’s account or the company account."
+            "value": "Runs use the browser Nessie provides. There is no project account."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "A run uses your account, your team’s account or the company account."
+            "value": "Runs use the browser Nessie provides. There is no project account."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Una ejecución usa tu cuenta, la del equipo o la de la empresa."
+            "value": "Las ejecuciones usan el navegador que proporciona Nessie. No hay cuenta de proyecto."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Une exécution utilise votre compte, celui de l’équipe ou celui de l’entreprise."
+            "value": "Les exécutions utilisent le navigateur fourni par Nessie. Il n’existe aucun compte de projet."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un’esecuzione usa il tuo account, quello del team o quello aziendale."
+            "value": "Le esecuzioni usano il browser fornito da Nessie. Non c’è alcun account di progetto."
           }
         }
       }
@@ -328646,49 +329790,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connect your own account below. It powers only the runs you start."
+            "value": "Nessie provides the browser, so there is no account to connect. Set your home page above."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Níže připojte svůj účet. Použije se jen při bězích, které spustíte."
+            "value": "Prohlížeč poskytuje Nessie, takže není žádný účet k připojení. Nastavte svou domovskou stránku výše."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verbinde unten dein eigenes Konto. Es wird nur für deine gestarteten Läufe verwendet."
+            "value": "Nessie stellt den Browser bereit, daher gibt es kein Konto zu verbinden. Lege deine Startseite oben fest."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connect your own account below. It powers only the runs you start."
+            "value": "Nessie provides the browser, so there is no account to connect. Set your home page above."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connect your own account below. It powers only the runs you start."
+            "value": "Nessie provides the browser, so there is no account to connect. Set your home page above."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Conecta tu cuenta abajo. Solo se usará en las ejecuciones que inicies."
+            "value": "Nessie proporciona el navegador, así que no hay ninguna cuenta que conectar. Configura tu página de inicio arriba."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connectez votre compte ci-dessous. Il ne sert qu’aux exécutions que vous lancez."
+            "value": "Nessie fournit le navigateur, il n’y a donc aucun compte à connecter. Définissez votre page d’accueil ci-dessus."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Collega il tuo account qui sotto. Sarà usato solo per le esecuzioni che avvii."
+            "value": "Nessie fornisce il browser, quindi non c’è alcun account da collegare. Imposta la tua pagina iniziale qui sopra."
           }
         }
       }
@@ -328958,49 +330102,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your Google mail, calendar, Meet, Drive, Docs, Sheets and Slides for the agents you talk to, with each capability granted separately."
+            "value": "Your Google mail, calendar, contacts, Meet, Drive, Docs, Sheets and Slides for the agents you talk to, with each capability granted separately."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vaše pošta Google, kalendář, Meet, Disk, Dokumenty, Tabulky a Prezentace pro agenty, se kterými mluvíte; každé oprávnění se uděluje zvlášť."
+            "value": "Vaše pošta Google, kalendář, kontakty, Meet, Disk, Dokumenty, Tabulky a Prezentace pro agenty, se kterými mluvíte; každé oprávnění se uděluje zvlášť."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deine Google-Mail, dein Kalender, Meet, Drive, Docs, Tabellen und Präsentationen für deine Agenten, mit einzeln erteilten Berechtigungen."
+            "value": "Deine Google-Mail, dein Kalender, deine Kontakte, Meet, Drive, Docs, Tabellen und Präsentationen für deine Agenten, mit einzeln erteilten Berechtigungen."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your Google mail, calendar, Meet, Drive, Docs, Sheets and Slides for the agents you talk to, with each capability granted separately."
+            "value": "Your Google mail, calendar, contacts, Meet, Drive, Docs, Sheets and Slides for the agents you talk to, with each capability granted separately."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your Google mail, calendar, Meet, Drive, Docs, Sheets, and Slides for the agents you talk to, with each capability granted separately."
+            "value": "Your Google mail, calendar, contacts, Meet, Drive, Docs, Sheets and Slides for the agents you talk to, with each capability granted separately."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tu correo, calendario, Meet, Drive, Documentos, Hojas de cálculo y Presentaciones de Google para tus agentes, con permisos concedidos por separado."
+            "value": "Tu correo, calendario, contactos, Meet, Drive, Documentos, Hojas de cálculo y Presentaciones de Google para los agentes con los que hablas, con cada permiso concedido por separado."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Votre messagerie, agenda, Meet, Drive, Docs, Sheets et Slides Google pour vos agents, avec des autorisations accordées séparément."
+            "value": "Votre messagerie, agenda, contacts, Meet, Drive, Docs, Sheets et Slides Google pour les agents avec lesquels vous échangez, avec chaque autorisation accordée séparément."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "La tua posta, il calendario, Meet, Drive, Documenti, Fogli e Presentazioni di Google per i tuoi agenti, con autorizzazioni concesse separatamente."
+            "value": "La tua posta, il calendario, i contatti, Meet, Drive, Documenti, Fogli e Presentazioni di Google per gli agenti con cui parli, con ogni autorizzazione concessa separatamente."
           }
         }
       }
@@ -336177,6 +337321,110 @@
           "stringUnit": {
             "state": "translated",
             "value": "Richieste alla volta"
+          }
+        }
+      }
+    },
+    "settingsConnections.localInference.runtime.computer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Runs on your Nessie Computer."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Běží na vašem počítači Nessie Computer."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Läuft auf deinem Nessie Computer."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Runs on your Nessie Computer."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Runs on your Nessie Computer."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se ejecuta en tu Nessie Computer."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "S’exécute sur votre Nessie Computer."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Funziona sul tuo Nessie Computer."
+          }
+        }
+      }
+    },
+    "settingsConnections.localInference.runtime.desktop": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Runs on your Nessie Desktop."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Běží na vašem počítači Nessie Desktop."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Läuft auf deinem Nessie Desktop."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Runs on your Nessie Desktop."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Runs on your Nessie Desktop."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se ejecuta en tu Nessie Desktop."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "S’exécute sur votre Nessie Desktop."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Funziona sul tuo Nessie Desktop."
           }
         }
       }
@@ -344870,49 +346118,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Claude Code, Codex and other programs, working in Nessie as you. A program reaches exactly what you reach and never more, and it cannot publish a document on its own — that comes back to you as an approval. Everything you lend here you can take back here."
+            "value": "Claude Code, Codex and other programs, working in Nessie as you. A program reaches exactly what you reach and never more. Publishing a document needs an approval from you, unless you also let the program decide approvals for you. Everything you lend here you can take back here."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Claude Code, Codex a další programy pracují v Nessie vaším jménem. Program má přesně stejný přístup jako vy, nikdy větší, a nemůže sám publikovat dokument — k tomu je potřeba vaše schválení. Veškerý přístup, který zde udělíte, můžete zase odebrat."
+            "value": "Claude Code, Codex a další programy pracují v Nessie jako vy. Program má přístup přesně k tomu, k čemu máte přístup vy, nikdy více. Publikování dokumentu vyžaduje vaše schválení, pokud programu také nenecháte rozhodovat o schváleních za vás. Veškerý přístup, který zde udělíte, můžete zde zase odebrat."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Claude Code, Codex und andere Programme arbeiten in Nessie in Ihrem Namen. Ein Programm erhält genau Ihren Zugriff, niemals mehr, und kann kein Dokument selbst veröffentlichen — dafür ist Ihre Genehmigung nötig. Hier gewährte Zugriffe können Sie hier jederzeit entziehen."
+            "value": "Claude Code, Codex und andere Programme arbeiten in Nessie in Ihrem Namen. Ein Programm erhält genau Ihren Zugriff, niemals mehr. Zum Veröffentlichen eines Dokuments ist Ihre Freigabe nötig, es sei denn, Sie erlauben dem Programm, auch Freigaben für Sie zu erteilen. Hier gewährte Zugriffe können Sie hier jederzeit entziehen."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Claude Code, Codex and other programs, working in Nessie as you. A program reaches exactly what you reach and never more, and it cannot publish a document on its own — that comes back to you as an approval. Everything you lend here you can take back here."
+            "value": "Claude Code, Codex and other programs, working in Nessie as you. A program reaches exactly what you reach and never more. Publishing a document needs an approval from you, unless you also let the program decide approvals for you. Everything you lend here you can take back here."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Claude Code, Codex and other programs, working in Nessie as you. A program reaches exactly what you reach and never more, and it cannot publish a document on its own — that comes back to you as an approval. Everything you lend here you can take back here."
+            "value": "Claude Code, Codex and other programs, working in Nessie as you. A program reaches exactly what you reach and never more. Publishing a document needs an approval from you, unless you also let the program decide approvals for you. Everything you lend here you can take back here."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Claude Code, Codex y otros programas usan Nessie en tu nombre. Un programa tiene exactamente los mismos accesos que tú, nunca más, y no puede publicar documentos por su cuenta: necesita tu aprobación. Puedes retirar aquí cualquier acceso que concedas."
+            "value": "Claude Code, Codex y otros programas que trabajan en Nessie en tu nombre. Un programa alcanza exactamente lo que tú alcanzas y nunca más. Publicar un documento necesita tu aprobación, salvo que también le permitas al programa decidir las aprobaciones por ti. Todo lo que concedas aquí puedes retirarlo aquí."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Claude Code, Codex et d’autres programmes utilisent Nessie en votre nom. Un programme dispose exactement des mêmes accès que vous, jamais davantage, et ne peut pas publier seul un document — votre approbation reste nécessaire. Vous pouvez retirer ici tout accès accordé."
+            "value": "Claude Code, Codex et d’autres programmes qui travaillent dans Nessie à votre place. Un programme atteint exactement ce que vous atteignez, jamais davantage. La publication d’un document nécessite votre approbation, sauf si vous laissez aussi le programme statuer sur les approbations à votre place. Tout ce que vous prêtez ici, vous pouvez le reprendre ici."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Claude Code, Codex e altri programmi usano Nessie per tuo conto. Un programma ha esattamente i tuoi stessi accessi, mai di più, e non può pubblicare un documento da solo: serve la tua approvazione. Puoi revocare qui ogni accesso concesso."
+            "value": "Claude Code, Codex e altri programmi, che lavorano in Nessie per tuo conto. Un programma raggiunge esattamente ciò che raggiungi tu, mai di più. Pubblicare un documento richiede una tua approvazione, a meno che tu non permetta anche al programma di decidere le approvazioni per te. Puoi revocare qui ogni accesso concesso."
           }
         }
       }
@@ -355062,49 +356310,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ask a team administrator to manage site agents."
+            "value": "Ask an organisation owner or admin to manage site agents."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "O správu agentů webů požádejte administrátora týmu."
+            "value": "O správu agentů webů požádejte vlastníka nebo administrátora organizace."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bitten Sie einen Teamadministrator, Website-Agenten zu verwalten."
+            "value": "Bitten Sie einen Eigentümer oder Administrator der Organisation, Website-Agenten zu verwalten."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ask a team administrator to manage site agents."
+            "value": "Ask an organisation owner or admin to manage site agents."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ask a team administrator to manage site agents."
+            "value": "Ask an organization owner or admin to manage site agents."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pide a un administrador del equipo que gestione los agentes de sitio."
+            "value": "Pide a un propietario o administrador de la organización que gestione los agentes de sitio."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Demandez à un administrateur de l’équipe de gérer les agents de site."
+            "value": "Demandez à un propriétaire ou à un administrateur de l’organisation de gérer les agents de site."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chiedi a un amministratore del team di gestire gli agenti per siti."
+            "value": "Chiedi a un proprietario o a un amministratore dell’organizzazione di gestire gli agenti per siti."
           }
         }
       }
@@ -384292,13 +385540,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vytvořte sadu úkolů"
+            "value": "Vytvořit dávkovou úlohu"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aufgabensatz erstellen"
+            "value": "Stapelauftrag erstellen"
           }
         },
         "en-GB": {
@@ -384316,19 +385564,19 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Crear conjunto de tareas"
+            "value": "Crear trabajo por lotes"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Créer un ensemble de tâches"
+            "value": "Créer un traitement par lots"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Crea set di attività"
+            "value": "Crea processo batch"
           }
         }
       }
@@ -384344,13 +385592,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nová sada úkolů"
+            "value": "Nová dávková úloha"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Neues Aufgabenset"
+            "value": "Neuer Stapelauftrag"
           }
         },
         "en-GB": {
@@ -384368,19 +385616,19 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nuevo conjunto de tareas"
+            "value": "Nuevo trabajo por lotes"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nouvel ensemble de tâches"
+            "value": "Nouveau traitement par lots"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nuovo set di attività"
+            "value": "Nuovo processo batch"
           }
         }
       }
@@ -384500,13 +385748,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zrušit sadu úkolů"
+            "value": "Zrušit dávkovou úlohu"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aufgabensatz abbrechen"
+            "value": "Stapelauftrag abbrechen"
           }
         },
         "en-GB": {
@@ -384524,19 +385772,19 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cancelar conjunto de tareas"
+            "value": "Cancelar trabajo por lotes"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Annuler l'ensemble de tâches"
+            "value": "Annuler le traitement par lots"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Annulla l'insieme di attività"
+            "value": "Annulla processo batch"
           }
         }
       }
@@ -384812,13 +386060,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Upravit sadu úkolů"
+            "value": "Upravit dávkovou úlohu"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aufgabensatz bearbeiten"
+            "value": "Stapelauftrag bearbeiten"
           }
         },
         "en-GB": {
@@ -384836,19 +386084,19 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Editar conjunto de tareas"
+            "value": "Editar trabajo por lotes"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Modifier l'ensemble de tâches"
+            "value": "Modifier le traitement par lots"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Modifica set di attività"
+            "value": "Modifica processo batch"
           }
         }
       }
@@ -384916,13 +386164,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sada úkolů"
+            "value": "Dávková úloha"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aufgabensatz"
+            "value": "Stapelauftrag"
           }
         },
         "en-GB": {
@@ -384940,19 +386188,19 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Conjunto de tareas"
+            "value": "Trabajo por lotes"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ensemble de tâches"
+            "value": "Traitement par lots"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Insieme di compiti"
+            "value": "Processo batch"
           }
         }
       }
@@ -384968,13 +386216,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Položka sady úkolů"
+            "value": "Položka dávkové úlohy"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aufgabensatzelement"
+            "value": "Stapelauftragselement"
           }
         },
         "en-GB": {
@@ -384992,19 +386240,19 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Elemento del conjunto de tareas"
+            "value": "Elemento del trabajo por lotes"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Élément de l'ensemble de tâches"
+            "value": "Élément du traitement par lots"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Elemento del set di attività"
+            "value": "Elemento del processo batch"
           }
         }
       }
@@ -385124,13 +386372,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tuto sadu úkolů nelze načíst."
+            "value": "Tuto dávkovou úlohu nelze načíst."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dieser Aufgabensatz konnte nicht geladen werden."
+            "value": "Dieser Stapelauftrag konnte nicht geladen werden."
           }
         },
         "en-GB": {
@@ -385148,19 +386396,19 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Este conjunto de tareas no se pudo cargar."
+            "value": "Este trabajo por lotes no se pudo cargar."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cet ensemble de tâches n'a pas pu être chargé."
+            "value": "Ce traitement par lots n'a pas pu être chargé."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossibile caricare questo set di attività."
+            "value": "Impossibile caricare questo processo batch."
           }
         }
       }
@@ -385488,13 +386736,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pozastavit úkol nastaven"
+            "value": "Pozastavit dávkovou úlohu"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aufgabensatz pausieren"
+            "value": "Stapelauftrag pausieren"
           }
         },
         "en-GB": {
@@ -385512,19 +386760,19 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pausar conjunto de tareas"
+            "value": "Pausar trabajo por lotes"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Suspendre l'ensemble de tâches"
+            "value": "Suspendre le traitement par lots"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Metti in pausa il set di attività"
+            "value": "Metti in pausa il processo batch"
           }
         }
       }
@@ -385696,13 +386944,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Obnovit sadu úkolů"
+            "value": "Obnovit dávkovou úlohu"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aufgabensatz fortsetzen"
+            "value": "Stapelauftrag fortsetzen"
           }
         },
         "en-GB": {
@@ -385720,19 +386968,19 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reanudar conjunto de tareas"
+            "value": "Reanudar trabajo por lotes"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reprendre l'ensemble des tâches"
+            "value": "Reprendre le traitement par lots"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Riprendi l'attività impostata"
+            "value": "Riprendi processo batch"
           }
         }
       }
@@ -385956,13 +387204,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sadu úkolů nebylo možné aktualizovat."
+            "value": "Dávkovou úlohu nebylo možné aktualizovat."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der Aufgabensatz konnte nicht aktualisiert werden."
+            "value": "Der Stapelauftrag konnte nicht aktualisiert werden."
           }
         },
         "en-GB": {
@@ -385980,19 +387228,19 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No se pudo actualizar el conjunto de tareas."
+            "value": "No se pudo actualizar el trabajo por lotes."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "L'ensemble de tâches n'a pas pu être mis à jour."
+            "value": "Le traitement par lots n'a pas pu être mis à jour."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossibile aggiornare il set di attività."
+            "value": "Impossibile aggiornare il processo batch."
           }
         }
       }
@@ -386736,13 +387984,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Selhala položka zastaví sadu, když jsou vyčerpány její pokusy."
+            "value": "Selhala položka zastaví dávkovou úlohu, když jsou vyčerpány její pokusy."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ein fehlgeschlagener Gegenstand stoppt den Satz, wenn seine Versuche erschöpft sind."
+            "value": "Ein fehlgeschlagenes Element stoppt den Stapelauftrag, wenn seine Versuche erschöpft sind."
           }
         },
         "en-GB": {
@@ -386760,19 +388008,19 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un elemento fallido detiene el conjunto cuando se agotan sus intentos."
+            "value": "Un elemento fallido detiene el trabajo por lotes cuando se agotan sus intentos."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un élément ayant échoué arrête l'ensemble lorsque ses tentatives sont épuisées."
+            "value": "Un élément ayant échoué arrête le traitement par lots lorsque ses tentatives sont épuisées."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un elemento fallito interrompe il set quando i suoi tentativi sono esauriti."
+            "value": "Un elemento fallito interrompe il processo batch quando i suoi tentativi sono esauriti."
           }
         }
       }
@@ -386996,13 +388244,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Paralelní požadavky napříč sadami úkolů"
+            "value": "Paralelní požadavky napříč dávkovými úlohami"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Parallele Anfragen über Aufgabensätze hinweg"
+            "value": "Parallele Anfragen über Stapelaufträge hinweg"
           }
         },
         "en-GB": {
@@ -387020,19 +388268,19 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Solicitudes paralelas entre conjuntos de tareas"
+            "value": "Solicitudes paralelas entre trabajos por lotes"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Requêtes parallèles sur plusieurs ensembles de tâches"
+            "value": "Requêtes parallèles sur plusieurs traitements par lots"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Richieste parallele tra set di attività"
+            "value": "Richieste parallele tra processi batch"
           }
         }
       }
@@ -387048,13 +388296,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Každá sada stále běží jednu položku po druhé. Pro tento procesor platí nejnižší aktivní nastavený limit; kapacita místního zařízení může být nižší."
+            "value": "Každá úloha stále běží jednu položku po druhé. Pro tento procesor platí nejnižší aktivní limit dávkových úloh; kapacita místního zařízení může být nižší."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "In jedem Satz wird weiterhin jeweils ein Element ausgeführt. Für diesen Prozessor gilt das niedrigste aktive Set-Limit; Die lokale Gerätekapazität kann geringer sein."
+            "value": "Jeder Auftrag führt weiterhin jeweils ein Element aus. Für diesen Prozessor gilt das niedrigste aktive Auftragslimit; die lokale Gerätekapazität kann geringer sein."
           }
         },
         "en-GB": {
@@ -387072,19 +388320,19 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cada conjunto todavía ejecuta un elemento a la vez. El límite activo más bajo se aplica a este procesador; La capacidad del dispositivo local puede ser menor."
+            "value": "Cada trabajo por lotes sigue ejecutando un elemento a la vez. El límite activo más bajo de trabajos se aplica a este procesador; la capacidad del dispositivo local puede ser menor."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chaque ensemble exécute toujours un élément à la fois. La limite d'ensemble actif la plus basse s'applique à ce processeur ; la capacité de l’appareil local peut être inférieure."
+            "value": "Chaque traitement par lots exécute toujours un élément à la fois. La limite de traitements actifs la plus basse s'applique à ce processeur ; la capacité de l’appareil local peut être inférieure."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ogni set esegue ancora un elemento alla volta. A questo processore si applica il limite di set attivo più basso; la capacità del dispositivo locale potrebbe essere inferiore."
+            "value": "Ogni processo batch esegue ancora un elemento alla volta. A questo processore si applica il limite di processi batch attivi più basso; la capacità del dispositivo locale potrebbe essere inferiore."
           }
         }
       }
@@ -387100,13 +388348,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jedna položka běží najednou. Ostatní sady úloh sdílejí dostupnou kapacitu procesoru."
+            "value": "Jedna položka běží najednou. Ostatní dávkové úlohy sdílejí dostupnou kapacitu procesoru."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Es wird jeweils ein Element ausgeführt. Andere Aufgabensätze teilen sich die verfügbare Kapazität des Prozessors."
+            "value": "Es wird jeweils ein Element ausgeführt. Andere Stapelaufträge teilen sich die verfügbare Kapazität des Prozessors."
           }
         },
         "en-GB": {
@@ -387124,19 +388372,19 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un elemento se ejecuta a la vez. Otros conjuntos de tareas comparten la capacidad disponible del procesador."
+            "value": "Un elemento se ejecuta a la vez. Otros trabajos por lotes comparten la capacidad disponible del procesador."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un élément s'exécute à la fois. D’autres ensembles de tâches partagent la capacité disponible du processeur."
+            "value": "Un élément s'exécute à la fois. Les autres traitements par lots partagent la capacité disponible du processeur."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Viene eseguito un elemento alla volta. Altri set di attività condividono la capacità disponibile del processore."
+            "value": "Viene eseguito un elemento alla volta. Gli altri processi batch condividono la capacità disponibile del processore."
           }
         }
       }
@@ -387568,13 +388816,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verze vstupu a výběr jsou pro tuto sadu pevně dané."
+            "value": "Verze vstupu a výběr jsou pro tuto dávkovou úlohu pevně dané."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Eingabeversion und Auswahl sind für dieses Set festgelegt."
+            "value": "Die Eingabeversion und Auswahl sind für diesen Stapelauftrag festgelegt."
           }
         },
         "en-GB": {
@@ -387592,19 +388840,19 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "La versión de entrada y la selección son fijas para este conjunto."
+            "value": "La versión de entrada y la selección son fijas para este trabajo por lotes."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La version d'entrée et la sélection sont fixes pour cet ensemble."
+            "value": "La version d'entrée et la sélection sont fixes pour ce traitement par lots."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "La versione di input e la selezione sono fisse per questo set."
+            "value": "La versione di input e la selezione sono fisse per questo processo batch."
           }
         }
       }
@@ -389076,13 +390324,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zatím žádné sady úkolů. Vytvořte jej zde nebo zvolte Zpracovat se sadou úkolů v Dokumentech."
+            "value": "Zatím žádné dávkové úlohy. Vytvořte ji zde, nebo zvolte Zpracovat s dávkovou úlohou v Dokumentech."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Noch keine Aufgabensätze. Erstellen Sie hier eine oder wählen Sie „Verarbeiten mit Aufgabensatz in Dokumenten“."
+            "value": "Noch keine Stapelaufträge. Erstellen Sie hier einen oder wählen Sie in Dokumenten „Verarbeiten mit Stapelauftrag“."
           }
         },
         "en-GB": {
@@ -389100,19 +390348,19 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aún no hay conjuntos de tareas. Cree uno aquí o elija Procesar con conjunto de tareas en documentos."
+            "value": "Aún no hay trabajos por lotes. Cree uno aquí o elija Procesar con trabajo por lotes en documentos."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aucun ensemble de tâches pour l'instant. Créez-en un ici ou choisissez Traiter avec un ensemble de tâches dans les documents."
+            "value": "Aucun traitement par lots pour l’instant. Créez-en un ici, ou choisissez Traiter avec un traitement par lots dans les documents."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nessuna attività ancora impostata. Creane uno qui o scegli Elabora con set di attività in Documenti."
+            "value": "Nessun processo batch per ora. Creane uno qui, oppure scegli Elabora con processo batch in Documenti."
           }
         }
       }
@@ -389128,13 +390376,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sady úkolů nelze načíst."
+            "value": "Dávkové úlohy nelze načíst."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aufgabensätze konnten nicht geladen werden."
+            "value": "Stapelaufträge konnten nicht geladen werden."
           }
         },
         "en-GB": {
@@ -389152,19 +390400,19 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No se pudieron cargar los conjuntos de tareas."
+            "value": "No se pudieron cargar los trabajos por lotes."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les ensembles de tâches n'ont pas pu être chargés."
+            "value": "Les traitements par lots n’ont pas pu être chargés."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossibile caricare i set di attività."
+            "value": "Impossibile caricare i processi batch."
           }
         }
       }
@@ -389180,13 +390428,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nová sada úkolů"
+            "value": "Nová dávková úloha"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Neues Aufgabenset"
+            "value": "Neuer Stapelauftrag"
           }
         },
         "en-GB": {
@@ -389204,19 +390452,19 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nuevo conjunto de tareas"
+            "value": "Nuevo trabajo por lotes"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nouvel ensemble de tâches"
+            "value": "Nouveau traitement par lots"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nuovo set di attività"
+            "value": "Nuovo processo batch"
           }
         }
       }
@@ -389492,13 +390740,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Výsledky v této sadě úkolů"
+            "value": "Výsledky v této dávkové úloze"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ergebnisse in diesem Aufgabensatz"
+            "value": "Ergebnisse in diesem Stapelauftrag"
           }
         },
         "en-GB": {
@@ -389516,19 +390764,19 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Resultados en este conjunto de tareas"
+            "value": "Resultados en este trabajo por lotes"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Résultats dans cet ensemble de tâches"
+            "value": "Résultats de ce traitement par lots"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Risultati in questo set di attività"
+            "value": "Risultati in questo processo batch"
           }
         }
       }
@@ -389960,13 +391208,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chybí záznam o provedení. Požádejte správce o kontrolu této sady."
+            "value": "Chybí záznam o provedení. Požádejte správce o kontrolu této úlohy."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Es fehlt ein Ausführungsdatensatz. Bitten Sie einen Administrator, diesen Satz zu überprüfen."
+            "value": "Es fehlt ein Ausführungsdatensatz. Bitten Sie einen Administrator, diesen Stapelauftrag zu überprüfen."
           }
         },
         "en-GB": {
@@ -389984,19 +391232,19 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Falta un registro de ejecución. Pídale a un administrador que revise este conjunto."
+            "value": "Falta un registro de ejecución. Pídale a un administrador que revise este trabajo por lotes."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il manque un procès-verbal d'exécution. Demandez à un administrateur de vérifier cet ensemble."
+            "value": "Il manque un procès-verbal d'exécution. Demandez à un administrateur de vérifier ce traitement par lots."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Manca un record di esecuzione. Chiedi a un amministratore di rivedere questo set."
+            "value": "Manca un record di esecuzione. Chiedi a un amministratore di rivedere questo processo batch."
           }
         }
       }
@@ -390168,13 +391416,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Uložená pozice zpracování je nekonzistentní. Požádejte správce o kontrolu této sady."
+            "value": "Uložená pozice zpracování je nekonzistentní. Požádejte správce o kontrolu této úlohy."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die gespeicherte Bearbeitungsposition ist inkonsistent. Bitten Sie einen Administrator, diesen Satz zu überprüfen."
+            "value": "Die gespeicherte Bearbeitungsposition ist inkonsistent. Bitten Sie einen Administrator, diesen Stapelauftrag zu überprüfen."
           }
         },
         "en-GB": {
@@ -390192,19 +391440,19 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "La posición de procesamiento guardada es inconsistente. Pídale a un administrador que revise este conjunto."
+            "value": "La posición de procesamiento guardada es inconsistente. Pídale a un administrador que revise este trabajo por lotes."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La position de traitement enregistrée est incohérente. Demandez à un administrateur de vérifier cet ensemble."
+            "value": "La position de traitement enregistrée est incohérente. Demandez à un administrateur de vérifier ce traitement par lots."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "La posizione di elaborazione salvata non è coerente. Chiedi a un amministratore di rivedere questo set."
+            "value": "La posizione di elaborazione salvata non è coerente. Chiedi a un amministratore di rivedere questo processo batch."
           }
         }
       }
@@ -390532,13 +391780,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Výstup již byl uložen s jiným nastavením. Před vytvořením další sady jej zkontrolujte."
+            "value": "Výstup již byl uložen s jiným nastavením. Před vytvořením další úlohy jej zkontrolujte."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Eine Ausgabe wurde bereits mit anderen Einstellungen gespeichert. Überprüfen Sie es, bevor Sie einen weiteren Satz erstellen."
+            "value": "Eine Ausgabe wurde bereits mit anderen Einstellungen gespeichert. Überprüfen Sie sie, bevor Sie einen weiteren Stapelauftrag erstellen."
           }
         },
         "en-GB": {
@@ -390556,19 +391804,19 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ya se ha guardado una salida con diferentes configuraciones. Revíselo antes de crear otro conjunto."
+            "value": "Ya se ha guardado una salida con diferentes configuraciones. Revíselo antes de crear otro trabajo por lotes."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Une sortie a déjà été enregistrée avec des paramètres différents. Vérifiez-le avant de créer un autre ensemble."
+            "value": "Une sortie a déjà été enregistrée avec des paramètres différents. Vérifiez-la avant de créer un autre traitement par lots."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un output è già stato salvato con impostazioni diverse. Rivedilo prima di creare un altro set."
+            "value": "Un output è già stato salvato con impostazioni diverse. Rivedilo prima di creare un altro processo batch."
           }
         }
       }
@@ -390584,13 +391832,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Uložený výstup je v konfliktu s účtenkou. Požádejte správce o kontrolu této sady."
+            "value": "Uložený výstup je v konfliktu s účtenkou. Požádejte správce o kontrolu této úlohy."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die gespeicherte Ausgabe steht im Konflikt mit ihrem Empfang. Bitten Sie einen Administrator, diesen Satz zu überprüfen."
+            "value": "Die gespeicherte Ausgabe steht im Konflikt mit ihrem Empfang. Bitten Sie einen Administrator, diesen Stapelauftrag zu überprüfen."
           }
         },
         "en-GB": {
@@ -390608,19 +391856,19 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "La salida guardada entra en conflicto con su recepción. Pídale a un administrador que revise este conjunto."
+            "value": "La salida guardada entra en conflicto con su recepción. Pídale a un administrador que revise este trabajo por lotes."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La sortie enregistrée est en conflit avec sa réception. Demandez à un administrateur de vérifier cet ensemble."
+            "value": "La sortie enregistrée est en conflit avec sa réception. Demandez à un administrateur de vérifier ce traitement par lots."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "L'output salvato è in conflitto con la relativa ricevuta. Chiedi a un amministratore di rivedere questo set."
+            "value": "L'output salvato è in conflitto con la relativa ricevuta. Chiedi a un amministratore di rivedere questo processo batch."
           }
         }
       }
@@ -391780,13 +393028,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Záznam o doručení je v konfliktu s touto sadou. Požádejte správce, aby předání zkontroloval."
+            "value": "Záznam o doručení je v konfliktu s touto úlohou. Požádejte správce, aby předání zkontroloval."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der Lieferdatensatz steht in Konflikt mit diesem Satz. Bitten Sie einen Administrator, die Übergabe zu überprüfen."
+            "value": "Der Lieferdatensatz steht in Konflikt mit diesem Stapelauftrag. Bitten Sie einen Administrator, die Übergabe zu überprüfen."
           }
         },
         "en-GB": {
@@ -391804,19 +393052,19 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El registro de entrega entra en conflicto con este conjunto. Pídale a un administrador que revise la transferencia."
+            "value": "El registro de entrega entra en conflicto con este trabajo por lotes. Pídale a un administrador que revise la transferencia."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "L'enregistrement de livraison est en conflit avec cet ensemble. Demandez à un administrateur de vérifier le transfert."
+            "value": "L'enregistrement de livraison est en conflit avec ce traitement par lots. Demandez à un administrateur de vérifier le transfert."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il record di consegna è in conflitto con questo set. Chiedi a un amministratore di rivedere il trasferimento."
+            "value": "Il record di consegna è in conflitto con questo processo batch. Chiedi a un amministratore di rivedere il trasferimento."
           }
         }
       }
@@ -392040,13 +393288,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Oprávnění k výsledkům se nepodařilo ověřit. Požádejte správce o kontrolu této sady."
+            "value": "Oprávnění k výsledkům se nepodařilo ověřit. Požádejte správce o kontrolu této úlohy."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ergebnisberechtigungen konnten nicht überprüft werden. Bitten Sie einen Administrator, diesen Satz zu überprüfen."
+            "value": "Ergebnisberechtigungen konnten nicht überprüft werden. Bitten Sie einen Administrator, diesen Stapelauftrag zu überprüfen."
           }
         },
         "en-GB": {
@@ -392064,19 +393312,19 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No se pudieron verificar los permisos de resultados. Pídale a un administrador que revise este conjunto."
+            "value": "No se pudieron verificar los permisos de resultados. Pídale a un administrador que revise este trabajo por lotes."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les autorisations de résultat n'ont pas pu être vérifiées. Demandez à un administrateur de vérifier cet ensemble."
+            "value": "Les autorisations de résultat n'ont pas pu être vérifiées. Demandez à un administrateur de vérifier ce traitement par lots."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossibile verificare le autorizzazioni dei risultati. Chiedi a un amministratore di rivedere questo set."
+            "value": "Impossibile verificare le autorizzazioni dei risultati. Chiedi a un amministratore di rivedere questo processo batch."
           }
         }
       }
@@ -392456,13 +393704,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Připnutý vstup se změnil. Vytvořte sadu ze zamýšlené verze souboru."
+            "value": "Připnutý vstup se změnil. Vytvořte úlohu ze zamýšlené verze souboru."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der angepinnte Eingang hat sich geändert. Erstellen Sie einen Satz aus der vorgesehenen Dateiversion."
+            "value": "Der angeheftete Eingang hat sich geändert. Erstellen Sie einen Stapelauftrag aus der vorgesehenen Dateiversion."
           }
         },
         "en-GB": {
@@ -392480,19 +393728,19 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "La entrada fijada cambió. Cree un conjunto a partir de la versión de archivo deseada."
+            "value": "La entrada fijada cambió. Cree un trabajo por lotes a partir de la versión de archivo deseada."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "L’entrée épinglée a changé. Créez un ensemble à partir de la version de fichier prévue."
+            "value": "L’entrée épinglée a changé. Créez un traitement par lots à partir de la version de fichier prévue."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "L'input aggiunto è cambiato. Crea un set dalla versione del file prevista."
+            "value": "L'input aggiunto è cambiato. Crea un processo batch dalla versione del file prevista."
           }
         }
       }
@@ -392508,13 +393756,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Připnutý zdroj je nedostupný nebo změněn. Vytvořte sadu se zamýšlenou zdrojovou verzí."
+            "value": "Připnutý zdroj je nedostupný nebo změněn. Vytvořte úlohu se zamýšlenou zdrojovou verzí."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die angeheftete Quelle ist nicht verfügbar oder wurde geändert. Erstellen Sie einen Satz mit der vorgesehenen Quellversion."
+            "value": "Die angeheftete Quelle ist nicht verfügbar oder wurde geändert. Erstellen Sie einen Stapelauftrag mit der vorgesehenen Quellversion."
           }
         },
         "en-GB": {
@@ -392532,19 +393780,19 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "La fuente fijada no está disponible o ha cambiado. Cree un conjunto con la versión fuente deseada."
+            "value": "La fuente fijada no está disponible o ha cambiado. Cree un trabajo por lotes con la versión fuente deseada."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La source épinglée est indisponible ou modifiée. Créez un ensemble avec la version source prévue."
+            "value": "La source épinglée est indisponible ou modifiée. Créez un traitement par lots avec la version source prévue."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "La fonte aggiunta non è disponibile o è cambiata. Crea un set con la versione sorgente prevista."
+            "value": "La fonte aggiunta non è disponibile o è cambiata. Crea un processo batch con la versione sorgente prevista."
           }
         }
       }
@@ -392560,13 +393808,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Připnutý vstupní soubor není k dispozici. Obnovte jej nebo vytvořte sadu z jiné verze."
+            "value": "Připnutý vstupní soubor není k dispozici. Obnovte jej nebo vytvořte úlohu z jiné verze."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die angeheftete Eingabedatei ist nicht verfügbar. Stellen Sie es wieder her oder erstellen Sie ein Set aus einer anderen Version."
+            "value": "Die angeheftete Eingabedatei ist nicht verfügbar. Stellen Sie sie wieder her oder erstellen Sie einen Stapelauftrag aus einer anderen Version."
           }
         },
         "en-GB": {
@@ -392584,19 +393832,19 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El archivo de entrada anclado no está disponible. Restaurarlo o crear un conjunto desde otra versión."
+            "value": "El archivo de entrada anclado no está disponible. Restaurarlo o crear un trabajo por lotes desde otra versión."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le fichier d'entrée épinglé n'est pas disponible. Restaurez-le ou créez un ensemble à partir d'une autre version."
+            "value": "Le fichier d'entrée épinglé n'est pas disponible. Restaurez-le ou créez un traitement par lots à partir d'une autre version."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il file di input bloccato non è disponibile. Ripristinalo o crea un set da un'altra versione."
+            "value": "Il file di input bloccato non è disponibile. Ripristinalo o crea un processo batch da un'altra versione."
           }
         }
       }
@@ -393444,13 +394692,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Po vytvoření sady přidejte jednotlivé úkoly nebo vyberte soubor pro zpracování jeho záznamů v pořadí."
+            "value": "Po vytvoření dávkové úlohy přidejte jednotlivé úkoly nebo vyberte soubor pro zpracování jeho záznamů v pořadí."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fügen Sie einzelne Aufgaben hinzu, nachdem Sie den Satz erstellt haben, oder wählen Sie eine Datei aus, um deren Datensätze der Reihe nach zu verarbeiten."
+            "value": "Fügen Sie einzelne Aufgaben nach dem Erstellen des Stapelauftrags hinzu oder wählen Sie eine Datei aus, um deren Datensätze der Reihe nach zu verarbeiten."
           }
         },
         "en-GB": {
@@ -393468,19 +394716,19 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Agregue tareas individuales después de crear el conjunto o seleccione un archivo para procesar sus registros en orden."
+            "value": "Agregue tareas individuales después de crear el trabajo por lotes, o seleccione un archivo para procesar sus registros en orden."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ajoutez des tâches individuelles après avoir créé l'ensemble ou sélectionnez un fichier pour traiter ses enregistrements dans l'ordre."
+            "value": "Ajoutez des tâches individuelles après avoir créé le traitement par lots ou sélectionnez un fichier pour traiter ses enregistrements dans l'ordre."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aggiungi singole attività dopo aver creato il set o seleziona un file per elaborarne i record in ordine."
+            "value": "Aggiungi singole attività dopo aver creato il processo batch o seleziona un file per elaborarne i record in ordine."
           }
         }
       }
@@ -404052,13 +405300,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "členové kanálu"
+            "value": "přidaní členové"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kanalmitglieder"
+            "value": "hinzugefügte Mitglieder"
           }
         },
         "en-GB": {
@@ -404076,19 +405324,19 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "los miembros del canal"
+            "value": "los miembros añadidos"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "les membres du canal"
+            "value": "les membres ajoutés"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "membri del canale"
+            "value": "membri aggiunti"
           }
         }
       }
@@ -404312,13 +405560,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "členové týmu"
+            "value": "přidaní členové"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Teammitglieder"
+            "value": "hinzugefügte Mitglieder"
           }
         },
         "en-GB": {
@@ -404336,19 +405584,19 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "los miembros del equipo"
+            "value": "los miembros añadidos"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "les membres de l’équipe"
+            "value": "les membres ajoutés"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "membri del team"
+            "value": "membri aggiunti"
           }
         }
       }
@@ -446536,13 +447784,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Message"
+            "value": "Zpráva"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Message"
+            "value": "Nachricht"
           }
         },
         "en-GB": {
@@ -446560,7 +447808,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Message"
+            "value": "Mensaje"
           }
         },
         "fr": {
@@ -446572,7 +447820,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Message"
+            "value": "Messaggio"
           }
         }
       }
@@ -446588,13 +447836,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Message steps need a channel. The run fails without one."
+            "value": "Kroky se zprávou potřebují kanál. Bez něj běh selže."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Message steps need a channel. The run fails without one."
+            "value": "Nachrichtenschritte brauchen einen Kanal. Ohne ihn schlägt der Lauf fehl."
           }
         },
         "en-GB": {
@@ -446612,19 +447860,19 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Message steps need a channel. The run fails without one."
+            "value": "Los pasos de mensaje necesitan un canal. Sin uno, la ejecución falla."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Message steps need a channel. The run fails without one."
+            "value": "Les étapes de message ont besoin d’un canal. Sans canal, l’exécution échoue."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Message steps need a channel. The run fails without one."
+            "value": "I passaggi messaggio richiedono un canale. Senza di esso l'esecuzione non riesce."
           }
         }
       }
@@ -446640,13 +447888,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "What should the message say?"
+            "value": "Co má zpráva říkat?"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "What should the message say?"
+            "value": "Was soll die Nachricht sagen?"
           }
         },
         "en-GB": {
@@ -446664,19 +447912,19 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "What should the message say?"
+            "value": "¿Qué debe decir el mensaje?"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "What should the message say?"
+            "value": "Que doit dire le message ?"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "What should the message say?"
+            "value": "Cosa dovrebbe dire il messaggio?"
           }
         }
       }
@@ -451528,13 +452776,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Předmět (volitelné)"
+            "value": "Název úkolu (volitelné)"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Betreff (optional)"
+            "value": "Aufgabenname (optional)"
           }
         },
         "en-GB": {
@@ -451552,19 +452800,19 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Asunto (opcional)"
+            "value": "Nombre de la tarea (opcional)"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Objet (facultatif)"
+            "value": "Nom de la tâche (facultatif)"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Oggetto (facoltativo)"
+            "value": "Nome attività (facoltativo)"
           }
         }
       }
@@ -452204,13 +453452,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Předmět vlákna"
+            "value": "Krátký název úkolu agenta"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Thread-Betreff"
+            "value": "Ein kurzer Name für die Aufgabe des Agenten"
           }
         },
         "en-GB": {
@@ -452228,19 +453476,19 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Asunto del hilo"
+            "value": "Un nombre breve para la tarea del agente"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Objet du fil"
+            "value": "Un nom court pour la tâche de l’agent"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Oggetto della conversazione"
+            "value": "Un nome breve per l'attività dell'agente"
           }
         }
       }

@@ -23,7 +23,7 @@
   },
   "standing": {
     "status": {
-      "preparing": "Pendiente de confirmación",
+      "preparing": "Nunca confirmado",
       "live": "Activo",
       "suspended": "Suspendido",
       "ended": "Finalizado"
@@ -35,8 +35,8 @@
       "fallback": "Ha cambiado algo necesario"
     },
     "state": {
-      "suspendedLine": "{{reason}}. {{author}} debe volver a confirmarlo.",
-      "preparingLine": "No se ejecutará nada hasta que {{author}} lo confirme.",
+      "suspendedLine": "{{reason}}, así que aquí no se ejecuta nada bajo su autoría.",
+      "preparingLine": "{{author}} nunca lo confirmó, así que aquí no se ejecuta nada bajo su autoría.",
       "header": "Estado"
     },
     "ticketsHeader": "Tickets",
@@ -54,7 +54,7 @@
     "agentMissing": "Agente sin nombre",
     "setUpBy": "configurado por {{author}}",
     "title": "Acceso permanente",
-    "description": "Activadores de tickets cuyo trabajo se ejecuta en este ordenador con los permisos de su propietario tras una sola confirmación.",
+    "description": "Registros anteriores de activadores de tareas a los que se dio este ordenador. Para que un agente trabaje aquí en las tareas, actívalo en Agentes.",
     "loadError": "No se pudo cargar el acceso permanente.",
     "loading": "Cargando el acceso permanente…",
     "empty": "Ningún activador ejecuta trabajo en este ordenador.",
@@ -65,8 +65,8 @@
       "action": "Finalizar",
       "aria": "Finalizar el acceso permanente para {{trigger}}",
       "failed": "No se pudo finalizar el acceso permanente. Inténtalo de nuevo.",
-      "bodyNamed": "Al finalizar este acceso se cancelan las tareas en curso o en espera y se cierran sus sesiones de programación en estos ordenadores. {{author}} tendrá que configurar de nuevo el acceso de «{{trigger}}» antes de que se puedan ejecutar tareas en un ordenador.",
-      "bodyDeleted": "Al finalizar este acceso se cancelan las tareas en curso o en espera y se cierran sus sesiones de programación en estos ordenadores. {{author}} tendrá que configurar de nuevo el acceso antes de que se puedan ejecutar tareas en un ordenador."
+      "bodyNamed": "Al finalizar este acceso se cancelan las tareas en curso o en espera bajo «{{trigger}}» y se cierran sus sesiones de programación en estos ordenadores. No se puede volver a configurar: los agentes ahora trabajan en las tareas de los ordenadores en los que están activados.",
+      "bodyDeleted": "Al finalizar este acceso se cancelan las tareas en curso o en espera asociadas a él y se cierran sus sesiones de programación en estos ordenadores. No se puede volver a configurar: los agentes ahora trabajan en las tareas de los ordenadores en los que están activados."
     },
     "tickets_one": "{{count}} tarea en curso aquí",
     "tickets_other": "{{count}} tareas en curso aquí",
@@ -465,6 +465,28 @@
     "localApps": {
       "label": "Apps locales en este ordenador",
       "description": "Programas que el propietario de este ordenador habilitó en su configuración local, por ejemplo un navegador local o un agente de programación. El agente ve las herramientas de cada programa."
-    }
+    },
+    "title": "Ejecutar en un ordenador",
+    "intro": "Elige un agente de esta conversación y lo que puede hacer en un ordenador. Solo ves qué tipo de ordenador es; su nombre y quién más puede usarlo permanecen privados.",
+    "agent": "Agente",
+    "agentLabel": "Agente de ejecución en ordenador",
+    "capability": "Qué puede hacer",
+    "capabilityLabel": "Capacidad del ordenador",
+    "computer": "Ordenador",
+    "noneReady": "Ningún ordenador está listo: {{reason}}.",
+    "checkFailed": "No se pudo comprobar qué ordenadores están listos. Inténtalo de nuevo.",
+    "readyFor": "Lista durante 5 minutos",
+    "scope": {
+      "private": "Ordenador privado",
+      "project": "Ordenador del proyecto",
+      "organization": "Ordenador de la organización"
+    },
+    "instruction": "Instrucción",
+    "instructionLabel": "Instrucción de ejecución en ordenador",
+    "instructionPlaceholder": "Di al agente qué debe hacer en el ordenador.",
+    "startFailed": "No se pudo iniciar la ejecución. Inténtalo de nuevo.",
+    "cancel": "Cancelar",
+    "start": "Iniciar ejecución en ordenador",
+    "starting": "Iniciando…"
   }
 }

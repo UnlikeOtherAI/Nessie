@@ -7,49 +7,49 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ve Financích najdete účty, účtenky a přehledy týmu. O potřebnou roli požádejte správce týmu, který spravuje přístup k financím. Oprávnění k fakturám, konceptům a vystavovatelům spravuje správce platformy v pravidlech přístupu."
+            "value": "Finance uchovávají účty, účtenky a přehledy tohoto týmu. O roli, kterou potřebujete, požádejte správce týmu, který spravuje přístup k Financím. Oprávnění k fakturám, dobropisům, přijatým platbám, konceptům a vystavovatelům spravuje správce platformy v pravidlech přístupu."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Unter Finanzen finden Sie die Konten, Belege und Berichte dieses Teams. Bitten Sie einen Teamadministrator, der den Finanzzugriff verwaltet, um die benötigte Rolle. Die Plattformadministration verwaltet die Berechtigungen für Rechnungen, Entwürfe und Aussteller in den Zugriffsregeln."
+            "value": "Unter Finanzen finden Sie die Konten, Belege und Berichte dieses Teams. Bitten Sie einen Teamadministrator, der den Finanzzugriff verwaltet, um die benötigte Rolle. Die Plattformadministration verwaltet die Berechtigungen für Rechnungen, Gutschriften, Zahlungseingänge, Entwürfe und Aussteller in den Zugriffsregeln."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Finance holds this team’s accounts, receipts and reports. Ask a team administrator who manages Finance access for the role you need. A platform administrator manages permissions for invoices, drafts and issuers in Access rules."
+            "value": "Finance holds this team’s accounts, receipts and reports. Ask a team administrator who manages Finance access for the role you need. A platform administrator manages permissions for invoices, credit notes, payments received, drafts and issuers in Access rules."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Finance holds this team’s accounts, receipts and reports. Ask a team administrator who manages Finance access for the role you need. A platform administrator manages permissions for invoices, drafts and issuers in Access rules."
+            "value": "Finance holds this team’s accounts, receipts and reports. Ask a team administrator who manages Finance access for the role you need. A platform administrator manages permissions for invoices, credit notes, payments received, drafts and issuers in Access rules."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Finance holds this team’s accounts, receipts and reports. Ask a team administrator who manages Finance access for the role you need. A platform administrator manages permissions for invoices, drafts and issuers in Access rules."
+            "value": "Finance holds this team’s accounts, receipts and reports. Ask a team administrator who manages Finance access for the role you need. A platform administrator manages permissions for invoices, credit notes, payments received, drafts and issuers in Access rules."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Finanzas contiene las cuentas, los recibos y los informes del equipo. Pide el rol que necesitas a un administrador del equipo que gestione el acceso a Finanzas. Un administrador de la plataforma gestiona los permisos de facturas, borradores y emisores en las reglas de acceso."
+            "value": "Finanzas contiene las cuentas, los recibos y los informes del equipo. Pide el rol que necesitas a un administrador del equipo que gestione el acceso a Finanzas. Un administrador de la plataforma gestiona los permisos de facturas, notas de crédito, pagos recibidos, borradores y emisores en las reglas de acceso."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La rubrique Finances regroupe les comptes, les reçus et les rapports de cette équipe. Demandez le rôle nécessaire à un administrateur de l’équipe qui gère les accès financiers. Un administrateur de la plateforme gère les droits sur les factures, les brouillons et les émetteurs dans les règles d’accès."
+            "value": "La rubrique Finances regroupe les comptes, les reçus et les rapports de cette équipe. Demandez le rôle nécessaire à un administrateur de l’équipe qui gère les accès financiers. Un administrateur de la plateforme gère, dans les règles d’accès, les droits sur les factures, les avoirs, les paiements reçus, les brouillons et les émetteurs."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Finanze contiene i conti, le ricevute e i report del team. Chiedi il ruolo necessario a un amministratore del team che gestisce gli accessi a Finanze. Un amministratore della piattaforma gestisce i permessi per fatture, bozze ed emittenti nelle regole di accesso."
+            "value": "Finanze contiene i conti, le ricevute e i report del team. Chiedi il ruolo necessario a un amministratore del team che gestisce gli accessi a Finanze. Un amministratore della piattaforma gestisce i permessi per fatture, note di credito, pagamenti ricevuti, bozze ed emittenti nelle regole di accesso."
           }
         }
       }
@@ -26395,6 +26395,59 @@
         }
       }
     },
+    "cashReports.noCountryPackage": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro tento měsíc není k dispozici balíček za zemi. Můžete stáhnout interní balíček k přezkoumání."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für diesen Monat gibt es kein Länderpaket. Du kannst das interne Prüfpaket herunterladen."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There is no country package for this month. You can download the internal review package."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There is no country package for this month. You can download the internal review package."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There is no country package for this month. You can download the internal review package."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay paquete de país para este mes. Puedes descargar el paquete de revisión interna."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il n’existe aucun dossier pays pour ce mois. Vous pouvez télécharger le dossier de contrôle interne."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non c’è un pacchetto paese per questo mese. Puoi scaricare il pacchetto di revisione interna."
+          }
+        }
+      }
+    },
     "cashReports.noLedger": {
       "extractionState": "manual",
       "localizations": {
@@ -28992,6 +29045,59 @@
         }
       }
     },
+    "compliance.actions.markNotSubmitted": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Označit jako nepodáno"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als nicht eingereicht markieren"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mark not submitted"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mark not submitted"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mark not submitted"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marcar como no presentado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marquer comme non soumis"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Segna come non inviato"
+          }
+        }
+      }
+    },
     "compliance.actions.markSubmitted": {
       "extractionState": "manual",
       "localizations": {
@@ -29518,59 +29624,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Genera calendario {{year}}"
-          }
-        }
-      }
-    },
-    "compliance.adjustedBy.agent": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Upraveno agentem"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vom Agenten angepasst"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Adjusted by agent"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Adjusted by agent"
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Adjusted by agent"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ajustado por agente"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ajusté par l’agent"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modificato dall’agente"
           }
         }
       }
@@ -34345,59 +34398,6 @@
         }
       }
     },
-    "compliance.monitorModes.agent_check": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kontrola agentem"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Agentenprüfung"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Agent check"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Agent check"
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Agent check"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Revisión por agente"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Contrôle agent"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verifica agente"
-          }
-        }
-      }
-    },
     "compliance.monitorModes.auto_api": {
       "extractionState": "manual",
       "localizations": {
@@ -35146,49 +35146,49 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Živá kontrola přes API není pro tuto zemi dostupná; použijte Ruční portál nebo Kontrolu agentem."
+            "value": "Nessie si registr této země nemůže sám ověřit. Vyhledejte firmu na portálu registru a zapište, co zjistíte."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Für dieses Land sind keine Live-API-Prüfungen verfügbar; wählen Sie Manuelles Portal oder Agentenprüfung."
+            "value": "Nessie kann das Register dieses Landes nicht selbst prüfen. Suchen Sie das Unternehmen im Portal des Registers und erfassen Sie das Ergebnis."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Live API checks are unavailable for this country; use Manual portal or Agent check."
+            "value": "Nessie cannot check this country’s register itself. Look the business up on the register’s portal and record what you find."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Live API checks are unavailable for this country; use Manual portal or Agent check."
+            "value": "Nessie cannot check this country’s register itself. Look the business up on the register’s portal and record what you find."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Live API checks are unavailable for this country; use Manual portal or Agent check."
+            "value": "Nessie cannot check this country’s register itself. Look the business up on the register’s portal and record what you find."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Las comprobaciones por API en directo no están disponibles para este país; usa Portal manual o Comprobación por agente."
+            "value": "Nessie no puede comprobar por sí mismo el registro de este país. Busca la empresa en el portal del registro y anota lo que encuentres."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La vérification par API en direct n’est pas disponible pour ce pays ; utilisez Portail manuel ou Vérification par agent."
+            "value": "Nessie ne peut pas vérifier lui-même le registre de ce pays. Recherchez l’entreprise sur le portail du registre et notez ce que vous trouvez."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "I controlli API in tempo reale non sono disponibili per questo paese; usa Portale manuale o Verifica agente."
+            "value": "Nessie non può controllare da solo il registro di questo paese. Cerca l’azienda sul portale del registro e annota quello che trovi."
           }
         }
       }
@@ -47065,6 +47065,59 @@
         }
       }
     },
+    "entities.business": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Firma"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unternehmen"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Business"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Business"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Business"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empresa"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entreprise"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Azienda"
+          }
+        }
+      }
+    },
     "entities.defaultBadge": {
       "extractionState": "manual",
       "localizations": {
@@ -51034,6 +51087,112 @@
         }
       }
     },
+    "financeNativeActions.creditRulesDiffer": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Původní faktura byla vystavena podle jiné sady pravidel, než jakou tento vystavovatel nyní používá. Správce Financí může znovu zvolit původní sadu pravidel v Nastavení financí › Vystavovatel a číslování › Daně a pravidla v části Pravidla dokladů a potom připravit tento dobropis."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Originalrechnung wurde nach einem anderen Regelwerk ausgestellt als dem, das dieser Aussteller jetzt verwendet. Ein Finanzadministrator kann das ursprüngliche Regelwerk unter Finanzeinstellungen › Aussteller und Nummerierung › Steuern und Regeln im Abschnitt Belegregeln wieder auswählen und dann diese Gutschrift vorbereiten."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The original invoice was issued under a different rule set from the one this issuer uses now. A Finance administrator can choose the original rule set again in Finance settings › Issuer and numbering › Tax and rules, under Document rules, then prepare this credit note."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The original invoice was issued under a different rule set from the one this issuer uses now. A Finance administrator can choose the original rule set again in Finance settings › Issuer and numbering › Tax and rules, under Document rules, then prepare this credit note."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The original invoice was issued under a different rule set from the one this issuer uses now. A Finance administrator can choose the original rule set again in Finance settings › Issuer and numbering › Tax and rules, under Document rules, then prepare this credit note."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La factura original se emitió con un conjunto de reglas distinto del que usa ahora este emisor. Un administrador de Finanzas puede volver a elegir el conjunto de reglas original en Ajustes de finanzas › Emisor y numeración › Impuestos y reglas, en Reglas de documentos, y después preparar esta nota de crédito."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La facture d’origine a été émise sous un jeu de règles différent de celui que cet émetteur utilise actuellement. Un administrateur Finances peut sélectionner à nouveau le jeu de règles d’origine dans Paramètres Finances › Émetteur et numérotation › Fiscalité et règles, sous Règles des documents, puis préparer cet avoir."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La fattura originale è stata emessa con un set di regole diverso da quello che questo emittente usa ora. Un amministratore di Finanze può scegliere di nuovo il set di regole originale in Impostazioni finanziarie › Emittente e numerazione › Imposte e regole, in Regole documento, poi prepara questa nota di credito."
+          }
+        }
+      }
+    },
+    "financeNativeActions.creditRulesEnded": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Původní faktura byla vystavena podle sady pravidel, která pokrývá dobropisy datované nejpozději do {{through}}. Nessie k ní nemůže připravit dobropis s pozdějším datem. Změna sady pravidel vystavovatele nepomůže. Zeptejte se účetního, jak tuto fakturu opravit."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Originalrechnung wurde nach einem Regelwerk ausgestellt, das Gutschriften mit Datum bis einschließlich {{through}} abdeckt. Nessie kann dafür keine Gutschrift mit einem späteren Datum vorbereiten. Das Ändern des Regelwerks des Ausstellers hilft nicht. Frag deine Buchhaltung, wie diese Rechnung korrigiert wird."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The original invoice was issued under a rule set that covers credit notes dated up to {{through}}. Nessie cannot prepare a credit note with a later date for it. Changing the issuer’s rule set does not help. Ask your accountant how to correct this invoice."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The original invoice was issued under a rule set that covers credit notes dated up to {{through}}. Nessie cannot prepare a credit note with a later date for it. Changing the issuer’s rule set does not help. Ask your accountant how to correct this invoice."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The original invoice was issued under a rule set that covers credit notes dated up to {{through}}. Nessie cannot prepare a credit note with a later date for it. Changing the issuer’s rule set does not help. Ask your accountant how to correct this invoice."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La factura original se emitió con un conjunto de reglas que cubre las notas de crédito con fecha hasta {{through}}. Nessie no puede preparar para ella una nota de crédito con una fecha posterior. Cambiar el conjunto de reglas del emisor no ayuda. Pregunta a tu contable cómo corregir esta factura."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La facture d’origine a été émise sous un jeu de règles qui couvre les avoirs datés jusqu’au {{through}}. Nessie ne peut pas préparer pour elle un avoir à une date ultérieure. Modifier le jeu de règles de l’émetteur ne résout rien. Demandez à votre comptable comment corriger cette facture."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La fattura originale è stata emessa con un set di regole che copre le note di credito datate fino al {{through}}. Nessie non può preparare per essa una nota di credito con una data successiva. Cambiare il set di regole dell’emittente non aiuta. Chiedi al tuo commercialista come correggere questa fattura."
+          }
+        }
+      }
+    },
     "financeNativeActions.creditTitle": {
       "extractionState": "manual",
       "localizations": {
@@ -51093,49 +51252,49 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zkontrolujte datum vystavení, dodání, daňového plnění a opravy. Přípustná jsou pouze podporovaná data v roce 2026 a zákonné lhůty."
+            "value": "Změňte datum vystavení nebo dodání. Sada pravidel tohoto vystavovatele pokrývá období od {{from}} do {{through}} a žádná jiná sada pravidel pro jeho zemi nepokrývá data, která jste zadali."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ausstellungs-, Leistungs-, Steuerentstehungs- und Korrekturdatum prüfen. Nur unterstützte Daten aus 2026 und gesetzliche Fristen sind zulässig."
+            "value": "Ändere das Ausstellungs- oder Leistungsdatum. Das Regelwerk dieses Ausstellers gilt von {{from}} bis {{through}}, und kein anderes Regelwerk für sein Land deckt die von dir eingegebenen Daten ab."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Review the issue, supply, tax-point and correction dates. Only the supported 2026 dates and legal windows are admitted."
+            "value": "Change the issue or supply date. This issuer’s rule set covers {{from}} to {{through}}, and no other rule set for its country covers the dates you entered."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Review the issue, supply, tax-point and correction dates. Only the supported 2026 dates and legal windows are admitted."
+            "value": "Change the issue or supply date. This issuer’s rule set covers {{from}} to {{through}}, and no other rule set for its country covers the dates you entered."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Review the issue, supply, tax-point and correction dates. Only the supported 2026 dates and legal windows are admitted."
+            "value": "Change the issue or supply date. This issuer’s rule set covers {{from}} to {{through}}, and no other rule set for its country covers the dates you entered."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Revisa las fechas de emisión, suministro, devengo y rectificación. Solo se admiten las fechas de 2026 y los plazos legales compatibles."
+            "value": "Cambia la fecha de emisión o de suministro. El conjunto de reglas de este emisor cubre de {{from}} a {{through}}, y ningún otro conjunto de reglas de su país cubre las fechas que has introducido."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vérifiez les dates d’émission, de prestation, d’exigibilité et de correction. Seules les dates de 2026 et les délais légaux pris en charge sont admis."
+            "value": "Modifiez la date d’émission ou de livraison. Le jeu de règles de cet émetteur couvre les dates de {{from}} à {{through}}, et aucun autre jeu de règles de son pays ne couvre les dates que vous avez saisies."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verifica le date di emissione, fornitura, esigibilità e rettifica. Sono ammesse solo le date del 2026 e le scadenze legali supportate."
+            "value": "Cambia la data di emissione o di fornitura. Il set di regole di questo emittente copre le date da {{from}} a {{through}}, e nessun altro set di regole per il suo paese copre le date che hai inserito."
           }
         }
       }
@@ -51295,6 +51454,59 @@
           "stringUnit": {
             "state": "translated",
             "value": "Scadenza concordata"
+          }
+        }
+      }
+    },
+    "financeNativeActions.eInvoicingRemedy": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tato země u tohoto dokladu k tomuto datu vyžaduje strukturovanou elektronickou fakturu. Nessie ji nemůže připravit jako PDF. Vystavte ji prostřednictvím oficiálního systému e-fakturace dané země."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Land verlangt für dieses Dokument an diesem Datum eine strukturierte elektronische Rechnung. Nessie kann sie nicht als PDF vorbereiten. Stellen Sie sie über das offizielle E-Rechnungssystem des Landes aus."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This country requires a structured electronic invoice for this document on this date. Nessie cannot prepare it as a PDF. Issue it through the country’s official e-invoicing system."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This country requires a structured electronic invoice for this document on this date. Nessie cannot prepare it as a PDF. Issue it through the country’s official e-invoicing system."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This country requires a structured electronic invoice for this document on this date. Nessie cannot prepare it as a PDF. Issue it through the country’s official e-invoicing system."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este país exige una factura electrónica estructurada para este documento en esta fecha. Nessie no puede prepararla como PDF. Emítela a través del sistema oficial de facturación electrónica del país."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce pays exige une facture électronique structurée pour ce document à cette date. Nessie ne peut pas la préparer en PDF. Émettez-la via le système officiel de facturation électronique du pays."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo paese richiede una fattura elettronica strutturata per questo documento in questa data. Nessie non può prepararla come PDF. Emettila tramite il sistema ufficiale di fatturazione elettronica del paese."
           }
         }
       }
@@ -54157,6 +54369,59 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nella configurazione dell’emittente verifica paese, regole fiscali datate, registrazioni e prove di responsabilità richieste."
+          }
+        }
+      }
+    },
+    "financeNativeActions.laterRulesRemedy": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sada pravidel tohoto vystavovatele pokrývá data od {{from}} do {{through}}. Novější sada pravidel pokrývá data, která jste zadali. Správce Financí ji může zvolit v Nastavení financí › Vystavovatel a číslování › Daně a pravidla v části Pravidla dokladů a uložit. Potom fakturu zkontrolujte znovu. Nejprve připravte dobropisy k fakturám vystaveným podle aktuální sady pravidel, protože ta musí zůstat vybraná."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Regelwerk dieses Ausstellers gilt für Daten von {{from}} bis {{through}}. Ein neueres Regelwerk deckt die von dir eingegebenen Daten ab. Ein Finanzadministrator kann es unter Finanzeinstellungen › Aussteller und Nummerierung › Steuern und Regeln im Abschnitt Belegregeln auswählen und speichern. Prüfe diese Rechnung danach erneut. Bereite zuerst alle Gutschriften für Rechnungen vor, die nach dem aktuell gültigen Regelwerk ausgestellt wurden, denn sie brauchen es, damit es ausgewählt bleibt."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This issuer’s rule set covers dates from {{from}} to {{through}}. A newer rule set covers the dates you entered. A Finance administrator can choose it in Finance settings › Issuer and numbering › Tax and rules, under Document rules, and save. Then check this invoice again. First prepare any credit notes for invoices issued under the current rule set, because they need it to stay selected."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This issuer’s rule set covers dates from {{from}} to {{through}}. A newer rule set covers the dates you entered. A Finance administrator can choose it in Finance settings › Issuer and numbering › Tax and rules, under Document rules, and save. Then check this invoice again. First prepare any credit notes for invoices issued under the current rule set, because they need it to stay selected."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This issuer’s rule set covers dates from {{from}} to {{through}}. A newer rule set covers the dates you entered. A Finance administrator can choose it in Finance settings › Issuer and numbering › Tax and rules, under Document rules, and save. Then check this invoice again. First prepare any credit notes for invoices issued under the current rule set, because they need it to stay selected."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El conjunto de reglas de este emisor cubre las fechas de {{from}} a {{through}}. Un conjunto de reglas más reciente cubre las fechas que has introducido. Un administrador de Finanzas puede elegirlo en Ajustes de finanzas › Emisor y numeración › Impuestos y reglas, en Reglas de documentos, y guardar. Después, vuelve a revisar esta factura. Antes, prepara las notas de crédito de las facturas emitidas con el conjunto de reglas actual, porque necesitan que siga seleccionado."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le jeu de règles de cet émetteur couvre les dates de {{from}} à {{through}}. Un jeu de règles plus récent couvre les dates que vous avez saisies. Un administrateur Finances peut le choisir dans Paramètres Finances › Émetteur et numérotation › Fiscalité et règles, sous Règles des documents, puis enregistrer. Vérifiez ensuite cette facture à nouveau. Préparez d’abord les avoirs des factures émises sous le jeu de règles actuel, car ils doivent le conserver sélectionné."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il set di regole di questo emittente copre le date da {{from}} a {{through}}. Un set di regole più recente copre le date che hai inserito. Un amministratore di Finanze può sceglierlo in Impostazioni finanziarie › Emittente e numerazione › Imposte e regole, in Regole documento, e salvare. Poi ricontrolla questa fattura. Prima prepara eventuali note di credito per le fatture emesse con il set di regole attuale, perché hanno bisogno che resti selezionato."
           }
         }
       }
@@ -63707,49 +63972,49 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Podporováno: fakturace pro 27 zemí EU a Spojené království pro rok 2026 (tuzemské, snížené/nulové/osvobozené, neplátci, B2B reverse charge v EU, vývoz a přepočet DPH v cizí měně)."
+            "value": "Podporováno: firemní faktury v 27 zemích EU a ve Spojeném království, datované podle sady pravidel vystavovatele. Mohou být tuzemské se základní, sníženou nebo nulovou sazbou nebo od neplátců, B2B přenesení daňové povinnosti v EU, nebo vývozy mimo oblast daně, přičemž DPH se tam, kde to zákon vyžaduje, přepočítá do místní měny."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Unterstützt: Rechnungsstellung 2026 für alle 27 EU-Staaten und das Vereinigte Königreich (Inland, ermäßigt/Null/befreit, Kleinunternehmer, EU-B2B-Reverse-Charge, Ausfuhr und Fremdwährungs-USt-Umrechnung)."
+            "value": "Unterstützt: Geschäftsrechnungen in den 27 EU-Staaten und dem Vereinigten Königreich mit Datum innerhalb des Regelwerks des Ausstellers. Möglich sind Inlandsrechnungen mit Normal-, ermäßigtem oder Nullsatz oder von Unternehmen ohne USt-Registrierung, innergemeinschaftliches B2B-Reverse-Charge und Ausfuhren außerhalb des Anwendungsbereichs; die USt wird dort in Landeswährung umgerechnet, wo das Gesetz es verlangt."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Supported: 2026 EU27 and UK business invoicing (domestic standard/reduced/zero/exempt/non-registered, intra-EU B2B reverse charge, outside-scope exports, and foreign-currency statutory VAT conversion)."
+            "value": "Supported: business invoices in the 27 EU countries and the UK, dated within the issuer’s rule set. They can be domestic standard, reduced or zero rate or non-registered, intra-EU B2B reverse charge, or outside-scope exports, with VAT converted to local currency where the law asks for it."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Supported: 2026 EU27 and UK business invoicing (domestic standard/reduced/zero/exempt/non-registered, intra-EU B2B reverse charge, outside-scope exports, and foreign-currency statutory VAT conversion)."
+            "value": "Supported: business invoices in the 27 EU countries and the UK, dated within the issuer’s rule set. They can be domestic standard, reduced or zero rate or non-registered, intra-EU B2B reverse charge, or outside-scope exports, with VAT converted to local currency where the law asks for it."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Supported: 2026 EU27 and UK business invoicing (domestic standard/reduced/zero/exempt/non-registered, intra-EU B2B reverse charge, outside-scope exports, and foreign-currency statutory VAT conversion)."
+            "value": "Supported: business invoices in the 27 EU countries and the UK, dated within the issuer’s rule set. They can be domestic standard, reduced or zero rate or non-registered, intra-EU B2B reverse charge, or outside-scope exports, with VAT converted to local currency where the law asks for it."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Compatible: facturación 2026 para los 27 países de la UE y el Reino Unido (nacional, tipo reducido/cero/exento, no registrado, inversión del sujeto pasivo B2B UE, exportaciones y conversión local de IVA)."
+            "value": "Compatible: facturas empresariales en los 27 países de la UE y el Reino Unido, con fecha dentro del conjunto de reglas del emisor. Pueden ser nacionales de tipo general, reducido o cero, o de empresas no registradas, inversión del sujeto pasivo B2B intracomunitaria, o exportaciones fuera del ámbito del IVA, con el IVA convertido a la moneda local cuando la ley lo exige."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pris en charge : facturation 2026 pour les 27 pays de l’UE et le Royaume-Uni (nationale, taux réduit/zéro/exonéré, franchise, autoliquidation B2B UE, exportations et conversion locale de TVA)."
+            "value": "Pris en charge : factures d’entreprise dans les 27 pays de l’UE et au Royaume-Uni, datées selon le jeu de règles de l’émetteur. Elles peuvent être au taux normal, réduit ou zéro national, en franchise, en autoliquidation B2B intra-UE, ou être des exportations hors champ, avec conversion de la TVA en devise locale lorsque la loi l’exige."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Supportato: fatturazione 2026 per tutti i 27 paesi UE e il Regno Unito (nazionale, ridotta/zero/esente, non registrata, reverse charge B2B UE, esportazioni e conversione locale IVA)."
+            "value": "Supportato: fatture commerciali nei 27 paesi UE e nel Regno Unito, datate secondo il set di regole dell’emittente. Possono essere nazionali con aliquota ordinaria, ridotta o zero oppure non registrate, reverse charge B2B intra-UE, o esportazioni fuori campo, con IVA convertita in valuta locale dove la legge lo richiede."
           }
         }
       }
@@ -74837,49 +75102,102 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vyberte zemi vystavení z 27 členských států EU a Spojeného království, měnu a sadu pravidel pro rok 2026."
+            "value": "Vyberte zemi, ze které firemní subjekt vystavuje, jeho měnu a sadu pravidel pro jeho doklady. Každá sada pravidel ukazuje, na která data se vztahuje."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wählen Sie das Ausstellungsland aus allen 27 EU-Mitgliedstaaten und dem Vereinigten Königreich, die Währung und das Regelwerk 2026."
+            "value": "Wählen Sie das Land, aus dem das Unternehmen ausstellt, seine Währung und das Regelwerk für seine Belege. Jedes Regelwerk zeigt, für welche Daten es gilt."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choose the business entity’s issuing country across all 27 EU Member States and the UK, its currency, and the 2026 ruleset."
+            "value": "Choose the country the business entity issues from, its currency, and the rule set for its documents. Each rule set shows the dates it covers."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choose the business entity’s issuing country across all 27 EU Member States and the UK, its currency, and the 2026 ruleset."
+            "value": "Choose the country the business entity issues from, its currency, and the rule set for its documents. Each rule set shows the dates it covers."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choose the business entity’s issuing country across all 27 EU Member States and the UK, its currency, and the 2026 ruleset."
+            "value": "Choose the country the business entity issues from, its currency, and the rule set for its documents. Each rule set shows the dates it covers."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Elija el país de emisión entre los 27 Estados miembros de la UE y el Reino Unido, su moneda y el conjunto de reglas de 2026."
+            "value": "Elige el país desde el que emite la entidad empresarial, su moneda y el conjunto de reglas de sus documentos. Cada conjunto de reglas muestra las fechas que cubre."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choisissez le pays d’émission parmi les 27 États membres de l’UE et le Royaume-Uni, sa devise et les règles 2026."
+            "value": "Choisissez le pays à partir duquel l’entité émet, sa devise et le jeu de règles de ses documents. Chaque jeu de règles indique les dates qu’il couvre."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scegli il paese di emissione tra tutti i 27 Stati membri dell’UE e il Regno Unito, la valuta e le regole 2026."
+            "value": "Scegli il paese da cui emette l’entità aziendale, la sua valuta e il set di regole per i suoi documenti. Ogni set di regole mostra le date che copre."
+          }
+        }
+      }
+    },
+    "financeNativeIssuer.countryRules": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{country}} ({{code}}): pravidla fakturace v EU a Spojeném království, {{from}} až {{through}}"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{country}} ({{code}}): EU- und UK-Rechnungsregeln, {{from}} bis {{through}}"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{country}} ({{code}}): EU and UK invoicing rules, {{from}} to {{through}}"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{country}} ({{code}}): EU and UK invoicing rules, {{from}} to {{through}}"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{country}} ({{code}}): EU and UK invoicing rules, {{from}} to {{through}}"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{country}} ({{code}}): normas de facturación de la UE y del Reino Unido, de {{from}} a {{through}}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{country}} ({{code}}) : règles de facturation UE et Royaume-Uni, de {{from}} à {{through}}"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{country}} ({{code}}): regole di fatturazione UE e Regno Unito, da {{from}} a {{through}}"
           }
         }
       }
@@ -78759,49 +79077,49 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Povinná e-fakturace 2026"
+            "value": "Povinná elektronická fakturace"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "E-Rechnungspflicht 2026"
+            "value": "E-Rechnungspflicht"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "2026 e-invoicing mandate"
+            "value": "E-invoicing mandate"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "2026 e-invoicing mandate"
+            "value": "E-invoicing mandate"
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "2026 e-invoicing mandate"
+            "value": "E-invoicing mandate"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Factura electrónica obligatoria 2026"
+            "value": "Obligación de factura electrónica"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Facturation électronique obligatoire 2026"
+            "value": "Obligation de facturation électronique"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Obbligo fattura elettronica 2026"
+            "value": "Obbligo di fatturazione elettronica"
           }
         }
       }
@@ -79236,49 +79554,49 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{country}} ({{code}}) — fakturační legislativa 2026"
+            "value": "{{country}} ({{code}}): fakturační legislativa"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{country}} ({{code}}) — Rechnungsrecht 2026"
+            "value": "{{country}} ({{code}}): Rechnungsrecht"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{country}} ({{code}}) — 2026 invoicing legislation"
+            "value": "{{country}} ({{code}}): invoicing legislation"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{country}} ({{code}}) — 2026 invoicing legislation"
+            "value": "{{country}} ({{code}}): invoicing legislation"
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{country}} ({{code}}) — 2026 invoicing legislation"
+            "value": "{{country}} ({{code}}): invoicing legislation"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{country}} ({{code}}) — legislación de facturación 2026"
+            "value": "{{country}} ({{code}}): legislación de facturación"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{country}} ({{code}}) — législation de facturation 2026"
+            "value": "{{country}} ({{code}}) : législation de facturation"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{country}} ({{code}}) — normativa fatturazione 2026"
+            "value": "{{country}} ({{code}}): normativa sulla fatturazione"
           }
         }
       }
@@ -80985,49 +81303,49 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "České tuzemské firemní doklady — 2026"
+            "value": "Pouze české tuzemské doklady: starší pravidla, {{from}} až {{through}}"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tschechische inländische Geschäftsbelege — 2026"
+            "value": "Nur tschechische Inlandsbelege: ältere Regeln, {{from}} bis {{through}}"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Czech domestic business documents — 2026"
+            "value": "Czech domestic documents only: older rules, {{from}} to {{through}}"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Czech domestic business documents — 2026"
+            "value": "Czech domestic documents only: older rules, {{from}} to {{through}}"
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Czech domestic business documents — 2026"
+            "value": "Czech domestic documents only: older rules, {{from}} to {{through}}"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Documentos empresariales nacionales checos — 2026"
+            "value": "Solo documentos nacionales checos: reglas anteriores, de {{from}} a {{through}}"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Documents professionnels nationaux tchèques — 2026"
+            "value": "Documents nationaux tchèques uniquement : anciennes règles, de {{from}} à {{through}}"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Documenti commerciali nazionali cechi — 2026"
+            "value": "Solo documenti nazionali cechi: regole precedenti, da {{from}} a {{through}}"
           }
         }
       }
@@ -81038,49 +81356,49 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Britské tuzemské firemní doklady — 2026"
+            "value": "Pouze britské tuzemské doklady: starší pravidla, {{from}} až {{through}}"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Britische inländische Geschäftsbelege — 2026"
+            "value": "Nur britische Inlandsbelege: ältere Regeln, {{from}} bis {{through}}"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "UK domestic business documents — 2026"
+            "value": "UK domestic documents only: older rules, {{from}} to {{through}}"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "UK domestic business documents — 2026"
+            "value": "UK domestic documents only: older rules, {{from}} to {{through}}"
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "UK domestic business documents — 2026"
+            "value": "UK domestic documents only: older rules, {{from}} to {{through}}"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Documentos empresariales nacionales británicos — 2026"
+            "value": "Solo documentos nacionales británicos: reglas anteriores, de {{from}} a {{through}}"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Documents professionnels nationaux britanniques — 2026"
+            "value": "Documents nationaux britanniques uniquement : anciennes règles, de {{from}} à {{through}}"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Documenti commerciali nazionali britannici — 2026"
+            "value": "Solo documenti nazionali del Regno Unito: regole precedenti, da {{from}} a {{through}}"
           }
         }
       }
@@ -83847,49 +84165,49 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pravidla pro rok 2026 pokrývají tuzemské faktury (základní, snížená, nulová sazba, osvobozené a neplátci), přenesení daňové povinnosti v EU (B2B reverse charge), vývoz mimo EU a přepočet DPH v cizí měně pro všech 27 zemí EU a Spojené království."
+            "value": "Sady pravidel pro EU a Spojené království pokrývají tuzemské faktury se základní, sníženou a nulovou sazbou, faktury od neplátců DPH, B2B přenesení daňové povinnosti v EU, vývozy mimo oblast daně a přepočet DPH do místní měny. Starší sady pravidel pro Spojené království a Českou republiku pokrývají pouze tuzemské faktury se základní sazbou nebo od neplátců DPH."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Regeln 2026 decken inländische Standard-, ermäßigte, Null-, steuerfreie und Kleinunternehmer-Rechnungen, innergemeinschaftliches B2B-Reverse-Charge, steuerfreie Ausfuhren sowie Fremdwährungs-USt-Umrechnung in allen 27 EU-Staaten und dem Vereinigten Königreich ab."
+            "value": "Die Regelwerke der EU und des Vereinigten Königreichs decken Inlandsrechnungen mit Normal-, ermäßigtem und Nullsatz, Rechnungen von Unternehmen ohne USt-Registrierung, innergemeinschaftliches B2B-Reverse-Charge, Ausfuhren außerhalb des Anwendungsbereichs und in Landeswährung umgerechnete USt ab. Die älteren Inlandsregelwerke des Vereinigten Königreichs und Tschechiens decken nur Inlandsrechnungen mit Normalsatz oder von Unternehmen ohne USt-Registrierung ab."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "The 2026 rules cover domestic standard, reduced, zero, exempt and non-registered invoices, intra-EU B2B reverse charge, outside-scope exports, and foreign-currency local VAT conversion across all 27 EU countries and the UK."
+            "value": "The EU and UK rule sets cover domestic standard, reduced and zero-rate invoices, invoices from businesses that are not VAT registered, intra-EU B2B reverse charge, outside-scope exports, and VAT converted to local currency. The older UK and Czech domestic rule sets cover only domestic invoices at the standard rate or from businesses that are not VAT registered."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The 2026 rules cover domestic standard, reduced, zero, exempt and non-registered invoices, intra-EU B2B reverse charge, outside-scope exports, and foreign-currency local VAT conversion across all 27 EU countries and the UK."
+            "value": "The EU and UK rule sets cover domestic standard, reduced and zero-rate invoices, invoices from businesses that are not VAT registered, intra-EU B2B reverse charge, outside-scope exports, and VAT converted to local currency. The older UK and Czech domestic rule sets cover only domestic invoices at the standard rate or from businesses that are not VAT registered."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "The 2026 rules cover domestic standard, reduced, zero, exempt and non-registered invoices, intra-EU B2B reverse charge, outside-scope exports, and foreign-currency local VAT conversion across all 27 EU countries and the UK."
+            "value": "The EU and UK rule sets cover domestic standard, reduced and zero-rate invoices, invoices from businesses that are not VAT registered, intra-EU B2B reverse charge, outside-scope exports, and VAT converted to local currency. The older UK and Czech domestic rule sets cover only domestic invoices at the standard rate or from businesses that are not VAT registered."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Las reglas de 2026 cubren facturas nacionales (tipo general, reducido, cero, exento y no registrado), inversión del sujeto pasivo B2B intracomunitaria, exportaciones fuera del ámbito del IVA y conversión local del IVA en divisa extranjera para los 27 países de la UE y el Reino Unido."
+            "value": "Los conjuntos de reglas de la UE y del Reino Unido cubren facturas nacionales de tipo general, reducido y cero, facturas de empresas no registradas, inversión del sujeto pasivo B2B intracomunitaria, exportaciones fuera del ámbito del IVA y conversión del IVA a la moneda local. Los conjuntos de reglas nacionales británico y checo anteriores cubren solo facturas nacionales de tipo general o de empresas no registradas."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les règles 2026 couvrent les factures nationales (taux normal, réduit, zéro, exonéré et franchise en base), l’autoliquidation B2B intracommunautaire, les exportations hors champ et la conversion de TVA en devise étrangère pour les 27 pays de l’UE et le Royaume-Uni."
+            "value": "Les jeux de règles de l’UE et du Royaume-Uni couvrent les factures nationales au taux normal, réduit et zéro, les factures d’entreprises non assujetties à la TVA, l’autoliquidation B2B intra-UE, les exportations hors champ et la conversion de la TVA en devise locale. Les anciens jeux de règles nationaux britanniques et tchèques ne couvrent que les factures nationales au taux normal ou émises par des entreprises non assujetties à la TVA."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le regole 2026 coprono fatture nazionali (aliquota ordinaria, ridotta, zero, esente e non registrata), inversione contabile B2B intra-UE, esportazioni fuori campo e conversione IVA in valuta estera per tutti i 27 paesi UE e il Regno Unito."
+            "value": "I set di regole UE e Regno Unito coprono fatture nazionali con aliquota ordinaria, ridotta e zero, fatture di aziende non registrate ai fini IVA, reverse charge B2B intra-UE, esportazioni fuori campo e IVA convertita in valuta locale. I set di regole nazionali più vecchi del Regno Unito e della Repubblica Ceca coprono solo fatture nazionali con aliquota ordinaria o di aziende non registrate ai fini IVA."
           }
         }
       }
@@ -90409,59 +90727,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "In scadenza fuori dal periodo mostrato"
-          }
-        }
-      }
-    },
-    "financeNativeSummary.demo": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Prohlížíte si ukázkové záznamy s fiktivními údaji."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sie sehen Beispieldatensätze mit fiktiven Angaben."
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "These are example records. They contain fictional data."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "These are example records. They contain fictional data."
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "These are example records. They contain fictional data."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Estos registros de ejemplo contienen datos ficticios."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ces exemples contiennent des données fictives."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Questi esempi contengono dati fittizi."
           }
         }
       }
@@ -115181,59 +115446,6 @@
         }
       }
     },
-    "live.demoLabel": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ukázka · smyšlená data"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Demo · fiktive Daten"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Demo · fictional data"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Demo · fictional data"
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Demo · fictional data"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Demo · datos ficticios"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Démonstration · données fictives"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Demo · dati fittizi"
-          }
-        }
-      }
-    },
     "live.empty": {
       "extractionState": "manual",
       "localizations": {
@@ -116714,59 +116926,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nome non disponibile"
-          }
-        }
-      }
-    },
-    "live.viewDemo": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Otevřít ukázku Financí"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Finanzdemo ansehen"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "View Finance demo"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "View Finance demo"
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "View Finance demo"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ver la demo de Finanzas"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Voir la démonstration Finance"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Visualizza la demo di Finanze"
           }
         }
       }
@@ -183021,59 +183180,6 @@
         }
       }
     },
-    "payrollSetup.calculated": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nessie vypočítá podporované případy"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nessie berechnet unterstützte Fälle"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nessie calculates supported cases"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nessie calculates supported cases"
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nessie calculates supported cases"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nessie calcula los casos admitidos"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nessie calcule les cas pris en charge"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nessie calcola i casi supportati"
-          }
-        }
-      }
-    },
     "payrollSetup.conflict": {
       "extractionState": "manual",
       "localizations": {
@@ -183282,112 +183388,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Paese"
-          }
-        }
-      }
-    },
-    "payrollSetup.countryRules": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pravidla podle zemí"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Länderregeln"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Country rules"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Country rules"
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Country rules"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reglas por país"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Règles par pays"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Regole per paese"
-          }
-        }
-      }
-    },
-    "payrollSetup.coverage": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pravidla platná od"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Regeln gültig ab"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rules in force from"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rules in force from"
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rules in force from"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reglas vigentes desde"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Règles en vigueur depuis le"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Regole in vigore dal"
           }
         }
       }
@@ -184081,59 +184081,6 @@
         }
       }
     },
-    "payrollSetup.level": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zpracování mezd"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lohnabrechnungsumfang"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Payroll support"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Payroll support"
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Payroll support"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cobertura de nóminas"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Prise en charge de la paie"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copertura paghe"
-          }
-        }
-      }
-    },
     "payrollSetup.limitDepartments": {
       "extractionState": "manual",
       "localizations": {
@@ -184448,59 +184395,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mese successivo"
-          }
-        }
-      }
-    },
-    "payrollSetup.noRules": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pro tuto zemi a datum nejsou ověřená pravidla výpočtu."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Für dieses Land und Datum gibt es keine geprüften Berechnungsregeln."
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No verified calculation rules for this country and date."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No verified calculation rules for this country and date."
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No verified calculation rules for this country and date."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No hay reglas de cálculo verificadas para este país y fecha."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aucune règle de calcul vérifiée pour ce pays et cette date."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nessuna regola di calcolo verificata per questo paese e questa data."
           }
         }
       }
@@ -185031,59 +184925,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Puoi inserire gli importi del tuo consulente paghe."
-          }
-        }
-      }
-    },
-    "payrollSetup.recorded": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Částky od poskytovatele mezd"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Beträge vom Abrechnungsdienstleister"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Amounts from your payroll provider"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Amounts from your payroll provider"
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Amounts from your payroll provider"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Importes del proveedor de nóminas"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Montants du prestataire de paie"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Importi del consulente paghe"
           }
         }
       }

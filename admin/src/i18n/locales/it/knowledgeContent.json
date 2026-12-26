@@ -63,7 +63,7 @@
     "shareTitle": "Condividi «{{title}}»",
     "anyoneDescription": "Chiunque abbia il link può aprire il documento senza accedere, comprese le persone esterne a {{organization}}.",
     "revocationDescription": "Disattiva questa opzione per far smettere di funzionare il link. Chi lo ha già non potrà più aprire il documento.",
-    "teamAndLink": "Tutte le persone del team e chiunque abbia il link possono vedere il documento.",
+    "teamAndLink": "Tutte le persone di questo team e chiunque abbia il link possono vedere il documento.",
     "youAndLink": "Solo tu e chiunque abbia il link.",
     "alsoPublic": "Anche chiunque abbia il link può vedere il documento.",
     "blockedHeadline": "Non puoi condividere questo documento tramite link",
@@ -292,6 +292,7 @@
       }
     }
   },
+  "processWithBatchJob": "Elabora con processo batch",
   "moreFileActions": "Altre azioni file",
   "download": "Scarica",
   "fileActions": "Azioni file",
@@ -575,6 +576,11 @@
     "started": "Download avviato.",
     "codeFailed": "Controlla il codice o richiedine uno nuovo. Il link potrebbe essere scaduto.",
     "privateFile": "Download privato"
+  },
+  "visibilityDescription": {
+    "organization": "Tutti in questo team",
+    "team": "Tu, le persone che aggiungi e gli agenti che lavorano nei canali di questo team",
+    "channel": "Solo tu e le persone o gli agenti che aggiungi"
   },
   "newDesign": {
     "website": {

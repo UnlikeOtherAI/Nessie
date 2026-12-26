@@ -4,8 +4,9 @@
   "identity": "Identità aziendale",
   "commercial": "Contatti e iscrizione al registro",
   "countryAndRules": "Paese, valuta e regole",
-  "countryHint": "Scegli il paese di emissione tra tutti i 27 Stati membri dell’UE e il Regno Unito, la valuta e le regole 2026.",
-  "supportedBounds": "Le regole 2026 coprono fatture nazionali (aliquota ordinaria, ridotta, zero, esente e non registrata), inversione contabile B2B intra-UE, esportazioni fuori campo e conversione IVA in valuta estera per tutti i 27 paesi UE e il Regno Unito.",
+  "countryRules": "{{country}} ({{code}}): regole di fatturazione UE e Regno Unito, da {{from}} a {{through}}",
+  "countryHint": "Scegli il paese da cui emette l’entità aziendale, la sua valuta e il set di regole per i suoi documenti. Ogni set di regole mostra le date che copre.",
+  "supportedBounds": "I set di regole UE e Regno Unito coprono fatture nazionali con aliquota ordinaria, ridotta e zero, fatture di aziende non registrate ai fini IVA, reverse charge B2B intra-UE, esportazioni fuori campo e IVA convertita in valuta locale. I set di regole nazionali più vecchi del Regno Unito e della Repubblica Ceca coprono solo fatture nazionali con aliquota ordinaria o di aziende non registrate ai fini IVA.",
   "vat": "Stato IVA con validità temporale",
   "datedHint": "Indica le date effettive di validità. Una scadenza sconosciuta è diversa dall’assenza di scadenza. Usa AAAA-MM-GG.",
   "ukTaxPoint": "Momento impositivo IVA britannico",
@@ -99,8 +100,8 @@
       "eu_branch": "Succursale registrata UE"
     },
     "rules": {
-      "GB": "Documenti commerciali nazionali britannici — 2026",
-      "CZ": "Documenti commerciali nazionali cechi — 2026",
+      "GB": "Solo documenti nazionali del Regno Unito: regole precedenti, da {{from}} a {{through}}",
+      "CZ": "Solo documenti nazionali cechi: regole precedenti, da {{from}} a {{through}}",
       "retained": "Mantieni le regole salvate (non supportate)"
     },
     "territory": {
@@ -208,10 +209,10 @@
     "prefillAction": "Precompila dall’entità aziendale"
   },
   "jurisdiction": {
-    "title": "{{country}} ({{code}}) — normativa fatturazione 2026",
+    "title": "{{country}} ({{code}}): normativa sulla fatturazione",
     "none": "Nessuna",
     "eInvoicingPdfAllowed": "PDF consentito (B2B nazionale)",
-    "eInvoicingMandate": "Obbligo fattura elettronica 2026",
+    "eInvoicingMandate": "Obbligo di fatturazione elettronica",
     "currency": "Valuta legale",
     "standardVat": "IVA ordinaria",
     "reducedVat": "Aliquote IVA ridotte",

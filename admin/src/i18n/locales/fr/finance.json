@@ -129,7 +129,8 @@
     "json": "JSON",
     "downloadcsv": "Télécharger le CSV enregistré le {{date}}",
     "downloadjson": "Télécharger le JSON enregistré le {{date}}",
-    "invalidPeriod": "Choisissez une date de début au plus tard à la date de fin."
+    "invalidPeriod": "Choisissez une date de début au plus tard à la date de fin.",
+    "noCountryPackage": "Il n’existe aucun dossier pays pour ce mois. Vous pouvez télécharger le dossier de contrôle interne."
   },
   "cashLabels": {
     "actor": "Modifié par",
@@ -1744,7 +1745,7 @@
   },
   "access": {
     "title": "Accès aux finances",
-    "about": "La rubrique Finances regroupe les comptes, les reçus et les rapports de cette équipe. Demandez le rôle nécessaire à un administrateur de l’équipe qui gère les accès financiers. Un administrateur de la plateforme gère les droits sur les factures, les brouillons et les émetteurs dans les règles d’accès.",
+    "about": "La rubrique Finances regroupe les comptes, les reçus et les rapports de cette équipe. Demandez le rôle nécessaire à un administrateur de l’équipe qui gère les accès financiers. Un administrateur de la plateforme gère, dans les règles d’accès, les droits sur les factures, les avoirs, les paiements reçus, les brouillons et les émetteurs.",
     "person": "Membre de l’équipe",
     "choose": "Choisir une personne",
     "role": "Rôle dans le livre de caisse",
@@ -1829,6 +1830,7 @@
     "addTitle": "Ajouter une entité",
     "empty": "Aucune entité n’a encore été ajoutée.",
     "defaultBadge": "Par défaut",
+    "business": "Entreprise",
     "vatLabel": "TVA {{number}}",
     "kinds": {
       "company": "Société",
@@ -1897,6 +1899,7 @@
       "addDeadline": "Ajouter un rappel / échéance",
       "saveDeadline": "Enregistrer l’échéance",
       "markSubmitted": "Marquer déposé",
+      "markNotSubmitted": "Marquer comme non soumis",
       "adjust": "Ajuster date et rappels",
       "saveAdjustment": "Enregistrer",
       "addMonitor": "Surveiller un registre",
@@ -1993,7 +1996,7 @@
       "noChanges": "Aucun changement enregistré.",
       "acknowledged": "Validé",
       "needsReview": "À vérifier",
-      "manualOnlyHint": "La vérification par API en direct n’est pas disponible pour ce pays ; utilisez Portail manuel ou Vérification par agent."
+      "manualOnlyHint": "Nessie ne peut pas vérifier lui-même le registre de ce pays. Recherchez l’entreprise sur le portail du registre et notez ce que vous trouvez."
     },
     "catalogue": {
       "countryFilter": "Pays",

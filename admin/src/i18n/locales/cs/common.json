@@ -223,7 +223,8 @@
   "visibility": {
     "protectedChannel": "Chráněný kanál",
     "protectedProject": "Chráněný projekt",
-    "protectedDescription": "Chráněno — lidé mimo něj vidí jen název a členy"
+    "protectedDescription": "Chráněno — lidé mimo něj vidí jen název a členy",
+    "protectedChannelDescription": "Chráněný. Lidé mimo něj vidí jen jeho název a mohou si vyžádat přístup."
   },
   "pdf": {
     "previewFailed": "Náhled PDF se nepodařilo zobrazit. Stáhněte soubor a otevřete ho v jiné aplikaci.",

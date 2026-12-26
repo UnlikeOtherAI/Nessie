@@ -457,7 +457,7 @@
     "status": "Status",
     "pairAgent": "Agent koppeln",
     "programsSignedInAsYou": "Als Sie angemeldete Programme",
-    "pairDescription": "Claude Code, Codex und andere Programme arbeiten in Nessie in Ihrem Namen. Ein Programm erhält genau Ihren Zugriff, niemals mehr, und kann kein Dokument selbst veröffentlichen — dafür ist Ihre Genehmigung nötig. Hier gewährte Zugriffe können Sie hier jederzeit entziehen.",
+    "pairDescription": "Claude Code, Codex und andere Programme arbeiten in Nessie in Ihrem Namen. Ein Programm erhält genau Ihren Zugriff, niemals mehr. Zum Veröffentlichen eines Dokuments ist Ihre Freigabe nötig, es sei denn, Sie erlauben dem Programm, auch Freigaben für Sie zu erteilen. Hier gewährte Zugriffe können Sie hier jederzeit entziehen.",
     "nothingPairedDescription": "Noch ist nichts gekoppelt. Kein Programm besitzt eine Anmeldeinformation für Ihr Konto.",
     "connectApps": {
       "title": "ChatGPT oder Claude verbinden",
@@ -635,6 +635,10 @@
       "disconnectBody": "Agenten verwenden {{engine}} auf diesem Computer nicht mehr. Die Verbindung bleibt getrennt, bis der Computer erneut gekoppelt wird.",
       "disconnectTitle": "{{engine}} trennen?",
       "sharedCapacity": "Wie viele Anfragen {{engine}} auf diesem Computer gleichzeitig beantwortet."
+    },
+    "runtime": {
+      "computer": "Läuft auf deinem Nessie Computer.",
+      "desktop": "Läuft auf deinem Nessie Desktop."
     }
   },
   "accountsPresentation": {
@@ -830,9 +834,9 @@
       "cloud-browser": {
         "name": "Cloud-Browser",
         "about": "Ein echter Cloud-Browser, mit dem Agenten Websites besuchen und Aktionen ausführen können.",
-        "company": "Ein Eigentümer verbindet ein Unternehmens- oder Teamkonto unter Unternehmensverbindungen.",
-        "project": "Ein Lauf verwendet dein Konto, das Teamkonto oder das Unternehmenskonto.",
-        "you": "Verbinde unten dein eigenes Konto. Es wird nur für deine gestarteten Läufe verwendet."
+        "company": "Nessie stellt den Browser bereit, daher gibt es kein Unternehmens- oder Teamkonto zu verbinden. Lege ihre Startseiten unter Unternehmensverbindungen fest.",
+        "project": "Läufe verwenden den von Nessie bereitgestellten Browser. Es gibt kein Projektkonto.",
+        "you": "Nessie stellt den Browser bereit, daher gibt es kein Konto zu verbinden. Lege deine Startseite oben fest."
       },
       "deep-water": {
         "name": "DeepWater-Recherche",
@@ -843,7 +847,7 @@
       },
       "google-workspace": {
         "name": "Google Workspace",
-        "about": "Deine Google-Mail, dein Kalender, Meet, Drive, Docs, Tabellen und Präsentationen für deine Agenten, mit einzeln erteilten Berechtigungen.",
+        "about": "Deine Google-Mail, dein Kalender, deine Kontakte, Meet, Drive, Docs, Tabellen und Präsentationen für deine Agenten, mit einzeln erteilten Berechtigungen.",
         "community": "Die Community-Gmail-App ist auch unter Alle Apps. Für ein hier verbundenes Google-Konto brauchst du sie nicht.",
         "company": "Ein gemeinsames Postfach wird unter Unternehmensverbindungen als freigegebenes Postfach verbunden.",
         "project": "Nicht verfügbar: Ein Google-Konto gehört einer Person und wird nur auf deren Anfrage genutzt.",

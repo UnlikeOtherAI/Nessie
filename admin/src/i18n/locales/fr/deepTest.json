@@ -41,7 +41,7 @@
   },
   "welcome": {
     "lead": "DeepTest examine votre code à la recherche de failles de sécurité et montre le code derrière chacune.",
-    "how": "Vous connectez un dépôt. Les modèles d’IA de DeepTest le lisent, et un second relecteur d’IA, indépendant, remet en question les constats graves. Chaque constat est ajouté à un projet sous forme de ticket : ce qui ne va pas, le code qui le montre et comment le corriger. DeepTest ne modifie jamais votre code.",
+    "how": "Vous connectez un dépôt. Les modèles d’IA de DeepTest le lisent, et un second relecteur d’IA, indépendant, remet en question les constats graves. Chaque constat indique ce qui ne va pas, montre le code concerné et explique comment le corriger ; vous pouvez le transformer en ticket. DeepTest ne modifie jamais votre code.",
     "example": {
       "group": "À quoi ressemble un examen",
       "title": "Ouvrir le rapport d’exemple",
@@ -159,7 +159,7 @@
     },
     "people": {
       "title": "Personnes dans les projets de sécurité",
-      "text": "Toutes les personnes ajoutées à un projet de sécurité, et si elles peuvent déjà l’ouvrir. Les personnes s’ajoutent et se retirent dans Paramètres › Personnes de chaque projet.",
+      "text": "Toutes les personnes ajoutées à un projet de sécurité, et si elles peuvent déjà l’ouvrir. Pour ajouter ou retirer des personnes, ouvrez le projet et choisissez Membres.",
       "person": "Personne",
       "identity": "Identité",
       "verifiedOn": "Vérifiée le {{date}}",
@@ -189,8 +189,8 @@
       "title": "Où se trouve le code ?",
       "text": "DeepTest ne fait que lire le dépôt. Il ne pousse jamais de modifications, n’ouvre jamais de demandes de fusion et ne modifie jamais les paramètres. Le code qu’il lit est envoyé aux fournisseurs d’IA nommés dans l’accord.",
       "host": "Où se trouve le dépôt",
-      "githubText": "Un dépôt auquel votre compte GitHub connecté peut accéder.",
-      "gitlabText": "Un dépôt auquel votre compte GitLab connecté peut accéder.",
+      "githubText": "Un dépôt sur GitHub, lu avec un jeton que vous créez là-bas.",
+      "gitlabText": "Un dépôt sur GitLab, lu avec un jeton que vous créez là-bas.",
       "gitText": "Tout dépôt accessible avec une adresse et un jeton en lecture seule : Forgejo, Bitbucket, votre propre serveur.",
       "branch": "Branche",
       "address": "Adresse du dépôt",
@@ -210,7 +210,7 @@
       "name": "Nom du projet",
       "people": "Personnes autorisées à l’ouvrir",
       "search": "Ajouter des personnes par nom",
-      "note": "Chaque personne ajoutée vérifie son identité avec Stripe avant que le projet ne s’ouvre pour elle. Vous pourrez ajouter ou retirer des personnes plus tard dans Paramètres › Personnes du projet.",
+      "note": "Chaque personne que vous ajoutez vérifie son identité avec Stripe avant que le projet ne s’ouvre pour elle. Pour ajouter ou retirer des personnes plus tard, ouvrez le projet et choisissez Membres.",
       "failed": "Le projet n’a pas été créé.",
       "starts": "La création du projet lance son premier examen.",
       "create": "Créer le projet",
@@ -219,13 +219,14 @@
     "ready": {
       "title": "{{name}} est prêt",
       "fallbackName": "Le projet",
-      "text": "Le premier examen a démarré. Les constats apparaissent dans le projet au fur et à mesure que DeepTest les confirme, chacun avec un ticket sur le tableau du projet.",
+      "text": "Le premier examen a démarré. Les constats apparaissent dans le projet au fur et à mesure que DeepTest les confirme.",
       "onlyYou": "Vous seul(e) pouvez l’ouvrir pour l’instant.",
       "people_one": "{{count}} personne pourra l’ouvrir une fois son identité vérifiée.",
       "people_many": "{{count}} personnes pourront l’ouvrir une fois leur identité vérifiée.",
       "people_other": "{{count}} personnes pourront l’ouvrir une fois leur identité vérifiée.",
       "close": "Fermer",
-      "open": "Ouvrir le projet"
+      "open": "Ouvrir le projet",
+      "notStarted": "Le projet a été créé, mais son premier examen n’a pas pu démarrer. Ouvrez le projet et choisissez Démarrer un examen."
     }
   },
   "ask": {
@@ -251,6 +252,8 @@
     "failed": "L’examen de {{branch}} au commit {{commit}} a échoué le {{date}}.",
     "start": "Lancer un examen",
     "again": "Relancer l’examen",
+    "stuckBlocked": "Cet examen s’est arrêté avant la fin et ne peut pas continuer seul. Choisissez Relancer l’examen pour en lancer un nouveau.",
+    "stuckPaused": "Cet examen a été mis en pause dans DeepTest. Choisissez Relancer l’examen pour en lancer un nouveau.",
     "tabs": {
       "label": "Examen de sécurité",
       "findings": "Constats",
@@ -268,7 +271,7 @@
     "confidence": "Niveau de certitude",
     "ticket": "Ticket",
     "open": "Ouvrir {{title}}",
-    "ticketPending": "Ticket en cours de rédaction",
+    "ticketPending": "Pas encore de ticket",
     "empty": {
       "noneYet": {
         "title": "Pas encore d’examen",
@@ -425,7 +428,7 @@
     },
     "progress": {
       "title": "Pendant qu’un examen tourne",
-      "body": "L’examen d’un grand dépôt peut prendre des heures. Les constats apparaissent au fur et à mesure qu’ils sont confirmés, et chacun reçoit son ticket. Vous n’avez pas besoin de garder la page ouverte."
+      "body": "L’examen d’un grand dépôt peut prendre des heures. Les constats apparaissent au fur et à mesure qu’ils sont confirmés. Pour qu’un constat soit corrigé, ouvrez-le et choisissez Ticket. Vous n’avez pas besoin de garder la page ouverte."
     }
   },
   "preview": {

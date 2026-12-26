@@ -17,7 +17,31 @@
     "handshake_failed": "Aplikace {{name}} se spustila, ale nepřipojila. Zkontrolujte ji v počítači.",
     "unsupported_platform": "Na tomto počítači nelze spustit {{name}}.",
     "not_probed": "Kontrola aplikace {{name}} ještě neproběhla.",
-    "unavailable": "Aplikace {{name}} není dostupná. Zkontrolujte ji v počítači."
+    "unavailable": "Aplikace {{name}} není dostupná. Zkontrolujte ji v počítači.",
+    "heading": "Místní aplikace",
+    "note": "Stav z doby, kdy se počítač naposledy ohlásil; mohl se od té doby změnit.",
+    "noReport": "Počítač zatím nenahlásil, zda jsou tyto aplikace dostupné.",
+    "codingSessions": "Programovací relace",
+    "observed": "zjištěno {{age}}",
+    "lastSeen": "naposledy viděno {{age}}",
+    "pairFirst": "Na tomto zařízení otevřete Kelpie a spárujte ho, než ho agent může použít.",
+    "devicesUnchecked": "Okolní zařízení Kelpie zatím nebyla zkontrolována.",
+    "noDevices": "Žádné okolní prohlížeče nebyly nalezeny. Otevřete Kelpie na zařízení, které chcete použít.",
+    "missingFromReport": "Tato aplikace je povolena, ale počítač ji nezahrnul do poslední aktualizace.",
+    "neverReported": "Tato aplikace je povolena, ale počítač zatím nenahlásil svůj stav.",
+    "badge": {
+      "available": "dostupná",
+      "not_installed": "nenainstalována",
+      "launch_failed": "spuštění selhalo",
+      "handshake_failed": "připojení selhalo",
+      "unsupported_platform": "nepodporovaná platforma",
+      "not_probed": "nezkontrolováno",
+      "unavailable": "nedostupná",
+      "paired": "spárováno",
+      "pair": "spárovat na zařízení",
+      "missingFromReport": "není v posledním hlášení",
+      "neverReported": "nikdy nenahlášeno"
+    }
   },
   "back": "Zpět na Počítače",
   "fallbackTitle": "Počítač",
@@ -306,10 +330,10 @@
       "lastReport": "Poslední zpráva",
       "never": "Zatím ne"
     },
-    "notSynced": "{{count}} položek se nesynchronizuje: záměrně vynechané prostory, například omezené, dokumenty, ve kterých zatím nic není, a odkazy.",
-    "notSynced_one": "Jedna položka se nesynchronizuje: záměrně vynechaný prostor, dokument, ve kterém zatím nic není, nebo odkaz.",
+    "notSynced": "{{count}} položek se nesynchronizuje: vlastní prostory agentů, které jsou záměrně vynechány, dokumenty, ve kterých zatím není co kopírovat, a odkazy.",
+    "notSynced_one": "Jedna položka se nesynchronizuje: vlastní prostor agenta, dokument, ve kterém zatím není co kopírovat, nebo odkaz.",
     "notSynced_few": "{{count}} položky se nesynchronizují: záměrně vynechané prostory, například omezené, dokumenty, ve kterých zatím nic není, a odkazy.",
-    "notSynced_other": "{{count}} položek se nesynchronizuje: záměrně vynechané prostory, například omezené, dokumenty, ve kterých zatím nic není, a odkazy.",
+    "notSynced_other": "{{count}} položek se nesynchronizuje: vlastní prostory agentů, které jsou záměrně vynechány, dokumenty, ve kterých zatím není co kopírovat, a odkazy.",
     "controls": {
       "pause": "Pozastavit",
       "resume": "Obnovit",
@@ -384,5 +408,34 @@
       "change": "Změnu se nepodařilo provést. Zkuste to znovu.",
       "stale": "Mezitím se to změnilo. Obrazovka teď ukazuje aktuální stav; vyberte znovu."
     }
+  },
+  "companion": {
+    "title": "Doplněk Nessie Desktop",
+    "workspaceOnlyTitle": "Tento počítač se může spárovat kvůli kontrole souborů a konceptům",
+    "intro": "Změny vyžadují potvrzení na tomto počítači. Soubory, které agent čte, se odesílají do Nessie a jeho poskytovateli modelu.",
+    "actionFailed": "Nessie Desktop nemohl tuto akci na počítači dokončit.",
+    "menuBar": {
+      "title": "Nessie Computer na tomto Macu",
+      "open": "Otevřít Nessie Computer",
+      "opening": "Otevírání…",
+      "choose": "Vyberte složky a programy v Nessie Computer.",
+      "supervising": "Nessie Computer spouští tento Mac. Jeho ikonou v liště nabídek ho pozastavíte nebo obnovíte."
+    },
+    "stateLabel": "Počítač:",
+    "folderLabel": "Složka:",
+    "finishConnecting": "Před spuštěním dokončete připojení tohoto počítače.",
+    "start": "Spustit počítač",
+    "starting": "Spouštění…",
+    "stop": "Zastavit počítač",
+    "stopping": "Zastavování…",
+    "waitingToStop": "Čeká se, až se počítač zastaví…",
+    "settings": {
+      "menuBarApp": "Složky a programy se nastavují jen v Nessie Computer na tomto počítači. Nessie spravuje, kdo smí tento počítač používat.",
+      "desktop": "Agenti mohou používat jen složku vybranou při připojení tohoto počítače v Nessie Desktop. Chcete-li použít jinou složku, zapomeňte spárování a připojte znovu. Nessie spravuje, kdo smí tento počítač používat."
+    },
+    "forget": "Zapomenout spárování na tomto počítači",
+    "forgetting": "Zapomínání…",
+    "forgetNote": "Odstraní klíč tohoto počítače a výběr složky a trvale smaže místní kopie konceptů. Počítač a jeho auditní historie zůstanou v Nessie, aby je vlastník mohl odvolat nebo ponechat.",
+    "notPaired": "Tento počítač není spárován s tímto zařízením Nessie Desktop."
   }
 }

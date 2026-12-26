@@ -63,7 +63,7 @@
     "shareTitle": "Partager « {{title}} »",
     "anyoneDescription": "Toute personne disposant du lien peut ouvrir ce document sans se connecter, y compris en dehors de {{organization}}.",
     "revocationDescription": "Désactivez cette option pour que le lien cesse de fonctionner. Les personnes qui l’ont déjà ne pourront plus ouvrir le document.",
-    "teamAndLink": "Toute l’équipe peut voir ce document, ainsi que toute personne disposant du lien.",
+    "teamAndLink": "Toute personne de cette équipe peut voir ce document, ainsi que toute personne disposant du lien.",
     "youAndLink": "Vous et toute personne disposant du lien.",
     "alsoPublic": "Toute personne disposant du lien peut aussi voir ce document.",
     "blockedHeadline": "Vous ne pouvez pas partager ce document par lien",
@@ -292,6 +292,7 @@
       }
     }
   },
+  "processWithBatchJob": "Traiter avec un traitement par lots",
   "moreFileActions": "Plus d’actions sur le fichier",
   "download": "Télécharger",
   "fileActions": "Actions du fichier",
@@ -347,7 +348,7 @@
   "uploadingPercent": "Envoi… {{percent}} %",
   "dropOrChooseFile": "Déposez un fichier ici ou appuyez pour en choisir un",
   "linkDocument": "Lier un document",
-  "organizationStorageUsed": "Stockage utilisé par l’organisation",
+  "organizationStorageUsed": "Stockage utilisé par l’équipe",
   "close": "Fermer",
   "attachmentsCount": "Pièces jointes ({{count}})",
   "archiveConfirmTitle": "Archiver « {{title}} » ?",
@@ -575,6 +576,11 @@
     "started": "Téléchargement lancé.",
     "codeFailed": "Vérifiez le code ou demandez-en un nouveau. Le lien a peut-être expiré.",
     "privateFile": "Téléchargement privé"
+  },
+  "visibilityDescription": {
+    "organization": "Tout le monde dans cette équipe",
+    "team": "Vous, les personnes que vous ajoutez, et les agents qui travaillent dans les canaux de cette équipe",
+    "channel": "Vous uniquement, ainsi que les personnes et agents que vous ajoutez"
   },
   "newDesign": {
     "website": {

@@ -398,7 +398,7 @@
     "items": {
       "google-workspace": {
         "name": "Google Workspace",
-        "description": "Gmail, Google Calendar y Meet, para ti o para toda la empresa."
+        "description": "Gmail, Calendar, Meet, Contacts, Drive, Docs, Sheets y Slides, desde tu propia cuenta de Google."
       },
       "microsoft-365": {
         "name": "Microsoft 365",

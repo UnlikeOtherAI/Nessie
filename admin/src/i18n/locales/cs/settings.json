@@ -200,7 +200,7 @@
     "unmuteLabel": "Zrušit ztlumení: {{name}}",
     "unmutedSuccess": "Konverzace {{name}} již není ztlumena.",
     "unmuteFailed": "U konverzace {{name}} se nepodařilo zrušit ztlumení.",
-    "budgetPushDescription": "Rozpočet dosáhne výstražné úrovně nebo v tomto období zastaví práci.",
+    "budgetPushDescription": "Rozpočet v tomto období dosáhne výstražné úrovně. Práce pokračuje.",
     "mutedLoadFailed": "Ztlumené konverzace se nepodařilo načíst.",
     "mutedLoading": "Načítání ztlumených konverzací…",
     "schedule": "Rozvrh",
@@ -416,7 +416,7 @@
     "dateRequired": "Vyplňte toto datum.",
     "partialScheduleFailure": "Přidáno {{created}} z {{total}} dnů. Zbytek se nepodařilo uložit: {{error}}",
     "removePlan": "Odebrat plán",
-    "description": "Co právě děláte, zobrazené vedle vašeho jména. Každý stav může mít plán, který jej automaticky zapne, a pravidla kontaktů určující, kdo se vám dovolá.",
+    "description": "Co právě děláte, zobrazené vedle vašeho jména. Každý stav může mít plán, který jej automaticky zapne.",
     "clearActive": "Zrušit aktivní stav",
     "clearFailed": "Aktivní stav se nepodařilo zrušit. Stále se zobrazuje.",
     "newStatus": "Nový stav",
@@ -431,7 +431,7 @@
     "active": "Aktivní",
     "responseAgentActive": "Agent odpovídá během tohoto stavu",
     "createFailed": "Stav se nepodařilo vytvořit.",
-    "createDescription": "Stav popisuje, co právě děláte. Jeho plány a pravidla kontaktů nastavíte na samostatné stránce.",
+    "createDescription": "Stav popisuje, co právě děláte. Jeho plány nastavíte na samostatné stránce.",
     "icon": "Ikona",
     "newStatusIcon": "Ikona nového stavu",
     "label": "Název",
@@ -696,7 +696,7 @@
     "title": "Zabezpečení",
     "password": "Heslo",
     "activeSessions": "Aktivní relace",
-    "sessionsDescription": "Zařízení aktuálně přihlášená k vašemu účtu. Zrušením relace toto zařízení odhlásíte.",
+    "sessionsDescription": "Zařízení aktuálně přihlášená k vašemu účtu. Odhlaste ta, která nepoznáváte.",
     "currentPassword": "Současné heslo",
     "newPassword": "Nové heslo",
     "confirmNewPassword": "Potvrdit nové heslo",
@@ -982,7 +982,7 @@
       },
       "documents_write": {
         "label": "Vytvářet koncepty dokumentů",
-        "detail": "Vytvářet a upravovat koncepty. Publikování stále vyžaduje vaše schválení — agent o něj může požádat, ale sám publikovat nemůže."
+        "detail": "Vytvářet a upravovat dokumenty jako koncepty. Publikování dokumentu vyžaduje schválení: vaše, nebo tohoto programu, pokud mu také necháte rozhodovat o schváleních za vás."
       },
       "clients_read": {
         "label": "Číst Klienty",
@@ -1125,7 +1125,9 @@
       "mailbox": "Claude, ChatGPT nebo Codex mohou prohledávat schránky, které vyberete při jejich připojení k Nessie. Přidáním schránky sem žádná aplikace přístup nezíská.",
       "channel": "AI aplikace připojená k Nessie čte konverzace tohoto kanálu s oprávněním Číst Klienty, a jen to, co Klienti přijali. Samotnou schránku číst nemůže.",
       "inbox": "Claude, ChatGPT nebo Codex mohou prohledávat vybrané schránky Gmail, Microsoft 365 a IMAP a číst či odpovídat v Kanálech › Doručené podle oprávnění zvolených při připojení k Nessie. Přidáním účtu sem aplikace přístup nezíská."
-    }
+    },
+    "revokeTitle": "Zrušit přístup pro {{name}}?",
+    "revokeBody": "Okamžitě ztratí přístup. Chcete-li jej znovu použít, znovu jej připojte."
   },
   "settingsGate": {
     "lockedAt": "Toto nastavení bylo určeno na úrovni {{scope}} a zde jej nelze změnit.",
@@ -1295,7 +1297,7 @@
       "organizationRole": "Role v organizaci",
       "noOtherRoles": "Nemůžete přidělit žádné další role.",
       "rolePermissionDenied": "Nemáte oprávnění změnit jejich roli.",
-      "ownsOrganization": "Jsou vlastníkem této organizace. Vlastnictví lze předat pouze v UnlikeOtherAI.",
+      "ownsOrganization": "Jsou vlastníkem této organizace. Předat vlastnictví může jen vlastník v záznamu nového vlastníka pomocí možnosti Předat vlastnictví.",
       "teamAccess": "Přístup k týmům",
       "managedTeamsOnly": "Zobrazují se pouze týmy, které spravujete.",
       "noManagedTeams": "Nespravujete žádné týmy.",
@@ -1367,7 +1369,7 @@
       "cancelled": "Zrušeno",
       "revoked": "Odebráno"
     },
-    "teamNotLinked": "Tým {{team}} není připojený k UnlikeOtherAI. Znovu ho připojte, abyste zobrazili jeho členy.",
+    "teamNotLinked": "Tým {{team}} není připojený k UnlikeOtherAI, a proto nelze zobrazit jeho členy. Administrátor musí tým tam znovu vytvořit.",
     "everyone": "Všichni v organizaci",
     "everyoneCompact": "Všichni",
     "showInactive": "Zobrazit neaktivní",
@@ -1428,7 +1430,7 @@
       "pending": "Čeká se na DNS",
       "revoked": "Uvolněno",
       "suspended": "Pozastaveno",
-      "verified": "Ověřeno — zatím vypnuto"
+      "verified": "Ověřeno, zatím vypnuto"
     },
     "addingPeople": "Přidávání lidí",
     "notAddingPeople": "Lidé se nepřidávají",

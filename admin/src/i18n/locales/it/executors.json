@@ -23,7 +23,7 @@
   },
   "standing": {
     "status": {
-      "preparing": "In attesa di conferma",
+      "preparing": "Mai confermato",
       "live": "Attivo",
       "suspended": "Sospeso",
       "ended": "Terminato"
@@ -35,8 +35,8 @@
       "fallback": "È cambiato un elemento necessario"
     },
     "state": {
-      "suspendedLine": "{{reason}}: {{author}} deve confermare di nuovo.",
-      "preparingLine": "Non verrà eseguito nulla finché {{author}} non conferma.",
+      "suspendedLine": "{{reason}}, quindi qui non viene eseguito nulla sotto il suo nome.",
+      "preparingLine": "{{author}} non l’ha mai confermato, quindi qui non viene eseguito nulla sotto il suo nome.",
       "header": "Stato"
     },
     "ticketsHeader": "Ticket",
@@ -54,7 +54,7 @@
     "agentMissing": "Agente senza nome",
     "setUpBy": "configurato da {{author}}",
     "title": "Accesso permanente",
-    "description": "Trigger di ticket che eseguono attività su questo computer con i diritti del proprietario, dopo una sola conferma.",
+    "description": "Registrazioni precedenti dei trigger di ticket a cui è stato assegnato questo computer. Per far lavorare qui i ticket a un agente, attivalo in Agenti.",
     "loadError": "Impossibile caricare gli accessi permanenti.",
     "loading": "Caricamento degli accessi permanenti…",
     "empty": "Nessun trigger esegue attività su questo computer.",
@@ -65,8 +65,8 @@
       "action": "Termina",
       "aria": "Termina l’accesso permanente per {{trigger}}",
       "failed": "Impossibile terminare l’accesso permanente. Riprova.",
-      "bodyNamed": "Terminare questo accesso annulla i ticket in corso o in attesa e chiude le relative sessioni di coding su questi computer. {{author}} dovrà configurare di nuovo l’accesso per “{{trigger}}” prima che i ticket possano essere eseguiti su un computer.",
-      "bodyDeleted": "Terminare questo accesso annulla i ticket in corso o in attesa e chiude le relative sessioni di coding su questi computer. {{author}} dovrà configurare di nuovo l’accesso prima che i ticket possano essere eseguiti su un computer."
+      "bodyNamed": "Terminare questo accesso annulla i ticket ancora in corso o in attesa sotto “{{trigger}}” e chiude le relative sessioni di coding su questi computer. Non può essere configurato di nuovo: ora gli agenti lavorano i ticket sui computer per cui sono attivati.",
+      "bodyDeleted": "Terminare questo accesso annulla i ticket ancora in corso o in attesa sotto di esso e chiude le relative sessioni di coding su questi computer. Non può essere configurato di nuovo: ora gli agenti lavorano i ticket sui computer per cui sono attivati."
     },
     "tickets_one": "{{count}} ticket in lavorazione qui",
     "tickets_other": "{{count}} ticket in lavorazione qui",
@@ -465,6 +465,28 @@
     "localApps": {
       "label": "App locali su questo computer",
       "description": "I programmi che il proprietario di questo computer ha abilitato nella sua configurazione locale, ad esempio un browser locale o un agente di programmazione. L’agente vede gli strumenti di ciascun programma."
-    }
+    },
+    "title": "Esegui su un computer",
+    "intro": "Scegli un agente da questa conversazione e cosa può fare su un computer. Vedi solo che tipo di computer è; il nome e chi altro può usarlo restano privati.",
+    "agent": "Agente",
+    "agentLabel": "Agente di esecuzione sul computer",
+    "capability": "Cosa può fare",
+    "capabilityLabel": "Capacità del computer",
+    "computer": "Computer",
+    "noneReady": "Nessun computer pronto: {{reason}}.",
+    "checkFailed": "Impossibile verificare quali computer sono pronti. Riprova.",
+    "readyFor": "Pronto per 5 minuti",
+    "scope": {
+      "private": "Computer privato",
+      "project": "Computer del progetto",
+      "organization": "Computer dell’organizzazione"
+    },
+    "instruction": "Istruzione",
+    "instructionLabel": "Istruzione per l’esecuzione sul computer",
+    "instructionPlaceholder": "Dì all’agente cosa fare sul computer.",
+    "startFailed": "Impossibile avviare l’esecuzione. Riprova.",
+    "cancel": "Annulla",
+    "start": "Avvia esecuzione sul computer",
+    "starting": "Avvio…"
   }
 }

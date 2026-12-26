@@ -821,31 +821,31 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toto mohou zobrazit všichni v organizaci."
+            "value" : "Toto mohou zobrazit všichni v tomto týmu."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alle in der Organisation können dies sehen."
+            "value" : "Alle in diesem Team können dies sehen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todas las personas de la organización pueden verlo."
+            "value" : "Todas las personas de este equipo pueden verlo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tout le monde dans l’organisation peut voir ceci."
+            "value" : "Tout le monde dans cette équipe peut voir ceci."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tutti nell’organizzazione possono vedere questo contenuto."
+            "value" : "Tutti in questo team possono vedere questo contenuto."
           }
         }
       }
@@ -1669,31 +1669,31 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toto mohou zobrazit všichni v týmu."
+            "value" : "Toto mohou zobrazit agenti, kteří pracují v kanálech tohoto týmu."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alle im Team können dies sehen."
+            "value" : "Agenten, die in den Kanälen dieses Teams arbeiten, können dies sehen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todas las personas del equipo pueden verlo."
+            "value" : "Los agentes que trabajan en los canales de este equipo pueden verlo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tout le monde dans l’équipe peut voir ceci."
+            "value" : "Les agents qui travaillent dans les canaux de cette équipe peuvent voir ceci."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tutti nel team possono vedere questo contenuto."
+            "value" : "Gli agenti che lavorano nei canali di questo team possono vedere questo contenuto."
           }
         }
       }
@@ -2883,6 +2883,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Process with Batch Job"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zpracovat dávkovou úlohou"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit Stapelauftrag verarbeiten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Procesar con trabajo por lotes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Traiter avec un traitement par lots"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elabora con processo batch"
           }
         }
       }
@@ -15896,31 +15926,31 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "{{subject}} uvidí všichni v organizaci."
+            "value" : "{{subject}} uvidí všichni v tomto týmu."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alle in der Organisation sehen {{subject}}."
+            "value" : "Alle in diesem Team sehen {{subject}}."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todas las personas de la organización verán {{subject}}."
+            "value" : "Todas las personas de este equipo verán {{subject}}."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tout le monde dans l’organisation verra {{subject}}."
+            "value" : "Tout le monde dans cette équipe verra {{subject}}."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tutti nell’organizzazione vedranno {{subject}}."
+            "value" : "Tutti in questo team vedranno {{subject}}."
           }
         }
       }
@@ -22945,31 +22975,31 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Všichni ve vybraném kanálu"
+            "value" : "Jen vy a lidé nebo agenti, které přidáte"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alle in einem ausgewählten Kanal"
+            "value" : "Nur du und Personen oder Agenten, die du hinzufügst"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todas las personas del canal que elijas"
+            "value" : "Solo tú y las personas o agentes que añadas"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tout le monde dans le canal choisi"
+            "value" : "Vous seul, ainsi que les personnes ou agents que vous ajoutez"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tutti nel canale scelto"
+            "value" : "Solo tu e le persone o gli agenti che aggiungi"
           }
         }
       }
@@ -22998,31 +23028,31 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Všichni v organizaci"
+            "value" : "Všichni v tomto týmu"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alle in der Organisation"
+            "value" : "Alle in diesem Team"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todas las personas de la organización"
+            "value" : "Todas las personas de este equipo"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tout le monde dans l’organisation"
+            "value" : "Tout le monde dans cette équipe"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tutti nell’organizzazione"
+            "value" : "Tutti in questo team"
           }
         }
       }
@@ -23157,31 +23187,31 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Všichni ve vašem týmu"
+            "value" : "Vy, lidé, které přidáte, a agenti, kteří pracují v kanálech tohoto týmu"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alle in deinem Team"
+            "value" : "Du, Personen, die du hinzufügst, und Agenten, die in den Kanälen dieses Teams arbeiten"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todas las personas de tu equipo"
+            "value" : "Tú, las personas que añadas y los agentes que trabajan en los canales de este equipo"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toute votre équipe"
+            "value" : "Vous, les personnes que vous ajoutez, et les agents qui travaillent dans les canaux de cette équipe"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tutti nel tuo team"
+            "value" : "Tu, le persone che aggiungi e gli agenti che lavorano nei canali di questo team"
           }
         }
       }

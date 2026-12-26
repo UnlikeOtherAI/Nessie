@@ -23,7 +23,7 @@
   },
   "standing": {
     "status": {
-      "preparing": "Wartet auf Bestätigung",
+      "preparing": "Nie bestätigt",
       "live": "Aktiv",
       "suspended": "Ausgesetzt",
       "ended": "Beendet"
@@ -35,8 +35,8 @@
       "fallback": "Eine benötigte Grundlage hat sich geändert"
     },
     "state": {
-      "suspendedLine": "{{reason}}. Die Freigabe wartet auf eine erneute Bestätigung durch {{author}}.",
-      "preparingLine": "Bis {{author}} bestätigt, wird hier nichts ausgeführt.",
+      "suspendedLine": "{{reason}}, daher läuft hier nichts unter ihr.",
+      "preparingLine": "{{author}} hat sie nie bestätigt, daher läuft hier nichts unter ihr.",
       "header": "Status"
     },
     "ticketsHeader": "Tickets",
@@ -54,7 +54,7 @@
     "agentMissing": "Unbenannter Agent",
     "setUpBy": "eingerichtet von {{author}}",
     "title": "Dauerhafter Zugriff",
-    "description": "Ticketauslöser, deren Arbeit nach einmaliger Bestätigung auf diesem Computer unter dessen Besitzerkonto läuft.",
+    "description": "Frühere Einträge zu Ticketauslösern, denen dieser Computer übergeben wurde. Damit ein Agent hier Tickets bearbeitet, schalte ihn unter „Agenten“ ein.",
     "loadError": "Dauerhafter Zugriff konnte nicht geladen werden.",
     "loading": "Dauerhafter Zugriff wird geladen…",
     "empty": "Auf diesem Computer läuft keine Arbeit eines Auslösers.",
@@ -65,8 +65,8 @@
       "action": "Beenden",
       "aria": "Dauerhaften Zugriff für {{trigger}} beenden",
       "failed": "Dauerhafter Zugriff konnte nicht beendet werden. Versuche es erneut.",
-      "bodyNamed": "Wenn du diesen Zugriff beendest, werden laufende und wartende Tickets abgebrochen und ihre Coding-Sitzungen auf diesen Rechnern geschlossen. {{author}} muss den Zugriff für „{{trigger}}“ erneut einrichten, bevor Tickets auf einem Rechner ausgeführt werden können.",
-      "bodyDeleted": "Wenn du diesen Zugriff beendest, werden laufende und wartende Tickets abgebrochen und ihre Coding-Sitzungen auf diesen Rechnern geschlossen. {{author}} muss den Zugriff erneut einrichten, bevor Tickets auf einem Rechner ausgeführt werden können."
+      "bodyNamed": "Wenn du diesen Zugriff beendest, werden laufende und wartende Tickets unter „{{trigger}}“ abgebrochen und ihre Coding-Sitzungen auf diesen Computern geschlossen. Er lässt sich nicht erneut einrichten: Agenten bearbeiten Tickets jetzt auf den Computern, für die sie eingeschaltet sind.",
+      "bodyDeleted": "Wenn du diesen Zugriff beendest, werden laufende und wartende Tickets darunter abgebrochen und ihre Coding-Sitzungen auf diesen Computern geschlossen. Er lässt sich nicht erneut einrichten: Agenten bearbeiten Tickets jetzt auf den Computern, für die sie eingeschaltet sind."
     },
     "tickets_one": "{{count}} Ticket wird hier bearbeitet",
     "tickets_other": "{{count}} Tickets werden hier bearbeitet",
@@ -464,6 +464,28 @@
     "localApps": {
       "label": "Lokale Apps auf diesem Computer",
       "description": "Programme, die der Besitzer dieses Computers in dessen lokaler Konfiguration aktiviert hat – zum Beispiel ein lokaler Browser oder ein Coding-Agent. Der Agent sieht die eigenen Werkzeuge jedes Programms."
-    }
+    },
+    "title": "Auf einem Computer ausführen",
+    "intro": "Wähle einen Agenten aus diesem Chat und aus, was er auf einem Computer tun darf. Du siehst nur, welche Art Computer es ist; sein Name und wer ihn sonst nutzen kann, bleiben privat.",
+    "agent": "Agent",
+    "agentLabel": "Agent für Computerausführung",
+    "capability": "Was er tun darf",
+    "capabilityLabel": "Computerberechtigung",
+    "computer": "Computer",
+    "noneReady": "Kein Computer bereit: {{reason}}.",
+    "checkFailed": "Es konnte nicht geprüft werden, welche Computer bereit sind. Versuche es erneut.",
+    "readyFor": "5 Minuten bereit",
+    "scope": {
+      "private": "Privater Computer",
+      "project": "Projekt-Computer",
+      "organization": "Organisations-Computer"
+    },
+    "instruction": "Anweisung",
+    "instructionLabel": "Anweisung für den Computerlauf",
+    "instructionPlaceholder": "Sag dem Agenten, was er auf dem Computer tun soll.",
+    "startFailed": "Der Lauf konnte nicht gestartet werden. Versuche es erneut.",
+    "cancel": "Abbrechen",
+    "start": "Computerlauf starten",
+    "starting": "Wird gestartet…"
   }
 }

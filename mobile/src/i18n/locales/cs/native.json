@@ -24,7 +24,10 @@
     "createAgent": "Vytvořit agenta",
     "ticket": "Úkol",
     "ticketDescription": "Přidat úkol na tabuli projektu",
-    "createTicket": "Vytvořit úkol"
+    "createTicket": "Vytvořit úkol",
+    "website": "Web",
+    "websiteDescription": "Řekněte, k čemu je, a sledujte, jak vzniká",
+    "createWebsite": "Vytvořit web"
   },
   "updates": {
     "title": "Aktualizovat {app}?",

@@ -41,7 +41,7 @@
   },
   "welcome": {
     "lead": "DeepTest kontroluje váš kód na bezpečnostní slabiny a ukazuje kód, ke kterému každá slabina patří.",
-    "how": "Připojíte repozitář. Modely umělé inteligence DeepTestu ho přečtou a druhý, nezávislý recenzent AI ověří závažné nálezy. Každý nález se zapíše do projektu jako úkol: co je špatně, kód, který to ukazuje, a jak to opravit. DeepTest váš kód nikdy nemění.",
+    "how": "Připojíte repozitář. Modely umělé inteligence DeepTestu ho přečtou a druhý, nezávislý recenzent AI ověří závažné nálezy. Každý nález říká, co je špatně, ukazuje kód, na kterém to stojí, a vysvětlí, jak to opravit. Z nálezu můžete udělat úkol. DeepTest váš kód nikdy nemění.",
     "example": {
       "group": "Jak vypadá kontrola",
       "title": "Otevřít ukázkovou zprávu",
@@ -160,7 +160,7 @@
     },
     "people": {
       "title": "Lidé v bezpečnostních projektech",
-      "text": "Všichni, kdo jsou přidáni do bezpečnostního projektu, a to, zda ho už mohou otevřít. Lidi přidáváte a odebíráte v každém projektu v části Nastavení › Lidé.",
+      "text": "Všichni přidaní do bezpečnostního projektu a to, zda ho už mohou otevřít. Chcete-li lidi přidat nebo odebrat, otevřete projekt a zvolte Členové.",
       "person": "Osoba",
       "identity": "Totožnost",
       "verifiedOn": "Ověřeno {{date}}",
@@ -190,8 +190,8 @@
       "title": "Kde je kód?",
       "text": "DeepTest repozitář jen čte. Nikdy nic nenahrává, neotevírá pull requesty ani nemění nastavení. Kód, který čte, odesílá poskytovatelům AI uvedeným ve smlouvě.",
       "host": "Kde je repozitář",
-      "githubText": "Repozitář, který může váš připojený účet GitHub číst.",
-      "gitlabText": "Repozitář, který může váš připojený účet GitLab číst.",
+      "githubText": "Repozitář na GitHubu, čtený tokenem, který tam vytvoříte.",
+      "gitlabText": "Repozitář na GitLabu, čtený tokenem, který tam vytvoříte.",
       "gitText": "Jakýkoli repozitář, který dosáhnete pomocí adresy a tokenu pouze pro čtení: Forgejo, Bitbucket, váš vlastní server.",
       "branch": "Větev",
       "address": "Adresa repozitáře",
@@ -211,7 +211,7 @@
       "name": "Název projektu",
       "people": "Lidé, kteří ho mohou otevřít",
       "search": "Přidat lidi podle jména",
-      "note": "Každý přidaný člověk se před otevřením projektu ověří přes Stripe. Lidi můžete přidávat a odebírat později v Nastavení › Lidé v nastavení projektu.",
+      "note": "Každý přidaný člověk si před otevřením projektu ověří totožnost přes Stripe. Lidi můžete přidat nebo odebrat později v projektu v části Členové.",
       "failed": "Projekt nebyl vytvořen.",
       "starts": "Vytvořením projektu se spustí první kontrola.",
       "create": "Vytvořit projekt",
@@ -220,14 +220,15 @@
     "ready": {
       "title": "{{name}} je připraven",
       "fallbackName": "Projekt",
-      "text": "První kontrola začala. Nálezy se v projektu objevují, jakmile je DeepTest potvrdí, a každý má úkol na nástěnce projektu.",
+      "text": "První kontrola začala. Nálezy se v projektu objevují, jakmile je DeepTest potvrdí.",
       "onlyYou": "Zatím ho můžete otevřít jen vy.",
       "people_one": "{{count}} člověk ho může otevřít, až ověří svou totožnost.",
       "people_few": "{{count}} lidé ho mohou otevřít, až ověří svou totožnost.",
       "people_many": "{{count}} lidí ho může otevřít, až ověří svou totožnost.",
       "people_other": "{{count}} lidí ho může otevřít, až ověří svou totožnost.",
       "close": "Zavřít",
-      "open": "Otevřít projekt"
+      "open": "Otevřít projekt",
+      "notStarted": "Projekt byl vytvořen, ale první kontrolu nebylo možné spustit. Otevřete projekt a zvolte Spustit kontrolu."
     }
   },
   "ask": {
@@ -254,6 +255,8 @@
     "failed": "Kontrola větve {{branch}} na commitu {{commit}} selhala {{date}}.",
     "start": "Spustit kontrolu",
     "again": "Zkontrolovat znovu",
+    "stuckBlocked": "Tato kontrola se zastavila dřív, než skončila, a sama nemůže pokračovat. Zvolte Zkontrolovat znovu a spusťte novou.",
+    "stuckPaused": "Tato kontrola byla v DeepTestu pozastavena. Zvolte Zkontrolovat znovu a spusťte novou.",
     "tabs": {
       "label": "Bezpečnostní kontrola",
       "findings": "Nálezy",
@@ -271,7 +274,7 @@
     "confidence": "Jistota",
     "ticket": "Úkol",
     "open": "Otevřít {{title}}",
-    "ticketPending": "Úkol se připravuje",
+    "ticketPending": "Zatím bez úkolu",
     "empty": {
       "noneYet": {
         "title": "Zatím žádná kontrola",
@@ -428,7 +431,7 @@
     },
     "progress": {
       "title": "Zatímco kontrola běží",
-      "body": "Kontrola velkého repozitáře může trvat hodiny. Nálezy se objevují, jakmile jsou potvrzeny, a každý dostane svůj úkol. Stránku nemusíte nechat otevřenou."
+      "body": "Kontrola velkého repozitáře může trvat hodiny. Nálezy se objevují, jakmile jsou potvrzeny. Chcete-li nechat některý opravit, otevřete ho a zvolte Úkol. Stránku nemusíte nechat otevřenou."
     }
   },
   "preview": {

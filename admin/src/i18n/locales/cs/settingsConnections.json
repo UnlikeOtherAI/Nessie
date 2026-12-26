@@ -457,7 +457,7 @@
     "status": "Stav",
     "pairAgent": "Spárovat agenta",
     "programsSignedInAsYou": "Programy přihlášené jako vy",
-    "pairDescription": "Claude Code, Codex a další programy pracují v Nessie vaším jménem. Program má přesně stejný přístup jako vy, nikdy větší, a nemůže sám publikovat dokument — k tomu je potřeba vaše schválení. Veškerý přístup, který zde udělíte, můžete zase odebrat.",
+    "pairDescription": "Claude Code, Codex a další programy pracují v Nessie jako vy. Program má přístup přesně k tomu, k čemu máte přístup vy, nikdy více. Publikování dokumentu vyžaduje vaše schválení, pokud programu také nenecháte rozhodovat o schváleních za vás. Veškerý přístup, který zde udělíte, můžete zde zase odebrat.",
     "nothingPairedDescription": "Zatím není spárováno nic. Žádný program nemá přihlašovací údaj k vašemu účtu.",
     "connectApps": {
       "title": "Připojit ChatGPT nebo Claude",
@@ -635,6 +635,10 @@
       "disconnectBody": "Agenti přestanou {{engine}} na tomto počítači používat. Zůstane odpojený, dokud počítač znovu nespárujete.",
       "disconnectTitle": "Odpojit {{engine}}?",
       "sharedCapacity": "Kolik požadavků {{engine}} na tomto počítači zpracovává současně."
+    },
+    "runtime": {
+      "computer": "Běží na vašem počítači Nessie Computer.",
+      "desktop": "Běží na vašem počítači Nessie Desktop."
     }
   },
   "accountsPresentation": {
@@ -830,9 +834,9 @@
       "cloud-browser": {
         "name": "Cloud browser",
         "about": "Skutečný cloudový prohlížeč, ve kterém mohou agenti navštěvovat weby a jednat.",
-        "company": "Vlastník připojí firemní nebo týmový účet v části Firemní připojení.",
-        "project": "Běh používá váš účet, týmový účet nebo firemní účet.",
-        "you": "Níže připojte svůj účet. Použije se jen při bězích, které spustíte."
+        "company": "Prohlížeč poskytuje Nessie, takže není žádný firemní ani týmový účet k připojení. Domovské stránky nastavte v části Firemní připojení.",
+        "project": "Běhy používají prohlížeč, který poskytuje Nessie. Projekt nemá žádný účet.",
+        "you": "Prohlížeč poskytuje Nessie, takže není žádný účet k připojení. Nastavte svou domovskou stránku výše."
       },
       "deep-water": {
         "name": "Výzkum DeepWater",
@@ -843,7 +847,7 @@
       },
       "google-workspace": {
         "name": "Google Workspace",
-        "about": "Vaše pošta Google, kalendář, Meet, Disk, Dokumenty, Tabulky a Prezentace pro agenty, se kterými mluvíte; každé oprávnění se uděluje zvlášť.",
+        "about": "Vaše pošta Google, kalendář, kontakty, Meet, Disk, Dokumenty, Tabulky a Prezentace pro agenty, se kterými mluvíte; každé oprávnění se uděluje zvlášť.",
         "community": "Komunitní aplikace Gmail je také v nabídce Aplikace. Pro účet Google připojený zde ji nepotřebujete.",
         "company": "Sdílená schránka se připojuje jako firemní poštovní schránka v části Firemní připojení.",
         "project": "Není k dispozici: účet Google patří jedné osobě a používá se jen na její žádost.",

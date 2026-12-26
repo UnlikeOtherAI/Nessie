@@ -75,7 +75,7 @@
     "OUTREACH_AUDIENCE_TOO_LARGE": "Esta lista tiene más personas de las que puede alcanzar un envío. Usa una lista más pequeña.",
     "OUTREACH_BATCH_NOT_FOUND": "Este envío ya no existe.",
     "OUTREACH_BODY_TOO_LONG": "El mensaje es demasiado largo para este canal.",
-    "OUTREACH_CHANNEL_UNSUPPORTED": "Los envíos solo pueden salir por canales de SMS, correo o WhatsApp.",
+    "OUTREACH_CHANNEL_UNSUPPORTED": "Los envíos solo pueden salir por canales de SMS o correo.",
     "OUTREACH_MERGE_FIELD_INVALID": "Algo entre llaves dobles no es un campo. Usa nombres en minúscula como {{field}}.",
     "OUTREACH_NOBODY_TO_SEND_TO": "Nadie de la lista puede recibir este mensaje.",
     "OUTREACH_NOT_AUTHORIZED": "Con tu inicio de sesión no puedes enviar por este canal. Pide a un responsable del canal que te añada.",
@@ -150,7 +150,7 @@
       }
     },
     "what": {
-      "body": "Outreach envía un mensaje corto a muchas personas por un canal de Clientes — SMS, correo o WhatsApp. Antes de que salga nada, ves exactamente qué dirá cada idioma y cuánto costará.",
+      "body": "Outreach envía un mensaje corto a muchas personas por un canal de Clientes, SMS o correo. Antes de que salga nada, ves exactamente qué dirá cada idioma y cuánto costará.",
       "title": "Qué es"
     },
     "who": {
@@ -197,7 +197,7 @@
     "listOption": "{{name}} ({{people}})",
     "name": "Nombre",
     "nameHelp": "Solo para tu equipo. Los destinatarios nunca lo ven.",
-    "noChannel": "Aún no hay ningún canal de SMS, correo o WhatsApp por el que puedas enviar.",
+    "noChannel": "Aún no hay ningún canal de SMS o correo por el que puedas enviar.",
     "noChannelLink": "Conecta uno en Canales",
     "title": "Nuevo envío"
   },

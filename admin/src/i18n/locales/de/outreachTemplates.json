@@ -96,7 +96,8 @@
     "lead": {
       "sms": "Bis zu 1.600 Zeichen. Lange Texte gehen als mehrere Nachrichten raus.",
       "email": "Ein Betreff und eine Nachricht.",
-      "whatsapp": "Meta gibt jeden Wortlaut frei, bevor er einen Kunden später als 24 Stunden nach dessen letzter Nachricht erreichen darf."
+      "whatsapp": "Meta gibt jeden Wortlaut frei, bevor er einen Kunden später als 24 Stunden nach dessen letzter Nachricht erreichen darf.",
+      "whatsappReplies": "Für Antworten: innerhalb von 24 Stunden nach der letzten Nachricht des Kunden in eine Konversation übernehmen."
     }
   },
   "variant": {

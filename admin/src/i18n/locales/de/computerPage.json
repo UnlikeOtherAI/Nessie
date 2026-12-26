@@ -17,7 +17,31 @@
     "handshake_failed": "{{name}} wurde gestartet, konnte aber keine Verbindung herstellen. Prüfe die App auf dem Computer.",
     "unsupported_platform": "{{name}} kann auf diesem Computer nicht ausgeführt werden.",
     "not_probed": "{{name}} wurde noch nicht geprüft.",
-    "unavailable": "{{name}} ist nicht verfügbar. Prüfe die App auf dem Computer."
+    "unavailable": "{{name}} ist nicht verfügbar. Prüfe die App auf dem Computer.",
+    "heading": "Lokale Apps",
+    "note": "Stand, als sich der Computer zuletzt meldete; er kann sich seitdem geändert haben.",
+    "noReport": "Der Computer hat noch nicht gemeldet, ob diese Apps verfügbar sind.",
+    "codingSessions": "Coding-Sitzungen",
+    "observed": "beobachtet {{age}}",
+    "lastSeen": "zuletzt gesehen {{age}}",
+    "pairFirst": "Öffnen Sie Kelpie auf diesem Gerät, um es zu koppeln, bevor ein Agent es nutzen kann.",
+    "devicesUnchecked": "Nahe Kelpie-Geräte wurden noch nicht geprüft.",
+    "noDevices": "Keine nahen Browser gefunden. Öffnen Sie Kelpie auf dem Gerät, das Sie nutzen möchten.",
+    "missingFromReport": "Diese App ist erlaubt, der Computer hat sie aber in seinem letzten Update nicht aufgeführt.",
+    "neverReported": "Diese App ist erlaubt, der Computer hat ihren Status aber noch nicht gemeldet.",
+    "badge": {
+      "available": "verfügbar",
+      "not_installed": "nicht installiert",
+      "launch_failed": "Start fehlgeschlagen",
+      "handshake_failed": "Verbindung fehlgeschlagen",
+      "unsupported_platform": "Plattform nicht unterstützt",
+      "not_probed": "nicht geprüft",
+      "unavailable": "nicht verfügbar",
+      "paired": "gekoppelt",
+      "pair": "auf dem Gerät koppeln",
+      "missingFromReport": "nicht im letzten Bericht",
+      "neverReported": "nie gemeldet"
+    }
   },
   "back": "Zurück zu Computer",
   "fallbackTitle": "Computer",
@@ -302,9 +326,9 @@
       "lastReport": "Letzter Bericht",
       "never": "Noch nicht"
     },
-    "notSynced": "{{count}} Elemente werden nicht synchronisiert: absichtlich ausgelassene Bereiche, etwa eingeschränkte, Dokumente, die noch nichts zum Kopieren haben, und Links.",
-    "notSynced_one": "Ein Element wird nicht synchronisiert: ein absichtlich ausgelassener Bereich, ein Dokument, das noch nichts zum Kopieren hat, oder ein Link.",
-    "notSynced_other": "{{count}} Elemente werden nicht synchronisiert: absichtlich ausgelassene Bereiche, etwa eingeschränkte, Dokumente, die noch nichts zum Kopieren haben, und Links.",
+    "notSynced": "{{count}} Elemente werden nicht synchronisiert: eigene Bereiche der Agenten, die absichtlich ausgelassen werden, Dokumente, die noch nichts zum Kopieren haben, und Links.",
+    "notSynced_one": "Ein Element wird nicht synchronisiert: ein eigener Bereich eines Agenten, ein Dokument, das noch nichts zum Kopieren hat, oder ein Link.",
+    "notSynced_other": "{{count}} Elemente werden nicht synchronisiert: eigene Bereiche der Agenten, die absichtlich ausgelassen werden, Dokumente, die noch nichts zum Kopieren haben, und Links.",
     "controls": {
       "pause": "Pausieren",
       "resume": "Fortsetzen",
@@ -377,5 +401,34 @@
       "change": "Die Änderung war nicht möglich. Versuchen Sie es erneut.",
       "stale": "Das hat sich inzwischen geändert. Die Ansicht zeigt jetzt den aktuellen Stand; wählen Sie erneut."
     }
+  },
+  "companion": {
+    "title": "Nessie Desktop-Begleiter",
+    "workspaceOnlyTitle": "Dieser Computer kann zur Dateiprüfung und für Entwürfe gekoppelt werden",
+    "intro": "Änderungen brauchen auf diesem Computer eine Bestätigung. Dateien, die ein Agent liest, werden an Nessie und seinen Modellanbieter gesendet.",
+    "actionFailed": "Nessie Desktop konnte diese Computer-Aktion nicht abschließen.",
+    "menuBar": {
+      "title": "Nessie Computer auf diesem Mac",
+      "open": "Nessie Computer öffnen",
+      "opening": "Wird geöffnet…",
+      "choose": "Wählen Sie Ordner und Programme in Nessie Computer.",
+      "supervising": "Nessie Computer steuert diesen Mac. Pausieren oder fortsetzen Sie es über das Symbol in der Menüleiste."
+    },
+    "stateLabel": "Computer:",
+    "folderLabel": "Ordner:",
+    "finishConnecting": "Schließen Sie die Verbindung dieses Computers ab, bevor Sie ihn starten.",
+    "start": "Computer starten",
+    "starting": "Wird gestartet…",
+    "stop": "Computer anhalten",
+    "stopping": "Wird angehalten…",
+    "waitingToStop": "Warten, bis der Computer angehalten ist…",
+    "settings": {
+      "menuBarApp": "Ordner und Programme werden nur in Nessie Computer auf diesem Computer festgelegt. Nessie verwaltet, wer diesen Computer verwenden darf.",
+      "desktop": "Agenten können nur den Ordner verwenden, der beim Verbinden dieses Computers in Nessie Desktop gewählt wurde. Für einen anderen Ordner vergessen Sie die Kopplung und verbinden erneut. Nessie verwaltet, wer diesen Computer verwenden darf."
+    },
+    "forget": "Kopplung auf diesem Computer vergessen",
+    "forgetting": "Wird vergessen…",
+    "forgetNote": "Entfernt den Schlüssel dieses Computers und die Ordnerauswahl und löscht lokale Entwurfskopien endgültig. Der Computer und sein Prüfverlauf bleiben in Nessie, damit sein Inhaber ihn widerrufen oder behalten kann.",
+    "notPaired": "Dieser Computer ist mit diesem Nessie Desktop-Gerät nicht gekoppelt."
   }
 }

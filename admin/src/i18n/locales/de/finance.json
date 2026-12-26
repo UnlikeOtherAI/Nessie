@@ -129,7 +129,8 @@
     "json": "JSON",
     "downloadcsv": "Am {{date}} gespeicherte CSV-Datei herunterladen",
     "downloadjson": "Am {{date}} gespeicherte JSON-Datei herunterladen",
-    "invalidPeriod": "Wählen Sie ein Startdatum, das am oder vor dem Enddatum liegt."
+    "invalidPeriod": "Wählen Sie ein Startdatum, das am oder vor dem Enddatum liegt.",
+    "noCountryPackage": "Für diesen Monat gibt es kein Länderpaket. Du kannst das interne Prüfpaket herunterladen."
   },
   "cashLabels": {
     "actor": "Geändert von",
@@ -1744,7 +1745,7 @@
   },
   "access": {
     "title": "Finanzzugriff",
-    "about": "Unter Finanzen finden Sie die Konten, Belege und Berichte dieses Teams. Bitten Sie einen Teamadministrator, der den Finanzzugriff verwaltet, um die benötigte Rolle. Die Plattformadministration verwaltet die Berechtigungen für Rechnungen, Entwürfe und Aussteller in den Zugriffsregeln.",
+    "about": "Unter Finanzen finden Sie die Konten, Belege und Berichte dieses Teams. Bitten Sie einen Teamadministrator, der den Finanzzugriff verwaltet, um die benötigte Rolle. Die Plattformadministration verwaltet die Berechtigungen für Rechnungen, Gutschriften, Zahlungseingänge, Entwürfe und Aussteller in den Zugriffsregeln.",
     "person": "Teammitglied",
     "choose": "Person auswählen",
     "role": "Kassenbuchrolle",
@@ -1829,6 +1830,7 @@
     "addTitle": "Geschäftseinheit hinzufügen",
     "empty": "Noch keine Geschäftseinheiten hinzugefügt.",
     "defaultBadge": "Standard",
+    "business": "Unternehmen",
     "vatLabel": "USt-IdNr. {{number}}",
     "kinds": {
       "company": "Unternehmen",
@@ -1897,6 +1899,7 @@
       "addDeadline": "Erinnerung / Frist hinzufügen",
       "saveDeadline": "Frist speichern",
       "markSubmitted": "Als eingereicht markieren",
+      "markNotSubmitted": "Als nicht eingereicht markieren",
       "adjust": "Datum & Erinnerungen anpassen",
       "saveAdjustment": "Änderungen speichern",
       "addMonitor": "Register überwachen",
@@ -1993,7 +1996,7 @@
       "noChanges": "Noch keine Registeränderungen erfasst.",
       "acknowledged": "Bestätigt",
       "needsReview": "Prüfung erforderlich",
-      "manualOnlyHint": "Für dieses Land sind keine Live-API-Prüfungen verfügbar; wählen Sie Manuelles Portal oder Agentenprüfung."
+      "manualOnlyHint": "Nessie kann das Register dieses Landes nicht selbst prüfen. Suchen Sie das Unternehmen im Portal des Registers und erfassen Sie das Ergebnis."
     },
     "catalogue": {
       "countryFilter": "Land",

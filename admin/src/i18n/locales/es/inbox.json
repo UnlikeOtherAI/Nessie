@@ -81,7 +81,7 @@
     "ollamaAttention": "Tu conexión local de Ollama necesita atención",
     "watchedTicketChanged": "Ha cambiado un ticket que sigues",
     "workflowFailed": "Falló una ejecución del flujo de trabajo",
-    "taskSetAttention": "Un conjunto de tareas necesita atención",
+    "taskSetAttention": "Un trabajo por lotes necesita atención",
     "approvalBy": "{{actor}} necesita tu aprobación",
     "agentApproval": "Un agente necesita tu aprobación",
     "taskAssigned": "{{actor}} te asignó trabajo",
@@ -99,7 +99,7 @@
     "budgetOrganization": "La organización",
     "budgetNamedScope": "{{kind}}: {{name}}",
     "budgetUnknownScope": "Un {{kind}}",
-    "budgetBlocked": "{{scope}} superó su presupuesto {{period}} y se detuvieron sus automatizaciones",
+    "budgetBlocked": "{{scope}} superó su presupuesto {{period}}",
     "budgetThreshold": "{{scope}} alcanzó el nivel de aviso de su presupuesto {{period}}",
     "budgetPercent": "{{scope}} ha usado el {{percent}} % de su presupuesto {{period}}",
     "budgetScope": {

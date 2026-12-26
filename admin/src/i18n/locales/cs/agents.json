@@ -409,7 +409,7 @@
     },
     "speech": {
       "title": "Hlas a styl",
-      "description": "Hlas při hovoru a způsob, jakým tento agent všude komunikuje.",
+      "description": "Jak tento agent všude mluví s lidmi. Hlas, kterým mluví při hovorech, nastavíte v Model → Další možnosti.",
       "voiceHelp": "Použije se při hovoru s agentem. Jinak se použije výchozí hlas nasazení.",
       "voice": "Hlas",
       "deploymentDefault": "Výchozí pro nasazení",
