@@ -17,7 +17,7 @@ struct FinanceSession {
   var active: Bool { api.isActive && api.credentialRevision == revision }
 
   func open(_ address: String) {
-    if active { action("navigate", address) }
+    if active { action("navigate", FinanceBookPath.record(address, FinanceBusiness.several(self) ? business : nil)) }
   }
 
   func scoped(_ path: String, body: [String: Any]? = nil, anyBusiness: Bool = false) async throws -> ChatValue {

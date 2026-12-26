@@ -10,7 +10,7 @@ private struct FinanceMenuData {
 
   static func load(_ session: FinanceSession, superAdmin: Bool) async throws -> Self {
     async let books = FinanceHomeData.load(session, includeReports: false)
-    async let payroll = HomeSource.read(session, "payroll/access")
+    async let payroll = HomeSource.read(session, "payroll/access", anyBusiness: true)
     async let clientsRead = HomeSource.read(enabled: true) {
       try await session.api.get("/api/v1/finance/clients/capabilities")
     }
@@ -20,7 +20,7 @@ private struct FinanceMenuData {
       settings = "issuer"
     } else if home.ledger != .null { settings = "ledger" }
     let needsSettings = settings == nil
-    async let setupRead = HomeSource.read(session, "payroll/setup", enabled: needsSettings)
+    async let setupRead = HomeSource.read(session, "payroll/setup", enabled: needsSettings, anyBusiness: true)
     async let accessRead = HomeSource.read(enabled: needsSettings && !superAdmin) {
       let data = try await session.api.get("/api/v1/finance/access")
       guard data["teamId"].text == session.api.teamID else { throw URLError(.badServerResponse) }

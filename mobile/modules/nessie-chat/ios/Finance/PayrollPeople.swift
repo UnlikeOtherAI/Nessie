@@ -27,7 +27,8 @@ struct PayrollPeople: View {
         NessieSection {
           NessieDisclosure(financeCopy("common.header.moreActions"), isExpanded: $actions) {
             scope.link("addPerson", peopleRoot + "/new")
-            scope.link("importPeople", peopleRoot + "/import")
+            // An import writes to the default business only.
+            if scope.session.defaultBooks { scope.link("importPeople", peopleRoot + "/import") }
           }
         }
       }

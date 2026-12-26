@@ -14,7 +14,7 @@ enum FinanceBusiness {
   }
 
   /// Forgets a remembered business that is no longer there. True when there was one.
-  static func gone(_ entities: FinanceEntities, _ session: FinanceSession) -> Bool {
+  @discardableResult static func gone(_ entities: FinanceEntities, _ session: FinanceSession) -> Bool {
     guard entities.visible, let id = chosen(session), id != entities.id else { return false }
     choose(nil, session)
     return true
@@ -29,18 +29,32 @@ enum FinanceBusiness {
     UserDefaults.standard.string(forKey: defaultKey(session))
   }
 
-  static func learn(_ teamDefault: String, _ session: FinanceSession) {
+  private static func severalKey(_ session: FinanceSession) -> String {
+    PersonStore.key("finance.entity.several." + session.api.teamID, user: session.api.userID)
+  }
+
+  /// Whether the team keeps books for more than one business, as it was last read.
+  static func several(_ session: FinanceSession) -> Bool {
+    UserDefaults.standard.bool(forKey: severalKey(session))
+  }
+
+  static func learn(_ teamDefault: String, several: Bool, _ session: FinanceSession) {
     UserDefaults.standard.set(teamDefault, forKey: defaultKey(session))
+    UserDefaults.standard.set(several, forKey: severalKey(session))
   }
 }
 
 extension FinanceSession {
-  /// The business whose books this page reads and writes: the one its address names, else the one last
-  /// chosen. Nil is the team's default.
-  var business: String? { route.params["entityId"] ?? FinanceBusiness.chosen(self) }
+  /// The business whose books this page reads and writes. A request or a retry names it, the team's
+  /// default included, so it stays with its books whichever business is the default by then.
+  var business: String? {
+    if route.takesNoBusiness { return nil }
+    return FinanceBookPath.current(route.params["entityId"], FinanceBusiness.chosen(self),
+                                   FinanceBusiness.teamDefault(self))
+  }
 
-  /// A business other than the default. The same command for two businesses is two operations.
-  var otherBusiness: String? { business.flatMap { $0 == FinanceBusiness.teamDefault(self) ? nil : $0 } }
+  /// The shown books are the default business's, the only ones a payroll import writes to.
+  var defaultBooks: Bool { business == nil || business == FinanceBusiness.teamDefault(self) }
 
   func booked(_ path: String) -> String { FinanceBookPath.named(path, business) }
 }
@@ -59,7 +73,7 @@ struct FinanceEntities {
       Set(active.map(\.id)).count == active.count,
       active.allSatisfy({ scope.selected($0) && UUID(uuidString: $0.id) != nil && !$0["slug"].text.isEmpty })
     else { throw URLError(.badServerResponse) }
-    if visible { FinanceBusiness.learn(page["defaultEntityId"].text, session) }
+    if visible { FinanceBusiness.learn(page["defaultEntityId"].text, several: active.count > 1, session) }
     rows = active
     if let requested {
       let key = requested.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -139,6 +153,7 @@ struct FinanceHomeData {
   static func load(_ session: FinanceSession, includeReports: Bool = true) async throws -> Self {
     let requestedEntity = session.route.params["entityId"]
     let defaultEntity = requestedEntity == nil
+    let used = session.business
     let chosen = defaultEntity ? FinanceBusiness.chosen(session) : nil
     async let entities = HomeSource.read(session, "entities")
     // The menu asks only what the person may do, which is the same for every business.
@@ -156,8 +171,10 @@ struct FinanceHomeData {
 
     let source = try await entities
     let selection = try FinanceEntities(source.data, requested: requestedEntity, session: session)
-    if chosen != nil, FinanceBusiness.gone(selection, session) {
-      return try await load(session, includeReports: includeReports)
+    if defaultEntity {
+      FinanceBusiness.gone(selection, session)
+      // The books above were read for a business that is gone, or one that is no longer the default.
+      if let used, used != session.business { return try await load(session, includeReports: includeReports) }
     }
     let valid = !selection.invalid && !source.failed
 
