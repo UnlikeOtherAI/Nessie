@@ -199,9 +199,9 @@ team; a family sees the same row.
 
 ## An agent's AI model
 
-An agent whose AI model stops answering tells its owner once. On 26 December 2026
-the installation's OpenAI account ran out of credit: every run of an agent that
-works on tickets failed for hours, and an unattended run that fails posts nothing.
+An agent whose AI model stops answering tells its owner once. An unattended run
+that fails posts nothing, so without this an agent on tickets or a schedule goes
+quiet, for hours when a provider's account is out of credit.
 
 - **The failures that count** are the ones no later run repairs by itself
   (`isAgentModelFailure`, `@nessie/schemas` `agent-model-health.ts`): the provider
@@ -218,8 +218,10 @@ works on tickets failed for hours, and an unattended run that fails posts nothin
 - **Recovery is the next run that ends well** (`noteAgentModelWorks`). Nobody has
   to repair the agent itself: the provider is topped up or a level gets another
   model, and scheduled work and the hourly ticket check try again. The reason is
-  cleared, so the row stops surfacing, and the row is marked read.
+  cleared and the row removed in one transaction under the agent's row lock, so
+  the next outage shows one row, and an outage claimed meanwhile keeps its own.
 - **Where it leads:** the agent's page. Its About tab lists it under Needs
-  attention (`modelFailing` on the agent record), beside the model's choice.
+  attention (`modelFailing` on the agent record), beside the model's choice, on
+  web, iOS and Android.
   A project's Overview lists the tickets it holds up ([ticket stalls](ticket-stalls.md)).
 - A bell row only, on web, iOS and Android; no push.

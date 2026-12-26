@@ -50,17 +50,19 @@ export const noteAgentModelFailure = async (
 }
 
 /**
- * A run ended well, so the model answers again. The row it rang stops
- * surfacing, and is marked read so that a later failure shows one new row and
- * not this one beside it.
+ * A run ended well, so the model answers again. The row it rang goes with the
+ * reason, or the next outage would show it again beside its own. Both happen
+ * under the agent's row lock, so a failure in another thread that claims a new
+ * outage meanwhile keeps the row it writes.
  */
 export const noteAgentModelWorks = async (prisma: PrismaClient, agentId: string): Promise<void> => {
-  const cleared = await prisma.$executeRaw(Prisma.sql`
-    UPDATE agents SET model_health_reason = NULL
-    WHERE id = ${agentId}::uuid AND model_health_reason IS NOT NULL`)
-  if (cleared === 0) return
-  await prisma.userAlert.updateMany({
-    where: { actorAgentId: agentId, kind: 'agent_model_health', readAt: null },
-    data: { readAt: new Date() },
+  const failing = { id: agentId, modelHealthReason: { not: null } }
+  if (await prisma.agent.count({ where: failing }) === 0) return
+  await prisma.$transaction(async (tx) => {
+    const cleared = await tx.$executeRaw(Prisma.sql`
+      UPDATE agents SET model_health_reason = NULL
+      WHERE id = ${agentId}::uuid AND model_health_reason IS NOT NULL`)
+    if (cleared === 0) return
+    await tx.userAlert.deleteMany({ where: { actorAgentId: agentId, kind: 'agent_model_health' } })
   })
 }

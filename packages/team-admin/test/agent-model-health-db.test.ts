@@ -64,13 +64,23 @@ dbTest('the owner hears once per outage, a teammate never, and a run that ends w
     assert.equal((await visible(teammate.id)).length, 0)
     assert.equal((await visible(owner.id, otherTeam.id)).length, 0)
 
-    // The next run that ends well clears it, and the row does not come back unread.
+    // The next run that ends well clears it, and the next outage shows its own row alone, read or unread.
     await noteAgentModelWorks(prisma, lead.id)
     assert.equal((await visible(owner.id)).length, 0)
     await fail(lead.id, 'model_not_found')
     const again = await visible(owner.id)
-    assert.deepEqual(again.filter((row) => row.readAt === null).map((row) => row.eventKey),
-      [`agent-model-health:${lead.id}:2`])
+    assert.deepEqual(again.map((row) => [row.eventKey, row.readAt]), [[`agent-model-health:${lead.id}:2`, null]])
+
+    // Runs in other threads recover and fail at the same moment: an outage that stands always has its unread row.
+    for (let round = 0; round < 25; round += 1) {
+      await Promise.all([noteAgentModelWorks(prisma, lead.id), fail(lead.id), noteAgentModelWorks(prisma, lead.id),
+        fail(lead.id, 'auth')])
+      const now = await prisma.agent.findUniqueOrThrow({ where: { id: lead.id } })
+      const rows = await prisma.userAlert.findMany({ where: { actorAgentId: lead.id } })
+      assert.deepEqual(rows.map((row) => [row.eventKey, row.readAt]),
+        now.modelHealthReason ? [[`agent-model-health:${lead.id}:${now.modelHealthRevision}`, null]] : [])
+      if (!now.modelHealthReason) await fail(lead.id)
+    }
 
     // It follows the agent: a new owner did not get this row, and the old one no longer sees it.
     await prisma.agent.update({ where: { id: lead.id }, data: { ownerUserId: teammate.id } })

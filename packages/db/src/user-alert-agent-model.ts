@@ -5,7 +5,7 @@ import type { UserAlertVisibilityInput } from './user-alert-authority.js'
  * An agent whose AI model stopped answering
  * (docs/standards/capability-health-alerts.md → "An agent's AI model"): its
  * owner's alone, while they still own it and it still fails. The next run that
- * ends well clears the reason, so the row stops surfacing with nothing to delete.
+ * ends well clears the reason and removes the row.
  */
 export const agentModelHealthAlertVisibility = (input: UserAlertVisibilityInput): Prisma.UserAlertWhereInput => ({
   kind: 'agent_model_health',
