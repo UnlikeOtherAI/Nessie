@@ -72,7 +72,7 @@ Append once; freeze `inlineImages` (cid→attachmentId); `loadSignatureInlineIma
 - Connected SMTP: sign pre-`dispatchMailboxSendAction` fingerprint (`/mail` `includeSignature`, `mailbox_send`, trigger reply w/ agent identity); `ConnectedMailDeps.files` loads pre-claim (error stays `ready`).
 - Clients: `sendCommsMailboxReply` pre-`claimCommsReply`; replay uses `isStoredBodyOf`.
 - Gmail: `composeDraftForUser` only; plain, no pics; refuses HTML part.
-- `mailbox_send` approval preview renders live signature beside frozen body.
+- `mailbox_send`: signed once at the approval gate (`signMailboxSend`, `worker/src/run/pa-tools/mailbox-send-signed-body.ts`) and frozen in the approval's resume state. The approval preview shows that copy and the approved send transmits it without signing again; picture access and document links are still rechecked first.
 
 ## Verification
 

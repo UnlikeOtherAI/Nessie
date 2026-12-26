@@ -1,9 +1,9 @@
 import type { PrismaClient } from '@prisma/client'
 import { MAILBOX_SEND_TOOL_ID } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
-import { listReachableMailboxes, signaturePersonName, signOutgoingMail, type ReachableMailbox } from '@nessie/team-admin'
-import { hasEmailBodyMedia } from '@nessie/team-admin/email-media'
-import { agentEmailMedia, emailMediaRefusal, runEmailMediaContext } from '../pa-tools/email-body-media.js'
+import { listReachableMailboxes, signaturePersonName, type ReachableMailbox } from '@nessie/team-admin'
+import { agentEmailMedia, runEmailMediaContext } from '../pa-tools/email-body-media.js'
+import { signMailboxSend } from '../pa-tools/mailbox-send-signed-body.js'
 import { buildToolActorContext } from './policy.js'
 
 import { liveApproverOrNull } from './approver.js'
@@ -106,21 +106,20 @@ export const buildMailboxSendApprovalHook = (
       effectiveUserId,
     })
     if (!decision) return null
+    // Signed here, once: the approver reads this copy and the send transmits it.
     let signedMail
-    if (typeof input.args.text === 'string' && hasEmailBodyMedia(input.args.text)) {
+    if (typeof input.args.text === 'string') {
       const mailbox = await prisma.mailboxConnection.findFirstOrThrow({ where: {
         id: decision.mailboxConnectionId, organizationId: context.channel.organizationId,
-      }, select: { address: true, teamId: true } })
+      }, select: { id: true, address: true, teamId: true } })
       const media = agentEmailMedia(runEmailMediaContext(prisma, context,
         buildToolActorContext(actorContext, context, MAILBOX_SEND_TOOL_ID)), 'send')
       await media.prepare(input.args.text)
-      signedMail = await signOutgoingMail(prisma, {
-        organizationId: context.channel.organizationId, teamId: mailbox.teamId,
-        kind: 'mailbox', mailboxId: decision.mailboxConnectionId, address: mailbox.address,
-        author: { kind: 'agent', agentId: context.agent.id }, body: input.args.text,
-        mediaAuthority: media.mediaAuthority, documentLinks: media.documentLinks,
+      signedMail = await signMailboxSend(prisma, {
+        organizationId: context.channel.organizationId, agentId: context.agent.id, mailbox,
+        body: input.args.text, format: input.args.format, media,
         personName: signaturePersonName(prisma, actorContext, context.personDisplays),
-      }).catch((error: unknown) => emailMediaRefusal(error, 'send'))
+      })
     }
     return {
       escalate: true as const,
