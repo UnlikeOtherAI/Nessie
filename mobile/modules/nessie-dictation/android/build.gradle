@@ -27,7 +27,7 @@ android {
 }
 
 dependencies {
-  implementation 'com.xdcobra.sherpa:sherpa-onnx:1.12.31@aar'
+  implementation 'com.xdcobra.sherpa:sherpa-onnx:1.12.35-1@aar'
   implementation 'com.xdcobra.sherpa:onnxruntime:1.24.4-qnn2.43.1.260218-1@aar'
   testImplementation 'junit:junit:4.13.2'
 }
