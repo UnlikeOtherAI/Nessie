@@ -68,12 +68,12 @@
     "items": [
       "Bir e-posta göndermek her zaman sizi bekler. Bunu kapatan bir ayar yoktur.",
       "Bir belge oluşturmak, içine metin eklemek, satır eklemek ve hücreleri değiştirmek her biri sizi bekler. Kart tam metni veya hücreleri gösterir ve onaylamak tam olarak onu yazar.",
-      "Misafirli bir takvim etkinliği oluşturmak, bir etkinliğin misafir listesini değiştirmek ve bir etkinliği iptal etmek sizi bekler.",
-      "Misafirsiz bir etkinlik, misafir listesine dokunmayan bir etkinlik değişikliği ve bir davete verdiğiniz yanıt beklemez. Google yine de değişikliği misafirlere bildirebilir.",
+      "Konuklu bir takvim etkinliği oluşturmak, bir etkinliğe konuk eklemek, konuğu olan bir etkinliği değiştirmek ve bir etkinliği iptal etmek sizin onayınızı bekler.",
+      "Konuğu olmayan bir etkinlik oluşturmak, konuğu olmayan bir etkinliği konuk eklemeden değiştirmek ve bir davete yanıt vermek beklemez. Etkinliği düzenleyen kişiye yanıtınız bildirilir.",
       "E-postayı taslaklama ve düzenleme, bir Meet bağlantısı oluşturma ve bir dosyayı Nessie'ye kaydetme beklemez."
     ],
     "after": [
-      "Bir ajanın sormadan sizin için takvim değişikliği yapmasına izin vermek için hesabınızı açın ve <strong>Takvim yardımı</strong> → <strong>Bir ajanın takvim işlemlerini yürütmesine izin ver…</strong> seçeneğini kullanın. <strong>İstediğimde, onaylamadan uygula</strong> veya <strong>Yazdığım bir not içinde karar ver</strong> seçeneğini seçin ve neye karar verebileceğini yazın. Bu, sizin yaptığınız istekleri kapsar; hiçbir zaman zamanlamaları veya otomasyonları ve hiçbir zaman e-posta göndermeyi kapsamaz."
+      "Bir ajanın sormadan takvim değişiklikleri yapmasına izin vermek için hesabınızı açın ve <strong>Takvim desteği</strong> → <strong>Takvim işlemlerini bir ajan yönetsin…</strong> seçeneğini kullanın. <strong>İstediğimde, onaylamadan işlem yap</strong> ya da <strong>Yazdığım bir not içinde karar ver</strong> seçeneğini seçin ve neye karar verebileceğini açıklayın. Notunuz isteğin içeriğiyle karşılaştırılır; bu yüzden iptaller ve konuğu olan bir etkinlikteki her değişiklik yine sizin onayınızı bekler. Bu yalnızca sizin yaptığınız istekleri kapsar; zamanlamaları, otomasyonları ya da e-posta göndermeyi kapsamaz."
     ]
   },
   "words": {

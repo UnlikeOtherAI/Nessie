@@ -83,7 +83,7 @@
       "<strong>Nastavitve:</strong> ime, vloga, navodila, osebnost, raven modela in razmišljanja, napor, delovni kontekst, glas, s katerim govori med klicem, opravila to-do in privzeti cilj kreditov za vsak zagon (priporočilo, ki dela nikoli ne ustavi).",
       "<strong>AGENTS.md in personality.md:</strong> aplikacija te datoteke bere in shranjuje s svojimi orodji za dokumente. Ohranijo svoja imena, shranjevati pa jih lahko samo, kdor sme agenta urejati.",
       "<strong>Veščine, podagenti, spomini, ekipne sobe in sprožilci:</strong> katere veščine uporablja, komu predaja delo, ali hrani spomine, v katerih ekipnih sobah je in kaj ga prebudi.",
-      "<strong>Orodja, oblačni brskalnik in računalniki:</strong> kaj sme agent uporabljati, kot to prikazuje njegov <strong>Dostop</strong>, in na katerih računalnikih sme delati."
+      "<strong>Orodja, oblačni brskalnik in računalniki:</strong> kaj sme agent uporabljati, kot to prikazuje <strong>Napredno → Dostop</strong> na njegovi strani, in na katerih računalnikih sme delati."
     ],
     "after": [
       "Vsaka sprememba zahteva enake pravice kot na strani agenta. Zaščitena orodja, oblačni brskalnik, ekipne sobe in stikalo to-do zahtevajo lastnika ali skrbnika organizacije. Dovoljenje agentu za uporabo računalnika zahteva nekoga, ki upravlja ta računalnik.",

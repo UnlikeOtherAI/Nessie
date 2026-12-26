@@ -126,7 +126,7 @@
       "Skrifaðu <strong>Leiðbeiningar móttakanda</strong>. Þegar verkinu lýkur fær umboðsmaðurinn niðurstöðurnar ásamt þeim."
     ],
     "after": [
-      "Síða verksins sýnir afhendinguna sem <strong>Ekki sent</strong>, <strong>Bíður</strong>, <strong>Afhent</strong> eða <strong>Stöðvað</strong>. Ef hún er stöðvuð skaltu athuga samtalið og velja <strong>Reyna afhendingu aftur</strong>. Lokið hlutir eru ekki keyrðir aftur. Það að vera í samtali gefur umboðsmanni ekki eitt og sér leyfi til að deila þar gögnum sem aðrir mega ekki sjá."
+      "Verksíðan sýnir afhendinguna sem <strong>Ekki sent</strong>, <strong>Bíður</strong>, <strong>Afhent</strong> eða <strong>Stöðvað</strong>. Ef hún er stöðvuð skaltu skoða samtalið og velja <strong>Reyna aftur sendingu</strong>. Ef móttakandinn er ekki lengur til staðar skaltu opna <strong>Skipta um móttakanda</strong> á verkinu, velja annan og velja síðan <strong>Reyna aftur sendingu</strong>. Atriði sem eru þegar búin eru ekki keyrð aftur. Að vera í samtali gefur umboðsaðila ekki sjálfkrafa leyfi til að deila þar gögnum sem hinir mega ekki sjá."
     ]
   },
   "run": {
@@ -134,7 +134,7 @@
     "steps": [
       "Veldu <strong>Ræsa vinnslu</strong>. Skrá er fyrst flutt inn, síðan keyra atriðin eitt af öðru.",
       "Fylgstu með fjölda lokinna atriða. <strong>Opna núverandi atriði</strong> sýnir það sem keyrir núna, og <strong>Endurnýja</strong> les nýjustu stöðuna.",
-      "Til að stoppa um stund velurðu <strong>Gera hlé á hópverki</strong>. Núverandi hlutur stöðvast og verkið bíður síðan. <strong>Halda hópverki áfram</strong> heldur áfram og geymir lokin niðurstöður.",
+      "Til að stoppa um stund skaltu velja <strong>Gera hlé á hópverki</strong>. Núverandi atriði stöðvast og verkið bíður. Þegar það hefur stöðvast heldur <strong>Halda hópverki áfram</strong> áfram og geymir þær niðurstöður sem þegar eru fengnar.",
       "Til að stoppa fyrir fullt og allt velurðu <strong>Hætta við hópverk</strong>. Hætt hópverk er ekki hægt að halda áfram."
     ],
     "after": [
@@ -196,7 +196,7 @@
       },
       {
         "term": "Ekki náðist í móttakandann",
-        "meaning": "Niðurstöðurnar eru vistaðar. Athugaðu samtal umboðsmannsins og heimild hans til að lesa þær, reyndu síðan afhendingu aftur."
+        "meaning": "Niðurstöður eru vistaðar. Athugaðu samtal umboðsaðilans og heimild hans til að lesa þær, eða veldu annan móttakanda með <strong>Skipta um móttakanda</strong> og reyndu sendingu aftur."
       },
       {
         "term": "Aðgangurinn þinn þarf endurheimild",

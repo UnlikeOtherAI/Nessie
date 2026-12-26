@@ -53,7 +53,7 @@
         "<strong>Al disc</strong> apareix quan l’element ocupa més emmagatzematge que la seva mida, per exemple perquè es guarden versions anteriors.",
         "<strong>Compartició</strong> diu en paraules senzilles qui ho pot veure.",
         "<strong>Cerca</strong> diu <strong>Cercable</strong>, <strong>Indexant…</strong> o <strong>Preparant la cerca…</strong>. Per a una carpeta, compta què és cercable, què encara s’està indexant i què no està indexat.",
-        "<strong>Indexació fallida</strong> vol dir que Nessie no l’ha pogut llegir. Prem <strong>Torna-ho a provar</strong>, o tria <strong>Torna a indexar</strong> al menú de l’element si el pots editar.",
+        "<strong>Indexació fallida</strong> vol dir que Nessie no l’ha pogut llegir. Si pots editar l’element, prem <strong>Torna-ho a provar</strong> aquí o tria <strong>Torna a indexar</strong> del seu menú.",
         "<strong>No indexat</strong> dona el motiu: el document encara és un esborrany, el fitxer és d’un tipus que no es pot cercar, fa més de 128 MiB, no s’hi ha trobat text, o un spreadsheet encara no té cap versió desada."
       ]
     },
@@ -413,7 +413,7 @@
         "Intro obre l’element. Dreta obre una carpeta i Esquerra torna enrere.",
         "Escriu l’inici d’un nom per saltar-hi.",
         "F2 canvia el nom, Supr esborra després de preguntar, i Esc treu la selecció.",
-        "Ctrl+A selecciona-ho tot, Ctrl+I obre <strong>Obté informació</strong> i Ctrl+Maj+N crea una carpeta nova. Un navegador pot reservar-se Ctrl+Maj+N.",
+        "Ctrl+A selecciona-ho tot i Ctrl+I obre <strong>Obté informació</strong>. Maj+N crea una carpeta nova.",
         "Maj+F10 o la tecla de menú obre el menú de l’element."
       ]
     },

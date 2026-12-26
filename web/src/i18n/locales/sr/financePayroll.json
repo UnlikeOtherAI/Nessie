@@ -8,7 +8,7 @@
   "where": {
     "title": "Gde ga pronaći",
     "items": [
-      "U svom timu otvorite <strong>Finansije</strong>. Izaberite <strong>Obračun zarada</strong> za obračune, <strong>Zaposleni na platnom spisku</strong> za osobe i ugovore, i <strong>Vreme i odsustva</strong> za sate i odsustva.",
+      "U timu otvorite <strong>Finansije</strong>. Izaberite <strong>Obračun zarada</strong> za obračune, <strong>Zaposleni na platnom spisku</strong> za ljude i ugovore, a <strong>Vreme i odsustva</strong> za sate i odsustva. Ako tim ima više poslova, obračuni, ljudi i poslodavci su oni posla koji ste izabrali na pregledu finansija, naznačeni na vrhu, dok <strong>Vreme i odsustva</strong> obuhvata ceo tim.",
       "Vaši sopstveni listići, podaci i sati su u <strong>Finansije</strong> › <strong>Moja zarada i troškovi</strong>.",
       "Poslodavci, odeljenja, pravila odobravanja i uloge za obračun zarada su u <strong>Podešavanja finansija</strong>, koja otvarate iz menija Finansija ili pod <strong>Admin</strong>."
     ]
@@ -121,7 +121,7 @@
   "import": {
     "title": "Uvezite osobe, sate ili iznose zarada",
     "text": [
-      "Nalepite ćelije ili izaberite CSV ili TSV fajl sa UTF-8 kodiranjem, ili XLSX fajl sa jednim listom i zaglavljima kolona. Fajl može imati najviše 200 redova, 32 kolone i 256 KiB. Prvo sačuvajte formule kao vrednosti."
+      "Nalepite ćelije ili izaberite CSV, TSV ili XLSX datoteku sa jednim listom i zaglavljima kolona, u kodiranju UTF-8. Datoteka može imati najviše 200 redova, 32 kolone i 256 KiB. Pre toga sačuvajte formule kao vrednosti. Ako tim ima više poslova, datoteke idu samo u obračun zarada podrazumevanog posla, pa izaberite taj posao na pregledu finansija pre uvoza."
     ],
     "steps": [
       "Za osobe i ugovore otvorite <strong>Zaposleni na platnom spisku</strong> i izaberite <strong>Uvezi osobe</strong>. Za brojke iz svog pružaoca usluga za obračun zarada otvorite nacrt obračuna i izaberite <strong>Uvezi iznose</strong>.",

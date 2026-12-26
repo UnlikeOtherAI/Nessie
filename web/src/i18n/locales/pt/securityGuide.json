@@ -151,8 +151,8 @@
   "verify": {
     "title": "Verificar e exportar o registo de auditoria",
     "steps": [
-      "Carregue em <strong>Verificar integridade</strong>. Compara cada registo da organização com o anterior.",
-      "Leia o resultado. Indica que todos os registos foram verificados, quantos registos mais antigos são anteriores à verificação e não podem ser confirmados, ou onde o rasto não coincide. Carregue em <strong>Abrir esse registo</strong> para o ver.",
+      "Prima <strong>Verificar integridade</strong>. As entradas de todas as equipas da organização estão ligadas numa só cadeia, por isso verifica cada entrada dessa cadeia contra a anterior. As contagens do resultado são apenas as do registo da equipa selecionada.",
+      "Leia o resultado. Diz que todas as entradas foram verificadas, quantas mais antigas são anteriores à verificação e não podem ser conferidas, ou onde o rasto não coincide. Prima <strong>Abrir esse registo</strong> para o ver. Uma discrepância na entrada de outra equipa é comunicada sem a identificar.",
       "Para fazer uma cópia, defina os seus filtros e carregue em <strong>Exportar</strong>. Recebe um ficheiro CSV com cada registo correspondente, ou com todos se não houver filtro."
     ],
     "after": [

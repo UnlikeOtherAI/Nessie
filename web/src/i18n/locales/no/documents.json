@@ -53,7 +53,7 @@
         "<strong>På disk</strong> vises når elementet tar mer lagringsplass enn størrelsen, for eksempel fordi tidligere versjoner beholdes.",
         "<strong>Deling</strong> sier med enkle ord hvem som kan se det.",
         "<strong>Søk</strong> sier <strong>Søkbar</strong>, <strong>Indekserer…</strong> eller <strong>Forbereder søk…</strong>. For en mappe teller den hva som er søkbart, fortsatt indekseres og ikke er indeksert.",
-        "<strong>Indeksering mislyktes</strong> betyr at Nessie ikke kunne lese den. Trykk <strong>Prøv igjen</strong>, eller velg <strong>Prøv indeksering igjen</strong> fra elementets meny hvis du kan redigere det.",
+        "<strong>Indeksering mislyktes</strong> betyr at Nessie ikke kunne lese den. Hvis du kan redigere elementet, trykk <strong>Prøv igjen</strong> her eller velg <strong>Prøv indeksering igjen</strong> fra menyen.",
         "<strong>Ikke indeksert</strong> gir årsaken: dokumentet er fortsatt et utkast, filen er en type som ikke kan søkes i, den er over 128 MiB, det ble ikke funnet tekst i den, eller et regneark har ingen lagret versjon ennå."
       ]
     },
@@ -413,7 +413,7 @@
         "Enter åpner elementet. Høyre åpner en mappe, og venstre går tilbake.",
         "Skriv starten av et navn for å hoppe til det.",
         "F2 gir nytt navn, Delete sletter etter å ha spurt, og Escape fjerner valget.",
-        "Ctrl+A velger alt, Ctrl+I åpner <strong>Vis info</strong>, og Ctrl+Shift+N lager en ny mappe. En nettleser kan beholde Ctrl+Shift+N for seg selv.",
+        "Ctrl+A markerer alt, og Ctrl+I åpner <strong>Vis info</strong>. Shift+N lager en ny mappe.",
         "Shift+F10 eller Meny-tasten åpner elementets meny."
       ]
     },

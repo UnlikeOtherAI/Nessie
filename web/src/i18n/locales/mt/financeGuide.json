@@ -82,8 +82,8 @@
     ],
     "after": [
       "Fil-lista tista’ tiftaħ <strong>Impostazzjonijiet tal-fatturi</strong>, tiftaħ il-kalendarju tal-konformità tan-negozju, tagħżel <strong>Agħmel predefinit</strong> jew <strong>Arkivja</strong>. M’hemmx mod li teditja negozju ssejvjat f’din il-paġna. L-ewwel negozju li tiżid jieħu r-records li nżammu qabel.",
-      "Kull negozju jżomm il-kotba tiegħu. In-negozju li tagħżel fl-ħarsa ġenerali huwa dak li l-kontijiet, it-tranżazzjonijiet, ir-riċevuti, il-fornituri, l-istatimenti tal-bank, ir-rapporti u l-ledger tiegħu li tara u tbiddel. Meta t-tim ikollu aktar minn negozju wieħed, dawk il-paġni jsemmuh fil-quċċata. L-għażla hija tiegħek biss u ma tbiddel xejn għal nies oħra.",
-      "In-negozju default huwa dak li tara sakemm tagħżel ieħor. L-infiq tal-istaff, il-payroll u l-entrati ppreparati minn aġent dejjem imorru fil-kotba tiegħu."
+      "Kull negozju jżomm il-kotba tiegħu stess. In-negozju li tagħżel fl-ħarsa ġenerali huwa dak li fih tara u tibdel il-kontijiet, it-tranżazzjonijiet, ir-ricevuti, il-fornituri, id-dikjarazzjonijiet tal-bank, ir-rapporti, il-ledger u l-pagi. Meta t-tim ikollu aktar minn negozju, dawk il-paġni jsemmuh fil-quċċata, u link għal rekord wieħed, bħal kont jew ċiklu tal-pagi, isemmi wkoll in-negozju tiegħu, sabiex kopja tiegħu tiftaħ l-istess kotba. L-għażla hija tiegħek biss u ma tibdel xejn għall-oħrajn.",
+      "In-negozju awtomatiku huwa dak li tara sakemm tagħżel ieħor. L-ispejjeż tal-staff, id-dħul ippreparat minn aġent u l-fajls li tgħaddi fil-pagi dejjem imorru fil-kotba tiegħu."
     ]
   },
   "phone": {
@@ -116,7 +116,7 @@
       },
       {
         "term": "Negozju predefinit",
-        "meaning": "In-negozju li l-ktieb tal-flus tiegħu jara t-tim."
+        "meaning": "In-negozju li tara sakemm tagħżel ieħor."
       },
       {
         "term": "Ikkonċilja",

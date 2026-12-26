@@ -83,7 +83,7 @@
       "<strong>Postavke:</strong> ime, posao, uputstva, ličnost, nivo modela i razmišljanja, napor, radni kontekst, glas kojim govori u pozivu, to-do stavke i zadani cilj kredita za svako pokretanje (savjet koji nikad ne zaustavlja rad).",
       "<strong>AGENTS.md i personality.md:</strong> aplikacija čita i sprema te datoteke svojim alatima za dokumente. Zadržavaju svoja imena, a spremiti ih može samo onaj ko smije uređivati agenta.",
       "<strong>Vještine, podagenti, memorije, timske sobe i okidači:</strong> koje vještine koristi, kome prosljeđuje posao, pamti li memorije, u kojim je timskim sobama i šta ga budi.",
-      "<strong>Alati, pretraživač u oblaku i računari:</strong> šta agent smije koristiti, kako to prikazuje njegov <strong>Pristup</strong> i na kojim računarima smije raditi."
+      "<strong>Alati, cloud pregledač i računari:</strong> šta agent smije koristiti, kako to pokazuje <strong>Napredno → Pristup</strong> na njegovoj stranici, i na kojim računarima smije raditi."
     ],
     "after": [
       "Svaka izmjena zahtijeva isti nivo ovlaštenja kao na stranici agenta. Zaštićeni alati, pretraživač u oblaku, timske sobe i prekidač to-do stavki zahtijevaju vlasnika ili administratora organizacije. Dozvola agentu da koristi računar zahtijeva nekoga ko upravlja tim računarom.",

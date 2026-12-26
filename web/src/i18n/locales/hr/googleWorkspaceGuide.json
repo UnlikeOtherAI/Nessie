@@ -68,12 +68,12 @@
     "items": [
       "Slanje e-pošte uvijek čeka vas. Nijedna postavka to ne isključuje.",
       "Stvaranje dokumenta, dodavanje teksta u njega, dodavanje redaka i zamjena ćelija svaki čekaju vas. Kartica prikazuje točan tekst ili ćelije, a odobrenje upisuje upravo to.",
-      "Stvaranje događaja u kalendaru s gostima, promjena popisa gostiju događaja i otkazivanje događaja čekaju vas.",
-      "Događaj bez gostiju, promjena događaja koja ne dira popis gostiju i vaš odgovor na pozivnicu ne čekaju. Google ipak može obavijestiti goste o promjeni.",
+      "Stvaranje kalendarskog događaja s gostima, dodavanje gostiju na događaj, promjena događaja koji ima goste i otkazivanje događaja čekaju vašu potvrdu.",
+      "Stvaranje događaja bez gostiju, promjena događaja koji nema goste bez dodavanja gostiju i odgovor na poziv ne čekaju. Organizator dobiva vaš odgovor.",
       "Pisanje nacrta i organiziranje e-pošte, stvaranje Meet poveznice i spremanje datoteke u Nessie ne čekaju."
     ],
     "after": [
-      "Ako želite da agent mijenja kalendar umjesto vas bez pitanja, otvorite svoj račun i koristite <strong>Pomoć za kalendar</strong> → <strong>Neka agent obrađuje radnje s kalendarom…</strong>. Odaberite <strong>Djeluj kad zatražim, bez potvrđivanja</strong> ili <strong>Odluči unutar bilješke koju napišem</strong> i opišite što smije odlučivati. To obuhvaća zahtjeve koje vi postavite, nikad rasporede ni automatizacije, i nikad slanje e-pošte."
+      "Da biste agentu dopustili da mijenja vaš kalendar bez pitanja, otvorite svoj račun i koristite <strong>Pomoć s kalendarom</strong> → <strong>Neka agent obavlja radnje s kalendarom…</strong>. Odaberite <strong>Djeluj kad zatražim, bez potvrde</strong> ili <strong>Odlučuj unutar bilješke koju napišem</strong> i opišite što smije odlučivati. Vaša bilješka provjerava se u odnosu na ono što zahtjev traži, pa otkazivanje i svaka promjena događaja koji već ima goste i dalje čekaju vašu potvrdu. Ovo vrijedi za zahtjeve koje vi podnesete, nikad za rasporede ni automatizacije, i nikad za slanje e-pošte."
     ]
   },
   "words": {

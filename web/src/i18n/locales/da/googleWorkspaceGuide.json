@@ -68,12 +68,12 @@
     "items": [
       "At sende en mail venter altid på dig. Ingen indstilling slår det fra.",
       "Oprettelse af et dokument, tilføjelse af tekst til et, tilføjelse af rækker og udskiftning af celler venter hver især på dig. Kortet viser den præcise tekst eller de præcise celler, og godkendelse skriver netop det.",
-      "Oprettelse af en kalenderbegivenhed med gæster, ændring af en begivenheds gæsteliste og aflysning af en begivenhed venter på dig.",
-      "En begivenhed uden gæster, en ændring af en begivenhed, der ikke rører dens gæsteliste, og dit svar på en invitation venter ikke. Google kan stadig give gæsterne besked om ændringen.",
+      "Oprettelse af en kalenderbegivenhed med gæster, tilføjelse af gæster til en begivenhed, ændring af en begivenhed med gæster og aflysning af en begivenhed venter på dig.",
+      "Oprettelse af en begivenhed uden gæster, ændring af en begivenhed uden gæster uden at tilføje nogen og svar på en invitation venter ikke. Arrangøren får besked om dit svar.",
       "Udarbejdelse og ordning af mail, oprettelse af et Meet-link og gemning af en fil i Nessie venter ikke."
     ],
     "after": [
-      "Vil du lade en agent ændre din kalender uden at spørge, så åbn din konto og brug <strong>Kalenderhjælp</strong> → <strong>Lad en agent håndtere kalenderhandlinger…</strong>. Vælg <strong>Handl, når jeg beder om det, uden bekræftelse</strong>, eller <strong>Afgør inden for en note, jeg skriver</strong>, og beskriv, hvad den må afgøre. Dette gælder kun anmodninger, du selv laver, aldrig planlagte opgaver eller automatiseringer, og aldrig afsendelse af mail."
+      "For at lade en agent foretage kalenderændringer for dig uden at spørge, skal du åbne din konto og bruge <strong>Kalenderhjælp</strong> → <strong>Lad en agent håndtere kalenderhandlinger…</strong>. Vælg <strong>Handl, når jeg beder om det, uden bekræftelse</strong> eller <strong>Afgør inden for en note, jeg skriver</strong>, og beskriv, hvad den må afgøre. Din note sammenlignes med det, anmodningen siger, så en aflysning og enhver ændring af en begivenhed, der allerede har gæster, venter stadig på dig. Dette gælder anmodninger, du selv stiller, aldrig planlagte opgaver eller automatiseringer, og aldrig afsendelse af e-mail."
     ]
   },
   "words": {

@@ -65,7 +65,7 @@
       },
       {
         "term": "Envia missatge",
-        "meaning": "Publica un missatge fix sense executar un agent. Tria el <strong>Canal</strong> i escriu el <strong>Missatge</strong>. Una execució que inicies es publica com a tu, així que has de ser membre d'aquell canal."
+        "meaning": "Publica un missatge fix sense executar un agent. Tria el <strong>Canal</strong> i escriu el <strong>Missatge</strong>. Una execució que inicies publica com a tu, de manera que la llista només mostra els canals on pots publicar: els que t’hi has unit i que no estan limitats a administradors."
       },
       {
         "term": "Transforma",
@@ -99,11 +99,11 @@
   "test": {
     "title": "Prova un flux de treball",
     "steps": [
-      "Al dissenyador, tria <strong>Prova</strong>. Nessie desa el flux de treball, l’instal·la si encara no ho està i inicia una execució.",
+      "Al dissenyador, tria <strong>Prova</strong>. Nessie desa el flux de treball, l’instal·la si encara no ho està i executa el que acabes de desar.",
       "Mira els passos al llenç. Selecciona un pas per veure’n la <strong>Última prova</strong>, amb el resultat, l’error i la sortida."
     ],
     "after": [
-      "Una prova és una execució real. S’envien missatges, els agents treballen i els valors desats canvien. Apunta-la a un canal de prova si això importa."
+      "Una prova és una execució real. S’envien missatges, els agents treballen i els valors desats canvien. Apunta-la a un canal de prova si això importa. Una prova no canvia el que executa una instal·lació: els seus disparadors i <strong>Inicia l’execució</strong> mantenen la versió amb què es va instal·lar."
     ]
   },
   "install": {

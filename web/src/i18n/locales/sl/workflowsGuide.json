@@ -65,7 +65,7 @@
       },
       {
         "term": "Pošiljanje sporočila",
-        "meaning": "Objavi fiksno sporočilo brez zagona agenta. Izberite <strong>Kanal</strong> in napišite <strong>Sporočilo</strong>. Zagon, ki ga začnete, objavi kot vi, zato morate biti član tega kanala."
+        "meaning": "Objavi določeno sporočilo, ne da bi zagnal agenta. Izberite <strong>Kanal</strong> in napišite <strong>Sporočilo</strong>. Zagnano dejanje objavi kot vi, zato seznam prikaže samo kanale, v katerih lahko objavljate: tiste, ki ste se jim pridružili in niso omejeni na skrbnike."
       },
       {
         "term": "Preoblikovanje",
@@ -99,11 +99,11 @@
   "test": {
     "title": "Preizkusite delovni tok",
     "steps": [
-      "V oblikovalniku izberite <strong>Preizkusni zagon</strong>. Nessie shrani delovni tok, ga namesti, če še ni nameščen, in začne zagon.",
+      "V oblikovalniku izberite <strong>Preizkusni zagon</strong>. Nessie shrani potek dela, ga namesti, če še ni nameščen, in zažene to, kar ste pravkar shranili.",
       "Spremljajte korake na platnu. Izberite korak, da vidite njegov <strong>Zadnji preizkusni zagon</strong>, z rezultatom, napako in izhodom."
     ],
     "after": [
-      "Preizkusni zagon je pravi zagon. Pošiljajo se sporočila, agenti delajo in shranjene vrednosti se spremenijo. Če je to pomembno, ga usmerite na preizkusni kanal."
+      "Preizkusni zagon je pravi zagon. Sporočila se pošljejo, agenti delajo in shranjene vrednosti se spremenijo. Če je to pomembno, ga usmerite v preizkusni kanal. Preizkusni zagon ne spremeni tega, kar izvaja namestitev: njeni sprožilci in <strong>Zaženi zagon</strong> ohranijo različico, s katero je bila nameščena."
     ]
   },
   "install": {

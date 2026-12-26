@@ -92,7 +92,7 @@
       "Nessie <strong>Computer connected</strong> dediğinde, <strong>Devam et</strong> seçeneğini seçin ve bilgisayarı başka kimlerin kullanabileceğine karar verin."
     ],
     "after": [
-      "Bu şekilde bağlanan bir bilgisayar yalnızca Nessie Desktop çalışırken çalışır. Uygulamayı tekrar açtığınızda, durdurmadıysanız kendiliğinden yeniden bağlanır. Bilgisayar hâlâ çevrimdışı görünüyorsa sürümünüz eski olabilir: <strong>Computers</strong>’ta bilgisayarı açın, <strong>Bu cihazda Nessie Computer’ı başlat veya durdur</strong>’u, sonra <strong>Bilgisayarı başlat</strong>’ı seçin.",
+      "Bu şekilde bağlanan bir bilgisayar yalnızca Nessie Desktop çalışırken çalışır. Nessie Desktop, bağladığınız ya da başlattığınız bir bilgisayarı hatırlar ve uygulamayı yeniden açtığınızda onu yeniden bağlar; ancak bilgisayarı kendiniz durdurduysanız bağlamaz. Eski sürümler bunu hatırlamıyordu. Yeni bir güncelleme yaptıysanız ve bilgisayar çevrimdışı görünüyorsa, bir kez başlatın: <strong>Computers</strong> içinde bilgisayarı açın, <strong>Bu cihazda Nessie Computer’ı başlat veya durdur</strong> seçeneğini, ardından <strong>Bilgisayarı başlat</strong> seçeneğini seçin.",
       "Her zaman kullanılabilir kalması gereken bir bilgisayar için ya da daha fazla program ve klasöre izin vermek için, bunun yerine <setup>Nessie Computer</setup>'ı kurun ve onu bağlayın."
     ]
   },

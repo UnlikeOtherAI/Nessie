@@ -92,7 +92,7 @@
       "Når Nessie siger <strong>Computer forbundet</strong>, vælg <strong>Fortsæt</strong> og bestem, hvem andre der kan bruge den."
     ],
     "after": [
-      "En computer, der er forbundet på denne måde, virker kun, mens Nessie Desktop kører. Når du åbner appen igen, forbinder den sig selv igen, medmindre du har stoppet den. Hvis computeren stadig vises som offline, er din version måske ældre: åbn computeren under <strong>Computere</strong>, vælg <strong>Start eller stop Nessie Computer på denne enhed</strong>, og derefter <strong>Start computer</strong>.",
+      "En computer, der er forbundet på denne måde, virker kun, mens Nessie Desktop kører. Nessie Desktop husker en computer, du forbinder eller starter, og genopretter forbindelsen, når du åbner appen igen, medmindre du havde stoppet den. Ældre versioner huskede ikke dette. Hvis du lige har opdateret, og computeren vises som offline, skal du starte den én gang: Åbn computeren under <strong>Computere</strong>, vælg <strong>Start eller stop Nessie Computer på denne enhed</strong> og derefter <strong>Start computer</strong>.",
       "Til en computer, der skal være tilgængelig hele tiden, eller for at tillade flere programmer og mapper, skal du installere <setup>Nessie Computer</setup> og forbinde den i stedet."
     ]
   },

@@ -53,7 +53,7 @@
         "<strong>Á diski</strong> birtist þegar atriðið tekur meira geymslupláss en stærð þess, til dæmis af því að eldri útgáfur eru geymdar.",
         "<strong>Deiling</strong> segir berum orðum hver getur séð það.",
         "<strong>Search</strong> segir <strong>Leitanlegt</strong>, <strong>Skráning…</strong> eða <strong>Undirbý leit…</strong>. Fyrir möppu telur það hvað er leitanlegt, hvað er enn í skráningu og hvað er ekki skráð.",
-        "<strong>Skráning mistókst</strong> þýðir að Nessie gat ekki lesið það. Ýttu á <strong>Reyna aftur</strong>, eða veldu <strong>Reyna skráningu aftur</strong> úr valmynd atriðisins ef þú mátt breyta því.",
+        "<strong>Vísitöluskráning mistókst</strong> þýðir að Nessie gat ekki lesið skjalið. Ef þú getur breytt atriðinu skaltu ýta á <strong>Reyna aftur</strong> hér eða velja <strong>Reyna aftur við vísitöluskráningu</strong> úr valmyndinni.",
         "<strong>Ekki skráð</strong> gefur ástæðuna: skjalið er enn drög, skráin er af tegund sem ekki er hægt að leita í, hún er yfir 128 MiB, enginn texti fannst í henni, eða spreadsheet hefur enga vistaða útgáfu enn."
       ]
     },
@@ -413,7 +413,7 @@
         "Enter opnar atriðið. Hægri örin opnar möppu og vinstri fer til baka.",
         "Skrifaðu byrjun nafns til að stökkva á það.",
         "F2 endurnefnir, Delete eyðir eftir að spurt er, og Escape hreinsar valið.",
-        "Ctrl+A velur allt, Ctrl+I opnar <strong>Sjá upplýsingar</strong> og Ctrl+Shift+N býr til nýja möppu. Vafri gæti haldið Ctrl+Shift+N fyrir sjálfan sig.",
+        "Ctrl+A velur allt og Ctrl+I opnar <strong>Sjá upplýsingar</strong>. Shift+N býr til nýja möppu.",
         "Shift+F10 eða Menu takkinn opnar valmynd atriðisins."
       ]
     },

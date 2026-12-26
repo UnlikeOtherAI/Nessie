@@ -53,7 +53,7 @@
         "<strong>Fuq id-disk</strong> jidher meta l-oġġett jokkupa aktar ħażna mid-daqs tiegħu, pereżempju għax jinżammu verżjonijiet preċedenti.",
         "<strong>Kondiviżjoni</strong> tgħid b’kliem sempliċi min jista’ jarah.",
         "<strong>Tfittxija</strong> tgħid <strong>Jista’ jitfittex</strong>, <strong>Qed jiġi indiċjat…</strong> jew <strong>Qed titħejja t-tfittxija…</strong>. Għal folder jgħodd dak li jista’ jitfittex, dak li għadu qed jiġi indiċjat u dak mhux indiċjat.",
-        "<strong>L-indiċjar falla</strong> tfisser li Nessie ma setax jaqrah. Agħfas <strong>Erġa’ pprova</strong>, jew agħżel <strong>Erġa’ indiċċja</strong> mill-menu tal-oġġett jekk tista’ teditjah.",
+        "<strong>L-indiċjar falla</strong> tfisser li Nessie ma setax jaqrah. Jekk tista’ teditja l-oġġett, agħfas <strong>Erġa’ pprova</strong> hawn jew agħżel <strong>Erġa’ indiċċja</strong> mill-menu tiegħu.",
         "<strong>Mhux indiċjat</strong> jagħti r-raġuni: id-dokument għadu draft, il-fajl huwa tip li ma jistax jitfittex, huwa akbar minn 128 MiB, ma nstab l-ebda test fih, jew spreadsheet għadu m’għandux verżjoni miżmuma."
       ]
     },
@@ -413,7 +413,7 @@
         "Enter jiftaħ l-oġġett. Right jiftaħ folder u Left imur lura.",
         "Ikteb il-bidu ta’ isem biex taqbeż għalih.",
         "F2 jerġa’ jissemmi, Delete jħassar wara li jistaqsi, u Escape jneħħi l-għażla.",
-        "Ctrl+A jagħżel kollox, Ctrl+I jiftaħ <strong>Ikseb informazzjoni</strong> u Ctrl+Shift+N jagħmel folder ġdid. Browser jista’ jżomm Ctrl+Shift+N għalih innifsu.",
+        "Ctrl+A jagħżel kollox u Ctrl+I jiftaħ <strong>Ikseb informazzjoni</strong>. Shift+N jagħmel folder ġdid.",
         "Shift+F10 jew il-buttuna Menu tiftaħ il-menu tal-oġġett."
       ]
     },

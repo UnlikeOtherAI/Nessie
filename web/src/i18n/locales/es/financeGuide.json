@@ -71,19 +71,19 @@
   "entities": {
     "title": "Configura tus entidades empresariales",
     "text": [
-      "Una entidad empresarial es una empresa, un autónomo, una sociedad o un conjunto de libros personales. Añade una por cada negocio del que tu equipo lleva registros."
+      "Una entidad empresarial es una empresa, un autónomo, una sociedad o un conjunto de libros personales. Añade una por cada empresa de la que tu equipo lleva registros."
     ],
     "steps": [
       "Abre <strong>Admin</strong> › <strong>Ajustes de finanzas</strong> › <strong>Entidades</strong>.",
       "Elige <strong>Añadir entidad comercial</strong>. Se abre el formulario.",
       "Introduce el <strong>Nombre de la entidad</strong>, el <strong>País</strong> (un país de la UE o el Reino Unido), el <strong>Tipo de entidad</strong> y la <strong>Moneda</strong>. La moneda se rellena a partir del país.",
-      "Añade los datos de registro y fiscales que correspondan. Marca <strong>Establecer como entidad predeterminada</strong> si es el negocio principal.",
-      "Elige <strong>Guardar entidad</strong>. El negocio aparece en la lista."
+      "Añade los datos de registro y fiscales que correspondan. Marca <strong>Establecer como entidad predeterminada</strong> si es la empresa principal.",
+      "Elige <strong>Guardar entidad</strong>. La empresa aparece en la lista."
     ],
     "after": [
-      "En la lista puedes abrir la <strong>Configuración de facturas</strong>, abrir el calendario de cumplimiento del negocio, o elegir <strong>Hacer predeterminada</strong> o <strong>Archivar</strong>. No hay forma de editar un negocio guardado en esta pantalla. El primer negocio que añades asume los registros que había antes.",
-      "Cada negocio lleva sus propios libros. El negocio que eliges en la vista general es aquel cuyas cuentas, transacciones, recibos, proveedores, extractos bancarios, informes y libro mayor ves y cambias. Cuando el equipo tiene más de un negocio, esas páginas lo indican en la parte superior. La elección es solo tuya y no cambia nada para otras personas.",
-      "El negocio predeterminado es el que ves hasta que eliges otro. Los gastos del personal, la nómina y los asientos preparados por un agente siempre van a sus libros."
+      "En la lista puedes abrir la <strong>Configuración de facturas</strong>, abrir el calendario de cumplimiento de la empresa, o elegir <strong>Hacer predeterminada</strong> o <strong>Archivar</strong>. No hay forma de editar una empresa guardada en esta pantalla. La primera empresa que añades asume los registros que había antes.",
+      "Cada empresa lleva sus propios libros. La empresa que eliges en la vista general es aquella cuyas cuentas, movimientos, recibos, proveedores, extractos bancarios, informes, libro mayor y nóminas ves y cambias. Cuando el equipo tiene más de una empresa, esas páginas la indican arriba, y un enlace a un registro, como una cuenta o una nómina, también indica su empresa, de modo que una copia del enlace abre los mismos libros. La elección es solo tuya y no cambia nada para los demás.",
+      "La empresa predeterminada es la que ves hasta que eliges otra. Los gastos de personal, los asientos preparados por un agente y los archivos que traes a la nómina van siempre a sus libros."
     ]
   },
   "phone": {
@@ -94,7 +94,7 @@
     "items": [
       "Abre <strong>Filtros</strong> junto al título de una lista para buscar o reducir los resultados. El número del icono indica cuántos filtros están activos.",
       "Cuando añades un recibo en un iPhone o un teléfono Android, <strong>Fotografiar el recibo</strong> usa la cámara.",
-      "Tus negocios están en <strong>Entidades</strong> en el resumen."
+      "Tus empresas están en <strong>Entidades</strong> en el resumen."
     ]
   },
   "assistant": {
@@ -112,11 +112,11 @@
       },
       {
         "term": "Entidad empresarial",
-        "meaning": "Un negocio cuyos libros lleva tu equipo."
+        "meaning": "Una empresa cuyos libros lleva tu equipo."
       },
       {
-        "term": "Negocio predeterminado",
-        "meaning": "El negocio cuyo libro de caja ve el equipo."
+        "term": "Empresa predeterminada",
+        "meaning": "La empresa que ves hasta que elijas otra."
       },
       {
         "term": "Conciliar",

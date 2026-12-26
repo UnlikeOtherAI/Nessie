@@ -68,12 +68,12 @@
     "items": [
       "E-kirja saatmine ootab alati sinu kinnitust. Ükski seade seda ei lülita välja.",
       "Dokumendi loomine, tekstilisamine, ridade lisamine ja lahtrite asendamine ootavad igaüks sinu kinnitust. Kaart näitab täpset teksti või lahtreid ja kinnitamine kirjutab just selle.",
-      "Kalendrisündmuse loomine külalistega, sündmuse külaliste nimekirja muutmine ja sündmuse tühistamine ootavad sinu kinnitust.",
-      "Sündmus ilma külalisteta, muudatus sündmusesse, mis ei puuduta selle külaliste nimekirja, ja sinu vastus kutsele ei oota kinnitust. Google võib külalisi muudatusest siiski teavitada.",
+      "Külalistega kalendrisündmuse loomine, külaliste lisamine sündmusele, külalistega sündmuse muutmine ja sündmuse tühistamine ootavad sinu kinnitust.",
+      "Külalisteta sündmuse loomine, sellise sündmuse muutmine ilma külaliste lisamiseta ja kutsele vastamine ei oota. Korraldajale teatatakse sinu vastusest.",
       "E-kirjade mustandite koostamine ja korrastamine, Meeti lingi loomine ning faili salvestamine Nessie'sse ei oota kinnitust."
     ],
     "after": [
-      "Kui soovid, et agent teeks sinu eest kalendrimuudatusi küsimata, ava oma konto ja kasuta <strong>Kalendri abi</strong> → <strong>Luba agendil käsitleda kalendritoiminguid…</strong>. Vali <strong>Tegutse alati, kui palun, kinnitamata</strong> või <strong>Otsusta kirjutatud märkme piires</strong> ja kirjelda, mida ta tohib otsustada. See kehtib sinu taotlustele, mitte kunagi ajakavadele ega automatiseeringutele, ning mitte kunagi e-kirjade saatmisele."
+      "Kui soovid, et agent teeb kalendrimuudatused sinu eest küsimata, ava oma konto ja kasuta <strong>Kalendri abi</strong> → <strong>Lase agendil kalendritoimingud käsitleda…</strong>. Vali <strong>Tegutse alati, kui palun, ilma kinnitamata</strong> või <strong>Otsusta minu kirjutatud märkme piires</strong> ning kirjelda, mida ta võib otsustada. Su märkust võrreldakse taotlusega, nii et tühistamine ja iga muudatus sündmusele, millel on juba külalised, ootab ikka sinu kinnitust. See kehtib sinu enda taotlustele, mitte kunagi ajastatud ega automatiseeritud toimingutele ning mitte kunagi e-kirja saatmisele."
     ]
   },
   "words": {

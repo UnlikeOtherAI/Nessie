@@ -68,12 +68,12 @@
     "items": [
       "Wysłanie e-maila zawsze czeka na ciebie. Żadne ustawienie tego nie wyłącza.",
       "Utworzenie dokumentu, dopisanie do niego tekstu, dodanie wierszy i zastąpienie komórek czekają na ciebie. Karta pokazuje dokładny tekst albo komórki, a zatwierdzenie zapisuje dokładnie to.",
-      "Utworzenie wydarzenia z gośćmi, zmiana listy gości wydarzenia i odwołanie wydarzenia czekają na ciebie.",
-      "Wydarzenie bez gości, zmiana wydarzenia, która nie dotyczy listy gości, oraz twoja odpowiedź na zaproszenie nie czekają. Google może mimo to powiadomić gości o zmianie.",
+      "Utworzenie wydarzenia z gośćmi, dodanie gości do wydarzenia, zmiana wydarzenia, które ma gości, i odwołanie wydarzenia czekają na ciebie.",
+      "Utworzenie wydarzenia bez gości, zmiana wydarzenia, które nie ma gości, bez dodawania ich, oraz odpowiedź na zaproszenie nie czekają. Organizator zostaje powiadomiony o twojej odpowiedzi.",
       "Pisanie szkiców i porządkowanie e-maili, tworzenie linku Meet oraz zapisywanie pliku w Nessie nie czekają."
     ],
     "after": [
-      "Aby pozwolić agentowi zmieniać kalendarz za ciebie bez pytania, otwórz swoje konto i użyj <strong>Calendar assistance</strong> → <strong>Niech agent obsługuje działania w kalendarzu…</strong>. Wybierz <strong>Działaj, gdy poproszę, bez potwierdzania</strong> albo <strong>Decyduj w ramach notatki, którą napiszę</strong> i opisz, co może rozstrzygać. Dotyczy to tylko próśb, które ty składasz, nigdy harmonogramów ani automatyzacji, i nigdy wysyłania e-maili."
+      "Aby pozwolić agentowi wprowadzać zmiany w kalendarzu bez pytania, otwórz swoje konto i użyj <strong>Pomoc w kalendarzu</strong> → <strong>Pozwól agentowi obsługiwać działania w kalendarzu…</strong>. Wybierz <strong>Działaj zawsze, gdy poproszę, bez potwierdzania</strong> albo <strong>Decyduj w ramach notatki, którą napiszę</strong>, i opisz, co agent może rozstrzygać. Twoja notatka jest sprawdzana względem tego, czego dotyczy prośba, więc odwołanie oraz każda zmiana wydarzenia, które ma już gości, nadal czeka na ciebie. Dotyczy to próśb, które składasz ty, nigdy harmonogramów ani automatyzacji, i nigdy wysyłania e-maili."
     ]
   },
   "words": {

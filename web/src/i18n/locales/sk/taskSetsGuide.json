@@ -126,7 +126,7 @@
       "Napíšte <strong>Pokyny pre príjemcu</strong>. Keď úloha skončí, agent dostane výsledky spolu s nimi."
     ],
     "after": [
-      "Stránka úlohy zobrazuje doručenie ako <strong>Neodoslané</strong>, <strong>Čakajúce</strong>, <strong>Doručené</strong> alebo <strong>Blokované</strong>. Ak je blokované, skontrolujte konverzáciu a vyberte <strong>Skúsiť doručiť znova</strong>. Dokončené položky sa znova nespúšťajú. Samotná účasť v konverzácii agentovi nedovoľuje zdieľať v nej údaje, ktoré ostatní nemusia vidieť."
+      "Stránka úlohy zobrazuje doručenie ako <strong>Neodoslané</strong>, <strong>Čakajúce</strong>, <strong>Doručené</strong> alebo <strong>Blokované</strong>. Ak je blokované, skontrolujte konverzáciu a zvoľte <strong>Skúsiť doručiť znova</strong>. Ak príjemca už tam nie je, na úlohe otvorte <strong>Zmeniť príjemcu</strong>, zvoľte iného a potom zvoľte <strong>Skúsiť doručiť znova</strong>. Dokončené položky sa znova nespustia. Samotná prítomnosť v konverzácii agentovi nedáva právo zdieľať tam údaje, ktoré ostatní nemusia vidieť."
     ]
   },
   "run": {
@@ -134,7 +134,7 @@
     "steps": [
       "Vyberte <strong>Spustiť spracovanie</strong>. Najprv sa súbor naimportuje a potom sa položky spúšťajú jedna po druhej.",
       "Sledujte počet dokončených položiek. <strong>Otvoriť aktuálnu položku</strong> zobrazí položku, ktorá práve beží, a <strong>Obnoviť</strong> načíta najnovší stav.",
-      "Ak chcete na chvíľu zastaviť, vyberte <strong>Pozastaviť dávkovú úlohu</strong>. Aktuálna položka sa zastaví a úloha čaká. <strong>Obnoviť dávkovú úlohu</strong> pokračuje a ponecháva hotové výsledky.",
+      "Ak chcete na chvíľu zastaviť, zvoľte <strong>Pozastaviť dávkovú úlohu</strong>. Aktuálna položka sa zastaví a potom úloha čaká. Keď sa zastaví, <strong>Obnoviť dávkovú úlohu</strong> pokračuje a zachová hotové výsledky.",
       "Ak chcete zastaviť natrvalo, vyberte <strong>Zrušiť dávkovú úlohu</strong>. Zrušenú úlohu nie je možné obnoviť."
     ],
     "after": [
@@ -196,7 +196,7 @@
       },
       {
         "term": "Príjemcu sa nepodarilo kontaktovať",
-        "meaning": "Výsledky sú uložené. Skontrolujte konverzáciu agenta a jeho oprávnenie čítať ich, potom opakujte doručenie."
+        "meaning": "Výsledky sú uložené. Skontrolujte konverzáciu agenta a jeho oprávnenie čítať ich, alebo zvoľte iného príjemcu cez <strong>Zmeniť príjemcu</strong> a potom skúste doručiť znova."
       },
       {
         "term": "Váš prístup potrebuje znovu autorizovať",

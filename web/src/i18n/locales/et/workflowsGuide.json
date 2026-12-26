@@ -65,7 +65,7 @@
       },
       {
         "term": "Sõnumi saatmine",
-        "meaning": "Postitab kindla sõnumi ilma agenti käivitamata. Vali <strong>Kanal</strong> ja kirjuta <strong>Sõnum</strong>. Käivitus postitab sinu nimel, seega pead olema selle kanali liige."
+        "meaning": "Postitab kindla sõnumi ilma agenti käivitamata. Vali <strong>Kanal</strong> ja kirjuta <strong>Sõnum</strong>. Käivitatud töövoog postitab sinu nimel, seega loend näitab ainult kanaleid, kuhu sa saad postitada: need, millega oled liitunud ja mis ei ole piiratud ainult administraatoritele."
       },
       {
         "term": "Teisendus",
@@ -99,11 +99,11 @@
   "test": {
     "title": "Testi töövoogu",
     "steps": [
-      "Disaineris vali <strong>Katsekäivitus</strong>. Nessie salvestab töövoo, paigaldab selle, kui see pole veel paigaldatud, ja alustab käivitust.",
+      "Kujundajas vali <strong>Katsekäivitus</strong>. Nessie salvestab töövoo, paigaldab selle, kui see pole veel paigaldatud, ja käivitab just salvestatud versiooni.",
       "Jälgi lõuendil olevaid samme. Vali samm, et näha selle <strong>Viimast katsekäivitust</strong> koos tulemuse, vea ja väljundiga."
     ],
     "after": [
-      "Katsekäivitus on päris käivitus. Sõnumid saadetakse, agendid töötavad ja salvestatud väärtused muutuvad. Kui see on oluline, suuna see katsekanalile."
+      "Katsekäivitus on päris käivitus. Sõnumid saadetakse, agendid töötavad ja salvestatud väärtused muutuvad. Kui see on oluline, suuna see testkanalile. Katsekäivitus ei muuda seda, mida paigaldus käivitab: selle käivitajad ja <strong>Alusta käitust</strong> jäävad versioonile, millega paigaldati."
     ]
   },
   "install": {

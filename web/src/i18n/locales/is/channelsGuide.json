@@ -126,7 +126,7 @@
       "<strong>Vefkróka.</strong> Leyfðu öðru kerfi að birta skilaboð í rásinni. Sjá <webhooks>vefkróka rásar</webhooks>."
     ],
     "after": [
-      "Undir <strong>Geyma eða eyða</strong> felur <strong>Geyma</strong> rásina af listanum og <strong>Taka úr geymslu</strong> skilar henni. Önnur rás getur tekið heitið meðan hún er í geymslu, og þá er ekki hægt að endurheimta hana undir því heiti. <strong>Eyða</strong> fjarlægir rásina fyrir alla í henni og ekki er hægt að afturkalla það."
+      "Undir <strong>Geyma eða eyða</strong> felur <strong>Geyma</strong> rásina á listanum og <strong>Taka úr geymslu</strong> sækir hana aftur. Til að finna rás í geymslu skaltu opna <strong>Rásir í geymslu</strong> neðst í valmynd rása, velja rásina og opna upplýsingar hennar. Önnur rás getur tekið nafnið á meðan hún er í geymslu, og þá er ekki hægt að endurheimta hana undir því nafni. <strong>Eyða</strong> fjarlægir rásina fyrir alla í henni og ekki er hægt að afturkalla það."
     ]
   },
   "announcements": {
@@ -140,7 +140,7 @@
       "Skrifaðu tilkynninguna, hakaðu í <strong>Krefst staðfestingar</strong> og sendu hana."
     ],
     "items": [
-      "<strong>Skyldubundnar tilkynningar stjórnenda</strong> sendir viðvörun fyrir hverja færslu stjórnanda til allra virkra einstaklinga í rás teymisins, nema gesta. Þöggun rásarinnar slekkur ekki á þeim og rásin verður að vera áfram opinber.",
+      "<strong>Skyldubundnar tilkynningar stjórnenda</strong> sendir viðvörun við hverja færslu stjórnanda til allra virkra notenda í liðinu sem eru í rásinni, nema gesta og höfundarins. Að þagga rásina slekkur ekki á þeim, og rásin verður að vera opin.",
       "Lesendur ýta á <strong>Staðfesta</strong>. Svör eru óvirk við tilkynningu sem krefst staðfestingar.",
       "Höfundur og aðrir stjórnendur tilkynninga ýta á <strong>Skoða staðfestingar</strong> til að sjá hverjir hafa staðfest, hverjir hafa séð hana án þess að staðfesta og hverjir hafa ekki séð hana.",
       "Stjórnandinn sem birti hana getur ýtt á <strong>Minna á þá sem hafa ekki staðfest</strong>."

@@ -92,7 +92,7 @@
       "Cuando Nessie diga <strong>Ordenador conectado</strong>, elige <strong>Continuar</strong> y decide quién más puede usarlo."
     ],
     "after": [
-      "Un ordenador conectado de este modo solo funciona mientras Nessie Desktop esté abierto. Cuando vuelves a abrir la app, se reconecta sola, salvo que la hayas detenido. Si el ordenador sigue apareciendo como desconectado, es posible que tu versión sea antigua: abre el ordenador en <strong>Ordenadores</strong>, elige <strong>Iniciar o detener Nessie Computer en este dispositivo</strong> y luego <strong>Iniciar ordenador</strong>.",
+      "Un ordenador conectado así solo funciona mientras Nessie Desktop esté abierto. Nessie Desktop recuerda los ordenadores que conectas o inicias y vuelve a conectarlos cuando abres la app de nuevo, salvo que los hayas detenido. Las versiones anteriores no lo recordaban. Si acabas de actualizar y el ordenador aparece como desconectado, inícialo una vez: abre el ordenador en <strong>Ordenadores</strong>, elige <strong>Iniciar o detener Nessie Computer en este dispositivo</strong> y luego <strong>Iniciar ordenador</strong>.",
       "Para un ordenador que deba seguir disponible, o para permitir programas y más carpetas, instala <setup>Nessie Computer</setup> y conecta ese."
     ]
   },

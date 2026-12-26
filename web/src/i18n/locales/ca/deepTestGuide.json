@@ -44,7 +44,7 @@
       "Tria <strong>Obre el projecte</strong>."
     ],
     "after": [
-      "En crear el projecte també comença la primera revisió. Si l'últim pas diu que la revisió no s'ha pogut iniciar, obre el projecte i tria <strong>Inicia una revisió</strong>."
+      "En crear el projecte també s’inicia la primera revisió. Si l’últim pas diu que no s’ha pogut iniciar la revisió, obre el projecte i tria el botó que indica: <strong>Inicia una revisió</strong> o <strong>Torna a revisar</strong>."
     ]
   },
   "review": {

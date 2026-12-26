@@ -151,8 +151,8 @@
   "verify": {
     "title": "Auditnapló ellenőrzése és exportálása",
     "steps": [
-      "Nyomja meg az <strong>Integritás ellenőrzése</strong> gombot. Ez a szervezet minden bejegyzését ellenőrzi az azt megelőző bejegyzéshez képest.",
-      "Olvassa el az eredményt. Megmondja, hogy minden bejegyzés ellenőrzött-e, hány régebbi bejegyzés nem ellenőrizhető, mert a ellenőrzés előtt készült, vagy hol nem egyezik a nyomvonal. A bejegyzés megtekintéséhez nyomja meg a <strong>Bejegyzés megnyitása</strong> gombot.",
+      "Nyomja meg az <strong>Integritás ellenőrzése</strong> gombot. A szervezet összes csapatának bejegyzései egy láncban kapcsolódnak össze, ezért az ellenőrzés a lánc minden bejegyzését az előzővel veti össze. Az eredményben szereplő számok csak a kiválasztott csapat naplójára vonatkoznak.",
+      "Olvassa el az eredményt. Megmondja, hogy minden bejegyzés ellenőrzött-e, hány régebbi bejegyzés előzi meg az ellenőrzést, így azokat nem lehet ellenőrizni, vagy hol nem egyezik a nyomvonal. A bejegyzés megtekintéséhez nyomja meg a <strong>Bejegyzés megnyitása</strong> gombot. Más csapat bejegyzésében talált eltérést jelzi, de nem nevezi meg a csapatot.",
       "Másolat készítéséhez állítsa be a szűrőket, és nyomja meg az <strong>Exportálás</strong> gombot. Egy CSV-fájlt kap az összes megfelelő bejegyzésről, vagy mindegyikről, ha nincs szűrő."
     ],
     "after": [

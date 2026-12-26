@@ -92,7 +92,7 @@
       "Kad Nessie parāda <strong>Computer connected</strong>, izvēlieties <strong>Turpināt</strong> un izlemiet, kas vēl var to izmantot."
     ],
     "after": [
-      "Dators, kas savienots šādi, darbojas tikai tad, kad Nessie Desktop ir palaists. Kad lietotni atverat vēlreiz, tā savienojas pati, ja vien nebijāt to apturējis. Ja dators joprojām ir rādīts kā bezsaistē, jūsu versija var būt vecāka: atveriet datoru sadaļā <strong>Datori</strong>, izvēlieties <strong>Sākt vai apturēt Nessie Computer šajā ierīcē</strong>, pēc tam <strong>Sākt datoru</strong>.",
+      "Dators, kas pieslēgts šādi, darbojas tikai tad, kad darbojas Nessie Desktop. Nessie Desktop atceras datoru, ko pieslēdzat vai palaižat, un atkal to pieslēdz, kad atverat lietotni, ja vien to nebijāt apturējis. Vecākas versijas to neatcerēja. Ja tikko atjauninājāt un dators rādās kā bezsaistē, palaidiet to vienu reizi: atveriet datoru sadaļā <strong>Computers</strong>, izvēlieties <strong>Sākt vai apturēt Nessie Computer šajā ierīcē</strong> un pēc tam <strong>Sākt datoru</strong>.",
       "Datoram, kam jābūt pieejamam pastāvīgi, vai lai atļautu programmas un vairāk mapju, instalējiet <setup>Nessie Computer</setup> un savienojiet to."
     ]
   },

@@ -83,7 +83,7 @@
       "<strong>Nastavenia:</strong> meno, úloha, pokyny, osobnosť, úroveň modelu a premýšľanie, úsilie, pracovný kontext, hlas, ktorým hovorí počas hovoru, to-do položky a predvolený cieľ kreditov pre každý beh (odporúčanie, ktoré prácu nikdy nezastaví).",
       "<strong>AGENTS.md a personality.md:</strong> aplikácia tieto súbory číta a ukladá pomocou svojich dokumentových nástrojov. Ponechávajú si svoje názvy a ukladať ich môže len ten, kto smie agenta upravovať.",
       "<strong>Zručnosti, podagenti, pamäte, tímové miestnosti a spúšťače:</strong> ktoré zručnosti používa, komu odovzdáva prácu, či si uchováva pamäte, v ktorých tímových miestnostiach je a čo ho prebúdza.",
-      "<strong>Nástroje, cloudový prehliadač a počítače:</strong> čo agent smie používať, ako to zobrazuje jeho <strong>Prístup</strong> a na ktorých počítačoch smie pracovať."
+      "<strong>Nástroje, cloudový prehliadač a počítače:</strong> čo smie agent používať, ako to ukazuje <strong>Rozšírené → Prístup</strong> na jeho stránke, a na ktorých počítačoch smie pracovať."
     ],
     "after": [
       "Každá zmena vyžaduje rovnaké oprávnenie ako na stránke agenta. Chránené nástroje, cloudový prehliadač, tímové miestnosti a prepínač to-do položiek vyžadujú vlastníka alebo správcu organizácie. Povolenie agentovi používať počítač vyžaduje niekoho, kto ten počítač spravuje.",

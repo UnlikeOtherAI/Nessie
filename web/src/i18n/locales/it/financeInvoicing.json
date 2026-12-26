@@ -11,7 +11,7 @@
     "items": [
       "<strong>Finanze</strong> › <strong>Fatture</strong>, con le viste <strong>Tutte le fatture emesse</strong>, <strong>Bozze</strong> e <strong>Pronte per l’emissione</strong>.",
       "<strong>Finanze</strong> › <strong>Note di credito</strong> e <strong>Finanze</strong> › <strong>Pagamenti ricevuti</strong>.",
-      "<strong>Admin</strong> › <strong>Impostazioni finanziarie</strong> › <strong>Emittente e numerazione</strong>, per i dati della tua attività e le serie di numerazione.",
+      "<strong>Admin</strong> › <strong>Impostazioni finanziarie</strong> › <strong>Emittente e numerazione</strong>, per i dati della tua azienda e le serie di numerazione.",
       "La scheda di un cliente in <strong>Clienti</strong> › <strong>Finanze</strong>, per ciò che quel cliente deve."
     ],
     "after": [
@@ -22,7 +22,7 @@
     "title": "Prima di iniziare",
     "items": [
       "Accetta le condizioni di Finance e controlla il tuo accesso. <finance>Finance: inizia qui</finance> spiega entrambe le cose.",
-      "Aggiungi ogni società, libero professionista o altra attività per cui fatturi come <finance>entità aziendale</finance>.",
+      "Aggiungi ogni società, libero professionista o altra azienda per cui fatturi come <finance>entità aziendale</finance>.",
       "Configura le <crm>schede clienti</crm> del team. Una fattura viene intestata a un cliente da quelle schede."
     ]
   },
@@ -32,7 +32,7 @@
       "Ogni entità aziendale conserva i propri dati, logo, impaginazione, coordinate bancarie, serie di numerazione, bozze e fatture emesse. Per aprire la configurazione di un’entità, scegli <strong>Impostazioni fatturazione</strong> nella panoramica di Finance oppure sotto <strong>Impostazioni finanziarie</strong> › <strong>Entità</strong>."
     ],
     "steps": [
-      "Apri <strong>Admin</strong> › <strong>Impostazioni finanziarie</strong> › <strong>Emittente e numerazione</strong>. Se il team ha più attività, scegli quella da configurare sotto <strong>Entità aziendale</strong>.",
+      "Apri <strong>Admin</strong> › <strong>Impostazioni finanziarie</strong> › <strong>Emittente e numerazione</strong>. Se il team ha più aziende, scegli quella da configurare sotto <strong>Entità aziendale</strong>.",
       "Se non c’è ancora nulla di salvato, puoi scegliere <strong>Precompila dall’entità aziendale</strong> per partire dalla scheda dell’entità.",
       "In <strong>Dati aziendali</strong>, inserisci la ragione sociale, la forma giuridica, l’indirizzo, le registrazioni e i dati di contatto e di registro che devono comparire sui tuoi documenti.",
       "In <strong>Imposte e regole</strong>, verifica il paese, scegli la valuta e registra la registrazione IVA con le date in cui è valida. Inserisci solo date che puoi dimostrare. Una data di fine sconosciuta e l’assenza di data di fine sono risposte diverse.",
@@ -49,15 +49,15 @@
   "countryRules": {
     "title": "Che cosa coprono le regole dei paesi",
     "text": [
-      "Il paese di emissione segue l’entità dell’attività. Nessie ha regole di fatturazione per i 27 paesi dell’UE e per il Regno Unito. Ogni scelta sotto <strong>Regole dei documenti</strong> mostra le date che copre. La data di emissione e quella di fornitura di una fattura devono rientrare entrambe in esse: 2026 e 2027 per le regole UE e UK, e solo 2026 per i due insiemi di regole UK e ceco più vecchi. Quando scegli un paese, una scheda in <strong>Imposte e regole</strong> mostra la sua valuta, le aliquote IVA ordinaria e ridotta, il formato del numero di partita IVA, il registro delle imprese, per quanto tempo vanno conservati i documenti e se richiede fatture elettroniche.",
-      "Se la tua attività usa ancora un insieme di regole UK o ceco più vecchio, cambialo prima di fatturare per il 2027. Un amministratore Finanza apre <strong>Admin</strong> › <strong>Impostazioni finanziarie</strong> › <strong>Emittente e numerazione</strong> › <strong>Imposte e regole</strong>, sceglie le regole più recenti sotto <strong>Regole dei documenti</strong> e sceglie <strong>Salva dati dell’emittente</strong>. Prepara prima le note di credito per le fatture emesse con le regole vecchie. Una nota di credito richiede le regole con cui è stata emessa la sua fattura, e quelle regole non coprono una nota di credito datata dopo il 31 dicembre 2026."
+      "Il paese di emissione segue l’entità dell’azienda. Nessie ha regole di fatturazione per i 27 paesi dell’UE e per il Regno Unito. Ogni scelta sotto <strong>Regole dei documenti</strong> mostra le date che copre. La data di emissione e quella di fornitura di una fattura devono rientrare entrambe in esse: 2026 e 2027 per le regole UE e UK, e solo 2026 per i due insiemi di regole UK e ceco più vecchi. Quando scegli un paese, una scheda in <strong>Imposte e regole</strong> mostra la sua valuta, le aliquote IVA ordinaria e ridotta, il formato del numero di partita IVA, il registro delle imprese, per quanto tempo vanno conservati i documenti e se richiede fatture elettroniche.",
+      "Se la tua azienda usa ancora un insieme di regole UK o ceco più vecchio, cambialo prima di fatturare per il 2027. Un amministratore Finanza apre <strong>Admin</strong> › <strong>Impostazioni finanziarie</strong> › <strong>Emittente e numerazione</strong> › <strong>Imposte e regole</strong>, sceglie le regole più recenti sotto <strong>Regole dei documenti</strong> e sceglie <strong>Salva dati dell’emittente</strong>. Prepara prima le note di credito per le fatture emesse con le regole vecchie. Una nota di credito richiede le regole con cui è stata emessa la sua fattura, e quelle regole non coprono una nota di credito datata dopo il 31 dicembre 2026."
     ],
     "items": [
-      "Le regole UE e UK coprono fatture ordinarie, ridotte e a aliquota zero, fatture di un’attività non registrata ai fini IVA, reverse charge tra imprese UE, esportazioni fuori dal campo IVA e la conversione locale dell’IVA su una fattura in valuta estera. Le regole UK e ceche più vecchie coprono solo fatture nazionali con aliquota ordinaria o emesse da un’attività non registrata ai fini IVA. Le operazioni esenti non sono coperte.",
+      "Le regole UE e UK coprono fatture ordinarie, ridotte e a aliquota zero, fatture di un’azienda non registrata ai fini IVA, reverse charge tra imprese UE, esportazioni fuori dal campo IVA e la conversione locale dell’IVA su una fattura in valuta estera. Le regole UK e ceche più vecchie coprono solo fatture nazionali con aliquota ordinaria o emesse da un’azienda non registrata ai fini IVA. Le operazioni esenti non sono coperte.",
       "Le opzioni contrassegnate <strong>(non supportato)</strong>, come la contabilità per cassa, il regime forfettario, i regimi del margine, i gruppi IVA, l’autofatturazione e l’Irlanda del Nord, non possono essere usate per emettere un documento.",
       "Regno Unito: l’IVA con aliquota ordinaria richiede anche una politica del momento impositivo datata con le relative prove. Questa pagina mostra se ne è registrata una e non può aggiungerla. Senza di essa, non puoi emettere una fattura britannica con aliquota ordinaria.",
       "Repubblica Ceca: le persone responsabili dell’operazione e della registrazione contabile registrano ciascuna una dichiarazione prima che un documento possa essere emesso.",
-      "Dove un paese richiede fatture elettroniche strutturate, la scheda lo indica e Nessie non può preparare la fattura come PDF. Per le fatture nazionali di attività registrate ai fini IVA, questo vale per la Germania e la Slovacchia dal 1° gennaio 2027."
+      "Dove un paese richiede fatture elettroniche strutturate, la scheda lo indica e Nessie non può preparare la fattura come PDF. Per le fatture nazionali di aziende registrate ai fini IVA, questo vale per la Germania e la Slovacchia dal 1° gennaio 2027."
     ]
   },
   "drafts": {

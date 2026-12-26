@@ -44,7 +44,7 @@
       "Kies <strong>Project openen</strong>."
     ],
     "after": [
-      "Met het aanmaken van het project start ook de eerste review. Zegt de laatste stap dat de review niet kon worden gestart, open dan het project en kies <strong>Review starten</strong>."
+      "Met het aanmaken van het project start ook de eerste review. Als de laatste stap zegt dat de review niet kon worden gestart, open je het project en kies je de knop die daar staat: <strong>Review starten</strong> of <strong>Opnieuw beoordelen</strong>."
     ]
   },
   "review": {

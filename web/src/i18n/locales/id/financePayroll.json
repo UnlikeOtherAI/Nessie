@@ -8,7 +8,7 @@
   "where": {
     "title": "Di mana menemukannya",
     "items": [
-      "Di tim Anda, buka <strong>Keuangan</strong>. Pilih <strong>Penggajian</strong> untuk proses gaji, <strong>Orang di penggajian</strong> untuk orang dan kontrak, dan <strong>Waktu dan ketidakhadiran</strong> untuk jam dan cuti.",
+      "Di tim Anda, buka <strong>Keuangan</strong>. Pilih <strong>Penggajian</strong> untuk periode penggajian, <strong>Orang di penggajian</strong> untuk orang dan kontrak, dan <strong>Waktu dan ketidakhadiran</strong> untuk jam kerja dan cuti. Jika tim Anda memiliki lebih dari satu bisnis, periode penggajian, orang, dan pemberi kerja adalah milik bisnis yang Anda pilih di ikhtisar Keuangan, yang disebutkan di bagian atas, sedangkan <strong>Waktu dan ketidakhadiran</strong> mencakup seluruh tim.",
       "Slip gaji, rincian, dan jam Anda sendiri ada di <strong>Keuangan</strong> › <strong>Gaji dan pengeluaran saya</strong>.",
       "Pemberi kerja, departemen, aturan persetujuan, dan peran penggajian ada di <strong>Pengaturan keuangan</strong>, yang dapat Anda buka dari menu Keuangan atau di bawah <strong>Admin</strong>."
     ]
@@ -121,7 +121,7 @@
   "import": {
     "title": "Impor orang, jam, atau jumlah gaji",
     "text": [
-      "Tempel sel atau pilih berkas CSV, TSV, atau XLSX satu lembar dengan encoding UTF-8 yang memiliki judul kolom. Berkas dapat memuat hingga 200 baris, 32 kolom, dan 256 KiB. Simpan rumus sebagai nilai terlebih dahulu."
+      "Tempel sel atau pilih berkas CSV, TSV, atau XLSX satu lembar dengan encoding UTF-8 dan judul kolom. Satu berkas dapat berisi hingga 200 baris, 32 kolom, dan 256 KiB. Simpan rumus sebagai nilai terlebih dahulu. Jika tim Anda memiliki lebih dari satu bisnis, berkas hanya masuk ke penggajian bisnis default, jadi pilih bisnis itu di ikhtisar Keuangan sebelum Anda mengimpor."
     ],
     "steps": [
       "Untuk orang dan kontrak, buka <strong>Orang di penggajian</strong> dan pilih <strong>Impor orang</strong>. Untuk angka dari penyedia penggajian Anda, buka proses gaji draf dan pilih <strong>Impor jumlah</strong>.",

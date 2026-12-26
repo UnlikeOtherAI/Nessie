@@ -82,8 +82,8 @@
     ],
     "after": [
       "Në listë mund të hapni <strong>Cilësimet e faturave</strong>, të hapni kalendarin e pajtueshmërisë së biznesit, të zgjidhni <strong>Vendos si parazgjedhje</strong> ose <strong>Arkivo</strong>. Nuk ka mënyrë për të redaktuar një biznes të ruajtur në këtë ekran. Biznesi i parë që shtoni merr përsipër regjistrat e mbajtura më parë.",
-      "Çdo biznes mban librat e vet. Biznesi që zgjidhni te përmbledhja është ai, llogaritë, transaksionet, faturat e arkëtimit, furnizuesit, deklaratat bankare, raportet dhe libri i madh i të cilit shihni dhe ndryshoni. Kur ekipi ka më shumë se një biznes, këto faqe e emërtojnë në krye. Zgjedhja është vetëm e juaja dhe nuk ndryshon asgjë për personat e tjerë.",
-      "Biznesi parazgjedhur është ai që shihni derisa të zgjidhni një tjetër. Shpenzimet e stafit, paga dhe regjistrimet e përgatitura nga një agjent shkojnë gjithmonë te librat e tij."
+      "Çdo biznes mban librat e veta. Biznesi që zgjidhni në përmbledhje është ai, dhe llogaritë, transaksionet, faturat e marrjes, furnitorët, deklaratat bankare, raportet, librin e madh dhe pagat që shihni dhe ndryshoni janë të tij. Kur ekipi ka më shumë se një biznes, këto faqe e emërtojnë në krye, dhe një lidhje me një regjistrim të vetëm, si një llogari ose një listë pagash, e emëron edhe biznesin e vet, që një kopje e saj të hapë të njëjtët libra. Zgjedhja është vetëm e juaja dhe nuk ndryshon asgjë për të tjerët.",
+      "Biznesi i parazgjedhur është ai që shihni derisa të zgjidhni një tjetër. Shpenzimet e stafit, hyrjet e përgatitura nga një agjent dhe skedarët që sillni në pagat shkojnë gjithmonë te librat e tij."
     ]
   },
   "phone": {
@@ -116,7 +116,7 @@
       },
       {
         "term": "Biznes parazgjedhje",
-        "meaning": "Biznesi, libri i arkës i të cilit e sheh ekipi."
+        "meaning": "Biznesi që shihni derisa të zgjidhni një tjetër."
       },
       {
         "term": "Rakordoj",

@@ -65,7 +65,7 @@
       },
       {
         "term": "Slanje poruke",
-        "meaning": "Objavljuje unapred određenu poruku bez pokretanja agenta. Izaberite <strong>Kanal</strong> i napišite <strong>Poruku</strong>. Pokretanje objavljuje u vaše ime, pa morate biti član tog kanala."
+        "meaning": "Šalje fiksnu poruku bez pokretanja agenta. Izaberite <strong>Kanal</strong> i napišite <strong>Poruku</strong>. Pokretanje koje započnete šalje poruku u vaše ime, pa lista prikazuje samo kanale u kojima možete da pišete: one u kojima ste učlanjeni a koji nisu ograničeni na administratore."
       },
       {
         "term": "Transformacija",
@@ -99,11 +99,11 @@
   "test": {
     "title": "Probajte tok rada",
     "steps": [
-      "U dizajneru izaberite <strong>Probno pokretanje</strong>. Nessie čuva tok rada, instalira ga ako nije već instaliran i pokreće izvršavanje.",
+      "U dizajneru izaberite <strong>Probno pokretanje</strong>. Nessie čuva tok rada, instalira ga ako nije instaliran i pokreće ono što ste upravo sačuvali.",
       "Pratite korake na platnu. Izaberite korak da vidite njegovo <strong>Poslednje probno pokretanje</strong>, sa rezultatom, greškom i izlazom."
     ],
     "after": [
-      "Probno izvršavanje je pravo izvršavanje. Poruke se šalju, agenti rade i sačuvane vrednosti se menjaju. Ako je to važno, usmerite ga na probni kanal."
+      "Probno pokretanje je pravo pokretanje. Poruke se šalju, agenti rade i sačuvane vrednosti se menjaju. Ako je to važno, usmerite ga na probni kanal. Probno pokretanje ne menja ono što instalacija pokreće: njeni okidači i <strong>Pokreni izvršavanje</strong> zadržavaju verziju sa kojom je instalirana."
     ]
   },
   "install": {

@@ -92,7 +92,7 @@
       "Kai Nessie parodys <strong>Kompiuteris prijungtas</strong>, pasirinkite <strong>Tęsti</strong> ir nuspręskite, kas dar gali juo naudotis."
     ],
     "after": [
-      "Kompiuteris, prijungtas šiuo būdu, veikia tik tada, kai veikia Nessie Desktop. Atidarius programą iš naujo, ji prisijungia pati, nebent buvo sustabdyta. Jei kompiuteris vis dar rodomas kaip neprisijungęs, jūsų versija gali būti senesnė: atidarykite kompiuterį skiltyje <strong>Kompiuteriai</strong>, pasirinkite <strong>Paleisti arba sustabdyti Nessie Computer šiame įrenginyje</strong>, tada <strong>Paleisti kompiuterį</strong>.",
+      "Kompiuteris, prijungtas šiuo būdu, veikia tik tol, kol veikia Nessie Desktop. Nessie Desktop prisimena kompiuterį, kurį prijungėte arba paleidote, ir vėl jį prijungia, kai atidarote programą, nebent buvote jį sustabdę. Senesnės versijos to neprisimindavo. Jei ką tik atnaujinote ir kompiuteris rodomas kaip atjungtas, paleiskite jį vieną kartą: atidarykite kompiuterį skiltyje <strong>Kompiuteriai</strong>, pasirinkite <strong>Paleisti arba sustabdyti Nessie Computer šiame įrenginyje</strong>, tada <strong>Paleisti kompiuterį</strong>.",
       "Kompiuteriui, kuris turi likti pasiekiamas, arba norint leisti programas ir daugiau aplankų, įdiekite <setup>Nessie Computer</setup> ir prijunkite jį."
     ]
   },

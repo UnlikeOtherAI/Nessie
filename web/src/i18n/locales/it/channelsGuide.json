@@ -126,7 +126,7 @@
       "<strong>Webhook.</strong> Permettono a un altro sistema di pubblicare nel canale. Vedi <webhooks>webhook dei canali</webhooks>."
     ],
     "after": [
-      "Sotto <strong>Archivia o elimina</strong>, <strong>Archivio</strong> nasconde il canale dall’elenco e <strong>Ripristina archivio</strong> lo riporta. Mentre è archiviato, un altro canale può prendere il nome, e allora non può essere ripristinato con quel nome. <strong>Elimina</strong> rimuove il canale per tutti i suoi membri e non si può annullare."
+      "In <strong>Archivia o elimina</strong>, <strong>Archivio</strong> nasconde il canale dall’elenco e <strong>Ripristina archivio</strong> lo riporta. Per trovare un canale archiviato, apri <strong>Canali archiviati</strong> in fondo al menu Canali, scegli il canale e apri i suoi dettagli. Mentre è archiviato, un altro canale può prendere il suo nome, e allora non può essere ripristinato con quel nome. <strong>Elimina</strong> rimuove il canale per tutti i suoi membri e non si può annullare."
     ]
   },
   "announcements": {
@@ -140,7 +140,7 @@
       "Scrivi l’annuncio, spunta <strong>Richiede conferma</strong> e invialo."
     ],
     "items": [
-      "<strong>Annunci obbligatori degli amministratori</strong> invia un avviso per ogni messaggio di un amministratore a ciascuna persona attiva nel team del canale, tranne gli ospiti. Disattivare le notifiche del canale non li spegne, e il canale deve restare pubblico.",
+      "<strong>Annunci obbligatori degli amministratori</strong> invia un avviso per ogni post di un amministratore a ogni persona attiva nel team del canale, tranne gli ospiti e l’autore. Silenziare il canale non li disattiva, e il canale deve restare pubblico.",
       "I lettori premono <strong>Conferma</strong>. Le risposte sono disattivate per un annuncio che richiede conferma.",
       "L’autore e gli altri amministratori degli annunci premono <strong>Mostra conferme</strong> per vedere chi ha confermato, chi l’ha visto senza confermare e chi non l’ha ancora visto.",
       "L’amministratore che lo ha pubblicato può premere <strong>Ricorda a chi non ha confermato</strong>."

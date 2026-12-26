@@ -151,8 +151,8 @@
   "verify": {
     "title": "Tarkista ja vie tarkastusloki",
     "steps": [
-      "Paina <strong>Tarkista eheys</strong>. Se vertaa jokaista organisaation merkintää edeltävään merkintään.",
-      "Lue tulos. Se kertoo, että kaikki merkinnät on tarkistettu, kuinka monta vanhempaa merkintää ei voida tarkistaa, koska ne ovat ennen tarkistuksen käyttöönottoa, tai missä jäljitys ei täsmää. Nähdäksesi merkinnän paina <strong>Avaa tämä merkintä</strong>.",
+      "Paina <strong>Tarkista eheys</strong>. Kaikkien organisaation tiimien merkinnät on linkitetty yhdeksi ketjuksi, joten järjestelmä tarkistaa jokaisen ketjun merkinnän edellisen merkinnän perusteella. Tuloksen luvut koskevat vain valitun tiimin lokia.",
+      "Lue tulos. Siinä kerrotaan, että kaikki merkinnät on vahvistettu, kuinka monta vanhempaa merkintää on ennen vahvistusta eikä niitä voi tarkistaa, tai missä jälki ei täsmää. Paina <strong>Avaa tämä merkintä</strong> nähdäksesi sen. Toisen tiimin merkinnän epäsuhta ilmoitetaan ilman, että sitä nimetään.",
       "Ottaaksesi kopion aseta suodattimet ja paina <strong>Vienti</strong>. Saat CSV-tiedoston, jossa on jokainen vastaava merkintä, tai kaikki merkinnät, jos suodatinta ei ole asetettu."
     ],
     "after": [

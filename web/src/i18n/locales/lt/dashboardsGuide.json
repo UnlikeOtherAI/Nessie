@@ -68,7 +68,7 @@
     ],
     "after": [
       "Išdėstymas išsaugomas kiekvieno tempimo ar dydžio keitimo pabaigoje: eilutė po antrašte rodo <strong>Saugoma…</strong>, tada <strong>Išsaugota</strong>. <strong>Atlikta</strong> tik išeina iš redagavimo, todėl nėra ko išsaugoti ar atmesti. Jei kas nors kitas pakeitė skydelį, kol jūs jį tvarkėte, eilutėje rodoma <strong>Ką tik atnaujino kažkas kitas</strong>, ir skydelis įkeliamas iš naujo su jų pakeitimu.",
-      "Skydelis saugo atskirą išdėstymą plačiam, vidutiniam ir telefono pločio ekranui. Tvarkote tą, kurį žiūrite.",
+      "Skydelis turi atskirą išdėstymą plačiam, vidutinio pločio ir telefono pločio ekranui. Tvarkote tą, kurį šiuo metu žiūrite. <strong>Redaguoti</strong> ir pervadinti gali skydelio sukūrėjas, žmogus, kuriam suteikta redagavimo teisė, ir organizacijos savininkai bei administratoriai. Visi kiti jį tik skaito.",
       "Skydelis, atidarytas šalia pokalbio, tvarkomas taip pat, su <strong>Redaguoti išdėstymą</strong> ir <strong>Atlikta</strong>.",
       "Skydelį galima išdėstyti ir telefono bei planšetės programėlėse: viršuje dešinėje esančiame meniu pasirinkite <strong>Redaguoti</strong>, tada vilkite valdiklį už rankenėlės arba naudokite jo meniu esančias perkėlimo ir dydžio parinktis. Telefone rodomas vienas stulpelis, kuriame keičiate valdiklių tvarką ir aukštį; platesniame ekrane galite keisti ir jų plotį bei išdėstyti juos greta."
     ]
@@ -196,7 +196,7 @@
       "Įveskite naują pavadinimą ir paspauskite Enter. Escape palieka senąjį pavadinimą. Telefono ir planšetės programose meniu viršutiniame dešiniajame kampe pasirinkite <strong>Pervadinti skydelį</strong>."
     ],
     "after": [
-      "Pervadinti gali skydelio kūrėjas ir organizacijos savininkai bei administratoriai. Archyvuoto projekto skydelių pervadinti negalima."
+      "Pervadinti gali skydelio sukūrėjas, žmogus, kuriam suteikta redagavimo teisė, ir organizacijos savininkai bei administratoriai. Archyvuoto projekto skydelių pervadinti negalima."
     ]
   }
 }

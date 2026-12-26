@@ -68,12 +68,12 @@
     "items": [
       "Enviar un correo siempre espera tu aprobación. Ningún ajuste lo desactiva.",
       "Crear un documento, añadirle texto, añadir filas y reemplazar celdas esperan tu aprobación. La tarjeta muestra el texto o las celdas exactas, y al aprobar se escribe exactamente eso.",
-      "Crear un evento de calendario con invitados, cambiar la lista de invitados de un evento y cancelar un evento esperan tu aprobación.",
-      "Un evento sin invitados, un cambio en un evento que no toca su lista de invitados y tu respuesta a una invitación no esperan. Google puede avisar igualmente a los invitados del cambio.",
+      "Crear un evento de calendario con invitados, añadir invitados a un evento, cambiar un evento que tiene invitados y cancelar un evento esperan tu confirmación.",
+      "Crear un evento sin invitados, cambiar un evento que no los tiene sin añadir ninguno y responder a una invitación no esperan. A la persona organizadora se le informa de tu respuesta.",
       "Redactar y organizar correos, crear un enlace de Meet y guardar un archivo en Nessie no esperan."
     ],
     "after": [
-      "Para que un agente haga cambios en tu calendario sin preguntar, abre tu cuenta y usa <strong>Ayuda con el calendario</strong> → <strong>Permitir que un agente gestione el calendario…</strong>. Elige <strong>Actuar cuando lo pida, sin confirmar</strong>, o <strong>Decidir según la nota que escriba</strong> y describe lo que puede decidir. Esto cubre las peticiones que tú haces, nunca horarios ni automatizaciones, y nunca el envío de correos."
+      "Para que un agente haga cambios en tu calendario sin preguntarte, abre tu cuenta y usa <strong>Ayuda con el calendario</strong> → <strong>Permitir que un agente gestione el calendario…</strong>. Elige <strong>Actuar cuando lo pida, sin confirmar</strong> o <strong>Decidir según la nota que escriba</strong>, y describe lo que puede decidir. Tu nota se compara con lo que pide la solicitud, así que una cancelación y cualquier cambio en un evento que ya tiene invitados siguen esperando tu confirmación. Esto cubre las solicitudes que tú haces, nunca los horarios ni las automatizaciones, y nunca el envío de correos."
     ]
   },
   "words": {

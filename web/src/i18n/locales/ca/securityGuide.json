@@ -151,8 +151,8 @@
   "verify": {
     "title": "Comprova i exporta el registre d’auditoria",
     "steps": [
-      "Prem <strong>Verifica la integritat</strong>. Comprova cada entrada de l’organització amb l’anterior.",
-      "Llegeix el resultat. Indica que totes les entrades s’han verificat, quantes de més antigues són anteriors a la verificació i no es poden comprovar, o on la traça no coincideix. Prem <strong>Obre aquesta entrada</strong> per veure-la.",
+      "Prem <strong>Verifica la integritat</strong>. Les entrades de tots els equips de l’organització estan enllaçades en una sola cadena, de manera que comprova cada entrada d’aquesta cadena contra l’anterior. Els recomptes del resultat són només els del registre de l’equip seleccionat.",
+      "Llegeix el resultat. Indica que totes les entrades s’han verificat, quantes de més antigues són anteriors a la verificació i no es poden comprovar, o on la traça no coincideix. Prem <strong>Obre aquesta entrada</strong> per veure-la. Una discrepància en una entrada d’un altre equip s’informa sense dir-ne el nom.",
       "Per fer-ne una còpia, defineix els filtres i prem <strong>Exporta</strong>. Obtens un fitxer CSV amb cada entrada que coincideix, o totes si no hi ha cap filtre."
     ],
     "after": [

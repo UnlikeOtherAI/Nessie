@@ -68,12 +68,12 @@
     "items": [
       "Sähköpostin lähettäminen odottaa aina sinua. Mikään asetus ei kytke tätä pois.",
       "Asiakirjan luominen, tekstin lisääminen siihen, rivien lisääminen ja solujen korvaaminen odottavat kukin sinua. Kortissa näkyy tarkka teksti tai solut, ja hyväksyntä kirjoittaa juuri sen.",
-      "Vieraiden kanssa tehtävän kalenteritapahtuman luominen, tapahtuman vierasluettelon muuttaminen ja tapahtuman peruminen odottavat sinua.",
-      "Tapahtuma ilman vieraita, muutos tapahtumaan, joka ei koske sen vierasluetteloa, ja vastauksesi kutsuun eivät odota. Google voi silti kertoa muutoksesta vieraille.",
+      "Vieraita sisältävän kalenteritapahtuman luominen, vieraiden lisääminen tapahtumaan, vieraita sisältävän tapahtuman muuttaminen ja tapahtuman peruminen odottavat sinun hyväksyntääsi.",
+      "Tapahtuman luominen ilman vieraita, ilman vieraita olevan tapahtuman muuttaminen lisäämättä vieraita ja kutsuun vastaaminen eivät odota hyväksyntää. Järjestäjälle ilmoitetaan vastauksestasi.",
       "Sähköpostin luonnostelu ja järjestäminen, Meet-linkin luominen ja tiedoston tallentaminen Nessieen eivät odota."
     ],
     "after": [
-      "Jos haluat antaa agentin tehdä kalenterimuutoksia puolestasi kysymättä, avaa tilisi ja käytä kohtaa <strong>Kalenteriavustus</strong> → <strong>Anna agentin hoitaa kalenteritoimet…</strong>. Valitse <strong>Toimi aina, kun pyydän, ilman vahvistusta</strong> tai <strong>Päätä kirjoittamani muistiinpanon rajoissa</strong> ja kuvaile, mitä se saa päättää. Tämä koskee sinun pyyntöjäsi, ei koskaan aikatauluja tai automaatioita, eikä koskaan sähköpostin lähettämistä."
+      "Jos haluat antaa agentin tehdä kalenterimuutoksia puolestasi kysymättä, avaa tilisi ja käytä kohtaa <strong>Kalenteriavustus</strong> → <strong>Anna agentin hoitaa kalenteritoimet…</strong>. Valitse <strong>Toimi aina, kun pyydän, ilman vahvistusta</strong> tai <strong>Päätä kirjoittamasi muistiinpanon rajoissa</strong> ja kuvaa, mitä agentti saa päättää. Muistiinpanosi tarkistetaan pyynnön sisältöä vasten, joten peruutus ja kaikki muutokset tapahtumaan, jolla on jo vieraita, odottavat silti sinun hyväksyntääsi. Tämä koskee vain sinun tekemiäsi pyyntöjä, ei koskaan aikatauluja tai automaatioita, eikä koskaan sähköpostin lähettämistä."
     ]
   },
   "words": {

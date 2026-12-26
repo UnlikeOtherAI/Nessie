@@ -84,7 +84,7 @@
   "computerAddAccountInMenuBar": "Otevřete Nessie Computer v panelu nabídek a zvolte Přidat účet.",
   "computerStorageUnresolved": "Nessie Desktop na tomto počítači nenašel svou soukromou složku.",
   "computerConnectFailed": "Nessie tento počítač nepřijal. Zkontrolujte připojení k internetu a to, zda je počítač v Nessie stále připojen.",
-  "computerNotPaired": "Tento počítač nebyl v tomto Nessie Desktopu spárován.",
+  "computerNotPaired": "Tento počítač nebyl v této aplikaci Nessie Desktop spárován.",
   "computerStillStopping": "Nessie Computer se stále zastavuje. Počkejte, až skončí, a teprve potom ho spusťte znovu.",
   "computerStopPending": "Nessie Computer se stále zastavuje. Nessie Desktop mu nechá dokončit zavření jeho relací.",
   "computerForgetWhileStopping": "Nessie Computer se stále zastavuje. Počkejte, až skončí, a teprve potom spárování zapomeňte.",
@@ -103,6 +103,6 @@
   "computerUnsupportedPlatform": "Nessie Computer je dostupný v macOS, Windows a Linuxu.",
   "computerReleaseCheckFailed": "Nessie Desktop nemohl ověřit podpis své verze.",
   "computerBundleNotFound": "Nessie Desktop nenašel své vlastní soubory aplikace.",
-  "computerNeedsPinnedPublisher": "Nessie Computer potřebuje vydání Nessie Desktopu s připnutým vydavatelem pro Windows.",
+  "computerNeedsPinnedPublisher": "Nessie Computer potřebuje vydanou verzi aplikace Nessie Desktop s připnutým vydavatelem pro Windows.",
   "computerNeedsPublisherSignature": "Nessie Computer potřebuje podpis připnutého vydavatele pro Windows."
 }

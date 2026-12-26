@@ -151,8 +151,8 @@
   "verify": {
     "title": "Seiceáil agus easpórtáil an loga iniúchta",
     "steps": [
-      "Brúigh <strong>Fíoraigh sláine</strong>. Seiceálann sé gach iontráil den eagraíocht i gcoinne an iontrála roimhe.",
-      "Léigh an toradh. Deir sé go bhfíoraíodh gach iontráil, cé mhéad iontráil níos sine a bhí ann roimh an bhfíorú agus nach féidir iad a sheiceáil, nó cá bhfuil an rian nach mbíonn ag teacht leis. Brúigh <strong>Oscail an iontráil sin</strong> chun í a fheiceáil.",
+      "Brúigh <strong>Fíoraigh sláine</strong>. Tá iontrálacha gach foirne san eagraíocht nasctha i slabhra amháin, mar sin seiceálann sé gach iontráil den slabhra sin i gcoinne an iontrálacha roimhe. Is de log na foirne roghnaithe amháin na huimhreacha sa toradh.",
+      "Léigh an toradh. Deir sé go bhfuil gach iontráil fíoraithe, cé mhéad iontráil níos sine a tháinig roimh an bhfíorú agus nach féidir a sheiceáil, nó cá bhfuil an rian ag teacht ar neamhréir. Brúigh <strong>Oscail an iontráil sin</strong> chun í a fheiceáil. Tuairiscítear neamhréir in iontráil foirne eile gan an fhoireann a ainmniú.",
       "Chun cóip a thógáil, socraigh do scagairí agus brúigh <strong>Easpórtáil</strong>. Faigheann tú comhad CSV de gach iontráil a mheaitseálann, nó de gach ceann mura bhfuil scagaire socraithe."
     ],
     "after": [

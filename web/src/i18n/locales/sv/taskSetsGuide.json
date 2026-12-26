@@ -126,7 +126,7 @@
       "Skriv <strong>Mottagarinstruktioner</strong>. När jobbet är klart får agenten resultaten tillsammans med dem."
     ],
     "after": [
-      "Jobbsidan visar leveransen som <strong>Inte skickad</strong>, <strong>Väntande</strong>, <strong>Levererad</strong> eller <strong>Blockerad</strong>. Om den är blockerad kontrollerar du konversationen och väljer <strong>Försök leverera igen</strong>. De färdiga objekten körs inte igen. Att vara med i en konversation gör inte i sig att en agent får dela data där som de andra kanske inte ser."
+      "Jobbsidan visar leveransen som <strong>Inte skickad</strong>, <strong>Väntande</strong>, <strong>Levererad</strong> eller <strong>Blockerad</strong>. Om den är blockerad kontrollerar du konversationen och väljer <strong>Försök leverera igen</strong>. Om mottagaren inte längre finns öppnar du <strong>Byt mottagare</strong> på jobbet, väljer en annan och väljer sedan <strong>Försök leverera igen</strong>. De färdiga objekten körs inte igen. Att vara i en konversation ger i sig inte en agent rätt att dela data där som inte alla andra kan se."
     ]
   },
   "run": {
@@ -134,7 +134,7 @@
     "steps": [
       "Välj <strong>Starta bearbetning</strong>. En fil importeras först, och sedan körs objekten ett i taget.",
       "Följ antalet slutförda objekt. <strong>Öppna aktuell post</strong> visar den som körs nu, och <strong>Uppdatera</strong> läser det senaste läget.",
-      "För att stoppa en stund väljer du <strong>Pausa batchjobb</strong>. Det aktuella objektet stoppar, sedan väntar jobbet. <strong>Återuppta batchjobb</strong> fortsätter och behåller de färdiga resultaten.",
+      "För att stanna en stund väljer du <strong>Pausa batchjobb</strong>. Det aktuella objektet stannar, sedan väntar jobbet. När det har stannat fortsätter <strong>Återuppta batchjobb</strong> och behåller redan klara resultat.",
       "För att stoppa för gott väljer du <strong>Avbryt batchjobb</strong>. Ett avbrutet jobb kan inte återupptas."
     ],
     "after": [
@@ -196,7 +196,7 @@
       },
       {
         "term": "Mottagaren kunde inte nås",
-        "meaning": "Resultaten är sparade. Kontrollera agentens konversation och dess behörighet att läsa dem, och försök sedan leverera igen."
+        "meaning": "Resultaten är sparade. Kontrollera agentens konversation och dess behörighet att läsa dem, eller välj en annan mottagare med <strong>Byt mottagare</strong> och försök leverera igen."
       },
       {
         "term": "Din åtkomst behöver godkännas på nytt",

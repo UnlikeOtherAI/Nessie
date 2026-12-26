@@ -126,7 +126,7 @@
       "<strong>Webhooks.</strong> Permet que un altre sistema publiqui al canal. Consulta <webhooks>webhooks del canal</webhooks>."
     ],
     "after": [
-      "Sota <strong>Arxiva o suprimeix</strong>, <strong>Arxiva</strong> amaga el canal de la llista i <strong>Desarxiva</strong> el torna a mostrar. Un altre canal pot agafar el nom mentre està arxivat, i aleshores no es pot restaurar amb aquest nom. <strong>Suprimeix</strong> elimina el canal per a tothom que n’és membre i no es pot desfer."
+      "Sota <strong>Arxiva o suprimeix</strong>, <strong>Arxiva</strong> amaga el canal de la llista i <strong>Desarxiva</strong> el torna a mostrar. Per trobar un canal arxivat, obre <strong>Canals arxivats</strong> al final del menú de Canals, tria el canal i obre’n els detalls. Un altre canal pot agafar el nom mentre està arxivat; en aquest cas no es pot recuperar amb aquest nom. <strong>Suprimeix</strong> elimina el canal per a tothom que hi és i no es pot desfer."
     ]
   },
   "announcements": {
@@ -140,7 +140,7 @@
       "Escriu l’anunci, marca <strong>Requereix confirmació</strong> i envia’l."
     ],
     "items": [
-      "<strong>Anuncis obligatoris dels administradors</strong> envia una alerta per a cada publicació d'administrador a cada persona activa de l'equip del canal, excepte els convidats. Silenciar el canal no els desactiva, i el canal ha de continuar sent públic.",
+      "<strong>Anuncis obligatoris dels administradors</strong> envia un avís per a cada publicació d’administrador a cada persona activa de l’equip del canal, excepte els convidats i l’autor. Silenciar el canal no els desactiva, i el canal ha de ser públic.",
       "Els lectors prem <strong>Confirma la lectura</strong>. Les respostes es desactiven en un anunci que requereix confirmació.",
       "L’autor i els altres administradors d’anuncis prem <strong>Mostra les confirmacions</strong> per veure qui l’ha confirmat, qui l’ha vist sense confirmar-lo i qui no l’ha vist.",
       "L’administrador que el va publicar pot prémer <strong>Recorda als qui no han confirmat</strong>."

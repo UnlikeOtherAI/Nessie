@@ -8,7 +8,7 @@
   "where": {
     "title": "Kur tai rasti",
     "items": [
-      "Savo komandoje atidarykite <strong>Finansai</strong>. Mokėjimo ciklams pasirinkite <strong>Payroll</strong>, asmenims ir sutartims – <strong>Asmenys, gaunantys atlyginimą</strong>, valandoms ir atostogoms – <strong>Laikas ir nebuvimai</strong>.",
+      "Komandoje atidarykite <strong>Finansai</strong>. Pasirinkite <strong>Darbo užmokestis</strong> darbo užmokesčio laikotarpiams, <strong>Asmenys, gaunantys atlyginimą</strong> žmonėms ir sutartims, o <strong>Laikas ir nebuvimai</strong> valandoms ir atostogoms. Jei komandoje yra daugiau nei viena įmonė, darbo užmokesčio laikotarpiai, žmonės ir darbdaviai yra to verslo, kurį pasirinkote Finansų apžvalgoje, o viršuje pateikiamas jo pavadinimas; <strong>Laikas ir nebuvimai</strong> apima visą komandą.",
       "Jūsų pačių atlyginimų lapeliai, duomenys ir valandos yra skiltyje <strong>Finansai</strong> › <strong>Mano darbo užmokestis ir išlaidos</strong>.",
       "Darbdaviai, skyriai, patvirtinimo taisyklės ir algų vaidmenys yra <strong>Finansų nustatymuose</strong>, kuriuos atidarote iš Finansų meniu arba skiltyje <strong>Administravimas</strong>."
     ]
@@ -121,7 +121,7 @@
   "import": {
     "title": "Importuokite asmenis, valandas ar mokėjimo sumas",
     "text": [
-      "Įklijuokite langelius arba pasirinkite UTF-8 CSV, TSV ar vieno lapo XLSX failą su stulpelių antraštėmis. Faile gali būti iki 200 eilučių, 32 stulpelių ir 256 KiB. Pirmiausia išsaugokite formules kaip reikšmes."
+      "Įklijuokite langelius arba pasirinkite UTF-8 CSV, TSV ar vieno lapo XLSX failą su stulpelių antraštėmis. Failas gali turėti iki 200 eilučių, 32 stulpelių ir 256 KiB. Pirmiausia išsaugokite formules kaip reikšmes. Jei komandoje yra daugiau nei viena įmonė, failai patenka tik į numatytosios įmonės darbo užmokestį, todėl prieš importuodami pasirinkite tą įmonę Finansų apžvalgoje."
     ],
     "steps": [
       "Asmenims ir sutartims atidarykite <strong>Asmenys, gaunantys atlyginimą</strong> ir pasirinkite <strong>Importuoti asmenis</strong>. Sumoms iš savo algų paslaugų teikėjo atidarykite mokėjimo ciklo juodraštį ir pasirinkite <strong>Įkelti sumas</strong>.",

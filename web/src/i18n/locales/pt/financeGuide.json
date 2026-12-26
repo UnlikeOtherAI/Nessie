@@ -82,8 +82,8 @@
     ],
     "after": [
       "Na lista pode abrir as <strong>Definições de faturas</strong>, abrir o calendário de conformidade do negócio, escolher <strong>Definir como predefinido</strong> ou <strong>Arquivar</strong>. Não há forma de editar um negócio guardado neste ecrã. O primeiro negócio que adicionar assume os registos guardados antes dele.",
-      "Cada negócio mantém as suas próprias contas. O negócio que escolher na visão geral é aquele cujas contas, movimentos, recibos, fornecedores, extratos bancários, relatórios e razão vê e altera. Quando a equipa tem mais de um negócio, estas páginas indicam o nome no topo. A escolha é só sua e não altera nada para as outras pessoas.",
-      "O negócio predefinido é aquele que vê até escolher outro. As despesas de colaboradores, os salários e os lançamentos preparados por um agente vão sempre para os seus livros."
+      "Cada empresa mantém os seus próprios livros. A empresa que escolher na visão geral é aquela cujas contas, movimentos, recibos, fornecedores, extratos bancários, relatórios, livro-razão e processamento salarial vê e altera. Quando a equipa tem mais de uma empresa, essas páginas indicam-na no topo, e uma ligação para um registo, como uma conta ou um processamento salarial, também indica a sua empresa, para que a cópia abra os mesmos livros. A escolha é só sua e não altera nada para as outras pessoas.",
+      "A empresa predefinida é aquela que vê até escolher outra. As despesas dos colaboradores, os lançamentos preparados por um agente e os ficheiros que traz para o processamento salarial vão sempre para os livros dessa empresa."
     ]
   },
   "phone": {
@@ -116,7 +116,7 @@
       },
       {
         "term": "Negócio predefinido",
-        "meaning": "O negócio cujo livro de caixa a equipa vê."
+        "meaning": "A empresa que vê até escolher outra."
       },
       {
         "term": "Reconciliar",

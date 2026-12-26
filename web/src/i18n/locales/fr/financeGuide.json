@@ -82,8 +82,8 @@
     ],
     "after": [
       "Dans la liste, vous pouvez ouvrir les <strong>Paramètres de facturation</strong>, ouvrir le calendrier de conformité de l’entreprise, ou choisir <strong>Définir par défaut</strong> ou <strong>Archiver</strong>. Il n’est pas possible de modifier une entreprise enregistrée sur cet écran. La première entreprise que vous ajoutez reprend les données tenues avant elle.",
-      "Chaque entreprise tient ses propres livres. L’entreprise que vous choisissez dans l’aperçu est celle dont vous voyez et modifiez les comptes, transactions, reçus, fournisseurs, relevés bancaires, rapports et grand livre. Lorsque l’équipe a plusieurs entreprises, ces pages la nomment en haut. Ce choix ne vous appartient qu’à vous et ne change rien pour les autres.",
-      "L’entreprise par défaut est celle que vous voyez tant que vous n’en choisissez pas une autre. Les notes de frais du personnel, la paie et les écritures préparées par un agent vont toujours dans ses livres."
+      "Chaque entreprise tient ses propres comptes. L’entreprise choisie dans la vue d’ensemble est celle dont vous voyez et modifiez les comptes, les opérations, les justificatifs, les fournisseurs, les relevés bancaires, les rapports, le grand livre et la paie. Lorsque l’équipe a plusieurs entreprises, ces pages en indiquent le nom en haut, et un lien vers un enregistrement, comme un compte ou une période de paie, indique aussi son entreprise, afin qu’une copie de ce lien ouvre les mêmes comptes. Le choix est le vôtre seul et ne change rien pour les autres.",
+      "L’entreprise par défaut est celle que vous voyez tant que vous n’en choisissez pas une autre. Les notes de frais du personnel, les écritures préparées par un agent et les fichiers que vous importez dans la paie vont toujours dans ses comptes."
     ]
   },
   "phone": {
@@ -116,7 +116,7 @@
       },
       {
         "term": "Entreprise par défaut",
-        "meaning": "L’entreprise dont l’équipe voit le livre de caisse."
+        "meaning": "L’entreprise que vous voyez tant que vous n’en choisissez pas une autre."
       },
       {
         "term": "Rapprocher",

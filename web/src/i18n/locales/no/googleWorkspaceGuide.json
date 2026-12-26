@@ -68,12 +68,12 @@
     "items": [
       "Å sende en e-post venter alltid på deg. Ingen innstilling slår dette av.",
       "Å opprette et dokument, legge til tekst i et, legge til rader og erstatte celler venter hver på deg. Kortet viser den nøyaktige teksten eller cellene, og godkjenning skriver akkurat det.",
-      "Å opprette en kalenderhendelse med gjester, endre gjesteliste for en hendelse og avlyse en hendelse venter på deg.",
-      "En hendelse uten gjester, en endring i en hendelse som ikke berører gjestelisten, og ditt svar på en invitasjon venter ikke. Google kan likevel informere gjestene om endringen.",
+      "Å opprette en kalenderhendelse med gjester, legge til gjester på en hendelse, endre en hendelse som har gjester og avlyse en hendelse venter på deg.",
+      "Å opprette en hendelse uten gjester, endre en hendelse som ikke har noen uten å legge til noen, og svare på en invitasjon venter ikke. Arrangøren får vite svaret ditt.",
       "Å skrive utkast til og ordne e-post, opprette en Meet-lenke og lagre en fil i Nessie venter ikke."
     ],
     "after": [
-      "For å la en agent gjøre kalenderendringer for deg uten å spørre, åpne kontoen din og bruk <strong>Kalenderhjelp</strong> → <strong>La en agent håndtere kalenderhandlinger…</strong>. Velg <strong>Handle når jeg spør, uten bekreftelse</strong>, eller <strong>Avgjør innenfor et notat jeg skriver</strong> og beskriv hva den får bestemme. Dette gjelder forespørsler du gjør, aldri planer eller automatiseringer, og aldri sending av e-post."
+      "For å la en agent gjøre kalenderendringer for deg uten å spørre, åpne kontoen din og bruk <strong>Kalenderhjelp</strong> → <strong>La en agent håndtere kalenderhandlinger…</strong>. Velg <strong>Handle når jeg spør, uten å bekrefte</strong>, eller <strong>Bestem innenfor et notat jeg skriver</strong> og beskriv hva den får bestemme. Notatet ditt sjekkes mot det forespørselen sier, så en avlysning, og enhver endring i en hendelse som allerede har gjester, venter fortsatt på deg. Dette gjelder forespørsler du selv gjør, aldri timeplaner eller automatiseringer, og aldri sending av e-post."
     ]
   },
   "words": {

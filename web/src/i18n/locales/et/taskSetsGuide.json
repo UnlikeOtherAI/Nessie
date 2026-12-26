@@ -126,7 +126,7 @@
       "Kirjuta <strong>Vastuvõtja juhised</strong>. Kui töö lõpeb, saab agent tulemused koos nende juhistega."
     ],
     "after": [
-      "Töö lehel näidatakse edastust olekuga <strong>Ei saadetud</strong>, <strong>Ootel</strong>, <strong>Edastatud</strong> või <strong>Blokeeritud</strong>. Kui see on blokeeritud, vaata vestlust ja vali <strong>Proovi edastust uuesti</strong>. Lõpetatud kirjeid ei käivitata uuesti. Vestluses olemine ei lase agendil sinna jagada andmeid, mida teised ei pruugi näha."
+      "Töö lehel näidatakse saatmist olekuga <strong>Ei saadetud</strong>, <strong>Ootel</strong>, <strong>Saadetud</strong> või <strong>Blokeeritud</strong>. Kui see on blokeeritud, vaata vestlus üle ja vali <strong>Proovi saatmist uuesti</strong>. Kui saajat enam pole, ava töö juures <strong>Muuda saajat</strong>, vali teine ja siis <strong>Proovi saatmist uuesti</strong>. Lõpetatud üksuseid ei käivitata uuesti. Kui agent on vestluses, ei luba see iseenesest tal jagada seal andmeid, mida teised ei pruugi näha."
     ]
   },
   "run": {
@@ -134,7 +134,7 @@
     "steps": [
       "Vali <strong>Alusta töötlemist</strong>. Enne imporditakse fail ja seejärel käivitatakse kirjed ükshaaval.",
       "Jälgi valminud kirjete arvu. <strong>Ava praegune kirje</strong> näitab praegu töötavat kirjet ja <strong>Värskenda</strong> loeb viimase oleku.",
-      "Et mõneks ajaks peatuda, vali <strong>Peata partiitöö</strong>. Praegune kirje peatub, seejärel töö ootab. <strong>Jätka partiitööd</strong> jätkab ja säilitab lõpetatud tulemused.",
+      "Et mõneks ajaks peatada, vali <strong>Peata partiitöö</strong>. Praegune üksus peatub ja siis töö ootab. Kui see on peatunud, jätkab <strong>Jätka partiitööd</strong> ja juba valminud tulemused säilivad.",
       "Et lõplikult peatada, vali <strong>Tühista partiitöö</strong>. Tühistatud tööd ei saa jätkata."
     ],
     "after": [
@@ -196,7 +196,7 @@
       },
       {
         "term": "Vastuvõtjani ei saadud ühendust",
-        "meaning": "Tulemused on salvestatud. Vaata agendi vestlust ja tema luba neid lugeda ning proovi edastust uuesti."
+        "meaning": "Tulemused on salvestatud. Kontrolli agendi vestlust ja tema luba neid lugeda või vali teine saaja nupuga <strong>Muuda saajat</strong> ja proovi saatmist uuesti."
       },
       {
         "term": "Sinu juurdepääs vajab uuesti volitamist",

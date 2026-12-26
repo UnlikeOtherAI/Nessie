@@ -126,7 +126,7 @@
       "Kirjoita <strong>Vastaanottajan ohjeet</strong>. Kun eräajo päättyy, agentti saa tulokset niiden kanssa."
     ],
     "after": [
-      "Eräajon sivulla toimitus näkyy tilassa <strong>Ei lähetetty</strong>, <strong>Odottaa</strong>, <strong>Toimitettu</strong> tai <strong>Estynyt</strong>. Jos se on estynyt, tarkista keskustelu ja valitse <strong>Yritä toimitusta uudelleen</strong>. Valmiita kohteita ei ajeta uudelleen. Se, että agentti on keskustelussa, ei yksinään anna sille lupaa jakaa siellä tietoja, joita muut eivät näe."
+      "Työn sivulla toimitus näkyy tilassa <strong>Ei lähetetty</strong>, <strong>Odottaa</strong>, <strong>Toimitettu</strong> tai <strong>Estynyt</strong>. Jos se on estynyt, tarkista keskustelu ja valitse <strong>Yritä toimitusta uudelleen</strong>. Jos vastaanottaja ei ole enää mukana, avaa työn kohta <strong>Vaihda vastaanottaja</strong>, valitse toinen ja valitse sitten <strong>Yritä toimitusta uudelleen</strong>. Valmiita kohtia ei ajeta uudelleen. Se, että agentti on keskustelussa, ei yksinään anna sille lupaa jakaa siellä tietoja, joita kaikki eivät näe."
     ]
   },
   "run": {
@@ -134,7 +134,7 @@
     "steps": [
       "Valitse <strong>Aloita käsittely</strong>. Tiedosto tuodaan ensin, ja sen jälkeen kohteet käsitellään yksi kerrallaan.",
       "Seuraa valmiiden kohteiden määrää. <strong>Avaa käsiteltävä kohde</strong> näyttää juuri käynnissä olevan kohteen, ja <strong>Päivitä</strong> lukee uusimman tilan.",
-      "Keskeyttääksesi hetkeksi valitse <strong>Keskeytä eräajo</strong>. Nykyinen kohde pysähtyy, minkä jälkeen eräajo odottaa. <strong>Jatka eräajoa</strong> jatkaa ja säilyttää valmiit tulokset.",
+      "Jos haluat pysähtyä hetkeksi, valitse <strong>Keskeytä eräajo</strong>. Nykyinen kohta pysähtyy, ja sen jälkeen työ odottaa. Kun se on pysähtynyt, <strong>Jatka eräajoa</strong> jatkaa työtä ja säilyttää valmiit tulokset.",
       "Lopettaaksesi pysyvästi valitse <strong>Peruuta eräajo</strong>. Peruutettua eräajoa ei voi jatkaa."
     ],
     "after": [
@@ -196,7 +196,7 @@
       },
       {
         "term": "Vastaanottajaan ei saatu yhteyttä",
-        "meaning": "Tulokset on tallennettu. Tarkista agentin keskustelu ja sen oikeus lukea ne ja yritä toimitusta uudelleen."
+        "meaning": "Tulokset on tallennettu. Tarkista agentin keskustelu ja sen lukuoikeus tai valitse toinen vastaanottaja kohdasta <strong>Vaihda vastaanottaja</strong> ja yritä toimitusta uudelleen."
       },
       {
         "term": "Pääsysi tarvitsee uuden valtuutuksen",

@@ -68,12 +68,12 @@
     "items": [
       "Att skicka ett e-postmeddelande väntar alltid på dig. Ingen inställning stänger av detta.",
       "Att skapa ett dokument, lägga till text i ett, lägga till rader och ersätta celler väntar var och en på dig. Kortet visar exakt text eller exakta celler, och när du godkänner skrivs exakt det.",
-      "Att skapa en kalenderhändelse med gäster, ändra gästlistan för en händelse och avboka en händelse väntar på dig.",
-      "En händelse utan gäster, en ändring av en händelse som inte rör gästlistan, och ditt svar på en inbjudan väntar inte. Google kan ändå berätta för gästerna om ändringen.",
+      "Att skapa en kalenderhändelse med gäster, lägga till gäster i en händelse, ändra en händelse som har gäster och avboka en händelse väntar på dig.",
+      "Att skapa en händelse utan gäster, ändra en händelse som saknar gäster utan att lägga till några och svara på en inbjudan väntar inte. Arrangören får veta ditt svar.",
       "Att skriva utkast och ordna e-post, skapa en Meet-länk och spara en fil i Nessie väntar inte."
     ],
     "after": [
-      "För att låta en agent göra kalenderändringar åt dig utan att fråga, öppna ditt konto och använd <strong>Kalenderhjälp</strong> → <strong>Låt en agent hantera kalenderåtgärder…</strong>. Välj <strong>Agera när jag ber, utan bekräftelse</strong>, eller <strong>Besluta inom en anteckning jag skriver</strong> och beskriv vad den får besluta. Detta gäller förfrågningar du gör, aldrig scheman eller automatiseringar, och aldrig att skicka e-post."
+      "För att låta en agent göra kalenderändringar åt dig utan att fråga, öppna ditt konto och använd <strong>Kalenderhjälp</strong> → <strong>Låt en agent hantera kalenderåtgärder…</strong>. Välj <strong>Agera när jag ber om det, utan bekräftelse</strong> eller <strong>Besluta inom en anteckning jag skriver</strong> och beskriv vad agenten får bestämma. Din anteckning kontrolleras mot vad begäran säger, så en avbokning och varje ändring av en händelse som redan har gäster väntar fortfarande på dig. Detta gäller begäranden du gör själv, aldrig scheman eller automatiseringar, och aldrig att skicka e-post."
     ]
   },
   "words": {

@@ -92,7 +92,7 @@
       "Ketika Nessie menampilkan <strong>Komputer terhubung</strong>, pilih <strong>Lanjutkan</strong> lalu tentukan siapa lagi yang boleh menggunakannya."
     ],
     "after": [
-      "Komputer yang tersambung dengan cara ini hanya bekerja selama Nessie Desktop berjalan. Saat Anda membuka aplikasi lagi, ia tersambung ulang dengan sendirinya kecuali Anda telah menghentikannya. Jika komputer masih tampak offline, versi Anda mungkin lebih lama: buka komputer di <strong>Komputer</strong>, pilih <strong>Mulai atau hentikan Nessie Computer di perangkat ini</strong>, lalu <strong>Mulai komputer</strong>.",
+      "Komputer yang terhubung dengan cara ini hanya berfungsi selama Nessie Desktop berjalan. Nessie Desktop mengingat komputer yang Anda hubungkan atau mulai, dan menghubungkannya kembali saat Anda membuka aplikasi lagi, kecuali Anda telah menghentikannya. Versi lama tidak mengingat ini. Jika Anda baru saja memperbarui dan komputer tampak luring, mulai sekali: buka komputer di <strong>Komputer</strong>, pilih <strong>Mulai atau hentikan Nessie Computer di perangkat ini</strong>, lalu <strong>Mulai komputer</strong>.",
       "Untuk komputer yang harus tetap tersedia, atau untuk mengizinkan program dan folder lain, pasang <setup>Nessie Computer</setup> dan hubungkan itu sebagai gantinya."
     ]
   },

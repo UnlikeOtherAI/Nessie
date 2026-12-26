@@ -8,7 +8,7 @@
   "where": {
     "title": "Dónde encontrarlo",
     "items": [
-      "En tu equipo, abre <strong>Finanzas</strong>. Elige <strong>Nóminas</strong> para los procesos de pago, <strong>Personal en nómina</strong> para las personas y los contratos, y <strong>Horas y ausencias</strong> para las horas y las bajas.",
+      "En tu equipo, abre <strong>Finanzas</strong>. Elige <strong>Nóminas</strong> para las liquidaciones, <strong>Personal en nómina</strong> para las personas y los contratos, y <strong>Horas y ausencias</strong> para las horas y los permisos. Si tu equipo tiene más de una empresa, las liquidaciones, las personas y los empleadores son los de la empresa que elegiste en la vista general de Finanzas, indicado arriba, mientras que <strong>Horas y ausencias</strong> abarca todo el equipo.",
       "Tus propias nóminas, datos y horas están en <strong>Finanzas</strong> › <strong>Mi nómina y mis gastos</strong>.",
       "Los empleadores, los departamentos, las reglas de aprobación y los roles de nómina están en <strong>Ajustes de finanzas</strong>, que puedes abrir desde el menú de Finanzas o en <strong>Admin</strong>."
     ]
@@ -121,7 +121,7 @@
   "import": {
     "title": "Importar personas, horas o importes de nómina",
     "text": [
-      "Pega celdas o elige un archivo CSV, TSV o XLSX de una sola hoja, en UTF-8, con encabezados de columna. Un archivo puede tener hasta 200 filas, 32 columnas y 256 KiB. Guarda antes las fórmulas como valores."
+      "Pega celdas o elige un CSV, TSV o XLSX de una sola hoja en UTF-8 con encabezados de columna. Un archivo puede tener hasta 200 filas, 32 columnas y 256 KiB. Guarda antes las fórmulas como valores. Si tu equipo tiene más de una empresa, los archivos van solo a la nómina de la empresa predeterminada, así que elige esa empresa en la vista general de Finanzas antes de importar."
     ],
     "steps": [
       "Para personas y contratos, abre <strong>Personal en nómina</strong> y elige <strong>Importar personal</strong>. Para las cifras de tu proveedor de nóminas, abre un proceso de pago en borrador y elige <strong>Importar importes</strong>.",

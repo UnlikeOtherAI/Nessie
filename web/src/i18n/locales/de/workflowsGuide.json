@@ -65,7 +65,7 @@
       },
       {
         "term": "Nachricht senden",
-        "meaning": "Postet eine feste Nachricht, ohne einen Agenten laufen zu lassen. Wählen Sie den <strong>Kanal</strong> und schreiben Sie die <strong>Nachricht</strong>. Ein gestarteter Lauf postet als Sie, deshalb müssen Sie Mitglied dieses Kanals sein."
+        "meaning": "Sendet eine feste Nachricht, ohne einen Agenten laufen zu lassen. Wählen Sie den <strong>Kanal</strong> und schreiben die <strong>Nachricht</strong>. Ein von Ihnen gestarteter Lauf sendet als Sie, daher zeigt die Liste nur die Kanäle, in denen Sie posten dürfen: die, denen Sie beigetreten sind und die nicht auf Admins beschränkt sind."
       },
       {
         "term": "Umformen",
@@ -99,11 +99,11 @@
   "test": {
     "title": "Einen Workflow testen",
     "steps": [
-      "Wählen Sie im Designer <strong>Testlauf</strong>. Nessie speichert den Workflow, installiert ihn, falls er noch nicht installiert ist, und startet einen Lauf.",
+      "Wählen Sie im Designer <strong>Testlauf</strong>. Nessie speichert den Workflow, installiert ihn, falls er noch nicht installiert ist, und führt aus, was Sie gerade gespeichert haben.",
       "Beobachten Sie die Schritte auf der Zeichenfläche. Wählen Sie einen Schritt aus, um seinen <strong>Letzten Testlauf</strong> zu sehen, mit Ergebnis, Fehler und Ausgabe."
     ],
     "after": [
-      "Ein Testlauf ist ein echter Lauf. Nachrichten werden gesendet, Agenten arbeiten und gespeicherte Werte ändern sich. Richten Sie ihn auf einen Testkanal, wenn das wichtig ist."
+      "Ein Testlauf ist ein echter Lauf. Nachrichten werden gesendet, Agenten arbeiten und gespeicherte Werte ändern sich. Richten Sie ihn auf einen Testkanal, wenn das wichtig ist. Ein Testlauf ändert nicht, was eine Installation ausführt: Ihre Auslöser und <strong>Lauf starten</strong> behalten die Version, mit der sie installiert wurde."
     ]
   },
   "install": {

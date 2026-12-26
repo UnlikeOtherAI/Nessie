@@ -83,7 +83,7 @@
       "<strong>Definições:</strong> nome, função, instruções, personalidade, nível do modelo e de raciocínio, esforço, contexto de trabalho, a voz com que fala numa chamada, tarefas pendentes e o objetivo de créditos predefinido para cada execução (indicativo, nunca para o trabalho).",
       "<strong>AGENTS.md e personality.md:</strong> a aplicação lê e guarda estes ficheiros com as suas ferramentas de documentos. Mantêm os nomes, e só quem pode editar o agente os pode guardar.",
       "<strong>Competências, subagentes, memórias, salas de equipa e gatilhos:</strong> que competências usa, a quem delega trabalho, se guarda memórias, em que salas de equipa está e o que o acorda.",
-      "<strong>Ferramentas, navegador na nuvem e computadores:</strong> o que o agente pode usar, como indica o seu <strong>Acesso</strong>, e em que computadores pode trabalhar."
+      "<strong>Ferramentas, navegador na nuvem e computadores:</strong> o que o agente pode usar, tal como <strong>Avançado → Acesso</strong> na sua página o mostra, e em que computadores pode trabalhar."
     ],
     "after": [
       "Cada alteração exige o mesmo nível de permissão que na página do agente. As ferramentas protegidas, o navegador na nuvem, as salas de equipa e o interruptor das tarefas pendentes exigem um proprietário ou administrador da organização. Deixar um agente usar um computador exige alguém que gere esse computador.",

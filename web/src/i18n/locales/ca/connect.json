@@ -83,7 +83,7 @@
       "<strong>Configuració:</strong> nom, funció, instruccions, personalitat, nivell de model i de raonament, esforç, context de treball, la veu amb què parla en una trucada, les tasques pendents i l’objectiu de crèdits per defecte per a cada execució (orientatiu, mai no atura la feina).",
       "<strong>AGENTS.md i personality.md:</strong> l’aplicació llegeix i desa aquests fitxers amb les seves eines de documents. Mantenen el seu nom, i només qui pot editar l’agent els pot desar.",
       "<strong>Habilitats, subagents, memòries, sales d’equip i disparadors:</strong> quines habilitats fa servir, a qui delega feina, si guarda memòries, en quines sales d’equip és i què el desperta.",
-      "<strong>Eines, navegador al núvol i ordinadors:</strong> el que l’agent pot fer servir, tal com ho mostra el seu <strong>Accés</strong>, i en quins ordinadors pot treballar."
+      "<strong>Eines, navegador al núvol i ordinadors</strong>: el que l’agent pot fer servir, tal com ho mostra <strong>Avançat → Accés</strong> a la seva pàgina, i en quins ordinadors pot treballar."
     ],
     "after": [
       "Cada canvi necessita el mateix nivell que a la pàgina de l’agent. Les eines protegides, el navegador al núvol, les sales d’equip i l’interruptor de les tasques pendents necessiten un propietari o administrador de l’organització. Deixar que un agent faci servir un ordinador necessita algú que gestioni aquell ordinador.",

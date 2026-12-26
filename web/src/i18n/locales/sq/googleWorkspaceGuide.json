@@ -68,12 +68,12 @@
     "items": [
       "Dërgimi i një emaili gjithmonë pret ju. Asnjë cilësim nuk e fik këtë.",
       "Krijimi i një dokumenti, shtimi i tekstit në të, shtimi i rreshtave dhe zëvendësimi i qelizave presin secili ju. Kartela tregon tekstin ose qelizat e sakta, dhe miratimi shkruan saktësisht atë.",
-      "Krijimi i një ngjarjeje kalendarike me të ftuar, ndryshimi i listës së të ftuarve të një ngjarjeje dhe anulimi i një ngjarjeje presin ju.",
-      "Një ngjarje pa të ftuar, një ndryshim i një ngjarjeje që nuk prek listën e të ftuarve dhe përgjigja juaj ndaj një ftese nuk presin. Google mund t’i njoftojë ende të ftuarit për ndryshimin.",
+      "Krijimi i një ngjarjeje në kalendar me mysafirë, shtimi i mysafirëve në një ngjarje, ndryshimi i një ngjarjeje që ka mysafirë dhe anulimi i një ngjarjeje presin ju.",
+      "Krijimi i një ngjarjeje pa mysafirë, ndryshimi i një ngjarjeje që nuk ka asnjë pa shtuar askënd, dhe përgjigjja ndaj një ftese nuk presin. Organizatori njoftohet për përgjigjen tuaj.",
       "Përgatitja dhe organizimi i emailit, krijimi i një lidhjeje Meet dhe ruajtja e një skedari në Nessie nuk presin."
     ],
     "after": [
-      "Për të lejuar një agjent të bëjë ndryshime në kalendar për ju pa pyetur, hapni llogarinë tuaj dhe përdorni <strong>Ndihma e kalendarit</strong> → <strong>Lëre një agjent të trajtojë veprimet e kalendarit…</strong>. Zgjidhni <strong>Vepro sa herë që kërkoj, pa konfirmuar</strong>, ose <strong>Vendos brenda një shënimi që shkruaj</strong> dhe përshkruani çfarë mund të vendosë. Kjo mbulon kërkesat që bëni ju, kurrë orarët ose automatizimet, dhe kurrë dërgimin e emailit."
+      "Për t’i lejuar një agjenti të bëjë ndryshime në kalendar për ju pa pyetur, hapni llogarinë tuaj dhe përdorni <strong>Ndihma me kalendarin</strong> → <strong>Lëre një agjent të trajtojë veprimet e kalendarit…</strong>. Zgjidhni <strong>Vepro sa herë kërkoj, pa konfirmim</strong> ose <strong>Vendos brenda një shënimi që shkruaj</strong> dhe përshkruani çfarë mund të vendosë. Shënimi juaj krahasohet me atë që thotë kërkesa, kështu që një anulim dhe çdo ndryshim i një ngjarjeje që ka tashmë mysafirë presin ende ju. Kjo mbulon kërkesat që bëni ju, kurrë orarët apo automatizimet, dhe kurrë dërgimin e email-eve."
     ]
   },
   "words": {

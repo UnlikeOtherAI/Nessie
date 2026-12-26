@@ -151,8 +151,8 @@
   "verify": {
     "title": "Kontrollera och exportera granskningsloggen",
     "steps": [
-      "Tryck på <strong>Verifiera integritet</strong>. Varje post i organisationen jämförs med den föregående.",
-      "Läs resultatet. Det anger att alla poster är verifierade, hur många äldre poster som kommer från före verifieringen och därför inte kan kontrolleras, eller var spåret inte stämmer. Tryck på <strong>Öppna den posten</strong> för att se den.",
+      "Tryck på <strong>Verifiera integritet</strong>. Posterna för alla team i organisationen är kopplade i en enda kedja, så kontrollen går igenom varje post i kedjan mot den före. Antalen i resultatet gäller bara det valda teamets logg.",
+      "Läs resultatet. Det säger att alla poster verifierades, hur många äldre som är från före verifieringen och inte kan kontrolleras, eller var spåret inte stämmer. Tryck på <strong>Öppna den posten</strong> för att se den. En avvikelse i ett annat teams post rapporteras utan att namnge teamet.",
       "För att ta en kopia, ställ in dina filter och tryck på <strong>Exportera</strong>. Du får en CSV-fil med alla matchande poster, eller alla poster om inget filter är valt."
     ],
     "after": [

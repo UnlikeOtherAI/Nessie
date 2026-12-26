@@ -14,7 +14,7 @@
   "before": {
     "title": "Bevor Sie beginnen",
     "text": [
-      "Lieferanten anlegen und Rechnungen erfassen braucht die Rolle <strong>Buchhaltung</strong>. Um eine Zahlung zu erfassen, brauchen Sie ein Konto in der Währung der Rechnung: siehe das <financeCash>Kassenbuch</financeCash>. Hat Ihr Team mehr als einen Betrieb, sehen Sie die Lieferanten des Betriebs, den Sie in der Finanzübersicht gewählt haben."
+      "Lieferanten anlegen und Rechnungen erfassen braucht die Rolle <strong>Buchhaltung</strong>. Um eine Zahlung zu erfassen, brauchen Sie ein Konto in der Währung der Rechnung: siehe das <financeCash>Kassenbuch</financeCash>. Hat Ihr Team mehr als ein Unternehmen, sehen Sie die Lieferanten des Unternehmens, das Sie in der Finanzübersicht gewählt haben."
     ]
   },
   "suppliers": {

@@ -68,7 +68,7 @@
     ],
     "after": [
       "Raspored se čuva na kraju svakog prevlačenja ili promene veličine: red ispod naslova kaže <strong>Čuva se…</strong>, pa <strong>Sačuvano</strong>. <strong>Gotovo</strong> samo izlazi iz izmene, pa nema ničeg za čuvanje ni odbacivanje. Ako je neko drugi menjao kontrolnu tablu dok ste je raspoređivali, red kaže <strong>Ažurirao je neko drugi upravo sada</strong> i kontrolna tabla se ponovo učitava sa njegovom izmenom.",
-      "Kontrolna tabla čuva zaseban raspored za široke, srednje i ekrane širine telefona. Rasporedite onaj koji gledate.",
+      "Kontrolna tabla čuva poseban raspored za široke, srednje i ekrane širine telefona. Raspoređujete onaj koji gledate. <strong>Izmeni</strong> i preimenovanje nude se osobi koja je napravila kontrolnu tablu, svakome kome je dat pristup za izmenu i vlasnicima i administratorima organizacije. Svi ostali je samo čitaju.",
       "Kontrolna tabla otvorena pored razgovora raspoređuje se na isti način, sa <strong>Izmeni raspored</strong> i <strong>Gotovo</strong>.",
       "Kontrolnu tablu možete rasporediti i u aplikacijama za telefon i tablet: izaberite <strong>Izmeni</strong> u meniju gore desno, zatim prevucite vidžet za ručicu ili koristite opcije za pomeranje i veličinu u njegovom meniju. Telefon prikazuje jednu kolonu, u kojoj menjate redosled i visinu vidžeta; na širem ekranu možete da im promenite i širinu i da ih postavite jedan pored drugog."
     ]
@@ -196,7 +196,7 @@
       "Ukucajte novi naziv i pritisnite Enter. Escape zadržava stari naziv. U aplikacijama za telefon i tablet, izaberite <strong>Preimenuj kontrolnu tablu</strong> u meniju u gornjem desnom uglu."
     ],
     "after": [
-      "Preimenovati može osoba koja je napravila kontrolnu tablu, kao i vlasnici i administratori organizacije. Kontrolne table arhiviranog projekta ne mogu se preimenovati."
+      "Preimenovanje je za osobu koja je napravila kontrolnu tablu, za svakoga kome je dat pristup za izmenu i za vlasnike i administratore organizacije. Kontrolne table arhiviranog projekta ne mogu se preimenovati."
     ]
   }
 }

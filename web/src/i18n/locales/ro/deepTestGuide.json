@@ -44,7 +44,7 @@
       "Alegeți <strong>Deschideți proiectul</strong>."
     ],
     "after": [
-      "Crearea proiectului pornește și prima revizuire. Dacă ultimul pas spune că revizuirea nu a putut porni, deschideți proiectul și alegeți <strong>Pornește o revizuire</strong>."
+      "Crearea proiectului pornește și prima revizuire. Dacă ultimul pas spune că revizuirea nu a putut fi pornită, deschideți proiectul și alegeți butonul indicat: <strong>Pornește o revizuire</strong> sau <strong>Revizuiți din nou</strong>."
     ]
   },
   "review": {

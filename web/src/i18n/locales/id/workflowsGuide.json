@@ -65,7 +65,7 @@
       },
       {
         "term": "Message Send",
-        "meaning": "Memposting pesan tetap tanpa menjalankan agen. Pilih <strong>Kanal</strong> dan tulis <strong>Pesan</strong>. Proses yang Anda mulai diposting atas nama Anda, jadi Anda harus menjadi anggota kanal itu."
+        "meaning": "Mengirim pesan tetap tanpa menjalankan agen. Pilih <strong>Saluran</strong> dan tulis <strong>Pesan</strong>. Eksekusi yang Anda mulai mengirim sebagai Anda, sehingga daftar hanya menampilkan saluran tempat Anda boleh mengirim: yang sudah Anda ikuti dan tidak dibatasi hanya untuk admin."
       },
       {
         "term": "Transformasi",
@@ -99,11 +99,11 @@
   "test": {
     "title": "Uji alur kerja",
     "steps": [
-      "Di perancang, pilih <strong>Uji coba</strong>. Nessie menyimpan alur kerja, memasangnya jika belum terpasang, dan memulai eksekusi.",
+      "Di perancang, pilih <strong>Uji coba</strong>. Nessie menyimpan alur kerja, memasangnya jika belum terpasang, lalu menjalankan apa yang baru saja Anda simpan.",
       "Pantau langkah di kanvas. Pilih sebuah langkah untuk melihat <strong>Uji coba terakhir</strong>-nya, dengan hasil, galat, dan keluarannya."
     ],
     "after": [
-      "Uji coba adalah eksekusi sungguhan. Pesan terkirim, agen bekerja, dan nilai yang tersimpan berubah. Arahkan ke saluran uji jika itu penting."
+      "Uji coba adalah eksekusi sungguhan. Pesan terkirim, agen bekerja, dan nilai yang tersimpan berubah. Arahkan ke saluran uji jika itu penting. Uji coba tidak mengubah apa yang dijalankan sebuah pemasangan: pemicunya dan <strong>Mulai eksekusi</strong> tetap memakai versi yang dipasang saat itu."
     ]
   },
   "install": {

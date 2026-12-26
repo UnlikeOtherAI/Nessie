@@ -126,7 +126,7 @@
       "<strong>Webhooks.</strong> Permitem que outro sistema publique no canal. Veja <webhooks>webhooks do canal</webhooks>."
     ],
     "after": [
-      "Em <strong>Arquivar ou eliminar</strong>, <strong>Arquivar</strong> oculta o canal da lista e <strong>Desarquivar</strong> devolve-o. Outro canal pode tomar o nome enquanto estiver arquivado, e nesse caso não pode ser reposto com esse nome. <strong>Eliminar</strong> remove o canal para todas as pessoas nele e não pode ser desfeito."
+      "Em <strong>Arquivar ou eliminar</strong>, <strong>Arquivar</strong> oculta o canal da lista e <strong>Desarquivar</strong> devolve-o. Para encontrar um canal arquivado, abra <strong>Canais arquivados</strong> no fim do menu Canais, escolha o canal e abra os seus detalhes. Outro canal pode ficar com o nome enquanto este estiver arquivado, e nesse caso não pode ser reposto com esse nome. <strong>Eliminar</strong> remove o canal para todas as pessoas que nele estão e não pode ser desfeito."
     ]
   },
   "announcements": {
@@ -140,7 +140,7 @@
       "Escreva o anúncio, marque <strong>Requer confirmação</strong> e envie-o."
     ],
     "items": [
-      "<strong>Anúncios obrigatórios dos administradores</strong> envia um alerta por cada publicação de administrador a cada pessoa ativa na equipa do canal, exceto convidados. Silenciar o canal não desliga estes alertas, e o canal tem de continuar público.",
+      "<strong>Anúncios obrigatórios dos administradores</strong> envia um alerta por cada publicação de administrador a cada pessoa ativa no canal da equipa, exceto convidados e o autor. Silenciar o canal não desliga estes alertas, e o canal tem de continuar público.",
       "Quem lê carrega em <strong>Confirmar leitura</strong>. As respostas ficam desativadas num anúncio que requer confirmação.",
       "O autor e os outros administradores de anúncios carregam em <strong>Ver confirmações</strong> para ver quem confirmou a leitura, quem a viu sem confirmar e quem ainda não a viu.",
       "O administrador que o publicou pode carregar em <strong>Lembrar os que não confirmaram</strong>."

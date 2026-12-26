@@ -44,7 +44,7 @@
       "Vali <strong>Ava projekt</strong>."
     ],
     "after": [
-      "Projekti loomine käivitab ka selle esimese ülevaatuse. Kui viimane samm ütleb, et ülevaatust ei saanud alustada, ava projekt ja vali <strong>Alusta ülevaatust</strong>."
+      "Projekti loomine käivitab ka esimese ülevaatuse. Kui viimane samm ütleb, et ülevaatust ei saanud alustada, ava projekt ja vali nupp, mida see nimetab: <strong>Alusta ülevaatust</strong> või <strong>Vaata uuesti üle</strong>."
     ]
   },
   "review": {

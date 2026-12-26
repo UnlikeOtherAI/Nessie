@@ -92,7 +92,7 @@
       "Lorsque Nessie affiche <strong>Ordinateur connecté</strong>, choisissez <strong>Continuer</strong> et décidez qui d’autre peut l’utiliser."
     ],
     "after": [
-      "Un ordinateur connecté de cette façon ne fonctionne que pendant que Nessie Desktop est ouvert. Quand vous rouvrez l’application, elle se reconnecte d’elle-même, sauf si vous l’aviez arrêtée. Si l’ordinateur apparaît toujours hors ligne, votre version est peut-être ancienne : ouvrez l’ordinateur dans <strong>Ordinateurs</strong>, choisissez <strong>Démarrer ou arrêter Nessie Computer sur cet appareil</strong>, puis <strong>Démarrer l’ordinateur</strong>.",
+      "Un ordinateur connecté de cette façon ne fonctionne que pendant que Nessie Desktop est ouvert. Nessie Desktop se souvient d’un ordinateur que vous connectez ou démarrez, et le reconnecte quand vous rouvrez l’application, sauf si vous l’aviez arrêté. Les versions précédentes ne le faisaient pas. Si vous venez de faire la mise à jour et que l’ordinateur apparaît hors ligne, démarrez-le une fois : ouvrez l’ordinateur dans <strong>Ordinateurs</strong>, choisissez <strong>Démarrer ou arrêter Nessie Computer sur cet appareil</strong>, puis <strong>Démarrer l’ordinateur</strong>.",
       "Pour un ordinateur qui doit rester disponible, ou pour autoriser des programmes et d’autres dossiers, installez <setup>Nessie Computer</setup> et connectez celui-ci à la place."
     ]
   },

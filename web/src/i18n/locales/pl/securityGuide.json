@@ -151,8 +151,8 @@
   "verify": {
     "title": "Sprawdź i wyeksportuj dziennik audytu",
     "steps": [
-      "Naciśnij <strong>Sprawdź integralność</strong>. Każdy wpis organizacji zostaje porównany z poprzednim.",
-      "Przeczytaj wynik. Pokazuje, że wszystkie wpisy zostały zweryfikowane, ile starszych wpisów powstało przed weryfikacją i nie da się ich sprawdzić, albo gdzie ślad się nie zgadza. Naciśnij <strong>Otwórz ten wpis</strong>, aby go zobaczyć.",
+      "Naciśnij <strong>Sprawdź integralność</strong>. Wpisy wszystkich zespołów w organizacji są połączone w jeden łańcuch, więc sprawdzany jest każdy wpis tego łańcucha względem poprzedniego. Liczby w wyniku dotyczą tylko dziennika wybranego zespołu.",
+      "Przeczytaj wynik. Mówi on, czy wszystkie wpisy zostały zweryfikowane, ile starszych wpisów powstało przed weryfikacją i nie da się ich sprawdzić, albo gdzie ślad się nie zgadza. Naciśnij <strong>Otwórz ten wpis</strong>, aby go zobaczyć. Niezgodność we wpisie innego zespołu jest zgłaszana bez podawania jego nazwy.",
       "Aby zrobić kopię, ustaw filtry i naciśnij <strong>Eksport</strong>. Dostaniesz plik CSV z każdym pasującym wpisem, albo ze wszystkimi, jeśli nie ustawiono filtra."
     ],
     "after": [

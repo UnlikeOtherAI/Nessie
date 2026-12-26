@@ -83,7 +83,7 @@
       "<strong>Iestatījumi:</strong> vārds, amats, norādījumi, personība, modeļa līmenis, domāšana un pūles, darba konteksts, balss, kurā tas runā zvanā, kontrolsaraksti un katras palaišanas noklusējuma kredītu mērķis (ieteikums, kas nekad neaptur darbu).",
       "<strong>AGENTS.md un personality.md:</strong> lietotne lasa un saglabā šos failus ar saviem dokumentu rīkiem. Faili saglabā savus nosaukumus, un saglabāt tos var tikai tas, kas drīkst rediģēt aģentu.",
       "<strong>Prasmes, apakšaģenti, atmiņas, komandu telpas un palaidēji:</strong> kuras prasmes tas izmanto, kam nodod darbu, vai tas glabā atmiņas, kurās komandu telpās ir un kas to pamodina.",
-      "<strong>Rīki, mākoņa pārlūkprogramma un datori:</strong> ko aģents drīkst izmantot, kā to rāda tā <strong>Access</strong>, un kuros datoros tas var strādāt."
+      "<strong>Rīki, mākoņa pārlūkprogramma un datori:</strong> ko aģents drīkst lietot, kā to rāda <strong>Papildu → Piekļuve</strong> tā lapā, un uz kuriem datoriem tas drīkst strādāt."
     ],
     "after": [
       "Katrai izmaiņai nepieciešams tāds pats statuss kā aģenta lapā. Aizsargātajiem rīkiem, mākoņa pārlūkprogrammai, komandu telpām un kontrolsaraksta slēdzim nepieciešams organizācijas īpašnieks vai administrators. Ļaut aģentam izmantot datoru prasa personu, kas pārvalda šo datoru.",

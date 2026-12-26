@@ -2,31 +2,31 @@
   "purpose": {
     "title": "A cosa servono conformità e registri",
     "text": [
-      "<strong>Conformità e registri</strong> raccoglie in un unico elenco le scadenze di deposito delle tue attività, ricorda al team le scadenze prima che arrivino, e registra le modifiche nei registri ufficiali delle imprese. Non prepara né invia alcuna dichiarazione."
+      "<strong>Conformità e registri</strong> raccoglie in un unico elenco le scadenze di deposito delle tue aziende, ricorda al team le scadenze prima che arrivino, e registra le modifiche nei registri ufficiali delle imprese. Non prepara né invia alcuna dichiarazione."
     ]
   },
   "where": {
     "title": "Dove trovarlo",
     "items": [
       "In <strong>Finanze</strong>, scegli <strong>Conformità e registri</strong> nel menu di Finance.",
-      "Dall’elenco delle attività in <strong>Impostazioni finanziarie</strong> › <strong>Entità</strong>, e dal selettore di attività nella panoramica di Finance, puoi aprirla per una singola attività."
+      "Dall’elenco delle aziende in <strong>Impostazioni finanziarie</strong> › <strong>Entità</strong>, e dal selettore di aziende nella panoramica di Finance, puoi aprirla per una singola azienda."
     ]
   },
   "before": {
     "title": "Prima di iniziare",
     "text": [
-      "Aggiungi prima le tue attività, con paese, numero di registrazione e registrazione IVA: vedi <finance>Finance: inizia qui</finance>. Chiunque abbia accesso alla cassa può leggere questa pagina. Aggiungere, generare o cambiare qualsiasi cosa richiede il ruolo <strong>Contabile</strong> o un permesso equivalente."
+      "Aggiungi prima le tue aziende, con paese, numero di registrazione e registrazione IVA: vedi <finance>Finance: inizia qui</finance>. Chiunque abbia accesso alla cassa può leggere questa pagina. Aggiungere, generare o cambiare qualsiasi cosa richiede il ruolo <strong>Contabile</strong> o un permesso equivalente."
     ]
   },
   "deadlines": {
-    "title": "Genera le scadenze di un’attività",
+    "title": "Genera le scadenze di un’azienda",
     "steps": [
-      "Nella scheda <strong>Scadenze</strong>, scegli un’attività in <strong>Filtra per entità</strong>.",
+      "Nella scheda <strong>Scadenze</strong>, scegli un’azienda in <strong>Filtra per entità</strong>.",
       "Scegli l’<strong>Anno fiscale</strong> (2025, 2026 o 2027).",
       "Scegli <strong>Genera calendario 2026</strong>, con il tuo anno al posto di 2026."
     ],
     "after": [
-      "Nessie crea le scadenze in base al paese, al tipo, alla registrazione IVA e all’esercizio finanziario dell’attività, e inizia a controllare il suo principale registro nazionale. Verifica le date con il tuo commercialista: derivano dall’elenco di regole di Nessie e il tuo caso può essere diverso, per esempio con una proroga.",
+      "Nessie crea le scadenze in base al paese, al tipo, alla registrazione IVA e all’esercizio finanziario dell’azienda, e inizia a controllare il suo principale registro nazionale. Verifica le date con il tuo commercialista: derivano dall’elenco di regole di Nessie e il tuo caso può essere diverso, per esempio con una proroga.",
       "Generare di nuovo lo stesso anno mantiene le date che hai modificato."
     ]
   },
@@ -52,7 +52,7 @@
   "reminders": {
     "title": "Promemoria",
     "text": [
-      "Nei giorni di promemoria, Nessie invia un avviso ai membri del team che possono usare Finance. Scegli l’avviso per aprire le scadenze di quell’attività."
+      "Nei giorni di promemoria, Nessie invia un avviso ai membri del team che possono usare Finance. Scegli l’avviso per aprire le scadenze di quell’azienda."
     ]
   },
   "registers": {
@@ -63,14 +63,14 @@
       "Scegli una <strong>Modalità monitoraggio</strong> e poi <strong>Salva monitoraggio</strong>."
     ],
     "after": [
-      "Nessie può controllare da sé il registro ceco ARES, il Companies House britannico, l’Annuaire des Entreprises francese e il PRH finlandese (<strong>API auto</strong>), circa ogni sei ore; <strong>Verifica ora</strong> controlla subito. Per gli altri paesi, usa <strong>Apri portale</strong>, cerca l’attività e scegli <strong>Registra verifica</strong> per inserire la ragione sociale, lo stato, lo stato IVA e le prossime scadenze. Se un controllo automatico fallisce, registralo a mano nello stesso modo."
+      "Nessie può controllare da sé il registro ceco ARES, il Companies House britannico, l’Annuaire des Entreprises francese e il PRH finlandese (<strong>API auto</strong>), circa ogni sei ore; <strong>Verifica ora</strong> controlla subito. Per gli altri paesi, usa <strong>Apri portale</strong>, cerca l’azienda e scegli <strong>Registra verifica</strong> per inserire la ragione sociale, lo stato, lo stato IVA e le prossime scadenze. Se un controllo automatico fallisce, registralo a mano nello stesso modo."
     ]
   },
   "changes": {
     "title": "Verifica le variazioni dei registri",
     "text": [
-      "Quando un controllo differisce dal precedente, compare in <strong>Variazioni recenti nei registri</strong> contrassegnato come <strong>Da revisionare</strong>, con i valori vecchi e nuovi. Il primo controllo di un’attività elenca ogni valore trovato.",
-      "Nessie applica la modifica subito: aggiorna la ragione sociale e i dati IVA dell’attività e le date di scadenza dei bilanci o della dichiarazione di conferma. <strong>Conferma</strong> registra solo che l’hai vista, quindi controlla l’attività e le sue scadenze, e correggi ciò che è sbagliato."
+      "Quando un controllo differisce dal precedente, compare in <strong>Variazioni recenti nei registri</strong> contrassegnato come <strong>Da revisionare</strong>, con i valori vecchi e nuovi. Il primo controllo di un’azienda elenca ogni valore trovato.",
+      "Nessie applica la modifica subito: aggiorna la ragione sociale e i dati IVA dell’azienda e le date di scadenza dei bilanci o della dichiarazione di conferma. <strong>Conferma</strong> registra solo che l’hai vista, quindi controlla l’azienda e le sue scadenze, e correggi ciò che è sbagliato."
     ]
   },
   "catalogue": {
@@ -112,7 +112,7 @@
   "good": {
     "title": "Da sapere",
     "items": [
-      "Scadenze e registri appartengono al team selezionato e a una sola attività ciascuno.",
+      "Scadenze e registri appartengono al team selezionato e a una sola azienda ciascuno.",
       "Nessie non presenta dichiarazioni, e un promemoria non garantisce che l’elenco delle scadenze sia completo."
     ]
   }

@@ -65,7 +65,7 @@
       },
       {
         "term": "Message Send",
-        "meaning": "Pubblica un messaggio fisso senza eseguire un agente. Scegli il <strong>Canale</strong> e scrivi il <strong>Messaggio</strong>. Un’esecuzione che avvii pubblica come te, quindi devi essere membro di quel canale."
+        "meaning": "Pubblica un messaggio fisso senza eseguire un agente. Scegli il <strong>Canale</strong> e scrivi il <strong>Messaggio</strong>. Un’esecuzione avviata da te pubblica a tuo nome, quindi l’elenco mostra solo i canali in cui puoi scrivere: quelli a cui sei iscritto e che non sono riservati agli amministratori."
       },
       {
         "term": "Transform",
@@ -99,11 +99,11 @@
   "test": {
     "title": "Prova un flusso di lavoro",
     "steps": [
-      "Nell’editor, scegli <strong>Esegui test</strong>. Nessie salva il flusso di lavoro, lo installa se non è ancora installato e avvia un’esecuzione.",
+      "Nel progettista, scegli <strong>Esegui test</strong>. Nessie salva il flusso di lavoro, lo installa se non è ancora installato ed esegue ciò che hai appena salvato.",
       "Segui i passaggi sull’area di disegno. Seleziona un passaggio per vedere la sua <strong>Ultima esecuzione di test</strong>, con il risultato, l’errore e l’output."
     ],
     "after": [
-      "Un test è un’esecuzione reale. I messaggi vengono inviati, gli agenti lavorano e i valori salvati cambiano. Se conta, indirizzalo a un canale di prova."
+      "Un test è un’esecuzione reale. I messaggi vengono inviati, gli agenti lavorano e i valori salvati cambiano. Usa un canale di prova se è importante. Un test non cambia ciò che un’installazione esegue: i suoi trigger e <strong>Avvia esecuzione</strong> mantengono la versione con cui era installata."
     ]
   },
   "install": {

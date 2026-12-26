@@ -53,7 +53,7 @@
         "<strong>Na disku</strong> se pojavljuje kad stavka zauzima više prostora nego što je njena veličina, na primer zato što se čuvaju raniji primerci.",
         "<strong>Deljenje</strong> običnim rečima kaže ko to može da vidi.",
         "<strong>Pretraga</strong> kaže <strong>Pretraživo</strong>, <strong>Indeksiranje…</strong> ili <strong>Priprema pretrage…</strong>. Za fasciklu broji šta je pretraživo, šta se još indeksira i šta nije indeksirano.",
-        "<strong>Indeksiranje nije uspelo</strong> znači da Nessie nije mogao da je pročita. Pritisnite <strong>Pokušaj ponovo</strong>, ili izaberite <strong>Pokušaj ponovo indeksiranje</strong> iz menija stavke ako je možete izmeniti.",
+        "<strong>Indeksiranje nije uspelo</strong> znači da Nessie nije mogao da je pročita. Pritisnite <strong>Pokušaj ponovo</strong> ovde ili izaberite <strong>Pokušaj ponovo indeksiranje</strong> iz njegovog menija.",
         "<strong>Nije indeksirano</strong> navodi razlog: dokument je još nacrt, datoteka je vrsta koja se ne može pretraživati, veća je od 128 MiB, u njoj nije nađen tekst, ili tabela još nema sačuvanu verziju."
       ]
     },
@@ -413,7 +413,7 @@
         "Enter otvara stavku. Desna strelica otvara fasciklu, a leva se vraća.",
         "Ukucajte početak imena da skočite na njega.",
         "F2 preimenuje, Delete briše posle pitanja, a Escape poništava izbor.",
-        "Ctrl+A bira sve, Ctrl+I otvara <strong>Informacije</strong>, a Ctrl+Shift+N pravi novu fasciklu. Pregledač može zadržati Ctrl+Shift+N za sebe.",
+        "Ctrl+A označava sve, a Ctrl+I otvara <strong>Informacije</strong>. Shift+N pravi novu fasciklu.",
         "Shift+F10 ili taster Menu otvara meni stavke."
       ]
     },

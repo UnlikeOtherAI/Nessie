@@ -126,7 +126,7 @@
       "Napišite <strong>Navodila prejemnika</strong>. Ko se opravilo zaključi, agent z njimi dobi rezultate."
     ],
     "after": [
-      "Stran opravila prikaže dostavo kot <strong>Ni poslano</strong>, <strong>Čaka</strong>, <strong>Dostavljeno</strong> ali <strong>Blokirano</strong>. Če je blokirano, preverite pogovor in izberite <strong>Ponovi dostavo</strong>. Končane postavke se ne zaženejo znova. Če je agent v pogovoru, to samo po sebi ne pomeni, da lahko tam deli podatke, ki jih drugi morda ne bi videli."
+      "Stran opravila prikazuje dostavo kot <strong>Ni poslano</strong>, <strong>Čaka</strong>, <strong>Dostavljeno</strong> ali <strong>Blokirano</strong>. Če je blokirano, preverite pogovor in izberite <strong>Ponovi dostavo</strong>. Če prejemnika ni več, na opravilu odprite <strong>Spremeni prejemnika</strong>, izberite drugega in nato izberite <strong>Ponovi dostavo</strong>. Dokončanih elementov se ne izvede znova. Ker je agent v pogovoru, sam po sebi ne pomeni, da lahko tam deli podatke, ki jih drugi ne smejo videti."
     ]
   },
   "run": {
@@ -134,7 +134,7 @@
     "steps": [
       "Izberite <strong>Začni obdelavo</strong>. Datoteka se najprej uvozi, nato se postavke izvajajo ena za drugo.",
       "Spremljajte število dokončanih postavk. <strong>Odpri trenutno postavko</strong> prikaže tisto, ki teče zdaj, <strong>Osveži</strong> pa prebere najnovejše stanje.",
-      "Če se želite za nekaj časa ustaviti, izberite <strong>Začasno ustavi paketno opravilo</strong>. Trenutna postavka se ustavi, nato opravilo čaka. <strong>Nadaljuj paketno opravilo</strong> nadaljuje in ohrani končane rezultate.",
+      "Če želite za nekaj časa ustaviti, izberite <strong>Ustavi paketno opravilo</strong>. Trenutni element se ustavi, nato opravilo čaka. Ko se ustavi, <strong>Nadaljuj paketno opravilo</strong> nadaljuje in ohrani že končane rezultate.",
       "Če se želite ustaviti za vedno, izberite <strong>Prekliči paketno opravilo</strong>. Preklicanega opravila ni mogoče nadaljevati."
     ],
     "after": [
@@ -196,7 +196,7 @@
       },
       {
         "term": "Prejemnika ni bilo mogoče doseči",
-        "meaning": "Rezultati so shranjeni. Preverite pogovor agenta in njegovo dovoljenje za branje, nato ponovite dostavo."
+        "meaning": "Rezultati so shranjeni. Preverite agentov pogovor in njegovo dovoljenje za branje, ali pa z <strong>Spremeni prejemnika</strong> izberite drugega prejemnika in nato ponovite dostavo."
       },
       {
         "term": "Vaš dostop potrebuje ponovno avtorizacijo",

@@ -83,7 +83,7 @@
       "<strong>Setări:</strong> nume, post, instrucțiuni, personalitate, nivelul modelului și al gândirii, efort, context de lucru, vocea în care vorbește într-un apel, sarcinile de făcut și ținta implicită de credite pentru fiecare rulare (recomandare care nu oprește niciodată munca).",
       "<strong>AGENTS.md și personality.md:</strong> aplicația citește și salvează aceste fișiere cu instrumentele sale pentru documente. Își păstrează numele, iar doar cineva care poate edita agentul le poate salva.",
       "<strong>Competențe, subagenți, amintiri, camere de echipă și declanșatori:</strong> ce competențe folosește, cui deleagă lucrul, dacă păstrează amintiri, în ce camere de echipă se află și ce îl trezește.",
-      "<strong>Instrumente, browser în cloud și computere:</strong> ce poate folosi agentul, așa cum arată <strong>Accesul</strong> său, și la ce computere poate lucra."
+      "<strong>Instrumente, browser în cloud și computere:</strong> ce are voie să folosească agentul, așa cum arată <strong>Avansat → Acces</strong> pe pagina lui, și la ce computere poate lucra."
     ],
     "after": [
       "Fiecare modificare necesită același statut ca pe pagina agentului. Instrumentele protejate, browserul în cloud, camerele de echipă și comutatorul pentru sarcini necesită un proprietar sau un administrator al organizației. Permiterea unui agent să folosească un computer necesită o persoană care gestionează acel computer.",

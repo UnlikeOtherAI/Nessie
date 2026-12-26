@@ -53,7 +53,7 @@
         "<strong>En disco</strong> aparece cuando el elemento ocupa más almacenamiento que su tamaño, por ejemplo porque se guardan versiones anteriores.",
         "<strong>Compartir</strong> dice en palabras sencillas quién puede verlo.",
         "<strong>Buscar</strong> dice <strong>Se puede buscar</strong>, <strong>Indexando…</strong> o <strong>Preparando la búsqueda…</strong>. En una carpeta cuenta lo que se puede buscar, lo que todavía se está indexando y lo que no está indexado.",
-        "<strong>Error de indexación</strong> significa que Nessie no pudo leerlo. Pulsa <strong>Reintentar</strong>, o elige <strong>Reintentar indexación</strong> en el menú del elemento si puedes editarlo.",
+        "<strong>Error de indexación</strong> significa que Nessie no pudo leerlo. Si puedes editar el elemento, pulsa <strong>Reintentar</strong> aquí o elige <strong>Reintentar indexación</strong> en su menú.",
         "<strong>No indexado</strong> indica el motivo: el documento todavía es un borrador, el archivo es de un tipo que no se puede buscar, supera los 128 MiB, no se encontró texto en él, o un spreadsheet todavía no tiene una versión guardada."
       ]
     },
@@ -413,7 +413,7 @@
         "Intro abre el elemento. Derecha abre una carpeta e Izquierda vuelve atrás.",
         "Escribe el principio de un nombre para ir a él.",
         "F2 cambia el nombre, Supr elimina preguntando antes, y Escape quita la selección.",
-        "Ctrl+A selecciona todo, Ctrl+I abre <strong>Información</strong> y Ctrl+Mayús+N crea una carpeta nueva. Un navegador puede reservarse Ctrl+Mayús+N para sí mismo.",
+        "Ctrl+A selecciona todo y Ctrl+I abre <strong>Información</strong>. Mayús+N crea una carpeta nueva.",
         "Mayús+F10 o la tecla Menú abre el menú del elemento."
       ]
     },

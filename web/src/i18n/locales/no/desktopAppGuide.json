@@ -92,7 +92,7 @@
       "Når Nessie sier <strong>Datamaskin tilkoblet</strong>, velg <strong>Fortsett</strong> og bestem hvem andre som kan bruke den."
     ],
     "after": [
-      "En maskin som er koblet til på denne måten, fungerer bare mens Nessie Desktop kjører. Når du åpner appen igjen, kobler den seg til av seg selv, med mindre du har stoppet den. Hvis maskinen fortsatt vises som frakoblet, kan versjonen din være eldre: åpne maskinen under <strong>Maskiner</strong>, velg <strong>Start eller stopp Nessie Computer på denne enheten</strong>, og deretter <strong>Start maskin</strong>.",
+      "En maskin koblet på denne måten fungerer bare mens Nessie Desktop kjører. Nessie Desktop husker en maskin du kobler til eller starter, og kobler den til igjen når du åpner appen på nytt, med mindre du hadde stoppet den. Eldre versjoner husket ikke dette. Hvis du nettopp har oppdatert og maskinen vises som frakoblet, start den én gang: åpne maskinen under <strong>Maskiner</strong>, velg <strong>Start eller stopp Nessie Computer på denne enheten</strong>, og deretter <strong>Start maskin</strong>.",
       "For en datamaskin som skal være tilgjengelig hele tiden, eller for å tillate flere programmer og mapper, installer <setup>Nessie Computer</setup> og koble den til i stedet."
     ]
   },

@@ -82,8 +82,8 @@
     ],
     "after": [
       "Na seznamu lahko odprete <strong>Nastavitve računov</strong>, odprete koledar skladnosti podjetja, izberete <strong>Nastavi kot privzeto</strong> ali <strong>Arhiviraj</strong>. Shranjenega podjetja na tem zaslonu ni mogoče urediti. Prvo podjetje, ki ga dodate, prevzame zapise, ki so bili vodeni pred tem.",
-      "Vsako podjetje vodi svoje knjige. Podjetje, ki ga izberete na pregledu, je tisto, katerega konte, transakcije, potrdila, dobavitelje, bančne izpiske, poročila in glavno knjigo vidite in spreminjate. Ko ima ekipa več podjetij, te strani to navedejo na vrhu. Izbira je samo vaša in za druge ljudi nič ne spremeni.",
-      "Privzeto podjetje je tisto, ki ga vidite, dokler ne izberete drugega. Stroški zaposlenih, plače in vnosi, ki jih pripravi agent, vedno gredo v njegove knjige."
+      "Vsako podjetje ima svoje knjige. Podjetje, ki ga izberete na pregledu, je tisto, katerega račune, transakcije, prejemke, dobavitelje, bančne izpiske, poročila, glavno knjigo in obračun plač vidite in spreminjate. Kadar ima ekipa več podjetij, te strani to na vrhu navedejo, povezava do enega zapisa, na primer do računa ali obračunskega teka, pa prav tako navede njegovo podjetje, zato se njena kopija odpre z istimi knjigami. Izbira je samo vaša in ne spremeni ničesar za druge osebe.",
+      "Privzeto podjetje je tisto, ki ga vidite, dokler ne izberete drugega. Stroški zaposlenih, vnosi, ki jih pripravi agent, in datoteke, ki jih prinesete v obračun plač, vedno gredo v njegove knjige."
     ]
   },
   "phone": {
@@ -116,7 +116,7 @@
       },
       {
         "term": "Privzeto podjetje",
-        "meaning": "Podjetje, katerega blagajniško knjigo vidi ekipa."
+        "meaning": "Podjetje, ki ga vidite, dokler ne izberete drugega."
       },
       {
         "term": "Uskladiti",

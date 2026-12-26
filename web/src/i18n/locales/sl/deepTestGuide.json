@@ -44,7 +44,7 @@
       "Izberite <strong>Odpri projekt</strong>."
     ],
     "after": [
-      "Z ustvarjanjem projekta se začne tudi prvi pregled. Če zadnji korak pravi, da pregleda ni bilo mogoče začeti, odprite projekt in izberite <strong>Začni pregled</strong>."
+      "Z ustvarjanjem projekta se zažene tudi prvi pregled. Če zadnji korak pove, da pregleda ni bilo mogoče začeti, odprite projekt in izberite gumb, ki ga navaja: <strong>Začni pregled</strong> ali <strong>Pregledaj znova</strong>."
     ]
   },
   "review": {

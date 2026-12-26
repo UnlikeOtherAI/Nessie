@@ -82,8 +82,8 @@
     ],
     "after": [
       "Na popisu možete otvoriti <strong>Postavke fakture</strong>, otvoriti kalendar usklađenosti poslovanja, odabrati <strong>Postavi kao zadano</strong> ili <strong>Arhiviraj</strong>. Na ovom zaslonu nema načina za uređivanje spremljenog poslovnog subjekta. Prvi poslovni subjekt koji dodate preuzima zapise vođene prije njega.",
-      "Svaka poslovna jedinica vodi vlastite knjige. Poslovna jedinica koju odaberete u pregledu je ona čije račune, transakcije, račune za primitke, dobavljače, izvode banke, izvještaje i glavnu knjigu vi vidite i mijenjate. Kad tim ima više poslovnih jedinica, te stranice je navode na vrhu. Izbor je samo vaš i ne mijenja ništa za druge osobe.",
-      "Zadana poslovna jedinica je ona koju vidite dok ne odaberete drugu. Troškovi zaposlenika, plaće i unosi koje priprema agent uvijek idu u njezine knjige."
+      "Svaka tvrtka vodi vlastite knjige. Tvrtka koju odaberete na pregledu financija je ona čije račune, transakcije, račune za primitke, dobavljače, izvode banke, izvještaje, glavnu knjigu i plaće vidite i mijenjate. Kad tim ima više tvrtki, te stranice je navode na vrhu, a poveznica na jedan zapis, primjerice račun ili platni popis, također navodi njegovu tvrtku, pa se njezina kopija otvara s istim knjigama. Izbor je samo vaš i ne mijenja ništa drugima.",
+      "Zadana tvrtka je ona koju vidite dok ne odaberete drugu. Troškovi zaposlenika, unosi pripremljeni od agenta i datoteke koje unesete u plaće uvijek idu u njezine knjige."
     ]
   },
   "phone": {
@@ -116,7 +116,7 @@
       },
       {
         "term": "Zadani poslovni subjekt",
-        "meaning": "Poslovanje čiju blagajničku knjigu tim vidi."
+        "meaning": "Tvrtka koju vidite dok ne odaberete drugu."
       },
       {
         "term": "Uskladiti",

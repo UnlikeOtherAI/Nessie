@@ -44,7 +44,7 @@
       "Valitse <strong>Avaa projekti</strong>."
     ],
     "after": [
-      "Projektin luominen käynnistää myös sen ensimmäisen tarkastuksen. Jos viimeinen vaihe kertoo, ettei tarkastusta voitu käynnistää, avaa projekti ja valitse <strong>Käynnistä tarkastus</strong>."
+      "Projektin luominen käynnistää myös sen ensimmäisen tarkastuksen. Jos viimeinen vaihe kertoo, ettei tarkastusta voitu käynnistää, avaa projekti ja valitse sen nimeämä painike: <strong>Käynnistä tarkastus</strong> tai <strong>Tarkista uudelleen</strong>."
     ]
   },
   "review": {

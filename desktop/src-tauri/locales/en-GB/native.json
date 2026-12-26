@@ -89,7 +89,7 @@
   "computerStopPending": "Nessie Computer is still stopping. Nessie Desktop lets it finish closing its sessions.",
   "computerForgetWhileStopping": "Nessie Computer is still stopping. Wait for it to finish before forgetting the pairing.",
   "computerKeepStoppedFailed": "Nessie Desktop could not save that this computer should stay stopped.",
-  "computerMenuBarSupervising": "Nessie Computer is running this Mac. Use its menu bar icon to pause or resume it.",
+  "computerMenuBarSupervising": "Nessie Computer is running on this Mac. Use its menu bar icon to pause or resume it.",
   "computerDialogFailed": "Nessie Desktop could not show its confirmation window.",
   "computerCallerUnverified": "Nessie Desktop could not check which page asked for this.",
   "computerCallerRefused": "Nessie Desktop accepts these controls only from its own Nessie page.",

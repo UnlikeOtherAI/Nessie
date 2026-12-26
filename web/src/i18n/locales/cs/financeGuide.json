@@ -31,7 +31,7 @@
       "Zvolte <strong>Přijímám podmínky a pokračuji</strong>. Otevřou se Finance. Pokud zvolíte <strong>Odmítnout a odejít</strong>, vrátíte se do Kanálů."
     ],
     "after": [
-      "Čtyři prohlášení říkají, že Nessie je softwarový nástroj s AI, a ne autorizovaná firma, daňový poradce, auditor ani účetní firma; že vy a váš podnik kontrolujete čísla a odpovídáte za podání a platby; že AI, výpočty a data třetích stran mohou být chybná, takže je musí zkontrolovat kompetentní člověk; a že přijímáte omezení odpovědnosti v článku 1.",
+      "Čtyři prohlášení říkají, že Nessie je softwarový nástroj s AI, a ne autorizovaná firma, daňový poradce, auditor ani účetní firma; že vy a vaše firma kontrolujete čísla a odpovídáte za podání a platby; že AI, výpočty a data třetích stran mohou být chybná, takže je musí zkontrolovat kompetentní člověk; a že přijímáte omezení odpovědnosti v článku 1.",
       "Závazné jsou anglické a české znění. Když se zveřejní nová verze podmínek, budete požádáni, abyste je přijali znovu."
     ]
   },
@@ -71,19 +71,19 @@
   "entities": {
     "title": "Nastavte své podnikatelské subjekty",
     "text": [
-      "Podnikatelský subjekt je firma, OSVČ, společnost nebo osobní účetnictví. Přidejte jeden pro každý podnik, o jehož záznamy váš tým pečuje."
+      "Podnikatelský subjekt je firma, OSVČ, společnost nebo osobní účetnictví. Přidejte jeden pro každou firmu, o jejíž záznamy váš tým pečuje."
     ],
     "steps": [
       "Otevřete <strong>Správa</strong> › <strong>Nastavení financí</strong> › <strong>Podnikatelské subjekty</strong>.",
       "Zvolte <strong>Přidat podnikatelský subjekt</strong>. Otevře se formulář.",
       "Zadejte <strong>Název subjektu</strong>, <strong>Země</strong> (země EU nebo Spojené království), <strong>Typ subjektu</strong> a <strong>Měnu</strong>. Měna se doplní podle země.",
-      "Přidejte registrační a daňové údaje, které platí. Zaškrtněte <strong>Nastavit jako výchozí subjekt</strong>, je-li to hlavní podnik.",
+      "Přidejte registrační a daňové údaje, které platí. Zaškrtněte <strong>Nastavit jako výchozí subjekt</strong>, je-li to hlavní firma.",
       "Zvolte <strong>Uložit subjekt</strong>. Podnik se objeví v seznamu."
     ],
     "after": [
-      "V seznamu můžete otevřít <strong>Nastavení fakturace</strong>, otevřít kalendář shody podniku, zvolit <strong>Nastavit jako výchozí</strong> nebo <strong>Archivovat</strong>. Uložený podnik na této obrazovce upravit nelze. První podnik, který přidáte, převezme záznamy vedené před ním.",
-      "Každá firma vede vlastní účetnictví. Firma, kterou zvolíte na přehledu, je ta, jejíž účty, transakce, účtenky, dodavatele, výpisy z banky, přehledy a hlavní knihu vidíte a měníte. Pokud má tým více firem, tyto stránky ji uvádějí nahoře. Volba patří jen vám a pro ostatní nic nemění.",
-      "Výchozí firma je ta, kterou vidíte, dokud nezvolíte jinou. Výdaje zaměstnanců, mzdy a záznamy připravené agentem vždy jdou do jejího účetnictví."
+      "V seznamu můžete otevřít <strong>Nastavení fakturace</strong>, otevřít kalendář shody firmy, zvolit <strong>Nastavit jako výchozí</strong> nebo <strong>Archivovat</strong>. Uloženou firmu na této obrazovce upravit nelze. První firma, kterou přidáte, převezme záznamy vedené před ní.",
+      "Každá firma vede vlastní účetnictví. Firma, kterou zvolíte na přehledu, je ta, jejíž účty, transakce, doklady, dodavatele, bankovní výpisy, přehledy, hlavní knihu a mzdy vidíte a měníte. Když má tým více firem, tyto stránky ji uvádějí nahoře a odkaz na jeden záznam, například na účet nebo výplatní běh, také uvádí svou firmu, takže jeho kopie otevře tytéž účetní knihy. Volba je jen vaše a pro ostatní nic nemění.",
+      "Výchozí firma je ta, kterou vidíte, dokud nevyberete jinou. Výdaje zaměstnanců, položky připravené agentem a soubory, které importujete do mezd, vždy patří do jejích účetních knih."
     ]
   },
   "phone": {
@@ -94,7 +94,7 @@
     "items": [
       "Otevřete <strong>Filtry</strong> vedle nadpisu seznamu a hledejte nebo zúžte výsledky. Číslo na ikoně ukazuje, kolik filtrů je aktivních.",
       "Když přidáváte účtenku na iPhonu nebo telefonu Android, <strong>Vyfotit účtenku</strong> použije fotoaparát.",
-      "Vaše podniky jsou pod <strong>Podnikatelské subjekty</strong> na přehledu."
+      "Vaše firmy jsou pod <strong>Podnikatelské subjekty</strong> na přehledu."
     ]
   },
   "assistant": {
@@ -112,11 +112,11 @@
       },
       {
         "term": "Podnikatelský subjekt",
-        "meaning": "Jeden podnik, jehož účetní knihy váš tým vede."
+        "meaning": "Jedna firma, jejíž účetní knihy váš tým vede."
       },
       {
-        "term": "Výchozí podnik",
-        "meaning": "Podnik, jehož peněžní deník tým vidí."
+        "term": "Výchozí firma",
+        "meaning": "Firma, kterou vidíte, dokud nevyberete jinou."
       },
       {
         "term": "Sladit",

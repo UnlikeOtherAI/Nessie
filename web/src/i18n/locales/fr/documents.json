@@ -53,7 +53,7 @@
         "<strong>Sur le disque</strong> apparaît lorsque l’élément occupe plus d’espace que sa taille, par exemple parce que des versions antérieures sont conservées.",
         "<strong>Partage</strong> indique en clair qui peut le voir.",
         "<strong>Recherche</strong> affiche <strong>Consultable</strong>, <strong>Indexation…</strong> ou <strong>Préparation de la recherche…</strong>. Pour un dossier, il compte ce qui est consultable, ce qui est encore en cours d’indexation et ce qui n’est pas indexé.",
-        "<strong>Échec de l’indexation</strong> signifie que Nessie n’a pas pu le lire. Appuyez sur <strong>Réessayer</strong>, ou choisissez <strong>Relancer l’indexation</strong> dans le menu de l’élément si vous pouvez le modifier.",
+        "<strong>Échec de l’indexation</strong> signifie que Nessie n’a pas pu le lire. Si vous pouvez modifier l’élément, appuyez ici sur <strong>Réessayer</strong> ou choisissez <strong>Relancer l’indexation</strong> dans son menu.",
         "<strong>Non indexé</strong> donne la raison : le document est encore un brouillon, le fichier est d’un type qui ne peut pas être recherché, il dépasse 128 Mio, aucun texte n’y a été trouvé, ou un spreadsheet n’a pas encore de version enregistrée."
       ]
     },
@@ -413,7 +413,7 @@
         "Entrée ouvre l’élément. Droite ouvre un dossier et Gauche revient en arrière.",
         "Tapez le début d’un nom pour aller directement à cet élément.",
         "F2 renomme, Suppr supprime après confirmation, et Échap annule la sélection.",
-        "Ctrl+A sélectionne tout, Ctrl+I ouvre <strong>Informations</strong> et Ctrl+Maj+N crée un nouveau dossier. Un navigateur peut garder Ctrl+Maj+N pour lui-même.",
+        "Ctrl+A sélectionne tout et Ctrl+I ouvre <strong>Informations</strong>. Maj+N crée un nouveau dossier.",
         "Maj+F10 ou la touche Menu ouvre le menu de l’élément."
       ]
     },

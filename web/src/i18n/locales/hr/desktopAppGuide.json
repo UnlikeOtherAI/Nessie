@@ -92,7 +92,7 @@
       "Kad Nessie kaže <strong>Računalo povezano</strong>, odaberite <strong>Nastavi</strong> i odlučite tko drugi ga može koristiti."
     ],
     "after": [
-      "Računalo povezano na ovaj način radi samo dok je Nessie Desktop pokrenut. Kad ponovno otvorite aplikaciju, sama se ponovno poveže, osim ako ste je zaustavili. Ako računalo i dalje prikazuje da je izvan mreže, vaša verzija može biti starija: otvorite računalo u <strong>Računala</strong>, odaberite <strong>Pokreni ili zaustavi Nessie Computer na ovom uređaju</strong>, pa <strong>Pokreni računalo</strong>.",
+      "Računalo povezano na ovaj način radi samo dok je Nessie Desktop pokrenut. Nessie Desktop pamti računalo koje povežete ili pokrenete i ponovno ga povezuje kad ponovno otvorite aplikaciju, osim ako ste ga bili zaustavili. Starije verzije to nisu pamtile. Ako ste upravo ažurirali i računalo se prikazuje kao izvan mreže, pokrenite ga jednom: otvorite računalo u <strong>Računala</strong>, odaberite <strong>Pokreni ili zaustavi Nessie Computer na ovom uređaju</strong>, pa <strong>Pokreni računalo</strong>.",
       "Za računalo koje treba ostati dostupno ili za dopuštanje programa i više mapa, instalirajte <setup>Nessie Computer</setup> i povežite njega."
     ]
   },

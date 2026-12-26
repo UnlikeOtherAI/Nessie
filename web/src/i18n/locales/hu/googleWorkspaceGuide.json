@@ -68,12 +68,12 @@
     "items": [
       "Az e-mail küldése mindig az Ön jóváhagyására vár. Ezt semmilyen beállítás nem kapcsolja ki.",
       "Dokumentum létrehozása, szöveg hozzáadása egyhez, sorok hozzáadása és cellák cseréje mind az Ön jóváhagyására vár. A kártya megmutatja a pontos szöveget vagy cellákat, és a jóváhagyás pontosan azt írja be.",
-      "Vendégekkel rendelkező naptáresemény létrehozása, egy esemény vendéglistájának módosítása és egy esemény törlése az Ön jóváhagyására vár.",
-      "Vendég nélküli esemény, olyan esemény módosítása, amely nem érinti a vendéglistát, és a meghívóra adott válasza nem vár. A Google ettől még értesítheti a vendégeket a változásról.",
+      "A vendégekkel rendelkező naptáresemény létrehozása, vendégek hozzáadása egy eseményhez, vendégekkel rendelkező esemény módosítása és egy esemény lemondása az Ön jóváhagyására vár.",
+      "A vendég nélküli esemény létrehozása, az olyan esemény módosítása, amelyhez nincs vendég és nem is ad hozzá senkit, valamint a meghívásra adott válasz nem vár jóváhagyásra. A szervező értesítést kap a válaszáról.",
       "E-mailek piszkozatának írása és rendezése, Meet-hivatkozás készítése, és fájl mentése a Nessie-be nem vár."
     ],
     "after": [
-      "Ha azt szeretné, hogy egy ügynök kérdezés nélkül intézze a naptári változtatásokat, nyissa meg a fiókját, és használja a <strong>Naptárasszisztencia</strong> → <strong>Ügynök kezelhesse a naptári műveleteket…</strong> lehetőséget. Válassza az <strong>Hajtsa végre, valahányszor kérem, megerősítés nélkül</strong> vagy a <strong>Döntsön az általam írt jegyzeten belül</strong> lehetőséget, és írja le, miről dönthet. Ez az Ön kéréseire vonatkozik, sosem az ütemezésekre vagy automatizálásokra, és sosem az e-mail küldésére."
+      "Ha azt szeretné, hogy egy ügynök előzetes megerősítés nélkül végezzen naptári módosításokat Ön helyett, nyissa meg a fiókját, és használja a <strong>Naptár-segítség</strong> → <strong>Egy ügynök kezelje a naptári műveleteket…</strong> lehetőséget. Válassza a <strong>Bármikor, amikor kérem, megerősítés nélkül</strong> vagy a <strong>Döntsön az általam írt megjegyzésen belül</strong> lehetőséget, és írja le, mit dönthet el. A megjegyzését összevetjük a kérés szövegével, így a lemondás, és minden olyan módosítás, amely már vendégekkel rendelkező eseményt érint, továbbra is az Ön jóváhagyására vár. Ez csak az Ön kéréseire vonatkozik, sosem az ütemezésekre vagy automatizmusokra, és sosem az e-mail küldésére."
     ]
   },
   "words": {

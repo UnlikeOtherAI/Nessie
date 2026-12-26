@@ -126,7 +126,7 @@
       "Scríobh na <strong>Treoracha faighteora</strong>. Nuair a bhíonn an post críochnaithe, faigheann an gníomhaire na torthaí leo."
     ],
     "after": [
-      "Taispeánann leathanach an phoist an seachadadh mar <strong>Níor seoladh</strong>, <strong>Ar feitheamh</strong>, <strong>Seachadta</strong> nó <strong>Blocáilte</strong>. Mura bhfuil sé ag obair, seiceáil an comhrá agus roghnaigh <strong>Bain triail eile as an seachadadh</strong>. Ní ritear na míreanna críochnaithe arís. Ní cheadaíonn bheith i gcomhrá do ghníomhaire sonraí a roinnt ansin nach bhfeiceann na daoine eile."
+      "Taispeánann leathanach an phoist an seachadadh mar <strong>Níor seoladh</strong>, <strong>Ar feitheamh</strong>, <strong>Seachadta</strong> nó <strong>Blocáilte</strong>. Má tá sé blocáilte, seiceáil an comhrá agus roghnaigh <strong>Déan seachadadh arís</strong>. Mura bhfuil an faighteoir ann a thuilleadh, oscail <strong>Athraigh an faighteoir</strong> ar an bpost, roghnaigh duine eile, agus ansin roghnaigh <strong>Déan seachadadh arís</strong>. Ní rithfear na míreanna críochnaithe arís. Ní hé go bhfuil gníomhaire i gcomhrá go huathoibríoch cead aige sonraí a roinnt ann nach bhfeicfeadh na daoine eile."
     ]
   },
   "run": {
@@ -134,7 +134,7 @@
     "steps": [
       "Roghnaigh <strong>Tosaigh próiseáil</strong>. Iompórtálann sé comhad ar dtús, agus ansin ritheann míreanna ceann i ndiaidh a chéile.",
       "Lean an líon míreanna críochnaithe. Taispeánann <strong>Oscail mír reatha</strong> an mhír atá ag rith anois, agus léann <strong>Athnuaigh</strong> an staid is déanaí.",
-      "Chun stopadh ar feadh tamaill, roghnaigh <strong>Cuir an post baisc ar sos</strong>. Stopann an mhír reatha, ansin fanann an post. Leanann <strong>Atosaigh an post baisc</strong> ar aghaidh agus coinníonn sé na torthaí críochnaithe.",
+      "Chun stad ar feadh tamaill, roghnaigh <strong>Cuir an post baisc ar sos</strong>. Stopann an mhír reatha, ansin fanann an post. Nuair a bheidh sé stoptha, leanann <strong>Atosaigh an post baisc</strong> ar aghaidh agus coinníonn sé na torthaí críochnaithe.",
       "Chun stopadh go buan, roghnaigh <strong>Cealaigh an post baisc</strong>. Ní féidir post a cealaíodh a atosú."
     ],
     "after": [
@@ -196,7 +196,7 @@
       },
       {
         "term": "Ní bhfuarthas an faighteoir",
-        "meaning": "Sábháiltear na torthaí. Seiceáil comhrá an ghníomhaire agus a cead iad a léamh, agus ansin bain triail eile as an seachadadh."
+        "meaning": "Tá na torthaí sábháilte. Seiceáil comhrá an ghníomhaire agus a chead iad a léamh, nó roghnaigh faighteoir eile le <strong>Athraigh an faighteoir</strong>, agus ansin bain triail as an seachadadh arís."
       },
       {
         "term": "Teastaíonn athúdarú uait le do rochtain",

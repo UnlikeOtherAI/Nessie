@@ -68,12 +68,12 @@
     "items": [
       "Slanje e-poruke uvijek čeka vas. Nijedna postavka to ne isključuje.",
       "Kreiranje dokumenta, dodavanje teksta u njega, dodavanje redova i zamjena ćelija svako čeka vas. Kartica prikazuje tačan tekst ili ćelije, a odobravanje upisuje upravo to.",
-      "Kreiranje događaja u kalendaru s gostima, promjena liste gostiju događaja i otkazivanje događaja čekaju vas.",
-      "Događaj bez gostiju, promjena događaja koja ne dira listu gostiju i vaš odgovor na pozivnicu ne čekaju. Google ipak može obavijestiti goste o promjeni.",
+      "Kreiranje događaja u kalendaru s gostima, dodavanje gostiju u događaj, mijenjanje događaja koji ima goste i otkazivanje događaja čekaju vaše odobrenje.",
+      "Kreiranje događaja bez gostiju, mijenjanje događaja koji nema goste bez dodavanja gostiju i odgovor na poziv ne čekaju. Organizator dobija vaš odgovor.",
       "Izrada nacrta i organizovanje e-pošte, kreiranje Meet veze i čuvanje datoteke u Nessie ne čekaju."
     ],
     "after": [
-      "Da agent mijenja kalendar za vas bez pitanja, otvorite svoj nalog i koristite <strong>Pomoć za kalendar</strong> → <strong>Neka agent obrađuje radnje u kalendaru…</strong>. Izaberite <strong>Djeluj kad god zatražim, bez potvrđivanja</strong> ili <strong>Odluči unutar bilješke koju napišem</strong> i opišite šta smije odlučivati. Ovo važi za zahtjeve koje vi pošaljete, nikada za rasporede ili automatizacije, i nikada za slanje e-pošte."
+      "Da agent mijenja vaš kalendar bez pitanja, otvorite svoj nalog i koristite <strong>Pomoć za kalendar</strong> → <strong>Neka agent obrađuje radnje u kalendaru…</strong>. Izaberite <strong>Djeluj kad god tražim, bez potvrđivanja</strong> ili <strong>Odluči unutar bilješke koju napišem</strong> i opišite šta smije odlučivati. Vaša bilješka se provjerava u odnosu na ono što zahtjev traži, pa otkazivanje i svaka izmjena događaja koji već ima goste i dalje čekaju vas. Ovo važi za zahtjeve koje sami pošaljete, nikad za rasporede ili automatizacije, i nikad za slanje e-pošte."
     ]
   },
   "words": {

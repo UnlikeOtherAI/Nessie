@@ -82,8 +82,8 @@
     ],
     "after": [
       "Á listanum geturðu opnað <strong>Reikningsstillingar</strong>, opnað skilaáætlun fyrirtækisins, valið <strong>Gera að sjálfgefnu</strong> eða <strong>Geyma</strong>. Ekki er hægt að breyta vistuðu fyrirtæki á þessum skjá. Fyrsta fyrirtækið sem þú bætir við tekur við þeim skrám sem voru geymdar áður.",
-      "Hvert fyrirtæki heldur sínu eigin bókhaldi. Fyrirtækið sem þú velur á yfirlitinu er það sem þú sérð og breytir í reikningum, færslum, kvittunum, birgjum, bankayfirlitum, skýrslum og aðalbók. Þegar teymið er með fleiri en eitt fyrirtæki nefna þessar síður það efst. Valið er þitt eitt og breytir engu fyrir annað fólk.",
-      "Sjálfgefna fyrirtækið er það sem þú sérð þar til þú velur annað. Útgjöld starfsfólks, launaskrá og færslur sem umboðsmaður undirbýr fara alltaf í bókhald þess."
+      "Hvert fyrirtæki heldur sínum eigin bókum. Fyrirtækið sem þú velur á yfirlitinu er það sem reikningar, færslur, kvittanir, birgjar, bankayfirlit, skýrslur, höfuðbók og laun sem þú sérð og breytir tilheyra. Þegar liðið er með fleiri en eitt fyrirtæki nefna þær síður það efst, og tengill á eina færslu, eins og reikning eða launakeyrslu, nefnir líka sitt fyrirtæki, þannig að afrit af honum opnar sömu bækur. Valið er þitt eitt og breytir engu fyrir aðra.",
+      "Sjálfgefna fyrirtækið er það sem þú sérð þar til þú velur annað. Kostnaður starfsfólks, færslur sem umboðsaðili útbýr og skrár sem þú flytur inn í laun fara alltaf í bækur þess."
     ]
   },
   "phone": {
@@ -116,7 +116,7 @@
       },
       {
         "term": "Sjálfgefið fyrirtæki",
-        "meaning": "Fyrirtækið sem sjóðbók teymisins sér."
+        "meaning": "Fyrirtækið sem þú sérð þar til þú velur annað."
       },
       {
         "term": "Afstemma",

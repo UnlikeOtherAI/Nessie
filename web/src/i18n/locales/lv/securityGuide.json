@@ -151,8 +151,8 @@
   "verify": {
     "title": "Pārbaudīt un eksportēt audita žurnālu",
     "steps": [
-      "Nospiediet <strong>Pārbaudīt integritāti</strong>. Tiek pārbaudīts katrs organizācijas ieraksts pret iepriekšējo.",
-      "Izlasiet rezultātu. Tajā ir norādīts, vai visi ieraksti ir pārbaudīti, cik vecāku ierakstu nevar pārbaudīt, jo tie ir pirms pārbaudes ieviešanas, vai kur ķēde nesakrīt. Lai redzētu ierakstu, nospiediet <strong>Atvērt šo ierakstu</strong>.",
+      "Nospiediet <strong>Pārbaudīt integritāti</strong>. Visu komandu ieraksti organizācijā ir saistīti vienā ķēdē, tāpēc tiek pārbaudīts katrs šīs ķēdes ieraksts pret iepriekšējo. Rezultāta skaitīšana attiecas tikai uz izvēlētās komandas žurnālu.",
+      "Izlasiet rezultātu. Tajā norādīts, ka visi ieraksti ir pārbaudīti, cik vecāku ierakstu ir pirms pārbaudes un tos nevar pārbaudīt, vai kur pēdas neatbilst. Nospiediet <strong>Atvērt šo ierakstu</strong>, lai to redzētu. Neatbilstība citas komandas ierakstā tiek ziņota, bet tās nosaukums nav minēts.",
       "Lai izveidotu kopiju, iestatiet filtrus un nospiediet <strong>Eksportēt</strong>. Jūs saņemsiet CSV failu ar visiem atbilstošajiem ierakstiem vai visiem, ja filtri nav iestatīti."
     ],
     "after": [

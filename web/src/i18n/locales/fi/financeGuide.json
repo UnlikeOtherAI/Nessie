@@ -82,8 +82,8 @@
     ],
     "after": [
       "Luettelossa voit avata <strong>Laskutuksen asetukset</strong>, avata yrityksen vaatimustenmukaisuuskalenterin tai valita <strong>Aseta oletukseksi</strong> tai <strong>Arkistoi</strong>. Tallennettua yritystä ei voi muokata tällä näytöllä. Ensimmäinen lisäämäsi yritys ottaa haltuunsa sitä ennen säilytetyt tietueet.",
-      "Jokainen yritys pitää omat kirjansa. Talouden yleiskatsauksessa valitsemasi yritys on se, jonka tilejä, tapahtumia, kuitteja, toimittajia, pankkitiliotteita, raportteja ja pääkirjaa näet ja muokkaat. Kun tiimissä on useampi yritys, nämä sivut nimeävät sen yläreunassa. Valinta on vain sinun, eikä se muuta mitään muille.",
-      "Oletusyritys on se, jonka näet, kunnes valitset toisen. Henkilöstön kulut, palkanlaskenta ja agentin valmistelemat kirjaukset menevät aina sen kirjoihin."
+      "Jokainen yritys pitää omat kirjanpitonsa. Yritys, jonka valitset yleiskatsauksessa, on se, jonka tilejä, tapahtumia, kuitteja, toimittajia, pankkitiliotteita, raportteja, pääkirjaa ja palkkoja näet ja muutat. Kun tiimillä on useampi yritys, nämä sivut nimeävät sen yläreunassa, ja linkki yksittäiseen kirjaukseen, kuten tiliin tai palkkajaksoon, nimeää myös oman yrityksensä, jolloin kopio avaa samat kirjanpidot. Valinta on vain sinun, eikä se muuta mitään muille.",
+      "Oletusyritys on se, jonka näet, kunnes valitset toisen. Henkilöstön kulut, agentin valmistelemat kirjaukset ja palkkoihin tuodut tiedostot menevät aina sen kirjanpitoon."
     ]
   },
   "phone": {
@@ -116,7 +116,7 @@
       },
       {
         "term": "Oletusyritys",
-        "meaning": "Yritys, jonka kassakirjan tiimi näkee."
+        "meaning": "Yritys, jonka näet, kunnes valitset toisen."
       },
       {
         "term": "Täsmäyttää",

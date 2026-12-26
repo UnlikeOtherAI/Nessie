@@ -126,7 +126,7 @@
       "Scrivi le <strong>Istruzioni del ricevitore</strong>. Quando il processo finisce, l’agente riceve i risultati insieme a esse."
     ],
     "after": [
-      "La pagina del processo mostra la consegna come <strong>Non inviato</strong>, <strong>In attesa</strong>, <strong>Consegnato</strong> o <strong>Bloccato</strong>. Se è bloccata, controlla la conversazione e scegli <strong>Riprovare la consegna</strong>. Gli elementi già completati non vengono rieseguiti. Essere in una conversazione non permette da solo a un agente di condividere lì dati che gli altri potrebbero non vedere."
+      "La pagina del processo mostra la consegna come <strong>Non inviato</strong>, <strong>In attesa</strong>, <strong>Consegnato</strong> o <strong>Bloccato</strong>. Se è bloccato, controlla la conversazione e scegli <strong>Riprovare la consegna</strong>. Se il destinatario non c’è più, apri <strong>Cambia ricevitore</strong> nel processo, scegline un altro, poi scegli <strong>Riprovare la consegna</strong>. Gli elementi già completati non vengono rieseguiti. Essere in una conversazione non basta, da solo, a far condividere a un agente dati che gli altri non possono vedere."
     ]
   },
   "run": {
@@ -134,7 +134,7 @@
     "steps": [
       "Scegli <strong>Inizia l’elaborazione</strong>. Prima viene importato un file, poi le voci vengono eseguite una alla volta.",
       "Segui il conteggio delle voci completate. <strong>Apri l’elemento corrente</strong> mostra quella in esecuzione ora, e <strong>Aggiorna</strong> legge lo stato più recente.",
-      "Per fermarlo per un po’, scegli <strong>Metti in pausa il processo batch</strong>. L’elemento in corso si ferma, poi il processo attende. <strong>Riprendi processo batch</strong> continua e conserva i risultati già ottenuti.",
+      "Per fermarti per un po’, scegli <strong>Metti in pausa il processo batch</strong>. L’elemento in corso si ferma, poi il processo attende. Quando si è fermato, <strong>Riprendi processo batch</strong> riprende e mantiene i risultati già ottenuti.",
       "Per fermarlo definitivamente, scegli <strong>Annulla processo batch</strong>. Un processo annullato non può essere ripreso."
     ],
     "after": [
@@ -196,7 +196,7 @@
       },
       {
         "term": "Non è stato possibile raggiungere il ricevitore",
-        "meaning": "I risultati sono salvati. Controlla la conversazione dell’agente e il suo permesso di leggerli, poi riprova la consegna."
+        "meaning": "I risultati sono salvati. Controlla la conversazione dell’agente e il suo permesso di leggerli, oppure scegli un altro destinatario con <strong>Cambia ricevitore</strong>, poi riprova la consegna."
       },
       {
         "term": "Il tuo accesso richiede una nuova autorizzazione",

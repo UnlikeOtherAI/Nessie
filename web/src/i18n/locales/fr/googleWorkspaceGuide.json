@@ -68,12 +68,12 @@
     "items": [
       "L’envoi d’un e-mail attend toujours votre approbation. Aucun réglage ne la désactive.",
       "La création d’un document, l’ajout de texte à un document, l’ajout de lignes et le remplacement de cellules attendent chacun votre approbation. La carte affiche le texte ou les cellules exacts, et l’approbation écrit exactement cela.",
-      "La création d’un événement de calendrier avec des invités, la modification de la liste des invités d’un événement et l’annulation d’un événement attendent votre approbation.",
-      "Un événement sans invités, une modification d’événement qui ne touche pas à sa liste d’invités, et votre réponse à une invitation n’attendent pas. Google peut tout de même informer les invités du changement.",
+      "La création d’un événement de calendrier avec des invités, l’ajout d’invités à un événement, la modification d’un événement qui a des invités et l’annulation d’un événement attendent votre accord.",
+      "La création d’un événement sans invités, la modification d’un événement qui n’en a pas sans en ajouter, et la réponse à une invitation n’attendent pas. L’organisateur est informé de votre réponse.",
       "La rédaction et l’organisation d’e-mails, la création d’un lien Meet et l’enregistrement d’un fichier dans Nessie n’attendent pas."
     ],
     "after": [
-      "Pour laisser un agent modifier le calendrier à votre place sans demander, ouvrez votre compte et utilisez <strong>Assistance calendrier</strong> → <strong>Autoriser un agent à gérer le calendrier…</strong>. Choisissez <strong>Agir à ma demande sans confirmer</strong>, ou <strong>Décider selon la consigne que je rédige</strong> et décrivez ce qu’il peut décider. Cela concerne les demandes que vous faites, jamais les calendriers planifiés ni les automatisations, et jamais l’envoi d’e-mails."
+      "Pour permettre à un agent de faire des modifications de calendrier à votre place sans vous demander, ouvrez votre compte et utilisez <strong>Assistance calendrier</strong> → <strong>Autoriser un agent à gérer le calendrier…</strong>. Choisissez <strong>Agir à ma demande sans confirmer</strong> ou <strong>Décider selon la consigne que je rédige</strong>, puis décrivez ce qu’il peut décider. Votre consigne est comparée à ce que demande la requête ; une annulation, et toute modification d’un événement qui a déjà des invités, attendent donc toujours votre accord. Cela ne couvre que les demandes que vous faites, jamais les planifications ni les automatisations, et jamais l’envoi de courriels."
     ]
   },
   "words": {

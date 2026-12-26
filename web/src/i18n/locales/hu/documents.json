@@ -53,7 +53,7 @@
         "A <strong>On disk</strong> akkor jelenik meg, ha az elem több tárhelyet foglal, mint a mérete, például mert a korábbi verziók megmaradnak.",
         "A <strong>Megosztás</strong> egyszerű szavakkal megmondja, ki láthatja.",
         "A <strong>Keresés</strong> a <strong>Kereshető</strong>, az <strong>Indexelés…</strong> vagy a <strong>Keresés előkészítése…</strong> állapotot mutatja. Mappánál megszámolja, mi kereshető, mi van még indexelés alatt, és mi nincs indexelve.",
-        "Az <strong>Indexing failed</strong> azt jelenti, hogy a Nessie nem tudta beolvasni. Nyomja meg a <strong>Retry</strong> gombot, vagy ha szerkesztheti az elemet, válassza az <strong>Retry indexing</strong> lehetőséget az elem menüjéből.",
+        "Az <strong>Indexelés sikertelen</strong> azt jelenti, hogy a Nessie nem tudta beolvasni. Ha szerkesztheti az elemet, nyomja meg itt a <strong>Újrapróbálkozás</strong> gombot, vagy válassza az <strong>Indexelés újrapróbálása</strong> lehetőséget a menüjéből.",
         "A <strong>Not indexed</strong> megadja az okot: a dokumentum még vázlat, a fájl olyan típusú, amelyben nem lehet keresni, 128 MiB-nál nagyobb, nem talált benne szöveget, vagy a táblázatnak még nincs mentett verziója."
       ]
     },
@@ -413,7 +413,7 @@
         "Az Enter megnyitja az elemet. A jobbra nyíl megnyit egy mappát, a balra nyíl pedig visszalép.",
         "Írja be a név elejét, és a rendszer oda ugrik.",
         "Az F2 átnevez, a Delete törli, rákérdezés után, az Escape pedig törli a kijelölést.",
-        "A Ctrl+A mindent kijelöl, a Ctrl+I megnyitja az <strong>Információ</strong> részt, a Ctrl+Shift+N pedig új mappát hoz létre. Egy böngésző a Ctrl+Shift+N billentyűt magának tarthatja meg.",
+        "A Ctrl+A kijelöli az összeset, a Ctrl+I megnyitja az <strong>Információ</strong> részt. A Shift+N új mappát hoz létre.",
         "A Shift+F10 vagy a Menü billentyű megnyitja az elem menüjét."
       ]
     },

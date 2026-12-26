@@ -8,7 +8,7 @@
   "where": {
     "title": "Nerede bulunur",
     "items": [
-      "Ekibinizde <strong>Finans</strong> bölümünü açın. Bordro çalıştırmaları için <strong>Bordro</strong>, kişiler ve sözleşmeler için <strong>Bordrodaki kişiler</strong>, saatler ve izinler için <strong>Zaman ve izinler</strong> seçeneğini seçin.",
+      "Ekibinizde <strong>Finans</strong>’ı açın. Bordro dönemleri için <strong>Bordro</strong>, kişiler ve sözleşmeler için <strong>Bordrodaki kişiler</strong>, saatler ve izinler için <strong>Zaman ve izinler</strong>’i seçin. Ekibin birden fazla işletmesi varsa bordro dönemleri, kişiler ve işverenler Finans genel bakışında seçtiğiniz işletmeye aittir ve en üstte adı görünür; <strong>Zaman ve izinler</strong> ise tüm ekibi kapsar.",
       "Kendi maaş pusulalarınız, bilgileriniz ve saatleriniz <strong>Finans</strong> › <strong>Maaşım ve giderlerim</strong> bölümündedir.",
       "İşverenler, departmanlar, onay kuralları ve bordro rolleri <strong>Finans ayarları</strong> bölümündedir. Bunu Finans menüsünden ya da <strong>Yönetici</strong> altından açabilirsiniz."
     ]
@@ -121,7 +121,7 @@
   "import": {
     "title": "Kişileri, saatleri veya ücret tutarlarını içe aktarın",
     "text": [
-      "Hücreleri yapıştırın ya da sütun başlıklı bir UTF-8 CSV, TSV veya tek sayfalık XLSX dosyası seçin. Bir dosya en fazla 200 satır, 32 sütun ve 256 KiB içerebilir. Önce formülleri değer olarak kaydedin."
+      "Hücreleri yapıştırın veya sütun başlıklı bir UTF-8 CSV, TSV ya da tek sayfalık XLSX dosyası seçin. Bir dosya en fazla 200 satır, 32 sütun ve 256 KiB içerebilir. Önce formülleri değer olarak kaydedin. Ekibinizin birden fazla işletmesi varsa dosyalar yalnızca varsayılan işletmenin bordrosuna gider; bu yüzden içe aktarmadan önce Finans genel bakışında o işletmeyi seçin."
     ],
     "steps": [
       "Kişiler ve sözleşmeler için <strong>Bordrodaki kişiler</strong> bölümünü açın ve <strong>Kişileri içe aktar</strong> seçeneğini seçin. Bordro sağlayıcınızdan gelen rakamlar için bir taslak bordro çalıştırmasını açın ve <strong>Tutarları içe aktar</strong> seçeneğini seçin.",

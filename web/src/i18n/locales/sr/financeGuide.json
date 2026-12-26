@@ -82,8 +82,8 @@
     ],
     "after": [
       "Na spisku možete da otvorite <strong>Podešavanja fakture</strong>, otvorite kalendar usklađenosti poslovanja, ili izaberete <strong>Postavi kao podrazumevano</strong> ili <strong>Arhiviraj</strong>. Na ovom ekranu nema načina da izmenite sačuvano poslovanje. Prvo poslovanje koje dodate preuzima zapise vođene pre njega.",
-      "Svaka firma vodi sopstvene knjige. Firma koju izaberete na pregledu je ona čije račune, transakcije, priznanice, dobavljače, izvode banke, izveštaje i glavnu knjigu vidite i menjate. Kada tim ima više firmi, te stranice je navode na vrhu. Izbor je samo vaš i ne menja ništa za druge ljude.",
-      "Podrazumevana firma je ona koju vidite dok ne izaberete drugu. Troškovi zaposlenih, obračun zarada i unosi koje pripremi agent uvek idu u njene knjige."
+      "Svaki posao vodi sopstvene knjige. Posao koji izaberete na pregledu finansija je onaj čije račune, transakcije, priznanice, dobavljače, izvode iz banke, izveštaje, glavnu knjigu i platni spisak vidite i menjate. Kad tim ima više poslova, te stranice ga navode na vrhu, a veza do jednog zapisa, kao što je račun ili obračun zarada, navodi i njegov posao, pa kopija otvara iste knjige. Izbor je samo vaš i ne menja ništa za druge.",
+      "Podrazumevani posao je onaj koji vidite dok ne izaberete drugi. Troškovi zaposlenih, unosi koje pripremi agent i datoteke koje unesete u obračun zarada uvek idu u njegove knjige."
     ]
   },
   "phone": {
@@ -116,7 +116,7 @@
       },
       {
         "term": "Podrazumevano poslovanje",
-        "meaning": "Poslovanje čiju blagajnu tim vidi."
+        "meaning": "Posao koji vidite dok ne izaberete drugi."
       },
       {
         "term": "Uskladiti",

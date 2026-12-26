@@ -83,7 +83,7 @@
       "<strong>Ajustes:</strong> nombre, puesto, instrucciones, personalidad, nivel de modelo y de razonamiento, esfuerzo, contexto de trabajo, la voz con la que habla en una llamada, tareas pendientes y el objetivo de créditos por defecto para cada ejecución (orientativo, nunca detiene el trabajo).",
       "<strong>AGENTS.md y personality.md:</strong> la aplicación lee y guarda estos archivos con sus herramientas de documentos. Conservan sus nombres, y solo quien puede editar el agente puede guardarlos.",
       "<strong>Habilidades, subagentes, recuerdos, salas de equipo y disparadores:</strong> qué habilidades usa, a quién le delega trabajo, si guarda recuerdos, en qué salas de equipo está y qué lo activa.",
-      "<strong>Herramientas, navegador en la nube y ordenadores:</strong> lo que el agente puede usar, tal como lo muestra su <strong>Acceso</strong>, y en qué ordenadores puede trabajar."
+      "<strong>Herramientas, navegador en la nube y ordenadores:</strong> qué puede usar el agente, tal como lo muestra <strong>Avanzado → Acceso</strong> en su página, y en qué ordenadores puede trabajar."
     ],
     "after": [
       "Cada cambio requiere el mismo nivel que en la página del agente. Las herramientas protegidas, el navegador en la nube, las salas de equipo y el interruptor de tareas pendientes necesitan un propietario o administrador de la organización. Permitir que un agente use un ordenador requiere a alguien que gestione ese ordenador.",

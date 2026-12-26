@@ -65,7 +65,7 @@
       },
       {
         "term": "Message Send",
-        "meaning": "Odošle pevne danú správu bez spustenia agenta. Vyberte <strong>Kanál</strong> a napíšte <strong>Správu</strong>. Beh, ktorý spustíte, odošle správu ako vy, preto musíte byť členom toho kanála."
+        "meaning": "Odošle pevnú správu bez spustenia agenta. Zvoľte <strong>Kanál</strong> a napíšte <strong>Správu</strong>. Beh, ktorý spustíte, odošle správu ako vy, takže zoznam ukazuje iba kanály, do ktorých môžete písať: tie, ku ktorým ste sa pripojili a ktoré nie sú obmedzené na správcov."
       },
       {
         "term": "Transformácia",
@@ -99,11 +99,11 @@
   "test": {
     "title": "Otestujte pracovný postup",
     "steps": [
-      "V editore vyberte <strong>Testovací beh</strong>. Nessie pracovný postup uloží, nainštaluje ho, ak ešte nie je nainštalovaný, a spustí beh.",
+      "V editore zvoľte <strong>Testovací beh</strong>. Nessie uloží pracovný postup, nainštaluje ho, ak ešte nie je nainštalovaný, a spustí to, čo ste práve uložili.",
       "Sledujte kroky na plátne. Vyberte krok, aby ste videli jeho <strong>Posledný testovací beh</strong> s výsledkom, chybou a výstupom."
     ],
     "after": [
-      "Testovací beh je skutočný beh. Správy sa odošlú, agenti pracujú a uložené hodnoty sa menia. Ak na tom záleží, nasmerujte ho na testovací kanál."
+      "Testovací beh je skutočný beh. Správy sa odosielajú, agenti pracujú a uložené hodnoty sa menia. Ak na tom záleží, nasmerujte ho na testovací kanál. Testovací beh nemení to, čo beží v inštalácii: jej spúšťače a <strong>Spustiť beh</strong> si ponechajú verziu, s ktorou bola nainštalovaná."
     ]
   },
   "install": {

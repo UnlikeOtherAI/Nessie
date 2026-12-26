@@ -92,7 +92,7 @@
       "Þegar Nessie segir <strong>Computer connected</strong>, veldu <strong>Halda áfram</strong> og ákveddu hver annar getur notað hana."
     ],
     "after": [
-      "Tölva sem er tengd á þennan hátt virkar aðeins meðan Nessie Desktop er í gangi. Þegar þú opnar forritið aftur tengist það sjálfkrafa, nema þú hafir stöðvað það. Ef tölvan birtist enn sem óvirk gæti útgáfan þín verið eldri: opnaðu tölvuna í <strong>Computers</strong>, veldu <strong>Ræsa eða stöðva Nessie Computer á þessu tæki</strong> og síðan <strong>Ræsa tölvu</strong>.",
+      "Tölva sem er tengd á þennan hátt virkar aðeins meðan Nessie Desktop er í gangi. Nessie Desktop man eftir tölvu sem þú tengir eða ræsir og tengir hana aftur þegar þú opnar forritið aftur, nema þú hafir stöðvað hana. Eldri útgáfur gerðu þetta ekki. Ef þú hefur nýlega uppfært og tölvan birtist sem ótengd, ræstu hana einu sinni: opnaðu tölvuna undir <strong>Computers</strong>, veldu <strong>Ræsa eða stöðva Nessie Computer á þessu tæki</strong> og síðan <strong>Ræsa tölvu</strong>.",
       "Fyrir tölvu sem á að vera tiltæk áfram, eða til að leyfa forrit og fleiri möppur, settu upp <setup>Nessie Computer</setup> og tengdu hana í staðinn."
     ]
   },

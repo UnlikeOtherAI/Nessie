@@ -65,7 +65,7 @@
       },
       {
         "term": "Skilaboðasending",
-        "meaning": "Birtir fast skilaboð án þess að keyra umboðsmann. Veldu <strong>Rás</strong> og skrifaðu <strong>Skilaboð</strong>. Keyrsla sem þú ræsir birtir sem þú, svo þú þarft að vera meðlimur í þeirri rás."
+        "meaning": "Sendir fast skilaboð án þess að keyra umboðsaðila. Veldu <strong>Rás</strong> og skrifaðu <strong>Skilaboð</strong>. Keyrsla sem þú ræsir sendir sem þú, þannig að listinn sýnir aðeins þær rásir sem þú getur sent í: rásir sem þú hefur gengið í og eru ekki bundnar við stjórnendur."
       },
       {
         "term": "Umbreyting",
@@ -99,11 +99,11 @@
   "test": {
     "title": "Prófaðu vinnuflæði",
     "steps": [
-      "Í hönnunarforritinu, veldu <strong>Prófunarkeyrsla</strong>. Nessie vistar vinnuflæðið, setur það upp ef það er ekki þegar uppsett og ræsir keyrslu.",
+      "Í hönnuðinum skaltu velja <strong>Prófunarkeyrsla</strong>. Nessie vistar verkflæðið, setur það upp ef það er ekki þegar uppsett og keyrir það sem þú varst að vista.",
       "Fylgstu með skrefunum á teikniborðinu. Veldu skref til að sjá <strong>Síðustu prófunarkeyrslu</strong>, með niðurstöðunni, villunni og úttakinu."
     ],
     "after": [
-      "Prófunarkeyrsla er alvöru keyrsla. Skilaboð eru send, umboðsmenn vinna og vistuð gildi breytast. Beindu henni á prófunarrás ef það skiptir máli."
+      "Prófunarkeyrsla er raunveruleg keyrsla. Skilaboð eru send, umboðsaðilar vinna og vistuð gildi breytast. Beindu henni að prófunarrás ef það skiptir máli. Prófunarkeyrsla breytir ekki því sem uppsetning keyrir: kveikjur hennar og <strong>Ræsa keyrslu</strong> halda þeirri útgáfu sem hún var sett upp með."
     ]
   },
   "install": {

@@ -68,7 +68,7 @@
     ],
     "after": [
       "Aranjamentul se salvează la sfârșitul fiecărei trageri sau redimensionări: linia de sub titlu spune <strong>Se salvează…</strong>, apoi <strong>Salvat</strong>. <strong>Gata</strong> doar iese din editare, așa că nu există nimic de salvat sau de anulat. Dacă altcineva a modificat tabloul cât timp l-ați aranjat, linia spune <strong>Actualizat chiar acum de altcineva</strong>, iar tabloul se reîncarcă cu modificarea lor.",
-      "Un tablou de bord păstrează un aranjament separat pentru ecrane late, medii și de lățimea unui telefon. Aranjați-l pe cel pe care îl priviți.",
+      "Un tablou de bord păstrează o aranjare separată pentru ecrane late, medii și de telefon. Aranjați versiunea pe care o vedeți. <strong>Editează</strong> și redenumirea sunt disponibile persoanei care a creat tabloul de bord, oricui a primit acces de editare și proprietarilor și administratorilor organizației. Ceilalți îl citesc doar.",
       "Un tablou de bord deschis alături de o conversație se aranjează în același mod, cu <strong>Editați aspectul</strong> și <strong>Gata</strong>.",
       "Puteți aranja un tablou de bord și în aplicațiile pentru telefon și tabletă: alegeți <strong>Editați</strong> din meniul din dreapta sus, apoi trageți un widget de mânerul lui sau folosiți opțiunile de mutare și dimensiune din meniul lui. Telefonul afișează o singură coloană, în care schimbați ordinea și înălțimea widgeturilor; pe un ecran mai lat le puteți schimba și lățimea și le puteți așeza alăturat."
     ]
@@ -196,7 +196,7 @@
       "Scrieți noul nume și apăsați Enter. Escape păstrează numele vechi. În aplicațiile pentru telefon și tabletă, alegeți <strong>Redenumiți panoul</strong> din meniul din dreapta sus."
     ],
     "after": [
-      "Redenumirea este pentru persoana care a creat panoul și pentru proprietarii și administratorii organizației. Panourile unui proiect arhivat nu pot fi redenumite."
+      "Redenumirea este pentru persoana care a creat tabloul de bord, pentru cine a primit acces de editare și pentru proprietarii și administratorii organizației. Tablourile de bord ale unui proiect arhivat nu pot fi redenumite."
     ]
   }
 }

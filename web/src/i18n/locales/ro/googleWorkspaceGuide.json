@@ -68,12 +68,12 @@
     "items": [
       "Trimiterea unui e-mail așteaptă întotdeauna după dvs. Nicio setare nu o dezactivează.",
       "Crearea unui document, adăugarea de text la unul, adăugarea de rânduri și înlocuirea celulelor așteaptă fiecare după dvs. Cardul arată textul sau celulele exacte, iar aprobarea scrie exact aceea.",
-      "Crearea unui eveniment de calendar cu invitați, modificarea listei de invitați a unui eveniment și anularea unui eveniment așteaptă după dvs.",
-      "Un eveniment fără invitați, o modificare a unui eveniment care nu atinge lista lui de invitați și răspunsul dvs. la o invitație nu așteaptă. Google poate totuși să le spună invitaților despre modificare.",
+      "Crearea unui eveniment de calendar cu invitați, adăugarea de invitați la un eveniment, modificarea unui eveniment care are invitați și anularea unui eveniment așteaptă confirmarea dvs.",
+      "Crearea unui eveniment fără invitați, modificarea unui eveniment fără invitați fără a adăuga pe nimeni și răspunsul la o invitație nu așteaptă. Organizatorul este informat despre răspunsul dvs.",
       "Redactarea și organizarea e-mailurilor, crearea unui link Meet și salvarea unui fișier în Nessie nu așteaptă."
     ],
     "after": [
-      "Ca să lăsați un agent să facă modificări în calendar pentru dvs. fără să întrebe, deschideți contul dvs. și folosiți <strong>Asistență pentru calendar</strong> → <strong>Lăsați un agent să gestioneze acțiunile din calendar…</strong>. Alegeți <strong>Acționează ori de câte ori cer, fără confirmare</strong> sau <strong>Decide în limitele unei note pe care o scriu</strong> și descrieți ce poate decide. Aceasta acoperă cererile pe care le faceți, niciodată programările sau automatizările și niciodată trimiterea de e-mailuri."
+      "Ca un agent să facă modificări în calendar pentru dvs. fără să vă întrebe, deschideți contul și folosiți <strong>Asistență pentru calendar</strong> → <strong>Lasă un agent să gestioneze acțiunile din calendar…</strong>. Alegeți <strong>Acționează ori de câte ori cer, fără confirmare</strong> sau <strong>Decide în limitele unei note pe care o scriu</strong> și descrieți ce poate hotărî. Nota dvs. se verifică față de ce cere solicitarea, deci o anulare și orice modificare a unui eveniment care are deja invitați tot așteaptă confirmarea dvs. Aceasta acoperă doar solicitările pe care le faceți dvs., niciodată programările sau automatizările și niciodată trimiterea de e-mailuri."
     ]
   },
   "words": {

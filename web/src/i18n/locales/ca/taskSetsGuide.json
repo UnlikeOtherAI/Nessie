@@ -126,7 +126,7 @@
       "Escriu les <strong>Instruccions del receptor</strong>. Quan la tasca acaba, l'agent rep els resultats amb aquestes instruccions."
     ],
     "after": [
-      "La pàgina de la tasca mostra l'enviament com a <strong>No enviat</strong>, <strong>Pendent</strong>, <strong>Lliurat</strong> o <strong>Bloquejat</strong>. Si està bloquejat, mira la conversa i tria <strong>Torna a provar l'enviament</strong>. Els elements acabats no es tornen a executar. Estar en una conversa no permet, per si mateix, que un agent comparteixi allà dades que els altres no podrien veure."
+      "La pàgina de la tasca mostra l’enviament com a <strong>No enviat</strong>, <strong>Pendent</strong>, <strong>Lliurat</strong> o <strong>Bloquejat</strong>. Si està bloquejat, revisa la conversa i tria <strong>Torna a enviar</strong>. Si el receptor ja no hi és, obre <strong>Canvia el receptor</strong> a la tasca, tria un altre i després tria <strong>Torna a enviar</strong>. Els elements acabats no s’executen de nou. Estar en una conversa no permet, per si mateix, que un agent comparteixi allà dades que els altres no poden veure."
     ]
   },
   "run": {
@@ -134,7 +134,7 @@
     "steps": [
       "Tria <strong>Inicia el processament</strong>. Primer s’importa un fitxer i després els elements s’executen un per un.",
       "Segueix el recompte d’elements acabats. <strong>Obre l’element actual</strong> mostra el que s’executa ara, i <strong>Actualitza</strong> llegeix l’estat més recent.",
-      "Per aturar-la una estona, tria <strong>Posa la tasca per lots en pausa</strong>. L'element actual s'atura i després la tasca espera. <strong>Reprèn la tasca per lots</strong> continua i conserva els resultats acabats.",
+      "Per aturar-te un moment, tria <strong>Pausa la tasca per lots</strong>. L’element actual s’atura i després la tasca espera. Quan s’hagi aturat, <strong>Reprèn la tasca per lots</strong> continua i manté els resultats acabats.",
       "Per aturar-la del tot, tria <strong>Cancel·la la tasca per lots</strong>. Una tasca cancel·lada no es pot reprendre."
     ],
     "after": [
@@ -196,7 +196,7 @@
       },
       {
         "term": "No s’ha pogut arribar al receptor",
-        "meaning": "Els resultats estan desats. Revisa la conversa de l’agent i el seu permís per llegir-los, i després reintenta l’enviament."
+        "meaning": "Els resultats estan desats. Revisa la conversa de l’agent i el seu permís per llegir-los, o tria un altre receptor amb <strong>Canvia el receptor</strong>, i després torna a enviar."
       },
       {
         "term": "El teu accés necessita una nova autorització",

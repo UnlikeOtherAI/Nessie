@@ -2,31 +2,31 @@
   "purpose": {
     "title": "K čemu slouží shoda a rejstříky",
     "text": [
-      "<strong>Shoda a rejstříky</strong> vede termíny podání vašich podniků na jednom seznamu, připomíná je týmu, než nastanou, a zapisuje změny ve veřejných rejstřících. Žádné přiznání nepřipravuje ani neodesílá."
+      "<strong>Shoda a rejstříky</strong> vede termíny podání vašich firem na jednom seznamu, připomíná je týmu, než nastanou, a zapisuje změny ve veřejných rejstřících. Žádné přiznání nepřipravuje ani neodesílá."
     ]
   },
   "where": {
     "title": "Kde to najdete",
     "items": [
       "Ve <strong>Finance</strong> zvolte v nabídce Financí <strong>Shoda a rejstříky</strong>.",
-      "Ze seznamu podniků v <strong>Nastavení financí</strong> › <strong>Podnikatelské subjekty</strong> a z výběru podniku na přehledu Financí ji můžete otevřít pro jeden podnik."
+      "Ze seznamu firem v <strong>Nastavení financí</strong> › <strong>Podnikatelské subjekty</strong> a z výběru firmy na přehledu Financí ji můžete otevřít pro jednu firmu."
     ]
   },
   "before": {
     "title": "Než začnete",
     "text": [
-      "Nejdřív přidejte své podniky se zemí, registračním číslem a registrací DPH: viz <finance>Finance: začínáme</finance>. Tuto stránku může číst každý, kdo má přístup k peněžní knize. Přidávat, generovat nebo měnit cokoli vyžaduje roli <strong>Účetní</strong> nebo rovnocenné oprávnění."
+      "Nejdřív přidejte své firmy se zemí, registračním číslem a registrací DPH: viz <finance>Finance: začínáme</finance>. Tuto stránku může číst každý, kdo má přístup k peněžní knize. Přidávat, generovat nebo měnit cokoli vyžaduje roli <strong>Účetní</strong> nebo rovnocenné oprávnění."
     ]
   },
   "deadlines": {
-    "title": "Vygenerujte termíny pro podnik",
+    "title": "Vygenerujte termíny pro firmu",
     "steps": [
-      "Na kartě <strong>Termíny</strong> vyberte jeden podnik v <strong>Filtrovat podle subjektu</strong>.",
+      "Na kartě <strong>Termíny</strong> vyberte jednu firmu v <strong>Filtrovat podle subjektu</strong>.",
       "Zvolte <strong>Zdaňovací rok</strong> (2025, 2026 nebo 2027).",
       "Zvolte <strong>Vygenerovat kalendář 2026</strong>, kde místo 2026 uvidíte rok, který jste zvolili."
     ],
     "after": [
-      "Nessie vytvoří termíny podle země podniku, jeho druhu, registrace DPH a účetního roku a začne sledovat jeho hlavní národní rejstřík. Termíny zkontrolujte s účetním: vycházejí ze seznamu pravidel Nessie a váš případ se může lišit, například kvůli prodloužení.",
+      "Nessie vytvoří termíny podle země firmy, jejího druhu, registrace DPH a účetního roku a začne sledovat její hlavní národní rejstřík. Termíny zkontrolujte s účetním: vycházejí ze seznamu pravidel Nessie a váš případ se může lišit, například kvůli prodloužení.",
       "Opakované generování stejného roku ponechá data, která jste upravili."
     ]
   },
@@ -52,7 +52,7 @@
   "reminders": {
     "title": "Připomínky",
     "text": [
-      "V dny připomínek pošle Nessie upozornění členům týmu, kteří mohou používat Finance. Zvolte upozornění a otevřete termíny daného podniku."
+      "V dny připomínek pošle Nessie upozornění členům týmu, kteří mohou používat Finance. Zvolte upozornění a otevřete termíny dané firmy."
     ]
   },
   "registers": {
@@ -63,14 +63,14 @@
       "Zvolte <strong>Režim sledování</strong> a pak <strong>Uložit monitoring</strong>."
     ],
     "after": [
-      "Nessie sama dokáže kontrolovat český rejstřík ARES, britský Companies House, francouzský Annuaire des Entreprises a finský PRH (<strong>Automatické API</strong>), zhruba každých šest hodin; <strong>Zkontrolovat nyní</strong> zkontroluje hned. Pro ostatní země použijte <strong>Otevřít portál</strong>, podnik vyhledejte a zvolte <strong>Zapsat kontrolu rejstříku</strong>, kde zapíšete právní název, stav, stav DPH a další termíny splatnosti. Pokud automatická kontrola selže, zapište ji ručně stejným způsobem."
+      "Nessie sama dokáže kontrolovat český rejstřík ARES, britský Companies House, francouzský Annuaire des Entreprises a finský PRH (<strong>Automatické API</strong>), zhruba každých šest hodin; <strong>Zkontrolovat nyní</strong> zkontroluje hned. Pro ostatní země použijte <strong>Otevřít portál</strong>, firmu vyhledejte a zvolte <strong>Zapsat kontrolu rejstříku</strong>, kde zapíšete právní název, stav, stav DPH a další termíny splatnosti. Pokud automatická kontrola selže, zapište ji ručně stejným způsobem."
     ]
   },
   "changes": {
     "title": "Zkontrolujte změny v rejstřících",
     "text": [
-      "Když se kontrola liší od předchozí, objeví se pod <strong>Nedávné změny v rejstřících</strong> označená jako <strong>Vyžaduje kontrolu</strong>, se starými a novými hodnotami. První kontrola podniku vypíše každou nalezenou hodnotu.",
-      "Nessie změnu použije okamžitě: aktualizuje právní název podniku, údaje o DPH a termíny splatnosti účetní závěrky nebo potvrzení. <strong>Potvrdit</strong> jen zaznamená, že jste to viděli, takže zkontrolujte podnik a jeho termíny a opravte, co je špatně."
+      "Když se kontrola liší od předchozí, objeví se pod <strong>Nedávné změny v rejstřících</strong> označená jako <strong>Vyžaduje kontrolu</strong>, se starými a novými hodnotami. První kontrola firmy vypíše každou nalezenou hodnotu.",
+      "Nessie změnu použije okamžitě: aktualizuje právní název firmy, údaje o DPH a termíny splatnosti účetní závěrky nebo potvrzení. <strong>Potvrdit</strong> jen zaznamená, že jste to viděli, takže zkontrolujte firmu a její termíny a opravte, co je špatně."
     ]
   },
   "catalogue": {
@@ -112,7 +112,7 @@
   "good": {
     "title": "Dobré vědět",
     "items": [
-      "Termíny a rejstříky patří vybranému týmu a vždy jednomu podniku.",
+      "Termíny a rejstříky patří vybranému týmu a vždy jedné firmě.",
       "Nessie podání nepodává a připomínka není zárukou, že seznam termínů je úplný."
     ]
   }

@@ -65,7 +65,7 @@
       },
       {
         "term": "Message Send",
-        "meaning": "Paskelbia fiksuotą žinutę nepaleisdamas agento. Pasirinkite <strong>Kanalą</strong> ir parašykite <strong>Žinutę</strong>. Paleista darbo eiga skelbiama jūsų vardu, todėl turite būti to kanalo narys."
+        "meaning": "Siunčia nustatytą žinutę be agento vykdymo. Pasirinkite <strong>Kanalą</strong> ir parašykite <strong>Žinutę</strong>. Paleista vykdymo eiga žinutę siunčia jūsų vardu, todėl sąraše rodomi tik tie kanalai, kuriuose galite rašyti: į kuriuos esate įstoję ir kurie nėra skirti tik administratoriams."
       },
       {
         "term": "Transformacija",
@@ -99,11 +99,11 @@
   "test": {
     "title": "Išbandyti darbo eigą",
     "steps": [
-      "Projektavimo įrankyje pasirinkite <strong>Bandomasis vykdymas</strong>. Nessie išsaugo darbo eigą, įdiegia ją, jei dar neįdiegta, ir pradeda vykdymą.",
+      "Darbo eigos kūrimo lange pasirinkite <strong>Bandomasis vykdymas</strong>. Nessie išsaugo darbo eigą, įdiegia ją, jei dar neįdiegta, ir paleidžia ką tik išsaugotą versiją.",
       "Stebėkite žingsnius drobėje. Pasirinkite žingsnį, kad pamatytumėte jo <strong>Paskutinį bandomąjį vykdymą</strong>, su rezultatu, klaida ir rezultatu."
     ],
     "after": [
-      "Bandomasis vykdymas yra tikras vykdymas. Žinutės siunčiamos, agentai dirba ir išsaugotos reikšmės keičiasi. Jei tai svarbu, nukreipkite jį į bandymų kanalą."
+      "Bandomasis vykdymas yra tikras vykdymas. Žinutės siunčiamos, agentai dirba, o išsaugotos reikšmės keičiasi. Jei tai svarbu, nukreipkite jį į bandomąjį kanalą. Bandomasis vykdymas nekeičia to, ką vykdo įdiegimas: jo paleidikliai ir <strong>Pradėti vykdymą</strong> išlieka su versija, su kuria buvo įdiegta."
     ]
   },
   "install": {

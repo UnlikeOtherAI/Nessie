@@ -413,7 +413,7 @@
         "Enter otevře položku. Šipka doprava otevře složku a šipka doleva se vrátí zpět.",
         "Napište začátek názvu a skočíte na něj.",
         "F2 přejmenuje, Delete smaže po potvrzení a Escape zruší výběr.",
-        "Ctrl+A vybere vše, Ctrl+I otevře <strong>Informace</strong> a Ctrl+Shift+N vytvoří novou složku. Prohlížeč si může Ctrl+Shift+N ponechat pro sebe.",
+        "Ctrl+A vybere vše a Ctrl+I otevře <strong>Informace</strong>. Shift+N vytvoří novou složku.",
         "Shift+F10 nebo klávesa Menu otevře nabídku položky."
       ]
     },

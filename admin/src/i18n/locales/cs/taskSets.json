@@ -128,7 +128,7 @@
     "agentsLoading": "Načítání agentů…",
     "receiverHelp": "Vyberte agenta, který bude pokračovat v práci po zpracování. Nechte prázdné, chcete-li uložit pouze výsledky.",
     "receiverAgent": "Agent přijímače",
-    "receiverOnly": "Tato dávková úloha je dokončena, takže ji může změnit jen její přijímač. Po změně zvolte Opakovat doručení.",
+    "receiverOnly": "Tato dávková úloha je dokončena, takže lze změnit jen její přijímač. Po změně zvolte Opakovat doručení.",
     "noReceiver": "Žádný přijímač",
     "conversationsError": "Konverzace se nepodařilo načíst.",
     "conversationsLoading": "Načítání konverzací…",

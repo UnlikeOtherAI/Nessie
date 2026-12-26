@@ -8,7 +8,7 @@
   "where": {
     "title": "Fejn issibu",
     "items": [
-      "Fit-tim tiegħek, iftaħ <strong>Finanzi</strong>. Agħżel <strong>Pagi</strong> għall-runs tal-paga, <strong>Impjegati fuq il-lista tal-pagi</strong> għall-persuni u l-kuntratti, u <strong>Ħin u assenzi</strong> għas-sigħat u l-leave.",
+      "Fit-tim tiegħek, iftaħ <strong>Finanzi</strong>. Agħżel <strong>Pagi</strong> għaċ-ċikli tal-pagi, <strong>Impjegati fuq il-lista tal-pagi</strong> għall-persuni u l-kuntratti, u <strong>Ħin u assenzi</strong> għas-sigħat u l-permessi. Jekk it-tim tiegħek ikollu aktar minn negozju, iċ-ċikli tal-pagi, il-persuni u l-impjegaturi huma dawk tan-negozju li għażilt fl-ħarsa ġenerali tal-Finanzi, imsemmi fil-quċċata, filwaqt li <strong>Ħin u assenzi</strong> jkopri t-tim kollu.",
       "Il-karti tal-paga, id-dettalji u s-sigħat tiegħek stess jinsabu f’<strong>Finanzi</strong> › <strong>Il-pagi u l-ispejjeż tiegħi</strong>.",
       "L-impjegaturi, id-dipartimenti, ir-regoli tal-approvazzjoni u r-rwoli tal-pagi jinsabu f’<strong>Impostazzjonijiet tal-finanzi</strong>, li tiftaħ mill-menu tal-Finanzi jew taħt <strong>Amministrazzjoni</strong>."
     ]
@@ -121,7 +121,7 @@
   "import": {
     "title": "Importa nies, sigħat jew ammonti tal-paga",
     "text": [
-      "Ippejst ċelloli jew agħżel fajl CSV, TSV jew XLSX b’fajl wieħed bi UTF-8 b’intestaturi tal-kolonni. Fajl jista’ jkollu sa 200 ringiela, 32 kolonna u 256 KiB. Qabel xejn ħalli l-formuli bħala valuri."
+      "Ippejst iċ-ċelloli jew agħżel fajl CSV, TSV jew XLSX b’fowl wieħed bi kodifikazzjoni UTF-8 u bl-intestaturi tal-kolonni. Fajl jista’ jkollu sa 200 ringiela, 32 kolonna u 256 KiB. Qabel xejn ħażen il-formuli bħala valuri. Jekk it-tim tiegħek ikollu aktar minn negozju, il-fajls imorru biss fil-pagi tan-negozju awtomatiku, għalhekk agħżel dak in-negozju fl-ħarsa ġenerali tal-Finanzi qabel ma timporta."
     ],
     "steps": [
       "Għan-nies u l-kuntratti, iftaħ <strong>Impjegati fuq il-lista tal-pagi</strong> u agħżel <strong>Importa nies</strong>. Għall-figuri mill-fornitur tal-pagi tiegħek, iftaħ run tal-paga fl-abbozz u agħżel <strong>Ġib ammonti</strong>.",

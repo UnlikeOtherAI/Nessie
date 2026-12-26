@@ -83,7 +83,7 @@
       "<strong>Inställningar:</strong> namn, uppgift, instruktioner, personlighet, modellnivå och tänkande, ansträngning, arbetskontext, rösten den talar med i ett samtal, att-göra-punkter och standardkreditmålet för varje körning (vägledande, stoppar aldrig arbetet).",
       "<strong>AGENTS.md och personality.md:</strong> appen läser och sparar dessa filer med sina dokumentverktyg. De behåller sina namn, och bara den som får redigera agenten kan spara dem.",
       "<strong>Skills, underagenter, minnen, teamrum och triggers:</strong> vilka skills den använder, vem den lämnar över arbete till, om den sparar minnen, vilka teamrum den är med i och vad som väcker den.",
-      "<strong>Verktyg, molnwebbläsare och datorer:</strong> vad agenten får använda, så som dess <strong>Åtkomst</strong> visar det, och vilka datorer den får arbeta på."
+      "<strong>Verktyg, molnwebbläsare och datorer:</strong> vad agenten får använda, enligt <strong>Avancerat → Åtkomst</strong> på dess sida, och vilka datorer den får arbeta på."
     ],
     "after": [
       "Varje ändring kräver samma behörighet som på agentens sida. Skyddade verktyg, molnwebbläsaren, teamrum och att-göra-kontakten kräver en organisationsägare eller administratör. Att låta en agent använda en dator kräver någon som hanterar den datorn.",

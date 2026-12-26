@@ -44,7 +44,7 @@
       "Pilih <strong>Buka proyek</strong>."
     ],
     "after": [
-      "Membuat proyek juga memulai tinjauan pertamanya. Jika langkah terakhir mengatakan bahwa tinjauan tidak dapat dimulai, buka proyek dan pilih <strong>Mulai tinjauan</strong>."
+      "Membuat proyek juga memulai tinjauan pertamanya. Jika langkah terakhir mengatakan bahwa tinjauan tidak dapat dimulai, buka proyek dan pilih tombol yang disebutkan: <strong>Mulai tinjauan</strong> atau <strong>Tinjau lagi</strong>."
     ]
   },
   "review": {

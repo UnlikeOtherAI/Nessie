@@ -126,7 +126,7 @@
       "<strong>Webhooks.</strong> Permettez à un autre système d’écrire dans le canal. Voir <webhooks>webhooks de canal</webhooks>."
     ],
     "after": [
-      "Sous <strong>Archiver ou supprimer</strong>, <strong>Archiver</strong> masque le canal de la liste et <strong>Désarchiver</strong> le rétablit. Un autre canal peut reprendre le nom pendant l’archivage, et il ne pourra alors pas être restauré sous ce nom. <strong>Supprimer</strong> retire le canal pour tous ses membres, et cette action est irréversible."
+      "Sous <strong>Archiver ou supprimer</strong>, <strong>Archiver</strong> masque le canal de la liste et <strong>Désarchiver</strong> le rétablit. Pour retrouver un canal archivé, ouvrez <strong>Canaux archivés</strong> en bas du menu Canaux, choisissez le canal et ouvrez ses détails. Un autre canal peut prendre son nom pendant qu’il est archivé ; il ne peut alors pas être restauré sous ce nom. <strong>Supprimer</strong> retire le canal pour tous ses membres et est irréversible."
     ]
   },
   "announcements": {
@@ -140,7 +140,7 @@
       "Rédigez l’annonce, cochez <strong>Confirmation requise</strong> et envoyez-la."
     ],
     "items": [
-      "<strong>Annonces administratives obligatoires</strong> envoie une alerte pour chaque message de l’administration à chaque personne active du canal dans l’équipe concernée, sauf les invités. Mettre le canal en sourdine ne les désactive pas, et le canal doit rester public.",
+      "<strong>Annonces administratives obligatoires</strong> envoie une alerte pour chaque message d’administrateur à chaque personne active de l’équipe du canal, sauf les invités et l’auteur. Couper le son du canal ne les désactive pas, et le canal doit rester public.",
       "Les lecteurs appuient sur <strong>Confirmer</strong>. Les réponses sont désactivées sur une annonce qui demande une confirmation.",
       "L’auteur et les autres administrateurs des annonces appuient sur <strong>Voir les confirmations</strong> pour voir qui a confirmé, qui l’a vue sans confirmer et qui ne l’a pas vue.",
       "L’administrateur qui l’a publiée peut appuyer sur <strong>Relancer les personnes sans confirmation</strong>."

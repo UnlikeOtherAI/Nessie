@@ -479,7 +479,7 @@
         },
         "channelsInbox": {
           "title": "Pristigle poruke kanala",
-          "covers": "Nepročitano, sobe, direktne poruke, niti i pretraga; označavanje kao pročitano i odgovaranje."
+          "covers": "Nepročitano, sobe, direktne poruke, niti i pretraga; označavanje kao pročitano, odgovaranje i napuštanje kanala."
         },
         "calendar": {
           "title": "Kalendar",

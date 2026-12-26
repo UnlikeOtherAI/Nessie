@@ -126,7 +126,7 @@
       "Schrijf de <strong>Instructies voor de ontvanger</strong>. Wanneer de taak klaar is, krijgt de agent de resultaten samen met deze instructies."
     ],
     "after": [
-      "De pagina van de taak toont de levering als <strong>Niet verstuurd</strong>, <strong>In behandeling</strong>, <strong>Afgeleverd</strong> of <strong>Geblokkeerd</strong>. Is ze geblokkeerd, controleer dan het gesprek en kies <strong>Levering opnieuw proberen</strong>. De afgeronde items worden niet opnieuw uitgevoerd. Dat een agent in een gesprek zit, betekent niet vanzelf dat hij daar gegevens mag delen die de anderen niet mogen zien."
+      "De taakpagina toont de bezorging als <strong>Niet verstuurd</strong>, <strong>In behandeling</strong>, <strong>Afgeleverd</strong> of <strong>Geblokkeerd</strong>. Is de bezorging geblokkeerd, controleer dan het gesprek en kies <strong>Opnieuw bezorgen</strong>. Is de ontvanger er niet meer, open dan <strong>Ontvanger wijzigen</strong> bij de taak, kies een andere ontvanger en kies daarna <strong>Opnieuw bezorgen</strong>. De afgeronde items worden niet opnieuw uitgevoerd. Dat een agent in een gesprek zit, geeft hem nog niet het recht om daar gegevens te delen die de anderen niet mogen zien."
     ]
   },
   "run": {
@@ -134,7 +134,7 @@
     "steps": [
       "Kies <strong>Verwerking starten</strong>. Eerst wordt een bestand geïmporteerd, daarna draaien de items één voor één.",
       "Volg het aantal afgeronde items. <strong>Huidig item openen</strong> toont het item dat nu loopt, en <strong>Vernieuwen</strong> leest de laatste status.",
-      "Wil je even stoppen, kies dan <strong>Batchtaak pauzeren</strong>. Het huidige item stopt, daarna wacht de taak. <strong>Batchtaak hervatten</strong> gaat verder en bewaart de afgeronde resultaten.",
+      "Wil je even stoppen, kies dan <strong>Batchtaak pauzeren</strong>. Het huidige item stopt en daarna wacht de taak. Zodra hij is gestopt, zet <strong>Batchtaak hervatten</strong> hem voort, en blijven de afgeronde resultaten bewaard.",
       "Wil je definitief stoppen, kies dan <strong>Batchtaak annuleren</strong>. Een geannuleerde taak kan niet worden hervat."
     ],
     "after": [
@@ -196,7 +196,7 @@
       },
       {
         "term": "De ontvanger kon niet worden bereikt",
-        "meaning": "De resultaten zijn opgeslagen. Controleer het gesprek van de agent en zijn toestemming om ze te lezen, en probeer de levering daarna opnieuw."
+        "meaning": "De resultaten zijn opgeslagen. Controleer het gesprek van de agent en zijn toestemming om ze te lezen, of kies met <strong>Ontvanger wijzigen</strong> een andere ontvanger en probeer de bezorging opnieuw."
       },
       {
         "term": "Je toegang moet opnieuw worden geautoriseerd",

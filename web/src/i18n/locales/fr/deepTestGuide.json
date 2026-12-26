@@ -44,7 +44,7 @@
       "Choisissez <strong>Ouvrir le projet</strong>."
     ],
     "after": [
-      "La création du projet lance aussi son premier examen. Si la dernière étape indique que l’examen n’a pas pu démarrer, ouvrez le projet et choisissez <strong>Lancer un examen</strong>."
+      "La création du projet lance aussi son premier examen. Si la dernière étape indique que l’examen n’a pas pu démarrer, ouvrez le projet et cliquez sur le bouton indiqué : <strong>Lancer un examen</strong> ou <strong>Revérifier</strong>."
     ]
   },
   "review": {

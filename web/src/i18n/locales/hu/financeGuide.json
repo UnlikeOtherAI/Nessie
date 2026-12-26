@@ -82,8 +82,8 @@
     ],
     "after": [
       "A listában megnyithatja a <strong>Számla beállításait</strong>, megnyithatja a vállalkozás megfelelőségi naptárát, vagy kiválaszthatja az <strong>Alapértelmezetté tétel</strong> vagy az <strong>Archiválás</strong> lehetőséget. Ezen a képernyőn nem lehet mentett vállalkozást szerkeszteni. Az első hozzáadott vállalkozás átveszi az előtte vezetett nyilvántartásokat.",
-      "Minden vállalkozás a saját könyveit vezeti. Az áttekintésnél kiválasztott vállalkozás az, amelynek számláit, tranzakcióit, bizonylatait, szállítóit, bankkivonatait, jelentéseit és főkönyvét látja és módosítja. Ha a csapatnak több vállalkozása van, ezek az oldalak a tetején megnevezik. A választás csak Önt érinti, másoknak semmit sem változtat.",
-      "Az alapértelmezett vállalkozás az, amelyet addig lát, amíg másikat nem választ. A munkatársi költségek, a bérszámfejtés és az ügynök által előkészített tételek mindig ennek a könyveibe kerülnek."
+      "Minden vállalkozás a saját könyveit vezeti. Az áttekintésben kiválasztott vállalkozás az, amelynek számláit, tételeit, bizonylatait, szállítóit, banki kivonatait, jelentéseit, főkönyvét és bérszámfejtését látja és módosítja. Ha a csapatnak több vállalkozása van, ezek az oldalak a tetején megnevezik, és egy rekordra mutató hivatkozás, például egy számlára vagy egy bérfuttatásra, szintén megnevezi a vállalkozását, így a másolata ugyanazt a könyvet nyitja meg. A választás csak az Öné, és másoknak semmit sem változtat.",
+      "Az alapértelmezett vállalkozás az, amelyet addig lát, amíg másikat nem választ. A munkatársi költségek, az ügynökök által előkészített tételek és a bérszámfejtésbe hozott fájlok mindig ennek a könyveibe kerülnek."
     ]
   },
   "phone": {
@@ -116,7 +116,7 @@
       },
       {
         "term": "Alapértelmezett vállalkozás",
-        "meaning": "Az a vállalkozás, amelynek pénztárkönyvét a csapat látja."
+        "meaning": "Az a vállalkozás, amelyet addig lát, amíg másikat nem választ."
       },
       {
         "term": "Egyeztetés",

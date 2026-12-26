@@ -53,7 +53,7 @@
         "<strong>Op schijf</strong> verschijnt wanneer het item meer opslagruimte gebruikt dan zijn grootte, bijvoorbeeld omdat eerdere versies worden bewaard.",
         "<strong>Delen</strong> zegt in gewone woorden wie het kan zien.",
         "<strong>Zoeken</strong> zegt <strong>Doorzoekbaar</strong>, <strong>Indexeren…</strong> of <strong>Zoekindex voorbereiden…</strong>. Voor een map telt het wat doorzoekbaar is, wat nog wordt geïndexeerd en wat niet is geïndexeerd.",
-        "<strong>Indexeren mislukt</strong> betekent dat Nessie het niet kon lezen. Druk op <strong>Opnieuw proberen</strong>, of kies <strong>Opnieuw indexeren</strong> in het menu van het item als je het kunt bewerken.",
+        "<strong>Indexeren mislukt</strong> betekent dat Nessie het niet kon lezen. Als je het kunt bewerken, druk je hier op <strong>Opnieuw proberen</strong> of kies je <strong>Opnieuw indexeren</strong> in het menu van het item.",
         "<strong>Niet geïndexeerd</strong> geeft de reden: het document is nog een concept, het bestand is van een soort die niet doorzocht kan worden, het is groter dan 128 MiB, er is geen tekst in gevonden, of een spreadsheet heeft nog geen opgeslagen versie."
       ]
     },
@@ -413,7 +413,7 @@
         "Enter opent het item. Rechts opent een map en Links gaat terug.",
         "Typ het begin van een naam om ernaar te springen.",
         "F2 hernoemt, Delete verwijdert na een vraag, en Esc heft de selectie op.",
-        "Ctrl+A selecteert alles, Ctrl+I opent <strong>Info opvragen</strong> en Ctrl+Shift+N maakt een nieuwe map. Een browser kan Ctrl+Shift+N voor zichzelf houden.",
+        "Ctrl+A selecteert alles en Ctrl+I opent <strong>Info opvragen</strong>. Shift+N maakt een nieuwe map.",
         "Shift+F10 of de Menutoets opent het menu van het item."
       ]
     },

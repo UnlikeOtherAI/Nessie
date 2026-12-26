@@ -151,8 +151,8 @@
   "verify": {
     "title": "Vérifier et exporter le journal d’audit",
     "steps": [
-      "Appuyez sur <strong>Vérifier l’intégrité</strong>. Chaque entrée de l’organisation est comparée à celle qui la précède.",
-      "Lisez le résultat. Il indique que toutes les entrées sont vérifiées, combien d’anciennes entrées sont antérieures à la vérification et ne peuvent pas être contrôlées, ou à quel endroit la trace ne correspond pas. Appuyez sur <strong>Ouvrir cette entrée</strong> pour la voir.",
+      "Appuyez sur <strong>Vérifier l’intégrité</strong>. Les entrées de toutes les équipes de l’organisation sont reliées dans une seule chaîne ; la vérification contrôle donc chaque entrée de cette chaîne par rapport à la précédente. Les compteurs du résultat ne concernent que le journal de l’équipe sélectionnée.",
+      "Lisez le résultat. Il indique que toutes les entrées ont été vérifiées, combien d’anciennes entrées antérieures à la vérification ne peuvent pas être contrôlées, ou à quel endroit la trace ne correspond pas. Appuyez sur <strong>Ouvrir cette entrée</strong> pour la voir. Une incohérence dans l’entrée d’une autre équipe est signalée sans que son nom soit donné.",
       "Pour prendre une copie, définissez vos filtres et appuyez sur <strong>Exporter</strong>. Vous obtenez un fichier CSV de toutes les entrées correspondantes, ou de toutes si aucun filtre n’est défini."
     ],
     "after": [

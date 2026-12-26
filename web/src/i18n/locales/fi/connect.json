@@ -83,7 +83,7 @@
       "<strong>Asetukset:</strong> nimi, tehtävä, ohjeet, persoonallisuus, mallitaso ja ajattelu, panostus, työkonteksti, ääni jolla se puhuu puhelussa, tehtävät ja oletusluottotavoite kullekin ajolle (suositus, joka ei koskaan pysäytä työtä).",
       "<strong>AGENTS.md ja personality.md:</strong> sovellus lukee ja tallentaa nämä tiedostot dokumenttityökaluillaan. Ne säilyttävät nimensä, ja vain agentin muokkausoikeuden omaava voi tallentaa ne.",
       "<strong>Skills, aliagentit, muistit, tiimihuoneet ja käynnistimet:</strong> mitä skillejä se käyttää, kenelle se antaa työtä, säilyttääkö se muisteja, missä tiimihuoneissa se on ja mikä herättää sen.",
-      "<strong>Työkalut, pilvi-selain ja tietokoneet:</strong> mitä agentti saa käyttää, kuten sen <strong>Käyttöoikeus</strong> näyttää, ja millä tietokoneilla se saa työskennellä."
+      "<strong>Työkalut, pilviselain ja tietokoneet:</strong> mitä agentti saa käyttää, kuten sen sivun <strong>Tarkemmat → Käyttöoikeudet</strong> näyttää, ja mille tietokoneille se saa työskennellä."
     ],
     "after": [
       "Jokainen muutos vaatii saman oikeuden kuin agentin sivulla. Suojatut työkalut, pilvi-selain, tiimihuoneet ja tehtävät-kytkin vaativat organisaation omistajan tai ylläpitäjän. Agentin antaminen käyttää tietokonetta vaatii jonkun, joka hallinnoi sitä tietokonetta.",

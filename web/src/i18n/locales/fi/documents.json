@@ -53,7 +53,7 @@
         "<strong>Levyllä</strong> näkyy, kun kohde vie enemmän tallennustilaa kuin sen koko, esimerkiksi siksi että vanhemmat versiot säilytetään.",
         "<strong>Jakaminen</strong> kertoo selkeästi, kuka sen voi nähdä.",
         "<strong>Haku</strong> kertoo <strong>Haettavissa</strong>, <strong>Indeksoidaan…</strong> tai <strong>Valmistellaan hakua…</strong>. Kansiolle se laskee, kuinka monta on haettavissa, indeksoitavana ja indeksoimatta.",
-        "<strong>Indeksointi epäonnistui</strong> tarkoittaa, että Nessie ei pystynyt lukemaan sitä. Paina <strong>Yritä uudelleen</strong> tai valitse kohteen valikosta <strong>Yritä indeksointia uudelleen</strong>, jos voit muokata sitä.",
+        "<strong>Indeksointi epäonnistui</strong> tarkoittaa, että Nessie ei voinut lukea kohdetta. Jos voit muokata kohdetta, paina tässä <strong>Yritä uudelleen</strong> tai valitse valikosta <strong>Yritä indeksointia uudelleen</strong>.",
         "<strong>Ei indeksoitu</strong> kertoo syyn: asiakirja on vielä luonnos, tiedostotyyppiä ei voi hakea, se on yli 128 MiB, siitä ei löytynyt tekstiä tai spreadsheetillä ei ole vielä tallennettua versiota."
       ]
     },
@@ -413,7 +413,7 @@
         "Enter avaa kohteen. Oikea nuoli avaa kansion ja vasen palaa takaisin.",
         "Kirjoita nimen alku hypätäksesi siihen.",
         "F2 nimeää uudelleen, Delete poistaa kysyttyään ensin, ja Escape tyhjentää valinnan.",
-        "Ctrl+A valitsee kaiken, Ctrl+I avaa <strong>Tiedot</strong>-kohdan ja Ctrl+Shift+N luo uuden kansion. Selain voi pitää Ctrl+Shift+N:n itsellään.",
+        "Ctrl+A valitsee kaiken ja Ctrl+I avaa kohdan <strong>Tiedot</strong>. Shift+N luo uuden kansion.",
         "Shift+F10 tai Valikko-näppäin avaa kohteen valikon."
       ]
     },

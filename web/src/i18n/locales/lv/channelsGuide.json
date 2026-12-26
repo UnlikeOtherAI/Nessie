@@ -126,7 +126,7 @@
       "<strong>Webhook.</strong> Ļauj citai sistēmai ierakstīt kanālā. Skatiet <webhooks>kanāla webhook</webhooks>."
     ],
     "after": [
-      "Sadaļā <strong>Archive or delete</strong> <strong>Archive</strong> paslēpj kanālu no saraksta, un <strong>Unarchive</strong> to atgriež. Kamēr kanāls ir arhivēts, nosaukumu var izmantot cits kanāls, un tad to nevar atjaunot ar šo nosaukumu. <strong>Dzēst</strong> noņem kanālu visiem tā dalībniekiem, un to nevar atsaukt."
+      "Sadaļā <strong>Arhivēt vai dzēst</strong> poga <strong>Arhivēt</strong> paslēpj kanālu no saraksta, un <strong>Unarchive</strong> to atjauno. Lai atrastu arhivētu kanālu, atveriet <strong>Arhivētie kanāli</strong> kanālu izvēlnes beigās, izvēlieties kanālu un atveriet tā informāciju. Kamēr kanāls ir arhivēts, cits kanāls var paņemt tā nosaukumu, un tad to nevar atjaunot zem šī nosaukuma. <strong>Dzēst</strong> noņem kanālu visiem tajā esošajiem, un to nevar atsaukt."
     ]
   },
   "announcements": {
@@ -140,7 +140,7 @@
       "Uzrakstiet paziņojumu, atzīmējiet <strong>Requires confirmation</strong> un nosūtiet to."
     ],
     "items": [
-      "<strong>Obligātie administratora paziņojumi</strong> nosūta brīdinājumu par katru administratora ziņu katram aktīvam dalībniekam kanāla komandā, izņemot viesus. Kanāla izslēgšana tos neizslēdz, un kanālam jāpaliek publiskam.",
+      "<strong>Obligātie administratora paziņojumi</strong> nosūta brīdinājumu par katru administratora ziņu katrai aktīvajai personai kanāla komandā, izņemot viesus un autoru. Kanāla apklusināšana šos neizslēdz, un kanālam jābūt publiskam.",
       "Lasītāji nospiež <strong>Apstiprināt saņemšanu</strong>. Atbildes ir izslēgtas paziņojumam, kuram nepieciešams apstiprinājums.",
       "Autors un citi paziņojumu administratori nospiež <strong>Skatīt apstiprinājumus</strong>, lai redzētu, kas ir apstiprinājis, kas to ir redzējis, bet nav apstiprinājis, un kas to nav redzējis.",
       "Administrators, kas to publicēja, var nospiest <strong>Atgādināt neapstiprinātajiem</strong>."

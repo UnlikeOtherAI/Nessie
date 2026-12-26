@@ -126,7 +126,7 @@
       "Upišite <strong>Uputstva za primaoca</strong>. Kad posao završi, agent dobija rezultate uz njih."
     ],
     "after": [
-      "Stranica posla prikazuje isporuku kao <strong>Nije poslato</strong>, <strong>Na čekanju</strong>, <strong>Isporučeno</strong> ili <strong>Blokirano</strong>. Ako je blokirano, provjerite razgovor i izaberite <strong>Pokušaj ponovo isporuku</strong>. Završene stavke se ne pokreću ponovo. To što je agent u razgovoru sam po sebi ne znači da može tamo podijeliti podatke koje drugi možda ne vide."
+      "Stranica posla prikazuje isporuku kao <strong>Nije poslato</strong>, <strong>Na čekanju</strong>, <strong>Isporučeno</strong> ili <strong>Blokirano</strong>. Ako je blokirano, provjerite razgovor i izaberite <strong>Pokušaj ponovo isporuku</strong>. Ako primaoca više nema, otvorite <strong>Promijeni primaoca</strong> na poslu, izaberite drugog, pa izaberite <strong>Pokušaj ponovo isporuku</strong>. Završene stavke se ne izvršavaju ponovo. To što je agent u razgovoru ne znači sam po sebi da sme tu dijeliti podatke koje drugi ne smiju vidjeti."
     ]
   },
   "run": {
@@ -134,7 +134,7 @@
     "steps": [
       "Izaberite <strong>Pokreni obradu</strong>. Prvo se uvozi datoteka, zatim se stavke obrađuju jedna po jedna.",
       "Pratite broj završenih stavki. <strong>Otvori trenutnu stavku</strong> prikazuje onu koja se sada obrađuje, a <strong>Osvježi</strong> učitava posljednje stanje.",
-      "Da zaustavite na neko vrijeme, izaberite <strong>Pauziraj serijski posao</strong>. Trenutna stavka se zaustavlja, a posao čeka. <strong>Nastavi serijski posao</strong> nastavlja rad i čuva završene rezultate.",
+      "Da stanete na neko vrijeme, izaberite <strong>Pauziraj serijski posao</strong>. Trenutna stavka se zaustavlja, pa posao čeka. Kad se zaustavi, <strong>Nastavi serijski posao</strong> nastavlja rad i zadržava završene rezultate.",
       "Da zaustavite zauvijek, izaberite <strong>Otkaži serijski posao</strong>. Otkazani posao se ne može nastaviti."
     ],
     "after": [
@@ -196,7 +196,7 @@
       },
       {
         "term": "Primalac nije dostupan",
-        "meaning": "Rezultati su sačuvani. Provjerite razgovor agenta i njegovu dozvolu da ih čita, zatim ponovite slanje."
+        "meaning": "Rezultati su sačuvani. Provjerite razgovor agenta i njegovu dozvolu da ih čita, ili izaberite drugog primaoca pomoću <strong>Promijeni primaoca</strong>, pa ponovo pokušajte isporuku."
       },
       {
         "term": "Vaš pristup treba ponovnu autorizaciju",

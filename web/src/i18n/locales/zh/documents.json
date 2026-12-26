@@ -53,7 +53,7 @@
         "当某项占用的存储空间超过其大小时（例如因为保留了早期版本），会显示<strong>On disk</strong>。",
         "<strong>共享</strong>用通俗的语言说明谁可以看到它。",
         "<strong>Search</strong>会显示<strong>可搜索</strong>、<strong>正在建立索引…</strong>或<strong>正在准备搜索…</strong>。对于文件夹，它会统计可搜索、仍在建立索引以及未建立索引的内容数量。",
-        "<strong>索引失败</strong>表示 Nessie 无法读取它。按<strong>重试</strong>，或者如果你有编辑权限，从该项目的菜单中选择<strong>重试索引</strong>。",
+        "<strong>索引失败</strong>表示 Nessie 无法读取它。如果你可以编辑该项目，请在此处按<strong>重试</strong>，或从其菜单中选择<strong>重试索引</strong>。",
         "<strong>未建立索引</strong>会给出原因：文档仍是草稿、该文件类型无法搜索、超过 128 MiB、其中未找到任何文字，或电子表格还没有已保存的版本。"
       ]
     },
@@ -413,7 +413,7 @@
         "Enter 打开该项目。右箭头打开文件夹，左箭头返回。",
         "输入名称的开头，即可跳转到该项目。",
         "F2 重命名，Delete 在询问后删除，Escape 取消选择。",
-        "Ctrl+A 全选，Ctrl+I 打开<strong>Get Info</strong>，Ctrl+Shift+N 新建文件夹。浏览器可能会保留 Ctrl+Shift+N 供自身使用。",
+        "Ctrl+A 全选，Ctrl+I 打开<strong>Get Info</strong>。Shift+N 新建文件夹。",
         "Shift+F10 或菜单键会打开该项目的菜单。"
       ]
     },

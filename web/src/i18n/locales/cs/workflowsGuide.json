@@ -65,7 +65,7 @@
       },
       {
         "term": "Message Send",
-        "meaning": "Odešle pevnou zprávu bez spuštění agenta. Zvolte <strong>Kanál</strong> a napište <strong>Zpráva</strong>. Běh, který spustíte, odešle zprávu jako vy, takže musíte být členem daného kanálu."
+        "meaning": "Odešle pevně zadanou zprávu bez spuštění agenta. Zvolte <strong>Kanál</strong> a napište <strong>Zpráva</strong>. Běh, který spustíte, zprávu odešle jako vy, takže seznam ukazuje jen kanály, kam smíte psát: ty, do kterých jste vstoupili a které nejsou omezeny jen na správce."
       },
       {
         "term": "Transform",
@@ -99,11 +99,11 @@
   "test": {
     "title": "Vyzkoušejte pracovní postup",
     "steps": [
-      "V návrháři zvolte <strong>Testovací běh</strong>. Nessie pracovní postup uloží, nainstaluje, pokud ještě není nainstalován, a spustí běh.",
+      "V návrhu zvolte <strong>Testovací běh</strong>. Nessie uloží pracovní postup, nainstaluje ho, pokud ještě nainstalovaný není, a spustí to, co jste právě uložili.",
       "Sledujte kroky na plátně. Vyberte krok a uvidíte jeho <strong>Poslední testovací běh</strong> s výsledkem, chybou a výstupem."
     ],
     "after": [
-      "Testovací běh je skutečný běh. Zprávy se odesílají, agenti pracují a uložené hodnoty se mění. Pokud na tom záleží, nasměrujte ho na testovací kanál."
+      "Testovací běh je skutečný běh. Zprávy se odesílají, agenti pracují a uložené hodnoty se mění. Pokud na tom záleží, nasměrujte jej do testovacího kanálu. Testovací běh nemění to, co spouští instalace: její spouštěče a <strong>Spustit běh</strong> zůstávají u verze, se kterou byla nainstalována."
     ]
   },
   "install": {

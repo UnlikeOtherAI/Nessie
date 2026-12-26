@@ -68,12 +68,12 @@
     "items": [
       "Inviare un’email attende sempre la tua approvazione. Nessuna impostazione lo disattiva.",
       "Creare un documento, aggiungervi testo, aggiungere righe e sostituire celle attendono ciascuno la tua approvazione. La scheda mostra il testo o le celle esatte, e l’approvazione scrive esattamente quelli.",
-      "Creare un evento del calendario con ospiti, modificare la lista degli ospiti di un evento e annullare un evento attendono la tua approvazione.",
-      "Un evento senza ospiti, una modifica a un evento che non tocca la sua lista di ospiti, e la tua risposta a un invito non attendono. Google può comunque informare gli ospiti della modifica.",
+      "Creare un evento di calendario con ospiti, aggiungere ospiti a un evento, modificare un evento che ha ospiti e annullare un evento attendono la tua conferma.",
+      "Creare un evento senza ospiti, modificare un evento che non ne ha senza aggiungerne, e rispondere a un invito non attendono. Chi ha organizzato l’evento riceve la tua risposta.",
       "Redigere e organizzare email, creare un link Meet e salvare un file in Nessie non attendono."
     ],
     "after": [
-      "Per far apportare modifiche al calendario a un agente senza chiedere, apri il tuo account e usa <strong>Assistenza calendario</strong> → <strong>Consenti a un agente di gestire il calendario…</strong>. Scegli <strong>Agisci quando lo chiedo, senza chiedere conferma</strong>, oppure <strong>Decidi secondo la nota che scrivo</strong> e descrivi cosa può decidere. Questo vale per le richieste che fai tu, mai per pianificazioni o automazioni, e mai per l’invio di email."
+      "Per consentire a un agente di fare modifiche al calendario senza chiedere, apri il tuo account e usa <strong>Assistenza calendario</strong> → <strong>Consenti a un agente di gestire il calendario…</strong>. Scegli <strong>Agisci quando lo chiedo, senza chiedere conferma</strong>, oppure <strong>Decidi secondo la nota che scrivo</strong> e descrivi che cosa può decidere. La tua nota viene confrontata con ciò che chiede la richiesta, quindi un annullamento e ogni modifica a un evento che ha già ospiti restano in attesa della tua conferma. Questo vale solo per le richieste che fai tu, mai per pianificazioni o automazioni, e mai per l’invio di email."
     ]
   },
   "words": {

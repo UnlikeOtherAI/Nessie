@@ -65,7 +65,7 @@
       },
       {
         "term": "Bericht verzenden",
-        "meaning": "Plaatst een vast bericht zonder dat een agent werkt. Kies het <strong>Kanaal</strong> en schrijf het <strong>Bericht</strong>. Een run die je start, plaatst het bericht als jou, dus je moet lid zijn van dat kanaal."
+        "meaning": "Plaatst een vast bericht zonder een agent te laten werken. Kies het <strong>Kanaal</strong> en schrijf het <strong>Bericht</strong>. Een run die je start, plaatst het bericht als jou, daarom toont de lijst alleen de kanalen waar je mag posten: kanalen waar je lid van bent en die niet alleen voor beheerders zijn."
       },
       {
         "term": "Transformeren",
@@ -99,11 +99,11 @@
   "test": {
     "title": "Een workflow testen",
     "steps": [
-      "Kies in de ontwerper <strong>Testrun</strong>. Nessie slaat de workflow op, installeert hem als dat nog niet is gebeurd en start een run.",
+      "Kies in de ontwerper <strong>Testrun</strong>. Nessie slaat de workflow op, installeert hem als hij nog niet is geïnstalleerd, en voert uit wat je net hebt opgeslagen.",
       "Volg de stappen op het canvas. Selecteer een stap om zijn <strong>Laatste testrun</strong> te zien, met het resultaat, de fout en de uitvoer."
     ],
     "after": [
-      "Een testrun is een echte run. Er worden berichten verstuurd, agents werken en opgeslagen waarden veranderen. Richt hem op een testkanaal als dat belangrijk is."
+      "Een testrun is een echte run. Er worden berichten verstuurd, agents werken en opgeslagen waarden veranderen. Richt hem op een testkanaal als dat uitmaakt. Een testrun verandert niet wat een installatie uitvoert: de triggers en <strong>Run starten</strong> blijven de versie gebruiken waarmee hij is geïnstalleerd."
     ]
   },
   "install": {

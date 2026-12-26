@@ -83,7 +83,7 @@
       "<strong>Impostazioni:</strong> nome, ruolo, istruzioni, personalità, livello di modello e di ragionamento, impegno, contesto di lavoro, la voce con cui parla durante una chiamata, le attività da fare e l’obiettivo di crediti predefinito per ogni esecuzione (indicativo, non ferma mai il lavoro).",
       "<strong>AGENTS.md e personality.md:</strong> l’app legge e salva questi file con i propri strumenti per i documenti. Mantengono il loro nome, e solo chi può modificare l’agente può salvarli.",
       "<strong>Competenze, sotto-agenti, memorie, stanze del team e trigger:</strong> quali competenze usa, a chi passa il lavoro, se conserva memorie, in quali stanze del team si trova e cosa lo attiva.",
-      "<strong>Strumenti, browser cloud e computer:</strong> ciò che l’agente può usare, come mostra il suo <strong>Accesso</strong>, e su quali computer può lavorare."
+      "<strong>Strumenti, browser cloud e computer:</strong> ciò che l’agente può usare, come mostra <strong>Avanzate → Accesso</strong> nella sua pagina, e su quali computer può lavorare."
     ],
     "after": [
       "Ogni modifica richiede lo stesso livello di permesso della pagina dell’agente. Gli strumenti protetti, il browser cloud, le stanze del team e l’interruttore delle attività richiedono un proprietario o un amministratore dell’organizzazione. Consentire a un agente di usare un computer richiede qualcuno che gestisce quel computer.",

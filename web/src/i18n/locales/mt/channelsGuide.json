@@ -126,7 +126,7 @@
       "<strong>Webhooks.</strong> Ħalli sistema oħra tibgħat fil-kanal. Ara <webhooks>webhooks tal-kanal</webhooks>."
     ],
     "after": [
-      "Taħt <strong>Arkivja jew ħassar</strong>, <strong>Arkivja</strong> taħbi il-kanal mill-lista u <strong>Ttenni mill-arkivju</strong> jerġa' jurih. Kanal ieħor jista' jieħu l-isem waqt li dan ikun fl-arkivju, u mbagħad ma jistax jerġa' jinġieb taħt dak l-isem. <strong>Ħassar</strong> jneħħi l-kanal għal kulħadd fih u ma jistax jitneħħa."
+      "Taħt <strong>Arkivja jew ħassar</strong>, <strong>Arkivja</strong> taħbi l-kanal mil-lista u <strong>Ħriġ mill-arkivju</strong> jerġa’ jpoġġih. Biex issib kanal arkivjat, iftaħ <strong>Kanali arkivjati</strong> fl-aħħar tal-menu tal-Kanali, agħżel il-kanal u iftaħ id-dettalji tiegħu. Kanal ieħor jista’ jieħu l-isem waqt li dan ikun arkivjat, u allura ma jistax jiġi rkuprat taħt dak l-isem. <strong>Ħassar</strong> inneħħi l-kanal għal kulħadd fih u ma jistax jiġi annullat."
     ]
   },
   "announcements": {
@@ -140,7 +140,7 @@
       "Ikteb l-avviż, imarka <strong>Jeħtieġ konferma</strong> u ibgħatu."
     ],
     "items": [
-      "<strong>Avvizi obbligatorji tal-amministrazzjoni</strong> jibgħat avviż għal kull messaġġ tal-amministrazzjoni lil kull persuna attiva fit-tim tal-kanal, ħlief il-mistednin. Li tgħalliq il-kanal ma jtfihomx, u l-kanal irid jibqa’ pubbliku.",
+      "<strong>Avvizi obbligatorji tal-amministrazzjoni</strong> jibgħat avviż għal kull post tal-amministrazzjoni lil kull persuna attiva fit-tim tal-kanal, minbarra l-gwesti u l-awtur. Li tagħmel mute għall-kanal ma jitfixklux, u l-kanal irid jibqa’ pubbliku.",
       "Il-qarrejja jagħfsu <strong>Ikkonferma l-qari</strong>. It-tweġibiet huma mitfija fuq avviż li jeħtieġ konferma.",
       "L-awtur u amministraturi oħra tal-avviżi jagħfsu <strong>Ara l-konfermi</strong> biex jaraw min ikkonferma, min rah bla ma kkonferma u min ma rahx.",
       "L-amministratur li bagħtu jista' jagħfas <strong>Ftakar lil dawk li ma kkonfermawx</strong>."

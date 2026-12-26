@@ -53,7 +53,7 @@
         "<strong>Pe disc</strong> apare când elementul ocupă mai mult spațiu decât dimensiunea lui, de exemplu pentru că sunt păstrate versiuni anterioare.",
         "<strong>Partajare</strong> spune pe scurt cine îl poate vedea.",
         "<strong>Search</strong> spune <strong>Searchable</strong>, <strong>Indexing…</strong> sau <strong>Preparing search…</strong>. Pentru un dosar numără ce poate fi căutat, ce este încă în indexare și ce nu este indexat.",
-        "<strong>Indexarea a eșuat</strong> înseamnă că Nessie nu l-a putut citi. Apăsați <strong>Încearcă din nou</strong> sau alegeți <strong>Reîncearcă indexarea</strong> din meniul elementului, dacă îl puteți edita.",
+        "<strong>Indexarea a eșuat</strong> înseamnă că Nessie nu l-a putut citi. Apăsați <strong>Încearcă din nou</strong> aici sau alegeți <strong>Reîncearcă indexarea</strong> din meniul elementului, dacă îl puteți edita.",
         "<strong>Neindexat</strong> dă motivul: documentul este încă o ciornă, fișierul este de un tip care nu poate fi căutat, depășește 128 MiB, nu s-a găsit text în el sau un spreadsheet nu are încă o versiune salvată."
       ]
     },
@@ -413,7 +413,7 @@
         "Enter deschide elementul. Dreapta deschide un dosar, iar Stânga revine.",
         "Scrieți începutul unui nume ca să săriți la el.",
         "F2 redenumește, Delete șterge după ce întreabă, iar Escape anulează selecția.",
-        "Ctrl+A selectează tot, Ctrl+I deschide <strong>Get Info</strong>, iar Ctrl+Shift+N creează un dosar nou. Un browser poate păstra Ctrl+Shift+N pentru el.",
+        "Ctrl+A selectează tot, iar Ctrl+I deschide <strong>Get Info</strong>. Shift+N creează un dosar nou.",
         "Shift+F10 sau tasta Menu deschide meniul elementului."
       ]
     },

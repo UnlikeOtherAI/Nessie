@@ -14,7 +14,7 @@
   "before": {
     "title": "Antes de empezar",
     "text": [
-      "Para añadir proveedores y registrar facturas de compra se necesita el rol <strong>Contable</strong>. Para registrar un pago necesitas una cuenta en la moneda de la factura: consulta el <financeCash>libro de caja</financeCash>. Si tu equipo tiene más de un negocio, verás los proveedores del que elegiste en la vista general de Finanzas."
+      "Para añadir proveedores y registrar facturas de compra se necesita el rol <strong>Contable</strong>. Para registrar un pago necesitas una cuenta en la moneda de la factura: consulta el <financeCash>libro de caja</financeCash>. Si tu equipo tiene más de una empresa, verás los proveedores de la que elegiste en la vista general de Finanzas."
     ]
   },
   "suppliers": {

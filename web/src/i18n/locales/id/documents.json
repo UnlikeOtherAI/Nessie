@@ -53,7 +53,7 @@
         "<strong>Di disk</strong> muncul ketika item memakai penyimpanan lebih banyak daripada ukurannya, misalnya karena versi sebelumnya disimpan.",
         "<strong>Berbagi</strong> menyatakan dengan kata-kata sederhana siapa yang dapat melihatnya.",
         "<strong>Pencarian</strong> menampilkan <strong>Dapat dicari</strong>, <strong>Mengindeks…</strong> atau <strong>Menyiapkan pencarian…</strong>. Untuk folder, ini menghitung yang dapat dicari, yang masih diindeks, dan yang belum diindeks.",
-        "<strong>Pengindeksan gagal</strong> berarti Nessie tidak dapat membacanya. Tekan <strong>Coba lagi</strong>, atau pilih <strong>Coba indeks lagi</strong> dari menu item jika Anda dapat mengeditnya.",
+        "<strong>Pengindeksan gagal</strong> berarti Nessie tidak dapat membacanya. Jika Anda dapat mengedit item itu, tekan <strong>Coba lagi</strong> di sini atau pilih <strong>Coba indeks lagi</strong> dari menunya.",
         "<strong>Belum diindeks</strong> memberikan alasannya: dokumen masih berupa draf, berkas itu berjenis yang tidak dapat dicari, berkasnya lebih dari 128 MiB, tidak ada teks yang ditemukan di dalamnya, atau spreadsheet belum memiliki versi tersimpan."
       ]
     },
@@ -413,7 +413,7 @@
         "Enter membuka item. Right membuka folder dan Left kembali.",
         "Ketik awal sebuah nama untuk melompat ke sana.",
         "F2 mengganti nama, Delete menghapus setelah bertanya, dan Escape menghapus pilihan.",
-        "Ctrl+A memilih semuanya, Ctrl+I membuka <strong>Dapatkan Info</strong>, dan Ctrl+Shift+N membuat folder baru. Browser mungkin menyimpan Ctrl+Shift+N untuk dirinya sendiri.",
+        "Ctrl+A memilih semuanya dan Ctrl+I membuka <strong>Dapatkan Info</strong>. Shift+N membuat folder baru.",
         "Shift+F10 atau tombol Menu membuka menu item."
       ]
     },

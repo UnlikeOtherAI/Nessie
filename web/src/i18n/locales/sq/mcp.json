@@ -479,7 +479,7 @@
         },
         "channelsInbox": {
           "title": "Kutia e kanaleve",
-          "covers": "Të palexuara, dhoma, mesazhe të drejtpërdrejta, fije dhe kërkim; shëno si të lexuara dhe përgjigju."
+          "covers": "Të palexuarat, dhomat, mesazhet private, fijet dhe kërkimi; shëno si të lexuara, përgjigju dhe largohu nga një kanal."
         },
         "calendar": {
           "title": "Kalendari",

@@ -128,7 +128,7 @@
     "agentsLoading": "Caricamento agenti…",
     "receiverHelp": "Scegli un agente per continuare il lavoro dopo l'elaborazione. Lascia vuoto per salvare solo i risultati.",
     "receiverAgent": "Agente ricevente",
-    "receiverOnly": "Questo processo batch è terminato, quindi si può cambiare solo il suo ricevitore. Scegli «Riprovare la consegna» dopo averlo cambiato.",
+    "receiverOnly": "Questo processo batch è terminato, quindi si può cambiare solo il suo ricevitore. Scegli Riprovare la consegna dopo averlo cambiato.",
     "noReceiver": "Nessun ricevitore",
     "conversationsError": "Impossibile caricare le conversazioni.",
     "conversationsLoading": "Caricamento conversazioni…",

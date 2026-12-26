@@ -479,7 +479,7 @@
         },
         "channelsInbox": {
           "title": "Caixa de entrada dos canais",
-          "covers": "Não lidos, salas, mensagens diretas, conversas em tópico e pesquisa; marcar como lido e responder."
+          "covers": "Mensagens por ler, salas, mensagens diretas, conversas e pesquisa; marcar como lidas, responder e sair de um canal."
         },
         "calendar": {
           "title": "Calendário",

@@ -151,8 +151,8 @@
   "verify": {
     "title": "Periksa dan ekspor log audit",
     "steps": [
-      "Tekan <strong>Verifikasi integritas</strong>. Sistem memeriksa setiap entri organisasi terhadap entri sebelumnya.",
-      "Baca hasilnya. Hasil itu menyatakan bahwa semua entri terverifikasi, berapa banyak entri lama yang lebih dulu dari verifikasi dan tidak bisa diperiksa, atau di mana jejak tidak cocok. Tekan <strong>Buka entri itu</strong> untuk melihatnya.",
+      "Tekan <strong>Verifikasi integritas</strong>. Entri dari semua tim dalam organisasi terhubung dalam satu rantai, sehingga setiap entri di rantai itu diperiksa terhadap entri sebelumnya. Angka dalam hasil hanya mencakup log tim yang dipilih.",
+      "Baca hasilnya. Hasil itu menyatakan bahwa semua entri terverifikasi, berapa banyak entri lama yang lebih awal dari verifikasi dan tidak bisa diperiksa, atau di mana jejaknya tidak cocok. Tekan <strong>Buka entri itu</strong> untuk melihatnya. Ketidakcocokan pada entri tim lain dilaporkan tanpa menyebut namanya.",
       "Untuk membuat salinan, atur filter Anda dan tekan <strong>Ekspor</strong>. Anda mendapat berkas CSV berisi setiap entri yang cocok, atau semuanya jika tidak ada filter."
     ],
     "after": [

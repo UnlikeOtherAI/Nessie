@@ -68,7 +68,7 @@
     ],
     "after": [
       "Susunan tersimpan di akhir setiap seretan atau perubahan ukuran: baris di bawah judul menampilkan <strong>Menyimpan…</strong>, lalu <strong>Tersimpan</strong>. <strong>Selesai</strong> hanya keluar dari mode edit, jadi tidak ada yang perlu disimpan atau dibuang. Jika orang lain mengubah dasbor saat Anda sedang mengaturnya, baris itu menyebutkan <strong>Diperbarui oleh orang lain baru saja</strong> dan dasbor dimuat ulang dengan perubahan mereka.",
-      "Sebuah dasbor menyimpan susunan terpisah untuk layar lebar, sedang, dan lebar ponsel. Anda mengatur yang sedang Anda lihat.",
+      "Dasbor menyimpan susunan terpisah untuk layar lebar, sedang, dan lebar ponsel. Anda menyusun yang sedang Anda lihat. <strong>Edit</strong> dan mengganti nama ditawarkan kepada orang yang membuat dasbor, siapa pun yang diberi akses edit, serta pemilik dan admin organisasi. Yang lain hanya membacanya.",
       "Dasbor yang dibuka di samping percakapan diatur dengan cara yang sama, dengan <strong>Edit tata letak</strong> dan <strong>Selesai</strong>.",
       "Aplikasi ponsel dan tablet juga dapat menata dasbor: pilih <strong>Edit</strong> di menu kanan atas, lalu seret widget dari gagangnya atau gunakan pilihan pindah dan ukuran di menunya. Ponsel menampilkan satu kolom, tempat Anda mengubah urutan dan tinggi widget; di layar yang lebih lebar Anda juga dapat mengubah lebarnya dan menjejerkannya."
     ]
@@ -196,7 +196,7 @@
       "Ketik nama baru dan tekan Enter. Escape mempertahankan nama lama. Di aplikasi ponsel dan tablet, pilih <strong>Ganti nama dasbor</strong> di menu kanan atas."
     ],
     "after": [
-      "Mengganti nama hanya untuk orang yang membuat dasbor dan untuk pemilik serta admin organisasi. Dasbor dari proyek yang diarsipkan tidak dapat diganti namanya."
+      "Mengganti nama adalah hak orang yang membuat dasbor, siapa pun yang diberi akses edit, serta pemilik dan admin organisasi. Dasbor milik proyek yang diarsipkan tidak dapat diganti namanya."
     ]
   }
 }

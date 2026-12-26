@@ -8,7 +8,7 @@
   "where": {
     "title": "Hvar þetta er",
     "items": [
-      "Í teyminu þínu skaltu opna <strong>Fjármál</strong>. Veldu <strong>Laun</strong> fyrir launakeyrslur, <strong>Starfsmenn á launaskrá</strong> fyrir fólk og samninga, og <strong>Tími og fjarvistir</strong> fyrir vinnustundir og leyfi.",
+      "Í liðinu þínu skaltu opna <strong>Fjármál</strong>. Veldu <strong>Laun</strong> fyrir launakeyrslur, <strong>Starfsmenn á launaskrá</strong> fyrir fólk og samninga, og <strong>Tími og fjarvistir</strong> fyrir vinnustundir og leyfi. Ef liðið er með fleiri en eitt fyrirtæki eru launakeyrslur, fólk og vinnuveitendur þess fyrirtækis sem þú valdir á yfirliti fjármála, og nafn þess birtist efst, en <strong>Tími og fjarvistir</strong> nær yfir allt liðið.",
       "Eigin launaseðlar, upplýsingar og vinnustundir eru undir <strong>Fjármál</strong> › <strong>Launin mín og útgjöld</strong>.",
       "Vinnuveitendur, deildir, samþykkjareglur og launahlutverk eru í <strong>Fjármálastillingar</strong>, sem þú opnar úr Fjármálavalmyndinni eða undir <strong>Stjórnun</strong>."
     ]
@@ -121,7 +121,7 @@
   "import": {
     "title": "Flytja inn fólk, tíma eða launaupphæðir",
     "text": [
-      "Límdu reiti eða veldu UTF-8 CSV-, TSV- eða XLSX-skrá með einu blaði og dálkahausum. Skrá getur innihaldið allt að 200 línur, 32 dálka og 256 KiB. Vistaðu formúlur sem gildi fyrst."
+      "Límdu reiti eða veldu UTF-8 CSV, TSV eða XLSX-skrá með einu blaði og dálkahausum. Skrá getur innihaldið allt að 200 línur, 32 dálka og 256 KiB. Vistaðu formúlur sem gildi fyrst. Ef liðið er með fleiri en eitt fyrirtæki fara skrár aðeins í launakeyrslu sjálfgefna fyrirtækisins, svo veldu það fyrirtæki á yfirliti fjármála áður en þú flytur inn."
     ],
     "steps": [
       "Fyrir fólk og samninga skaltu opna <strong>Starfsmenn á launaskrá</strong> og velja <strong>Flytja inn fólk</strong>. Fyrir tölur frá launaþjónustunni þinni skaltu opna launakeyrsluuppkast og velja <strong>Flytja inn upphæðir</strong>.",

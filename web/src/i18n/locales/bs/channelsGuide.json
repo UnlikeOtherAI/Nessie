@@ -126,7 +126,7 @@
       "<strong>Webhookovi.</strong> Dozvolite drugom sistemu da objavljuje u kanalu. Pogledajte <webhooks>webhookove kanala</webhooks>."
     ],
     "after": [
-      "Pod <strong>Arhiviraj ili obriši</strong>, <strong>Arhiviraj</strong> sakriva kanal s liste, a <strong>Vrati iz arhive</strong> ga vraća. Drugi kanal može uzeti naziv dok je arhiviran, i tada se ne može vratiti pod tim nazivom. <strong>Obriši</strong> uklanja kanal za sve u njemu i ne može se poništiti."
+      "Pod <strong>Arhiviraj ili obriši</strong>, <strong>Arhiviraj</strong> sakriva kanal s liste, a <strong>Vrati iz arhive</strong> ga vraća. Da pronađete arhivirani kanal, otvorite <strong>Arhivirani kanali</strong> na dnu menija Kanali, izaberite kanal i otvorite njegove detalje. Dok je arhiviran, drugi kanal može uzeti isto ime, pa pod tim imenom nije moguće vratiti ga. <strong>Obriši</strong> uklanja kanal za sve u njemu i ne može se poništiti."
     ]
   },
   "announcements": {
@@ -140,7 +140,7 @@
       "Napišite obavještenje, označite <strong>Zahtijeva potvrdu</strong> i pošaljite ga."
     ],
     "items": [
-      "<strong>Obavezna administratorska obavještenja</strong> šalje upozorenje za svaku objavu administratora svakoj aktivnoj osobi u timu kanala, osim gostima. Isključivanje zvuka kanala ih ne gasi, a kanal mora ostati javan.",
+      "<strong>Obavezna administratorska obavještenja</strong> šalje upozorenje za svaku objavu administratora svakoj aktivnoj osobi u timu kanala, osim gostima i autoru. Isključivanje zvuka kanala ih ne gasi, a kanal mora ostati javan.",
       "Čitaoci pritiskaju <strong>Potvrdi prijem</strong>. Odgovori su isključeni kod obavještenja koje traži potvrdu.",
       "Autor i drugi administratori obavještenja pritisnu <strong>Pregledaj potvrde</strong> da vide ko je potvrdio, ko je pogledao bez potvrde i ko nije pogledao.",
       "Administrator koji ga je objavio može pritisnuti <strong>Podsjeti one koji nisu potvrdili</strong>."

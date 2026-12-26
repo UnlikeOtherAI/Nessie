@@ -151,8 +151,8 @@
   "verify": {
     "title": "Kontrolli ja ekspordi auditilogi",
     "steps": [
-      "Vajuta <strong>Kontrolli terviklikkust</strong>. See kontrollib organisatsiooni iga kirjet eelmise vastu.",
-      "Loe tulemust. Seal öeldakse, et kõik kirjed on kinnitatud, kui palju vanemaid kirjeid on kinnitamisest varasemad ja seetõttu kontrollimata, või kus ahel ei klapi. Vajuta <strong>Ava see kirje</strong>, et seda näha.",
+      "Vajuta <strong>Kontrolli terviklikkust</strong>. Kõigi organisatsiooni meeskondade kirjed on ühes ahelas, seega kontroll võrdleb iga kirjet eelmisega. Tulemuses olevad arvud on ainult valitud meeskonna logi arvud.",
+      "Loe tulemust. See ütleb, kas kõik kirjed on kontrollitud, mitu vanemat kirjet on enne kontrollimist ja seetõttu kontrollimata või kus jälg ei klapi. Vajuta <strong>Ava see kirje</strong>, et seda näha. Teise meeskonna kirje lahknevust teatatakse ilma selle nimetamata.",
       "Koopia tegemiseks sea filtrid ja vajuta <strong>Ekspordi</strong>. Saad CSV-faili kõigist vastavatest kirjetest, või kõigist, kui filtrit pole seatud."
     ],
     "after": [

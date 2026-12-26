@@ -44,7 +44,7 @@
       "Scegli <strong>Apri il progetto</strong>."
     ],
     "after": [
-      "Creare il progetto avvia anche la sua prima revisione. Se l’ultimo passo dice che la revisione non è potuta partire, apri il progetto e scegli <strong>Avvia una revisione</strong>."
+      "Creando il progetto parte anche la prima revisione. Se l’ultimo passaggio dice che la revisione non è stata avviata, apri il progetto e scegli il pulsante indicato: <strong>Avvia una revisione</strong> o <strong>Rivedi di nuovo</strong>."
     ]
   },
   "review": {

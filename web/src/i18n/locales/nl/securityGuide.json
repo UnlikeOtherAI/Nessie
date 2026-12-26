@@ -151,8 +151,8 @@
   "verify": {
     "title": "De auditlog controleren en exporteren",
     "steps": [
-      "Tik op <strong>Integriteit controleren</strong>. Elke vermelding van de organisatie wordt vergeleken met de vermelding ervoor.",
-      "Lees het resultaat. Er staat dat alle vermeldingen zijn geverifieerd, hoeveel oudere vermeldingen er van vóór de verificatie zijn en die dus niet gecontroleerd kunnen worden, of waar de keten niet klopt. Tik op <strong>Die vermelding openen</strong> om haar te zien.",
+      "Druk op <strong>Integriteit controleren</strong>. De vermeldingen van alle teams in de organisatie zijn aan één keten gekoppeld, dus elke vermelding in die keten wordt gecontroleerd tegen de vermelding ervoor. De aantallen in het resultaat gaan alleen over het logboek van het gekozen team.",
+      "Lees het resultaat. Het zegt dat alle vermeldingen zijn geverifieerd, hoeveel oudere vermeldingen er van vóór de verificatie zijn die niet kunnen worden gecontroleerd, of waar het spoor niet klopt. Druk op <strong>Die vermelding openen</strong> om hem te zien. Een afwijking in de vermelding van een ander team wordt gemeld zonder de naam te noemen.",
       "Om een kopie te maken, stel je je filters in en tik je op <strong>Exporteren</strong>. Je krijgt een CSV-bestand met elke overeenkomende vermelding, of met alle vermeldingen als er geen filter is ingesteld."
     ],
     "after": [

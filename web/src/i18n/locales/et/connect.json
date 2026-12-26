@@ -83,7 +83,7 @@
       "<strong>Seaded:</strong> nimi, amet, juhised, isiksus, mudeli tase, mõtlemine ja pingutus, töökontekst, hääl, millega ta kõnes räägib, kontrollnimekirjad ning iga käivituse vaikimisi krediidisiht (soovitus, mis tööd kunagi ei peata).",
       "<strong>AGENTS.md ja personality.md:</strong> rakendus loeb ja salvestab neid faile oma dokumendiriistadega. Failid säilitavad oma nimed ning need saab salvestada ainult see, kes võib agenti muuta.",
       "<strong>Oskused, alamagendid, mälestused, meeskonnaruumid ja käivitajad:</strong> milliseid oskusi ta kasutab, kellele ta tööd annab, kas ta hoiab mälestusi, milliste meeskonnaruumide liige ta on ja mis teda äratab.",
-      "<strong>Tööriistad, pilvebrauser ja arvutid:</strong> mida agent võib kasutada, nagu näitab tema <strong>Access</strong>, ja millistes arvutites ta võib töötada."
+      "<strong>Tööriistad, pilvebrauser ja arvutid:</strong> mida agent tohib kasutada, nagu näitab tema lehel <strong>Täpsemalt → Juurdepääs</strong>, ja millistes arvutites ta tohib töötada."
     ],
     "after": [
       "Iga muudatus nõuab sama staatust, mis agendi lehel. Kaitstud tööriistad, pilvebrauser, meeskonnaruumid ja kontrollnimekirjade lüliti vajavad organisatsiooni omanikku või administraatorit. Agendile arvuti kasutamise lubamine nõuab inimest, kes seda arvutit haldab.",

@@ -151,8 +151,8 @@
   "verify": {
     "title": "Skontrolujte a exportujte záznam auditu",
     "steps": [
-      "Stlačte <strong>Overiť integritu</strong>. Skontroluje každý záznam organizácie oproti predchádzajúcemu.",
-      "Prečítajte si výsledok. Hovorí, že všetky záznamy sú overené, koľko starších záznamov predchádza overovaniu a nedá sa skontrolovať, alebo kde sa stopa nezhoduje. Stlačte <strong>Otvoriť ten záznam</strong>, aby ste ho videli.",
+      "Stlačte <strong>Overiť integritu</strong>. Záznamy všetkých tímov v organizácii sú prepojené v jednom reťazci, takže sa každý záznam tohto reťazca kontroluje voči predchádzajúcemu. Počty vo výsledku sa týkajú iba záznamov vybraného tímu.",
+      "Prečítajte si výsledok. Uvádza, že všetky záznamy sú overené, koľko starších záznamov predchádza overeniu a nedá sa skontrolovať, alebo kde sa záznam nezhoduje. Stlačte <strong>Otvoriť ten záznam</strong>, aby ste ho videli. Nesúlad v zázname iného tímu sa nahlási bez uvedenia názvu.",
       "Ak chcete vziať kópiu, nastavte filtre a stlačte <strong>Export</strong>. Dostanete súbor CSV so všetkými zodpovedajúcimi záznamami, alebo so všetkými, ak nie je nastavený žiadny filter."
     ],
     "after": [

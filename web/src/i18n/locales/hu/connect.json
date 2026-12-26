@@ -83,7 +83,7 @@
       "<strong>Beállítások:</strong> név, munkakör, utasítások, személyiség, modellszint és gondolkodás, erőfeszítés, munkakörnyezet, a hang, amelyen hívásban beszél, az ellenőrzőlisták és a futásonkénti alapértelmezett kreditcél (javaslat, amely soha nem állítja le a munkát).",
       "<strong>AGENTS.md és personality.md:</strong> az alkalmazás dokumentumeszközeivel olvassa és menti ezeket a fájlokat. Megtartják a nevüket, és csak az menthet, aki szerkesztheti az ügynököt.",
       "<strong>Képességek, al-ügynökök, emlékek, csapatszobák és indítók:</strong> mely képességeket használja, kinek ad át munkát, megtartja-e az emlékeit, mely csapatszobákban van, és mi ébreszti fel.",
-      "<strong>Eszközök, felhőböngésző és számítógépek:</strong> mit használhat az ügynök, ahogy azt a <strong>Access</strong> mutatja, és mely számítógépeken dolgozhat."
+      "<strong>Eszközök, felhőböngésző és számítógépek:</strong> amit az ügynök használhat, ahogy ezt az oldalán a <strong>Speciális → Hozzáférés</strong> mutatja, és hogy mely számítógépeken dolgozhat."
     ],
     "after": [
       "Minden módosításhoz ugyanaz a jogosultság kell, mint az ügynök oldalán. A védett eszközökhöz, a felhőböngészőhöz, a csapatszobákhoz és az ellenőrzőlisták kapcsolójához szervezeti tulajdonos vagy adminisztrátor kell. Ahhoz, hogy egy ügynök számítógépet használhasson, a számítógépet kezelő személy szükséges.",

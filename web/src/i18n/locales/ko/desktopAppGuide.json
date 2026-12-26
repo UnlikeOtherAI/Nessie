@@ -92,7 +92,7 @@
       "Nessie에 <strong>컴퓨터 연결됨</strong>이 표시되면 <strong>계속</strong>을 누르고 이 컴퓨터를 누가 더 쓸 수 있을지 정하세요."
     ],
     "after": [
-      "이 방식으로 연결된 컴퓨터는 Nessie Desktop이 실행 중일 때만 작동합니다. 앱을 다시 열면, 중지해 두지 않았다면 스스로 다시 연결됩니다. 컴퓨터가 여전히 오프라인으로 표시되면 버전이 오래되었을 수 있습니다. <strong>컴퓨터</strong>에서 컴퓨터를 열고 <strong>이 기기에서 Nessie Computer 시작 또는 중지</strong>를 고른 다음 <strong>컴퓨터 시작</strong>을 누르세요.",
+      "이 방법으로 연결한 컴퓨터는 Nessie Desktop이 실행 중일 때만 작동합니다. Nessie Desktop은 여러분이 연결하거나 시작한 컴퓨터를 기억해 두었다가, 앱을 다시 열면 다시 연결합니다. 다만 여러분이 중지해 둔 컴퓨터는 예외입니다. 이전 버전은 이것을 기억하지 못했습니다. 방금 업데이트했는데 컴퓨터가 오프라인으로 보인다면 한 번 시작하세요. <strong>컴퓨터</strong>에서 컴퓨터를 열고 <strong>이 기기에서 Nessie Computer 시작 또는 중지</strong>를 고른 다음 <strong>컴퓨터 시작</strong>을 누르세요.",
       "계속 사용할 수 있어야 하는 컴퓨터이거나, 프로그램이나 폴더를 더 허용하려면 <setup>Nessie Computer</setup>를 설치하고 그것을 연결하세요."
     ]
   },

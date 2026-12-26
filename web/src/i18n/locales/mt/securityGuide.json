@@ -151,8 +151,8 @@
   "verify": {
     "title": "Iċċekkja u esporta r-reġistru tal-awditu",
     "steps": [
-      "Ikklikkja <strong>Iċċekkja l-integrità</strong>. Jiċċekkja kull entry tal-organizzazzjoni kontra dik ta’ qabilha.",
-      "Aqra r-riżultat. Jgħid li l-entries kollha ġew ivverifikati, kemm minnhom huma iktar qodma u qabel il-verifika u ma jistgħux jiġu ċċekkjati, jew fejn it-traċċa ma taqbilx. Ikklikkja <strong>Iftaħ dik l-entry</strong> biex tarha.",
+      "Agħfas <strong>Iċċekkja l-integrità</strong>. L-entries tat-timijiet kollha fl-organizzazzjoni huma marbuta f’katina waħda, għalhekk il-kontroll iqabbel kull entry ta’ dik il-katina mal-entry ta’ qabilha. In-numri fir-riżultat huma biss dawk tal-log tat-tim magħżul.",
+      "Aqra r-riżultat. Jgħid jekk l-entries kollha ġew iċċekkjati, kemm minnhom huma eqdem u ma jistgħux jiġu kkontrollati, jew fejn it-traċċa ma taqbilx. Agħfas <strong>Iftaħ dik l-entry</strong> biex tarha. Differenza f’entry ta’ tim ieħor tiġi rrappurtata mingħajr ma tissemmiex.",
       "Biex tieħu kopja, issettja l-filtri tiegħek u ikklikkja <strong>Esporta</strong>. Tieħu fajl CSV ta’ kull entry li taqbel, jew lilhom kollha jekk ebda filtru ma jkun issettjat."
     ],
     "after": [

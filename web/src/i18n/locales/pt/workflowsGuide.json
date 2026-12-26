@@ -65,7 +65,7 @@
       },
       {
         "term": "Message Send",
-        "meaning": "Publica uma mensagem fixa sem executar um agente. Escolha o <strong>Canal</strong> e escreva a <strong>Mensagem</strong>. Uma execução que inicie publica como você, por isso tem de ser membro desse canal."
+        "meaning": "Publica uma mensagem fixa sem executar um agente. Escolha o <strong>Canal</strong> e escreva a <strong>Mensagem</strong>. Uma execução que inicia publica em seu nome, por isso a lista mostra apenas os canais onde pode publicar: os que integrou e que não estão limitados a administradores."
       },
       {
         "term": "Transform",
@@ -99,11 +99,11 @@
   "test": {
     "title": "Testar um fluxo de trabalho",
     "steps": [
-      "No desenhador, escolha <strong>Executar teste</strong>. O Nessie guarda o fluxo de trabalho, instala-o se ainda não estiver instalado e inicia uma execução.",
+      "No desenhador, escolha <strong>Executar teste</strong>. O Nessie guarda o fluxo de trabalho, instala-o se ainda não estiver instalado e executa o que acabou de guardar.",
       "Acompanhe os passos na área de desenho. Selecione um passo para ver a sua <strong>Última execução de teste</strong>, com o resultado, o erro e o resultado."
     ],
     "after": [
-      "Uma execução de teste é uma execução real. As mensagens são enviadas, os agentes trabalham e os valores guardados mudam. Aponte-a para um canal de teste se isso importar."
+      "Uma execução de teste é uma execução real. As mensagens são enviadas, os agentes trabalham e os valores guardados mudam. Use um canal de teste se isso importar. Uma execução de teste não altera o que uma instalação executa: os seus disparadores e <strong>Iniciar execução</strong> mantêm a versão com que foi instalada."
     ]
   },
   "install": {

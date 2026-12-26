@@ -65,7 +65,7 @@
       },
       {
         "term": "Message Send",
-        "meaning": "Jibgħat messaġġ fiss mingħajr ma jmexxi aġent. Agħżel il-<strong>Kanal</strong> u ikteb il-<strong>Messaġġ</strong>. Run li tibda jibgħat bismek, għalhekk trid tkun membru ta’ dak il-kanal."
+        "meaning": "Jibgħat messaġġ fiss mingħajr ma jaħdem aġent. Agħżel il-<strong>Kanal</strong> u ikteb il-<strong>Messaġġ</strong>. Run li tibda jibgħat bismek, għalhekk il-lista turi biss il-kanali fejn tista’ tibgħat: dawk li ingħaqadt magħhom u li mhumiex limitati għall-amministraturi."
       },
       {
         "term": "Trasforma",
@@ -99,11 +99,11 @@
   "test": {
     "title": "Ittestja workflow",
     "steps": [
-      "Fid-designer, agħżel <strong>Test run</strong>. Nessie tisalva l-workflow, tinstallah jekk għadha mhux installata u tibda run.",
+      "Fid-disinn, agħżel <strong>Test run</strong>. Nessie jsalva l-proċess, jinstallah jekk ma jkunx installat għadu u jaħdem dak li għadek kif salvajt.",
       "Ara l-passi fuq il-canvas. Agħżel pass biex tara l-<strong>L-aħħar test run</strong> tiegħu, bir-riżultat, l-iżball u l-output."
     ],
     "after": [
-      "Test run huwa run reali. Messaġġi jintbagħtu, aġenti jaħdmu u valuri salvati jinbidlu. Indirizzah lejn kanal ta’ test jekk dan jimpurtah."
+      "Test run huwa run veru. Messaġġi jintbagħtu, aġenti jaħdmu u valuri salvati jinbidlu. Jekk dan ikun importanti, indirizzah lejn kanal ta’ test. Test run ma jbiddilx dak li jaħdem installazzjoni: it-triggers tagħha u <strong>Ibda run</strong> jibqgħu bil-verżjoni li kienet installata biha."
     ]
   },
   "install": {

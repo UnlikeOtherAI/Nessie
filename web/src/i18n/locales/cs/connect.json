@@ -83,7 +83,7 @@
       "<strong>Nastavení:</strong> jméno, povolání, pokyny, osobnost, úroveň modelu a přemýšlení, úsilí, pracovní kontext, hlas, kterým mluví při hovoru, to-dos a výchozí cíl kreditů pro každý běh (doporučení, které práci nikdy nezastaví).",
       "<strong>AGENTS.md a personality.md:</strong> aplikace tyto soubory čte a ukládá svými nástroji pro dokumenty. Zachovávají své názvy a ukládat je může jen ten, kdo agenta smí upravovat.",
       "<strong>Dovednosti, podagenti, paměti, týmové místnosti a spouštěče:</strong> které dovednosti používá, komu předává práci, zda si ukládá paměti, v kterých týmových místnostech je a co ho probouzí.",
-      "<strong>Nástroje, cloudový prohlížeč a počítače:</strong> co agent smí používat, jak to ukazuje jeho <strong>Přístup</strong> a na kterých počítačích smí pracovat."
+      "<strong>Nástroje, cloudový prohlížeč a počítače:</strong> co smí agent používat, jak to ukazuje <strong>Pokročilé → Přístup</strong> na jeho stránce, a na kterých počítačích smí pracovat."
     ],
     "after": [
       "Každá změna vyžaduje stejné oprávnění jako na stránce agenta. Chráněné nástroje, cloudový prohlížeč, týmové místnosti a přepínač to-dos vyžadují vlastníka nebo správce organizace. Povolit agentovi používat počítač vyžaduje někoho, kdo ten počítač spravuje.",

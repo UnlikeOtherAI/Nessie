@@ -479,7 +479,7 @@
         },
         "channelsInbox": {
           "title": "Kanalų gautieji",
-          "covers": "Neskaityti pranešimai, kambariai, tiesioginiai pokalbiai, temos ir paieška; pažymėjimas kaip perskaitytų ir atsakymas."
+          "covers": "Neskaityti pranešimai, kambariai, tiesioginės žinutės, temos ir paieška; žymėti kaip perskaitytus, atsakyti ir palikti kanalą."
         },
         "calendar": {
           "title": "Kalendorius",

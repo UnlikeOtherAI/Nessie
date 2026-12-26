@@ -53,7 +53,7 @@
         "<strong>Diskte</strong> öğe, boyutundan daha fazla depolama kullandığında görünür; örneğin eski sürümler tutulduğu için.",
         "<strong>Paylaşım</strong>, bunu kimin görebildiğini sade sözcüklerle söyler.",
         "<strong>arama</strong> şunlardan birini söyler: <strong>Aranabilir</strong>, <strong>Dizinleniyor…</strong> ya da <strong>Arama hazırlanıyor…</strong>. Bir klasör için aranabilir, hâlâ dizinlenen ve dizinlenmemiş olanları sayar.",
-        "<strong>Dizinleme başarısız</strong>, Nessie'nin onu okuyamadığı anlamına gelir. <strong>Yeniden dene</strong>ye basın ya da düzenleyebiliyorsanız öğenin menüsünden <strong>Dizinlemeyi yeniden dene</strong> seçeneğini seçin.",
+        "<strong>Dizine ekleme başarısız</strong>, Nessie’nin öğeyi okuyamadığı anlamına gelir. Öğeyi düzenleyebiliyorsanız burada <strong>Yeniden dene</strong> düğmesine basın veya menüsünden <strong>Dizine eklemeyi yeniden dene</strong> seçeneğini seçin.",
         "<strong>Dizinlenmedi</strong> nedenini verir: belge hâlâ taslak, dosya aranamayan bir türde, 128 MiB'ın üzerinde, içinde hiç metin bulunamadı ya da bir spreadsheet'in henüz kayıtlı bir sürümü yok."
       ]
     },
@@ -413,7 +413,7 @@
         "Enter öğeyi açar. Sağ ok bir klasörü açar, sol ok geri döner.",
         "Bir adın başını yazarak ona atlayın.",
         "F2 yeniden adlandırır, Delete sorduktan sonra siler ve Escape seçimi temizler.",
-        "Ctrl+A her şeyi seçer, Ctrl+I <strong>Bilgi al</strong> bölümünü açar ve Ctrl+Shift+N yeni bir klasör oluşturur. Bir tarayıcı Ctrl+Shift+N'yi kendine ayırabilir.",
+        "Ctrl+A her şeyi seçer, Ctrl+I <strong>Bilgi al</strong> penceresini açar. Shift+N yeni bir klasör oluşturur.",
         "Shift+F10 ya da Menu tuşu öğenin menüsünü açar."
       ]
     },

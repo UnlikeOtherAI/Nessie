@@ -151,8 +151,8 @@
   "verify": {
     "title": "Kontrollér og eksportér revisionsloggen",
     "steps": [
-      "Tryk på <strong>Verificér integritet</strong>. Den kontrollerer hver post i organisationen mod den foregående.",
-      "Læs resultatet. Der står, at alle poster er verificeret, hvor mange ældre poster der er fra før verificeringen og ikke kan kontrolleres, eller hvor sporet ikke stemmer. Tryk på <strong>Åbn den post</strong> for at se den.",
+      "Tryk på <strong>Verificér integritet</strong>. Posterne fra alle teams i organisationen er knyttet sammen i én kæde, så kontrollen sammenligner hver post i kæden med den før. Tallene i resultatet gælder kun for det valgte teams log.",
+      "Læs resultatet. Der står, at alle poster er verificeret, hvor mange ældre der er oprettet før verifikation og ikke kan kontrolleres, eller hvor sporet ikke stemmer. Tryk på <strong>Åbn den post</strong> for at se den. En uoverensstemmelse i et andet teams post meldes uden at nævne det.",
       "For at tage en kopi, angiv dine filtre og tryk på <strong>Eksportér</strong>. Du får en CSV-fil med alle matchende poster, eller alle, hvis der ikke er sat et filter."
     ],
     "after": [

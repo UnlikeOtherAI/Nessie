@@ -65,7 +65,7 @@
       },
       {
         "term": "Dërgo mesazh",
-        "meaning": "Poston një mesazh të fiksuar pa ekzekutuar një agjent. Zgjidhni <strong>Kanalin</strong> dhe shkruani <strong>Mesazhin</strong>. Një ekzekutim që nisni postohet në emrin tuaj, prandaj duhet të jeni anëtar i atij kanali."
+        "meaning": "Postoi një mesazh të fiksuar pa ekzekutuar një agjent. Zgjidhni <strong>Kanalin</strong> dhe shkruani <strong>Mesazhi</strong>. Një ekzekutim që nisni postohet në emrin tuaj, kështu që lista shfaq vetëm kanalet ku mund të postoni: ato ku jeni anëtar dhe që nuk janë të kufizuara vetëm për administratorët."
       },
       {
         "term": "Transformo",
@@ -99,11 +99,11 @@
   "test": {
     "title": "Testo një rrjedhë pune",
     "steps": [
-      "Te projektuesi, zgjidhni <strong>Provë ekzekutimi</strong>. Nessie e ruan rrjedhën e punës, e instalon nëse s’është instaluar ende dhe nis një ekzekutim.",
+      "Te projektuesi, zgjidhni <strong>Provë ekzekutimi</strong>. Nessie e ruan rrjedhën e punës, e instalon nëse nuk është instaluar ende dhe ekzekuton atë që sapo ruajtët.",
       "Shikoni hapat në fletë. Zgjidhni një hap për të parë <strong>Ekzekutimin e fundit të testit</strong>, me rezultatin, gabimin dhe daljen."
     ],
     "after": [
-      "Një provë ekzekutimi është një ekzekutim i vërtetë. Mesazhet dërgohen, agjentët punojnë dhe vlerat e ruajtura ndryshojnë. Drejtojeni te një kanal provë nëse kjo ka rëndësi."
+      "Një provë ekzekutimi është një ekzekutim i vërtetë. Mesazhet dërgohen, agjentët punojnë dhe vlerat e ruajtura ndryshojnë. Drejtojeni te një kanal provë nëse kjo ka rëndësi. Një provë ekzekutimi nuk ndryshon atë që ekzekutohet nga një instalim: aktivizuesit e tij dhe <strong>Fillo ekzekutimin</strong> mbeten me versionin me të cilin u instalua."
     ]
   },
   "install": {

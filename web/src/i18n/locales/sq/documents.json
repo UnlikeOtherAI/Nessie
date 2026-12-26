@@ -53,7 +53,7 @@
         "<strong>Në disk</strong> shfaqet kur elementi zë më shumë hapësirë se madhësia e tij, për shembull sepse mbahen versionet e mëparshme.",
         "<strong>Ndarja</strong> thotë me fjalë të thjeshta kush e shikon.",
         "<strong>Kërkimi</strong> thotë <strong>E kërkueshme</strong>, <strong>Indeksohet…</strong> ose <strong>Duke përgatitur kërkimin…</strong>. Për një dosje numëron çfarë është e kërkueshme, çfarë indeksohet akoma dhe çfarë nuk është indeksuar.",
-        "<strong>Indeksimi dështoi</strong> do të thotë që Nessie nuk mundi ta lexojë. Shtypni <strong>Provo përsëri</strong>, ose zgjidhni <strong>Provo indeksimin përsëri</strong> nga menyja e elementit nëse mund ta redaktoni.",
+        "<strong>Indeksimi dështoi</strong> do të thotë që Nessie nuk mundi ta lexojë. Nëse mund ta redaktoni elementin, shtypni <strong>Provo përsëri</strong> këtu ose zgjidhni <strong>Provo indeksimin përsëri</strong> nga menyja e tij.",
         "<strong>Nuk është indeksuar</strong> jep arsyen: dokumenti është ende draft, skedari është i llojit që nuk kërkohet, është mbi 128 MiB, nuk u gjet asnjë tekst në të, ose një spreadsheet nuk ka ende version të ruajtur."
       ]
     },
@@ -413,7 +413,7 @@
         "Enter hap elementin. Right hap një dosje dhe Left kthehet prapa.",
         "Shkruani fillimin e një emri për të shkuar drejt tij.",
         "F2 riemëron, Delete fshin pasi pyet, dhe Escape heq zgjedhjen.",
-        "Ctrl+A zgjedh gjithçka, Ctrl+I hap <strong>Merr informacion</strong> dhe Ctrl+Shift+N krijon një dosje të re. Një shfletues mund ta mbajë Ctrl+Shift+N për vete.",
+        "Ctrl+A zgjedh gjithçka dhe Ctrl+I hap <strong>Merr informacion</strong>. Shift+N krijon një dosje të re.",
         "Shift+F10 ose tasti Menu hap menynë e elementit."
       ]
     },

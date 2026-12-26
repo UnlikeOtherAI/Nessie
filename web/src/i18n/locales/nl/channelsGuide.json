@@ -126,7 +126,7 @@
       "<strong>Webhooks.</strong> Laat een ander systeem berichten in het kanaal plaatsen. Zie <webhooks>webhooks van kanalen</webhooks>."
     ],
     "after": [
-      "Onder <strong>Archiveren of verwijderen</strong> verbergt <strong>Archiveren</strong> het kanaal uit de lijst, en <strong>Uit archief halen</strong> zet het terug. Een ander kanaal mag de naam overnemen terwijl het gearchiveerd is, en dan kan het niet onder die naam worden hersteld. <strong>Verwijderen</strong> haalt het kanaal voor iedereen in het kanaal weg, en dat kan niet ongedaan worden gemaakt."
+      "Onder <strong>Archiveren of verwijderen</strong> verbergt <strong>Archiveren</strong> het kanaal uit de lijst en brengt <strong>Dearchiveren</strong> het terug. Om een gearchiveerd kanaal te vinden, open je onderaan het menu Kanalen <strong>Gearchiveerde kanalen</strong>, kies je het kanaal en open je de details. Een ander kanaal mag de naam overnemen terwijl dit kanaal gearchiveerd is; dan kan het niet onder die naam worden hersteld. <strong>Verwijderen</strong> haalt het kanaal weg voor iedereen die erin zit, en dat kan niet ongedaan worden gemaakt."
     ]
   },
   "announcements": {
@@ -140,7 +140,7 @@
       "Schrijf de aankondiging, vink <strong>Bevestiging vereist</strong> aan en verstuur hem."
     ],
     "items": [
-      "<strong>Verplichte beheerdersaankondigingen</strong> stuurt een melding voor elk bericht van een beheerder naar iedere actieve persoon in het team van het kanaal, behalve gasten. Het kanaal dempen zet die niet uit, en het kanaal moet openbaar blijven.",
+      "<strong>Verplichte beheerdersaankondigingen</strong> stuurt een melding voor elk beheerdersbericht naar elk actief persoon in het team van het kanaal, behalve gasten en de auteur. Het dempen van het kanaal schakelt deze meldingen niet uit, en het kanaal moet openbaar blijven.",
       "Lezers drukken op <strong>Bevestigen</strong>. Bij een aankondiging die bevestiging vraagt, zijn antwoorden uitgeschakeld.",
       "De auteur en andere beheerders van aankondigingen drukken op <strong>Bevestigingen bekijken</strong> om te zien wie heeft bevestigd, wie het heeft gezien zonder te bevestigen, en wie het nog niet heeft gezien.",
       "De beheerder die de aankondiging heeft geplaatst, kan op <strong>Niet-bevestigden herinneren</strong> drukken."

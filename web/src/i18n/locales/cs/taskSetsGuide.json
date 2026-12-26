@@ -126,7 +126,7 @@
       "Napište <strong>Pokyny k přijímači</strong>. Když úloha skončí, agent dostane výsledky spolu s těmito pokyny."
     ],
     "after": [
-      "Stránka úlohy zobrazuje doručení jako <strong>Neodesláno</strong>, <strong>Čeká</strong>, <strong>Doručeno</strong> nebo <strong>Blokováno</strong>. Pokud je blokováno, zkontrolujte konverzaci a zvolte <strong>Opakovat doručení</strong>. Dokončené položky se znovu nespouštějí. Členství v konverzaci samo o sobě nedovolí agentovi sdílet tam data, která ostatní nesmějí vidět."
+      "Stránka úlohy ukazuje doručení jako <strong>Neodesláno</strong>, <strong>Čeká</strong>, <strong>Doručeno</strong> nebo <strong>Blokováno</strong>. Pokud je blokováno, zkontrolujte konverzaci a stiskněte <strong>Opakovat doručení</strong>. Pokud příjemce už není k dispozici, otevřete na úloze <strong>Změnit přijímač</strong>, zvolte jiného a pak stiskněte <strong>Opakovat doručení</strong>. Dokončené položky se znovu nespustí. Pouhá přítomnost v konverzaci agentovi sama o sobě nedovoluje sdílet tam data, která nemusí vidět všichni ostatní."
     ]
   },
   "run": {
@@ -134,7 +134,7 @@
     "steps": [
       "Zvolte <strong>Spusťte zpracování</strong>. Nejdřív se soubor naimportuje, pak položky běží jedna po druhé.",
       "Sledujte počet dokončených položek. <strong>Otevřít aktuální položku</strong> ukáže tu, která právě běží, a <strong>Obnovit</strong> načte nejnovější stav.",
-      "Chcete-li na chvíli zastavit, zvolte <strong>Pozastavit dávkovou úlohu</strong>. Aktuální položka se zastaví a úloha počká. <strong>Obnovit dávkovou úlohu</strong> pokračuje a zachová dokončené výsledky.",
+      "Chcete-li na chvíli zastavit, zvolte <strong>Pozastavit dávkovou úlohu</strong>. Aktuální položka se zastaví a pak úloha čeká. Jakmile se zastaví, <strong>Obnovit dávkovou úlohu</strong> pokračuje a zachová hotové výsledky.",
       "Chcete-li ji zastavit natrvalo, zvolte <strong>Zrušit dávkovou úlohu</strong>. Zrušenou úlohu nelze obnovit."
     ],
     "after": [
@@ -196,7 +196,7 @@
       },
       {
         "term": "Přijímač nebyl dosažitelný",
-        "meaning": "Výsledky jsou uložené. Zkontrolujte konverzaci agenta a jeho oprávnění je číst, pak zopakujte doručení."
+        "meaning": "Výsledky jsou uložené. Zkontrolujte konverzaci agenta a jeho oprávnění je číst, nebo zvolte jiného příjemce přes <strong>Změnit přijímač</strong> a zopakujte doručení."
       },
       {
         "term": "Váš přístup potřebuje znovu autorizovat",

@@ -83,7 +83,7 @@
       "<strong>Cilësimet:</strong> emri, puna, udhëzimet, personaliteti, niveli i modelit dhe i të menduarit, përpjekja, konteksti i punës, zëri me të cilin flet në një thirrje, to-dos dhe objektivi i parazgjedhur i kredive për çdo ekzekutim (këshillë që nuk e ndalon kurrë punën).",
       "<strong>AGENTS.md dhe personality.md:</strong> aplikacioni i lexon dhe i ruan këto skedarë me mjetet e tij për dokumente. Ato e mbajnë emrin e tyre, dhe vetëm dikush që mund ta redaktojë agjentin mund t’i ruajë.",
       "<strong>Aftësi, nënagjentë, kujtesa, dhoma ekipi dhe trigerë:</strong> cilat aftësi përdor, t’i cakton punë kujt, nëse mban kujtesa, në cilat dhoma ekipi është dhe çfarë e zgjon.",
-      "<strong>Mjete, shfletues në cloud dhe kompjuterë:</strong> çfarë mund të përdorë agjenti, siç e tregon <strong>Qasja</strong>, dhe në cilët kompjuterë mund të punojë."
+      "<strong>Veglat, shfletuesi në cloud dhe kompjuterët:</strong> ajo që agjenti mund ta përdorë, siç e tregon <strong>Të avancuara → Qasja</strong> në faqen e tij, dhe kompjuterët ku mund të punojë."
     ],
     "after": [
       "Çdo ndryshim kërkon të njëjtin nivel si në faqen e agjentit. Mjetet e mbrojtura, shfletuesi në cloud, dhomat e ekipit dhe ndërrimi i to-dos kërkojnë pronar ose administrator të organizatës. Lejimi i një agjenti të përdorë një kompjuter kërkon dikë që e menaxhon atë kompjuter.",

@@ -82,8 +82,8 @@
     ],
     "after": [
       "In de lijst kun je <strong>Factuurinstellingen</strong> openen, de compliancekalender van het bedrijf openen, of <strong>Als standaard instellen</strong> of <strong>Archiveren</strong> kiezen. Op dit scherm kun je een opgeslagen bedrijf niet bewerken. Het eerste bedrijf dat je toevoegt, neemt de registraties over die er eerder waren.",
-      "Elk bedrijf houdt zijn eigen boeken bij. Het bedrijf dat je op het overzicht kiest, is het bedrijf waarvan je de rekeningen, transacties, bonnetjes, leveranciers, bankafschriften, rapporten en grootboek ziet en wijzigt. Heeft het team meer dan één bedrijf, dan noemen die pagina's het bovenaan. De keuze is alleen van jou en verandert niets voor anderen.",
-      "Het standaardbedrijf is het bedrijf dat je ziet tot je een ander kiest. Personeelsuitgaven, salarissen en boekingen die een agent voorbereidt, gaan altijd naar de boeken daarvan."
+      "Elk bedrijf houdt zijn eigen boeken bij. Het bedrijf dat je bovenaan het overzicht kiest, is het bedrijf waarvan je de rekeningen, transacties, bonnen, leveranciers, bankafschriften, rapportages, grootboek en loonadministratie ziet en wijzigt. Heeft het team meer dan één bedrijf, dan noemen die pagina's het bovenaan. Een link naar één record, zoals een rekening of een loonrun, noemt ook zijn bedrijf, zodat een kopie ervan dezelfde boeken opent. De keuze is alleen van jou en verandert niets voor anderen.",
+      "Het standaardbedrijf is het bedrijf dat je ziet totdat je een ander kiest. Uitgaven van medewerkers, items die een agent voorbereidt en bestanden die je in de loonadministratie brengt, gaan altijd naar de boeken van dat bedrijf."
     ]
   },
   "phone": {
@@ -116,7 +116,7 @@
       },
       {
         "term": "Standaardbedrijf",
-        "meaning": "Het bedrijf waarvan het team het kasboek ziet."
+        "meaning": "Het bedrijf dat je ziet totdat je een ander kiest."
       },
       {
         "term": "Afstemmen",

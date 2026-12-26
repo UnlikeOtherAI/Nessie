@@ -44,7 +44,7 @@
       "Elige <strong>Abrir el proyecto</strong>."
     ],
     "after": [
-      "Al crear el proyecto también se inicia su primera revisión. Si el último paso dice que no se pudo iniciar la revisión, abre el proyecto y elige <strong>Iniciar una revisión</strong>."
+      "Al crear el proyecto también se inicia su primera revisión. Si el último paso dice que no se pudo iniciar la revisión, abre el proyecto y elige el botón que indica: <strong>Iniciar una revisión</strong> o <strong>Revisar de nuevo</strong>."
     ]
   },
   "review": {

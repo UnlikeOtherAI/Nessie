@@ -65,7 +65,7 @@
       },
       {
         "term": "Seol teachtaireacht",
-        "meaning": "Postálann sé teachtaireacht sheasta gan gníomhaire a rith. Roghnaigh an <strong>Cainéal</strong> agus scríobh an <strong>Teachtaireacht</strong>. Postálann rith a thosaíonn tú mar thusa, mar sin ní mór duit a bheith i do bhall den chainéal sin."
+        "meaning": "Postálann sé teachtaireacht sheasta gan gníomhaire a rith. Roghnaigh an <strong>Cainéal</strong> agus scríobh an <strong>Teachtaireacht</strong>. Postálann rith a thosaíonn tú mar thú féin, mar sin ní thaispeánann an liosta ach na cainéil ar féidir leat postáil iontu: iad siúd a bhfuil tú tar éis dul isteach iontu nach bhfuil teoranta do riarthóirí."
       },
       {
         "term": "Claochlaigh",
@@ -99,11 +99,11 @@
   "test": {
     "title": "Tástáil sreabhadh oibre",
     "steps": [
-      "Sa dearthóir, roghnaigh <strong>Rith tástála</strong>. Sábhálann Nessie an sreabhadh oibre, suiteálann sé mura bhfuil sé suiteáilte fós, agus tosaíonn sé rith.",
+      "Sa dearthóir, roghnaigh <strong>Rith tástála</strong>. Sábhálann Nessie an sreafa oibre, suiteálann sé mura bhfuil suiteáilte é cheana, agus rithfidh sé an rud a shábháil tú díreach.",
       "Féach ar na céimeanna ar an gcanbhás. Roghnaigh céim chun a <strong>An tástáil dheireanach</strong> a fheiceáil, leis an toradh, an earráid agus an t-aschur."
     ],
     "after": [
-      "Is rith fíor é rith tástála. Seoltar teachtaireachtaí, oibríonn gníomhairí agus athraítear luachanna sábháilte. Cuir ar chainéal tástála é mura bhfuil sé sin ceart."
+      "Is rith fíor é rith tástála. Seoltar teachtaireachtaí, oibríonn gníomhairí agus athraíonn luachanna sábháilte. Cuir ar chainéal tástála é más tábhachtach sin. Ní athraíonn rith tástála rud a rithtear mar shuiteáil: coinníonn a spreagthóirí agus <strong>Tosaigh rith</strong> an leagan a suiteáladh leo."
     ]
   },
   "install": {

@@ -68,12 +68,12 @@
     "items": [
       "Das Senden einer E-Mail wartet immer auf Sie. Keine Einstellung schaltet das ab.",
       "Das Anlegen eines Dokuments, das Hinzufügen von Text dazu, das Hinzufügen von Zeilen und das Ersetzen von Zellen warten jeweils auf Sie. Die Karte zeigt den genauen Text oder die Zellen, und die Freigabe schreibt genau das.",
-      "Das Anlegen eines Termins mit Gästen, das Ändern der Gästeliste eines Termins und das Absagen eines Termins warten auf Sie.",
-      "Ein Termin ohne Gäste, eine Änderung an einem Termin, die seine Gästeliste nicht berührt, und Ihre Antwort auf eine Einladung warten nicht. Google kann die Gäste trotzdem über die Änderung informieren.",
+      "Das Anlegen eines Kalendertermins mit Gästen, das Hinzufügen von Gästen zu einem Termin, das Ändern eines Termins mit Gästen und das Absagen eines Termins warten auf Ihre Entscheidung.",
+      "Das Anlegen eines Termins ohne Gäste, das Ändern eines Termins ohne Gäste, ohne welche hinzuzufügen, und die Antwort auf eine Einladung warten nicht. Der Veranstalter erfährt Ihre Antwort.",
       "Das Entwerfen und Ordnen von E-Mails, das Erstellen eines Meet-Links und das Speichern einer Datei in Nessie warten nicht."
     ],
     "after": [
-      "Wenn ein Agent für Sie Kalenderänderungen ohne Rückfrage vornehmen soll, öffnen Sie Ihr Konto und verwenden Sie <strong>Kalenderassistenz</strong> → <strong>Einem Agenten Kalenderaktionen erlauben…</strong>. Wählen Sie <strong>Auf meine Bitte hin ohne Rückfrage handeln</strong> oder <strong>Im Rahmen meiner Notiz entscheiden</strong> und beschreiben Sie, was er entscheiden darf. Das gilt nur für Anfragen, die Sie stellen, nie für Zeitpläne oder Automatisierungen, und nie für das Senden von E-Mails."
+      "Damit ein Agent Kalenderänderungen für Sie ohne Rückfrage vornimmt, öffnen Sie Ihr Konto und nutzen <strong>Kalenderassistenz</strong> → <strong>Einem Agenten Kalenderaktionen erlauben…</strong>. Wählen Sie <strong>Auf meine Bitte hin ohne Rückfrage handeln</strong> oder <strong>Im Rahmen meiner Notiz entscheiden</strong> und beschreiben Sie, was er entscheiden darf. Ihre Notiz wird mit dem abgeglichen, was die Anfrage verlangt. Daher warten eine Absage und jede Änderung an einem Termin mit Gästen weiterhin auf Sie. Das gilt für Anfragen, die Sie stellen, nie für Zeitpläne oder Automatisierungen, und nie für den Versand von E-Mails."
     ]
   },
   "words": {

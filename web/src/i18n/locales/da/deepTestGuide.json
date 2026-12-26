@@ -44,7 +44,7 @@
       "Vælg <strong>Åbn projektet</strong>."
     ],
     "after": [
-      "Når projektet er oprettet, starter også den første gennemgang. Hvis det sidste trin siger, at gennemgangen ikke kunne startes, så åbn projektet og vælg <strong>Start en gennemgang</strong>."
+      "Når projektet oprettes, starter også dets første gennemgang. Hvis det sidste trin siger, at gennemgangen ikke kunne startes, skal du åbne projektet og vælge den knap, der står: <strong>Start en gennemgang</strong> eller <strong>Gennemgå igen</strong>."
     ]
   },
   "review": {

@@ -8,7 +8,7 @@
   "where": {
     "title": "Kust seda leida",
     "items": [
-      "Ava oma meeskonnas <strong>Rahandus</strong>. Palgajooksude jaoks vali <strong>Palgaarvestus</strong>, inimeste ja lepingute jaoks <strong>Palgaarvestuse töötajad</strong> ning tundide ja puudumiste jaoks <strong>Tööaeg ja puudumised</strong>.",
+      "Ava meeskonnas <strong>Rahandus</strong>. Vali <strong>Palgaarvestus</strong> palgaperioodide jaoks, <strong>Palgaarvestuse töötajad</strong> inimeste ja lepingute jaoks ning <strong>Tööaeg ja puudumised</strong> tööaja ja puhkuste jaoks. Kui su meeskonnal on mitu ettevõtet, on palgaperioodid, inimesed ja tööandjad need, mis kuuluvad Rahanduse ülevaates valitud ettevõttele (nimetatud ülaosas), kuid <strong>Tööaeg ja puudumised</strong> katab kogu meeskonna.",
       "Oma palgalehed, andmed ja tunnid leiad menüüst <strong>Rahandus</strong> › <strong>Minu palk ja kulud</strong>.",
       "Tööandjad, osakonnad, kinnitusreeglid ja palgaarvestuse rollid asuvad jaotises <strong>Rahandusseaded</strong>. Selle avad Rahanduse menüüst või jaotisest <strong>Admin</strong>."
     ]
@@ -121,7 +121,7 @@
   "import": {
     "title": "Impordi inimesed, tunnid või palgasummad",
     "text": [
-      "Kleebi lahtrid või vali UTF-8 CSV-, TSV- või ühelehelise XLSX-fail koos veerupäistega. Fail võib sisaldada kuni 200 rida, 32 veergu ja 256 KiB. Salvesta valemid enne väärtustena."
+      "Kleebi lahtrid või vali UTF-8 CSV-, TSV- või ühe lehega XLSX-fail, kus on veergude pealkirjad. Fail võib sisaldada kuni 200 rida, 32 veergu ja 256 KiB. Salvesta valemid enne väärtustena. Kui su meeskonnal on mitu ettevõtet, lähevad failid ainult vaikimisi ettevõtte palgaarvestusse, seega vali enne importimist see ettevõte Rahanduse ülevaates."
     ],
     "steps": [
       "Inimeste ja lepingute jaoks ava <strong>Palgaarvestuse töötajad</strong> ja vali <strong>Impordi inimesed</strong>. Oma palgateenuse pakkuja summade jaoks ava palgajooksu mustand ja vali <strong>Too summad sisse</strong>.",

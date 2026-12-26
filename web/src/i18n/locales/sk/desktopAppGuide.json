@@ -92,7 +92,7 @@
       "Keď Nessie oznámi <strong>Počítač pripojený</strong>, zvoľte <strong>Pokračovať</strong> a rozhodnite, kto ho môže ďalej používať."
     ],
     "after": [
-      "Počítač pripojený takto funguje iba vtedy, keď beží Nessie Desktop. Keď aplikáciu znovu otvoríte, pripojí sa sama, ak ste ju nezastavili. Ak počítač stále ukazuje ako offline, vaša verzia môže byť staršia: otvorte počítač v <strong>Počítače</strong>, vyberte <strong>Spustiť alebo zastaviť Nessie Computer na tomto zariadení</strong> a potom <strong>Spustiť počítač</strong>.",
+      "Počítač pripojený týmto spôsobom funguje, iba kým beží Nessie Desktop. Nessie Desktop si pamätá počítač, ktorý pripojíte alebo spustíte, a pri ďalšom otvorení aplikácie ho znova pripojí, pokiaľ ste ho predtým nezastavili. Staršie verzie si to nepamätali. Ak ste práve aktualizovali a počítač je offline, spustite ho raz: otvorte počítač v sekcii <strong>Počítače</strong>, zvoľte <strong>Spustiť alebo zastaviť Nessie Computer na tomto zariadení</strong> a potom <strong>Spustiť počítač</strong>.",
       "Pre počítač, ktorý má zostať dostupný, alebo ak chcete povoliť programy a ďalšie priečinky, nainštalujte <setup>Nessie Computer</setup> a pripojte ten."
     ]
   },

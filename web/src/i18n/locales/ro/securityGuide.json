@@ -151,8 +151,8 @@
   "verify": {
     "title": "Verificați și exportați jurnalul de audit",
     "steps": [
-      "Apăsați <strong>Verifică integritatea</strong>. Se verifică fiecare înregistrare a organizației față de cea dinaintea ei.",
-      "Citiți rezultatul. Acesta spune că toate înregistrările au fost verificate, câte înregistrări mai vechi există dinaintea verificării și nu pot fi verificate sau unde traseul nu se potrivește. Apăsați <strong>Deschide înregistrarea</strong> ca s-o vedeți.",
+      "Apăsați <strong>Verifică integritatea</strong>. Înregistrările tuturor echipelor din organizație sunt legate într-un singur lanț, deci se verifică fiecare înregistrare din lanț față de cea dinaintea ei. Cifrele din rezultat sunt doar cele ale jurnalului echipei selectate.",
+      "Citiți rezultatul. Acesta spune că toate înregistrările au fost verificate, câte înregistrări mai vechi au apărut înainte de verificare și nu pot fi controlate sau unde traseul nu se potrivește. Apăsați <strong>Deschide înregistrarea</strong> ca s-o vedeți. O nepotrivire într-o înregistrare a altei echipe este raportată fără a o numi.",
       "Ca să faceți o copie, setați filtrele și apăsați <strong>Exportă</strong>. Primiți un fișier CSV cu fiecare înregistrare care se potrivește sau cu toate, dacă nu este setat niciun filtru."
     ],
     "after": [

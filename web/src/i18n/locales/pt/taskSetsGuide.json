@@ -126,7 +126,7 @@
       "Escreva as <strong>Instruções ao destinatário</strong>. Quando a tarefa terminar, o agente recebe os resultados com elas."
     ],
     "after": [
-      "A página da tarefa mostra a entrega como <strong>Não enviado</strong>, <strong>Pendente</strong>, <strong>Entregue</strong> ou <strong>Bloqueado</strong>. Se estiver bloqueada, veja a conversa e escolha <strong>Tentar entrega novamente</strong>. Os itens concluídos não são executados outra vez. Estar numa conversa não permite, por si só, que um agente partilhe ali dados que os outros possam não ver."
+      "A página da tarefa mostra a entrega como <strong>Não enviado</strong>, <strong>Pendente</strong>, <strong>Entregue</strong> ou <strong>Bloqueado</strong>. Se estiver bloqueada, verifique a conversa e escolha <strong>Repetir entrega</strong>. Se o destinatário já não estiver lá, abra <strong>Alterar destinatário</strong> na tarefa, escolha outro e depois escolha <strong>Repetir entrega</strong>. Os itens concluídos não são executados de novo. Estar numa conversa não permite, por si só, que um agente partilhe ali dados que os outros possam não ver."
     ]
   },
   "run": {
@@ -134,7 +134,7 @@
     "steps": [
       "Escolha <strong>Iniciar processamento</strong>. Primeiro o ficheiro é importado e depois os itens são executados um a um.",
       "Acompanhe a contagem dos itens concluídos. <strong>Abrir item atual</strong> mostra o que está a ser executado agora, e <strong>Atualizar</strong> lê o estado mais recente.",
-      "Para parar por algum tempo, escolha <strong>Pausar tarefa em lote</strong>. O item atual para e depois a tarefa fica à espera. <strong>Retomar tarefa em lote</strong> continua e mantém os resultados concluídos.",
+      "Para parar por um momento, escolha <strong>Pausar tarefa em lote</strong>. O item atual para, e depois a tarefa aguarda. Quando tiver parado, <strong>Retomar tarefa em lote</strong> continua e mantém os resultados já obtidos.",
       "Para parar de vez, escolha <strong>Cancelar tarefa em lote</strong>. Uma tarefa cancelada não pode ser retomada."
     ],
     "after": [
@@ -196,7 +196,7 @@
       },
       {
         "term": "Não foi possível contactar o destinatário",
-        "meaning": "Os resultados estão guardados. Verifique a conversa do agente e a sua permissão para os ler, e depois tente enviar de novo."
+        "meaning": "Os resultados estão guardados. Verifique a conversa do agente e a sua permissão para os ler, ou escolha outro destinatário com <strong>Alterar destinatário</strong> e depois repita a entrega."
       },
       {
         "term": "O seu acesso precisa de nova autorização",

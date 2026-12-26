@@ -126,7 +126,7 @@
       "<strong>Webhook.</strong> Leidžia kitai sistemai rašyti į kanalą. Žr. <webhooks>kanalo webhook</webhooks>."
     ],
     "after": [
-      "Skiltyje <strong>Archyvuoti arba ištrinti</strong> <strong>Archyvuoti</strong> paslepia kanalą sąraše, o <strong>Išarchyvuoti</strong> jį grąžina. Kol kanalas archyvuotas, kitas kanalas gali gauti tą patį pavadinimą, ir tada jo po tuo pavadinimu nebegalima atkurti. <strong>Ištrinti</strong> pašalina kanalą visiems jo nariams ir to atšaukti negalima."
+      "Skiltyje <strong>Archyvuoti arba ištrinti</strong> <strong>Archyvuoti</strong> paslepia kanalą sąraše, o <strong>Išarchyvuoti</strong> jį vėl grąžina. Norėdami rasti archyvuotą kanalą, kanalų meniu apačioje atidarykite <strong>Archyvuoti kanalai</strong>, pasirinkite kanalą ir atidarykite jo informaciją. Kol kanalas archyvuotas, kitas kanalas gali pasiimti tą patį pavadinimą, tada jo tuo pavadinimu nebegalima atkurti. <strong>Ištrinti</strong> pašalina kanalą visiems jame esantiems žmonėms, ir to nebegalima atšaukti."
     ]
   },
   "announcements": {
@@ -140,7 +140,7 @@
       "Parašykite pranešimą, pažymėkite <strong>Reikalauja patvirtinimo</strong> ir išsiųskite."
     ],
     "items": [
-      "<strong>Privalomi administratoriaus pranešimai</strong> siunčia įspėjimą apie kiekvieną administratoriaus įrašą kiekvienam aktyviam kanalo komandos asmeniui, išskyrus svečius. Kanalo nutildymas jų neišjungia, o kanalas turi likti viešas.",
+      "<strong>Privalomi administratoriaus pranešimai</strong> siunčia įspėjimą apie kiekvieną administratoriaus įrašą kiekvienam aktyviam kanalo komandos žmogui, išskyrus svečius ir autorių. Kanalo nutildymas šių pranešimų neišjungia, o kanalas turi likti viešas.",
       "Skaitytojai paspaudžia <strong>Patvirtinti</strong>. Pranešimuose, kuriems reikia patvirtinimo, atsakymai išjungti.",
       "Autorius ir kiti pranešimų administratoriai paspaudžia <strong>Peržiūrėti patvirtinimus</strong>, kad pamatytų, kas patvirtino, kas peržiūrėjo nepatvirtindamas ir kas dar nėra peržiūrėjęs.",
       "Administratorius, paskelbęs pranešimą, gali paspausti <strong>Priminti nepatvirtinusiems</strong>."

@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { serviceDepsFor } from '../src/run/pa-tools/mail-bridge-shared.js'
-import type { BuiltinToolRuntimeContext } from '../src/run/tool-types.js'
+import { serviceDepsFor } from './mail-bridge-shared.js'
+import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 
 test('a calendar reply an agent sends by email signs with the acting person\u2019s current name', async () => {
   const identity = { subject: 's1', organizationId: 'uoa-org', teamId: 'uoa-team', tokenVersion: 1 }

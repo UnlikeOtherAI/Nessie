@@ -53,7 +53,7 @@
         "<strong>No disco</strong> aparece quando o item ocupa mais armazenamento do que o seu tamanho, por exemplo porque as versões anteriores são mantidas.",
         "<strong>Partilha</strong> diz, em termos simples, quem o pode ver.",
         "<strong>Pesquisar</strong> diz <strong>Pesquisável</strong>, <strong>A indexar…</strong> ou <strong>A preparar a pesquisa…</strong>. Numa pasta, conta o que é pesquisável, o que ainda está a ser indexado e o que não está indexado.",
-        "<strong>Falha na indexação</strong> significa que o Nessie não o conseguiu ler. Prima <strong>Tentar novamente</strong>, ou escolha <strong>Tentar indexar de novo</strong> no menu do item, se o puder editar.",
+        "<strong>Falha na indexação</strong> significa que o Nessie não o conseguiu ler. Prima <strong>Tentar novamente</strong> aqui ou escolha <strong>Tentar indexar de novo</strong> no menu do item, se o puder editar.",
         "<strong>Não indexado</strong> indica o motivo: o documento ainda é um rascunho, o ficheiro é de um tipo que não se pode pesquisar, tem mais de 128 MiB, não se encontrou texto nele, ou um spreadsheet ainda não tem uma versão guardada."
       ]
     },
@@ -413,7 +413,7 @@
         "Enter abre o item. A seta para a direita abre uma pasta e a seta para a esquerda volta atrás.",
         "Escreva o início de um nome para saltar para ele.",
         "F2 muda o nome, Delete elimina depois de pedir confirmação, e Esc limpa a seleção.",
-        "Ctrl+A seleciona tudo, Ctrl+I abre <strong>Obter informações</strong> e Ctrl+Shift+N cria uma pasta nova. Um navegador pode reservar Ctrl+Shift+N para si.",
+        "Ctrl+A seleciona tudo e Ctrl+I abre <strong>Obter informações</strong>. Shift+N cria uma nova pasta.",
         "Shift+F10 ou a tecla Menu abre o menu do item."
       ]
     },

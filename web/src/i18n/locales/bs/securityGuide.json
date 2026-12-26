@@ -151,8 +151,8 @@
   "verify": {
     "title": "Provjerite i izvezite dnevnik revizije",
     "steps": [
-      "Kliknite <strong>Provjeri integritet</strong>. Provjerava se svaki unos organizacije u odnosu na prethodni.",
-      "Pročitajte rezultat. Piše da su svi unosi provjereni, koliko starijih prethodi provjeri i ne može se provjeriti, ili gdje se trag ne slaže. Kliknite <strong>Otvori taj unos</strong> da ga vidite.",
+      "Pritisnite <strong>Provjeri integritet</strong>. Unosi svih timova u organizaciji povezani su u jedan lanac, pa se svaki unos u tom lancu provjerava u odnosu na prethodni. Brojevi u rezultatu odnose se samo na dnevnik izabranog tima.",
+      "Pročitajte rezultat. On kaže da su svi unosi provjereni, koliko starijih unosa nastaje prije provjere i ne može se provjeriti, ili gdje se trag ne poklapa. Pritisnite <strong>Otvori taj unos</strong> da ga vidite. Neslaganje u unosu drugog tima prijavljuje se bez navođenja tog tima.",
       "Da napravite kopiju, postavite filtere i kliknite <strong>Izvezi</strong>. Dobićete CSV datoteku sa svakim odgovarajućim unosom, ili sa svim unosima ako nije postavljen nijedan filter."
     ],
     "after": [

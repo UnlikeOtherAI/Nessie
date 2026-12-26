@@ -126,7 +126,7 @@
       "Skriv <strong>Mottakerinstruksjoner</strong>. Når jobben er ferdig, får agenten resultatene sammen med dem."
     ],
     "after": [
-      "Jobbsiden viser leveringen som <strong>Ikke sendt</strong>, <strong>Venter</strong>, <strong>Levert</strong> eller <strong>Blokkert</strong>. Hvis den er blokkert, sjekk samtalen og velg <strong>Prøv levering på nytt</strong>. Ferdige elementer kjøres ikke på nytt. At agenten er i en samtale, gir den ikke i seg selv lov til å dele data der som de andre ikke kan se."
+      "Jobbsiden viser leveringen som <strong>Ikke sendt</strong>, <strong>Venter</strong>, <strong>Levert</strong> eller <strong>Blokkert</strong>. Hvis den er blokkert, sjekk samtalen og velg <strong>Prøv levering igjen</strong>. Hvis mottakeren ikke lenger finnes, åpne <strong>Endre mottaker</strong> på jobben, velg en annen, og velg deretter <strong>Prøv levering igjen</strong>. De ferdige elementene kjøres ikke på nytt. Å være i en samtale gir ikke i seg selv en agent lov til å dele data der som de andre kanskje ikke kan se."
     ]
   },
   "run": {
@@ -134,7 +134,7 @@
     "steps": [
       "Velg <strong>Start behandling</strong>. En fil importeres først, og deretter kjøres postene én etter én.",
       "Følg antallet ferdige poster. <strong>Åpne gjeldende post</strong> viser den som kjører nå, og <strong>Oppdater</strong> leser den nyeste tilstanden.",
-      "For å stoppe en stund, velg <strong>Pause batchjobb</strong>. Det nåværende elementet stopper, og deretter venter jobben. <strong>Gjenoppta batchjobb</strong> fortsetter og beholder ferdige resultater.",
+      "For å stoppe en stund, velg <strong>Pause batchjobb</strong>. Det aktuelle elementet stopper, og så venter jobben. Når den har stoppet, fortsetter <strong>Gjenoppta batchjobb</strong>, og lagrede ferdige resultater beholdes.",
       "For å stoppe for godt, velg <strong>Avbryt batchjobb</strong>. En avbrutt jobb kan ikke gjenopptas."
     ],
     "after": [
@@ -196,7 +196,7 @@
       },
       {
         "term": "Mottakeren kunne ikke nås",
-        "meaning": "Resultatene er lagret. Sjekk agentens samtale og dens tillatelse til å lese dem, og prøv levering på nytt."
+        "meaning": "Resultatene er lagret. Sjekk agentens samtale og tillatelsen til å lese dem, eller velg en annen mottaker med <strong>Endre mottaker</strong>, og prøv levering igjen."
       },
       {
         "term": "Tilgangen din må autoriseres på nytt",

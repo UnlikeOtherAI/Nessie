@@ -92,7 +92,7 @@
       "Quan Nessie digui <strong>Ordinador connectat</strong>, tria <strong>Continua</strong> i decideix qui més el pot fer servir."
     ],
     "after": [
-      "Un ordinador connectat així només funciona mentre Nessie Desktop està obert. Quan tornes a obrir l'aplicació, es torna a connectar sol, tret que l'haguis aturat. Si l'ordinador continua apareixent com a fora de línia, la teva versió pot ser més antiga: obre l'ordinador a <strong>Ordinadors</strong>, tria <strong>Inicia o atura Nessie Computer en aquest dispositiu</strong> i després <strong>Inicia l'ordinador</strong>.",
+      "Un ordinador connectat així només funciona mentre Nessie Desktop està en marxa. Nessie Desktop recorda un ordinador que connectes o inicies, i el torna a connectar quan obres l’aplicació de nou, tret que l’haguessis aturat. Les versions anteriors no ho recordaven. Si acabes d’actualitzar i l’ordinador apareix com a fora de línia, inicia’l una vegada: obre l’ordinador a <strong>Ordinadors</strong>, tria <strong>Inicia o atura Nessie Computer en aquest dispositiu</strong> i després <strong>Inicia l’ordinador</strong>.",
       "Per a un ordinador que ha de seguir disponible, o per permetre programes i més carpetes, instal·la <setup>Nessie Computer</setup> i connecta’l en lloc d’això."
     ]
   },

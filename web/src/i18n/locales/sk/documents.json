@@ -53,7 +53,7 @@
         "<strong>Na disku</strong> sa zobrazí, keď položka zaberá viac miesta, než je jej veľkosť, napríklad preto, že sa uchovávajú staršie verzie.",
         "<strong>Zdieľanie</strong> jednoducho uvádza, kto to môže vidieť.",
         "<strong>Hľadať</strong> ukazuje <strong>Dá sa prehľadávať</strong>, <strong>Indexuje sa…</strong> alebo <strong>Pripravuje sa hľadanie…</strong>. Pri priečinku počíta, čo sa dá prehľadávať, čo sa ešte indexuje a čo nie je indexované.",
-        "<strong>Indexovanie zlyhalo</strong> znamená, že Nessie to nedokázala prečítať. Stlačte <strong>Skúsiť znova</strong> alebo zvoľte <strong>Skúsiť indexovať znova</strong> v ponuke položky, ak ju môžete upraviť.",
+        "<strong>Indexovanie zlyhalo</strong> znamená, že Nessie to nedokázala prečítať. Ak položku môžete upraviť, stlačte tu <strong>Skúsiť znova</strong> alebo zvoľte <strong>Skúsiť indexovať znova</strong> v jej ponuke.",
         "<strong>Nie je indexované</strong> uvádza dôvod: dokument je ešte koncept, súbor je druh, ktorý sa nedá prehľadávať, má viac ako 128 MiB, nenašiel sa v ňom žiadny text, alebo tabuľka ešte nemá uloženú verziu."
       ]
     },
@@ -413,7 +413,7 @@
         "Enter otvorí položku. Šípka doprava otvorí priečinok a šípka doľava sa vráti späť.",
         "Napíšte začiatok názvu a skočíte na ňho.",
         "F2 premenuje, Delete odstráni po opýtaní sa a Escape zruší výber.",
-        "Ctrl+A označí všetko, Ctrl+I otvorí <strong>Získať info</strong> a Ctrl+Shift+N vytvorí nový priečinok. Prehliadač si môže Ctrl+Shift+N ponechať pre seba.",
+        "Ctrl+A označí všetko a Ctrl+I otvorí <strong>Získať info</strong>. Shift+N vytvorí nový priečinok.",
         "Shift+F10 alebo klávesa Menu otvorí ponuku položky."
       ]
     },

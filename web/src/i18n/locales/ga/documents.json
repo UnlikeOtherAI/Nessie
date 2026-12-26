@@ -53,7 +53,7 @@
         "Taispeántar <strong>On disk</strong> nuair a thógann an mír níos mó stórála ná a méid, mar shampla mar go gcoinnítear leaganacha níos sine.",
         "Deir <strong>Roinnt</strong> i bhfocail shimplí cé a fheiceann é.",
         "Deir <strong>Search</strong> <strong>Searchable</strong>, <strong>Indexing…</strong> nó <strong>Preparing search…</strong>. Do fhillteán comhaireann sé cad atá inchuardaithe, fós á innéacsú agus gan innéacsú.",
-        "Ciallaíonn <strong>Indexing failed</strong> nach raibh Nessie in ann é a léamh. Brúigh <strong>Retry</strong>, nó roghnaigh <strong>Retry indexing</strong> ó roghchlár na míre mura féidir leat é a chur in eagar.",
+        "Ciallaíonn <strong>Theip ar innéacsú</strong> nach raibh Nessie in ann é a léamh. Má tá cead agat an mhír a chur in eagar, brúigh <strong>Bain triail arís</strong> anseo, nó roghnaigh <strong>Bain triail arís as innéacsú</strong> ó a roghchlár.",
         "Tugann <strong>Not indexed</strong> an chúis: is dréacht fós an doiciméad, is cineál comhaid nach féidir a chuardach é, tá sé thar 128 MiB, níor aimsíodh téacs ann, nó níl leagan sábháilte ag scarbhileog fós."
       ]
     },
@@ -413,7 +413,7 @@
         "Osclaíonn Enter an mhír. Osclaíonn Right fillteán agus téann Left ar ais.",
         "Clóscríobh tús ainm chun dul chuige.",
         "Athainmníonn F2, scriosann Delete tar éis ceist, agus glanann Escape an roghnú.",
-        "Roghnaíonn Ctrl+A gach rud, osclaíonn Ctrl+I <strong>Get Info</strong> agus déanann Ctrl+Shift+N fillteán nua. Is féidir le brabhsálaí Ctrl+Shift+N a choinneáil dó féin.",
+        "Roghnaíonn Ctrl+A gach rud agus osclaíonn Ctrl+I <strong>Get Info</strong>. Cruthaíonn Shift+N fillteán nua.",
         "Osclaíonn Shift+F10 nó an eochair Menu roghchlár na míre."
       ]
     },

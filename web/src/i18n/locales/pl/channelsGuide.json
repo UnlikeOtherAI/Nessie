@@ -126,7 +126,7 @@
       "<strong>Webhooki.</strong> Pozwól innemu systemowi publikować w kanale. Zobacz <webhooks>webhooki kanału</webhooks>."
     ],
     "after": [
-      "W sekcji <strong>Archive or delete</strong> <strong>Archiwum</strong> ukrywa kanał na liście, a <strong>Unarchive</strong> go przywraca. Inny kanał może przejąć nazwę, gdy jest zarchiwizowany, i wtedy nie da się go przywrócić pod tą nazwą. <strong>Usuń</strong> usuwa kanał dla wszystkich w nim i nie da się tego cofnąć."
+      "W sekcji <strong>Archiwum lub usuwanie</strong> opcja <strong>Archiwum</strong> ukrywa kanał na liście, a <strong>Unarchive</strong> go przywraca. Aby znaleźć zarchiwizowany kanał, otwórz <strong>Zarchiwizowane kanały</strong> na końcu menu Kanały, wybierz kanał i otwórz jego szczegóły. Podczas archiwizacji inny kanał może przejąć tę nazwę i wtedy nie da się przywrócić kanału pod tą nazwą. <strong>Usuń</strong> usuwa kanał dla wszystkich jego członków i nie można tego cofnąć."
     ]
   },
   "announcements": {
@@ -140,7 +140,7 @@
       "Napisz ogłoszenie, zaznacz <strong>Requires confirmation</strong> i wyślij je."
     ],
     "items": [
-      "<strong>Obowiązkowe ogłoszenia administratorów</strong> wysyła powiadomienie o każdym poście administratora do każdej aktywnej osoby w zespole kanału, z wyjątkiem gości. Wyciszenie kanału nie wyłącza tych powiadomień, a kanał musi pozostać publiczny.",
+      "<strong>Obowiązkowe ogłoszenia administratorów</strong> wysyła powiadomienie o każdym wpisie administratora do każdej aktywnej osoby w zespole kanału, z wyjątkiem gości i autora. Wyciszenie kanału ich nie wyłącza, a kanał musi pozostać publiczny.",
       "Czytelnicy naciskają <strong>Potwierdź</strong>. Odpowiedzi są wyłączone w ogłoszeniu, które wymaga potwierdzenia.",
       "Autor i inni administratorzy ogłoszeń naciskają <strong>Zobacz potwierdzenia</strong>, aby zobaczyć, kto potwierdził, kto widział ogłoszenie bez potwierdzenia i kto go jeszcze nie widział.",
       "Administrator, który je opublikował, może nacisnąć <strong>Przypomnij o niepotwierdzonych</strong>."

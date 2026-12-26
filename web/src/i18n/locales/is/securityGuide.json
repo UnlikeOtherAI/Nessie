@@ -151,8 +151,8 @@
   "verify": {
     "title": "Athugaðu og fluttu út endurskoðunarskrána",
     "steps": [
-      "Ýttu á <strong>Sannreyna heilleika</strong>. Það athugar hverja færslu stofnunarinnar miðað við þá sem var þar á undan.",
-      "Lestu niðurstöðuna. Þar kemur fram að allar færslur hafi staðist sannprófun, hversu margar eldri færslur séu frá því fyrir sannprófun og því ekki sé hægt að athuga þær, eða hvar slóðin passar ekki. Ýttu á <strong>Opna þessa færslu</strong> til að sjá hana.",
+      "Ýttu á <strong>Sannreyna heilleika</strong>. Færslur allra liða í fyrirtækinu eru tengdar í eina keðju, þannig að kerfið ber saman hverja færslu í keðjunni við þá næstu á undan. Tölurnar í niðurstöðunni eiga aðeins við um skráningu valda liðsins.",
+      "Lestu niðurstöðuna. Þar kemur fram að allar færslur hafi staðist sannprófun, hversu margar eldri færslur séu á undan sannprófun og því ekki hægt að athuga þær, eða hvar slóðin passar ekki. Ýttu á <strong>Opna þessa færslu</strong> til að sjá hana. Ósamræmi í færslu annars liðs er tilkynnt án þess að nefna það.",
       "Til að taka afrit, stilltu síurnar og ýttu á <strong>Flytja út</strong>. Þú færð CSV-skrá með öllum samsvarandi færslum, eða öllum ef engin sía er valin."
     ],
     "after": [

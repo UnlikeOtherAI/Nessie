@@ -92,7 +92,7 @@
       "当 Nessie 显示<strong>Computer connected</strong>时，选择<strong>继续</strong>，并决定还有谁可以使用它。"
     ],
     "after": [
-      "通过这种方式连接的电脑只在 Nessie Desktop 运行时有效。你再次打开应用时，除非你之前停止过它，否则它会自动重新连接。如果电脑仍显示为离线，你的版本可能较旧：请在<strong>电脑</strong>中打开该电脑，选择<strong>在此设备上启动或停止 Nessie Computer</strong>，然后点击<strong>启动电脑</strong>。",
+      "以这种方式连接的电脑仅在 Nessie Desktop 运行时可用。Nessie Desktop 会记住你连接或启动过的电脑，并在你下次打开应用时重新连接它们，除非你之前已将其停止。旧版本不会记住这一点。如果你刚刚更新，而电脑显示为离线，请启动它一次：在<strong>电脑</strong>中打开该电脑，选择<strong>在此设备上启动或停止 Nessie Computer</strong>，然后选择<strong>启动电脑</strong>。",
       "如果电脑需要保持可用，或要允许更多程序和文件夹，请安装<setup>Nessie Computer</setup>，然后改为连接该电脑。"
     ]
   },

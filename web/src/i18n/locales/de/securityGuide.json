@@ -151,8 +151,8 @@
   "verify": {
     "title": "Auditprotokoll prüfen und exportieren",
     "steps": [
-      "Wählen Sie <strong>Integrität prüfen</strong>. Dabei wird jeder Eintrag der Organisation mit dem davor verglichen.",
-      "Lesen Sie das Ergebnis. Es zeigt, dass alle Einträge geprüft wurden, wie viele ältere Einträge vor der Prüfung entstanden und deshalb nicht prüfbar sind, oder wo die Kette nicht übereinstimmt. Wählen Sie <strong>Eintrag öffnen</strong>, um ihn zu sehen.",
+      "Drücken Sie <strong>Integrität prüfen</strong>. Die Einträge aller Teams der Organisation sind zu einer Kette verbunden. Deshalb prüft es jeden Eintrag dieser Kette gegen den davor. Die Zahlen im Ergebnis betreffen nur das Protokoll des gewählten Teams.",
+      "Lesen Sie das Ergebnis. Es sagt, dass alle Einträge geprüft wurden, wie viele ältere vor der Prüfung entstanden sind und deshalb nicht geprüft werden können, oder wo die Spur nicht stimmt. Drücken Sie <strong>Eintrag öffnen</strong>, um ihn zu sehen. Eine Abweichung im Eintrag eines anderen Teams wird gemeldet, ohne dass es benannt wird.",
       "Um eine Kopie zu speichern, setzen Sie Ihre Filter und wählen <strong>Exportieren</strong>. Sie erhalten eine CSV-Datei mit jedem passenden Eintrag, oder mit allen, wenn kein Filter gesetzt ist."
     ],
     "after": [

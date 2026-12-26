@@ -53,7 +53,7 @@
         "<strong>Su disco</strong> compare quando l’elemento occupa più spazio della sua dimensione, per esempio perché vengono conservate versioni precedenti.",
         "<strong>Condivisione</strong> dice in parole semplici chi può vederlo.",
         "<strong>Ricerca</strong> dice <strong>Ricercabile</strong>, <strong>Indicizzazione…</strong> o <strong>Preparazione della ricerca…</strong>. Per una cartella conta quanti elementi sono ricercabili, ancora in indicizzazione e non indicizzati.",
-        "<strong>Indicizzazione non riuscita</strong> significa che Nessie non è riuscito a leggerlo. Premi <strong>Riprova</strong>, oppure scegli <strong>Riprova indicizzazione</strong> dal menu dell’elemento se puoi modificarlo.",
+        "<strong>Indicizzazione non riuscita</strong> significa che Nessie non è riuscito a leggerlo. Se puoi modificarlo, premi qui <strong>Riprova</strong> oppure scegli <strong>Riprova indicizzazione</strong> dal suo menu.",
         "<strong>Non indicizzato</strong> indica il motivo: il documento è ancora una bozza, il file è di un tipo che non si può cercare, supera 128 MiB, non vi è stato trovato alcun testo, oppure uno spreadsheet non ha ancora una versione salvata."
       ]
     },
@@ -413,7 +413,7 @@
         "Invio apre l’elemento. Destra apre una cartella e Sinistra torna indietro.",
         "Scrivi l’inizio di un nome per saltare a quell’elemento.",
         "F2 rinomina, Canc elimina dopo aver chiesto conferma, ed Esc annulla la selezione.",
-        "Ctrl+A seleziona tutto, Ctrl+I apre <strong>Informazioni</strong> e Ctrl+Shift+N crea una nuova cartella. Un browser potrebbe riservarsi Ctrl+Shift+N.",
+        "Ctrl+A seleziona tutto e Ctrl+I apre <strong>Informazioni</strong>. Maiusc+N crea una nuova cartella.",
         "Shift+F10 o il tasto Menu apre il menu dell’elemento."
       ]
     },

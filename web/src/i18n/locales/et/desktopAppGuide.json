@@ -92,7 +92,7 @@
       "Kui Nessie ütleb <strong>Arvuti ühendatud</strong>, vali <strong>Jätka</strong> ja otsusta, kes veel seda kasutada saab."
     ],
     "after": [
-      "Selliselt ühendatud arvuti töötab ainult siis, kui Nessie Desktop on käivitatud. Kui avad rakenduse uuesti, ühendub see ise tagasi, välja arvatud juhul, kui oled selle peatanud. Kui arvuti kuvatakse ikka võrguühenduseta, võib sinu versioon olla vanem: ava arvuti jaotises <strong>Arvutid</strong>, vali <strong>Käivita või peata Nessie Computer sellel seadmel</strong> ja seejärel <strong>Käivita arvuti</strong>.",
+      "Nii ühendatud arvuti töötab ainult siis, kui Nessie Desktop on käivitatud. Nessie Desktop mäletab arvutit, mille ühendad või käivitad, ja ühendab selle uuesti, kui avad rakenduse uuesti, välja arvatud juhul, kui olid selle peatanud. Vanemad versioonid seda ei teinud. Kui oled just uuendanud ja arvuti näitab võrguühenduseta olekut, käivita see üks kord: ava arvuti jaotises <strong>Arvutid</strong>, vali <strong>Käivita või peata Nessie Computer sellel seadmel</strong> ja siis <strong>Käivita arvuti</strong>.",
       "Arvuti, mis peab jääma kättesaadavaks, või kui tahad lubada rohkem programme või kaustu, paigalda <setup>Nessie Computer</setup> ja ühenda see."
     ]
   },

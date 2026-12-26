@@ -83,7 +83,7 @@
       "<strong>Nustatymai:</strong> vardas, darbas, instrukcijos, asmenybė, modelio lygis ir mąstymas, pastangos, darbo kontekstas, balsas, kuriuo jis kalba skambučio metu, kontroliniai sąrašai ir numatytasis kiekvieno paleidimo kreditų tikslas (rekomendacija, kuri niekada nesustabdo darbo).",
       "<strong>AGENTS.md ir personality.md:</strong> programa skaito ir įrašo šiuos failus savo dokumentų įrankiais. Failai išlaiko savo pavadinimus, o įrašyti gali tik tas, kas gali redaguoti agentą.",
       "<strong>Įgūdžiai, subagentai, atmintys, komandų kambariai ir paleidikliai:</strong> kokius įgūdžius jis naudoja, kam perduoda darbą, ar saugo atmintis, kuriuose komandų kambariuose yra ir kas jį paleidžia.",
-      "<strong>Įrankiai, debesų naršyklė ir kompiuteriai:</strong> ką agentas gali naudoti, kaip tai rodo jo <strong>Access</strong> ir kuriuose kompiuteriuose jis gali dirbti."
+      "<strong>Įrankiai, debesies naršyklė ir kompiuteriai:</strong> ką agentas gali naudoti, kaip rodo jo puslapio <strong>Išplėstinė → Prieiga</strong>, ir kuriuose kompiuteriuose jis gali dirbti."
     ],
     "after": [
       "Kiekvienam pakeitimui reikia to paties lygio, kaip agento puslapyje. Apsaugotiems įrankiams, debesų naršyklei, komandų kambariams ir kontrolinių sąrašų jungikliui reikia organizacijos savininko ar administratoriaus. Leisti agentui naudoti kompiuterį reikia to, kas tuo kompiuteriu valdo.",

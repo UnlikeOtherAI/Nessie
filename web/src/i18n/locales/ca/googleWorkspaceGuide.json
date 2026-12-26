@@ -68,12 +68,12 @@
     "items": [
       "Enviar un correu sempre espera la teva aprovació. Cap configuració ho desactiva.",
       "Crear un document, afegir-hi text, afegir files i reemplaçar cel·les esperen cadascun la teva aprovació. La targeta mostra el text o les cel·les exactes, i aprovar-la escriu exactament això.",
-      "Crear un esdeveniment del calendari amb convidats, canviar la llista de convidats d'un esdeveniment i cancel·lar un esdeveniment esperen la teva aprovació.",
-      "Un esdeveniment sense convidats, un canvi a un esdeveniment que no toca la seva llista de convidats, i la teva resposta a una invitació no esperen. Google encara pot informar els convidats del canvi.",
+      "Crear un esdeveniment de calendari amb convidats, afegir convidats a un esdeveniment, canviar un esdeveniment que té convidats i cancel·lar un esdeveniment esperen la teva confirmació.",
+      "Crear un esdeveniment sense convidats, canviar un esdeveniment que no en té sense afegir-ne cap, i respondre a una invitació no esperen. L’organitzador rep la teva resposta.",
       "Redactar i organitzar correus, crear un enllaç de Meet i desar un fitxer a Nessie no esperen."
     ],
     "after": [
-      "Perquè un agent faci canvis al calendari per a tu sense preguntar, obre el teu compte i fes servir <strong>Assistència del calendari</strong> → <strong>Deixa que un agent gestioni accions del calendari…</strong>. Tria <strong>Actua cada vegada que ho demani, sense confirmar</strong>, o <strong>Decideix dins d'una nota que escric</strong> i descriu què pot decidir. Això cobreix les peticions que tu fas, mai horaris ni automatitzacions, i mai l'enviament de correus."
+      "Per deixar que un agent faci canvis al calendari sense demanar-t’ho, obre el teu compte i usa <strong>Assistència del calendari</strong> → <strong>Deixa que un agent gestioni les accions del calendari…</strong>. Tria <strong>Actua cada vegada que ho demani, sense confirmar</strong>, o <strong>Decideix dins d’una nota que escric</strong> i descriu què pot decidir. La teva nota es comprova amb el que demana la sol·licitud, de manera que una cancel·lació, i qualsevol canvi en un esdeveniment que ja té convidats, encara esperen la teva confirmació. Això cobreix només les sol·licituds que fas tu, mai les programacions ni les automatitzacions, i mai l’enviament de correus."
     ]
   },
   "words": {

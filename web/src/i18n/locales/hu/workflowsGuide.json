@@ -65,7 +65,7 @@
       },
       {
         "term": "Üzenet küldése",
-        "meaning": "Rögzített üzenetet küld ügynök futtatása nélkül. Válassza ki a <strong>Csatornát</strong>, és írja meg az <strong>Üzenetet</strong>. Az Ön által indított futás az Ön nevében küld, ezért ennek a csatornának a tagjának kell lennie."
+        "meaning": "Rögzített üzenetet küld ügynök futtatása nélkül. Válassza ki a <strong>Csatornát</strong>, és írja meg az <strong>Üzenet</strong> szövegét. Az Ön által indított futás az Ön nevében küld üzenetet, ezért a lista csak azokat a csatornákat mutatja, ahová írhat: amelyekhez csatlakozott, és amelyek nincsenek csak adminisztrátorokra korlátozva."
       },
       {
         "term": "Átalakítás",
@@ -99,11 +99,11 @@
   "test": {
     "title": "Munkafolyamat tesztelése",
     "steps": [
-      "A tervezőben válassza a <strong>Tesztfuttatás</strong> lehetőséget. A Nessie elmenti a munkafolyamatot, telepíti, ha még nincs telepítve, és elindít egy futást.",
+      "A szerkesztőben válassza a <strong>Tesztfuttatás</strong> lehetőséget. A Nessie elmenti a munkafolyamatot, telepíti, ha még nincs telepítve, és azt futtatja, amit most mentett.",
       "Kövesse a lépéseket a vásznon. Egy lépés kijelölésével megnézheti az <strong>Utolsó tesztfuttatás</strong> eredményét, a hibát és a kimenetet."
     ],
     "after": [
-      "A tesztfuttatás valódi futás. Üzenetek mennek ki, az ügynökök dolgoznak, és a mentett értékek megváltoznak. Ha ez számít, egy teszt csatornára irányítsa."
+      "A tesztfuttatás valódi futás. Üzenetek mennek ki, ügynökök dolgoznak, és a mentett értékek megváltoznak. Ha ez számít, egy teszt-csatornára irányítsa. A tesztfuttatás nem változtatja meg, mit futtat a telepítés: az indítók és a <strong>Futtatás indítása</strong> azt a verziót használják, amellyel telepítették."
     ]
   },
   "install": {

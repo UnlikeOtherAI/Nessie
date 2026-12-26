@@ -126,7 +126,7 @@
       "Uzrakstiet <strong>Saņēmēja norādījumus</strong>. Kad darbs ir pabeigts, aģents kopā ar tiem saņem rezultātus."
     ],
     "after": [
-      "Darba lapā piegāde tiek rādīta kā <strong>Nav nosūtīts</strong>, <strong>Gaida</strong>, <strong>Piegādāts</strong> vai <strong>Bloķēts</strong>. Ja tā ir bloķēta, pārbaudiet sarunu un izvēlieties <strong>Mēģināt piegādi atkārtoti</strong>. Pabeigtie vienumi netiek palaisti vēlreiz. Tas, ka aģents ir sarunā, pats par sevi neļauj tam kopīgot datus, ko citi neredz."
+      "Darba lapā piegāde redzama kā <strong>Nav nosūtīts</strong>, <strong>Gaida</strong>, <strong>Piegādāts</strong> vai <strong>Blocked (Bloķēts)</strong>. Ja tā ir bloķēta, pārbaudiet sarunu un izvēlieties <strong>Mēģināt piegādi vēlreiz</strong>. Ja saņēmēja vairs nav, atveriet darbā <strong>Mainīt saņēmēju</strong>, izvēlieties citu un pēc tam izvēlieties <strong>Mēģināt piegādi vēlreiz</strong>. Pabeigtie vienumi netiek palaisti vēlreiz. Tas, ka aģents ir sarunā, pats par sevi neļauj tam tur kopīgot datus, ko citi neredz."
     ]
   },
   "run": {
@@ -134,7 +134,7 @@
     "steps": [
       "Izvēlieties <strong>Sākt apstrādi</strong>. Vispirms fails tiek importēts, tad vienumi tiek palaisti pa vienam.",
       "Sekojiet pabeigto vienumu skaitam. <strong>Atvērt pašreizējo vienumu</strong> parāda tekošo, un <strong>Atsvaidzināt</strong> nolasa jaunāko stāvokli.",
-      "Lai uz laiku apturētu, izvēlieties <strong>Pauzēt paketes darbu</strong>. Pašreizējais vienums apstājas, pēc tam darbs gaida. <strong>Atsākt paketes darbu</strong> turpina un saglabā pabeigtos rezultātus.",
+      "Lai uz laiku apturētu, izvēlieties <strong>Pauzēt paketes darbu</strong>. Pašreizējais vienums apstājas, un tad darbs gaida. Kad tas ir apstājies, <strong>Atsākt paketes darbu</strong> turpina un saglabā pabeigtos rezultātus.",
       "Lai apturētu pavisam, izvēlieties <strong>Atcelt paketes darbu</strong>. Atcelts darbu nevar atsākt."
     ],
     "after": [
@@ -196,7 +196,7 @@
       },
       {
         "term": "Saņēmējam nevarēja piekļūt",
-        "meaning": "Rezultāti ir saglabāti. Pārbaudiet aģenta sarunu un tā atļauju tos lasīt, tad mēģiniet piegādi vēlreiz."
+        "meaning": "Rezultāti ir saglabāti. Pārbaudiet aģenta sarunu un tā atļauju tos lasīt vai izvēlieties citu saņēmēju ar <strong>Mainīt saņēmēju</strong> un pēc tam mēģiniet piegādi vēlreiz."
       },
       {
         "term": "Jūsu piekļuvei nepieciešama atkārtota autorizācija",

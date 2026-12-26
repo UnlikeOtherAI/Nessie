@@ -126,7 +126,7 @@
       "Scrieți <strong>Instrucțiunile destinatarului</strong>. Când sarcina se termină, agentul primește rezultatele împreună cu ele."
     ],
     "after": [
-      "Pagina sarcinii arată livrarea ca <strong>Netrimis</strong>, <strong>În așteptare</strong>, <strong>Livrat</strong> sau <strong>Blocat</strong>. Dacă este blocată, verificați conversația și alegeți <strong>Reîncercați livrarea</strong>. Elementele terminate nu se mai rulează din nou. Faptul că un agent se află într-o conversație nu îi permite, de unul singur, să distribuie acolo date pe care ceilalți nu le pot vedea."
+      "Pagina sarcinii arată livrarea ca <strong>Not sent</strong>, <strong>În așteptare</strong>, <strong>Livrat</strong> sau <strong>Blocat</strong>. Dacă este blocată, verificați conversația și alegeți <strong>Reluați livrarea</strong>. Dacă destinatarul nu mai este acolo, deschideți <strong>Schimbați destinatarul</strong> de pe sarcină, alegeți alt destinatar, apoi alegeți <strong>Reluați livrarea</strong>. Elementele terminate nu se mai rulează din nou. Faptul că un agent se află într-o conversație nu îi permite, de unul singur, să împărtășească acolo date pe care ceilalți nu le pot vedea."
     ]
   },
   "run": {
@@ -134,7 +134,7 @@
     "steps": [
       "Alegeți <strong>Pornește procesarea</strong>. Mai întâi se importă un fișier, apoi elementele rulează unul câte unul.",
       "Urmăriți numărul elementelor terminate. <strong>Deschide elementul curent</strong> arată cel care rulează acum, iar <strong>Reîmprospătați</strong> citește cea mai recentă stare.",
-      "Ca să opriți pentru o vreme, alegeți <strong>Puneți sarcina în lot pe pauză</strong>. Elementul curent se oprește, apoi sarcina așteaptă. <strong>Reluați sarcina în lot</strong> continuă și păstrează rezultatele terminate.",
+      "Ca să opriți pentru o vreme, alegeți <strong>Pune pe pauză sarcina în lot</strong>. Elementul curent se oprește, apoi sarcina așteaptă. Odată oprită, <strong>Reluați sarcina în lot</strong> continuă și păstrează rezultatele terminate.",
       "Ca să opriți definitiv, alegeți <strong>Anulați sarcina în lot</strong>. O sarcină anulată nu poate fi reluată."
     ],
     "after": [
@@ -196,7 +196,7 @@
       },
       {
         "term": "Destinatarul nu a putut fi contactat",
-        "meaning": "Rezultatele sunt salvate. Verificați conversația agentului și permisiunea lui de a le citi, apoi reîncercați livrarea."
+        "meaning": "Rezultatele sunt salvate. Verificați conversația agentului și dreptul lui de a le citi sau alegeți alt destinatar cu <strong>Schimbați destinatarul</strong>, apoi reluați livrarea."
       },
       {
         "term": "Accesul dvs. trebuie reautorizat",

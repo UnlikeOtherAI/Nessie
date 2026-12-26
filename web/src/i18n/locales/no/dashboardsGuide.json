@@ -68,7 +68,7 @@
     ],
     "after": [
       "Oppsettet lagres på slutten av hvert drag eller hver endring av størrelse: linjen under tittelen sier <strong>Lagrer …</strong>, og deretter <strong>Lagret</strong>. <strong>Ferdig</strong> forlater bare redigeringen, så det er ingenting å lagre eller forkaste. Hvis noen andre endret dashbordet mens du ordnet det, sier linjen <strong>Oppdatert av noen andre nettopp</strong>, og dashbordet lastes inn på nytt med deres endring.",
-      "Et dashbord har et eget oppsett for brede, middels brede og telefonbrede skjermer. Du ordner den du ser på.",
+      "Et dashbord har eget oppsett for brede, mellomstore og telefonbredde skjermer. Du ordner den du ser på. <strong>Rediger</strong> og gi nytt navn tilbys til personen som laget dashbordet, alle som har fått redigeringstilgang, og organisasjonens eiere og administratorer. Alle andre kan bare lese det.",
       "Et dashbord åpnet ved siden av en samtale ordnes på samme måte, med <strong>Rediger oppsett</strong> og <strong>Ferdig</strong>.",
       "Du kan også ordne et dashbord i telefon- og nettbrettappene: velg <strong>Rediger</strong> i menyen øverst til høyre, og dra en widget i håndtaket eller bruk valgene for flytting og størrelse i menyen dens. En telefon viser én kolonne, der du endrer rekkefølgen og høyden på widgetene; på en bredere skjerm kan du også endre bredden og sette dem side om side."
     ]
@@ -196,7 +196,7 @@
       "Skriv det nye navnet og trykk på Enter. Esc beholder det gamle navnet. I apper for telefon og nettbrett velger du <strong>Gi dashbordet nytt navn</strong> i menyen øverst til høyre."
     ],
     "after": [
-      "Å gi nytt navn er for den som opprettet dashbordet, og for eiere og administratorer i organisasjonen. Dashbord i et arkivert prosjekt kan ikke få nytt navn."
+      "Gi nytt navn er for personen som laget dashbordet, alle som har fått redigeringstilgang, og organisasjonens eiere og administratorer. Dashbord i et arkivert prosjekt kan ikke få nytt navn."
     ]
   }
 }

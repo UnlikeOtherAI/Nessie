@@ -92,7 +92,7 @@
       "Nuair a deir Nessie <strong>Computer connected</strong>, roghnaigh <strong>Lean ar aghaidh</strong> agus socraigh cé eile a fhéadfaidh é a úsáid."
     ],
     "after": [
-      "Oibríonn computer atá ceangailte sa tslí seo ach amháin an t-am a bhfuil Nessie Desktop ag rith. Nuair a osclaíonn tú an aip arís, athnascann sé leis féin mura stopais é. Má thaispeánann an computer fós mar as líne, b'fhéidir go bhfuil do leagan níos sine: oscail an computer in <strong>Computers</strong>, roghnaigh <strong>Tosaigh nó stop Nessie Computer ar an ngléas seo</strong>, ansin <strong>Tosaigh an computer</strong>.",
+      "Ní oibríonn ríomhaire a nascfar sa chaoi seo ach fad a bhíonn Nessie Desktop ag rith. Cuimhníonn Nessie Desktop ar ríomhaire a nascann tú nó a thosaíonn tú, agus athnascann sé é nuair a osclaíonn tú an aip arís, mura raibh tú tar éis é a stopadh. Níor chuimhnigh leaganacha níos sine air seo. Má tá nuashonrú díreach déanta agat agus go dtaispeánann an ríomhaire mar as líne é, tosaigh é uair amháin: oscail an ríomhaire i <strong>Computers</strong>, roghnaigh <strong>Tosaigh nó stop Nessie Computer ar an ngléas seo</strong>, agus ansin <strong>Tosaigh ríomhaire</strong>.",
       "Le haghaidh ríomhaire ba cheart a bheith ar fáil i gcónaí, nó chun cláir agus fillteáin eile a cheadú, suiteáil <setup>Nessie Computer</setup> agus nasc é sin ina ionad."
     ]
   },

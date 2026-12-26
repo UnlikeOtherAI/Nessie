@@ -53,7 +53,7 @@
         "<strong>Na disku</strong> se pojavljuje kad stavka zauzima više pohrane nego što iznosi njezina veličina, na primjer zato što su čuvane ranije verzije.",
         "<strong>Dijeljenje</strong> jednostavnim riječima kaže tko je može vidjeti.",
         "<strong>Pretraga</strong> kaže <strong>Pretraživo</strong>, <strong>Indeksiranje…</strong> ili <strong>Priprema pretrage…</strong>. Za mapu broji što je pretraživo, što se još indeksira i što nije indeksirano.",
-        "<strong>Indeksiranje nije uspjelo</strong> znači da Nessie to nije mogao pročitati. Pritisnite <strong>Pokušaj ponovno</strong> ili odaberite <strong>Ponovno indeksiraj</strong> iz izbornika stavke ako je možete uređivati.",
+        "<strong>Indeksiranje nije uspjelo</strong> znači da Nessie to nije mogao pročitati. Ako to smijete uređivati, pritisnite <strong>Pokušaj ponovno</strong> ovdje ili odaberite <strong>Ponovno indeksiraj</strong> iz njegova izbornika.",
         "<strong>Nije indeksirano</strong> navodi razlog: dokument je još nacrt, datoteka je vrsta koja se ne može pretraživati, veća je od 128 MiB, u njoj nije pronađen tekst ili spreadsheet nema spremljenu verziju."
       ]
     },
@@ -413,7 +413,7 @@
         "Enter otvara stavku. Desna strelica otvara mapu, a lijeva se vraća.",
         "Upišite početak naziva da skočite na njega.",
         "F2 preimenuje, Delete briše uz pitanje, a Escape briše odabir.",
-        "Ctrl+A odabire sve, Ctrl+I otvara <strong>Informacije</strong>, a Ctrl+Shift+N stvara novu mapu. Preglednik može zadržati Ctrl+Shift+N za sebe.",
+        "Ctrl+A označuje sve, a Ctrl+I otvara <strong>Informacije</strong>. Shift+N stvara novu mapu.",
         "Shift+F10 ili tipka Menu otvara izbornik stavke."
       ]
     },

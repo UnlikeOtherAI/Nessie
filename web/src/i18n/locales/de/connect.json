@@ -83,7 +83,7 @@
       "<strong>Einstellungen:</strong> Name, Aufgabe, Anweisungen, Persönlichkeit, Modellstufe und Denkweise, Aufwand, Arbeitskontext, die Stimme, mit der er bei einem Anruf spricht, To-dos und das Standard-Kreditziel für jeden Lauf (eine Empfehlung, die die Arbeit nie stoppt).",
       "<strong>AGENTS.md und personality.md:</strong> Die App liest und speichert diese Dateien mit ihren Dokumentwerkzeugen. Sie behalten ihre Namen, und nur wer den Agenten bearbeiten darf, kann sie speichern.",
       "<strong>Skills, Unter-Agenten, Erinnerungen, Team-Räume und Trigger:</strong> welche Skills er nutzt, an wen er Arbeit übergibt, ob er Erinnerungen behält, in welchen Team-Räumen er ist und was ihn weckt.",
-      "<strong>Werkzeuge, Cloud-Browser und Computer:</strong> was der Agent verwenden darf, wie es sein Bereich <strong>Zugriff</strong> zeigt, und auf welchen Computern er arbeiten darf."
+      "<strong>Werkzeuge, Cloud-Browser und Computer:</strong> was der Agent verwenden darf, so wie <strong>Erweitert → Zugriff</strong> auf seiner Seite es zeigt, und auf welchen Computern er arbeiten darf."
     ],
     "after": [
       "Jede Änderung braucht dieselbe Berechtigung wie auf der Agent-Seite. Geschützte Werkzeuge, der Cloud-Browser, Team-Räume und der To-dos-Schalter brauchen einen Organisationsinhaber oder Administrator. Einem Agenten einen Computer freigeben kann nur, wer diesen Computer verwaltet.",

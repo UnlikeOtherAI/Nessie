@@ -68,12 +68,12 @@
     "items": [
       "Að senda tölvupóst bíður alltaf eftir þér. Engin stilling slekkur á þessu.",
       "Að búa til skjal, bæta texta við það, bæta við röðum og skipta um reiti bíður hvert um sig eftir þér. Spjaldið sýnir nákvæmlega textann eða reitina, og samþykki skrifar nákvæmlega það.",
-      "Að búa til dagatalsviðburð með gestum, breyta gestalista viðburðar og afturkalla viðburð bíða eftir þér.",
-      "Viðburður án gesta, breyting á viðburði sem snertir ekki gestalistann hans, og svar þitt við boði bíða ekki. Google gæti samt sagt gestunum frá breytingunni.",
+      "Að búa til dagatalsatburð með gestum, bæta gestum við atburð, breyta atburði sem hefur gesti og hætta við atburð bíða eftir samþykki þínu.",
+      "Að búa til atburð án gesta, breyta atburði sem hefur enga gesti án þess að bæta við gestum, og svara boði bíða ekki. Skipuleggjandinn fær að vita um svarið þitt.",
       "Að semja drög og raða tölvupósti, búa til Meet-tengil og vista skrá í Nessie bíða ekki."
     ],
     "after": [
-      "Til að láta umboðsmann gera dagatalsbreytingar fyrir þig án þess að spyrja, opnarðu aðganginn þinn og notar <strong>Aðstoð við dagatal</strong> → <strong>Leyfa umboðsmanni að sjá um dagatalsaðgerðir…</strong>. Veldu <strong>Framkvæma alltaf þegar ég bið, án staðfestingar</strong>, eða <strong>Ákveða innan minnismiða sem ég skrifa</strong> og lýstu því sem hann má ákveða. Þetta nær yfir beiðnir sem þú gerir, aldrei áætlanir eða sjálfvirkni, og aldrei sendingu tölvupósts."
+      "Til að láta umboðsaðila gera breytingar á dagatalinu fyrir þig án þess að spyrja skaltu opna aðganginn þinn og nota <strong>Aðstoð við dagatal</strong> → <strong>Láta umboðsaðila sjá um dagatalsaðgerðir…</strong>. Veldu <strong>Framkvæma alltaf þegar ég bið, án staðfestingar</strong> eða <strong>Ákveða innan athugasemdar sem ég skrifa</strong> og lýstu því sem hann má ákveða. Athugasemdin þín er borin saman við það sem beiðnin segir, þannig að afpöntun og allar breytingar á atburði sem þegar hefur gesti bíða enn eftir þér. Þetta nær aðeins yfir beiðnir sem þú gerir, aldrei áætlanir eða sjálfvirkni, og aldrei tölvupóst sem er sendur."
     ]
   },
   "words": {

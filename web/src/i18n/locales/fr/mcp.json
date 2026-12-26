@@ -479,7 +479,7 @@
         },
         "channelsInbox": {
           "title": "Boîte de réception des canaux",
-          "covers": "Non lus, salons, messages directs, fils et recherche ; marquer comme lu et répondre."
+          "covers": "Non lus, salles, messages privés, fils et recherche ; marquer comme lu, répondre et quitter un canal."
         },
         "calendar": {
           "title": "Calendrier",

@@ -68,12 +68,12 @@
     "items": [
       "Een e-mail versturen wacht altijd op jou. Geen instelling zet dit uit.",
       "Een document aanmaken, er tekst aan toevoegen, rijen toevoegen en cellen vervangen wachten elk op jou. De kaart toont de exacte tekst of cellen, en goedkeuren schrijft precies dat.",
-      "Een agenda-afspraak met gasten aanmaken, de gastenlijst van een afspraak wijzigen en een afspraak annuleren wachten op jou.",
-      "Een afspraak zonder gasten, een wijziging van een afspraak die de gastenlijst niet raakt, en je antwoord op een uitnodiging wachten niet. Google kan de gasten wel over de wijziging informeren.",
+      "Een agenda-afspraak met gasten maken, gasten aan een afspraak toevoegen, een afspraak met gasten wijzigen en een afspraak annuleren wachten op jou.",
+      "Een afspraak zonder gasten maken, een afspraak zonder gasten wijzigen zonder er gasten aan toe te voegen, en reageren op een uitnodiging wachten niet. De organisator wordt van je antwoord op de hoogte gesteld.",
       "E-mail opstellen en ordenen, een Meet-link maken en een bestand in Nessie opslaan wachten niet."
     ],
     "after": [
-      "Wil je dat een agent zonder te vragen agenda-wijzigingen voor je doet, open dan je account en gebruik <strong>Agenda-assistentie</strong> → <strong>Laat een agent agenda-acties afhandelen…</strong>. Kies <strong>Handelen wanneer ik vraag, zonder bevestiging</strong>, of <strong>Beslissen binnen een notitie die ik schrijf</strong> en beschrijf wat hij mag beslissen. Dit geldt voor verzoeken die jij doet, nooit voor planningen of automatiseringen, en nooit voor het versturen van e-mail."
+      "Wil je dat een agent agenda-wijzigingen voor je doet zonder te vragen, open dan je account en gebruik <strong>Agenda-assistentie</strong> → <strong>Laat een agent agenda-acties afhandelen…</strong>. Kies <strong>Doe het zodra ik het vraag, zonder bevestiging</strong> of <strong>Beslis binnen een notitie die ik schrijf</strong> en beschrijf wat hij mag beslissen. Je notitie wordt vergeleken met wat het verzoek zegt, dus een annulering en elke wijziging van een afspraak die al gasten heeft, wachten nog steeds op jou. Dit geldt alleen voor verzoeken die jij doet, nooit voor planningen of automatiseringen, en nooit voor het versturen van e-mail."
     ]
   },
   "words": {

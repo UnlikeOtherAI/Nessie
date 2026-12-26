@@ -479,7 +479,7 @@
         },
         "channelsInbox": {
           "title": "Channels inbox",
-          "covers": "Unreads, rooms, direct messages, threads, and search; mark as read and reply."
+          "covers": "Unreads, rooms, direct messages, threads, and search; mark as read, reply, and leave a channel."
         },
         "calendar": {
           "title": "Calendar",

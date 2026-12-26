@@ -126,7 +126,7 @@
       "<strong>Webhook’lar.</strong> Başka bir sistemin kanala mesaj göndermesine izin verin. Bkz. <webhooks>kanal webhook’ları</webhooks>."
     ],
     "after": [
-      "<strong>Arşivle veya sil</strong> altında, <strong>Arşivle</strong> kanalı listeden gizler ve <strong>Arşivden çıkar</strong> onu geri getirir. Arşivdeyken başka bir kanal bu adı alabilir; bu durumda kanal o adla geri getirilemez. <strong>Sil</strong>, kanalı içindeki herkes için kaldırır ve bu geri alınamaz."
+      "<strong>Arşivle veya sil</strong> altında, <strong>Arşivle</strong> kanalı listeden gizler, <strong>Arşivden çıkar</strong> ise geri getirir. Arşivlenmiş bir kanalı bulmak için Kanallar menüsünün sonundaki <strong>Arşivlenmiş kanallar</strong>’ı açın, kanalı seçin ve ayrıntılarını açın. Kanal arşivdeyken başka bir kanal bu adı alabilir; bu durumda kanal o adla geri getirilemez. <strong>Sil</strong> kanalı içindeki herkes için kaldırır ve geri alınamaz."
     ]
   },
   "announcements": {
@@ -140,7 +140,7 @@
       "Duyuruyu yazın, <strong>Onay gerektirir</strong>’i işaretleyin ve gönderin."
     ],
     "items": [
-      "<strong>Zorunlu yönetici duyuruları</strong>, kanalın ekibindeki her aktif kişiye, konuklar hariç, her yönetici gönderisi için bir uyarı gönderir. Kanalı sessize almak bunları kapatmaz ve kanal herkese açık kalmalıdır.",
+      "<strong>Zorunlu yönetici duyuruları</strong>, kanalın ekibindeki her aktif kişiye, misafirler ve yazar hariç, her yönetici gönderisi için bildirim gönderir. Kanalı sessize almak bunları kapatmaz ve kanal herkese açık kalmalıdır.",
       "Okuyucular <strong>Okudum</strong>’a basar. Onay gerektiren bir duyuruda yanıtlar kapalıdır.",
       "Duyuruyu yazan kişi ve diğer duyuru yöneticileri, kimin onayladığını, kimin onaylamadan gördüğünü ve kimin görmediğini görmek için <strong>Onayları görüntüle</strong> düğmesine basar.",
       "Duyuruyu paylaşan yönetici <strong>Onaylamayanları hatırlat</strong> düğmesine basabilir."

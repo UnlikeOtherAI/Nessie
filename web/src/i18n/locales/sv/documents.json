@@ -53,7 +53,7 @@
         "<strong>På disk</strong> visas när objektet tar mer lagringsutrymme än dess storlek, till exempel för att tidigare versioner sparas.",
         "<strong>Delning</strong> säger med enkla ord vem som kan se det.",
         "<strong>Sök</strong> säger <strong>Sökbar</strong>, <strong>Indexerar…</strong> eller <strong>Förbereder sökning…</strong>. För en mapp räknar den vad som är sökbart, vad som fortfarande indexeras och vad som inte är indexerat.",
-        "<strong>Indexeringen misslyckades</strong> betyder att Nessie inte kunde läsa den. Tryck på <strong>Försök igen</strong>, eller välj <strong>Indexera igen</strong> från objektets meny om du kan redigera det.",
+        "<strong>Indexeringen misslyckades</strong> betyder att Nessie inte kunde läsa det. Om du kan redigera objektet trycker du på <strong>Försök igen</strong> här eller väljer <strong>Indexera igen</strong> från dess meny.",
         "<strong>Inte indexerad</strong> anger skälet: dokumentet är fortfarande ett utkast, filen är av en typ som inte kan sökas, den är över 128 MiB, ingen text hittades i den, eller ett kalkylblad har ingen sparad version ännu."
       ]
     },
@@ -413,7 +413,7 @@
         "Enter öppnar objektet. Höger öppnar en mapp och Vänster går tillbaka.",
         "Skriv början av ett namn för att hoppa till det.",
         "F2 byter namn, Delete tar bort efter att ha frågat, och Esc tar bort markeringen.",
-        "Ctrl+A markerar allt, Ctrl+I öppnar <strong>Hämta info</strong> och Ctrl+Shift+N skapar en ny mapp. En webbläsare kan behålla Ctrl+Shift+N för sig själv.",
+        "Ctrl+A markerar allt och Ctrl+I öppnar <strong>Hämta info</strong>. Shift+N skapar en ny mapp.",
         "Shift+F10 eller menyknappen öppnar objektets meny."
       ]
     },

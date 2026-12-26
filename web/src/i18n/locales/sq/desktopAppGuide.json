@@ -92,7 +92,7 @@
       "Kur Nessie thotë <strong>Kompjuteri u lidh</strong>, zgjidhni <strong>Vazhdo</strong> dhe vendosni kush tjetër mund ta përdorë."
     ],
     "after": [
-      "Një kompjuter i lidhur kështu punon vetëm ndërsa Nessie Desktop është hapur. Kur hapni përsëri aplikacionin, rilidhet vetë, përveç nëse e keni ndaluar. Nëse kompjuteri del ende offline, versioni juaj mund të jetë më i vjetër: hapni kompjuterin te <strong>Kompjuterët</strong>, zgjidhni <strong>Nis ose ndalo Nessie Computer në këtë pajisje</strong>, pastaj <strong>Nis kompjuterin</strong>.",
+      "Një kompjuter i lidhur kështu punon vetëm ndërsa Nessie Desktop është i hapur. Nessie Desktop mban mend një kompjuter që lidhni ose nisni dhe e rilidh kur hapni sërish aplikacionin, përveç nëse e keni ndalur më parë. Versionet e mëparshme nuk e mbanin mend këtë. Nëse sapo e keni përditësuar dhe kompjuteri shfaqet offline, nisni një herë: hapni kompjuterin te <strong>Kompjuterët</strong>, zgjidhni <strong>Nis ose ndalo Nessie Computer në këtë pajisje</strong>, pastaj <strong>Nis kompjuterin</strong>.",
       "Për një kompjuter që duhet të mbetet i disponueshëm, ose për të lejuar programe dhe më shumë dosje, instaloni <setup>Nessie Computer</setup> dhe lidheni atë."
     ]
   },

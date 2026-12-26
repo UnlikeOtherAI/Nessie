@@ -126,7 +126,7 @@
       "<strong>Webhooki.</strong> Dovolite drugemu sistemu objavljanje v kanal. Glejte <webhooks>webhooke kanala</webhooks>."
     ],
     "after": [
-      "Pod <strong>Arhiviraj ali izbriši</strong> <strong>Arhiviraj</strong> skrije kanal s seznama, <strong>Odarhiviraj</strong> pa ga vrne. Med arhiviranjem lahko ime prevzame drug kanal, nato ga pod tem imenom ni mogoče obnoviti. <strong>Izbriši</strong> odstrani kanal za vse v njem in tega ni mogoče razveljaviti."
+      "Pod <strong>Arhiviraj ali izbriši</strong> <strong>Arhiviraj</strong> skrije kanal s seznama, <strong>Odarhiviraj</strong> pa ga vrne. Arhiviran kanal najdete tako, da na dnu menija Kanali odprete <strong>Arhivirani kanali</strong>, izberete kanal in odprete njegove podrobnosti. Medtem ko je kanal arhiviran, lahko drug kanal prevzame njegovo ime, in takrat ga pod tem imenom ni mogoče obnoviti. <strong>Izbriši</strong> odstrani kanal za vse v njem in tega dejanja ni mogoče razveljaviti."
     ]
   },
   "announcements": {
@@ -140,7 +140,7 @@
       "Napišite obvestilo, obkljukajte <strong>Zahteva potrditev</strong> in ga pošljite."
     ],
     "items": [
-      "<strong>Obvezna obvestila skrbnika</strong> pošlje opozorilo za vsako objavo skrbnika vsaki aktivni osebi v ekipi kanala, razen gostom. Utišanje kanala tega ne izklopi, kanal pa mora ostati javen.",
+      "<strong>Obvezna obvestila skrbnika</strong> pošlje opozorilo za vsako objavo skrbnika vsaki aktivni osebi v ekipi kanala, razen gostom in avtorju. Izklop zvoka kanala tega ne ustavi, kanal pa mora ostati javen.",
       "Bralci pritisnejo <strong>Potrdi prejem</strong>. Odgovori so izklopljeni pri obvestilu, ki zahteva potrditev.",
       "Avtor in drugi skrbniki objav pritisnejo <strong>Poglej potrditve</strong>, da vidijo, kdo je potrdil, kdo je obvestilo videl, a ga ni potrdil, in kdo ga še ni videl.",
       "Skrbnik, ki je objavo objavil, lahko pritisne <strong>Opomni nepotrjene</strong>."

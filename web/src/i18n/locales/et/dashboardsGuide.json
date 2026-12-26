@@ -68,7 +68,7 @@
     ],
     "after": [
       "Paigutus salvestub iga lohistamise või suuruse muutmise lõpus: pealkirja all olev rida ütleb <strong>Salvestan…</strong>, siis <strong>Salvestatud</strong>. <strong>Valmis</strong> lahkub ainult muutmisest, nii et ei ole midagi salvestada ega loobuda. Kui keegi teine muutis armatuurlauda, kui sina seda korraldasid, ütleb rida <strong>Keegi teine uuendas just nüüd</strong> ja armatuurlaud laaditakse uuesti koos tema muudatusega.",
-      "Armatuurlaud hoiab eraldi paigutust laiale, keskmisele ja telefoni laiusega ekraanile. Korraldad selle, mida vaatad.",
+      "Töölaual on eraldi paigutus laiadele, keskmise laiusega ja telefoni laiusega ekraanidele. Paigutad selle, mida parasjagu vaatad. <strong>Muuda</strong> ja nime muutmine on pakutud töölaua loojale, inimesele, kellel on selle muutmisõigus, ning organisatsiooni omanikele ja administraatoritele. Kõik teised ainult vaatavad.",
       "Vestluse kõrval avatud armatuurlauda korraldatakse samamoodi, nupuga <strong>Muuda paigutust</strong> ja <strong>Valmis</strong>.",
       "Töölauda saab paigutada ka telefoni- ja tahvlirakendustes: vali paremal üleval menüüst <strong>Muuda</strong>, seejärel lohista vidinat pidemest või kasuta selle menüüs liigutamise ja suuruse valikuid. Telefon näitab ühte veergu, kus saad muuta vidinate järjekorda ja kõrgust; laiemal ekraanil saad muuta ka laiust ja paigutada need kõrvuti."
     ]
@@ -196,7 +196,7 @@
       "Kirjuta uus nimi ja vajuta Enter. Escape jätab vana nime alles. Telefoni ja tahvelarvuti rakendustes vali paremal üleval menüüst <strong>Muuda armatuurlaua nime</strong>."
     ],
     "after": [
-      "Nime muutmine on lubatud armatuurlaua loojale ning organisatsiooni omanikele ja administraatoritele. Arhiveeritud projekti armatuurlaudade nime ei saa muuta."
+      "Nime muuta saavad töölaua looja, inimene, kellel on selle muutmisõigus, ning organisatsiooni omanikud ja administraatorid. Arhiveeritud projekti töölaudade nime ei saa muuta."
     ]
   }
 }

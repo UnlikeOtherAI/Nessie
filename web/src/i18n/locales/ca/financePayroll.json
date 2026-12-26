@@ -8,7 +8,7 @@
   "where": {
     "title": "On trobar-ho",
     "items": [
-      "A l’equip, obre <strong>Finances</strong>. Tria <strong>Nòmina</strong> per als processos de nòmina, <strong>Persones a la nòmina</strong> per a les persones i els contractes, i <strong>Temps i absències</strong> per a les hores i les absències.",
+      "Al teu equip, obre <strong>Finances</strong>. Tria <strong>Nòmina</strong> per a les execucions de nòmina, <strong>Persones a la nòmina</strong> per a les persones i els contractes, i <strong>Temps i absències</strong> per a les hores i les absències. Si el teu equip té més d’un negoci, les execucions de nòmina, les persones i els empresaris són els del negoci que has triat a la visió general de Finances, indicat a dalt, mentre que <strong>Temps i absències</strong> cobreix tot l’equip.",
       "Les teves pròpies nòmines, dades i hores són a <strong>Finances</strong> › <strong>La meva nòmina i despeses</strong>.",
       "Les entitats patronals, els departaments, les regles d’aprovació i els rols de nòmina són a <strong>Configuració de finances</strong>, que obres des del menú de Finances o sota <strong>Admin</strong>."
     ]
@@ -121,7 +121,7 @@
   "import": {
     "title": "Importa persones, hores o imports de sou",
     "text": [
-      "Enganxa cel·les o tria un fitxer CSV o TSV en UTF-8, o un XLSX d’un sol full, amb encapçalaments de columna. Un fitxer pot tenir fins a 200 files, 32 columnes i 256 KiB. Desa abans les fórmules com a valors."
+      "Enganxa cel·les o tria un fitxer CSV, TSV o XLSX d’un sol full en UTF-8, amb capçaleres de columna. Un fitxer pot tenir fins a 200 files, 32 columnes i 256 KiB. Desa primer les fórmules com a valors. Si el teu equip té més d’un negoci, els fitxers van només a la nòmina del negoci per defecte, així que tria aquest negoci a la visió general de Finances abans d’importar."
     ],
     "steps": [
       "Per a persones i contractes, obre <strong>Persones a la nòmina</strong> i tria <strong>Importa persones</strong>. Per a les xifres del teu proveïdor de nòmina, obre un procés de nòmina en esborrany i tria <strong>Importa quantitats</strong>.",

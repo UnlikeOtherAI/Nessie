@@ -8,7 +8,7 @@
   "where": {
     "title": "Où le trouver",
     "items": [
-      "Dans votre équipe, ouvrez <strong>Finances</strong>. Choisissez <strong>Paie</strong> pour les cycles de paie, <strong>Personnel rémunéré</strong> pour les personnes et leurs contrats, et <strong>Temps de travail et absences</strong> pour les heures et les congés.",
+      "Dans votre équipe, ouvrez <strong>Finances</strong>. Choisissez <strong>Paie</strong> pour les périodes de paie, <strong>Personnel rémunéré</strong> pour les personnes et les contrats, et <strong>Temps de travail et absences</strong> pour les heures et les congés. Si votre équipe a plusieurs entreprises, les périodes de paie, les personnes et les employeurs sont ceux de l’entreprise choisie dans la vue d’ensemble des Finances, dont le nom apparaît en haut, tandis que <strong>Temps de travail et absences</strong> couvre toute l’équipe.",
       "Vos propres bulletins, coordonnées et heures se trouvent dans <strong>Finances</strong> › <strong>Ma paie et mes frais</strong>.",
       "Les employeurs, les services, les règles d’approbation et les rôles de paie se trouvent dans <strong>Paramètres financiers</strong>, que vous ouvrez depuis le menu Finances ou sous <strong>Admin</strong>."
     ]
@@ -121,7 +121,7 @@
   "import": {
     "title": "Importer des personnes, des heures ou des montants de paie",
     "text": [
-      "Collez des cellules ou choisissez un fichier CSV ou TSV en UTF-8, ou un XLSX à une seule feuille, avec des en-têtes de colonnes. Un fichier peut compter jusqu’à 200 lignes, 32 colonnes et 256 Kio. Enregistrez d’abord les formules sous forme de valeurs."
+      "Collez les cellules ou choisissez un fichier CSV, TSV ou XLSX à une seule feuille, en UTF-8, avec des en-têtes de colonnes. Un fichier peut contenir jusqu’à 200 lignes, 32 colonnes et 256 Kio. Enregistrez d’abord les formules sous forme de valeurs. Si votre équipe a plusieurs entreprises, les fichiers ne vont que dans la paie de l’entreprise par défaut : choisissez donc cette entreprise dans la vue d’ensemble des Finances avant d’importer."
     ],
     "steps": [
       "Pour les personnes et les contrats, ouvrez <strong>Personnel rémunéré</strong> et choisissez <strong>Importer du personnel</strong>. Pour des chiffres venant de votre prestataire de paie, ouvrez un cycle de paie en brouillon et choisissez <strong>Importer les montants</strong>.",

@@ -8,7 +8,7 @@
   "where": {
     "title": "Ku e gjeni",
     "items": [
-      "Te ekipi juaj, hapni <strong>Financat</strong>. Zgjidhni <strong>Pagat</strong> për ciklet e pagave, <strong>Persona në pagat</strong> për personat dhe kontratat, dhe <strong>Koha dhe mungesat</strong> për orët dhe pushimet.",
+      "Në ekipin tuaj, hapni <strong>Financat</strong>. Zgjidhni <strong>Pagat</strong> për listat e pagave, <strong>Persona në pagat</strong> për personat dhe kontratat, dhe <strong>Koha dhe mungesat</strong> për orët dhe pushimet. Nëse ekipi ka më shumë se një biznes, listat e pagave, personat dhe punëdhënësit janë ata të biznesit që zgjodhët në përmbledhjen e Financave, të emëruar në krye, ndërsa <strong>Koha dhe mungesat</strong> mbulon të gjithë ekipin.",
       "Fletëpagesat, të dhënat dhe orët tuaja janë te <strong>Financat</strong> › <strong>Pagat dhe shpenzimet e mia</strong>.",
       "Punëdhënësit, departamentet, rregullat e miratimit dhe rolet e pagave janë te <strong>Cilësimet e financave</strong>, që hapen nga menyja e Financave ose nën <strong>Admin</strong>."
     ]
@@ -121,7 +121,7 @@
   "import": {
     "title": "Importo persona, orë ose shuma pagash",
     "text": [
-      "Ngjitni qelizat ose zgjidhni një skedar CSV, TSV ose XLSX me një fletë të vetme, me kodim UTF-8 dhe me tituj kolonash. Një skedar mund të ketë deri në 200 rreshta, 32 kolona dhe 256 KiB. Ruani formulat si vlera më parë."
+      "Ngjitni qelizat ose zgjidhni një skedar CSV, TSV ose XLSX me një fletë, me UTF-8 dhe me titujt e kolonave. Një skedar mund të mbajë deri në 200 rreshta, 32 kolona dhe 256 KiB. Ruani formulat si vlera më parë. Nëse ekipi ka më shumë se një biznes, skedarët shkojnë vetëm te pagat e biznesit të parazgjedhur, prandaj zgjidheni atë biznes te përmbledhja e Financave para se të importoni."
     ],
     "steps": [
       "Për personat dhe kontratat, hapni <strong>Persona në pagat</strong> dhe zgjidhni <strong>Importo personat</strong>. Për shifrat nga ofruesi juaj i pagave, hapni një ciklë pagash draft dhe zgjidhni <strong>Sill shumat</strong>.",

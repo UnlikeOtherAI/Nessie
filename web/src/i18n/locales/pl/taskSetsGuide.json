@@ -126,7 +126,7 @@
       "Napisz <strong>Instrukcje odbiorcy</strong>. Gdy zadanie się skończy, agent dostaje wyniki razem z nimi."
     ],
     "after": [
-      "Strona zadania pokazuje dostarczenie jako <strong>Nie wysłano</strong>, <strong>Oczekujące</strong>, <strong>Dostarczono</strong> albo <strong>Zablokowane</strong>. Jeśli jest zablokowane, sprawdź rozmowę i wybierz <strong>Ponów dostarczenie</strong>. Gotowe pozycje nie są uruchamiane ponownie. Samo bycie w rozmowie nie pozwala agentowi udostępnić tam danych, których inni nie mogą zobaczyć."
+      "Strona zadania pokazuje dostarczenie jako <strong>Nie wysłano</strong>, <strong>Oczekujące</strong>, <strong>Dostarczono</strong> albo <strong>Zablokowane</strong>. Jeśli jest zablokowane, sprawdź rozmowę i wybierz <strong>Ponów dostarczenie</strong>. Jeśli odbiorcy już nie ma, otwórz na zadaniu <strong>Zmień odbiorcę</strong>, wybierz innego, a potem wybierz <strong>Ponów dostarczenie</strong>. Gotowe pozycje nie są uruchamiane ponownie. Sam fakt bycia w rozmowie nie pozwala agentowi udostępnić tam danych, których nie widzą inni."
     ]
   },
   "run": {
@@ -134,7 +134,7 @@
     "steps": [
       "Wybierz <strong>Rozpocznij przetwarzanie</strong>. Najpierw plik zostaje zaimportowany, potem pozycje działają jedna po drugiej.",
       "Śledź licznik ukończonych pozycji. <strong>Otwórz bieżącą pozycję</strong> pokazuje tę, która działa teraz, a <strong>Odśwież</strong> wczytuje najnowszy stan.",
-      "Aby zatrzymać na chwilę, wybierz <strong>Wstrzymaj zadanie wsadowe</strong>. Bieżąca pozycja się zatrzymuje, a zadanie czeka. <strong>Wznów zadanie wsadowe</strong> kontynuuje i zachowuje gotowe wyniki.",
+      "Aby zatrzymać na chwilę, wybierz <strong>Wstrzymaj zadanie wsadowe</strong>. Bieżąca pozycja zostaje zatrzymana, a zadanie czeka. Po zatrzymaniu <strong>Wznów zadanie wsadowe</strong> kontynuuje pracę i zachowuje gotowe wyniki.",
       "Aby zatrzymać na dobre, wybierz <strong>Anuluj zadanie wsadowe</strong>. Anulowanego zadania nie można wznowić."
     ],
     "after": [
@@ -196,7 +196,7 @@
       },
       {
         "term": "Nie udało się dotrzeć do odbiorcy",
-        "meaning": "Wyniki są zapisane. Sprawdź rozmowę agenta i jego uprawnienie do ich odczytu, a potem ponów dostawę."
+        "meaning": "Wyniki są zapisane. Sprawdź rozmowę agenta i jego uprawnienie do ich odczytu albo wybierz innego odbiorcę przez <strong>Zmień odbiorcę</strong>, a potem ponów dostarczenie."
       },
       {
         "term": "Twój dostęp wymaga ponownej autoryzacji",

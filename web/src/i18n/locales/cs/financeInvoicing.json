@@ -11,7 +11,7 @@
     "items": [
       "<strong>Finance</strong> › <strong>Faktury</strong> s pohledy <strong>Všechny vystavené</strong>, <strong>Koncepty</strong> a <strong>Připravené k vystavení</strong>.",
       "<strong>Finance</strong> › <strong>Dobropisy</strong> a <strong>Finance</strong> › <strong>Přijaté platby</strong>.",
-      "<strong>Správa</strong> › <strong>Nastavení financí</strong> › <strong>Vystavitel a číslování</strong>, pro údaje o vašem podniku a číselné řady.",
+      "<strong>Správa</strong> › <strong>Nastavení financí</strong> › <strong>Vystavitel a číslování</strong>, pro údaje o vaší firmě a číselné řady.",
       "Záznam klienta v <strong>Klienti</strong> › <strong>Finance</strong>, kde vidíte, co ten klient dluží."
     ],
     "after": [
@@ -22,7 +22,7 @@
     "title": "Než začnete",
     "items": [
       "Přijměte podmínky Financí a zkontrolujte svůj přístup. <finance>Finance: začínáme</finance> vysvětluje obojí.",
-      "Každou firmu, OSVČ nebo jiný podnik, za který fakturujete, přidejte jako <finance>podnikatelský subjekt</finance>.",
+      "Každou společnost, OSVČ nebo jinou firmu, za kterou fakturujete, přidejte jako <finance>podnikatelský subjekt</finance>.",
       "Nastavte <crm>zákaznické záznamy</crm> týmu. Faktura se klientovi účtuje podle těchto záznamů."
     ]
   },
@@ -32,7 +32,7 @@
       "Každý podnikatelský subjekt si ponechává vlastní firemní údaje, logo, rozvržení, bankovní údaje, číselné řady, koncepty a vystavené faktury. Nastavení jednoho subjektu otevřete tlačítkem <strong>Nastavení fakturace</strong> na přehledu Financí nebo pod <strong>Nastavení financí</strong> › <strong>Podnikatelské subjekty</strong>."
     ],
     "steps": [
-      "Otevřete <strong>Správa</strong> › <strong>Nastavení financí</strong> › <strong>Vystavitel a číslování</strong>. Má-li tým více podniků, zvolte pod <strong>Podnikatelský subjekt</strong> ten, který nastavujete.",
+      "Otevřete <strong>Správa</strong> › <strong>Nastavení financí</strong> › <strong>Vystavitel a číslování</strong>. Má-li tým více firem, zvolte pod <strong>Podnikatelský subjekt</strong> ten, který nastavujete.",
       "Pokud zatím nic uloženo není, můžete zvolit <strong>Předvyplnit z obchodního subjektu</strong> a začít od záznamu subjektu.",
       "Pod <strong>Firemní údaje</strong> zadejte právní název, právní formu, adresu, registrace a kontaktní a rejstříkové údaje, které mají být na vašich dokumentech.",
       "Pod <strong>Daně a pravidla</strong> zkontrolujte zemi, zvolte měnu a zapište registraci DPH s daty, po která platí. Zadávejte jen data, která umíte doložit. Neznámé datum konce a žádné datum konce jsou dvě různé odpovědi.",

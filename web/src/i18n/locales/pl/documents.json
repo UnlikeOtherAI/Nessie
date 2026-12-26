@@ -53,7 +53,7 @@
         "<strong>Na dysku</strong> pojawia się, gdy pozycja zajmuje więcej miejsca niż jej rozmiar, na przykład dlatego, że zachowano wcześniejsze wersje.",
         "<strong>Udostępnianie</strong> mówi prostym językiem, kto to widzi.",
         "<strong>Szukaj</strong> pokazuje <strong>Searchable</strong>, <strong>Indeksowanie…</strong> albo <strong>Przygotowywanie wyszukiwania…</strong>. Dla folderu liczy, ile elementów jest przeszukiwalnych, ile jest jeszcze indeksowanych, a ile nie jest zindeksowanych.",
-        "<strong>Indeksowanie nie powiodło się</strong> oznacza, że Nessie nie mógł tego odczytać. Naciśnij <strong>Ponów</strong> albo wybierz <strong>Ponów indeksowanie</strong> z menu pozycji, jeśli możesz ją edytować.",
+        "<strong>Indeksowanie nie powiodło się</strong> oznacza, że Nessie nie mógł tego odczytać. Jeśli możesz edytować pozycję, naciśnij tutaj <strong>Ponów</strong> albo wybierz <strong>Ponów indeksowanie</strong> z jej menu.",
         "<strong>Nie zindeksowano</strong> podaje powód: dokument jest jeszcze szkicem, plik jest rodzajem, którego nie da się przeszukać, ma ponad 128 MiB, nie znaleziono w nim tekstu albo spreadsheet nie ma jeszcze zapisanej wersji."
       ]
     },
@@ -413,7 +413,7 @@
         "Enter otwiera pozycję. Strzałka w prawo otwiera folder, a w lewo wraca.",
         "Wpisz początek nazwy, aby do niej przejść.",
         "F2 zmienia nazwę, Delete usuwa po pytaniu, a Escape czyści zaznaczenie.",
-        "Ctrl+A zaznacza wszystko, Ctrl+I otwiera <strong>Get Info</strong>, a Ctrl+Shift+N tworzy nowy folder. Przeglądarka może zachować dla siebie Ctrl+Shift+N.",
+        "Ctrl+A zaznacza wszystko, a Ctrl+I otwiera <strong>Get Info</strong>. Shift+N tworzy nowy folder.",
         "Shift+F10 albo klawisz Menu otwiera menu pozycji."
       ]
     },

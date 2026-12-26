@@ -126,7 +126,7 @@
       "Tulis <strong>Instruksi penerima</strong>. Saat tugas selesai, agen menerima hasilnya beserta instruksi ini."
     ],
     "after": [
-      "Halaman tugas menampilkan pengiriman sebagai <strong>Tidak terkirim</strong>, <strong>Tertunda</strong>, <strong>Terkirim</strong> atau <strong>Terhambat</strong>. Jika terhambat, periksa percakapannya dan pilih <strong>Coba kirim ulang</strong>. Item yang sudah selesai tidak dijalankan lagi. Berada dalam percakapan tidak dengan sendirinya memungkinkan agen membagikan data di sana yang tidak boleh dilihat orang lain."
+      "Halaman tugas menampilkan pengiriman sebagai <strong>Tidak terkirim</strong>, <strong>Tertunda</strong>, <strong>Terkirim</strong>, atau <strong>Terhambat</strong>. Jika terhambat, periksa percakapannya dan pilih <strong>Coba kirim ulang</strong>. Jika penerima sudah tidak ada, buka <strong>Ganti penerima</strong> pada tugas, pilih yang lain, lalu pilih <strong>Coba kirim ulang</strong>. Item yang sudah selesai tidak dijalankan lagi. Berada dalam sebuah percakapan tidak dengan sendirinya membuat agen dapat membagikan data di sana yang tidak boleh dilihat orang lain."
     ]
   },
   "run": {
@@ -134,7 +134,7 @@
     "steps": [
       "Pilih <strong>Mulai pemrosesan</strong>. Berkas diimpor lebih dulu, lalu item berjalan satu per satu.",
       "Pantau jumlah item yang selesai. <strong>Buka item saat ini</strong> menampilkan item yang sedang berjalan, dan <strong>Muat ulang</strong> membaca keadaan terbaru.",
-      "Untuk berhenti sementara, pilih <strong>Jeda tugas batch</strong>. Item yang sedang berjalan berhenti, lalu tugas menunggu. <strong>Lanjutkan tugas batch</strong> melanjutkan dan menyimpan hasil yang sudah selesai.",
+      "Untuk berhenti sebentar, pilih <strong>Jeda tugas batch</strong>. Item yang sedang berjalan berhenti, lalu tugas menunggu. Setelah berhenti, <strong>Lanjutkan tugas batch</strong> meneruskan pekerjaan dan menyimpan hasil yang sudah selesai.",
       "Untuk berhenti selamanya, pilih <strong>Batalkan tugas batch</strong>. Tugas yang dibatalkan tidak dapat dilanjutkan."
     ],
     "after": [
@@ -196,7 +196,7 @@
       },
       {
         "term": "Penerima tidak dapat dihubungi",
-        "meaning": "Hasil sudah tersimpan. Periksa percakapan agen dan izinnya untuk membacanya, lalu coba kirim ulang."
+        "meaning": "Hasil sudah disimpan. Periksa percakapan agen dan izinnya untuk membaca hasil itu, atau pilih penerima lain dengan <strong>Ganti penerima</strong>, lalu coba kirim ulang."
       },
       {
         "term": "Akses Anda perlu diotorisasi ulang",

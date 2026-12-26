@@ -92,7 +92,7 @@
       "Când Nessie spune <strong>Computer conectat</strong>, alegeți <strong>Continuă</strong> și decideți cine altcineva îl poate folosi."
     ],
     "after": [
-      "Un computer conectat în acest fel funcționează doar cât timp Nessie Desktop rulează. Când deschideți din nou aplicația, se reconectează singur, dacă nu l-ați oprit. Dacă computerul apare în continuare offline, este posibil ca versiunea dvs. să fie mai veche: deschideți computerul în <strong>Computere</strong>, alegeți <strong>Porniți sau opriți Nessie Computer pe acest dispozitiv</strong>, apoi <strong>Porniți computerul</strong>.",
+      "Un computer conectat în acest fel funcționează doar cât timp Nessie Desktop rulează. Nessie Desktop își amintește un computer pe care l-ați conectat sau pornit și îl reconectează când deschideți din nou aplicația, cu excepția cazului în care l-ați oprit. Versiunile mai vechi nu făceau asta. Dacă tocmai ați actualizat și computerul apare ca offline, porniți-l o dată: deschideți computerul din <strong>Computere</strong>, alegeți <strong>Porniți sau opriți Nessie Computer pe acest dispozitiv</strong>, apoi <strong>Pornește computerul</strong>.",
       "Pentru un computer care trebuie să rămână disponibil sau ca să permiteți programe și mai multe dosare, instalați <setup>Nessie Computer</setup> și conectați-l pe acesta."
     ]
   },

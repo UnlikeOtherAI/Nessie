@@ -68,12 +68,12 @@
     "items": [
       "Pošiljanje e-pošte vedno čaka na vas. Nobena nastavitev tega ne izklopi.",
       "Ustvarjanje dokumenta, dodajanje besedila vanj, dodajanje vrstic in zamenjava celic vsako čakajo na vas. Kartica prikaže točno besedilo ali celice, odobritev pa zapiše prav to.",
-      "Ustvarjanje dogodka koledarja z gosti, spreminjanje seznama gostov dogodka in preklic dogodka čakajo na vas.",
-      "Dogodek brez gostov, sprememba dogodka, ki se ne dotakne seznama gostov, in vaš odgovor na vabilo ne čakajo. Google lahko gostom še vedno sporoči spremembo.",
+      "Ustvarjanje dogodka v koledarju z gosti, dodajanje gostov k dogodku, spreminjanje dogodka, ki ima goste, in preklic dogodka čakajo na vašo odločitev.",
+      "Ustvarjanje dogodka brez gostov, spreminjanje dogodka, ki ga nima, brez dodajanja gostov, in odgovor na povabilo ne čakajo. Organizator dobi vaš odgovor.",
       "Pisanje in urejanje e-pošte, ustvarjanje povezave Meet in shranjevanje datoteke v Nessie ne čakajo."
     ],
     "after": [
-      "Če želite, da agent brez vprašanja spreminja koledar namesto vas, odprite svoj račun in uporabite <strong>Pomoč pri koledarju</strong> → <strong>Naj agent obravnava koledarska dejanja…</strong>. Izberite <strong>Ukrepaj, kadarkoli vprašam, brez potrditve</strong> ali <strong>Odloči znotraj opombe, ki jo napišem</strong> in opišite, kaj sme odločiti. To velja za vaše zahteve, nikoli za urnike ali avtomatizacije, in nikoli za pošiljanje e-pošte."
+      "Če želite, da agent za vas opravlja spremembe v koledarju brez vprašanja, odprite svoj račun in uporabite <strong>Pomoč pri koledarju</strong> → <strong>Naj agent opravlja dejanja v koledarju…</strong>. Izberite <strong>Deluj vedno, ko prosim, brez potrditve</strong> ali <strong>Odloči znotraj opombe, ki jo napišem</strong> in opišite, o čem sme odločati. Vaša opomba se primerja z tem, kar zahteva prošnja, zato preklic in vsaka sprememba dogodka, ki že ima goste, še vedno čakata na vas. To velja za prošnje, ki jih date vi, nikoli za termine ali avtomatizacije, in nikoli za pošiljanje e-pošte."
     ]
   },
   "words": {

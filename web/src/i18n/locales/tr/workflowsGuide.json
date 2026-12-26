@@ -65,7 +65,7 @@
       },
       {
         "term": "Message Send",
-        "meaning": "Bir ajan çalıştırmadan sabit bir ileti gönderir. <strong>Kanal</strong>’ı seçin ve <strong>Mesaj</strong>’ı yazın. Başlattığınız bir çalıştırma sizin adınıza gönderilir, bu yüzden o kanalın üyesi olmanız gerekir."
+        "meaning": "Bir ajan çalıştırmadan sabit bir mesaj gönderir. <strong>Kanal</strong>’ı seçin ve <strong>Mesaj</strong>’ı yazın. Başlattığınız bir çalıştırma sizin adınıza gönderir; bu yüzden liste yalnızca mesaj yazabildiğiniz kanalları gösterir: üyesi olduğunuz ve yalnızca yöneticilere kapalı olmayanlar."
       },
       {
         "term": "Transform",
@@ -99,11 +99,11 @@
   "test": {
     "title": "Bir iş akışını test edin",
     "steps": [
-      "Tasarımcıda <strong>Test çalıştırması</strong> seçeneğini seçin. Nessie iş akışını kaydeder, henüz kurulmadıysa kurar ve bir çalıştırma başlatır.",
+      "Tasarımcıda <strong>Test çalıştırması</strong>’nı seçin. Nessie iş akışını kaydeder, henüz yüklü değilse yükler ve az önce kaydettiğinizi çalıştırır.",
       "Tuvaldeki adımları izleyin. <strong>Son test çalıştırması</strong>nı, sonucu, hatayı ve çıktıyı görmek için bir adım seçin."
     ],
     "after": [
-      "Test çalıştırması gerçek bir çalıştırmadır. İletiler gönderilir, ajanlar çalışır ve kaydedilen değerler değişir. Bu önemliyse onu bir test kanalına yöneltin."
+      "Test çalıştırması gerçek bir çalıştırmadır. Mesajlar gönderilir, ajanlar çalışır ve kaydedilen değerler değişir. Bu önemliyse onu bir test kanalına yönlendirin. Test çalıştırması bir kurulumun neyi çalıştırdığını değiştirmez: tetikleyicileri ve <strong>Çalıştırmayı başlat</strong> kurulduğu sürümü korur."
     ]
   },
   "install": {

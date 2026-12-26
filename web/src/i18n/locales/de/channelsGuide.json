@@ -126,7 +126,7 @@
       "<strong>Webhooks.</strong> Lassen Sie ein anderes System in den Kanal schreiben. Siehe <webhooks>Kanal-Webhooks</webhooks>."
     ],
     "after": [
-      "Unter <strong>Archivieren oder löschen</strong> blendet <strong>Archiv</strong> den Kanal aus der Liste aus, und <strong>Wiederherstellen</strong> holt ihn zurück. Solange er archiviert ist, kann ein anderer Kanal den Namen übernehmen; dann lässt er sich unter diesem Namen nicht mehr wiederherstellen. <strong>Löschen</strong> entfernt den Kanal für alle darin und lässt sich nicht rückgängig machen."
+      "Unter <strong>Archivieren oder löschen</strong> blendet <strong>Archivieren</strong> den Kanal aus der Liste aus, und <strong>Wiederherstellen</strong> holt ihn zurück. Um einen archivierten Kanal zu finden, öffnen Sie <strong>Archivierte Kanäle</strong> am Ende des Menüs Kanäle, wählen den Kanal und öffnen seine Details. Während er archiviert ist, kann ein anderer Kanal den Namen übernehmen. Dann lässt er sich unter diesem Namen nicht wiederherstellen. <strong>Löschen</strong> entfernt den Kanal für alle darin und kann nicht rückgängig gemacht werden."
     ]
   },
   "announcements": {
@@ -140,7 +140,7 @@
       "Schreiben Sie die Ankündigung, setzen Sie das Häkchen bei <strong>Bestätigung erforderlich</strong> und senden Sie sie."
     ],
     "items": [
-      "<strong>Verbindliche Admin-Ankündigungen</strong> sendet für jeden Admin-Beitrag eine Benachrichtigung an jede aktive Person im Team des Kanals, außer Gäste. Stummschalten des Kanals schaltet sie nicht ab, und der Kanal muss öffentlich bleiben.",
+      "<strong>Verbindliche Admin-Ankündigungen</strong> sendet für jeden Beitrag eines Admins eine Benachrichtigung an jede aktive Person im Team des Kanals, außer an Gäste und den Verfasser. Stummschalten des Kanals schaltet das nicht ab, und der Kanal muss öffentlich bleiben.",
       "Leser drücken <strong>Bestätigen</strong>. Bei einer Ankündigung, die eine Bestätigung verlangt, sind Antworten ausgeschaltet.",
       "Der Verfasser und andere Ankündigungs-Admins drücken auf <strong>Bestätigungen anzeigen</strong>, um zu sehen, wer bestätigt hat, wer sie gesehen, aber nicht bestätigt hat, und wer sie noch nicht gesehen hat.",
       "Der Admin, der sie veröffentlicht hat, kann <strong>Nicht bestätigte erinnern</strong> drücken."

@@ -68,7 +68,7 @@
     ],
     "after": [
       "It-tqegħid jissejvja fuq tmiem kull iġbid jew bidla ta’ daqs: il-linja taħt it-titlu tgħid <strong>Qed jiġi ssejvjat…</strong>, imbagħad <strong>Issejvjat</strong>. <strong>Lest</strong> jħalli biss l-editjar, għalhekk m’hemm xejn x’tissejvja jew titwarrab. Jekk xi ħadd ieħor biddel id-dashboard waqt li inti kont qed tqegħdu, il-linja tgħid <strong>Ġie aġġornat minn xi ħadd ieħor ftit ilu</strong> u d-dashboard jerġa’ jitgħabba bil-bidla tiegħu.",
-      "Dashboard iżomm tqegħid separat għal skrins wiesgħa, medji u b’wisa’ ta’ telefon. Int tqegħed dak li qed tħares lejh.",
+      "Dashboard għandu tqassim separat għal skrins wiesgħa, medji u tal-wisa’ tat-telefon. Int tqassam dak li qed tara. <strong>Editja</strong> u t-tibdil tal-isem jingħataw lill-persuna li ħalqet id-dashboard, lil kull min ingħata aċċess ta’ editjar għaliha, u lis-sidien u l-amministraturi tal-organizzazzjoni. Kulħadd ieħor jaqrah biss.",
       "Dashboard miftuħ ħdejn konversazzjoni jitqiegħed bl-istess mod, b’<strong>Editja t-tqegħid</strong> u <strong>Lest</strong>.",
       "Tista’ tirranġa dashboard ukoll fl-apps tal-mowbajl u t-tablet: agħżel <strong>Editja</strong> fil-menu fuq fil-lemin, imbagħad iġbed widget mill-manku tiegħu jew uża l-għażliet taċ-ċaqliq u d-daqs fil-menu tiegħu. Il-mowbajl juri kolonna waħda, fejn tbiddel l-ordni u l-għoli tal-widgets; fuq skrin usa’ tista’ tbiddel ukoll il-wisa’ tagħhom u tqegħidhom ħdejn xulxin."
     ]
@@ -196,7 +196,7 @@
       "Ikteb l-isem il-ġdid u agħfas Enter. Escape iżomm l-isem il-qadim. Fl-apps tat-telefon u tat-tablet, agħżel <strong>Ibdel l-isem tad-dashboard</strong> fil-menu fuq il-lemin."
     ],
     "after": [
-      "Tibdil ta' isem huwa għall-persuna li ħolqot id-dashboard u għas-sidien u l-amministraturi tal-organizzazzjoni. Dashboards ta' proġett arkivjat ma jistgħux jiġu rinominati."
+      "It-tibdil tal-isem huwa għall-persuna li ħalqet id-dashboard, għal kull min ingħata aċċess ta’ editjar għaliha, u għas-sidien u l-amministraturi tal-organizzazzjoni. Id-dashboards ta’ proġett arkivjat ma jistgħux jinbidlu isimhom."
     ]
   }
 }

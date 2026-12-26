@@ -44,7 +44,7 @@
       "Válassza az <strong>Projekt megnyitása</strong> lehetőséget."
     ],
     "after": [
-      "A projekt létrehozása egyben elindítja az első átvizsgálást is. Ha az utolsó lépésnél az áll, hogy az átvizsgálást nem lehetett elindítani, nyissa meg a projektet, és válassza a <strong>Átvizsgálás indítása</strong> lehetőséget."
+      "A projekt létrehozása egyben elindítja az első átvizsgálást is. Ha az utolsó lépés azt írja, hogy az átvizsgálást nem sikerült elindítani, nyissa meg a projektet, és nyomja meg a nevezett gombot: <strong>Átvizsgálás indítása</strong> vagy <strong>Újra átnézés</strong>."
     ]
   },
   "review": {

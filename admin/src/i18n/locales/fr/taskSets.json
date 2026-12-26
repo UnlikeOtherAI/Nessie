@@ -128,7 +128,7 @@
     "agentsLoading": "Chargement des agents…",
     "receiverHelp": "Choisissez un agent pour continuer le travail après le traitement. Laissez vide pour enregistrer uniquement les résultats.",
     "receiverAgent": "Agent récepteur",
-    "receiverOnly": "Ce traitement par lots est terminé, donc seul son destinataire peut le modifier. Choisissez Réessayer la livraison après l’avoir modifié.",
+    "receiverOnly": "Ce traitement par lots est terminé, donc seul son destinataire peut être changé. Choisissez Réessayer la livraison après l’avoir changé.",
     "noReceiver": "Pas de récepteur",
     "conversationsError": "Les conversations n'ont pas pu être chargées.",
     "conversationsLoading": "Chargement des conversations…",

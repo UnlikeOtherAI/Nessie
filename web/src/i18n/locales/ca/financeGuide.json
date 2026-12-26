@@ -82,8 +82,8 @@
     ],
     "after": [
       "A la llista pots obrir <strong>Configuració de factures</strong>, obrir el calendari de compliment de l’empresa, triar <strong>Defineix com a predeterminada</strong> o <strong>Arxiva</strong>. No hi ha manera d’editar una empresa desada en aquesta pantalla. La primera empresa que afegeixes assumeix els registres guardats abans.",
-      "Cada negoci guarda els seus propis llibres. El negoci que triïs a la visió general és el que veus i canvies als comptes, transaccions, rebuts, proveïdors, extractes bancaris, informes i llibre major. Quan l'equip té més d'un negoci, aquestes pàgines el diuen a la part superior. L'elecció és només teva i no canvia res per a les altres persones.",
-      "El negoci predeterminat és el que veus fins que en triïs un altre. Les despeses del personal, la nòmina i els assentaments preparats per un agent sempre van als seus llibres."
+      "Cada negoci porta els seus propis llibres. El negoci que tries a la visió general és el de què veus i canvies els comptes, les transaccions, els rebuts, els proveïdors, els extractes bancaris, els informes, el registre major i la nòmina. Quan l’equip té més d’un negoci, aquestes pàgines n’indiquen el nom a dalt, i un enllaç a un registre, com un compte o una execució de nòmina, també n’indica el negoci, de manera que una còpia seva obre els mateixos llibres. L’elecció és només teva i no canvia res per a la resta de persones.",
+      "El negoci per defecte és el que veus fins que en tries un altre. Les despeses del personal, les entrades preparades per un agent i els fitxers que portes a la nòmina sempre van als seus llibres."
     ]
   },
   "phone": {
@@ -116,7 +116,7 @@
       },
       {
         "term": "Empresa predeterminada",
-        "meaning": "L’empresa el llibre de caixa de la qual veu l’equip."
+        "meaning": "El negoci que veus fins que en tries un altre."
       },
       {
         "term": "Conciliar",

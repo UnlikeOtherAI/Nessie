@@ -31,7 +31,7 @@
       "Wählen Sie <strong>Akzeptieren & fortfahren</strong>. Finanzen öffnet sich. Wenn Sie <strong>Ablehnen & verlassen</strong> wählen, kehren Sie zu Kanäle zurück."
     ],
     "after": [
-      "Die vier Erklärungen besagen, dass Nessie ein Software- und KI-Werkzeug ist und keine zugelassene Firma, kein Steuerberater, kein Wirtschaftsprüfer und keine Buchhaltungsfirma. Sie und Ihr Betrieb prüfen die Zahlen und sind für Meldung und Zahlung verantwortlich. KI, Berechnungen und Drittdaten können falsch sein, deshalb muss eine sachkundige Person sie prüfen. Außerdem akzeptieren Sie die Haftungsbeschränkung in Klausel 1.",
+      "Die vier Erklärungen besagen, dass Nessie ein Software- und KI-Werkzeug ist und keine zugelassene Firma, kein Steuerberater, kein Wirtschaftsprüfer und keine Buchhaltungsfirma. Sie und Ihr Unternehmen prüfen die Zahlen und sind für Meldung und Zahlung verantwortlich. KI, Berechnungen und Drittdaten können falsch sein, deshalb muss eine sachkundige Person sie prüfen. Außerdem akzeptieren Sie die Haftungsbeschränkung in Klausel 1.",
       "Maßgeblich sind die englische und die tschechische Fassung. Wird eine neue Fassung der Bedingungen veröffentlicht, werden Sie gebeten, sie erneut zu akzeptieren."
     ]
   },
@@ -71,19 +71,19 @@
   "entities": {
     "title": "Ihre Geschäftseinheiten einrichten",
     "text": [
-      "Eine Geschäftseinheit ist eine Firma, ein Einzelunternehmen, eine Personengesellschaft oder eine persönliche Buchführung. Legen Sie für jeden Betrieb, für den Ihr Team Datensätze führt, eine an."
+      "Eine Geschäftseinheit ist eine Firma, ein Einzelunternehmen, eine Personengesellschaft oder eine persönliche Buchführung. Legen Sie für jedes Unternehmen, für das Ihr Team Datensätze führt, eine an."
     ],
     "steps": [
       "Öffnen Sie <strong>Admin</strong> › <strong>Finanzeinstellungen</strong> › <strong>Geschäftseinheiten</strong>.",
       "Wählen Sie <strong>Geschäftseinheit hinzufügen</strong>. Das Formular öffnet sich.",
       "Geben Sie <strong>Name der Einheit</strong>, <strong>Land</strong> (ein EU-Land oder das Vereinigte Königreich), <strong>Rechtsart</strong> und <strong>Währung</strong> ein. Die Währung wird aus dem Land übernommen.",
-      "Fügen Sie die zutreffenden Registrierungs- und Steuerangaben hinzu. Setzen Sie einen Haken bei <strong>Als Standardeinheit festlegen</strong>, wenn dies der Hauptbetrieb ist.",
-      "Wählen Sie <strong>Einheit speichern</strong>. Der Betrieb erscheint in der Liste."
+      "Fügen Sie die zutreffenden Registrierungs- und Steuerangaben hinzu. Setzen Sie einen Haken bei <strong>Als Standardeinheit festlegen</strong>, wenn dies das Hauptunternehmen ist.",
+      "Wählen Sie <strong>Einheit speichern</strong>. Das Unternehmen erscheint in der Liste."
     ],
     "after": [
-      "In der Liste können Sie die <strong>Rechnungseinstellungen</strong> öffnen, den Compliance-Kalender des Betriebs öffnen oder <strong>Als Standard festlegen</strong> oder <strong>Archivieren</strong> wählen. Auf diesem Bildschirm lässt sich ein gespeicherter Betrieb nicht bearbeiten. Der erste Betrieb, den Sie anlegen, übernimmt die Datensätze, die davor geführt wurden.",
-      "Jeder Betrieb führt seine eigenen Bücher. Der Betrieb, den Sie in der Übersicht wählen, bestimmt, welche Konten, Buchungen, Belege, Lieferanten, Kontoauszüge, Berichte und welches Hauptbuch Sie sehen und ändern. Hat das Team mehr als einen Betrieb, nennen diese Seiten ihn oben. Die Auswahl gilt nur für Sie und ändert nichts für andere.",
-      "Der Standardbetrieb ist der, den Sie sehen, bis Sie einen anderen wählen. Mitarbeiterausgaben, Gehaltsabrechnungen und Buchungen, die ein Agent vorbereitet, gehen immer in dessen Bücher."
+      "In der Liste können Sie die <strong>Rechnungseinstellungen</strong> öffnen, den Compliance-Kalender des Unternehmens öffnen oder <strong>Als Standard festlegen</strong> oder <strong>Archivieren</strong> wählen. Auf diesem Bildschirm lässt sich ein gespeichertes Unternehmen nicht bearbeiten. Das erste Unternehmen, das Sie anlegen, übernimmt die Datensätze, die davor geführt wurden.",
+      "Jedes Unternehmen führt seine eigenen Bücher. Das Unternehmen, das Sie auf der Übersicht wählen, ist dasjenige, dessen Konten, Buchungen, Belege, Lieferanten, Kontoauszüge, Berichte, Hauptbuch und Lohnabrechnung Sie sehen und ändern. Wenn das Team mehr als ein Unternehmen hat, nennen diese Seiten es oben, und ein Link auf einen einzelnen Datensatz, etwa ein Konto oder einen Lohnlauf, nennt auch sein Unternehmen, damit eine Kopie desselben die gleichen Bücher öffnet. Die Wahl trifft nur Sie und ändert nichts für andere Personen.",
+      "Das Standardunternehmen ist dasjenige, das Sie sehen, bis Sie ein anderes wählen. Ausgaben von Mitarbeitenden, von einem Agenten vorbereitete Buchungen und Dateien, die Sie in die Lohnabrechnung einbringen, gehen immer in dessen Bücher."
     ]
   },
   "phone": {
@@ -94,7 +94,7 @@
     "items": [
       "Öffnen Sie <strong>Filter</strong> neben einem Listentitel, um die Ergebnisse zu suchen oder einzugrenzen. Die Zahl auf dem Symbol zeigt, wie viele Filter aktiv sind.",
       "Wenn Sie auf einem iPhone oder Android-Telefon einen Beleg hinzufügen, nutzt <strong>Beleg fotografieren</strong> die Kamera.",
-      "Ihre Betriebe finden Sie auf der Übersicht unter <strong>Geschäftseinheiten</strong>."
+      "Ihre Unternehmen finden Sie auf der Übersicht unter <strong>Geschäftseinheiten</strong>."
     ]
   },
   "assistant": {
@@ -112,11 +112,11 @@
       },
       {
         "term": "Geschäftseinheit",
-        "meaning": "Ein Betrieb, dessen Bücher Ihr Team führt."
+        "meaning": "Ein Unternehmen, dessen Bücher Ihr Team führt."
       },
       {
-        "term": "Standardbetrieb",
-        "meaning": "Der Betrieb, dessen Kassenbuch das Team sieht."
+        "term": "Standardunternehmen",
+        "meaning": "Das Unternehmen, das Sie sehen, bis Sie ein anderes wählen."
       },
       {
         "term": "Abgleichen",

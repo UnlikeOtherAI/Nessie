@@ -92,7 +92,7 @@
       "Wenn Nessie <strong>Computer verbunden</strong> meldet, wählen Sie <strong>Weiter</strong> und entscheiden Sie, wer ihn sonst nutzen kann."
     ],
     "after": [
-      "Ein Computer, der so verbunden ist, funktioniert nur, solange Nessie Desktop läuft. Wenn Sie die App wieder öffnen, verbindet sie sich von selbst neu, sofern Sie sie nicht angehalten hatten. Wenn der Computer weiterhin als offline angezeigt wird, ist Ihre Version vielleicht älter: Öffnen Sie den Computer unter <strong>Computer</strong>, wählen Sie <strong>Nessie Computer auf diesem Gerät starten oder stoppen</strong> und dann <strong>Computer starten</strong>.",
+      "Ein so verbundener Computer funktioniert nur, solange Nessie Desktop läuft. Nessie Desktop merkt sich einen Computer, den Sie verbinden oder starten, und verbindet ihn wieder, wenn Sie die App erneut öffnen, außer Sie hatten ihn gestoppt. Ältere Versionen haben das nicht gespeichert. Wenn Sie gerade aktualisiert haben und der Computer als offline angezeigt wird, starten Sie ihn einmal: Öffnen Sie den Computer unter <strong>Computer</strong>, wählen Sie <strong>Nessie Computer auf diesem Gerät starten oder stoppen</strong> und dann <strong>Computer starten</strong>.",
       "Für einen Computer, der dauerhaft verfügbar bleiben soll, oder um Programme und weitere Ordner freizugeben, installieren Sie stattdessen <setup>Nessie Computer</setup> und verbinden Sie diesen."
     ]
   },

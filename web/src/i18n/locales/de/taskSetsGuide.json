@@ -126,7 +126,7 @@
       "Schreiben Sie die <strong>Anleitung zum Empfänger</strong>. Wenn der Auftrag fertig ist, bekommt der Agent die Ergebnisse mit dieser Anleitung."
     ],
     "after": [
-      "Die Seite des Auftrags zeigt die Zustellung als <strong>Nicht gesendet</strong>, <strong>Ausstehend</strong>, <strong>Zugestellt</strong> oder <strong>Blockiert</strong>. Ist sie blockiert, prüfen Sie die Unterhaltung und wählen Sie <strong>Zustellung erneut versuchen</strong>. Die fertigen Punkte laufen nicht noch einmal. Dass ein Agent in einer Unterhaltung ist, erlaubt ihm allein nicht, Daten dort zu teilen, die andere nicht sehen dürfen."
+      "Die Auftragsseite zeigt die Zustellung als <strong>Nicht gesendet</strong>, <strong>Ausstehend</strong>, <strong>Zugestellt</strong> oder <strong>Blockiert</strong>. Ist sie blockiert, prüfen Sie die Unterhaltung und wählen <strong>Zustellung erneut versuchen</strong>. Ist der Empfänger nicht mehr da, öffnen Sie am Auftrag <strong>Empfänger ändern</strong>, wählen einen anderen und dann <strong>Zustellung erneut versuchen</strong>. Abgeschlossene Positionen laufen nicht noch einmal. Dass jemand in einer Unterhaltung ist, erlaubt einem Agenten allein nicht, dort Daten zu teilen, die die anderen nicht sehen dürfen."
     ]
   },
   "run": {
@@ -134,7 +134,7 @@
     "steps": [
       "Wählen Sie <strong>Beginnen Sie mit der Verarbeitung</strong>. Zuerst wird eine Datei importiert, danach laufen die Artikel nacheinander.",
       "Verfolgen Sie die Anzahl der abgeschlossenen Artikel. <strong>Aktuelles Element öffnen</strong> zeigt den gerade laufenden Artikel, und <strong>Aktualisieren</strong> liest den neuesten Stand.",
-      "Um eine Weile anzuhalten, wählen Sie <strong>Stapelauftrag pausieren</strong>. Der laufende Punkt stoppt, danach wartet der Auftrag. <strong>Stapelauftrag fortsetzen</strong> läuft weiter und behält die fertigen Ergebnisse.",
+      "Um eine Weile anzuhalten, wählen Sie <strong>Stapelauftrag pausieren</strong>. Die aktuelle Position stoppt, dann wartet der Auftrag. Sobald er angehalten hat, macht <strong>Stapelauftrag fortsetzen</strong> weiter und behält die fertigen Ergebnisse.",
       "Um endgültig anzuhalten, wählen Sie <strong>Stapelauftrag abbrechen</strong>. Ein abgebrochener Auftrag kann nicht fortgesetzt werden."
     ],
     "after": [
@@ -196,7 +196,7 @@
       },
       {
         "term": "Der Empfänger war nicht erreichbar",
-        "meaning": "Die Ergebnisse sind gespeichert. Prüfen Sie das Gespräch des Agenten und seine Berechtigung, sie zu lesen, und versuchen Sie dann die Zustellung erneut."
+        "meaning": "Die Ergebnisse sind gespeichert. Prüfen Sie die Unterhaltung des Agenten und seine Berechtigung, sie zu lesen, oder wählen mit <strong>Empfänger ändern</strong> einen anderen Empfänger und versuchen die Zustellung erneut."
       },
       {
         "term": "Ihr Zugriff muss neu autorisiert werden",

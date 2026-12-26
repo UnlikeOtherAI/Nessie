@@ -68,12 +68,12 @@
     "items": [
       "Laiško siuntimas visada laukia jūsų. Jokia nuostata to neišjungia.",
       "Dokumento kūrimas, teksto įrašymas į jį, eilučių pridėjimas ir langelių pakeitimas kiekvienas laukia jūsų. Kortelėje rodomas tikslus tekstas arba langeliai, o patvirtinus įrašoma būtent tai.",
-      "Kalendoriaus įvykio su svečiais kūrimas, įvykio svečių sąrašo keitimas ir įvykio atšaukimas laukia jūsų.",
-      "Įvykis be svečių, įvykio pakeitimas, kuris nepaliečia svečių sąrašo, ir jūsų atsakymas į kvietimą nelaukia. Google vis tiek gali pranešti svečiams apie pakeitimą.",
+      "Kalendoriaus įvykio su svečiais kūrimas, svečių pridėjimas prie įvykio, įvykio su svečiais keitimas ir įvykio atšaukimas laukia jūsų patvirtinimo.",
+      "Įvykio be svečių kūrimas, įvykio be svečių keitimas nepridedant svečių ir atsakymas į kvietimą nelaukia. Organizatorius gauna jūsų atsakymą.",
       "El. laiškų juodraščių rašymas ir tvarkymas, Meet nuorodos kūrimas ir failo išsaugojimas Nessie nelaukia."
     ],
     "after": [
-      "Kad agentas tvarkytų kalendoriaus pakeitimus už jus be klausimo, atidarykite savo paskyrą ir naudokite <strong>Kalendoriaus pagalba</strong> → <strong>Leiskite agentui tvarkyti kalendoriaus veiksmus…</strong>. Pasirinkite <strong>Veikti, kai paprašau, be patvirtinimo</strong> arba <strong>Spręsti pagal mano parašytą pastabą</strong> ir aprašykite, ką jis gali spręsti. Tai taikoma jūsų pateiktoms užklausoms, niekada tvarkaraščiams ar automatizavimui ir niekada el. laiškų siuntimui."
+      "Jei norite, kad agentas be klausimo keistų jūsų kalendorių, atidarykite savo paskyrą ir naudokite <strong>Kalendoriaus pagalba</strong> → <strong>Leisti agentui tvarkyti kalendoriaus veiksmus…</strong>. Pasirinkite <strong>Veikti, kai prašau, be patvirtinimo</strong> arba <strong>Spręsti pagal mano parašytą pastabą</strong> ir aprašykite, ką jis gali nuspręsti. Jūsų pastaba tikrinama pagal tai, ko prašoma, todėl atšaukimas ir bet koks įvykio su svečiais pakeitimas vis tiek laukia jūsų. Tai taikoma tik jūsų pateiktiems prašymams, niekada tvarkaraščiams ar automatizacijoms, ir niekada laiškų siuntimui."
     ]
   },
   "words": {

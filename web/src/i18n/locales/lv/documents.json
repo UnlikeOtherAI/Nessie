@@ -53,7 +53,7 @@
         "<strong>Diskā</strong> parādās, kad vienums aizņem vairāk vietas nekā tā izmērs, piemēram, tāpēc, ka tiek glabātas iepriekšējās versijas.",
         "<strong>Kopīgošana</strong> vienkāršos vārdos saka, kas to var redzēt.",
         "<strong>Search</strong> saka <strong>Meklējams</strong>, <strong>Indeksē…</strong> vai <strong>Sagatavo meklēšanu…</strong>. Mapei tiek saskaitīts, kas ir meklējams, kas vēl tiek indeksēts un kas nav indeksēts.",
-        "<strong>Indeksēšana neizdevās</strong> nozīmē, ka Nessie to nevarēja nolasīt. Nospiediet <strong>Retry</strong> vai izvēlieties <strong>Indeksēt vēlreiz</strong> vienuma izvēlnē, ja varat to rediģēt.",
+        "<strong>Indeksēšana neizdevās</strong> nozīmē, ka Nessie to nevarēja nolasīt. Ja varat to rediģēt, šeit nospiediet <strong>Mēģināt vēlreiz</strong> vai izvēlieties <strong>Indeksēt vēlreiz</strong> no tā izvēlnes.",
         "<strong>Nav indeksēts</strong> dod iemeslu: dokuments vēl ir melnraksts, fails ir tāda veida, ko nevar meklēt, tas ir lielāks par 128 MiB, tajā nav atrasts teksts vai izklājlapai vēl nav saglabātas versijas."
       ]
     },
@@ -413,7 +413,7 @@
         "Enter atver vienumu. Right atver mapi, bet Left atgriež atpakaļ.",
         "Ierakstiet nosaukuma sākumu, lai uz to pārietu.",
         "F2 pārdēvē, Delete dzēš pēc jautājuma, bet Escape noņem atlasi.",
-        "Ctrl+A atlasa visu, Ctrl+I atver <strong>Get Info</strong>, un Ctrl+Shift+N izveido jaunu mapi. Pārlūkprogramma var paturēt Ctrl+Shift+N sev.",
+        "Ctrl+A atlasa visu, un Ctrl+I atver <strong>Get Info</strong>. Shift+N izveido jaunu mapi.",
         "Shift+F10 vai taustiņš Menu atver vienuma izvēlni."
       ]
     },

@@ -83,7 +83,7 @@
       "<strong>Ayarlar:</strong> ad, görev, talimatlar, kişilik, model düzeyi ve düşünme, çaba, çalışma bağlamı, bir görüşmede konuştuğu ses, kontrol listeleri ve her çalıştırma için varsayılan kredi hedefi (öneridir, işi asla durdurmaz).",
       "<strong>AGENTS.md ve personality.md:</strong> uygulama bu dosyaları belge araçlarıyla okur ve kaydeder. Adlarını korurlar ve yalnızca ajanı düzenleyebilen biri kaydedebilir.",
       "<strong>Beceriler, alt ajanlar, anılar, ekip odaları ve tetikleyiciler:</strong> hangi becerileri kullandığı, işi kime devrettiği, anı tutup tutmadığı, hangi ekip odalarında bulunduğu ve neyin onu uyandırdığı.",
-      "<strong>Araçlar, bulut tarayıcı ve bilgisayarlar:</strong> ajanın neleri kullanabileceği (<strong>Access</strong> bölümünde gösterildiği gibi) ve hangi bilgisayarlarda çalışabileceği."
+      "<strong>Araçlar, bulut tarayıcı ve bilgisayarlar:</strong> ajanın neleri kullanabileceği, ajan sayfasında <strong>Gelişmiş → Erişim</strong> altında görünen şekilde, ve hangi bilgisayarlarda çalışabileceği."
     ],
     "after": [
       "Her değişiklik, ajanın sayfasındakiyle aynı yetkiyi gerektirir. Korumalı araçlar, bulut tarayıcı, ekip odaları ve kontrol listeleri anahtarı bir kuruluş sahibi veya yönetici gerektirir. Bir ajanın bilgisayar kullanmasına izin vermek, o bilgisayarı yöneten birini gerektirir.",

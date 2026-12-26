@@ -44,7 +44,7 @@
       "Wybierz <strong>Otwórz projekt</strong>."
     ],
     "after": [
-      "Utworzenie projektu uruchamia też jego pierwszy przegląd. Jeśli w ostatnim kroku pojawi się informacja, że przeglądu nie udało się uruchomić, otwórz projekt i wybierz <strong>Uruchom przegląd</strong>."
+      "Utworzenie projektu uruchamia też jego pierwszy przegląd. Jeśli ostatni krok mówi, że przeglądu nie udało się uruchomić, otwórz projekt i wybierz przycisk, który wskazuje: <strong>Uruchom przegląd</strong> albo <strong>Przejrzyj ponownie</strong>."
     ]
   },
   "review": {

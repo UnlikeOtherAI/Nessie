@@ -2,31 +2,31 @@
   "purpose": {
     "title": "Wozu Compliance und Register dienen",
     "text": [
-      "<strong>Compliance & Register</strong> führt die Abgabefristen Ihrer Betriebe in einer Liste, erinnert das Team, bevor sie fällig werden, und erfasst Änderungen in amtlichen Unternehmensregistern. Es erstellt oder sendet keine Meldung."
+      "<strong>Compliance & Register</strong> führt die Abgabefristen Ihrer Unternehmen in einer Liste, erinnert das Team, bevor sie fällig werden, und erfasst Änderungen in amtlichen Unternehmensregistern. Es erstellt oder sendet keine Meldung."
     ]
   },
   "where": {
     "title": "So finden Sie ihn",
     "items": [
       "Wählen Sie in <strong>Finanzen</strong> im Finanzmenü <strong>Compliance & Register</strong>.",
-      "Aus der Liste der Betriebe unter <strong>Finanzeinstellungen</strong> › <strong>Geschäftseinheiten</strong> und aus der Betriebsauswahl auf der Finanzübersicht können Sie die Seite für einen Betrieb öffnen."
+      "Aus der Liste der Unternehmen unter <strong>Finanzeinstellungen</strong> › <strong>Geschäftseinheiten</strong> und aus der Unternehmensauswahl auf der Finanzübersicht können Sie die Seite für ein Unternehmen öffnen."
     ]
   },
   "before": {
     "title": "Bevor Sie beginnen",
     "text": [
-      "Legen Sie zuerst Ihre Betriebe an, mit Land, Registernummer und Umsatzsteuer-Registrierung: siehe <finance>Finanzen: Erste Schritte</finance>. Jede Person mit Zugriff auf das Kassenbuch kann diese Seite lesen. Zum Anlegen, Erzeugen oder Ändern von etwas brauchen Sie die Rolle <strong>Buchhaltung</strong> oder eine gleichwertige Berechtigung."
+      "Legen Sie zuerst Ihre Unternehmen an, mit Land, Registernummer und Umsatzsteuer-Registrierung: siehe <finance>Finanzen: Erste Schritte</finance>. Jede Person mit Zugriff auf das Kassenbuch kann diese Seite lesen. Zum Anlegen, Erzeugen oder Ändern von etwas brauchen Sie die Rolle <strong>Buchhaltung</strong> oder eine gleichwertige Berechtigung."
     ]
   },
   "deadlines": {
-    "title": "Die Fristen eines Betriebs erzeugen",
+    "title": "Die Fristen eines Unternehmens erzeugen",
     "steps": [
-      "Wählen Sie auf dem Tab <strong>Fristen</strong> unter <strong>Nach Einheit filtern</strong> einen Betrieb.",
+      "Wählen Sie auf dem Tab <strong>Fristen</strong> unter <strong>Nach Einheit filtern</strong> ein Unternehmen.",
       "Wählen Sie das <strong>Steuerjahr</strong> (2025, 2026 oder 2027).",
       "Wählen Sie <strong>Kalender 2026 erzeugen</strong>, mit Ihrem Jahr anstelle von 2026."
     ],
     "after": [
-      "Nessie legt die Fristen aus Land, Art, Umsatzsteuer-Registrierung und Geschäftsjahr des Betriebs an und beginnt, das wichtigste nationale Register zu beobachten. Prüfen Sie die Daten mit Ihrem Steuerberater: Sie stammen aus Nessies Regelliste, und Ihr eigener Fall kann abweichen, etwa mit einer Fristverlängerung.",
+      "Nessie legt die Fristen aus Land, Art, Umsatzsteuer-Registrierung und Geschäftsjahr des Unternehmens an und beginnt, das wichtigste nationale Register zu beobachten. Prüfen Sie die Daten mit Ihrem Steuerberater: Sie stammen aus Nessies Regelliste, und Ihr eigener Fall kann abweichen, etwa mit einer Fristverlängerung.",
       "Wenn Sie dasselbe Jahr erneut erzeugen, bleiben die von Ihnen angepassten Daten erhalten."
     ]
   },
@@ -52,7 +52,7 @@
   "reminders": {
     "title": "Erinnerungen",
     "text": [
-      "An den Erinnerungstagen sendet Nessie eine Meldung an die Teammitglieder, die Finanzen nutzen können. Wählen Sie die Meldung, um die Fristen dieses Betriebs zu öffnen."
+      "An den Erinnerungstagen sendet Nessie eine Meldung an die Teammitglieder, die Finanzen nutzen können. Wählen Sie die Meldung, um die Fristen dieses Unternehmens zu öffnen."
     ]
   },
   "registers": {
@@ -63,14 +63,14 @@
       "Wählen Sie einen <strong>Überwachungsmodus</strong> und dann <strong>Überwachung speichern</strong>."
     ],
     "after": [
-      "Nessie kann das tschechische Register ARES, UK Companies House, das französische Annuaire des Entreprises und das finnische PRH selbst prüfen (<strong>Auto-API</strong>), etwa alle sechs Stunden; <strong>Jetzt prüfen</strong> prüft sofort. Für andere Länder öffnen Sie das <strong>Portal öffnen</strong>, suchen den Betrieb und wählen <strong>Registerprüfung erfassen</strong>, um den amtlichen Namen, den Status, den Umsatzsteuerstatus und die nächsten Fälligkeiten einzutragen. Schlägt eine automatische Prüfung fehl, erfassen Sie sie auf dieselbe Weise von Hand."
+      "Nessie kann das tschechische Register ARES, UK Companies House, das französische Annuaire des Entreprises und das finnische PRH selbst prüfen (<strong>Auto-API</strong>), etwa alle sechs Stunden; <strong>Jetzt prüfen</strong> prüft sofort. Für andere Länder öffnen Sie das <strong>Portal öffnen</strong>, suchen das Unternehmen und wählen <strong>Registerprüfung erfassen</strong>, um den amtlichen Namen, den Status, den Umsatzsteuerstatus und die nächsten Fälligkeiten einzutragen. Schlägt eine automatische Prüfung fehl, erfassen Sie sie auf dieselbe Weise von Hand."
     ]
   },
   "changes": {
     "title": "Änderungen im Register prüfen",
     "text": [
-      "Weicht eine Prüfung von der vorherigen ab, erscheint sie unter <strong>Letzte Registeränderungen</strong> mit der Markierung <strong>Prüfung nötig</strong>, mit den alten und neuen Werten. Die erste Prüfung eines Betriebs listet jeden gefundenen Wert auf.",
-      "Nessie übernimmt die Änderung sofort: Es aktualisiert den amtlichen Namen des Betriebs, die Umsatzsteuerangaben sowie die Fälligkeiten für Jahresabschluss und Bestätigungserklärung. <strong>Bestätigen</strong> hält nur fest, dass Sie es gesehen haben. Prüfen Sie deshalb den Betrieb und seine Fristen und korrigieren Sie alles, was falsch ist."
+      "Weicht eine Prüfung von der vorherigen ab, erscheint sie unter <strong>Letzte Registeränderungen</strong> mit der Markierung <strong>Prüfung nötig</strong>, mit den alten und neuen Werten. Die erste Prüfung eines Unternehmens listet jeden gefundenen Wert auf.",
+      "Nessie übernimmt die Änderung sofort: Es aktualisiert den amtlichen Namen des Unternehmens, die Umsatzsteuerangaben sowie die Fälligkeiten für Jahresabschluss und Bestätigungserklärung. <strong>Bestätigen</strong> hält nur fest, dass Sie es gesehen haben. Prüfen Sie deshalb das Unternehmen und seine Fristen und korrigieren Sie alles, was falsch ist."
     ]
   },
   "catalogue": {
@@ -112,7 +112,7 @@
   "good": {
     "title": "Gut zu wissen",
     "items": [
-      "Fristen und Register gehören zum ausgewählten Team und jeweils zu einem Betrieb.",
+      "Fristen und Register gehören zum ausgewählten Team und jeweils zu einem Unternehmen.",
       "Nessie reicht keine Meldungen ein, und eine Erinnerung garantiert nicht, dass die Liste der Fristen vollständig ist."
     ]
   }

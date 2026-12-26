@@ -151,8 +151,8 @@
   "verify": {
     "title": "Denetim günlüğünü kontrol edin ve dışa aktarın",
     "steps": [
-      "<strong>Bütünlüğü doğrula</strong> düğmesine basın. Kuruluşun her kaydını bir öncekiyle karşılaştırır.",
-      "Sonucu okuyun. Tüm kayıtların doğrulandığını, doğrulamadan önceki kaç eski kaydın kontrol edilemediğini veya izin yolunun nerede uyuşmadığını gösterir. Görmek için <strong>Bu kaydı aç</strong> düğmesine basın.",
+      "<strong>Bütünlüğü doğrula</strong> düğmesine basın. Kuruluştaki tüm ekiplerin kayıtları tek bir zincirde bağlıdır; bu yüzden kontrol her kaydı kendinden önceki kayıtla karşılaştırır. Sonuçtaki sayılar yalnızca seçili ekibin günlüğüne aittir.",
+      "Sonucu okuyun. Tüm kayıtların doğrulandığını, doğrulamadan önce oluşturulmuş ve kontrol edilemeyen kaç eski kayıt olduğunu ya da izlerin nerede uyuşmadığını gösterir. Görmek için <strong>Bu kaydı aç</strong>’a basın. Başka bir ekibin kaydındaki uyuşmazlık, o kaydın adı belirtilmeden bildirilir.",
       "Bir kopya almak için filtrelerinizi ayarlayın ve <strong>Dışa aktar</strong> düğmesine basın. Eşleşen her kaydın CSV dosyasını alırsınız; hiçbir filtre ayarlanmadıysa hepsini."
     ],
     "after": [

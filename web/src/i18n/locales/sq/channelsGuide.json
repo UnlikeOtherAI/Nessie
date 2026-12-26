@@ -126,7 +126,7 @@
       "<strong>Webhook-et.</strong> Lejo një sistem tjetër të postojë në kanal. Shih <webhooks>webhook-et e kanalit</webhooks>."
     ],
     "after": [
-      "Te <strong>Arkivo ose fshi</strong>, <strong>Arkivo</strong> e fsheh kanalin nga lista, dhe <strong>Hiqe nga arkivi</strong> e kthen. Një kanal tjetër mund ta marrë emrin ndërsa është në arkiv, dhe atëherë nuk mund të rikthehet me atë emër. <strong>Fshi</strong> e heq kanalin për të gjithë anëtarët e tij, dhe kjo nuk mund të zhbëhet."
+      "Te <strong>Arkivo ose fshi</strong>, <strong>Arkivo</strong> e fsheh kanalin nga lista dhe <strong>Hiqe nga arkivi</strong> e kthen. Për të gjetur një kanal të arkivuar, hapni <strong>Kanalet e arkivuara</strong> në fund të menysë së Kanaleve, zgjidhni kanalin dhe hapni detajet e tij. Një kanal tjetër mund ta marrë emrin ndërsa ky është i arkivuar, dhe atëherë nuk mund të rikthehet me atë emër. <strong>Fshi</strong> e largon kanalin për të gjithë anëtarët e tij dhe nuk mund të zhbëhet."
     ]
   },
   "announcements": {
@@ -140,7 +140,7 @@
       "Shkruaj njoftimin, shëno <strong>Kërkon konfirmim</strong> dhe dërgoje."
     ],
     "items": [
-      "<strong>Njoftimet e detyrueshme të administratorit</strong> dërgon një alarm për çdo postim të administratorit te çdo person aktiv i ekipit të kanalit, përveç mysafirëve. Heshtja e kanalit nuk i fik ato, dhe kanali duhet të mbetet publik.",
+      "<strong>Njoftimet e detyrueshme të administratorit</strong> dërgon një njoftim për çdo postim të administratorit te çdo person aktiv në ekipin e kanalit, përveç mysafirëve dhe autorit. Heshtja e kanalit nuk i fik këto, dhe kanali duhet të mbetet publik.",
       "Lexuesit shtypin <strong>Konfirmo leximin</strong>. Përgjigjet janë të fikura te një njoftim që kërkon konfirmim.",
       "Autori dhe administratorët e tjerë të njoftimeve shtypin <strong>Shiko konfirmimet</strong> për të parë kush e ka konfirmuar, kush e ka parë pa e konfirmuar dhe kush nuk e ka parë.",
       "Administratori që e ka postuar mund të shtypë <strong>Kujto të pakonfirmuarit</strong>."

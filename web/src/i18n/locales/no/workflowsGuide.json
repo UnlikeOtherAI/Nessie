@@ -65,7 +65,7 @@
       },
       {
         "term": "Message Send",
-        "meaning": "Sender en fast melding uten å kjøre en agent. Velg <strong>Kanal</strong> og skriv <strong>Melding</strong>. En kjøring du starter, sendes som deg, så du må være medlem av den kanalen."
+        "meaning": "Sender en fast melding uten å kjøre en agent. Velg <strong>Kanal</strong> og skriv <strong>Melding</strong>. En kjøring du starter, sender som deg, så listen viser bare kanalene du kan sende i: de du er med i og som ikke er begrenset til administratorer."
       },
       {
         "term": "Transform",
@@ -99,11 +99,11 @@
   "test": {
     "title": "Test en arbeidsflyt",
     "steps": [
-      "I designeren velger du <strong>Testkjøring</strong>. Nessie lagrer arbeidsflyten, installerer den hvis den ikke er installert ennå, og starter en kjøring.",
+      "I designeren velger du <strong>Testkjøring</strong>. Nessie lagrer arbeidsflyten, installerer den hvis den ikke er installert ennå, og kjører det du nettopp lagret.",
       "Følg stegene på lerretet. Velg et steg for å se <strong>Siste testkjøring</strong>, med resultatet, feilen og utdataen."
     ],
     "after": [
-      "En testkjøring er en ekte kjøring. Meldinger sendes, agenter arbeider og lagrede verdier endres. Pek den mot en testkanal hvis det betyr noe."
+      "En testkjøring er en ekte kjøring. Meldinger sendes, agenter arbeider og lagrede verdier endres. Velg en testkanal hvis det betyr noe. En testkjøring endrer ikke det en installasjon kjører: utløserne og <strong>Start kjøring</strong> beholder versjonen den ble installert med."
     ]
   },
   "install": {

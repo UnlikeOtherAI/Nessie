@@ -126,7 +126,7 @@
       "<strong>Webhookok.</strong> Más rendszerek üzenetet küldhetnek a csatornába. Lásd: <webhooks>csatorna-webhookok</webhooks>."
     ],
     "after": [
-      "Az <strong>Archiválás vagy törlés</strong> alatt az <strong>Archiválás</strong> elrejti a csatornát a listából, az <strong>Archiválás visszavonása</strong> pedig visszahozza. Archiválás közben egy másik csatorna átveheti a nevet, és akkor azon a néven nem lehet visszaállítani. A <strong>Törlés</strong> eltávolítja a csatornát mindenki számára, és ezt nem lehet visszavonni."
+      "Az <strong>Archiválás vagy törlés</strong> alatt az <strong>Archiválás</strong> elrejti a csatornát a listából, az <strong>Archiválás visszavonása</strong> pedig visszahozza. Egy archivált csatornát a Csatornák menü végén lévő <strong>Archivált csatornák</strong> alatt talál meg: válassza ki a csatornát, és nyissa meg a részleteit. Amíg archivált, másik csatorna átveheti a nevet, és ilyenkor a csatornát nem lehet ugyanezen a néven visszaállítani. A <strong>Törlés</strong> mindenki számára eltávolítja a csatornát, és nem vonható vissza."
     ]
   },
   "announcements": {
@@ -140,7 +140,7 @@
       "Írja meg a közleményt, jelölje be a <strong>Megerősítés szükséges</strong> jelölőnégyzetet, és küldje el."
     ],
     "items": [
-      "<strong>Kötelező adminisztrátori közlemények</strong>: minden adminisztrátori bejegyzésről értesítés megy a csatorna csapatának minden aktív tagjának, a vendégek kivételével. A csatorna némítása nem kapcsolja ki ezeket, és a csatornának nyilvánosnak kell maradnia.",
+      "A <strong>Kötelező adminisztrátori közlemények</strong> minden adminisztrátori bejegyzésről értesítést küld a csatorna csapatának minden aktív tagjának, a vendégek és a szerző kivételével. A csatorna némítása nem kapcsolja ki ezeket, és a csatornának nyilvánosnak kell maradnia.",
       "Az olvasók megnyomják a <strong>Nyugtázás</strong> gombot. Megerősítést kérő közleményen a válaszadás ki van kapcsolva.",
       "A közlemény szerzője és a többi közleményadminisztrátor a <strong>Megerősítések megtekintése</strong> gombbal láthatja, ki nyugtázta, ki látta, de nem erősítette meg, és ki nem látta.",
       "A közzétevő adminisztrátor megnyomhatja a <strong>Emlékeztetés a meg nem erősítőknek</strong> gombot."

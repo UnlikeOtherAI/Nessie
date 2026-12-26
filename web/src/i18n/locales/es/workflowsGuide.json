@@ -65,7 +65,7 @@
       },
       {
         "term": "Enviar mensaje",
-        "meaning": "Publica un mensaje fijo sin ejecutar un agente. Elige el <strong>Canal</strong> y escribe el <strong>Mensaje</strong>. Una ejecución que inicias publica como tú, así que debes ser miembro de ese canal."
+        "meaning": "Publica un mensaje fijo sin ejecutar un agente. Elige el <strong>Canal</strong> y escribe el <strong>Mensaje</strong>. Una ejecución que inicias publica como tú, así que la lista muestra solo los canales donde puedes publicar: los que te has unido y que no están limitados a administradores."
       },
       {
         "term": "Transformar",
@@ -99,11 +99,11 @@
   "test": {
     "title": "Prueba un flujo de trabajo",
     "steps": [
-      "En el diseñador, elige <strong>Prueba</strong>. Nessie guarda el flujo de trabajo, lo instala si aún no está instalado y empieza una ejecución.",
+      "En el diseñador, elige <strong>Prueba</strong>. Nessie guarda el flujo de trabajo, lo instala si aún no está instalado y ejecuta lo que acabas de guardar.",
       "Sigue los pasos en el lienzo. Selecciona un paso para ver su <strong>Última ejecución de prueba</strong>, con el resultado, el error y la salida."
     ],
     "after": [
-      "Una prueba es una ejecución real. Se envían mensajes, los agentes trabajan y los valores guardados cambian. Dirígela a un canal de prueba si eso importa."
+      "Una prueba es una ejecución real. Se envían mensajes, los agentes trabajan y los valores guardados cambian. Usa un canal de pruebas si eso importa. Una prueba no cambia lo que ejecuta una instalación: sus disparadores y <strong>Iniciar ejecución</strong> mantienen la versión con la que se instaló."
     ]
   },
   "install": {

@@ -44,7 +44,7 @@
       "Välj <strong>Öppna projektet</strong>."
     ],
     "after": [
-      "När projektet skapas startar också dess första granskning. Om sista steget säger att granskningen inte kunde starta öppnar du projektet och väljer <strong>Starta en granskning</strong>."
+      "När du skapar projektet startas också dess första granskning. Om sista steget säger att granskningen inte kunde startas öppnar du projektet och väljer knappen det anger: <strong>Starta en granskning</strong> eller <strong>Granska igen</strong>."
     ]
   },
   "review": {

@@ -68,12 +68,12 @@
     "items": [
       "E-pasta sūtīšana vienmēr gaida jūsu. Neviens iestatījums to neizslēdz.",
       "Dokumenta izveidošana, teksta pievienošana tam, rindu pievienošana un šūnu aizstāšana katra gaida jūsu. Kartītē redzams precīzais teksts vai šūnas, un apstiprinot tiek ierakstīts tieši tas.",
-      "Kalendāra notikuma veidošana ar viesiem, notikuma viesu saraksta mainīšana un notikuma atcelšana gaida jūsu.",
-      "Notikums bez viesiem, izmaiņa notikumā, kas neskar viesu sarakstu, un jūsu atbilde uz uzaicinājumu negaida. Google tomēr var paziņot viesiem par izmaiņu.",
+      "Kalendāra notikuma izveide ar viesiem, viesu pievienošana notikumam, notikuma mainīšana, kuram ir viesi, un notikuma atcelšana gaida jūsu apstiprinājumu.",
+      "Notikuma izveide bez viesiem, notikuma mainīšana, kuram nav viesu, bez viesu pievienošanas, un atbildes uz uzaicinājumu negaida. Organizators tiek informēts par jūsu atbildi.",
       "E-pasta melnrakstu sagatavošana un kārtošana, Meet saites izveidošana un faila saglabāšana Nessie negaida."
     ],
     "after": [
-      "Lai aģents jūsu vietā veiktu kalendāra izmaiņas bez jautāšanas, atveriet savu kontu un izmantojiet <strong>Kalendāra palīdzība</strong> → <strong>Ļaut aģentam apstrādāt kalendāra darbības…</strong>. Izvēlieties <strong>Darboties, kad es lūdzu, bez apstiprinājuma</strong> vai <strong>Lemt manā rakstītajā piezīmē</strong> un aprakstiet, ko tas drīkst izlemt. Tas attiecas uz jūsu pieprasījumiem, nekad uz grafikiem vai automatizācijām un nekad uz e-pasta sūtīšanu."
+      "Lai aģents jūsu vietā veiktu kalendāra izmaiņas bez jautāšanas, atveriet savu kontu un izmantojiet <strong>Kalendāra palīdzība</strong> → <strong>Ļaut aģentam apstrādāt kalendāra darbības…</strong>. Izvēlieties <strong>Darīt, kad lūdzu, bez apstiprināšanas</strong> vai <strong>Lemt rakstītas piezīmes ietvaros</strong> un aprakstiet, ko tas drīkst izlemt. Jūsu piezīme tiek salīdzināta ar to, ko pieprasījums saka, tāpēc atcelšana un jebkura izmaiņa notikumā, kuram jau ir viesi, joprojām gaida jūsu apstiprinājumu. Tas attiecas tikai uz pieprasījumiem, ko izdarāt jūs, nekad uz grafikiem vai automatizācijām, un nekad uz e-pasta sūtīšanu."
     ]
   },
   "words": {

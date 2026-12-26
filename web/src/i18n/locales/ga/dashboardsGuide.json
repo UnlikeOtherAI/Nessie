@@ -68,7 +68,7 @@
     ],
     "after": [
       "Sábháiltear an eagrú ag deireadh gach tarraingthe nó athmhéide: deir an líne faoin teideal <strong>Ag sábháil…</strong>, agus ansin <strong>Sábháilte</strong>. Ní fhágann <strong>Déanta</strong> ach an eagarthóireacht, mar sin níl aon rud le sábháil nó le cur ar ceal. Mura bhfuil athrú ar an dashboard ag duine eile agus tú ag eagrú, deir an líne <strong>Nuashonraithe ag duine eile díreach anois</strong> agus athlódálann an dashboard lena athrú.",
-      "Coinníonn dashboard eagrú ar leith do scáileáin leathana, mheánmhéide agus ghuthán. Eagraíonn tú an ceann a bhfuil tú ag féachaint air.",
+      "Coinníonn deais socrú ar leith do scáileáin leathana, mheánmhéide agus fóin. Socraíonn tú an ceann a fheiceann tú. Tairgtear <strong>Cuir in eagar</strong> agus athainmniú do dhuine a chruthaigh an deais, do dhuine a bhfuil rochtain eagarthóireachta tugtha dó, agus d’úinéirí agus riarthóirí na heagraíochta. Léann gach duine eile é.",
       "Eagraítear dashboard a osclaítear in aice le comhrá ar an mbealach céanna, le <strong>Cuir an leagan amach in eagar</strong> agus <strong>Déanta</strong>.",
       "Is féidir deais a leagan amach sna haipeanna fóin agus táibléid freisin: roghnaigh <strong>Cuir in eagar</strong> sa roghchlár ar barr ar dheis, ansin tarraing giuirléid lena hanla nó úsáid na roghanna bogtha agus méide ina roghchlár. Taispeánann an fón colún amháin, ina n-athraíonn tú ord agus airde na ngiuirléidí; ar scáileán níos leithne is féidir a leithead a athrú freisin agus iad a chur taobh le taobh."
     ]
@@ -196,7 +196,7 @@
       "Clóscríobh an t-ainm nua agus brúigh Enter. Coinníonn Escape an sean-ainm. In aipeanna guthán agus táibléid, roghnaigh <strong>Athainmnigh dashboard</strong> sa roghchlár ag barr na láimhe deise."
     ],
     "after": [
-      "Is don duine a chruthaigh an dashboard agus d’úinéirí agus riarthóirí na heagraíochta an t-athainmniú. Ní féidir dashboards tionscadal cartlannaithe a athainmniú."
+      "Is don duine a chruthaigh an deais, do dhuine a bhfuil rochtain eagarthóireachta tugtha dó, agus d’úinéirí agus riarthóirí na heagraíochta an t-athainmniú. Ní féidir deaiseanna tionscadail chartlannaithe a athainmniú."
     ]
   }
 }

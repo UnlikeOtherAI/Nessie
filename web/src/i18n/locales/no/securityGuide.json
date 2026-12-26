@@ -151,8 +151,8 @@
   "verify": {
     "title": "Kontroller og eksporter revisjonsloggen",
     "steps": [
-      "Trykk <strong>Bekreft integritet</strong>. Den sjekker hver oppføring i organisasjonen mot den som står før.",
-      "Les resultatet. Det sier at alle oppføringer er bekreftet, hvor mange eldre som er fra før bekreftelse og ikke kan sjekkes, eller hvor sporet ikke stemmer. Trykk <strong>Åpne den oppføringen</strong> for å se den.",
+      "Trykk <strong>Bekreft integritet</strong>. Oppføringene til alle team i organisasjonen er koblet i én kjede, så den sjekker hver oppføring i kjeden mot den før. Tallene i resultatet gjelder bare loggen til det valgte teamet.",
+      "Les resultatet. Det sier at alle oppføringer er bekreftet, hvor mange eldre oppføringer som er laget før bekreftelsen og ikke kan sjekkes, eller hvor sporet ikke stemmer. Trykk <strong>Åpne den oppføringen</strong> for å se den. Et avvik i et annet teams oppføring rapporteres uten å nevne hvilken.",
       "For å ta en kopi, angi filtrene dine og trykk <strong>Eksporter</strong>. Du får en CSV-fil med alle treffende oppføringer, eller alle hvis ingen filter er satt."
     ],
     "after": [

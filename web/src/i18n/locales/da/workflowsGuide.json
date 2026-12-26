@@ -65,7 +65,7 @@
       },
       {
         "term": "Beskedafsendelse",
-        "meaning": "Sender en fast besked uden at køre en agent. Vælg <strong>Kanal</strong> og skriv <strong>Besked</strong>. En kørsel, du starter, sender som dig, så du skal være medlem af den kanal."
+        "meaning": "Sender en fast besked uden at køre en agent. Vælg <strong>Kanal</strong>, og skriv <strong>Besked</strong>. En kørsel, du starter, sender som dig, så listen viser kun de kanaler, du kan skrive i: dem du har tilsluttet dig, og som ikke er begrænset til administratorer."
       },
       {
         "term": "Transformér",
@@ -99,11 +99,11 @@
   "test": {
     "title": "Test en arbejdsgang",
     "steps": [
-      "I designeren vælger du <strong>Testkørsel</strong>. Nessie gemmer arbejdsgangen, installerer den, hvis den ikke er installeret endnu, og starter en kørsel.",
+      "Vælg <strong>Testkørsel</strong> i designeren. Nessie gemmer arbejdsgangen, installerer den, hvis den ikke er installeret endnu, og kører det, du lige har gemt.",
       "Følg trinene på lærredet. Vælg et trin for at se dets <strong>Seneste testkørsel</strong> med resultat, fejl og output."
     ],
     "after": [
-      "En testkørsel er en rigtig kørsel. Beskeder sendes, agenter arbejder, og gemte værdier ændres. Peg den på en testkanal, hvis det betyder noget."
+      "En testkørsel er en rigtig kørsel. Beskeder sendes, agenter arbejder, og gemte værdier ændres. Peg den på en testkanal, hvis det betyder noget. En testkørsel ændrer ikke, hvad en installation kører: dens udløsere og <strong>Start kørsel</strong> bliver ved den version, den blev installeret med."
     ]
   },
   "install": {

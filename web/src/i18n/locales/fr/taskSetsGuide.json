@@ -126,7 +126,7 @@
       "Rédigez les <strong>Instructions du récepteur</strong>. Quand le traitement se termine, l’agent reçoit les résultats avec ces instructions."
     ],
     "after": [
-      "La page du traitement affiche l’envoi comme <strong>Non envoyé</strong>, <strong>En attente</strong>, <strong>Livré</strong> ou <strong>Bloqué</strong>. S’il est bloqué, vérifiez la conversation et choisissez <strong>Réessayer la livraison</strong>. Les éléments déjà terminés ne sont pas relancés. Le fait d’être dans une conversation ne permet pas, à lui seul, à un agent de partager là des données que les autres ne peuvent pas voir."
+      "La page de la tâche affiche la livraison comme <strong>Non envoyé</strong>, <strong>En attente</strong>, <strong>Livré</strong> ou <strong>Bloqué</strong>. Si elle est bloquée, vérifiez la conversation et choisissez <strong>Réessayer la livraison</strong>. Si le destinataire n’est plus là, ouvrez <strong>Changer de destinataire</strong> sur la tâche, choisissez-en un autre, puis choisissez <strong>Réessayer la livraison</strong>. Les éléments terminés ne sont pas relancés. Le fait d’être dans une conversation ne permet pas à un agent d’y partager des données que les autres ne peuvent pas voir."
     ]
   },
   "run": {
@@ -134,7 +134,7 @@
     "steps": [
       "Choisissez <strong>Démarrer le traitement</strong>. Un fichier est d’abord importé, puis les éléments s’exécutent un par un.",
       "Suivez le nombre d’éléments terminés. <strong>Ouvrir l'élément actuel</strong> affiche celui qui s’exécute, et <strong>Actualiser</strong> lit l’état le plus récent.",
-      "Pour faire une pause, choisissez <strong>Suspendre le traitement par lots</strong>. L’élément en cours s’arrête, puis le traitement attend. <strong>Reprendre le traitement par lots</strong> reprend le travail et conserve les résultats terminés.",
+      "Pour arrêter un moment, choisissez <strong>Suspendre le traitement par lots</strong>. L’élément en cours s’arrête, puis la tâche attend. Une fois arrêtée, <strong>Reprendre le traitement par lots</strong> reprend le travail et conserve les résultats déjà obtenus.",
       "Pour l’arrêter définitivement, choisissez <strong>Annuler le traitement par lots</strong>. Un traitement annulé ne peut pas être repris."
     ],
     "after": [
@@ -196,7 +196,7 @@
       },
       {
         "term": "Le récepteur n’a pas pu être joint",
-        "meaning": "Les résultats sont enregistrés. Vérifiez la conversation de l’agent et son autorisation de les lire, puis réessayez la livraison."
+        "meaning": "Les résultats sont enregistrés. Vérifiez la conversation de l’agent et sa permission de les lire, ou choisissez un autre destinataire avec <strong>Changer de destinataire</strong>, puis relancez la livraison."
       },
       {
         "term": "Votre accès doit être autorisé à nouveau",

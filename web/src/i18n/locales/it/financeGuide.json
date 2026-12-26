@@ -71,19 +71,19 @@
   "entities": {
     "title": "Configura le tue entità aziendali",
     "text": [
-      "Un’entità aziendale è una società, un libero professionista, una società di persone o un insieme di libri personali. Aggiungine una per ogni attività di cui il team tiene i registri."
+      "Un’entità aziendale è una società, un libero professionista, una società di persone o un insieme di libri personali. Aggiungine una per ogni azienda di cui il team tiene i registri."
     ],
     "steps": [
       "Apri <strong>Admin</strong> › <strong>Impostazioni finanziarie</strong> › <strong>Entità</strong>.",
       "Scegli <strong>Aggiungi entità aziendale</strong>. Si apre il modulo.",
       "Inserisci <strong>Nome dell’entità</strong>, <strong>Paese</strong> (un paese UE o il Regno Unito), <strong>Tipo di entità</strong> e <strong>Valuta</strong>. La valuta viene compilata in base al paese.",
-      "Aggiungi i dati di registrazione e fiscali che si applicano. Spunta <strong>Imposta come entità predefinita</strong> se questa è l’attività principale.",
-      "Scegli <strong>Salva entità</strong>. L’attività compare nell’elenco."
+      "Aggiungi i dati di registrazione e fiscali che si applicano. Spunta <strong>Imposta come entità predefinita</strong> se questa è l’azienda principale.",
+      "Scegli <strong>Salva entità</strong>. L’azienda compare nell’elenco."
     ],
     "after": [
-      "Nell’elenco puoi aprire le <strong>Impostazioni fatturazione</strong>, aprire il calendario di conformità dell’attività, scegliere <strong>Imposta come predefinita</strong> oppure <strong>Archivia</strong>. Non c’è modo di modificare un’attività salvata da questa schermata. La prima attività che aggiungi assume i registri tenuti prima.",
-      "Ogni attività tiene i propri libri. L’attività che scegli nella panoramica è quella di cui vedi e modifichi conti, movimenti, ricevute, fornitori, estratti conto, report e libro mastro. Quando il team ha più di un’attività, quelle pagine ne indicano il nome in alto. La scelta è solo tua e non cambia nulla per gli altri.",
-      "L’attività predefinita è quella che vedi finché non ne scegli un’altra. Le spese del personale, le buste paga e le registrazioni preparate da un agente vanno sempre nei suoi libri."
+      "Nell’elenco puoi aprire le <strong>Impostazioni fatturazione</strong>, aprire il calendario di conformità dell’azienda, scegliere <strong>Imposta come predefinita</strong> oppure <strong>Archivia</strong>. Non c’è modo di modificare un’azienda salvata da questa schermata. La prima azienda che aggiungi assume i registri tenuti prima.",
+      "Ogni azienda tiene i propri libri contabili. L’azienda che scegli nella panoramica è quella di cui vedi e modifichi conti, movimenti, ricevute, fornitori, estratti conto, report, libro mastro e paghe. Quando il team ha più aziende, quelle pagine ne indicano il nome in alto, e un link a un singolo record, come un conto o una distinta di paga, ne indica anche l’azienda, così una copia del link apre gli stessi libri. La scelta è solo tua e non cambia nulla per gli altri.",
+      "L’azienda predefinita è quella che vedi finché non ne scegli un’altra. Le spese del personale, le voci preparate da un agente e i file che porti nelle paghe vanno sempre nei suoi libri."
     ]
   },
   "phone": {
@@ -94,7 +94,7 @@
     "items": [
       "Apri <strong>Filtri</strong> accanto al titolo di un elenco per cercare o restringere i risultati. Il numero sull’icona indica quanti filtri sono attivi.",
       "Quando aggiungi una ricevuta su un iPhone o su un telefono Android, <strong>Fotografa la ricevuta</strong> usa la fotocamera.",
-      "Le tue attività sono sotto <strong>Entità</strong> nella panoramica."
+      "Le tue aziende sono sotto <strong>Entità</strong> nella panoramica."
     ]
   },
   "assistant": {
@@ -112,11 +112,11 @@
       },
       {
         "term": "Entità aziendale",
-        "meaning": "Un’attività di cui il tuo team tiene i libri."
+        "meaning": "Un’azienda di cui il tuo team tiene i libri."
       },
       {
-        "term": "Attività predefinita",
-        "meaning": "L’attività il cui libro di cassa vede il team."
+        "term": "Azienda predefinita",
+        "meaning": "L’azienda che vedi finché non ne scegli un’altra."
       },
       {
         "term": "Riconciliare",

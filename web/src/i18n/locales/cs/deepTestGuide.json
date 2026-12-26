@@ -44,7 +44,7 @@
       "Zvolte <strong>Otevřít projekt</strong>."
     ],
     "after": [
-      "Vytvořením projektu se spustí i první kontrola. Pokud poslední krok hlásí, že kontrolu nebylo možné spustit, otevřete projekt a zvolte <strong>Spustit kontrolu</strong>."
+      "Vytvořením projektu se spustí i jeho první kontrola. Pokud poslední krok říká, že kontrolu nešlo spustit, otevřete projekt a zvolte tlačítko, které uvede: <strong>Spustit kontrolu</strong>, nebo <strong>Zkontrolovat znovu</strong>."
     ]
   },
   "review": {

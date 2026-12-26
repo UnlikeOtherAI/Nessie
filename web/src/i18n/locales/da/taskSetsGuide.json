@@ -126,7 +126,7 @@
       "Skriv <strong>Modtagerinstruktioner</strong>. Når jobbet er færdigt, får agenten resultaterne sammen med dem."
     ],
     "after": [
-      "Jobsiden viser leveringen som <strong>Ikke sendt</strong>, <strong>Afventer</strong>, <strong>Leveret</strong> eller <strong>Blokeret</strong>. Hvis den er blokeret, skal du tjekke samtalen og vælge <strong>Prøv levering igen</strong>. De færdige elementer køres ikke igen. At være i en samtale giver ikke i sig selv en agent lov til at dele data der, som de andre måske ikke må se."
+      "Jobsiden viser leveringen som <strong>Ikke sendt</strong>, <strong>Afventer</strong>, <strong>Leveret</strong> eller <strong>Blokeret</strong>. Hvis den er blokeret, skal du kontrollere samtalen og vælge <strong>Prøv levering igen</strong>. Hvis modtageren ikke længere findes, skal du åbne <strong>Skift modtager</strong> på jobbet, vælge en anden og derefter vælge <strong>Prøv levering igen</strong>. Færdige emner køres ikke igen. At være i en samtale giver i sig selv ikke en agent lov til at dele data der, som de andre ikke må se."
     ]
   },
   "run": {
@@ -134,7 +134,7 @@
     "steps": [
       "Vælg <strong>Start behandling</strong>. En fil importeres først, derefter kører posterne én for én.",
       "Følg tællingen af færdige poster. <strong>Åbn aktuel post</strong> viser den, der kører nu, og <strong>Opdater</strong> henter den seneste status.",
-      "For at stoppe en stund vælger du <strong>Sæt batchjob på pause</strong>. Det aktuelle element stopper, og derefter venter jobbet. <strong>Genoptag batchjob</strong> fortsætter og beholder de færdige resultater.",
+      "For at holde en pause skal du vælge <strong>Sæt batchjob på pause</strong>. Det aktuelle emne stopper, og jobbet venter derefter. Når det er stoppet, fortsætter <strong>Genoptag batchjob</strong>, og de færdige resultater bevares.",
       "For at stoppe for altid vælger du <strong>Annuller batchjob</strong>. Et annulleret job kan ikke genoptages."
     ],
     "after": [
@@ -196,7 +196,7 @@
       },
       {
         "term": "Modtageren kunne ikke nås",
-        "meaning": "Resultaterne er gemt. Kontrollér agentens samtale og dens tilladelse til at læse dem, og prøv levering igen."
+        "meaning": "Resultaterne er gemt. Kontrollér agentens samtale og dens tilladelse til at læse dem, eller vælg en anden modtager med <strong>Skift modtager</strong>, og prøv levering igen."
       },
       {
         "term": "Din adgang skal godkendes igen",

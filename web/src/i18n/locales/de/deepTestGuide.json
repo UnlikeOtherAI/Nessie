@@ -44,7 +44,7 @@
       "Wählen Sie <strong>Projekt öffnen</strong>."
     ],
     "after": [
-      "Beim Anlegen des Projekts startet auch seine erste Prüfung. Wenn der letzte Schritt sagt, dass die Prüfung nicht gestartet werden konnte, öffnen Sie das Projekt und wählen Sie <strong>Prüfung starten</strong>."
+      "Mit dem Anlegen des Projekts startet auch die erste Prüfung. Wenn im letzten Schritt steht, dass die Prüfung nicht gestartet werden konnte, öffnen Sie das Projekt und wählen die genannte Schaltfläche: <strong>Prüfung starten</strong> oder <strong>Erneut prüfen</strong>."
     ]
   },
   "review": {

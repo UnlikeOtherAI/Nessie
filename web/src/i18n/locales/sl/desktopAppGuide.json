@@ -92,7 +92,7 @@
       "Ko Nessie pokaže <strong>Računalnik povezan</strong>, izberite <strong>Nadaljuj</strong> in odločite, kdo drug ga lahko uporablja."
     ],
     "after": [
-      "Računalnik, povezan na ta način, deluje samo, dokler teče Nessie Desktop. Ko znova odprete aplikacijo, se sama znova poveže, razen če ste jo ustavili. Če računalnik še vedno kaže kot nedosegljiv, je vaša različica morda starejša: odprite računalnik v <strong>Računalniki</strong>, izberite <strong>Zaženi ali ustavi Nessie Computer na tej napravi</strong>, nato <strong>Zaženi računalnik</strong>.",
+      "Računalnik, povezan na ta način, deluje samo, dokler je Nessie Desktop zagnan. Nessie Desktop si zapomni računalnik, ki ga povežete ali zaženete, in ga ob ponovnem odprtju aplikacije znova poveže, razen če ste ga ustavili. Starejše različice tega niso počele. Če ste pravkar posodobili aplikacijo in računalnik kaže kot nedosegljiv, ga zaženite enkrat: v <strong>Računalniki</strong> odprite računalnik, izberite <strong>Zaženi ali ustavi Nessie Computer na tej napravi</strong> in nato <strong>Zaženi računalnik</strong>.",
       "Za računalnik, ki naj ostane na voljo, ali za dovoljenje programov in dodatnih map namestite <setup>Nessie Computer</setup> in tega povežite namesto tega."
     ]
   },

@@ -68,7 +68,7 @@
     ],
     "after": [
       "Die Anordnung wird am Ende jedes Ziehens oder Größenänderns gespeichert: Die Zeile unter dem Titel zeigt <strong>Wird gespeichert…</strong> und danach <strong>Gespeichert</strong>. <strong>Fertig</strong> beendet nur das Bearbeiten, es gibt also nichts zu speichern oder zu verwerfen. Hat jemand anders das Dashboard geändert, während Sie es anordnen, zeigt die Zeile <strong>Gerade von jemand anderem aktualisiert</strong>, und das Dashboard lädt mit dessen Änderung neu.",
-      "Ein Dashboard hat eine eigene Anordnung für breite, mittlere und telefonbreite Bildschirme. Sie ordnen jene an, die Sie gerade ansehen.",
+      "Ein Dashboard hat eine eigene Anordnung für breite, mittlere und telefonbreite Bildschirme. Sie ordnen die Anordnung, die Sie gerade sehen. <strong>Bearbeiten</strong> und Umbenennen bietet man der Person an, die das Dashboard erstellt hat, jedem, dem Bearbeitungsrechte dafür gegeben wurden, sowie Inhabern und Admins der Organisation. Alle anderen lesen es nur.",
       "Ein Dashboard, das neben einer Unterhaltung geöffnet ist, wird genauso angeordnet, mit <strong>Layout bearbeiten</strong> und <strong>Fertig</strong>.",
       "Auch in den Telefon- und Tablet-Apps können Sie ein Dashboard anordnen: Wählen Sie im Menü oben rechts <strong>Bearbeiten</strong> und ziehen Sie ein Widget an seinem Griff, oder nutzen Sie die Befehle zum Verschieben und zur Größe in seinem Menü. Ein Telefon zeigt eine Spalte, in der Sie Reihenfolge und Höhe der Widgets ändern; auf einem breiteren Bildschirm können Sie auch die Breite ändern und Widgets nebeneinanderlegen."
     ]
@@ -196,7 +196,7 @@
       "Geben Sie den neuen Namen ein und drücken Sie die Eingabetaste. Mit Esc bleibt der alte Name erhalten. In den Apps für Telefon und Tablet wählen Sie im Menü oben rechts <strong>Dashboard umbenennen</strong>."
     ],
     "after": [
-      "Umbenennen dürfen die Person, die das Dashboard angelegt hat, sowie Inhaber und Administratoren der Organisation. Dashboards eines archivierten Projekts lassen sich nicht umbenennen."
+      "Umbenennen dürfen die Person, die das Dashboard erstellt hat, jeder, dem Bearbeitungsrechte dafür gegeben wurden, sowie Inhaber und Admins der Organisation. Dashboards eines archivierten Projekts lassen sich nicht umbenennen."
     ]
   }
 }

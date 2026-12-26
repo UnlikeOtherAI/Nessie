@@ -151,8 +151,8 @@
   "verify": {
     "title": "Kontrolloni dhe eksportoni regjistrin e auditimit",
     "steps": [
-      "Klikoni <strong>Verifiko integritetin</strong>. Ai kontrollon çdo hyrje të organizatës krahasuar me atë që i paraprin.",
-      "Lexoni rezultatin. Ai thotë nëse të gjitha hyrjet u verifikuan, sa të vjetra janë para verifikimit dhe nuk mund të kontrollohen, ose ku zinxhiri nuk përputhet. Klikoni <strong>Hap atë hyrje</strong> për ta parë.",
+      "Shtypni <strong>Verifiko integritetin</strong>. Hyrjet e të gjitha ekipeve të organizatës janë të lidhura në një zinxhir të vetëm, prandaj kontrollohet secila hyrje e atij zinxhiri me të mëparshmen. Numërimet në rezultat janë vetëm ato të regjistrit të ekipit të zgjedhur.",
+      "Lexoni rezultatin. Ai thotë se të gjitha hyrjet u verifikuan, sa nga ato më të vjetra u shkruan përpara verifikimit dhe nuk mund të kontrollohen, ose ku nuk përputhet shtegu. Shtypni <strong>Hap atë hyrje</strong> për ta parë. Një mospërputhje në hyrjen e një ekipi tjetër raportohet pa e emërtuar atë.",
       "Për të marrë një kopje, vendosni filtrat dhe klikoni <strong>Eksporto</strong>. Merrni një skedar CSV me çdo hyrje që përputhet, ose me të gjitha nëse nuk ka filtër."
     ],
     "after": [

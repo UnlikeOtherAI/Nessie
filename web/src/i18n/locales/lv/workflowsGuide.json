@@ -65,7 +65,7 @@
       },
       {
         "term": "Ziņas sūtīšana",
-        "meaning": "Ievieto fiksētu ziņojumu, neizpildot aģentu. Izvēlieties <strong>Kanālu</strong> un uzrakstiet <strong>Ziņojumu</strong>. Palaists darbs ievieto ziņu jūsu vārdā, tāpēc jums jābūt šī kanāla dalībniekam."
+        "meaning": "Publicē fiksētu ziņojumu, neizmantojot aģentu. Izvēlieties <strong>Kanālu</strong> un uzrakstiet <strong>Ziņojumu</strong>. Palaidums, ko sākat, publicē jūsu vārdā, tāpēc saraksts rāda tikai tos kanālus, kuros varat publicēt: tos, kuriem esat pievienojies un kas nav ierobežoti tikai administratoriem."
       },
       {
         "term": "Pārveidošana",
@@ -99,11 +99,11 @@
   "test": {
     "title": "Pārbaudīt darbplūsmu",
     "steps": [
-      "Veidotājā izvēlieties <strong>Testa palaišana</strong>. Nessie saglabā darbplūsmu, instalē to, ja tā vēl nav instalēta, un sāk palaišanu.",
+      "Dizainerā izvēlieties <strong>Testa palaišana</strong>. Nessie saglabā darbplūsmu, instalē to, ja tā vēl nav instalēta, un palaiž to, ko tikko saglabājāt.",
       "Skatiet soļus audeklā. Atlasiet soli, lai redzētu tā <strong>Pēdējo testa palaišanu</strong> ar rezultātu, kļūdu un izvadi."
     ],
     "after": [
-      "Testa palaišana ir īsta palaišana. Ziņas tiek nosūtītas, aģenti strādā un saglabātās vērtības mainās. Ja tas ir svarīgi, norādiet testa kanālu."
+      "Testa palaišana ir īsta palaišana. Ziņojumi tiek nosūtīti, aģenti strādā un saglabātās vērtības mainās. Ja tas ir svarīgi, norādiet testa kanālu. Testa palaišana nemaina to, ko instalācija palaiž: tās trigeri un <strong>Sākt palaišanu</strong> saglabā versiju, ar kuru tā tika instalēta."
     ]
   },
   "install": {

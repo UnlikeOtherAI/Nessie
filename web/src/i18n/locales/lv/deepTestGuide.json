@@ -44,7 +44,7 @@
       "Izvēlieties <strong>Atvērt projektu</strong>."
     ],
     "after": [
-      "Projekta izveide arī sāk tā pirmo pārskatu. Ja pēdējais solis saka, ka pārskatu nevarēja sākt, atveriet projektu un izvēlieties <strong>Sākt pārskatu</strong>."
+      "Projekta izveide arī sāk tā pirmo pārskatu. Ja pēdējais solis saka, ka pārskatu nevarēja sākt, atveriet projektu un izvēlieties pogu, ko tas nosauc: <strong>Sākt pārskatu</strong> vai <strong>Pārskatīt vēlreiz</strong>."
     ]
   },
   "review": {

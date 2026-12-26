@@ -83,7 +83,7 @@
       "<strong>Pengaturan:</strong> nama, pekerjaan, instruksi, kepribadian, tingkat model dan pemikiran, effort, konteks kerja, suara yang digunakan saat panggilan, to-do, dan target kredit default untuk setiap run (saran yang tidak pernah menghentikan pekerjaan).",
       "<strong>AGENTS.md dan personality.md:</strong> aplikasi membaca dan menyimpan file ini dengan alat dokumennya. Nama file tetap sama, dan hanya orang yang boleh mengedit agen yang dapat menyimpannya.",
       "<strong>Keterampilan, sub-agen, memori, ruang tim, dan pemicu:</strong> keterampilan yang digunakan, kepada siapa pekerjaan diserahkan, apakah agen menyimpan memori, ruang tim mana yang ia ikuti, dan apa yang membangunkannya.",
-      "<strong>Alat, peramban cloud, dan komputer:</strong> apa yang boleh digunakan agen, sebagaimana ditampilkan <strong>Akses</strong>-nya, dan komputer mana yang boleh ia gunakan."
+      "<strong>Alat, peramban cloud, dan komputer:</strong> apa yang boleh dipakai agen, seperti yang ditampilkan <strong>Lanjutan → Akses</strong> di halamannya, dan komputer mana yang boleh dikerjakannya."
     ],
     "after": [
       "Setiap perubahan memerlukan izin yang sama seperti di halaman agen. Alat yang dilindungi, peramban cloud, ruang tim, dan sakelar to-do memerlukan pemilik atau admin organisasi. Mengizinkan agen menggunakan komputer memerlukan orang yang mengelola komputer tersebut.",

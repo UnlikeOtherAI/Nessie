@@ -126,7 +126,7 @@
       "Escribe las <strong>Instrucciones del receptor</strong>. Cuando el trabajo termina, el agente recibe los resultados junto con ellas."
     ],
     "after": [
-      "La página del trabajo muestra la entrega como <strong>No enviado</strong>, <strong>Pendiente</strong>, <strong>Entregado</strong> o <strong>Bloqueada</strong>. Si está bloqueada, revisa la conversación y elige <strong>Reintentar entrega</strong>. Los elementos terminados no se vuelven a ejecutar. Estar en una conversación no permite por sí mismo que un agente comparta allí datos que los demás no puedan ver."
+      "La página del trabajo muestra la entrega como <strong>No enviado</strong>, <strong>Pendiente</strong>, <strong>Entregado</strong> o <strong>Bloqueada</strong>. Si está bloqueada, revisa la conversación y elige <strong>Reintentar entrega</strong>. Si el receptor ya no está, abre <strong>Cambiar receptor</strong> en el trabajo, elige otro y luego elige <strong>Reintentar entrega</strong>. Los elementos terminados no se vuelven a ejecutar. Estar en una conversación no permite por sí solo que un agente comparta allí datos que los demás no puedan ver."
     ]
   },
   "run": {
@@ -134,7 +134,7 @@
     "steps": [
       "Elige <strong>Iniciar procesamiento</strong>. Primero se importa un archivo, y luego los elementos se ejecutan uno a uno.",
       "Sigue el recuento de elementos completados. <strong>Abrir elemento actual</strong> muestra el que se ejecuta ahora, y <strong>Actualizar</strong> lee el estado más reciente.",
-      "Para detenerlo un rato, elige <strong>Pausar trabajo por lotes</strong>. El elemento actual se detiene y después el trabajo espera. <strong>Reanudar trabajo por lotes</strong> continúa y conserva los resultados terminados.",
+      "Para detenerlo un rato, elige <strong>Pausar trabajo por lotes</strong>. El elemento actual se detiene y luego el trabajo espera. Cuando se haya detenido, <strong>Reanudar trabajo por lotes</strong> continúa y conserva los resultados terminados.",
       "Para detenerlo definitivamente, elige <strong>Cancelar trabajo por lotes</strong>. Un trabajo cancelado no se puede reanudar."
     ],
     "after": [
@@ -196,7 +196,7 @@
       },
       {
         "term": "No se pudo contactar con el receptor",
-        "meaning": "Los resultados están guardados. Revisa la conversación del agente y su permiso para leerlos, y luego reintenta la entrega."
+        "meaning": "Los resultados están guardados. Revisa la conversación del agente y su permiso para leerlos, o elige otro receptor con <strong>Cambiar receptor</strong> y luego reintenta la entrega."
       },
       {
         "term": "Tu acceso necesita volver a autorizarse",

@@ -92,7 +92,7 @@
       "Quando o Nessie disser <strong>Computador conectado</strong>, escolha <strong>Continuar</strong> e decida quem mais o pode usar."
     ],
     "after": [
-      "Um computador ligado desta forma só funciona enquanto o Nessie Desktop estiver a correr. Quando abrir a aplicação outra vez, volta a ligar-se sozinho, a não ser que a tenha parado. Se o computador continuar a aparecer como offline, a sua versão pode ser antiga: abra o computador em <strong>Computadores</strong>, escolha <strong>Iniciar ou parar o Nessie Computer neste dispositivo</strong> e depois <strong>Iniciar computador</strong>.",
+      "Um computador ligado desta forma só funciona enquanto o Nessie Desktop estiver em execução. O Nessie Desktop lembra-se de um computador que liga ou inicia e volta a ligá-lo quando abre a aplicação outra vez, a menos que o tenha parado. As versões anteriores não o faziam. Se acabou de atualizar e o computador aparece como offline, inicie-o uma vez: abra o computador em <strong>Computadores</strong>, escolha <strong>Iniciar ou parar o Nessie Computer neste dispositivo</strong> e depois <strong>Iniciar computador</strong>.",
       "Para um computador que deva ficar sempre disponível, ou para permitir programas e mais pastas, instale o <setup>Nessie Computer</setup> e ligue esse em vez deste."
     ]
   },

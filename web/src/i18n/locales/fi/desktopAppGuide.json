@@ -92,7 +92,7 @@
       "Kun Nessie ilmoittaa <strong>Tietokone yhdistetty</strong>, valitse <strong>Jatka</strong> ja päätä, ketkä muut voivat käyttää sitä."
     ],
     "after": [
-      "Tällä tavalla yhdistetty tietokone toimii vain, kun Nessie Desktop on käynnissä. Kun avaat sovelluksen uudelleen, se yhdistyy itsestään, ellet ole pysäyttänyt sitä. Jos tietokone näkyy vielä offline-tilassa, versiosi voi olla vanhempi: avaa tietokone kohdassa <strong>Tietokoneet</strong>, valitse <strong>Käynnistä tai pysäytä Nessie Computer tällä laitteella</strong> ja sitten <strong>Käynnistä tietokone</strong>.",
+      "Tällä tavalla yhdistetty tietokone toimii vain, kun Nessie Desktop on käynnissä. Nessie Desktop muistaa tietokoneen, jonka yhdistät tai käynnistät, ja yhdistää sen uudelleen, kun avaat sovelluksen uudelleen, paitsi jos olit pysäyttänyt sen. Vanhemmat versiot eivät muistaneet tätä. Jos olet juuri päivittänyt ja tietokone näkyy offline-tilassa, käynnistä se kerran: avaa tietokone kohdasta <strong>Tietokoneet</strong>, valitse <strong>Käynnistä tai pysäytä Nessie Computer tällä laitteella</strong> ja sitten <strong>Käynnistä tietokone</strong>.",
       "Jos haluat tietokoneen pysyvän käytettävissä tai sallia ohjelmat ja lisää kansioita, asenna <setup>Nessie Computer</setup> ja yhdistä se sen sijaan."
     ]
   },

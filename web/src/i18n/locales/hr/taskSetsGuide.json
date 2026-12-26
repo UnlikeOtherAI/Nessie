@@ -126,7 +126,7 @@
       "Napišite <strong>Upute primatelju</strong>. Kad posao završi, agent s njima dobiva rezultate."
     ],
     "after": [
-      "Stranica posla prikazuje isporuku kao <strong>Nije poslano</strong>, <strong>Na čekanju</strong>, <strong>Isporučeno</strong> ili <strong>Blokirano</strong>. Ako je blokirano, provjerite razgovor i odaberite <strong>Pokušaj isporuku ponovno</strong>. Dovršene stavke se ne pokreću ponovno. To što je agent u razgovoru sam po sebi ne znači da smije tamo dijeliti podatke koje drugi možda ne smiju vidjeti."
+      "Stranica posla prikazuje isporuku kao <strong>Nije poslano</strong>, <strong>Na čekanju</strong>, <strong>Isporučeno</strong> ili <strong>Blokirano</strong>. Ako je blokirano, provjerite razgovor i odaberite <strong>Ponovi isporuku</strong>. Ako primatelja više nema, na poslu otvorite <strong>Promijeni primatelja</strong>, odaberite drugog, pa odaberite <strong>Ponovi isporuku</strong>. Završene stavke ne pokreću se ponovno. To što je agent u razgovoru sam po sebi ne dopušta mu da tamo dijeli podatke koje drugi možda ne smiju vidjeti."
     ]
   },
   "run": {
@@ -134,7 +134,7 @@
     "steps": [
       "Odaberite <strong>Pokreni obradu</strong>. Datoteka se prvo uvozi, zatim se stavke pokreću jedna po jedna.",
       "Pratite broj dovršenih stavki. <strong>Otvori trenutnu stavku</strong> prikazuje onu koja se sada izvodi, a <strong>Osvježi</strong> čita najnovije stanje.",
-      "Da zastanete na neko vrijeme, odaberite <strong>Pauziraj serijski posao</strong>. Trenutačna stavka staje, a zatim posao čeka. <strong>Nastavi serijski posao</strong> nastavlja i čuva dovršene rezultate.",
+      "Da biste na neko vrijeme stali, odaberite <strong>Pauziraj serijski posao</strong>. Trenutna stavka se zaustavlja, pa posao čeka. Kad se zaustavi, <strong>Nastavi serijski posao</strong> nastavlja i zadržava gotove rezultate.",
       "Da zaustavite zauvijek, odaberite <strong>Otkaži serijski posao</strong>. Otkazani posao ne može se nastaviti."
     ],
     "after": [
@@ -196,7 +196,7 @@
       },
       {
         "term": "Primatelj se ne može dosegnuti",
-        "meaning": "Rezultati su spremljeni. Provjerite razgovor agenta i njegovo dopuštenje da ih čita, zatim ponovite isporuku."
+        "meaning": "Rezultati su spremljeni. Provjerite razgovor agenta i njegovo dopuštenje za čitanje, ili odaberite drugog primatelja s <strong>Promijeni primatelja</strong>, pa ponovite isporuku."
       },
       {
         "term": "Vaš pristup treba ponovno odobrenje",

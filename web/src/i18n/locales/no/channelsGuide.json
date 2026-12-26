@@ -126,7 +126,7 @@
       "<strong>Webhooks.</strong> La et annet system legge inn meldinger i kanalen. Se <webhooks>webhooks for kanaler</webhooks>."
     ],
     "after": [
-      "Under <strong>Arkiver eller slett</strong> skjuler <strong>Arkiver</strong> kanalen fra listen, og <strong>Gjenopprett fra arkiv</strong> henter den tilbake. En annen kanal kan ta navnet mens den er arkivert, og da kan den ikke gjenopprettes under det navnet. <strong>Slett</strong> fjerner kanalen for alle i den, og det kan ikke angres."
+      "Under <strong>Arkiver eller slett</strong> skjuler <strong>Arkiver</strong> kanalen fra listen, og <strong>Gjenopprett</strong> henter den tilbake. For å finne en arkivert kanal åpner du <strong>Arkiverte kanaler</strong> nederst i Kanaler-menyen, velger kanalen og åpner detaljene. En annen kanal kan ta navnet mens den er arkivert, og da kan den ikke gjenopprettes under det navnet. <strong>Slett</strong> fjerner kanalen for alle i den, og det kan ikke angres."
     ]
   },
   "announcements": {
@@ -140,7 +140,7 @@
       "Skriv kunngjøringen, huk av for <strong>Krever bekreftelse</strong> og send den."
     ],
     "items": [
-      "<strong>Obligatoriske administratorkunngjøringer</strong> sender et varsel for hvert administratorinnlegg til hver aktiv person i kanalens team, unntatt gjester. Å dempe kanalen slår ikke av dette, og kanalen må være offentlig.",
+      "<strong>Obligatoriske administratorkunngjøringer</strong> sender et varsel for hver administratorpost til hver aktiv person i kanalens team, unntatt gjester og forfatteren. Å dempe kanalen slår ikke av disse, og kanalen må forbli offentlig.",
       "Leserne trykker på <strong>Bekreft lesing</strong>. Svar er slått av på en kunngjøring som krever bekreftelse.",
       "Forfatteren og andre administratorer for kunngjøringer trykker på <strong>Se bekreftelser</strong> for å se hvem som har bekreftet, hvem som har sett den uten å bekrefte, og hvem som ikke har sett den.",
       "Administratoren som la den ut, kan trykke på <strong>Minn om ubekreftede</strong>."

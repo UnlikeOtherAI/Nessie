@@ -53,7 +53,7 @@
         "<strong>Kettal</strong> ilmub siis, kui objekt võtab rohkem salvestusruumi kui selle suurus, näiteks seetõttu, et vanemad versioonid on alles.",
         "<strong>Jagamine</strong> ütleb lihtsate sõnadega, kes seda näevad.",
         "<strong>Search</strong> ütleb <strong>Otsitav</strong>, <strong>Indekseerimine…</strong> või <strong>Otsingu ettevalmistamine…</strong> Kausta puhul loeb see, mis on otsitav, mis on veel indekseerimisel ja mis pole indekseeritud.",
-        "<strong>Indekseerimine ebaõnnestus</strong> tähendab, et Nessie ei saanud seda lugeda. Vajuta <strong>Proovi uuesti</strong> või vali objekti menüüst <strong>Indekseeri uuesti</strong>, kui saad seda muuta.",
+        "<strong>Indekseerimine ebaõnnestus</strong> tähendab, et Nessie ei suutnud seda lugeda. Kui saad seda muuta, vajuta siin <strong>Proovi uuesti</strong> või vali selle menüüst <strong>Proovi indekseerimist uuesti</strong>.",
         "<strong>Pole indekseeritud</strong> annab põhjuse: dokument on veel mustand, faili tüüp ei ole otsitav, see on suurem kui 128 MiB, selles ei leitud teksti või spreadsheet'il pole veel salvestatud versiooni."
       ]
     },
@@ -413,7 +413,7 @@
         "Enter avab objekti. Right avab kausta ja Left läheb tagasi.",
         "Nime alguse kirjutamisega hüppad sellele.",
         "F2 nimetab ümber, Delete kustutab pärast küsimist ja Escape tühistab valiku.",
-        "Ctrl+A valib kõik, Ctrl+I avab <strong>Get Info</strong> ja Ctrl+Shift+N loob uue kausta. Brauser võib Ctrl+Shift+N endale jätta.",
+        "Ctrl+A valib kõik ja Ctrl+I avab <strong>Get Info</strong>. Shift+N loob uue kausta.",
         "Shift+F10 või Menu-klahv avab objekti menüü."
       ]
     },

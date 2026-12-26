@@ -53,7 +53,7 @@
         "<strong>Na disku</strong> se prikaže, kadar element zavzema več prostora, kot znaša njegova velikost, na primer zato, ker se shranjujejo prejšnje različice.",
         "<strong>Deljenje</strong> z navadnimi besedami pove, kdo ga lahko vidi.",
         "<strong>Iskanje</strong> pravi <strong>Iskalno</strong>, <strong>Indeksiranje…</strong> ali <strong>Priprava iskanja…</strong>. Za mapo šteje, kaj je iskalno, kaj se še indeksira in kaj ni indeksirano.",
-        "<strong>Indeksiranje ni uspelo</strong> pomeni, da Nessie ni mogel prebrati datoteke. Pritisnite <strong>Poskusi znova</strong> ali izberite <strong>Ponovno indeksiraj</strong> iz menija elementa, če ga smete urejati.",
+        "<strong>Indeksiranje ni uspelo</strong> pomeni, da Nessie ni mogel prebrati vsebine. Če lahko elementa urejate, tukaj pritisnite <strong>Poskusi znova</strong> ali v njegovem meniju izberite <strong>Ponovno indeksiraj</strong>.",
         "<strong>Ni indeksirano</strong> navede razlog: dokument je še osnutek, datoteka je vrste, ki je ni mogoče iskati, je večja od 128 MiB, v njej ni bilo najdeno nobeno besedilo ali preglednica še nima shranjene različice."
       ]
     },
@@ -413,7 +413,7 @@
         "Enter odpre element. Desno odpre mapo, levo pa se vrne nazaj.",
         "Vtipkajte začetek imena, da skočite nanj.",
         "F2 preimenuje, Delete izbriše po vprašanju, Escape pa počisti izbor.",
-        "Ctrl+A izbere vse, Ctrl+I odpre <strong>Pridobi informacije</strong>, Ctrl+Shift+N pa ustvari novo mapo. Brskalnik lahko Ctrl+Shift+N zadrži zase.",
+        "Ctrl+A izbere vse, Ctrl+I pa odpre <strong>Pridobi informacije</strong>. Shift+N ustvari novo mapo.",
         "Shift+F10 ali tipka Menu odpre meni elementa."
       ]
     },

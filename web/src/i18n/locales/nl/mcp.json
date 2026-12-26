@@ -479,7 +479,7 @@
         },
         "channelsInbox": {
           "title": "Postvak kanalen",
-          "covers": "Ongelezen berichten, ruimten, directe berichten, threads en zoeken. Markeren als gelezen en antwoorden."
+          "covers": "Ongelezen, kanalen, directe berichten, threads en zoeken; markeren als gelezen, antwoorden en een kanaal verlaten."
         },
         "calendar": {
           "title": "Agenda",

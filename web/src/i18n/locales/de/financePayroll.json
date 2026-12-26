@@ -8,7 +8,7 @@
   "where": {
     "title": "So finden Sie ihn",
     "items": [
-      "Öffnen Sie in Ihrem Team <strong>Finanzen</strong>. Wählen Sie <strong>Lohnabrechnung</strong> für Abrechnungsläufe, <strong>Beschäftigte</strong> für Personen und Verträge und <strong>Arbeitszeit und Abwesenheiten</strong> für Stunden und Urlaub.",
+      "Öffnen Sie in Ihrem Team <strong>Finanzen</strong>. Wählen Sie <strong>Lohnabrechnung</strong> für Lohnläufe, <strong>Beschäftigte</strong> für Personen und Verträge und <strong>Arbeitszeit und Abwesenheiten</strong> für Stunden und Urlaub. Hat Ihr Team mehr als ein Unternehmen, gehören Lohnläufe, Personen und Arbeitgeber zu dem Unternehmen, das Sie auf der Finanzübersicht gewählt haben und das oben genannt wird. <strong>Arbeitszeit und Abwesenheiten</strong> gilt dagegen für das ganze Team.",
       "Ihre eigenen Abrechnungen, Angaben und Stunden finden Sie unter <strong>Finanzen</strong> › <strong>Mein Gehalt und meine Auslagen</strong>.",
       "Arbeitgeber, Abteilungen, Freigaberegeln und Lohnrollen finden Sie unter <strong>Finanzeinstellungen</strong>. Sie öffnen sie aus dem Finanzmenü oder unter <strong>Admin</strong>."
     ]
@@ -121,7 +121,7 @@
   "import": {
     "title": "Personen, Stunden oder Lohnbeträge importieren",
     "text": [
-      "Fügen Sie Zellen ein oder wählen Sie eine CSV-, TSV- oder XLSX-Datei mit einem Blatt, kodiert in UTF-8, mit Spaltenüberschriften. Eine Datei kann bis zu 200 Zeilen, 32 Spalten und 256 KiB umfassen. Speichern Sie Formeln zuerst als Werte."
+      "Fügen Sie Zellen ein oder wählen Sie eine CSV-, TSV- oder XLSX-Datei mit einem Blatt in UTF-8 mit Spaltenüberschriften. Eine Datei darf bis zu 200 Zeilen, 32 Spalten und 256 KiB haben. Speichern Sie Formeln zuerst als Werte. Hat Ihr Team mehr als ein Unternehmen, gehen Dateien nur in die Lohnabrechnung des Standardunternehmens. Wählen Sie dieses Unternehmen deshalb auf der Finanzübersicht, bevor Sie importieren."
     ],
     "steps": [
       "Für Personen und Verträge öffnen Sie <strong>Beschäftigte</strong> und wählen <strong>Personen importieren</strong>. Für Beträge aus Ihrem Lohnabrechnungsdienstleister öffnen Sie einen Abrechnungslauf im Entwurf und wählen <strong>Beträge importieren</strong>.",

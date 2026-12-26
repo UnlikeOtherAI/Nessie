@@ -22,7 +22,7 @@
     "title": "Antes de empezar",
     "items": [
       "Acepta las condiciones de Finanzas y comprueba tu acceso. <finance>Finanzas: empieza aquí</finance> explica ambas cosas.",
-      "Añade cada empresa, autónomo u otro negocio al que factures como <finance>entidad empresarial</finance>.",
+      "Añade cada empresa, autónomo u otra empresa a la que factures como <finance>entidad empresarial</finance>.",
       "Configura los <crm>registros de clientes</crm> del equipo. Una factura se factura a un cliente a partir de esos registros."
     ]
   },
@@ -32,7 +32,7 @@
       "Cada entidad empresarial guarda sus propios datos de empresa, logotipo, diseño, datos bancarios, series de numeración, borradores y facturas emitidas. Para abrir la configuración de una entidad, elige <strong>Configuración de facturas</strong> en el resumen de Finanzas o en <strong>Ajustes de finanzas</strong> › <strong>Entidades</strong>."
     ],
     "steps": [
-      "Abre <strong>Admin</strong> › <strong>Ajustes de finanzas</strong> › <strong>Emisor y numeración</strong>. Si el equipo tiene más de un negocio, elige en <strong>Entidad empresarial</strong> el que estás configurando.",
+      "Abre <strong>Admin</strong> › <strong>Ajustes de finanzas</strong> › <strong>Emisor y numeración</strong>. Si el equipo tiene más de una empresa, elige en <strong>Entidad empresarial</strong> la que estás configurando.",
       "Si todavía no hay nada guardado, puedes elegir <strong>Rellenar desde la entidad empresarial</strong> para partir de la ficha de la entidad.",
       "En <strong>Datos de la empresa</strong>, introduce el nombre legal, la forma jurídica, la dirección, los registros y los datos de contacto y de registro que deben aparecer en tus documentos.",
       "En <strong>Impuestos y reglas</strong>, comprueba el país, elige la moneda y registra el registro de IVA con las fechas en que es válido. Introduce solo fechas que puedas demostrar. Una fecha de fin desconocida y la falta de fecha de fin son respuestas distintas.",
@@ -49,8 +49,8 @@
   "countryRules": {
     "title": "Qué cubren las reglas del país",
     "text": [
-      "El país emisor sigue a la entidad del negocio. Nessie tiene normas de facturación para los 27 países de la UE y el Reino Unido. Cada opción bajo <strong>Reglas de documentos</strong> muestra las fechas que cubre. La fecha de emisión y la fecha de suministro de una factura deben estar ambas dentro de ellas: 2026 y 2027 para las normas de la UE y del Reino Unido, y solo 2026 para los dos conjuntos de normas más antiguos del Reino Unido y de la República Checa. Al elegir un país, una tarjeta en <strong>Impuestos y reglas</strong> muestra su moneda, los tipos de IVA general y reducido, el formato del número de IVA, el registro mercantil, cuánto tiempo deben conservarse los registros y si exige facturas electrónicas.",
-      "Si tu negocio todavía usa un conjunto de normas antiguo del Reino Unido o de la República Checa, cámbialo antes de facturar para 2027. Un administrador de Finanzas abre <strong>Admin</strong> › <strong>Ajustes de finanzas</strong> › <strong>Emisor y numeración</strong> › <strong>Impuestos y reglas</strong>, elige las normas más nuevas bajo <strong>Reglas de documentos</strong> y pulsa <strong>Guardar datos del emisor</strong>. Prepara primero las notas de crédito de las facturas emitidas con las normas antiguas. Una nota de crédito necesita las normas con las que se emitió su factura, y esas normas no cubren una nota de crédito con fecha posterior al 31 de diciembre de 2026."
+      "El país emisor sigue a la entidad empresarial. Nessie tiene normas de facturación para los 27 países de la UE y el Reino Unido. Cada opción bajo <strong>Reglas de documentos</strong> muestra las fechas que cubre. La fecha de emisión y la fecha de suministro de una factura deben estar ambas dentro de ellas: 2026 y 2027 para las normas de la UE y del Reino Unido, y solo 2026 para los dos conjuntos de normas más antiguos del Reino Unido y de la República Checa. Al elegir un país, una tarjeta en <strong>Impuestos y reglas</strong> muestra su moneda, los tipos de IVA general y reducido, el formato del número de IVA, el registro mercantil, cuánto tiempo deben conservarse los registros y si exige facturas electrónicas.",
+      "Si tu empresa todavía usa un conjunto de normas antiguo del Reino Unido o de la República Checa, cámbialo antes de facturar para 2027. Un administrador de Finanzas abre <strong>Admin</strong> › <strong>Ajustes de finanzas</strong> › <strong>Emisor y numeración</strong> › <strong>Impuestos y reglas</strong>, elige las normas más nuevas bajo <strong>Reglas de documentos</strong> y pulsa <strong>Guardar datos del emisor</strong>. Prepara primero las notas de crédito de las facturas emitidas con las normas antiguas. Una nota de crédito necesita las normas con las que se emitió su factura, y esas normas no cubren una nota de crédito con fecha posterior al 31 de diciembre de 2026."
     ],
     "items": [
       "Las normas de la UE y del Reino Unido cubren las facturas con tipo general, reducido y cero, las facturas de un negocio no registrado a efectos de IVA, la autoliquidación entre negocios de la UE, las exportaciones fuera del ámbito del IVA y la conversión local del IVA en una factura en moneda extranjera. Las normas antiguas del Reino Unido y de la República Checa cubren solo las facturas nacionales con tipo general o de un negocio no registrado a efectos de IVA. Las operaciones exentas no están cubiertas.",
@@ -191,7 +191,7 @@
       "Finanzas no crea enlaces de pago ni envía recordatorios de pago automáticamente.",
       "Los saldos incluyen solo lo que está registrado en Nessie. Los libros llevados en otro lugar y los pagos que nadie ha registrado no se incluyen.",
       "Una página de lista es una página de registros, así que no la leas como un total.",
-      "Finanzas muestra solo los registros del equipo seleccionado a los que tu acceso permite llegar. Los registros de cada entidad de negocio se mantienen separados."
+      "Finanzas muestra solo los registros del equipo seleccionado a los que tu acceso permite llegar. Los registros de cada entidad empresarial se mantienen separados."
     ]
   }
 }

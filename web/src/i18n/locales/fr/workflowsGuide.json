@@ -65,7 +65,7 @@
       },
       {
         "term": "Envoi de message",
-        "meaning": "Publie un message fixe sans lancer d’agent. Choisissez le <strong>Canal</strong> et rédigez le <strong>Message</strong>. Une exécution que vous lancez publie en votre nom, vous devez donc être membre de ce canal."
+        "meaning": "Publie un message fixe sans lancer d’agent. Choisissez le <strong>Canal</strong> et rédigez le <strong>Message</strong>. Une exécution que vous lancez publie en votre nom ; la liste n’affiche donc que les canaux où vous pouvez publier, soit ceux que vous avez rejoints et qui ne sont pas réservés aux administrateurs."
       },
       {
         "term": "Transformation",
@@ -99,11 +99,11 @@
   "test": {
     "title": "Tester un workflow",
     "steps": [
-      "Dans le concepteur, choisissez <strong>Exécution d’essai</strong>. Nessie enregistre le workflow, l’installe s’il ne l’est pas encore et lance une exécution.",
+      "Dans l’éditeur, choisissez <strong>Exécution d’essai</strong>. Nessie enregistre le workflow, l’installe s’il ne l’est pas encore, et exécute ce que vous venez d’enregistrer.",
       "Suivez les étapes sur le canevas. Sélectionnez une étape pour voir son <strong>Dernier test</strong>, avec le résultat, l’erreur et la sortie."
     ],
     "after": [
-      "Une exécution d’essai est une vraie exécution. Des messages sont envoyés, des agents travaillent et les valeurs enregistrées changent. Dirigez-la vers un canal de test si cela compte."
+      "Une exécution d’essai est une vraie exécution. Des messages sont envoyés, des agents travaillent et les valeurs enregistrées changent. Utilisez un canal de test si cela compte. Une exécution d’essai ne modifie pas ce qu’une installation exécute : ses déclencheurs et <strong>Lancer</strong> gardent la version avec laquelle elle a été installée."
     ]
   },
   "install": {

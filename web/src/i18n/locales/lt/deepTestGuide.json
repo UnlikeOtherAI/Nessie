@@ -44,7 +44,7 @@
       "Pasirinkite <strong>Atidaryti projektą</strong>."
     ],
     "after": [
-      "Projekto sukūrimas taip pat paleidžia pirmą peržiūrą. Jei paskutiniame žingsnyje rašoma, kad peržiūros pradėti nepavyko, atidarykite projektą ir pasirinkite <strong>Pradėti peržiūrą</strong>."
+      "Sukūrus projektą, iš karto pradedama ir pirmoji peržiūra. Jei paskutiniame žingsnyje sakoma, kad peržiūros pradėti nepavyko, atidarykite projektą ir pasirinkite mygtuką, kurį jis nurodo: <strong>Pradėti peržiūrą</strong> arba <strong>Peržiūrėti dar kartą</strong>."
     ]
   },
   "review": {

@@ -65,7 +65,7 @@
       },
       {
         "term": "Message Send",
-        "meaning": "Lähettää kiinteän viestin ajamatta agenttia. Valitse <strong>Kanava</strong> ja kirjoita <strong>Viesti</strong>. Käynnistämäsi ajo lähettää viestin sinun nimissäsi, joten sinun täytyy olla kyseisen kanavan jäsen."
+        "meaning": "Lähettää kiinteän viestin ilman agentin ajoa. Valitse <strong>Kanava</strong> ja kirjoita <strong>Viesti</strong>. Käynnistämäsi ajo lähettää viestin sinun nimissäsi, joten luettelossa näkyvät vain kanavat, joihin voit kirjoittaa: ne, joihin olet liittynyt ja jotka eivät ole rajattu ylläpitäjille."
       },
       {
         "term": "Transform",
@@ -99,11 +99,11 @@
   "test": {
     "title": "Testaa työnkulku",
     "steps": [
-      "Valitse suunnittelijassa <strong>Testiajo</strong>. Nessie tallentaa työnkulun, asentaa sen, jos sitä ei ole vielä asennettu, ja aloittaa ajon.",
+      "Valitse suunnittelijassa <strong>Testiajo</strong>. Nessie tallentaa työnkulun, asentaa sen, jos se ei ole vielä asennettu, ja ajaa juuri tallentamasi version.",
       "Seuraa piirtoalueen vaiheita. Valitse vaihe nähdäksesi sen <strong>Viimeisin testiajo</strong>, tuloksen, virheen ja tulosteen."
     ],
     "after": [
-      "Testiajo on oikea ajo. Viestejä lähetetään, agentit työskentelevät ja tallennetut arvot muuttuvat. Ohjaa se testikanavaan, jos sillä on väliä."
+      "Testiajo on todellinen ajo. Viestit lähetetään, agentit työskentelevät ja tallennetut arvot muuttuvat. Ohjaa se testikanavaan, jos sillä on merkitystä. Testiajo ei muuta sitä, mitä asennus ajaa: sen käynnistimet ja <strong>Aloita ajo</strong> pitävät version, jonka kanssa se asennettiin."
     ]
   },
   "install": {

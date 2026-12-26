@@ -68,12 +68,12 @@
     "items": [
       "It-tibgħit ta’ email dejjem jistenna lilek. M’hemm l-ebda setting li jitfih.",
       "Il-ħolqien ta’ dokument, iż-żieda ta’ test għalih, iż-żieda ta’ ringieli u s-sostituzzjoni taċ-ċelloli kull wieħed jistenna lilek. Il-karta turi t-test jew iċ-ċelloli eżatti, u l-approvazzjoni tikteb eżattament dak.",
-      "Il-ħolqien ta’ avveniment tal-kalendarju bl-ospiti, il-bidla tal-lista tal-ospiti ta’ avveniment u l-ikkanċellar ta’ avveniment jistennew lilek.",
-      "Avveniment mingħajr ospiti, bidla għal avveniment li ma jmissx il-lista tal-ospiti tiegħu, u t-tweġiba tiegħek għal stedina ma jistennewx. Google xorta jista’ jgħid lill-ospiti dwar il-bidla.",
+      "Il-ħolqien ta’ avveniment fil-kalendarju b’gwesti, iż-żieda ta’ gwesti f’avveniment, it-tibdil ta’ avveniment li għandu gwesti u l-kanċellazzjoni ta’ avveniment jistennew lilek.",
+      "Il-ħolqien ta’ avveniment bla gwesti, it-tibdil ta’ avveniment li ma għandux gwesti mingħajr ma tiżdied xi wieħed, u t-tweġiba għal stedina ma jistennewx. L-organizzatur jiġi infurmat bit-tweġiba tiegħek.",
       "Il-kitba u l-organizzazzjoni tal-email, il-ħolqien ta’ link ta’ Meet u l-iffrankar ta’ fajl f’Nessie ma jistennewx."
     ],
     "after": [
-      "Biex tħalli aġent jagħmel bidliet fil-kalendarju għalik mingħajr ma jistaqsi, iftaħ l-account tiegħek u uża <strong>Assistenza tal-kalendarju</strong> → <strong>Ħalli aġent jieħu ħsieb azzjonijiet tal-kalendarju…</strong>. Agħżel <strong>Aġixxi kull meta nitlob, mingħajr konferma</strong>, jew <strong>Iddeċiedi fi ħdan nota li nikteb</strong> u iddeskrivi x’jista’ jiddeċiedi. Dan jkopri t-talbiet li int tagħmel, qatt mhux skedi jew awtomazzjonijiet, u qatt mhux it-tibgħit ta’ email."
+      "Biex tħalli aġent jagħmel bidliet fil-kalendarju għalik mingħajr ma jistaqsik, iftaħ il-kont tiegħek u uża <strong>Assistenza tal-kalendarju</strong> → <strong>Ħalli aġent jieħu ħsieb azzjonijiet tal-kalendarju…</strong>. Agħżel <strong>Aġixxi kull meta nitlob, mingħajr ma tikkonferma</strong>, jew <strong>Iddeċiedi fi ħdan nota li nikteb</strong> u iddeskrivi x’jista’ jiddeċiedi. In-nota tiegħek titqabbel ma’ dak li jgħid it-talba, għalhekk kanċellazzjoni, u kull bidla f’avveniment li diġà għandu gwesti, jibqgħu jistennew lilek. Dan jgħodd għat-talbiet li int tagħmel, qatt mhux għall-iskedi jew l-awtomazzjonijiet, u qatt mhux għall-bgħit ta’ email."
     ]
   },
   "words": {

@@ -126,7 +126,7 @@
       "<strong>Alıcı talimatları</strong>nı yazın. İş bittiğinde ajan sonuçları bunlarla birlikte alır."
     ],
     "after": [
-      "Toplu iş sayfası teslimatı <strong>Gönderilmedi</strong>, <strong>Bekliyor</strong>, <strong>Teslim edildi</strong> ya da <strong>Engellendi</strong> olarak gösterir. Engellenmişse sohbeti kontrol edin ve <strong>Teslimi yeniden dene</strong>’yi seçin. Tamamlanan öğeler yeniden çalıştırılmaz. Bir sohbette olmak, bir ajanın diğerlerinin göremeyeceği verileri orada paylaşmasına tek başına izin vermez."
+      "İş sayfası teslimatı <strong>Gönderilmedi</strong>, <strong>Bekliyor</strong>, <strong>Teslim edildi</strong> veya <strong>Engellendi</strong> olarak gösterir. Engellendiyse sohbeti kontrol edin ve <strong>Teslimi yeniden dene</strong>’yi seçin. Alıcı artık yoksa işteki <strong>Alıcıyı değiştir</strong>’i açın, başka birini seçin, ardından <strong>Teslimi yeniden dene</strong>’yi seçin. Tamamlanan öğeler yeniden çalıştırılmaz. Bir sohbete katılmış olmak tek başına, bir ajanın orada başkalarının görmemesi gereken verileri paylaşmasına izin vermez."
     ]
   },
   "run": {
@@ -134,7 +134,7 @@
     "steps": [
       "<strong>İşlemeyi başlat</strong> seçeneğini seçin. Önce bir dosya içe aktarılır, ardından öğeler tek tek çalışır.",
       "Tamamlanan öğe sayısını izleyin. <strong>Geçerli öğeyi aç</strong> şu anda çalışanı gösterir, <strong>Yenile</strong> ise en son durumu okur.",
-      "Bir süre durdurmak için <strong>Toplu işi duraklat</strong>’ı seçin. Geçerli öğe durur, sonra iş bekler. <strong>Toplu işi sürdür</strong> devam eder ve bitmiş sonuçları korur.",
+      "Bir süre durmak için <strong>Toplu işi duraklat</strong>’ı seçin. Geçerli öğe durur, sonra iş bekler. Durduktan sonra <strong>Toplu işi sürdür</strong> devam eder ve tamamlanmış sonuçları korur.",
       "Kalıcı olarak durdurmak için <strong>Toplu işi iptal et</strong>’i seçin. İptal edilen bir toplu iş sürdürülemez."
     ],
     "after": [
@@ -196,7 +196,7 @@
       },
       {
         "term": "Alıcıya ulaşılamadı",
-        "meaning": "Sonuçlar kaydedildi. Ajanın sohbetini ve onları okuma iznini kontrol edin, ardından teslimi yeniden deneyin."
+        "meaning": "Sonuçlar kaydedildi. Ajanın sohbetini ve bu sonuçları okuma iznini kontrol edin ya da <strong>Alıcıyı değiştir</strong> ile başka bir alıcı seçip teslimi yeniden deneyin."
       },
       {
         "term": "Erişiminizin yeniden yetkilendirilmesi gerekiyor",

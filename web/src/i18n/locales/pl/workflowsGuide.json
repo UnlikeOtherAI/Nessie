@@ -65,7 +65,7 @@
       },
       {
         "term": "Wysłanie wiadomości",
-        "meaning": "Publikuje stałą wiadomość bez uruchamiania agenta. Wybierz <strong>Kanał</strong> i napisz <strong>Wiadomość</strong>. Uruchomienie, które zaczynasz, publikuje w twoim imieniu, więc musisz być członkiem tego kanału."
+        "meaning": "Wysyła stałą wiadomość bez uruchamiania agenta. Wybierz <strong>Kanał</strong> i napisz <strong>Wiadomość</strong>. Przebieg, który uruchamiasz, wysyła wiadomość jako ty, więc lista pokazuje tylko kanały, na które możesz pisać: te, do których dołączyłeś i które nie są ograniczone do administratorów."
       },
       {
         "term": "Przekształcenie",
@@ -99,11 +99,11 @@
   "test": {
     "title": "Przetestuj przepływ pracy",
     "steps": [
-      "W edytorze wybierz <strong>Test</strong>. Nessie zapisuje przepływ, instaluje go, jeśli nie jest jeszcze zainstalowany, i uruchamia przebieg.",
+      "W edytorze wybierz <strong>Test</strong>. Nessie zapisuje przepływ, instaluje go, jeśli nie jest jeszcze zainstalowany, i uruchamia to, co właśnie zapisałeś.",
       "Obserwuj kroki na płótnie. Zaznacz krok, aby zobaczyć jego <strong>Ostatni testowy przebieg</strong> z wynikiem, błędem i wynikiem wyjściowym."
     ],
     "after": [
-      "Test to prawdziwy przebieg. Wysyłane są wiadomości, agenci pracują, a zapisane wartości się zmieniają. Jeśli ma to znaczenie, skieruj go na kanał testowy."
+      "Przebieg testowy jest prawdziwym przebiegiem. Wiadomości są wysyłane, agenci pracują, a zapisane wartości się zmieniają. Jeśli ma to znaczenie, skieruj go na kanał testowy. Przebieg testowy nie zmienia tego, co uruchamia instalacja: jej wyzwalacze i <strong>Rozpocznij przebieg</strong> zachowują wersję, z którą została zainstalowana."
     ]
   },
   "install": {

@@ -65,7 +65,7 @@
       },
       {
         "term": "Trimitere mesaj",
-        "meaning": "Postează un mesaj fix fără a rula un agent. Alegeți <strong>Canal</strong> și scrieți <strong>Mesaj</strong>. O rulare pe care o porniți postează în numele dvs., deci trebuie să fiți membru al canalului respectiv."
+        "meaning": "Postează un mesaj fix fără a rula un agent. Alegeți <strong>Canal</strong> și scrieți <strong>Mesaj</strong>. O rulare pe care o porniți postează în numele dvs., deci lista arată doar canalele în care puteți posta: cele la care v-ați alăturat și care nu sunt limitate la administratori."
       },
       {
         "term": "Transformare",
@@ -99,11 +99,11 @@
   "test": {
     "title": "Testați un flux de lucru",
     "steps": [
-      "În editor, alegeți <strong>Rulare de test</strong>. Nessie salvează fluxul, îl instalează dacă nu este instalat încă și pornește o rulare.",
+      "În editorul fluxului de lucru, alegeți <strong>Rulare de test</strong>. Nessie salvează fluxul, îl instalează dacă nu este instalat încă și rulează ce ați salvat tocmai.",
       "Urmăriți pașii de pe pânză. Selectați un pas ca să vedeți <strong>Ultima rulare de test</strong>, cu rezultatul, eroarea și ieșirea."
     ],
     "after": [
-      "O rulare de test este o rulare reală. Se trimit mesaje, agenții lucrează și valorile salvate se schimbă. Îndreptați-o către un canal de test dacă asta contează."
+      "O rulare de test este o rulare reală. Mesajele se trimit, agenții lucrează, iar valorile salvate se schimbă. Îndreptați-o către un canal de test dacă aceasta contează. O rulare de test nu schimbă ce rulează o instalare: declanșatorii ei și <strong>Porniți rularea</strong> păstrează versiunea cu care a fost instalată."
     ]
   },
   "install": {

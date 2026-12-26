@@ -68,7 +68,7 @@
     ],
     "after": [
       "Razporeditev se shrani ob koncu vsakega vleka ali spreminjanja velikosti: vrstica pod naslovom pravi <strong>Shranjujem…</strong>, nato <strong>Shranjeno</strong>. <strong>Končano</strong> samo zapusti urejanje, zato ni ničesar za shraniti ali zavreči. Če je nekdo drug med vašim razporejanjem spremenil nadzorno ploščo, vrstica pravi <strong>Pravkar posodobil nekdo drug</strong> in nadzorna plošča se naloži znova z njegovo spremembo.",
-      "Nadzorna plošča ohrani ločeno razporeditev za široke, srednje in telefonske zaslone. Razporedite tisto, ki si jo ogledujete.",
+      "Nadzorna plošča ima ločeno razporeditev za široke, srednje in ozke zaslone (telefone). Razporedite tisto, ki si jo ogledujete. <strong>Uredi</strong> in preimenovanje sta na voljo osebi, ki je nadzorno ploščo ustvarila, komur je dan dostop za urejanje, ter lastnikom in skrbnikom organizacije. Vsi drugi jo samo berejo.",
       "Nadzorna plošča, odprta ob pogovoru, se razporedi enako, z <strong>Uredi postavitev</strong> in <strong>Končano</strong>.",
       "Nadzorno ploščo lahko razporedite tudi v aplikacijah za telefon in tablico: v meniju zgoraj desno izberite <strong>Uredi</strong>, nato pripomoček povlecite za ročico ali uporabite možnosti za premik in velikost v njegovem meniju. Telefon prikaže en stolpec, v katerem spreminjate vrstni red in višino pripomočkov; na širšem zaslonu lahko spremenite tudi njihovo širino in jih postavite drugega ob drugega."
     ]
@@ -196,7 +196,7 @@
       "Vpišite novo ime in pritisnite Enter. Escape ohrani staro ime. V aplikacijah za telefon in tablico izberite <strong>Preimenuj nadzorno ploščo</strong> v meniju zgoraj desno."
     ],
     "after": [
-      "Preimenovanje lahko izvede oseba, ki je nadzorno ploščo ustvarila, ter lastniki in skrbniki organizacije. Nadzornih plošč arhiviranega projekta ni mogoče preimenovati."
+      "Preimenovati jo lahko oseba, ki je nadzorno ploščo ustvarila, kdor ima dostop za urejanje, ter lastniki in skrbniki organizacije. Nadzornih plošč arhiviranega projekta ni mogoče preimenovati."
     ]
   }
 }

@@ -82,8 +82,8 @@
     ],
     "after": [
       "I listen kan du åpne <strong>Fakturainnstillinger</strong>, åpne virksomhetens kalender for samsvar, og velge <strong>Angi som standard</strong> eller <strong>Arkiver</strong>. Det finnes ingen måte å redigere en lagret virksomhet på denne skjermen. Den første virksomheten du legger til, overtar postene som ble ført før den.",
-      "Hver virksomhet fører sine egne bøker. Virksomheten du velger på oversikten, er den hvis kontoer, transaksjoner, kvitteringer, leverandører, kontoutskrifter, rapporter og hovedbok du ser og endrer. Når teamet har mer enn én virksomhet, nevner disse sidene den øverst. Valget er ditt alene og endrer ingenting for andre.",
-      "Standardvirksomheten er den du ser helt til du velger en annen. Personalutgifter, lønn og oppføringer klargjort av en agent går alltid til dens bøker."
+      "Hver virksomhet har sine egne regnskaper. Virksomheten du velger på oversikten, er den hvis kontoer, transaksjoner, kvitteringer, leverandører, kontoutskrifter, rapporter, hovedbok og lønn du ser og endrer. Når teamet har mer enn én virksomhet, nevner disse sidene den øverst, og en lenke til én post, for eksempel en konto eller en lønnskjøring, nevner også virksomheten, slik at en kopi av den åpner de samme regnskapene. Valget er ditt alene og endrer ingenting for andre.",
+      "Standardvirksomheten er den du ser til du velger en annen. Utgifter for ansatte, oppføringer klargjort av en agent og filer du tar med inn i lønn, går alltid til dens regnskaper."
     ]
   },
   "phone": {
@@ -116,7 +116,7 @@
       },
       {
         "term": "Standardvirksomhet",
-        "meaning": "Virksomheten hvis kassabok teamet ser."
+        "meaning": "Virksomheten du ser til du velger en annen."
       },
       {
         "term": "Avstemme",

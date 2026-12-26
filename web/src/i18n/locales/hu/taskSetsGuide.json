@@ -126,7 +126,7 @@
       "Írja meg a <strong>Fogadó utasításait</strong>. Amikor a feladat befejeződik, az ügynök ezekkel együtt kapja meg az eredményeket."
     ],
     "after": [
-      "A feladat oldala a kézbesítést <strong>Nem ment ki</strong>, <strong>Függőben</strong>, <strong>Kézbesítve</strong> vagy <strong>Elakadt</strong> állapotban mutatja. Ha elakadt, nézze meg a beszélgetést, és válassza a <strong>Kézbesítés újrapróbálása</strong> lehetőséget. A kész elemeket nem futtatja újra. Attól, hogy egy beszélgetésben van, az ügynök önmagában még nem oszthat meg ott olyan adatot, amelyet mások esetleg nem látnak."
+      "A feladat oldala a kézbesítést <strong>Nem ment ki</strong>, <strong>Függőben</strong>, <strong>Kézbesítve</strong> vagy <strong>Elakadt</strong> állapotban mutatja. Ha elakadt, nézze meg a beszélgetést, és válassza a <strong>Kézbesítés újrapróbálása</strong> lehetőséget. Ha a címzett már nincs ott, nyissa meg a feladaton a <strong>Címzett módosítása</strong> lehetőséget, válasszon másikat, majd nyomja meg a <strong>Kézbesítés újrapróbálása</strong> gombot. A már elkészült elemek nem futnak le újra. Attól, hogy valaki egy beszélgetésben van, egy ügynök még nem oszthat meg ott olyan adatot, amelyet a többiek nem láthatnak."
     ]
   },
   "run": {
@@ -134,7 +134,7 @@
     "steps": [
       "Válassza a <strong>Feldolgozás indítása</strong> lehetőséget. Előbb a fájl importálódik, majd a tételek egyenként futnak.",
       "Kövesse a kész tételek számát. Az <strong>Aktuális tétel megnyitása</strong> megmutatja azt, amely most fut, a <strong>Frissítés</strong> pedig a legfrissebb állapotot tölti be.",
-      "Ha egy idere meg szeretné állítani, válassza a <strong>Kötegelt feladat szüneteltetése</strong> lehetőséget. Az aktuális elem leáll, majd a feladat vár. A <strong>Kötegelt feladat folytatása</strong> gombbal folytatja, és megtartja a kész eredményeket.",
+      "Ha egy időre meg szeretné állítani, válassza a <strong>Kötegelt feladat szüneteltetése</strong> lehetőséget. Az aktuális elem leáll, majd a feladat vár. Miután leállt, a <strong>Kötegelt feladat folytatása</strong> gombbal folytatódik, és megtartja a már elkészült eredményeket.",
       "Ha véglegesen le szeretné állítani, válassza a <strong>Kötegelt feladat megszakítása</strong> lehetőséget. A megszakított feladat nem folytatható."
     ],
     "after": [
@@ -196,7 +196,7 @@
       },
       {
         "term": "A fogadót nem sikerült elérni",
-        "meaning": "Az eredmények mentve vannak. Nézze meg az ügynök beszélgetését és azt, hogy jogosult-e olvasni őket, majd próbálja újra a kézbesítést."
+        "meaning": "Az eredmények mentve vannak. Nézze meg az ügynök beszélgetését és azt, hogy jogosult-e elolvasni őket, vagy a <strong>Címzett módosítása</strong> lehetőséggel válasszon másik címzettet, majd ismételje meg a kézbesítést."
       },
       {
         "term": "A hozzáférésének újra engedélyezésre van szüksége",

@@ -68,12 +68,12 @@
     "items": [
       "Enviar um email fica sempre à espera da sua aprovação. Nenhuma definição desliga isto.",
       "Criar um documento, acrescentar texto a um, acrescentar linhas e substituir células ficam cada um à espera da sua aprovação. O cartão mostra o texto ou as células exatas, e aprovar escreve exatamente isso.",
-      "Criar um evento de calendário com convidados, alterar a lista de convidados de um evento e cancelar um evento ficam à espera da sua aprovação.",
-      "Um evento sem convidados, uma alteração a um evento que não toque na sua lista de convidados, e a sua resposta a um convite não ficam à espera. O Google pode, ainda assim, avisar os convidados da alteração.",
+      "Criar um evento de calendário com convidados, acrescentar convidados a um evento, alterar um evento que tem convidados e cancelar um evento aguardam pela sua aprovação.",
+      "Criar um evento sem convidados, alterar um evento que não tem nenhum sem acrescentar algum, e responder a um convite não aguardam. O organizador é informado da sua resposta.",
       "Preparar e organizar emails, criar uma ligação do Meet e guardar um ficheiro no Nessie não ficam à espera."
     ],
     "after": [
-      "Para deixar um agente fazer alterações ao calendário por si, sem perguntar, abra a sua conta e use <strong>Ajuda com o calendário</strong> → <strong>Deixar um agente tratar de ações do calendário…</strong>. Escolha <strong>Agir sempre que eu pedir, sem confirmar</strong>, ou <strong>Decidir dentro de uma nota que escrevo</strong> e descreva o que pode decidir. Isto abrange os pedidos que faz, nunca agendas ou automatizações, e nunca o envio de emails."
+      "Para deixar um agente fazer alterações no calendário por si sem perguntar, abra a sua conta e use <strong>Assistência de calendário</strong> → <strong>Deixar um agente tratar das ações de calendário…</strong>. Escolha <strong>Agir sempre que eu pedir, sem confirmar</strong>, ou <strong>Decidir dentro de uma nota que escrevo</strong> e descreva o que pode decidir. A sua nota é comparada com o que o pedido diz, por isso um cancelamento, e qualquer alteração a um evento que já tenha convidados, continuam a aguardar pela sua aprovação. Isto abrange apenas os pedidos que faz, nunca agendamentos ou automatizações, e nunca o envio de correio eletrónico."
     ]
   },
   "words": {

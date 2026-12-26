@@ -126,7 +126,7 @@
       "<strong>Webhooks.</strong> Lad et andet system skrive i kanalen. Se <webhooks>webhooks i kanaler</webhooks>."
     ],
     "after": [
-      "Under <strong>Arkiver eller slet</strong> skjuler <strong>Arkiver</strong> kanalen fra listen, og <strong>Fjern fra arkiv</strong> henter den tilbage. En anden kanal kan overtage navnet, mens den er arkiveret, og så kan den ikke gendannes under det navn. <strong>Slet</strong> fjerner kanalen for alle i den og kan ikke fortrydes."
+      "Under <strong>Arkivér eller slet</strong> skjuler <strong>Arkivér</strong> kanalen på listen, og <strong>Fjern fra arkiv</strong> henter den tilbage. For at finde en arkiveret kanal skal du åbne <strong>Arkiverede kanaler</strong> nederst i kanalmenuen, vælge kanalen og åbne dens oplysninger. En anden kanal kan tage navnet, mens den er arkiveret, og så kan den ikke gendannes under det navn. <strong>Slet</strong> fjerner kanalen for alle i den, og det kan ikke fortrydes."
     ]
   },
   "announcements": {
@@ -140,7 +140,7 @@
       "Skriv meddelelsen, sæt flueben ved <strong>Kræver bekræftelse</strong>, og send den."
     ],
     "items": [
-      "<strong>Obligatoriske admin-meddelelser</strong> sender en besked for hvert admin-opslag til hver aktiv person i kanalens team, undtagen gæster. At slå kanalen fra ændrer ikke dette, og kanalen skal forblive offentlig.",
+      "<strong>Obligatoriske admin-meddelelser</strong> sender en underretning for hvert admin-opslag til alle aktive personer i kanalens team, undtagen gæster og forfatteren. At slå lyden fra på kanalen slår dem ikke fra, og kanalen skal forblive offentlig.",
       "Læsere trykker på <strong>Bekræft</strong>. Svar er slået fra på en meddelelse, der kræver bekræftelse.",
       "Forfatteren og de andre admin-meddelelsesadministratorer trykker på <strong>Se bekræftelser</strong> for at se, hvem der har bekræftet, hvem der har set den uden at bekræfte, og hvem der ikke har set den.",
       "Admin, der har sendt den, kan trykke på <strong>Påmind dem, der ikke har bekræftet</strong>."

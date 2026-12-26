@@ -126,7 +126,7 @@
       "<strong>Webhookid.</strong> Lase teisel süsteemil kanalisse postitada. Vaata <webhooks>kanali webhookide</webhooks> kohta."
     ],
     "after": [
-      "Jaotises <strong>Arhiveeri või kustuta</strong> peidab <strong>Arhiveeri</strong> kanali loendist ja <strong>Tühista arhiveerimine</strong> toob selle tagasi. Arhiveeritud ajal võib nime kasutada mõni teine kanal ning siis seda nime all ei saa taastada. <strong>Kustuta</strong> eemaldab kanali kõigi selles olijate jaoks ja seda ei saa tagasi võtta."
+      "Jaotises <strong>Arhiveeri või kustuta</strong> peidab <strong>Arhiveeri</strong> kanali loendist ja <strong>Taasta arhiivist</strong> toob selle tagasi. Arhiveeritud kanali leiad, kui avad kanalite menüü lõpust <strong>Arhiveeritud kanalid</strong>, valid kanali ja avad selle üksikasjad. Kanali arhiveerimise ajal võib teine kanal selle nime enda kasutusse võtta ja siis ei saa kanalit selle nime all taastada. <strong>Kustuta</strong> eemaldab kanali kõigi selles olijate jaoks ega ole tagasipööratav."
     ]
   },
   "announcements": {
@@ -140,7 +140,7 @@
       "Kirjuta teade, märgi <strong>Nõuab kinnitust</strong> ja saada."
     ],
     "items": [
-      "<strong>Kohustuslikud administraatori teadaanded</strong> saadab hoiatuse iga administraatori postituse kohta igale aktiivsele inimesele kanali meeskonnas, välja arvatud külalised. Kanali vaigistamine ei lülita neid välja ning kanal peab jääma avalikuks.",
+      "<strong>Kohustuslikud administraatori teadaanded</strong> saadavad igast administraatori postitusest teavituse igale aktiivsele inimesele kanali meeskonnas, välja arvatud külalised ja autor. Kanali vaigistamine neid ei lülita välja ning kanal peab jääma avalikuks.",
       "Lugejad vajutavad <strong>Kinnita lugemine</strong>. Kinnitust nõudvale teadaandele vastamine on välja lülitatud.",
       "Teate autor ja teised teadaannete administraatorid vajutavad <strong>Vaata kinnitusi</strong>, et näha, kes on kinnitanud, kes on seda näinud ilma kinnitamata ja kes ei ole seda näinud.",
       "Administraator, kes selle postitas, saab vajutada <strong>Tuleta kinnitamata inimestele meelde</strong>."

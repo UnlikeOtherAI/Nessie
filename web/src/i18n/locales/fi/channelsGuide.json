@@ -126,7 +126,7 @@
       "<strong>Webhookit.</strong> Anna toisen järjestelmän lähettää viestejä kanavaan. Katso <webhooks>kanavan webhookit</webhooks>."
     ],
     "after": [
-      "Kohdassa <strong>Arkistoi tai poista</strong> <strong>Arkistoi</strong> piilottaa kanavan listasta ja <strong>Palauta arkistosta</strong> tuo sen takaisin. Toinen kanava voi ottaa nimen arkistoinnin aikana, jolloin kanavaa ei voi palauttaa sillä nimellä. <strong>Poista</strong> poistaa kanavan kaikilta sen jäseniltä, eikä tätä voi perua."
+      "Kohdassa <strong>Arkistoi tai poista</strong> <strong>Arkistoi</strong> piilottaa kanavan luettelosta ja <strong>Palauta arkistosta</strong> tuo sen takaisin. Arkistoitu kanava löytyy Kanavat-valikon lopusta kohdasta <strong>Arkistoidut kanavat</strong>. Valitse kanava ja avaa sen tiedot. Kanavan ollessa arkistoituna toinen kanava voi ottaa saman nimen, jolloin kanavaa ei voi palauttaa tällä nimellä. <strong>Poista</strong> poistaa kanavan kaikilta sen jäseniltä, eikä sitä voi perua."
     ]
   },
   "announcements": {
@@ -140,7 +140,7 @@
       "Kirjoita ilmoitus, valitse ruutu <strong>Vaatii vahvistuksen</strong> ja lähetä se."
     ],
     "items": [
-      "<strong>Pakolliset ylläpitäjän ilmoitukset</strong> lähettää hälytyksen jokaisesta ylläpitäjän viestistä jokaiselle aktiiviselle henkilölle kanavan tiimissä, vieraita lukuun ottamatta. Kanavan mykistäminen ei kytke näitä pois, ja kanavan on oltava julkinen.",
+      "<strong>Pakolliset ylläpitäjän ilmoitukset</strong> lähettää hälytyksen jokaisesta ylläpitäjän viestistä jokaiselle kanavan tiimin aktiiviselle henkilölle, paitsi vierailijoille ja kirjoittajalle. Kanavan mykistäminen ei poista niitä käytöstä, ja kanavan on pysyttävä julkisena.",
       "Lukijat painavat <strong>Kuittaa</strong>. Vastaukset on kytketty pois ilmoituksesta, joka vaatii vahvistuksen.",
       "Kirjoittaja ja muut ilmoitusten ylläpitäjät voivat painaa <strong>Näytä vahvistukset</strong>, nähdäkseen, ketkä ovat kuitanneet, ketkä ovat nähneet ilmoituksen vahvistamatta ja ketkä eivät ole nähneet sitä.",
       "Ilmoituksen julkaissut ylläpitäjä voi painaa <strong>Muistuta vahvistamattomia</strong>."

@@ -151,8 +151,8 @@
   "verify": {
     "title": "Patikrinti ir eksportuoti veiksmų žurnalą",
     "steps": [
-      "Paspauskite <strong>Tikrinti vientisumą</strong>. Tikrinamas kiekvienas organizacijos įrašas, palyginus su ankstesniu.",
-      "Perskaitykite rezultatą. Jame nurodoma, ar visi įrašai patikrinti, kiek senesnių įrašų sukurta prieš tikrinimą ir todėl negali būti patikrinta, arba kur pėdsakas nesutampa. Paspauskite <strong>Atidaryti tą įrašą</strong>, kad jį pamatytumėte.",
+      "Paspauskite <strong>Tikrinti vientisumą</strong>. Visų organizacijos komandų įrašai sujungti vienoje grandinėje, todėl tikrinamas kiekvienas tos grandinės įrašas, lyginant jį su prieš tai buvusiu. Rezultate pateikiami tik pasirinktos komandos žurnalo skaičiai.",
+      "Perskaitykite rezultatą. Jame nurodoma, kad visi įrašai patikrinti, kiek senesnių įrašų, sukurtų iki tikrinimo, negali būti patikrinta, arba kur pėdsakas nesutampa. Paspauskite <strong>Atidaryti tą įrašą</strong>, kad jį pamatytumėte. Kitos komandos įrašo nesutapimas pranešamas, bet ta komanda nenurodoma.",
       "Norėdami nusikopijuoti, nustatykite filtrus ir paspauskite <strong>Eksportuoti</strong>. Gausite CSV failą su kiekvienu atitinkančiu įrašu arba visais, jei filtras nenustatytas."
     ],
     "after": [

@@ -14,7 +14,7 @@
   "before": {
     "title": "Prima di iniziare",
     "text": [
-      "Aggiungere fornitori e registrare fatture passive richiede il ruolo <strong>Contabile</strong>. Per registrare un pagamento ti serve un conto nella valuta della fattura: vedi il <financeCash>registro di cassa</financeCash>. Se il tuo team ha più di un’attività, vedi i fornitori di quella che hai scelto nella panoramica Finanza."
+      "Aggiungere fornitori e registrare fatture passive richiede il ruolo <strong>Contabile</strong>. Per registrare un pagamento ti serve un conto nella valuta della fattura: vedi il <financeCash>registro di cassa</financeCash>. Se il tuo team ha più di un’azienda, vedi i fornitori di quella che hai scelto nella panoramica Finanza."
     ]
   },
   "suppliers": {

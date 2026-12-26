@@ -126,7 +126,7 @@
       "Ikteb l-<strong>Istruzzjonijiet tal-aġent li jirċievi</strong>. Meta x-xogħol jispiċċa, l-aġent jirċievi r-riżultati flimkien magħhom."
     ],
     "after": [
-      "Il-paġna tax-xogħol turi l-kunsinna bħala <strong>Mhux mibgħut</strong>, <strong>Pendenti</strong>, <strong>Ġie kkonsenjat</strong> jew <strong>Imblukkat</strong>. Jekk ikun imblukkat, iċċekkja l-konversazzjoni u agħżel <strong>Erġa’ pprova l-kunsinna</strong>. L-oġġetti li spiċċaw ma jerġgħux jaħdmu. Li tkun f’konversazzjoni ma jagħtix waħdu lill-aġent id-dritt li jqassam hemm data li l-oħrajn ma jistgħux jaraw."
+      "Il-paġna tax-xogħol turi l-kunsinna bħala <strong>Mhux mibgħut</strong>, <strong>Pendenti</strong>, <strong>Kunsinnat</strong> jew <strong>Imblukkat</strong>. Jekk ikun imblukkat, iċċekkja l-konverżazzjoni u agħżel <strong>Erġa’ pprova l-kunsinna</strong>. Jekk ir-riċevitur ma għadux hemm, iftaħ <strong>Ibdel ir-riċevitur</strong> fuq ix-xogħol, agħżel ieħor, imbagħad agħżel <strong>Erġa’ pprova l-kunsinna</strong>. L-oġġetti li spiċċaw ma jerġgħux jitħaddmu. Li tkun f’konverżazzjoni ma jagħtix waħdu lil aġent il-permess li jaqsam hemm dejta li l-oħrajn jistgħu ma jarawx."
     ]
   },
   "run": {
@@ -134,7 +134,7 @@
     "steps": [
       "Agħżel <strong>Ibda l-ipproċessar</strong>. Fajl jiġi mportat l-ewwel, imbagħad l-oġġetti jaħdmu wieħed wieħed.",
       "Segwi l-għadd tal-oġġetti li spiċċaw. <strong>Iftaħ l-oġġett attwali</strong> juri dak li qed jaħdem issa, u <strong>Aġġorna</strong> taqra l-aħħar status.",
-      "Biex tieqaf għal ftit, agħżel <strong>Ipawża x-xogħol bil-gruppi</strong>. L-oġġett attwali jieqaf, imbagħad ix-xogħol jistenna. <strong>Erġa’ ibda x-xogħol bil-gruppi</strong> jkompli u jżomm ir-riżultati li spiċċaw.",
+      "Biex tieqaf għal ftit, agħżel <strong>Ieqaf ix-xogħol bil-gruppi</strong>. L-oġġett attwali jieqaf, imbagħad ix-xogħol jistenna. Meta jkun waqaf, <strong>Erġa’ ibda x-xogħol bil-gruppi</strong> tkompli u żżomm ir-riżultati li spiċċaw.",
       "Biex tieqaf għal dejjem, agħżel <strong>Ikkanċella x-xogħol bil-gruppi</strong>. Xogħol ikkanċellat ma jistax jerġa’ jibda."
     ],
     "after": [
@@ -196,7 +196,7 @@
       },
       {
         "term": "Ma setgħetx tintlaħaq dak li jirċievi",
-        "meaning": "Ir-riżultati huma salvati. Iċċekkja l-konverżazzjoni tal-aġent u l-permess tiegħu li jaqrahom, imbagħad erġa’ ibgħat."
+        "meaning": "Ir-riżultati huma salvati. Iċċekkja l-konverżazzjoni tal-aġent u l-permess tiegħu li jaqra dawn, jew agħżel riċevitur ieħor b’<strong>Ibdel ir-riċevitur</strong>, imbagħad erġa’ pprova l-kunsinna."
       },
       {
         "term": "L-aċċess tiegħek jeħtieġ reawtorizzazzjoni",

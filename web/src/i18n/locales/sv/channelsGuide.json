@@ -126,7 +126,7 @@
       "<strong>Webhooks.</strong> Låt ett annat system skriva i kanalen. Se <webhooks>webhooks för kanaler</webhooks>."
     ],
     "after": [
-      "Under <strong>Arkivera eller ta bort</strong> döljer <strong>Arkivera</strong> kanalen från listan och <strong>Avarkivera</strong> får fram den igen. En annan kanal kan ta namnet medan den är arkiverad, och då går den inte att återställa under det namnet. <strong>Ta bort</strong> tar bort kanalen för alla i den och går inte att ångra."
+      "Under <strong>Arkivera eller ta bort</strong> döljer <strong>Arkivera</strong> kanalen från listan och <strong>Avarkivera</strong> hämtar tillbaka den. För att hitta en arkiverad kanal öppnar du <strong>Arkiverade kanaler</strong> längst ner i kanalmenyn, väljer kanalen och öppnar dess uppgifter. En annan kanal kan ta namnet medan den är arkiverad, och då går den inte att återställa under det namnet. <strong>Ta bort</strong> tar bort kanalen för alla som är med i den och kan inte ångras."
     ]
   },
   "announcements": {
@@ -140,7 +140,7 @@
       "Skriv tillkännagivandet, markera <strong>Kräver bekräftelse</strong> och skicka det."
     ],
     "items": [
-      "<strong>Obligatoriska administratörstillkännagivanden</strong> skickar en avisering för varje administratörsinlägg till varje aktiv person i kanalens team, utom gäster. Att tysta kanalen stänger inte av dem, och kanalen måste vara offentlig.",
+      "<strong>Obligatoriska administratörstillkännagivanden</strong> skickar en avisering för varje inlägg från en administratör till varje aktiv person i kanalens team, utom gäster och författaren. Att tysta kanalen stänger inte av dessa, och kanalen måste vara offentlig.",
       "Läsare trycker på <strong>Bekräfta</strong>. Svar är avstängda på ett tillkännagivande som kräver bekräftelse.",
       "Författaren och andra administratörer för tillkännagivanden trycker på <strong>Visa bekräftelser</strong> för att se vem som har bekräftat, vem som har sett det utan att bekräfta och vem som inte har sett det.",
       "Administratören som publicerade det kan trycka på <strong>Påminn dem som inte bekräftat</strong>."

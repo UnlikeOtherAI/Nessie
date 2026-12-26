@@ -68,12 +68,12 @@
     "items": [
       "Slanje e-pošte uvek čeka vas. Nijedno podešavanje to ne isključuje.",
       "Pravljenje dokumenta, dodavanje teksta u njega, dodavanje redova i zamena ćelija svako čekaju vas. Kartica prikazuje tačan tekst ili ćelije, a odobravanje upisuje upravo to.",
-      "Pravljenje događaja u kalendaru sa gostima, promena liste gostiju događaja i otkazivanje događaja čekaju vas.",
-      "Događaj bez gostiju, promena događaja koja ne dira listu gostiju i vaš odgovor na pozivnicu ne čekaju. Google ipak može obavestiti goste o promeni.",
+      "Kreiranje događaja u kalendaru sa gostima, dodavanje gostiju događaju, izmena događaja koji ima goste i otkazivanje događaja čekaju vas.",
+      "Kreiranje događaja bez gostiju, izmena događaja koji nema goste bez dodavanja gostiju i odgovor na pozivnicu ne čekaju. Organizator dobija vaš odgovor.",
       "Pisanje nacrta i organizovanje e-pošte, pravljenje Meet veze i čuvanje fajla u Nessie ne čekaju."
     ],
     "after": [
-      "Da agent menja kalendar umesto vas bez pitanja, otvorite svoj nalog i koristite <strong>Pomoć za kalendar</strong> → <strong>Neka agent obrađuje radnje u kalendaru…</strong>. Izaberite <strong>Radi kad god tražim, bez potvrde</strong>, ili <strong>Odlučuje u okviru beleške koju napišem</strong> i opišite šta sme da odluči. Ovo važi za zahteve koje vi postavite, nikada za rasporede ili automatizacije, i nikada za slanje e-pošte."
+      "Da agentu dozvolite da menja kalendar umesto vas bez pitanja, otvorite svoj nalog i izaberite <strong>Pomoć pri kalendaru</strong> → <strong>Neka agent obrađuje radnje u kalendaru…</strong>. Izaberite <strong>Deluj kad god tražim, bez potvrde</strong> ili <strong>Odluči u okviru beleške koju napišem</strong> i opišite šta sme da odluči. Vaša beleška se upoređuje sa onim što zahtev kaže, pa otkazivanje i svaka izmena događaja koji već ima goste i dalje čekaju vas. Ovo važi samo za zahteve koje sami pošaljete, nikad za zakazane radnje ili automatizacije, i nikad za slanje e-pošte."
     ]
   },
   "words": {

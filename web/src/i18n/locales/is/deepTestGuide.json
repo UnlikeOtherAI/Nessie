@@ -44,7 +44,7 @@
       "Veldu <strong>Opna verkefnið</strong>."
     ],
     "after": [
-      "Þegar verkefnið er búið til fer líka af stað fyrsta yfirferðin. Ef síðasta skrefið segir að ekki hafi verið hægt að hefja yfirferðina skaltu opna verkefnið og velja <strong>Hefja yfirferð</strong>."
+      "Þegar verkefnið er búið til hefst líka fyrsta yfirferðin. Ef síðasta skrefið segir að ekki hafi verið hægt að hefja yfirferð, opnaðu verkefnið og veldu hnappinn sem þar er nefndur: <strong>Hefja yfirferð</strong> eða <strong>Yfirfara aftur</strong>."
     ]
   },
   "review": {

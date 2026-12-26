@@ -92,7 +92,7 @@
       "Als Nessie <strong>Computer verbonden</strong> zegt, kies je <strong>Doorgaan</strong> en bepaal je wie hem verder mag gebruiken."
     ],
     "after": [
-      "Een computer die zo is verbonden, werkt alleen zolang Nessie Desktop draait. Als je de app weer opent, verbindt hij zich vanzelf opnieuw, tenzij je hem had gestopt. Als de computer nog steeds offline staat, is je versie misschien ouder: open de computer in <strong>Computers</strong>, kies <strong>Nessie Computer op dit apparaat starten of stoppen</strong> en daarna <strong>Computer starten</strong>.",
+      "Een computer die zo is verbonden, werkt alleen zolang Nessie Desktop draait. Nessie Desktop onthoudt een computer die je verbindt of start, en verbindt die opnieuw wanneer je de app weer opent, tenzij je hem had gestopt. Oudere versies deden dat niet. Heb je net bijgewerkt en staat de computer als offline, start hem dan één keer: open de computer in <strong>Computers</strong>, kies <strong>Nessie Computer op dit apparaat starten of stoppen</strong> en daarna <strong>Computer starten</strong>.",
       "Voor een computer die altijd beschikbaar moet zijn, of om programma’s en meer mappen toe te staan, installeer je <setup>Nessie Computer</setup> en verbind je die."
     ]
   },

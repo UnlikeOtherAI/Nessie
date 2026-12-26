@@ -68,12 +68,12 @@
     "items": [
       "Mengirim email selalu menunggu Anda. Tidak ada pengaturan yang mematikan ini.",
       "Membuat dokumen, menambahkan teks ke dokumen, menambahkan baris, dan mengganti sel masing-masing menunggu Anda. Kartu menampilkan teks atau sel yang tepat, dan persetujuan menulis persis itu.",
-      "Membuat acara kalender dengan tamu, mengubah daftar tamu sebuah acara, dan membatalkan acara menunggu Anda.",
-      "Acara tanpa tamu, perubahan pada acara yang tidak menyentuh daftar tamunya, dan jawaban Anda atas undangan tidak menunggu. Google tetap bisa memberi tahu tamu tentang perubahan itu.",
+      "Membuat acara kalender dengan tamu, menambahkan tamu ke acara, mengubah acara yang punya tamu, dan membatalkan acara menunggu persetujuan Anda.",
+      "Membuat acara tanpa tamu, mengubah acara yang tidak punya tamu tanpa menambahkan tamu, dan menjawab undangan tidak menunggu. Penyelenggara diberi tahu jawaban Anda.",
       "Menyusun dan mengatur email, membuat tautan Meet, dan menyimpan berkas ke Nessie tidak menunggu."
     ],
     "after": [
-      "Untuk membiarkan agen membuat perubahan kalender untuk Anda tanpa bertanya, buka akun Anda dan gunakan <strong>Bantuan kalender</strong> → <strong>Biarkan agen menangani tindakan kalender…</strong>. Pilih <strong>Bertindak setiap kali saya minta, tanpa konfirmasi</strong>, atau <strong>Memutuskan dalam catatan yang saya tulis</strong> lalu jelaskan apa yang boleh diputuskannya. Ini mencakup permintaan yang Anda buat, bukan jadwal atau otomatisasi, dan tidak pernah mencakup pengiriman email."
+      "Untuk membiarkan agen membuat perubahan kalender untuk Anda tanpa bertanya, buka akun Anda lalu pilih <strong>Bantuan kalender</strong> → <strong>Biarkan agen menangani tindakan kalender…</strong>. Pilih <strong>Bertindak setiap kali saya minta, tanpa konfirmasi</strong>, atau <strong>Putuskan dalam catatan yang saya tulis</strong>, lalu jelaskan apa yang boleh diputuskannya. Catatan Anda diperiksa terhadap isi permintaan, jadi pembatalan, dan perubahan apa pun pada acara yang sudah punya tamu, tetap menunggu Anda. Ini hanya berlaku untuk permintaan yang Anda buat, tidak pernah untuk jadwal atau otomatisasi, dan tidak pernah untuk mengirim email."
     ]
   },
   "words": {

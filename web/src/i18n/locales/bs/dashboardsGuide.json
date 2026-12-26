@@ -68,7 +68,7 @@
     ],
     "after": [
       "Raspored se čuva na kraju svakog prevlačenja ili promjene veličine: red ispod naslova kaže <strong>Čuvam…</strong>, pa <strong>Sačuvano</strong>. <strong>Gotovo</strong> samo izlazi iz uređivanja, pa nema šta čuvati ili odbaciti. Ako je neko drugi promijenio kontrolnu tablu dok ste je raspoređivali, red kaže <strong>Upravo ažurirao neko drugi</strong> i kontrolna tabla se ponovo učitava s njegovom izmjenom.",
-      "Kontrolna tabla čuva zaseban raspored za široke, srednje i ekrane širine telefona. Rasporedite onaj koji gledate.",
+      "Kontrolna tabla čuva poseban raspored za široke, srednje i ekrane širine telefona. Vi uređujete onaj koji gledate. <strong>Uredi</strong> i preimenovanje nude se osobi koja je napravila kontrolnu tablu, svakome ko je dobio pravo uređivanja i vlasnicima i administratorima organizacije. Svi ostali je samo čitaju.",
       "Kontrolna tabla otvorena pored razgovora raspoređuje se na isti način, s <strong>Uredi raspored</strong> i <strong>Gotovo</strong>.",
       "Kontrolnu ploču možete rasporediti i u aplikacijama za telefon i tablet: izaberite <strong>Uredi</strong> u meniju gore desno, zatim prevucite vidžet za ručicu ili koristite opcije za pomjeranje i veličinu u njegovom meniju. Telefon prikazuje jednu kolonu, u kojoj mijenjate redoslijed i visinu vidžeta; na širem ekranu možete im promijeniti i širinu te ih postaviti jedan pored drugog."
     ]
@@ -196,7 +196,7 @@
       "Upišite novi naziv i pritisnite Enter. Escape zadržava stari naziv. U aplikacijama za telefon i tablet izaberite <strong>Preimenuj kontrolnu tablu</strong> u meniju gore desno."
     ],
     "after": [
-      "Preimenovanje mogu da urade osoba koja je kreirala kontrolnu tablu i vlasnici i administratori organizacije. Kontrolne table arhiviranog projekta ne mogu se preimenovati."
+      "Preimenovanje je dostupno osobi koja je napravila kontrolnu tablu, svakome ko ima pravo uređivanja i vlasnicima i administratorima organizacije. Kontrolne table arhiviranog projekta ne mogu se preimenovati."
     ]
   }
 }

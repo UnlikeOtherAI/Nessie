@@ -68,12 +68,12 @@
     "items": [
       "Odoslanie e-mailu vždy čaká na vás. Žiadne nastavenie to nevypne.",
       "Vytvorenie dokumentu, pridanie textu do neho, pridanie riadkov a nahradenie buniek vždy čakajú na vás. Karta ukazuje presný text alebo bunky a schválenie zapíše presne to.",
-      "Vytvorenie udalosti v kalendári s hosťami, zmena zoznamu hostí udalosti a zrušenie udalosti čakajú na vás.",
-      "Udalosť bez hostí, zmena udalosti, ktorá nemení zoznam jej hostí, a vaša odpoveď na pozvánku nečakajú. Google môže hostí o zmene aj tak informovať.",
+      "Vytvorenie udalosti v kalendári s hosťami, pridanie hostí k udalosti, zmena udalosti, ktorá má hostí, a zrušenie udalosti čakajú na vaše schválenie.",
+      "Vytvorenie udalosti bez hostí, zmena udalosti, ktorá nemá hostí, bez pridania nikoho, a odpoveď na pozvánku nečakajú. Organizátor dostane vašu odpoveď.",
       "Písanie konceptov a usporiadanie e-mailov, vytvorenie odkazu Meet a uloženie súboru do Nessie nečakajú."
     ],
     "after": [
-      "Ak chcete, aby agent robil zmeny v kalendári za vás bez opýtania, otvorte svoj účet a použite <strong>Pomoc s kalendárom</strong> → <strong>Nechať agenta riešiť akcie v kalendári…</strong>. Vyberte <strong>Konať vždy, keď požiadam, bez potvrdzovania</strong>, alebo <strong>Rozhodnúť v rámci poznámky, ktorú napíšem</strong> a opíšte, čo môže rozhodnúť. Týka sa to len žiadostí, ktoré zadáte vy, nikdy plánov ani automatizácií, a nikdy odosielania e-mailov."
+      "Ak chcete, aby agent za vás robil zmeny v kalendári bez opýtania, otvorte svoj účet a použite <strong>Asistencia kalendára</strong> → <strong>Nechať agenta riešiť úkony v kalendári…</strong>. Zvoľte <strong>Konať vždy, keď požiadam, bez potvrdenia</strong> alebo <strong>Rozhodovať v rámci poznámky, ktorú napíšem</strong> a opíšte, čo smie rozhodnúť. Vaša poznámka sa porovná s tým, čo žiadosť hovorí, takže zrušenie a každá zmena udalosti, ktorá už má hostí, aj tak čakajú na vás. Týka sa to len žiadostí, ktoré zadáte vy, nikdy plánov ani automatizácií, a nikdy odosielania e-mailu."
     ]
   },
   "words": {

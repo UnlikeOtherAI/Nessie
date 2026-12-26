@@ -126,7 +126,7 @@
       "Parašykite <strong>Gavėjo instrukcijas</strong>. Kai paketinė užduotis baigiasi, agentas gauna rezultatus kartu su jomis."
     ],
     "after": [
-      "Paketinės užduoties puslapyje pristatymas rodomas kaip <strong>Neišsiųsta</strong>, <strong>Laukiama</strong>, <strong>Pristatyta</strong> arba <strong>Užblokuota</strong>. Jei jis užblokuotas, patikrinkite pokalbį ir pasirinkite <strong>Bandyti pristatyti dar kartą</strong>. Baigti elementai nevykdomi iš naujo. Tai, kad agentas yra pokalbyje, savaime nesuteikia jam teisės bendrinti ten duomenų, kurių kiti gali nematyti."
+      "Darbo puslapyje pristatymas rodomas kaip <strong>Neišsiųsta</strong>, <strong>Laukiama</strong>, <strong>Pristatyta</strong> arba <strong>Užblokuota</strong>. Jei užblokuota, patikrinkite pokalbį ir pasirinkite <strong>Bandyti pristatyti dar kartą</strong>. Jei gavėjo nebėra, atidarykite darbe <strong>Keisti gavėją</strong>, pasirinkite kitą gavėją, tada pasirinkite <strong>Bandyti pristatyti dar kartą</strong>. Baigti elementai nebevykdomi iš naujo. Tai, kad agentas yra pokalbyje, savaime nereiškia, kad jis gali ten bendrinti duomenis, kurių kiti nemato."
     ]
   },
   "run": {
@@ -134,7 +134,7 @@
     "steps": [
       "Pasirinkite <strong>Pradėti apdorojimą</strong>. Pirma importuojamas failas, tada elementai vykdomi vienas po kito.",
       "Sekite baigtų elementų skaičių. <strong>Atidaryti dabartinį elementą</strong> rodo šiuo metu vykdomą elementą, o <strong>Atnaujinti</strong> nuskaito naujausią būseną.",
-      "Norėdami laikinai sustabdyti, pasirinkite <strong>Pristabdyti paketinę užduotį</strong>. Dabartinis elementas sustoja, tada užduotis laukia. <strong>Tęsti paketinę užduotį</strong> tęsia darbą ir išlaiko baigtus rezultatus.",
+      "Norėdami laikinai sustabdyti, pasirinkite <strong>Pristabdyti paketinę užduotį</strong>. Dabartinis elementas sustoja, tada užduotis laukia. Kai ji sustojusi, <strong>Tęsti paketinę užduotį</strong> tęsia darbą ir išsaugo baigtus rezultatus.",
       "Norėdami sustabdyti galutinai, pasirinkite <strong>Atšaukti paketinę užduotį</strong>. Atšauktos paketinės užduoties tęsti negalima."
     ],
     "after": [
@@ -196,7 +196,7 @@
       },
       {
         "term": "Gavėjo nepavyko pasiekti",
-        "meaning": "Rezultatai išsaugoti. Patikrinkite agento pokalbį ir jo leidimą juos skaityti, tada bandykite pristatyti iš naujo."
+        "meaning": "Rezultatai išsaugoti. Patikrinkite agento pokalbį ir jo leidimą juos skaityti arba pasirinkite kitą gavėją su <strong>Keisti gavėją</strong> ir bandykite pristatyti dar kartą."
       },
       {
         "term": "Jūsų prieigai reikia naujo leidimo",

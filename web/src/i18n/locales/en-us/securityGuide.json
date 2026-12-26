@@ -151,8 +151,8 @@
   "verify": {
     "title": "Check and export the audit log",
     "steps": [
-      "Press <strong>Verify integrity</strong>. It checks every entry of the organization against the one before it.",
-      "Read the result. It says that all entries verified, how many older ones predate verification and cannot be checked, or where the trail does not match. Press <strong>Open that entry</strong> to see it.",
+      "Press <strong>Verify integrity</strong>. The entries of all teams in the organization are linked in one chain, so it checks each entry of that chain against the one before it. The counts in the result are only those of the selected team’s log.",
+      "Read the result. It says that all entries verified, how many older ones predate verification and cannot be checked, or where the trail does not match. Press <strong>Open that entry</strong> to see it. A mismatch in another team’s entry is reported without naming it.",
       "To take a copy, set your filters and press <strong>Export</strong>. You get a CSV file of every matching entry, or all of them if no filter is set."
     ],
     "after": [

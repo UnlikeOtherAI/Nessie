@@ -44,7 +44,7 @@
       "<strong>Projeyi aç</strong> seçeneğini seçin."
     ],
     "after": [
-      "Projeyi oluşturmak ilk incelemesini de başlatır. Son adım incelemenin başlatılamadığını söylerse projeyi açın ve <strong>Bir inceleme başlat</strong>’ı seçin."
+      "Projeyi oluşturmak ilk incelemeyi de başlatır. Son adım incelemenin başlatılamadığını söylerse projeyi açın ve adını verdiği düğmeye basın: <strong>Bir inceleme başlat</strong> veya <strong>Yeniden incele</strong>."
     ]
   },
   "review": {

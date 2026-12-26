@@ -82,8 +82,8 @@
     ],
     "after": [
       "Loendis saad avada <strong>Arvete seaded</strong>, avada ettevõtte vastavuskalendri, valida <strong>Määra vaikimisi</strong> või <strong>Arhiveeri</strong>. Salvestatud ettevõtet sellel ekraanil muuta ei saa. Esimene lisatud ettevõte võtab üle enne seda peetud kirjed.",
-      "Iga ettevõte peab oma raamatuid. Ettevõte, mille valid ülevaatel, on see, mille kontosid, tehinguid, kviitungeid, tarnijaid, pangaväljavõtteid, aruandeid ja pearaamatut sa näed ja muudad. Kui meeskonnal on rohkem kui üks ettevõte, nimetavad need lehed seda ülaosas. Valik on ainult sinu oma ega muuda midagi teistele inimestele.",
-      "Vaikimisi ettevõte on see, mida näed, kuni valid teise. Personalikulud, palk ja agendi ettevalmistatud kanded lähevad alati selle raamatutesse."
+      "Iga ettevõte peab oma raamatupidamist. Ettevõte, mille valid ülevaates, on see, mille kontosid, tehinguid, kviitungeid, tarnijaid, pangaväljavõtteid, aruandeid, pearaamatut ja palgaarvestust näed ja muudad. Kui meeskonnal on mitu ettevõtet, nimetavad need lehed selle ülaosas, ja link ühele kirjele, näiteks kontole või palgaperioodile, nimetab ka selle ettevõtte, nii et selle koopia avab samad raamatud. Valik on ainult sinu ega muuda midagi teiste jaoks.",
+      "Vaikimisi ettevõte on see, mida näed, kuni valid teise. Töötajate kulud, agendi ettevalmistatud kirjed ja failid, mille tood palgaarvestusse, lähevad alati selle raamatutesse."
     ]
   },
   "phone": {
@@ -116,7 +116,7 @@
       },
       {
         "term": "Vaikimisi ettevõte",
-        "meaning": "Ettevõte, mille kassaraamatut meeskond näeb."
+        "meaning": "Ettevõte, mida näed, kuni valid teise."
       },
       {
         "term": "Vastavusse viima",

@@ -151,8 +151,8 @@
   "verify": {
     "title": "Zkontrolujte a exportujte protokol auditu",
     "steps": [
-      "Klikněte na <strong>Ověřit integritu</strong>. Každý záznam organizace se porovná s předchozím.",
-      "Přečtěte si výsledek. Uvádí, že všechny záznamy jsou ověřené, kolik starších záznamů předchází ověřování a nelze je zkontrolovat, nebo kde se stopa neshoduje. Klikněte na <strong>Otevřít tento záznam</strong> a podívejte se na něj.",
+      "Stiskněte <strong>Ověřit integritu</strong>. Záznamy všech týmů v organizaci jsou propojeny jedním řetězcem, takže se každý záznam kontroluje proti předchozímu. Počty ve výsledku se týkají jen protokolu vybraného týmu.",
+      "Přečtěte si výsledek. Uvádí, že všechny záznamy jsou ověřeny, kolik starších záznamů předchází ověřování a nelze je zkontrolovat, nebo kde se stopa neshoduje. Stiskněte <strong>Otevřít tento záznam</strong>, abyste jej viděli. Nesoulad v záznamu jiného týmu se hlásí bez uvedení jeho názvu.",
       "Chcete-li si uložit kopii, nastavte filtry a klikněte na <strong>Export</strong>. Dostanete soubor CSV se všemi odpovídajícími záznamy, nebo se všemi záznamy, pokud není nastaven žádný filtr."
     ],
     "after": [

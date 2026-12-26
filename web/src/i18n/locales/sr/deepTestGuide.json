@@ -44,7 +44,7 @@
       "Izaberite <strong>Otvori projekat</strong>."
     ],
     "after": [
-      "Pravljenje projekta odmah pokreće i njegov prvi pregled. Ako poslednji korak kaže da pregled nije mogao da počne, otvorite projekat i izaberite <strong>Pokreni pregled</strong>."
+      "Kreiranjem projekta pokreće se i prvi pregled. Ako poslednji korak kaže da pregled nije mogao da počne, otvorite projekat i izaberite dugme koje navodi: <strong>Pokreni pregled</strong> ili <strong>Pregledaj ponovo</strong>."
     ]
   },
   "review": {

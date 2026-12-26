@@ -126,7 +126,7 @@
       "<strong>Webhooky.</strong> Nechajte iný systém písať do kanála. Pozri <webhooks>webhooky kanála</webhooks>."
     ],
     "after": [
-      "V časti <strong>Archivovať alebo odstrániť</strong> <strong>Archivovať</strong> skryje kanál zo zoznamu a <strong>Obnoviť z archívu</strong> ho vráti. Počas archivácie môže názov použiť iný kanál a potom sa pod týmto názvom nedá obnoviť. <strong>Odstrániť</strong> odstráni kanál pre všetkých v ňom a nedá sa to vrátiť späť."
+      "V časti <strong>Archivovať alebo odstrániť</strong> funkcia <strong>Archivovať</strong> skryje kanál zo zoznamu a <strong>Obnoviť</strong> ho vráti späť. Archivovaný kanál nájdete tak, že na konci ponuky Kanály otvoríte <strong>Archivované kanály</strong>, vyberiete kanál a otvoríte jeho podrobnosti. Kým je kanál archivovaný, môže si jeho názov vziať iný kanál, a potom pod týmto názvom už nebude možné obnoviť. <strong>Odstrániť</strong> kanál odstráni pre všetkých v ňom a nedá sa to vrátiť späť."
     ]
   },
   "announcements": {
@@ -140,7 +140,7 @@
       "Napíšte oznámenie, zaškrtnite <strong>Vyžaduje potvrdenie</strong> a odošlite ho."
     ],
     "items": [
-      "<strong>Povinné oznámenia správcov</strong> pošlú upozornenie pri každom príspevku správcu každej aktívnej osobe v tíme kanála, okrem hostí. Stlmenie kanála ich nevypne a kanál musí zostať verejný.",
+      "<strong>Povinné oznámenia správcov</strong> posiela upozornenie pri každom príspevku správcu každej aktívnej osobe v tíme kanála, okrem hostí a autora. Stlmenie kanála ich nevypne a kanál musí zostať verejný.",
       "Čitatelia stlačia <strong>Potvrdiť</strong>. Odpovede sú vypnuté pri oznámení, ktoré vyžaduje potvrdenie.",
       "Autor a ďalší správcovia oznámení stlačia <strong>Zobraziť potvrdenia</strong>, aby videli, kto oznámenie potvrdil, kto ho videl bez potvrdenia a kto ho ešte nevidel.",
       "Správca, ktorý oznámenie zverejnil, môže stlačiť <strong>Pripomenúť nepotvrdeným</strong>."

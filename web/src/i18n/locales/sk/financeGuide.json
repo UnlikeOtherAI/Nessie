@@ -82,8 +82,8 @@
     ],
     "after": [
       "V zozname môžete otvoriť <strong>Nastavenia faktúr</strong>, otvoriť kalendár súladu firmy, zvoliť <strong>Nastaviť ako predvolené</strong> alebo <strong>Archivovať</strong>. Uloženú firmu na tejto obrazovke nemožno upraviť. Prvá firma, ktorú pridáte, prevezme záznamy vedené pred ňou.",
-      "Každý podnik vedie vlastné účtovníctvo. Podnik, ktorý vyberiete v prehľade, je ten, ktorého účty, transakcie, bločky, dodávatelia, bankové výpisy, výkazy a hlavnú knihu vidíte a meníte. Ak má tím viac podnikov, tieto stránky ho uvádzajú v hornej časti. Výber je len váš a nič nemení pre ostatných ľudí.",
-      "Predvolený podnik je ten, ktorý vidíte, kým nevyberiete iný. Výdavky zamestnancov, mzdy a záznamy pripravené agentom vždy smerujú do jeho účtovníctva."
+      "Každá firma vedie vlastné účtovné knihy. Firma, ktorú zvolíte na prehľade, je tá, ktorej účty, transakcie, bloky, dodávatelia, bankové výpisy, výkazy, hlavná kniha a mzdy vidíte a meníte. Ak má tím viac firiem, tieto stránky to uvádzajú hore a odkaz na jeden záznam, napríklad na účet alebo výplatný beh, uvádza aj jeho firmu, takže jeho kópia otvorí tie isté účtovné knihy. Výber je iba váš a pre ostatných nič nemení.",
+      "Predvolená firma je tá, ktorú vidíte, kým nezvolíte inú. Výdavky zamestnancov, záznamy pripravené agentom a súbory, ktoré prinesiete do miezd, vždy idú do jej účtovných kníh."
     ]
   },
   "phone": {
@@ -116,7 +116,7 @@
       },
       {
         "term": "Predvolená firma",
-        "meaning": "Firma, ktorej peňažný denník tím vidí."
+        "meaning": "Firma, ktorú vidíte, kým nezvolíte inú."
       },
       {
         "term": "Zosúhlasiť",

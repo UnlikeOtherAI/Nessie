@@ -151,8 +151,8 @@
   "verify": {
     "title": "Comprueba y exporta el registro de auditoría",
     "steps": [
-      "Pulsa <strong>Verificar integridad</strong>. Comprueba cada entrada de la organización con la anterior.",
-      "Lee el resultado. Indica que todas las entradas están verificadas, cuántas entradas antiguas son anteriores a la verificación y no se pueden comprobar, o dónde la traza no coincide. Pulsa <strong>Abrir ese registro</strong> para verlo.",
+      "Pulsa <strong>Verificar integridad</strong>. Los registros de todos los equipos de la organización están enlazados en una sola cadena, así que se comprueba cada registro de esa cadena frente al anterior. Los recuentos del resultado son solo los del registro del equipo seleccionado.",
+      "Lee el resultado. Indica que todos los registros se verificaron, cuántos registros antiguos son anteriores a la verificación y no se pueden comprobar, o dónde el rastro no coincide. Pulsa <strong>Abrir ese registro</strong> para verlo. Una discrepancia en el registro de otro equipo se notifica sin decir de cuál se trata.",
       "Para guardar una copia, define tus filtros y pulsa <strong>Exportar</strong>. Obtienes un archivo CSV con cada entrada que coincida, o todas si no hay ningún filtro."
     ],
     "after": [

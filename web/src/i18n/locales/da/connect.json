@@ -83,7 +83,7 @@
       "<strong>Indstillinger:</strong> navn, job, instruktioner, personlighed, modelniveau og tænkning, indsats, arbejdskontekst, den stemme den taler med på et opkald, to-dos og standardkreditmålet for hver kørsel (vejledende, stopper aldrig arbejdet).",
       "<strong>AGENTS.md og personality.md:</strong> appen læser og gemmer disse filer med sine dokumentværktøjer. De beholder deres navne, og kun den, der må redigere agenten, kan gemme dem.",
       "<strong>Skills, underagenter, hukommelser, teamrum og triggers:</strong> hvilke skills den bruger, hvem den uddelegerer arbejde til, om den gemmer hukommelser, hvilke teamrum den er i, og hvad der vækker den.",
-      "<strong>Værktøjer, cloudbrowser og computere:</strong> hvad agenten må bruge, som dens <strong>Adgang</strong> viser, og hvilke computere den må arbejde på."
+      "<strong>Værktøjer, cloud-browser og computere:</strong> hvad agenten må bruge, som <strong>Avanceret → Adgang</strong> på dens side viser det, og hvilke computere den må arbejde på."
     ],
     "after": [
       "Hver ændring kræver samme rettighed som på agentens side. Beskyttede værktøjer, cloudbrowseren, teamrum og to-do-kontakten kræver en organisationsejer eller administrator. At lade en agent bruge en computer kræver en, der administrerer den computer.",

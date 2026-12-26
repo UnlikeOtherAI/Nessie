@@ -126,7 +126,7 @@
       "Shkruani <strong>Udhëzimet e marrësit</strong>. Kur puna mbaron, agjenti merr rezultatet bashkë me to."
     ],
     "after": [
-      "Faqja e punës tregon dorëzimin si <strong>Nuk u dërgua</strong>, <strong>Në pritje</strong>, <strong>Dorëzuar</strong> ose <strong>E bllokuar</strong>. Nëse është e bllokuar, kontrolloni bisedën dhe zgjidhni <strong>Provo përsëri dorëzimin</strong>. Artikujt e mbaruar nuk ekzekutohen përsëri. Të qenit në një bisedë nuk e lejon vetvetiu një agjent të ndajë aty të dhëna që të tjerët mund të mos i shohin."
+      "Faqja e punës e shfaq dërgimin si <strong>Nuk u dërgua</strong>, <strong>Në pritje</strong>, <strong>Dërguar</strong> ose <strong>E bllokuar</strong>. Nëse është e bllokuar, kontrolloni bisedën dhe zgjidhni <strong>Provo përsëri dërgimin</strong>. Nëse marrësi nuk është më aty, hapni <strong>Ndrysho marrësin</strong> te puna, zgjidhni një tjetër, pastaj zgjidhni <strong>Provo përsëri dërgimin</strong>. Artikujt e përfunduar nuk ekzekutohen përsëri. Të qenit në një bisedë nuk i lejon vetvetiu një agjenti të ndajë aty të dhëna që të tjerët nuk mund t’i shohin."
     ]
   },
   "run": {
@@ -134,7 +134,7 @@
     "steps": [
       "Zgjidhni <strong>Fillo përpunimin</strong>. Së pari importohet një skedar, pastaj artikujt ekzekutohen një nga një.",
       "Ndiqni numrin e artikujve të përfunduar. <strong>Hap artikullin aktual</strong> shfaq atë që po ekzekutohet tani, dhe <strong>Rifresko</strong> lexon gjendjen më të fundit.",
-      "Për të ndaluar për ca kohë, zgjidhni <strong>Vendos punën në grup në pauzë</strong>. Artikulli aktual ndalon, pastaj puna pret. <strong>Vazhdo punën në grup</strong> vazhdon dhe ruan rezultatet e mbaruara.",
+      "Për të ndaluar për një kohë, zgjidhni <strong>Ndalo punën në grup</strong>. Artikulli aktual ndalet, pastaj puna pret. Pasi të ketë ndaluar, <strong>Vazhdo punën në grup</strong> vazhdon dhe ruan rezultatet e kryera.",
       "Për të ndaluar përfundimisht, zgjidhni <strong>Anulo punën në grup</strong>. Një punë e anuluar nuk mund të vazhdohet."
     ],
     "after": [
@@ -196,7 +196,7 @@
       },
       {
         "term": "Marrësi nuk mund të arrihej",
-        "meaning": "Rezultatet janë ruajtur. Kontrolloni bisedën e agjentit dhe lejen e tij për t’i lexuar, pastaj provoni përsëri dërgimin."
+        "meaning": "Rezultatet janë ruajtur. Kontrolloni bisedën e agjentit dhe lejen e tij për t’i lexuar, ose zgjidhni një marrës tjetër me <strong>Ndrysho marrësin</strong>, pastaj provoni përsëri dërgimin."
       },
       {
         "term": "Qasja juaj duhet autorizuar përsëri",

@@ -68,12 +68,12 @@
     "items": [
       "Odeslání e-mailu vždy čeká na vás. Žádné nastavení to nevypne.",
       "Vytvoření dokumentu, přidání textu do něj, přidání řádků a nahrazení buněk čeká vždy na vás. Karta ukáže přesný text nebo buňky a schválení zapíše přesně to.",
-      "Vytvoření události s hosty, změna seznamu hostů události a zrušení události čekají na vás.",
-      "Událost bez hostů, změna události, která se nedotýká seznamu hostů, a vaše odpověď na pozvánku nečekají. Google může hosty o změně přesto informovat.",
+      "Vytvoření kalendářové události s hosty, přidání hostů k události, změna události, která má hosty, a zrušení události čekají na vaše potvrzení.",
+      "Vytvoření události bez hostů, změna události bez hostů, která nepřidá žádné, a odpověď na pozvánku nečekají. Organizátor dostane vaši odpověď.",
       "Psaní a třídění e-mailů, vytvoření odkazu na Meet a uložení souboru do Nessie nečekají."
     ],
     "after": [
-      "Chcete-li, aby agent za vás dělal změny v kalendáři bez dotazu, otevřete svůj účet a použijte <strong>Pomoc s kalendářem</strong> → <strong>Nechat agenta řešit akce v kalendáři…</strong>. Zvolte <strong>Jednat, kdykoli požádám, bez potvrzení</strong>, nebo <strong>Rozhodovat v mezích poznámky, kterou napíšu</strong>, a popište, co smí rozhodovat. Týká se to jen vašich požadavků, nikdy plánů ani automatizací, a nikdy odesílání e-mailů."
+      "Pokud chcete, aby agent za vás prováděl změny v kalendáři bez dotazu, otevřete svůj účet a použijte <strong>Pomoc s kalendářem</strong> → <strong>Povolit agentovi práci s kalendářem…</strong>. Zvolte <strong>Jednat na mou žádost bez dalšího potvrzení</strong>, nebo <strong>Rozhodovat podle mé poznámky</strong> a popište, co smí rozhodnout. Vaše poznámka se porovná s tím, co žádost říká, takže zrušení a každá změna události, která už má hosty, pořád čeká na vás. Platí to jen pro požadavky, které zadáte vy, nikdy pro plány a automatizace, a nikdy pro odesílání e-mailů."
     ]
   },
   "words": {

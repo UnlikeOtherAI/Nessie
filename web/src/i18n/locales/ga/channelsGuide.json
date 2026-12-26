@@ -126,7 +126,7 @@
       "<strong>Crúcaí gréasáin.</strong> Lig do chóras eile postáil isteach sa chainéal. Féach <webhooks>crúcaí gréasáin cainéil</webhooks>."
     ],
     "after": [
-      "Faoi <strong>Cartlann nó scrios</strong>, folaíonn <strong>Cartlannaigh</strong> an cainéal ón liosta, agus tugann <strong>Neamhchartlannaigh</strong> ar ais é. Is féidir le cainéal eile an t-ainm a ghlacadh le linn an chainéil a bheith sa chartlann, agus ansin ní féidir é a athbhunú faoin ainm sin. Baineann <strong>Scrios</strong> an cainéal do gach duine ann agus ní féidir é a chur ar ceal."
+      "Faoi <strong>Cartlannaigh nó scrios</strong>, folaíonn <strong>Cartlannaigh</strong> an cainéal ón liosta, agus tugann <strong>Díchartlannaigh</strong> ar ais é. Chun cainéal cartlannaithe a aimsiú, oscail <strong>Cainéil chartlannaithe</strong> ag deireadh roghchlár na gCainéal, roghnaigh an cainéal agus oscail a mhionsonraí. Is féidir le cainéal eile an t-ainm a ghlacadh fad a bhíonn an cainéal seo cartlannaithe, agus ansin ní fhéadfar é a athchur faoin ainm sin. Bainfidh <strong>Scrios</strong> an cainéal do gach duine sa chainéal, agus ní féidir é a aisiompú."
     ]
   },
   "announcements": {
@@ -140,7 +140,7 @@
       "Scríobh an fógra, marcáil <strong>Teastaíonn deimhniú</strong> agus seol é."
     ],
     "items": [
-      "<strong>Fógraí riaracháin éigeantacha</strong> seolann foláireamh le haghaidh gach postála riaracháin chuig gach duine gníomhach sa fhoireann atá sa chainéal, ach amháin aíonna. Ní múchann cainéal a chur ina thost iad seo, agus caithfidh an cainéal a bheith poiblí fós.",
+      "<strong>Fógraí riaracháin éigeantacha</strong> seolann foláireamh do gach post riaracháin chuig gach duine gníomhach sa fhoireann a bhfuil an cainéal ann, ach amháin cuairteoirí agus an t-údar. Ní chuireann cainéal balbh na fógraí seo as feidhm, agus caithfidh an cainéal fanacht poiblí.",
       "Brúigh <strong>Admhaigh</strong> mar léitheoir. Tá freagraí múchta ar fhógra a éilíonn deimhniú.",
       "Brúigh <strong>Féach ar na deimhnithe</strong> mar údar agus mar riarthóirí fógraí eile chun a fheiceáil cé a admhaigh, cé a chonaic gan deimhniú agus cé nár chonaic.",
       "Is féidir leis an riarthóir a phostáil é brú ar <strong>Cuir meabhrú chuig nach ndearna deimhniú</strong>."

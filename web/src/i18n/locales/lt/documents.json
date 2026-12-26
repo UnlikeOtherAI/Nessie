@@ -53,7 +53,7 @@
         "<strong>Diske</strong> atsiranda, kai elementas užima daugiau vietos nei jo dydis, pavyzdžiui todėl, kad saugomos ankstesnės versijos.",
         "<strong>Bendrinimas</strong> paprastais žodžiais pasako, kas gali jį matyti.",
         "<strong>Paieška</strong> rodo <strong>Ieškomas</strong>, <strong>Indeksuojama…</strong> arba <strong>Ruošiama paieška…</strong>. Aplankui suskaičiuojama, kas ieškoma, kas dar indeksuojama ir kas neindeksuota.",
-        "<strong>Indeksavimas nepavyko</strong> reiškia, kad Nessie negalėjo jo perskaityti. Paspauskite <strong>Bandyti dar kartą</strong> arba pasirinkite <strong>Bandyti indeksuoti dar kartą</strong> iš elemento meniu, jei galite jį redaguoti.",
+        "<strong>Indeksavimas nepavyko</strong> reiškia, kad Nessie negalėjo jo perskaityti. Jei galite jį redaguoti, čia paspauskite <strong>Bandyti dar kartą</strong> arba pasirinkite <strong>Bandyti indeksuoti dar kartą</strong> iš jo meniu.",
         "<strong>Neindeksuota</strong> nurodo priežastį: dokumentas vis dar juodraštis, failo tipas negali būti ieškomas, jis didesnis nei 128 MiB, jame nerasta teksto arba skaičiuoklė dar neturi išsaugotos versijos."
       ]
     },
@@ -413,7 +413,7 @@
         "Enter atidaro elementą. Rodyklė dešinėn atidaro aplanką, o rodyklė kairėn grįžta atgal.",
         "Surinkite pavadinimo pradžią, kad peršoktumėte prie jo.",
         "F2 pervadina, Delete ištrina paklausus, o Escape panaikina pažymėjimą.",
-        "Ctrl+A pažymi viską, Ctrl+I atidaro <strong>Gauti informaciją</strong>, o Ctrl+Shift+N sukuria naują aplanką. Naršyklė gali pasilaikyti Ctrl+Shift+N sau.",
+        "Ctrl+A pažymi viską, o Ctrl+I atidaro <strong>Gauti informaciją</strong>. Shift+N sukuria naują aplanką.",
         "Shift+F10 arba klavišas Menu atidaro elemento meniu."
       ]
     },

@@ -92,7 +92,7 @@
       "Amikor a Nessie megjeleníti a <strong>Computer connected</strong> üzenetet, válassza a <strong>Folytatás</strong> lehetőséget, és döntse el, ki más használhatja."
     ],
     "after": [
-      "Így csatlakoztatott számítógép csak akkor működik, ha a Nessie Desktop fut. Amikor újra megnyitja az alkalmazást, magától újracsatlakozik, kivéve, ha Ön leállította. Ha a számítógép továbbra is offline-ként látszik, lehet, hogy a verziója régebbi: nyissa meg a számítógépet a <strong>Számítógépek</strong> részben, válassza a <strong>Nessie Computer indítása vagy leállítása ezen az eszközön</strong> lehetőséget, majd a <strong>Számítógép indítása</strong> gombot.",
+      "Az így csatlakoztatott számítógép csak akkor működik, ha a Nessie Desktop fut. A Nessie Desktop megjegyzi azt a számítógépet, amelyet csatlakoztatott vagy elindított, és amikor újra megnyitja az alkalmazást, újra csatlakoztatja, kivéve, ha leállította. A régebbi verziók ezt nem jegyezték meg. Ha éppen frissített, és a számítógép offline állapotban jelenik meg, indítsa el egyszer: nyissa meg a számítógépet a <strong>Számítógépek</strong> menüpontban, válassza a <strong>Nessie Computer indítása vagy leállítása ezen az eszközön</strong> lehetőséget, majd a <strong>Számítógép indítása</strong> gombot.",
       "Ha a számítógépnek folyamatosan elérhetőnek kell lennie, vagy ha programokat és további mappákat is engedélyezne, telepítse a <setup>Nessie Computert</setup>, és azt csatlakoztassa."
     ]
   },

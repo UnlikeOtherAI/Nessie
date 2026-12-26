@@ -151,8 +151,8 @@
   "verify": {
     "title": "Preverite in izvozite revizijsko sled",
     "steps": [
-      "Pritisnite <strong>Preveri celovitost</strong>. Vsak vnos organizacije se primerja s prejšnjim.",
-      "Preberite rezultat. Pove, da so bili vsi vnosi preverjeni, koliko starejših vnosov je nastalo pred preverjanjem in jih ni mogoče preveriti, ali kje se sled ne ujema. Pritisnite <strong>Odpri ta vnos</strong>, da ga vidite.",
+      "Pritisnite <strong>Preveri celovitost</strong>. Vnosi vseh ekip v organizaciji so povezani v eno verigo, zato se vsak vnos v tej verigi preveri glede na prejšnjega. Števila v rezultatu so samo za dnevnik izbrane ekipe.",
+      "Preberite rezultat. Pove, ali so vsi vnosi preverjeni, koliko starejših vnosov je nastalo pred preverjanjem in jih ni mogoče preveriti, ali kje se sled ne ujema. Pritisnite <strong>Odpri ta vnos</strong>, da ga pogledate. Neujemanje v vnosu druge ekipe je prijavljeno, vendar brez navedbe, za katero ekipo gre.",
       "Če želite shraniti kopijo, nastavite filtre in pritisnite <strong>Izvozi</strong>. Dobite datoteko CSV z vsakim ustreznim vnosom oziroma z vsemi, če filter ni nastavljen."
     ],
     "after": [

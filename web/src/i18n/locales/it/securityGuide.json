@@ -151,8 +151,8 @@
   "verify": {
     "title": "Verifica ed esporta il registro di controllo",
     "steps": [
-      "Premi <strong>Verifica integrità</strong>. Controlla ogni voce dell’organizzazione rispetto a quella precedente.",
-      "Leggi il risultato. Indica che tutte le voci sono verificate, quante voci più vecchie risalgono a prima della verifica e non possono essere controllate, oppure dove la traccia non corrisponde. Premi <strong>Apri questa voce</strong> per vederla.",
+      "Premi <strong>Verifica integrità</strong>. Le voci di tutti i team dell’organizzazione sono collegate in un’unica catena, quindi il controllo confronta ogni voce di quella catena con la precedente. I conteggi nel risultato riguardano solo il registro del team selezionato.",
+      "Leggi il risultato. Indica che tutte le voci sono verificate, quante voci più vecchie precedono la verifica e non possono essere controllate, oppure dove la traccia non corrisponde. Premi <strong>Apri questa voce</strong> per vederla. Una mancata corrispondenza in una voce di un altro team viene segnalata senza indicarne il nome.",
       "Per salvarne una copia, imposta i filtri e premi <strong>Esporta</strong>. Ottieni un file CSV con ogni voce corrispondente, o con tutte se non è impostato alcun filtro."
     ],
     "after": [

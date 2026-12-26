@@ -479,7 +479,7 @@
         },
         "channelsInbox": {
           "title": "Kotak masuk Saluran",
-          "covers": "Belum dibaca, ruang, pesan langsung, utas dan pencarian; tandai sudah dibaca dan balas."
+          "covers": "Belum dibaca, ruang, pesan langsung, utas, dan pencarian; tandai sebagai sudah dibaca, balas, dan keluar dari saluran."
         },
         "calendar": {
           "title": "Kalender",

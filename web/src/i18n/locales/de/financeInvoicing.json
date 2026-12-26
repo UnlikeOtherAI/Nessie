@@ -11,7 +11,7 @@
     "items": [
       "<strong>Finanzen</strong> › <strong>Rechnungen</strong>, mit den Ansichten <strong>Alle ausgestellten Rechnungen</strong>, <strong>Entwürfe</strong> und <strong>Zur Ausstellung bereit</strong>.",
       "<strong>Finanzen</strong> › <strong>Gutschriften</strong> und <strong>Finanzen</strong> › <strong>Erhaltene Zahlungen</strong>.",
-      "<strong>Admin</strong> › <strong>Finanzeinstellungen</strong> › <strong>Aussteller und Nummerierung</strong> für Ihre Betriebsangaben und Nummernkreise.",
+      "<strong>Admin</strong> › <strong>Finanzeinstellungen</strong> › <strong>Aussteller und Nummerierung</strong> für Ihre Unternehmensangaben und Nummernkreise.",
       "Der Datensatz eines Kunden unter <strong>Klienten</strong> › <strong>Finanzen</strong> zeigt, was dieser Kunde schuldet."
     ],
     "after": [
@@ -22,17 +22,17 @@
     "title": "Bevor Sie beginnen",
     "items": [
       "Akzeptieren Sie die Bedingungen für Finanzen und prüfen Sie Ihren Zugriff. <finance>Finanzen: Erste Schritte</finance> erklärt beides.",
-      "Legen Sie jede Firma, jedes Einzelunternehmen oder einen anderen Betrieb, für den Sie Rechnungen stellen, als <finance>Geschäftseinheit</finance> an.",
+      "Legen Sie jede Firma, jedes Einzelunternehmen oder ein anderes Unternehmen, für das Sie Rechnungen stellen, als <finance>Geschäftseinheit</finance> an.",
       "Richten Sie die <crm>Kundendaten</crm> des Teams ein. Eine Rechnung wird aus diesen Datensätzen an einen Kunden gestellt."
     ]
   },
   "issuer": {
     "title": "Aussteller, Logo und Nummernkreise einrichten",
     "text": [
-      "Jede Geschäftseinheit führt eigene Betriebsangaben, Logo, Layout, Bankangaben, Nummernkreise, Entwürfe und ausgestellte Rechnungen. Um die Einrichtung einer Einheit zu öffnen, wählen Sie <strong>Rechnungseinstellungen</strong> auf der Finanzübersicht oder unter <strong>Finanzeinstellungen</strong> › <strong>Geschäftseinheiten</strong>."
+      "Jede Geschäftseinheit führt eigene Unternehmensangaben, Logo, Layout, Bankangaben, Nummernkreise, Entwürfe und ausgestellte Rechnungen. Um die Einrichtung einer Einheit zu öffnen, wählen Sie <strong>Rechnungseinstellungen</strong> auf der Finanzübersicht oder unter <strong>Finanzeinstellungen</strong> › <strong>Geschäftseinheiten</strong>."
     ],
     "steps": [
-      "Öffnen Sie <strong>Admin</strong> › <strong>Finanzeinstellungen</strong> › <strong>Aussteller und Nummerierung</strong>. Hat das Team mehr als einen Betrieb, wählen Sie unter <strong>Geschäftseinheit</strong> den, den Sie einrichten.",
+      "Öffnen Sie <strong>Admin</strong> › <strong>Finanzeinstellungen</strong> › <strong>Aussteller und Nummerierung</strong>. Hat das Team mehr als ein Unternehmen, wählen Sie unter <strong>Geschäftseinheit</strong> das, das Sie einrichten.",
       "Ist noch nichts gespeichert, wählen Sie <strong>Aus Geschäftseinheit übernehmen</strong>, um vom Datensatz der Einheit aus zu starten.",
       "Geben Sie unter <strong>Unternehmensdaten</strong> den amtlichen Namen, die Rechtsform, die Anschrift, die Registrierungen und die Kontakt- und Registerangaben ein, die auf Ihren Dokumenten erscheinen müssen.",
       "Prüfen Sie unter <strong>Steuern und Regeln</strong> das Land, wählen Sie die Währung und erfassen Sie die Umsatzsteuer-Registrierung mit den Daten, an denen sie gültig ist. Geben Sie nur Daten ein, die Sie belegen können. Ein unbekanntes Enddatum und kein Enddatum sind verschiedene Antworten.",
@@ -49,15 +49,15 @@
   "countryRules": {
     "title": "Was die Länderregeln abdecken",
     "text": [
-      "Das Ausstellungsland richtet sich nach der Betriebseinheit. Nessie hat Rechnungsregeln für die 27 EU-Länder und das Vereinigte Königreich. Jede Auswahl unter <strong>Belegregeln</strong> zeigt die Zeiträume, die sie abdeckt. Das Ausstellungs- und das Lieferdatum einer Rechnung müssen beide darin liegen: 2026 und 2027 für die EU- und UK-Regeln, und nur 2026 für die beiden älteren UK- und tschechischen Regelwerke. Wenn Sie ein Land wählen, zeigt eine Karte unter <strong>Steuern und Regeln</strong> Währung, Regelsteuersatz und ermäßigten USt-Satz, Format der USt-Nummer, Handelsregister, wie lange Unterlagen aufbewahrt werden müssen und ob elektronische Rechnungen verlangt sind.",
-      "Nutzt Ihr Betrieb noch ein älteres UK- oder tschechisches Regelwerk, ändern Sie es, bevor Sie für 2027 abrechnen. Ein Finanz-Administrator öffnet <strong>Admin</strong> › <strong>Finanzeinstellungen</strong> › <strong>Aussteller und Nummerierung</strong> › <strong>Steuern und Regeln</strong>, wählt unter <strong>Belegregeln</strong> das neuere Regelwerk und wählt <strong>Ausstellerdaten speichern</strong>. Erstellen Sie zuerst alle Gutschriften für Rechnungen, die nach den älteren Regeln ausgestellt wurden. Eine Gutschrift braucht die Regeln, nach denen ihre Rechnung ausgestellt wurde, und diese Regeln gelten nicht für eine Gutschrift mit einem Datum nach dem 31. Dezember 2026."
+      "Das Ausstellungsland richtet sich nach der Geschäftseinheit. Nessie hat Rechnungsregeln für die 27 EU-Länder und das Vereinigte Königreich. Jede Auswahl unter <strong>Belegregeln</strong> zeigt die Zeiträume, die sie abdeckt. Das Ausstellungs- und das Lieferdatum einer Rechnung müssen beide darin liegen: 2026 und 2027 für die EU- und UK-Regeln, und nur 2026 für die beiden älteren UK- und tschechischen Regelwerke. Wenn Sie ein Land wählen, zeigt eine Karte unter <strong>Steuern und Regeln</strong> Währung, Regelsteuersatz und ermäßigten USt-Satz, Format der USt-Nummer, Handelsregister, wie lange Unterlagen aufbewahrt werden müssen und ob elektronische Rechnungen verlangt sind.",
+      "Nutzt Ihr Unternehmen noch ein älteres UK- oder tschechisches Regelwerk, ändern Sie es, bevor Sie für 2027 abrechnen. Ein Finanz-Administrator öffnet <strong>Admin</strong> › <strong>Finanzeinstellungen</strong> › <strong>Aussteller und Nummerierung</strong> › <strong>Steuern und Regeln</strong>, wählt unter <strong>Belegregeln</strong> das neuere Regelwerk und wählt <strong>Ausstellerdaten speichern</strong>. Erstellen Sie zuerst alle Gutschriften für Rechnungen, die nach den älteren Regeln ausgestellt wurden. Eine Gutschrift braucht die Regeln, nach denen ihre Rechnung ausgestellt wurde, und diese Regeln gelten nicht für eine Gutschrift mit einem Datum nach dem 31. Dezember 2026."
     ],
     "items": [
-      "Die EU- und UK-Regeln decken Rechnungen mit Normal-, ermäßigtem und nullprozentigem Steuersatz ab, Rechnungen von einem Betrieb ohne USt-Registrierung, Reverse Charge zwischen EU-Betrieben, Ausfuhren außerhalb des Umsatzsteuerbereichs sowie die lokale USt-Umrechnung bei einer Rechnung in Fremdwährung. Die älteren UK- und tschechischen Regeln decken nur Inlandsrechnungen mit Normalsteuersatz oder von einem Betrieb ohne USt-Registrierung ab. Steuerbefreite Umsätze sind nicht abgedeckt.",
+      "Die EU- und UK-Regeln decken Rechnungen mit Normal-, ermäßigtem und nullprozentigem Steuersatz ab, Rechnungen von einem Unternehmen ohne USt-Registrierung, Reverse Charge zwischen EU-Unternehmen, Ausfuhren außerhalb des Umsatzsteuerbereichs sowie die lokale USt-Umrechnung bei einer Rechnung in Fremdwährung. Die älteren UK- und tschechischen Regeln decken nur Inlandsrechnungen mit Normalsteuersatz oder von einem Unternehmen ohne USt-Registrierung ab. Steuerbefreite Umsätze sind nicht abgedeckt.",
       "Optionen mit der Markierung <strong>(nicht unterstützt)</strong>, etwa Ist-Versteuerung, Pauschalverfahren, Margenbesteuerung, Umsatzsteuergruppen, Gutschriftverfahren und Nordirland, lassen sich nicht zum Ausstellen eines Belegs verwenden.",
       "Vereinigtes Königreich: Umsatzsteuer mit regulärem Satz braucht außerdem eine datierte Steuerzeitpunkt-Regel mit Nachweis. Diese Seite zeigt, ob eine erfasst ist, und kann sie nicht ergänzen. Ohne sie können Sie keine Rechnung mit regulärem Satz für das Vereinigte Königreich ausstellen.",
       "Tschechische Republik: Die für den Geschäftsvorfall und für die Buchung Verantwortlichen geben jeweils eine Erklärung ab, bevor ein Beleg ausgestellt werden kann.",
-      "Verlangt ein Land strukturierte elektronische Rechnungen, sagt die Karte das, und Nessie kann die Rechnung nicht als PDF erstellen. Für Inlandsrechnungen von USt-registrierten Betrieben gilt dies für Deutschland und die Slowakei ab dem 1. Januar 2027."
+      "Verlangt ein Land strukturierte elektronische Rechnungen, sagt die Karte das, und Nessie kann die Rechnung nicht als PDF erstellen. Für Inlandsrechnungen von USt-registrierten Unternehmen gilt dies für Deutschland und die Slowakei ab dem 1. Januar 2027."
     ]
   },
   "drafts": {

@@ -126,7 +126,7 @@
       "<strong>Webhook.</strong> Biarkan sistem lain memposting ke kanal. Lihat <webhooks>webhook kanal</webhooks>."
     ],
     "after": [
-      "Di bawah <strong>Arsipkan atau hapus</strong>, <strong>Arsipkan</strong> menyembunyikan kanal dari daftar dan <strong>Batalkan arsip</strong> mengembalikannya. Kanal lain dapat memakai nama itu selama kanal diarsipkan, dan kemudian kanal tidak dapat dipulihkan dengan nama tersebut. <strong>Hapus</strong> menghapus kanal untuk semua orang di dalamnya dan tidak dapat dibatalkan."
+      "Di bawah <strong>Arsipkan atau hapus</strong>, <strong>Arsipkan</strong> menyembunyikan saluran dari daftar dan <strong>Batalkan pengarsipan</strong> mengembalikannya. Untuk mencari saluran yang diarsipkan, buka <strong>Saluran diarsipkan</strong> di bagian akhir menu Saluran, pilih saluran itu, lalu buka detailnya. Saluran lain mungkin memakai nama itu selama saluran ini diarsipkan, sehingga saluran ini tidak bisa dipulihkan dengan nama tersebut. <strong>Hapus</strong> menghapus saluran untuk semua orang di dalamnya dan tidak dapat dibatalkan."
     ]
   },
   "announcements": {
@@ -140,7 +140,7 @@
       "Tulis pengumuman, centang <strong>Perlu konfirmasi</strong> dan kirim."
     ],
     "items": [
-      "<strong>Pengumuman admin wajib</strong> mengirim peringatan untuk setiap posting admin kepada setiap orang aktif di tim kanal, kecuali tamu. Membisukan kanal tidak mematikannya, dan kanal harus tetap publik.",
+      "<strong>Pengumuman admin wajib</strong> mengirim pemberitahuan untuk setiap unggahan admin kepada setiap orang aktif di tim saluran itu, kecuali tamu dan penulisnya. Membisukan saluran tidak mematikan ini, dan saluran harus tetap publik.",
       "Pembaca menekan <strong>Konfirmasi</strong>. Balasan dinonaktifkan pada pengumuman yang memerlukan konfirmasi.",
       "Penulis dan admin pengumuman lain menekan <strong>Lihat konfirmasi</strong> untuk melihat siapa yang sudah mengonfirmasi, siapa yang sudah melihatnya tanpa mengonfirmasi, dan siapa yang belum melihatnya.",
       "Admin yang memposting pengumuman dapat menekan <strong>Ingatkan yang belum konfirmasi</strong>."
