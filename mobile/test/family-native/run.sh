@@ -87,8 +87,31 @@ why_failed() {
     2>/dev/null | tail -60 | cut -c1-400 || true
 }
 
-ONLY=()
-for name in ${FAMILY_ONLY:-}; do ONLY+=("-only-testing:FamilyWalk/$name"); done
+# What to walk in the light and what in the dark. The dark has a pass of its own.
+LIGHT=()
+DARK=()
+for name in ${FAMILY_ONLY:-}; do
+  case "$name" in
+    FamilyDarkTests*) DARK+=("-only-testing:FamilyWalk/$name") ;;
+    *) LIGHT+=("-only-testing:FamilyWalk/$name") ;;
+  esac
+done
+if [ -z "${FAMILY_ONLY:-}" ]; then
+  LIGHT=("-skip-testing:FamilyWalk/FamilyDarkTests")
+  DARK=("-only-testing:FamilyWalk/FamilyDarkTests")
+fi
+
+# walk <device> <light|dark> <selection…>
+walk() {
+  local device="$1" look="$2" log="$OUT/test-$1-$2.log"; shift 2
+  [ "$#" -gt 0 ] || return 0
+  xcrun simctl ui "$device" appearance "$look"
+  if ! TEST_RUNNER_FAMILY_SHOTS="$OUT/shots" run_xcodebuild "$log" "$device" test-without-building "$@"; then
+    FAILED=1
+    why_failed "$device"
+  fi
+  grep -E "Test Case .*(passed|failed)|: error: " "$log" | cut -c1-600 || true
+}
 
 FAILED=0
 FIRST=1
@@ -110,12 +133,8 @@ for device in $DEVICES; do
       xcrun simctl spawn "$device" defaults write "$domain" "$key" -bool false || true
     done
   done
-  if ! TEST_RUNNER_FAMILY_SHOTS="$OUT/shots" \
-    run_xcodebuild "$OUT/test-$device.log" "$device" test-without-building ${ONLY[@]+"${ONLY[@]}"}; then
-    FAILED=1
-    why_failed "$device"
-  fi
-  grep -E "Test Case .*(passed|failed)|: error: " "$OUT/test-$device.log" | cut -c1-600 || true
+  walk "$device" light ${LIGHT[@]+"${LIGHT[@]}"}
+  walk "$device" dark ${DARK[@]+"${DARK[@]}"}
   xcrun simctl shutdown "$device" >/dev/null 2>&1 || true
 done
 exit "$FAILED"

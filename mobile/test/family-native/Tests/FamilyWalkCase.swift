@@ -116,10 +116,9 @@ class FamilyWalkCase: XCTestCase {
 
   /// Starts the app as somebody, on one of its addresses. The sign-in stays on the device, so only
   /// a new person meets the sign-in screen. With nobody the app has lost its sign-in.
-  func open(_ path: String = "", person: String? = "parent", dark: Bool = false) throws {
+  func open(_ path: String = "", person: String? = "parent") throws {
     continueAfterFailure = false
     app.terminate()
-    XCUIDevice.shared.appearance = dark ? .dark : .light
     try server("keep" + (person.map { "?person=" + $0 } ?? ""))
     app.launchArguments = ["-AppleLanguages", "(en-GB)", "-AppleLocale", "en_GB"]
     app.launch()
