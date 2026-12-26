@@ -39,7 +39,7 @@ export const STORES = [
   // The recent channels, under a key with the person's id.
   [`${CHAT_IOS}ShellAttention.swift`, 3, 'person'],
   // The business chosen in a team, under a `PersonStore` key.
-  [`${CHAT_IOS}Finance/FinanceHomeData.swift`, 2, 'person'],
+  [`${CHAT_IOS}Finance/FinanceHomeData.swift`, 4, 'person'],
   [`${CHAT_IOS}ChannelsHomeTreeStore.swift`, 2, 'person'],
   [`${CHAT_IOS}ChatTicketCreateView.swift`, 2, 'person'],
   // The installation's own files are in `VoiceUsageRelay.swift`, and go before their number does.

@@ -16,6 +16,6 @@ export function FinanceBusinessLine() {
     data-nessie-private
   >
     <CountryFlag country={activeEntity.countryCode} />
-    <span className="min-w-0 [overflow-wrap:anywhere]">{t('entities.current', { name: activeEntity.name })}</span>
+    <span className="min-w-0 [overflow-wrap:anywhere]">{t('entities.business')}: <bdi>{activeEntity.name}</bdi></span>
   </p>
 }

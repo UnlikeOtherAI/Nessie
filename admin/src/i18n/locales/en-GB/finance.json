@@ -1975,7 +1975,7 @@
     "addTitle": "Add business entity",
     "empty": "No business entities added yet.",
     "defaultBadge": "Default",
-    "current": "Business: {{name}}",
+    "business": "Business",
     "vatLabel": "VAT {{number}}",
     "kinds": {
       "company": "Company",

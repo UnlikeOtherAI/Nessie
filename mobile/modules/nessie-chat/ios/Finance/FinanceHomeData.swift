@@ -1,7 +1,7 @@
 import Foundation
 
 /// The business this person last chose in this team, kept as the web keeps it, so that every Finance
-/// address without an `entityId` opens it. It is all Finance keeps on the device.
+/// address without an `entityId` opens it. Finance keeps it, and which business is the team's default, on the device.
 enum FinanceBusiness {
   private static func key(_ session: FinanceSession) -> String {
     PersonStore.key("finance.entity." + session.api.teamID, user: session.api.userID)
@@ -9,9 +9,40 @@ enum FinanceBusiness {
 
   static func chosen(_ session: FinanceSession) -> String? { UserDefaults.standard.string(forKey: key(session)) }
 
-  static func choose(_ id: String, _ session: FinanceSession) {
+  static func choose(_ id: String?, _ session: FinanceSession) {
     UserDefaults.standard.set(id, forKey: key(session))
   }
+
+  /// Forgets a remembered business that is no longer there. True when there was one.
+  static func gone(_ entities: FinanceEntities, _ session: FinanceSession) -> Bool {
+    guard entities.visible, let id = chosen(session), id != entities.id else { return false }
+    choose(nil, session)
+    return true
+  }
+
+  private static func defaultKey(_ session: FinanceSession) -> String {
+    PersonStore.key("finance.entity.default." + session.api.teamID, user: session.api.userID)
+  }
+
+  /// The team's default business, as it was last read. A retry after a restart must find its own request.
+  static func teamDefault(_ session: FinanceSession) -> String? {
+    UserDefaults.standard.string(forKey: defaultKey(session))
+  }
+
+  static func learn(_ teamDefault: String, _ session: FinanceSession) {
+    UserDefaults.standard.set(teamDefault, forKey: defaultKey(session))
+  }
+}
+
+extension FinanceSession {
+  /// The business whose books this page reads and writes: the one its address names, else the one last
+  /// chosen. Nil is the team's default.
+  var business: String? { route.params["entityId"] ?? FinanceBusiness.chosen(self) }
+
+  /// A business other than the default. The same command for two businesses is two operations.
+  var otherBusiness: String? { business.flatMap { $0 == FinanceBusiness.teamDefault(self) ? nil : $0 } }
+
+  func booked(_ path: String) -> String { FinanceBookPath.named(path, business) }
 }
 
 struct FinanceEntities {
@@ -28,6 +59,7 @@ struct FinanceEntities {
       Set(active.map(\.id)).count == active.count,
       active.allSatisfy({ scope.selected($0) && UUID(uuidString: $0.id) != nil && !$0["slug"].text.isEmpty })
     else { throw URLError(.badServerResponse) }
+    if visible { FinanceBusiness.learn(page["defaultEntityId"].text, session) }
     rows = active
     if let requested {
       let key = requested.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -44,7 +76,9 @@ struct FinanceEntities {
     }
   }
 
-  func path(_ address: String) -> String {
+  func path(_ address: String) -> String { Self.path(address, id) }
+
+  static func path(_ address: String, _ id: String?) -> String {
     guard let id else { return address }
     return address + (address.contains("?") ? "&" : "?") + "entityId=" + id
   }
@@ -56,8 +90,10 @@ struct HomeSource {
   let failed: Bool
   static let absent = Self(data: .null, failed: false)
 
-  static func read(_ session: FinanceSession, _ path: String, enabled: Bool = true) async throws -> Self {
-    try await read(enabled: enabled) { try await session.scoped(path) }
+  static func read(
+    _ session: FinanceSession, _ path: String, enabled: Bool = true, anyBusiness: Bool = false
+  ) async throws -> Self {
+    try await read(enabled: enabled) { try await session.scoped(path, anyBusiness: anyBusiness) }
   }
 
   static func read(enabled: Bool, load: () async throws -> ChatValue) async throws -> Self {
@@ -103,19 +139,26 @@ struct FinanceHomeData {
   static func load(_ session: FinanceSession, includeReports: Bool = true) async throws -> Self {
     let requestedEntity = session.route.params["entityId"]
     let defaultEntity = requestedEntity == nil
+    let chosen = defaultEntity ? FinanceBusiness.chosen(session) : nil
     async let entities = HomeSource.read(session, "entities")
-    async let settings = HomeSource.read(session, "cash?area=preferences&page=1&search=")
-    async let ledger = HomeSource.read(session, "general-ledger")
+    // The menu asks only what the person may do, which is the same for every business.
+    let menu = !includeReports
+    async let settings = HomeSource.read(session, "cash?area=preferences&page=1&search=", anyBusiness: menu)
+    async let ledger = HomeSource.read(session, "general-ledger", anyBusiness: menu)
     async let caps = HomeSource.read(session, "drafts/capabilities")
     async let homeRead = HomeSource.read(session, "cash/reports/home", enabled: includeReports)
     async let overviewRead = HomeSource.read(session, "cash/reports/overview", enabled: includeReports)
-    async let defaultNative = HomeSource.read(session, "native/context", enabled: defaultEntity)
+    async let defaultNative = HomeSource.read(
+      session, FinanceEntities.path("native/context", chosen), enabled: defaultEntity)
     async let defaultInventory = HomeSource.read(enabled: includeReports && defaultEntity) {
-      try await session.draftInventory("drafts?limit=1", limit: 1)
+      try await session.draftInventory(FinanceEntities.path("drafts?limit=1", chosen), limit: 1)
     }
 
     let source = try await entities
     let selection = try FinanceEntities(source.data, requested: requestedEntity, session: session)
+    if chosen != nil, FinanceBusiness.gone(selection, session) {
+      return try await load(session, includeReports: includeReports)
+    }
     let valid = !selection.invalid && !source.failed
 
     let context: HomeSource
@@ -134,7 +177,8 @@ struct FinanceHomeData {
     }
     let cash = (includeReports && prefs.data != .null) ? rawHome : .absent
     let report = (includeReports && prefs.data != .null) ? rawOverview : .absent
-    let inputs = [source, prefs, access, context, cash, report, books, drafts]
+    // An address that names no business of this team has its own message.
+    let inputs = selection.invalid ? [source] : [source, prefs, access, context, cash, report, books, drafts]
     try validate(prefs.data, context.data, cash.data, report.data, selection)
     let started = cash.data["started"].yes || context.data["ledger"] != .null
       || books.data["book"] != .null || !drafts.data["drafts"].items.isEmpty

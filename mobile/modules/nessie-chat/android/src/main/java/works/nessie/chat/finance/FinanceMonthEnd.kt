@@ -84,7 +84,7 @@ internal fun FinanceDownload(session: PageSession, label: String, name: String, 
     val files = LocalFinanceFiles.current
     NessieSection {
         NessieListRow(label, subtitle = name, accessory = NessieRowAccessory.Chevron,
-            onClick = { if (current() && !files.busy) files.save("$FINANCE_API/$path", name) })
+            onClick = { if (current() && !files.busy) files.save(session.booked("$FINANCE_API/$path"), name) })
     }
 }
 

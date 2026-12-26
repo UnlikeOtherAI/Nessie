@@ -20,9 +20,10 @@ struct FinanceSession {
     if active { action("navigate", address) }
   }
 
-  func scoped(_ path: String, body: [String: Any]? = nil) async throws -> ChatValue {
+  func scoped(_ path: String, body: [String: Any]? = nil, anyBusiness: Bool = false) async throws -> ChatValue {
     guard active else { throw CancellationError() }
-    let data = try await api.get("/api/v1/finance/" + path, body == nil ? "GET" : "POST", body)
+    let address = anyBusiness ? path : booked(path)
+    let data = try await api.get("/api/v1/finance/" + address, body == nil ? "GET" : "POST", body)
     try Task.checkCancellation()
     guard active, data["organizationId"].text == api.organizationID, data["teamId"].text == api.teamID
     else { throw URLError(.badServerResponse) }
@@ -195,6 +196,7 @@ private struct FinanceAdmission: View {
             case .time: FinanceTime(session: session)
             }
           }
+          .modifier(FinanceBookScope(session: session))
         } else {
           FinanceTerms(api: api, document: status["document"], path: route.path,
                        decline: { action("navigate", "/channels") },

@@ -35,6 +35,13 @@ struct FinanceRoute: Equatable {
   let params: [String: String]
   let recordID: String?
 
+  /// Pages of one business's books. The others belong to the person or the team, or choose their own business.
+  var books: Bool {
+    let areas: [Section] = [.monthEnd, .ledger, .movement, .labels, .reports, .reporting, .bookReceipt, .cashPlans,
+                            .payables, .bank, .banks, .expenseReview, .cash, .cashEdit, .cashLookup]
+    return areas.contains(section)
+  }
+
   var staff: Bool { section == .expenseReview }
   var creating: Bool { path == "/finance/live/me/receipts/new" }
   // Missing receipt status means automatic selection. Clearing must explicitly request every status.

@@ -165,7 +165,7 @@ struct BankConnections: View {
             keys[target] = id
             request["bankId"] = target
           }
-          let data = try await session.api.get(path, "POST", request)
+          let data = try await session.api.get(session.booked(path), "POST", request)
           guard current(), data.id == id, let link = BankConsent.link(data["url"].text) else {
             throw URLError(.badServerResponse)
           }
