@@ -8,8 +8,17 @@ import {
   ledgerPeriodFormModel, ledgerStatementSelection,
 } from '../src/components/features/finance/cash/ledger-statement-model'
 import { cashBalancesModel, cashReportFormModel, cashReportModel } from '../src/facades/finance-cash-reports/model'
+import { accountantModelFor } from '../src/facades/finance-cash-reports/api'
 
 const id = '8d4130bc-d699-4cd2-942d-8d65791f3e7d'
+
+test('a month without the chosen country package falls back to the internal accountant package', () => {
+  // National packages start in 2026, so December 2025 has only the internal one.
+  assert.equal(accountantModelFor('2026-02', 'accountant-cz')?.id, 'accountant-cz')
+  assert.equal(accountantModelFor('2025-12', 'accountant-cz')?.id, 'internal')
+  assert.equal(accountantModelFor('2026-02', 'internal')?.id, 'internal')
+  assert.equal(accountantModelFor('', 'internal'), undefined)
+})
 test('catalogue tables preserve original money, missing-rate labels and scoped source doorways', () => {
   const period = { since: '2026-02-01', until: '2026-02-28', currency: 'GBP' as const }
   const balances = [{ currency: 'EUR', amount: '1234.05' }]

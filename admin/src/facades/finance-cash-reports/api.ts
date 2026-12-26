@@ -1,7 +1,8 @@
 import { FinanceCashResultSchema } from '@nessie/schemas/finance-cash'
 import {
-  accountantMonth, accountantPackageFilename, FinanceCashHomeSchema, FinanceCashOverviewSchema,
-  FinanceCashReportPageSchema, MonthEndChecklistSchema, type AccountantPackageModel, type FinanceReportPeriod,
+  accountantMonth, accountantPackageFilename, effectiveAccountantModels, FinanceCashHomeSchema,
+  FinanceCashOverviewSchema, FinanceCashReportPageSchema, MonthEndChecklistSchema,
+  type AccountantPackageModel, type FinanceReportPeriod,
 } from '@nessie/schemas/finance-cash-reports'
 import type { ApiClient } from '@nessie/client-core'
 import { readTeamContentContext, runInAdmittedTeamContent } from '../../lib/team-content-context'
@@ -51,6 +52,15 @@ export async function downloadCashReport(
     await saveDownloadBlob(new Blob([bytes], { type: format === 'csv' ? 'text/csv' : 'application/json' }),
       `cash-report-${period.since}--${period.until}.${format}`, context)
   })
+}
+
+/**
+ * The package to download for a month: the one that was chosen, or the internal one when that country
+ * has no package for this month, so changing the month never hides the download.
+ */
+export const accountantModelFor = (month: string, chosen: string) => {
+  const models = effectiveAccountantModels(month)
+  return models.find(model => model.id === chosen) ?? models.find(model => !model.country)
 }
 
 export const monthlyPackageDownload = (model: AccountantPackageModel, month: string, payroll: boolean) => ({
