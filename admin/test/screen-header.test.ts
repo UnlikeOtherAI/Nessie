@@ -195,6 +195,7 @@ const HAND_ROLLED_HEADER_ALLOWLIST = new Map<string, string>([
   ['components/shared/AttachmentViewer.tsx', "a dialog's own header row (h2); the dialog is an overlay, not a route screen"],
   ['family/calendar/Agenda.tsx', 'the date heading inside a day in the family calendar'],
   ['layouts/admin-shell/TopBar.tsx', "the desktop shell's persistent top bar, chrome above every route rather than a screen"],
+  ['pages/workflow-designer/WorkflowDiagramEditor.tsx', "the inspector's own title row and close button beside the diagram"],
   ['pages/SharedDocumentPage.tsx', 'the publisher identity on a shared document outside the application shell'],
 ])
 
