@@ -12,7 +12,7 @@ export class TaskSetError extends Error {
 export const taskSetUserId = (actor: AuthorizedActionContext): string => {
   const id = actor.actionContext.effectiveUserId
     ?? (actor.actor.actorType === 'user' ? actor.actor.actorId : null)
-  if (!id) throw new TaskSetError('TASK_SET_USER_REQUIRED', 'A task set needs a responsible person.', 403)
+  if (!id) throw new TaskSetError('TASK_SET_USER_REQUIRED', 'A batch job needs a responsible person.', 403)
   return id
 }
 
@@ -25,7 +25,7 @@ export const assertTaskSetActor = async (prisma: PrismaClient, actor: Authorized
     : await resolveLiveEntitlementDecision(prisma, { organizationId: actor.tenant.organizationId, userId,
       uoaIdentity: actor.actionContext.uoaIdentity })
   if (decision.status !== 'allowed') {
-    throw new TaskSetError('TASK_SET_AUTHORIZATION', 'Task-set access needs reauthorization.', 403)
+    throw new TaskSetError('TASK_SET_AUTHORIZATION', 'Batch job access needs reauthorization.', 403)
   }
   return { userId, decision }
 }
@@ -40,7 +40,7 @@ export const assertTaskSetDisclosure = async (
   })
   if (!viewerSatisfiesBasis(disclosure.basisScopes, viewer)
     || disclosure.disclosureSources.some((source) => source.sourceAuthorUserId === null)) {
-    throw new TaskSetError('TASK_SET_SOURCE_ACCESS', 'You can no longer read a source of this task set.', 403)
+    throw new TaskSetError('TASK_SET_SOURCE_ACCESS', 'You can no longer read a source of this batch job.', 403)
   }
 }
 

@@ -37,7 +37,7 @@ export const KIND_SKILL_LABELS = {
   person: 'person',
   project: 'project',
   space: 'space',
-  task_set: 'task set',
+  task_set: 'batch job',
   terminal: 'terminal',
   ticket: 'ticket',
   trigger: 'trigger',

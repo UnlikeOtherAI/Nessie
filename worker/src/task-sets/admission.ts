@@ -96,7 +96,7 @@ export function claimTaskSetItem(
     if (!await runHasCurrentStartOccurrence(tx, runId)) throw new TaskSetBlocked('independent_run_admission_required')
     const task = await tx.task.create({ data: {
       agentId: set.executionAgentId, organizationId: set.organizationId,
-      runId, purpose: `Task set item ${item.sequence}`, status: 'inbox',
+      runId, purpose: `Batch job item ${item.sequence}`, status: 'inbox',
     } })
     const attempt = await tx.taskSetAttempt.create({ data: {
       itemId: item.id, number: item.attempts + 1, runId, taskId: task.id,
