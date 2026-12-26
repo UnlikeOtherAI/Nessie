@@ -77,6 +77,10 @@ button.fam-block:hover { filter: brightness(0.97); }
   .fam-block b { font: var(--fam-text-small); font-weight: 600; }
   .fam-block small { display: none; }
 }
+/* Two at once in a narrow day: the words get the block's own edges. */
+@container (max-width: 72px) {
+  .fam-block b { max-width: none; margin-inline: -5px; }
+}
 .fam-shelf .fam-block { position: relative; width: 100%; min-height: 30px; flex-direction: row; align-items: center; gap: 7px; padding: 4px 9px; }
 .fam-shelf .fam-block[data-job]::before { position: static; width: 13px; height: 13px; box-sizing: border-box; flex: none; border: 1.5px solid var(--fam-person); border-radius: var(--fam-radius-full); background: none; }
 .fam-shelf .fam-block[data-job][data-done]::before { background: var(--fam-person); }
