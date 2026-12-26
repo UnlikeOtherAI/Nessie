@@ -254,6 +254,7 @@
       "A szintek mögötti modell attól is függhet, hol engedélyezi a szervezete a modelljei futtatását; lásd: <residency>Hol futnak a modellek</residency>. Ha csapata egy régióban fut, a szint alatti sor ezt jelzi, például: „Az Európai Unióban dolgozzák fel.“",
       "Ha egy ügynököt már meglévő MI-előfizetésén szeretne futtatni, csatlakoztassa a <strong>Csatlakoztatott fiókok</strong> menüpontban. Egy ügynök saját számítógépen futó modellen is futhat; lásd: <localModels>MI-modellek a saját számítógépeken</localModels>.",
       "Ha nincs beállítva modell arra a helyre, ahol a csapat modelljei futhatnak, a modellmező ezt jelzi, és megnevezi a helyet. Válasszon egyet a saját modelljei közül, vagy kérje meg a tulajdonost vagy adminisztrátort, hogy válasszon másik helyet.",
+      "Ha a modell nem válaszol többé, az ügynök tulajdonosa egy értesítést kap, és az ügynök <strong>Névjegy</strong> lapja is jelzi ezt. Amint a modell újra működik, az ügynök magától folytatja; ha nem szeretne várni, válasszon másik modellt.",
       "Ha saját géppel vagy helyi hálózattal működő, Ollama vagy más modellszerver által üzemeltetett modellen szeretné futtatni, lásd: <localModels>MI-modellek a saját számítógépeken</localModels>. A helyi modellek soha nem váltanak felhőszolgáltatóra."
     ],
     "thinking": {

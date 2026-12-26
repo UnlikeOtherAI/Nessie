@@ -196,3 +196,30 @@ team; a family sees the same row.
   connection cascades it away. A Google or Microsoft account belongs to the
   team it was connected in; a mailbox connected by password is the person's in
   the organisation.
+
+## An agent's AI model
+
+An agent whose AI model stops answering tells its owner once. On 26 December 2026
+the installation's OpenAI account ran out of credit: every run of an agent that
+works on tickets failed for hours, and an unattended run that fails posts nothing.
+
+- **The failures that count** are the ones no later run repairs by itself
+  (`isAgentModelFailure`, `@nessie/schemas` `agent-model-health.ts`): the provider
+  refuses the key, is out of credit or cannot be reached, or the model is gone. A
+  rate limit or a timeout does not count. A team out of its own credits hears from
+  billing, and a person's own local model has `local_inference_health`.
+- **The reason is kept** on the agent (`agents.model_health_reason`,
+  `model_health_revision`). One conditional UPDATE is the claim
+  (`noteAgentModelFailure`, `@nessie/team-admin`): only the first failure since the
+  model last worked passes it, and it writes one `agent_model_health` row for the
+  agent's owner, keyed `agent-model-health:<agent>:<revision>`. The row's agent is
+  its `actorAgentId`. Nobody is rung for an agent without an owner, nor when the
+  owner was the person the failed run had just answered.
+- **Recovery is the next run that ends well** (`noteAgentModelWorks`). Nobody has
+  to repair the agent itself: the provider is topped up or a level gets another
+  model, and scheduled work and the hourly ticket check try again. The reason is
+  cleared, so the row stops surfacing, and the row is marked read.
+- **Where it leads:** the agent's page. Its About tab lists it under Needs
+  attention (`modelFailing` on the agent record), beside the model's choice.
+  A project's Overview lists the tickets it holds up ([ticket stalls](ticket-stalls.md)).
+- A bell row only, on web, iOS and Android; no push.

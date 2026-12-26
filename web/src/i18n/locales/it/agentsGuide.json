@@ -254,6 +254,7 @@
       "I modelli dietro i livelli dipendono anche da dove girano i modelli del tuo team; vedi <residency>Dove girano i modelli</residency>. Quando il tuo team lavora in un’unica area, la riga sotto il livello lo indica, per esempio «Elaborato nell’Unione europea».",
       "Per far girare un agente su un piano IA che paghi già, collegalo in <strong>Account collegati</strong>. Un agente può anche girare su un modello presente sul tuo computer; vedi <localModels>modelli IA sui tuoi computer</localModels>.",
       "Se per il luogo in cui possono girare i modelli del tuo team non è configurato alcun modello, il campo modello lo indica e ne nomina il luogo. Scegli uno dei tuoi modelli, oppure chiedi a un proprietario o amministratore di scegliere un altro luogo.",
+      "Se il modello smette di rispondere, il proprietario dell’agente riceve una sola notifica e la scheda <strong>Informazioni</strong> dell’agente lo indica. L’agente riprende da solo quando il modello torna a funzionare; scegli un altro modello se non vuoi aspettare.",
       "Per farlo girare su un modello che ospiti tu, con Ollama o un altro server di modelli sul tuo computer o nella rete locale, vedi <localModels>modelli IA sui tuoi computer</localModels>. I modelli locali non ricadono mai su un fornitore cloud."
     ],
     "thinking": {

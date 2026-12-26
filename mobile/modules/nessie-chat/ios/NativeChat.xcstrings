@@ -3605,6 +3605,59 @@
         }
       }
     },
+    "%@ can’t work: its AI model isn’t answering": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ nemůže pracovat: jeho AI model neodpovídá"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ kann nicht arbeiten: Das KI-Modell antwortet nicht"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ can’t work: its AI model isn’t answering"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ can’t work: its AI model isn’t answering"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ can’t work: its AI model isn’t answering"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ no puede trabajar: su modelo de IA no responde"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ne peut pas travailler : son modèle d’IA ne répond pas"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ non può lavorare: il suo modello di IA non risponde"
+          }
+        }
+      }
+    },
     "%@ company ID": {
       "extractionState": "manual",
       "localizations": {
@@ -62072,6 +62125,59 @@
           "stringUnit": {
             "state": "translated",
             "value": "Un’origine esatta per riga, fino a 20. Reindirizzamenti e altri siti non vengono selezionati qui."
+          }
+        }
+      }
+    },
+    "One of your agents can’t work: its AI model isn’t answering": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeden z vašich agentů nemůže pracovat: jeho AI model neodpovídá"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einer deiner Agenten kann nicht arbeiten: Das KI-Modell antwortet nicht"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One of your agents can’t work: its AI model isn’t answering"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One of your agents can’t work: its AI model isn’t answering"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One of your agents can’t work: its AI model isn’t answering"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uno de tus agentes no puede trabajar: su modelo de IA no responde"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un de vos agents ne peut pas travailler : son modèle d’IA ne répond pas"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uno dei tuoi agenti non può lavorare: il suo modello di IA non risponde"
           }
         }
       }

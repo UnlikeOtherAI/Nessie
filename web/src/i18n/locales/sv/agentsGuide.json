@@ -254,6 +254,7 @@
       "Vilken modell som ligger bakom en nivå beror också på var ditt teams modeller får köras; se <residency>Var modeller körs</residency>. Kör ditt team bara i en region säger raden under nivån det, till exempel „Behandlas i Europeiska unionen.“",
       "För att köra en agent på en AI-plan du redan betalar för, koppla den under <strong>Anslutna konton</strong>. En agent kan också köras på en modell på din egen dator; se <localModels>AI-modeller på dina egna datorer</localModels>.",
       "Om ingen modell är konfigurerad för var ditt teams modeller får köras, säger modellfältet det och nämner platsen. Välj en av dina egna modeller, eller be en ägare eller administratör välja en annan plats.",
+      "Om modellen slutar svara får agentens ägare en avisering, och agentens flik <strong>Om</strong> visar det. Agenten fortsätter av sig själv när modellen fungerar igen; välj en annan modell om du inte vill vänta.",
       "För att köra den på en modell du själv är värd, med Ollama eller en annan modellserver på din egen dator eller ditt lokala nätverk, se <localModels>AI-modeller på dina egna datorer</localModels>. Lokala modeller går aldrig över till en molnleverantör."
     ],
     "thinking": {

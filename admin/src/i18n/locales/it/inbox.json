@@ -155,6 +155,10 @@
     "supervisorConcern": "Da sapere su {{name}}: {{reason}}",
     "supervisorConcernUnknown": "Da sapere su una conversazione di {{name}}",
     "safeguardingCase": "Un caso di tutela attende la revisione",
+    "agentModel": {
+      "named": "{{agent}} non può lavorare: il suo modello di IA non risponde",
+      "unnamed": "Uno dei tuoi agenti non può lavorare: il suo modello di IA non risponde"
+    },
     "connectionHealth": {
       "unknown": "Uno dei tuoi account di posta o calendario ha smesso di funzionare. Aprilo per ricollegarlo.",
       "sign_in_again": "Il tuo account {{provider}} {{account}} ha smesso di funzionare. Accedi di nuovo per ricollegarlo.",

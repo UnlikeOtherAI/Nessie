@@ -155,6 +155,10 @@
     "supervisorConcern": "À savoir au sujet de {{name}} : {{reason}}",
     "supervisorConcernUnknown": "À savoir au sujet d’une conversation de {{name}}",
     "safeguardingCase": "Un dossier de protection attend d’être examiné",
+    "agentModel": {
+      "named": "{{agent}} ne peut pas travailler : son modèle d’IA ne répond pas",
+      "unnamed": "Un de vos agents ne peut pas travailler : son modèle d’IA ne répond pas"
+    },
     "connectionHealth": {
       "unknown": "L'un de vos comptes de messagerie ou d'agenda ne fonctionne plus. Ouvrez-le pour le reconnecter.",
       "sign_in_again": "Votre compte {{provider}} {{account}} ne fonctionne plus. Reconnectez-vous pour le rétablir.",

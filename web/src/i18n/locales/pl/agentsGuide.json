@@ -254,6 +254,7 @@
       "Model za poziomem może zależeć też od tego, gdzie działają modele twojej organizacji; zobacz <residency>Gdzie działają modele</residency>. Gdy twój zespół działa w jednym regionie, wiersz pod poziomem to mówi, na przykład „Przetwarzane w Unii Europejskiej.“",
       "Aby uruchomić agenta na planie AI, za który już płacisz, połącz go w <strong>Połączonych kontach</strong>. Agent może też działać na modelu na twoim własnym komputerze; zobacz <localModels>modele AI na twoich komputerach</localModels>.",
       "Jeśli dla miejsca, w którym mogą działać modele twojego zespołu, nie ma ustawionego modelu, pole modelu o tym informuje i podaje to miejsce. Wybierz jeden ze swoich modeli albo poproś właściciela lub administratora o wybranie innego miejsca.",
+      "Jeśli model przestanie odpowiadać, właściciel agenta dostaje jedno powiadomienie, a karta <strong>O agencie</strong> agenta o tym informuje. Gdy model znów działa, agent sam kontynuuje pracę; jeśli nie chcesz czekać, wybierz inny model.",
       "Aby uruchomić go na modelu, który hostujesz — z Ollamą lub innym serwerem modeli na twoim komputerze albo w sieci lokalnej — zobacz <localModels>modele AI na twoich komputerach</localModels>. Modele lokalne nigdy nie przechodzą na dostawcę z chmury."
     ],
     "thinking": {

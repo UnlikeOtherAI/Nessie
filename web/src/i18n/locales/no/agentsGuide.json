@@ -254,6 +254,7 @@
       "Hvilken modell som står bak et nivå, avhenger også av hvor teamets modeller har lov til å kjøre; se <residency>Hvor modellene kjører</residency>. Kjører teamet bare i én region, sier linjen under nivået det, for eksempel «Behandlet i Den europeiske union.»",
       "For å kjøre en agent på et KI-abonnement du allerede betaler for, koble den til under <strong>Tilkoblede kontoer</strong>. En agent kan også kjøre på en modell på din egen maskin; se <localModels>KI-modeller på dine egne maskiner</localModels>.",
       "Hvis det ikke er satt opp en modell for stedet der teamets modeller har lov til å kjøre, sier modellfeltet det og nevner stedet. Velg en av dine egne modeller, eller be en eier eller administrator velge et annet sted.",
+      "Hvis modellen slutter å svare, får agentens eier ett varsel, og fanen <strong>Om</strong> hos agenten viser det. Agenten fortsetter av seg selv når modellen virker igjen; velg en annen modell hvis du ikke vil vente.",
       "For å kjøre den på en modell du selv driver, med Ollama eller en annen modelltjener på din egen maskin eller lokale nettverk, se <localModels>KI-modeller på dine egne maskiner</localModels>. Lokale modeller faller aldri tilbake til en skyleverandør."
     ],
     "thinking": {

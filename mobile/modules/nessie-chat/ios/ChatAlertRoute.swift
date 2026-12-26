@@ -19,6 +19,9 @@ enum ChatAlertRoute {
       return hid.isEmpty ? "/settings/accounts?tab=ai" : "/settings/accounts?tab=ai#local-inference-host-" + hid
     case "connection_health":
       return "/settings/accounts?tab=mail"
+    case "agent_model_health":
+      let aid = alert["actorAgentId"].text
+      return aid.isEmpty ? "/admin/agents" : "/admin/agents/" + aid
     case "executor_folder_sync":
       let eid = alert["executorId"].text
       return eid.isEmpty ? "/admin/computers" : "/admin/computers/" + eid + "?tab=sync"

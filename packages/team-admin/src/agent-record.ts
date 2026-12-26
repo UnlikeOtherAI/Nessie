@@ -428,6 +428,7 @@ export const mapAgentRecord = (agent: {
   modelTier?: AgentModelTier
   /** Present on a full agent row: Thinking on the level, null for Standard. */
   thinking?: StoredAgentThinking
+  modelHealthReason?: string | null
   effort: AgentEffort
   agentKind: 'personal_assistant' | 'shared'
   systemManaged: boolean
@@ -512,6 +513,7 @@ export const mapAgentRecord = (agent: {
     localInferenceBindingId: agent.localInferenceBindingId ?? undefined,
     ...(agent.modelTier ? { modelTier: agent.modelTier } : {}),
     ...(agent.thinking === undefined ? {} : { thinking: agent.thinking }),
+    ...(agent.modelHealthReason ? { modelFailing: true } : {}),
     effort: agent.effort,
     contextStrategy: agent.systemManaged || agent.contextStrategy !== 'agent_managed' ? 'standard' : 'agent_managed',
     defaultRunCreditCap: agent.defaultRunCreditCap?.toString() ?? null,

@@ -254,6 +254,7 @@
       "Modelet pas niveleve varen gjithashtu nga vendi ku organizata juaj lejon që modelet e saj të ekzekutohen; shihni <residency>Ku ekzekutohen modelet</residency>. Kur ekipi juaj ekzekutohet në një rajon, rreshti nën nivel e thotë këtë, për shembull “Përpunohet në Bashkimin Evropian.”",
       "Për ta ekzekutuar një agjent me një plan IA që e paguani tashmë, lidheni te <strong>Llogaritë e lidhura</strong>. Një agjent mund të ekzekutohet edhe me një model në kompjuterin tuaj; shihni <localModels>modelet e IA-së në kompjuterët tuaj</localModels>.",
       "Nëse nuk është konfiguruar asnjë model për vendin ku ekzekutohen modelet e ekipit tuaj, fusha e modelit e thotë këtë dhe e emëron vendin. Zgjidhni një nga modelet tuaja ose kërkoni nga një pronar ose administrator të zgjedhë një vend tjetër.",
+      "Nëse modeli nuk përgjigjet më, zotëruesi i agjentit merr një njoftim dhe skeda <strong>Rreth</strong> e agjentit e tregon këtë. Agjenti vazhdon vetë sapo modeli të funksionojë përsëri; zgjidhni një model tjetër nëse nuk doni të prisni.",
       "Për ta ekzekutuar me një model që e strehoni ju, me Ollama ose një server tjetër modelesh në kompjuterin tuaj ose në rrjetin lokal, shihni <localModels>modelet e IA-së në kompjuterët tuaj</localModels>. Modelet lokale nuk kalojnë kurrë te një ofrues në cloud."
     ],
     "thinking": {
