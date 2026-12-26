@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Agents see whether another ticket's pull request is merged",
+  "changes": [
+    "When an agent reads a ticket, it now sees the ticket's linked pull requests and whether each is open, merged or closed. An agent whose ticket waits for another one no longer has to ask a coding session or search for a way to reach the repository."
+  ]
+}
