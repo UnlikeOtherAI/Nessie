@@ -52,7 +52,10 @@ export function financeBookKeyWhere(scope: FinanceBookKeyScope): FinanceBookUniq
   }
 }
 
-/** Where the app shows one receipt. It names the business, so the link still opens there once another is the default. */
+/**
+ * Where the app shows one receipt. It names the business, so the link still opens there once another is the
+ * default.
+ */
 export function financeReceiptPath(receiptId: string, entityId: string | null): string {
   return `/finance/live/cash/receipts/${encodeURIComponent(receiptId)}`
     + (entityId ? `?entityId=${encodeURIComponent(entityId)}` : '')

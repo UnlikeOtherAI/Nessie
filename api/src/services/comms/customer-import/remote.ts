@@ -2,8 +2,8 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { CustomerImportRemote } from './staging.js'
 
 /**
- * Another service an import reads people from (Mailchimp or LinkedIn). Each is the same three calls, so the importer stages every
- * one as a table and knows nothing else about it. A source refuses with
+ * Another service an import reads people from (Mailchimp or LinkedIn). Each is the same three calls, so the
+ * importer stages every one as a table and knows nothing else about it. A source refuses with
  * `CustomerImportError`; it never returns a partial page.
  */
 export type RemoteContactSource = {

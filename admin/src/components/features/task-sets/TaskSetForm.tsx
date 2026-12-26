@@ -39,7 +39,8 @@ export const TaskSetForm = (props: TaskSetFormProps) => {
               <Input onChange={(event) => type({ name: event.target.value })} value={draft.name} />
             </FormField>
             <FormField error={errorFor('objective')} label={t('form.objective')} required>
-              <Textarea onChange={(event) => type({ objective: event.target.value })} rows={3} value={draft.objective} />
+              <Textarea onChange={(event) => type({ objective: event.target.value })} rows={3}
+                value={draft.objective} />
             </FormField>
             <FormField error={errorFor('instructions')} help={t('form.instructionsHelp')}
               label={t('form.instructions')}>

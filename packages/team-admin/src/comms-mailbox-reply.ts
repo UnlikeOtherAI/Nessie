@@ -267,8 +267,11 @@ const sendCommsMailboxMessage = async (
 }
 
 /** Replies and first human emails share exactly one claim, SMTP admission and recovery path. */
-export const sendCommsMailboxReply = (prisma: PrismaClient, input: CommsMailboxReplyInput, deps: ConnectedMailSendDeps) =>
-  sendCommsMailboxMessage(prisma, input, deps)
+export const sendCommsMailboxReply = (
+  prisma: PrismaClient,
+  input: CommsMailboxReplyInput,
+  deps: ConnectedMailSendDeps,
+) => sendCommsMailboxMessage(prisma, input, deps)
 
 /** Only a reviewed Outbox claim may continue a sent email before a customer replies. */
 export const sendOutboxMailboxReply = (prisma: PrismaClient, input: CommsMailboxReplyInput & {
