@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { requestRecord } from '../../lib/request-input.js'
 import { createMcpSecretResolver } from '@nessie/mcp-manage'
 import {
@@ -53,6 +54,10 @@ const CALLBACK_PAGE = `<!doctype html>
 <script>window.close()</script>
 </body></html>`
 
+const CALLBACK_PAGE_CSP = `default-src 'none'; script-src 'sha256-${
+  createHash('sha256').update('window.close()', 'utf8').digest('base64')
+}'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`
+
 export const registerCommsImportSourceRoutes = (
   app: FastifyInstance,
   deps: RouteDeps,
@@ -105,7 +110,12 @@ export const registerCommsImportSourceRoutes = (
   // Public, and authenticated by the single-use state alone: the person's
   // session may have rotated while they were signing in elsewhere.
   app.get('/api/comms/import-sources/:provider/callback', { config: { public: true } }, async (request, reply) => {
-    const page = (): FastifyReply => reply.header('Cache-Control', 'no-store').type('text/html').send(CALLBACK_PAGE)
+    const page = (): FastifyReply => reply
+      .header('Cache-Control', 'no-store')
+      .header('Referrer-Policy', 'no-referrer')
+      .header('Content-Security-Policy', CALLBACK_PAGE_CSP)
+      .type('text/html')
+      .send(CALLBACK_PAGE)
     const params = ProviderParams.safeParse(request.params)
     const query = requestRecord.parse(request.query)
     const registered = params.success ? apps[params.data.provider] : null

@@ -22,6 +22,7 @@ export const APPROVAL_RESOLVE_ERROR_MAP: Record<ApprovalResolveErrorCode, { code
   PUBLICATION_CHANGED: { code: 409, message: 'This ticket draft changed or its work access ended. Prepare a new draft.' },
   ALREADY_RESOLVED: { code: 409, message: 'Approval already resolved' },
   SELF_APPROVAL: { code: 403, message: 'Cannot approve your own request' },
+  SUPERVISED_MEMBER: { code: 403, message: "This is for the team's admins. Ask one of them to do it." },
   // The strongest refusal on this surface: an approval pinned to a specific
   // person cannot be resolved by anyone else, even another owner — a 403,
   // not the generic 400 it used to fall through to.

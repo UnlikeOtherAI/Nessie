@@ -17,6 +17,9 @@ export const parseJiraWebhook = (request: WebhookRequest): WebhookDelivery => {
   const parsed = JSON.parse(request.rawBody) as JiraWebhookPayload
   const removed =
     parsed.webhookEvent === 'comment_deleted' && parsed.comment?.id ? [parsed.comment.id] : null
+  const issueId = typeof parsed.issue?.id === 'string' && /^\d{1,20}$/.test(parsed.issue.id)
+    ? parsed.issue.id
+    : null
   return {
     // Jira sends no delivery id at all — `issue.id` plus `timestamp` is a
     // composite we invented, and two events on one issue in the same
@@ -26,7 +29,7 @@ export const parseJiraWebhook = (request: WebhookRequest): WebhookDelivery => {
     // The delivery names the project, not the site, so the source is found by
     // its token rather than by a container key.
     containerKey: null,
-    externalIds: parsed.issue?.id ? [parsed.issue.id] : [],
+    externalIds: issueId ? [issueId] : [],
     resource: 'item',
     ...(removed ? { removedCommentExternalIds: removed } : {}),
   }

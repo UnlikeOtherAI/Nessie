@@ -1,10 +1,15 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
+import Fastify from 'fastify'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { DeepTestClient, UoaDeepTestComplianceClient } from '@nessie/runtime'
 
+import { registerDeepTestRoutes } from '../src/routes/integrations/deeptest.js'
+import type { RouteDeps } from '../src/routes/types.js'
+
 import {
+  askDeepTestSigner,
   getDeepTestAccess,
   startDeepTestKyc,
   type DeepTestServiceDeps,
@@ -15,6 +20,7 @@ import {
   listSecurityProjects,
 } from '../src/services/deeptest-projects.js'
 import {
+  addSecurityProjectMember,
   ensureSecurityFindingTicket,
   getSecurityFindingDetail,
 } from '../src/services/deeptest-findings.js'
@@ -568,4 +574,140 @@ test('createRequestHelpers blocks org-admin non-members and unverified members f
   // Verified org-owner Carol who is NOT a member: denied
   assert.equal(await helpers.isProjectAccessibleToActor(actorFor(CAROL_ID, 'uoa-carol'), PROJECT_ID), false)
   assert.equal(await helpers.canActorModifyProject(actorFor(CAROL_ID, 'uoa-carol'), PROJECT_ID), false)
+})
+
+test('DeepTest rejects cross-team or guest userIds when selected-team roster is wired', async () => {
+  const users = new Map([
+    [ALICE_ID, { id: ALICE_ID, displayName: 'Alice', email: 'alice@northwind.test', uoaSub: 'uoa-alice' }],
+    [CAROL_ID, { id: CAROL_ID, displayName: 'Carol', email: 'carol@other-team.test', uoaSub: 'uoa-carol' }],
+  ])
+  const compliance: Pick<UoaDeepTestComplianceClient, 'getOrgContract' | 'askOrgContractSigner'> = {
+    getOrgContract: async () => ({
+      organisation_id: 'uoa-org-1',
+      organisation_name: 'Northwind Ltd',
+      contract_key: 'deeptest_authorization',
+      document: { version: '1.0', revised_at: '2026-12-20', draft: false, sha256: 'abc', sections: [] },
+      agreement: {
+        state: 'signed',
+        signed_at: '2026-12-20T11:00:00.000Z',
+        signed_by_user_id: 'uoa-alice',
+        signed_by_name: 'Alice',
+        signer_role: 'CTO',
+        version: '1.0',
+        verification_reference: 'UOA-DT-TEST',
+      },
+      viewer_kyc: { user_id: 'uoa-alice', state: 'verified', verified_at: '2026-12-20T10:00:00.000Z',
+        verified_name: 'Alice', refusal_reason: null },
+    }),
+    askOrgContractSigner: async () => { throw new Error('must not notify foreign user') },
+  }
+  const fakePrisma = {
+    organization: { findUnique: async () => ({ id: ORG_ID, name: 'Northwind Ltd', externalOrgId: 'uoa-org-1' }) },
+    team: { findUnique: async () => ({ id: TEAM_ID, externalTeamId: 'uoa-team-1' }) },
+    user: { findUnique: async ({ where }: { where: { id: string } }) => users.get(where.id) ?? null },
+    project: {
+      findFirst: async () => ({
+        id: PROJECT_ID, name: 'Payments API', organizationId: ORG_ID, teamId: TEAM_ID,
+        securityProject: { projectId: PROJECT_ID },
+        members: [{ userId: ALICE_ID, role: 'owner', user: users.get(ALICE_ID) }],
+      }),
+    },
+    projectMember: { upsert: async () => { throw new Error('must not add foreign member') } },
+  }
+  const deps: DeepTestServiceDeps = {
+    prisma: fakePrisma as unknown as DeepTestServiceDeps['prisma'],
+    encryptionKeyRing: { activeVersion: 'v1', keys: { v1: 'test-encryption-key-material-32bytes!' } },
+    personDisplays: { resolve: async () => [] } as unknown as DeepTestServiceDeps['personDisplays'],
+    uoaCompliance: compliance as UoaDeepTestComplianceClient,
+    deepTestIdentity: null,
+    // Only Alice is a non-guest member of the caller's selected team; Carol is in another team or a guest.
+    resolveSelectedTeamSubjects: async () => new Set(['uoa-alice']),
+  }
+  const isNotFound = (err: { code?: string; statusCode?: number }) =>
+    err.code === 'USER_NOT_FOUND' && err.statusCode === 404
+
+  await assert.rejects(
+    () => createSecurityProject(deps, actorFor(ALICE_ID, 'uoa-alice'), 'req-foreign-1', {
+      name: 'Payments API', host: 'git', repository: 'https://git.northwind.test/payments.git',
+      branch: 'main', token: 'pat_secret_123', userIds: [CAROL_ID],
+    }),
+    isNotFound,
+  )
+  await assert.rejects(
+    () => addSecurityProjectMember(deps, actorFor(ALICE_ID, 'uoa-alice'), 'req-foreign-2', PROJECT_ID, CAROL_ID),
+    isNotFound,
+  )
+  await assert.rejects(
+    () => askDeepTestSigner(deps, actorFor(ALICE_ID, 'uoa-alice'), 'req-foreign-3', CAROL_ID),
+    isNotFound,
+  )
+})
+
+test(
+  'POST /api/v1/integrations/deeptest/kyc/start admits native API callback path only on configured API origin',
+  async (t) => {
+  const seenReturnUrls: string[] = []
+  const app = Fastify({ logger: false })
+  t.after(() => app.close())
+
+  const fakePrisma = {
+    organization: { findUnique: async () => ({ id: ORG_ID, name: 'Northwind Ltd', externalOrgId: 'uoa-org-1' }) },
+    team: { findUnique: async () => ({ id: TEAM_ID, externalTeamId: 'uoa-team-1' }) },
+    user: {
+      findUnique: async () => ({
+        id: ALICE_ID, displayName: 'Alice', email: 'alice@northwind.test', uoaSub: 'uoa-alice',
+      }),
+    },
+  }
+  const uoaDeepTestCompliance: Pick<UoaDeepTestComplianceClient, 'createKycSession'> = {
+    createKycSession: async (_identity, returnUrl) => {
+      seenReturnUrls.push(returnUrl)
+      return { session_id: 'vs_native_1', url: 'https://verify.stripe.com/start/vs_native_1', status: 'checking' }
+    },
+  }
+
+  registerDeepTestRoutes(app, {
+    allowedCorsOrigins: new Set(['https://nessie.works', 'https://app.nessie.works']),
+    config: { mode: 'hosted', api: { publicUrl: 'https://api.nessie.works' } },
+    encryptionKeyRing: { activeVersion: 'v1', keys: { v1: 'test-encryption-key-material-32bytes!' } },
+    personDisplays: { resolve: async () => [] },
+    prisma: fakePrisma,
+    requireActorContext: () => actorFor(ALICE_ID, 'uoa-alice'),
+    requireUserActor: () => true,
+    teamHostBaseDomain: 'nessie.works',
+    uoaDeepTestCompliance,
+  } as unknown as RouteDeps)
+
+  const postStart = (returnUrl: string) =>
+    app.inject({
+      method: 'POST',
+      url: '/api/v1/integrations/deeptest/kyc/start',
+      payload: { returnUrl },
+    })
+
+  // Both iOS and Android submit the native KYC callback on the configured API origin.
+  for (const allowed of [
+    'https://api.nessie.works/api/v1/integrations/deeptest/kyc/return?app=ios&state=state-1',
+    'https://api.nessie.works/api/v1/integrations/deeptest/kyc/return?app=android&state=state-2',
+    'https://app.nessie.works/dev/deeptest?kyc=return',
+    'https://team.org.nessie.works/dev/deeptest?kyc=return',
+  ]) {
+    const res = await postStart(allowed)
+    assert.equal(res.statusCode, 201, `expected 201 for ${allowed}, got ${res.statusCode}: ${res.body}`)
+  }
+  assert.equal(seenReturnUrls.length, 4)
+
+  // Non-callback paths on the API origin, plaintext http, credentials, and foreign origins stay refused.
+  for (const refused of [
+    'https://api.nessie.works/dev/deeptest?kyc=return',
+    'https://api.nessie.works/api/v1/integrations/deeptest/kyc/return/extra',
+    'https://api.nessie.works/api/v1/integrations/deeptest/kyc/return/../other',
+    'http://api.nessie.works/api/v1/integrations/deeptest/kyc/return?app=ios&state=state-3',
+    'https://user:pass@api.nessie.works/api/v1/integrations/deeptest/kyc/return?app=ios&state=state-4',
+    'https://evil.example/api/v1/integrations/deeptest/kyc/return?app=ios&state=state-5',
+  ]) {
+    const res = await postStart(refused)
+    assert.equal(res.statusCode, 400, `expected 400 for ${refused}, got ${res.statusCode}: ${res.body}`)
+  }
+  assert.equal(seenReturnUrls.length, 4)
 })

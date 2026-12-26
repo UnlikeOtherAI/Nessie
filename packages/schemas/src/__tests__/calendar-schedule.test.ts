@@ -82,19 +82,23 @@ test('a clash is one thing to put right, however many shifts and journeys carry 
     [['double_booked', new Set(['shift', 'other'])]], 'and the list names the shift, not its journey')
   // Two people in one clash are two things to put right.
   const both = [shift, other].map((entry) => ({ ...entry, attendees: [JANA, PETR] }))
-  const marked = markRepeatedChecks(scheduleChecks({ events: both, people }), both)
-  assert.equal(marked.filter((check) => !check.repeats).length, 2)
+  assert.equal(
+    markRepeatedChecks(scheduleChecks({ events: both, people }), both).filter((check) => !check.repeats).length,
+    2,
+  )
 })
 
 test('what is being written is checked as if it were planned, and never against itself', () => {
-  const form = event('shift', at(23, 8), at(23, 16), { attendees: [JANA, PETR], headcount: 5 })
-  const now: NessieCalendarEvent = { ...form, answers: [{ userId: PETR, answer: 'declined' }] }
+  const now = event('shift', at(23, 8), at(23, 16), { attendees: [JANA, PETR], headcount: 5,
+    answers: [{ userId: PETR, answer: 'declined' }] })
   const there = event('there', at(23, 7), at(23, 8), { kind: 'journey', shiftId: 'shift', leg: 'there', attendees: [JANA, PETR] })
   const other = event('other', at(23, 17), at(23, 20))
   const plan = { events: [now, there, other], people }
   const said = (candidate: NessieCalendarEvent) =>
     candidateChecks(candidate, plan).map((check) => [check.kind, check.userId, check.otherEventId ?? null])
   // Moved over its own journey it clashes with nothing; who is missing is in the form already.
+  const { answers, ...form } = now
+  void answers
   assert.deepEqual(said({ ...form, start: at(23, 7) }), [['declined', PETR, null]], 'and what people said still counts')
   assert.deepEqual(said({ ...form, attendees: [JANA], end: at(23, 18) }), [['double_booked', JANA, 'other']])
   assert.deepEqual(said(event('new', at(23, 19), at(23, 21))), [['double_booked', JANA, 'other']], 'nor does it have to exist')

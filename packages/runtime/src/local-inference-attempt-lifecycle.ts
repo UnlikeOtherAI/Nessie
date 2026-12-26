@@ -58,12 +58,12 @@ export const inspectLocalInferenceAttemptLifecycle = async (tx: Tx, input: {
  * Frames never travel here (they relay over sockets and are never stored).
  */
 export const LOCAL_INFERENCE_WAKE_CHANNEL = 'nessie_local_inference'
-export type LocalInferenceWakeEvent = 'queued' | 'leased' | 'result' | 'cancelled'
+export type LocalInferenceWakeEvent = 'queued' | 'leased' | 'result' | 'cancelled' | 'host_revoked'
 export type LocalInferenceWake = {
   attemptId: string; hostId: string; resourceId: string | null; event: LocalInferenceWakeEvent
 }
 
-const WAKE_EVENTS = new Set<string>(['queued', 'leased', 'result', 'cancelled'])
+const WAKE_EVENTS = new Set<string>(['queued', 'leased', 'result', 'cancelled', 'host_revoked'])
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 /**

@@ -22,7 +22,10 @@ test('a claim replayed by request id settles identically, including a paused no-
     $queryRaw: async () => [],
     run: { findUnique: async () => ({ status: 'running', cancelRequestedAt: null }) },
     localInferenceChallenge: { updateMany: async () => ({ count: 1 }) },
-    localInferenceHost: { findFirst: async () => paused ? null : host },
+    localInferenceHost: {
+      findFirst: async ({ where }: { where?: { pausedAt?: null } } = {}) =>
+        paused && where?.pausedAt === null ? null : host,
+    },
     localInferenceResource: { findUnique: async () => ({ pausedAt: paused ? new Date() : null, healthReason: null }) },
     inferenceResourceAdmission: { findUnique: async () => admission },
     localInferenceAttempt: {
