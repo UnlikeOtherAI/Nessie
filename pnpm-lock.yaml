@@ -37,6 +37,9 @@ overrides:
 packageExtensionsChecksum: sha256-mBRwFv181wGBc1/+eW6ZBtP9TRRQK6OWMlL0uMbcts0=
 
 patchedDependencies:
+  '@prisma/client@6.19.3':
+    hash: 95b0bd5a49acb1d7de0ae280b1c224c57e2f9436f3cc503d184ffa132eed2ccd
+    path: api/patches/@prisma__client@6.19.3.patch
   exceljs@4.4.0:
     hash: 097825c35bc82bbec37b3830d56ed07aa8775c34b415aba86ab2ca4379342e6f
     path: packages/knowledge/patches/exceljs@4.4.0.patch
@@ -514,7 +517,7 @@ importers:
         version: 1.1.1
       '@prisma/client':
         specifier: ^6.19.3
-        version: 6.19.3(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3)
+        version: 6.19.3(patch_hash=95b0bd5a49acb1d7de0ae280b1c224c57e2f9436f3cc503d184ffa132eed2ccd)(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3)
       '@sentry/node':
         specifier: 11.23.0
         version: 11.23.0(rollup@4.69.3)
@@ -1194,7 +1197,7 @@ importers:
         version: link:../schemas
       '@prisma/client':
         specifier: ^6.19.3
-        version: 6.19.3(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3)
+        version: 6.19.3(patch_hash=95b0bd5a49acb1d7de0ae280b1c224c57e2f9436f3cc503d184ffa132eed2ccd)(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3)
       zod:
         specifier: ^3.25.76
         version: 3.25.76(patch_hash=aee9e320424492990eb9b14ad7832dea8692aec36410c4c55f4817e58075f8c6)
@@ -1334,7 +1337,7 @@ importers:
         version: link:../team-admin
       '@prisma/client':
         specifier: ^6.19.3
-        version: 6.19.3(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3)
+        version: 6.19.3(patch_hash=95b0bd5a49acb1d7de0ae280b1c224c57e2f9436f3cc503d184ffa132eed2ccd)(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3)
       exceljs:
         specifier: 4.4.0
         version: 4.4.0(patch_hash=097825c35bc82bbec37b3830d56ed07aa8775c34b415aba86ab2ca4379342e6f)
@@ -1359,7 +1362,7 @@ importers:
         version: link:../schemas
       '@prisma/client':
         specifier: ^6.19.3
-        version: 6.19.3(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3)
+        version: 6.19.3(patch_hash=95b0bd5a49acb1d7de0ae280b1c224c57e2f9436f3cc503d184ffa132eed2ccd)(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3)
 
   packages/error-reporting:
     dependencies:
@@ -1392,7 +1395,7 @@ importers:
         version: link:../../executor/packages/t3-session-source
       '@prisma/client':
         specifier: ^6.19.3
-        version: 6.19.3(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3)
+        version: 6.19.3(patch_hash=95b0bd5a49acb1d7de0ae280b1c224c57e2f9436f3cc503d184ffa132eed2ccd)(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3)
       effect:
         specifier: 4.1.2
         version: 4.1.2
@@ -1438,7 +1441,7 @@ importers:
         version: link:../wireframes
       '@prisma/client':
         specifier: ^6.19.3
-        version: 6.19.3(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3)
+        version: 6.19.3(patch_hash=95b0bd5a49acb1d7de0ae280b1c224c57e2f9436f3cc503d184ffa132eed2ccd)(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3)
       exceljs:
         specifier: 4.4.0
         version: 4.4.0(patch_hash=097825c35bc82bbec37b3830d56ed07aa8775c34b415aba86ab2ca4379342e6f)
@@ -1521,7 +1524,7 @@ importers:
         version: link:../xero-connect
       '@prisma/client':
         specifier: ^6.19.3
-        version: 6.19.3(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3)
+        version: 6.19.3(patch_hash=95b0bd5a49acb1d7de0ae280b1c224c57e2f9436f3cc503d184ffa132eed2ccd)(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3)
       ajv:
         specifier: ^8.20.0
         version: 8.20.0
@@ -1613,7 +1616,7 @@ importers:
         version: link:../schemas
       '@prisma/client':
         specifier: ^6.19.3
-        version: 6.19.3(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3)
+        version: 6.19.3(patch_hash=95b0bd5a49acb1d7de0ae280b1c224c57e2f9436f3cc503d184ffa132eed2ccd)(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3)
       zod:
         specifier: ^3.25.76
         version: 3.25.76(patch_hash=aee9e320424492990eb9b14ad7832dea8692aec36410c4c55f4817e58075f8c6)
@@ -1711,7 +1714,7 @@ importers:
         version: link:../schemas
       '@prisma/client':
         specifier: ^6.19.3
-        version: 6.19.3(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3)
+        version: 6.19.3(patch_hash=95b0bd5a49acb1d7de0ae280b1c224c57e2f9436f3cc503d184ffa132eed2ccd)(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3)
       '@unlikeotherai/kelpie-shared':
         specifier: 0.1.7
         version: 0.1.7
@@ -1921,7 +1924,7 @@ importers:
         version: link:../schemas
       '@prisma/client':
         specifier: ^6.19.3
-        version: 6.19.3(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3)
+        version: 6.19.3(patch_hash=95b0bd5a49acb1d7de0ae280b1c224c57e2f9436f3cc503d184ffa132eed2ccd)(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3)
       '@unlikeotherai/billing-statement-protocol':
         specifier: workspace:*
         version: link:../billing-statement-protocol
@@ -1979,7 +1982,7 @@ importers:
         version: link:../schemas
       '@prisma/client':
         specifier: ^6.19.3
-        version: 6.19.3(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3)
+        version: 6.19.3(patch_hash=95b0bd5a49acb1d7de0ae280b1c224c57e2f9436f3cc503d184ffa132eed2ccd)(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3)
       exceljs:
         specifier: 4.4.0
         version: 4.4.0(patch_hash=097825c35bc82bbec37b3830d56ed07aa8775c34b415aba86ab2ca4379342e6f)
@@ -2188,7 +2191,7 @@ importers:
         version: link:../packages/team-data
       '@prisma/client':
         specifier: ^6.19.3
-        version: 6.19.3(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3)
+        version: 6.19.3(patch_hash=95b0bd5a49acb1d7de0ae280b1c224c57e2f9436f3cc503d184ffa132eed2ccd)(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3)
       '@remember-ninja/learning':
         specifier: git+https://github.com/UnlikeOtherAI/remember.ninja-learning.git#174e73c4205c23eda92b5d3fb4dae1ef0db334f6
         version: https://codeload.github.com/UnlikeOtherAI/remember.ninja-learning/tar.gz/174e73c4205c23eda92b5d3fb4dae1ef0db334f6
@@ -14600,7 +14603,7 @@ snapshots:
 
   '@preact/signals-core@1.14.5': {}
 
-  '@prisma/client@6.19.3(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3)':
+  '@prisma/client@6.19.3(patch_hash=95b0bd5a49acb1d7de0ae280b1c224c57e2f9436f3cc503d184ffa132eed2ccd)(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3)':
     optionalDependencies:
       prisma: 6.19.3(typescript@5.9.3)
       typescript: 5.9.3
@@ -21478,6 +21481,7 @@ snapshots:
       react-freeze: 1.0.4(react@19.2.4)
       react-native: 0.83.10(@babel/core@7.29.17)(@types/react@19.2.18)(react@19.2.4)
       warn-once: 0.1.1
+    optional: true
 
   react-native-screens@4.23.0(react-native@0.83.10(@babel/core@7.29.17)(@types/react@19.3.3)(react@19.2.4))(react@19.2.4):
     dependencies:
