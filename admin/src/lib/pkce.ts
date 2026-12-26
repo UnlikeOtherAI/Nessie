@@ -194,8 +194,11 @@ export const clearPendingExternalAuthMatching = (state: string): boolean => {
   return coreClearPendingExternalAuthMatching(storage, state)
 }
 
-export const claimPendingExternalAuth = (state: string | null): PendingExternalAuthClaim =>
-  coreClaimPendingExternalAuth(storage, state)
+export const claimPendingExternalAuth = (
+  state: string | null,
+  options?: { allowMissingState?: boolean },
+): PendingExternalAuthClaim =>
+  coreClaimPendingExternalAuth(storage, state, options)
 
 export const readPendingExternalAuth = (): PendingExternalAuth | null =>
   coreReadPendingExternalAuth(storage)

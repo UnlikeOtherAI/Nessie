@@ -79,6 +79,7 @@ const FAULTS: &[(&str, &str, &str)] = &[
 const PANIC_FILES: &[&str] = &[
     "src/lib.rs",
     "src/main.rs",
+    "src/caller.rs",
     "src/shell.rs",
     "src/document_window.rs",
     "src/direct_updater.rs",

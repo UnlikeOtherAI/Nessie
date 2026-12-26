@@ -83,7 +83,7 @@ export const completeExternalAuthCallback = async (input: {
   waitForSessionReady: () => Promise<AuthSessionState>
 }): Promise<ExternalAuthCompletionResult> => {
   const { callback, redirectUri } = input.envelope
-  const claim = claimPendingExternalAuth(callback.state)
+  const claim = claimPendingExternalAuth(callback.state, { allowMissingState: callback.kind !== 'code' })
   if (claim.kind === 'absent') {
     return {
       claimed: false,

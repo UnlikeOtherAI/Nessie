@@ -12,7 +12,7 @@ if (reporter.enabled) installProcessFatalHandlers({ component: 'cli', surface: '
 
 const printHelp = (commandHelp: string[]): void => {
   console.log([
-    'nessie local up [--docker|--no-docker] [--no-open]',
+    'nessie local up [--docker|--no-docker] [--lan] [--no-open]',
     'nessie local down',
     'nessie local status',
     'nessie local logs [api|worker|admin|postgres] [--no-follow]',

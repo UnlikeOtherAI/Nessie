@@ -6,6 +6,7 @@ use tauri::WebviewWindowBuilder;
 #[cfg(feature = "direct-updater")]
 mod direct_updater;
 mod browser_window;
+mod caller;
 mod document_window;
 mod executor_companion;
 #[cfg(any(target_os = "macos", windows))]

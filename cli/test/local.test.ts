@@ -8,6 +8,12 @@ import { join } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { CliExpectedError } from '../src/expected-error.js'
+import {
+  LAN_BIND_HOST,
+  LOOPBACK_BIND_HOST,
+  resolveBindHost,
+  resolveLanAddresses,
+} from '../src/local-config.js'
 import { databaseAddress, waitForPostgresReady } from '../src/local-postgres.js'
 import { runChecked } from '../src/local-subprocess.js'
 import { resolveLocalAuthConfig, resolveLocalAuthSecret, spawnDetachedService, waitForHttp } from '../src/local.js'
@@ -115,4 +121,33 @@ test('resolveLocalAuthSecret never falls back to the legacy static dev secret', 
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }
+})
+
+test('local bind host defaults to loopback and enables LAN only with --lan', () => {
+  assert.equal(resolveBindHost([]), LOOPBACK_BIND_HOST)
+  assert.equal(resolveBindHost(['--no-docker', '--no-open']), '127.0.0.1')
+  assert.equal(resolveBindHost(['--lan']), LAN_BIND_HOST)
+  assert.equal(resolveBindHost(['--docker', '--lan']), '0.0.0.0')
+
+  const lan = resolveLanAddresses({
+    lo0: [{
+      address: '127.0.0.1', netmask: '255.0.0.0', family: 'IPv4',
+      mac: '00:00:00:00:00:00', internal: true, cidr: '127.0.0.1/8',
+    }],
+    en0: [
+      {
+        address: 'fe80::1', netmask: 'ffff::', family: 'IPv6',
+        mac: '00:00:00:00:00:01', internal: false, cidr: 'fe80::1/64', scopeid: 0,
+      },
+      {
+        address: '192.168.1.42', netmask: '255.255.255.0', family: 'IPv4',
+        mac: '00:00:00:00:00:01', internal: false, cidr: '192.168.1.42/24',
+      },
+      {
+        address: '10.0.0.5', netmask: '255.255.255.0', family: 'IPv4',
+        mac: '00:00:00:00:00:02', internal: false, cidr: '10.0.0.5/24',
+      },
+    ],
+  })
+  assert.deepEqual(lan, ['10.0.0.5', '192.168.1.42'])
 })

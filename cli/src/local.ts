@@ -18,6 +18,12 @@ import { CliExpectedError } from './expected-error.js'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { deriveRuntimeCapabilities, loadConfig, type NessieConfig } from '@nessie/config'
+import {
+  LAN_BIND_HOST,
+  LOOPBACK_BIND_HOST,
+  resolveBindHost,
+  resolveLanAddresses,
+} from './local-config.js'
 
 type LaunchMode = 'docker' | 'no-docker'
 type ServiceName = 'admin' | 'api' | 'worker'
@@ -61,7 +67,6 @@ type DoctorSummary = {
 
 const API_PORT = 5454
 const ADMIN_PORT = 4173
-const LAN_BIND_HOST = '0.0.0.0'
 const DOCKER_POSTGRES_PORT = 55432
 const STATE_VERSION = 1 as const
 const DOCKER_DB_URL = `postgresql://nessie:nessie@127.0.0.1:${DOCKER_POSTGRES_PORT}/nessie`
@@ -433,7 +438,11 @@ export const resolveLocalAuthSecret = (
   configPath: string,
 ): string => resolveLocalAuthConfig(configuredSecret, { keys: {} }, configPath).secret
 
-const buildLocalConfig = (mode: LaunchMode, env: NodeJS.ProcessEnv): NessieConfig => {
+const buildLocalConfig = (
+  mode: LaunchMode,
+  env: NodeJS.ProcessEnv,
+  bindHost: string = LOOPBACK_BIND_HOST,
+): NessieConfig => {
   const baseConfig = loadConfig({
     argv: [],
     cwd: repoRoot,
@@ -452,7 +461,7 @@ const buildLocalConfig = (mode: LaunchMode, env: NodeJS.ProcessEnv): NessieConfi
     ...baseConfig,
     api: {
       ...baseConfig.api,
-      host: LAN_BIND_HOST,
+      host: bindHost,
       port: API_PORT,
       trustedProxyHops: baseConfig.api.trustedProxyHops,
     },
@@ -622,6 +631,12 @@ const printStatus = (state: LocalState): void => {
   console.log(`started: ${state.startedAt}`)
   console.log(`api: ${state.apiUrl}`)
   console.log(`admin: ${state.adminUrl}`)
+  if (bindHost === LAN_BIND_HOST) {
+    for (const address of resolveLanAddresses()) {
+      console.log(`lan api: http://${address}:${API_PORT}`)
+      console.log(`lan admin: http://${address}:${ADMIN_PORT}`)
+    }
+  }
 
   for (const [service, entry] of Object.entries(state.services)) {
     console.log(
@@ -719,6 +734,7 @@ const upLocalStack = async (args: string[]): Promise<void> => {
   }
 
   const mode = resolveLaunchMode(args, doctor.dockerAvailable)
+  const bindHost = resolveBindHost(args)
   const env = resolveEnv()
   const existingState = pruneStaleState(readState())
   if (existingState) {
@@ -727,7 +743,7 @@ const upLocalStack = async (args: string[]): Promise<void> => {
   }
 
   ensureDirectories()
-  const config = buildLocalConfig(mode, env)
+  const config = buildLocalConfig(mode, env, bindHost)
   const capabilities = deriveRuntimeCapabilities(config)
   if (!capabilities.hasModelProvider) {
     throw new Error('Model API key is missing. Run `nessie local doctor` for guidance.')
@@ -792,7 +808,7 @@ const upLocalStack = async (args: string[]): Promise<void> => {
       'admin',
       paths.adminRoot,
       process.execPath,
-      [resolvePackageBin(paths.adminRoot, 'vite'), '--host', LAN_BIND_HOST, '--port', String(ADMIN_PORT), '--strictPort'],
+      [resolvePackageBin(paths.adminRoot, 'vite'), '--host', bindHost, '--port', String(ADMIN_PORT), '--strictPort'],
       childEnv,
     )
     const api = await spawnDetachedService(
@@ -834,6 +850,12 @@ const upLocalStack = async (args: string[]): Promise<void> => {
 
   console.log(`api: ${state.apiUrl}`)
   console.log(`admin: ${state.adminUrl}`)
+  if (bindHost === LAN_BIND_HOST) {
+    for (const address of resolveLanAddresses()) {
+      console.log(`lan api: http://${address}:${API_PORT}`)
+      console.log(`lan admin: http://${address}:${ADMIN_PORT}`)
+    }
+  }
 
   const bootstrapUrl = await waitForLogMatch(
     state.services.api.logFile,

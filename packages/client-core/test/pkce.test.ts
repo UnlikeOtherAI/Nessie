@@ -232,13 +232,15 @@ test('concurrent begins reserve one exact flow before the first await', async ()
   )
 })
 
-test('a matched state-less flow remains single-flight until exact completion clears it', async () => {
+test('missing state fails closed by default and only claims when explicitly opted in', async () => {
   const storage = memoryStorage()
   await withMockFetch(
     (async () => Response.json({ data: { authorizeUrl: 'https://idp.example/auth' } })) as typeof fetch,
     async () => {
       const first = await beginExternalAuth({ ...beginInput(storage), teamHint: 'team-a' })
-      assert.equal(claimPendingExternalAuth(storage, null).kind, 'claimed')
+      assert.equal(claimPendingExternalAuth(storage, null).kind, 'state-mismatch')
+      assert.equal(readPendingExternalAuth(storage)?.state, first.state)
+      assert.equal(claimPendingExternalAuth(storage, null, { allowMissingState: true }).kind, 'claimed')
       await assert.rejects(beginExternalAuth(beginInput(storage)), /already in progress/)
       assert.equal(readPendingExternalAuth(storage)?.state, first.state)
       clearPendingExternalAuthMatching(storage, first.state)

@@ -40,6 +40,26 @@ test('mismatched state preserves a newer target intent', async () => {
   assert.deepEqual(readPendingExternalAuth(), pending)
 })
 
+test('code callback with missing state is rejected without consuming pending auth', async () => {
+  await seedPending({ returnPath: '/projects' })
+  const pending = readPendingExternalAuth()
+  let logins = 0
+  const result = await complete({
+    callback: envelope('code', null).callback,
+    login: async () => { logins += 1 },
+  })
+  assert.equal(result.outcome, 'state-mismatch')
+  assert.equal(logins, 0)
+  assert.deepEqual(readPendingExternalAuth(), pending)
+})
+
+test('cancelled callback without state still clears the pending flow', async () => {
+  await seedPending({ returnPath: '/projects' })
+  const result = await complete({ callback: { kind: 'cancelled', state: null } })
+  assert.equal(result.outcome, 'cancelled')
+  assert.equal(readPendingExternalAuth(), null)
+})
+
 test('ordinary callback uses login and returns the clean login landing', async () => {
   const state = await seedPending({})
   let logins = 0

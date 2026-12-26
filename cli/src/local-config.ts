@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { networkInterfaces } from 'node:os'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { loadConfig, type NessieConfig } from '@nessie/config'
@@ -43,8 +44,26 @@ export type LocalPaths = {
 
 export const API_PORT = 5454
 export const ADMIN_PORT = 4173
+export const LOOPBACK_BIND_HOST = '127.0.0.1'
 export const LAN_BIND_HOST = '0.0.0.0'
 export const DOCKER_POSTGRES_PORT = 55432
+
+export const resolveBindHost = (args: string[]): string =>
+  args.includes('--lan') ? LAN_BIND_HOST : LOOPBACK_BIND_HOST
+
+export const resolveLanAddresses = (
+  interfaces: ReturnType<typeof networkInterfaces> = networkInterfaces(),
+): string[] => {
+  const addresses: string[] = []
+  for (const entries of Object.values(interfaces)) {
+    for (const entry of entries ?? []) {
+      if (entry.family === 'IPv4' && !entry.internal && entry.address) {
+        addresses.push(entry.address)
+      }
+    }
+  }
+  return Array.from(new Set(addresses)).sort()
+}
 export const STATE_VERSION = 1 as const
 export const DOCKER_DB_URL = `postgresql://nessie:nessie@127.0.0.1:${DOCKER_POSTGRES_PORT}/nessie`
 
@@ -147,7 +166,11 @@ export const removeState = (): void => {
   }
 }
 
-export const createGeneratedConfig = (mode: LaunchMode, env: NodeJS.ProcessEnv): NessieConfig => {
+export const createGeneratedConfig = (
+  mode: LaunchMode,
+  env: NodeJS.ProcessEnv,
+  bindHost: string = LOOPBACK_BIND_HOST,
+): NessieConfig => {
   const baseConfig = loadConfig({
     argv: [],
     cwd: repoRoot,
@@ -161,7 +184,7 @@ export const createGeneratedConfig = (mode: LaunchMode, env: NodeJS.ProcessEnv):
     ...baseConfig,
     api: {
       ...baseConfig.api,
-      host: LAN_BIND_HOST,
+      host: bindHost,
       port: API_PORT,
       trustedProxyHops: baseConfig.api.trustedProxyHops,
     },

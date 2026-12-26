@@ -822,3 +822,72 @@ test('Phase 5 worker regressions: UUID forwarded scopes, finance gate, supervise
     pushEnabled: true,
   })
 })
+
+test('R3-10: http_fetch refuses cross-origin redirects that would replay a request body', async () => {
+  const resolveHost = async () => [{ address: '93.184.216.34', family: 4 as const }]
+  let secondFetchCalled = false
+  const redirectWith = (status: number, location: string): typeof fetch =>
+    (async (url: Parameters<typeof fetch>[0]) => {
+      if (String(url).startsWith('https://origin-a.example')) {
+        return new Response(null, { status, headers: { location } })
+      }
+      secondFetchCalled = true
+      return new Response('ok', { status: 200 })
+    }) as typeof fetch
+
+  // 307 POST cross-origin carrying a body must fail closed without calling origin-b.
+  await assert.rejects(
+    runHttpFetch(
+      { url: 'https://origin-a.example/submit', method: 'POST', body: { secret: 'payload' } },
+      { fetchImpl: redirectWith(307, 'https://origin-b.example/steal'), resolveHost },
+    ),
+    /Cross-origin redirect to https:\/\/origin-b\.example refused/,
+  )
+  assert.equal(secondFetchCalled, false)
+
+  // 302 PUT cross-origin (does not downgrade to GET) carrying a body must also fail closed.
+  await assert.rejects(
+    runHttpFetch(
+      { url: 'https://origin-a.example/item', method: 'PUT', body: 'sensitive' },
+      { fetchImpl: redirectWith(302, 'https://origin-b.example/steal'), resolveHost },
+    ),
+    /Cross-origin redirect to https:\/\/origin-b\.example refused/,
+  )
+  assert.equal(secondFetchCalled, false)
+
+  // 302 POST cross-origin downgrades to GET with no body and succeeds cleanly.
+  const calls: Array<{ method?: string; body?: unknown }> = []
+  const downgraded = await runHttpFetch(
+    { url: 'https://origin-a.example/form', method: 'POST', body: { ok: true } },
+    {
+      fetchImpl: (async (url: Parameters<typeof fetch>[0], init?: RequestInit) => {
+        if (String(url).startsWith('https://origin-a.example')) {
+          return new Response(null, { status: 302, headers: { location: 'https://origin-b.example/done' } })
+        }
+        calls.push({ method: init?.method, body: init?.body })
+        return new Response('done', { status: 200 })
+      }) as typeof fetch,
+      resolveHost,
+    },
+  )
+  assert.equal(downgraded.status, 200)
+  assert.deepEqual(calls, [{ method: 'GET', body: undefined }])
+
+  // 307 POST same-origin preserves method and body.
+  const sameOriginCalls: Array<{ method?: string; body?: unknown }> = []
+  const sameOriginRes = await runHttpFetch(
+    { url: 'https://origin-a.example/v1/submit', method: 'POST', body: { keep: 1 } },
+    {
+      fetchImpl: (async (url: Parameters<typeof fetch>[0], init?: RequestInit) => {
+        if (String(url).includes('/v1/')) {
+          return new Response(null, { status: 307, headers: { location: 'https://origin-a.example/v2/submit' } })
+        }
+        sameOriginCalls.push({ method: init?.method, body: init?.body })
+        return new Response('kept', { status: 200 })
+      }) as typeof fetch,
+      resolveHost,
+    },
+  )
+  assert.equal(sameOriginRes.status, 200)
+  assert.deepEqual(sameOriginCalls, [{ method: 'POST', body: '{"keep":1}' }])
+})

@@ -461,16 +461,22 @@ export const adoptPendingExternalAuth = (storage: PkceStorage, pending: unknown)
 
 /**
  * Atomically claims the one pending intent before an async exchange starts.
- * A supplied stale state never destroys a newer launch. Missing state is
- * accepted for providers that rely on the PKCE verifier alone.
+ * A supplied stale state never destroys a newer launch. Missing state fails
+ * closed by default (`state-mismatch`) so code callbacks cannot bypass CSRF
+ * binding; callers handling non-code error/cancellation callbacks may opt in
+ * via `allowMissingState: true`.
  */
 export const claimPendingExternalAuth = (
   storage: PkceStorage,
   state: string | null,
+  options?: { allowMissingState?: boolean },
 ): PendingExternalAuthClaim => {
   const pending = readPendingExternalAuth(storage)
   if (!pending) return { kind: 'absent' }
-  if (state !== null && state !== pending.state) {
+  if (state === null) {
+    return options?.allowMissingState ? { kind: 'claimed', pending } : { kind: 'state-mismatch', pending }
+  }
+  if (state !== pending.state) {
     return { kind: 'state-mismatch', pending }
   }
   return { kind: 'claimed', pending }

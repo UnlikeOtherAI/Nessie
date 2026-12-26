@@ -9,7 +9,7 @@ use std::{
     sync::Mutex,
     time::{SystemTime, UNIX_EPOCH},
 };
-use tauri::{AppHandle, Manager, State};
+use tauri::{AppHandle, Manager, State, WebviewWindow};
 use tauri_plugin_updater::{Error as UpdaterError, Update, UpdaterExt};
 
 use crate::telemetry::{capture_fault, flush_telemetry};
@@ -133,9 +133,11 @@ fn report_updater_error(error: &UpdaterError, phase: &'static str) {
 
 #[tauri::command]
 pub async fn desktop_direct_update_check(
+    webview: WebviewWindow,
     app: AppHandle,
     pending_update: State<'_, PendingUpdate>,
 ) -> Result<Option<UpdateMetadata>, String> {
+    crate::caller::require_main_admin_caller(&webview)?;
     let update = app
         .updater()
         .inspect_err(|_| capture_fault("updater", "check", "configuration", Level::Warning))
@@ -169,9 +171,11 @@ pub async fn desktop_direct_update_check(
 
 #[tauri::command]
 pub async fn desktop_direct_update_install(
+    webview: WebviewWindow,
     app: AppHandle,
     pending_update: State<'_, PendingUpdate>,
 ) -> Result<(), String> {
+    crate::caller::require_main_admin_caller(&webview)?;
     let update = pending_update
         .lock()?
         .take()
@@ -227,10 +231,12 @@ fn record_preference(
 
 #[tauri::command]
 pub fn desktop_direct_update_skip(
+    webview: WebviewWindow,
     app: AppHandle,
     pending_update: State<'_, PendingUpdate>,
     version: String,
 ) -> Result<(), String> {
+    crate::caller::require_main_admin_caller(&webview)?;
     record_preference(
         &app,
         &pending_update,
@@ -244,10 +250,12 @@ pub fn desktop_direct_update_skip(
 
 #[tauri::command]
 pub fn desktop_direct_update_remind(
+    webview: WebviewWindow,
     app: AppHandle,
     pending_update: State<'_, PendingUpdate>,
     version: String,
 ) -> Result<(), String> {
+    crate::caller::require_main_admin_caller(&webview)?;
     record_preference(
         &app,
         &pending_update,

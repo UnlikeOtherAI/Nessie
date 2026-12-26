@@ -229,6 +229,13 @@ export const runHttpFetch = async (
         || ((response.status === 301 || response.status === 302) && method === 'POST')
       const redirectMethod = downgradeToGet ? 'GET' : method
       const redirectBody = downgradeToGet ? undefined : body
+      if (!sameOrigin && redirectBody !== undefined) {
+        throw new HttpFetchError(
+          `Cross-origin redirect to ${redirectUrl.origin} refused because this request carries a body. `
+            + `Call ${redirectUrl.origin} directly if intended.`,
+          response.status,
+        )
+      }
       const redirectHeaders: Record<string, string> = {}
       for (const [key, value] of Object.entries(headers)) {
         const lower = key.toLowerCase()
