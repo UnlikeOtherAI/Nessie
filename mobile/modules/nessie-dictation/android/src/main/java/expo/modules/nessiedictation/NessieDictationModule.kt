@@ -17,7 +17,6 @@ import android.os.SystemClock
 import android.util.Base64
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
-import kotlinx.coroutines.launch
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
@@ -77,11 +76,11 @@ class NessieDictationModule : Module() {
         AsyncFunction("cancelRecording") { cancel() }
         OnActivityEntersBackground {
             cancel()
-            if (DictationEngine.loaded) appContext.backgroundCoroutineScope.launch { DictationEngine.evict() }
+            if (DictationEngine.loaded) Thread { DictationEngine.evict() }.start()
         }
         OnDestroy {
             cancel()
-            if (DictationEngine.loaded) appContext.backgroundCoroutineScope.launch { DictationEngine.evict() }
+            if (DictationEngine.loaded) Thread { DictationEngine.evict() }.start()
         }
     }
     private fun start() {
