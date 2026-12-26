@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "A coding session that asks a question stays open",
+  "changes": [
+    "When a ticket agent sent a message while its coding session was asking a question, Nessie closed the session and the ticket needed a new one. The session now stays open. The agent learns that nothing was sent and what it can do next."
+  ]
+}
