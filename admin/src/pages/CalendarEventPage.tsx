@@ -14,12 +14,15 @@ import { useNow } from '../components/features/calendar/useCalendarPlan'
 import { checkSentence, useCalendarWords } from '../components/features/calendar/useCalendarWords'
 import { TeamCalendarHelpRail } from '../components/features/team-calendar/TeamCalendarHelpRail'
 import { TabBar } from '../components/primitives/TabBar'
-import { ConfirmDialog } from '../components/shared/ConfirmDialog'
+import { ConfirmMutationDialog } from '../components/shared/ConfirmMutationDialog'
+import { FormError } from '../components/shared/FormActions'
 import { HelpRailLayout, useHelpRail } from '../components/shared/HelpRail'
 import { PageBody } from '../components/shared/PageBody'
 import type { PageHeaderAction } from '../components/shared/ResponsivePageHeader'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
+import { formErrorMessage } from '../facades/forms/form-errors'
 import { useCalendarEvent, useChangeCalendarEvent, useRemoveCalendarEvent } from '../facades/team-calendar/schedule'
+import { claimError } from '../lib/claimed-errors'
 import { useOpenRoute } from '../navigation/useOpenRoute'
 import { useAuthSession } from '../providers/AuthSessionProvider'
 
@@ -52,17 +55,16 @@ export const CalendarEventPage = () => {
     void [startDay, startTime, endDay, endTime, repeat]
     setCopy({ ...known, start: new Date(detail.event.start), end: new Date(detail.event.end) })
   }
-  const confirmRemove = () => remove.mutate({ eventId, scope }, { onSuccess: () => {
-    setRemoving(false)
-    // The event is gone, so its page is too: back to the day it was on.
+  // The event is gone, so its page is too: back to the calendar it was on.
+  const removed = () => {
     void openRoute(calendarPath({ tab: event?.kind === 'shift' || event?.kind === 'journey' ? 'shifts' : 'mine' }), { replace: true })
-  } })
+  }
 
   const checks = detail?.checks.filter((check) => !check.repeats) ?? []
   const against = (id: string | undefined) => detail?.against.find((other) => other.id === id)
   const actions: PageHeaderAction[] = !detail?.canChange ? [] : [
     ...(event?.draft ? [{ id: 'publish', label: t('publish.publish', { count: 1 }), primary: true, priority: 3, disabled: change.isPending,
-      onSelect: () => change.mutate({ eventId, patch: { draft: false } }) }] : []),
+      onSelect: () => change.mutate({ eventId, patch: { draft: false } }, { onError: claimError }) }] : []),
     { id: 'edit', label: t('edit.edit'), icon: 'pencil', priority: 2, onSelect: () => setEditing(true) },
     ...(event?.shiftId ? [] : [{ id: 'duplicate', label: t('edit.duplicate'), icon: 'copy' as const, priority: 1, onSelect: duplicate }]),
     { id: 'remove', label: t('edit.remove'), icon: 'trash', priority: 0, tone: 'danger', onSelect: () => setRemoving(true) },
@@ -77,6 +79,7 @@ export const CalendarEventPage = () => {
             {detail && event ? (
               <>
                 {event.draft ? <p className="cal-draft-note">{t('draftNote')}</p> : null}
+                {change.isError ? <FormError>{formErrorMessage(change.error, t('problem.failed'))}</FormError> : null}
                 <OwnStanding detail={detail} now={now} userId={me?.user.id ?? ''} />
                 {checks.length > 0 ? (
                   <CheckList checks={checks} eventOf={(check) => against(check.otherEventId)} words={words}
@@ -95,7 +98,7 @@ export const CalendarEventPage = () => {
         <EventDialog onClose={() => setCopy(null)} start={copy}
           onSaved={({ id }) => { void openRoute(calendarEventPath(id)) }} />
       ) : null}
-      <ConfirmDialog
+      <ConfirmMutationDialog
         body={event?.seriesId ? (
           <div className="cal-form-scope">
             <p>{t('scope.askRemove')}</p>
@@ -103,8 +106,9 @@ export const CalendarEventPage = () => {
               menuLayer="modal" onChange={setScope} role="radiogroup" value={scope} />
           </div>
         ) : t(event?.draft || event?.kind === 'block' ? 'edit.removeQuiet' : 'edit.removeTold')}
-        cancelLabel={t('cancel')} confirmLabel={t('edit.remove')} destructive onCancel={() => setRemoving(false)} onConfirm={confirmRemove}
-        open={removing} pending={remove.isPending} title={t('edit.removeAsk', { title: event?.title ?? '' })}
+        cancelLabel={t('cancel')} confirmLabel={t('edit.remove')} errorFallback={t('problem.failed')} mutation={remove}
+        onClose={() => setRemoving(false)} onSuccess={removed} open={removing}
+        title={t('edit.removeAsk', { title: event?.title ?? '' })} variables={{ eventId, scope }}
       />
     </HelpRailLayout>
   )

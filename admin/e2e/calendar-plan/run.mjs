@@ -7,7 +7,8 @@
 // shifts by person, crew, project, place and vehicle, what the plan warns
 // about, drafts published, a shift added from the board, moved by hand and
 // copied to later weeks; one shift opened in full, with everything it links
-// to; the team's month; and crews, places and vehicles kept under Set up. At 390 px the same
+// to; the team's month; crews, places and vehicles kept under Set up; and what
+// each control says when the server refuses to save. At 390 px the same
 // parts are used on a phone, and an installer who may not plan sees, answers,
 // starts and finishes their shifts. The doorways (a project, a ticket, the
 // bell, the menu), an assistant's tools (WebMCP), Czech, German and dark are
@@ -25,6 +26,7 @@ import { browserKit } from './browser.mjs'
 import { doorways } from './doorways.mjs'
 import { ownWeek } from './own-week.mjs'
 import { phone } from './phone.mjs'
+import { refused } from './refused.mjs'
 import { cleanup, hire, MONDAY, seed } from './seed.mjs'
 import { setUp } from './set-up.mjs'
 import { shifts } from './shifts.mjs'
@@ -36,7 +38,7 @@ assert.ok(relative(REPO_ROOT, evidence).startsWith('..'), 'CALENDAR_PLAN_EVIDENC
 await mkdir(evidence, { recursive: true })
 const { PrismaClient } = createRequire(resolve(REPO_ROOT, 'api', 'package.json'))('@prisma/client')
 
-const parts = { ownWeek, shifts, team, setUp, doorways, phone }
+const parts = { ownWeek, shifts, team, setUp, refused, doorways, phone }
 // One part alone while working on it; a proof runs them all, in order.
 const only = process.env.CALENDAR_PLAN_ONLY?.split(',')
 const failed = []
