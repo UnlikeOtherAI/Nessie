@@ -37,9 +37,12 @@ export type NewSecurityProjectDialogProps = {
   initialHost?: RepositoryHost
   initialStep?: NewProjectStep
   onClose: () => void
-  /** `reviewStarted` is false when the project exists but its first review could not be started. */
+  /**
+   * `reviewStarted` is false when the project exists but its first review did not start. An
+   * `investigationId` then says the review is on the project page, waiting to be run again.
+   */
   onCreate: (project: NewSecurityProject) =>
-    Promise<{ ok: true; projectId: string; reviewStarted: boolean } | { ok: false }>
+    Promise<{ ok: true; projectId: string; reviewStarted: boolean; investigationId: string | null } | { ok: false }>
   onOpenProject: (projectId: string) => void
   open: boolean
   organisation: string
@@ -77,7 +80,7 @@ export const NewSecurityProjectDialog = ({
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
   const [createdId, setCreatedId] = useState<string | null>(initialStep === 'ready' ? 'new' : null)
-  const [reviewStarted, setReviewStarted] = useState(true)
+  const [readyText, setReadyText] = useState<'text' | 'notStarted' | 'notStartedAgain'>('text')
 
   const repository = address.trim()
   const repositoryReady = /^(https?:\/\/|ssh:\/\/|git@)\S+/.test(repository) && token.trim().length > 0
@@ -97,7 +100,7 @@ export const NewSecurityProjectDialog = ({
       })
       if (result.ok) {
         setCreatedId(result.projectId)
-        setReviewStarted(result.reviewStarted)
+        setReadyText(result.reviewStarted ? 'text' : result.investigationId ? 'notStartedAgain' : 'notStarted')
         setStep('ready')
       } else setFailed(true)
     } finally { setBusy(false) }
@@ -194,7 +197,7 @@ export const NewSecurityProjectDialog = ({
           <div className="grid gap-4" data-testid="deep-test-new-ready">
             <div className="flex items-start gap-4">
               <ProjectAvatar security size={48} token={null} />
-              <StepHeading text={t(reviewStarted ? 'new.ready.text' : 'new.ready.notStarted')} title={t('new.ready.title', { name: name || t('new.ready.fallbackName') })} />
+              <StepHeading text={t(`new.ready.${readyText}`)} title={t('new.ready.title', { name: name || t('new.ready.fallbackName') })} />
             </div>
             <p className="text-sm text-[color:var(--tx2)]">
               {people.length === 0 ? t('new.ready.onlyYou') : t('new.ready.people', { count: people.length })}

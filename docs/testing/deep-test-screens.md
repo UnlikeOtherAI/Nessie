@@ -64,9 +64,13 @@ Routed pages are `admin/src/pages/DevDeepTestPage.tsx` and
   encrypted (`SecurityProject.encryptedGitToken`). The team's GitHub connection
   is not used, because its credential never leaves the connector. There is no
   route that replaces a project's token; a new token needs a new project.
-- **First review.** Creating a project starts it. `investigationId` is null in
-  the answer when it could not be started; the project is kept, the last step
-  says so and **Start a review** on the project tries again.
+- **First review.** Creating a project starts it, and the answer's
+  `reviewStarted` says whether it did. DeepTest2 starts a new investigation
+  itself after preparing the source and refuses a start before that, so the
+  server judges by the investigation's status, not by the start request. The
+  project is kept either way. `investigationId` is null when no review was
+  created (**Start a review** tries again) and set when one is waiting for a
+  person (**Review again**).
 - **Fix targets.** Critical 48 hours, High 7 days, Medium 30 days, Low the next
   quarter (90 days). DeepTest sends no due date: `fixDueAt` in the mapper counts
   it from when the finding was made, and `finding.target.*` names the same

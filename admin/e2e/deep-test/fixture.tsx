@@ -52,7 +52,7 @@ import { DevMenu, ProjectsMenu, securityPath } from './menus'
  *   identity=none|checking|refused|verified      the reader's identity check; none when absent
  *   reason=unreadable|mismatch|expired|cancelled why Stripe refused
  *   agreement=unsigned|asked|signed              the organisation's agreement; unsigned when absent
- *   review=none|running|stuck|clean              the opened project's latest review, instead of its own
+ *   review=none|running|stuck|paused|clean       the opened project's latest review, instead of its own
  *   projects=none                                no security project exists yet
  *   new=1&step=repository|permission|people|ready&host=github|gitlab|git&start=failed
  *   ask=1                                        the "ask someone to sign" dialog
@@ -82,15 +82,18 @@ const agreementFrom = (): Agreement => {
 
 /** The opened project with the review state a picture asks for. */
 const withReview = (project: SecurityProject): SecurityProject => {
-  const state = one('review', ['own', 'none', 'running', 'stuck', 'clean'] as const, 'own')
+  const state = one('review', ['own', 'none', 'running', 'stuck', 'paused', 'clean'] as const, 'own')
   const none = { critical: 0, high: 0, low: 0, medium: 0 }
   if (state === 'none') return { ...project, open: none, review: null }
   // What the two findings of a review in progress (`checkoutFindings`) leave open.
   const soFar = { ...none, high: 1, medium: 1 }
   if (state === 'running') return { ...project, open: soFar, review: { ...runningReview, branch: project.repository.branch } }
   if (state === 'clean' && project.review) return { ...project, open: none, review: { ...project.review, findings: 0 } }
-  if (state === 'stuck') {
-    const stuck: Review = { ...runningReview, finishedAt: '2026-12-18T08:55:00.000Z', state: 'stuck', stuck: 'blocked' }
+  if (state === 'stuck' || state === 'paused') {
+    const stuck: Review = {
+      ...runningReview, finishedAt: '2026-12-18T08:55:00.000Z', state: 'stuck',
+      stuck: state === 'paused' ? 'paused' : 'blocked',
+    }
     return { ...project, open: soFar, review: stuck }
   }
   return project
@@ -98,7 +101,7 @@ const withReview = (project: SecurityProject): SecurityProject => {
 const reviewOverride = params.get('review')
 const findingsOf = (projectId: string) => {
   if (reviewOverride === 'none' || reviewOverride === 'clean') return []
-  if (reviewOverride === 'running' || reviewOverride === 'stuck') return checkoutFindings
+  if (reviewOverride === 'running' || reviewOverride === 'stuck' || reviewOverride === 'paused') return checkoutFindings
   return projectId === 'payments' ? paymentsFindings : projectId === 'checkout' ? checkoutFindings : []
 }
 
@@ -261,14 +264,16 @@ const Fixture = () => {
             onClose={() => setCreating(false)}
             onCreate={async (created) => {
               const id = `new-${projects.length + 1}`
+              // `start=failed` shows the project whose review was never created.
+              const reviewStarted = params.get('start') !== 'failed'
               setProjects((all) => [...all, {
                 id, name: created.name, open: { critical: 0, high: 0, low: 0, medium: 0 },
                 repository: { branch: created.branch, host: created.host, label: created.repository },
-                review: { ...runningReview, branch: created.branch, findings: 0, id: `review-${id}`,
+                review: reviewStarted ? { ...runningReview, branch: created.branch, findings: 0, id: `review-${id}`,
                   parts: runningReview.parts.map((part) => ({ ...part, done: 0 })),
-                  startedAt: new Date().toISOString() },
+                  startedAt: new Date().toISOString() } : null,
               }])
-              return { ok: true, projectId: id, reviewStarted: params.get('start') !== 'failed' }
+              return { ok: true, projectId: id, reviewStarted, investigationId: reviewStarted ? `review-${id}` : null }
             }}
             onOpenProject={(id) => { setCreating(false); navigate(securityPath(projects.some((p) => p.id === id) ? id : 'payments')) }}
             open

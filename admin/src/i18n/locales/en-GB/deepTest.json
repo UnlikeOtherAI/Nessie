@@ -224,7 +224,8 @@
       "people_other": "{{count}} people can open it once they have verified their identity.",
       "close": "Close",
       "open": "Open the project",
-      "notStarted": "The project was created, but its first review could not be started. Open the project and choose Start a review."
+      "notStarted": "The project was created, but its first review could not be started. Open the project and choose Start a review.",
+      "notStartedAgain": "The project was created, but its first review could not be started. Open the project and choose Review again."
     }
   },
   "ask": {

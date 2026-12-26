@@ -27,6 +27,8 @@ struct DeepTestNewProject: View {
   @State private var createdID = ""
   /// False when the project exists but its first review could not be started.
   @State private var reviewStarted = true
+  /// The review is on the project page even though it did not start, so it is run again from there.
+  @State private var reviewRecorded = false
 
   private var repository: String { address.trimmingCharacters(in: .whitespacesAndNewlines) }
   /// Every host is read the same way: an address, and a token that can read that one repository.
@@ -161,7 +163,8 @@ struct DeepTestNewProject: View {
 
   @ViewBuilder private var readyStep: some View {
     heading(deepText("new.ready.title", ["name": name]),
-      deepText(reviewStarted ? "new.ready.text" : "new.ready.notStarted"))
+      deepText(reviewStarted ? "new.ready.text"
+        : reviewRecorded ? "new.ready.notStartedAgain" : "new.ready.notStarted"))
     Text(chosen.isEmpty
       ? deepText("new.ready.onlyYou") : projectsCount("deepTest.new.ready.people", chosen.count))
       .nessieText(.footnote, .inkMuted).nessiePageMargin()
@@ -188,7 +191,8 @@ struct DeepTestNewProject: View {
       // The token is not kept a moment longer than the request needed it.
       token = ""
       createdID = made["projectId"].text
-      reviewStarted = made["investigationId"] != .null
+      reviewStarted = made["reviewStarted"].yes
+      reviewRecorded = made["investigationId"] != .null
       step = .ready
       created()
     } catch {
