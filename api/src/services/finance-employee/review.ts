@@ -15,7 +15,12 @@ export async function reviewEmployeeReceipt(db: PrismaClient, actor: AuthorizedA
     // Stable per submitted revision; the cash book lock and both policy fences cover the decision and its evidence.
     const key = id
     const inputHash = cashOriginalSha256(Buffer.from(JSON.stringify(['employee-receipt', id, decision.revision])))
-    const book = await openCashCommand(tx, accesses, key, inputHash)
+    const { organizationId, teamId } = accesses[0]!
+    // The receipt is decided in the business it was sent to, whichever one is the default today.
+    const sent = await tx.financeEmployeeReceipt.findFirst({ where: { id, book: { organizationId, teamId } },
+      select: { book: { select: { entityKey: true } } } })
+    if (!sent) throw new FinanceCashError('not_found')
+    const book = await openCashCommand(tx, accesses, key, inputHash, { entityKey: sent.book.entityKey })
     const row = await tx.financeEmployeeReceipt.findFirst({ where: { id, bookId: book.bookId } })
     if (!row) throw new FinanceCashError('not_found')
     if (book.replayed && !decision.reason && book.replayed === row.receiptId) return { id, receiptId: row.receiptId }

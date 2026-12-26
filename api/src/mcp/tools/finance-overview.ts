@@ -8,7 +8,7 @@ import { cashStatementCommands, FinanceCashEffectOperations } from '@nessie/sche
 
 import { readCashOverview } from '../../services/finance-cash-reports/service.js'
 import { protectFinanceEntityRead } from '../../services/finance-entities/access.js'
-import { resolveFinanceEntityKey } from '../../services/finance-entities/scope.js'
+import { financeBookScope } from '../../services/finance-entities/scope.js'
 import { listFinanceEntities } from '../../services/finance-entities/service.js'
 import type { McpToolDefinition } from '../tool-context.js'
 import { FINANCE_CASH_VIEW, financePageUrl, financeRefusal, financeTool, guardFinance, readCurrentSource,
@@ -166,8 +166,6 @@ const overview = async (session: FinanceToolSession, input: { entityId?: unknown
     return { code: 'FINANCE_ENTITY_NOT_FOUND', entities,
       error: 'Pass an `id` from `entities`, or leave out entityId for the team’s default entity.' }
   }
-  const entityKey = entityId
-    ? (await resolveFinanceEntityKey(session.context.prisma, scope, entityId)).entityKey : undefined
   return {
     ...scope,
     ...(entityId ? { entityId } : {}),
@@ -179,7 +177,8 @@ const overview = async (session: FinanceToolSession, input: { entityId?: unknown
       () => finance.native().readContext(session.actor, entityId ? { entityId } : undefined),
       value => [value.ledger, value.admittedActions])),
     cash: await attempt(() => guardFinance(session, FINANCE_CASH_VIEW,
-      () => readCashOverview(session.context.prisma, entityKey ? { ...scope, entityKey } : scope))),
+      async () => readCashOverview(session.context.prisma,
+        await financeBookScope(session.context.prisma, scope, entityId)))),
     drafts: await attempt(() => readCurrentSource(session, () => finance.drafts().capabilities(session.actor),
       value => value)),
     clients: clientsLent ? await attempt(() => readCurrentSource(session,

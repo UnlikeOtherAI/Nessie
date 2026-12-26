@@ -15,6 +15,7 @@ import { FinanceNativeReadError } from '../finance-native-read/index.js'
 import { PayrollError } from '../finance-payroll/records.js'
 import { FinanceCashError } from '../finance-cash/values.js'
 import { FinanceMoneyError } from '../finance-money/index.js'
+import { FinanceEntityError } from '../finance-entities/scope.js'
 
 export type FinanceNativeFailure = { status: number; code: string; details?: FinanceNativeRulesRefusal }
 const as = (status: number, code: string): FinanceNativeFailure => ({ status, code })
@@ -34,6 +35,7 @@ export const financeNativeFailure = (error: unknown): FinanceNativeFailure => {
       member_linked: 409, own_payslip: 403, confirmation_required: 403, recipient_changed: 403 }[error.reason]
     return as(status, 'FINANCE_PAYROLL_' + error.reason.toUpperCase())
   }
+  if (error instanceof FinanceEntityError && error.code === 'not_found') return as(404, 'FINANCE_ENTITY_NOT_FOUND')
   if (error instanceof FinanceDraftError) return as(error.status, error.code)
   if (error instanceof FinanceNativeArtifactError) {
     const status = error.code === 'not_found' ? 404 : error.code === 'invalid_request' ? 400

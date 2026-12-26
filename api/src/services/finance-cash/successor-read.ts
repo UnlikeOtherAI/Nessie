@@ -13,10 +13,10 @@ import { readCashClassification } from './classification-read.js'
 import { readCashReceipt } from './receipts.js'
 import { readFinanceCash } from './service.js'
 import { FinanceCashError } from './values.js'
-import { financeBookKeyWhere, resolveFinanceEntityKey } from '../finance-entities/scope.js'
+import { financeBookKeyWhere, financeBookScope, type FinanceEntityRef } from '../finance-entities/scope.js'
 
 type Target = FinanceCashRecoveryReference['target']
-type Scope = { organizationId: string; teamId: string }
+type Scope = { organizationId: string; teamId: string; entityKey: string }
 type Register = (check: () => Promise<void>) => void
 const missing = (): never => { throw new FinanceCashError('not_found') }
 const inaccessible = (error: unknown) => isFinanceNativePermissionRefusal(error)
@@ -61,23 +61,25 @@ function targetQuery(target: Target): Partial<FinanceCashQuery> | undefined {
 async function requireTarget(db: PrismaClient, actor: AuthorizedActionContext,
   scope: Scope, bookId: string, target: Target) {
   const { id, kind } = target
+  const entityRef = { entityKey: scope.entityKey }
   if (kind === 'receipt') {
     await readCashReceipt(db, scope, id, 1, { write: false, post: false, void: false, link: false })
     return
   }
   if (kind === 'bill' || kind === 'supplier') {
     const supplierId = kind === 'bill' ? target.supplierId : id
-    const page = await readFinancePayables(db, actor, { supplierId, billId: kind === 'bill' ? id : undefined, page: 1 })
+    const page = await readFinancePayables(db, actor, { supplierId, billId: kind === 'bill' ? id : undefined, page: 1 },
+      entityRef)
     if (kind === 'bill' && page.selectedBill?.id !== id) missing()
     return
   }
   if (kind === 'label') {
-    const page = await readCashClassification(db, actor)
+    const page = await readCashClassification(db, actor, undefined, undefined, entityRef)
     if (!('labels' in page) || !page.labels.some(label => label.id === id)) missing()
     return
   }
   if (kind === 'rate') {
-    const page = await readFinanceReporting(db, actor, { page: 1 }, id)
+    const page = await readFinanceReporting(db, actor, { page: 1 }, id, entityRef)
     if (!page.rates.some(rate => rate.record.id === id)) missing()
     return
   }
@@ -87,21 +89,18 @@ async function requireTarget(db: PrismaClient, actor: AuthorizedActionContext,
   }
   const query = targetQuery(target)
   if (!query?.area) return missing()
-  const result = await readFinanceCash(db, actor, { page: 1, search: '', ...query, area: query.area })
+  const result = await readFinanceCash(db, actor, { page: 1, search: '', ...query, area: query.area }, entityRef)
   if (result.selectedEntry?.id !== id && !result.rows.some(row => row.id === id)) missing()
 }
 
 /** A read-only, exact-key receipt. Keep ambiguous and untyped legacy receipts opaque. */
 export async function readFinanceCashSuccessorOperation(db: PrismaClient, actor: AuthorizedActionContext,
-  key: string, beforeRelease?: Register) {
+  key: string, beforeRelease?: Register, entityRef?: FinanceEntityRef) {
   try {
     const { scope, check } = await prepareRecovery(db, actor)
-    const resolved = await resolveFinanceEntityKey(db, scope)
+    const bookScope = await financeBookScope(db, scope, entityRef?.entityId ?? entityRef?.entityKey)
     const book = await db.financeCashBook.findUnique({
-      where: financeBookKeyWhere({
-        organizationId: scope.organizationId, teamId: scope.teamId, entityKey: resolved.entityKey,
-      }),
-      select: { id: true },
+      where: financeBookKeyWhere(bookScope), select: { id: true },
     })
     if (!book) return missing()
     const [mutation, exports] = await Promise.all([
@@ -116,7 +115,7 @@ export async function readFinanceCashSuccessorOperation(db: PrismaClient, actor:
     let at: Date
     let recheckSource: (() => Promise<void>) | undefined
     if (frozen) {
-      await protectFrozenCashReportSources(db, scope, actor, frozen.payload, recheck => { recheckSource = recheck })
+      await protectFrozenCashReportSources(db, bookScope, actor, frozen.payload, recheck => { recheckSource = recheck })
       reference = { action: 'report.export', target: { kind: 'report', id: frozen.id } }
       at = frozen.savedAt
     } else {
@@ -124,7 +123,7 @@ export async function readFinanceCashSuccessorOperation(db: PrismaClient, actor:
       if (!mutation || !typed.success) return missing()
       reference = typed.data
       at = mutation.createdAt
-      recheckSource = () => requireTarget(db, actor, scope, book.id, typed.data.target)
+      recheckSource = () => requireTarget(db, actor, bookScope, book.id, typed.data.target)
     }
     const recheck = async () => {
       try {

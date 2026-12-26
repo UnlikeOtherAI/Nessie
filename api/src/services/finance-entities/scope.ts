@@ -73,6 +73,15 @@ export function readFinanceEntityRef(request: {
   return undefined
 }
 
+/** The rest of a request's query, and the business it names there or in its header. */
+export function readFinanceEntityQuery(request: {
+  headers: Record<string, string | string[] | undefined>
+  query?: unknown
+}): { entityRef?: string; query: unknown } {
+  const { entityRef, rest } = extractFinanceEntityQuery(request.query)
+  return { entityRef: entityRef ?? readFinanceEntityRef(request), query: rest }
+}
+
 export async function resolveFinanceEntityKey(
   db: PrismaClient | Prisma.TransactionClient,
   scope: { organizationId: string; teamId: string },
@@ -145,6 +154,31 @@ export async function resolveFinanceBookScope(
     entityKey: resolved.entityKey,
     entityId: resolved.entityId,
   }
+}
+
+/** The one book a request reads: the business it names, or the team's default. */
+export async function financeBookScope(
+  db: PrismaClient | Prisma.TransactionClient,
+  tenant: { organizationId: string; teamId?: string | null },
+  entityRef?: string | null,
+): Promise<Required<FinanceBookKeyScope>> {
+  const team = { organizationId: tenant.organizationId, teamId: tenant.teamId! }
+  const { entityKey } = await resolveFinanceEntityKey(db, team, entityRef)
+  return { ...team, entityKey }
+}
+
+/** A connected program proposes changes to the team's default business only, so any other business has none. */
+export async function listFinanceBookProposals<T>(
+  db: PrismaClient,
+  tenant: { organizationId: string; teamId?: string | null },
+  entityRef: string | undefined,
+  list: () => Promise<T[]>,
+): Promise<T[]> {
+  if (!entityRef) return list()
+  const [named, usual] = await Promise.all([
+    financeBookScope(db, tenant, entityRef), financeBookScope(db, tenant),
+  ])
+  return named.entityKey === usual.entityKey ? list() : []
 }
 
 export type FinanceEntityErrorCode =

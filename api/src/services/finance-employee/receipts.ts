@@ -8,10 +8,10 @@ import { cashOriginalSha256, readCashOriginal } from '../finance-cash/original.j
 import { receiptDetails, receiptFileSha256 } from '../finance-cash/receipts.js'
 import { FinanceCashError, receiptBytes } from '../finance-cash/values.js'
 import type { EmployeeAccess } from './access.js'
-import { DEFAULT_FINANCE_ENTITY_KEY, financeBookKeyWhere } from '../finance-entities/scope.js'
+import { financeBookKeyWhere, resolveFinanceBookScope } from '../finance-entities/scope.js'
 
 type Db = PrismaClient | Prisma.TransactionClient
-type Scope = EmployeeAccess['scope']
+type Scope = EmployeeAccess['scope'] & { entityKey?: string }
 type Submission = z.infer<typeof EmployeeReceiptSubmitSchema>
 class AlreadySubmitted extends Error {}
 export const receiptScope = (scope: Scope, subject?: string) => ({
@@ -31,7 +31,7 @@ export async function listEmployeeReceipts(db: PrismaClient, scope: Scope, subje
   })
   // Prisma can fetch the related returns separately. Compare the current and previous facts at one snapshot.
   const rows = history ? (await db.$transaction([query], { isolationLevel: 'RepeatableRead' }))[0] : await query
-  return EmployeeReceiptPageSchema.parse({ ...scope, more: rows.length > 25,
+  return EmployeeReceiptPageSchema.parse({ organizationId: scope.organizationId, teamId: scope.teamId, more: rows.length > 25,
     rows: rows.slice(0, 25).map(({ returns, ...row }) => ({ ...row, submittedAt: row.submittedAt.toISOString(),
       ...(returns && { returns: returns.map(entry => ({ ...entry, submittedAt: entry.submittedAt.toISOString(),
         reviewedAt: entry.reviewedAt?.toISOString() ?? null })) }) })) })
@@ -77,8 +77,9 @@ export async function submitEmployeeReceipt(db: PrismaClient, files: FileService
         const tx = client as Prisma.TransactionClient
         await lockFinanceCashBook(tx, access.scope)
         if (await lookup(tx)) throw new AlreadySubmitted()
-        const book = await tx.financeCashBook.upsert({ where: financeBookKeyWhere(access.scope),
-          update: {}, create: { ...access.scope, entityKey: DEFAULT_FINANCE_ENTITY_KEY }, select: { id: true } })
+        const target = await resolveFinanceBookScope(tx, access.scope)
+        const book = await tx.financeCashBook.upsert({ where: financeBookKeyWhere(target),
+          update: {}, create: target, select: { id: true } })
         await receiptDetails(tx, book.id, { ...source, ...facts, action: 'receipt', supplierId: null })
         const row = await tx.financeEmployeeReceipt.create({ data: { bookId: book.id, uoaSubject: access.uoaSubject,
           requestKey: key, requestHash, facts, originalSha256, storedSha256: written.contentDigest!,

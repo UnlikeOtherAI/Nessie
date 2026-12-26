@@ -18,8 +18,8 @@ import { registerFinanceGeneralLedgerStatementRoutes } from './finance-general-l
 import { createFinanceNativeRouteBoundary, parseFinanceNativeTransport as parse } from './finance-native-boundary.js'
 import {
   FinanceEntityError,
-  extractFinanceEntityQuery,
-  readFinanceEntityRef,
+  listFinanceBookProposals,
+  readFinanceEntityQuery,
 } from '../services/finance-entities/scope.js'
 import type { RouteDeps } from './types.js'
 
@@ -36,13 +36,6 @@ const scope = (
   teamId: teamId!,
   ...(entityRef ? { entityId: entityRef } : {}),
 })
-const readQueryAndEntity = (request: {
-  query?: unknown
-  headers: Record<string, string | string[] | undefined>
-}) => {
-  const { entityRef, rest } = extractFinanceEntityQuery(request.query)
-  return { entityRef: entityRef ?? readFinanceEntityRef(request), query: rest }
-}
 
 async function ledgerResponse<T>(reply: FastifyReply, work: () => Promise<T>) {
   try { return await work() }
@@ -64,20 +57,20 @@ export function registerGeneralLedgerRoutes(app: FastifyInstance, deps: RouteDep
   const db = deps.prisma
   const snapshot = { isolationLevel: 'RepeatableRead' as const, timeout: 15000 }
   app.get(base, (request, reply) => run(request, reply, false, async (actor, protect) => {
-    const { entityRef, query: rawQuery } = readQueryAndEntity(request)
+    const { entityRef, query: rawQuery } = readFinanceEntityQuery(request)
     if (!parse(empty, rawQuery, reply)) return
     return ledgerResponse(reply, () =>
       protect(view, () => readGeneralLedgerWorkspace(db, actor, scope(actor.tenant, entityRef))))
   }))
   app.post(base, (request, reply) => run(request, reply, true, async actor => {
-    const { entityRef, query: rawQuery } = readQueryAndEntity(request)
+    const { entityRef, query: rawQuery } = readFinanceEntityQuery(request)
     const input = parse(GeneralLedgerRequestSchema, request.body, reply)
     if (!input || !parse(empty, rawQuery, reply)) return
     return ledgerResponse(reply, async () =>
       GeneralLedgerReceiptSchema.parse(await saveGeneralLedger(db, actor, input, { entityId: entityRef })))
   }))
   app.get(base + '/history', (request, reply) => run(request, reply, false, async (actor, protect) => {
-    const { entityRef, query: rawQuery } = readQueryAndEntity(request)
+    const { entityRef, query: rawQuery } = readFinanceEntityQuery(request)
     const query = parse(GeneralLedgerHistoryQuerySchema, rawQuery, reply)
     if (!query) return
     return ledgerResponse(reply, () => protect(view, async () => {
@@ -88,11 +81,12 @@ export function registerGeneralLedgerRoutes(app: FastifyInstance, deps: RouteDep
     }))
   }))
   app.get(base + '/proposals', (request, reply) => run(request, reply, false, async actor => {
-    if (!parse(empty, request.query, reply)) return
-    return listGeneralLedgerProposals(db, actor)
+    const { entityRef, query: rawQuery } = readFinanceEntityQuery(request)
+    if (!parse(empty, rawQuery, reply)) return
+    return listFinanceBookProposals(db, actor.tenant, entityRef, () => listGeneralLedgerProposals(db, actor))
   }))
   app.get(base + '/close-review', (request, reply) => run(request, reply, false, async (actor, protect) => {
-    const { entityRef, query: rawQuery } = readQueryAndEntity(request)
+    const { entityRef, query: rawQuery } = readFinanceEntityQuery(request)
     const query = parse(GeneralLedgerCloseQuerySchema, rawQuery, reply)
     if (!query) return
     return ledgerResponse(reply, () => protect([...view, ...generalLedgerCloseSourceAccess], () => db.$transaction(tx =>
@@ -100,14 +94,14 @@ export function registerGeneralLedgerRoutes(app: FastifyInstance, deps: RouteDep
   }))
   app.get(base + '/journals/:id', (request, reply) => run(request, reply, false, async (actor, protect) => {
     const params = parse(journalParams, request.params, reply)
-    const { entityRef, query: rawQuery } = readQueryAndEntity(request)
+    const { entityRef, query: rawQuery } = readFinanceEntityQuery(request)
     const query = parse(journalQuery, rawQuery, reply)
     if (!params || !query) return
     return ledgerResponse(reply, () => protect(view, () => db.$transaction(tx =>
       readGeneralLedgerJournal(tx, scope(actor.tenant, entityRef), params.id, query.throughSequence), snapshot)))
   }))
   app.get(base + '/sources', (request, reply) => run(request, reply, false, async (actor, protect) => {
-    const { entityRef, query: rawQuery } = readQueryAndEntity(request)
+    const { entityRef, query: rawQuery } = readFinanceEntityQuery(request)
     const query = parse(GeneralLedgerSourcePageQuerySchema, rawQuery, reply)
     if (!query) return
     return ledgerResponse(reply, () => protect([...view, ...generalLedgerSourceAccess(query.kind)], async () =>
@@ -116,7 +110,7 @@ export function registerGeneralLedgerRoutes(app: FastifyInstance, deps: RouteDep
   }))
   app.get(base + '/sources/:kind/:id/counterparts', (request, reply) => run(request, reply, false, async (actor, protect) => {
     const ref = parse(GeneralLedgerSourceRefSchema, request.params, reply)
-    const { entityRef, query: rawQuery } = readQueryAndEntity(request)
+    const { entityRef, query: rawQuery } = readFinanceEntityQuery(request)
     if (!ref || !parse(empty, rawQuery, reply)) return
     const sourceAccess = generalLedgerCounterpartAccess(ref.kind)
     return ledgerResponse(reply, () => protect([...view, ...sourceAccess], async () =>

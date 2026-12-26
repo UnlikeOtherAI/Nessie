@@ -40,8 +40,7 @@ import { registerFinanceBankProposalRoutes } from './finance-bank-proposals.js'
 import { registerFinanceBankConnections } from './finance-bank-connections.js'
 import {
   FinanceEntityError,
-  extractFinanceEntityQuery,
-  readFinanceEntityRef,
+  readFinanceEntityQuery,
 } from '../services/finance-entities/scope.js'
 
 const base = '/api/v1/finance/cash'
@@ -63,13 +62,6 @@ const entityNotFound = (reply: Parameters<typeof sendApiError>[0], error: unknow
   }
   throw error
 }
-const readQueryAndEntity = (request: {
-  query?: unknown
-  headers: Record<string, string | string[] | undefined>
-}) => {
-  const { entityRef, rest } = extractFinanceEntityQuery(request.query)
-  return { entityRef: entityRef ?? readFinanceEntityRef(request), query: rest }
-}
 export function registerFinanceCashRoutes(app: FastifyInstance, deps: RouteDeps,
   settlement?: () => SettlementProposalPort, lifecycle?: () => DocumentProposalPort, mail?: () => MailProposalPort,
   association?: () => AssociationProposalPort) {
@@ -90,7 +82,7 @@ export function registerFinanceCashRoutes(app: FastifyInstance, deps: RouteDeps,
   registerFinanceBankConnections(app, deps)
   const run = createFinanceNativeRouteBoundary(deps)
   app.get(base, (request, reply) => run(request, reply, false, async actor => {
-    const { entityRef, query: rawQuery } = readQueryAndEntity(request)
+    const { entityRef, query: rawQuery } = readFinanceEntityQuery(request)
     const query = parse(FinanceCashQuerySchema, rawQuery, reply)
     if (!query) return
     try {
@@ -101,7 +93,7 @@ export function registerFinanceCashRoutes(app: FastifyInstance, deps: RouteDeps,
   }))
   app.post(base, { bodyLimit: 14 * 1024 * 1024 }, (request, reply) =>
     run(request, reply, true, async (actor, protect) => {
-      const { entityRef, query: rawQuery } = readQueryAndEntity(request)
+      const { entityRef, query: rawQuery } = readFinanceEntityQuery(request)
       if (!parse(empty, rawQuery, reply)) return
       const input = parse(FinanceCashRequestSchema, request.body, reply)
       if (!input) return
@@ -143,7 +135,7 @@ export function registerFinanceCashRoutes(app: FastifyInstance, deps: RouteDeps,
     }))
   app.post(base + '/statements/review', { bodyLimit: 1024 * 1024 }, (request, reply) =>
     run(request, reply, true, async (actor, protect) => {
-      const { entityRef, query: rawQuery } = readQueryAndEntity(request)
+      const { entityRef, query: rawQuery } = readFinanceEntityQuery(request)
       if (!parse(empty, rawQuery, reply)) return
       const input = parse(FinanceCashStatementInputSchema, request.body, reply)
       if (!input) return
@@ -155,7 +147,7 @@ export function registerFinanceCashRoutes(app: FastifyInstance, deps: RouteDeps,
       }
     }))
   app.get(base + '/statements/:id/original', (request, reply) => run(request, reply, false, async (actor, protect) => {
-    const { entityRef, query: rawQuery } = readQueryAndEntity(request)
+    const { entityRef, query: rawQuery } = readFinanceEntityQuery(request)
     if (!parse(empty, rawQuery, reply)) return
     const params = parse(z.object({ id: z.string().uuid() }).strict(), request.params, reply)
     if (!params) return
@@ -173,7 +165,7 @@ export function registerFinanceCashRoutes(app: FastifyInstance, deps: RouteDeps,
   app.get(base + '/receipt-matches/:source/:id', (request, reply) => run(request, reply, false, async (actor, protect) => {
     const params = parse(receiptParams.extend({ source: z.enum(['receipt', 'entry']) }), request.params, reply)
     if (!params) return
-    const { entityRef, query: rawQuery } = readQueryAndEntity(request)
+    const { entityRef, query: rawQuery } = readFinanceEntityQuery(request)
     const query = parse(historyQuery, rawQuery, reply)
     if (!query) return
     try {
@@ -186,7 +178,7 @@ export function registerFinanceCashRoutes(app: FastifyInstance, deps: RouteDeps,
   app.get(base + '/receipts/:id', (request, reply) => run(request, reply, false, async (actor, protect) => {
     const params = parse(receiptParams, request.params, reply)
     if (!params) return
-    const { entityRef, query: rawQuery } = readQueryAndEntity(request)
+    const { entityRef, query: rawQuery } = readFinanceEntityQuery(request)
     const query = parse(historyQuery, rawQuery, reply)
     if (!query) return
     const version = request.headers[FINANCE_CASH_RECEIPT_DETAIL_HEADER]
@@ -226,7 +218,7 @@ export function registerFinanceCashRoutes(app: FastifyInstance, deps: RouteDeps,
     }
   }))
   app.get(base + '/receipts/:id/original', (request, reply) => run(request, reply, false, async (actor, protect) => {
-    const { entityRef, query: rawQuery } = readQueryAndEntity(request)
+    const { entityRef, query: rawQuery } = readFinanceEntityQuery(request)
     if (!parse(empty, rawQuery, reply)) return
     const params = parse(receiptParams, request.params, reply)
     if (!params) return

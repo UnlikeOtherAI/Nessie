@@ -5,7 +5,7 @@ import type {
   FinanceCashExportPayable, FinanceCashExportSnapshot, FinanceReportPeriod,
 } from '@nessie/schemas/finance-cash-reports'
 import { cashAmount, cashCurrency, cashDate, dayString, FinanceCashError } from '../finance-cash/values.js'
-import { financeBookKeyWhere, type FinanceTenantScope } from '../finance-entities/scope.js'
+import { financeBookKeyWhere, type FinanceBookKeyScope } from '../finance-entities/scope.js'
 import {
   FinanceNativeAccessError, type PreparedFinanceNativeAccess, prepareFinanceNativeAccess,
 } from '../finance-native-access.js'
@@ -13,7 +13,7 @@ import { financialReadResources } from '../finance-native-read/snapshot.js'
 import { loadDocuments } from '../finance-native-read/documents.js'
 import { readInvoiceBalance } from '../finance-native-read/balances.js'
 
-type Scope = FinanceTenantScope
+type Scope = FinanceBookKeyScope
 type Exclusion = FinanceCashExportSnapshot['excludedSections'][number]
 export type ReadCashReportPayables = (
   tx: Prisma.TransactionClient, bookId: string, until: string,
@@ -58,7 +58,7 @@ export async function exportReceivables(tx: Prisma.TransactionClient, scope: Sco
   if (!ledger) return excluded('no_native_ledger')
   const knownThrough = savedAt.toISOString()
   const effectiveThrough = cashReportEffectiveThrough(until, reportingTimezone, savedAt)
-  const point = { ...scope, ledgerId: ledger.id, throughSequence: ledger.lastSequence.toString(),
+  const point = { organizationId: scope.organizationId, teamId: scope.teamId, ledgerId: ledger.id, throughSequence: ledger.lastSequence.toString(),
     knownThrough, effectiveThrough }
   const invoices: NonNullable<FinanceCashExportSnapshot['receivables']>['invoices'] = []
   let after: string | undefined

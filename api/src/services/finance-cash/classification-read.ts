@@ -9,7 +9,7 @@ import { FINANCE_CASH_CLASSIFICATION_HISTORY_SIZE, FinanceCashClassificationSche
 } from '@nessie/schemas/finance-cash-classification'
 import { isFinanceNativePermissionRefusal, prepareFinanceNativeAccess } from '../finance-native-access.js'
 import { cashAmount, cashCurrency, FinanceCashError } from './values.js'
-import { financeBookKeyWhere, resolveFinanceEntityKey } from '../finance-entities/scope.js'
+import { financeBookKeyWhere, financeBookScope, type FinanceEntityRef } from '../finance-entities/scope.js'
 
 type Db = Prisma.TransactionClient
 const readLabels = async (db: Db, bookId: string) => (await db.financeCashLabel.findMany({ where: { bookId },
@@ -25,7 +25,8 @@ const savedRevision = (row: { snapshot: Prisma.JsonValue; revision: number; save
 })
 
 export async function readCashClassification(db: PrismaClient, actor: AuthorizedActionContext,
-  selection?: { entryId: string; before?: number; attribution?: boolean }, displays?: LivePersonDisplayResolver) {
+  selection?: { entryId: string; before?: number; attribution?: boolean }, displays?: LivePersonDisplayResolver,
+  entityRef?: FinanceEntityRef) {
   const resourceType = 'finance_cash'
   const access = await prepareFinanceNativeAccess(db, actor, { resourceType, action: 'view' })
   const { organizationId, teamId } = access
@@ -43,9 +44,8 @@ export async function readCashClassification(db: PrismaClient, actor: Authorized
   try {
     const write = await canWrite()
     const result = await db.$transaction<FinanceCashClassification | FinanceCashLabels>(async tx => {
-      const resolved = await resolveFinanceEntityKey(tx, { organizationId, teamId })
       const book = await tx.financeCashBook.findUnique({
-        where: financeBookKeyWhere({ organizationId, teamId, entityKey: resolved.entityKey }),
+        where: financeBookKeyWhere(await financeBookScope(tx, access, entityRef?.entityId ?? entityRef?.entityKey)),
         select: { id: true },
       })
       const scope = { organizationId, teamId, write }
