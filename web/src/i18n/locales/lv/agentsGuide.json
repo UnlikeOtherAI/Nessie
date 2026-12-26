@@ -343,6 +343,7 @@
       "notes": [
         "Uzvednes un atbildes nepaliek jūsu datorā: tās nonāk pie OpenAI (Codex) vai Anthropic (Claude Code) saskaņā ar jūsu pašu plānu. Nessie par tām neiekasē nekādu maksu un neizmanto komandas kredītus.",
         "Datoru var izvēlēties tikai tā īpašnieks saviem aģentiem.",
+        "Aģentam, kuru izmanto visa komanda, varat izvēlēties savu Codex, ja aģents pieder jums. Nessie vispirms jums pajautā: pēc tam visu darbs ar šo aģentu un darbs, ko tas sāk pats, tiek ieskaitīts jūsu plānā. Claude Code atbild tikai privātu aģentu vārdā. Šādi kopīgot savu Codex var tikai komandās, kurām UnlikeOtherAI to ir ieslēdzis.",
         "Programma pati nekad neizpilda rīkus. Tā tos piedāvā, un Nessie tos izpilda ar aģenta paša tiesībām, kā jebkuram citam modelim.",
         "Jums nejautā konteksta logu: programma to pārvalda pati."
       ]

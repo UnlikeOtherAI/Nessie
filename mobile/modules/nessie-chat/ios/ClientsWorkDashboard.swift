@@ -6,37 +6,140 @@ struct WorkDashboard: View {
   let route: WorkRoute
   let navigate: (String) -> Void
   @State private var revision = 0
+  @State private var loaded: (path: String, bundle: ChatValue)?
+  @State private var failedPath: String?
+  @State private var fallbackLegacy = false
+
+  private var team: String { api.teamID }
+  private var tab: String { ["assigned", "unassigned"].contains(route.value("tab")) ? route.value("tab") : "open" }
+  private var range: String { ["7", "30"].contains(route.value("range")) ? route.value("range") : "14" }
+  private var dashboardPath: String {
+    WorkRoute("/api/v1/comms/overview/dashboard").updating([
+      "teamId": team,
+      "tab": tab,
+      "inboxPage": String(route.page("inboxPage")),
+      "suggestionPage": String(route.page("suggestionPage")),
+      "days": range,
+      "tz": TimeZone.current.identifier,
+    ])
+  }
+
   var body: some View {
+    let path = dashboardPath
+    let currentBundle = (loaded?.path == path ? loaded?.bundle : nil) ?? api.cachedGet(path)
+    let currentFailed = failedPath == path && currentBundle == nil
     List {
-      WorkRead(api: api, path: "/api/v1/comms/endpoints", errorKey: "accounts.error") { data in
-        let endpoints = data["endpoints"].items.filter { $0["teamId"].text == api.teamID }
-        let waiting = endpoints.filter {
-          $0["provider"].text == "web" && $0["activatedAt"] == .null && $0["status"].text != "disconnected"
-        }
-        if endpoints.count == waiting.count {
-          WorkSetup(api: api, waiting: waiting, mailboxes: data["availableMailboxes"].items.filter { $0["teamId"].text == api.teamID }, navigate: navigate)
-          WorkRead(api: api, path: "/api/v1/comms/crm-authorities", errorKey: "dashboard.lifecycle.error") { authority in
-            if authority["teams"].items.contains(where: { $0.id == api.teamID && $0["canConfigure"].yes }) {
-              Button(workText("sales.edit")) { navigate("/comms/sales-lifecycle") }
-            }
+      if fallbackLegacy {
+        WorkRead(api: api, path: "/api/v1/comms/endpoints", errorKey: "accounts.error") { directory in
+          WorkDashboardBody(api: api, route: route, directory: directory, bundle: nil, navigate: navigate) {
+            revision += 1
           }
-        } else {
-          WorkRead(api: api, path: "/api/v1/comms/crm-authorities", errorKey: "dashboard.lifecycle.error") { authority in
-            let configure = authority["teams"].items.contains { $0.id == api.teamID && $0["canConfigure"].yes }
-            WorkDashboardCards(api: api, route: route, configure: configure, navigate: navigate)
-            if configure {
-              Button(workText("sales.edit")) { navigate("/comms/sales-lifecycle") }
-            }
-          }
+        }.id(revision)
+      } else if let bundle = currentBundle {
+        WorkDashboardBody(api: api, route: route, directory: bundle["directory"], bundle: bundle, navigate: navigate) {
+          revision += 1
         }
+      } else if currentFailed {
+        Text(workText("accounts.error")).foregroundStyle(.red)
+        Button(workText("common.retry")) { revision += 1 }
+      } else {
+        ProgressView()
       }
     }
-    .id(revision)
     .refreshable { revision += 1 }
+    .task(id: "\(path)|\(revision)") { await loadDashboard(for: path) }
     .navigationTitle(workText("dashboard.title"))
     .toolbar {
       Button { revision += 1 } label: { Image(systemName: "arrow.clockwise") }
         .accessibilityLabel(workText("dashboard.refresh"))
+    }
+  }
+
+  @MainActor
+  private func loadDashboard(for path: String) async {
+    guard !fallbackLegacy else { return }
+    if loaded?.path != path, let cached = api.cachedGet(path) {
+      loaded = (path, cached)
+    }
+    if failedPath == path { failedPath = nil }
+    do {
+      let fresh = try await api.get(path, forceNetwork: revision > 0)
+      guard !Task.isCancelled, path == dashboardPath else { return }
+      loaded = (path, fresh)
+      failedPath = nil
+    } catch let error as ChatFailure where error.status == 404 || error.status == 405 {
+      guard !Task.isCancelled, path == dashboardPath else { return }
+      fallbackLegacy = true
+    } catch {
+      guard !Task.isCancelled, path == dashboardPath else { return }
+      if loaded?.path != path && api.cachedGet(path) == nil { failedPath = path }
+    }
+  }
+}
+
+private struct WorkSectionRead<Content: View>: View {
+  let api: ChatAPI
+  let path: String
+  let errorKey: String
+  let preloaded: ChatValue?
+  let onRetry: () -> Void
+  @ViewBuilder let content: (ChatValue) -> Content
+
+  var body: some View {
+    if let preloaded {
+      if preloaded["ok"].yes {
+        content(preloaded["data"])
+      } else {
+        Text(workText(errorKey)).foregroundStyle(.red)
+        Button(workText("common.retry"), action: onRetry)
+      }
+    } else {
+      WorkRead(api: api, path: path, errorKey: errorKey, content: content)
+    }
+  }
+}
+
+private struct WorkDashboardBody: View {
+  let api: ChatAPI
+  let route: WorkRoute
+  let directory: ChatValue
+  let bundle: ChatValue?
+  let navigate: (String) -> Void
+  let onRefresh: () -> Void
+
+  var body: some View {
+    let endpoints = directory["endpoints"].items.filter { $0["teamId"].text == api.teamID }
+    let waiting = endpoints.filter {
+      $0["provider"].text == "web" && $0["activatedAt"] == .null && $0["status"].text != "disconnected"
+    }
+    if endpoints.count == waiting.count {
+      WorkSetup(
+        api: api,
+        waiting: waiting,
+        mailboxes: directory["availableMailboxes"].items.filter { $0["teamId"].text == api.teamID },
+        navigate: navigate
+      )
+      WorkSectionRead(
+        api: api, path: "/api/v1/comms/crm-authorities", errorKey: "dashboard.lifecycle.error",
+        preloaded: bundle?["authorities"], onRetry: onRefresh
+      ) { authority in
+        if authority["teams"].items.contains(where: { $0.id == api.teamID && $0["canConfigure"].yes }) {
+          Button(workText("sales.edit")) { navigate("/comms/sales-lifecycle") }
+        }
+      }
+    } else {
+      WorkSectionRead(
+        api: api, path: "/api/v1/comms/crm-authorities", errorKey: "dashboard.lifecycle.error",
+        preloaded: bundle?["authorities"], onRetry: onRefresh
+      ) { authority in
+        let configure = authority["teams"].items.contains { $0.id == api.teamID && $0["canConfigure"].yes }
+        WorkDashboardCards(
+          api: api, route: route, configure: configure, bundle: bundle, navigate: navigate, onRefresh: onRefresh
+        )
+        if configure {
+          Button(workText("sales.edit")) { navigate("/comms/sales-lifecycle") }
+        }
+      }
     }
   }
 }
@@ -45,7 +148,9 @@ private struct WorkDashboardCards: View {
   let api: ChatAPI
   let route: WorkRoute
   let configure: Bool
+  let bundle: ChatValue?
   let navigate: (String) -> Void
+  let onRefresh: () -> Void
   @State private var retried = 0
   private var team: String { api.teamID }
   private var tab: String { ["assigned","unassigned"].contains(route.value("tab")) ? route.value("tab") : "open" }
@@ -54,24 +159,49 @@ private struct WorkDashboardCards: View {
   private func scope(_ path: String, _ fields: [String: String] = [:]) -> String {
     WorkRoute(path).updating(fields.merging(["teamId": team]) { value, _ in value })
   }
+  private func retrySection() {
+    if bundle != nil { onRefresh() } else { retried += 1 }
+  }
   var body: some View {
     Section(workText("dashboard.lifecycle.title")) {
-      WorkRead(api: api, path: scope("/api/v1/comms/overview/lifecycle"), errorKey: "dashboard.lifecycle.error") { value in
-        WorkLifecycle(value: value, configure: configure, navigate: navigate) { retried += 1 }
+      WorkSectionRead(
+        api: api, path: scope("/api/v1/comms/overview/lifecycle"), errorKey: "dashboard.lifecycle.error",
+        preloaded: bundle?["lifecycle"], onRetry: onRefresh
+      ) { value in
+        WorkLifecycle(value: value, configure: configure, navigate: navigate, retry: retrySection)
       }.id(retried)
     }
-    WorkSuggestions(api: api, path: scope("/api/v1/comms/contact-suggestions", ["status":"open","limit":"5","page":String(route.page("suggestionPage"))]),
-      route: route, team: team, navigate: navigate)
+    if let preloadedSuggestions = bundle?["suggestions"], !preloadedSuggestions["ok"].yes {
+      Section {
+        Text(workText("suggestions.loadFailed")).foregroundStyle(.red)
+        Button(workText("common.retry"), action: onRefresh)
+      }
+    } else {
+      WorkSuggestions(
+        api: api,
+        path: scope("/api/v1/comms/contact-suggestions", ["status":"open","limit":"5","page":String(route.page("suggestionPage"))]),
+        route: route,
+        team: team,
+        navigate: navigate,
+        preloaded: bundle?["suggestions"]["data"],
+        onChanged: bundle != nil ? onRefresh : nil
+      )
+    }
     Section(workText("dashboard.inbox.title")) {
-      WorkRead(api: api, path: scope("/api/v1/comms/overview/queue", ["tab":tab,"page":String(route.page("inboxPage"))]),
-        errorKey: "dashboard.inbox.error") { value in
+      WorkSectionRead(
+        api: api, path: scope("/api/v1/comms/overview/queue", ["tab":tab,"page":String(route.page("inboxPage"))]),
+        errorKey: "dashboard.inbox.error", preloaded: bundle?["queue"], onRetry: onRefresh
+      ) { value in
         Picker(workText("dashboard.inbox.tabsLabel"), selection: Binding(get: { tab }, set: { update(["tab":$0, "inboxPage":""]) })) {
           ForEach(["open","assigned","unassigned"], id: \.self) { name in
             Text(workText("dashboard.inbox.tabs." + name) + " (\(value["counts"][name].count))").tag(name)
           }
         }
         if value["rows"].items.isEmpty { Text(workText("dashboard.inbox.empty")) }
-        WorkRead(api: api, path: "/api/v1/identity/presence", errorKey: "dashboard.inbox.error") { presence in
+        WorkSectionRead(
+          api: api, path: "/api/v1/identity/presence", errorKey: "dashboard.inbox.error",
+          preloaded: bundle?["presence"], onRetry: onRefresh
+        ) { presence in
           ForEach(value["rows"].items, id: \.id) { row in
             let holder = row["assignee"]["userId"].text
             Button { navigate("/comms/conversations/" + workSegment(row.id)) } label: {
@@ -87,8 +217,14 @@ private struct WorkDashboardCards: View {
       }
     }
     Section(workText("dashboard.members.title")) {
-      WorkRead(api: api, path: scope("/api/v1/comms/overview/team"), errorKey: "dashboard.members.error") { value in
-        WorkRead(api: api, path: "/api/v1/identity/presence", errorKey: "dashboard.members.error") { presence in
+      WorkSectionRead(
+        api: api, path: scope("/api/v1/comms/overview/team"), errorKey: "dashboard.members.error",
+        preloaded: bundle?["team"], onRetry: onRefresh
+      ) { value in
+        WorkSectionRead(
+          api: api, path: "/api/v1/identity/presence", errorKey: "dashboard.members.error",
+          preloaded: bundle?["presence"], onRetry: onRefresh
+        ) { presence in
           WorkMembers(
             api: api, members: value["members"].items, presence: presence["users"].items,
             route: route, team: team, navigate: navigate)
@@ -99,7 +235,10 @@ private struct WorkDashboardCards: View {
       Picker(workText("dashboard.conversations.rangeLabel"), selection: Binding(get: { range }, set: { update(["range": $0]) })) {
         ForEach(["7","14","30"], id: \.self) { Text(workText("dashboard.conversations.range", ["count":$0])).tag($0) }
       }
-      WorkRead(api: api, path: scope("/api/v1/comms/overview/trend", ["days":range, "tz":TimeZone.current.identifier]), errorKey: "dashboard.conversations.error") { data in
+      WorkSectionRead(
+        api: api, path: scope("/api/v1/comms/overview/trend", ["days":range, "tz":TimeZone.current.identifier]),
+        errorKey: "dashboard.conversations.error", preloaded: bundle?["trend"], onRetry: onRefresh
+      ) { data in
         ForEach(["opened","closed"], id: \.self) { key in
           let current = data["totals"][key].count
           let previous = data["previous"][key].count

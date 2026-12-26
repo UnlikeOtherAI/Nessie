@@ -343,6 +343,7 @@
       "notes": [
         "Ní fhanann spriocanna agus freagraí ar do ríomhaire: téann siad chuig OpenAI (Codex) nó Anthropic (Claude Code) faoi do phlean féin. Ní chuireann Nessie táille tátail leis agus ní úsáideann sé creidmheasanna foirne dóibh.",
         "Ní féidir ach le húinéir an ríomhaire é a roghnú, dá ghníomhaithe féin.",
+        "I gcás gníomhaire a úsáideann d’fhoireann ar fad, is féidir leat do Codex féin a roghnú más leatsa an gníomhaire. Fiafraíonn Nessie díot ar dtús: ina dhiaidh sin áirítear obair gach duine leis an ngníomhaire, agus an obair a thosaíonn sé uaidh féin, i do phlean. Ní fhreagraíonn Claude Code ach do ghníomhairí príobháideacha. Ní oibríonn roinnt do Codex ar an mbealach seo ach i bhfoirne ar chumasaigh UnlikeOtherAI é dóibh.",
         "Ní rithfidh an clár uirlisí riamh féin. Molann sé iad, agus rithfidh Nessie iad le ceadanna an ghníomhaire, mar a dhéanann sé le haon tsamhail eile.",
         "Ní iarrtar ort fuinneog comhthéacs: bainistíonn an clár a chuid féin."
       ]

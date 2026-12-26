@@ -3,6 +3,12 @@ import i18n from '../../../../i18n/i18n'
 import type { AgentModelOption } from '../../../../lib/api-client'
 import { tierOfOption } from '../../model-tiers/tier-options'
 
+/**
+ * A model as the picker hands it on. `ownPlanForTeam` is there only once the owner of that Codex plan
+ * has said yes to a whole team using it; that the catalogue offers the model is never that yes.
+ */
+export type ChosenModelOption = AgentModelOption & { ownPlanForTeam?: true }
+
 export const modelOptionKey = (
   option: Pick<AgentModelOption, 'localInferenceHostId' | 'modelSubscriptionId' | 'model' | 'provider'>,
 ): string => `${option.provider} ${option.model} ${option.localInferenceHostId ?? option.modelSubscriptionId ?? ''}`

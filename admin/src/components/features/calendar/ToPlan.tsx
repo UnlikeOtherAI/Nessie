@@ -4,8 +4,11 @@ import type { NessieCalendarEvent } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useAnswerCalendarEvent } from '../../../facades/team-calendar/schedule'
 import type { TaskRecord } from '../../../facades/tasks/hooks'
+import { claimError } from '../../../lib/claimed-errors'
+import { FormError } from '../../shared/FormActions'
 import { calendarEventPath } from './calendar-address'
 import { ticketPath } from './plan-entries'
 import type { CalendarWords } from './useCalendarWords'
@@ -46,7 +49,8 @@ const Ticket = ({ ticket, late, words, onPlan }: {
 export const AnswerRow = ({ event, words }: { event: NessieCalendarEvent; words: CalendarWords }) => {
   const { t } = useTranslation('calendarPlan')
   const answer = useAnswerCalendarEvent()
-  const send = (value: 'accepted' | 'declined') => answer.mutate({ eventId: event.id, answer: { answer: value } })
+  const send = (value: 'accepted' | 'declined') =>
+    answer.mutate({ eventId: event.id, answer: { answer: value } }, { onError: claimError })
   return (
     <li className="cal-todo" data-ask="">
       <Link className="cal-todo-grip" to={calendarEventPath(event.id)}>
@@ -60,6 +64,7 @@ export const AnswerRow = ({ event, words }: { event: NessieCalendarEvent; words:
         <button className="admin-button admin-button-compact" disabled={answer.isPending}
           onClick={() => send('declined')} type="button">{t('answer.decline')}</button>
       </span>
+      {answer.isError ? <FormError>{formErrorMessage(answer.error, t('problem.failed'))}</FormError> : null}
     </li>
   )
 }

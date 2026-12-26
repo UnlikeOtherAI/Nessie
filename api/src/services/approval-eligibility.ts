@@ -1,5 +1,7 @@
+import { isSelectedTeam } from '@nessie/db'
 import { consumeActorHumanAuthority } from '@nessie/runtime'
 import { APPROVAL_ACTIONS, isAdminRole, type AuthorizedActionContext } from '@nessie/schemas'
+import { readMemberSupervision } from '@nessie/team-admin'
 import type { ApprovalRequest, Prisma } from '@prisma/client'
 import { deepCrmApproverRefusal } from './deepcrm-readiness.js'
 
@@ -7,6 +9,21 @@ import { deepCrmApproverRefusal } from './deepcrm-readiness.js'
 export const approvalDecisionRefusal = async (
   prisma: Prisma.TransactionClient, approval: ApprovalRequest, actorContext: AuthorizedActionContext,
 ) => {
+  // A supervised member cannot decide any approval request, including through
+  // paired-agent MCP calls or internal continuation paths.
+  const teamId = actorContext.tenant.teamId ?? actorContext.actionContext.teamId
+  const userId = actorContext.actor.actorType === 'user'
+    ? actorContext.actor.actorId
+    : actorContext.actionContext.effectiveUserId
+  if (userId && isSelectedTeam(teamId) && typeof prisma.scopedSetting?.findMany === 'function'
+    && await readMemberSupervision(prisma, {
+      organizationId: actorContext.tenant.organizationId,
+      teamId,
+      userId,
+    })) {
+    return 'SUPERVISED_MEMBER' as const
+  }
+
   // Requester cannot approve their own request
   if (approval.requesterId === actorContext.actor.actorId) {
     return 'SELF_APPROVAL' as const

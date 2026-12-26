@@ -343,6 +343,7 @@
       "notes": [
         "Eingaben und Antworten bleiben nicht auf Ihrem Computer: Sie gehen unter Ihrem eigenen Abo an OpenAI (Codex) bzw. Anthropic (Claude Code). Nessie berechnet dafür keine Inferenzgebühr und verbraucht dafür keine Team-Credits.",
         "Nur der Eigentümer des Computers kann ihn für seine eigenen Agenten wählen.",
+        "Für einen Agenten, den Ihr ganzes Team nutzt, können Sie Ihr eigenes Codex wählen, wenn der Agent Ihnen gehört. Nessie fragt Sie vorher: Danach zählen die Arbeit aller mit diesem Agenten und die Arbeit, die er selbst beginnt, zu Ihrem Tarif. Claude Code antwortet nur für private Agenten. Ihr Codex lässt sich nur in Teams so teilen, für die UnlikeOtherAI das freigeschaltet hat.",
         "Das Programm führt selbst nie Werkzeuge aus. Es schlägt sie vor, und Nessie führt sie mit den eigenen Berechtigungen des Agenten aus, wie bei jedem anderen Modell.",
         "Nach einem Kontextfenster werden Sie nicht gefragt: Das Programm verwaltet seines selbst."
       ]

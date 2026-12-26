@@ -360,6 +360,7 @@ export async function listFinanceTermsAcceptances(
   prisma: Pick<PrismaClient, 'financeTermsAcceptance'>,
   input: {
     organizationId: string
+    teamId?: string
     userId?: string
     limit?: number
     includeSecurityHeaders?: boolean
@@ -369,6 +370,7 @@ export async function listFinanceTermsAcceptances(
   const rows = await prisma.financeTermsAcceptance.findMany({
     where: {
       organizationId: input.organizationId,
+      ...(input.teamId ? { teamId: input.teamId } : {}),
       ...(input.userId ? { userId: input.userId } : {}),
     },
     orderBy: { acceptedAt: 'desc' },

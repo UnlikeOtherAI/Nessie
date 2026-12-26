@@ -14,7 +14,10 @@ import {
   type LocalInferenceServerSocketMessage, type LocalInferenceSignedEnvelope,
 } from '@nessie/schemas'
 
-import type { LocalInferenceDaemonAuthorization } from './local-inference-daemon-auth.js'
+import {
+  classifyLocalInferenceHostSocket,
+  type LocalInferenceDaemonAuthorization,
+} from './local-inference-daemon-auth.js'
 import { localInferenceEnvelopeIsFresh, openLocalInferenceDaemonSocket } from './local-inference-daemon-messages.js'
 import { answerLocalInferenceDaemonRequest, type LocalInferencePublicationReceipt } from './local-inference-daemon-requests.js'
 import type { LocalInferenceRelayHub } from './local-inference-wake.js'
@@ -182,6 +185,7 @@ export const attachLocalInferenceDaemonSocket = (socket: WebSocket, deps: LocalI
       authorization, connectionId: randomUUID(), machinePublicKey, resourceId: host?.inferenceResourceId ?? null,
     }
     removeFromHub = deps.hub.addHost({
+      connectionEpoch: authorization.host.connectionEpoch,
       hostId: authorization.host.id,
       organizationId: authorization.host.organizationId,
       resourceId: () => session?.resourceId ?? null,
@@ -304,12 +308,28 @@ export const attachLocalInferenceDaemonSocket = (socket: WebSocket, deps: LocalI
     const now = Date.now()
     for (const [attemptId, attempt] of tracked) if (attempt.deadlineAt <= now) tracked.delete(attemptId)
     const live = [...tracked].filter(([, attempt]) => !attempt.stopped).map(([attemptId]) => attemptId)
-    if (!current || live.length === 0) return
-    void deps.prisma.localInferenceAttempt.updateMany({
-      where: { hostId: current.authorization.host.id, id: { in: live }, leaseExpiresAt: { gt: new Date(now) },
-        state: 'accepted' },
-      data: { leaseExpiresAt: new Date(now + LEASE_RENEWAL_MS) },
-    }).catch(() => undefined)
+    if (!current) return
+    void (async () => {
+      const activeHost = await deps.prisma.localInferenceHost.findFirst({
+        where: { id: current.authorization.host.id },
+        select: { id: true, revokedAt: true, connectionEpoch: true, role: true, cliWithdrawnAt: true },
+      })
+      if (classifyLocalInferenceHostSocket(activeHost, current.authorization.host.connectionEpoch) === 'closed') {
+        close(LOCAL_INFERENCE_SOCKET_REFUSED, 'Local inference host session was revoked or superseded.')
+        return
+      }
+      if (live.length === 0) return
+      await deps.prisma.localInferenceAttempt.updateMany({
+        where: {
+          hostId: current.authorization.host.id,
+          hostEpoch: current.authorization.host.connectionEpoch,
+          id: { in: live },
+          leaseExpiresAt: { gt: new Date(now) },
+          state: 'accepted',
+        },
+        data: { leaseExpiresAt: new Date(now + LEASE_RENEWAL_MS) },
+      })
+    })().catch(() => undefined)
   })
   socket.on('error', () => close(1011, 'Socket error.'))
   socket.on('close', () => {

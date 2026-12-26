@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Faster Channels and Clients loading on iOS and Android",
+  "changes": [
+    "Channels home on iOS and Android now loads through a single delta-cached bootstrap endpoint instead of 13 to 15 separate requests, keeps external mailbox summaries non-blocking, and eliminates duplicate reloads on realtime connect.",
+    "Clients Dashboard on iOS and Android now loads in a single delta-cached round trip instead of a multi-level sequential waterfall, and Clients Contacts, Inbox, Records, Accounts, and Outreach parallelize independent requests with warm connection pooling."
+  ]
+}

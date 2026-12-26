@@ -16,6 +16,7 @@ import { loadRunContext } from '../../src/run/execute/lifecycle.js'
 import { resolveRunLocalInferenceBinding } from '../../src/run/execute/local-inference-binding.js'
 import { authorizeLocalInferenceRecipient } from '../../src/run/execute/local-inference-recipient.js'
 import { runDatabaseTest } from './support.js'
+import { createUoaWorkerAuthorityFixture } from './uoa-worker-authority-fixture.js'
 
 process.env['NESSIE_MODEL_PROVIDER'] = 'openai'
 process.env['NESSIE_MODEL_API_KEY'] = 'unavailable-team-share-fixture'
@@ -29,7 +30,7 @@ process.env['NESSIE_DB_URL'] = process.env['DATABASE_URL'] ?? ''
  * (docs/standards/local-ollama-agents.md → "Shared computers"). The share is
  * read at admission and again inside the dispatch transaction.
  */
-const fixture = async (t: TestContext) => {
+const fixture = async (t: TestContext, options: { codexSnapshot?: Record<string, unknown> } = {}) => {
   const pipeline = await startMockPipeline({ workers: 0 })
   const { prisma } = pipeline
   const scope = await seedScope(prisma, 'local-team-share')
@@ -38,21 +39,25 @@ const fixture = async (t: TestContext) => {
   await prisma.organizationMember.create({ data: { organizationId: scope.organizationId, role: 'member', userId: teammate.id } })
   await prisma.teamMember.create({ data: { role: 'member', teamId: scope.teamId, userId: teammate.id } })
   await prisma.channelMember.create({ data: { channelId: scope.channelId, role: 'member', userId: teammate.id } })
-  const modelName = 'strata:local'
+  const codex = options.codexSnapshot !== undefined
+  const modelName = codex ? 'cli:codex' : 'strata:local'
   const manifestDigest = 'b'.repeat(64)
   const executor = await prisma.executor.create({ data: { organizationId: scope.organizationId, scopeKind: 'private',
     pairingOwnerUserId: scope.userId, pairingTeamId: scope.teamId, label: 'Maxis', status: 'online' } })
   const host = await prisma.localInferenceHost.create({ data: {
     organizationId: scope.organizationId, custodianUserId: scope.userId, displayLabel: 'Maxis', transport: 'executor',
     executorId: executor.id, lastSeenAt: new Date(), inventoryObservedAt: new Date(),
-    inventory: [{ capabilities: ['text'], manifestDigest, name: modelName, numCtxCap: 8192,
-      remoteHost: null, remoteModel: null, reportedAt: new Date().toISOString(), sizeBytes: 100 }],
+    ...(codex ? { role: 'local_cli', cliEngine: 'codex' } : {}),
+    inventory: [{ capabilities: ['text'], manifestDigest, name: modelName, numCtxCap: codex ? null : 8192,
+      ...(codex ? { cliEngine: 'codex', cliEngineState: 'ready', identitySource: 'owner_configuration' } : {}),
+      remoteHost: null, remoteModel: null, reportedAt: new Date().toISOString(), sizeBytes: codex ? null : 100 }],
   } })
   const agent = await prisma.agent.findUniqueOrThrow({ where: { id: scope.agentId } })
   const owner = await prisma.user.findUniqueOrThrow({ where: { id: scope.userId } })
   const stored = await prisma.agentLocalInferenceBinding.create({ data: {
     organizationId: scope.organizationId, agentId: scope.agentId, hostId: host.id, modelName, manifestDigest,
-    numCtx: 8192, policyVersion: 0, capabilitySnapshot: {}, agentEditRevision: agent.updatedAt, status: 'active',
+    numCtx: 8192, policyVersion: 0, capabilitySnapshot: (options.codexSnapshot ?? {}) as never,
+    agentEditRevision: agent.updatedAt, status: 'active',
     preparedEditorUserId: owner.id, preparedEditorTokenVersion: owner.tokenVersion,
   } })
   await prisma.scopedSetting.create({ data: { organizationId: scope.organizationId, scope: 'organization',
@@ -70,7 +75,9 @@ const fixture = async (t: TestContext) => {
   } as AuthorizedActionContext)
   const share = (everyone: boolean) => prisma.executorTeamAccess.upsert({ where: { executorId: executor.id },
     create: { executorId: executor.id, teamId: scope.teamId, everyone }, update: { everyone } })
+  const beforeCleanup: Array<() => Promise<void>> = []
   t.after(async () => {
+    for (const cleanup of beforeCleanup) await cleanup()
     await prisma.queueJob.deleteMany({ where: { idempotencyKey: `push:reply:${seeded.runId}` } })
     await prisma.executorTeamAccess.deleteMany({ where: { executorId: executor.id } })
     await prisma.agent.update({ where: { id: agent.id }, data: { localInferenceBindingId: null } })
@@ -83,7 +90,26 @@ const fixture = async (t: TestContext) => {
       await pipeline.stop()
     }
   })
-  return { context, deps: pipeline.deps, ownerActor, prisma, scope, seeded, share, stored, teammate, teammateActor }
+  return { beforeCleanup, context, deps: pipeline.deps, ownerActor, prisma, scope, seeded, share, stored, teammate,
+    teammateActor }
+}
+
+/** What a team-wide trigger runs as: the agent, under the person who set it up. */
+const teamTriggerActor = (f: Awaited<ReturnType<typeof fixture>>, userId: string): AuthorizedActionContext => {
+  const organizationId = parseOrganizationId(f.scope.organizationId)
+  const teamId = parseTeamId(f.scope.teamId)
+  return {
+    actor: { actorId: f.scope.agentId, actorType: 'agent', roles: ['system'] },
+    tenant: { organizationId, teamId },
+    actionContext: {
+      agentId: parseAgentId(f.scope.agentId),
+      authorizerOrigin: { organizationId, teamId, userId: parseUserId(userId) },
+      channelId: parseChannelId(f.scope.channelId),
+      purpose: 'webhook',
+      requestId: randomUUID(),
+      threadId: parseThreadId(f.seeded.threadId),
+    },
+  }
 }
 
 runDatabaseTest('a teammate runs a team agent on its owner\'s computer only while it is shared with the team', async t => {
@@ -126,31 +152,14 @@ runDatabaseTest('the owner\'s own run never needs the share, and a private agent
 
 runDatabaseTest('team-wide triggers authorize local inference under their creator\'s authorizerOrigin', async t => {
   const f = await fixture(t)
-  const teamTriggerActor = (userId: string): AuthorizedActionContext => {
-    const organizationId = parseOrganizationId(f.scope.organizationId)
-    const teamId = parseTeamId(f.scope.teamId)
-    return {
-      actor: { actorId: f.scope.agentId, actorType: 'agent', roles: ['system'] },
-      tenant: { organizationId, teamId },
-      actionContext: {
-        agentId: parseAgentId(f.scope.agentId),
-        authorizerOrigin: { organizationId, teamId, userId: parseUserId(userId) },
-        channelId: parseChannelId(f.scope.channelId),
-        purpose: 'webhook',
-        requestId: randomUUID(),
-        threadId: parseThreadId(f.seeded.threadId),
-      },
-    }
-  }
-
   // Owner-armed team-wide trigger works on the owner's computer without a team share.
-  f.context.originalHumanActor = teamTriggerActor(f.scope.userId)
+  f.context.originalHumanActor = teamTriggerActor(f, f.scope.userId)
   const ownerBound = await resolveRunLocalInferenceBinding(f.deps, f.context)
   assert.equal(ownerBound.kind, 'local', JSON.stringify(ownerBound))
   assert.deepEqual(await authorizeLocalInferenceRecipient(f.deps, f.context), { allowed: true })
 
   // Teammate-armed team-wide trigger requires the computer to be shared with the team.
-  f.context.originalHumanActor = teamTriggerActor(f.teammate.id)
+  f.context.originalHumanActor = teamTriggerActor(f, f.teammate.id)
   const unshared = await resolveRunLocalInferenceBinding(f.deps, f.context)
   assert.equal(unshared.kind, 'unavailable')
   assert.equal(unshared.kind === 'unavailable' && unshared.remedy, 'share')
@@ -166,6 +175,101 @@ runDatabaseTest('team-wide triggers authorize local inference under their creato
   // Turning off the share stops subsequent runs for the teammate-armed trigger.
   await f.share(false)
   assert.equal(await f.prisma.$transaction(tx => stillShared(tx)), false)
+})
+
+/** The same world in a team UOA knows, where the owner chose their own Codex for the agent. */
+const ownCodexFixture = async (t: TestContext) => {
+  const grant = randomUUID()
+  const f = await fixture(t, { codexSnapshot: { cliEngine: 'codex', ownPlanForTeam: true, uoaTeamGrant: grant } })
+  const { prisma, scope } = f
+  const externalOrgId = `own-codex-org-${randomUUID()}`
+  const externalTeamId = `own-codex-team-${randomUUID()}`
+  await prisma.organization.update({ where: { id: scope.organizationId }, data: { externalOrgId } })
+  await prisma.team.update({ where: { id: scope.teamId }, data: { externalOrgId, externalTeamId } })
+  const users = []
+  for (const id of [f.teammate.id, scope.userId]) {
+    users.push(await prisma.user.update({ where: { id }, data: { uoaSub: `own-codex-${id}` },
+      select: { id: true, uoaSub: true } }))
+  }
+  const uoa = await createUoaWorkerAuthorityFixture(prisma, { organizationId: scope.organizationId,
+    teamId: scope.teamId, externalOrganizationId: externalOrgId, externalTeamId, users })
+  f.beforeCleanup.push(uoa.cleanup)
+  uoa.setInferenceGrant(grant)
+  await uoa.openSignIn(scope.userId)
+  const ownerIdentity = uoa.identity(scope.userId)
+  // Who chose the connection cannot be edited later, so the owner chooses again with their team sign-in.
+  await prisma.agent.update({ where: { id: scope.agentId }, data: { localInferenceBindingId: null } })
+  await prisma.agentLocalInferenceBinding.delete({ where: { id: f.stored.id } })
+  await prisma.agentLocalInferenceBinding.create({ data: { ...f.stored,
+    capabilitySnapshot: f.stored.capabilitySnapshot as never, inferenceSource: undefined, personalPrincipal: undefined,
+    preparedEditorUoaIdentity: ownerIdentity, preparedEditorUoaSubject: ownerIdentity.subject,
+    preparedEditorUoaTokenVersion: ownerIdentity.tokenVersion } })
+  await prisma.agent.update({ where: { id: scope.agentId }, data: { localInferenceBindingId: f.stored.id } })
+  const person = (actor: AuthorizedActionContext, userId: string) => uoa.prepare({ ...actor,
+    actionContext: { ...actor.actionContext, uoaIdentity: uoa.identity(userId) } })
+  const trigger = teamTriggerActor(f, scope.userId)
+  const actors = {
+    owner: await person(f.ownerActor!, scope.userId),
+    teammate: await person(f.teammateActor, f.teammate.id),
+    trigger: { ...trigger, actionContext: { ...trigger.actionContext,
+      authorizerOrigin: { ...trigger.actionContext.authorizerOrigin!, uoaIdentity: ownerIdentity } } },
+  }
+  const deps = { ...f.deps, humanAuthorityAdmission: uoa.admission }
+  const resolve = (actor: AuthorizedActionContext) => {
+    f.context.originalHumanActor = actor
+    return resolveRunLocalInferenceBinding(deps, f.context)
+  }
+  return { ...f, actors, grant, resolve, uoa }
+}
+
+runDatabaseTest('in an approved team, an agent runs on its owner\'s own Codex for everyone there', async t => {
+  const f = await ownCodexFixture(t)
+  // No computer share: the owner's yes covers this agent, never the computer.
+  for (const actor of Object.values(f.actors)) {
+    const run = await f.resolve(actor)
+    assert.equal(run.kind, 'local', JSON.stringify(run))
+    assert.equal(run.kind === 'local' && run.binding.cli?.engine, 'codex')
+    const authorized = run.kind === 'local' ? run.binding.sourceStillAuthorized : undefined
+    assert(authorized)
+    assert.equal(await f.prisma.$transaction(tx => authorized(tx)), true)
+  }
+  // Turned off on the computer is said as that, not as a missing permission.
+  await f.prisma.localInferenceHost.update({ where: { id: f.stored.hostId },
+    data: { cliWithdrawnAt: new Date(), cliWithdrawnReason: 'switched_off' } })
+  const off = await f.resolve(f.actors.trigger)
+  assert.equal(off.kind === 'unavailable' && off.remedy, 'computer', JSON.stringify(off))
+})
+
+runDatabaseTest('without the team\'s live approval nobody runs it, its owner and triggers included', async t => {
+  const f = await ownCodexFixture(t)
+  // Withdrawn, or withdrawn and given again: the earlier choice does not come back by itself.
+  for (const grant of [null, randomUUID()]) {
+    f.uoa.setInferenceGrant(grant)
+    for (const actor of Object.values(f.actors)) {
+      const refused = await f.resolve(actor)
+      assert.equal(refused.kind === 'unavailable' && refused.remedy, 'choose-again', JSON.stringify(refused))
+    }
+  }
+})
+
+runDatabaseTest('without the owner\'s yes, or on another person\'s Codex, a team agent is refused', async t => {
+  // The database refuses such a choice; the run refuses it on its own as well.
+  const f = await ownCodexFixture(t)
+  const resolve = () => f.resolve(f.actors.owner)
+  const snapshot = (value: Record<string, string | boolean>) => f.prisma.agentLocalInferenceBinding.update({
+    where: { id: f.stored.id }, data: { capabilitySnapshot: { cliEngine: 'codex', ...value } } })
+  await snapshot({ uoaTeamGrant: f.grant })
+  const refused = await resolve()
+  assert.equal(refused.kind === 'unavailable' && refused.remedy, 'choose-again', JSON.stringify(refused))
+  await snapshot({ uoaTeamGrant: f.grant, ownPlanForTeam: true })
+  assert.equal((await resolve()).kind, 'local')
+  await f.prisma.localInferenceHost.update({ where: { id: f.stored.hostId }, data: { cliProfileId: randomUUID() } })
+  assert.equal((await resolve()).kind, 'unavailable', 'an added account is not the owner\'s own sign-in')
+  await f.prisma.localInferenceHost.update({ where: { id: f.stored.hostId },
+    data: { cliProfileId: null, custodianUserId: f.teammate.id } })
+  assert.equal((await resolve()).kind, 'unavailable')
+  await f.prisma.localInferenceHost.update({ where: { id: f.stored.hostId },
+    data: { custodianUserId: f.scope.userId } })
 })
 
 for (const race of ['live', 'claim', 'admission error', 'silent successor', 'recovery', 'stop', 'recovered stop',

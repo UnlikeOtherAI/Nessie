@@ -343,6 +343,7 @@
       "notes": [
         "A kérések és válaszok nem maradnak az Ön számítógépén: az Ön saját előfizetése szerint az OpenAI-hoz (Codex) vagy az Anthropichez (Claude Code) kerülnek. A Nessie ezekért nem számít fel MI-díjat, és nem használ csapatkrediteket.",
         "Csak a számítógép tulajdonosa választhatja ki saját ügynökeihez.",
+        "Az egész csapat által használt ügynökhöz a saját Codexét is kiválaszthatja, ha az ügynök az Öné. A Nessie előbb megkérdezi: ezután mindenki munkája az ügynökkel, és az is, amit magától kezd el, az Ön csomagjába számít. A Claude Code csak privát ügynököknek válaszol. A Codex ilyen megosztása csak azokban a csapatokban működik, amelyeknek az UnlikeOtherAI engedélyezte.",
         "A program maga sosem futtat eszközöket. Javasolja őket, és a Nessie az ügynök saját jogosultságaival futtatja le, mint bármely más modell esetében.",
         "Nem kérjük Öntől a kontextusablakot: a program maga kezeli a sajátját."
       ]

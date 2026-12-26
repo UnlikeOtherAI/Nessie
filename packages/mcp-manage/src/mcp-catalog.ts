@@ -14,6 +14,7 @@ import {
   type McpServerAuthConfig,
 } from '@nessie/schemas'
 import { MCP_CATALOG_ERROR_CODES, McpCatalogError } from './mcp-catalog-errors.js'
+import { findApplicableLock } from './mcp-catalog-endpoint-lock.js'
 import {
   assertCatalogSecurity,
   duplicateNameError,
@@ -286,6 +287,48 @@ export const updateCatalogEntry = async (
       MCP_CATALOG_ERROR_CODES.INVALID_TRANSITION,
       'Cannot edit a catalog entry while it is under review; retract the submission first',
     )
+  }
+
+  const modifiesExecutionConfig = input.protocol !== undefined
+    || input.authMethod !== undefined
+    || input.authConfig !== undefined
+    || input.defaultTransportConfig !== undefined
+
+  if (modifiesExecutionConfig && !isAdminActor(actorContext)) {
+    const sharedOrPublished = existing.visibility === 'public' || existing.status === 'published'
+    const otherInstallCount = !sharedOrPublished && typeof prisma.mcpServerInstance?.count === 'function'
+      ? await prisma.mcpServerInstance.count({
+          where: {
+            catalogEntryId: id,
+            installedBy: { not: actorContext.actor.actorId },
+          },
+        })
+      : 0
+    if (sharedOrPublished || otherInstallCount > 0) {
+      throw new McpCatalogError(
+        MCP_CATALOG_ERROR_CODES.FORBIDDEN,
+        'Only organisation admins can change endpoint or authentication settings on a published or shared catalog entry',
+      )
+    }
+  }
+
+  if (input.defaultTransportConfig !== undefined && !isAdminActor(actorContext)
+    && typeof prisma.mcpCatalogEntry?.findMany === 'function') {
+    const nextConfig = toJsonRecord(input.defaultTransportConfig)
+    const nextUrl = typeof nextConfig.url === 'string' && nextConfig.url.trim().length > 0
+      ? nextConfig.url.trim()
+      : null
+    if (nextUrl) {
+      const lock = await findApplicableLock(prisma, actorContext.tenant.organizationId, existing, nextUrl)
+      if (lock) {
+        throw new McpCatalogError(
+          MCP_CATALOG_ERROR_CODES.FORBIDDEN,
+          lock.scope === 'instance'
+            ? `"${lock.label}" is locked for every organisation on this Nessie and cannot be configured`
+            : `"${lock.label}" is locked by your organisation's admins and cannot be configured`,
+        )
+      }
+    }
   }
 
   if (input.authConfig !== undefined || input.authMethod !== undefined) {

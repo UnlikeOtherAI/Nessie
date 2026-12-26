@@ -343,6 +343,7 @@
       "notes": [
         "Las instrucciones y las respuestas no permanecen en tu ordenador: se envían a OpenAI (Codex) o a Anthropic (Claude Code) con tu propio plan. Nessie no añade ninguna tarifa de inferencia ni usa créditos del equipo para ellas.",
         "Solo el propietario del ordenador puede elegirlo, para sus propios agentes.",
+        "Para un agente que usa todo tu equipo, puedes elegir tu propio Codex si el agente es tuyo. Nessie te pregunta antes: a partir de ahí, el trabajo de todos con ese agente y el que inicia por su cuenta cuentan en tu plan. Claude Code solo responde para agentes privados. Compartir tu Codex de esta forma solo funciona en los equipos para los que UnlikeOtherAI lo ha activado.",
         "El programa nunca ejecuta herramientas por sí mismo. Las propone, y Nessie las ejecuta con los permisos propios del agente, como con cualquier otro modelo.",
         "No se te pide una ventana de contexto: el programa la gestiona por su cuenta."
       ]

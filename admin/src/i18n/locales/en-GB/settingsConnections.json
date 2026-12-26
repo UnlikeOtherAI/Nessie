@@ -594,6 +594,10 @@
     "requestsAtOnce": "Requests at once",
     "teamShare": {
       "codex": "Codex runs on {{computer}}. Requests are billed to the connected OpenAI project.",
+      "own": "Codex on {{computer}} answers everyone in the team on your own plan, including work this agent starts by itself. Prompts and replies go to OpenAI under your account.",
+      "ownTitle": "Let this agent use your Codex plan?",
+      "ownBody": "Everyone in the team can then use this agent on your own plan, and so does the work it starts by itself. It counts towards your limits, and prompts and replies go to OpenAI under your account. The agent answers only while {{computer}} is on.",
+      "ownConfirm": "Use my Codex plan",
       "warning": "Only the computer owner can reconnect this model if you remove or replace it.",
       "stops": "The agent will stop answering until you choose another model.",
       "remove": "Remove model",

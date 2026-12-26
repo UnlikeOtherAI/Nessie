@@ -1,6 +1,6 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { NessieConfig } from '@nessie/config'
-import { teamCodexProfile, teamCodexPairingMatches,
+import { isOwnCodexHost, teamCodexProfile, teamCodexPairingMatches,
   prepareLocalInferenceSelectionAuthority, consumeLocalInferenceSelectionAuthority,
   lockLocalInferenceSelectionAuthority,
   type PreparedLocalInferenceSelectionAuthority, type PersonalInferenceAuthorityDeps,
@@ -12,6 +12,7 @@ import { isExecutorLocalWeightsSource, localInferenceOwnerUserId, ObservedLocalM
   type UoaSessionIdentity, type PersonalInferencePrincipal, isPersonalInferenceBuiltin } from '@nessie/schemas'
 import { LOCAL_INFERENCE_ENABLED_SETTING_KEY } from '@nessie/runtime'
 import { enteredModelContexts, modelContext } from './local-inference-model-context.js'
+import { localInferenceHostTeamScope } from './local-inference-team-scope.js'
 
 export class LocalInferenceBindingError extends Error {
   override readonly name = 'LocalInferenceBindingError'
@@ -87,6 +88,8 @@ export type PrepareLocalInferenceBindingInput = {
   modelName: string
   organizationId: string
   hostId: string
+  /** The owner's yes to answering this one team agent on their own Codex plan; never assumed. */
+  ownPlanForTeam?: true
   /** The editor's selected team; it scopes the local-model setting for a built-in, which has no team. */
   selectedTeamId?: string | null
 }
@@ -95,8 +98,12 @@ export const prepareLocalInferenceBinding = async (
   prisma: PrismaClient,
   input: PrepareLocalInferenceBindingInput, deps: PersonalInferenceAuthorityDeps = {},
 ): Promise<{ bindingId: string }> => {
+  const hostTeamScope = input.selectedTeamId
+    ? [await localInferenceHostTeamScope(prisma, input.organizationId, input.selectedTeamId)]
+    : []
   const host = await prisma.localInferenceHost.findFirst({ where: { id: input.hostId,
-    organizationId: input.organizationId, revokedAt: null }, select: { custodianUserId: true } })
+    organizationId: input.organizationId, revokedAt: null,
+    ...(hostTeamScope.length ? { AND: hostTeamScope } : {}) }, select: { custodianUserId: true } })
   if (!host) throw new LocalInferenceBindingError('NOT_FOUND', 'Agent or local host not found.')
   if (host.custodianUserId !== input.editorUserId) throw new LocalInferenceBindingError('OWNER_CUSTODIAN_MISMATCH',
     'Only the owner of this computer can choose a model on it, for their own agent.')
@@ -117,6 +124,9 @@ export const prepareLocalInferenceBindingInTransaction = async (
 ): Promise<{ bindingId: string }> => {
   await lockLocalInferenceSelectionAuthority(tx, authority)
   await policyLock(tx, input.organizationId)
+  const txHostTeamScope = input.selectedTeamId
+    ? [await localInferenceHostTeamScope(tx, input.organizationId, input.selectedTeamId)]
+    : []
   const [agent, host, editor] = await Promise.all([
     tx.agent.findFirst({
       where: { id: input.agentId, deletedAt: null, OR: [{ organizationId: input.organizationId },
@@ -126,7 +136,8 @@ export const prepareLocalInferenceBindingInTransaction = async (
         updatedAt: true, visibility: true, agentKind: true, systemSlug: true },
     }),
     tx.localInferenceHost.findFirst({
-      where: { id: input.hostId, organizationId: input.organizationId, revokedAt: null },
+      where: { id: input.hostId, organizationId: input.organizationId, revokedAt: null,
+        ...(txHostTeamScope.length ? { AND: txHostTeamScope } : {}) },
       select: {
         authorizationRevision: true, connectionEpoch: true, custodianUserId: true,
         id: true, inventory: true, inventoryObservedAt: true, pausedAt: true,
@@ -228,11 +239,18 @@ export const prepareLocalInferenceBindingInTransaction = async (
   }), model)) throw new LocalInferenceBindingError('MODEL_CONFLICT',
     'The model chosen on this ChatGPT connection changed; refresh and choose again.')
   const teamCli = host.role === 'local_cli' && !agent.systemManaged && agent.visibility === 'team'
+  const ownCodex = teamCli && isOwnCodexHost(host, model.name)
+  const uoaTeamGrant = teamCli ? liveAuthority.teamApproval ?? null : null
   const cliTeamGrant = teamCli ? teamCodexProfile(host, input) : null
-  if (teamCli && (!cliTeamGrant || !liveAuthority.teamApproval || !host.executorId || !agent.teamId
+  if (teamCli && (!uoaTeamGrant || !ownCodex && !cliTeamGrant || !host.executorId || !agent.teamId
     || agent.teamId !== input.selectedTeamId || !await teamCodexPairingMatches(tx, {
       organizationId: input.organizationId, ownerUserId, teamId: agent.teamId, executorId: host.executorId }))) {
-    throw new LocalInferenceBindingError('POLICY_DENIED', 'Choose a Codex API profile approved for this team.')
+    throw new LocalInferenceBindingError('POLICY_DENIED',
+      'This team is not approved for shared inference on this Codex connection.')
+  }
+  if (ownCodex && !input.ownPlanForTeam) {
+    throw new LocalInferenceBindingError('OWN_PLAN_CONFIRMATION_REQUIRED',
+      'Confirm that everyone in the team may use this agent on your own Codex plan.')
   }
   const version = await policyVersion(tx, input.organizationId)
   const binding = await tx.agentLocalInferenceBinding.create({
@@ -243,9 +261,9 @@ export const prepareLocalInferenceBindingInTransaction = async (
       agentEditRevision: agent.updatedAt,
       agentId: agent.id,
       capabilitySnapshot: {
-        ...(cliTeamGrant && liveAuthority.teamApproval ? {
-          cliTeamGrant, uoaTeamGrant: liveAuthority.teamApproval,
-        } : {}),
+        ...(uoaTeamGrant ? { uoaTeamGrant } : {}),
+        ...(cliTeamGrant ? { cliTeamGrant } : {}),
+        ...(ownCodex ? { ownPlanForTeam: true } : {}),
         capabilities: model.capabilities,
         reportedAt: model.reportedAt,
         ...(model.providerModelId ? { providerModelId: model.providerModelId } : {}),

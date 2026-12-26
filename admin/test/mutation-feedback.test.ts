@@ -114,9 +114,9 @@ const MUTATION_FEEDBACK_ALLOWLIST: Record<string, string> = {
   'pages/settings/SecretsPanel.tsx':
     'Create hands createSecret.mutateAsync to CreateSecretDialog (FormDialog), which catches rejections and '
     + 'renders the error inside the dialog; revoke uses ConfirmMutationDialog, which catches and renders failures.',
-  'facades/team-calendar/availability-settings.ts':
-    'useSetWorkingHours and useSetTimeOff hand the scoped-setting write to their own mutation, so a refusal reaches '
-    + 'WorkingHoursEditor and TimeOffEditor, whose onError shows it under the control.',
+  'pages/CalendarResourcePage.tsx':
+    'Each editor hands change.mutateAsync to useResourceDraft, whose useAutosave catches a refused save and shows it on '
+    + 'the SaveStatus line with Retry; remove uses ConfirmMutationDialog, which catches and renders failures.',
   'facades/team-calendar/hooks.ts':
     'useSetCalendarVisibility hands the scoped-setting write to its own mutation, so a refusal reaches the caller, '
     + 'CalendarVisibilityChoice, which shows it under the control.',

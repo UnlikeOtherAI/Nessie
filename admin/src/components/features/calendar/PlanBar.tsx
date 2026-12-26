@@ -4,8 +4,11 @@ import { AlertTriangle, ChevronDown } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { usePublishSchedule } from '../../../facades/team-calendar/schedule'
+import { claimError } from '../../../lib/claimed-errors'
 import { useToasts } from '../../../providers/ToastProvider'
+import { FormError } from '../../shared/FormActions'
 import { calendarEventPath } from './calendar-address'
 import type { CalendarWords } from './useCalendarWords'
 
@@ -64,6 +67,7 @@ export const PlanBar = ({ drafts, checks, sentence, eventOf, words }: {
   const listed = checks.filter((check) => !check.repeats)
   if (drafts.length === 0 && listed.length === 0) return null
   const send = () => publish.mutate({ eventIds: drafts.map((event) => event.id) }, {
+    onError: claimError,
     onSuccess: ({ published, told }) => pushToast({
       title: t('publish.done', { count: published }), body: t('publish.told', { count: told }),
     }),
@@ -86,6 +90,7 @@ export const PlanBar = ({ drafts, checks, sentence, eventOf, words }: {
           </div>
         ) : null}
       </div>
+      {publish.isError ? <FormError>{formErrorMessage(publish.error, t('problem.failed'))}</FormError> : null}
       {open && listed.length > 0 ? (
         <CheckList checks={listed} eventOf={(check) => eventOf(check.eventId)} sentence={sentence} words={words} />
       ) : null}

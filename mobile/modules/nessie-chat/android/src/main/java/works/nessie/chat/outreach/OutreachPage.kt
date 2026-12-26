@@ -1,6 +1,8 @@
 package works.nessie.chat
 
 import androidx.compose.runtime.*
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import org.json.JSONObject
 import works.nessie.ui.*
 
@@ -22,11 +24,13 @@ internal data class OutreachRights(val endpoints: List<JSONObject>, val admin: B
     val canWrite get() = admin || endpoints.any { it.optBoolean("canManage") }
 }
 
-internal suspend fun PageSession.outreachRights(): OutreachRights {
-    val endpoints = get("$clientMarketingApi/endpoints").rows("endpoints")
-    val me = get("/api/auth/me")
+internal suspend fun PageSession.outreachRights(): OutreachRights = coroutineScope {
+    val endpointsJob = async { get("$clientMarketingApi/endpoints").rows("endpoints") }
+    val meJob = async { get("/api/auth/me") }
+    val endpoints = endpointsJob.await()
+    val me = meJob.await()
     val roles = me.obj("user").optJSONArray("roleIds")
-    return OutreachRights(endpoints, me.obj("context").text("teamId") == route.team &&
+    OutreachRights(endpoints, me.obj("context").text("teamId") == route.team &&
         roles != null && (0 until roles.length()).any { roles.optString(it) in listOf("owner", "admin") })
 }
 
@@ -51,13 +55,18 @@ internal fun OutreachPage(session: PageSession) {
     // Pages are counted, not held: the timed reload reads again everything already shown.
     var pages by remember(session.route.address) { mutableIntStateOf(1) }
     val read = readPage(session.route.address, actions.version) {
-        val listed = if (id.isNotEmpty()) null else outreachPages(session,
-            if (type == "templates") path else clientMarketingQuery(path,
-                "recordId" to session.uri.getQueryParameter("recordId").orEmpty(),
-                "conversationId" to session.uri.getQueryParameter("conversationId").orEmpty()),
-            if (type == "templates") "templates" else "rows", pages)
-        val data = if (id.isEmpty()) JSONObject() else session.get(path)
-        Triple(data, listed, session.outreachRights())
+        coroutineScope {
+            val rightsJob = async { session.outreachRights() }
+            val listedJob = if (id.isNotEmpty()) null else async {
+                outreachPages(session,
+                    if (type == "templates") path else clientMarketingQuery(path,
+                        "recordId" to session.uri.getQueryParameter("recordId").orEmpty(),
+                        "conversationId" to session.uri.getQueryParameter("conversationId").orEmpty()),
+                    if (type == "templates") "templates" else "rows", pages)
+            }
+            val dataJob = if (id.isEmpty()) null else async { session.get(path) }
+            Triple(dataJob?.await() ?: JSONObject(), listedJob?.await(), rightsJob.await())
+        }
     }
     // As on the web: every 4 seconds while a batch is going out, every 30 otherwise.
     val listed = read.value?.second

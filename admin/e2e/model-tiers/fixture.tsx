@@ -184,6 +184,7 @@ const PickerScenario = () => {
         residency={residency}
         selected={selected}
         streaming={false}
+        teamAgent={false}
       />
       {notice ? <p className="text-xs leading-5 text-[color:var(--tx2)]" data-testid="agent-level-kept">{notice}</p> : null}
       {level ? <AgentThinkingField level={level} onChange={setThinking} value={thinking} /> : null}

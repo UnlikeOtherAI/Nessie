@@ -21,10 +21,15 @@ export type ExportWriter = {
 
 const BOM = '﻿'
 const NEEDS_QUOTES = /[",\r\n]|^\s|\s$/
+const FORMULA_TRIGGER = /^[\t\r]*[=+\-@]|^[\t\r]/
+const PLAIN_NEGATIVE_NUMBER = /^-\d+(?:\.\d+)?$/
 
 const csvField = (value: TableCellValue): string => {
   if (value === null) return ''
-  const text = typeof value === 'string' ? value : String(value)
+  const raw = typeof value === 'string' ? value : String(value)
+  const text = typeof value === 'string' && FORMULA_TRIGGER.test(raw) && !PLAIN_NEGATIVE_NUMBER.test(raw)
+    ? `'${raw}`
+    : raw
   return NEEDS_QUOTES.test(text) ? `"${text.replace(/"/g, '""')}"` : text
 }
 

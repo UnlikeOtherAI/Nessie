@@ -343,6 +343,7 @@
       "notes": [
         "Forespørsler og svar blir ikke på maskinen din: de går til OpenAI (Codex) eller Anthropic (Claude Code) under din egen plan. Nessie legger ikke til noe KI-gebyr og bruker ingen teamkreditter til dem.",
         "Bare maskinens eier kan velge den, for sine egne agenter.",
+        "For en agent hele teamet bruker, kan du velge din egen Codex hvis du eier agenten. Nessie spør deg først: deretter teller alles arbeid med agenten, og arbeidet den starter selv, på abonnementet ditt. Claude Code svarer bare for private agenter. Du kan bare dele Codex på denne måten i team som UnlikeOtherAI har slått det på for.",
         "Programmet kjører aldri verktøy selv. Det foreslår dem, og Nessie kjører dem med agentens egne tillatelser, slik som for enhver annen modell.",
         "Du blir ikke spurt om et kontekstvindu: programmet håndterer sitt eget."
       ]

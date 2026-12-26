@@ -343,6 +343,7 @@
       "notes": [
         "Užklausos ir atsakymai nelieka jūsų kompiuteryje: jie keliauja į OpenAI (Codex) ar Anthropic (Claude Code) pagal jūsų paties planą. Nessie už tai neima DI mokesčio ir nenaudoja komandos kreditų.",
         "Tik kompiuterio savininkas gali jį pasirinkti savo agentams.",
+        "Agentui, kurį naudoja visa komanda, galite pasirinkti savo Codex, jei agentas priklauso jums. Nessie pirmiausia jūsų paklausia: po to visų darbas su šiuo agentu ir darbas, kurį jis pradeda pats, skaičiuojamas pagal jūsų planą. Claude Code atsako tik už privačius agentus. Taip bendrinti savo Codex galima tik komandose, kurioms UnlikeOtherAI tai įjungė.",
         "Pati programa niekada nevykdo įrankių. Ji juos siūlo, o Nessie juos vykdo su paties agento leidimais, kaip ir su bet kuriuo kitu modeliu.",
         "Kontekstinio lango neklausiama: programa jį valdo pati."
       ]

@@ -343,6 +343,7 @@
       "notes": [
         "Il-mistoqsijiet u t-tweġibiet ma jibqgħux fuq il-kompjuter tiegħek: imorru għand OpenAI (Codex) jew Anthropic (Claude Code) taħt il-pjan tiegħek stess. Nessie ma jżid l-ebda ħlas għall-inferenza u ma juża l-ebda kredits tat-tim għalihom.",
         "Sid il-kompjuter biss jista’ jagħżlu, għall-aġenti tiegħu stess.",
+        "Għal aġent li juża t-tim kollu, tista’ tagħżel il-Codex tiegħek stess jekk l-aġent huwa tiegħek. Nessie l-ewwel jistaqsik: wara, ix-xogħol ta’ kulħadd ma’ dak l-aġent, u x-xogħol li jibda waħdu, jgħoddu fil-pjan tiegħek. Claude Code jirrispondi biss għal aġenti privati. Il-qsim tal-Codex tiegħek b’dan il-mod jaħdem biss f’timijiet li UnlikeOtherAI attivatu għalihom.",
         "Il-programm qatt ma jmexxi l-għodod innifsu. Jipproponihom, u Nessie jmexxihom bil-permessi tal-aġent stess, bħal kull mudell ieħor.",
         "M’intix mistoqsi għal context window: il-programm jimmaniġġah waħdu."
       ]
