@@ -103,7 +103,7 @@
   },
   "manage": {
     "heading": "Seeing and disconnecting what you connected",
-    "body": "Open <strong>Your settings › Security › Nessie MCP</strong> and select the program to review its permissions and teams. Select <strong>Revoke</strong> to end its access. Organisation owners and admins can manage organisation connections in <strong>Admin › Security › Nessie MCP</strong>."
+    "body": "Open <strong>Your settings › Security › Nessie MCP</strong> and select the program to review its permissions and teams. Select <strong>Revoke</strong> and confirm to end its access. Organisation owners and admins can manage organisation connections in <strong>Admin › Security › Nessie MCP</strong>."
   },
   "trouble": {
     "heading": "If something goes wrong",

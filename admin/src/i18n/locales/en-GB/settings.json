@@ -1124,7 +1124,9 @@
       "mailbox": "Claude, ChatGPT or Codex can search the mailboxes you choose when you connect one of them to Nessie. Adding a mailbox here gives no app access.",
       "channel": "An AI app connected to Nessie reads this channel’s conversations with the Read Clients permission, and only what Clients has received. It can’t read the inbox itself.",
       "inbox": "Claude, ChatGPT, or Codex can search your selected Gmail, Microsoft 365, and IMAP mailboxes and read or reply in Channels › Inbox using the permissions you choose when connecting to Nessie. Adding an account here gives no app access."
-    }
+    },
+    "revokeTitle": "Revoke {{name}}?",
+    "revokeBody": "It loses its access at once. To use it again, connect it again."
   },
   "settingsGate": {
     "lockedAt": "This has been set at the {{scope}} level and cannot be changed here.",
