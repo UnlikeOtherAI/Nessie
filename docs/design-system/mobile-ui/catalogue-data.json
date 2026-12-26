@@ -605,7 +605,7 @@
       "compose": "NessieCalendarGrid",
       "reactNative": "NessieCalendarGrid",
       "family": "lists",
-      "status": "approved",
+      "status": "proposed",
       "use": "Aligns selectable events, working hours and availability across calendar lanes. An event with a title says it on its block where there is room.",
       "note": null,
       "page": "charts",
@@ -716,8 +716,15 @@
           ]
         }
       ],
-      "approvedVisualHash": "36de51dd127e8012",
+      "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Status changed",
+          "sourceHash": "68e99ca1c84b7ace",
+          "visualHash": "c6975498c1b41eae",
+          "note": "approved -> proposed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -872,7 +879,7 @@
       "compose": "NessieDayGrid",
       "reactNative": "NessieDayGrid",
       "family": "lists",
-      "status": "approved",
+      "status": "proposed",
       "use": "Days in rows of a week: one week to choose a day from, or a month to look over.",
       "note": null,
       "page": "charts",
@@ -916,8 +923,15 @@
           ]
         }
       ],
-      "approvedVisualHash": "9ff13ace0809ac08",
+      "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Status changed",
+          "sourceHash": "6b4b59c0aab5dc20",
+          "visualHash": "6b1c9eb3e6136853",
+          "note": "approved -> proposed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -1687,6 +1701,15 @@
       "visualHash": "c9f9fbac0fd3c051",
       "recentCommits": [
         {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "iOS"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -1979,6 +2002,15 @@
       "visualHash": "fb5f8259c0462de8",
       "recentCommits": [
         {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -2198,6 +2230,15 @@
       "sourceHash": "5696ad0466b1ce27",
       "visualHash": "f76224c50d177e55",
       "recentCommits": [
+        {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "Compose"
+          ]
+        },
         {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
@@ -2794,6 +2835,15 @@
       "visualHash": "57231e3e01c45c73",
       "recentCommits": [
         {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -3037,6 +3087,15 @@
       "sourceHash": "6608289fa0468cc3",
       "visualHash": "f4c187bad79cc2c3",
       "recentCommits": [
+        {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "Compose"
+          ]
+        },
         {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
@@ -3302,6 +3361,15 @@
       "visualHash": "fc3e80275d9902ae",
       "recentCommits": [
         {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -3527,6 +3595,15 @@
       "sourceHash": "1e215fbbda972241",
       "visualHash": "dc1165c981e67dd7",
       "recentCommits": [
+        {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "Compose"
+          ]
+        },
         {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
@@ -3778,6 +3855,15 @@
       "visualHash": "559d5d52cece9e3c",
       "recentCommits": [
         {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -4026,6 +4112,15 @@
       "sourceHash": "542c48aa7ed0efab",
       "visualHash": "f69a8e62ac4b8894",
       "recentCommits": [
+        {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "Compose"
+          ]
+        },
         {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
@@ -5273,6 +5368,16 @@
       "visualHash": "dce73462f4a23755",
       "recentCommits": [
         {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
+        {
           "hash": "e6a9af2ec7",
           "date": "2026-12-18",
           "author": "Ondrej Rafaj",
@@ -5615,6 +5720,16 @@
       "sourceHash": "0bb830ca7c77517e",
       "visualHash": "fdcb9863921cf9ea",
       "recentCommits": [
+        {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
         {
           "hash": "e6a9af2ec7",
           "date": "2026-12-18",
@@ -5984,6 +6099,16 @@
       "visualHash": "c653bdc35290d925",
       "recentCommits": [
         {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
+        {
           "hash": "e6a9af2ec7",
           "date": "2026-12-18",
           "author": "Ondrej Rafaj",
@@ -6268,6 +6393,15 @@
       "visualHash": "d9f5512bd84bf4bf",
       "recentCommits": [
         {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
           "hash": "e6a9af2ec7",
           "date": "2026-12-18",
           "author": "Ondrej Rafaj",
@@ -6501,6 +6635,15 @@
       "sourceHash": "50da2625c0b8a90c",
       "visualHash": "d87c24c32d2a0f2c",
       "recentCommits": [
+        {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "Compose"
+          ]
+        },
         {
           "hash": "e6a9af2ec7",
           "date": "2026-12-18",
@@ -6739,6 +6882,15 @@
       "sourceHash": "28f3f244ded7d209",
       "visualHash": "3d80ff757e6c5a7b",
       "recentCommits": [
+        {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "Compose"
+          ]
+        },
         {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
@@ -7030,6 +7182,15 @@
       "sourceHash": "3f77849b85f6d6ef",
       "visualHash": "ed81312a14209793",
       "recentCommits": [
+        {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "Compose"
+          ]
+        },
         {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
@@ -7486,6 +7647,15 @@
       "visualHash": "6cbe7f638855a429",
       "recentCommits": [
         {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -7735,6 +7905,15 @@
       "sourceHash": "af7f6faa90f80333",
       "visualHash": "93012bed004f30c6",
       "recentCommits": [
+        {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "Compose"
+          ]
+        },
         {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
@@ -7992,6 +8171,15 @@
       "sourceHash": "34529b9a6b532c39",
       "visualHash": "89398524d3694154",
       "recentCommits": [
+        {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "Compose"
+          ]
+        },
         {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
@@ -8300,6 +8488,15 @@
       "visualHash": "c8ddcf61dcd9f482",
       "recentCommits": [
         {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -8602,6 +8799,15 @@
       "sourceHash": "b6de1b6f296a4103",
       "visualHash": "17879868eef11cd7",
       "recentCommits": [
+        {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "Compose"
+          ]
+        },
         {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
@@ -8941,6 +9147,15 @@
       "visualHash": "1506539e5167248f",
       "recentCommits": [
         {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -9189,6 +9404,15 @@
       "sourceHash": "da0b488f1fd371f8",
       "visualHash": "c415a7c95afe965e",
       "recentCommits": [
+        {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "Compose"
+          ]
+        },
         {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
@@ -9468,6 +9692,15 @@
       "sourceHash": "2ee540a2c272ddf5",
       "visualHash": "ef682b2ad81311eb",
       "recentCommits": [
+        {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "Compose"
+          ]
+        },
         {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
@@ -10178,6 +10411,16 @@
       "visualHash": "deb9d7fb97caa2f4",
       "recentCommits": [
         {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -10838,6 +11081,16 @@
       "sourceHash": "bac06dadc0afbb92",
       "visualHash": "a5321dee942777f8",
       "recentCommits": [
+        {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
         {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
@@ -11680,6 +11933,16 @@
       "visualHash": "7c3f5219d202259a",
       "recentCommits": [
         {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -12058,6 +12321,16 @@
       "sourceHash": "f3143c3c0e332ca9",
       "visualHash": "bc316fb3bd97ca2f",
       "recentCommits": [
+        {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
         {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
@@ -12761,6 +13034,16 @@
       "visualHash": "71fb7a9991ab8556",
       "recentCommits": [
         {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -13295,6 +13578,17 @@
       "visualHash": "78c66659fedaec32",
       "recentCommits": [
         {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "iOS",
+            "Compose",
+            "RN"
+          ]
+        },
+        {
           "hash": "e6a9af2ec7",
           "date": "2026-12-18",
           "author": "Ondrej Rafaj",
@@ -13594,6 +13888,17 @@
       "sourceHash": "676c100538bffd02",
       "visualHash": "641755db41a36b45",
       "recentCommits": [
+        {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "iOS",
+            "Compose",
+            "RN"
+          ]
+        },
         {
           "hash": "e6a9af2ec7",
           "date": "2026-12-18",
@@ -13905,6 +14210,17 @@
       "visualHash": "b0b9224c3857f76e",
       "recentCommits": [
         {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "iOS",
+            "Compose",
+            "RN"
+          ]
+        },
+        {
           "hash": "e6a9af2ec7",
           "date": "2026-12-18",
           "author": "Ondrej Rafaj",
@@ -14117,6 +14433,17 @@
       "sourceHash": "70c32854a163ee19",
       "visualHash": "71f656657106bf4a",
       "recentCommits": [
+        {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "iOS",
+            "Compose",
+            "RN"
+          ]
+        },
         {
           "hash": "e6a9af2ec7",
           "date": "2026-12-18",
@@ -14361,6 +14688,16 @@
       "sourceHash": "b90f222f7e7bbfad",
       "visualHash": "729f34fbaee37654",
       "recentCommits": [
+        {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
         {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
@@ -15573,6 +15910,16 @@
       "visualHash": "56a761c3d5f6c555",
       "recentCommits": [
         {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
+        {
           "hash": "e6a9af2ec7",
           "date": "2026-12-18",
           "author": "Ondrej Rafaj",
@@ -15981,6 +16328,16 @@
       "visualHash": "085f45ec393041a9",
       "recentCommits": [
         {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
+        {
           "hash": "e6a9af2ec7",
           "date": "2026-12-18",
           "author": "Ondrej Rafaj",
@@ -16195,6 +16552,16 @@
       "sourceHash": "ba2e2164037071e9",
       "visualHash": "43c4a9dece8222ee",
       "recentCommits": [
+        {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
         {
           "hash": "e6a9af2ec7",
           "date": "2026-12-18",
@@ -16413,6 +16780,16 @@
       "sourceHash": "ec2a0b2e56f8ecaf",
       "visualHash": "e8ed6a92782d1bca",
       "recentCommits": [
+        {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
         {
           "hash": "e6a9af2ec7",
           "date": "2026-12-18",
@@ -17552,6 +17929,16 @@
       "visualHash": "409bc64260d38c2f",
       "recentCommits": [
         {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -17619,15 +18006,6 @@
           "subject": "Add the Jetpack Compose half of the mobile design system",
           "platforms": [
             "Compose"
-          ]
-        },
-        {
-          "hash": "0eb21219e9",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Share selectable conversation rows and lock drafts during sends across mobile UI",
-          "platforms": [
-            "RN"
           ]
         }
       ],
@@ -18082,6 +18460,16 @@
       "visualHash": "cd228d8ddd21204f",
       "recentCommits": [
         {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -18149,15 +18537,6 @@
           "subject": "Add the Jetpack Compose half of the mobile design system",
           "platforms": [
             "Compose"
-          ]
-        },
-        {
-          "hash": "0eb21219e9",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Share selectable conversation rows and lock drafts during sends across mobile UI",
-          "platforms": [
-            "RN"
           ]
         }
       ],
@@ -18596,6 +18975,16 @@
       "visualHash": "7a163872b4712f5d",
       "recentCommits": [
         {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -18663,15 +19052,6 @@
           "subject": "Add the Jetpack Compose half of the mobile design system",
           "platforms": [
             "Compose"
-          ]
-        },
-        {
-          "hash": "0eb21219e9",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Share selectable conversation rows and lock drafts during sends across mobile UI",
-          "platforms": [
-            "RN"
           ]
         }
       ],
@@ -18969,6 +19349,16 @@
       "visualHash": "546c82ef0043d601",
       "recentCommits": [
         {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -19036,15 +19426,6 @@
           "subject": "Add the Jetpack Compose half of the mobile design system",
           "platforms": [
             "Compose"
-          ]
-        },
-        {
-          "hash": "0eb21219e9",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Share selectable conversation rows and lock drafts during sends across mobile UI",
-          "platforms": [
-            "RN"
           ]
         }
       ],
@@ -19419,6 +19800,16 @@
       "visualHash": "8c48e50013ff010c",
       "recentCommits": [
         {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -19486,15 +19877,6 @@
           "subject": "Add the Jetpack Compose half of the mobile design system",
           "platforms": [
             "Compose"
-          ]
-        },
-        {
-          "hash": "0eb21219e9",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Share selectable conversation rows and lock drafts during sends across mobile UI",
-          "platforms": [
-            "RN"
           ]
         }
       ],
@@ -19702,6 +20084,16 @@
       "visualHash": "00be1ab03ac3e461",
       "recentCommits": [
         {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "iOS",
+            "Compose"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -19769,15 +20161,6 @@
           "subject": "Add the Jetpack Compose half of the mobile design system",
           "platforms": [
             "Compose"
-          ]
-        },
-        {
-          "hash": "0eb21219e9",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Share selectable conversation rows and lock drafts during sends across mobile UI",
-          "platforms": [
-            "RN"
           ]
         }
       ],
@@ -19983,6 +20366,15 @@
       "visualHash": "59431a97df5db7b4",
       "recentCommits": [
         {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -20046,15 +20438,6 @@
           "date": "2026-12-18",
           "author": "Ondrej Rafaj",
           "subject": "Share selectable conversation rows and lock drafts during sends across mobile UI",
-          "platforms": [
-            "RN"
-          ]
-        },
-        {
-          "hash": "65c8377e39",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Add the Compose gallery, its app and host colours; record Compose in the catalogue",
           "platforms": [
             "RN"
           ]
@@ -20248,6 +20631,15 @@
       "sourceHash": "c49b68249537d1b0",
       "visualHash": "93225feb86f99d67",
       "recentCommits": [
+        {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "Compose"
+          ]
+        },
         {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
@@ -20553,6 +20945,15 @@
       "visualHash": "f564ac6fc24ccaf9",
       "recentCommits": [
         {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -20847,6 +21248,15 @@
       "visualHash": "0819639818428096",
       "recentCommits": [
         {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -21093,6 +21503,15 @@
       "sourceHash": "3356b557e7d3bbf0",
       "visualHash": "7a70aee499a7ca74",
       "recentCommits": [
+        {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "Compose"
+          ]
+        },
         {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
@@ -22084,6 +22503,15 @@
       "visualHash": "9009d8b6b554d4bf",
       "recentCommits": [
         {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -22427,6 +22855,15 @@
       "visualHash": "b08d0d315c2a75aa",
       "recentCommits": [
         {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -22665,6 +23102,15 @@
       "visualHash": "5be06d0fbbfc664f",
       "recentCommits": [
         {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -22900,6 +23346,15 @@
       "sourceHash": "9d6196d3c7d7f8c8",
       "visualHash": "c728565270da40aa",
       "recentCommits": [
+        {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "Compose"
+          ]
+        },
         {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
@@ -23148,6 +23603,15 @@
       "visualHash": "802171117f9ba283",
       "recentCommits": [
         {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -23379,6 +23843,15 @@
       "sourceHash": "2ed402aadf1e0193",
       "visualHash": "86f5610eb4f8ca1c",
       "recentCommits": [
+        {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "Compose"
+          ]
+        },
         {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
@@ -23614,6 +24087,15 @@
       "sourceHash": "507bd0c2987ceb6d",
       "visualHash": "30467fac8b214e15",
       "recentCommits": [
+        {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "Compose"
+          ]
+        },
         {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
@@ -23889,6 +24371,15 @@
       "visualHash": "c555c0e770fe6782",
       "recentCommits": [
         {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -24146,6 +24637,15 @@
       "sourceHash": "647196d36c998534",
       "visualHash": "f2d62640b3931af5",
       "recentCommits": [
+        {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "Compose"
+          ]
+        },
         {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
@@ -28418,6 +28918,15 @@
       "visualHash": "45255f92270972ce",
       "recentCommits": [
         {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -28689,6 +29198,15 @@
       "sourceHash": "09860166d4a4355c",
       "visualHash": "0545d91a8e6b2ab3",
       "recentCommits": [
+        {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "Compose"
+          ]
+        },
         {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
@@ -28991,6 +29509,15 @@
       "sourceHash": "2a2c22bb38e4de04",
       "visualHash": "b172f5acc1d33df0",
       "recentCommits": [
+        {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "Compose"
+          ]
+        },
         {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
@@ -30021,6 +30548,15 @@
       "visualHash": "966b0b181a29578b",
       "recentCommits": [
         {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -30275,6 +30811,17 @@
       "visualHash": "13832b185d02c874",
       "recentCommits": [
         {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "iOS",
+            "Compose",
+            "RN"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -30337,16 +30884,6 @@
           "subject": "Fix what the first iOS pictures showed in the mobile design system",
           "platforms": [
             "iOS"
-          ]
-        },
-        {
-          "hash": "e6a9af2ec7",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Add the mobile design system library (SwiftUI and React Native)",
-          "platforms": [
-            "iOS",
-            "RN"
           ]
         }
       ],
@@ -30564,6 +31101,17 @@
       "visualHash": "27ae898071869213",
       "recentCommits": [
         {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "iOS",
+            "Compose",
+            "RN"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -30626,16 +31174,6 @@
           "subject": "Fix what the first iOS pictures showed in the mobile design system",
           "platforms": [
             "iOS"
-          ]
-        },
-        {
-          "hash": "e6a9af2ec7",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Add the mobile design system library (SwiftUI and React Native)",
-          "platforms": [
-            "iOS",
-            "RN"
           ]
         }
       ],
@@ -30822,6 +31360,17 @@
       "visualHash": "3ab5715c9ecfaec4",
       "recentCommits": [
         {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "iOS",
+            "Compose",
+            "RN"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -30884,16 +31433,6 @@
           "subject": "Fix what the first iOS pictures showed in the mobile design system",
           "platforms": [
             "iOS"
-          ]
-        },
-        {
-          "hash": "e6a9af2ec7",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Add the mobile design system library (SwiftUI and React Native)",
-          "platforms": [
-            "iOS",
-            "RN"
           ]
         }
       ],
@@ -31094,6 +31633,15 @@
       "sourceHash": "ecc9adde8f277a7f",
       "visualHash": "070f6ef61e0c80ed",
       "recentCommits": [
+        {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "Compose"
+          ]
+        },
         {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
@@ -31340,6 +31888,15 @@
       "sourceHash": "d623c9c2446d3c91",
       "visualHash": "097b974dea9c4a25",
       "recentCommits": [
+        {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "Compose"
+          ]
+        },
         {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
@@ -32027,6 +32584,15 @@
       "visualHash": "17c69c86fec42d38",
       "recentCommits": [
         {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -32663,6 +33229,15 @@
       "visualHash": "884113dac8d1cf47",
       "recentCommits": [
         {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -32935,6 +33510,15 @@
       "sourceHash": "be9439e2bd3e4733",
       "visualHash": "80f488b7b1543817",
       "recentCommits": [
+        {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "Compose"
+          ]
+        },
         {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
@@ -33427,6 +34011,15 @@
       "visualHash": "59bd89c85b9c1ae5",
       "recentCommits": [
         {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "Compose"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -33679,6 +34272,15 @@
       "sourceHash": "ceac6b311ab4e4fc",
       "visualHash": "179204257e8a3bcc",
       "recentCommits": [
+        {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "Compose"
+          ]
+        },
         {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
@@ -34206,6 +34808,15 @@
       "visualHash": "e5bfcf3baeba4556",
       "recentCommits": [
         {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "iOS"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -34275,17 +34886,6 @@
           "date": "2026-12-18",
           "author": "Ondrej Rafaj",
           "subject": "Announce chat rows once and expose send progress across mobile platforms",
-          "platforms": [
-            "iOS",
-            "Compose",
-            "RN"
-          ]
-        },
-        {
-          "hash": "0eb21219e9",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Share selectable conversation rows and lock drafts during sends across mobile UI",
           "platforms": [
             "iOS",
             "Compose",
@@ -34475,6 +35075,15 @@
       "visualHash": "bf0c2ba2571ea5b2",
       "recentCommits": [
         {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "iOS"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -34544,17 +35153,6 @@
           "date": "2026-12-18",
           "author": "Ondrej Rafaj",
           "subject": "Announce chat rows once and expose send progress across mobile platforms",
-          "platforms": [
-            "iOS",
-            "Compose",
-            "RN"
-          ]
-        },
-        {
-          "hash": "0eb21219e9",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Share selectable conversation rows and lock drafts during sends across mobile UI",
           "platforms": [
             "iOS",
             "Compose",
@@ -34751,6 +35349,15 @@
       "visualHash": "53854b296c9c37a9",
       "recentCommits": [
         {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "iOS"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -34820,17 +35427,6 @@
           "date": "2026-12-18",
           "author": "Ondrej Rafaj",
           "subject": "Announce chat rows once and expose send progress across mobile platforms",
-          "platforms": [
-            "iOS",
-            "Compose",
-            "RN"
-          ]
-        },
-        {
-          "hash": "0eb21219e9",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Share selectable conversation rows and lock drafts during sends across mobile UI",
           "platforms": [
             "iOS",
             "Compose",
@@ -35023,6 +35619,15 @@
       "visualHash": "869807547e2eb072",
       "recentCommits": [
         {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "iOS"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -35092,17 +35697,6 @@
           "date": "2026-12-18",
           "author": "Ondrej Rafaj",
           "subject": "Announce chat rows once and expose send progress across mobile platforms",
-          "platforms": [
-            "iOS",
-            "Compose",
-            "RN"
-          ]
-        },
-        {
-          "hash": "0eb21219e9",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Share selectable conversation rows and lock drafts during sends across mobile UI",
           "platforms": [
             "iOS",
             "Compose",
@@ -35305,6 +35899,15 @@
       "visualHash": "8c0856de56853a9b",
       "recentCommits": [
         {
+          "hash": "a13c3020ec",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Bring back the fixes from hand tests of the native apps",
+          "platforms": [
+            "iOS"
+          ]
+        },
+        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -35374,17 +35977,6 @@
           "date": "2026-12-18",
           "author": "Ondrej Rafaj",
           "subject": "Announce chat rows once and expose send progress across mobile platforms",
-          "platforms": [
-            "iOS",
-            "Compose",
-            "RN"
-          ]
-        },
-        {
-          "hash": "0eb21219e9",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Share selectable conversation rows and lock drafts during sends across mobile UI",
           "platforms": [
             "iOS",
             "Compose",
