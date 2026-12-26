@@ -138,9 +138,9 @@
   "sharing": {
     "description": "People you add can see this session’s terminal output, including its scrollback. They cannot type or control it.",
     "email": "User’s email",
-    "placeholder": "Someone in your organisation",
+    "placeholder": "Someone in this team",
     "add": "Add viewer",
-    "error": "Could not update sharing. Use an active Nessie user in your organisation.",
+    "error": "Could not update sharing. Use an active member of this team.",
     "loading": "Loading viewers…",
     "loadError": "Could not load viewers.",
     "viewers": "Session viewers",
