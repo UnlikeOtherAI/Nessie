@@ -52,24 +52,22 @@ services:
       retries: 5
 
   # S3-compatible object storage for file uploads / KB file nodes + attachments.
-  # The shared host has no S3, so Nessie runs its own MinIO on the `db` network.
+  # Isolated on Nessie's private `storage` network (`internal: true`) with the
+  # web console disabled so sibling apps on `db` and Caddy on `edge` cannot
+  # reach MinIO directly.
   nessie-minio:
     image: quay.io/minio/minio:RELEASE.2025-07-23T15-54-02Z
     container_name: nessie-minio
     restart: unless-stopped
-    command: server /data --console-address ":9001"
+    command: server /data
     environment:
+      MINIO_BROWSER: "off"
       MINIO_ROOT_USER: ${NESSIE_STORAGE_ACCESS_KEY_ID}
       MINIO_ROOT_PASSWORD: ${NESSIE_STORAGE_SECRET_ACCESS_KEY}
     volumes:
       - nessie_miniodata:/data
     networks:
-      db:
-        aliases:
-          - nessie-minio
-      # So the shared Caddy can serve the bucket's anonymous `public/` prefix
-      # once a site block routes to it; with no such block nothing changes.
-      edge:
+      storage:
         aliases:
           - nessie-minio
     healthcheck:
@@ -118,7 +116,7 @@ services:
         mc --config-dir /tmp/mc mb --ignore-existing "local/$$NESSIE_STORAGE_BUCKET"
         mc --config-dir /tmp/mc anonymous set download "local/$$NESSIE_STORAGE_BUCKET/public"
     networks:
-      - db
+      - storage
     restart: "no"
 
   # Infisical persists in a dedicated database on Nessie's existing pgvector
@@ -303,6 +301,7 @@ services:
       db:
         aliases:
           - nessie-api
+      storage: {}
     depends_on:
       nessie-postgres:
         condition: service_healthy
@@ -394,6 +393,7 @@ services:
       - /srv/nessie-secrets/ticket-publishers:/run/secrets/ticket-publishers:ro
     networks:
       - db
+      - storage
     depends_on:
       nessie-postgres:
         condition: service_healthy
@@ -502,4 +502,7 @@ networks:
     external: true
   # Infisical's unauthenticated Redis never joins Nessie's shared data network.
   vault:
+    internal: true
+  # Private to Nessie's MinIO storage plane (nessie-minio, init, api, worker).
+  storage:
     internal: true

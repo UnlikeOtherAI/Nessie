@@ -96,8 +96,8 @@ for legacy in infisical; do
   fi
 done
 
-echo "==> Ensuring Postgres is up"
-$COMPOSE up -d nessie-postgres
+echo "==> Ensuring Postgres and MinIO are up"
+$COMPOSE up -d nessie-postgres nessie-minio
 
 # Reclaim disk. In the pull path this only drops images the swap orphaned; the
 # build cache is bounded rather than wiped, because a full wipe (`prune -af`)
@@ -267,6 +267,39 @@ for migration in "${RESOLVABLE_FAILED_MIGRATIONS[@]}"; do
     $COMPOSE run --rm --no-deps nessie-api pnpm --filter @nessie/api run prisma:migrate:resolve-rolled-back "$migration"
   fi
 done
+
+# Backend containers run as unprivileged `node` (uid/gid 1000). Ensure host
+# bind-mounted secret files are group-readable by gid 1000 (never world-readable)
+# and verify the container can actually open them before promoting.
+ensure_node_secret_readability() {
+  local token_file=""
+  if [ -f infrastructure/compose/.env ]; then
+    token_file="$(grep -E '^INFISICAL_SERVICE_TOKEN_FILE=' infrastructure/compose/.env | tail -1 | cut -d= -f2- | tr -d '"' | tr -d "'" || true)"
+  fi
+  if [ -n "$token_file" ]; then
+    case "$token_file" in
+      /*) ;;
+      *) token_file="infrastructure/compose/$token_file" ;;
+    esac
+    if [ -f "$token_file" ] && [ "$(id -u)" -eq 0 ]; then
+      chgrp 1000 "$token_file" 2>/dev/null || true
+      chmod 0640 "$token_file" 2>/dev/null || true
+    fi
+  fi
+  if [ -d /srv/nessie-secrets/ticket-publishers ] && [ "$(id -u)" -eq 0 ]; then
+    chgrp 1000 /srv/nessie-secrets/ticket-publishers 2>/dev/null || true
+    chmod 0750 /srv/nessie-secrets/ticket-publishers 2>/dev/null || true
+    if [ -f /srv/nessie-secrets/ticket-publishers/publishers.json ]; then
+      chgrp 1000 /srv/nessie-secrets/ticket-publishers/publishers.json 2>/dev/null || true
+      chmod 0640 /srv/nessie-secrets/ticket-publishers/publishers.json 2>/dev/null || true
+    fi
+  fi
+}
+
+ensure_node_secret_readability
+echo "==> Verifying non-root container read access to mounted configuration and secrets"
+$COMPOSE run --rm --no-deps --user node nessie-api node -e \
+  "const fs=require('node:fs');fs.accessSync('/app/nessie.config.json',fs.constants.R_OK);fs.accessSync('/run/secrets/infisical_service_token',fs.constants.R_OK);"
 
 echo "==> Applying database migrations"
 $COMPOSE run --rm --no-deps nessie-api pnpm --filter @nessie/api prisma:migrate:deploy

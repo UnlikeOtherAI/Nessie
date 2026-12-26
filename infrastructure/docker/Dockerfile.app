@@ -29,6 +29,7 @@ RUN apt-get update \
   && apt-get install -y --no-install-recommends openssl ca-certificates git libarchive-tools \
   && rm -rf /var/lib/apt/lists/*
 
+ENV COREPACK_HOME=/usr/local/share/corepack
 RUN corepack enable
 
 # Copy ONLY lockfile, workspace manifests, and dependency patches first so
@@ -37,7 +38,8 @@ COPY --from=manifests /manifests/ ./
 
 RUN --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store \
   pnpm install --frozen-lockfile --store-dir=/root/.local/share/pnpm/store \
-    --filter='!@nessie/mobile' --filter='!@nessie/desktop' --filter='!@nessie/gateway'
+    --filter='!@nessie/mobile' --filter='!@nessie/desktop' --filter='!@nessie/gateway' \
+  && chmod -R a+rX "$COREPACK_HOME"
 
 # Copy only the Prisma schema before generating the client so BuildKit caches
 # `prisma generate` (~2m) whenever schema.prisma is unchanged.
@@ -85,5 +87,9 @@ ENV NODE_ENV=production
 LABEL works.nessie.server-codex-retired="1" works.nessie.uoa-authority="1"
 
 EXPOSE 5554
+
+# Keep /app root-owned (read-only at runtime) and drop privileges to the
+# unprivileged `node` user (uid/gid 1000) before starting the server or worker.
+USER node
 
 CMD ["node", "--import", "./api/dist/instrument.js", "api/dist/index.js"]

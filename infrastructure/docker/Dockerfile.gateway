@@ -8,6 +8,7 @@ RUN apt-get update \
   && apt-get install -y --no-install-recommends ca-certificates git \
   && rm -rf /var/lib/apt/lists/*
 
+ENV COREPACK_HOME=/usr/local/share/corepack
 RUN corepack enable
 
 COPY pnpm-lock.yaml package.json pnpm-workspace.yaml tsconfig.base.json turbo.json eslint.config.js ./
@@ -21,7 +22,8 @@ COPY gateway/ gateway/
 
 # This image only needs the gateway, its push library and the root build tools.
 # The hoisted linker is used by mobile and would fetch unrelated lockfile entries.
-RUN pnpm --filter=nessie --filter=@nessie/gateway... --config.node-linker=isolated install --frozen-lockfile
+RUN pnpm --filter=nessie --filter=@nessie/gateway... --config.node-linker=isolated install --frozen-lockfile \
+  && chmod -R a+rX "$COREPACK_HOME"
 
 # Turbo builds @nessie/error-reporting and @nessie/push before the gateway.
 RUN pnpm exec turbo run lint --filter=@nessie/gateway \
@@ -30,5 +32,7 @@ RUN pnpm exec turbo run lint --filter=@nessie/gateway \
 ENV NODE_ENV=production
 
 EXPOSE 5556
+
+USER node
 
 CMD ["node", "gateway/dist/index.js"]
