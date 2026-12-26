@@ -25,10 +25,11 @@ const open = (layout: CoreLayout, app: 'nessie' | 'family' = 'nessie') => {
   return { navigation, scene, key: () => topOf(navigation.getView().state)?.key ?? '' }
 }
 
-const CREATION = { message: 'Message', channel: 'Channel', project: 'Project', agent: 'Agent', ticket: 'Ticket' }
+const CREATION = { message: 'Message', channel: 'Channel', project: 'Project', agent: 'Agent', ticket: 'Ticket',
+  website: 'Website' }
 const CHROME: StackChrome = {
   copy: { creation: { ...CREATION, openMenu: 'Create' } } as unknown as NativeCopy,
-  badges: {}, offers: { agent: true, project: true, ticket: true },
+  badges: {}, offers: { agent: true, project: true, ticket: true, website: true },
 }
 
 const stack = (layout: CoreLayout, kind: 'nessie' | 'family' = 'nessie') => {

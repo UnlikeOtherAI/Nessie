@@ -21,7 +21,7 @@ const challengeId = '22222222-2222-4222-8222-222222222222'
 const base = `/api/v1/executors/executor-workspace-promotions/${promotionId}`
 
 const openDialog = async (t: TestContext, verificationMethod: 'password' | 'sso_code' | 'unavailable') => {
-  const { window } = new JSDOM('<main></main>', { url: 'http://localhost/' })
+  const { window } = new JSDOM('<main></main>', { pretendToBeVisual: true, url: 'http://localhost/' })
   const restore = installTestGlobals({
     window, document: window.document, IS_REACT_ACT_ENVIRONMENT: true, HTMLElement: window.HTMLElement,
     Element: window.Element, Node: window.Node, navigator: window.navigator,
