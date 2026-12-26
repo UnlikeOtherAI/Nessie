@@ -76,7 +76,7 @@
     "public": "Public",
     "protected": "Protected",
     "publicHelp": "Anyone in the team can find this channel, read it, and join.",
-    "protectedHelp": "Shown with a lock. People outside it see only its name and who is in it, and are added by someone already here.",
+    "protectedHelp": "Shown with a lock. People outside it see only its name and can request access.",
     "missingTeam": "This project has no resolved team. Channel creation is unavailable.",
     "cancel": "Cancel",
     "submit": "Create channel",
@@ -1375,7 +1375,7 @@
       "publicConsequence": "Choosing Public applies at once: everyone in the team can find this channel and join it.",
       "protected": "Protected",
       "protectedDescription": "Only people in it can read it. Everyone else must be added.",
-      "protectedConsequence": "Choosing Protected applies at once: people outside this channel can no longer find it, and any computer access a ticket automation has here ends."
+      "protectedConsequence": "Choosing Protected applies at once: people outside this channel can no longer read it, but can still find its name and request access. Any computer access a ticket automation has here ends."
     },
     "peopleCount": "{{count}} people",
     "peopleCount_few": "{{count}} people",

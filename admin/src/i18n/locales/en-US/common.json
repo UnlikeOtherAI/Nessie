@@ -221,7 +221,8 @@
   "visibility": {
     "protectedChannel": "Protected channel",
     "protectedProject": "Protected project",
-    "protectedDescription": "Protected — people outside it see only its name and members"
+    "protectedDescription": "Protected — people outside it see only its name and members",
+    "protectedChannelDescription": "Protected. People outside it see only its name and can request access."
   },
   "pdf": {
     "previewFailed": "This PDF couldn’t be previewed. Download it to open it in another app.",

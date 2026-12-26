@@ -128420,19 +128420,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choosing Protected applies at once: people outside this channel can no longer find it, and any computer access a ticket automation has here ends."
+            "value": "Choosing Protected applies at once: people outside this channel can no longer read it, but can still find its name and request access. Any computer access a ticket automation has here ends."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choosing Protected applies at once: people outside this channel can no longer find it, and any computer access a ticket automation has here ends."
+            "value": "Choosing Protected applies at once: people outside this channel can no longer read it, but can still find its name and request access. Any computer access a ticket automation has here ends."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choosing Protected applies at once: people outside this channel can no longer find it, and any computer access a ticket automation has here ends."
+            "value": "Choosing Protected applies at once: people outside this channel can no longer read it, but can still find its name and request access. Any computer access a ticket automation has here ends."
           }
         },
         "es": {
