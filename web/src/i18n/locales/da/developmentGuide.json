@@ -236,6 +236,18 @@
       "caption": "Personer afgør, hvem der må bruge computeren; Agenter afgør, hvilke agenter der må."
     }
   },
+  "standingRules": {
+    "title": "Indstil en fast regel fra en billetkommentar",
+    "text": [
+      "Når du beder en agent i en billetkommentar om at følge en regel fremover, kan den gemme dine ord for hele projektet. Hver efterfølgende billetkørsel på projektet modtager reglen automatisk, og hver ny kodesession, der startes bagefter, får den med i sin opgavebeskrivelse."
+    ],
+    "items": [
+      "<strong>Hvem der kan indstille en regel:</strong> kun en person med tilladelse til at redigere projektets tavle, som skriver en ny kommentar på billetten, mens agentens arbejde stadig kører. Redigerede kommentarer, agentkommentarer, synkroniserede eksterne tavlekommentarer og API-nøglekommentarer gemmes aldrig.",
+      "<strong>Hvad der gemmes:</strong> Nessie gemmer din egen formulering ordret på originalsproget — hele kommentaren op til 500 tegn, eller hele det relevante afsnit og dets tilknyttede linjer fra en længere kommentar. Kommentarer med citater, kodeblokke eller registrerede hemmeligheder afvises; skriv reglen rent i en kort kommentar for sig.",
+      "<strong>Projektgrænse og udskiftning:</strong> hvert projekt rummer op til 10 aktive regler inden for et fælles leveringsbudget på 5.500 tegn, så alle gemte regler altid bliver læst. Hvis en ny regel ville overskride en af grænserne — eller hvis du vil ændre en tidligere regel — viser agenten de nuværende regler og spørger, hvilken der skal udskiftes. Når du nævner den, udgår den gamle regel og den nye gemmes i ét trin; at gentage en allerede gemt regel ændrer intet.",
+      "<strong>Sessioner der allerede kører:</strong> kodesessioner, der startede før reglen blev sat, opfanger den ikke selv. Agenten sender den straks videre til den aktuelle billets session, og til andre aktive billeters sessioner næste gang den tjekker dem."
+    ]
+  },
   "unattended": {
     "title": "Lad agenter arbejde på tickets, mens du er væk",
     "text": [

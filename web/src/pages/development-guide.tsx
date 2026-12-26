@@ -74,6 +74,8 @@ export const DevelopmentGuidePage = () => {
       <Para text={copy.tickets.review} />
       <p>{copy.tickets.missing}</p>
 
+      <GuideSection copy={copy.standingRules} id="standing-rules" level={3} tags={tags} />
+
       <GuideSection copy={copy.unattended} id="unattended-ticket-work" tags={tags} />
 
       <h2 id="dev-section">{copy.dev.title}</h2>

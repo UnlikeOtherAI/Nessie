@@ -114,11 +114,8 @@ export {
 export { CONVERSATION_REFERENCE_TOOL_ID } from './builtin-navigation-tools.js'
 export { HISTORY_LOOKUP_TOOL_ID, MESSAGE_HISTORY_TOOL_ID } from './builtin-history-tools.js'
 export {
-  MEMORY_SAVE_KINDS,
-  MEMORY_SAVE_TOOL_ID,
-  MEMORY_SEARCH_TOOL_ID,
-  MEMORY_READ_TOOL_ID,
-  type MemorySaveKind,
+  MEMORY_SAVE_KINDS, MEMORY_SAVE_TOOL_ID, MEMORY_SEARCH_TOOL_ID, MEMORY_READ_TOOL_ID, savesTicketComment,
+  TICKET_RULE_HINT, type MemorySaveKind,
 } from './builtin-memory-tools.js'
 
 export const BUILTIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [

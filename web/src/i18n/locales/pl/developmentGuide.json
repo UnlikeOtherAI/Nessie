@@ -236,6 +236,18 @@
       "caption": "Osoby decydują, kto może używać komputera; Agenci decydują, którzy agenci."
     }
   },
+  "standingRules": {
+    "title": "Ustawienie stałej zasady z komentarza w zadaniu",
+    "text": [
+      "Gdy w komentarzu pod zadaniem poprosisz agenta, aby od teraz przestrzegał określonej zasady, może on zapisać Twoje słowa dla całego projektu. Każde kolejne uruchomienie zadania w tym projekcie otrzyma tę zasadę automatycznie, a każda nowa sesja kodowania rozpoczęta później dostanie ją w swoim opisie."
+    ],
+    "items": [
+      "<strong>Kto może ustawić zasadę:</strong> wyłącznie osoba z uprawnieniami do edycji tablicy projektu, dodająca nowy komentarz w danym zadaniu, dopóki praca agenta nadal trwa. Edytowane komentarze, komentarze agentów, komentarze zsynchronizowane z zewnętrznych tablic ani komentarze dodane kluczem API nigdy nie są zapisywane.",
+      "<strong>Co zostaje zapisane:</strong> Nessie zapisuje Twoje sformułowanie dosłownie w oryginalnym języku — cały komentarz do 500 znaków lub cały właściwy akapit wraz z powiązanymi wierszami z dłuższego komentarza. Komentarze zawierające cytaty, bloki kodu lub wykryte sekrety są odrzucane; zapisz zasadę czysto w osobnym krótkim komentarzu.",
+      "<strong>Limit projektu i zastępowanie:</strong> każdy projekt przechowuje maksymalnie 10 aktywnych zasad we wspólnym budżecie dostarczania 5 500 znaków, dzięki czemu każda zapisana zasada jest zawsze czytana. Jeśli nowa zasada przekroczyłaby którykolwiek z limitów — lub chcesz zmienić wcześniejszą zasadę — agent wypisuje obecne zasady i pyta, którą zastąpić. Wskazanie jej wycofuje starą zasadę i zapisuje nową w jednym kroku; powtórzenie już zapisanej zasady niczego nie zmienia.",
+      "<strong>Już działające sesje:</strong> sesje kodowania uruchomione przed ustawieniem zasady same jej nie przejmą. Agent od razu przekazuje ją do sesji bieżącego zadania, a do sesji pozostałych aktywnych zadań przy następnym sprawdzeniu."
+    ]
+  },
   "unattended": {
     "title": "Pozwól agentom pracować nad zgłoszeniami, gdy cię nie ma",
     "text": [

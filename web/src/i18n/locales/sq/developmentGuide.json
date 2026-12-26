@@ -236,6 +236,18 @@
       "caption": "Personat vendos kush mund ta përdorë kompjuterin; Agjentët vendos cilët agjentë."
     }
   },
+  "standingRules": {
+    "title": "Vendosni një rregull të përhershëm nga një koment tikete",
+    "text": [
+      "Kur i kërkoni një agjenti në komentin e një tikete të ndjekë një rregull tani e tutje, ai mund t’i ruajë fjalët tuaja për të gjithë projektin. Çdo ekzekutim i mëvonshëm i tiketave në atë projekt e merr rregullin automatikisht, dhe çdo seancë e re kodimi e nisur më pas e merr atë në udhëzimet e saj."
+    ],
+    "items": [
+      "<strong>Kush mund të vendosë një rregull:</strong> vetëm dikush me leje për të redaktuar tabelën e projektit, duke postuar një koment të ri në atë tiketë ndërsa puna e agjentit është ende duke vijuar. Komentet e redaktuara, komentet e agjentëve, komentet e sinkronizuara nga tabela të jashtme dhe komentet me çelës API nuk ruhen kurrë.",
+      "<strong>Çfarë ruhet:</strong> Nessie e ruan formulimin tuaj fjalë për fjalë në gjuhën e vet — gjithë komentin deri në 500 karaktere, ose të gjithë paragrafin përkatës me rreshtat e lidhur nga një koment më i gjatë. Komentet me citime, blloqe kodi ose sekrete të zbuluara refuzohen; shkruajeni rregullin qartë në një koment të shkurtër më vete.",
+      "<strong>Kufiri i projektit dhe zëvendësimi:</strong> çdo projekt mban deri në 10 rregulla aktive brenda një buxheti të përbashkët dorëzimi prej 5.500 karakteresh në mënyrë që çdo rregull i ruajtur të lexohet gjithmonë. Nëse një rregull i ri do të tejkalonte cilindo kufi — ose nëse doni të ndryshoni një rregull të mëparshëm — agjenti liston rregullat aktuale dhe pyet cilin të zëvendësojë. Emërtimi i tij heq rregullin e vjetër dhe ruan të riun në një hap; përsëritja e një rregulli tashmë të ruajtur nuk ndryshon asgjë.",
+      "<strong>Seancat që tashmë po punojnë:</strong> seancat e kodimit të nisura përpara vendosjes së rregullit nuk e marrin vetë atë. Agjenti ia përcjell menjëherë seancës së tiketës aktuale, dhe seancave të tiketave të tjera aktive në kontrollin tjetër."
+    ]
+  },
   "unattended": {
     "title": "Lejoni agjentët të punojnë tiketat kur jeni larg",
     "text": [

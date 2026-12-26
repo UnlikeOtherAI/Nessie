@@ -1,8 +1,14 @@
 import type { ThoughtAudienceType } from '@nessie/schemas'
 import type { PrivateConversationSource } from './disclosure-sources.js'
 
-export const DEFAULT_SESSION_CORRECTIONS_LIMIT = 5
-export const DEFAULT_SESSION_CORRECTIONS_MAX_CHARS = 1_200
+/**
+ * What a run or a coding session's brief is told at its start. A rule a person
+ * set on a ticket is kept only while there is room for it, so these three hold
+ * together: ten rules of the longest size fit in the block.
+ */
+export const DEFAULT_SESSION_CORRECTIONS_LIMIT = 10
+export const DEFAULT_SESSION_CORRECTIONS_MAX_CHARS = 5_500
+export const CORRECTION_RULE_MAX_CHARS = 500
 
 export type CorrectionStatus = 'active' | 'verified' | 'regressed' | 'retired'
 export type CorrectionScope = 'project' | 'team'
@@ -31,12 +37,18 @@ export type RecordCorrectionInput = {
   actorId: string
   actorType: 'user' | 'agent' | 'service' | 'system'
   agentId?: string | null
+  /** How many the project or team may hold; at that many a rule has to replace one. */
+  atMost?: number
   channelId?: string | null
+  /** Maximum formatted corrections-block size allowed after admitting this rule. */
+  maxBlockChars?: number
   organizationId: string
   privateSources?: readonly PrivateConversationSource[]
   privateToAgentId?: string | null
   projectId?: string | null
   reason?: string
+  /** The correction this one stands in for, retired in the same step. */
+  replaces?: string | null
   rule: string
   scope?: CorrectionScope
   teamId: string
@@ -169,7 +181,7 @@ const formatCorrectionTag = (item: CorrectionRecord): string =>
  */
 export const formatCorrectionMemoryBlockText = (
   item: CorrectionRecord,
-  maxChars = 320,
+  maxChars = 700,
 ): string => {
   const tag = formatCorrectionTag(item)
   const suffix = ` [memory ${item.id}]`
@@ -178,6 +190,27 @@ export const formatCorrectionMemoryBlockText = (
   const room = Math.max(40, maxChars - prefix.length - suffix.length)
   const clipped = rule.length <= room ? rule : `${rule.slice(0, room - 3).trimEnd()}...`
   return `${prefix}${clipped}${suffix}`
+}
+
+const formatCorrectionLine = (item: CorrectionRecord): string =>
+  `- ${formatCorrectionTag(item)}${item.rule.trim().replace(/\s+/g, ' ')}`
+
+/**
+ * Whether every correction in `corrections` fits verbatim inside the bounded
+ * prompt block of size `maxChars` without truncation or omission.
+ */
+export const correctionsFitInBlock = (
+  corrections: readonly CorrectionRecord[],
+  maxChars = DEFAULT_SESSION_CORRECTIONS_MAX_CHARS,
+): boolean => {
+  let total = CORRECTIONS_BLOCK_HEADER.length
+  if (maxChars < total + 48) return false
+  for (const item of corrections) {
+    const line = formatCorrectionLine(item)
+    if (total + line.length + 1 > maxChars) return false
+    total += line.length + 1
+  }
+  return true
 }
 
 /**
@@ -196,7 +229,7 @@ export const formatCorrectionsBlockWithDelivered = (
   if (maxChars < total + 48) return { block: null, delivered: [] }
 
   for (const item of corrections) {
-    const line = `- ${formatCorrectionTag(item)}${item.rule.trim().replace(/\s+/g, ' ')}`
+    const line = formatCorrectionLine(item)
     if (total + line.length + 1 > maxChars) {
       if (lines.length === 1) {
         const room = Math.max(40, maxChars - total - 4)

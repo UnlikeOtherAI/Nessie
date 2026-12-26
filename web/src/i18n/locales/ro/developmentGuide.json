@@ -236,6 +236,18 @@
       "caption": "Persoane decide cine poate folosi computerul; Agenți decide ce agenți."
     }
   },
+  "standingRules": {
+    "title": "Stabilirea unei reguli permanente dintr-un comentariu de tichet",
+    "text": [
+      "Când îi ceri unui agent într-un comentariu de tichet să respecte o regulă de acum înainte, acesta îți poate salva cuvintele pentru întregul proiect. Fiecare rulare ulterioară a tichetelor din acel proiect primește regula automat, iar fiecare nouă sesiune de programare pornită după aceea o primește în instrucțiunile sale."
+    ],
+    "items": [
+      "<strong>Cine poate stabili o regulă:</strong> doar o persoană cu permisiunea de a edita tabla proiectului, care publică un comentariu nou pe acel tichet cât timp munca agentului este încă în desfășurare. Comentariile editate, comentariile agenților, comentariile sincronizate de pe table externe și comentariile trimise prin cheie API nu sunt salvate niciodată.",
+      "<strong>Ce se păstrează:</strong> Nessie salvează formularea ta exact, în limba originală — tot comentariul până la 500 de caractere, sau întregul paragraf relevant împreună cu rândurile legate de el dintr-un comentariu mai lung. Comentariile cu citate, blocuri de cod sau secrete detectate sunt refuzate; scrie regula clar într-un comentariu scurt separat.",
+      "<strong>Limita proiectului și înlocuirea:</strong> fiecare proiect păstrează până la 10 reguli active într-un buget comun de livrare de 5.500 de caractere, astfel încât fiecare regulă salvată să fie citită mereu. Dacă o regulă nouă ar depăși oricare dintre limite — sau dacă vrei să schimbi o regulă anterioară — agentul listează regulile curente și întreabă pe care să o înlocuiască. Numirea ei retrage regula veche și o salvează pe cea nouă într-un singur pas; repetarea unei reguli deja păstrate nu schimbă nimic.",
+      "<strong>Sesiuni deja în desfășurare:</strong> sesiunile de programare pornite înainte de stabilirea regulii nu o preiau singure. Agentul o trimite imediat către sesiunea tichetului curent și către sesiunile celorlalte tichete active la următoarea verificare."
+    ]
+  },
   "unattended": {
     "title": "Lăsați agenții să lucreze tichetele când sunteți plecat",
     "text": [
