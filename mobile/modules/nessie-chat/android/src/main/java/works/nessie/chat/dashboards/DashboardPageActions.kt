@@ -21,9 +21,12 @@ internal class DashboardPageState(
     var showVersions by mutableStateOf(false)
     var confirmDelete by mutableStateOf(false)
 
+    /** A reader who may only look is offered neither Edit nor Rename. */
+    val canEdit: Boolean get() = !model.archived && model.detail?.viewerCanEdit == true
+
     fun beginEditing() {
         val detail = model.detail ?: return
-        if (!model.archived) arrangement.begin(detail)
+        if (canEdit) arrangement.begin(detail)
     }
 
     fun openDesigner(replyId: String? = null) {
@@ -49,7 +52,7 @@ internal class DashboardPageState(
         }
         items += NessieMenuItem(session.dashboards("designer.follow"), isSelected = follow) { follow = !follow }
         items += NessieMenuItem(session.dashboards("versions"), NessieIconName.History) { showVersions = true }
-        if (!archived) {
+        if (canEdit) {
             items += NessieMenuItem(session.dashboards("rename.label"), NessieIconName.Pencil) {
                 newTitle = model.detail?.title.orEmpty()
                 renaming = true
@@ -67,7 +70,7 @@ internal class DashboardPageState(
             items += NessieMenuItem(
                 session.dashboards("projects.dashboardDetail.done"), NessieIconName.Check,
             ) { arrangement.finish() }
-        } else if (!archived) {
+        } else if (canEdit) {
             items += NessieMenuItem(
                 session.dashboards("projects.dashboardDetail.edit"), NessieIconName.Pencil,
             ) { beginEditing() }

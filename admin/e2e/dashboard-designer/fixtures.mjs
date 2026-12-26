@@ -70,7 +70,8 @@ export const createDashboardFixture = ({
     layout: designedLayout ?? layout, presentation: DashboardPresentationSchema.parse(design ? {
       insights: (design.insights ?? []).map((insight, index) => ({ id: uuid(60 + index), ...insight })),
     } : {}), revision: 1, createdBy: ids.user,
-    createdByType: 'user', updatedAt: timestamp, widgets, viewerCanDelete: true }
+    createdByType: 'user', updatedAt: timestamp, widgets, viewerCanDelete: true,
+    viewerCanEdit: true }
   let denied = false
   let deleted = false
   let failDeletion = false

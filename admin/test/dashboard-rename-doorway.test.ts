@@ -16,11 +16,11 @@ test('dashboard screens expose an inline ScreenHeader rename doorway backed by s
   assert.match(hooks, /type: 'set_metadata', title/)
 
   assert.match(page, /useRenameDashboard\(/)
-  assert.match(page, /rename=\{!archived \? \{/)
+  assert.match(page, /rename=\{canEdit \? \{/)
   assert.match(page, /onOpenDesigner=\{!archived \?/)
 
   assert.match(workspace, /useRenameDashboard\(/)
-  assert.match(workspace, /rename=\{dashboardData \? \{/)
+  assert.match(workspace, /rename=\{dashboardData && canEdit \? \{/)
 })
 
 test('AddWidgetPanel surfaces a doorway to Apps & connections via useOpenRoute when no sources exist', () => {

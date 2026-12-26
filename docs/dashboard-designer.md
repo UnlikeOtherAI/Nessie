@@ -210,6 +210,11 @@ The dashboard's **Edit → Delete dashboard** action confirms that permanent
 removal. It is offered only when the API's existing archive/delete authority
 allows it; cancelling keeps the dashboard, conversation and schedules intact.
 
+`GET /api/v1/integrations/dashboards/:id` also answers `viewerCanEdit`, the
+reader's `edit` decision from `resolveDashboardAccess`. Web, iOS and Android
+offer Edit, Rename and hand-added widgets only when it is true, so someone who
+may only view a dashboard is not offered a change the server would refuse.
+
 ## Layout and design review
 
 Dashboard Designer arranges a dashboard by rows and is told what the result

@@ -66,6 +66,7 @@ internal class DashboardDetail(
     val description: String,
     val revision: Int,
     val viewerCanDelete: Boolean,
+    val viewerCanEdit: Boolean,
     val layout: Map<String, List<DashboardRect>>,
     val widgets: List<DashboardWidget>,
     val insights: List<DashboardInsight>,
@@ -91,6 +92,7 @@ internal class DashboardDetail(
                 description = value.dashboardString("description").orEmpty(),
                 revision = value.dashboardInt("revision") ?: throw DashboardFailure("revision is missing"),
                 viewerCanDelete = value.optBoolean("viewerCanDelete"),
+                viewerCanEdit = value.optBoolean("viewerCanEdit"),
                 layout = DASHBOARD_BREAKPOINTS.associateWith { name ->
                     value.obj("layout").rows(name).mapNotNull(DashboardRect::of)
                 },

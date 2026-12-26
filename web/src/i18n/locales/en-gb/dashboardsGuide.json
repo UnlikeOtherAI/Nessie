@@ -68,7 +68,7 @@
     ],
     "after": [
       "The arrangement saves at the end of every drag or resize: the line under the title says <strong>Saving…</strong>, then <strong>Saved</strong>. <strong>Done</strong> only leaves editing, so there is nothing to save or discard. If someone else changed the dashboard while you were arranging it, the line says <strong>Updated by someone else just now</strong> and the dashboard reloads with their change.",
-      "A dashboard keeps a separate arrangement for wide, medium and phone-width screens. You arrange the one you are looking at.",
+      "A dashboard keeps a separate arrangement for wide, medium and phone-width screens. You arrange the one you are looking at. <strong>Edit</strong> and renaming are offered to the person who created the dashboard, anyone given edit access to it, and organisation owners and admins. Everyone else reads it.",
       "A dashboard opened beside a conversation is arranged the same way, with <strong>Edit layout</strong> and <strong>Done</strong>.",
       "The phone and tablet apps arrange a dashboard too: choose <strong>Edit</strong> in the menu at the top right, then drag a widget by its handle or use the move and size choices in its menu. A phone shows one column, where you change the order and height of widgets; a wider screen also lets you change their width and place them side by side."
     ]
@@ -196,7 +196,7 @@
       "Type the new name and press Enter. Escape keeps the old name. In the phone and tablet apps, choose <strong>Rename dashboard</strong> in the menu at the top right."
     ],
     "after": [
-      "Renaming is for the person who created the dashboard and for organisation owners and admins. An archived project’s dashboards cannot be renamed."
+      "Renaming is for the person who created the dashboard, anyone given edit access to it, and organisation owners and admins. An archived project’s dashboards cannot be renamed."
     ]
   }
 }
