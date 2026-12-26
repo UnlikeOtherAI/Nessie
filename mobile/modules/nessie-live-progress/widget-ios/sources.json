@@ -4,8 +4,13 @@
   "widget-ios/LiveProgressViews.swift",
   "widget-ios/LiveProgressWidget.swift",
   "../../../packages/mobile-ui/ios/Sources/NessieUI/Foundations/Icons.generated.swift",
+  "../../../packages/mobile-ui/ios/Sources/NessieUI/Foundations/Marks.generated.swift",
   "../../../packages/mobile-ui/ios/Sources/NessieUI/Foundations/NessieFoundations.swift",
   "../../../packages/mobile-ui/ios/Sources/NessieUI/Foundations/NessieTheme.swift",
   "../../../packages/mobile-ui/ios/Sources/NessieUI/Foundations/Tokens.generated.swift",
-  "../../../packages/mobile-ui/ios/Sources/NessieUI/Containers/NessieProgressBar.swift"
+  "../../../packages/mobile-ui/ios/Sources/NessieUI/Marks/NessieBrandMark.swift",
+  "../../../packages/mobile-ui/ios/Sources/NessieUI/Marks/NessiePill.swift",
+  "../../../packages/mobile-ui/ios/Sources/NessieUI/Marks/NessieStageMark.swift",
+  "../../../packages/mobile-ui/ios/Sources/NessieUI/Containers/NessieProgress.swift",
+  "../../../packages/mobile-ui/ios/Sources/NessieUI/Vector/VectorPath.swift"
 ]
