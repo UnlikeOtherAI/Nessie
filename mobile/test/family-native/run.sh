@@ -101,6 +101,30 @@ if [ -z "${FAMILY_ONLY:-}" ]; then
   DARK=("-only-testing:FamilyWalk/FamilyDarkTests")
 fi
 
+# What a build with a web page left in the app, and beside it what the browser of an agent keeps.
+BUNDLE=works.nessie.family
+EARLIER="WebKit/$BUNDLE/WebsiteData/Default/page Caches/$BUNDLE/WebKit/NetworkCache/page"
+KEPT="WebKit/$BUNDLE/WebsiteDataStore/kelpie/kept"
+
+leave_earlier_page() {
+  local library file
+  library="$(xcrun simctl get_app_container "$1" "$BUNDLE" data)/Library"
+  for file in $EARLIER $KEPT; do
+    mkdir -p "$library/$(dirname "$file")"
+    echo kept >"$library/$file"
+  done
+}
+
+earlier_page_is_gone() {
+  local library file
+  library="$(xcrun simctl get_app_container "$1" "$BUNDLE" data)/Library"
+  for file in $EARLIER; do
+    [ ! -e "$library/$file" ] || { echo "error: the earlier web page is still here: $file"; return 1; }
+  done
+  [ -e "$library/$KEPT" ] || { echo "error: the browser's own store went with the earlier page"; return 1; }
+  echo "The earlier web page is gone and the browser's own store is not."
+}
+
 # walk <device> <light|dark> <selection…>
 walk() {
   local device="$1" look="$2" log="$OUT/test-$1-$2.log"; shift 2
@@ -133,8 +157,10 @@ for device in $DEVICES; do
       xcrun simctl spawn "$device" defaults write "$domain" "$key" -bool false || true
     done
   done
+  leave_earlier_page "$device"
   walk "$device" light ${LIGHT[@]+"${LIGHT[@]}"}
   walk "$device" dark ${DARK[@]+"${DARK[@]}"}
+  earlier_page_is_gone "$device" || FAILED=1
   xcrun simctl shutdown "$device" >/dev/null 2>&1 || true
 done
 exit "$FAILED"

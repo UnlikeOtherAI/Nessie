@@ -13,14 +13,16 @@ const memory = () => {
   }
 }
 
-/** WebKit, with what it keeps by site. `stuck` ones stay when they are removed. */
-const webkit = (sites: string[], stuck: string[] = []) => {
+/** An iPhone, with the cookies it keeps by site. `stuck` ones stay when they are removed. */
+const iphone = (sites: string[], stuck: string[] = []) => {
   let kept = sites
+  let folders = true
   const page: EarlierPage = {
+    removePageFolders: async () => { folders = false },
     pageSites: async () => kept,
     removePageSites: async gone => { kept = kept.filter(site => !gone.includes(site) || stuck.includes(site)) },
   }
-  return { page, kept: () => kept }
+  return { page, kept: () => kept, folders: () => folders }
 }
 
 test('the hosted product owns its servers and every organisation’s subdomain, and no name that looks like one', () => {
@@ -53,21 +55,23 @@ test('a server elsewhere counts alone: not the domain around it, not its neighbo
   assert.equal(nessieSites(['http://192.168.1.229:5455'])('192.168.1.229'), true)
 })
 
-test('only Nessie’s sites go, and once', async () => {
+test('the page’s folders go whole and only Nessie’s cookies, and once', async () => {
   const mark = memory()
-  const first = webkit(['nessie.works', 'api.nessie.works', 'notnessie.works', 'example.com'])
+  const first = iphone(['nessie.works', 'api.nessie.works', 'notnessie.works', 'example.com'])
   await removeEarlierPage(first.page, mark, nessieSites(HOSTED))
   assert.deepEqual(first.kept(), ['notnessie.works', 'example.com'])
+  assert.equal(first.folders(), false)
   // What comes later is nobody's to remove.
-  const later = webkit(['nessie.works'])
+  const later = iphone(['nessie.works'])
   await removeEarlierPage(later.page, mark, nessieSites(HOSTED))
   assert.deepEqual(later.kept(), ['nessie.works'])
+  assert.equal(later.folders(), true)
 })
 
 test('a removal that failed, or left something, is tried again at the next start', async () => {
   const mark = memory()
   const isNessie = nessieSites(HOSTED)
-  await assert.rejects(removeEarlierPage(webkit(['nessie.works'], ['nessie.works']).page, mark, isNessie))
+  await assert.rejects(removeEarlierPage(iphone(['nessie.works'], ['nessie.works']).page, mark, isNessie))
   await assert.rejects(removeEarlierPage(
     { removePageFolders: () => Promise.reject(new Error('in use')) }, mark, isNessie))
   assert.equal(mark.kept.size, 0)
