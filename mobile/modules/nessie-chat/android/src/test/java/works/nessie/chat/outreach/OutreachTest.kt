@@ -9,8 +9,9 @@ class OutreachTest {
         fun channel(name: String, provider: String, status: String = "active", manages: Boolean = true) =
             JSONObject().put("name", name).put("provider", provider).put("status", status).put("canManage", manages)
         val rights = OutreachRights(listOf(
-            channel("mail", "email"), channel("text", "sms"), channel("sender", "whatsapp"),
-            channel("connected", "whatsapp").put("whatsAppTemplateSender", false),
+            channel("mail", "email"), channel("text", "sms"),
+            channel("sender", "whatsapp").put("canSubmitWhatsAppTemplate", true),
+            channel("connected", "whatsapp").put("canSubmitWhatsAppTemplate", false),
             channel("paused", "email", status = "paused"), channel("theirs", "sms", manages = false),
             channel("site", "website"),
         ), admin = false)

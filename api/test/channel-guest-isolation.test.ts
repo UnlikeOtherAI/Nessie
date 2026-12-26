@@ -39,6 +39,7 @@ const makeChannelFakePrisma = (options: {
 }) => {
   let txCalled = false
   let lastCountWhere: unknown = null
+  const auditActions: string[] = []
 
   const prisma = {
     channel: {
@@ -82,15 +83,24 @@ const makeChannelFakePrisma = (options: {
       txCalled = true
       const tx = {
         $queryRaw: async () => [{ id: options.channelId }],
+        // The audit chain takes its lock and reads its tip inside the same transaction.
+        $executeRaw: async () => 0,
         channelMember: { createMany: async () => ({ count: 1 }) },
         message: { findFirst: async () => null },
-        auditLog: { create: async () => ({ id: 'audit-1' }) },
+        auditLog: {
+          create: async (args: { data: { action: string } }) => {
+            auditActions.push(args.data.action)
+            return { id: 'audit-1' }
+          },
+          findFirst: async () => null,
+        },
       }
       return fn(tx)
     },
   } as unknown as PrismaClient
 
   return {
+    auditActions,
     getLastCountWhere: () => lastCountWhere,
     prisma,
     wasTransactionCalled: () => txCalled,
@@ -148,7 +158,7 @@ test('unsigned-in UOA guest is refused from a project channel outside their gran
 })
 
 test('UOA guest who is an explicit member of a non-root project may join that project channel', async () => {
-  const { prisma, wasTransactionCalled } = makeChannelFakePrisma({
+  const { auditActions, prisma, wasTransactionCalled } = makeChannelFakePrisma({
     channelId: PROJECT_CHANNEL_ID,
     channelRoot: false,
     projectId: SHARED_PROJECT_ID,
@@ -167,11 +177,13 @@ test('UOA guest who is an explicit member of a non-root project may join that pr
   )
 
   assert.deepEqual(result, { kind: 'changed' })
+  // Admitting someone and the record of it are written in the one transaction.
+  assert.deepEqual(auditActions, ['channel.member_added'])
   assert.equal(wasTransactionCalled(), true)
 })
 
 test('ordinary non-guest team member may still be added to a standalone channel', async () => {
-  const { prisma, wasTransactionCalled } = makeChannelFakePrisma({
+  const { auditActions, prisma, wasTransactionCalled } = makeChannelFakePrisma({
     channelId: STANDALONE_CHANNEL_ID,
     channelRoot: true,
     projectId: ROOT_PROJECT_ID,
@@ -190,5 +202,7 @@ test('ordinary non-guest team member may still be added to a standalone channel'
   )
 
   assert.deepEqual(result, { kind: 'changed' })
+  // Admitting someone and the record of it are written in the one transaction.
+  assert.deepEqual(auditActions, ['channel.member_added'])
   assert.equal(wasTransactionCalled(), true)
 })
