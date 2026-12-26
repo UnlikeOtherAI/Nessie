@@ -201,8 +201,8 @@ export const TICKET_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: 'ticket_comment_list', category: 'projects', label: 'Read Ticket Comments', personalAssistantOnly: true, projectDelegatedOnly: true,
     summary: 'Read the comments on one ticket.', safe: true,
-    description: `Read a ticket’s comments, oldest first. Each says whether a person, an agent or someone in an external system wrote it, with their id; pass nextCursor back as cursor for more. ${MARKDOWN}`,
-    parameters: { type: 'object', properties: { ticketId: UUID, cursor: { type: 'string' }, limit: { type: 'integer', minimum: 1, maximum: 100 } }, required: ['ticketId'] },
+    description: `Read a ticket’s comments, oldest first by default; pass order="newest" with a small limit on follow-up checks to read only the latest comments. Each says whether a person, an agent or someone in an external system wrote it, with their id; pass nextCursor back as cursor for more. ${MARKDOWN}`,
+    parameters: { type: 'object', properties: { ticketId: UUID, cursor: { type: 'string' }, limit: { type: 'integer', minimum: 1, maximum: 100 }, order: { type: 'string', enum: ['oldest', 'newest'], description: 'oldest (default) or newest.' } }, required: ['ticketId'] },
   },
   {
     id: 'ticket_comment_add', category: 'projects', label: 'Comment on Ticket', personalAssistantOnly: true, projectDelegatedOnly: true,

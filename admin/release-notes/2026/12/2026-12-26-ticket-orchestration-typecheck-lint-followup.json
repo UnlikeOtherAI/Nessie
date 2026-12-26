@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Fix follow-up lint, typecheck, and unit-test mock issues from PR #2044",
+  "changes": [
+    "Made activeFingerprints optional on ToolCatalogSnapshot and populated it in completion-review-lanes.test.ts.",
+    "Removed a redundant truthiness check on inferMaxOutputTokens in worker/src/run/inference-output-capacity.ts (TS2774).",
+    "Wrapped two lines exceeding 120 characters in packages/team-admin/src/model-service-pricing.ts and task-comments.ts.",
+    "Supplied boundAgentIds, channel projectId/visibility, and supervision review fields in the RunContext mock for worker/src/run/execute/ticket-work-check-back-review.test.ts."
+  ]
+}

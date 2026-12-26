@@ -75,6 +75,40 @@ test('an estimate is null only when no price is known', () => {
   assert.equal(calculateEstimatedCost({ inputTokens: 2_000_000, outputTokens: 500_000 }, pricing), 1.5)
 })
 
+test('reused input is priced once even when both cacheReadTokens and cachedInputTokens are populated', () => {
+  const pricing = {
+    cacheReadPerMillion: 0.1,
+    cacheWritePerMillion: null,
+    cachedInputPerMillion: 0.1,
+    cachedOutputPerMillion: null,
+    currency: 'USD',
+    id: 'p-sol',
+    inputPerMillion: 2,
+    outputPerMillion: 10,
+    source: 'provider_default' as const,
+  }
+  // OpenAI Responses (`usageFromCodex`) populates both fields from `cached_tokens`.
+  const both = calculateEstimatedCost(
+    { inputTokens: 500_000, cacheReadTokens: 1_000_000, cachedInputTokens: 1_000_000, outputTokens: 100_000 },
+    pricing,
+  )
+  assert.equal(both, 2.1, '1.00 uncached input + 0.10 cached input (once) + 1.00 output')
+
+  // Anthropic / OpenAI Chat populates only cacheReadTokens; falls back to cachedInputPerMillion when cacheReadPerMillion is null.
+  const onlyCacheRead = calculateEstimatedCost(
+    { inputTokens: 0, cacheReadTokens: 1_000_000, outputTokens: 0 },
+    { ...pricing, cacheReadPerMillion: null },
+  )
+  assert.equal(onlyCacheRead, 0.1)
+
+  // Legacy/cached-only event populates only cachedInputTokens; falls back to cacheReadPerMillion when cachedInputPerMillion is null.
+  const onlyCachedInput = calculateEstimatedCost(
+    { inputTokens: 0, cachedInputTokens: 1_000_000, outputTokens: 0 },
+    { ...pricing, cachedInputPerMillion: null },
+  )
+  assert.equal(onlyCachedInput, 0.1)
+})
+
 // Personal plans and an own computer are left unpriced on purpose by the usage
 // writer. Re-pricing "events with no estimate" must not read that as "events
 // whose price was unknown", or seeding the published prices would charge the
@@ -109,4 +143,5 @@ test('re-pricing touches only usage paid through the model service', async () =>
   assert.equal(statements.length, 1)
   assert.match(statements[0] ?? '', /billing_source = 'ledger'/)
   assert.match(statements[0] ?? '', /estimated_cost_amount IS NULL/)
+  assert.match(statements[0] ?? '', /WHEN COALESCE\(cache_read_tokens, 0\) > 0/)
 })

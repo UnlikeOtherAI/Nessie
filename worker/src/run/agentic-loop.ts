@@ -108,9 +108,11 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
   }
 
   // The loop's whole working state, as a crash checkpoint records it.
-  const snapshot = (): LoopResumeState => ({
-    ...(input.getToolSnapshot ? { activeToolIds: input.getToolSnapshot().activeIds,
-      activeCatalogRevision: input.getToolSnapshot().revision } : {}),
+  const snapshot = (): LoopResumeState => {
+    const toolSnap = input.getToolSnapshot?.()
+    return {
+    ...(toolSnap ? { activeToolIds: toolSnap.activeIds, activeCatalogRevision: toolSnap.revision,
+      activeToolFingerprints: toolSnap.activeFingerprints } : {}),
     ...(input.getLocalProgramSources ? { localProgramSources: input.getLocalProgramSources() } : {}),
     ...(input.arrivals ? { conversationWatermark: input.arrivals.watermark() } : {}),
     followUpAttempts: followUp.attempts,
@@ -139,7 +141,8 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
     toolResults: toolRecorder.recorded(),
     woundDown,
     ...pressure.snapshot(),
-  })
+    }
+  }
   const checkpoint = async (): Promise<void> => {
     await callbacks.onCheckpoint?.(snapshot())
   }

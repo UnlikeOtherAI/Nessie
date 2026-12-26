@@ -4,7 +4,12 @@ import {
   createCapabilityCatalog, createConnectorRegistry, createInferenceService, isLedgerEndpoint,
   type CapabilityCatalog, type ModelProviderConfig,
 } from '@nessie/runtime'
-import { findLedgerModelInputTokenLimit, resolveModelOutputTokenCap } from '@nessie/team-admin'
+import {
+  ensurePublishedModelPriceForOrg,
+  findLedgerModelInputTokenLimit,
+  resolveModelOutputCapacityAndPrice,
+  type LedgerModelServicePrice,
+} from '@nessie/team-admin'
 import {
   resolveRuntimeProvider, resolveStageProviderConfig,
   type ResolvedProviderConfig, type StageSubscriptionBinding,
@@ -58,19 +63,22 @@ export const resolveProviderOutputCapacity = async (input: {
   capabilityMaxOutputTokens?: number
   requestHeaders?: Record<string, string>
   admitted?: InferenceOutputCapacity
-}): Promise<InferenceOutputCapacity> => {
+}): Promise<InferenceOutputCapacity & { publishedPrice?: LedgerModelServicePrice | null }> => {
   const { config } = input
   if (input.admitted) {
     assertCapacityBinding(config, input.admitted)
     return input.admitted
   }
   // Ledger owns the exact hosted service/model metadata.
-  const maxOutputTokens = await resolveModelOutputTokenCap({
+  const { maxOutputTokens, price } = await resolveModelOutputCapacityAndPrice({
     apiKey: config.apiKey, baseUrl: config.baseUrl, model: config.model, provider: config.providerKey,
     capabilityMaxOutputTokens: input.capabilityMaxOutputTokens,
     ...(input.requestHeaders ? { requestHeaders: input.requestHeaders } : {}),
   })
-  return { provider: config.providerKey, model: config.model, baseUrl: config.baseUrl, maxOutputTokens }
+  return {
+    provider: config.providerKey, model: config.model, baseUrl: config.baseUrl, maxOutputTokens,
+    publishedPrice: price,
+  }
 }
 
 /** Resolve before reserving root liability; carry the same ceiling through transport. */
@@ -85,10 +93,22 @@ export const resolveRunOutputCapacity = async (prisma: PrismaClient, input: {
   const config = await resolveStageProviderConfig(prisma, { ...input, routeSource: 'direct' })
   const { service, provider, capabilityCatalog } = createStageInferenceService(config)
   const capabilities = await service.getCapabilities(config.model)
-  const capacity = await resolveProviderOutputCapacity({ config,
+  const { publishedPrice, ...capacity } = await resolveProviderOutputCapacity({ config,
     capabilityMaxOutputTokens: capabilities.effectiveSnapshot.maxOutputTokens,
     requestHeaders: await input.requestHeadersForProvider?.(config),
   })
+  // Automatically seed missing `provider_default` pricing for this org from the
+  // Ledger catalog response we just fetched, so unattended orgs never log $0.00.
+  if (publishedPrice && !input.subscription && typeof prisma.modelPricingProfile?.findFirst === 'function') {
+    await ensurePublishedModelPriceForOrg(prisma, input.organizationId, publishedPrice).catch((error: unknown) => {
+      console.warn('[pricing] could not seed model pricing from Ledger metadata', {
+        error: error instanceof Error ? error.message : String(error),
+        model: publishedPrice.model,
+        organizationId: input.organizationId,
+        provider: publishedPrice.provider,
+      })
+    })
+  }
   if (provider === 'kimi' && capacity.maxOutputTokens === undefined) {
     throw new Error('Kimi model metadata is temporarily unavailable')
   }
