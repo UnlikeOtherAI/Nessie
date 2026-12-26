@@ -190,6 +190,7 @@ const HAND_ROLLED_HEADER_ALLOWLIST = new Map<string, string>([
   ['components/features/channels/DocumentStreamDialog.tsx', "a dialog's own header row (h2); the dialog is an overlay, not a route screen"],
   ['components/features/channels/MailDraftForm.tsx', 'the heading inside a mail draft card'],
   ['components/features/channels/ReferenceListPresentation.tsx', 'the heading inside a reference list card'],
+  ['components/features/finance/terms/FinanceTermsGate.tsx', "a dialog's own header row; the dialog is an overlay, not a route screen"],
   ['components/features/executors/ExecutorSessionRequestFrame.tsx', 'the heading inside a session request card'],
   ['components/shared/AttachmentViewer.tsx', "a dialog's own header row (h2); the dialog is an overlay, not a route screen"],
   ['family/calendar/Agenda.tsx', 'the date heading inside a day in the family calendar'],
@@ -346,8 +347,7 @@ test('a panel header renders an h2 and never the screen navigation doorway', () 
 test('ScreenHeader composes the measured partition rather than forking it', () => {
   const header = readSource('../src/components/shared/ScreenHeader.tsx')
   assert.match(header, /<ResponsivePageHeader/)
-  assert.match(header, /publishScreenTitle\(pathname, title\)/)
-  assert.match(header, /retireScreenTitle\(pathname, title\)/)
+  assert.match(header, /usePublishScreenTitle\(pathname, title, role === 'screen' && active\)/)
   // The leading lane: the shared doorway on `single`, the page's Back on a
   // wide layout and only where the registry says the screen has a parent.
   assert.match(header, /surfaceParent\(pathname\) !== null/)
