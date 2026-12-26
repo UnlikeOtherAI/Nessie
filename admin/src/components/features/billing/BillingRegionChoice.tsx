@@ -49,8 +49,8 @@ export const BillingRegionChoice = (props: Props) => {
 /**
  * An existing organisation's region, from UOA's display model. With nothing to show (no billing session, or a
  * capability with no scope) it renders nothing, its section heading included, and once the region is set it is
- * gone too: the billing page names the region and currency above the overview instead. Unset, it is one button per region, each
- * choosing it at once, under the one thing to know before pressing.
+ * gone too: the billing page names the region and currency above the overview instead. Unset, it is one button per
+ * region, each choosing it at once, under the one thing to know before pressing.
  */
 export const useOrganisationRegion = () => {
   const { t } = useTranslation('billing')

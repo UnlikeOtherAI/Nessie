@@ -31,7 +31,8 @@ export async function listEmployeeReceipts(db: PrismaClient, scope: Scope, subje
   })
   // Prisma can fetch the related returns separately. Compare the current and previous facts at one snapshot.
   const rows = history ? (await db.$transaction([query], { isolationLevel: 'RepeatableRead' }))[0] : await query
-  return EmployeeReceiptPageSchema.parse({ organizationId: scope.organizationId, teamId: scope.teamId, more: rows.length > 25,
+  return EmployeeReceiptPageSchema.parse({ organizationId: scope.organizationId, teamId: scope.teamId,
+    more: rows.length > 25,
     rows: rows.slice(0, 25).map(({ returns, ...row }) => ({ ...row, submittedAt: row.submittedAt.toISOString(),
       ...(returns && { returns: returns.map(entry => ({ ...entry, submittedAt: entry.submittedAt.toISOString(),
         reviewedAt: entry.reviewedAt?.toISOString() ?? null })) }) })) })

@@ -64,7 +64,7 @@ test('visibility copy is presented through stable translated keys', () => {
   const sourceText = source('pages/project/settings/ProjectGeneralSection.tsx')
   assert.match(sourceText, /projectSettings\.visibility\.\$\{value\}Description/)
   assert.match(sourceText, /projectSettings\.visibility\.\$\{visibility\}Consequence/)
-  assert.match(i18n.t('projectSettings.visibility.publicDescription', { ns: 'projects' }), /organisation can find and view/)
+  assert.match(i18n.t('projectSettings.visibility.publicDescription', { ns: 'projects' }), /team can find and view/)
 })
 
 test('change refusals use localized copy and never expose raw server prose', async () => {

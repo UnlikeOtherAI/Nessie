@@ -77,7 +77,8 @@ export const financeReportTools = (): McpToolDefinition[] => [
       if (mode === 'download') {
         const format = z.enum(['csv', 'json']).parse(input.format)
         const snapshot = await guardFinance(session, view, async () => readFrozenCashReport(session.context.prisma,
-          await financeBookScope(session.context.prisma, session.scope), session.actor, z.string().uuid().parse(input.exportId), session.beforeRelease))
+          await financeBookScope(session.context.prisma, session.scope), session.actor,
+          z.string().uuid().parse(input.exportId), session.beforeRelease))
         if (snapshot.receivables) admitAtRelease(session, receivables)
         return {
           filename: `cash-report-${snapshot.period.since}--${snapshot.period.until}.${format}`,

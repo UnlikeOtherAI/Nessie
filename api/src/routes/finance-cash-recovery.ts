@@ -15,7 +15,8 @@ export function registerFinanceCashRecoveryRoutes(app: FastifyInstance, deps: Ro
   const run = createFinanceNativeRouteBoundary(deps)
   app.get(path + '/capability', (request, reply) => run(request, reply, false, async actor => {
     if (actor.actionContext.agentCredentialId) throw new FinanceCashError('not_found')
-    if (parse(empty, readFinanceEntityQuery(request).query, reply)) return readFinanceCashRecoveryCapability(deps.prisma, actor)
+    if (parse(empty, readFinanceEntityQuery(request).query, reply))
+      return readFinanceCashRecoveryCapability(deps.prisma, actor)
   }))
   app.get(path + '/:key', (request, reply) => run(request, reply, false, async actor => {
     if (actor.actionContext.agentCredentialId) throw new FinanceCashError('not_found')

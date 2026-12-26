@@ -29,7 +29,8 @@ test('every request for a business\'s books names the business, and nothing else
 test('the client for a business keeps the rest of each request as it was', async () => {
   const calls: unknown[][] = []
   const record = (...args: unknown[]) => { calls.push(args); return Promise.resolve(undefined) }
-  const api = { delete: record, get: record, getPage: record, postPage: record, patch: record, post: record, put: record,
+  const api = {
+    delete: record, get: record, getPage: record, postPage: record, patch: record, post: record, put: record,
   } as unknown as ApiClient
   assert.equal(financeBookClient(api, null, true), api)
   const client = financeBookClient(api, branch, false)

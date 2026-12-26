@@ -319,12 +319,13 @@ export const resolveMailboxSendSignature = async (
   const settings = await readMailboxSignatureSettings(db, input)
   if (input.author.kind === 'person') {
     if (!(input.author.include ?? settings.enabled)) return null
-    return resolveEmailSignature(db, { organizationId: input.organizationId, teamId: input.teamId, personName: input.personName,
-      sender: { kind: 'user', userId: input.author.userId, address: input.address } })
+    return resolveEmailSignature(db, { organizationId: input.organizationId, teamId: input.teamId,
+      personName: input.personName, sender: { kind: 'user', userId: input.author.userId, address: input.address } })
   }
   if (!settings.enabled) return null
   const author = input.author
-  return resolveEmailSignature(db, { organizationId: input.organizationId, personName: input.personName, sender: async () => {
+  const { organizationId, personName } = input
+  return resolveEmailSignature(db, { organizationId, personName, sender: async () => {
     const displayName = author.displayName ?? (await db.agent.findFirst({
       where: { id: author.agentId, organizationId: input.organizationId }, select: { name: true } }))?.name
     if (!displayName) return null

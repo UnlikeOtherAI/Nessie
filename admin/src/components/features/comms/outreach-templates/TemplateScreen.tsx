@@ -142,8 +142,8 @@ const TemplateBody = ({ canWrite, onBack, template }: {
             title={t(`channels.${channel}`)}
           >
             {cells.length > 0
-              ? <VariantTable canSubmitForApproval={submittable} canWrite={writable} cells={cells} channel={channel} onAction={setOpen}
-                sourceLanguage={template.defaultLanguage} />
+              ? <VariantTable canSubmitForApproval={submittable} canWrite={writable} cells={cells} channel={channel}
+                onAction={setOpen} sourceLanguage={template.defaultLanguage} />
               : <p className="text-sm text-[color:var(--tx3)]">{t('grid.none', { channel: t(`channels.${channel}`) })}</p>}
           </Section>
         ))}

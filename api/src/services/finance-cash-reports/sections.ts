@@ -58,8 +58,8 @@ export async function exportReceivables(tx: Prisma.TransactionClient, scope: Sco
   if (!ledger) return excluded('no_native_ledger')
   const knownThrough = savedAt.toISOString()
   const effectiveThrough = cashReportEffectiveThrough(until, reportingTimezone, savedAt)
-  const point = { organizationId: scope.organizationId, teamId: scope.teamId, ledgerId: ledger.id, throughSequence: ledger.lastSequence.toString(),
-    knownThrough, effectiveThrough }
+  const point = { organizationId: scope.organizationId, teamId: scope.teamId, ledgerId: ledger.id,
+    throughSequence: ledger.lastSequence.toString(), knownThrough, effectiveThrough }
   const invoices: NonNullable<FinanceCashExportSnapshot['receivables']>['invoices'] = []
   let after: string | undefined
   const limit = 100

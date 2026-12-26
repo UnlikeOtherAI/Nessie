@@ -35,7 +35,8 @@ export function registerFinanceBankConnections(app: FastifyInstance, deps: Route
     const { entityRef, query } = readFinanceEntityQuery(request)
     if (!parse(empty, query, reply)) return
     const view = await bankAccess(deps.prisma, actor, 'view')
-    try { return await readBankSettings(services, actor, view, { entityId: entityRef }) } finally { await view.recheckDelivery(deps.prisma) }
+    try { return await readBankSettings(services, actor, view, { entityId: entityRef }) }
+    finally { await view.recheckDelivery(deps.prisma) }
   }))
   app.get(path + '/directory', (request, reply) => run(request, reply, false, async actor => {
     const input = parse(FinanceBankDirectoryQuerySchema, readFinanceEntityQuery(request).query, reply)

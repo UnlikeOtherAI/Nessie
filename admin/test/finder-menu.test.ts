@@ -406,7 +406,7 @@ test('the folder background reads the same registry as the toolbar', () => {
     withRegistry.flatMap((item) => (item.kind === 'item' ? [item.label] : [])),
     [
       'New folder', 'New document', 'New spreadsheet', 'New table', 'New website', 'New wireframe',
-      'From an .xlsx, .csv or .tsv', 'Upload…', 'Get Info', 'Share',
+      'Import spreadsheet…', 'Upload files…', 'Get Info', 'Share',
     ],
   )
   const sheet = withRegistry.find((item) => item.kind === 'item' && item.id === 'new-spreadsheet')

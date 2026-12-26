@@ -38,7 +38,8 @@ export type NewSecurityProjectDialogProps = {
   initialStep?: NewProjectStep
   onClose: () => void
   /** `reviewStarted` is false when the project exists but its first review could not be started. */
-  onCreate: (project: NewSecurityProject) => Promise<{ ok: true; projectId: string; reviewStarted: boolean } | { ok: false }>
+  onCreate: (project: NewSecurityProject) =>
+    Promise<{ ok: true; projectId: string; reviewStarted: boolean } | { ok: false }>
   onOpenProject: (projectId: string) => void
   open: boolean
   organisation: string
