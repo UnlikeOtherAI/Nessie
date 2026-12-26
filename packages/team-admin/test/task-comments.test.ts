@@ -222,4 +222,17 @@ runDatabaseTest('comments page oldest first on a keyset cursor', async (t) => {
     await listTaskComments(prisma, s.member, { taskId: s.nativeTaskId, cursor: 'garbage' }),
     { error: 'CURSOR_INVALID' },
   )
+
+  // Newest-first reads return the latest comments first and page backward cleanly.
+  const newestFirst = await listTaskComments(prisma, s.member, { taskId: s.nativeTaskId, limit: 2, order: 'newest' })
+  assert.ok(!('error' in newestFirst))
+  assert.deepEqual(newestFirst.comments.map((comment) => comment.body), ['c', 'b'])
+  assert.equal(newestFirst.total, 3)
+  assert.ok(newestFirst.nextCursor)
+  const newestSecond = await listTaskComments(prisma, s.member, {
+    taskId: s.nativeTaskId, cursor: newestFirst.nextCursor, limit: 2, order: 'newest',
+  })
+  assert.ok(!('error' in newestSecond))
+  assert.deepEqual(newestSecond.comments.map((comment) => comment.body), ['a'])
+  assert.equal(newestSecond.nextCursor, null)
 })

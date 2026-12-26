@@ -122,7 +122,7 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
       }, undefined, working)
     }
     case 'dev_thread_read': {
-      const page = linkArgs.extend({ limit: z.number().int().min(1).max(100).default(50), before: z.string().optional(),
+      const page = linkArgs.extend({ limit: z.number().int().min(1).max(100).default(15), before: z.string().optional(),
         after: z.string().optional() }).parse(args)
       const stray: { notice?: string } = {}
       if (writer && !ended) await follow(await client.read(link.threadId, { limit: 1 }, 50))

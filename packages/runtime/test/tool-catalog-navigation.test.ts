@@ -174,6 +174,13 @@ test('long and escaped unknown IDs remain bounded without producing repaired IDs
   assert.deepEqual(error.recovery, [{ action: 'list' }])
 })
 
+test('an empty capabilityId is ignored on search while still refused on open', () => {
+  const catalog = new ToolCatalog([operation('email_read')])
+  const search = catalog.execute({ action: 'search', capabilityId: '', query: 'email' })
+  assert.equal(search.success, true)
+  assert.equal(refusal(catalog, { action: 'open', capabilityId: '' }).reason, 'unknown_id')
+})
+
 test('an oversized metadata ID cannot leave recovery pagination on a nonadvancing cursor', () => {
   const catalog = new ToolCatalog([operation('a'.repeat(9_000)), operation('email_read')])
   const error = refusal(catalog, { action: 'open', capabilityId: 'mail', groupId: 'missing' })

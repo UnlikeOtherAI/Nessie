@@ -16,16 +16,20 @@ type CompletionOutcome =
 
 /**
  * How many reviews in a row may send a run back when it answers again without
- * calling a tool. Some runs need several nudges before they act: on production
- * in the fortnight to 11 November 2026 the longest such streak that went on to
- * do work was four reviews. Four runs never did. Their streaks ran to 56, 324,
- * 363 and 371 reviews, each re-reading the whole run, and the 1,082 reviews
- * past this limit were 54% of all inference cost. No streak fell between five
- * and fifty-five. Past the limit the next answer is published as it stands.
- * Tool work between reviews starts the count again, so a run that is working
- * is never stopped by it.
+ * calling a tool. On production in the fortnight to 11 November 2026 the
+ * longest streak that went on to do work was four reviews; past this limit the
+ * next answer is published as it stands.
  */
-export const MAX_REVIEWS_WITHOUT_WORK = 8
+export const MAX_REVIEWS_WITHOUT_WORK = 4
+
+/**
+ * Total completion-review rejections allowed across one run, even when tool
+ * calls happen between rejections (and across crash checkpoints via
+ * `followUpAttempts`). Without a total cap, a reviewer bouncing a quiet
+ * check-back run into 1–2 tool calls per round reset `withoutWork` every turn
+ * and looped up to 17 times in one run.
+ */
+export const MAX_COMPLETION_REVIEWS_PER_RUN = 5
 
 /** The completion boundary: provider recovery first, then semantic completion review. */
 export const resolveLoopCompletion = async (input: {
@@ -77,7 +81,8 @@ export const resolveLoopCompletion = async (input: {
   outputFinalization.pending = false
   if (input.reviewCompletion && safeOutputText && !input.deliveredToConversation
     && !(outputFinalization.used && outputFinalization.noTools)
-    && input.followUp.withoutWork < MAX_REVIEWS_WITHOUT_WORK) {
+    && input.followUp.withoutWork < MAX_REVIEWS_WITHOUT_WORK
+    && input.followUp.attempts < MAX_COMPLETION_REVIEWS_PER_RUN) {
     let malformedOutput: string | undefined
     let malformedIssues: string[] | undefined
     // One protocol repair, with the same usage accounting and cancellation as the

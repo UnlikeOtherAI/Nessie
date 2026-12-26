@@ -248,22 +248,45 @@ const loadLedgerModelCatalog = async (
 
 type LedgerModelTokenLimitOptions = ListLedgerAgentModelsOptions & { model: string; provider: string }
 
+const parseLedgerModelServicePrice = (
+  entry: z.infer<typeof LedgerModelListSchema>['data'][number],
+): LedgerModelServicePrice | null => {
+  const provider = trimmed(entry.service?.id)
+  const model = trimmed(entry.id)
+  const pricing = LedgerModelPricingSchema.safeParse(entry.pricing)
+  if (entry.kind !== 'service' || !provider || !model || !pricing.success) return null
+  if (pricing.data.unit !== 'tokens' || pricing.data.currency.toUpperCase() !== 'USD') return null
+  const inputPerMillion = pricing.data.input_price ?? null
+  const outputPerMillion = pricing.data.output_price ?? null
+  if (inputPerMillion === null && outputPerMillion === null) return null
+  return {
+    cachedInputPerMillion: pricing.data.cached_input_price ?? null,
+    inputPerMillion,
+    model,
+    outputPerMillion,
+    provider,
+  }
+}
+
+const parseLedgerTokenLimit = (value: unknown): number | undefined =>
+  typeof value === 'number'
+  && Number.isInteger(value)
+  && value > 0
+  && value <= MAX_MODEL_TOKENS
+    ? value
+    : undefined
+
 const findLedgerModelTokenLimit = async (
   input: LedgerModelTokenLimitOptions,
   field: 'max_input_tokens' | 'max_output_tokens',
 ): Promise<number | undefined> => {
   const catalog = await loadLedgerModelCatalog(input)
-  const value = catalog.data.find((entry) => (
-    entry.kind === 'service'
-    && entry.id === input.model
-    && entry.service?.id === input.provider
-  ))?.[field]
-  return typeof value === 'number'
-    && Number.isInteger(value)
-    && value > 0
-    && value <= MAX_MODEL_TOKENS
-    ? value
-    : undefined
+  const entry = catalog.data.find((candidate) => (
+    candidate.kind === 'service'
+    && candidate.id === input.model
+    && candidate.service?.id === input.provider
+  ))
+  return parseLedgerTokenLimit(entry?.[field])
 }
 
 /**
@@ -283,6 +306,38 @@ export const findLedgerModelInputTokenLimit = (
 ): Promise<number | undefined> => findLedgerModelTokenLimit(input, 'max_input_tokens')
 
 /**
+ * One exact model's real completion capacity and published USD token price (when
+ * hosted on Ledger), read in one `/v1/models` fetch so worker runs can seed
+ * missing `provider_default` pricing profiles without an extra network round-trip.
+ */
+export const resolveModelOutputCapacityAndPrice = async (input: {
+  apiKey?: string
+  baseUrl?: string
+  capabilityMaxOutputTokens?: number
+  model: string
+  provider: string
+  requestHeaders?: Record<string, string>
+}): Promise<{ maxOutputTokens: number | undefined; price: LedgerModelServicePrice | null }> => {
+  if (!input.baseUrl || !isLedgerEndpoint(input.baseUrl)) {
+    return { maxOutputTokens: input.capabilityMaxOutputTokens, price: null }
+  }
+  const catalog = await loadLedgerModelCatalog({
+    config: { apiKey: input.apiKey, baseUrl: input.baseUrl },
+    ledgerPublicUrl: new URL(input.baseUrl).origin,
+    ...(input.requestHeaders ? { requestHeaders: input.requestHeaders } : {}),
+  })
+  const entry = catalog.data.find((candidate) => (
+    candidate.kind === 'service'
+    && candidate.id === input.model
+    && candidate.service?.id === input.provider
+  ))
+  return {
+    maxOutputTokens: parseLedgerTokenLimit(entry?.max_output_tokens),
+    price: entry ? parseLedgerModelServicePrice(entry) : null,
+  }
+}
+
+/**
  * One exact model's real completion capacity: Ledger's advertised ceiling for
  * a model it hosts, otherwise the provider connector's capability snapshot.
  * Never another model's limit, and never a context window. `undefined` means
@@ -295,13 +350,7 @@ export const resolveModelOutputTokenCap = async (input: {
   model: string
   provider: string
   requestHeaders?: Record<string, string>
-}): Promise<number | undefined> => input.baseUrl && isLedgerEndpoint(input.baseUrl)
-  ? findLedgerModelOutputTokenCap({
-    config: { apiKey: input.apiKey, baseUrl: input.baseUrl },
-    ledgerPublicUrl: new URL(input.baseUrl).origin, model: input.model, provider: input.provider,
-    ...(input.requestHeaders ? { requestHeaders: input.requestHeaders } : {}),
-  })
-  : input.capabilityMaxOutputTokens
+}): Promise<number | undefined> => (await resolveModelOutputCapacityAndPrice(input)).maxOutputTokens
 
 /**
  * The token prices Ledger publishes for the models this deployment's key may
@@ -318,21 +367,9 @@ export const listLedgerModelServicePrices = async (
   const catalog = await loadLedgerModelCatalog(input)
   const prices = new Map<string, LedgerModelServicePrice>()
   for (const entry of catalog.data) {
-    const provider = trimmed(entry.service?.id)
-    const model = trimmed(entry.id)
-    const pricing = LedgerModelPricingSchema.safeParse(entry.pricing)
-    if (entry.kind !== 'service' || !provider || !model || !pricing.success) continue
-    if (pricing.data.unit !== 'tokens' || pricing.data.currency.toUpperCase() !== 'USD') continue
-    const inputPerMillion = pricing.data.input_price ?? null
-    const outputPerMillion = pricing.data.output_price ?? null
-    if (inputPerMillion === null && outputPerMillion === null) continue
-    prices.set(optionKey({ model, provider }), {
-      cachedInputPerMillion: pricing.data.cached_input_price ?? null,
-      inputPerMillion,
-      model,
-      outputPerMillion,
-      provider,
-    })
+    const parsed = parseLedgerModelServicePrice(entry)
+    if (!parsed) continue
+    prices.set(optionKey(parsed), parsed)
   }
   return [...prices.values()]
 }

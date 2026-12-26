@@ -110,7 +110,7 @@ export const continuedWorkState = (parent: RunWorkState | undefined): RunWorkSta
 
 export const PlanEditSchema = z.object({
   items: z.array(z.object({
-    id: z.string().max(16).optional(),
+    id: z.string().max(64).optional(),
     text: z.string().optional(),
     status: z.enum(['open', 'done', 'dropped']).optional(),
     evidenceIds: z.array(z.string().uuid()).max(8).optional(),
