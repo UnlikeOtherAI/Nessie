@@ -2,6 +2,7 @@ use serde::Serialize;
 
 use super::integrity::RuntimeFailureKind;
 use super::ExecutorCompanionStatus;
+use crate::native_i18n::reader_text;
 
 /// What this computer can do as an executor. Every state carries a reason that
 /// names its remedy, so the Executors panel explains itself instead of
@@ -41,21 +42,14 @@ pub struct MenuBarCompanion {
     pub supervising: bool,
 }
 
-pub const AVAILABLE_REASON: &str =
-    "This computer can connect to Nessie and run agents’ work in a separate copy.";
-pub const WORKSPACE_ONLY_REASON: &str =
-    "This computer can connect to Nessie for file review and drafts. Commands in a separate \
-     copy, browsers and coding sessions need virtualization: add your user to the `kvm` group and sign \
-     in again.";
+/// What a person reads for each state, as keys of the native string table.
+pub const AVAILABLE_KEY: &str = "computerAvailable";
+pub const WORKSPACE_ONLY_KEY: &str = "computerNeedsKvm";
 /// Hyper-V is the Windows sandbox backend, and Windows Home does not have it —
 /// which is an edition, not a setting, so the remedy names the editions rather
 /// than a switch the person could go and flip.
-pub const WINDOWS_WORKSPACE_ONLY_REASON: &str =
-    "This computer can connect to Nessie for file review and drafts. Commands in a separate \
-     copy, browsers and coding sessions need Hyper-V, which Windows 11 and 10 provide on the Pro, \
-     Enterprise and Education editions.";
-pub const UNSUPPORTED_PLATFORM_REASON: &str =
-    "Nessie Computer is available on macOS, Windows and Linux.";
+pub const WINDOWS_WORKSPACE_ONLY_KEY: &str = "computerNeedsHyperV";
+pub const UNSUPPORTED_PLATFORM_KEY: &str = "computerUnsupportedPlatform";
 
 impl CompanionAvailability {
     /// Pairing, starting, stopping and reconfiguring all need a local runtime.
@@ -68,10 +62,10 @@ impl CompanionAvailability {
 /// What a host degrades to when its virtualization backend is absent, and the
 /// remedy that names it. macOS answers `None`: Virtualization.framework needs no
 /// device permission and no edition, so it never degrades.
-fn workspace_only_reason(platform: &str) -> Option<&'static str> {
+fn workspace_only_key(platform: &str) -> Option<&'static str> {
     match platform {
-        "linux" => Some(WORKSPACE_ONLY_REASON),
-        "windows" => Some(WINDOWS_WORKSPACE_ONLY_REASON),
+        "linux" => Some(WORKSPACE_ONLY_KEY),
+        "windows" => Some(WINDOWS_WORKSPACE_ONLY_KEY),
         _ => None,
     }
 }
@@ -83,7 +77,7 @@ pub(crate) fn classify_availability(
     virtualization_available: bool,
 ) -> (CompanionAvailability, String) {
     if !matches!(platform, "macos" | "linux" | "windows") {
-        return (CompanionAvailability::UnsupportedPlatform, UNSUPPORTED_PLATFORM_REASON.to_owned());
+        return (CompanionAvailability::UnsupportedPlatform, reader_text(UNSUPPORTED_PLATFORM_KEY));
     }
     match runtime {
         Some((RuntimeFailureKind::Missing, reason)) => {
@@ -92,11 +86,11 @@ pub(crate) fn classify_availability(
         Some((RuntimeFailureKind::Unsigned, reason)) => {
             (CompanionAvailability::UnsignedRelease, reason.to_owned())
         }
-        None => match workspace_only_reason(platform) {
-            Some(reason) if !virtualization_available => {
-                (CompanionAvailability::WorkspaceOnly, reason.to_owned())
+        None => match workspace_only_key(platform) {
+            Some(key) if !virtualization_available => {
+                (CompanionAvailability::WorkspaceOnly, reader_text(key))
             }
-            _ => (CompanionAvailability::Available, AVAILABLE_REASON.to_owned()),
+            _ => (CompanionAvailability::Available, reader_text(AVAILABLE_KEY)),
         },
     }
 }
@@ -129,9 +123,10 @@ pub(crate) fn virtualization_available() -> bool {
 #[cfg(test)]
 mod tests {
     use super::{
-        classify_availability, CompanionAvailability, RuntimeFailureKind, AVAILABLE_REASON,
-        UNSUPPORTED_PLATFORM_REASON, WINDOWS_WORKSPACE_ONLY_REASON, WORKSPACE_ONLY_REASON,
+        classify_availability, CompanionAvailability, RuntimeFailureKind, AVAILABLE_KEY,
+        UNSUPPORTED_PLATFORM_KEY, WINDOWS_WORKSPACE_ONLY_KEY, WORKSPACE_ONLY_KEY,
     };
+    use crate::native_i18n::text;
 
     #[test]
     fn windows_is_classified_like_every_other_supported_host() {
@@ -157,7 +152,7 @@ mod tests {
     fn windows_without_hyper_v_pairs_as_workspace_only_and_names_the_editions() {
         let (availability, reason) = classify_availability("windows", None, false);
         assert_eq!(availability, CompanionAvailability::WorkspaceOnly);
-        assert_eq!(reason, WINDOWS_WORKSPACE_ONLY_REASON);
+        assert_eq!(reason, text("en-GB", WINDOWS_WORKSPACE_ONLY_KEY));
         assert!(reason.contains("Hyper-V"));
         assert!(reason.contains("Pro, Enterprise and Education"));
         // Windows must never be told to join a Linux device group.
@@ -169,7 +164,7 @@ mod tests {
     fn windows_with_hyper_v_and_a_verified_runtime_is_available() {
         let (availability, reason) = classify_availability("windows", None, true);
         assert_eq!(availability, CompanionAvailability::Available);
-        assert_eq!(reason, AVAILABLE_REASON);
+        assert_eq!(reason, text("en-GB", AVAILABLE_KEY));
         assert!(availability.permits_local_control());
     }
 
@@ -177,7 +172,7 @@ mod tests {
     fn a_host_that_is_none_of_the_three_stays_unsupported() {
         let (availability, reason) = classify_availability("freebsd", None, true);
         assert_eq!(availability, CompanionAvailability::UnsupportedPlatform);
-        assert_eq!(reason, UNSUPPORTED_PLATFORM_REASON);
+        assert_eq!(reason, text("en-GB", UNSUPPORTED_PLATFORM_KEY));
         assert!(!availability.permits_local_control());
     }
 
@@ -203,7 +198,7 @@ mod tests {
     fn linux_without_kvm_pairs_as_workspace_only_and_names_the_remedy() {
         let (availability, reason) = classify_availability("linux", None, false);
         assert_eq!(availability, CompanionAvailability::WorkspaceOnly);
-        assert_eq!(reason, WORKSPACE_ONLY_REASON);
+        assert_eq!(reason, text("en-GB", WORKSPACE_ONLY_KEY));
         assert!(reason.contains("`kvm` group"));
         assert!(availability.permits_local_control());
     }
@@ -213,7 +208,7 @@ mod tests {
         for platform in ["macos", "linux"] {
             let (availability, reason) = classify_availability(platform, None, true);
             assert_eq!(availability, CompanionAvailability::Available);
-            assert_eq!(reason, AVAILABLE_REASON);
+            assert_eq!(reason, text("en-GB", AVAILABLE_KEY));
             assert!(availability.permits_local_control());
         }
     }
@@ -226,14 +221,16 @@ mod tests {
 
     #[test]
     fn no_reason_leaks_a_local_path_or_process_output() {
-        for reason in [
-            AVAILABLE_REASON,
-            WORKSPACE_ONLY_REASON,
-            WINDOWS_WORKSPACE_ONLY_REASON,
-            UNSUPPORTED_PLATFORM_REASON,
+        for key in [
+            AVAILABLE_KEY,
+            WORKSPACE_ONLY_KEY,
+            WINDOWS_WORKSPACE_ONLY_KEY,
+            UNSUPPORTED_PLATFORM_KEY,
         ] {
-            assert!(!reason.contains('/'));
-            assert!(!reason.contains('\\'));
+            let words = text("en-GB", key);
+            assert_ne!(words, key);
+            assert!(!words.contains('/'));
+            assert!(!words.contains('\\'));
         }
     }
 }

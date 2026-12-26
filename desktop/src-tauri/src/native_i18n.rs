@@ -185,7 +185,7 @@ mod tests {
         }
     }
 
-    const COMPUTER_REFUSALS: [&str; 42] = [
+    const COMPUTER_REFUSALS: [&str; 65] = [
         "computerIdMalformed",
         "enrollmentIdMalformed",
         "computerStateUnverified",
@@ -228,6 +228,29 @@ mod tests {
         "computerAppNotShipped",
         "computerAppUnverified",
         "computerAddAccountInMenuBar",
+        "computerStorageUnresolved",
+        "computerConnectFailed",
+        "computerNotPaired",
+        "computerStillStopping",
+        "computerStopPending",
+        "computerForgetWhileStopping",
+        "computerKeepStoppedFailed",
+        "computerMenuBarSupervising",
+        "computerDialogFailed",
+        "computerCallerUnverified",
+        "computerCallerRefused",
+        "computerGrantNotFile",
+        "computerGrantRevokeFailed",
+        "computerGrantUnverified",
+        "computerFolderRoot",
+        "computerAvailable",
+        "computerNeedsKvm",
+        "computerNeedsHyperV",
+        "computerUnsupportedPlatform",
+        "computerReleaseCheckFailed",
+        "computerBundleNotFound",
+        "computerNeedsPinnedPublisher",
+        "computerNeedsPublisherSignature",
     ];
 
     #[test]

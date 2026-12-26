@@ -27,6 +27,7 @@ pub(super) mod menu_bar;
 #[cfg(windows)]
 mod windows_process;
 mod resume;
+mod start;
 
 use availability::{classify_availability, virtualization_available};
 use integrity::{verified_runtime_directory, VerifiedRuntime};
@@ -37,6 +38,7 @@ pub(super) use local_pairing::{
 
 pub use resume::resume_daemons;
 pub(super) use resume::forget_running;
+pub(super) use start::{start_daemon, StartedBy};
 pub use availability::{CompanionAvailability, ExecutorCompanionAvailability, MenuBarCompanion};
 
 const EXECUTOR_DIRECTORY: &str = "executors";
@@ -132,7 +134,7 @@ pub(super) fn companion_root(app: &AppHandle) -> Result<PathBuf, String> {
     let root = app
         .path()
         .app_data_dir()
-        .map_err(|_| "Nessie Desktop could not resolve its private application-data directory.".to_owned())?
+        .map_err(|_| reader_text("computerStorageUnresolved"))?
         .join(EXECUTOR_DIRECTORY);
     fs::create_dir_all(&root)
         .map_err(|_| reader_text("computerStorageCreateFailed"))?;
@@ -263,31 +265,6 @@ pub(super) fn run_pair(
     Ok(())
 }
 
-
-pub(super) fn claim_connection(app: &AppHandle, state_dir: &Path) -> Result<(), String> {
-    let mut command = executor_command(app)?;
-    command.args(["connect", "--state-dir"]);
-    command.arg(state_dir);
-    if command.status()
-        .inspect_err(|_| capture_fault("executor_daemon", "connect", "launch", Level::Error))
-        .map_err(|_| reader_text("computerPairCheckFailed"))?
-        .success()
-    { Ok(()) } else { Err("Nessie did not accept this computer. Check the internet connection, and that the computer is still connected in Nessie.".to_owned()) }
-}
-
-fn start_child(app: &AppHandle, state_dir: &Path) -> Result<ManagedExecutorDaemon, String> {
-    let mut command = executor_command(app)?;
-    command.args(["serve", "--parent-liveness-stdin", "--state-dir"]);
-    command.arg(state_dir);
-    command.stdin(Stdio::piped());
-    let mut child = command.spawn()
-        .inspect_err(|_| capture_fault("executor_daemon", "start", "spawn", Level::Error))
-        .map_err(|_| reader_text("computerStartFailed"))?;
-    let parent_liveness = child.stdin.take()
-        .ok_or_else(|| reader_text("computerSuperviseFailed"))?;
-    Ok(ManagedExecutorDaemon { child, parent_liveness: Some(parent_liveness), stopping: false })
-}
-
 fn child_status(children: &mut BTreeMap<String, ManagedExecutorDaemon>, executor_id: &str) -> Result<&'static str, String> {
     let Some(daemon) = children.get_mut(executor_id) else { return Ok("stopped"); };
     match daemon.poll().map_err(|_| reader_text("computerInspectFailed"))? {
@@ -382,34 +359,6 @@ pub(super) fn menu_bar_supervises_this_mac(
     ))
 }
 
-pub(super) fn start_daemon(
-    app: &AppHandle, state: &ExecutorCompanionState, executor_id: &str,
-) -> Result<&'static str, String> {
-    let state_dir = executor_state_dir(app, executor_id)?;
-    if !has_executor_state(&state_dir) {
-        return Err("This computer has not been paired on this Nessie Desktop device.".to_owned());
-    }
-    let mut children = state.children.lock()
-        .map_err(|_| reader_text("computerStateUnavailable"))?;
-    let status = child_status(&mut children, executor_id)?;
-    if status == "running" { return Ok("running"); }
-    if status == "stopping" || unowned_daemon_is_stopping(&state_dir) {
-        return Err("Nessie Computer is still stopping. Wait for it to finish before starting it again.".to_owned());
-    }
-    drop(children);
-    claim_connection(app, &state_dir)?;
-    let mut children = state.children.lock()
-        .map_err(|_| reader_text("computerStateUnavailable"))?;
-    let status = child_status(&mut children, executor_id)?;
-    if status == "running" { return Ok("running"); }
-    if status == "stopping" || unowned_daemon_is_stopping(&state_dir) {
-        return Err("Nessie Computer is still stopping. Wait for it to finish before starting it again.".to_owned());
-    }
-    children.insert(executor_id.to_owned(), start_child(app, &state_dir)?);
-    resume::remember_running(&state_dir);
-    Ok("running")
-}
-
 /// Asks the daemon to stop, the way this host has of asking. Unix sends
 /// `SIGTERM`; Windows has no signals, so the stop is closing the parent-liveness
 /// pipe the daemon already watches (`waitForExecutorDaemonShutdown`). Neither
@@ -468,7 +417,7 @@ pub(super) fn stop_daemon(state: &ExecutorCompanionState, executor_id: &str) -> 
         sleep(Duration::from_millis(50));
     }
     capture_fault("executor_daemon", "stop", "timeout", Level::Warning);
-    Err("Nessie Computer is still stopping. Nessie Desktop lets it finish closing its sessions.".to_owned())
+    Err(reader_text("computerStopPending"))
 }
 
 pub fn shutdown(state: &ExecutorCompanionState) {

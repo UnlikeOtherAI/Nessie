@@ -6,7 +6,7 @@ use sentry::Level;
 
 use super::{approved_api_base_url, assert_approved_companion_caller, require_local_control};
 use super::dialogs::{choose_workspace, reader_language};
-use super::runtime::{executor_command, executor_state_dir, start_daemon, ExecutorCompanionState};
+use super::runtime::{executor_command, executor_state_dir, start_daemon, ExecutorCompanionState, StartedBy};
 
 fn run(app: &AppHandle, action: &str, arguments: &[String]) -> Result<serde_json::Value, String> {
     let directory = executor_state_dir(app, "pairing")?;
@@ -51,7 +51,7 @@ fn complete(app: &AppHandle, state: &ExecutorCompanionState, view: &serde_json::
     fs::rename(executor_state_dir(app, "pairing")?, destination)
         .inspect_err(|_| capture_fault("code_pairing", "complete", "storage", Level::Error))
         .map_err(|_| "Nessie could not save this connection.".to_owned())?;
-    start_daemon(app, state, id).map(|_| ())
+    start_daemon(app, state, id, StartedBy::Person).map(|_| ()).map_err(String::from)
 }
 
 #[tauri::command]

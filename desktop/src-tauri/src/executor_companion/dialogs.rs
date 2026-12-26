@@ -33,7 +33,7 @@ pub(super) async fn confirm(
             .blocking_show()
     })
     .await
-    .map_err(|_| "Nessie Desktop could not show its native confirmation dialog.".to_owned())?;
+    .map_err(|_| text(language, "computerDialogFailed"))?;
     if confirmed { Ok(()) } else { Err(words("Cancelled")) }
 }
 
