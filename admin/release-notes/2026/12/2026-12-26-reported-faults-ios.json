@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "audience": "ios",
+  "title": "Fixes on iPhone and iPad",
+  "changes": [
+    "Create offers New website, and says so when the designer could not be asked.",
+    "Finance shows the business you chose on the cash, bank, supplier and ledger screens.",
+    "A filing deadline can be set back with Mark not submitted.",
+    "Get Info offers Retry indexing when a document could not be indexed.",
+    "The organisation and profile screens show the real team and organisation names.",
+    "A DeepTest review that waits says why.",
+    "The new channel form says team, and that people outside a protected channel request access.",
+    "A dashboard conversation no longer offers Leave channel.",
+    "The batch action is named for the file type, as on the web.",
+    "Project screens no longer show Backlog and Insights doorways that the web does not have.",
+    "An agent’s cloud browser tab no longer points to the removed Chrome sign-in import.",
+    "An answered send says Approved to be sent or Not sent."
+  ]
+}

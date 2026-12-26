@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Fixes across channels, documents, Finance, settings and agents",
+  "changes": [
+    "Leave a channel on the web: open Details and choose Leave channel at the bottom of General.",
+    "A calendar change that emails guests already on the event asks you first. A standing permission counts only for the calendar the invitation goes out from.",
+    "A feedback report no longer names its sender in the public issue.",
+    "Finance shows the business you chose on every cash, bank, supplier and ledger page, and names it when the team has more than one.",
+    "When an invoice date falls outside the issuer’s rule set, Nessie says which dates the rules cover and where to choose a newer rule set.",
+    "A filing deadline marked as submitted by mistake can be set back with Mark not submitted.",
+    "Finance no longer offers Agent check or Adjusted by agent, which no agent could produce.",
+    "Batch jobs are called batch jobs everywhere, in alerts and messages too.",
+    "Protected channels are called protected, not private, and the screens say what people outside one can see.",
+    "Channels, projects, document spaces and announcements say team where they reach the team, not the organisation.",
+    "The channel star is called Starred in the header as well as in the menu.",
+    "Revoking a connected program’s access asks you to confirm.",
+    "The audit log’s Where filter offers only the selected team.",
+    "An answered email approval stays in the conversation and says whether the email was approved or rejected, by whom and when.",
+    "If you sign in without a password, you can apply a reviewed draft from a Nessie Computer by confirming with an emailed code.",
+    "In Documents, Get Info says why an item is not searchable, including when indexing failed. The import and upload menu rows have their own names.",
+    "A DeepTest review that waits says why. Its repository choices, fix-by dates and ticket wording are corrected.",
+    "The Chrome sign-in import is gone, because it could never finish.",
+    "Outreach batches offer SMS and email only. WhatsApp batches were never delivered.",
+    "The Message Send workflow step has a form for the channel and the message.",
+    "A trigger page shows the webhook address the server answers on.",
+    "On Windows and Linux, Nessie Desktop starts a computer’s connection again when it opens. Its error messages say Nessie Computer.",
+    "A company email signature shows the person’s current name.",
+    "The agent model setting is called Reasoning effort.",
+    "Removed controls that led nowhere: the organisation-wide team switch, the HubSpot import source and Replace photo when no photo was uploaded.",
+    "The guides at nessie.works/docs are corrected to match, in every language."
+  ]
+}

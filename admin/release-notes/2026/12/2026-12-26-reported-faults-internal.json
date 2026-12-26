@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Fault fixes behind the screens: Finance rules, consent, agent texts and dead code",
+  "changes": [
+    "Invoice rules: a second rule set covers 2027. The first still ends on 31 December 2026. Credit notes dated from 1 January 2027 against invoices issued under the first rule set are still refused and need a decision.",
+    "Every cash, bank, supplier and ledger route resolves the chosen business inside the organisation and team before it reads or writes.",
+    "A migration rewrites compliance person checks recorded as agent checks to manual ones and adds two constraints.",
+    "Standing calendar consent is looked up for the calendar account chosen in the run’s team, so a Google mailbox grant is not spent on a Microsoft calendar or in another team.",
+    "The CFO agent’s instructions and the Finance skills name only tools a run can hold. The platform skill seed is regenerated.",
+    "Agent tool descriptions say channels and projects belong to the team.",
+    "The server refuses a new WhatsApp outreach batch with OUTREACH_CHANNEL_UNSUPPORTED. Stored batches are untouched.",
+    "A DeepTest review reported as paused or blocked is shown as that, not as a repository access problem.",
+    "The Companies House key is read under the one name production sets.",
+    "Removed code nothing reached: billing panels no page mounts, dictation strings, the per-trigger machine access leftovers, the copy spreadsheets refusal and the workflow designer’s screen-size check.",
+    "The live site-agent check no longer waits for a retired billing route. The self-host check names the Node version it accepts."
+  ]
+}
