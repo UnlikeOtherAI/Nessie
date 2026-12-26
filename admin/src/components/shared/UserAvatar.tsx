@@ -1,3 +1,4 @@
+import { useContext } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { userKeys } from '../../facades/users/keys'
 import { userDisplayLabel } from '../../lib/user-display-label'
@@ -5,6 +6,7 @@ import { useAuthedObjectUrl, useAuthedObjectUrlFromPath } from '../../hooks/useA
 import { AvatarBadges } from './AvatarBadges'
 import { IdentityTile } from '../primitives/IdentityTile'
 import { userAvatarInitials } from '../../lib/avatar'
+import { PersonPictureContext } from './person-picture'
 
 // Everything that can identify a picture for a user. Precedence: the picture
 // UnlikeOtherAI holds for them, then a locally uploaded attachment, then the
@@ -103,8 +105,16 @@ type UserAvatarProps = AvatarSources & {
 // A person's picture. Resolution (UnlikeOtherAI > local upload > Google >
 // initials) lives here; the tile itself is the shared `IdentityTile`, so a
 // person, an agent and a team are the same shape at the same size.
-// Presence + active-status badges are opt-in.
-export const UserAvatar = ({
+// Presence + active-status badges are opt-in. An interface with its own way of
+// drawing a person (Nessie Family) gives it through `PersonPictureContext`.
+export const UserAvatar = (props: UserAvatarProps) => {
+  const draw = useContext(PersonPictureContext)
+  if (!draw) return <UserTile {...props} />
+  const { avatarAttachmentId, avatarUrl, displayName, revision, size = 32, uoaSub, userId } = props
+  return draw({ avatarAttachmentId, avatarUrl, displayName, revision, size, uoaSub, userId })
+}
+
+const UserTile = ({
   displayName,
   token,
   size = 32,

@@ -29,7 +29,7 @@ export const FamilyInvitationsSlot = () => {
       <ul className="fpar-rows" data-testid="family-setup-people">
         {family.members.map((member) => (
           <li className="fpar-row" data-testid="family-setup-person" key={member.key}>
-            <MemberPicture member={member} size={40} />
+            <MemberPicture member={member} />
             <div className="fpar-row-text">
               <b>{member.self ? parents('people.you', { name: member.name }) : member.name}</b>
               <small>{t(`people.roles.${member.role}`)}</small>

@@ -19,7 +19,8 @@
     "safe": "Cassaforte",
     "parents": "Genitori",
     "me": "Io",
-    "help": "Aiuto"
+    "help": "Aiuto",
+    "more": "Altro"
   },
   "clients": {
     "title": "Clienti",

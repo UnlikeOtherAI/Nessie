@@ -238,13 +238,14 @@ struct ChatConversation: View {
     let tag = who.webhook ? L("webhook") : (agent ? L("agent") : (who.guest ? L("guest") : nil))
     let readOnly = channel["viewerCanPost"] == .flag(false)
     let actions = readable ? messageActions(m, readOnly: readOnly) : []
+    let side = side(m)
     return NessieMessageRow(
       author: statuses[m["userId"].text].map { display + " " + $0 } ?? display,
       time: chatDate(m.transcriptTime).map { ChatTranscript.clock($0) } ?? "",
       avatar: portrait, tag: tag,
       note: readable ? m.watchNote ?? (m["editedAt"] != .null ? L("(edited)") : nil) : nil,
-      isHighlighted: highlight == m.id, onAuthor: open,
-      trailing: actions.isEmpty ? nil : AnyView(
+      isHighlighted: highlight == m.id, side: side, menu: side == .row || actions.isEmpty ? [] : [actions],
+      onAuthor: open, trailing: actions.isEmpty || side != .row ? nil : AnyView(
         NessieMoreButton(items: actions).accessibilityLabel(L("Message actions")))
     ) {
       if m["restricted"].yes {
@@ -259,9 +260,16 @@ struct ChatConversation: View {
           // The agent's own words for a credit refusal give way to the notice and what it offers.
           ChatCreditRecoveryNotice(api: api)
         } else if ChatCards.needsTextVersion(plan) || (!m["content"].text.isEmpty && !ChatCards.replacesText(plan)) {
-          ChatFoldingText(older: m.id != rows.last?.id) {
+          let prose = ChatFoldingText(older: m.id != rows.last?.id) {
             ChatMessageProse(message: m, plan: plan, api: api, store: store, recheck: store.cardTextRecheck,
               mentions: scopedMentions, openMention: openMention, openAgentMention: openAgentMention)
+          }
+          if side == .mine {
+            NessieBubble(isMine: true) { prose.environmentObject(palette.onBubble) }
+          } else if side == .row {
+            prose
+          } else {
+            NessieBubble(isMine: false) { prose }
           }
         }
         ChatCards(channel: channel, api: api, message: m, plan: plan, navigate: referenceNavigate(m),
@@ -284,6 +292,14 @@ struct ChatConversation: View {
         }
       }
     }
+  }
+
+  /// Where messages stand in bubbles: the reader's own on the right, and with one other in the chat
+  /// nobody's name, which the screen's title already says.
+  private func side(_ m: ChatValue) -> NessieMessageSide {
+    guard palette.bubbles else { return .row }
+    if m["role"].text == "user", m["userId"].text == api.userID || m["author"].id == api.userID { return .mine }
+    return .theirs(named: channel["type"].text != "dm" || channel["isGroupDm"].yes)
   }
 
   private func reactionChips(_ message: ChatValue) -> some View {

@@ -7,7 +7,7 @@ import { NessieEventWriteSchema, type NessieCalendar, type NessieCalendarEvent, 
 import { addDays, dayKey, personColours, startOfWeek, weekDays } from '../src/components/features/team-calendar/days'
 import {
   clashesOf, coverageOf, dayFor, dayPartOf, dayPeople, dueInstant, emptyEntryDraft, entryDraftOf, entryIsFor,
-  entryOpens, entryWriteOf, familyCalendarOf, familyPeopleOf, groupDays, hourAfter, layoutWeek, nextHour,
+  entryOpens, entryWriteOf, familyCalendarOf, familyPeopleOf, hourAfter, layoutWeek, minutesOf, nextHour,
   rangeStartFor, youngMoments,
 } from '../src/family/calendar/week'
 
@@ -55,6 +55,20 @@ test('three people: everything shows its title, busy shows a block, nothing show
   assert.equal(tuesday.entries[0]!.location, 'High St')
   assert.equal(tuesday.entries[1]!.title, undefined, 'a busy block carries no title')
   assert.ok(laid.every((day) => day.entries.every((entry) => entry.userId !== 'gran')))
+})
+
+test('an entry the server also puts on each named row is drawn once, and clashes with nothing', () => {
+  const ballet = kept('ballet', { everyone: false, attendees: ['tom'], start: at(1, 16), end: at(1, 17) })
+  const mine = kept('run', { calendarId: 'own', start: at(1, 8), end: at(1, 9), attendees: [] })
+  const laid = layoutWeek(week([
+    // The reader's own calendar answers with the entry's own id, a named person's row with `eventId`.
+    person('mum', { self: true, events: [{ id: 'run', start: at(1, 8), end: at(1, 9), allDay: false, title: 'run' }] }),
+    person('tom', { calendar: 'not_connected', events: [
+      { id: 'n0', eventId: 'ballet', kind: 'event', start: at(1, 16), end: at(1, 17), allDay: false, title: 'ballet', people: ['tom'] },
+    ] }),
+  ], [], [calendar({ events: [ballet] }), calendar({ id: 'own', kind: 'person', mine: true, events: [mine] })]), weekDays(MONDAY))
+  assert.deepEqual(laid[1]!.entries.map((entry) => [entry.key, entry.userId]), [['entry:run', 'mum'], ['entry:ballet', 'tom']])
+  assert.equal(laid[1]!.clashes, 0)
 })
 
 test('one person double-booked is a clash; two people at the same time are not', () => {
@@ -233,14 +247,13 @@ test('a clash names the person, the two entries and the time they share', () => 
   assert.deepEqual(dayPeople(laid[0]!), [])
 })
 
-test('today and tomorrow always stand; later days with nothing on fold into one line', () => {
-  const laid = layoutWeek(week([person('mum')], [], [calendar({ events: [
-    kept('swimming', { start: at(3, 16), end: at(3, 17) }),
-  ] })]), weekDays(MONDAY))
-  const groups = groupDays(laid, new Set(['2026-11-16', '2026-11-17']))
-  assert.deepEqual(groups.map((group) => (group.kind === 'day' ? group.day.key : group.days.map((day) => day.key))), [
-    '2026-11-16', '2026-11-17', ['2026-11-18'], '2026-11-19', ['2026-11-20', '2026-11-21', '2026-11-22'],
-  ])
+test('an entry stands on a day from its first minute there to its last', () => {
+  const when = (...args: Parameters<typeof at>) => new Date(at(...args))
+  assert.deepEqual(minutesOf({ end: when(1, 17, 30), start: when(1, 16) }, when(1, 0)), { end: 1050, start: 960 })
+  // One that runs over midnight fills each day only as far as that day goes.
+  const party = { end: when(2, 1), start: when(1, 22) }
+  assert.deepEqual(minutesOf(party, when(1, 0)), { end: 1440, start: 1320 })
+  assert.deepEqual(minutesOf(party, when(2, 0)), { end: 60, start: 0 })
 })
 
 test('the page says what it covers: connected calendars, and the ones that cannot be read', () => {

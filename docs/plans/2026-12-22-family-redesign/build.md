@@ -112,8 +112,8 @@ drawn by a native screen.
   `ios/Family/Family<Screen>.swift` and `android/.../family/Family<Screen>.kt`.
   Data comes through the existing `ChatAPI` and `PageSession`, from the same
   routes the web uses.
-- **Tablets.** iPad uses the app's existing two-column stack; Android uses a
-  navigation rail and a two-pane layout from 600 dp. Both orientations.
+- **Tablets.** From 700 points wide the sections stand in a column beside one
+  screen, with icons alone below 1,000. Both orientations.
 - **Words.** `Family.xcstrings` and `page-strings/family.json` in English
   (GB and US) and Czech. The two checks that demand seven languages for a
   native strings file learn that the family's are in the family's languages.

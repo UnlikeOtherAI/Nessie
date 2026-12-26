@@ -1,3 +1,4 @@
+import { FamButton, FamLink } from '@nessie/family-ui'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -9,7 +10,7 @@ import { useNessieRecruits } from '../../facades/recruits/hooks'
 import type { AgentRecord } from '../../lib/api-client'
 import { useAuthSession } from '../../providers/auth-session-context'
 import { useAssistantChat } from '../chat/useAssistantChat'
-import { FamilyButton, HelperPortrait } from '../shell'
+import { HelperPortrait } from '../shell'
 import { helperCopy, isFamilyRecruitKey, type FamilyRecruitKey } from './helper-copy'
 import { HelperAccess } from './HelperAccess'
 import { HelperCard } from './HelperCard'
@@ -42,10 +43,10 @@ export const YourHelpers = ({ helpers, parent }: { helpers: readonly FamilyHelpe
   }
 
   const chatButton = (name: string, onClick: () => void, testId: string, ready = true) => (
-    <FamilyButton aria-label={t('card.chatWith', { name })} data-testid={testId}
-      disabled={!ready || chat.isPending || assistant.pending} onClick={onClick}>
+    <FamButton aria-label={t('card.chatWith', { name })} data-testid={testId}
+      disabled={!ready || chat.isPending || assistant.pending} onClick={onClick} size="compact" tone="quiet">
       {t('card.chat')}
-    </FamilyButton>
+    </FamButton>
   )
 
   return (
@@ -53,35 +54,33 @@ export const YourHelpers = ({ helpers, parent }: { helpers: readonly FamilyHelpe
       {error ? <p className="family-helpers-error" role="alert">{error}</p> : null}
       <ul className="family-helper-grid" aria-label={t('tabs.mine')}>
         <HelperCard
-          actions={chatButton(nessieName, openNessie, 'family-helper-chat-nessie', assistant.ready)}
+          action={chatButton(nessieName, openNessie, 'family-helper-chat-nessie', assistant.ready)}
           job={t('nessie.job')}
           name={nessieName}
-          portrait={<HelperPortrait helper="nessie" label={nessieName} size={72} />}
+          portrait={<HelperPortrait helper="nessie" label={nessieName} size={52} />}
           testId="family-helper-nessie"
         />
         {helpers.map(({ agent, recruitKey }) => (
           <HelperCard
-            actions={<>
-              {chatButton(agent.name, () => openHelper(agent), `family-helper-chat-${agent.id}`)}
-              {parent ? <>
-                <FamilyButton aria-label={t('card.renameNamed', { name: agent.name })}
-                  data-testid={`family-helper-rename-${agent.id}`} onClick={() => setRenaming(agent)} tone="quiet">
-                  {t('card.rename')}
-                </FamilyButton>
-                <FamilyButton aria-label={t('card.removeNamed', { name: agent.name })}
-                  data-testid={`family-helper-remove-${agent.id}`} onClick={() => setRemoving(agent)} tone="quiet">
-                  {t('card.remove')}
-                </FamilyButton>
-              </> : null}
-            </>}
+            action={chatButton(agent.name, () => openHelper(agent), `family-helper-chat-${agent.id}`)}
             extra={<>
               {recruitKey ? <HelperAccess agentId={agent.id} name={agent.name} /> : null}
               <HelperEmails agentId={agent.id} name={agent.name} />
             </>}
+            foot={parent ? <>
+              <FamLink aria-label={t('card.renameNamed', { name: agent.name })}
+                data-testid={`family-helper-rename-${agent.id}`} onClick={() => setRenaming(agent)}>
+                {t('card.rename')}
+              </FamLink>
+              <FamLink aria-label={t('card.removeNamed', { name: agent.name })}
+                data-testid={`family-helper-remove-${agent.id}`} onClick={() => setRemoving(agent)}>
+                {t('card.remove')}
+              </FamLink>
+            </> : null}
             job={recruitKey ? helperCopy(recruitKey, t).job : agent.role}
             key={agent.id}
             name={agent.name}
-            portrait={<AgentAvatar agent={agent} size={72} token={token} />}
+            portrait={<AgentAvatar agent={agent} size={52} token={token} />}
             testId={`family-helper-${recruitKey ?? agent.id}`}
           />
         ))}

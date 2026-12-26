@@ -62,30 +62,9 @@ extension EnvironmentValues {
   }
 }
 
-/// The address open beside the list column, for a list that marks its row.
-final class CoreListSelection: ObservableObject {
-  @Published var current: String?
-}
-
-private struct FamilyChatColumn: View {
-  @ObservedObject var selection: CoreListSelection
-  let api: ChatAPI
-  let navigate: (String) -> Void
-
-  var body: some View { FamilyChatsPage(api: api, navigate: navigate, current: selection.current) }
-}
-
-private struct FamilyNotesColumn: View {
-  @ObservedObject var selection: CoreListSelection
-  let screen: FamilyScreen
-
-  var body: some View { FamilyNotesShelves(screen: screen, current: selection.current) }
-}
-
-/// The Projects or Finance menu, or Nessie Family's chats or notes, in the iPad's list column. Each reads its own rows.
+/// The Projects or Finance menu in the iPad's list column. Each reads its own rows.
 final class CoreListController: UIHostingController<AnyView> {
   let owner: String
-  let selection = CoreListSelection()
   private let palette: ChatPalette
   private let topBackdrop = StackTopBackdrop()
 
@@ -95,13 +74,8 @@ final class CoreListController: UIHostingController<AnyView> {
     super.init(rootView: AnyView(EmptyView()))
     navigationItem.backButtonDisplayMode = .minimal
     api.authorizationFailed = { action("renew", "") }
-    let selection = selection
     let list = Group {
-      if section == "family-chat" {
-        FamilyChatColumn(selection: selection, api: api) { action("navigate", $0) }
-      } else if section == "family-notes", let route = FamilyRoute(path: FamilyRoute.notes) {
-        FamilyNotesColumn(selection: selection, screen: FamilyScreen(api: api, route: route, action: action))
-      } else if section == "projects" {
+      if section == "projects" {
         ProjectsMenuPage(api: api) { action("navigate", $0) }
       } else if let route = FinanceRoute("/finance") {
         FinancePage(api: api, route: route, action: action)

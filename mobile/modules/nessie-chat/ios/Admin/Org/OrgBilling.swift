@@ -40,6 +40,16 @@ enum OrgBillings {
     default: return nil
     }
   }
+
+  /// What a billing history says about its mode. A family has one account, so only a trial is worth a line.
+  static func historyMode(_ session: AdminSession, _ mode: String) -> String? {
+    session.viewer.teamInterface == "family" && mode == "live" ? nil : self.mode(mode)
+  }
+
+  /// The sentence under a billing history, about an organisation's teams. A family has none.
+  static func historyIntro(_ session: AdminSession, _ words: String) -> String? {
+    session.viewer.teamInterface == "family" ? nil : words
+  }
 }
 
 /// Mounts `content` only for somebody UnlikeOtherAI says manages this organisation's billing.

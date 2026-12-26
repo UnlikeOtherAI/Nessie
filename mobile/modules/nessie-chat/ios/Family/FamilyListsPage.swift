@@ -1,3 +1,4 @@
+import NessieFamilyUI
 import NessieUI
 import SwiftUI
 
@@ -22,29 +23,29 @@ struct FamilyListsPage: View {
   @State private var createError: String?
 
   var body: some View {
-    NessieScreen(surface: .grouped, onRefresh: { await load() }, content: {
-      NessieLoadState(phase, skeleton: .list, retry: { revision += 1 }, content: { model in
-        if model.projectID == nil {
-          NessieEmptyState(familyText("lists.noFamilyProject"), icon: .checklist)
-        } else {
-          NessieSection(familyText("lists.allLists")) {
-            ForEach(model.lists) { list in
-              NessieListRow(
-                list.name, subtitle: leftLine(model.left[list.id]),
-                leading: .icon(list.kind == .toDo ? .checklist : .list, tone: .accent),
-                accessory: .chevron, isEmphasized: true
-              ) { navigate(FamilyRoute.list(list.id)) }
-            }
-            NessieListRow(familyText("lists.newList"), leading: .icon(.plus, tone: .accent)) {
-              createError = nil
-              newName = ""
-              showCreate = true
-            }
+    FamilyScreen(
+      familyText("lists.title"), onRefresh: { await load() },
+      actions: {
+        if case .loaded(let model) = phase, model.projectID != nil {
+          FamilyHeaderAction(familyText("lists.newList")) {
+            createError = nil
+            newName = ""
+            showCreate = true
           }
         }
+      },
+      content: {
+        FamilyLoad(phase: phase, rows: 4, retry: { revision += 1 }, content: { model in
+          if model.projectID == nil {
+            FamEmpty(familyText("lists.noFamilyProject"), icon: .checklist)
+          } else {
+            FamRows { ForEach(model.lists) { row($0, left: model.left[$0.id]) } }
+              .accessibilityElement(children: .contain)
+              .accessibilityLabel(familyText("lists.allLists"))
+          }
+        })
+        .nessiePageMargin()
       })
-    })
-    .navigationTitle(familyText("lists.title"))
     .nessieSheet(
       familyText("lists.name.newTitle"), isPresented: $showCreate, size: .medium,
       confirm: NessieSheetAction(
@@ -59,6 +60,13 @@ struct FamilyListsPage: View {
       .nessiePageMargin()
     }
     .task(id: revision) { await load() }
+  }
+
+  private func row(_ list: FamilyList, left: Int?) -> some View {
+    let icon: NessieIconName = list.kind == .shopping ? .shoppingBasket : list.kind == .toDo ? .check : .list
+    return FamRow(
+      list.name, line: leftLine(left), action: { navigate(FamilyRoute.list(list.id)) },
+      mark: { FamRowIcon(icon) }, trailing: { FamChevron() })
   }
 
   private func leftLine(_ left: Int?) -> String? {

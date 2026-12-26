@@ -18,7 +18,8 @@ const styles = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8
 const workspace = read('KnowledgeWorkspace.tsx')
 
 test('the page editor is a borderless writing canvas with descriptive placeholders', () => {
-  assert.match(form, /placeholder=\{t\('titlePlaceholder'\)\}/)
+  // A family's note says its own words there; every other page asks for a document's title.
+  assert.match(form, /placeholder=\{titlePlaceholder \?\? t\('titlePlaceholder'\)\}/)
   assert.equal(enGBKnowledgeContent.titlePlaceholder, 'Give this document a title…')
   assert.match(form, /aria-label=\{t\('documentTitle'\)\}/)
   assert.match(form, /kb-document-title/)

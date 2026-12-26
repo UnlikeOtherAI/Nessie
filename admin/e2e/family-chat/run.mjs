@@ -99,9 +99,9 @@ try {
     await page.waitForTimeout(400)
     await page.screenshot({ path: resolve(evidence, `${name}.png`) })
   }
-  const rows = (page) => page.locator('.family-chat-row')
+  const rows = (page) => page.locator('.family-chat-rows .fam-row')
   const rowNames = (page) => rows(page).evaluateAll((nodes) => nodes.map((node) =>
-    node.querySelector('.family-chat-row-text b')?.textContent?.trim() ?? ''))
+    node.querySelector('.fam-row-title')?.textContent?.trim() ?? ''))
   const composer = (page) => page.locator('.family-chat-conversation [contenteditable="true"], .family-chat-conversation textarea').first()
   const send = async (page, text) => {
     await composer(page).click()
@@ -173,7 +173,7 @@ try {
     await page.getByRole('menuitem', { name: 'Leave' }).click()
     await page.getByRole('button', { name: 'Leave chat' }).click()
     await page.waitForURL((url) => url.href !== groupUrl && !url.pathname.endsWith('/new'))
-    await page.waitForFunction(() => ![...document.querySelectorAll('.family-chat-row b')]
+    await page.waitForFunction(() => ![...document.querySelectorAll('.family-chat-rows .fam-row-title')]
       .some((node) => node.textContent?.trim() === 'Summer holiday'))
     check('1280 px: leaving a group chat takes it off the list')
 

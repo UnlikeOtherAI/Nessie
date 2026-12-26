@@ -1,6 +1,11 @@
 package works.nessie.chat
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
 import works.nessie.ui.*
 
 /** `/family/parents/plan` — plan and payment. */
@@ -12,33 +17,44 @@ internal fun FamilyPlanPage(session: PageSession) {
     // A payment is made in the browser; coming back reads the plan again.
     RefreshVisiblePage(session, actions.busy != null) { actions.refresh() }
 
-    NessieScreen(
-        surface = NessieScreenSurface.Grouped,
-        width = familyScreenWidth(),
+    FamilyScreen(
+        session, session.fam("parents.plan.title"), note = session.fam("parents.plan.subtitle"),
         onRefresh = { actions.refresh() },
-        topBar = {
-            val title = session.famHouse("parents.plan.title")
-            NessieTopBar(title, leading = NessieBarLeading.Back { session.emit("back") })
-        },
     ) {
-        FamilyPlanNote(session.famHouse("parents.plan.subtitle"))
         val plan = read.value
         when {
-            plan == null && read.failed ->
-                NessieErrorState(session.famHouse("parents.plan.unavailable"), onRetry = { actions.refresh() })
-            plan == null -> NessieSkeleton(variant = NessieSkeletonVariant.Detail)
+            plan == null -> FamilyStack {
+                FamilyLoad(session, read, session.fam("parents.plan.unavailable"), rows = 6, retry = actions::refresh) {}
+            }
             plan.overview == null -> FamilyPlanFundingRequest(session)
             else -> {
                 FamilyPlanOverview(session, plan.overview, plan.addons) { actions.refresh() }
-                FamilyPlanNote(session.famHouse("parents.plan.parentsOnly"))
+                FamilyPlanNote(session.fam("parents.plan.parentsOnly"))
             }
         }
     }
 }
 
+/** What belongs together under one heading, as one row of its section: a figure, its notes, its buttons. */
+@Composable
+internal fun FamilyPlanFacts(content: @Composable () -> Unit) {
+    NessiePageMargin {
+        Column(
+            Modifier.fillMaxWidth().padding(bottom = NessieSpace.s12),
+            verticalArrangement = Arrangement.spacedBy(NessieSpace.s8),
+        ) { content() }
+    }
+}
+
+/** One muted line. The billing service leaves out what it has nothing to say about. */
+@Composable
+internal fun FamilyPlanLine(text: String) {
+    if (text.isNotBlank()) NessieText(text, role = NessieTextRole.Footnote, color = NessieColorRole.InkMuted)
+}
+
 @Composable
 internal fun FamilyPlanNote(text: String) {
-    NessiePageMargin { NessieText(text, role = NessieTextRole.Footnote, color = NessieColorRole.InkMuted) }
+    if (text.isNotBlank()) NessiePageMargin { FamilyPlanLine(text) }
 }
 
 /** A parent who does not look after payments asks the one who does. The service picks who is told. */
@@ -46,7 +62,7 @@ internal fun FamilyPlanNote(text: String) {
 private fun FamilyPlanFundingRequest(session: PageSession) {
     val actions = rememberActions()
     var delivered by remember { mutableStateOf<Boolean?>(null) }
-    NessiePageMargin { NessieNotice(session.famHouse("parents.plan.managerOnly")) }
+    NessiePageMargin { NessieNotice(session.fam("parents.plan.managerOnly")) }
     if (delivered == true) {
         NessiePageMargin {
             NessieNotice(session.famBilling("credits.fundingRequestDelivered"), tone = NessieTone.Success)
@@ -60,7 +76,7 @@ private fun FamilyPlanFundingRequest(session: PageSession) {
                 delivered = session.post(session.familyBillingPath("/credits/funding-request"), org.json.JSONObject())
                     .optBoolean("delivered")
             }
-        }, enabled = actions.busy == null)
+        }, variant = NessieButtonVariant.Primary, enabled = actions.busy == null)
     }
     actions.error?.let { FamilyRefusalLine(it) }
     if (delivered == false) FamilyRefusalLine(session.famBilling("credits.fundingRequestNotDelivered"))

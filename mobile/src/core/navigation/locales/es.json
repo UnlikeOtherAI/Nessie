@@ -19,7 +19,8 @@
     "safe": "Caja fuerte",
     "parents": "Padres",
     "me": "Yo",
-    "help": "Ayuda"
+    "help": "Ayuda",
+    "more": "Más"
   },
   "clients": {
     "title": "Clientes",

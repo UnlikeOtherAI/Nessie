@@ -92,7 +92,7 @@ export const FamilyPeoplePage = () => {
                     <ul className="fpar-rows">
                       {members.map((member) => (
                         <li className="fpar-row" data-testid={`fpar-member-${group}`} key={member.key}>
-                          <MemberPicture member={member} size={44} />
+                          <MemberPicture member={member} />
                           <div className="fpar-row-text">
                             <b>{member.self ? t('people.you', { name: member.name }) : member.name}</b>
                             <small>{group === 'child'

@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Billing cycles stay on screen",
+  "changes": [
+    "The list of billing cycles was empty when you came back to it from the invoices. It now stays.",
+    "In Nessie Family, the two billing history screens no longer talk about the teams of an organization."
+  ]
+}

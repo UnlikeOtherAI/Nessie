@@ -1,271 +1,200 @@
 import NessieUI
 import SwiftUI
 
-private func familyRuleText(_ key: String, _ values: [String: String] = [:]) -> String {
-  familyHomeText("shell.memberRules." + key, values)
+/// Helper hours as the server keeps them: days `mon`…`sun`, and wall-clock times `HH:MM` in a
+/// named time zone (`packages/schemas/src/member-agent-rules.ts`).
+enum FamilyHours {
+  static let days = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
+
+  /// What the switch starts with: every day, seven in the morning until eight at night, here.
+  static func usual() -> [String: Any] {
+    ["days": days, "start": "07:00", "end": "20:00", "timeZone": TimeZone.current.identifier]
+  }
+
+  /// "07:00" as the reader's clock says it ("7:00 am").
+  static func said(_ clock: String) -> String {
+    date(clock).map { $0.formatted(Date.FormatStyle(locale: chatLocale()).hour().minute()) } ?? clock
+  }
+
+  /// Today at that wall-clock time, for a time picker; the day itself means nothing.
+  static func date(_ clock: String) -> Date? {
+    let parts = clock.split(separator: ":").compactMap { Int($0) }
+    guard parts.count == 2, (0..<24).contains(parts[0]), (0..<60).contains(parts[1]) else { return nil }
+    return Calendar.current.date(bySettingHour: parts[0], minute: parts[1], second: 0, of: Date())
+  }
+
+  static func clock(_ date: Date) -> String {
+    let parts = Calendar.current.dateComponents([.hour, .minute], from: date)
+    return String(format: "%02d:%02d", parts.hour ?? 0, parts.minute ?? 0)
+  }
+
+  /// "Mon", in the reader's language.
+  static func name(_ day: String) -> String {
+    guard let index = days.firstIndex(of: day) else { return day }
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.locale = chatLocale()
+    // `shortWeekdaySymbols` starts on Sunday.
+    return calendar.shortStandaloneWeekdaySymbols[(index + 1) % 7]
+  }
 }
 
-private let familyHourDays = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
-
-/// The helpers and hours tab: which helpers a child may use, and when they answer.
+/// The Helpers and hours tab: which helpers this child may chat with, and the days and times
+/// their helpers answer. Each tick and each change saves as it is made.
 struct FamilyChildHelpers: View {
   let api: ChatAPI
-  let child: FamilyMember
+  let child: FamilyChild
+
+  @State private var allowed: ChatValue?
+  @State private var hours: ChatValue?
+  @State private var helpers: [NessieOption<String>] = []
+  @State private var failed = false
+  @State private var save: NessieSaveState = .idle
+  /// Times typed that are not a window yet (start equal to end): shown, not saved.
+  @State private var pending: [String: String] = [:]
 
   var body: some View {
-    VStack(spacing: NessieSpace.s16) {
-      FamilyAllowedHelpers(api: api, child: child)
-      FamilyHelperHours(api: api, child: child)
-    }
-  }
-}
-
-private struct FamilyAllowedHelpers: View {
-  let api: ChatAPI
-  let child: FamilyMember
-
-  private struct Loaded {
-    var chosen: [String]
-    let shown: Bool
-    let choices: [ChatValue]
+    if failed { FamilyRefusalLine(text: familyText("shell.memberRules.hours.loadFailed")) }
+    if let allowed, allowed["supervised"].yes, allowed["refusal"].text.isEmpty { allowedSection(allowed) }
+    hoursSection
+    NessieSaveStatus(save).nessiePageMargin()
+      .task { await load() }
   }
 
-  @State private var phase: NessieLoadPhase<Loaded> = .loading
-  @State private var saving = false
-  @State private var problem: String?
-  @State private var revision = 0
-
-  private var path: String { FamilyParentsAPI.person(child.userID) + "/allowed-agents" }
-
-  var body: some View {
-    NessieLoadState(phase, retry: { revision += 1 }, content: { value in
-      if value.shown {
-        NessieNotice(
-          familyRuleText("allowed.description", ["name": child.name]), title: familyRuleText("allowed.title")
-        )
-        .nessiePageMargin()
-        if let problem { FamilyRefusalLine(text: problem) }
-        NessieSection(footer: summary(value.chosen)) {
-          if value.choices.isEmpty { NessieListRow(familyRuleText("allowed.empty")) }
-          ForEach(value.choices, id: \.id) { agent in
-            NessieChoiceRow(
-              agent["name"].text, kind: .multiple, isSelected: value.chosen.contains(agent.id)
-            ) { toggle(agent.id, value) }
+  private func allowedSection(_ answer: ChatValue) -> some View {
+    let ticked = Set(answer["agentIds"].items.map(\.text))
+    return NessieSection(
+      familyText("shell.memberRules.allowed.title"),
+      footer: ticked.isEmpty
+        ? familyText("shell.memberRules.allowed.all")
+        : familyCount("shell.memberRules.allowed.some", ticked.count)
+    ) {
+      VStack(alignment: .leading, spacing: NessieSpace.s12) {
+        Text(familyText("shell.memberRules.allowed.description", ["name": child.name]))
+          .nessieText(.footnote, .inkMuted)
+        if helpers.isEmpty { Text(familyText("shell.memberRules.allowed.empty")).nessieText(.body, .inkMuted) }
+      }
+      .familyCardBlock()
+      ForEach(helpers) { helper in
+        NessieChoiceRow(helper.title, kind: .multiple, isSelected: ticked.contains(helper.value)) {
+          var next = ticked
+          if next.contains(helper.value) { next.remove(helper.value) } else { next.insert(helper.value) }
+          write("allowed-agents", ["agentIds": helpers.map(\.value).filter(next.contains)]) {
+            allowed = (allowed ?? .null).merging($0)
           }
         }
       }
-    })
-    .task(id: revision) { await load() }
-  }
-
-  private func summary(_ chosen: [String]) -> String {
-    chosen.isEmpty
-      ? familyRuleText("allowed.all")
-      : familyHomeCount("shell.memberRules.allowed.some", chosen.count)
-  }
-
-  @MainActor private func load() async {
-    do {
-      let read = try await api.get(path, forceNetwork: true)
-      // The child's own assistant is always theirs, so it is never listed.
-      // The list stands on its own: a refused helper list leaves nothing to tick.
-      let choices = ((try? await familyRuleAgents(api)) ?? [])
-        .filter { $0["agentKind"].text != "personal_assistant" }
-      guard !Task.isCancelled, api.isActive else { return }
-      phase = .loaded(Loaded(
-        chosen: read["agentIds"].items.map(\.text),
-        shown: read["supervised"].yes && read["refusal"].text.isEmpty, choices: choices))
-    } catch {
-      guard !Task.isCancelled, api.isActive else { return }
-      if case .loaded = phase, !DocsAPI.withdrawn(error) { return }
-      phase = .failed(familyHouseText("parents.error"))
     }
+    .accessibilityElement(children: .contain)
+    .accessibilityIdentifier("family.child.allowed")
   }
 
-  /// Each tick saves as it is made; a refused one is put back.
-  private func toggle(_ agentID: String, _ value: Loaded) {
-    guard !saving else { return }
-    var next = value
-    if next.chosen.contains(agentID) {
-      next.chosen.removeAll { $0 == agentID }
+  private var refusal: String? {
+    let code = hours?["refusal"].text ?? ""
+    return code.isEmpty ? nil : familyText("shell.memberRules.refusal." + code, ["name": child.name])
+  }
+
+  @ViewBuilder private var hoursSection: some View {
+    let kept = hours?["hours"] ?? .null
+    NessieSection(familyText("shell.memberRules.hours.title")) {
+      NessieSwitchRow(
+        familyText("shell.memberRules.hours.switch"),
+        detail: familyText("shell.memberRules.hours.description", ["name": child.name]), icon: .clock,
+        isOn: Binding(get: { !kept.isNull }, set: { keep($0 ? FamilyHours.usual() : nil) }),
+        isBusy: hours == nil && !failed, lockedReason: refusal)
+      if !kept.isNull, refusal == nil { window(kept) }
+    }
+    .accessibilityElement(children: .contain)
+    .accessibilityIdentifier("family.child.hours")
+  }
+
+  @ViewBuilder private func window(_ kept: ChatValue) -> some View {
+    let days = kept["days"].items.map(\.text)
+    let start = pending["start"] ?? kept["start"].text
+    let end = pending["end"] ?? kept["end"].text
+    NessieFormField(familyText("shell.memberRules.hours.days")) {
+      NessieChipStrip {
+        ForEach(FamilyHours.days, id: \.self) { day in
+          NessieChip(FamilyHours.name(day), isSelected: days.contains(day)) {
+            let next = FamilyHours.days.filter { $0 == day ? !days.contains(day) : days.contains($0) }
+            // A window needs a day: the last one stays.
+            if !next.isEmpty { change(kept, ["days": next]) }
+          }
+        }
+      }
+    }
+    .familyCardBlock()
+    NessieDateField(
+      familyText("shell.memberRules.hours.from"),
+      selection: Binding(get: { FamilyHours.date(start) ?? Date() }, set: { setTime("start", $0, kept) }),
+      mode: .time)
+      .nessiePageMargin()
+    NessieDateField(
+      familyText("shell.memberRules.hours.to"),
+      selection: Binding(get: { FamilyHours.date(end) ?? Date() }, set: { setTime("end", $0, kept) }),
+      mode: .time)
+      .nessiePageMargin()
+    if end < start {
+      Text(familyText("shell.memberRules.hours.overnight")).nessieText(.footnote, .inkMuted).familyCardBlock()
+    }
+    NessieFormField(familyText("shell.memberRules.hours.timeZone")) {
+      NessieSelect(
+        kept["timeZone"].text,
+        selection: Binding(get: { kept["timeZone"].text }, set: { change(kept, ["timeZone": $0]) }),
+        options: zones(kept["timeZone"].text).map { NessieOption($0, $0.replacingOccurrences(of: "_", with: " ")) })
+    }
+    .familyCardBlock()
+  }
+
+  private func zones(_ current: String) -> [String] {
+    let all = TimeZone.knownTimeZoneIdentifiers
+    return all.contains(current) ? all : [current] + all
+  }
+
+  /// Equal times are no window at all: what was picked stays on screen, unsaved, until the other
+  /// time is changed too.
+  private func setTime(_ field: String, _ date: Date, _ kept: ChatValue) {
+    let clock = FamilyHours.clock(date)
+    var times = ["start": pending["start"] ?? kept["start"].text, "end": pending["end"] ?? kept["end"].text]
+    guard times[field] != clock else { return }
+    times[field] = clock
+    if times["start"] == times["end"] {
+      pending[field] = clock
     } else {
-      next.chosen.append(agentID)
+      pending = [:]
+      change(kept, times)
     }
-    phase = .loaded(next)
-    saving = true
-    problem = nil
+  }
+
+  private func change(_ kept: ChatValue, _ fields: [String: Any]) {
+    guard var next = kept.plain as? [String: Any] else { return }
+    for (name, value) in fields { next[name] = value }
+    keep(next)
+  }
+
+  private func keep(_ next: [String: Any]?) {
+    pending = [:]
+    write("agent-hours", ["hours": next.map { $0 as Any } ?? NSNull()]) { hours = (hours ?? .null).merging($0) }
+  }
+
+  private func write(_ rest: String, _ body: [String: Any], _ took: @escaping (ChatValue) -> Void) {
     Task { @MainActor in
-      defer { saving = false }
-      do {
-        try await api.get(path, "PUT", ["agentIds": next.chosen])
-      } catch {
-        guard api.isActive else { return }
-        phase = .loaded(value)
-        problem = familyRefusalText(error, familyRuleText("allowed.saveFailed"))
-      }
+      save = .saving
+      let saved = try? await api.get(child.path(rest), "PUT", body)
+      guard api.isActive else { return }
+      if let saved { took(saved) }
+      save = saved == nil ? .failed : .saved
     }
-  }
-}
-
-private struct FamilyHours: Equatable {
-  var days: [String]
-  var start: String
-  var end: String
-  var zone: String
-
-  init(_ value: ChatValue) {
-    days = value["days"].items.map(\.text)
-    start = value["start"].text
-    end = value["end"].text
-    zone = value["timeZone"].text
-  }
-
-  /// Every day 07:00 to 20:00 where the parent is, the web's starting set.
-  init() {
-    days = familyHourDays
-    start = "07:00"
-    end = "20:00"
-    zone = TimeZone.current.identifier
-  }
-
-  var body: [String: Any] { ["days": days, "start": start, "end": end, "timeZone": zone] }
-}
-
-private struct FamilyHelperHours: View {
-  let api: ChatAPI
-  let child: FamilyMember
-
-  private struct Loaded {
-    var hours: FamilyHours?
-    let refusal: String
-  }
-
-  @State private var phase: NessieLoadPhase<Loaded> = .loading
-  @State private var saving = false
-  @State private var problem: String?
-  @State private var picking = false
-  @State private var revision = 0
-
-  private var path: String { FamilyParentsAPI.person(child.userID) + "/agent-hours" }
-
-  var body: some View {
-    NessieLoadState(phase, retry: { revision += 1 }, content: { value in
-      if let problem { FamilyRefusalLine(text: problem) }
-      NessieSection(familyRuleText("hours.title")) {
-        NessieSwitchRow(
-          familyRuleText("hours.switch"), detail: familyRuleText("hours.description", ["name": child.name]),
-          isOn: Binding(
-            get: { value.hours != nil },
-            set: { isOn in save(isOn ? FamilyHours() : nil, from: value) }))
-        .disabled(saving || !value.refusal.isEmpty)
-      }
-      if !value.refusal.isEmpty {
-        NessieNotice(familyRuleText("refusal." + value.refusal, ["name": child.name])).nessiePageMargin()
-      } else if let hours = value.hours {
-        schedule(hours, value)
-      }
-    })
-    .task(id: revision) { await load() }
-  }
-
-  @ViewBuilder private func schedule(_ hours: FamilyHours, _ value: Loaded) -> some View {
-    NessieSection(familyRuleText("hours.days")) {
-      ForEach(Array(familyHourDays.enumerated()), id: \.element) { index, day in
-        NessieChoiceRow(dayName(index), kind: .multiple, isSelected: hours.days.contains(day)) {
-          var next = hours
-          next.days = familyHourDays.filter { ($0 == day) != hours.days.contains($0) }
-          // At least one day stays chosen.
-          if !next.days.isEmpty { save(next, from: value) }
-        }
-      }
-    }
-    VStack(alignment: .leading, spacing: NessieSpace.s16) {
-      NessieFormField(familyRuleText("hours.from")) {
-        NessieDateField(familyRuleText("hours.from"), selection: time(\.start, value), mode: .time)
-      }
-      NessieFormField(
-        familyRuleText("hours.to"), help: hours.end < hours.start ? familyRuleText("hours.overnight") : nil
-      ) {
-        NessieDateField(familyRuleText("hours.to"), selection: time(\.end, value), mode: .time)
-      }
-      NessieValueRow(familyRuleText("hours.timeZone"), value: zoneName(hours.zone))
-      NessieButton(familyRuleText("hours.timeZone"), variant: .secondary, size: .compact) { picking = true }
-    }
-    .nessiePageMargin()
-    .nessieSelectSheet(
-      familyRuleText("hours.timeZone"), isPresented: $picking,
-      options: TimeZone.knownTimeZoneIdentifiers.map { NessieOption($0, zoneName($0)) },
-      selection: Binding(
-        get: { Optional(hours.zone) },
-        set: { zone in
-          guard let zone, zone != hours.zone else { return }
-          var next = hours
-          next.zone = zone
-          save(next, from: value)
-        }),
-      emptyTitle: familyRuleText("hours.timeZone"))
-  }
-
-  private func zoneName(_ zone: String) -> String { zone.replacingOccurrences(of: "_", with: " ") }
-
-  private func dayName(_ index: Int) -> String {
-    let names = FamilyDay.calendar.standaloneWeekdaySymbols
-    // The symbols start on Sunday; the family's week starts on Monday.
-    return names.indices.contains((index + 1) % 7) ? names[(index + 1) % 7] : familyHourDays[index]
-  }
-
-  /// A wall-clock time as the picker holds it, and back. Equal times are no window, so they wait.
-  private func time(
-    _ field: WritableKeyPath<FamilyHours, String>, _ value: Loaded
-  ) -> Binding<Date> {
-    Binding(
-      get: {
-        let parts = (value.hours?[keyPath: field] ?? "").split(separator: ":").compactMap { Int($0) }
-        let day = FamilyDay.startOfDay(Date())
-        guard parts.count == 2 else { return day }
-        return FamilyDay.calendar.date(bySettingHour: parts[0], minute: parts[1], second: 0, of: day) ?? day
-      },
-      set: { date in
-        guard var next = value.hours else { return }
-        let parts = FamilyDay.calendar.dateComponents([.hour, .minute], from: date)
-        let text = String(format: "%02d:%02d", parts.hour ?? 0, parts.minute ?? 0)
-        guard next[keyPath: field] != text else { return }
-        next[keyPath: field] = text
-        if next.start == next.end {
-          phase = .loaded(Loaded(hours: next, refusal: value.refusal))
-        } else {
-          save(next, from: value)
-        }
-      })
   }
 
   @MainActor private func load() async {
-    do {
-      let read = try await api.get(path, forceNetwork: true)
-      guard !Task.isCancelled, api.isActive else { return }
-      let hours = read["hours"] == .null ? nil : FamilyHours(read["hours"])
-      phase = .loaded(Loaded(hours: hours, refusal: read["refusal"].text))
-    } catch {
-      guard !Task.isCancelled, api.isActive else { return }
-      if case .loaded = phase, !DocsAPI.withdrawn(error) { return }
-      phase = .failed(familyRuleText("hours.loadFailed"))
-    }
-  }
-
-  private func save(_ hours: FamilyHours?, from: Loaded) {
-    guard !saving else { return }
-    phase = .loaded(Loaded(hours: hours, refusal: from.refusal))
-    saving = true
-    problem = nil
-    Task { @MainActor in
-      defer { saving = false }
-      do {
-        try await api.get(path, "PUT", ["hours": hours.map { $0.body as Any } ?? NSNull()])
-      } catch {
-        guard api.isActive else { return }
-        phase = .loaded(from)
-        problem = familyRefusalText(error, familyRuleText("hours.saveFailed"))
-      }
-    }
+    async let ticks = try? api.get(child.path("allowed-agents"))
+    async let choices = FamilyRuleHelpers.load(api, withAssistant: false)
+    let kept = try? await api.get(child.path("agent-hours"))
+    let (may, offered) = await (ticks, choices)
+    guard !Task.isCancelled, api.isActive else { return }
+    hours = kept
+    allowed = may
+    helpers = offered
+    failed = kept == nil
   }
 }

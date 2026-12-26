@@ -1148,6 +1148,21 @@
       ],
       "outputs": []
     },
+    "//#lint:family-ui": {
+      "inputs": [
+        "packages/family-ui/scripts/*.mjs",
+        "packages/family-ui/tokens/*.json",
+        "packages/family-ui/catalogue/*.json",
+        "packages/family-ui/gallery/*.tsx",
+        "packages/family-ui/src/**",
+        "packages/family-ui/ios/Sources/**/*.swift",
+        "packages/family-ui/android/nessie-family-ui/src/main/**/*.kt",
+        "packages/family-ui/tsconfig.json",
+        "docs/design-system/family-ui/index.html",
+        "!**/node_modules/**", "!**/dist/**", "!**/.artifacts/**", "!**/.turbo/**"
+      ],
+      "outputs": []
+    },
     "//#lint:mobile-ui": {
       "inputs": [
         "packages/mobile-ui/scripts/*.mjs",

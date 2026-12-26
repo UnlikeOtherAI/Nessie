@@ -6,9 +6,9 @@ import {
 
 type Drawn = { palette: Record<string, string>; receive(event: NativeChatAction): void }
 
-/** The app's navigation stack (`PhoneStack.swift`), and on an iPad the two columns beside it. */
-export const StackView = ({ palette, receive }: Drawn) => Screen
-  ? <Screen owner="stack" palette={palette} style={StyleSheet.absoluteFill}
+/** The app's navigation stack (`PhoneStack.swift`), and on an iPad the work app's two columns beside it. */
+export const StackView = ({ family, palette, receive }: Drawn & { family: boolean }) => Screen
+  ? <Screen owner={family ? 'family-stack' : 'stack'} palette={palette} style={StyleSheet.absoluteFill}
     onAction={({ nativeEvent }) => receive(nativeEvent)} />
   : null
 

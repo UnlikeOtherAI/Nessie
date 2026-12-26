@@ -4,6 +4,10 @@ import SwiftUI
 /// A document being written: its title, one row per line, and the state of the save.
 struct DocsEditorView: View {
   @ObservedObject var session: DocsEditorSession
+  /// What else the host can do with the page, after the editor's own actions.
+  var more: [NessieMenuItem] = []
+  /// A host that draws its own title gets the quiet editor: a line shows its menu while it is the chosen one.
+  var title: AnyView?
   let done: () -> Void
 
   @Environment(\.scenePhase) private var scenePhase
@@ -20,12 +24,7 @@ struct DocsEditorView: View {
 
   var body: some View {
     NessieScreen {
-      NessieFormField(docsText("field.title"), isRequired: true) {
-        NessieTextField(
-          docsText("field.titlePlaceholder"),
-          text: Binding(get: { session.title }, set: { session.rename($0) }))
-      }
-      .nessiePageMargin()
+      heading.nessiePageMargin()
       if let message = session.message { NessieNotice(message, tone: .warning).nessiePageMargin() }
       if session.markdown != nil {
         source
@@ -39,7 +38,7 @@ struct DocsEditorView: View {
     }
     .nessieBottomBar { bar }
     .toolbar {
-      NessieBarItems { NessieMoreButton(items: actions) }
+      NessieBarItems { NessieMoreButton(items: actions + more) }
     }
     .modifier(DocsEditorSheets(
       session: session, selected: $selected, kinds: $kinds, selection: $selection, linking: $linking, details: $details,
@@ -51,6 +50,18 @@ struct DocsEditorView: View {
     }
     .onChange(of: session.beaten) { _, closed in if closed { done() } }
     .onDisappear { session.leave() }
+  }
+
+  @ViewBuilder private var heading: some View {
+    if let title {
+      title
+    } else {
+      NessieFormField(docsText("field.title"), isRequired: true) {
+        NessieTextField(
+          docsText("field.titlePlaceholder"),
+          text: Binding(get: { session.title }, set: { session.rename($0) }))
+      }
+    }
   }
 
   /// A Markdown body is edited as its own text, as on the web.
@@ -68,8 +79,8 @@ struct DocsEditorView: View {
     VStack(alignment: .leading, spacing: NessieSpace.s8) {
       ForEach(session.blocks.docsLines) { line in
         DocsEditorLineView(
-          session: session, line: line, selected: $selected, kinds: $kinds, selection: $selection,
-          linking: $linking, inserting: $inserting)
+          session: session, line: line, isQuiet: title != nil, selected: $selected, kinds: $kinds,
+          selection: $selection, linking: $linking, inserting: $inserting)
       }
     }
     .nessiePageMargin()

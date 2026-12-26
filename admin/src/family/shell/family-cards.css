@@ -2,7 +2,7 @@
 
 .family-form { display: grid; gap: 14px; }
 .family-dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; width: 100%; }
-.family-error { margin: 0; color: var(--danger-text); font-size: calc(14.5px * var(--family-scale)); font-weight: 700; line-height: 1.45; }
+.family-error { margin: 0; color: var(--danger-text); font-size: calc(14.5px * var(--family-scale)); font-weight: 500; line-height: 1.45; }
 .family-muted { margin: 0; color: var(--family-muted); font-size: calc(14.5px * var(--family-scale)); line-height: 1.45; }
 
 .family-link-button {
@@ -11,38 +11,15 @@
   background: none;
   color: var(--family-blue);
   font: inherit;
-  font-weight: 700;
+  font-weight: 500;
   cursor: pointer;
 }
 .family-link-button:disabled { cursor: default; opacity: 0.6; }
 
-.family-row-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
-.family-row-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--family-soft);
-}
-.family-row-item:last-child { border-bottom: 0; }
-
 .family-row-text { display: flex; min-width: 0; flex: 1 1 auto; flex-direction: column; gap: 2px; }
 .family-row-text b,
 .family-row-text small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.family-row-text b { font-size: calc(16px * var(--family-scale)); font-weight: 800; }
+.family-row-text b { font-size: calc(16px * var(--family-scale)); font-weight: 600; }
 .family-row-text small { color: var(--family-muted); font-size: calc(13.5px * var(--family-scale)); }
-
-.family-interactive-card {
-  border: 1px solid var(--family-line);
-  border-radius: var(--family-radius-card);
-  background: var(--family-card);
-  color: var(--family-ink);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.family-interactive-card:hover { border-color: var(--family-rule); box-shadow: var(--family-shadow); }
-.family-interactive-card:focus-visible { outline: 3px solid var(--family-blue); outline-offset: 2px; }
-.family-interactive-card[aria-current='page'] { border-color: var(--family-blue); background: var(--family-loch); }
 
 .family-frame[data-navigation='single'] .family-dialog-actions .family-button { flex: 1 1 auto; }

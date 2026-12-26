@@ -12,7 +12,6 @@
     "evening": "Dobrý večer",
     "child": "Ahoj"
   },
-  "subtitle": "{{date}} · {{family}}",
   "me": "Já",
   "card": {
     "loading": "Chystáme to…",
@@ -50,6 +49,10 @@
     "title": "Dnes",
     "week": "Celý týden",
     "day": "Můj den",
+    "soon_one": "za {{count}} min",
+    "soon_few": "za {{count}} min",
+    "soon_many": "za {{count}} min",
+    "soon_other": "za {{count}} min",
     "empty": "Dnes nic není.",
     "tomorrow": "Zítra",
     "add": "Přidat něco na dnešek",

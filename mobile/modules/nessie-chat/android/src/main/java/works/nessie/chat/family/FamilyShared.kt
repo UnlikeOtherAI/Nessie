@@ -2,7 +2,13 @@ package works.nessie.chat
 
 import android.icu.text.ListFormatter
 import android.os.Build
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import kotlinx.coroutines.CancellationException
 import org.json.JSONObject
 import java.text.DateFormat
@@ -10,9 +16,14 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
-import works.nessie.ui.NessieNotice
+import works.nessie.family.ui.FamNotice
+import works.nessie.family.ui.FamNoticeTone
+import works.nessie.family.ui.FamPerson
+import works.nessie.family.ui.FamPersonColour
+import works.nessie.family.ui.famHasLongTimes
+import works.nessie.ui.NessieIconName
 import works.nessie.ui.NessiePageMargin
-import works.nessie.ui.NessieTone
+import works.nessie.ui.NessieSpace
 
 /**
  * Text from `Family.xcstrings`, the catalogue built from the family web section's own wording
@@ -21,15 +32,18 @@ import works.nessie.ui.NessieTone
 internal fun PageSession.fam(key: String, vararg values: Pair<String, Any?>): String =
     copy.text("Family", key, *values)
 
+internal fun PageSession.famCount(key: String, count: Int, vararg values: Pair<String, Any?>): String =
+    copy.familyCount(key, count, *values)
+
 /** A counted line (`key_one`, `key_few`, `key_other`), in the reader's language. */
-internal fun PageSession.famCount(key: String, count: Int): String {
+internal fun PageCopy.familyCount(key: String, count: Int, vararg values: Pair<String, Any?>): String {
     val form = when {
         count == 1 -> "one"
-        copy.locale.language == "cs" && count in 2..4 -> "few"
+        locale.language == "cs" && count in 2..4 -> "few"
         else -> "other"
     }
-    val specific = fam("${key}_$form", "count" to count)
-    return if (specific != "${key}_$form") specific else fam("${key}_other", "count" to count)
+    val specific = text("Family", "${key}_$form", "count" to count, *values)
+    return if (specific != "${key}_$form") specific else text("Family", "${key}_other", "count" to count, *values)
 }
 
 /** Names as a sentence says them: "Sarah, Tom and Jo". */
@@ -52,10 +66,27 @@ internal suspend fun <T> familyOptional(read: suspend () -> T): T? =
 /** One write; false when the server refused it. */
 internal suspend fun familyTry(write: suspend () -> Unit): Boolean = familyOptional { write() } != null
 
-/** A plain line under a control: what was refused, in the family's words. */
+/**
+ * Words, a field or buttons standing in a section card where a row would: set in from the card's
+ * edges as a row is, a step apart. A section sets its children flush, as rows want.
+ */
 @Composable
-internal fun FamilyRefusalLine(text: String) {
-    NessiePageMargin { NessieNotice(text, tone = NessieTone.Danger) }
+internal fun FamilyCardBlock(content: @Composable ColumnScope.() -> Unit) = NessiePageMargin {
+    Column(
+        Modifier.fillMaxWidth().padding(vertical = NessieSpace.s12),
+        verticalArrangement = Arrangement.spacedBy(NessieSpace.s12), content = content,
+    )
+}
+
+/** What was refused, in the family's words. */
+@Composable
+internal fun FamilyRefusal(text: String, modifier: Modifier = Modifier) =
+    FamNotice(text, modifier, icon = NessieIconName.Warning, tone = FamNoticeTone.Danger)
+
+/** The same under a control of a shared form. `inCard` inside a section. */
+@Composable
+internal fun FamilyRefusalLine(text: String, inCard: Boolean = false) {
+    if (inCard) FamilyCardBlock { FamilyRefusal(text) } else NessiePageMargin { FamilyRefusal(text) }
 }
 
 /**
@@ -122,6 +153,10 @@ internal object FamilyDay {
 
     fun time(date: Date, locale: Locale): String = DateFormat.getTimeInstance(DateFormat.SHORT, locale).format(date)
 
+    /** A whole hour beside the day's grid: "17:00", or "5 PM" where a clock has twelve hours. */
+    fun hour(date: Date, locale: Locale): String =
+        if (famHasLongTimes(locale)) shaped("j", date, locale) else time(date, locale)
+
     private fun shaped(skeleton: String, date: Date, locale: Locale): String =
         SimpleDateFormat(android.text.format.DateFormat.getBestDateTimePattern(locale, skeleton), locale).format(date)
 
@@ -131,8 +166,11 @@ internal object FamilyDay {
     /** "Thursday 24 December". */
     fun longDay(date: Date, locale: Locale) = shaped("EEEEdMMMM", date, locale)
 
-    /** "Thu 24", a day of the week strip. */
-    fun weekdayAndDay(date: Date, locale: Locale) = shaped("EEEd", date, locale)
+    /** "Thu", a day of the week strip. */
+    fun weekday(date: Date, locale: Locale): String = SimpleDateFormat("EEE", locale).format(date)
+
+    /** "24", under it. */
+    fun dayNumber(date: Date, locale: Locale): String = SimpleDateFormat("d", locale).format(date)
 
     /** "24 Dec". */
     fun dayAndMonth(date: Date, locale: Locale) = shaped("dMMM", date, locale)
@@ -143,6 +181,8 @@ internal data class FamilyViewer(
     val userId: String,
     /** An owner or admin of the family: a parent. */
     val parent: Boolean,
+    /** The person who made the family: its owner. Everybody else joined by invitation. */
+    val madeTheFamily: Boolean,
     val supervised: Boolean,
     /** The age band a parent recorded for a child (`under-6` … `16-17`); empty when none. */
     val ageBand: String,
@@ -163,13 +203,18 @@ internal data class FamilyViewer(
 
 internal enum class FamilyPresentation { GrownUp, Child, Young }
 
-internal suspend fun PageSession.familyViewer(): FamilyViewer {
-    val me = projObj("/api/auth/me")
+internal suspend fun PageSession.familyViewer(): FamilyViewer = familyViewer(projObj("/api/auth/me"))
+
+/** The same, from an account already read. */
+internal fun PageSession.familyViewer(me: JSONObject): FamilyViewer {
     val team = route.teams.firstOrNull { it.id == route.team }?.directoryName.orEmpty()
+    val roles = me.obj("user").strings("roleIds")
+    val supervised = me.obj("context").optBoolean("supervised")
     return FamilyViewer(
         userId = me.obj("user").id,
-        parent = me.obj("user").strings("roleIds").any { it == "owner" || it == "admin" },
-        supervised = me.obj("context").optBoolean("supervised"),
+        parent = roles.any { it == "owner" || it == "admin" },
+        madeTheFamily = !supervised && "owner" in roles,
+        supervised = supervised,
         ageBand = me.obj("context").text("ageBand"),
         teamName = team,
     )
@@ -283,10 +328,14 @@ internal fun PageSession.familyDayLine(task: JSONObject, now: Date): Pair<String
 }
 
 /** Whom an item can be for (`GET /api/v1/tasks/assignees`), the reader first. */
-internal data class FamilyPerson(val id: String, val name: String, val isSelf: Boolean, val colour: String)
+internal data class FamilyPerson(val id: String, val name: String, val isSelf: Boolean, val colour: FamPersonColour) {
+    val disc: FamPerson get() = FamPerson(id, name, colour)
+}
 
 internal fun familyRoster(users: List<JSONObject>, me: String): List<FamilyPerson> {
-    val ordered = users.filter { it.id == me } + users.filter { it.id != me }
-    val colours = FamilyColour.inTurn(ordered.map { it.id to it.text("colour") })
-    return ordered.map { FamilyPerson(it.id, it.text("displayName"), it.id == me, colours[it.id].orEmpty()) }
+    val colours = FamilyColours.of(users)
+    val people = users.map {
+        FamilyPerson(it.id, it.text("displayName"), it.id == me, colours[it.id] ?: FamPersonColour.Family)
+    }
+    return people.filter { it.isSelf } + people.filter { !it.isSelf }
 }

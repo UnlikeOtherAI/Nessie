@@ -3,8 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Dialog } from '../../components/shared/Dialog'
 import { userDisplayLabel } from '../../lib/user-display-label'
 import { FamilyButton } from '../shell'
-import type { EntryPerson } from './CalendarEntry'
-import type { WeekEntry } from './week'
+import type { FamilyPerson, WeekEntry } from './week'
 
 /**
  * Something on a person's own connected calendar, opened: what, when, where
@@ -15,7 +14,7 @@ export const EventFactsDialog = ({ entry, formats, onClose, people }: {
   entry: WeekEntry
   formats: { day: Intl.DateTimeFormat; time: Intl.DateTimeFormat }
   onClose: () => void
-  people: ReadonlyMap<string, EntryPerson>
+  people: ReadonlyMap<string, FamilyPerson>
 }) => {
   const { t } = useTranslation('family-calendar')
   const owner = entry.userId ? people.get(entry.userId) : undefined

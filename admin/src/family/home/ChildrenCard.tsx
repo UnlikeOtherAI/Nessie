@@ -1,18 +1,18 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
+import { FamButton, FamDisc } from '@nessie/family-ui'
 
 import { useBoardTasks } from '../../facades/boards/hooks'
 import { shownAgentName, useFamilyAssistantName } from '../../components/shared/assistant-name'
 import { useSupervisedConversations } from '../../facades/supervision/hooks'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
-import { MemberPicture } from '../parents/MemberPicture'
 import { familyChildPath } from '../../navigation/family-paths'
 import { useFamilyMembers, type FamilyMember } from '../parents/useFamilyMembers'
 import { serverItems, splitItems } from '../lists/list-model'
 import { useFamilyLists } from '../lists/useFamilyLists'
+import { familyPerson } from '../shell'
 import { HomeCard } from './HomeCard'
 import { childChatLine, jobsOf, type Jobs } from './home-model'
-import { JobsRing } from './JobsCard'
 
 /**
  * Each person's jobs for today, from the family's To do list as the Lists
@@ -49,19 +49,22 @@ const ChildRow = ({ child, jobs, now }: {
           ? t('children.today', { count: line.today, helpers })
           : t('children.lastWith', { helpers })
   return (
-    <li className="fhome-child">
-      <MemberPicture member={child} size={40} />
-      <span className="fhome-row-text">
-        <b>{child.name}</b>
-        <small>{said}</small>
+    <li className="fam-row">
+      <FamDisc person={familyPerson({ avatarUrl: child.avatarUrl ?? undefined, colour: child.colour,
+        displayName: child.name, userId: child.userId })} size="large" />
+      <span className="fam-row-words">
+        <span className="fam-row-title">{child.name}</span>
+        <span className="fam-row-line fhome-two-lines">{said}</span>
       </span>
       {jobs && jobs.total > 0 ? (
-        <JobsRing jobs={jobs} label={t('children.jobs', { done: jobs.done, total: jobs.total })} />
+        <span className="fam-section-note" data-testid="fhome-jobs-progress">
+          {t('children.jobs', { done: jobs.done, total: jobs.total })}
+        </span>
       ) : null}
-      <button aria-label={t('children.readNamed', { name: child.name })} className="fhome-read" data-testid="fhome-child-read"
-        onClick={() => void openRoute(familyChildPath(child.userId))} type="button">
+      <FamButton aria-label={t('children.readNamed', { name: child.name })} data-testid="fhome-child-read"
+        onClick={() => void openRoute(familyChildPath(child.userId))} size="compact" tone="quiet">
         {t('children.read')}
-      </button>
+      </FamButton>
     </li>
   )
 }
@@ -82,13 +85,13 @@ export const ChildrenCard = ({ now }: { now: Date }) => {
   if (!members.query.isError && (pending || children.length === 0)) return null
   return (
     <HomeCard
-      action={<span className="fhome-card-note">{t('children.onlyParents')}</span>}
+      action={<span className="fam-section-note">{t('children.onlyParents')}</span>}
       failed={members.query.isError}
       onRetry={() => void members.query.refetch()}
       testId="fhome-children"
       title={t('children.title')}
     >
-      <ul className="fhome-rows">
+      <ul className="fam-list">
         {children.map((child) => <ChildRow child={child} jobs={jobsFor(child.userId)} key={child.key} now={now} />)}
       </ul>
     </HomeCard>

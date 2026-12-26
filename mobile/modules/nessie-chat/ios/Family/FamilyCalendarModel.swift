@@ -61,29 +61,6 @@ struct FamilyWeekDay: Identifiable, Equatable {
   }
 }
 
-/// The days as the list draws them: a day with something stands alone, and so does one that is
-/// always open (today and tomorrow, so an empty one still says so). A run of later days with
-/// nothing on is one quiet line.
-enum FamilyDayGroup: Identifiable {
-  case day(FamilyWeekDay)
-  case quiet([FamilyWeekDay])
-
-  var id: String {
-    switch self {
-    case .day(let day): return day.id
-    case .quiet(let days): return "quiet:" + (days.first?.id ?? "")
-    }
-  }
-
-  /// Whether a day (`YYYY-MM-DD`) is drawn in this group.
-  func holds(_ day: String) -> Bool {
-    switch self {
-    case .day(let own): return own.id == day
-    case .quiet(let days): return days.contains { $0.id == day }
-    }
-  }
-}
-
 /// The part of the day an instant falls in, as a young child is told it: a sun or a moon.
 enum FamilyDayPart {
   case morning, afternoon, evening, night
@@ -125,8 +102,11 @@ enum FamilyWeek {
   /// The local midnight of an all-day event's date (`YYYY-MM-DD…`).
   private static func localDate(_ value: String) -> Date? { FamilyDay.date(of: String(value.prefix(10))) }
 
-  private static func eventEntries(_ person: ChatValue) -> [FamilyWeekEntry] {
+  /// What a person shares of their own time. The server also puts each entry of a calendar kept in Nessie
+  /// on the row of everybody it names; one whose calendar is in the same answer (`kept`) is drawn from there, once.
+  private static func eventEntries(_ person: ChatValue, kept: Set<String>) -> [FamilyWeekEntry] {
     person["events"].items.compactMap { event in
+      guard !kept.contains(event["eventId"].text.isEmpty ? event.id : event["eventId"].text) else { return nil }
       let allDay = event["allDay"].yes
       guard let start = allDay ? localDate(event["start"].text) : FamilyDay.instant(event["start"].text),
         let rawEnd = allDay ? localDate(event["end"].text) : FamilyDay.instant(event["end"].text)
@@ -212,7 +192,8 @@ enum FamilyWeek {
     let members = week["roster"].items + week["people"].items
     let memberIDs = Set(members.map { $0["userId"].text })
     let viewer = members.first { $0["self"].yes }?["userId"].text
-    var entries = week["people"].items.flatMap(eventEntries)
+    let kept = Set(week["calendars"].items.flatMap { $0["events"].items.map(\.id) })
+    var entries = week["people"].items.flatMap { eventEntries($0, kept: kept) }
       + week["calendars"].items.flatMap { calendarEntries($0, viewer: viewer, members: memberIDs) }
       + week["items"].items.compactMap { itemEntry($0, members: memberIDs) }
     let clashing = Set(clashes(entries).flatMap { [$0.first.id, $0.second.id] })
@@ -224,20 +205,6 @@ enum FamilyWeek {
       }
       return FamilyWeekDay(date: date, entries: day)
     }
-  }
-
-  static func groups(_ days: [FamilyWeekDay], alwaysOpen: Set<String>) -> [FamilyDayGroup] {
-    var groups: [FamilyDayGroup] = []
-    for day in days {
-      if !day.entries.isEmpty || alwaysOpen.contains(day.id) {
-        groups.append(.day(day))
-      } else if case .quiet(let run) = groups.last {
-        groups[groups.count - 1] = .quiet(run + [day])
-      } else {
-        groups.append(.quiet([day]))
-      }
-    }
-    return groups
   }
 
   /// What the days on screen cover besides the family's own calendar: the people whose connected

@@ -1,162 +1,114 @@
+import NessieFamilyUI
 import NessieUI
 import SwiftUI
 
-/// The newest chat of one child, and whether a parent should look.
-private struct FamilyChildLine: Equatable {
-  let newest: String
-  let unchecked: Bool
-  let alerted: Bool
+/// What a parent may read of a child's chats with helpers (`…/supervision/conversations`).
+enum FamilySupervision {
+  static func conversations(_ api: ChatAPI, userID: String) async throws -> ChatValue {
+    try await api.get(
+      "/api/v1/identity/people/" + ClientsLink.segment(userID) + "/supervision/conversations")
+  }
+
+  static func newest(_ chats: [ChatValue]) -> ChatValue? {
+    chats.max { $0["lastMessageAt"].text < $1["lastMessageAt"].text }
+  }
+
+  /// Who a chat is with, as its row says it.
+  static func helpers(_ chat: ChatValue) -> String {
+    familyList(chat["agents"].items.map { $0["name"].text }.filter { !$0.isEmpty })
+  }
+
+  /// "Today, 16:20", "Yesterday", "3 Dec".
+  static func when(_ instant: String) -> String {
+    guard let moment = FamilyDay.instant(instant) else { return "" }
+    return moment.formatted(.relative(presentation: .named).locale(chatLocale()))
+  }
 }
 
-/// `/family/parents` — the children, and the ways to the family's people and plan.
+/// `/family/parents` — a parent's own corner: each child with how their chats with helpers
+/// stand, and the ways to the family's people and its plan.
 struct FamilyParentsPage: View {
-  let screen: FamilyScreen
-  @Environment(\.horizontalSizeClass) private var sizeClass
-  @StateObject private var store: FamilyParentsStore
-  @State private var lines: [String: FamilyChildLine] = [:]
-  @State private var invite: FamilyInviteKind?
+  let api: ChatAPI
+  let navigate: (String) -> Void
+
+  private struct Child: Identifiable {
+    let member: FamilyMember
+    let line: String
+    let unchecked: Bool
+    var id: String { member.id }
+  }
+
+  private struct Loaded {
+    let roster: FamilyRoster
+    let children: [Child]
+  }
+
+  @State private var phase: NessieLoadPhase<Loaded> = .loading
   @State private var revision = 0
 
-  init(screen: FamilyScreen) {
-    self.screen = screen
-    _store = StateObject(wrappedValue: FamilyParentsStore(api: screen.api))
-  }
-
-  private var api: ChatAPI { screen.api }
-
-  private func word(_ key: String, _ values: [String: String] = [:]) -> String {
-    familyHouseText("parents." + key, values)
-  }
-
   var body: some View {
-    NessieScreen(
-      surface: .grouped, width: sizeClass == .regular ? .full : .readable, onRefresh: { await load(force: true) },
+    FamilyScreen(
+      familyText("parents.title"), note: familyText("parents.subtitle"), onRefresh: { await load() },
       content: {
-      NessieNotice(word("subtitle")).nessiePageMargin()
-      NessieLoadState(store.roster, skeleton: .cards, retry: { revision += 1 }, content: { roster in
-        FamilyColumns {
-          children(roster)
-        } right: {
-          links(roster)
+      FamilyLoad(phase: phase, rows: 5, retry: { revision += 1 }, content: { loaded in
+        FamSection(familyText("parents.children.title")) {
+          if loaded.children.isEmpty { FamQuiet(familyText("parents.children.empty")) }
+          FamRows { ForEach(loaded.children) { row($0) } }
         }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("family.parents.children")
+        FamRows {
+          FamRow(
+            familyText("parents.links.people"),
+            line: familyText("parents.links.peopleHint", [
+              "adults": familyCount("parents.links.adults", loaded.roster.adults.count),
+              "children": familyCount("parents.links.children", loaded.roster.children.count)
+            ]),
+            action: { navigate(FamilyRoute.people) }, mark: { FamRowIcon(.users) }, trailing: { FamChevron() })
+          FamRow(
+            familyText("parents.links.plan"), line: familyText("parents.links.planHint"),
+            action: { navigate(FamilyRoute.plan) }, mark: { FamRowIcon(.credits) }, trailing: { FamChevron() })
+        }
+        Text(familyText("parents.children.told")).famText(.note, \.inkMuted)
+          .fixedSize(horizontal: false, vertical: true)
       })
+      .nessiePageMargin()
     })
-    .navigationTitle(word("title"))
-    .modifier(FamilyInviteSheet(api: api, kind: $invite, grownUps: 0) {
-      revision += 1
-    })
-    .task(id: revision) {
-      // The newest chats and their marks are read again while the screen is up, as the web does.
-      while !Task.isCancelled {
-        await load(force: revision > 0)
-        do { try await Task.sleep(for: .seconds(30)) } catch { return }
-      }
-    }
+    .task(id: revision) { await load() }
   }
 
-  @ViewBuilder private func children(_ roster: FamilyRoster) -> some View {
-    if roster.children.isEmpty {
-      NessieSection(word("children.title"), footer: word("children.told")) {
-        NessieEmptyState(word("children.empty"), icon: .users)
-      }
-      NessieButton(word("people.addChild"), icon: .plus, fullWidth: true) { invite = .child }
-        .nessiePageMargin()
-    } else {
-      NessieSection(word("children.title"), footer: word("children.told")) {
-        ForEach(roster.children) { child in row(child) }
-      }
-    }
+  private func row(_ child: Child) -> some View {
+    let member = child.member
+    return FamRow(
+      member.name, line: familyDetails(member.age, child.line), lines: 2,
+      action: { navigate(FamilyRoute.child(member.userID)) }, mark: { member.avatar.accessibilityHidden(true) },
+      trailing: {
+        if child.unchecked { NessiePill(familyText("parents.children.unchecked"), tone: .warning) }
+        FamChevron()
+      })
   }
 
-  private func row(_ child: FamilyMember) -> some View {
-    let line = lines[child.userID]
-    // Both marks show, as on the web: the pill holds the alert, so "Not checked" then joins the lines.
-    let both = line?.alerted == true && line?.unchecked == true
-    let detail = [child.ageLine, line?.newest, both ? word("children.unchecked") : nil]
-      .compactMap { $0 }.joined(separator: "\n")
-    let accessory: NessieRowAccessory =
-      line?.alerted == true
-      ? .pill(word("children.alert"), tone: .danger)
-      : line?.unchecked == true ? .pill(word("children.unchecked"), tone: .warning) : .chevron
-    return FamilyColourMarked([child.colour]) {
-      NessieListRow(
-        child.name, subtitle: detail, leading: .avatar(store.avatar(child)), accessory: accessory,
-        subtitleLines: 4
-      ) { if !child.userID.isEmpty { screen.navigate(FamilyRoute.child(child.userID)) } }
-    }
-  }
-
-  @ViewBuilder private func links(_ roster: FamilyRoster) -> some View {
-    NessieSection {
-      NessieListRow(
-        word("links.people"), subtitle: peopleHint(roster), leading: .icon(.users), accessory: .chevron
-      ) { screen.navigate(FamilyRoute.people) }
-      NessieListRow(
-        word("links.plan"), subtitle: word("links.planHint"), leading: .icon(.document),
-        accessory: .chevron, subtitleLines: 3
-      ) { screen.navigate(FamilyRoute.plan) }
-    }
-  }
-
-  private func peopleHint(_ roster: FamilyRoster) -> String {
-    word("links.peopleHint", [
-      "adults": familyHouseCount("parents.links.adults", roster.grownUps),
-      "children": familyHouseCount("parents.links.children", roster.children.count)
-    ])
-  }
-
-  @MainActor private func load(force: Bool) async {
-    await store.load(force: force)
-    guard let roster = store.loaded else {
-      lines = [:]
-      return
-    }
-    let alerted = await alertedChildren()
-    var found: [String: FamilyChildLine] = [:]
-    for child in roster.children where !child.userID.isEmpty {
-      do {
-        let items = try await api.get(
-          FamilyParentsAPI.person(child.userID) + "/supervision/conversations", forceNetwork: true
-        )["items"].items
-        found[child.userID] = FamilyChildLine(
-          newest: newest(items.first), unchecked: items.contains { $0["unchecked"].yes },
-          alerted: alerted.contains(child.userID))
-      } catch {
-        found[child.userID] = FamilyChildLine(
-          newest: word("error"), unchecked: false, alerted: alerted.contains(child.userID))
-      }
-    }
-    guard !Task.isCancelled, api.isActive else { return }
-    lines = found
-  }
-
-  /// The children an unread alert is about.
-  @MainActor private func alertedChildren() async -> Set<String> {
+  @MainActor private func load() async {
     do {
-      let alerts = try await api.get(
-        "/api/v1/messaging/alerts?limit=50&unread=true", forceNetwork: true
-      ).items
-      return Set(alerts.filter { $0["readAt"].text.isEmpty && $0["kind"].text == "supervisor_concern" }
-        .map { $0["supervisorConcern"]["memberUserId"].text })
+      let roster = try await FamilyRoster.load(api)
+      var children: [Child] = []
+      for member in roster.children {
+        let chats = member.userID.isEmpty
+          ? [] : (try? await FamilySupervision.conversations(api, userID: member.userID))?["items"].items ?? []
+        let newest = FamilySupervision.newest(chats)
+        let line = newest.map {
+          familyText("parents.children.newest", [
+            "helpers": FamilySupervision.helpers($0), "when": FamilySupervision.when($0["lastMessageAt"].text)
+          ])
+        } ?? familyText("parents.children.noChats")
+        children.append(Child(member: member, line: line, unchecked: chats.contains { $0["unchecked"].yes }))
+      }
+      guard !Task.isCancelled, api.isActive else { return }
+      phase = .loaded(Loaded(roster: roster, children: children))
     } catch {
-      // The alerts themselves stay on Home and in the bell; only this mark is missing.
-      return []
+      guard !Task.isCancelled, api.isActive else { return }
+      if case .loaded = phase { return }
+      phase = .failed(familyText("parents.error"))
     }
   }
-
-  private func newest(_ chat: ChatValue?) -> String {
-    guard let chat, let sent = FamilyDay.instant(chat["lastMessageAt"].text) else {
-      return word("children.noChats")
-    }
-    let today = FamilyDay.startOfDay(sent) == FamilyDay.startOfDay(Date())
-    let when = today ? FamilyDay.time(sent) : FamilyDay.dayAndMonth(sent)
-    return word("children.newest", [
-      "helpers": familyList(chat["agents"].items.map(familyChildAgentName)), "when": when
-    ])
-  }
-}
-
-/// A helper as a child's parent reads it: the child's own assistant is the family's Nessie.
-func familyChildAgentName(_ agent: ChatValue) -> String {
-  agent["personalAssistant"].yes ? familyText("chat.nessie") : agent["name"].text
 }

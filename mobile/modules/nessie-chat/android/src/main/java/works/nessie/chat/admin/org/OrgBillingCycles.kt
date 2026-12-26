@@ -17,7 +17,7 @@ internal fun OrgBillingCycles(session: AdminSession) {
     var selected by remember { mutableStateOf<JSONObject?>(null) }
     val failure = session.adminText("billing.cycles.unavailable")
     OrgScreen(session, session.adminText("billing.cycles.title")) {
-        OrgBillings.mode(session, mode)?.let { OrgNote(it) }
+        OrgBillings.historyMode(session, mode)?.let { OrgNote(it) }
         OrgBillingGate(session, failure, session.adminText("billing.cycles.managerOnly")) {
             NessieSection {
                 NessieListRow(session.adminText("billing.invoices.view"),
@@ -41,7 +41,7 @@ internal fun OrgBillingCycles(session: AdminSession) {
 @Composable
 private fun CycleList(session: AdminSession, cycles: List<JSONObject>, open: (JSONObject) -> Unit) {
     if (cycles.isEmpty()) NessieEmptyState(session.adminText("billing.cycles.empty"), icon = NessieIconName.Calendar)
-    else NessieSection(footer = session.adminText("billing.cycles.intro")) {
+    else NessieSection(footer = OrgBillings.historyIntro(session, session.adminText("billing.cycles.intro"))) {
         for (cycle in cycles) key(cycle.text("cycle_id")) {
             val due = if (cycle.text("state") == "voided") emptyList()
                 else cycle.rows("totals").map { it.obj("total_due").text("display") }

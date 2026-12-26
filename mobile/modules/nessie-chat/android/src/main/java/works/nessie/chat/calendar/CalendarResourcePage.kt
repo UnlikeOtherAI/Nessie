@@ -1,6 +1,11 @@
 package works.nessie.chat
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -198,13 +203,23 @@ private fun CrewFields(session: PageSession, plan: PlanAround, row: JSONObject, 
             plan.bookables.planOptions("detail", NessieIconName.Tools), session.plan("bookable.add"), NessieIconName.Tools) {
             draft.set("bookableIds" to JSONArray(it))
         }
-        FamilyColourMarked(listOf(row.text("colour").ifEmpty { null })) {
+        CrewColourMarked(row.text("colour")) {
             PlanChoice(session.plan("crew.colour"), row.text("colour"), planColours.map { NessieOption(it, session.plan("colour.$it")) },
                 session.plan("none")) { draft.set("colour" to chosenOrNone(it)) }
         }
     }
     TypedField(session.plan("field.notes"), row.text("notes"), 5000, session.plan("crew.notesHelp"), true) {
         draft.set("notes" to it, typed = true)
+    }
+}
+
+/** The row that names a crew's colour, with the colour beside it. The row says it in words, so the dot stays silent. */
+@Composable
+private fun CrewColourMarked(colour: String, row: @Composable () -> Unit) {
+    val tone = NessiePersonTone.entries.firstOrNull { it.name.equals(colour, ignoreCase = true) }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.padding(start = NessieSpace.s8)) { NessieDot(tone = NessieTone.Neutral, person = tone) }
+        Box(Modifier.weight(1f)) { row() }
     }
 }
 

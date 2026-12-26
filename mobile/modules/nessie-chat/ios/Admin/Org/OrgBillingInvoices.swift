@@ -14,7 +14,7 @@ struct OrgBillingInvoices: View {
   var body: some View {
     let mode = OrgBillingHistoryMode(session)
     OrgScreen(session: session, title: adminText("billing.invoices.title")) {
-      if let name = OrgBillings.mode(mode.name) { OrgNote(name) }
+      if let name = OrgBillings.historyMode(session, mode.name) { OrgNote(name) }
       OrgBillingGate(
         session: session, failure: adminText("billing.invoices.unavailable"),
         denied: adminText("billing.invoices.managerOnly")
@@ -68,7 +68,7 @@ struct OrgBillingInvoices: View {
     if invoices.isEmpty {
       NessieEmptyState(adminText("billing.invoices.empty"), icon: .file)
     } else {
-      NessieSection(footer: adminText("billing.invoices.intro")) {
+      NessieSection(footer: OrgBillings.historyIntro(session, adminText("billing.invoices.intro"))) {
         ForEach(invoices, id: \.self) { invoice in
           NessieListRow(
             OrgInvoice.title(invoice),

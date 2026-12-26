@@ -185,6 +185,7 @@ enum class NessieIconName(internal val glyph: Int) {
     Share(0xe80d),
     ShieldAlert(0xf014),
     ShieldCheck(0xe8e8),
+    ShoppingBasket(0xe8cb),
     SignOut(0xe9ba),
     Sliders(0xe429),
     Smile(0xe7f2),

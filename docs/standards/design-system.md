@@ -3,7 +3,7 @@
 **Scope:** Color tokens, theming, primitives, layout/chrome, composers, pagination, help rail (`admin/src/styles.css`, `admin/src/components/`, `packages/sign-in-surface`).
 **Gate:** `admin/test/organization-theme-tokens.test.ts` · `admin/test/icon-library.test.ts` · `admin/test/page-header-actions.test.ts` · `pnpm --filter @nessie/admin test:e2e:sidebar-menu-component` · `test:e2e:sidebar-menus` · `pnpm --filter @nessie/admin test:e2e:icon-library` · `pnpm --filter @nessie/admin test:e2e:page-header` · `pnpm --filter @nessie/admin test:e2e:tabbar-full` · `pnpm --filter @nessie/admin test:e2e:collapsible-messages`
 
-See: [UI catalog](../design-system/catalog.md) · [app map](../design-system/app-map.md) · [localization](localization.md) · [custom themes](../custom-themes.md) · [family shell](family-shell.md) (`data-shell='family'`) · [specialist team diagrams](../testing/specialist-team-diagrams.md) (`TeamDiagram`: authorized graph owns identities/nav; never stores config) · [navigation](../navigation/overview.md) §7.
+See: [UI catalog](../design-system/catalog.md) · [app map](../design-system/app-map.md) · [localization](localization.md) · [custom themes](../custom-themes.md) · [family look](family-shell.md) (a family's screens use their own design system, `packages/family-ui`) · [specialist team diagrams](../testing/specialist-team-diagrams.md) (`TeamDiagram`: authorized graph owns identities/nav; never stores config) · [navigation](../navigation/overview.md) §7.
 
 ## Invariants
 

@@ -1,0 +1,15 @@
+// The toolchain the Nessie app builds with, so the library is checked against what will host it.
+buildscript {
+    ext {
+        kotlinVersion = '2.1.20'
+        compileSdkVersion = 36
+        minSdkVersion = 24
+        targetSdkVersion = 36
+    }
+    repositories { google(); mavenCentral() }
+    dependencies {
+        classpath 'com.android.tools.build:gradle:8.12.0'
+        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:${kotlinVersion}"
+        classpath "org.jetbrains.kotlin:compose-compiler-gradle-plugin:${kotlinVersion}"
+    }
+}
