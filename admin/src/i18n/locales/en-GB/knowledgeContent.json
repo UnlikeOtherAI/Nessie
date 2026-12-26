@@ -348,7 +348,7 @@
   "uploadingPercent": "Uploading… {{percent}}%",
   "dropOrChooseFile": "Drop a file here, or tap to choose",
   "linkDocument": "Link document",
-  "organizationStorageUsed": "Organization storage used",
+  "organizationStorageUsed": "Organisation storage used",
   "close": "Close",
   "attachmentsCount": "Attachments ({{count}})",
   "archiveConfirmTitle": "Archive “{{title}}”?",
