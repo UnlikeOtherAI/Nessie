@@ -65,6 +65,7 @@
       "<strong>Venter på at en person svarer</strong>: en agent har stilt et spørsmål eller trenger en godkjenning.",
       "<strong>Venter på en annen sak</strong>: en sak den avhenger av, er ikke ferdig.",
       "<strong>Slått sammen, men fortsatt Pågår</strong>: koden er slått sammen, men saken ble ikke lukket.",
+      "<strong>Agentens KI-modell er ikke tilgjengelig</strong> eller <strong>Agentens siste kjøring mislyktes</strong>: agenten prøvde å jobbe med saken, men kunne ikke. Den prøver igjen innen en time.",
       "<strong>Agenten har ikke startet</strong> eller <strong>Agenten sluttet å jobbe med den</strong>: saken tilhører en agent, men ingen arbeid kjører.",
       "<strong>Ingen går videre med den</strong>: en agent jobber med saken, men det har ikke skjedd noe på minst én time, og ingenting er planlagt.",
       "<strong>Ingen aktivitet</strong>: ingen har rørt saken på tre dager."

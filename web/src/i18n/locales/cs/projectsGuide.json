@@ -65,6 +65,7 @@
       "<strong>Čeká na odpověď člověka</strong>: agent položil otázku nebo potřebuje schválení.",
       "<strong>Čeká na jiný tiket</strong>: tiket, na kterém závisí, ještě není dokončen.",
       "<strong>Sloučeno, ale stále Probíhá</strong>: kód je sloučen, ale tiket nebyl uzavřen.",
+      "<strong>AI model agenta není dostupný</strong> nebo <strong>Poslední běh agenta selhal</strong>: agent se pokusil na tiketu pracovat, ale nemohl. Do hodiny to zkusí znovu.",
       "<strong>Agent ještě nezačal</strong> nebo <strong>Agent na něm přestal pracovat</strong>: tiket patří agentovi, ale žádná práce neběží.",
       "<strong>Nic se s ním neposouvá</strong>: agent na tiketu pracuje, ale alespoň hodinu se nic nestalo a nic není naplánováno.",
       "<strong>Žádná aktivita</strong>: tiket se tři dny nikdo nedotkl."

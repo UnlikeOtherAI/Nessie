@@ -65,6 +65,7 @@
       "<strong>À espera da resposta de uma pessoa</strong>: um agente fez uma pergunta ou precisa de uma aprovação.",
       "<strong>À espera de outro ticket</strong>: um ticket do qual depende ainda não foi concluído.",
       "<strong>Integrado, mas ainda Em curso</strong>: o código foi integrado, mas o ticket não foi fechado.",
+      "<strong>O modelo de IA do agente não está disponível</strong> ou <strong>A última execução do agente falhou</strong>: o agente tentou trabalhar no ticket, mas não conseguiu. Ele tenta novamente em até uma hora.",
       "<strong>O agente ainda não começou</strong> ou <strong>O agente deixou de trabalhar nele</strong>: o ticket pertence a um agente, mas nenhum trabalho está em andamento.",
       "<strong>Nada o está fazendo avançar</strong>: um agente trabalha no ticket, mas não aconteceu nada há pelo menos uma hora e nada está planejado.",
       "<strong>Sem atividade</strong>: ninguém mexeu no ticket há três dias."

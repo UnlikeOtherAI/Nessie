@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+import type { AgentFailureNoticeKey } from './agent-failure-notice.js'
+
 /**
  * Why a ticket In progress is not moving (docs/standards/ticket-stalls.md).
  *
@@ -11,6 +13,10 @@ import { z } from 'zod'
 export const TICKET_STALL_REASONS = [
   /** A question, an approval, a form or a coding session waits for a person. */
   'waiting_person',
+  /** Its agent cannot run at all: the last run was refused a model, a credential or credit. */
+  'model_unavailable',
+  /** The last run of its agent failed, and none has started since. */
+  'failing',
   /** The agent's work waits for a computer. */
   'waiting_machine',
   /** Nothing runs, and a ticket it depends on is not finished. */
@@ -33,3 +39,12 @@ export type TicketStallReason = z.infer<typeof TicketStallReasonSchema>
 export const TICKET_STALL_IDLE_MS = 60 * 60 * 1000
 /** Work a person does leaves no trace between updates, so it gets days. */
 export const TICKET_STALL_QUIET_MS = 3 * 24 * 60 * 60 * 1000
+
+/**
+ * Failures no later run repairs by itself: a person has to top up, reconnect or
+ * choose another model. The class is stored on the run's `run.failed` event.
+ */
+export const RUN_FAILURES_WITHOUT_A_MODEL: ReadonlySet<string> = new Set<AgentFailureNoticeKey>([
+  'auth', 'auth_permanent', 'billing', 'billing_configuration', 'credentials_missing', 'credentials_scope',
+  'credits_exhausted', 'model_not_found', 'provider_connection_unavailable', 'provider_forbidden',
+])

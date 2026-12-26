@@ -65,6 +65,7 @@
       "<strong>In attesa che una persona risponda</strong>: un agente ha fatto una domanda o ha bisogno di un’approvazione.",
       "<strong>In attesa di un altro ticket</strong>: un ticket da cui dipende non è finito.",
       "<strong>Unito, ma ancora In corso</strong>: il codice è unito, ma il ticket non è stato chiuso.",
+      "<strong>Il modello di IA dell’agente non è disponibile</strong> o <strong>L’ultima esecuzione dell’agente non è riuscita</strong>: l’agente ha provato a lavorare al ticket, ma non ha potuto. Riprova entro un’ora.",
       "<strong>L’agente non ha ancora iniziato</strong> o <strong>L’agente ha smesso di lavorarci</strong>: il ticket appartiene a un agente, ma non c’è nessun lavoro in corso.",
       "<strong>Niente lo sta facendo avanzare</strong>: un agente lavora al ticket, ma da almeno un’ora non è successo nulla e non c’è nulla in programma.",
       "<strong>Nessuna attività</strong>: nessuno ha toccato il ticket da tre giorni."

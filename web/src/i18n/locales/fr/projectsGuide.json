@@ -65,6 +65,7 @@
       "<strong>En attente de la réponse d’une personne</strong> : un agent a posé une question ou a besoin d’une approbation.",
       "<strong>En attente d’un autre ticket</strong> : un ticket dont il dépend n’est pas terminé.",
       "<strong>Fusionné, mais toujours En cours</strong> : le code est fusionné, mais le ticket n’a pas été fermé.",
+      "<strong>Le modèle d’IA de l’agent est indisponible</strong> ou <strong>La dernière exécution de l’agent a échoué</strong> : l’agent a essayé de travailler sur le ticket, sans y parvenir. Il réessaie dans l’heure.",
       "<strong>L’agent n’a pas encore commencé</strong> ou <strong>L’agent a cessé d’y travailler</strong> : le ticket appartient à un agent, mais aucun travail n’est en cours.",
       "<strong>Rien ne le fait avancer</strong> : un agent travaille sur le ticket, mais rien ne s’est passé depuis au moins une heure et rien n’est prévu.",
       "<strong>Aucune activité</strong> : personne n’a touché au ticket depuis trois jours."

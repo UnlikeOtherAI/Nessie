@@ -1385,6 +1385,8 @@
       },
       "stalls": {
         "waiting_person": "Wartet auf die Antwort einer Person",
+        "model_unavailable": "Das KI-Modell des Agenten ist nicht verfügbar",
+        "failing": "Der letzte Lauf des Agenten ist fehlgeschlagen",
         "waiting_machine": "Wartet auf einen Computer",
         "blocked": "Wartet auf ein anderes Ticket",
         "merged": "Zusammengeführt, aber noch In Arbeit",

@@ -65,6 +65,7 @@
       "<strong>Bíður eftir svari frá manneskju</strong>: umboðsmaður hefur spurt spurningar eða þarfnast samþykkis.",
       "<strong>Bíður eftir öðrum verkmiða</strong>: verkmiði sem hann byggir á er ekki kláraður.",
       "<strong>Sameinað, en enn Í vinnslu</strong>: kóðinn er sameinaður, en verkmiðinn var ekki lokaður.",
+      "<strong>Gervigreindarlíkan umboðsmannsins er ekki tiltækt</strong> eða <strong>Síðasta keyrsla umboðsmannsins mistókst</strong>: umboðsmaðurinn reyndi að vinna að verkmiðanum en gat það ekki. Hann reynir aftur innan klukkustundar.",
       "<strong>Umboðsmaðurinn er ekki byrjaður</strong> eða <strong>Umboðsmaðurinn hætti að vinna að því</strong>: verkmiðinn tilheyrir umboðsmanni, en engin vinna er í gangi.",
       "<strong>Ekkert þokast áfram</strong>: umboðsmaður vinnur að verkmiðanum, en ekkert hefur gerst í að minnsta kosti klukkustund og ekkert er á dagskrá.",
       "<strong>Engin virkni</strong>: enginn hefur snert verkmiðann í þrjá daga."

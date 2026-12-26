@@ -65,6 +65,7 @@
       "<strong>Se așteaptă un răspuns de la o persoană</strong>: un agent a pus o întrebare sau are nevoie de o aprobare.",
       "<strong>Se așteaptă alt tichet</strong>: un tichet de care depinde nu este terminat.",
       "<strong>Îmbinat, dar încă În lucru</strong>: codul este îmbinat, dar tichetul nu a fost închis.",
+      "<strong>Modelul AI al agentului nu este disponibil</strong> sau <strong>Ultima rulare a agentului a eșuat</strong>: agentul a încercat să lucreze la tichet, dar nu a putut. Încearcă din nou în cel mult o oră.",
       "<strong>Agentul nu a început</strong> sau <strong>Agentul a încetat să lucreze la el</strong>: tichetul aparține unui agent, dar nu rulează nicio lucrare.",
       "<strong>Nimic nu îl mișcă</strong>: un agent lucrează la tichet, dar de cel puțin o oră nu s-a întâmplat nimic și nu e nimic planificat.",
       "<strong>Fără activitate</strong>: nimeni nu a atins tichetul de trei zile."

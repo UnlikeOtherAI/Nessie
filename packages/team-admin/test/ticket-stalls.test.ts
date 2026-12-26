@@ -14,7 +14,7 @@ const DAY = 24 * HOUR
 
 type Work = NonNullable<TicketStallFacts['work']>
 const work = (over: Partial<Work> = {}): Work => ({
-  awaitingAnswerAt: null, merged: false, planned: false, status: 'active', ...over,
+  awaitingAnswerAt: null, failing: null, merged: false, planned: false, status: 'active', ...over,
 })
 const facts = (over: Partial<TicketStallFacts> = {}): TicketStallFacts => ({
   assignedToAgent: false, assignedToPerson: false, lastActivityAt: ago(5), openDependencies: 0, running: false,
@@ -46,6 +46,16 @@ test('an unanswered question outranks everything, at once, and says since when',
     { reason: 'waiting_person', since: ago(90) })
   // A question of work that has since ended waits for nobody.
   assert.equal(reason({ lastActivityAt: ago(5), work: work({ awaitingAnswerAt: ago(90), status: 'cancelled' }) }), null)
+})
+
+test('an agent that cannot run is said at once, whatever it had planned or left working', () => {
+  const failing = { noModel: false, since: ago(3) }
+  assert.deepEqual(ticketStallOf(facts({ running: true, work: work({ failing, planned: true }) }), NOW),
+    { reason: 'failing', since: ago(3) })
+  assert.equal(reason({ work: work({ failing: { ...failing, noModel: true } }) }), 'model_unavailable')
+  // A person who was asked can answer now, and work that ended has no agent to wait for.
+  assert.equal(reason({ waitingSince: ago(1), work: work({ failing }) }), 'waiting_person')
+  assert.equal(reason({ work: work({ failing, status: 'cancelled' }) }), null)
 })
 
 test('a ticket that waits for a computer or another ticket says which', () => {
