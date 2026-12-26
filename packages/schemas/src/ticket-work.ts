@@ -298,6 +298,14 @@ export const CHECK_BACK_IN_MINUTES = { min: 5, max: 1440 } as const
  */
 export const TICKET_WORK_CHECK_BACK_MAX_MINUTES = 60
 
+/**
+ * When a ticket's T3 coding session is actively working, Nessie wakes the
+ * agent automatically when the turn ends, fails, closes, or goes quiet for
+ * 15 minutes. Any shorter `check_back_in` poll while a session is working is
+ * raised to this safety-net floor so orchestration does not busy-poll.
+ */
+export const TICKET_WORK_ACTIVE_SESSION_CHECK_BACK_MIN_MINUTES = 30
+
 /** How long an agent is told a reminder's note may be: a few lines, never a plan. */
 export const AGENT_REMINDER_NOTE_MAX_CHARS = 600
 

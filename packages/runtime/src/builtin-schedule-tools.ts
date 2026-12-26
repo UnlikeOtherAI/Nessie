@@ -2,6 +2,7 @@ import {
   AGENT_REMINDER_NOTE_MAX_CHARS,
   AGENT_REMINDER_PENDING_PER_THREAD,
   CHECK_BACK_IN_MINUTES,
+  TICKET_WORK_ACTIVE_SESSION_CHECK_BACK_MIN_MINUTES,
   TICKET_WORK_CHECK_BACK_MAX_MINUTES,
 } from '@nessie/schemas'
 
@@ -123,6 +124,8 @@ export const CHECK_BACK_IN_TOOL_DEFINITION: BuiltinToolDefinition = {
   description:
     `Wake me in this thread after \`minutes\` (${CHECK_BACK_IN_MINUTES.min} to ${CHECK_BACK_IN_MINUTES.max}). `
     + 'Use it when you are waiting for something that will not wake you, such as CI or a person\'s answer. '
+    + 'Active coding sessions wake you automatically on turn end, failure, close, or 15 minutes of quiet, so while '
+    + `a ticket's coding session is working a check-back is at least ${TICKET_WORK_ACTIVE_SESSION_CHECK_BACK_MIN_MINUTES} minutes. `
     + 'It replaces this ticket\'s pending reminder. In ticket work every reminder that fires counts as '
     + `one of the ticket's wakes, and a wait longer than ${TICKET_WORK_CHECK_BACK_MAX_MINUTES} minutes is shortened `
     + 'to that: an assigned ticket is checked at least hourly. Outside ticket work you wake as yourself, with nobody behind the run, '

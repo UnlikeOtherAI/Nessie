@@ -61,6 +61,9 @@ export const runCheckBackInTool = async (
     ...(set.minutes < minutes
       ? [`Live ticket work is checked at least hourly, so this is ${set.minutes} minutes, not ${minutes}.`]
       : []),
+    ...(set.minutes > minutes
+      ? [`This ticket's coding session is running and wakes you automatically when its turn ends or after 15 minutes of quiet, so this check-back is ${set.minutes} minutes, not ${minutes}.`]
+      : []),
     ...(set.replaced ? ['It replaces this ticket\'s earlier pending reminder.'] : []),
     workId
       ? 'It counts as one of this ticket\'s wakes when it fires. End your turn now.'

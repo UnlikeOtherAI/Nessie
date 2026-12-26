@@ -1,25 +1,11 @@
 import { Prisma } from '@prisma/client'
 import type { PrismaClient } from '@prisma/client'
 import { buildPage, decodeKeysetCursor, resolvePageLimit, type AuthorizedActionContext, type PaginationParams, type PricingSource } from '@nessie/schemas'
+import { lockModelPricing } from '@nessie/team-admin'
 
 import { emitAuditEvent } from './audit.js'
 
-/**
- * An owner's price and the model service's published price are two writers of
- * one table, and a partial unique index allows one active row per
- * (organisation, provider, model pattern). Both take this lock first, so an
- * owner saving a price while the published prices are refreshed never races
- * into that index.
- */
-export const lockModelPricing = (
-  tx: Pick<PrismaClient, '$queryRaw'>,
-  organizationId: string,
-): Prisma.PrismaPromise<unknown> => tx.$queryRaw(Prisma.sql`
-  SELECT 1
-  FROM (
-    SELECT pg_advisory_xact_lock(hashtextextended(${`model-pricing:${organizationId}`}, 0))
-  ) AS acquired
-`)
+export { lockModelPricing }
 
 /** A pricing write refused for a reason the owner can act on. */
 export class PricingProfileError extends Error {

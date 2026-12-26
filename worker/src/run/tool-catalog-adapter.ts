@@ -328,6 +328,15 @@ export const restoreRunCatalog = (catalog: ToolCatalog, resume: LoopResumeState)
   const availability = catalog.snapshot().revision.split(':')[0]
   if (resume.activeCatalogRevision?.split(':')[0] === availability) {
     catalog.restore(resume.activeToolIds ?? [])
+  } else if (resume.activeToolFingerprints) {
+    // An unrelated deploy or guide update changed the whole-catalog revision.
+    // Restore only operations whose own schema and metadata are byte-identical,
+    // keeping prompt caches warm while still dropping any tool whose meaning changed.
+    const unchanged = (resume.activeToolIds ?? []).filter((id) => {
+      const saved = resume.activeToolFingerprints?.[id]
+      return saved !== undefined && catalog.operationFingerprint(id) === saved
+    })
+    catalog.restore(unchanged)
   }
   // Current source-checked indexes still need their already-authorized reader
   // when resuming a checkpoint written before the index was recognised.

@@ -197,6 +197,25 @@ test('resume restores checkpoint selection independent of tool-result object ord
   restoreRunCatalog(changed, { activeToolIds: ['web_search'],
     activeCatalogRevision: catalog.snapshot().revision, toolResults: {} } as never)
   assert.deepEqual(changed.snapshot().activeIds, [])
+
+  // With per-operation fingerprints, an unrelated catalog change preserves
+  // unchanged active tools while still dropping any tool whose own schema changed.
+  const other = builtinCatalogOperations(BUILTIN_TOOL_DEFINITIONS)
+    .find((item) => item.descriptor.toolName === 'kb_page_read')!
+  const beforeDeploy = new ToolCatalog([operation, other])
+  beforeDeploy.execute({ action: 'load', operationIds: ['web_search', 'kb_page_read'] })
+  const saved = beforeDeploy.snapshot()
+  const afterDeploy = new ToolCatalog([
+    { ...operation, descriptor: { ...operation.descriptor, description: 'Updated search behavior.' } },
+    other,
+  ])
+  restoreRunCatalog(afterDeploy, {
+    activeToolIds: saved.activeIds,
+    activeCatalogRevision: saved.revision,
+    activeToolFingerprints: saved.activeFingerprints,
+    toolResults: {},
+  } as never)
+  assert.deepEqual(afterDeploy.snapshot().activeIds, ['kb_page_read'])
 })
 
 test('tool_catalog discovers task Checklist and loads its exact create schema', () => {

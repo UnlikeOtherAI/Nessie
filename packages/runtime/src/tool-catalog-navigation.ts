@@ -160,7 +160,7 @@ export const validateCatalogNavigation = (source: Source,
   }
   if (action === 'release') return null
   const all = metadata(source)
-  if (typeof args.capabilityId === 'string'
+  if (typeof args.capabilityId === 'string' && (args.capabilityId.length > 0 || action === 'open')
     && !all.some((entry) => entry.kind === 'capability' && entry.id === args.capabilityId)) {
     return selectionError(all, args, 'capabilityId', args.capabilityId)
   }

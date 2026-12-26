@@ -68,7 +68,7 @@ export const contextViewDescriptor = (managed: boolean): ToolSchemaDescriptor =>
       ? ['plan', 'work_log', 'inspect', 'evidence', 'evidence_directory', 'edit']
       : ['plan', 'work_log', 'inspect', 'evidence', 'evidence_directory'] },
     items: { type: 'array', maxItems: MAX_PLAN_ITEMS, items: { type: 'object', properties: {
-      id: { type: 'string' }, text: { type: 'string', maxLength: PLAN_ITEM_CHARS },
+      id: { type: 'string', maxLength: 64 }, text: { type: 'string', maxLength: PLAN_ITEM_CHARS },
       status: { type: 'string', enum: ['open', 'done', 'dropped'] },
       evidenceIds: { type: 'array', maxItems: 8, items: { type: 'string' } },
     }, additionalProperties: false } },

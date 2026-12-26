@@ -79,11 +79,23 @@ export const runMemorySearchTool = async (
   const query = redactDetectedSecrets(input.query).trim()
   if (!query) throw new Error('memory_search needs a query.')
   const asker = run.consumedSources.requester()
+  const hasEmbeddingUser = Boolean(
+    asker
+    || context.actorContext.actionContext.effectiveUserId
+    || context.actorContext.actor.actorType === 'user',
+  )
   const exactId = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(query) ? query : undefined
   const deps = {
     learnedMemory: context.learnedMemory ?? null,
     prisma: context.prisma,
-    searchConfig: { modelClient: capture.modelClient, pool: capture.pool, lexicalOnly: capture.lexicalOnly },
+    // Unattended runs with no acting person (such as ticket.work or reminders)
+    // cannot attribute a Ledger embedding request to a user; use lexical search
+    // instead of failing the call.
+    searchConfig: {
+      modelClient: capture.modelClient,
+      pool: capture.pool,
+      lexicalOnly: capture.lexicalOnly || !hasEmbeddingUser,
+    },
   }
   const { learned, lineages, localSearch, memories } = await recallMemories(
     deps,

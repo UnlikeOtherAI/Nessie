@@ -23,6 +23,7 @@ import { buildScopes } from './scopes.js'
 import type { ThinkingRecorder } from './thinking-recorder.js'
 import type { ToolProgressDescriber } from './tool-progress.js'
 import { recordToolEnd, ticketToolHasPrivateContent } from './tool-events.js'
+import { isTicketWorkRun } from './ticket-work-setup.js'
 import { withTriggerWords } from './trigger-words.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 
@@ -51,7 +52,13 @@ export const createRunLoopLifecycle = (
   'arrivals' | 'checkCancelled' | 'checkPaused' | 'checkWorkSettled' | 'compactContext' | 'callbacks'
   | 'reviewCompletion'> => {
   const { normalizeToolName } = input
+  const ticketWorkRun = isTicketWorkRun(payload.actorContext)
   let continuationPending = false
+  // Set when a ticket-work run cleanly schedules its own check-back and cleared
+  // if a later tool call fails: `check_back_in` instructs the agent to end its
+  // turn now, so bouncing a quiet check-back through `follow_up_review` wastes
+  // turns and sends orchestration into unneeded tool loops.
+  let ticketWorkCheckBackSet = false
   const workSettled = async (boundary?: 'effects') => {
     if (context.boardResearchWorkId) {
       const work = await deps.prisma.agentTicketWork.findFirst({ where: { id: context.boardResearchWorkId,
@@ -78,6 +85,9 @@ export const createRunLoopLifecycle = (
         return { needsFollowUp: false, reason: 'The Goal owner settled this work turn.', invocations: [] }
       }
       if (context.run.delegationAwaitingResults) return { needsFollowUp: false, reason: 'Waiting for delegated results.', invocations: [] }
+      if (ticketWorkCheckBackSet && !context.supervision) {
+        return { needsFollowUp: false, reason: 'This ticket work run scheduled its next check-back.', invocations: [] }
+      }
       // A design is watched while it is written: the person has already seen what was saved.
       if (isDesignerRun(context) && deps.pageDrafts?.hasSaved() && !context.supervision) {
         return { needsFollowUp: false, reason: 'The design was saved in front of the person.', invocations: [] }
@@ -218,6 +228,10 @@ export const createRunLoopLifecycle = (
         outcome,
       ) => {
         const offeredName = normalizeToolName(toolName)
+        if (ticketWorkRun) {
+          if (offeredName === 'check_back_in' && success) ticketWorkCheckBackSet = true
+          else if (!success) ticketWorkCheckBackSet = false
+        }
         if (offeredName === 'card_post') await context.cardPreviews?.discard(providerCallId)
         if (context.mailAutomation && !success && !outcome?.correctable) {
           context.mailAutomationNeedsAttention = true

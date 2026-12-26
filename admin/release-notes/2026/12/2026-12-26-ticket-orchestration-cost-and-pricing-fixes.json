@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Cut ticket-orchestration token burn and fix Ledger cost estimates",
+  "changes": [
+    "Preloaded the full routine ticket-work tool set (including check_back_in, ticket_move, ticket_update, ticket_board_read, ticket_evals_update, ticket_checklist_read, ticket_checklist_step_update, dev_thread_wait, and dev_thread_recover) before the first model call, and preserved unchanged active tools across unrelated catalog revisions on resume so prompt caches stay warm.",
+    "Capped total completion-review rejections per run (MAX_COMPLETION_REVIEWS_PER_RUN = 5; MAX_REVIEWS_WITHOUT_WORK = 4) and skipped follow-up review when a ticket-work run cleanly scheduled check_back_in.",
+    "Raised short check_back_in polling delays to a 30-minute floor while a ticket's T3 coding session is actively working, added newest-first ordering to ticket_comment_list, lowered the default dev_thread_read page size to 15, and fixed ticket-work failures in kb_page_read, memory_search, document_read, context_view plan edits, and empty tool_catalog capabilityId filters.",
+    "Fixed cached-input double-counting in Ledger cost estimates (calculateEstimatedCost and recomputeTokenLedgerCosts) and automatically seeded missing per-organization provider_default pricing profiles from Ledger catalog metadata during runs."
+  ]
+}
