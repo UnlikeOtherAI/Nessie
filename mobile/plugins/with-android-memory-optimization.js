@@ -7,11 +7,13 @@ const {
   withDangerousMod,
   withGradleProperties,
   withMainApplication,
+  withProjectBuildGradle,
 } = require('expo/config-plugins')
 
 const TOOLS_NS = 'http://schemas.android.com/tools'
 const PROGUARD_MARKER = '# --- Nessie Android memory optimization (R8 keep rules) ---'
 const GRADLE_MARKER = '// --- Nessie Android memory optimization ---'
+const SHERPA_REPO_MARKER = '// --- Nessie Android memory optimization (Sherpa Maven repository) ---'
 const PROCESS_GUARD_MARKER = '// Secondary processes (such as :kelpie) skip React Native startup.'
 
 // Providers that either belong in :kelpie or eagerly boot disabled native SDKs in the main process.
@@ -181,9 +183,26 @@ android {
     packaging {
         jniLibs {
             excludes += [${excludes}]
+            pickFirsts += ['**/libonnxruntime.so']
         }
         resources {
             excludes += ['**/*.dll', '**/*.jnilib', 'META-INF/versions/9/OSGI-INF/MANIFEST.MF']
+        }
+    }
+}
+`
+  return `${contents.trimEnd()}\n${block}`
+}
+
+function patchProjectBuildGradle(contents) {
+  if (contents.includes(SHERPA_REPO_MARKER)) return contents
+  const block = `
+${SHERPA_REPO_MARKER}
+allprojects {
+    repositories {
+        exclusiveContent {
+            forRepository { maven { url 'https://xdcobra.github.io/maven' } }
+            filter { includeGroup 'com.xdcobra.sherpa' }
         }
     }
 }
@@ -228,6 +247,10 @@ module.exports = config => {
     mod.modResults = trimManifestProviders(mod.modResults)
     return mod
   })
+  config = withProjectBuildGradle(config, mod => {
+    mod.modResults.contents = patchProjectBuildGradle(mod.modResults.contents)
+    return mod
+  })
   config = withAppBuildGradle(config, mod => {
     mod.modResults.contents = patchAppBuildGradle(mod.modResults.contents)
     return mod
@@ -246,6 +269,7 @@ module.exports = config => {
 
 module.exports.trimManifestProviders = trimManifestProviders
 module.exports.patchAppBuildGradle = patchAppBuildGradle
+module.exports.patchProjectBuildGradle = patchProjectBuildGradle
 module.exports.patchMainApplication = patchMainApplication
 module.exports.enableR8FullMode = enableR8FullMode
 module.exports.appendProguardRules = appendProguardRules
