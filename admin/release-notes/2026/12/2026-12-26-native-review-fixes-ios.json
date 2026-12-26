@@ -10,7 +10,6 @@
     "Opening another tab of Automations and coming back no longer opens the form for a new trigger again.",
     "Signing out while the app is renewing your sign-in no longer brings the account back.",
     "A new ticket you start from the board after closing one for an epic is no longer put into that epic.",
-    "Date fields and buttons in the calendar and Family pages have the same margin as the rows around them.",
-    "Showing or hiding a key or password while you type it no longer closes the keyboard and moves you to the top of the conversation."
+    "Date fields and buttons in the calendar and Family pages have the same margin as the rows around them."
   ]
 }
