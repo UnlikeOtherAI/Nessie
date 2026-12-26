@@ -69,6 +69,7 @@ export const readNessieEventDetail = async (
   const readable = open.some((entry) => entry.id === calendar.id)
   const canChange = readable && readerMayChange(calendar, viewer)
   const shared = open.filter((entry) => entry.ownerKind !== 'person')
+  const changeable = shared.filter((entry) => readerMayChange(entry, viewer))
   if (row.draft ? !canChange : !readable && !names(row, viewer)) throw missing()
 
   // A day either side: enough for rest, clashes and the journeys between.
@@ -85,7 +86,7 @@ export const readNessieEventDetail = async (
       OR: [
         { id: row.id },
         { calendarId: { in: shared.map((entry) => entry.id) }, draft: false },
-        { calendarId: { in: shared.filter((entry) => readerMayChange(entry, viewer)).map((entry) => entry.id) }, draft: true },
+        { calendarId: { in: changeable.map((entry) => entry.id) }, draft: true },
         { draft: false, calendar: { ownerKind: 'project' },
           OR: [{ everyone: true }, { attendeeUserIds: { has: viewer.userId } }] },
       ],
