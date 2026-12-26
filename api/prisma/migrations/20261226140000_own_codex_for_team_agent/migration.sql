@@ -1,9 +1,15 @@
 -- In a team approved for shared inference ("uoaTeamGrant"), an agent may also run on its owner's own Codex
 -- sign-in, where that owner said yes for that one agent ("ownPlanForTeam"). Every other personal connection
--- stays private.
+-- stays private. The owner is checked where a connection is chosen: handing the agent on keeps the old choice
+-- on it, fenced as "needs_rebinding", so it stops instead of quietly moving to another model.
 CREATE OR REPLACE FUNCTION guard_team_agent_inference() RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE
+  chosen boolean := TG_OP = 'INSERT';
 BEGIN
   IF NEW.visibility <> 'team' OR NEW.system_managed THEN RETURN NEW; END IF;
+  IF TG_OP = 'UPDATE' THEN
+    chosen := NEW.local_inference_binding_id IS DISTINCT FROM OLD.local_inference_binding_id;
+  END IF;
   IF TG_OP = 'UPDATE' AND OLD.visibility = 'private' THEN
     UPDATE agent_local_inference_bindings
     SET status = 'revoked', reason = 'visibility_changed', updated_at = CURRENT_TIMESTAMP
@@ -29,7 +35,8 @@ BEGIN
       (h.cli_profile_id IS NOT NULL AND b.capability_snapshot ?& ARRAY['cliTeamGrant', 'uoaTeamGrant'])
       OR (h.cli_profile_id IS NULL AND b.capability_snapshot @> '{"ownPlanForTeam": true}'::jsonb
         AND b.capability_snapshot ? 'uoaTeamGrant'
-        AND h.custodian_user_id = NEW.owner_user_id AND b.prepared_editor_user_id = NEW.owner_user_id))))
+        AND (NOT chosen OR (h.custodian_user_id = NEW.owner_user_id
+          AND b.prepared_editor_user_id = NEW.owner_user_id))))))
   ) THEN
     RAISE EXCEPTION 'Team inference requires a team connection' USING ERRCODE = '23514';
   END IF;

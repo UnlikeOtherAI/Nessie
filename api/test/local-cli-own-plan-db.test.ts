@@ -97,7 +97,9 @@ dbTest('in an approved team, only the owner of an agent is offered their own Cod
   assert.equal(await own({}), false)
   w.setGrant(w.grant)
   await w.prisma.executor.update({ where: { id: w.executor.id }, data: { pairingTeamId: randomUUID() } })
-  assert.equal(await own({ agentId: mine.id }), false, 'the computer must be connected to this team')
+  assert.deepEqual(await listLocalInferenceModelOptions(w.prisma, { organizationId: w.organizationId,
+    teamId: w.team.id, userId: w.ownerId, agentId: mine.id, humanAuthority: w.humanAuthority }), [],
+  'a computer connected to another team offers nothing here')
 })
 
 dbTest('the owner\'s yes puts one team agent on their own Codex, for everyone in the team', async t => {
@@ -203,9 +205,18 @@ dbTest('the database holds a team agent to both recorded permissions', async t =
 dbTest('handing the agent to somebody else ends the previous owner\'s plan', async t => {
   const w = await world(t)
   const agent = await w.agentOf(w.ownerId)
-  await w.connect(agent.id)
+  const bindingId = await w.connect(agent.id)
   await w.update(agent.id, { ownerUserId: w.teammateId })
+  // The old choice stays on the agent, fenced, so it stops instead of quietly moving to another model.
   const moved = await w.prisma.agent.findUniqueOrThrow({ where: { id: agent.id } })
-  assert.deepEqual([moved.ownerUserId, moved.localInferenceBindingId], [w.teammateId, null])
+  assert.deepEqual([moved.ownerUserId, moved.localInferenceBindingId], [w.teammateId, bindingId])
+  assert.equal((await w.prisma.agentLocalInferenceBinding.findUniqueOrThrow({ where: { id: bindingId } })).status,
+    'needs_rebinding')
   assert.equal(await w.allows(agent.id), false)
+  // The new owner can still save the agent, but the old choice cannot be put on it again.
+  const save = (localInferenceBindingId: string | null) => w.prisma.agent.update({ where: { id: agent.id },
+    data: { provider: 'local/ollama', localInferenceBindingId } })
+  await save(bindingId)
+  await save(null)
+  await assert.rejects(save(bindingId))
 })
