@@ -120,7 +120,7 @@ extension DocsAPI {
     let codes = [
       "KNOWLEDGE_PAGE_NOT_FOUND": "notFound", "KNOWLEDGE_MUTATION_CONFLICT": "busy",
       "TRANSFER_INTO_SELF": "intoSelf", "TRANSFER_AGENT_CORE_DOCUMENT": "agentCore",
-      "TRANSFER_TASK_BOUND": "taskBound", "TRANSFER_COPY_SPREADSHEET": "spreadsheetCopy",
+      "TRANSFER_TASK_BOUND": "taskBound",
       "TRANSFER_WIDENS_BASIS": "widerAudience", "STORAGE_QUOTA_EXCEEDED": "quota",
       "TRANSFER_MIXED_SOURCES": "mixed"
     ]

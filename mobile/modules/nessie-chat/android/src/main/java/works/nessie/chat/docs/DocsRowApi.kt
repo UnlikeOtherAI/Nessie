@@ -104,7 +104,7 @@ internal suspend fun DocsApi.transferState(session: PageSession, id: String): Do
 private val moveRefusals = mapOf(
     "KNOWLEDGE_PAGE_NOT_FOUND" to "notFound", "KNOWLEDGE_MUTATION_CONFLICT" to "busy",
     "TRANSFER_INTO_SELF" to "intoSelf", "TRANSFER_AGENT_CORE_DOCUMENT" to "agentCore",
-    "TRANSFER_TASK_BOUND" to "taskBound", "TRANSFER_COPY_SPREADSHEET" to "spreadsheetCopy",
+    "TRANSFER_TASK_BOUND" to "taskBound",
     "TRANSFER_WIDENS_BASIS" to "widerAudience", "STORAGE_QUOTA_EXCEEDED" to "quota",
     "TRANSFER_MIXED_SOURCES" to "mixed",
 )

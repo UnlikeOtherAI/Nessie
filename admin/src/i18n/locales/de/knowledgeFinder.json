@@ -380,7 +380,6 @@
   "transferRefusalIntoSelf": "Ein Element kann nicht in sich selbst verschoben werden.",
   "transferRefusalAgentCore": "Ein erforderliches Agentendokument kann nicht verschoben werden.",
   "transferRefusalTaskBound": "Eine aufgabenbezogene Datei kann nicht verschoben werden.",
-  "transferRefusalSpreadsheetCopy": "Kopieren Sie Spreadsheets einzeln.",
   "transferRefusalWiderAudience": "Durch diese Verschiebung könnten mehr Personen den Inhalt sehen.",
   "transferProgressUnknownReason": " — etwas ist schiefgelaufen",
   "transferProgress": "{{done}} von {{total}}",

@@ -380,7 +380,6 @@
   "transferRefusalIntoSelf": "Un elemento no se puede mover dentro de sí mismo.",
   "transferRefusalAgentCore": "No se puede mover un documento necesario del agente.",
   "transferRefusalTaskBound": "No se puede mover un archivo vinculado a una tarea.",
-  "transferRefusalSpreadsheetCopy": "Copia los spreadsheets de uno en uno.",
   "transferRefusalWiderAudience": "Este traslado permitiría que más personas vieran el contenido.",
   "transferProgressUnknownReason": " — se ha producido un error",
   "transferProgress": "{{done}} de {{total}}",

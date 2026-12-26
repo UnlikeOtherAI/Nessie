@@ -16803,59 +16803,6 @@
         }
       }
     },
-    "move.refusal.spreadsheetCopy" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Copy spreadsheets one at a time."
-          }
-        },
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Copy spreadsheets one at a time."
-          }
-        },
-        "en-US" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Copy spreadsheets one at a time."
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spreadsheety kopírujte po jednom."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kopieren Sie Spreadsheets einzeln."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Copia los spreadsheets de uno en uno."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Copiez les spreadsheets un par un."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Copia gli spreadsheet uno alla volta."
-          }
-        }
-      }
-    },
     "move.refusal.taskBound" : {
       "extractionState" : "manual",
       "localizations" : {

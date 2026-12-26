@@ -380,7 +380,6 @@
   "transferRefusalIntoSelf": "Un élément ne peut pas être déplacé dans lui-même.",
   "transferRefusalAgentCore": "Un document requis de l’agent ne peut pas être déplacé.",
   "transferRefusalTaskBound": "Un fichier lié à une tâche ne peut pas être déplacé.",
-  "transferRefusalSpreadsheetCopy": "Copiez les spreadsheets un par un.",
   "transferRefusalWiderAudience": "Ce déplacement rendrait le contenu visible à davantage de personnes.",
   "transferProgressUnknownReason": " — une erreur est survenue",
   "transferProgress": "{{done}} sur {{total}}",

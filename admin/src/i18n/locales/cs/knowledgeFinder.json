@@ -380,7 +380,6 @@
   "transferRefusalIntoSelf": "Položku nelze přesunout do sebe samé.",
   "transferRefusalAgentCore": "Povinný dokument agenta nelze přesunout.",
   "transferRefusalTaskBound": "Soubor přiřazený k úkolu nelze přesunout.",
-  "transferRefusalSpreadsheetCopy": "Spreadsheety kopírujte po jednom.",
   "transferRefusalWiderAudience": "Tímto přesunem by obsah získalo více lidí.",
   "transferProgressUnknownReason": " — došlo k chybě",
   "transferProgress": "{{done}} z {{total}}",
