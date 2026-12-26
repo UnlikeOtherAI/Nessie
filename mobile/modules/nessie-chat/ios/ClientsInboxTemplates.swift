@@ -13,7 +13,7 @@ struct ClientsInboxTemplates: View {
   @State private var error = ""
   var body: some View {
     NavigationStack {
-      ThemedList {
+      List {
         if loading { ProgressView() }
         if !error.isEmpty { Text(error).foregroundStyle(.red) }
         if !loading && error.isEmpty && templates.allSatisfy({ variant($0) == nil }) {

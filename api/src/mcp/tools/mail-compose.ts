@@ -156,9 +156,7 @@ export const mailComposeTools = (): McpToolDefinition[] => [
     run: (context, input) => {
       const action = DraftActionSchema.safeParse(input.action)
       const op = action.success && action.data === 'discard' ? 'delete' : 'write'
-      const needsDocs = Array.isArray(input.documentIds) && input.documentIds.length > 0
-      const scopes = needsDocs ? (['mail_write', 'documents_read'] as const) : (['mail_write'] as const)
-      return withMailOp(context, op, scopes, async mail => {
+      return withMailOp(context, op, ['mail_write'], async mail => {
         const parsedAction = DraftActionSchema.parse(input.action)
         if (!mail.actions) {
           return {
@@ -229,46 +227,42 @@ export const mailComposeTools = (): McpToolDefinition[] => [
       draftId: z.string().uuid().optional(),
       expectedFingerprint: z.string().min(1).max(200).optional(),
     },
-    run: (context, input) => {
-      const needsDocs = Array.isArray(input.documentIds) && input.documentIds.length > 0
-      const scopes = needsDocs ? (['mail_send', 'documents_read'] as const) : (['mail_send'] as const)
-      return withMailOp(context, 'send', scopes, async mail => {
-        if (!mail.actions) return { code: 'CAPABILITY_UNSUPPORTED', error: 'Sending mail is unavailable.' }
-        const grants = await mail.grants()
-        const grant = grants.find(row => row.grantId === input.mailboxId)
-        if (!grant) return MAIL_UNAVAILABLE
-        if (grant.canSend === false) {
-          return { code: 'CAPABILITY_UNSUPPORTED', error: 'This mailbox does not allow sending mail.' }
-        }
-        if (typeof input.draftId === 'string') {
-          try {
-            const sent = await mail.run(grant, signal => mail.actions!.send(grant, {
-              draftId: input.draftId as string,
-              expectedFingerprint: input.expectedFingerprint as string | undefined,
-            }, signal))
-            const remaining = await mail.releaseGrants()
-            if (!remaining?.some(row => row.grantId === grant.grantId)) return MAIL_UNAVAILABLE
-            return sent
-          } catch (error) {
-            return { code: mailFailureCode(error), error: 'Mail could not be queued for sending.' }
-          }
-        }
-        if (!Array.isArray(input.to) || input.to.length === 0 || typeof input.subject !== 'string'
-          || typeof input.body !== 'string') {
-          return { code: 'VALIDATION_ERROR', error: 'Provide either draftId or to, subject, and body.' }
-        }
-        const prepared = await resolveComposeInputs(mail, grant, grants, input)
-        if ('refusal' in prepared) return prepared.refusal
+    run: (context, input) => withMailOp(context, 'send', ['mail_send'], async mail => {
+      if (!mail.actions) return { code: 'CAPABILITY_UNSUPPORTED', error: 'Sending mail is unavailable.' }
+      const grants = await mail.grants()
+      const grant = grants.find(row => row.grantId === input.mailboxId)
+      if (!grant) return MAIL_UNAVAILABLE
+      if (grant.canSend === false) {
+        return { code: 'CAPABILITY_UNSUPPORTED', error: 'This mailbox does not allow sending mail.' }
+      }
+      if (typeof input.draftId === 'string') {
         try {
-          const sent = await mail.run(grant, signal => mail.actions!.send(grant, prepared.payload, signal))
+          const sent = await mail.run(grant, signal => mail.actions!.send(grant, {
+            draftId: input.draftId as string,
+            expectedFingerprint: input.expectedFingerprint as string | undefined,
+          }, signal))
           const remaining = await mail.releaseGrants()
           if (!remaining?.some(row => row.grantId === grant.grantId)) return MAIL_UNAVAILABLE
           return sent
         } catch (error) {
           return { code: mailFailureCode(error), error: 'Mail could not be queued for sending.' }
         }
-      })
-    },
+      }
+      if (!Array.isArray(input.to) || input.to.length === 0 || typeof input.subject !== 'string'
+        || typeof input.body !== 'string') {
+        return { code: 'VALIDATION_ERROR', error: 'Provide either draftId or to, subject, and body.' }
+      }
+      const prepared = await resolveComposeInputs(mail, grant, grants, input)
+      if ('refusal' in prepared) return prepared.refusal
+      try {
+        const sent = await mail.run(grant, signal => mail.actions!.send(grant, prepared.payload, signal))
+        const remaining = await mail.releaseGrants()
+        if (!remaining?.some(row => row.grantId === grant.grantId)) return MAIL_UNAVAILABLE
+        return sent
+      } catch (error) {
+        return { code: mailFailureCode(error), error: 'Mail could not be queued for sending.' }
+      }
+    }),
   },
   {
     name: 'nessie_mail_send_undo',

@@ -86,10 +86,12 @@ struct FamilyMePage: View {
             if value != loaded.address { addressSaved = false }
           }
       }
+      .nessiePageMargin()
       NessieButton(
         familyHomeText("me.address.save"), variant: .primary, fullWidth: true, isLoading: savingAddress
       ) { saveAddress() }
       .disabled(savingAddress || address.trimmingCharacters(in: .whitespacesAndNewlines) == loaded.address)
+      .nessiePageMargin()
       if addressSaved { NessieNotice(familyHomeText("me.address.saved"), tone: .success).nessiePageMargin() }
       if addressFailed { FamilyRefusalLine(text: familyHomeText("me.address.saveFailed")) }
     }
@@ -112,6 +114,7 @@ struct FamilyMePage: View {
         familyHomeText(loaded.setupFinished ? "setup.me.again" : "setup.me.finish"),
         variant: loaded.setupFinished ? .secondary : .primary, fullWidth: true
       ) { screen.navigate(FamilyRoute.setup) }
+      .nessiePageMargin()
     }
   }
 
@@ -132,6 +135,7 @@ struct FamilyMePage: View {
       NessieButton(familyHomeText("me.account.signOut"), variant: .plain, fullWidth: true) {
         confirmingSignOut = true
       }
+      .nessiePageMargin()
     }
   }
 

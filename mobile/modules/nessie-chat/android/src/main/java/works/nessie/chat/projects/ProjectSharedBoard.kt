@@ -99,7 +99,7 @@ internal fun ProjectSharedBoardPage(session: PageSession, shareId: String) {
 @Composable
 private fun SharedColumns(session: PageSession, board: JSONObject, tasks: List<JSONObject>, open: (String) -> Unit) {
     if (tasks.isEmpty()) {
-        NessieEmptyState(session.proj("taskTypes.noTickets"), icon = NessieIconName.Columns)
+        NessieEmptyState(session.proj("board.noCardsForAssignee"), icon = NessieIconName.Columns)
     }
     board.rows("columns").sortedBy { it.optDouble("position") }.forEach { column ->
         val held = tasks.filter { it.text("columnId") == column.id }

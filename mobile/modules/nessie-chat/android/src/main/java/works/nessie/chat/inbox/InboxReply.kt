@@ -328,8 +328,7 @@ private fun ReplyEditor(
         if (provider in setOf("email", "sms", "whatsapp"))
             PageButton(session.inbox("templates.composer.insert")) { sheet = "template" }
         PageButton(session.inbox("composer.savedReplies")) { sheet = "saved" }
-        if (provider in setOf("email", "facebook")) PageButton(session.inbox("composer.attachFiles"), files.size < 10,
-            onClick = pick)
+        if (provider in setOf("email", "facebook")) PageButton(session.inbox("composer.attachFiles"), files.size < 10, pick)
         if (stream.text("outboxReplyAnchorId").isNotBlank() && files.isEmpty())
             PageButton(session.inbox("outbox.followup.prepare"), draft.isNotBlank()) { send(true) }
     }

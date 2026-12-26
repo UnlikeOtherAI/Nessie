@@ -69,13 +69,6 @@ internal fun ProjectPictureSetting(writer: ProjectWriter, project: JSONObject, c
             "picture", session.proj("projectSettings.changeRefusal.generic"), session::projChangeRefusal,
         ) { session.exchange(writer.path, "PATCH", body) }
     }
-    val hasPhoto = project.text("avatarAttachmentId").isNotEmpty()
-    if (hasPhoto) NessiePageMargin {
-        NessieAvatar(
-            project.text("name"), image = rememberProjectPicture(session, project), icon = NessieIconName.Folder,
-            size = NessieAvatarSize.Xl, shape = NessieAvatarShape.Tile,
-        )
-    }
     NessiePageMargin {
         NessieFormField(session.proj("projectSettings.picture"), help = session.proj("editDialog.photoHint")) {
             NessieTextField(emoji, { emoji = it }, session.proj("projectSettings.chooseEmoji"), enabled = canModify)
@@ -92,6 +85,7 @@ internal fun ProjectPictureSetting(writer: ProjectWriter, project: JSONObject, c
             enabled = typed != held,
         )
     }
+    val hasPhoto = project.text("avatarAttachmentId").isNotEmpty()
     NessieSection {
         NessieListRow(
             session.proj(if (hasPhoto) "editDialog.replacePhoto" else "editDialog.uploadPhoto"),

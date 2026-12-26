@@ -2,13 +2,11 @@ import NessieUI
 import SwiftUI
 
 struct FinanceTerms: View {
-  /// Posted once the person has accepted. On an iPad the menu beside the page waits for it as well.
-  static let accepted = Notification.Name("NessieFinanceTermsAccepted")
-
   let api: ChatAPI
   let document: ChatValue
   let path: String
   let decline: () -> Void
+  let refresh: () -> Void
   @State private var checked = Set<String>()
   @State private var reachedEnd = false
   @State private var submitting = false
@@ -83,7 +81,7 @@ struct FinanceTerms: View {
       defer { submitting = false }
       do {
         try await api.get("/api/v1/finance/terms/accept", "POST", payload)
-        if api.isActive { NotificationCenter.default.post(name: Self.accepted, object: nil) }
+        if api.isActive { refresh() }
       } catch { failed = true }
     }
   }

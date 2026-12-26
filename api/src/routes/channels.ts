@@ -1,6 +1,6 @@
 import { routeParams, scalarQuery } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
-import { channelInTeamWhere, selectedTeamIdOf, teamViewerOf } from '@nessie/db'
+import { selectedTeamIdOf } from '@nessie/db'
 import { isAdminActor, parseChannelId, SetChannelMuteRequestSchema } from '@nessie/schemas'
 import { publishDirectoryChange, publishUserDirectoryChange } from '../realtime/publish-invalidation.js'
 
@@ -176,12 +176,7 @@ export const registerChannelRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       where: {
         channelId,
         userId: actorContext.actor.actorId,
-        channel: {
-          is: {
-            organizationId: actorContext.tenant.organizationId,
-            ...channelInTeamWhere(selectedTeamIdOf(actorContext.tenant), teamViewerOf(actorContext)),
-          },
-        },
+        channel: { is: { organizationId: actorContext.tenant.organizationId } },
       },
       select: { id: true, channel: { select: { mandatoryAnnouncements: true } } },
     })

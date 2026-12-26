@@ -15,17 +15,16 @@ struct DisputeSection: View {
       FinanceRead(session: session, failureKey: issuedFailure, load: owner.history) { history, valid, reload in
         NessieValueRow(disputeCopy("recordedAmount"), value: financeAmount(history.total))
         if changed { NessieNotice(disputeCopy("changed")) }
-        let target = history.rows.first { $0.id == editing && $0.resolution == .null }
-        let form = DisputeForm(owner: owner, history: history, target: target?.dispute ?? .null,
-                               current: { current() && valid() && allowed }, close: { refresh, stale in
-          editing = nil
-          changed = stale
-          if refresh { reload() }
-        }, input: DisputeInput(date: history.today))
         if allowed, let editing {
-          if editing.isEmpty {
-            form
-          } else if target == nil {
+          let target = history.rows.first { $0.id == editing && $0.resolution == .null }
+          if editing.isEmpty || target != nil {
+            DisputeForm(owner: owner, history: history, target: target?.dispute ?? .null,
+                        current: { current() && valid() && allowed }, close: { refresh, stale in
+              self.editing = nil
+              changed = stale
+              if refresh { reload() }
+            }, input: DisputeInput(date: history.today))
+          } else {
             NessieNotice(disputeCopy("changed"))
             NessieButton(disputeCopy("close")) { self.editing = nil }
           }
@@ -42,8 +41,6 @@ struct DisputeSection: View {
               if current() && valid() { changed = false; editing = row.id }
             }
           }
-          // Its form stands where Resolve was pressed.
-          if allowed && row.id == target?.id { form }
         }
       }
     }

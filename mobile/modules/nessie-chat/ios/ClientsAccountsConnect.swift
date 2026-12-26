@@ -59,7 +59,7 @@ struct AccountsAdd: View {
   }
 
   var body: some View {
-    ThemedForm {
+    Form {
       Section(accountsText("accounts.add.meta")) {
         AccountsMetaStart(api: api, label: "accounts.add.connect", navigate: navigate)
       }
@@ -203,7 +203,7 @@ struct AccountsMeta: View {
   }
 
   var body: some View {
-    ThemedForm {
+    Form {
       if let session, UUID(uuidString: session) != nil {
         let path = "/api/v1/comms/meta/connect/" + session
         AccountsLoad(load: { try await api.get(path) }, recovery: { navigate(accountsHome + "/connect") }) { attempt in

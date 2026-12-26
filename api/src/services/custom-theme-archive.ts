@@ -1,5 +1,4 @@
 import AdmZip from 'adm-zip'
-import { createBoundedAdmZipDecoder } from '../lib/archive-zip.js'
 import { readZipEntry as readEntry, ZipEntryError } from '../lib/bounded-zip-entry.js'
 import {
   CustomThemeManifestSchema, CUSTOM_THEME_LOGO_MAX_BYTES, type CustomThemeUpload,
@@ -14,11 +13,7 @@ export class ThemeArchiveError extends Error {}
 export const readThemeArchive = (buffer: Buffer): CustomThemeUpload => {
   try {
     if (buffer.length > THEME_ZIP_MAX_BYTES) throw new ThemeArchiveError('The ZIP must be smaller than 128 KiB.')
-    const zip = new AdmZip(buffer, {
-      noSort: true,
-      decoder: createBoundedAdmZipDecoder({ maxEntries: 16, maxNameBytes: 128, maxDepth: 2 }),
-    })
-    const entries = zip.getEntries()
+    const entries = new AdmZip(buffer).getEntries()
     const names = entries.map((entry) => entry.entryName)
     if (!names.includes('theme.json') || new Set(names).size !== names.length || entries.length > 3
       || entries.some((entry) => entry.isDirectory || !['theme.json', 'organization.png', 'team.png'].includes(entry.entryName))) {

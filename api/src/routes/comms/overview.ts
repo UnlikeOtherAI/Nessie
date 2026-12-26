@@ -36,7 +36,6 @@ import {
 import { isValidTimeZone, loadCommsOverviewTrend } from '../../services/comms/overview-trend.js'
 import type { RouteDeps } from '../types.js'
 import { deepCrmConnectionFor } from './customer-read.js'
-import { registerCommsOverviewDashboardRoute } from './overview-dashboard.js'
 
 /**
  * Counted summaries are shared by the Dashboard and visible Contacts counts.
@@ -175,6 +174,4 @@ export const registerCommsOverviewRoutes = (
     if (!actor || !query || !scope) return reply
     return createApiResponse(CommsOverviewStagesSchema.parse(await stages(actor, request.id, query.teamId)))
   })
-
-  registerCommsOverviewDashboardRoute(app, deps, lifecycle)
 }

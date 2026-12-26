@@ -21,7 +21,7 @@ struct RecordsWatch: View {
   private var path: String { scope.profile + "/records/" + recordsSegment(recordID) + "/watch" }
   var body: some View {
     NavigationStack {
-      ThemedForm {
+      Form {
         if !error.isEmpty {
           RecordsProblem(message: error, retry: { await load() })
         }

@@ -39,7 +39,7 @@ struct RecordsHours: View {
     }
     .sheet(isPresented: $showing) {
       NavigationStack {
-        ThemedForm {
+        Form {
           Picker(recordsText("profiles.hours.timeZone"), selection: $draft.member("timeZone")) {
             ForEach(TimeZone.knownTimeZoneIdentifiers,id: \.self) { Text($0).tag(ChatValue.string($0)) }
           }

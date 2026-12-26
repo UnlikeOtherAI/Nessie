@@ -34,7 +34,7 @@ struct RecordsStageEditor: View {
   }
   var body: some View {
     NavigationStack {
-      ThemedForm {
+      Form {
         Text(recordsText("lifecycle.help")).font(.caption).foregroundStyle(.secondary)
         if !valid { Text(recordsText("lifecycle.invalid")) }
         if elsewhere { Text(recordsText("lifecycle.updatedElsewhere")) }

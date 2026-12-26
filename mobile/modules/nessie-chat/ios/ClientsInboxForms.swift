@@ -20,7 +20,7 @@ import SwiftUI
   var body: some View {
     @Bindable var draft = self.draft
     NavigationStack {
-      ThemedForm {
+      Form {
         Picker(inboxText("newEmail.from"), selection: Binding(get: { sender.id }, set: { chosen = $0; error = ""; creditRefused = false })) {
           ForEach(senders, id: \.id) { Text($0["address"].text).tag($0.id) }
         }
@@ -221,7 +221,7 @@ struct ClientsInboxTicket: View {
 
   var body: some View {
     NavigationStack {
-      ThemedForm {
+      Form {
         if let frozen {
           Text(frozen["title"] as? String ?? "")
           Button(inboxText("tickets.retry")) { Task { await submitTicket(frozen, replay: true) } }

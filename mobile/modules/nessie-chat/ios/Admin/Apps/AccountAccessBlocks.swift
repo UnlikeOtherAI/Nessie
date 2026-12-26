@@ -154,7 +154,7 @@ struct AccountUsedInList: View {
             link(
               project["name"].text,
               detail: adminText("settingsConnections.accountsPresentation.projectBoards"),
-              path: "/projects/\(adminSegment(project.id))/settings?section=boards")
+              path: "/projects/\(adminSegment(project.id))/settings?tab=boards")
           }
           ForEach(automations, id: \.id) { trigger in
             link(

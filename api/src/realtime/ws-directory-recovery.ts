@@ -6,7 +6,6 @@ import type { WsConnection } from './notification-delivery.js'
 export const createWsDirectoryRecovery = (input: {
   connections: Set<WsConnection>
   canReadTeam: (connection: WsConnection) => Promise<boolean>
-  canReadEvent?: (connection: WsConnection, message: { event: string; data: unknown }) => Promise<boolean>
   invalidateDisplays: (organizationId: string) => Promise<void>
   readAfter: (scope: { organizationId: string; teamId: string; afterEventId: bigint }) => Promise<RealtimeReplayPage>
   onError?: (error: unknown) => void
@@ -40,10 +39,7 @@ export const createWsDirectoryRecovery = (input: {
           if (event.teamId !== connection.teamId || event.eventType !== 'directory.updated') {
             throw new Error('Directory replay audience mismatch')
           }
-          const parsed = WsEventSchema.parse(event.payload)
-          if (!input.canReadEvent || await input.canReadEvent(connection, parsed)) {
-            connection.send(parsed)
-          }
+          connection.send(WsEventSchema.parse(event.payload))
           connection.directoryEventId = event.id
         }
         if (!page.truncated) break
@@ -52,9 +48,7 @@ export const createWsDirectoryRecovery = (input: {
       const pending = connection.directoryPending.sort((left, right) => left.eventId < right.eventId ? -1 : 1)
       for (const event of pending) {
         if (event.eventId <= (connection.directoryEventId ?? 0n)) continue
-        if (!input.canReadEvent || await input.canReadEvent(connection, event.message)) {
-          connection.send(event.message)
-        }
+        connection.send(event.message)
         connection.directoryEventId = event.eventId
       }
     } catch (error) {

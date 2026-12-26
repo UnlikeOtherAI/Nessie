@@ -58,7 +58,7 @@ private struct AccountsRename: View {
 
   var body: some View {
     NavigationStack {
-      ThemedForm {
+      Form {
         AccountsHint(text: accountsText("accounts.rename.help", ["address": endpoint["address"].text]))
         Section(accountsText("accounts.rename.name")) {
           TextField(accountsText("accounts.rename.name"), text: $name)

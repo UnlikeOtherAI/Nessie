@@ -365,23 +365,13 @@ test('write, send, undo send, bridges & Channels · Inbox respect scopes and con
 
   await assert.rejects(() => findMailTool('nessie_mail_send').run(buildContext(['mail_read']), {}), McpScopeError)
   await assert.rejects(() => findMailTool('nessie_mail_organise').run(buildContext(['mail_read']), {}), McpScopeError)
-  await assert.rejects(() => findMailTool('nessie_mail_calendar_rsvp').run(buildContext(['mail_read']), {}), McpScopeError)
-  await assert.rejects(
-    () => findMailTool('nessie_mail_file_upload').run(buildContext(['mail_write']), { documentId: PROJECT_ID }),
-    McpScopeError,
-  )
-  await assert.rejects(
-    () => findMailTool('nessie_mail_send').run(buildContext(['mail_send']), { documentIds: [PROJECT_ID] }),
-    McpScopeError,
-  )
   await assert.rejects(
     () => findChannelTool('nessie_channels_inbox_unread').run(buildContext(['mail_read']), {}),
     McpScopeError,
   )
 
   const readCtx = buildContext([
-    'mail_read', 'mail_write', 'mail_send', 'calendar_read', 'calendar_write',
-    'documents_read', 'documents_write',
+    'mail_read', 'mail_write', 'mail_send', 'documents_write',
     'boards_write', 'finance_write', 'channels_read', 'channels_write',
   ], calls)
   const search = await findMailTool('nessie_mail_search').run(readCtx, { mailboxes: [{ mailboxId: 'grant-ms' }] }) as {

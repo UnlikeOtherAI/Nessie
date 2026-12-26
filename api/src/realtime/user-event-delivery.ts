@@ -12,7 +12,7 @@ function sectionForEvent({ event, data }: { event: string; data: unknown }) {
     if (['contact-list', 'comms-endpoint', 'connected-mail-account', 'crm-stages'].some(value => value === kind)) return 'comms'
   }
   if (event.startsWith('comms.') || event.startsWith('mail.')) return 'comms'
-  if (event.startsWith('task.') || event === 'dashboard.updated' || event === 'board.updated'
+  if (event.startsWith('task.') || event === 'dashboard.updated'
     || event === 'alert.created' && kind === 'task_assigned') return 'projects'
   if (event.startsWith('integration.')) return 'admin'
   return undefined

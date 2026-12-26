@@ -333,7 +333,7 @@ public struct NessieComposer<Accessory: View>: View {
             .disabled(leading.disabled || isBusy)
         }
         TextField(
-          "", text: $text, prompt: .placeholder(placeholder, palette), axis: .vertical
+          "", text: $text, prompt: Text(placeholder).foregroundColor(palette.inkSubtle), axis: .vertical
         )
         .disabled(isBusy)
         .lineLimit(1...6)

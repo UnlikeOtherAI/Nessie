@@ -8,6 +8,33 @@ func adminText(_ key: String, _ values: [String: String] = [:]) -> String {
   }
 }
 
+/// Viewer identity and permissions loaded from `/api/auth/me` for the current team grant.
+struct AdminViewer: Equatable {
+  let raw: ChatValue
+  var userID: String { raw["user"]["id"].text }
+  var displayName: String { raw["user"]["displayName"].text }
+  var email: String { raw["user"]["email"].text }
+  var superAdmin: Bool { raw["user"]["superAdmin"].yes }
+  var safeguardingReviewer: Bool { superAdmin && raw["user"]["safeguardingReviewer"].yes }
+  var roleIds: [String] { raw["user"]["roleIds"].items.map(\.text) }
+  var isOwner: Bool { roleIds.contains("owner") }
+  var isAdmin: Bool { roleIds.contains("admin") }
+  var isOwnerOrAdmin: Bool { isOwner || isAdmin }
+  var standing: String { raw["context"]["standing"].text }
+  var isGuest: Bool { standing == "guest" }
+  var teamID: String { raw["context"]["teamId"].text }
+  var teamName: String { raw["context"]["teamName"].text }
+  var organizationID: String { raw["context"]["organizationId"].text }
+  var organizationName: String { raw["context"]["organizationName"].text }
+  var teamInterface: String { raw["context"]["teamInterface"].text }
+  var providerType: String { raw["auth"]["providerType"].text }
+  var isUOA: Bool { providerType == "uoa" }
+  var authProviderName: String { raw["auth"]["providerName"].text }
+  var authProviderURL: String { raw["auth"]["providerUrl"].text }
+  var allowedSections: [String] { raw["context"]["allowedSections"].items.map(\.text) }
+  var writesToClients: Bool { allowedSections.isEmpty || allowedSections.contains("comms") }
+}
+
 /// Shared session & action helper passed into every native Admin screen on iOS.
 struct AdminSession {
   let api: ChatAPI
@@ -127,7 +154,7 @@ struct AdminScreen<Content: View>: View {
     NessieScreen(surface: .grouped, onRefresh: onRefresh) {
       if path.hasPrefix("/admin/billing"),
          let notice = BillingNotice(palette.values["billingHold"], locale: palette.contentLocale) {
-        NessieNotice(notice.body, title: notice.title, tone: .warning) {}.nessiePageMargin()
+        NessieNotice(notice.body, title: notice.title, tone: .warning) {}
       }
       content
     }

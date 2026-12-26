@@ -89,7 +89,7 @@ internal fun TicketChoiceFields(store: TicketStore) {
             accessory = NessieRowAccessory.Chevron, onClick = if (editable) ({ choosingAssignee = true }) else null,
         )
         val change: (String?) -> Unit = { day -> save { store.setDeadline(day) } }
-        TicketDayRow(store, session.ticket("taskDialog.deadline"), store.deadline, editable, change)
+        TicketDeadlineRow(store, held.text("dueDate"), editable, change)
         if (store.vocabularyFailed) {
             TicketFailure(session.proj("boardView.refreshFailed")) { scope.launch { store.readVocabulary() } }
         }
@@ -165,30 +165,21 @@ internal fun TicketChoiceFields(store: TicketStore) {
     )
 }
 
-/**
- * A whole day of a ticket, its deadline or a field's, with the way to clear it. A day nobody chose shows as a
- * dash, never as today; pressing it chooses today, which the picker then changes.
- */
+/** The ticket's deadline as a whole day, with the way to clear it. */
 @Composable
-internal fun TicketDayRow(store: TicketStore, name: String, day: String, editable: Boolean, change: (String?) -> Unit) {
-    val picked = TicketDay.picked(day)
-    if (picked == null) {
-        NessieListRow(
-            name, accessory = NessieRowAccessory.Value("—"),
-            onClick = if (editable) ({ change(TicketDay.localKey(Date())) }) else null,
-        )
-        return
-    }
+internal fun TicketDeadlineRow(store: TicketStore, due: String, editable: Boolean, change: (String?) -> Unit) {
+    val session = store.session
     NessieRowLayout(
         content = {
             LocalDateTimeRow(
-                store.session.copy, name, picked, { change(TicketDay.localKey(it)) }, mode = NessieDateMode.Date,
+                session.copy, session.ticket("taskDialog.deadline"), parseTime(due) ?: Date(),
+                { change(TicketDay.localKey(it)) }, mode = NessieDateMode.Date,
             )
         },
         trailing = {
-            if (editable) {
+            if (editable && due.isNotEmpty()) {
                 NessieIconButton(
-                    NessieIconName.Close, store.session.proj("common.delete") + ", " + name,
+                    NessieIconName.Close, session.proj("common.delete") + ", " + session.ticket("taskDialog.deadline"),
                     onClick = { change(null) }, size = NessieButtonSize.Compact,
                 )
             }

@@ -123,7 +123,7 @@ struct AdminComputerPairing: View {
 
   @ViewBuilder private var enter: some View {
     if !refusal.isEmpty {
-      NessieNotice(adminText("computersHome.add.refusal.\(refusal)"), tone: .danger).nessiePageMargin()
+      NessieNotice(adminText("computersHome.add.refusal.\(refusal)"), tone: .danger)
     }
     if let found {
       heading(
@@ -134,7 +134,7 @@ struct AdminComputerPairing: View {
           found.preview["machineName"].text,
           subtitle: AdminComputerWords.os(found.preview["platformFacts"]["platform"]["os"].text))
       }
-      NessieNotice(adminText("computersHome.add.confirm.notYours"), tone: .warning).nessiePageMargin()
+      NessieNotice(adminText("computersHome.add.confirm.notYours"), tone: .warning)
       AdminComputerButton(
         title: busy
           ? adminText("computersHome.add.confirm.connecting") : adminText("computersHome.add.confirm.connect"),
@@ -307,7 +307,7 @@ struct AdminComputerPairing: View {
           adminText("computersHome.add.connected.programs"), latest["commandAllowlist"].items.map(\.text))
       }
     }
-    NessieNotice(adminText("computersHome.add.connected.change", ["machine": machine])).nessiePageMargin()
+    NessieNotice(adminText("computersHome.add.connected.change", ["machine": machine]))
     AdminComputerButton(title: adminText("computersHome.add.connected.continue")) { step = .share }
   }
 

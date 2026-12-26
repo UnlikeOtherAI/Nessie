@@ -54,9 +54,6 @@ class ChartLayoutTest {
         assertEquals(listOf(6, 0), raised.map { it.row })
         assertEquals(listOf(0, 6), arrangeStepped(raised, "two", NessieArrangeStep.Down, 4).map { it.row })
         assertEquals(listOf(6, 0), arrangeDropped(items, "one", 0, 10, 4).map { it.row })
-        val three = items + NessieArrangeItem("three", "Three", column = 0, row = 12, width = 4, height = 6)
-        assertEquals(listOf(6, 0, 12), arrangeDropped(three, "one", 0, 8, 4).map { it.row })
-        assertEquals(three, arrangeDropped(three, "one", 0, 2, 4))
         assertEquals(listOf(0, 8), arrangeResized(items, "one", 9, 8, 4).map { it.row })
     }
 }

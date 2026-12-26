@@ -74,7 +74,7 @@ export const loadCommsOverviewTrend = async (
   const openedIds = opened.map((row) => row.id)
   const closedIds = closed.map((row) => row.id)
   const [openedDays, closedDays] = await Promise.all([
-    openedIds.length === 0 ? Promise.resolve<DayCount[]>([]) : prisma.$queryRaw<DayCount[]>`
+    prisma.$queryRaw<DayCount[]>`
       SELECT to_char((created_at AT TIME ZONE 'UTC') AT TIME ZONE ${timeZone}, 'YYYY-MM-DD') AS day,
              count(*) AS count
       FROM comms_conversations
@@ -82,7 +82,7 @@ export const loadCommsOverviewTrend = async (
         AND ((created_at AT TIME ZONE 'UTC') AT TIME ZONE ${timeZone})::date
           BETWEEN ${previousStart}::date AND ${today}::date
       GROUP BY 1`,
-    closedIds.length === 0 ? Promise.resolve<DayCount[]>([]) : prisma.$queryRaw<DayCount[]>`
+    prisma.$queryRaw<DayCount[]>`
       SELECT day, count(DISTINCT conversation_id) AS count
       FROM (
         SELECT conversation_id,

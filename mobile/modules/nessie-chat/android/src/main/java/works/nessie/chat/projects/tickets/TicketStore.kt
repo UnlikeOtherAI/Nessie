@@ -73,9 +73,6 @@ internal class TicketStore(
         private set
     var comments by mutableStateOf(emptyList<JSONObject>())
     var commentsNext: String? by mutableStateOf(null)
-    /** True until the first page of comments was read or failed. */
-    var commentsUnread by mutableStateOf(true)
-        private set
     /** The ticket's history, newest first, with what is not read yet and how the page ended. */
     var activity by mutableStateOf(emptyList<JSONObject>())
     var activityNext: String? by mutableStateOf(null)
@@ -373,9 +370,7 @@ internal class TicketStore(
         failures = failures - "comments"
         val after = commentsNext?.takeIf { older }?.let { "&cursor=${segment(it)}" }.orEmpty()
         val page = read("$taskPath/comments?limit=50$after", "comments")
-        if (!session.active()) return
-        commentsUnread = false
-        if (page != null) takeComments(page.obj("data"), older)
+        if (session.active() && page != null) takeComments(page.obj("data"), older)
     }
 
     private fun takeComments(page: JSONObject, appending: Boolean) {

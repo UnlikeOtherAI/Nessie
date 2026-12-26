@@ -16,28 +16,16 @@ const MAX_FAST_MEMBER_BYTES = 256 * 1024
 const DATA_DESCRIPTOR = 0x08
 const STANDARD_FLAGS = 0x080e // UTF-8, data descriptor, and DEFLATE compression options.
 
-// AdmZip creates entries for missing ancestors. Limit names and decode count before it builds the index.
-export const createBoundedAdmZipDecoder = (options: {
-  maxEntries: number
-  maxNameBytes?: number
-  maxDepth?: number
-}) => {
-  const maxNameBytes = options.maxNameBytes ?? MAX_NAME_BYTES
-  const maxDepth = options.maxDepth ?? 16
-  const maxDecodes = options.maxEntries * 3
-  let decodes = 0
-  return {
-    encode: (name: string) => Buffer.from(name),
-    decode: (name: Buffer) => {
-      decodes += 1
-      if (decodes > maxDecodes) throw new Error('ZIP entry limit exceeded')
-      const decoded = name.toString('utf8')
-      if (name.length > maxNameBytes || decoded.split('/').length > maxDepth) {
-        throw new Error('ZIP name exceeds safe path bounds')
-      }
-      return decoded
-    },
-  }
+// AdmZip creates entries for missing ancestors. Limit names before it builds the index.
+const decoder = {
+  encode: (name: string) => Buffer.from(name),
+  decode: (name: Buffer) => {
+    const decoded = name.toString('utf8')
+    if (name.length > MAX_NAME_BYTES || decoded.split('/').length > 16) {
+      throw new Error('ZIP name requires the fallback reader')
+    }
+    return decoded
+  },
 }
 
 const compressedMember = (bytes: Buffer, member: AdmZip.IZipEntry): Buffer | undefined => {
@@ -86,7 +74,6 @@ export const readOrdinaryZipFiles = async (
   bytes: Buffer,
   entries: readonly ArchiveEntry[],
   sourceNames: ReadonlyMap<string, string>,
-  onlyEntry?: string,
 ): Promise<Map<string, Buffer> | undefined> => {
   if (bytes.length < LOCAL_HEADER_BYTES || bytes.readUInt32LE() !== LOCAL_FILE_HEADER) return undefined
 
@@ -106,14 +93,13 @@ export const readOrdinaryZipFiles = async (
   }
 
   try {
-    const options = { noSort: true, decoder: createBoundedAdmZipDecoder({ maxEntries: 1000 }) }
+    const options = { noSort: true, decoder }
     const zip = new AdmZip(bytes, options)
     if (zip.getEntryCount() !== entries.length) return undefined
     const members = new Map(zip.getEntries().map((member) => [member.entryName, member]))
     const files = new Map<string, Buffer>()
     for (const entry of entries) {
       if (entry.isDirectory || entry.size > MAX_FAST_MEMBER_BYTES) continue
-      if (onlyEntry !== undefined && entry.name !== onlyEntry) continue
       const sourceName = sourceNames.get(entry.name) ?? entry.name
       const member = members.get(sourceName)
       if (!member || member.isDirectory || member.header.size !== entry.size

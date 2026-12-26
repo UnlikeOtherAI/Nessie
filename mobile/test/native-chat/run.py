@@ -20,7 +20,7 @@ def main():
         ],
         "agent-conversations": [
             "ChatWire", "Catalogue.generated", "ChatPath", "ChatCardCatalogue", "ConversationRules", "ConversationMove",
-            "ChatSeeds", "Admin/AdminViewer", "AgentConversationList",
+            "ChatSeeds", "AgentConversationList",
         ],
         "chat-conversation-logic": ["ChatWire", "ChatIdentityArt", "ChatConversationLogic"],
         "pad-column-sizing": ["Catalogue.generated", "MenuColumnLanes", "PadColumnSizing"],

@@ -1,9 +1,0 @@
-{
-  "schema": 1,
-  "audience": "ios",
-  "title": "Copying and finding in spreadsheets, corrected in the iPhone and iPad apps",
-  "changes": [
-    "When you copy cells and some of them are empty, pasting now also empties the cells they land on.",
-    "Find follows you when you switch to another sheet, so Replace no longer changes the sheet you left."
-  ]
-}

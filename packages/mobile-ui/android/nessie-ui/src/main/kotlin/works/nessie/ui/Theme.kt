@@ -85,9 +85,6 @@ val LocalNessieTextScale = staticCompositionLocalOf { 1f }
 /** The surface of the screen a view sits on, so a section knows what it has to stand out from. */
 internal val LocalNessieScreenSurface = staticCompositionLocalOf { NessieScreenSurface.Plain }
 
-/** What a row stands on, for one that has to cover what is under it. Unspecified outside a section. */
-internal val LocalNessieRowFill = staticCompositionLocalOf { Color.Unspecified }
-
 /** What is in force where a view is drawn. Components read `palette`; a screen reads `theme` only to switch scope. */
 object NessieTheme {
     val theme: NessieThemeSpec

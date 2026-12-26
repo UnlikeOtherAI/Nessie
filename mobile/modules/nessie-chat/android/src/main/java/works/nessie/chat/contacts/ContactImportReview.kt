@@ -56,7 +56,7 @@ internal fun ContactImportReview(
         if (invalid > 0) NessieSwitchRow(session.contactsCount("add.review.problems", invalid), problems,
             { problems = it }, detail = session.contacts("add.review.showThem"))
         ImportColumnsUsed(session, batch)
-        PageButton(session.contacts("add.review.columnsChangeLabel"), actions.busy == null, onClick = remap)
+        PageButton(session.contacts("add.review.columnsChangeLabel"), actions.busy == null, remap)
         if (people.size >= 8) ClientsField(session.contacts("add.review.search"), query) { query = it }
         PageNote(session.contacts("add.review.ticked", "ticked" to selected.size, "total" to eligible.size))
         if (eligible.size > 1) {

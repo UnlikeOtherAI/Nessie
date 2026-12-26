@@ -41,51 +41,47 @@ internal fun ClientsAccountServiceEditor(
             close()
         }
     }
-    LaunchedEffect(Unit) { actions.clearError() }
-    val leave = { actions.clearError(); close() }
-    val title = dialog(if (fresh) "addTitle" else "editTitle", "name" to service.text("name"))
-    NessieSheet(title, isPresented = true, onClose = leave, size = NessieSheetSize.Large) {
-        AccountsField(dialog("name"), draft.name, { draft = draft.copy(name = it) }, error = problem("name"),
-            placeholder = dialog("namePlaceholder"))
-        AccountsField(dialog("procedure"), draft.procedure, { draft = draft.copy(procedure = it) },
-            help = dialog("procedureHelp"), error = problem("procedure"),
-            placeholder = dialog("procedurePlaceholder"), multiline = true)
-        AccountsServiceFieldsEditor(session, draft.fields, issues) { draft = draft.copy(fields = it) }
-        AccountsServiceCapabilityEditor(session, draft, actions) { draft = it }
-        problem("capability")?.let { AccountsWarning(it, NessieTone.Danger) }
-        val effects = listOf("read", "act").map { it to label("services.effect.$it") }
-        ClientMarketingChoice(dialog("effect"), draft.effect, effects) {
-            draft = draft.choose(it, canAuto)
-        }
-        if (!web) ClientMarketingChoice(dialog("identity"), draft.identity, listOf("sender", "none").map {
-            it to label("services.identity.$it")
-        }) { draft = draft.copy(identity = it) }
-        PageNote(if (web) dialog("webSender") else dialog("identityHelp.${draft.identity}"))
-        problem("identity")?.let { AccountsWarning(it, NessieTone.Danger) }
-        NessieSwitchRow(dialog("approval"), draft.approval == "ask", {
-            draft = draft.copy(approval = if (it) "ask" else "automatic", approvalChosen = true)
-        }, lockedReason = if (!canAuto && draft.approval == "ask") dialog("approvalManagerOnly") else null)
-        PageNote(dialog("approvalHelp.${draft.approval}"))
-        if (!canAuto && draft.approval != "ask") PageNote(dialog("approvalManagerOnly"))
-        NessieSection(title = dialog("more")) {
-            AccountsField(dialog("perCustomerPerDay"), draft.daily, { draft = draft.copy(daily = it) },
-                keyboard = KeyboardType.Number)
-            AccountsField(dialog("perEndpointPerHour"), draft.hourly, { draft = draft.copy(hourly = it) },
-                help = dialog("limitsHelp", "customer" to 20, "channel" to 100), error = problem("limits"),
-                keyboard = KeyboardType.Number)
-        }
-        problem("form")?.let { AccountsWarning(it, NessieTone.Danger) }
-        error?.let { AccountsWarning(it, NessieTone.Danger) }
-        PageButton(if (!fresh) label("common.save") else dialog(if (actions.busy != null) "creating" else "create"),
-            actions.busy == null) {
-            tried = true
-            draft.check(provider).payload?.let { write("service", "PUT", it) }
-        }
-        PageButton(label("common.cancel"), actions.busy == null, onClick = leave)
-        if (!fresh) PageButton(dialog("remove"), actions.busy == null) { removing = true }
-        NessieConfirm(isPresented = removing, title = dialog("removeTitle", "name" to service.text("name")),
-            message = dialog("removeBody"), confirmTitle = dialog("remove"), cancelTitle = label("common.cancel"),
-            onDismiss = { removing = false },
-            onConfirm = { write("remove", "DELETE", clientMarketingBody("remove" to true)) })
+    NessiePageHeader(dialog(if (fresh) "addTitle" else "editTitle", "name" to service.text("name")))
+    AccountsField(dialog("name"), draft.name, { draft = draft.copy(name = it) }, error = problem("name"),
+        placeholder = dialog("namePlaceholder"))
+    AccountsField(dialog("procedure"), draft.procedure, { draft = draft.copy(procedure = it) },
+        help = dialog("procedureHelp"), error = problem("procedure"),
+        placeholder = dialog("procedurePlaceholder"), multiline = true)
+    AccountsServiceFieldsEditor(session, draft.fields, issues) { draft = draft.copy(fields = it) }
+    AccountsServiceCapabilityEditor(session, draft, actions) { draft = it }
+    problem("capability")?.let { AccountsWarning(it, NessieTone.Danger) }
+    val effects = listOf("read", "act").map { it to label("services.effect.$it") }
+    ClientMarketingChoice(dialog("effect"), draft.effect, effects) {
+        draft = draft.choose(it, canAuto)
     }
+    if (!web) ClientMarketingChoice(dialog("identity"), draft.identity, listOf("sender", "none").map {
+        it to label("services.identity.$it")
+    }) { draft = draft.copy(identity = it) }
+    PageNote(if (web) dialog("webSender") else dialog("identityHelp.${draft.identity}"))
+    problem("identity")?.let { AccountsWarning(it, NessieTone.Danger) }
+    NessieSwitchRow(dialog("approval"), draft.approval == "ask", {
+        draft = draft.copy(approval = if (it) "ask" else "automatic", approvalChosen = true)
+    }, lockedReason = if (!canAuto && draft.approval == "ask") dialog("approvalManagerOnly") else null)
+    PageNote(dialog("approvalHelp.${draft.approval}"))
+    if (!canAuto && draft.approval != "ask") PageNote(dialog("approvalManagerOnly"))
+    NessieSection(title = dialog("more")) {
+        AccountsField(dialog("perCustomerPerDay"), draft.daily, { draft = draft.copy(daily = it) },
+            keyboard = KeyboardType.Number)
+        AccountsField(dialog("perEndpointPerHour"), draft.hourly, { draft = draft.copy(hourly = it) },
+            help = dialog("limitsHelp", "customer" to 20, "channel" to 100), error = problem("limits"),
+            keyboard = KeyboardType.Number)
+    }
+    problem("form")?.let { AccountsWarning(it, NessieTone.Danger) }
+    error?.let { AccountsWarning(it, NessieTone.Danger) }
+    PageButton(if (!fresh) label("common.save") else dialog(if (actions.busy != null) "creating" else "create"),
+        actions.busy == null) {
+        tried = true
+        draft.check(provider).payload?.let { write("service", "PUT", it) }
+    }
+    PageButton(label("common.cancel"), actions.busy == null, close)
+    if (!fresh) PageButton(dialog("remove"), actions.busy == null) { removing = true }
+    NessieConfirm(isPresented = removing, title = dialog("removeTitle", "name" to service.text("name")),
+        message = dialog("removeBody"), confirmTitle = dialog("remove"), cancelTitle = label("common.cancel"),
+        onDismiss = { removing = false },
+        onConfirm = { write("remove", "DELETE", clientMarketingBody("remove" to true)) })
 }

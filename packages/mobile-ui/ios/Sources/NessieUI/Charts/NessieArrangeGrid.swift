@@ -191,9 +191,8 @@ public struct NessieArrangeGrid<Content: View>: View {
           Spacer(minLength: NessieSpace.s0)
           NessieMoreButton(sections: [entries, actions(item.id)])
         }
-        // No taller than its cells, or it would draw past the tile and the page would end too early.
         content(item.id)
-          .frame(maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: .top)
+          .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
           .clipped()
       }
       .overlay(alignment: .bottomTrailing) {

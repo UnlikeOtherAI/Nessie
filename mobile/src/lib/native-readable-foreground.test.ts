@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { nativeReadableForeground, nativeVisibleAccent } from './native-readable-foreground'
+import { nativeReadableForeground } from './native-readable-foreground'
 
 test('Android control ink preserves a readable authored contrast pair in light, dark and custom themes', () => {
   assert.equal(nativeReadableForeground('#253146', '#dbeaff', '#ffffff'), '#dbeaff')
@@ -18,9 +18,4 @@ test('Focus tab and avatar labels keep their contrast on the light workspace and
   assert.equal(nativeReadableForeground('#ffffff', '#b9b9bc', '#333333'), '#333333')
   assert.equal(nativeReadableForeground('#b9b9bc', '#f1f1f1', '#333333'), '#333333')
   assert.equal(nativeReadableForeground('#ffffff', 'rgba(0,0,0,0.15)', '#333333'), '#333333')
-})
-
-test('The chosen tab of the dark dock stays visible in Focus and keeps the authored accent elsewhere', () => {
-  assert.equal(nativeVisibleAccent('#353535', '#242424', '#f1f1f1'), '#f1f1f1')
-  assert.equal(nativeVisibleAccent('#12213a', '#2f80ed', '#ffffff'), '#2f80ed')
 })

@@ -147,7 +147,7 @@ private fun SignatureFields(
             if (change == null) PageNote(outreachCopy(session, "s.compose.addressOff"))
             PageButton(session.mail("sig.compose.turnOn"), editable) { signature.turnOn { change?.invoke(true) } }
         }
-        signature.canAdd -> PageButton(session.mail("sig.compose.addCompany"), editable, onClick = signature::add)
+        signature.canAdd -> PageButton(session.mail("sig.compose.addCompany"), editable, signature::add)
     }
 }
 

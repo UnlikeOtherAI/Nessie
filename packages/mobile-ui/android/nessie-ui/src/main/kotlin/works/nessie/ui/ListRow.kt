@@ -112,10 +112,8 @@ private fun RowLeading(leading: NessieRowLeading, destructive: Boolean) {
                 else -> palette.toneFill(leading.tone)
             },
         )
-        // The title already says the name the picture would speak.
         is NessieRowLeading.Avatar -> NessieAvatar(
             leading.name,
-            modifier = Modifier.clearAndSetSemantics {},
             image = leading.image,
             icon = leading.icon,
             shape = leading.shape,
@@ -245,9 +243,7 @@ fun NessieListRow(
     if (onClick == null) {
         Column(modifier) { row() }
     } else {
-        // The ticked row of several is the selected one to a screen reader, as the open row is.
-        val chosen = isSelected || accessory == NessieRowAccessory.Check
-        NessiePressable(onClick, modifier, isSelected = chosen, label = accessibilityLabel?.takeIf { labelled }) { row() }
+        NessiePressable(onClick, modifier, isSelected = isSelected, label = accessibilityLabel?.takeIf { labelled }) { row() }
     }
 }
 

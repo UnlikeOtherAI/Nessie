@@ -5,11 +5,9 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.net.Uri
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import kotlinx.coroutines.async
@@ -124,9 +122,7 @@ private fun ConversationCallerSheet(
     val via = copy("call.inChannelVia", channel, provider)
     NessieSheet(copy("Call started"), true, { if (actions.busy == null) close() },
         subtitle = via.takeUnless { managesCalls }) {
-        if (managesCalls) Row(
-            Modifier.padding(horizontal = NessieSpace.s16), verticalAlignment = Alignment.CenterVertically,
-        ) {
+        if (managesCalls) Row(verticalAlignment = Alignment.CenterVertically) {
             NessieText(via.substringBeforeLast(provider), color = NessieColorRole.InkMuted)
             NessieLink(provider, onClick = {
                 close()

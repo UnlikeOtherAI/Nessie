@@ -8,7 +8,6 @@ import type { MarkdownAttachmentReader } from './markdown-projection.js'
 export const DOCX_IMPORT_MAX_BYTES = 10 * 1024 * 1024
 const MAX_EXPANDED_BYTES = 32 * 1024 * 1024
 export const DOCX_IMPORT_BODY_MAX_BYTES = 5 * 1024 * 1024
-const MAX_DOCX_IMAGES = 100
 const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 
 export const isDocxAttachment = (attachment: { filename: string; mime: string }): boolean =>
@@ -87,19 +86,14 @@ export const importDocxAttachment = async (
   const bytes = await readDocx(stream)
   try {
     await assertDocxArchive(bytes)
-    let totalImageBytes = 0
-    let imageCount = 0
     const converted = await mammoth.convertToHtml({ buffer: bytes }, {
       externalFileAccess: false,
       convertImage: mammoth.images.imgElement(async image => {
-        imageCount += 1
-        if (imageCount > MAX_DOCX_IMAGES) refuse('Word document contains too many embedded images')
         if (!['image/png', 'image/jpeg', 'image/gif', 'image/webp'].includes(image.contentType)) {
           return refuse('This Word document contains an unsupported image format')
         }
         const content = await image.read('base64')
-        totalImageBytes += content.length
-        if (totalImageBytes > DOCX_IMPORT_BODY_MAX_BYTES) refuse('Word document images exceed the native import limit')
+        if (content.length > DOCX_IMPORT_BODY_MAX_BYTES) refuse('Word document images exceed the native import limit')
         return { src: `data:${image.contentType};base64,${content}` }
       }),
     })

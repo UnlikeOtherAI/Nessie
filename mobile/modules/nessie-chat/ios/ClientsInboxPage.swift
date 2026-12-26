@@ -14,21 +14,10 @@ func inboxPath(_ path: String, _ query: [String: String]) -> String {
   return fields.isEmpty ? path : path + "?" + fields.joined(separator: "&")
 }
 
-private enum InboxDateFormatter {
-  static let lock = NSLock()
-  static let fractional: ISO8601DateFormatter = {
-    let format = ISO8601DateFormatter()
-    format.formatOptions.insert(.withFractionalSeconds)
-    return format
-  }()
-  static let plain = ISO8601DateFormatter()
-}
-
 func inboxDate(_ raw: String) -> Date? {
-  guard !raw.isEmpty else { return nil }
-  return InboxDateFormatter.lock.withLock {
-    InboxDateFormatter.fractional.date(from: raw) ?? InboxDateFormatter.plain.date(from: raw)
-  }
+  let format = ISO8601DateFormatter()
+  format.formatOptions.insert(.withFractionalSeconds)
+  return format.date(from: raw) ?? ISO8601DateFormatter().date(from: raw)
 }
 
 struct ClientsInboxPage: View {
@@ -97,7 +86,7 @@ private struct ClientsInboxQueue: View {
   }
 
   var body: some View {
-    ThemedList {
+    List {
       HStack {
         Image(systemName: "magnifyingglass").accessibilityHidden(true)
         TextField(inboxText("search.placeholder"), text: $search).submitLabel(.search)
@@ -255,14 +244,6 @@ private struct ClientsInboxQueue: View {
       args[["team": "teamId", "endpoint": "endpointId"][key] ?? key] = query[key]
     }
     if more { args["cursor"] = cursor }
-    let initialPath = inboxPath("/api/v1/comms/conversations", args)
-    if !more, !current, let cached = api.cachedGet(initialPath) {
-      rows = cached["conversations"].items
-      cursor = cached["nextCursor"].text
-      loaded = true
-      rowsKey = filter
-      rowsGrant = revision
-    }
     do {
       let visibleCount = !more && current ? rows.count : 0
       var next = more ? rows : []

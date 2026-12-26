@@ -34,9 +34,8 @@ extension TablePage {
         if let failure = model.rowsFailure { failedRead(failure) }
         TableGrid(
           model: model, grid: grid, layout: layout, client: client, tableID: tableID, lit: live.cells,
-          selection: $selection, heading: { (heading, pressedPlace) = ($0, $1) },
-          footing: { (footing, pressedPlace) = ($0, $1) }, failed: { toast = NessieToast($0) })
-          .overlay { columnMenus }
+          selection: $selection, heading: { heading = $0 }, footing: { footing = $0 },
+          failed: { toast = NessieToast($0) })
         if !isCramped { underGrid(detail) }
         gridBar
       } else {
@@ -80,23 +79,15 @@ extension TablePage {
 
   // MARK: The menu of a column
 
-  /// What a column's name offers, and what can stand under it. The menu points at what was pressed.
-  private var columnMenus: some View {
-    Color.clear
-      .frame(width: pressedPlace.width, height: pressedPlace.height)
+  /// What a column's name offers, what can stand under it, and the question before it is removed.
+  func gridMenus(_ view: some View) -> some View {
+    view
       .nessieActions(
         heading.map { tablesText("header.menu", ["name": $0.name]) } ?? "", isPresented: shown($heading),
         items: heading.map(headingItems) ?? [], cancelTitle: tablesText("query.saveView.cancel"))
       .nessieActions(
         footing.map { tablesText("footer.menu", ["name": $0.name]) } ?? "", isPresented: shown($footing),
         items: footing.map(footingItems) ?? [], cancelTitle: tablesText("query.saveView.cancel"))
-      .position(x: pressedPlace.midX, y: pressedPlace.midY)
-      .allowsHitTesting(false)
-  }
-
-  /// The question before a column is removed.
-  func gridMenus(_ view: some View) -> some View {
-    view
       .nessieConfirm(
         tablesText("remove.title"), isPresented: shown($removing),
         message: tablesText("remove.body", ["name": removing?.name ?? ""]),

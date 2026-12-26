@@ -146,7 +146,7 @@ internal fun CalendarPage(session: PageSession) {
                     label == "$key:$category" -> session.copy("$key:other", count)
                     else -> label
                 })
-                PageButton(session.copy("Done"), actions.busy == null, onClick = ::dismiss)
+                PageButton(session.copy("Done"), actions.busy == null, ::dismiss)
             }
         }
         read.value?.let { data ->
@@ -322,14 +322,12 @@ private fun CalendarEditor(
                     val names = missing.joinToString(", ") { session.calendarPerson(it) }
                     NessieNotice(session.copy.text("ClientsCalendar", "schedule.noAddress", "names" to names))
                 }
-                PageNote(session.cal("schedule.howItWorks"), margin = false)
+                PageNote(session.cal("schedule.howItWorks"))
                 if (guestsInvalid) NessieErrorState(session.copy.text("ClientsCalendar", "schedule.guestsInvalid",
                     "max" to MEETING_MOST_GUESTS), layout = NessieStateLayout.Inline)
                 refusal?.let { reason ->
                     NessieNotice(session.cal("schedule.refusal.$reason"), tone = NessieTone.Warning)
-                    PageButton(session.cal("schedule.openAccounts"), margin = false) {
-                        session.open("/settings/accounts?tab=mail")
-                    }
+                    PageButton(session.cal("schedule.openAccounts")) { session.open("/settings/accounts?tab=mail") }
                 }
             }
             if (actions.busy != "event") unconfirmed?.let { attempt ->

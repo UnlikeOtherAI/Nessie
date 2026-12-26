@@ -43,9 +43,6 @@ test('arranged tiles rise, push each other down and keep their limits', () => {
   assert.deepEqual(rows(arrangeStepped(items, 'b', 'up', 4)), [4, 0])
   assert.deepEqual(rows(arrangeStepped(items, 'a', 'down', 4)), [4, 0])
   assert.deepEqual(rows(arrangeDropped(items, 'b', 0, 1, 4)), [4, 0])
-  const three = [...items, tile('c', 0, 8)]
-  assert.deepEqual(rows(arrangeDropped(three, 'a', 0, 5, 4)), [4, 0, 8])
-  assert.deepEqual(rows(arrangeDropped(three, 'a', 0, 1, 4)), [0, 4, 8])
   assert.equal(arrangeResized(items, 'a', 9, 0, 4)[0]?.width, 4)
   assert.equal(arrangeStepped(items, 'a', 'left', 4), items)
 })

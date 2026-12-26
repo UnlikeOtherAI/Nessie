@@ -2,7 +2,6 @@ import { registerActivityRoutes } from '../../routes/activity.js'
 import { registerAlertRoutes } from '../../routes/alerts.js'
 import { registerCallRoutes } from '../../routes/calls.js'
 import { registerChannelRoutes } from '../../routes/channels.js'
-import { registerChannelsHomeRoute } from '../../routes/channels-home.js'
 import { registerDeviceRoutes } from '../../routes/devices.js'
 import { registerEventRoutes } from '../../routes/events.js'
 import { registerFavoriteRoutes } from '../../routes/favorites.js'
@@ -20,7 +19,6 @@ type Context = Pick<SectionContext, 'deps'>
 export function registerSection(app: FastifyInstance, context: Context): void {
   const { deps } = context
   registerChannelRoutes(app, deps)
-  registerChannelsHomeRoute(app, deps)
   registerCallRoutes(app, deps)
   registerMeetingLinkRoutes(app, deps)
   registerDeviceRoutes(app, deps)

@@ -83,7 +83,7 @@ internal fun NewsletterDesigner(
         if (error.isNotEmpty()) NessieErrorState(error, layout = NessieStateLayout.Inline)
         if (job == null) {
             ClientMarketingField(label("builder.designer.placeholder"), input, { input = it }, true)
-            PageButton(label("builder.designer.ask"), enabled && input.isNotBlank(), onClick = ::start)
+            PageButton(label("builder.designer.ask"), enabled && input.isNotBlank(), ::start)
         } else {
             NessieSpinner(label = session.copy("Loading…"))
             PageButton(label("actions.cancel")) { job?.cancel() }

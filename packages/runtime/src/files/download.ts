@@ -20,20 +20,9 @@ import type { Storage } from '../storage/index.js'
  * row that check returned.
  */
 
-// Only safe raster images and PDFs preview inline; active-content types such as
-// image/svg+xml (regardless of case or parameters) must always download.
-const INLINE_DISPOSITION_MIMES = new Set([
-  'image/png',
-  'image/jpeg',
-  'image/gif',
-  'image/webp',
-  'image/avif',
-  'image/bmp',
-  'application/pdf',
-])
-
-export const canonicalMimeEssence = (mime: string): string =>
-  mime.split(';', 1)[0]?.trim().toLowerCase() ?? ''
+// image/svg+xml is an active-content type (it can carry <script>), so it must
+// never be served inline — only raster images and PDFs preview in-browser.
+const INLINE_DISPOSITION_MIMES = new Set(['application/pdf'])
 
 /**
  * Inline preview or save-to-disk, decided from the stored MIME type alone.
@@ -45,7 +34,8 @@ export const canonicalMimeEssence = (mime: string): string =>
  * file's size.
  */
 export const attachmentDisposition = (mime: string): 'attachment' | 'inline' =>
-  INLINE_DISPOSITION_MIMES.has(canonicalMimeEssence(mime))
+  (mime.startsWith('image/') && mime !== 'image/svg+xml')
+  || INLINE_DISPOSITION_MIMES.has(mime)
     ? 'inline'
     : 'attachment'
 
@@ -117,8 +107,7 @@ export const resolveAttachmentDownload = async (
 ): Promise<AttachmentDownload | null> => {
   const sign = storage.signedDownloadUrl?.bind(storage)
   // Media needs browser range requests even below the ordinary download threshold.
-  const essence = canonicalMimeEssence(attachment.mime)
-  const media = essence.startsWith('audio/') || essence.startsWith('video/')
+  const media = attachment.mime.startsWith('audio/') || attachment.mime.startsWith('video/')
   if (sign && (media || attachment.sizeBytes >= BigInt(options.minBytes))) {
     try {
       const url = await sign(attachment.storageKey, {

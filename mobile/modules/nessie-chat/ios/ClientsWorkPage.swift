@@ -70,10 +70,9 @@ struct WorkRead<Content: View>: View {
   var otherwise: (Error) -> AnyView? = { _ in nil }
   @ViewBuilder let content: (ChatValue) -> Content
   @State private var result: (ClientsReadKey, Result<ChatValue, Error>)?
-  @State private var retryCount = 0
 
   var body: some View {
-    let key = ClientsReadKey(grant: ClientsGrant(api), query: ["path": path, "retry": String(retryCount)])
+    let key = ClientsReadKey(grant: ClientsGrant(api), query: ["path": path])
     let cached = api.cachedGet(path)
     Group {
       if let result, result.0 == key {
@@ -87,7 +86,7 @@ struct WorkRead<Content: View>: View {
           } else {
             VStack(alignment: .leading) {
               Text(workText(errorKey))
-              Button(workText("common.retry")) { retryCount += 1 }
+              Button(workText("common.retry")) { self.result = nil }
             }
           }
         }
@@ -99,7 +98,7 @@ struct WorkRead<Content: View>: View {
     }
     .task(id: key) {
       do {
-        let value = try await api.get(path, forceNetwork: retryCount > 0)
+        let value = try await api.get(path, forceNetwork: true)
         try Task.checkCancellation()
         if api.isActive { result = (key, .success(value)) }
       } catch {
@@ -128,19 +127,8 @@ struct WorkPager: View {
   }
 }
 
-private enum WorkDateFormatter {
-  static let lock = NSLock()
-  static let fractional: ISO8601DateFormatter = {
-    let formatter = ISO8601DateFormatter()
-    formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-    return formatter
-  }()
-  static let plain = ISO8601DateFormatter()
-}
-
 func workDate(_ raw: String) -> Date? {
-  guard !raw.isEmpty else { return nil }
-  return WorkDateFormatter.lock.withLock {
-    WorkDateFormatter.fractional.date(from: raw) ?? WorkDateFormatter.plain.date(from: raw)
-  }
+  let format = ISO8601DateFormatter()
+  format.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+  return format.date(from: raw) ?? ISO8601DateFormatter().date(from: raw)
 }

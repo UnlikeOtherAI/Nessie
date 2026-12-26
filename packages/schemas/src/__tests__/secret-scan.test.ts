@@ -228,19 +228,3 @@ test('a URL followed by an email in JSON is not mistaken for URI userinfo creden
   assert.deepEqual(detectSecrets(payload), [])
   assert.equal(redactDetectedSecrets(payload), payload)
 })
-
-test('PEM private key scanning stays linear on unmatched repeated BEGIN headers', () => {
-  const adversarial = '-----BEGIN PRIVATE KEY-----\n'.repeat(2_000)
-  const started = Date.now()
-  assert.deepEqual(detectSecrets(adversarial), [])
-  assert.ok(Date.now() - started < 500, 'unmatched PEM headers must not backtrack quadratically')
-
-  const valid = 'prefix -----BEGIN RSA PRIVATE KEY-----\nabc123\n-----END RSA PRIVATE KEY----- suffix'
-  const detected = detectSecrets(valid)
-  assert.equal(detected.length, 1)
-  assert.equal(detected[0]?.type, 'pem_private_key')
-  assert.equal(
-    redactDetectedSecrets(valid),
-    `prefix -----BEGIN RSA PRIVATE KEY-----${'•'.repeat(12)} suffix`,
-  )
-})

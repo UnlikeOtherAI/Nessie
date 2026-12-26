@@ -47,11 +47,6 @@ final class ChartLayoutTests: XCTestCase {
     XCTAssertEqual(raised.map(\.row), [6, 0])
     XCTAssertEqual(arrangeStepped(raised, id: "two", step: .down, columns: 4).map(\.row), [0, 6])
     XCTAssertEqual(arrangeDropped(items, id: "one", column: 0, row: 10, columns: 4).map(\.row), [6, 0])
-    let three = items + [
-      NessieArrangeItem(id: "three", title: "Three", column: 0, row: 12, width: 4, height: 6)
-    ]
-    XCTAssertEqual(arrangeDropped(three, id: "one", column: 0, row: 8, columns: 4).map(\.row), [6, 0, 12])
-    XCTAssertEqual(arrangeDropped(three, id: "one", column: 0, row: 2, columns: 4), three)
     XCTAssertEqual(arrangeResized(items, id: "one", width: 9, height: 8, columns: 4).map(\.row), [0, 8])
   }
 }

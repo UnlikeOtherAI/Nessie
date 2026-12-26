@@ -13,6 +13,8 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -135,10 +137,11 @@ internal fun ConversationEmojiPicker(
                         )
                     }
                     items(group.entries) { entry ->
-                        // The screen reader names an emoji itself, in the reader's language.
                         val glyph = entry.display(tone, query)
+                        val description = if (entry.glyph == glyph) entry.name else "${entry.name} $glyph"
                         NessieButton(
                             glyph, { onPick(glyph) },
+                            modifier = Modifier.semantics { contentDescription = description },
                             variant = NessieButtonVariant.Plain,
                             fullWidth = true,
                             enabled = !busy,

@@ -29,7 +29,7 @@ struct DevTicketPage: View {
   }
 
   var body: some View {
-    ThemedList {
+    List {
       DevRead(
         api: api, path: "/api/v1/executors/dev/work/" + ClientsLink.segment(taskID), loadingKey: "ticket.loading",
         errorKey: "ticket.loadError", revision: revision
@@ -173,10 +173,10 @@ private struct DevTicketWaiting: View {
                   Image(systemName: "arrow.up.right").accessibilityHidden(true)
                 }
               }
-              .buttonStyle(.prominent)
+              .buttonStyle(.borderedProminent)
             } else if !session["watchPath"].text.isEmpty {
               Button(devText("ticket.answerHere")) { navigate(session["watchPath"].text) }
-                .buttonStyle(.prominent)
+                .buttonStyle(.borderedProminent)
             }
           }
           .padding(.vertical, 4)

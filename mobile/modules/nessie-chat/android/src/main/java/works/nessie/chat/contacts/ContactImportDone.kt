@@ -55,7 +55,7 @@ internal fun ContactImportDone(
         }
     }
     if (batch.optInt("nextRowCursor") > 0) {
-        PageButton(session.contacts("profiles.showMore"), actions.busy == null, onClick = more)
+        PageButton(session.contacts("profiles.showMore"), actions.busy == null, more)
     }
     PageButton(session.contacts("import.downloadIssues"), actions.busy == null) {
         actions.submitRecovering("issues", session::importFailure) {

@@ -28,7 +28,7 @@ internal fun TicketChecklistSection(store: TicketStore) {
     val fail = session.proj("checklist.saveError")
     fun save(change: JSONObject) = store.change(fail) { store.editChecklist(change) }
 
-    NessieSection(title = session.ticket("taskDialog.checklistTab")) {
+    NessieSection(title = session.proj("checklist.title")) {
         when {
             "checklist" in store.failures ->
                 TicketFailure(session.ticket("checklist.loadError")) { scope.launch { store.readChecklist() } }
@@ -218,7 +218,9 @@ private fun TicketStepMenu(
             ),
         )
     }
-    NessieMoreButton(listOf(items), Modifier.padding(end = NessieSpace.s8), label = more)
+    NessieMenu(
+        listOf(items), label = more, modifier = Modifier.padding(end = NessieSpace.s8),
+    ) { NessieIconButton(NessieIconName.Ellipsis, more, onClick = {}) }
 }
 
 /** The next step, and the way to remove a checklist that holds none. */

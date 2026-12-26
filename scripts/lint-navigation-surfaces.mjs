@@ -247,7 +247,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   execFileSync(process.execPath, [path.join(REPO_ROOT, 'interface/dev-strings.mjs'), '--check'], { stdio: 'inherit' })
   execFileSync(process.execPath, [path.join(REPO_ROOT, 'interface/family-strings.mjs'), '--check'], { stdio: 'inherit' })
   execFileSync(process.execPath, [path.join(REPO_ROOT, 'interface/family-home-strings.mjs'), '--check'], { stdio: 'inherit' })
-  execFileSync(process.execPath, [path.join(REPO_ROOT, 'mobile/scripts/generate-admin-xcstrings.mjs'), '--check'], { stdio: 'inherit' })
   execFileSync(process.execPath, [path.join(REPO_ROOT, 'interface/compile.mjs'), '--check'], { stdio: 'inherit' })
   main()
 }

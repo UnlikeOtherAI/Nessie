@@ -48,9 +48,6 @@ final class PadColumns: NSObject, UINavigationControllerDelegate {
   private(set) var supplementaryController: InboxScreenController?
   private let state = PadSectionsState()
   private let root = UIHostingController(rootView: AnyView(EmptyView()))
-  private lazy var rootFrame = PadListFrame(root)
-  /// The open section's list as it stands over the sections.
-  private var listFrame: PadListFrame?
   let palette: ChatPalette
   let toShell: (_ id: String, _ value: String) -> Void
   /// The history controls under the list column (`PadColumnHistory.swift`).
@@ -116,8 +113,8 @@ final class PadColumns: NSObject, UINavigationControllerDelegate {
       content: PadSectionsView(state: state) { [weak self] key in self?.choose(key) }))
     root.navigationItem.backButtonDisplayMode = .minimal
     root.view.backgroundColor = UIColor(palette.rail)
-    wanted = [rootFrame]
-    list.setViewControllers([rootFrame], animated: false)
+    wanted = [root]
+    list.setViewControllers([root], animated: false)
     list.delegate = self
     split.setViewController(list, for: .primary)
     split.setViewController(secondaryContainer, for: .secondary)
@@ -335,15 +332,14 @@ final class PadColumns: NSObject, UINavigationControllerDelegate {
     listSection = nil
     browsing = false
     screen = nil
-    listFrame = nil
     homeController?.dispose()
     homeController = nil
     listBar = nil
     signedIn = false
     setHistory(nil)
     setSupplementary(nil)
-    wanted = [rootFrame]
-    list.setViewControllers([rootFrame], animated: false)
+    wanted = [root]
+    list.setViewControllers([root], animated: false)
     arrange()
   }
 
@@ -370,12 +366,12 @@ final class PadColumns: NSObject, UINavigationControllerDelegate {
     settling?.cancel()
     settling = nil
     let showsList = signedIn && listSection != nil && !browsing
-    var next: [UIViewController] = [rootFrame]
+    var next: [UIViewController] = [root]
     if showsList {
       if listSection == "channels", let homeController {
-        next.append(framed(homeController))
+        next.append(homeController)
       } else if let listPage {
-        next.append(framed(listPage))
+        next.append(listPage)
       } else {
         if screen == nil || (menu != nil && screen?.menuID != nil && screen?.menuID != menu?.model.id) {
           screen = MenuScreenController(address: "", palette: palette) {
@@ -386,7 +382,7 @@ final class PadColumns: NSObject, UINavigationControllerDelegate {
         if let menu, let screen, screen.menuID == nil || screen.menuID == menu.model.id {
           screen.update(menu)
         }
-        if let screen { next.append(framed(screen)) }
+        if let screen { next.append(screen) }
       }
     }
     refreshBars()
@@ -410,13 +406,6 @@ final class PadColumns: NSObject, UINavigationControllerDelegate {
     } else {
       list.popToRootViewController(animated: animated)
     }
-  }
-
-  private func framed(_ content: UIViewController) -> PadListFrame {
-    if let listFrame, listFrame.content === content { return listFrame }
-    let frame = PadListFrame(content)
-    listFrame = frame
-    return frame
   }
 
   private func refreshBars() {
@@ -464,7 +453,7 @@ final class PadColumns: NSObject, UINavigationControllerDelegate {
   func navigationController(_ controller: UINavigationController, didShow shown: UIViewController, animated: Bool) {
     // The person went back to the sections with the system's own control or gesture.
     if controller.viewControllers.count == 1, wanted.count > 1 {
-      wanted = [rootFrame]
+      wanted = [root]
       browsing = true
     }
   }

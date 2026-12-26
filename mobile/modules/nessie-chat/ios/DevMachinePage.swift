@@ -18,7 +18,7 @@ struct DevMachinePage: View {
   private var pausePath: String { "/api/v1/executors/" + ClientsLink.segment(machineID) + "/dev-pause" }
 
   var body: some View {
-    ThemedList {
+    List {
       DevRead(
         api: api, path: "/api/v1/executors/dev/machines", loadingKey: "machines.loading", errorKey: "machines.loadError",
         revision: revision

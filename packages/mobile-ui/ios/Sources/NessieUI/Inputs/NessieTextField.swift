@@ -71,7 +71,6 @@ public struct NessieFormField<Content: View>: View {
       }
     }
     .frame(maxWidth: .infinity, alignment: .leading)
-    .nessieSectionInset()
   }
 }
 
@@ -104,9 +103,9 @@ public struct NessieTextField: View {
       if let icon { NessieIcon(icon, role: .inkSubtle) }
       Group {
         if isSecure && !revealed {
-          SecureField(placeholder, text: $text, prompt: .placeholder(placeholder, palette))
+          SecureField(placeholder, text: $text)
         } else {
-          TextField(placeholder, text: $text, prompt: .placeholder(placeholder, palette))
+          TextField(placeholder, text: $text)
         }
       }
       .focused($focused)
@@ -122,21 +121,11 @@ public struct NessieTextField: View {
       }
     }
     .modifier(NessieFieldChrome(focused: focused, hasError: hasError))
-    .nessieSectionInset()
-  }
-}
-
-extension Text {
-  /// What an empty field suggests. Quieter than what a person has typed: left to itself, SwiftUI draws it in
-  /// the colour of the typed text.
-  static func placeholder(_ words: String, _ palette: NessiePalette) -> Text {
-    Text(words).foregroundColor(palette.inkSubtle)
   }
 }
 
 /// Several lines of text that grow with what is written, between a least and a most number of lines.
 public struct NessieTextArea: View {
-  @Environment(\.nessiePalette) private var palette
   @FocusState private var focused: Bool
   @Binding private var text: String
   private let placeholder: String
@@ -155,13 +144,12 @@ public struct NessieTextArea: View {
   }
 
   public var body: some View {
-    TextField(placeholder, text: $text, prompt: .placeholder(placeholder, palette), axis: .vertical)
+    TextField(placeholder, text: $text, axis: .vertical)
       .lineLimit(minLines...max(minLines, maxLines))
       .focused($focused)
       .nessieText(.body, .ink)
       .padding(.vertical, NessieSpace.s12)
       .modifier(NessieFieldChrome(focused: focused, hasError: hasError))
-      .nessieSectionInset()
   }
 }
 
@@ -261,8 +249,7 @@ public struct NessieSearchField: View {
   public var body: some View {
     HStack(spacing: NessieSpace.s8) {
       NessieIcon(.search, role: .inkSubtle)
-      let hint = placeholder ?? strings.search
-      TextField(hint, text: $text, prompt: .placeholder(hint, palette))
+      TextField(placeholder ?? strings.search, text: $text)
         .nessieText(.body, .ink)
         .submitLabel(.search)
         .autocorrectionDisabled()
@@ -276,6 +263,5 @@ public struct NessieSearchField: View {
     .padding(.horizontal, NessieSpace.s12)
     .frame(minHeight: NessieSize.controlCompact)
     .background(palette.surfaceRaised, in: RoundedRectangle.nessie(NessieRadius.md))
-    .nessieSectionInset()
   }
 }

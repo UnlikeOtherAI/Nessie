@@ -98,7 +98,7 @@ private class DocsSheetClip(
 internal suspend fun DocsSheetSession.copy(clipboard: ClipboardManager, cutting: Boolean) {
     val known = layout ?: return
     val open = sheet
-    val range = DocsSheetRules.copied(selection, rows, columns, known.usedRows, known.usedColumns)
+    val range = DocsSheetRules.used(selection, known.usedRows, known.usedColumns)
     val wide = minOf(range.right, range.left + DocsSheetRules.CELL_LIMIT - 1)
     val deep = minOf(range.bottom, range.top + DocsSheetRules.CELL_LIMIT / (wide - range.left + 1) - 1)
     try {

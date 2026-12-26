@@ -13,7 +13,7 @@ import {
 import {
   getAccessibleCatalogEntry,
 } from './mcp-catalog.js'
-import { endpointMatchesCatalogDefault, findApplicableLock } from './mcp-catalog-endpoint-lock.js'
+import { findApplicableLock } from './mcp-catalog-endpoint-lock.js'
 import {
   McpSecurityError,
   assertFirstPartyInstanceTransport,
@@ -349,29 +349,6 @@ export const createInstance = async (
   const transportConfig = remote
     ? remoteAddressTransport(remote, (await admitRemoteAddress(remote, input.connectionFields, input.urlSafety)).url)
     : input.transportConfig
-  const resolvedUrl = transportConfig && typeof transportConfig === 'object' && !Array.isArray(transportConfig)
-    && typeof (transportConfig as Record<string, unknown>).url === 'string'
-    ? String((transportConfig as Record<string, unknown>).url).trim()
-    : null
-  if (!remote && catalogEntry.organizationId === null && !input.managedProvision && resolvedUrl) {
-    if (!endpointMatchesCatalogDefault(catalogEntry, resolvedUrl)) {
-      throw new McpInstanceError(
-        MCP_INSTANCE_ERROR_CODES.TRANSPORT_CONFIG_INVALID,
-        'Global catalog apps cannot override their server endpoint.',
-      )
-    }
-  }
-  if (resolvedUrl && !isAdminActor(actorContext)) {
-    const endpointLock = await findApplicableLock(prisma, organizationId, null, resolvedUrl)
-    if (endpointLock) {
-      throw new McpInstanceError(
-        MCP_INSTANCE_ERROR_CODES.LOCKED,
-        endpointLock.scope === 'instance'
-          ? `"${endpointLock.label}" is locked for every organisation on this Nessie and cannot be installed`
-          : `"${endpointLock.label}" is locked by your organisation's admins and cannot be installed`,
-      )
-    }
-  }
   try {
     // A first-party entry's transport is Nessie's own seed, not a person's,
     // and its connection may not carry one of its own.

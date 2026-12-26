@@ -24,7 +24,7 @@ struct ClientsInboxEmailReview: View {
 
   var body: some View {
     NavigationStack {
-      ThemedForm {
+      Form {
         LabeledContent(inboxText("newEmail.from"), value: draft["mailboxAddress"].text)
         LabeledContent(inboxText("mail.to"), value: draft["to"].items.map(\.text).joined(separator: ", "))
         LabeledContent(inboxText("newEmail.subject"), value: draft["subject"].text)

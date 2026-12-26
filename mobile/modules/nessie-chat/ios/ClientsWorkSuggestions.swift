@@ -6,62 +6,49 @@ struct WorkSuggestions: View {
   let route: WorkRoute
   let team: String
   let navigate: (String) -> Void
-  var preloaded: ChatValue? = nil
-  var onChanged: (() -> Void)? = nil
   @State private var revision = 0
   @State private var dismissing: Task<Void, Never>?
   @State private var failed = false
 
   var body: some View {
-    Group {
-      if let preloaded, revision == 0 {
-        suggestionsContent(preloaded)
-      } else {
-        WorkRead(api: api, path: path, errorKey: "suggestions.loadFailed") { value in
-          suggestionsContent(value)
-        }.id(revision)
-      }
-    }.onDisappear { dismissing?.cancel(); dismissing = nil }
-  }
-
-  @ViewBuilder private func suggestionsContent(_ value: ChatValue) -> some View {
-    let rows = value["rows"].items
-    let review = route.value("review")
-    if !review.isEmpty {
-      Section(workText("merge.title")) {
-        if let suggestion = rows.first(where: { $0.id == review }), suggestion["other"] != .null {
-          WorkMerge(api: api, suggestion: suggestion) { pendingCRM in
-            revision += 1
-            onChanged?()
-            if let pendingCRM { navigate("/comms/customers/" + workSegment(pendingCRM)) }
-            else { navigate(route.updating(["review":""])) }
-          }.id(review)
-        } else { Text(workText("merge.gone")) }
-        Button(workText("common.back")) { navigate(route.updating(["review":""])) }
-      }
-    } else if value["total"].count > 0 {
-      Section(workText("suggestions.cardTitle", ["count":String(value["total"].count)])) {
-        ForEach(rows, id: \.id) { suggestion in
-          let merge = suggestion["kind"].text == "merge"
-          VStack(alignment: .leading, spacing: 6) {
-            Text(workText(merge ? "suggestions.group" : "suggestions.groupLink", [
-              "a":suggestion["contact"].label, "b":merge ? suggestion["other"].label : suggestion["record"].label]))
-            WorkEvidence(suggestion: suggestion)
-            HStack {
-              Button(workText("suggestions.review")) {
-                if merge { navigate(route.updating(["review":suggestion.id])) }
-                else { navigate("/comms/customers/" + workSegment(suggestion["contact"].id) + "?link=1") }
-              }
-              Spacer()
-              Button(workText(merge ? "suggestions.notSame" : "suggestions.notThem")) { dismissRow(suggestion.id) }
-            }.buttonStyle(.borderless).disabled(!suggestion["canAct"].yes || dismissing != nil)
-          }
+    WorkRead(api: api, path: path, errorKey: "suggestions.loadFailed") { value in
+      let rows = value["rows"].items
+      let review = route.value("review")
+      if !review.isEmpty {
+        Section(workText("merge.title")) {
+          if let suggestion = rows.first(where: { $0.id == review }), suggestion["other"] != .null {
+            WorkMerge(api: api, suggestion: suggestion) { pendingCRM in
+              revision += 1
+              if let pendingCRM { navigate("/comms/customers/" + workSegment(pendingCRM)) }
+              else { navigate(route.updating(["review":""])) }
+            }.id(review)
+          } else { Text(workText("merge.gone")) }
+          Button(workText("common.back")) { navigate(route.updating(["review":""])) }
         }
-        if failed { Text(workText("suggestions.answerFailed")).foregroundStyle(.red) }
-        WorkPager(page: value["page"].count, count: value["pageCount"].count) { navigate(route.updating(["suggestionPage":String($0)])) }
-        Button(workText("suggestions.viewAll")) { navigate(WorkRoute("/comms/customers").updating(["view":"suggestions","team":team])) }
+      } else if value["total"].count > 0 {
+        Section(workText("suggestions.cardTitle", ["count":String(value["total"].count)])) {
+          ForEach(rows, id: \.id) { suggestion in
+            let merge = suggestion["kind"].text == "merge"
+            VStack(alignment: .leading, spacing: 6) {
+              Text(workText(merge ? "suggestions.group" : "suggestions.groupLink", [
+                "a":suggestion["contact"].label, "b":merge ? suggestion["other"].label : suggestion["record"].label]))
+              WorkEvidence(suggestion: suggestion)
+              HStack {
+                Button(workText("suggestions.review")) {
+                  if merge { navigate(route.updating(["review":suggestion.id])) }
+                  else { navigate("/comms/customers/" + workSegment(suggestion["contact"].id) + "?link=1") }
+                }
+                Spacer()
+                Button(workText(merge ? "suggestions.notSame" : "suggestions.notThem")) { dismissRow(suggestion.id) }
+              }.buttonStyle(.borderless).disabled(!suggestion["canAct"].yes || dismissing != nil)
+            }
+          }
+          if failed { Text(workText("suggestions.answerFailed")).foregroundStyle(.red) }
+          WorkPager(page: value["page"].count, count: value["pageCount"].count) { navigate(route.updating(["suggestionPage":String($0)])) }
+          Button(workText("suggestions.viewAll")) { navigate(WorkRoute("/comms/customers").updating(["view":"suggestions","team":team])) }
+        }
       }
-    }
+    }.id(revision).onDisappear { dismissing?.cancel(); dismissing = nil }
   }
 
   private func dismissRow(_ id: String) {
@@ -71,7 +58,7 @@ struct WorkSuggestions: View {
       defer { dismissing = nil }
       do {
         try await api.get("/api/v1/comms/contact-suggestions/" + workSegment(id) + "/dismiss", "POST", ["dismiss":true])
-        if api.isActive && !Task.isCancelled { revision += 1; onChanged?() }
+        if api.isActive && !Task.isCancelled { revision += 1 }
       } catch { if !Task.isCancelled { failed = true } }
     }
   }

@@ -191,7 +191,7 @@ final class InboxScreenController: UIHostingController<AnyView> {
     }
     rootView = AnyView(LocalizedChatRoot(
       palette: palette,
-      content: contentView.id(path).id(ObjectIdentifier(api)).modifier(AssistantToolbar(owner: api.owner))))
+      content: contentView.id(ObjectIdentifier(api)).modifier(AssistantToolbar(owner: api.owner))))
     api.authorizationFailed = { send("renew", "") }
   }
 }

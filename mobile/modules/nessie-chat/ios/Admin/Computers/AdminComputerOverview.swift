@@ -254,7 +254,7 @@ private struct AdminComputerModels: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: NessieSpace.s16) {
-      if let error = actions.error { NessieNotice(error, tone: .danger).nessiePageMargin() }
+      if let error = actions.error { NessieNotice(error, tone: .danger) }
       AdminComputerLoad(
         id: "models:\(actions.revision)", load: { try await session.get("/api/v1/inference/local/hosts") }
       ) { reply in

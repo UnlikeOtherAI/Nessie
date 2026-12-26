@@ -45,7 +45,6 @@ fun NessieProgressBar(
     val shape = RoundedCornerShape(NessieRadius.full)
     Box(
         modifier
-            .nessieMargin()
             .fillMaxWidth()
             .height(NessieSpace.s6)
             .clip(shape)
@@ -84,7 +83,7 @@ private val NessieStepState.color: NessieColorRole
 @Composable
 fun NessieStepList(steps: List<NessieStep>, modifier: Modifier = Modifier) {
     val palette = LocalNessiePalette.current
-    Column(modifier.nessieMargin().fillMaxWidth()) {
+    Column(modifier.fillMaxWidth()) {
         steps.forEachIndexed { index, step ->
             Row(
                 Modifier.fillMaxWidth().height(IntrinsicSize.Min).semantics(mergeDescendants = true) {},
@@ -146,7 +145,7 @@ fun NessieTimelineItem(
 ) {
     val palette = LocalNessiePalette.current
     Row(
-        modifier.nessieMargin().fillMaxWidth().height(IntrinsicSize.Min),
+        modifier.fillMaxWidth().height(IntrinsicSize.Min),
         horizontalArrangement = Arrangement.spacedBy(NessieSpace.s12),
     ) {
         Column(
@@ -182,13 +181,7 @@ fun NessieTimelineItem(
 fun NessieCodeBlock(text: String, modifier: Modifier = Modifier, wraps: Boolean = true) {
     val palette = LocalNessiePalette.current
     val scroll = if (wraps) Modifier else Modifier.horizontalScroll(rememberScrollState())
-    Box(
-        modifier
-            .nessieMargin()
-            .fillMaxWidth()
-            .background(palette.surfaceSunken, RoundedCornerShape(NessieRadius.md))
-            .then(scroll),
-    ) {
+    Box(modifier.fillMaxWidth().background(palette.surfaceSunken, RoundedCornerShape(NessieRadius.md)).then(scroll)) {
         NessieText(text, Modifier.padding(NessieSpace.s12), role = NessieTextRole.Mono, selectable = true)
     }
 }
@@ -232,7 +225,6 @@ fun NessieAttachmentPill(
     }
     Row(
         modifier
-            .nessieMargin()
             .heightIn(min = NessieSize.touchTarget)
             .background(palette.surfaceRaised, shape)
             .border(NessieSize.borderWidth, palette.border, shape)

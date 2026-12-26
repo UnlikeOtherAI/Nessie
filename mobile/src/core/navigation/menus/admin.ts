@@ -261,20 +261,12 @@ export const adminMenu = defineMenu<AdminMenuFacts>({
 
 type SettingsKey = 'profile' | 'notifications' | 'appearance' | 'status' | 'google' | 'accounts' | 'computers' | 'security'
 
-interface SettingsRow {
-  path: string
-  key: SettingsKey
-  icon?: string
-  mark?: string
-  hideForGuest?: boolean
-}
-
-const SETTINGS_ROWS: readonly SettingsRow[] = [
+const SETTINGS_ROWS: readonly { path: string; key: SettingsKey; icon?: string; hideForGuest?: boolean }[] = [
   { path: '/settings/profile', key: 'profile', icon: 'person' },
   { path: '/settings/notifications', key: 'notifications', icon: 'notifications' },
   { path: '/settings/appearance', key: 'appearance', icon: 'appearance' },
   { path: '/settings/status', key: 'status', icon: 'smile' },
-  { path: '/settings/google', key: 'google', mark: 'google', hideForGuest: true },
+  { path: '/settings/google', key: 'google', hideForGuest: true },
   { path: '/settings/accounts', key: 'accounts', icon: 'connections', hideForGuest: true },
   { path: '/settings/computers', key: 'computers', icon: 'computer', hideForGuest: true },
   { path: '/settings/security', key: 'security', icon: 'security' },
@@ -299,7 +291,6 @@ export const settingsMenu = defineMenu<null>({
           depth: 0,
           title: label,
           ...(row.icon ? { icon: row.icon } : {}),
-          ...(row.mark ? { mark: row.mark } : {}),
           ...(selected ? { selected: true } : {}),
           commands: [{ id: `open:${row.path}`, label, role: 'select', disabled: false }],
         }

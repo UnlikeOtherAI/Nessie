@@ -58,18 +58,16 @@ public struct NessieSheetRecords {
   /// How narrow and how wide a column can be dragged.
   public var widths: ClosedRange<CGFloat>
   let isTicked: (Int) -> Bool
-  let onHeading: (Int, CGRect) -> Void
+  let onHeading: (Int) -> Void
   let onTick: ((Int?) -> Void)?
-  let onFooting: ((Int, CGRect) -> Void)?
+  let onFooting: ((Int) -> Void)?
 
-  /// `onHeading` and `onFooting` also get where the name or the total stands in the grid, for a menu to point at.
   /// `onTick` gets a row, or nil for the box over all of them. Leave it out where nothing can be done with
   /// ticked rows; the boxes are not drawn then.
   public init(
     headings: [Heading], labels: Labels, footings: [Footing] = [], widths: ClosedRange<CGFloat> = 60...2_000,
     ticks: Ticks = .none, isTicked: @escaping (Int) -> Bool = { _ in false },
-    onHeading: @escaping (Int, CGRect) -> Void, onTick: ((Int?) -> Void)? = nil,
-    onFooting: ((Int, CGRect) -> Void)? = nil
+    onHeading: @escaping (Int) -> Void, onTick: ((Int?) -> Void)? = nil, onFooting: ((Int) -> Void)? = nil
   ) {
     self.headings = headings
     self.labels = labels

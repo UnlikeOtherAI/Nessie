@@ -30,10 +30,10 @@ export const formatServerTiming = (timing: RequestTiming, totalMs: number): stri
 ].join(', ')
 
 /** Time the auth gate: everything the `preHandler` admission does, UOA and database included. */
-export const timeAdmission = async <T>(admit: () => Promise<T>): Promise<T> => {
+export const timeAdmission = async (admit: () => Promise<void>): Promise<void> => {
   const startedAt = performance.now()
   try {
-    return await admit()
+    await admit()
   } finally {
     recordAdmission(performance.now() - startedAt)
   }

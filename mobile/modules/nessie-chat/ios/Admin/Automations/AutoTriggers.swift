@@ -45,7 +45,7 @@ struct AutoTriggers: View {
   @State private var type: String
   @State private var agent: String
   @State private var project: String
-  @State private var creating: Bool
+  @State private var creating = false
   @StateObject private var list = AutoPages()
   @StateObject private var registry = AutoTriggerRegistry()
 
@@ -68,8 +68,6 @@ struct AutoTriggers: View {
     _type = State(initialValue: known("type", Self.types))
     _agent = State(initialValue: query["agent"] ?? "")
     _project = State(initialValue: query["project"] ?? "")
-    // An agent's own page sends a person here to add one by hand.
-    _creating = State(initialValue: query["new"] == "1")
   }
 
   private var admin: Bool { session.viewer.isOwnerOrAdmin }

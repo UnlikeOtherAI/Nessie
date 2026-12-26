@@ -172,7 +172,7 @@ struct AdminComputerChangeReview: View {
     if let named { AdminComputerPermissionRows(revision: named, whole: false) }
     if whole, ready, let latest { AdminComputerPermissionRows(revision: latest, whole: true) }
     if !found || !ready {
-      NessieNotice(adminText("executors.review.permissionsUnavailable"), tone: .danger).nessiePageMargin()
+      NessieNotice(adminText("executors.review.permissionsUnavailable"), tone: .danger)
     }
     confirmation(data.change, copy: copy, permitted: copy.reviewable && found && ready)
   }
@@ -185,10 +185,10 @@ struct AdminComputerChangeReview: View {
     let sso = fresh && method == "sso_code"
     let unavailable = fresh && method != "password" && !sso
     if unavailable {
-      NessieNotice(adminText("executors.review.verificationUnsupported"), tone: .danger).nessiePageMargin()
+      NessieNotice(adminText("executors.review.verificationUnsupported"), tone: .danger)
     }
     if token.isEmpty {
-      NessieNotice(adminText("executors.review.missingAccess"), tone: .danger).nessiePageMargin()
+      NessieNotice(adminText("executors.review.missingAccess"), tone: .danger)
     } else if change["status"].text == "pending" {
       let possible = permitted && !unavailable && !busy
       if fresh && !unavailable && !sso && possible {
@@ -204,7 +204,7 @@ struct AdminComputerChangeReview: View {
           AdminComputerNote(adminText("executors.review.verifyDescription"))
         }
       }
-      if !error.isEmpty { NessieNotice(error, tone: .danger).nessiePageMargin() }
+      if !error.isEmpty { NessieNotice(error, tone: .danger) }
       if possible {
         AdminComputerButton(
           title: sso && !challenge.started ? adminText("executors.review.sendCode") : copy.action, busy: busy

@@ -20,10 +20,7 @@ export type NessieBarAction = {
 }
 
 /** What the leading edge of a top bar does: go back one screen, leave a flow, or open the section menu. */
-export type NessieBarLeading =
-  | { kind: 'back' | 'close'; onPress: () => void }
-  /** `label` says what the button opens, where that is not the section menu. */
-  | { kind: 'menu'; label?: string; onPress: () => void }
+export type NessieBarLeading = { kind: 'back' | 'close' | 'menu'; onPress: () => void }
 
 /**
  * The bar at the top of a screen: where you are, the way back, and at most two actions plus “More”.
@@ -44,9 +41,7 @@ export function NessieTopBar(props: {
   const palette = theme.bar
   const { leading } = props
   const leadingLabel =
-    leading?.kind === 'back' ? strings.back
-      : leading?.kind === 'close' ? strings.close
-      : (leading?.kind === 'menu' && leading.label) || strings.more
+    leading?.kind === 'back' ? strings.back : leading?.kind === 'close' ? strings.close : strings.more
   return (
     <NessieScope scope="bar">
       <View

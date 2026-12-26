@@ -38,7 +38,6 @@ export const TOOL_GRANT_ERROR_CODES = {
   GRANT_NOT_FOUND: 'TOOL_GRANT_NOT_FOUND',
   PRINCIPAL_REQUIRED: 'TOOL_GRANT_PRINCIPAL_REQUIRED',
   PRINCIPAL_AMBIGUOUS: 'TOOL_GRANT_PRINCIPAL_AMBIGUOUS',
-  INVALID_PRINCIPAL: 'TOOL_GRANT_INVALID_PRINCIPAL',
   AGENT_NOT_FOUND: 'TOOL_GRANT_AGENT_NOT_FOUND',
 } as const
 
@@ -236,22 +235,12 @@ export const createGrant = async (
       id: input.toolRegistryEntryId,
       OR: [{ organizationId: null }, { organizationId: input.organizationId }],
     },
-    select: { id: true, organizationId: true },
+    select: { id: true },
   })
   if (!tool) {
     throw new ToolGrantError(
       TOOL_GRANT_ERROR_CODES.TOOL_NOT_FOUND,
       `Tool registry entry ${input.toolRegistryEntryId} not found`,
-    )
-  }
-  // Global registry entries (`organizationId: null`) are shared by every
-  // organisation on the deployment, and ToolGrant has no organizationId column.
-  // A roleId grant (`agentId: null`) on a global tool would affect all tenants;
-  // only org-scoped agent grants are permitted on global registry entries.
-  if (tool.organizationId === null && !hasAgent) {
-    throw new ToolGrantError(
-      TOOL_GRANT_ERROR_CODES.INVALID_PRINCIPAL,
-      'Role grants are not allowed on global tool registry entries',
     )
   }
 
@@ -342,32 +331,30 @@ export const deleteGrant = async (
       id: toolRegistryEntryId,
       OR: [{ organizationId: null }, { organizationId }],
     },
-    select: { id: true, organizationId: true },
+    select: { id: true },
   })
   if (!tool) return false
 
-  const agentScope = {
-    agent: {
-      organizationId,
-      ...(actor
-        ? {
-            AND: [
-              agentWorkingInTeamWhere(actor.teamId, actor.userId),
-              buildAgentVisibilityWhere({ organizationId, userId: actor.userId }),
-            ],
-          }
-        : {}),
-    },
-  }
   const existing = await prisma.toolGrant.findFirst({
     where: {
       id: grantId,
       toolId: toolRegistryEntryId,
-      // On global tools (`organizationId: null`), never allow one tenant to
-      // delete shared `agentId: null` role grants.
-      ...(tool.organizationId === null
-        ? { agentId: { not: null }, ...agentScope }
-        : { OR: [{ agentId: null }, agentScope] }),
+      OR: [
+        { agentId: null },
+        {
+          agent: {
+            organizationId,
+            ...(actor
+              ? {
+                  AND: [
+                    agentWorkingInTeamWhere(actor.teamId, actor.userId),
+                    buildAgentVisibilityWhere({ organizationId, userId: actor.userId }),
+                  ],
+                }
+              : {}),
+          },
+        },
+      ],
     },
     select: { agentId: true, id: true },
   })

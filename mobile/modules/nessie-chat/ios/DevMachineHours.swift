@@ -96,20 +96,18 @@ private struct DevTimeZoneSheet: View {
 
   var body: some View {
     NavigationStack {
-      ThemedList {
-        ForEach(zones, id: \.self) { zone in
-          Button {
-            choose(zone)
-            dismiss()
-          } label: {
-            HStack {
-              Text(zone.replacingOccurrences(of: "_", with: " ")).foregroundStyle(.primary)
-              Spacer()
-              if zone == current { Image(systemName: "checkmark").accessibilityHidden(true) }
-            }
+      List(zones, id: \.self) { zone in
+        Button {
+          choose(zone)
+          dismiss()
+        } label: {
+          HStack {
+            Text(zone.replacingOccurrences(of: "_", with: " ")).foregroundStyle(.primary)
+            Spacer()
+            if zone == current { Image(systemName: "checkmark").accessibilityHidden(true) }
           }
-          .accessibilityAddTraits(zone == current ? .isSelected : [])
         }
+        .accessibilityAddTraits(zone == current ? .isSelected : [])
       }
       .searchable(text: $query)
       .navigationTitle(devText("availability.zone"))

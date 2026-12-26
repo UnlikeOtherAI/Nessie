@@ -30,7 +30,7 @@ struct ClientsInboxMailApproval: View {
     Button(inboxText("agentLine.review")) { draft = .null; error = ""; open = true }
       .sheet(isPresented: $open) {
         NavigationStack {
-          ThemedList {
+          List {
             if draft == .null && error.isEmpty { ProgressView() }
             if draft != .null {
               LabeledContent(inboxText("newEmail.from"), value: draft["mailboxAddress"].text)

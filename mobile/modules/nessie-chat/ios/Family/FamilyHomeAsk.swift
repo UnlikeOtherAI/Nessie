@@ -63,6 +63,7 @@ struct FamilyHomeAsk: View {
         familyHomeText("home.ask.button"), variant: .primary, fullWidth: true, isLoading: busy, action: ask
       )
       .disabled(busy)
+      .nessiePageMargin()
       if cameraProblem {
         FamilyRefusalLine(text: familyText("native.camera.denied"))
       } else if failed {

@@ -7,9 +7,7 @@ import {
   type AuthorizedActionContext,
 } from '@nessie/schemas'
 
-import { guestRosterSubjects } from '@nessie/team-admin'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import { isGuestActor } from '../lib/guest-api-access.js'
 import { emitAuditEvent } from '../services/audit.js'
 import { sendAvatarImage, sendAvatarNotFound } from './avatar-response.js'
 import {
@@ -296,15 +294,6 @@ export const registerTeamMembersRoutes = (
       const { uoaSub } = request.params
       let image: UoaAvatarImage | null = null
       try {
-        if (isGuestActor(actorContext)) {
-          const onlySubjects = await guestRosterSubjects(deps.prisma, {
-            teamId: team.teamId,
-            subject: actorContext.actionContext.uoaIdentity?.subject,
-          })
-          if (!onlySubjects?.includes(uoaSub)) {
-            return sendAvatarNotFound(reply, NOT_IN_TEAM_MESSAGE)
-          }
-        }
         if (!(await isTeamRosterSubject(team, uoaSub, rosterDeps))) {
           // Deliberately the same answer as "this person has no picture": a
           // caller learns nothing about subjects outside their team.

@@ -33,7 +33,7 @@ struct WorkTasks: View {
   }
 
   var body: some View {
-    ThemedList {
+    List {
       Section {
         WorkRead(api: api, path: tasksAPI + "/people") { users in
           Picker(workText("tasks.assignee"), selection: Binding(get: { assignee }, set: { filter("assignee", $0) })) {
@@ -103,7 +103,7 @@ struct WorkTaskDetail: View {
     return AnyView(TicketByID(api: api, taskID: id, navigate: navigate))
   }
   var body: some View {
-    ThemedList {
+    List {
       if id == "new" {
         let reference = Dictionary(uniqueKeysWithValues: referenceFields.map { ($0, route.value($0)) })
         if ["deepcrm", "hubspot"].contains(reference["provider"] ?? ""), reference["teamId"] == api.teamID,

@@ -6,7 +6,6 @@ struct AdminProfileScreen: View {
   let session: AdminSession
   @StateObject var runner = AdminPersonalRunner()
   @State var statuses: [ChatValue] = []
-  @State var provider: ChatValue = .null
   @State var portrait: UIImage?
   @State var sheet: AdminProfileSheet?
 
@@ -49,7 +48,7 @@ struct AdminProfileScreen: View {
       NessieValueRow(adminText("settings.profile.team"), value: viewer.teamName)
       NessieListRow(
         adminText("settings.profile.provider"), subtitle: providerName,
-        meta: provider["url"].text.isEmpty ? nil : provider["url"].text)
+        meta: viewer.authProviderURL.isEmpty ? nil : viewer.authProviderURL)
     }
   }
 
@@ -80,9 +79,7 @@ struct AdminProfileScreen: View {
       "uoa": "unlikeOtherAuthenticator", "oidc": "openIdConnect", "saml": "saml",
       "local-bootstrap": "localAccount", "custom": "custom",
     ]
-    guard let key = keys[viewer.providerType] else {
-      return provider["label"].text.isEmpty ? viewer.authProviderID : provider["label"].text
-    }
+    guard let key = keys[viewer.providerType] else { return viewer.authProviderName }
     return adminText("settingsConnections.profileProvider." + key)
   }
 
@@ -92,10 +89,8 @@ struct AdminProfileScreen: View {
 
   private func read() async {
     let list = try? await session.get("/api/v1/identity/statuses")
-    let providers = try? await session.get("/api/auth/providers")
     let picture = await adminPersonalPortrait(session)
     if Task.isCancelled { return }
-    provider = providers?.items.first { $0["providerId"].text == viewer.authProviderID } ?? .null
     statuses = list?.items ?? []
     portrait = picture
   }

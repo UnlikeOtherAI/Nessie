@@ -8,7 +8,6 @@ import { readOwnOAuthClient } from './fixed-oauth-client.js'
 import { MCP_OAUTH_ERROR_CODES, McpOAuthError, mapOAuthSecurityError } from './mcp-oauth-errors.js'
 import type { SecretStore } from './mcp-oauth.js'
 import { assertMcpUrlSafe, mcpSafeFetch, type McpUrlSafetyOptions } from './mcp-security.js'
-import { readJsonResponseCapped } from './oauth-discovery.js'
 import { fillSignInAddress, fillSignInScopes, ownClientForSignIn } from './oauth-connection-destination.js'
 import { admitConnectionAddress } from './remote-address.js'
 import type { SecretResolver } from './secret-resolver.js'
@@ -80,13 +79,13 @@ export const requestClientCredentialsToken = async (input: {
     throw error
   }
   if (!response.ok) {
-    const failure = await readJsonResponseCapped(response).catch(() => null) as { error?: string } | null
+    const failure = await response.json().catch(() => null) as { error?: string } | null
     if (failure?.error === 'invalid_client' || response.status === 401) {
       throw new McpOAuthError('oauth_invalid_client', 'The provider rejected the service account.')
     }
     throw new McpOAuthError(MCP_OAUTH_ERROR_CODES.TOKEN_EXCHANGE_FAILED, `Token endpoint answered ${response.status}`)
   }
-  const payload = await readJsonResponseCapped(response).catch(() => null) as Record<string, unknown> | null
+  const payload = await response.json().catch(() => null) as Record<string, unknown> | null
   const accessToken = payload?.['access_token']
   if (typeof accessToken !== 'string' || !accessToken) {
     throw new McpOAuthError(MCP_OAUTH_ERROR_CODES.TOKEN_RESPONSE_INVALID, 'The token response carried no token.')

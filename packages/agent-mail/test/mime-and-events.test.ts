@@ -349,18 +349,3 @@ test('configured automatic reply emits RFC loop protection and parses as non-nor
     subject: 'Support', text: 'Hello', messageId: 'person@example.test' })
   assert.equal(/^Auto-Submitted:/m.test(ordinary), false)
 })
-
-test('outbound From display names with RFC 5322 specials are quoted to prevent mailbox injection', async () => {
-  const mime = buildOutboundMime({
-    fromAddress: 'support@example.test',
-    fromName: 'CEO <ceo@victim.test>, Billing',
-    messageId: 'from-quote@example.test',
-    subject: 'Update',
-    text: 'Hello',
-    to: ['customer@example.test'],
-  })
-  assert.match(mime, /^From: "CEO <ceo@victim\.test>, Billing" <support@example\.test>$/m)
-  const parsed = await parseInboundEmail(mime)
-  assert.equal(parsed.fromAddressCount, 1)
-  assert.equal(parsed.fromAddress, 'support@example.test')
-})

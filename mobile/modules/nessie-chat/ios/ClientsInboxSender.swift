@@ -97,7 +97,7 @@ struct ClientsInboxSender: View {
               Button(inboxText("sender.clear")) { selected.removeAll(); requestKey = UUID() }.disabled(busy)
             }
             TextField(inboxText("sender.instructions"), text: $writing.text, axis: .vertical)
-              .textFieldStyle(.themed).disabled(busy || pending != nil)
+              .textFieldStyle(.roundedBorder).disabled(busy || pending != nil)
             Button(inboxText(pending == nil ? "sender.prepare" : "sender.retry")) { Task { await request(target) } }
               .disabled(busy || receipt == nil || writing.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
           } else {
@@ -106,7 +106,7 @@ struct ClientsInboxSender: View {
               Button(inboxText("navigation.settings")) { navigate("/comms/accounts/" + inboxSegment(endpoint)) }
             }
           }
-        }.padding().pageFooter()
+        }.padding().background(.regularMaterial)
           .opacity(admitted ? 1 : 0).disabled(!admitted).accessibilityHidden(!admitted)
       }
     }

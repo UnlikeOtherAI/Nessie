@@ -10,11 +10,6 @@ export type GrantModule = {
   retireScope(generation: string): void
   /** The only teams whose reads may stay on the device. Everything read in another goes, in memory and on disk. */
   keepReads(origin: string, userId: string, teams: HeldTeam[]): void
-  /**
-   * True when a session of this page follows its screen to another query. A sheet over the page holds the session
-   * it opened with: a board names its open ticket in its address, and the ticket goes on saving.
-   */
-  followsQuery(page: string): boolean
 }
 
 /** A closed screen keeps its session while it slides away. */
@@ -47,8 +42,6 @@ const ownerId = (): string => {
   return `${a}-${b.slice(0, 4)}-4${b.slice(5)}-8${c.slice(1, 4)}-${c.slice(4)}${d}`
 }
 
-const pageOf = (path: string): string => path.replace(/\?.*$/s, '')
-
 /**
  * Gives every open screen a session of its own and takes it back when the
  * screen closes. The bearer goes from here to native code and nowhere else: a
@@ -56,8 +49,8 @@ const pageOf = (path: string): string => path.replace(/\?.*$/s, '')
  */
 export class ScreenGrants {
   private readonly open = new Map<string, Admitted>()
-  /** Owners whose screen has a newer session under the same visit, by owner. */
-  private readonly replaced = new Map<string, string>()
+  /** Owners whose screen has a newer session under the same visit. */
+  private readonly replaced: string[] = []
   private generation = ''
   /** What `keepReads` was last told. Empty until it was asked once, so a cold start always asks. */
   private kept = ''
@@ -82,9 +75,9 @@ export class ScreenGrants {
       if (current && current.path === path && current.intent === intent && current.token === session.token
         && current.teams === teams && current.browser === browser) continue
       // The same screen at another address of its own takes a new session, and the old one goes after it.
-      const owner = current && this.follows(current.path, path) ? current.owner : ownerId()
+      const owner = current?.path === path ? current.owner : ownerId()
       if (!this.hand(session, owner, path, teams, browser, intent)) continue
-      if (current && current.owner !== owner) this.replaced.set(current.owner, key)
+      if (current && current.owner !== owner) this.replaced.push(current.owner)
       this.open.set(key, { key, path, ...(intent ? { intent } : {}), owner, token: session.token, teams, browser })
     }
   }
@@ -92,8 +85,7 @@ export class ScreenGrants {
   /** Takes the session of every screen that is not one of these. */
   release(wanted: readonly Admittance[]): void {
     const keep = new Set(wanted.map(({ key }) => key))
-    for (const owner of this.replaced.keys()) this.config.module.retire(owner)
-    this.replaced.clear()
+    for (const owner of this.replaced.splice(0)) this.config.module.retire(owner)
     for (const [key, { owner }] of this.open) {
       if (keep.has(key)) continue
       this.open.delete(key)
@@ -103,14 +95,10 @@ export class ScreenGrants {
 
   owner(key: string): string | null { return this.open.get(key)?.owner ?? null }
 
-  /**
-   * The visit an event from a screen belongs to, or null for one that has closed. A screen that changed its own
-   * address and asks for something in the same moment still speaks as the session it had: a ticket that closes
-   * and opens its Dev page does both at once.
-   */
+  /** The visit an event from a screen belongs to, or null for one that has closed. */
   visit(owner: string): string | null {
     for (const [key, entry] of this.open) if (entry.owner === owner) return key
-    return this.replaced.get(owner) ?? null
+    return null
   }
 
   /** The person signed out, or changed team: drafts and everything read end with the generation. */
@@ -130,16 +118,9 @@ export class ScreenGrants {
     this.config.module.keepReads(this.config.apiOrigin, userId, teams)
   }
 
-  private follows(from: string, to: string): boolean {
-    if (from === to) return true
-    const page = pageOf(to)
-    // An Admin or Settings page reads its query once, when it opens.
-    return page === pageOf(from) && !/^\/(?:admin|settings)\//.test(page) && this.config.module.followsQuery(page)
-  }
-
   private retireScope(generation: string): void {
     this.open.clear()
-    this.replaced.clear()
+    this.replaced.length = 0
     this.config.module.retireScope(generation)
   }
 

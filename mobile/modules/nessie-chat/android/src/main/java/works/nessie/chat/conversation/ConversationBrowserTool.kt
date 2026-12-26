@@ -98,7 +98,7 @@ internal fun ConversationBrowserTool(session: PageSession, thread: String, doorw
         }
     }
 
-    NessiePageMargin {
+    Column(verticalArrangement = Arrangement.spacedBy(NessieSpace.s12)) {
         val sites = handoff?.obj("browserLogin")?.rows("sites").orEmpty()
             .map { it.text("label") }.filter { it.isNotEmpty() }
         if (sites.isNotEmpty() && agent != null) {
@@ -112,7 +112,7 @@ internal fun ConversationBrowserTool(session: PageSession, thread: String, doorw
         }
         if (sessions == null) {
             NessieSpinner(label = copy("Connecting to the browser…"))
-            return@NessiePageMargin
+            return@Column
         }
         if (sessions.orEmpty().size > 1) {
             NessieText(copy("Open browsers"), role = NessieTextRole.Footnote, color = NessieColorRole.InkMuted)

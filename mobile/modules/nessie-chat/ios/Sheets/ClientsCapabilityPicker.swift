@@ -69,7 +69,7 @@ struct ClientsCapabilityPicker: View {
   }
 
   var body: some View {
-    ThemedForm {
+    Form {
       Section {
         if providers == .null && action.error == nil {
           ProgressView()
@@ -111,14 +111,14 @@ struct ClientsCapabilityPicker: View {
         Button(connectionsText(provider == "google" ? "googlePage.grantAll" : "microsoftPage.grantAll")) {
           start(grantAll)
         }
-        .buttonStyle(.prominent)
+        .buttonStyle(.borderedProminent)
         .disabled(action.busy || grantAll.isEmpty || !ClientsConnections.offered(providers, provider))
         Button(connectionsText("googlePage.grantSelected")) { start(grantSelected) }
           .buttonStyle(.bordered)
           .disabled(action.busy || grantSelected.isEmpty || !ClientsConnections.offered(providers, provider))
       }
       .padding()
-      .pageFooter()
+      .background(.bar)
     }
     .task {
       guard providers == .null, !loaded else { return }

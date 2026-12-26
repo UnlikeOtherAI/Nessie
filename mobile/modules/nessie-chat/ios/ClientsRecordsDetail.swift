@@ -55,7 +55,7 @@ struct RecordsDetail: View {
     return panels.contains(target) ? target : panels[0]
   }
   var body: some View {
-    ThemedList {
+    List {
       if !error.isEmpty {
         if fallback != .null {
           Text(fallback.label).font(.headline)
@@ -178,11 +178,9 @@ struct RecordsDetail: View {
       if let intent = contactIntent {
         if intent.action == "chooseIdentity" {
           NavigationStack {
-            ThemedList {
-              ForEach(intent.contact["identities"].items, id: \.id) { row in
-                Button(contactsChannelKey(row)) {
-                  navigate(address.updating(["assign":row.id], removing: ["link"]))
-                }
+            List(intent.contact["identities"].items, id: \.id) { row in
+              Button(contactsChannelKey(row)) {
+                navigate(address.updating(["assign":row.id], removing: ["link"]))
               }
             }
             .navigationTitle(recordsText("assignment.chooseTitle"))
@@ -309,7 +307,7 @@ private struct RecordsLifecycle: View {
   private var path: String { scope.base + "/records/" + recordsSegment(record.id) }
   var body: some View {
     NavigationStack {
-      ThemedForm {
+      Form {
         Text(record.label).font(.headline)
         Text(recordsText(operation == "restore" ? "recordLifecycle.restoreHelp" : "recordLifecycle.deleteHelp"))
         if !error.isEmpty { Text(error) }

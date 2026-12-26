@@ -58,7 +58,7 @@ struct ReachBatchForm: View {
     Text(reachText(key)).font(.footnote).foregroundStyle(.secondary)
   }
   var body: some View {
-    ThemedForm {
+    Form {
       if !ready && error.isEmpty { ProgressView() }
       if ready {
         TextField(reachText("r.new.name"), text: $name)

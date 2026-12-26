@@ -56,7 +56,7 @@ fun NessiePill(
         Modifier.background(soft, pillShape)
     }
     Row(
-        modifier.nessieMargin().then(surface).padding(horizontal = NessieSpace.s8, vertical = NessieSpace.s2),
+        modifier.then(surface).padding(horizontal = NessieSpace.s8, vertical = NessieSpace.s2),
         horizontalArrangement = Arrangement.spacedBy(NessieSpace.s4),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -254,7 +254,7 @@ fun NessieAvatar(
     val tint = palette.toneText(tone)
     val outline = if (shape == NessieAvatarShape.Tile) RoundedCornerShape(side * AVATAR_TILE_CORNER) else CircleShape
     Box(
-        modifier.nessieMargin().size(side).clearAndSetSemantics {
+        modifier.size(side).clearAndSetSemantics {
             contentDescription = name
             role = Role.Image
         },

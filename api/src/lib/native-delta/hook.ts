@@ -101,10 +101,8 @@ export const registerNativeDeltaHook = (
       return payload
     }
     if (reply.statusCode !== 200) return payload
-    // Never snapshot build-evidence variants carrying stop.proof secrets or no-store responses.
+    // Never snapshot build-evidence variants carrying stop.proof secrets.
     if (singleHeader(request.headers['x-nessie-build-evidence'])) return payload
-    const cacheControl = String(reply.getHeader('cache-control') ?? '')
-    if (/\bno-store\b/i.test(cacheControl)) return payload
     if (!isNativeDeltaEligible(request.method, request.url)) return payload
     const routePattern = request.routeOptions?.url
     if (typeof routePattern === 'string' && routePattern.startsWith('/api/') && !isNativeDeltaEligible(request.method, routePattern)) {

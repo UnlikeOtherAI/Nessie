@@ -86,7 +86,7 @@ struct NativeDeepCrmApproval: View {
     if !confirm, standing == .mayPress {
       VStack(alignment: .leading, spacing: 4) {
         Text(L("Note (optional)")).font(.caption).foregroundStyle(palette.textMuted)
-        TextField("", text: $note).textFieldStyle(.themed).disabled(env.busy)
+        TextField("", text: $note).textFieldStyle(.roundedBorder).disabled(env.busy)
           .accessibilityLabel(L("Note (optional)"))
           .onChange(of: note) { _, value in if value.count > 2000 { note = String(value.prefix(2000)) } }
       }

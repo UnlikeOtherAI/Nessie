@@ -2,7 +2,6 @@ import type { Prisma } from '@prisma/client'
 import { ExecutorInferenceSourceSchema, sameExecutorInferenceSource, type LocalInferenceResourceControl,
   type LocalInferenceResourceAttachment } from '@nessie/schemas'
 import { consumeLocalInferenceEnrollment, type PreparedLocalInferenceEnrollment } from './local-inference-enrollment.js'
-import { localInferenceHostTeamScope } from './local-inference-team-scope.js'
 import { verifyLocalInferenceResourceAttachment } from '@nessie/local-inference-host'
 
 /**
@@ -121,15 +120,11 @@ export const attachLocalInferenceResource = async (
 
 export const controlLocalInferenceResource = async (
   tx: Prisma.TransactionClient,
-  input: { hostId: string; organizationId: string; custodianUserId: string; action: 'pause' | 'resume'; teamId?: string | null },
+  input: { hostId: string; organizationId: string; custodianUserId: string; action: 'pause' | 'resume' },
 ): Promise<boolean> => {
-  const teamScope = input.teamId
-    ? [await localInferenceHostTeamScope(tx, input.organizationId, input.teamId)]
-    : []
   const host = await tx.localInferenceHost.findFirst({
     where: {
       id: input.hostId, organizationId: input.organizationId, custodianUserId: input.custodianUserId, revokedAt: null,
-      ...(teamScope.length ? { AND: teamScope } : {}),
     },
     select: { inferenceResourceId: true },
   })
@@ -151,16 +146,12 @@ export const controlLocalInferenceResource = async (
 /** Lowering capacity drains existing reservations; it never revokes a running call. */
 export const setLocalInferenceResourceCapacity = async (
   tx: Prisma.TransactionClient,
-  input: { hostId: string; organizationId: string; custodianUserId: string; capacity: number; teamId?: string | null },
+  input: { hostId: string; organizationId: string; custodianUserId: string; capacity: number },
 ): Promise<boolean> => {
   if (!Number.isInteger(input.capacity) || input.capacity < 1 || input.capacity > 16) return false
-  const teamScope = input.teamId
-    ? [await localInferenceHostTeamScope(tx, input.organizationId, input.teamId)]
-    : []
   const host = await tx.localInferenceHost.findFirst({
     where: {
       id: input.hostId, organizationId: input.organizationId, custodianUserId: input.custodianUserId, revokedAt: null,
-      ...(teamScope.length ? { AND: teamScope } : {}),
     },
     select: { inferenceResourceId: true },
   })

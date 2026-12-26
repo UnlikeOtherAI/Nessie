@@ -37,6 +37,7 @@ internal fun NewsletterContent(
     var saved by remember(path) {
         mutableStateOf(NewsletterSnapshot(initial.toString(), campaign.text("subject"), campaign.text("previewText")))
     }
+    var confirmReload by remember(path) { mutableStateOf(false) }
     var failed by remember(path) { mutableStateOf(false) }
     var conflict by remember(path) { mutableStateOf(false) }
     var subject by remember(path) { mutableStateOf(saved.subject) }
@@ -141,8 +142,11 @@ internal fun NewsletterContent(
         }
     }
     val campaignAddress = "$newsletterHome/campaigns/$id"
-    NewsletterSaving(session, exit, actions, current, dirty, ready, failed || conflict,
+    NewsletterSaving(session, exit, actions, current, dirty, ready && !confirmReload, failed || conflict,
         campaignAddress, canFinish && !conflict) { destination -> save(destination) }
+    NessieConfirm(confirmReload, label("builder.reload"),
+        label(if (dirty) "native.discard" else "builder.reload"), label("actions.cancel"),
+        onConfirm = { confirmReload = false; reload() }, onDismiss = { confirmReload = false })
     val pictures = NewsletterContentAssets(session, actions, canFinish) {
         save("$newsletterHome?tab=settings")
     }
@@ -219,6 +223,7 @@ internal fun NewsletterContent(
     }
     PageButton(label("native.save"), dirty && ready && actions.busy == null) { save() }
     PageButton(label("builder.done"), canFinish) { save(campaignAddress) }
+    PageButton(label("builder.reload"), ready && actions.busy == null) { confirmReload = true }
     ClientMarketingField(label("template.name"), template, { template = it.take(120) })
     PageButton(label("builder.saveTemplate"), template.isNotBlank() && ready && actions.busy == null) {
         save(asTemplate = true)

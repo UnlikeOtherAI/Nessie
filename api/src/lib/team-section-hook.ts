@@ -14,9 +14,9 @@ const resources: Record<ConfigurableTeamSection, readonly string[]> = {
   finance: ['finance'],
   projects: ['projects', 'board-sources', 'tasks', 'task-sets', 'iterations', 'shared-boards', 'dashboards',
     'dashboard-embeds', 'dashboard-grants', 'dashboard-sources', 'dashboard-widgets', 'goals', 'plans'],
-  dev: ['dev', 'deeptest', 't3', 'retained-t3-import', 'executor-sessions', 'executor-workspace-promotions', 'executor-workspace-reviews'],
+  dev: ['dev', 't3', 'retained-t3-import', 'executor-sessions', 'executor-workspace-promotions', 'executor-workspace-reviews'],
   admin: ['admin', 'audit-log', 'policy', 'platform-skills', 'recruits', 'agent-store', 'agent-templates',
-    'workflow-installations', 'workflows', 'workflow-runs', 'workflow-step-runs', 'v2', 'triggers', 'standing-policies',
+    'workflow-installations', 'workflows', 'workflow-runs', 'workflow-step-runs', 'triggers', 'standing-policies',
     'execution-environment-instances', 'execution-environment-templates', 'execution-leases', 'execution-runners',
     'global-agents', 'integrations', 'inference', 'team-archive', 'agent-portraits', 'super', 'ops', 'platform',
     'local-inference', 'execution-usage-ledger', 'model-subscriptions', 'outcome-jobs'],
@@ -30,7 +30,6 @@ export const sectionForApiRoute = (url: string, method = 'GET') => {
   const [, prefix, resource] = template.split('/')
   if (prefix !== 'api') return undefined
   if (resource === 'executors' && /\/(?:coding-sessions?|t3)(?:[-/]|$)/.test(template)) return 'dev'
-  if (template === '/api/voice/telephone' || template.startsWith('/api/voice/telephone/')) return 'comms'
   if (template === '/api/search' || template === '/api/thoughts/search') return 'search'
   if (resource === 'agents') {
     const [, , , agentId, capability] = template.split('/')
@@ -65,9 +64,8 @@ export function registerTeamSectionHook(app: FastifyInstance, prisma: PrismaClie
     if (clientFinance) {
       const teamId = actor.tenant.teamId ?? actor.actionContext.teamId
       const userId = actor.actor.actorType === 'user' ? actor.actor.actorId : actor.actionContext.effectiveUserId
-      if (userId) {
-        if (!teamId) return denySection(reply)
-        const allowed = allowedTeamSections(await readTeamSectionPolicy(prisma, teamId, userId, isGuestActor(actor)))
+      if (userId && teamId) {
+        const allowed = allowedTeamSections(await readTeamSectionPolicy(prisma, teamId, userId))
         if (!allowed.includes(section) || !allowed.includes('comms')) return denySection(reply)
       }
       return

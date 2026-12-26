@@ -54,7 +54,7 @@ struct ClientsSettingsPage: View {
     Group {
       switch url?.path {
       case "/comms/crm-settings":
-        ThemedList {
+        List {
           Button(settingsText("shell.adminNav.adminNavigation.items.clientSalesLifecycle")) { navigate("/comms/sales-lifecycle") }
           Button(settingsText("shell.adminNav.adminNavigation.items.deepCrmConnection")) { navigate("/admin/apps/deep-crm") }
         }
@@ -81,7 +81,7 @@ private struct SettingsTracking: View {
   @State private var settings = ChatValue.null
   private let path = "/api/v1/comms/outbox/tracking"
   var body: some View {
-    ThemedForm {
+    Form {
       if settings != .null {
         Section {
           ClientsOptimisticToggle(title: settingsText("commsOutbox.tracking.label"), value: settings["enabled"].yes,

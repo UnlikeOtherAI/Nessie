@@ -12,30 +12,6 @@ struct StackHistory: Decodable, Equatable {
   let places: [Place]
 }
 
-/// Holds one screen of the list column. SwiftUI empties the toolbar of a screen it hosts itself each time
-/// the screen comes up, which left some lists without the history controls.
-final class PadListFrame: UIViewController {
-  let content: UIViewController
-
-  init(_ content: UIViewController) {
-    self.content = content
-    super.init(nibName: nil, bundle: nil)
-  }
-
-  @MainActor required dynamic init?(coder aDecoder: NSCoder) { fatalError("init(coder:) is not supported") }
-
-  override var navigationItem: UINavigationItem { content.navigationItem }
-
-  override func viewDidLoad() {
-    super.viewDidLoad()
-    addChild(content)
-    content.view.frame = view.bounds
-    content.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-    view.addSubview(content.view)
-    content.didMove(toParent: self)
-  }
-}
-
 /// The controls stand in a system toolbar under the list column: a column that narrow has no room
 /// for them beside its own title, team and account.
 extension PadColumns {

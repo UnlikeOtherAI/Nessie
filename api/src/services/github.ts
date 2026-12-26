@@ -1,15 +1,6 @@
 // Minimal GitHub REST client for the Feedback section: create an issue in a
-// repo. Uses the SSRF-pinned safeFetch transport with strict path-segment checks.
-import { safeFetch } from '@nessie/runtime'
-
-const GITHUB_SLUG = /^[A-Za-z0-9._-]{1,100}$/
-const GITHUB_ISSUE_TIMEOUT_MS = 15_000
-
-const assertGithubSlug = (label: string, value: string): void => {
-  if (!GITHUB_SLUG.test(value) || value === '.' || value === '..' || value.includes('..')) {
-    throw new Error(`Invalid GitHub ${label}`)
-  }
-}
+// repo. Uses the native fetch (Node 18+), mirroring the outbound-HTTP pattern in
+// external-auth.ts. No SDK dependency — one endpoint is all we need.
 
 export type CreateGithubIssueInput = {
   token: string
@@ -26,28 +17,21 @@ export type GithubIssue = {
 
 export const createGithubIssue = async (input: CreateGithubIssueInput): Promise<GithubIssue> => {
   const { token, owner, repo, title, body } = input
-  assertGithubSlug('owner', owner)
-  assertGithubSlug('repository', repo)
 
-  const response = await safeFetch(
-    `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/issues`,
-    {
-      method: 'POST',
-      signal: AbortSignal.timeout(GITHUB_ISSUE_TIMEOUT_MS),
-      headers: {
-        authorization: `Bearer ${token}`,
-        accept: 'application/vnd.github+json',
-        'content-type': 'application/json',
-        'user-agent': 'nessie-feedback',
-        'x-github-api-version': '2022-11-28',
-      },
-      body: JSON.stringify({ title, body }),
+  const response = await fetch(`https://api.github.com/repos/${owner}/${repo}/issues`, {
+    method: 'POST',
+    headers: {
+      authorization: `Bearer ${token}`,
+      accept: 'application/vnd.github+json',
+      'content-type': 'application/json',
+      'user-agent': 'nessie-feedback',
+      'x-github-api-version': '2022-11-28',
     },
-    { maxRedirects: 0 },
-  )
+    body: JSON.stringify({ title, body }),
+  })
 
   if (!response.ok) {
-    const text = (await response.text().catch(() => '')).slice(0, 512)
+    const text = await response.text().catch(() => '')
     throw new Error(`GitHub issue creation failed (${response.status}): ${text}`)
   }
 

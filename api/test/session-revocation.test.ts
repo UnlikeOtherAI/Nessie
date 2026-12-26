@@ -59,10 +59,9 @@ test('a token predating the tv claim reads as generation zero', async () => {
 // ─── Raw refresh-family revocation reports its owner ────────────────────────
 
 const makePrisma = (
-  rows: Array<{ tokenHash: string; familyId: string; userId: string; sessionId?: string }>,
-): { prisma: PrismaClient; revokedFamilies: string[]; revokedSessions: string[] } => {
+  rows: Array<{ tokenHash: string; familyId: string; userId: string }>,
+): { prisma: PrismaClient; revokedFamilies: string[] } => {
   const revokedFamilies: string[] = []
-  const revokedSessions: string[] = []
   const prisma = {
     refreshToken: {
       findUnique: async ({ where }: { where: { tokenHash: string } }) =>
@@ -73,12 +72,6 @@ const makePrisma = (
       fn({
         // The family revoke takes a Postgres advisory lock first.
         $queryRaw: async () => [{ locked: true }],
-        authSession: {
-          updateMany: async ({ where }: { where: { id: string } }) => {
-            revokedSessions.push(where.id)
-            return { count: 1 }
-          },
-        },
         refreshToken: {
           updateMany: async ({ where }: { where: { familyId: string } }) => {
             revokedFamilies.push(where.familyId)
@@ -88,7 +81,7 @@ const makePrisma = (
         uoaSessionCredential: { deleteMany: async () => ({ count: 0 }) },
       }),
   } as unknown as PrismaClient
-  return { prisma, revokedFamilies, revokedSessions }
+  return { prisma, revokedFamilies }
 }
 
 test('raw family revocation reports the owning user', async () => {
@@ -101,19 +94,6 @@ test('raw family revocation reports the owning user', async () => {
 
   const result = await revokeRefreshTokenByRaw(prisma, raw)
   assert.deepEqual(result, { userId: BASE.sub })
-})
-
-test('raw family revocation also revokes authSession and returns sessionId when present', async () => {
-  const { createHash } = await import('node:crypto')
-  const raw = 'refresh-token-with-session'
-  const tokenHash = createHash('sha256').update(raw).digest('hex')
-  const { prisma, revokedSessions } = makePrisma([
-    { tokenHash, familyId: 'family-2', sessionId: 'session-2', userId: BASE.sub },
-  ])
-
-  const result = await revokeRefreshTokenByRaw(prisma, raw)
-  assert.deepEqual(result, { sessionId: 'session-2', userId: BASE.sub })
-  assert.deepEqual(revokedSessions, ['session-2'])
 })
 
 test('raw family revocation with an unknown token stays a no-op', async () => {

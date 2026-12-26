@@ -48,17 +48,10 @@ const openAdmittedRequest = (ring: EncryptionKeyRingInput, attempt: LocalInferen
  */
 export const pollLocalInferenceAttempt = async (tx: Prisma.TransactionClient, input: {
   hostId: string; requestId: string; encryptionKeyRing: EncryptionKeyRingInput;
-  connectionEpoch?: number
   inferenceSource?: ExecutorInferenceSource
   boardResearch?: PreparedBoardResearchAttempts
   authorizePersonalAttempt?: (attemptId: string) => Promise<boolean>
 }) => {
-  const hostWhere = {
-    id: input.hostId,
-    pausedAt: null,
-    revokedAt: null,
-    ...(input.connectionEpoch !== undefined ? { connectionEpoch: input.connectionEpoch } : {}),
-  }
   const previous = await tx.localInferenceAttempt.findUnique({ where: { pollRequestId: input.requestId } })
   if (previous) {
     if (previous.hostId !== input.hostId || !previous.encryptedRequest || !previous.resourceAdmissionId) return null
@@ -71,7 +64,7 @@ export const pollLocalInferenceAttempt = async (tx: Prisma.TransactionClient, in
     const admission = await tx.inferenceResourceAdmission.findUnique({ where: { id: previous.resourceAdmissionId } })
     if (!admission || admission.attemptId !== previous.id || admission.state !== 'running') return null
     const active = await tx.localInferenceHost.findFirst({
-      where: hostWhere, select: { id: true },
+      where: { id: input.hostId, pausedAt: null, revokedAt: null }, select: { id: true },
     })
     const resource = await tx.localInferenceResource.findUnique({ where: { id: admission.resourceId } })
     return {
@@ -83,7 +76,7 @@ export const pollLocalInferenceAttempt = async (tx: Prisma.TransactionClient, in
     }
   }
   const active = await tx.localInferenceHost.findFirst({
-    where: hostWhere, select: { inferenceResourceId: true },
+    where: { id: input.hostId, pausedAt: null, revokedAt: null }, select: { inferenceResourceId: true },
   })
   if (!active?.inferenceResourceId) return null
   const candidates = await tx.localInferenceAttempt.findMany({

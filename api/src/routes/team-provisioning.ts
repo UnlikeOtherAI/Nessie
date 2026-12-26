@@ -240,22 +240,12 @@ export const registerTeamProvisioningRoutes = (
     const query = parseInput(SlugAvailableQuerySchema, request.query, reply)
     if (!query) return reply
 
-    if (query.scope === 'team') {
-      const callerOrgId = actorContext.actionContext.uoaIdentity?.organizationId
-      if (!callerOrgId || (query.orgId && query.orgId !== callerOrgId)) {
-        sendApiError(reply, 403, 'FORBIDDEN', 'Team address availability can only be checked in your current organisation.')
-        return reply
-      }
-    }
-
     try {
       const result = await checkUoaSlugAvailability(
         {
           slug: query.slug,
           scope: query.scope,
-          ...(query.scope === 'team'
-            ? { orgId: actorContext.actionContext.uoaIdentity!.organizationId }
-            : query.orgId ? { orgId: query.orgId } : {}),
+          ...(query.orgId ? { orgId: query.orgId } : {}),
         },
         rosterDeps,
       )

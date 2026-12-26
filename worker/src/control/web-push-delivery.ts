@@ -131,25 +131,12 @@ const buildWebPayload = (payload: PushPayload, deepLinkUrl: string, recipientUse
 // Re-validate AND pin the socket to the vetted addresses at dial time, and
 // refuse redirects outright: a push service answering 3xx must never cause the
 // credentialed POST to be replayed at a cross-origin location.
-const WEB_PUSH_TIMEOUT_MS = 10_000
-
 const safeWebPushFetch = (options?: SafeFetchOptions): WebPushFetch => (url, init) =>
   safeFetch(
     url,
-    {
-      method: init.method,
-      headers: init.headers,
-      body: init.body,
-      signal: AbortSignal.timeout(WEB_PUSH_TIMEOUT_MS),
-    },
+    { method: init.method, headers: init.headers, body: init.body },
     { ...options, maxRedirects: 0 },
-  ).then((response) => ({
-    status: response.status,
-    text: async () => {
-      await response.body?.cancel().catch(() => undefined)
-      return ''
-    },
-  }))
+  ).then((response) => ({ status: response.status, text: () => response.text() }))
 
 const defaultWebPushSender = (options?: SafeFetchOptions): WebPushSender =>
   (creds, target, payload) =>

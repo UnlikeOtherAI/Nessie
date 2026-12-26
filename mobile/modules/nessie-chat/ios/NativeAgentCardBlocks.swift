@@ -127,7 +127,7 @@ struct NativeCardBlockView: View {
       if open {
         SecureField(label, text: Binding(get: { form.secrets[key] ?? "" }, set: { form.secrets[key] = $0 }))
           .secretOnScreen(form.secrets[key]?.isEmpty == false)
-          .textFieldStyle(.themed).disabled(disabled)
+          .textFieldStyle(.roundedBorder).disabled(disabled)
           .autocorrectionDisabled().textInputAutocapitalization(.never)
         Text(secretHelp).font(.caption).foregroundStyle(palette.textMuted)
       } else {
@@ -172,7 +172,7 @@ struct NativeCardBlockView: View {
       TextField(
         L("Your own answer"),
         text: Binding(get: { words }, set: { form = model.typed(field, text: String($0.prefix(500)), form) })
-      ).textFieldStyle(.themed).disabled(disabled)
+      ).textFieldStyle(.roundedBorder).disabled(disabled)
       if model.quickAction != nil, field["mode"].text == "single",
         !words.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
         Button(L("Send")) { answerQuickly(form) }.disabled(disabled)
@@ -210,7 +210,7 @@ struct NativeCardBlockView: View {
           field["placeholder"].text, text: binding, axis: kind == "textarea" ? .vertical : .horizontal
         )
         .keyboardType(kind == "number" ? .decimalPad : .default)
-        .textFieldStyle(.themed).disabled(disabled || !open)
+        .textFieldStyle(.roundedBorder).disabled(disabled || !open)
       }
     }
   }
@@ -302,7 +302,7 @@ struct NativePortraitPicker: View {
               get: { form.values["details"]?.text ?? "" },
               set: { form.values["details"] = .string(String($0.prefix(300))) }),
             prompt: Text(L("For example, round glasses or a green jumper")), axis: .vertical
-          ).textFieldStyle(.themed).disabled(disabled)
+          ).textFieldStyle(.roundedBorder).disabled(disabled)
         }
         if style == "character" {
           TextField(
@@ -311,7 +311,7 @@ struct NativePortraitPicker: View {
               get: { form.values["character"]?.text ?? "" },
               set: { form.values["character"] = .string(String($0.prefix(120))) }),
             prompt: Text(L("For example, a little loch monster"))
-          ).textFieldStyle(.themed).disabled(disabled)
+          ).textFieldStyle(.roundedBorder).disabled(disabled)
         }
       }
     }

@@ -1,5 +1,4 @@
 import type { FastifyInstance } from 'fastify'
-import { selectedTeamIdOf } from '@nessie/db'
 import { z } from 'zod'
 import { acknowledge, parseInput, sendApiError } from '../lib/api.js'
 import { setLocalInferenceResourceCapacity } from '../services/local-inference-resource.js'
@@ -15,7 +14,6 @@ export const registerLocalInferenceResourceRoutes = (app: FastifyInstance, deps:
     const updated = await deps.prisma.$transaction((tx) => setLocalInferenceResourceCapacity(tx, {
       capacity: body.capacity, custodianUserId: actor.actor.actorId,
       hostId: params.hostId, organizationId: actor.tenant.organizationId,
-      teamId: selectedTeamIdOf(actor.tenant),
     }))
     if (!updated) {
       sendApiError(reply, 404, 'NOT_FOUND', 'An enrolled local resource owned by you was not found.')

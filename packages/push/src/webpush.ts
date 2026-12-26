@@ -51,12 +51,9 @@ const recordUnavailable = (now: number): void => {
 // A push delivery POST must never be replayed cross-origin: `redirect: 'manual'`
 // surfaces any 3xx to the caller, which classifies non-2xx as a failed delivery.
 const defaultFetch: WebPushFetch = (url, init) =>
-  fetch(url, { ...init, redirect: 'manual', signal: AbortSignal.timeout(10_000) }).then((res) => ({
+  fetch(url, { ...init, redirect: 'manual' }).then((res) => ({
     status: res.status,
-    text: async () => {
-      await res.body?.cancel().catch(() => undefined)
-      return ''
-    },
+    text: () => res.text(),
   }))
 
 /**

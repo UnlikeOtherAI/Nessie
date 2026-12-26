@@ -99,7 +99,7 @@ export const registerNewsletterPublicRoutes = (
   app.get<{ Params: { file: string } }>(
     '/api/newsletter/o/:file',
     // No HEAD: a request that only asks whether the picture is there is not a reader's mail app showing it.
-    { config: { public: true }, exposeHeadRoute: false, logLevel: 'silent' },
+    { config: { public: true }, exposeHeadRoute: false },
     async (request, reply) => {
       const recipientId = request.params.file.endsWith('.gif') ? recipientOf(request.params.file.slice(0, -4)) : null
       if (!recipientId || await recordNewsletterOpen(prisma, recipientId) === 'missing') return gone(reply)

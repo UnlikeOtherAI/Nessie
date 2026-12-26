@@ -1,19 +1,5 @@
 import SwiftUI
 
-/// The room a control asks for when it stands on its own in a section, among rows that have theirs.
-private struct NessieSectionInsetKey: _ViewTraitKey {
-  static let defaultValue: EdgeInsets? = nil
-}
-
-extension View {
-  /// Lets a section give this control the margins of a row. Anywhere else it changes nothing.
-  func nessieSectionInset(vertical: CGFloat = NessieSpace.s8) -> some View {
-    _trait(
-      NessieSectionInsetKey.self,
-      EdgeInsets(top: vertical, leading: NessieSpace.s16, bottom: vertical, trailing: NessieSpace.s16))
-  }
-}
-
 /// Puts a hairline between the views it is given, and none after the last.
 struct NessieDividedLayout: _VariadicView_MultiViewRoot {
   let inset: CGFloat
@@ -21,11 +7,7 @@ struct NessieDividedLayout: _VariadicView_MultiViewRoot {
   @ViewBuilder func body(children: _VariadicView.Children) -> some View {
     let last = children.last?.id
     ForEach(children) { child in
-      if let inset = child[NessieSectionInsetKey.self] {
-        child.padding(inset).frame(maxWidth: .infinity, alignment: .leading)
-      } else {
-        child
-      }
+      child
       if child.id != last { NessieDivider(inset: inset) }
     }
   }

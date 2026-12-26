@@ -13,19 +13,11 @@ struct ProjectPictureSetting: View {
   @State private var photo: PhotosPickerItem?
   @State private var cropping: PhotoToCrop?
   @State private var problem: String?
-  @State private var picture: Image?
 
   private var typed: String { emoji.trimmingCharacters(in: .whitespacesAndNewlines) }
   private var hasPhoto: Bool { !project["avatarAttachmentId"].text.isEmpty }
 
   var body: some View {
-    if hasPhoto {
-      NessieAvatar(name: project["name"].text, image: picture, icon: .folder, size: .xl, shape: .tile)
-        .nessiePageMargin()
-        .task(id: project["avatarAttachmentId"].text) {
-          picture = await projectsPictures(api: writer.api, projects: [project])[project.id]
-        }
-    }
     NessieFormField(projectsText("projectSettings.picture"), help: projectsText("editDialog.photoHint")) {
       NessieTextField(projectsText("projectSettings.chooseEmoji"), text: $emoji)
         .disabled(!canModify)

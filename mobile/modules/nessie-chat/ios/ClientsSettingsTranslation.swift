@@ -21,7 +21,7 @@ struct SettingsTranslation: View {
   private func name(_ code: String) -> String { locale.localizedString(forIdentifier: code) ?? code }
   private func t(_ key: String) -> String { settingsText("comms.translation." + key) }
   var body: some View {
-    ThemedForm {
+    Form {
       Section(t("yourLanguages")) {
         if preferences != .null {
           Text(t("spokenLanguages")).font(.subheadline)

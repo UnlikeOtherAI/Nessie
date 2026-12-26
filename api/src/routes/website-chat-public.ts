@@ -27,7 +27,6 @@ import {
   decodeWebsiteChatCursor,
   encodeWebsiteChatCursor,
   findVisitorByToken,
-  hashVisitorToken,
   isVisitorConversation,
   latestEventId,
   mintVisitorToken,
@@ -108,15 +107,11 @@ const REFUSALS: Readonly<Record<CommsWebIntakeRefusal, { status: number; message
   CONVERSATION_RESOLVED: { status: 409, message: 'This conversation has ended; start a new one' },
   TOO_MANY_OPEN_CONVERSATIONS: { status: 409, message: 'Too many conversations are open' },
   CLIENT_ID_REUSED: { status: 409, message: 'This message id was already used in another conversation' },
-  VISITOR_TOKEN_REQUIRED: { status: 401, message: 'Visitor token is missing or invalid' },
 }
 
 const refuse = (reply: FastifyReply, code: CommsWebIntakeRefusal): FastifyReply => {
   const refusal = REFUSALS[code]
-  const apiCode = code === 'UNAVAILABLE' ? 'NOT_FOUND'
-    : code === 'VISITOR_TOKEN_REQUIRED' ? 'VISITOR_TOKEN_INVALID'
-      : code
-  return sendApiError(reply, refusal.status, apiCode, refusal.message)
+  return sendApiError(reply, refusal.status, code === 'UNAVAILABLE' ? 'NOT_FOUND' : code, refusal.message)
 }
 
 const tooMany = (reply: FastifyReply, retryAfterSeconds: number): FastifyReply => {
@@ -288,17 +283,14 @@ export const registerWebsiteChatPublicRoutes = (app: FastifyInstance, deps: Webs
       if (limit.limited) return tooMany(reply, limit.retryAfterSeconds)
       const fromAddress = await countAddressMessage(rateLimiter, { endpointId: widget.endpointId, ip: request.ip })
       if (fromAddress.limited) return tooMany(reply, fromAddress.retryAfterSeconds)
-      const presented = readBearerToken(request.headers.authorization)
       const token = mintVisitorToken()
       const result = await intakeCommsWebMessage(prisma, {
         kind: 'start', endpointId: widget.endpointId, visitor: checked.facts, tokenHash: token.hash,
-        presentedTokenHash: presented ? hashVisitorToken(presented) : null,
         text: input.message, now,
       })
       if (result.outcome === 'refused') return refuse(reply, result.code)
       await announce(request, result)
-      const effectiveToken = result.reusedToken && presented ? presented : token.token
-      const answer = await conversationAnswer(result.conversationId, effectiveToken,
+      const answer = await conversationAnswer(result.conversationId, token.token,
         await findAutoAgent(prisma, widget, { humanAuthority: deps.humanAuthority,
         assuranceResolver: deps.humanAuthority?.assuranceResolver }))
       return answer ? reply.code(201).send(answer) : notFound(reply)

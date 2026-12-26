@@ -1,6 +1,5 @@
 import { QueueRetryAfterError } from '@nessie/runtime'
 import { boardSourceResultAuthorityFor } from '@nessie/team-admin'
-import { createHash } from 'node:crypto'
 import type { PrismaClient } from '@prisma/client'
 import {
   AdapterNotRegisteredError,
@@ -210,15 +209,10 @@ export const processBoardSourceWebhook = async (
  */
 const webhookSecrets = (
   deps: BoardSourceSyncDeps,
-  source: {
-    webhookTokenHash: string | null
-    webhookSecretCiphertext: string | null
-    connection?: { externalTenantId: string | null }
-  },
+  source: { webhookTokenHash: string | null; webhookSecretCiphertext: string | null },
   job: BoardSourceWebhookJob,
 ) => ({
   ...(source.webhookTokenHash ? { tokenHash: source.webhookTokenHash } : {}),
-  ...(source.connection?.externalTenantId ? { externalTenantId: source.connection.externalTenantId } : {}),
   ...(source.webhookSecretCiphertext
     ? {
       signingSecret: openSecret(
@@ -234,26 +228,21 @@ const webhookSecrets = (
 })
 
 /**
- * Which sources a delivery belongs to. A callback token hash narrows directly
- * to the registered source; otherwise container key narrows to sources reading
- * that container, and signature verification decides.
+ * Which sources a delivery belongs to. A container key narrows it to the
+ * sources reading that container; without one — a provider that does not say —
+ * every source of that provider is a candidate and the signature decides.
  */
 const findSourcesForDelivery = async (
   prisma: PrismaClient,
   job: BoardSourceWebhookJob,
   containerKey: string | null,
-) => {
-  const tokenHash = job.token
-    ? createHash('sha256').update(job.token).digest('hex')
-    : null
-  return prisma.boardSource.findMany({
+) =>
+  prisma.boardSource.findMany({
     where: {
       provider: job.provider,
       healthState: { not: 'paused' },
-      ...(tokenHash ? { webhookTokenHash: tokenHash } : {}),
       ...(containerKey ? { containerKey } : {}),
     },
     include: { connection: { select: { externalTenantId: true } } },
     take: 20,
   })
-}

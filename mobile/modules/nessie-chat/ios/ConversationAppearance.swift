@@ -41,8 +41,6 @@ extension ChatPalette {
     theme.content.warningText = warning
     theme.navigation = NessieTheme.builtIn(listScheme).navigation
     theme.navigation.surface = list
-    // Rows stand on the navigation itself, not on cards.
-    theme.navigation.surfaceSunken = list
     theme.navigation.ink = ink
     theme.navigation.inkMuted = muted
     theme.navigation.accent = accent

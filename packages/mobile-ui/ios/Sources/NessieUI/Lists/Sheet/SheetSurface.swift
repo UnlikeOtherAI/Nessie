@@ -347,11 +347,11 @@ extension SheetSurface {
   private func answer(_ hit: SheetHit, _ records: NessieSheetRecords) -> Bool {
     switch hit {
     case .corner: records.onTick?(nil)
-    case .column(let column): records.onHeading(column, view.edge(of: column, isFooting: false))
+    case .column(let column): records.onHeading(column)
     case .row(let row):
       guard let tick = records.onTick else { return false }
       tick(row)
-    case .footing(let column): records.onFooting?(column, view.edge(of: column, isFooting: true))
+    case .footing(let column): records.onFooting?(column)
     case .cell(let cell):
       // A box is ticked by the first touch, as a box is anywhere else.
       guard contents.value(cell)?.kind == .check, let onEdit else { return false }

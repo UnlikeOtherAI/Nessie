@@ -5,9 +5,8 @@ import kotlinx.coroutines.CancellationException
 import works.nessie.ui.*
 
 /**
- * Top-level native Admin & Settings host on Android. Enforces super-admin gating and dispatches to the matching
- * native domain router. It opens on what `/api/auth/me` last said and asks again behind the page: a screen waits for
- * that answer, or fails with it, only when there is none yet.
+ * Top-level native Admin & Settings host on Android. Loads `/api/auth/me` once per route/grant,
+ * enforces super-admin gating, and dispatches to the matching native domain router.
  */
 @Composable
 internal fun AdminPage(session: PageSession) {
@@ -18,18 +17,14 @@ internal fun AdminPage(session: PageSession) {
         LaunchedEffect(session.route.owner) { session.emit("open-or-missing") }
         return
     }
-    val generation = session.route.generation
-    // Kept while a renewed sign-in asks again, or what is typed on the page would go with it.
-    var viewer by remember(session.route.owner) { mutableStateOf(PageReadCache.adminViewer(generation)) }
-    var loadError by remember(session.route.owner) { mutableStateOf<String?>(null) }
+    var viewer by remember(session.route.owner, LocalGrantRevision.current) { mutableStateOf<AdminViewer?>(null) }
+    var loadError by remember(session.route.owner, LocalGrantRevision.current) { mutableStateOf<String?>(null) }
     var attempt by remember(session.route.owner) { mutableIntStateOf(0) }
 
     LaunchedEffect(session.route.owner, LocalGrantRevision.current, attempt) {
         loadError = null
         try {
-            val next = AdminViewer.of(session.get("/api/auth/me"))
-            PageReadCache.remember(next, generation)
-            if (viewer?.saysTheSame(next) != true) viewer = next
+            viewer = AdminViewer(session.get("/api/auth/me"))
         } catch (error: CancellationException) {
             throw error
         } catch (error: Throwable) {
@@ -41,14 +36,11 @@ internal fun AdminPage(session: PageSession) {
 
     val currentViewer = viewer
     when {
-        // The page's own title comes with its screen, which needs the answer first.
-        currentViewer == null -> AdminScreen(
-            session,
-            if (route.pathname.startsWith("/settings")) session.copy("Your settings")
-            else session.adminText("shell.navigation.admin"),
-        ) {
-            val failure = loadError
-            if (failure == null) NessieSpinner() else NessieErrorState(failure, onRetry = { attempt++ })
+        loadError != null -> AdminScreen(session, session.adminText("common.loading")) {
+            NessieErrorState(loadError.orEmpty(), onRetry = { attempt++ })
+        }
+        currentViewer == null -> AdminScreen(session, session.adminText("common.loading")) {
+            NessieSpinner()
         }
         route.isSuperAdminOnly && !currentViewer.superAdmin -> {
             val copy = route.restrictedCopy

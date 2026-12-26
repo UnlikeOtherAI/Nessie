@@ -10,9 +10,6 @@ import { createMockLlmServer } from '../../../packages/mock-llm/dist/index.js'
 import { SIGN_IN_CODE } from '../tablet-native/sign-in.mjs'
 
 const PORT = Number(process.env.TABLET_NATIVE_PORT || 6517)
-// Where the door listens on this machine, when another session's server already has 6517 here. The apps' own address
-// stays 6517, because a tunnel leads there; the API's port moves with NAV_E2E_API_PORT.
-const DOOR_PORT = Number(process.env.LIVE_SERVER_DOOR_PORT || PORT)
 const OWNER = { displayName: 'Olive Owner', email: 'olive@example.com', password: 'olive-owner-password' }
 const COLLEAGUES = [
   { displayName: 'Ada Sheets', email: 'ada@example.com', password: 'ada-sheets-password' },
@@ -85,7 +82,7 @@ function openDoor(api) {
     onward.on('error', () => socket.destroy())
     socket.on('error', () => onward.destroy())
   })
-  return new Promise(resolve => door.listen(DOOR_PORT, '127.0.0.1', () => resolve(door)))
+  return new Promise(resolve => door.listen(PORT, '127.0.0.1', () => resolve(door)))
 }
 
 await withPermissionDatabase('installed_apps', async ({ url }) => {
@@ -117,7 +114,7 @@ await withPermissionDatabase('installed_apps', async ({ url }) => {
       organizationId: me.context.organizationId, projectId: project.id, people: COLLEAGUES,
     })
     const door = await openDoor(API_PORT)
-    console.log(`Nessie for the installed apps: http://127.0.0.1:${DOOR_PORT}`)
+    console.log(`Nessie for the installed apps: http://127.0.0.1:${PORT}`)
     for (const [code, person] of people) console.log(`One-off login code of ${person.displayName}: ${code}`)
     await Promise.race([
       api.exited,

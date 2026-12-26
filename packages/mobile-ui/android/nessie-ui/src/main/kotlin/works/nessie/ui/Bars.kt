@@ -39,8 +39,7 @@ sealed class NessieBarLeading(val onClick: () -> Unit) {
 
     class Close(onClick: () -> Unit) : NessieBarLeading(onClick)
 
-    /** `label` says what the button opens, where that is not the section menu. */
-    class Menu(val label: String? = null, onClick: () -> Unit) : NessieBarLeading(onClick)
+    class Menu(onClick: () -> Unit) : NessieBarLeading(onClick)
 }
 
 /**
@@ -69,8 +68,7 @@ fun NessieTopBar(
                 when (leading) {
                     is NessieBarLeading.Back -> NessieIconButton(NessieIconName.Back, strings.back, leading.onClick)
                     is NessieBarLeading.Close -> NessieIconButton(NessieIconName.Close, strings.close, leading.onClick)
-                    is NessieBarLeading.Menu ->
-                        NessieIconButton(NessieIconName.Menu, leading.label ?: strings.more, leading.onClick)
+                    is NessieBarLeading.Menu -> NessieIconButton(NessieIconName.Menu, strings.more, leading.onClick)
                     null -> Spacer(Modifier.width(NessieSpace.s12))
                 }
                 Column(Modifier.weight(1f).padding(horizontal = NessieSpace.s4)) {

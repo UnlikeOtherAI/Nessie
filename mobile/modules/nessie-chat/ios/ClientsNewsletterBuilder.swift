@@ -150,7 +150,7 @@ struct NewsletterBlockSettings: View {
     let block = builder.selected ?? .null
     let type = block["type"].text
     NavigationStack {
-      ThemedForm {
+      Form {
         NewsletterProperties(props: block["props"], fields: catalogue["settings"][type].items, catalogue: catalogue,
           assets: assets, accent: accent) { builder.update(NewsletterTree.id(block), $0) }
       }

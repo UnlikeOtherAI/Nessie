@@ -32,7 +32,7 @@ struct ClientsCalendarPage: View {
   }
 
   var body: some View {
-    ThemedList {
+    List {
       controls
       if let problem {
         Text(problem).foregroundStyle(.red)

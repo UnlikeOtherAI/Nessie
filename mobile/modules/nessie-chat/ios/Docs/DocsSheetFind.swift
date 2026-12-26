@@ -45,17 +45,9 @@ struct DocsSheetFind: Equatable {
 }
 
 extension DocsSheetSession {
-  /// What the results on the screen depend on: the question, and the sheet it was asked about.
-  var searched: [String] { find.asked + (find.scope == .workbook ? [] : [String(sheet)]) }
-
   func search() async {
     guard find.isOpen, let api else { return }
-    let asked = searched
-    // Another sheet's results are not to be stepped through, or replaced, while this one is read.
-    if find.scope != .workbook, find.matches.contains(where: { $0.sheet != sheet }) {
-      find.matches = []
-      find.place = nil
-    }
+    let asked = find.asked
     guard !find.query.isEmpty else {
       find.matches = []
       find.place = nil
@@ -72,7 +64,7 @@ extension DocsSheetSession {
     ] where isOn { query[key] = "true" }
     do {
       let found = try await api.get(docsQuery(path.base + "find", query), forceNetwork: true)
-      guard asked == searched, !Task.isCancelled else { return }
+      guard asked == find.asked, !Task.isCancelled else { return }
       find.matches = found["matches"].items.map {
         DocsSheetMatch(
           sheet: $0["sheet"].count, cell: NessieSheetCell(row: $0["row"].count, column: $0["column"].count))
@@ -81,7 +73,7 @@ extension DocsSheetSession {
       find.isInvalid = false
       find.place = nil
     } catch {
-      guard asked == searched, !Task.isCancelled else { return }
+      guard asked == find.asked, !Task.isCancelled else { return }
       find.matches = []
       find.place = nil
       find.isInvalid = find.isPattern && (error as? ChatFailure)?.status == 400
@@ -164,8 +156,8 @@ struct DocsSheetFindBar: View {
     }
     .padding(.horizontal, NessieSpace.s16)
     .padding(.vertical, NessieSpace.s8)
-    .onChange(of: session.searched) { session.find.result = nil }
-    .task(id: session.searched) { await session.search() }
+    .onChange(of: find.asked) { session.find.result = nil }
+    .task(id: find.asked) { await session.search() }
   }
 
   private var status: String? {
