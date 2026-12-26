@@ -110,6 +110,12 @@ private const val DAY = 24 * 60 * 60_000L
 internal fun entriesOn(entries: List<PlanEntry>, day: Date): List<PlanEntry> = entries.filter { onPlanDay(it, day) }
     .sortedWith(compareBy({ !(it.allDay || it.end.time - it.start.time >= DAY) }, { it.start }, { it.title }))
 
+/** What a day of a month names: the work, with a shift's own journeys folded into it. */
+internal fun plannedWork(entries: List<PlanEntry>): List<PlanEntry> {
+    val on = entries.map { it.id }.toSet()
+    return entries.filterNot { it.event?.text("shiftId").orEmpty() in on }
+}
+
 /** What takes the person's time. A due date does not, nor what is marked free or not yet published. */
 internal fun takesTime(entry: PlanEntry): Boolean = entry.kind != "due" && !entry.free && !entry.draft &&
     !(entry.allDay && entry.kind != "off" && !entry.away)

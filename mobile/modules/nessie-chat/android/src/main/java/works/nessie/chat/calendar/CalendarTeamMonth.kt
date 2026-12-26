@@ -107,8 +107,8 @@ internal fun CalendarTeamMonth(
     val named = teamMonthEntries(if (focused == null) people else emptyList(),
         focused?.let(::listOf) ?: calendars.filter { it.text("kind") != "person" }, now, session.plan("untitled"),
         session::calendarPerson)
-    PlanDayChoice(clock, range, now, named, { if (it.away) NessieTone.Warning else NessieTone.Accent }, isDoor = true,
-        choose = onDay)
+    PlanDayChoice(session, clock, range, now, named, { if (it.away) NessieTone.Warning else NessieTone.Accent },
+        isDoor = true, choose = onDay)
 
     val days = range.days
     val count = days.size.toDouble()

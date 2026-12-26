@@ -22,6 +22,12 @@ func planTitle(_ event: ChatValue) -> String {
   return title.isEmpty || leg.isEmpty ? title : title + ", " + planText("travel." + leg)
 }
 
+/// The same on a block, which cuts a long name off at its end: which way comes first.
+func planBlockTitle(_ entry: PlanEntry) -> String {
+  let leg = entry.event?["leg"].text ?? ""
+  return entry.title.isEmpty || leg.isEmpty ? entry.title : planText("travel." + leg) + ", " + entry.title
+}
+
 /// What a person is called on the calendar: "You" for the reader.
 func planName(_ user: String, _ people: [ChatValue], reader: String) -> String {
   if !user.isEmpty, user == reader { return planText("you") }

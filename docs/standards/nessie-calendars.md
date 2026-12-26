@@ -107,7 +107,9 @@ sharing works with all four unchanged.
   shift, change its people or remove it, and they go with it. Changing the
   journey itself changes the shift's travel. Both are named after the shift, so
   wherever only a name is told it says which way it goes (`titleOf` on the web,
-  `planTitle` in the apps); the team's week carries `leg` for that.
+  `planTitle` in the apps, `planBlockTitle` on a block, which cuts a long name off
+  at its end); the team's week carries `leg` for that. A month folds them into
+  their shift (`CalendarPlan.work`, `plannedWork` in the apps).
 - **A crew brings what it has.** Naming a crew without naming people brings its
   people, its lead and the vehicles it usually takes. Changing the crew changes
   its shifts still ahead.

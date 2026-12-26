@@ -28,6 +28,12 @@ internal fun PageSession.planTitle(event: JSONObject): String {
     return if (title.isEmpty() || leg.isEmpty()) title else title + ", " + plan("travel.$leg")
 }
 
+/** The same on a block, which cuts a long name off at its end: which way comes first. */
+internal fun PageSession.planBlockTitle(entry: PlanEntry): String {
+    val leg = entry.event?.text("leg").orEmpty()
+    return if (entry.title.isEmpty() || leg.isEmpty()) entry.title else plan("travel.$leg") + ", " + entry.title
+}
+
 /** What a person is called on the calendar: "You" for the reader. */
 internal fun PageSession.planName(person: JSONObject?): String = when {
     person == null -> plan("someone")

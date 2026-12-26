@@ -14,16 +14,17 @@ import works.nessie.ui.*
  */
 @Composable
 internal fun PlanDayChoice(
-    clock: PlanClock, range: PlanRange, now: Date, entries: List<PlanEntry>, tone: (PlanEntry) -> NessieTone = ::planTone,
-    isDoor: Boolean = false, choose: (Date) -> Unit,
+    session: PageSession, clock: PlanClock, range: PlanRange, now: Date, entries: List<PlanEntry>,
+    tone: (PlanEntry) -> NessieTone = ::planTone, isDoor: Boolean = false, choose: (Date) -> Unit,
 ) {
     val days = range.weeks
     val today = planDayKey(now)
     val shown = planDayKey(range.shown)
     NessieDayGrid(days.take(7).map(clock::weekday), days.map { day ->
-        val on = entriesOn(entries, day)
+        val on = plannedWork(entriesOn(entries, day))
         NessieDay(Calendar.getInstance().also { it.time = day }.get(Calendar.DAY_OF_MONTH).toString(),
-            (listOf(clock.long(day)) + on.map { it.title }).joinToString(", "), on.map { NessieDayMark(it.title, tone(it)) },
+            (listOf(clock.long(day)) + on.map(session::planBlockTitle)).joinToString(", "),
+            on.map { NessieDayMark(session.planBlockTitle(it), tone(it)) },
             isToday = planDayKey(day) == today, isMuted = range.view == "month" && (day < range.first || day >= range.end))
     }, days.indexOfFirst { planDayKey(it) == shown }.takeIf { it >= 0 && range.isChosen && !isDoor }, { choose(days[it]) },
         Modifier.padding(horizontal = NessieSpace.s16))
@@ -45,8 +46,8 @@ internal class PlanLane(
  */
 @Composable
 internal fun PlanLanes(
-    clock: PlanClock, lanes: List<PlanLane>, now: Date?, tone: (PlanEntry) -> NessieTone = ::planTone,
-    open: (PlanEntry) -> Unit,
+    session: PageSession, clock: PlanClock, lanes: List<PlanLane>, now: Date?,
+    tone: (PlanEntry) -> NessieTone = ::planTone, open: (PlanEntry) -> Unit,
 ) {
     val axis = lanes.firstOrNull()?.axis ?: return
     val isWide = wideScreen()
@@ -61,8 +62,9 @@ internal fun PlanLanes(
             lane.working?.map { span(it.start, it.end) } ?: listOf(NessieCalendarSpan(0.0, 1.0)),
             lane.entries.map { entry ->
                 NessieCalendarBlock(span(entry.start, entry.end),
-                    "${entry.title}, ${clock.on(entry, day)}", tone(entry),
-                    entry.title.takeIf { day != null || isWide }, clock.on(entry, day ?: startOfPlanDay(entry.start)),
+                    "${entry.event?.let(session::planTitle) ?: entry.title}, ${clock.on(entry, day)}", tone(entry),
+                    session.planBlockTitle(entry).takeIf { day != null || isWide },
+                    clock.on(entry, day ?: startOfPlanDay(entry.start)),
                     if (entry.address != null || entry.connected != null) ({ open(entry) }) else null)
             }, lane.openLabel)
     }, Modifier.padding(horizontal = NessieSpace.s16), now = now?.takeIf(axis::holds)?.let(axis::at))

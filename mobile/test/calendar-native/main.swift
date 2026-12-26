@@ -103,6 +103,10 @@ do {
   let both = CalendarPlan.busyChecks([way, event], everyone: ["a", "b"], week: week)
   expectEqual(both.map { $0["eventId"].text }, ["e1", "j1"])
   expectEqual(CalendarPlan.listed(both).map { $0["eventId"].text }, ["e1"])
+  // A month's day names the shift, and a journey only on a day its shift is not on.
+  let entries = [way, event].compactMap { CalendarPlan.entry($0, user: "a", now: now) }
+  expectEqual(CalendarPlan.work(entries).map(\.id), ["e1"])
+  expectEqual(CalendarPlan.work(Array(entries.prefix(1))).map(\.id), ["j1"])
 }
 
 func form(_ kind: String = "shift") -> PlanForm {

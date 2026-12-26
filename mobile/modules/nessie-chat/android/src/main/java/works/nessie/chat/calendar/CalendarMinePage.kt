@@ -85,7 +85,7 @@ internal fun CalendarMinePage(session: PageSession) {
         PlanDates(session, clock, range, now, change = ::change)
         // Seven lines of hours need a tablet's width. A phone has the week as a strip of its days, each opening.
         val asStrip = range.view == "week" && !wideScreen()
-        if (range.isChosen || asStrip) PlanDayChoice(clock, range, now, entries) {
+        if (range.isChosen || asStrip) PlanDayChoice(session, clock, range, now, entries) {
             change(mapOf("view" to if (asStrip) "day" else range.view, "day" to planDayKey(it)))
         }
         OwnCalendarStep(session, self, actions)
@@ -132,7 +132,7 @@ private fun OwnHours(
     val axis = PlanAxis.of(range.days, timed.map { CalendarInterval(it.start, it.end) })
     val hours = self?.optJSONObject("workingHours")
     val today = planDayKey(now)
-    PlanLanes(clock, range.days.map { day ->
+    PlanLanes(session, clock, range.days.map { day ->
         val name = if (planDayKey(day) == today) "${session.plan("today")} · ${clock.day(day)}" else clock.day(day)
         PlanLane(if (isWeek) name else session.plan("you"), null, axis.only(day),
             hours?.let { calendarWorkingHours(it, CalendarInterval(day, day.plusPlanDays(1))) },

@@ -144,6 +144,12 @@ enum CalendarPlan {
     }
   }
 
+  /// What a day of a month names: the work, with a shift's own journeys folded into it.
+  static func work(_ entries: [PlanEntry]) -> [PlanEntry] {
+    let on = Set(entries.map(\.id))
+    return entries.filter { !on.contains($0.event?["shiftId"].text ?? "") }
+  }
+
   /// What takes the person's time. A due date does not, nor what is marked free or not yet published.
   static func takesTime(_ entry: PlanEntry) -> Bool {
     entry.kind != "due" && !entry.free && !entry.draft && !(entry.allDay && entry.kind != "off" && !entry.away)

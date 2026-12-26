@@ -22,11 +22,11 @@ struct PlanDayChoice: View {
   }
 
   private func day(_ day: Date) -> NessieDay {
-    let on = CalendarPlan.entries(entries, on: day)
+    let on = CalendarPlan.work(CalendarPlan.entries(entries, on: day))
     return NessieDay(
       String(ClientsCalendarClock.local.component(.day, from: day)),
-      accessibilityLabel: ([PlanClock.long(day)] + on.map(\.title)).joined(separator: ", "),
-      marks: on.map { NessieDayMark($0.title, tone: tone($0)) },
+      accessibilityLabel: ([PlanClock.long(day)] + on.map(planBlockTitle)).joined(separator: ", "),
+      marks: on.map { NessieDayMark(planBlockTitle($0), tone: tone($0)) },
       isToday: ClientsCalendarClock.local.isDate(day, inSameDayAs: now),
       isMuted: range.view == "month" && !range.span.contains(day))
   }
@@ -69,8 +69,9 @@ struct PlanLanes: View {
     let isNamed = day != nil || width == .regular
     let blocks = lane.entries.map { entry in
       NessieCalendarBlock(
-        span(entry.start, entry.end, lane.axis), label: entry.title + ", " + PlanClock.on(entry, day),
-        title: isNamed ? entry.title : nil,
+        span(entry.start, entry.end, lane.axis),
+        label: (entry.event.map { planTitle($0) } ?? entry.title) + ", " + PlanClock.on(entry, day),
+        title: isNamed ? planBlockTitle(entry) : nil,
         detail: PlanClock.on(entry, day ?? ClientsCalendarClock.local.startOfDay(for: entry.start)),
         tone: tone(entry), action: entry.opens ? { open(entry) } : nil)
     }

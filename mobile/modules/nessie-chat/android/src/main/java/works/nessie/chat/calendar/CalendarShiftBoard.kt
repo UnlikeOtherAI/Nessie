@@ -58,7 +58,7 @@ internal class ShiftRowWords(
 internal fun ShiftRoster(rows: List<ShiftRow>, words: ShiftRowWords, warnings: Map<String, String>, now: Date) {
     val timed = rows.flatMap { it.events }.filter { !it.optBoolean("allDay") }.mapNotNull(::calendarEventInterval)
     val axis = PlanAxis.of(words.range.days, timed)
-    PlanLanes(words.clock, rows.filter { words.isNamed(it) || it.events.isNotEmpty() }.map { row ->
+    PlanLanes(words.session, words.clock, rows.filter { words.isNamed(it) || it.events.isNotEmpty() }.map { row ->
         PlanLane(words.name(row), words.load(row), axis, row.person?.let { workingTime(it, words.range.span) },
             words.entries(row, now), if (words.isNamed(row)) ({ words.open(row) }) else null)
     }, now, { if (it.id in warnings) NessieTone.Warning else shiftTone(it) }) { entry ->

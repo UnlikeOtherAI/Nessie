@@ -81,7 +81,9 @@ internal fun CalendarShiftsPage(session: PageSession) {
         }
         CalendarTabs(session, "shifts")
         PlanDates(session, clock, range, now, change = ::change)
-        if (range.isChosen) PlanDayChoice(clock, range, now, planned, ::shiftTone) { change(mapOf("day" to planDayKey(it))) }
+        if (range.isChosen) PlanDayChoice(session, clock, range, now, planned, ::shiftTone) {
+            change(mapOf("day" to planDayKey(it)))
+        }
         if (hasRows) NessieChipStrip {
             planRowKinds.forEach { kind ->
                 NessieChip(session.plan("rows.by.$kind"), isSelected = kind == by, onClick = { change(mapOf("by" to kind)) })

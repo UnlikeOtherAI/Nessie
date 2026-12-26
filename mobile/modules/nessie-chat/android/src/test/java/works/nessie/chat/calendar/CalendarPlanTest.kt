@@ -79,6 +79,10 @@ class CalendarPlanTest {
         val both = busyChecks(listOf(way, event), listOf("a", "b"), week)
         assertEquals(listOf("e1", "j1"), both.map { it.text("eventId") })
         assertEquals(listOf("e1"), listedChecks(both).map { it.text("eventId") })
+        // A month's day names the shift, and a journey only on a day its shift is not on.
+        val entries = listOf(way, event).mapNotNull { planEntry(it, "a", now) }
+        assertEquals(listOf("e1"), plannedWork(entries).map { it.id })
+        assertEquals(listOf("j1"), plannedWork(entries.take(1)).map { it.id })
     }
 
     private fun form(kind: String = "shift") =
