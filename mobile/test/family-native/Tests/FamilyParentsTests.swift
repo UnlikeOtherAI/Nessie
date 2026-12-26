@@ -148,6 +148,14 @@ final class FamilyParentsTests: FamilyWalkCase {
   func testLanguage() throws {
     try server("reset")
     try open("/family/me")
+    // The app keeps the language on the device, where a server's reset does not reach it.
+    addTeardownBlock { @MainActor in
+      try self.open("/family/me")
+      let english = self.button("English")
+      self.reach(english)
+      english.tap()
+      try self.eventually("The app speaks English again.") { self.anything("Your colour").exists }
+    }
     let czech = button("Čeština")
     reach(czech)
     czech.tap()

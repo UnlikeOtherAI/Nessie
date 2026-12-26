@@ -144,11 +144,35 @@ final class FamilyChildTests: FamilyWalkCase {
     picture("111-not-theirs")
   }
 
+  func testDarkProbe() throws {
+    try server("reset")
+    try open(dark: true)
+    home("Sarah")
+    picture("P1-cold \(XCUIDevice.shared.appearance.rawValue) \(lightness())")
+    XCUIDevice.shared.press(.home)
+    Thread.sleep(forTimeInterval: 2)
+    picture("P2-home-screen")
+    let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
+    settings.launch()
+    Thread.sleep(forTimeInterval: 3)
+    picture("P3-settings \(lightness())")
+    app.activate()
+    Thread.sleep(forTimeInterval: 3)
+    picture("P4-back \(lightness())")
+    XCUIDevice.shared.appearance = .light
+    Thread.sleep(forTimeInterval: 3)
+    picture("P5-light \(lightness())")
+    XCUIDevice.shared.appearance = .dark
+    Thread.sleep(forTimeInterval: 3)
+    picture("P6-dark-while-open \(lightness())")
+  }
+
   func testDark() throws {
     try server("reset")
     try open(dark: true)
     home("Sarah")
     picture("120-dark-home")
+    XCTAssertLessThan(lightness(), 0.4, "The app follows the device's dark appearance.")
     try open("/family/lists/a0000000-0000-4000-8000-000000000051", dark: true)
     shown(button("Open Milk"))
     picture("121-dark-shopping")

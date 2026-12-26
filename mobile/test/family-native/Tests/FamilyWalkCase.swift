@@ -172,6 +172,20 @@ class FamilyWalkCase: XCTestCase {
       .write(to: URL(fileURLWithPath: folder).appendingPathComponent((isPad ? "pad-" : "phone-") + name + ".png"))
   }
 
+  /// How light the screen is as a whole, from 0 to 1.
+  func lightness() -> CGFloat {
+    let size = CGSize(width: 8, height: 8)
+    let format = UIGraphicsImageRendererFormat()
+    format.scale = 1
+    let small = UIGraphicsImageRenderer(size: size, format: format).image { _ in
+      XCUIScreen.main.screenshot().image.draw(in: CGRect(origin: .zero, size: size))
+    }
+    guard let data = small.cgImage?.dataProvider?.data as Data?, !data.isEmpty else { return 1 }
+    // Alpha counts as light in every picture alike, so it is taken off again.
+    let sum = data.reduce(0) { $0 + CGFloat($1) } / CGFloat(data.count) / 255
+    return max(0, (sum - 0.25) / 0.75)
+  }
+
   func text(_ words: String) -> XCUIElement {
     app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", words)).firstMatch
   }
@@ -304,7 +318,20 @@ class FamilyWalkCase: XCTestCase {
   func openMore() {
     guard !isPad else { return shown(marked("family.column.home")) }
     guard let more = tab("More", wait: 10) else { return XCTFail("No More tab.\n" + app.debugDescription) }
-    more.tap()
+    press(more)
+  }
+
+  /// The bar slides into place as the app opens, and a tap is refused while it moves: it is pressed
+  /// where it comes to rest.
+  private func press(_ tab: XCUIElement) {
+    var frame = tab.frame
+    for _ in 0..<10 {
+      Thread.sleep(forTimeInterval: 0.3)
+      let now = tab.frame
+      if now == frame { break }
+      frame = now
+    }
+    tab.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
   }
 
   /// One of the app's sections, the way this device offers it: the bar at the bottom of a phone
@@ -316,7 +343,7 @@ class FamilyWalkCase: XCTestCase {
       row.tap()
       return
     }
-    if let tab = tab(title) { return tab.tap() }
+    if let tab = tab(title) { return press(tab) }
     openMore()
     let row = marked("family.more." + section)
     shown(row)
