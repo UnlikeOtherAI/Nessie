@@ -1,13 +1,14 @@
+import { isSelectedTeam, projectOwningTeamId } from '@nessie/db'
 import {
-  CORRECTION_RULE_MAX_CHARS, DEFAULT_SESSION_CORRECTIONS_LIMIT, listActiveCorrections, recordCorrection,
-  retireCorrection,
+  CORRECTION_RULE_MAX_CHARS, CorrectionLimitError, DEFAULT_SESSION_CORRECTIONS_LIMIT, recordCorrection,
 } from '@nessie/memory'
 import { MEMORY_SAVE_TOOL_ID } from '@nessie/runtime'
-import { redactDetectedSecrets } from '@nessie/schemas'
+import { redactDetectedSecrets, TICKET_WORK_LIVE_STATUSES } from '@nessie/schemas'
 import { z } from 'zod'
 
+import { isTicketWorkRun } from '../execute/ticket-work-setup.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
-import { resolveRunTeamId } from './access.js'
+import { sentencesHolding } from './comment-sentences.js'
 
 /**
  * A project rule from a person's own comment
@@ -29,33 +30,18 @@ const deliveredComment = z.object({
 })
 
 const commentId = z.string().uuid()
-const compact = (text: string): string => text.replace(/\s+/gu, '')
-
-/** The whole sentences of the comment the quote touches, so no half of one is kept. Null when it does not say it. */
-export const sentencesHolding = (body: string, quote: string): string | null => {
-  const wanted = compact(quote)
-  if (!wanted) return null
-  let at = 0
-  const sentences = [...new Intl.Segmenter(undefined, { granularity: 'sentence' }).segment(body)].map(({ segment }) => {
-    const from = at
-    at += compact(segment).length
-    return { from, text: segment.replace(/\s+/gu, ' ').trim(), to: at }
-  })
-  const start = compact(body).indexOf(wanted)
-  if (start < 0) return null
-  return sentences.filter(({ from, to }) => from < start + wanted.length && to > start)
-    .map(({ text }) => text).filter(Boolean).join(' ')
-}
 
 /** The comment's words, once it is proved that a board editor wrote them to this work and nobody changed them since. */
 const steeringComment = async (context: BuiltinToolRuntimeContext, id: string) => {
   const { prisma } = context
-  const workId = context.actorContext.actionContext.ticketWorkId
+  const workId = isTicketWorkRun(context.actorContext) ? context.actorContext.actionContext.ticketWorkId : null
+  // Ended work changes nothing any more, this included.
   const work = workId ? await prisma.agentTicketWork.findFirst({
-    where: { id: workId, agentId: context.agentId, organizationId: context.channel.organizationId },
+    where: { id: workId, agentId: context.agentId, organizationId: context.channel.organizationId,
+      threadId: context.run.threadId, status: { in: [...TICKET_WORK_LIVE_STATUSES] }, endedAt: null },
     select: { id: true, projectId: true, taskId: true, triggerId: true },
   }) : null
-  if (!work) throw new Error('Only ticket work can keep a rule from a comment.')
+  if (!work?.triggerId) throw new Error('Only ticket work that is still going can keep a rule from a comment.')
   const [comment, event] = await Promise.all([
     prisma.taskComment.findFirst({
       where: { id, taskId: work.taskId, authorAgentId: null, authorUserId: { not: null }, sourceId: null,
@@ -89,33 +75,33 @@ export const saveTicketRule = async (
   if (!id.success) throw new Error('fromComment must be the id of one comment, as ticket_comment_list gives it.')
   const { authorUserId, body, projectId } = await steeringComment(context, id.data)
   const rule = sentencesHolding(body, input.content)
-  if (!rule) throw new Error('The comment does not say that. Copy the sentence word for word, in its own language.')
+  if (!rule) {
+    throw new Error('The comment does not say that, or says it in more than one place. Copy the whole sentence word for '
+      + 'word, in its own language. Lines it quotes from someone else do not count.')
+  }
+  if (/[:：]$/u.test(rule)) throw new Error('That sentence goes on below it. Copy all that belongs to the rule.')
   if (rule.length > CORRECTION_RULE_MAX_CHARS) {
-    throw new Error(`That is ${rule.length} characters and a rule holds ${CORRECTION_RULE_MAX_CHARS}. `
-      + 'Copy only the sentence that states the rule.')
+    throw new Error(`Kept whole, that is ${rule.length} characters, and a rule holds ${CORRECTION_RULE_MAX_CHARS}. `
+      + 'Copy only the sentence that states the rule. If that is what you did, ask them to write it shorter.')
   }
   if (redactDetectedSecrets(rule) !== rule) throw new Error('The comment holds a secret, so it cannot be kept as a rule.')
 
-  const scope = { agentId: context.agentId, includeTeamScope: false,
-    organizationId: context.channel.organizationId, projectId, teamId: resolveRunTeamId(context) }
-  const kept = await listActiveCorrections({ ...scope, limit: DEFAULT_SESSION_CORRECTIONS_LIMIT }, pool)
-  if (input.replaces && !kept.some((held) => held.id === input.replaces)) {
-    throw new Error('replaces names no rule of this project.')
-  }
-  if (!input.replaces && kept.length >= DEFAULT_SESSION_CORRECTIONS_LIMIT && !kept.some((held) => held.rule === rule)) {
-    throw new Error(`This project already has ${kept.length} rules, and more would not all be read. Ask on the ticket `
-      + 'which one to replace, then pass its id as replaces.')
-  }
-  const { correction, isDuplicate } = await recordCorrection({ actorId: context.agentId, actorType: 'agent',
-    agentId: context.agentId, channelId: context.channel.id, organizationId: scope.organizationId, privateSources: [],
-    projectId, reason: 'A person who can edit the board asked for it on a ticket.', rule, scope: 'project',
-    teamId: scope.teamId, threadId: context.run.threadId, userId: authorUserId }, pool)
-  if (input.replaces && input.replaces !== correction.id) {
-    await retireCorrection({ ...scope, actorId: context.agentId, actorType: 'agent',
-      reason: 'Replaced by what a person asked for on a ticket.', thoughtId: input.replaces }, pool)
-  }
+  const teamId = await projectOwningTeamId(context.prisma, projectId)
+  if (!isSelectedTeam(teamId)) throw new Error('This project has no team to keep a rule for.')
+
+  const { correction, isDuplicate, replaced } = await recordCorrection({ actorId: context.agentId, actorType: 'agent',
+    agentId: context.agentId, atMost: DEFAULT_SESSION_CORRECTIONS_LIMIT, channelId: context.channel.id,
+    organizationId: context.channel.organizationId, privateSources: [], projectId,
+    reason: 'A person who can edit the board asked for it on a ticket.', replaces: input.replaces, rule, scope: 'project',
+    teamId, threadId: context.run.threadId, userId: authorUserId }, pool).catch((error: unknown) => {
+    if (!(error instanceof CorrectionLimitError)) throw error
+    throw new Error(`This project already has ${error.held.length} rules, and more would not all be read. Ask on the `
+      + 'ticket which one this replaces, then pass its id as replaces:\n'
+      + error.held.map((held) => `- ${held.id}: ${held.rule}`).join('\n'))
+  })
   return `${isDuplicate ? 'Already a rule' : 'Saved as a rule'} of this project (memory ${correction.id}): "${rule}" `
+    + (replaced ? `It replaces "${replaced.rule}". ` : '')
     + 'You are told it on every ticket of this project, and every coding session started from now on gets it in its brief. '
     + 'Sessions that already run do not have it: send it to this ticket\'s session now, and to the others when you next '
-    + 'work on their tickets. Say on the ticket that it is kept.'
+    + `work on their tickets. Say on the ticket that it is kept${replaced ? ', and which one it replaces' : ''}.`
 }

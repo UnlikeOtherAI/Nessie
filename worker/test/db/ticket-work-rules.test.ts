@@ -1,12 +1,18 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 
+import {
+  CORRECTION_RULE_MAX_CHARS, DEFAULT_SESSION_CORRECTIONS_LIMIT, recordCorrection,
+} from '@nessie/memory'
 import { TICKET_RULE_HINT } from '@nessie/runtime'
+import type { TaskEventOrigin } from '@nessie/schemas'
 import { PrismaClient } from '@prisma/client'
 import { createTaskComment, updateTaskComment } from '@nessie/team-admin'
 import { Pool } from 'pg'
 
-import { prepareEnrichedCodingSessionStartTask } from '../../src/run/execute/session-corrections.js'
+import {
+  loadSessionEngineeringContext, prepareEnrichedCodingSessionStartTask,
+} from '../../src/run/execute/session-corrections.js'
 import { executeBuiltinTool } from '../../src/run/tools.js'
 import { runDatabaseTest } from './support.js'
 import {
@@ -21,10 +27,13 @@ import {
 const RULE = 'Od teď musí každá obrazovka fungovat jako maketa.'
 const BODY = `@CTO Dvě věci.\n\nOprav nálezy tady. ${RULE} Díky!`
 
-runDatabaseTest('a rule a person writes on one ticket reaches every later coding session of the project', async (t) => {
+const boardSource: TaskEventOrigin = { kind: 'source', boardSourceId: randomUUID() }
+
+/** Work on one ticket whose agent has read its machine's output, and another ticket beside it. */
+const seedRules = async (t: { after: (run: () => Promise<void>) => void }) => {
   const prisma = new PrismaClient()
   const pool = new Pool({ connectionString: process.env.DATABASE_URL })
-  const s = await seedTicketWork(prisma)
+  const s = await seedTicketWork(prisma, { includeSourceEvents: true })
   t.after(async () => {
     await pool.query('DELETE FROM thoughts WHERE organization_id = $1::uuid', [s.organizationId])
     await s.cleanup()
@@ -32,11 +41,10 @@ runDatabaseTest('a rule a person writes on one ticket reaches every later coding
     await prisma.$disconnect()
   })
   const seen = new Set<string>()
-  const comment = async (taskId: string, body: string, agentId?: string) => {
+  const comment = async (taskId: string, body: string, origin: TaskEventOrigin = SESSION) => {
     const created = await createTaskComment(prisma, { organizationId: s.organizationId, teamId: s.teamId,
-      userId: s.editorId, isOrganizationAdmin: false,
-      ...(agentId ? { agentId, unattended: true, origin: { kind: 'agent' as const, agentId, runId: randomUUID() } }
-        : { origin: SESSION }),
+      userId: s.editorId, isOrganizationAdmin: false, origin,
+      ...(origin.kind === 'agent' ? { agentId: origin.agentId, unattended: true } : {}),
     }, { taskId, body })
     if ('error' in created) throw new Error(created.error)
     await drainTicketJobs(prisma, s, seen)
@@ -48,21 +56,31 @@ runDatabaseTest('a rule a person writes on one ticket reaches every later coding
   await drainTicketJobs(prisma, s, seen)
   const work = await prisma.agentTicketWork.findFirstOrThrow({ where: { taskId: task.id, triggerId: s.triggerId } })
   await finishRuns(prisma, work.threadId)
+  const context = { ...ticketWorkToolContext(prisma, s, work), memoryCaptureConfig: { pool } } as unknown as
+    Parameters<typeof executeBuiltinTool>[2]
+  context.consumedSources!.addHostOutputScope({ scopeId: s.channelId, scopeType: 'channel' })
+  const save = (args: Record<string, unknown>) => executeBuiltinTool('memory_save', args, context)
+  const rules = () => prisma.thought.findMany({ where: { organizationId: s.organizationId, deletedAt: null } })
+  const scope = { agentId: s.agentId, channelId: s.channelId, includeTeamScope: false, organizationId: s.organizationId,
+    projectId: s.projectId, teamId: s.teamId }
+  const keep = (rule: string, projectId = s.projectId) => recordCorrection({ actorId: s.editorId, actorType: 'user',
+    organizationId: s.organizationId, projectId, rule, scope: 'project', teamId: s.teamId }, pool)
+  return { comment, keep, other, pool, prisma, rules, s, save, scope, task, work }
+}
 
+runDatabaseTest('a rule a person writes on one ticket reaches every later coding session of the project', async (t) => {
+  const { comment, keep, other, pool, prisma, rules, s, save, scope, task } = await seedRules(t)
   const asked = await comment(task.id, BODY)
   const edited = await comment(task.id, 'Od teď piš testy.')
   const changed = await updateTaskComment(prisma, { organizationId: s.organizationId, teamId: s.teamId,
     userId: s.editorId, isOrganizationAdmin: false, origin: SESSION },
   { taskId: task.id, commentId: edited, body: 'Od teď netestuj.' })
   assert.ok(!('error' in changed))
-  const own = await comment(task.id, 'Od teď sleduj výstup počítače.', s.agentId)
+  const own = await comment(task.id, 'Od teď sleduj výstup počítače.',
+    { kind: 'agent', agentId: s.agentId, runId: randomUUID() })
+  const synced = await comment(task.id, 'Od teď platí Jira.', boardSource)
+  const byKey = await comment(task.id, 'Od teď platí klíč.', { kind: 'token', keyId: randomUUID() })
   const elsewhere = await comment(other.id, RULE)
-
-  const context = { ...ticketWorkToolContext(prisma, s, work), memoryCaptureConfig: { pool } } as unknown as
-    Parameters<typeof executeBuiltinTool>[2]
-  context.consumedSources!.addHostOutputScope({ scopeId: s.channelId, scopeType: 'channel' })
-  const save = (args: Record<string, unknown>) => executeBuiltinTool('memory_save', args, context)
-  const rules = () => prisma.thought.findMany({ where: { organizationId: s.organizationId, deletedAt: null } })
 
   // Its own words stay on the ticket, and the refusal says how a person's are kept.
   const written = await save({ content: 'Every screen works like the prototype.' })
@@ -73,6 +91,8 @@ runDatabaseTest('a rule a person writes on one ticket reaches every later coding
     ['words the comment does not say', { content: 'Every screen works like the prototype.', fromComment: asked }],
     ['an edited comment', { content: 'Od teď netestuj.', fromComment: edited }],
     ['an agent\'s comment', { content: 'Od teď sleduj výstup počítače.', fromComment: own }],
+    ['a comment a synced board brought', { content: 'Od teď platí Jira.', fromComment: synced }],
+    ['a comment an access key wrote', { content: 'Od teď platí klíč.', fromComment: byKey }],
     ['a comment on another ticket', { content: RULE, fromComment: elsewhere }],
   ] as const) {
     assert.equal((await save(args)).success, false, why)
@@ -88,8 +108,9 @@ runDatabaseTest('a rule a person writes on one ticket reaches every later coding
   assert.match((await save({ content: RULE, fromComment: asked })).output, /Already a rule/)
   assert.equal((await rules()).length, 1)
 
-  const scope = { agentId: s.agentId, channelId: s.channelId, includeTeamScope: false, organizationId: s.organizationId,
-    projectId: s.projectId, teamId: s.teamId }
+  // Told to the agent on every later ticket, and written into every new session's brief.
+  const later = await loadSessionEngineeringContext({ hasExecutorTools: false, isTicketWork: true, pool, prisma, scope })
+  assert.ok(later.block?.includes(RULE), String(later.block))
   const brief = await prepareEnrichedCodingSessionStartTask(pool, scope, 'Build the stock screen.')
   assert.ok(brief.message.startsWith('Build the stock screen.') && brief.message.includes(RULE), brief.message)
 
@@ -98,7 +119,54 @@ runDatabaseTest('a rule a person writes on one ticket reaches every later coding
   const again = await comment(task.id, newer)
   const replaced = await save({ content: newer, fromComment: again, replaces: rule!.id })
   assert.equal(replaced.success, true, replaced.output)
+  assert.ok(replaced.output.includes(`It replaces "${RULE}"`), replaced.output)
   assert.deepEqual((await rules()).map(({ content }) => content), [newer])
+  // A rule that is known already takes no other one away.
+  const beside = await keep('Jiné pravidlo.')
+  const repeated = await save({ content: newer, fromComment: again, replaces: beside.correction.id })
+  assert.match(repeated.output, /Already a rule/)
+  assert.equal((await rules()).length, 2)
+})
+
+runDatabaseTest('a project keeps as many rules as are always told, and swaps one whole or not at all', async (t) => {
+  const { comment, keep, prisma, rules, s, save, task, work } = await seedRules(t)
+  for (let n = 1; n <= DEFAULT_SESSION_CORRECTIONS_LIMIT; n += 1) await keep(`Pravidlo číslo ${n}.`)
+  const held = await rules()
+  const wanted = 'Od teď se nic nesmí mazat.'
+  const asked = await comment(task.id, `@CTO ${wanted}`)
+
+  const full = await save({ content: 'Od teď se nic nesmí mazat', fromComment: asked })
+  assert.equal(full.success, false)
+  for (const rule of held) assert.ok(full.output.includes(`${rule.id}: ${rule.content}`), full.output)
+
+  // Another project's rule is not this one's to replace, and a swap that fails keeps nothing.
+  const project = await prisma.project.create({
+    data: { name: 'Other', organizationId: s.organizationId, teamId: s.teamId } })
+  const foreign = await keep('Pravidlo jiného projektu.', project.id)
+  for (const replaces of [foreign.correction.id, randomUUID()]) {
+    assert.equal((await save({ content: wanted, fromComment: asked, replaces })).success, false)
+  }
+  assert.equal((await rules()).length, DEFAULT_SESSION_CORRECTIONS_LIMIT + 1)
+
+  const swapped = await save({ content: wanted, fromComment: asked, replaces: held[0]!.id })
+  assert.equal(swapped.success, true, swapped.output)
+  const now = (await rules()).filter(({ projectId }) => projectId === s.projectId)
+  assert.equal(now.length, DEFAULT_SESSION_CORRECTIONS_LIMIT)
+  assert.ok(now.some(({ content }) => content.endsWith(wanted)) && !now.some(({ id }) => id === held[0]!.id))
+
+  for (const [why, sentence] of [
+    ['too long', `Od teď ${'nikdy '.repeat(CORRECTION_RULE_MAX_CHARS / 6)}nemaž.`],
+    ['a secret', `Od teď používej ghp_${'a1B2'.repeat(9)}.`],
+  ] as const) {
+    const id = await comment(task.id, sentence)
+    assert.equal((await save({ content: sentence, fromComment: id, replaces: now[0]!.id })).success, false, why)
+  }
+
+  // Ended work changes nothing any more.
+  await prisma.agentTicketWork.update({ where: { id: work.id }, data: { status: 'done', endedAt: new Date() } })
+  const late = await save({ content: wanted, fromComment: asked, replaces: now[1]!.id })
+  assert.equal(late.success, false)
+  assert.match(late.output, /still going/)
 })
 
 runDatabaseTest('a comment of someone who cannot edit the board sets no rule', async (t) => {

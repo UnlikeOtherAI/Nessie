@@ -37,12 +37,16 @@ export type RecordCorrectionInput = {
   actorId: string
   actorType: 'user' | 'agent' | 'service' | 'system'
   agentId?: string | null
+  /** How many the project or team may hold; at that many a rule has to replace one. */
+  atMost?: number
   channelId?: string | null
   organizationId: string
   privateSources?: readonly PrivateConversationSource[]
   privateToAgentId?: string | null
   projectId?: string | null
   reason?: string
+  /** The correction this one stands in for, retired in the same step. */
+  replaces?: string | null
   rule: string
   scope?: CorrectionScope
   teamId: string

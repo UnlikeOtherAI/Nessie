@@ -5,6 +5,7 @@ import { Pool } from 'pg'
 
 import {
   CORRECTION_RULE_MAX_CHARS,
+  CorrectionLimitError,
   DEFAULT_SESSION_CORRECTIONS_LIMIT,
   DEFAULT_SESSION_CORRECTIONS_MAX_CHARS,
   formatCorrectionMemoryBlockText,
@@ -299,6 +300,27 @@ runDatabaseTest('corrections enforce two-team isolation, disclosure lineage, eli
     }, pool)
     assert.equal(afterRetire.length, 1)
     assert.equal(afterRetire[0]?.id, first.correction.id)
+
+    // Two saved at once cannot both take the last place, and the same words said twice are one.
+    const at = (rule: string, atMost: number, replaces?: string) => recordCorrection({
+      actorId: ids.agent, actorType: 'agent', agentId: ids.agent, atMost, organizationId: ids.org,
+      projectId: ids.projectA, replaces, rule, scope: 'project', teamId: ids.teamA,
+    }, pool)
+    const race = await Promise.allSettled([at('Rule two.', 2), at('Rule three.', 2)])
+    assert.deepEqual(race.map(({ status }) => status).sort(), ['fulfilled', 'rejected'])
+    const refused = race.find((entry) => entry.status === 'rejected')!
+    assert.ok(refused.reason instanceof CorrectionLimitError)
+    assert.equal(refused.reason.held.length, 2)
+    const twins = await Promise.all([at('Rule four.', 3), at('RULE  four.', 3)])
+    assert.deepEqual(twins.map(({ isDuplicate }) => isDuplicate).sort(), [false, true])
+    const swapped = await at('Rule five.', 3, twins[0]!.correction.id)
+    assert.equal(swapped.replaced?.id, twins[0]!.correction.id)
+    assert.equal((await at('Rule five.', 3, first.correction.id)).replaced, null)
+    await assert.rejects(at('Rule six.', 3, twins[0]!.correction.id), /not found/)
+    const rules = (await listActiveCorrections({ agentId: ids.agent, includeTeamScope: false, organizationId: ids.org,
+      projectId: ids.projectA, teamId: ids.teamA }, pool)).map(({ rule }) => rule)
+    assert.equal(rules.length, 3)
+    assert.ok(rules.includes('Rule five.') && !rules.includes('Rule six.') && !rules.some((rule) => /four/i.test(rule)))
   } finally {
     await pool.query('DELETE FROM organizations WHERE id = $1::uuid', [ids.org])
     await pool.query('DELETE FROM users WHERE id = $1::uuid', [ids.user])
