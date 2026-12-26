@@ -25,8 +25,8 @@ export const registerKelpieRoutes = (app: FastifyInstance, deps: RouteDeps,
   const entitlementDeps = { assuranceResolver: deps.uoaAssuranceResolver, ...entitlementOverrides }
   registerKelpieHostRoutes(app, deps, entitlementDeps)
   const MAX_AUTH_SOCKETS = 256
-  const MAX_PENDING_SOCKETS = 64
-  const MAX_PENDING_PER_IP = 4
+  const MAX_PENDING_SOCKETS = 128
+  const MAX_PENDING_PER_IP = 32
   const sockets = new Set<Parameters<typeof attachKelpieSocket>[0]>()
   const pendingSockets = new Set<Parameters<typeof attachKelpieSocket>[0]>()
   const pendingByIp = new Map<string, number>()

@@ -24,6 +24,7 @@ import {
 
 type ToolEntryFixture = {
   id: string
+  mcpInstanceId?: string | null
   organizationId: string | null
 }
 
@@ -59,6 +60,8 @@ const buildFakePrisma = (
   }
 
   const prisma = {
+    $queryRaw: async () => [],
+    $transaction: async <T>(run: (tx: unknown) => Promise<T>): Promise<T> => run(prisma),
     agent: {
       findFirst: async ({ where }: { where: any }) =>
         where.organizationId === ORG_A ? { id: where.id } : null,
@@ -282,6 +285,8 @@ test('createGrant allows org-scoped agent grants on global (organizationId=null)
 test('createGrant refuses another owner’s private agent and composes the visibility fence', async () => {
   let agentWhere: Record<string, unknown> | undefined
   const prisma = {
+    $queryRaw: async () => [],
+    $transaction: async <T>(run: (tx: unknown) => Promise<T>): Promise<T> => run(prisma),
     agent: {
       findFirst: async ({ where }: { where: Record<string, unknown> }) => {
         agentWhere = where
@@ -313,6 +318,8 @@ test('createGrant refuses another owner’s private agent and composes the visib
 test('createGrant rejects soft-deleted (retired) agents even without an actor', async () => {
   let agentWhere: Record<string, unknown> | undefined
   const prisma = {
+    $queryRaw: async () => [],
+    $transaction: async <T>(run: (tx: unknown) => Promise<T>): Promise<T> => run(prisma),
     agent: {
       findFirst: async ({ where }: { where: Record<string, unknown> }) => {
         agentWhere = where

@@ -229,94 +229,106 @@ export const createGrant = async (
     )
   }
 
-  // Scope the registry lookup to the caller's organization. Agent grants may
-  // target global (`organizationId: null`) tools because `agent.organizationId`
-  // scopes the grant per tenant. Role grants carry no organization column, so
-  // they are restricted to tools owned by the caller's organization.
-  const tool = await prisma.toolRegistryEntry.findFirst({
-    where: {
+  const state = input.state ?? 'allowed'
+  const agentId = input.agentId
+
+  // Serialize grant writes against concurrent connection audience changes by
+  // locking the backing MCP instance row (matching `setAppConnectionAudience`)
+  // and re-checking registry + agent visibility inside one transaction.
+  const created = await prisma.$transaction(async (tx) => {
+    const toolWhere: Prisma.ToolRegistryEntryWhereInput = {
       id: input.toolRegistryEntryId,
       OR: hasRole
         ? [{ organizationId: input.organizationId }]
         : [{ organizationId: null }, { organizationId: input.organizationId }],
       ...(input.visibilityWhere ? { AND: [input.visibilityWhere] } : {}),
-    },
-    select: { id: true, organizationId: true },
-  })
-  if (!tool || (hasRole && tool.organizationId !== input.organizationId)) {
-    throw new ToolGrantError(
-      TOOL_GRANT_ERROR_CODES.TOOL_NOT_FOUND,
-      `Tool registry entry ${input.toolRegistryEntryId} not found`,
-    )
-  }
-
-  if (input.agentId) {
-    const agent = await prisma.agent.findFirst({
-      where: {
-        id: input.agentId,
-        deletedAt: null,
-        organizationId: input.organizationId,
-        ...(input.actorUserId !== undefined
-          ? {
-              AND: [
-                agentWorkingInTeamWhere(input.actorTeamId, input.actorUserId),
-                buildAgentVisibilityWhere({
-                  organizationId: input.organizationId,
-                  userId: input.actorUserId,
-                }),
-              ],
-            }
-          : {}),
-      },
-      select: { id: true },
+    }
+    let tool = await tx.toolRegistryEntry.findFirst({
+      where: toolWhere,
+      select: { id: true, mcpInstanceId: true, organizationId: true },
     })
-    if (!agent) {
+    if (!tool || (hasRole && tool.organizationId !== input.organizationId)) {
       throw new ToolGrantError(
-        TOOL_GRANT_ERROR_CODES.AGENT_NOT_FOUND,
-        'Agent not found',
+        TOOL_GRANT_ERROR_CODES.TOOL_NOT_FOUND,
+        `Tool registry entry ${input.toolRegistryEntryId} not found`,
       )
     }
-  }
-
-  const state = input.state ?? 'allowed'
-
-  // Idempotent: a grant for the same (tool, principal, state) already conveys the
-  // permission, so a double-submit returns the existing row instead of stacking a
-  // duplicate the UI can't see and a single revoke wouldn't fully clear.
-  const existing = await prisma.toolGrant.findFirst({
-    where: {
-      toolId: input.toolRegistryEntryId,
-      state,
-      roleId: input.roleId ?? null,
-      agentId: input.agentId ?? null,
-    },
-  })
-  if (existing) {
-    return toToolGrantRow(existing)
-  }
-
-  const create = (client: Pick<PrismaClient, 'toolGrant'>) => client.toolGrant.create({
-    data: {
-      toolId: input.toolRegistryEntryId,
-      state,
-      config: (input.config ?? {}) as object,
-      source: toPrismaToolGrantSource(hasAgent ? 'agent-override' : 'role') as never,
-      roleId: input.roleId ?? null,
-      agentId: input.agentId ?? null,
-    },
-  })
-  const agentId = input.agentId
-  // An agent's connectors are part of what a standing policy's author agreed
-  // to: a grant of one suspends the agent's live policies in its transaction.
-  const created = agentId
-    ? await prisma.$transaction(async (tx) => {
-        const grant = await create(tx)
-        await suspendStandingPoliciesForAgentChangeInTransaction(tx, {
-          actor: { userId: input.actorUserId ?? null }, agentId,
-        })
-        return grant
+    if (tool.mcpInstanceId) {
+      await tx.$queryRaw`SELECT id FROM mcp_server_instances WHERE id = ${tool.mcpInstanceId}::uuid FOR UPDATE`
+      tool = await tx.toolRegistryEntry.findFirst({
+        where: toolWhere,
+        select: { id: true, mcpInstanceId: true, organizationId: true },
       })
-    : await create(prisma)
+      if (!tool || (hasRole && tool.organizationId !== input.organizationId)) {
+        throw new ToolGrantError(
+          TOOL_GRANT_ERROR_CODES.TOOL_NOT_FOUND,
+          `Tool registry entry ${input.toolRegistryEntryId} not found`,
+        )
+      }
+    }
+
+    if (agentId) {
+      const agent = await tx.agent.findFirst({
+        where: {
+          id: agentId,
+          deletedAt: null,
+          organizationId: input.organizationId,
+          ...(input.actorUserId !== undefined
+            ? {
+                AND: [
+                  agentWorkingInTeamWhere(input.actorTeamId, input.actorUserId),
+                  buildAgentVisibilityWhere({
+                    organizationId: input.organizationId,
+                    userId: input.actorUserId,
+                  }),
+                ],
+              }
+            : {}),
+        },
+        select: { id: true },
+      })
+      if (!agent) {
+        throw new ToolGrantError(
+          TOOL_GRANT_ERROR_CODES.AGENT_NOT_FOUND,
+          'Agent not found',
+        )
+      }
+    }
+
+    // Idempotent: a grant for the same (tool, principal, state) already conveys
+    // the permission, so a double-submit returns the existing row instead of
+    // stacking a duplicate the UI can't see and a single revoke wouldn't clear.
+    const existing = await tx.toolGrant.findFirst({
+      where: {
+        toolId: input.toolRegistryEntryId,
+        state,
+        roleId: input.roleId ?? null,
+        agentId: agentId ?? null,
+      },
+    })
+    if (existing) {
+      return existing
+    }
+
+    const grant = await tx.toolGrant.create({
+      data: {
+        toolId: input.toolRegistryEntryId,
+        state,
+        config: (input.config ?? {}) as object,
+        source: toPrismaToolGrantSource(hasAgent ? 'agent-override' : 'role') as never,
+        roleId: input.roleId ?? null,
+        agentId: agentId ?? null,
+      },
+    })
+    // An agent's connectors are part of what a standing policy's author agreed
+    // to: a grant of one suspends the agent's live policies in its transaction.
+    if (agentId) {
+      await suspendStandingPoliciesForAgentChangeInTransaction(tx, {
+        actor: { userId: input.actorUserId ?? null }, agentId,
+      })
+    }
+    return grant
+  })
   return toToolGrantRow(created)
 }
 
@@ -329,55 +341,61 @@ export const deleteGrant = async (
   actor?: { userId: string; teamId: string; visibilityWhere?: Prisma.ToolRegistryEntryWhereInput },
 ): Promise<boolean> => {
   const actorUserId = actor?.userId
-  // Re-scope the registry lookup so org B cannot delete grants belonging to
-  // org A's tool even if it knows the grant id. Same OR rule as createGrant:
-  // global tools (organizationId: null) remain reachable to every org for their
-  // own agent grants, while role grants (`agentId: null`) are only deletable on
-  // tools owned by the caller's organization.
-  const tool = await prisma.toolRegistryEntry.findFirst({
-    where: {
+  return prisma.$transaction(async (tx) => {
+    const toolWhere: Prisma.ToolRegistryEntryWhereInput = {
       id: toolRegistryEntryId,
       OR: [{ organizationId: null }, { organizationId }],
       ...(actor?.visibilityWhere ? { AND: [actor.visibilityWhere] } : {}),
-    },
-    select: { id: true, organizationId: true },
-  })
-  if (!tool) return false
+    }
+    // Re-scope the registry lookup so org B cannot delete grants belonging to
+    // org A's tool even if it knows the grant id. Same OR rule as createGrant.
+    let tool = await tx.toolRegistryEntry.findFirst({
+      where: toolWhere,
+      select: { id: true, mcpInstanceId: true, organizationId: true },
+    })
+    if (!tool) return false
 
-  const existing = await prisma.toolGrant.findFirst({
-    where: {
-      id: grantId,
-      toolId: toolRegistryEntryId,
-      OR: [
-        ...(tool.organizationId === organizationId ? [{ agentId: null, tool: { organizationId } }] : []),
-        {
-          agent: {
-            organizationId,
-            ...(actor
-              ? {
-                  AND: [
-                    agentWorkingInTeamWhere(actor.teamId, actor.userId),
-                    buildAgentVisibilityWhere({ organizationId, userId: actor.userId }),
-                  ],
-                }
-              : {}),
+    if (tool.mcpInstanceId) {
+      await tx.$queryRaw`SELECT id FROM mcp_server_instances WHERE id = ${tool.mcpInstanceId}::uuid FOR UPDATE`
+      tool = await tx.toolRegistryEntry.findFirst({
+        where: toolWhere,
+        select: { id: true, mcpInstanceId: true, organizationId: true },
+      })
+      if (!tool) return false
+    }
+
+    const existing = await tx.toolGrant.findFirst({
+      where: {
+        id: grantId,
+        toolId: toolRegistryEntryId,
+        OR: [
+          ...(tool.organizationId === organizationId ? [{ agentId: null, tool: { organizationId } }] : []),
+          {
+            agent: {
+              organizationId,
+              ...(actor
+                ? {
+                    AND: [
+                      agentWorkingInTeamWhere(actor.teamId, actor.userId),
+                      buildAgentVisibilityWhere({ organizationId, userId: actor.userId }),
+                    ],
+                  }
+                : {}),
+            },
           },
-        },
-      ],
-    },
-    select: { agentId: true, id: true },
-  })
-  if (!existing) return false
-  const agentId = existing.agentId
-  if (!agentId) {
-    await prisma.toolGrant.delete({ where: { id: grantId } })
-    return true
-  }
-  await prisma.$transaction(async (tx) => {
+        ],
+      },
+      select: { agentId: true, id: true },
+    })
+    if (!existing) return false
     await tx.toolGrant.delete({ where: { id: grantId } })
-    await suspendStandingPoliciesForAgentChangeInTransaction(tx, { actor: { userId: actorUserId ?? null }, agentId })
+    if (existing.agentId) {
+      await suspendStandingPoliciesForAgentChangeInTransaction(tx, {
+        actor: { userId: actorUserId ?? null }, agentId: existing.agentId,
+      })
+    }
+    return true
   })
-  return true
 }
 
 type PrismaToolGrantRow = Awaited<

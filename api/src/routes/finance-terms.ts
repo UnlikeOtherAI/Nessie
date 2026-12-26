@@ -121,6 +121,7 @@ export function registerFinanceTermsRoutes(app: FastifyInstance, deps: RouteDeps
     if (!query) return reply
     const list = await listFinanceTermsAcceptances(deps.prisma, {
       organizationId: actor.tenant.organizationId,
+      ...(!isSuperAdmin ? { teamId: actor.tenant.teamId ?? null } : {}),
       ...(query.userId ? { userId: query.userId } : {}),
       ...(query.limit ? { limit: query.limit } : {}),
       includeSecurityHeaders: isSuperAdmin,

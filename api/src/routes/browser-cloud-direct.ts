@@ -1,4 +1,6 @@
 import { requestRecord, routeParams } from '../lib/request-input.js'
+import { isSelectedTeam } from '@nessie/db'
+import { readMemberSupervision } from '@nessie/team-admin'
 import { createUoaCloudBrowserBilling } from '@nessie/team-admin/uoa-billing'
 import { createUoaAssuranceResolver } from '@nessie/runtime'
 import type { FastifyInstance, FastifyReply } from 'fastify'
@@ -75,6 +77,11 @@ export const registerBrowserCloudDirectRoutes = (
     const userId = actorContext.actor.actorId
     const selectedTeamId = actorContext.tenant.teamId ?? null
     if (!selectedTeamId) return null
+    if (
+      actorContext.actor.actorType === 'user'
+      && isSelectedTeam(selectedTeamId)
+      && await readMemberSupervision(prisma, { organizationId, teamId: selectedTeamId, userId })
+    ) return null
     const thread = await findThreadForUser(
       prisma, threadId, userId, organizationId, selectedTeamId, actorContext.actionContext.uoaIdentity,
       actorContext.actionContext.uoaTeamRoles,

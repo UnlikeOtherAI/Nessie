@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { BrowserViewportSchema } from '@nessie/schemas'
+import { BrowserViewportSchema, isNavigableHomepage } from '@nessie/schemas'
 
 import { NonEmptyStringSchema } from './shared.js'
 
@@ -135,9 +135,12 @@ const HumanBrowserKeySchema = z.enum([
 export const HumanBrowserInputSchema = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('navigate'),
-    url: z.string().url().max(2_048).refine((url) => new URL(url).protocol === 'https:', {
-      message: 'Only HTTPS addresses are allowed.',
-    }),
+    url: z.string().url().max(2_048).refine(
+      (url) => new URL(url).protocol === 'https:' && isNavigableHomepage(url),
+      {
+        message: 'Only public HTTPS addresses without embedded credentials are allowed.',
+      },
+    ),
   }).strict(),
   z.object({ type: z.literal('back') }).strict(),
   z.object({ type: z.literal('forward') }).strict(),

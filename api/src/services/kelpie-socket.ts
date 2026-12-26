@@ -21,6 +21,7 @@ export const attachKelpieSocket = (socket: WebSocket, deps: KelpieSocketDeps): v
   let ticket = ''
   let validatedAt = 0
   let lastHeartbeatAt = Date.now()
+  let helloReceived = false
   let closed = false
   let queued = 0
   let chain: Promise<void> = Promise.resolve()
@@ -56,6 +57,7 @@ export const attachKelpieSocket = (socket: WebSocket, deps: KelpieSocketDeps): v
     enqueue(async () => {
       const value: unknown = JSON.parse(bytes.toString())
       if (!connection) {
+        helloReceived = true
         const hello = KelpieHelloSchema.parse(value)
         const next = await validate(hello.ticket)
         if (hello.capabilities.includes('browser.present.v1') && (next.source !== 'embedded'
@@ -102,7 +104,8 @@ export const attachKelpieSocket = (socket: WebSocket, deps: KelpieSocketDeps): v
   })
   const interval = setInterval(() => {
     if (identity && identity.expiresAt <= Date.now()) { close(); return }
-    if (Date.now() - lastHeartbeatAt > (connection ? KELPIE_LIVENESS_MS : 4_000)) { close(); return }
+    const livenessWindowMs = connection ? KELPIE_LIVENESS_MS : helloReceived ? 15_000 : 4_000
+    if (Date.now() - lastHeartbeatAt > livenessWindowMs) { close(); return }
     enqueue(async () => {
       if (!connection) return
       await revalidate()

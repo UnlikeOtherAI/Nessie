@@ -14,6 +14,9 @@ import {
 } from '@nessie/runtime'
 
 import {
+  AGENT_PAIRING_SETTING_KEY,
+  AgentPairingSettingSchema,
+  AUTOMATIC_MEMBERSHIP_SETTING_KEY,
   DOCUMENT_PUBLIC_LINKS_SETTING_KEY,
   DocumentPublicLinksSettingSchema,
   isAdminRole,
@@ -87,6 +90,8 @@ const RESERVED_SETTING_WRITES: ReadonlyMap<string, string> = new Map([
   // Dev model preferences carry row validation, optimistic concurrency and live model discovery.
   [DEV_MODEL_PREFERENCES_SETTING_KEY, 'PUT /api/v1/executors/dev/model-preferences'],
   [DEV_MODEL_CATALOG_SETTING_KEY, 'GET /api/v1/executors/dev/model-preferences'],
+  // Automatic domain membership requires feature gating, UOA verification, and an audit event.
+  [AUTOMATIC_MEMBERSHIP_SETTING_KEY, 'PUT /api/v1/identity/organization/automatic-membership'],
 ])
 
 /**
@@ -408,6 +413,10 @@ export const registerScopedSettingsRoutes = (
       && !DocumentPublicLinksSettingSchema.safeParse(body.value).success) {
       return sendApiError(reply, 400, 'VALIDATION_ERROR', 'Set document links to allowed or off.')
     }
+    if (key === AGENT_PAIRING_SETTING_KEY && body.value != null
+      && !AgentPairingSettingSchema.safeParse(body.value).success) {
+      return sendApiError(reply, 400, 'VALIDATION_ERROR', 'Set agent pairing to allowed or off.')
+    }
     if (key === LOCAL_INFERENCE_ENABLED_SETTING_KEY) {
       if (!isLocalInferenceEnabledValue(body.value)) {
         sendApiError(reply, 400, 'VALIDATION_ERROR', 'Local Ollama enablement must be a boolean.')
@@ -438,10 +447,11 @@ export const registerScopedSettingsRoutes = (
     // a person may be in several. Check it here, where the team is verified.
     if (body.scope === 'user') {
       const targetUserId = isAdminAuthoredScopedSettingKey(key) ? body.userId ?? userId : userId
+      const requestedTeamId = body.teamId ?? actorContext.tenant.teamId ?? undefined
       const teamId = isAdminAuthoredScopedSettingKey(key)
-        ? body.teamId ?? null
+        ? body.teamId ?? actorContext.tenant.teamId ?? null
         : isGuestActor(actorContext) ? actorContext.tenant.teamId ?? null
-          : await resolveMemberScopedTeamId(prisma, actorContext, organization, userId, body.teamId ?? undefined)
+          : await resolveMemberScopedTeamId(prisma, actorContext, organization, userId, requestedTeamId)
       const current = await resolveScopedSetting(prisma, { organizationId, teamId, userId: targetUserId }, key)
       if (isLockedAbove(current, 'user')) {
         sendApiError(reply, 409, SCOPED_SETTING_ERROR_CODES.LOCKED_ABOVE, lockExplanation(

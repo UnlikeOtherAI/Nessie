@@ -44,7 +44,7 @@ export const createInferenceProvider = async (
   if (input.connectorKind === 'openai-compatible' && !input.baseUrl) {
     throw new Error('INFERENCE_PROVIDER_BASE_URL_REQUIRED')
   }
-  if (input.connectorKind === 'openai-compatible' && input.enabled) {
+  if ((input.connectorKind === 'openai-compatible' || input.baseUrl) && input.enabled) {
     throw new Error('INFERENCE_PROVIDER_OPENAI_COMPATIBLE_REQUIRES_BINDING')
   }
   await assertProviderBaseUrlSafe(input.baseUrl ?? null)
@@ -105,6 +105,8 @@ export const updateInferenceProvider = async (
     if (!nextBaseUrl || !nextActiveBindingId) {
       throw new Error('INFERENCE_PROVIDER_OPENAI_COMPATIBLE_REQUIRES_BINDING')
     }
+  } else if (nextBaseUrl && !nextActiveBindingId && (input.enabled ?? provider.enabled)) {
+    throw new Error('INFERENCE_PROVIDER_OPENAI_COMPATIBLE_REQUIRES_BINDING')
   }
 
   if (input.baseUrl !== undefined) {

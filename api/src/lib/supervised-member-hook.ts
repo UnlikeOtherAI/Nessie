@@ -33,6 +33,8 @@ export const SUPERVISED_MEMBER_REFUSED_ROUTES = {
     'PUT /api/v1/agents/:agentId/telephone-voice',
     'PUT /api/v1/agents/:agentId/specialists/:specialistId',
     'DELETE /api/v1/agents/:agentId/specialists/:specialistId',
+    'POST /api/v1/agents/:agentId/specialists/templates/:key',
+    'PUT /api/v1/agents/:id/model-funding',
     'PATCH /api/v1/integrations/mcp/tools/policy-targets/:agentId',
     'POST /api/v1/agents/recruits/:key/hire',
     'POST /api/v1/agents/agent-store/listings/:slug/install',
@@ -47,13 +49,38 @@ export const SUPERVISED_MEMBER_REFUSED_ROUTES = {
     'POST /api/v1/integrations/mcp/instances/:instanceId/secret',
     'POST /api/v1/integrations/mcp/library/import',
     'POST /api/v1/integrations/mcp/catalog',
+    'POST /api/v1/integrations/mcp/agent-access/decide',
+    'POST /api/v1/integrations/mcp/agent-access/authorization/decide',
+    'POST /api/v1/integrations/mcp/agent-access/authorization/teams',
+    'POST /api/v1/integrations/mcp/agent-access/authorization/finish',
+    'POST /api/v1/integrations/mcp/agent-access/credentials/:credentialId/teams',
   ],
   accounts: [
     'POST /api/v1/comms/connections/:provider/start',
     'POST /api/v1/comms/mailbox-connections',
     'POST /api/v1/comms/mailbox-connections/discover',
+    'POST /api/v1/comms/mailbox-connections/:id/adopt',
+    'PATCH /api/v1/comms/mailbox-connections/:id',
+    'DELETE /api/v1/comms/mailbox-connections/:id',
+    'POST /api/v1/comms/mailbox-connections/:id/agent-access',
     'POST /api/v1/executors/browser-cloud/connections',
     'POST /api/v1/executors/browser-cookie-imports',
+    'GET /api/v1/executors/threads/:threadId/browser/direct',
+    'POST /api/v1/executors/threads/:threadId/browser/direct/resume',
+    'POST /api/v1/executors/threads/:threadId/browser/direct/reset',
+    'GET /api/v1/executors/threads/:threadId/agents/:agentId/browser/tabs',
+    'POST /api/v1/executors/threads/:threadId/agents/:agentId/browser/resume',
+    'GET /api/v1/executors/threads/:threadId/browser-sessions',
+    'GET /api/v1/executors/browser-sessions/:sessionId',
+    'GET /api/v1/executors/browser-sessions/:sessionId/screenshot',
+    'GET /api/v1/executors/browser-sessions/:sessionId/canvas',
+    'POST /api/v1/executors/browser-sessions/:sessionId/control',
+    'DELETE /api/v1/executors/browser-sessions/:sessionId/control',
+    'POST /api/v1/executors/browser-sessions/:sessionId/viewport',
+    'POST /api/v1/executors/threads/:threadId/agents/:agentId/browser/viewport',
+    'POST /api/v1/executors/browser-sessions/:sessionId/continue',
+    'POST /api/v1/executors/browser-sessions/:sessionId/home',
+    'DELETE /api/v1/executors/browser-sessions/:sessionId',
     'PUT /api/v1/identity/accounts/:accountId/agents/:agentId',
   ],
   people: [
@@ -102,18 +129,48 @@ const REFUSED = new Set<string>(Object.values(SUPERVISED_MEMBER_REFUSED_ROUTES).
 
 const routeKey = (request: FastifyRequest): string => `${request.method} ${request.routeOptions.url ?? ''}`
 
+const specHasSecretInput = (spec: unknown): boolean => {
+  if (!spec || typeof spec !== 'object' || Array.isArray(spec)) return false
+  const blocks = (spec as { blocks?: unknown }).blocks
+  if (!Array.isArray(blocks)) return false
+  return blocks.some((block) =>
+    block !== null && typeof block === 'object' && !Array.isArray(block)
+    && (block as { type?: unknown }).type === 'secret')
+}
+
 const pressesAnAction = async (prisma: PrismaClient, request: FastifyRequest): Promise<boolean> => {
   const { cardId } = request.params as { cardId?: string }
   const actionKey = (request.body as { actionKey?: unknown } | undefined)?.actionKey
   if (!cardId || typeof actionKey !== 'string') return false
   const card = await prisma.agentCard.findUnique({
-    where: { id: cardId }, select: { mailCompose: true, preparedActions: true },
+    where: { id: cardId },
+    select: {
+      browserLogin: true,
+      clientsQuestionCard: true,
+      executorAccessChangeId: true,
+      executorWorkspacePromotionId: true,
+      mailCompose: true,
+      modelReplacement: true,
+      portraitRequest: true,
+      preparedActions: true,
+      spec: true,
+    },
   }).catch(() => null)
   if (!card) return false
   const prepared = card.preparedActions
   const isPrepared = prepared !== null && typeof prepared === 'object' && !Array.isArray(prepared)
     && Object.hasOwn(prepared, actionKey)
-  return isPrepared || (card.mailCompose !== null && actionKey === 'send')
+  return (
+    isPrepared
+    || (card.mailCompose !== null && actionKey === 'send')
+    || card.portraitRequest !== null
+    || card.modelReplacement !== null
+    || card.executorAccessChangeId !== null
+    || card.executorWorkspacePromotionId !== null
+    || card.clientsQuestionCard === true
+    || card.browserLogin !== null
+    || specHasSecretInput(card.spec)
+  )
 }
 
 /** Register after authentication, beside the billing hook. */

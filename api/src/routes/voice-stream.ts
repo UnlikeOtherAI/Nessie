@@ -35,7 +35,8 @@ import type { RouteDeps } from './types.js'
 
 const RAW_AUDIO_KEYS = new Set(['audio', 'pcm', 'audioBase64', 'audioData', 'realtimeInput'])
 const TOOL_REPLY_TIMEOUT_MS = 180_000
-const VOICE_WS_IDLE_TIMEOUT_MS = 5 * 60 * 1000
+const VOICE_WS_PING_INTERVAL_MS = 30_000
+const VOICE_WS_MAX_MISSED_PONGS = 2
 const VOICE_WS_FRAME_WINDOW_MS = 10_000
 const VOICE_WS_MAX_FRAMES_PER_WINDOW = 120
 const VOICE_WS_MAX_WATCHERS = 8
@@ -125,15 +126,20 @@ export const registerVoiceStreamRoute = (
     let finalizedCleanly = false
     const frameTimes: number[] = []
     const activeWatchers = new Set<string>()
-    let idleTimer: NodeJS.Timeout
-    const resetIdleTimer = (): void => {
-      clearTimeout(idleTimer)
-      idleTimer = setTimeout(() => {
+    let missedPongs = 0
+    socket.on?.('pong', () => { missedPongs = 0 })
+    const livenessInterval = typeof socket.ping === 'function' ? setInterval(() => {
+      if (socket.readyState !== socket.OPEN) return
+      if (missedPongs >= VOICE_WS_MAX_MISSED_PONGS) {
         abortController.abort()
-        if (socket.readyState < 2) socket.close(4002, 'Idle timeout')
-      }, VOICE_WS_IDLE_TIMEOUT_MS)
-    }
-    resetIdleTimer()
+        if (typeof socket.terminate === 'function') socket.terminate()
+        else socket.close(4002, 'Connection unresponsive')
+        return
+      }
+      missedPongs += 1
+      try { socket.ping() } catch { /* close handler fires on dropped socket */ }
+    }, VOICE_WS_PING_INTERVAL_MS) : null
+    livenessInterval?.unref()
 
     const currentActor = async (): Promise<AuthorizedActionContext> => {
       const actor = await readVoiceStreamActor(deps, request)
@@ -167,7 +173,7 @@ export const registerVoiceStreamRoute = (
     })
 
     const handleMessage = async (rawMessage: Buffer | ArrayBuffer | Buffer[], isBinary: boolean): Promise<void> => {
-      resetIdleTimer()
+      missedPongs = 0
       const now = Date.now()
       while (frameTimes.length > 0 && now - frameTimes[0]! > VOICE_WS_FRAME_WINDOW_MS) frameTimes.shift()
       if (frameTimes.length >= VOICE_WS_MAX_FRAMES_PER_WINDOW) {
@@ -316,18 +322,21 @@ export const registerVoiceStreamRoute = (
                 log: request.log,
               })
               sendFrame({ type: 'chat.updated', threadId: session.threadId })
+              const needsWatcher = !activeWatchers.has(posted.messageId)
+              if (needsWatcher && activeWatchers.size >= VOICE_WS_MAX_WATCHERS) {
+                sendFrame({
+                  type: 'tool.result', providerCallId: frame.providerCallId, name: 'pa_send',
+                  replayed: posted.replayed,
+                  result: { ok: false, error: 'Too many assistant requests are already waiting for replies.' },
+                })
+                break
+              }
               sendFrame({
-                type: 'tool.result',
-                providerCallId: frame.providerCallId,
-                name: 'pa_send',
+                type: 'tool.result', providerCallId: frame.providerCallId, name: 'pa_send',
                 replayed: posted.replayed,
-                result: {
-                  status: 'working',
-                  detail: 'Started. Tell the person you are on it — the answer will arrive shortly.',
-                },
+                result: { status: 'working', detail: 'Started. Tell the person you are on it — the answer will arrive shortly.' },
               })
-              if (!posted.replayed && !activeWatchers.has(posted.messageId)
-                && activeWatchers.size < VOICE_WS_MAX_WATCHERS) {
+              if (needsWatcher) {
                 activeWatchers.add(posted.messageId)
                 void watchToolReplies(deps, {
                   currentActor: currentConversationActor,
@@ -463,7 +472,7 @@ export const registerVoiceStreamRoute = (
     })
 
     const handleClose = async (): Promise<void> => {
-      clearTimeout(idleTimer)
+      if (livenessInterval) clearInterval(livenessInterval)
       abortController.abort()
       if (finalizedCleanly) return
       try {

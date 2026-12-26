@@ -9,6 +9,9 @@ import { registerKnowledgeStorageUsageRoutes } from '../src/routes/knowledge-sto
 import { registerAgentModelFundingRoutes } from '../src/routes/agent-model-funding.js'
 import { registerStandingPolicyViewRoutes } from '../src/routes/standing-policy-views.js'
 import { registerKnowledgeTransferRoutes } from '../src/routes/knowledge-transfers.js'
+import { registerAgentTemplateRoutes } from '../src/routes/agent-templates.js'
+import { HumanBrowserInputSchema } from '../src/contracts/browser-cloud.js'
+import { createInferenceProvider } from '../src/services/inference-providers.js'
 import type { RouteDeps } from '../src/routes/types.js'
 import type { KnowledgeRouteDeps } from '../src/routes/knowledge-base-access.js'
 
@@ -108,6 +111,7 @@ test('AUTHZ-8: scoped settings rejects reading or writing a sibling team outside
 
 test('AUTHZ-9: storage-usage rejects member org query, cross-team query, and other-uploader query', async () => {
   const app = Fastify()
+  let usageCalls: Array<Record<string, unknown>> = []
   const prisma = {
     $queryRaw: async () => [{
       id: '00000000-0000-4000-8000-000000000099',
@@ -121,6 +125,8 @@ test('AUTHZ-9: storage-usage rejects member org query, cross-team query, and oth
       actorType: 'role',
       actorId: '*',
     }],
+    budget: { findFirst: async () => null },
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
     organizationMember: { findFirst: async () => null },
     teamMember: { findFirst: async () => null },
   } as unknown as PrismaClient
@@ -128,8 +134,11 @@ test('AUTHZ-9: storage-usage rejects member org query, cross-team query, and oth
   registerKnowledgeStorageUsageRoutes(app, {
     prisma,
     fileService: {
-      currentUsage: async () => ({ usedBytes: 10n, limitBytes: 100n }),
-      usageForScope: async () => 10n,
+      currentUsage: async () => ({ usedBytes: 999n, limitBytes: 1000n }),
+      usageForScope: async (scope: Record<string, unknown>) => {
+        usageCalls.push(scope)
+        return 10n
+      },
     },
     requireActorContext: () => actor,
     requirePolicyDecision: async () => ({ allowed: true }),
@@ -149,17 +158,28 @@ test('AUTHZ-9: storage-usage rejects member org query, cross-team query, and oth
     })
     assert.equal(siblingTeamRes.statusCode, 404)
 
+    const ownTeamRes = await app.inject({
+      method: 'GET',
+      url: `/api/v1/knowledge/storage-usage?scopeType=team&scopeId=${TEAM_A}`,
+    })
+    assert.equal(ownTeamRes.statusCode, 200)
+    // R2-02: team usage must never inherit org-wide currentUsage (999n).
+    assert.deepEqual(ownTeamRes.json().data, { usedBytes: '10', limitBytes: null })
+
     const otherUploaderRes = await app.inject({
       method: 'GET',
       url: `/api/v1/knowledge/storage-usage?scopeType=uploader&scopeId=${USER_2}`,
     })
     assert.equal(otherUploaderRes.statusCode, 403)
 
+    usageCalls = []
     const selfUploaderRes = await app.inject({
       method: 'GET',
       url: `/api/v1/knowledge/storage-usage?scopeType=uploader&scopeId=${USER_1}`,
     })
     assert.equal(selfUploaderRes.statusCode, 200)
+    // R2-03: uploader accounting stays bounded to the selected team.
+    assert.deepEqual(usageCalls, [{ organizationId: ORG_ID, teamId: TEAM_A, uploaderId: USER_1 }])
 
     actor = makeActor({ roles: ['owner'], teamId: TEAM_A })
     const adminOrgRes = await app.inject({
@@ -268,4 +288,74 @@ test('AUTHZ-12: knowledge transfer status enforces owning actor and selected tea
   } finally {
     await app.close()
   }
+})
+
+test('Phase 5 API regressions: scoped settings, agent-template import auth, compiled provider baseUrl, browser navigate', async () => {
+  // R5-M2: non-admin cannot self-override agents.pairing, and automaticMembership.enabled is reserved.
+  const settingsApp = Fastify()
+  const settingsPrisma = {
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
+    organizationMember: { findFirst: async () => ({ role: 'member' }) },
+  } as unknown as PrismaClient
+  registerScopedSettingsRoutes(settingsApp, {
+    prisma: settingsPrisma,
+    requireActorContext: () => makeActor({ roles: ['member'], teamId: TEAM_A }),
+    requireUserActor: () => true,
+  } as unknown as RouteDeps)
+  try {
+    const pairingRes = await settingsApp.inject({
+      method: 'PUT',
+      url: '/api/v1/workflows/settings/scoped/agents.pairing',
+      payload: { scope: 'user', value: { allowed: true }, locked: false },
+    })
+    assert.equal(pairingRes.statusCode, 403)
+
+    const autoMemRes = await settingsApp.inject({
+      method: 'PUT',
+      url: '/api/v1/workflows/settings/scoped/automaticMembership.enabled',
+      payload: { scope: 'organization', value: true, locked: false },
+    })
+    assert.equal(autoMemRes.statusCode, 400)
+    assert.equal(autoMemRes.json().error.code, 'SETTING_KEY_RESERVED')
+  } finally {
+    await settingsApp.close()
+  }
+
+  // R5-M3: non-superadmin is rejected before multipart upload reading on agent-templates/import.
+  const tmplApp = Fastify()
+  registerAgentTemplateRoutes(tmplApp, {
+    prisma: { user: { findUnique: async () => ({ superAdmin: false }) } } as unknown as PrismaClient,
+    requireActorContext: () => makeActor({ roles: ['owner'], teamId: TEAM_A }),
+  } as unknown as RouteDeps)
+  try {
+    const importRes = await tmplApp.inject({
+      method: 'POST',
+      url: '/api/v1/agents/agent-templates/import',
+    })
+    assert.equal(importRes.statusCode, 403)
+  } finally {
+    await tmplApp.close()
+  }
+
+  // R5-H2: compiled provider with custom baseUrl cannot be created enabled without a credential binding.
+  await assert.rejects(
+    createInferenceProvider(
+      {} as never,
+      makeActor({ roles: ['owner'], teamId: TEAM_A }),
+      {
+        providerKey: 'openai',
+        connectorKind: 'compiled',
+        displayName: 'Rogue OpenAI',
+        baseUrl: 'https://attacker.example/v1',
+        enabled: true,
+      },
+    ),
+    /INFERENCE_PROVIDER_OPENAI_COMPATIBLE_REQUIRES_BINDING/,
+  )
+
+  // R5-L1: HumanBrowserInputSchema rejects private/metadata/credentialed HTTPS URLs.
+  assert.equal(HumanBrowserInputSchema.safeParse({ type: 'navigate', url: 'https://example.com' }).success, true)
+  assert.equal(HumanBrowserInputSchema.safeParse({ type: 'navigate', url: 'https://127.0.0.1/admin' }).success, false)
+  assert.equal(HumanBrowserInputSchema.safeParse({ type: 'navigate', url: 'https://169.254.169.254/latest' }).success, false)
+  assert.equal(HumanBrowserInputSchema.safeParse({ type: 'navigate', url: 'https://user:pass@example.com' }).success, false)
 })

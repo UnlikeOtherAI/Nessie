@@ -1,6 +1,6 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { buildVisibleAgentWhere } from '@nessie/db'
-import { DEV_T3_CATALOG_ID, devThreadGrantees } from '@nessie/mcp-manage'
+import { canManageInstanceScope, DEV_T3_CATALOG_ID, devThreadGrantees } from '@nessie/mcp-manage'
 import {
   consumeActorHumanAuthority,
   BROWSER_OPEN_TOOL_ID,
@@ -29,7 +29,7 @@ import {
 } from '@nessie/team-admin'
 
 import { listExecutorAgentAccess } from '../executor-management-reads.js'
-import { canAccessRequestInstance } from '../mcp-instance-access.js'
+import { requestMcpAccess } from '../mcp-instance-access.js'
 import { viewerTeamIds } from './account-reads.js'
 import type { AccountViewer } from './account-sources.js'
 
@@ -217,7 +217,8 @@ const readAppGrants = async (
   // capability it provides — the app page's own switch, and owner-only as
   // the route that writes it is. Enforce selected-team visibility first.
   if (!viewer.isOrganizationAdmin) return null
-  if (!(await canAccessRequestInstance(prisma, actor, instance))) return null
+  const mcpAccess = await requestMcpAccess(prisma, actor)
+  if (!canManageInstanceScope(mcpAccess, actor.actor.actorId, instance.scopeType, instance.scopeId)) return null
   const explicit = instance.toolRegistryEntries.filter(registryEntryRequiresExplicitPolicy)
   const targets = await listAgentToolPolicyTargets(
     prisma, viewer.organizationId, viewer.userId, viewer.teamId,

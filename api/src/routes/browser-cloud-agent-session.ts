@@ -1,7 +1,8 @@
 import { routeParams } from '../lib/request-input.js'
+import { readMemberSupervision } from '@nessie/team-admin'
 import { createUoaCloudBrowserBilling } from '@nessie/team-admin/uoa-billing'
 import { createUoaAssuranceResolver } from '@nessie/runtime'
-import { selectedTeamIdOf } from '@nessie/db'
+import { isSelectedTeam, selectedTeamIdOf } from '@nessie/db'
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import type { CredentialStore } from '@nessie/dashboard'
 
@@ -58,6 +59,18 @@ export const registerBrowserCloudAgentSessionRoutes = (
 app.get('/api/v1/executors/threads/:threadId/agents/:agentId/browser/tabs', async (request, reply) => {
   const actorContext = requireActorContext(request, reply)
   if (!actorContext) return reply
+  if (
+    actorContext.actor.actorType === 'user'
+    && isSelectedTeam(actorContext.tenant.teamId)
+    && await readMemberSupervision(prisma, {
+      organizationId: actorContext.tenant.organizationId,
+      teamId: actorContext.tenant.teamId,
+      userId: actorContext.actor.actorId,
+    })
+  ) {
+    sendApiError(reply, 403, 'SUPERVISED_MEMBER', "This is for the team's admins. Ask one of them to do it.")
+    return reply
+  }
 
   const { threadId, agentId } = routeParams(request.params, 'threadId', 'agentId')
   const organizationId = actorContext.tenant.organizationId
@@ -146,6 +159,17 @@ app.post(
     const actorContext = requireActorContext(request, reply);
     if (!actorContext) return reply;
     if (!requireUserActor(actorContext, reply)) return reply;
+    if (
+      isSelectedTeam(actorContext.tenant.teamId)
+      && await readMemberSupervision(prisma, {
+        organizationId: actorContext.tenant.organizationId,
+        teamId: actorContext.tenant.teamId,
+        userId: actorContext.actor.actorId,
+      })
+    ) {
+      sendApiError(reply, 403, 'SUPERVISED_MEMBER', "This is for the team's admins. Ask one of them to do it.");
+      return reply;
+    }
 
     const { threadId, agentId } = routeParams(request.params, 'threadId', 'agentId');
     const organizationId = actorContext.tenant.organizationId;

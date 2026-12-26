@@ -1,9 +1,17 @@
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 import { canReadSpace, isSpaceInViewerTeam } from '@nessie/knowledge'
-import { projectContentReadLevel, type FileService } from '@nessie/runtime'
+import { actorHumanAssuranceResolver, projectContentReadLevel, type FileService } from '@nessie/runtime'
 import { isAdminActor, type AuthorizedActionContext } from '@nessie/schemas'
-import { projectInTeamWhere } from '@nessie/team-admin'
+import {
+  listTeamMembers,
+  projectInTeamWhere,
+  resolveUoaRosterTeam,
+  UoaRosterIdentityError,
+  UoaRosterRejectedError,
+  UoaRosterUnavailableError,
+  withUoaRosterSubjectAssertion,
+} from '@nessie/team-admin'
 import { z } from 'zod'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { isGuestActor } from '../lib/guest-api-access.js'
@@ -106,41 +114,114 @@ const authorizeStorageScope = async (
     sendApiError(reply, 403, 'FORBIDDEN', 'You can only view your own storage usage')
     return false
   }
-  const member = await deps.prisma.organizationMember.findFirst({
-    where: { organizationId, userId: scopeId, deactivatedAt: null },
+  if (!teamId) {
+    sendApiError(reply, 404, 'NOT_FOUND', 'Member not found')
+    return false
+  }
+  const org = await deps.prisma.organization.findUnique({
+    where: { id: organizationId },
+    select: { externalOrgId: true },
+  })
+  if (org?.externalOrgId) {
+    const targetUser = await deps.prisma.user.findUnique({
+      where: { id: scopeId },
+      select: { uoaSub: true },
+    })
+    const identity = actorContext.actionContext.uoaIdentity
+    if (!targetUser?.uoaSub || !identity) {
+      sendApiError(reply, 404, 'NOT_FOUND', 'Member not found')
+      return false
+    }
+    try {
+      const rosterTeam = await resolveUoaRosterTeam(deps.prisma, { organizationId, teamId })
+      if (!rosterTeam) {
+        sendApiError(reply, 404, 'NOT_FOUND', 'Member not found')
+        return false
+      }
+      const proof = await withUoaRosterSubjectAssertion(rosterTeam, identity, {
+        assuranceResolver: actorHumanAssuranceResolver(actorContext),
+      })
+      const page = await listTeamMembers(
+        rosterTeam,
+        { status: 'ACTIVE', subjectIds: [targetUser.uoaSub], limit: 1 },
+        proof,
+      )
+      if (!page.items.some((person) => person.uoaSub === targetUser.uoaSub && person.status === 'ACTIVE')) {
+        sendApiError(reply, 404, 'NOT_FOUND', 'Member not found')
+        return false
+      }
+    } catch (error) {
+      if (error instanceof UoaRosterIdentityError || error instanceof UoaRosterRejectedError) {
+        sendApiError(reply, 403, 'FORBIDDEN', 'Organization administrator access required')
+        return false
+      }
+      if (error instanceof UoaRosterUnavailableError) {
+        sendApiError(reply, 503, 'UOA_ROSTER_UNAVAILABLE', 'Team membership could not be verified right now.')
+        return false
+      }
+      throw error
+    }
+    return true
+  }
+  const teamMember = await deps.prisma.teamMember.findFirst({
+    where: {
+      teamId,
+      userId: scopeId,
+      user: { organizationMembers: { some: { organizationId, deactivatedAt: null } } },
+    },
     select: { userId: true },
   })
-  const teamMember = member ? null : await deps.prisma.teamMember.findFirst({
-    where: { teamId, userId: scopeId },
-    select: { userId: true },
-  })
-  if (!member && !teamMember) {
+  if (!teamMember) {
     sendApiError(reply, 404, 'NOT_FOUND', 'Member not found')
     return false
   }
   return true
 }
 
+const readScopeLimitBytes = async (
+  deps: KnowledgeRouteDeps,
+  scopeType: 'team' | 'project',
+  scopeId: string,
+): Promise<string | null> => {
+  const row = await deps.prisma.budget?.findFirst({
+    where: { scopeType, scopeId },
+    select: { storageLimitBytes: true },
+  })
+  return row?.storageLimitBytes?.toString() ?? null
+}
+
 const readUsage = async (
+  deps: KnowledgeRouteDeps,
   fileService: FileService,
   organizationId: string,
+  teamId: string | undefined,
   scopeType: string,
   scopeId: string,
 ): Promise<{ usedBytes: string; limitBytes: string | null }> => {
   if (scopeType === 'project') {
-    const u = await fileService.currentUsage({ organizationId, projectId: scopeId })
-    return { usedBytes: u.usedBytes.toString(), limitBytes: u.limitBytes?.toString() ?? null }
+    const [used, limitBytes] = await Promise.all([
+      fileService.usageForScope({ organizationId, ...(teamId ? { teamId } : {}), projectId: scopeId }),
+      readScopeLimitBytes(deps, 'project', scopeId),
+    ])
+    return { usedBytes: used.toString(), limitBytes }
   }
   if (scopeType === 'team') {
-    const u = await fileService.currentUsage({ organizationId, teamId: scopeId })
-    return { usedBytes: u.usedBytes.toString(), limitBytes: u.limitBytes?.toString() ?? null }
+    const [used, limitBytes] = await Promise.all([
+      fileService.usageForScope({ organizationId, teamId: scopeId }),
+      readScopeLimitBytes(deps, 'team', scopeId),
+    ])
+    return { usedBytes: used.toString(), limitBytes }
   }
   if (scopeType === 'space') {
     const used = await fileService.usageForScope({ organizationId, spaceId: scopeId })
     return { usedBytes: used.toString(), limitBytes: null }
   }
   if (scopeType === 'uploader') {
-    const used = await fileService.usageForScope({ organizationId, uploaderId: scopeId })
+    const used = await fileService.usageForScope({
+      organizationId,
+      ...(teamId ? { teamId } : {}),
+      uploaderId: scopeId,
+    })
     return { usedBytes: used.toString(), limitBytes: null }
   }
   const u = await fileService.currentUsage({ organizationId })
@@ -166,7 +247,14 @@ export const registerKnowledgeStorageUsageRoutes = (app: FastifyInstance, deps: 
     if (!(await authorizeStorageScope(deps, access, actorContext, scopeType, scopeId, reply))) {
       return reply
     }
-    const usage = await readUsage(fileService, actorContext.tenant.organizationId, scopeType, scopeId)
+    const usage = await readUsage(
+      deps,
+      fileService,
+      actorContext.tenant.organizationId,
+      selectedTeamIdOf(actorContext.tenant),
+      scopeType,
+      scopeId,
+    )
     return createApiResponse(usage)
   })
 }

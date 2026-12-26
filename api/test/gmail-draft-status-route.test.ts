@@ -136,6 +136,7 @@ test('grant-from-approval rejects every approval that is not the live pinned Gma
 test('grant-from-approval refuses an approval whose agent is not accessible to the caller', async () => {
   const app = Fastify()
   const prisma = {
+    agent: { findFirst: async () => null },
     approvalRequest: {
       findFirst: async () => ({
         agentId: '55555555-5555-4555-8555-555555555555',
@@ -167,6 +168,35 @@ test('grant-from-approval refuses an approval whose agent is not accessible to t
       payload: { approvalId: draftId, duration: '30d' },
     })
     assert.equal(response.statusCode, 404, response.body)
+  } finally {
+    await app.close()
+  }
+})
+
+test('send-grants admits the caller Personal Assistant even when systemManaged excludes ordinary visibility', async () => {
+  const paId = '88888888-8888-4888-8888-888888888888'
+  const app = Fastify()
+  const prisma = {
+    agent: { findFirst: async () => ({ id: paId }) },
+    auditLog: { create: async () => ({ id: 'audit-1' }) },
+    commsConnection: { findFirst: async () => ({ id: connectionId }) },
+    sendAuthorizationGrant: {
+      upsert: async () => ({ expiresAt: null, id: '66666666-6666-4666-8666-666666666666' }),
+    },
+  } as unknown as PrismaClient
+  registerGmailDraftRoutes(app, {
+    authSecret: 'test-secret',
+    isAgentAccessibleToActor: async () => false,
+    prisma,
+    requireActorContext: () => actorContext,
+  } as never)
+  try {
+    const response = await app.inject({
+      method: 'POST',
+      url: '/api/v1/comms/gmail/send-grants',
+      payload: { agentId: paId, connectionId, duration: '30d' },
+    })
+    assert.equal(response.statusCode, 200, response.body)
   } finally {
     await app.close()
   }

@@ -11,9 +11,9 @@ import {
   viewerMaySeeAgentBrowser,
 } from '@nessie/browser-cloud'
 import { browserViewportOrDefault, type BrowserViewport, type UoaSessionIdentity, type AuthorizedActionContext } from '@nessie/schemas'
-import { selectedTeamIdOf } from '@nessie/db'
+import { isSelectedTeam, selectedTeamIdOf } from '@nessie/db'
 import { BROWSER_OPEN_TOOL_ID, agentHoldsExplicitBuiltin } from '@nessie/runtime'
-import { isAgentAccessibleToActor } from '@nessie/team-admin'
+import { isAgentAccessibleToActor, readMemberSupervision } from '@nessie/team-admin'
 import { z } from 'zod'
 
 import { findThreadForUser } from '../services/message-read-state.js'
@@ -275,6 +275,15 @@ export const loadViewableSession = async (
     sessionId: string
   },
 ): Promise<ViewableCloudBrowserSession | null> => {
+  if (
+    input.actorContext.actor.actorType === 'user'
+    && isSelectedTeam(input.actorContext.tenant.teamId)
+    && await readMemberSupervision(prisma, {
+      organizationId: input.actorContext.tenant.organizationId,
+      teamId: input.actorContext.tenant.teamId,
+      userId: input.actorContext.actor.actorId,
+    })
+  ) return null
   const row = await prisma.cloudBrowserSession.findFirst({
     where: { id: input.sessionId, organizationId: input.actorContext.tenant.organizationId },
     select: VIEWABLE_SELECT,

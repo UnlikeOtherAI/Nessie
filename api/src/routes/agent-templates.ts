@@ -110,6 +110,12 @@ export const registerAgentTemplateRoutes = (
   app.post('/api/v1/agents/agent-templates/import', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor) return reply
+    const caller = actor.actor.actorType === 'user'
+      ? await prisma.user.findUnique({ where: { id: actor.actor.actorId }, select: { superAdmin: true } })
+      : null
+    if (!caller?.superAdmin) {
+      return sendApiError(reply, 403, 'FORBIDDEN', 'Only a platform superuser can change agent templates.')
+    }
     const file = await request.file()
     if (!file) return sendApiError(reply, 400, 'NO_FILE', 'No file part found in the upload')
     const bytes = await readStreamCapped(file.file, AGENT_PACKAGE_ZIP_MAX_BYTES, { drain: true })

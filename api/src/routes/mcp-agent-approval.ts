@@ -1,6 +1,8 @@
 import type { FastifyReply } from 'fastify'
 import type { AgentAccessScope } from '@prisma/client'
+import { isSelectedTeam } from '@nessie/db'
 import { loadLedgerIdentitySettings, resolveScopedSetting } from '@nessie/runtime'
+import { readMemberSupervision } from '@nessie/team-admin'
 import {
   AGENT_PAIRING_SETTING_KEY,
   agentPairingAllowed,
@@ -39,6 +41,24 @@ export const resolveAgentApprovalTenant = async (
   const teamId = actorContext.tenant.teamId ?? actorContext.actionContext.teamId ?? null
   const projectId = actorContext.tenant.projectId
   if (!decision.approve) return { projectId: projectId ?? '', teamId }
+
+  if (
+    actorContext.actor.actorType === 'user'
+    && isSelectedTeam(teamId)
+    && await readMemberSupervision(deps.prisma, {
+      organizationId: actorContext.tenant.organizationId,
+      teamId,
+      userId: actorContext.actor.actorId,
+    })
+  ) {
+    sendApiError(
+      reply,
+      403,
+      'SUPERVISED_MEMBER',
+      "This is for the team's admins. Ask one of them to do it.",
+    )
+    return null
+  }
 
   // Is pairing allowed for this person at all?
   //

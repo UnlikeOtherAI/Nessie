@@ -5,6 +5,7 @@ import {
   discardDraftForUser,
   grantSendAuthorization,
   listSendAuthorizations,
+  mailboxPersonalAssistantWhere,
   readDraftForUser,
   revokeSendAuthorization,
   sendDraftForUser,
@@ -354,6 +355,20 @@ export const registerGmailDraftRoutes = (
     })
   })
 
+  const canGrantToAgent = async (
+    actorContext: NonNullable<ReturnType<RouteDeps['requireActorContext']>>,
+    agentId: string,
+  ): Promise<boolean> =>
+    await deps.isAgentAccessibleToActor(actorContext, agentId)
+    || (await prisma.agent.findFirst({
+      where: {
+        id: agentId,
+        organizationId: actorContext.tenant.organizationId,
+        ...mailboxPersonalAssistantWhere(actorContext.actor.actorId),
+      },
+      select: { id: true },
+    })) !== null
+
   app.post('/api/v1/comms/gmail/send-grants', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
@@ -376,8 +391,7 @@ export const registerGmailDraftRoutes = (
       sendApiError(reply, 404, 'NOT_FOUND', 'Connection not found')
       return reply
     }
-    const accessibleAgent = await deps.isAgentAccessibleToActor(actorContext, body.agentId)
-    if (!accessibleAgent) {
+    if (!await canGrantToAgent(actorContext, body.agentId)) {
       sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
       return reply
     }
@@ -465,7 +479,7 @@ export const registerGmailDraftRoutes = (
       },
       select: { connectionId: true },
     })
-    if (!action || !(await deps.isAgentAccessibleToActor(actorContext, approval.agentId))) {
+    if (!action || !await canGrantToAgent(actorContext, approval.agentId)) {
       sendApiError(reply, 404, 'NOT_FOUND', 'Approval request not found')
       return reply
     }
