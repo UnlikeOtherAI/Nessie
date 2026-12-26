@@ -57,7 +57,7 @@ test('real HTTP/2 APNs rejection is returned and the session remains usable',
       environment: 'sandbox',
     }, () => transport)
     assert.deepEqual(await client.send({ token: 'test-token' }, { title: 'T', body: 'B' }), {
-      ok: false, status: 400, deadToken: false, error: 'DeviceTokenNotForTopic',
+      ok: false, status: 400, deadToken: false, failure: 'credentials', error: 'DeviceTokenNotForTopic',
     })
     assert.deepEqual(await client.send({ token: 'test-token' }, { title: 'T', body: 'B' }), {
       ok: true, status: 200, deadToken: false, messageId: 'response-id',

@@ -32,5 +32,5 @@ export const channelsInboxSkill: SectionSkill = {
     { section: 'mail', for: 'The mailboxes a shared excerpt comes from' },
     { section: 'clients-inbox', for: 'Customer conversations' },
   ],
-  toolSetHash: '69aab7f4284ea85a',
+  toolSetHash: 'd698db58b22b17c9',
 }
