@@ -9,6 +9,11 @@ import { Screen } from './NativeScreens'
 const OWNER = 'family-chrome'
 /** `NessieMotion.base`: the bar leaves and returns with the push it belongs to. */
 const MOVE_MS = 250
+/**
+ * On iOS the bar slides itself (`FamilyChrome.swift`). Moved from here, SwiftUI is not told, and an app
+ * that opened inside a chat kept telling VoiceOver its tabs were below the screen.
+ */
+const SLIDES_ITSELF = Platform.OS === 'ios'
 
 export type FamilyShell = {
   model: FamilyChromeModel
@@ -44,7 +49,7 @@ export const FamilyShellChrome = (
     if (id === 'select') onSelect(value)
     else if (id === 'height' && bar) onBarHeight(Number(value))
   }
-  const column = JSON.stringify({ revision: 0, model: { ...model, floor } })
+  const column = JSON.stringify({ revision: 0, model: { ...model, floor, shown: !bar || barShown } })
   const View = Platform.OS === 'ios' ? Screen : AndroidPage
   const place: ViewStyle = bar
     ? { left: 0, right: 0, bottom: 0, height: barHeight } : { left: 0, top: 0, bottom: 0, width }
@@ -52,7 +57,7 @@ export const FamilyShellChrome = (
     <Animated.View pointerEvents={bar && !barShown ? 'none' : 'auto'}
       accessibilityElementsHidden={bar && !barShown}
       importantForAccessibility={bar && !barShown ? 'no-hide-descendants' : 'auto'}
-      style={[styles.stands, place, bar && {
+      style={[styles.stands, place, bar && !SLIDES_ITSELF && {
         opacity: present ? 1 : 0,
         transform: [{ translateY: away.interpolate({ inputRange: [0, 1], outputRange: [0, barHeight] }) }],
       }]}>

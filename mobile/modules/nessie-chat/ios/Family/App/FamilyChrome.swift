@@ -16,6 +16,8 @@ struct FamilyChromeModel: Decodable, Equatable {
   let place: String
   /// The home indicator's room, which the bar's own ground covers.
   let floor: CGFloat
+  /// A section's first screen is open and nobody is writing, so the bar is there.
+  let shown: Bool
 
   var chosen: FamilyTab { FamilyTab(rawValue: selected) ?? .home }
 
@@ -58,6 +60,8 @@ struct FamilyChromeView: View {
   @ObservedObject var chrome: FamilyChrome
   let send: (_ id: String, _ value: String) -> Void
   @EnvironmentObject private var palette: ChatPalette
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @State private var height: CGFloat = 0
 
   var body: some View {
     if let model = chrome.model {
@@ -66,10 +70,16 @@ struct FamilyChromeView: View {
           VStack(spacing: 0) {
             Spacer(minLength: 0)
             FamTabBar(model.barItems, chosen: model.barSelection, floor: model.floor) { select($0) }
-              .onGeometryChange(for: CGFloat.self, of: { $0.size.height }, action: { height in
-                send("height", String(Int(height.rounded(.up))))
+              .onGeometryChange(for: CGFloat.self, of: { $0.size.height }, action: { measured in
+                height = measured
+                send("height", String(Int(measured.rounded(.up))))
               })
               .accessibilityIdentifier("family.tabs")
+              // The bar leaves and returns with the push it belongs to. It moves here, not the view
+              // around it: SwiftUI would go on telling VoiceOver the tabs are where that view was.
+              .offset(y: model.shown ? 0 : height)
+              .opacity(model.shown || height > 0 ? 1 : 0)
+              .animation(reduceMotion ? nil : .easeInOut(duration: Self.move), value: model.shown)
           }
         } else {
           FamilySideColumn(model: model, select: select).accessibilityIdentifier("family.column")
@@ -79,6 +89,9 @@ struct FamilyChromeView: View {
       .ignoresSafeArea(edges: .bottom)
     }
   }
+
+  /// As long as the screen beside it takes to be pushed.
+  private static let move = 0.25
 
   private func select(_ tab: FamilyTab) { send("select", tab.rawValue) }
 }

@@ -219,13 +219,18 @@ class FamilyWalkCase: XCTestCase {
     XCTFail("Not on screen: " + String(element.debugDescription.prefix(500)) + "\n" + app.debugDescription)
   }
 
-  /// A failed step leaves a picture of the screen it failed on. What the system warns about while
+  /// A failed step leaves a picture of the screen it failed on, and its elements. What the system warns about while
   /// the app runs is no step of the journey: it names no line of it and leaves no picture.
   override func record(_ issue: XCTIssue) {
     if issue.sourceCodeContext.location != nil || [.thrownError, .uncaughtException].contains(issue.type) {
       let test = name.replacingOccurrences(of: "FamilyWalk.", with: "")
         .trimmingCharacters(in: CharacterSet(charactersIn: "-[]")).replacingOccurrences(of: " ", with: "-")
       picture("FAILED-" + test)
+      // What the walk could find on it, with where each stood: the picture alone does not tell.
+      if let folder = ProcessInfo.processInfo.environment["FAMILY_SHOTS"] {
+        try? app.debugDescription.write(
+          toFile: folder + (isPad ? "/pad-" : "/phone-") + "FAILED-" + test + ".txt", atomically: true, encoding: .utf8)
+      }
     }
     super.record(issue)
   }
