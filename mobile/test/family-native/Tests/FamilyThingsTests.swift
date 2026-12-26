@@ -158,7 +158,9 @@ final class FamilyThingsTests: FamilyWalkCase {
 
     // A note is written in the app's own editor and saves by itself.
     button("Holiday packing").tap()
-    try eventually("The note's title is on its page.") { (noteTitle.value as? String) == "Holiday packing" }
+    try eventually("The note's title is on its page.") {
+      noteTitle.exists && (noteTitle.value as? String) == "Holiday packing"
+    }
     let title = noteTitle
     shown(text("Everyone in the family can read and change this note."))
     picture("61-note")

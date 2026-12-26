@@ -34,14 +34,15 @@ struct FamilyNotesPage: View {
           if loaded?.spaces.family == nil { make(.mine) } else { choosing = true }
         }
         .disabled(making || loaded == nil)
+        // On a tablet the question points at what asked it.
+        .nessieActions(
+          familyText("notes.new.title"), isPresented: $choosing,
+          items: [
+            NessieMenuItem(familyText("notes.shelf.family.title"), icon: .users) { make(.family) },
+            NessieMenuItem(familyText("notes.shelf.mine.title"), icon: .lock) { make(.mine) }
+          ],
+          cancelTitle: familyText("notes.new.cancel"))
       }, content: { FamilyLoad(phase: phase, rows: 6, retry: { revision += 1 }, content: shelves).nessiePageMargin() })
-    .nessieActions(
-      familyText("notes.new.title"), isPresented: $choosing,
-      items: [
-        NessieMenuItem(familyText("notes.shelf.family.title"), icon: .users) { make(.family) },
-        NessieMenuItem(familyText("notes.shelf.mine.title"), icon: .lock) { make(.mine) }
-      ],
-      cancelTitle: familyText("notes.new.cancel"))
     .task(id: revision) { await load() }
   }
 

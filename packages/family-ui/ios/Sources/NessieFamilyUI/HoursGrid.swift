@@ -292,6 +292,7 @@ private struct FamBlock: View {
 
   @Environment(\.famPalette) private var palette
   @Environment(\.famView) private var view
+  @Environment(\.dynamicTypeSize) private var textSize
   @ScaledMetric(relativeTo: .body) private var unit: CGFloat = 1
   let entry: FamHourEntry
   let shape: Shape
@@ -352,7 +353,7 @@ private struct FamBlock: View {
     let hasRing = shape == .shelf && entry.isJob
     return words
       // A child's larger words would be broken in the middle in a narrow block.
-      .environment(\.famView, isTight ? .grownUp : view)
+      .dynamicTypeSize(isTight ? textSize.moved(by: -view.steps) : textSize)
       // A narrow block keeps its width for the words, so that none is broken in the middle.
       .padding(.leading, (hasRing ? 9 : 11) - (isTight ? 3 : 0)).padding(.trailing, isTight ? 3 : 6)
       .background(ink.opacity(palette.tint))

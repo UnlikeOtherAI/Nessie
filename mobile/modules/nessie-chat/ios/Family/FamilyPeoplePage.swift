@@ -86,13 +86,6 @@ struct FamilyPeoplePage: View {
     ) {
       if let member = removing { Task { await remove(member) } }
     }
-    .nessieActions(
-      managing?.name ?? "", isPresented: Binding(get: { managing != nil }, set: { if !$0 { managing = nil } }),
-      items: [
-        NessieMenuItem(familyText("parents.people.resend"), icon: .paperPlane) { act("resend") },
-        NessieMenuItem(familyText("parents.people.revoke"), icon: .trash, destructive: true) { act("revoke") }
-      ],
-      cancelTitle: familyText("parents.invite.cancel"))
     .nessieToast($toast)
     .task(id: revision) { await load() }
   }
@@ -163,14 +156,24 @@ struct FamilyPeoplePage: View {
           subtitle: familyDetails(familyText("parents.people.invitedAs." + invitation.role), sent),
           leading: .icon(.mail, tone: .neutral), accessory: .chevron
         ) { managing = invitation }
+          // On a tablet the choices point at the row they are about.
+          .nessieActions(
+            invitation.name,
+            isPresented: Binding(get: { managing?.id == invitation.id }, set: { if !$0 { managing = nil } }),
+            items: [
+              NessieMenuItem(familyText("parents.people.resend"), icon: .paperPlane) { act("resend", invitation) },
+              NessieMenuItem(familyText("parents.people.revoke"), icon: .trash, destructive: true) {
+                act("revoke", invitation)
+              }
+            ],
+            cancelTitle: familyText("parents.invite.cancel"))
       }
     }
     .accessibilityElement(children: .contain)
     .accessibilityIdentifier("family.people.waiting")
   }
 
-  private func act(_ action: String) {
-    guard let invitation = managing else { return }
+  private func act(_ action: String, _ invitation: FamilyInvitation) {
     refusal = nil
     Task { @MainActor in
       let path = "/api/v1/identity/team/invitations/" + ClientsLink.segment(invitation.id) + "/" + action + team

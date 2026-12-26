@@ -52,9 +52,6 @@ struct FamilySafeDocuments: View {
       Task { await upload(url) }
     }
     .familyFilePreview(opener)
-    .nessieActions(
-      managing?["title"].text ?? "", isPresented: Binding(get: { managing != nil }, set: { if !$0 { managing = nil } }),
-      items: manageItems, cancelTitle: familyText("safe.documents.cancel"))
     .nessieSheet(
       familyText("safe.documents.renameTitle"),
       isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } }), size: .medium,
@@ -101,13 +98,16 @@ struct FamilySafeDocuments: View {
           .ellipsis, label: familyDetails(title, familyText("shell.navigation.more")) ?? title, variant: .plain,
           size: .compact
         ) { managing = file }
+          // On a tablet the choices point at the file they are about.
+          .nessieActions(
+            title, isPresented: Binding(get: { managing?.id == file.id }, set: { if !$0 { managing = nil } }),
+            items: choices(file), cancelTitle: familyText("safe.documents.cancel"))
       }
     }
   }
 
-  private var manageItems: [NessieMenuItem] {
-    guard let file = managing else { return [] }
-    return [
+  private func choices(_ file: ChatValue) -> [NessieMenuItem] {
+    [
       NessieMenuItem(familyText("safe.documents.open"), icon: .eye) { open(file) },
       NessieMenuItem(familyText("safe.documents.rename"), icon: .pencil) {
         name = file["title"].text

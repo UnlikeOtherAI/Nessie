@@ -38,6 +38,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -46,6 +47,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
@@ -319,9 +321,10 @@ private fun Block(
     val tagged = modifier.testTag("fam.block")
     val label = entry.label
     // A child's larger words would be broken in the middle in a narrow block.
-    val view = if (isTight) FamView.GrownUp else LocalFamView.current
+    val density = LocalDensity.current
+    val usual = if (isTight) Density(density.density, density.fontScale / LocalFamView.current.scale) else density
     val words = @Composable { inside: Modifier ->
-        CompositionLocalProvider(LocalFamView provides view) { Words(entry, shape, isTight, isNarrow, inside) }
+        CompositionLocalProvider(LocalDensity provides usual) { Words(entry, shape, isTight, isNarrow, inside) }
     }
     if (entry.onClick != null) {
         val spoken = Modifier.semantics { contentDescription = label }

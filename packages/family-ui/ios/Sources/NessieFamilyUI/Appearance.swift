@@ -80,6 +80,24 @@ extension FamPalette {
   }
 }
 
+extension FamView {
+  /// How many steps of the device's text size this view reads larger than a grown-up's.
+  var steps: Int {
+    switch self {
+    case .grownUp: return 0
+    case .child: return 1
+    case .young: return 2
+    }
+  }
+}
+
+extension DynamicTypeSize {
+  func moved(by steps: Int) -> DynamicTypeSize {
+    let sizes = DynamicTypeSize.allCases
+    return sizes[min(max((sizes.firstIndex(of: self) ?? 0) + steps, 0), sizes.count - 1)]
+  }
+}
+
 private struct FamAppearance: ViewModifier {
   @Environment(\.dynamicTypeSize) private var textSize
   @Environment(\.horizontalSizeClass) private var widthClass
@@ -89,11 +107,7 @@ private struct FamAppearance: ViewModifier {
 
   /// A child reads the same screens one step larger, a young child two: every measure that follows
   /// the text follows with it.
-  private var larger: DynamicTypeSize {
-    let sizes = DynamicTypeSize.allCases
-    let steps = view == .young ? 2 : view == .child ? 1 : 0
-    return sizes[min((sizes.firstIndex(of: textSize) ?? 0) + steps, sizes.count - 1)]
-  }
+  private var larger: DynamicTypeSize { textSize.moved(by: view.steps) }
 
   private var theme: NessieTheme {
     var theme = palette.theme(people: people)
