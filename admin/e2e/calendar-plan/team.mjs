@@ -1,6 +1,7 @@
 // The team's month: one square a day for each person, full as the day is,
 // hatched while somebody is away, opened as a day; and the same month under a
-// finger on a tablet and on a phone.
+// finger on a tablet and on a phone. A holiday is on the same days for a reader
+// an ocean away.
 import assert from 'node:assert/strict'
 import { catalog, pageTools } from './browser.mjs'
 import { REPO_ROOT } from '../navigation/lib/config.mjs'
@@ -9,7 +10,7 @@ import { DAY, MONDAY } from './seed.mjs'
 const words = catalog('en-GB', 'teamCalendar')
 const daysIn = (day) => new Date(Date.UTC(Number(day.slice(0, 4)), Number(day.slice(5, 7)), 0)).getUTCDate()
 
-export const team = async ({ check, kit, session, world }) => {
+export const team = async ({ check, kit, prisma, session, world }) => {
   const { people } = world
   const month = `/calendar?tab=team&view=month&day=${MONDAY}`
   const row = (page, name) => page.locator('.tcal-row', { has: page.getByRole('button', { name, exact: true }) })
@@ -46,6 +47,19 @@ export const team = async ({ check, kit, session, world }) => {
     assert.equal(new URL(page.url()).searchParams.get('people'), people.omar.id)
     await close()
     check('1280 px: a month shows how full each day is and who is away; a day opens it, a name that person\'s week')
+  }
+  {
+    const holiday = await prisma.nessieCalendarEvent.findFirst({ where: { teamId: session.teamId, title: 'Jack on holiday' } })
+    for (const zone of ['Europe/Prague', 'Europe/London', 'America/New_York']) {
+      const { close, page } = await kit.open({ token: session.token, width: 1280, zone })
+      await kit.goto(page, `/calendar/events/${holiday.id}`)
+      const when = page.locator('.cal-facts a').first()
+      await when.waitFor()
+      assert.match(await when.innerText(), /28 Dec.*29 Dec/u, `a holiday read in ${zone}`)
+      assert.match(await when.getAttribute('href'), new RegExp(`day=${DAY.mon}`, 'u'))
+      await close()
+    }
+    check('1280 px: a holiday planned in Prague is on the same days in London and in New York')
   }
   for (const width of [820, 390]) {
     const { close, page } = await kit.open({ token: session.token, width })

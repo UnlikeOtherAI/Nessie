@@ -17,9 +17,9 @@ export const say = (text, values = {}) => Object.entries(values)
 
 const HEIGHT = { 390: 844, 820: 1180, 1280: 800 }
 export const browserKit = (browser, evidence, problems) => {
-  const open = async ({ width, token, language = 'en-GB', theme = 'daylight' }) => {
+  const open = async ({ width, token, language = 'en-GB', theme = 'daylight', zone = ZONE }) => {
     const context = await browser.newContext({
-      deviceScaleFactor: 1, hasTouch: width < 1000, locale: language, timezoneId: ZONE,
+      deviceScaleFactor: 1, hasTouch: width < 1000, locale: language, timezoneId: zone,
       viewport: { width, height: HEIGHT[width] },
     })
     await context.addInitScript((value) => {
