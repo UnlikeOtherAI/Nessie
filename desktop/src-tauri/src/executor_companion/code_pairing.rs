@@ -33,7 +33,7 @@ fn check(app: &AppHandle, webview: &WebviewWindow) -> Result<(), String> {
     assert_approved_companion_caller(webview)?;
     require_local_control(app)?;
     if crate::shell::desktop_platform() == "macos" {
-        return Err("Open Nessie Executor in the menu bar and choose Add account.".to_owned());
+        return Err(crate::native_i18n::reader_text("computerAddAccountInMenuBar"));
     }
     Ok(())
 }

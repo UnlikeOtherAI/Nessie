@@ -3,7 +3,25 @@
 //! Language is read from the admin's persisted preference at the command
 //! boundary. Unknown or absent locales fall back to British English.
 
+use std::sync::RwLock;
+
 const LANGUAGES: [&str; 7] = ["en-GB", "en-US", "cs", "de", "fr", "it", "es"];
+
+/// The language the admin last said the person reads, for a refusal raised far
+/// below any command that was told it. British English until the admin has said.
+static READER: RwLock<String> = RwLock::new(String::new());
+
+pub fn remember_reader(language: &str) {
+    if let Ok(mut reader) = READER.write() {
+        language.clone_into(&mut reader);
+    }
+}
+
+/// `text` in the reader's language.
+pub fn reader_text(key: &str) -> String {
+    let language = READER.read().map(|reader| reader.clone()).unwrap_or_default();
+    text(&language, key)
+}
 
 // Columns follow LANGUAGES. Keep these native menu labels with the Tauri commands.
 const MAIL_MENU_LABELS: [(&str, [&str; LANGUAGES.len()]); 8] = [
@@ -155,6 +173,62 @@ mod tests {
             }
         }
     }
+
+    #[test]
+    fn computer_refusals_have_words_and_never_say_executor() {
+        for language in ["en-GB", "en-US"] {
+            for key in COMPUTER_REFUSALS {
+                let words = text(language, key);
+                assert_ne!(words, key, "{language}");
+                assert!(!words.to_lowercase().contains("executor"), "{language}: {key}");
+            }
+        }
+    }
+
+    const COMPUTER_REFUSALS: [&str; 42] = [
+        "computerIdMalformed",
+        "enrollmentIdMalformed",
+        "computerStateUnverified",
+        "computerStorageNotFolder",
+        "computerStorageCreateFailed",
+        "computerStorageCheckFailed",
+        "computerStorageSecureFailed",
+        "computerPackagedUnavailable",
+        "computerPackagedNotRunnable",
+        "computerStartFailed",
+        "computerPairWaitFailed",
+        "computerPairCheckFailed",
+        "computerSuperviseFailed",
+        "computerInspectFailed",
+        "computerStateUnavailable",
+        "computerStopRequestFailed",
+        "computerStopUnsupported",
+        "computerPackagedNotFound",
+        "computerPackagedInvalid",
+        "computerPackagedAltered",
+        "computerNeedsPinnedRuntime",
+        "computerNeedsValidPinnedRuntime",
+        "computerPackagedMismatch",
+        "computerPackagedCheckFailed",
+        "computerNeedsPackageInstall",
+        "computerNeedsPinnedTeam",
+        "computerNeedsIntactRelease",
+        "computerNeedsPinnedSignature",
+        "computerPolicyUnreadable",
+        "computerStateNotFile",
+        "computerStateMalformed",
+        "computerForgetBusy",
+        "computerStateSecureFailed",
+        "computerDraftsRemoveFailed",
+        "computerForgetFailed",
+        "computerAppNeedsPinnedTeam",
+        "computerAppCheckFailed",
+        "computerAppDevelopmentOnly",
+        "computerAppOpenFailed",
+        "computerAppNotShipped",
+        "computerAppUnverified",
+        "computerAddAccountInMenuBar",
+    ];
 
     #[test]
     fn unknown_language_falls_back_to_british_english() {

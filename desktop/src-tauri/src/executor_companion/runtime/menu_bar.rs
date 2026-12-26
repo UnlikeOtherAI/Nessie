@@ -155,8 +155,7 @@ pub(crate) fn require_pinned_developer_id(path: &Path) -> Result<(), String> {
     let expected_team = PRODUCTION_SIGNING_TEAM_ID
         .filter(|team| !team.is_empty() && team.bytes().all(|byte| byte.is_ascii_alphanumeric()))
         .ok_or_else(|| {
-            "Opening the Nessie Executor app requires a release build with a pinned Developer ID team."
-                .to_owned()
+            crate::native_i18n::reader_text("computerAppNeedsPinnedTeam")
         })?;
     let verified = Command::new("/usr/bin/codesign")
         .args(["--verify", "--deep", "--strict"])
@@ -165,22 +164,22 @@ pub(crate) fn require_pinned_developer_id(path: &Path) -> Result<(), String> {
         .stdout(Stdio::null())
         .stderr(Stdio::null())
         .status()
-        .map_err(|_| "Nessie Desktop could not verify the installed Nessie Executor app.".to_owned())?
+        .map_err(|_| crate::native_i18n::reader_text("computerAppCheckFailed"))?
         .success();
     if !verified {
-        return Err(UNVERIFIED_INSTALL_REASON.to_owned());
+        return Err(crate::native_i18n::reader_text(UNVERIFIED_INSTALL_KEY));
     }
     let metadata = Command::new("/usr/bin/codesign")
         .args(["-dvv"])
         .arg(path)
         .stdin(Stdio::null())
         .output()
-        .map_err(|_| "Nessie Desktop could not inspect the installed Nessie Executor app.".to_owned())?;
+        .map_err(|_| crate::native_i18n::reader_text("computerAppCheckFailed"))?;
     let details = String::from_utf8_lossy(&metadata.stderr);
     if signature_details_match_pinned_team(&details, expected_team) {
         Ok(())
     } else {
-        Err(UNVERIFIED_INSTALL_REASON.to_owned())
+        Err(crate::native_i18n::reader_text(UNVERIFIED_INSTALL_KEY))
     }
 }
 
@@ -189,13 +188,11 @@ pub(crate) fn require_pinned_developer_id(path: &Path) -> Result<(), String> {
 /// the nested copy or says it has none.
 #[cfg(any(debug_assertions, not(target_os = "macos")))]
 pub(crate) fn require_pinned_developer_id(_path: &Path) -> Result<(), String> {
-    Err("A development Nessie Desktop build opens only the Nessie Executor app it ships.".to_owned())
+    Err(crate::native_i18n::reader_text("computerAppDevelopmentOnly"))
 }
 
 #[cfg(any(test, all(not(debug_assertions), target_os = "macos")))]
-pub(crate) const UNVERIFIED_INSTALL_REASON: &str =
-    "The Nessie Executor app installed on this Mac is not the signed Nessie release. Nessie Desktop \
-     will not open it. Reinstall it from the Nessie Executor download.";
+pub(crate) const UNVERIFIED_INSTALL_KEY: &str = "computerAppUnverified";
 
 /// The two lines that decide whether a signature is ours, split out so the
 /// decision is testable without a signed bundle on disk. Whole-line comparisons:
@@ -221,23 +218,21 @@ fn open_bundle(path: &Path) -> Result<(), String> {
         .stdout(Stdio::null())
         .stderr(Stdio::null())
         .status()
-        .map_err(|_| "Nessie Desktop could not open the Nessie Executor app.".to_owned())?
+        .map_err(|_| crate::native_i18n::reader_text("computerAppOpenFailed"))?
         .success();
     if opened {
         Ok(())
     } else {
-        Err("Nessie Desktop could not open the Nessie Executor app.".to_owned())
+        Err(crate::native_i18n::reader_text("computerAppOpenFailed"))
     }
 }
 
 #[cfg(not(target_os = "macos"))]
 fn open_bundle(_path: &Path) -> Result<(), String> {
-    Err(NO_MENU_BAR_APP_REASON.to_owned())
+    Err(crate::native_i18n::reader_text(NO_MENU_BAR_APP_KEY))
 }
 
-pub(crate) const NO_MENU_BAR_APP_REASON: &str =
-    "The Nessie Executor menu bar app is a macOS app, and this Nessie Desktop build does not ship a \
-     copy of it.";
+pub(crate) const NO_MENU_BAR_APP_KEY: &str = "computerAppNotShipped";
 
 /// Which copy this Desktop would open, with no side effects, so the Executors
 /// panel can offer the control only when there is something behind it.
@@ -263,7 +258,9 @@ pub(crate) fn resolve_menu_bar_app() -> Option<MenuBarApp> {
 /// a copy is already running: whichever launches second activates the first and
 /// exits.
 pub(crate) fn open_menu_bar_app() -> Result<(), String> {
-    let Some(app) = resolve_menu_bar_app() else { return Err(NO_MENU_BAR_APP_REASON.to_owned()) };
+    let Some(app) = resolve_menu_bar_app() else {
+        return Err(crate::native_i18n::reader_text(NO_MENU_BAR_APP_KEY));
+    };
     if matches!(app, MenuBarApp::Installed(_)) {
         require_pinned_developer_id(app.path())?;
     }
@@ -277,9 +274,10 @@ mod tests {
     use super::{
         defers_to_menu_bar_app, menu_bar_state_dir, nested_menu_bar_app, select_menu_bar_app,
         signature_details_match_pinned_team, standalone_candidates, MenuBarApp,
-        MENU_BAR_SUPERVISING_REASON, NESTED_MENU_BAR_APP_PATH, NO_MENU_BAR_APP_REASON,
-        UNVERIFIED_INSTALL_REASON,
+        MENU_BAR_SUPERVISING_REASON, NESTED_MENU_BAR_APP_PATH, NO_MENU_BAR_APP_KEY,
+        UNVERIFIED_INSTALL_KEY,
     };
+    use crate::native_i18n::text;
     use std::path::{Path, PathBuf};
 
     const MENU_BAR_STATE_PATH_SOURCE: &str = include_str!(
@@ -324,8 +322,8 @@ mod tests {
     #[test]
     fn nothing_to_open_is_a_state_with_a_reason_not_a_silent_nothing() {
         assert_eq!(select_menu_bar_app(&[], None), None);
-        assert!(NO_MENU_BAR_APP_REASON.contains("macOS"));
-        assert!(!NO_MENU_BAR_APP_REASON.contains('/'));
+        assert!(text("en-GB", NO_MENU_BAR_APP_KEY).contains("macOS"));
+        assert!(!text("en-GB", NO_MENU_BAR_APP_KEY).contains('/'));
     }
 
     /// Only Applications folders. A copy on a mounted disk image, in Downloads or
@@ -404,7 +402,7 @@ mod tests {
     fn the_deferral_names_where_the_controls_are() {
         assert!(MENU_BAR_SUPERVISING_REASON.contains("menu bar"));
         assert!(!MENU_BAR_SUPERVISING_REASON.contains('/'));
-        assert!(!UNVERIFIED_INSTALL_REASON.contains('/'));
+        assert!(!text("en-GB", UNVERIFIED_INSTALL_KEY).contains('/'));
     }
 
     /// This sentence is said twice: here, as the refusal a person sees if they
