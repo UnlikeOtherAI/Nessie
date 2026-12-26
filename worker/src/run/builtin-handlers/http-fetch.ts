@@ -16,11 +16,14 @@ const MAX_TIMEOUT_MS = 120_000
 const DEFAULT_MAX_BYTES = 5 * 1024 * 1024
 const MAX_HTTP_FETCH_BYTES = 10 * 1024 * 1024
 
-const SENSITIVE_REDIRECT_HEADERS = new Set([
-  'authorization',
-  'proxy-authorization',
-  'cookie',
-  'x-api-key',
+// On a cross-origin redirect, forward only safe content-negotiation headers so
+// arbitrary caller auth tokens (`x-auth-token`, `api-key`, `private-token`, etc.)
+// are never replayed to a different origin.
+const CROSS_ORIGIN_SAFE_REDIRECT_HEADERS = new Set([
+  'accept',
+  'accept-language',
+  'content-type',
+  'user-agent',
 ])
 
 const AuthSchema = z.object({
@@ -229,7 +232,7 @@ export const runHttpFetch = async (
       const redirectHeaders: Record<string, string> = {}
       for (const [key, value] of Object.entries(headers)) {
         const lower = key.toLowerCase()
-        if (!sameOrigin && (SENSITIVE_REDIRECT_HEADERS.has(lower) || lower === customAuthHeaderLower)) {
+        if (!sameOrigin && (lower === customAuthHeaderLower || !CROSS_ORIGIN_SAFE_REDIRECT_HEADERS.has(lower))) {
           continue
         }
         if (downgradeToGet && (lower === 'content-type' || lower === 'content-length')) {

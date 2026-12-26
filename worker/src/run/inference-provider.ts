@@ -43,6 +43,8 @@ export type ResolvedProviderConfig = {
   }
   /** Adapter-declared transport headers for a subscription-routed call. */
   extraHeaders?: Record<string, string>
+  /** Force IP-pinned egress when using a tenant-supplied custom endpoint. */
+  pinEgress?: boolean
 }
 
 /**
@@ -106,6 +108,24 @@ const resolveLegacyApiKey = (provider: ModelProvider, modelConfig: ModelConfig):
 const resolveBoundApiKey = (authSecretRef: string | null | undefined): string =>
   authSecretRef ? process.env[authSecretRef] ?? '' : ''
 
+const CANONICAL_PROVIDER_BASE_URLS: Partial<Record<ModelProvider, string>> = {
+  openai: 'https://api.openai.com/v1',
+  deepseek: 'https://api.deepseek.com/v1',
+  kimi: 'https://api.kimi.com/coding',
+}
+
+const normalizeUrl = (url: string): string => url.trim().replace(/\/+$/, '').toLowerCase()
+
+const isCanonicalProviderBaseUrl = (
+  provider: RunnableProvider | null,
+  baseUrl: string | null | undefined,
+): boolean => {
+  if (!baseUrl) return true
+  if (!isDeploymentProvider(provider)) return false
+  const canonical = CANONICAL_PROVIDER_BASE_URLS[provider]
+  return canonical !== undefined && normalizeUrl(baseUrl) === canonical
+}
+
 export const resolveStageApiKey = (input: {
   authSecretRef?: string | null
   baseUrl?: string | null
@@ -118,14 +138,21 @@ export const resolveStageApiKey = (input: {
   if (isLedgerEndpoint(input.baseUrl ?? input.modelConfig.baseUrl)) {
     return input.modelConfig.apiKey ?? ''
   }
-  return (
-    resolveBoundApiKey(input.authSecretRef)
-    || (
-      isDeploymentProvider(input.runtimeProvider)
-        ? resolveLegacyApiKey(input.runtimeProvider, input.modelConfig)
-        : ''
-    )
-  )
+  const bound = resolveBoundApiKey(input.authSecretRef)
+  if (bound) return bound
+  // Never send deployment-wide legacy API keys (OPENAI_API_KEY, DEEPSEEK_API_KEY,
+  // KIMI_API_KEY) to a tenant-configured custom baseUrl that is neither the
+  // deployment's own modelConfig.baseUrl nor the vendor's canonical URL.
+  const effectiveBaseUrl = input.baseUrl ?? undefined
+  const usesDeploymentBaseUrl =
+    !effectiveBaseUrl
+    || (Boolean(input.modelConfig.baseUrl)
+      && normalizeUrl(effectiveBaseUrl) === normalizeUrl(input.modelConfig.baseUrl!))
+    || isCanonicalProviderBaseUrl(input.runtimeProvider, effectiveBaseUrl)
+  if (!usesDeploymentBaseUrl) return ''
+  return isDeploymentProvider(input.runtimeProvider)
+    ? resolveLegacyApiKey(input.runtimeProvider, input.modelConfig)
+    : ''
 }
 
 export const resolveStageProviderConfig = async (
@@ -231,6 +258,10 @@ export const resolveStageProviderConfig = async (
       : 'compiled'
 
   const baseUrl = input.modelConfig.baseUrl ?? providerRecord?.baseUrl ?? undefined
+  const usesTenantCustomBaseUrl =
+    !input.modelConfig.baseUrl
+    && Boolean(providerRecord?.baseUrl)
+    && !isCanonicalProviderBaseUrl(runtimeProvider, providerRecord?.baseUrl)
   const apiKey = resolveStageApiKey({
     authSecretRef: providerRecord?.authSecretRef,
     baseUrl,
@@ -253,5 +284,8 @@ export const resolveStageProviderConfig = async (
       ? resolveModelName(runtimeProvider, input.requestedModel)
       : input.requestedModel,
     providerKey: input.providerKey,
+    ...((usesTenantCustomBaseUrl || (connectorKind === 'openai-compatible' && !isLedgerEndpoint(baseUrl)))
+      ? { pinEgress: true }
+      : {}),
   }
 }

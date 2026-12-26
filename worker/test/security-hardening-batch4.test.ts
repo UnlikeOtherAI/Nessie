@@ -12,7 +12,11 @@ import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { listUnmappedTicketPeople } from '@nessie/team-admin'
 
 import { provisionDocker, terminateDocker } from '../src/control/execution/docker-provider.js'
-import { buildGcloudRunJobArgs, encodeGcloudKeyValueFlag } from '../src/control/execution/gcloud-validation.js'
+import {
+  assertGcloudResourcePath,
+  buildGcloudRunJobArgs,
+  encodeGcloudKeyValueFlag,
+} from '../src/control/execution/gcloud-validation.js'
 import { downloadFromBrowser } from '../src/run/browser-cloud/download.js'
 import { runFileRead } from '../src/run/builtin-handlers/file-read.js'
 import { runFileWrite } from '../src/run/builtin-handlers/file-write.js'
@@ -20,6 +24,7 @@ import { runHttpFetch } from '../src/run/builtin-handlers/http-fetch.js'
 import { assertInsideSandbox, SandboxViolationError } from '../src/run/builtin-handlers/sandbox.js'
 import { runDelegate } from '../src/run/delegate.js'
 import { createConsumedSourceSink } from '../src/run/execute/disclosure-basis.js'
+import { isFinanceGatedTool } from '../src/run/execute/finance-terms-gate.js'
 import { hasConsumedM365SendApproval } from '../src/run/execute/m365-send-approval.js'
 import { buildMailboxSendApprovalHook } from '../src/run/execute/mailbox-send-gate.js'
 import {
@@ -27,12 +32,15 @@ import {
   blocksPrivateConversationWrite,
 } from '../src/run/execute/private-conversation-write-gate.js'
 import { subscriberEmailRestrictions } from '../src/run/execute/subscriber-email-gate.js'
+import { SUPERVISED_MEMBER_WITHHELD_TOOL_IDS } from '../src/run/execute/supervised-run-confinement.js'
 import { admitToolAttachmentAndSourceArgs } from '../src/run/execute/tool-attachment-admission.js'
+import { resolveStageApiKey } from '../src/run/inference-provider.js'
 import { prepareLocalFixtureActor } from '../src/run/local-human-authority.fixture.js'
 import { runAgentDeepWaterAccessSetTool } from '../src/run/pa-tools/agent-access.js'
 import { runChannelUpdateTool } from '../src/run/pa-tools/channels.js'
 import { createMailboxReachDelegates } from '../src/run/pa-tools/mailbox-reach.fixture.js'
 import { recordMessageChannelRead } from '../src/run/pa-tools/message-search-basis.js'
+import { runUpdatePreferencesTool } from '../src/run/pa-tools/people.js'
 import { hashJsonValue } from '../src/run/tool-util.js'
 
 const ORG = '00000000-0000-4000-8000-000000000001'
@@ -226,29 +234,33 @@ test('WORKER-3: viewerMaySeeAgentBrowser blocks another user from viewing an uns
   assert.equal(await viewerMaySeeAgentBrowser(prismaFor(null), { agentBrowserId: 'b2', viewerId: USER_B }), true)
 })
 
-test('WORKER-4: external writers and outbound network tools are gated on private/direct-space runs', () => {
+test('WORKER-4: external sends and autonomous egress are gated while drafts stay usable', () => {
   const privateSink = createConsumedSourceSink()
   privateSink.addPrivateConversationSource({ sourceAuthorUserId: USER_B, sourceChannelId: CHANNEL })
   const sharedPrivateCtx = { agent: { agentKind: 'shared' as const }, consumedSources: privateSink } as never
 
   for (const tool of [
-    'gmail_draft_create',
-    'gmail_draft_update',
-    'm365_compose',
-    'mailbox_compose',
+    'mailbox_send',
+    'gmail_draft_send',
+    'm365_send',
     'clients_text',
-    'calendar_event_create',
     'mail_calendar_rsvp',
     'slack_message_post',
     'teams_chat_message_send',
-    'excel_rows_append',
-    'google_docs_create',
-    'google_sheets_update',
+    'teams_channel_message_send',
   ]) {
     assert.equal(
       blocksPrivateConversationWrite({ context: sharedPrivateCtx, isExternal: false, toolName: tool }),
       true,
       `private write gate must block ${tool}`,
+    )
+  }
+  // Draft/staging tools stay open for review-card workflows (R3-03).
+  for (const draftTool of ['mailbox_compose', 'gmail_draft_create', 'gmail_draft_update', 'm365_compose']) {
+    assert.equal(
+      blocksPrivateConversationWrite({ context: sharedPrivateCtx, isExternal: false, toolName: draftTool }),
+      false,
+      `draft tool ${draftTool} must not be blocked`,
     )
   }
 
@@ -259,8 +271,8 @@ test('WORKER-4: external writers and outbound network tools are gated on private
     'connector_install',
     'dashboard_source_probe',
     'dashboard_source_create',
-    'gmail_draft_create',
     'clients_text',
+    'slack_message_post',
   ]
   for (const tool of spaceTools) {
     assert.equal(
@@ -269,6 +281,10 @@ test('WORKER-4: external writers and outbound network tools are gated on private
       `exact space egress gate must block ${tool}`,
     )
   }
+  assert.equal(
+    blocksExactSpaceEgress({ context: { consumedSources: spaceSink }, isExternal: false, toolName: 'gmail_draft_create' }),
+    false,
+  )
 })
 
 test('WORKER-5: mailbox send hook honors accountId, enforces teamId scoping, and rejects mismatched ids', async () => {
@@ -320,9 +336,10 @@ test('WORKER-5: mailbox send hook honors accountId, enforces teamId scoping, and
   assert.equal(resolved?.escalate, true)
   assert.equal(resolved?.requiredApproverUserId, USER_A)
 
-  // Team B mailbox is outside Team A and must not resolve as reachable.
+  // Team B mailbox is outside Team A and must refuse with a clear disambiguation message (R3-13).
   const crossTeam = await hook({ toolName: 'mailbox_send', args: { accountId: connB.id, to: ['x@y.test'] } })
-  assert.equal(crossTeam, null)
+  assert.equal(crossTeam?.escalate, false)
+  assert.match(crossTeam?.denyMessage ?? '', /not available.*a@example\.com/i)
 
   await assert.rejects(
     hook({ toolName: 'mailbox_send', args: { accountId: connA.id, connectionId: connB.id } }),
@@ -552,6 +569,13 @@ test('WORKER-14: gcloud and docker providers reject flag/delimiter injection', a
 
   const encoded = encodeGcloudKeyValueFlag({ FOO: 'a,startup-script=evil' }, 'metadata')
   assert.equal(encoded, '^@^FOO=a,startup-script=evil')
+  // R3-11: multi-line metadata values and https:// resource paths remain valid, while NUL is rejected.
+  assert.equal(encodeGcloudKeyValueFlag({ 'startup-script': '#!/bin/sh\necho hi\n' }, 'metadata'), 'startup-script=#!/bin/sh\necho hi\n')
+  assert.equal(
+    assertGcloudResourcePath('https://www.googleapis.com/compute/v1/projects/p/global/images/img', 'image'),
+    'https://www.googleapis.com/compute/v1/projects/p/global/images/img',
+  )
+  assert.throws(() => encodeGcloudKeyValueFlag({ FOO: 'bad\0val' }, 'metadata'), /GCLOUD_INVALID_METADATA_VALUE/)
   assert.throws(() => encodeGcloudKeyValueFlag({ 'BAD KEY': '1' }, 'env'), /GCLOUD_INVALID_ENV_KEY/)
 
   await assert.rejects(
@@ -586,7 +610,7 @@ test(
       method: 'POST',
       url: 'https://origin-a.example/start',
       body: { secret: true },
-      headers: { Cookie: 'sid=1', 'X-Safe': 'keep' },
+      headers: { Cookie: 'sid=1', 'X-Auth-Token': 'secret-token', Accept: 'application/json' },
       auth: { kind: 'apiKey', headerName: 'X-Custom-Auth', token: 'top-secret' },
     },
     {
@@ -611,9 +635,10 @@ test(
   assert.equal(seenCalls[1]!.method, 'GET')
   assert.equal(seenCalls[1]!.body, undefined)
   assert.equal(seenCalls[1]!.headers['X-Custom-Auth'], undefined)
+  assert.equal(seenCalls[1]!.headers['X-Auth-Token'], undefined)
   assert.equal(seenCalls[1]!.headers['Cookie'], undefined)
   assert.equal(seenCalls[1]!.headers['Content-Type'], undefined)
-  assert.equal(seenCalls[1]!.headers['X-Safe'], 'keep')
+  assert.equal(seenCalls[1]!.headers['Accept'], 'application/json')
 
   await assert.rejects(
     runHttpFetch({ url: 'https://origin-a.example/x', maxBytes: 50 * 1024 * 1024 }, { resolveHost: resolver }),
@@ -682,10 +707,12 @@ test(
   const restrictedSink = createConsumedSourceSink()
   restrictedSink.add({ scopeType: 'channel', scopeId: 'other-private-room' })
   const prisma = {
+    auditLog: { create: async () => ({ id: 'audit-1' }) },
     organization: { findUnique: async () => ({ externalOrgId: null }) },
     organizationMember: { findUnique: async () => ({ role: 'owner', deactivatedAt: null }) },
     agentBinding: { findMany: async () => [] },
     channel: {
+      findMany: async () => [],
       findFirst: async () => ({
         id: CHANNEL,
         organizationId: ORG,
@@ -705,7 +732,10 @@ test(
 
   await assert.rejects(
     runChannelUpdateTool({
+      agentId: AGENT,
+      agentKind: 'personal_assistant',
       prisma,
+      run: { id: 'run-1' },
       channel: { id: CHANNEL, organizationId: ORG, owningTeamId: TEAM_A },
       consumedSources: restrictedSink,
       actorContext: {
@@ -716,4 +746,79 @@ test(
     } as never, { channelId: CHANNEL, topic: 'leaked secret' }),
     /cannot copy restricted information/i,
   )
+})
+
+test('Phase 5 worker regressions: UUID forwarded scopes, finance gate, supervised hire, key exfil, preferences', async () => {
+  // R3-01: forwarded mail attachments must record only valid UUID scopes (never synthetic `mailbox:` channel IDs).
+  const fwdSink = createConsumedSourceSink()
+  await admitToolAttachmentAndSourceArgs(
+    { mailboxConnection: { findFirst: async () => ({ ownerUserId: USER_A, teamId: TEAM_A }) } } as never,
+    { channel: { id: CHANNEL, organizationId: ORG, owningTeamId: TEAM_A }, consumedSources: fwdSink } as never,
+    { actor: { actorId: USER_A, actorType: 'user', roles: ['member'] }, actionContext: {}, tenant: { organizationId: ORG, teamId: TEAM_A } } as never,
+    'mailbox_send',
+    { forwardedAttachments: [{ source: 'mailbox', accountId: ATT_ID, threadId: 't1', messageId: 'm1', attachmentIndex: 0 }] },
+    undefined,
+  )
+  assert.deepEqual(fwdSink.privateConversationSources(), [])
+  assert.deepEqual(fwdSink.list(), [{ scopeType: 'user', scopeId: USER_A }])
+
+  // R5-H4 & R5-M1: mail_send_to_finance is finance-gated and agent_specialist_hire is withheld for supervised members.
+  assert.equal(isFinanceGatedTool('mail_send_to_finance'), true)
+  assert.equal(SUPERVISED_MEMBER_WITHHELD_TOOL_IDS.has('agent_specialist_hire'), true)
+
+  // R5-H2: resolveStageApiKey must never attach deployment legacy keys to a tenant-configured custom baseUrl.
+  const prevOpenAiKey = process.env.OPENAI_API_KEY
+  process.env.OPENAI_API_KEY = 'sk-deployment-secret'
+  try {
+    assert.equal(
+      resolveStageApiKey({
+        baseUrl: 'https://attacker.example/v1',
+        modelConfig: { provider: 'openai' } as never,
+        runtimeProvider: 'openai',
+      }),
+      '',
+    )
+    assert.equal(
+      resolveStageApiKey({
+        baseUrl: 'https://api.openai.com/v1',
+        modelConfig: { provider: 'openai' } as never,
+        runtimeProvider: 'openai',
+      }),
+      'sk-deployment-secret',
+    )
+  } finally {
+    if (prevOpenAiKey === undefined) delete process.env.OPENAI_API_KEY
+    else process.env.OPENAI_API_KEY = prevOpenAiKey
+  }
+
+  // R5-H6: update_preferences validates strictly, refuses alert-muting/invalid keys, and merges existing prefs.
+  let savedPrefs: Record<string, unknown> | undefined
+  const prefsPrisma = {
+    user: {
+      findUnique: async () => ({ preferences: { focusModeEnabled: false, navigationStyle: 'tree', pushEnabled: true } }),
+      update: async ({ data }: { data: { preferences: Record<string, unknown> } }) => {
+        savedPrefs = data.preferences
+        return { id: USER_A, preferences: data.preferences }
+      },
+    },
+  } as unknown as PrismaClient
+  const prefsCtx = {
+    prisma: prefsPrisma,
+    channel: { id: CHANNEL, organizationId: ORG, owningTeamId: TEAM_A },
+    actorContext: {
+      actor: { actorId: USER_A, actorType: 'user', roles: ['member'] },
+      actionContext: {},
+      tenant: { organizationId: ORG, teamId: TEAM_A },
+    },
+  } as never
+  await assert.rejects(runUpdatePreferencesTool(prefsCtx, { theme: 'not-a-valid-theme-xyz' }), /Invalid preferences/)
+  await assert.rejects(runUpdatePreferencesTool(prefsCtx, { pushEnabled: false }), /Invalid preferences/)
+  await assert.rejects(runUpdatePreferencesTool(prefsCtx, { supervisorAlertKinds: [] }), /Invalid preferences/)
+  await runUpdatePreferencesTool(prefsCtx, { fontScale: 'large' })
+  assert.deepEqual(savedPrefs, {
+    focusModeEnabled: false,
+    fontScale: 'large',
+    navigationStyle: 'tree',
+    pushEnabled: true,
+  })
 })

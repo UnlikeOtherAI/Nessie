@@ -134,6 +134,7 @@ const assertWorkflowAgentTaskTargetInTransaction = async (
   tx: Prisma.TransactionClient,
   input: {
     channelId: string
+    installationChannelId?: string | null
     organizationId: string
     startedByActorId: string
     startedByActorType: 'agent' | 'service' | 'user'
@@ -158,7 +159,9 @@ const assertWorkflowAgentTaskTargetInTransaction = async (
         : Prisma.empty}
       ${input.startedByActorType === 'user'
         ? Prisma.sql`AND (visibility = 'public' OR EXISTS (SELECT 1 FROM channel_members cm WHERE cm.channel_id = channels.id AND cm.user_id = ${input.startedByActorId}::uuid))`
-        : Prisma.sql`AND visibility = 'public'`}
+        : input.installationChannelId
+          ? Prisma.sql`AND (visibility = 'public' OR channels.id = ${input.installationChannelId}::uuid)`
+          : Prisma.sql`AND visibility = 'public'`}
     FOR UPDATE
   `
   const bindings =
@@ -198,6 +201,7 @@ const validateWorkflowEnvironmentLaunch = async (
   prisma: PrismaClient,
   input: {
     channelId?: string
+    installationChannelId?: string | null
     organizationId: string
     startedByActorId: string
     startedByActorType: 'agent' | 'service' | 'user'
@@ -250,7 +254,9 @@ const validateWorkflowEnvironmentLaunch = async (
             : []),
           input.startedByActorType === 'user'
             ? { OR: [{ visibility: 'public' }, { members: { some: { userId: input.startedByActorId } } }] }
-            : { visibility: 'public' },
+            : input.installationChannelId
+              ? { OR: [{ visibility: 'public' }, { id: input.installationChannelId }] }
+              : { visibility: 'public' },
         ],
       },
       select: { id: true },
@@ -713,6 +719,7 @@ export const executeWorkflowRun = async (
               : null)
           await assertWorkflowAgentTaskTargetInTransaction(tx, {
             organizationId: workflow.run.organizationId,
+            installationChannelId: workflow.installation.channelId,
             startedByActorId: workflow.run.startedByActorId,
             startedByActorType: parseWorkflowStartedByActorType(workflow.run.startedByActorType),
             teamId: installationTeamId,
@@ -881,6 +888,7 @@ export const executeWorkflowRun = async (
             : null)
         await validateWorkflowEnvironmentLaunch(prisma, {
           organizationId: workflow.run.organizationId,
+          installationChannelId: workflow.installation.channelId,
           startedByActorId: workflow.run.startedByActorId,
           startedByActorType: parseWorkflowStartedByActorType(workflow.run.startedByActorType),
           teamId: installationTeamId,

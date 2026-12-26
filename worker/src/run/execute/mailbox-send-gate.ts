@@ -93,6 +93,23 @@ export const evaluateMailboxSendGate = async (
  * claims the decision, which keeps `mailbox_send` off the send-as-you standing
  * consent path — nobody's Google account is being borrowed here.
  */
+const unresolvedMailboxMessage = (
+  reachable: readonly ReachableMailbox[],
+  connectionId: string | null,
+): string => {
+  if (reachable.length === 0) {
+    return 'No connected mailbox is available for this agent.'
+  }
+  if (connectionId) {
+    return `That mailbox connection is not available for this agent. Available mailboxes: ${
+      reachable.map((entry) => `${entry.connection.address} (${entry.connection.id})`).join(', ')
+    }.`
+  }
+  return `Multiple connected mailboxes are available. Choose one by passing accountId: ${
+    reachable.map((entry) => `${entry.connection.address} (${entry.connection.id})`).join(', ')
+  }.`
+}
+
 export const buildMailboxSendApprovalHook = (
   prisma: PrismaClient,
   context: RunContext,
@@ -113,7 +130,19 @@ export const buildMailboxSendApprovalHook = (
       connectionId,
       effectiveUserId,
     })
-    if (!decision) return null
+    if (!decision) {
+      const teamId = context.channel.owningTeamId ?? context.channel.teamId
+      const reachable = await listReachableMailboxes(prisma, {
+        agentId: context.agent.id,
+        effectiveUserId,
+        organizationId: context.channel.organizationId,
+        ...(teamId ? { teamId } : {}),
+      })
+      return {
+        escalate: false as const,
+        denyMessage: unresolvedMailboxMessage(reachable, connectionId),
+      }
+    }
     let signedMail
     if (typeof input.args.text === 'string' && hasEmailBodyMedia(input.args.text)) {
       const mailbox = await prisma.mailboxConnection.findFirstOrThrow({ where: {

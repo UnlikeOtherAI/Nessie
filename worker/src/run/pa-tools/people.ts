@@ -1,6 +1,7 @@
 import { Prisma } from '@prisma/client'
 import { generatorSetOf, searchEntities, type SearchHit, type SearchViewer } from '@nessie/retrieval'
-import { parseUserId } from '@nessie/schemas'
+import { resolveScopedSetting } from '@nessie/runtime'
+import { parseUserId, THEME_CATALOG_KEY, UpdatePreferencesSchema } from '@nessie/schemas'
 import {
   createPersonSearchGenerator,
   readTeamRoster,
@@ -134,6 +135,18 @@ export const runPeopleSearchTool = async (
   }
 }
 
+// Agent preference writes validate strictly against UpdatePreferencesSchema and
+// exclude push/supervision safety switches so a prompt-injected assistant can
+// neither corrupt `/api/auth/me` nor silently mute security/supervision alerts.
+const AgentUpdatePreferencesSchema = UpdatePreferencesSchema.omit({
+  pushEnabled: true,
+  pushBudgetAlerts: true,
+  pushTriggerHealth: true,
+  pushClientsAttention: true,
+  pushIncomingCalls: true,
+  supervisorAlertKinds: true,
+}).strict()
+
 export const runUpdatePreferencesTool = async (
   context: BuiltinToolRuntimeContext,
   preferences: Record<string, unknown> | null,
@@ -142,10 +155,55 @@ export const runUpdatePreferencesTool = async (
     throw new Error('preferences must be a non-empty object.')
   }
 
-  const userId = requireActingUserId(context)
+  const parsed = AgentUpdatePreferencesSchema.safeParse(preferences)
+  if (!parsed.success) {
+    throw new Error(
+      `Invalid preferences update: ${parsed.error.issues.map((issue) => issue.message).join('; ')}`,
+    )
+  }
+
+  const patch: Record<string, unknown> = { ...parsed.data }
+  // UOA owns profile language for SSO accounts (matches PATCH /api/auth/me/preferences).
+  const isUoa = Boolean(context.actorContext.actionContext.uoaIdentity)
+  if (isUoa) {
+    delete patch.language
+  }
+
+  if (typeof patch.theme === 'string' && patch.theme.startsWith('custom:')) {
+    const teamId = resolveRunTeamId(context)
+    const catalog = await resolveScopedSetting(
+      context.prisma,
+      { organizationId: context.channel.organizationId, teamId },
+      THEME_CATALOG_KEY,
+    )
+    const themes = Array.isArray((catalog.value as { themes?: unknown } | null)?.themes)
+      ? ((catalog.value as { themes: Array<{ id?: unknown }> }).themes)
+      : []
+    if (!themes.some((theme) => `custom:${String(theme.id ?? '')}` === patch.theme)) {
+      throw new Error('This theme is not available in your selected team.')
+    }
+  }
+
+  const userId = parseUserId(requireActingUserId(context))
+  const existing = await context.prisma.user.findUnique({
+    where: { id: userId },
+    select: { preferences: true },
+  })
+  const current =
+    existing?.preferences && typeof existing.preferences === 'object' && !Array.isArray(existing.preferences)
+      ? { ...(existing.preferences as Record<string, unknown>) }
+      : {}
+  for (const [key, value] of Object.entries(patch)) {
+    if (value === undefined) continue
+    current[key] = value
+  }
+  if (isUoa) {
+    delete current.language
+  }
+
   const updatedUser = await context.prisma.user.update({
-    where: { id: parseUserId(userId) },
-    data: { preferences: preferences as Prisma.InputJsonValue },
+    where: { id: userId },
+    data: { preferences: current as Prisma.InputJsonValue },
     select: {
       id: true,
       preferences: true,

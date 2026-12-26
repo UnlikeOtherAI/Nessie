@@ -50,7 +50,11 @@ export type FinanceTermsGateResult =
 
 export const isFinanceGatedTool = (toolName: string): boolean => {
   const normalized = toolName.trim().toLowerCase()
-  return normalized.startsWith('finance_') || normalized.startsWith('mcp_finance_')
+  return (
+    normalized === 'mail_send_to_finance'
+    || normalized.startsWith('finance_')
+    || normalized.startsWith('mcp_finance_')
+  )
 }
 
 /**

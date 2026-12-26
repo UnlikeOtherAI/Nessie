@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import { Readable } from 'node:stream'
-import { attributionFromActorContext } from '@nessie/runtime'
+import { canUseTeamSection } from '@nessie/db'
+import { attributionFromActorContext, isLiveCommsTeamMember } from '@nessie/runtime'
 import { FinanceCurrencySchema, FinanceMoneySchema } from '@nessie/schemas'
 import {
   FINANCE_RECEIPT_MAX_BYTES,
@@ -16,6 +17,7 @@ import {
 import { z } from 'zod'
 
 import { FETCHED_FILE_MAX_BYTES, fileServiceFor } from '../file-service.js'
+import { checkUserFinanceTermsGate } from '../execute/finance-terms-gate.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { resolveActingMember } from './access.js'
 import {
@@ -209,14 +211,35 @@ export const runMailSendToFinanceTool = async (
   const args = SendToFinanceInputSchema.parse(input)
   const member = await resolveActingMember(context)
 
-  const humanPolicy = await checkPolicy(context.prisma, member.actorContext, 'finance_cash', 'create')
-  if (!humanPolicy.allowed) {
-    throw new Error('Your role in this team does not permit creating Finance cash receipts.')
+  if (!await canUseTeamSection(context.prisma, member.actorContext, 'finance')) {
+    throw new Error('Finance is not enabled for your access in this team.')
   }
-  if (context.actorContext.actor.actorType === 'agent') {
-    const agentPolicy = await checkPolicy(context.prisma, context.actorContext, 'finance_cash', 'create')
-    if (!agentPolicy.allowed) {
-      throw new Error('This agent is not permitted to submit Finance cash receipts in this team.')
+  const termsGate = await checkUserFinanceTermsGate(context.prisma, {
+    organizationId: member.organizationId,
+    userId: member.userId,
+  })
+  if (!termsGate.allowed) {
+    throw new Error(termsGate.message)
+  }
+  if (!await isLiveCommsTeamMember(context.prisma, {
+    organizationId: member.organizationId,
+    teamId: member.teamId,
+    userId: member.userId,
+    uoaTeamRoles: member.actorContext.actionContext.uoaTeamRoles,
+  })) {
+    throw new Error('Your current team membership does not permit submitting Finance receipts.')
+  }
+
+  for (const action of ['view', 'edit'] as const) {
+    const humanPolicy = await checkPolicy(context.prisma, member.actorContext, 'finance_cash', action)
+    if (!humanPolicy.allowed) {
+      throw new Error('Your role in this team does not permit creating Finance cash receipts.')
+    }
+    if (context.actorContext.actor.actorType === 'agent') {
+      const agentPolicy = await checkPolicy(context.prisma, context.actorContext, 'finance_cash', action)
+      if (!agentPolicy.allowed) {
+        throw new Error('This agent is not permitted to submit Finance cash receipts in this team.')
+      }
     }
   }
 
@@ -306,6 +329,7 @@ export const runMailSendToFinanceTool = async (
     filename: safeFilename,
     mime: mimeParsed.data,
     organizationId: member.organizationId,
+    scope: { teamId: member.teamId },
     uploaderId: member.userId,
   })
 

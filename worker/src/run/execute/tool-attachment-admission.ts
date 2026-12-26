@@ -10,7 +10,6 @@ import { z } from 'zod'
 import { admitRunAttachmentRead } from '../first-party-attachments.js'
 import type { McpToolEntry } from '../mcp-toolset.js'
 import { effectiveUserIdOfActor } from '../pa-tools/access.js'
-import { recordKnowledgeSpaceRead, recordKnowledgeVersionBasis } from '../pa-tools/knowledge-basis.js'
 import { toolDeniedResult } from './policy.js'
 import type { ToolAuthorizationDecision } from './tool-authorization-contract.js'
 import type { RunContext } from './types.js'
@@ -29,14 +28,9 @@ const MAIL_AND_CLIENTS_ATTACHMENT_TOOLS = new Set([
 const MAIL_SOURCE_TOOLS = new Set([
   'email_send',
   'mailbox_send',
-  'mailbox_compose',
-  'gmail_draft_create',
-  'gmail_draft_update',
-  'm365_compose',
   'm365_send',
 ])
 
-const DocumentIdsSchema = z.array(z.string().uuid()).max(MESSAGE_ATTACHMENT_LIMIT)
 const ForwardedAttachmentsSchema = z.array(ConnectedMailForwardedAttachmentSchema).max(MESSAGE_ATTACHMENT_LIMIT)
 
 const attachmentUnavailable = (
@@ -49,53 +43,6 @@ const attachmentUnavailable = (
     reason: 'attachment_unavailable',
   }),
 })
-
-const admitDocumentIds = async (
-  prisma: PrismaClient,
-  context: RunContext,
-  rawDocumentIds: unknown,
-): Promise<void> => {
-  if (rawDocumentIds === undefined) return
-  const parsed = DocumentIdsSchema.safeParse(rawDocumentIds)
-  if (!parsed.success || parsed.data.length === 0) return
-
-  const pages = await prisma.knowledgePage.findMany({
-    where: {
-      id: { in: parsed.data },
-      organizationId: context.channel.organizationId,
-    },
-    select: {
-      publishedVersionId: true,
-      space: {
-        select: {
-          id: true,
-          organizationId: true,
-          ownerAgentId: true,
-          projectId: true,
-          teamId: true,
-          channelId: true,
-          userId: true,
-          visibility: true,
-        },
-      },
-      versions: {
-        orderBy: { versionNumber: 'desc' },
-        take: 1,
-        select: {
-          basisScopes: { select: { scopeId: true, scopeType: true } },
-          disclosureSources: { select: { sourceAuthorUserId: true, sourceChannelId: true } },
-        },
-      },
-    },
-  })
-  for (const page of pages) {
-    recordKnowledgeSpaceRead({ consumedSources: context.consumedSources }, [page.space])
-    const version = page.versions[0]
-    if (version) {
-      recordKnowledgeVersionBasis({ consumedSources: context.consumedSources }, version)
-    }
-  }
-}
 
 const admitForwardedAttachments = async (
   prisma: PrismaClient,
@@ -115,22 +62,16 @@ const admitForwardedAttachments = async (
         select: { ownerUserId: true, teamId: true },
       })
       if (mailbox?.ownerUserId) {
-        context.consumedSources.add({ scopeType: 'user', scopeId: mailbox.ownerUserId })
-        context.consumedSources.addPrivateConversationSource({
-          sourceAuthorUserId: null,
-          sourceChannelId: `mailbox:${mailbox.ownerUserId}`,
-        })
+        // Record only the real user UUID scope (matching `recordPrivateMailRead`):
+        // synthetic non-UUID channel strings would fail `@db.Uuid` basis writes.
+        context.consumedSources.assembled().add({ scopeType: 'user', scopeId: mailbox.ownerUserId })
       } else if (mailbox?.teamId) {
         context.consumedSources.add({ scopeType: 'team', scopeId: mailbox.teamId })
       }
       continue
     }
     if (effectiveUserId) {
-      context.consumedSources.add({ scopeType: 'user', scopeId: effectiveUserId })
-      context.consumedSources.addPrivateConversationSource({
-        sourceAuthorUserId: null,
-        sourceChannelId: `mail:${effectiveUserId}`,
-      })
+      context.consumedSources.assembled().add({ scopeType: 'user', scopeId: effectiveUserId })
     }
   }
 }
@@ -167,7 +108,6 @@ export const admitToolAttachmentAndSourceArgs = async (
   }
 
   if (MAIL_SOURCE_TOOLS.has(toolName)) {
-    await admitDocumentIds(prisma, context, args.documentIds)
     await admitForwardedAttachments(prisma, context, toolActorContext, args.forwardedAttachments)
   }
 

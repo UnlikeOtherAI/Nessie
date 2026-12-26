@@ -2,7 +2,12 @@ import { Readable } from 'node:stream'
 
 import { Prisma } from '@prisma/client'
 import { classifyUpload } from '@nessie/knowledge'
-import { attributionFromActorContext } from '@nessie/runtime'
+import {
+  attributionFromActorContext,
+  resolveDisclosureViewer,
+  viewerSatisfiesBasis,
+  withDevSectionAccess,
+} from '@nessie/runtime'
 import { DIRECT_DOCUMENT_READ_MAX_BYTES, type DocumentReadInput } from '@nessie/schemas'
 import { fileServiceFor } from '../file-service.js'
 import { markUnknownPrivateConversationChannels } from '../execute/private-conversation-lineage.js'
@@ -96,9 +101,11 @@ export const runAttachmentListTool = async (
     select: { id: true },
   })).map((channel) => channel.id)
 
-  // The reach is inside the query that picks and limits the files, so a
-  // message outside it never takes a file's place.
-  const attachments = channelIds.length === 0 || (!input.channelId && !threadId) ? [] : await context.prisma
+  // The reach is inside the query that picks the files; for a live user viewer
+  // we also allow restricted messages whose basis the viewer satisfies (matching
+  // `attachment_read`), while autonomous runs stay strictly on unrestricted rows.
+  const queryTake = userId ? Math.min(take * 4, 200) : take
+  const candidateAttachments = channelIds.length === 0 || (!input.channelId && !threadId) ? [] : await context.prisma
     .$queryRaw<{ id: string; filename: string; mime: string; sizeBytes: bigint; messageId: string }[]>(Prisma.sql`
       SELECT a.id, a.filename, a.mime, a.size_bytes AS "sizeBytes", a.message_id AS "messageId"
       FROM attachments a
@@ -106,18 +113,19 @@ export const runAttachmentListTool = async (
       JOIN threads t ON t.id = m.thread_id
       WHERE a.organization_id = ${organizationId}::uuid
         AND m.deleted_at IS NULL
-        AND ${UNRESTRICTED_MESSAGES_ONLY}
+        ${userId ? Prisma.empty : Prisma.sql`AND ${UNRESTRICTED_MESSAGES_ONLY}`}
         AND t.channel_id IN (${Prisma.join(channelIds.map((id) => Prisma.sql`${id}::uuid`))})
         ${input.channelId ? Prisma.empty : Prisma.sql`AND m.thread_id = ${threadId}::uuid`}
       ORDER BY a.created_at DESC, a.id DESC
-      LIMIT ${take}`)
+      LIMIT ${queryTake}`)
 
-  // A filename names what exists somewhere. Record the channels the returned
-  // files were listed from, and inherit the basis of exactly the messages they
-  // belong to: a message whose files are not returned is not read.
-  const messages = attachments.length === 0 ? [] : await context.prisma.message.findMany({
-    where: { id: { in: [...new Set(attachments.map((attachment) => attachment.messageId))] } },
+  // A filename names what exists somewhere. Verify viewer basis per message,
+  // record the channels the returned files were listed from, and inherit the
+  // basis of exactly the messages they belong to.
+  const candidateMessages = candidateAttachments.length === 0 ? [] : await context.prisma.message.findMany({
+    where: { id: { in: [...new Set(candidateAttachments.map((attachment) => attachment.messageId))] } },
     select: {
+      id: true,
       basisScopes: { select: { scopeId: true, scopeType: true } },
       thread: {
         select: {
@@ -126,6 +134,31 @@ export const runAttachmentListTool = async (
       },
     },
   })
+  const messageById = new Map(candidateMessages.map((message) => [message.id, message]))
+  let attachments = candidateAttachments
+  if (userId && candidateAttachments.length > 0) {
+    const allBasis = candidateMessages.flatMap((message) => message.basisScopes)
+    const viewer = allBasis.length > 0
+      ? await withDevSectionAccess(
+          context.prisma,
+          await resolveDisclosureViewer(context.prisma, organizationId, userId, {
+            teamId: resolveRunTeamId(context),
+            sourceActor: context.actorContext,
+          }),
+          allBasis,
+        )
+      : null
+    attachments = candidateAttachments
+      .filter((attachment) => {
+        const message = messageById.get(attachment.messageId)
+        if (!message) return false
+        return message.basisScopes.length === 0
+          || (viewer !== null && viewerSatisfiesBasis(message.basisScopes, viewer))
+      })
+      .slice(0, take)
+  }
+  const returnedMessageIds = new Set(attachments.map((attachment) => attachment.messageId))
+  const messages = candidateMessages.filter((message) => returnedMessageIds.has(message.id))
   const normalizedChannels = messages.map((message) => {
     const channel = message.thread.channel
     return {

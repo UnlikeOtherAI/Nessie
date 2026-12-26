@@ -3,8 +3,8 @@ import {
   AddCustomSubAgentBodySchema, SubAgentTemplateKeySchema, type AuthorizedActionContext, type SubAgentTemplateAdded,
 } from '@nessie/schemas'
 import {
-  addCustomSubAgent, addSubAgentTemplate, ledgerAgentModelCatalogRequestHeaders, upsertAgentSpecialist,
-  type SubAgentTemplateDeps,
+  addCustomSubAgent, addSubAgentTemplate, ledgerAgentModelCatalogRequestHeaders, readMemberSupervision,
+  upsertAgentSpecialist, type SubAgentTemplateDeps,
 } from '@nessie/team-admin'
 import { z } from 'zod'
 
@@ -37,6 +37,13 @@ const hire = async (
   add: (deps: SubAgentTemplateDeps, actor: AuthorizedActionContext) => Promise<SubAgentTemplateAdded>,
 ) => {
   const member = await resolveActingMember(context)
+  if (await readMemberSupervision(context.prisma, {
+    organizationId: member.organizationId,
+    teamId: member.teamId,
+    userId: member.userId,
+  })) {
+    throw new Error("This is for the team's admins. Ask one of them to do it.")
+  }
   const model = loadConfig().model
   const added = await add({
     avatarGeneration: {

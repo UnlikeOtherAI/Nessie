@@ -1,5 +1,4 @@
 import {
-  DEV_SECTION_SCOPE,
   resolveDisclosureViewer,
   viewerSatisfiesBasis,
   withDevSectionAccess,
@@ -25,7 +24,11 @@ import { z } from 'zod'
 
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { buildVisibleChannelWhere, resolveLiveActingMember } from './access.js'
-import { recordChannelDirectoryRead, recordMessageChannelRead } from './message-search-basis.js'
+import {
+  recordChannelDirectoryRead,
+  recordMessageChannelRead,
+  recordPrivateConversationMessageRead,
+} from './message-search-basis.js'
 import { truncate } from './tool-output.js'
 
 export type ChannelsInboxDependencies = {
@@ -76,14 +79,44 @@ const isReadablePreviewMessage = (
   if (!message || message.deletedAt || message.role === 'system') return false
   const basis = message.basisScopes ?? []
   if (!viewerSatisfiesBasis(basis, viewer)) return false
-  // A preview can become an assistant reply. A public channel alone cannot
-  // release the Dev reading or a private requester's original restriction.
-  if (basis.some(scope => scope.scopeType === DEV_SECTION_SCOPE)) {
+  // Any restricted preview returned to the model can enter a subsequent reply,
+  // so stamp every basis scope it carries — never only Dev scopes.
+  if (basis.length > 0) {
     if (!context.consumedSources) return false
     context.consumedSources.assembled().addAll(basis)
   }
   return true
 }
+
+const normalizedChannelVisibility = (channel: {
+  type?: string | null
+  systemChannelType?: string | null
+  visibility: string
+}): string => (channel.type === 'dm' || Boolean(channel.systemChannelType) ? 'private' : channel.visibility)
+
+const PREVIEW_DISCLOSURE_SELECT = {
+  id: true, agentId: true, userId: true, onBehalfOfUserId: true, metadata: true, content: true,
+  createdAt: true, role: true,
+  disclosureSources: { select: { sourceAuthorUserId: true, sourceChannelId: true } },
+} as const
+
+const toPrivatePreviewRecord = (
+  channelId: string,
+  channelVisibility: string,
+  message: {
+    agentId?: string | null
+    userId?: string | null
+    onBehalfOfUserId?: string | null
+    metadata?: unknown
+    role?: string
+    disclosureSources?: readonly { sourceAuthorUserId: string | null; sourceChannelId: string }[]
+  },
+): Parameters<typeof recordPrivateConversationMessageRead>[1][number] => ({
+  agentId: message.agentId ?? null, channelId, channelVisibility,
+  disclosureSources: message.disclosureSources ?? [], metadata: message.metadata ?? null,
+  onBehalfOfUserId: message.onBehalfOfUserId ?? null, role: message.role ?? 'user',
+  userId: message.userId ?? null,
+})
 
 const defaultAcknowledgeUnreadCandidates = async (input: {
   prisma: PrismaClient
@@ -195,11 +228,7 @@ export const runChannelsInboxUnreadTool = async (
             orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
             take: 1,
             select: {
-              id: true,
-              content: true,
-              createdAt: true,
-              deletedAt: true,
-              role: true,
+              ...PREVIEW_DISCLOSURE_SELECT, deletedAt: true,
               basisScopes: { select: { scopeId: true, scopeType: true } },
             },
           },
@@ -249,6 +278,7 @@ export const runChannelsInboxUnreadTool = async (
   const direct: ChannelsInboxUnreadResponse['direct'] = []
   const shared: ChannelsInboxUnreadResponse['shared'] = []
   const previewChannels: Array<{ id: string; visibility: string }> = []
+  const privatePreviewMessages: Array<Parameters<typeof recordPrivateConversationMessageRead>[1][number]> = []
 
   for (const channel of channels) {
     let unreadCount = 0
@@ -262,8 +292,10 @@ export const runChannelsInboxUnreadTool = async (
     const preview = isReadablePreviewMessage(latestMsg, viewer, context)
       ? truncate(redactDetectedSecrets(latestMsg!.content), 140)
       : ''
-    if (preview) {
-      previewChannels.push({ id: channel.id, visibility: channel.visibility })
+    if (preview && latestMsg) {
+      const channelVisibility = normalizedChannelVisibility(channel)
+      previewChannels.push({ id: channel.id, visibility: channelVisibility })
+      privatePreviewMessages.push(toPrivatePreviewRecord(channel.id, channelVisibility, latestMsg))
     }
     const lastMessageAt = (latestMsg?.createdAt ?? latestThread?.updatedAt ?? new Date(0)).toISOString()
     const item = {
@@ -299,6 +331,7 @@ export const runChannelsInboxUnreadTool = async (
 
   if (previewChannels.length > 0) {
     recordMessageChannelRead(context, previewChannels)
+    recordPrivateConversationMessageRead(context, privatePreviewMessages)
   }
 
   const projects = [...projectsMap.values()]
@@ -345,17 +378,13 @@ export const runChannelsThreadsListTool = async (
       rootMessageId: true,
       rootMessage: {
         select: {
-          id: true,
-          content: true,
-          createdAt: true,
-          role: true,
+          ...PREVIEW_DISCLOSURE_SELECT,
           basisScopes: { select: { scopeId: true, scopeType: true } },
           thread: {
             select: {
-              id: true,
-              title: true,
+              id: true, title: true,
               channel: {
-                select: { id: true, label: true, visibility: true, type: true, topic: true },
+                select: { id: true, label: true, systemChannelType: true, visibility: true, type: true, topic: true },
               },
             },
           },
@@ -363,7 +392,7 @@ export const runChannelsThreadsListTool = async (
             where: { deletedAt: null, role: { not: 'system' }, basisScopes: { none: {} } },
             orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
             take: 1,
-            select: { id: true, content: true, createdAt: true },
+            select: PREVIEW_DISCLOSURE_SELECT,
           },
         },
       },
@@ -382,16 +411,20 @@ export const runChannelsThreadsListTool = async (
   const viewer = await withDevSectionAccess(context.prisma, reader,
     follows.flatMap(follow => follow.rootMessage.basisScopes ?? []))
   const channelsRead: Array<{ id: string; visibility: string }> = []
+  const privateThreadPreviews: Array<Parameters<typeof recordPrivateConversationMessageRead>[1][number]> = []
   const items = follows.flatMap((follow) => {
     const unreadCount = unreadCounts.get(follow.rootMessageId) ?? 0
     if (args.unreadOnly && unreadCount === 0) return []
     const root = follow.rootMessage
     const channel = root.thread.channel
     const latestReply = root.replies[0]
-    const previewRaw = latestReply?.content ?? (isReadablePreviewMessage(root, viewer, context) ? root.content : '')
+    const usedReply = Boolean(latestReply?.content)
+    const previewRaw = usedReply ? latestReply!.content : (isReadablePreviewMessage(root, viewer, context) ? root.content : '')
     const preview = previewRaw ? truncate(redactDetectedSecrets(previewRaw), 140) : ''
     if (preview) {
-      channelsRead.push({ id: channel.id, visibility: channel.visibility })
+      const channelVisibility = normalizedChannelVisibility(channel)
+      channelsRead.push({ id: channel.id, visibility: channelVisibility })
+      privateThreadPreviews.push(toPrivatePreviewRecord(channel.id, channelVisibility, usedReply ? latestReply! : root))
     }
     return [{
       rootMessageId: follow.rootMessageId,
@@ -408,6 +441,7 @@ export const runChannelsThreadsListTool = async (
 
   if (channelsRead.length > 0) {
     recordMessageChannelRead(context, channelsRead)
+    recordPrivateConversationMessageRead(context, privateThreadPreviews)
   }
 
   return {

@@ -5,7 +5,7 @@ import { ExecutorBrowserActArgumentsSchema } from '@nessie/schemas'
 
 import type { RunContext } from '../execute/types.js'
 import { requestedSessionKind, verbArguments } from './browser-session-target.js'
-import { evaluateOriginGate, noteVisitedOrigin } from './origin-gate.js'
+import { evaluateOriginGate, noteVisitedOrigin, readAuthenticatedOrigins } from './origin-gate.js'
 import { acquireCdp, originGateFor, saveOriginGate } from './session-pool.js'
 import { commonBrowserAction, commonBrowserRequest } from '../browser-control-actions.js'
 
@@ -86,7 +86,26 @@ export const buildBrowserActApprovalHook = (
       await saveOriginGate(pool, session.id, gate)
     }
 
-    const verdict = evaluateOriginGate(gate, url, parsed.data)
+    let verdict = evaluateOriginGate(gate, url, parsed.data)
+    if (!verdict.allowed && cdp && gate.touchedAuthenticated) {
+      // A login flow often redirects from e.g. login.example.com to app.example.com
+      // after submitting credentials; refresh cookie-backed origins before prompting.
+      const refreshed = await readAuthenticatedOrigins(cdp).catch(() => null)
+      if (refreshed && refreshed.size > 0) {
+        let added = false
+        for (const origin of refreshed) {
+          if (!gate.authenticatedOrigins.has(origin)) {
+            gate.authenticatedOrigins.add(origin)
+            added = true
+          }
+        }
+        if (added) {
+          noteVisitedOrigin(gate, url)
+          await saveOriginGate(pool, session.id, gate)
+          verdict = evaluateOriginGate(gate, url, parsed.data)
+        }
+      }
+    }
     if (verdict.allowed) return { escalate: false }
 
     return {
@@ -193,6 +212,23 @@ export const clientsServiceBrowserRefusal = async (
   try { action = common ? commonBrowserAction(common) : verbArguments(input.args) } catch { return null }
   const parsed = ExecutorBrowserActArgumentsSchema.safeParse(action)
   if (!parsed.success) return null
-  const verdict = evaluateOriginGate(gate, url, parsed.data)
+  let verdict = evaluateOriginGate(gate, url, parsed.data)
+  if (!verdict.allowed && cdp && gate.touchedAuthenticated) {
+    const refreshed = await readAuthenticatedOrigins(cdp).catch(() => null)
+    if (refreshed && refreshed.size > 0) {
+      let added = false
+      for (const origin of refreshed) {
+        if (!gate.authenticatedOrigins.has(origin)) {
+          gate.authenticatedOrigins.add(origin)
+          added = true
+        }
+      }
+      if (added) {
+        noteVisitedOrigin(gate, url)
+        await saveOriginGate(pool, live.id, gate)
+        verdict = evaluateOriginGate(gate, url, parsed.data)
+      }
+    }
+  }
   return verdict.allowed ? null : { offOrigin: false, message: verdict.reason }
 }

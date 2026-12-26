@@ -206,14 +206,24 @@ export const runConversationReferenceTool = async (
       )
     }
     const privateChannels = await recordStructuralConversationDirectoryRead(context, [record.channel.id])
-    const isPrivate = privateChannels.has(record.channel.id) && record.channel.id !== context.channel.id
-    if (!isPrivate) recordProjectNameRead(context, record)
+    const isOtherPrivateRoom = privateChannels.has(record.channel.id) && record.channel.id !== context.channel.id
+    let requesterIsSoleReader = false
+    if (isOtherPrivateRoom) {
+      const destMembers = await context.prisma.channelMember.findMany({
+        where: { channelId: context.channel.id },
+        select: { userId: true },
+        take: 2,
+      })
+      requesterIsSoleReader = destMembers.length === 1 && destMembers[0]?.userId === actingUserId
+    }
+    const maskTitle = isOtherPrivateRoom && !requesterIsSoleReader
+    if (!maskTitle) recordProjectNameRead(context, record)
     reference = {
       agentId: record.agentId,
       channelId: record.channel.id,
       threadId: record.id,
-      title: isPrivate ? 'Private conversation' : record.title,
-      storedTitle: isPrivate ? 'Private conversation' : neutralTitle(record),
+      title: maskTitle ? 'Private conversation' : record.title,
+      storedTitle: maskTitle ? 'Private conversation' : neutralTitle(record),
     }
   } else {
     // No person asking, so there is no visibility to borrow. The run is bounded

@@ -19,6 +19,7 @@ export const applyToolStandingConsent = async (input: {
 }) => {
   const { prisma, context, toolActorContext, auth, toolName, args, rawPolicyDecision, verifiedApprovalId } = input
   let boundaryReason: string | null = null
+  let denialMessage: string | null = null
   let structuralApprover: string | null = null
   let structuralContext: Record<string, unknown> | null = null
   const policyDecision = await (async () => {
@@ -93,6 +94,16 @@ export const applyToolStandingConsent = async (input: {
       ? await auth.structuralGate({ args, toolName })
       : null
     if (familyDecision) {
+      if (familyDecision.denyMessage) {
+        denialMessage = familyDecision.denyMessage
+        return {
+          ...rawPolicyDecision,
+          allowed: false as const,
+          approvalActionType: undefined as string | undefined,
+          policyRuleId: undefined as string | undefined,
+          reason: 'explicit_policy_deny' as const,
+        }
+      }
       if (!familyDecision.escalate) return rawPolicyDecision
       boundaryReason = familyDecision.reason ?? null
       structuralApprover = familyDecision.requiredApproverUserId ?? null
@@ -166,5 +177,5 @@ export const applyToolStandingConsent = async (input: {
     return escalate()
   })()
 
-  return { policyDecision, boundaryReason, structuralApprover, structuralContext }
+  return { policyDecision, boundaryReason, denialMessage, structuralApprover, structuralContext }
 }

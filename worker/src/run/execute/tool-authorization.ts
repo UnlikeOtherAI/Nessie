@@ -354,7 +354,7 @@ export const authorizeToolExecution = async (
     }
   }
 
-  const { policyDecision, boundaryReason, structuralApprover, structuralContext } =
+  const { policyDecision, boundaryReason, denialMessage, structuralApprover, structuralContext } =
     await applyToolStandingConsent({
       prisma, context, toolActorContext, auth, toolName, args, rawPolicyDecision, verifiedApprovalId,
     })
@@ -402,9 +402,10 @@ export const authorizeToolExecution = async (
       result: toolDeniedResult(toolName, args, {
         approvalActionType: policyDecision.approvalActionType,
         message:
-          policyDecision.reason === 'approval_required'
+          denialMessage
+          ?? (policyDecision.reason === 'approval_required'
             ? `Tool "${toolName}" requires approval before it can run.`
-            : `Tool "${toolName}" was denied by policy.`,
+            : `Tool "${toolName}" was denied by policy.`),
         policyRuleId: policyDecision.policyRuleId,
         policySource: policyDecision.policySource,
         reason: policyDecision.reason,

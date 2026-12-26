@@ -24,6 +24,7 @@ import {
   resolveActingMember,
   resolveLiveActingMember,
 } from './access.js'
+import { assertRunWriteReleasable } from '../execute/requester-authority.js'
 import { recordChannelDirectoryRead, recordMessageChannelRead } from './message-search-basis.js'
 import { slackLookupPointer } from './slack-tools.js'
 import { requireConsumedSources, resolveToolPostBasis } from './tool-message-basis.js'
@@ -194,23 +195,28 @@ export const runChannelUpdateTool = async (
     throw new Error('Provide at least one of label, topic, description, or decisionPolicy.')
   }
 
-  // Policies, labels, topics, and descriptions are readable channel content with
-  // no per-reader basis rows. A run holding restricted material may author them
-  // only where the complete channel audience already has that material.
+  // Policies are readable channel content with no per-reader basis rows; keep
+  // their strict destination check. Labels, topics, and descriptions use
+  // requester authority so the Personal Assistant can update a channel from
+  // its own private DM while still refusing undisclosed restricted material.
   const writesDecisionPolicy = input.decisionPolicy !== undefined && input.decisionPolicy !== null
   const writesDetails =
     (input.label !== undefined && input.label.trim().length > 0)
     || (input.topic !== undefined && input.topic.trim().length > 0)
     || (input.description !== undefined && input.description.trim().length > 0)
-  if (writesDecisionPolicy || writesDetails) {
+  if (writesDecisionPolicy) {
     requireConsumedSources(context)
     if ((await resolveToolPostBasis(context, input.channelId)).length > 0) {
-      throw new Error(
-        writesDecisionPolicy
-          ? 'I cannot copy restricted information into this channel’s decision policy.'
-          : 'I cannot copy restricted information into this channel’s details.',
-      )
+      throw new Error('I cannot copy restricted information into this channel’s decision policy.')
     }
+  }
+  if (writesDetails) {
+    await assertRunWriteReleasable(context, {
+      destination: { channelId: input.channelId, organizationId, teamId: member.teamId },
+      outcome: 'I cannot copy restricted information into this channel’s details',
+      surface: 'this channel’s details',
+      toolName: 'channel_update',
+    })
   }
 
   let channel: ChannelRecord | null

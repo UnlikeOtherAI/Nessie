@@ -44,6 +44,7 @@ export const createStageInferenceService = (config: ResolvedProviderConfig, admi
     apiKey: config.apiKey, baseUrl: config.baseUrl, modelName: config.model,
     provider, serviceId: config.providerKey,
     ...(config.extraHeaders ? { extraHeaders: config.extraHeaders } : {}),
+    ...(config.pinEgress ? { pinEgress: true } : {}),
   }
   const registry = createConnectorRegistry()
   // Reuse the existing catalog only within this physical call. A new call gets

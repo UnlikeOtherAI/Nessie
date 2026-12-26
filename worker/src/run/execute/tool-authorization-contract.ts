@@ -69,6 +69,8 @@ export type ToolAuthorizationContext = {
     args: Record<string, unknown>
   }) => Promise<{
     escalate: boolean
+    /** Direct refusal message when the structural gate denies without escalating. */
+    denyMessage?: string
     /** Shown on the approval card: why the person was asked. */
     reason?: string
     requiredApproverUserId?: string | null

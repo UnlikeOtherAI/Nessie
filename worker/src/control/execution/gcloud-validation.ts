@@ -8,7 +8,7 @@
  */
 
 const GCLOUD_IDENTIFIER = /^[a-z0-9][a-z0-9-]{0,62}$/
-const GCLOUD_RESOURCE_PATH = /^[a-zA-Z0-9][a-zA-Z0-9._/-]{0,255}$/
+const GCLOUD_RESOURCE_PATH = /^[a-zA-Z0-9][a-zA-Z0-9._:/-]{0,255}$/
 const GCLOUD_IMAGE_REF = /^[a-zA-Z0-9][a-zA-Z0-9._/:@-]{0,511}$/
 const GCLOUD_SERVICE_ACCOUNT = /^[a-zA-Z0-9][a-zA-Z0-9._%+-]*@[a-zA-Z0-9.-]+$/
 const GCLOUD_SCOPE = /^[a-zA-Z0-9][a-zA-Z0-9._:/-]{0,255}$/
@@ -20,7 +20,9 @@ const GCLOUD_METADATA_KEY = /^[A-Za-z0-9_-]{1,128}$/
 const CUSTOM_DELIMITERS = ['@', '|', ';', '~', ':', '!', '#']
 
 const assertNoControlChars = (value: string, label: string): void => {
-  if (/[\0\r\n]/.test(value)) {
+  // `execFile` invokes `gcloud` without a shell, so multi-line metadata values
+  // (`startup-script`, `ssh-keys`, `user-data`) are safe; only NUL bytes are invalid.
+  if (value.includes('\0')) {
     throw new Error(`GCLOUD_INVALID_${label.toUpperCase()}`)
   }
 }

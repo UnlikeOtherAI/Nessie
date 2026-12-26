@@ -19,7 +19,9 @@ import {
 test('the withheld set is exactly the categories and the agent-design tools, by declaration', () => {
   for (const tool of BUILTIN_TOOL_DEFINITIONS) {
     const expected = (SUPERVISED_MEMBER_WITHHELD_CATEGORIES.has(tool.category) && tool.calendarRead !== true)
-      || tool.identityDelegatedOnly === true || tool.personalConnectorDiscovery === true
+      || tool.identityDelegatedOnly === true
+      || tool.personalConnectorDiscovery === true
+      || tool.agentManagement === true
     assert.equal(SUPERVISED_MEMBER_WITHHELD_TOOL_IDS.has(tool.id), expected, tool.id)
   }
 })
@@ -39,6 +41,7 @@ test('email, calls, Clients outreach and the browser are withheld; talking to a 
     }
   }
   assert.ok(SUPERVISED_MEMBER_WITHHELD_TOOL_IDS.has('agent_create'))
+  assert.ok(SUPERVISED_MEMBER_WITHHELD_TOOL_IDS.has('agent_specialist_hire'))
 })
 
 test('calendar reading is kept and every other email or calendar tool is withheld', () => {

@@ -186,12 +186,22 @@ test('mail_create_ticket enforces Only you confirmation before creating a projec
 test('mail_send_to_finance enforces Only you guard, MIME/magic-byte check, and creates a receipt', async () => {
   const receiptCreates: unknown[] = []
   const financeReceiptPolicy = async (query: { values: unknown[] }) =>
-      query.values.includes('finance_cash') && query.values.includes('create') ? [{
-        scope: 'team', scopeId: TEAM, resourceType: 'finance_cash', action: 'create', effect: 'allow',
-        actorType: 'user', actorId: USER, priority: 0, conditions: null,
-      }] : []
+    query.values.includes('finance_cash') && (query.values.includes('view') || query.values.includes('edit'))
+      ? [{ scope: 'team', scopeId: TEAM, resourceType: 'finance_cash',
+          action: query.values.includes('view') ? 'view' : 'edit',
+          effect: 'allow', actorType: 'user', actorId: USER, priority: 0, conditions: null }] : []
+  const financeGateMocks = {
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
+    teamMember: { findFirst: async () => ({ teamId: TEAM }) },
+    teamSectionRule: { findMany: async () => [] },
+    guestSetup: { count: async () => 0 },
+    financeTermsAcceptance: { findFirst: async () => ({
+      id: 'acc-1', acceptedAt: new Date(), termsVersion: '2026-04-12', termsContentSha256: 'a'.repeat(64),
+    }) },
+  }
   const context = makeBridgeContext({
     $queryRaw: financeReceiptPolicy,
+    ...financeGateMocks,
     financeCashBook: {
       upsert: async () => ({ id: 'book-1', currency: 'USD' }),
     },
@@ -243,6 +253,7 @@ test('mail_send_to_finance enforces Only you guard, MIME/magic-byte check, and c
   const { sealSecret, AT_REST_SECRET_PURPOSE } = await import('@nessie/comms-connect')
   const gmailContext = makeBridgeContext({
     $queryRaw: financeReceiptPolicy,
+    ...financeGateMocks,
     financeCashBook: {
       upsert: async () => ({ id: 'book-1', currency: 'USD' }),
     },
@@ -349,6 +360,13 @@ test('mail_send_to_finance enforces Only you guard, MIME/magic-byte check, and c
   assert.equal(saved.toolName, 'mail_send_to_finance')
   assert.match(saved.outputPreview, /\/finance\/cash\/receipts\/receipt-1/)
   assert.equal(receiptCreates.length, 1)
+
+  const noTermsCtx = makeBridgeContext({
+    $queryRaw: financeReceiptPolicy, ...financeGateMocks, financeTermsAcceptance: { findFirst: async () => null },
+  })
+  await assert.rejects(runMailSendToFinanceTool(noTermsCtx, {
+    source: 'gmail', accountId: ACCOUNT, threadId: 'thread-abc', messageId: 'msg-1', attachmentIndex: 0,
+  }), /Finance & CFO Terms/i)
 })
 
 test('channels_inbox_unread and channels_mark_read scope strictly to selected team and pass schema validation', async () => {
