@@ -3,10 +3,12 @@ import { randomUUID } from 'node:crypto'
 import type { TestContext } from 'node:test'
 import Fastify from 'fastify'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
+import { FINANCE_CASH_RECOVERY_RESOURCE } from '@nessie/schemas/finance-cash-recovery'
 import { registerFinanceCashRoutes } from '../src/routes/finance-cash.js'
 import type { RouteDeps } from '../src/routes/types.js'
 import { createFinanceEntity } from '../src/services/finance-entities/service.js'
 import { reviewEmployeeReceipt } from '../src/services/finance-employee/review.js'
+import { createPolicyRule } from '../src/services/policy-rules.js'
 import { admitLocalFinanceHuman } from './finance-authority.fixture.js'
 import { cashBook, dbTest } from './finance-cash-book.fixture.js'
 
@@ -18,6 +20,10 @@ const date = '2026-01-02'
 async function twoBusinesses(t: TestContext) {
   const fixture = await cashBook(t)
   const { db, scope, user, receiptFiles } = fixture
+  // Finding a saved operation by its key is a permission of its own, given to a person by name.
+  await createPolicyRule(db, { organizationId: scope.organizationId, scope: 'team', scopeId: scope.teamId,
+    action: 'view', resourceType: FINANCE_CASH_RECOVERY_RESOURCE, effect: 'allow', createdBy: user.id,
+    bindings: [{ actorType: 'user', actorId: user.id }] })
   // The receipt queue is for a person in a browser session, so the actor has one.
   const actor = await admitLocalFinanceHuman(db, AuthorizedActionContextSchema.parse({
     actor: { actorType: 'user', actorId: user.id }, tenant: scope,
