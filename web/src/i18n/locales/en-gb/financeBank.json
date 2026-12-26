@@ -16,7 +16,7 @@
   "before": {
     "title": "Before you start",
     "text": [
-      "Add the account in the <financeCash>cash book</financeCash>. Matching, importing and connecting a bank need the <strong>Bookkeeper</strong> role; a reader can only look. If your team has more than one business, these pages show the default business."
+      "Add the account in the <financeCash>cash book</financeCash>. Matching, importing and connecting a bank need the <strong>Bookkeeper</strong> role; a reader can only look. If your team has more than one business, these pages show the one you chose on the Finance overview and name it at the top."
     ]
   },
   "connect": {
