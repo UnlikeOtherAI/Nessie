@@ -31,7 +31,7 @@ export const FamilySafePage = () => {
         loadingLabel={t('loading')}
         query={{ isError: safe.isError, isLoading: safe.isPending, refetch: safe.refetch }}
       >
-        {() => !projectId || supervised ? <FamilyEmptyState body={t('closed')} helper="clip" /> : (
+        {() => !projectId || supervised ? <FamilyEmptyState body={t('closed')} /> : (
           <>
             <TabBar
               ariaLabel={t('tabs.label')}

@@ -7,6 +7,9 @@ import type { TabDef } from '../../lib/tabs'
 import type { MeResponse } from '../contract'
 import type { NavigationCopy } from './copy'
 
+/** The list behind the bar's last tab. */
+export const FAMILY_MORE = 'family-more'
+
 /**
  * Nessie Family's own list: which sections a person's presentation puts in
  * reach, and in which order (`admin/src/navigation/family-sections.ts`).
@@ -27,8 +30,11 @@ export const familyNavigation = (
     return section && tab && id !== 'setup' && familySectionVisible(section, viewer)
       ? [{ ...tab, title: copy.family[id] }] : []
   })
+  const list = familyTabs.find(tab => tab.key === FAMILY_MORE)
   return {
-    tabs: visible, barCount: tabs.length, young: presentation === 'young',
+    // More is a place of its own, last: the list of every section the bar has no room for.
+    tabs: list && more.length ? [...visible, { ...list, title: copy.family.more }] : visible,
+    barCount: tabs.length, young: presentation === 'young',
     section: path => {
       const entry = [...FAMILY_SECTIONS].sort((a, b) => b.path.length - a.path.length)
         .find(item => path === item.path || path.startsWith(`${item.path}/`))

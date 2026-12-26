@@ -1,139 +1,114 @@
 package works.nessie.chat
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.*
-import kotlinx.coroutines.delay
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import java.util.Date
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import org.json.JSONObject
+import works.nessie.family.ui.*
 import works.nessie.ui.*
 
-/** The newest chat of one child, and whether a parent should look. */
-private class FamilyChildLine(val newest: String, val unchecked: Boolean, val alerted: Boolean)
+/** What a parent may read of a child's chats with helpers (`…/supervision/conversations`). */
+internal object FamilySupervision {
+    suspend fun conversations(session: PageSession, userId: String): JSONObject =
+        session.projObj("/api/v1/identity/people/${segment(userId)}/supervision/conversations")
 
-/** The children an unread alert is about; the alerts themselves stay on Home if this cannot be read. */
-private suspend fun PageSession.familyAlertedChildren(): Set<String> =
-    familyOptional { projRows("/api/v1/messaging/alerts?limit=50&unread=true") }.orEmpty()
-        .filter { it.text("readAt").isEmpty() && it.text("kind") == "supervisor_concern" }
-        .map { it.obj("supervisorConcern").text("memberUserId") }
-        .toSet()
+    fun newest(chats: List<JSONObject>): JSONObject? = chats.maxByOrNull { it.text("lastMessageAt") }
 
-private suspend fun PageSession.familyChildLines(children: List<FamilyMember>): Map<String, FamilyChildLine> {
-    val alerted = familyAlertedChildren()
-    return children.filter { it.userId.isNotEmpty() }.associate { child ->
-        val items = familyOptional {
-            projObj("${familyPersonPath(child.userId)}/supervision/conversations").rows("items")
-        }
-        val chat = items?.firstOrNull()
-        val at = chat?.let { FamilyDay.instant(it.text("lastMessageAt")) }
-        val newest = when {
-            items == null -> famHouse("parents.error")
-            chat == null || at == null -> famHouse("parents.children.noChats")
-            else -> famHouse(
-                "parents.children.newest",
-                "helpers" to famList(chat.rows("agents").map { familyChildAgentName(it) }),
-                "when" to familyShortWhen(at),
-            )
-        }
-        child.userId to FamilyChildLine(
-            newest, items.orEmpty().any { it.optBoolean("unchecked") }, child.userId in alerted,
-        )
-    }
+    /** Who a chat is with, as its row says it. */
+    fun helpers(session: PageSession, chat: JSONObject): String =
+        session.famList(chat.rows("agents").map { it.text("name") }.filter(String::isNotEmpty))
+
+    /** "2 hours ago", "yesterday". */
+    fun said(session: PageSession, instant: String): String =
+        FamilyDay.instant(instant)?.let { familyAgo(it, Date(), session.copy.locale) }.orEmpty()
 }
 
-/** `/family/parents` — the children, and the ways to the family's people and plan. */
+private class FamilyParentsChild(val member: FamilyMember, val line: String, val unchecked: Boolean)
+private class FamilyParentsData(val people: FamilyPeople, val children: List<FamilyParentsChild>)
+
+private suspend fun PageSession.familyParents(): FamilyParentsData = coroutineScope {
+    val people = familyPeople()
+    val children = people.children.map { member ->
+        async {
+            val chats = if (member.userId.isEmpty()) emptyList() else familyOptional {
+                FamilySupervision.conversations(this@familyParents, member.userId).rows("items")
+            }.orEmpty()
+            val line = FamilySupervision.newest(chats)?.let {
+                fam("parents.children.newest", "helpers" to FamilySupervision.helpers(this@familyParents, it),
+                    "when" to FamilySupervision.said(this@familyParents, it.text("lastMessageAt")))
+            } ?: fam("parents.children.noChats")
+            FamilyParentsChild(member, line, chats.any { it.optBoolean("unchecked") })
+        }
+    }.awaitAll()
+    FamilyParentsData(people, children)
+}
+
+/**
+ * `/family/parents` — a parent's own corner: each child with how their chats with helpers stand,
+ * and the ways to the family's people and its plan.
+ */
 @Composable
 internal fun FamilyParentsPage(session: PageSession) {
     val actions = rememberActions()
-    val owner = session.route.owner
-    var tick by remember { mutableIntStateOf(0) }
-    var invite by remember { mutableStateOf<FamilyInviteKind?>(null) }
-    val presented = LocalPagePresented.current
-    // The newest chats and their marks are read again while the screen is up, as the web does.
-    LaunchedEffect(owner, presented) {
-        while (presented) {
-            delay(30_000)
-            tick++
-        }
-    }
-    val roster = readPageWithPolicy("$owner:family-roster", actions.version, clearOnAccessLoss = true) {
-        session.familyRoster(invitations = false)
-    }
-    val children = roster.value?.children.orEmpty()
-    val lines = readPageWithPolicy(
-        "$owner:family-children:${children.joinToString { it.userId }}", actions.version + tick,
-        clearOnAccessLoss = true,
-    ) { session.familyChildLines(children) }.value.orEmpty()
-    fun word(key: String, vararg values: Pair<String, Any?>) = session.famHouse("parents.$key", *values)
-
-    NessieScreen(
-        surface = NessieScreenSurface.Grouped,
-        width = familyScreenWidth(),
+    val read = readPage(session.route.owner, actions.version) { session.familyParents() }
+    // Read again when the person comes back to this screen: what it shows may have changed.
+    RefreshVisiblePage(session, read.loading) { actions.refresh() }
+    FamilyScreen(
+        session, session.fam("parents.title"), note = session.fam("parents.subtitle"),
         onRefresh = { actions.refresh() },
-        topBar = { NessieTopBar(word("title"), leading = NessieBarLeading.Back { session.emit("back") }) },
     ) {
-        NessiePageMargin { NessieNotice(word("subtitle")) }
-        val value = roster.value
-        when {
-            value == null && roster.failed -> NessieErrorState(word("error"), onRetry = { actions.refresh() })
-            value == null -> NessieSkeleton(variant = NessieSkeletonVariant.Cards)
-            else -> FamilyColumns({
-                if (value.children.isEmpty()) {
-                    NessieSection(title = word("children.title"), footer = word("children.told")) {
-                        NessieEmptyState(word("children.empty"), icon = NessieIconName.Users)
-                    }
-                    NessiePageMargin {
-                        NessieButton(
-                            word("people.addChild"), { invite = FamilyInviteKind.Child },
-                            icon = NessieIconName.Plus, fullWidth = true,
-                        )
-                    }
-                } else {
-                    NessieSection(title = word("children.title"), footer = word("children.told")) {
-                        value.children.forEach { child -> key(child.id) { FamilyChildRow(session, child, lines) } }
-                    }
-                }
-            }, {
-                NessieSection {
-                    NessieListRow(
-                        word("links.people"),
-                        subtitle = word(
-                            "links.peopleHint",
-                            "adults" to session.famHouseCount("parents.links.adults", value.grownUps),
-                            "children" to session.famHouseCount("parents.links.children", value.children.size),
-                        ),
-                        leading = NessieRowLeading.Icon(NessieIconName.Users),
-                        accessory = NessieRowAccessory.Chevron, onClick = { session.open(FamilyPaths.PEOPLE) },
-                    )
-                    NessieListRow(
-                        word("links.plan"), subtitle = word("links.planHint"), subtitleLines = 3,
-                        leading = NessieRowLeading.Icon(NessieIconName.Document),
-                        accessory = NessieRowAccessory.Chevron, onClick = { session.open(FamilyPaths.PLAN) },
-                    )
-                }
-            })
+        FamilyStack(spacing = FamSpace.section) {
+            FamilyLoad(session, read, session.fam("parents.error"), rows = 5, retry = actions::refresh) { loaded ->
+                FamilyParentsCorner(session, loaded)
+            }
         }
-    }
-    FamilyInviteSheet(session, invite, grownUps = 0, close = { invite = null }) {
-        invite = null
-        actions.refresh()
     }
 }
 
 @Composable
-private fun FamilyChildRow(session: PageSession, child: FamilyMember, lines: Map<String, FamilyChildLine>) {
-    val line = lines[child.userId]
-    val unchecked = session.famHouse("parents.children.unchecked")
-    // Both marks show, as on the web: the pill holds the alert, so "Not checked" then joins the lines.
-    val both = line?.alerted == true && line.unchecked
-    val detail = listOfNotNull(session.familyAgeLine(child), line?.newest, unchecked.takeIf { both })
-        .joinToString("\n")
-    FamilyColourMarked(listOf(child.colour)) {
-        NessieListRow(
-            child.name, subtitle = detail, subtitleLines = 4, leading = familyMemberPicture(session, child),
-            accessory = when {
-                line?.alerted == true ->
-                    NessieRowAccessory.Pill(session.famHouse("parents.children.alert"), NessieTone.Danger)
-                line?.unchecked == true -> NessieRowAccessory.Pill(unchecked, NessieTone.Warning)
-                else -> NessieRowAccessory.Chevron
-            },
-            onClick = { if (child.userId.isNotEmpty()) session.open(FamilyPaths.child(child.userId)) },
+private fun FamilyParentsCorner(session: PageSession, data: FamilyParentsData) =
+    Column(verticalArrangement = Arrangement.spacedBy(FamSpace.section)) {
+        FamSection(session.fam("parents.children.title"), Modifier.testTag("family.parents.children")) {
+            if (data.children.isEmpty()) FamQuiet(session.fam("parents.children.empty"))
+            FamRows(data.children) { child ->
+                FamRow(
+                    child.member.name, line = familyDetails(session.memberAge(child.member), child.line), lines = 2,
+                    onClick = { session.open(FamilyPaths.child(child.member.userId)) },
+                    mark = { NessieAvatar(child.member.name) },
+                    trailing = {
+                        if (child.unchecked) {
+                            NessiePill(session.fam("parents.children.unchecked"), tone = NessieTone.Warning)
+                        }
+                        FamChevron()
+                    },
+                )
+            }
+        }
+        val ways = listOf(
+            FamilyParentsWay(
+                session.fam("parents.links.people"),
+                session.fam(
+                    "parents.links.peopleHint",
+                    "adults" to session.famCount("parents.links.adults", data.people.adults.size),
+                    "children" to session.famCount("parents.links.children", data.people.children.size)),
+                NessieIconName.Users, FamilyPaths.PEOPLE),
+            FamilyParentsWay(
+                session.fam("parents.links.plan"), session.fam("parents.links.planHint"), NessieIconName.Credits,
+                FamilyPaths.PLAN),
         )
+        FamRows(ways) { way ->
+            FamRow(
+                way.title, line = way.line, lines = 2, onClick = { session.open(way.path) }, mark = { FamRowIcon(way.icon) },
+                trailing = { FamChevron() },
+            )
+        }
+        FamText(session.fam("parents.children.told"), FamType.Note, colour = LocalFamPalette.current.inkMuted)
     }
-}
+
+private class FamilyParentsWay(val title: String, val line: String, val icon: NessieIconName, val path: String)

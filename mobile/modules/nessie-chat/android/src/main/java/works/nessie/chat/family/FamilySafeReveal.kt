@@ -13,7 +13,7 @@ import works.nessie.ui.*
  * and is asked for again each time. Copy never draws it.
  */
 @Composable
-internal fun FamilySafeReveal(session: PageSession, reference: String, purpose: String) {
+internal fun FamilySafeReveal(session: PageSession, reference: String) {
     val context = LocalContext.current
     val visibility = visibleReadKey()
     val inFront by rememberUpdatedState(visibility != null)
@@ -31,7 +31,7 @@ internal fun FamilySafeReveal(session: PageSession, reference: String, purpose: 
     val actions = rememberActions()
     val idle = actions.busy == null
 
-    fun word(key: String, vararg values: Pair<String, Any?>) = session.famHouse("safe.reveal.$key", *values)
+    fun word(key: String, vararg values: Pair<String, Any?>) = session.fam("safe.reveal.$key", *values)
     fun forget() {
         method = ""
         challenge = ""

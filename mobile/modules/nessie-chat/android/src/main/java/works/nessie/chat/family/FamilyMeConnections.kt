@@ -1,87 +1,165 @@
 package works.nessie.chat
 
 import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import org.json.JSONObject
 import works.nessie.ui.*
 
-private class FamilyAccounts(val accounts: List<JSONObject>, val offered: List<String>)
-
-private suspend fun PageSession.familyAccounts(): FamilyAccounts = coroutineScope {
-    val connections = async { projObj("/api/v1/comms/connections").rows("connections") }
-    val offered = async { familyOfferedProviders() }
-    FamilyAccounts(
-        connections.await().filter {
-            it.text("provider") in FAMILY_PROVIDERS && it.text("status") != "disconnected"
-        },
-        offered.await(),
-    )
-}
-
 /**
- * The person's own email and calendar: which accounts are connected and the consent flow to
- * connect one, sign in again or allow the calendar again (`ConnectionsCard.tsx`).
+ * The person's own email and calendar accounts: which are connected, and the provider's own
+ * consent to connect one, sign in again, or allow the calendar again. `setup` speaks the first
+ * steps' words; `connected` is told whenever the accounts were read.
  */
 @Composable
-internal fun FamilyMeConnections(session: PageSession, revision: Int) {
-    val actions = rememberActions()
+internal fun FamilyAccounts(session: PageSession, setup: Boolean = false, connected: (Boolean) -> Unit = {}) {
     val host = LocalClientsAccountAuthorization.current
-    val read = readPage("family-accounts", actions.version + revision) { session.familyAccounts() }
-    val failure = session.famHome("me.connections.startFailed")
-    fun connect(provider: String, connectionId: String?, calendarOnly: Boolean) {
-        if (actions.busy != null) return
-        actions.submit("family-consent", failure) {
-            if (session.familyConsent(checkNotNull(host), provider, connectionId, calendarOnly)) actions.refresh()
+    val scope = rememberCoroutineScope()
+    var accounts by remember { mutableStateOf<List<JSONObject>?>(null) }
+    var offered by remember { mutableStateOf(emptyList<JSONObject>()) }
+    var loadFailed by remember { mutableStateOf(false) }
+    var working by remember { mutableStateOf(false) }
+    var failure by remember { mutableStateOf<String?>(null) }
+    val told by rememberUpdatedState(connected)
+
+    suspend fun load() = coroutineScope {
+        val providers = async { familyOptional { session.projObj("/api/v1/comms/providers") } }
+        val read = familyOptional { session.projObj("/api/v1/comms/connections") }
+        val known = providers.await()
+        if (read == null) {
+            loadFailed = accounts == null
+            return@coroutineScope
         }
+        loadFailed = false
+        val mine = read.rows("connections").filter {
+            it.text("provider") in FAMILY_PROVIDERS && it.text("status") != "disconnected"
+        }
+        accounts = mine
+        offered = FAMILY_PROVIDERS.mapNotNull { provider ->
+            known?.rows("providers")?.firstOrNull { it.text("provider") == provider && it.optBoolean("available") }
+        }
+        told(mine.isNotEmpty())
     }
-    NessieSection(title = session.famHome("me.connections.title")) {
-        val data = read.value
-        when {
-            data == null && read.failed -> NessieErrorState(
-                session.famHome("me.connections.loadFailed"), layout = NessieStateLayout.Inline,
-                onRetry = actions::refresh)
-            data == null -> NessieSpinner(label = session.famHome("me.connections.loading"))
-            else -> {
-                data.accounts.forEach { account ->
-                    val status = account.text("status")
-                    val provider = account.text("provider")
-                    val refused = status == "active" && account.text("healthReason") == "calendar_not_allowed"
-                    val line = when {
-                        status != "active" -> "me.connections.needsSignIn"
-                        refused -> "me.connections.calendarRefused"
-                        else -> "me.connections.connected.$provider"
-                    }
-                    NessieListRow(
-                        account.text("externalUserId"), subtitle = session.famHome(line), subtitleLines = 3)
-                    if (status == "needs_reauthorization") NessiePageMargin {
-                        NessieLink(session.famHome("me.connections.signInAgain"), {
-                            connect(provider, account.id, calendarOnly = false)
-                        })
-                    } else if (refused) NessiePageMargin {
-                        NessieLink(session.famHome("me.connections.allowCalendar"), {
-                            connect(provider, account.id, calendarOnly = true)
-                        })
-                    }
-                }
-                if (data.accounts.isEmpty()) {
-                    val none = if (data.offered.isEmpty()) "me.connections.noProvider" else "me.connections.none"
-                    NessieListRow(session.famHome(none), titleLines = 4)
-                }
-                data.offered.forEachIndexed { index, provider ->
-                    NessiePageMargin {
-                        NessieButton(
-                            session.famHome("me.connections.connect.$provider"),
-                            { connect(provider, null, calendarOnly = false) },
-                            variant = if (index == 0 && data.accounts.isEmpty()) NessieButtonVariant.Primary
-                                else NessieButtonVariant.Secondary,
-                            fullWidth = true, enabled = actions.busy == null,
-                        )
-                    }
-                }
-                actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
+
+    LaunchedEffect(session.route.owner, LocalGrantRevision.current) { load() }
+
+    fun ask(provider: String, id: String? = null, capabilities: List<String>? = null) {
+        if (working || host == null) return
+        working = true
+        failure = null
+        scope.launch {
+            try {
+                if (session.familyConsent(host, provider, id, capabilities)) load()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                failure = session.fam(if (setup) "setup.email.notConnected" else "me.connections.startFailed")
+            } finally {
+                working = false
             }
         }
     }
-    FamilyVisibilityChoice(session)
+
+    val known = accounts
+    when {
+        loadFailed -> NessieErrorState(
+            session.fam(if (setup) "setup.email.loadFailed" else "me.connections.loadFailed"),
+            layout = NessieStateLayout.Inline,
+        ) { scope.launch { load() } }
+        known == null -> NessieSpinner(label = session.fam("me.connections.loading"))
+        else -> {
+            known.forEach { account -> key(account.id) { FamilyAccountRow(session, account, !working, ::ask) } }
+            if (offered.isNotEmpty() || setup || known.isEmpty()) {
+                FamilyCardBlock {
+                    if (known.isEmpty() && !setup) {
+                        NessieText(
+                            session.fam(if (offered.isEmpty()) "me.connections.noProvider" else "me.connections.none"),
+                            color = NessieColorRole.InkMuted,
+                        )
+                    }
+                    offered.forEachIndexed { index, entry ->
+                        val provider = entry.text("provider")
+                        NessieButton(
+                            session.fam(
+                                if (setup) "setup.email.connectNamed" else "me.connections.connect.$provider",
+                                "name" to session.fam("setup.email.$provider.name")),
+                            onClick = {
+                                ask(provider, capabilities = if (setup) familyWholeAsk(entry) else null)
+                            },
+                            icon = NessieIconName.Mail,
+                            variant = if (index == 0 && known.isEmpty()) NessieButtonVariant.Primary
+                                else NessieButtonVariant.Secondary,
+                            fullWidth = true, isLoading = working, enabled = !working,
+                        )
+                    }
+                    if (setup && offered.isEmpty()) {
+                        NessieText(session.fam("setup.email.notHere"), color = NessieColorRole.InkMuted)
+                    }
+                }
+            }
+        }
+    }
+    failure?.let { FamilyRefusalLine(it, inCard = true) }
+}
+
+@Composable
+private fun FamilyAccountRow(
+    session: PageSession, account: JSONObject, enabled: Boolean,
+    ask: (provider: String, id: String?, capabilities: List<String>?) -> Unit,
+) {
+    val provider = account.text("provider")
+    val status = account.text("status")
+    // The account still signs in, but its provider stopped letting Nessie read its calendar.
+    val refused = status == "active" && account.text("healthReason") == "calendar_not_allowed"
+    val line = when {
+        status != "active" -> session.fam("me.connections.needsSignIn")
+        refused -> session.fam("me.connections.calendarRefused")
+        else -> session.fam("me.connections.connected.$provider")
+    }
+    val mend: (@Composable () -> Unit)? = when {
+        status == "needs_reauthorization" -> ({
+            NessieButton(
+                session.fam("me.connections.signInAgain"), { ask(provider, account.id, null) },
+                size = NessieButtonSize.Compact, enabled = enabled,
+            )
+        })
+        refused -> ({
+            NessieButton(
+                session.fam("me.connections.allowCalendar"), { ask(provider, account.id, listOf("calendar.read")) },
+                size = NessieButtonSize.Compact, enabled = enabled,
+            )
+        })
+        else -> null
+    }
+    NessieRowLayout(
+        leading = { NessieIcon(NessieIconName.Mail, color = NessieColorRole.InkSubtle) }, trailing = mend,
+    ) {
+        NessieText(account.text("externalUserId"))
+        NessieText(line, role = NessieTextRole.Footnote, color = NessieColorRole.InkMuted)
+    }
+}
+
+/**
+ * What the family sees of the person's calendar, from the most shown to the least. It saves when
+ * it is pressed and is always the person's own. `words` is `me.sharing` or `setup.sharing`;
+ * `stored` is empty when the person has not chosen, which reads as only busy.
+ */
+@Composable
+internal fun FamilyCalendarSharing(
+    session: PageSession, words: String, stored: String, footer: String? = null, save: (String) -> Unit,
+) {
+    val choices = listOf("guests", "everything", "busy", "nothing")
+    val value = stored.takeIf { it in choices } ?: "busy"
+    NessieSection(Modifier.testTag("family.calendarSharing"), title = session.fam("$words.title"), footer = footer) {
+        choices.forEach { choice ->
+            NessieChoiceRow(
+                session.fam("$words.$choice"), value == choice, { save(choice) },
+                detail = session.fam("$words.${choice}Help"),
+            )
+        }
+    }
 }

@@ -1,3 +1,4 @@
+import NessieFamilyUI
 import NessieUI
 import SwiftUI
 
@@ -9,20 +10,21 @@ struct FamilyFace: Equatable {
   /// "You" for the reader, the first name for anybody else.
   let said: String
   let isSelf: Bool
-  /// Their colour, the same on every device.
-  let colour: String
+  let colour: FamPersonColour
+
+  var person: FamPerson { FamPerson(id: id, name: name, colour: colour) }
 
   /// Everybody in the family, in the roster's order.
   static func all(_ week: ChatValue) -> [FamilyFace] {
     let roster = FamilyWeek.roster(week)
-    let colours = FamilyColour.byID(roster)
+    let colours = FamilyColours.of(roster)
     return roster.map { person in
       let name = person["displayName"].text
       let own = person["self"].yes
       return FamilyFace(
         id: person["userId"].text, name: name,
         said: own ? familyText("calendar.people.you") : FamilyWeek.firstName(name), isSelf: own,
-        colour: colours[person["userId"].text] ?? "")
+        colour: colours[person["userId"].text] ?? .family)
     }
   }
 
@@ -31,63 +33,24 @@ struct FamilyFace: Equatable {
   }
 }
 
-/// One entry in a day: the time, what it is, where, and who it is for. Something from a person's
-/// own connected calendar says whose calendar that is; a busy block says only "Busy"; a dated
-/// item from the family's lists shows whether it is done.
+/// One entry as a row of an agenda: when, in whose colour, what, where, and who it is for.
 struct FamilyCalendarEntryRow: View {
   let entry: FamilyWeekEntry
   let faces: [String: FamilyFace]
-  /// Just added: marked until the next press, so the eye finds it.
-  var marked = false
-  /// Nil for the ones nothing opens: a busy block, a dated to-do.
+  let now: Date
+  /// "in 20 min", on the next one.
+  var soon: String?
+  /// What it stands against, in words.
+  var clash: String?
   let open: (() -> Void)?
 
-  private var people: [FamilyFace] { entry.named.compactMap { faces[$0] } }
-
-  private var title: String {
-    if entry.isBusy { return familyText("calendar.busy") }
-    let title = entry.title ?? ""
-    return title.isEmpty ? familyText("calendar.untitled") : title
-  }
-
-  private var when: String {
-    if entry.allDay { return familyText("calendar.allDay") }
-    if entry.kind == .item || entry.start == entry.end { return FamilyDay.time(entry.start) }
-    return familyText("calendar.timeRange", ["start": FamilyDay.time(entry.start), "end": FamilyDay.time(entry.end)])
-  }
-
-  private var owner: String {
-    people.isEmpty ? familyText("calendar.wholeFamily") : familyList(people.map(\.said))
-  }
-
-  /// Whose calendar it lives on, for an entry that is read here and changed there.
-  private var source: String? {
-    guard entry.kind == .event, let person = people.first else { return nil }
-    return person.isSelf
-      ? familyText("calendar.source.yours") : familyText("calendar.source.theirs", ["name": person.said])
-  }
-
-  private var leading: NessieRowLeading {
-    if entry.kind == .item {
-      return .icon(entry.done ? .checkCircle : .checklist, tone: entry.done ? .success : .neutral)
-    }
-    if people.count == 1 { return .avatar(NessieAvatar(name: people[0].name, size: .sm)) }
-    return .avatar(NessieAvatar(name: owner, icon: .users, size: .sm))
-  }
-
-  private var accessory: NessieRowAccessory {
-    if marked { return .pill(familyText("calendar.entry.justAdded"), tone: .success) }
-    if entry.clash { return .pill(familyText("calendar.clash"), tone: .warning) }
-    return open == nil ? .none : .chevron
-  }
-
   var body: some View {
-    // The source line already names the owner of somebody's own calendar.
-    FamilyColourMarked(entry.named.isEmpty ? [nil] : people.map(\.colour)) {
-      NessieListRow(
-        title, subtitle: familyDetails(when, entry.location, source ?? owner), leading: leading,
-        accessory: accessory, subtitleLines: 2, action: open)
-    }
+    let words = FamilyEntryWords(entry, faces: faces)
+    FamEntry(
+      words.title, start: words.start, end: words.end, place: entry.location, colour: words.colour,
+      people: words.people, label: [words.label, soon].compactMap { $0 }.joined(separator: ", "), soon: soon,
+      clash: clash, isOver: !entry.allDay && entry.kind != .item && entry.end <= now, isDone: entry.done,
+      action: open)
   }
 }
 

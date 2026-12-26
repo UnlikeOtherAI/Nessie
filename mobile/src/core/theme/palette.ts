@@ -55,6 +55,8 @@ const uploaded = (appearance: string, colours: Colours): Layer => ({
   'color-scheme': appearance,
 })
 
+const FAMILY_GROUND: Layer = { rail: 'var(--main)', sb: 'var(--main)' }
+
 const documentOf = ({ applied, custom, dark, family, organization, single }: Look): Layer => {
   const layers: Layer[] = [palettes.root]
   if (custom) layers.push(uploaded(custom.manifest.appearance, custom.manifest.colors))
@@ -65,10 +67,9 @@ const documentOf = ({ applied, custom, dark, family, organization, single }: Loo
     if (single && !family) layers.push(palettes.nebulaPhone, ...(dark ? [palettes.nebulaPhoneDark] : []))
   } else layers.push(themes[applied] ?? {})
   if (family) {
-    layers.push(palettes.family)
-    // A child's pages stay light and warm whatever the device is set to.
-    if (family !== 'grown-up') layers.push(palettes.familyChild)
-    else if (dark) layers.push(palettes.familyDark)
+    // By day or by night with the device, for a child too, as on the web. The apps draw one ground from
+    // edge to edge: their bars stand on the page, where the web has a column of another shade.
+    layers.push(dark ? palettes.familyDark : palettes.family, FAMILY_GROUND)
   }
   return onRoot(...layers)
 }

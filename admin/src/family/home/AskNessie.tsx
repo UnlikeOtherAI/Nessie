@@ -1,12 +1,12 @@
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { FamField, FamLink, FamRoundButton } from '@nessie/family-ui'
 
 import { VoiceDictationControl } from '../../components/features/channels/VoiceDictationControl'
 import { Icon } from '../../components/primitives/icons'
 import { useUploadAttachment } from '../../facades/messages/hooks'
 import { claimError } from '../../lib/claimed-errors'
 import { useAssistantChat } from '../chat/useAssistantChat'
-import { FamilyButton } from '../shell'
 
 /**
  * Ask Nessie: type it, say it, or add a photo, then Ask. Ask opens the
@@ -43,7 +43,7 @@ export const AskNessie = () => {
   }
   return (
     <div className="fhome-ask-slot" data-testid="fhome-ask">
-      <form className="fhome-ask" onSubmit={(event) => { event.preventDefault(); void ask() }}>
+      <FamField icon={<Icon name="sparkles" />} onSubmit={(event) => { event.preventDefault(); void ask() }}>
         <input
           aria-label={t('ask.label')}
           autoComplete="off"
@@ -51,25 +51,27 @@ export const AskNessie = () => {
           maxLength={4000}
           onChange={(event) => setValue(event.target.value)}
           placeholder={t('ask.placeholder')}
+          type="text"
           value={value}
         />
         <VoiceDictationControl disabled={busy}
           onInsertTranscript={(text) => setValue((current) => [current.trim(), text.trim()].filter(Boolean).join(' '))} />
-        <button aria-label={t('ask.photo')} className="fhome-ask-tool" data-testid="fhome-ask-photo" disabled={busy}
-          onClick={() => fileInput.current?.click()} title={t('ask.photo')} type="button">
+        <FamRoundButton aria-label={t('ask.photo')} data-testid="fhome-ask-photo" disabled={busy}
+          onClick={() => fileInput.current?.click()}>
           <Icon name="camera" />
-        </button>
+        </FamRoundButton>
         <input accept="image/*" aria-label={t('ask.photo')} className="fhome-hidden-input"
           onChange={(event) => { setPhoto(event.target.files?.[0] ?? null); event.target.value = '' }}
           ref={fileInput} tabIndex={-1} type="file" />
-        <FamilyButton data-testid="fhome-ask-button" disabled={!assistant.ready || busy} type="submit">
-          {t('ask.button')}
-        </FamilyButton>
-      </form>
+        <FamRoundButton aria-label={t('ask.button')} data-filled={value.trim() || photo ? '' : undefined}
+          data-testid="fhome-ask-button" disabled={!assistant.ready || busy} tone="action" type="submit">
+          <Icon name="arrowUp" />
+        </FamRoundButton>
+      </FamField>
       {photo ? (
         <p className="fhome-ask-photo" data-testid="fhome-ask-photo-name">
           <span>{t('ask.photoAdded', { name: photo.name })}</span>
-          <button className="fhome-card-link" onClick={() => setPhoto(null)} type="button">{t('ask.photoRemove')}</button>
+          <FamLink onClick={() => setPhoto(null)}>{t('ask.photoRemove')}</FamLink>
         </p>
       ) : null}
       {failed ? <p className="fhome-error" role="alert">{t('ask.failed')}</p> : null}

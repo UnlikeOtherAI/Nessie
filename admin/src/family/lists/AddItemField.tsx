@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { FamField, FamRoundButton } from '@nessie/family-ui'
 
 import { VoiceDictationControl } from '../../components/features/channels/VoiceDictationControl'
 import { Icon } from '../../components/primitives/icons'
@@ -28,14 +29,13 @@ export const AddItemField = ({ onAdd, photo, placeholder }: {
   }
   return (
     <div className="flist-add">
-      <form
-        className="flist-add-field"
+      <FamField
+        icon={<Icon name="plus" />}
         onSubmit={(event) => {
           event.preventDefault()
           add()
         }}
       >
-        <Icon className="flist-add-plus" name="plus" />
         <input
           aria-label={t('add.label')}
           autoComplete="off"
@@ -43,22 +43,20 @@ export const AddItemField = ({ onAdd, photo, placeholder }: {
           maxLength={500}
           onChange={(event) => setValue(event.target.value)}
           placeholder={placeholder}
+          type="text"
           value={value}
         />
         <VoiceDictationControl
           onInsertTranscript={(text) => setValue((current) => [current.trim(), text.trim()].filter(Boolean).join(' '))} />
         {photo ? (
           <>
-            <button
+            <FamRoundButton
               aria-label={t('photo.button')}
-              className="flist-add-camera"
               disabled={!photo.ready || photo.state === 'sending'}
               onClick={() => fileInput.current?.click()}
-              title={t('photo.button')}
-              type="button"
             >
               <Icon name="camera" />
-            </button>
+            </FamRoundButton>
             <input
               accept="image/*"
               aria-label={t('photo.button')}
@@ -74,7 +72,7 @@ export const AddItemField = ({ onAdd, photo, placeholder }: {
             />
           </>
         ) : null}
-      </form>
+      </FamField>
       {photo?.state === 'sending' ? <p className="flist-line" role="status">{t('photo.sending')}</p> : null}
       {photo?.state === 'failed' ? <p className="flist-line" data-tone="refused" role="alert">{t('photo.failed')}</p> : null}
     </div>

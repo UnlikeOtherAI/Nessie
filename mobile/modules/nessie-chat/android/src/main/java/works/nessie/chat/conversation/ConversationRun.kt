@@ -10,6 +10,7 @@ import works.nessie.ui.*
 @Composable
 internal fun ConversationRun(
     session: PageSession,
+    channel: JSONObject,
     data: JSONObject,
     agents: List<JSONObject>,
     actions: PageActions,
@@ -42,7 +43,7 @@ internal fun ConversationRun(
     }
     val canSteer = data.text("steeringRequesterUserId") == session.route.user
     NessieMessageRow(name, "", { TranscriptAvatar(session, name, agent, true, "") },
-        menu = if (!canSteer) emptyList() else listOf(listOf(
+        side = transcriptSide(channel, isMine = false), menu = if (!canSteer) emptyList() else listOf(listOf(
             NessieMenuItem(copy("conversation.steer"), onClick = { steering = true }),
         )),
         trailing = {

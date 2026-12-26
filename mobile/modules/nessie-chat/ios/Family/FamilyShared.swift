@@ -1,4 +1,5 @@
 import Foundation
+import NessieFamilyUI
 import NessieUI
 
 /// Localized text from `Family.xcstrings` with `{{placeholder}}` substitution. The catalogue is
@@ -108,6 +109,17 @@ enum FamilyDay {
     date.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: chatLocale()))
   }
 
+  /// Whether a clock in this language has twelve hours: "5:00 PM".
+  static var hasLongTimes: Bool {
+    DateFormatter.dateFormat(fromTemplate: "j", options: 0, locale: chatLocale())?.contains("a") == true
+  }
+
+  /// A whole hour beside the day's grid: "17:00", or "5 PM".
+  static func hour(_ date: Date) -> String {
+    guard hasLongTimes else { return time(date) }
+    return date.formatted(Date.FormatStyle(locale: chatLocale()).hour(.defaultDigits(amPM: .abbreviated)))
+  }
+
   /// "Thu 24 Dec".
   static func shortDay(_ date: Date) -> String {
     date.formatted(Date.FormatStyle(locale: chatLocale()).weekday(.abbreviated).day().month(.abbreviated))
@@ -118,10 +130,13 @@ enum FamilyDay {
     date.formatted(Date.FormatStyle(locale: chatLocale()).weekday(.wide).day().month(.wide))
   }
 
-  /// "Thu 24", a day of the week strip.
-  static func weekdayAndDay(_ date: Date) -> String {
-    date.formatted(Date.FormatStyle(locale: chatLocale()).weekday(.abbreviated).day())
+  /// "Thu".
+  static func weekday(_ date: Date) -> String {
+    date.formatted(Date.FormatStyle(locale: chatLocale()).weekday(.abbreviated))
   }
+
+  /// "24".
+  static func dayNumber(_ date: Date) -> String { String(calendar.component(.day, from: date)) }
 
   /// "24 Dec".
   static func dayAndMonth(_ date: Date) -> String {
@@ -134,6 +149,8 @@ struct FamilyViewer: Equatable {
   let userID: String
   /// An owner or admin of the family: a parent.
   let parent: Bool
+  /// The person who made the family: its owner. Everybody else joined by invitation.
+  let madeTheFamily: Bool
   let supervised: Bool
   /// The age band a parent recorded for a child (`under-6` … `16-17`); empty when none.
   let ageBand: String
@@ -158,6 +175,7 @@ struct FamilyViewer: Equatable {
     userID = account["user"].id
     parent = account["user"]["roleIds"].items.contains { $0.text == "owner" || $0.text == "admin" }
     supervised = account["context"]["supervised"].yes
+    madeTheFamily = !supervised && account["user"]["roleIds"].items.contains { $0.text == "owner" }
     ageBand = account["context"]["ageBand"].text
     self.teamID = teamID
     self.teamName = teamName
@@ -293,14 +311,17 @@ struct FamilyPerson: Identifiable, Equatable {
   let id: String
   let name: String
   let isSelf: Bool
-  let colour: String
+  let colour: FamPersonColour
+
+  var disc: FamPerson { FamPerson(id: id, name: name, colour: colour) }
 
   static func roster(_ users: [ChatValue], viewer: String) -> [FamilyPerson] {
-    let ordered = users.filter { $0.id == viewer } + users.filter { $0.id != viewer }
-    let colours = FamilyColour.inTurn(ordered.map { (id: $0.id, chosen: $0["colour"].text) })
-    return ordered.map {
-      FamilyPerson(id: $0.id, name: $0["displayName"].text, isSelf: $0.id == viewer, colour: colours[$0.id] ?? "")
+    let colours = FamilyColours.of(users)
+    let people = users.map {
+      FamilyPerson(
+        id: $0.id, name: $0["displayName"].text, isSelf: $0.id == viewer, colour: colours[$0.id] ?? .family)
     }
+    return people.filter(\.isSelf) + people.filter { !$0.isSelf }
   }
 }
 

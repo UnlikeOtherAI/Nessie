@@ -1,8 +1,9 @@
+import { FamDisc } from '@nessie/family-ui'
 import { IdentityTile } from '../../components/primitives/IdentityTile'
 import { AgentAvatar } from '../../components/shared/AgentAvatar'
 import { UserAvatar } from '../../components/shared/UserAvatar'
 import type { UserRecord } from '../../lib/api-client'
-import { familyAsset, HelperPortrait } from '../shell'
+import { HelperPortrait, WHOLE_FAMILY } from '../shell'
 import type { FamilyChat } from './chat-list'
 
 /** A person's picture, from their record. */
@@ -16,23 +17,17 @@ export const FamilyPersonPicture = ({ size, token, user }: {
 )
 
 /**
- * A chat's picture: the family's mark for the family chat, the other person or
+ * A chat's picture: the whole family for the family chat, the other person or
  * the helper for a one-to-one chat, and up to two of the people in it for a
  * group chat, the second over the first's corner.
  */
-export const FamilyChatPicture = ({ chat, name, size = 44, token }: {
+export const FamilyChatPicture = ({ chat, name, size = 40, token }: {
   chat: FamilyChat
   name: string
   size?: number
   token: string | null
 }) => {
-  if (chat.kind === 'family') {
-    return (
-      <IdentityTile background="var(--family-loch)" color="var(--family-ink)" fit="contain"
-        fallback={{ kind: 'initials', text: name.slice(0, 1).toUpperCase() }}
-        imageUrl={familyAsset('logo/mark.png')} label={name} size={size} />
-    )
-  }
+  if (chat.kind === 'family') return <FamDisc person={WHOLE_FAMILY} size="large" />
   // Each person's assistant is the family's Nessie, drawn as the family draws her.
   if (chat.personalAssistant) return <HelperPortrait helper="nessie" label={name} size={size} />
   const pictures = [

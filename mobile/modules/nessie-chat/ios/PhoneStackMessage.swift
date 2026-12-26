@@ -1,7 +1,7 @@
 /// One message from the app core, in the order things happened (`mobile/src/lib/native-stack.ts`).
 struct StackMessage: Decodable {
   let t: String
-  let owner, generation, section, selected, current, creationLabel, endpoint: String?
+  let owner, generation, section, selected, creationLabel, endpoint: String?
   let revision: Int?
   let own, clearCached, clientsSplit: Bool?
   let items: [StackSection]?

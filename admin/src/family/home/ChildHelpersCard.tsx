@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { FamNotice } from '@nessie/family-ui'
 
 import { agentsBack } from '../../components/features/member-rules/agents-back'
+import { Icon } from '../../components/primitives/icons'
 import { AgentAvatar } from '../../components/shared/AgentAvatar'
 import { useOwnAgentHours } from '../../facades/member-rules/hooks'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
@@ -53,30 +55,36 @@ export const ChildHelpersCard = ({ chats, failed, helpers, loading, onRetry, pla
   return (
     <HomeCard className="fhome-child-helpers" failed={failed} loading={loading} onRetry={onRetry} testId="fhome-child-helpers"
       title={t('childHelpers.title')}>
-      {asleep ? <p className="fhome-asleep" data-testid="fhome-helpers-asleep" role="status">{asleep}</p> : null}
-      <ul className="fhome-helper-grid" data-asleep={asleep ? '' : undefined}>
+      {asleep ? (
+        <div className="fhome-asleep" data-testid="fhome-helpers-asleep">
+          <FamNotice icon={<Icon name="moon" />} role="status" tone="info">{asleep}</FamNotice>
+        </div>
+      ) : null}
+      <ul className="fam-helpers" data-asleep={asleep ? '' : undefined}>
         {doors.map(({ channelId, helper: { agent, recruitKey } }) => (
           <li key={agent.id}>
-            <button className="fhome-helper" data-testid={`fhome-child-helper-${recruitKey ?? agent.id}`} disabled={busy}
+            <button className="fam-press fam-helper" data-testid={`fhome-child-helper-${recruitKey ?? agent.id}`} disabled={busy}
               onClick={() => {
                 setError(null)
                 if (channelId) return void openRoute(familyConversationPath(channelId))
                 chat.open(agent.id, () => setError(t('childHelpers.failed', { name: agent.name })))
               }}
               type="button">
-              <AgentAvatar agent={agent} size={plain ? 96 : 72} token={token} />
-              <b>{agent.name}</b>
-              {plain ? null : <small>{recruitKey ? helperCopy(recruitKey, helpersT).job : agent.role}</small>}
+              <span className="fhome-portrait"><AgentAvatar agent={agent} size={132} token={token} /></span>
+              <span className="fam-helper-name">{agent.name}</span>
+              {plain ? null : (
+                <span className="fam-helper-job">{recruitKey ? helperCopy(recruitKey, helpersT).job : agent.role}</span>
+              )}
             </button>
           </li>
         ))}
         <li>
-          <button className="fhome-helper" data-testid="fhome-child-helper-nessie" disabled={busy || !assistant.ready}
+          <button className="fam-press fam-helper" data-testid="fhome-child-helper-nessie" disabled={busy || !assistant.ready}
             onClick={() => { setError(null); assistant.open().catch(() => setError(t('childHelpers.failed', { name: nessie }))) }}
             type="button">
-            <HelperPortrait helper="nessie" label={nessie} size={plain ? 96 : 72} />
-            <b>{nessie}</b>
-            {plain ? null : <small>{t('childHelpers.nessie')}</small>}
+            <span className="fhome-portrait"><HelperPortrait helper="nessie" label={nessie} size={132} /></span>
+            <span className="fam-helper-name">{nessie}</span>
+            {plain ? null : <span className="fam-helper-job">{t('childHelpers.nessie')}</span>}
           </button>
         </li>
       </ul>

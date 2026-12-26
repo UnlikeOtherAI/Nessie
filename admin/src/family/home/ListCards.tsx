@@ -27,7 +27,7 @@ const ListPreview = ({ kind, list, now, projectId }: {
   projectId: string
 }) => {
   const { t, i18n } = useTranslation('family-home')
-  const { me, token } = useAuthSession()
+  const { me } = useAuthSession()
   const openRoute = useOpenRoute()
   const items = useListItems(projectId, list)
   const people = useFamilyPeople()
@@ -58,11 +58,11 @@ const ListPreview = ({ kind, list, now, projectId }: {
       title={kind === 'shopping' ? t('lists.shopping') : t('lists.toDo')}
     >
       {rows.length === 0 ? (
-        <p className="fhome-quiet" data-testid={`fhome-${kind}-empty`}>
+        <p className="fam-quiet" data-testid={`fhome-${kind}-empty`}>
           {kind === 'shopping' ? t('lists.shoppingEmpty') : t('lists.toDoEmpty')}
         </p>
       ) : (
-        <ul aria-label={kind === 'shopping' ? t('lists.shopping') : t('lists.toDo')} className="flist-items fhome-list-items">
+        <ul aria-label={kind === 'shopping' ? t('lists.shopping') : t('lists.toDo')} className="fam-list">
           {rows.map((item) => (
             <ItemRow
               formats={formats}
@@ -72,7 +72,6 @@ const ListPreview = ({ kind, list, now, projectId }: {
               onOpen={() => void openRoute(`/family/lists/${encodeURIComponent(list.board.id)}`)}
               onToggle={() => toggle(item)}
               person={item.task.assigneeUserId ? people.byId.get(item.task.assigneeUserId) : undefined}
-              token={token}
             />
           ))}
         </ul>

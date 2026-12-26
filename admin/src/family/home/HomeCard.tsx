@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { FamLink } from '@nessie/family-ui'
 
 import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { FamilyButton, FamilyCard } from '../shell'
@@ -8,9 +9,7 @@ import { FamilyButton, FamilyCard } from '../shell'
 export const HomeCardLink = ({ label, testId, to }: { label: string; testId: string; to: string }) => {
   const openRoute = useOpenRoute()
   return (
-    <button className="fhome-card-link" data-testid={testId} onClick={() => void openRoute(to)} type="button">
-      {label}
-    </button>
+    <FamLink data-testid={testId} onClick={() => void openRoute(to)}>{label}</FamLink>
   )
 }
 
@@ -27,7 +26,7 @@ export const HomeCard = ({ action, children, className, failed, loading, onRetry
   loading?: boolean
   onRetry?: () => void
   testId: string
-  title: string
+  title?: string
 }) => {
   const { t } = useTranslation('family-home')
   return (
@@ -35,12 +34,12 @@ export const HomeCard = ({ action, children, className, failed, loading, onRetry
       <FamilyCard action={action} className={['fhome-card', className].filter(Boolean).join(' ')} title={title}>
         {failed ? (
           <div className="fhome-card-failed" role="alert">
-            <p className="fhome-quiet">{t('card.failed')}</p>
+            <p className="fam-quiet">{t('card.failed')}</p>
             {onRetry ? (
-              <FamilyButton data-testid={`${testId}-retry`} onClick={onRetry} tone="quiet">{t('card.retry')}</FamilyButton>
+              <FamilyButton data-testid={`${testId}-retry`} onClick={onRetry} size="compact" tone="quiet">{t('card.retry')}</FamilyButton>
             ) : null}
           </div>
-        ) : loading ? <p className="fhome-quiet" role="status">{t('card.loading')}</p> : children}
+        ) : loading ? <p className="fam-quiet" role="status">{t('card.loading')}</p> : children}
       </FamilyCard>
     </div>
   )

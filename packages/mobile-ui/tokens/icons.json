@@ -884,6 +884,11 @@
     "material": "verified-user",
     "codepoint": "e8e8"
   },
+  "shoppingBasket": {
+    "sf": "basket",
+    "material": "shopping-basket",
+    "codepoint": "e8cb"
+  },
   "signOut": {
     "sf": "rectangle.portrait.and.arrow.right",
     "material": "logout",

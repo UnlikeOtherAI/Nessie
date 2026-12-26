@@ -256,6 +256,8 @@ final class ChatScreenController: UIHostingController<AnyView> {
   private var isDev: Bool { DevRoute(path: path) != nil }
   private var isProjects: Bool { ProjectsRoute(path: path) != nil }
   private var isFamily: Bool { FamilyRoute(path: path) != nil }
+  /// The first screen of a family section, which draws its own title.
+  var isFamilyRoot = false { didSet { if isFamilyRoot != oldValue { render() } } }
 
   var homeOwned: Bool { ledgerKey == nil }
 
@@ -365,8 +367,9 @@ final class ChatScreenController: UIHostingController<AnyView> {
     }
     if isFamily {
       // A family address is drawn by its screen; it reads no conversation directory.
-      let page = FamilyPage(api: api, path: path, action: send)
-        .safeAreaInset(edge: .bottom, spacing: 0) { StackBottomClearance() }
+      let page = FamilyPage(api: api, path: path, isRoot: isFamilyRoot, action: send)
+        // The family's tab bar stands under a section's first screen only.
+        .safeAreaInset(edge: .bottom, spacing: 0) { if isFamilyRoot { StackBottomClearance() } }
       show(page)
       api.authorizationFailed = { send("renew", "") }
       return

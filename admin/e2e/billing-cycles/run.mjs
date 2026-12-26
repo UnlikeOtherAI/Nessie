@@ -82,6 +82,8 @@ try {
       if (path === '/api/v1/billing-platform/billing/recurring-addons') return route.fulfill({ json: { data: addonsFixture.recurring_addons } })
       if (path === '/api/v1/billing-platform/billing/cycles') return route.fulfill({ json: { data:
         url.searchParams.has('cursor') ? olderList : servedList } })
+      if (path === '/api/v1/billing-platform/billing/invoices') return route.fulfill({ json: { data: {
+        invoices: [], next_cursor: null } } })
       if (path === '/api/v1/billing-platform/billing/cycles/detail') return route.fulfill({ json: { data: servedDetail } })
       if (path === '/api/v1/billing-platform/billing/cycles/download') {
         const body = route.request().postDataJSON()
@@ -115,6 +117,10 @@ try {
     await page.getByRole('button', { name: 'View cycle' }).first().click()
     await page.getByRole('button', { name: 'All cycles' }).click()
     assert.equal(await page.getByRole('button', { name: 'View cycle' }).count(), 2)
+    // The list is still held on the way back from the invoices, and has to be drawn again.
+    await page.getByRole('link', { name: 'Invoices and payments' }).click()
+    await page.getByRole('heading', { name: 'Invoices and payments' }).waitFor()
+    await page.goBack()
     await page.getByRole('button', { name: 'View cycle' }).first().click()
     await page.getByText(/Paid US\$20/u).waitFor()
     const visible = await page.locator('body').innerText()

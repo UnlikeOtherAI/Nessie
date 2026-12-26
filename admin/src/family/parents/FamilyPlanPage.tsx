@@ -23,7 +23,7 @@ export const FamilyPlanPage = () => {
       <QueryState errorLabel={t('plan.unavailable')} loadingLabel={t('loading')} loadingVariant="detail" query={capability}>
         {() => capability.data?.canManageBilling ? (
           <div className="fpar-plan" data-testid="fpar-plan">
-            <UoaOrganisationBillingOverview />
+            <UoaOrganisationBillingOverview oneTeam />
             <p className="fpar-note">{t('plan.parentsOnly')}</p>
           </div>
         ) : (

@@ -3,12 +3,14 @@ import SwiftUI
 /// Puts a hairline between the views it is given, and none after the last.
 struct NessieDividedLayout: _VariadicView_MultiViewRoot {
   let inset: CGFloat
+  /// A group on the page itself keeps its lines off both edges.
+  let insetEnd: CGFloat
 
   @ViewBuilder func body(children: _VariadicView.Children) -> some View {
     let last = children.last?.id
     ForEach(children) { child in
       child
-      if child.id != last { NessieDivider(inset: inset) }
+      if child.id != last { NessieDivider(inset: inset).padding(.trailing, insetEnd) }
     }
   }
 }
@@ -17,6 +19,7 @@ struct NessieDividedLayout: _VariadicView_MultiViewRoot {
 /// With `isExpanded` the heading folds its group.
 public struct NessieSectionHeader<Trailing: View>: View {
   @Environment(\.nessiePalette) private var palette
+  @Environment(\.nessieLook) private var look
   @Environment(\.nessieScope) private var scope
   private let title: String
   private let count: Int?
@@ -40,7 +43,7 @@ public struct NessieSectionHeader<Trailing: View>: View {
           .rotationEffect(.degrees(isExpanded.wrappedValue ? 90 : 0))
       }
       Text(title)
-        .nessieText(.captionStrong, .inkMuted)
+        .nessieText(look.isOpen ? .heading : .captionStrong, look.isOpen ? .ink : .inkMuted)
         .textCase(scope == .navigation ? .uppercase : nil)
       if let count { Text(String(count)).nessieText(.caption, .inkSubtle).monospacedDigit() }
     }
@@ -60,7 +63,8 @@ public struct NessieSectionHeader<Trailing: View>: View {
       Spacer(minLength: NessieSpace.s8)
       trailing
     }
-    .padding(.horizontal, NessieSpace.s16)
+    .padding(.top, look.isOpen ? NessieSpace.s12 : NessieSpace.s0)
+    .nessiePageMargin()
   }
 }
 
@@ -81,6 +85,7 @@ public enum NessieSectionStyle: String, CaseIterable, Sendable {
 /// needs lazy loading or swipe actions use `NessieList`.
 public struct NessieSection<Content: View>: View {
   @Environment(\.nessiePalette) private var palette
+  @Environment(\.nessieLook) private var look
   @Environment(\.nessieScreenSurface) private var screenSurface
   private let title: String?
   private let footer: String?
@@ -97,18 +102,28 @@ public struct NessieSection<Content: View>: View {
     self.content = content()
   }
 
+  /// On a card of its own; otherwise on the page.
+  private var framed: Bool { style == .grouped && !look.isOpen }
+
+  private var ground: Color {
+    if look.isOpen { return .clear }
+    return framed && screenSurface == .plain ? palette.surfaceRaised : palette.surface
+  }
+
   public var body: some View {
     VStack(alignment: .leading, spacing: NessieSpace.s4) {
       if let title { NessieSectionHeader(title) }
       VStack(spacing: NessieSpace.s0) {
-        _VariadicView.Tree(NessieDividedLayout(inset: NessieSpace.s16)) { content }
+        _VariadicView.Tree(
+          NessieDividedLayout(inset: look.margin, insetEnd: look.isOpen ? look.margin : 0)
+        ) { content }
       }
-      .background(style == .grouped && screenSurface == .plain ? palette.surfaceRaised : palette.surface)
-      .clipShape(RoundedRectangle.nessie(style == .grouped ? NessieRadius.lg : NessieSpace.s0))
-      .padding(.horizontal, style == .grouped ? NessieSpace.s16 : NessieSpace.s0)
+      .background(ground)
+      .clipShape(RoundedRectangle.nessie(framed ? look.cardRadius : NessieSpace.s0))
+      .padding(.horizontal, framed ? NessieSpace.s16 : NessieSpace.s0)
       if let footer {
         Text(footer).nessieText(.footnote, .inkSubtle)
-          .padding(.horizontal, style == .grouped ? NessieSpace.s32 : NessieSpace.s16)
+          .padding(.horizontal, framed ? NessieSpace.s32 : look.margin)
           .padding(.top, NessieSpace.s2)
       }
     }

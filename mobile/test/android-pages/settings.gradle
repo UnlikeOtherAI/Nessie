@@ -1,5 +1,6 @@
 pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
 dependencyResolutionManagement { repositories { google(); mavenCentral() } }
 rootProject.name = 'NessieAndroidPages'
-include ':nessie-ui', ':device'
+include ':nessie-ui', ':nessie-family-ui', ':device'
 project(':nessie-ui').projectDir = file('../../../packages/mobile-ui/android/nessie-ui')
+project(':nessie-family-ui').projectDir = file('../../../packages/family-ui/android/nessie-family-ui')

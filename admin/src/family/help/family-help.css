@@ -4,7 +4,7 @@
 
 .fhelp-card { max-width: 720px; }
 .fhelp-rows { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
-.fhelp-rows > li { border-bottom: 1px solid var(--family-soft); }
+.fhelp-rows > li { border-bottom: 1px solid var(--family-line); }
 .fhelp-rows > li:last-child { border-bottom: 0; }
 
 /* One chapter: its name, what it answers, and the mark of a page that opens elsewhere. */
@@ -21,4 +21,4 @@
 .fhelp-row .family-row-text small { white-space: normal; }
 .fhelp-row > svg { flex: none; color: var(--family-muted); }
 .fhelp-row:hover b { color: var(--family-blue); }
-.fhelp-row:focus-visible { outline: 3px solid var(--family-blue); outline-offset: 2px; border-radius: 8px; }
+.fhelp-row:focus-visible { outline: 2px solid var(--family-blue); outline-offset: 2px; border-radius: 8px; }

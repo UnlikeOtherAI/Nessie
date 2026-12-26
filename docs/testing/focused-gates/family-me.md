@@ -56,7 +56,8 @@ pnpm --filter @nessie/admin test:e2e:family-me
 ```
 
 It adds Tom (no colour) and a work team the owner belongs to. At 1280 and
-390 px it picks a portrait (and at 1280 a photo through the cropper), a colour
+390 px it opens the pictures (folded away for a grown-up until asked for),
+picks a portrait (and at 1280 a photo through the cropper), a colour
 and a form of address on Me, each checked in the API; opens the team switch;
 checks the Calendar draws the owner in the chosen colour and Tom in a turn
 colour; and changes the language to Czech and back. It checks the API refuses

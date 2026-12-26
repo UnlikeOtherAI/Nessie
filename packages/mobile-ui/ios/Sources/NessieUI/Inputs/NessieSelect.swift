@@ -112,6 +112,7 @@ public struct NessieTab<Value: Hashable>: Identifiable {
 /// The sections of a screen, as a strip that scrolls sideways. It sits under the top bar and never wraps.
 public struct NessieTabStrip<Value: Hashable>: View {
   @Environment(\.nessiePalette) private var palette
+  @Environment(\.nessieLook) private var look
   @Binding private var selection: Value
   private let tabs: [NessieTab<Value>]
 
@@ -140,7 +141,7 @@ public struct NessieTabStrip<Value: Hashable>: View {
           .accessibilityAddTraits(selected ? .isSelected : [])
         }
       }
-      .padding(.horizontal, NessieSpace.s16)
+      .padding(.horizontal, look.margin)
     }
     .overlay(alignment: .bottom) { NessieDivider() }
     .nessieAnimation(NessieMotion.fast, value: selection)

@@ -19,7 +19,8 @@
     "safe": "Safe",
     "parents": "Parents",
     "me": "Me",
-    "help": "Help"
+    "help": "Help",
+    "more": "More"
   },
   "clients": {
     "title": "Clients",

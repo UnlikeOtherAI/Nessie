@@ -1,20 +1,15 @@
-import { UserAvatar } from '../../components/shared/UserAvatar'
-import { useAuthSession } from '../../providers/AuthSessionProvider'
+import { FamDisc } from '@nessie/family-ui'
+
+import { familyPerson } from '../shell'
 import type { FamilyMember } from './useFamilyMembers'
 
-/** A person's picture, drawn by the shared avatar, in a ring of their colour. */
-export const MemberPicture = ({ member, size }: { member: FamilyMember; size: number }) => {
-  const { token } = useAuthSession()
-  return (
-    <span className="fpar-picture" data-person-colour={member.colour}>
-      <UserAvatar
-        avatarUrl={member.avatarUrl ?? undefined}
-        displayName={member.name}
-        size={size}
-        token={token}
-        uoaSub={member.uoaSub ?? undefined}
-        userId={member.userId ?? undefined}
-      />
-    </span>
-  )
-}
+/** A member's picture, or their letter in their colour. */
+export const MemberPicture = ({ member }: { member: FamilyMember }) => (
+  <FamDisc person={familyPerson({
+    avatarUrl: member.avatarUrl ?? undefined,
+    colour: member.colour,
+    displayName: member.name,
+    uoaSub: member.uoaSub ?? undefined,
+    userId: member.userId ?? undefined,
+  })} size="large" />
+)

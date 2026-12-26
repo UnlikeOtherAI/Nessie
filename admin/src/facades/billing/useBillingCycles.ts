@@ -28,12 +28,21 @@ export const useBillingCycles = () => {
   const teamContext = useTeamContentContext()
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [cursor, setCursor] = useState<string | null>(null)
-  const { capability, scopeKey, canRead, list, detail, billingMode } = useBillingCycleReads(cursor, selectedId)
+  const { capability, scopeKey, canRead, list, detail, billingMode, introduced, statedMode } =
+    useBillingCycleReads(cursor, selectedId)
   const [pagedCycles, setPagedCycles] = useState<{ scopeKey: string; cycles: OrganisationCycles['cycles'] }>({ scopeKey: '', cycles: [] })
   const olderCycles = pagedCycles.scopeKey === scopeKey ? pagedCycles.cycles : []
   const [downloadError, setDownloadError] = useState(false)
   const [pendingDocument, setPendingDocument] = useState<string | null>(null)
 
+  // Before the page is taken over below: a list that is still held answers in the same pass.
+  useEffect(() => {
+    setCursor(null)
+    setPagedCycles({ scopeKey, cycles: [] })
+    setSelectedId(null)
+    setPendingDocument(null)
+    setDownloadError(false)
+  }, [scopeKey])
   useEffect(() => {
     if (!list.data || selectedId) return
     const page = list.data
@@ -42,14 +51,6 @@ export const useBillingCycles = () => {
       return { scopeKey, cycles: mergeBillingCyclePage(existing, page.cycles, cursor === null) }
     })
   }, [cursor, list.data, scopeKey, selectedId])
-
-  useEffect(() => {
-    setCursor(null)
-    setPagedCycles({ scopeKey, cycles: [] })
-    setSelectedId(null)
-    setPendingDocument(null)
-    setDownloadError(false)
-  }, [scopeKey])
 
   const download = async (document: OrganisationCycle['documents'][number]) => {
     if (!token || !selectedId || pendingDocument || !document.download_action) return
@@ -68,5 +69,5 @@ export const useBillingCycles = () => {
 
   const cycle = selectedId ? detail.data : null
   return { t, credits, utcDate, selectedId, setSelectedId, setCursor, capability, canRead, list, detail, billingMode,
-    olderCycles, downloadError, pendingDocument, download, cycle }
+    introduced, statedMode, olderCycles, downloadError, pendingDocument, download, cycle }
 }

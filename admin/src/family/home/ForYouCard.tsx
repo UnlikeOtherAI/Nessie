@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { FamButton, FamLink, FamNotice, FamWarning } from '@nessie/family-ui'
 
 import { AlertRow } from '../../components/shared/AlertRow'
 import {
@@ -7,16 +8,20 @@ import {
 } from '../../facades/alerts/hooks'
 import { FAMILY_SETUP_PATH } from '../../lib/family-sign-up'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
+import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { notifyMutationError } from '../../providers/ToastProvider'
+import { useClashWords } from '../calendar/clash-words'
 import { useSetupProgress } from '../setup/doorway'
 import { HomeCard } from './HomeCard'
+import { useFamilyDay } from './useFamilyDay'
 import { useRulesNotice } from './useRulesNotice'
 
 /** The most unread alerts read for the card; past the rows shown, "Show all" opens the rest. */
 const FOR_YOU_READ = 20
 
 /**
- * For you: what waits on this person, and nothing else. An unread alert
+ * For you: what waits on this person, and nothing else, so it needs no
+ * heading. For a grown-up, two things at once today. An unread alert
  * (a mention, a helper asking to be allowed something, a concern about a
  * child, a connection that stopped), the setup steps still to do, and, for a
  * child, that parents set rules for helpers. Each row carries its one action.
@@ -24,12 +29,19 @@ const FOR_YOU_READ = 20
  * by its row and opened by its links, which the family gate turns into family
  * addresses. With nothing waiting the card is not there.
  */
-export const ForYouCard = ({ helperChannelIds, limit }: {
+export const ForYouCard = ({ clashes: saysClashes, helperChannelIds, limit, now }: {
+  /** Say what overlaps in the family's day: a grown-up's to sort out. */
+  clashes: boolean
   /** The person's chats with helpers, where rules written for them apply. */
   helperChannelIds: readonly string[]
   limit: number
+  now: Date
 }) => {
   const { t } = useTranslation('family-home')
+  const { me } = useAuthSession()
+  const day = useFamilyDay(now)
+  const words = useClashWords({ child: false, people: day.people, selfId: me?.user.id ?? null, time: day.time })
+  const lines = saysClashes ? words.sentences(day.today.entries.filter((entry) => entry.end > now)) : []
   const openRoute = useOpenRoute()
   const alerts = useAlerts({ limit: FOR_YOU_READ, unreadOnly: true })
   const markRead = useMarkAlertsRead()
@@ -40,7 +52,7 @@ export const ForYouCard = ({ helperChannelIds, limit }: {
 
   const waiting = (alerts.data ?? []).filter((alert) => alert.readAt === null)
   const setupWaits = !setup.isPending && !setup.isError && !setup.finished
-  const count = waiting.length + (setupWaits ? 1 : 0) + (rules.shown ? 1 : 0)
+  const count = lines.length + waiting.length + (setupWaits ? 1 : 0) + (rules.shown ? 1 : 0)
   const failed = alerts.isError && !alerts.data
   if (!failed && count === 0) return null
 
@@ -61,41 +73,52 @@ export const ForYouCard = ({ helperChannelIds, limit }: {
 
   return (
     <HomeCard
-      action={count > 1 ? <span className="fhome-count" data-testid="fhome-for-you-count">{count}</span> : undefined}
       className="fhome-for-you"
       failed={failed}
       onRetry={() => void alerts.refetch()}
       testId="fhome-for-you"
-      title={t('forYou.title')}
     >
-      <ul className="fhome-rows">
+      <ul aria-label={t('forYou.title')} className="fhome-waiting">
+        {lines.map((line) => (
+          <li data-testid="fhome-clash" key={line}>
+            <FamNotice action={(
+              <FamButton onClick={() => void openRoute('/family/calendar')} size="compact" tone="strong">
+                {t('lists.open')}
+              </FamButton>
+            )} icon={<FamWarning />} tone="alert">{line}</FamNotice>
+          </li>
+        ))}
         {rules.shown ? (
-          <li className="fhome-waiting" data-testid="fhome-rules">
-            <span className="fhome-waiting-text">{t('rules.line')}</span>
-            <button className="fhome-read" data-testid="fhome-rules-dismiss" onClick={rules.dismiss} type="button">
-              {t('rules.dismiss')}
-            </button>
+          <li data-testid="fhome-rules">
+            <FamNotice action={(
+              <FamButton data-testid="fhome-rules-dismiss" onClick={rules.dismiss} size="compact" tone="strong">
+                {t('rules.dismiss')}
+              </FamButton>
+            )}>{t('rules.line')}</FamNotice>
           </li>
         ) : null}
         {setupWaits ? (
-          <li className="fhome-waiting" data-testid="fhome-setup">
-            <span className="fhome-waiting-text">{t('forYou.setup')}</span>
-            <button className="fhome-read" data-testid="family-setup-doorway"
-              onClick={() => void openRoute(FAMILY_SETUP_PATH)} type="button">
-              {t('forYou.finish')}
-            </button>
+          <li data-testid="fhome-setup">
+            <FamNotice action={(
+              <FamButton data-testid="family-setup-doorway" onClick={() => void openRoute(FAMILY_SETUP_PATH)}
+                size="compact" tone="strong">
+                {t('forYou.finish')}
+              </FamButton>
+            )}>{t('forYou.setup')}</FamNotice>
           </li>
         ) : null}
         {shown.map((alert) => (
-          <li data-testid="fhome-alert" key={alert.id}>
+          <li className="fam-notice" data-testid="fhome-alert" key={alert.id}>
             <AlertRow alert={alert} className="fhome-alert" describe={describe} onOpen={() => open(alert)} />
           </li>
         ))}
       </ul>
       {waiting.length > shown.length ? (
-        <button className="fhome-line-button" data-testid="fhome-for-you-all" onClick={() => setAll(true)} type="button">
-          {t('forYou.more', { count: waiting.length - shown.length })}
-        </button>
+        <p className="fhome-after">
+          <FamLink data-testid="fhome-for-you-all" onClick={() => setAll(true)}>
+            {t('forYou.more', { count: waiting.length - shown.length })}
+          </FamLink>
+        </p>
       ) : null}
     </HomeCard>
   )

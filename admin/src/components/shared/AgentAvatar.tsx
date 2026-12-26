@@ -70,7 +70,8 @@ export const AgentAvatar = ({
 
   return (
     <IdentityTile
-      background={identity?.avatarBackgroundColor ?? fallbackAgentBackgroundColor(resolvedId)}
+      // An interface may stand every agent on one colour of its own (the family's `--agent-tile`).
+      background={`var(--agent-tile, ${identity?.avatarBackgroundColor ?? fallbackAgentBackgroundColor(resolvedId)})`}
       className={className}
       fallback={{ kind: 'glyph', glyph: getAgentGlyph(identity) }}
       imageUrl={attachmentId ? objectUrl : null}

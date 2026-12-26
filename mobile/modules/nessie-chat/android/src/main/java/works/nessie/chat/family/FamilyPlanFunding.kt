@@ -35,11 +35,11 @@ internal fun FamilyPlanFunding(session: PageSession, funding: JSONObject, reload
     val capabilities = funding.obj("capabilities")
     val automatic = funding.obj("automatic_top_up")
     NessieSection(title = session.famBilling("credits.buyCredits")) {
-        NessiePageMargin {
+        FamilyPlanFacts {
             NessieButtonRow {
                 NessieButton(
                     session.famBilling("credits.buyCredits"), { buying = funding },
-                    enabled = capabilities.optBoolean("can_top_up"),
+                    variant = NessieButtonVariant.Primary, enabled = capabilities.optBoolean("can_top_up"),
                 )
                 NessieButton(
                     session.famBilling("credits.autoTopUp"), { automating = funding },
@@ -47,10 +47,10 @@ internal fun FamilyPlanFunding(session: PageSession, funding: JSONObject, reload
                     enabled = capabilities.optBoolean("can_manage_automatic_top_up"),
                 )
             }
-        }
-        FamilyPlanNote(automatic.text("display_status") + " · " + automatic.text("description"))
-        if (!capabilities.optBoolean("can_top_up")) {
-            FamilyPlanNote(funding.obj("funding_policy").text("description"))
+            FamilyPlanLine(familyDetails(automatic.text("display_status"), automatic.text("description")).orEmpty())
+            if (!capabilities.optBoolean("can_top_up")) {
+                FamilyPlanLine(funding.obj("funding_policy").text("description"))
+            }
         }
     }
     // Each sheet keeps the options it opened with: a refresh behind it cannot change what is chosen.
@@ -111,7 +111,8 @@ private fun FamilyBuyCredits(session: PageSession, funding: JSONObject, close: (
                 if (selected != null && action != null) {
                     send("/credits/top-ups/${segment(selected.id)}", familyBillingContext(action))
                 }
-            }, enabled = action?.optBoolean("enabled") == true && actions.busy == null && !stale)
+            }, variant = NessieButtonVariant.Primary,
+                enabled = action?.optBoolean("enabled") == true && actions.busy == null && !stale)
         }
         if (stale) FamilyReviewOptions(session, close)
     }
@@ -176,7 +177,7 @@ private fun FamilyAutoTopUp(session: PageSession, funding: JSONObject, close: ()
                         "/credits/auto-top-up/options/${segment(id(selected))}/$verb",
                         familyBillingContext(action),
                     )
-                }, enabled = action.optBoolean("enabled") && !blocked)
+                }, variant = NessieButtonVariant.Primary, enabled = action.optBoolean("enabled") && !blocked)
             }
         }
         listOf("recover_action" to "recover", "disable_action" to "disable").forEach { (field, verb) ->

@@ -1,71 +1,26 @@
-# The native iOS Nessie Family screens in an app of their own, against a loopback server (run.sh).
-# Generate the project with `xcodegen generate` in this folder; the project itself is not committed.
-name: FamilyProbe
+# The walk through the installed Nessie Family app, against a loopback server (run.sh). Generate the
+# project with `xcodegen generate` in this folder; the project itself is not committed.
+name: FamilyWalk
 options:
   bundleIdPrefix: works.nessie
   deploymentTarget:
-    iOS: "17.0"
-packages:
-  NessieUI:
-    path: ../../../packages/mobile-ui
+    iOS: "18.0"
 targets:
-  FamilyProbe:
-    type: application
-    platform: iOS
-    sources:
-      - App
-      - .artifacts/Glue.swift
-      # What every probe app stands in for (outbox-native keeps it).
-      - ../outbox-native/App/ProbeStubs.swift
-      - path: ../../modules/nessie-chat/ios
-        excludes:
-          # The Expo module and the A2UI renderer need packages this app does without.
-          - NessieChatModule.swift
-          - BasicChatSurface.swift
-          - "*.podspec"
-          - "*.txt"
-    dependencies:
-      - package: NessieUI
-        product: NessieUI
-    info:
-      path: .artifacts/Info.plist
-      properties:
-        CFBundleDisplayName: Family probe
-        UILaunchScreen: {}
-        # iOS refuses to start an app that has no scene.
-        UIApplicationSceneManifest:
-          UIApplicationSupportsMultipleScenes: false
-          UISceneConfigurations:
-            UIWindowSceneSessionRoleApplication:
-              - UISceneConfigurationName: Probe
-                UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).FamilyProbeScene
-        NSAppTransportSecurity:
-          NSAllowsLocalNetworking: true
-        NSPhotoLibraryUsageDescription: Add a photo to a list item.
-    settings:
-      base:
-        PRODUCT_BUNDLE_IDENTIFIER: works.nessie.familyprobe
-        SWIFT_VERSION: "5.9"
-        TARGETED_DEVICE_FAMILY: "1,2"
-        CODE_SIGNING_ALLOWED: NO
-  FamilyProbeTests:
+  FamilyWalk:
     type: bundle.ui-testing
     platform: iOS
     sources: [Tests]
-    dependencies:
-      - target: FamilyProbe
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: works.nessie.familyprobe.tests
+        PRODUCT_BUNDLE_IDENTIFIER: works.nessie.familywalk
         GENERATE_INFOPLIST_FILE: YES
         SWIFT_VERSION: "5.9"
         TARGETED_DEVICE_FAMILY: "1,2"
         CODE_SIGNING_ALLOWED: NO
 schemes:
-  FamilyProbe:
+  FamilyWalk:
     build:
       targets:
-        FamilyProbe: all
-        FamilyProbeTests: [test]
+        FamilyWalk: [test]
     test:
-      targets: [FamilyProbeTests]
+      targets: [FamilyWalk]

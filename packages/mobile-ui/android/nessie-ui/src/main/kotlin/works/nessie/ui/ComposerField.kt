@@ -44,7 +44,7 @@ internal fun ComposerField(
     onReceiveContent: ((List<Uri>) -> Unit)?,
 ) {
     val palette = LocalNessiePalette.current
-    val style = NessieTextRole.Body.style.copy(color = palette.ink)
+    val style = nessieTextStyle(NessieTextRole.Body).copy(color = palette.ink)
     val keyboard = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences)
     val cursor = SolidColor(palette.link)
     val decoration: @Composable (Boolean, @Composable () -> Unit) -> Unit = { empty, field ->

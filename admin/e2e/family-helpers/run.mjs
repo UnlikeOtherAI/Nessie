@@ -91,7 +91,12 @@ try {
   const shot = async (page, name) => {
     await page.waitForFunction(() => !document.documentElement.hasAttribute('data-entry-stage'))
     await page.evaluate(() => document.fonts.ready)
+    // A picture further down the page loads once somebody scrolls to it.
     await page.waitForFunction(() => [...document.querySelectorAll('.family-helper-card img')]
+      .filter((image) => {
+        const { bottom, top } = image.getBoundingClientRect()
+        return bottom > 0 && top < window.innerHeight
+      })
       .every((image) => image.complete))
     await settled(page)
     await page.screenshot({ fullPage: false, path: resolve(evidence, `${name}.png`) })

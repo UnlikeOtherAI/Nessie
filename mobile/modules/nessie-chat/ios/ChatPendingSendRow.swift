@@ -1,3 +1,4 @@
+import NessieUI
 import SwiftUI
 
 /// The row that stands for a send in the transcript until the server's own row arrives, drawn from the
@@ -44,10 +45,10 @@ struct ChatPendingSendRow: View {
       attempt: draft.attempt, sending: draft.sending, transcript: transcript, userID: api.userID)
     {
       HStack(alignment: .top, spacing: 10) {
-        ChatAuthorAvatar(api: api, identity: authorIdentity, size: 34)
-        VStack(alignment: .leading, spacing: 5) {
+        if !palette.bubbles { ChatAuthorAvatar(api: api, identity: authorIdentity, size: 34) }
+        VStack(alignment: palette.bubbles ? .trailing : .leading, spacing: 5) {
           HStack(alignment: .firstTextBaseline, spacing: 6) {
-            Text(author).font(.subheadline.bold()).foregroundStyle(palette.text)
+            if !palette.bubbles { Text(author).font(.subheadline.bold()).foregroundStyle(palette.text) }
             switch row.state {
             case .sending:
               ProgressView().controlSize(.mini).tint(palette.link)
@@ -56,7 +57,17 @@ struct ChatPendingSendRow: View {
               Text(L("Not confirmed")).font(.caption.weight(.semibold)).foregroundStyle(palette.danger)
             }
           }
-          ChatMarkdown(text: row.content).opacity(row.state == .sending ? 0.7 : 1)
+          Group {
+            if palette.bubbles {
+              NessieBubble(isMine: true) {
+                ChatMarkdown(text: row.content).environmentObject(palette.onBubble)
+              }
+              .frame(maxWidth: .infinity, alignment: .trailing)
+            } else {
+              ChatMarkdown(text: row.content)
+            }
+          }
+          .opacity(row.state == .sending ? 0.7 : 1)
           if row.state == .unconfirmed {
             Button {
               draft.retryRequested += 1
@@ -66,9 +77,9 @@ struct ChatPendingSendRow: View {
             }.accessibilityLabel(L("Retry sending this message"))
           }
         }
-        Spacer(minLength: 0)
+        if !palette.bubbles { Spacer(minLength: 0) }
       }
-      .padding(.horizontal, 14).padding(.vertical, 7)
+      .padding(.horizontal, palette.bubbles ? 20 : 14).padding(.vertical, 7)
       .id(row.id)
     }
   }

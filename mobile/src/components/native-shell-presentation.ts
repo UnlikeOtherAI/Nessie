@@ -6,6 +6,7 @@ import type { NativeShellMessage, ThemeMessage } from '../lib/native-shell-messa
 import { familyTabs } from '../lib/navigation-tabs'
 import { TABS, type TabKey } from '../lib/tabs'
 import type { VariantChrome } from '../lib/variant-identity'
+import type { FamilyPresentation } from '../../../admin/src/navigation/family-sections'
 
 type NativeAccount = {
   userId?: string | null
@@ -60,6 +61,14 @@ export type NativeShellPresentation = {
   /** Grows when the open team's picture is replaced here. */
   teamAvatarRevision: number
   teamName: string | null
+  /** Nessie Family alone: how it is drawn for this person, and everybody's colour. Null in the work app. */
+  family: FamilyLook | null
+}
+
+/** Whose screens these are, and the family's people with the colour each is drawn in everywhere. */
+export type FamilyLook = {
+  view: FamilyPresentation
+  people: readonly { id: string; name: string; colour: string }[]
 }
 
 const zeroAttentionBadges = (): AttentionBadges =>
@@ -89,6 +98,7 @@ export const DEFAULT_NATIVE_SHELL_PRESENTATION: NativeShellPresentation = {
   accountPictureRevision: 0,
   teamAvatarRevision: 0,
   teamName: null,
+  family: null,
   unreadNews: 0,
   unreadAlerts: 0,
   billingReminder: '',
