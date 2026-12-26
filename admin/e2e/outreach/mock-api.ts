@@ -279,6 +279,9 @@ export const installOutreachApi = (scenario: ReadonlySet<Scenario>): void => {
       .filter((row) => new URLSearchParams(window.location.search).get('channels') !== 'none' || row.provider !== 'whatsapp')
       .map((row) => ({
       ...row, canManage: new URLSearchParams(window.location.search).get('role') !== 'reader',
+      // As the server answers it: the fixture's WhatsApp number is a connected template sender.
+      canSubmitWhatsAppTemplate: row.provider === 'whatsapp'
+        && new URLSearchParams(window.location.search).get('role') !== 'reader',
     })) })),
     route('GET', /^\/api\/v1\/comms\/contact-lists$/, () => ({ lists: LISTS })),
     route('GET', /^\/api\/v1\/comms\/newsletter\/records\/([^/]+)$/, () => ({

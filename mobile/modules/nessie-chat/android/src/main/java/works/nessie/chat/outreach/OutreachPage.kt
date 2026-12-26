@@ -18,9 +18,8 @@ internal data class OutreachRights(val endpoints: List<JSONObject>, val admin: B
         it.text("status") == "active" && it.text("provider") in listOf("email", "sms", "whatsapp") }
     /** The channels a new batch can go out on. WhatsApp batches are not delivered yet. */
     val creators get() = writers.filter { it.text("provider") != "whatsapp" }
-    /** The channels a WhatsApp wording can be submitted through; a number connected under Channels is not one. */
-    val templateSenders get() = writers.filter { it.text("provider") == "whatsapp" &&
-        (it.isNull("whatsAppTemplateSender") || it.optBoolean("whatsAppTemplateSender")) }
+    /** The channels the server will take this person's Submit for approval through. */
+    val templateSenders get() = endpoints.filter { it.optBoolean("canSubmitWhatsAppTemplate") }
     val canWrite get() = admin || endpoints.any { it.optBoolean("canManage") }
 }
 

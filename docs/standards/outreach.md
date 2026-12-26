@@ -24,8 +24,10 @@
 **New batches go out by SMS or email.** WhatsApp batches are not delivered yet (`channel-send.ts`), so
 `createOutreachBatch` refuses a new one (`OUTREACH_CHANNEL_UNSUPPORTED`) for people and programs alike; batches
 already stored on a WhatsApp channel are left as they are. No app offers a WhatsApp
-channel for a new batch. **Submit for approval** shows only where the team has a template sender
-(`whatsAppTemplateSender`), which no app flow creates.
+channel for a new batch. **Submit for approval** shows only where `GET /api/v1/comms/endpoints` marks a channel
+`canSubmitWhatsAppTemplate`: approval is configured, the channel is an active team template sender (which no app
+flow creates), and the person manages it or is an organisation owner or admin. Web, iOS and Android read that field
+alone.
 
 ## Settlement Table (`outreachSettlementFor`)
 

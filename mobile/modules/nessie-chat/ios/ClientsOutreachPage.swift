@@ -46,11 +46,8 @@ struct ReachRights {
     endpoints.filter { (admin || $0["canManage"].yes) && $0["status"].text == "active"
       && ["email", "sms"].contains($0["provider"].text) }
   }
-  /// The channels a WhatsApp wording can be submitted through; a number connected under Channels is not one.
-  var templateSenders: [ChatValue] {
-    endpoints.filter { (admin || $0["canManage"].yes) && $0["status"].text == "active"
-      && $0["provider"].text == "whatsapp" && $0["whatsAppTemplateSender"] != .flag(false) }
-  }
+  /// The channels the server will take this person's Submit for approval through.
+  var templateSenders: [ChatValue] { endpoints.filter { $0["canSubmitWhatsAppTemplate"].yes } }
 
   static func read(_ api: ChatAPI) async throws -> Self {
     async let channels = api.get("/api/v1/comms/endpoints")
