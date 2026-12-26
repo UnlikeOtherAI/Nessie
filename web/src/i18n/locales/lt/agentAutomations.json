@@ -255,7 +255,8 @@
       "Norėdami pradėti tik rankiniu būdu, pasirinkite <strong>Tik kai patvirtinu Paleisti dabar</strong>. Tada atidarykite užduotį, prie taisyklės spustelėkite <strong>Paleisti dabar</strong> ir patvirtinkite su <strong>Pradėti šią užduotį</strong>.",
       "Privačiam agentui pasirinkite <strong>Darbo projektas</strong>. Darbas prasideda tik tada, kai asmuo priskiria agentą užduočiai.",
       "Stulpelis, kurį naudoja taisyklė, rodo ženklelį <strong>Agento darbo eiga</strong>. Žr. <boards>darbo eigos nustatymą su Projektų vadovu</boards>.",
-      "Agentui darbui su užduotimi reikia užduočių įrankių, o jie išjungti, kol jų nesuteikta. Atidarykite <strong>Išplėstinė</strong> → <strong>Prieiga</strong> ir patikrinkite, ar įjungti <strong>Skaityti užduotį</strong>, <strong>Komentuoti užduotį</strong> ir <strong>Perkelti užduotį</strong>."
+      "Agentui darbui su užduotimi reikia užduočių įrankių, o jie išjungti, kol jų nesuteikta. Atidarykite <strong>Išplėstinė</strong> → <strong>Prieiga</strong> ir patikrinkite, ar įjungti <strong>Skaityti užduotį</strong>, <strong>Komentuoti užduotį</strong> ir <strong>Perkelti užduotį</strong>.",
+      "Agentas taip pat gali įrašyti dokumentus projekte ir pažymėti užduoties patikras bei kontrolinio sąrašo žingsnius. Jo įrašytą dokumentą iškart rasite pagal jame esančius žodžius. Paieška pagal prasmę jį randa po to, kai kitą kartą jį įrašo žmogus."
     ]
   },
   "ticketMachine": {

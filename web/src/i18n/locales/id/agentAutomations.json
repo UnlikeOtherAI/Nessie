@@ -255,7 +255,8 @@
       "Untuk memulai secara manual saja, pilih <strong>Hanya saat saya konfirmasi Jalankan sekarang</strong>. Lalu buka tiket, pilih <strong>Jalankan sekarang</strong> di samping aturan, dan konfirmasi dengan <strong>Mulai tiket ini</strong>.",
       "Untuk agen pribadi, Anda memilih <strong>Proyek kerja</strong>, dan pekerjaan hanya dimulai ketika seseorang menugaskan agen itu ke sebuah tiket.",
       "Kolom yang dipakai aturan menampilkan lencana <strong>Alur kerja agen</strong>. Lihat <boards>menyiapkan alur kerja dengan Manajer Proyek</boards>.",
-      "Agen memerlukan alat tiket untuk bekerja pada tiket, dan alat itu mati sampai diberikan. Buka <strong>Lanjutan</strong> → <strong>Akses</strong> agen dan pastikan <strong>Baca Tiket</strong>, <strong>Beri komentar pada tiket</strong>, dan <strong>Pindahkan tiket</strong> sudah menyala."
+      "Agen memerlukan alat tiket untuk bekerja pada tiket, dan alat itu mati sampai diberikan. Buka <strong>Lanjutan</strong> → <strong>Akses</strong> agen dan pastikan <strong>Baca Tiket</strong>, <strong>Beri komentar pada tiket</strong>, dan <strong>Pindahkan tiket</strong> sudah menyala.",
+      "Agen juga dapat menyimpan dokumen di proyek, serta mencentang pemeriksaan dan langkah daftar periksa pada tiket. Dokumen yang disimpannya langsung dapat ditemukan lewat kata-kata di dalamnya. Pencarian berdasarkan makna menemukannya setelah seseorang menyimpannya lagi."
     ]
   },
   "ticketMachine": {

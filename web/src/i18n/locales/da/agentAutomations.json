@@ -255,7 +255,8 @@
       "For at starte kun i hånden, vælger du <strong>Kun når jeg bekræfter Kør nu</strong>. Åbn derefter ticketen, vælg <strong>Kør nu</strong> ved siden af reglen, og bekræft med <strong>Start denne ticket</strong>.",
       "For en privat agent vælger du et <strong>Arbejdsprojekt</strong>, og arbejdet starter først, når en person tildeler agenten en ticket.",
       "En kolonne, som en regel bruger, viser et mærke <strong>Agent-workflow</strong>. Se <boards>opsætning af en workflow med Projektlederen</boards>.",
-      "Agenten har brug for ticketværktøjer for at arbejde på ticketen, og de er slået fra, indtil de gives. Åbn dens <strong>Avanceret</strong> → <strong>Adgang</strong> og kontrollér, at <strong>Læs ticket</strong>, <strong>Kommentér på ticket</strong> og <strong>Flyt ticket</strong> er slået til."
+      "Agenten har brug for ticketværktøjer for at arbejde på ticketen, og de er slået fra, indtil de gives. Åbn dens <strong>Avanceret</strong> → <strong>Adgang</strong> og kontrollér, at <strong>Læs ticket</strong>, <strong>Kommentér på ticket</strong> og <strong>Flyt ticket</strong> er slået til.",
+      "Agenten kan også gemme dokumenter i projektet og sætte kryds ved ticketets tjek og trin i tjeklisten. Et dokument, den har gemt, kan du straks finde ud fra ordene i det. Søgning efter betydning finder det, når en person næste gang har gemt det."
     ]
   },
   "ticketMachine": {

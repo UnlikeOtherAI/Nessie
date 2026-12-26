@@ -255,7 +255,8 @@
       "Para iniciarlo solo a mano, elige <strong>Solo cuando confirme «Ejecutar ahora»</strong>. Luego abre el ticket, pulsa <strong>Ejecutar ahora</strong> junto a la regla y confirma con <strong>Iniciar este ticket</strong>.",
       "Para un agente privado eliges un <strong>Proyecto de trabajo</strong>, y el trabajo empieza solo cuando una persona asigna el agente a un ticket.",
       "Una columna que usa una regla muestra la insignia <strong>Flujo de trabajo del agente</strong>. Consulta <boards>cómo configurar un flujo de trabajo con el gestor de proyectos</boards>.",
-      "El agente necesita herramientas de ticket para trabajar en él, y están desactivadas hasta que se concedan. Abre su <strong>Avanzado</strong> → <strong>Acceso</strong> y comprueba que <strong>Read Ticket</strong>, <strong>Comentar en el ticket</strong> y <strong>Mover ticket</strong> estén activadas."
+      "El agente necesita herramientas de ticket para trabajar en él, y están desactivadas hasta que se concedan. Abre su <strong>Avanzado</strong> → <strong>Acceso</strong> y comprueba que <strong>Read Ticket</strong>, <strong>Comentar en el ticket</strong> y <strong>Mover ticket</strong> estén activadas.",
+      "El agente también puede guardar documentos en el proyecto y marcar las comprobaciones y los pasos de la lista de comprobación del ticket. Un documento que ha guardado se puede encontrar enseguida por las palabras que contiene. La búsqueda por significado lo encuentra después de que una persona vuelva a guardarlo."
     ]
   },
   "ticketMachine": {

@@ -255,7 +255,8 @@
       "수동으로만 시작하려면 <strong>내가 지금 실행을 확인할 때만</strong>을 고릅니다. 그다음 티켓을 열고, 규칙 옆의 <strong>지금 실행</strong>을 누른 뒤 <strong>이 티켓 시작</strong>으로 확인합니다.",
       "비공개 에이전트라면 <strong>작업 프로젝트</strong>를 고르세요. 이 경우 사람이 에이전트를 티켓에 배정할 때만 작업이 시작됩니다.",
       "규칙에서 사용하는 열에는 <strong>Agent workflow</strong> 표시가 나타납니다. <boards>프로젝트 관리자로 워크플로 설정하기</boards>를 참고하세요.",
-      "에이전트가 티켓 작업을 하려면 티켓 도구가 필요하며, 허용하기 전까지 꺼져 있습니다. 에이전트의 <strong>고급</strong> → <strong>접근</strong>을 열고 <strong>Read Ticket</strong>, <strong>티켓에 댓글 달기</strong>, <strong>티켓 이동</strong>이 켜져 있는지 확인하세요."
+      "에이전트가 티켓 작업을 하려면 티켓 도구가 필요하며, 허용하기 전까지 꺼져 있습니다. 에이전트의 <strong>고급</strong> → <strong>접근</strong>을 열고 <strong>Read Ticket</strong>, <strong>티켓에 댓글 달기</strong>, <strong>티켓 이동</strong>이 켜져 있는지 확인하세요.",
+      "에이전트는 프로젝트에 문서를 저장하고, 티켓의 검증과 체크리스트 단계를 체크할 수도 있습니다. 에이전트가 저장한 문서는 문서에 있는 단어로 바로 찾을 수 있습니다. 의미로 검색할 때는 다음에 사람이 그 문서를 저장한 뒤부터 찾을 수 있습니다."
     ]
   },
   "ticketMachine": {

@@ -255,7 +255,8 @@
       "Da biste pokrenuli samo ručno, izaberite <strong>Samo kada potvrdim Pokreni sada</strong>. Zatim otvorite zadatak, izaberite <strong>Pokreni sada</strong> pored pravila i potvrdite sa <strong>Pokreni ovaj zadatak</strong>.",
       "Za privatnog agenta birate <strong>Radni projekat</strong>, a rad počinje tek kada osoba dodeli agenta zadatku.",
       "Kolona koju koristi pravilo prikazuje oznaku <strong>Tok rada agenta</strong>. Pogledajte <boards>podešavanje toka rada sa Menadžerom projekta</boards>.",
-      "Agentu su potrebni alati za zadatke da bi radio na zadatku, a oni su isključeni dok se ne dodele. Otvorite <strong>Napredno</strong> → <strong>Pristup</strong> agenta i proverite da su <strong>Read Ticket</strong>, <strong>Komentariši zadatak</strong> i <strong>Pomeri zadatak</strong> uključeni."
+      "Agentu su potrebni alati za zadatke da bi radio na zadatku, a oni su isključeni dok se ne dodele. Otvorite <strong>Napredno</strong> → <strong>Pristup</strong> agenta i proverite da su <strong>Read Ticket</strong>, <strong>Komentariši zadatak</strong> i <strong>Pomeri zadatak</strong> uključeni.",
+      "Agent može i da čuva dokumente u projektu i da štiklira provere i korake kontrolne liste na zadatku. Dokument koji je sačuvao odmah možete naći po rečima u njemu. Pretraga po značenju nalazi ga nakon što ga osoba sledeći put sačuva."
     ]
   },
   "ticketMachine": {

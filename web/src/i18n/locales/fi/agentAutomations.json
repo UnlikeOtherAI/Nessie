@@ -255,7 +255,8 @@
       "Käynnistä vain käsin valitsemalla <strong>Vain kun vahvistan Suorita nyt</strong>. Avaa sitten tiketti, valitse säännön vierestä <strong>Suorita nyt</strong> ja vahvista valinta painikkeella <strong>Aloita tämä tiketti</strong>.",
       "Yksityiselle agentille valitset <strong>Työprojektin</strong>, ja työ alkaa vasta, kun henkilö osoittaa agentin tikettiin.",
       "Sääntöä käyttävä sarake näyttää merkin <strong>Agentin työnkulku</strong>. Katso <boards>työnkulun määrittäminen Project Managerilla</boards>.",
-      "Agentti tarvitsee tiketti-työkaluja tikettityön tekemiseen, ja ne ovat pois päältä, kunnes ne myönnetään. Avaa agentin <strong>Tarkemmat</strong> → <strong>Käyttöoikeudet</strong> ja tarkista, että <strong>Read Ticket</strong>, <strong>Kommentoi tikettiä</strong> ja <strong>Siirrä tiketti</strong> ovat päällä."
+      "Agentti tarvitsee tiketti-työkaluja tikettityön tekemiseen, ja ne ovat pois päältä, kunnes ne myönnetään. Avaa agentin <strong>Tarkemmat</strong> → <strong>Käyttöoikeudet</strong> ja tarkista, että <strong>Read Ticket</strong>, <strong>Kommentoi tikettiä</strong> ja <strong>Siirrä tiketti</strong> ovat päällä.",
+      "Agentti voi myös tallentaa asiakirjoja projektiin ja rastittaa tiketin tarkistuskohdat ja tarkistuslistan vaiheet. Sen tallentama asiakirja löytyy heti siinä olevilla sanoilla. Merkitykseen perustuva haku löytää sen, kun ihminen on seuraavan kerran tallentanut sen."
     ]
   },
   "ticketMachine": {
