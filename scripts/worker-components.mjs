@@ -173,7 +173,6 @@ const EXACT_TOP_UNIT_TEST_OWNER = {
   'prompt-cache-key': 'unit-runtime',
   'publication-audience': 'unit-runtime',
   'recall-benchmark-pack': 'unit-runtime',
-  'dev-ticket-placement': 'unit-runtime',
   'dev-ticket-publisher': 'unit-runtime',
   'repository-feedback': 'unit-runtime',
   'repository-feedback-outbox': 'unit-runtime',
@@ -249,7 +248,7 @@ const DB_ORCHESTRATION_RE = prefixRe(
 
 const UNIT_RUNTIME_SRC_RUN_RE = prefixRe(
   'agentic-loop', 'capability-worker$', 'completion-review-', 'context-',
-  'delegate$', 'discovery-continuation$', 'error-classification',
+  'delegate$', 'dev-ticket-', 'discovery-continuation$', 'error-classification',
   'external-conversation$', 'follow-up-review$', 'generic-worker-',
   'handoff-bounds$', 'inference-', 'learned-memory$', 'loop-',
   'memory-candidate-', 'orchestrate', 'orchestration-notice$',
