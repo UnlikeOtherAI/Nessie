@@ -40,7 +40,8 @@ export const createWorkflowChannelMessage = async (
     workflowStepRunId: string
   },
 ): Promise<WorkflowChannelMessageResult> => {
-  const channelId = input.channelId ?? input.installationChannelId ?? null
+  // A step form whose channel was chosen and then cleared stores an empty string.
+  const channelId = input.channelId || input.installationChannelId || null
   if (!channelId) {
     throw new Error('Workflow message_send requires a channelId (or an installation channel).')
   }

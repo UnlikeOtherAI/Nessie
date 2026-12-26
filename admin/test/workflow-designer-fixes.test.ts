@@ -9,6 +9,7 @@ import { I18nextProvider } from 'react-i18next'
 import { MemoryRouter } from 'react-router-dom'
 
 import { WorkflowDesignerHeader } from '../src/components/features/workflow-designer/WorkflowDesignerHeader.js'
+import { WorkflowNodeConfigFields } from '../src/components/features/workflow-designer/WorkflowNodeConfigFields.js'
 import { WorkflowTemplateDetail } from '../src/components/features/workflows/WorkflowTemplateDetail.js'
 import { extractWorkflowSaveError } from '../src/facades/workflows/save-error.js'
 import { workflowKeys } from '../src/facades/workflows/keys.js'
@@ -207,4 +208,33 @@ test('WorkflowTemplateDetail does not duplicate the column workflow title and st
   const samplesKey = workflowKeys.templateStepSamples('wf-1')
   assert.notEqual(samplesKey[0], workflowKeys.templates[0])
   assert.notEqual(samplesKey[0], workflowKeys.template('wf-1')[0])
+})
+
+test('a Message Send step has a channel picker and a message field, not only Advanced JSON', async () => {
+  await initializeTestLocalization()
+  const { default: i18n } = await import('../src/i18n/i18n.js')
+  await i18n.changeLanguage('en-GB')
+  await i18n.loadNamespaces(['workflows'])
+
+  const render = (config: Record<string, unknown>) =>
+    renderToStaticMarkup(
+      createElement(I18nextProvider, { i18n }, createElement(WorkflowNodeConfigFields, {
+        channels: [{ id: 'channel-1', label: 'Releases' }] as never,
+        config,
+        node: {
+          config, id: 'announce', label: 'Message Send', sourceId: 'message_send',
+          type: 'tool', x: 0, y: 0,
+        },
+        onConfigPatch: () => undefined,
+      })),
+    )
+
+  const empty = render({ toolName: 'message_send' })
+  assert.match(empty, /<option value="channel-1">Releases<\/option>/)
+  assert.match(empty, /<textarea/)
+  assert.match(empty, /Message steps need a channel\. The run fails without one\./)
+
+  const filled = render({ body: 'Deploy finished', channelId: 'channel-1', toolName: 'message_send' })
+  assert.match(filled, />Deploy finished<\/textarea>/)
+  assert.doesNotMatch(filled, /Message steps need a channel/)
 })

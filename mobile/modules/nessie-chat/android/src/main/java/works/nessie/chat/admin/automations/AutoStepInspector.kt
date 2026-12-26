@@ -112,25 +112,40 @@ private class AutoInspectorLines(
         }
     }
 
-    private fun agent(): Unit = with(lines) {
+    /** The room a step works in, with the warning its kind gives while none is chosen. */
+    private fun room(missing: String): Unit = with(lines) {
         val channel = step.config["channelId"].text
         select("channel", adminText("workflows.channel"), channel,
             listOf("" to adminText("workflows.chooseChannel")) +
                 sources.channels.map { it.id to it["label"].text.ifEmpty { it["name"].text } }) {
             patch("channelId", it)
         }
-        if (channel.isEmpty()) {
-            notice("channel-required", adminText("workflows.agentNeedsChannel"), NessieTone.Warning)
-        }
+        if (channel.isEmpty()) notice("channel-required", missing, NessieTone.Warning)
+    }
+
+    private fun agent(): Unit = with(lines) {
+        room(adminText("workflows.agentNeedsChannel"))
         setting("prompt", adminText("workflows.instruction"), adminText("workflows.instructionPlaceholder"),
             area = true)
         setting("subject", adminText("workflows.subjectOptional"), adminText("workflows.threadSubject"))
     }
 
+    private fun message(): Unit = with(lines) {
+        room(adminText("workflows.messageNeedsChannel"))
+        val label = adminText("workflows.messageBody")
+        val body = step.config["body"].text
+        field("config-body", label, body, area = true, placeholder = adminText("workflows.messagePlaceholder"),
+            error = if (body.isEmpty()) adminText("workflows.sourceRequired", "label" to label) else null) {
+            patch("body", it)
+        }
+    }
+
     /** The settings each tool reads; it cannot run without the first. */
     private fun tool(): Unit = with(lines) {
+        val tool = step.config["toolName"].text.ifEmpty { step.source }
+        if (tool == "message_send") return@with message()
         val key = Triple("key", adminText("workflows.stateKey"), adminText("workflows.exampleLastPrice"))
-        val fields = when (step.config["toolName"].text.ifEmpty { step.source }) {
+        val fields = when (tool) {
             "change_detect" -> listOf(key, Triple("value", adminText("workflows.valueCompare"), RESULT))
             "state_get" -> listOf(key)
             "state_put" -> listOf(key, Triple("value", adminText("workflows.value"), RESULT))

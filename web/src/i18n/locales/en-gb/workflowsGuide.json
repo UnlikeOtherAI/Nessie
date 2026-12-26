@@ -53,7 +53,7 @@
       },
       {
         "term": "Agent step",
-        "meaning": "An agent does a piece of work. Choose the agent and the <strong>Channel</strong>, write the <strong>Instruction</strong> and, if you like, a <strong>Subject (optional)</strong>, a short name for the job. The subject does not start a new thread: the agent replies in the channel."
+        "meaning": "An agent does a piece of work. Choose the agent and the <strong>Channel</strong>, write the <strong>Instruction</strong> and, if you like, a <strong>Task name (optional)</strong>, a short name for the job. The name does not start a new thread: the agent replies in the channel."
       },
       {
         "term": "Web Search and Web Fetch",
@@ -65,7 +65,7 @@
       },
       {
         "term": "Message Send",
-        "meaning": "Posts a fixed message without running an agent. It has no fields of its own yet: add <code>body</code> and <code>channelId</code> under <strong>Advanced JSON</strong>. The channel’s id is the last part of its address."
+        "meaning": "Posts a fixed message without running an agent. Choose the <strong>Channel</strong> and write the <strong>Message</strong>. A run you start posts as you, so you need to be a member of that channel."
       },
       {
         "term": "Transform",
