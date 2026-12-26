@@ -5,6 +5,7 @@ import { blockedPermission } from './blocked-permission.js'
 import { correction } from './correction.js'
 import { discussionExplain } from './discussion-explain.js'
 import { explicitReferences } from './explicit-references.js'
+import { googleNotConnected } from './google-not-connected.js'
 import { greetingCs } from './greeting-cs.js'
 import { quickCapabilityQuestion } from './quick-capability-question.js'
 import { researchSubstantial } from './research-substantial.js'
@@ -22,6 +23,7 @@ export const SCENARIOS: readonly Scenario[] = [
   researchSubstantial,
   blockedPermission,
   toolFailure,
+  googleNotConnected,
   discussionExplain,
   explicitReferences,
   statusEsInformal,

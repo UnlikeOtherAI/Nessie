@@ -303,9 +303,10 @@ test('one run that meets the same gap twice raises one card, and both answers po
       const pointer = destination === SHARED_ROOM ? PRIVATELY : 'I have put a Connect Google button in the chat.'
       assert.deepEqual([calendars, events, later], Array.from({ length: 3 }, () => `${words} ${pointer}`))
 
-      // Another permission is another card, and another run starts afresh.
-      await rejectionOf(runGmailSearchTool(context, {}))
-      assert.equal(cards.length + homeCards.length, 2)
+      // Mail needs the same missing account, so it points at the same button. Another run starts afresh.
+      assert.equal(await rejectionOf(runGmailSearchTool(context, {})),
+        `Connect your Google account so I can read your email. ${pointer}`)
+      assert.equal(cards.length + homeCards.length, 1)
       const { context: nextRun, cards: nextCards, homeCards: nextHomeCards } = makeContext([], destination)
       await rejectionOf(runCalendarEventsListTool(nextRun, {}))
       assert.equal(nextCards.length + nextHomeCards.length, 1)
