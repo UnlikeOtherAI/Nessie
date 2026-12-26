@@ -111,10 +111,11 @@ internal class PageCopy private constructor(
     private val tables = object : LruCache<String, Map<String, String>>(MAX_CACHED_TABLES) {}
 
     private fun tableData(table: String): Map<String, String> {
-        if (launch || assets == null) return emptyMap()
+        val manager = assets
+        if (launch || manager == null) return emptyMap()
         synchronized(tableLock) { tables.get(table) }?.let { return it }
         val loaded = runCatching {
-            assets.open("pages/$tag/$table.json").use(::readStringMap)
+            manager.open("pages/$tag/$table.json").use(::readStringMap)
         }.getOrDefault(emptyMap())
         synchronized(tableLock) { tables.put(table, loaded) }
         return loaded
