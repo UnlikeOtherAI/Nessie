@@ -214,11 +214,13 @@ export const createLinearAdapter = (config: LinearAdapterConfig): BoardSourceAda
       if (!secureEquals(signature, hmacHex('sha256', secret, request.rawBody))) return false
 
       // Replay window: Linear stamps the payload, and a delivery older than a
-      // minute is a replay rather than a slow network.
+      // minute is a replay rather than a slow network. Measure from ingress
+      // receipt when present so queue delay cannot cause false rejections.
       try {
         const parsed = JSON.parse(request.rawBody) as { webhookTimestamp?: number }
         if (typeof parsed.webhookTimestamp === 'number') {
-          return Math.abs(Date.now() - parsed.webhookTimestamp) <= 60_000
+          const now = typeof request.receivedAt === 'number' ? request.receivedAt : Date.now()
+          return Math.abs(now - parsed.webhookTimestamp) <= 60_000
         }
       } catch {
         return false

@@ -39,6 +39,7 @@ const ENCRYPTION_KEY_RING = {
 const FANOUT_TOPIC = 'deepsignal.insight.fanout'
 
 type Seed = {
+  disabledExternalTeamId: string
   externalTeamId: string
   organizationId: string
   secret: string
@@ -48,6 +49,7 @@ const seedEnabledTeam = async (prisma: PrismaClient): Promise<Seed> => {
   const suffix = randomUUID()
   const externalOrgId = `uoa-org-${suffix}`
   const externalTeamId = `uoa-team-${suffix}`
+  const disabledExternalTeamId = `uoa-team-disabled-${suffix}`
   const secret = `ds-signing-secret-${suffix}`
 
   const org = await prisma.organization.create({ data: { name: `ds-enq ${suffix}` } })
@@ -56,6 +58,9 @@ const seedEnabledTeam = async (prisma: PrismaClient): Promise<Seed> => {
   })
   const team = await prisma.team.create({
     data: { externalOrgId, externalTeamId, name: 't', projectId: project.id },
+  })
+  await prisma.team.create({
+    data: { externalOrgId, externalTeamId: disabledExternalTeamId, name: 't-disabled', projectId: project.id },
   })
   await prisma.productTeamEnablement.create({
     data: {
@@ -73,7 +78,7 @@ const seedEnabledTeam = async (prisma: PrismaClient): Promise<Seed> => {
     secret,
   })
 
-  return { externalTeamId, organizationId: org.id, secret }
+  return { disabledExternalTeamId, externalTeamId, organizationId: org.id, secret }
 }
 
 /**
@@ -208,18 +213,26 @@ runDatabaseTest('a malformed or unroutable event is answered synchronously and q
     })
     assert.equal(forged.statusCode, 401)
 
-    // A team this organisation has not enabled: the caller still learns that
-    // this event reaches nobody, which is what `delivered: 0` used to say.
+    // A team this organisation has not enabled: resolves the org in O(1) via
+    // Team.externalTeamId and tells DeepSignal `team_not_enabled`.
     const unroutable = await post(app, seed.secret, {
       event: 'insight.surfaced',
       insightId: `insight-${randomUUID()}`,
-      teamId: `uoa-team-${randomUUID()}`,
+      teamId: seed.disabledExternalTeamId,
     })
     assert.equal(unroutable.statusCode, 200)
     assert.equal(
       (unroutable.json() as { data: { accepted: boolean; reason: string } }).data.reason,
       'team_not_enabled',
     )
+
+    // An unknown team id fails closed 401 without scanning all orgs' secrets.
+    const unknownTeam = await post(app, seed.secret, {
+      event: 'insight.surfaced',
+      insightId: `insight-${randomUUID()}`,
+      teamId: `uoa-team-unknown-${randomUUID()}`,
+    })
+    assert.equal(unknownTeam.statusCode, 401)
 
     assert.equal(
       await prisma.queueJob.count({ where: jobsForOrg(seed.organizationId) }),

@@ -12,6 +12,7 @@ import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { listUnmappedTicketPeople } from '@nessie/team-admin'
 
 import { provisionDocker, terminateDocker } from '../src/control/execution/docker-provider.js'
+import { provisionGcloud, terminateGcloud } from '../src/control/execution/gcloud-provider.js'
 import {
   assertGcloudResourcePath,
   buildGcloudRunJobArgs,
@@ -890,4 +891,74 @@ test('R3-10: http_fetch refuses cross-origin redirects that would replay a reque
   )
   assert.equal(sameOriginRes.status, 200)
   assert.deepEqual(sameOriginCalls, [{ method: 'POST', body: '{"keep":1}' }])
+})
+
+test('WORKER-14: provisionGcloud enforces project and service-account allowlists while terminate stays ungated', async () => {
+  const baseContext = (overrides: Record<string, unknown> = {}) => ({
+    leaseId: 'lease-1',
+    runnerId: 'runner-1',
+    instance: {
+      id: '11111111-1111-4111-8111-111111111111',
+      organizationId: ORG,
+      projectId: null,
+      teamId: null,
+      agentId: null,
+      channelId: null,
+      runId: null,
+      workflowRunId: null,
+      workflowStepRunId: null,
+      launchedByActorId: USER_A,
+      launchedByActorType: 'user',
+      providerInstanceRef: null,
+      status: 'provisioning' as const,
+      startedAt: null,
+      metadata: {},
+      launchConfig: {
+        projectId: 'allowed-proj',
+        zone: 'europe-west1-b',
+        image: 'debian-12',
+        ...overrides,
+      },
+      template: {
+        id: 'tmpl-1',
+        provider: 'gcloud' as const,
+        mode: 'vm' as const,
+        image: null,
+        launchConfig: {},
+        pricingConfig: {},
+      },
+    },
+  })
+
+  // Empty allowlist fails closed.
+  await assert.rejects(
+    provisionGcloud(baseContext(), { allowlists: { projects: [], serviceAccounts: [] } }),
+    /GCLOUD_PROJECT_NOT_ALLOWED/,
+  )
+  // Unlisted project fails closed.
+  await assert.rejects(
+    provisionGcloud(baseContext({ projectId: 'other-proj' }), {
+      allowlists: { projects: ['allowed-proj'], serviceAccounts: [] },
+    }),
+    /GCLOUD_PROJECT_NOT_ALLOWED/,
+  )
+  // Unlisted service account fails closed even on an allowed project.
+  await assert.rejects(
+    provisionGcloud(baseContext({ serviceAccount: 'evil@other-proj.iam.gserviceaccount.com' }), {
+      allowlists: { projects: ['allowed-proj'], serviceAccounts: ['good@allowed-proj.iam.gserviceaccount.com'] },
+    }),
+    /GCLOUD_SERVICE_ACCOUNT_NOT_ALLOWED/,
+  )
+  // Cloud Run job mode also fails closed on unlisted projects.
+  const fnCtx = baseContext({ region: 'europe-west1', image: 'gcr.io/allowed/img:1' })
+  fnCtx.instance.template.mode = 'function' as never
+  await assert.rejects(
+    provisionGcloud(fnCtx, { allowlists: { projects: [], serviceAccounts: [] } }),
+    /GCLOUD_PROJECT_NOT_ALLOWED/,
+  )
+  // terminateGcloud never blocks on allowlists (null ref returns terminated cleanly).
+  const term = await terminateGcloud({
+    instance: { ...baseContext().instance, errorMessage: null, readyAt: null, terminatedAt: null },
+  })
+  assert.equal(term.outcome, 'terminated')
 })

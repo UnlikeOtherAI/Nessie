@@ -1,6 +1,7 @@
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
+import { loadConfig } from '@nessie/config'
 import { runCommand } from './command-runner.js'
 import {
   assertGcloudIdentifier,
@@ -187,8 +188,43 @@ export const deriveGcloudProviderInstanceRef = (
   return target.providerInstanceRef
 }
 
+export type GcloudProvisionAllowlists = {
+  projects: readonly string[]
+  serviceAccounts: readonly string[]
+}
+
+const resolveGcloudAllowlists = (
+  override?: GcloudProvisionAllowlists,
+): GcloudProvisionAllowlists => {
+  if (override) return override
+  const execution = loadConfig().execution
+  return {
+    projects: execution.gcloudAllowedProjects,
+    serviceAccounts: execution.gcloudAllowedServiceAccounts,
+  }
+}
+
+const assertAllowedGcloudProject = (
+  projectId: string,
+  allowlists: GcloudProvisionAllowlists,
+): void => {
+  if (!allowlists.projects.includes(projectId)) {
+    throw new Error('GCLOUD_PROJECT_NOT_ALLOWED')
+  }
+}
+
+const assertAllowedGcloudServiceAccount = (
+  serviceAccount: string,
+  allowlists: GcloudProvisionAllowlists,
+): void => {
+  if (!allowlists.serviceAccounts.includes(serviceAccount)) {
+    throw new Error('GCLOUD_SERVICE_ACCOUNT_NOT_ALLOWED')
+  }
+}
+
 const buildGcloudVmArgs = async (
   context: ProvisioningContext,
+  allowlists: GcloudProvisionAllowlists,
 ): Promise<{
   args: string[]
   cleanup: Array<() => Promise<void>>
@@ -202,6 +238,7 @@ const buildGcloudVmArgs = async (
   }
   const name = assertGcloudIdentifier(target.name, 'instance_name')
   const projectId = assertGcloudIdentifier(target.projectId, 'project_id')
+  assertAllowedGcloudProject(projectId, allowlists)
   const zone = assertGcloudIdentifier(target.zone, 'zone')
 
   const args = [
@@ -248,7 +285,9 @@ const buildGcloudVmArgs = async (
 
   const serviceAccount = parseString(config['serviceAccount'])
   if (serviceAccount) {
-    args.push('--service-account', assertGcloudServiceAccount(serviceAccount))
+    const validatedSa = assertGcloudServiceAccount(serviceAccount)
+    assertAllowedGcloudServiceAccount(validatedSa, allowlists)
+    args.push('--service-account', validatedSa)
   }
 
   const network = parseString(config['network'])
@@ -321,6 +360,7 @@ const buildGcloudVmArgs = async (
 
 const buildGcloudFunctionArgs = (
   context: ProvisioningContext,
+  allowlists: GcloudProvisionAllowlists,
 ): {
   deployArgs: string[]
   executeArgs: string[]
@@ -333,6 +373,11 @@ const buildGcloudFunctionArgs = (
     throw new Error('GCLOUD_FUNCTION_PROJECT_REGION_IMAGE_REQUIRED')
   }
   const { image, jobName, projectId, region } = target
+  assertAllowedGcloudProject(assertGcloudIdentifier(projectId, 'project_id'), allowlists)
+  const serviceAccount = parseString(config['serviceAccount'])
+  if (serviceAccount) {
+    assertAllowedGcloudServiceAccount(assertGcloudServiceAccount(serviceAccount), allowlists)
+  }
 
   const env = parseStringRecord(config['env'])
   const tasks = parseString(config['tasks'])
@@ -357,9 +402,14 @@ const buildGcloudFunctionArgs = (
 
 export const provisionGcloud = async (
   context: ProvisioningContext,
+  options: { allowlists?: GcloudProvisionAllowlists } = {},
 ): Promise<ProviderProvisionResult> => {
+  const allowlists = resolveGcloudAllowlists(options.allowlists)
   if (context.instance.template.mode === 'vm') {
-    const { args, cleanup, metadata, providerInstanceRef } = await buildGcloudVmArgs(context)
+    const { args, cleanup, metadata, providerInstanceRef } = await buildGcloudVmArgs(
+      context,
+      allowlists,
+    )
     try {
       await runCommand('gcloud', args)
     } finally {
@@ -377,7 +427,10 @@ export const provisionGcloud = async (
     throw new Error(`GCLOUD_MODE_UNSUPPORTED:${context.instance.template.mode}`)
   }
 
-  const { deployArgs, executeArgs, metadata, providerInstanceRef } = buildGcloudFunctionArgs(context)
+  const { deployArgs, executeArgs, metadata, providerInstanceRef } = buildGcloudFunctionArgs(
+    context,
+    allowlists,
+  )
 
   await runCommand('gcloud', deployArgs)
   await runCommand('gcloud', executeArgs)

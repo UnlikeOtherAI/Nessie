@@ -5,8 +5,15 @@ import { createHash } from 'node:crypto'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 
 import { BOARD_SOURCE_WEBHOOK_PROCESS_TOPIC, BoardSourceProviderSchema } from '@nessie/schemas'
-import { type BoardSourceProvider, resolveBoardSourceAdapter } from '@nessie/board-sources'
+import {
+  AdapterNotRegisteredError,
+  type BoardSourceAdapter,
+  type BoardSourceProvider,
+  type WebhookRequest,
+  resolveBoardSourceAdapter,
+} from '@nessie/board-sources'
 import { enqueueQueueJob } from '@nessie/db'
+import { buildBoardSourceWebhookSecrets, webhookCallbackUrl } from '@nessie/team-admin'
 
 import type { RequestWithRawBody } from '../../lib/server-context.js'
 
@@ -15,47 +22,19 @@ import type { RouteDeps } from '../types.js'
 /**
  * Vendor webhook intake.
  *
- * Public and deliberately dumb: it enqueues and answers 202. Verification —
- * signature, timestamp window, per-source token — happens in the worker with
- * the deployment secret, so a forged delivery costs one queued job and never
- * reaches a provider call or a database write. Same split the communications
- * connector uses.
- *
- * The one thing it does read is the delivery id, because the queue is where a
- * provider retry has to collapse: `applyInboundItem` serialises two appliers of
- * one item, but two jobs still cost two full re-reads of the provider's API
- * (audit 9.1, docs/standards/horizontal-scaling/overview.md § 3).
+ * Public and always responds 202 so unauthenticated callers learn nothing about
+ * configured providers or sources, while still verifying the webhook signature
+ * or per-source callback token synchronously at ingress before writing to the
+ * queue. Forged or malformed deliveries are dropped without touching `queue_jobs`.
  */
 
-/**
- * The idempotency key for one delivery.
- *
- * The provider's own delivery id when it has one, and otherwise a hash of the
- * body — a retry repeats the bytes, so the hash collapses it. Both are scoped
- * by the callback token, because Trello sends *one* action id to every webhook
- * watching that board: keying on the id alone would drop the delivery meant for
- * the second source, whose token is the only thing that verifies it.
- */
 const deliveryIdempotencyKey = (
   provider: BoardSourceProvider,
   token: string | undefined,
-  headers: Record<string, string>,
+  deliveryId: string | null,
   rawBody: string,
 ): string => {
   const scope = `board-source-webhook:${provider}:${token ?? '-'}`
-  let deliveryId: string | null = null
-  try {
-    deliveryId = resolveBoardSourceAdapter(provider).parseWebhook({
-      provider,
-      headers,
-      rawBody,
-      ...(token ? { token } : {}),
-    }).deliveryId
-  } catch {
-    // An unregistered provider or a body that is not the JSON this adapter
-    // expects. Neither is worth a 4xx from a route that answers 202 to
-    // everything; the body hash still dedupes the retry.
-  }
   if (deliveryId) return `${scope}:${deliveryId}`
   return `${scope}:body:${createHash('sha256').update(rawBody).digest('hex')}`
 }
@@ -92,22 +71,102 @@ export const registerBoardSourceWebhookRoutes = (
     if (!bytes) throw new Error('Board webhook requires the raw-body JSON parser')
     const rawBody = new TextDecoder('utf-8', { fatal: true }).decode(bytes)
 
+    let adapter: BoardSourceAdapter
+    try {
+      adapter = resolveBoardSourceAdapter(parsed.data)
+    } catch (cause) {
+      if (cause instanceof AdapterNotRegisteredError) return reply.code(202).send()
+      throw cause
+    }
+
+    const receivedAt = Date.now()
+    const webhookRequest: WebhookRequest = {
+      provider: parsed.data,
+      headers,
+      rawBody,
+      receivedAt,
+      ...(params.token ? { token: params.token } : {}),
+    }
+
     let containerKey: string | null = null
-    try { containerKey = resolveBoardSourceAdapter(parsed.data).parseWebhook({ provider: parsed.data,
-      headers, rawBody,
-        ...(params.token ? { token: params.token } : {}) }).containerKey } catch { /* Worker verifies. */ }
-    const sources = await prisma.boardSource.findMany({ where: { provider: parsed.data,
-      healthState: { not: 'paused' }, ...(containerKey ? { containerKey } : {}) }, take: 20,
-      select: { id: true, connection: { select: { currentAuthorityEpochId: true } } } })
-    const sourceEpochs = Object.fromEntries(sources.flatMap(source => source.connection.currentAuthorityEpochId
-      ? [[source.id, source.connection.currentAuthorityEpochId]] : []))
+    let deliveryId: string | null = null
+    try {
+      const delivery = adapter.parseWebhook(webhookRequest)
+      containerKey = delivery.containerKey
+      deliveryId = delivery.deliveryId
+    } catch {
+      return reply.code(202).send()
+    }
+
+    const sources = await prisma.boardSource.findMany({
+      where: {
+        provider: parsed.data,
+        healthState: { not: 'paused' },
+        ...(containerKey ? { containerKey } : {}),
+      },
+      take: 20,
+      select: {
+        id: true,
+        webhookTokenHash: true,
+        webhookSecretCiphertext: true,
+        connection: { select: { currentAuthorityEpochId: true } },
+      },
+    })
+
+    const secretDeps = {
+      encryptionSecret: deps.encryptionKeyRing ?? deps.authSecret,
+      publicApiUrl: deps.config?.api?.publicUrl,
+    }
+    const deliveryMeta = {
+      provider: parsed.data,
+      ...(params.token ? { token: params.token } : {}),
+    }
+
+    let verified = false
+    let sourceEpochs: Record<string, string> = {}
+    if (sources.length > 0) {
+      const matchingSources = sources.filter((source) => {
+        try {
+          return adapter.verifyWebhook(
+            webhookRequest,
+            buildBoardSourceWebhookSecrets(secretDeps, source, deliveryMeta),
+          )
+        } catch {
+          return false
+        }
+      })
+      verified = matchingSources.length > 0
+      sourceEpochs = Object.fromEntries(
+        matchingSources.flatMap((source) =>
+          source.connection.currentAuthorityEpochId
+            ? [[source.id, source.connection.currentAuthorityEpochId]]
+            : []),
+      )
+    } else {
+      // No active source rows matched (or a deployment-level secret verifies
+      // before source lookup). Drop unless the adapter verifies with app-level
+      // secrets so forged traffic can never write to `queue_jobs`.
+      const appSecrets = secretDeps.publicApiUrl && params.token
+        ? { callbackUrl: webhookCallbackUrl(secretDeps.publicApiUrl, parsed.data, params.token) }
+        : {}
+      try {
+        verified = adapter.verifyWebhook(webhookRequest, appSecrets)
+      } catch {
+        verified = false
+      }
+    }
+
+    if (!verified) return reply.code(202).send()
+
     try {
       await enqueueQueueJob(prisma, {
-        idempotencyKey: deliveryIdempotencyKey(parsed.data, params.token, headers, rawBody),
+        idempotencyKey: deliveryIdempotencyKey(parsed.data, params.token, deliveryId, rawBody),
         payload: {
-          provider: parsed.data, sourceEpochs,
+          provider: parsed.data,
+          sourceEpochs,
           headers,
           rawBody,
+          receivedAt,
           ...(params.token ? { token: params.token } : {}),
         },
         topic: BOARD_SOURCE_WEBHOOK_PROCESS_TOPIC,

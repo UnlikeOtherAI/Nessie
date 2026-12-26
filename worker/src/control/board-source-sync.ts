@@ -3,7 +3,11 @@ import { syncTicketMerges } from './ticket-work-merge-sync.js'
 import { handleSyncFailure, failSource } from './board-source-sync-health.js'
 import { mutateCurrentBoardSourceEpoch } from './board-source-attempt-state.js'
 import { BoardSourceAuthorityError, consumeBoardSourceResultAuthority } from '@nessie/team-admin'
-import { boardSourceResultAuthorityFor } from '@nessie/team-admin'
+import {
+  boardSourceResultAuthorityFor,
+  webhookCallbackUrl,
+} from '@nessie/team-admin'
+export { webhookCallbackUrl } from '@nessie/team-admin'
 import { createHash, randomBytes, randomUUID } from 'node:crypto'
 
 import type { PrismaClient } from '@prisma/client'
@@ -456,11 +460,7 @@ export const buildWebhookCallback = (
  * so verification rebuilds this from the delivery's own token — a second
  * spelling would verify against a URL the provider is not calling.
  */
-export const webhookCallbackUrl = (
-  publicApiUrl: string,
-  provider: string,
-  token: string,
-): string => `${publicApiUrl}/api/board-sources/webhooks/${provider}/${token}`
+
 
 
 /**

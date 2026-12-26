@@ -97,15 +97,29 @@ export const setProductWebhookSecret = async (
 export const resolveSignedWebhookOrg = async (
   prisma: PrismaClient,
   encryption: EncryptionKeyRingInput,
-  input: { productSlug: string; rawBody: Buffer; signatureHeader: string | undefined },
+  input: {
+    productSlug: string
+    rawBody: Buffer
+    signatureHeader: string | undefined
+    /** Narrow candidate orgs via an O(1) indexed lookup before decrypting secrets. */
+    candidateOrganizationIds?: readonly string[]
+  },
 ): Promise<string | null> => {
   const normalizedSignature = input.signatureHeader?.trim() ?? ''
   if (!/^sha256=[0-9a-f]{64}$/i.test(normalizedSignature)) {
     return null
   }
+  if (input.candidateOrganizationIds && input.candidateOrganizationIds.length === 0) {
+    return null
+  }
 
   const rows = await prisma.productWebhookSecret.findMany({
-    where: { productSlug: input.productSlug },
+    where: {
+      productSlug: input.productSlug,
+      ...(input.candidateOrganizationIds
+        ? { organizationId: { in: [...input.candidateOrganizationIds] } }
+        : {}),
+    },
     select: { organizationId: true, ciphertext: true, iv: true, authTag: true },
   })
   const keyRing = toEncryptionKeyRing(encryption)

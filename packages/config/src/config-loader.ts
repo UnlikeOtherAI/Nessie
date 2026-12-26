@@ -361,6 +361,10 @@ const DEFAULT_CONFIG: NessieConfig = {
     enabled: false,
   },
   teamData: DEFAULT_TEAM_DATA_CONFIG,
+  execution: {
+    gcloudAllowedProjects: [],
+    gcloudAllowedServiceAccounts: [],
+  },
 }
 
 const isJsonObject = (value: unknown): value is JsonObject =>
@@ -523,6 +527,21 @@ const loadEnvOverrides = (env: NodeJS.ProcessEnv): JsonObject => {
       .map((s) => s.trim())
       .filter(Boolean)
     setByPath(overrides, 'model.backends', parsed)
+  }
+
+  if (env.NESSIE_GCLOUD_ALLOWED_PROJECTS !== undefined) {
+    const parsed = env.NESSIE_GCLOUD_ALLOWED_PROJECTS
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean)
+    setByPath(overrides, 'execution.gcloudAllowedProjects', parsed)
+  }
+  if (env.NESSIE_GCLOUD_ALLOWED_SERVICE_ACCOUNTS !== undefined) {
+    const parsed = env.NESSIE_GCLOUD_ALLOWED_SERVICE_ACCOUNTS
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean)
+    setByPath(overrides, 'execution.gcloudAllowedServiceAccounts', parsed)
   }
 
   return overrides

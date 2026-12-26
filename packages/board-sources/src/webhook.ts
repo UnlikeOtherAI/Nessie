@@ -15,6 +15,8 @@ export type WebhookRequest = {
   rawBody: string
   /** The per-source callback token, for providers that do not sign. */
   token?: string
+  /** Ingress receipt timestamp (epoch ms) so worker replay checks ignore queue lag. */
+  receivedAt?: number
 }
 
 export type WebhookDelivery = {

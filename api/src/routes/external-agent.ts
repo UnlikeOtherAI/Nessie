@@ -181,10 +181,55 @@ export const registerExternalAgentRoutes = (app: FastifyInstance, deps: RouteDep
         return reply
       }
 
+      const payload = request.body
+      if (typeof payload !== 'object' || payload === null || Array.isArray(payload)) {
+        sendApiError(reply, 400, 'INVALID_BODY', 'Expected a JSON object')
+        return reply
+      }
+      const body = payload as Record<string, unknown>
+
+      // Resolve candidate orgs in O(1) from indexed team/org identifiers in the
+      // body before decrypting any signing secret so unauthenticated traffic can
+      // never trigger an O(N) scan across every tenant's webhook secrets.
+      const candidateOrgIds = new Set<string>()
+      const rawTeamId = typeof body.teamId === 'string' && body.teamId.trim() ? body.teamId.trim() : null
+      if (rawTeamId) {
+        const enablements = await prisma.productTeamEnablement.findMany({
+          where: { externalTeamId: rawTeamId, productSlug: DEEPSIGNAL_SLUG },
+          select: { organizationId: true },
+          take: 5,
+        })
+        for (const row of enablements) candidateOrgIds.add(row.organizationId)
+        if (candidateOrgIds.size === 0) {
+          const teams = await prisma.team.findMany({
+            where: { externalTeamId: rawTeamId },
+            select: { project: { select: { organizationId: true } } },
+            take: 5,
+          })
+          for (const row of teams) candidateOrgIds.add(row.project.organizationId)
+        }
+      }
+      const rawExternalOrgId = typeof body.externalOrgId === 'string' && body.externalOrgId.trim()
+        ? body.externalOrgId.trim()
+        : typeof body.orgId === 'string' && body.orgId.trim()
+          ? body.orgId.trim()
+          : typeof body.organizationId === 'string' && body.organizationId.trim()
+            ? body.organizationId.trim()
+            : null
+      if (candidateOrgIds.size === 0 && rawExternalOrgId) {
+        const orgs = await prisma.organization.findMany({
+          where: { externalOrgId: rawExternalOrgId },
+          select: { id: true },
+          take: 5,
+        })
+        for (const row of orgs) candidateOrgIds.add(row.id)
+      }
+
       const organizationId = await resolveSignedWebhookOrg(prisma, encryptionKeyRing, {
         productSlug: DEEPSIGNAL_SLUG,
         rawBody,
         signatureHeader: firstHeader(request.headers[SIGNATURE_HEADER]),
+        candidateOrganizationIds: [...candidateOrgIds],
       })
       if (!organizationId) {
         // Missing/invalid signature — reject without revealing whether an org
@@ -193,19 +238,13 @@ export const registerExternalAgentRoutes = (app: FastifyInstance, deps: RouteDep
         return reply
       }
 
-      const payload = request.body
-      if (typeof payload !== 'object' || payload === null || Array.isArray(payload)) {
-        sendApiError(reply, 400, 'INVALID_BODY', 'Expected a JSON object')
-        return reply
-      }
-      const event = (payload as Record<string, unknown>).event
+      const event = body.event
       if (event !== 'insight.surfaced') {
         // Acknowledge unknown events so DeepSignal does not retry a body we do
         // not (yet) act on.
         return createApiResponse({ accepted: false, reason: 'unsupported_event' })
       }
 
-      const body = payload as Record<string, unknown>
       const insightId = resolveInsightId(body)
       if (!insightId) {
         // An `insight.surfaced` with no insight id is malformed, and it is the

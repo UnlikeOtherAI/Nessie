@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { createHash, randomUUID } from 'node:crypto'
+import { createHash, createHmac, randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
@@ -44,9 +44,8 @@ const jobsWithKey = (prisma: PrismaClient, key: string) =>
   prisma.queueJob.count({ where: { idempotencyKey: key } })
 
 runDatabaseTest('a redelivered webhook with the same delivery id is one job', async (t) => {
-  // Linear registers unconditionally — its adapter always offers a personal
-  // API key — so this exercises the real `parseWebhook`, not a stand-in.
-  registerBoardSourceAdaptersFromEnv({})
+  const secret = `linear-idempotency-${randomUUID()}`
+  registerBoardSourceAdaptersFromEnv({ NESSIE_BOARD_LINEAR_WEBHOOK_SECRET: secret })
   const prisma = new PrismaClient()
   t.after(() => prisma.$disconnect())
   const app = await buildApp(prisma)
@@ -54,22 +53,36 @@ runDatabaseTest('a redelivered webhook with the same delivery id is one job', as
   const suffix = randomUUID()
   const [tokenA, tokenB] = [`a-${suffix}`, `b-${suffix}`]
   const webhookId = `wh-${suffix}`
+  const timestamp = Date.now()
   const payload = {
     action: 'update',
     webhookId,
-    webhookTimestamp: 1_757_000_000_000,
+    webhookTimestamp: timestamp,
     data: { id: 'issue-1', teamId: 'team-1' },
   }
-  const delivery = `${webhookId}:issue-1:1757000000000`
+  const raw = JSON.stringify(payload)
+  const signature = createHmac('sha256', secret).update(raw).digest('hex')
+  const delivery = `${webhookId}:issue-1:${timestamp}`
   const keyA = `board-source-webhook:linear:${tokenA}:${delivery}`
   const keyB = `board-source-webhook:linear:${tokenB}:${delivery}`
   let successful = false
   try {
+    // Forged unsigned requests answer 202 and never enqueue a job.
+    const forged = await app.inject({
+      method: 'POST',
+      url: `/api/board-sources/webhooks/linear/${tokenA}`,
+      headers: { 'content-type': 'application/json', 'linear-signature': '0'.repeat(64) },
+      payload: raw,
+    })
+    assert.equal(forged.statusCode, 202)
+    assert.equal(await jobsWithKey(prisma, keyA), 0, 'forged webhook must not write to queue_jobs')
+
     for (const attempt of [1, 2, 3]) {
       const response = await app.inject({
         method: 'POST',
         url: `/api/board-sources/webhooks/linear/${tokenA}`,
-        payload,
+        headers: { 'content-type': 'application/json', 'linear-signature': signature },
+        payload: raw,
       })
       assert.equal(response.statusCode, 202, `attempt ${attempt}`)
     }
@@ -87,7 +100,8 @@ runDatabaseTest('a redelivered webhook with the same delivery id is one job', as
     const scoped = await app.inject({
       method: 'POST',
       url: `/api/board-sources/webhooks/linear/${tokenB}`,
-      payload,
+      headers: { 'content-type': 'application/json', 'linear-signature': signature },
+      payload: raw,
     })
     assert.equal(scoped.statusCode, 202)
     assert.equal(await jobsWithKey(prisma, keyB), 1, 'a second callback token is a second job')
@@ -104,11 +118,40 @@ runDatabaseTest('a provider with no delivery id falls back to the body hash', as
   const app = await buildApp(prisma)
   t.after(() => app.close())
   const token = `site-${randomUUID()}`
+  const tokenHash = createHash('sha256').update(token).digest('hex')
+  const suffix = randomUUID()
+  const org = await prisma.organization.create({ data: { name: `jira-wh-${suffix}` } })
+  const project = await prisma.project.create({ data: { name: 'p', organizationId: org.id } })
+  const user = await prisma.user.create({
+    data: { email: `jira-wh-${suffix}@test.local`, displayName: 'Jira fixture' },
+  })
+  const conn = await prisma.boardSourceConnection.create({
+    data: {
+      organizationId: org.id,
+      ownerUserId: user.id,
+      provider: 'jira',
+      externalAccountId: `acc-${suffix}`,
+      externalTenantId: `tenant-${suffix}`,
+      credentialCiphertext: 'unused',
+      scopes: [],
+    },
+  })
+  await prisma.boardSource.create({
+    data: {
+      organizationId: org.id,
+      projectId: project.id,
+      connectionId: conn.id,
+      provider: 'jira',
+      containerKey: `KEY-${suffix.slice(0, 6)}`,
+      container: {},
+      webhookTokenHash: tokenHash,
+    },
+  })
   // Jira sends no delivery id at all, so the bytes it re-sent are the identity.
   const payload = {
     webhookEvent: 'jira:issue_updated',
     timestamp: 1_757_000_000_000,
-    issue: { id: randomUUID() },
+    issue: { id: randomUUID(), fields: { project: { key: `KEY-${suffix.slice(0, 6)}` } } },
   }
   const later = { ...payload, timestamp: 1_757_000_000_001 }
   const keyFor = (body: unknown) =>
@@ -140,5 +183,7 @@ runDatabaseTest('a provider with no delivery id falls back to the body hash', as
     const keys = [keyFor(payload), keyFor(later)]
     if (successful) await prisma.queueJob.deleteMany({ where: { idempotencyKey: { in: keys } } })
     else t.diagnostic(`Retained synthetic webhook fixture keys: ${JSON.stringify(keys)}`)
+    await prisma.user.deleteMany({ where: { id: user.id } })
+    await prisma.organization.deleteMany({ where: { id: org.id } })
   }
 })

@@ -1,13 +1,13 @@
 import { QueueRetryAfterError } from '@nessie/runtime'
-import { boardSourceResultAuthorityFor } from '@nessie/team-admin'
 import type { PrismaClient } from '@prisma/client'
 import {
   AdapterNotRegisteredError,
   type BoardSourceProvider,
   resolveBoardSourceAdapter,
 } from '@nessie/board-sources'
-import { AT_REST_SECRET_PURPOSE, openSecret } from '@nessie/runtime'
 import {
+  boardSourceResultAuthorityFor,
+  buildBoardSourceWebhookSecrets,
   createInboundItemApplier,
   autoMatchItemAssignees,
   type BoardWatchEvent,
@@ -25,7 +25,6 @@ import {
   applyPageActivity,
   finishActivity,
   refreshSourceLabels,
-  webhookCallbackUrl,
   type BoardSourceSyncDeps,
 } from './board-source-sync.js'
 
@@ -46,6 +45,7 @@ export type BoardSourceWebhookJob = {
   headers: Record<string, string>
   rawBody: string
   token?: string
+  receivedAt?: number
 }
 
 export const processBoardSourceWebhook = async (
@@ -67,6 +67,7 @@ export const processBoardSourceWebhook = async (
     headers: job.headers,
     rawBody: job.rawBody,
     ...(job.token ? { token: job.token } : {}),
+    ...(typeof job.receivedAt === 'number' ? { receivedAt: job.receivedAt } : {}),
   }
   const delivery = adapter.parseWebhook(request)
   const sources = await findSourcesForDelivery(prisma, job, delivery.containerKey)
@@ -211,21 +212,12 @@ const webhookSecrets = (
   deps: BoardSourceSyncDeps,
   source: { webhookTokenHash: string | null; webhookSecretCiphertext: string | null },
   job: BoardSourceWebhookJob,
-) => ({
-  ...(source.webhookTokenHash ? { tokenHash: source.webhookTokenHash } : {}),
-  ...(source.webhookSecretCiphertext
-    ? {
-      signingSecret: openSecret(
-        deps.encryptionSecret,
-        source.webhookSecretCiphertext,
-        AT_REST_SECRET_PURPOSE.boardSourceWebhook,
-      ),
-    }
-    : {}),
-  ...(deps.publicApiUrl && job.token
-    ? { callbackUrl: webhookCallbackUrl(deps.publicApiUrl, job.provider, job.token) }
-    : {}),
-})
+) =>
+  buildBoardSourceWebhookSecrets(
+    { encryptionSecret: deps.encryptionSecret, publicApiUrl: deps.publicApiUrl },
+    source,
+    { provider: job.provider, ...(job.token ? { token: job.token } : {}) },
+  )
 
 /**
  * Which sources a delivery belongs to. A container key narrows it to the

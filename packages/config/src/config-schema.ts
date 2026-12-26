@@ -523,6 +523,13 @@ export const NessieConfigSchema = z.object({
     .default({}),
   // Team databases (docs/plans/2026-11-17-team-databases/storage.md).
   teamData: TeamDataConfigSchema.default({}),
+  // Deployment-level allowlists for gcloud execution provisioning (fail-closed when empty).
+  execution: z
+    .object({
+      gcloudAllowedProjects: z.array(z.string().min(1)).default([]),
+      gcloudAllowedServiceAccounts: z.array(z.string().min(1)).default([]),
+    })
+    .default({}),
 })
 export type NessieConfig = z.infer<typeof NessieConfigSchema>
 

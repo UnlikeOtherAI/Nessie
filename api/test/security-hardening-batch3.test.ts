@@ -12,8 +12,12 @@ import { registerKnowledgeTransferRoutes } from '../src/routes/knowledge-transfe
 import { registerAgentTemplateRoutes } from '../src/routes/agent-templates.js'
 import { HumanBrowserInputSchema } from '../src/contracts/browser-cloud.js'
 import { createInferenceProvider } from '../src/services/inference-providers.js'
+import { resolveSignedWebhookOrg } from '../src/services/product-webhook-secret.js'
 import { consumeRefreshToken, revokeRefreshTokenByRaw } from '../src/services/refresh-token.js'
 import { readLiveRefreshSession } from '../src/services/signed-in-scope.js'
+import { registerBoardSourceWebhookRoutes } from '../src/routes/board-sources/webhooks.js'
+import { registerRawBodyJsonParser } from '../src/lib/raw-body-json-parser.js'
+import { registerBoardSourceAdaptersFromEnv } from '@nessie/board-source-providers'
 import type { RouteDeps } from '../src/routes/types.js'
 import type { KnowledgeRouteDeps } from '../src/routes/knowledge-base-access.js'
 
@@ -419,4 +423,49 @@ test('AUTH-2: frameSession tokens cannot cross cookie/frame boundaries and misma
   } as unknown as PrismaClient
   assert.equal(await readLiveRefreshSession(framePrisma, 'raw-frame-token', new Date()), null)
   assert.equal(await revokeRefreshTokenByRaw(framePrisma, 'raw-frame-token', undefined, { expectFrameSession: false }), null)
+})
+
+test('INFRA-3 & INFRA-8: board webhook drops unsigned requests before enqueue and DeepSignal scopes secret reads O(1)', async () => {
+  // INFRA-3: forged Linear webhook returns 202 and never writes to queue_jobs.
+  registerBoardSourceAdaptersFromEnv({ NESSIE_BOARD_LINEAR_WEBHOOK_SECRET: 'linear-secret-1' })
+  let enqueued = 0
+  const whApp = Fastify()
+  registerRawBodyJsonParser(whApp)
+  registerBoardSourceWebhookRoutes(whApp, {
+    prisma: {
+      boardSource: { findMany: async () => [] },
+      queueJob: { create: async () => { enqueued += 1; return {} } },
+    },
+  } as unknown as RouteDeps)
+  try {
+    const forged = await whApp.inject({
+      method: 'POST',
+      url: '/api/board-sources/webhooks/linear/tok-1',
+      headers: { 'content-type': 'application/json', 'linear-signature': '0'.repeat(64) },
+      payload: JSON.stringify({ action: 'update', webhookTimestamp: Date.now(), data: { id: 'i1' } }),
+    })
+    assert.equal(forged.statusCode, 202)
+    assert.equal(enqueued, 0)
+  } finally {
+    await whApp.close()
+  }
+
+  // INFRA-8: empty candidateOrganizationIds returns null without touching Prisma.
+  let secretQueries = 0
+  const dsPrisma = {
+    productWebhookSecret: {
+      findMany: async () => {
+        secretQueries += 1
+        return []
+      },
+    },
+  } as unknown as PrismaClient
+  const none = await resolveSignedWebhookOrg(dsPrisma, 'enc-secret-0123456789abcdef', {
+    productSlug: 'deepsignal',
+    rawBody: Buffer.from('{}'),
+    signatureHeader: `sha256=${'a'.repeat(64)}`,
+    candidateOrganizationIds: [],
+  })
+  assert.equal(none, null)
+  assert.equal(secretQueries, 0)
 })
