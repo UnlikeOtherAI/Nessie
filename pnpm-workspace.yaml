@@ -41,3 +41,6 @@ patchedDependencies:
   # GHSA-mrhx-c7xc-m3w5: backport colinhacks/zod@a0ebf97 to the compatibility runtimes.
   zod@3.25.76: api/patches/zod@3.25.76.patch
   zod@4.6.7: api/patches/zod@4.6.7.patch
+  # Every `findUnique`/`findFirst`/`create`/`update` rebuilt the model's whole field map (1.8 ms for
+  # Organization); one map per model now. See docs/standards/build-and-release.md.
+  '@prisma/client@6.19.3': api/patches/@prisma__client@6.19.3.patch
