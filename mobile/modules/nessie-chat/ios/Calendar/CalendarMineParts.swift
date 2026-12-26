@@ -92,7 +92,11 @@ struct TicketsToPlan: View {
 
   var body: some View {
     if groups.isEmpty {
-      if nothingToAnswer { NessieSection(planText("plan.title")) { PlanNote(planText("plan.nothing")) } }
+      if nothingToAnswer {
+        NessieSection(planText("plan.title")) {
+          PlanNote(planText("plan.nothing")).padding(.vertical, NessieSpace.s12)
+        }
+      }
     } else {
       ForEach(["late", "due", "later"].filter { groups[$0] != nil }, id: \.self) { group in
         let tickets = groups[group] ?? []
