@@ -73,7 +73,7 @@
       "Drafting and organising email, creating a Meet link and saving a file into Nessie do not wait."
     ],
     "after": [
-      "To let an agent make calendar changes for you without asking, open your account and use <strong>Calendar assistance</strong> → <strong>Let an agent handle calendar actions…</strong>. Choose <strong>Act whenever I ask, without confirming</strong>, or <strong>Decide within a note I write</strong> and describe what it may decide. Your note is checked against what the request says, so a cancellation, and a change that does not name an event’s guests, still wait for you. This covers requests you make, never schedules or automations, and never sending email."
+      "To let an agent make calendar changes for you without asking, open your account and use <strong>Calendar assistance</strong> → <strong>Let an agent handle calendar actions…</strong>. Choose <strong>Act whenever I ask, without confirming</strong>, or <strong>Decide within a note I write</strong> and describe what it may decide. Your note is checked against what the request says, so a cancellation, and any change to an event that already has guests, still wait for you. This covers requests you make, never schedules or automations, and never sending email."
     ]
   },
   "words": {

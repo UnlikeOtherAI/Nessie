@@ -347,6 +347,12 @@ export const resolveStandingConsentForToolCall = async (
   if (input.toolName === 'calendar_event_cancel' || !Array.isArray(attendees) || attendees.length === 0) {
     return { outcome: 'ask' }
   }
+  // The guests a change names replace the ones the event had, and the provider
+  // mails whoever is dropped. The arguments do not say who that is, so only a
+  // change to an event nobody else is on yet can be weighed.
+  if (input.toolName === 'calendar_event_update' && await reachesOthers(input.updateReachesOthers)) {
+    return { outcome: 'ask' }
+  }
   if (!grant.boundary || grant.boundary.trim().length === 0) {
     // A judged grant with no boundary has nothing to judge against, so it asks
     // rather than inventing one.

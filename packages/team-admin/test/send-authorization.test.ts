@@ -318,11 +318,13 @@ test('a judged grant asks when the call does not name who would be mailed', asyn
     assert.deepEqual(await resolve('calendar_event_update', args, judged, async () => true), { outcome: 'ask' })
   }
   assert.deepEqual(await resolve('calendar_event_cancel', { eventId: 'e1' }, judged), { outcome: 'ask' })
-  // Named guests are something the judge can weigh.
-  assert.equal(
-    (await resolve('calendar_event_update', { eventId: 'e1', attendees: ['jana@example.test'] }, judged)).outcome,
-    'judge',
-  )
+  // Named guests on an event nobody else is on yet are something the judge can weigh.
+  const named = { eventId: 'e1', attendees: ['jana@example.test'] }
+  assert.equal((await resolve('calendar_event_update', named, judged, async () => false)).outcome, 'judge')
+  assert.equal((await resolve('calendar_event_create', { attendees: ['jana@example.test'] }, judged)).outcome, 'judge')
+  // A replacement list drops guests the arguments never name, and they are mailed too.
+  assert.deepEqual(await resolve('calendar_event_update', named, judged, async () => true), { outcome: 'ask' })
+  assert.deepEqual(await resolve('calendar_event_update', named, judged), { outcome: 'ask' }, 'unread counts as yes')
 })
 
 test('a judged grant with no boundary asks rather than inventing one', async () => {
