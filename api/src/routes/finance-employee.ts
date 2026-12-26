@@ -11,7 +11,7 @@ import { interactivePresence } from '../services/secret-reveal-verification.js'
 import { requireMailMutationRequest } from './connected-mail-route-context.js'
 import { receiptSuggestionDeps } from './finance-cash-receipt-category.js'
 import { createFinanceNativeRouteBoundary, parseFinanceNativeTransport as parse, sendFinanceNativeTransportError } from './finance-native-boundary.js'
-import { financeBookScope, readFinanceEntityQuery } from '../services/finance-entities/scope.js'
+import { readFinanceEntityQuery, resolveFinanceEntityKey } from '../services/finance-entities/scope.js'
 import type { RouteDeps } from './types.js'
 
 export const noFields = z.object({}).strict()
@@ -51,12 +51,16 @@ export function registerEmployeeReceiptRoutes(app: FastifyInstance, deps: RouteD
   // A list follows the business it is asked for; one receipt is found by its own id anywhere in the team.
   // Generic so the ids keep the types the caller's tenant gives them.
   type Tenant = { organizationId: string; teamId?: string | null }
-  const queueScope = async <T extends Tenant>(tenant: T, entityRef?: string) => {
+  const queueScope = async <T extends Tenant>(tenant: T, entityRef?: string, options?: { includeArchived: true }) => {
     const team = { organizationId: tenant.organizationId as T['organizationId'],
       teamId: tenant.teamId as NonNullable<T['teamId']> }
-    if (!entityRef) return team
-    return { ...team, entityKey: (await financeBookScope(deps.prisma, tenant, entityRef)).entityKey }
+    const named = entityRef ? await resolveFinanceEntityKey(deps.prisma, team, entityRef, options) : undefined
+    return { ...team, entityKey: named?.entityKey }
   }
+  // Opening the original or deciding acts on one receipt. The business the request names must hold it, and may
+  // have been archived since; an app that names none reaches the receipt in its own books.
+  const receiptScope = <T extends Tenant>(tenant: T, entityRef?: string) =>
+    queueScope(tenant, entityRef, { includeArchived: true })
   const grants = [{ resourceType: 'finance_cash', action: 'view' }, { resourceType: 'finance_cash', action: 'edit' }] as const
   const upload = { bodyLimit: 14 * 1024 * 1024 + 1024 }
   app.get(me, (req, res) => own(req, res, async access => {
@@ -114,16 +118,19 @@ export function registerEmployeeReceiptRoutes(app: FastifyInstance, deps: RouteD
   app.get(queue + '/:id/original', (req, res) => staff(req, res, false, async (actor, protect) => {
     interactivePresence(req, actor)
     const ref = parse(params, req.params, res)
-    if (!ref || !parse(noFields, readFinanceEntityQuery(req).query, res)) return
-    const file = await protect(grants, () => employeeOriginal(deps.prisma, deps.fileService,
-      { organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId! }, ref.id))
+    const { entityRef, query } = readFinanceEntityQuery(req)
+    if (!ref || !parse(noFields, query, res)) return
+    const file = await protect(grants, async () => employeeOriginal(deps.prisma, deps.fileService,
+      await receiptScope(actor.tenant, entityRef), ref.id))
     return deliver(res, file)
   }))
   app.post(queue + '/:id', (req, res) => staff(req, res, true, async (actor, protect) => {
     interactivePresence(req, actor)
     const ref = parse(params, req.params, res)
-    if (!ref || !parse(noFields, readFinanceEntityQuery(req).query, res)) return
+    const { entityRef, query } = readFinanceEntityQuery(req)
+    if (!ref || !parse(noFields, query, res)) return
     const input = parse(review, req.body, res)
-    if (input) return protect(grants, () => reviewEmployeeReceipt(deps.prisma, actor, ref.id, input))
+    if (input) return protect(grants, async () => reviewEmployeeReceipt(deps.prisma, actor, ref.id, input,
+      (await receiptScope(actor.tenant, entityRef)).entityKey))
   }))
 }
