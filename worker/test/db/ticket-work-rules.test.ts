@@ -165,7 +165,8 @@ runDatabaseTest('a project keeps as many rules as are always told, and swaps one
   }
 
   // Ended work changes nothing any more.
-  await prisma.agentTicketWork.update({ where: { id: work.id }, data: { status: 'done', endedAt: new Date() } })
+  await prisma.agentTicketWork.update({ where: { id: work.id },
+    data: { status: 'done', endedAt: new Date(), endedReason: 'left_flow' } })
   const late = await save({ content: wanted, fromComment: asked, replaces: now[1]!.id })
   assert.equal(late.success, false)
   assert.match(late.output, /still going/)
