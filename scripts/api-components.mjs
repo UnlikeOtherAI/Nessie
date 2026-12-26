@@ -860,7 +860,7 @@ export const API_COMPONENTS = [
       'api/src/routes/email-*.ts',
       'api/src/routes/gmail-*.ts',
       'api/src/routes/integrations.ts',
-      'api/src/routes/integrations/deeptest.ts',
+      'api/src/routes/integrations/deeptest*.ts',
       'api/src/routes/integrations/external-agent.ts',
       'api/src/routes/integrations/handoff-builders.ts',
       'api/src/routes/integrations/handoffs.ts',

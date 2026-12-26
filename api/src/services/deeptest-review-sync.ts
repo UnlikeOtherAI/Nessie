@@ -8,18 +8,41 @@ import {
 
 const DEFAULT_PACK = 'software-security'
 
+/**
+ * How old a review nobody here started must be before it is taken in. Nessie writes its own
+ * review down only once DeepTest has answered; a read in between would take its tracks in as
+ * reviews of their own, and the review itself could then not be saved.
+ */
+const ADOPT_AFTER_MS = 5 * 60_000
+
 export type SyncableProject = {
   id: string
   securityProject: { repositoryUrl: string; repositoryLabel: string; branch: string } | null
   securityProjectReviews: Array<{
     id: string
     investigationId: string
+    trackInvestigations?: unknown
     branch: string
     commit: string | null
     startedAt: Date
     finishedAt: Date | null
     state: string
   }>
+}
+
+export const collectOwnedInvestigationIds = (
+  reviews: Array<{ investigationId: string; trackInvestigations?: unknown }>,
+): Set<string> => {
+  const owned = new Set<string>()
+  for (const row of reviews) {
+    if (row.investigationId) owned.add(row.investigationId)
+    if (row.trackInvestigations && typeof row.trackInvestigations === 'object') {
+      for (const value of Object.values(row.trackInvestigations as Record<string, unknown>)) {
+        if (typeof value === 'string' && value) owned.add(value)
+      }
+    }
+  }
+  return owned
 }
 
 export const canonicalRepoUrl = (host: 'git' | 'github' | 'gitlab', repository: string): string => {
@@ -105,23 +128,20 @@ export const adoptMatchingInvestigations = async (
     }
   }
 
-  const projectIds = projects.map((project) => project.id)
-  const existingKeys = new Set<string>()
-  for (const project of projects) {
-    for (const review of project.securityProjectReviews) {
-      existingKeys.add(`${project.id}:${review.investigationId}`)
-    }
-  }
+  const settledBefore = Date.now() - ADOPT_AFTER_MS
+  // A multi-track job runs one investigation per track; all of them are the one review it is.
+  const owned = collectOwnedInvestigationIds(projects.flatMap((project) => project.securityProjectReviews))
   if (typeof deps.prisma.securityProjectReview.findMany === 'function') {
+    // The whole organisation, not just these projects: a review started from another project of
+    // the same repository belongs to the people in that project.
     const persisted = await deps.prisma.securityProjectReview
       .findMany({
-        where: { projectId: { in: projectIds } },
-        select: { projectId: true, investigationId: true },
+        where: { organizationId: ctx.organizationId },
+        select: { investigationId: true, trackInvestigations: true },
       })
-      .catch(() => [])
-    for (const row of persisted) {
-      existingKeys.add(`${row.projectId}:${row.investigationId}`)
-    }
+      .catch(() => null)
+    if (!persisted) return
+    for (const id of collectOwnedInvestigationIds(persisted)) owned.add(id)
   }
 
   for (const inv of remote) {
@@ -129,9 +149,9 @@ export const adoptMatchingInvestigations = async (
     const shortKey = repoShortKey(inv.source?.display_name)
     const matched = byExact.get(exactKey) ?? byShort.get(shortKey) ?? null
     if (!matched?.securityProject) continue
-    const compositeKey = `${matched.id}:${inv.id}`
-    if (existingKeys.has(compositeKey)) continue
-    existingKeys.add(compositeKey)
+    if (owned.has(inv.id)) continue
+    if (inv.created_at && Date.parse(inv.created_at) > settledBefore) continue
+    owned.add(inv.id)
 
     const startedAt = inv.started_at
       ? new Date(inv.started_at)

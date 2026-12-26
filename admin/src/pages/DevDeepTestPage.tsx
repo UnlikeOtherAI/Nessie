@@ -5,7 +5,7 @@ import { useLocation, useParams } from 'react-router-dom'
 import { AskToSignDialog } from '../components/features/deep-test/AskToSignDialog'
 import { DeepTestAgreementPage } from '../components/features/deep-test/DeepTestAgreementPage'
 import { DeepTestHome } from '../components/features/deep-test/DeepTestHome'
-import { hasDeepTestAccess } from '../components/features/deep-test/deep-test-model'
+import { hasDeepTestAccess } from '../lib/deep-test-model'
 import {
   DEEP_TEST_AGREEMENT_PATH,
   DEEP_TEST_EXAMPLE_PATH,

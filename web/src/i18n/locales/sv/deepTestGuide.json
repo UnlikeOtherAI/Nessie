@@ -59,6 +59,34 @@
       "DeepTests startsida har en flik <strong>Projekt</strong> som listar varje säkerhetsprojekt med dess senaste granskning, hur stor del av förrådet som kontrollerades och de öppna fynden."
     ]
   },
+  "tracks": {
+    "title": "Välj vad som granskas",
+    "text": [
+      "En granskning kör upp till tre spår sida vid sida. Du väljer dem när du skapar ett projekt eller startar en granskning."
+    ],
+    "steps": [
+      "Välj <strong>Starta en granskning</strong> eller <strong>Granska igen</strong>, bocka för spåren under <strong>Granskningsspår</strong> och starta granskningen.",
+      "Om du bara vill granska ändringar väljer du <strong>Delvis granskning</strong> och anger den commit eller gren som ska jämföras.",
+      "Varje spår har ett eget kort med förlopp och fynd. <strong>Pausa</strong>, <strong>Återuppta</strong>, <strong>Försök igen</strong> och <strong>Avbryt</strong> gäller bara det spåret."
+    ],
+    "terms": [
+      {
+        "term": "Säkerhetsgranskning",
+        "meaning": "Läser koden efter svagheter och kontroller som saknas."
+      },
+      {
+        "term": "Arkitektur",
+        "meaning": "Läser hur systemets delar passar ihop och vad som beror på vad."
+      },
+      {
+        "term": "Decepticon",
+        "meaning": "Angriper ett system i drift för att se vad som ger efter. Det körs bara där DeepTest har ställts in för det och bara mot mål som de godkända reglerna omfattar. Annars misslyckas spåret och säger varför."
+      }
+    ],
+    "after": [
+      "Så länge sidan visar <strong>Live</strong> syns förlopp och nya fynd direkt. Spår, liveförlopp och rapporter finns tills vidare bara i webbappen."
+    ]
+  },
   "findings": {
     "title": "Läs fynden",
     "steps": [
@@ -122,6 +150,17 @@
       "Läs <strong>Vad den här granskningen inte kan säga dig</strong> innan du behandlar ett rent resultat som bevis."
     ]
   },
+  "reports": {
+    "title": "Skapa en rapport",
+    "steps": [
+      "Öppna projektet och välj <strong>Rapporter</strong>. DeepTest skapar en HTML- och en JSON-rapport varje gång ett spår blir klart.",
+      "För att skapa en till väljer du ett spår och ett format (HTML, JSON, Markdown eller PDF) och sedan <strong>Skapa rapport</strong>.",
+      "När det står <strong>Klar</strong> väljer du <strong>Visa</strong> för att läsa den eller <strong>Ladda ned</strong> för att spara den. En PDF kan bara laddas ned."
+    ],
+    "after": [
+      "En rapport innehåller samma svaga punkter som fynden, så dela den lika försiktigt."
+    ]
+  },
   "people": {
     "title": "Välj vem som kan öppna ett projekt",
     "steps": [
@@ -150,12 +189,16 @@
         "meaning": "En granskning körs."
       },
       {
+        "term": "Pausad",
+        "meaning": "Någon har pausat granskningen. <strong>Återuppta</strong> fortsätter den."
+      },
+      {
         "term": "Avslutad",
         "meaning": "Den senaste granskningen är klar."
       },
       {
         "term": "Behöver dig",
-        "meaning": "Granskningen stoppades och behöver något från dig, till exempel ny åtkomst till förrådet."
+        "meaning": "Vissa kontroller kunde inte slutföras. <strong>Försök igen</strong> gör om dem."
       },
       {
         "term": "Stoppad",

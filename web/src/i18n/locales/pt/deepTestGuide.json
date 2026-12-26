@@ -59,6 +59,34 @@
       "A página inicial do DeepTest tem um separador <strong>Projetos</strong> que lista cada projeto de segurança com a sua revisão mais recente, a parte do repositório verificada e as conclusões abertas."
     ]
   },
+  "tracks": {
+    "title": "Escolher o que é revisto",
+    "text": [
+      "Uma revisão executa até três vertentes em paralelo. Escolha-as ao criar um projeto ou ao iniciar uma revisão."
+    ],
+    "steps": [
+      "Escolha <strong>Iniciar uma revisão</strong> ou <strong>Rever de novo</strong>, assinale as vertentes em <strong>Vertentes da revisão</strong> e inicie a revisão.",
+      "Para verificar só o que mudou, escolha <strong>Revisão parcial</strong> e indique o commit ou a branch de comparação.",
+      "Cada vertente tem o seu próprio cartão com o progresso e as conclusões. <strong>Pausar</strong>, <strong>Retomar</strong>, <strong>Tentar novamente</strong> e <strong>Cancelar</strong> afetam apenas essa vertente."
+    ],
+    "terms": [
+      {
+        "term": "Revisão de segurança",
+        "meaning": "Lê o código à procura de fraquezas e de verificações em falta."
+      },
+      {
+        "term": "Arquitetura",
+        "meaning": "Lê como as partes do sistema encaixam e o que depende de quê."
+      },
+      {
+        "term": "Decepticon",
+        "meaning": "Ataca um sistema em funcionamento para ver o que cede. Só funciona onde o DeepTest foi preparado para isso e só contra alvos abrangidos pelas regras aprovadas. Caso contrário, a vertente falha e diz porquê."
+      }
+    ],
+    "after": [
+      "Enquanto a página indicar <strong>Em direto</strong>, o progresso e as novas conclusões aparecem no momento. Por agora, as vertentes, o progresso em direto e os relatórios existem apenas na aplicação web."
+    ]
+  },
   "findings": {
     "title": "Ler as conclusões",
     "steps": [
@@ -122,6 +150,17 @@
       "Leia <strong>O que esta revisão não consegue dizer</strong> antes de tratar um resultado limpo como prova."
     ]
   },
+  "reports": {
+    "title": "Obter um relatório",
+    "steps": [
+      "Abra o projeto e escolha <strong>Relatórios</strong>. O DeepTest cria um relatório HTML e um JSON sempre que uma vertente termina.",
+      "Para criar outro, escolha uma vertente e um formato (HTML, JSON, Markdown ou PDF) e depois <strong>Gerar relatório</strong>.",
+      "Quando indicar <strong>Pronto</strong>, escolha <strong>Ver</strong> para o ler ou <strong>Transferir</strong> para o guardar. Um PDF só pode ser transferido."
+    ],
+    "after": [
+      "Um relatório lista os mesmos pontos fracos que as conclusões, por isso partilhe-o com o mesmo cuidado."
+    ]
+  },
   "people": {
     "title": "Escolher quem pode abrir um projeto",
     "steps": [
@@ -150,12 +189,16 @@
         "meaning": "Uma revisão está a decorrer."
       },
       {
+        "term": "Em pausa",
+        "meaning": "Alguém pôs a revisão em pausa. <strong>Retomar</strong> continua-a."
+      },
+      {
         "term": "Terminada",
         "meaning": "A revisão mais recente terminou."
       },
       {
         "term": "Precisa de si",
-        "meaning": "A revisão parou e precisa de algo da sua parte, por exemplo de um novo acesso ao repositório."
+        "meaning": "Algumas verificações não puderam ser concluídas. <strong>Tentar novamente</strong> repete-as."
       },
       {
         "term": "Parada",

@@ -59,6 +59,34 @@
       "DeepTest 的主页上有一个<strong>项目</strong>标签页，会列出每个安全项目，以及其最新审阅、已检查的代码仓库比例和未处理的发现。"
     ]
   },
+  "tracks": {
+    "title": "选择要审阅的内容",
+    "text": [
+      "一次审阅最多可同时运行三个方向。你可以在创建项目或开始审阅时选择。"
+    ],
+    "steps": [
+      "选择<strong>开始审阅</strong>或<strong>再次审阅</strong>，在<strong>审阅方向</strong>下勾选方向，然后开始审阅。",
+      "若只检查变更，请选择<strong>部分审阅</strong>，并输入用于比较的提交或分支。",
+      "每个方向都有自己的卡片，显示进度和发现。<strong>暂停</strong>、<strong>继续</strong>、<strong>重试</strong>和<strong>取消</strong>只作用于该方向。"
+    ],
+    "terms": [
+      {
+        "term": "安全审阅",
+        "meaning": "阅读代码，查找弱点和缺少的检查。"
+      },
+      {
+        "term": "架构",
+        "meaning": "阅读系统各部分如何配合，以及哪些部分相互依赖。"
+      },
+      {
+        "term": "Decepticon",
+        "meaning": "攻击正在运行的系统，看哪里会失守。只有在 DeepTest 已为此完成设置时才会运行，而且只针对已批准规则所涵盖的目标。否则该方向会失败并说明原因。"
+      }
+    ],
+    "after": [
+      "页面显示<strong>实时</strong>时，进度和新发现会立即出现。选择方向、实时进度和报告目前仅在网页应用中提供。"
+    ]
+  },
   "findings": {
     "title": "阅读发现",
     "steps": [
@@ -122,6 +150,17 @@
       "在将无问题的结果视为证明之前，请先阅读<strong>本次审阅无法说明的内容</strong>。"
     ]
   },
+  "reports": {
+    "title": "获取报告",
+    "steps": [
+      "打开项目并选择<strong>报告</strong>。每当一个方向完成，DeepTest 都会生成一份 HTML 报告和一份 JSON 报告。",
+      "若要再生成一份，请选择方向和格式（HTML、JSON、Markdown 或 PDF），然后选择<strong>生成报告</strong>。",
+      "显示<strong>就绪</strong>后，选择<strong>查看</strong>即可阅读，选择<strong>下载</strong>即可保存。PDF 只能下载。"
+    ],
+    "after": [
+      "报告列出的弱点与发现相同，请同样谨慎地分享。"
+    ]
+  },
   "people": {
     "title": "选择可以打开项目的人员",
     "steps": [
@@ -150,12 +189,16 @@
         "meaning": "审阅正在运行。"
       },
       {
+        "term": "已暂停",
+        "meaning": "有人暂停了审阅。选择<strong>继续</strong>即可接着进行。"
+      },
+      {
         "term": "已结束",
         "meaning": "最近一次审阅已完成。"
       },
       {
         "term": "需要你处理",
-        "meaning": "审阅已停止，需要你提供某些内容，例如对代码仓库的新访问权限。"
+        "meaning": "部分检查未能完成。选择<strong>重试</strong>即可再次执行。"
       },
       {
         "term": "已停止",
