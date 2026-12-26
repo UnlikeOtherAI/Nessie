@@ -39,7 +39,8 @@ import {
 } from '@nessie/team-admin'
 
 import { canUserReadRunDerivedRecord, filterReadableRunDerivedIds, runIsSearchSafe } from './run-derived-read.js'
-import { organizationPersonNames } from './organization-person-names.js'
+import { organizationPersonNames, preloadPersonNames } from './organization-person-names.js'
+import { requestAdmissionFactsOf } from './request-admission-cache.js'
 
 // These route-facing names keep their established API while the work itself is
 // shared with the personal assistant in @nessie/team-admin.
@@ -200,14 +201,23 @@ export const listBoardTasksForUser = async (
   options: Parameters<typeof listBoardTasks>[2],
   viewer: TaskViewer,
 ) => {
-  const projectViewer = { ...viewer, isOrganizationAdmin: viewer.isOrganizationAdmin ?? false }
+  const admitted = requestAdmissionFactsOf(viewer.sourceActor)
+  const viewerIsGuest = admitted && admitted.teamId === viewer.teamId && admitted.userId === viewer.userId
+    ? admitted.isGuest
+    : undefined
+  const projectViewer = {
+    ...viewer,
+    isOrganizationAdmin: viewer.isOrganizationAdmin ?? false,
+    ...(viewerIsGuest !== undefined ? { viewerIsGuest } : {}),
+  }
   const canonical = board.managedSourceId ? await linearReadableProjectIds(prisma, board.id, projectViewer) : undefined
   const editable = canonical ? await Promise.all(canonical.map(async projectId => ({ projectId,
     edit: await canModifyProject(prisma, projectViewer, projectId) }))) : undefined
-  const [{ tasks, truncated }, home] = await Promise.all([
+  const [{ tasks, truncated }, home, taskVisibility] = await Promise.all([
     listBoardTasks(prisma, board, { ...options,
       ...(canonical ? { accessibleProjectIds: canonical } : {}) }),
     prisma.project.findUnique({ where: { id: board.projectId }, select: { archivedAt: true } }),
+    projectTaskVisibilityFor(prisma, projectViewer),
   ])
   for (const task of tasks) {
     if (editable) task.viewerCanEdit = editable.some(row => row.projectId === task.projectId && row.edit)
@@ -221,21 +231,30 @@ export const listBoardTasksForUser = async (
     const home = task.boardId ?? board.id
     homes.set(home, [...(homes.get(home) ?? []), task])
   }
-  const groups = await Promise.all([...homes].map(async ([homeId, cards]) => {
-    const home = homeId === board.id ? board : await loadEpicBoard(prisma, homeId)
-    return home ? withBoardEpics(prisma, home, cards, { isReadable }) : { tasks: [], epics: [] }
-  }))
+  const [groups, openDependencies, personNames] = await Promise.all([
+    Promise.all([...homes].map(async ([homeId, cards]) => {
+      const home = homeId === board.id ? board : await loadEpicBoard(prisma, homeId)
+      return home
+        ? withBoardEpics(prisma, home, cards, {
+            isReadable,
+            preloadedFromBoard: !board.managedSourceId && homeId === board.id,
+          })
+        : { tasks: [], epics: [] }
+    })),
+    countOpenDependencies(prisma, visible.map(card => card.id), dependencyReaderOf(
+      prisma, viewer, taskVisibility)),
+    preloadPersonNames(
+      organizationPersonNames(prisma, viewer, viewer.personDisplays),
+      visible.flatMap((task) => [task.assigneeUserId, task.ownerUserId].filter((id): id is string => Boolean(id))),
+    ),
+  ])
   const projected = new Map(groups.flatMap(group => group.tasks).map(task => [task.id, task]))
   const cards = visible.flatMap(task => projected.has(task.id) ? [projected.get(task.id)!] : [])
   const epics = groups.flatMap(group => group.epics)
-  const [shown, openDependencies] = await Promise.all([
-    projectTicketActors(prisma, cards, {
-      organizationId: viewer.organizationId, teamId: viewer.teamId, viewerUserId: viewer.userId,
-      personNames: organizationPersonNames(prisma, viewer, viewer.personDisplays),
-    }),
-    countOpenDependencies(prisma, cards.map(card => card.id), dependencyReaderOf(
-      prisma, viewer, await projectTaskVisibilityFor(prisma, projectViewer))),
-  ])
+  const shown = await projectTicketActors(prisma, cards, {
+    organizationId: viewer.organizationId, teamId: viewer.teamId, viewerUserId: viewer.userId,
+    personNames,
+  })
   return {
     tasks: shown.map(card => ({ ...card, openDependencyCount: openDependencies.get(card.id) ?? 0 })),
     truncated, epics,

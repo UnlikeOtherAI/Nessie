@@ -12,7 +12,12 @@ export type LivePersonDisplay = {
 }
 type DisplayPrisma = Pick<PrismaClient, 'organization' | 'team' | 'user'>
 export type LivePersonDisplayInput = {
-  organizationId: string; teamId: string; userIds: readonly string[]; identity?: UoaSessionIdentity
+  organizationId: string
+  teamId: string
+  userIds: readonly string[]
+  identity?: UoaSessionIdentity
+  /** Same-request preloaded `Organization.externalOrgId`; skips redundant org lookup. */
+  externalOrgId?: string | null
 }
 export type LivePersonDisplayResolver = {
   resolve(prisma: DisplayPrisma, input: LivePersonDisplayInput): Promise<LivePersonDisplay[]>
@@ -34,8 +39,9 @@ export const createLivePersonDisplayResolver = (deps: UoaRosterDeps = {}): LiveP
     const userIds = [...new Set(input.userIds)].sort()
     if (!userIds.length) return []
     if (userIds.length > 1000) throw new UoaRosterUnavailableError('The requested people page is too large.')
-    const organization = await prisma.organization.findUnique({ where: { id: input.organizationId },
-      select: { externalOrgId: true } })
+    const organization = input.externalOrgId !== undefined
+      ? { externalOrgId: input.externalOrgId }
+      : await prisma.organization.findUnique({ where: { id: input.organizationId }, select: { externalOrgId: true } })
     if (!organization) throw new UoaRosterIdentityError('The selected organisation is unavailable.')
     if (!organization.externalOrgId) {
       const rows = await prisma.user.findMany({ where: { id: { in: userIds }, uoaSub: null,
@@ -46,16 +52,18 @@ export const createLivePersonDisplayResolver = (deps: UoaRosterDeps = {}): LiveP
         email: row.email, avatarUrl: row.avatarUrl,avatarAttachmentId:row.avatarAttachmentId, lifecycle: null }))
     }
     const externalOrgId = organization.externalOrgId
-    const team = await prisma.team.findFirst({ where: { id: input.teamId, externalOrgId,
-      project: { organizationId: input.organizationId }, externalTeamId: { not: null } },
-      select: { externalTeamId: true } })
+    const [team, users] = await Promise.all([
+      prisma.team.findFirst({ where: { id: input.teamId, externalOrgId,
+        project: { organizationId: input.organizationId }, externalTeamId: { not: null } },
+        select: { externalTeamId: true } }),
+      prisma.user.findMany({ where: { id: { in: userIds } }, select: { id: true, uoaSub: true } }),
+    ])
     const identity = input.identity
     if (!team?.externalTeamId || !identity || identity.tokenVersion === null
       || identity.organizationId !== externalOrgId
       || identity.teamId !== team.externalTeamId) {
       throw new UoaRosterIdentityError('The selected team proof is unavailable.')
     }
-    const users = await prisma.user.findMany({ where: { id: { in: userIds } }, select: { id: true, uoaSub: true } })
     if (users.some(user => !user.uoaSub)) throw new UoaRosterIdentityError('A person has an unresolved identity binding.')
     const subjects = users.map(user => user.uoaSub!).sort()
     const key = liveCacheKey(externalOrgId, identity, team.externalTeamId, ...subjects)

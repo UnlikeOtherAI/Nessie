@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Faster API request admission and read queries across core surfaces",
+  "changes": [
+    "Collapsed local session request admission and UOA consume checks into single SQL round trips, and reused same-request admission facts across section checks, alert reads, knowledge viewers, and display-name lookups.",
+    "Removed redundant guest-setup, mailbox, task, and agent visibility joins from alerts, agents, boards, tasks, threads, unread counts, and knowledge listings."
+  ]
+}

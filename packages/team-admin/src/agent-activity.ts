@@ -16,6 +16,8 @@ export const agentActivityChannelWhere = (scope: AgentEntitlementScope): Prisma.
     organizationId: scope.organizationId,
     teamId: scope.teamId,
     userId: scope.userId,
+    ...(scope.readableMailboxIds !== undefined ? { readableMailboxIds: scope.readableMailboxIds } : {}),
+    ...(scope.viewerIsGuest !== undefined ? { viewerIsGuest: scope.viewerIsGuest } : {}),
   })
 
 type LatestMessageRow = { agent_id: string; created_at: Date }
@@ -47,17 +49,20 @@ const loadAgentActivity = async (
   prisma: PrismaClient,
   agentIds: string[],
   scope: AgentEntitlementScope,
+  visibleChannelIds?: readonly string[],
 ): Promise<Map<string, AgentActivity>> => {
   const activity = new Map<string, AgentActivity>(agentIds.map((id) => [id, { messages: [], runs: [] }]))
   if (agentIds.length === 0) return activity
-  const channels = await prisma.channel.findMany({
-    where: agentActivityChannelWhere(scope),
-    select: { id: true },
-  })
-  if (channels.length === 0) return activity
+  const channelIds = visibleChannelIds !== undefined
+    ? [...visibleChannelIds]
+    : (await prisma.channel.findMany({
+        where: agentActivityChannelWhere(scope),
+        select: { id: true },
+      })).map((channel) => channel.id)
+  if (channelIds.length === 0) return activity
   const agents = Prisma.sql`unnest(${agentIds}::uuid[]) AS a(id)`
   const visibleThreads = Prisma.sql`(
-    SELECT t.id FROM "threads" t WHERE t.channel_id = ANY(${channels.map((channel) => channel.id)}::uuid[])
+    SELECT t.id FROM "threads" t WHERE t.channel_id = ANY(${channelIds}::uuid[])
   )`
   const [messages, runs] = await Promise.all([
     prisma.$queryRaw<LatestMessageRow[]>(Prisma.sql`
@@ -110,7 +115,8 @@ export const mapEntitledAgentRecords = async (
   prisma: PrismaClient,
   agents: Array<Omit<Parameters<typeof mapAgentRecord>[0], 'messages' | 'runs'>>,
   scope: AgentEntitlementScope,
+  visibleChannelIds?: readonly string[],
 ): Promise<AgentRecord[]> => {
-  const activity = await loadAgentActivity(prisma, agents.map((agent) => agent.id), scope)
+  const activity = await loadAgentActivity(prisma, agents.map((agent) => agent.id), scope, visibleChannelIds)
   return agents.map((agent) => mapAgentRecord({ ...agent, ...activity.get(agent.id) }))
 }

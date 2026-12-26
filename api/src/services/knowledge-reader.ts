@@ -5,11 +5,13 @@ import {
   type KnowledgePageRecord, type KnowledgePageVersionRecord, type KnowledgeProvider, type KnowledgeSpaceRecord,
   type SpaceViewer, type SpaceViewerPrincipal,
 } from '@nessie/knowledge'
+import { listVisibleAgentIdsForUser } from '@nessie/db'
 import { resolveDisclosureViewer, resolveLiveEntitlements, type LiveEntitlements, type DisclosureViewer } from '@nessie/runtime'
-import type { AuthorizedActionContext } from '@nessie/schemas'
+import { isAdminRole, type AuthorizedActionContext } from '@nessie/schemas'
 import type { ServerContext } from '../lib/server-context.js'
 import { enterKnowledgeInferenceActorContext } from './knowledge-inference-origin.js'
 import { apiKnowledgeProviderOptions, type KnowledgeProviderDeps } from './knowledge-provider-options.js'
+import { requestAdmissionFactsOf } from './request-admission-cache.js'
 import { requestUoaReadOf } from './request-uoa-read.js'
 
 export type KnowledgeReaderDeps = KnowledgeProviderDeps & Pick<ServerContext, 'prisma' | 'uoaReadDeps'> & {
@@ -48,13 +50,62 @@ export const createKnowledgeReader = (deps: KnowledgeReaderDeps) => {
     }
     const userId = actorContext.actionContext.effectiveUserId
       ?? (actorType === 'user' ? actorId : null)
+    const admitted = requestAdmissionFactsOf(actorContext)
+    const admittedMatches = Boolean(
+      admitted
+      && userId
+      && admitted.organizationId === actorContext.tenant.organizationId
+      && admitted.teamId === teamId
+      && admitted.userId === userId,
+    )
+    const viewerIsGuest = admittedMatches ? admitted!.isGuest : undefined
+    const localOrganizationRole = admittedMatches && !admitted!.externalOrgId
+      ? (admitted!.localRole ?? null)
+      : undefined
     const liveEntitlements = userId
       ? prepared ?? await resolveLive(prisma, {
           organizationId: actorContext.tenant.organizationId,
           userId,
           uoaIdentity: actorContext.actionContext.uoaIdentity,
           uoaReadScope: requestUoaReadOf(actorContext),
+          ...(admittedMatches && !admitted!.externalOrgId
+            ? {
+                prefetched: {
+                  organization: { externalOrgId: null },
+                  principal: { uoaSub: null },
+                  localActiveMember: true,
+                },
+              }
+            : {}),
         }, deps.uoaReadDeps)
+      : undefined
+    const canPreloadVisibleAgents = Boolean(
+      userId
+      && teamId
+      && liveEntitlements
+      && liveEntitlements.kind !== 'denied'
+      && typeof prisma.agent?.findMany === 'function',
+    )
+    const uoa = liveEntitlements?.kind === 'uoa'
+    const resolvedRole = uoa ? liveEntitlements.organizationRole : localOrganizationRole
+    // The disclosure viewer also reads agents bound to nothing when an administrator who is no
+    // guest asks. A paired credential arrives without the admission facts that settle that, so
+    // it reads its own list; the shorter one would hide documents the same person's session shows.
+    const disclosureReadsSameAgents = viewerIsGuest === true
+      || (viewerIsGuest === false && resolvedRole !== undefined && !isAdminRole(resolvedRole))
+    // Share one visible-agent promise across `loadSpaceViewer` and `resolveViewer`
+    // without blocking the parallel wave that resolves projects, channels, and spaces.
+    const preloadedSpaceAgents = canPreloadVisibleAgents
+      ? listVisibleAgentIdsForUser(prisma, {
+          organizationId: actorContext.tenant.organizationId,
+          teamId,
+          userId: userId!,
+          ...(uoa ? { uoaMembershipVerified: true } : {}),
+          ...(viewerIsGuest !== undefined ? { viewerIsGuest } : {}),
+        }, false)
+      : undefined
+    const preloadedDisclosureAgents = preloadedSpaceAgents && disclosureReadsSameAgents
+      ? preloadedSpaceAgents
       : undefined
     const [disclosureViewer, viewer] = await Promise.all([
       resolveViewer(
@@ -68,13 +119,25 @@ export const createKnowledgeReader = (deps: KnowledgeReaderDeps) => {
             uoaIdentity: actorContext.actionContext.uoaIdentity,
           }),
           teamId,
+          ...(viewerIsGuest !== undefined ? { viewerIsGuest } : {}),
+          ...(localOrganizationRole !== undefined ? { localOrganizationRole } : {}),
+          ...(preloadedDisclosureAgents !== undefined ? { preloadedVisibleAgentIds: preloadedDisclosureAgents } : {}),
         },
       ),
       loadSpaceViewer(
         prisma,
         actorContext.tenant.organizationId,
         principal,
-        liveEntitlements ? { liveEntitlements, effectiveUserId: userId, teamId } : { teamId },
+        liveEntitlements
+          ? {
+              liveEntitlements,
+              effectiveUserId: userId,
+              teamId,
+              ...(viewerIsGuest !== undefined ? { viewerIsGuest } : {}),
+              ...(localOrganizationRole !== undefined ? { localOrganizationRole } : {}),
+              ...(preloadedSpaceAgents !== undefined ? { preloadedVisibleAgentIds: preloadedSpaceAgents } : {}),
+            }
+          : { teamId },
       ),
     ])
     return { ...viewer, disclosureViewer }

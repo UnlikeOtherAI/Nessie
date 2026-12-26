@@ -1,5 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { agentBoundProjectWhere, taskInTeamWhere } from '@nessie/db'
+import { agentBoundProjectWhere, projectInTeamWhere, taskInTeamWhere, teamScopeViewer } from '@nessie/db'
 export { agentBoundProjectWhere } from '@nessie/db'
 import { resolvePrivateTicketWorkAuthority } from '@nessie/runtime'
 import type { TaskEventOrigin } from '@nessie/schemas'
@@ -91,6 +91,7 @@ export type ProjectTaskVisibility = {
   actorUserId: string
   teamId: string
   includePublicProjects?: boolean
+  viewerIsGuest?: boolean
 }
 
 const nonSecurityProjectOrNull: Prisma.TaskWhereInput = {
@@ -105,25 +106,28 @@ const nonSecurityProjectOrNull: Prisma.TaskWhereInput = {
  * Security projects (`isSecurityProject: true`) are excluded from general arms
  * and reachable only when explicitly passed via `securityProjectIds`.
  */
-export const projectTaskVisibilityWhere = (visibility: ProjectTaskVisibility): Prisma.TaskWhereInput => ({
-  AND: [
-    taskInTeamWhere(visibility.teamId, visibility.actorUserId),
-    {
-      OR: [
-        { projectId: { in: visibility.accessibleProjectIds } },
-        ...(visibility.securityProjectIds?.length
-          ? [{ projectId: { in: visibility.securityProjectIds } }]
-          : []),
-        ...(visibility.includePublicProjects ? [{ project: { is: {
-          visibility: 'public' as const, channelRoot: false, deletedAt: null, isSecurityProject: false,
-        } } }] : []),
-        { projectId: null },
-        { AND: [{ ownerUserId: visibility.actorUserId }, nonSecurityProjectOrNull] },
-        { AND: [{ assigneeUserId: visibility.actorUserId }, nonSecurityProjectOrNull] },
-      ],
-    },
-  ],
-})
+export const projectTaskVisibilityWhere = (visibility: ProjectTaskVisibility): Prisma.TaskWhereInput => {
+  const scopeViewer = teamScopeViewer(visibility.actorUserId, visibility.viewerIsGuest)
+  const inTeamProject = projectInTeamWhere(visibility.teamId, scopeViewer)
+  const inTeamTask = taskInTeamWhere(visibility.teamId, scopeViewer)
+  return {
+    OR: [
+      ...(visibility.accessibleProjectIds.length > 0
+        ? [{ projectId: { in: visibility.accessibleProjectIds }, project: { is: inTeamProject } }]
+        : []),
+      ...(visibility.securityProjectIds?.length
+        ? [{ projectId: { in: visibility.securityProjectIds }, project: { is: inTeamProject } }]
+        : []),
+      ...(visibility.includePublicProjects ? [{ project: { is: {
+        ...inTeamProject,
+        visibility: 'public' as const, channelRoot: false, deletedAt: null, isSecurityProject: false,
+      } } }] : []),
+      { AND: [inTeamTask, { projectId: null }] },
+      { AND: [inTeamTask, { ownerUserId: visibility.actorUserId }, nonSecurityProjectOrNull] },
+      { AND: [inTeamTask, { assigneeUserId: visibility.actorUserId }, nonSecurityProjectOrNull] },
+    ],
+  }
+}
 
 /** The visibility a viewer's ticket reads take: their projects in their team. */
 export const projectTaskVisibilityFor = async (
@@ -133,6 +137,7 @@ export const projectTaskVisibilityFor = async (
   accessibleProjectIds: await listAccessibleProjectIds(prisma, viewer),
   actorUserId: viewer.userId,
   teamId: viewer.teamId,
+  ...(viewer.viewerIsGuest !== undefined ? { viewerIsGuest: viewer.viewerIsGuest } : {}),
 })
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i

@@ -22,7 +22,7 @@ import {
 import { messageInclude, type MessageWithReactions, type LivePersonDisplayResolver } from '@nessie/team-admin'
 import { loadUnreadReplyCounts } from '@nessie/team-admin/feed-visibility'
 
-import { projectMessageAuthors } from './message-author-display.js'
+import { projectMessageAuthors, resolveMessageAuthorMap } from './message-author-display.js'
 import type { ThreadMessageRecord } from '../contracts/messaging.js'
 
 /**
@@ -309,11 +309,6 @@ export const listThreadMessages = async (
     uoaIdentity?: UoaSessionIdentity
   } = {},
 ): Promise<ListThreadMessagesPage> => {
-  const syncAt = typeof prisma.$queryRaw === 'function'
-    ? await prisma.$queryRaw<[{ now: Date }]>`SELECT clock_timestamp() AS now`
-        .then((r) => (r[0]?.now ? new Date(r[0].now).toISOString() : new Date().toISOString()))
-        .catch(() => new Date().toISOString())
-    : new Date().toISOString()
   const isDeltaQuery = Boolean(options.updatedSince)
   const limit = Math.min(
     options.limit ?? (isDeltaQuery ? MAX_MESSAGE_PAGE_SIZE : DEFAULT_MESSAGE_PAGE_SIZE),
@@ -368,30 +363,45 @@ export const listThreadMessages = async (
   if (options.senderId) andClauses.push({ OR: [{ userId: options.senderId }, { agentId: options.senderId }] })
   if (andClauses.length > 0) where.AND = andClauses
 
-  // Keyset pagination over (createdAt, id). We fetch the newest page first
-  // (DESC) so an empty `before` returns the most recent messages, then reverse
-  // to ascending for the response so the UI renders chronologically.
-  const rows = await prisma.message.findMany({
-    where,
-    orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-    take: limit + 1,
-    include: messageInclude,
-  })
+  // Keyset pagination over (createdAt, id). Capture DB clock in parallel with
+  // the page read; delta queries use a 60s overlap window so a millisecond skew
+  // never misses an update.
+  const [syncAt, rows] = await Promise.all([
+    typeof prisma.$queryRaw === 'function'
+      ? prisma.$queryRaw<[{ now: Date }]>`SELECT clock_timestamp() AS now`
+          .then((r) => (r[0]?.now ? new Date(r[0].now).toISOString() : new Date().toISOString()))
+          .catch(() => new Date().toISOString())
+      : Promise.resolve(new Date().toISOString()),
+    prisma.message.findMany({
+      where,
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      take: limit + 1,
+      include: messageInclude,
+    }),
+  ])
 
   const hasMore = rows.length > limit
   const page = hasMore ? rows.slice(0, limit) : rows
   const oldest = page.at(-1)
   const hasBasis = page.some((row) => row.basisScopes.length > 0)
-  const [attachmentCounts, unreadReplies, viewer, threadChannel] = await Promise.all([
+  const authorScope = options.organizationId && options.teamId ? {
+    organizationId: options.organizationId, teamId: options.teamId,
+    uoaIdentity: options.uoaIdentity, sourceActor: options.sourceActor,
+  } : undefined
+  const authorUserIds = page.flatMap((row) => {
+    const m = !row.deletedAt && row.metadata && typeof row.metadata === 'object' && !Array.isArray(row.metadata)
+      ? (row.metadata as Record<string, unknown>) : null
+    const req = row.role === 'system' && m?.channelAccess === 'granted' && typeof m.requesterId === 'string'
+      ? m.requesterId : null
+    return [...(row.user ? [row.user.id] : []), ...(req ? [req] : [])]
+  })
+  const [attachmentCounts, unreadReplies, viewer, threadChannel, preloadedAuthors] = await Promise.all([
     loadAttachmentCounts(prisma, page.map((row) => row.id)),
     options.viewerUserId && !options.rootMessageId
       ? loadUnreadReplyCounts(
           prisma, page.filter((row) => row.replyCount > 0).map((row) => row.id), options.viewerUserId,
         )
       : Promise.resolve(new Map<string, number>()),
-    // Disclosure predicate: a caller who does not satisfy a message's basis gets
-    // the row without its content, so the feed shows a placeholder rather than an
-    // unexplained hole.
     options.organizationId
       ? resolveDisclosureViewer(prisma, options.organizationId, options.viewerUserId, {
           signedThreadRead: options.signedThreadRead,
@@ -400,14 +410,13 @@ export const listThreadMessages = async (
           uoaIdentity: options.uoaIdentity,
         })
       : Promise.resolve({ kind: 'autonomous' } as const),
-    // The room is read only when a row carries a basis: for the grants of a
-    // withheld row, and to know whether this viewer is its only reader.
     hasBasis
       ? prisma.thread.findUnique({
           where: { id: threadId },
           select: { channel: { select: soleReaderChannelSelect } },
         }).then((row) => row?.channel ?? null)
       : Promise.resolve(null),
+    resolveMessageAuthorMap(prisma, authorUserIds, authorScope, options.personDisplays),
   ])
 
   // Grants are consulted only for the messages the predicate would otherwise
@@ -450,14 +459,10 @@ export const listThreadMessages = async (
       : Promise.resolve(new Map<string, Set<string>>()),
   ])
   const withheldIds = new Set<string>()
-  // Everything the predicate admitted without consulting grants is read on the
-  // caller's own entitlement, so it stays shareable.
   const grantOnlyIds = new Set<string>()
   for (const row of provisional.withheld) {
     const granted = grantsByMessage.get(row.id) ?? new Set<string>()
     if (viewerSatisfiesBasis(row.basisScopes, viewer, granted)) {
-      // Readable only because a grant said so — readable, but not theirs to
-      // pass on.
       grantOnlyIds.add(row.id)
     } else {
       withheldIds.add(row.id)
@@ -482,15 +487,10 @@ export const listThreadMessages = async (
             ? { clientMessageId: row.clientMessageId }
             : {}),
           unreadReplyCount: unreadReplies.get(row.id) ?? 0,
-        })), options.organizationId && options.teamId ? {
-          organizationId: options.organizationId,
-          teamId: options.teamId, uoaIdentity: options.uoaIdentity,
-        } : undefined, options.personDisplays),
+        })), authorScope, options.personDisplays, preloadedAuthors),
     meta: {
       hasMore,
       nextCursor: hasMore && oldest ? `${oldest.createdAt.toISOString()}|${oldest.id}` : null,
-      // Chat history only walks backwards (into older messages), so there is no
-      // forward cursor.
       prevCursor: null,
     },
     syncAt,

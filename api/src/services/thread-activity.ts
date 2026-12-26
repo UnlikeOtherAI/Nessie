@@ -9,6 +9,7 @@ import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schema
 import { resolveAgentReadEntitlements, resolveDisclosureViewer, type DisclosureViewer } from '@nessie/runtime'
 
 import { projectMessageAuthors } from './message-author-display.js'
+import { requestAdmissionFactsOf } from './request-admission-cache.js'
 import type { ThreadActivityRecord } from '../contracts/thread-activity.js'
 import { acknowledgeUnreadMessages } from './bulk-message-read.js'
 import { evaluateMessageReadAccess } from './message-read-access.js'
@@ -116,21 +117,28 @@ const approvedDisclosure = (message: RestrictedMessage) => ({
 
 // A private reply arriving after preflight has never been authorized. Keep it
 // out of the latest reply, unread total and reply count until a later read.
-const readableMessageSql = (id: Prisma.Sql, input: DisclosureRead) => Prisma.sql`
-  NOT (${id} = ANY(${input.withheld}::uuid[]))
-  AND (NOT EXISTS (SELECT 1 FROM message_basis_scopes basis WHERE basis.message_id = ${id})
-    OR EXISTS (
-      SELECT 1 FROM messages checked JOIN threads container ON container.id = checked.thread_id
-      WHERE checked.id = ${id} AND jsonb_build_object(
-        'id', checked.id::text, 'agentId', checked.agent_id::text, 'channelId', container.channel_id::text,
-        'basis', (SELECT COALESCE(jsonb_object_agg(scope_type || ':' || scope_id, true), '{}'::jsonb)
-          FROM message_basis_scopes WHERE message_id = checked.id),
-        'sources', (SELECT COALESCE(jsonb_object_agg(
-          source_channel_id::text || ':' || COALESCE(source_author_user_id::text, ''), true), '{}'::jsonb)
-          FROM message_disclosure_sources WHERE message_id = checked.id)
-      ) IN (SELECT value FROM jsonb_array_elements(${input.readableRestricted}::jsonb))
-    ))
-`
+const readableMessageSql = (id: Prisma.Sql, input: DisclosureRead) => {
+  const notWithheld = input.withheld.length > 0
+    ? Prisma.sql`NOT (${id} = ANY(${input.withheld}::uuid[])) AND `
+    : Prisma.empty
+  if (input.readableRestricted === '[]') {
+    return Prisma.sql`${notWithheld}NOT EXISTS (SELECT 1 FROM message_basis_scopes basis WHERE basis.message_id = ${id})`
+  }
+  return Prisma.sql`
+    ${notWithheld}(NOT EXISTS (SELECT 1 FROM message_basis_scopes basis WHERE basis.message_id = ${id})
+      OR EXISTS (
+        SELECT 1 FROM messages checked JOIN threads container ON container.id = checked.thread_id
+        WHERE checked.id = ${id} AND jsonb_build_object(
+          'id', checked.id::text, 'agentId', checked.agent_id::text, 'channelId', container.channel_id::text,
+          'basis', (SELECT COALESCE(jsonb_object_agg(scope_type || ':' || scope_id, true), '{}'::jsonb)
+            FROM message_basis_scopes WHERE message_id = checked.id),
+          'sources', (SELECT COALESCE(jsonb_object_agg(
+            source_channel_id::text || ':' || COALESCE(source_author_user_id::text, ''), true), '{}'::jsonb)
+            FROM message_disclosure_sources WHERE message_id = checked.id)
+        ) IN (SELECT value FROM jsonb_array_elements(${input.readableRestricted}::jsonb))
+      ))
+  `
+}
 
 const followedActivitySql = (input: DisclosureRead & { rootIds: string[]; userId: string }) => Prisma.sql`
   SELECT root.id AS root_id, latest.id AS latest_id, latest.created_at AS latest_at,
@@ -172,14 +180,24 @@ type ActivityReader = {
 }
 
 const loadFollowedActivity = async (prisma: PrismaClient, input: ActivityReader) => {
-  const readableMailboxIds = await resolveReadableMailboxIds(prisma, input)
+  const admitted = requestAdmissionFactsOf(input.sourceActor)
+  const viewerIsGuest = admitted && admitted.teamId === input.teamId && admitted.userId === input.userId
+    ? admitted.isGuest
+    : undefined
+  const readableMailboxIds = await resolveReadableMailboxIds(prisma, {
+    ...input,
+    ...(viewerIsGuest !== undefined ? { viewerIsGuest } : {}),
+  })
   const follows = await prisma.messageThreadFollow.findMany({
     where: {
       userId: input.userId,
       rootMessage: {
         rootMessageId: null,
         deletedAt: null,
-        thread: buildAccessibleThreadWhere({ ...input, readableMailboxIds }),
+        thread: buildAccessibleThreadWhere({
+          ...input, readableMailboxIds,
+          ...(viewerIsGuest !== undefined ? { viewerIsGuest } : {}),
+        }),
       },
     },
     select: { rootMessageId: true },
@@ -198,10 +216,15 @@ const loadFollowedActivity = async (prisma: PrismaClient, input: ActivityReader)
       },
       select: restrictedMessageSelect,
     }),
-    resolveAgentReadEntitlements(prisma, input),
+    // When `sourceActor` is present, `resolveDisclosureViewer` consumes its
+    // live human authority directly; avoid 3 redundant org/user/member lookups.
+    input.sourceActor ? Promise.resolve(undefined) : resolveAgentReadEntitlements(prisma, input),
   ])
-  const authority = { liveEntitlements,
-    sourceActor: input.sourceActor, teamId: input.teamId, uoaIdentity: input.uoaIdentity }
+  const authority = {
+    ...(liveEntitlements ? { liveEntitlements } : {}),
+    sourceActor: input.sourceActor, teamId: input.teamId, uoaIdentity: input.uoaIdentity,
+    ...(viewerIsGuest !== undefined ? { viewerIsGuest } : {}),
+  }
   const viewer = await resolveDisclosureViewer(prisma, input.organizationId, input.userId, {
     ...authority,
     requiredScopes: restricted.flatMap((message) => message.basisScopes),
@@ -212,7 +235,7 @@ const loadFollowedActivity = async (prisma: PrismaClient, input: ActivityReader)
   const readableRestricted = JSON.stringify(
     restricted.filter(message => !withheld.has(message.id)).map(approvedDisclosure))
 
-  return { authority, readableMailboxIds, rootIds, viewer, withheld, readableRestricted }
+  return { authority, readableMailboxIds, rootIds, viewer, withheld, readableRestricted, viewerIsGuest }
 }
 
 export const markThreadActivityRead = async (prisma: PrismaClient, input: ActivityReader): Promise<string[]> => {
@@ -275,7 +298,7 @@ const readThreadActivity = async (
   const limit = Math.min(Math.max(input.limit ?? DEFAULT_LIMIT, 1), MAX_LIMIT)
   const followed = await loadFollowedActivity(prisma, input)
   if (!followed) return empty
-  const { authority, readableMailboxIds, rootIds, viewer, withheld, readableRestricted } = followed
+  const { authority, readableMailboxIds, rootIds, viewer, withheld, readableRestricted, viewerIsGuest } = followed
 
   const cursor = decodeKeysetCursor(input.cursor)
   for (let attempt = 0; attempt < READ_ATTEMPTS; attempt++) {
@@ -326,7 +349,10 @@ const readThreadActivity = async (
 
     const ids = pageRows.flatMap(row => [row.root_id, row.latest_id])
     const where = {
-      id: { in: ids }, deletedAt: null, thread: buildAccessibleThreadWhere({ ...input, readableMailboxIds }),
+      id: { in: ids }, deletedAt: null, thread: buildAccessibleThreadWhere({
+        ...input, readableMailboxIds,
+        ...(viewerIsGuest !== undefined ? { viewerIsGuest } : {}),
+      }),
     }
     const messages = mode === 'badge' ? null : await prisma.message.findMany({
       where,

@@ -1,5 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { parseTaskId, type EpicProgress, type EpicSummary } from '@nessie/schemas'
+import { parseTaskId, type EpicProgress, type EpicSummary, type TaskTypeSummary } from '@nessie/schemas'
 
 import { boardTaskPoolWhere, resolveBoardPlacement, type PlacementColumn } from './board-placement.js'
 import { mapTaskTypeSummary, taskTypeSummarySelect } from './project-task-records.js'
@@ -181,7 +181,16 @@ export const projectReadableParents = async <T extends LinkedTicket>(
   })
 }
 
-type BoardCard = { id: string; parentTaskId: string | null; type: { role: string } | null }
+type BoardCard = {
+  id: string
+  parentTaskId: string | null
+  type: TaskTypeSummary | null
+  title?: string | null
+  purpose?: string | null
+  status?: EpicSummary['status']
+  archivedAt?: string | null
+  columnId?: string | null
+}
 
 /**
  * A board read's epics: every epic among its cards and every epic one of its
@@ -192,13 +201,57 @@ export const withBoardEpics = async <T extends BoardCard>(
   db: Db,
   board: EpicBoard,
   tasks: readonly T[],
-  options: { isReadable: TicketReadable },
+  options: { isReadable: TicketReadable; preloadedFromBoard?: boolean },
 ): Promise<{ tasks: T[]; epics: EpicSummary[] }> => {
-  const candidates = tasks.flatMap((task) => [
+  const candidates = [...new Set(tasks.flatMap((task) => [
     ...(task.type?.role === 'epic' ? [task.id] : []),
     ...(task.parentTaskId ? [task.parentTaskId] : []),
-  ])
-  const epics = await listEpicSummaries(db, board, candidates, options)
+  ]))].filter(isUuid)
+  let epics: EpicSummary[]
+  if (candidates.length === 0) {
+    epics = []
+  } else if (options.preloadedFromBoard) {
+    const preloadedById = new Map<string, T>()
+    for (const task of tasks) {
+      if (task.type?.role === 'epic' && task.status !== undefined) preloadedById.set(task.id, task)
+    }
+    const missingIds = candidates.filter((id) => !preloadedById.has(id))
+    const preloadedIds = candidates.filter((id) => preloadedById.has(id))
+    const pool = boardTaskPoolWhere(board)
+    const [missingEpics, preloadedChildren] = await Promise.all([
+      missingIds.length > 0 ? listEpicSummaries(db, board, missingIds, options) : Promise.resolve([]),
+      preloadedIds.length > 0
+        ? db.task.findMany({
+            where: { parentTaskId: { in: preloadedIds }, projectId: board.projectId, AND: [pool] },
+            select: { id: true, parentTaskId: true, status: true, runId: true },
+          })
+        : Promise.resolve([]),
+    ])
+    const childReadable = await Promise.all(preloadedChildren.map(options.isReadable))
+    const progress = new Map<string, EpicProgress>(preloadedIds.map((id) => [id, { total: 0, done: 0 }]))
+    preloadedChildren.forEach((child, index) => {
+      const tally = child.parentTaskId ? progress.get(child.parentTaskId) : undefined
+      if (!tally || !childReadable[index] || child.status === 'cancelled') return
+      tally.total += 1
+      if (child.status === 'done') tally.done += 1
+    })
+    const preloadedSummaries: EpicSummary[] = preloadedIds.flatMap((id) => {
+      const epic = preloadedById.get(id)
+      if (!epic?.type || epic.status === undefined) return []
+      return [{
+        id: parseTaskId(epic.id),
+        title: epic.title ?? epic.purpose ?? null,
+        type: epic.type,
+        status: epic.status,
+        archivedAt: epic.archivedAt ?? null,
+        columnId: epic.columnId ?? null,
+        progress: progress.get(epic.id) ?? { total: 0, done: 0 },
+      }]
+    })
+    epics = [...preloadedSummaries, ...missingEpics]
+  } else {
+    epics = await listEpicSummaries(db, board, candidates, options)
+  }
   const known = new Set<string>(epics.map((epic) => epic.id))
   return {
     tasks: tasks.map((task) => (task.parentTaskId && !known.has(task.parentTaskId)
