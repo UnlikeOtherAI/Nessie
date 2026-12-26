@@ -20,6 +20,7 @@ import type { PageHeaderAction } from '../components/shared/ResponsivePageHeader
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import { useFirstWorkingHours } from '../facades/team-calendar/availability-settings'
 import { usePlanningSetup, type CalendarResourceKind } from '../facades/team-calendar/schedule'
+import { useNavigationLayout } from '../navigation/mobile-shell'
 import { useRedirect } from '../navigation/redirect'
 import { useOpenRoute } from '../navigation/useOpenRoute'
 import { useTabParam } from '../navigation/useTabParam'
@@ -53,6 +54,7 @@ export const CalendarPage = () => {
   const [tab, setTab] = useTabParam<CalendarTab>('tab', CALENDAR_TABS, 'mine', { clears: PART_PARAMS })
   const [part, setPart] = useTabParam<SetupPart>('part', SETUP_PARTS, 'own')
   const firstHours = useFirstWorkingHours()
+  const phone = useNavigationLayout() === 'single'
   const [creating, setCreating] = useState<EventStart | null>(null)
   const [adding, setAdding] = useState<CalendarResourceKind | null>(null)
 
@@ -77,7 +79,9 @@ export const CalendarPage = () => {
     id: 'new', label: t('new.shift'), icon: 'plus', primary: true, priority: 3,
     onSelect: () => begin({ kind: 'shift', calendarId: setup.data?.scheduleCalendarId ?? 'schedule', ...nextSpan('shift', new Date()) }),
   }] : resource && canPlan ? [{
-    id: 'new', label: t(`resource.new.${resource}`), icon: 'plus', primary: true, priority: 3, onSelect: () => setAdding(resource),
+    // The part on screen says what is new, where a phone has no room to.
+    id: 'new', label: phone ? t('new.any') : t(`resource.new.${resource}`), title: t(`resource.new.${resource}`),
+    icon: 'plus', primary: true, priority: 3, onSelect: () => setAdding(resource),
   }] : []
 
   return (

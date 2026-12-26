@@ -2,8 +2,10 @@
 // shift added; then Tom, an installer who may not plan, with his day, his
 // answer, starting and finishing. And the same pages on a tablet.
 import assert from 'node:assert/strict'
-import { en, until } from './browser.mjs'
+import { catalog, en, until } from './browser.mjs'
 import { at, DAY, MONDAY, TODAY } from './seed.mjs'
+
+const calendar = catalog('en-GB', 'teamCalendar')
 
 export const phone = async ({ check, kit, prisma, session, world }) => {
   const { events, people } = world
@@ -78,6 +80,14 @@ export const phone = async ({ check, kit, prisma, session, world }) => {
         .or(page.getByRole('button', { name: en.setup.label })).first().waitFor()
       await page.waitForTimeout(600)
       await kit.fits(page, `Set up, ${part}, on a phone`)
+      const bar = await page.getByRole('heading', { level: 1, name: calendar.title }).evaluate((heading) => {
+        const title = heading.getBoundingClientRect()
+        const buttons = [...heading.closest('header').querySelectorAll('button')]
+          .filter((button) => !button.closest('[aria-hidden="true"], [inert]')).map((button) => button.getBoundingClientRect())
+        return { cut: heading.scrollWidth > heading.clientWidth + 1,
+          covered: buttons.some((box) => box.width > 0 && box.left < title.right - 1 && box.right > title.left + 1) }
+      })
+      assert.deepEqual(bar, { covered: false, cut: false }, `Set up, ${part}: its title is whole, beside the buttons`)
       await kit.shot(page, `390-setup-${part}`)
     }
     await kit.goto(page, `/calendar/crews/${world.crews.north.id}`)

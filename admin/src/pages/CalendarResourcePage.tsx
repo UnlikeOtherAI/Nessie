@@ -21,6 +21,7 @@ import { ScreenHeader } from '../components/shared/ScreenHeader'
 import {
   useCalendarResource, usePlanningSetup, type CalendarResourceKind, type LinkedThing,
 } from '../facades/team-calendar/schedule'
+import { useNavigationLayout } from '../navigation/mobile-shell'
 import { useOpenRoute } from '../navigation/useOpenRoute'
 import { useAuthSession } from '../providers/AuthSessionProvider'
 
@@ -38,18 +39,25 @@ type Frame = {
 /** The frame a crew, a place and a van share: its name, what it is, what is planned for it, and removing it. */
 const ResourceFrame = ({ kind, row, query, thing, start, onRename, children }: Frame) => {
   const { t } = useTranslation('calendarPlan')
+  const { t: common } = useTranslation('common')
   const help = useHelpRail('team-calendar')
+  const phone = useNavigationLayout() === 'single'
   const openRoute = useOpenRoute()
   const { remove } = useCalendarResource(kind)
   const [removing, setRemoving] = useState(false)
   const back = calendarPath({ tab: 'setup', part: kind })
+  const removal = {
+    id: 'remove', label: t(`resource.remove.${kind}`), icon: 'trash' as const, onSelect: () => setRemoving(true),
+  }
   return (
     <HelpRailLayout onClose={() => help.setOpen(false)} onOpen={() => help.setOpen(true)} open={help.open}
       rail={<TeamCalendarHelpRail onClose={() => help.setOpen(false)} />} wide={help.wide}>
       <ScreenHeader
-        actions={row && onRename ? [{
-          id: 'remove', label: t(`resource.remove.${kind}`), icon: 'trash', priority: 0, tone: 'danger', onSelect: () => setRemoving(true),
-        }] : []}
+        // A phone's bar keeps its width for the name.
+        actions={!row || !onRename ? [] : phone ? [{
+          id: 'actions', kind: 'menu', label: common('header.moreActions'), compact: true, icon: 'ellipsis', priority: 0,
+          items: [removal],
+        }] : [{ ...removal, priority: 0, tone: 'danger' }]}
         onBack={() => { void openRoute(back) }} title={row?.name ?? t(`resource.one.${kind}`)}
         {...(row && onRename ? { rename: { label: t('resource.rename'), maxLength: 120, onRename } } : {})}
       />
