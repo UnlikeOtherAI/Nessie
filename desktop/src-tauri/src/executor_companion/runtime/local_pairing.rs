@@ -42,8 +42,7 @@ fn private_workspace_label(workspace: &Path) -> String {
         .file_name()
         .and_then(|name| name.to_str())
         .filter(|name| !name.is_empty())
-        .unwrap_or("Selected filesystem root")
-        .to_owned()
+        .map_or_else(|| reader_text("computerFolderRoot"), str::to_owned)
 }
 
 pub(crate) fn local_policy_summary(state_dir: &Path) -> Result<(String, Vec<String>), String> {
@@ -86,18 +85,16 @@ pub(crate) fn forget_local_pairing(state_dir: &Path) -> Result<(), String> {
             removed_grant |= match fs::symlink_metadata(&grant_file) {
                 Ok(metadata) => {
                     if metadata.file_type().is_symlink() || !metadata.is_file() {
-                        return Err(
-                            "Nessie Desktop DeepTest grant must be an ordinary file.".to_owned()
-                        );
+                        return Err(reader_text("computerGrantNotFile"));
                     }
                     fs::remove_file(&grant_file).map_err(|_| {
-                        "Nessie Desktop could not revoke the DeepTest grant.".to_owned()
+                        reader_text("computerGrantRevokeFailed")
                     })?;
                     true
                 }
                 Err(error) if error.kind() == std::io::ErrorKind::NotFound => false,
                 Err(_) => {
-                    return Err("Nessie Desktop could not verify the DeepTest grant.".to_owned())
+                    return Err(reader_text("computerGrantUnverified"))
                 }
             };
         }
@@ -106,9 +103,7 @@ pub(crate) fn forget_local_pairing(state_dir: &Path) -> Result<(), String> {
             Ok(metadata) => Some(metadata),
             Err(error) if error.kind() == std::io::ErrorKind::NotFound && removed_grant => None,
             Err(_) => {
-                return Err(
-                    "This computer has not been paired on this Nessie Desktop device.".to_owned(),
-                )
+                return Err(reader_text("computerNotPaired"))
             }
         };
         if metadata
