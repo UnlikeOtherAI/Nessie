@@ -1,4 +1,4 @@
-import { admitConversationMessage, recordChannelPolicyDelivery } from '@nessie/db'
+import { admitConversationMessage, channelInTeamWhere, recordChannelPolicyDelivery } from '@nessie/db'
 import { type OrchestratorDecision, type PgRealtimeTransport } from '@nessie/runtime'
 import {
   type OrchestrateDecideJobPayload, parseAgentId, parseRunId,
@@ -23,6 +23,25 @@ const channelLaunchSource = z.object({
   delegatedFromRunId: z.string().uuid(),
 })
 const assistantLaunchSource = z.object({ postedByRunId: z.string().uuid() })
+
+/** A send_message post can wake a policy or an explicitly addressed agent.
+ * The parent's effective person is the reader, never an interactive requester. */
+export const delegatedDecisionReader = async (
+  prisma: PrismaClient, actor: AuthorizedActionContext, teamId: string, metadata: unknown,
+) => {
+  const { effectiveUserId, agentId } = actor.actionContext
+  const source = channelLaunchSource.safeParse(metadata)
+  if (!effectiveUserId || !agentId || actor.actor.actorType !== 'agent' || actor.actor.actorId !== agentId
+    || !source.success || source.data.delegatedByAgentId !== agentId) return null
+  const { organizationId } = actor.tenant
+  const parent = await prisma.run.findFirst({
+    where: { id: source.data.delegatedFromRunId, agentId,
+      agent: { organizationId, deletedAt: null, OR: [{ teamId }, { teamId: null }] },
+      thread: { channel: { organizationId, ...channelInTeamWhere(teamId, null) } } },
+    select: { id: true },
+  })
+  return parent ? effectiveUserId : null
+}
 
 /**
  * Applies decisions through the existing reaction and serialized run write paths.

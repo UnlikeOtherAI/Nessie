@@ -15,6 +15,8 @@ export const OutcomeJobScopeSchema = z.object({
   destination: z.object({
     kind: z.enum(['thread', 'project', 'external']),
     ref: NonEmpty,
+    // The job and its agents may stay private even when the output is shared.
+    audience: z.literal('team').optional(),
   }).optional(),
 }).strict()
 export type OutcomeJobScope = z.infer<typeof OutcomeJobScopeSchema>

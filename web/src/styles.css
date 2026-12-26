@@ -2057,6 +2057,11 @@ button {
   gap: 10px;
 }
 
+.n-doc-side-top {
+  display: grid;
+  gap: 10px;
+}
+
 .n-doc-side ul {
   display: grid;
   gap: 2px;
@@ -2144,8 +2149,16 @@ button {
     grid-template-columns: minmax(0, 1fr);
   }
 
+  /* One column: the way home and the search stay above the guide, and the tree
+     follows it, so the guide's title is the first thing on a phone. */
   .n-doc-side {
-    position: static;
+    display: contents;
+  }
+
+  .n-doc-side-tree {
+    order: 1;
+    padding-top: 28px;
+    border-top: 1px solid var(--n-line);
   }
 }
 

@@ -61,6 +61,7 @@ const thread = z.object({
   readOnly: z.literal(true).nullish(), snoozed: z.boolean().optional(),
   branch: id.nullish(), worktreePath: z.string().max(4096).nullish(), parentThreadId: id.nullish(),
   latestRunId: id.nullish(), activeRunId: id.nullish(),
+  pullRequests: z.array(z.object({ url: z.string().max(1024), state: z.string().nullish() })).nullish(),
   providerInstanceId: id, model: z.string(), updatedAt: z.string().datetime(), link: z.string().optional(),
 })
 type ThreadActivity = Pick<z.infer<typeof thread>, 'status' | 'activeRunId' | 'pendingRequestCount' | 'blockedOnThreadWait'

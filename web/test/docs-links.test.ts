@@ -35,6 +35,18 @@ test('every docs page draws sections with ids of its own', () => {
   }
 })
 
+// A catalog sentence marks emphasis and code with tags. A page that prints the
+// sentence without reading them shows the reader the tags themselves.
+test('no docs page shows a catalog tag as text', () => {
+  const shown: string[] = []
+  for (const [path, html] of markup) {
+    const prose = html.replace(/<(code|pre)\b[\s\S]*?<\/\1>/g, '')
+    const tag = prose.match(/&lt;\/?(?:strong|em|code|b)&gt;/)
+    if (tag) shown.push(`${path} shows ${tag[0]}`)
+  }
+  assert.deepEqual(shown, [])
+})
+
 test('every link on a docs page goes to a page that exists, and to a section that is on it', () => {
   const broken: string[] = []
   for (const [path, html] of markup) {

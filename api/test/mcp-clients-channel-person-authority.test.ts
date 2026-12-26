@@ -12,7 +12,7 @@ import { CommsSourceAuthorityError } from '@nessie/team-admin'
 import type { McpToolContext } from '../src/mcp/tool-context.js'
 import { clientsChannelAgentTools } from '../src/mcp/tools/clients-channel-agents.js'
 import { clientsChannelTools } from '../src/mcp/tools/clients-channels.js'
-import { enrollClientsChannel } from '../src/services/comms/channels.js'
+import { authorizeManualMailboxRefresh, enrollClientsChannel } from '../src/services/comms/channels.js'
 
 /*
  * A paired program's Clients channel changes in a UOA organisation. The MCP
@@ -49,6 +49,38 @@ const admission = () => {
   return { counts, humanAuthority }
 }
 
+test('Sync now rechecks the signed-in manager in the selected team for each mailbox read', async () => {
+  const actor = teamActor()
+  const endpoint = { organizationId, teamId, status: 'active', grantRequired: true, audience: null,
+    monitorUserId: randomUUID(), gmailConnection: null, gmailProviderAccountId: null,
+    mailboxConnection: { status: 'active', teamId }, grants: [{ id: randomUUID() }] }
+  const prisma = { commsEndpoint: { findUnique: async ({ where, select }: {
+    where: { id: string }; select: { grants: { where: unknown } }
+  }) => {
+    assert.equal(where.id, endpointId)
+    assert.deepEqual(select.grants.where, { userId, role: 'manager' })
+    return endpoint
+  } } } as unknown as PrismaClient
+  const { humanAuthority } = admission()
+  let reads = 0
+  const verify: HumanAuthorityAdmission = Object.assign(async (scope: Parameters<HumanAuthorityAdmission>[0]) => {
+    assert.deepEqual(scope, { organizationId, teamId, userId, uoaIdentity: actor.actionContext.uoaIdentity })
+    if (++reads === 1) return humanAuthority(scope)
+    if (reads === 2) return { status: 'unavailable' as const }
+    return { status: 'denied' as const, interactionRequired: true }
+  }, { prepare: humanAuthority.prepare, consume: humanAuthority.consume })
+  const refresh = () => authorizeManualMailboxRefresh({ prisma, humanAuthority: verify }, actor, endpointId)
+  assert.equal(await refresh(), 'allowed')
+  assert.equal(await refresh(), 'unavailable')
+  assert.equal(await refresh(), 'denied')
+  endpoint.teamId = endpoint.mailboxConnection.teamId = randomUUID()
+  assert.equal(await refresh(), 'denied')
+  endpoint.teamId = endpoint.mailboxConnection.teamId = teamId
+  endpoint.grants = []
+  assert.equal(await refresh(), 'denied')
+  assert.equal(reads, 3)
+})
+
 /** Just the rows `enrollClientsChannel` reads and writes for a verified Clients-only mailbox. */
 const mailboxDb = () => {
   const endpoints: Record<string, unknown>[] = []
@@ -58,7 +90,10 @@ const mailboxDb = () => {
     organization,
     commsEndpoint: {
       findUnique: async () => null,
-      create: async ({ data }: { data: Record<string, unknown> }) => { endpoints.push(data); return { id: endpointId } },
+      create: async ({ data }: { data: Record<string, unknown> }) => {
+        endpoints.push(data)
+        return { id: endpointId }
+      },
     },
     commsActivity: { create: async () => ({}) },
   }
@@ -135,7 +170,9 @@ test('channel agent changes run with the person’s prepared authority; reads do
     { endpointAgents } as unknown as McpToolContext['clients'])
   const tools = clientsChannelAgentTools()
   const agentId = randomUUID()
-  await tool(tools, 'nessie_clients_channel_agent_set').run(context, { action: 'set', endpointId, agentId, mode: 'draft' })
+  await tool(tools, 'nessie_clients_channel_agent_set').run(context, {
+    action: 'set', endpointId, agentId, mode: 'draft',
+  })
   await tool(tools, 'nessie_clients_channel_agent_set').run(context, { action: 'remove', endpointId, agentId })
   await tool(tools, 'nessie_clients_channel_agents_get').run(context, { endpointId })
   assert.deepEqual(seen, [

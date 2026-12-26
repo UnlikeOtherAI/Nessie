@@ -149,6 +149,14 @@ export const strayBranch = (row: TicketWriter, { branch }: { branch?: string | n
   branch && branch !== row.branch ? 'The session switched to the branch ' + branch + '. Nessie publishes only '
     + row.branch + '. Tell the session with dev_thread_send to bring its commits there, push it and stay on it.' : null
 
+/** The session opens its own pull request and says so once. A short read misses that message, and until the ticket
+ * is linked Nessie follows neither the checks nor the comments. */
+export const unlinkedPull = (row: TicketWriter, { pullRequests }: Pick<Page['thread'], 'pullRequests'>) => {
+  const open = row.prNumber ? [] : pullRequests?.filter(pull => pull.state === 'open') ?? []
+  return open.length ? 'The session has an open pull request that is not linked to this ticket: '
+    + open.map(pull => pull.url).join(', ') + '. Link it now with dev_thread_publish and the head the session pushed.' : null
+}
+
 export function threadEvidence(row: TicketWriter, page: Page) {
   const { thread } = page
   if (thread.threadId !== row.sessionId || thread.projectId !== row.intent.t3ProjectId

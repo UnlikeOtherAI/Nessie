@@ -306,6 +306,18 @@ const mapBounded = async <T, R>(
   return output
 }
 
+/** The private Outbox poll matches local threads before reading any message metadata or bodies. */
+export const listGmailInboxChanges = async (fetchImpl: FetchLike, accessToken: string) => {
+  const params = encodeForm({ labelIds: 'INBOX', maxResults: '50', fields: 'threads(id,historyId)' })
+  const { body } = await requestJson(fetchImpl, 'threads.list', `${GMAIL_API_BASE}/threads?${params}`, {
+    ...providerInit(accessToken, undefined, GMAIL_EXTERNAL_LIST_MAX_BYTES),
+    maxResponseBytes: GMAIL_EXTERNAL_LIST_MAX_BYTES,
+  })
+  const refs = (body as { threads?: { id?: unknown; historyId?: unknown }[] }).threads ?? []
+  return refs.slice(0, 50).flatMap(({ id, historyId }) => typeof id === 'string' && id
+    ? [{ id, historyId: typeof historyId === 'string' && historyId ? historyId : null }] : [])
+}
+
 /** Gmail-native thread paging. Cursors and estimates remain provider semantics. */
 export const listGmailMailThreads = async (
   fetchImpl: FetchLike,
@@ -369,6 +381,22 @@ export const listGmailMailThreads = async (
   }
 }
 
+// A single, exact, previously sent RFC message ID. A second result or another page is ambiguous.
+export const findGmailSentThreadId = async (fetchImpl: FetchLike, accessToken: string, rfcId: string) => {
+  const id = rfcId.trim().replace(/^<|>$/g, '')
+  if (!/^[a-zA-Z0-9._+-]+@[a-zA-Z0-9.-]+$/.test(id)) return null
+  const q = gmailMailSearchQuery({ query: `rfc822msgid:${id}` }, 'shared')
+  if (!q) return null
+  const params = encodeForm({ q, maxResults: '2', fields: 'threads(id),nextPageToken' })
+  const { body } = await requestJson(fetchImpl, 'threads.list', `${GMAIL_API_BASE}/threads?${params}`, {
+    headers: { authorization: `Bearer ${accessToken}` }, maxResponseBytes: GMAIL_EXTERNAL_LIST_MAX_BYTES,
+  })
+  const result = body as { threads?: { id?: unknown }[]; nextPageToken?: unknown }
+  if (result.nextPageToken || result.threads?.length !== 1) return null
+  const threadId = result.threads[0]?.id
+  return typeof threadId === 'string' && threadId ? threadId : null
+}
+
 /** Lightweight thread ID lookup from a previously sent Gmail message ID. */
 export const readGmailMessageThreadId = async (
   fetchImpl: FetchLike,
@@ -378,8 +406,8 @@ export const readGmailMessageThreadId = async (
   const response = await requestJson(
     fetchImpl,
     'messages.get.threadId',
-    `${GMAIL_API_BASE}/messages/${encodeURIComponent(messageId)}?format=minimal`,
-    providerInit(accessToken, undefined, GMAIL_EXTERNAL_METADATA_MAX_BYTES),
+    `${GMAIL_API_BASE}/messages/${encodeURIComponent(messageId)}?format=minimal&fields=threadId`,
+    { headers: { authorization: `Bearer ${accessToken}` }, maxResponseBytes: GMAIL_EXTERNAL_METADATA_MAX_BYTES },
   )
   const threadId = (response.body as { threadId?: unknown }).threadId
   return typeof threadId === 'string' && threadId.length > 0 ? threadId : null

@@ -120,6 +120,19 @@ export const enrollClientsChannel = async (
   return { id: endpoint.id }
 }
 
+/** Sync now reads as the signed-in manager. A stored monitor belongs only to the background sweep. */
+export const authorizeManualMailboxRefresh = async (
+  deps: Pick<RouteDeps, 'prisma' | 'humanAuthority'>, actor: AuthorizedActionContext, endpointId: string,
+) => {
+  const { organizationId, teamId } = actor.tenant
+  if (actor.actor.actorType !== 'user' || !teamId) return 'denied' as const
+  const userId = actor.actor.actorId
+  return authorizeCommsEndpointReader(deps.prisma, endpointId, userId, async (_db, scope) => {
+    if (scope.organizationId !== organizationId || scope.userId !== userId) return { status: 'denied' }
+    return deps.humanAuthority({ organizationId, teamId, userId, uoaIdentity: actor.actionContext.uoaIdentity })
+  }, false, teamId)
+}
+
 export const createChannelSync = (deps: Pick<RouteDeps, 'prisma' | 'authSecret' | 'config' | 'deepCrmMcpIdentity'
   | 'encryptionKeyRing' | 'humanAuthority' | 'personDisplays' | 'sharedModelClient' | 'uoaAssuranceResolver'>) => {
   const { prisma } = deps
@@ -172,9 +185,8 @@ export const createChannelSync = (deps: Pick<RouteDeps, 'prisma' | 'authSecret' 
       }, {
         encryptionSecret: deps.encryptionKeyRing,
         threadTokenSecret: deps.authSecret,
-        authorizeRead: () => authorizeCommsEndpointReader(
-          prisma, endpoint.id, actor.actor.actorId,
-        ),
+        sourceAuthority: { humanAuthority: deps.humanAuthority, assuranceResolver: deps.uoaAssuranceResolver },
+        authorizeRead: () => authorizeManualMailboxRefresh(deps, actor, endpoint.id),
         contactNames: { embeddingModel: contacts.embeddingModel, origin: viewerOrigin(actor) },
       })
       const { createdIdentityIds, ...imported } = result

@@ -1256,6 +1256,22 @@
     "@nessie/dashboard#typecheck": {
       "dependsOn": ["^typecheck", "^build"], "outputs": [".artifacts/typecheck.tsbuildinfo"]
     },
+    // These read declarations that @nessie/executor-protocol only has once it is built.
+    "@nessie/schemas#typecheck": {
+      "dependsOn": ["^typecheck", "^build"], "outputs": [".artifacts/typecheck.tsbuildinfo"]
+    },
+    "@nessie/executor-manage#typecheck": {
+      "dependsOn": ["^typecheck", "^build"], "outputs": [".artifacts/typecheck.tsbuildinfo"]
+    },
+    "@nessie/executor-support#typecheck": {
+      "dependsOn": ["^typecheck", "^build"], "outputs": [".artifacts/typecheck.tsbuildinfo"]
+    },
+    "@nessie/local-inference-host#typecheck": {
+      "dependsOn": ["^typecheck", "^build"], "outputs": [".artifacts/typecheck.tsbuildinfo"]
+    },
+    "@nessie/executor#typecheck": {
+      "dependsOn": ["^typecheck", "^build"], "outputs": [".artifacts/typecheck.tsbuildinfo"]
+    },
     "@nessie/admin#typecheck": {
       "dependsOn": ["^typecheck", "^build"],
       "outputs": [".artifacts/typecheck.tsbuildinfo"],

@@ -249,7 +249,7 @@
   "good": {
     "title": "Hea teada",
     "items": [
-      "Ettevalmistamine ei saada midagi. Väljuvat kasti saavad lugeda kõik meeskonnas, kuid selle sõnumeid saab saata ainult inimene, kes saab selles kanalis vastata.",
+      "Ettevalmistamine ei saada midagi. Väljuvat kasti saavad lugeda kõik meeskonnas, kuid selle sõnumeid saab saata ainult inimene, kes saab selles kanalis vastata. Ka privaatse ülesande puhul on kinnituskaardil kirjas, et kogu tiim saab mustandeid lugeda.",
       "Agendi uurimine töötab tema mudelil ja kasutab sinu meeskonna krediite, välja arvatud juhul, kui tema mudel töötab sinu arvutis: vaata <localModels>tehisintellekti mudelid oma arvutites</localModels>.",
       "Väljuva kasti sõnumid on igaühele eraldi. Sama sõnumi saatmiseks kogu nimekirjale kasuta väljuvat partiid: vaata <outreach>Väljuvad sõnumid ja väljuv kast</outreach>.",
       "Agent loeb oma kanalite väljuvat kasti igas loendis, sealhulgas seda, mis on saadetud, kas see jõudis kohale ja kas klient vastas. Kliendikirjete iganädalaseks ülevaatuseks kasuta privaatset ajastust. Selle omanikul peab olema kirjetele ligipääs ning ta peab kinnitama ülesande ja koha, kuhu agent tulemused postitab.",

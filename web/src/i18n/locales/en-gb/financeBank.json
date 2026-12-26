@@ -1,6 +1,6 @@
 {
   "purpose": {
-    "title": "Check your books against the bank",
+    "title": "What it is for",
     "text": [
       "Reconciliation shows that your cash book and the bank agree. You import a statement, match each line to a recorded entry and close the period. You can also connect a bank to view its balances and recent transactions."
     ]

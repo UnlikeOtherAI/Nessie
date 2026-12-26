@@ -249,7 +249,7 @@
   "good": {
     "title": "Verta žinoti",
     "items": [
-      "Ruošimas nieko neišsiunčia. Siuntimo dėžutę gali skaityti visi komandos nariai, bet jos žinutes siųsti gali tik asmuo, galintis atsakyti tame kanale.",
+      "Ruošimas nieko neišsiunčia. Siuntimo dėžutę gali skaityti visi komandos nariai, bet jos žinutes siųsti gali tik asmuo, galintis atsakyti tame kanale. Net jei užduotis privati, patvirtinimo kortelėje nurodoma, kad juodraščius gali skaityti visa komanda.",
       "Agento tyrimas veikia pagal jo modelį ir naudoja jūsų komandos kreditus, nebent jo modelis veikia jūsų kompiuteryje: žr. <localModels>DI modeliai jūsų kompiuteriuose</localModels>.",
       "Siuntimo dėžutės žinutės skirtos po vienam asmeniui. Norėdami išsiųsti tą pačią žinutę visam sąrašui, naudokite siuntimo paketą: žr. <outreach>Siuntimas ir Siuntimo dėžutė</outreach>.",
       "Agentas skaito savo kanalų Siuntimo dėžutę kiekviename sąraše, įskaitant tai, kas išsiųsta, ar pasiekė ir ar klientas atsakė. Savaitinei klientų įrašų peržiūrai naudokite privatų tvarkaraštį. Jo savininkas turi turėti prieigą prie įrašų ir patvirtinti užduotį bei vietą, kurioje agentas paskelbs rezultatus.",
