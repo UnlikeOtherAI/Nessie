@@ -165,7 +165,7 @@ export const registerAuthCoreRoutes = (
       try {
         return createApiResponse({
           authorizeUrl: await buildExternalAuthAuthorizeUrl(provider, query, {
-            redirectPolicy: {
+            redirectUriPolicy: {
               allowedOrigins: deps.allowedCorsOrigins,
               mode: config.mode,
               teamHostBaseDomain: deps.teamHostBaseDomain,

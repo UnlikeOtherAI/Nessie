@@ -118,7 +118,7 @@ test('authorize URL binds nonce to the PKCE codeChallenge and validates redirect
     codeChallenge: NONCE,
     redirectUri: 'https://app.example.com/login',
     state: 'state-1',
-  }, { ...safeFetchTestOptions, redirectPolicy: policy }))
+  }, { ...safeFetchTestOptions, redirectUriPolicy: policy }))
   assert.equal(authUrl.searchParams.get('nonce'), NONCE)
 
   await assert.rejects(
@@ -126,7 +126,7 @@ test('authorize URL binds nonce to the PKCE codeChallenge and validates redirect
       codeChallenge: NONCE,
       redirectUri: 'https://evil.example.com/login',
       state: 'state-1',
-    }, { ...safeFetchTestOptions, redirectPolicy: policy }),
+    }, { ...safeFetchTestOptions, redirectUriPolicy: policy }),
     /Redirect URL origin is not allowed/,
   )
 })

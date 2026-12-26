@@ -163,7 +163,7 @@ export const registerAuthLoginRoute = (
               theme: body.theme,
               organizationId: body.organizationId,
             }, {
-              redirectPolicy: {
+              redirectUriPolicy: {
                 allowedOrigins: deps.allowedCorsOrigins,
                 mode: config.mode,
                 teamHostBaseDomain: deps.teamHostBaseDomain,

@@ -47,7 +47,7 @@ export type ExternalAuthRedirectPolicy = {
 }
 
 export type ExternalAuthOptions = SafeFetchOptions & {
-  redirectPolicy?: ExternalAuthRedirectPolicy
+  redirectUriPolicy?: ExternalAuthRedirectPolicy
 }
 
 export type ExternalAuthExchangeResult = {
@@ -127,10 +127,13 @@ const ensureOidcProvider = (provider: AuthProviderConfig): void => {
 // the discovery document hands back are validated and dialed through safeFetch
 // with no redirect following, so an IdP (or its discovery document) cannot
 // bounce the code exchange, JWKS fetch, or userinfo read onto another origin.
-const oidcFetchOptions = (options?: SafeFetchOptions): SafeFetchOptions => ({
-  ...options,
-  maxRedirects: 0,
-})
+const oidcFetchOptions = (options?: ExternalAuthOptions): SafeFetchOptions => {
+  const { redirectUriPolicy: _redirectUriPolicy, ...fetchOptions } = options ?? {}
+  return {
+    ...fetchOptions,
+    maxRedirects: 0,
+  }
+}
 
 const ensureIssuerOriginEndpoint = (
   issuerUrl: string,
@@ -281,7 +284,7 @@ export const buildExternalAuthAuthorizeUrl = async (
   }
 
   if (input.ssoIntent) throw new Error('Enterprise sign-in requires UnlikeOtherAI.')
-  ensureAllowedExternalRedirectUri(input.redirectUri, options?.redirectPolicy)
+  ensureAllowedExternalRedirectUri(input.redirectUri, options?.redirectUriPolicy)
   const discovery = await loadDiscoveryDocument(provider, options)
   if (!discovery.authorization_endpoint) {
     throw new Error(`Provider ${provider.providerId} does not expose an authorization endpoint`)
@@ -317,7 +320,7 @@ export const exchangeExternalAuthCode = async (
     return { identity: uoaSession.identity, uoaSession }
   }
 
-  ensureAllowedExternalRedirectUri(input.redirectUri, options?.redirectPolicy)
+  ensureAllowedExternalRedirectUri(input.redirectUri, options?.redirectUriPolicy)
   const discovery = await loadDiscoveryDocument(provider, options)
   if (!discovery.token_endpoint || !discovery.userinfo_endpoint || !discovery.jwks_uri) {
     throw new Error(`Provider ${provider.providerId} is missing token, userinfo, or JWKS endpoints`)
