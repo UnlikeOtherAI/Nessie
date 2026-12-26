@@ -205,11 +205,11 @@ const protectedGrantSection = (
   bullet(
     'These act as the person asking, so they are refused unless that person is '
     + 'an organisation owner. If the tool refuses, say what it said. Do not '
-    + 'send an owner or admin to the agent page\'s Access tab for work you can do here.',
+    + 'send an owner or admin to Advanced → Access on the agent page for work you can do here.',
   ),
   bullet(
-    'Executor logical tools are the exception: they are managed from the '
-    + 'Executors access controls, not by these verbs.',
+    'Computer tools are the exception: they are managed from the access controls on '
+    + 'the Computers page, not by these verbs.',
   ),
 ]
 

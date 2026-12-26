@@ -61,26 +61,26 @@ const reviewCardSubtitle = (change: ExecutorAccessChange): string => {
   switch (change.kind) {
     case 'lifecycle':
       return {
-        drain: 'Stop this executor accepting work',
-        pause: 'Pause this executor',
-        resume: 'Resume this executor',
-        revoke: 'Disconnect this executor',
-        remove: 'Delete this executor',
+        drain: 'Stop this computer accepting work',
+        pause: 'Pause this computer',
+        resume: 'Resume this computer',
+        revoke: 'Disconnect this computer',
+        remove: 'Delete this computer',
       }[change.action]
     case 'descriptor_review':
       return change.status === 'active'
-        ? `Approve revision ${change.revision} of this executor’s permissions`
-        : `Disable revision ${change.revision} of this executor’s permissions`
+        ? `Approve revision ${change.revision} of this computer’s permissions`
+        : `Disable revision ${change.revision} of this computer’s permissions`
     case 'private_assignment':
       return change.action === 'set'
-        ? 'Change who can use this executor'
-        : 'Remove access to this executor'
+        ? 'Change who can use this computer'
+        : 'Remove access to this computer'
     case 'standing_policy':
-      return 'Give an agent standing access to your machines'
+      return 'Give an agent standing access to your computers'
     default:
       return change.state === 'allowed'
-        ? 'Give an agent access to this executor'
-        : 'Remove an agent’s access to this executor'
+        ? 'Give an agent access to this computer'
+        : 'Remove an agent’s access to this computer'
   }
 }
 
@@ -225,8 +225,8 @@ export const runExecutorListTool = async (
   return {
     inputSummary: '',
     outputPreview:
-      formatSection(`Executors (${executors.length})`, executors.map(formatExecutor))
-      || 'No executors are available to you. Open /admin/computers to pair one.',
+      formatSection(`Computers (${executors.length})`, executors.map(formatExecutor))
+      || 'No computers are available to you. Open /admin/computers to pair one.',
     toolName: 'executor_list',
   }
 }
@@ -245,7 +245,7 @@ export const runExecutorInspectTool = async (
     getExecutorForUser(context.prisma, actorContext, executorId),
     getExecutorAccessView(context.prisma, actorContext, executorId, people),
   ])
-  if (!found) throw new Error('Executor not found.')
+  if (!found) throw new Error('Computer not found.')
   const descriptorRevisions = access?.canManage
     ? formatSection(
         'Local policy proposals',
@@ -282,7 +282,7 @@ export const runExecutorPairTool = async (
   return {
     inputSummary: '',
     outputPreview:
-      'Open /admin/computers to pair an executor. You will choose its immutable private, project, or organization scope; '
+      'Open /admin/computers to pair a computer. You will choose its immutable private, project, or organization scope; '
       + 'private pairing also requires exact human and agent assignments. The companion then completes the signed pairing.',
     toolName: 'executor_pair',
   }
@@ -319,7 +319,7 @@ export const runExecutorAgentAccessPrepareTool = async (
   input: { agentId: unknown; executorId: unknown; operationKey: unknown; state: unknown },
 ): Promise<ToolExecutionResult> => {
   const operationKey = ImplementedExecutorOperationKeySchema.safeParse(input.operationKey)
-  if (!operationKey.success) throw new Error('operationKey is not an implemented executor operation.')
+  if (!operationKey.success) throw new Error('operationKey is not an implemented computer operation.')
   if (input.state !== 'allowed' && input.state !== 'denied') {
     throw new Error('state must be allowed or denied.')
   }
@@ -404,7 +404,7 @@ export const runExecutorWorkspacePromotionPrepareTool = async (
   const actorContext = await requireDelegatedExecutorSurface(context)
   const encryptionSecret = context.executorCommandEncryptionSecret
   if (!encryptionSecret) {
-    throw new Error('Executor promotion review is unavailable because encrypted executor receipt access is not configured.')
+    throw new Error('Reviewing this promotion is unavailable because encrypted computer receipt access is not configured.')
   }
   const reviewCommandId = requireId(input.reviewCommandId, 'reviewCommandId')
   const prepared = await prepareExecutorWorkspacePromotion(

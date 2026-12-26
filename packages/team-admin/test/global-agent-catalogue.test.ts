@@ -432,12 +432,13 @@ test('an unreadable executor list says so rather than claiming there are none', 
   const rendered = block({ executors: null })
   assert.match(rendered, /could not be read just now/)
   assert.match(rendered, /never tell somebody they have none/)
-  assert.doesNotMatch(rendered, /Executors you can reach/)
+  assert.doesNotMatch(rendered, /Computers you can reach/)
 })
 
 test('a deployment with no reachable executor sends the person to pairing', () => {
   const rendered = block({ executors: [] })
-  assert.match(rendered, /no executor you can reach/)
+  assert.match(rendered, /no Nessie Computer you can reach/)
+  assert.match(rendered, /To people, say Nessie Computer/)
   assert.match(rendered, /\/admin\/computers/)
   // "None" is a fact, not a failed read.
   assert.doesNotMatch(rendered, /could not be read just now. Say/)
@@ -445,7 +446,8 @@ test('a deployment with no reachable executor sends the person to pairing', () =
 
 test('a reachable executor is stated in full, from the reads that scope it', () => {
   const rendered = block({ executors: [executor()] })
-  assert.match(rendered, /Executors you can reach \(1\)/)
+  assert.match(rendered, /Nessie Computers you can reach \(1\)/)
+  assert.match(rendered, /To people, say Nessie Computer/)
   assert.match(rendered, /Ondrej’s Mac \| executorId=11111111-0000-4000-8000-00000000aaaa/)
   assert.match(rendered, /scope=organization/)
   assert.match(rendered, /status=online/)
@@ -471,7 +473,7 @@ test('a project-scoped executor names its project, and a status detail travels',
 
 test('the three local-MCP states survive the summary', () => {
   const never = block({ executors: [executor()] })
-  assert.match(never, /this executor has never reported its local MCP status/)
+  assert.match(never, /this computer has never reported its local MCP status/)
 
   const reported = block({ executors: [executor({ localMcp: [] })] })
   assert.match(reported, /reported, and names no local MCP server/)
@@ -520,7 +522,7 @@ test('the block states that an executor grant is whole-suite, never a pick', () 
 
 test('ticket work uses Computers access without another permission card or coding-provider gate', () => {
   const rendered = block({ executors: [executor({ status: 'offline' })] })
-  assert.match(rendered, /uses existing agent access in Computers; machine is offline/)
+  assert.match(rendered, /uses existing agent access in Computers; computer is offline/)
   assert.match(rendered, /choose any available authorised computer/)
   assert.doesNotMatch(rendered, /executor_standing_policy_prepare|only Codex|per-turn spending limit/)
 })

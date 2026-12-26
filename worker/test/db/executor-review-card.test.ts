@@ -247,7 +247,7 @@ runDatabaseTest('every prepared access change is confirmed through the same card
   })
   assert.ok(card.executorAccessChangeId)
   const spec = AgentCardSpecSchema.parse(card.spec)
-  assert.equal(spec.subtitle, 'Pause this executor')
+  assert.equal(spec.subtitle, 'Pause this computer')
   assert.doesNotMatch(JSON.stringify(spec.blocks), /password/)
 })
 
