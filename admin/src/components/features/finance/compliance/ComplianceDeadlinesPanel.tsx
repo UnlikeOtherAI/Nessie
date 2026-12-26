@@ -186,6 +186,16 @@ export function ComplianceDeadlinesPanel({
                         {t('compliance.actions.markSubmitted')}
                       </Button>
                     )}
+                    {item.status === 'submitted' && (
+                      <Button
+                        compact
+                        disabled={busy}
+                        onClick={() => { void onUpdate(item.id, { status: 'upcoming' }) }}
+                        variant="secondary"
+                      >
+                        {t('compliance.actions.markNotSubmitted')}
+                      </Button>
+                    )}
                     <Button
                       compact
                       disabled={busy}

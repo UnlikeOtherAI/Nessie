@@ -1899,6 +1899,7 @@
       "addDeadline": "Add reminder / deadline",
       "saveDeadline": "Save deadline",
       "markSubmitted": "Mark submitted",
+      "markNotSubmitted": "Mark not submitted",
       "adjust": "Adjust date & reminders",
       "saveAdjustment": "Save changes",
       "addMonitor": "Monitor register",

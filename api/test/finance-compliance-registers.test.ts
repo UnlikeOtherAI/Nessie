@@ -257,6 +257,16 @@ describe('compliance calendar & same-day national register sync (Postgres)', { s
     assert.deepEqual(adjusted.reminderDaysBefore, [21, 7, 2])
     assert.equal(adjusted.daysRemaining, 31)
 
+    // A filing marked submitted by mistake opens again, with its reminders.
+    const filed = await updateComplianceObligation(prisma, scopeA, q2Vat.id,
+      { status: 'submitted', submissionReference: 'receipt-1' }, now)
+    assert.equal(filed.status, 'submitted')
+    assert.equal(filed.nextReminderAt, null)
+    const reopened = await updateComplianceObligation(prisma, scopeA, q2Vat.id, { status: 'upcoming' }, now)
+    assert.deepEqual([reopened.status, reopened.submittedAt, reopened.submissionReference],
+      [adjusted.status, null, null])
+    assert.equal(reopened.nextReminderAt, adjusted.nextReminderAt)
+
     // Custom deadline creation
     const custom = await createComplianceObligation(prisma, scopeA, {
       entityId: ukEntity.id,
