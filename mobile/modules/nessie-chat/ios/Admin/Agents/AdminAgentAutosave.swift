@@ -36,14 +36,16 @@ extension AdminAgentForm {
       })
   }
 
-  /// A level that cannot think the way the last one did goes back to the usual amount.
-  func choose(_ option: AdminAgentOption) {
+  /// A level that cannot think the way the last one did goes back to the usual amount. `lent` only once the
+  /// owner of that plan said yes to the whole team.
+  func choose(_ option: AdminAgentOption, lent: Bool = false) {
     guard !option.disabled else { return }
     let offer = option.tier.flatMap { tiers?.offer(for: $0) }
     let unfit = offer.map { !AdminAgentThinking.offered(by: $0).contains(draft.thinking) } ?? false
     if unfit, agent != nil { touched.insert(.thinking) }
     edit(.model) {
       $0.model = option.key
+      $0.lent = lent ? option.key : nil
       if unfit { $0.thinking = .standard }
     }
   }
@@ -132,7 +134,7 @@ extension AdminAgentForm {
     for setting in changed { setting.write(next, into: &body) }
     var bound = binding
     if changed.contains(.model), let option = option(for: next.model) {
-      bound = try await option.usesComputer ? prepare(option, agent) : ""
+      bound = try await option.usesComputer ? prepare(option, agent, lent: next.lent == option.key) : ""
       if option.usesComputer {
         if bound != binding { body["localInferenceBindingId"] = bound }
       } else if let tier = option.tier {
@@ -152,7 +154,9 @@ extension AdminAgentForm {
   }
 
   /// Asks a computer to hold a model for this agent, and returns what the agreement is called.
-  private func prepare(_ option: AdminAgentOption, _ agent: AdminAgentRecord) async throws -> String {
+  private func prepare(
+    _ option: AdminAgentOption, _ agent: AdminAgentRecord, lent: Bool = false
+  ) async throws -> String {
     guard !option.key.host.isEmpty, !option.key.digest.isEmpty else {
       throw AdminAgentRefusal(words: adminText("settingsConnections.localInference.binding.modelUnavailable"))
     }
@@ -163,8 +167,7 @@ extension AdminAgentForm {
     var body: [String: Any] = [
       "hostId": option.key.host, "manifestDigest": option.key.digest, "modelName": option.key.model,
     ]
-    // Only a team agent's owner is offered this, and the picker asked them first.
-    if option.ownCodex { body["ownPlanForTeam"] = true }
+    if lent { body["ownPlanForTeam"] = true }
     let answer = try await session.post(path, body)
     return answer["bindingId"].text
   }
@@ -302,7 +305,11 @@ extension AdminAgentForm {
     case "set_system_prompt": propose(.instructions) { $0.instructions = args["content"].text }
     case "set_model":
       let wanted = AdminAgentModelKey(model: args["model"].text, provider: args["provider"].text)
-      if let option = option(for: wanted), !option.disabled { propose(.model) { $0.model = option.key } }
+      guard let option = option(for: wanted), !option.disabled else { return }
+      propose(.model) {
+        $0.model = option.key
+        $0.lent = nil
+      }
     case "toggle_tool": toggle(args["toolId"].text, args["enabled"].yes)
     case "batch_toggle_tools":
       for tool in args["tools"].items { toggle(tool["toolId"].text, tool["enabled"].yes) }

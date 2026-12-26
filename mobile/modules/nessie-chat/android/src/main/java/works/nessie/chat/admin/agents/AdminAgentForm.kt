@@ -78,6 +78,12 @@ internal class AdminAgentForm(
     private val privateCreate: Boolean get() = agent == null && !draft.shared
     val teamAgent: Boolean
         get() = if (agent == null) draft.shared else !agent.builtIn && !agent.isPrivate
+    /** Whether choosing this lends the owner's own plan to the whole team, which they are asked about first. */
+    fun lends(option: AdminAgentOption): Boolean = teamAgent && option.ownCodex
+
+    /** Chosen while the new agent was private, then shared: that choice was no yes to the whole team. */
+    val awaitsLending: Boolean
+        get() = agent == null && selected.let { it != null && lends(it) && draft.lent != it.key }
     val storedTier: AdminAgentTier?
         get() = agent?.takeIf { it.provider.isEmpty() }?.let { AdminAgentTier.of(it.value.text("modelTier")) }
     val personalPlan: Boolean get() = draft.model.provider == "executor/chatgpt"
@@ -261,13 +267,14 @@ internal class AdminAgentForm(
     val blocker: String?
         get() {
             val nameless = draft.name.isBlank()
+            val modelless = selected == null || awaitsLending
             return when {
                 personalPlan && draft.effort == AdminAgentEffort.Off.wire ->
                     session.adminText("agentPage.config.personalEffortRequired")
-                nameless && selected == null ->
+                nameless && modelless ->
                     session.adminText("agents.designer.saveBlocked.create.nameAndModel")
                 nameless -> session.adminText("agents.designer.saveBlocked.create.name")
-                selected == null -> session.adminText("agents.designer.saveBlocked.create.model")
+                modelless -> session.adminText("agents.designer.saveBlocked.create.model")
                 else -> null
             }
         }
@@ -287,12 +294,12 @@ internal class AdminAgentForm(
         if (policy.isNotEmpty()) body["toolPolicy"] = policy
         val tier = model.tier
         if (model.usesComputer) {
-            val lends = teamAgent && model.ownCodex
-            val mayHold = privateCreate || model.teamCodex || lends
+            val lent = lends(model) && draft.lent == model.key
+            val mayHold = privateCreate || model.teamCodex || lent
             if (!mayHold || model.key.host.isEmpty() || model.key.digest.isEmpty()) return null
             body["executorModelSelection"] = mapOf(
                 "hostId" to model.key.host, "modelName" to model.key.model, "manifestDigest" to model.key.digest,
-            ) + if (lends) mapOf("ownPlanForTeam" to true) else emptyMap()
+            ) + if (lent) mapOf("ownPlanForTeam" to true) else emptyMap()
         } else if (tier != null) {
             val fits = thinkingOffer?.let { draft.thinking in AdminAgentThinking.offered(it) } == true
             body["modelTier"] = tier.wire

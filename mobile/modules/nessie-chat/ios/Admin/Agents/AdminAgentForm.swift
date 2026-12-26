@@ -124,6 +124,13 @@ extension AdminAgentForm {
     guard let agent else { return draft.shared }
     return !agent.builtIn && !agent.isPrivate
   }
+  /// Whether choosing this lends the owner's own plan to the whole team, which they are asked about first.
+  func lends(_ option: AdminAgentOption) -> Bool { teamAgent && option.ownCodex }
+  /// Chosen while the new agent was private, then shared: that choice was no yes to the whole team.
+  var awaitsLending: Bool {
+    guard agent == nil, let selected else { return false }
+    return lends(selected) && draft.lent != selected.key
+  }
   var storedTier: AdminAgentTier? {
     guard let agent, agent.provider.isEmpty else { return nil }
     return AdminAgentTier(rawValue: agent.value["modelTier"].text)
@@ -294,7 +301,7 @@ extension AdminAgentForm {
     if personalPlan, draft.effort == AdminAgentEffort.none.rawValue {
       return adminText("agentPage.config.personalEffortRequired")
     }
-    switch (draft.name.agentTrimmed.isEmpty, selected == nil) {
+    switch (draft.name.agentTrimmed.isEmpty, selected == nil || awaitsLending) {
     case (true, true): return adminText("agents.designer.saveBlocked.create.nameAndModel")
     case (true, false): return adminText("agents.designer.saveBlocked.create.name")
     case (false, true): return adminText("agents.designer.saveBlocked.create.model")
@@ -318,13 +325,13 @@ extension AdminAgentForm {
     let policy = AdminAgentToolPolicy.build(toolCatalog?.tools ?? [], draft.tools)
     if !policy.isEmpty { body["toolPolicy"] = policy }
     if selected.usesComputer {
-      let lends = teamAgent && selected.ownCodex
-      guard privateCreate || selected.teamCodex || lends, !selected.key.host.isEmpty, !selected.key.digest.isEmpty
+      let lent = lends(selected) && draft.lent == selected.key
+      guard privateCreate || selected.teamCodex || lent, !selected.key.host.isEmpty, !selected.key.digest.isEmpty
       else { return nil }
       var choice: [String: Any] = [
         "hostId": selected.key.host, "modelName": selected.key.model, "manifestDigest": selected.key.digest,
       ]
-      if lends { choice["ownPlanForTeam"] = true }
+      if lent { choice["ownPlanForTeam"] = true }
       body["executorModelSelection"] = choice
     } else if let tier = selected.tier {
       let fits = thinkingOffer.map { AdminAgentThinking.offered(by: $0).contains(draft.thinking) } ?? false

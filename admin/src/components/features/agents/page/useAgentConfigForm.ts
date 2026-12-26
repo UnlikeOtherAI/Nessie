@@ -11,7 +11,7 @@ import type { z } from 'zod'
 import type { AgentModelFundingSchema, PendingCoreFile } from '@nessie/schemas'
 import type { AgentModelOption, AgentRecord } from '../../../../lib/api-client'
 import {
-  findModelOption, modelOptionKey, modelOptionSource, modelOptionUsesExecutor,
+  findModelOption, modelOptionKey, modelOptionSource, modelOptionUsesExecutor, type ChosenModelOption,
 } from '../designer/model-options'
 import { fundingModelIdentity, modelFundingOptions } from '../designer/model-funding-options'
 import { choosableModelOptions } from '../designer/model-picker-rows'
@@ -149,6 +149,8 @@ export const useAgentConfigForm = ({
 
   const [avatarAttachmentId, setAvatarAttachmentId] = useState<string | undefined>()
   const [saveError, setSaveError] = useState<string | null>(null)
+  /** The own plan its owner said the whole team may use, kept until Create. */
+  const [lentModel, setLentModel] = useState<string | null>(null)
 
   // A new agent cannot be saved without a model, and the Design Assistant is
   // never asked to pick one. Lead with the organisation's default tier — never
@@ -192,12 +194,16 @@ export const useAgentConfigForm = ({
   // was saved in ended, or it was saved in another team) is chosen again here.
   const availability = useAgentAvailability(agent?.id, isEdit && localSelection)
   // Re-enabling the team in UOA rotates its grant without changing the computer's model digest.
-  const localNeedsReselect = isEdit && localSelection && (availability.data?.reason === 'needs_reauthorization'
+  const storedNeedsReselect = isEdit && localSelection && (availability.data?.reason === 'needs_reauthorization'
     || (selectedModel?.teamCodex || selectedModel?.ownCodex) && availability.data?.reason === 'policy_denied')
+  // Chosen while the new agent was private, then shared: that choice was no yes to the whole team.
+  const awaitsLending = !isEdit && teamAgent && selectedModel?.ownCodex === true
+    && lentModel !== modelOptionKey(selectedModel)
+  const localNeedsReselect = storedNeedsReselect || awaitsLending
   // What Create still needs, said on its button.
   const blocker = state.provider === 'executor/chatgpt' && state.effort === 'none'
     ? i18n.t('config.personalEffortRequired', { ns: 'agentPage' }) : createBlockedReason({
-      hasModel: Boolean(selectedModel),
+      hasModel: Boolean(selectedModel) && !awaitsLending,
       hasName: Boolean(state.name.trim()),
     }, (key) => i18n.t(key, { ns: 'agents' }))
   const autosave = useAgentAutosave({
@@ -218,8 +224,9 @@ export const useAgentConfigForm = ({
   const thinkingLevel = selectedTier ? offerForTier(offers ?? [], selectedTier) : null
 
   const { edit } = autosave
-  const onModelSelect = (option: AgentModelOption) => {
+  const onModelSelect = (option: ChosenModelOption) => {
     if (option.selectionDisabled) return
+    setLentModel(option.ownPlanForTeam ? modelOptionKey(option) : null)
     // A Thinking the new level does not offer goes back to Standard in the same save.
     const tier = tierOfOption(option)
     const next = tier ? offerForTier(offers ?? [], tier) : null
@@ -272,6 +279,7 @@ export const useAgentConfigForm = ({
   /** Throws the unsaved draft away: the form is the stored entity again. */
   const discardDraft = () => {
     clearDraft()
+    setLentModel(null)
     setAvatarAttachmentId(undefined)
     setSaveError(null)
   }
@@ -318,7 +326,7 @@ export const useAgentConfigForm = ({
     /** The amount of credits the tiers' estimates are stated for; null when none is. */
     referenceCredits: modelOnly ? null : offersQuery.data?.referenceCredits ?? null,
     onModelSelect,
-    /** The stored local model must be chosen again before this agent can answer on it. */
+    /** The local model must be chosen again before this agent can answer on it. */
     localNeedsReselect,
     /** The Design Assistant's changes to an existing agent, waiting for Apply. */
     proposal: autosave.proposal,
@@ -328,6 +336,8 @@ export const useAgentConfigForm = ({
     selectedModel: selectedModel ?? null,
     setAvatarAttachmentId,
     state,
+    /** Teammates talk to this agent, so its model answers them too. */
+    teamAgent: teamAgent && !modelOnly,
     toolCatalog,
   }
 }

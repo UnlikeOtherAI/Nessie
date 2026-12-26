@@ -38,14 +38,17 @@ internal class AdminAgentAutosave(
         }
     }
 
-    /** A level that cannot think the way the last one did goes back to the usual amount. */
-    fun choose(option: AdminAgentOption) {
+    /**
+     * A level that cannot think the way the last one did goes back to the usual amount. `lent` only once the
+     * owner of that plan said yes to the whole team.
+     */
+    fun choose(option: AdminAgentOption, lent: Boolean = false) {
         if (option.disabled) return
         val offer = option.tier?.let { form.tiers?.offer(it) }
         val unfit = offer != null && form.draft.thinking !in AdminAgentThinking.offered(offer)
         if (unfit && form.agent != null) touched = touched + AdminAgentSetting.Thinking
         edit(AdminAgentSetting.Model) {
-            val next = it.copy(model = option.key)
+            val next = it.copy(model = option.key, lent = option.key.takeIf { lent })
             if (unfit) next.copy(thinking = AdminAgentThinking.Standard) else next
         }
     }
@@ -143,7 +146,7 @@ internal class AdminAgentAutosave(
         var bound = form.binding
         val option = if (AdminAgentSetting.Model in changed) form.option(next.model) else null
         if (option != null) {
-            bound = if (option.usesComputer) prepare(option, agent) else ""
+            bound = if (option.usesComputer) prepare(option, agent, lent = next.lent == option.key) else ""
             val tier = option.tier
             if (option.usesComputer) {
                 if (bound != form.binding) body["localInferenceBindingId"] = bound
@@ -165,7 +168,9 @@ internal class AdminAgentAutosave(
     }
 
     /** Asks a computer to hold a model for this agent, and returns what the agreement is called. */
-    private suspend fun prepare(option: AdminAgentOption, agent: AdminAgentRecord): String {
+    private suspend fun prepare(
+        option: AdminAgentOption, agent: AdminAgentRecord, lent: Boolean = false,
+    ): String {
         if (option.key.host.isEmpty() || option.key.digest.isEmpty()) {
             throw AdminAgentRefusal(
                 session.adminText("settingsConnections.localInference.binding.modelUnavailable"),
@@ -178,8 +183,7 @@ internal class AdminAgentAutosave(
             "/api/v1/inference/agents/" + segment(agent.id) + "/local-inference/prepare",
             agentBody(
                 "hostId" to option.key.host, "manifestDigest" to option.key.digest, "modelName" to option.key.model,
-                // Only a team agent's owner is offered this, and the picker asked them first.
-                *(if (option.ownCodex) arrayOf("ownPlanForTeam" to true) else emptyArray()),
+                *(if (lent) arrayOf("ownPlanForTeam" to true) else emptyArray()),
             ),
         ).text("bindingId")
     }
@@ -315,7 +319,8 @@ internal class AdminAgentAutosave(
                 propose(AdminAgentSetting.Instructions, draft.copy(instructions = args.text("content")))
             "set_model" -> {
                 val option = form.option(AdminAgentModelKey(args.text("model"), args.text("provider")))
-                if (option?.disabled == false) propose(AdminAgentSetting.Model, draft.copy(model = option.key))
+                if (option?.disabled != false) return
+                propose(AdminAgentSetting.Model, draft.copy(model = option.key, lent = null))
             }
             "toggle_tool" -> toggle(args.text("toolId"), args.optBoolean("enabled"))
             "batch_toggle_tools" ->

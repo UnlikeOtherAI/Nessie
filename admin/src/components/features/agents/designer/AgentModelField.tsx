@@ -13,7 +13,7 @@ import { OwnPlanDialog } from './OwnPlanDialog'
 import { LocalModelNotice } from '../../local-inference/LocalModelNotice'
 import { LocalModelContextField } from '../../local-inference/LocalModelContextField'
 import { Notice } from '../../../primitives/Notice'
-import { modelOptionUsesExecutor } from './model-options'
+import { modelOptionUsesExecutor, type ChosenModelOption } from './model-options'
 import { fieldErrorAria, renderFieldError } from '../../../shared/FormFieldError'
 
 type AgentModelFieldProps = {
@@ -26,7 +26,7 @@ type AgentModelFieldProps = {
   model: string
   /** The stored local model's binding no longer verifies; the person chooses it again. */
   needsReselect?: boolean
-  onSelect: (option: AgentModelOption) => void
+  onSelect: (option: ChosenModelOption) => void
   /** A person's own models and the organisation's tiers (`tierOptions`). */
   options: AgentModelOption[]
   provider: string
@@ -35,7 +35,7 @@ type AgentModelFieldProps = {
   selected: AgentModelOption | null
   streaming: boolean
   /** A team agent, which teammates can use on its owner's computer once that is shared. */
-  teamAgent?: boolean
+  teamAgent: boolean
 }
 
 /**
@@ -72,7 +72,7 @@ const SelectionDetail = ({ residency, selected }: { residency: ModelResidency | 
 /** The one model chooser used by the Model section for every agent surface. */
 export const AgentModelField = ({
   disabled, error, id = 'agent-model', loading, model, needsReselect = false, onSelect, options,
-  provider, residency = null, selected, streaming, teamAgent = false,
+  provider, residency = null, selected, streaming, teamAgent,
 }: AgentModelFieldProps) => {
   const { t } = useTranslation('agents')
   const navigate = useOpenRoute()
@@ -81,6 +81,11 @@ export const AgentModelField = ({
   const personalPlan = provider === 'executor/chatgpt'
   const visibleError = personalPlan ? undefined : error
   const errorAria = fieldErrorAria(id, visibleError)
+  // Every way of choosing passes here, so a team agent never gets a person's own plan without their yes.
+  const choose = (option: AgentModelOption) => {
+    if (teamAgent && option.ownCodex) setLending(option)
+    else onSelect(option)
+  }
   return (
     <div className="grid gap-1.5">
       <FieldLabel htmlFor={id}>{t('designer.model')}</FieldLabel>
@@ -92,25 +97,25 @@ export const AgentModelField = ({
         highlighted={streaming}
         id={id}
         onLinkSubscription={() => { void navigate('/settings/accounts?tab=ai') }}
-        onSelect={(option) => { if (teamAgent && option.ownCodex) setLending(option); else onSelect(option) }}
+        onSelect={choose}
         options={options}
         placeholder={loading ? t('designer.loadingModels') : t('designer.searchModels')}
         value={selected}
       />
       <OwnPlanDialog option={lending} onCancel={() => setLending(null)}
-        onConfirm={(option) => { setLending(null); onSelect(option) }} />
+        onConfirm={(option) => { setLending(null); onSelect({ ...option, ownPlanForTeam: true }) }} />
       {unavailable ? <ModelUnavailableNotice model={model} provider={provider} residency={residency} /> : null}
       {selected ? <SelectionDetail residency={residency} selected={selected} /> : null}
       {selected && modelOptionUsesExecutor(selected)
         ? <LocalModelNotice option={selected} teamAgent={teamAgent} /> : null}
       {selected && modelOptionUsesExecutor(selected) && !disabled
-        ? <LocalModelContextField onEntered={onSelect} option={selected} /> : null}
+        ? <LocalModelContextField onEntered={choose} option={selected} /> : null}
       {selected && needsReselect ? (
         <Notice data-testid="local-model-reselect" tone="warning">
           <span className="grid justify-items-start gap-2">
             <span>{t('designer.localReselect')}</span>
             <button className="admin-button admin-button-secondary" disabled={disabled}
-              onClick={() => onSelect(selected)} type="button">
+              onClick={() => choose(selected)} type="button">
               {t('designer.localReselectAction')}
             </button>
           </span>

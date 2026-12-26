@@ -42,6 +42,7 @@ struct AdminAgentModelFields: View {
   var readOnly = false
   @Binding var choosing: Bool
   @Binding var more: Bool
+  @State private var lending = AdminAgentLending()
 
   private var canChoose: Bool { !readOnly || form.modelOnly }
 
@@ -60,7 +61,7 @@ struct AdminAgentModelFields: View {
             action: canChoose ? { choosing = true } : nil)
         }
         if let selected = form.selected {
-          if form.needsReselect { reselect(selected) }
+          if form.needsReselect || form.awaitsLending { reselect(selected) }
           AdminAgentLocalModel(session: session, form: form, option: selected)
         }
         if let offer = form.thinkingOffer, !readOnly { thinking(offer) }
@@ -113,9 +114,12 @@ struct AdminAgentModelFields: View {
 
   private func reselect(_ option: AdminAgentOption) -> some View {
     AdminAgentNote(adminText("agents.designer.localReselect"), tone: .warning) {
-      NessieButton(adminText("agents.designer.localReselectAction"), size: .compact) { form.choose(option) }
-        .disabled(!canChoose || option.disabled)
+      NessieButton(adminText("agents.designer.localReselectAction"), size: .compact) {
+        if form.lends(option) { lending.ask(option) } else { form.choose(option) }
+      }
+      .disabled(!canChoose || option.disabled)
     }
+    .adminAgentLending($lending) { form.choose($0, lent: true) }
   }
 
   private func thinking(_ offer: ChatValue) -> some View {
@@ -221,13 +225,42 @@ struct AdminAgentModelFields: View {
   }
 }
 
+/// The owner's own plan, waiting for their yes. It outlives the dialog, which may close before its button acts.
+struct AdminAgentLending {
+  fileprivate var asks = false
+  fileprivate var option: AdminAgentOption?
+
+  mutating func ask(_ option: AdminAgentOption) {
+    self.option = option
+    asks = true
+  }
+}
+
+extension View {
+  /// Everyone's work with a team agent will use the owner's own plan, so they say yes to that first.
+  fileprivate func adminAgentLending(
+    _ lending: Binding<AdminAgentLending>, lend: @escaping (AdminAgentOption) -> Void
+  ) -> some View {
+    let option = lending.wrappedValue.option
+    return nessieConfirm(
+      adminText("settingsConnections.localInference.teamShare.ownTitle"), isPresented: lending.asks,
+      message: adminText(
+        "settingsConnections.localInference.teamShare.ownBody", ["computer": option?.computer ?? ""]),
+      confirmTitle: adminText("settingsConnections.localInference.teamShare.ownConfirm"),
+      cancelTitle: adminText("settingsConnections.localInference.teamShare.cancel")
+    ) {
+      if let option { lend(option) }
+    }
+  }
+}
+
 /// Every model that may be chosen, found by any part of its name.
 struct AdminAgentModelPicker: View {
   let session: AdminSession
   @ObservedObject var form: AdminAgentForm
   let close: () -> Void
   @State private var search = ""
-  @State private var lending: AdminAgentOption?
+  @State private var lending = AdminAgentLending()
 
   private var rows: [AdminAgentOption] { form.rows.filter { $0.matches(search) } }
 
@@ -242,21 +275,11 @@ struct AdminAgentModelPicker: View {
             option.title, detail: detail(option), isSelected: form.selected?.key == option.key,
             lockedReason: option.disabled ? "" : nil
           ) {
-            if form.teamAgent, option.ownCodex { lending = option } else { pick(option) }
+            if form.lends(option) { lending.ask(option) } else { pick(option) }
           }
         }
       }
-      // Everyone's work with this agent will use the owner's own plan, so they say yes to that first.
-      .nessieConfirm(
-        adminText("settingsConnections.localInference.teamShare.ownTitle"),
-        isPresented: Binding(get: { lending != nil }, set: { if !$0 { lending = nil } }),
-        message: adminText(
-          "settingsConnections.localInference.teamShare.ownBody", ["computer": lending?.computer ?? ""]),
-        confirmTitle: adminText("settingsConnections.localInference.teamShare.ownConfirm"),
-        cancelTitle: adminText("settingsConnections.localInference.teamShare.cancel")
-      ) {
-        if let lending { pick(lending) }
-      }
+      .adminAgentLending($lending) { pick($0, lent: true) }
     }
     NessieSection {
       NessieListRow(
@@ -268,8 +291,8 @@ struct AdminAgentModelPicker: View {
     }
   }
 
-  private func pick(_ option: AdminAgentOption) {
-    form.choose(option)
+  private func pick(_ option: AdminAgentOption, lent: Bool = false) {
+    form.choose(option, lent: lent)
     close()
   }
 

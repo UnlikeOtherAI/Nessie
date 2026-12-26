@@ -118,6 +118,7 @@ const InstallForm = ({ onClose, options, optionsLoading, plan, slug }: InstallFo
           provider={state.model?.provider ?? ''}
           selected={state.model}
           streaming={false}
+          teamAgent={state.visibility === 'team'}
           error={modelError ? t('install.modelRequired') : undefined}
         />
         {plan.modelHint ? (

@@ -17,7 +17,7 @@ import type { AgentModelOption, AgentRecord } from '../../../../lib/api-client'
 import { fundingModelIdentity, isSharedDefaultChoice } from '../designer/model-funding-options'
 import { storedThinking } from '../../model-tiers/thinking-options'
 import { tierOfOption } from '../../model-tiers/tier-options'
-import { modelOptionUsesExecutor, modelSelectionUpdate } from '../designer/model-options'
+import { modelOptionUsesExecutor, modelSelectionUpdate, type ChosenModelOption } from '../designer/model-options'
 
 type Funding = z.infer<typeof AgentModelFundingSchema>
 
@@ -25,7 +25,7 @@ type Funding = z.infer<typeof AgentModelFundingSchema>
 export type AgentFieldPatch = {
   contextStrategy?: AgentContextStrategy
   effort?: AgentEffortValue
-  model?: AgentModelOption
+  model?: ChosenModelOption
   name?: string
   role?: string
   speakingStyle?: string
@@ -183,7 +183,7 @@ export const useAgentAutosave = ({
   const [proposed, setProposed] = useState<readonly AgentField[]>([])
 
   /** A newly chosen local model runs through a binding prepared for it; nothing is asked of the computer. */
-  const bindingFor = async (agentId: string, option: AgentModelOption): Promise<string> => {
+  const bindingFor = async (agentId: string, option: ChosenModelOption): Promise<string> => {
     if (!option.localInferenceHostId || !option.localManifestDigest) {
       throw new Error(i18n.t('localInference.binding.modelUnavailable', { ns: 'settingsConnections' }))
     }
@@ -196,13 +196,12 @@ export const useAgentAutosave = ({
       hostId: option.localInferenceHostId,
       manifestDigest: option.localManifestDigest,
       modelName: option.model,
-      // Only a team agent's owner is offered this, and the picker asked them first.
-      ...(option.ownCodex ? { ownPlanForTeam: true as const } : {}),
+      ...(option.ownPlanForTeam ? { ownPlanForTeam: true as const } : {}),
     })
     return prepared.bindingId
   }
 
-  const sendFunding = async (target: AgentRecord, option: AgentModelOption) => {
+  const sendFunding = async (target: AgentRecord, option: ChosenModelOption) => {
     const live = latest.current.funding
     if (!live || option.selectionDisabled) return
     // A built-in also takes a private tier or local choice; its shared tier
@@ -400,7 +399,7 @@ export const useAgentAutosave = ({
      * the agent's Thinking, so the agent is never saved with a choice its
      * level would refuse.
      */
-    model: (option: AgentModelOption, thinking?: AgentThinking) => {
+    model: (option: ChosenModelOption, thinking?: AgentThinking) => {
       unpropose('model')
       actions.setModelSelection(option)
       if (thinking) actions.setThinking(thinking)
