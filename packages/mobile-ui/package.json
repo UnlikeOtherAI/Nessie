@@ -7,7 +7,7 @@
   "main": "./src/index.ts",
   "exports": {
     ".": "./src/index.ts",
-    "./shell": "./src/shell.ts",
+    "./shell": "./shell.ts",
     "./gallery": "./src/gallery/index.ts",
     "./tokens.json": "./tokens/tokens.json",
     "./icons.json": "./tokens/icons.json",
@@ -19,7 +19,7 @@
     "catalogue:check": "node scripts/build-catalogue.mjs --check",
     "snapshots:android": "node android/scripts/capture-snapshots.mjs",
     "typecheck": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit",
-    "lint": "node scripts/generate.mjs && node scripts/check-catalogue.mjs && node ../../node_modules/eslint/bin/eslint.js \"src/**/*.{ts,tsx}\" \"scripts/*.mjs\" \"tests/*.ts\" --max-warnings 0",
+    "lint": "node scripts/generate.mjs && node scripts/check-catalogue.mjs && node ../../node_modules/eslint/bin/eslint.js \"shell.ts\" \"src/**/*.{ts,tsx}\" \"scripts/*.mjs\" \"tests/*.ts\" --max-warnings 0",
     "test": "node --import tsx --test --experimental-test-isolation=none tests/*.test.ts"
   },
   "peerDependencies": {
