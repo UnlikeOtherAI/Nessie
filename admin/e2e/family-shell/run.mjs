@@ -84,12 +84,7 @@ try {
     page.setDefaultNavigationTimeout(180_000)
     const errors = []
     page.on('pageerror', (error) => errors.push(String(error)))
-    // A read still on its way when a page closes is nobody's failure.
-    const close = async () => {
-      await context.unrouteAll({ behavior: 'ignoreErrors' })
-      await context.close()
-    }
-    return { close, context, errors, page }
+    return { context, errors, page }
   }
 
   const heading = (page) => page.locator('h1:visible').first()
@@ -122,7 +117,7 @@ try {
 
   for (const width of [1280, 390]) {
     const phone = width === 390
-    const { close, errors, page } = await open({ width })
+    const { context, errors, page } = await open({ width })
     for (const section of SECTIONS) {
       await goto(page, section.path)
       await expectTitle(page, section.title)
@@ -179,7 +174,7 @@ try {
     await page.waitForURL(`${ADMIN_URL}/family/chat`)
     check(`${width} px: a work route in a family lands on family Home, or on the family screen it names`)
     assert.deepEqual(errors, [])
-    await close()
+    await context.close()
 
     const member = await open({ width, as: 'member' })
     await goto(member.page, '/family')
@@ -203,7 +198,7 @@ try {
       await expectTitle(member.page, SECTIONS[0].title)
     }
     assert.deepEqual(member.errors, [])
-    await member.close()
+    await member.context.close()
     check(`${width} px: an ordinary member sees neither Safe nor Parents, and their addresses land on Home`)
   }
 
@@ -214,7 +209,7 @@ try {
     [...words(TABS, czech), catalog('cs', 'family-shell').navigation.more])
   await shot(czechReader.page, '390-czech-lists')
   assert.deepEqual(czechReader.errors, [])
-  await czechReader.close()
+  await czechReader.context.close()
   check('390 px: a Czech reader gets the Czech section names and page')
 
   setTeamInterface(family.teamId, 'work')
@@ -228,7 +223,7 @@ try {
     await heading(work.page).waitFor()
     await shot(work.page, `${width}-work-team`)
     assert.deepEqual(work.errors, [])
-    await work.close()
+    await work.context.close()
   }
   check('a work team keeps the work shell, and a family route there lands on the work home')
 } finally {
