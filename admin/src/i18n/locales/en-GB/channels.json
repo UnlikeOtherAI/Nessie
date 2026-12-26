@@ -1,6 +1,6 @@
 {
   "channelAccess": {
-    "private": "This is a private channel",
+    "private": "This is a protected channel",
     "request": "Request access",
     "requesting": "Requesting access…",
     "pending": "Access requested",

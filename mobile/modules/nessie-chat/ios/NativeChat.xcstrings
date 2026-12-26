@@ -100355,55 +100355,25 @@
       },
       "extractionState": "manual"
     },
-    "This is a private channel": {
+    "This is a protected channel": {
       "extractionState": "manual",
       "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tento kanál je soukromý"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dies ist ein privater Kanal"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This is a private channel"
+            "value": "This is a protected channel"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "This is a private channel"
+            "value": "This is a protected channel"
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "This is a private channel"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Este canal es privado"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ce canal est privé"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Questo canale è privato"
+            "value": "This is a protected channel"
           }
         }
       }
