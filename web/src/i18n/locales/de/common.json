@@ -70,6 +70,9 @@
         "crm": {
           "label": "CRM und Kundenkanäle"
         },
+        "teamFinance": {
+          "label": "Teamfinanzen"
+        },
         "softwareFactory": {
           "label": "Softwarefabrik"
         },
@@ -103,9 +106,6 @@
         "industries": {
           "label": "Branchen",
           "summary": "Escape Rooms, Restaurants, Architekturbüros, Bauunternehmen, Brauereien und mehr."
-        },
-        "teamFinance": {
-          "label": "Teamfinanzen"
         }
       }
     },
@@ -151,6 +151,7 @@
       "title": "Lösungen",
       "sales": "Vertriebsabteilung",
       "crm": "CRM und Kundenkanäle",
+      "teamFinance": "Teamfinanzen",
       "softwareFactory": "Softwarefabrik",
       "projectManagement": "Projektmanagement",
       "localAi": "Eigene KI-Modelle",
@@ -161,8 +162,7 @@
       "support": "Kundensupport",
       "sharedDocuments": "Geteilte Dokumente",
       "employees": "Digitale Mitarbeitende",
-      "industries": "Branchen",
-      "teamFinance": "Teamfinanzen"
+      "industries": "Branchen"
     },
     "documentation": {
       "title": "Dokumentation"

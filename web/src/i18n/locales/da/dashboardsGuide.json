@@ -173,5 +173,30 @@
     "after": [
       "Kun personer med tilladelse til at slette dashboardet kan se denne handling. Når du sletter det, fjernes dashboardet, den delte samtale og de planlagte opdateringer permanent."
     ]
+  },
+  "dataSources": {
+    "title": "Hvor dashboardets data kommer fra",
+    "text": [
+      "En widget læser fra en kilde. Et dashboard kan bruge tre slags data."
+    ],
+    "items": [
+      "Projektets egne tickets. Spørg Dashboard Designer; der er ingen forbindelse eller token at lave.",
+      "En forbundet tjeneste, læst over HTTPS. Den kan opdateres efter en plan.",
+      "En fil, du vedhæfter i samtalen. Det er en statisk import: den viser filen, som den var, og opdateres ikke."
+    ],
+    "after": [
+      "Hvis du selv tilføjer en widget, og der ikke er noget at vælge imellem, siger panelet <strong>Ingen datakilder er forbundet endnu</strong>. Bed Dashboard Designer om at oprette en kilde, eller vælg <strong>Åbn Apps og forbindelser</strong> for først at <connections>forbinde en app</connections>.",
+      "Når et dashboard er åbent ved siden af en samtale, lister <strong>Kildenoter</strong> under det hver kilde, du må se, og markerer den som <strong>HTTPS-kilde</strong> eller <strong>statisk import</strong>."
+    ]
+  },
+  "rename": {
+    "title": "Omdøb et dashboard",
+    "steps": [
+      "Åbn dashboardet, og vælg dets navn øverst.",
+      "Skriv det nye navn, og tryk på Enter. Escape beholder det gamle navn. I apps til telefon og tablet vælger du <strong>Omdøb dashboard</strong> i menuen øverst til højre."
+    ],
+    "after": [
+      "Det er kun den person, der oprettede dashboardet, samt organisationsejere og -administratorer, der kan omdøbe det. Dashboards i et arkiveret projekt kan ikke omdøbes."
+    ]
   }
 }

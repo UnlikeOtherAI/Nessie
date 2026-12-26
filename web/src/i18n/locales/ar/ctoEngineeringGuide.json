@@ -43,20 +43,76 @@
       "useWhen": "استخدمها حين تريد من الوكيل أن"
     },
     "rows": [
-      ["<strong>تهيئة CTO</strong><br/><code>cto-onboarding</code>", "الإعداد", "يستكشف مستودعات المشروع ولوحاته ومستنداته، ويسأل فقط الأسئلة الناقصة، ويعدّ أو يحدّث أدلة <code>development.md</code> للفريق والمشروع."],
-      ["<strong>أمطرني بالأسئلة</strong><br/><code>grill-me</code>", "تخطيط", "يجري معك مقابلة حول مشروع جديد كامل عبر بطاقات أسئلة، ثم يكتب موجز المشروع وسجل القرارات والبنية المعمارية في مستنداته."],
-      ["<strong>الاستجواب بالمستندات</strong><br/><code>grill-with-docs</code>", "التخطيط", "يجري معك مقابلة شاملة لحسم الغموض في التصميم قبل البرمجة، استناداً إلى مستنداتك وقاعدة الشيفرة الحالية."],
-      ["<strong>إلى مواصفات</strong><br/><code>to-spec</code>", "التخطيط", "يحوّل نقاشاً متفقاً عليه إلى مواصفات منتج موجزة وقابلة للاختبار بحدود وأمثلة واضحة."],
-      ["<strong>إلى تذاكر</strong><br/><code>to-tickets</code>", "التخطيط", "يقسّم المواصفات المعتمدة إلى تذاكر صغيرة شاقولية يمكن التحقق من كل منها مستقلة على لوحة المشروع."],
-      ["<strong>تصميم قاعدة الشيفرة</strong><br/><code>codebase-design</code>", "المعمارية", "يصمّم حدود وحدات نظيفة ويعيد استخدام الشاشات والأدوات المساعدة الموجودة قبل كتابة شيفرة جديدة."],
-      ["<strong>التنفيذ</strong><br/><code>implement</code>", "البناء", "يبني تذكرة متفقاً عليها من البداية إلى النهاية بالتطوير الموجّه بالاختبارات والتحقق الفعلي وطلب سحب نظيف على Nessie Computer أو T3 Code."],
-      ["<strong>تشخيص الأخطاء</strong><br/><code>diagnosing-bugs</code>", "تصحيح الأخطاء", "يعيد إنتاج العطل أو التراجع باختبار فاشل أولاً، ويعزل السبب الجذري ويصلحه نهائياً."],
-      ["<strong>مراجعة الشيفرة</strong><br/><code>code-review</code>", "المراجعة", "يجري مراجعة نقدية عالية الإشارة باستخدام مقاعد المراجعة المُعدَّة لديك ونماذج من عائلات مختلفة والقواعد المحفوظة قبل الدمج."],
-      ["<strong>المراجعة الاستعادية الهندسية</strong><br/><code>retro</code>", "التعلّم", "يفحص آثار الجولات الأخيرة وملاحظات طلبات السحب والقواعد المحفوظة لإزالة الاحتكاك والتحقق من الدروس السابقة وإيقاف القواعد المتقادمة."],
-      ["<strong>ربط Sentry</strong><br/><code>connect-sentry</code>", "المراقبة", "يرشدك خلال ربط خطافات الويب للأعطال في Sentry واستعلامات المشاكل للقراءة فقط مباشرة بمشروع."],
-      ["<strong>ربط العملاء بالمنتج</strong><br/><code>connect-clients-to-product</code>", "الملاحظات", "يربط محادثات العملاء من Nessie Clients بقائمة أعمال الهندسة مع الحفاظ على حدود خصوصية العملاء."],
-      ["<strong>ربط الإشارات</strong><br/><code>connect-signals</code>", "المراقبة", "يربط تتبّع الأخطاء وتقارير الأعطال ومراقبة الخوادم وتحليلات المنتج والتحقق المباشر لسد ثغرات التتبّع في النظرة العامة."],
-      ["<strong>حارس الوعود</strong><br/><code>promise-keeper</code>", "الجودة", "يعرّف وعود موثوقية أو سرعة أو تكلفة قابلة للقياس مع فحوصات موضوعية ويربط مسوحات دورية للحفاظ عليها."]
+      [
+        "<strong>تهيئة CTO</strong><br/><code>cto-onboarding</code>",
+        "الإعداد",
+        "يستكشف مستودعات المشروع ولوحاته ومستنداته، ويسأل فقط الأسئلة الناقصة، ويعدّ أو يحدّث أدلة <code>development.md</code> للفريق والمشروع."
+      ],
+      [
+        "<strong>أمطرني بالأسئلة</strong><br/><code>grill-me</code>",
+        "تخطيط",
+        "يجري معك مقابلة حول مشروع جديد كامل عبر بطاقات أسئلة، ثم يكتب موجز المشروع وسجل القرارات والبنية المعمارية في مستنداته."
+      ],
+      [
+        "<strong>الاستجواب بالمستندات</strong><br/><code>grill-with-docs</code>",
+        "التخطيط",
+        "يجري معك مقابلة شاملة لحسم الغموض في التصميم قبل البرمجة، استناداً إلى مستنداتك وقاعدة الشيفرة الحالية."
+      ],
+      [
+        "<strong>إلى مواصفات</strong><br/><code>to-spec</code>",
+        "التخطيط",
+        "يحوّل نقاشاً متفقاً عليه إلى مواصفات منتج موجزة وقابلة للاختبار بحدود وأمثلة واضحة."
+      ],
+      [
+        "<strong>إلى تذاكر</strong><br/><code>to-tickets</code>",
+        "التخطيط",
+        "يقسّم المواصفات المعتمدة إلى تذاكر صغيرة شاقولية يمكن التحقق من كل منها مستقلة على لوحة المشروع."
+      ],
+      [
+        "<strong>تصميم قاعدة الشيفرة</strong><br/><code>codebase-design</code>",
+        "المعمارية",
+        "يصمّم حدود وحدات نظيفة ويعيد استخدام الشاشات والأدوات المساعدة الموجودة قبل كتابة شيفرة جديدة."
+      ],
+      [
+        "<strong>التنفيذ</strong><br/><code>implement</code>",
+        "البناء",
+        "يبني تذكرة متفقاً عليها من البداية إلى النهاية بالتطوير الموجّه بالاختبارات والتحقق الفعلي وطلب سحب نظيف على Nessie Computer أو T3 Code."
+      ],
+      [
+        "<strong>تشخيص الأخطاء</strong><br/><code>diagnosing-bugs</code>",
+        "تصحيح الأخطاء",
+        "يعيد إنتاج العطل أو التراجع باختبار فاشل أولاً، ويعزل السبب الجذري ويصلحه نهائياً."
+      ],
+      [
+        "<strong>مراجعة الشيفرة</strong><br/><code>code-review</code>",
+        "المراجعة",
+        "يجري مراجعة نقدية عالية الإشارة باستخدام مقاعد المراجعة المُعدَّة لديك ونماذج من عائلات مختلفة والقواعد المحفوظة قبل الدمج."
+      ],
+      [
+        "<strong>المراجعة الاستعادية الهندسية</strong><br/><code>retro</code>",
+        "التعلّم",
+        "يفحص آثار الجولات الأخيرة وملاحظات طلبات السحب والقواعد المحفوظة لإزالة الاحتكاك والتحقق من الدروس السابقة وإيقاف القواعد المتقادمة."
+      ],
+      [
+        "<strong>ربط Sentry</strong><br/><code>connect-sentry</code>",
+        "المراقبة",
+        "يرشدك خلال ربط خطافات الويب للأعطال في Sentry واستعلامات المشاكل للقراءة فقط مباشرة بمشروع."
+      ],
+      [
+        "<strong>ربط العملاء بالمنتج</strong><br/><code>connect-clients-to-product</code>",
+        "الملاحظات",
+        "يربط محادثات العملاء من Nessie Clients بقائمة أعمال الهندسة مع الحفاظ على حدود خصوصية العملاء."
+      ],
+      [
+        "<strong>ربط الإشارات</strong><br/><code>connect-signals</code>",
+        "المراقبة",
+        "يربط تتبّع الأخطاء وتقارير الأعطال ومراقبة الخوادم وتحليلات المنتج والتحقق المباشر لسد ثغرات التتبّع في النظرة العامة."
+      ],
+      [
+        "<strong>حارس الوعود</strong><br/><code>promise-keeper</code>",
+        "الجودة",
+        "يعرّف وعود موثوقية أو سرعة أو تكلفة قابلة للقياس مع فحوصات موضوعية ويربط مسوحات دورية للحفاظ عليها."
+      ]
     ]
   },
   "playbooks": {
@@ -141,12 +197,46 @@
       "access": "الأثر والنطاق"
     },
     "rows": [
-      ["<strong>مهارات الوكيل</strong><br/>تصفّح الكتالوج واضبط متاحة أو دائماً أو مستبعدة لكل مهارة", "<code>nessie_agent_config_get</code> (<code>aspect: \"skills\"</code>)<br/><code>nessie_agent_skills_set</code>", "قراءة / كتابة<br/><code>agents_read</code>, <code>agents_write</code>"],
-      ["<strong>الأدلة الهندسية</strong><br/>اقرأ واكتب مسودة واطلب نشر <code>development.md</code> للفريق أو المشروع", "<code>nessie_doc_list</code>, <code>nessie_doc_read</code><br/><code>nessie_doc_create</code>, <code>nessie_doc_update</code>, <code>nessie_doc_publish</code>", "قراءة / كتابة<br/><code>documents_read</code>, <code>documents_write</code>"],
-      ["<strong>تفضيلات نماذج Dev</strong><br/>اقرأ النماذج المكتشفة وحدّث النماذج الافتراضية للبرمجة والمراجعة", "<code>nessie_dev_model_preferences_get</code><br/><code>nessie_dev_model_preferences_set</code>", "قراءة / كتابة<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"],
-      ["<strong>صحة المشروع وفحوصات النظرة العامة</strong><br/>اقرأ بطاقات الإشارات التشغيلية الأربع وثغرات التتبّع، وأخفِ الفحوصات أو استعدها، وعالج القواعد المتراجعة", "<code>nessie_project_quality_readiness_get</code><br/><code>nessie_project_quality_readiness_update</code><br/><code>nessie_project_correction_resolve</code>", "قراءة / كتابة<br/><code>boards_read</code>, <code>boards_write</code>"],
-      ["<strong>القواعد الهندسية المحفوظة</strong><br/>اعرض وسجّل وتحقّق من (محفوظة أو متكررة) وأوقف قواعد المشروع أو الفريق", "<code>nessie_corrections_list</code>, <code>nessie_correction_record</code><br/><code>nessie_correction_verify</code>, <code>nessie_correction_retire</code>", "قراءة / كتابة / حذف<br/><code>boards_read</code>, <code>boards_write</code>"],
-      ["<strong>تشخيصات المراجعة الاستعادية المدعومة بالآثار</strong><br/>افحص بؤر أخطاء الأدوات الأخيرة وحلقات إعادة المحاولة المتكررة وأثر القاعدة قبل/بعد", "<code>nessie_retro_run_traces</code>", "قراءة<br/><code>coding_sessions_read</code>"]
+      [
+        "<strong>مهارات الوكيل</strong><br/>تصفّح الكتالوج واضبط متاحة أو دائماً أو مستبعدة لكل مهارة",
+        "<code>nessie_agent_config_get</code> (<code>aspect: \"skills\"</code>)<br/><code>nessie_agent_skills_set</code>",
+        "قراءة / كتابة<br/><code>agents_read</code>, <code>agents_write</code>"
+      ],
+      [
+        "<strong>الأدلة الهندسية</strong><br/>اقرأ واكتب مسودة واطلب نشر <code>development.md</code> للفريق أو المشروع",
+        "<code>nessie_doc_list</code>, <code>nessie_doc_read</code><br/><code>nessie_doc_create</code>, <code>nessie_doc_update</code>, <code>nessie_doc_publish</code>",
+        "قراءة / كتابة<br/><code>documents_read</code>, <code>documents_write</code>"
+      ],
+      [
+        "<strong>تفضيلات نماذج Dev</strong><br/>اقرأ النماذج المكتشفة وحدّث النماذج الافتراضية للبرمجة والمراجعة",
+        "<code>nessie_dev_model_preferences_get</code><br/><code>nessie_dev_model_preferences_set</code>",
+        "قراءة / كتابة<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"
+      ],
+      [
+        "<strong>صحة المشروع وفحوصات النظرة العامة</strong><br/>اقرأ بطاقات الإشارات التشغيلية الأربع وثغرات التتبّع، وأخفِ الفحوصات أو استعدها، وعالج القواعد المتراجعة",
+        "<code>nessie_project_quality_readiness_get</code><br/><code>nessie_project_quality_readiness_update</code><br/><code>nessie_project_correction_resolve</code>",
+        "قراءة / كتابة<br/><code>boards_read</code>, <code>boards_write</code>"
+      ],
+      [
+        "<strong>القواعد الهندسية المحفوظة</strong><br/>اعرض وسجّل وتحقّق من (محفوظة أو متكررة) وأوقف قواعد المشروع أو الفريق",
+        "<code>nessie_corrections_list</code>, <code>nessie_correction_record</code><br/><code>nessie_correction_verify</code>, <code>nessie_correction_retire</code>",
+        "قراءة / كتابة / حذف<br/><code>boards_read</code>, <code>boards_write</code>"
+      ],
+      [
+        "<strong>تشخيصات المراجعة الاستعادية المدعومة بالآثار</strong><br/>افحص بؤر أخطاء الأدوات الأخيرة وحلقات إعادة المحاولة المتكررة وأثر القاعدة قبل/بعد",
+        "<code>nessie_retro_run_traces</code>",
+        "قراءة<br/><code>coding_sessions_read</code>"
+      ],
+      [
+        "<strong>جلسات البرمجة</strong><br/>قراءة جلسات T3، وبدء المحادثات وتنظيمها، وطلب استيراد السجل السابق لجلسات T3. تبقى الموافقة والتسجيل والتأكيد على الحاسوب بيدك",
+        "<code>nessie_t3_catalog_http_orchestration_shellSnapshot</code><br/><code>nessie_coding_session_schema_get</code><br/><code>nessie_t3_session_rpc_orchestration_launchThread</code><br/><code>nessie_dev_thread_organize</code>, <code>nessie_dev_thread_group</code><br/><code>nessie_retained_import_issuers_list</code>, <code>nessie_retained_issuer_enrollment_request</code>, <code>nessie_retained_import_grants_list</code>",
+        "قراءة / كتابة<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"
+      ],
+      [
+        "<strong>عمليات البناء</strong><br/>عرض عمليات البناء في الفريق وقراءة إحداها. لا يستطيع إيقاف عملية بناء إلا من لديه صلاحية التحكم، من صفحتها في Nessie",
+        "<code>nessie_dev_builds_list</code><br/><code>nessie_dev_build_get</code>",
+        "قراءة<br/><code>coding_sessions_read</code>"
+      ]
     ],
     "recipeTitle": "مثال: راجع مشروعاً واضبطه من Claude Code أو Codex",
     "recipeSteps": [

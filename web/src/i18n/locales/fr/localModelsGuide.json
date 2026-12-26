@@ -30,7 +30,7 @@
     "items": [
       "<strong>Admin</strong> › <strong>Modèles d’IA</strong> › <strong>IA sur les ordinateurs des personnes</strong> : si les personnes peuvent utiliser l’IA sur leurs propres ordinateurs. Réservé aux propriétaires et administrateurs de l’organisation.",
       "Sur Mac et Windows, ouvrez Nessie Computer, choisissez l’équipe en haut, puis ouvrez l’onglet <strong>AI</strong>. Trouvez Claude Code et Codex sous <strong>Sur cet ordinateur</strong>, et les serveurs sous <strong>Serveurs de modèles</strong>.",
-      "L’onglet <strong>Réglages</strong> de l’agent › <strong>Modèle</strong>, sous <strong>Vos ordinateurs</strong> : là où vous le choisissez.",
+      "L’onglet <strong>À propos</strong> de l’agent › <strong>Modèle</strong>, sous <strong>Vos ordinateurs</strong> : c’est là que vous le choisissez.",
       "<strong>Vos réglages</strong> › <strong>Comptes connectés</strong> › <strong>Fournisseur d’inférence IA</strong> : les modèles locaux de chaque ordinateur, avec <strong>Mettre en pause les modèles locaux</strong> et <strong>Déconnecter les modèles locaux</strong>."
     ]
   },
@@ -63,8 +63,8 @@
     "steps": [
       "Sur l’ordinateur, connectez-vous une fois à Codex ou à Claude Code : lancez <code>codex</code> ou <code>claude</code> dans un terminal.",
       "Ouvrez Nessie Computer, choisissez l’équipe et ouvrez <strong>IA</strong>. Sous <strong>Sur cet ordinateur</strong>, le programme affiche le compte auquel il est connecté, et son interrupteur est activé.",
-      "Dans Nessie, ouvrez les <strong>Réglages</strong> de l’agent › <strong>Modèle</strong>. Sous <strong>Vos ordinateurs</strong>, choisissez <strong>Codex sur</strong> ou <strong>Claude Code sur</strong>, puis le nom de l’ordinateur.",
-      "Lisez la note sous le champ — vos questions et réponses vont à OpenAI ou à Anthropic selon votre offre — puis enregistrez."
+      "Dans Nessie, ouvrez l’onglet <strong>À propos</strong> de l’agent › <strong>Modèle</strong>. Sous <strong>Vos ordinateurs</strong>, choisissez <strong>Codex sur</strong> ou <strong>Claude Code sur</strong>, puis le nom de l’ordinateur.",
+      "Lisez la note sous le champ : vos messages et les réponses sont envoyés à OpenAI ou à Anthropic selon votre forfait. Le choix s’enregistre tout seul."
     ],
     "after": [
       "Plus de détails, y compris quoi faire en cas de déconnexion : <agents>Le faire fonctionner avec Codex ou Claude Code</agents>."
@@ -112,19 +112,19 @@
   "choose": {
     "title": "Le choisir pour un agent",
     "steps": [
-      "Ouvrez l’onglet <strong>Réglages</strong> de l’agent et rendez-vous dans <strong>Modèle</strong>.",
+      "Ouvrez l’onglet <strong>À propos</strong> de l’agent et rendez-vous dans <strong>Modèle</strong>.",
       "Ouvrez le champ du modèle. Sous <strong>Vos ordinateurs</strong>, choisissez le modèle ; un modèle provenant d’un serveur que vous avez ajouté porte le nom du serveur, par exemple « Studio GPU · qwen3:8b ». Taper dans le champ recherche par l’un ou l’autre nom.",
-      "Enregistrez. La page de l’agent indique alors où il tourne."
+      "Le choix s’enregistre tout seul."
     ],
     "after": [
-      "Aucune approbation n’est requise sur l’ordinateur : choisir et enregistrer valent approbation, et seul le propriétaire de l’ordinateur peut le faire."
+      "Il n’y a pas d’approbation sur l’ordinateur : choisir le modèle vaut approbation, et seul le propriétaire de l’ordinateur peut le faire."
     ]
   },
   "check": {
     "title": "Vérifier que cela fonctionne",
     "steps": [
       "Posez une question courte à l’agent dans sa conversation.",
-      "Vérifiez qu’il répond, et que l’en-tête de la conversation ou sa page indique l’ordinateur sur lequel il tourne.",
+      "Vérifiez qu’il répond. Regardez le point à côté du nom de l’agent dans la conversation : il indique <strong>Modèle local en ligne</strong>.",
       "S’il ne répond pas, lisez le message sous son champ de modèle, le champ <strong>IA qui s’exécute sur cet ordinateur</strong> de l’ordinateur dans <strong>Admin</strong> › <strong>Ordinateurs</strong>, et <strong>Fournisseur d’inférence IA</strong> dans vos réglages. Les termes sont expliqués ci-dessous."
     ],
     "after": [
@@ -136,6 +136,25 @@
     "text": [
       "Un agent d’équipe qui tourne sur votre ordinateur ne répond à vos coéquipiers que lorsque vous partagez cet ordinateur avec toute l’équipe : <strong>Tous les membres de</strong> votre équipe, dans le menu <strong>Accès</strong> de l’ordinateur dans la liste des ordinateurs, ou dans son onglet <strong>Personnes</strong>. Vos coéquipiers voient alors « Fonctionne sur » l’ordinateur, partagé avec votre équipe. Désactivez le partage, et leur prochain message attend que vous reveniez.",
       "Tout le monde partage la capacité de l’ordinateur. Un serveur de modèles répond à une requête à la fois, sauf si son propriétaire augmente cette valeur. Claude Code ou Codex sur un ordinateur répond à quatre requêtes à la fois, et une offre ChatGPT à deux. Les requêtes au-delà attendent leur tour ; personne ne passe devant."
+    ]
+  },
+  "pause": {
+    "title": "Suspendre, reprendre ou déconnecter",
+    "text": [
+      "Utilisez ces actions quand vous voulez réserver les modèles d’un ordinateur à votre propre travail, ou quand les agents doivent cesser de les utiliser."
+    ],
+    "steps": [
+      "Ouvrez <strong>Vos paramètres</strong> › <strong>Comptes connectés</strong> › <strong>Fournisseur d'inférence d'IA</strong> et trouvez l’ordinateur sous <strong>Ollama local</strong>. Les modèles de vos autres serveurs de modèles y figurent aussi.",
+      "Appuyez sur <strong>Mettre les modèles locaux en pause</strong>. Nessie cesse d’envoyer des requêtes à chaque modèle local de cet ordinateur jusqu’à ce que vous les repreniez.",
+      "Appuyez sur <strong>Reprendre les modèles locaux</strong> quand l’ordinateur est de nouveau prêt à recevoir des requêtes."
+    ],
+    "items": [
+      "<strong>Déconnecter les modèles locaux</strong> vous demande une confirmation. Les agents cessent alors d’utiliser les modèles locaux de cet ordinateur, et l’ordinateur reste connecté à Nessie avec ses autres autorisations. La ligne affiche ensuite <strong>Accès révoqué : reconnectez cet ordinateur avant qu’un agent puisse l’utiliser.</strong>",
+      "Sous <strong>Avancé</strong>, <strong>Requêtes simultanées</strong> fixe le nombre de requêtes auxquelles l’ordinateur répond en même temps, de 1 à 16. Tous ses modèles locaux partagent ce nombre.",
+      "Les mêmes commandes se trouvent sur la page de l’ordinateur : <strong>Admin</strong> › <strong>Ordinateurs</strong>, ouvrez l’ordinateur, puis <strong>Les éteindre ou les allumer</strong> sous <strong>IA qui tourne sur cet ordinateur</strong>. Claude Code et Codex y ont leurs boutons de pause et de déconnexion.",
+      "Dans les applications pour téléphone et tablette, vous les trouvez sous <strong>Admin</strong> › <strong>Modèles d’IA</strong>.",
+      "Les forfaits ChatGPT ont leurs propres boutons <strong>Suspendre ChatGPT</strong> et <strong>Déconnecter ChatGPT de Nessie</strong>.",
+      "Si <strong>Reprendre les modèles locaux</strong> est grisé et que la ligne indique <strong>Vérifiez sur cet ordinateur que la précédente requête Ollama est terminée avant de reprendre les modèles locaux.</strong>, Nessie ne peut pas savoir si une requête précédente s’est terminée. Assurez-vous qu’elle s’est arrêtée, par exemple en quittant Ollama puis en le rouvrant, lancez ensuite cette commande sur cet ordinateur, puis reprenez."
     ]
   },
   "words": {
@@ -195,7 +214,7 @@
       "Choisissez <strong>Ajouter un forfait ChatGPT</strong>. Donnez à la connexion un nom que vous reconnaissez, par exemple « ChatGPT OR Main » ou « Compte professionnel ».",
       "Choisissez <strong>Se connecter avec ChatGPT</strong> et suivez toute confirmation affichée par votre version installée.",
       "Votre navigateur ouvre la connexion à OpenAI. Choisissez le compte avec l’offre que vous souhaitez utiliser et terminez la connexion.",
-      "Revenez dans Nessie Computer. Lorsque l’offre affiche <strong>Connecté</strong>, ouvrez dans Nessie <strong>Vos paramètres</strong> › <strong>Comptes connectés</strong> › <strong>Forfaits IA</strong>.",
+      "Revenez à Nessie Computer. Quand le forfait affiche <strong>Connecté</strong>, ouvrez <strong>Vos paramètres</strong> › <strong>Comptes connectés</strong> › <strong>Fournisseur d'inférence d'IA</strong> dans Nessie.",
       "Trouvez votre connexion ChatGPT nommée et choisissez son <strong>Modèle</strong>. La liste vient du compte connecté sur votre ordinateur ; par exemple, Sol, Terra ou Luna n’apparaissent que si ce compte les propose."
     ],
     "after": [
@@ -210,10 +229,12 @@
     "title": "Dictée locale en anglais",
     "text": [
       "Dans l’app Nessie native, ouvrez <strong>Admin</strong> › <strong>AI models</strong> › <strong>Voice and audio</strong>. Si <strong>Local English dictation</strong> est disponible sur votre appareil, téléchargez son modèle et autorisez l’accès au microphone lorsque vous enregistrez pour la première fois. Utilisez le microphone dans une conversation pour dicter et revoir le texte avant de l’envoyer.",
+      "Le modèle fait 663 Mo à télécharger et ne fonctionne qu’en anglais. Il demande au moins 2 Go d’espace libre et un appareil 64 bits avec au moins 8 Go de mémoire. Sur un appareil qui ne répond pas à ces conditions, l’application l’indique et ne propose pas le téléchargement.",
       "Sur les versions Mac et Windows avec <strong>Nessie Dictation</strong> dans le menu de l’avatar, choisissez-le pour ouvrir la fenêtre de dictée. Sur Mac, vous pouvez aussi regarder sous <strong>Nessie</strong> › <strong>Tools</strong> pour <strong>Dictation</strong>. Utilisez une app native pour configurer la dictée locale depuis le navigateur.",
       "La reconnaissance s’exécute sur votre appareil. Un téléchargement continue pendant que l’app est ouverte et reprend lorsque vous la rouvrez. L’app vérifie les fichiers avant de rendre le modèle disponible.",
       "Quand la dictée locale est désactivée, le modèle de l’équipe envoie votre enregistrement au service vocal de votre équipe. Relisez le texte avant l’envoi.",
-      "Sur un téléphone ou une tablette, vous pouvez supprimer le modèle téléchargé sur la même page pour libérer de l’espace, puis le télécharger à nouveau plus tard."
+      "Sur téléphone ou tablette, <strong>Voix et audio</strong> propose <strong>Ouvrir la dictée et l’historique</strong>. Cela ouvre l’écran <strong>Dictation</strong>, où vous téléchargez le modèle et activez ou désactivez la dictée avec <strong>Activer la dictée</strong>.",
+      "Sur Mac et Windows, choisissez <strong>Désactiver la dictée locale</strong> sous <strong>Voix et audio</strong> pour arrêter d’utiliser le modèle, et <strong>Activer la dictée locale</strong> pour revenir en arrière. Pour supprimer un modèle téléchargé, ouvrez <strong>Réglages</strong> › <strong>Modèles</strong> dans la fenêtre Dictation et appuyez sur <strong>Supprimer</strong> à côté."
     ]
   },
   "article": {
@@ -228,6 +249,54 @@
       "Si votre app Nessie installée propose <strong>Keyboard setup</strong> dans Dictation, téléchargez le modèle et autorisez l’accès au microphone dans Nessie d’abord. Ouvrez <strong>Keyboard setup</strong> pour activer le clavier.",
       "Sur Android, activez <strong>Nessie Dictation</strong> dans les paramètres du clavier du téléphone et sélectionnez-le dans un champ de texte. Tapez <strong>Dictate</strong>, parlez, puis tapez <strong>Stop and insert</strong>. Si vous voyez <strong>Allow microphone</strong> ou <strong>Set up dictation</strong>, ouvrez-le pour terminer la configuration dans Nessie.",
       "Sur iPhone, ajoutez <strong>Nessie Dictation</strong> sous <strong>Settings</strong> › <strong>General</strong> › <strong>Keyboard</strong> › <strong>Keyboards</strong> et activez <strong>Allow Full Access</strong> pour la dictée. Sélectionnez-le avec la touche globe dans un champ de texte normal. Choisissez <strong>Dictate in Nessie</strong>, enregistrez dans Nessie, puis revenez et tapez la transcription dans les deux minutes pour l’insérer."
+    ]
+  },
+  "computerKeyboard": {
+    "title": "Utiliser votre téléphone comme clavier pour un ordinateur",
+    "text": [
+      "Parlez ou tapez sur votre téléphone, et les mots apparaissent dans l’application active sur un ordinateur. Un téléphone Android se connecte en Bluetooth, comme un clavier. Un iPhone ou un iPad envoie le texte par votre réseau local jusqu’à la fenêtre de dictée de Nessie sur un Mac ou un PC Windows.",
+      "Ouvrez l’écran de dictée dans l’application Nessie : <strong>Admin</strong> › <strong>Modèles d’IA</strong> › <strong>Voix et audio</strong> › <strong>Ouvrir la dictée et l’historique</strong>. Appuyez ensuite sur <strong>Clavier de l’ordinateur</strong>.",
+      "Pour dicter, <dictation>téléchargez d’abord le modèle anglais</dictation> sur le téléphone. Vous pouvez taper sans lui."
+    ]
+  },
+  "computerKeyboardAndroid": {
+    "title": "Android : connexion par Bluetooth",
+    "text": [
+      "Il vous faut Android 9 ou une version ultérieure, et un ordinateur avec Bluetooth. Vous n’installez rien sur l’ordinateur."
+    ],
+    "steps": [
+      "Activez le Bluetooth sur le téléphone et sur l’ordinateur.",
+      "Sur l’écran <strong>Clavier de l’ordinateur</strong>, appuyez sur <strong>Démarrer le clavier</strong> et autorisez les permissions demandées par Android.",
+      "Pour un ordinateur que vous n’avez pas encore appairé, appuyez sur <strong>Rendre visible pendant 2 minutes</strong>, ajoutez le téléphone dans les réglages Bluetooth de l’ordinateur et approuvez les demandes d’appairage.",
+      "De retour dans Nessie, choisissez votre ordinateur dans la liste.",
+      "Sur l’ordinateur, sélectionnez la disposition de clavier US, puis désactivez Verr Maj et les méthodes de saisie. Activez ensuite <strong>J’ai sélectionné la disposition de clavier américaine standard, désactivé Verr Maj et désactivé les méthodes de saisie sur cet ordinateur.</strong>",
+      "Cliquez dans le champ de texte de l’ordinateur.",
+      "Maintenez le grand bouton pour parler, ou touchez-le pour commencer, puis touchez-le à nouveau pour finir. Vérifiez et corrigez le texte dans la zone, puis appuyez sur <strong>Saisir sur l’ordinateur</strong>."
+    ],
+    "items": [
+      "Seuls les caractères imprimables de la disposition US peuvent être saisis. Si le texte contient des accents, des émojis, des sauts de ligne ou des tabulations, rien n’est envoyé.",
+      "<strong>Entrée</strong>, <strong>Retour arrière</strong>, <strong>Onglet</strong>, <strong>Esc</strong> et les flèches appuient sur ces touches de l’ordinateur.",
+      "Gardez l’écran ouvert pendant la saisie. Nessie ne voit pas le champ sur l’ordinateur, alors vérifiez-le avant d’envoyer à nouveau quoi que ce soit."
+    ]
+  },
+  "computerKeyboardIphone": {
+    "title": "iPhone et iPad : saisie par votre réseau",
+    "text": [
+      "Il vous faut un Mac ou un PC Windows avec la fenêtre de dictée de Nessie, sur le même réseau Wi-Fi que le téléphone. Voir <desktop>L’application de bureau Nessie</desktop>."
+    ],
+    "steps": [
+      "Sur l’ordinateur, ouvrez la fenêtre Dictation et allez à <strong>Réglages</strong> › <strong>Téléphone</strong>. Activez <strong>Téléphone comme clavier</strong> et appuyez sur <strong>Afficher le code d’appairage</strong>.",
+      "Sur l’écran <strong>Clavier de l’ordinateur</strong> du téléphone, appuyez sur <strong>Scanner le code d’appairage</strong> et dirigez la caméra vers le code.",
+      "Si vous ne pouvez pas le scanner, appuyez sur <strong>Saisir le code à la main</strong> et choisissez l’ordinateur. Vérifiez que les deux écrans affichent la même empreinte, saisissez le code à 6 chiffres et appuyez sur <strong>Appairer</strong>.",
+      "Cliquez dans le champ de texte de l’ordinateur.",
+      "Maintenez le grand bouton pour parler, ou touchez-le pour commencer, puis touchez-le à nouveau pour finir. Le texte est saisi sur l’ordinateur dès qu’il est reconnu. Vous pouvez aussi taper dans la zone et appuyer sur <strong>Saisir sur l’ordinateur</strong>."
+    ],
+    "items": [
+      "Chaque code d’appairage ne fonctionne qu’une fois, pendant deux minutes. Autorisez l’accès au réseau local sur le téléphone quand il le demande.",
+      "Sur un Mac, autorisez l’application sous <strong>Réglages système</strong> › <strong>Confidentialité et sécurité</strong> › <strong>Accessibilité</strong>, sinon elle ne peut pas saisir de texte.",
+      "Le texte va dans l’application au premier plan sur l’ordinateur, jamais dans Nessie lui-même. Il passe par le presse-papiers de l’ordinateur, qui le conserve ensuite.",
+      "Votre voix est transformée en texte sur le téléphone, et le texte part directement vers l’ordinateur par votre réseau.",
+      "Pour dissocier, appuyez sur <strong>Oublier l’ordinateur</strong> sur le téléphone, ou sur <strong>Supprimer</strong> à côté du téléphone sous <strong>Téléphones appairés</strong> sur l’ordinateur."
     ]
   },
   "dictationAppearance": "Sur Windows et Mac, choisissez un thème dans Vos paramètres → Apparence → Couleurs. La fenêtre de dictée et la barre d’enregistrement se mettent à jour pendant qu’elles sont ouvertes. La dictée utilise aussi le même thème lorsque vous l’ouvrez depuis Nessie sur iOS ou Android.",
@@ -251,7 +320,7 @@
     ],
     "after": [
       "Utilisez <strong>Historique</strong> pour trouver et copier une transcription. Pour changer la durée de conservation, ouvrez <strong>Paramètres</strong>. Sur les versions Apple prises en charge, l'écran d'historique indique si le texte se synchronise via iCloud. Les suppressions se synchronisent aussi. L'audio reste sur l'appareil.",
-      "Sur Mac et Windows, les applications locales compatibles peuvent utiliser le service de dictée. Dans <strong>Voix et audio</strong> › <strong>Autres applications</strong>, désactivez l'accès ou créez une nouvelle clé."
+      "Sur Mac et Windows, les applications locales compatibles peuvent utiliser le service de dictée. Ouvrez <strong>Voix et audio</strong> et trouvez <strong>Autres applications sur cet ordinateur</strong>. Désactivez <strong>Partager avec d’autres applications</strong> pour arrêter le partage, ou choisissez <strong>Créer une nouvelle clé</strong> pour couper les applications qui utilisent la clé actuelle. <strong>Afficher la clé d’accès</strong> révèle la clé."
     ],
     "text": [
       "Lorsque vous voyez <strong>Activer dans toute application</strong> sur Mac ou Windows, vous pouvez configurer la dictée dans l'application à votre curseur."

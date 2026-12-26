@@ -11,10 +11,14 @@ import { GuideFigure, GuideSection } from './guide-section'
 const media = '/media/projects'
 const tags = linkTags({
   boards: '/docs/boards',
+  computers: '/docs/executors',
   cto: '/docs/cto-engineering',
   dashboards: '/docs/dashboards',
   development: '/docs/development',
   documents: '/docs/documents',
+  guests: '/docs/people#invite-a-guest',
+  phone: '/docs/boards#boards-and-projects-on-a-phone',
+  share: '/docs/boards#share-a-board-with-another-team',
 })
 
 export const ProjectsGuidePage = () => {
@@ -40,13 +44,17 @@ export const ProjectsGuidePage = () => {
       <GuideSection copy={copy.addPeople} id="add-or-remove-people" level={3} tags={tags}>
         <GuideFigure copy={figures.people} picture={{ height: 700, src: `${media}/people.webp`, width: 1600 }} />
       </GuideSection>
+      <GuideSection copy={copy.inviteGuest} id="invite-a-guest-to-a-project" level={3} tags={tags} />
       <GuideSection copy={copy.visibility} id="public-or-protected" level={3} tags={tags} />
       <GuideSection copy={copy.sharedTeams} id="projects-shared-with-another-team" level={3} tags={tags} />
+      <GuideSection copy={copy.star} id="star-a-project" level={3} tags={tags} />
       <GuideSection copy={copy.agents} id="agents-in-a-project" tags={tags} />
+      <GuideSection copy={copy.computers} id="share-a-computer-with-a-project" level={3} tags={tags} />
       <GuideSection copy={copy.docs} id="docs-conversations-and-dashboards" tags={tags} />
       <GuideSection copy={copy.general} id="name-description-and-picture" tags={tags} />
-      <h2 id="live-verification">{copy.liveVerification.title}</h2>
-      <p>{copy.liveVerification.text}</p>
+      <GuideSection copy={copy.liveVerification} id="live-verification" tags={tags} />
+      <GuideSection copy={copy.liveEvals} id="add-a-live-check" level={3} tags={tags} />
+      <GuideSection copy={copy.liveResults} id="run-a-live-check" level={3} tags={tags} />
       <GuideSection copy={copy.qualityReadiness} id="software-trackability-gaps" tags={tags} />
       <GuideSection copy={copy.shortcut} id="add-a-shortcut" tags={tags} />
       <GuideSection copy={copy.archive} id="archive-a-project" tags={tags}>

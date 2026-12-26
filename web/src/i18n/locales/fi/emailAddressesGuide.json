@@ -1,0 +1,121 @@
+{
+  "purpose": {
+    "title": "Mihin se on tarkoitettu",
+    "text": [
+      "Määritä sähköpostiosoitteet, joista yrityksesi lähettää viestejä, kuten myynnin tai asiakastuen osoite. Valitse, mitkä agentit saavat käyttää niitä, ja anna lähtevälle sähköpostille yrityksen allekirjoitus."
+    ]
+  },
+  "where": {
+    "title": "Mistä sen löytää",
+    "items": [
+      "<strong>Ylläpito</strong> › <strong>Sähköpostiosoitteet</strong> listaa omat yhdistetyt tilisi ja organisaation omistajille ja ylläpitäjille valitun tiimin yhteiset osoitteet. Avaa osoitteen sivu painamalla sitä.",
+      "Saman sivun välilehti <strong>Sähköpostin allekirjoitukset</strong> sisältää allekirjoitukset. Se näkyy organisaation omistajille ja ylläpitäjille sekä ihmisille, jotka hallinnoivat tiimin allekirjoituksia.",
+      "Omat allekirjoitustietosi ja valintasi ovat kohdassa <strong>Asetuksesi</strong> › <strong>Profiili</strong>.",
+      "Jos haluat vastata asiakkaille osoitteesta, lisää se Asiakasviesteihin. Katso <channels>Asiakaskanavat</channels>. Oman postisi lukemisesta kerrotaan kohdassa <inbox>Sähköpostin saapuneet viestit</inbox>."
+    ]
+  },
+  "personal": {
+    "title": "Yhdistä oma osoite",
+    "steps": [
+      "Avaa <strong>Ylläpito</strong> › <strong>Sähköpostiosoitteet</strong> ja paina <strong>Yhdistä oma sähköposti</strong>.",
+      "Kirjoita sähköpostiosoitteesi ja paina <strong>Jatka</strong>. Nessie hakee palvelimen asetukset ja kysyy, mitä kirjautumiseen tarvitaan."
+    ],
+    "after": [
+      "Oma osoite pysyy yksityisenä, ellet jaa sitä tiimisi kanssa."
+    ]
+  },
+  "team": {
+    "title": "Lisää tiimin osoite",
+    "text": [
+      "Sinun on oltava organisaation omistaja tai ylläpitäjä, ja tiimi on valittuna."
+    ],
+    "steps": [
+      "Avaa <strong>Ylläpito</strong> › <strong>Sähköpostiosoitteet</strong> ja paina <strong>Lisää osoite</strong>.",
+      "Kirjoita osoite, paina <strong>Jatka</strong> ja kirjaudu sisään, kun sinulta pyydetään.",
+      "Kohdassa <strong>Mitkä agentit voivat käyttää sitä?</strong> kytke päälle agentit, jotka saavat työskennellä siinä, ja paina <strong>Jatka</strong>. Jokainen agentin siitä lähettämä viesti odottaa hyväksyntääsi.",
+      "Kohdassa <strong>Vastaako siitä asiakkaille?</strong> paina <strong>Lisää asiakasviesteihin</strong>, jolloin osoite siirtyy tiimin yhteiseen postilaatikkoon, tai <strong>Ei nyt</strong>."
+    ],
+    "after": [
+      "Kun osoite on yhdistetty, dialogin sulkeminen ei poista sitä. Kaksi kysymystä voit vastata myöhemmin osoitteen sivulla ja asiakasviesteissä.",
+      "Asiakasviestien postilaatikosta vastaaminen on aluksi pois päältä. Kytke se päälle painamalla kanavan sivulla <strong>Aktivoi lähettäminen</strong>."
+    ]
+  },
+  "share": {
+    "title": "Jaa osoite tiimisi kanssa",
+    "text": [
+      "Jos haluat tehdä itse yhdistämästäsi osoitteesta tiimin osoitteen, avaa sen sivu, paina <strong>Jaa kanssa</strong> ja valitse tiimisi nimi. Jakaminen toimii vain yhteen suuntaan. <share>Kanavan jakaminen tiimin kanssa</share> kertoo, mitä tiimi saa ja mikä pysyy yksityisenä."
+    ]
+  },
+  "page": {
+    "title": "Hallinnoi osoitetta",
+    "text": [
+      "Osoitteen sivu näyttää sen tilan ja tilistä riippuen nämä osat:"
+    ],
+    "items": [
+      "<strong>Saapuvan postin toiminnot</strong>: mitkä agentit lukevat uudet viestit kohdassa <strong>Saapuvan postin lukijat</strong>.",
+      "Tämän osoitteen allekirjoitusasetukset.",
+      "Agentit, joilla on siihen pääsy.",
+      "Missä osoitetta käytetään.",
+      "Painikkeet postilaatikon muokkaamiseen tai irrottamiseen niille, jotka saavat käyttää niitä."
+    ]
+  },
+  "signature": {
+    "title": "Kirjoita yrityksen allekirjoitus",
+    "text": [
+      "Organisaatiolla on yksi yrityksen oletusallekirjoitus. Organisaation omistajat ja ylläpitäjät kirjoittavat sen. Muutos koskee jokaista osoitetta, joka sitä käyttää, alkaen seuraavasta lähetetystä viestistä."
+    ],
+    "steps": [
+      "Avaa <strong>Ylläpito</strong> › <strong>Sähköpostiosoitteet</strong> › <strong>Sähköpostin allekirjoitukset</strong>.",
+      "Valitse kohdasta <strong>Aloita mallista</strong> <strong>Yksinkertainen</strong>, <strong>Logo vasemmalla</strong>, <strong>Banneri</strong> tai <strong>Kompakti</strong>. <strong>Vaihda mallia</strong> tarjoaa ne uudelleen.",
+      "Kirjoita lopetus. Käytä <strong>Lisää kenttä</strong> -toimintoa tiedoille, jotka vaihtelevat henkilöittäin.",
+      "Lisää logo, banneri, linkkejä, korostusväri, erotin tai pieni teksti. Kuva voi olla enintään 500 kt.",
+      "Tarkista esikatselu, kytke <strong>Käytä kaikissa sähköpostiosoitteissa</strong> päälle tai pois ja paina <strong>Tallenna allekirjoitus</strong>."
+    ],
+    "after": [
+      "Kytkimen alla Nessie kertoo, monessako osoitteessa allekirjoitus on käytössä."
+    ]
+  },
+  "fields": {
+    "title": "Päätä, mitkä tiedot ihmiset täyttävät",
+    "text": [
+      "Lisää saman välilehden kohdassa <strong>Allekirjoituskentät</strong> kenttä, kuten matkapuhelinnumero, painamalla <strong>Lisää kenttä</strong>. <strong>Asema</strong> ja <strong>Puhelin</strong> ovat valmiina alussa. Anna kentälle nimi sen kysymyksen mukaan, johon ihmiset vastaavat.",
+      "Nessie täyttää <code>{EMAIL}</code>-kohdan osoitteella, josta viesti lähetetään. Jokainen henkilö kirjoittaa muut kentät kohdassa <strong>Asetuksesi</strong> › <strong>Profiili</strong>. Rivi, jonka kentät ovat kaikki tyhjiä, jää pois.",
+      "Tällä hetkellä <code>{FULL_NAME}</code> jää tyhjäksi, kun henkilö allekirjoittaa oman viestinsä organisaatiossa, joka kirjautuu yhdellä kirjautumisella (SSO), joten lisää nimelle oma kenttä."
+    ],
+    "after": [
+      "Kentän poistaminen poistaa myös kaikkien vastaukset siihen. Tätä ei voi perua."
+    ]
+  },
+  "library": {
+    "title": "Pidä useampi allekirjoitus",
+    "text": [
+      "Välilehden yläosan luettelo <strong>Sähköpostin allekirjoitukset</strong> sisältää kohdat <strong>Yrityksen oletus</strong>, <strong>Organisaation allekirjoitukset</strong> ja <strong>Tiimin allekirjoitukset</strong>. Valitse haluamasi ryhmän alta <strong>Lisää allekirjoitus</strong>, anna sille nimi ja tallenna. Kun poistat allekirjoituksen, sitä käyttäneet palautuvat yrityksen oletukseen."
+    ]
+  },
+  "mine": {
+    "title": "Valitse oma allekirjoitus",
+    "steps": [
+      "Avaa <strong>Asetuksesi</strong> › <strong>Profiili</strong> ja etsi allekirjoitusosio.",
+      "Valitse kohdasta <strong>Oma allekirjoitus tälle tiimille</strong> allekirjoitus. Se näkyy, kun allekirjoituksia on muitakin kuin yrityksen oletus.",
+      "Täytä <strong>Omat tietosi</strong> ja paina <strong>Tallenna tiedot</strong>."
+    ],
+    "after": [
+      "Kun kirjoitat sähköpostin, <strong>Yrityksen allekirjoitus</strong> -valinta päättää, sisältääkö tämä yksittäinen viesti allekirjoituksen."
+    ]
+  },
+  "address": {
+    "title": "Aseta yhden osoitteen allekirjoitus",
+    "text": [
+      "Osoitteen sivulla kytke <strong>Käytä yrityksen allekirjoitusta</strong> päälle tai pois. <strong>Seuraa yrityksen asetusta</strong> palauttaa yrityksen valinnan.",
+      "Kohdassa <strong>Kun agentti vastaa itsenäisesti</strong> valitse <strong>Allekirjoita henkilönä</strong> ja valitse <strong>Kenen yhteystiedot</strong>, tai valitse <strong>Allekirjoita agenttina</strong> ja kirjoita <strong>Agentin nimen alla oleva rivi</strong>."
+    ]
+  },
+  "good": {
+    "title": "Hyvä tietää",
+    "items": [
+      "Vain organisaation omistajat ja ylläpitäjät voivat lisätä tiimin osoitteita.",
+      "Tiimin osoite kuuluu tiimiin, joka oli valittuna, kun lisäsit sen. Se ei näy muissa tiimeissä.",
+      "Allekirjoituksen myöhempi muutos ei muuta jo lähetettyjä viestejä."
+    ]
+  }
+}

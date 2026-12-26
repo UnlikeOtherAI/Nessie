@@ -173,5 +173,30 @@
     "after": [
       "Diese Aktion wird nur Personen angezeigt, die das Dashboard löschen dürfen. Beim Löschen werden das Dashboard, die geteilte Unterhaltung und geplante Aktualisierungen dauerhaft entfernt."
     ]
+  },
+  "dataSources": {
+    "title": "Woher die Daten eines Dashboards kommen",
+    "text": [
+      "Ein Widget liest aus einer Quelle. Ein Dashboard kann drei Arten von Daten verwenden."
+    ],
+    "items": [
+      "Die eigenen Tickets des Projekts. Fragen Sie den Dashboard-Designer; dafür braucht es keine Verbindung und kein Token.",
+      "Ein verbundener Dienst, über HTTPS gelesen. Er kann nach einem Zeitplan aktualisiert werden.",
+      "Eine Datei, die Sie im Gespräch anhängen. Sie ist ein statischer Import: Sie zeigt die Datei so, wie sie war, und wird nicht aktualisiert."
+    ],
+    "after": [
+      "Fügen Sie selbst ein Widget hinzu und gibt es nichts zur Auswahl, zeigt das Feld <strong>Noch keine Datenquellen verbunden</strong>. Bitten Sie den Dashboard-Designer, eine Quelle anzulegen, oder wählen Sie <strong>Apps & Verbindungen öffnen</strong>, um zuerst <connections>eine App zu verbinden</connections>.",
+      "Ist ein Dashboard neben einem Gespräch geöffnet, listet darunter <strong>Quellhinweise</strong> jede Quelle auf, die Sie sehen dürfen, und kennzeichnet sie als <strong>HTTPS-Quelle</strong> oder <strong>statischer Import</strong>."
+    ]
+  },
+  "rename": {
+    "title": "Dashboard umbenennen",
+    "steps": [
+      "Öffnen Sie das Dashboard und wählen Sie oben seinen Namen.",
+      "Geben Sie den neuen Namen ein und drücken Sie die Eingabetaste. Mit Esc bleibt der alte Name erhalten. In den Apps für Telefon und Tablet wählen Sie im Menü oben rechts <strong>Dashboard umbenennen</strong>."
+    ],
+    "after": [
+      "Umbenennen dürfen die Person, die das Dashboard angelegt hat, sowie Inhaber und Administratoren der Organisation. Dashboards eines archivierten Projekts lassen sich nicht umbenennen."
+    ]
   }
 }

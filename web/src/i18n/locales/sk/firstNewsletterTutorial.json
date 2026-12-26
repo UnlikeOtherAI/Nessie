@@ -1,0 +1,67 @@
+{
+  "goal": {
+    "title": "Čo budete robiť",
+    "text": [
+      "Nastavíte formulár na prihlásenie, sami sa zapíšete do jeho zoznamu, navrhnete e-mail, otestujete ho, odošlete a prečítate si výsledky. Príklad je kaviareň Juniper, ktorá posiela novinky o svojom jarnom menu. Vaším prvým čitateľom ste vy, takže sa nič nedostane k nikomu inému."
+    ],
+    "items": [
+      "Poštová schránka tímu, z ktorej budete odosielať. Pridá ju vlastník alebo správca organizácie; pozri <mailbox>Pridanie adresy tímu</mailbox>.",
+      "Záznamy zákazníkov nastavené pre váš tím, čo sa deje automaticky. Ak stránka hovorí niečo iné, pozri <crm>Kontakty a CRM</crm>.",
+      "Vaša vlastná e-mailová adresa, s ktorou sa prihlásite."
+    ]
+  },
+  "sender": {
+    "title": "1. Nastavte odosielateľa",
+    "steps": [
+      "Otvorte <strong>Clients</strong> › <strong>Newsletter</strong> › <strong>Nastavenia</strong> a nájdite <strong>Odosiela sa</strong>. Vaša poštová schránka tímu je uvedená pod <strong>Adresy na odosielanie</strong>.",
+      "Zadajte poštovú adresu kaviarne do poľa <strong>Poštová adresa</strong> a kliknite mimo poľa. Nessie ju vytlačí do pätičky každého e-mailu a zobrazí sa <strong>Uložené.</strong>"
+    ]
+  },
+  "signup": {
+    "title": "2. Vytvorte formulár na prihlásenie a prihláste sa",
+    "steps": [
+      "Otvorte <strong>Clients</strong> › <strong>Newsletter</strong> › <strong>Formuláre na prihlásenie</strong> a stlačte <strong>Nový formulár na prihlásenie</strong>. Do poľa <strong>Názov</strong> zadajte <strong>Novinky Juniper</strong>, nechajte <strong>Ľudia sa pridajú</strong> na ich vlastnom novom zozname a stlačte <strong>Vytvoriť formulár</strong>.",
+      "Na karte <strong>Formulár</strong> skontrolujte, že <strong>Potvrdzujúci e-mail od</strong> ukazuje vašu poštovú schránku tímu. Ak nie, vyberte ju.",
+      "Otvorte <strong>Pridať na vašu stránku</strong> a pod <strong>Odkaz na formulár</strong> stlačte <strong>Otvorené</strong>. Na stránke zadajte svoju e-mailovú adresu a odošlite ju, potom stlačte tlačidlo v e-maile, ktorý príde. Teraz ste v zozname a na karte <strong>Prihlásenia</strong> formulára sa vy zobrazíte ako <strong>V zozname</strong> po krátkom čase."
+    ]
+  },
+  "design": {
+    "title": "3. Navrhnite e-mail",
+    "steps": [
+      "Otvorte <strong>Clients</strong> › <strong>Newsletter</strong> › <strong>Kampane</strong> a stlačte <strong>Nová kampaň</strong>. Do poľa <strong>Názov</strong> zadajte <strong>Jarné menu</strong> a pod <strong>Komu</strong> vyberte svoj nový zoznam.",
+      "Pod <strong>Začať z</strong> vyberte <strong>Dizajny</strong> a stlačte <strong>Prehliadať 51 dizajnov</strong>. Vyberte <strong>Jedlo a nápoje</strong>, otvorte dizajn, ktorý sa vám páči, stlačte <strong>Použiť tento dizajn</strong> a potom <strong>Vytvoriť kampaň</strong>.",
+      "Na stránke kampane pod <strong>Skontrolovať pred odoslaním</strong> nájdite <strong>Od</strong>: pod <strong>Address</strong> vyberte svoju poštovú schránku a do poľa <strong>Názov</strong> zadajte <strong>Juniper Café</strong>. Potom nastavte <strong>Predmet</strong> na <strong>Naše jarné menu je tu</strong>.",
+      "Stlačte <strong>Upraviť e-mail</strong>. Označte nadpis dizajnu, napíšte svoj vlastný, napríklad <strong>Jar na stole</strong>, a stlačte <strong>Hotovo</strong>. Editor ukladá priebežne."
+    ],
+    "after": [
+      "Pred odoslaním skutočným čitateľom nahraďte všetky ostatné ukážkové slová v dizajne."
+    ]
+  },
+  "send": {
+    "title": "4. Otestujte, odošlite a prečítajte výsledky",
+    "steps": [
+      "Stlačte <strong>Poslať test do mojej schránky</strong>. Nessie oznámi, na ktorú adresu ho poslal. Otvorte e-mail a prečítajte si ho tak, ako by ho čítal príjemca.",
+      "Stlačte <strong>Odoslať…</strong>. Nessie zistí, kto ho dostane, potom stlačte <strong>Odoslať 1 osobe</strong>. Odoslaný e-mail sa nedá späť vziať.",
+      "Otvorte e-mail, ktorý príde na adresu, s ktorou ste sa prihlásili, a kliknite v ňom na odkaz. Potom znova otvorte kampaň pod <strong>Kampane</strong> a prečítajte si <strong>Prehľad</strong>, ktorý ukazuje otvorenia, kliknutia, odhlásenia a nedoručené správy."
+    ]
+  },
+  "check": {
+    "title": "Skontrolujte, či to funguje",
+    "text": [
+      "Kampaň je označená ako <strong>Odoslané</strong> a <strong>Príjemcovia</strong> uvádza vašu adresu a to, čo ste urobili. Otvorenia a kliknutia sa môžu objaviť až po chvíli."
+    ],
+    "items": [
+      "<strong>Žiadny potvrdzujúci e-mail.</strong> Pozrite do priečinka so spamom a skontrolujte schránku vybranú pod <strong>Potvrdzujúci e-mail od</strong>. Karta <strong>Prihlásenia</strong> môže potvrdenie poslať znova. Pozri <signups>Zbierajte prihlásenia na svojej stránke</signups>.",
+      "<strong>Nemôžete stlačiť Odoslať.</strong> Stránka hovorí <strong>Ešte treba</strong> a pomenuje, čo chýba: zoznam, odosielateľa, predmet alebo e-mail."
+    ]
+  },
+  "next": {
+    "title": "Čo ďalej",
+    "items": [
+      "<site>Umiestnite formulár na prihlásenie na svoju webovú stránku</site>",
+      "<builder>Použite viac blokov z editora</builder>",
+      "<contact>Prijímajte správy cez kontaktný formulár</contact>",
+      "<workflow>Automatizujte rutinnú prácu pomocou pracovného postupu</workflow>"
+    ]
+  }
+}

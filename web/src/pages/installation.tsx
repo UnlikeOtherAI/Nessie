@@ -105,6 +105,23 @@ const healthRows: HealthRow[] = [
   { endpoint: 'GET /api/v1/billing-platform/ops/health', key: 'ops' },
 ]
 
+const LocalModel = ({ copy }: { copy: Installation['localModel'] }) => {
+  const tags = {
+    inference: (children: ReactNode) => <LocalLink to="/docs/installation#inference">{children}</LocalLink>,
+    ollama: (children: ReactNode) => <a href="https://ollama.com/download">{children}</a>,
+  }
+  return (
+    <>
+      <h3 id="local-model">{copy.title}</h3>
+      {copy.text.map((text) => <p key={text}><Rich tags={tags} text={text} /></p>)}
+      <Sample>http://127.0.0.1:11434/v1</Sample>
+      <ol>{copy.steps.map((step) => <li key={step}>{step}</li>)}</ol>
+      <Sample>{'ollama pull qwen3:8b\nollama pull mxbai-embed-large'}</Sample>
+      {copy.after.map((text) => <p key={text}><Rich tags={tags} text={text} /></p>)}
+    </>
+  )
+}
+
 const Domain = ({ copy }: { copy: Installation['domain'] }) => (
   <>
     <h2 id="domain-and-tls">{copy.heading}</h2>
@@ -145,6 +162,17 @@ export const InstallationPage = () => {
   return (
     <>
       <GuideSection
+        copy={copy.choose}
+        id="choose-how-to-run"
+        tags={linkTags({
+          cloud: '/docs/installation#get-started-with-nessie-cloud',
+          local: '/docs/installation#local-development',
+          server: '/docs/installation#server-deployment',
+          computers: '/docs/executor-setup',
+          licence: '/licence',
+        })}
+      />
+      <GuideSection
         copy={copy.hosted}
         id="get-started-with-nessie-cloud"
         tags={{
@@ -161,16 +189,35 @@ export const InstallationPage = () => {
       <InstallPrompt />
       <h3 id="local-development">{copy.needs.heading}</h3>
       <p><Rich tags={links} text={copy.needs.intro} /></p>
+      <ul>
+        <li>Linux / macOS · Git · Bash · curl · Node.js 24 or 22 · pnpm 10.22.0 · Docker Compose v2</li>
+      </ul>
+      <p><Rich text={copy.needs.ports} /></p>
       <ol>
-        <li>Linux / macOS · Git · Bash · curl · Node.js 24 · pnpm 10.22.0 · Docker Compose v2</li>
         <li>
+          <Rich text={copy.needs.run} />
           <Sample>{`git clone --recurse-submodules ${repositoryUrl}.git Nessie
 cd Nessie
 bash scripts/self-host.sh`}</Sample>
         </li>
-        <li><Rich tags={links} text={copy.needs.open} /> <code>~/.nessie/self-host/api.log</code></li>
+        <li>
+          <Rich text={copy.needs.ready} />
+          <Sample>{'curl -fsS http://localhost:5455/api/health/ready'}</Sample>
+        </li>
+        <li>
+          <Rich tags={links} text={copy.needs.open} />
+          <Sample>~/.nessie/self-host/api.log</Sample>
+        </li>
+        <li><Rich text={copy.needs.owner} /></li>
       </ol>
-      <Sample>{'curl -fsS http://localhost:5455/api/health/ready'}</Sample>
+      <p>{copy.needs.failed}</p>
+
+      <LocalModel copy={copy.localModel} />
+
+      <h3 id="stop-and-back-up">{copy.localCare.title}</h3>
+      <p>{copy.localCare.text[0]}</p>
+      <Sample>bash scripts/self-host.sh</Sample>
+      {copy.localCare.after.map((text) => <p key={text}><Rich text={text} /></p>)}
 
       <GuideSection copy={copy.hostedRecovery} id="find-your-team" />
 
@@ -223,6 +270,9 @@ bash scripts/self-host.sh`}</Sample>
       <h2 id="inference">{copy.inference.heading}</h2>
       <p><Rich text={copy.inference.chat} /></p>
       <p><Rich text={copy.inference.embeddings} /></p>
+      <p>
+        <Rich tags={linkTags({ local: '/docs/installation#local-model' })} text={copy.inference.local} />
+      </p>
 
       <Domain copy={copy.domain} />
 

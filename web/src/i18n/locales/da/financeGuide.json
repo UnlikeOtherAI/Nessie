@@ -1,0 +1,143 @@
+{
+  "purpose": {
+    "title": "Hold dit teams pengeregnskab",
+    "text": [
+      "Finance er stedet, hvor et team fører sine bøger: konti, kvitteringer, kontoudtog, leverandørregninger, fakturaer og løn. Hvert team har sine egne poster, og intet deles mellem teams.",
+      "Finance registrerer penge. Registrering af en transaktion eller en betaling flytter ingen penge i din bank."
+    ]
+  },
+  "where": {
+    "title": "Sådan finder du den",
+    "text": [
+      "Vælg dit team, og åbn derefter <strong>Økonomi</strong> i hovednavigationen. Du ser kun de menupunkter, du har adgang til."
+    ],
+    "items": [
+      "<strong>Økonomi</strong> (oversigten) og <strong>Min løn og udgifter</strong>.",
+      "<strong>Penge ind og ud</strong>: <strong>Kvitteringer</strong>, <strong>Transaktioner</strong>, <strong>Konti</strong>, <strong>Leverandører og regninger</strong> og <strong>Bankafstemning</strong>.",
+      "<strong>Salg</strong>: <strong>Fakturaer</strong>, <strong>Kreditnotaer</strong>, <strong>Modtagne betalinger</strong> og <strong>Clients</strong>.",
+      "<strong>Personer og løn</strong> og <strong>Booker</strong>: løn, månedsafslutning, compliance, rapporter og hovedbogen.",
+      "<strong>Finansindstillinger</strong>: findes også under <strong>Admin</strong> › <strong>Finansindstillinger</strong>."
+    ]
+  },
+  "terms": {
+    "title": "Accepter Finance-vilkårene",
+    "text": [
+      "Hver person accepterer vilkårene én gang, før Finance tages i brug, herunder <strong>Min løn og udgifter</strong>, <strong>Finansindstillinger</strong> og de Finance-værktøjer, en agent bruger for dig."
+    ],
+    "steps": [
+      "Åbn <strong>Økonomi</strong>. Vinduet <strong>Finance- og CFO-agentvilkår og juridisk ansvarsfraskrivelse</strong> åbnes.",
+      "Læs vilkårene, og rul til bunden. De fire udsagn under dem bliver tilgængelige.",
+      "Sæt kryds ved alle fire udsagn. <strong>Accepter og fortsæt</strong> bliver tilgængelig.",
+      "Vælg <strong>Accepter og fortsæt</strong>. Finance åbnes. Hvis du vælger <strong>Afvis og forlad</strong>, vender du tilbage til Kanaler."
+    ],
+    "after": [
+      "De fire udsagn siger, at Nessie er et software- og AI-værktøj og ikke en autoriseret virksomhed, skatterådgiver, revisor eller revisionsvirksomhed; at du og din virksomhed kontrollerer tallene og er ansvarlige for indberetning og betaling; at AI, beregninger og data fra tredjepart kan være forkerte, så en kompetent person skal gennemgå dem; og at du accepterer ansvarsbegrænsningen i punkt 1.",
+      "De engelske og tjekkiske tekster er de gældende. Når en ny version af vilkårene offentliggøres, bliver du bedt om at acceptere den igen."
+    ]
+  },
+  "access": {
+    "title": "Vælg, hvem der kan bruge bøgerne",
+    "text": [
+      "At være team-ejer eller administrator åbner ikke i sig selv for Finance-poster. Adgang til kassebogen og adgang til løn gives hver for sig."
+    ],
+    "steps": [
+      "Åbn <strong>Admin</strong> › <strong>Finansindstillinger</strong> › <strong>Adgang</strong>.",
+      "Vælg en person under <strong>Teammedlem</strong>.",
+      "Under <strong>Rolle for kassebogen</strong> vælger du <strong>Læser af kassebog</strong> eller <strong>Bogholder</strong>. Vælg <strong>Ingen tildelt rolle</strong> for at fjerne rollen.",
+      "Vælg <strong>Gem rolle</strong>."
+    ],
+    "after": [
+      "En <strong>Læser af kassebog</strong> kan se kassebogen. En <strong>Bogholder</strong> kan også registrere transaktioner, redigere kvitteringer og afstemme banklinjer. Annullering af en kvittering og frakobling af en bank kræver en særskilt tilladelse, som rollen Bogholder ikke indeholder; en platformsadministrator tilføjer den under Adgangsregler.",
+      "Rolleformularen vises kun for en team-ejer eller administrator, som en platformsadministrator har givet lov til at videregive disse tilladelser. Du kan ikke tildele dig selv en rolle for kassebogen, og gæster vises ikke på listen.",
+      "<strong>Lønroller</strong> findes på samme skærm: <strong>Lønadministrator</strong>, <strong>Løngodkender</strong>, <strong>Lønopsætning</strong> og <strong>Revisor (kun læsning)</strong>. Teamets eneste aktive ejer eller administrator kan vælge <strong>Dig selv</strong> for rollerne lønadministrator, løngodkender og opsætning. Se <financePayroll>Løn</financePayroll>.",
+      "En platformsadministrator styrer tilladelserne til fakturaer, kreditnotaer, kladder, udstedere og afregninger under Adgangsregler. Registrering af en betaling og anvendelse af den på en faktura kræver tilladelser til afregninger."
+    ]
+  },
+  "overview": {
+    "title": "Læs Finance-oversigten",
+    "text": [
+      "<strong>Økonomi</strong> › <strong>Økonomi</strong> viser, hvad der venter, og hvad du har. Der er knapper til at <strong>Tilføj kvittering</strong> og, hvis du kan oprette fakturaer, <strong>Ny faktura</strong>."
+    ],
+    "items": [
+      "<strong>At gøre</strong> viser <strong>Kvitteringer, der venter på postering</strong> og <strong>Ikke-matchede banklinjer</strong>, hver med et antal. Når intet venter, står der, at dine kvitteringer og banklinjer er opdaterede.",
+      "<strong>Kontosaldi</strong> viser saldi til og med datoen trykt over dem, med en knap til <strong>Rapporter</strong>.",
+      "Hvis du kan se fakturaer, opsummerer oversigten også fakturasaldi og den <strong>Aftalte betalingsplan</strong>. Se <financeInvoicing>Fakturering</financeInvoicing>."
+    ],
+    "after": [
+      "Et nyt team ser i stedet de første trin: <strong>Tilføj den konto, du betaler fra</strong>, <strong>Registrér din første kvittering eller importér et kontoudtog</strong> og <strong>Opsæt fakturering, når du er klar til at fakturere en kunde</strong>.",
+      "Uden adgang til bøgerne kan du stadig indsende kvitteringer og se din egen løn under <strong>Min løn og udgifter</strong>. Finance afprøves også med et begrænset antal teams, og hvor det ikke er åbent for dit, siger oversigten det."
+    ]
+  },
+  "entities": {
+    "title": "Opsæt dine virksomhedsenheder",
+    "text": [
+      "En virksomhedsenhed er et firma, en enkeltmandsvirksomhed, et partnerskab eller et privat regnskab. Tilføj én for hver virksomhed, dit team fører regnskab for."
+    ],
+    "steps": [
+      "Åbn <strong>Admin</strong> › <strong>Finansindstillinger</strong> › <strong>Virksomhedsenheder</strong>.",
+      "Vælg <strong>Tilføj virksomhedsenhed</strong>. Formularen åbnes.",
+      "Indtast <strong>Enhedens navn</strong>, <strong>Land</strong> (et EU-land eller Storbritannien), <strong>Enhedstype</strong> og <strong>Valuta</strong>. Valutaen udfyldes ud fra landet.",
+      "Tilføj de registrerings- og skatteoplysninger, der gælder. Sæt kryds ved <strong>Angiv som standardenhed</strong>, hvis det er hovedvirksomheden.",
+      "Vælg <strong>Gem enhed</strong>. Virksomheden vises på listen."
+    ],
+    "after": [
+      "På listen kan du åbne <strong>Fakturaindstillinger</strong>, åbne virksomhedens compliance-kalender eller vælge <strong>Angiv som standard</strong> eller <strong>Arkivér</strong>. Der er ingen måde at redigere en gemt virksomhed på denne skærm. Den første virksomhed, du tilføjer, overtager de poster, der blevført før den.",
+      "<strong>Konti</strong>, <strong>Transaktioner</strong>, <strong>Kvitteringer</strong>, leverandører og bankafstemning viser bøgerne for standardvirksomheden. Hvis du vælger en anden virksomhed på oversigten, ændres fakturaindstillingerne samt faktura- og compliance-visningerne, ikke kassebogen. <strong>Angiv som standard</strong> ændrer, hvilken kassebog hele teamet ser."
+    ]
+  },
+  "phone": {
+    "title": "Brug Finance på din telefon",
+    "text": [
+      "På din telefon åbner du Finance fra fanebjælken eller fra Clients."
+    ],
+    "items": [
+      "Åbn <strong>Filtre</strong> ved siden af en listetitel for at søge eller indsnævre resultaterne. Tallet på ikonet viser, hvor mange filtre der er aktive.",
+      "Når du tilføjer en kvittering på en iPhone eller Android-telefon, bruger <strong>Tag et billede af kvitteringen</strong> kameraet.",
+      "Dine virksomheder findes under <strong>Virksomhedsenheder</strong> på oversigten."
+    ]
+  },
+  "assistant": {
+    "title": "Få hjælp på en Finance-side",
+    "text": [
+      "Hver Finance-side har et panel <strong>Hjælp</strong>, der forklarer siden. Du kan vise eller skjule det. Hvor assistentchatten er slået til, kan den forklare trinene og hjælpe dig med at finde en side. Den kan ikke læse navne, beløb eller filer, der vises på din skærm."
+    ]
+  },
+  "words": {
+    "title": "Hvad ordene betyder",
+    "terms": [
+      {
+        "term": "Kassebog",
+        "meaning": "Dit teams konti og de penge, der er registreret ind og ud af dem."
+      },
+      {
+        "term": "Virksomhedsenhed",
+        "meaning": "Én virksomhed, hvis bøger dit team fører."
+      },
+      {
+        "term": "Standardvirksomhed",
+        "meaning": "Den virksomhed, hvis kassebog teamet ser."
+      },
+      {
+        "term": "Afstem",
+        "meaning": "Kontrollér, at bankens kontoudtog og dine poster stemmer overens."
+      },
+      {
+        "term": "Bogført",
+        "meaning": "Registreret i bøgerne. En bogført post rettes med en modsat post og slettes ikke."
+      }
+    ]
+  },
+  "guides": {
+    "title": "Finance-vejledningerne",
+    "items": [
+      "<financeCash>Kassebog</financeCash>: konti, transaktioner og kvitteringer.",
+      "<financeBank>Bank og afstemning</financeBank>: bankforbindelser og kontoudtog.",
+      "<financeSuppliers>Leverandører og regninger</financeSuppliers>: det, du skylder.",
+      "<financeInvoicing>Fakturering</financeInvoicing>: fakturaer, kreditnotaer og modtagne betalinger.",
+      "<financeLedger>Hovedbog og rapporter</financeLedger>: journaler, opgørelser og månedsafslutning.",
+      "<financePayroll>Løn</financePayroll>: personer, lønkørsler og lønsedler.",
+      "<financeCompliance>Compliance</financeCompliance>: frister og registre.",
+      "<financeAgents>Xero, agenter og godkendelser</financeAgents>: gennemgang af, hvad agenter og tilsluttede programmer vil have lov til at gøre."
+    ]
+  }
+}

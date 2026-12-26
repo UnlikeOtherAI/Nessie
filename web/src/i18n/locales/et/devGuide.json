@@ -8,7 +8,7 @@
     "items": [
       "Avage jaotises Dev töövaade ja valige töövood. Alustage mallist või tühjalt lõuendilt. Muutmiseks puudutage sammu. Salvestage mustand ja avaldage versioon. Pileti plaani saate muuta selle sõltuvuste all.",
       "Ava põhikülgribal <strong>Dev</strong>, jaotise <strong>Projects</strong> (Projektid) all. See avaneb lehel <strong>Work</strong> (Töö).",
-      "Devi menüüs on kolm lehte, <strong>Work</strong>, <strong>Machines</strong> (Masinad) ja <strong>Failing CI</strong> (Ebaõnnestuv CI), seejärel <strong>Needs you</strong> (Vajab sind) ja <strong>Tickets in progress</strong> (Töös olevad piletid), igal piletil oma rida. Nende all on sinu T3 Code'i seansid jaotises <strong>T3 Sessions</strong>; loendi avamiseks või sulgemiseks vajuta sellele.",
+      "Dev-i menüüs on kuus lehte: <strong>Work</strong>, <strong>Machines</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> ja <strong>Model preferences</strong>. Järel on <strong>Needs you</strong> ja <strong>Tickets in progress</strong>, kumbki ühe reaga iga ticketi kohta. Sinu T3 Code seansid on nende all jaotises <strong>T3 Sessions</strong>. Loendi avamiseks või sulgemiseks vajuta seda.",
       "Telefonis avaneb Dev menüüga. Vali sealt <strong>Work</strong> või pilet.",
       "Masina leht avaneb selle realt lehel <strong>Machines</strong>. Sellel on vahekaardid <strong>Monitor</strong> (Seire), <strong>Computer sessions</strong> (Arvutiseansid) ja <strong>Availability</strong> (Saadavus) ning üleval <strong>Pause all work</strong> (Peata kogu töö). <strong>Monitor</strong> näitab graafikul protsessori ja graafikakaardi kasutust viimase 60 sekundi jooksul; telefoni- ja tahvlirakendustes puuduta graafikut, et näha kindla hetke väärtust."
     ]
@@ -89,7 +89,7 @@
       "<strong>Sinu arvutid:</strong> sinu enda töö on esikohal. Meeskonna pileteid võtavad nad ainult siis, kui sa need laenad.",
       "<strong>Sinuga jagatud:</strong> teiste inimeste arvutid, mida võid kasutada."
     ],
-    "columns": "Roheline ikoon näitab, et arvuti on võrgus. Iga rida näitab, mitu <strong>Coding sessions</strong> töötab masina lubatud arvust (<strong>4 of 6 in use</strong> (kasutusel 4/6)), ja selle all <strong>Taking work</strong> (Võtab tööd) või miks mitte; kas <strong>Builds</strong> (Järgud) on lubatud; ning selle <strong>Load</strong> (Koormus), protsessor ja mälu. Koormust loetakse, kuni leht on avatud; <strong>No reading</strong> (Näit puudub) tähendab, et masin pole viimase 30 sekundi jooksul teatanud, sageli sest see on võrgust väljas. Kõigi masinate reaalajanäitude jaoks vali <strong>Live load</strong> (Koormus reaalajas).",
+    "columns": "Roheline ikoon tähendab, et arvuti on võrgus. Iga rida näitab, mitu <strong>Coding sessions</strong> seanssi masinas töötab ja mitu masin lubab (<strong>4 of 6 in use</strong>), selle all <strong>Taking work</strong> või miks mitte, kas <strong>Builds</strong> võivad töötada ning selle <strong>Load</strong>, protsessori ja mälu. Koormust loetakse siis, kui leht on avatud. <strong>No reading</strong> tähendab, et masin pole viimase 30 sekundi jooksul teatanud, sageli seetõttu, et ta on võrgust väljas. Vali <strong>Live load</strong>, et näha iga masina otsest koormust, või <strong>Builds</strong>, et näha meeskonna ehitusi.",
     "t3": "Jaotis <strong>T3 Code</strong> all loetleb T3 Code'i ühendused, mida Dev kasutab, kas igaüks on <strong>Connected</strong> (Ühendatud) ja arvuti, milles see <strong>Runs on</strong> (Töötab masinas).",
     "figure": {
       "alt": "Devi leht Machines: meeskonna masinad, sinu arvutid ja sinuga jagatud arvutid, igaühel kasutuses kodeerimisseansid, järgud ja koormus, seejärel T3 Code'i ühendused.",
@@ -156,7 +156,7 @@
   },
   "apps": {
     "title": "Dev telefonirakendustes",
-    "intro": "Avage telefonirakendustes <strong>More</strong> ja valige <strong>Dev</strong>. See avaneb oma menüül (<strong>Work</strong>, <strong>Machines</strong> ja <strong>Failing CI</strong>, seejärel piletid, mis vajavad sind, ja töös olevad piletid) ning igal ekraanil saad alla tõmmata, et seda uuesti lugeda.",
+    "intro": "Telefoni rakendustes ava <strong>More</strong> ja vali <strong>Dev</strong>. See avaneb oma menüüs (<strong>Work</strong>, <strong>Machines</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> ja <strong>Model preferences</strong>, seejärel ticketid, mis vajavad sind, ja ticketid töös). Menüü saad uuesti avada, kui tõmbad mis tahes ekraanil allapoole.",
     "items": [
       "<strong>Work</strong>: lülitu vaadete <strong>In progress</strong> ja <strong>Done</strong> vahel ning ava pilet.",
       "Pilet: loe selle etappi, selle kodeerimisseansse ja jaotist <strong>What happened</strong> ning vali platvorm või masin jaotises <strong>Where it runs</strong>. Kui seanss ootab sind, vajuta <strong>Answer in T3 Code</strong>.",
@@ -279,7 +279,148 @@
   },
   "deepTest": {
     "title": "DeepTest",
-    "preview": "Ava <strong>Dev → DeepTest</strong>, et lugeda näidisaruannet ning proovida näidisandmetega isikusamasuse kontrolli ja lepingu sõlmimist.",
-    "access": "Seejärel ava <strong>Juurdepääs</strong>, et näha näidislepingut ja oma isikusamasuse kontrolli simuleeritud olekut. Inimeste loend ilmub, kui sellel vahekaardil on turbeprojekt."
+    "preview": "Ava <strong>Dev → DeepTest</strong>, et lasta repositooriumi kood üle vaadata turvanõrkuste suhtes. Enne esimest ülevaatust kinnitad oma isikut ja sinu organisatsioon kirjutab alla DeepTesti lepingule.",
+    "access": "<deepTest>Repositooriumi turvaülevaatuse tegemine</deepTest> selgitab iga sammu, kuidas leide lugeda ja kes neid näha saavad."
+  },
+  "dashboard": {
+    "title": "Jälgi arvuti koormust ja konto limiite",
+    "steps": [
+      "Ava <strong>Dev → Machines</strong> ja vali <strong>Live load</strong>, et näha kõiki masinaid, või ava üks masin ja vali <strong>Monitor</strong>.",
+      "Vali paigutus: <strong>Gauges</strong>, <strong>Bars</strong> või <strong>History</strong>. Sinu valik jääb seadmesse meelde.",
+      "Loe <strong>CPU</strong>, <strong>GPU</strong>, <strong>Mälu</strong>, <strong>Disk</strong> ja <strong>VRAM</strong> viimase 60 sekundi ajalooga. <strong>Top processes</strong> loetleb, mis masinat koormab. Täielik tabel on masina enda lehel.",
+      "Loe <strong>Account quotas</strong>, et näha su arvutites sisse logitud koodirakenduste tellimuse limiite, sealhulgas Claude Code, Codex, Kimi, Grok veebisaidi, Grok Build, Cursori, Antigravity ja OpenCode Go limiite. Nädala lubatud maht on kõige ees ja näidatud on, millal see lähtestub."
+    ],
+    "terms": [
+      {
+        "term": "Live",
+        "meaning": "Näidud tulevad sisse."
+      },
+      {
+        "term": "Ühendan…",
+        "meaning": "Nessie avab näidud."
+      },
+      {
+        "term": "Ei vasta",
+        "meaning": "Arvuti ei vasta."
+      },
+      {
+        "term": "Ootan süsteemi näitajaid",
+        "meaning": "Arvuti on ühendatud, kuid pole veel näite saatnud."
+      },
+      {
+        "term": "Viimane näit",
+        "meaning": "Arvud on vanad. Need pärinevad viimasest saadud teatest."
+      },
+      {
+        "term": "Näite laadimine ebaõnnestus",
+        "meaning": "Nessie ei saanud näite kätte."
+      }
+    ],
+    "after": [
+      "Arvuti konto limiite näeb ainult inimene, kes arvuti ühendas. Mitmes arvutis sisse logitud konto kuvatakse üks kord ja seda ei liideta kokku. Näite kogutakse ainult siis, kui keegi neid vaatab. Grok veebisaidi limiitide jaoks ava selles arvutis SysMon rakendus ja logi Grokisse sisse."
+    ]
+  },
+  "buildStates": {
+    "title": "Loe, mida ehitus teeb",
+    "text": [
+      "Iga ehitus näitab <strong>Elapsed</strong>, <strong>Reserved</strong>, <strong>Steps</strong> ja <strong>Last activity</strong> ning ühte järgmistest sõnadest. <strong>Ask your assistant</strong> avab vestluse sinu isikliku assistendiga ehituse kohta ja jätab selle käima."
+    ],
+    "terms": [
+      {
+        "term": "Ootel",
+        "meaning": "Ehitus pole alanud."
+      },
+      {
+        "term": "Ei saa alustada",
+        "meaning": "Iga sellele teatatud takistus on püsiv, seega ootamisest ei ole abi."
+      },
+      {
+        "term": "Töötab",
+        "meaning": "Ehitus töötab."
+      },
+      {
+        "term": "Vaikne",
+        "meaning": "Ehitus töötab, kuid pole mõnda aega midagi väljastanud."
+      },
+      {
+        "term": "Näib seisvat",
+        "meaning": "Builderella ei näita väljundit ning vähemalt minuti jooksul on protsessor ja mälu peaaegu muutumatud."
+      },
+      {
+        "term": "Kasutus teadmata",
+        "meaning": "Puudub näit selle kohta, kui palju ehitus kasutab."
+      },
+      {
+        "term": "Ületab oma osa",
+        "meaning": "Ehitus kasutab rohkem, kui ta reserveeris. Limiidid on soovituslikud, seega ehitused võivad seda teha."
+      },
+      {
+        "term": "Aruannet ei ole",
+        "meaning": "Masin, kus ehitus töötab, lakkas teatamast. Ehitus võib siiski veel käia."
+      },
+      {
+        "term": "Peatamine",
+        "meaning": "Nessie ootab, et Builderella kinnitaks puhastuse ja ehituse hoitud ressursside vabastamise."
+      },
+      {
+        "term": "Peatatud",
+        "meaning": "Ehitus peatati."
+      },
+      {
+        "term": "Lõpetatud",
+        "meaning": "Ehitus on lõppenud."
+      },
+      {
+        "term": "Puhastuse kontrollimine",
+        "meaning": "Ehitus on lõppenud ja selle puhastust kontrollitakse."
+      }
+    ]
+  },
+  "stopBuild": {
+    "title": "Ehituse peatamine või jagatud ehitusest lahkumine",
+    "text": [
+      "Nupud ilmuvad ainult siis, kui sul on ehituse üle kontroll."
+    ],
+    "steps": [
+      "Ava ehitus.",
+      "Vali <strong>Peata ehitus</strong> töötavale ehitusele, <strong>Eemalda järjekorrast</strong> ootavale või <strong>Lahku jagatud ehitusest</strong> ehitusele, mida ootavad ka teised.",
+      "Loe kinnitust. Ehituse puhul, mis on alanud, märgi ära <strong>Mõistan, et töö võib veel käia.</strong>",
+      "Kinnita või vali <strong>Jätka käivitamist</strong>, kui mõtled ümber."
+    ],
+    "after": [
+      "Ressursid jäävad reserveerituks, kuni puhastus on kinnitatud. Jagatud ehitusest lahkumine võib jätta selle käima: teised inimesed saavad seda ikka kasutada ja Builderella peatab selle ainult siis, kui oled viimane. Kui Nessie ütleb, et peatamine on kinnitamata, kontrolli enne uuesti proovimist Builderellat."
+    ]
+  },
+  "failingCi": {
+    "title": "Jälgi oma repositooriumide ebaõnnestunud kontrolle",
+    "text": [
+      "<strong>Failing CI</strong> loetleb pull requestid, millel on ebaõnnestunud kontrollid sinu valitud repositooriumites. Need loetakse meeskonna GitHubi ühenduse kaudu, mitte sinu arvutite kaudu."
+    ],
+    "steps": [
+      "Ava <strong>Dev → Failing CI</strong>. Kui GitHub pole ühendatud, vali <strong>Halda GitHubi ühendust</strong>.",
+      "Vali <strong>Vali repositooriumid</strong>, leia iga repositoorium nupuga <strong>Otsi GitHubi repositooriume</strong>, vali see ja vajuta <strong>Valmis</strong>. Kontrollitakse ainult valitud repositooriume.",
+      "Sea <strong>Pull requests per repository</strong> (alguseks 3, vahemikus 1 kuni 20).",
+      "Vali <strong>Sorteeri</strong>: <strong>Viimati uuendatud esimesena</strong>, <strong>Vanimad uuendused esimesena</strong> või <strong>Repositooriumi nimi</strong>.",
+      "Vali <strong>Värskenda</strong>, et kontrollid uuesti lugeda."
+    ],
+    "after": [
+      "Repositooriumide valik, piirang ja sorteerimise järjekord salvestatakse seadmesse, mida kasutad. Kui mõnda tulemust ei õnnestunud lugeda, ütleb leht, et loend võib olla poolik, ega märgi neid läbitutena."
+    ]
+  },
+  "t3Permissions": {
+    "title": "Luba T3 arvutil käivituda ja impordi T3 ajalugu",
+    "text": [
+      "Need sammud on Windowsi arvutite jaoks ja tehakse arvuti vahekaardil <strong>Sessions</strong>. Taotlused tulevad sellel masinas töötavalt Nessie Computerilt, seega ei ole midagi loetletud enne, kui see taotluse pakub."
+    ],
+    "steps": [
+      "Ava arvuti, vali <strong>Sessions</strong> ja vali <strong>T3 execution permission</strong>.",
+      "Jaotises <strong>Luba T3 käivitada sellel arvutis</strong> vali saadaolevale taotlusele <strong>Vaata taotlust</strong>.",
+      "Kinnita taotlus arvutis kaitstud Nessie Computeri dialoogis ja seejärel värskenda lehte.",
+      "Sisesta sisselogimiskood ja vali <strong>Kinnita selle meeskonna jaoks</strong>. Luba kehtib kuni 24 tundi. <strong>Tühista luba</strong> lõpetab selle, kuid ei võta tagasi juba tehtud tööd.",
+      "Varasemate T3 seansside üleviimiseks valib arvuti omanik <strong>Impordi T3 ajalugu</strong>, seejärel <strong>Taotle luba</strong> allikale, mille arvuti pakub, seejärel <strong>Vaata luba</strong> ja kinnitab sisselogimiskoodiga. Pärast seda saada taotlus <strong>Impordi säilinud T3 ajalugu</strong> ja kinnita see Nessie Computeris."
+    ],
+    "after": [
+      "Kui leht ütleb, et praegust taotlust pole saadaval, ava arvutis Nessie Computer ja kontrolli, et selle kaitstud teenus on ühendatud. Kui leht ütleb, et arvuti ei ole pakkunud säilinud T3 allikat, pole importimiseks ajalugu. Impordiloa tühistamine ei kustuta juba kopeeritud ajalugu."
+    ]
   }
 }

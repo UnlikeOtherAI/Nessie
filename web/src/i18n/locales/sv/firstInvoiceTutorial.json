@@ -1,0 +1,76 @@
+{
+  "goal": {
+    "title": "Det här gör du",
+    "text": [
+      "Du ställer in ett VVS-företag, Kettle Lane Plumbing, fakturerar Marigold Café 120 £ för byte av en kran, skickar PDF:en via e-post och registrerar betalningen. När du är klar har du en utfärdad faktura med betalningen kopplad till sig.",
+      "Exemplet är en brittisk enskild firma som inte är momsregistrerad, med en kund i Storbritannien. Om ditt företag är momsregistrerat eller din kund finns utomlands, läs <countryRules>vad landsreglerna omfattar</countryRules> innan du börjar. Brittisk moms med normalsats kräver en momspolicy för skattetillfället som Ekonomi ännu inte kan registrera. Ekonomi kontrollerar det du anger; den ger ingen skatterådgivning, så svara med det som stämmer för ditt företag."
+    ],
+    "items": [
+      "Ett team som har Ekonomi, men ännu ingen företagsenhet. Ekonomi testas med ett begränsat antal team.",
+      "Tillstånd från en plattformsadministratör, givet under Åtkomstregler, att hantera företagsenheter, utfärdare, fakturautkast, fakturor och mottagna betalningar. En teamägare eller administratör har inte dessa som standard. Se <access>vem som kan använda bokföringen</access>.",
+      "En <businesses>företagspost</businesses> för Marigold Café och en <contacts>personpost</contacts> för din kontakt där, med en e-postadress, i <strong>Clients</strong>.",
+      "En <mailboxes>postlåda delad med teamet</mailboxes> i <strong>Mail</strong>.",
+      "En kund som har godkänt att ta emot fakturor via e-post. Ekonomi frågar, och utfärdar annars inte fakturan.",
+      "Tid att skicka fakturan den dag du daterar den. Ekonomi räknar den dagen i UTC."
+    ]
+  },
+  "setUp": {
+    "title": "1. Ställ in ditt företag",
+    "steps": [
+      "Öppna <strong>Ekonomi</strong>. Läs <terms>villkoren för Ekonomi</terms> till slutet, bocka för alla fyra påståendena och välj <strong>Acceptera och fortsätt</strong>. Om du har godkänt dem tidigare öppnas Ekonomi direkt.",
+      "Öppna <strong>Admin</strong> › <strong>Ekonomiinställningar</strong> › <strong>Företagsenheter</strong> och välj <strong>Lägg till företagsenhet</strong>. Skriv <strong>Kettle Lane Plumbing</strong> som <strong>Enhetens namn</strong>, välj <strong>Storbritannien</strong> under <strong>Land</strong> och <strong>Enskild firma</strong> under <strong>Enhetstyp</strong>, och välj sedan <strong>Spara enhet</strong>. Företaget visas i listan.",
+      "Öppna <strong>Admin</strong> › <strong>Ekonomiinställningar</strong> › <strong>Utfärdare och numrering</strong> och välj <strong>Fyll i från företagsenheten</strong>. Under <strong>Företagsuppgifter</strong> lägger du till <strong>Adressrad 1</strong>, <strong>Ort</strong>, <strong>Postnummer</strong> och <strong>Utfärdarens kontaktuppgifter</strong>. Under <strong>Skatt och regler</strong> kontrollerar du att <strong>Momsregistrering</strong> säger <strong>Inte momsregistrerad</strong>, anger datumet då det har gällt i <strong>Momsstatus giltig från</strong> och väljer <strong>Inget slutdatum</strong>. Under <strong>Utseende och logotyp</strong> anger du ditt konto under <strong>Bank- och betalningsuppgifter</strong>, sedan <strong>14</strong> i <strong>Standardförfallodagar</strong> och <strong>Betalning senast 14 dagar</strong> i <strong>Standardbetalningsvillkor</strong>. Välj <strong>Spara utfärdarens uppgifter</strong>. Nessie visar <strong>Registrerad av Ekonomi.</strong>",
+      "På fliken <strong>Numrering</strong> väljer du <strong>Faktura</strong> som <strong>Dokumenttyp</strong>, skriver <strong>INV-</strong> i <strong>Nummerprefix</strong> och <strong>1</strong> i <strong>Första nummer</strong>, och väljer sedan <strong>Skapa nummerserie</strong>. Serien visas i listan."
+    ]
+  },
+  "draft": {
+    "title": "2. Skapa fakturautkastet",
+    "steps": [
+      "Öppna <strong>Ekonomi</strong> › <strong>Fakturor</strong> och välj <strong>Ny faktura</strong>. På fliken <strong>Parter</strong> väljer du <strong>Välj vem som ska faktureras</strong>, väljer Marigold Café och väljer <strong>Kopiera aktuellt namn till utkastet</strong>. Fyll i <strong>Adressrad 1</strong>, <strong>Ort</strong>, <strong>Postnummer</strong> och <strong>Landskod</strong> (<strong>GB</strong>). Välj sedan <strong>Välj leveranskontakt</strong>, välj din kontakt och välj knappen <strong>Använd</strong> som visar deras e-postadress.",
+      "På fliken <strong>Dokument</strong> kontrollerar du att valutan är <strong>GBP</strong>, att det avsedda utfärdandedatumet är idag, att förfallodatumet är 14 dagar senare och att betalningsvillkoren är ifyllda. På fliken <strong>Lines</strong> väljer du <strong>Lägg till rad</strong> och skriver <strong>Byt diskbänkskran</strong>, antal <strong>1</strong>, enhetspris <strong>120.00</strong> och rabatt <strong>0</strong>. Välj <strong>Ingen skattberäkning</strong>."
+    ],
+    "after": [
+      "Det finns ingen Spara-knapp. Utkastet sparas av sig självt när de obligatoriska fälten är giltiga, och meddelandet ovanför visar då <strong>Sparat i Ekonomi.</strong>"
+    ]
+  },
+  "issue": {
+    "title": "3. Utfärda och skicka",
+    "text": [
+      "Utfärdandet har egna kontroller. Numret reserveras först, och fakturan räknas som utfärdad när Ekonomi har en post om att du skickade den på dess utfärdandedatum."
+    ],
+    "steps": [
+      "Välj <strong>Granska sparad faktura</strong>. Välj din <strong>Nummerserie</strong> och svara på frågorna och lämna de valfria tomma: båda länderna <strong>Storbritannien (GB)</strong>, mottagartyp <strong>Företag</strong>, typ av leverans <strong>Tjänster</strong>, leveransstatus <strong>Slutförd</strong>, rabatthantering <strong>Ingen</strong>, tidigare betalning <strong>Nej</strong> och idag som <strong>Leveransdatum</strong>. Välj <strong>Nästa</strong>: skattehantering <strong>Inrikes, inte momsregistrerad</strong>, status för skatteidentifierare <strong>Inte tilldelad</strong> (caféet i det här exemplet har ingen), grund för förfallodatumet <strong>Överenskommet datum</strong>, avtal om elektroniskt dokument <strong>Ja</strong> och idag som <strong>Planerat datum för kundens tillgänglighet</strong>. Välj <strong>Nästa</strong>, ange <strong>Slut på redovisningsperioden</strong> för din aktuella period och <strong>Nej</strong> för rättslig spärr, och välj sedan <strong>Kontrollera uppgifterna</strong>.",
+      "Välj <strong>Förbered numrerat dokument</strong> och sedan <strong>Öppna numrerad förberedelse</strong>. Välj <strong>Ladda ner fast PDF</strong> och kontrollera den. Sidan säger att numret är reserverat och att utfärdandet väntar.",
+      "Välj <strong>Skicka PDF:en via e-post</strong>, välj din teampostlåda, välj <strong>Granska e-post</strong> och sedan <strong>Skicka e-post</strong>. Nessie säger att mailservern tog emot e-posten och att Ekonomi sparade överföringen. Om den i stället erbjuder <strong>Registrera överföring</strong>, välj den.",
+      "Välj <strong>Slutför utfärdandet</strong>, sedan <strong>Bekräfta utfärdandet</strong>. Välj <strong>Öppna utfärdat dokument</strong>. Fakturan visas nu under <strong>Alla utfärdade</strong>."
+    ]
+  },
+  "payment": {
+    "title": "4. Registrera betalningen",
+    "text": [
+      "Gör detta när de 120 £ har kommit till ditt bankkonto. Att registrera betalningen flyttar inga pengar."
+    ],
+    "steps": [
+      "Öppna <strong>Ekonomi</strong> › <strong>Inbetalningar</strong> och välj <strong>Registrera mottagna pengar</strong>. Välj Marigold Café med <strong>Välj gäldenär</strong>, skriv <strong>Marigold Café</strong> under <strong>Vem som faktiskt betalade</strong>, sedan <strong>120.00</strong>, <strong>GBP</strong> och datumet då pengarna kom. Välj <strong>Välj underlag</strong>, skriv referensen från ditt kontoutdrag, välj <strong>Använd denna referens</strong>, sedan <strong>Granska post</strong> och <strong>Bekräfta post</strong>.",
+      "Välj <strong>Öppna betalning</strong>, sedan <strong>Fördela till en faktura</strong>. Välj din faktura, skriv <strong>120.00</strong> och datumet, lämna den omtvistade delen tom och välj sedan <strong>Granska post</strong> och <strong>Bekräfta post</strong>."
+    ]
+  },
+  "check": {
+    "title": "Kontrollera att det fungerade",
+    "text": [
+      "Betalningen visar inget kvar under <strong>Tillgängligt att fördela eller återbetala</strong>, och din faktura finns under <strong>Ekonomi</strong> › <strong>Fakturor</strong> › <strong>Alla utfärdade</strong>."
+    ],
+    "items": [
+      "Om uppgifterna avvisas eller utfärdandet inte är tillgängligt, kontrollera att utfärdandedatum, leveransdatum och planerat tillgänglighetsdatum är idag, att båda adresserna är kompletta och att datumen för momsstatus är ifyllda. Kontrollera sedan dina <access>behörigheter</access>. Mer finns under <issue>förbereda och utfärda</issue>.",
+      "Om <strong>Skicka PDF:en via e-post</strong> saknas eller är blockerad, ladda ner den fasta PDF:en först, kontrollera att utkastet hade en leveranskontakt med e-postadress och att teamet har en delad postlåda, och skicka på utfärdandedatumet. Se <email>skicka PDF:en via e-post</email>."
+    ]
+  },
+  "next": {
+    "title": "Vad händer sedan",
+    "items": [
+      "<credits>Kreditera eller annullera en faktura</credits> om något på den var fel.",
+      "<overdue>Se vad som ska betalas och vad som är förfallet</overdue>.",
+      "<booksTutorial>För kassabok och stäm av den mot banken</booksTutorial>."
+    ]
+  }
+}

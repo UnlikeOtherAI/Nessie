@@ -21,7 +21,7 @@
       "Sebuah kotak surat tim untuk mengirim, yang terhubung di <strong>Admin</strong> › <strong>Alamat email</strong>. Balasan dikirim kembali ke sana.",
       "Daftar kontak di tim yang Anda pilih. Lihat <lists>Kontak dan CRM</lists>. Pastikan Anda dapat membaca penerima dan mengirim dari kotak surat sebelum menjadwalkan kampanye.",
       "Alamat pos Anda di <strong>Buletin</strong> › <strong>Pengaturan</strong> › <strong>Pengiriman</strong>. Alamat itu dicetak di bagian bawah setiap email.",
-      "Anda juga dapat mengelola alamat pengirim langsung dari pengaturan buletin.",
+      "Anda juga dapat mengelola alamat pengirim di <strong>Buletin</strong> › <strong>Pengaturan</strong>, di bawah <strong>Mengirim</strong>.",
       "Jika tidak ada pengirim yang tersedia, hubungkan kotak surat dari draf atau formulir pendaftaran."
     ]
   },
@@ -74,7 +74,7 @@
     "steps": [
       "Buka <strong>Klien</strong> › <strong>Buletin</strong> › <strong>Kampanye</strong> dan tekan <strong>Kampanye baru</strong>.",
       "Beri <strong>Nama</strong> untuk tim Anda, pilih siapa yang akan <strong>Dikirimi</strong>, dan di bawah <strong>Mulai dari</strong> pilih desain, tata letak, salah satu templat Anda, atau kampanye sebelumnya. Tekan <strong>Buat kampanye</strong>.",
-      "Halaman kampanye mencantumkan apa yang masih diperlukan di bawah <strong>Periksa sebelum mengirim</strong>. Pilih alamat <strong>Dari</strong> dan tulis <strong>Subjek</strong> serta <strong>Teks pratinjau</strong>.",
+      "Halaman kampanye mencantumkan apa yang masih diperlukan di bawah <strong>Periksa sebelum mengirim</strong>. Pilih alamat <strong>Dari</strong>, isi <strong>Nama</strong> pengirim di sebelahnya, dan tulis <strong>Subjek</strong> serta <strong>Teks pratinjau</strong>. <strong>Kirim…</strong> tetap tidak tersedia sampai nama diisi.",
       "Tekan <strong>Tulis emailnya</strong>. Penyusun terbuka.",
       "Tambahkan blok dari daftar di sebelah kiri dan atur font serta warna di bawah <strong>Gaya email</strong>. Ia tersimpan saat Anda bekerja. Tekan <strong>Selesai</strong> untuk kembali.",
       "Tekan <strong>Kirim uji coba ke kotak masuk saya</strong> dan bacalah seperti yang akan dibaca penerima.",
@@ -198,14 +198,8 @@
   },
   "contact": {
     "title": "Terima pesan dengan formulir kontak",
-    "steps": [
-      "Buka <strong>Kontak</strong> › <strong>Formulir kontak</strong> dan tekan <strong>Formulir kontak baru</strong>.",
-      "Pilih daftar tempat orang bergabung dan <strong>Bahasa</strong>, lalu tekan <strong>Buat formulir</strong>.",
-      "Di tab <strong>Formulir</strong>, atur <strong>Bidang</strong> — email, nama, telepon, pesan, pilihan, kotak centang — dan di bawah <strong>Beri tahu kotak surat ini</strong>, pilih siapa yang menerima email untuk setiap pesan.",
-      "Salin kode dari <strong>Tambahkan ke situs Anda</strong>, atau bagikan tautannya."
-    ],
-    "after": [
-      "Setiap pesan disimpan di tab <strong>Pesan</strong>, dan orang tersebut dicocokkan dengan catatan di CRM Anda atau ditambahkan sebagai catatan baru. Kotak centang pemasaran tidak pernah wajib. Siapa pun yang mencentangnya menerima email konfirmasi, dan kampanye hanya menjangkau mereka setelah mereka mengonfirmasi."
+    "text": [
+      "Formulir kontak dipasang di situs web Anda atau berfungsi sebagai tautan. Setiap pesan disimpan, pengirimnya ditambahkan ke CRM Anda dan daftar formulir, dan kotak surat tim dapat diberi tahu. Temukan formulir di <strong>Klien</strong> › <strong>Kontak</strong> › <strong>Formulir kontak</strong>. <contactForms>Formulir kontak</contactForms> menjelaskan cara membuatnya, memasangnya di situs Anda, dan membaca pesannya."
     ]
   },
   "words": {
@@ -245,7 +239,21 @@
       "Siapa pun di tim dapat menulis dan mengirim ke daftar tim, dari kotak surat yang boleh mereka gunakan untuk mengirim.",
       "Gambar Anda berasal dari satu folder di Dokumen, yang Anda pilih di <strong>Pengaturan</strong> › <strong>Gambar</strong>. Gambar stok Nessie tidak memerlukan folder.",
       "Tombol, tautan, footer, dan teks pada pita atau kartu berwarna mengambil warna yang dapat dibaca di atas latar di belakangnya, kecuali Anda memilih warna sendiri.",
-      "Untuk menghentikan bot pada formulir Anda, tambahkan Cloudflare Turnstile atau hCaptcha di <strong>Pengaturan</strong> › <strong>Perlindungan spam</strong>."
+      "Untuk menambahkan pemeriksaan bot dari penyedia Anda sendiri ke formulir, lihat <strong>Perlindungan spam</strong> di bawah <strong>Pengaturan</strong>."
+    ]
+  },
+  "settings": {
+    "title": "Atur pengaturan buletin",
+    "text": [
+      "Buka <strong>Klien</strong> › <strong>Buletin</strong> › <strong>Pengaturan</strong>. Pengaturan berlaku untuk tim yang dipilih. Peringatan untuk pelanggan baru adalah pilihan Anda sendiri."
+    ],
+    "items": [
+      "<strong>Pengiriman</strong>: di bawah <strong>Alamat untuk mengirim</strong>, lihat kotak surat tim yang dapat Anda kirimi, atau hubungkan satu. Masukkan <strong>Alamat pos</strong> Anda. Alamat ini dicetak di footer setiap email, sesuai ketentuan hukum.",
+      "<strong>Gambar</strong>: tekan <strong>Pilih folder</strong>, pilih folder di Dokumen dan tekan <strong>Gunakan folder ini</strong>. Unggahan dari penyusun juga masuk ke sana.",
+      "<strong>Perlindungan spam</strong>: formulir sudah memiliki perlindungan bawaan. Untuk menambahkan Cloudflare Turnstile atau hCaptcha, pilih <strong>Penyedia tantangan</strong>, masukkan <strong>Site key</strong> dan <strong>Kunci rahasia</strong> dari akun Anda sendiri, lalu tekan <strong>Simpan perlindungan</strong>. Kunci rahasia tidak pernah ditampilkan lagi. Untuk Turnstile, tambahkan setiap situs tempat formulir dipasang ke nama host widget. Kemudian nyalakan <strong>Tantangan terkelola</strong> di bawah <strong>Perlindungan</strong> pada setiap formulir pendaftaran yang harus memintanya."
+    ],
+    "after": [
+      "Tautan berhenti berlangganan di email membuka halaman tempat pembaca memilih <strong>Daftar kirim ini</strong> atau semua buletin dari tim Anda, dapat menulis alasannya, lalu menekan <strong>Berhenti berlangganan</strong>. Ini berlaku segera. Halaman lalu menawarkan <strong>Berlangganan lagi</strong> jika itu kesalahan."
     ]
   }
 }

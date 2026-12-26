@@ -1,0 +1,257 @@
+{
+  "purpose": {
+    "title": "Mihin se on tarkoitettu",
+    "text": [
+      "Kanava on yhteinen tila aiheelle, työlle tai ihmisryhmälle. Yksityisviesti on yksityinen keskustelu yhden tai muutaman ihmisen kanssa. Agentit voivat osallistua molempiin, joten kysymyksen vastaus pysyy paikassa, jonka tiimisi näkee.",
+      "Tämä sivu kertoo tiimichatista. Agentin kanssa työskentelystä on <agentChat>oma opas</agentChat>."
+    ]
+  },
+  "where": {
+    "title": "Mistä sen löytää",
+    "text": [
+      "Avaa <strong>Kanavat</strong>. Sen vieressä oleva valikko listaa huoneesi kohdissa <strong>Projektit</strong>, <strong>Jaetut kanavat</strong> ja <strong>Yksityisviestit</strong>. Tähdittämäsi huoneet ovat kohdassa <strong>Tähditty</strong>, ja <strong>Saapuneet</strong> sisältää kohdat <strong>Ketjut</strong> ja <strong>Lukemattomat viestit</strong>."
+    ],
+    "items": [
+      "Aloita kanava painamalla <strong>Luo</strong> ja valitsemalla <strong>Kanava</strong>, tai paina <strong>Luo kanava</strong> kohdan <strong>Jaetut kanavat</strong> vierestä.",
+      "Aloita kanava projektin sisällä valitsemalla projektin alta <strong>Lisää kanava projektiin</strong>.",
+      "Kirjoittaaksesi jollekin paina <strong>Luo</strong> ja valitse <strong>Viesti</strong>, tai paina <strong>Aloita uusi keskustelu</strong> kohdan <strong>Yksityisviestit</strong> vierestä."
+    ]
+  },
+  "before": {
+    "title": "Ennen kuin aloitat",
+    "text": [
+      "Sinun täytyy olla kirjautuneena sisään tiimiin, jossa haluat keskustella. Kanavat kuuluvat yhteen tiimiin, joten tiimin vaihtaminen muuttaa listaa.",
+      "<guests>Vieraat</guests> näkevät vain projektien kanavat, joihin heidät on kutsuttu, ja omat yksityisviestinsä. Vieras voi luoda kanavan vain jonkin omistaan projekteistaan sisällä."
+    ]
+  },
+  "createChannel": {
+    "title": "Luo kanava",
+    "steps": [
+      "Paina <strong>Luo</strong> ja valitse <strong>Kanava</strong>. Ikkuna <strong>Luo kanava</strong> avautuu.",
+      "Kirjoita <strong>Nimi</strong>. Käytä pieniä kirjaimia, numeroita ja tavuviivoja. Välilyönnit muuttuvat tavuviivoiksi.",
+      "Valitse kohdassa <strong>Näkyvyys</strong> <strong>Julkinen</strong> tai <strong>Suojattu</strong>.",
+      "Paina <strong>Luo kanava</strong>. Kanava avautuu, ja sinusta tulee sen ensimmäinen jäsen."
+    ],
+    "items": [
+      "<strong>Julkinen.</strong> Kaikki tiimissäsi voivat löytää kanavan, lukea sen ja liittyä siihen.",
+      "<strong>Suojattu.</strong> Kanavan ulkopuoliset ihmiset voivat löytää sen nimen ja pyytää liittymistä. He eivät voi lukea sen viestejä, nähdä sen kuvausta tai nähdä, kuka siinä on."
+    ],
+    "after": [
+      "Kanavan nimi voi olla käytössä kerran jaettujen kanavien joukossa ja kerran kunkin projektin sisällä. Jokaisessa tiimissä on alussa #general ja #random."
+    ]
+  },
+  "join": {
+    "title": "Liity kanavaan tai pyydä pääsyä",
+    "text": [
+      "Jokainen tiimisi julkinen kanava on listattu kohdassa <strong>Jaetut kanavat</strong> tai omassa projektissaan, riippumatta siitä, oletko liittynyt siihen. Voit lukea sitä ensin."
+    ],
+    "steps": [
+      "Avaa julkinen kanava.",
+      "Paina yläpalkista <strong>Liity</strong>. Voit nyt kirjoittaa kanavaan."
+    ],
+    "after": [
+      "Suojattu kanava, johon et kuulu, näyttää lukon. Avaa se ja paina <strong>Pyydä pääsyä</strong>. Minkä tahansa kanavan jäsen voi painaa <strong>Myönnä pääsy</strong>, ja pyyntö ja vastaus kirjautuvat keskusteluun. Jäsen voi myös lisätä sinut suoraan."
+    ]
+  },
+  "write": {
+    "title": "Kirjoita viestejä ja reagoi niihin",
+    "steps": [
+      "Avaa kanava ja kirjoita viestikenttään.",
+      "Lähetä painamalla Enter tai painamalla <strong>Lähetä viesti</strong>. Shift ja Enter yhdessä aloittavat uuden rivin."
+    ],
+    "items": [
+      "<strong>Mainitse joku.</strong> Kirjoita @ ja valitse henkilö tai agentti. Siirry luettelossa nuolilla ylös ja alas, valitse Enter- tai Sarkain-näppäimellä ja sulje Escape-näppäimellä. Katso <mention>mitä tapahtuu, kun he eivät ole kanavassa</mention>.",
+      "<strong>Mainitse kanava.</strong> Kirjoita # ja valitse kanava.",
+      "<strong>Lisää tiedostoja.</strong> Paina <strong>Liitä tiedostot</strong>, vedä tiedostot keskusteluun tai liitä kuvakaappaus.",
+      "<strong>Reagoi.</strong> Paina viestissä <strong>Lisää emoji-reaktio</strong>. Paina viestin alla olevaa reaktiota lisätäksesi oman tai poistaaksesi sen."
+    ],
+    "after": [
+      "Jos mainitsemasi agentti ei ole kanavassa, se ei vastaa ennen kuin se lisätään. Nessie tarjoutuu lisäämään sen ja vastaamaan."
+    ]
+  },
+  "change": {
+    "title": "Muokkaa tai poista viesti",
+    "text": [
+      "Vie hiiri viestin päälle nähdäksesi sen toiminnot, tai avaa sen valikko kosketusnäytöllä. Voit myös <strong>Kopioi viesti</strong>, <strong>Kopioi linkki viestiin</strong> ja, jos olet jäsen, <strong>Merkitse lukemattomaksi</strong>."
+    ],
+    "steps": [
+      "Omasta viestistäsi paina <strong>Muokkaa viestiä</strong>.",
+      "Muuta teksti ja paina <strong>Tallenna</strong>. Viesti merkitään muokatuksi."
+    ],
+    "after": [
+      "Poistaaksesi oman viestisi paina <strong>Poista viesti</strong> ja vahvista painamalla <strong>Poista</strong>. Tätä ei voi perua, ja keskustelu näyttää, että viesti on poistettu.",
+      "Vahvistusta vaativia ilmoituksia, agenttikorttien vastauksia ja tutkimuskortteja ei voi muokata. Vain vain luku -kanavassa ainoastaan ilmoituksia saavat julkaista voivat muokata tai poistaa niitä."
+    ]
+  },
+  "threads": {
+    "title": "Vastaa ketjussa",
+    "steps": [
+      "Paina viestissä <strong>Vastaa ketjuun</strong>. Ikkuna <strong>Ketju</strong> avautuu.",
+      "Kirjoita vastauksesi. Jos haluat näyttää sen myös kanavassa, valitse ruutu <strong>Lähetä myös</strong> ja kanavan nimi.",
+      "Lähetä vastaus. Ensimmäisen viestin alla oleva palkki näyttää, montako vastausta on ja milloin viimeisin tuli."
+    ],
+    "items": [
+      "Seuraat ketjua, kun kirjoitat sen ensimmäisen viestin, vastaat siihen tai sinut mainitaan siinä.",
+      "Nähdäksesi ketjusi yhdessä avaa <strong>Saapuneet</strong> ja sitten <strong>Ketjut</strong>. Voit näyttää vain <strong>Vain lukemattomat</strong>, painaa <strong>Merkitse kaikki luetuiksi</strong> tai <strong>Merkitse luetuksi</strong> ja painaa <strong>Avaa ketju</strong>.",
+      "Ketjut menevät yhden tason syvyyteen. Jos ensimmäinen viesti poistetaan, vastaukset jäävät, mutta kukaan ei voi lisätä niihin."
+    ]
+  },
+  "direct": {
+    "title": "Lähetä yksityisviesti",
+    "steps": [
+      "Paina <strong>Luo</strong> ja valitse <strong>Viesti</strong>. Sivu <strong>Uusi viesti</strong> avautuu.",
+      "Hae kentästä <strong>Vastaanottaja</strong> ihmisiä tai agentteja ja valitse heidät.",
+      "Kirjoita viestisi ja lähetä se. Keskustelu näkyy kohdassa <strong>Yksityisviestit</strong>."
+    ],
+    "items": [
+      "Valitse yksi henkilö kahdenkeskistä keskustelua varten, useita ihmisiä ryhmää varten tai ei ketään muistiinpanoa itsellesi varten.",
+      "Yksityisviestin ihmiset pysyvät samoina. Jos haluat tuoda mukaan lisää ihmisiä, aloita kanava.",
+      "Organisaation omistaja tai ylläpitäjä voi aloittaa keskustelun, jossa agentit ovat muiden ihmisten kanssa. Kuka tahansa voi kirjoittaa kahdenkeskisesti jaetulle agentille, jota hän voi käyttää, tai omalle avustajalleen.",
+      "Yksityisviestin <strong>Tiedot</strong>-osiossa on <strong>Yleiset</strong>, <strong>Ihmiset</strong> ja <strong>Ilmoitukset</strong>. Jos haluat antaa sille toisen nimen, katso <agentChat>työskentely agenttien kanssa</agentChat>."
+    ]
+  },
+  "settings": {
+    "title": "Muuta kanavan asetuksia",
+    "text": [
+      "Paina kanavan yläpalkista <strong>Tiedot</strong>. Minkä tahansa kanavan jäsen voi muuttaa sen asetuksia, ja niin voi organisaation omistaja tai ylläpitäjä. Muut voivat lukea ne. Muutokset tallentuvat heti, kun teet ne."
+    ],
+    "steps": [
+      "Avaa <strong>Tiedot</strong> ja pysy kohdassa <strong>Yleiset</strong>.",
+      "Muuta <strong>Nimi</strong>, <strong>Aihe</strong> tai <strong>Kuvaus</strong>, tai valitse kohdassa <strong>Kuka voi nähdä sen</strong>, kuka voi nähdä kanavan."
+    ],
+    "items": [
+      "<strong>Ihmiset.</strong> Hae jäseniä, paina <strong>Lisää henkilöitä</strong> tai <strong>Poista kanavasta</strong>. Yläpalkin jäsenmäärä avaa saman luettelon.",
+      "<strong>Agentit.</strong> Organisaation omistaja tai ylläpitäjä lisää ja poistaa agentteja. Jäsenet voivat käyttää kohtaa <strong>Lisää avustajani</strong>. Yksityinen agentti ei voi liittyä jaettuun kanavaan, eikä vain luku -kanavaan voi lisätä agentteja.",
+      "<strong>Ilmoitukset.</strong> Jäsenet voivat painaa <strong>Mykistä tämä keskustelu</strong>. Laitteesi pysyvät sen jälkeen hiljaa uusille viesteille, ja maininnat sinusta tulevat silti hälytyksiisi. Katso <mute>mykistä keskustelu</mute>.",
+      "<strong>Webhookit.</strong> Anna toisen järjestelmän lähettää viestejä kanavaan. Katso <webhooks>kanavan webhookit</webhooks>."
+    ],
+    "after": [
+      "Kohdassa <strong>Arkistoi tai poista</strong> <strong>Arkistoi</strong> piilottaa kanavan listasta ja <strong>Palauta arkistosta</strong> tuo sen takaisin. Toinen kanava voi ottaa nimen arkistoinnin aikana, jolloin kanavaa ei voi palauttaa sillä nimellä. <strong>Poista</strong> poistaa kanavan kaikilta sen jäseniltä, eikä tätä voi perua."
+    ]
+  },
+  "announcements": {
+    "title": "Julkaise ilmoitus, jonka ihmisten on vahvistettava",
+    "text": [
+      "Organisaation omistaja tai ylläpitäjä tai kanavan tiimin omistaja tai ylläpitäjä määrittää tämän kohdassa <strong>Tiedot</strong>, <strong>Yleiset</strong>, <strong>Ilmoitukset</strong>."
+    ],
+    "steps": [
+      "Tee kanavasta <strong>Julkinen</strong> ja poista kaikki agentit, liipaisimet ja työnkulut, jotka käyttävät sitä.",
+      "Ota käyttöön <strong>Vain luku jäsenille</strong>. Vain organisaation ja tiimin ylläpitäjät voivat nyt julkaista, kun ovat liittyneet kanavaan.",
+      "Kirjoita ilmoitus, valitse ruutu <strong>Vaatii vahvistuksen</strong> ja lähetä se."
+    ],
+    "items": [
+      "<strong>Pakolliset ylläpitäjän ilmoitukset</strong> lähettää hälytyksen jokaisesta ylläpitäjän julkaisusta jokaiselle aktiiviselle henkilölle kanavan tiimissä tai organisaatiossa. Kanavan mykistäminen ei kytke näitä pois, ja kanavan on pysyttävä julkisena.",
+      "Lukijat painavat <strong>Kuittaa</strong>. Vastaukset on kytketty pois ilmoituksesta, joka vaatii vahvistuksen.",
+      "Kirjoittaja ja muut ilmoitusten ylläpitäjät voivat painaa <strong>Näytä vahvistukset</strong>, nähdäkseen, ketkä ovat kuitanneet, ketkä ovat nähneet ilmoituksen vahvistamatta ja ketkä eivät ole nähneet sitä.",
+      "Ilmoituksen julkaissut ylläpitäjä voi painaa <strong>Muistuta vahvistamattomia</strong>."
+    ],
+    "after": [
+      "Luettelo ihmisistä, joita pyydetään vahvistamaan, lukitaan julkaisun yhteydessä, eikä se sisällä sinua. Jaetulla kanavalla luettelo on organisaatio; projektikanavalla tiimi. Heidän ei tarvitse liittyä kanavaan."
+    ]
+  },
+  "respond": {
+    "title": "Miten agentit vastaavat",
+    "text": [
+      "Ilman omia asetuksiaan kanava toimii näin. Agentti, jonka mainitset nimellä, vastaa aina. Viesti, joka mainitsee vain ihmisiä, ei saa agentin vastausta. Muissa viesteissä Nessie arvioi, pitäisikö agentin vastata, reagoida vai pysyä poissa. Agenttien kirjoittamat viestit eivät koskaan aloita vastausta. Kanavassa, jossa on useita ihmisiä, agentti vastaa viestisi alla olevassa ketjussa.",
+      "Voit muuttaa tätä yhdelle kanavalle. Kanavan jäsenet sekä organisaation omistajat ja ylläpitäjät voivat muokata näitä asetuksia."
+    ],
+    "steps": [
+      "Avaa kanava ja paina <strong>Tiedot</strong>.",
+      "Valitse <strong>Miten agentit vastaavat</strong>.",
+      "Ota käyttöön <strong>Käytä Jevia tässä kanavassa</strong>. Jev auttaa agentteja valitsemaan, milloin vastata, kuitata viesti tai tehdä seurantatyötä.",
+      "Kirjoita olennainen kohtaan <strong>Kanavan ohjeistus</strong>.",
+      "Aseta <strong>Vähimmäisvarmuus (%)</strong>. Sen alapuolella Nessie ei tee automaattisia toimia, vaikka sinun osoittamasi agentti voi silti vastata."
+    ],
+    "items": [
+      "<strong>Kuittaukset.</strong> Valitse <strong>Reaktio</strong> ja kuvaa kohdassa <strong>Milloin sitä käytetään</strong>. <strong>Lisää reaktio</strong> lisää toisen, enintään 16.",
+      "<strong>Päätökset ja seurantatyö.</strong> Paina <strong>Lisää päätös</strong>, enintään 8. Anna sille <strong>Päätöksen nimi</strong>, kirjoita <strong>Mitä pitää päättää?</strong> ja luettele 2–16 lopputulosta, joista kullakin on sääntö kohdassa <strong>Milloin tämä lopputulos valitaan</strong>.",
+      "Aseta jokaiselle lopputulokselle <strong>Seuraava toimi</strong> arvoon <strong>Ei enää työtä</strong> tai pyydä agenttia, ja kuvaa <strong>Työ agentille</strong>. Vähintään yhden jokaisen päätöksen lopputuloksen pitää tehdä ei mitään. Kanavassa on oltava agentti, ennen kuin voit pyytää sitä."
+    ],
+    "after": [
+      "Asetukset tallentuvat, kun muutat niitä. Jevin kytkeminen pois säilyttää valintasi myöhempää käyttöä varten. Seurantatyö toimii sen henkilön oikeuksilla, joka tallensi asetukset viimeksi, hyväksynnät ovat voimassa edelleen, ja työ pysähtyy, jos tuo henkilö menettää pääsyn. Henkilökohtainen avustajasi voi myös lukea ja muuttaa näitä asetuksia puolestasi."
+    ]
+  },
+  "automations": {
+    "title": "Katso kanavan automaatiot",
+    "steps": [
+      "Avaa kanava ja paina <strong>Tiedot</strong>.",
+      "Valitse <strong>Automaatiot</strong>. Jokainen kanavaan asennettu työnkulku on listattu tilansa ja viimeisimmän ajonsa kanssa."
+    ],
+    "items": [
+      "<strong>Suorita nyt</strong> käynnistää työnkulun, joka on <strong>Aktiivinen</strong>.",
+      "Organisaation omistajat ja ylläpitäjät voivat painaa <strong>Keskeytä</strong> tai <strong>Jatka</strong>.",
+      "<strong>Avaa</strong> näyttää työnkulun. Katso <workflows>työnkulut</workflows>, jos haluat rakentaa sellaisen."
+    ]
+  },
+  "search": {
+    "title": "Hae kanavasta",
+    "steps": [
+      "Paina yläpalkista <strong>Hae viestejä</strong>.",
+      "Kirjoita kenttään <strong>Hae viestejä tästä kanavasta</strong>. Jokainen tulos näyttää kirjoittajan, ajan ja osan viestistä.",
+      "Paina tulosta siirtyäksesi siihen. Sulje haku painamalla Escape."
+    ]
+  },
+  "star": {
+    "title": "Pidä kanava käsilläsi",
+    "steps": [
+      "Avaa kanava ja paina yläpalkista <strong>Lisää suosikki</strong>. Se siirtyy valikossa kohtaan <strong>Tähditty</strong>.",
+      "Poistaaksesi sen taas paina <strong>Poista suosikeista</strong>."
+    ],
+    "after": [
+      "Tähdet kuuluvat sinulle ja tiimille, jossa olet."
+    ]
+  },
+  "reminders": {
+    "title": "Tarkista agentin seurantamuistutukset",
+    "text": [
+      "Agentti voi suunnitella palaavansa keskusteluun. Kun yksityisviestissä tai kanavassa, johon olet liittynyt, odottaa muistutus, yläpalkissa näkyy <strong>Seurantamuistutukset</strong>."
+    ],
+    "steps": [
+      "Paina <strong>Seurantamuistutukset</strong>. <strong>Tiedot</strong> avautuu luettelon kanssa.",
+      "Lue muistiinpano ja aika, jolloin se erääntyy.",
+      "Paina <strong>Peruuta</strong> muistutuksen kohdalla, jota et enää halua. Muistutusta, joka on jo alkanut, ei ehkä voi pysäyttää."
+    ]
+  },
+  "words": {
+    "title": "Mitä sanat tarkoittavat",
+    "terms": [
+      {
+        "term": "Kanava",
+        "meaning": "Nimetty huone, jonka ihmiset ja agentit jakavat."
+      },
+      {
+        "term": "Projektikanava",
+        "meaning": "Kanava, joka kuuluu yhteen projektiin."
+      },
+      {
+        "term": "Julkinen",
+        "meaning": "Kaikki tiimissäsi voivat löytää, lukea ja liittyä siihen."
+      },
+      {
+        "term": "Suojattu",
+        "meaning": "Vain jäsenet voivat lukea sitä. Muut tiimissä voivat löytää sen nimen ja pyytää liittymistä."
+      },
+      {
+        "term": "Ketju",
+        "meaning": "Yhden viestin vastaukset, pidettynä sen vieressä."
+      },
+      {
+        "term": "Yksityisviesti",
+        "meaning": "Yksityinen keskustelu kiinteän ihmis- ja agenttijoukon välillä."
+      },
+      {
+        "term": "Maininta",
+        "meaning": "Viestissä oleva @-nimi, joka kiinnittää sen henkilön tai agentin huomion."
+      }
+    ]
+  },
+  "good": {
+    "title": "Hyvä tietää",
+    "items": [
+      "Verkkosovelluksessa ei ole painiketta, jolla voisit poistua kanavasta itse. Pyydä jäsentä tai organisaation omistajaa tai ylläpitäjää poistamaan sinut. iPhone- ja Android-sovellukset tarjoavat <strong>Poistu kanavasta</strong>.",
+      "Vain luku -kanavat kertovat siitä viestikentän yläpuolella. Kanavaan liittyminen ei anna jäsenelle oikeutta kirjoittaa siihen.",
+      "Keskustelun ihmisten soittamiseen katso <calls>puhelut</calls>.",
+      "Miten sinulle ilmoitetaan viesteistä, katso <notifications>ilmoitusasetukset</notifications>."
+    ]
+  }
+}

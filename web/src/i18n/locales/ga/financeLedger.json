@@ -1,0 +1,194 @@
+{
+  "purpose": {
+    "title": "Cad chuige a bhfuil sé",
+    "text": [
+      "Coinníonn an mórleabhar ginearálta leabhair do fhoirne: cairt na gcuntas, na dialanna a postáiltear ina leith agus na tréimhsí a dhún tú. Taispeánann tuairiscí d’airgead agus do sheasamh cuntasaíochta, agus ag deireadh na míosa is féidir leat pacáiste taifead a íosluchtú do do chuntasóir.",
+      "Ní bhaineann iontrálacha airgid, sonraisc agus billí soláthraithe leis na ráitis chuntasaíochta ach amháin tar éis duit iad a phostáil chuig an mórleabhar."
+    ]
+  },
+  "where": {
+    "title": "Cá bhfaighear é",
+    "items": [
+      "<strong>Admin</strong> › <strong>Socruithe airgeadais</strong> › <strong>Socrú na leabhar</strong>, chun na leabhair agus na cuntais a shocrú.",
+      "<strong>Airgeadas</strong> › <strong>Mórleabhar ginearálta</strong>, le <strong>Cairt na gcuntas</strong>, <strong>Dialanna agus gníomhaíocht</strong>, <strong>Athbhreithniú foinse</strong> agus <strong>Dúnadh na tréimhse</strong>.",
+      "<strong>Airgeadas</strong> › <strong>Tuairiscí</strong>, le <strong>Tuairiscí airgid</strong> agus <strong>Ráitis chuntasaíochta</strong>. Tá cnaipe <strong>Tuairiscí</strong> ar fhorbhreathnú Airgeadas freisin.",
+      "<strong>Airgeadas</strong> › <strong>Deireadh na míosa</strong>.",
+      "<strong>Admin</strong> › <strong>Socruithe airgeadais</strong> › <strong>Tuairisciú</strong>, don airgeadra tuairiscithe agus na rátaí malairte."
+    ],
+    "after": [
+      "Tá a mórleabhar, a ráitis agus a scáileáin deireadh míosa féin ag na haipeanna Nessie le haghaidh iPhone, iPad agus Android."
+    ]
+  },
+  "before": {
+    "title": "Sula dtosaíonn tú",
+    "items": [
+      "Glac le téarmaí Airgeadas agus seiceáil do rochtain ar <finance>Airgeadas: tosaigh anseo</finance>. Braitheann an méid is féidir leat a fheiceáil agus a dhéanamh sa mórleabhar ar do rochtain Airgeadas sa fhoireann roghnaithe.",
+      "Taifead an t-airgead ar dtús: féach ar an <financeCash>leabhar airgid</financeCash>, ar <financeInvoicing>shonrasc</financeInvoicing> agus ar <financeSuppliers>sholáthraithe agus bhillí</financeSuppliers>."
+    ]
+  },
+  "setup": {
+    "title": "Socraigh na leabhair",
+    "steps": [
+      "Oscail <strong>Admin</strong> › <strong>Socruithe airgeadais</strong> › <strong>Socrú na leabhar</strong>.",
+      "Roghnaigh an <strong>Airgeadra an leabhair</strong> agus an <strong>Chéad dáta cuntasaíochta</strong>, ansin roghnaigh <strong>Socraigh na leabhair</strong>. Ní féidir leat ceachtar acu a athrú ina dhiaidh sin.",
+      "Cuir do chuntais leis, ansin postáil na hiarmhéideanna tosaigh dátaithe ar an gcéad dáta cuntasaíochta."
+    ]
+  },
+  "accounts": {
+    "title": "Tóg cairt na gcuntas",
+    "steps": [
+      "Oscail <strong>Airgeadas</strong> › <strong>Mórleabhar ginearálta</strong> › <strong>Cairt na gcuntas</strong> agus roghnaigh <strong>Cuir cuntas leis</strong>.",
+      "Cuir isteach <strong>Cód cuntais</strong> agus <strong>Ainm cuntais</strong>, agus roghnaigh an <strong>Cineál cuntais</strong>: <strong>Sócmhainn</strong>, <strong>Dliteanas</strong>, <strong>Cothromas</strong>, <strong>Ioncam</strong> nó <strong>Caiteachas</strong>.",
+      "Roghnaigh ró an chuntais chun na dialanna a úsáideann sé a fheiceáil."
+    ]
+  },
+  "journals": {
+    "title": "Postáil agus cealaigh dialanna",
+    "steps": [
+      "Oscail <strong>Mórleabhar ginearálta</strong> › <strong>Dialanna agus gníomhaíocht</strong> agus roghnaigh <strong>Dialann nua</strong>. Teastaíonn ar a laghad dhá chuntas uait.",
+      "Roghnaigh an <strong>Cineál dialainne</strong>: <strong>Iarmhéideanna tosaigh</strong>, <strong>Dialann lámhleabhair</strong>, <strong>Carnadh</strong> nó <strong>Coigeartú</strong>. Ní mór iarmhéideanna tosaigh a bheith dátaithe ar an gcéad dáta cuntasaíochta.",
+      "Cuir isteach an <strong>Dáta cuntasaíochta</strong> agus tuairisc, ansin líon gach líne le cuntas, debit nó creidmheas agus méid. Úsáid <strong>Cuir líne leis</strong> chun níos mó a chur leis. Caithfidh suimeanna an debit agus an chreidmheasa a bheith comhionann.",
+      "Roghnaigh <strong>Postáil dialann</strong>."
+    ],
+    "after": [
+      "Chun dialann postáilte a cheartú, oscail é agus roghnaigh <strong>Cealaigh dialann</strong>. Tabhair dáta i dtréimhse atá oscailte, agus an chúis. Postálann an cealú gach líne ar an taobh eile, agus fanann an bunaidh sa stair."
+    ]
+  },
+  "sources": {
+    "title": "Postáil taifid shábháilte chuig an mórleabhar",
+    "text": [
+      "Liostálann Athbhreithniú foinse na taifid Airgeadas a shábháil tú: <strong>Idirbheart airgid</strong>, <strong>Sonrasc eisithe nó nóta creidmheasa</strong>, <strong>Íocaíocht cliaint</strong>, <strong>Aisíocaíocht cliaint</strong>, <strong>Bille soláthraí</strong> agus <strong>Coigeartú bille soláthraí</strong>. Athraigh an <strong>Cineál taifid</strong> sna scagairí chun gach cineál a fheiceáil."
+    ],
+    "steps": [
+      "Oscail <strong>Mórleabhar ginearálta</strong> › <strong>Athbhreithniú foinse</strong>.",
+      "Ar thaifead atá marcáilte <strong>Réidh le hathbhreithniú</strong>, roghnaigh <strong>Athbhreithnigh le postáil</strong>.",
+      "Seiceáil an tuairisc, roghnaigh cuntas agus taobh do gach líne, agus cinntigh go mbeidh suimeanna an debit agus an chreidmheasa comhionann le méid an taifid.",
+      "Roghnaigh <strong>Postáil dialann</strong>."
+    ],
+    "after": [
+      "Taispeánann taifead in airgeadra eile <strong>Teastaíonn rátá cruinn</strong> go dtí go sábhálann tú rátá dá dháta i <strong>Socruithe airgeadais</strong> › <strong>Tuairisciú</strong>.",
+      "I gcás idirbhirt airgid, íocaíochta cliaint nó aisíocaíochta, b’fhéidir go molfaidh Nessie taifid a mheaitseálann. Má dhéanann dhá thaifead cur síos ar an airgead céanna, roghnaigh an meaitseáil faoi <strong>An íocaíocht nó an aisíocaíocht chéanna</strong> ionas go bpostálfar uair amháin é. Chun an taifead a phostáil ar leith, roghnaigh <strong>Postáil an taifead seo ina aonar</strong> agus tabhair cúis.",
+      "Má tá dáta an taifid i dtréimhse dhúnta, tabhair dáta cuntasaíochta i dtréimhse oscailte agus an <strong>Cúis an choigeartaithe</strong>. Coinníonn an dialann an dáta bunaidh agus an chúis bhunaidh.",
+      "Fanann athruithe ar an mórleabhar a mholann gníomhaire nó clár nasctha faoi <strong>Ceadanna na leabhar</strong>. Féach <financeAgents>Xero, gníomhaire CFO agus ceadanna airgeadais</financeAgents>."
+    ]
+  },
+  "close": {
+    "title": "Dún tréimhse cuntasaíochta",
+    "text": [
+      "Glasann dúnadh an dáta a roghnaíonn tú agus gach dáta roimhe, go buan. Athbhreithnigh na tuairiscí agus na taifid gan phostáil ar dtús."
+    ],
+    "steps": [
+      "Oscail <strong>Mórleabhar ginearálta</strong> › <strong>Dúnadh na tréimhse</strong>.",
+      "Cuir isteach <strong>Dún trí (san áireamh)</strong>. Taispeánann Nessie cé mhéad taifead foinse nach bhfuil postáilte go dtí an dáta sin.",
+      "Roghnaigh <strong>Athbhreithniú foinse</strong> chun iad a sheiceáil. Má tá cuid acu fós gan phostáil agus tú ag dúnadh ar aon nós, cuir tic le <strong>Tá na taifid fhoinse gan phostáil don dúnadh seo athbhreithnithe agam.</strong>",
+      "Cuir isteach an chúis agus roghnaigh <strong>Dún an tréimhse</strong>."
+    ],
+    "after": [
+      "Postáil taifead a aimsíonn tú níos déanaí le dáta i dtréimhse oscailte, mar choigeartú."
+    ]
+  },
+  "cashReports": {
+    "title": "Athbhreithnigh iarmhéideanna airgid agus sreabhadh airgid",
+    "steps": [
+      "Oscail <strong>Airgeadas</strong> › <strong>Tuairiscí</strong> › <strong>Tuairiscí airgid</strong>.",
+      "Sna scagairí, socraigh <strong>Ó</strong> agus <strong>Go dtí</strong>, roghnaigh airgeadra tuairiscithe más mian leat iomláin thiontaithe, agus roghnaigh <strong>Cuir an tréimhse i bhfeidhm</strong>.",
+      "Seiceáil na hiarmhéideanna go dtí an dáta deiridh, lena n-áirítear cuntais chartlainne.",
+      "Roghnaigh airgeadra faoi <strong>Sreabhadh airgid</strong> chun <strong>Iontrálacha foinse</strong> a scagadh, ansin oscail iontráil chun a taifead a fheiceáil."
+    ],
+    "after": [
+      "Taispeánann <strong>Sreabhadh airgid</strong> admhálacha, íocaíochtaí agus an gluaiseacht ghlan in gach airgeadra bunaidh. Léirítear aistrithe in iontrálacha foinse agus fanann siad as iomláin an tsreabhaidh airgid. Comhaireann ceartúcháin ar dháta an cheartúcháin.",
+      "Úsáideann iomláin thiontaithe an ráta a sábháladh do dháta chuntasaíochta gach iontrála, agus insíonn siad cé mhéad iontráil a fágadh ar lár. Osclaíonn an cnaipe <strong>Roghanna</strong> in aice leis an teachtaireacht sin <strong>Socruithe airgeadais</strong> › <strong>Tuairisciú</strong>, áit ar féidir leat na rátaí atá ar iarraidh a chur leis."
+    ]
+  },
+  "statements": {
+    "title": "Léigh na ráitis chuntasaíochta",
+    "steps": [
+      "Oscail <strong>Airgeadas</strong> › <strong>Tuairiscí</strong> › <strong>Ráitis chuntasaíochta</strong> agus socraigh an tréimhse sna scagairí.",
+      "Roghnaigh <strong>Iomlán iarmhéideanna</strong>, <strong>Brabús agus caillteanas</strong> nó <strong>Clár comhardaithe</strong>.",
+      "Oscail ró cuntais chun a phostálacha a fheiceáil, ansin oscail postáil chun an dialann a fheiceáil. Roghnaigh <strong>Ar ais chuig na ráitis</strong> chun filleadh.",
+      "Roghnaigh <strong>Coinnigh an leagan seo sa nasc</strong> chun na dátaí agus suíomh na dialainne a shocrú, ionas nach n-athróidh postálacha níos déanaí na figiúirí ag an nasc sin.",
+      "Íosluchtaigh an leagan atá ar an scáileán mar <strong>CSV</strong> nó <strong>JSON</strong>."
+    ],
+    "after": [
+      "Ní áirítear sna ráitis ach dialanna postáilte, go dtí an suíomh dialainne atá le feiceáil. Tugann <strong>Athbhreithnigh taifid foinse</strong> thú chuig na taifid do na dátaí céanna."
+    ]
+  },
+  "monthEnd": {
+    "title": "Dún an mí agus seol na taifid chuig do chuntasóir",
+    "steps": [
+      "Oscail <strong>Airgeadas</strong> › <strong>Deireadh na míosa</strong> agus roghnaigh an <strong>Mí</strong>. Tá an mí seo caite roghnaithe ar dtús.",
+      "Glan na seiceálacha: <strong>Admhálacha ag fanacht le hiontráil</strong>, <strong>Línte bainc gan meaitseáil</strong> agus <strong>Foinsí gan phostáil go deireadh na míosa</strong>. Roghnaigh ró chun an rud atá fágtha a oscailt.",
+      "Roghnaigh <strong>Dúnadh na tréimhse</strong> más mian leat an mí a ghlasáil sa mórleabhar.",
+      "Chun admháil comhaid nó fianaise eile a chur san áireamh, ceangail é le ticéad sa fhoireann seo, roghnaigh <strong>Nasc fianaise comhaid ó thicéad</strong> agus roghnaigh an comhad.",
+      "Má thagann rogha tíre faoi <strong>Pacáiste do</strong>, roghnaigh tír nó <strong>Athbhreithniú inmheánach</strong>. Clúdaíonn pacáistí tíre míonna i 2026.",
+      "Má d’fhéadfá párolla a onnmhairiú, cuir tic le <strong>Cuir an párolla críochnaithe san áireamh</strong> chun é a chur sa ZIP chéanna.",
+      "Roghnaigh <strong>Íosluchtaigh ZIP míosúil</strong>."
+    ],
+    "after": [
+      "Oscail <code>manifest.json</code> sa ZIP sula roinneann tú é. Liostálann sé cad a cuireadh san áireamh agus na bearnaí aitheanta, mar shampla luachanna nó comhaid bhunaidh atá ar iarraidh. Tagann pacáiste mór mar chomhaid uimhrithe le clár innéacs: coinnigh iad i bhfillteán amháin agus oscail an comhad .001 i 7-Zip.",
+      "Tá na páipéir oibre sa phacáiste bunaithe ar thaifid na foirne seo. Comhdaíonn do chuntasóir aon fhilleadh riachtanach ar leith, agus ní chomhdaíonn Nessie aon cheann. Is féidir le baill foirne párolla údaraithe na páipéir oibre párolla a íosluchtú ina n-aonar freisin: féach <financePayroll>Párolla</financePayroll>."
+    ]
+  },
+  "export": {
+    "title": "Reoigh onnmhairiú airgid do do chuntasóir",
+    "steps": [
+      "I <strong>Airgeadas</strong> › <strong>Tuairiscí</strong> › <strong>Tuairiscí airgid</strong>, cuir an tréimhse i bhfeidhm.",
+      "Faoi <strong>Onnmhairiú an chuntasóra</strong>, roghnaigh <strong>Reoigh an onnmhairiú</strong>.",
+      "Roghnaigh <strong>CSV</strong> nó <strong>JSON</strong> in aice leis an am sábháilte. Chun na sonraí céanna a íosluchtú ar ball, cuir an tréimhse chéanna i bhfeidhm agus úsáid an t-onnmhairiú sábháilte."
+    ],
+    "after": [
+      "Coinníonn onnmhairiú reoite na hiarmhéideanna tosaigh agus deiridh, iontrálacha airgid, rátaí, sonraí ráitis bhainc agus naisc go dtí na bunaidh. Áirítear fiacha infháltacha agus billí soláthraithe go dtí an dáta deiridh nuair is féidir leat iad a léamh, agus liostálann an comhad aon chuid a d’fhág sé ar lár. Chun onnmhairiú a bhfuil fiacha infháltacha ann a íosluchtú, teastaíonn rochtain uait orthu.",
+      "Is féidir le foireann a bhfuil fiacha infháltacha taifeadta aici onnmhairiú a reo sula gcuireann sí cuntas airgid leis, má tá cead agat taifid airgid a fheiceáil agus a chruthú agus na fiacha infháltacha a léamh."
+    ]
+  },
+  "reporting": {
+    "title": "Socraigh sainroghanna tuairiscithe agus rátaí malartaithe",
+    "steps": [
+      "Oscail <strong>Admin</strong> › <strong>Socruithe airgeadais</strong> › <strong>Tuairisciú</strong>.",
+      "Roghnaigh an <strong>airgeadra tuairiscithe</strong>, an <strong>crios ama tuairiscithe</strong> agus an mí agus an lá a thosaíonn do bhliain airgeadais, ansin roghnaigh <strong>Sábháil na roghanna tuairiscithe</strong>.",
+      "Chun ráta malairte a shábháil, roghnaigh <strong>Cuir rátá malairte leis</strong>. Cuir isteach an dá airgeadra, dáta an ráta, an ráta agus a fhoinse, ansin roghnaigh <strong>Sábháil an ráta malairte</strong>.",
+      "Chun ráta sábháilte a athsholáthar, oscail é agus roghnaigh <strong>Ceartaigh an ráta</strong>. Coinnítear leaganacha níos sine sa stair.",
+      "Úsáid <strong>Réamhamharc ar thiontú</strong> chun péire airgeadraí, dáta agus méid a sheiceáil."
+    ],
+    "after": [
+      "Tiontaíonn Nessie ach nuair a mheaitseálann ráta sábháilte an treo agus an dáta beacht. Fanann an méid bunaidh agus an t-airgeadra mar a taifeadadh iad. Ní féidir bliain airgeadais a thosú ar 29 Feabhra."
+    ]
+  },
+  "words": {
+    "title": "Cad atá i gciall na bhfocal",
+    "terms": [
+      {
+        "term": "Sna leabhair",
+        "meaning": "Tá dialann ag an taifead sa mórleabhar."
+      },
+      {
+        "term": "Réidh le hathbhreithniú",
+        "meaning": "Tá an taifead sábháilte agus ag fanacht go bpostálfaidh tú é."
+      },
+      {
+        "term": "Teastaíonn rátá cruinn",
+        "meaning": "Níl aon ráta malairte sábháilte a mheaitseálann airgeadra agus dáta an taifid."
+      },
+      {
+        "term": "Roimh dáta oscailte",
+        "meaning": "Tá dáta an taifid roimh do chéad dáta cuntasaíochta."
+      },
+      {
+        "term": "I dtréimhse dhúnta",
+        "meaning": "Tá dáta an taifid glasáilte, mar sin postáiltear é mar choigeartú."
+      },
+      {
+        "term": "Postáilte tar éis na tuarascála seo",
+        "meaning": "Postáladh an dialann tar éis an leagan den tuarascáil atá tú ag léamh."
+      }
+    ]
+  },
+  "good": {
+    "title": "Go maith le fios",
+    "items": [
+      "Baineann na leabhair leis an bhfoireann roghnaithe. Ní roinntear rud ar bith le foireann eile.",
+      "Tógtar tuairiscí airgid ó iontrálacha airgid, agus ráitis chuntasaíochta ó dhialanna postáilte, mar sin d’fhéadfadh a bhfigiúirí difriú.",
+      "Ní ráiteas ar bhrabús reachtúil ná ar chánach dlite iad tuairiscí airgid."
+    ]
+  }
+}

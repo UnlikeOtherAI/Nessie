@@ -11,21 +11,54 @@
       "To switch computers, reopen the picker and choose another. <strong>Clear browser choice</strong> removes the selection for future messages. Use <strong>Activity in this conversation</strong> to check a browser job or press <strong>Stop</strong> while it is working."
     ]
   },
+  "manage": {
+    "title": "Manage your connected browsers",
+    "text": [
+      "Every Mac or Windows PC where you are signed in to Nessie, and every Kelpie browser signed in with your account, is listed for you. Only you can see the list."
+    ],
+    "steps": [
+      "Open <strong>Your settings</strong> › <strong>Connected accounts</strong> › <strong>Browsers</strong>. From <strong>Choose a browser</strong>, you can also press <strong>Manage your browsers</strong>.",
+      "Under <strong>Your browsers</strong>, press <strong>Disconnect</strong> beside a browser you no longer want Nessie to use, and confirm. It stops accepting work from Nessie, and work already running there is stopped.",
+      "To let it work again, press <strong>Allow connection</strong>. It shows as offline until that computer connects again.",
+      "Under <strong>Your browser activity</strong>, check what your browsers have done in the team you are in, and press <strong>Stop</strong> beside work that is still running."
+    ],
+    "terms": [
+      {
+        "term": "Ready",
+        "meaning": "The browser is connected and can take work."
+      },
+      {
+        "term": "Available to open",
+        "meaning": "The computer is signed in and Nessie can open its browser window when needed."
+      },
+      {
+        "term": "Paused, Signed out, and Offline",
+        "meaning": "The browser cannot take work now. Resume it, sign in, or open the app on that computer."
+      },
+      {
+        "term": "Disconnected",
+        "meaning": "You disconnected it. Press <strong>Allow connection</strong> to use it again."
+      }
+    ],
+    "after": [
+      "Stopping work does not undo what already happened on a web page."
+    ]
+  },
   "where": {
     "title": "Where to find it",
     "items": [
       "<strong>In the conversation.</strong> While the agent uses its browser, a live picture of it sits in the bottom-right corner of the conversation, above the message box.",
       "<strong>The Browser column.</strong> Press <strong>Browser</strong> in the rail on the right of a conversation with the agent. On a phone, <strong>Browser</strong> is in the conversation’s header.",
       "<strong>Your own browser.</strong> Open your conversation with yourself and press <strong>Browser</strong>. This is where you sign in to the accounts your agents use.",
-      "<strong>Who may use a browser.</strong> Open the agent, then <strong>Access</strong>, and find the <strong>Browser</strong> switch under <strong>Cloud browser</strong>."
+      "<strong>Who may use a browser.</strong> Open the agent, then <strong>Advanced</strong> → <strong>Access</strong>, and find the <strong>Browser</strong> switch under <strong>Cloud browser</strong>."
     ]
   },
   "before": {
     "title": "Before using the cloud browser",
     "steps": [
-      "A Nessie instance superuser sets up the shared Browserbase account under <strong>Super users → Cloud browsers</strong>. You do not need an API key. Check your prepaid balance in <strong>Billing</strong>. Browser time is billed per started minute at the price shown in browser settings. Nessie pays the fixed monthly subscription.",
+      "A Nessie instance superuser sets up the shared Browserbase account under <strong>Super users → Cloud browsers</strong>. Nessie supplies that account, so you do not connect one and you do not need an API key. Check your prepaid balance in <strong>Credits and billing</strong>. Browser time is billed per started minute at the price shown in browser settings. Nessie pays the fixed monthly subscription.",
       "If the browser says billing needs attention, choose <strong>Open Billing</strong> or contact your organization administrator.",
-      "Switch on <strong>Browser</strong> on the agent’s <strong>Access</strong> tab to allow paid cloud browsing.",
+      "Switch on <strong>Browser</strong> under the agent’s <strong>Advanced</strong> → <strong>Access</strong> to allow paid cloud browsing.",
       "Sign in once to the accounts the agent should use, as described under <signIn>Sign-ins and passwords</signIn>."
     ]
   },
@@ -77,6 +110,22 @@
       "If control expired, press <strong>Take control</strong> again. If another window of yours holds control, press <strong>Take control here</strong> to move it."
     ]
   },
+  "controls": {
+    "title": "Use the browser’s controls",
+    "text": [
+      "The Browser column shows the tabs the browser was left with and when they were last seen. Press <strong>Open browser</strong> to bring them back. To drive the page, press <strong>Full screen</strong> and take control. The bar there has:"
+    ],
+    "items": [
+      "<strong>Back</strong>, <strong>Forward</strong>, and <strong>Reload</strong>.",
+      "A list of tabs, when more than one is open.",
+      "The address field. It takes <code>https</code> addresses only; press Enter to go.",
+      "<strong>Window size</strong>: <strong>Laptop</strong>, <strong>Desktop</strong>, <strong>Wide</strong>, <strong>Tablet</strong>, or <strong>Phone</strong>. If someone else is using the browser, the size can change once you are the only one in it.",
+      "<strong>Home</strong>, which goes to the home page."
+    ],
+    "after": [
+      "A new browser opens on the home page. To set your own, open <strong>Your settings</strong> › <strong>Connected accounts</strong> › <strong>Browsers</strong> and fill in <strong>Home page</strong>. Organization owners and admins set the organization’s and the team’s home pages under <strong>Company connections</strong>, and can lock them. Leave the field empty to use the level above."
+    ]
+  },
   "handoff": {
     "title": "Sign in when the agent hands you the browser",
     "steps": [
@@ -85,12 +134,52 @@
       "Choose the <strong>Hand back to</strong> button with your agent’s name. This answers the card so the agent can carry on."
     ]
   },
+  "reset": {
+    "title": "Sign out and reset a browser",
+    "text": [
+      "A reset clears every sign-in in the browser and starts it again with no saved tabs. You cannot remove one site on its own."
+    ],
+    "steps": [
+      "For your personal browser or the team browser, open your conversation with yourself, press <strong>Browser</strong> and choose <strong>Personal</strong> or <strong>Team</strong>. For an agent’s browser, you can also open the agent, then <strong>Advanced</strong> → <strong>Access</strong>.",
+      "Close the browser if it is open.",
+      "Press <strong>Sign out & reset</strong> and confirm."
+    ],
+    "items": [
+      "Only you can reset your personal browser.",
+      "The team browser can be reset by anyone who signed in to a site in it, or by an organization owner or admin. The reset affects every agent of the team.",
+      "A reset does not sign you out of the services themselves. To do that, use each service’s own security page.",
+      "<strong>Your browser sign-ins</strong>, under <strong>Connected accounts</strong> › <strong>Browsers</strong>, lists the services you signed in to and which browser holds each one."
+    ]
+  },
   "signIn": {
     "title": "Sign-ins and passwords",
     "items": [
       "<strong>Sign in once.</strong> Open your conversation with yourself, press <strong>Browser</strong>, choose <strong>Team</strong> and sign in to the account the way you always do. Nessie asks you to confirm that the sign-in is shared with the whole team. From then on, agents with browser access work in that account.",
       "<strong>Personal stays personal.</strong> Choose <strong>Personal</strong> for your own accounts. They are used only in your private conversations with your own agents.",
       "<strong>Passwords stay with people.</strong> When a page needs a password or a code, the agent asks you for it with a card in the conversation. What you type goes straight into the field on that page; the agent never sees it, and it is not kept in the conversation."
+    ]
+  },
+  "which": {
+    "title": "Choose your personal browser, the team browser, or a private window",
+    "text": [
+      "In your conversation with yourself, press <strong>Browser</strong> and pick one before you press <strong>Open browser</strong>. <strong>Personal</strong> is selected to begin with."
+    ],
+    "terms": [
+      {
+        "term": "Personal",
+        "meaning": "Your own browser in this team. Sites you sign in to stay signed in for your Personal Assistant and your personal agents in your private conversations, and for nobody else."
+      },
+      {
+        "term": "Team",
+        "meaning": "The team browser. Every agent of this team can use the sites you sign in to. Before you take control, Nessie asks <strong>Share your sign-ins with the whole team?</strong> Press <strong>Share with the team</strong> to carry on."
+      },
+      {
+        "term": "Private",
+        "meaning": "A window for a site you do not trust. Nothing is saved: no sign-ins and no tabs."
+      }
+    ],
+    "after": [
+      "When you have finished in a browser you opened yourself, press <strong>Done</strong>."
     ]
   },
   "words": {

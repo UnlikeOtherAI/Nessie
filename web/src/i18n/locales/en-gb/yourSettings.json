@@ -15,24 +15,29 @@
         "On iOS and Android, choose your team before opening <strong>Admin</strong>. If you can’t see it, look under <strong>More</strong>. Your permissions in that team determine which settings you can change."
       ],
       "items": [
-        "<strong>Profile</strong> — how you appear.",
-        "<strong>Connected accounts</strong> → <strong>Email</strong> — your mail and calendar accounts, and what your team sees of your calendar.",
-        "<strong>Appearance</strong> — colours, navigation, text size and other display settings.",
-        "<strong>Notifications</strong> — which notifications get delivered and when.",
-        "<strong>Security</strong> → <strong>Access keys</strong> — keys and logins saved for integrations."
+        "<strong>Profile</strong>: your photo, status, how you appear, your telephone number and your notification choices.",
+        "<strong>Notifications</strong>: which notifications get delivered and when.",
+        "<strong>Appearance</strong>: themes, navigation, text size and agent portraits.",
+        "<strong>Status</strong>: what you are doing, shown beside your name, and its schedules.",
+        "<strong>Google</strong>: your Google accounts and what Nessie may access in them.",
+        "<strong>Connected accounts</strong>: your email, chat, project tool, browser, AI and app accounts.",
+        "<strong>Your computers</strong>: the computers you have connected. See <computers>Nessie Computer</computers>.",
+        "<strong>Security</strong>: your access keys, sessions and the programs signed in as you."
+      ],
+      "after": [
+        "A guest of a team does not see <strong>Google</strong>, <strong>Connected accounts</strong> or <strong>Your computers</strong>."
       ]
     },
     "appearance": {
       "title": "Change how Nessie looks",
       "items": [
-        "Open <strong>Your settings</strong> → <strong>Appearance</strong> → <strong>Colours</strong> to choose a <strong>Theme</strong> for your account.",
-        "The <strong>Classic</strong> theme follows your phone’s appearance, with a charcoal background in dark mode and a white background in light mode.",
+        "Open <strong>Your settings</strong> → <strong>Appearance</strong> → <strong>Colours</strong> to choose a <strong>Theme</strong> for your account. See <themes>Choose a theme</themes>.",
         "Under <strong>Styles</strong>, choose your <strong>Text size</strong> or <strong>Navigation style</strong>. <strong>Classic</strong> lists an agent’s conversations beside the chat. <strong>Tree</strong> lists them under the agent in the left menu and opens documents as a tree.",
         "Where the app supports it, change the <strong>App icon</strong> under <strong>Styles</strong>.",
         "To change the language of Nessie, open your account menu and choose <strong>Language</strong>."
       ],
       "after": [
-        "<strong>Agent portraits</strong> shows the team’s portrait settings. Organisation owners and admins can change them for the team."
+        "<strong>Agent portraits</strong> sets how your team’s agents are drawn. See <portraits>agent portraits</portraits>."
       ]
     },
     "navigation": {
@@ -53,7 +58,8 @@
         "Open <strong>Your settings</strong> → <strong>Notifications</strong>. The same controls are on <strong>Profile</strong>. Changes save as you make them."
       ],
       "items": [
-        "Under <strong>Push</strong>, use <strong>Push enabled</strong> to control delivery. Under <strong>Notify me about</strong>, choose the kinds you want, such as <strong>Channel messages</strong> or <strong>Mentions</strong>. Turn off <strong>Show message text</strong> to keep message text out of push notifications. Direct message notifications show the conversation name only when it differs from the sender’s name.",
+        "Under <strong>Push</strong>, use <strong>Push enabled</strong> to control delivery, and choose kinds under <strong>Notify me about</strong>. See <kinds>what each kind sends</kinds>.",
+        "Turn off <strong>Show message text</strong> to keep message text out of push notifications. Direct message notifications show the conversation name only when it differs from the sender’s name.",
         "When message text is shown, notifications for replies over 20 words can show a one-line summary written by the agent. Shorter replies show the message text.",
         "Turn on <strong>Quiet hours</strong> and choose <strong>Start</strong>, <strong>End</strong> and <strong>Time zone</strong> to quiet delivery on a schedule.",
         "For a pause across your Nessie devices, use <strong>Focus mode</strong> → <strong>Pause distractions</strong>. It pauses push notifications, app badges and unread emphasis until you turn it off.",
@@ -113,7 +119,7 @@
     "microsoft": {
       "title": "Connect a Microsoft calendar",
       "text": [
-        "Your calendar can be Google or Microsoft. A Google calendar is connected on <strong>Calendar & Meet</strong>. For Microsoft:"
+        "Your calendar can be Google or Microsoft. A Google calendar is connected on <googleGuide>Your settings → Google</googleGuide>. For Microsoft:"
       ],
       "steps": [
         "On <strong>Email</strong>, press <strong>Connect mailbox</strong>, choose <strong>Microsoft</strong> and sign in. The account is connected for email.",
@@ -150,6 +156,9 @@
       "title": "Access keys",
       "text": [
         "<strong>Security</strong> → <strong>Access keys</strong> lists the keys and logins saved for integrations: your own, and those of the organisation, the team you are working in and its projects. Their values stay in the vault."
+      ],
+      "after": [
+        "To add, revoke or limit a key, see <security>Security and sign-in</security>."
       ]
     },
     "showKey": {
@@ -182,6 +191,280 @@
       "items": [
         "Your colour, what agents call you and what your team sees of your calendar apply in one organisation. In another organisation you choose again.",
         "A Google or Microsoft account belongs to the team you connected it in."
+      ]
+    },
+    "photo": {
+      "title": "Change your profile photo",
+      "steps": [
+        "Open <strong>Your settings</strong> → <strong>Profile</strong>.",
+        "Under <strong>Profile photo</strong>, press <strong>Upload photo</strong> or <strong>Replace photo</strong> and choose a PNG, JPG or WebP file of up to 5 MB.",
+        "Drag the picture to move it and use the slider to zoom. Press <strong>Save photo</strong>."
+      ],
+      "after": [
+        "Press <strong>Remove</strong> to take your photo away.",
+        "If you sign in with UnlikeOtherAI, it holds your photo, so a change here applies everywhere you use that account."
+      ]
+    },
+    "telephone": {
+      "title": "Add your telephone number",
+      "text": [
+        "<strong>Telephone number</strong> is on <strong>Profile</strong> when you sign in with UnlikeOtherAI. Guests do not have it."
+      ],
+      "steps": [
+        "Type your number with its country code, such as +44, and press <strong>Save number</strong>.",
+        "If your team has a text number in the same country, Nessie texts you a code. If none arrives, press <strong>Verify my number</strong>.",
+        "Type the <strong>Six-digit code</strong> and press <strong>Confirm code</strong>. The number then shows as <strong>Verified</strong>."
+      ],
+      "after": [
+        "<strong>Visible to colleagues</strong> decides whether your team sees the number. When you change a verified number, the old one stays active until you verify the new one."
+      ]
+    },
+    "status": {
+      "title": "Set your status",
+      "text": [
+        "A status says what you are doing. Its picture appears beside your name, and it is yours across the teams of one organisation."
+      ],
+      "steps": [
+        "Open your account menu and choose <strong>Set up a status</strong>, or <strong>Edit statuses</strong> once you have one. You can also open <strong>Your settings</strong> → <strong>Status</strong>.",
+        "For a common one, press <strong>In a meeting</strong>, <strong>Sick</strong> or <strong>Holiday</strong> beside <strong>Quick add</strong>. It is created and switched on.",
+        "For your own, press <strong>New status</strong>, choose an <strong>Icon</strong>, type a <strong>Label</strong> and press <strong>Add status</strong>.",
+        "On the status’s page, choose <strong>Clear automatically</strong>: <strong>Never</strong>, or a time from 15 minutes to 24 hours. A new status is set to clear after 1 hour.",
+        "Turn on <strong>Active</strong> to show it."
+      ],
+      "after": [
+        "Only one status can be switched on at a time. Your statuses are also listed in the account menu: select one to show it, or use <strong>Clear status</strong> to remove it."
+      ]
+    },
+    "statusSchedule": {
+      "title": "Turn a status on by schedule",
+      "steps": [
+        "Open the status and press <strong>Add schedule</strong>.",
+        "Choose a <strong>Type</strong>. For <strong>Weekly</strong>, choose the days, a <strong>Start time</strong>, an <strong>End time</strong> and a <strong>Time zone</strong>. For <strong>Date range</strong>, enter when it <strong>Starts</strong> and <strong>Ends</strong>.",
+        "Press <strong>Add schedule</strong>."
+      ],
+      "after": [
+        "The status turns itself on at the scheduled time. Switching it off by hand does not stop a schedule that is running."
+      ]
+    },
+    "availability": {
+      "title": "Show whether you are available",
+      "text": [
+        "Your account menu shows your availability: <strong>Active</strong>, <strong>Away</strong> or <strong>Offline</strong>. Choose one of three settings under it."
+      ],
+      "terms": [
+        {
+          "term": "Auto",
+          "meaning": "Nessie decides. You show as away after five minutes without activity or while Nessie is hidden in the background."
+        },
+        {
+          "term": "Active",
+          "meaning": "You show as active while Nessie is connected, whether or not you are using it."
+        },
+        {
+          "term": "Away",
+          "meaning": "You show as away until you choose something else."
+        }
+      ],
+      "after": [
+        "When Nessie is closed or has lost its connection, you show as offline whatever you chose."
+      ]
+    },
+    "themes": {
+      "title": "Choose a theme",
+      "text": [
+        "Under <strong>Appearance</strong> → <strong>Colours</strong>, select a theme. <strong>Use team default</strong> follows whatever your team or organisation has set; a theme you pick yourself takes priority over that default."
+      ],
+      "terms": [
+        {
+          "term": "Nessie",
+          "meaning": "Navy navigation around a white work surface."
+        },
+        {
+          "term": "Sandstone",
+          "meaning": "Warm sand surfaces with terracotta controls."
+        },
+        {
+          "term": "Classic",
+          "meaning": "Plum navigation beside a near-white page. On a phone it follows the phone’s appearance instead: a charcoal background in dark mode and a white one in light mode."
+        },
+        {
+          "term": "Midnight",
+          "meaning": "Neutral slate surfaces with a clear blue accent."
+        },
+        {
+          "term": "Daylight",
+          "meaning": "Light surfaces, dark text and blue accents."
+        },
+        {
+          "term": "Black & White",
+          "meaning": "White surfaces with black and grey controls."
+        },
+        {
+          "term": "Forest, Ocean, Sunset, Rose, Graphite",
+          "meaning": "Dark themes in green, teal, orange, plum and grey."
+        },
+        {
+          "term": "High Contrast",
+          "meaning": "Maximum separation for text, controls and surfaces."
+        },
+        {
+          "term": "System",
+          "meaning": "Follows your device’s light or dark setting."
+        }
+      ],
+      "after": [
+        "If your organisation has its own colours, or someone has uploaded a theme, those appear in the same list. Organisation colours are set on <teams>Teams and your organisation</teams>."
+      ]
+    },
+    "customTheme": {
+      "title": "Upload your own theme",
+      "text": [
+        "Team admins can add themes for their team. Organisation admins can add them for a team or for the whole organisation."
+      ],
+      "steps": [
+        "On <strong>Colours</strong>, press <strong>Upload Custom Theme</strong>.",
+        "If you need a starting point, press <strong>Download example</strong> and edit the file inside.",
+        "Choose your <strong>ZIP file</strong>. It can be at most 128 KiB. Nessie shows the theme’s name and colours, or says what is wrong with the file.",
+        "Under <strong>Available to</strong>, choose <strong>This team</strong> or <strong>Organisation</strong>. Turn on <strong>Make default</strong> if people who have not chosen a theme should get it.",
+        "Press <strong>Upload</strong>."
+      ],
+      "after": [
+        "To change the default later, choose it in <strong>Default theme</strong>. If you manage both levels, <strong>Default for</strong> picks which one you are setting, and a team’s default takes priority over the organisation’s.",
+        "To remove an uploaded theme, press the delete button on its row and confirm. Anyone using it gets their team’s default."
+      ]
+    },
+    "portraits": {
+      "title": "Choose how agent portraits look",
+      "text": [
+        "Under <strong>Appearance</strong> → <strong>Agent portraits</strong>, organisation owners and admins choose the <strong>Portrait style</strong> for a team. Everyone else can see which style is in use."
+      ],
+      "items": [
+        "The styles are <strong>Friendly Professionals</strong>, <strong>Photorealistic Professionals</strong>, <strong>Woodland Guides</strong>, <strong>Retro Helpers</strong>, <strong>Enchanted Desk</strong>, <strong>Little Nessies</strong> and <strong>Completely Custom</strong>.",
+        "For <strong>Completely Custom</strong>, describe your style in up to 200 characters.",
+        "Owners and admins also see a style <strong>For the whole organisation</strong>. A team’s own choice takes priority unless <strong>Same style for every team</strong> is on.",
+        "Changing the style offers to redraw existing portraits. Switching to a ready-made portrait is free, each new drawing is charged to your team, and uploaded pictures stay as they are."
+      ]
+    },
+    "notificationKinds": {
+      "title": "What you can be notified about",
+      "text": [
+        "Every kind starts switched on."
+      ],
+      "terms": [
+        {
+          "term": "Channel messages",
+          "meaning": "New posts in channels you belong to."
+        },
+        {
+          "term": "Mentions",
+          "meaning": "Messages that @mention you."
+        },
+        {
+          "term": "Budget alerts",
+          "meaning": "A budget reaching its warning level. Only organisation owners and admins see this switch."
+        },
+        {
+          "term": "Scheduled task failures",
+          "meaning": "A scheduled task that stopped running and needs attention."
+        },
+        {
+          "term": "Assigned work",
+          "meaning": "Project work another person assigned to you."
+        },
+        {
+          "term": "Published knowledge",
+          "meaning": "Knowledge pages newly published where you have access."
+        },
+        {
+          "term": "Clients that need attention",
+          "meaning": "A Clients channel needs reconnecting, an agent needs help with a customer, or automatic replies are paused."
+        },
+        {
+          "term": "Coding sessions",
+          "meaning": "A coding session on your own computer waits for your answer, finishes its turn, fails or closes."
+        }
+      ],
+      "after": [
+        "Nessie skips a notification only when the app is in focus and already showing that exact conversation or page. Elsewhere in Nessie you get a banner, and your registered devices get the system notification.",
+        "A muted conversation sends no push, even when you are mentioned. The alert still appears in your bell. Announcements that admins mark as mandatory reach you even from a muted conversation; see <channels>Channels and direct messages</channels>."
+      ]
+    },
+    "supervisionChoices": {
+      "title": "Alerts about people you supervise",
+      "text": [
+        "Team admins also see <strong>Supervised members</strong> on <strong>Notifications</strong>. Choose which of <strong>Distress</strong>, <strong>Your guidance</strong> and <strong>Getting round a rule</strong> alert you. <strong>Safety</strong> alerts are always on.",
+        "See <supervision>what each alert means</supervision>."
+      ]
+    },
+    "accounts": {
+      "title": "Your connected accounts",
+      "text": [
+        "<strong>Connected accounts</strong> lists the logins you hold at other services, one tab for each purpose. Google has its own page, <strong>Google</strong>; see <googleGuide>Connect Google Workspace</googleGuide>."
+      ],
+      "terms": [
+        {
+          "term": "Email",
+          "meaning": "Your email and calendar accounts other than Google, and what your team sees of your calendar."
+        },
+        {
+          "term": "Chat",
+          "meaning": "Your Slack connection."
+        },
+        {
+          "term": "Project tools",
+          "meaning": "Accounts your projects’ ticket and code tools sign in with."
+        },
+        {
+          "term": "Browsers",
+          "meaning": "The <browsers>cloud browser</browsers> your agents use and the sites you signed them into."
+        },
+        {
+          "term": "AI inference provider",
+          "meaning": "An AI plan you already pay for, or a <localModels>model on your own computer</localModels>, for the agents you own to run on."
+        },
+        {
+          "term": "Apps",
+          "meaning": "Apps you connected for yourself, which any agent you talk to may use for you."
+        }
+      ],
+      "after": [
+        "Open an account to see <strong>Agents with access</strong>, <strong>Check access</strong> and <strong>Used in</strong>, which shows what stops working if the account goes. For Slack, Microsoft and Google accounts you can also <strong>Resync</strong>, <strong>Disconnect</strong> or <strong>Delete imported data</strong>. What was imported stays until you delete it."
+      ]
+    },
+    "accountStatus": {
+      "title": "What an account’s status means",
+      "terms": [
+        {
+          "term": "Connected",
+          "meaning": "Working."
+        },
+        {
+          "term": "Needs attention",
+          "meaning": "Something has stopped, such as an expired sign-in or a plan out of quota. The sentence beside it says what to do."
+        },
+        {
+          "term": "Not finished",
+          "meaning": "You started connecting an app and did not finish signing in."
+        },
+        {
+          "term": "Turned off",
+          "meaning": "Disconnected or switched off. Nothing uses it until it is turned on or connected again."
+        },
+        {
+          "term": "Error",
+          "meaning": "It failed. Follow the sentence beside it, usually by resyncing or reconnecting."
+        }
+      ]
+    },
+    "usage": {
+      "title": "Help improve Nessie",
+      "text": [
+        "At the bottom of <strong>Profile</strong>, where your Nessie collects product counts, <strong>Help improve Nessie</strong> has one switch: <strong>Share product counts</strong>. It is on by default and applies to the browser or app you are using."
+      ],
+      "items": [
+        "Counted: areas opened, active time, completed or failed message sends, task and document creation, platform and approximate country.",
+        "Not included: names, account or device identifiers, message text, document titles, addresses of pages or precise location.",
+        "Turning it off clears the counts not yet sent. Daily totals already combined cannot be removed for one person."
       ]
     }
   }

@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Ce que vous allez faire",
+    "text": [
+      "Placez une bulle de chat sur votre site web, laissez un agent répondre à un visiteur à partir de vos propres notes, puis reprenez la conversation et répondez vous-même. Vous aurez un canal fonctionnel dont les messages arrivent dans la boîte de réception Clients. L’exemple est un café appelé Juniper Café."
+    ],
+    "items": [
+      "Un site web que vous pouvez modifier, ou une personne capable d’y coller une ligne de code.",
+      "Un espace dans Documents dont la <strong>Visibilité</strong> est réglée sur <strong>Organisation</strong>, contenant une page publiée avec vos horaires d’ouverture. Voir <space>Créer un espace</space> et <publish>Rédiger et publier</publish>.",
+      "Tout membre de l’équipe peut accomplir le reste de ces étapes."
+    ]
+  },
+  "create": {
+    "title": "1. Créer le chat",
+    "steps": [
+      "Ouvrez <strong>Clients</strong> et appuyez sur <strong>+</strong> à côté de <strong>Boîte de réception</strong>. La boîte de dialogue <strong>Ajouter un canal</strong> s’ouvre.",
+      "Sur <strong>Chat de site web</strong>, appuyez sur <strong>Ajouter un chat de site web</strong>. Un bref formulaire remplace la liste des canaux.",
+      "Nommez-le <strong>Juniper Café website</strong>, saisissez l’adresse de votre site sous <strong>Pour quel site web ?</strong> et appuyez sur <strong>Créer</strong>. Saisissez l’adresse exactement comme la voient les visiteurs, sans https://, car www.juniper.example et juniper.example comptent comme deux sites. La page de conception du chat s’ouvre avec un aperçu."
+    ]
+  },
+  "agent": {
+    "title": "2. Laisser un agent répondre",
+    "text": [
+      "Nessie dispose d’un agent d’Assistance intégré. Il ne répond qu’à partir des dossiers que vous lui donnez, et transmet le chat à votre équipe lorsque la réponse n’y figure pas."
+    ],
+    "steps": [
+      "Sous <strong>Qui répond</strong>, appuyez sur <strong>Laisser Assistance répondre automatiquement</strong>. Assistance apparaît sous <strong>Agents</strong> avec le rôle <strong>Répond automatiquement</strong>.",
+      "Sous <strong>Répond à partir de ces dossiers</strong>, choisissez votre espace sous <strong>Ajouter un dossier</strong>. Son nom apparaît au-dessus de la liste."
+    ]
+  },
+  "install": {
+    "title": "3. L’installer sur votre site web",
+    "steps": [
+      "Sous <strong>Installez-le sur votre site</strong>, appuyez sur <strong>Copier le code</strong> et collez la ligne dans votre site juste avant la balise de fermeture du corps, puis publiez le site. La personne qui gère le site peut le faire à votre place.",
+      "Ouvrez votre site web, cliquez sur la bulle de chat et envoyez <strong>Êtes-vous ouverts le dimanche ?</strong>. La réponse d’Assistance apparaît dans le chat, et l’état de la page de conception indique que le chat est en ligne sur votre site."
+    ]
+  },
+  "answer": {
+    "title": "4. Y répondre vous-même",
+    "steps": [
+      "Ouvrez <strong>Clients</strong> › <strong>Boîte de réception</strong> › <strong>Non assignés</strong> et ouvrez la conversation. Une ligne en haut de la conversation indique que les réponses automatiques sont activées.",
+      "Appuyez sur <strong>Reprendre la main</strong>. L’agent cesse de répondre dans cette conversation.",
+      "Sous <strong>Répondre</strong>, tapez <strong>Oui, nous sommes ouverts le dimanche de neuf heures à quatorze heures.</strong> et appuyez sur <strong>Envoyer</strong>. Le visiteur voit votre message dans le chat de votre site web."
+    ],
+    "after": [
+      "Pour rendre la conversation à Assistance, appuyez sur <strong>Reprendre les réponses automatiques</strong>."
+    ]
+  },
+  "check": {
+    "title": "Vérifier que cela a fonctionné",
+    "text": [
+      "La question du visiteur, la réponse de l’agent et votre réponse figurent tous dans une même conversation sous <strong>Boîte de réception</strong>. Si quelque chose manque :"
+    ],
+    "items": [
+      "<strong>Aucune bulle sur votre site web.</strong> L’adresse sous <strong>En toute sécurité</strong> doit correspondre exactement au site. Lorsqu’une page est refusée, la page de conception la nomme et propose un bouton pour l’ajouter. <website>Installer un chat sur votre site web</website> donne davantage de détails.",
+      "<strong>Aucune réponse d’Assistance.</strong> L’état de la page de conception indique quand aucun dossier n’est choisi ou quand aucun agent ne répond. Vérifiez que la page de votre espace est publiée, afin que Nessie puisse la rechercher."
+    ]
+  },
+  "next": {
+    "title": "La suite",
+    "items": [
+      "<services>Qui peut répondre et ce que les agents peuvent faire</services>",
+      "<inbox>Assigner, résoudre et rédiger les conversations</inbox>",
+      "<crm>Tenir un registre des personnes qui écrivent</crm>",
+      "<outreach>Envoyer un message à une liste de contacts</outreach>"
+    ]
+  }
+}

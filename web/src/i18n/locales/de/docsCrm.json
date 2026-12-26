@@ -150,5 +150,89 @@
     "text": [
       "Wenn in einem Dialog zur Erstellung angezeigt wird, dass das Ergebnis der Anfrage noch aussteht, wählen Sie dort <strong>Erneut versuchen</strong>. Nessie prüft dieselbe Anfrage und sperrt die Angaben, bis das Ergebnis bekannt ist. Warten Sie das ursprüngliche Ergebnis ab, bevor Sie einen neuen Datensatz anlegen."
     ]
+  },
+  "importSpreadsheet": {
+    "title": "Kontakte aus einem Spreadsheet importieren",
+    "text": [
+      "Nutzen Sie dies für eine Liste, die Sie schon in einem Spreadsheet führen. Dafür müssen die Kundendatensätze für das ausgewählte Team eingerichtet sein."
+    ],
+    "steps": [
+      "Öffnen Sie <strong>Kontakte hinzufügen</strong>, wählen Sie <strong>Importieren</strong> und dann <strong>Datei</strong>. Laden Sie eine CSV-, XLSX-, XLS- oder ODS-Datei mit einer Kopfzeile hoch oder wählen Sie <strong>Ein in Dokumente gespeichertes Spreadsheet verwenden</strong>, suchen es und wählen es aus. Ein gespeichertes Spreadsheet wird so gelesen, wie es beim Speichern war. Spätere Änderungen sind nicht enthalten.",
+      "Wenn Nessie nicht erkennen kann, was die Spalten enthalten, bittet es Sie: <strong>Geben Sie an, was jede Spalte enthält.</strong> Wählen Sie für jede Spalte ein Feld, <strong>Auslassen</strong> oder <strong>Eine neue Angabe…</strong>. Eine Spalte muss den Namen enthalten. Verwenden Sie <strong>Tabellenblatt oder Kopfzeile ändern</strong>, wenn das falsche gelesen wurde.",
+      "Prüfen Sie die gefundenen Personen. Entfernen Sie den Haken bei allen, die Sie nicht wollen, suchen Sie mit <strong>In diesen Personen suchen</strong> und öffnen Sie <strong>Diese zeigen</strong>, um Zeilen zu sehen, die nicht hinzugefügt werden können, etwa eine fehlerhafte E-Mail-Adresse oder eine Telefonnummer ohne Ländervorwahl. <strong>Ändern</strong> neben den Spalten führt zurück zur Zuordnung.",
+      "Wählen Sie bei Bedarf unter <strong>Zur Liste hinzufügen</strong> eine Liste aus und drücken Sie dann <strong>… Kontakte hinzufügen</strong>. Personen, die schon in Ihren Kontakten sind, werden nicht doppelt hinzugefügt, werden aber trotzdem der Liste zugeordnet.",
+      "Wenn der Import fertig ist, zeigt <strong>Anzeigen, welche</strong>, was mit jeder Zeile passiert ist. <strong>Person öffnen</strong> zeigt den Datensatz, <strong>Diese Zeile erneut senden</strong> versucht eine unklare Zeile noch einmal, und <strong>Probleme als CSV herunterladen</strong> speichert die Zeilen mit Fehlern."
+    ],
+    "after": [
+      "Ein Import umfasst eine Datei mit bis zu 8 MB, 10.000 Zeilen, 100 Spalten und 20 Tabellenblättern.",
+      "Wenn Sie den Dialog während des Hinzufügens schließen, wird der Import angehalten. Öffnen Sie <strong>Kontakte hinzufügen</strong> erneut, um <strong>Import fortsetzen</strong> oder <strong>Rest weglassen</strong> zu wählen. Vorbereitete Zeilen werden gelöscht, wenn der Import endet oder abgebrochen wird, oder nach 24 Stunden.",
+      "Eine unklare Zeile hat vielleicht schon einen Datensatz. Prüfen Sie Ihr CRM, bevor Sie sie erneut importieren.",
+      "Muss das CRM eine neue Angabe zuerst genehmigen, wird nichts geschrieben, bis Sie dort zustimmen und es erneut versuchen.",
+      "Importe können auch über die <api>API</api> gesendet werden. Sie laufen in Ihrem Namen, mit Ihren Berechtigungen und denselben Schritten und Grenzen. Eine <connect>verbundene KI-App</connect> kann ebenfalls einen Import starten."
+    ]
+  },
+  "peopleList": {
+    "title": "Personen in der Liste finden",
+    "text": [
+      "<strong>Clients</strong> › <strong>Kontakte</strong> › <strong>Personen</strong> zeigt für jede Person <strong>Name</strong>, <strong>Kanäle</strong>, <strong>Lebenszyklusphase</strong>, <strong>E-Mail</strong>, <strong>Telefon</strong> und wie viele Unterhaltungen <strong>Offen</strong> sind."
+    ],
+    "items": [
+      "<strong>Personen suchen</strong> durchsucht Namen, E-Mail-Adressen und Telefonnummern. Während Sie nach Phase filtern, ist es ausgeblendet.",
+      "Bei mehreren Teams wählen Sie ein Team oder <strong>Alle Teams</strong>. In einem Team grenzt <strong>Alle Lebenszyklusphasen</strong> die Liste auf eine Phase ein.",
+      "Kontakte, die noch nicht in Ihrem CRM sind, stehen zuerst, danach die <strong>In Ihrem CRM</strong>. <strong>Alle anzeigen</strong> öffnet den Rest.",
+      "Wenn die Liste nur ein Konto zeigt, nennt ein Chip <strong>Erreicht über</strong> es.",
+      "Jede Zeile hat <strong>Zur Liste hinzufügen</strong>. Die Seite hat <strong>Kontakte hinzufügen</strong> und <strong>Gelöscht</strong>."
+    ]
+  },
+  "customFields": {
+    "title": "Eigene Felder hinzufügen",
+    "text": [
+      "Eigene Felder enthalten, was der Standarddatensatz nicht hat, etwa eine Mitgliedsnummer oder ein Vertragsdatum. Öffnen Sie <strong>Felder</strong> oben bei <strong>Personen</strong>, <strong>Unternehmen</strong> oder <strong>Standorte</strong>. Nur Teambesitzer und Administratoren können sie hinzufügen oder ändern."
+    ],
+    "steps": [
+      "Drücken Sie <strong>Feld hinzufügen</strong>, geben Sie einen <strong>Namen</strong> ein und wählen Sie einen <strong>Typ</strong>, zum Beispiel <strong>Text</strong>, <strong>Zahl</strong>, <strong>Datum</strong>, <strong>Ja / nein</strong>, <strong>Auswahl aus einer Liste</strong> oder <strong>Verweis auf einen Datensatz</strong>.",
+      "Bei einer Auswahlliste fügen Sie die Auswahlmöglichkeiten mit <strong>Auswahl hinzufügen</strong> hinzu. Schalten Sie <strong>Kann mehr als einen Wert enthalten</strong> ein, wenn ein Datensatz mehrere brauchen kann.",
+      "Fügen Sie einen <strong>Hilfetext</strong> hinzu, der dem Ausfüllenden das Feld erklärt. Drücken Sie dann <strong>Speichern</strong>."
+    ],
+    "after": [
+      "Der Typ eines Feldes kann nach dem Anlegen nicht mehr geändert werden, und vorhandene Auswahlmöglichkeiten können nicht entfernt werden. <strong>Archivieren</strong> blendet ein Feld aus. Seine Werte bleiben im Verlauf des CRM erhalten. Einige Felder verwaltet das CRM und sie sind nur lesbar."
+    ]
+  },
+  "crmStages": {
+    "title": "Die Lebenszyklusphasen in Datensätzen ändern",
+    "text": [
+      "Die Phasen im Datensatz einer Person gehören Ihrem CRM. Sie sind getrennt von den Vertriebsphasen, die Posteingang und Postausgang verwenden. Siehe <clients>die Clients-Anleitung</clients>."
+    ],
+    "steps": [
+      "Öffnen Sie im Datensatz die Auswahl <strong>Lebenszyklusphase</strong> und wählen Sie <strong>Diese Lebenszyklusphasen bearbeiten</strong>, falls angeboten.",
+      "Benennen Sie eine Phase um, wählen Sie ihr Symbol und ihre Farbe, entfernen Sie sie oder drücken Sie <strong>Phase hinzufügen</strong>. Es sind bis zu 30 möglich.",
+      "Ihre Änderungen werden sofort gespeichert. Entfernte Phasen bleiben in historischen Datensätzen erhalten."
+    ]
+  },
+  "mergeUnlinked": {
+    "title": "Einen Kontakt zusammenführen, der noch nicht im CRM ist",
+    "text": [
+      "Hat jemand von einer neuen Adresse oder Nummer geschrieben, können Sie diesen Kontakt mit dem bestehenden verbinden, bevor oder ohne einen Datensatz anzulegen."
+    ],
+    "steps": [
+      "Öffnen Sie <strong>Noch nicht im CRM</strong> und drücken Sie <strong>Verknüpfen</strong>, um den Kontakt zu öffnen. Dort können Sie auch <strong>Mit einer Person verknüpfen</strong> oder <strong>Person anlegen</strong> wählen.",
+      "Drücken Sie unter <strong>E-Mails und Nummern</strong> auf <strong>Zusammenführen mit…</strong> und suchen Sie nach Name, Adresse oder Nummer des Kontakts, der dieselbe Person ist.",
+      "Wählen Sie <strong>Diesen Kontakt behalten</strong> oder <strong>Diesen Datensatz behalten</strong>. Setzen Sie den Haken bei <strong>Datensätze auch in DeepCRM zusammenführen</strong>, wenn beide einen Datensatz haben, den Sie verbinden möchten, und drücken Sie dann <strong>Zusammenführen</strong>."
+    ],
+    "after": [
+      "<strong>Zusammenführung aufheben</strong> macht eine Zusammenführung rückgängig. Der Verlauf des Kontakts zeigt, was zusammengeführt wurde. Nur wer die Verwaltung jedes Kanals hat, über den die Kontakte kamen, kann sie zusammenführen.",
+      "Um eine Adresse oder Nummer abzutrennen, öffnen Sie ihr Menü und wählen Sie <strong>In einen neuen Kontakt verschieben</strong>."
+    ]
+  },
+  "directories": {
+    "title": "Andere Datensatztypen durchsuchen",
+    "text": [
+      "Ihr CRM kann neben Personen, Unternehmen und Standorten noch andere Arten von Datensätzen führen. Welche es gibt, hängt vom CRM Ihres Teams ab."
+    ],
+    "steps": [
+      "Öffnen Sie einen Datensatz, gehen Sie zu <strong>Details</strong> und drücken Sie <strong>Datensatzverzeichnis öffnen</strong>. Administratoren können außerdem <strong>Felder</strong> öffnen, dann <strong>Eigene Daten</strong> und <strong>Datensatztypen</strong>, und einen Typ wählen.",
+      "Mit <strong>Datensätze suchen</strong> finden Sie einen, mit <strong>Datensatz erstellen</strong> legen Sie einen an.",
+      "Unter <strong>Datensätze anzeigen</strong> wechseln Sie zwischen <strong>Aktiv</strong> und <strong>Gelöscht</strong>."
+    ]
   }
 }

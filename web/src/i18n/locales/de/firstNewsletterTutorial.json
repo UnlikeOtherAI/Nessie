@@ -1,0 +1,67 @@
+{
+  "goal": {
+    "title": "Was Sie tun werden",
+    "text": [
+      "Sie richten ein Anmeldeformular ein, melden sich selbst in dessen Liste an, gestalten eine E-Mail, testen sie, senden sie und lesen die Ergebnisse. Das Beispiel ist Juniper Café, das über sein Frühlingsmenü informiert. Ihr erster Leser sind Sie selbst, also erreicht nichts andere Personen."
+    ],
+    "items": [
+      "Ein Teampostfach zum Senden. Ein Inhaber oder Administrator der Organisation fügt es hinzu; siehe <mailbox>Eine Teamadresse hinzufügen</mailbox>.",
+      "Kundendatensätze für Ihr Team, die automatisch angelegt werden. Siehe <crm>Kontakte und das CRM</crm>, falls eine Seite etwas anderes sagt.",
+      "Eine eigene E-Mail-Adresse, mit der Sie sich anmelden."
+    ]
+  },
+  "sender": {
+    "title": "1. Absender einrichten",
+    "steps": [
+      "Öffnen Sie <strong>Clients</strong> › <strong>Newsletter</strong> › <strong>Einstellungen</strong> und suchen Sie <strong>Versand</strong>. Ihr Teampostfach steht unter <strong>Absenderadressen</strong>.",
+      "Tragen Sie die Postanschrift des Cafés unter <strong>Postanschrift</strong> ein und klicken Sie außerhalb des Feldes. Nessie druckt sie in die Fußzeile jeder E-Mail, und <strong>Gespeichert.</strong> erscheint."
+    ]
+  },
+  "signup": {
+    "title": "2. Anmeldeformular erstellen und ihm beitreten",
+    "steps": [
+      "Öffnen Sie <strong>Clients</strong> › <strong>Newsletter</strong> › <strong>Anmeldeformulare</strong> und drücken Sie <strong>Neues Anmeldeformular</strong>. Tippen Sie unter <strong>Name</strong> <strong>Juniper-Neuigkeiten</strong> ein, lassen Sie <strong>Personen treten bei</strong> auf einer eigenen neuen Liste und drücken Sie <strong>Formular erstellen</strong>.",
+      "Prüfen Sie auf der Registerkarte <strong>Formular</strong>, dass <strong>Bestätigungs-E-Mail von</strong> Ihr Teampostfach zeigt, und wählen Sie es, falls nicht.",
+      "Öffnen Sie <strong>Auf Ihrer Website einbinden</strong> und drücken Sie unter <strong>Link zum Formular</strong> auf <strong>Offen</strong>. Geben Sie auf der Seite Ihre eigene E-Mail-Adresse ein und senden Sie sie ab, dann drücken Sie die Schaltfläche in der E-Mail, die ankommt. Sie stehen nun auf der Liste, und die Registerkarte <strong>Anmeldungen</strong> des Formulars zeigt Sie nach kurzer Wartezeit als <strong>In der Liste</strong>."
+    ]
+  },
+  "design": {
+    "title": "3. E-Mail gestalten",
+    "steps": [
+      "Öffnen Sie <strong>Clients</strong> › <strong>Newsletter</strong> › <strong>Kampagnen</strong> und drücken Sie <strong>Neue Kampagne</strong>. Tippen Sie unter <strong>Name</strong> <strong>Frühlingsmenü</strong> ein und wählen Sie unter <strong>Senden an</strong> Ihre neue Liste.",
+      "Wählen Sie unter <strong>Beginnen mit</strong> <strong>Vorlagen</strong> und drücken Sie <strong>51 Vorlagen ansehen</strong>. Wählen Sie <strong>Essen und Trinken</strong>, öffnen Sie eine Vorlage, die Ihnen gefällt, drücken Sie <strong>Diese Vorlage verwenden</strong> und dann <strong>Kampagne erstellen</strong>.",
+      "Finden Sie auf der Kampagnenseite unter <strong>Vor dem Senden prüfen</strong> den Punkt <strong>Von</strong>: Wählen Sie unter <strong>Adresse</strong> Ihr Postfach und tragen Sie unter <strong>Name</strong> <strong>Juniper Café</strong> ein. Setzen Sie dann die <strong>Betreffzeile</strong> auf <strong>Unser Frühlingsmenü ist da</strong>.",
+      "Drücken Sie <strong>E-Mail bearbeiten</strong>. Markieren Sie die Überschrift der Vorlage, schreiben Sie Ihre eigene, etwa <strong>Frühling auf dem Tisch</strong>, und drücken Sie <strong>Erledigt</strong>. Der Baukasten speichert während der Arbeit."
+    ],
+    "after": [
+      "Ersetzen Sie andere Beispielwörter in der Vorlage, bevor Sie sie an echte Leser senden."
+    ]
+  },
+  "send": {
+    "title": "4. Testen, senden und Ergebnisse lesen",
+    "steps": [
+      "Drücken Sie <strong>Test an meinen Posteingang senden</strong>. Nessie sagt, an welche Adresse er ging. Öffnen Sie die E-Mail und lesen Sie sie so, wie es ein Leser täte.",
+      "Drücken Sie <strong>Senden…</strong>. Nessie ermittelt, wer sie erhält, dann drücken Sie <strong>An 1 Person senden</strong>. Eine gesendete E-Mail lässt sich nicht zurückholen.",
+      "Öffnen Sie die E-Mail, die an die Adresse kommt, mit der Sie sich angemeldet haben, und klicken Sie darin auf einen Link. Öffnen Sie dann die Kampagne unter <strong>Kampagnen</strong> erneut und lesen Sie die <strong>Übersicht</strong>, die Öffnungen, Klicks, Abmeldungen und Unzustellbare zeigt."
+    ]
+  },
+  "check": {
+    "title": "Prüfen, ob es geklappt hat",
+    "text": [
+      "Die Kampagne ist als <strong>Gesendet</strong> markiert, und unter <strong>Empfänger</strong> steht Ihre Adresse und was Sie getan haben. Öffnungen und Klicks können eine Weile brauchen, bis sie erscheinen."
+    ],
+    "items": [
+      "<strong>Keine Bestätigungs-E-Mail.</strong> Schauen Sie in Ihrem Spam-Ordner nach und prüfen Sie das Postfach, das unter <strong>Bestätigungs-E-Mail von</strong> gewählt ist. Die Registerkarte <strong>Anmeldungen</strong> kann die Bestätigung erneut senden. Siehe <signups>Anmeldungen auf Ihrer Website sammeln</signups>.",
+      "<strong>Sie können nicht auf Senden drücken.</strong> Die Seite zeigt <strong>Fehlt noch</strong> und nennt, was fehlt: eine Liste, ein Absender, eine Betreffzeile oder die E-Mail."
+    ]
+  },
+  "next": {
+    "title": "Wie es weitergeht",
+    "items": [
+      "<site>Das Anmeldeformular auf Ihre Website setzen</site>",
+      "<builder>Mehr Bausteine des Baukastens verwenden</builder>",
+      "<contact>Nachrichten über ein Kontaktformular annehmen</contact>",
+      "<workflow>Eine Routineaufgabe mit einem Workflow automatisieren</workflow>"
+    ]
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "goal": {
+    "title": "Cosa farai",
+    "text": [
+      "Creerai un agente che scrive le descrizioni della lavagna per una piccola caffetteria, lo metti in un canale e ricevi la sua prima risposta. Alla fine avrai un agente condiviso che il tuo team potrà interrogare di nuovo domani."
+    ],
+    "items": [
+      "Accedi al tuo team. Vedi <signIn>accesso al tuo team</signIn>.",
+      "Devi essere proprietario o amministratore dell’organizzazione, perché solo loro possono aggiungere un agente a un canale. Vedi <roles>livelli di accesso</roles>.",
+      "Devi avere crediti o un modello tuo su cui far girare gli agenti. Creare l’agente con l’Agent Designer usa crediti. Vedi <billing>fatturazione</billing>."
+    ]
+  },
+  "create": {
+    "title": "1. Crea l’agente",
+    "steps": [
+      "Premi <strong>Crea</strong> e scegli <strong>Agente</strong>. La nuova pagina dell’agente si apre sulla scheda <strong>Crea</strong>, con la chat dell’Agent Designer accanto a una <strong>Bozza</strong> vuota.",
+      "Nella chat, scrivi quanto segue e premi <strong>Invia</strong>: «Chiamalo Scrittore del menu. Scrive le descrizioni della lavagna per i piatti della nostra caffetteria. Al massimo due frasi cordiali, e non inventa mai ingredienti. Condividilo con il team.» L’Agent Designer compila la <strong>Bozza</strong>. Se ti fa una domanda, rispondi.",
+      "Leggi la <strong>Bozza</strong>. Deve mostrare il nome Scrittore del menu e <strong>Condivise con il team</strong>. Se mostra <strong>Solo tu</strong>, chiedi all’Agent Designer di condividere l’agente con il team.",
+      "Premi <strong>Crea agente</strong>. Si apre la tua conversazione personale con Scrittore del menu."
+    ]
+  },
+  "add": {
+    "title": "2. Mettilo in un canale",
+    "steps": [
+      "Premi <strong>Crea</strong> e scegli <strong>Canale</strong>. In <strong>Nome</strong>, scrivi <code>kitchen</code>, lascia <strong>Visibilità</strong> su <strong>Pubblico</strong> e premi <strong>Crea canale</strong>. Si apre il nuovo canale.",
+      "Premi <strong>Dettagli</strong> nell’intestazione del canale e scegli <strong>Agenti</strong>. Sotto <strong>Aggiungi a questo canale</strong>, premi <strong>Aggiungi</strong> accanto a Scrittore del menu. Per farlo serve un proprietario o un amministratore dell’organizzazione. Scrittore del menu ora compare tra gli agenti del canale."
+    ]
+  },
+  "ask": {
+    "title": "3. Chiedigli qualcosa",
+    "steps": [
+      "Torna alla conversazione #kitchen. Nella casella del messaggio, scrivi @, scegli Scrittore del menu dall’elenco e aggiungi: «La zuppa di oggi è di pomodoro arrosto con basilico. Scrivi per favore la riga della lavagna.» Premi <strong>Invia messaggio</strong>. Il tuo messaggio compare con il nome di Scrittore del menu al suo interno.",
+      "Aspetta la risposta. Compare sotto il tuo messaggio, nel canale o come discussione. Se è una discussione, apri le risposte sotto il tuo messaggio. Dovresti vedere una o due frasi sulla zuppa."
+    ],
+    "after": [
+      "Per cambiare la formulazione, rispondi sotto la risposta e nomina di nuovo Scrittore del menu, per esempio: «@Scrittore del menu, più breve, per favore.»"
+    ]
+  },
+  "check": {
+    "title": "Verifica che abbia funzionato",
+    "text": [
+      "Hai finito quando Scrittore del menu ha risposto in #kitchen. Se non arriva nulla, controlla queste due cose."
+    ],
+    "items": [
+      "Scrittore del menu non è nel canale. Apri <strong>Dettagli</strong>, poi <strong>Agenti</strong>, e aggiungilo. Se il pulsante <strong>Aggiungi</strong> non si può premere, chiedi a un proprietario o amministratore dell’organizzazione. Vedi <settings>le impostazioni di un canale</settings>.",
+      "Il nome è stato scritto a mano e non scelto dall’elenco, quindi è testo semplice. Scrivi di nuovo @, scegli Scrittore del menu e invia di nuovo il messaggio. Vedi <respond>come rispondono gli agenti</respond>."
+    ]
+  },
+  "next": {
+    "title": "Cosa fare dopo",
+    "items": [
+      "<scheduled>Fai svolgere a un agente un’attività secondo una pianificazione</scheduled>.",
+      "<instructions>Cambia ciò che gli viene chiesto di fare</instructions>.",
+      "<access>Scegli cosa può usare</access>, come la ricerca sul web o i tuoi documenti.",
+      "<conversations>Lavora con gli agenti nelle conversazioni e nei canali</conversations>."
+    ]
+  }
+}

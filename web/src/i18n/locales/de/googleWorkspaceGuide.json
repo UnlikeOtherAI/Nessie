@@ -1,0 +1,123 @@
+{
+  "purpose": {
+    "title": "Wofür es da ist",
+    "text": [
+      "Verbinden Sie Ihr Google-Konto, dann können die Agenten, mit denen Sie sprechen, in Ihrem Namen mit Gmail, Google Calendar, Meet, Kontakte, Drive, Docs, Sheets und Slides arbeiten: eine E-Mail finden und einen Antwortentwurf schreiben, prüfen, wann Sie frei sind, eine Datei in Drive lesen oder Zeilen in ein Spreadsheet hinzufügen. Jede Berechtigung wählen Sie selbst. Das Senden einer E-Mail und das Ändern eines Dokuments oder eines Spreadsheets wartet auf Ihre Freigabe."
+    ]
+  },
+  "where": {
+    "title": "So finden Sie ihn",
+    "items": [
+      "<strong>Ihre Einstellungen</strong> → <strong>Google</strong>: Konto verbinden, festlegen, was Agenten dürfen, und jedes Konto öffnen.",
+      "<strong>Apps</strong> → <strong>Gmail</strong>, <strong>Google Calendar</strong>, <strong>Google Meet</strong>, <strong>Google Drive</strong>, <strong>Google Docs</strong>, <strong>Google Sheets</strong> oder <strong>Google Slides</strong> → <strong>Verbinden</strong>, dann <strong>Google-Dienste verwalten</strong>. Es öffnet dieselbe Seite.",
+      "In einer Unterhaltung: Wenn ein Agent ein Konto oder eine Berechtigung braucht, die Sie nicht erteilt haben, führt Sie eine Karte mit der Überschrift <strong>Google-Konto erforderlich</strong> oder <strong>Berechtigung erforderlich</strong> dorthin, mit <strong>Google verbinden</strong> oder <strong>Google-Dienste verwalten</strong>."
+    ]
+  },
+  "before": {
+    "title": "Bevor Sie beginnen",
+    "items": [
+      "Die Google-Anmeldung muss auf Ihrem Nessie eingerichtet sein. Wenn die Seite sagt, dass Google nicht verfügbar ist, fragen Sie die Person, die Nessie betreibt.",
+      "Verwenden Sie Ihr eigenes Google-Konto. In einer Google-Workspace-Organisation kann Ihr Administrator einschränken, welche Berechtigungen Sie erteilen können.",
+      "Eine Berechtigung mit <strong>Noch nicht verfügbar</strong> ist auf Ihrem Nessie nicht aktiviert. Wer Nessie betreibt, muss sie aktivieren, bevor jemand sie erteilen kann. Drive, Docs, Sheets und Slides sind standardmäßig nicht aktiviert.",
+      "Ihr persönlicher Assistent kann Google nutzen, sobald Sie eine Berechtigung erteilt haben. Jeder andere Agent braucht zusätzlich seine Google-Werkzeuge, eingeschaltet unter <strong>Zugriff</strong> auf seiner Seite."
+    ]
+  },
+  "connect": {
+    "title": "Ihr Konto verbinden",
+    "steps": [
+      "Öffnen Sie <strong>Ihre Einstellungen</strong> → <strong>Google</strong>. Haben Sie schon ein Konto aufgeführt und möchten ein weiteres, wählen Sie <strong>Google verbinden</strong>.",
+      "Jede Berechtigung ist anfangs eingeschaltet. Schalten Sie die aus, die Sie nicht möchten.",
+      "Wählen Sie <strong>Ausgewählte Berechtigungen erteilen</strong> oder <strong>Alle Berechtigungen erteilen</strong> für alle verfügbaren.",
+      "Stimmen Sie auf der Zustimmungsseite von Google zu. Sie kehren zu Nessie zurück, und Ihr Konto ist aufgeführt."
+    ],
+    "after": [
+      "Um den Zugriff später zu ändern, öffnen Sie das Konto. Unter <strong>Berechtigungen</strong> wählen Sie <strong>Erteilen</strong>, um bei Google eine Berechtigung anzufragen, oder <strong>Blockieren</strong>, um eine in Nessie abzuschalten, ohne die Verbindung zu trennen."
+    ]
+  },
+  "gmailAgents": {
+    "title": "Wählen, welche Agenten Ihr Gmail nutzen dürfen",
+    "text": [
+      "Gmail hat eine eigene Liste von Agenten, zusätzlich zu Ihren Berechtigungen. Ihr persönlicher Assistent ist beim Verbinden erlaubt."
+    ],
+    "steps": [
+      "Öffnen Sie <strong>Ihre Einstellungen</strong> → <strong>Google</strong> und dann Ihr Konto.",
+      "Schalten Sie unter <strong>Agenten mit Zugriff</strong> jeden Agenten ein, der dieses Postfach nutzen darf. Der Agent braucht außerdem seine Gmail-Werkzeuge, eingeschaltet."
+    ],
+    "after": [
+      "Google Calendar, Meet, Kontakte, Drive, Docs, Sheets und Slides haben keine Liste: Ein Agent, dessen Google-Werkzeuge eingeschaltet sind, kann sie in Ihren Unterhaltungen nutzen."
+    ]
+  },
+  "products": {
+    "title": "Was Agenten in jedem Produkt tun können",
+    "items": [
+      "<strong>Gmail</strong>: E-Mails, Nachrichten, Threads und Anhänge durchsuchen und lesen, einen Anhang in Nessie speichern, Entwürfe schreiben und überarbeiten, sie nach Ihrer Freigabe senden sowie Threads kennzeichnen, archivieren, als gelesen markieren oder in den Papierkorb verschieben.",
+      "<strong>Google Calendar</strong>: Ihre Kalender auflisten, Termine lesen, sehen, wann Sie beschäftigt sind, Termine anlegen, ändern und absagen und auf Einladungen antworten.",
+      "<strong>Google Meet</strong>: einen Meet-Link erstellen, für einen Anruf oder einen Kalendertermin. Siehe <calls>Anrufe</calls>.",
+      "<strong>Kontakte</strong>: einen genannten Namen in Ihren Kontakten und im Verzeichnis Ihrer Organisation nachschlagen, um die E-Mail-Adresse zu finden.",
+      "<strong>Google Drive</strong>: Ihre Dateien durchsuchen, deren Details ansehen, ihren Text lesen und eine Kopie einer Datei in Nessie speichern. Nichts in Drive wird geändert, verschoben, geteilt oder gelöscht.",
+      "<strong>Google Docs</strong>: ein Dokument lesen, eines anlegen und Text hinzufügen.",
+      "<strong>Google Sheets</strong>: Zellen und Tabellenblätter lesen, Zeilen hinzufügen und die Werte in einem Bereich ersetzen.",
+      "<strong>Google Slides</strong>: den Text und die Sprechernotizen einer Präsentation lesen."
+    ],
+    "after": [
+      "Wenn Sie <strong>E-Mails lesen</strong> erteilt haben, können Sie Ihr Gmail auch selbst in Nessie lesen: Wählen Sie <strong>Mail öffnen</strong> auf der Seite des Kontos."
+    ]
+  },
+  "approvals": {
+    "title": "Was auf Ihre Freigabe wartet",
+    "items": [
+      "Das Senden einer E-Mail wartet immer auf Sie. Keine Einstellung schaltet das ab.",
+      "Das Anlegen eines Dokuments, das Hinzufügen von Text dazu, das Hinzufügen von Zeilen und das Ersetzen von Zellen warten jeweils auf Sie. Die Karte zeigt den genauen Text oder die Zellen, und die Freigabe schreibt genau das.",
+      "Das Anlegen eines Termins mit Gästen, das Ändern der Gästeliste eines Termins und das Absagen eines Termins warten auf Sie.",
+      "Ein Termin ohne Gäste, eine Änderung an einem Termin, die seine Gästeliste nicht berührt, und Ihre Antwort auf eine Einladung warten nicht. Google kann die Gäste trotzdem über die Änderung informieren.",
+      "Das Entwerfen und Ordnen von E-Mails, das Erstellen eines Meet-Links und das Speichern einer Datei in Nessie warten nicht."
+    ],
+    "after": [
+      "Wenn ein Agent für Sie Kalenderänderungen ohne Rückfrage vornehmen soll, öffnen Sie Ihr Konto und verwenden Sie <strong>Kalenderassistenz</strong> → <strong>Einem Agenten Kalenderaktionen erlauben…</strong>. Wählen Sie <strong>Auf meine Bitte hin ohne Rückfrage handeln</strong> oder <strong>Im Rahmen meiner Notiz entscheiden</strong> und beschreiben Sie, was er entscheiden darf. Das gilt nur für Anfragen, die Sie stellen, nie für Zeitpläne oder Automatisierungen, und nie für das Senden von E-Mails."
+    ]
+  },
+  "words": {
+    "title": "Was die Begriffe bedeuten",
+    "terms": [
+      {
+        "term": "Freigegeben",
+        "meaning": "Google erlaubt es, und Agenten können es nutzen."
+      },
+      {
+        "term": "Hier blockiert",
+        "meaning": "Google erlaubt es, aber Sie haben es in Nessie abgeschaltet. Google kann keine einzelne Berechtigung zurücknehmen; trennen Sie das Konto, um sie bei Google zu entfernen."
+      },
+      {
+        "term": "Bei Google abgelehnt",
+        "meaning": "Nessie hat sie angefragt, und Sie haben sie auf dem Bildschirm von Google nicht erlaubt. Wählen Sie <strong>Erneut anfragen</strong>."
+      },
+      {
+        "term": "Noch nicht verfügbar",
+        "meaning": "Wer Ihr Nessie betreibt, hat sie nicht aktiviert, daher kann sie nicht erteilt werden."
+      },
+      {
+        "term": "Erfordert eine erneute Autorisierung",
+        "meaning": "Google akzeptiert die gespeicherte Anmeldung nicht mehr. Melden Sie sich erneut an."
+      }
+    ]
+  },
+  "recovery": {
+    "title": "Zugriff wiederherstellen oder Google-Konten ändern",
+    "items": [
+      "Wenn Ihr Konto <strong>Erfordert eine erneute Autorisierung</strong> meldet, öffnen Sie es und wählen Sie unter <strong>Status und Daten</strong> <strong>Erneut bei Google anmelden</strong>.",
+      "Eine Berechtigung mit <strong>Hier blockiert</strong> bleibt nach einer weiteren Google-Anmeldung blockiert. Wählen Sie <strong>Entsperren</strong>, damit Agenten sie wieder nutzen können.",
+      "Um ein weiteres Konto hinzuzufügen, öffnen Sie <strong>Ihre Einstellungen</strong> → <strong>Google</strong> und wählen Sie <strong>Google verbinden</strong>. Bei mehreren Konten sagen Sie dem Agenten, welche Adresse er verwenden soll, wenn er danach fragt.",
+      "Um zu beenden, dass Nessie ein Konto nutzt, öffnen Sie es und wählen Sie unter <strong>Status und Daten</strong> <strong>Trennen</strong>. <strong>Importierte Daten löschen</strong> ist eine eigene Aktion, die das Importierte entfernt."
+    ]
+  },
+  "good": {
+    "title": "Gut zu wissen",
+    "items": [
+      "Agenten sehen nur, was Ihr Google-Konto öffnen kann. Sie nutzen es, wenn Sie sie darum bitten, oder nach einem Zeitplan, den Sie selbst einrichten, und was sie lesen, wird nur Ihnen angezeigt.",
+      "Die Verbindung gehört Ihnen in dem Team, in dem Sie sie hergestellt haben. In einem anderen Team verbinden Sie erneut.",
+      "Ein Agent liest Dateien bis 20 MB als Text. Eine größere Datei oder ein Bild liefert nur ihre Details. Eine in Nessie gespeicherte Kopie kann bis zu 25 MB groß sein, ebenso ein gespeicherter E-Mail-Anhang.",
+      "Eine Änderung an einem Spreadsheet ist auf 500 Zeilen, 2.000 Zellen und 20.000 Zeichen begrenzt. Eine Ergänzung zu einem Dokument ist auf 20.000 Zeichen begrenzt.",
+      "Agenten, die an einem Ticket arbeiten, können Ihr Drive, Docs, Sheets oder Slides nicht nutzen."
+    ]
+  }
+}

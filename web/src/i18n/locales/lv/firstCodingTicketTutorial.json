@@ -1,0 +1,69 @@
+{
+  "goal": {
+    "title": "Ko jūs darīsiet",
+    "text": [
+      "Jūs uzrakstīsiet biļeti nelielām izmaiņām kafejnīcas mājaslapā, liksiet aģentam tai sākt kodēšanas sesiju jūsu datorā un pārskatīsiet atgriezto pull request. Sesiju sākat pats no projekta kanāla, tāpēc redzat katru daļu, pirms ļaujat aģentam strādāt ar biļetēm bez uzraudzības."
+    ],
+    "items": [
+      "Jūsu pašu dators, pieslēgts komandai, ar kafejnīcas mājaslapas repozitoriju. Skatiet <computer>Pieslēdziet Nessie Computer un ļaujiet aģentam to izmantot</computer>.",
+      "<t3>T3 Code</t3>, kas darbojas šajā datorā, pieteikts ar Claude Code vai Codex, ar repozitoriju pievienotu kā projektu. Datoram jāspēj arī nosūtīt zaru un atvērt pull request sistēmā GitHub vai Forgejo.",
+      "Projekts ar dēli, kura dalībnieks esat un kuru varat rediģēt. Skatiet <project>Plānojiet darbu uz dēļa</project>.",
+      "Aģents, kas kopīgots ar komandu, pievienots projekta <channels>kanālam</channels> un atļauts jūsu datorā cilnē <computers>Aģenti</computers>. Šajā mācībā to sauc par <strong>CTO</strong>. Skatiet <agent>Izveidojiet savu pirmo aģentu</agent>.",
+      "Pārbaudīts repozitorija webhook projektā. Nessie nesāks T3 Code sesiju bez tā. Tā iestatīšanai vajadzīgs organizācijas īpašnieks vai administrators un esošs pull request, kas saistīts ar biļeti: izpildiet <repository>Nosūtiet GitHub vai Forgejo pārskatus atpakaļ kodēšanas sesijai</repository>."
+    ]
+  },
+  "write": {
+    "title": "1. Uzrakstiet biļeti",
+    "steps": [
+      "Atveriet projekta dēli un nospiediet <strong>Jauns uzdevums</strong>. Atveras logs jaunai biļetei.",
+      "Laukā <strong>Nosaukums</strong> ierakstiet <strong>Pievienot svētdienas darba laiku</strong>.",
+      "Laukā <strong>Apraksts</strong> ierakstiet: “Parādiet svētdienai laiku no 10:00 līdz 16:00 lapā ar darba laiku. Darba dienu laiku atstājiet tādu, kāds tas ir.”",
+      "Nospiediet <strong>Izveidot uzdevumu</strong>. Biļete parādās uz dēļa ar numuru, kas sastāv no jūsu projekta saīsinājuma un skaita, piemēram, <strong>CAF-1</strong>."
+    ]
+  },
+  "start": {
+    "title": "2. Sāciet darbu",
+    "steps": [
+      "Atveriet projekta kanālu un nospiediet pogu <strong>Palaist datorā</strong> ziņojuma laukā. Atveras logs ar tādu pašu nosaukumu.",
+      "Sadaļā <strong>Aģents</strong> izvēlieties <strong>CTO</strong>. Sadaļā <strong>Ko tas drīkst darīt</strong> izvēlieties <strong>Lokālās lietotnes šajā datorā</strong>, bet sadaļā <strong>Dators</strong> atlasiet <strong>Privātais dators</strong>.",
+      "Sadaļā <strong>Norādījums</strong> ierakstiet: “Izlasiet biļeti CAF-1. Sāciet T3 Code sesiju kafejnīcas mājaslapas repozitorijā, lai veiktu izmaiņu, palaistu testus un atvērtu pull request, kas nosauc CAF-1. Pastāstiet man šī pull request adresi.” Izmantojiet savu biļetes numuru.",
+      "Nospiediet <strong>Sākt datora palaišanu</strong>. Jūsu norādījums parādās kanālā, un aģents atbild, kad ir sācis sesiju."
+    ]
+  },
+  "follow": {
+    "title": "3. Sekojiet kodēšanas sesijai",
+    "steps": [
+      "Sānjoslā atveriet <strong>Dev</strong> un tās izvēlnē nospiediet <strong>T3 Sessions</strong>. Jaunā sesija ir sarakstā, nosaukta pēc projekta un darba.",
+      "Atveriet sesiju. Redzat norādījumus, ko tā saņēma, ko kodēšanas aģents uzrakstīja un katru izmantoto rīku. Gaidiet, līdz tā ziņo par pull request."
+    ],
+    "after": [
+      "Ja sesija prasa apstiprinājumu vai noslēpumu, atveriet to programmā T3 Code un atbildiet tur. Lai dotu papildu norādījumus, rakstiet ziņojumu laukā un nospiediet <strong>Sūtīt</strong>."
+    ]
+  },
+  "review": {
+    "title": "4. Pārskatiet pull request",
+    "steps": [
+      "Atveriet pull request adresi, ko jums deva aģents vai sesija, sistēmā GitHub vai Forgejo. Izlasiet mainītos failus un tā pārbaužu rezultātus.",
+      "Ja kaut kas jāmaina, nosūtiet sesijai ziņojumu, kurā norādāt, kas tieši, pēc tam gaidiet, līdz tā atkal nosūta izmaiņas. Kad esat apmierināts, apstipriniet un sapludiniet pull request.",
+      "Atveriet biļeti uz dēļa, ielīmējiet pull request adresi komentāru laukā un nospiediet <strong>Publicēt</strong>. Pēc tam pārvelciet biļeti uz <strong>Pabeigts</strong>."
+    ]
+  },
+  "check": {
+    "title": "Pārbaudiet, vai tas strādāja",
+    "text": [
+      "Tas strādāja, ja sapludinātais pull request rāda svētdienas darba laiku un nosauc jūsu biļeti, un biļete ir sadaļā <strong>Pabeigts</strong>."
+    ],
+    "items": [
+      "Aģents saka, ka jāpārbauda un jāieslēdz repozitorija webhook. Webhook no saraksta augšā trūkst vai ir apturēts: izpildiet <repository>webhook soļus</repository> un izvēlieties <strong>Atsākt</strong> sprūdu.",
+      "Aģents saka, ka T3 Code nedarbojas vai nevar atrast kopiju. Atveriet T3 Code datorā, pārliecinieties, ka repozitorijs ir viens no tā projektiem, un vēlreiz nospiediet <strong>Palaist datorā</strong>."
+    ]
+  },
+  "next": {
+    "title": "Kas tālāk",
+    "items": [
+      "<devTickets>Sekojiet biļešu darbam sadaļā Dev</devTickets>.",
+      "<unattended>Ļaujiet aģentam strādāt ar biļetēm, kamēr esat prom</unattended>.",
+      "<factory>Iestatiet darbplūsmu ar neatkarīgu pārskatīšanu</factory>."
+    ]
+  }
+}

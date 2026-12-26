@@ -1,0 +1,119 @@
+{
+  "purpose": {
+    "title": "Për çfarë shërbejnë pajtueshmëria dhe regjistrat",
+    "text": [
+      "<strong>Pajtueshmëria & regjistrat</strong> mban afatet e dorëzimit të bizneseve tuaja në një listë, i kujton ekipit para se të skadojnë dhe regjistron ndryshimet në regjistrat zyrtarë të biznesit. Ai nuk përgatit dhe nuk dërgon asnjë deklaratë."
+    ]
+  },
+  "where": {
+    "title": "Ku e gjeni",
+    "items": [
+      "Te <strong>Financat</strong>, zgjidhni <strong>Pajtueshmëria & regjistrat</strong> në menynë e Financave.",
+      "Nga lista e bizneseve te <strong>Cilësimet e financave</strong> › <strong>Subjektet e biznesit</strong>, dhe nga zgjedhësi i biznesit te përmbledhja e Financave, mund ta hapni për një biznes."
+    ]
+  },
+  "before": {
+    "title": "Para se të filloni",
+    "text": [
+      "Shtoni fillimisht bizneset tuaja, me vendin, numrin e regjistrimit dhe regjistrimin për TVSH: shihni <finance>Financat: fillimi</finance>. Kushdo me qasje në librin e arkës mund ta lexojë këtë faqe. Shtimi, gjenerimi ose ndryshimi i çdo gjëje kërkon rolin <strong>Kontabilisti</strong> ose një leje ekuivalente."
+    ]
+  },
+  "deadlines": {
+    "title": "Gjeneroni afatet për një biznes",
+    "steps": [
+      "Te skeda <strong>Afatet</strong>, zgjidhni një biznes te <strong>Filtro sipas subjektit</strong>.",
+      "Zgjidhni <strong>Vitin tatimor</strong> (2025, 2026 ose 2027).",
+      "Zgjidhni <strong>Gjenero kalendarin 2026</strong>, me vitin tuaj në vend të 2026."
+    ],
+    "after": [
+      "Nessie krijon afatet nga vendi, lloji, regjistrimi për TVSH-në dhe viti financiar i biznesit, dhe fillon të ndjekë regjistrin kombëtar kryesor. Kontrolloni datat me kontabilistin tuaj: ato vijnë nga lista e rregullave të Nessie dhe rasti juaj mund të jetë ndryshe, për shembull me një shtyrje.",
+      "Gjenerimi sërish i të njëjtit vit i ruan datat që keni rregulluar."
+    ]
+  },
+  "add": {
+    "title": "Shtoni një afat tuajin",
+    "steps": [
+      "Zgjidhni <strong>Shto kujtesë / afat</strong>.",
+      "Shkruani <strong>Subjektin e biznesit</strong>, <strong>Titullin</strong>, <strong>Autoritetin</strong> dhe <strong>Datën e skadencës</strong>. Zgjidhni <strong>Kategorinë</strong>, <strong>Formatin e eksportit</strong> dhe <strong>Ritmin</strong>, dhe shtoni shënime nëse dëshironi.",
+      "Te <strong>Ditët e kujtesës para (të ndara me presje)</strong>, lini 30, 14, 7, 3, 1 ose shkruani deri në 12 numra nga 0 deri në 365.",
+      "Zgjidhni <strong>Ruaj afatin</strong>."
+    ]
+  },
+  "adjust": {
+    "title": "Ndryshoni një datë ose shënoni një dorëzim si të kryer",
+    "steps": [
+      "Për të zhvendosur një datë ose për të ndryshuar kujtesat e saj, zgjidhni <strong>Rregullo datën dhe kujtesat</strong>, shkruani <strong>Datën e re të skadencës</strong> dhe një <strong>Arsyeja e rregullimit</strong>, pastaj zgjidhni <strong>Ruaj ndryshimet</strong>.",
+      "Kur dorëzimi është bërë, zgjidhni <strong>Shëno si të dorëzuar</strong>."
+    ],
+    "after": [
+      "Një afat i rregulluar shfaq si datën e re ashtu edhe atë ligjore. <strong>Shëno si të dorëzuar</strong> e regjistron vetëm në Nessie, ndalon kujtesat e tij dhe nuk mund të zhbëhet në këtë faqe. Për ta mbajtur vetë dorëzimin si provë, lidheni nga një biletë te faqja e mbylljes së muajit: shihni <ledger>Libri i përgjithshëm, raportet dhe mbyllja e muajit</ledger>."
+    ]
+  },
+  "reminders": {
+    "title": "Kujtesat",
+    "text": [
+      "Në ditët e kujtesës, Nessie dërgon një njoftim te anëtarët e ekipit që mund të përdorin Financat. Zgjidhni njoftimin për të hapur afatet e atij biznesi."
+    ]
+  },
+  "registers": {
+    "title": "Ndiqni një regjistër kombëtar",
+    "steps": [
+      "Hapni <strong>Regjistrat kombëtarë</strong> dhe zgjidhni <strong>Monitoro regjistrin</strong>.",
+      "Zgjidhni <strong>Subjektin e biznesit</strong> dhe shkruani <strong>ID-në e jashtme të kompanisë</strong>, numrin e saj në atë regjistër.",
+      "Zgjidhni një <strong>Modalitet monitorimi</strong> dhe pastaj <strong>Ruaj monitorimin</strong>."
+    ],
+    "after": [
+      "Nessie mund të kontrollojë vetë regjistrin çek ARES, Companies House të Mbretërisë së Bashkuar, Annuaire des Entreprises të Francës dhe PRH të Finlandës (<strong>Auto API</strong>), rreth çdo gjashtë orë; <strong>Kontrollo tani</strong> kontrollon menjëherë. Për vende të tjera, përdorni <strong>Hap portalin</strong>, kërkoni biznesin dhe zgjidhni <strong>Regjistro kontrollin e regjistrit</strong> për të shkruar emrin ligjor, statusin, statusin e TVSH-së dhe afatet e ardhshme. Nëse një kontroll automatik dështon, regjistrojeni me dorë në të njëjtin mënyrë."
+    ]
+  },
+  "changes": {
+    "title": "Shqyrtoni ndryshimet e regjistrit",
+    "text": [
+      "Kur një kontroll ndryshon nga i mëparshmi, ai shfaqet te <strong>Ndryshimet e fundit të regjistrit</strong> i shënuar me <strong>Kërkon shqyrtim</strong>, me vlerat e vjetra dhe të reja. Kontrolli i parë i një biznesi liston çdo vlerë që gjen.",
+      "Nessie e zbaton ndryshimin menjëherë: përditëson emrin ligjor të biznesit dhe detajet e TVSH-së, si dhe datat e afateve për llogaritë ose deklaratën e konfirmimit. <strong>Konfirmo leximin</strong> vetëm regjistron që e keni parë, prandaj kontrolloni biznesin dhe afatet e tij, dhe korrigjoni çdo gjë që është e gabuar."
+    ]
+  },
+  "catalogue": {
+    "title": "Shikoni çfarë kërkon secili vend",
+    "text": [
+      "Skeda <strong>Eksportet për 28 vende</strong> liston, për 27 vendet e BE-së dhe Mbretërinë e Bashkuar, autoritetin tatimor, deklaratat me formatin, frekuencën dhe rregullin e datës së skadencës së tyre, dhe regjistrat zyrtarë me një lidhje për çdo portal. Zgjidhni një vend te <strong>Shteti</strong> për të parë vetëm një. Emrat dhe rregullat janë në anglisht.",
+      "Lista është një referencë. Ajo nuk krijon dhe nuk shkarkon skedarët e deklaratave. Kontabilisti juaj ose softueri juaj i deklaratave e bën këtë."
+    ]
+  },
+  "words": {
+    "title": "Çfarë do të thonë fjalët",
+    "terms": [
+      {
+        "term": "Afate të vonuara",
+        "meaning": "Afate të hapura, data e të cilave ka kaluar."
+      },
+      {
+        "term": "Skadon brenda 30 ditësh",
+        "meaning": "Afate të hapura që vijnë në muajin e ardhshëm."
+      },
+      {
+        "term": "Ndryshime të pashqyrtuara",
+        "meaning": "Ndryshime në regjistër që askush nuk i ka konfirmuar."
+      },
+      {
+        "term": "Monitorime aktive",
+        "meaning": "Regjistra që po ndiqen."
+      },
+      {
+        "term": "Dorëzuar",
+        "meaning": "Dikush e ka shënuar deklaratën si të bërë."
+      },
+      {
+        "term": "Sinkronizuar nga regjistri",
+        "meaning": "Data erdhi nga një kontroll i regjistrit."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobi për të ditur",
+    "items": [
+      "Afatet dhe regjistrat i takojnë ekipit të zgjedhur dhe nga një biznesi për secilin.",
+      "Nessie nuk dorëzon deklarata, dhe një kujtesë nuk garanton që lista e afateve është e plotë."
+    ]
+  }
+}

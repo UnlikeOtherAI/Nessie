@@ -1,0 +1,169 @@
+{
+  "purpose": {
+    "title": "Til hvers þetta er",
+    "text": [
+      "Fyrirtækið þitt getur haft sín eigin símanúmer í Nessie fyrir textaskilaboð, símtöl eða hvort tveggja. Skilaboð frá viðskiptavinum geta komið í Viðskiptavina-innhólfið eða farið til umboðsmanns, og umboðsmaður getur svarað símtölum."
+    ]
+  },
+  "where": {
+    "title": "Hvar þetta er",
+    "items": [
+      "<strong>Admin</strong> › <strong>Símanúmer</strong> hefur þrjá flipa: <strong>Numbers</strong>, <strong>Forrit</strong> og <strong>Calls</strong>, með <strong>Add number</strong> efst. Þetta er fyrir eigendur og stjórnendur stofnunar.",
+      "<strong>Admin</strong> › <strong>Teams</strong> › teymið þitt › <strong>Símanúmer</strong> listar númer valda teymisins þíns og hver svarar hverju þeirra.",
+      "Símtöl sem þú tókst þátt í eru undir <strong>Símtölin mín</strong> í <strong>Stillingarnar þínar</strong> › <strong>Prófíll</strong>.",
+      "Til að lesa og svara textaskilaboðum í Clients skaltu bæta númerinu við sem rás. Sjá <channels>Rásir viðskiptavina</channels>."
+    ]
+  },
+  "before": {
+    "title": "Áður en þú byrjar",
+    "items": [
+      "Sá sem bætir við númeri þarf að vera eigandi eða stjórnandi stofnunar.",
+      "Nessie-þjónninn þinn þarf tengingu við SMS-veituna. Ef hún er ekki til staðar segir skjárinn það, og sá sem rekur þjóninn getur sett hana upp.",
+      "Hafðu löglegt nafn, skráningarnúmer og heimilisfang fyrirtækisins sem á númerið, og þau skjöl sem landið krefst.",
+      "Textaskilaboð og símtöl á númeri teymis eru greidd af fyrirframgreiddri inneign teymisins. Sjá <billing>Credits and billing</billing>."
+    ]
+  },
+  "add": {
+    "title": "Bæta við númeri",
+    "steps": [
+      "Opnaðu <strong>Admin</strong> › <strong>Símanúmer</strong> og ýttu á <strong>Add number</strong>.",
+      "Veldu landið undir <strong>Hvaðan á númerið að vera?</strong> Lönd sem krefjast staðbundins heimilisfangs, eða þar sem reglurnar eru óstaðfestar, birtast þegar þú kveikir á <strong>Show all countries</strong>. Ef fyrirtæki hefur sótt um áður geturðu valið það undir <strong>Legal business</strong>.",
+      "Ef landið býður val skaltu velja símtöl, textaskilaboð eða hvort tveggja, og síðan <strong>Number type</strong>: <strong>Mobile</strong>, <strong>Local</strong>, <strong>National</strong> eða <strong>Toll-free</strong>. <strong>Preview numbers</strong> sýnir allt að þrjú dæmi. Þau eru ekki frátekin. Ýttu á <strong>Next</strong>.",
+      "Fylltu inn upplýsingar um fyrirtækið og hladdu upp þeim skjölum sem landið krefst. Hver skrá er PDF, JPEG eða PNG undir 5 MB. Svörin þín vistast jafnóðum.",
+      "Ef beðið er um auðkenningu skaltu ljúka henni. Sjá kaflann um auðkenni hér fyrir neðan.",
+      "Settu inn <strong>Application contact email</strong> og ýttu á <strong>Submit application</strong>. Veitan sendir stöðuuppfærslur á það netfang.",
+      "Þegar umsóknin er samþykkt velurðu númerið eða númerin þín. Gefðu hverju þeirra nafn ef þú vilt, veldu heimilisfang fyrirtækis ef númerið þarf það, og athugaðu mánaðarverðið.",
+      "Ýttu á hnappinn sem sýnir hversu mörg númer þú bætir við og mánaðarverðið, og greiddu síðan. Hvert númer er sérstök mánaðargreiðsla."
+    ],
+    "after": [
+      "Ef verð birtast ekki skaltu velja greiðslusvæði stofnunarinnar þegar Nessie spyr."
+    ]
+  },
+  "status": {
+    "title": "Fylgstu með umsókninni þinni",
+    "text": [
+      "Opnaðu <strong>Admin</strong> › <strong>Símanúmer</strong> › <strong>Forrit</strong> og ýttu á umsókn. Þú getur farið meðan veitan fer yfir hana. Ýttu á <strong>Check status</strong> til að spyrja aftur. Til að stöðva umsókn velurðu <strong>Cancel application</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Drög",
+        "meaning": "Ekki sent enn. Þú getur haldið áfram þar sem frá var horfið."
+      },
+      {
+        "term": "Submitted eða Under review",
+        "meaning": "Veitan er að fara yfir hana."
+      },
+      {
+        "term": "Provisionally approved",
+        "meaning": "Yfirferðinni er ekki lokið. Bíddu eftir Approved áður en þú velur númer."
+      },
+      {
+        "term": "Action needed",
+        "meaning": "Eitthvað þarf að leiðrétta. Opnaðu umsóknina, breyttu því sem beðið er um og sendu hana aftur."
+      },
+      {
+        "term": "Samþykkt",
+        "meaning": "Þú getur valið númer."
+      },
+      {
+        "term": "Expired",
+        "meaning": "Samþykkið rann út. Spurðu þann sem rekur Nessie-þjóninn þinn."
+      },
+      {
+        "term": "Cancelled",
+        "meaning": "Lokið. Þú getur byrjað nýja umsókn fyrir sama fyrirtæki og land."
+      }
+    ]
+  },
+  "identity": {
+    "title": "Staðfestu auðkenni fulltrúans",
+    "text": [
+      "Sumar umsóknir biðja manneskjuna sem kemur fram fyrir fyrirtækið að sanna hver hún er, undir <strong>Verify the representative’s identity</strong>. Þessi athugun er aðskilin frá samþykki umsóknarinnar."
+    ],
+    "steps": [
+      "Hafðu upprunalegu skilríkin sem beðið er um tilbúin, og notaðu tæki með myndavél.",
+      "Ýttu á <strong>Start identity verification</strong>.",
+      "Ýttu á <strong>Open on this device</strong>, eða skannaðu kóðann með öðru tæki.",
+      "Fylgdu leiðbeiningum veitunnar og lestu samþykkistilkynninguna hennar áður en þú deilir einhverju.",
+      "Farðu aftur í Nessie og ýttu á <strong>Check status</strong>. Að loka síðu veitunnar þýðir ekki að þú sért staðfest/ur."
+    ],
+    "after": [
+      "Hlekkurinn rennur út. Ef það gerist skaltu ýta á <strong>Get a new verification link</strong>. Deildu hlekknum ekki með neinum."
+    ]
+  },
+  "team": {
+    "title": "Settu númerið á teymi og settu upp skilaboð",
+    "text": [
+      "Númer tilheyrir einu teymi. Þegar þú opnar númer sem er án teymis meðan þú hefur teymi valið, úthlutar Nessie því á það teymi og setur síðan upp skilaboðin sjálft. Síðan sýnir <strong>Getting your number ready</strong> meðan þetta keyrir, og heldur áfram ef þú ferð.",
+      "Ef uppsetningin stöðvast með skilaboðum skaltu ýta á <strong>Continue setup</strong>. Þar til uppsetningu er lokið sýnir númerið <strong>Setup needed</strong>."
+    ]
+  },
+  "owner": {
+    "title": "Veldu hver á númerið",
+    "text": [
+      "Með teymi númersins valið opnarðu númerið og velur undir <strong>Who owns this number?</strong>: <strong>Team number</strong>, <strong>My personal number</strong> eða <strong>Another teammate’s number</strong>. Til að færa persónulegt númer til annars þarftu fyrst að gera það aftur að númeri teymis."
+    ]
+  },
+  "answering": {
+    "title": "Veldu hver svarar textaskilaboðum og símtölum",
+    "steps": [
+      "Með teymi númersins valið opnarðu númerið.",
+      "Undir <strong>Where should incoming texts go?</strong> velurðu <strong>Clients inbox</strong> eða umboðsmann. Persónulegt númer býður einkaaðstoðarmanni viðkomandi í stað Viðskiptavina-innhólfsins.",
+      "Undir <strong>Which agent should answer calls?</strong> velurðu umboðsmann, eða <strong>Texts only</strong> (<strong>Calls off</strong> á númeri sem er aðeins fyrir símtöl) til að taka engin símtöl."
+    ],
+    "after": [
+      "Aðeins liðsmenn sem hafa staðfest eigið símanúmer geta sent skilaboð á númerið.",
+      "Ef þú velur umboðsmann fyrir skilaboð getur hann svarað sjálfur og fær heimild til að nota fyrirframgreiddu inneign teymisins í þau svör.",
+      "Símtöl byrja óvirk. Að kveikja á þeim kostar ekkert í sjálfu sér. Símtöl og beint hljóð eru greidd eftir mínútu, og notkun líkansins er greidd eftir táknum."
+    ]
+  },
+  "countries": {
+    "title": "Í hvaða löndum númer getur sent skilaboð",
+    "text": [
+      "Númer sendir textaskilaboð innan síns eigin lands. Til að senda skilaboð til annarra landa skaltu senda tölvupóst á <email/>. Skilaboð frá erlendum númerum geta samt borist, eftir símafyrirtækjunum, en að taka á móti þeim leyfir þér ekki að svara."
+    ]
+  },
+  "calls": {
+    "title": "Sjáðu og hringdu símtöl",
+    "text": [
+      "Opnaðu númerið úr <strong>Admin</strong> › <strong>Teams</strong> › teymið þitt › <strong>Símanúmer</strong>. Fólk sem sér um númerið sér listann <strong>Calls</strong>: hitt númerið, <strong>Status</strong>, <strong>Time</strong>, <strong>Caller</strong>, <strong>Duration</strong> og <strong>Phone credits</strong>."
+    ],
+    "items": [
+      "Þegar símtöl eru kveikt skaltu slá inn <strong>Number to call</strong> og ýta á <strong>Call</strong>. Númerið sem þú hringir í verður að vera í sama landi og þitt.",
+      "Á meðan símtal hringir eða er tengt geturðu ýtt á <strong>Ljúka símtali</strong>. Tengt símtal má flytja með <strong>Transfer</strong>.",
+      "<strong>Call history</strong> sýnir hvað umboðsmaðurinn sagði, fyrir fólk sem tók þátt í símtalinu. Tal þess sem hringir er ekki tekið upp og ekki er hægt að spila það aftur.",
+      "<strong>Símtölin mín</strong> í <strong>Stillingarnar þínar</strong> › <strong>Prófíll</strong> listar símtölin sem þú tókst þátt í."
+    ]
+  },
+  "usage": {
+    "title": "Athugaðu notkun símtala og inneign",
+    "text": [
+      "Undir <strong>Admin</strong> › <strong>Símanúmer</strong> › <strong>Calls</strong> velurðu <strong>Mánuður</strong> til að sjá fjölda símtala, tengdan tíma, greiddar mínútur og símainneign fyrir hverja manneskju. Notkun líkansins er reiknuð sérstaklega."
+    ],
+    "items": [
+      "Það er engin símtalatakmörkun til að stilla. Símtal stendur eins lengi og fyrirframgreidd inneign teymisins nær yfir það, allt að fjórum klukkustundum.",
+      "Ef inneignin klárast heyrir sá sem hringir þrjú stutt píp um það bil einni mínútu fyrir lok, umboðsmaðurinn kveður og listinn sýnir <strong>Ended: credits ran out</strong>. Símtal sem nær fjórum klukkustundum sýnir <strong>Ended: longest call length reached</strong>.",
+      "Undir <strong>Prepaid texts</strong> á númeri teymis geturðu tekið frá núverandi inneign teymisins fyrir innkomin skilaboð: sláðu inn upphæð undir <strong>Additional credits for incoming texts</strong> og ýttu á <strong>Set aside credits</strong>."
+    ]
+  },
+  "manage": {
+    "title": "Gerðu hlé á númeri eða losaðu það",
+    "steps": [
+      "Opnaðu númerið úr <strong>Admin</strong> › <strong>Símanúmer</strong>.",
+      "Undir <strong>Pause or release</strong> ýtirðu á <strong>Pause sending</strong> eða, á númeri sem er aðeins fyrir símtöl, <strong>Pause calls</strong>. Mánaðarleigan heldur áfram.",
+      "Til að skila númerinu ýtirðu á <strong>Release number</strong>. Símtöl og skilaboð hætta að berast, og þú gætir ekki fengið sama númer aftur."
+    ],
+    "after": [
+      "<strong>Edit number</strong> undir <strong>Number details</strong> breytir nafni þess og lýsingu. Breytingar vistast sjálfkrafa."
+    ]
+  },
+  "good": {
+    "title": "Gott að vita",
+    "items": [
+      "Númer er rukkað á hverjum mánuði. Textaskilaboð og símtöl bætast ofan á.",
+      "Langt skilaboð getur skipst í nokkra greidda hluta.",
+      "Númer sem hefur verið losað getur ekki tekið við símtölum né sent eða tekið á móti skilaboðum.",
+      "Neyðarsímtöl og auðkenning hringjanda eru stillingar veitunnar. Þær eru ekki stýrðar í Nessie."
+    ]
+  }
+}

@@ -1,0 +1,196 @@
+{
+  "purpose": {
+    "title": "Cad chuige a bhfuil sé",
+    "text": [
+      "Coinníonn Airgeadas do shonraisc agus nótaí creidmheasa, agus taifeadann sé an méid atá íoctha ag custaiméirí. Scríobhann tú dréacht, cuireann tú uimhir in áirithe le PDF seasta, seolann tú é, deimhníonn tú go bhfuil sé eisithe, agus ansin cuireann tú gach íocaíocht i bhfeidhm ar na sonraisc a chlúdaíonn sí. Ón taifead sin tagann an méid a bhfuil fós ag gach custaiméir.",
+      "Taifeadann Airgeadas airgead a bhog cheana féin. Ní ghearrann sé custaiméir ná ní thógann sé airgead ó chuntas bainc."
+    ]
+  },
+  "where": {
+    "title": "Cá bhfaighear é",
+    "items": [
+      "<strong>Airgeadas</strong> › <strong>Sonraisc</strong>, leis na radharcanna <strong>Eisithe go léir</strong>, <strong>Dréachtanna</strong> agus <strong>Réidh le heisiúint</strong>.",
+      "<strong>Airgeadas</strong> › <strong>Nótaí creidmheasa</strong> agus <strong>Airgeadas</strong> › <strong>Íocaíochtaí faighte</strong>.",
+      "<strong>Admin</strong> › <strong>Socruithe airgeadais</strong> › <strong>Eisitheoir agus uimhriú</strong>, do shonraí gnó agus do shraitheanna uimhreacha.",
+      "Taifead custaiméir i <strong>Clients</strong> › <strong>Airgeadas</strong>, le haghaidh an méid atá ar an gcustaiméir sin."
+    ],
+    "after": [
+      "Tá scáileáin ag aipeanna Nessie do iPhone, iPad agus Android do shonraisc, nótaí creidmheasa agus íocaíochtaí faighte."
+    ]
+  },
+  "before": {
+    "title": "Sula dtosaíonn tú",
+    "items": [
+      "Glac le téarmaí Airgeadais agus seiceáil do rochtain. Míníonn <finance>Airgeadas: tosaigh anseo</finance> an dá rud.",
+      "Cuir gach cuideachta, tráidire aonair nó gnó eile a bhfuil sonraisc á dtabhairt agat dó mar <finance>aonán gnó</finance>.",
+      "Socraigh <crm>taifid custaiméirí</crm> na foirne. Bíonn sonraisc á bhilleáil ar chustaiméir ó na taifid sin."
+    ]
+  },
+  "issuer": {
+    "title": "Socraigh an t-eisitheoir, an lógó agus sraitheanna uimhreacha",
+    "text": [
+      "Coinníonn gach aonán gnó a shonraí gnó féin, a lógó, a leagan amach, a shonraí bainc, a shraitheanna uimhreacha, a dhréacht agus a shonrasc eisithe. Chun socrú aonáin amháin a oscailt, roghnaigh <strong>Socruithe sonraisc</strong> ar fhorbhreathnú Airgeadais nó faoi <strong>Socruithe airgeadais</strong> › <strong>Aonáin ghnó</strong>."
+    ],
+    "steps": [
+      "Oscail <strong>Admin</strong> › <strong>Socruithe airgeadais</strong> › <strong>Eisitheoir agus uimhriú</strong>. Má tá níos mó ná gnó amháin ag an bhfoireann, roghnaigh an gnó a bhfuil tú á shocrú faoi <strong>Aonán gnó</strong>.",
+      "Mura bhfuil aon rud sábháilte fós, is féidir leat <strong>Líon ó aonán gnó</strong> a roghnú chun tosú ó thaifead an aonáin.",
+      "Faoi <strong>Sonraí gnó</strong>, cuir isteach an t-ainm dlí, an fhoirm dhlí, an seoladh, na clárúcháin agus na sonraí teagmhála agus clárlainne a chaithfidh a bheith ar do cháipéisí.",
+      "Faoi <strong>Cáin agus rialacha</strong>, seiceáil an tír, roghnaigh an t-airgeadra agus taifead clárú CBL leis na dátaí a bhfuil sé bailí. Cuir isteach dátaí amháin is féidir leat a thaispeáint. Is freagraí difriúla iad dáta deiridh anaithnid agus gan dáta deiridh.",
+      "Faoi <strong>Cuma & lógó</strong>, uaslódáil lógó PNG nó JPEG suas le 2 MiB, idir 16 agus 4,096 picteilín ar gach taobh. Roghnaigh a shuíomh agus a mhéid, an <strong>Teimpléad sonraisc</strong> (<strong>Classic</strong>, <strong>Nua-aimseartha</strong>, <strong>Íosta</strong> nó <strong>Feidhmeannach</strong>), méid an pháipéir, an dath aiceanta, teanga na sonraisce agus na colúin le taispeáint.",
+      "Faoi <strong>Sonraí bainc agus íocaíochta</strong>, cuir isteach an cuntas, treoracha íocaíochta, na laethanta dlite réamhshocraithe agus téarmaí íocaíochta réamhshocraithe.",
+      "Roghnaigh <strong>Íosluchtaigh PDF samplach</strong> chun an leagan amach a sheiceáil, ansin <strong>Sábháil sonraí an eisitheora</strong>.",
+      "Faoi <strong>Uimhriú</strong>, roghnaigh cineál na cáipéise, réimír a dhéantar as A go Z, 0 go 9, / nó -, agus an chéad uimhir nach úsáidtear. Roghnaigh <strong>Cruthaigh sraith uimhreacha</strong>. Teastaíonn sraitheanna ar leith do shonraisc agus do nótaí creidmheasa."
+    ],
+    "after": [
+      "Is féidir leat sonraí neamhiomlána a shábháil, ach ní ligeann a sábháil duit cáipéis a eisiúint. Baineann athruithe ar an lógó agus ar an leagan amach le sonraisc a eisítear ina dhiaidh sin. Fanann cáipéisí a eisíodh cheana mar a bhí siad. Ní úsáidtear uimhreacha faoi dhó go deo.",
+      "Ní mór cead a bheith agat chun na sonraí seo a chur in eagar agus sraith a chruthú. Fiafraigh de riarthóir foirne faoi <strong>Socruithe airgeadais</strong> › <strong>Rochtain</strong>."
+    ]
+  },
+  "countryRules": {
+    "title": "Cad atá clúdaithe ag rialacha na tíre",
+    "text": [
+      "Leanann an tír eisithe an t-aonán gnó. Tá rialacha sonrascaidh ag Nessie do na 27 tír de chuid an AE agus don Ríocht Aontaithe. Ní mór dátaí eisiúna agus soláthair cáipéise a bheith in 2026 nó 2027, nó in 2026 mura n-úsáideann tú ceann de na dhá thacar rialacha níos sine (RA nó Seice) atá marcáilte 2026. Nuair a roghnaíonn tú tír, taispeánann cárta faoi <strong>Cáin agus rialacha</strong> a airgeadra, na rátaí CBL caighdeánacha agus laghdaithe, formáid uimhir CBL, clár na gcuideachtaí, cé chomh fada is gá taifid a choinneáil agus a staid sonrascaithe leictreonaí do 2026."
+    ],
+    "items": [
+      "Clúdaíonn na rialacha sonraisc caighdeánacha, laghdaithe, ráta nialasach agus díolmhaithe, sonraisc ó ghnó nach bhfuil clárúchán CBL aige, cúlchúiteamh idir gnólachtaí AE, easpórtálacha lasmuigh de raon CBL, agus tiontú áitiúil CBL ar shonraisc in airgeadra eachtrach.",
+      "Ní féidir le roghanna atá marcáilte <strong>(unsupported)</strong>, mar shampla cuntasaíocht airgid, an ráta cuibhe, scéimeanna corrlaigh, grúpaí CBL, féinbhilleáil agus Tuaisceart Éireann, cáipéis a eisiúint.",
+      "An Ríocht Aontaithe: teastaíonn polasaí dátaithe pointe cánach le fianaise le haghaidh CBL ar an ráta caighdeánach freisin. Taispeánann an leathanach seo an bhfuil ceann taifeadta, ach ní féidir leis ceann a chur leis. Gan é, ní féidir leat sonraisc UK ar ráta caighdeánach a eisiúint.",
+      "Poblacht na Seice: caithfidh na daoine atá freagrach as an idirbheart agus as an iontráil chuntasaíochta dearbhú a thaifeadadh sula bhféadfar cáipéis a eisiúint.",
+      "Nuair a éilíonn tír sonraisc leictreonacha struchtúrtha, deir an cárta sin. Seiceáil é seo sula dtugann tú muinín do PDF ansin."
+    ]
+  },
+  "drafts": {
+    "title": "Scríobh dréacht sonraisce",
+    "steps": [
+      "Oscail <strong>Airgeadas</strong> › <strong>Sonraisc</strong> agus roghnaigh <strong>Sonraisc nua</strong>. Tá an cnaipe céanna ar fhorbhreathnú Airgeadais. Is féidir le réamhshocruithe an eisitheora an t-airgeadra, dáta eisiúna, dáta dlite agus téarmaí íocaíochta a líonadh.",
+      "Faoi <strong>Páirtithe</strong>, roghnaigh <strong>Roghnaigh cé a ghearrfar</strong>. Cuir íocóir leis mura bhfuil an duine eile ag íoc, agus teagmháil seachadta mura seolfaidh tú an PDF ar ríomhphost. Teastaíonn seoladh ríomhphoist ón teagmháil seachadta.",
+      "Don ainm ar an gcáipéis, cuir isteach é nó roghnaigh <strong>Cóipeáil an t-ainm reatha go dtí an dréacht seo</strong>.",
+      "Faoi <strong>Doiciméad</strong>, seiceáil an t-airgeadra, na dátaí eisiúna agus dlite beartaithe, téarmaí íocaíochta agus sonraí an eisitheora.",
+      "Faoi <strong>Lines</strong>, roghnaigh <strong>Cuir líne leis</strong>. Tabhair cur síos, méid, praghas aonaid, lascaine (0 mura bhfuil ceann ann) agus ríomh cánach do gach líne: <strong>Gan ríomh cánach</strong>, <strong>Cáin curtha leis an nglan</strong> nó <strong>Cáin san áireamh sa phraghas</strong>.",
+      "Chun comhad tacaíochta a choinneáil leis an dréacht, oscail <strong>Fianaise nasctha</strong>, roghnaigh comhad atá ann a dhéanann tú a léamh, réamhamharc a dhéanamh air agus roghnaigh <strong>Nasc an comhad seo</strong>."
+    ],
+    "after": [
+      "Níl cnaipe Sábháil ann. Sábháiltear athruithe nuair a bhíonn gach réimse riachtanach bailí, agus deir an teachtaireacht os cionn an dréacht an bhfuil siad sábháilte. Má tá toradh anaithnid ar shábháil roimhe, roghnaigh <strong>Seiceáil stádas sábhála</strong>. Má shábháil duine eile leagan eile, roghnaigh <strong>Lean ar aghaidh ón leagan sábháilte</strong> agus cóipeáil ar ais na hathruithe fós ag teastáil uait ón gcinn a coinníodh thíos.",
+      "Ní chruthaíonn dréacht sonraisc ná méid dlite. Chun ceann a bhaint, roghnaigh <strong>Scrios dréacht</strong> ó <strong>Gníomhartha</strong>. Ní féidir dréacht scriosta a athchóiriú.",
+      "Is féidir le gníomhairí agus cláir naisctha obair Airgeadais a ullmhú duit chun í a sheiceáil. Féach <financeAgents>Xero, gníomhaire CFO agus ceadanna airgeadais</financeAgents>."
+    ]
+  },
+  "issue": {
+    "title": "Ullmhaigh sonraisc uimhrithe agus deimhnigh eisiúint",
+    "steps": [
+      "Oscail an dréacht sábháilte agus roghnaigh <strong>Athbhreithnigh sonraisc sábháilte</strong>. Freagair na ceisteanna faoin bhfaighteoir, an soláthar, cáin agus na dátaí, agus roghnaigh sraith uimhreacha. Roghnaigh <strong>Seiceáil na fíricí seo</strong>.",
+      "Roghnaigh <strong>Ullmhaigh cáipéis uimhrithe</strong>. Cuireann sé an uimhir in áirithe agus socraíonn sé na sonraí a athbhreithnigh tú. Níl an sonrasc eisithe fós.",
+      "Roghnaigh <strong>Oscail ullmhúchán uimhrithe</strong>, nó faigh é ina dhiaidh sin faoi <strong>Réidh le heisiúint</strong>. Roghnaigh <strong>Íosluchtaigh PDF seasta</strong>.",
+      "Seol an PDF nó tabhair rochtain don chustaiméir air ar an dáta eisiúna atá priontáilte air (UTC). Is féidir leat é a sheoladh ó Nessie, mar a thuairiscítear thíos.",
+      "Má sheol tú ar bhealach eile é, roghnaigh <strong>Nasc fianaise bhunaidh</strong> agus roghnaigh ráiteas JSON atá ceangailte le ticéad sa fhoireann seo. Taifeadann sé cathain agus conas a seoladh an PDF beacht chuig an bhfaighteoir nó conas a d’fhéadfadh sé rochtain a fháil air. Tugann <strong>Íosluchtaigh teimpléad fianaise folamh</strong> an cruth le líonadh isteach. Ansin roghnaigh <strong>Taifead an fhianaise seo</strong>.",
+      "Do cháipéis Seiceach a éilíonn dearbhuithe, úsáideann gach duine freagrach <strong>Íosluchtaigh mo dhearbhú</strong>, ceangailíonn sé a chomhad JSON le ticéad foirne agus taifeadann sé a ghlacadh féin.",
+      "Roghnaigh <strong>Críochnaigh eisiúint</strong>, ansin <strong>Deimhnigh eisiúint</strong>. Úsáid <strong>Oscail cáipéis eisithe</strong> chun an toradh a sheiceáil."
+    ],
+    "after": [
+      "Ní mheasann Airgeadas gur eisíodh an sonrasc ach tar éis duit deimhniú. Ní sheolann deimhniú aon rud. Teastaíonn tarchur taifeadta nó rochtain faighteora ar an dáta eisiúna le haghaidh eisiúint, mar sin pleanáil an PDF a sheoladh an lá sin.",
+      "Tagann sonrasc eisithe faoi <strong>Eisithe go léir</strong>. Oscail é chun na suimeanna, na díospóidí a bhaineann leis agus <strong>Íosluchtaigh PDF</strong> a fheiceáil."
+    ]
+  },
+  "email": {
+    "title": "Seol an PDF sa ríomhphost",
+    "text": [
+      "Ní mór bosca poist a bheith agat i <strong>Mail</strong> a roinntear leis an bhfoireann, teagmhálaí seachadta le seoladh ríomhphoist ar an dréacht, agus caithfidh an lá inniu a bheith mar dháta eisiúna ar an PDF (UTC)."
+    ],
+    "steps": [
+      "Sa ullmhúchán uimhrithe, íosluchtaigh an PDF seasta, ansin roghnaigh <strong>Seol an PDF sa ríomhphost</strong>.",
+      "Roghnaigh bosca poist foirne agus seiceáil an faighteoir, an t-ábhar, an ceangaltán agus an teachtaireacht.",
+      "Roghnaigh <strong>Athbhreithnigh an ríomhphost</strong>, ansin <strong>Seol an ríomhphost</strong>.",
+      "Mura bhfuil Airgeadas sábháilte an ríomhphost fós, cé gur ghlac an freastalaí poist leis, roghnaigh <strong>Taifead an tarchur</strong>. Ansin, téigh ar ais chuig an ullmhúchán agus deimhnigh an eisiúint."
+    ],
+    "after": [
+      "Mura bhfuil an toradh soiléir, roghnaigh <strong>Seiceáil stádas an tseolta</strong> sula seolann tú cóip eile. Is féidir go nglacadh an freastalaí poist leis cheana féin."
+    ]
+  },
+  "credits": {
+    "title": "Creidmheas nó cealaigh sonrasc",
+    "text": [
+      "Ceartaítear sonrasc eisithe le nóta creidmheasa. Chun sonrasc a chealú, creidmheas a shuim iomlán fhanach. Fanann an sonrasc bunaidh agus aon íocaíochtaí sa stair."
+    ],
+    "steps": [
+      "Oscail an sonrasc eisithe agus roghnaigh <strong>Athbhreithnigh an nóta creidmheasa</strong>.",
+      "Tabhair an chúis, roghnaigh na línte a laghdaíonn tú agus cuir isteach gach laghdú. Roghnaigh <strong>Seiceáil na fíricí seo</strong>.",
+      "Roghnaigh <strong>Ullmhaigh an doiciméad uimhrithe</strong>, ansin íosluchtaigh, seol agus críochnaigh é ar an mbealach céanna le sonrasc.",
+      "Oscail an nóta creidmheasa eisithe ó <strong>Airgeadas</strong> › <strong>Nótaí creidmheasa</strong>. Roghnaigh <strong>Leithdháil ar shonrasc</strong> chun an creidmheas a úsáid, nó <strong>Taifead aisíocaíocht a breathnaíodh</strong> le haghaidh airgid a d’aisíoc tú cheana féin."
+    ],
+    "after": [
+      "Is céimeanna ar leith iad eisiúint nóta creidmheasa, creidmheas a chur i bhfeidhm agus airgead a aisíoc. Ní íocann creidmheas nach leithdháiltear sonrasc, agus ní sheolann taifead aisíocaíochta aon airgead."
+    ]
+  },
+  "payments": {
+    "title": "Taifead íocaíocht agus cuir i bhfeidhm ar shonraisc",
+    "steps": [
+      "Oscail <strong>Airgeadas</strong> › <strong>Íocaíochtaí faighte</strong> agus roghnaigh <strong>Taifead airgead faighte</strong>.",
+      "Roghnaigh an fiachóir bunaidh, is é sin an cliant a bhfuil an t-airgead dlite aige. Mura duine eile a d’íoc, cuir isteach cé a d’íoc i ndáiríre.",
+      "Cuir isteach an méid, an airgeadra agus dáta an idirbhirt. Roghnaigh <strong>Roghnaigh fianaise</strong>, clóscríobh an tagairt ón ráiteas bainc nó ón aiseag airgid agus roghnaigh <strong>Úsáid an tagairt seo</strong>.",
+      "Roghnaigh <strong>Athbhreithnigh taifead</strong>, ansin <strong>Deimhnigh taifead</strong>.",
+      "Oscail an íocaíocht agus roghnaigh <strong>Leithdháil ar shonrasc</strong>. Roghnaigh an sonrasc, cuir isteach an t-airgead go hiomlán nó go páirteach agus an dáta, ansin athbhreithnigh agus deimhnigh. Má tá a fhios agat cé mhéad den leithdháileadh seo atá faoi chonspóid, cuir isteach é. Fág an réimse folamh mura bhfuil a fhios agat."
+    ],
+    "after": [
+      "Ní leithdháiltear aon rud go huathoibríoch. Fanann airgead nach leithdháiltear ar fáil, agus ní féidir é a chur i bhfeidhm ach ar shonraisc den fhiachóir, den eisitheoir agus den airgeadra chéanna.",
+      "Chun leithdháileadh a cheartú, roghnaigh <strong>Cealaigh an leithdháileadh iomlán</strong>, tabhair an chúis agus leithdháil arís é. Chun airgead a sheoladh ar ais ón méid nach bhfuil in úsáid agat cheana féin a thaifeadadh, roghnaigh <strong>Taifead aisíocaíocht a breathnaíodh</strong>.",
+      "Mura féidir le Nessie toradh taifead a dhearbhú, roghnaigh <strong>Seiceáil an toradh bunaidh</strong> sula ndéanann tú iarracht arís, ionas nach dtaifeadtar rud ar bith faoi dhó."
+    ]
+  },
+  "disputes": {
+    "title": "Taifead agus réitigh conspóid",
+    "steps": [
+      "Oscail an sonrasc eisithe ó <strong>Airgeadas</strong> › <strong>Sonraisc</strong> agus roghnaigh <strong>Taifead conspóid</strong>.",
+      "Cuir isteach na méideanna conspóideacha de réir líne, an dáta éifeachtach, an chúis agus cá ndearnadh an tuairisc, mar shampla ríomhphost nó glao.",
+      "Nuair a réitítear é, roghnaigh <strong>Réitigh an chonspóid</strong> agus taifead an dáta, an chúis agus an fhoinse."
+    ]
+  },
+  "balance": {
+    "title": "Seiceáil iarmhéid cliaint",
+    "text": [
+      "Oscail an cliant i <strong>Clients</strong> agus roghnaigh <strong>Airgeadas</strong>.",
+      "Is é <strong>Iarmhéid sonraisc</strong> an méid atá fós dlite ar shonraisc eisithe. Baineann <strong>Suíomh glan</strong> na híocaíochtaí agus na creidmheasa a taifeadadh don fhiachóir céanna nach ndearna tú a chur i bhfeidhm fós. Ciallaíonn suíomh glan diúltach go bhfuil creidmheas ag an gcliant. Taispeántar gach airgeadra ar a líne féin. Mura bhfuil na taifid riachtanacha ar fad ar fáil, deir Nessie nach bhfuil an suíomh glan ar fáil.",
+      "Mar shampla, sonrasc £120 oscailte agus íocaíocht £50 nach bhfuil cur i bhfeidhm aici fós, tugann siad iarmhéid sonraisc £120 agus suíomh glan £70."
+    ]
+  },
+  "schedule": {
+    "title": "Féach cad atá dlite agus thar am",
+    "text": [
+      "<strong>Sceideal conarthach</strong>, ar fhorbhreathnú Airgeadas agus ar radharc Airgeadas an chliaint, grúpálann sé an méid atá dlite de réir na ndátaí a comhaontaíodh ar do shonraisc. Úsáideann sé na dátaí dlite taifeadta, na leithdháileadh agus na conspóidí. Marcáiltear méideanna mar <strong>Thar am</strong>, <strong>Conspóideach</strong> nó <strong>Gan dáta dlite</strong>.",
+      "Measann an méid neamhchonspóideach a bhfuil a dháta dlite thart air mar thar am nuair nach gceadaíonn na taifid ach bealach amháin chun an t-iarmhéid a roinnt idir conspóideach agus neamhchonspóideach. Má tá roinnt iolrach indéanta, fanann an roinnt gan réiteach."
+    ]
+  },
+  "words": {
+    "title": "Cad atá i gciall na bhfocal",
+    "terms": [
+      {
+        "term": "Dréacht",
+        "meaning": "Sonrasc a bhfuil tú á scríobh. Níl uimhir aige agus níl aon rud dlite."
+      },
+      {
+        "term": "Ag fanacht le heisiúint",
+        "meaning": "Tá an uimhir curtha in áirithe agus an PDF seasta, ach níl an eisiúint taifeadta fós."
+      },
+      {
+        "term": "Eisithe",
+        "meaning": "Thaifead Airgeadas an doiciméad mar eisithe."
+      },
+      {
+        "term": "Fágtha",
+        "meaning": "An méid atá fágtha de shonrasc tar éis na n-íocaíochtaí agus na gcreidmheas leithdháilte air."
+      },
+      {
+        "term": "Ar fáil le leithdháiltear nó le haisíoc",
+        "meaning": "An chuid d’íocaíocht nó de chreidmheas nach ndearna tú a chur i bhfeidhm nó a aisíoc fós."
+      }
+    ]
+  },
+  "good": {
+    "title": "Go maith le fios",
+    "items": [
+      "Ní chruthaíonn Airgeadas naisc íocaíochta ná ní sheolann sé meabhrúcháin íocaíochta go huathoibríoch.",
+      "Clúdaíonn iarmhéideanna an méid atá taifeadta i Nessie. Ní áirítear leabhair a coinnítear in áit eile agus íocaíochtaí nach dtaifead aon duine.",
+      "Is leathanach taifead amháin é leathanach liosta, mar sin ná léigh é mar iomlán.",
+      "Taispeánann Airgeadas taifid na foirne roghnaithe amháin a cheadaíonn do rochtain duit. Coinnítear taifid gach aonáin ghnó ar leith."
+    ]
+  }
+}

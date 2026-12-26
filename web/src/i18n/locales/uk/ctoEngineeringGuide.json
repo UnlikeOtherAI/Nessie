@@ -226,6 +226,16 @@
         "<strong>Діагностика ретроспективи за трасами</strong><br/>Аналізуйте часті помилки інструментів, цикли повторних спроб і вплив правил до/після",
         "<code>nessie_retro_run_traces</code>",
         "Читання<br/><code>coding_sessions_read</code>"
+      ],
+      [
+        "<strong>Сесії кодування</strong><br/>Читати сесії T3, запускати й упорядковувати гілки та запитувати імпорт попередньої історії T3. Схвалення, реєстрація й підтвердження на комп’ютері залишаються за вами",
+        "<code>nessie_t3_catalog_http_orchestration_shellSnapshot</code><br/><code>nessie_coding_session_schema_get</code><br/><code>nessie_t3_session_rpc_orchestration_launchThread</code><br/><code>nessie_dev_thread_organize</code>, <code>nessie_dev_thread_group</code><br/><code>nessie_retained_import_issuers_list</code>, <code>nessie_retained_issuer_enrollment_request</code>, <code>nessie_retained_import_grants_list</code>",
+        "Читання / Запис<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"
+      ],
+      [
+        "<strong>Builds</strong><br/>Переглядати збірки команди та читати одну. Зупинити збірку на її сторінці в Nessie може лише той, хто має керування",
+        "<code>nessie_dev_builds_list</code><br/><code>nessie_dev_build_get</code>",
+        "Читання<br/><code>coding_sessions_read</code>"
       ]
     ],
     "recipeTitle": "Приклад: аудит і налаштування проєкту з Claude Code або Codex",

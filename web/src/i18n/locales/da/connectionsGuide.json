@@ -1,0 +1,165 @@
+{
+  "purpose": {
+    "title": "Hvad det er til",
+    "text": [
+      "Administratorer bestemmer, hvad virksomheden har forbundet for sine agenter, hvilke apps personer må eller skal forbinde, og hvilke forbundne værktøjer agenter kan bruge. Denne side dækker de opgaver. For selv at forbinde en tjeneste, se <connectApp>Forbind en tjeneste i Apps</connectApp>."
+    ]
+  },
+  "where": {
+    "title": "Sådan finder du den",
+    "items": [
+      "<strong>Admin</strong> → <strong>Virksomhedsforbindelser</strong>: delte postkasser, browserens startside og låste apps. Kun organisationsejere og -administratorer.",
+      "<strong>Admin</strong> → <strong>Apps</strong>: lås en app eller gør den obligatorisk.",
+      "<strong>Admin</strong> → <strong>Avanceret</strong> → <strong>Værktøjsregister</strong>: godkend eller deaktivér værktøjer. Kun organisationsejere og -administratorer."
+    ]
+  },
+  "company": {
+    "title": "Se, hvad virksomheden har forbundet",
+    "text": [
+      "Under <strong>Konti</strong> lister <strong>Virksomhedsforbindelser</strong> kontiene for det team, du arbejder i, og dem for hele organisationen. Hver række siger, hvem der ejer den."
+    ],
+    "steps": [
+      "Åbn <strong>Admin</strong> → <strong>Virksomhedsforbindelser</strong>.",
+      "Vælg en konto for at åbne dens side.",
+      "Brug <strong>Agenter med adgang</strong> til at vælge, hvilke agenter der må arbejde med den, <strong>Tjek adgang</strong> til at teste én agent trin for trin, og <strong>Bruges i</strong> for at se, hvad der holder op med at virke, hvis kontoen fjernes."
+    ],
+    "after": [
+      "For at se et andet teams forbindelser skifter du til det team. Hvis en forbindelse holder op med at virke, se <repair>Reparér eller afbryd en tjeneste</repair>."
+    ]
+  },
+  "mailbox": {
+    "title": "Forbind en delt postkasse",
+    "text": [
+      "En delt postkasse er en som support@ eller hello@, som teamet allerede bruger. Agenter læser den og svarer direkte fra den; intet kopieres ind i Nessie."
+    ],
+    "steps": [
+      "Åbn <strong>Admin</strong> → <strong>Virksomhedsforbindelser</strong>, og find <strong>Delte postkasser for</strong> dit team.",
+      "Indtast postkassens adresse, og fortsæt. Nessie slår indstillingerne for mailserveren op. Log ind hos udbyderen, eller indtast adgangskoden eller app-adgangskoden, den beder om.",
+      "Åbn den nye postkasse på listen, og slå de agenter til, der må bruge den."
+    ],
+    "after": [
+      "En agent skal også have postkasseværktøjerne slået til på sin egen værktøjsliste. Adgangen til en postkasse siger, hvilken postkasse den må bruge; værktøjskontakten siger, om den overhovedet må bruge postkasser.",
+      "En virksomhedsmailadresse, som Nessie leverer, sættes op et andet sted; se <emailAddresses>Virksomhedsmailadresser</emailAddresses>. For Gmail- og Drive-konti, se <google>Google Workspace</google>."
+    ]
+  },
+  "browser": {
+    "title": "Angiv cloudbrowserens startside",
+    "text": [
+      "Nessie leverer cloudbrowseren; der er ingen konto at forbinde. Afsnittet <strong>Browser</strong> under <strong>Virksomhedsforbindelser</strong> siger, om cloudbrowsere er forbundet, og hvis en pris er angivet, hvad et minut koster."
+    ],
+    "steps": [
+      "Find <strong>Startside for hele organisationen</strong> eller startsiden for dit team i afsnittet <strong>Browser</strong>.",
+      "Indtast en offentlig webadresse. En browser åbner der, før en agent går andre steder hen. Lad feltet være tomt for at følge niveauet over."
+    ],
+    "after": [
+      "Browsertid betales med forudbetalte kreditter; se <billing>Kreditter og fakturering</billing>. For at bruge en browser sammen med en agent, se <browsers>Browsere</browsers>."
+    ]
+  },
+  "locked": {
+    "title": "Lås en app",
+    "text": [
+      "Medlemmer kan ikke selv forbinde en låst app. Konti, der allerede er forbundet, fortsætter med at virke, indtil nogen fjerner dem."
+    ],
+    "steps": [
+      "Åbn <strong>Apps</strong>, åbn appen, og gå til <strong>Administrér</strong>.",
+      "Tryk på <strong>Lås for din organisation</strong>, og bekræft."
+    ],
+    "after": [
+      "De apps, du har låst, står under <strong>Låste apps</strong> på <strong>Virksomhedsforbindelser</strong>, hvor du kan låse dem op. De personer, der driver en Nessie-installation, kan også låse en app for hver organisation på den, og kun de kan fjerne den lås.",
+      "En app, der siger, at den er blokeret for din organisation, kan slet ikke forbindes."
+    ]
+  },
+  "required": {
+    "title": "Gør en app obligatorisk",
+    "text": [
+      "Hver person bliver bedt om at forbinde en obligatorisk app med sin egen konto. Et teams ejere og administratorer kan gøre en app obligatorisk for deres team. Organisationsejere og -administratorer kan også gøre den obligatorisk for hele organisationen eller for et projekt."
+    ],
+    "steps": [
+      "Åbn <strong>Apps</strong>, og åbn appen.",
+      "Har appen allerede en konto, åbner du <strong>Konti</strong>. Ellers trykker du på <strong>Forbind for dig</strong> og lader <strong>Hvem kan bruge den</strong> stå på <strong>Kun dig</strong>.",
+      "Slå <strong>Obligatorisk for hele teamet</strong>, <strong>Obligatorisk for hele organisationen</strong> eller <strong>Obligatorisk for et projekt</strong> til. For et projekt vælger du det først.",
+      "Ændr om ønsket <strong>Prioritet</strong>. Lavere tal står først på listen."
+    ],
+    "after": [
+      "Kontakten gemmes med det samme, uanset om du selv går videre og forbinder appen. Apps, der er indbygget i Nessie, kan ikke gøres obligatoriske.",
+      "En person, der ikke har forbundet en obligatorisk app, ser <strong>Påkrævede handlinger</strong>, når de logger ind eller genindlæser, med <strong>Forbind</strong> ved siden af hver app. De kan lukke det, og de vil se det igen. Et projektkrav når medlemmerne af det projekt. Gæster bliver ikke spurgt."
+    ]
+  },
+  "registry": {
+    "title": "Gennemse værktøjsregistret",
+    "text": [
+      "Registret lister hvert værktøj, en agent kan få: dem Nessie leverer, dem der kommer fra forbundne apps, og dem fra en parret session."
+    ],
+    "steps": [
+      "Åbn <strong>Admin</strong> → <strong>Avanceret</strong> → <strong>Værktøjsregister</strong>.",
+      "Snæver listen ind med fanerne <strong>Alle</strong>, <strong>Indbygget</strong>, <strong>Brugerdefineret</strong>, <strong>Apps</strong> og <strong>Session</strong>, statusfilteret eller <strong>Søg i værktøjer</strong>.",
+      "Vælg et værktøj for at læse, hvad det gør, og hvilke agenter der må bruge det."
+    ]
+  },
+  "approve": {
+    "title": "Godkend eller deaktivér et forbundet værktøj",
+    "text": [
+      "Et værktøj fra en app, der er forbundet for et team, et projekt eller en organisation, venter på gennemgang, før nogen agent må kalde det. Hvis appen senere ændrer, hvad et værktøj gør, venter det igen. Indbyggede værktøjer gennemgås ikke her."
+    ],
+    "steps": [
+      "I registret vælger du <strong>Afventer gennemgang</strong> i statusfilteret.",
+      "Åbn et værktøj, læs, hvad det gør, og tryk på <strong>Godkend</strong> eller <strong>Deaktivér</strong>.",
+      "For at afgøre flere på én gang sætter du flueben i listen, trykker på <strong>Gennemgå valgte værktøjer</strong> og derefter på <strong>Godkend valgte</strong> eller <strong>Deaktivér valgte</strong>."
+    ],
+    "after": [
+      "Kontrollér, hvad hvert værktøj gør, før du godkender det. Nogle kan ændre eller slette data. Ingen agent kan kalde et deaktiveret værktøj. Fanen <strong>Administrér</strong> på en app tilbyder også at gennemgå dens nye funktioner."
+    ]
+  },
+  "agents": {
+    "title": "Vælg hvilke agenter der får et værktøj",
+    "text": [
+      "At godkende et værktøj giver ikke altid det til en agent. Det, du gør dernæst, afhænger af, hvad værktøjets side siger under <strong>Agentadgang</strong>."
+    ],
+    "items": [
+      "Er værktøjet slået fra som standard, slår du rækken for hver agent, der skal have det, til. Slår du en række fra, fjerner du kun den tilladelse.",
+      "Ellers vælger du værktøjet på hver agents egen side sammen med resten af dens værktøjer. Se <agentAccess>Giv en agent adgang</agentAccess>."
+    ],
+    "after": [
+      "En apps side viser, hvem der kan bruge den, under <strong>Agenter med adgang</strong>. Den personlige assistent har altid alle de indbyggede værktøjer, den er berettiget til."
+    ]
+  },
+  "overrides": {
+    "title": "Se, hvad et team har sat for sig selv",
+    "text": [
+      "Åbn <strong>Admin</strong> → <strong>Teams</strong>, åbn teamet, og vælg <strong>Tilsidesættelser</strong>. Den viser de værdier, der gælder for teamet, herunder <strong>Forbundne postkasser</strong>, <strong>Browseradgang</strong> og <strong>Startside</strong>. Hver række åbner den side, hvor indstillingen ændres. Fanen udfyldes kun for det team, du arbejder i. Se <teams>Teams og din organisation</teams>."
+    ]
+  },
+  "words": {
+    "title": "Hvad ordene betyder",
+    "terms": [
+      {
+        "term": "Afventer gennemgang",
+        "meaning": "Værktøjet venter på en administrator. Ingen agent kan kalde det endnu."
+      },
+      {
+        "term": "Aktiv",
+        "meaning": "Værktøjet er godkendt eller følger med Nessie. En agent, der har fået det, kan kalde det."
+      },
+      {
+        "term": "Deaktiveret",
+        "meaning": "Ingen agent kan kalde værktøjet."
+      },
+      {
+        "term": "Låst",
+        "meaning": "Medlemmer kan ikke selv forbinde appen. Eksisterende konti fortsætter med at virke."
+      },
+      {
+        "term": "Obligatorisk",
+        "meaning": "Hver person, kravet når, bliver bedt om at forbinde sin egen konto."
+      }
+    ]
+  },
+  "good": {
+    "title": "Godt at vide",
+    "items": [
+      "Virksomhedsforbindelser er det, virksomheden er logget ind på. Apps er katalogen over tjenester, der kan forbindes.",
+      "Et andet teams forbindelser vises ikke, før du skifter til det.",
+      "At gøre en app obligatorisk forbinder den ikke for nogen: hver person logger ind med sin egen konto."
+    ]
+  }
+}

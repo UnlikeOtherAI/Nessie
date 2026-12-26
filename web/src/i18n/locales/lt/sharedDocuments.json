@@ -27,7 +27,7 @@
       "items": [
         "<strong>Paklauskite, ir jis suras dokumentą.</strong> Agentas ieško dokumentų, kuriuos leidžiama skaityti, ir atsako remdamasis jais.",
         "<strong>Stebėkite, kaip jis rašo.</strong> Kai agentas rašo ataskaitą, matote, kaip tekstas atsiranda. Sustabdykite jį bet kuriuo metu, ir nieko neišsaugoma.",
-        "<strong>Asistentas šalia kiekvieno dokumento.</strong> Paspauskite <strong>Asistentas</strong> bet kuriame atidarytame dokumente ir paprašykite pakeitimo; agentas redaguoja puslapį, kurį žiūrite.",
+        "<strong>Asistentas šalia kiekvieno dokumento.</strong> Paspauskite <strong>Puslapio asistentas</strong> bet kuriame atidarytame dokumente ir paprašykite pakeitimo; agentas redaguoja puslapį, kurį žiūrite.",
         "<strong>Gyvos spreadsheets.</strong> Agentas užpildo ar sutvarko spreadsheet, o jūs matote, kaip keičiasi langeliai, ir visi mato, kas joje yra."
       ]
     },
@@ -61,7 +61,7 @@
         "Įmeskite į jį kelis failus: kainoraštį, sutartį, praėjusio mėnesio pastabas.",
         "Pokalbyje paprašykite savo Asmeninio asistento juos perskaityti ir į tą patį aplanką parašyti vieno puslapio santrauką. Stebėkite, kaip jis rašo.",
         "Atidarykite santrauką, paspauskite <strong>Redaguoti</strong> ir pakeiskite vieną eilutę. Tada atidarykite <strong>Versijų istorija</strong>, kad pamatytumėte abi versijas.",
-        "Dešiniu pelės mygtuku spustelėkite santrauką, pasirinkite <strong>Bendrinimas…</strong> ir pasidalykite ja su kolega."
+        "Dešiniuoju pelės klavišu spustelėkite santrauką, pasirinkite <strong>Dalytis</strong> ir pasidalykite su kolega."
       ],
       "after": [
         "Kiekvienas žingsnis paaiškintas vadovuose: <documents>Dokumentai</documents>, <spreadsheets>Spreadsheets</spreadsheets> ir <folderSync>Sinchronizuoti dokumentus su kompiuteriu</folderSync>."

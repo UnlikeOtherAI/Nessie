@@ -14,11 +14,11 @@
     "items": [
       "<strong>Kanalid.</strong> Avalikud, millega saab liituda iga meeskonna liige, ja kaitstud, mida saavad avada ainult nende liikmed.",
       "<strong>Lõimed.</strong> Vastused on selle sõnumi all, millele nad vastavad, oma lugemata sõnumite arvuga, nii et põhivestlus jääb loetavaks.",
-      "<strong>Otsesõnumid.</strong> Kirjuta ühele inimesele või väikesele grupile ja muuda vestlus grupiks, kui keegi teine peab liituma.",
+      "<strong>Otsesõnumid.</strong> Kirjuta ühele inimesele või väikesele grupile. Et kaasata rohkem inimesi, alusta kanalit.",
       "<strong>Mainimised ja teavitused.</strong> Maini inimest või agenti. Lugemata sõnumite arv ja kell näitavad, mis ootab, ning mainimine jõuab sinu arvutisse või telefoni teavitusena.",
       "<strong>Failid.</strong> Lohista fail sõnumisse. Iga vestlus hoiab oma faile ühel vahekaardil ning üks vajutus salvestab faili jaotisse Dokumendid.",
       "<strong>Reaktsioonid, muudatused ja otsing.</strong> Reageeri emojiga, muuda või kustuta, mis kirjutasid, ja otsi kanali sõnumeid.",
-      "<strong>Kõned.</strong> Alusta vestlusest kõnet ja see helistab selle liikmetele. Kõne ise toimub koosolekuteenuses, mida sinu meeskond kasutab, näiteks Google Meetis või Jitsis.",
+      "<strong>Kõned.</strong> Alusta vestlusest kõnet ja see helistab vestluses olevatele inimestele. Kõne ise toimub teenuses, mida sinu meeskond kasutab, näiteks Google Meet, Jitsi või Microsoft Teams.",
       "<strong>Webhookid.</strong> Sinu teised süsteemid saavad kanalisse postitada: build lõppes, tuli tellimus."
     ]
   },

@@ -116,23 +116,25 @@ export const ticketWorkToolRefusal = (
 /**
  * Where a `ticket.work` run may put what it read from its machine
  * (docs/plans/2026-09-23-ticket-driven-agents/machine-access.md → "Disclosure"):
- * only that ticket's comments and its work thread — the run's own replies. The
+ * only that ticket (its comments, checklists and evals) and its work thread — the run's own replies. The
  * run is stamped with its thread's channel as the launch conversation, which
  * already admits host output to that project's board; this is narrower. Once
  * a machine has answered, every tool that writes somewhere else refuses:
  * another channel, another ticket, a document, a mail, a peer. What stays:
- * commenting on, moving or transitioning its own ticket — the other ticket a
- * call names is refused at `authorizeToolExecution`
+ * commenting on, moving or transitioning its own ticket, and its checklists
+ * and evals — the other ticket a call names is refused at `authorizeToolExecution`
  * (`ticketWorkStandingRefusal`), and `ticket_comment_add` admits only this
  * ticket anyway (`assertProjectWriteDestination`) — `check_back_in`, which
  * writes only its own reminder, and the coding session tools, which are the
  * machine's own and are not builtins.
  */
 export const TICKET_WORK_HOST_OUTPUT_REFUSAL = 'This run has read the machine\'s output, which may be posted only to '
-  + 'this ticket\'s comments and its work thread: say it there instead.'
+  + 'this ticket (comments, checklists, evals) and its work thread: say it there instead.'
 
 export const TICKET_WORK_HOST_OUTPUT_WRITES: ReadonlySet<string> = new Set([
   'ticket_comment_add', 'ticket_move', 'ticket_transition', 'check_back_in',
+  // Read by exactly the people who read the ticket's comments.
+  'ticket_checklist_apply', 'ticket_checklist_step_update', 'ticket_evals_update',
   // Each Dev handler verifies the exact work and project from the run and the
   // session or task. No arbitrary Dev destination or general ticket edit is admitted.
   'dev_thread_start', 'dev_thread_send', 'dev_thread_recover', 'dev_thread_interrupt', 'dev_thread_coordinate',

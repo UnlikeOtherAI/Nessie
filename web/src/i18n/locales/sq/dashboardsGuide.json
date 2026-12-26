@@ -173,5 +173,30 @@
     "after": [
       "Vetëm personat me leje për ta fshirë panelin e shohin këtë veprim. Fshirja e heq përgjithmonë panelin, bisedën e tij të përbashkët dhe përditësimet e planifikuara."
     ]
+  },
+  "dataSources": {
+    "title": "Nga vjen të dhënat e panelit",
+    "text": [
+      "Një widget lexon nga një burim. Ka tre lloje të dhënash që mund të përdorë një panel."
+    ],
+    "items": [
+      "Biletat e vetë projektit. Kërkoje Dashboard Designer; nuk duhet lidhje ose token.",
+      "Një shërbim i lidhur, i lexuar përmes HTTPS. Mund të rifreskohet sipas një orari.",
+      "Një skedar që bashkëngjit në bisedë. Është një import statik: shfaq skedarin siç ishte dhe nuk rifreskohet."
+    ],
+    "after": [
+      "Nëse shton vetë një widget dhe nuk ka asgjë për të zgjedhur, paneli thotë <strong>Nuk ka ende burime të dhënash të lidhura</strong>. Kërko te Dashboard Designer të krijojë një burim, ose zgjidh <strong>Hap Apps dhe lidhjet</strong> për të <connections>lidhur një aplikacion</connections> më parë.",
+      "Kur një panel është hapur pranë një bisede, <strong>Shënimet e burimit</strong> nën të liston çdo burim që mund ta shohësh dhe e shënon si <strong>Burim HTTPS</strong> ose <strong>import statik</strong>."
+    ]
+  },
+  "rename": {
+    "title": "Riemëro një panel",
+    "steps": [
+      "Hap panelin dhe zgjidh emrin e tij në krye.",
+      "Shkruaj emrin e ri dhe shtyp Enter. Escape e mban emrin e vjetër. Në aplikacionet për telefon dhe tablet, zgjidh <strong>Riemëro panelin</strong> në menynë lart djathtas."
+    ],
+    "after": [
+      "Riemërimi është për personin që krijoi panelin dhe për pronarët dhe administratorët e organizatës. Panelet e një projekti të arkivuar nuk mund të riemërohen."
+    ]
   }
 }

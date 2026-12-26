@@ -1,0 +1,79 @@
+{
+  "goal": {
+    "title": "Ką darysite",
+    "text": [
+      "Nustatysite išgalvotos dizaino studijos „Juniper Studio“ komandą. Pabaigoje jūsų komanda turės savo pavadinimą ir paveikslėlį, du kolegos bus pakviesti, vienas iš jų bus administratorius, o jūsų profilyje bus rodoma jūsų nuotrauka ir vardas, kuriuo agentai jus kreipsis."
+    ],
+    "items": [
+      "„Nessie Cloud“ paskyra, kuri valdo organizaciją, pavyzdžiui ta, kuria ką tik prisiregistravote. Žr. <signUp>Pradėkite naudotis „Nessie Cloud“</signUp>.",
+      "Dviejų kolegų el. pašto adresai.",
+      "Kvadratinis paveikslėlis komandai ir jūsų nuotrauka PNG arba JPEG failais. Komandos paveikslėlis turi būti 1 MB arba mažesnis."
+    ]
+  },
+  "name": {
+    "title": "1. Pavadinkite komandą",
+    "text": [
+      "Jūsų pavadinimas ir paveikslėlis parodo kolegoms, į kurią komandą jie prisijungė. Juos keisti gali tik organizacijos savininkai ir administratoriai."
+    ],
+    "steps": [
+      "Kairiajame šone pasirinkite <strong>Administravimas</strong>, tada <strong>Žmonės</strong>. Skiltyje <strong>Žmonės ir organizacija</strong> pasirinkite <strong>Komandos</strong> ir paspauskite savo komandą. Atsidaro skirtukas <strong>Bendra</strong>.",
+      "Lauke <strong>Komandos pavadinimas</strong> įveskite <strong>Juniper Studio</strong> ir paspauskite Enter. Puslapyje rašoma <strong>Išsaugota</strong>.",
+      "Skiltyje <strong>Komandos avataras</strong> paspauskite <strong>Įkelti paveikslėlį</strong> ir pasirinkite komandos paveikslėlį. Naujas paveikslėlis atsiranda šalia mygtuko."
+    ],
+    "after": [
+      "Komandos perjungiklis dabar rodo „Juniper Studio“ ir jos paveikslėlį."
+    ]
+  },
+  "invite": {
+    "title": "2. Pakvieskite du kolegas",
+    "text": [
+      "Prieš ką nors kviesdami, nustatykite, ką nauji nariai gali atidaryti. Nariai visada gali naudotis Docs ir Channels."
+    ],
+    "steps": [
+      "Pasirinkite <strong>Administravimas</strong>, tada <strong>Žmonės</strong>. Skirtuke <strong>Nariai</strong> atidarykite <strong>Komandos skilčių numatytieji nustatymai</strong> ir nustatykite <strong>Dev</strong> į <strong>Uždrausti</strong>, nes studijoje niekas nerašo programinės įrangos. Kitas skiltis palikite kaip yra.",
+      "Paspauskite <strong>Kviesti žmones</strong> ir pasirinkite <strong>Kviesti el. paštu</strong>. Lauke <strong>El. paštas</strong> įveskite <strong>sam@example.com</strong>, naudodami tikrą savo kolegos adresą, tada lauke <strong>Vardas (neprivaloma)</strong> įveskite <strong>Sam</strong> ir paspauskite <strong>Siųsti kvietimą</strong>. Pranešime rašoma <strong>Kvietimas išsiųstas</strong>.",
+      "Antrąjį kolegą pakvieskite tokiu pačiu būdu, su jo adresu ir vardu <strong>Priya</strong>.",
+      "Atidarykite skirtuką <strong>Laukiantys kvietimai</strong>. Abu kvietimai rodomi, kol kolegos jų nepriims el. paštu."
+    ]
+  },
+  "admin": {
+    "title": "3. Padarykite vieną kolegą administratoriumi",
+    "text": [
+      "Pakviesti žmonės prisijungia kaip nariai. Sam padės jums vadovauti komandai, todėl Sam taps administratoriumi. Tai darykite, kai Sam jau priims kvietimą."
+    ],
+    "steps": [
+      "Skirtuke <strong>Nariai</strong> paspauskite Sam.",
+      "Skiltyje <strong>Pareigos</strong> pasirinkite <strong>Administratorius</strong>. Pakeitimas išsaugomas, kai jį pasirenkate."
+    ],
+    "after": [
+      "Sam eilutėje skirtuke <strong>Nariai</strong> dabar rodoma <strong>Administratorius</strong>. Priya lieka <strong>Narys</strong>."
+    ]
+  },
+  "profile": {
+    "title": "4. Nustatykite savo profilį",
+    "steps": [
+      "Atidarykite savo paskyros meniu ir pasirinkite <strong>Jūsų nustatymai</strong>, tada <strong>Profilis</strong>, jei jis dar neatidarytas.",
+      "Po savo nuotrauka paspauskite <strong>Pakeisti nuotrauką</strong> (jei nuotraukos nėra, rašoma <strong>Įkelti nuotrauką</strong>), pasirinkite failą, nustatykite jo vietą ir paspauskite <strong>Išsaugoti nuotrauką</strong>. Pasirodo jūsų nauja nuotrauka.",
+      "Skiltyje <strong>Kaip atrodote</strong> lauke <strong>Vardas arba kreipinys</strong> įveskite, kaip agentai turėtų jus vadinti, pavyzdžiui <strong>Alex</strong>, ir paspauskite <strong>Išsaugoti</strong>. Puslapyje rašoma <strong>Išsaugota.</strong>"
+    ]
+  },
+  "check": {
+    "title": "Patikrinkite, ar viskas veikia",
+    "text": [
+      "Komandos perjungiklis rodo <strong>Juniper Studio</strong> su jūsų nuotrauka. <strong>Administravimas</strong> → <strong>Žmonės</strong> rodo jus, o kai Sam ir Priya priims kvietimus, – ir juos."
+    ],
+    "items": [
+      "Kvietimas neišsiųstas, nes Nessie prašo mokėjimo arba sako, kad visos vietos užimtos: žr. <seats>Vietos ir kvietimai</seats>.",
+      "Kvietime rašoma <strong>Laukiama, kol organizacijos administratorius tai patvirtins.</strong>: pirmiausia jį turi patvirtinti jūsų prisijungimo paslaugos teikėjas. Žr. <approval>Kvietimai, laukiantys patvirtinimo</approval>."
+    ]
+  },
+  "next": {
+    "title": "Kas toliau",
+    "items": [
+      "<firstChannel>Pradėkite kanalą, kalbėkitės, atsakykite gijoje ir skambinkite</firstChannel>.",
+      "<roles>Pasirinkite tinkamą prieigos lygį</roles> paaiškina kiekvieną vaidmenį ir skilties nustatymą.",
+      "<teams>Komandos ir jūsų organizacija</teams> apima organizacijos pavadinimą, logotipą, spalvas ir daugiau komandų.",
+      "<yourSettings>Jūsų nustatymai</yourSettings> apima pranešimus, išvaizdą ir prijungtas paskyras."
+    ]
+  }
+}

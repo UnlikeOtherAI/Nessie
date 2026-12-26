@@ -14,11 +14,11 @@
     "items": [
       "<strong>Kanaler.</strong> Offentlige, som alle i teamet kan deltage i, og beskyttede, som kun medlemmerne kan åbne.",
       "<strong>Tråde.</strong> Svar står under den besked, de besvarer, med deres egen tæller for ulæste, så hovedchatten er til at læse.",
-      "<strong>Direkte beskeder.</strong> Skriv til én person eller en lille gruppe, og gør en samtale til en gruppe, når en anden skal med.",
+      "<strong>Direkte beskeder.</strong> Skriv til én person eller en lille gruppe. For at få flere med starter du en kanal.",
       "<strong>Omtaler og notifikationer.</strong> Nævn en person eller en agent. Tællere for ulæste og en klokke viser, hvad der venter, og en omtale når din computer eller telefon som notifikation.",
       "<strong>Filer.</strong> Slip en fil i en besked. Hver samtale samler sine filer på ét faneblad, og ét tryk gemmer en fil i Dokumenter.",
       "<strong>Reaktioner, redigering og søgning.</strong> Reagér med en emoji, redigér eller slet det, du skrev, og søg i en kanals beskeder.",
-      "<strong>Opkald.</strong> Start et opkald fra en samtale, så ringer det på enhederne hos dem, der er med i den, som ved et telefonopkald. Selve opkaldet kører i den mødetjeneste, dit team bruger, for eksempel Google Meet eller Jitsi.",
+      "<strong>Opkald.</strong> Start et opkald fra en samtale, og det ringer til de personer, der er i den. Selve opkaldet kører i den mødetjeneste, dit team bruger, f.eks. Google Meet, Jitsi eller Microsoft Teams.",
       "<strong>Webhooks.</strong> Dine andre systemer kan skrive i en kanal: Build gennemført, en ordre er kommet ind."
     ]
   },

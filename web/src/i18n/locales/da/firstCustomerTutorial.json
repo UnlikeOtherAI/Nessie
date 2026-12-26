@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Det skal du gøre",
+    "text": [
+      "Sæt en chatboble på din hjemmeside, lad en agent svare en besøgende ud fra dine egne noter, og overtag derefter samtalen og svar selv. Du får én fungerende kanal, hvis beskeder ankommer i Clients-indbakken. Eksemplet er en café ved navn Juniper Café."
+    ],
+    "items": [
+      "En hjemmeside, du kan redigere, eller en person, der kan indsætte én linje kode i den.",
+      "Et område i Dokumenter med <strong>Synlighed</strong> sat til <strong>Organisation</strong>, med en udgivet side med dine åbningstider. Se <space>Opret et område</space> og <publish>Skriv og udgiv</publish>.",
+      "Alle i teamet kan udføre resten af disse trin."
+    ]
+  },
+  "create": {
+    "title": "1. Opret chatten",
+    "steps": [
+      "Åbn <strong>Clients</strong>, og tryk på <strong>+</strong> ved siden af <strong>Indbakke</strong>. Dialogen <strong>Tilføj en kanal</strong> åbnes.",
+      "Under <strong>Chat på hjemmesiden</strong> trykkes på <strong>Tilføj chat på hjemmesiden</strong>. En kort formular erstatter listen over kanaler.",
+      "Navngiv den <strong>Juniper Café-hjemmeside</strong>, indtast din hjemmesides adresse under <strong>Hvilken hjemmeside er den til?</strong>, og tryk på <strong>Opret</strong>. Skriv adressen præcis, som besøgende ser den, uden https://, for www.juniper.example og juniper.example tæller som to sider. Chattens designside åbnes med en forhåndsvisning."
+    ]
+  },
+  "agent": {
+    "title": "2. Lad en agent svare",
+    "text": [
+      "Nessie har en indbygget Support-agent. Den svarer kun ud fra de mapper, du giver den, og overdrager chatten til dit team, når svaret ikke findes der."
+    ],
+    "steps": [
+      "Under <strong>Hvem svarer</strong> trykkes på <strong>Lad Support svare automatisk</strong>. Support vises under <strong>Agenter</strong> med rollen <strong>Svarer automatisk</strong>.",
+      "Under <strong>Svar fra disse mapper</strong> vælges dit område under <strong>Tilføj mappe</strong>. Dets navn vises over listen."
+    ]
+  },
+  "install": {
+    "title": "3. Sæt den på din hjemmeside",
+    "steps": [
+      "Under <strong>Sæt den på din hjemmeside</strong> trykkes på <strong>Kopiér kode</strong>, og linjen indsættes på din side lige før det afsluttende body-tag. Udgiv derefter siden. Den, der driver siden, kan gøre det for dig.",
+      "Åbn din hjemmeside, klik på chatboblen, og send <strong>Har I åbent på søndag?</strong>. Svaret fra Support vises i chatten, og designsidens status ændres til, at chatten er live på din side."
+    ]
+  },
+  "answer": {
+    "title": "4. Svar selv",
+    "steps": [
+      "Åbn <strong>Clients</strong> › <strong>Indbakke</strong> › <strong>Ikke tildelt</strong>, og åbn samtalen. En linje øverst i samtalen siger, at automatiske svar er slået til.",
+      "Tryk på <strong>Overtag</strong>. Agenten holder op med at svare i denne samtale.",
+      "Skriv under <strong>Svar</strong> <strong>Ja, vi har åbent på søndag fra ni til to.</strong>, og tryk på <strong>Send</strong>. Den besøgende ser din besked i chatten på din hjemmeside."
+    ],
+    "after": [
+      "For at give samtalen tilbage til Support trykkes på <strong>Genoptag automatiske svar</strong>."
+    ]
+  },
+  "check": {
+    "title": "Kontrollér, at det virkede",
+    "text": [
+      "Den besøgendes spørgsmål, agentens svar og dit svar står alle i én samtale under <strong>Indbakke</strong>. Hvis noget mangler:"
+    ],
+    "items": [
+      "<strong>Ingen boble på din hjemmeside.</strong> Adressen under <strong>Gem den sikkert</strong> skal passe præcis med siden. Når en side afvises, nævner designsiden den og tilbyder en knap til at tilføje den. <website>Sæt en chat på din hjemmeside</website> har mere.",
+      "<strong>Intet svar fra Support.</strong> Designsidens status siger, når ingen mappe er valgt, eller ingen agent svarer. Kontrollér, at siden i dit område er udgivet, så Nessie kan søge i den."
+    ]
+  },
+  "next": {
+    "title": "Det næste",
+    "items": [
+      "<services>Hvem der kan svare, og hvad agenter må gøre</services>",
+      "<inbox>Tildel, afslut og skriv samtaler</inbox>",
+      "<crm>Før en registrering af de personer, der skriver</crm>",
+      "<outreach>Send én besked til en liste over kontakter</outreach>"
+    ]
+  }
+}

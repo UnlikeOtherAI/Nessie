@@ -63,6 +63,22 @@
         "<strong>Netko je prije promijenio redak.</strong> Ćelija prikazuje najnoviju vrijednost, a poruka kaže tko ju je promijenio. <strong>Koristi moju</strong> vraća vašu vrijednost."
       ]
     },
+    "column": {
+      "title": "Postavite stupac",
+      "steps": [
+        "Pritisnite <strong>+</strong> na kraju zaglavlja da dodate stupac. Da biste ga promijenili, otvorite njegov izbornik i odaberite <strong>Uredi stupac</strong>. <strong>Umetni stupac lijevo</strong> i <strong>Umetni stupac desno</strong> dodaju stupac pokraj njega.",
+        "Upišite <strong>Naziv</strong> i odaberite <strong>Vrstu</strong>.",
+        "Za Broj ili Cijeli broj možete zadati <strong>Jedinicu</strong>, kao što je € ili kg, a za Broj i <strong>Decimalna mjesta</strong>, od 0 do 10. Za Izbor navedite <strong>Izbore</strong> pomoću <strong>Dodaj izbor</strong> i strelicama ih poredajte.",
+        "Pod <strong>Što sadrži</strong> opišite što ide u stupac.",
+        "Uključite <strong>Ne smije biti prazno</strong> ili <strong>Bez duplikata</strong> ako ih trebate.",
+        "Pritisnite <strong>Dodaj stupac</strong> ili <strong>Spremi</strong>."
+      ],
+      "after": [
+        "Ako postojeći retci stoje na putu, Nessie kaže koliko ih je i nudi <strong>Prikaži ove retke</strong>. Promjena vrste koja bi isprazni vrijednosti to kaže na gumbu prije nego što ga pritisnete. Izbor koji retci još koriste ne može se ukloniti dok ne promijenite te retke.",
+        "<strong>Za agente</strong> pokazuje ključ kojim agenti zovu stupac kada uređujete stupac.",
+        "<strong>Sakrij</strong> u izborniku stupca uklanja ga iz tablice bez brisanja; gumb <strong>Stupci</strong> ga vraća."
+      ]
+    },
     "filter": {
       "title": "Filtriranje, sortiranje i sažimanje",
       "text": [
@@ -74,7 +90,9 @@
         "<strong>Stupci</strong> prikazuje i skriva stupce.",
         "<strong>Sažmi</strong> grupira redke po jednom do tri stupca i prikazuje, za svaku grupu, <strong>Broj redaka</strong> i, ako želite, zbrojeve, prosjeke, najmanju ili najveću vrijednost, ili koliko različitih vrijednosti ima stupac. Kliknite grupu da vidite njezine redke.",
         "<strong>Pretraži ovu tablicu</strong> pronalazi redke u kojima neki tekstualni stupac sadrži ono što upišete.",
-        "Red ispod mreže može prikazati zbroj za svaki stupac: <strong>Dodaj ukupno</strong>, zatim odaberite Ispunjeno, Prazno, Različite vrijednosti, Ukupno, Prosjek, Najniža ili Najviša. Broji retke koje prikazuju filtar i pretraga."
+        "Red ispod mreže može prikazati zbroj za svaki stupac: <strong>Dodaj ukupno</strong>, zatim odaberite Ispunjeno, Prazno, Različite vrijednosti, Ukupno, Prosjek, Najniža ili Najviša. Broji retke koje prikazuju filtar i pretraga.",
+        "<strong>Datumi u filtru.</strong> Stupac s datumom može biti i <strong>ovaj tjedan</strong>, <strong>ovaj mjesec</strong>, <strong>prošli mjesec</strong> ili <strong>u zadnjih… dana</strong>.",
+        "<strong>Datumi u sažetku.</strong> Kada grupirate po stupcu s datumom, odaberite <strong>po danu</strong>, <strong>po tjednu</strong>, <strong>po mjesecu</strong> ili <strong>po godini</strong>. Početno je po mjesecu."
       ]
     },
     "ask": {
@@ -88,6 +106,21 @@
       "after": [
         "Ako rečenica nije ono što ste mislili, pritisnite <strong>Promijeni</strong> i prilagodite uvjete klikom. <strong>Napravi ručno</strong> otvara isti graditelj bez ikakvih pitanja. Pitanje samo čita tablicu, pa nikada ne mijenja redak.",
         "Nessie koristi AI model vašeg tima da pitanje pretvori u upit. Modelu šalje stupce ove tablice i vaših drugih tablica, nikada retke."
+      ]
+    },
+    "askCode": {
+      "title": "Uredite pitanje kao kod",
+      "text": [
+        "Uređivač koda ispisuje pitanje u cijelosti. Može izraziti uvjete koje graditelj ne može nacrtati, kao što je grupa unutar grupe."
+      ],
+      "steps": [
+        "U <strong>Postavi pitanje</strong> pritisnite gumb ⋯ na vrhu okna i odaberite <strong>Uredi kao kod (napredno)</strong>.",
+        "Promijenite tekst pod <strong>Kao kod</strong>. Stupci su imenovani ključevima koje agenti koriste, prikazanima pod <strong>Za agente</strong> kada uređujete stupac.",
+        "Pritisnite <strong>Primijeni</strong>. Ako nešto nije u redu, rečenice ispod uređivača kažu što i gdje, a ništa se ne mijenja.",
+        "Pritisnite <strong>Pokreni</strong>."
+      ],
+      "after": [
+        "Ako graditelj može prikazati vaše pitanje, otvara se s njim. Ako ne može, pitanje ostaje kao kod, a <strong>Pokreni</strong> ga koristi kako je napisano. <strong>Zatvori kod</strong> zatvara uređivač, a <strong>Sastavi ručno</strong> otvara graditelj."
       ]
     },
     "views": {
@@ -111,6 +144,18 @@
         "Tko god može vidjeti tablicu, može mijenjati i njezine retke i stupce. Povijest i poništavanje su sigurnosna mreža.",
         "Da biste promijenili tko može vidjeti tablicu, otvorite njezin izbornik <strong>Više</strong>, odaberite <strong>Postavke tablice</strong> i promijenite <strong>Tko je može vidjeti i mijenjati</strong>. Otvaranje tablice projekta cijelom timu nudi se samo osobi koja može mijenjati taj projekt, i to samo osoba, nikada agent.",
         "Tablica koju netko ne može vidjeti ne pojavljuje se na njegovu popisu. Timovi nikada ne vide tablice drugih timova."
+      ]
+    },
+    "manage": {
+      "title": "Pronađite, preimenujte, povežite ili obrišite tablicu",
+      "steps": [
+        "U <strong>Dokumentima</strong> otvorite <strong>Tablice podataka</strong>, upišite <strong>Pronađi tablicu po nazivu</strong> i otvorite tablicu.",
+        "Da je preimenujete, pritisnite njezin naziv na vrhu, upišite novi i pritisnite Enter. Naziv se može promijeniti i u <strong>Više</strong> → <strong>Postavke tablice</strong>.",
+        "Da nekoga uputite na nju, odaberite <strong>Više</strong> → <strong>Kopiraj poveznicu</strong>. Osobi je i dalje potreban pristup tablici da bi je otvorila.",
+        "Da je obrišete, odaberite <strong>Više</strong> → <strong>Obriši tablicu</strong> i potvrdite."
+      ],
+      "after": [
+        "Obrisanu tablicu može se vratiti 30 dana iz <strong>Nedavno obrisano</strong>."
       ]
     },
     "agents": {

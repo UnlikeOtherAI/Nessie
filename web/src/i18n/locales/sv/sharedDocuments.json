@@ -27,7 +27,7 @@
       "items": [
         "<strong>Fråga, så hittar den dokumentet.</strong> En agent söker bland de dokument den får läsa och svarar utifrån dem.",
         "<strong>Se den skriva.</strong> När en agent skriver en rapport ser du texten komma när den skrivs. Stoppa den när som helst och inget sparas.",
-        "<strong>En assistent bredvid varje dokument.</strong> Tryck på <strong>Assistent</strong> på vilket öppet dokument som helst och be om en ändring; agenten redigerar sidan du tittar på.",
+        "<strong>En assistent bredvid varje dokument.</strong> Tryck på <strong>Sidassistent</strong> på valfritt öppet dokument och be om en ändring; agenten redigerar sidan du tittar på.",
         "<strong>Levande spreadsheets.</strong> En agent fyller i eller städar ett spreadsheet medan du ser cellerna ändras, och alla ser vem som är i det."
       ]
     },
@@ -61,7 +61,7 @@
         "Dra in några filer i den: en prislista, ett avtal, förra månadens anteckningar.",
         "I en konversation ber du din personliga assistent läsa dem och skriva en sammanfattning på en sida i samma mapp. Se den skriva.",
         "Öppna sammanfattningen, tryck på <strong>Redigera</strong> och ändra en rad. Öppna sedan <strong>Versionshistorik</strong> för att se båda versionerna.",
-        "Högerklicka på sammanfattningen, välj <strong>Delning…</strong> och dela den med en kollega."
+        "Högerklicka på sammanfattningen, välj <strong>Dela</strong> och dela den med en kollega."
       ],
       "after": [
         "Varje steg förklaras i guiderna: <documents>Dokument</documents>, <spreadsheets>Spreadsheets</spreadsheets> och <folderSync>Synkronisera dokument till din dator</folderSync>."

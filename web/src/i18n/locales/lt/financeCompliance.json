@@ -1,0 +1,119 @@
+{
+  "purpose": {
+    "title": "Kam skirta atitiktis ir registrai",
+    "text": [
+      "<strong>Atitiktis ir registrai</strong> visus jūsų verslų pateikimo terminus laiko viename sąraše, primena komandai prieš jiems atsirandant ir įrašo pakeitimus oficialiuose verslo registruose. Ji nerengia ir nesiunčia jokių deklaracijų."
+    ]
+  },
+  "where": {
+    "title": "Kur tai rasti",
+    "items": [
+      "<strong>Finansai</strong> meniu pasirinkite <strong>Atitiktis ir registrai</strong>.",
+      "Iš verslų sąrašo <strong>Finansų nustatymai</strong> › <strong>Įmonių subjektai</strong> ir iš verslo parinkiklio Finansų apžvalgoje galite atidaryti jį vienam verslui."
+    ]
+  },
+  "before": {
+    "title": "Prieš pradedant",
+    "text": [
+      "Pirmiausia pridėkite savo verslus su jų šalimi, registracijos numeriu ir PVM registracija: žr. <finance>Finansai: pradžia</finance>. Šį puslapį gali peržiūrėti kiekvienas, turintis kasos knygos prieigą. Pridėti, generuoti ar ką nors keisti reikia vaidmens <strong>Buhalteris</strong> ar lygiaverčio leidimo."
+    ]
+  },
+  "deadlines": {
+    "title": "Sugeneruokite verslo terminus",
+    "steps": [
+      "Skirtuke <strong>Terminai</strong> pasirinkite vieną verslą <strong>Filtruoti pagal subjektą</strong>.",
+      "Pasirinkite <strong>Mokestinis laikotarpis</strong> (2025, 2026 arba 2027).",
+      "Pasirinkite <strong>Sugeneruoti 2026 m. kalendorių</strong>, vietoj 2026 įrašydami savo metus."
+    ],
+    "after": [
+      "Nessie sukuria terminus pagal verslo šalį, tipą, PVM registraciją ir finansinius metus bei pradeda stebėti jo pagrindinį nacionalinį registrą. Datas patikrinkite su savo buhalteriu: jos paimtos iš Nessie taisyklių sąrašo, o jūsų atvejis gali skirtis, pavyzdžiui dėl pratęsimo.",
+      "Generuojant tuos pačius metus iš naujo, išsaugomos datos, kurias pakeitėte."
+    ]
+  },
+  "add": {
+    "title": "Pridėkite savo terminą",
+    "steps": [
+      "Pasirinkite <strong>Pridėti priminimą / terminą</strong>.",
+      "Įveskite <strong>Įmonės subjektas</strong>, <strong>Pavadinimą</strong>, <strong>Institucija</strong> ir <strong>Apmokėjimo terminas</strong>. Pasirinkite <strong>Kategorija</strong>, <strong>Eksporto formatas</strong> ir <strong>Periodiškumas</strong>, ir jei norite, pridėkite pastabas.",
+      "Lauke <strong>Priminimo dienos prieš (atskirtos kableliais)</strong> palikite 30, 14, 7, 3, 1 arba įveskite iki 12 skaičių nuo 0 iki 365.",
+      "Pasirinkite <strong>Išsaugoti terminą</strong>."
+    ]
+  },
+  "adjust": {
+    "title": "Pakeiskite datą arba pažymėkite pateikimą kaip atliktą",
+    "steps": [
+      "Norėdami perkelti datą ar pakeisti jos priminimus, pasirinkite <strong>Keisti datą ir priminimus</strong>, įveskite naują <strong>Apmokėjimo terminas</strong> ir <strong>Koregavimo priežastis</strong>, tada pasirinkite <strong>Išsaugoti pakeitimus</strong>.",
+      "Kai pateikimas atliktas, pasirinkite <strong>Pažymėti kaip pateiktą</strong>."
+    ],
+    "after": [
+      "Pakeistas terminas rodo ir naują datą, ir įstatyminę. <strong>Pažymėti kaip pateiktą</strong> tik įrašo tai Nessie, sustabdo jo priminimus ir šiame puslapyje negali būti atšaukta. Norėdami išlaikyti patį pateikimą kaip įrodymą, susiekite jį iš užduoties mėnesio pabaigos puslapyje: žr. <ledger>Didžioji knyga, ataskaitos ir mėnesio pabaiga</ledger>."
+    ]
+  },
+  "reminders": {
+    "title": "Priminimai",
+    "text": [
+      "Priminimo dienomis Nessie išsiunčia pranešimą komandos nariams, kurie gali naudoti Finansus. Pasirinkite pranešimą, kad atidarytumėte to verslo terminus."
+    ]
+  },
+  "registers": {
+    "title": "Stebėkite nacionalinį registrą",
+    "steps": [
+      "Atidarykite <strong>Nacionaliniai registrai</strong> ir pasirinkite <strong>Stebėti registrą</strong>.",
+      "Pasirinkite <strong>Įmonės subjektas</strong> ir įveskite jo <strong>Išorinis įmonės ID</strong> — numerį tame registre.",
+      "Pasirinkite <strong>Stebėjimo režimas</strong>, tada <strong>Išsaugoti stebėjimą</strong>."
+    ],
+    "after": [
+      "Nessie pati gali tikrinti Čekijos ARES registrą, Jungtinės Karalystės Companies House, Prancūzijos Annuaire des Entreprises ir Suomijos PRH (<strong>Auto API</strong>), maždaug kas šešias valandas; <strong>Tikrinti dabar</strong> patikrina iš karto. Kitoms šalims naudokite <strong>Atidaryti portalą</strong>, susiraskite verslą ir pasirinkite <strong>Įrašyti registro patikrinimą</strong>, kad įvestumėte teisinį pavadinimą, būseną, PVM būseną ir artimiausius terminus. Jei automatinis patikrinimas nepavyksta, įrašykite jį rankiniu būdu tuo pačiu būdu."
+    ]
+  },
+  "changes": {
+    "title": "Peržiūrėkite registro pakeitimus",
+    "text": [
+      "Kai patikrinimas skiriasi nuo ankstesnio, jis atsiranda skyriuje <strong>Naujausi registro pakeitimai</strong> pažymėtas <strong>Reikia peržiūros</strong>, su senomis ir naujomis reikšmėmis. Pirmasis verslo patikrinimas išvardija visas rastas reikšmes.",
+      "Nessie pakeitimą taiko iš karto: atnaujina verslo teisinį pavadinimą, PVM duomenis ir sąskaitų ar patvirtinimo pareiškimų terminus. <strong>Patvirtinti</strong> tik įrašo, kad matėte pakeitimą, todėl patikrinkite verslą ir jo terminus bei ištaisykite, kas neteisinga."
+    ]
+  },
+  "catalogue": {
+    "title": "Pažiūrėkite, ko kiekviena šalis reikalauja",
+    "text": [
+      "Skirtuke <strong>28 šalių eksportai</strong> išvardytos 27 ES šalys ir Jungtinė Karalystė: mokesčių institucija, pateikimai su jų formatu, dažnumu ir terminų taisykle, bei oficialūs registrai su nuoroda į kiekvieną portalą. Pasirinkite šalį <strong>Šalis</strong>, kad matytumėte tik vieną. Pavadinimai ir taisyklės pateikti anglų kalba.",
+      "Sąrašas yra nuorodinis. Jis nekuria ir neatsisiunčia pateikimo failų. Tai daro jūsų buhalteris ar jūsų deklaravimo programinė įranga."
+    ]
+  },
+  "words": {
+    "title": "Ką reiškia žodžiai",
+    "terms": [
+      {
+        "term": "Pradelsti terminai",
+        "meaning": "Atviri terminai, kurių data jau praėjo."
+      },
+      {
+        "term": "Terminas per 30 dienų",
+        "meaning": "Atviri terminai, artėjantys per kitą mėnesį."
+      },
+      {
+        "term": "Neperžiūrėti pakeitimai",
+        "meaning": "Registro pakeitimai, kurių niekas nepatvirtino."
+      },
+      {
+        "term": "Aktyvūs stebėjimai",
+        "meaning": "Stebimi registrai."
+      },
+      {
+        "term": "Pateikta",
+        "meaning": "Kas nors pažymėjo, kad pateikimas atliktas."
+      },
+      {
+        "term": "Sinchronizuota iš registro",
+        "meaning": "Data gauta iš registro patikrinimo."
+      }
+    ]
+  },
+  "good": {
+    "title": "Verta žinoti",
+    "items": [
+      "Terminai ir registrai priklauso pasirinktai komandai, ir kiekvienas — vienam verslui.",
+      "Nessie deklaracijų nepateikia, o priminimas nėra garantija, kad terminų sąrašas išsamus."
+    ]
+  }
+}

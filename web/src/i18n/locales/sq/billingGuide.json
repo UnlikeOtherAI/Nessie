@@ -3,7 +3,7 @@
     "title": "Kush mund ta shohë faturimin",
     "text": [
       "Hapni <strong>Administrimi</strong> → <strong>Kredite dhe faturimi</strong> ose ndiqni lidhjen e faturimit në një sinjalizim ose njoftim qasjeje.",
-      "Pronarët dhe administratorët e organizatës mund të shohin faturën, kreditë, abonimet dhe historikun e pagesave për të gjitha ekipet në organizatë. Nëse administroni vetëm një ekip, kaloni te ai ekip dhe hapni <strong>Kredite dhe faturimi</strong> për të parë <strong>Përdorimin e ekipit</strong>. Vetëm menaxherët e faturimit të organizatës mund të shohin bilancin e përbashkët ose të bëjnë pagesa."
+      "Pronarët dhe administratorët e organizatës mund të shohin faturën, kreditet, abonimet dhe historikun e pagesave për të gjitha ekipet e organizatës. Nëse administroni vetëm një ekip, kaloni te ai ekip dhe hapni <strong>Kredite dhe faturimi</strong> për të parë <strong>Përdorimin e ekipit</strong>. Pronarët dhe administratorët e organizatës janë menaxherët e faturimit të organizatës: vetëm ata mund ta shohin bilancin e përbashkët ose të bëjnë pagesa."
     ]
   },
   "setup": {
@@ -17,11 +17,24 @@
       "Nëse përdorni versionin e Nessie nga App Store, hapni ekipin tuaj në një shfletues uebi për të bërë pagesa."
     ]
   },
+  "trial": {
+    "title": "Përdorni provën falas",
+    "text": [
+      "Një organizatë e re fillon me një provë falas për personin që e krijon. Prova mbulon vetëm vendin e tij: puna me pagesë, si AI dhe shfletuesit në cloud, ende kërkon kredite.",
+      "Një kujtesë te <strong>Sinjalizimet</strong> emëron ditën kur mbaron prova dhe ofron <strong>Konfigurimi i faturimit</strong>. E shohin vetëm personat që menaxhojnë faturimin. Ata mund ta hedhin poshtë, dhe kthehet të nesërmen."
+    ],
+    "items": [
+      "Ftimi i kujtdo gjatë provës i jep fund periudhës falas. Para se ftesa të funksionojë, nevojitet pagesë për çdo vend aktual dhe për vendin e ri. Ju pyeteni kur e dërgoni ftesën, jo kur pranohet.",
+      "Kur prova mbaron pa pagesë, një njoftim zëvendëson faqet e ekipit tuaj. Menaxherët e faturimit mund të konfigurojnë faturimin prej tij; të tjerët njoftohen të kërkojnë te një pronar ose administrator i organizatës. Puna e ekipit ruhet.",
+      "Ditët falas nuk paguhen më vonë."
+    ]
+  },
   "seats": {
     "title": "Vende dhe ftesa",
     "text": [
       "Kërkesat për vende varen nga plani juaj. Në një plan me numër fiks vendesh, një ftesë mund të ketë nevojë për një vend të disponueshëm. Nëse Nessie thotë se nuk ka vende, anuloni një ftesë të papërdorur ose kontaktoni mbështetjen për më shumë vende.",
-      "Nëse dërgimi ose ridërgimi kërkon pagesë, ndiqni hapin tjetër të treguar në ftesë. Një pronar ose administrator organizate mund të hapë <strong>Kredite dhe faturimi</strong>, të kryejë pagesën, pastaj të kthehet dhe ta dërgojë përsëri ftesën."
+      "Nëse dërgimi ose ridërgimi kërkon pagesë, ndiqni hapin tjetër të treguar në ftesë. Një pronar ose administrator organizate mund të hapë <strong>Kredite dhe faturimi</strong>, të kryejë pagesën, pastaj të kthehet dhe ta dërgojë përsëri ftesën.",
+      "Nëse zgjidhni numrin e vendeve varet nga plani. <strong>Vende për blerje</strong> shfaqet vetëm për një plan me vende fikse. Një cikël faturimi i emëron vendet si <strong>Vende fikse</strong> ose <strong>Vende automatike</strong> dhe tregon sa u zbatuan gjatë çdo pjese të muajit. Një <guests>mysafir</guests> përdor një vend të paguar, si çdo anëtar."
     ]
   },
   "credits": {
@@ -31,11 +44,36 @@
       "Kur mbarojnë kreditë, puna që kërkon kredi ndalet. Përdorni <strong>Kërko kredi</strong> kur ofrohet për të njoftuar një menaxher faturimi ose kontaktoni administratorin e ekipit. Pasi kreditë të jenë të disponueshme, provojeni përsëri veprimin vetë."
     ]
   },
+  "usage": {
+    "title": "Shihni çfarë është faturuar dhe përdorur",
+    "text": [
+      "<strong>Kredite dhe faturimi</strong> shfaq diçka tjetër për personat që menaxhojnë faturimin e organizatës dhe për administratorët e vetë një ekipi."
+    ],
+    "items": [
+      "Pronarët dhe administratorët e organizatës shohin <strong>Faturuar deri tani</strong> me rreshtat e tij, dhe <strong>Bilancin e kredive</strong> me çdo shumë të rezervuar për punën që vazhdon. Çdo shifër thotë kur u mor.",
+      "Për të parë një muaj në detaje, shtypni <strong>Shih ciklet e faturimit</strong> dhe pastaj <strong>Shiko ciklin</strong>. Shfaq rreshtat e abonimeve, <strong>Tarifat e përdorimit</strong> me kreditet që konsumoi secila, bilancin e hapjes dhe mbylljes, dhe çdo dokument, përfshi një <strong>Ndarjen e përdorimit</strong> kur ofrohet.",
+      "Pronarët dhe administratorët e një ekipi që nuk e menaxhojnë faturimin e organizatës shohin një faqe me titullin <strong>Përdorimi i ekipit</strong> për ekipin ku janë, me <strong>Aktivitetin e regjistruar</strong>, <strong>Përdorimin e regjistruar të kredive</strong> sipas burimit dhe <strong>Historikun e kredive të ekipit të ruajtur</strong>."
+    ]
+  },
   "creditBudgets": {
     "title": "Buxhetet e kredive",
     "text": [
-      "Buxhetet e kredive nuk e ndalojnë kurrë punën me pagesë; e ndalon vetëm mbarimi i kredive. Një objektiv kredish i caktuar për një ekzekutim, ose si parazgjedhje e një agjenti, është këshillë: agjenti përpiqet të qëndrojë brenda tij dhe gjithsesi e përfundon punën.",
-      "Pronarët, administratorët dhe përgjegjësit e faturimit shohin çdo buxhet dhe sa është shpenzuar te <strong>Administrimi</strong> → <strong>Përdorimi operacional</strong>. Nëse një buxhet më i vjetër thotë se e ndalon punën me pagesë në kufirin e tij, zgjidhni një rregull tjetër në rreshtin e tij ose shtypni <strong>Fshi</strong>."
+      "Buxhetet e kredive nuk ndalojnë kurrë punën me pagesë; e ndalon vetëm mbarimi i kredive. Një agjent mund të ketë një objektiv të parazgjedhur kredish për çdo ekzekutim. Është këshillë: agjenti synon të qëndrojë brenda tij dhe ende e përfundon punën. Aplikacioni web nuk ka fushë për këtë, prandaj kërkoni nga Asistenti juaj personal ta vendosë, ose përdorni një aplikacion të lidhur që lejohet të ndryshojë agjentët.",
+      "Pronarët, administratorët dhe menaxherët e faturimit i shohin çdo buxhet dhe çfarë ka shpenzuar nën <strong>Admin</strong> → <strong>Përdorimi operacional</strong>, në një faqe me titullin <strong>Përdorimi dhe kufijtë</strong>. Nëse një buxhet më i vjetër thotë se ndalon punën me pagesë te kufiri i tij, një menaxher faturimi mund të zgjedhë <strong>Trashëgo</strong> ose <strong>Pa kufi në këtë fushë</strong> te rreshti i tij, ose të shtypë <strong>Fshi</strong>."
+    ]
+  },
+  "storage": {
+    "title": "Kufizoni skedarët e ruajtur",
+    "text": [
+      "Skedarët e ruajtur kanë kufirin e tyre të hapësirës, veçmas nga kreditet. Pronarët dhe administratorët e organizatës e vendosin."
+    ],
+    "steps": [
+      "Kaloni te ekipi që dëshironi, pastaj hapni <strong>Admin</strong> → <strong>Përdorimi operacional</strong> dhe gjeni <strong>Kuotat e hapësirës</strong>.",
+      "Çdo rresht tregon sa është ruajtur: për organizatën, ekipin e zgjedhur dhe secilin nga projektet e atij ekipi.",
+      "Shkruani një kufi në GB pranë një rreshti dhe lëreni fushën. Ruhet vetë. Lëreni bosh për pa kufi."
+    ],
+    "after": [
+      "Një kufi zbatohet për çdo skedar të ri: ai i ekipit nëse ka, përndryshe ai i projektit, përndryshe ai i organizatës. Një skedar që do ta kalonte hapësirën mbi atë kufi refuzohet. Buxhetet e kredive nuk ndryshojnë kufijtë e hapësirës."
     ]
   },
   "topUp": {
@@ -49,6 +87,12 @@
       "Nëse një ofertë ndryshon, shtypni <strong>Rishiko opsionet e përditësuara</strong> dhe zgjidhni përsëri. Nëse rimbushja automatike ndalet, kontrolloni mënyrën e pagesës dhe sinjalizimin e faturimit për hapin tjetër."
     ]
   },
+  "addOns": {
+    "title": "Menaxhoni abonimet dhe shtesat",
+    "text": [
+      "Kur <strong>Abonimet dhe shtesat</strong> shfaqet te <strong>Kredite dhe faturimi</strong>, pronarët dhe administratorët e organizatës mund të rishikojnë ofertat e disponueshme dhe abonimet aktuale. Nëse zgjidhni të anuloni një shtesë, kontrolloni <strong>Përfundon</strong> dhe shtypni <strong>Konfirmo anulimin</strong>."
+    ]
+  },
   "history": {
     "title": "Rishikoni një cikël faturimi ose shkarkoni një faturë",
     "steps": [
@@ -58,12 +102,6 @@
     ],
     "after": [
       "Nëse historiku ende po rakordohet, shtypni <strong>Rifresko historikun</strong> për ta kontrolluar përsëri. Nëse shihni histori të ndara <strong>Faturimi aktiv</strong> dhe <strong>Sandbox · pagesa testuese</strong>, zgjidhni atë që ju nevojitet."
-    ]
-  },
-  "addOns": {
-    "title": "Menaxhoni abonimet dhe shtesat",
-    "text": [
-      "Kur <strong>Abonimet dhe shtesat</strong> shfaqet te <strong>Kredite dhe faturimi</strong>, pronarët dhe administratorët e organizatës mund të rishikojnë ofertat e disponueshme dhe abonimet aktuale. Nëse zgjidhni të anuloni një shtesë, kontrolloni <strong>Përfundon</strong> dhe shtypni <strong>Konfirmo anulimin</strong>."
     ]
   },
   "recovery": {

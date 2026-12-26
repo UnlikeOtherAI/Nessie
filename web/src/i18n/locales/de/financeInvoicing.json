@@ -1,0 +1,196 @@
+{
+  "purpose": {
+    "title": "Wofür es da ist",
+    "text": [
+      "Finanzen führt Ihre Rechnungen und Gutschriften und erfasst, was Kunden bezahlt haben. Sie schreiben einen Entwurf, reservieren mit einem festgeschriebenen PDF eine Nummer, senden ihn, bestätigen die Ausstellung und ordnen dann jede Zahlung den Rechnungen zu, die sie abdeckt. Was jeder Kunde noch schuldet, ergibt sich aus diesen Datensätzen.",
+      "Finanzen erfasst Geld, das schon bewegt wurde. Es stellt einem Kunden keine Rechnung und bucht kein Geld von einem Bankkonto ab."
+    ]
+  },
+  "where": {
+    "title": "So finden Sie ihn",
+    "items": [
+      "<strong>Finanzen</strong> › <strong>Rechnungen</strong>, mit den Ansichten <strong>Alle ausgestellten Rechnungen</strong>, <strong>Entwürfe</strong> und <strong>Zur Ausstellung bereit</strong>.",
+      "<strong>Finanzen</strong> › <strong>Gutschriften</strong> und <strong>Finanzen</strong> › <strong>Erhaltene Zahlungen</strong>.",
+      "<strong>Admin</strong> › <strong>Finanzeinstellungen</strong> › <strong>Aussteller und Nummerierung</strong> für Ihre Betriebsangaben und Nummernkreise.",
+      "Der Datensatz eines Kunden unter <strong>Klienten</strong> › <strong>Finanzen</strong> zeigt, was dieser Kunde schuldet."
+    ],
+    "after": [
+      "Die Nessie-Apps für iPhone, iPad und Android haben eigene Bildschirme für Rechnungen, Gutschriften und erhaltene Zahlungen."
+    ]
+  },
+  "before": {
+    "title": "Bevor Sie beginnen",
+    "items": [
+      "Akzeptieren Sie die Bedingungen für Finanzen und prüfen Sie Ihren Zugriff. <finance>Finanzen: Erste Schritte</finance> erklärt beides.",
+      "Legen Sie jede Firma, jedes Einzelunternehmen oder einen anderen Betrieb, für den Sie Rechnungen stellen, als <finance>Geschäftseinheit</finance> an.",
+      "Richten Sie die <crm>Kundendaten</crm> des Teams ein. Eine Rechnung wird aus diesen Datensätzen an einen Kunden gestellt."
+    ]
+  },
+  "issuer": {
+    "title": "Aussteller, Logo und Nummernkreise einrichten",
+    "text": [
+      "Jede Geschäftseinheit führt eigene Betriebsangaben, Logo, Layout, Bankangaben, Nummernkreise, Entwürfe und ausgestellte Rechnungen. Um die Einrichtung einer Einheit zu öffnen, wählen Sie <strong>Rechnungseinstellungen</strong> auf der Finanzübersicht oder unter <strong>Finanzeinstellungen</strong> › <strong>Geschäftseinheiten</strong>."
+    ],
+    "steps": [
+      "Öffnen Sie <strong>Admin</strong> › <strong>Finanzeinstellungen</strong> › <strong>Aussteller und Nummerierung</strong>. Hat das Team mehr als einen Betrieb, wählen Sie unter <strong>Geschäftseinheit</strong> den, den Sie einrichten.",
+      "Ist noch nichts gespeichert, wählen Sie <strong>Aus Geschäftseinheit übernehmen</strong>, um vom Datensatz der Einheit aus zu starten.",
+      "Geben Sie unter <strong>Unternehmensdaten</strong> den amtlichen Namen, die Rechtsform, die Anschrift, die Registrierungen und die Kontakt- und Registerangaben ein, die auf Ihren Dokumenten erscheinen müssen.",
+      "Prüfen Sie unter <strong>Steuern und Regeln</strong> das Land, wählen Sie die Währung und erfassen Sie die Umsatzsteuer-Registrierung mit den Daten, an denen sie gültig ist. Geben Sie nur Daten ein, die Sie belegen können. Ein unbekanntes Enddatum und kein Enddatum sind verschiedene Antworten.",
+      "Laden Sie unter <strong>Design & Logo</strong> ein PNG- oder JPEG-Logo von bis zu 2 MiB hoch, mit einer Seitenlänge von 16 bis 4.096 Pixeln. Wählen Sie Platzierung und Größe, die <strong>Rechnungsvorlage</strong> (<strong>Klassisch</strong>, <strong>Modern</strong>, <strong>Minimal</strong> oder <strong>Managementstil</strong>), das Papierformat, die Akzentfarbe, die Rechnungssprache und die anzuzeigenden Spalten.",
+      "Geben Sie unter <strong>Bank- und Zahlungsdaten</strong> das Konto, die Zahlungshinweise, die Standard-Fälligkeitstage und die Standard-Zahlungsbedingungen ein.",
+      "Wählen Sie <strong>Beispiel-PDF herunterladen</strong>, um das Layout zu prüfen, und dann <strong>Ausstellerdaten speichern</strong>.",
+      "Wählen Sie unter <strong>Nummerierung</strong> den Belegtyp, ein Präfix aus A bis Z, 0 bis 9, / oder - und die erste unbenutzte Nummer. Wählen Sie <strong>Nummernserie erstellen</strong>. Rechnungen und Gutschriften brauchen getrennte Nummernserien."
+    ],
+    "after": [
+      "Sie können unvollständige Angaben speichern, aber damit können Sie keinen Beleg ausstellen. Änderungen an Logo und Layout gelten für danach ausgestellte Rechnungen. Bereits ausgestellte Belege bleiben, wie sie sind. Nummern werden nie zweimal verwendet.",
+      "Diese Angaben zu bearbeiten und eine Serie anzulegen braucht jeweils eine Berechtigung. Fragen Sie einen Administrator des Teams nach <strong>Finanzeinstellungen</strong> › <strong>Zugriff</strong>."
+    ]
+  },
+  "countryRules": {
+    "title": "Was die Länderregeln abdecken",
+    "text": [
+      "Das Ausstellungsland folgt der Geschäftseinheit. Nessie hat Rechnungsregeln für die 27 EU-Länder und das Vereinigte Königreich. Das Ausstellungs- und das Lieferdatum eines Belegs müssen in 2026 oder 2027 liegen, oder in 2026, wenn Sie eines der beiden älteren Regelwerke für das Vereinigte Königreich oder Tschechien nutzen, die mit 2026 markiert sind. Wenn Sie ein Land wählen, zeigt eine Karte unter <strong>Steuern und Regeln</strong> seine Währung, die regulären und ermäßigten Umsatzsteuersätze, das Format der Umsatzsteuer-Nummer, das Handelsregister, wie lange Unterlagen aufbewahrt werden müssen, und seine elektronische Rechnungslage für 2026."
+    ],
+    "items": [
+      "Die Regeln decken Rechnungen mit regulärem, ermäßigtem, nullsteuerpflichtigem und steuerbefreitem Umsatz ab, Rechnungen von einem Betrieb ohne Umsatzsteuer-Registrierung, das Reverse-Charge-Verfahren zwischen EU-Unternehmen, Ausfuhren außerhalb der Umsatzsteuer sowie die lokale Umrechnung der Umsatzsteuer bei einer Rechnung in Fremdwährung.",
+      "Optionen mit der Markierung <strong>(nicht unterstützt)</strong>, etwa Ist-Versteuerung, Pauschalverfahren, Margenbesteuerung, Umsatzsteuergruppen, Gutschriftverfahren und Nordirland, lassen sich nicht zum Ausstellen eines Belegs verwenden.",
+      "Vereinigtes Königreich: Umsatzsteuer mit regulärem Satz braucht außerdem eine datierte Steuerzeitpunkt-Regel mit Nachweis. Diese Seite zeigt, ob eine erfasst ist, und kann sie nicht ergänzen. Ohne sie können Sie keine Rechnung mit regulärem Satz für das Vereinigte Königreich ausstellen.",
+      "Tschechische Republik: Die für den Geschäftsvorfall und für die Buchung Verantwortlichen geben jeweils eine Erklärung ab, bevor ein Beleg ausgestellt werden kann.",
+      "Wo ein Land strukturierte elektronische Rechnungen verlangt, sagt die Karte das. Prüfen Sie das, bevor Sie dort auf ein PDF vertrauen."
+    ]
+  },
+  "drafts": {
+    "title": "Einen Rechnungsentwurf schreiben",
+    "steps": [
+      "Öffnen Sie <strong>Finanzen</strong> › <strong>Rechnungen</strong> und wählen Sie <strong>Neue Rechnung</strong>. Dieselbe Schaltfläche ist auf der Finanzübersicht. Die Voreinstellungen des Ausstellers können Währung, Ausstellungsdatum, Fälligkeitsdatum und Zahlungsbedingungen vorausfüllen.",
+      "Wählen Sie unter <strong>Parteien</strong> <strong>Rechnungsempfänger auswählen</strong>. Fügen Sie einen Zahler hinzu, wenn jemand anders bezahlt, und einen Zustellkontakt, wenn Sie das PDF per E-Mail senden. Der Zustellkontakt braucht eine E-Mail-Adresse.",
+      "Für den Namen auf dem Beleg geben Sie ihn ein oder wählen <strong>Aktuellen Namen in diesen Entwurf kopieren</strong>.",
+      "Prüfen Sie unter <strong>Dokument</strong> die Währung, die vorgesehenen Ausstellungs- und Fälligkeitsdaten, die Zahlungsbedingungen und die Angaben zum Aussteller.",
+      "Wählen Sie unter <strong>Linien</strong> <strong>Position hinzufügen</strong>. Geben Sie jeder Position eine Beschreibung, Menge, Einzelpreis, Rabatt (0, wenn es keinen gibt) und Steuerberechnung: <strong>Keine Steuerberechnung</strong>, <strong>Steuer zusätzlich zum Nettobetrag</strong> oder <strong>Steuer im Preis enthalten</strong>.",
+      "Um eine Belegdatei zum Entwurf zu behalten, öffnen Sie <strong>Verknüpfte Belege</strong>, wählen eine vorhandene Datei, die Sie lesen können, zeigen sie in der Vorschau an und wählen <strong>Diese Datei verknüpfen</strong>."
+    ],
+    "after": [
+      "Es gibt keine Schaltfläche Speichern. Änderungen werden gespeichert, sobald alle Pflichtfelder gültig sind; die Meldung über dem Entwurf sagt, ob sie gespeichert sind. Hat ein früheres Speichern ein unbekanntes Ergebnis, wählen Sie <strong>Speicherstatus prüfen</strong>. Hat jemand anders eine andere Version gespeichert, wählen Sie <strong>Mit gespeicherter Version fortfahren</strong> und kopieren Sie die Änderungen, die Sie noch brauchen, aus den unten aufbewahrten zurück.",
+      "Ein Entwurf erzeugt keine Rechnung und keinen offenen Betrag. Um ihn zu entfernen, wählen Sie unter <strong>Aktionen</strong> die Option <strong>Entwurf löschen</strong>. Ein gelöschter Entwurf lässt sich nicht wiederherstellen.",
+      "Agenten und verbundene Programme können Finanzarbeit für Sie zur Prüfung vorbereiten. Siehe <financeAgents>Xero, der CFO-Agent und Finanzfreigaben</financeAgents>."
+    ]
+  },
+  "issue": {
+    "title": "Eine nummerierte Rechnung vorbereiten und die Ausstellung bestätigen",
+    "steps": [
+      "Öffnen Sie den gespeicherten Entwurf und wählen Sie <strong>Gespeicherte Rechnung prüfen</strong>. Beantworten Sie die Fragen zu Empfänger, Lieferung, Steuer und Daten und wählen Sie die Nummernserie. Wählen Sie <strong>Diese Angaben prüfen</strong>.",
+      "Wählen Sie <strong>Nummerierten Beleg vorbereiten</strong>. Das reserviert die Nummer und schreibt die Angaben fest, die Sie geprüft haben. Die Rechnung ist noch nicht ausgestellt.",
+      "Wählen Sie <strong>Nummerierte Vorbereitung öffnen</strong> oder finden Sie sie später unter <strong>Zur Ausstellung bereit</strong>. Wählen Sie <strong>Festgeschriebene PDF herunterladen</strong>.",
+      "Senden Sie das PDF oder geben Sie dem Kunden am aufgedruckten Ausstellungsdatum (UTC) Zugriff darauf. Sie können es, wie unten beschrieben, direkt aus Nessie per E-Mail senden.",
+      "Haben Sie es anders gesendet, wählen Sie <strong>Originalnachweis verknüpfen</strong> und eine JSON-Erklärung auswählen, die an ein Ticket in diesem Team angehängt ist. Sie erfasst, wann und wie dem Empfänger genau dieses PDF gesendet wurde oder er darauf zugreifen konnte. <strong>Leere Nachweisvorlage herunterladen</strong> gibt Ihnen die Form zum Ausfüllen. Wählen Sie dann <strong>Diesen Nachweis erfassen</strong>.",
+      "Bei einem tschechischen Beleg, der Erklärungen verlangt, lädt jede verantwortliche Person über <strong>Meine Erklärung herunterladen</strong> ihre Datei herunter, hängt die JSON-Datei an ein Teamticket an und erfasst ihre eigene Zustimmung.",
+      "Wählen Sie <strong>Ausstellung abschließen</strong> und dann <strong>Ausstellung bestätigen</strong>. Mit <strong>Ausgestellten Beleg öffnen</strong> prüfen Sie das Ergebnis."
+    ],
+    "after": [
+      "Finanzen zählt die Rechnung erst als ausgestellt, wenn Sie bestätigen. Das Bestätigen sendet nichts. Eine Ausstellung braucht eine erfasste Übermittlung oder einen Zugriff des Empfängers am Ausstellungsdatum, planen Sie also, das PDF an diesem Tag zu senden.",
+      "Eine ausgestellte Rechnung erscheint unter <strong>Alle ausgestellten Rechnungen</strong>. Öffnen Sie sie, um die Beträge, ihre Reklamationen und <strong>PDF herunterladen</strong> zu sehen."
+    ]
+  },
+  "email": {
+    "title": "PDF per E-Mail senden",
+    "text": [
+      "Sie brauchen ein Postfach in <strong>Mail</strong>, das mit dem Team geteilt wird, einen Kontakt für die Zustellung mit E-Mail-Adresse auf dem Entwurf, und heute muss das Ausstellungsdatum auf dem PDF sein (UTC)."
+    ],
+    "steps": [
+      "Laden Sie in der nummerierten Vorbereitung das fixierte PDF herunter und wählen Sie dann <strong>PDF per E-Mail senden</strong>.",
+      "Wählen Sie ein Teampostfach und prüfen Sie Empfänger, Betreff, Anhang und Nachricht.",
+      "Wählen Sie <strong>E-Mail prüfen</strong> und dann <strong>E-Mail senden</strong>.",
+      "Wenn der Mailserver die E-Mail angenommen hat, Finanzen sie aber noch nicht gespeichert hat, wählen Sie <strong>Versand erfassen</strong>. Gehen Sie dann zurück zur Vorbereitung und bestätigen Sie die Ausstellung."
+    ],
+    "after": [
+      "Wenn das Ergebnis unklar ist, wählen Sie <strong>Versandstatus prüfen</strong>, bevor Sie eine weitere Kopie senden. Der Mailserver hat die E-Mail vielleicht schon angenommen."
+    ]
+  },
+  "credits": {
+    "title": "Rechnung korrigieren oder stornieren",
+    "text": [
+      "Eine ausgestellte Rechnung wird mit einer Gutschrift korrigiert. Um eine Rechnung zu stornieren, gutschreiben Sie den gesamten Restbetrag. Die ursprüngliche Rechnung und alle Zahlungen bleiben im Verlauf erhalten."
+    ],
+    "steps": [
+      "Öffnen Sie die ausgestellte Rechnung und wählen Sie <strong>Rechnungskorrektur prüfen</strong>.",
+      "Geben Sie den Grund an, wählen Sie die Positionen aus, die Sie mindern, und tragen Sie die jeweilige Minderung ein. Wählen Sie <strong>Diese Angaben prüfen</strong>.",
+      "Wählen Sie <strong>Nummerierten Beleg vorbereiten</strong> und laden Sie die Gutschrift herunter, senden und abschließen Sie sie wie eine Rechnung.",
+      "Öffnen Sie die ausgestellte Gutschrift unter <strong>Finanzen</strong> › <strong>Gutschriften</strong>. Wählen Sie <strong>Einer Rechnung zuordnen</strong>, um die Gutschrift zu verwenden, oder <strong>Erfolgte Erstattung erfassen</strong> für Geld, das Sie bereits zurückgezahlt haben."
+    ],
+    "after": [
+      "Eine Gutschrift ausstellen, sie zuordnen und Geld zurückzahlen sind getrennte Schritte. Eine Gutschrift, die Sie nicht zugeordnet haben, bezahlt keine Rechnung, und eine erfasste Erstattung überweist kein Geld."
+    ]
+  },
+  "payments": {
+    "title": "Zahlung erfassen und Rechnungen zuordnen",
+    "steps": [
+      "Öffnen Sie <strong>Finanzen</strong> › <strong>Erhaltene Zahlungen</strong> und wählen Sie <strong>Eingegangenes Geld erfassen</strong>.",
+      "Wählen Sie den ursprünglichen Schuldner, also den Kunden, der das Geld schuldet. Hat jemand anders gezahlt, tragen Sie ein, wer tatsächlich gezahlt hat.",
+      "Tragen Sie Betrag, Währung und Buchungsdatum ein. Wählen Sie <strong>Beleg wählen</strong>, geben Sie die Referenz aus dem Kontoauszug oder Kassenbeleg ein und wählen Sie <strong>Diese Referenz verwenden</strong>.",
+      "Wählen Sie <strong>Erfassung prüfen</strong> und dann <strong>Erfassung bestätigen</strong>.",
+      "Öffnen Sie die Zahlung und wählen Sie <strong>Einer Rechnung zuordnen</strong>. Wählen Sie die Rechnung, tragen Sie das ganze Geld oder einen Teil davon und das Datum ein, prüfen Sie es und bestätigen Sie. Wenn Sie wissen, wie viel dieser Zuordnung strittig ist, tragen Sie es ein. Lassen Sie das Feld leer, wenn Sie es nicht wissen."
+    ],
+    "after": [
+      "Nichts wird automatisch zugeordnet. Nicht zugeordnetes Geld bleibt verfügbar, und Sie können es nur Rechnungen desselben Schuldners, Ausstellers und derselben Währung zuordnen.",
+      "Um eine Zuordnung zu korrigieren, wählen Sie <strong>Gesamte Zuordnung aufheben</strong>, geben Sie den Grund an und ordnen Sie erneut zu. Um einen Betrag zu erfassen, den Sie aus dem nicht verwendeten Teil bereits zurückgezahlt haben, wählen Sie <strong>Erfolgte Erstattung erfassen</strong>.",
+      "Wenn Nessie das Ergebnis einer Erfassung nicht bestätigen kann, wählen Sie <strong>Ursprüngliches Ergebnis prüfen</strong>, bevor Sie es erneut versuchen, damit nichts doppelt erfasst wird."
+    ]
+  },
+  "disputes": {
+    "title": "Streitfall erfassen und abschließen",
+    "steps": [
+      "Öffnen Sie die ausgestellte Rechnung unter <strong>Finanzen</strong> › <strong>Rechnungen</strong> und wählen Sie <strong>Streitfall erfassen</strong>.",
+      "Tragen Sie die strittigen Beträge je Position, das Wirksamkeitsdatum, den Grund und die Stelle ein, an die es gemeldet wurde, etwa eine E-Mail oder ein Anruf.",
+      "Wenn der Streitfall geklärt ist, wählen Sie <strong>Streitfall abschließen</strong> und erfassen Sie das Datum, den Grund und die Quelle."
+    ]
+  },
+  "balance": {
+    "title": "Den Saldo eines Kunden prüfen",
+    "text": [
+      "Öffnen Sie den Kunden unter <strong>Clients</strong> und wählen Sie <strong>Finanzen</strong>.",
+      "<strong>Offener Rechnungsbetrag</strong> ist der Betrag, der auf ausgestellten Rechnungen noch offen ist. <strong>Nettosaldo</strong> zieht die Zahlungen und Gutschriften ab, die für denselben Schuldner erfasst und noch nicht zugeordnet sind. Ein negativer Nettosaldo bedeutet, dass der Kunde im Guthaben ist. Jede Währung steht in einer eigenen Zeile. Fehlen benötigte Erfassungen, zeigt Nessie an, dass der Nettosaldo nicht verfügbar ist.",
+      "Beispiel: Eine offene Rechnung über 120 £ und eine noch nicht zugeordnete Zahlung über 50 £ ergeben einen offenen Rechnungsbetrag von 120 £ und einen Nettosaldo von 70 £."
+    ]
+  },
+  "schedule": {
+    "title": "Sehen, was fällig und überfällig ist",
+    "text": [
+      "<strong>Vertragliche Fälligkeiten</strong> auf der Finanzübersicht und in der Finanzansicht eines Kunden ordnet die offenen Beträge nach den Terminen, die auf Ihren Rechnungen vereinbart sind. Grundlage sind die erfassten Fälligkeitsdaten, Zuordnungen und Streitfälle. Beträge sind als <strong>Überfällig</strong>, <strong>Strittig</strong> oder <strong>Ohne Fälligkeitsdatum</strong> markiert.",
+      "Ein unstrittiger Betrag nach seinem Fälligkeitsdatum gilt als überfällig, wenn die Erfassungen nur eine Aufteilung des Saldos in strittig und unstrittig zulassen. Sind mehrere Aufteilungen möglich, bleibt die Aufteilung ungeklärt."
+    ]
+  },
+  "words": {
+    "title": "Was die Begriffe bedeuten",
+    "terms": [
+      {
+        "term": "Entwurf",
+        "meaning": "Eine Rechnung, die Sie gerade schreiben. Sie hat noch keine Nummer, und es ist nichts geschuldet."
+      },
+      {
+        "term": "Wartet auf Ausstellung",
+        "meaning": "Die Nummer ist reserviert und das PDF ist fixiert, die Ausstellung ist aber noch nicht erfasst."
+      },
+      {
+        "term": "Ausgestellt",
+        "meaning": "Finanzen hat den Beleg als ausgestellt erfasst."
+      },
+      {
+        "term": "Offen",
+        "meaning": "Was von einer Rechnung nach den ihr zugeordneten Zahlungen und Gutschriften noch übrig ist."
+      },
+      {
+        "term": "Verfügbar zum Zuordnen oder Erstatten",
+        "meaning": "Der Teil einer Zahlung oder Gutschrift, den Sie noch nicht zugeordnet oder zurückgezahlt haben."
+      }
+    ]
+  },
+  "good": {
+    "title": "Gut zu wissen",
+    "items": [
+      "Finanzen erstellt keine Zahlungslinks und verschickt keine Zahlungserinnerungen automatisch.",
+      "Die Salden umfassen, was in Nessie erfasst ist. Anderswo geführte Bücher und Zahlungen, die niemand erfasst hat, sind nicht enthalten.",
+      "Eine Listenseite ist eine Seite mit Datensätzen, lesen Sie sie also nicht als Summe.",
+      "Finanzen zeigt nur die Datensätze des ausgewählten Teams, die Ihr Zugriff erlaubt. Die Datensätze jeder Geschäftseinheit werden getrennt geführt."
+    ]
+  }
+}

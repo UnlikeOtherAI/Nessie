@@ -19,7 +19,7 @@ const operations = [
 ] as const
 
 export const ExecutorOverview = () => {
-  const { what, computers, operations: ops, ownerControl } = useCopy('executors')
+  const { what, computers, operations: ops, ownerControl, overview, activity, localApps } = useCopy('executors')
   const { owner } = what
   return (
     <>
@@ -41,6 +41,9 @@ export const ExecutorOverview = () => {
       <GuideSection copy={ownerControl} id="stay-in-control" level={3} tags={tags} />
 
       <GuideSection copy={computers} id="find-your-computers" tags={tags} />
+      <GuideSection copy={overview} id="check-and-rename-a-computer" tags={tags} />
+      <GuideSection copy={activity} id="see-what-a-computer-has-done" tags={tags} />
+      <GuideSection copy={localApps} id="use-local-apps" tags={tags} />
 
       <h2 id="operations">{ops.heading}</h2>
       <p>{ops.intro}</p>

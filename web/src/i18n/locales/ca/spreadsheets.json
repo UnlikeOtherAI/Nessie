@@ -30,15 +30,44 @@
         "Per fer servir el spreadsheet com una llista amb columnes tipificades, tria <strong>Fes una taula amb això</strong>. <tables>Importa’l a Taules</tables> per treballar amb una còpia separada de la seva última versió desada."
       ]
     },
+    "openFile": {
+      "title": "Obre un fitxer que ja és a Documents",
+      "text": [
+        "Un .xlsx, .csv o .tsv pot estar a Documents com a fitxer i no com a spreadsheet, per exemple un que s’ha desat des d’una conversa. Hi pots llegir i convertir-lo en spreadsheet per canviar-lo."
+      ],
+      "steps": [
+        "Obre el menú del fitxer, o obre el fitxer.",
+        "Tria <strong>Obre com a spreadsheet</strong>. Nessie llegeix el fitxer i obre un spreadsheet nou a la mateixa carpeta."
+      ],
+      "after": [
+        "El fitxer original es queda on és, sense canvis. Això és diferent de portar un fitxer del teu ordinador: en aquest cas es crea un spreadsheet de seguida. Per triar un fitxer per a una carpeta, fes clic dret a una part buida de la carpeta i tria <strong>Des d’un .xlsx, .csv o .tsv</strong>.",
+        "Has de poder editar la carpeta. Un fitxer .xls antic té l’opció desactivada: desa’l com a .xlsx i puja’l."
+      ]
+    },
     "edit": {
       "title": "Treballa a la quadrícula",
       "items": [
         "<strong>Fórmules i format.</strong> Les fórmules, els formats de nombre, les tipografies, els colors, les vores, les files i columnes fixades, i diversos fulls en un mateix spreadsheet funcionen tots. <strong>Format</strong> mostra o amaga la barra d'eines de format.",
         "<strong>Ordena.</strong> Selecciona un interval i prem <strong>Ordena…</strong>. Ordena per una o més columnes, i marca <strong>Les dades tenen fila de capçalera</strong> per mantenir els títols a dalt.",
-        "<strong>Filtra.</strong> <strong>Filtra</strong> afegeix un filtre a cada columna. Filtra pels valors que marquis, o per una condició com <strong>Més gran que</strong> o <strong>El text conté</strong>. La franja sobre la quadrícula enumera els filtres en ús; <strong>Esborra-ho tot</strong> els treu.",
+        "<strong>Filtra.</strong> <strong>Filtra</strong> afegeix un filtre a cada columna. Filtra pels valors que marques, o per una condició com <strong>Més gran que</strong> o <strong>El text conté</strong>. La franja de sobre la graella enumera els filtres en ús; <strong>Esborra-ho tot</strong> els elimina. Després de canviar els valors, <strong>Torna a aplicar</strong> torna a comprovar les files amb els filtres.",
         "<strong>Cerca i substitueix.</strong> Cerca en aquest full, en tots els fulls o en un interval, amb opcions per coincidir la majúscula, coincidir cel·les senceres, buscar dins de les fórmules o usar expressions regulars.",
         "<strong>Pantalla completa.</strong> Omple la finestra amb la quadrícula.",
         "<strong>Al telèfon o la tauleta.</strong> A les aplicacions, toca una cel·la per seleccionar-la i torna-la a tocar per editar-la. Arrossega les nanses rodones per seleccionar un interval, o toca una capçalera per seleccionar tota la fila o la columna. Mentre escrius una fórmula, tocar una cel·la hi insereix la seva adreça. Per canviar l’amplada d’una columna, selecciona-la i arrossega la nansa de la capçalera."
+      ]
+    },
+    "formulas": {
+      "title": "Fes servir fórmules i diversos fulls",
+      "text": [
+        "Escriu una fórmula en una cel·la o a la barra de fórmules sobre la graella, començant amb =. Pot fer referència a cel·les d’altres fulls."
+      ],
+      "items": [
+        "<strong>En un navegador.</strong> Les pestanyes de baix són els fulls. Fes servir el botó més per afegir-ne un, i fes doble clic en una pestanya per canviar-li el nom.",
+        "Fes clic dret en una pestanya, o prem la seva fletxa, per moure el full a l’esquerra o a la dreta, canviar-li el nom, el color, duplicar-lo, amagar-lo o suprimir-lo. L’últim full visible no es pot amagar ni suprimir.",
+        "El botó de la llista de fulls, al costat del més, enumera tots els fulls. Tria-hi un full amagat per tornar-lo a mostrar.",
+        "<strong>A les aplicacions.</strong> <strong>Fulls</strong>, sota la graella, conté <strong>Afegeix un full</strong>, <strong>Canvia el nom…</strong>, <strong>Duplica</strong>, <strong>Color de la pestanya</strong>, <strong>Mou a l’esquerra</strong>, <strong>Mou a la dreta</strong>, <strong>Amaga</strong>, <strong>Mostra</strong> i <strong>Suprimeix</strong>."
+      ],
+      "after": [
+        "Les aplicacions no calculen les fórmules per si soles. Una fórmula que hi escrius es mostra tal com l’has escrit fins que Nessie envia el resultat, així que mentre estàs fora de línia es queda així."
       ]
     },
     "together": {

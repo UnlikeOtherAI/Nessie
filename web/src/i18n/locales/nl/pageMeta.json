@@ -2,6 +2,14 @@
   "docs": {
     "sidebar": "Documentatie",
     "categories": {
+      "tutorials": {
+        "label": "Stappenhandleidingen",
+        "summary": "Stap-voor-stap uitleg van de eerste taken die een nieuw team in Nessie doet."
+      },
+      "chat": {
+        "label": "Teamchat",
+        "summary": "Praat in kanalen en directe berichten, bel elkaar en blijf op de hoogte van mail en ongelezen gesprekken."
+      },
       "agents": {
         "label": "Agents",
         "summary": "Maak agents, praat met ze en zet ze aan het werk met planningen en gebeurtenissen."
@@ -18,13 +26,21 @@
         "label": "Klanten en verkoop",
         "summary": "Beantwoord klanten via elk kanaal, houd het CRM bij en benader lijsten."
       },
+      "finance": {
+        "label": "Financiën",
+        "summary": "Houd het kasboek bij, stuur facturen, betaal leveranciers, draai de salarisadministratie en sluit de maand af."
+      },
       "computers": {
         "label": "Computers",
         "summary": "Geef agents een echte computer en laat ze draaien op AI-modellen die je al hebt."
       },
+      "admin": {
+        "label": "Beheer",
+        "summary": "Beheer mensen, teams, beveiliging, AI-modellen en facturatie voor je organisatie."
+      },
       "connect": {
         "label": "Installeren en verbinden",
-        "summary": "Installeer Nessie, gebruik de API en verbind ChatGPT, Claude en MCP-tools."
+        "summary": "Installeer Nessie, leer je weg erin, gebruik de API en koppel ChatGPT, Claude en MCP-tools."
       }
     },
     "menu": {
@@ -227,6 +243,11 @@
       "title": "Dev: tickets, codesessies en machines",
       "summary": "Volg de tickets die agents ontwikkelen, lees wat elke codesessie deed en bepaal waar werk draait en hoeveel elke machine aanneemt."
     },
+    "ctoEngineeringGuide": {
+      "navLabel": "CTO & engineering",
+      "title": "CTO-vaardigheden, draaiboeken, retro’s en MCP-bediening",
+      "summary": "Zet engineering-vaardigheden aan, schrijf development.md-draaiboeken voor team en project, bekijk gezondheidssignalen in Projectoverzicht, onthoud correcties en bestuur alles via Nessie MCP."
+    },
     "localAi": {
       "navLabel": "Je eigen AI-modellen",
       "title": "Laat je agents werken met AI die je al hebt",
@@ -292,10 +313,225 @@
       "title": "E-mail en ongelezen berichten in Postvak IN",
       "summary": "Koppel mailboxen, orden en beantwoord e-mail, haal reacties in en maak werk van berichten."
     },
-    "ctoEngineeringGuide": {
-      "navLabel": "CTO & engineering",
-      "title": "CTO-vaardigheden, draaiboeken, retro’s en MCP-bediening",
-      "summary": "Zet engineering-vaardigheden aan, schrijf development.md-draaiboeken voor team en project, bekijk gezondheidssignalen in Projectoverzicht, onthoud correcties en bestuur alles via Nessie MCP."
+    "financeGuide": {
+      "navLabel": "Financiën",
+      "title": "Houd de financiële administratie van je team bij",
+      "summary": "Open Financiën, ga akkoord met de voorwaarden, kies wie de boeken mag gebruiken en stel je bedrijven in."
+    },
+    "financeCash": {
+      "navLabel": "Kasboek",
+      "title": "Geld vastleggen en bonnetjes bewaren",
+      "summary": "Voeg rekeningen toe, leg transacties vast, bewaar bonnetjes, gebruik sjablonen en schema's, en corrigeer fouten."
+    },
+    "financeBank": {
+      "navLabel": "Bank en afstemming",
+      "title": "Controleer je boeken tegen de bank",
+      "summary": "Koppel een bank om saldi te bekijken, afschriften te importeren, regels te koppelen en de periode af te sluiten."
+    },
+    "financeSuppliers": {
+      "navLabel": "Leveranciers en rekeningen",
+      "title": "Houd leveranciersrekeningen bij en wat je verschuldigd bent",
+      "summary": "Voeg leveranciers toe, leg rekeningen, betalingen en credits vast, en zie wat er open staat."
+    },
+    "financeInvoicing": {
+      "navLabel": "Facturen en betalingen",
+      "title": "Factureer klanten en leg vast wat ze betalen",
+      "summary": "Stel je gegevens als uitgever in, stuur genummerde facturen en creditnota's, leg betalingen vast en zie wat elke klant verschuldigd is."
+    },
+    "financeLedger": {
+      "navLabel": "Grootboek en rapporten",
+      "title": "Houd de boeken bij, draai rapporten en sluit de maand af",
+      "summary": "Stel het grootboek in, boek gegevens, lees kas- en boekhoudrapporten en stuur je accountant de gegevens van de maand."
+    },
+    "financePayroll": {
+      "navLabel": "Salarisadministratie",
+      "title": "Lonen verwerken",
+      "summary": "Stel werkgevers en salarisrollen in, draai en keur lonen goed, stel loonstroken op en leg vast wie is uitbetaald."
+    },
+    "financeCompliance": {
+      "navLabel": "Naleving en registers",
+      "title": "Houd aangifte-deadlines en registerwijzigingen bij",
+      "summary": "Houd de aangifte-deadlines van elk bedrijf bij met herinneringen, volg nationale registers en zoek op wat elk land vraagt."
+    },
+    "financeAgents": {
+      "navLabel": "Agents en goedkeuringen",
+      "title": "Gebruik agents en gekoppelde programma's met Financiën",
+      "summary": "Keur goed wat een programma voorstelt, koppel Xero, laat de CFO-agent werken en gebruik Financiën vanuit Claude of ChatGPT."
+    },
+    "channelsGuide": {
+      "navLabel": "Kanalen en berichten",
+      "title": "Praat met je team in kanalen en directe berichten",
+      "summary": "Maak kanalen aan en word lid ervan, stuur directe berichten, antwoord in threads en kies hoe agents reageren."
+    },
+    "callsGuide": {
+      "navLabel": "Bellen",
+      "title": "Bellen starten en beantwoorden",
+      "summary": "Bel de mensen in een gesprek, beantwoord of weiger oproepen, en kies Google Meet, Jitsi of Microsoft Teams."
+    },
+    "workflowsGuide": {
+      "navLabel": "Workflows",
+      "title": "Voer een vaste reeks stappen uit met een workflow",
+      "summary": "Teken, test, installeer en voer workflows uit in Nessie, start ze automatisch en herstel een mislukte run."
+    },
+    "taskSetsGuide": {
+      "navLabel": "Batchtaken",
+      "title": "Werk een lijst af met een batchtaak",
+      "summary": "Geef een model een bestand of een lijst met items, laat het die één voor één verwerken en bewaar elk resultaat."
+    },
+    "emailAddressesGuide": {
+      "navLabel": "E-mail en handtekeningen",
+      "title": "Stel zakelijke e-mailadressen en handtekeningen in",
+      "summary": "Voeg e-mailadressen van het team toe, kies wie ze gebruikt en geef uitgaande e-mail een zakelijke handtekening."
+    },
+    "phoneNumbersGuide": {
+      "navLabel": "Telefoonnummers",
+      "title": "Beheer telefoonnummers, sms'jes en gesprekken",
+      "summary": "Voeg een zakelijk telefoonnummer toe, kies wie de sms'jes en gesprekken beantwoordt, en controleer wat gesprekken kosten."
+    },
+    "contactFormsGuide": {
+      "navLabel": "Contactformulieren",
+      "title": "Berichten ontvangen met een contactformulier",
+      "summary": "Bouw een contactformulier voor je website en lees de berichten die mensen er via verzenden."
+    },
+    "deepwaterGuide": {
+      "navLabel": "Onderzoek met DeepWater",
+      "title": "Onderzoek een vraag met DeepWater",
+      "summary": "Spreek met DeepWater af wat er onderzocht wordt, volg de voortgang, lees daarna het rapport en controleer de bronnen in Documenten."
+    },
+    "aiModelsGuide": {
+      "navLabel": "AI-modellen en kosten",
+      "title": "Kies AI-modellen en zie wat ze kosten",
+      "summary": "Waarop elk modelniveau draait en wat het kost, waar modellen draaien, wie een niveau mag kiezen, en het gebruik van je eigen AI-abonnement of computer."
+    },
+    "connectionsGuide": {
+      "navLabel": "Koppelingen en tools",
+      "title": "Beheer koppelingen, apps en tools van het bedrijf",
+      "summary": "Voor beheerders: zie wat het bedrijf heeft gekoppeld, vergrendel of verplicht apps, en kies welke tools agents mogen gebruiken."
+    },
+    "personalAssistant": {
+      "navLabel": "Persoonlijke assistent",
+      "title": "Werk met je persoonlijke assistent",
+      "summary": "Vraag je eigen assistent om dingen te zoeken, schrijven, plannen en op te volgen, binnen jouw machtigingen."
+    },
+    "teamsGuide": {
+      "navLabel": "Teams en organisatie",
+      "title": "Beheer je organisatie en de teams",
+      "summary": "Maak teams aan en hernoem ze, stel het logo, de tijdzone en het thema van je organisatie in, gebruik je eigen teamadres en verwijder een team."
+    },
+    "securityGuide": {
+      "navLabel": "Beveiliging",
+      "title": "Houd je account en team veilig",
+      "summary": "Beheer sessies, toegangssleutels en gekoppelde programma's, bekijk het auditlogboek en beheer het delen van documenten via een link."
+    },
+    "deepTestGuide": {
+      "navLabel": "DeepTest-beveiligingscontroles",
+      "title": "Laat een beveiligingscontrole van een repository uitvoeren",
+      "summary": "Bevestig je identiteit, teken de overeenkomst, laat DeepTest een repository controleren en lees wat het vindt."
+    },
+    "desktopAppGuide": {
+      "navLabel": "Desktop-app",
+      "title": "Gebruik Nessie Desktop op een Mac of Windows-pc",
+      "summary": "Installeer de Nessie-desktopapp, zie wat die boven de browser toevoegt, en werk hem bij, zet hem uit of verwijder hem."
+    },
+    "googleWorkspaceGuide": {
+      "navLabel": "Google Workspace",
+      "title": "Koppel Google Workspace",
+      "summary": "Koppel je Google-account en kies wat agents mogen doen in Gmail, Agenda, Meet, Contacten, Drive, Docs, Sheets en Slides."
+    },
+    "firstCustomerTutorial": {
+      "navLabel": "Klanten beantwoorden",
+      "title": "Beantwoord klanten vanuit één postvak",
+      "summary": "Plaats een chatbubbel op je website, laat een agent antwoorden uit je eigen notities, neem daarna het gesprek over en antwoord in het postvak van Klanten."
+    },
+    "firstOutreachTutorial": {
+      "navLabel": "Een contactlijst berichten",
+      "title": "Stuur één bericht naar een lijst met contacten",
+      "summary": "Voeg contacten toe aan een lijst, schrijf één e-mail, controleer wie hem krijgt, verstuur hem en controleer wat er is verstuurd."
+    },
+    "firstNewsletterTutorial": {
+      "navLabel": "Een nieuwsbrief versturen",
+      "title": "Verstuur je eerste nieuwsbrief",
+      "summary": "Stel een afzender en een aanmeldformulier in, ontwerp een e-mail, test hem, verstuur hem en lees de resultaten."
+    },
+    "firstAgentTutorial": {
+      "navLabel": "Maak je eerste agent",
+      "title": "Maak je eerste agent en geef hem een taak",
+      "summary": "Maak een agent aan, voeg hem toe aan een kanaal, vraag hem één ding en lees zijn antwoord."
+    },
+    "scheduledAgentTutorial": {
+      "navLabel": "Een agent plannen",
+      "title": "Laat een agent iets volgens een schema doen",
+      "summary": "Laat een agent elke ochtend op een werkdag een samenvatting plaatsen, test dit één keer en vind de runs."
+    },
+    "agentApprovalsTutorial": {
+      "navLabel": "Het werk van een agent goedkeuren",
+      "title": "Laat een agent vragen voordat hij handelt",
+      "summary": "Laat een agent e-mails schrijven die alleen weggaan als jij ze goedkeurt, en vind je eerdere beslissingen."
+    },
+    "siteAgentsGuide": {
+      "navLabel": "Siteagents",
+      "title": "Voeg een siteagent toe aan je website",
+      "summary": "Stel een chatassistent voor je site in, installeer het script, bepaal wie hem kan gebruiken en leer hem procedures."
+    },
+    "firstInvoiceTutorial": {
+      "navLabel": "Een factuur versturen",
+      "title": "Verstuur je eerste factuur en leg de betaling vast",
+      "summary": "Stel je bedrijf in, maak één factuur en stuur die per e-mail, en leg het geld vast wanneer het binnenkomt."
+    },
+    "firstBooksTutorial": {
+      "navLabel": "Een kasboek bijhouden",
+      "title": "Houd een kasboek bij en controleer het tegen de bank",
+      "summary": "Voeg een rekening toe, leg twee transacties met een bonnetje vast, en importeer, koppel en sluit daarna een bankafschrift af."
+    },
+    "connectAiAppTutorial": {
+      "navLabel": "Nessie gebruiken vanuit Claude",
+      "title": "Nessie gebruiken vanuit Claude",
+      "summary": "Koppel Claude aan Nessie, kies wat het mag doen, vraag het naar het werk van je team en laat het een ticket maken."
+    },
+    "firstProjectTutorial": {
+      "navLabel": "Werk plannen op een bord",
+      "title": "Plan werk op een bord en geef een ticket aan een agent",
+      "summary": "Maak een project en een bord aan, voeg drie tickets toe, verplaats er één en laat een agent een ander doen."
+    },
+    "firstKnowledgeSpaceTutorial": {
+      "navLabel": "Deel je documenten",
+      "title": "Zet je documenten waar het team en de agents ze kunnen gebruiken",
+      "summary": "Maak een gedeelde ruimte aan, voeg een pagina en een bestand toe, laat een collega en een agent binnen, en stel een vraag."
+    },
+    "firstWorkflowTutorial": {
+      "navLabel": "Automatiseer met een workflow",
+      "title": "Automatiseer een routinetaak met een workflow",
+      "summary": "Teken een workflow in twee stappen die een webpagina leest en laat een agent die samenvatten, en test en draai hem daarna."
+    },
+    "firstTeamTutorial": {
+      "navLabel": "Stel je team in",
+      "title": "Stel je team in en nodig mensen uit",
+      "summary": "Geef je team een naam, geef het een afbeelding, nodig twee collega's uit en stel je eigen profiel in."
+    },
+    "firstChannelTutorial": {
+      "navLabel": "Een kanaal starten",
+      "title": "Start een kanaal, praat en bel",
+      "summary": "Maak een kanaal aan, voeg mensen toe, antwoord in een thread, stuur een direct bericht en start een gesprek."
+    },
+    "modelsAndCostTutorial": {
+      "navLabel": "Modellen en kosten",
+      "title": "Kies AI-modelniveaus en beheer de kosten",
+      "summary": "Vergelijk modelniveaus, beperk de dure, stel het niveau van een agent in en zie wat er is gebruikt."
+    },
+    "firstComputerTutorial": {
+      "navLabel": "Een computer koppelen",
+      "title": "Koppel een Nessie Computer en laat een agent die gebruiken",
+      "summary": "Installeer Nessie Computer op een Mac of Windows-pc, laat één agent die gebruiken en zie het bestand dat de agent daar opstelt."
+    },
+    "firstCodingTicketTutorial": {
+      "navLabel": "Een ticket coderen met een agent",
+      "title": "Laat een agent code schrijven voor een ticket",
+      "summary": "Schrijf een ticket, laat een agent een codeersessie op je computer starten, volg die en beoordeel de pull request."
+    },
+    "ownAiModelTutorial": {
+      "navLabel": "Draai je eigen AI-model",
+      "title": "Laat een agent draaien op een model op je eigen computer",
+      "summary": "Laat een klein model met Ollama op je eigen computer draaien, kies het voor één agent, en controleer of je computer het antwoord heeft geschreven."
     }
   }
 }

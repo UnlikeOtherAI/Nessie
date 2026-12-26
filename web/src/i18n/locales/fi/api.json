@@ -2,7 +2,7 @@
   "what": {
     "heading": "Mikä API on",
     "oneApi": "Nessie HTTP API palauttaa JSONin. Käytä tässä kuvattuja reittejä ja pyyntömuotoja integroinneissa, jotka kirjautuvat sisään henkilönä.",
-    "versioning": "Tässä kuvatut HTTP-reitit käyttävät koodia <code>/api</code> ilman versiosegmenttiä. MCP-etäasiakkaat käyttävät <code>POST /mcp</code> ja sen etsintäasiakirjoja."
+    "versioning": "Useimmat reitit ovat polun <code>/api/v1/</code> alla, ja sen jälkeen tulee osion nimi, kuten <code>tasks</code> tai <code>knowledge</code>. Kirjautuminen, terveystarkistukset ja ulkopuolisten palvelujen vastaanottimet ovat polun <code>/api</code> alla ilman versio-osaa. Etäisten MCP-asiakkaiden osoite on <code>POST /mcp</code> ja sen löytämisasiakirjat."
   },
   "baseUrl": {
     "heading": "Perus-URL",
@@ -12,7 +12,7 @@
   "auth": {
     "heading": "Todentaminen",
     "intro": "Jokainen pyyntö, paitsi pieni joukko tarkoituksella julkisia reittejä, kuljettaa käyttöoikeustunnuksen vakiotunnisteessa:",
-    "token": "API antaa lyhytkestoisen istuntotunnuksen sisäänkirjautumisen jälkeen. Käytä tätä tunnusta siirtotietunnuksena ja uusi istunto tarvittaessa. Nessien <strong>pääsyavaimet</strong> tallentaa työkalujen ja integraatioiden salaisuudet. Käytä alla olevaa kirjautumisprosessia HTTP API -käyttöä varten.",
+    "token": "API antaa kirjautumisen jälkeen lyhytikäisen istuntotunnuksen. Käytä sitä tunnuksena ja uudista istunto tarvittaessa. Henkilökohtaista API-avainta ei ole: ohjelma, joka toimii sinun puolestasi, kirjautuu sisään sinuna. Nessien kohta <strong>Pääsyavaimet</strong> pitää tunnuksia, joilla agentit ja työkalut pääsevät muihin palveluihin. Se ei luo avaimia tähän API:in. Tapahtumien lähettäminen webhookin kautta käyttää omia avaimiaan, jotka on kuvattu kohdassa <hooks>Tapahtumien lähettäminen Nessieen</hooks>.",
     "getting": {
       "heading": "Tunnuksen hankkiminen",
       "session": "<code>POST /api/auth/session</code> luo istunnon. Se vastaa käyttöoikeustunnuksella ja kutsujan henkilöllisyydellä ja asettaa uusimistunnuksen erillisenä HTTP-only-evästeenä.",
@@ -37,7 +37,7 @@
     },
     "other": {
       "heading": "Muut kuin istuntotunnukset",
-      "body": "Muitakin kantajatunnisteita on olemassa kaksi, eikä kumpikaan ole yleiskäyttöinen avain. Äänilaitteen tunnistetieto hyväksytään vain puhelureiteillä, ja agentin käyttötunnistetieto vain MCP-päätepisteessä. Jos jompaakumpaa esitetään muualla, pyyntö evätään <code>403</code>-koodilla, joka nimeää tunnistetiedon, eikä sitä yritetä heikompana istuntona — katso <mcp>MCP ja yhdistetyt työkalut</mcp>, miten agentin tunnistetieto myönnetään."
+      "body": "Äänilaitteen tunnukset ja agentin käyttötunnukset ovat myös tunnuksia, eikä kumpikaan ole yleiskäyttöinen avain. Äänilaitteen tunnus hyväksytään vain puhelureiteillä; agentin käyttötunnus vain MCP-päätepisteessä. Jos jompaakumpaa käytetään muualla, pyyntö hylätään virheellä <code>403</code>, joka nimeää tunnuksen, eikä sitä yritetä uudelleen heikommalla istunnolla. Katso <mcp>MCP ja yhdistetyt työkalut</mcp>, miten agentin tunnus myönnetään. Webhookeilla on omat avaimensa, jotka toimivat vain <hooks>niiden vastaanotto-osoitteissa</hooks>."
     }
   },
   "firstRequest": {
@@ -108,87 +108,207 @@
     "columns": {
       "family": "Perhe",
       "prefix": "Etuliite",
-      "covers": "Mitä kattaa"
+      "covers": "Mitä kattaa",
+      "who": "Kuka voi kutsua sitä"
     },
     "rows": {
       "agents": {
         "covers": "Agenttien määritykset, niiden kanavasidonnat, keskustelut, tehtävät ja tila.",
-        "family": "Agentit"
+        "family": "Agentit",
+        "who": "Jäsenet niistä agenteista, jotka he näkevät. Muutokset riippuvat oikeuksistasi agenttiin."
       },
       "approvals": {
         "covers": "Jono toimista, joita agentti ei saa tehdä yksin, ja yksi kutsu, joka ratkaisee ne.",
-        "family": "Hyväksynnät"
+        "family": "Hyväksynnät",
+        "who": "Jäsenet, joilla on oikeus päättää pyynnöstä."
       },
       "audit": {
-        "covers": "Organisaation hash-ketjutettu tarkastuslokki tarkistuspäätepisteineen. Omistajat ja ylläpitäjät.",
-        "family": "Tarkastus"
+        "covers": "Organisaation hashketjutettu tarkastusloki vahvistuspäätepisteellä.",
+        "family": "Tarkastus",
+        "who": "Organisaation omistajat ja ylläpitäjät."
       },
       "auth": {
         "covers": "Kirjautuminen, uusiminen, uloskirjautuminen, nykyinen henkilöllisyys ja henkilön omat istunnot.",
-        "family": "Todennus"
+        "family": "Todennus",
+        "who": "Kirjautumisreitit ovat avoimia. Muut toimivat omalla kirjautumisellasi."
       },
       "calls": {
         "covers": "Kanavalla soittaminen sekä ääniavustajan istunto, transkriptio ja laitetunnisteet.",
-        "family": "Puhelut ja ääni"
+        "family": "Puhelut ja ääni",
+        "who": "Jäsenet kanavissa, joissa he ovat."
       },
       "channels": {
         "covers": "Keskustelumalli: kanavat pitävät ketjuja, ketjut pitävät viestejä, vastaukset sisentyvät juuren alle.",
-        "family": "Kanavat ja ketjut"
+        "family": "Kanavat ja ketjut",
+        "who": "Jäsenet niissä kanavissa, jotka he näkevät."
       },
       "connectedTools": {
         "covers": "MCP-palvelimet, joita tämä ilmentymä kutsuu ulospäin. Katso <mcp>MCP ja yhdistetyt työkalut</mcp>.",
-        "family": "Yhdistetyt työkalut"
+        "family": "Yhdistetyt työkalut",
+        "who": "Jäsenet sen rajoissa, mitä he voivat hallita."
       },
       "cost": {
-        "covers": "Tokenien ja kustannusten kirjanpito, budjetit ja ajoajat; erikseen krediitit ja täydennykset. Omistajat ja ylläpitäjät.",
-        "family": "Kustannus ja käyttö"
+        "covers": "Tokenien ja kustannusten kirjanpito, budjetit ja ajojen kestot; erikseen suunnitelmat, krediitit ja täydennykset.",
+        "family": "Kustannus ja käyttö",
+        "who": "Pääkirja: vain alustan ylläpitäjät. Laskutus: kirjautuneet henkilöt, laskutuspalvelun sallimissa rajoissa."
       },
       "executors": {
         "covers": "Tietokoneet, joilla agentit työskentelevät, niiden ympäristöt ja kanava, jonka kautta Nessie Computer yhdistyy.",
-        "family": "Tietokoneet"
+        "family": "Tietokoneet",
+        "who": "Henkilöt, joiden kanssa tietokonetta jaetaan. Nessie Computer yhdistyy omalla tunnuksellaan."
       },
       "health": {
-        "covers": "Elinvoimaisuus ja valmius, molemmat julkisia. <code>/api/health/ready</code> tarkistaa myös tietokannan.",
-        "family": "Terveys"
+        "covers": "Elossaolo ja valmius. <code>/api/health/ready</code> tarkistaa myös tietokannan.",
+        "family": "Terveys",
+        "who": "Kuka tahansa."
       },
       "knowledge": {
         "covers": "Versioitujen sivujen ja tiedostojen tilat, kommentteineen, takalinkkeineen ja hakuineen.",
-        "family": "Tietämys"
+        "family": "Tietämys",
+        "who": "Jäsenet, niiltä osin kuin heille on jaettu."
       },
       "mail": {
         "covers": "Yhdistetyt postilaatikot, agenttien postilaatikot ja luonnokset, jotka agentti kirjoitti henkilön hyväksyttäväksi.",
-        "family": "Posti"
+        "family": "Posti",
+        "who": "Postilaatikon omistaja ja ne, joille se on jaettu."
       },
       "organisation": {
-        "covers": "Vuokralaisen, tiimin ja jäsenyyksien hallinta, kutsut mukaan lukien.",
-        "family": "Organisaatio ja tiimit"
+        "covers": "Organisaation, tiimien ja jäsenyyksien hallinta, mukaan lukien kutsut.",
+        "family": "Organisaatio ja tiimit",
+        "who": "Jäsenet voivat lukea osia siitä. Omistajat ja ylläpitäjät hallinnoivat sitä."
       },
       "projects": {
-        "covers": "Työn seuranta: projektin alla olevat taulut ja sarakkeet, niillä olevat tehtävät ja niiden iteraatiot.",
-        "family": "Projektit ja taulut"
+        "covers": "Työn seuranta: projektin alla olevat taulut ja sarakkeet sekä niiden tehtävät.",
+        "family": "Projektit ja taulut",
+        "who": "Jäsenet projekteissa, jotka he voivat avata."
       },
       "runs": {
         "covers": "Käynnissä olevat agenttiajot: peruutus, jatkaminen, uudelleenkäynnistys, sitominen tietokoneeseen.",
-        "family": "Ajot"
+        "family": "Ajot",
+        "who": "Jäsenet, jotka voivat nähdä ajon. Sen pysäyttäminen tai muuttaminen vaatii oikeuksia siihen."
       },
       "search": {
         "covers": "Yksi haku valitussa tiimissä: se palauttaa vain sen, mitä saat lukea, ja kertoo, mistä se haki.",
-        "family": "Haku"
+        "family": "Haku",
+        "who": "Jäsenet."
       },
       "secrets": {
         "covers": "Vain kirjoitettava tunnistetietojen tallennus selkeillä oikeuksilla sekä kerroksittaiset asetusarvot.",
-        "family": "Salaisuudet ja asetukset"
+        "family": "Salaisuudet ja asetukset",
+        "who": "Jäsenet omille kohteilleen. Jaetut kohteet vaativat oikeudet siihen tiimiin tai agenttiin."
       },
       "triggers": {
         "covers": "Aikataulut ja webhookit, jotka käynnistävät agenttityön, niiden laukaisuhistorioineen.",
-        "family": "Triggerit"
+        "family": "Triggerit",
+        "who": "Jäsenet triggereille, jotka he näkevät. Muutokset vaativat oikeudet triggeriin."
       },
       "uploads": {
         "covers": "Lähetä tiedosto ensin, ja linkitä palautettu tunniste viestiin.",
-        "family": "Lähetykset"
+        "family": "Lähetykset",
+        "who": "Jäsenet."
+      },
+      "agentLibrary": {
+        "covers": "Agenttikauppa, agenttipohjat ja taidot, joita agentit voivat käyttää.",
+        "family": "Agenttikirjasto",
+        "who": "Jäsenet. Osa muutoksista vaatii ylläpitäjät tai alustan ylläpitäjät."
+      },
+      "workPlanning": {
+        "covers": "Yhdistetyt ulkoiset taulut, tavoitteet, eräajon tehtäväjoukot ja jaetut taulut.",
+        "family": "Työsuunnittelu",
+        "who": "Jäsenet projekteissa, jotka he voivat avata."
+      },
+      "workflows": {
+        "covers": "Työnkulkujen määritykset, asennukset ja ajot.",
+        "family": "Työnkulut",
+        "who": "Jäsenet. Osa muutoksista vaatii työnkulkujen hallintaoikeudet."
+      },
+      "events": {
+        "covers": "Nimetyn tapahtuman julkaiseminen. Katso <hooks>Tapahtumien lähettäminen Nessieen</hooks>.",
+        "family": "Tapahtumat",
+        "who": "Organisaation omistajat ja ylläpitäjät."
+      },
+      "policy": {
+        "covers": "Käytännön säännöt ja tarkistukset siitä, mikä on sallittua.",
+        "family": "Käyttöoikeussäännöt",
+        "who": "Säännöt: alustan ylläpitäjät. Oman käyttöoikeutesi tarkistus: jäsenet."
+      },
+      "receivers": {
+        "covers": "Osoitteet, jotka vastaanottavat toimituksia muista järjestelmistä. Katso <hooks>Tapahtumien lähettäminen Nessieen</hooks>.",
+        "family": "Saapuvat webhookit",
+        "who": "Kuka tahansa, jolla on webhookin avain, allekirjoitus tai salainen osoite."
+      },
+      "people": {
+        "covers": "Profiilit, tilat, valvonta ja suojelu.",
+        "family": "Henkilöt",
+        "who": "Jäsenet. Osa tiedoista on rajattu henkilölle itselleen, hänen esimiehelleen tai tarkastajalle."
+      },
+      "clientWork": {
+        "covers": "Asiakaskeskustelut, yhteystiedot, asiakkaat, tuonnit ja Outbox.",
+        "family": "Asiakkaita",
+        "who": "Jäsenet, joilla on Clients-oikeus, sen mukaan mitä heidän käyttöoikeussääntönsä sallivat."
+      },
+      "clientChannels": {
+        "covers": "Yhdistetyt asiakaskanavat, verkkosivuston chat, sivuston agentit ja palveluntarjoajan asetukset.",
+        "family": "Asiakaskanavat",
+        "who": "Jäsenet, joilla on oikeudet kanavaan. Osa asetuksista vaatii omistajat tai ylläpitäjät."
+      },
+      "crm": {
+        "covers": "CRM-tietueet, profiilit, ehdotukset ja HubSpot-synkronointi.",
+        "family": "CRM-synkronointi",
+        "who": "Jäsenet, joilla on pääsy tietueisiin."
+      },
+      "calendars": {
+        "covers": "Nessie-kalenterit ja yhdistetyt Google-tilit.",
+        "family": "Kalenterit ja Google",
+        "who": "Henkilö, joka yhdisti tilin, ja ihmiset, joille kalenteri on jaettu."
+      },
+      "phone": {
+        "covers": "Numerot, tekstiviestien asetukset ja puhe.",
+        "family": "Puhelin ja tekstiviestit",
+        "who": "Jäsenet, joilla on oikeudet numeroon. Ostaminen ja käyttöönotto on rajattu vielä tarkemmin."
+      },
+      "finance": {
+        "covers": "Kassa, laskutus, toimittajalaskut, pääkirja, palkat ja verot.",
+        "family": "Talous",
+        "who": "Henkilöt, joille on annettu Finance-käyttöoikeus. Jokainen toiminto tarkistetaan heidän oikeuksiaan vasten."
+      },
+      "tables": {
+        "covers": "Skeemat, rivit, tallennetut näkymät ja tuonnit tiimin tietokannoille, kun ne on otettu käyttöön.",
+        "family": "Tiimin taulukot",
+        "who": "Jäsenet niille taulukoille, joita he voivat lukea tai muuttaa."
+      },
+      "models": {
+        "covers": "Tarjoajat, mallit, reititys, tasot, henkilöiden omat mallitilaukset ja paikalliset mallit.",
+        "family": "Tekoälymallit",
+        "who": "Tarjoajat, mallit ja reititys: organisaation omistajat ja ylläpitäjät. Tilaukset: jokainen henkilö omalleen."
+      },
+      "apps": {
+        "covers": "Sovelluskauppa, sovellusyhteydet, tuotteet ja työkalut.",
+        "family": "Sovellukset ja työkalut",
+        "who": "Jäsenet omille yhteyksilleen. Jaetut työkalut ja hyväksynnät vaativat omistajat tai ylläpitäjät."
+      },
+      "dashboards": {
+        "covers": "Kojelaudat, widgetit ja niiden tietolähteet.",
+        "family": "Koontinäytöt",
+        "who": "Jäsenet kojelaudoille, jotka on jaettu heille."
+      },
+      "devSessions": {
+        "covers": "Koodaussessiot ja selainsessiot, jotka toimivat tietokoneella.",
+        "family": "Koodaus ja selaimet",
+        "who": "Tietokoneen omistaja ja ne henkilöt, joille se on jaettu."
+      },
+      "platform": {
+        "covers": "Koko järjestelmän toiminnot, tiedotteet ja push-asetukset.",
+        "family": "Alustan ylläpito",
+        "who": "Alustan ylläpitäjät."
+      },
+      "publicForms": {
+        "covers": "Sivuston agenttiskripti, uutiskirjeen tilaus, yhteydenottolomakkeet ja verkkosivuston chat.",
+        "family": "Julkinen verkkosivusto",
+        "who": "Verkkosivuston kävijät kunkin reitin omien tarkistusten rajoissa."
       }
     },
-    "rights": "Oikeudet pannaan täytäntöön reitti kerrallaan, eivät perheittäin. Karkeasti: tarkastuslokki, kustannuskirjanpito, käytäntösäännöt ja päättelyn ohjaustaso ovat organisaation omistajien ja ylläpitäjien pintoja, kun taas keskustelut, projektit, tietämys ja hyväksynnät ovat avoinna jokaiselle jäsenelle ja rajattuina sen mukaan, mitä kyseinen jäsen voi todella nähdä."
+    "rights": "Oikeudet tarkistetaan reittikohtaisesti, ei ryhmäkohtaisesti, joten viimeinen sarake on yhteenveto. Valittu tiimi on tietojen raja: kirjautunut pyyntö toimii yhden tiimin sisällä, eikä organisaation omistajaksi oleminen avaa toisen tiimin sisältöä. Alustan ylläpitäjä on henkilö, joka ylläpitää järjestelmää, ja se on eri asia kuin organisaation omistaja."
   },
   "examples": {
     "heading": "Esimerkkejä",
@@ -208,6 +328,32 @@
       "created": "Uusi viesti on <code>201</code>:",
       "replay": "Saman idempotenssiavaimen toisto vastaa <code>200</code> alkuperäisellä viestillä ja tyhjällä <code>pendingAgentInvites</code>-taulukolla, koska ensimmäinen yritys teki jo ne hälytykset ja lähetykset, jotka taulukko kuvaa.",
       "refusals": "Tämän reitin kaksi evästystä kannattaa käsitellä erikseen. Sisältö, joka ylittää keskustelun pituusrajan, on <code>413 MESSAGE_TOO_LARGE</code>, ja oikea vastaus on lähettää teksti tiedostona. Sisältö, joka rakenteellisesti näyttää tunnistetiedolta, on <code>422 SECRET_INTERCEPTED</code> — palvelin hylkää sen ennen kuin viestiä tallennetaan, lähetetään tai kirjataan lokiin, ja tunnistetieto kuuluu osoitteeseen <code>/api/v1/workflows/secrets</code>."
+    }
+  },
+  "webhooks": {
+    "heading": "Tapahtumien lähettäminen Nessieen",
+    "intro": "Toinen järjestelmä voi kertoa Nessielle, että jotain on tapahtunut, kolmella tavalla. Valitse sen mukaan, mitä pitäisi tapahtua seuraavaksi: lähetä viesti kanavaan, käynnistä agentti tai nosta nimetty tapahtuma, johon mikä tahansa vastaava trigger voi reagoida.",
+    "channel": {
+      "heading": "Lähetä kanavaan",
+      "body": "Kanavan webhook on salainen osoite, joka lähettää lähettämäsi sisällön viestinä yhteen kanavaan. Se ei herätä agenttia. Osoite on tunnus, joten pidä se yksityisenä. Luo se kanavan tiedoissa ja lue <channelDocs>Kanavan webhookit</channelDocs> vaiheet.",
+      "format": "Lähetä <code>POST</code>-pyyntö, jonka runko on JSON tai pelkkää tekstiä, enintään 64 KiB. JSON-muodossa viesti luetaan kentistä <code>text</code>, <code>content</code>, <code>message</code> tai <code>markdown</code>, ja mukana voi olla valinnainen <code>title</code>. Viesti voi olla enintään 8 000 merkkiä pitkä.",
+      "responses": "Onnistunut toimitus vastaa koodilla <code>200</code> ja kentillä <code>duplicate</code>, <code>messageId</code> ja <code>ok</code>. Jos <code>Idempotency-Key</code>-, <code>X-Nessie-Delivery-Id</code>- tai <code>X-GitHub-Delivery</code>-arvo toistetaan, vastaus on <code>duplicate: true</code> eikä mitään uutta lähetetä. Tuntematon osoite saa vastauksen <code>404</code>, arkistoitu tai poistettu kanava <code>410</code>, tyhjä viesti <code>400</code>, muu sisältötyyppi <code>415</code> ja liian monta pyyntöä <code>429</code> (60 minuutissa jokaista webhookia kohden, 600 minuutissa jokaista lähetysosoitetta kohden)."
+    },
+    "trigger": {
+      "heading": "Käynnistä agentti sen triggerin kautta",
+      "body": "Agentin webhook-trigger käynnistää agentin, kun toimitus saapuu. Määritä se kohdan <automations>Agentin automaatiot</automations> mukaisesti. Vastaanottoosoitteita on kaksi, ja trigger käyttää yhtä niistä.",
+      "key": "Trigger ilman allekirjoitusavainta käyttää jaettua osoitetta ja omaa avaintaan. Avaa trigger ja valitse kohdasta <strong>Webhook-päätepiste</strong> <strong>Luo salaisuus</strong>. Avain näytetään vain kerran. Lähetä se bearer-tunnuksena tai kentässä <code>X-Nessie-Trigger-Key</code>:",
+      "signed": "Trigger, jolla on allekirjoitussalaisuus, saa oman osoitteen, eikä se hyväksy avainta siinä eikä jaetussa osoitteessa. Lähetä <code>X-Nessie-Signature</code>-kentässä rungon tarkan tavumuodon heksadesimaalinen HMAC-SHA256, käyttäen allekirjoitussalaisuutta. Etuliite <code>sha256=</code> sallitaan. Voit antaa allekirjoitussalaisuuden, 16–2 048 merkkiä, kenttänä <code>webhookSigningSecret</code>, kun luot triggerin API:n kautta. Sentry- ja repositoriotriggerit tarkistavat sen sijaan palveluntarjoajansa oman allekirjoituksen.",
+      "address": "Käytä tässä näytettyjä osoitteita, jotka alkavat <code>/api/triggers</code>, API-isännälläsi. Ne eivät ole polun <code>/api/v1</code> alla.",
+      "accepted": "Rungon on oltava JSON. Toimitus jonotetaan ja siihen vastataan koodilla <code>202</code> ennen kuin agentti käynnistyy:",
+      "dedupe": "Jotta uudelleenyritys ei käynnisty kahdesti, lähetä sama arvo kentässä <code>X-Nessie-Delivery-Id</code>, <code>X-GitHub-Delivery</code> tai <code>X-Request-Id</code>. Toisto vastaa <code>existing: true</code>. Ilman mitään näistä jokainen pyyntö käynnistää triggerin.",
+      "refusals": "Hylkäykset: <code>401</code>, kun avain puuttuu tai allekirjoitus on väärä; <code>403</code>, kun avain ei vastaa yhtään triggeriä; <code>404</code>, kun allekirjoitettuun osoitteeseen ei kuulu sellaista triggeriä; <code>409</code>, kun trigger ei ole käytettävissä tai agentti ei ole missään kanavassa; <code>415</code>, kun runko ei ole JSON; ja <code>429</code> kentällä <code>Retry-After</code>, kun pyyntöjä on liikaa.",
+      "untrusted": "Trigger, joka on asetettu ottamaan syötteen ihmisiltä tai järjestelmiltä, joihin et luota, hyväksyy vain JSON-rungon, enintään 16 KiB, ja vastaa koodilla <code>429</code>, kun sen vastaanotto on täynnä."
+    },
+    "events": {
+      "heading": "Julkaise nimetty tapahtuma",
+      "body": "<code>POST /api/v1/workflows/events</code> nostaa tapahtuman, johon järjestelmän tapahtumatriggerit reagoivat. Se vaatii istuntotunnuksen, ja vain organisaation omistaja tai ylläpitäjä voi kutsua sitä. Lähetä <code>eventType</code> ja halutessasi <code>payload</code> ja <code>dedupeKey</code>.",
+      "responses": "Vastaus on <code>202</code>, jossa ovat kentät <code>accepted</code>, <code>eventType</code>, <code>existing</code> ja <code>source</code>. Saman tapahtuman <code>dedupeKey</code>-arvon toisto vastaa <code>existing: true</code>. Nessien itse nostamat nimet hylätään virheellä <code>400 EVENT_NAME_RESERVED</code>."
     }
   }
 }

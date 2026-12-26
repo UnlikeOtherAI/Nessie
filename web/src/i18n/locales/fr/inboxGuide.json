@@ -8,17 +8,23 @@
   "where": {
     "title": "Où la trouver",
     "items": [
-      "Ouvrez <strong>Canaux</strong>. <strong>Boîte de réception</strong> est la première section du menu, au-dessus de <strong>Favoris</strong>, <strong>Projets</strong>, <strong>Canaux</strong> et <strong>Messages directs</strong>.",
+      "Ouvrez <strong>Canaux</strong>. <strong>Boîte de réception</strong> est la première section du menu, au-dessus de <strong>Favoris</strong>, <strong>Projets</strong>, <strong>Canaux partagés</strong> et <strong>Messages directs</strong>.",
       "Les <strong>Fils</strong> et les messages non lus sont désormais dans la <strong>Boîte de réception</strong>, et non plus sur des lignes séparées en haut du menu. Les anciens liens vers le courrier, les fils et les non-lus s’y ouvrent.",
-      "Dans <strong>Vos réglages</strong> → <strong>Comptes connectés</strong>, ou <strong>Administration</strong> → <strong>Adresses e-mail</strong>, choisissez <strong>Ouvrir le courrier</strong>."
+      "Dans <strong>Vos réglages</strong> → <strong>Comptes connectés</strong>, ou <strong>Administration</strong> → <strong>Adresses e-mail</strong>, choisissez <strong>Ouvrir le courrier</strong>.",
+      "Une fois une boîte mail connectée, les mêmes messages se trouvent aussi sous <clients>Clients</clients> › <strong>Boîtes mail</strong> › <strong>Tous</strong>."
     ]
   },
   "connect": {
     "title": "Connecter un compte e-mail",
+    "text": [
+      "Vous pouvez partir de <strong>Vos paramètres</strong> → <strong>Comptes connectés</strong> → <strong>E-mail</strong> → <strong>Connecter une boîte</strong>, ou de <strong>Clients</strong> › <strong>Boîtes mail</strong> avec <strong>Connecter une boîte mail</strong>. Tant qu’aucune boîte mail n’est connectée, <strong>Connecter un e-mail</strong> apparaît aussi sous <strong>Boîte de réception</strong> dans <strong>Canaux</strong>."
+    ],
     "steps": [
-      "À côté de <strong>Boîte de réception</strong>, appuyez sur <strong>+</strong> et choisissez <strong>Connecter une boîte</strong>.",
-      "Choisissez Gmail, Microsoft 365 ou une autre adresse. Gmail et Microsoft 365 vous demandent de vous connecter chez le fournisseur. Les autres adresses utilisent leurs serveurs IMAP et SMTP et un mot de passe.",
-      "La boîte apparaît sous <strong>Boîte de réception</strong>. Son menu <strong>⋯</strong> propose <strong>Réglages de la boîte</strong> et <strong>Synchroniser</strong>."
+      "Si l’on vous demande <strong>Où se trouvent vos e-mails ?</strong>, choisissez <strong>Gmail</strong>, <strong>iCloud Mail</strong> ou <strong>Autre adresse e-mail</strong>. Sinon, saisissez votre adresse e-mail et appuyez sur <strong>Continuer</strong>. Nessie recherche les paramètres.",
+      "Pour Google ou Microsoft, connectez-vous en toute sécurité auprès du fournisseur. Pour les autres adresses, saisissez votre mot de passe. Certains fournisseurs, dont iCloud, demandent un mot de passe d’application, que vous créez dans votre compte auprès de ce fournisseur.",
+      "Donnez un nom à la connexion si vous le souhaitez, puis appuyez sur <strong>Connecter</strong>.",
+      "Si les paramètres sont introuvables, saisissez le <strong>Serveur de messagerie</strong>, ou choisissez <strong>Saisir tous les paramètres</strong> et remplissez votre <strong>E-mail</strong>, votre <strong>Nom d’utilisateur</strong>, votre <strong>Mot de passe</strong> et le <strong>Serveur de messagerie</strong> entrant et sortant, le <strong>Port</strong> et la <strong>Sécurité</strong>. Laissez les ports et la sécurité sur <strong>Automatique</strong> pour que les valeurs standard soient essayées. Seules les connexions chiffrées sont prises en charge.",
+      "La boîte mail apparaît sous <strong>Boîte de réception</strong>. Pour choisir les agents qui peuvent l’utiliser, ouvrez sa page de compte depuis <strong>Vos paramètres</strong> → <strong>Comptes connectés</strong> et allez à <strong>Agents autorisés</strong>."
     ]
   },
   "privacy": {
@@ -151,6 +157,38 @@
       "Un agent ne lit une boîte qu’après y avoir reçu accès.",
       "Ce qu’un agent lit dans une boîte <strong>Vous seul</strong> n’est pas montré à vos collègues.",
       "La mise à la corbeille peut être annulée depuis la <strong>Corbeille</strong>."
+    ]
+  },
+  "manage": {
+    "title": "Modifier, tester ou déconnecter une boîte mail",
+    "items": [
+      "Ouvrez la page de compte de la boîte mail depuis <strong>Vos paramètres</strong> → <strong>Comptes connectés</strong>. Ces commandes concernent les serveurs de messagerie que vous avez saisis avec un mot de passe.",
+      "<strong>Modifier</strong> change le nom, le mot de passe ou les serveurs, et vérifie la nouvelle connexion avant d’enregistrer. Laissez le mot de passe vide pour le conserver.",
+      "<strong>Tester</strong> vérifie la connexion et affiche <strong>La connexion à la boîte fonctionne.</strong>, ou la raison si elle ne fonctionne pas.",
+      "<strong>Déconnecter</strong> retire immédiatement l’accès de vos agents. Le contenu de la boîte mail elle-même n’est pas modifié.",
+      "La personne qui a connecté une boîte mail personnelle la gère. Pour une boîte partagée, c’est un propriétaire ou un administrateur."
+    ]
+  },
+  "problems": {
+    "title": "Quand une boîte mail demande de l’attention",
+    "text": [
+      "Un repère d’avertissement portant la mention <strong>Attention requise</strong> apparaît sur la boîte mail dans le menu. Dans <strong>Boîtes mail</strong>, la boîte peut afficher <strong>Déconnecté</strong> avec <strong>Reconnecter</strong>, ou <strong>Vérifier les paramètres de la boîte mail</strong> quand l’accès au courrier est désactivé ou que la lecture n’est pas autorisée."
+    ],
+    "items": [
+      "<strong>Reconnectez-vous pour reprendre la synchronisation.</strong> : reconnectez la boîte mail.",
+      "<strong>La synchronisation de cette boîte est désactivée.</strong> ou <strong>Cette boîte n’autorise pas la lecture.</strong> : vérifiez les paramètres de la boîte mail.",
+      "Une limite de débit ou un délai d’attente chez le fournisseur : attendez un peu et actualisez.",
+      "Si le message indique que l’affichage des dossiers a changé, actualisez. Si le fournisseur ne prend pas en charge un filtre de recherche, supprimez-le.",
+      "Un mot de passe rejeté ou une connexion sécurisée refusée apparaît pendant la connexion ou le test. Vérifiez le mot de passe, ou utilisez un mot de passe d’application.",
+      "Si votre organisation n’autorise pas cette application à accéder aux e-mails, demandez à votre administrateur de messagerie."
+    ]
+  },
+  "gmailDrafts": {
+    "title": "Brouillons Gmail qui nécessitent Gmail",
+    "items": [
+      "Un brouillon Gmail avec des pièces jointes, ou avec un contenu que Nessie ne peut pas modifier en toute sécurité, doit être envoyé depuis Gmail. Utilisez <strong>Ouvrir Gmail pour envoyer ce brouillon</strong>.",
+      "Si une version antérieure est peut-être déjà un brouillon Gmail, réessayez avec le texte d’origine pour la récupérer, ou choisissez <strong>Créer un brouillon Gmail</strong> avant d’envoyer vos modifications.",
+      "Si la mise à jour d’un brouillon ou l’envoi ne peut pas être confirmé, regardez dans vos brouillons Gmail ou dans vos messages envoyés. Nessie ne l’envoie pas une seconde fois. Commencez alors un nouvel e-mail."
     ]
   }
 }

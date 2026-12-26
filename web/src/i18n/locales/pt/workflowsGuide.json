@@ -1,0 +1,189 @@
+{
+  "purpose": {
+    "title": "Para que servem os fluxos de trabalho",
+    "text": [
+      "Um fluxo de trabalho é uma série fixa de passos que o Nessie executa pela ordem que desenha: obter uma página, verificar se mudou, pedir a um agente que a veja, publicar uma mensagem. Use-o quando o mesmo trabalho tem de acontecer sempre da mesma forma.",
+      "Para que um agente faça um trabalho com um temporizador ou depois de um evento, basta um <automations>gatilho</automations>."
+    ]
+  },
+  "where": {
+    "title": "Onde os encontrar",
+    "items": [
+      "<strong>Admin</strong> → <strong>Automatizações</strong> → <strong>Fluxos de trabalho</strong> lista os fluxos de trabalho. <strong>Novo fluxo de trabalho</strong> abre o desenhador.",
+      "Abra um fluxo de trabalho na lista para ver os seus passos e as suas instalações, e depois abra uma instalação para ver os seus gatilhos e execuções.",
+      "<strong>O que falhou?</strong> no topo da lista mostra as execuções falhadas de todas as instalações que pode ver.",
+      "Para a entrega de software existe um segundo desenhador, em <strong>Dev</strong> → <strong>Work</strong> → <strong>Fluxos de trabalho</strong>, com <strong>Publicar</strong> e dependências de tickets. Veja <factory>Software Factory</factory>. Esta página trata dos fluxos de trabalho em Automatizações.",
+      "As aplicações para telemóvel e tablet têm o mesmo separador Fluxos de trabalho, com <strong>Novo fluxo de trabalho</strong>, <strong>Importar</strong> e o desenhador."
+    ]
+  },
+  "before": {
+    "title": "Antes de começar",
+    "items": [
+      "Um proprietário ou administrador da organização cria, altera, instala e elimina fluxos de trabalho e acrescenta-lhes gatilhos. Os outros membros podem abrir as execuções falhadas a que têm acesso.",
+      "Um passo de agente precisa de um agente e de um canal onde trabalhar. Veja <agents>Agentes</agents>."
+    ]
+  },
+  "draw": {
+    "title": "Desenhar um fluxo de trabalho",
+    "steps": [
+      "Abra <strong>Admin</strong> → <strong>Automatizações</strong> → <strong>Fluxos de trabalho</strong> e escolha <strong>Novo fluxo de trabalho</strong>.",
+      "Dê-lhe um nome no campo do topo.",
+      "Acrescente o primeiro passo a partir dos blocos à esquerda da área de desenho, ou clique com o botão direito na área. Num ecrã tátil, carregue e mantenha. Um fluxo de trabalho costuma começar com um passo de gatilho.",
+      "Acrescente o passo seguinte com o <strong>+</strong> na saída do passo anterior. O novo passo fica colocado a seguir e ligado.",
+      "Selecione um passo para abrir as <strong>Definições do passo</strong>. Dê-lhe um <strong>Nome</strong> e preencha os campos do seu tipo.",
+      "Escolha <strong>Criar fluxo de trabalho</strong>. A partir daí, o fluxo de trabalho guarda-se sozinho à medida que o altera."
+    ],
+    "items": [
+      "<strong>Ligações:</strong> arraste da saída de um passo até ao passo seguinte. Cada passo tem de fazer parte de uma única cadeia. Um passo tem uma ligação de saída, exceto um classificador, que tem uma para cada resultado. Os ramos não se podem voltar a juntar e a cadeia não pode fazer ciclos.",
+      "<strong>Deslocar-se:</strong> <strong>Selecionar (V)</strong> arrasta os passos e <strong>Mover a vista (H)</strong> arrasta a área de desenho. <strong>Mostrar todos os passos</strong> ajusta o fluxo de trabalho inteiro ao ecrã.",
+      "<strong>Remover um passo:</strong> selecione-o e escolha <strong>Remover passo</strong>, ou carregue em Delete. O Nessie pergunta primeiro, porque não há como anular.",
+      "<strong>Nas aplicações para telemóvel:</strong> arraste um passo para o mover. Para ligar dois passos, toque na saída do primeiro e escolha o seguinte na lista."
+    ],
+    "after": [
+      "Se outra pessoa guardar o mesmo fluxo de trabalho enquanto o edita, o cabeçalho diz <strong>Outra pessoa guardou este fluxo de trabalho — a sua área de desenho é mantida</strong>. Escolha <strong>Manter o meu</strong> para guardar o seu, ou <strong>Usar o deles</strong> para carregar o dela.",
+      "Também pode pedir ao seu Assistente pessoal que escreva um fluxo de trabalho e depois abri-lo aqui."
+    ]
+  },
+  "kinds": {
+    "title": "Os tipos de passo",
+    "terms": [
+      {
+        "term": "Gatilho",
+        "meaning": "Marca onde o fluxo de trabalho começa: evento, intervalo, manual, agendado ou webhook. Não inicia nada por si só. Acrescente o agendamento, webhook ou evento real à <triggers>instalação</triggers>."
+      },
+      {
+        "term": "Passo de agente",
+        "meaning": "Um agente faz uma parte do trabalho. Escolha o agente e o <strong>Canal</strong>, escreva a <strong>Instrução</strong> e, se quiser, um <strong>Assunto (opcional)</strong>, um nome curto para o trabalho. O assunto não abre uma nova conversa: o agente responde no canal."
+      },
+      {
+        "term": "Web Search e Web Fetch",
+        "meaning": "Pesquisa na web com uma <strong>Pesquisa</strong>, ou lê uma página num <strong>URL</strong>. Não envolve nenhum agente."
+      },
+      {
+        "term": "State Get, State Put e Change Detect",
+        "meaning": "Guardam um valor entre execuções sob uma <strong>Chave de estado</strong>. State Get lê-o, State Put guarda-o, e Change Detect compara um <strong>Valor a comparar</strong> com o que foi guardado da última vez."
+      },
+      {
+        "term": "Message Send",
+        "meaning": "Publica uma mensagem fixa sem executar um agente. Ainda não tem campos próprios: acrescente <code>body</code> e <code>channelId</code> em <strong>JSON avançado</strong>. O identificador do canal é a última parte do seu endereço."
+      },
+      {
+        "term": "Transform",
+        "meaning": "Reformata o resultado de um passo anterior com uma expressão JMESPath. Execute primeiro um teste e o painel mostra o resultado de cada passo anterior, para que possa escolher campos dele."
+      },
+      {
+        "term": "Classificador",
+        "meaning": "Faz uma pergunta a um modelo e envia a execução por um caminho conforme a resposta. Veja <classify>Fazer uma pergunta e ramificar</classify>."
+      }
+    ],
+    "after": [
+      "Para passar um resultado de um passo para o seguinte, use <strong>Usar resultado de passo anterior</strong> ou cole num campo um marcador como <code>steps.STEP.output.result</code> entre chavetas duplas. O Nessie preenche-o quando a execução corre.",
+      "Os fluxos de trabalho importados também podem conter um passo <strong>Iniciar ambiente</strong>."
+    ]
+  },
+  "classify": {
+    "title": "Fazer uma pergunta e ramificar",
+    "steps": [
+      "Acrescente um passo <strong>Classificador</strong> e escolha o tipo de resposta: <strong>Escolher uma opção</strong>, <strong>Sim ou não</strong> ou <strong>Pontuação</strong>.",
+      "Escreva a <strong>Pergunta</strong>. Deixe <strong>O que lê (opcional)</strong> vazio para lhe dar a entrada da execução e o resultado de cada passo anterior.",
+      "Para <strong>Escolher uma opção</strong>, indique de duas a 16 respostas e diga quando escolher cada uma. Defina a <strong>Confiança mínima (%)</strong> para enviar as respostas duvidosas para <strong>Não tenho certeza</strong>. Com 0, a melhor estimativa é sempre aceite.",
+      "Para <strong>Sim ou não</strong>, defina <strong>Sim a partir de (%)</strong> e, se ajudar, descreva o que conta como sim e como não.",
+      "Para <strong>Pontuação</strong>, descreva a <strong>Escala</strong> em dois a dez níveis, do mais baixo para o mais alto, e depois divida o 0 a 100 em até oito <strong>Intervalos</strong>.",
+      "Para cada resposta, escolha <strong>Continuar no seu próprio caminho</strong> ou <strong>Parar aqui</strong>. Pelo menos um tem de continuar.",
+      "Acrescente passos depois de cada resposta com o seu próprio <strong>+</strong>."
+    ],
+    "after": [
+      "Só correm os passos do caminho escolhido. Os outros ficam marcados como <strong>Ignorada</strong> e a execução continua."
+    ]
+  },
+  "test": {
+    "title": "Testar um fluxo de trabalho",
+    "steps": [
+      "No desenhador, escolha <strong>Executar teste</strong>. O Nessie guarda o fluxo de trabalho, instala-o se ainda não estiver instalado e inicia uma execução.",
+      "Acompanhe os passos na área de desenho. Selecione um passo para ver a sua <strong>Última execução de teste</strong>, com o resultado, o erro e o resultado."
+    ],
+    "after": [
+      "Uma execução de teste é uma execução real. As mensagens são enviadas, os agentes trabalham e os valores guardados mudam. Aponte-a para um canal de teste se isso importar."
+    ]
+  },
+  "install": {
+    "title": "Instalar e executar",
+    "text": [
+      "Um fluxo de trabalho guardado não faz nada por si. Uma instalação é a cópia que pode ser executada e à qual os gatilhos ficam ligados."
+    ],
+    "steps": [
+      "Abra o fluxo de trabalho na lista. Mostra <strong>Rascunho</strong> até ter uma instalação.",
+      "Escolha <strong>Instalar</strong>.",
+      "Na instalação, escolha <strong>Iniciar execução</strong>.",
+      "Abra uma execução em <strong>Execuções</strong> para ver a <strong>Entrada da execução</strong>, o <strong>Resultado da execução</strong> e o que fez cada passo."
+    ],
+    "after": [
+      "Uma instalação pode estar <strong>Ativa</strong>, <strong>Em pausa</strong> ou <strong>Desativada</strong>. Enquanto não estiver ativa, as suas execuções e gatilhos não arrancam."
+    ]
+  },
+  "triggers": {
+    "title": "Iniciar automaticamente",
+    "steps": [
+      "Abra a instalação e, em <strong>Gatilhos</strong>, escolha <strong>Adicionar gatilho</strong>.",
+      "Escolha um gatilho de agendamento, intervalo, webhook, evento ou manual e preencha-o.",
+      "Escolha <strong>Criar gatilho</strong>. Agora aparece na instalação; abra-o para ver o seu histórico."
+    ],
+    "after": [
+      "As definições de cada tipo estão em <automations>Gatilhos e automatizações</automations>."
+    ]
+  },
+  "failed": {
+    "title": "Corrigir uma execução falhada ou bloqueada",
+    "steps": [
+      "Escolha <strong>O que falhou?</strong> na lista de fluxos de trabalho, ou abra a execução a partir da sua instalação.",
+      "Leia o erro na execução e no passo que falhou. <strong>Entrada</strong> e <strong>Saída</strong> mostram o que o passo recebeu e devolveu.",
+      "Corrija a causa e depois escolha <strong>Tentar novamente</strong>. O Nessie inicia uma nova execução e mostra de que execução é uma nova tentativa."
+    ],
+    "items": [
+      "<strong>Cancelar</strong> para uma execução pendente ou em curso. Os passos que ainda não começaram não arrancam.",
+      "<strong>Bloquear</strong> retém um passo que ainda está pendente. A execução espera quando lá chegar.",
+      "<strong>Desbloquear</strong> deixa um passo bloqueado executar-se.",
+      "<strong>Saltar</strong> ignora um passo pendente ou bloqueado."
+    ],
+    "after": [
+      "Estes controlos são para os proprietários e administradores da organização. Uma execução que falha com <strong>Este fluxo de trabalho corre como serviço. Uma pessoa tem de iniciar o fluxo de trabalho para executar este passo de agente.</strong> foi iniciada automaticamente: escolha <strong>Iniciar execução</strong> para a executar com as suas próprias permissões."
+    ]
+  },
+  "transfer": {
+    "title": "Exportar, importar e eliminar",
+    "steps": [
+      "Para guardar uma cópia ou mover um fluxo de trabalho, abra-o e escolha <strong>Exportar</strong>. Recebe um ficheiro <code>.workflow.json</code>.",
+      "Para trazer um, escolha <strong>Importar</strong> ao lado do campo de pesquisa na lista de fluxos de trabalho e escolha o ficheiro. Chega como rascunho.",
+      "Para remover um rascunho, abra-o e escolha <strong>Eliminar</strong>. Um fluxo de trabalho que já foi instalado não pode ser eliminado."
+    ]
+  },
+  "words": {
+    "title": "O que significam as palavras",
+    "terms": [
+      {
+        "term": "Rascunho",
+        "meaning": "Guardado, sem instalação ainda."
+      },
+      {
+        "term": "Ativa",
+        "meaning": "Instalada e pronta a executar. A lista também pode indicar quantas instalações estão ativas."
+      },
+      {
+        "term": "Estado da execução",
+        "meaning": "<strong>Pendente</strong>, <strong>A executar</strong>, <strong>Concluída</strong>, <strong>Falhou</strong> ou <strong>Cancelada</strong>."
+      },
+      {
+        "term": "Estado do passo",
+        "meaning": "O mesmo, sem Cancelada, mais <strong>Bloqueado</strong>, que espera por alguém, e <strong>Ignorada</strong>, que não correu."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bom saber",
+    "items": [
+      "Os fluxos de trabalho pertencem à equipa que selecionou.",
+      "Os passos de agente numa execução iniciada por uma pessoa usam as permissões dessa pessoa.",
+      "Para trabalho sobre uma lista de muitos registos, um de cada vez, use <taskSets>tarefas em lote</taskSets>."
+    ]
+  }
+}

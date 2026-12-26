@@ -1,0 +1,64 @@
+{
+  "goal": {
+    "title": "Çfarë do të bësh",
+    "text": [
+      "Do të ekzekutosh një model të vogël në Mac ose kompjuterin tënd Windows me Ollama, do ta zgjedhësh për një agjent privat dhe do të kontrollosh që kompjuteri yt shkroi përgjigjen. Nessie ende e dërgon kërkesën, kështu që ajo që agjenti duhet të lexojë për të udhëton deri te kompjuteri yt."
+    ],
+    "items": [
+      "Një kompjuter i lidhur tashmë me ekipin tënd me Nessie Computer, i ndezur. Shiko <firstComputer>Lidh një Nessie Computer</firstComputer>.",
+      "Hapësirë e lirë në disk dhe memorie të mjaftueshme për modelin. Shembulli, <code>qwen3:8b</code>, është një shkarkim prej rreth 5 GB.",
+      "Një agjent privat i yti. Ky udhëzues e quan <strong>Ndihmësi i kafenesë</strong>. Për ta krijuar, shiko <firstAgent>Krijo agjentin tënd të parë</firstAgent>.",
+      "IA në kompjuterët e njerëzve të lejuar në organizatën tënde. Një pronar ose administrator i organizatës e aktivizon një herë: shiko <allow>Lejo IA në kompjuterët e njerëzve</allow>."
+    ]
+  },
+  "install": {
+    "title": "1. Nis modelin",
+    "steps": [
+      "Në kompjuterin tënd të lidhur, instalo Ollama nga <ollama>faqja e shkarkimit të Ollama</ollama> dhe hape. Ollama pastaj punon në sfond.",
+      "Hap Terminal në Mac ose PowerShell në Windows, shkruaj <code>ollama pull qwen3:8b</code> dhe shtyp Enter. Modeli shkarkohet, dhe komanda raporton sukses kur mbaron."
+    ]
+  },
+  "offer": {
+    "title": "2. Kontrollo që Nessie Computer e sheh",
+    "steps": [
+      "Hap Nessie Computer, zgjidh ekipin tënd lart dhe hap skedën <strong>IA</strong>.",
+      "Nën <strong>Serverët e modeleve</strong>, kërko <strong>Ollama</strong>. Shfaq <strong>Në linjë</strong>, adresën në këtë kompjuter dhe <code>qwen3:8b</code>. Nuk ke nevojë ta shtosh: Nessie Computer e gjen Ollama në portën e saj të zakonshme."
+    ],
+    "after": [
+      "Nëse modeli mungon, shtyp <strong>Kontrollo lidhjet</strong>."
+    ]
+  },
+  "choose": {
+    "title": "3. Zgjidhe për një agjent",
+    "steps": [
+      "Në Nessie, hap <strong>Admin</strong> → <strong>Agjentët</strong> → <strong>Të mijat</strong> dhe zgjidh <strong>Ndihmësi i kafenesë</strong>. Faqja e agjentit hapet te skeda e tij <strong>Rreth</strong>.",
+      "Nën <strong>Modeli</strong>, hap fushën e modelit dhe shkruaj <code>qwen3</code>. Modeli shfaqet nën <strong>Kompjuterët tuaj</strong>.",
+      "Zgjidhe. Zgjedhja ruhet menjëherë, dhe ndryshon vetëm ky agjent."
+    ]
+  },
+  "talk": {
+    "title": "4. Fol me agjentin",
+    "steps": [
+      "Shtyp <strong>Hap bisedën</strong> te faqja e agjentit. Një pikë e gjelbër pranë emrit të agjentit lart thotë <strong>Modeli lokal në linjë</strong> kur e tregon me kursor.",
+      "Shkruaj “Shkruaj një rresht të shkurtër për tabelën e zezë për tortën e karotës të sotme, 3 £ copa.” dhe dërgoje. Agjenti përgjigjet. Përgjigja e parë mund të zgjasë më shumë ndërsa modeli ngarkohet."
+    ]
+  },
+  "check": {
+    "title": "Kontrollo që funksionoi",
+    "text": [
+      "Menjëherë pas përgjigjes, shkruaj <code>ollama ps</code> në të njëjtin dritare terminali. Liston <code>qwen3:8b</code> si të ngarkuar, sepse kompjuteri yt sapo e ekzekutoi. Një agjent i vendosur me një model në kompjuterin tënd nuk kthehet kurrë te një model në re, prandaj përgjigja erdhi prej atje."
+    ],
+    "items": [
+      "Modeli nuk është nën <strong>Kompjuterët tuaj</strong>. Kontrollo që kompjuteri është i ndezur me Nessie Computer dhe Ollama të hapur, dhe që IA në kompjuterët e njerëzve është e lejuar. Pastaj shtyp <strong>Kontrollo lidhjet</strong> te skeda <strong>IA</strong> dhe rifresko faqen e agjentit.",
+      "Nuk arrin asnjë përgjigje dhe pika pranë emrit të agjentit bëhet e kuqe, me <strong>Modeli lokal jashtë linje</strong> kur e tregon me kursor. Hap Ollama dhe Nessie Computer në atë kompjuter, dhe shiko <words>Çfarë do të thonë fjalët</words>."
+    ]
+  },
+  "next": {
+    "title": "Çfarë vjen më pas",
+    "items": [
+      "<share>Lejo ekipin tënd të përdorë modelin</share>.",
+      "<server>Lidh një server tjetër modeli</server>.",
+      "<models>Krahaso modelet dhe ki sy kostot</models>."
+    ]
+  }
+}

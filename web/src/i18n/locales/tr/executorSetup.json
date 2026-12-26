@@ -5,7 +5,7 @@
   "macos": {
     "intelCli": "Kaynak koddan komut satırı",
     "heading": "macOS",
-    "body": "Apple silicon ve macOS 15 veya üzeri gerekir. DMG dosyasını açın, Nessie Computer’ı Uygulamalar’a sürükleyin ve açın. İstendiğinde Sistem Ayarları’ndan arka plan yardımcı hizmetine izin verin."
+    "body": "Apple silikon işlemci ve macOS 15 veya daha yeni bir sürüm gerekir. DMG’yi açın, Nessie Computer’ı Uygulamalar klasörüne sürükleyin, sonra açın. İstendiğinde Sistem Ayarları’nda arka plan yardımcısına izin verin. Uygulama Intel Mac’leri desteklemez. macOS 12 veya daha yeni bir sürüm çalışan bir Intel Mac’te, aşağıdaki bağlantıyı kullanarak komut satırı aracını kaynak koddan derleyebilirsiniz. Sanal makine korumalı alan gerektiren işler başka bir bilgisayarda yapılmalıdır."
   },
   "windows": {
     "heading": "Windows için Nessie Computer",
@@ -27,7 +27,7 @@
       "Enter code ve choose <strong>Continue</strong>. Kontrol edin computer ad ve selected ekip, then choose <strong>Connect</strong>. The code works once ve expires after ten minutes. Eğer it expires, choose <strong>Get bir yeni code</strong> içinde Nessie Computer.",
       "Tutun Nessie Computer open ve machine awake while Nessie tests connection. Ne zaman siz gör <strong>Computer connected</strong>, review folders ve programs shown."
     ],
-    "desktop": "In Nessie Desktop üzerinde Windows veya Linux, if install tab offers <strong>Connect this computer</strong>, choose it içiçinde connect machine siz olur using."
+    "desktop": "Windows’taki Nessie Desktop’ta kurulum sekmesi <strong>Bu bilgisayarı bağla</strong> seçeneğini sunarsa, kullandığınız makineyi bağlamak için bunu seçin."
   },
   "startupHeading": "Başlangıç, durum ve güncellemeler",
   "reconnect": {
@@ -51,11 +51,34 @@
       {
         "term": "Türkçe: Problem",
         "meaning": "Açın Nessie Computer üzerinde affected machine ve read mesaj for that ekip. Eğer bir local ayarlar change failed, use <strong>Deneyin again</strong> when prompted."
+      },
+      {
+        "term": "Bitiriyor",
+        "meaning": "Üzerindeki işi bitiriyor ve yeni hiçbir iş almıyor."
+      },
+      {
+        "term": "Henüz bağlanmadı",
+        "meaning": "Oradaki Nessie Computer, eklendiğinden beri bağlantı kurmadı. Uygulamayı orada açık tutun; bu sayfa kendiliğinden güncellenir."
       }
     ],
     "after": [
       "Eğer siz ekle bir ekip that olur already connected, Nessie Computer opens its existing connection ve keeps its permissions. Eğer siz cancel pairing while offline, siz ebilir close dialog. Cancellation finishes when connection returns."
     ]
   },
-  "startup": "On Mac ve Windows, use <strong>ayarlar</strong> › <strong>Açın Nessie Computer when I log içinde</strong> if siz want it içiçinde başlat at sign-içinde. <strong>Restart bir ekip if it stops</strong> restarts bir interrupted connection. A ekip siz pause stays paused until siz resume it."
+  "startup": "On Mac ve Windows, use <strong>ayarlar</strong> › <strong>Açın Nessie Computer when I log içinde</strong> if siz want it içiçinde başlat at sign-içinde. <strong>Restart bir ekip if it stops</strong> restarts bir interrupted connection. A ekip siz pause stays paused until siz resume it.",
+  "share": {
+    "title": "Bir bilgisayarı bağlarken paylaşın",
+    "text": [
+      "<strong>Bilgisayar bağlandı</strong> mesajından sonra <strong>Devam et</strong>’i seçin. Bir sonraki adım bilgisayarın ekibinizle paylaşılıp paylaşılmayacağını sorar. Şimdilik yalnızca siz kullanabilirsiniz."
+    ],
+    "steps": [
+      "Ekibin tamamının kullanmasına izin vermek için <strong>Herkes</strong> seçeneğini ve ardından ekibinizin adını açın.",
+      "Ya da <strong>Veya kişileri belirtin</strong> altında, kullanması gereken kişileri ekleyin. Her biri <strong>Kullanabilir</strong> iznini alır.",
+      "<strong>Kaydet ve ajan seç</strong>’i seçin. Nessie paylaşımı kaydeder ve bilgisayarın <strong>Ajanlar</strong> sekmesini açar. Burada hangi ajanların bilgisayarı kullanabileceğini seçersiniz.",
+      "Bilgisayarı kendinize saklamak için <strong>Şimdilik yalnızca ben</strong> seçeneğini seçin. Bilgisayarın sayfası açılır."
+    ],
+    "after": [
+      "Bunu daha sonra bilgisayarın <strong>Kişiler</strong> sekmesinde değiştirebilirsiniz. Paylaşım kaydedilemezse adım bunu söyler. Tekrar deneyebilir ya da paylaşımı daha sonra bilgisayarın sayfasından yapabilirsiniz."
+    ]
+  }
 }

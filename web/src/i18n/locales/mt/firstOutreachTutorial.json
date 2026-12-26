@@ -1,0 +1,66 @@
+{
+  "goal": {
+    "title": "Dak li se tagħmel",
+    "text": [
+      "Tibgħat email wieħed lil lista qasira ta’ kuntatti, tiċċekkja min se jirċevih qabel ma jintbagħat, u tara x’intbagħat. L-eżempju huwa kafè msejjaħ Juniper Café li jgħid lil tliet regolari li hu magħluq nhar it-Tnejn."
+    ],
+    "items": [
+      "Kanal tal-email fit-tim magħżul tiegħek li jista’ jibgħat. Biex tagħmel wieħed, <share>ikkondividi indirizz tal-email mat-tim tiegħek</share> jew <email>qabbad wieħed</email>.",
+      "Biex toħloq u tibgħat batch, trid timmaniġġa dak il-kanal, jew tkun sid jew amministratur tal-organizzazzjoni.",
+      "Rekords tal-klijenti stabbiliti għat-tim tiegħek, li jsir awtomatikament. Ara <crm>Kuntatti u s-CRM</crm> jekk paġna tgħid xort’oħra.",
+      "Tliet indirizzi tal-email li tista’ tiftaħ, biex tara l-messaġġ jasal."
+    ]
+  },
+  "contacts": {
+    "title": "1. Żid il-kuntatti f’lista",
+    "steps": [
+      "Iftaħ <strong>Clients</strong>, ikklikkja <strong>+</strong> bil-qrib ta’ <strong>Kuntatti</strong> u agħżel <strong>Żid kuntatti</strong>. Taħt <strong>Kif</strong>, agħżel <strong>Ħoll test</strong>.",
+      "Fil-<strong>Test b’nies fih</strong>, ikteb tliet linji, kull waħda b’isem u wieħed mill-indirizzi tiegħek: <strong>Sam Hill</strong>, <strong>Priya Nair</strong> u <strong>Tom Reed</strong>. Ikklikkja <strong>Sib kuntatti</strong>. Nessie juri n-nies li qara, b’tik bil-qrib ta’ kull wieħed.",
+      "Taħt <strong>Żid f’lista</strong>, agħżel <strong>Lista ġdida…</strong> u ikteb <strong>Regolari tal-kafè</strong> taħt <strong>Isem tal-lista</strong>. Ikklikkja <strong>Żid 3 f’Regolari tal-kafè</strong>, imbagħad <strong>Lest</strong>."
+    ],
+    "after": [
+      "Il-lista tidher taħt <strong>Kuntatti</strong>. Iż-żieda ta’ nies ma tibgħat l-ebda messaġġ."
+    ]
+  },
+  "write": {
+    "title": "2. Ikteb il-messaġġ",
+    "text": [
+      "Għeluq huwa xi ħaġa li n-nies għandhom bżonn jafu, mela dan il-batch juża l-iskop <strong>Servizz</strong>. Uża <strong>Marketing</strong> għal offerti u aħbarijiet; jilħaq biss lil nies li l-kunsens tagħhom għall-marketing ikun ikkonfermat."
+    ],
+    "steps": [
+      "Iftaħ <strong>Clients</strong> › <strong>Outreach</strong> › <strong>Batches</strong> u ikklikkja <strong>Batch ġdid</strong>.",
+      "Ikteb <strong>Għeluq tat-Tnejn</strong> taħt <strong>Isem</strong>, agħżel il-kanal tal-email tiegħek taħt <strong>Jibgħat minn</strong>, agħżel <strong>Regolari tal-kafè</strong> taħt <strong>Lil</strong> u ssettja <strong>Skop</strong> għal <strong>Servizz</strong>.",
+      "Ħalli <strong>Mudell</strong> fuq <strong>Ikteb il-messaġġ tiegħi</strong>. Ikteb <strong>Magħluq nhar it-Tnejn</strong> bħala s-<strong>Suġġett</strong> u, fil-messaġġ, ikteb <code>Hi {{first_name}}, Juniper Café is closed on Monday for repairs. We open again on Tuesday.</code>",
+      "Ikklikkja <strong>Oħloq abbozz</strong>. Il-paġna tal-batch tiftaħ u tiffranka l-bidliet tiegħek hekk kif tagħmilhom."
+    ]
+  },
+  "send": {
+    "title": "3. Irrevedi u ibgħat",
+    "steps": [
+      "Ikklikkja <strong>Irrevedi…</strong>. Nessie jaqra l-lista, imbagħad juri min jirċievi l-messaġġ, min ma jirċivihx u għala, kampjun b’isem tal-ewwel persuna reali fih, u l-ispiża stmata.",
+      "Aqra l-kampjun, imbagħad ikklikkja <strong>Ibgħat lil 3 persuni</strong>. Messaġġ mibgħut ma jistax jiġi rtirat."
+    ],
+    "after": [
+      "Il-messaġġi joħorġu ftit kull minuta, u tista’ titlaq mill-paġna."
+    ]
+  },
+  "check": {
+    "title": "Iċċekkja li ħadmet",
+    "text": [
+      "Il-paġna tal-batch tgħodd dak li intbagħat, u <strong>Riċevituri</strong> jelenka kull persuna b’dak li ġara. Meta t-tlieta jgħidu <strong>Mibgħut</strong>, ara fl-inbox tat-tlieta tiegħek. Mibgħut ifisser li l-messaġġ ingħata lill-fornitur tal-email tiegħek; l-email ma tikkonfermax il-kunsinna."
+    ],
+    "items": [
+      "<strong>Il-kanal tiegħek mhux elenkat taħt Jibgħat minn.</strong> Ma jistax jibgħat għadu, jew ma tistax twieġeb fuqu. <channel>Qabbad indirizz tal-email</channel> jispjega kif indirizz tat-tim jibda jibgħat.",
+      "<strong>Xi ħadd jgħid Mhux intbagħat.</strong> Ir-raġuni tidher ħdejn ismu, bħal numru jew indirizz nieqes, jew li rċieva batch ieħor fl-aħħar 24 siegħa. <follow>Segwi batch waqt li jintbagħat</follow> fih aktar informazzjoni."
+    ]
+  },
+  "next": {
+    "title": "X’jmiss",
+    "items": [
+      "<templates>Żomm il-kliem f’mudelli</templates>",
+      "<outbox>Iċċekkja messaġġi li aġent ħejja, wieħed wieħed</outbox>",
+      "<inbox>Wieġeb ir-rispostiet fl-inbox ta’ Clients</inbox>",
+      "<newsletter>Ibgħat l-ewwel newsletter tiegħek</newsletter>"
+    ]
+  }
+}

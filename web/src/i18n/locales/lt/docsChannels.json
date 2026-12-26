@@ -2,7 +2,7 @@
   "purpose": {
     "title": "Kam tai skirta",
     "text": [
-      "Kanalas — tai adresas, kuriuo jums rašo klientai: pokalbių langelis jūsų svetainėje, jūsų Facebook puslapis ar Instagram paskyra, bendras el. pašto adresas, mobilusis numeris ar WhatsApp Business numeris. Prijunkite jį vieną kartą, sau ar savo komandai, ir jo žinutės atkeliauja į Klientų gautuosius, kur jas atsako jūs, jūsų komanda ir agentai, kuriuos prie kanalo priskyrėte."
+      "Kanalas – tai adresas, į kurį rašo jūsų klientai: pokalbio langelis jūsų svetainėje, jūsų Facebook puslapis ar Instagram paskyra, el. pašto adresas, mobilusis numeris, WhatsApp Business numeris arba, serveryje, kuris tam paruoštas, Apple Messages for Business. Prijungiate jį vieną kartą, ir jo žinutės atkeliauja į Klientų gautuosius, kur jūs, jūsų komanda ir agentai, kuriuos prie kanalo priskyrėte, į jas atsakote."
     ]
   },
   "where": {
@@ -10,17 +10,18 @@
     "items": [
       "<strong>Administravimas</strong> › <strong>Klientai</strong> › <strong>Kanalai</strong> išvardija kiekvieną kanalą, o viršuje — <strong>Pridėti kanalą</strong>.",
       "Klientų meniu kiekvienas kanalas turi savo eilutę po <strong>Gautieji</strong> › <strong>Paskyros</strong>, o jūsų asmeniniai kanalai pažymėti <strong>Tik jums</strong>. Šalia <strong>Gautieji</strong> esantis + atveria ir <strong>Pridėti kanalą</strong>.",
-      "Mobilieji numeriai yra <strong>Administravimas</strong> › <strong>Telefono numeriai</strong>, o bendri el. pašto adresai — <strong>Administravimas</strong> › <strong>El. pašto adresai</strong>. Norėdami tvarkyti nustatymus, el. pašto adresų sąraše atidarykite savo adresą. Komandos el. pašto adresus ir telefono numerius gali tvarkyti tik organizacijos savininkai ir administratoriai."
+      "Mobilieji numeriai yra skiltyje <strong>Administravimas</strong> › <strong>Telefono numeriai</strong>, o bendri el. pašto adresai – skiltyje <strong>Administravimas</strong> › <strong>El. pašto adresai</strong>. Norėdami tvarkyti savo adreso nustatymus, atidarykite savo adresą skiltyje El. pašto adresai. Komandos el. pašto adresus ir telefono numerius gali tvarkyti tik organizacijos savininkai ir administratoriai. Žr. <phoneNumbers>Telefono numeriai</phoneNumbers> ir <emailAddresses>El. pašto adresai ir parašai</emailAddresses>."
     ]
   },
   "before": {
     "title": "Prieš pradedant",
     "items": [
-      "Bet kas iš komandos gali pridėti svetainės pokalbį, el. pašto adresą, mobilųjį numerį ar WhatsApp numerį. Facebook ir Instagram reikia organizacijos savininko arba administratoriaus.",
+      "Bet kas iš komandos gali pridėti svetainės pokalbį, el. pašto adresą ar WhatsApp numerį. Facebook, Instagram ir Apple Messages for Business reikia organizacijos savininko ar administratoriaus.",
       "Facebook ir Instagram atveju: Facebook puslapis, kuriuo valdote su Žinučių užduotimi, o Instagram atveju — profesionali paskyra, susieta su tuo puslapiu.",
       "El. paštui: adresas, prie kurio galite prisijungti. Organizacijos savininkai ir administratoriai taip pat gali pridėti komandos pašto dėžutę, prijungtą skiltyje <strong>Administravimas</strong> › <strong>El. pašto adresai</strong>.",
-      "Mobiliajam numeriui: numeris, kurį organizacijos savininkas arba administratorius pridėjo skiltyje <strong>Administravimas</strong> › <strong>Telefono numeriai</strong>, jums ar jūsų komandai.",
-      "WhatsApp: WhatsApp Business numeris, kurį galite patvirtinti prisijungdami per Meta."
+      "Mobiliajam numeriui: organizacijos savininkas ar administratorius pirmiausia jį prideda skiltyje <strong>Administravimas</strong> › <strong>Telefono numeriai</strong>. Savo asmeninį numerį galite pridėti patys. Komandos numerį gali pridėti tas, kas tvarko komandą ar to numerio kanalą.",
+      "WhatsApp: WhatsApp Business numeris, kurį galite patvirtinti prisijungdami per Meta.",
+      "Apple Messages for Business atveju: Apple patvirtintas prekės ženklas, kurį jūsų komandai nustatė tas, kas valdo jūsų Nessie serverį."
     ]
   },
   "audience": {
@@ -95,12 +96,7 @@
   "sms": {
     "title": "Telefono numerio pridėjimas",
     "text": [
-      "Organizacijos savininkas ar administratorius prideda numerį skiltyje <strong>Administravimas</strong> › <strong>Telefono numeriai</strong> › <strong>Pridėti numerį</strong>. Pasirinkite šalį, kurioje norite numerio, ir paraišką teikiančią įmonę.",
-      "Ieškokite šalies pagal pavadinimą. Prie kiekvienos šalies matysite vėliavą, siūlomus numerių tipus ir skambučius ar SMS žyminčias piktogramas su užrašais. Iš pradžių rodomos šalys, kuriose dabartinis įmonės adresas tinka bent vienam numerio tipui. Virš sąrašo įjunkite <strong>Rodyti visas šalis</strong>, jei norite matyti ir šalis, kuriose reikia vietinio adreso arba kurių taisyklės dar nepatvirtintos.",
-      "Jei yra numerių skambučiams ir SMS, ši parinktis jau pažymėta. Jei siūloma, galite rinktis tik skambučius arba tik SMS. Tada pasirinkite iš siūlomų mobiliojo ryšio, vietinių, nacionalinių arba skambinančiajam nemokamų numerių tipų.",
-      "Patikrinkite, kokio įmonės adreso ir kokių dokumentų šalis reikalauja šio tipo numeriui. Nurodykite fizinį įmonės adresą. Jei reikia adresą patvirtinančio dokumento, pridėkite jį kaip atskirą failą. Galite dar kartą naudoti tos pačios įmonės registracijos dokumentą, jei pasirinkta šalis jį priima.",
-      "Prieš patvirtinimą skiltyje <strong>Numerių peržiūra</strong> matysite iki trijų pavyzdžių. Peržiūrint numeriai nerezervuojami. Gavę patvirtinimą, jei jo reikia, rinkitės iš visų pirkimo metu prieinamų tinkamų numerių ir prieš patvirtindami pirkinį patikrinkite mėnesio kainą.",
-      "Iš pradžių skambučiai išjungti. Norėdami jais naudotis, atskirai pasirinkite, kas atsilieps, ir leiskite taikyti skambučių mokesčius. Jei numeriu galima gauti SMS, pasirinkite komandą ir skiltyje <strong>Kur turėtų eiti gaunamos SMS?</strong> nurodykite <strong>Klientų gautuosius</strong> arba agentą."
+      "Organizacijos savininkas ar administratorius numerius prideda skiltyje <strong>Administravimas</strong> › <strong>Telefono numeriai</strong> › <strong>Pridėti numerį</strong>. <phoneNumbers>Telefono numeriai</phoneNumbers> paaiškina paraišką, tapatybės patikrinimą, kas atsako į skambučius ir kiek kainuoja skambučiai. Kad skaitytumėte ir atsakytumėte į numerio SMS žinutes Clients, pridėkite jį kaip kanalą:"
     ],
     "steps": [
       "Lange <strong>Pridėti kanalą</strong> spauskite <strong>Prijungti</strong> prie <strong>SMS</strong>.",
@@ -183,7 +179,7 @@
     "after": [
       "Agentas jas gauna kaskart, kai į šį kanalą ateina kliento žinutė, atskirai nuo to, ką parašė klientas. Niekur kitur jos iki jo nepasiekia.",
       "Jų gali būti iki 4 000 ženklų. Išvalykite laukelį, kad jas pašalintumėte.",
-      "Agento skirtukas <strong>Prieiga</strong>, skiltyje <strong>Klientų kanalai</strong>, išvardija kiekvieną kanalą, kuriame jis yra, ir ar ten turi instrukcijų."
+      "Agento <strong>Išplėstinė</strong> → <strong>Prieiga</strong> skiltyje <strong>Klientų kanalai</strong> išvardytos visi kanalai, kuriuose jis yra, ir ar jam ten yra nurodymų."
     ]
   },
   "services": {
@@ -236,7 +232,7 @@
   "good": {
     "title": "Verta žinoti",
     "items": [
-      "Čia prijungtas WhatsApp numeris skirtas pokalbiams. Jis nepasiūlomas Outreach šablonams skiltyje <strong>Pateikti patvirtinti</strong>.",
+      "Čia prijungtas WhatsApp numeris skirtas pokalbiams. Per jį negalima pateikti Outreach tekstų patvirtinimui ar siųsti WhatsApp grupinių žinučių.",
       "WhatsApp atsakymai galimi 24 valandas po paskutinės kliento žinutės. Facebook ir Instagram kanalo puslapyje patikrinkite <strong>Atsakymai</strong>. Ten rodoma, kada jūsų komandos žmonės gali atsakyti iki septynių dienų.",
       "Svetainės pokalbio agentas skaito tik aplankus, kuriuos pasirinkote, kad ir ką galėtų matyti kitur.",
       "Agentas siunčia ne daugiau nei 8 automatinius atsakymus per valandą ir 30 per dieną vienam pokalbiui.",
@@ -256,6 +252,28 @@
       "<strong>WhatsApp.</strong> Jei sąranka buvo nutraukta, atidarykite numerį ir pasirinkite <strong>Užbaigti sąranką</strong>. Jei esamame kanale rodoma <strong>Reikia prijungti iš naujo</strong>, pasirinkite <strong>Prisijungti iš naujo</strong> ir Meta pasirinkite tą patį numerį, kad išlaikytumėte kanalo istoriją.",
       "<strong>SMS.</strong> Skiltyje <strong>Administravimas</strong> › <strong>Telefono numeriai</strong> atidarykite numerį ir patikrinkite jo <strong>Išsami informacija</strong>. Jei žinučių sąranka buvo nutraukta, naudokite <strong>Tęsti sąranką</strong>, kai tai siūloma. Jei teikėjas nepatvirtino rezultato, prieš kartodami naudokite <strong>Patikrinti būseną</strong>. Jei komandos žinutė nepavyksta dėl išankstinio mokėjimo kredito trūkumo, prieš bandydami dar kartą pridėkite kreditą priskirtai komandai.",
       "<strong>Svetainės pokalbis.</strong> Atidarykite pokalbio dizaino puslapį ir skiltyje <strong>Įdėti į svetainę</strong> patikrinkite <strong>Rodyti jūsų svetainėje</strong>. Jei jis įjungtas, bet lankytojai vis dar nemato pokalbio, naudokite <strong>Kopijuoti kodą</strong>, kad patikrintumėte, ar svetainėje yra šio pokalbio įterpinys. Atidarykite paskelbtą puslapį ir išsiųskite bandomąją žinutę. Patikrinkite, ar ji rodoma skiltyje <strong>Klientai</strong> › <strong>Gautieji</strong> prie to pokalbio paskyros."
+    ]
+  },
+  "apple": {
+    "title": "Prijunkite Apple Messages for Business",
+    "text": [
+      "Atsakykite klientams, kurie rašo jūsų prekės ženklui Apple Messages programėlėje. Kortelė tam atsiranda skiltyje <strong>Pridėti kanalą</strong> organizacijos savininkams ir administratoriams, ir tik tada, kai jūsų Nessie serveris nustatytas jūsų prekės ženklui."
+    ],
+    "steps": [
+      "Atidarykite <strong>Administravimas</strong> › <strong>Klientai</strong> › <strong>Kanalai</strong> ir paspauskite <strong>Pridėti kanalą</strong>.",
+      "Skiltyje <strong>Apple Messages for Business</strong> paspauskite <strong>Prijungti</strong>."
+    ],
+    "after": [
+      "Pirmas turi parašyti klientas – iš jūsų svetainės, jūsų programėlės ar jūsų įrašo Apple Maps. Atsakymai yra tekstiniai. Jei klientas uždaro pokalbį, galite atsakyti tik tada, kai jis parašys iš naujo. Prieš pasakodami klientams apie tai, išsiųskite bandomąją žinutę iš tikro Apple įrenginio."
+    ]
+  },
+  "manage": {
+    "title": "Perrikiuokite, pervardykite ir atjunkite kanalus",
+    "items": [
+      "<strong>Perrikiuoti.</strong> Klientų meniu, skiltyje <strong>Gautieji</strong> › <strong>Paskyros</strong>, vilkite prijungtą pašto dėžutę į naują vietą. Klaviatūra paspauskite tarpo klavišą, kad pasiimtumėte, rodyklių klavišais perkelkite ir tarpo klavišu paleiskite, arba paspauskite Escape, kad atšauktumėte. Tai rodoma, kai turite daugiau nei vieną.",
+      "<strong>Pervardyti.</strong> Atidarykite el. pašto kanalą ir paspauskite <strong>Redaguoti</strong>. Pavadinimą jūsų komanda mato Clients. Adresas nesikeičia.",
+      "<strong>Atjungti.</strong> Atidarykite kanalą, paspauskite <strong>Atjungti kanalą</strong> ir patvirtinkite. Nessie nebeprims ir nebesiųs jam žinučių. Pokalbiai, jau esantys gautuosiuose, lieka. Mygtukas siūlomas tiems, kas gali atjungti kanalą.",
+      "Kad nebebūtų rodomas svetainės pokalbis, jo dizaino puslapyje išjunkite <strong>Rodyti jūsų svetainėje</strong>."
     ]
   }
 }

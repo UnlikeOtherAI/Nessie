@@ -1,0 +1,59 @@
+{
+  "goal": {
+    "title": "Cad a dhéanfaidh tú",
+    "text": [
+      "Beidh gníomhaire agat a phostálann achoimre ghearr i gcainéal #cistin caifé gach maidin oibre. Faoi dheireadh beidh sceideal agat a ndearna tú tástáil air uair amháin, agus beidh a fhios agat cá liostaítear a rithí."
+    ],
+    "items": [
+      "Gníomhaire atá cheana i gcainéal. Úsáideann an ceachtar seo Scríobhaí an roghchláir i #cistin ó <firstAgent>Cruthaigh do chéad ghníomhaire</firstAgent>.",
+      "Bí ina úinéir nó ina riarthóir eagraíochta. Teastaíonn sé seo uait chun an sceideal a rith de láimh ó leathanach an ghníomhaire. Féach <roles>leibhéil rochtana</roles>."
+    ]
+  },
+  "ask": {
+    "title": "1. Iarr an sceideal",
+    "steps": [
+      "Oscail cainéal #cistin agus seol teachtaireacht ghnáth, mar shampla: “Tá basil ag éirí gann. Cé a fhéadfaidh níos mó a ordú?” Tá rud éigin anois ag an achoimre le tuairisciú.",
+      "Clóscríobh @, roghnaigh Scríobhaí an roghchláir as an liosta agus cuir leis: “Gach lá oibre ag 8:00, postáil achoimre ghearr anseo de na rudaí a scríobhadh sa chainéal seo ón lá oibre deireanach, agus liostaigh aon cheist nár fhreagair duine ar bith. Tabhair Achoimre na cistine ar an sceideal.” Brúigh <strong>Seol an teachtaireacht</strong>.",
+      "Léigh an freagra. Deir Scríobhaí an roghchláir go bhfuil an sceideal sábháilte agus cathain a ritheann sé ar aghaidh. Má fhiafraíonn sé rud éigin, mar do chrios ama, freagair é."
+    ],
+    "after": [
+      "Toisc gur iarr tú air, tá an sceideal príobháideach duit: ritheann sé le do rochtain, agus is tusa amháin a fheiceann é agus is féidir leat é a athrú."
+    ]
+  },
+  "review": {
+    "title": "2. Seiceáil cad a sábháladh",
+    "steps": [
+      "Oscail <strong>Admin</strong>, ansin <strong>Gníomhairí</strong>, roghnaigh <strong>Comhroinnte</strong> agus roghnaigh Scríobhaí an roghchláir. Osclaítear a leathanach.",
+      "Roghnaigh <strong>Spreagthaí</strong>. Liostaítear spreagthaí darb ainm Achoimre na cistine.",
+      "Brúigh a ainm. Taispeánann leathanach an spreagthaí cathain a ritheann sé agus a <strong>An chéad rith eile</strong>, ar cheart go mbeadh sé ag 8:00 an chéad lá oibre eile."
+    ]
+  },
+  "test": {
+    "title": "3. Rith uair amháin é",
+    "steps": [
+      "Ar leathanach an spreagthaí, brúigh <strong>Rith anois</strong>. Taispeánann líne faoi <strong>Seachadtaí le déanaí</strong> an iarracht, agus ciallaíonn <strong>Seachadta</strong> gur thosaigh Scríobhaí an roghchláir ag obair.",
+      "Téigh ar ais go #cistin agus fan leis an bpostáil. Ba chóir go luafadh sé ceist an basil mar gan freagra."
+    ],
+    "after": [
+      "Cuirtear gach rith ina dhiaidh sin le <strong>Seachadtaí le déanaí</strong> ar an leathanach céanna."
+    ]
+  },
+  "check": {
+    "title": "Seiceáil gur oibrigh sé",
+    "text": [
+      "Oibríonn an sceideal nuair a thaispeánann <strong>Seachadtaí le déanaí</strong> do rith tástála agus go bhfuil an achoimre i #cistin. Mura bhfuil, seiceáil iad seo."
+    ],
+    "items": [
+      "Deir an seachadadh <strong>Theip</strong> nó <strong>Scipeáilte</strong>. Léigh an chúis in aice leis. Féach <history>cén fáth ar ritheadh nó nár ritheadh spreagthaí</history>.",
+      "Níl spreagthaí Achoimre na cistine ann. Níor shábháil Scríobhaí an roghchláir an sceideal. Seol an iarratas arís leis an lá, an t-am agus cad le postáil. Féach <conversation>sceideal ó chomhrá</conversation>."
+    ]
+  },
+  "next": {
+    "title": "An chéad chéim eile",
+    "items": [
+      "<manage>Cuir an spreagthach ar sos, athraigh é nó scrios é</manage>. Cuir ar sos anois é mura ndearna tú ach chun é seo a thriail.",
+      "<types>Féach cad eile is féidir gníomhaire a dhúiseacht</types>.",
+      "<approvals>Cuir ar do ghníomhaire fiafraí sula ngníomhaíonn sé</approvals>."
+    ]
+  }
+}

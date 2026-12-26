@@ -1,0 +1,169 @@
+{
+  "purpose": {
+    "title": "Mihin sivuston agentit on tarkoitettu",
+    "text": [
+      "Sivuston agentti on keskusteluavustaja, jonka lisäät verkkosivustolle tai verkkotuotteeseen. Se auttaa sivulla olevaa henkilöä: se voi selittää sivun, täyttää kenttiä ja käyttää sen säätimiä henkilön seuratessa.",
+      "Jokaisella sivustolla on oma agentti ja oma asetus, ja sivustolle lisätään yksi koodirivi."
+    ]
+  },
+  "where": {
+    "title": "Mistä ne löytyvät",
+    "text": [
+      "Vaihda tiimiin, joka omistaa sivuston agentin, avaa <strong>Ylläpito</strong> ja valitse <strong>Sivuston agentit</strong>. Se on myös välilehti agenttiesi vieressä. Luettelossa näkyy jokaisen <strong>Tuotteen nimi</strong>, <strong>Sivuston osoite</strong> ja <strong>Tila</strong>."
+    ]
+  },
+  "before": {
+    "title": "Ennen kuin aloitat",
+    "items": [
+      "Sinun on oltava organisaation omistaja tai ylläpitäjä. Jokainen sivuston agentti kuuluu valitsemaasi tiimiin.",
+      "Tarvitset HTTPS-sivuston, jonka sivuja ja sisällön suojauskäytäntöä (content security policy) voit muuttaa.",
+      "Keskustelua käyttävillä ihmisillä on oltava Nessie-tili ja tiimi, ellei tuotteesi vahvista omia vierailijoitaan. Siitä kerrotaan alla."
+    ]
+  },
+  "add": {
+    "title": "Lisää sivuston agentti",
+    "steps": [
+      "Valitse kohdassa <strong>Sivuston agentit</strong> <strong>Lisää sivuston agentti</strong>.",
+      "Kirjoita <strong>Tuotteen nimi</strong>, 2–80 merkkiä. Vierailijoiden keskustelu tuntee agentin tällä nimellä.",
+      "Kirjoita <strong>Sivuston osoite</strong>: sivustosi tarkka alkuperä, kuten kohdassa Mitkä osoitteet toimivat on kuvattu.",
+      "Kytke <strong>Käytettävissä Nessiessä</strong> päälle, jos tiimisi saa keskustella tämän agentin kanssa myös Nessiessä ja antaa sille työkaluja tai aikatauluja. <strong>Avaa agentti</strong> vie sitten sen asetuksiin.",
+      "Lisää <strong>Asetusmuistiinpanot</strong>, jos haluat pitää sivustosta muistiinpanoja ylläpitäjille. Sivustosi keskustelu ei lue niitä.",
+      "Valitse <strong>Tallenna asetukset</strong>. Muuttaaksesi asetuksia myöhemmin avaa agentti, muokkaa <strong>Tuotteen asetuksia</strong> ja valitse <strong>Tallenna muutokset</strong>."
+    ],
+    "after": [
+      "Tallentaminen ei aloita kokeilua eikä tilausta."
+    ]
+  },
+  "install": {
+    "title": "Aseta koodi sivustollesi",
+    "steps": [
+      "Avaa sivuston agentti ja etsi kohta <strong>Asenna sivustolle</strong>.",
+      "Kopioi <strong>Asennuskoodi</strong>. Se näyttää alla olevalta riviltä, ja paikanvaraajan tilalla on oma asennustunnuksesi.",
+      "Lisää se sivuille, joilla ihmisten pitäisi voida pyytää apua, ja lataa sitten yksi noista sivuista."
+    ],
+    "after": [
+      "Oletuksena koodi näyttää oman painikkeen, joka avaa keskustelun. Jos haluat sijoittaa keskustelun omaan elementtiisi, lisää <code>data-mount</code> sen elementin id:n kanssa ja <code>data-launcher=\"false\"</code>. Koodin voi ladata millä tahansa määrällä sivuja; uusi täyden sivun lataus aloittaa uuden keskustelun."
+    ]
+  },
+  "address": {
+    "title": "Mitkä osoitteet toimivat",
+    "items": [
+      "Käytä tarkkaa alkuperää: <code>https://</code>, palvelimen nimi ja portti vain, jos se ei ole tavallinen.",
+      "Jätä pois polut, kyselymerkkijonot ja jokerimerkit. Lopussa oleva vinoviiva hyväksytään.",
+      "Jokainen aliverkkotunnus on erillinen osoite. Yhdelle rekisteröity koodi ei toimi toisella.",
+      "Osoitteen on käytettävä HTTPS-yhteyttä."
+    ]
+  },
+  "policy": {
+    "title": "Salli se sisällön suojauskäytännössäsi",
+    "text": [
+      "Jos sivustosi lähettää sisällön suojauskäytännön (content security policy), sen on sallittava koodi, yhteys rajapintaan ja keskustelukehys. Nessie Cloudissa se tarkoittaa nämä merkinnät:"
+    ],
+    "after": [
+      "Keskustelupainike käyttää myös upotettuja tyylejä, joten käytäntö, joka kieltää ne, on sallittava, jotta painike näkyy oikein. Kun isännöit Nessien itse, käytä omia API- ja web-sovellusosoitteitasi."
+    ]
+  },
+  "signIn": {
+    "title": "Miten vierailija kirjautuu sisään",
+    "steps": [
+      "Vierailija avaa keskustelun ja näkee tekstin <strong>Kirjaudu sisään käyttääksesi keskustelua.</strong> Hän valitsee <strong>Kirjaudu sisään</strong>.",
+      "Ikkunassa <strong>Yhdistä Nessie-keskustelu</strong> hän kirjautuu UnlikeOtherAI:lla, valitsee <strong>Tiimi</strong> ja valitsee <strong>Jatka</strong>.",
+      "Hän palaa sivustolle ja voi esittää kysymyksensä."
+    ],
+    "after": [
+      "Sivustosi ei koskaan saa hänen kirjautumistietojaan tai profiiliaan. Sivusto, jonka oma kirjautuminen toimii Nessien kanssa, voi antaa tiimin, jonka henkilö on jo valinnut, jolloin vaiheet jäävät pois. Kehittäjiesi on rakennettava tämä yhteys."
+    ]
+  },
+  "visitors": {
+    "title": "Päästä tuotteesi omat vierailijat sisään",
+    "text": [
+      "Vierailijat ilman Nessie-tiliä voivat saada apua sivulla, kun tuotteesi on jo vahvistanut heidät. Tämä vaatii työtä kehittäjiltäsi: tuotteen palvelimen on allekirjoitettava lyhytikäisiä tunnuksia yksityisellä avaimella, joka vastaa tässä rekisteröimääsi julkista avainta."
+    ],
+    "steps": [
+      "Kirjaudu Nessieen UnlikeOtherAI:lla ylläpitäjänä ja avaa sivuston agentti.",
+      "Kohdassa <strong>Todennetut tuotteen vierailijat</strong> kirjoita <strong>Tuotteen läpinäkymätön asiakasviite</strong>: 16–128 kirjainta, numeroa, väliviivaa tai alaviivaa, jotka edustavat asiakasta tuotteessasi.",
+      "Liitä <strong>Julkinen allekirjoitusavain (JWK)</strong>, joka on julkinen RSA-avain.",
+      "Valitse <strong>Valtuuta tuotteen vierailijat</strong>."
+    ],
+    "after": [
+      "Tiimisi tekoälyluotot maksavat näistä vierailijoista. He saavat apua sivulla, ja Nessie tallentaa heidän keskustelunsa. Uusi valtuutus, kun Nessie kertoo, että se on uusittava. <strong>Poista tuotteen vierailijat käytöstä</strong> lopettaa sen."
+    ]
+  },
+  "abilities": {
+    "title": "Mitä agentti voi tehdä sivulla",
+    "items": [
+      "Lukea nykyisellä sivulla näkyvän sisällön ja seurata näkyviä linkkejä samalla sivustolla.",
+      "Täyttää kenttiä ja käyttää painikkeita ja muita säätimiä yksi askel kerrallaan.",
+      "Käyttää toimintoja, jotka kehittäjäsi ovat rekisteröineet sivulle.",
+      "Näyttää henkilölle kuvan nykyisestä näkymästä. Avustaja itse ei näe kuvaa."
+    ],
+    "after": [
+      "Se toimii vierailijan omilla oikeuksilla sivustollasi. Se jättää pois piilotetut, yksityiset, salasana- ja maksukorttikentät. Se ei voi lukea sivuja, joilla henkilö ei ole, eikä kutsua palvelintasi suoraan. Sivulla tehty toimenpide ei todista, että tuotteesi tallensi sen, joten pyydä ihmisiä tarkistamaan tärkeät muutokset."
+    ]
+  },
+  "teaching": {
+    "title": "Opeta sille menettely",
+    "text": [
+      "Sivuston agentin omistavan tiimin organisaation omistaja tai ylläpitäjä voi opettaa sille, miten sivustolla tehdään tietty työ. Muiden ihmisten keskustelut käyttävät sitten tallennettua."
+    ],
+    "steps": [
+      "Avaa sivustosi keskustelu kirjautuneena omistavan tiimin kanssa. Näet tekstin <strong>Opettaminen on päällä. Menettelyt tarkistetaan yksityisten tietojen varalta ennen tallentamista.</strong>",
+      "Selitä työ ja pyydä avustajaa muistamaan, miten se tehdään.",
+      "Lue ehdotetut vaiheet ja valitse <strong>Tallenna menettely</strong>."
+    ],
+    "after": [
+      "Nessie tarkistaa tekstin ensin yksityisten tietojen varalta. Jos se ei saa tekstiä turvalliseksi, se kertoo <strong>Tätä menettelyä ei voitu tallentaa. Poista yksityiset tiedot ja yritä uudelleen.</strong> Tallennettu menettely kuvaa painikkeita ja vaiheita, ei asiakkaita tai tietueita. Kun sivun toiminnot muuttuvat, opeta menettely uudelleen."
+    ]
+  },
+  "pays": {
+    "title": "Kuka maksaa tekoälyn käytöstä",
+    "items": [
+      "Kirjautuneen Nessie-käyttäjän valitsema tiimi maksaa oman mallinsa ja luottosääntöjensä mukaan.",
+      "Tuotteesi omien vierailijoiden osalta maksaa tiimi, joka valtuutti heidät.",
+      "Menettelyn tarkistaminen ennen tallentamista käyttää myös maksullisia tekoälypyyntöjä, vaikka se hylättäisiin.",
+      "Kun luotot loppuvat, keskustelussa näkyy laskutusviesti. Laskutusta hallinnoiva henkilö voi lisätä luottoja, ja muut jäsenet voivat pyytää niitä."
+    ],
+    "after": [
+      "Yksi istunto voi tehdä yhdessä sivuston agentissa 60 pyyntöä ja menettelyn tarkistusta kymmenessä minuutissa. Yksi pyyntö voi kestää enintään 24 vaihetta."
+    ]
+  },
+  "remove": {
+    "title": "Poista sivuston agentti",
+    "steps": [
+      "Avaa sivuston agentti ja valitse <strong>Poista asetukset</strong>.",
+      "Vahvista painamalla <strong>Poista asetukset</strong>."
+    ],
+    "after": [
+      "Tämä poistaa sivuston agentin ja sen asetukset, ja asennuskoodi lakkaa yhdistämästä. Poista koodi myös sivustoltasi."
+    ]
+  },
+  "words": {
+    "title": "Mitä sanat tarkoittavat",
+    "terms": [
+      {
+        "term": "Sivuston agentti",
+        "meaning": "Yksi agentti ja sen asetukset yhdelle sivustolle."
+      },
+      {
+        "term": "Asennuskoodi",
+        "meaning": "Koodirivi, joka tuo keskustelun sivustollesi. Sen tunniste määrittää asetukset eikä anna pääsyä yksinään."
+      },
+      {
+        "term": "Alkuperä",
+        "meaning": "Web-osoitteen alku: protokolla, palvelimen nimi ja portti ilman polkua."
+      },
+      {
+        "term": "Menettely",
+        "meaning": "Tallennetut yleiset vaiheet työn tekemiseen sivustollasi."
+      }
+    ]
+  },
+  "good": {
+    "title": "Hyvä tietää",
+    "items": [
+      "Kirjautuneille Nessie-käyttäjille keskustelu kestää selainistunnon ajan, eikä Nessie tallenna keskusteluhistoriaa.",
+      "Sivustosi keskustelu ei käytä agentin asiakirjoja, muistia, työkaluja tai yksityisiä ohjeita, vaikka agentti on käytettävissä Nessiessä.",
+      "Erillinen sivuston agentti jokaiselle tuotteelle pitää niiden asetukset ja pääsyn erillään."
+    ]
+  }
+}

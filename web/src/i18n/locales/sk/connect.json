@@ -13,7 +13,7 @@
   "chatgpt": {
     "scope": "Prihláste sa svojím bežným účtom Nessie, vyberte tím a skontrolujte povolenia, ktoré udeľujete aplikácii ChatGPT. Vo vybranom tíme ju môžete požiadať, aby našla projekt, aktualizovala tiket, zobrazila zoznam dokumentov a prečítala ich, vytvorila alebo upravila koncept dokumentu, upravila tabuľku, vyhľadala záznam zákazníka, prečítala prijaté správy od zákazníkov alebo pripravila koncept newslettera. Môžete tiež pripraviť nadväzujúcu správu v odchádzajúcej pošte alebo vyhľadať kanál či existujúce telefónne číslo tímu.",
     "dev": "Ak aplikácii ChatGPT udelíte oprávnenie na čítanie v časti Dev, môžete v nej zistiť stav programovacej relácie alebo sa opýtať: „Ktorý počítač pracuje na ktorom tikete?“ Reláciu spustíte alebo upravíte v Nessie.",
-    "limits": "Aplikácia pre ChatGPT nemôže posielať správy potenciálnym zákazníkom, kupovať telefónne čísla, vykonávať platby ani spúšťať programovacie relácie či agentov. Ak ju chcete pripojiť sami, pridajte v ChatGPT nový vlastný server.",
+    "limits": "Kroky nižšie používajú adresu aplikácie Nessie pre ChatGPT, ktorá končí <code>/mcp/chatgpt</code> a ponúka kratší súbor nástrojov: nemôže odosielať oslovovanie, kupovať telefónne čísla, platiť ani spúšťať kódovacie relácie alebo agentov. Všeobecná adresa pod <address>Adresa</address> je iná, určená pre vlastné konektory, a obsahuje všetky časti nástrojov. Ak chcete aplikáciu ChatGPT pripojiť sami, pridajte v ChatGPT nový vlastný server.",
     "steps": [
       "Otvorte <plugins>Pluginy ChatGPT</plugins>, vyberte tlačidlo plus a potom <strong>Pridať vlastný server MCP</strong>.",
       "Pomenujte ho <strong>Nessie</strong> a v časti <strong>Pripojenie</strong> zadajte <code>{{endpoint}}</code>.",
@@ -44,7 +44,7 @@
     "heading": "Čo rozhodujete pri pripájaní",
     "intro": "V prehliadači vyberte tím podľa názvu organizácie a obrázka alebo iniciál tímu. Na obrazovke <strong>Pripojiť program</strong> skontrolujte účet, tím a návratovú adresu. Pokračujte iba vtedy, ak ste pripojenie v danej aplikácii práve začali.",
     "items": [
-      "<strong>Čo smie robiť.</strong> Na začiatku sú vybraté všetky požadované povolenia. Zrušte začiarknutie a vyberte ich jednotlivo alebo označte všetky a zrušte tie, ktoré nechcete udeliť. Zverejnenie dokumentu nikdy nie je oprávnenie: aplikácia iba môže požiadať a každé zverejnenie schvaľujete vy.",
+      "<strong>Čo smie robiť.</strong> Ak aplikácia nežiada žiadne schvaľovacie oprávnenia, je označené <strong>Všetky požadované oprávnenia</strong>. Odznačte ho, ak chcete vyberať oprávnenia jedno po druhom, od prázdneho zoznamu. Ak aplikácia žiada aj schvaľovacie oprávnenia, toto políčko sa nezobrazí: každé oprávnenie je uvedené, schvaľovacie sú odznačené a ostatné označené. <strong>Označiť všetko</strong> a <strong>Zrušiť všetko</strong> menia každé oprávnenie okrem schvaľovacích. Zverejnenie dokumentu nikdy nie je oprávnenie: aplikácia môže len požiadať a vy schválite každú žiadosť.",
       "<strong>Ktoré tímy.</strong> Pri pripojeniach, ktoré ponúkajú výber, začnite svojím aktuálnym tímom alebo vyberte <strong>Všetky moje tímy</strong>. Zahŕňa to aj tímy, ku ktorým sa pridáte neskôr. Aplikácia pracuje vždy v jednom tíme a platia pravidlá daného tímu."
     ],
     "lifetime": "Pripojenie trvá, kým ho zrušíte, alebo kým aplikácia pripojenie 90 dní nepoužíva. Každé použitie aplikáciou začne 90 dní odznova."
@@ -52,13 +52,22 @@
   "can": {
     "heading": "Čo dokáže",
     "items": [
-      "<strong>Tikety:</strong> nájsť projekty a nástenky, vytvárať, upravovať a presúvať tikety, komentovať, prikladať súbory, prepájať dokumenty, ktoré môžete čítať, a spravovať štítky, typy tiketov a kontrolné zoznamy.",
+      "<strong>Projekty a úlohy:</strong> nájdite projekty a nástenky, vytvárajte, upravujte a presúvajte úlohy, komentujte, prikladajte súbory, prepájajte dokumenty, ktoré môžete čítať, a spravujte štítky, typy úloh a kontrolné zoznamy.",
       "<strong>Dokumenty:</strong> čítať vaše znalostné priestory, pripravovať a upravovať dokumenty a spreadsheety a požiadať vás o zverejnenie jedného z nich.",
-      "<strong>Klienti:</strong> čítať povolené konverzácie so zákazníkmi a kontakty, spravovať konverzácie a zoznamy a pripravovať bulletiny alebo oslovenia. Odpovede zákazníkov a odosielanie oslovení vyžadujú <strong>Spravovať správy zákazníkov</strong>. Odosielanie bulletinov zostáva na osobe.",
-      "<strong>Agenti:</strong> čítajte agentov, ktorých vidíte, a ako sú nastavení. S <strong>Vytvárať a upravovať agentov</strong> môžete vytvárať agentov aj meniť tých, ktorých smiete upravovať."
+      "<strong>Tabuľky:</strong> čítajte a meňte tabuľky svojho tímu a importujte alebo exportujte súbory CSV alebo Excel, tam kde sú tímové databázy zapnuté.",
+      "<strong>Pošta:</strong> vyhľadávajte a čítajte schránky, ktoré označíte, a usporadúvajte, pripravujte alebo odosielajte len tam, kde to tiež povolíte.",
+      "<strong>Kanály:</strong> čítajte a vyhľadávajte neprečítané správy, vlákna a priame správy, označujte ich ako prečítané a pridávajte správy v mene vašom.",
+      "<strong>Kalendár:</strong> vidieť, kedy majú ľudia voľno, pokiaľ to zdieľajú, meniť svoje pracovné hodiny a voľno a plánovať stretnutia a udalosti kalendára Nessie.",
+      "<strong>Clients:</strong> čítajte a spravujte povolené konverzácie, kontakty, zoznamy a kanály, a pomocou <strong>Písať zákazníkom</strong> odosielajte odpovede, oslovovanie a newslettre vrátane pripravených konceptov v Outbox, hoci e-mail zo súkromnej schránky alebo s dokumentom, ktorý ešte nebol zdieľaný, odošlete sami.",
+      "<strong>Financie:</strong> čítajte záznamy a prehľady, ktoré povoľujú vaše oprávnenia pre financie, a pripravujte záznamy a koncepty faktúr, pričom výpisy importuje a finančné úkony schvaľuje človek.",
+      "<strong>Schválenia:</strong> vidieť žiadosti čakajúce na vás a, ak to povolíte, ich schvaľovať alebo zamietať vo vašom mene.",
+      "<strong>Agenti:</strong> čítajte agentov, ktorých vidíte, a ako je každý nastavený, a pomocou <strong>Vytvárať a upravovať agentov</strong> vytvárajte agentov a meňte tých, ktorých smiete upravovať.",
+      "<strong>Kódovacie relácie:</strong> čítajte kódovacie konverzácie na pripojených počítačoch a, ak to povolíte, spúšťajte a ovládajte kódovaciu prácu.",
+      "<strong>Web:</strong> používajte stránky registrovaného webu svojho tímu v hostiteľskom prehliadači."
     ],
     "phoneVerification": "Ak chcete overiť telefónne číslo, otvorte odkaz z aplikácie a v Nessie zadajte kód z SMS.",
-    "start": "Začnite konverzáciu niečím ako „vypíš moje projekty v Nessie“."
+    "start": "Začnite konverzáciu niečím ako „vypíš moje projekty v Nessie“.",
+    "sections": "Čo aplikácia môže dosiahnuť, závisí aj od vášho vlastného prístupu a od častí Nessie, ktoré máte v tíme. <sections>Oblasti nástrojov a sekcie</sections> uvádza každú sekciu a oprávnenie, ktoré potrebuje."
   },
   "tools": {
     "heading": "Ako aplikácia nájde nástroje",

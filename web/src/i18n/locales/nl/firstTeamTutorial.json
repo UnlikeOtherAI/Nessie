@@ -1,0 +1,79 @@
+{
+  "goal": {
+    "title": "Wat je gaat doen",
+    "text": [
+      "Je richt het team in van een verzonnen ontwerpstudio, Juniper Studio. Aan het eind heeft je team een eigen naam en afbeelding, zijn er twee collega's uitgenodigd, is een van hen beheerder, en toont je profiel je foto en de naam die agents voor je gebruiken."
+    ],
+    "items": [
+      "Een Nessie Cloud-account dat de organisatie bezit, zoals het account waarmee je net bent aangemeld. Zie <signUp>Aan de slag met Nessie Cloud</signUp>.",
+      "De e-mailadressen van twee collega's.",
+      "Een vierkante afbeelding voor het team en een foto van jezelf, als PNG- of JPEG-bestand. De teamafbeelding mag maximaal 1 MB zijn."
+    ]
+  },
+  "name": {
+    "title": "1. Geef het team een naam",
+    "text": [
+      "Je naam en afbeelding laten collega's zien in welk team ze zijn gekomen. Alleen organisatie-eigenaren en -beheerders kunnen ze wijzigen."
+    ],
+    "steps": [
+      "Kies in de linkerbalk <strong>Admin</strong>, dan <strong>Mensen</strong>. Kies onder <strong>Personen en organisatie</strong> <strong>Teams</strong> en druk op je team. Het tabblad <strong>Algemeen</strong> opent.",
+      "Typ bij <strong>Teamnaam</strong> <strong>Juniper Studio</strong> en druk op Enter. De pagina zegt <strong>Opgeslagen.</strong>",
+      "Druk onder <strong>Teamavatar</strong> op <strong>Afbeelding uploaden</strong> en kies de afbeelding van je team. De nieuwe afbeelding verschijnt naast de knop."
+    ],
+    "after": [
+      "De teamwisselaar toont nu Juniper Studio en de bijbehorende afbeelding."
+    ]
+  },
+  "invite": {
+    "title": "2. Nodig twee collega's uit",
+    "text": [
+      "Stel in wat nieuwe leden kunnen openen voordat je iemand uitnodigt. Leden kunnen altijd Docs en Kanalen gebruiken."
+    ],
+    "steps": [
+      "Kies <strong>Admin</strong>, dan <strong>Mensen</strong>. Open op het tabblad <strong>Leden</strong> <strong>Standaardinstellingen per sectie voor teams</strong> en zet <strong>Dev</strong> op <strong>Weigeren</strong>, omdat niemand in de studio software schrijft. Laat de andere secties staan zoals ze zijn.",
+      "Druk op <strong>Mensen uitnodigen</strong> en kies <strong>Uitnodigen per e-mail</strong>. Vul bij <strong>E-mail</strong> <strong>sam@example.com</strong> in, met het echte adres van je collega, typ daarna <strong>Sam</strong> bij <strong>Naam (optioneel)</strong> en druk op <strong>Uitnodiging verzenden</strong>. Een melding zegt <strong>Uitnodiging verzonden</strong>.",
+      "Nodig je tweede collega op dezelfde manier uit, met hun adres en de naam <strong>Priya</strong>.",
+      "Open het tabblad <strong>Openstaande uitnodigingen</strong>. Beide uitnodigingen blijven staan tot je collega's ze per e-mail accepteren."
+    ]
+  },
+  "admin": {
+    "title": "3. Maak een collega beheerder",
+    "text": [
+      "Mensen die je uitnodigt worden leden. Sam gaat je helpen het team te runnen, dus Sam wordt beheerder. Doe dit zodra Sam de uitnodiging heeft geaccepteerd."
+    ],
+    "steps": [
+      "Druk op het tabblad <strong>Leden</strong> op Sam.",
+      "Kies onder <strong>Rol</strong> <strong>Admin</strong>. De wijziging wordt opgeslagen zodra je hem kiest."
+    ],
+    "after": [
+      "De rij van Sam bij <strong>Leden</strong> toont nu <strong>Admin</strong>. Priya blijft een <strong>Lid</strong>."
+    ]
+  },
+  "profile": {
+    "title": "4. Stel je profiel in",
+    "steps": [
+      "Open je accountmenu en kies <strong>Jouw instellingen</strong>, dan <strong>Profiel</strong> als dat niet al open is.",
+      "Druk onder je foto op <strong>Foto vervangen</strong> (er staat <strong>Foto uploaden</strong> als er nog geen is), kies je bestand, positioneer het en druk op <strong>Foto opslaan</strong>. Je nieuwe foto verschijnt.",
+      "Typ onder <strong>Hoe je eruitziet</strong> bij <strong>Naam of aanspreekvorm</strong> hoe agents je moeten noemen, bijvoorbeeld <strong>Alex</strong>, en druk op <strong>Save</strong>. De pagina zegt <strong>Opgeslagen.</strong>"
+    ]
+  },
+  "check": {
+    "title": "Controleer of het gelukt is",
+    "text": [
+      "De teamwisselaar toont <strong>Juniper Studio</strong> met je foto. <strong>Admin</strong> → <strong>Mensen</strong> toont jou, en toont Sam en Priya zodra zij hebben geaccepteerd."
+    ],
+    "items": [
+      "Een uitnodiging is niet verzonden omdat Nessie om betaling vraagt of zegt dat alle plaatsen in gebruik zijn: zie <seats>Plaatsen en uitnodigingen</seats>.",
+      "Een uitnodiging toont <strong>Wacht op goedkeuring door een organisatiebeheerder.</strong>: je inlogprovider moet die eerst goedkeuren. Zie <approval>Uitnodigingen die op goedkeuring wachten</approval>."
+    ]
+  },
+  "next": {
+    "title": "Wat volgt",
+    "items": [
+      "<firstChannel>Start een kanaal, praat, antwoord in een thread en bel</firstChannel>.",
+      "<roles>Kies het juiste toegangsniveau</roles> legt elke rol en elke sectie-instelling uit.",
+      "<teams>Teams en je organisatie</teams> gaat over de naam, het logo, de kleuren van de organisatie en meer teams.",
+      "<yourSettings>Jouw instellingen</yourSettings> gaat over meldingen, uiterlijk en gekoppelde accounts."
+    ]
+  }
+}

@@ -1,0 +1,136 @@
+{
+  "purpose": {
+    "title": "Para qué sirve",
+    "text": [
+      "Un formulario de contacto permite que las personas escriban a tu equipo desde tu sitio web, una aplicación o un enlace. Cada mensaje se guarda en Nessie, el remitente se añade a tu CRM y a la lista propia del formulario, y se puede avisar de ello a un buzón del equipo."
+    ]
+  },
+  "where": {
+    "title": "Dónde encontrarlo",
+    "items": [
+      "<strong>Clientes</strong> › <strong>Contactos</strong> › <strong>Formularios de contacto</strong> enumera los formularios del equipo, con <strong>Nuevo formulario de contacto</strong> arriba.",
+      "Cada formulario tiene tres pestañas: <strong>Formulario</strong>, <strong>Añadir a tu sitio</strong> y <strong>Mensajes</strong>.",
+      "Un formulario que está activo en un sitio web también aparece en <strong>Canales</strong> mientras <strong>Mostrar en Canales</strong> esté activado."
+    ]
+  },
+  "before": {
+    "title": "Antes de empezar",
+    "items": [
+      "Todas las personas del equipo pueden crear y cambiar los formularios del equipo.",
+      "Para que te avisen de los mensajes por correo, y para enviar la confirmación de marketing, conecta un buzón del equipo. Consulta <email>Direcciones de correo de empresa</email>.",
+      "Para que los remitentes se añadan a tu CRM, tu equipo necesita su CRM. Sin él, el mensaje se guarda igualmente. Consulta <crm>Contactos y el CRM</crm>."
+    ]
+  },
+  "build": {
+    "title": "Crear un formulario",
+    "steps": [
+      "Pulsa <strong>Nuevo formulario de contacto</strong>.",
+      "Ponle un <strong>Nombre</strong> para tu equipo, elige <strong>La gente entra en</strong> (su propia lista nueva, o la lista de otro formulario de contacto) y el <strong>Idioma</strong>, y luego pulsa <strong>Crear formulario</strong>.",
+      "En la pestaña <strong>Formulario</strong>, escribe lo que dice el formulario: el título, la línea bajo el título, el botón y las palabras que aparecen tras enviarlo. Un ajuste en blanco usa las palabras que se muestran en gris.",
+      "Configura los <strong>Campos</strong>. Elige <strong>Añadir un campo…</strong>, pon a cada campo una <strong>Etiqueta</strong> y un <strong>Tipo</strong>, marca <strong>Obligatorio</strong> si debe responderse, y sube o baja los campos.",
+      "En <strong>Avisar a este buzón</strong>, elige quién recibe un correo por cada mensaje, o deja <strong>No se avisa a nadie por correo</strong>.",
+      "En <strong>La persona llega a</strong>, elige la página de agradecimiento de Nessie o una página de tu sitio. Esto se aplica cuando tu sitio envía el formulario directamente.",
+      "Revisa la <strong>Vista previa</strong>."
+    ]
+  },
+  "fields": {
+    "title": "Elegir los campos",
+    "text": [
+      "Estos son los tipos de campo:"
+    ],
+    "items": [
+      "<strong>Correo</strong>, la dirección de correo del remitente.",
+      "<strong>Texto</strong> y <strong>Mensaje</strong>, una sola línea o una nota más larga.",
+      "<strong>Teléfono</strong>.",
+      "<strong>Desplegable</strong> y <strong>Botones de opción</strong>, una elección entre tus opciones. Escribe una opción por línea.",
+      "<strong>Casilla</strong> y <strong>Varias casillas</strong>.",
+      "<strong>Casilla de marketing</strong>, que pide consentimiento para enviar marketing."
+    ],
+    "after": [
+      "<strong>Se guarda en</strong> indica el campo del CRM donde se escribe una respuesta. Un campo también puede estar <strong>Solo se guarda con el mensaje</strong>."
+    ]
+  },
+  "consent": {
+    "title": "Pedir consentimiento de marketing",
+    "text": [
+      "La casilla de marketing nunca es obligatoria. Escribirte no equivale a aceptar el marketing, así que un formulario solo añade personas a listas que requieren consentimiento.",
+      "Quien marca la casilla recibe un correo de confirmación. Las campañas a la lista solo le llegan después de que pulse su enlace. Si no lo pulsa en 30 días, el mensaje muestra <strong>Nunca confirmado</strong>."
+    ]
+  },
+  "install": {
+    "title": "Añadir el formulario a tu sitio web",
+    "steps": [
+      "Abre el formulario y elige <strong>Añadir a tu sitio</strong>.",
+      "En <strong>Código para insertar</strong>, pulsa <strong>Copiar código</strong> y pégalo en tu sitio web donde debe aparecer el formulario.",
+      "O comparte el <strong>Enlace al formulario</strong>, que abre el formulario en una página propia. Sirve para una aplicación, un mensaje o un código QR.",
+      "Si el trabajo lo hace un desarrollador o un asistente de programación, pulsa <strong>Copiar las instrucciones</strong>."
+    ]
+  },
+  "visitor": {
+    "title": "Lo que ve el visitante",
+    "text": [
+      "El visitante rellena tus campos y pulsa tu botón. Después, el formulario muestra tus palabras de después del envío en lugar de los campos. Un formulario sencillo enviado desde tu propio sitio lleva a la página de agradecimiento de Nessie o a la página que elegiste.",
+      "Si un campo obligatorio está vacío o la dirección de correo no es válida, el formulario lo indica. Si llegan demasiados mensajes desde una misma dirección, pide que lo intente más tarde.",
+      "Para frenar a los robots, cada formulario tiene un campo trampa oculto, una comprobación que hace el navegador por sí solo y límites de la frecuencia con la que un mismo origen puede enviar."
+    ]
+  },
+  "messages": {
+    "title": "Leer los mensajes",
+    "steps": [
+      "Abre el formulario y elige <strong>Mensajes</strong>.",
+      "Busca, o usa <strong>Mostrar</strong> para listar <strong>Todas</strong>, <strong>Sin leer</strong> o <strong>Marketing solicitado</strong>.",
+      "Pulsa un mensaje. Desde él puedes <strong>Responder por correo</strong>, <strong>Abrir registro</strong> en el CRM o <strong>Eliminar mensaje</strong>."
+    ],
+    "after": [
+      "Eliminar un mensaje lo quita para todos. El registro del CRM y su lugar en la lista se mantienen.",
+      "El correo al buzón de tu equipo enumera cada respuesta, y responder a él escribe a la persona."
+    ]
+  },
+  "words": {
+    "title": "Qué significan las palabras",
+    "terms": [
+      {
+        "term": "Recibiendo mensajes",
+        "meaning": "El formulario funciona."
+      },
+      {
+        "term": "No recibe mensajes",
+        "meaning": "La lista del formulario se eliminó. Elige otra lista en la pestaña <strong>Formulario</strong>."
+      },
+      {
+        "term": "Envió la confirmación",
+        "meaning": "La persona marcó la casilla de marketing y aún no ha confirmado."
+      },
+      {
+        "term": "Marketing confirmado",
+        "meaning": "La persona confirmó por correo."
+      },
+      {
+        "term": "Nunca confirmado",
+        "meaning": "No se pulsó la confirmación a tiempo."
+      },
+      {
+        "term": "Dirección desechable",
+        "meaning": "La dirección procede de un servicio de correo temporal."
+      },
+      {
+        "term": "Enviado demasiado rápido",
+        "meaning": "El formulario se rellenó más deprisa de lo que suele hacer una persona."
+      },
+      {
+        "term": "Enviado muchas veces",
+        "meaning": "La misma dirección ya ha escrito a los formularios de contacto del equipo en el último día."
+      }
+    ]
+  },
+  "good": {
+    "title": "Conviene saber",
+    "items": [
+      "Un equipo puede tener hasta 50 formularios de contacto.",
+      "Una respuesta de una sola línea puede tener hasta 500 caracteres, y un mensaje hasta 5.000.",
+      "Los mensajes se eliminan al cabo de un año. Los registros del CRM se mantienen.",
+      "Eliminar un formulario lo detiene en tu sitio web y en su enlace, y elimina sus mensajes. Las personas que ya están en su lista permanecen en ella.",
+      "Para recoger suscripciones al boletín, usa un formulario de suscripción. Consulta <newsletters>Boletines</newsletters>."
+    ]
+  }
+}

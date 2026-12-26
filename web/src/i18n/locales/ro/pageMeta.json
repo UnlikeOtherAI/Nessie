@@ -2,6 +2,14 @@
   "docs": {
     "sidebar": "Documentație",
     "categories": {
+      "tutorials": {
+        "label": "Tutoriale",
+        "summary": "Ghiduri pas cu pas pentru primele lucrări pe care le face o echipă nouă în Nessie."
+      },
+      "chat": {
+        "label": "Chatul echipei",
+        "summary": "Discutați în canale și mesaje directe, sunați-vă unii pe alții și țineți pasul cu e-mailul și conversațiile necitite."
+      },
       "agents": {
         "label": "Agenți",
         "summary": "Creați agenți, vorbiți cu ei și puneți-i la lucru după programe și evenimente."
@@ -18,13 +26,21 @@
         "label": "Clienți și vânzări",
         "summary": "Răspundeți clienților pe toate canalele, țineți CRM-ul la zi și contactați liste."
       },
+      "finance": {
+        "label": "Finanțe",
+        "summary": "Țineți registrul de casă, trimiteți facturi, plătiți furnizorii, rulați salarizarea și închideți luna."
+      },
       "computers": {
         "label": "Calculatoare",
         "summary": "Dați agenților un calculator adevărat și rulați-i pe modelele AI pe care le aveți deja."
       },
+      "admin": {
+        "label": "Administrare",
+        "summary": "Gestionați persoanele, echipele, securitatea, modelele AI și facturarea pentru organizația dvs."
+      },
       "connect": {
         "label": "Instalare și conectare",
-        "summary": "Instalați Nessie, folosiți API-ul lui și conectați ChatGPT, Claude și instrumentele MCP."
+        "summary": "Instalați Nessie, aflați cum funcționează, folosiți API-ul și conectați ChatGPT, Claude și uneltele MCP."
       }
     },
     "menu": {
@@ -108,7 +124,7 @@
       "summary": "Instalează, asociază și administrează un computer care lucrează cu agenții Nessie."
     },
     "browsersGuide": {
-      "navLabel": "Răsfoițire",
+      "navLabel": "Browsere",
       "title": "Lucrează alături de browserul unui agent",
       "summary": "Urmărește browserul unui agent din conversație, păstrează-l într-o fereastră separată și preia controlul când ai nevoie."
     },
@@ -227,6 +243,11 @@
       "title": "Dev: tichete, sesiuni de programare și mașini",
       "summary": "Urmărește tichetele pe care le dezvoltă agenții, citește ce a făcut fiecare sesiune de programare și hotărăște unde rulează lucrul și cât preia fiecare mașină."
     },
+    "ctoEngineeringGuide": {
+      "navLabel": "CTO și inginerie",
+      "title": "Abilități CTO, ghiduri, retrospective și control MCP",
+      "summary": "Activează abilități de inginerie, scrie ghiduri development.md pentru echipă și proiect, urmărește semnalele în Prezentarea generală a proiectului, memorează corecții și controlează totul prin Nessie MCP."
+    },
     "localAi": {
       "navLabel": "Propriile tale modele AI",
       "title": "Rulează agenții cu AI-ul pe care îl ai deja",
@@ -292,10 +313,225 @@
       "title": "E-mail și necitite în Mesaje primite",
       "summary": "Conectați căsuțele, ordonați și răspundeți la e-mail, recuperați răspunsurile și transformați mesajele în muncă."
     },
-    "ctoEngineeringGuide": {
-      "navLabel": "CTO și inginerie",
-      "title": "Abilități CTO, ghiduri, retrospective și control MCP",
-      "summary": "Activează abilități de inginerie, scrie ghiduri development.md pentru echipă și proiect, urmărește semnalele în Prezentarea generală a proiectului, memorează corecții și controlează totul prin Nessie MCP."
+    "financeGuide": {
+      "navLabel": "Finanțe",
+      "title": "Țineți evidența banilor echipei",
+      "summary": "Deschideți Finanțe, acceptați termenii, alegeți cine poate folosi registrele și configurați afacerile."
+    },
+    "financeCash": {
+      "navLabel": "Registrul de casă",
+      "title": "Înregistrați banii și păstrați chitanțele",
+      "summary": "Adăugați conturi, înregistrați tranzacții, arhivați chitanțe, folosiți șabloane și programe și corectați greșelile."
+    },
+    "financeBank": {
+      "navLabel": "Banca și reconcilierea",
+      "title": "Verificați registrele față de bancă",
+      "summary": "Conectați o bancă pentru a vedea soldurile, importați extrasele, potriviți liniile și închideți perioada."
+    },
+    "financeSuppliers": {
+      "navLabel": "Furnizori și facturi",
+      "title": "Urmăriți facturile furnizorilor și ce datorați",
+      "summary": "Adăugați furnizori, înregistrați facturi, plăți și credite și vedeți ce este scadent."
+    },
+    "financeInvoicing": {
+      "navLabel": "Facturi și plăți",
+      "title": "Facturați clienții și înregistrați ce plătesc",
+      "summary": "Configurați datele emitentului, emiteți facturi și note de credit numerotate, înregistrați plățile și vedeți ce datorează fiecare client."
+    },
+    "financeLedger": {
+      "navLabel": "Registrul general și rapoarte",
+      "title": "Țineți registrele, rulați rapoarte și închideți luna",
+      "summary": "Configurați registrul general, înregistrați operațiunile, citiți rapoartele de casă și contabile și trimiteți contabilului evidența lunii."
+    },
+    "financePayroll": {
+      "navLabel": "Salarizare",
+      "title": "Calculul salariilor",
+      "summary": "Configurați angajatorii și rolurile de salarizare, rulați și aprobați plățile, emiteți fluturași de salariu și înregistrați cine a fost plătit."
+    },
+    "financeCompliance": {
+      "navLabel": "Conformitate și registre",
+      "title": "Urmăriți termenele de depunere și modificările din registre",
+      "summary": "Țineți termenele de depunere ale fiecărei afaceri cu memento-uri, urmăriți registrele naționale și aflați ce cere fiecare țară."
+    },
+    "financeAgents": {
+      "navLabel": "Agenți și aprobări",
+      "title": "Folosiți agenții și programele conectate cu Finanțe",
+      "summary": "Aprobați ce propune un program, conectați Xero, puneți agentul CFO la lucru și folosiți Finanțe din Claude sau ChatGPT."
+    },
+    "channelsGuide": {
+      "navLabel": "Canale și mesaje",
+      "title": "Discutați cu echipa în canale și mesaje directe",
+      "summary": "Creați canale și intrați în ele, trimiteți mesaje directe, răspundeți în fire de discuție și alegeți cum răspund agenții."
+    },
+    "callsGuide": {
+      "navLabel": "Apeluri",
+      "title": "Începeți și răspundeți la apeluri",
+      "summary": "Sunați persoanele dintr-o conversație, răspundeți sau refuzați apelurile și alegeți Google Meet, Jitsi sau Microsoft Teams."
+    },
+    "workflowsGuide": {
+      "navLabel": "Fluxuri de lucru",
+      "title": "Rulați o serie fixă de pași cu un flux de lucru",
+      "summary": "Desenați, testați, instalați și rulați fluxuri de lucru în Nessie, porniți-le automat și reparați o rulare care a eșuat."
+    },
+    "taskSetsGuide": {
+      "navLabel": "Joburi pe lot",
+      "title": "Parcurgeți o listă cu un job pe lot",
+      "summary": "Dați unui model un fișier sau o listă de elemente, lăsați-l să le parcurgă pe rând și păstrați fiecare rezultat."
+    },
+    "emailAddressesGuide": {
+      "navLabel": "E-mail și semnături",
+      "title": "Configurați adresele de e-mail și semnăturile companiei",
+      "summary": "Adăugați adresele de e-mail ale echipei, alegeți cine le folosește și dați e-mailului trimis o semnătură a companiei."
+    },
+    "phoneNumbersGuide": {
+      "navLabel": "Numere de telefon",
+      "title": "Gestionați numerele de telefon, SMS-urile și apelurile",
+      "summary": "Adăugați un număr de telefon al afacerii, alegeți cine răspunde la SMS-urile și apelurile lui și verificați cât costă apelurile."
+    },
+    "contactFormsGuide": {
+      "navLabel": "Formulare de contact",
+      "title": "Primiți mesaje cu un formular de contact",
+      "summary": "Creați un formular de contact pentru site-ul dvs. și citiți mesajele pe care le trimit oamenii prin el."
+    },
+    "deepwaterGuide": {
+      "navLabel": "Cercetare cu DeepWater",
+      "title": "Cercetați o întrebare cu DeepWater",
+      "summary": "Stabiliți cu DeepWater ce să cerceteze, urmăriți progresul, apoi citiți raportul și verificați sursele în Documente."
+    },
+    "aiModelsGuide": {
+      "navLabel": "Modele AI și cost",
+      "title": "Alegeți modelele AI și vedeți cât costă",
+      "summary": "Pe ce rulează și cât costă fiecare nivel de model, unde rulează modelele, cine poate alege un nivel și folosirea propriului plan AI sau calculator."
+    },
+    "connectionsGuide": {
+      "navLabel": "Conexiuni și unelte",
+      "title": "Gestionați conexiunile, aplicațiile și uneltele companiei",
+      "summary": "Pentru administratori: vedeți ce a conectat compania, blocați sau cereți aplicații și alegeți ce unelte pot folosi agenții."
+    },
+    "personalAssistant": {
+      "navLabel": "Asistent personal",
+      "title": "Lucrați cu Asistentul dvs. personal",
+      "summary": "Cereți asistentului propriu să găsească, scrie, programeze și urmărească lucruri, cu permisiunile dvs."
+    },
+    "teamsGuide": {
+      "navLabel": "Echipe și organizație",
+      "title": "Gestionați organizația și echipele ei",
+      "summary": "Creați și redenumiți echipe, setați logoul, fusul orar și tema organizației, folosiți adresa proprie a echipei și ștergeți o echipă."
+    },
+    "securityGuide": {
+      "navLabel": "Securitate",
+      "title": "Păstrați contul și echipa în siguranță",
+      "summary": "Gestionați sesiunile, cheile de acces și programele asociate, verificați jurnalul de audit și controlați partajarea documentelor prin link."
+    },
+    "deepTestGuide": {
+      "navLabel": "Revizii de securitate DeepTest",
+      "title": "Faceți o revizie de securitate a unui depozit",
+      "summary": "Verificați identitatea, semnați acordul, lăsați DeepTest să revizuiască un depozit și citiți ce găsește."
+    },
+    "desktopAppGuide": {
+      "navLabel": "Aplicația desktop",
+      "title": "Folosiți Nessie Desktop pe un Mac sau PC Windows",
+      "summary": "Instalați aplicația desktop Nessie, vedeți ce adaugă față de browser și actualizați, implementați sau eliminați-o."
+    },
+    "googleWorkspaceGuide": {
+      "navLabel": "Google Workspace",
+      "title": "Conectați Google Workspace",
+      "summary": "Conectați contul dvs. Google și alegeți ce pot face agenții în Gmail, Calendar, Meet, Contacts, Drive, Docs, Sheets și Slides."
+    },
+    "firstCustomerTutorial": {
+      "navLabel": "Răspundeți clienților",
+      "title": "Răspundeți clienților dintr-o singură căsuță",
+      "summary": "Puneți un balon de chat pe site-ul dvs., lăsați un agent să răspundă din notele dvs., apoi preluați conversația și răspundeți în căsuța Clienți."
+    },
+    "firstOutreachTutorial": {
+      "navLabel": "Trimiteți mesaje unei liste de contacte",
+      "title": "Trimiteți un mesaj unei liste de contacte",
+      "summary": "Adăugați contacte într-o listă, scrieți un e-mail, verificați cine îl va primi, trimiteți-l și verificați ce a fost trimis."
+    },
+    "firstNewsletterTutorial": {
+      "navLabel": "Trimiteți un buletin informativ",
+      "title": "Trimiteți primul buletin informativ",
+      "summary": "Configurați un expeditor și un formular de înscriere, proiectați un e-mail, testați-l, trimiteți-l și citiți rezultatele."
+    },
+    "firstAgentTutorial": {
+      "navLabel": "Creați primul agent",
+      "title": "Creați primul agent și dați-i o sarcină",
+      "summary": "Creați un agent, adăugați-l într-un canal, cereți-i un lucru și citiți răspunsul."
+    },
+    "scheduledAgentTutorial": {
+      "navLabel": "Programați un agent",
+      "title": "Lăsați un agent să facă ceva după un program",
+      "summary": "Lăsați un agent să publice un rezumat în fiecare dimineață de zi lucrătoare, testați-l o dată și găsiți rulările lui."
+    },
+    "agentApprovalsTutorial": {
+      "navLabel": "Aprobați lucrul unui agent",
+      "title": "Faceți un agent să ceară voie înainte să acționeze",
+      "summary": "Lăsați un agent să scrie e-mailuri care pleacă doar când le aprobați și găsiți deciziile dvs. anterioare."
+    },
+    "siteAgentsGuide": {
+      "navLabel": "Agenți de site",
+      "title": "Adăugați un agent de site pe site-ul dvs.",
+      "summary": "Configurați un asistent de chat pentru site, instalați scriptul lui, controlați cine îl poate folosi și învățați-l proceduri."
+    },
+    "firstInvoiceTutorial": {
+      "navLabel": "Trimiteți o factură",
+      "title": "Trimiteți prima factură și înregistrați plata ei",
+      "summary": "Configurați afacerea, emiteți și trimiteți prin e-mail o factură și înregistrați banii când sosesc."
+    },
+    "firstBooksTutorial": {
+      "navLabel": "Țineți un registru de casă",
+      "title": "Țineți un registru de casă și verificați-l față de bancă",
+      "summary": "Adăugați un cont, înregistrați două tranzacții cu o chitanță, apoi importați, potriviți și închideți un extras bancar."
+    },
+    "connectAiAppTutorial": {
+      "navLabel": "Folosiți Nessie din Claude",
+      "title": "Folosiți Nessie din Claude",
+      "summary": "Conectați Claude la Nessie, alegeți ce poate face, întrebați-l despre lucrul echipei și lăsați-l să creeze un tichet."
+    },
+    "firstProjectTutorial": {
+      "navLabel": "Planificați lucrul pe un panou",
+      "title": "Planificați lucrul pe un panou și dați un tichet unui agent",
+      "summary": "Creați un proiect și un panou, adăugați trei tichete, mutați unul și lăsați un agent să lucreze la altul."
+    },
+    "firstKnowledgeSpaceTutorial": {
+      "navLabel": "Partajați documentele",
+      "title": "Puneți documentele acolo unde le pot folosi echipa și agenții",
+      "summary": "Creați un spațiu partajat, adăugați o pagină și un fișier, lăsați să intre un coleg și un agent și puneți o întrebare."
+    },
+    "firstWorkflowTutorial": {
+      "navLabel": "Automatizați cu un flux de lucru",
+      "title": "Automatizați o rutină cu un flux de lucru",
+      "summary": "Desenați un flux de lucru în doi pași care citește o pagină web și lasă un agent s-o rezume, apoi testați-l și rulați-l."
+    },
+    "firstTeamTutorial": {
+      "navLabel": "Configurați echipa",
+      "title": "Configurați echipa și invitați persoane",
+      "summary": "Dați un nume echipei, puneți o imagine, invitați doi colegi și configurați propriul profil."
+    },
+    "firstChannelTutorial": {
+      "navLabel": "Porniți un canal",
+      "title": "Porniți un canal, discutați și sunați",
+      "summary": "Creați un canal, adăugați persoane, răspundeți într-un fir de discuție, trimiteți un mesaj direct și porniți un apel."
+    },
+    "modelsAndCostTutorial": {
+      "navLabel": "Modele și cost",
+      "title": "Alegeți nivelurile modelelor AI și controlați costul",
+      "summary": "Comparați nivelurile de model, limitați pe cele scumpe, setați nivelul unui agent și vedeți ce s-a folosit."
+    },
+    "firstComputerTutorial": {
+      "navLabel": "Conectați un calculator",
+      "title": "Conectați un Nessie Computer și lăsați un agent să-l folosească",
+      "summary": "Instalați Nessie Computer pe un Mac sau PC Windows, lăsați un agent să-l folosească și vedeți acolo fișierul pe care îl redactează agentul."
+    },
+    "firstCodingTicketTutorial": {
+      "navLabel": "Scrieți cod pentru un tichet cu un agent",
+      "title": "Lăsați un agent să scrie cod pentru un tichet",
+      "summary": "Scrieți un tichet, lăsați un agent să pornească o sesiune de programare pe calculatorul dvs., urmăriți-o și verificați cererea de integrare."
+    },
+    "ownAiModelTutorial": {
+      "navLabel": "Rulați propriul model AI",
+      "title": "Rulați un agent pe un model de pe propriul calculator",
+      "summary": "Rulați un model mic cu Ollama pe propriul calculator, alegeți-l pentru un agent și verificați că răspunsul a fost scris de calculatorul dvs."
     }
   }
 }

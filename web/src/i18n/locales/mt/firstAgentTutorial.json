@@ -1,0 +1,58 @@
+{
+  "goal": {
+    "title": "Dak li se tagħmel",
+    "text": [
+      "Se toħloq aġent li jikteb id-deskrizzjonijiet tal-lavanja għal kafetterija żgħira, tpoġġih f’kanal u tikseb l-ewwel tweġiba tiegħu. Fl-aħħar ikollok aġent kondiviż li t-tim tiegħek jista’ jistaqsi għalih għada wkoll."
+    ],
+    "items": [
+      "Idħol fit-tim tiegħek. Ara <signIn>idħol fit-tim tiegħek</signIn>.",
+      "Kun sid jew amministratur tal-organizzazzjoni, għaliex huma biss jistgħu jżidu aġent f’kanal. Ara <roles>livelli ta’ aċċess</roles>.",
+      "Ikollok krediti jew mudell tiegħek li fuqu jaħdmu l-aġenti. Il-ħolqien tal-aġent bl-Aġent Designer juża krediti. Ara <billing>il-fatturazzjoni</billing>."
+    ]
+  },
+  "create": {
+    "title": "1. Oħloq l-aġent",
+    "steps": [
+      "Agħfas <strong>Oħloq</strong> u agħżel <strong>Aġent</strong>. Il-paġna tal-aġent il-ġdid tiftaħ fit-tab <strong>Oħloq</strong>, bil-chat tal-Aġent Designer ħdejn <strong>Abbozz</strong> vojt.",
+      "Fil-chat, ikteb dan u agħfas <strong>Ibgħat</strong>: “Semmih Kittieb tal-menu. Jikteb deskrizzjonijiet tal-lavanja għall-ikel tal-kafetterija tagħna. Sa żewġ sentenzi ħbieb, u qatt ma jinvinta ingredjenti. Ikkondividih mat-tim.” L-Aġent Designer jimla l-<strong>Abbozz</strong>. Jekk jistaqsik xi mistoqsija, wieġeb.",
+      "Aqra l-<strong>Abbozz</strong>. Għandu juri l-isem Kittieb tal-menu u <strong>Kondiviż mat-tim</strong>. Jekk juri <strong>Tiegħi biss</strong>, itlob lill-Aġent Designer biex jikkondividi l-aġent mat-tim.",
+      "Agħfas <strong>Oħloq aġent</strong>. Il-konverżazzjoni tiegħek stess ma’ Kittieb tal-menu tiftaħ."
+    ]
+  },
+  "add": {
+    "title": "2. Poġġih f’kanal",
+    "steps": [
+      "Agħfas <strong>Oħloq</strong> u agħżel <strong>Kanal</strong>. F’<strong>Isem</strong>, ikteb <code>kitchen</code>, ħalli <strong>Viżibilità</strong> fuq <strong>Pubbliċi</strong> u agħfas <strong>Oħloq kanal</strong>. Il-kanal il-ġdid jiftaħ.",
+      "Agħfas <strong>Dettalji</strong> fil-header tal-kanal u agħżel <strong>Aġenti</strong>. Taħt <strong>Żid f’dan il-kanal</strong>, agħfas <strong>Żid</strong> ħdejn Kittieb tal-menu. Dan jeħtieġ sid jew amministratur tal-organizzazzjoni. Kittieb tal-menu issa jidher fost l-aġenti tal-kanal."
+    ]
+  },
+  "ask": {
+    "title": "3. Staqsih għal xi ħaġa",
+    "steps": [
+      "Mur lura għall-konverżazzjoni #kitchen. Fil-kaxxa tal-messaġġi, ikteb @, agħżel Kittieb tal-menu mil-lista u żid: “Is-soppa tal-lum hi tadam mixwi bil-basil. Jekk jogħġbok ikteb il-linja tal-lavanja.” Agħfas <strong>Ibgħat il-messaġġ</strong>. Il-messaġġ tiegħek jidher bl-isem ta’ Kittieb tal-menu fih.",
+      "Stenna t-tweġiba. Tidher taħt il-messaġġ tiegħek, jew fil-kanal jew bħala thread. Jekk tkun thread, iftaħ it-tweġibiet taħt il-messaġġ tiegħek. Għandek tara sentenza jew tnejn dwar is-soppa."
+    ],
+    "after": [
+      "Biex tbiddel il-kliem, wieġeb taħt it-tweġiba u semmi lil Kittieb tal-menu mill-ġdid, pereżempju: “@Kittieb tal-menu aqsar, jekk jogħġbok.”"
+    ]
+  },
+  "check": {
+    "title": "Iċċekkja li ħadmet",
+    "text": [
+      "Intlaħqet meta Kittieb tal-menu jkun wieġeb f’#kitchen. Jekk ma jasal xejn, iċċekkja dawn it-tnejn."
+    ],
+    "items": [
+      "Kittieb tal-menu mhuwiex fil-kanal. Iftaħ <strong>Dettalji</strong>, imbagħad <strong>Aġenti</strong>, u żidu. Jekk il-buttuna <strong>Żid</strong> ma tistax tintgħafas, staqsi sid jew amministratur tal-organizzazzjoni. Ara <settings>is-settings ta’ kanal</settings>.",
+      "L-isem ġie miktub b’idejk u mhux magħżul mil-lista, għalhekk hu test sempliċi. Ikteb @ mill-ġdid, agħżel Kittieb tal-menu u ibgħat il-messaġġ mill-ġdid. Ara <respond>kif jirrispondu l-aġenti</respond>."
+    ]
+  },
+  "next": {
+    "title": "X’jiġi wara",
+    "items": [
+      "<scheduled>Ħalli aġent jagħmel xi ħaġa skont skeda</scheduled>.",
+      "<instructions>Ibdel x’jingħata biex jagħmel</instructions>.",
+      "<access>Agħżel x’jista’ juża</access>, bħal tfittxija fuq il-web jew id-dokumenti tiegħek.",
+      "<conversations>Aħdem mal-aġenti f’konverżazzjonijiet u f’kanali</conversations>."
+    ]
+  }
+}

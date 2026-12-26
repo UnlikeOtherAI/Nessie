@@ -1,0 +1,202 @@
+{
+  "intro": "Na této stránce uvidíte, jak se lidé a programy dostávají do vašeho Nessie, uchováte tajné klíče, ukončíte relaci, kterou nepoznáváte, a zkontrolujete, co se v týmu udělalo.",
+  "where": {
+    "title": "Kde to najdete",
+    "items": [
+      "Otevřete <strong>Správa</strong> → <strong>Zabezpečení</strong>.",
+      "Pro své vlastní klíče, programy a relace otevřete nabídku účtu → <strong>Vaše nastavení</strong> → <strong>Zabezpečení</strong>."
+    ],
+    "after": [
+      "Všichni vidí <strong>Přístupové klíče</strong>, <strong>Nessie MCP</strong> a <strong>Aktivní relace</strong>. <strong>Jednotné přihlášení</strong>, <strong>Protokol auditu</strong> a <strong>Sdílení dokumentů</strong> jsou pro lidi, kteří spravují organizaci."
+    ]
+  },
+  "signIn": {
+    "title": "Jak přihlášení funguje",
+    "text": [
+      "Když vaše Nessie přihlašuje lidi přes UnlikeOtherAI, tato služba spravuje vaše heslo a dvoufázové ověření a měníte je tam. Instalace bez ní si spravuje vlastní účty, s hesly uloženými v Nessie.",
+      "Nessie může při zobrazení uloženého klíče požádat o kód z vaší aplikace pro ověřování. Viz <showKey>Zobrazení nebo kopírování klíče</showKey>. Pokud se nemůžete přihlásit, viz <problems>Problémy s přihlášením</problems>."
+    ]
+  },
+  "sso": {
+    "title": "Zkontrolujte jednotné přihlášení",
+    "text": [
+      "Vlastníci a správci vidí, zda vaše organizace přihlašuje lidi přes svého vlastního poskytovatele identity. Připojení se nastavuje a mění v UnlikeOtherAI, ne v Nessie."
+    ],
+    "steps": [
+      "Otevřete <strong>Správa</strong> → <strong>Zabezpečení</strong> → <strong>Jednotné přihlášení</strong>.",
+      "Pod položkou <strong>Poskytovatelé identity</strong> přečtěte stav každého připojení a pravidlo pod položkou <strong>Povinné přihlášení</strong>.",
+      "Chcete-li cokoli z toho změnit, stiskne vlastník organizace v UnlikeOtherAI tlačítko <strong>Spravovat v UnlikeOtherAI</strong>."
+    ],
+    "after": [
+      "Povinné přihlášení je jedno ze tří pravidel: lidé mohou dál používat jiné povolené způsoby, lidé s ověřenou e-mailovou doménou organizace musí používat jednotné přihlášení, nebo ho musí používat všichni v organizaci. Instalace, která nepoužívá UnlikeOtherAI, nemá jednotné přihlášení organizace."
+    ]
+  },
+  "sessions": {
+    "title": "Odhlaste zařízení",
+    "steps": [
+      "Otevřete <strong>Zabezpečení</strong> a zvolte <strong>Aktivní relace</strong>. Vypíšou se zařízení přihlášená k vašemu účtu a kdy byla naposledy aktivní.",
+      "Najděte zařízení, které nepoužíváte nebo nepoznáváte, a stiskněte <strong>Odhlásit se</strong>.",
+      "Potvrďte <strong>Odhlásit toto zařízení?</strong>. Toto zařízení se okamžitě odhlásí."
+    ],
+    "after": [
+      "Zařízení, které používáte, je označeno <strong>Toto zařízení</strong>. Chcete-li se odhlásit z tohoto, použijte <strong>Odhlásit se</strong> v nabídce účtu."
+    ]
+  },
+  "password": {
+    "title": "Změňte své heslo",
+    "text": [
+      "Týká se to instalací, které si spravují vlastní účty. Pokud se vaše přihlašuje přes poskytovatele identity, změňte heslo u něj."
+    ],
+    "steps": [
+      "Otevřete <strong>Zabezpečení</strong> → <strong>Aktivní relace</strong> a najděte <strong>Heslo</strong>.",
+      "Zadejte své <strong>Současné heslo</strong>, potom <strong>Nové heslo</strong> alespoň o 8 znacích a znovu pod položkou <strong>Potvrdit nové heslo</strong>.",
+      "Stiskněte <strong>Změnit heslo</strong>."
+    ]
+  },
+  "keys": {
+    "title": "Přidejte klíč",
+    "text": [
+      "Přístupový klíč je uložený tajný údaj, například token pro službu, který mohou agenti používat, aniž byste ho vkládali do konverzace."
+    ],
+    "steps": [
+      "Otevřete <strong>Zabezpečení</strong> → <strong>Přístupové klíče</strong> a stiskněte <strong>Přidat klíč</strong>.",
+      "Zadejte <strong>Tajný klíč</strong>, tedy název tajného údaje: velká písmena, čísla a podtržítka, začínající písmenem. Potom zadejte jeho <strong>Hodnotu</strong>.",
+      "Pokud to pomůže, přidejte <strong>Uživatelské jméno</strong>, <strong>Webovou adresu</strong> a <strong>Poznámku</strong>.",
+      "Pod položkou <strong>Dostupné pro</strong> zvolte <strong>Jen já</strong>, <strong>Projekt</strong>, <strong>Tento tým</strong> nebo <strong>Celá organizace</strong>.",
+      "Stiskněte <strong>Bezpečně uložit</strong>."
+    ],
+    "after": [
+      "Klíč pro projekt, tým nebo organizaci může uložit jen vlastník nebo správce organizace. Klíč kohokoli jiného se uloží jako jeho vlastní.",
+      "Chcete-li klíč zobrazit, zkopírovat nebo upravit, viz <showKey>Zobrazení nebo kopírování klíče</showKey> a <editKey>Upravte klíč</editKey>."
+    ]
+  },
+  "precedence": {
+    "title": "Zjistěte, který klíč se používá",
+    "text": [
+      "Stejný tajný klíč může být uložen na více úrovních. Pořadí je organizace, tým, projekt a potom váš vlastní. Vyhrává nejkonkrétnější.",
+      "Aby to zabránil, vlastník nebo správce při ukládání sdíleného klíče zapne <strong>Zakázat přepsání</strong>. Širší klíč pak vyhrává a pod ním nelze přidat nový klíč se stejným názvem."
+    ],
+    "items": [
+      "<strong>Původ</strong> u klíče, který se používá, ukazuje <strong>Používá se</strong>, a u klíče, který přepsání zakazuje, <strong>Uzamčeno</strong>.",
+      "Ztlumený klíč není ten, který se používá. Sloupec říká, co ho přepisuje nebo uzamyká."
+    ]
+  },
+  "revoke": {
+    "title": "Odvolejte klíč",
+    "steps": [
+      "Najděte klíč pod položkou <strong>Přístupové klíče</strong> a stiskněte <strong>Odvolat</strong>.",
+      "Potvrďte <strong>Odvolat tento klíč?</strong> tlačítkem <strong>Zneplatnit tajný údaj</strong>. Klíč přestane fungovat všude, kde se používal."
+    ],
+    "after": [
+      "Můžete odvolat své vlastní klíče. Vlastníci a správci organizace mohou odvolat sdílené. Chcete-li vidět odvolané a propadlé klíče, zapněte <strong>Zobrazit odebrané</strong>."
+    ]
+  },
+  "programs": {
+    "title": "Spravujte programy přihlášené jako vy",
+    "text": [
+      "Program jako ChatGPT, Claude nebo programátorský agent se může přihlásit jako vy přes Nessie MCP. Pracuje s vaším přístupem. Viz <connect>Připojte svého agenta k Nessie</connect>."
+    ],
+    "steps": [
+      "Otevřete <strong>Zabezpečení</strong> → <strong>Nessie MCP</strong>.",
+      "Přečtěte si <strong>Programy přihlášené jako vy</strong>: u každého programu, zda je <strong>Aktivní</strong>, <strong>Platnost vypršela</strong> nebo <strong>Přístup zrušen</strong>, a kdy vyprší.",
+      "Klikněte na program a uvidíte, co smí dělat, ke kterým týmům a schránkám má přístup a kdy byl naposledy použit.",
+      "Chcete-li jeho přístup ukončit, klikněte na <strong>Odvolat</strong>."
+    ],
+    "after": [
+      "Přístup platí do zobrazeného data, nebo dokud nebude odvolán, nebo dokud nebude 90 dní nepoužit.",
+      "Chcete-li spárovat agenta pro příkazový řádek, klikněte na <strong>Spárovat agenta</strong>, zadejte <strong>Párovací kód</strong>, který zobrazí nástroj, přečtěte si, co bude moci dělat, a klikněte na <strong>Povolit</strong>. Povolte ho jen tehdy, pokud jste ten nástroj právě sami spustili."
+    ]
+  },
+  "codingSessions": {
+    "title": "Nechte program spouštět relace pro programování",
+    "text": [
+      "Nabízí se to pro váš vlastní aktivní program, který má oprávnění <strong>Řídit programátorskou práci</strong>."
+    ],
+    "steps": [
+      "Otevřete program v části <strong>Programy přihlášené jako vy</strong>.",
+      "V části <strong>Spouštění relací pro programování</strong> vyberte <strong>Prostředí T3</strong> a <strong>Agenta Nessie</strong>.",
+      "Klikněte na <strong>Povolit spouštění</strong>. Chcete-li to později odvolat, klikněte v této části na <strong>Odvolat</strong>."
+    ]
+  },
+  "organisationPrograms": {
+    "title": "Řiďte spárované programy organizace",
+    "text": [
+      "Správci organizace uvidí <strong>Agenti spárovaní s organizací</strong> na kartě <strong>Nessie MCP</strong> v části Správa. U každého záznamu je uvedeno, kdo <strong>Jedná jako</strong>, a lze ho odvolat.",
+      "Vypnutím možnosti <strong>Povolit párování agentů</strong> přestanou být schvalovány nové programy. Programy, které už jsou spárované, také nemohou jednat v týmech organizace, dokud je vypnuto."
+    ]
+  },
+  "audit": {
+    "title": "Prohledejte protokol auditu",
+    "text": [
+      "Vlastníci a správci vidí, kdo co udělal. Protokol ukazuje tým, ve kterém pracujete, spolu se záznamy o organizaci jako celku. Chcete-li vidět jiný tým, přepněte se do něj."
+    ],
+    "steps": [
+      "Otevřete <strong>Správa</strong> → <strong>Zabezpečení</strong> → <strong>Protokol auditu</strong>.",
+      "Zúžte výpis pomocí <strong>Kdo</strong>, <strong>Co</strong>, <strong>Kde</strong>, <strong>Od</strong> a <strong>Komu</strong> a vyberte <strong>Vše</strong>, <strong>Úspěšné</strong>, <strong>Zamítnuté</strong> nebo <strong>Nezdařilo se</strong>.",
+      "Klikněte na záznam, abyste ho otevřeli. <strong>Vymazat filtry</strong> zobrazí všechno znovu."
+    ],
+    "after": [
+      "<strong>Kdo</strong> vypisuje až 100 nejaktivnějších lidí a programů."
+    ]
+  },
+  "entry": {
+    "title": "Přečtěte si záznam auditu",
+    "items": [
+      "<strong>Co se stalo</strong>: kdy, kdo, co, výsledek a důvod, a záznam, tým, projekt nebo konverzace, kterých se to týká.",
+      "<strong>Podrobnosti</strong>: cokoli dalšího zaznamenaného u této akce.",
+      "<strong>Záznam</strong>: kód akce, původce, požadavek, IP adresa, prohlížeč nebo aplikace a číslo záznamu.",
+      "<strong>Související</strong>: další záznamy od stejné osoby nebo pro stejnou akci."
+    ]
+  },
+  "verify": {
+    "title": "Zkontrolujte a exportujte protokol auditu",
+    "steps": [
+      "Klikněte na <strong>Ověřit integritu</strong>. Každý záznam organizace se porovná s předchozím.",
+      "Přečtěte si výsledek. Uvádí, že všechny záznamy jsou ověřené, kolik starších záznamů předchází ověřování a nelze je zkontrolovat, nebo kde se stopa neshoduje. Klikněte na <strong>Otevřít tento záznam</strong> a podívejte se na něj.",
+      "Chcete-li si uložit kopii, nastavte filtry a klikněte na <strong>Export</strong>. Dostanete soubor CSV se všemi odpovídajícími záznamy, nebo se všemi záznamy, pokud není nastaven žádný filtr."
+    ],
+    "after": [
+      "Stopa, která se neshoduje, znamená, že byl záznam změněn, odstraněn, přidán nebo přesunut. Každý export je sám zaznamenán v protokolu."
+    ]
+  },
+  "sharing": {
+    "title": "Řiďte sdílení dokumentů pomocí odkazu",
+    "text": [
+      "Odkaz umožní komukoli otevřít dokument bez přihlášení. Je povolen, dokud ho nevypnete. Chcete-li dokument sdílet, podívejte se na <shareDocument>Sdílení dokumentu pomocí odkazu</shareDocument>."
+    ],
+    "steps": [
+      "Otevřete <strong>Správa</strong> → <strong>Zabezpečení</strong> → <strong>Sdílení dokumentů</strong>.",
+      "Pro organizaci nastavte <strong>Povolit sdílení pomocí odkazu</strong>. Týmy se tím řídí, pokud se nerozhodnou jinak. Zapněte <strong>Stejné pro všechny týmy</strong>, aby si nemohly vybírat.",
+      "Pro tým, ve kterém jste, nastavte <strong>Povolit sdílení pomocí odkazu v</strong> tomto týmu.",
+      "Zkontrolujte seznam položek sdílených pomocí odkazu. Chcete-li ukončit odkaz pro všechny, klikněte na <strong>Ukončit sdílení</strong>."
+    ],
+    "after": [
+      "Dokud je sdílení vypnuto, stávající odkazy se neotevřou."
+    ]
+  },
+  "words": {
+    "title": "Co znamenají pojmy",
+    "terms": [
+      {
+        "term": "Relace",
+        "meaning": "Jedno přihlášené zařízení nebo prohlížeč."
+      },
+      {
+        "term": "Přístupový klíč",
+        "meaning": "Uložené tajemství, které mohou používat Nessie a jeho agenti."
+      },
+      {
+        "term": "Název klíče",
+        "meaning": "Název přístupového klíče, podle kterého se rozhodne, který má přednost."
+      },
+      {
+        "term": "Spárovaný program",
+        "meaning": "Program, který jste povolili pracovat v Nessie jako vy."
+      },
+      {
+        "term": "Zamítnuté",
+        "meaning": "V protokolu auditu: někdo se pokusil o akci, která nebyla povolena."
+      }
+    ]
+  }
+}

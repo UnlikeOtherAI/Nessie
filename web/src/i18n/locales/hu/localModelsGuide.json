@@ -30,7 +30,7 @@
     "items": [
       "<strong>Admin</strong> › <strong>MI-modellek</strong> › <strong>MI az emberek saját számítógépein</strong>: hogy az emberek használhatnak-e egyáltalán MI-t a saját számítógépeiken. Csak a szervezet tulajdonosai és adminisztrátorai.",
       "Macen és Windowson nyisd meg a Nessie Computert, válaszd ki felül a csapatot, majd nyisd meg az <strong>MI</strong> lapot. A Claude Code-ot és a Codexet a <strong>Ezen a számítógépen</strong>, a szervereket pedig a <strong>Modellszerverek</strong> alatt találod.",
-      "Az ügynök <strong>Beállítások</strong> lapja › <strong>Modell</strong>, az <strong>Az Ön számítógépei</strong> alatt: itt választja ki.",
+      "Az ügynök <strong>Névjegy</strong> fülén › <strong>Modell</strong>, a <strong>Az Ön számítógépei</strong> alatt: itt választja ki.",
       "<strong>Az Ön beállításai</strong> › <strong>Csatlakoztatott fiókok</strong> › <strong>MI-szolgáltató</strong>: az egyes számítógépek helyi modelljei, a <strong>Helyi modellek szüneteltetése</strong> és a <strong>Helyi modellek leválasztása</strong> gombokkal."
     ]
   },
@@ -63,8 +63,8 @@
     "steps": [
       "A számítógépen egyszer jelentkezzen be a Codexbe vagy a Claude Code-ba: futtassa a <code>codex</code> vagy a <code>claude</code> parancsot egy terminálban.",
       "Nyissa meg a Nessie Computert, válassza ki a csapatot, és nyissa meg az <strong>MI</strong> lapot. Az <strong>Ezen a számítógépen</strong> alatt a program megmutatja, melyik fiókba van bejelentkezve, és a kapcsoló be van kapcsolva.",
-      "A Nessie-ben nyissa meg az ügynök <strong>Beállítások</strong> › <strong>Modell</strong> lapját. Az <strong>Az Ön számítógépei</strong> alatt válassza a <strong>Codex ezen</strong> vagy a <strong>Claude Code ezen</strong> lehetőséget, és a számítógép nevét.",
-      "Olvassa el a mező alatti megjegyzést — a kérései és válaszai az Ön előfizetése szerint az OpenAI-hoz vagy az Anthropichez kerülnek —, majd mentsen."
+      "A Nessie-ben nyissa meg az ügynök <strong>Névjegy</strong> fülét › <strong>Modell</strong>. Az <strong>Az Ön számítógépei</strong> alatt válassza a <strong>Codex ezen</strong> vagy a <strong>Claude Code ezen</strong> lehetőséget, és a számítógép nevét.",
+      "Olvassa el a mező alatti megjegyzést: a kérdései és a válaszai az Ön csomagja alapján az OpenAI-hoz vagy az Anthropichoz kerülnek. A választás magától mentődik."
     ],
     "after": [
       "Részletesebben, beleértve azt is, mit kell tenni, ha kijelentkezett: <agents>Futtatás a Codexen vagy a Claude Code-on</agents>."
@@ -112,19 +112,19 @@
   "choose": {
     "title": "Válassza ki egy ügynöknek",
     "steps": [
-      "Nyissa meg az ügynök <strong>Beállítások</strong> lapját, és lépjen a <strong>Modell</strong> részre.",
+      "Nyissa meg az ügynök <strong>Névjegy</strong> lapját, és lépjen a <strong>Modell</strong> részre.",
       "Nyissa meg a modellmezőt. Az <strong>Az Ön számítógépei</strong> alatt válassza ki a modellt; a hozzáadott szerverről származó modell a szerver nevét viseli, például „Studio GPU · qwen3:8b”. A mezőbe írva bármelyik névvel lehet keresni.",
-      "Mentés. Az ügynök oldala ezután megmutatja, hol fut."
+      "A választás magától mentődik."
     ],
     "after": [
-      "A számítógépen nincs külön jóváhagyás: a kiválasztás és a mentés maga a jóváhagyás, és ezt csak a számítógép tulajdonosa teheti meg."
+      "A számítógépen nincs külön jóváhagyás: a modell kiválasztása maga a jóváhagyás, és ezt csak a számítógép tulajdonosa teheti meg."
     ]
   },
   "check": {
     "title": "Ellenőrizze, hogy működik",
     "steps": [
       "Kérdezzen az ügynöktől valami rövidet a beszélgetésében.",
-      "Ellenőrizze, hogy válaszol-e, és hogy a beszélgetés fejléce vagy az oldala megnevezi azt a számítógépet, amelyen fut.",
+      "Ellenőrizze, hogy válaszol-e. Az ügynök nevében a beszélgetésben lévő pöttyre nézzen: ez azt mutatja: <strong>Helyi modell online</strong>.",
       "Ha nem válaszol, olvassa el a modellmezője alatti üzenetet, a számítógép <strong>Ezen a számítógépen futó MI</strong> részét az <strong>Admin</strong> › <strong>Számítógépek</strong> alatt, és a beállításaiban az <strong>MI-szolgáltató</strong> részt. A szavakat lentebb magyarázzuk."
     ],
     "after": [
@@ -136,6 +136,25 @@
     "text": [
       "A csapat egy ügynöke, amely az Ön számítógépén fut, csak akkor válaszol a csapattársainak, ha megosztja azt a számítógépet a csapat minden tagjával: <strong>Mindenki számára</strong> a csapatában, a számítógép <strong>Hozzáférés</strong> menüjében a Számítógépek listában, vagy a <strong>Személyek</strong> lapján. A csapattársai ekkor látják a számítógépet a „Fut itt:” alatt, a csapattal megosztva. Ha kikapcsolja a megosztást, a következő üzenetük Önre vár.",
       "Mindenki ugyanazt a számítógépes kapacitást osztja meg. Egy modellszerver általában egyszerre egy kérésre válaszol, hacsak a tulajdonosa nem emeli ezt. Egy számítógépen a Claude Code vagy a Codex négyet, egy ChatGPT-csomag kettőt válaszol egyszerre. Az ezen felüli kérések sorban várnak; senki sem kerül előre."
+    ]
+  },
+  "pause": {
+    "title": "Szüneteltetés, folytatás vagy leválasztás",
+    "text": [
+      "Ezeket akkor használja, ha egy számítógép modelljeit a saját munkájához szeretné használni, vagy ha az ügynököknek abba kell hagyniuk a használatukat."
+    ],
+    "steps": [
+      "Nyissa meg az <strong>Az Ön beállításai</strong> › <strong>Csatlakoztatott fiókok</strong> › <strong>MI-szolgáltató</strong> menüpontot, és keresse meg a számítógépet a <strong>Local Ollama</strong> alatt. A többi modellkiszolgálójának modelljei is itt vannak felsorolva.",
+      "Nyomja meg a <strong>Helyi modellek szüneteltetése</strong> gombot. A Nessie leállítja a kérések küldését az adott számítógép minden helyi modelljének, amíg nem folytatja.",
+      "Nyomja meg a <strong>Helyi modellek folytatása</strong> gombot, amikor a számítógép újra készen áll a kérések fogadására."
+    ],
+    "items": [
+      "A <strong>Helyi modellek leválasztása</strong> megerősítést kér. Ezután az ügynökök nem használják a számítógép helyi modelljeit, a számítógép pedig a többi engedélyével csatlakozva marad a Nessie-hez. A sor ezután ezt mutatja: <strong>Visszavonva — csatlakoztassa újra, mielőtt egy ügynök használhatná.</strong>",
+      "A <strong>Speciális</strong> alatt az <strong>Egyszerre kezelt kérések</strong> azt állítja be, hogy a számítógép egyszerre hány kérésre válaszoljon, 1 és 16 között. Minden helyi modellje ezt a számot osztja meg.",
+      "Ugyanezek a vezérlők a számítógép saját oldalán is megvannak: <strong>Admin</strong> › <strong>Számítógépek</strong>, nyissa meg a számítógépet, majd az <strong>MI, amely ezen a számítógépen fut</strong> alatt válassza a <strong>Kikapcsolás vagy bekapcsolás</strong> lehetőséget. A Claude Code-nak és a Codexnek ott vannak a szüneteltetés és a leválasztás gombjai.",
+      "A telefonos és táblagépes alkalmazásokban az <strong>Admin</strong> › <strong>MI-modellek</strong> alatt találja őket.",
+      "A ChatGPT-csomagoknak saját <strong>ChatGPT szüneteltetése</strong> és <strong>ChatGPT leválasztása a Nessie-ről</strong> gombjuk van.",
+      "Ha a <strong>Helyi modellek folytatása</strong> szürke, a sor pedig ezt mutatja: <strong>Erősítse meg ezen a számítógépen, hogy az előző Ollama-kérés leállt, mielőtt folytatja a helyi modelleket.</strong>, a Nessie nem tudta megállapítani, hogy a korábbi kérés véget ért-e. Győződjön meg róla, hogy leállt, például úgy, hogy kilép az Ollamából, majd újra megnyitja, aztán futtassa ezt a parancsot azon a számítógépen, és folytassa."
     ]
   },
   "words": {
@@ -195,7 +214,7 @@
       "Válassza a <strong>ChatGPT-csomag hozzáadása</strong> lehetőséget. Adjon a kapcsolatnak olyan nevet, amelyet felismer, például „ChatGPT OR Main” vagy „Munkafiók”.",
       "Válaszd a <strong>Bejelentkezés ChatGPT-vel</strong> lehetőséget, és kövesd a telepített verziód által megjelenített megerősítést.",
       "A böngészőben megnyílik az OpenAI bejelentkezési oldala. Válassza ki azt a fiókot, amelyben a használni kívánt csomag van, és fejezze be a bejelentkezést.",
-      "Térjen vissza a Nessie Computerhez. Amikor a csomag <strong>Bejelentkezve</strong> állapotot mutat, nyissa meg a Nessie-ben a következőt: <strong>Az Ön beállításai</strong> › <strong>Csatlakoztatott fiókok</strong> › <strong>MI-csomagok</strong>.",
+      "Térjen vissza a Nessie Computerhez. Amikor a csomag <strong>Bejelentkezve</strong> állapotot mutat, nyissa meg a Nessie <strong>Az Ön beállításai</strong> › <strong>Csatlakoztatott fiókok</strong> › <strong>MI-szolgáltató</strong> menüpontot.",
       "Keresse meg a nevesített ChatGPT-kapcsolatát, és állítsa be a <strong>Modell</strong> mezőt. A lista az Ön számítógépén bejelentkezett fiókból származik; például a Sol, a Terra vagy a Luna csak akkor jelenik meg, ha az a fiók kínálja őket."
     ],
     "after": [
@@ -210,10 +229,12 @@
     "title": "Helyi angol diktálás",
     "text": [
       "A natív Nessie-alkalmazásban nyisd meg az <strong>Admin</strong> › <strong>MI-modellek</strong> › <strong>Hang és hanganyag</strong> menüt. Ha az eszközödön elérhető a <strong>Helyi angol diktálás</strong>, töltsd le a modellt, és első felvételkor engedélyezd a mikrofonhozzáférést. Diktáláshoz használd a mikrofont egy beszélgetésben, és küldés előtt nézd át a szöveget.",
+      "A modell 663 MB-os letöltés, és csak angolul működik. Legalább 2 GB szabad helyre és legalább 8 GB memóriával rendelkező, 64 bites eszközre van szükség. Ha egy eszköz nem felel meg ennek, az alkalmazás ezt megmondja, és nem kínálja fel a letöltést.",
       "A Mac- és Windows-verziókban, amelyek avatármenüjében megtalálható a <strong>Nessie Diktálás</strong>, válaszd ezt a diktálóablak megnyitásához. Macen a <strong>Nessie</strong> › <strong>Eszközök</strong> alatt is megtalálod a <strong>Diktálás</strong> lehetőséget. A helyi diktálás beállításához használj natív alkalmazást a böngészőből.",
       "A felismerés az eszközödön fut. A letöltés az alkalmazás megnyitva tartása közben folytatódik, és újranyitáskor folytatódik. Az alkalmazás ellenőrzi a fájlokat, mielőtt elérhetővé tenné a modellt.",
       "Ha a helyi diktálás ki van kapcsolva, a csapat modellje a felvételt a csapat beszédszolgáltatásának küldi. Küldés előtt ellenőrizd a szöveget.",
-      "Telefonon vagy táblagépen ugyanezen az oldalon eltávolíthatod a letöltött modellt, hogy helyet szabadíts fel, és később újra letöltheted."
+      "Telefonon vagy táblagépen a <strong>Hang és hanganyag</strong> alatt van a <strong>Diktálás és előzmények megnyitása</strong>. Ez megnyitja a <strong>Diktálás</strong> képernyőt, ahol letöltheti a modellt, és a <strong>Diktálás engedélyezése</strong> gombbal bekapcsolhatja vagy kikapcsolhatja a diktálást.",
+      "Macen és Windowson a <strong>Hang és hanganyag</strong> alatt válassza a <strong>Helyi diktálás kikapcsolása</strong> lehetőséget a modell használatának leállításához, a <strong>Helyi diktálás bekapcsolása</strong> lehetőséget pedig a visszatéréshez. Letöltött modell törléséhez nyissa meg a Diktálás ablakban a <strong>Beállítások</strong> › <strong>Modellek</strong> menüpontot, és nyomja meg mellette az <strong>Eltávolítás</strong> gombot."
     ]
   },
   "article": {
@@ -228,6 +249,54 @@
       "Ha a telepített Nessie-alkalmazás Diktálás alatt felajánlja a <strong>Billentyűzet beállítása</strong> lehetőséget, először töltsd le a modellt, és engedélyezd a mikrofonhozzáférést a Nessie-ben. A billentyűzet engedélyezéséhez nyisd meg a <strong>Billentyűzet beállítása</strong> lehetőséget.",
       "Androidon engedélyezd a <strong>Nessie Diktálás</strong> lehetőséget a telefon billentyűzetbeállításaiban, és válaszd ki egy szövegmezőben. Koppints a <strong>Diktálás</strong> gombra, beszélj, majd koppints a <strong>Leállítás és beszúrás</strong> gombra. Ha a <strong>Mikrofon engedélyezése</strong> vagy a <strong>Diktálás beállítása</strong> jelenik meg, nyisd meg a Nessie beállításának befejezéséhez.",
       "iPhone-on add hozzá a <strong>Nessie Diktálás</strong> lehetőséget a <strong>Beállítások</strong> › <strong>Általános</strong> › <strong>Billentyűzet</strong> › <strong>Billentyűzetek</strong> alatt, és a diktáláshoz kapcsold be a <strong>Teljes hozzáférés engedélyezése</strong> lehetőséget. Normál szövegmezőben a földgömbbillentyűvel válaszd ki. Válaszd a <strong>Diktálás a Nessie-ben</strong> lehetőséget, rögzíts a Nessie-ben, majd térj vissza, és két percen belül koppints az átiratra a beszúráshoz."
+    ]
+  },
+  "computerKeyboard": {
+    "title": "Telefon használata számítógépes billentyűzetként",
+    "text": [
+      "Beszéljen vagy írjon a telefonján, és a szavak abban az alkalmazásban jelennek meg a számítógépen, amely éppen fókuszban van. Egy Android-telefon Bluetooth-on keresztül csatlakozik, mint egy billentyűzet. Egy iPhone vagy iPad a szöveget a helyi hálózaton küldi el a Nessie diktálási ablakának egy Macen vagy Windows PC-n.",
+      "Nyissa meg a diktálási képernyőt a Nessie alkalmazásban: <strong>Admin</strong> › <strong>MI-modellek</strong> › <strong>Hang és hanganyag</strong> › <strong>Diktálás és előzmények megnyitása</strong>. Ezután nyomja meg a <strong>Számítógépes billentyűzet</strong> gombot.",
+      "A diktáláshoz előbb <dictation>töltse le az angol modellt</dictation> a telefonra. Enélkül is tud gépelni."
+    ]
+  },
+  "computerKeyboardAndroid": {
+    "title": "Android: csatlakozás Bluetooth-on keresztül",
+    "text": [
+      "Android 9 vagy újabb verzióra és Bluetooth-os számítógépre van szüksége. A számítógépre semmit nem kell telepítenie."
+    ],
+    "steps": [
+      "Kapcsolja be a Bluetooth-t a telefonon és a számítógépen.",
+      "A <strong>Számítógépes billentyűzet</strong> képernyőn nyomja meg a <strong>Billentyűzet indítása</strong> gombot, és engedélyezze azokat az engedélyeket, amelyeket az Android kér.",
+      "Olyan számítógéphez, amelyet még nem párosított, nyomja meg a <strong>Láthatóvá tétel 2 percre</strong> gombot, adja hozzá a telefont a számítógép Bluetooth-beállításaiban, és hagyja jóvá a párosítási kéréseket.",
+      "Térjen vissza a Nessie-be, és válassza ki a számítógépét a listából.",
+      "A számítógépen válassza ki az US-kiosztást, és kapcsolja ki a Caps Lock-ot és a beviteli módszereket. Ezután kapcsolja be ezt: <strong>Kiválasztottam a szabványos US-kiosztást, kikapcsoltam a Caps Lock-ot és letiltottam a beviteli módszereket ezen a számítógépen.</strong>",
+      "Kattintson a szövegmezőbe a számítógépen.",
+      "Tartsa lenyomva a nagy gombot a beszéléshez, vagy koppintson rá a kezdéshez, és még egyszer a befejezéshez. Ellenőrizze és szerkessze a szöveget a mezőben, majd nyomja meg a <strong>Gépelés számítógépre</strong> gombot."
+    ],
+    "items": [
+      "Csak az US-kiosztás nyomtatható karakterei gépelhetők be. Ha a szöveg ékezeteket, emodzsikat, sortöréseket vagy tabulátorokat tartalmaz, semmi nem megy el.",
+      "Az <strong>Enter</strong>, a <strong>Backspace</strong>, a <strong>Tab</strong>, az <strong>Esc</strong> és a nyílgombok ezeket a billentyűket nyomják meg a számítógépen.",
+      "Gépelés közben tartsa nyitva a képernyőt. A Nessie nem látja a mezőt a számítógépen, ezért mielőtt másodszor is elküld valamit, ellenőrizze."
+    ]
+  },
+  "computerKeyboardIphone": {
+    "title": "iPhone és iPad: gépelés a hálózaton keresztül",
+    "text": [
+      "Szüksége van egy Macre vagy Windows PC-re a Nessie diktálási ablakával, ugyanazon a Wi-Fi hálózaton, mint a telefon. Lásd: <desktop>A Nessie asztali alkalmazás</desktop>."
+    ],
+    "steps": [
+      "A számítógépen nyissa meg a Diktálás ablakot, és lépjen a <strong>Beállítások</strong> › <strong>Telefon</strong> menüpontra. Kapcsolja be a <strong>Telefon billentyűzetként</strong> opciót, és nyomja meg a <strong>Párosítókód megjelenítése</strong> gombot.",
+      "A telefon <strong>Számítógépes billentyűzet</strong> képernyőjén nyomja meg a <strong>Párosítókód beolvasása</strong> gombot, és irányítsa a kamerát a kódra.",
+      "Ha nem tudja beolvasni, nyomja meg a <strong>Kód megadása kézzel</strong> gombot, és válassza ki a számítógépet. Ellenőrizze, hogy mindkét képernyőn ugyanaz az ujjlenyomat látszik-e, írja be a 6 számjegyű kódot, és nyomja meg a <strong>Párosítás</strong> gombot.",
+      "Kattintson a szövegmezőbe a számítógépen.",
+      "Tartsa lenyomva a nagy gombot a beszéléshez, vagy koppintson rá a kezdéshez, és még egyszer a befejezéshez. A szöveg a számítógépen azonnal begépelődik, amint felismerte. A mezőbe is írhat, majd megnyomhatja a <strong>Gépelés számítógépre</strong> gombot."
+    ],
+    "items": [
+      "Minden párosítókód egyszer használható, két percig. Amikor a telefon kéri, engedélyezze a helyi hálózati hozzáférést.",
+      "Macen engedélyezze az alkalmazásnak a <strong>Rendszerbeállítások</strong> › <strong>Adatvédelem és biztonság</strong> › <strong>Akadálymentesítés</strong> alatt, különben nem tud gépelni.",
+      "A szöveg a számítógépen előtérben lévő alkalmazásba kerül, soha nem magába a Nessie-be. A számítógép vágólapján halad át, amely utána is megőrzi.",
+      "A beszéde a telefonon alakul szöveggé, a szöveg pedig közvetlenül a hálózaton keresztül jut a számítógépre.",
+      "A párosítás megszüntetéséhez nyomja meg a telefonon a <strong>Számítógép elfelejtése</strong> gombot, vagy a számítógépen a <strong>Párosított telefonok</strong> alatt a telefon mellett az <strong>Eltávolítás</strong> gombot."
     ]
   },
   "dictationAppearance": "Windows és Mac gépen a Saját beállítások → Megjelenés → Színek alatt választhatsz témát. A diktálási ablak és a felvételi sáv nyitott állapotban is frissül. Az iOS-es vagy androidos Nessie alkalmazásból megnyitott diktálás is ugyanezt a témát használja.",
@@ -251,7 +320,7 @@
     ],
     "after": [
       "Az átirat megkereséséhez és másolásához használd az <strong>Előzmények</strong> lehetőséget. A megőrzési idő módosításához nyisd meg a <strong>Beállítások</strong> menüt. Támogatott Apple-verziókon az előzmények oldala megmutatja, hogy a szöveg az iCloudon keresztül szinkronizálódik-e. A törlések is szinkronizálódnak. A hanganyag az eszközön marad.",
-      "Macen és Windowson a kompatibilis helyi alkalmazások használhatják a diktálási szolgáltatást. A <strong>Hang és hanganyag</strong> › <strong>Más alkalmazások</strong> alatt kapcsold ki a hozzáférést, vagy hozz létre új kulcsot."
+      "Macen és Windowson a kompatibilis helyi alkalmazások használhatják a diktálási szolgáltatást. Nyissa meg a <strong>Hang és hanganyag</strong> részt, és keresse meg a <strong>Más alkalmazások ezen a számítógépen</strong> részt. A megosztás leállításához kapcsolja ki a <strong>Megosztás más alkalmazásokkal</strong> opciót, vagy az aktuális kulcsot használó alkalmazások lekapcsolásához válassza az <strong>Új kulcs létrehozása</strong> lehetőséget. A <strong>Hozzáférési kulcs megjelenítése</strong> megmutatja a kulcsot."
     ],
     "text": [
       "Amikor Macen vagy Windowson megjelenik az <strong>Engedélyezés bármely alkalmazásban</strong> lehetőség, a kurzor alatt lévő alkalmazásban is beállíthatod a diktálást."

@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Mitä teet",
+    "text": [
+      "Yhdistät Clauden Nessieen, valitset, mitä se saa tehdä, kysyt sitä, mitä projekteja tiimilläsi on, ja pyydät sitä luomaan yhden tiketin. Löydät myös kohdan, josta yhteyden voi katkaista."
+    ],
+    "items": [
+      "Nessie-tili tiimissä, jolla on vähintään yksi projekti, jonka taulua saat muuttaa. Jos sinulla ei ole sellaista, tee ensin <project>ensimmäinen projektisi</project>.",
+      "Claude-tili, jolla voit lisätä liittimen. Team- tai Enterprise-paketissa omistaja lisää sen kaikille; katso <claude>Clauden yhdistäminen</claude>.",
+      "Organisaatio, joka sallii yhdistetyt ohjelmat. Sen ylläpitäjät voivat <organisation>kytkeä tämän pois</organisation>."
+    ]
+  },
+  "add": {
+    "title": "1. Lisää Nessie Claudeen",
+    "steps": [
+      "Avaa Claude verkossa tai Claude Desktopissa, valitse Mukauta › Liittimet, valitse Lisää ja valitse mukautetun verkkoliittimen vaihtoehto. Claude näyttää lomakkeen uutta liitintä varten.",
+      "Anna sille nimeksi Nessie, kirjoita alla olevien vaiheiden jälkeen näkyvä osoite URL-kenttään ja valitse Jatka. Claude näyttää löytämänsä asetukset.",
+      "Valitse OAuth-asiakkaalle Kirjaudu nyt sisään ja Rekisteröi automaattisesti, ja lisää liitin loppuun. Selaimesi avaa Nessien."
+    ]
+  },
+  "allow": {
+    "title": "2. Salli yhteys Nessiessä",
+    "steps": [
+      "Jos Nessie kysyy, missä yhteys tarkistetaan, valitse <strong>Jatka selaimessa</strong> ja kirjaudu sisään, jos sitä pyydetään.",
+      "Jos näet kysymyksen <strong>Mihin tiimiin haluat yhdistää?</strong>, valitse tiimi, jossa projektisi on. Ikkuna <strong>Yhdistä ohjelma</strong> avautuu.",
+      "Tarkista tili, tiimi ja osoite, johon palaat, sekä että luvat sisältävät kohdat <strong>Lue tauluja</strong> ja <strong>Muuta tauluja</strong>. Jätä muut valinnat ennalleen.",
+      "Valitse <strong>Salli</strong>. Palaat Claudeen, jossa Nessie on nyt liittimenä."
+    ],
+    "after": [
+      "Salli yhteys vain, kun olet itse juuri aloittanut sen. Claude voi silloin tehdä tässä tiimissä sen, minkä oma tilisi voi tehdä, kyseisellä näytöllä näkyvien lupien rajoissa."
+    ]
+  },
+  "ask": {
+    "title": "3. Kysy tiimisi työstä",
+    "steps": [
+      "Aloita uusi keskustelu Claudessa ja lähetä ”Listaa Nessie-projektini”. Jos Claude kysyy ennen työkalun käyttämistä, salli se. Vastaus nimeää projektit, jotka näet tuossa tiimissä."
+    ]
+  },
+  "change": {
+    "title": "4. Pyydä Claudea luomaan tiketti",
+    "steps": [
+      "Samassa keskustelussa lähetä ”Luo tiketti nimeltä Varaa ikkunanpesija projektissa Myymälän remontti”, käyttäen jonkin oman projektisi nimeä. Claude kertoo, minkä tiketin se loi.",
+      "Avaa Nessiessä kyseisen projektin taulu. Uusi tiketti on siinä, ja tiimisi näkee sen kuten minkä tahansa muun."
+    ]
+  },
+  "disconnect": {
+    "title": "5. Löydä kohta, josta yhteyden voi katkaista",
+    "steps": [
+      "Avaa Nessiessä tilivalikko, valitse <strong>Asetuksesi</strong> › <strong>Turvallisuus</strong> ja valitse <strong>Nessie MCP</strong>. Luettelon otsikko on <strong>Ohjelmat, joihin olet kirjautunut</strong>.",
+      "Etsi luettelosta Claude. Sen rivillä oleva <strong>Peru</strong> lopettaa sen pääsyn heti kysymättä uudelleen, joten paina sitä vain, kun haluat katkaista yhteyden."
+    ]
+  },
+  "check": {
+    "title": "Tarkista, että se toimi",
+    "text": [
+      "Tiketti on projektin taulussa, ja Claude näkyy kohdassa <strong>Ohjelmat, joihin olet kirjautunut</strong> tilassa <strong>Aktiivinen</strong>.",
+      "Jos Nessie sanoo <strong>Tämä yhteyspyyntö on vanhentunut tai siihen on jo vastattu.</strong>, hyväksyntänäkymä odotti yli kymmenen minuuttia tai sitä on jo käytetty. Aloita uudelleen Claudesta. Jos Claude sanoo, että lupa puuttuu, peru yhteys, yhdistä uudelleen ja valitse tuo lupa. Katso <trouble>jos jokin menee pieleen</trouble>."
+    ]
+  },
+  "next": {
+    "title": "Mitä seuraavaksi",
+    "items": [
+      "Katso <can>mitä yhdistetty sovellus voi tehdä</can>.",
+      "Yhdistä <chatgpt>ChatGPT</chatgpt> sen sijaan tai lisäksi.",
+      "<teams>Lisää toinen tiimi</teams> yhteyteen."
+    ]
+  }
+}

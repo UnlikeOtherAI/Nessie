@@ -127,5 +127,29 @@
     "after": [
       "Ova premještanja zahtijevaju <strong>Čitanje i pisanje</strong>. Kada netko zatvori problem u GitHubu, on se pojavljuje u <strong>Zatvoreno</strong> bez obzira na način zatvaranja ili na to ima li još oznaku napretka."
     ]
+  },
+  "providers": {
+    "title": "Što svaki pružatelj treba",
+    "text": [
+      "Koje gumbe vidite pod <strong>Račun</strong> ovisi o tome kako je vaš Nessie postavljen. Jira i Trello se pojavljuju samo kad je prijava za njih postavljena."
+    ],
+    "terms": [
+      {
+        "term": "GitHub",
+        "meaning": "Prijavite se ili zalijepite osobni token za pristup s dopuštenjima navedenim pod <before>Prije nego što počnete</before>. Pod <strong>Što uvesti</strong> izaberite repozitorij ili projekt."
+      },
+      {
+        "term": "Jira",
+        "meaning": "Prijavite se u Jiru. Pod <strong>Što uvesti</strong> izaberite projekt; popis uz svako ime prikazuje mjesto i ključ projekta."
+      },
+      {
+        "term": "Trello",
+        "meaning": "Prijavite se u Trello. Pod <strong>Što uvesti</strong> izaberite jednu od svojih otvorenih ploča."
+      },
+      {
+        "term": "Linear",
+        "meaning": "Zalijepite <strong>Osobni API ključ</strong> ili se prijavite tamo gdje je to ponuđeno. Ključ stvorite u Linearu pod Postavke → Sigurnost i pristup. Dajte mu Read da kopirate tim na ploču, ili Read i Write ako pomicanje kartice ovdje treba pomicati i issue. Pod <strong>Što uvesti</strong> izaberite tim."
+      }
+    ]
   }
 }

@@ -30,7 +30,7 @@
     "items": [
       "<strong>Admin</strong> › <strong>Modelet e IA-së</strong> › <strong>IA te kompjuterat e vetë njerëzve</strong>: nëse njerëzit mund të përdorin AI në kompjuterat e tyre fare. Vetëm pronarët dhe administratorët e organizatës.",
       "Në Mac dhe Windows, hapni Nessie Computer, zgjidhni ekipin në krye dhe hapni skedën <strong>AI</strong>. Gjeni Claude Code dhe Codex te <strong>Në këtë kompjuter</strong>, dhe serverët te <strong>Serverët e modeleve</strong>.",
-      "Skeda <strong>Cilësimet</strong> e agjentit › <strong>Modeli</strong>, nën <strong>Kompjuterët tuaj</strong>: aty e zgjidhni.",
+      "Skeda <strong>Rreth</strong> e agjentit › <strong>Modeli</strong>, nën <strong>Kompjuterët tuaj</strong>: aty e zgjidhni atë.",
       "<strong>Cilësimet tuaja</strong> › <strong>Llogaritë e lidhura</strong> › <strong>Ofruesi i inferencës AI</strong>: modelet lokale të çdo kompjuteri, me <strong>Pauzo modelet lokale</strong> dhe <strong>Shkëput modelet lokale</strong>."
     ]
   },
@@ -63,8 +63,8 @@
     "steps": [
       "Në kompjuter, hyni në Codex ose Claude Code një herë: ekzekutoni <code>codex</code> ose <code>claude</code> në një terminal.",
       "Hapni Nessie Computer, zgjidhni ekipin, dhe hapni <strong>IA</strong>. Nën <strong>Në këtë kompjuter</strong>, programi shfaq llogarinë në të cilën është i kyçur, dhe çelësi i tij është i ndezur.",
-      "Në Nessie, hapni <strong>Cilësimet</strong> › <strong>Modeli</strong> të agjentit. Nën <strong>Kompjuterët tuaj</strong>, zgjidhni <strong>Codex në</strong> ose <strong>Claude Code në</strong> dhe emrin e kompjuterit.",
-      "Lexoni shënimin nën fushë — kërkesat dhe përgjigjet tuaja shkojnë te OpenAI ose Anthropic sipas planit tuaj — dhe ruajeni."
+      "Në Nessie, hapni skedën <strong>Rreth</strong> të agjentit › <strong>Modeli</strong>. Nën <strong>Kompjuterët tuaj</strong>, zgjidhni <strong>Codex në</strong> ose <strong>Claude Code në</strong> dhe emrin e kompjuterit.",
+      "Lexoni shënimin nën fushë: kërkesat dhe përgjigjet tuaja shkojnë te OpenAI ose Anthropic sipas planit tuaj. Zgjedhja ruhet vetë."
     ],
     "after": [
       "Më shumë detaje, përfshirë çfarë të bëni kur jeni jashtë llogarisë: <agents>Ekzekutojeni me Codex ose Claude Code</agents>."
@@ -112,19 +112,19 @@
   "choose": {
     "title": "Zgjidhni për një agjent",
     "steps": [
-      "Hapni skedën <strong>Cilësimet</strong> të agjentit dhe shkoni te <strong>Modeli</strong>.",
+      "Hapni skedën <strong>Rreth</strong> të agjentit dhe shkoni te <strong>Modeli</strong>.",
       "Hapni fushën e modelit. Nën <strong>Kompjuterët tuaj</strong>, zgjidhni modelin; një model nga një server që keni shtuar emërtohet sipas serverit, si “Studio GPU · qwen3:8b”. Shkrimi në fushë kërkon sipas njërit prej emrave.",
-      "Ruajeni. Faqja e agjentit tregon atëherë ku ekzekutohet."
+      "Zgjedhja ruhet vetë."
     ],
     "after": [
-      "Nuk ka miratim në kompjuter: zgjedhja dhe ruajtja janë miratimi, dhe vetëm pronari i kompjuterit mund ta bëjë."
+      "Nuk ka miratim në kompjuter: zgjedhja e modelit është miratimi, dhe vetëm pronari i kompjuterit mund ta bëjë këtë."
     ]
   },
   "check": {
     "title": "Kontrolloni që funksionon",
     "steps": [
       "Pyesni agjentin diçka të shkurtër në bisedën e tij.",
-      "Kontrolloni që përgjigjet, dhe që koka e bisedës ose faqja e tij emëron kompjuterin ku punon.",
+      "Kontrolloni që përgjigjet. Shikoni pikën pranë emrit të agjentit në bisedë: duhet të thotë <strong>Modeli lokal në linjë</strong>.",
       "Nëse nuk përgjigjet, lexoni mesazhin nën fushën e modelit të tij, <strong>IA që vepron në këtë kompjuter</strong> të kompjuterit në <strong>Admin</strong> › <strong>Kompjuterët</strong>, dhe <strong>Ofruesi i inferencës AI</strong> në cilësimet tuaja. Fjalët shpjegohen më poshtë."
     ],
     "after": [
@@ -136,6 +136,25 @@
     "text": [
       "Një agjent i ekipit që punon në kompjuterin tuaj u përgjigjet bashkëpunëtorëve tuaj vetëm ndërsa ju e ndani atë kompjuter me gjithë ekipin: <strong>Të gjithë në</strong> ekipin tuaj, te menuja <strong>Qasja</strong> e kompjuterit në listën e Kompjuterëve ose te skeda <strong>Personat</strong>. Bashkëpunëtorët tuaj shohin atëherë “Ekzekutohet në” kompjuterin, të ndarë me ekipin tuaj. Fikni ndarjen dhe mesazhi i tyre i radhës pret ju.",
       "Të gjithë ndajnë kapacitetin e kompjuterit. Një server modeli përgjigjet për një kërkesë në çast, përveç nëse pronari e rrit këtë kufi. Claude Code ose Codex në një kompjuter përgjigjen për katër njëkohësisht, dhe një plan ChatGPT për dy. Kërkesat që tejkalojnë këtë presin radhën e tyre; askush nuk shkon i pari."
+    ]
+  },
+  "pause": {
+    "title": "Pauzoni, rifilloni ose shkëputni",
+    "text": [
+      "Përdoreni këto kur dëshironi modelet e një kompjuteri për punën tuaj, ose kur agjentët duhet të ndalojnë përdorimin e tyre."
+    ],
+    "steps": [
+      "Hapni <strong>Cilësimet tuaja</strong> › <strong>Llogaritë e lidhura</strong> › <strong>Ofruesi i inferencës AI</strong> dhe gjeni kompjuterin nën <strong>Ollama lokal</strong>. Modelet nga serverët e tjerë të modeleve tuaja janë listuar edhe atje.",
+      "Shtypni <strong>Pauzo modelet lokale</strong>. Nessie ndalon dërgimin e kërkesave te çdo model lokal në atë kompjuter derisa ta rifilloni.",
+      "Shtypni <strong>Rifillo modelet lokale</strong> kur kompjuteri është gati të pranojë përsëri kërkesa."
+    ],
+    "items": [
+      "<strong>Shkëput modelet lokale</strong> kërkon konfirmimin tuaj. Pastaj agjentët ndalojnë përdorimin e modeleve lokale të atij kompjuteri, dhe kompjuteri mbetet i lidhur me Nessie me lejet e tjera. Rreshti pastaj thotë <strong>U revokua — lidheni sërish përpara se një agjent ta përdorë.</strong>",
+      "Te <strong>Të avancuara</strong>, <strong>Kërkesa njëherësh</strong> cakton sa kërkesa i përgjigjet kompjuteri njëkohësisht, nga 1 deri në 16. Të gjithë modelet e tij lokale e ndajnë këtë numër.",
+      "Të njëjtat kontrolle janë në faqen e vetë kompjuterit: <strong>Admin</strong> › <strong>Kompjuterët</strong>, hapni kompjuterin, më pas <strong>Ndizi ose fikni</strong> nën <strong>IA që vepron në këtë kompjuter</strong>. Claude Code dhe Codex kanë atje butonat e tyre të pauzës dhe të shkëputjes.",
+      "Në aplikacionet për telefon dhe tablet, i gjeni te <strong>Admin</strong> › <strong>Modelet e IA-së</strong>.",
+      "Planet ChatGPT kanë butonat e tyre <strong>Pauzo ChatGPT</strong> dhe <strong>Shkëput ChatGPT nga Nessie</strong>.",
+      "Nëse <strong>Rifillo modelet lokale</strong> është e çaktivizuar dhe rreshti thotë <strong>Konfirmo në këtë kompjuter që kërkesa e mëparshme e Ollama ka ndaluar para se të rifillosh modelet lokale.</strong>, Nessie nuk mundi të thotë nëse një kërkesë më e hershme përfundoi. Sigurohuni që ka ndaluar, për shembull duke e mbyllur Ollama dhe duke e hapur përsëri, pastaj ekzekutoni këtë komandë në atë kompjuter dhe rifilloni."
     ]
   },
   "words": {
@@ -195,7 +214,7 @@
       "Zgjidhni <strong>Shto një plan ChatGPT</strong>. Jepini lidhjes një emër që e njihni, si “ChatGPT OR Main” ose “Llogari pune”.",
       "Zgjidhni <strong>Hyr me ChatGPT</strong> dhe ndiqni çdo konfirmim të shfaqur nga versioni juaj i instaluar.",
       "Shfletuesi juaj hap hyrjen e OpenAI. Zgjidhni llogarinë me planin që dëshironi ta përdorni dhe përfundoni hyrjen.",
-      "Kthehuni te Nessie Computer. Kur plani shfaq <strong>I hyrë</strong>, hapni <strong>Cilësimet tuaja</strong> › <strong>Llogaritë e lidhura</strong> › <strong>Planet e IA-së</strong> në Nessie.",
+      "Kthehuni te Nessie Computer. Kur plani tregon <strong>Të futur</strong>, hapni <strong>Cilësimet tuaja</strong> › <strong>Llogaritë e lidhura</strong> › <strong>Ofruesi i inferencës AI</strong> të Nessie.",
       "Gjeni lidhjen tuaj të emërtuar ChatGPT dhe zgjidhni <strong>Modelin</strong> e saj. Lista vjen nga llogaria e hyrë në kompjuterin tuaj; për shembull, Sol, Terra ose Luna shfaqen vetëm nëse ajo llogari i ofron ato."
     ],
     "after": [
@@ -210,10 +229,12 @@
     "title": "Diktim lokal në anglisht",
     "text": [
       "Në aplikacionin vendas Nessie, hapni <strong>Administrimi</strong> › <strong>Modelet AI</strong> › <strong>Zëri dhe audio</strong>. Nëse <strong>Diktimi lokal në anglisht</strong> është i disponueshëm në pajisjen tuaj, shkarkoni modelin dhe lejoni qasjen në mikrofon kur regjistroni për herë të parë. Përdorni mikrofonin në një bisedë për të diktuar dhe rishikoni tekstin para dërgimit.",
+      "Modeli është një shkarkim 663 MB dhe vetëm në anglisht. Ka nevojë për të paktën 2 GB hapësirë të lirë dhe një pajisje 64-bit me të paktën 8 GB memorie. Në një pajisje që nuk e plotëson këtë, aplikacioni e thotë këtë dhe nuk e ofron shkarkimin.",
       "Në versionet Mac dhe Windows me <strong>Nessie Dictation</strong> në menynë e avatarit, zgjidheni për të hapur dritaren e diktimit. Në Mac mund të shikoni edhe te <strong>Nessie</strong> › <strong>Mjetet</strong> për <strong>Diktimi</strong>. Përdorni një aplikacion vendas për të konfiguruar diktimin lokal nga shfletuesi.",
       "Njohja ekzekutohet në pajisjen tuaj. Shkarkimi vazhdon ndërsa aplikacioni është i hapur dhe rifillon kur e rihapni. Aplikacioni kontrollon skedarët para se ta bëjë modelin të disponueshëm.",
       "Kur diktimi lokal është i fikur, modeli i ekipit ia dërgon regjistrimin shërbimit të zërit të ekipit tuaj. Kontrollojeni tekstin para dërgimit.",
-      "Në telefon ose tablet mund ta hiqni modelin e shkarkuar në të njëjtën faqe për të liruar hapësirë dhe ta shkarkoni përsëri më vonë."
+      "Në telefon ose tablet, <strong>Zëri dhe audio</strong> ka <strong>Hap diktimin dhe historikun</strong>. Ai hap ekranin <strong>Diktimi</strong>, ku shkarkoni modelin dhe e ndizni ose e fikni diktimin me <strong>Aktivizo diktimin</strong>.",
+      "Në Mac dhe Windows, zgjidhni <strong>Fik diktimin lokal</strong> nën <strong>Zëri dhe audio</strong> për të ndaluar përdorimin e modelit, dhe <strong>Ndiz diktimin lokal</strong> për t’u kthyer. Për të fshirë një model të shkarkuar, hapni <strong>Cilësimet</strong> › <strong>Modelet</strong> te dritarja e Diktimit dhe shtypni <strong>Hiq</strong> pranë tij."
     ]
   },
   "article": {
@@ -228,6 +249,54 @@
       "Nëse aplikacioni juaj i instaluar Nessie ofron <strong>Konfigurimi i tastierës</strong> te Diktimi, shkarkoni modelin dhe lejoni qasjen në mikrofon në Nessie fillimisht. Hapni <strong>Konfigurimi i tastierës</strong> për ta aktivizuar tastierën.",
       "Në Android, aktivizoni <strong>Nessie Dictation</strong> në cilësimet e tastierës së telefonit dhe zgjidheni në një fushë teksti. Prekni <strong>Dikto</strong>, flisni, pastaj prekni <strong>Ndalo dhe fut</strong>. Nëse shihni <strong>Lejo mikrofonin</strong> ose <strong>Konfiguro diktimin</strong>, hapeni për të përfunduar konfigurimin në Nessie.",
       "Në iPhone, shtoni <strong>Nessie Dictation</strong> te <strong>Cilësimet</strong> › <strong>Të përgjithshme</strong> › <strong>Tastiera</strong> › <strong>Tastierat</strong> dhe aktivizoni <strong>Lejo qasje të plotë</strong> për diktimin. Zgjidheni me tastin e globit në një fushë të zakonshme teksti. Zgjidhni <strong>Dikto në Nessie</strong>, regjistroni në Nessie, pastaj kthehuni dhe prekni transkriptin brenda dy minutash për ta futur."
+    ]
+  },
+  "computerKeyboard": {
+    "title": "Përdorni telefonin si tastierë për një kompjuter",
+    "text": [
+      "Flisni ose shkruani në telefon dhe fjalët shfaqen në cilindo aplikacion që ka fokusin në një kompjuter. Një telefon Android lidhet me Bluetooth si një tastierë. Një iPhone ose iPad e dërgon tekstin përmes rrjetit tuaj lokal te dritarja e diktimit të Nessie në një Mac ose kompjuter Windows.",
+      "Hapni ekranin e diktimit në aplikacionin Nessie: <strong>Admin</strong> › <strong>Modelet e IA-së</strong> › <strong>Zëri dhe audio</strong> › <strong>Hap diktimin dhe historikun</strong>. Pastaj shtypni <strong>Tastiera e kompjuterit</strong>.",
+      "Për të diktuar, <dictation>shkarkoni modelin në anglisht</dictation> së pari në telefon. Mund të shkruani pa të."
+    ]
+  },
+  "computerKeyboardAndroid": {
+    "title": "Android: lidhuni me Bluetooth",
+    "text": [
+      "Ju duhet Android 9 ose më i ri dhe një kompjuter me Bluetooth. Nuk instaloni asgjë në kompjuter."
+    ],
+    "steps": [
+      "Ndizni Bluetooth në telefon dhe në kompjuter.",
+      "Te ekrani <strong>Tastiera e kompjuterit</strong>, shtypni <strong>Nis tastierën</strong> dhe lejoni lejet që kërkon Android.",
+      "Për një kompjuter që nuk e keni çiftuar, shtypni <strong>Bëje të dukshëm për 2 minuta</strong>, shtoni telefonin te cilësimet Bluetooth të kompjuterit dhe miratoni kërkesat e çiftimit.",
+      "Kthehuni në Nessie dhe zgjidhni kompjuterin tuaj nga lista.",
+      "Në kompjuter, zgjidhni vendosjen e tastierës US dhe fikni Caps Lock dhe metodat e hyrjes. Pastaj ndizni <strong>E zgjodha vendosjen standarde të tastierës US, fikova Caps Lock dhe çaktivizova metodat e hyrjes në këtë kompjuter.</strong>",
+      "Klikoni fushën e tekstit në kompjuter.",
+      "Mbani të shtypur butonin e madh për të folur, ose prekeni për ta nisur dhe prekeni përsëri për ta mbaruar. Kontrolloni dhe redaktoni tekstin te kutia, pastaj shtypni <strong>Shkruaj në kompjuter</strong>."
+    ],
+    "items": [
+      "Mund të shkruhen vetëm karakteret e printueshme të vendosjes US. Nëse teksti përmban theks, emoji, thyerje rreshtash ose tabulacione, asgjë nuk dërgohet.",
+      "<strong>Enter</strong>, <strong>Backspace</strong>, <strong>Tab</strong>, <strong>Esc</strong> dhe butonat me shigjeta shtypin ato taste në kompjuter.",
+      "Mbajeni ekranin të hapur gjatë shkrimit. Nessie nuk e sheh fushën në kompjuter, prandaj kontrolloni para se të dërgoni diçka një herë të dytë."
+    ]
+  },
+  "computerKeyboardIphone": {
+    "title": "iPhone dhe iPad: shkruani përmes rrjetit tuaj",
+    "text": [
+      "Ju duhet një Mac ose kompjuter Windows me dritaren e diktimit të Nessie, në të njëjtin rrjet Wi-Fi me telefonin. Shihni <desktop>Aplikacioni desktop i Nessie</desktop>."
+    ],
+    "steps": [
+      "Në kompjuter, hapni dritaren e Diktimit dhe shkoni te <strong>Cilësimet</strong> › <strong>Telefoni</strong>. Ndizni <strong>Telefoni si tastierë</strong> dhe shtypni <strong>Shfaq kodin e çiftimit</strong>.",
+      "Te ekrani <strong>Tastiera e kompjuterit</strong> në telefon, shtypni <strong>Skano kodin e çiftimit</strong> dhe drejtoni kamerën drejt kodit.",
+      "Nëse nuk mund ta skanoni, shtypni <strong>Shkruaj kodin me dorë</strong> dhe zgjidhni kompjuterin. Kontrolloni që të dy ekranet tregojnë të njëjtin gjurmë, shkruani kodin 6-shifror dhe shtypni <strong>Çifto</strong>.",
+      "Klikoni fushën e tekstit në kompjuter.",
+      "Mbani të shtypur butonin e madh për të folur, ose prekeni për ta nisur dhe prekeni përsëri për ta mbaruar. Teksti shkruhet në kompjuter sapo njihet. Mund të shkruani edhe në kutinë dhe të shtypni <strong>Shkruaj në kompjuter</strong>."
+    ],
+    "items": [
+      "Çdo kod çiftimi funksionon një herë, për dy minuta. Lejoni qasjen në rrjetin lokal në telefon kur e kërkon.",
+      "Në një Mac, lejoni aplikacionin te <strong>Cilësimet e sistemit</strong> › <strong>Privatësia & Siguria</strong> › <strong>Qasshmëria</strong>, përndryshe nuk mund të shkruajë.",
+      "Teksti shkon te aplikacioni që është përpara në kompjuter, kurrë te vetë Nessie. Ai kalon nga kujtesa e kompjuterit, e cila e mban pas kësaj.",
+      "Fjalimi juaj kthehet në tekst në telefon, dhe teksti shkon direkt te kompjuteri përmes rrjetit tuaj.",
+      "Për ta hequr çiftimin, shtypni <strong>Harro kompjuterin</strong> në telefon, ose <strong>Hiq</strong> pranë telefonit nën <strong>Telefonat e çiftuar</strong> në kompjuter."
     ]
   },
   "dictationAppearance": "Në Windows dhe Mac, zgjidhni një temë te Cilësimet tuaja → Pamja → Ngjyrat. Dritarja e diktimit dhe shiriti i regjistrimit përditësohen edhe kur janë të hapur. Diktimi përdor të njëjtën temë edhe kur e hapni nga Nessie në iOS ose Android.",
@@ -251,7 +320,7 @@
     ],
     "after": [
       "Përdorni <strong>Historiku</strong> për të gjetur dhe kopjuar një transkript. Për të ndryshuar sa gjatë ruhet, hapni <strong>Cilësimet</strong>. Në versionet e mbështetura Apple, ekrani i historikut tregon nëse teksti po sinkronizohet përmes iCloud. Edhe fshirjet sinkronizohen. Audioja qëndron në pajisje.",
-      "Në Mac dhe Windows, aplikacionet lokale të përputhshme mund të përdorin shërbimin e diktimit. Te <strong>Zëri dhe audio</strong> › <strong>Aplikacione të tjera</strong>, çaktivizoni qasjen ose krijoni një çelës të ri."
+      "Në Mac dhe Windows, aplikacionet vendase të përputhshme mund ta përdorin shërbimin e diktimit. Hapni <strong>Zëri dhe audio</strong> dhe gjeni <strong>Aplikacione të tjera në këtë kompjuter</strong>. Fikni <strong>Ndaje me aplikacionet e tjera</strong> për të ndaluar ndarjen, ose zgjidhni <strong>Krijo një çelës të ri</strong> për të ndërprerë aplikacionet që përdorin çelësin aktual. <strong>Shfaq çelësin e qasjes</strong> e zbulon çelësin."
     ],
     "text": [
       "Kur shihni <strong>Aktivizo në çdo aplikacion</strong> në Mac ose Windows, mund ta konfiguroni diktimin në aplikacionin ku ndodhet kursori."

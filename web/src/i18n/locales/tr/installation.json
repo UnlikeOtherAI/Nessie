@@ -10,17 +10,22 @@
     "access": "UOA, API’nin imzalı yapılandırmasını ve açık anahtarlarını herkese açık bir adresten HTTPS üzerinden alabilmelidir. API’nin yalnızca özel bir adresi varsa hizmetleri ayrı ayrı test et ve oturum açmayı neyin engellediğini bana bildir."
   },
   "needs": {
-    "heading": "Nessie’yi kendi makinenizde çalıştırın",
-    "intro": "Bir bilgisayarı mevcut bir ekibe bağlamak için <computers>Nessie Computer’ı kurun</computers>. Platformun tamamını çalıştırmak için aşağıdaki adımları izleyin.",
-    "open": "Hizmetler hazır olduğunda bu makinede <app>Nessie</app>’yi açın. İlk sahip hesabını oluşturmak için API’nin verdiği özel kurulum bağlantısını kullanın. Bu yerel kurulumu herkese açık internete açmayın.",
+    "heading": "Nessie'yi kendi bilgisayarınıza kurun",
+    "intro": "Bu, tüm platformu tek bir makinede çalıştırır; o makinede kullanmanız için. Bunun yerine bir bilgisayarı mevcut bir takıma bağlamak için <computers>Nessie Computer'ı kurun</computers>. İhtiyacınız olanlar:",
+    "open": "Bu makinede <app>Nessie</app>'yi açın. İlk hesabı oluşturmak için, özel günlüğe yazılmış tek kullanımlık kurulum bağlantısını açın. Bu kurulumu herkese açık internetten uzak tutun. Günlük şurada:",
     "production": "Sunucuya dağıtım",
     "items": [
       "<strong><code>pgvector</code> ile PostgreSQL.</strong> İsteğe bağlı değildir ve yerine bir şey konamaz — geçişler <code>CREATE EXTENSION vector</code> çalıştırır ve <code>vector(1024)</code> sütunları oluşturur. Üretim <code>pgvector/pgvector:pg17</code> çalıştırır.",
-      "<strong>Node 22 ve pnpm.</strong> <code>infrastructure/docker/</code> içindeki her Dockerfile <code>node:22-slim</code> üzerine kurulur ve depo paket yöneticisini kök <code>package.json</code> içinde sabitler (<code>pnpm@10.22.0</code>).",
+      "<strong>Node.js 22 veya 24 ve pnpm.</strong> <code>infrastructure/docker/</code> içindeki her Dockerfile <code>node:22-slim</code> üzerine kurulur ve depo paket yöneticisini kök <code>package.json</code> dosyasında sabitler (<code>pnpm@10.22.0</code>).",
       "<strong>OpenAI uyumlu bir model uç noktası ve onun anahtarı.</strong> Ajanlar ve gömmeler ikisi de bundan geçer. Aşağıdaki “Çıkarımı yapılandırma” bölümüne bakın.",
       "<strong>S3 uyumlu nesne depolama</strong>, yerel geliştirici kurulumu dışındaki her dağıtım için. Yerel disktaki yüklemeler <code>local</code> modu dışında reddedilir ve bu ret, bozulmuş bir açılış değil, bir başlatma hatasıdır — bkz. “Tek bir makine ya da yönetilen bir bulut”."
     ],
-    "tooling": "Aşağıda anlatılan konteyner yolu için Docker ve bir ters vekil gerekir; internetten erişilebilen her şey için bir alan adı ve TLS gerekir."
+    "tooling": "Aşağıda anlatılan konteyner yolu için Docker ve bir ters vekil gerekir; internetten erişilebilen her şey için bir alan adı ve TLS gerekir.",
+    "ports": "5454 ve 5455 numaralı portlar boş olmalıdır; ya da <code>NESSIE_API_PORT</code> ve <code>NESSIE_ADMIN_PORT</code> değerlerini başka iki boş porta ayarlayın ve betiğin yazdırdığı adresi kullanın. Betiği normal bir kullanıcı olarak, root olarak değil ve her seferinde aynı kullanıcı olarak çalıştırın. Yeni bir kopya ve başka bir dağıtımdan kimlik bilgisi içermeyen bir terminal kullanın. GitHub hesabına veya Remember hesabına ihtiyacınız yoktur.",
+    "run": "Depoyu klonlayın ve kurulum betiğini çalıştırın. Sabitlenmiş paketleri kurar, Nessie'yi derler, Docker içinde PostgreSQL'i başlatır, veritabanını hazırlar ve uygulamayı başlatır. Terminali açık bırakın:",
+    "ready": "Nessie'nin hazır olduğu mesajını bekleyin. Sonra ikinci bir terminalden denetleyin. Çalışan bir kurulum <code>\"ready\":true</code> ile yanıt verir. Bu, Nessie'yi ve veritabanını denetler; bağladığınız herhangi bir model veya diğer hizmeti denetlemez:",
+    "owner": "Sahip hesabını kendi e-posta adresinizle ve başka hiçbir yerde kullanmadığınız bir parolayla oluşturun. Bağlantıyı veya günlüğü asla paylaşmayın. Bağlantının süresi dolduysa uygulamayı durdurun ve yeniden başlatarak yeni bir bağlantı alın.",
+    "failed": "Betik Nessie hazır olmadan durursa, aynı günlüğü okuyun."
   },
   "components": {
     "heading": "Bileşenler ve birbirine nasıl uyduğu",
@@ -89,7 +94,8 @@
   "inference": {
     "heading": "Çıkarımı yapılandırma",
     "chat": "Sohbet OpenAI uyumludur. <code>NESSIE_MODEL_BASE_URL</code> uç noktadır, <code>NESSIE_MODEL_API_KEY</code> taşıyıcıdır ve <code>NESSIE_MODEL_PROVIDER</code> bağdaştırıcıyı adlandırır — Nessie <code>openai</code>, <code>kimi</code> ve <code>deepseek</code> için bağdaştırıcılar derler; diğer her şeye genel OpenAI uyumlu bağlayıcı üzerinden ulaşır. <code>NESSIE_MODEL_NAME</code>, dağıtımın varsayılan modelini ayarlar; tek bir ajanın kendi model seçimi bunun üstündedir.",
-    "embeddings": "<strong>Gömmeler ayrı yönlendirilir</strong>, çünkü sohbet sağlayıcısı bunları hiç sunmayabilir — örneğin DeepSeek’in bir gömme uç noktası yoktur. Ayarlanmamış her <code>NESSIE_EMBEDDING_*</code> alanı sohbet sağlayıcısını devralır; bu nedenle hiçbirini ayarlamayan bir dağıtım, sohbet uç noktası üzerinden gömer. Sohbet sağlayıcısı gömemiyorsa <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> ve hizmete göre yönlendiren bir vekilde hizmet segmentini ayarlayın. Bunu yanlış yapmak yüksek sesle değil sessizce başarısız olur: bellek geri çağırma ve bilgi tabanı araması sözcüksel bir kanala geri döner ve devam eder; giderken <code>kb_search: query embedding failed</code> kaydı düşer."
+    "embeddings": "<strong>Gömmeler ayrı yönlendirilir</strong>, çünkü sohbet sağlayıcısı bunları hiç sunmayabilir — örneğin DeepSeek’in bir gömme uç noktası yoktur. Ayarlanmamış her <code>NESSIE_EMBEDDING_*</code> alanı sohbet sağlayıcısını devralır; bu nedenle hiçbirini ayarlamayan bir dağıtım, sohbet uç noktası üzerinden gömer. Sohbet sağlayıcısı gömemiyorsa <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> ve hizmete göre yönlendiren bir vekilde hizmet segmentini ayarlayın. Bunu yanlış yapmak yüksek sesle değil sessizce başarısız olur: bellek geri çağırma ve bilgi tabanı araması sözcüksel bir kanala geri döner ve devam eder; giderken <code>kb_search: query embedding failed</code> kaydı düşer.",
+    "local": "Tek bilgisayarlı bir kurulum, bunları ayarlamazsanız aynı makinedeki Ollama'yı kullanır. Bkz. <local>Ajanlara bir model verin</local>."
   },
   "signIn": {
     "mobileLaunch": "Yeniden giriş yapmanız gerekirse uygulama giriş ekranını açar. Uygulamanın tamamında takım değiştirmek için üstteki takım seçiciyi kullanın. Bir cihazda temayı veya odak modunu değiştirdiğinizde, değişiklik oturum açtığınız diğer cihazlarda da görünür.",
@@ -150,6 +156,52 @@
     "title": "Bulun ekip siz olur invited içiçinde",
     "text": [
       "Eğer siz cannot gör ekip after signing içinde, check that siz used invited hesap ve open original invitation again. Eğer siz still cannot get içinde, ask person who invited siz içiçinde check address ve sizin ekip erişim."
+    ]
+  },
+  "choose": {
+    "title": "Nessie'yi nasıl çalıştıracağınızı seçin",
+    "terms": [
+      {
+        "term": "Nessie Cloud",
+        "meaning": "Biz çalıştırırız, siz tarayıcınızdan oturum açarsınız. <cloud>Nessie Cloud'a başlayın</cloud> ile başlayın."
+      },
+      {
+        "term": "Kendi bilgisayarınızda tek bir bilgisayar",
+        "meaning": "Tüm platform, bir Linux veya macOS makinesinde, o makinede kullanılmak üzere. Bkz. <local>Nessie'yi kendi bilgisayarınıza kurun</local>."
+      },
+      {
+        "term": "Takımınız için bir sunucu",
+        "meaning": "Onu kendi altyapınızda tek oturum açma, bir alan adı ve nesne depolama ile çalıştırırsınız. Bkz. <server>Bir sunucuya dağıtım</server>."
+      },
+      {
+        "term": "Yalnızca bir bilgisayar bağlayın",
+        "meaning": "Takımınızda Nessie zaten var ve ajanlarının makinenizde çalışmasını istiyorsunuz. <computers>Nessie Computer'ı kurun</computers>."
+      }
+    ],
+    "after": [
+      "Nessie'yi kendiniz çalıştırıyorsanız, şartları <licence>Nessie Source License</licence> belirler: herhangi bir sayıda kişi ve ajanla her özelliğe sahip olursunuz, kendi barındırmanızı ve bağladığınız hizmetleri kendiniz ödersiniz ve bazı kuruluşların ücretli bir lisansa ihtiyacı olur."
+    ]
+  },
+  "localModel": {
+    "title": "Ajanlara bir model verin",
+    "text": [
+      "Nessie bir model olmadan da başlar ve sahip hesabını oluşturabilirsiniz, ama ajanların yanıt verebilmesi için bir modele ihtiyacı vardır. Varsayılan olarak, yerel bir kurulum aynı makinedeki <ollama>Ollama</ollama>'yı şu adreste kullanır:"
+    ],
+    "steps": [
+      "Ollama'yı kurun ve başlatın.",
+      "Başka bir terminalde, sohbet modelini ve gömme modelini çekin. Kurulum betiği bunları indirmez."
+    ],
+    "after": [
+      "Başka bir sağlayıcı kullanmak için, Nessie'yi başlatmadan önce <code>NESSIE_MODEL_PROVIDER</code>, <code>NESSIE_MODEL_BASE_URL</code>, <code>NESSIE_MODEL_NAME</code> ve <code>NESSIE_MODEL_API_KEY</code> değerlerini ayarlayın. Gömme modeli 1,024 sayı döndürmelidir. Bkz. <inference>Çıkarımı yapılandırma</inference>."
+    ]
+  },
+  "localCare": {
+    "title": "Durdurun, yeniden başlatın ve yedekleyin",
+    "text": [
+      "Nessie'yi durdurmak için ilk terminalde Ctrl+C'ye basın. Yeniden başlatmak için kopya klasöründe şunu çalıştırın:"
+    ],
+    "after": [
+      "Güncellemeden önce iki şeyi birlikte yedekleyin: kendi Docker biriminde bulunan veritabanını ve yüklediğiniz dosyaları ile korunan verinin kilidini açan anahtarları tutan tüm <code>~/.nessie/self-host</code> klasörünü. Yedekleri özel tutun. Birimi silerseniz veya anahtarları kaybederseniz veriler kurtarılamayabilir."
     ]
   }
 }

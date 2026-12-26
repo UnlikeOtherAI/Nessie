@@ -21,7 +21,7 @@
       "Bosca poist foirne chun seoladh uaidh, nasctha faoi <strong>Admin</strong> › <strong>Seoltaí ríomhphoist</strong>. Téann freagraí ar ais chuige.",
       "Liosta teagmhálaithe i d’fhoireann roghnaithe. Féach <lists>Teagmhálaithe agus an CRM</lists>. Seiceáil gur féidir leat na faighteoirí a léamh agus seoladh ón mbosca poist sula sceidealaíonn tú feachtas.",
       "Do sheoladh poist faoi <strong>Nuachlitir</strong> › <strong>Socruithe</strong> › <strong>Seoladh</strong>. Priontáiltear é i bhun gach ríomhphoist.",
-      "Is féidir leat seoltaí seoltóirí a bhainistiú go díreach ó shocruithe na nuachtlitreach freisin.",
+      "Is féidir leat seoltaí seolta a bhainistiú freisin faoi <strong>Newsletter</strong> › <strong>Settings</strong>, faoi <strong>Ag seoladh</strong>.",
       "Mura bhfuil seoltóir ar fáil, ceangail bosca poist ón dréacht nó ón bhfoirm chlárúcháin."
     ]
   },
@@ -74,7 +74,7 @@
     "steps": [
       "Téigh go <strong>Clients</strong> › <strong>Nuachlitir</strong> › <strong>Feachtais</strong> agus brúigh <strong>Feachtas nua</strong>.",
       "Tabhair <strong>Ainm</strong> dó do d’fhoireann, roghnaigh cé a <strong>Seolfar chuig</strong>, agus faoi <strong>Tosaigh ó</strong> roghnaigh dearadh, leagan amach, ceann de do theimpléid nó feachtas roimhe seo. Brúigh <strong>Cruthaigh feachtas</strong>.",
-      "Liostálann leathanach an fheachtais an rud atá fós de dhíth faoi <strong>Seiceáil sula seoltar</strong>. Roghnaigh an seoladh <strong>Ó</strong> agus scríobh an <strong>Ábhar</strong> agus an <strong>Téacs réamhamhairc</strong>.",
+      "Liostálann leathanach an fheachtais cad atá fós ag teastáil faoi <strong>Check before sending</strong>. Roghnaigh an seoladh <strong>Ó</strong>, líon isteach an <strong>Ainm</strong> an t-seoltóra in aice leis, agus scríobh an <strong>Subject</strong> agus an <strong>Preview text</strong>. Fanann <strong>Send…</strong> ar fáil go dtí go líonfar isteach an t-ainm.",
       "Brúigh <strong>Scríobh an ríomhphost</strong>. Osclaítear an dearthóir.",
       "Cuir bloic leis ón liosta ar thaobh na láimhe clé agus socraigh cló agus dathanna faoi <strong>Stíl ríomhphoist</strong>. Sábháiltear é de réir mar a oibríonn tú. Brúigh <strong>Déanta</strong> chun dul ar ais.",
       "Brúigh <strong>Seol tástáil chuig mo bhosca isteach</strong> agus léigh é mar a léifidh faighteoir é.",
@@ -198,14 +198,8 @@
   },
   "contact": {
     "title": "Glac teachtaireachtaí le foirm teagmhála",
-    "steps": [
-      "Téigh go <strong>Teagmhálaithe</strong> › <strong>Foirmeacha teagmhála</strong> agus brúigh <strong>Foirm teagmhála nua</strong>.",
-      "Roghnaigh an liosta a chláraíonn daoine agus an <strong>Teanga</strong>, ansin brúigh <strong>Cruthaigh foirm</strong>.",
-      "Ar chluaisín na <strong>Foirme</strong>, socraigh na <strong>Réimsí</strong> — ríomhphost, ainm, guth, teachtaireacht, roghanna, boscaí tic — agus faoi <strong>Inis don bhosca poist seo</strong>, roghnaigh cé a fhaigheann ríomhphost do gach teachtaireacht.",
-      "Cóipeáil an cód ó <strong>Cuir le do shuíomh</strong>, nó roinn an nasc."
-    ],
-    "after": [
-      "Coinnítear gach teachtaireacht ar an gcluaisín <strong>Teachtaireachtaí</strong>, agus meaitseáiltear an duine le taifead i do CRM nó cruthaítear ceann nua dóibh. Ní éilítear an bosca tic margaíochta riamh. Faigheann duine a chuireann tic ann ríomhphost deimhnithe, agus ní sroicheann feachtais iad ach tar éis dóibh a dheimhniú."
+    "text": [
+      "Cuirtear foirm teagmhála ar do shuíomh gréasáin nó oibríonn sí mar nasc. Coinnítear gach teachtaireacht, cuirtear a seoltóir le do CRM agus le liosta na foirme, agus is féidir bosca poist foirne a chur ar an eolas. Faigh na foirmeacha faoi <strong>Clients</strong> › <strong>Contacts</strong> › <strong>Contact forms</strong>. Míníonn <contactForms>Foirmeacha teagmhála</contactForms> conas ceann a thógáil, a chur ar do shuíomh agus a theachtaireachtaí a léamh."
     ]
   },
   "words": {
@@ -245,7 +239,21 @@
       "Is féidir le duine ar bith san fhoireann scríobh agus seoladh chuig liostaí na foirne, ó bhosca poist ar féidir leo seoladh uaidh.",
       "Tagann do phictiúir féin ó fhillteán amháin sna Doiciméid, a roghnaíonn tú faoi <strong>Socruithe</strong> › <strong>Pictiúir</strong>. Ní theastaíonn fillteán ó phictiúir stoc Nessie.",
       "Glacann cnaipí, naisc, buntéacs agus téacs ar bhanna nó cártaí datha dath is féidir a léamh i gcoinne an rud atá taobh thiar díobh, mura roghnaíonn tú dath duit féin.",
-      "Chun botaí a stopadh ar do fhoirmeacha, cuir Cloudflare Turnstile nó hCaptcha leis faoi <strong>Socruithe</strong> › <strong>Cosaint ar spam</strong>."
+      "Chun seiceáil bota ó do sholáthraí féin a chur le do fhoirmeacha, féach <strong>Spam protection</strong> faoi <strong>Settings</strong>."
+    ]
+  },
+  "settings": {
+    "title": "Socraigh socruithe an nuachlitir",
+    "text": [
+      "Oscail <strong>Clients</strong> › <strong>Newsletter</strong> › <strong>Settings</strong>. Baineann na socruithe leis an bhfoireann roghnaithe. Is rogha leat féin na rabhaidh do liostálaithe nua."
+    ],
+    "items": [
+      "<strong>Ag seoladh</strong>: faoi <strong>Seoltaí le seoladh uathu</strong>, féach ar na boscaí poist foirne a bhfuil cead agat seoladh uathu, nó nasc ceann. Cuir isteach do <strong>Seoladh poist</strong>. Clóite é i bhfíor-síos gach ríomhphoist, mar a éilíonn an dlí.",
+      "<strong>Pictures</strong>: brúigh <strong>Choose a folder</strong>, roghnaigh fillteán i Doiciméid agus brúigh <strong>Use this folder</strong>. Téann uaslódálacha ón tógálaí ann freisin.",
+      "<strong>Spam protection</strong>: tá cosaint ionsuite ag foirmeacha cheana féin. Chun Cloudflare Turnstile nó hCaptcha a chur leis, roghnaigh <strong>Challenge provider</strong>, cuir isteach an <strong>Site key</strong> agus an <strong>Eochair rúnda</strong> ó do chuntas féin agus brúigh <strong>Save protection</strong>. Ní thaispeántar an rúneochair arís choíche. Le haghaidh Turnstile, cuir gach suíomh a bhfuil an fhoirm air le hóstainmneacha an ghiuirléid. Ansin cas air <strong>Managed challenge</strong> faoi <strong>Protection</strong> ar gach foirm chlárúcháin ba cheart dó é a iarraidh."
+    ],
+    "after": [
+      "Osclaíonn an nasc dí-liostála i ríomhphost leathanach ar a roghnaíonn an léitheoir <strong>This mailing list</strong> nó gach nuachlitir ó d’fhoireann, is féidir leis a rá cén fáth, agus brúiteann sé <strong>Unsubscribe</strong>. Tagann sé i bhfeidhm láithreach. Tairgeann an leathanach ansin <strong>Subscribe again</strong> sa chás gur botún a bhí ann."
     ]
   }
 }

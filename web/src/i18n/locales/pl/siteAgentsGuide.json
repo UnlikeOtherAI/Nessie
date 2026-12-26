@@ -1,0 +1,169 @@
+{
+  "purpose": {
+    "title": "Do czego służą agenci stron",
+    "text": [
+      "Agent strony to asystent czatu, który dodajesz do witryny albo produktu internetowego. Pomaga osobie na stronie, na której się znajduje: może ją wyjaśnić, wypełnić pola i używać jej elementów sterujących, gdy ona patrzy.",
+      "Każda strona ma własnego agenta i własną konfigurację, a do strony dodajesz jedną linię skryptu."
+    ]
+  },
+  "where": {
+    "title": "Gdzie je znaleźć",
+    "text": [
+      "Przełącz się na zespół, który będzie właścicielem agenta strony, otwórz <strong>Admin</strong> i wybierz <strong>Agenci strony</strong>. To także karta obok twoich agentów. Lista pokazuje każdą <strong>Nazwę produktu</strong>, <strong>Adres strony</strong> i <strong>Status</strong>."
+    ]
+  },
+  "before": {
+    "title": "Zanim zaczniesz",
+    "items": [
+      "Musisz być właścicielem lub administratorem organizacji. Każdy agent strony należy do wybranego przez ciebie zespołu.",
+      "Potrzebujesz strony obsługiwanej przez HTTPS, której strony i polityki bezpieczeństwa treści (CSP) możesz zmieniać.",
+      "Osoby korzystające z czatu potrzebują konta Nessie i zespołu, chyba że twój produkt poręcza za własnych odwiedzających. Opisano to poniżej."
+    ]
+  },
+  "add": {
+    "title": "Dodaj agenta strony",
+    "steps": [
+      "W <strong>Agenci strony</strong> wybierz <strong>Dodaj agenta strony</strong>.",
+      "Wpisz <strong>Nazwę produktu</strong>, od 2 do 80 znaków. Czat dla odwiedzających zna agenta pod tą nazwą.",
+      "Wpisz <strong>Adres strony</strong>: dokładne źródło twojej strony, opisane w części Które adresy działają.",
+      "Włącz <strong>Dostępny w Nessie</strong>, jeśli twój zespół ma także rozmawiać z tym agentem w Nessie i nadawać mu narzędzia albo harmonogramy. <strong>Otwórz agenta</strong> przenosi cię wtedy do jego ustawień.",
+      "Dodaj <strong>Notatki do konfiguracji</strong>, jeśli chcesz zachować uwagi o stronie dla administratorów. Czat na twojej stronie ich nie czyta.",
+      "Wybierz <strong>Zapisz konfigurację</strong>. Aby zmienić ją później, otwórz agenta, edytuj <strong>Konfigurację produktu</strong> i wybierz <strong>Zapisz zmiany</strong>."
+    ],
+    "after": [
+      "Zapisanie nie uruchamia okresu próbnego ani subskrypcji."
+    ]
+  },
+  "install": {
+    "title": "Umieść skrypt na swojej stronie",
+    "steps": [
+      "Otwórz agenta strony i znajdź <strong>Zainstaluj na swojej stronie</strong>.",
+      "Skopiuj <strong>Skrypt instalacyjny</strong>. Wygląda jak linia poniżej, z twoim własnym identyfikatorem instalacji w miejscu symbolu zastępczego.",
+      "Dodaj go do stron, na których ludzie mają mieć możliwość poproszenia o pomoc, a potem wczytaj jedną z tych stron."
+    ],
+    "after": [
+      "Domyślnie skrypt pokazuje własny przycisk, który otwiera czat. Aby umieścić czat wewnątrz własnego elementu, dodaj <code>data-mount</code> z identyfikatorem tego elementu i <code>data-launcher=\"false\"</code>. Skrypt można wczytać na dowolnej liczbie stron; każde nowe pełne wczytanie strony rozpoczyna nowy czat."
+    ]
+  },
+  "address": {
+    "title": "Które adresy działają",
+    "items": [
+      "Używaj dokładnego źródła: <code>https://</code>, nazwy hosta i, tylko jeśli nie jest to standardowy, numeru portu.",
+      "Pomijaj ścieżki, parametry zapytania i symbole wieloznaczne. Ukośnik na końcu jest akceptowany.",
+      "Każda subdomena to osobny adres. Skrypt zarejestrowany dla jednej nie działa na innej.",
+      "Adres musi używać HTTPS."
+    ]
+  },
+  "policy": {
+    "title": "Zezwól na to w polityce bezpieczeństwa treści",
+    "text": [
+      "Jeśli twoja strona wysyła politykę bezpieczeństwa treści, musi zezwalać na skrypt, jego połączenie z API i ramkę czatu. W Nessie Cloud oznacza to te wpisy:"
+    ],
+    "after": [
+      "Przycisk czatu używa też stylów w linii, więc polityka, która je zakazuje, musi je dla niego dopuścić, aby przycisk wyświetlał się poprawnie. Jeśli hostujesz Nessie samodzielnie, użyj własnych adresów API i aplikacji webowej."
+    ]
+  },
+  "signIn": {
+    "title": "Jak odwiedzający się loguje",
+    "steps": [
+      "Odwiedzający otwiera czat i widzi <strong>Zaloguj się, aby korzystać z czatu.</strong> Wybiera <strong>Zaloguj się</strong>.",
+      "W oknie <strong>Połącz czat Nessie</strong> loguje się przez UnlikeOtherAI, wybiera <strong>Zespół</strong> i wybiera <strong>Kontynuuj</strong>.",
+      "Wraca na stronę i może zadać swoje pytanie."
+    ],
+    "after": [
+      "Twoja strona nigdy nie otrzymuje jego danych logowania ani profilu. Strona, której własne logowanie działa z logowaniem Nessie, może przekazać zespół, który dana osoba już wybrała, więc pomija te kroki. Twoi programiści muszą zbudować to połączenie."
+    ]
+  },
+  "visitors": {
+    "title": "Wpuść własnych odwiedzających produktu",
+    "text": [
+      "Odwiedzający bez konta Nessie mogą dostać pomoc na stronie, gdy twój produkt już ich zweryfikował. Wymaga to pracy od twoich programistów: serwer produktu musi podpisywać krótkotrwałe tokeny kluczem prywatnym, który pasuje do klucza publicznego zarejestrowanego tutaj."
+    ],
+    "steps": [
+      "Zaloguj się do Nessie przez UnlikeOtherAI jako administrator i otwórz agenta strony.",
+      "W sekcji <strong>Uwierzytelnieni odwiedzający produktu</strong> wpisz <strong>Nieprzejrzyste odniesienie do dzierżawy produktu</strong>: od 16 do 128 liter, cyfr, myślników lub podkreśleń, które oznaczają klienta w twoim produkcie.",
+      "Wklej <strong>Publiczny klucz podpisujący (JWK)</strong>, czyli publiczny klucz RSA.",
+      "Wybierz <strong>Autoryzuj odwiedzających produktu</strong>."
+    ],
+    "after": [
+      "Kredyty AI twojego zespołu płacą za tych odwiedzających. Dostają pomoc przy stronie, a ich rozmowy zapisuje Nessie. Odnów autoryzację, gdy Nessie napisze, że trzeba ją odnowić. <strong>Wyłącz odwiedzających produktu</strong> kończy to."
+    ]
+  },
+  "abilities": {
+    "title": "Co agent może zrobić na stronie",
+    "items": [
+      "Czytać to, co widać na bieżącej stronie, i iść widocznymi linkami w obrębie tej samej strony.",
+      "Wypełniać pola i używać przycisków oraz innych elementów sterujących, krok po kroku.",
+      "Używać działań, które twoi programiści zarejestrowali dla tej strony.",
+      "Pokazać osobie obraz bieżącego widoku. Sam asystent nie widzi tego obrazu."
+    ],
+    "after": [
+      "Działa z własnym dostępem odwiedzającego do twojej strony. Pomija ukryte, prywatne, hasłowe pola i pola karty płatniczej. Nie może czytać stron, na których osoba nie jest, ani bezpośrednio wywoływać twojego serwera. Wykonanie czegoś na stronie nie dowodzi, że twój produkt to zapisał, więc poproś ludzi o sprawdzenie ważnych zmian."
+    ]
+  },
+  "teaching": {
+    "title": "Naucz go procedury",
+    "text": [
+      "Właściciel lub administrator organizacji z zespołu, który jest właścicielem agenta strony, może nauczyć go, jak wykonać zadanie na stronie. Czaty innych osób korzystają wtedy z zapisanego."
+    ],
+    "steps": [
+      "Otwórz czat na swojej stronie, zalogowany w zespole będącym właścicielem. Zobaczysz <strong>Nauka jest włączona. Procedury są sprawdzane pod kątem prywatnych informacji, zanim zostaną zapisane.</strong>",
+      "Wyjaśnij zadanie i poproś asystenta, by zapamiętał, jak je wykonać.",
+      "Przeczytaj zaproponowane kroki, a potem wybierz <strong>Zapisz procedurę</strong>."
+    ],
+    "after": [
+      "Nessie najpierw sprawdza tekst pod kątem prywatnych informacji. Jeśli nie może go uczynić bezpiecznym, pokazuje <strong>Tej procedury nie udało się zapisać. Usuń prywatne dane i spróbuj ponownie.</strong> Zapisana procedura opisuje elementy sterujące i kroki, a nie klientów ani rekordy. Gdy działania na stronie się zmienią, naucz go ponownie."
+    ]
+  },
+  "pays": {
+    "title": "Kto płaci za użycie AI",
+    "items": [
+      "Dla zalogowanego użytkownika Nessie płaci zespół, który wybrał, według jego własnych zasad modelu i kredytów.",
+      "Za odwiedzających twojego produktu płaci zespół, który ich autoryzował.",
+      "Sprawdzenie procedury przed zapisaniem też wykorzystuje płatne zapytania AI, nawet gdy zostanie odrzucona.",
+      "Gdy kredyty się skończą, czat pokazuje komunikat o rozliczeniach. Osoba zarządzająca rozliczeniami może dodać kredyty, a pozostali członkowie mogą o nie poprosić."
+    ],
+    "after": [
+      "Jedna sesja może wykonać 60 zapytań i sprawdzeń procedur w ciągu dziesięciu minut dla jednego agenta strony. Jedno zapytanie może zająć do 24 kroków."
+    ]
+  },
+  "remove": {
+    "title": "Usuń agenta strony",
+    "steps": [
+      "Otwórz agenta strony i wybierz <strong>Usuń konfigurację</strong>.",
+      "Potwierdź przyciskiem <strong>Usuń konfigurację</strong>."
+    ],
+    "after": [
+      "To usuwa agenta strony i jego konfigurację, a skrypt instalacyjny przestaje się łączyć. Usuń też skrypt ze swojej strony."
+    ]
+  },
+  "words": {
+    "title": "Znaczenie słów",
+    "terms": [
+      {
+        "term": "Agent strony",
+        "meaning": "Jeden agent i jego konfiguracja dla jednej strony."
+      },
+      {
+        "term": "Skrypt instalacyjny",
+        "meaning": "Linia kodu, która umieszcza czat na twojej stronie. Identyfikator w niej wskazuje konfigurację i sam z siebie nie daje dostępu."
+      },
+      {
+        "term": "Źródło",
+        "meaning": "Początek adresu internetowego: protokół, nazwa hosta i port, bez żadnej ścieżki."
+      },
+      {
+        "term": "Procedura",
+        "meaning": "Zapisane, ogólne kroki wykonania zadania na twojej stronie."
+      }
+    ]
+  },
+  "good": {
+    "title": "Warto wiedzieć",
+    "items": [
+      "Dla osób zalogowanych do Nessie czat trwa przez sesję przeglądarki, a Nessie nie zachowuje zapisu rozmowy.",
+      "Czat na twojej stronie nie korzysta z dokumentów, wspomnień, narzędzi ani prywatnych instrukcji agenta, nawet gdy agent jest dostępny w Nessie.",
+      "Osobny agent strony dla każdego produktu utrzymuje ich konfiguracje i dostęp oddzielnie."
+    ]
+  }
+}

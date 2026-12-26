@@ -1,0 +1,67 @@
+{
+  "goal": {
+    "title": "Çfarë do të bëni",
+    "text": [
+      "Do të ndërtoni një rrjedhë pune me dy hapa për një kafe: Nessie lexon një faqe publike të një furnitori, pastaj një agjent postëron një përmbledhje të shkurtër të saj në një kanal. Do ta testoni, do ta ekzekutoni një herë dhe do ta lexoni ekzekutimin."
+    ],
+    "items": [
+      "Duhet të jeni pronar ose administrator i organizatës, sepse vetëm ata krijojnë dhe ekzekutojnë rrjedha pune. Shihni <roles>Nivelet e qasjes</roles>.",
+      "Një agjent i ndarë, jo privat, që është shtuar në një kanal. Shihni <firstAgent>Krijoni agjentin tuaj të parë</firstAgent> dhe <sharing>Kush mund ta përdorë dhe kush mund ta ndryshojë</sharing>.",
+      "Një kanal për përmbledhjen. Shihni <firstChannel>Nisni një kanal dhe bisedoni me ekipin tuaj</firstChannel>.",
+      "Adresa e një faqeje publike për ta ndjekur, si faqja e lajmeve të një furnitori."
+    ]
+  },
+  "draw": {
+    "title": "1. Vizatoni rrjedhën e punës",
+    "steps": [
+      "Hapni <strong>Admin</strong> → <strong>Automatizimet</strong> → <strong>Rrjedhat e punës</strong> dhe zgjidhni <strong>Rrjedhë e re pune</strong>. Dizajnuesi hapet me një sipërfaqe pune boshe.",
+      "Te fusha e emrit në krye, shkruani <strong>Lajmet e furnitorit</strong>.",
+      "Në të majtë të pëlhurës zgjidhni <strong>Mjetet</strong>, më pas <strong>Web Fetch</strong>. Zgjidhni hapin e ri, dhe te <strong>Cilësimet e hapit</strong> shkruani adresën e faqes tuaj, duke filluar me https://, te <strong>URL</strong>.",
+      "Zgjidhni <strong>+</strong> te dalja e hapit Web Fetch, më pas <strong>Agjentët</strong> dhe agjentin tuaj. Hapi i agjentit shfaqet pas tij, tashmë i lidhur.",
+      "Zgjidhni hapin e agjentit. Zgjidhni kanalin tuaj te <strong>Kanalin</strong>. Te <strong>Udhëzimi</strong>, shkruani <em>Përmblidhni këtë faqe në tre rreshta të shkurtër për ekipin e kafesë:</em> dhe më pas kopjoni shenjën që shfaqet te <strong>Përdor daljen e hapit të mëparshëm</strong> për Web Fetch në fund të saj.",
+      "Zgjidhni <strong>Krijo rrjedhën e punës</strong>. Butoni zhduket dhe rrjedha e punës ruhet vetë që nga tani."
+    ],
+    "after": [
+      "Shenja është ajo që i jep agjentit tekstin e faqes. Shihni <draw>Vizatoni një rrjedhë pune</draw>."
+    ]
+  },
+  "test": {
+    "title": "2. Testojeni",
+    "text": [
+      "Një ekzekutim provë është një ekzekutim i vërtetë: agjenti juaj punon dhe postëron në kanal."
+    ],
+    "steps": [
+      "Zgjidhni <strong>Provë ekzekutimi</strong>. Nessie e ruan rrjedhën e punës, e instalon dhe nis një ekzekutim.",
+      "Kur ekzekutimi mbaron, zgjidhni çdo hap dhe shikoni te <strong>Ekzekutimi i fundit i testit</strong>. Të dy tregojnë <strong>Përfunduar</strong>."
+    ]
+  },
+  "run": {
+    "title": "3. Ekzekutojeni dhe lexoni ekzekutimin",
+    "text": [
+      "Ekzekutimi i provës e instaloi tashmë rrjedhën e punës, kështu që nuk ka asgjë për të instaluar me dorë. Një instalim është kopja që ekzekutohet."
+    ],
+    "steps": [
+      "Kthehuni te <strong>Admin</strong> → <strong>Automatizimet</strong> → <strong>Rrjedhat e punës</strong>, hapni <strong>Lajmet e furnitorit</strong> dhe më pas instalimin e tij. Zgjidhni <strong>Fillo ekzekutimin</strong>.",
+      "Te <strong>Ekzekutimet</strong>, hapni ekzekutimin më të ri. Shihni <strong>Dalja e ekzekutimit</strong> dhe çfarë bëri çdo hap."
+    ]
+  },
+  "check": {
+    "title": "Kontrolloni që funksionoi",
+    "text": [
+      "Ekzekutimi është <strong>Përfunduar</strong>, dhe tre rreshtat e agjentit për faqen shfaqen në kanalin tuaj. Nëse ekzekutimi dështoi:"
+    ],
+    "items": [
+      "Nëse hapi i agjentit thotë <strong>Objektivi i detyrës së agjentit nuk është i disponueshëm për këtë ekzekutim të rrjedhës së punës.</strong>, agjenti nuk është në atë kanal. Shtojeni nga <strong>Detajet</strong> → <strong>Agjentët</strong> i kanalit, më pas ekzekutoni përsëri.",
+      "Nëse hapi Web Fetch dështoi, kontrolloni që adresa te <strong>URL</strong> hapet pa hyrje. Gabimi është te hapi; shihni <failed>Rregulloni një ekzekutim të dështuar ose të bllokuar</failed>."
+    ]
+  },
+  "next": {
+    "title": "Çfarë më pas",
+    "items": [
+      "<triggers>Niseni automatikisht</triggers>: shtoni një orar që të ekzekutohet çdo mëngjes.",
+      "<install>Instaloni dhe ekzekutojeni</install>: pezulloni ose çaktivizoni një instalim.",
+      "<batch>Punët në grup</batch> për të përpunuar një listë një element në të njëjtën kohë.",
+      "<scheduled>Bëni që një agjent të bëjë diçka sipas një orari</scheduled>."
+    ]
+  }
+}

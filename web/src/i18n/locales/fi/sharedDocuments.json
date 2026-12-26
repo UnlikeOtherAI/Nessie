@@ -27,7 +27,7 @@
       "items": [
         "<strong>Kysy, ja se löytää dokumentin.</strong> Agentti etsii dokumentteja, jotka sen saa lukea, ja vastaa niiden perusteella.",
         "<strong>Seuraa, kun se kirjoittaa.</strong> Kun agentti kirjoittaa raporttia, näet tekstin ilmestyvän sen kirjoittaessa. Pysäytä se milloin tahansa, eikä mitään tallenneta.",
-        "<strong>Avustaja jokaisen dokumentin vieressä.</strong> Paina <strong>Avustaja</strong> missä tahansa avoimessa dokumentissa ja pyydä muutosta; agentti muokkaa sivua, jota katselet.",
+        "<strong>Avustaja jokaisen asiakirjan vieressä.</strong> Paina <strong>Sivun avustaja</strong> missä tahansa avoimessa asiakirjassa ja pyydä muutos. Agentti muokkaa sivua, jota katsot.",
         "<strong>Eläviä spreadsheetejä.</strong> Agentti täyttää tai siistii spreadsheetin, kun seuraat solujen muuttuvan, ja kaikki näkevät, kuka siinä on."
       ]
     },
@@ -61,7 +61,7 @@
         "Vedä siihen muutama tiedosto: hinnasto, sopimus, viime kuun muistiinpanot.",
         "Pyydä keskustelussa Personal Assistantiasi lukemaan ne ja kirjoittamaan yksisivuinen yhteenveto samaan kansioon. Seuraa, kun se kirjoittaa.",
         "Avaa yhteenveto, paina <strong>Muokkaa</strong> ja muuta yhtä riviä. Avaa sitten <strong>Versiohistoria</strong> nähdäksesi molemmat versiot.",
-        "Napsauta yhteenvetoa hiiren oikealla, valitse <strong>Jakaminen…</strong> ja jaa se kollegalle."
+        "Napsauta yhteenvetoa hiiren oikealla painikkeella, valitse <strong>Jaa</strong> ja jaa se kollegalle."
       ],
       "after": [
         "Jokainen vaihe on selitetty oppaissa: <documents>Dokumentit</documents>, <spreadsheets>Spreadsheets</spreadsheets> ja <folderSync>Synkronoi dokumentit tietokoneellesi</folderSync>."

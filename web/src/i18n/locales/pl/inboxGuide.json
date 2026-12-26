@@ -8,17 +8,23 @@
   "where": {
     "title": "Gdzie ją znaleźć",
     "items": [
-      "Otwórz <strong>Kanały</strong>. <strong>Skrzynka odbiorcza</strong> to pierwsza sekcja menu, nad <strong>Oznaczone gwiazdką</strong>, <strong>Projekty</strong>, <strong>Kanały</strong> i <strong>Wiadomości bezpośrednie</strong>.",
+      "Otwórz <strong>Kanały</strong>. <strong>Skrzynka</strong> jest pierwszą sekcją menu, nad <strong>Oznaczone gwiazdką</strong>, <strong>Projekty</strong>, <strong>Kanały udostępnione</strong> i <strong>Bezpośrednie</strong>.",
       "<strong>Wątki</strong> i nieprzeczytane wiadomości są teraz w <strong>Skrzynce odbiorczej</strong>, a nie w osobnych wierszach na górze menu. Stare linki do poczty, wątków i nieprzeczytanych otwierają się tam.",
-      "W <strong>Twoje ustawienia</strong> → <strong>Połączone konta</strong> lub <strong>Administracja</strong> → <strong>Adresy e-mail</strong> wybierz <strong>Otwórz pocztę</strong>."
+      "W <strong>Twoje ustawienia</strong> → <strong>Połączone konta</strong> lub <strong>Administracja</strong> → <strong>Adresy e-mail</strong> wybierz <strong>Otwórz pocztę</strong>.",
+      "Gdy skrzynka jest podłączona, ta sama poczta jest też w <clients>Clients</clients> › <strong>Skrzynki</strong> › <strong>Wszystkie</strong>."
     ]
   },
   "connect": {
     "title": "Podłączanie konta e-mail",
+    "text": [
+      "Możesz zacząć od <strong>Twoje ustawienia</strong> → <strong>Połączone konta</strong> → <strong>E-mail</strong> → <strong>Podłącz skrzynkę</strong> albo od <strong>Clients</strong> › <strong>Skrzynki</strong> z przyciskiem <strong>Połącz skrzynkę</strong>. Dopóki żadna skrzynka nie jest podłączona, <strong>Połącz e-mail</strong> pojawia się też pod <strong>Skrzynka</strong> w <strong>Kanały</strong>."
+    ],
     "steps": [
-      "Obok <strong>Skrzynki odbiorczej</strong> naciśnij <strong>+</strong> i wybierz <strong>Podłącz skrzynkę</strong>.",
-      "Wybierz Gmail, Microsoft 365 lub inny adres. Gmail i Microsoft 365 proszą o zalogowanie u dostawcy. Inne adresy korzystają z serwerów IMAP i SMTP oraz hasła.",
-      "Skrzynka pojawi się pod <strong>Skrzynką odbiorczą</strong>. W jej menu <strong>⋯</strong> są <strong>Ustawienia skrzynki</strong> i <strong>Synchronizuj teraz</strong>."
+      "Jeśli zobaczysz pytanie <strong>Where is your email?</strong>, wybierz <strong>Gmail</strong>, <strong>iCloud Mail</strong> albo <strong>Inny adres e-mail</strong>. W innym wypadku wpisz swój adres e-mail i naciśnij <strong>Kontynuuj</strong>. Nessie sam wyszuka ustawienia.",
+      "Przy Google albo Microsoft zaloguj się bezpiecznie u dostawcy. Przy innych adresach wpisz hasło. Niektórzy dostawcy, w tym iCloud, wymagają hasła do aplikacji, które tworzysz na swoim koncie u tego dostawcy.",
+      "Jeśli chcesz, nadaj połączeniu nazwę, a potem naciśnij <strong>Połącz</strong>.",
+      "Jeśli nie można znaleźć ustawień, wpisz <strong>Serwer poczty</strong> albo wybierz <strong>Enter all settings</strong> i wypełnij <strong>E-mail</strong>, <strong>Username</strong>, <strong>Hasło</strong> oraz <strong>Serwer poczty</strong> przychodzącej i wychodzącej, <strong>Port</strong> i <strong>Bezpieczeństwo</strong>. Zostaw porty i zabezpieczenia na <strong>Automatycznie</strong>, aby wypróbowane zostały standardowe. Obsługiwane są tylko zaszyfrowane połączenia.",
+      "Skrzynka pojawi się pod <strong>Skrzynka</strong>. Aby wybrać, którzy agenci mogą jej używać, otwórz stronę konta z <strong>Twoje ustawienia</strong> → <strong>Połączone konta</strong> i przejdź do <strong>Agents with access</strong>."
     ]
   },
   "privacy": {
@@ -151,6 +157,38 @@
       "Agent czyta skrzynkę dopiero po otrzymaniu do niej dostępu.",
       "To, co agent przeczyta ze skrzynki <strong>Tylko Ty</strong>, nie jest pokazywane współpracownikom.",
       "Przeniesienie do kosza można cofnąć z folderu <strong>Kosz</strong>."
+    ]
+  },
+  "manage": {
+    "title": "Edytuj, testuj lub rozłącz skrzynkę",
+    "items": [
+      "Otwórz stronę konta skrzynki z <strong>Twoje ustawienia</strong> → <strong>Połączone konta</strong>. Te elementy dotyczą serwerów poczty, które wpisałeś z hasłem.",
+      "<strong>Edytuj</strong> zmienia nazwę, hasło lub serwery i sprawdza nowe logowanie przed zapisaniem. Zostaw hasło puste, aby je zachować.",
+      "<strong>Test</strong> sprawdza połączenie i pokazuje <strong>Połączenie ze skrzynką działa.</strong> albo, dlaczego nie działa.",
+      "<strong>Rozłącz</strong> od razu odbiera dostęp twoim agentom. Sama skrzynka i jej zawartość pozostają nietknięte.",
+      "Skrzynkę osobistą zarządza osoba, która ją podłączyła. Przy wspólnej skrzynce robi to właściciel albo administrator."
+    ]
+  },
+  "problems": {
+    "title": "Gdy skrzynka wymaga uwagi",
+    "text": [
+      "Na skrzynce w menu pojawia się znak ostrzegawczy z napisem <strong>Wymaga uwagi</strong>. W sekcji <strong>Skrzynki</strong> skrzynka może pokazywać <strong>Wylogowany</strong> z przyciskiem <strong>Połącz ponownie</strong> albo <strong>Check mailbox settings</strong>, gdy dostęp do poczty jest wyłączony lub odczyt nie jest dozwolony."
+    ],
+    "items": [
+      "<strong>Zaloguj się ponownie, aby wznowić synchronizację.</strong>: połącz skrzynkę ponownie.",
+      "<strong>Synchronizacja skrzynki jest wyłączona.</strong> albo <strong>Ta skrzynka nie zezwala na odczyt.</strong>: sprawdź ustawienia skrzynki.",
+      "Limit zapytań albo przekroczenie czasu u dostawcy: poczekaj chwilę i odśwież.",
+      "Jeśli pisze, że widok folderu się zmienił, odśwież. Jeśli dostawca nie obsługuje filtra wyszukiwania, usuń go.",
+      "Odrzucone hasło albo odrzucone bezpieczne połączenie pojawia się podczas łączenia lub testu. Sprawdź hasło albo użyj hasła do aplikacji.",
+      "Jeśli twoja organizacja nie pozwala tej aplikacji na dostęp do poczty, zapytaj administratora poczty."
+    ]
+  },
+  "gmailDrafts": {
+    "title": "Szkice Gmaila, które wymagają Gmaila",
+    "items": [
+      "Szkic Gmaila z załącznikami albo z treścią, której Nessie nie może bezpiecznie edytować, trzeba wysłać z Gmaila. Użyj <strong>Otwórz Gmail, aby wysłać ten szkic</strong>.",
+      "Jeśli wcześniejsza wersja mogła już być szkicem w Gmailu, ponów oryginalny tekst, aby ją odzyskać, albo wybierz <strong>Utwórz nowy szkic w Gmailu</strong>, zanim wyślesz swoje zmiany.",
+      "Jeśli nie można potwierdzić zapisania szkicu ani wysłania, sprawdź szkice w Gmailu albo Wysłane. Nessie nie wyśle tego ponownie. Potem zacznij nowy e-mail."
     ]
   }
 }

@@ -48,7 +48,7 @@
   "where": {
     "title": "場所",
     "items": [
-      "エージェント：<strong>管理</strong> › <strong>エージェント</strong> › <strong>共有</strong>を開き、その<strong>アクセス</strong>と<strong>設定</strong>タブを確認します。",
+      "エージェント: <strong>管理</strong> › <strong>エージェント</strong> › <strong>共有</strong>を開き、次にその<strong>概要</strong>タブと、<strong>詳細設定</strong> → <strong>アクセス</strong>を開きます。",
       "情報源：一覧が入っているフォルダーを<strong>Docs</strong>で開き、<strong>共有と設定</strong>を選びます。",
       "チャンネル：<strong>管理</strong> › <strong>Clients</strong>を開き、そのチャンネルのページを開きます。",
       "結果：<strong>Clients</strong> › <strong>Outbox</strong> › <strong>確認待ち</strong>と、<strong>Clients</strong> › <strong>連絡先</strong>および<strong>企業</strong>にある記録です。"
@@ -95,7 +95,7 @@
     "steps": [
       "<strong>Docs</strong>を開き、一覧とご自身の提案資料が入っているフォルダーを開きます。",
       "<strong>共有と設定</strong>を開きます。<strong>アクセス権のあるエージェント</strong>の下で、エージェントを選び、<strong>保存中…</strong>が消えるまで待ちます。",
-      "エージェントの<strong>アクセス</strong>タブで、<strong>ナレッジベース</strong>と<strong>spreadsheet</strong>のツールがオンになっていることを確認します。これらがないと、エージェントは渡されたフォルダーを開けません。"
+      "エージェントの<strong>詳細設定</strong> → <strong>アクセス</strong>で、<strong>ナレッジベース</strong>と<strong>spreadsheet</strong>のツールがオンになっていることを確認します。これらがないと、エージェントは割り当てられたフォルダを開けません。"
     ],
     "after": [
       "スペース全体ではなく、この仕事に必要な1つのフォルダーだけを共有してください。エージェントが見られるのは、共有したものだけです。"
@@ -104,7 +104,7 @@
   "research": {
     "title": "リサーチを許可する",
     "text": [
-      "エージェントの<strong>アクセス</strong>タブで、ツールを<strong>web</strong>で検索し、<strong>Web Search</strong>と<strong>Web Fetch</strong>をオンにします。企業のWebサイト、ディレクトリ、公開の企業登録簿を読むには、これで十分です。"
+      "エージェントの<strong>詳細設定</strong> → <strong>アクセス</strong>で、ツールを「<strong>web</strong>」で検索し、<strong>Web Search</strong>と<strong>Web Fetch</strong>をオンにします。これで、会社のウェブサイト、名簿、公開されている企業登録簿を読むには十分です。"
     ],
     "after": [
       "ログインが必要なWebサイトや、単純な取得では内容が表示されないWebサイトには、ブラウザが必要です。これは、オーナーまたは管理者からの別の許可です。<browsers>ブラウザを使うエージェント</browsers>をご覧ください。"
@@ -113,7 +113,7 @@
   "crm": {
     "title": "見つけた内容を保存させる",
     "steps": [
-      "エージェントの<strong>アクセス</strong>タブで、<strong>DeepCRM</strong>のセクションを探します。",
+      "エージェントの<strong>詳細設定</strong> → <strong>アクセス</strong>で、<strong>DeepCRM</strong>の項目を見つけます。",
       "記録を読むグループ、および記録とメモを作成・更新するグループをオンにします。削除はオフのままにします。",
       "<strong>所有者または管理者が許可するまでオフ</strong>（オーナーまたは管理者が許可するまでオフ）と表示されているツールをオンにするには、そのいずれかの権限が必要です。"
     ],

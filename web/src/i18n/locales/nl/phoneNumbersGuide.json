@@ -1,0 +1,169 @@
+{
+  "purpose": {
+    "title": "Waarvoor het dient",
+    "text": [
+      "Je bedrijf kan eigen telefoonnummers in Nessie hebben, voor sms, gesprekken of beide. Sms'jes van klanten kunnen in de inbox van Klanten aankomen of naar een agent gaan, en een agent kan gesprekken beantwoorden."
+    ]
+  },
+  "where": {
+    "title": "Waar je het vindt",
+    "items": [
+      "<strong>Admin</strong> › <strong>Telefoonnummers</strong> heeft drie tabbladen: <strong>Nummers</strong>, <strong>Toepassingen</strong> en <strong>Gesprekken</strong>, met bovenaan <strong>Nummer toevoegen</strong>. Het is bedoeld voor eigenaren en beheerders van de organisatie.",
+      "<strong>Admin</strong> › <strong>Teams</strong> › je team › <strong>Telefoonnummers</strong> toont de nummers van je gekozen team en wie elk nummer beantwoordt.",
+      "Gesprekken waaraan je hebt deelgenomen staan onder <strong>Mijn gesprekken</strong> in <strong>Jouw instellingen</strong> › <strong>Profiel</strong>.",
+      "Om de sms'jes in Klanten te lezen en te beantwoorden, voeg je het nummer toe als kanaal. Zie <channels>Kanalen voor klanten</channels>."
+    ]
+  },
+  "before": {
+    "title": "Voordat je begint",
+    "items": [
+      "De persoon die een nummer toevoegt, moet eigenaar of beheerder van de organisatie zijn.",
+      "Je Nessie-server heeft een verbinding met de sms-provider nodig. Heeft hij die niet, dan zegt het scherm dat, en wie de server beheert kan die instellen.",
+      "Zorg dat je de wettelijke naam, het registratienummer en het adres hebt van het bedrijf dat het nummer zal bezitten, en de documenten die het land vraagt.",
+      "Sms'jes en gesprekken op een teamnummer worden betaald uit de vooruitbetaalde credits van het team. Zie <billing>Credits en facturering</billing>."
+    ]
+  },
+  "add": {
+    "title": "Een nummer toevoegen",
+    "steps": [
+      "Open <strong>Admin</strong> › <strong>Telefoonnummers</strong> en druk op <strong>Nummer toevoegen</strong>.",
+      "Kies het land onder <strong>Waar moet het nummer vandaan komen?</strong> Landen die een lokaal adres vereisen, of waarvan de regels niet zijn bevestigd, verschijnen als je <strong>Alle landen tonen</strong> aanzet. Heeft een bedrijf eerder een aanvraag gedaan, dan kun je het kiezen onder <strong>Juridisch bedrijf</strong>.",
+      "Als het land een keuze biedt, kies dan gesprekken, sms of beide, en daarna het <strong>Nummertype</strong>: <strong>Mobiel</strong>, <strong>Lokaal</strong>, <strong>Nationaal</strong> of <strong>Gratis</strong>. <strong>Nummervoorbeeld</strong> toont maximaal drie voorbeelden. Die zijn niet gereserveerd. Druk op <strong>Volgende</strong>.",
+      "Vul de bedrijfsgegevens in en upload de documenten die het land vraagt. Elk bestand is een pdf, JPEG of PNG van minder dan 5 MB. Je antwoorden worden opgeslagen terwijl je werkt.",
+      "Als er een identiteitscontrole wordt gevraagd, rond die dan af. Zie het gedeelte over identiteit hieronder.",
+      "Geef een <strong>E-mailadres voor de aanvraag</strong> op en druk op <strong>Aanvraag versturen</strong>. De provider stuurt statusupdates naar dat adres.",
+      "Zodra de aanvraag is goedgekeurd, kies je je nummer of nummers. Geef elk een naam als je wilt, kies een zakelijk adres als het nummer dat nodig heeft, en controleer de maandprijs.",
+      "Druk op de knop die laat zien hoeveel nummers je toevoegt en de maandprijs, en betaal daarna. Elk nummer is een aparte maandelijkse betaling."
+    ],
+    "after": [
+      "Verschijnen de prijzen niet, kies dan de facturatieregio van je organisatie wanneer Nessie daarom vraagt."
+    ]
+  },
+  "status": {
+    "title": "Je aanvraag volgen",
+    "text": [
+      "Open <strong>Admin</strong> › <strong>Telefoonnummers</strong> › <strong>Toepassingen</strong> en druk op een aanvraag. Je kunt weggaan terwijl de provider haar beoordeelt. Druk op <strong>Status controleren</strong> om opnieuw te vragen. Om een aanvraag te stoppen, kies je <strong>Aanvraag annuleren</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Concept",
+        "meaning": "Nog niet verstuurd. Je kunt verdergaan waar je bent gebleven."
+      },
+      {
+        "term": "Ingediend of In beoordeling",
+        "meaning": "De provider beoordeelt de aanvraag."
+      },
+      {
+        "term": "Voorlopig goedgekeurd",
+        "meaning": "De beoordeling is nog niet klaar. Wacht op Goedgekeurd voordat je een nummer kiest."
+      },
+      {
+        "term": "Actie vereist",
+        "meaning": "Er moet iets worden gecorrigeerd. Open de aanvraag, wijzig wat wordt gevraagd en dien opnieuw in."
+      },
+      {
+        "term": "Goedgekeurd",
+        "meaning": "Je kunt een nummer kiezen."
+      },
+      {
+        "term": "Verlopen",
+        "meaning": "De goedkeuring is verlopen. Vraag het aan wie je Nessie-server beheert."
+      },
+      {
+        "term": "Geannuleerd",
+        "meaning": "Gesloten. Je kunt een nieuwe aanvraag starten voor hetzelfde bedrijf en land."
+      }
+    ]
+  },
+  "identity": {
+    "title": "De identiteit van de vertegenwoordiger verifiëren",
+    "text": [
+      "Sommige aanvragen vragen de persoon die het bedrijf vertegenwoordigt om zich te identificeren, onder <strong>De identiteit van de vertegenwoordiger verifiëren</strong>. Deze controle staat los van de goedkeuring van de aanvraag."
+    ],
+    "steps": [
+      "Houd het gevraagde originele identiteitsbewijs klaar, en gebruik een apparaat met een camera.",
+      "Druk op <strong>Identiteitsverificatie starten</strong>.",
+      "Druk op <strong>Openen op dit apparaat</strong>, of scan de code met een ander apparaat.",
+      "Volg de instructies van de provider en lees de toestemmingsverklaring voordat je iets deelt.",
+      "Keer terug naar Nessie en druk op <strong>Status controleren</strong>. Het sluiten van de pagina van de provider betekent niet dat je bent geverifieerd."
+    ],
+    "after": [
+      "De link verloopt. Als dat gebeurt, druk dan op <strong>Een nieuwe verificatielink ophalen</strong>. Deel de link met niemand."
+    ]
+  },
+  "team": {
+    "title": "Het nummer aan een team geven en berichten instellen",
+    "text": [
+      "Een nummer hoort bij één team. Wanneer je een nummer opent dat geen team heeft terwijl je een team hebt gekozen, wijst Nessie het aan dat team toe en stelt daarna zelf de berichten in. De pagina toont <strong>Je nummer wordt klaargezet</strong> terwijl dit loopt, en het gaat door als je weggaat.",
+      "Als de installatie stopt met een melding, druk dan op <strong>Installatie voortzetten</strong>. Totdat de installatie klaar is, toont het nummer <strong>Installatie nodig</strong>."
+    ]
+  },
+  "owner": {
+    "title": "Kies van wie het nummer is",
+    "text": [
+      "Open het nummer met het team van het nummer geselecteerd en kies onder <strong>Van wie is dit nummer?</strong>: <strong>Teamnummer</strong>, <strong>Mijn persoonlijke nummer</strong> of <strong>Nummer van een andere collega</strong>. Om een persoonlijk nummer aan iemand anders over te dragen, maak je het eerst weer een teamnummer."
+    ]
+  },
+  "answering": {
+    "title": "Kies wie sms'jes en gesprekken beantwoordt",
+    "steps": [
+      "Open het nummer met het team van het nummer geselecteerd.",
+      "Kies onder <strong>Waar moeten binnenkomende sms'jes naartoe?</strong> de <strong>Inbox voor klanten</strong> of een agent. Een persoonlijk nummer biedt in plaats van de inbox voor klanten de Personal Assistant van die persoon aan.",
+      "Kies onder <strong>Welke agent moet gesprekken beantwoorden?</strong> een agent, of <strong>Alleen sms</strong> (<strong>Gesprekken uit</strong> bij een nummer dat alleen voor gesprekken is) om geen gesprekken aan te nemen."
+    ],
+    "after": [
+      "Alleen collega's die hun eigen telefoonnummer hebben geverifieerd, kunnen het nummer een sms sturen.",
+      "Als je voor sms'jes een agent kiest, kan die zelf antwoorden, en krijgt hij toestemming om de vooruitbetaalde credits van het team voor die antwoorden te gebruiken.",
+      "Gesprekken staan standaard uit. Ze aanzetten kost op zichzelf niets. Gesprekken en live audio worden per minuut gefactureerd, en het gebruik van het model per token."
+    ]
+  },
+  "countries": {
+    "title": "Naar welke landen een nummer sms'jes kan sturen",
+    "text": [
+      "Een nummer verstuurt sms'jes binnen het eigen land. Om sms'jes naar andere landen te sturen, mail je <email/>. Berichten van buitenlandse nummers kunnen nog steeds binnenkomen, afhankelijk van de providers, maar het ontvangen ervan betekent niet dat je kunt antwoorden."
+    ]
+  },
+  "calls": {
+    "title": "Gesprekken bekijken en plaatsen",
+    "text": [
+      "Open het nummer via <strong>Admin</strong> › <strong>Teams</strong> › je team › <strong>Telefoonnummers</strong>. Mensen die het nummer beheren, zien de lijst <strong>Gesprekken</strong>: het andere nummer, <strong>Status</strong>, <strong>Tijd</strong>, <strong>Beller</strong>, <strong>Duur</strong> en <strong>Telefoontegoed</strong>."
+    ],
+    "items": [
+      "Met gesprekken aan vul je een <strong>Nummer om te bellen</strong> in en druk je op <strong>Bellen</strong>. Het nummer dat je belt moet in hetzelfde land liggen als het jouwe.",
+      "Terwijl een gesprek overgaat of verbonden is, kun je op <strong>Gesprek beëindigen</strong> drukken. Een verbonden gesprek kan met <strong>Doorverbinden</strong> worden doorgegeven.",
+      "<strong>Gespreksgeschiedenis</strong> toont wat de agent zei, voor de mensen die aan het gesprek hebben deelgenomen. De spraak van de beller wordt niet opgenomen en er is geen afspelen.",
+      "<strong>Mijn gesprekken</strong> in <strong>Jouw instellingen</strong> › <strong>Profiel</strong> toont de gesprekken waaraan je hebt deelgenomen."
+    ]
+  },
+  "usage": {
+    "title": "Gespreksgebruik en credits controleren",
+    "text": [
+      "Onder <strong>Admin</strong> › <strong>Telefoonnummers</strong> › <strong>Gesprekken</strong> kies je een <strong>Maand</strong> om het aantal gesprekken, de verbonden tijd, de gefactureerde minuten en het telefoontegoed per persoon te zien. Modeltokens worden apart gefactureerd."
+    ],
+    "items": [
+      "Er is geen gesprekslimiet in te stellen. Een gesprek duurt zolang de vooruitbetaalde credits van het team het dekken, tot vier uur.",
+      "Als de credits opraken, hoort de beller ongeveer een minuut voor het einde drie korte pieptonen, zegt de agent gedag en toont de lijst <strong>Beëindigd: credits op</strong>. Een gesprek dat de vier uur bereikt, toont <strong>Beëindigd: maximale gespreksduur bereikt</strong>.",
+      "Onder <strong>Vooruitbetaalde sms'jes</strong> op een teamnummer kun je bestaande teamcredits reserveren voor binnenkomende sms'jes: vul een bedrag in onder <strong>Extra credits voor binnenkomende sms'jes</strong> en druk op <strong>Credits reserveren</strong>."
+    ]
+  },
+  "manage": {
+    "title": "Een nummer pauzeren of vrijgeven",
+    "steps": [
+      "Open het nummer via <strong>Admin</strong> › <strong>Telefoonnummers</strong>.",
+      "Druk onder <strong>Pauzeren of vrijgeven</strong> op <strong>Verzenden pauzeren</strong> of, bij een nummer dat alleen voor gesprekken is, op <strong>Gesprekken pauzeren</strong>. De maandelijkse huur loopt door.",
+      "Om het nummer op te geven, druk je op <strong>Nummer vrijgeven</strong>. Toekomstige gesprekken en berichten stoppen, en je kunt misschien niet hetzelfde nummer terugkrijgen."
+    ],
+    "after": [
+      "<strong>Nummer bewerken</strong> onder <strong>Nummergegevens</strong> wijzigt de naam en beschrijving. Wijzigingen worden vanzelf opgeslagen."
+    ]
+  },
+  "good": {
+    "title": "Goed om te weten",
+    "items": [
+      "Een nummer wordt elke maand gefactureerd. Sms'jes en gesprekken komen daar bovenop.",
+      "Een lange sms kan worden gesplitst in meerdere gefactureerde delen.",
+      "Een vrijgegeven nummer kan geen gesprekken aannemen of sms'jes versturen of ontvangen.",
+      "Noodoproepen en nummerweergave zijn instellingen van de provider. Ze worden niet in Nessie beheerd."
+    ]
+  }
+}

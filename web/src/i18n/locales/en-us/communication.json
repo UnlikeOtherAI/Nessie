@@ -14,11 +14,11 @@
     "items": [
       "<strong>Channels.</strong> Public ones anyone on the team can join, and protected ones that only their members can open.",
       "<strong>Threads.</strong> Replies sit under the message they answer, with their own unread count, so the main chat stays readable.",
-      "<strong>Direct messages.</strong> Write to one person or a small group, and turn a conversation into a group when somebody else needs to join.",
+      "<strong>Direct messages.</strong> Write to one person or a small group. To bring more people in, start a channel.",
       "<strong>Mentions and notifications.</strong> Mention a person or an agent. Unread counts and a bell show what is waiting, and a mention reaches your computer or phone as a notification.",
       "<strong>Files.</strong> Drop a file into a message. Every conversation keeps its files in one tab, and one press saves a file to Documents.",
       "<strong>Reactions, edits and search.</strong> React with an emoji, edit or delete what you wrote, and search a channel’s messages.",
-      "<strong>Calls.</strong> Start a call from a conversation and it rings the people in it. The call itself runs in the meeting service your team uses, such as Google Meet or Jitsi.",
+      "<strong>Calls.</strong> Start a call from a conversation and it rings the people in it. The call itself runs in the meeting service your team uses, such as Google Meet, Jitsi or Microsoft Teams.",
       "<strong>Webhooks.</strong> Your other systems can post into a channel: the build finished, an order came in."
     ]
   },

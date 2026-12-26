@@ -1,0 +1,176 @@
+{
+  "purpose": {
+    "title": "Vad det är till för",
+    "text": [
+      "Agenter skriver sina svar med AI-modeller. Du väljer aldrig en av organisationens modeller med namn. Du väljer en nivå, och nivån avgör modellen och hur hårt den tänker. Den här sidan beskriver vad varje nivå kör på, var förfrågningar behandlas, vem som får välja varje nivå och vad mer du kan använda."
+    ]
+  },
+  "where": {
+    "title": "Så hittar du det",
+    "items": [
+      "<strong>Admin</strong> → <strong>AI-modeller</strong>. Alla kan öppna den. Ägare och administratörer för organisationen ändrar inställningarna där, ett teams egna ägare och administratörer ändrar teamets del, och alla andra läser vad som gäller och vem de ska fråga.",
+      "Sidan har två flikar: <strong>Modeller</strong> för nivåer och platser, och <strong>Röst och ljud</strong> för diktering på enheten du använder.",
+      "Om du vill välja en nivå för en agent öppnar du agenten och går till <strong>Modell</strong>. Se <agentModel>Välj dess modell</agentModel>."
+    ]
+  },
+  "levels": {
+    "title": "Modellnivåer",
+    "text": [
+      "Under <strong>Nivåer som personer kan välja</strong> är varje rad en nivå. Den säger vad nivån är till för, hur många svar eller längre uppgifter ett antal poäng räcker till på den, och modellen den kör på för teamet du arbetar i."
+    ],
+    "terms": [
+      {
+        "term": "Låg",
+        "meaning": "Snabbt, rutinmässigt arbete till lägsta kostnad."
+      },
+      {
+        "term": "Medel",
+        "meaning": "En bra balans mellan kostnad och kvalitet för de flesta uppgifter."
+      },
+      {
+        "term": "Hög",
+        "meaning": "Starkare resonemang för svårare frågor, till högre kostnad."
+      },
+      {
+        "term": "Extra hög",
+        "meaning": "Komplext arbete som kräver noggrann eftertanke över många steg."
+      },
+      {
+        "term": "Max",
+        "meaning": "De svåraste problemen. Långsammare och dyrare."
+      },
+      {
+        "term": "Ultra",
+        "meaning": "Den mest kapabla modellen på högsta ansträngning. Den långsammaste och dyraste."
+      }
+    ],
+    "after": [
+      "De som driver Nessie väljer modellen bakom varje nivå och hur mycket den tänker. När de ändrar den använder agenterna den nya modellen från sin nästa körning.",
+      "En agent kan ställas in på att tänka mer eller mindre än vad dess nivå gör. Se <thinking>Tänkande</thinking>.",
+      "En nivå som visar <strong>Erbjuds inte här.</strong> kan inte väljas: ingen modell är inställd för den där teamets modeller körs, eller så har en administratör stängt av den."
+    ]
+  },
+  "prices": {
+    "title": "Vad en nivå kostar",
+    "text": [
+      "Arbete med organisationens modeller betalas med poäng. En högre nivå kostar mer för samma arbete.",
+      "Jämför nivåer med uppskattningen på varje rad: hur många svar eller längre uppgifter ett visst antal poäng räcker till. Den bygger på aktuella modellpriser, så den är en vägledning och inte ett pris. En nivå utan publicerat pris visar ingen uppskattning.",
+      "Sidan listar inte priser för varje modell. Om du vill köpa poäng, kontrollera saldot eller se vad som debiterats öppnar du <strong>Admin</strong> → <strong>Poäng och fakturering</strong>. Se <billing>Poäng och fakturering</billing>."
+    ],
+    "after": [
+      "Att köra i en region ökar priset, som nästa avsnitt förklarar. En AI-plan du har själv, eller en modell på din egen dator, använder inte organisationens poäng."
+    ]
+  },
+  "residency": {
+    "title": "Var modeller körs",
+    "text": [
+      "Ägare och administratörer för organisationen väljer var förfrågningar till AI-modeller behandlas. Det ändrar inte var Nessie lagrar dina dokument eller konversationer."
+    ],
+    "steps": [
+      "Öppna <strong>Admin</strong> → <strong>AI-modeller</strong>.",
+      "Under <strong>Var modeller körs</strong> väljer du <strong>Var som helst</strong>, <strong>Endast USA</strong> eller <strong>Endast Europeiska unionen</strong>. Varje kort visar sitt pris och de modeller det kör.",
+      "Läs dialogrutan, som listar vad som ändras, och bekräfta sedan med knappen som anger platsen."
+    ],
+    "items": [
+      "<strong>Var som helst</strong>: varje leverantör behandlar en förfrågan i vilken av sina regioner den väljer, till <strong>Standardpris</strong>. Det gäller tills någon väljer annat. Det omfattar inte Kina: Nessie erbjuder inga modeller från kinesiska leverantörer.",
+      "<strong>Endast USA</strong> eller <strong>Endast Europeiska unionen</strong>: varje förfrågan behandlas där. Ett team som kör i en region kostar 10 % mer än Var som helst. Modellleverantörerna tar ut det här och det går till dem, inte till Nessie.",
+      "<strong>Inte tillgänglig</strong>: inga modeller är inställda för den platsen i ditt Nessie, så den kan inte väljas. Fråga personerna som driver det."
+    ],
+    "after": [
+      "Varje agent ändras vid sin nästa körning. Körningar som redan pågår slutförs där de började. En nivå kan köra en annan modell på ett ställe än på ett annat, eftersom en modell bara erbjuds där dess leverantör kan behandla förfrågan."
+    ]
+  },
+  "require": {
+    "title": "Kräv det för alla team",
+    "text": [
+      "Organisationens plats är bara en standard om du inte kräver den."
+    ],
+    "steps": [
+      "Slå på <strong>Kräv dessa inställningar för alla team</strong>. Dialogrutan säger hur många team som flyttas.",
+      "Bekräfta. Varje team kör nu på organisationens plats med organisationens nivåinställningar, och inget team kan ändra dem."
+    ],
+    "after": [
+      "Med reglaget av kan ett team köra någon annanstans och kan göra nivåerna strängare. För att välja för ett team byter du till teamet och väljer under <strong>Var modeller körs för</strong> och teamets namn antingen <strong>Följ organisationen</strong> eller en av de tre platserna. Ägare och administratörer för organisationen och teamets egna ägare och administratörer kan göra detta. Om du slår av reglaget igen får varje team tillbaka det det valt tidigare."
+    ]
+  },
+  "access": {
+    "title": "Vem som kan välja en nivå",
+    "text": [
+      "Varje nivå är öppen för <strong>Alla</strong>, <strong>Endast administratörer</strong> eller <strong>Ingen</strong>. Det avgör vem som kan välja nivån för en agent, inte vem som kan prata med agenten."
+    ],
+    "steps": [
+      "Öppna <strong>Admin</strong> → <strong>AI-modeller</strong> och gå till <strong>Nivåer som personer kan välja</strong>.",
+      "Välj i slutet av en nivårad vem som kan använda den. Kolumnen <strong>Organisation</strong> gäller alla team. Kolumnen med ditt teams namn gäller bara det teamet.",
+      "Om agenter redan använder en nivå som du satt till <strong>Ingen</strong> läser du dialogrutan, som säger hur många och vilken nivå de kör på i stället, och bekräftar sedan."
+    ],
+    "after": [
+      "Ett team kan göra en nivå strängare än organisationen, aldrig mjukare. Minst en nivå måste finnas tillgänglig. Administratörer här är organisationens ägare och administratörer och teamets egna ägare och administratörer.",
+      "En agent på en nivå som blir <strong>Endast administratörer</strong> behåller den. En agent på en nivå som blir <strong>Ingen</strong> kör på den närmaste nivån under som fortfarande erbjuds, eller den lägsta över, och går tillbaka till sin sparade nivå om den erbjuds igen."
+    ]
+  },
+  "ownComputers": {
+    "title": "AI på människors egna datorer",
+    "text": [
+      "Personer kan köra agenter på en modell som finns på deras egen dator, eller på Codex eller Claude Code som är installerade där. Ägare och administratörer för organisationen avgör om det är tillåtet, under <strong>Admin</strong> → <strong>AI-modeller</strong> under <strong>AI på människors egna datorer</strong>.",
+      "Att tillåta det väljer ingen dator eller modell åt någon. Se <localModels>AI-modeller på dina egna datorer</localModels> för hur du slår på det, låser det för alla team och ansluter en dator."
+    ]
+  },
+  "personalPlan": {
+    "title": "Använd din egen AI-plan",
+    "steps": [
+      "Öppna <strong>Dina inställningar</strong> → <strong>Anslutna konton</strong> → <strong>AI-inferensleverantör</strong>.",
+      "Under <strong>Personliga modellprenumerationer</strong> trycker du på knappen <strong>Koppla</strong> för din leverantör, klistrar in nyckeln i <strong>Prenumerationsnyckel</strong> och trycker på <strong>Koppla prenumeration</strong>.",
+      "Öppna agenten, gå till <strong>Modell</strong> och under <strong>Fler alternativ</strong> kör den på din egen modell."
+    ],
+    "after": [
+      "Din anslutning är privat. Andra personer kan använda en agent som du tilldelat den, eller byta agentens modell, men de kan inte hantera eller återanvända din anslutning. Om du kopplar bort en prenumeration slutar agenter som är inställda att köra på den, tills du ansluter den igen eller väljer en annan modell.",
+      "En ChatGPT-plan ansluts i stället via Nessie Computer. Se <chatgpt>Anslut en ChatGPT-plan</chatgpt>."
+    ]
+  },
+  "audio": {
+    "title": "Diktera med en modell på din enhet",
+    "text": [
+      "På fliken <strong>Röst och ljud</strong> gör <strong>Lokal diktering på engelska</strong> tal till text på din egen enhet, utan användningsavgifter. Inställningarna gäller den enheten och ändrar inte ditt teams modeller."
+    ],
+    "steps": [
+      "Öppna Nessies app på enheten och sedan <strong>Admin</strong> → <strong>AI-modeller</strong> → <strong>Röst och ljud</strong>.",
+      "Tryck på <strong>Ladda ner gratis modell</strong>. Nedladdningen är 663 MB och kräver minst 2 GB ledigt utrymme.",
+      "När sidan säger att diktering på engelska är klar trycker du på mikrofonen i en konversation, talar och kontrollerar texten innan du skickar."
+    ],
+    "after": [
+      "Lokal diktering kräver en 64-bitarsenhet med minst 8 GB minne. En webbläsare kan inte ladda ner modellen. Mer om skriv- och telefonappen finns i <dictation>Lokal diktering på engelska</dictation>."
+    ]
+  },
+  "words": {
+    "title": "Vad orden betyder",
+    "terms": [
+      {
+        "term": "Nivå",
+        "meaning": "Det du väljer för en agent i stället för en modell. Det finns upp till sex, från Låg till Ultra."
+      },
+      {
+        "term": "Körs på",
+        "meaning": "Modellen som svarar för en nivå i ditt team."
+      },
+      {
+        "term": "Följ organisationen",
+        "meaning": "Teamet använder organisationens plats och ändras när organisationens plats ändras."
+      },
+      {
+        "term": "Krävs av organisationen",
+        "meaning": "En ägare eller administratör för organisationen har satt platsen för varje team."
+      },
+      {
+        "term": "En persons egen modell",
+        "meaning": "En modell på någons dator, eller en AI-plan som de betalar för. Organisationen väljer den inte och betalar inte för den."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bra att veta",
+    "items": [
+      "Var modeller körs gäller de modeller som din organisation betalar för. Det stoppar inte en modell på en persons egen dator.",
+      "Om du vill ändra inställningarna för ett annat team byter du först till det teamet."
+    ]
+  }
+}

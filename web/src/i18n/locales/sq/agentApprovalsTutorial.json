@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Çfarë do të bëni",
+    "text": [
+      "Do të lejoni agjentin e një kafeneje të shkruajë një email për një klient. Ai del vetëm kur ju thoni. Ju miratoni një, refuzoni një tjetër dhe gjeni të dyja vendimet. Nessie pyet para çdo email-i që një agjent shkruan nga adresa e vet. Ju e aktivizoni këtë aftësi dhe nuk ka cilësim të veçantë miratimi për të zgjedhur."
+    ],
+    "items": [
+      "Keni një agjent që e keni krijuar. Ky udhëzues përdor Menu writer nga <firstAgent>Krijoni agjentin tuaj të parë</firstAgent>.",
+      "Email-i duhet të jetë konfiguruar në Nessie. Nëse jo, <email>cilësimet e email-it</email> të agjentit thonë <strong>Email nuk është ende i disponueshëm këtu.</strong>",
+      "Duhet të jeni pronar ose administrator i organizatës për të lexuar regjistrin e auditimit në hapin e fundit. Shihni <roles>nivelet e qasjes</roles>.",
+      "Keni një adresë email të vetën për të zëvendësuar klientin."
+    ]
+  },
+  "allow": {
+    "title": "1. Lejoni agjentin të shkruajë email",
+    "steps": [
+      "Hapni <strong>Admin</strong>, pastaj <strong>Agjentët</strong>, zgjidhni <strong>Të përbashkëta</strong> dhe zgjidhni Menu writer. Zgjidhni <strong>Të avancuara</strong>, pastaj <strong>Qasja</strong>, dhe shkoni te <strong>Email</strong>. Shihni adresën e email-it të agjentit.",
+      "Aktivizoni <strong>Merr email</strong>. Anëtarët e ekipit tuaj mund t’i shkruajnë tani agjentit, dhe çelësi i radhës bëhet i disponueshëm.",
+      "Aktivizoni <strong>Mund të shkruajë email-e për t’i dërguar ju</strong>. Nën të lexoni <strong>Ju shtypni Dërgo për secilin.</strong>"
+    ]
+  },
+  "approve": {
+    "title": "2. Kërkoni një email dhe miratojeni",
+    "steps": [
+      "Në krye të faqes së agjentit, shtypni <strong>Hap bisedën</strong>. Dërgoni këtë, duke vendosur adresën tuaj aty ku thotë [your address]: “Dërgo email te [your address] me temën Porosia juaj e katering-ut. Thuaj se do të dorëzojmë 20 drekë të premten në orën 12:00, dhe nënshkruaje nga kafeneja.”",
+      "Prisni kartën me titullin <strong>Email për t’u dërguar</strong>. Lexoni kujt i shkon, temën dhe mesazhin. Asgjë nuk është dërguar ende.",
+      "Shtypni <strong>Dërgo email</strong>. Karta mbyllet, Menu writer vazhdon dhe email-i shkon te adresa juaj."
+    ],
+    "after": [
+      "Një kartë që askush nuk e përgjigjet skadon pas 30 minutash, dhe asgjë nuk dërgohet."
+    ]
+  },
+  "decline": {
+    "title": "3. Refuzoni një",
+    "steps": [
+      "Në të njëjtën bisedë, dërgoni: “Dërgo email përsëri në të njëjtën adresë për të thënë se dorëzimi është falas që tani e tutje.” Shfaqet një kartë e re <strong>Email për t’u dërguar</strong>.",
+      "Shtypni <strong>Anulo</strong>. Karta mbyllet dhe email-i nuk dërgohet. Për një mesazh tjetër, i thoni Menu writer-it çfarë të ndryshojë."
+    ]
+  },
+  "history": {
+    "title": "4. Gjeni vendimet tuaja",
+    "text": [
+      "Karta nuk qëndron në bisedë pasi t’i përgjigjeni. Regjistri i auditimit e ruan të dhënën."
+    ],
+    "steps": [
+      "Hapni <strong>Admin</strong>, pastaj <strong>Siguria</strong>, pastaj <strong>Regjistri i auditimit</strong>. Kjo kërkon një pronar ose administrator të organizatës.",
+      "Gjeni hyrjet <strong>Miratim i miratuar</strong> dhe <strong>Miratim i refuzuar</strong>. Mund ta ngushtoni listën me <strong>Çfarë</strong>. Shtypni një hyrje për të parë kush vendosi dhe kur."
+    ]
+  },
+  "check": {
+    "title": "Kontrolloni që funksionoi",
+    "text": [
+      "Keni mbaruar kur email-i i parë është në kutinë tuaj, i dyti nuk arrin kurrë dhe regjistri i auditimit tregon të dy vendimet. Nëse nuk shfaqet asnjë kartë, kontrolloni këto."
+    ],
+    "items": [
+      "Agjenti thotë se nuk mund të dërgojë email. Kontrolloni që <strong>Merr email</strong> dhe <strong>Mund të shkruajë email-e për t’i dërguar ju</strong> të jenë të dyja të aktivizuara. Shihni <email>adresën e tij të email-it</email>.",
+      "Nuk e keni krijuar ju agjentin. Karta është për pronarin e agjentit ta përgjigjet. Shihni <ownership>kush mund ta ndryshojë një agjent</ownership>."
+    ]
+  },
+  "next": {
+    "title": "Çfarë vjen më pas",
+    "items": [
+      "<cards>Përgjigjuni asaj që kërkon një agjent</cards>, përfshi llojet e tjera të kartave.",
+      "<audit>Kërkoni në regjistrin e auditimit</audit>.",
+      "<customer>Përgjigjuni klientëve nga një kuti hyrëse</customer>."
+    ]
+  }
+}

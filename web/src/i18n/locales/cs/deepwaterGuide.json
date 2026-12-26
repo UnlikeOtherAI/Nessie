@@ -1,0 +1,192 @@
+{
+  "intro": "DeepWater zkoumá otázku na veřejném webu a píše zprávu s uvedenými zdroji. Použijte jej, když otázka vyžaduje víc čtení, než poskytne rychlá odpověď v konverzaci. Před zahájením výzkumu se dohodnete, čemu se má věnovat, a zpráva se uloží do Dokumentů.",
+  "sections": {
+    "find": {
+      "title": "Kde to najdete",
+      "items": [
+        "V konverzaci nebo ve vlákně odpovědí stiskněte tlačítko <strong>Výzkum s DeepWater</strong> vedle pole pro zprávu. Cokoli jste napsali, se stane otázkou a výsledek se vrátí do té konverzace.",
+        "Otevřete <strong>Dokumenty</strong> a zvolte <strong>Výzkum</strong>, kde uvidíte každý výzkum, který smíte vidět, od nejnovějšího. <strong>Nový výzkum</strong> tam pošle jeho výsledek do vaší konverzace s <assistant>osobním asistentem</assistant>. Položka <strong>Výzkum</strong> se zobrazí, dokud je DeepWater pro váš tým zapnutý.",
+        "V aplikacích pro telefon otevřete nabídku věcí, které lze přidat ke zprávě, a zvolte <strong>Výzkum s DeepWater</strong>, nebo otevřete <strong>Dokumenty</strong> a zvolte <strong>Výzkum</strong>."
+      ],
+      "after": [
+        "Hosté týmu tlačítko Výzkum nemají."
+      ]
+    },
+    "before": {
+      "title": "Než začnete",
+      "text": [
+        "DeepWater je vypnutý, dokud jej vlastník nebo správce týmu pro tým nezapne. Pokud je vypnutý nebo potřebuje aktualizaci, tlačítko Výzkum se i tak otevře a řekne to."
+      ],
+      "steps": [
+        "Otevřete <strong>Aplikace</strong> a zvolte <strong>Výzkum DeepWater</strong>.",
+        "Stiskněte <strong>Zapnout DeepWater</strong>. Pokud tým už má starší verzi, stiskněte <strong>Aktualizovat DeepWater</strong>."
+      ],
+      "after": [
+        "Pokud stránka říká, že DeepWater není na tomto serveru Nessie nastaven, musí to dokončit člověk, který server provozuje. Pokud Nessie hlásí, že vaše přihlášení není propojené, stiskněte <strong>Znovu se přihlásit</strong> a použijte účet vaší organizace.",
+        "<strong>Vypnout DeepWater</strong> zastaví výzkum pro kohokoli v týmu a odebere agentům nástroje pro výzkum. Hotové zprávy zůstanou v Dokumentech. Dokud je výzkum otevřený, nelze DeepWater vypnout ani aktualizovat: nechte jej dokončit, nebo jej zrušte."
+      ]
+    },
+    "brief": {
+      "title": "Dohodněte zadání",
+      "steps": [
+        "Stiskněte tlačítko Výzkum, nebo <strong>Nový výzkum</strong>.",
+        "Pod <strong>Co chcete prozkoumat?</strong> napište svou otázku. Pod <strong>Pozadí</strong> můžete přidat, pro koho je zpráva, co už víte a co vynechat.",
+        "Stiskněte <strong>Naplánovat s DeepWater</strong>. Plánovač výzkumu odpoví otázkami a prvním plánem.",
+        "Odpovězte do pole pro odpověď a stiskněte <strong>Odeslat</strong>, nebo stiskněte Ctrl+Enter (⌘+Enter na Macu). <strong>Navrhni jiný přístup</strong> požádá plánovač o jiný plán.",
+        "Zkontrolujte tematické body a nastavení, poté výzkum spusťte."
+      ],
+      "after": [
+        "Nic se nezkoumá, dokud nezačnete. Zadání, které jste nespustili, je soukromé jen pro vás. Otázka má od 3 do 20 000 znaků a pozadí až 50 000. Pokud váš text vypadá, že obsahuje heslo nebo klíč, Nessie vás požádá, abyste jej odstranili."
+      ]
+    },
+    "pillars": {
+      "title": "Úprava tematických bodů",
+      "text": [
+        "Tematické body jsou části otázky, které výzkum pokrývá. Každý se stane kapitolou zprávy."
+      ],
+      "items": [
+        "Klikněte na tematický bod a přepište jej.",
+        "Šipkami posunete tematický bod nahoru nebo dolů a křížkem jej odstraníte.",
+        "Stiskněte <strong>Přidat tematický bod</strong> a napište vlastní. Zadání obsahuje až 60 tematických bodů, každý do 500 znaků.",
+        "Vaše změny se odešlou s další odpovědí, nebo při spuštění. Dokud se tak nestane, jsou označeny <strong>Zatím neodesláno</strong> a <strong>Zpět</strong> je vrátí."
+      ],
+      "after": [
+        "<strong>Porovnat plány výzkumu</strong> nastaví <strong>Pracovní plán</strong> vedle <strong>Výzkum jedné kapitoly</strong> a <strong>Jiné časové období</strong>. Zvolte jeden z nich, abyste jej upravili."
+      ]
+    },
+    "settings": {
+      "title": "Zvolte hloubku, délku a jazyk",
+      "text": [
+        "Plánovač navrhuje každé nastavení. Nastavení, které změníte, je označeno <strong>Vaše volba</strong>; <strong>Ponechat výběr na DeepWater</strong> jej vrátí zpět. Plánovač může vaši volbu stále změnit a vysvětlí proč."
+      ],
+      "terms": [
+        {
+          "term": "Jak důkladně",
+          "meaning": "Kolik výzkumu se provede: <strong>Základní</strong> (rychlá orientace), <strong>Standardní</strong> (vyvážené pokrytí pro většinu otázek), <strong>Hluboké</strong> (širší čtení a více kontrol) nebo <strong>Velmi podrobný</strong> (nejširší výzkum)."
+        },
+        {
+          "term": "Podrobnost zprávy",
+          "meaning": "Kolik říká každá kapitola: <strong>Stručná</strong>, <strong>Standardní</strong>, <strong>Podrobná</strong>, <strong>Vyčerpávající</strong> nebo <strong>Disertace</strong>. Disertace přidává delší skladbu a přezkum důkazů, takže může trvat déle. Nemá pevnou délku."
+        },
+        {
+          "term": "Jazyk zprávy",
+          "meaning": "Jazyk, ve kterém je zpráva napsána."
+        },
+        {
+          "term": "Jazyky zdrojů",
+          "meaning": "Pod <strong>Pokročilá nastavení</strong>. Anglické zdroje se vždy prohledávají; přidejte další jazyky, které se mají také prohledat. Nemění to jazyk zprávy."
+        },
+        {
+          "term": "Hledání zdrojů",
+          "meaning": "Pod <strong>Pokročilá nastavení</strong>. <strong>Standardní</strong>, nebo <strong>Prémiové</strong>, které přečte více výsledků u každého hledání."
+        },
+        {
+          "term": "Zdroje z",
+          "meaning": "Pod <strong>Pokročilá nastavení</strong>. Jak nedávné musí zdroje být: <strong>Kdykoli</strong>, nebo za poslední den, týden, měsíc či rok."
+        },
+        {
+          "term": "Styl psaní",
+          "meaning": "Pod <strong>Pokročilá nastavení</strong>. <strong>Standardní</strong>, <strong>Vědecký</strong>, <strong>Literární</strong>, <strong>Týdenní přehled zpráv</strong>, <strong>Prostý text</strong>, <strong>Vyprávěcí</strong>, <strong>Vysvětlující</strong> nebo <strong>Pro vedení</strong>."
+        }
+      ]
+    },
+    "start": {
+      "title": "Spuštění výzkumu",
+      "steps": [
+        "Pod <strong>Formát zprávy</strong> zvolte <strong>Úplná zpráva</strong> nebo <strong>Pouze shrnutí</strong>. Pouze shrnutí nepíše závěrečnou zprávu.",
+        "Nechte <strong>Zveřejnit na research.deepwater.live</strong> vypnuté, pokud si hotovou zprávu má moci přečíst každý, kdo má odkaz.",
+        "Stiskněte <strong>Spustit úplnou zprávu</strong> nebo <strong>Spustit shrnutí</strong>."
+      ],
+      "after": [
+        "Spuštění zůstane nedostupné, dokud plánovač odpovídá nebo zadání nemá žádný tematický bod; řádek pod tlačítkem řekne proč. Nessie u výzkumu cenu nezobrazuje. Pokud vaše organizace nemá dost kreditů, zpráva to řekne."
+      ]
+    },
+    "follow": {
+      "title": "Sledování postupu",
+      "text": [
+        "Karta výzkumu se objeví v konverzaci a při práci se aktualizuje, takže můžete stránku opustit. Ukazuje fáze, zdroje nalezené zatím a jak dlouho výzkum běží. Stiskněte <strong>Zobrazit zadání</strong>, abyste viděli, na čem se dohodlo.",
+        "Když je shrnutí hotové dřív než úplná zpráva, stiskněte <strong>Otevřít shrnutí</strong>, zatímco zbytek pokračuje. Až výzkum skončí, Nessie odpoví pod kartou a upozorní vás."
+      ]
+    },
+    "read": {
+      "title": "Čtení zprávy a kontrola jejích zdrojů",
+      "steps": [
+        "Stiskněte <strong>Otevřít úplnou zprávu v Dokumentech</strong>. U výzkumu, který má jen shrnutí, otevřete shrnutí.",
+        "Na počítači přejeďte kurzorem přes odstavec a uvidíte jeho zdroje vedle zprávy; kliknutím je tam ponecháte. Na telefonu nebo v úzkém okně klepněte na odstavec nebo číslo odkazu.",
+        "Otevřete adresu zdroje a zkontrolujte, co říká. <strong>Zdroje</strong> s počtem nad zprávou je všechny vypíší."
+      ],
+      "after": [
+        "Zpráva začatá v kanálu projektu se uloží do <documents>Dokumentů</documents> daného projektu. Ta, která byla spuštěna v přímé zprávě, s vaším osobním asistentem nebo z <strong>Dokumenty</strong> → <strong>Výzkum</strong>, se uloží do <strong>Moje dokumenty</strong>."
+      ]
+    },
+    "download": {
+      "title": "Stažení nebo kopírování zprávy",
+      "text": [
+        "Karta výzkumu, její řádek pod <strong>Výzkum</strong> a odpověď, která oznamuje výsledek, nabízejí stejná tlačítka."
+      ],
+      "items": [
+        "<strong>Stáhnout zprávu (.md)</strong>, nebo <strong>Stáhnout shrnutí (.md)</strong>, uloží text tak, jak jej napsal DeepWater.",
+        "<strong>Stáhnout zdroje (.csv)</strong> uloží seznam zdrojů jako soubor tabulky.",
+        "<strong>Kopírovat Markdown</strong> zkopíruje zprávu. Pokud to váš prohlížeč nedovolí, text se zobrazí označený, abyste jej mohli zkopírovat.",
+        "<strong>Otevřít na research.deepwater.live</strong> se objeví, pokud jste zprávu zveřejnili."
+      ]
+    },
+    "retry": {
+      "title": "Když výsledek není uložen nebo výzkum neskončí",
+      "items": [
+        "Pokud je zpráva hotová, ale nešla uložit do Dokumentů, karta řekne proč. Stiskněte <strong>Zkusit import znovu</strong>. Uloží existující výsledek a výzkum neopakuje. Může to udělat jen člověk, který o výzkum požádal.",
+        "Pokud oprávnění k výzkumu už neplatí, stiskněte <strong>Nový výzkum</strong> a dohodněte nové zadání.",
+        "Pokud výzkum hlásí <strong>Nedokončeno</strong>, stiskněte <strong>Začít znovu</strong> a otevřete nové zadání se stejnou otázkou."
+      ]
+    },
+    "cancel": {
+      "title": "Zrušení výzkumu",
+      "steps": [
+        "Otevřete výzkum tlačítkem <strong>Zobrazit zadání</strong> nebo <strong>Pokračovat v zadání</strong>.",
+        "Stiskněte <strong>Zahodit zadání</strong>, dokud výzkum nezačal, nebo <strong>Zrušit výzkum</strong>, jakmile běží.",
+        "Potvrďte tlačítkem <strong>Zahodit</strong> nebo <strong>Zastavit výzkum</strong>."
+      ],
+      "after": [
+        "Zastavení chvíli trvá a karta ukáže <strong>Zrušeno</strong>, až se to stane. Zastavený výzkum nelze obnovit. Vlastník nebo správce týmu může otevřený výzkum zrušit také na stránce DeepWater v části <strong>Aplikace</strong>, pokud brání změně na této stránce."
+      ]
+    },
+    "words": {
+      "title": "Co znamenají pojmy",
+      "terms": [
+        {
+          "term": "Dohoda na zadání",
+          "meaning": "Vy nebo agent a plánovač ještě upřesňujete, co se má zkoumat."
+        },
+        {
+          "term": "Spuštění a výzkum",
+          "meaning": "Výzkum byl spuštěn a běží. Během běhu může štítek uvádět aktuální fázi, například <strong>Vyhledávání</strong>."
+        },
+        {
+          "term": "Příprava, Vyhledávání, Výzkum, Sestavení shrnutí, Sestavení závěrečné zprávy",
+          "meaning": "Fáze běžícího výzkumu. Každá je čekající, probíhající, dokončená, neúspěšná, zastavená nebo přeskočená."
+        },
+        {
+          "term": "Dokončená",
+          "meaning": "Výsledek je připraven."
+        },
+        {
+          "term": "Nedokončeno",
+          "meaning": "Výzkum skončil, aniž by byl dokončen."
+        },
+        {
+          "term": "Zrušeno",
+          "meaning": "Někdo ho zastavil."
+        }
+      ]
+    },
+    "good": {
+      "title": "Dobré vědět",
+      "items": [
+        "Agent, kterému byl přidělen DeepWater, může za vás dohodnout zadání a spustit výzkum. Jeho výzkum je viditelný jen lidem, kteří vidí konverzaci, a nelze ho zveřejnit. Zadání si můžete přečíst a výzkum zrušit.",
+        "Jakmile výzkum začne, mohou ho ostatní v konverzaci sledovat jen tehdy, pokud smějí vidět, z čeho byl vytvořen. Kdo to nesmí, vidí, že je výzkum skrytý.",
+        "Každý tým má vlastní výzkumy. Po přepnutí týmu uvidíte výzkumy tohoto týmu.",
+        "Zpráva je sepsána z toho, co DeepWater našel. Než podle ní budete jednat, zkontrolujte zdroje."
+      ]
+    }
+  }
+}

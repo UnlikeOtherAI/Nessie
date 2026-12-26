@@ -11,21 +11,54 @@
       "Untuk berpindah komputer, buka kembali pemilih lalu pilih yang lain. <strong>Hapus pilihan browser</strong> menghapus pilihan untuk pesan berikutnya. Gunakan <strong>Aktivitas dalam percakapan ini</strong> untuk memeriksa pekerjaan browser atau tekan <strong>Hentikan</strong> saat sedang bekerja."
     ]
   },
+  "manage": {
+    "title": "Kelola browser Anda yang terhubung",
+    "text": [
+      "Setiap Mac atau PC Windows tempat Anda masuk ke Nessie, dan setiap browser Kelpie yang masuk dengan akun Anda, tercantum untuk Anda. Hanya Anda yang dapat melihat daftar ini."
+    ],
+    "steps": [
+      "Buka <strong>Pengaturan Anda</strong> › <strong>Akun terhubung</strong> › <strong>Browser</strong>. Dari <strong>Pilih browser</strong>, Anda juga dapat menekan <strong>Kelola browser Anda</strong>.",
+      "Di bawah <strong>Browser Anda</strong>, tekan <strong>Putuskan</strong> di samping browser yang tidak ingin Anda gunakan lagi oleh Nessie, lalu konfirmasi. Browser itu berhenti menerima pekerjaan dari Nessie, dan pekerjaan yang sedang berjalan di sana dihentikan.",
+      "Untuk membuatnya bekerja lagi, tekan <strong>Izinkan koneksi</strong>. Browser itu tampil sebagai luring sampai komputer tersebut terhubung kembali.",
+      "Di bawah <strong>Aktivitas browser Anda</strong>, periksa apa yang telah dilakukan browser Anda di tim yang sedang Anda gunakan, lalu tekan <strong>Hentikan</strong> di samping pekerjaan yang masih berjalan."
+    ],
+    "terms": [
+      {
+        "term": "Siap",
+        "meaning": "Browser terhubung dan dapat menerima pekerjaan."
+      },
+      {
+        "term": "Tersedia untuk dibuka",
+        "meaning": "Komputer sudah masuk dan Nessie dapat membuka jendela browsernya bila diperlukan."
+      },
+      {
+        "term": "Dijeda, Keluar, Luring",
+        "meaning": "Browser tidak dapat menerima pekerjaan sekarang. Lanjutkan, masuk, atau buka aplikasi di komputer itu."
+      },
+      {
+        "term": "Terputus",
+        "meaning": "Anda memutuskannya. Tekan <strong>Izinkan koneksi</strong> untuk menggunakannya lagi."
+      }
+    ],
+    "after": [
+      "Menghentikan pekerjaan tidak membatalkan apa yang sudah terjadi di halaman web."
+    ]
+  },
   "where": {
     "title": "Di mana menemukannya",
     "items": [
       "<strong>Dalam percakapan.</strong> Selagi agen menggunakan peramban, gambar langsungnya berada di pojok kanan bawah percakapan, di atas kotak pesan.",
       "<strong>Kolom Peramban.</strong> Tekan <strong>Peramban</strong> di bilah sisi kanan percakapan dengan agen. Di ponsel, <strong>Peramban</strong> ada di header percakapan.",
       "<strong>Peramban Anda sendiri.</strong> Buka percakapan Anda dengan diri sendiri dan tekan <strong>Peramban</strong>. Di sinilah Anda masuk ke akun-akun yang digunakan agen Anda.",
-      "<strong>Siapa yang boleh menggunakan peramban.</strong> Buka agen, lalu <strong>Akses</strong>, dan temukan sakelar <strong>Peramban</strong> di bawah <strong>Peramban cloud</strong>."
+      "<strong>Siapa yang boleh menggunakan browser.</strong> Buka agen, lalu <strong>Lanjutan</strong> → <strong>Akses</strong>, dan temukan sakelar <strong>Peramban</strong> di bawah <strong>Peramban cloud</strong>."
     ]
   },
   "before": {
     "title": "Sebelum menggunakan peramban cloud",
     "steps": [
-      "Superuser untuk seluruh instans Nessie menyiapkan akun Browserbase bersama di <strong>Superuser → Browser cloud</strong>. Anda tidak memerlukan kunci API. Periksa saldo prabayar di <strong>Penagihan</strong>. Waktu browser ditagih untuk setiap menit yang dimulai, sesuai harga yang ditampilkan di pengaturan browser. Nessie membayar biaya langganan bulanan tetap.",
+      "Superuser instance Nessie mengatur akun Browserbase bersama di <strong>Pengguna super → Peramban cloud</strong>. Nessie menyediakan akun itu, jadi Anda tidak perlu menghubungkan akun dan tidak memerlukan kunci API. Periksa saldo prabayar Anda di <strong>Kredit dan penagihan</strong>. Waktu browser ditagih per menit yang dimulai, dengan harga yang ditampilkan di pengaturan browser. Nessie membayar langganan bulanan tetap.",
       "Jika browser menyatakan bahwa penagihan perlu ditinjau, pilih <strong>Buka Penagihan</strong> atau hubungi administrator organisasi Anda.",
-      "Aktifkan <strong>Peramban</strong> di tab <strong>Akses</strong> agen. Agen yang tidak memilikinya tidak pernah membuka peramban.",
+      "Nyalakan <strong>Peramban</strong> di bawah <strong>Lanjutan</strong> → <strong>Akses</strong> milik agen untuk mengizinkan penelusuran cloud berbayar.",
       "Masuk sekali ke akun yang harus digunakan agen, seperti dijelaskan di <signIn>Masuk dan kata sandi</signIn>."
     ]
   },
@@ -77,6 +110,22 @@
       "Jika kontrol kedaluwarsa, tekan <strong>Ambil kendali</strong> lagi. Jika jendela Anda yang lain memegang kendali, tekan <strong>Ambil kendali di sini</strong> untuk memindahkannya."
     ]
   },
+  "controls": {
+    "title": "Gunakan kendali browser",
+    "text": [
+      "Kolom Browser menampilkan tab yang ditinggalkan browser dan kapan terakhir kali terlihat. Tekan <strong>Buka browser</strong> untuk memunculkannya kembali. Untuk mengendalikan halaman, tekan <strong>Layar penuh</strong> dan ambil alih kendali. Bilah di sana berisi:"
+    ],
+    "items": [
+      "<strong>Kembali</strong>, <strong>Maju</strong> dan <strong>Muat ulang</strong>.",
+      "Daftar tab, jika lebih dari satu sedang terbuka.",
+      "Kolom alamat. Hanya menerima alamat <code>https</code>; tekan Enter untuk membuka.",
+      "<strong>Ukuran jendela</strong>: <strong>Laptop</strong>, <strong>Desktop</strong>, <strong>Lebar</strong>, <strong>Tablet</strong> atau <strong>Ponsel</strong>. Jika orang lain sedang menggunakan browser, ukuran dapat berubah setelah Anda menjadi satu-satunya pengguna di dalamnya.",
+      "<strong>Beranda</strong>, yang membawa Anda ke halaman beranda."
+    ],
+    "after": [
+      "Browser baru terbuka di halaman beranda. Untuk mengatur sendiri, buka <strong>Pengaturan Anda</strong> › <strong>Akun terhubung</strong> › <strong>Browser</strong> dan isi <strong>Halaman beranda</strong>. Pemilik dan admin organisasi mengatur halaman beranda organisasi dan tim di bawah <strong>Koneksi perusahaan</strong>, dan dapat menguncinya. Biarkan kolom kosong untuk memakai tingkat di atasnya."
+    ]
+  },
   "handoff": {
     "title": "Login saat agen menyerahkan browser kepada Anda",
     "steps": [
@@ -85,12 +134,52 @@
       "Pilih tombol <strong>Kembalikan kepada</strong> dengan nama agen Anda. Ini menjawab kartu agar agen dapat melanjutkan."
     ]
   },
+  "reset": {
+    "title": "Keluar dan atur ulang browser",
+    "text": [
+      "Atur ulang menghapus setiap sesi masuk di browser dan memulainya lagi tanpa tab yang tersimpan. Anda tidak dapat menghapus satu situs saja."
+    ],
+    "steps": [
+      "Untuk browser pribadi Anda atau browser tim, buka percakapan Anda dengan diri sendiri, tekan <strong>Peramban</strong> dan pilih <strong>Pribadi</strong> atau <strong>Tim</strong>. Untuk browser milik agen, Anda juga dapat membuka agen, lalu <strong>Lanjutan</strong> → <strong>Akses</strong>.",
+      "Tutup browser jika sedang terbuka.",
+      "Tekan <strong>Keluar & atur ulang</strong> dan konfirmasi."
+    ],
+    "items": [
+      "Hanya Anda yang dapat mengatur ulang browser pribadi Anda.",
+      "Browser tim dapat diatur ulang oleh siapa pun yang sudah masuk ke situs di dalamnya, atau oleh pemilik atau admin organisasi. Pengaturan ulang berlaku untuk setiap agen tim.",
+      "Atur ulang tidak mengeluarkan Anda dari layanannya sendiri. Untuk itu, gunakan halaman keamanan masing-masing layanan.",
+      "<strong>Sesi masuk browser Anda</strong>, di bawah <strong>Akun terhubung</strong> › <strong>Browser</strong>, mencantumkan layanan yang Anda masuki dan browser mana yang menyimpan masing-masing."
+    ]
+  },
   "signIn": {
     "title": "Masuk dan kata sandi",
     "items": [
       "<strong>Masuk sekali.</strong> Buka percakapan Anda dengan diri sendiri, tekan <strong>Peramban</strong>, pilih <strong>Tim</strong>, lalu masuk ke akun seperti biasa. Nessie meminta Anda mengonfirmasi bahwa masuk tersebut dibagikan kepada seluruh tim. Sejak saat itu, agen dengan akses peramban bekerja di akun tersebut.",
       "<strong>Yang pribadi tetap pribadi.</strong> Pilih <strong>Pribadi</strong> untuk akun Anda sendiri. Akun itu hanya digunakan dalam percakapan pribadi Anda dengan agen Anda sendiri.",
       "<strong>Kata sandi tetap pada orangnya.</strong> Ketika sebuah halaman memerlukan kata sandi atau kode, agen meminta Anda dengan kartu dalam percakapan. Apa yang Anda ketik langsung masuk ke kolom di halaman itu; agen tidak pernah melihatnya, dan itu tidak disimpan dalam percakapan."
+    ]
+  },
+  "which": {
+    "title": "Pilih browser pribadi, browser tim, atau jendela privat",
+    "text": [
+      "Dalam percakapan Anda dengan diri sendiri, tekan <strong>Peramban</strong> dan pilih salah satu sebelum menekan <strong>Buka browser</strong>. <strong>Pribadi</strong> dipilih sejak awal."
+    ],
+    "terms": [
+      {
+        "term": "Pribadi",
+        "meaning": "Browser Anda sendiri di tim ini. Situs yang Anda masuki tetap masuk untuk Asisten Pribadi dan agen pribadi Anda dalam percakapan pribadi Anda, dan tidak untuk orang lain."
+      },
+      {
+        "term": "Tim",
+        "meaning": "Browser tim. Setiap agen di tim ini dapat menggunakan situs yang Anda masuki. Sebelum Anda mengambil alih kendali, Nessie bertanya <strong>Bagikan sesi masuk Anda dengan seluruh tim?</strong> Tekan <strong>Bagikan dengan tim</strong> untuk melanjutkan."
+      },
+      {
+        "term": "Privat",
+        "meaning": "Jendela untuk situs yang tidak Anda percayai. Tidak ada yang disimpan: tidak ada sesi masuk dan tidak ada tab."
+      }
+    ],
+    "after": [
+      "Jika Anda selesai di browser yang Anda buka sendiri, tekan <strong>Selesai</strong>."
     ]
   },
   "words": {

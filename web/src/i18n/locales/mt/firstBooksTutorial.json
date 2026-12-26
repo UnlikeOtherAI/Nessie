@@ -1,0 +1,69 @@
+{
+  "goal": {
+    "title": "Dak li se tagħmel",
+    "text": [
+      "Se żżomm ktieb tal-kassa żgħir għal Juniper Corner Café: kont bank wieħed, £240.00 dħul, £86.40 ħruġ bir-riċevuta tiegħu, u dikjarazzjoni tal-bank abbinata u magħluqa. Fl-aħħar, il-bilanċ tal-ktieb u dak tal-bank jaqblu fuq £653.60.",
+      "Dawn huma rekords veri fil-kotba tat-tim tiegħek. Biex tipprattika, uża tim miżmum għall-provi."
+    ],
+    "items": [
+      "Tim li għandu Finanzi. Il-Finanzi qed jiġu ppruvati ma’ numru limitat ta’ timijiet.",
+      "Ir-rwol <strong>Kontabbli</strong>. Ara <access>min jista’ juża l-kotba</access>.",
+      "Fajl ta’ riċevuta għax-xiri ta’ £86.40: PDF, JPEG jew PNG, sa 10 MiB. Kwalunkwe immaġni ċara tkun tajba għall-prattika.",
+      "Jekk it-tim diġà għandu ktieb tal-kassa, uża l-kont il-ġdid biss u ħalli l-oħrajn kif inhuma."
+    ]
+  },
+  "record": {
+    "title": "1. Żid kont u irreġistra żewġ tranżazzjonijiet",
+    "steps": [
+      "Iftaħ <strong>Finanzi</strong> › <strong>Kontijiet</strong>. Jekk jidhru t-termini tal-Finanzi, aqrahom, agħmel tick fuq l-erba’ dikjarazzjonijiet u agħfas <strong>Aċċetta u kompli</strong>. Agħfas <strong>Żid kont</strong>, daħħal <strong>Kont kurrenti</strong> bħala l-<strong>Isem</strong>, agħżel <strong>GBP</strong> bħala l-<strong>Munita</strong>, ħalli d-<strong>Data</strong> tal-lum, daħħal <strong>500.00</strong> bħala l-<strong>Bilanċ tal-bidu</strong> u agħfas <strong>Żid kont</strong>. Il-kont jidher bil-bilanċ tiegħu.",
+      "Iftaħ <strong>Finanzi</strong> › <strong>Tranżazzjonijiet</strong> u agħfas <strong>Irreġistra tranżazzjoni</strong>. Agħżel <strong>Kont kurrenti</strong> taħt <strong>Kont</strong>, ħalli d-<strong>Data</strong> tal-lum, daħħal <strong>Ordni tal-catering</strong> bħala d-<strong>Deskrizzjoni</strong> u <strong>240.00</strong> bħala l-<strong>Ammont</strong>, imbagħad agħfas <strong>Irreġistra tranżazzjoni</strong>. Nessie tgħid li ġiet issalvata fil-ktieb tal-kassa tat-tim.",
+      "Irreġistra t-tieni tranżazzjoni bl-istess mod: <strong>Ħabb tal-kafè</strong>, ammont <strong>-86.40</strong>. Is-sinjal tal-minus jagħmilha flus ħierġa."
+    ],
+    "after": [
+      "Il-kont issa fih £653.60."
+    ]
+  },
+  "receipt": {
+    "title": "2. Ħoss ir-riċevuta",
+    "steps": [
+      "Iftaħ <strong>Finanzi</strong> › <strong>Riċevuti</strong> u agħfas <strong>Żid riċevuta</strong>. Agħżel <strong>Agħżel fajl</strong> taħt <strong>Fajl oriġinali</strong> u agħżel ir-riċevuta tiegħek. Daħħal <strong>Ħabb tal-kafè</strong> bħala d-<strong>Deskrizzjoni</strong>, il-lum bħala d-<strong>Data</strong>, <strong>GBP</strong> u <strong>86.40</strong>, imbagħad agħfas <strong>Żid riċevuta</strong>. Ir-riċevuta tiġi mfassla bħala <strong>Qed jistennew dħul</strong>.",
+      "Iftaħ ir-riċevuta, agħżel <strong>Sib spiża eżistenti</strong>, agħżel id-dħul <strong>Ħabb tal-kafè</strong> u agħżel <strong>Orbot ir-riċevuta</strong>. Ir-riċevuta tmur għal <strong>Irreġistrat</strong>. Ebda bilanċ ma jinbidel."
+    ]
+  },
+  "importStatement": {
+    "title": "3. Importa d-dikjarazzjoni tal-bank",
+    "text": [
+      "Normalment tniżżel dan il-fajl mingħand il-bank tiegħek. Għat-tutorjal, uża ż-żewġ ringieli hawn taħt u ibdel <code>YYYY-MM-DD</code> bid-data tal-lum."
+    ],
+    "steps": [
+      "Iftaħ <strong>Finanzi</strong> › <strong>Konċiljazzjoni bankarja</strong> u agħfas <strong>Importa dikjarazzjoni</strong>. Agħżel <strong>Kont kurrenti</strong>, daħħal il-lum bħala <strong>Data tat-tmiem tad-dikjarazzjoni</strong> u <strong>653.60</strong> bħala <strong>Bilanċ tal-bank tat-tmiem</strong>. Agħżel <strong>Ippejst CSV minflok</strong>, ippejst ir-ringieli f’<strong>Test CSV</strong> u agħżel <strong>Irrevedi l-importazzjoni</strong>. Iż-żewġ ringieli huma mmarkati <strong>Linja ġdida</strong>. Agħżel <strong>Importa dikjarazzjoni</strong>. Id-dikjarazzjoni tiftaħ."
+    ]
+  },
+  "close": {
+    "title": "4. Abbina l-linji u agħlaq id-dikjarazzjoni",
+    "steps": [
+      "Fuq id-dikjarazzjoni, agħżel <strong>Irrevedi l-linji mhux abbinati</strong>. Iftaħ il-linja <strong>Ordni tal-catering</strong>, agħżel id-dħul taħt <strong>Tranżazzjonijiet eliġibbli</strong> u agħżel <strong>Abbina t-tranżazzjoni</strong>. Il-linja issa hi abbinata.",
+      "Erġa’ lura u agħmel l-istess għal <strong>Ħabb tal-kafè</strong>. <strong>Linji mhux abbinati</strong> jkun vojt.",
+      "Iftaħ it-tab <strong>Dikjarazzjonijiet</strong> u agħżel id-dikjarazzjoni. Id-<strong>Differenza</strong> hi żero. Agħżel <strong>Agħlaq id-dikjarazzjoni</strong> u ikkonferma. Id-dikjarazzjoni tinbidel minn <strong>Miftuħa</strong> għal <strong>Magħluqa</strong>."
+    ]
+  },
+  "check": {
+    "title": "Iċċekkja li ħadmet",
+    "text": [
+      "Id-dikjarazzjoni tgħid <strong>Magħluqa</strong>, il-<strong>Bilanċ tal-ktieb</strong> tagħha hu £653.60 u d-<strong>Differenza</strong> hi żero."
+    ],
+    "items": [
+      "Jekk <strong>Irrevedi l-importazzjoni</strong> tirrapporta ringiela, iċċekkja li kull data hi tal-lum, miktuba bħala sena, xahar, jum b’sinjali ta’ dash, u li l-ammonti jużaw punt deċimali. Ara <statements>kif timporta dikjarazzjoni</statements>.",
+      "Jekk <strong>Agħlaq id-dikjarazzjoni</strong> ma tidhirx, xi ħaġa sad-data tat-tmiem għadha mhix abbinata jew id-differenza mhix żero. Kull tranżazzjoni rreġistrata f’dan il-kont sad dik id-data trid ukoll il-linja tagħha fid-dikjarazzjoni. Ara <closing>kif tagħlaq dikjarazzjoni</closing>."
+    ]
+  },
+  "next": {
+    "title": "X’jiġi wara",
+    "items": [
+      "<categories>Ikkategorizza u immarka t-tranżazzjonijiet</categories>.",
+      "<receipts>Ħżen riċevuta u irreġistra l-ispiża minnha</receipts>, meta l-flus ma jkunux għadhom daħlu.",
+      "<schedules>Ipprogramma dħul li jirrepeti</schedules>, jew <reopen>erġa’ ftaħ dikjarazzjoni</reopen> biex tikkoreġiha.",
+      "<invoiceTutorial>Ibgħat l-ewwel fattura tiegħek u irreġistra l-ħlas tagħha</invoiceTutorial>."
+    ]
+  }
+}

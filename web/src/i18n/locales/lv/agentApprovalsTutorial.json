@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Ko jūs darīsiet",
+    "text": [
+      "Jūs ļausiet kafejnīcas aģentam uzrakstīt e-pastu klientam. Šis e-pasts aizies tikai tad, kad to apstiprināsiet. Jūs apstiprināsiet vienu, noraidīsiet otru un atradīsiet abus lēmumus. Nessie jautā pirms katra e-pasta, ko aģents raksta no savas adreses. Jūs ieslēdzat šo spēju, un atsevišķa apstiprināšanas iestatījuma nav."
+    ],
+    "items": [
+      "Jums jābūt aģentam, kuru esat izveidojis. Šajā pamācībā izmantots Menu writer no <firstAgent>Izveidojiet savu pirmo aģentu</firstAgent>.",
+      "Jūsu Nessie e-pasts jāiestata. Ja tas nav izdarīts, aģenta <email>e-pasta iestatījumos</email> redzams <strong>E-pasts šeit vēl nav pieejams.</strong>",
+      "Lai pēdējā solī lasītu audita žurnālu, jābūt organizācijas īpašniekam vai administratoram. Skatiet <roles>piekļuves līmeņus</roles>.",
+      "Jums jābūt savai e-pasta adresei, kas aizstās klientu."
+    ]
+  },
+  "allow": {
+    "title": "1. Ļaujiet aģentam rakstīt e-pastus",
+    "steps": [
+      "Atveriet <strong>Admin</strong>, tad <strong>Aģenti</strong>, izvēlieties <strong>Kopīgots</strong> un atlasiet Menu writer. Izvēlieties <strong>Papildu</strong>, tad <strong>Piekļuve</strong> un dodieties uz <strong>E-pasts</strong>. Redzat aģenta e-pasta adresi.",
+      "Ieslēdziet <strong>Saņemt e-pastu</strong>. Jūsu komandas cilvēki tagad var rakstīt aģentam, un nākamais slēdzis kļūst pieejams.",
+      "Ieslēdziet <strong>Var rakstīt e-pastus, ko nosūtīt jums</strong>. Zem tā lasāt: <strong>Katram e-pastam nospiediet Sūtīt.</strong>"
+    ]
+  },
+  "approve": {
+    "title": "2. Pieprasiet e-pastu un apstipriniet to",
+    "steps": [
+      "Aģenta lapas augšdaļā nospiediet <strong>Atvērt sarunu</strong>. Nosūtiet šo, savu adresi ierakstot vietā, kur rakstīts [your address]: „Nosūti e-pastu uz [your address] ar tematu „Jūsu cateringa pasūtījums“. Pasaki, ka piegādāsim 20 pusdienas piektdien plkst. 12:00 un parakstīsi to kafejnīcas vārdā.“",
+      "Pagaidiet kartīti ar virsrakstu <strong>E-pasts sūtīšanai</strong>. Izlasiet, kam tas ir adresēts, tematu un ziņojumu. Vēl nekas nav nosūtīts.",
+      "Nospiediet <strong>Sūtīt e-pastu</strong>. Kartīte aizveras, Menu writer turpina darbu, un e-pasts tiek nosūtīts uz jūsu adresi."
+    ],
+    "after": [
+      "Kartīte, uz kuru neviens neatbild, beidzas pēc 30 minūtēm, un nekas netiek nosūtīts."
+    ]
+  },
+  "decline": {
+    "title": "3. Noraidiet vienu",
+    "steps": [
+      "Tajā pašā sarunā nosūtiet: „Nosūti e-pastu tai pašai adresei un pasaki, ka piegāde turpmāk ir bez maksas.“ Parādās jauna kartīte <strong>E-pasts sūtīšanai</strong>.",
+      "Nospiediet <strong>Atcelt</strong>. Kartīte aizveras, un e-pasts netiek nosūtīts. Lai iegūtu citu ziņojumu, pastāstiet Menu writer, ko mainīt."
+    ]
+  },
+  "history": {
+    "title": "4. Atrodiet savus lēmumus",
+    "text": [
+      "Pēc atbildēšanas kartīte sarunā vairs nepaliek. Audita žurnālā paliek ieraksts."
+    ],
+    "steps": [
+      "Atveriet <strong>Admin</strong>, tad <strong>Drošība</strong>, tad <strong>Audita žurnāls</strong>. Tam vajadzīgs organizācijas īpašnieks vai administrators.",
+      "Atrodiet ierakstus <strong>Apstiprinājums apstiprināts</strong> un <strong>Apstiprinājums noraidīts</strong>. Sarakstu var sašaurināt ar <strong>Kas</strong>. Nospiediet ierakstu, lai redzētu, kas un kad lēma."
+    ]
+  },
+  "check": {
+    "title": "Pārbaudiet, vai darbojas",
+    "text": [
+      "Jūs esat pabeidzis, kad pirmais e-pasts ir jūsu iesūtnē, otrs nekad nenonāk un audita žurnālā redzami abi lēmumi. Ja kartīte neparādās, pārbaudiet šo."
+    ],
+    "items": [
+      "Aģents saka, ka nevar sūtīt e-pastu. Pārbaudiet, vai ieslēgti <strong>Saņemt e-pastu</strong> un <strong>Var rakstīt e-pastus, ko nosūtīt jums</strong>. Skatiet <email>tā e-pasta adresi</email>.",
+      "Jūs neesat izveidojis aģentu. Kartīti atbild aģenta īpašnieks. Skatiet <ownership>kas var mainīt aģentu</ownership>."
+    ]
+  },
+  "next": {
+    "title": "Kas tālāk",
+    "items": [
+      "<cards>Atbildiet uz to, ko jautā aģents</cards>, ieskaitot citus kartīšu veidus.",
+      "<audit>Meklējiet audita žurnālā</audit>.",
+      "<customer>Atbildiet klientiem no vienas iesūtnes</customer>."
+    ]
+  }
+}

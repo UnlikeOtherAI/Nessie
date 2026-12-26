@@ -150,5 +150,89 @@
     "text": [
       "Ak dialóg vytvárania oznámi, že požiadavka čaká na výsledok, použite v ňom <strong>Skúsiť znova</strong>. Nessie skontroluje rovnakú požiadavku a jej podrobnosti ponechá uzamknuté, kým nebude poznať výsledok. Pred začatím nového záznamu počkajte na pôvodný výsledok."
     ]
+  },
+  "importSpreadsheet": {
+    "title": "Import kontaktov z tabuľky",
+    "text": [
+      "Použite to pre zoznam, ktorý už máte v tabuľke. Vyžaduje to, aby boli záznamy zákazníkov nastavené pre vybraný tím."
+    ],
+    "steps": [
+      "Otvorte <strong>Pridajte kontakty</strong>, zvoľte <strong>Importovať</strong> a potom <strong>Súbor</strong>. Nahrajte súbor CSV, XLSX, XLS alebo ODS s riadkom hlavičky, alebo zvoľte <strong>Použiť tabuľku uloženú v Dokumentoch</strong>, nájdite ju a vyberte. Uložená tabuľka sa načíta tak, ako bola uložená; neskoršie úpravy sa nezahrnú.",
+      "Ak Nessie nedokáže určiť, čo stĺpce obsahujú, požiada vás, aby ste <strong>Povedali, čo obsahuje každý stĺpec.</strong> Pri každom stĺpci zvoľte pole, <strong>Vynechať</strong> alebo <strong>Nový údaj…</strong>. Jeden stĺpec musí obsahovať názov. Ak načítala zlý hárok alebo riadok hlavičky, použite <strong>Zmeniť hárok alebo riadok hlavičky</strong>.",
+      "Skontrolujte nájdených ľudí. Odškrtnite tých, ktorých nechcete, hľadajte pomocou <strong>Hľadať medzi týmito ľuďmi</strong> a otvorte <strong>Zobraziť ich</strong>, aby ste videli riadky, ktoré sa nedajú pridať, napríklad zlú e-mailovú adresu alebo telefónne číslo bez predvoľby krajiny. <strong>Zmeniť</strong> vedľa stĺpcov vás vráti k priraďovaniu.",
+      "Ak chcete, vyberte zoznam v časti <strong>Pridať do zoznamu</strong> a potom stlačte <strong>Pridať … kontaktov</strong>. Ľudia, ktorí už sú vo vašich kontaktoch, sa nepridajú znova, ale do zoznamu sa zaradia.",
+      "Po dokončení <strong>Zistiť, ktoré</strong> vypíše, čo sa stalo s každým riadkom. <strong>Otvoriť osobu</strong> zobrazí záznam, <strong>Spustiť tento riadok znova</strong> skúsi neistý riadok znova a <strong>Stiahnuť CSV s problémami</strong> uloží riadky, ktoré mali problémy."
+    ],
+    "after": [
+      "Jeden import zvláda súbor do 8 MB, 10 000 riadkov, 100 stĺpcov a 20 hárkov.",
+      "Zatvorenie dialógu počas pridávania import pozastaví. Otvorte <strong>Pridajte kontakty</strong> znova, ak chcete <strong>Pokračovať v importe</strong> alebo <strong>Vynechať zvyšok</strong>. Pripravené riadky sa vymažú, keď import skončí alebo sa zruší, alebo po 24 hodinách.",
+      "Neistý riadok môže už mať záznam. Pred novým importom skontrolujte svoje CRM.",
+      "Ak musí CRM najprv schváliť nový údaj, nič sa nezapíše, kým ho tam neschválite a neskúsite znova.",
+      "Importy možno poslať aj cez <api>API</api>, ktoré funguje ako vy, s vašimi oprávneniami a rovnakými krokmi a limitmi. Aj <connect>pripojená AI aplikácia</connect> ho môže spustiť."
+    ]
+  },
+  "peopleList": {
+    "title": "Nájdenie ľudí v zozname",
+    "text": [
+      "<strong>Clients</strong> › <strong>Kontakty</strong> › <strong>Ľudia</strong> zobrazuje každú osobu a stĺpce <strong>Názov</strong>, <strong>Kanály</strong>, <strong>Fáza životného cyklu</strong>, <strong>E-mail</strong>, <strong>Telefón</strong> a počet konverzácií, ktoré sú <strong>Otvorené</strong>."
+    ],
+    "items": [
+      "<strong>Hľadať ľudí</strong> hľadá v menách, e-mailových adresách a telefónnych číslach. Počas filtrovania podľa fázy je skryté.",
+      "Pri viacerých tímoch vyberte tím alebo <strong>Všetky tímy</strong>. V jednom tíme <strong>Všetky fázy životného cyklu</strong> zúži zoznam na jednu fázu.",
+      "Kontakty, ktoré ešte nie sú vo vašom CRM, sa vypisujú ako prvé, potom tie, ktoré <strong>sú vo vašom CRM</strong>. <strong>Zobraziť všetky</strong> otvorí zvyšok.",
+      "Keď zoznam zobrazuje iba jeden účet, štítok <strong>Dosiahnuté cez</strong> ho pomenuje.",
+      "Každý riadok má <strong>Pridať do zoznamu</strong>. Stránka má <strong>Pridajte kontakty</strong> a <strong>Odstránené</strong>."
+    ]
+  },
+  "customFields": {
+    "title": "Pridanie vlastných polí",
+    "text": [
+      "Vlastné polia obsahujú to, čo štandardný záznam nemá, napríklad číslo členstva alebo dátum zmluvy. Otvorte <strong>Polia</strong> hore v <strong>Ľudia</strong>, <strong>Firmy</strong> alebo <strong>Lokality</strong>. Pridávať ich alebo meniť môžu iba vlastníci a správcovia tímu."
+    ],
+    "steps": [
+      "Stlačte <strong>Pridať pole</strong>, zadajte <strong>Názov</strong> a zvoľte <strong>Typ</strong>, napríklad <strong>Text</strong>, <strong>Číslo</strong>, <strong>Dátum</strong>, <strong>Áno / nie</strong>, <strong>Voľba zo zoznamu</strong> alebo <strong>Odkaz na záznam</strong>.",
+      "Pre zoznam možností ich pridajte cez <strong>Pridať možnosť</strong>. Zapnite <strong>Môže obsahovať viac hodnôt</strong>, ak jeden záznam môže potrebovať niekoľko.",
+      "Pridajte <strong>Text nápovedy</strong>, ktorý vysvetlí pole tomu, kto ho vypĺňa, a potom stlačte <strong>Uložiť</strong>."
+    ],
+    "after": [
+      "Typ poľa sa po vytvorení nedá zmeniť a existujúce možnosti sa nedajú odstrániť. <strong>Archivovať</strong> pole skryje; jeho hodnoty zostanú v histórii CRM. Niektoré polia spravuje CRM a sú iba na čítanie."
+    ]
+  },
+  "crmStages": {
+    "title": "Zmena fáz životného cyklu na záznamoch",
+    "text": [
+      "Fázy na zázname osoby sú vlastné fázy vášho CRM. Sú oddelené od predajných fáz, ktoré používa doručená pošta a odchádzajúce, opísaných v <clients>príručke Clients</clients>."
+    ],
+    "steps": [
+      "Otvorte voľbu <strong>Fáza životného cyklu</strong> na zázname a zvoľte <strong>Upraviť tieto fázy životného cyklu</strong>, ak sa vám ponúkne.",
+      "Premenujte fázu, zvoľte jej ikonu a farbu, odstráňte ju, alebo stlačte <strong>Pridať fázu</strong>. Môže ich byť až 30.",
+      "Zmeny sa ukladajú hneď, ako ich urobíte. Odstránené fázy zostanú na historických záznamoch."
+    ]
+  },
+  "mergeUnlinked": {
+    "title": "Zlúčenie kontaktu, ktorý ešte nie je v CRM",
+    "text": [
+      "Keď niekto napísal z novej adresy alebo čísla, môžete tento kontakt pripojiť k tomu, ktorý už máte, pred vytvorením záznamu alebo bez neho."
+    ],
+    "steps": [
+      "Otvorte <strong>Ešte nie v CRM</strong> a stlačte <strong>Prepojiť</strong>, aby ste otvorili kontakt. Tam môžete tiež <strong>Prepojiť s osobou</strong> alebo <strong>Vytvoriť osobu</strong>.",
+      "V časti <strong>E-maily a čísla</strong> stlačte <strong>Zlúčiť do…</strong> a hľadajte podľa mena, adresy alebo čísla kontakt, ktorý je tá istá osoba.",
+      "Zvoľte <strong>Ponechať tento kontakt</strong> alebo <strong>Ponechať tento záznam</strong>. Ak majú obe strany záznam, ktorý chcete spojiť, zaškrtnite <strong>Zlúčiť aj záznamy v DeepCRM</strong> a potom stlačte <strong>Zlúčiť</strong>."
+    ],
+    "after": [
+      "<strong>Zrušiť zlúčenie</strong> vráti zlúčenie späť. História kontaktu ukazuje, čo bolo zlúčené. Zlúčiť ich môže iba správca každého kanála, cez ktorý kontakty prišli.",
+      "Ak chcete oddeliť jednu adresu alebo číslo, otvorte jej ponuku a zvoľte <strong>Presunúť do nového kontaktu</strong>."
+    ]
+  },
+  "directories": {
+    "title": "Prezeranie ďalších typov záznamov",
+    "text": [
+      "Vaše CRM môže okrem ľudí, firiem a lokalít uchovávať aj iné druhy záznamov. Ktoré typy existujú, závisí od CRM vášho tímu."
+    ],
+    "steps": [
+      "Otvorte záznam, prejdite na <strong>Podrobnosti</strong> a stlačte <strong>Otvoriť adresár záznamov</strong>. Správcovia môžu tiež otvoriť <strong>Polia</strong>, potom <strong>Vlastné údaje</strong> a <strong>Typy záznamov</strong>, a zvoliť typ.",
+      "Na nájdenie jedného použite <strong>Hľadať záznamy</strong>, alebo <strong>Vytvoriť záznam</strong> na pridanie nového.",
+      "V časti <strong>Zobraziť záznamy</strong> prepínajte medzi <strong>Aktívne</strong> a <strong>Odstránené</strong> záznamami."
+    ]
   }
 }

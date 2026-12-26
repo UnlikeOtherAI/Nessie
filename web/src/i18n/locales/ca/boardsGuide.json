@@ -9,7 +9,7 @@
     "title": "On trobar-los",
     "items": [
       "A <strong>Projectes</strong>, desplega un projecte i tria <strong>Taulers</strong>. Cada tauler apareix a sota; el tauler per defecte del projecte s'obre primer.",
-      "En un telèfon, obre el projecte: els taulers són una franja a la part superior del tauler.",
+      "Al telèfon, obre el projecte; els taulers són una franja a la part superior del tauler. Consulta <phone>Taulers i projectes al telèfon</phone>.",
       "<strong>Crea nou</strong> → <strong>Tiquet</strong> afegeix un tiquet a qualsevol projecte i tauler des de qualsevol punt de l'aplicació.",
       "Cercar un tiquet pel seu títol l'obre al seu tauler."
     ]
@@ -38,8 +38,8 @@
   "boardSettings": {
     "title": "Configuració del tauler",
     "text": [
-      "Obre un tauler i tria <strong>Configura</strong> → <strong>Configuració del tauler…</strong>. Les seves pestanyes són <strong>General</strong>, <strong>Columnes</strong>, <strong>Observadors</strong>, <strong>Etiquetes</strong>, <strong>Tipus</strong> i <strong>Fonts connectades</strong>. A <strong>General</strong> pots canviar el nom del tauler, la icona, i triar <strong>Defineix com a predeterminat</strong> perquè sigui el tauler on s'obre el projecte.",
-      "A la configuració del tauler, obriu Compartició i trieu un equip i el seu permís. Pot veure, veure i comentar, crear tiquets i editar els assignats a cada persona, o editar tots els tiquets editables. Amb el permís de tiquets propis, els nous s’assignen a qui els crea. En canviar o treure l’assignació, la persona encara pot llegir i comentar. Canvieu o retireu l’accés a la fila de l’equip. El tauler compartit apareix al directori de projectes."
+      "Obre un tauler i tria <strong>Configura</strong> → <strong>Configuració del tauler…</strong>. Les seves pestanyes són <strong>General</strong>, <strong>Columnes</strong>, <strong>Observadors</strong>, <strong>Etiquetes</strong>, <strong>Tipus</strong>, <strong>Fonts connectades</strong> i <strong>Compartició</strong>. A <strong>General</strong> canvies el nom del tauler i la seva icona, i tries <strong>Fes-lo predeterminat</strong> per fer-lo el tauler que s’obre amb el projecte.",
+      "Un convidat no veu la pestanya <strong>Compartició</strong>. Consulta <share>Comparteix un tauler amb un altre equip</share> per saber què fa aquesta pestanya."
     ]
   },
   "columns": {
@@ -156,7 +156,7 @@
     ],
     "after": [
       "Les comprovacions mai no mouen un tiquet: pots moure'l a Fet amb comprovacions encara sense marcar. Triar un enllaç a un document l'obre a Documents, on es pot baixar un fitxer; un enllaç no dona accés a ningú a un document que no podia obrir abans.",
-      "Un flux de treball és més estricte. No pot passar un tiquet a Fet mentre hi hagi una comprovació sense marcar, tret que el flux de treball ho hagi permès amb un motiu, que es publica al tiquet. Les comprovacions que revisen el lloc en viu mantenen el tiquet fora de Fet per a tothom fins que passen."
+      "Un flux de treball és més estricte. No pot moure un tiquet a Fet mentre una avaluació no estigui marcada, tret que això s’hagi permès al flux de treball amb un motiu, que es publica al tiquet. Les avaluacions que comproven el lloc en viu mantenen el tiquet fora de Fet per a tothom fins que passen. <live>La verificació en viu</live> explica com configurar-les."
     ]
   },
   "finish": {
@@ -312,5 +312,77 @@
       "alt": "La pestanya General de la configuració del tauler amb el nom i la icona del tauler, una nota que indica que és el tauler per defecte, la secció del Gestor de projectes amb un botó Configura amb el Gestor de projectes, i Suprimeix el tauler.",
       "caption": "Configuració del tauler → General, on és el Gestor de projectes."
     }
+  },
+  "shareBoard": {
+    "title": "Comparteix un tauler amb un altre equip",
+    "text": [
+      "Els equips són separats: un altre equip no veu res del teu tret que algú ho comparteixi. Comparteixes un tauler cada vegada, a propòsit, amb un altre equip del qual formes part. Aquell equip rep només aquest tauler, no el projecte ni els seus altres taulers."
+    ],
+    "steps": [
+      "Obre el tauler i tria <strong>Configura</strong> → <strong>Configuració del tauler…</strong> → <strong>Compartició</strong>. Si pots veure el tauler però no canviar-ne la configuració, tria <strong>Configura</strong> → <strong>Compartició</strong>.",
+      "Tria <strong>Comparteix amb el teu primer equip</strong>, o <strong>Comparteix el tauler</strong> si el tauler ja està compartit.",
+      "Sota <strong>Equip</strong>, tria un equip. La llista conté els altres equips dels quals formes part, incloses les d’altres organitzacions.",
+      "Sota <strong>Accés</strong>, tria què pot fer aquell equip.",
+      "Tria <strong>Comparteix el tauler</strong>. L’equip apareix sota <strong>Equips amb accés</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Pot veure",
+        "meaning": "Llegir el tauler, els seus tiquets i els seus comentaris."
+      },
+      {
+        "term": "Pot veure i comentar",
+        "meaning": "A més, afegir comentaris als tiquets."
+      },
+      {
+        "term": "Pot crear i editar els seus propis tiquets",
+        "meaning": "A més, crear tiquets, que s’assignen a qui els crea, i editar el títol, la descripció, la columna i la prioritat dels tiquets que li són assignats. En altres tiquets, inclosos els que s’han reassignat o desassignat, només els pot veure i comentar."
+      },
+      {
+        "term": "Pot editar",
+        "meaning": "A més, crear tiquets i editar el títol, la descripció, la columna i la prioritat de qualsevol tiquet que es pugui editar des d’un tauler compartit."
+      }
+    ],
+    "after": [
+      "Per canviar o acabar l’accés, tria <strong>Edita l’accés</strong> al costat de l’equip, tria un altre nivell o <strong>Sense accés</strong>, i tria <strong>Desa</strong>.",
+      "Només l’equip propietari del tauler pot canviar la compartició, i has de ser-hi membre de ple dret, no convidat. Qualsevol que pugui obrir el projecte pot donar <strong>Pot veure</strong>. Els altres tres nivells necessiten permís per canviar els taulers del projecte."
+    ]
+  },
+  "sharedBoard": {
+    "title": "Obre un tauler compartit amb el teu equip",
+    "steps": [
+      "Canvia a l’equip amb què s’ha compartit el tauler, i després tria <strong>Projectes</strong> → <strong>Explora tots els projectes</strong>.",
+      "Sota <strong>Taulers compartits amb aquest equip</strong>, tria el tauler. La secció només apareix quan s’ha compartit alguna cosa.",
+      "Comprova l’etiqueta al costat del nom del tauler, que és el teu nivell d’accés. La imatge petita mostra l’equip d’on ve el tauler.",
+      "Tria un tiquet per llegir-lo. Amb l’accés adequat pots comentar-lo, editar-lo o triar <strong>Tasca nova</strong>."
+    ],
+    "after": [
+      "Un tauler compartit es mostra com una llista, incloses les tasques arxivades. Un tiquet mostra el seu títol, descripció, columna, prioritat i comentaris. Els assignats, les etiquetes, els tipus, els adjunts i els documents enllaçats no es mostren.",
+      "Alguns tiquets només es poden llegir: els arxivats, que tampoc no admeten comentaris, els tiquets enllaçats a GitHub, Jira, Linear o Trello, i els que han tingut una aprovació o un pas de flux de treball. Un tiquet que necessita <live>verificació en viu</live> no es pot moure a Fet fins que la comprovació passi.",
+      "El projecte en si continua tancat al teu equip. Els convidats del teu equip no obtenen taulers compartits."
+    ]
+  },
+  "clientTicket": {
+    "title": "Un tiquet d’una conversa de Clients",
+    "text": [
+      "Un tiquet creat a partir d’una conversa amb un client diu <strong>Creat a partir d’una conversa de Clients</strong>. <strong>Obre la conversa</strong> al costat et hi porta, si tens permís per llegir aquella conversa."
+    ],
+    "after": [
+      "Per crear-ne un, consulta <clients>Converteix una conversa en tiquet</clients>."
+    ]
+  },
+  "phone": {
+    "title": "Taulers i projectes al telèfon",
+    "text": [
+      "Les apps de l’iPhone i d’Android tenen les seves pròpies pantalles per a projectes i taulers."
+    ],
+    "items": [
+      "Triar un projecte a <strong>Projectes</strong> obre el seu tauler al telèfon, i la seva <strong>Visió general</strong> a la tauleta. Les pestanyes de dalt es mouen entre les seccions del projecte, incloses <strong>Visió general</strong>, <strong>Taulers</strong>, <strong>Documents</strong>, <strong>Quadres de comandament</strong> i <strong>Configuració</strong>.",
+      "Quan un projecte té més d’un tauler, els seus noms apareixen sobre els tiquets. A les vistes de targeta i de línia, tria <strong>Totes</strong> o el nom d’una columna sota ells per reduir la llista a aquella columna.",
+      "El botó més afegeix un tiquet. A la part superior del tauler pots filtrar-lo, obrir <strong>Configuració del tauler…</strong>, i obrir un menú per sincronitzar les fonts connectades, arxivar tiquets acabats, els membres del projecte i <strong>Tauler nou…</strong>. Les entrades que apareixen depenen del tauler i del teu accés.",
+      "Un tiquet s’obre en un panell. Després d’editar-ne el títol o la descripció, tria <strong>Desa</strong>.",
+      "La configuració del tauler té les mateixes pestanyes que a la web. La configuració del projecte ofereix <strong>General</strong>, <strong>Persones</strong>, <strong>Taulers</strong>, <strong>Camps</strong>, <strong>Ordinadors</strong> i <strong>Verificació en viu</strong>.",
+      "Els taulers compartits amb el teu equip apareixen sota <strong>Taulers compartits amb aquest equip</strong> a la pantalla <strong>Tots els projectes</strong>."
+    ]
   }
 }

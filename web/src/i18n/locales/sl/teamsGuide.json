@@ -1,0 +1,207 @@
+{
+  "intro": "Vaša organizacija hrani vaše ekipe, vsaka ekipa pa hrani svoje delo. Lastniki in skrbniki organizacije uporabljajo to stran, da ustvarjajo ekipe, jim dajejo imena in naslove, nastavljajo, kako organizacija izgleda, in arhivirajo ekipo, ki ni več potrebna.",
+  "how": {
+    "title": "Kako se organizacija, ekipe in projekti povezujejo",
+    "text": [
+      "Vaša organizacija ima eno ali več ekip. Vsaka ekipa ima svoje projekte, pogovore, agente, dokumente in povezave. Projekt živi znotraj ene ekipe.",
+      "Ekipe so ločene. Kar ustvari ena ekipa, se v drugi ne prikaže, niti lastniku ali skrbniku organizacije ne. Za delo v drugi ekipi preklopite nanjo. Organizacija deli svoje osebe, svoje lastnike in skrbnike, svoje nastavitve ter svoj obračun."
+    ],
+    "items": [
+      "<strong>Lastnik</strong> ali <strong>Admin</strong> organizacije upravlja organizacijo in njene ekipe. Oba imata enaka upravljavska dovoljenja. Lastništvo lahko preda samo lastnik.",
+      "Lastnik ali skrbnik ene ekipe upravlja osebe te ekipe: njene člane, goste in nadzorovane člane. Glejte <people>Osebe in prijava</people>.",
+      "<strong>Upravljalec obračuna</strong> lahko vidi skupno stanje kreditov organizacije in izvaja plačila. Glejte <billing>Obračun</billing>."
+    ]
+  },
+  "where": {
+    "title": "Kje ga najdete",
+    "items": [
+      "Odprite <strong>Admin</strong> → <strong>Osebe</strong>, nato <strong>Pregled</strong>, <strong>Ekipe</strong> ali <strong>Organizacija</strong> pod <strong>Osebe in organizacija</strong>.",
+      "Če želite ustvariti ekipo, odprite ime ali sliko trenutne ekipe, da odprete <strong>Ekipe</strong>, nato izberite <strong>Dodaj ekipo ali družino</strong>."
+    ],
+    "after": [
+      "<strong>Pregled</strong> in <strong>Organizacija</strong> sta namenjena lastnikom in skrbnikom organizacije. Drugi ljudje lahko vidijo seznam ekip, vendar ga ne morejo spreminjati."
+    ]
+  },
+  "overview": {
+    "title": "Preverite, kaj potrebuje odločitev",
+    "text": [
+      "<strong>Pregled</strong> našteje samo tisto, kar čaka na odločitev. Pritisnite vrstico, da odprete stran, na kateri to odločite."
+    ],
+    "items": [
+      "Vabila, ki jih nihče ni sprejel, vključno s tistimi, ki čakajo na odobritev pri vašem ponudniku prijave.",
+      "Urniki, ki so prenehali teči.",
+      "Vstopnice, ki čakajo na računalnik, ki je brez povezave.",
+      "Računi podjetja ali ekipe, ki potrebujejo pozornost.",
+      "Pravila samodejnega dostopa ekipe, ki jih je treba znova avtorizirati.",
+      "DeepCRM ne posodablja več orodij agentov ekipe.",
+      "Agenti, ki še vedno uporabljajo model, ki je bil izklopljen.",
+      "Krediti, ki so pošli, ali samodejno polnjenje, ki potrebuje pozornost."
+    ],
+    "after": [
+      "Ko nič ne čaka, stran pove <strong>Nič ne potrebuje odločitve</strong>. Če česa ne more preveriti, to pove, da prazen seznam ne bi pomenil, da je vse v redu."
+    ]
+  },
+  "create": {
+    "title": "Ustvarite ekipo",
+    "text": [
+      "Lastniki in skrbniki organizacije lahko dodajo ekipo organizaciji, v kateri so. To zahteva Nessie, ki osebe prijavlja z UnlikeOtherAI."
+    ],
+    "steps": [
+      "Odprite ime ali sliko trenutne ekipe, nato izberite <strong>Dodaj ekipo ali družino</strong>.",
+      "Izberite zavihek <strong>V</strong> z imenom vaše organizacije.",
+      "Vnesite <strong>Ime</strong>. Preverite <strong>Address</strong> ali vpišite svojega.",
+      "Pritisnite <strong>Ustvari ekipo</strong>."
+    ],
+    "after": [
+      "Nessie odpre novo ekipo. Če namesto tega želite ustvariti ločeno organizacijo, glejte <install>Začnite z oblakom Nessie</install>."
+    ]
+  },
+  "address": {
+    "title": "Preimenujte ekipo in spremenite njen naslov",
+    "text": [
+      "V Adminu odprite <strong>Ekipe</strong> in pritisnite ekipo. Zavihek <strong>Splošno</strong> vsebuje njeno ime, naslov, sliko in ponudnika klicev."
+    ],
+    "steps": [
+      "Preklopite na ekipo, ki jo želite spremeniti. Pri UnlikeOtherAI je ekipo mogoče preimenovati samo znotraj nje.",
+      "Vpišite novo <strong>Ime ekipe</strong>, nato pritisnite Enter ali pojdite na drugo polje. Ime se shrani.",
+      "Če želite spremeniti naslov, vpišite nov <strong>Address</strong> ekipe. Preberite vrstico, ki prikazuje stari in novi naslov, nato pritisnite <strong>Spremeni naslov</strong>."
+    ],
+    "items": [
+      "Stari naslov preneha delovati takoj, ko ga spremenite.",
+      "Naslov ima od 2 do 63 znakov: črke, številke in vezaje. Začne se in konča s črko ali številko, nima dveh vezajev zapored in ni sestavljen samo iz številk. Nekatere besede so rezervirane.",
+      "Ime pripada vaši ekipi pri UnlikeOtherAI, zato preimenovanje tukaj pomeni preimenovanje tudi v drugih izdelkih UnlikeOtherAI."
+    ]
+  },
+  "picture": {
+    "title": "Nastavite sliko ekipe",
+    "steps": [
+      "Preklopite na ekipo, jo odprite iz <strong>Ekipe</strong> v Adminu in poiščite <strong>Avatar ekipe</strong> na zavihku <strong>Splošno</strong>.",
+      "Pritisnite <strong>Naloži sliko</strong> in izberite sliko PNG, JPEG ali WebP do 1 MB. Najbolje delujejo kvadratne slike.",
+      "Če se želite vrniti na ustvarjeno sliko, pritisnite <strong>Odstrani</strong>."
+    ],
+    "after": [
+      "To lahko spremenijo samo lastniki in skrbniki organizacije. Sliko hrani UnlikeOtherAI, zato se prikaže tudi za to ekipo v drugih izdelkih UnlikeOtherAI. Je ločena od logotipa organizacije."
+    ]
+  },
+  "calls": {
+    "title": "Izberite, kje se odprejo klici ekipe",
+    "text": [
+      "Pod <strong>Klici</strong> na zavihku <strong>Splošno</strong> ekipe izberite <strong>Google Meet</strong>, <strong>Jitsi</strong> ali <strong>Microsoft Teams</strong>. Ponudnika, ki ni nastavljen za vaš Nessie, ni mogoče izbrati. Glejte <calls>Klici</calls>."
+    ]
+  },
+  "overrides": {
+    "title": "Preverite, kaj ekipa prepisuje",
+    "text": [
+      "Zavihek <strong>Prepisi</strong> prikazuje nastavitve, ki veljajo za eno ekipo, od kod prihaja vsaka in ali je zaklenjena. Pritisnite vrstico, da odprete stran, na kateri se ta nastavitev spremeni."
+    ],
+    "steps": [
+      "Preklopite na ekipo. Zavihek druge ekipe vas najprej prosi, naj preklopite nanjo.",
+      "Odprite ekipo iz <strong>Ekipe</strong> in izberite <strong>Prepisi</strong>."
+    ],
+    "items": [
+      "<strong>Modeli</strong>: <strong>Kje se izvajajo modeli</strong> in <strong>Lokalni računalniki</strong>.",
+      "<strong>Agenti</strong>: <strong>Slog portreta agenta</strong> in <strong>Časovni pas</strong>.",
+      "<strong>Povezave</strong>: <strong>Povezani predali</strong>, <strong>Dostop do brskalnika</strong> in <strong>Domača stran</strong>.",
+      "<strong>Dokumenti</strong>: <strong>Deljenje dokumentov</strong>.",
+      "<strong>Skrivnosti</strong>: <strong>Razpoložljivi ključi</strong>."
+    ],
+    "after": [
+      "Zasivljena vrstica pove, kdo lahko odpre to nastavitev."
+    ]
+  },
+  "profile": {
+    "title": "Nastavite ime, logotip in časovni pas organizacije",
+    "steps": [
+      "Odprite <strong>Organizacija</strong> v Adminu. Na zavihku <strong>Profil</strong> ste.",
+      "Spremenite <strong>Ime organizacije</strong>, nato pritisnite Enter ali pojdite na drugo polje.",
+      "Pod <strong>Logotip</strong> pritisnite <strong>Naloži logotip</strong> ali <strong>Zamenjaj logotip</strong>, postavite sliko in pritisnite <strong>Shrani logotip</strong>. Najbolje deluje kvadratna slika PNG ali JPG.",
+      "Pod <strong>Časovni pas</strong> izberite privzetega za organizacijo in, če želite, še za ekipo, v kateri ste."
+    ],
+    "after": [
+      "Logotip se prikaže v stranski vrstici in na prijavnem zaslonu. Pri UnlikeOtherAI pomeni preimenovanje organizacije tukaj preimenovanje povsod, kjer se ta račun uporablja.",
+      "Privzeti časovni pas velja za osebe, ki si ga niso nastavile same, in za agentsko delo, ki ga nihče ni sprožil, na primer urnik. Ne spremeni časovnega pasu nobene osebe."
+    ]
+  },
+  "theme": {
+    "title": "Dajte organizaciji lastne barve",
+    "text": [
+      "Tema organizacije je ponujena vsem v organizaciji in je privzeta za vsakogar, ki si ni izbral teme. Ljudje lahko še vedno izberejo katero koli drugo temo v <yourSettings>Vaših nastavitvah</yourSettings>."
+    ],
+    "steps": [
+      "Odprite <strong>Organizacija</strong> v Adminu in izberite zavihek <strong>Videz</strong>.",
+      "Pod <strong>Videz</strong> izberite <strong>Svetla</strong> ali <strong>Temna</strong>.",
+      "Izberite barvo <strong>Poudarek</strong>, nato <strong>Ozadje</strong>. Izklopite <strong>Izpelji iz poudarka</strong>, če želite sami izbrati barvo <strong>Stranske vrstice</strong>.",
+      "Preberite <strong>Preverja</strong> ob poljih."
+    ],
+    "after": [
+      "Aplikacija prikazuje vaše barve, medtem ko ste na tej strani, in vaša lastna tema se vrne, ko odidete. Če želite obdržati temo organizacije, jo izberite pod Videz v <yourSettings>Vaših nastavitvah</yourSettings>.",
+      "Spremembe se shranjujejo sproti. Kombinacija, ki ne prestane zavirajočega preverjanja, na primer poudarek, ki se ne loči od ozadja, se ne shrani, dokler je ne popravite. <strong>Preverja</strong> opozori tudi na stvari, ki so dovoljene, vendar težko berljive.",
+      "Če se želite vrniti na standardne teme, pritisnite <strong>Odstrani temo</strong>. Vsi, ki si niso izbrali teme, se vrnejo na Sandstone."
+    ]
+  },
+  "ownAddress": {
+    "title": "Lastni naslov ekipe",
+    "text": [
+      "Lahko kažete domeno, ki jo imate, na eno ekipo. Ko jo odprete, se ljudje preusmerijo na običajen naslov ekipe, ki še naprej deluje."
+    ],
+    "steps": [
+      "Preklopite na ekipo. Odprite <strong>Admin</strong> → <strong>Podjetje</strong> ali <strong>Organizacija</strong> → <strong>Profil</strong> → <strong>Lastna domena za to ekipo</strong>.",
+      "Vnesite domeno brez protokola, vrat ali poti in pritisnite <strong>Shrani domeno</strong>.",
+      "Pri svojem ponudniku domene dodajte zapisa CNAME in TXT, ki ju prikaže Nessie. Uporabite način samo DNS. Za korensko domeno uporabite poenostavljen CNAME ali ALIAS.",
+      "Pritisnite <strong>Preveri DNS</strong>. Ko sta oba zapisa pravilna, stran pove <strong>Oba zapisa DNS sta pravilna.</strong> in prikaže povezani naslov."
+    ],
+    "after": [
+      "Spremembe DNS lahko potrebujejo čas, da dosežejo vse razreševalnike. Če test ne uspe, stran pove, kateri zapis popraviti. Če želite nehati uporabljati svojo domeno, pritisnite <strong>Odklopi domeno</strong>.",
+      "To stran vidijo samo lastniki in skrbniki organizacije na Nessie s prijavo UnlikeOtherAI. Če piše, da lastne domene niso nastavljene, vaš Nessie teh ne ponuja."
+    ]
+  },
+  "delete": {
+    "title": "Izbrišite ekipo",
+    "text": [
+      "Brisanje ekipe jo arhivira in ustavi njen obračun. Vsi izgubijo dostop, vključno s povezanimi računalniki in programi, prijavljenimi kot osebe. Arhivira tudi ekipo v UnlikeOtherAI in vsakem izdelku, povezanem z njo.",
+      "Nič se ne izbriše. Ekipa je označena za trajno brisanje, to brisanje pa je zadržano."
+    ],
+    "steps": [
+      "Preklopite na ekipo, ki jo želite izbrisati.",
+      "Odprite <strong>Admin</strong> → <strong>Napredno</strong> in izberite <strong>Nevarno</strong>.",
+      "Pritisnite <strong>Izbriši ekipo</strong>, nato <strong>Da, nadaljuj</strong>.",
+      "Preberite drugo vprašanje in pritisnite <strong>Da, izbriši ekipo</strong>. Če želite ustaviti na katerem koli vprašanju, pritisnite <strong>Ohrani ekipo</strong>."
+    ],
+    "after": [
+      "To lahko naredi samo lastnik ali skrbnik organizacije, prijavljen z UnlikeOtherAI. Skrbniki ekipe lahko odprejo <strong>Nevarno</strong>, vendar ne morejo izbrisati ekipe."
+    ]
+  },
+  "archived": {
+    "title": "Potem ko je ekipa arhivirana",
+    "text": [
+      "Nessie prikaže <strong>Arhiviranje</strong> in ime ekipe, medtem ko ustavlja obračun. To lahko traja nekaj minut. Nato potrdi, da je ekipa arhivirana, da so vsi odjavljeni in da je obračun ustavljen. Pritisnite <strong>Nadaljuj na prijavo</strong>.",
+      "Če vidite <strong>Arhiviranje ni potrjeno</strong>, sta obračun in dostop morda še aktivna. Preverite povezavo in pritisnite <strong>Poskusi znova</strong>. <strong>Odidi brez potrditve</strong> vas pelje na prijavo brez te potrditve.",
+      "Druge ekipe in naročnine za celotno organizacijo niso prizadete. Že izvedena plačila, stanja in pravni zapisi ostanejo shranjeni."
+    ]
+  },
+  "words": {
+    "title": "Kaj pomenijo besede",
+    "terms": [
+      {
+        "term": "Organizacija",
+        "meaning": "Vaše podjetje ali skupina. Hrani ekipe, osebe in obračun."
+      },
+      {
+        "term": "Ekipa",
+        "meaning": "Ločen prostor za delo, s svojimi projekti, pogovori in agenti."
+      },
+      {
+        "term": "Projekt",
+        "meaning": "Del dela znotraj ene ekipe."
+      },
+      {
+        "term": "Za celotno organizacijo",
+        "meaning": "Ekipa, v kateri so vsi v organizaciji, vključno z ljudmi, ki se pridružijo pozneje."
+      },
+      {
+        "term": "Nastavljeno z organizacijo, Zaklenjeno z organizacijo",
+        "meaning": "Na <strong>Prepisi</strong>: od kod vrednost prihaja in ali jo ekipa lahko spremeni."
+      }
+    ]
+  }
+}

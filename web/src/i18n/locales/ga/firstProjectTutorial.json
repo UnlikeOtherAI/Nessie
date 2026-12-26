@@ -1,0 +1,72 @@
+{
+  "goal": {
+    "title": "Cad a dhéanfaidh tú",
+    "text": [
+      "Pleanálfaidh tú biachlár an earraigh de chaifé ar chlár: tionscadal, clár, trí ticéad, agus ceann de na ticéid sin déanta ag gníomhaire."
+    ],
+    "items": [
+      "Ní mór duit a bheith ina úinéir nó riarthóir eagraíochta (féach <roles>Leibhéil rochtana</roles>), toisc gur iadsan amháin a thugann don ghníomhaire uirlisí ticéad agus an riail a thosaíonn é.",
+      "Ní mór duit gníomhaire príobháideach a bheith agat a bhfuil tú i do shealbhóir air, le samhail roghnaithe. Féach <firstAgent>Cruthaigh do chéad ghníomhaire</firstAgent> agus, don difríocht idir príobháideach agus roinnte, <sharing>Cé atá in ann é a úsáid agus cé atá in ann é a athrú</sharing>."
+    ]
+  },
+  "project": {
+    "title": "1. Déan an tionscadal agus a chlár",
+    "steps": [
+      "I <strong>Tionscadail</strong>, roghnaigh <strong>Tionscadal nua</strong>. Osclaíonn an dialóg <strong>Cruthaigh tionscadal</strong>.",
+      "Clóscríobh <strong>Biachlár an earraigh</strong> faoi <strong>Ainm</strong> agus roghnaigh <strong>Cruthaigh tionscadal</strong>. Osclaíonn an tionscadal agus clár amháin air cheana féin, <strong>Príomhchlár</strong>.",
+      "Sa liosta <strong>Tionscadail</strong>, faoi <strong>Biachlár an earraigh</strong>, roghnaigh <strong>Clár nua</strong>, an cnaipe breise in aice le <strong>Cláir</strong>. Osclaíonn an dialóg <strong>Clár nua</strong>.",
+      "Clóscríobh <strong>Seoladh an bhiachláir</strong> faoi <strong>Ainm</strong>, coinnigh <strong>Tosaigh leis na colúin réamhshocraithe</strong> agus roghnaigh <strong>Cruthaigh clár</strong>. Osclaíonn an clár nua leis na colúin <strong>Le déanamh</strong>, <strong>Ar siúl</strong>, <strong>Athbhreithniú</strong> agus <strong>Déanta</strong>."
+    ]
+  },
+  "tickets": {
+    "title": "2. Cuir trí ticéad leis agus bog ceann amháin",
+    "steps": [
+      "Ar <strong>Seoladh an bhiachláir</strong>, roghnaigh <strong>Tasc nua</strong>, clóscríobh <strong>Mol trí mhias an earraigh</strong> faoi <strong>Teideal</strong> agus roghnaigh <strong>Cruthaigh tasc</strong>. Tagann an ticéad le feiceáil faoi <strong>Le déanamh</strong>.",
+      "Cuir dhá cheann eile leis ar an mbealach céanna, le teidil <strong>Priceáil na miasa nua</strong> agus <strong>Priontáil na cártaí biachláir</strong>. Tá trí chárta faoi <strong>Le déanamh</strong> anois.",
+      "Tarraing an cárta <strong>Priceáil na miasa nua</strong> go <strong>Ar siúl</strong>. Fanann sé ansin, agus is é stádas an cholúin sin anois atá aige."
+    ],
+    "after": [
+      "Féach <columns>Colúin</columns> le haghaidh cad a chiallaíonn colún."
+    ]
+  },
+  "agent": {
+    "title": "3. Socraigh an gníomhaire chun ticéid a oibriú",
+    "text": [
+      "Ní thosaíonn gníomhaire ar ticéad go dtí go mbíonn na huirlisí le húsáid aige agus riail a deir gur chóir dó tosú."
+    ],
+    "steps": [
+      "Oscail <strong>Admin</strong> → <strong>Gníomhairí</strong> → <strong>Liomsa</strong>, roghnaigh do ghníomhaire, ansin <strong>Ardchéimnithe</strong> → <strong>Rochtain</strong>. Faoi <strong>Uirlisí agus aipeanna</strong>, i <strong>Tionscadail & ticéid</strong>, cas ar <strong>Léigh ticéad</strong>, <strong>Déan trácht ar ticéad</strong> agus <strong>Bog ticéad</strong>. Sábháiltear gach lasc de réir mar a bhrúnn tú é.",
+      "Roghnaigh an cluaisín <strong>Spreagthaí</strong>, ansin <strong>Cuir spreagadh leat féin</strong>. Faoi <strong>Ainm an spreagaidh</strong>, clóscríobh <strong>Ticéid biachláir an earraigh</strong>, agus roghnaigh an cineál spreagaidh <strong>Athrú ticéid</strong>. Taispeánann an fhoirm socruithe an ticéid.",
+      "Roghnaigh <strong>Biachlár an earraigh</strong> faoi <strong>Tionscadal oibre</strong> agus <strong>Seoladh an bhiachláir</strong> faoi <strong>Clár</strong>. Faoi <strong>Treoracha an tsreabhadh oibre</strong>, scríobh: <em>Léigh an ticéad. Cuir trácht leis le trí smaoineamh ar mhias an earraigh, líne amháin don chuid. Ansin bog an ticéad go Athbhreithniú.</em> Roghnaigh <strong>Cruthaigh spreagadh</strong>. Tá an spreagadh liostaithe ar an gcluaisín <strong>Spreagthaí</strong>."
+    ]
+  },
+  "handover": {
+    "title": "4. Tabhair an ticéad don ghníomhaire",
+    "steps": [
+      "Ar ais go <strong>Tionscadail</strong> → <strong>Biachlár an earraigh</strong> → <strong>Seoladh an bhiachláir</strong> agus oscail <strong>Mol trí mhias an earraigh</strong>. Faoi <strong>Sannaí</strong>, roghnaigh do ghníomhaire. Sábhálann an rogha láithreach agus tosaíonn an obair.",
+      "Sa ticéad céanna, roghnaigh <strong>Oscail an snáithe oibre</strong>. Feiceann tú an gníomhaire ag obair, agus postálann sé a dhul chun cinn ann."
+    ],
+    "after": [
+      "Tagann cárta <strong>Obair thosaithe</strong> le feiceáil freisin i do chomhrá leis an ngníomhaire, faoi <strong>Ar siúl</strong>. Féach <started>Nuair a thosaíonn gníomhaire ar do ticéad</started>."
+    ]
+  },
+  "check": {
+    "title": "Seiceáil gur oibrigh sé",
+    "text": [
+      "Tá trácht nua ar an ticéad le trí smaoineamh ar mhias, agus tá a chárta i <strong>Athbhreithniú</strong>. Mura bhfuil:"
+    ],
+    "items": [
+      "Deir an ticéad <strong>Níor cumraíodh aon spreagadh don sannadh seo.</strong> Tá an riail ar iarraidh, nó ainmníonn sí clár eile. Seiceáil <strong>Tionscadal oibre</strong> agus <strong>Clár</strong> ar an spreagadh, ansin roghnaigh an gníomhaire faoi <strong>Sannaí</strong> arís. Féach <trigger>Tosaigh obair ó ticéad</trigger>.",
+      "Rith an gníomhaire ach níor chuir sé trácht leis nó níor bhog sé an cárta. Seiceáil na trí lasc uirlisí i gcéim 3; féach <access>Roghnaigh cad is féidir leis a úsáid</access>."
+    ]
+  },
+  "next": {
+    "title": "An chéad chéim eile",
+    "items": [
+      "<trigger>Tosaigh obair ó ticéad</trigger>: tosaigh obair nuair a thagann ticéad isteach i gcolún, agus roghnaigh cad a chríochnaíonn é.",
+      "<projectCreate>Cruthaigh tionscadal</projectCreate>: infheictheacht, baill agus socruithe.",
+      "<knowledge>Cuir do cháipéisí san áit ina bhfuil an fhoireann agus na gníomhairí in ann iad a úsáid</knowledge>.",
+      "<coding>Cuir gníomhaire ag scríobh cóid do ticéad</coding>."
+    ]
+  }
+}

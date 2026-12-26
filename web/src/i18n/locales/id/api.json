@@ -2,7 +2,7 @@
   "what": {
     "heading": "Apa itu API",
     "oneApi": "API HTTP Nessie mengembalikan JSON. Gunakan rute dan format permintaan yang dijelaskan di sini untuk integrasi yang masuk sebagai seseorang.",
-    "versioning": "Rute HTTP yang dijelaskan di sini menggunakan <code>/api</code> tanpa segmen versi. Klien MCP jarak jauh menggunakan <code>POST /mcp</code> dan dokumen penemuannya."
+    "versioning": "Sebagian besar rute berada di bawah <code>/api/v1/</code> diikuti nama bagian seperti <code>tasks</code> atau <code>knowledge</code>. Masuk, pemeriksaan kesehatan, dan penerima untuk layanan luar berada di bawah <code>/api</code> tanpa segmen versi. Klien MCP jarak jauh memakai <code>POST /mcp</code> dan dokumen penemuannya."
   },
   "baseUrl": {
     "heading": "URL dasar",
@@ -12,7 +12,7 @@
   "auth": {
     "heading": "Autentikasi",
     "intro": "Setiap permintaan di luar sejumlah kecil rute publik yang memang sengaja dibuat membawa token akses dalam header standar:",
-    "token": "API menerbitkan token sesi berumur singkat setelah login. Gunakan token tersebut sebagai kredensial bearer dan perbarui sesi sesuai kebutuhan. <strong>Kunci akses</strong> di Nessie menyimpan rahasia untuk alat dan integrasi. Untuk akses API HTTP, gunakan alur login di bawah.",
+    "token": "API menerbitkan token sesi berumur pendek setelah masuk. Gunakan token itu sebagai kredensial bearer Anda dan perbarui sesi bila diperlukan. Tidak ada kunci API pribadi: program yang bertindak atas nama Anda masuk sebagai Anda. Layar <strong>Kunci akses</strong> di Nessie menyimpan kredensial yang dipakai agen dan alat untuk menjangkau layanan lain. Layar itu tidak membuat kunci untuk API ini. Mengirim peristiwa masuk melalui webhook memakai kuncinya sendiri, dijelaskan di <hooks>Mengirim peristiwa ke Nessie</hooks>.",
     "getting": {
       "heading": "Mendapatkan token",
       "session": "<code>POST /api/auth/session</code> membuat sesi. Ia merespons dengan token akses dan identitas pemanggil, serta mengatur token pembaruan sebagai cookie HTTP-only yang terpisah.",
@@ -37,7 +37,7 @@
     },
     "other": {
       "heading": "Kredensial yang bukan token sesi",
-      "body": "Ada dua kredensial bearer lain, dan tidak satu pun adalah kunci serba guna. Kredensial perangkat suara hanya diterima pada rute panggilan suara; kredensial akses agen hanya diterima pada endpoint MCP. Menyerahkan salah satunya di tempat lain ditolak dengan <code>403</code> yang menyebut kredensial tersebut, dan tidak diulangi sebagai sesi yang lebih lemah — lihat <mcp>MCP dan alat terhubung</mcp> untuk cara kredensial agen diterbitkan."
+      "body": "Kredensial perangkat suara dan kredensial akses agen juga merupakan kredensial bearer, dan keduanya bukan kunci untuk keperluan umum. Kredensial perangkat suara hanya diterima pada rute panggilan suara; kredensial akses agen hanya diterima pada endpoint MCP. Jika salah satunya dikirim di tempat lain, permintaan ditolak dengan <code>403</code> yang menyebut kredensialnya, dan tidak dicoba ulang sebagai sesi yang lebih lemah. Lihat <mcp>MCP dan alat yang terhubung</mcp> untuk cara kredensial agen diterbitkan. Webhook memiliki kuncinya sendiri, yang hanya berfungsi pada <hooks>alamat penerimanya</hooks>."
     }
   },
   "firstRequest": {
@@ -108,87 +108,207 @@
     "columns": {
       "family": "Keluarga",
       "prefix": "Awalan",
-      "covers": "Yang dicakupnya"
+      "covers": "Yang dicakupnya",
+      "who": "Siapa yang boleh memanggilnya"
     },
     "rows": {
       "agents": {
         "covers": "Definisi agen, pengikatan salurannya, percakapan, daftar tugas, dan statusnya.",
-        "family": "Agen"
+        "family": "Agen",
+        "who": "Anggota, untuk agen yang dapat mereka lihat. Perubahan bergantung pada hak Anda atas agen."
       },
       "approvals": {
         "covers": "Antrean tindakan yang tidak boleh diambil agen secara sepihak, dan satu panggilan untuk menyelesaikannya.",
-        "family": "Persetujuan"
+        "family": "Persetujuan",
+        "who": "Anggota yang boleh memutuskan permintaan."
       },
       "audit": {
-        "covers": "Jejak audit organisasi yang berantai hash, dengan endpoint verifikasi. Pemilik dan admin.",
-        "family": "Audit"
+        "covers": "Jejak audit organisasi yang berantai hash, dengan endpoint verifikasi.",
+        "family": "Audit",
+        "who": "Pemilik dan admin organisasi."
       },
       "auth": {
         "covers": "Masuk, pembaruan, keluar, identitas saat ini, dan sesi milik seseorang.",
-        "family": "Autentikasi"
+        "family": "Autentikasi",
+        "who": "Rute masuk terbuka. Sisanya bekerja dengan masuk Anda sendiri."
       },
       "calls": {
         "covers": "Panggilan dalam saluran, serta sesi asisten suara, transkrip, dan token perangkat.",
-        "family": "Panggilan dan suara"
+        "family": "Panggilan dan suara",
+        "who": "Anggota, untuk kanal yang mereka ikuti."
       },
       "channels": {
         "covers": "Model percakapan: saluran menampung utas, utas menampung pesan, dan balasan bersarang di bawah akar.",
-        "family": "Saluran dan utas"
+        "family": "Saluran dan utas",
+        "who": "Anggota, untuk kanal yang dapat mereka lihat."
       },
       "connectedTools": {
         "covers": "Server MCP yang dipanggil instans ini. Lihat <mcp>MCP dan alat terhubung</mcp>.",
-        "family": "Alat terhubung"
+        "family": "Alat terhubung",
+        "who": "Anggota, dalam batas yang dapat mereka kelola."
       },
       "cost": {
-        "covers": "Pencatatan token dan biaya, anggaran, dan waktu eksekusi; secara terpisah, kredit dan isi ulang saldo. Pemilik dan admin.",
-        "family": "Biaya dan penggunaan"
+        "covers": "Pencatatan token dan biaya, anggaran, dan waktu proses; terpisah, paket, kredit, dan isi ulang.",
+        "family": "Biaya dan penggunaan",
+        "who": "Buku besar: hanya operator platform. Penagihan: orang yang sudah masuk, dalam batas yang diizinkan layanan penagihan."
       },
       "executors": {
         "covers": "Komputer tempat agen bekerja, lingkungannya, dan saluran tempat Nessie Computer terhubung.",
-        "family": "Komputer"
+        "family": "Komputer",
+        "who": "Orang yang komputernya dibagikan. Nessie Computer tersambung dengan kredensialnya sendiri."
       },
       "health": {
-        "covers": "Keaktifan dan kesiapan, keduanya publik. <code>/api/health/ready</code> juga memeriksa basis data.",
-        "family": "Kesehatan"
+        "covers": "Keaktifan dan kesiapan. <code>/api/health/ready</code> juga memeriksa basis data.",
+        "family": "Kesehatan",
+        "who": "Siapa saja."
       },
       "knowledge": {
         "covers": "Ruang berisi halaman dan berkas berversi, dengan komentar, tautan balik, dan pencarian.",
-        "family": "Pengetahuan"
+        "family": "Pengetahuan",
+        "who": "Anggota, untuk apa yang dibagikan kepada mereka."
       },
       "mail": {
         "covers": "Kotak surat terhubung, kotak surat agen, dan draf yang ditulis agen untuk disetujui seseorang.",
-        "family": "Email"
+        "family": "Email",
+        "who": "Pemilik kotak surat dan orang yang dibagikan kotak surat itu."
       },
       "organisation": {
-        "covers": "Administrasi penyewa, tim, dan keanggotaan, termasuk undangan.",
-        "family": "Organisasi dan tim"
+        "covers": "Administrasi organisasi, tim, dan keanggotaan, termasuk undangan.",
+        "family": "Organisasi dan tim",
+        "who": "Anggota dapat membaca sebagian. Pemilik dan admin mengelolanya."
       },
       "projects": {
-        "covers": "Pelacakan pekerjaan: papan dan kolom di bawah sebuah proyek, tugas di atasnya, dan iterasi atas semua itu.",
-        "family": "Proyek dan papan"
+        "covers": "Pelacakan pekerjaan: papan dan kolom di bawah proyek, dan tugas di dalamnya.",
+        "family": "Proyek dan papan",
+        "who": "Anggota, untuk proyek yang dapat mereka buka."
       },
       "runs": {
         "covers": "Eksekusi agen yang sedang berjalan: batalkan, lanjutkan, mulai ulang, ikat ke komputer.",
-        "family": "Eksekusi"
+        "family": "Eksekusi",
+        "who": "Anggota yang dapat melihat prosesnya. Menghentikan atau mengubahnya memerlukan hak atasnya."
       },
       "search": {
         "covers": "Satu pencarian di seluruh tim yang dipilih, yang hanya mengembalikan apa yang boleh Anda baca dan menyebutkan apa yang dicari.",
-        "family": "Pencarian"
+        "family": "Pencarian",
+        "who": "Anggota."
       },
       "secrets": {
         "covers": "Penyimpanan kredensial hanya-tulis dengan izin eksplisit, dan nilai konfigurasi yang berlapis.",
-        "family": "Rahasia dan pengaturan"
+        "family": "Rahasia dan pengaturan",
+        "who": "Anggota untuk entri mereka sendiri. Entri bersama memerlukan hak atas tim atau agen itu."
       },
       "triggers": {
         "covers": "Jadwal dan webhook yang memulai pekerjaan agen, beserta riwayat pemicuannya.",
-        "family": "Pemicu"
+        "family": "Pemicu",
+        "who": "Anggota, untuk pemicu yang dapat mereka lihat. Perubahan memerlukan hak atas pemicu."
       },
       "uploads": {
         "covers": "Unggah berkas terlebih dahulu, lalu tautkan id yang dikembalikan ke sebuah pesan.",
-        "family": "Unggahan"
+        "family": "Unggahan",
+        "who": "Anggota."
+      },
+      "agentLibrary": {
+        "covers": "Toko agen, templat agen, dan keterampilan yang dapat dipakai agen.",
+        "family": "Pustaka agen",
+        "who": "Anggota. Beberapa perubahan memerlukan admin atau operator platform."
+      },
+      "workPlanning": {
+        "covers": "Papan luar yang terhubung, tujuan, kumpulan tugas batch, dan papan bersama.",
+        "family": "Perencanaan kerja",
+        "who": "Anggota, untuk proyek yang dapat mereka buka."
+      },
+      "workflows": {
+        "covers": "Definisi alur kerja, pemasangan, dan prosesnya.",
+        "family": "Alur kerja",
+        "who": "Anggota. Beberapa perubahan memerlukan hak administrasi alur kerja."
+      },
+      "events": {
+        "covers": "Menerbitkan peristiwa bernama. Lihat <hooks>Mengirim peristiwa ke Nessie</hooks>.",
+        "family": "Peristiwa",
+        "who": "Pemilik dan admin organisasi."
+      },
+      "policy": {
+        "covers": "Aturan kebijakan dan pemeriksaan tentang apa yang diizinkan.",
+        "family": "Aturan akses",
+        "who": "Aturan: operator platform. Memeriksa akses Anda sendiri: anggota."
+      },
+      "receivers": {
+        "covers": "Alamat yang menerima pengiriman dari sistem lain. Lihat <hooks>Mengirim peristiwa ke Nessie</hooks>.",
+        "family": "Webhook masuk",
+        "who": "Siapa saja yang memegang kunci, tanda tangan, atau alamat rahasia webhook."
+      },
+      "people": {
+        "covers": "Profil, status, pengawasan, dan perlindungan.",
+        "family": "Orang",
+        "who": "Anggota. Sebagian bagian dibatasi untuk orangnya sendiri, atasannya, atau peninjau."
+      },
+      "clientWork": {
+        "covers": "Percakapan pelanggan, kontak, pelanggan, impor, dan Kotak keluar.",
+        "family": "Klien",
+        "who": "Anggota dengan akses Klien, untuk apa yang diizinkan aturan akses mereka."
+      },
+      "clientChannels": {
+        "covers": "Saluran pelanggan yang terhubung, obrolan situs web, agen situs, dan penyiapan penyedia.",
+        "family": "Saluran klien",
+        "who": "Anggota dengan hak atas kanal. Sebagian penyiapan memerlukan pemilik atau admin."
+      },
+      "crm": {
+        "covers": "Catatan CRM, profil, saran, dan sinkronisasi HubSpot.",
+        "family": "Sinkronisasi CRM",
+        "who": "Anggota yang memiliki akses ke catatan."
+      },
+      "calendars": {
+        "covers": "Kalender Nessie dan akun Google yang terhubung.",
+        "family": "Kalender dan Google",
+        "who": "Orang yang menghubungkan akun, dan orang yang kalendernya dibagikan."
+      },
+      "phone": {
+        "covers": "Nomor, pengaturan pesan teks, dan suara.",
+        "family": "Telepon dan pesan teks",
+        "who": "Anggota dengan hak atas nomor. Pembelian dan penyiapan dibatasi lebih lanjut."
+      },
+      "finance": {
+        "covers": "Kas, faktur, tagihan pemasok, buku besar, penggajian, dan pajak.",
+        "family": "Keuangan",
+        "who": "Orang yang diberi akses Keuangan. Setiap tindakan diperiksa terhadap izin mereka."
+      },
+      "tables": {
+        "covers": "Skema, baris, tampilan tersimpan, dan impor untuk basis data tim, jika diaktifkan.",
+        "family": "Tabel tim",
+        "who": "Anggota, untuk tabel yang dapat mereka baca atau ubah."
+      },
+      "models": {
+        "covers": "Penyedia, model, perutean, tingkat, langganan model pribadi, dan model lokal.",
+        "family": "Model AI",
+        "who": "Penyedia, model, dan perutean: pemilik dan admin organisasi. Langganan: setiap orang untuk miliknya sendiri."
+      },
+      "apps": {
+        "covers": "Toko aplikasi, sambungan aplikasi, produk, dan alat.",
+        "family": "Apps dan alat",
+        "who": "Anggota untuk sambungan mereka sendiri. Alat bersama dan persetujuan memerlukan pemilik atau admin."
+      },
+      "dashboards": {
+        "covers": "Dasbor, widget, dan sumber datanya.",
+        "family": "Dasbor",
+        "who": "Anggota, untuk dasbor yang dibagikan kepada mereka."
+      },
+      "devSessions": {
+        "covers": "Sesi pengodean dan sesi peramban yang berjalan di komputer.",
+        "family": "Pengodean dan peramban",
+        "who": "Pemilik komputer dan orang yang komputernya dibagikan."
+      },
+      "platform": {
+        "covers": "Operasi seluruh deployment, pengumuman, dan penyiapan push.",
+        "family": "Operasi platform",
+        "who": "Operator platform."
+      },
+      "publicForms": {
+        "covers": "Skrip agen situs, pendaftaran buletin, formulir kontak, dan obrolan situs web.",
+        "family": "Situs web publik",
+        "who": "Pengunjung situs web, dalam pemeriksaan milik setiap rute."
       }
     },
-    "rights": "Hak ditegakkan per rute, bukan per keluarga. Secara garis besar: log audit, buku besar biaya, aturan kebijakan, dan bidang kendali inferensi adalah permukaan untuk pemilik dan admin organisasi, sedangkan percakapan, proyek, pengetahuan, dan persetujuan terbuka bagi anggota mana pun dan dipersempit sesuai dengan apa yang benar-benar dapat dilihat anggota tersebut."
+    "rights": "Hak diterapkan per rute, bukan per keluarga, jadi kolom terakhir adalah ringkasan. Tim yang dipilih adalah batas data: permintaan yang sudah masuk bekerja di dalam satu tim, dan menjadi pemilik organisasi tidak membuka konten tim lain. Operator platform adalah orang yang menjalankan deployment, yang tidak sama dengan pemilik organisasi."
   },
   "examples": {
     "heading": "Contoh lengkap",
@@ -208,6 +328,32 @@
       "created": "Pesan baru berupa <code>201</code>:",
       "replay": "Pengulangan dengan kunci idempotensi yang sama dijawab <code>200</code> dengan pesan asli dan <code>pendingAgentInvites</code> yang kosong, karena percobaan pertama sudah melakukan pemberitahuan dan pengiriman yang dijelaskan oleh array tersebut.",
       "refusals": "Dua penolakan pada rute ini perlu ditangani secara eksplisit. Konten yang melewati batas panjang chat menghasilkan <code>413 MESSAGE_TOO_LARGE</code>, dan respons yang tepat adalah mengunggah teks sebagai berkas. Konten yang secara struktur tampak seperti kredensial menghasilkan <code>422 SECRET_INTERCEPTED</code> — server menolak sebelum pesan disimpan, dikirim, atau dicatat, dan kredensial itu seharusnya berada di <code>/api/v1/workflows/secrets</code>."
+    }
+  },
+  "webhooks": {
+    "heading": "Mengirim peristiwa ke Nessie",
+    "intro": "Ada tiga cara bagi sistem lain untuk memberi tahu Nessie bahwa sesuatu telah terjadi. Pilih berdasarkan apa yang harus terjadi berikutnya: menaruh pesan di kanal, memulai agen, atau memunculkan peristiwa bernama yang dapat direspons pemicu yang cocok.",
+    "channel": {
+      "heading": "Kirim ke kanal",
+      "body": "Webhook kanal adalah alamat rahasia yang memposting apa yang Anda kirim sebagai pesan di satu kanal. Ini tidak membangunkan agen. Alamat itu adalah kredensialnya, jadi jaga kerahasiaannya. Buatlah di rincian kanal dan baca <channelDocs>Webhook kanal</channelDocs> untuk langkah-langkahnya.",
+      "format": "Kirim <code>POST</code> dengan isi JSON atau teks biasa hingga 64 KiB. Dalam JSON, pesan dibaca dari <code>text</code>, <code>content</code>, <code>message</code>, atau <code>markdown</code>, dengan <code>title</code> opsional; pesan dapat berisi hingga 8.000 karakter.",
+      "responses": "Pengiriman dijawab <code>200</code> dengan <code>duplicate</code>, <code>messageId</code>, dan <code>ok</code>. Mengulangi nilai <code>Idempotency-Key</code>, <code>X-Nessie-Delivery-Id</code>, atau <code>X-GitHub-Delivery</code> dijawab dengan <code>duplicate: true</code> dan tidak memposting apa pun yang baru. Alamat yang tidak dikenal dijawab <code>404</code>, kanal yang diarsipkan atau dihapus <code>410</code>, pesan kosong <code>400</code>, jenis konten lain <code>415</code>, dan terlalu banyak permintaan <code>429</code> (60 per menit untuk setiap webhook, 600 per menit untuk setiap alamat pengiriman)."
+    },
+    "trigger": {
+      "heading": "Mulai agen melalui pemicunya",
+      "body": "Pemicu webhook pada agen memulai agen itu ketika sebuah pengiriman tiba. Atur seperti dijelaskan di <automations>Otomatisasi agen</automations>. Ada dua alamat penerima, dan sebuah pemicu memakai salah satunya.",
+      "key": "Pemicu tanpa rahasia penandatanganan memakai alamat bersama dan kuncinya sendiri. Buka pemicu dan, di bawah <strong>Titik akhir webhook</strong>, pilih <strong>Buat rahasia</strong>. Kuncinya ditampilkan sekali. Kirimkan sebagai token bearer, atau di <code>X-Nessie-Trigger-Key</code>:",
+      "signed": "Pemicu dengan rahasia penandatanganan memiliki alamatnya sendiri dan tidak menerima kunci di sana atau di alamat bersama. Kirim <code>X-Nessie-Signature</code> berisi HMAC-SHA256 heksadesimal dari byte isi yang persis, dengan rahasia penandatanganan. Awalan <code>sha256=</code> diperbolehkan. Anda dapat memberikan rahasia penandatanganan, 16 sampai 2.048 karakter, sebagai <code>webhookSigningSecret</code> ketika membuat pemicu melalui API. Pemicu Sentry dan repositori justru memverifikasi tanda tangan milik penyedianya sendiri.",
+      "address": "Gunakan alamat yang ditampilkan di sini, yang diawali <code>/api/triggers</code>, di host API Anda. Alamat ini tidak berada di bawah <code>/api/v1</code>.",
+      "accepted": "Isinya harus JSON. Pengiriman masuk antrean dan dijawab <code>202</code> sebelum agen dimulai:",
+      "dedupe": "Untuk mencegah percobaan ulang memicu dua kali, kirim nilai yang sama di <code>X-Nessie-Delivery-Id</code>, <code>X-GitHub-Delivery</code>, atau <code>X-Request-Id</code>. Pengulangan dijawab <code>existing: true</code>. Tanpa salah satu dari ini, setiap permintaan memicu.",
+      "refusals": "Penolakan: <code>401</code> untuk kunci yang hilang atau tanda tangan yang salah, <code>403</code> untuk kunci yang tidak cocok dengan pemicu mana pun, <code>404</code> untuk alamat yang ditandatangani tanpa pemicu seperti itu, <code>409</code> ketika pemicu tidak tersedia atau agen tidak berada di kanal mana pun, <code>415</code> untuk isi yang bukan JSON, dan <code>429</code> dengan <code>Retry-After</code> ketika permintaannya terlalu banyak.",
+      "untrusted": "Pemicu yang diatur untuk menerima masukan dari orang atau sistem yang tidak Anda percaya hanya menerima isi JSON hingga 16 KiB, dan menjawab <code>429</code> ketika penerimaannya penuh."
+    },
+    "events": {
+      "heading": "Terbitkan peristiwa bernama",
+      "body": "<code>POST /api/v1/workflows/events</code> memunculkan peristiwa yang direspons oleh pemicu peristiwa sistem. Ini memerlukan token sesi, dan hanya pemilik atau admin organisasi yang dapat memanggilnya. Kirim <code>eventType</code>, dan jika perlu <code>payload</code> serta <code>dedupeKey</code>.",
+      "responses": "Jawabannya <code>202</code> dengan <code>accepted</code>, <code>eventType</code>, <code>existing</code>, dan <code>source</code>. Mengulangi <code>dedupeKey</code> untuk peristiwa yang sama dijawab <code>existing: true</code>. Nama yang dimunculkan Nessie sendiri ditolak dengan <code>400 EVENT_NAME_RESERVED</code>."
     }
   }
 }

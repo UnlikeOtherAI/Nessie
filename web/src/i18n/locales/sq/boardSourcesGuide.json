@@ -127,5 +127,29 @@
     "after": [
       "Këto lëvizje kërkojnë <strong>Lexim dhe shkrim</strong>. Kur dikush mbyll një çështje në GitHub, ajo shfaqet te <strong>E mbyllur</strong> pavarësisht mënyrës së mbylljes ose nëse ende ka etiketën e progresit."
     ]
+  },
+  "providers": {
+    "title": "Çfarë i nevojitet secilit ofrues",
+    "text": [
+      "Cilat butona shihni nën <strong>Llogaria</strong> varet nga mënyra si është konfiguruar Nessie-ja juaj. Jira dhe Trello shfaqen vetëm kur hyrja për to është konfiguruar."
+    ],
+    "terms": [
+      {
+        "term": "GitHub",
+        "meaning": "Hyni, ose ngjitni një shenjë personale qasjeje me lejet e listuara nën <before>Para se të filloni</before>. Nën <strong>Çfarë të sjellë</strong>, zgjidhni një depo ose projekt."
+      },
+      {
+        "term": "Jira",
+        "meaning": "Hyni në Jira. Nën <strong>Çfarë të sjellë</strong>, zgjidhni një projekt; lista tregon site-in dhe kodin e projektit pranë çdo emri."
+      },
+      {
+        "term": "Trello",
+        "meaning": "Hyni në Trello. Nën <strong>Çfarë të sjellë</strong>, zgjidhni një nga tabelat tuaja të hapura."
+      },
+      {
+        "term": "Linear",
+        "meaning": "Ngjitni një <strong>Çelës personal API</strong>, ose hyni aty ku ofrohet kjo. Krijoni çelësin në Linear nën Settings → Security & access. Jepini Lexim për të kopjuar një ekip në një tabelë, ose Lexim dhe shkrim nëse zhvendosja e një kartele këtu duhet të zhvendosë edhe çështjen. Nën <strong>Çfarë të sjellë</strong>, zgjidhni një ekip."
+      }
+    ]
   }
 }

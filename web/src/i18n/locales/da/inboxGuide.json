@@ -8,17 +8,23 @@
   "where": {
     "title": "Hvor du finder den",
     "items": [
-      "Åbn <strong>Kanaler</strong>. <strong>Indbakke</strong> er den første sektion i menuen, over <strong>Stjernemarkerede</strong>, <strong>Projekter</strong>, <strong>Kanaler</strong> og <strong>Direkte beskeder</strong>.",
+      "Åbn <strong>Kanaler</strong>. <strong>Indbakke</strong> er den første del af menuen, over <strong>Stjernemarkeret</strong>, <strong>Projekter</strong>, <strong>Delte kanaler</strong> og <strong>Direkte beskeder</strong>.",
       "<strong>Tråde</strong> og ulæste beskeder ligger nu i <strong>Indbakke</strong> og ikke i egne rækker øverst i menuen. Gamle links til post, tråde og ulæste åbner dér.",
-      "Vælg <strong>Åbn post</strong> under <strong>Dine indstillinger</strong> → <strong>Forbundne konti</strong> eller <strong>Administration</strong> → <strong>E-mailadresser</strong>."
+      "Vælg <strong>Åbn post</strong> under <strong>Dine indstillinger</strong> → <strong>Forbundne konti</strong> eller <strong>Administration</strong> → <strong>E-mailadresser</strong>.",
+      "Når en postkasse er forbundet, ligger den samme mail også under <clients>Clients</clients> › <strong>Postkasser</strong> › <strong>Alle</strong>."
     ]
   },
   "connect": {
     "title": "Forbind en e-mailkonto",
+    "text": [
+      "Du kan starte fra <strong>Dine indstillinger</strong> → <strong>Forbundne konti</strong> → <strong>Mail</strong> → <strong>Forbind postkasse</strong>, eller fra <strong>Clients</strong> › <strong>Postkasser</strong> med <strong>Forbind en postkasse</strong>. Så længe ingen postkasse er forbundet, vises <strong>Forbind mail</strong> også under <strong>Indbakke</strong> i <strong>Kanaler</strong>."
+    ],
     "steps": [
-      "Tryk på <strong>+</strong> ved <strong>Indbakke</strong>, og vælg <strong>Forbind postkasse</strong>.",
-      "Vælg Gmail, Microsoft 365 eller en anden adresse. Ved Gmail og Microsoft 365 logger du ind hos udbyderen. Andre adresser bruger deres IMAP- og SMTP-servere og en adgangskode.",
-      "Postkassen vises under <strong>Indbakke</strong>. I menuen <strong>⋯</strong> findes <strong>Postkasseindstillinger</strong> og <strong>Synkroniser nu</strong>."
+      "Hvis du bliver spurgt <strong>Hvor er din mail?</strong>, så vælg <strong>Gmail</strong>, <strong>iCloud Mail</strong> eller <strong>Anden mailadresse</strong>. Ellers indtaster du din mailadresse og trykker på <strong>Fortsæt</strong>. Nessie slår indstillingerne op.",
+      "For Google eller Microsoft logger du sikkert ind hos udbyderen. For andre adresser indtaster du din adgangskode. Nogle udbydere, herunder iCloud, kræver en app-specifik adgangskode, som du opretter i din konto hos den udbyder.",
+      "Giv forbindelsen et navn, hvis du vil, og tryk derefter på <strong>Forbind</strong>.",
+      "Hvis indstillingerne ikke kan findes, indtaster du <strong>Mailserver</strong>, eller vælger <strong>Indtast alle indstillinger</strong> og udfylder din <strong>Mail</strong>, <strong>Brugernavn</strong>, <strong>Adgangskode</strong> og den indgående og udgående <strong>Mailserver</strong>, <strong>Port</strong> og <strong>Sikkerhed</strong>. Lad porte og sikkerhed stå på <strong>Automatisk</strong>, så standardindstillingerne bliver prøvet. Kun krypterede forbindelser understøttes.",
+      "Postkassen vises under <strong>Indbakke</strong>. For at vælge hvilke agenter der må bruge den, åbner du kontoens side fra <strong>Dine indstillinger</strong> → <strong>Forbundne konti</strong> og går til <strong>Agenter med adgang</strong>."
     ]
   },
   "privacy": {
@@ -151,6 +157,38 @@
       "En agent læser først en postkasse, når den har fået adgang til den.",
       "Det, en agent læser fra en <strong>Kun dig</strong>-postkasse, vises ikke for kolleger.",
       "Sletning kan fortrydes fra <strong>Papirkurv</strong>."
+    ]
+  },
+  "manage": {
+    "title": "Rediger, test eller afbryd en postkasse",
+    "items": [
+      "Åbn postkassens kontoside fra <strong>Dine indstillinger</strong> → <strong>Forbundne konti</strong>. Disse indstillinger gælder for mailservere, du har indtastet med en adgangskode.",
+      "<strong>Rediger</strong> ændrer navn, adgangskode eller servere og kontrollerer det nye login, før det gemmes. Lad adgangskoden stå tom for at beholde den.",
+      "<strong>Test</strong> kontrollerer forbindelsen og siger <strong>Postkasseforbindelsen virker.</strong> eller hvorfor ikke.",
+      "<strong>Afbryd</strong> fjerner dine agenters adgang med det samme. Intet i selve postkassen bliver berørt.",
+      "Den person, der forbandt en personlig postkasse, administrerer den. For en delt postkasse gør en ejer eller administrator det."
+    ]
+  },
+  "problems": {
+    "title": "Når en postkasse kræver opmærksomhed",
+    "text": [
+      "Et advarselsmærke med teksten <strong>Kræver opmærksomhed</strong> vises ved postkassen i menuen. Under <strong>Postkasser</strong> kan postkassen vise <strong>Logget ud</strong> med <strong>Forbind igen</strong>, eller <strong>Kontrollér postkasseindstillinger</strong>, når mailadgang er slået fra, eller læsning ikke er tilladt."
+    ],
+    "items": [
+      "<strong>Log ind igen for at genoptage synkroniseringen.</strong>: forbind postkassen igen.",
+      "<strong>Postkasse-synkronisering er slået fra.</strong> eller <strong>Denne postkasse tillader ikke læsning.</strong>: kontrollér postkasseindstillingerne.",
+      "En hastighedsgrænse eller en timeout hos udbyderen: vent lidt og opdater.",
+      "Hvis der står, at mappevisningen er ændret, så opdater. Hvis udbyderen ikke understøtter et søgefilter, så fjern det.",
+      "En afvist adgangskode eller en nægtet sikker forbindelse vises, mens du forbinder eller tester. Kontrollér adgangskoden, eller brug en app-specifik en.",
+      "Hvis din organisation ikke tillader denne app at få adgang til mail, så spørg din mailadministrator."
+    ]
+  },
+  "gmailDrafts": {
+    "title": "Gmail-kladder, der kræver Gmail",
+    "items": [
+      "En Gmail-kladde med vedhæftede filer, eller med indhold Nessie ikke sikkert kan redigere, skal sendes fra Gmail. Brug <strong>Åbn Gmail for at sende denne kladde</strong>.",
+      "Hvis en tidligere version måske allerede er en Gmail-kladde, så prøv den oprindelige tekst igen for at gendanne den, eller vælg <strong>Opret en ny Gmail-kladde</strong>, før du sender dine rettelser.",
+      "Hvis en opdatering af en kladde eller en afsendelse ikke kan bekræftes, så kig i dine Gmail-kladder eller i Sendt post. Nessie sender den ikke igen. Start derefter en ny mail."
     ]
   }
 }

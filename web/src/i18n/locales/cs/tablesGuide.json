@@ -63,6 +63,22 @@
         "<strong>Někdo jiný změnil řádek jako první.</strong> Buňka ukáže nejnovější hodnotu a zpráva řekne, kdo ji změnil. <strong>Použít moje</strong> vrátí vaši hodnotu."
       ]
     },
+    "column": {
+      "title": "Nastavte sloupec",
+      "steps": [
+        "Stiskněte <strong>+</strong> na konci záhlaví a přidejte sloupec. Chcete-li ho změnit, otevřete jeho nabídku a zvolte <strong>Upravit sloupec</strong>. <strong>Vložit sloupec vlevo</strong> a <strong>Vložit sloupec vpravo</strong> přidají sloupec vedle něj.",
+        "Napište <strong>Název</strong> a zvolte <strong>Typ</strong>.",
+        "U čísla nebo celého čísla můžete zadat <strong>Jednotku</strong>, například £ nebo kg, a u čísla <strong>Desetinná místa</strong>, od 0 do 10. U volby vypište <strong>Možnosti</strong> pomocí <strong>Přidat volbu</strong> a šipkami je seřaďte.",
+        "V části <strong>Co obsahuje</strong> napište, co má ve sloupci být.",
+        "Zapněte <strong>Nesmí být prázdné</strong> nebo <strong>Bez duplicit</strong>, pokud je potřebujete.",
+        "Stiskněte <strong>Přidat sloupec</strong> nebo <strong>Uložit</strong>."
+      ],
+      "after": [
+        "Pokud vám v cestě stojí stávající řádky, Nessie řekne kolik a nabídne <strong>Zobrazit tyto řádky</strong>. Změna typu, která by hodnoty vyprázdnila, to uvede na tlačítku dřív, než ho stisknete. Volbu, kterou ještě používají řádky, nelze odebrat, dokud tyto řádky neupravíte.",
+        "<strong>Pro agenty</strong> se při úpravě sloupce ukáže klíč, pod kterým ho agenti volají.",
+        "<strong>Skrýt</strong> v nabídce sloupce ho odebere z mřížky bez smazání; tlačítko <strong>Sloupce</strong> ho vrátí zpět."
+      ]
+    },
     "filter": {
       "title": "Filtrování, řazení a shrnutí",
       "text": [
@@ -74,7 +90,9 @@
         "<strong>Sloupce</strong> zobrazí a skryjí sloupce.",
         "<strong>Shrnutí</strong> seskupí řádky podle jednoho až tří sloupců a u každé skupiny ukáže <strong>Počet řádků</strong> a podle potřeby součty, průměry, nejnižší nebo nejvyšší hodnotu, nebo kolik různých hodnot sloupec má. Kliknutím na skupinu uvidíte její řádky.",
         "<strong>Hledat v tabulce</strong> najde řádky, kde některý textový sloupec obsahuje to, co napíšete.",
-        "Řádek pod mřížkou může ukázat součet každého sloupce: <strong>Přidat součet</strong>, pak zvolte Vyplněno, Prázdné, Různé hodnoty, Součet, Průměr, Nejnižší nebo Nejvyšší. Počítá řádky, které ukazuje filtr a hledání."
+        "Řádek pod mřížkou může ukázat součet každého sloupce: <strong>Přidat součet</strong>, pak zvolte Vyplněno, Prázdné, Různé hodnoty, Součet, Průměr, Nejnižší nebo Nejvyšší. Počítá řádky, které ukazuje filtr a hledání.",
+        "<strong>Data ve filtru.</strong> Sloupec s datem může mít také hodnotu <strong>tento týden</strong>, <strong>tento měsíc</strong>, <strong>minulý měsíc</strong> nebo <strong>za posledních… dní</strong>.",
+        "<strong>Data v souhrnu.</strong> Když seskupujete podle sloupce s datem, zvolte <strong>po dnech</strong>, <strong>po týdnech</strong>, <strong>po měsících</strong> nebo <strong>po letech</strong>. Začíná se po měsících."
       ]
     },
     "ask": {
@@ -88,6 +106,21 @@
       "after": [
         "Pokud věta není to, co jste mysleli, stiskněte <strong>Změnit</strong> a podmínky upravte kliknutím. <strong>Sestavit ručně</strong> otevře stejný nástroj bez dotazů. Otázka tabulku jen čte, takže řádek nikdy nezmění.",
         "Nessie používá AI model vašeho týmu, aby otázku převedl na dotaz. Modelu posílá sloupce této tabulky a vašich dalších tabulek, nikdy řádky."
+      ]
+    },
+    "askCode": {
+      "title": "Upravte otázku jako kód",
+      "text": [
+        "Editor kódu zapíše otázku celou. Dokáže vyjádřit podmínky, které tvůrce nemůže nakreslit, například skupinu uvnitř skupiny."
+      ],
+      "steps": [
+        "V části <strong>Položit otázku</strong> stiskněte tlačítko ⋯ nahoře v panelu a zvolte <strong>Upravit jako kód (pokročilé)</strong>.",
+        "Změňte text pod <strong>Jako kód</strong>. Sloupce se pojmenovávají podle klíčů, které agenti používají; ty se zobrazují v části <strong>Pro agenty</strong>, když upravujete sloupec.",
+        "Stiskněte <strong>Použít</strong>. Pokud je něco špatně, věty pod editorem řeknou co a kde, a nic se nezmění.",
+        "Stiskněte <strong>Spustit</strong>."
+      ],
+      "after": [
+        "Pokud tvůrce dokáže vaši otázku zobrazit, otevře se s ní. Pokud ne, otázka zůstane jako kód a <strong>Spustit</strong> ji použije tak, jak je napsaná. <strong>Zavřít kód</strong> zavře editor a <strong>Sestavit ručně</strong> místo něj otevře tvůrce."
       ]
     },
     "views": {
@@ -111,6 +144,18 @@
         "Kdo může tabulku vidět, může měnit i její řádky a sloupce. Historie a vrácení změn jsou pojistkou.",
         "Kdo tabulku vidí, změníte tak, že otevřete její nabídku <strong>Další</strong>, zvolíte <strong>Nastavení tabulky</strong> a změníte <strong>Kdo ji může vidět a měnit</strong>. Otevření tabulky projektu celému týmu se nabídne jen tomu, kdo může měnit daný projekt, a to jen člověku, nikdy agentovi.",
         "Tabulka, kterou někdo nemůže vidět, se v jeho seznamu neobjeví. Týmy nikdy nevidí tabulky ostatních týmů."
+      ]
+    },
+    "manage": {
+      "title": "Najděte, přejmenujte, odkažte nebo smažte tabulku",
+      "steps": [
+        "V části <strong>Dokumenty</strong> otevřete <strong>Tabulky</strong>, napište do pole <strong>Najít tabulku podle názvu</strong> a tabulku otevřete.",
+        "Chcete-li ji přejmenovat, klikněte na její název nahoře, napište nový a stiskněte Enter. Název lze změnit také v části <strong>Více</strong> → <strong>Nastavení tabulky</strong>.",
+        "Chcete-li na ni někoho poslat, zvolte <strong>Více</strong> → <strong>Kopírovat odkaz</strong>. Aby ji mohl otevřít, potřebuje stále přístup k tabulce.",
+        "Chcete-li ji smazat, zvolte <strong>Více</strong> → <strong>Smazat tabulku</strong> a potvrďte."
+      ],
+      "after": [
+        "Smazanou tabulku lze do 30 dnů obnovit z části <strong>Nedávno smazané</strong>."
       ]
     },
     "agents": {

@@ -3,7 +3,7 @@
     "title": "Qui pot veure la facturació",
     "text": [
       "Obre <strong>Admin</strong> → <strong>Crèdits i facturació</strong> o segueix l’enllaç de facturació d’un avís o una notificació d’accés.",
-      "Els propietaris i administradors de l’organització poden veure la factura, els crèdits, les subscripcions i l’historial de pagaments de tots els equips de l’organització. Si només administres un equip, canvia a aquest equip i obre <strong>Crèdits i facturació</strong> per veure’n l’<strong>Ús de l’equip</strong>. Només els responsables de facturació de l’organització poden veure el saldo compartit o fer pagaments."
+      "Els propietaris i administradors de l’organització poden veure la factura, els crèdits, les subscripcions i l’historial de pagaments de tots els equips de l’organització. Si només administres un equip, canvia a aquell equip i obre <strong>Crèdits i facturació</strong> per veure el seu <strong>Ús de l’equip</strong>. Els propietaris i administradors de l’organització són els gestors de facturació de l’organització: només ells poden veure el saldo compartit o fer pagaments."
     ]
   },
   "setup": {
@@ -17,11 +17,24 @@
       "Si fas servir una versió de Nessie de l’App Store, obre el teu equip en un navegador web per fer pagaments."
     ]
   },
+  "trial": {
+    "title": "Fes servir la prova gratuïta",
+    "text": [
+      "Una organització nova comença amb una prova gratuïta per a la persona que la crea. La prova només cobreix la seva plaça: la feina de pagament, com la IA i els navegadors al núvol, encara necessita crèdits.",
+      "Un recordatori a <strong>Alertes</strong> indica el dia en què acaba la prova i ofereix <strong>Configurar la facturació</strong>. Només el veuen les persones que gestionen la facturació. El poden descartar, i torna l’endemà."
+    ],
+    "items": [
+      "Convidar algú durant la prova acaba el període gratuït. Abans que la invitació funcioni, cal pagar per a cada plaça actual i per a la nova. Se’t pregunta quan envies la invitació, no quan s’accepta.",
+      "Quan la prova acaba sense pagament, un avís substitueix les pàgines del teu equip. Els gestors de facturació hi poden configurar la facturació; a la resta se’ls diu que demanin-ho a un propietari o administrador de l’organització. La feina de l’equip es desa.",
+      "Els dies gratuïts no es cobren després."
+    ]
+  },
   "seats": {
     "title": "Places i invitacions",
     "text": [
       "Els requisits de places depenen del teu pla. En un pla amb places fixes, una invitació pot necessitar una plaça disponible. Si Nessie diu que no n’hi ha cap, cancel·la una invitació no utilitzada o posa’t en contacte amb assistència per obtenir més places.",
-      "Si enviar o tornar a enviar requereix un pagament, segueix el pas següent que es mostra a la invitació. Un propietari o administrador de l’organització pot obrir <strong>Crèdits i facturació</strong>, completar el pagament i tornar per enviar la invitació."
+      "Si enviar o tornar a enviar requereix un pagament, segueix el pas següent que es mostra a la invitació. Un propietari o administrador de l’organització pot obrir <strong>Crèdits i facturació</strong>, completar el pagament i tornar per enviar la invitació.",
+      "Que triis el nombre de places depèn del pla. <strong>Places a comprar</strong> només apareix en un pla amb places fixes. Un cicle de facturació indica les places com a <strong>Places fixes</strong> o <strong>Places automàtiques</strong> i mostra quantes s’han aplicat en cada part del mes. Un <guests>convidat</guests> fa servir una plaça de pagament, com qualsevol membre."
     ]
   },
   "credits": {
@@ -31,11 +44,36 @@
       "Quan s’acaben els crèdits, la feina que en necessita es posa en pausa. Fes servir <strong>Demana crèdits</strong> quan s’ofereixi per avisar un responsable de facturació o posa’t en contacte amb l’administrador de l’equip. Quan hi hagi crèdits disponibles, torna a provar l’acció tu mateix."
     ]
   },
+  "usage": {
+    "title": "Consulta què s’ha cobrat i què s’ha fet servir",
+    "text": [
+      "<strong>Crèdits i facturació</strong> mostra una cosa diferent a les persones que gestionen la facturació de l’organització i als administradors propis d’un equip."
+    ],
+    "items": [
+      "Els propietaris i administradors de l’organització veuen <strong>Facturat fins ara</strong> amb les seves línies, i el <strong>Saldo de crèdits</strong> amb qualsevol import reservat per a feina que encara està en curs. Cada xifra indica quan es va prendre.",
+      "Per veure un mes en detall, prem <strong>Mostra els cicles de facturació</strong> i després <strong>Mostra el cicle</strong>. Mostra les línies de subscripció, els <strong>Càrrecs d’ús</strong> amb els crèdits que va consumir cadascun, el saldo inicial i final, i els documents, incloent un <strong>Desglossament d’ús</strong> quan n’hi ha un.",
+      "Els propietaris i administradors d’un equip que no gestionen la facturació de l’organització veuen una pàgina amb el títol <strong>Ús de l’equip</strong> per a l’equip en què són, amb <strong>Activitat registrada</strong>, <strong>Ús de crèdits registrat</strong> per origen i <strong>Historial de crèdits de l’equip conservat</strong>."
+    ]
+  },
   "creditBudgets": {
     "title": "Pressupostos de crèdits",
     "text": [
-      "Els pressupostos de crèdits mai no aturen la feina de pagament; només l’atura quedar-se sense crèdits. Un objectiu de crèdits fixat per a una execució, o com a valor per defecte d’un agent, és orientatiu: l’agent mira de no superar-lo i igualment acaba la feina.",
-      "Els propietaris, els administradors i els gestors de facturació veuen cada pressupost i el que ha gastat a <strong>Admin</strong> → <strong>Ús operatiu</strong>. Si un pressupost antic diu que atura la feina de pagament al seu límit, trieu una altra regla a la seva fila o premeu <strong>Suprimeix</strong>."
+      "Els pressupostos de crèdits mai no aturen la feina de pagament; només ho fa quedar-se sense crèdits. Un agent pot tenir un objectiu de crèdits per defecte per a cada execució. És un consell: l’agent intenta mantenir-s’hi i igualment acaba la feina. L’app web no té cap camp per a això, així que demana al teu Assistent personal que el configuri, o fes servir una app connectada que tingui permís per canviar agents.",
+      "Els propietaris, administradors i gestors de facturació veuen cada pressupost i què ha gastat a <strong>Admin</strong> → <strong>Ús de les operacions</strong>, en una pàgina amb el títol <strong>Ús i límits</strong>. Si un pressupost antic diu que atura la feina de pagament en arribar al seu límit, un gestor de facturació pot triar <strong>Hereta</strong> o <strong>Sense límit en aquest àmbit</strong> a la seva fila, o prémer <strong>Suprimeix</strong>."
+    ]
+  },
+  "storage": {
+    "title": "Limita els fitxers emmagatzemats",
+    "text": [
+      "Els fitxers emmagatzemats tenen el seu propi límit d’espai, separat dels crèdits. Els propietaris i administradors de l’organització el defineixen."
+    ],
+    "steps": [
+      "Canvia a l’equip que vols, després obre <strong>Admin</strong> → <strong>Ús de les operacions</strong> i troba <strong>Quotes d’emmagatzematge</strong>.",
+      "Cada fila mostra quant està emmagatzemat: per a l’organització, per a l’equip seleccionat i per a cadascun dels projectes d’aquest equip.",
+      "Escriu un límit en GB al costat d’una fila i surt del camp. Es desa sol. Deixa’l en blanc per a il·limitat."
+    ],
+    "after": [
+      "Un límit s’aplica a cada fitxer nou: el de l’equip si en té un, si no el del projecte, si no el de l’organització. Un fitxer que superi aquest límit d’emmagatzematge es rebutja. Els pressupostos de crèdits no canvien els límits d’emmagatzematge."
     ]
   },
   "topUp": {
@@ -49,6 +87,12 @@
       "Si canvia una oferta, prem <strong>Revisa les opcions actualitzades</strong> i torna a triar. Si la recàrrega automàtica s’atura, comprova el mètode de pagament i l’avís de facturació per veure el pas següent."
     ]
   },
+  "addOns": {
+    "title": "Gestiona les subscripcions i els complements",
+    "text": [
+      "Quan aparegui <strong>Subscripcions i complements</strong> a <strong>Crèdits i facturació</strong>, els propietaris i administradors de l’organització poden revisar les ofertes disponibles i les subscripcions actuals. Si tries cancel·lar un complement, comprova <strong>Acaba</strong> i prem <strong>Confirma la cancel·lació</strong>."
+    ]
+  },
   "history": {
     "title": "Revisa un cicle de facturació o baixa una factura",
     "steps": [
@@ -58,12 +102,6 @@
     ],
     "after": [
       "Si l’historial encara s’està conciliant, prem <strong>Actualitza l’historial</strong> per tornar-ho a comprovar. Si veus un historial separat de <strong>Facturació activa</strong> i <strong>Sandbox · pagaments de prova</strong>, tria el que necessitis."
-    ]
-  },
-  "addOns": {
-    "title": "Gestiona les subscripcions i els complements",
-    "text": [
-      "Quan aparegui <strong>Subscripcions i complements</strong> a <strong>Crèdits i facturació</strong>, els propietaris i administradors de l’organització poden revisar les ofertes disponibles i les subscripcions actuals. Si tries cancel·lar un complement, comprova <strong>Acaba</strong> i prem <strong>Confirma la cancel·lació</strong>."
     ]
   },
   "recovery": {

@@ -1,0 +1,87 @@
+{
+  "intro": "Toată lumea are un Asistent personal. Este un agent care lucrează doar pentru dumneavoastră, cu permisiunile dumneavoastră, ca să îi cereți să găsească, să scrie, să programeze sau să urmărească lucruri fără să configurați mai întâi un agent.",
+  "where": {
+    "title": "Unde îl găsiți",
+    "items": [
+      "<strong>Personal Assistant</strong> din meniul din stânga deschide conversația dumneavoastră cu el.",
+      "Butonul de apel din acea conversație pornește un apel vocal cu el.",
+      "<strong>Admin</strong> → <strong>Agenți</strong> → <strong>Ale mele</strong> deschide pagina lui. Nessie o întreține, deci configurarea nu se poate schimba acolo. Puteți alege modelul pe care îl folosește în propriile conversații."
+    ]
+  },
+  "holds": {
+    "title": "Ce poate face",
+    "items": [
+      "Are mereu toate uneltele integrate, inclusiv cele adăugate mai târziu, deci nu este nimic de pornit. Citește și scrie documente, lucrează cu tichete și proiecte, caută persoane și creează canale.",
+      "Poate programa lucrul pentru mai târziu, poate crea un link de întâlnire și poate porni un apel.",
+      "Lucrează cu permisiunile dumneavoastră. Poate citi ce puteți citi dumneavoastră, și nimic mai mult.",
+      "Nu proiectează și nu șterge agenți. Dacă îi cereți unul, vă trimite la Agent Designer, cu un link <strong>Continuați acolo</strong>.",
+      "Ca să folosiți unul dintre calculatoarele dumneavoastră, adăugați-l din fila <strong>Agenți</strong> a acelui calculator."
+    ],
+    "after": [
+      "Acțiunile care cer o persoană, cum ar fi trimiterea unui e-mail, așteaptă totuși să le aprobați pe un card. Vedeți <conversations>lucrul cu un agent</conversations>."
+    ]
+  },
+  "private": {
+    "title": "Conversația dumneavoastră privată",
+    "items": [
+      "Doar dumneavoastră o puteți citi. Acolo asistentul poate folosi tot ce puteți citi dumneavoastră, iar ce scrie rămâne al dumneavoastră până îl partajați.",
+      "Lucrurile care revin, cum ar fi un program repetat, au propria conversație sub <strong>În curs</strong>.",
+      "Dacă sunteți persoana care trebuie să aprobe ceva, dar nu puteți vedea acea conversație, cardul ajunge și aici.",
+      "Ca să-i schimbați portretul, cereți-i. Doar dumneavoastră vedeți portretul lui."
+    ]
+  },
+  "later": {
+    "title": "Programe, declanșatoare și urmăriri",
+    "items": [
+      "Cereți-i să facă ceva mai târziu sau repetat. Întrebați ce ați programat sau cereți-i să schimbe ori să oprească un program. Vedeți <schedules>programare dintr-o conversație</schedules>.",
+      "Declanșatoarele lui sunt mereu private. Deschideți o conversație cu el, alta decât cea principală, și alegeți <strong>Declanșatoare</strong> ca să vedeți ce apare acolo.",
+      "Cereți-i să vă spună când sosește ceva, cum ar fi un e-mail sau un răspuns de pe Slack pe care îl așteptați. Urmărește și intervine doar când sosește un mesaj potrivit. Vedeți <watches>să fiți anunțat când sosește ceva</watches>."
+    ]
+  },
+  "channel": {
+    "title": "Adăugați asistentul într-un canal",
+    "steps": [
+      "Deschideți un canal din care faceți parte și alegeți <strong>Detalii</strong> → <strong>Agenți</strong>.",
+      "Apăsați <strong>Adăugați asistentul meu</strong>. Persoanele din canal îi pot da acum o sarcină.",
+      "Ca să-l scoateți, apăsați <strong>Eliminați din canal</strong> de lângă el."
+    ],
+    "after": [
+      "Ceilalți pot să-l întrebe despre conversația comună. Documentele dumneavoastră private rămân private, iar acolo poate face mai puțin decât în conversația proprie cu el. Dacă are nevoie de o autorizare nouă, eliminați-l și adăugați-l din nou."
+    ]
+  },
+  "accounts": {
+    "title": "Conturi conectate și autentificări",
+    "text": [
+      "Deschideți meniul contului → <strong>Setările dvs.</strong> → <strong>Conturi conectate</strong> ca să conectați e-mailul, calendarul, Slack și abonamentele AI. O căsuță de e-mail pe care o conectați este disponibilă asistentului, dacă nu dezactivați asta la <strong>Agenți cu acces</strong>."
+    ],
+    "items": [
+      "<strong>Autentificări salvate în browser.</strong> Site-urile în care vă autentificați în browserul dumneavoastră <strong>Personal</strong> rămân autentificate pentru asistent și pentru propriii agenți, în conversațiile private. Vedeți <signIns>autentificări și parole</signIns>.",
+      "<strong>Intrare securizată.</strong> Când o pagină cere o parolă sau un cod, postează un card. Ce tastați ajunge în pagină; asistentul nu îl vede și nu se păstrează în conversație.",
+      "Întrebați-l ce conturi de browser și ce abonamente AI ați conectat. Vă poate spune care există, niciodată cheile lor."
+    ]
+  },
+  "people": {
+    "title": "Găsiți pe cineva",
+    "text": [
+      "Cereți asistentului să găsească pe cineva în lista actuală de membri a echipei, de exemplu cui aparține un nume înainte să scrieți acelei persoane. Se uită doar la echipa în care lucrați."
+    ]
+  },
+  "supervised": {
+    "title": "Dacă sunteți un membru supravegheat",
+    "items": [
+      "Asistentul dumneavoastră propriu vă este mereu disponibil, iar administratorii echipei nu pot citi conversațiile dumneavoastră cu el.",
+      "Urmează îndrumarea și programul stabilite de administratori.",
+      "Nu poate folosi e-mail, apeluri, rețele sociale, Clienți, buletine informative, un browser sau aplicații conectate și nu poate proiecta agenți. Poate totuși să vă citească propriul calendar și săptămâna echipei."
+    ],
+    "after": [
+      "Vedeți <supervision>membrii supravegheați</supervision>. Un administrator al echipei poate cere și ca propriul asistent al unui membru să primească o linie de îndrumare."
+    ]
+  },
+  "good": {
+    "title": "Bine de știut",
+    "items": [
+      "Un asistent vă aparține în echipa în care lucrați. Altă echipă are propria conversație cu el.",
+      "Ca să creați un agent pe care îl folosesc și alte persoane, vedeți <agents>agenți</agents>."
+    ]
+  }
+}

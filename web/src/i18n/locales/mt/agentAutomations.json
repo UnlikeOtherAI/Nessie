@@ -6,12 +6,11 @@
       "<strong>Staqsi fil-konversazzjoni.</strong> Għidlu x’għandu jagħmel u meta — “kull Tnejn fit-8:00, iġbor il-biljetti tal-ġimgħa l-oħra” — u hu jsejvja l-iskeda waħdu.",
       "Il-paġna tal-aġent → <strong>Triggers</strong>: x’iqajjem dan l-aġent. Sid tal-organizzazzjoni jew amministratur jara t-triggers tat-tim ta’ dan l-aġent u t-triggers privati tiegħu stess; kull ħadd ieħor jara t-triggers li waqqaf fil-konversazzjonijiet tiegħu stess mal-aġent. Skedi ta’ darba biss li diġà ħadmu huma elenkati taħt <strong>Lest</strong>. <strong>Staqsi … għal skeda ġdida</strong> jiftaħ il-konversazzjoni tiegħek mal-aġent, li jista’ jwaqqaf skeda waħdu. Sid tal-organizzazzjoni jew amministratur għandu wkoll <strong>Żid trigger int stess</strong>, li jiftaħ il-formola għal kull tip ta’ trigger.",
       "<strong>Amministrazzjoni</strong> → <strong>Awtomazzjonijiet</strong> → <strong>Skedi u triggers</strong> — it-triggers li tista’ taċċessa, b’filtri skont l-aġent, il-proġett, it-tip u l-istatus.",
-      "Fuq mowbajl jew tablet, iftaħ il-flussi tax-xogħol u agħfas Importa. Agħżel fajl .workflow.json, iċċekkja ismu u erġa’ agħfas Importa. Il-fluss tax-xogħol jinfetaħ bħala abbozz.",
-      "Fuq mowbajl jew tablet, iftaħ fluss tax-xogħol fl-editur. Kaxkar pass biex iċċaqalqu. Biex tgħaqqad żewġ passi, tektek l-output tal-ewwel pass u agħżel il-pass li jmiss mil-lista.",
+      "<workflows>Workflows</workflows> u <batchJobs>xogħlijiet bil-gruppi</batchJobs> għandhom it-tabs tagħhom wara t-triggers fl-<strong>Awtomazzjonijiet</strong>.",
       "Konverżazzjoni mal-<strong>Assistent Personali</strong> tiegħek li mhix dik prinċipali → <strong>Triggers</strong>: it-triggers li waqqaft int li jippostjaw hemm. Int biss tarahom.",
       "Meta tkunu int u aġent biss, iftaħ kwalunkwe konverżazzjoni minbarra dik prinċipali tal-aġent u agħżel <strong>Triggers</strong> biex tara t-triggers li jippostjaw hemm. Kull ħaġa oħra li tippostja hemm tidher taħt <strong>Jippostjaw ukoll hawn</strong>.",
       "Fil-kanal, iftaħ <strong>Dettalji</strong> → <strong>Awtomazzjonijiet</strong> biex tara x’inhu mwaqqaf għal dak il-kanal.",
-      "L-issettjar tal-kolonni ta’ bord tal-proġett, il-kartella tad-dokumenti u l-issettjar tal-email ta’ kaxxa tal-posta joffru t-triggers li jappartjenu hemm: bidla fil-biljett, bidla fid-dokument u email riċevut."
+      "Folder ta’ dokumenti u l-issettjar tal-email ta’ kaxxa tal-email joffru t-triggers li jappartjenu hemm: bidla fid-dokument u email riċevut. Bord ta’ proġett joffri <strong>Issettja ma’ Maniġer tal-Proġett</strong> għal <tickets>xogħol fuq biljetti</tickets>."
     ]
   },
   "before": {
@@ -27,7 +26,7 @@
       "<strong>Skeda</strong> — darba f’ħin stabbilit, jew fuq skeda li tirrepeti bħal <strong>Ġranet tax-xogħol 9:00</strong>, fiż-żona tal-ħin li tagħżel.",
       "<strong>Intervall</strong> — kull ħafna minuti, minn ewwel tmexxija li tagħżel, possibilment sa ħin ta’ <strong>Waqqaf wara</strong>.",
       "<strong>Avveniment</strong> — meta jiġri xi ħaġa f’Nessie, bħal biljett li jibdel status, workflow li jintemm, kumment ġdid fuq il-Facebook Page jew l-account ta’ Instagram tat-tim, jew riċevituri li jiftħu newsletter.",
-      "<strong>Webhook</strong> — meta servizz ieħor jgħid lil Nessie bil-ċavetta stess ta’ dan it-trigger. Agħżel input mhux affidabbli biex tikklassifika d-data mingħajr ma tħaddem l-aġent. L-input suspettuż jitħalla għar-reviżjoni. Tista’ tissejvja l-kategorija u r-referenza f’DeepCRM u dan jista’ jħaddem l-awtomazzjonijiet tiegħek.",
+      "<strong>Webhook</strong>: meta servizz ieħor jgħajjat lil Nessie b’ċavetta tal-trigger stess. Għal dejta minn nies jew servizzi li ma tafdahomx, ara <untrusted>Ittratta input mhux affidabbli</untrusted>.",
       "<strong>Bidla fil-biljett</strong> — meta persuna tassenja biljett lill-aġent jew tqiegħdu f’kolonna ta’ bidu tax-xogħol. Kull biljett jikseb it-thread tax-xogħol tiegħu. Il-kartuna <strong>Ix-xogħol beda</strong> u l-aħbarijiet tiegħu jmorru f’konverżazzjoni għal kull proġett: dik tas-sid f’aġent privat, jew dik tal-persuna li bdiet ix-xogħol f’aġent kondiviż.",
       "<strong>Bidla fid-dokument</strong> — wara li persuna tissejvja dokument tal-proġett li l-aġent jara. Hu jirrevedi l-bidla f’thread.",
       "<strong>Email riċevut</strong> — meta jasal mail f’kaxxa tal-posta: <strong>Irrevedi l-email</strong>, <strong>Ipprepara tweġiba</strong> jew <strong>Wieġeb awtomatikament</strong>.",
@@ -126,9 +125,9 @@
   "subscriptions": {
     "title": "Irċievi l-aġġornamenti ta’ aġent bl-email",
     "steps": [
-      "Fil-paġna ta’ aġent kondiviż, iftaħ <strong>Aċċess</strong> u ixgħel <strong>Ibgħatli dak li jibgħat</strong>. L-iswiċċ ikun disponibbli għal aġenti li għandhom permess jibagħtu email lill-abbonati.",
+      "Fuq il-paġna ta’ aġent kondiviż, iftaħ <strong>Avvanzat</strong> → <strong>Aċċess</strong> u ixgħel <strong>Ibgħatli dak li jibgħat</strong>. Il-kmand huwa disponibbli għal aġenti li jistgħu jibagħtu email lill-abbonati.",
       "Meta l-aġent jibgħat aġġornament lill-abbonati, dan jiġi mill-indirizz tal-email tiegħu stess. Jekk l-aġġornament juża materjal li mhux l-abbonati kollha jistgħu jaqraw, l-aġent jitlob reviżjoni fil-konverżazzjoni qabel jibgħatu.",
-      "Erġa’ lura għal <strong>Aċċess</strong> u itfi l-iswiċċ biex twaqqaf l-aġġornamenti tiegħek. Kull membru tat-tim jimmaniġġja l-abbonament tiegħu stess."
+      "Erġa’ mur għall-<strong>Avvanzat</strong> → <strong>Aċċess</strong> u itfi l-kmand biex tieqaf tirċievi l-aġġornamenti tiegħek. Kull membru tat-tim jamministra l-abbonament tiegħu stess."
     ]
   },
   "words": {
@@ -149,13 +148,12 @@
       "Triggers fuq l-Assistent Personali tiegħek huma tiegħek biss. Jippubblikaw fil-konverżazzjoni tiegħek miegħu, sakemm ma titolbux jiskeda xogħol jew messaġġ għal kanal li inti membru fih.",
       "Il-paġna ta’ trigger torbot taħt <strong>Destinazzjoni</strong> mal-konverżazzjoni fejn jippostja, sakemm dik ma tkunx il-konverżazzjoni prinċipali tal-aġent jew waħda li ma tistax tiftaħ. Jekk dik il-konverżazzjoni tidher taħt <strong>Għaddej</strong>, uża <strong>Ċaqlaq l-aġġornamenti għal konverżazzjoni ġdida</strong> fil-menu tagħha; biex iċċaqlaq rutina waħda, jew tfakkira ta’ darba, għidlu lill-aġent. Ara <conversations>taħdem ma’ aġent</conversations>.",
       "Minbarra l-Assistent Personali tiegħek, l-aġenti integrati ma jieħdux triggers mill-formola. Xorta tista’ titlob lil aġent integrat f’konverżazzjoni biex jippjana xogħol: pereżempju, itlob lid-Disinjatur tad-dashboards jaġġorna dashboard fuq skeda. Għal webhook, avveniment jew tip ieħor ta’ trigger, uża l-Assistent Personali tiegħek jew wieħed mill-aġenti tiegħek stess.",
-      "Workflows u xogħlijiet fuq batch jinsabu flimkien mat-triggers f’<strong>Amministrazzjoni</strong> → <strong>Awtomazzjonijiet</strong>. Ħaddem il-fluss tax-xogħol fl-editur biex taġġorna l-eżempji tar-riżultati tal-passi għat-tim magħżul. Iftaħ ix-xogħol tal-batch fit-tim fejn ħloqtu. Il-katalgu tal-flussi tax-xogħol jgħodd l-installazzjonijiet li tista’ tara fit-tim magħżul.",
+      "Iftaħ xogħol bil-gruppi fit-tim fejn ħloqtu. Il-lista tal-workflows tgħodd biss l-installazzjonijiet li tista’ tara fit-tim magħżul.",
       "Meta l-fluss tax-xogħol jasal għal pass imblukkat, jistenna. Amministratur jista’ jiftaħ l-eżekuzzjoni u jneħħi l-blokk jew jaqbeż il-pass. Jekk l-eżekuzzjoni tiġi kkanċellata, il-passi pendenti ma jibdewx.",
       "Jekk avveniment jibda fluss tax-xogħol b’pass tal-aġent li trid tibdieh persuna, l-eżekuzzjoni tfalli. Iftaħ l-eżekuzzjoni biex tara r-raġuni. Ibda eżekuzzjoni ġdida manwalment bil-permessi tiegħek.",
       "Għal konversazzjonijiet, approvazzjonijiet u biex twaqqaf tmexxija, ara <conversations>taħdem ma’ aġent</conversations>."
     ]
   },
-  "repository": "L-ewwel agħżel kanal tal-proġett. Jekk jiskadi l-ħin tal-konfigurazzjoni, stenna 90 sekonda u itlob lis-CTO jerġa’ jikkonnettja qabel it-tiswija jew il-bidla taċ-ċavetta sigrieta. Fit-triggers agħżel GitHub jew Forgejo u ibda l-apps lokali fuq in-Nessie Computer tiegħek. Meta jwieġeb is-CTO, wieġeb inti stess għall-messaġġ inizjali u semmi r-repożitorju, it-talba għall-inkorporazzjoni u l-biljett. Għal Forgejo, issejvja token tal-applikazzjoni lokalment bi fj auth add-token. Uża Nessie Computer bl-app tar-repożitorji u bil-permessi biex timmaniġġja l-webhooks. Iftaħ il-grillu u erġa’ attivah wara t-test iffirmat. It-test ma jibda l-ebda xogħol. Itlob lis-CTO jsewwi l-konnessjoni jew jibdel iċ-ċavetta sigrieta. Wara l-attivazzjoni, Nessie jiċċekkja r-repożitorju u jibgħat l-aġġornamenti tar-reviżjonijiet u tal-verifiki lis-sessjoni oriġinali ta’ T3 Code. Il-verifiki regolari jsibu l-aġġornamenti li ntilfu. Ara r-riżultati fl-istorja tal-grillu. Il-grillu jirċievi avvenimenti għat-talbiet kollha għall-għaqda fir-repożitorju. It-talba magħżula tintuża biss għall-verifika. Wara li tħassar il-grillu, neħħi l-webhook indikat separatament mir-repożitorju.",
   "sentry": {
     "title": "Ibdel il-kwistjonijiet ta’ Sentry f’biljetti tal-bugs",
     "steps": [
@@ -164,7 +162,7 @@
       "Agħżel il-<strong>Proġett Nessie</strong>, il-<strong>Bord</strong> u l-<strong>Tip ta’ biljett</strong> ta’ Bug. Taħt <strong>Mexxi l-proġetti ta’ Sentry għall-epics</strong>, daħħal il-slug ta’ kull proġett ta’ Sentry u agħżel l-epic tiegħu.",
       "Żomm <strong>Kwistjonijiet ġodda u regressati</strong> biex tillimita t-traffiku. <strong>Kull avveniment ta’ żball</strong> jeħtieġ Sentry Business jew Enterprise u abbonament għal webhook tal-errors.",
       "F’Sentry, oħloq integration intern. Ħuttu s-sigriet tal-klijent tiegħu f’<strong>Sigriet tal-klijent ta’ Sentry</strong>, imbagħad agħfas <strong>Oħloq trigger</strong>. Ikkopja l-<strong>URL tal-webhook</strong> li jirriżulta f’Sentry u abbona għal webhooks tal-kwistjonijiet.",
-      "F’Nessie <strong>Apps</strong>, ikkonnettja token ta’ integrazzjoni ta’ Sentry tal-qari biss, kondiviż mal-proġett, u agħti lill-aġent l-għodod tal-qari rivedut tiegħu. Fit-tab <strong>Aċċess</strong> tal-aġent, ixgħel <strong>Aqra l-biljett</strong> u <strong>Aġġorna l-biljett</strong>. Uża kanal tal-proġett ta’ destinazzjoni u għidlu jżomm id-deskrizzjoni eżistenti meta jżid is-sejbiet."
+      "F’<strong>Apps</strong> ta’ Nessie, konnettem token ta’ integrazzjoni Sentry tal-qari biss u kondiviż mal-proġett, u agħti lill-aġent l-għodod tal-qari approvati tiegħu. Taħt <strong>Avvanzat</strong> → <strong>Aċċess</strong> tal-aġent, ixgħel <strong>Aqra biljett</strong> u <strong>Aġġorna biljett</strong>. Uża kanal tal-proġett tad-destinazzjoni, u għid lill-aġent li jżomm id-deskrizzjoni eżistenti meta jżid is-sejbiet."
     ],
     "limits": "Kull kwistjoni ta’ Sentry tikseb biljett wieħed u analiżi inizjali. Avvenimenti ripetuti jaġġornaw ir-riċevuta tagħha mingħajr tmexxija oħra tal-mudell; ir-regressjonijiet jippermettu segwitu wieħed għal kull kwistjoni kull jum UTC. Bidliet umani għall-biljett jibqgħu fejn huma. Ħafna kwistjonijiet distinti jistgħu xorta jikkawżaw ħafna analiżi, għalhekk uża l-kontrolli tal-ispiża tal-aġent u tat-tim tiegħek fejn ikun meħtieġ.",
     "recovery": "Ikkontrolla l-istorja tal-kunsinni fuq it-trigger jekk biljett ma jidhirx. Erġa’ tagħti aċċess jew issewwi d-destinazzjoni tiegħu, u l-kunsinna salvata tista’ terġa’ tipprova. Ittestja minn Sentry; Mexxi issa mhux disponibbli. Biex tidawwar is-sigriet, daħħal dak il-ġdid u agħfas Issejvja s-sigriet tal-klijent. Is-sigriet issejvjat qatt ma jintwera mill-ġdid."
@@ -189,5 +187,163 @@
   "failurePause": {
     "title": "Pawża wara fallimenti",
     "text": "Skattatur skedat jieqaf wara tliet fallimenti konsekuttivi. Ara l-iżball fl-Iskattaturi u kompli wara li tirranġah."
+  },
+  "events": {
+    "title": "Agħżel l-avveniment",
+    "text": [
+      "Trigger tal-avveniment jqajjem aġent meta jiġri xi ħaġa. Fil-formola għal aġent tiegħek jew kondiviż, agħżlu taħt <strong>X jiġri</strong>. Il-Personal Assistant tiegħek u <workflows>workflows</workflows> għandhom formoli iqsar."
+    ],
+    "terms": [
+      {
+        "term": "Email riċevut",
+        "meaning": "Posta tasal f’kaxxa tal-email. Tidher meta jkun hemm kaxxa tal-email li tista’ tuża."
+      },
+      {
+        "term": "Xi ħadd jikkummenta fuq post",
+        "meaning": "Kull kumment pubbliku ġdid fuq Paġna ta’ Facebook jew kont ta’ Instagram wieħed, fil-ħajt ta’ dak il-post stess. Konnetti l-kont taħt <strong>Clients</strong> → <strong>Kanali</strong>, agħżlu taħt <strong>Kanal</strong>, imbagħad agħżel <strong>Ssuġġerixxi tweġibiet għall-approvazzjoni</strong> jew <strong>Wieġeb awtomatikament</strong>."
+      },
+      {
+        "term": "Min jirċievi jiftaħ, jikklikkja jew jitlaq minn newsletter",
+        "meaning": "Dak li għamlu r-riċevituri minn meta l-aġent tgħarraf l-aħħar darba, b’thread għal kull kampanja. Il-bullettini li jiġu segwiti minnu jintgħażlu f’<strong>Clients</strong> → <strong>Newsletter</strong>."
+      },
+      {
+        "term": "Issue ġdid fuq GitHub",
+        "meaning": "Agħżel il-<strong>Proġett</strong> u s-<strong>sors ta’ GitHub</strong> u ikteb l-<strong>Istruzzjonijiet</strong>. Ir-repożitorju irid ikun konness taħt <strong>Sorsi konnessi</strong> fl-issettjar tal-bord bi <strong>Aqra u ikteb</strong>, u l-aġent irid ikun diġà f’kanal pubbliku ta’ dak il-proġett. Issues eżistenti jitħallew barra. Tikketti, kummenti u l-għeluq jinkitbu lura f’GitHub; il-prijorità tibqa’ f’Nessie."
+      },
+      {
+        "term": "Triage tekniku għall-Appoġġ",
+        "meaning": "L-aġent jivvaluta l-issues li l-Appoġġ jgħaqqad ma’ biljett, filwaqt li l-Appoġġ iwieġeb lill-klijent. Agħżel il-<strong>Kanal</strong>, il-<strong>Proġett</strong> u l-<strong>Bord</strong>."
+      },
+      {
+        "term": "Avveniment ieħor (avvanzat)",
+        "meaning": "Ikteb l-<strong>Istruzzjonijiet</strong>, imbagħad iftaħ <strong>Avvanzat</strong> u elenka l-<strong>Ismijiet tal-avvenimenti</strong>, wieħed f’kull linja. <strong>Filtru tal-avvenimenti JSON</strong> huwa fakultattiv."
+      }
+    ],
+    "after": [
+      "Dawn l-avvenimenti dejjem jaffettwaw it-tim kollu u m’għandhomx <strong>Mexxi issa</strong>."
+    ]
+  },
+  "documentChange": {
+    "title": "Qajjem aġent meta dokument jinbidel",
+    "steps": [
+      "F’<documents>Dokumenti</documents>, iftaħ il-menu ta’ folder, dokument jew fajl u agħżel <strong>Għid lil aġent meta dan jinbidel…</strong>. Tista’ wkoll tiftaħ il-paġna tal-aġent → <strong>Triggers</strong> → <strong>Żid trigger int stess</strong> → <strong>Bidla fid-dokument</strong>.",
+      "Agħżel il-kanal pubbliku tal-proġett u l-<strong>Spazju</strong>. Iċċara b’<strong>Folder</strong>, <strong>Paġni</strong> (sa 50) jew <strong>Tikketti</strong>.",
+      "Taħt <strong>Qajjem l-aġent meta</strong>, agħżel <strong>Dokumenti</strong>, <strong>Fajls</strong> jew it-tnejn.",
+      "Taħt <strong>Qajjmu meta</strong>, agħżel <strong>Kull salvataġġ</strong> jew <strong>Pubblikazzjoni</strong>. Ixgħel <strong>Qajjmu wkoll meta aġent ieħor jisalva</strong> jekk tixtieq ukoll dawk.",
+      "Issettja t-<strong>Tieqa ta’ stennija (sekondi)</strong>. Hija 180 sakemm ma tbiddilhiex, minn 10 sa 3600. Kull salvataġġ fiha jqajjem l-aġent darba waħda.",
+      "Ikteb l-<strong>Istruzzjonijiet</strong> u oħloq it-trigger."
+    ],
+    "items": [
+      "Id-dħul tal-menu jidher f’spazju li kulħadd fil-kanal jista’ jaqra, għall-persuni li jistgħu joħolqu triggers.",
+      "Is-spreadsheets qatt ma jqajmuh, u lanqas is-salvataġġi tal-aġent innifsu.",
+      "L-aġent janalizza kull dokument f’thread tiegħu stess. Id-dokument juri li intbagħat għall-reviżjoni u, aktar tard, li ġie rivedut.",
+      "Jekk l-aġent jitlef l-aċċess, jew l-ispazju jsir aktar dejjaq mill-kanal, it-trigger jieqaf. Issewwi l-aċċess u agħżel <strong>Kompli</strong>. M’għandux <strong>Mexxi issa</strong>."
+    ]
+  },
+  "ticketWork": {
+    "title": "Ibda xogħol minn biljett",
+    "steps": [
+      "Fuq il-bord, agħżel <strong>Ikkonfigura</strong> → <strong>Issettjar tal-bord…</strong> → <strong>Ġenerali</strong> → <strong>Issettja ma’ Maniġer tal-Proġett</strong>. Biex timla l-formola int stess, iftaħ il-paġna tal-aġent → <strong>Triggers</strong> → <strong>Żid trigger int stess</strong> → <strong>Bidla fil-biljett</strong>.",
+      "Agħżel il-<strong>Bord</strong> u, jekk tixtieq, it-<strong>Tipi ta’ biljetti</strong>.",
+      "Ixgħel <strong>Ibda meta biljett jiġi assenjat lil dan l-aġent</strong>, iċċekkja kolonni taħt <strong>Ibda x-xogħol meta biljett jidħol</strong>, jew it-tnejn.",
+      "Taħt <strong>Ix-xogħol jispiċċa meta biljett jidħol</strong>, agħżel il-kolonni li jtemmu x-xogħol.",
+      "Ikteb l-<strong>Istruzzjonijiet tal-workflow</strong> u oħloq it-trigger."
+    ],
+    "items": [
+      "Persuna li tista’ tibdel il-bord biss tibda x-xogħol billi ttella’ biljett. Mossa minn aġent, token ta’ API jew bord konness ma tagħmilx dan.",
+      "<strong>Assenja l-biljett lill-aġent meta x-xogħol jibda</strong> jieħu biljett li ħadd ma ħa.",
+      "Biex tibda biss b’mod manwali, agħżel <strong>Biss meta nikkonferma Mexxi issa</strong>. Imbagħad iftaħ il-biljett, agħżel <strong>Mexxi issa</strong> ħdejn ir-regola u ikkonferma b’<strong>Ibda dan il-biljett</strong>.",
+      "Għal aġent privat tagħżel <strong>Proġett tax-xogħol</strong>, u x-xogħol jibda biss meta persuna tassenjalu biljett.",
+      "Kolonna użata minn regola turi tikketta <strong>Workflow tal-aġent</strong>. Ara <boards>issettjar ta’ workflow mal-Maniġer tal-Proġett</boards>.",
+      "L-aġent jeħtieġ għodod tal-biljetti biex jaħdem fuq il-biljett, u huma mitfija sakemm ikunu mogħtija. Iftaħ l-<strong>Avvanzat</strong> → <strong>Aċċess</strong> tiegħu u iċċekkja li <strong>Aqra biljett</strong>, <strong>Ikkummenta fuq il-biljett</strong> u <strong>Ċaqlaq il-biljett</strong> huma mixgħula.",
+      "L-aġent jista’ wkoll jissejvja dokumenti fil-proġett, u jimmarka l-verifiki u l-passi taċ-checklist tal-biljett. Dokument li jkun issejvja ssibu minnufih bil-kliem li fih. It-tiftix skont it-tifsira jsibu wara li persuna terġa’ tissejvjah."
+    ]
+  },
+  "ticketMachine": {
+    "title": "Agħti kompjuter lix-xogħol fuq il-biljetti",
+    "text": [
+      "Xogħol fuq biljetti li jeħtieġ kodiċi jew terminal jaħdem fuq <computers>Nessie Computer</computers>. L-aġent irid ikun miżjud ma’ kompjuter privat."
+    ],
+    "steps": [
+      "Iftaħ <strong>Amministrazzjoni</strong> → <strong>Kompjuters</strong> u iftaħ il-kompjuter.",
+      "Fit-tab tiegħu <strong>Aġenti</strong>, żid l-aġent."
+    ],
+    "after": [
+      "Tneħħija tal-aġent twaqqaf kmandi oħra u tagħlaq is-sessjonijiet tal-biljetti tiegħu fuq dak il-kompjuter. Jekk il-kompjuter ma jkunx online, jingħalqu meta jerġa’ jikkonnettja. M’hemm ebda limitu fuq is-sigħat jew fuq l-infiq li jwaqqaf ix-xogħol."
+    ]
+  },
+  "workflowStart": {
+    "title": "Ibda workflow minn trigger",
+    "steps": [
+      "Iftaħ il-<workflows>workflow</workflows> u mbagħad l-installazzjoni tiegħu.",
+      "Taħt <strong>Triggers</strong>, agħżel <strong>Żid trigger</strong>. Tista’ wkoll toħloq trigger ġdid f’post ieħor u tpoġġi <strong>Tip ta’ mira</strong> fuq <strong>Workflow</strong>.",
+      "Agħżel <strong>Skeda</strong>, <strong>Intervall</strong>, <strong>Webhook</strong>, <strong>Avveniment</strong> jew <strong>Manwali</strong> u mla l-kamp."
+    ],
+    "after": [
+      "Trigger ta’ workflow jaffettwa t-tim kollu. Xogħol imnedi awtomatikament ma jistax imexxi pass ta’ aġent li jeħtieġ persuna: ibda dak il-workflow int stess."
+    ]
+  },
+  "untrusted": {
+    "title": "Ittratta input mhux affidabbli",
+    "text": [
+      "Uża dan għal webhook li jirċievi test minn persuni barranin, bħal formola pubblika. Jev jiċċekkja u jiffiltra kull konsenja mingħajr ma jqajjem l-aġent, jiftaħ links jew jaqra l-fajls tiegħek."
+    ],
+    "steps": [
+      "Iftaħ il-paġna tal-aġent → <strong>Triggers</strong> → <strong>Żid trigger int stess</strong> u agħżel <strong>Webhook</strong>.",
+      "Taħt <strong>Webhook source</strong>, agħżel <strong>Input mhux affidabbli</strong>.",
+      "Daħħal bejn 2 u 8 kategoriji, separati b’virgoli.",
+      "Biex iżżomm rekord ta’ input ċar, iċċekkja <strong>Oħloq rekord DeepCRM għal input ċar</strong> u mla <strong>Object slug</strong>, <strong>Title field slug</strong> u <strong>Category field slug</strong>. L-awtomazzjonijiet tas-CRM tiegħek jistgħu mbagħad jaħdmu.",
+      "Oħloq it-trigger u agħti l-indirizz tiegħu lill-bagħat. Aqra x’jasal fl-istorja tal-konsenji tat-trigger."
+    ],
+    "terms": [
+      {
+        "term": "Iffiltrat",
+        "meaning": "L-input kien ċar u għandu kategorija."
+      },
+      {
+        "term": "Manipulazzjoni possibbli u Jeħtieġ reviżjoni",
+        "meaning": "Jibqa’ fl-istorja tal-konsenji biex tarah int."
+      },
+      {
+        "term": "Ara l-input oriġinali · miżmum għal 7 ijiem",
+        "meaning": "Jiftaħ dak li nbagħat. Wara dan l-oriġinal ma jibqax disponibbli."
+      }
+    ],
+    "after": [
+      "It-trigger dejjem privat u qatt ma jibda xogħol. Il-kategoriji u l-oqsma tas-CRM jibqgħu fissi ladarba jinħolqu.",
+      "Jaċċetta JSON sa 16 KiB u 30 konsenja ġodda fil-minuta. Konsenji identiċi jitgħoddu darba."
+    ]
+  },
+  "repositoryGuide": {
+    "title": "Ibgħat lura reviżjonijiet ta’ GitHub jew Forgejo lil sessjoni ta’ kodifikazzjoni",
+    "text": [
+      "Dan it-trigger jibgħat lura aġġornamenti tar-reviżjoni u tal-CI dwar pull request lis-sessjoni T3 Code li qed taħdem fuqu."
+    ],
+    "steps": [
+      "Iċċekkja li int sid tal-Nessie Computer, għandek aċċess għall-proġett u int sid jew amministratur tal-organizzazzjoni. L-aġent irid il-permess ta’ Project operator u aċċess għall-kompjuter, u jrid ikun fil-kanal.",
+      "Fuq dak il-kompjuter, idħol fuq GitHub jew Forgejo mill-linja tal-kmand, b’kont li jista’ jamministra l-webhooks tar-repożitorju. Għal Forgejo, aħżen token tal-applikazzjoni.",
+      "Iftaħ il-paġna tal-aġent → <strong>Triggers</strong> → <strong>Żid trigger int stess</strong>, agħżel <strong>Webhook</strong>, imbagħad <strong>GitHub / Forgejo</strong> taħt <strong>Webhook source</strong>.",
+      "Agħżel kanal tal-proġett u ibda <strong>Applikazzjonijiet lokali</strong> fuq in-Nessie Computer tiegħek.",
+      "Meta l-CTO jwieġeb, wieġeb int stess għall-messaġġ tal-bidu bir-repożitorju, bil-pull request u bil-biljett.",
+      "Stenna li t-test iffirmat jiġi vverifikat, imbagħad iftaħ it-trigger u agħżel <strong>Kompli</strong>. It-test ma jibda l-ebda xogħol."
+    ],
+    "items": [
+      "Jekk l-issettjar jiskadi, stenna 90 sekonda u itlob lill-CTO jerġa’ jikkonnettja qabel ma tirranġa lill-bagħat jew tibdel is-sigriet tiegħu.",
+      "It-trigger jirċievi avvenimenti għal kull pull request fir-repożitorju. Dak li semmejt int jintuża biex tivverifika l-konnessjoni.",
+      "Nessie tiċċekkja wkoll ir-repożitorju regolarment, biex tirkupra aġġornamenti li tilfet.",
+      "L-istorja tal-konsenji tat-trigger turi x’wasal u jekk il-kompjuter setax jivverifikah.",
+      "Wara li tħassar it-trigger, neħħi int stess mir-repożitorju l-webhook li jsemmi."
+    ]
+  },
+  "takeOver": {
+    "title": "Erġa’ awtorizza jew ieħu trigger",
+    "steps": [
+      "Iftaħ trigger immarkat <strong>Jeħtieġ erġa’ awtorizzazzjoni</strong> u aqra għaliex waqaf.",
+      "Issewwa l-kawża, imbagħad agħżel <strong>Erġa’ awtorizza</strong>.",
+      "Jekk xi ħadd ieħor awtorizza trigger għat-tim kollu, Nessie tgħid dan. Agħżel <strong>Ieħu u erġa’ awtorizza</strong> biex terġa’ tibdiha bl-aċċess tal-aġent. Għal webhook ta’ Sentry, l-ieħor juża l-aċċess tiegħek għall-proġett tad-destinazzjoni."
+    ],
+    "after": [
+      "Sid jew amministratur tal-organizzazzjoni biss jista’ jagħmel dan, fit-tim fejn tqiegħed it-trigger."
+    ]
   }
 }

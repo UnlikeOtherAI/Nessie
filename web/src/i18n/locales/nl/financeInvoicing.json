@@ -1,0 +1,196 @@
+{
+  "purpose": {
+    "title": "Waarvoor het dient",
+    "text": [
+      "Finance bewaart je facturen en creditnota's, en legt vast wat klanten hebben betaald. Je schrijft een concept, reserveert een nummer met een vaste pdf, verstuurt hem, bevestigt dat hij is uitgegeven, en koppelt daarna elke betaling aan de facturen die ze dekt. Wat elke klant nog verschuldigd is, volgt uit die registraties.",
+      "Finance legt geld vast dat al is verplaatst. Het brengt een klant niet in rekening en haalt geen geld van een bankrekening."
+    ]
+  },
+  "where": {
+    "title": "Waar je het vindt",
+    "items": [
+      "<strong>Financiën</strong> › <strong>Facturen</strong>, met de weergaven <strong>Alle uitgegeven</strong>, <strong>Concepten</strong> en <strong>Klaar om uit te geven</strong>.",
+      "<strong>Financiën</strong> › <strong>Creditnota's</strong> en <strong>Financiën</strong> › <strong>Ontvangen betalingen</strong>.",
+      "<strong>Admin</strong> › <strong>Financiën-instellingen</strong> › <strong>Uitgever en nummering</strong>, voor je bedrijfsgegevens en nummerreeksen.",
+      "Het dossier van een klant onder <strong>Clients</strong> › <strong>Financiën</strong>, voor wat die klant verschuldigd is."
+    ],
+    "after": [
+      "De Nessie-apps voor iPhone, iPad en Android hebben hun eigen schermen voor facturen, creditnota's en ontvangen betalingen."
+    ]
+  },
+  "before": {
+    "title": "Voordat je begint",
+    "items": [
+      "Accepteer de Finance-voorwaarden en controleer je toegang. <finance>Finance: begin hier</finance> legt beide uit.",
+      "Voeg elk bedrijf, elke eenmanszaak of ander bedrijf waarvoor je factureert toe als <finance>bedrijfsentiteit</finance>.",
+      "Stel de <crm>klantgegevens</crm> van het team in. Een factuur wordt aan een klant in rekening gebracht op basis van die gegevens."
+    ]
+  },
+  "issuer": {
+    "title": "Stel de uitgever, het logo en de nummerreeksen in",
+    "text": [
+      "Elke bedrijfsentiteit houdt zijn eigen bedrijfsgegevens, logo, lay-out, bankgegevens, nummerreeksen, concepten en uitgegeven facturen bij. Om de instelling van één entiteit te openen, kies je <strong>Factuurinstellingen</strong> op het Finance-overzicht of onder <strong>Financiën-instellingen</strong> › <strong>Bedrijfsentiteiten</strong>."
+    ],
+    "steps": [
+      "Open <strong>Admin</strong> › <strong>Financiën-instellingen</strong> › <strong>Uitgever en nummering</strong>. Heeft het team meer dan één bedrijf, kies dan onder <strong>Bedrijfsentiteit</strong> het bedrijf dat je instelt.",
+      "Is er nog niets opgeslagen, dan kun je <strong>Invullen vanuit bedrijfsentiteit</strong> kiezen om te beginnen vanuit het dossier van de entiteit.",
+      "Vul onder <strong>Bedrijfsgegevens</strong> de wettelijke naam, rechtsvorm, adres, registraties en de contact- en registergegevens in die op je documenten moeten staan.",
+      "Controleer onder <strong>Belasting en regels</strong> het land, kies de valuta en leg de btw-registratie vast met de datums waarop ze geldig is. Vul alleen datums in die je kunt aantonen. Een onbekende einddatum en geen einddatum zijn verschillende antwoorden.",
+      "Upload onder <strong>Uiterlijk en logo</strong> een PNG- of JPEG-logo van maximaal 2 MiB, tussen de 16 en 4.096 pixels per zijde. Kies de plaatsing en grootte, het <strong>Factuursjabloon</strong> (<strong>Classic</strong>, <strong>Modern</strong>, <strong>Minimal</strong> of <strong>Executive</strong>), het papierformaat, de accentkleur, de factuurtaal en de kolommen die je wilt tonen.",
+      "Vul onder <strong>Bank- en betaalgegevens</strong> de rekening, betaalinstructies, het standaard aantal dagen tot de vervaldatum en de standaard betalingsvoorwaarden in.",
+      "Kies <strong>Voorbeeld-pdf downloaden</strong> om de lay-out te controleren, en daarna <strong>Uitgeversgegevens opslaan</strong>.",
+      "Kies onder <strong>Nummering</strong> het documenttype, een voorvoegsel van A tot en met Z, 0 tot en met 9, / of -, en het eerste ongebruikte nummer. Kies <strong>Nummerreeks aanmaken</strong>. Facturen en creditnota's hebben aparte reeksen nodig."
+    ],
+    "after": [
+      "Je kunt onvolledige gegevens opslaan, maar dat maakt het niet mogelijk een document uit te geven. Wijzigingen aan het logo en de lay-out gelden voor facturen die daarna worden uitgegeven. Documenten die al zijn uitgegeven, blijven zoals ze waren. Nummers worden nooit twee keer gebruikt.",
+      "Deze gegevens bewerken en een reeks aanmaken vragen elk om een bevoegdheid. Vraag een teambeheerder naar <strong>Financiën-instellingen</strong> › <strong>Toegang</strong>."
+    ]
+  },
+  "countryRules": {
+    "title": "Wat de landenregels dekken",
+    "text": [
+      "Het land van uitgave volgt de bedrijfsentiteit. Nessie heeft factureringsregels voor de 27 EU-landen en het Verenigd Koninkrijk. De uitgave- en leverdatum van een document moeten in 2026 of 2027 vallen, of in 2026 als je een van de twee oudere regelsets voor het Verenigd Koninkrijk of Tsjechië gebruikt die als 2026 zijn gemarkeerd. Wanneer je een land kiest, toont een kaart onder <strong>Belasting en regels</strong> de valuta, de standaard- en verlaagde btw-tarieven, het btw-nummerformaat, het bedrijfsregister, hoe lang de registraties moeten worden bewaard en de stand van zaken rond elektronische facturatie in 2026."
+    ],
+    "items": [
+      "De regels dekken standaard-, verlaagd-, nultarief- en vrijgestelde facturen, facturen van een bedrijf dat niet btw-geregistreerd is, verlegging van btw tussen EU-bedrijven, export buiten het btw-gebied, en de lokale btw-omrekening op een factuur in een vreemde valuta.",
+      "Opties die zijn gemarkeerd met <strong>(niet ondersteund)</strong>, zoals kasstelsel, forfaitaire regeling, margeregelingen, btw-groepen, zelffacturering en Noord-Ierland, kunnen niet worden gebruikt om een document uit te geven.",
+      "Verenigd Koninkrijk: standaard belast met btw vereist ook een gedateerd beleid voor het belastbare feit, met bewijs. Deze pagina toont of er een is vastgelegd en kan er geen toevoegen. Zonder dat kun je geen Britse factuur met standaardtarief uitgeven.",
+      "Tsjechië: de personen die verantwoordelijk zijn voor de transactie en voor de boeking leggen elk een verklaring af voordat een document kan worden uitgegeven.",
+      "Waar een land gestructureerde elektronische facturen vereist, zegt de kaart dat. Controleer dit voordat je daar op een pdf vertrouwt."
+    ]
+  },
+  "drafts": {
+    "title": "Een conceptfactuur schrijven",
+    "steps": [
+      "Open <strong>Financiën</strong> › <strong>Facturen</strong> en kies <strong>Nieuwe factuur</strong>. Dezelfde knop staat op het Finance-overzicht. Standaardinstellingen van de uitgever kunnen de valuta, uitgavedatum, vervaldatum en betalingsvoorwaarden invullen.",
+      "Kies onder <strong>Partijen</strong> <strong>Kies wie gefactureerd wordt</strong>. Voeg een betaler toe als iemand anders betaalt, en een leverings-contactpersoon als je de pdf per e-mail gaat sturen. De leverings-contactpersoon heeft een e-mailadres nodig.",
+      "Voor de naam op het document vul je die in of kies je <strong>Huidige naam naar dit concept kopiëren</strong>.",
+      "Controleer onder <strong>Document</strong> de valuta, de beoogde uitgave- en vervaldatums, de betalingsvoorwaarden en de gegevens van de uitgever.",
+      "Kies onder <strong>Lines</strong> <strong>Regel toevoegen</strong>. Geef elke regel een omschrijving, hoeveelheid, stukprijs, korting (0 als er geen is) en btw-berekening: <strong>Geen btw-berekening</strong>, <strong>Btw bovenop netto</strong> of <strong>Btw inbegrepen in prijs</strong>.",
+      "Om een ondersteunend bestand bij het concept te bewaren, open je <strong>Gekoppeld bewijs</strong>, kies je een bestaand bestand dat je kunt lezen, bekijk je een voorbeeld en kies je <strong>Dit bestand koppelen</strong>."
+    ],
+    "after": [
+      "Er is geen knop Opslaan. Wijzigingen worden opgeslagen zodra alle verplichte velden geldig zijn, en het bericht boven het concept zegt of ze zijn opgeslagen. Als een eerdere opslag een onbekende uitkomst heeft, kies je <strong>Opslagstatus controleren</strong>. Heeft iemand anders een andere versie opgeslagen, kies dan <strong>Doorgaan vanaf opgeslagen versie</strong> en kopieer de wijzigingen die je nog wilt terug uit wat hieronder is bewaard.",
+      "Een concept maakt geen factuur en geen openstaand bedrag. Om er een te verwijderen, kies je <strong>Concept verwijderen</strong> onder <strong>Acties</strong>. Een verwijderd concept kan niet worden hersteld.",
+      "Agents en verbonden programma's kunnen Finance-werk voorbereiden dat jij controleert. Zie <financeAgents>Xero, de CFO-agent en Finance-goedkeuringen</financeAgents>."
+    ]
+  },
+  "issue": {
+    "title": "Een genummerde factuur voorbereiden en uitgifte bevestigen",
+    "steps": [
+      "Open het opgeslagen concept en kies <strong>Opgeslagen factuur controleren</strong>. Beantwoord de vragen over de ontvanger, de levering, de btw en de datums, en kies de nummerreeks. Kies <strong>Controleer deze feiten</strong>.",
+      "Kies <strong>Genummerd document voorbereiden</strong>. Dit reserveert het nummer en legt de gegevens vast die je hebt gecontroleerd. De factuur is nog niet uitgegeven.",
+      "Kies <strong>Genummerde voorbereiding openen</strong>, of vind die later onder <strong>Klaar om uit te geven</strong>. Kies <strong>Vaste pdf downloaden</strong>.",
+      "Stuur de pdf of geef de klant toegang ertoe op de op het document vermelde uitgavedatum (UTC). Je kunt hem vanuit Nessie per e-mail versturen, zoals hieronder beschreven.",
+      "Heb je hem op een andere manier verstuurd, kies dan <strong>Oorspronkelijk bewijs koppelen</strong> en kies een JSON-verklaring die aan een ticket in dit team is gekoppeld. Die legt vast wanneer en hoe de ontvanger de exacte pdf heeft gekregen of er toegang toe had. <strong>Leeg bewijssjabloon downloaden</strong> geeft je de vorm om in te vullen. Kies daarna <strong>Dit bewijs vastleggen</strong>.",
+      "Voor een Tsjechisch document dat verklaringen vereist, gebruikt elke verantwoordelijke persoon <strong>Mijn verklaring downloaden</strong>, voegt zijn of haar JSON-bestand toe aan een teamticket en legt de eigen acceptatie vast.",
+      "Kies <strong>Uitgifte afronden</strong> en daarna <strong>Uitgifte bevestigen</strong>. Gebruik <strong>Uitgegeven document openen</strong> om het resultaat te controleren."
+    ],
+    "after": [
+      "Finance telt de factuur pas als uitgegeven nadat jij bevestigt. Bevestigen verstuurt niets. Uitgifte vraagt om een vastgelegde verzending of toegang van de ontvanger op de uitgavedatum, dus plan het versturen van de pdf die dag.",
+      "Een uitgegeven factuur verschijnt onder <strong>Alle uitgegeven</strong>. Open hem om de bedragen, zijn geschillen en <strong>Pdf downloaden</strong> te zien."
+    ]
+  },
+  "email": {
+    "title": "De PDF e-mailen",
+    "text": [
+      "Je hebt een mailbox in <strong>Mail</strong> nodig die met het team wordt gedeeld, een contactpersoon voor levering met een e-mailadres op het concept, en vandaag moet de factuurdatum op de PDF staan (UTC)."
+    ],
+    "steps": [
+      "Download in de genummerde voorbereiding de vastgelegde PDF en kies <strong>De PDF e-mailen</strong>.",
+      "Kies een teammailbox en controleer de ontvanger, het onderwerp, de bijlage en het bericht.",
+      "Kies <strong>E-mail controleren</strong> en daarna <strong>E-mail verzenden</strong>.",
+      "Als de mailserver de e-mail heeft aanvaard maar Financiën hem nog niet heeft opgeslagen, kies <strong>Verzending vastleggen</strong>. Ga daarna terug naar de voorbereiding en bevestig de uitgifte."
+    ],
+    "after": [
+      "Is het resultaat onduidelijk, kies dan <strong>Verzendstatus controleren</strong> voordat je nog een kopie verstuurt. De mailserver heeft hem mogelijk al aanvaard."
+    ]
+  },
+  "credits": {
+    "title": "Een factuur crediteren of annuleren",
+    "text": [
+      "Een uitgegeven factuur wordt gecorrigeerd met een creditnota. Om een factuur te annuleren, crediteer je het volledige resterende bedrag. De oorspronkelijke factuur en eventuele betalingen blijven in de geschiedenis staan."
+    ],
+    "steps": [
+      "Open de uitgegeven factuur en kies <strong>Creditnota controleren</strong>.",
+      "Geef de reden, selecteer de regels die je verlaagt en vul elke verlaging in. Kies <strong>Controleer deze feiten</strong>.",
+      "Kies <strong>Genummerd document voorbereiden</strong>. Download, verstuur en maak de creditnota daarna definitief op dezelfde manier als een factuur.",
+      "Open de uitgegeven creditnota via <strong>Financiën</strong> › <strong>Creditnota's</strong>. Kies <strong>Toewijzen aan een factuur</strong> om het krediet te gebruiken, of <strong>Een vastgestelde terugbetaling vastleggen</strong> voor geld dat je al hebt teruggestort."
+    ],
+    "after": [
+      "Een creditnota uitgeven, toepassen en geld terugbetalen zijn afzonderlijke stappen. Krediet dat je niet hebt toegewezen betaalt geen factuur, en een vastlegging van een terugbetaling stuurt geen geld."
+    ]
+  },
+  "payments": {
+    "title": "Een betaling vastleggen en op facturen toepassen",
+    "steps": [
+      "Open <strong>Financiën</strong> › <strong>Ontvangen betalingen</strong> en kies <strong>Ontvangen geld vastleggen</strong>.",
+      "Kies de oorspronkelijke debiteur, dat is de client die het geld verschuldigd is. Heeft iemand anders betaald, vul dan in wie werkelijk heeft betaald.",
+      "Vul het bedrag, de valuta en de transactiedatum in. Kies <strong>Bewijs kiezen</strong>, typ de referentie van het bankafschrift of de kasbon en kies <strong>Deze referentie gebruiken</strong>.",
+      "Kies <strong>Vastlegging controleren</strong> en daarna <strong>Vastlegging bevestigen</strong>.",
+      "Open de betaling en kies <strong>Toewijzen aan een factuur</strong>. Kies de factuur, vul het hele bedrag of een deel ervan en de datum in, controleer en bevestig. Weet je hoeveel van deze toewijzing betwist is, vul dat dan in. Laat het veld leeg als je het niet weet."
+    ],
+    "after": [
+      "Er wordt niets automatisch toegewezen. Geld dat je niet hebt toegewezen blijft beschikbaar, en je kunt het alleen toepassen op facturen van dezelfde debiteur, uitgever en valuta.",
+      "Om een toewijzing te corrigeren, kies <strong>Volledige toewijzing ongedaan maken</strong>, geef de reden en wijs opnieuw toe. Om geld vast te leggen dat je al van het ongebruikte bedrag hebt teruggestort, kies <strong>Een vastgestelde terugbetaling vastleggen</strong>.",
+      "Kan Nessie het resultaat van een vastlegging niet bevestigen, kies dan <strong>Oorspronkelijk resultaat controleren</strong> voordat je opnieuw probeert, zodat niets dubbel wordt vastgelegd."
+    ]
+  },
+  "disputes": {
+    "title": "Een geschil vastleggen en oplossen",
+    "steps": [
+      "Open de uitgegeven factuur via <strong>Financiën</strong> › <strong>Facturen</strong> en kies <strong>Geschil vastleggen</strong>.",
+      "Vul de betwiste bedragen per regel, de ingangsdatum, de reden en waar het is gemeld in, zoals een e-mail of telefoontje.",
+      "Wanneer het geschil is afgehandeld, kies <strong>Geschil oplossen</strong> en leg de datum, reden en bron vast."
+    ]
+  },
+  "balance": {
+    "title": "Controleer het saldo van een klant",
+    "text": [
+      "Open de client in <strong>Clients</strong> en kies <strong>Financiën</strong>.",
+      "<strong>Factuursaldo</strong> is het bedrag dat nog openstaat op uitgegeven facturen. <strong>Nettopositie</strong> trekt de betalingen en credits af die voor dezelfde debiteur zijn vastgelegd en die je nog niet hebt toegepast. Een negatieve nettopositie betekent dat de client krediet heeft. Elke valuta staat op een eigen regel. Als niet alle vereiste gegevens beschikbaar zijn, meldt Nessie dat de nettopositie niet beschikbaar is.",
+      "Bijvoorbeeld: een openstaande factuur van £120 en een betaling van £50 die nog niet is toegepast, geven een factuursaldo van £120 en een nettopositie van £70."
+    ]
+  },
+  "schedule": {
+    "title": "Zien wat verschuldigd en verlopen is",
+    "text": [
+      "<strong>Contractuele vervaldata</strong>, op het Financiën-overzicht en in de Financiën-weergave van een client, groepeert wat verschuldigd is op de data die op je facturen zijn afgesproken. Het gebruikt de vastgelegde vervaldata, toewijzingen en geschillen. Bedragen worden gemarkeerd als <strong>Verlopen</strong>, <strong>Betwist</strong> of <strong>Geen vervaldatum</strong>.",
+      "Een onbetwist bedrag na de vervaldatum telt als verlopen wanneer de gegevens maar één manier toelaten om het saldo tussen betwist en onbetwist te verdelen. Zijn er meerdere verdelingen mogelijk, dan blijft de verdeling onopgelost."
+    ]
+  },
+  "words": {
+    "title": "Wat de woorden betekenen",
+    "terms": [
+      {
+        "term": "Concept",
+        "meaning": "Een factuur die je schrijft. Hij heeft nog geen nummer en er is niets verschuldigd."
+      },
+      {
+        "term": "In afwachting van uitgifte",
+        "meaning": "Het nummer is gereserveerd en de PDF is vastgelegd, maar de uitgifte is nog niet vastgelegd."
+      },
+      {
+        "term": "Uitgegeven",
+        "meaning": "Financiën heeft het document als uitgegeven vastgelegd."
+      },
+      {
+        "term": "Openstaand",
+        "meaning": "Wat er van een factuur overblijft na de betalingen en credits die eraan zijn toegewezen."
+      },
+      {
+        "term": "Beschikbaar om toe te wijzen of terug te betalen",
+        "meaning": "Het deel van een betaling of credit dat je nog niet hebt toegepast of teruggestort."
+      }
+    ]
+  },
+  "good": {
+    "title": "Goed om te weten",
+    "items": [
+      "Financiën maakt geen betaallinks aan en stuurt geen betalingsherinneringen automatisch.",
+      "Saldi omvatten wat in Nessie is vastgelegd. Boeken die elders worden bijgehouden en betalingen die niemand heeft vastgelegd, zijn niet inbegrepen.",
+      "Een lijstpagina is één pagina met records, lees er dus geen totaal in.",
+      "Financiën toont alleen de gegevens van het geselecteerde team die je toegang toestaat. De gegevens van elke bedrijfsentiteit worden apart bewaard."
+    ]
+  }
+}

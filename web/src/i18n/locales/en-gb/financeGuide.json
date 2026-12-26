@@ -1,0 +1,128 @@
+{
+  "purpose": {
+    "title": "Keep your team’s money records",
+    "text": [
+      "Finance is where a team keeps its books: accounts, receipts, bank statements, supplier bills, invoices and payroll. Each team has its own records, and nothing is shared between teams.",
+      "Finance records money. Recording a transaction or a payment does not move any money at your bank."
+    ]
+  },
+  "where": {
+    "title": "Where to find it",
+    "text": [
+      "Select your team, then open <strong>Finance</strong> in the main navigation. You only see the menu entries you have access to."
+    ],
+    "items": [
+      "<strong>Finance</strong> (the overview) and <strong>My pay and expenses</strong>.",
+      "<strong>Money in and out</strong>: <strong>Receipts</strong>, <strong>Transactions</strong>, <strong>Accounts</strong>, <strong>Suppliers and bills</strong> and <strong>Bank reconciliation</strong>.",
+      "<strong>Sales</strong>: <strong>Invoices</strong>, <strong>Credit notes</strong>, <strong>Payments received</strong> and <strong>Clients</strong>.",
+      "<strong>People and pay</strong> and <strong>Books</strong>: payroll, month end, compliance, reports and the general ledger.",
+      "<strong>Finance settings</strong>: also under <strong>Admin</strong> › <strong>Finance settings</strong>."
+    ]
+  },
+  "terms": {
+    "title": "Accept the Finance terms",
+    "text": [
+      "Each person accepts the terms once before using Finance, including <strong>My pay and expenses</strong>, <strong>Finance settings</strong> and the Finance tools an agent uses for you."
+    ],
+    "steps": [
+      "Open <strong>Finance</strong>. The <strong>Finance & CFO Agent Terms and Legal Disclaimer</strong> window opens.",
+      "Read the terms and scroll to the bottom. The four statements under them become available.",
+      "Tick all four statements. <strong>Accept & continue</strong> becomes available.",
+      "Choose <strong>Accept & continue</strong>. Finance opens. If you choose <strong>Decline & leave</strong>, you return to Channels."
+    ],
+    "after": [
+      "The four statements say that Nessie is a software and AI tool and is not an authorised firm, tax adviser, auditor or accounting firm; that you and your business check the figures and are responsible for filing and paying; that AI, calculations and third-party data can be wrong, so a competent person must review them; and that you accept the limitation of liability in Clause 1.",
+      "The English and Czech texts are the authoritative ones. When a new version of the terms is published, you are asked to accept it again."
+    ]
+  },
+  "access": {
+    "title": "Choose who can use the books",
+    "text": [
+      "Being a team owner or administrator does not by itself open Finance records. Cash book access and payroll access are given separately."
+    ],
+    "steps": [
+      "Open <strong>Admin</strong> › <strong>Finance settings</strong> › <strong>Access</strong>.",
+      "Choose a person under <strong>Team member</strong>.",
+      "Under <strong>Cash book role</strong>, choose <strong>Cash book reader</strong> or <strong>Bookkeeper</strong>. Choose <strong>No assigned role</strong> to remove the role.",
+      "Choose <strong>Save role</strong>."
+    ],
+    "after": [
+      "A <strong>Cash book reader</strong> can view the cash book. A <strong>Bookkeeper</strong> can also record transactions, edit receipts and reconcile bank entries. Voiding a receipt and disconnecting a bank need a separate permission that the Bookkeeper role does not include; a platform administrator adds it in Access rules.",
+      "The role form is shown only to a team owner or administrator whom a platform administrator has allowed to pass on these permissions. You cannot assign a cash book role to yourself, and guests are not listed.",
+      "<strong>Payroll roles</strong> are on the same screen: <strong>Payroll manager</strong>, <strong>Payroll approver</strong>, <strong>Payroll setup</strong> and <strong>Accountant (read only)</strong>. A team’s only active owner or administrator can choose <strong>Yourself</strong> for the manager, approver and setup roles. See <financePayroll>Payroll</financePayroll>.",
+      "A platform administrator manages permissions for invoices, credit notes, drafts, issuers and settlements in Access rules. Recording a payment and applying it to an invoice need permissions on settlements."
+    ]
+  },
+  "overview": {
+    "title": "Read the Finance overview",
+    "text": [
+      "<strong>Finance</strong> › <strong>Finance</strong> shows what is waiting and what you hold. It has buttons to <strong>Add receipt</strong> and, if you can create invoices, <strong>New invoice</strong>."
+    ],
+    "items": [
+      "<strong>To do</strong> lists <strong>Receipts awaiting entry</strong> and <strong>Unmatched bank lines</strong>, each with a count. When there is nothing waiting, it says your receipts and bank lines are up to date.",
+      "<strong>Cash balances</strong> shows balances through the date printed above them, with a <strong>Reports</strong> button.",
+      "If you can see invoices, the overview also summarises invoice balances and the <strong>Contractual schedule</strong>. See <financeInvoicing>Invoicing</financeInvoicing>."
+    ],
+    "after": [
+      "A new team sees first steps instead: <strong>Add the account you pay from</strong>, <strong>Record your first receipt or import a bank statement</strong>, and <strong>Set up invoicing when you are ready to bill a client</strong>.",
+      "Without access to the books you can still hand in receipts and see your own pay under <strong>My pay and expenses</strong>. Finance is also being tried out with a limited number of teams, and where it is not open to yours the overview says so."
+    ]
+  },
+  "entities": {
+    "title": "Set up your business entities",
+    "text": [
+      "A business entity is a company, sole trader, partnership or personal set of books. Add one for each business your team keeps records for."
+    ],
+    "steps": [
+      "Open <strong>Admin</strong> › <strong>Finance settings</strong> › <strong>Business entities</strong>.",
+      "Choose <strong>Add business entity</strong>. The form opens.",
+      "Enter <strong>Entity name</strong>, <strong>Country</strong> (an EU country or the United Kingdom), <strong>Entity type</strong> and <strong>Currency</strong>. The currency is filled in from the country.",
+      "Add the registration and tax details that apply. Tick <strong>Set as default entity</strong> if this is the main business.",
+      "Choose <strong>Save entity</strong>. The business appears in the list."
+    ],
+    "after": [
+      "In the list you can open <strong>Invoice settings</strong>, open the business’s compliance calendar, choose <strong>Set as default</strong> or <strong>Archive</strong>. There is no way to edit a saved business on this screen. The first business you add takes over the records kept before it.",
+      "<strong>Accounts</strong>, <strong>Transactions</strong>, <strong>Receipts</strong>, suppliers and bank reconciliation show the books of the default business. Choosing another business on the overview changes the invoice settings, invoice and compliance views, not the cash book. <strong>Set as default</strong> changes which cash book the whole team sees."
+    ]
+  },
+  "phone": {
+    "title": "Use Finance on your phone",
+    "text": [
+      "On your phone, open Finance from the tab bar or from Clients."
+    ],
+    "items": [
+      "Open <strong>Filters</strong> beside a list title to search or narrow the results. The number on the icon shows how many filters are active.",
+      "When you add a receipt on an iPhone or Android phone, <strong>Take a receipt photo</strong> uses the camera.",
+      "Your businesses are under <strong>Business entities</strong> on the overview."
+    ]
+  },
+  "assistant": {
+    "title": "Get help on a Finance page",
+    "text": [
+      "Every Finance page has a <strong>Help</strong> panel that explains the page. You can show or hide it. Where the assistant chat is turned on, it can explain the steps and help you find a page. It cannot read the names, amounts or files shown on your screen."
+    ]
+  },
+  "words": {
+    "title": "What the words mean",
+    "terms": [
+      { "term": "Cash book", "meaning": "Your team’s accounts and the money recorded in and out of them." },
+      { "term": "Business entity", "meaning": "One business whose books your team keeps." },
+      { "term": "Default business", "meaning": "The business whose cash book the team sees." },
+      { "term": "Reconcile", "meaning": "Check that the bank’s statement and your records agree." },
+      { "term": "Posted", "meaning": "Recorded in the books. A posted record is corrected with an opposite entry, not deleted." }
+    ]
+  },
+  "guides": {
+    "title": "The Finance guides",
+    "items": [
+      "<financeCash>Cash book</financeCash>: accounts, transactions and receipts.",
+      "<financeBank>Bank and reconciliation</financeBank>: bank connections and statements.",
+      "<financeSuppliers>Suppliers and bills</financeSuppliers>: what you owe.",
+      "<financeInvoicing>Invoicing</financeInvoicing>: invoices, credit notes and payments received.",
+      "<financeLedger>General ledger and reports</financeLedger>: journals, statements and month end.",
+      "<financePayroll>Payroll</financePayroll>: people, pay runs and payslips.",
+      "<financeCompliance>Compliance</financeCompliance>: deadlines and registers.",
+      "<financeAgents>Xero, agents and approvals</financeAgents>: reviewing what agents and connected programs ask to do."
+    ]
+  }
+}

@@ -15,24 +15,29 @@
         "Vali iOS-is ja Androidis enne menüü <strong>Admin</strong> avamist oma tiim. Kui sa seda valikut ei näe, vaata jaotist <strong>Veel</strong>. Sinu õigused selles tiimis määravad, milliseid seadeid saad muuta."
       ],
       "items": [
-        "<strong>Profiil</strong> — kuidas sa välja paistad.",
-        "<strong>Ühendatud kontod</strong> → <strong>E-post</strong> — sinu e-posti ja kalendri kontod ning see, mida su tiim su kalendrist näeb.",
-        "<strong>Appearance</strong> — värvid, navigeerimine, teksti suurus ja muud kuvaseaded.",
-        "<strong>Notifications</strong> — millised teavitused kohale jõuavad ja millal.",
-        "<strong>Turvalisus</strong> → <strong>Juurdepääsuvõtmed</strong> — integratsioonide jaoks salvestatud võtmed ja sisselogimisandmed."
+        "<strong>Profiil</strong>: sinu foto, olek, kuidas sind näidatakse, telefoninumber ja teatiste valikud.",
+        "<strong>Teatised</strong>: milliseid teatisi ja millal kätte toimetatakse.",
+        "<strong>Välimus</strong>: teemad, navigeerimine, teksti suurus ja agentide portreed.",
+        "<strong>Olek</strong>: mida sa teed, mis kuvatakse sinu nime kõrval, ja selle ajakavad.",
+        "<strong>Google</strong>: sinu Google'i kontod ja mida Nessie neis kasutada tohib.",
+        "<strong>Ühendatud kontod</strong>: sinu e-posti-, vestlus-, projektitööriista-, brauseri-, AI- ja rakenduste kontod.",
+        "<strong>Sinu arvutid</strong>: arvutid, mille oled ühendanud. Vaata <computers>Nessie Computer</computers>.",
+        "<strong>Turvalisus</strong>: sinu juurdepääsuvõtmed, seansid ja programmid, mis on sinu nimel sisse logitud."
+      ],
+      "after": [
+        "Meeskonna külaline ei näe jaotisi <strong>Google</strong>, <strong>Ühendatud kontod</strong> ega <strong>Sinu arvutid</strong>."
       ]
     },
     "appearance": {
       "title": "Muuda Nessie välimust",
       "items": [
-        "Ava <strong>Your settings</strong> → <strong>Appearance</strong> → <strong>Colours</strong>, et valida oma kontole <strong>Theme</strong>.",
-        "Teema <strong>Classic</strong> järgib telefoni kuvarežiimi: tumedas režiimis on taust söehall ja heledas valge.",
+        "Et valida oma kontole <strong>Teema</strong>, ava <strong>Sinu seaded</strong> → <strong>Välimus</strong> → <strong>Värvid</strong>. Vaata <themes>Teema valimine</themes>.",
         "Valikus <strong>Styles</strong> vali <strong>Text size</strong> või <strong>Navigation style</strong>. <strong>Classic</strong> loetleb agendi vestlused vestluse kõrval. <strong>Tree</strong> loetleb need vasakpoolses menüüs agendi all ja avab dokumendid puuna.",
         "Kui rakendus seda toetab, muuda jaotises <strong>Styles</strong> <strong>App icon</strong>-i.",
         "Nessie keele muutmiseks ava kontomenüü ja vali <strong>Language</strong>."
       ],
       "after": [
-        "<strong>Agent portraits</strong> näitab meeskonna portree seadeid. Organisatsiooni omanikud ja administraatorid saavad neid meeskonna jaoks muuta."
+        "<strong>Agendi portreed</strong> määrab, kuidas sinu meeskonna agendeid joonistatakse. Vaata <portraits>agendi portreed</portraits>."
       ]
     },
     "navigation": {
@@ -53,7 +58,8 @@
         "Ava <strong>Your settings</strong> → <strong>Notifications</strong>. Samad juhtnupud on ka jaotises <strong>Profile</strong>. Muudatused salvestuvad tegemise ajal."
       ],
       "items": [
-        "Valikus <strong>Push</strong> kasuta edastamise juhtimiseks <strong>Push enabled</strong>. Valikus <strong>Notify me about</strong> vali soovitud tüübid, näiteks <strong>Channel messages</strong> või <strong>Mentions</strong>. Lülita <strong>Show message text</strong> välja, et tõuketeavitustest sõnumi tekst välja jätta. Otsesõnumi teates kuvatakse vestluse nimi ainult siis, kui see erineb saatja nimest.",
+        "Jaotises <strong>Tõuketeated</strong> kasuta <strong>Tõuketeated lubatud</strong>, et juhtida kättetoimetamist, ja vali liigid jaotises <strong>Teavita mind</strong>. Vaata <kinds>mida iga liik saadab</kinds>.",
+        "Lülita välja <strong>Näita sõnumi teksti</strong>, et hoida sõnumi tekst tõuketeadetest eemal. Otsesõnumite teatistes näidatakse vestluse nime ainult siis, kui see erineb saatja nimest.",
         "Kui sõnumi teksti kuvamine on sisse lülitatud, võib üle 20 sõna pikkuse vastuse teavitus näidata agendi kirjutatud üherealist kokkuvõtet. Lühemate vastuste puhul kuvatakse sõnumi tekst.",
         "Lülita sisse <strong>Quiet hours</strong> ja vali ajakava vaiksemaks edastamiseks <strong>Start</strong>, <strong>End</strong> ja <strong>Time zone</strong>.",
         "Nessie kõigis seadmetes pausi tegemiseks kasuta <strong>Focus mode</strong> → <strong>Pause distractions</strong>. See peatab tõuketeavitused, rakenduse märgid ja lugemata rõhutuse, kuni selle välja lülitad.",
@@ -113,7 +119,7 @@
     "microsoft": {
       "title": "Ühenda Microsofti kalender",
       "text": [
-        "Sinu kalender võib olla Google'i või Microsofti oma. Google'i kalender ühendatakse jaotises <strong>Kalender ja Meet</strong>. Microsofti jaoks:"
+        "Sinu kalender võib olla Google'i või Microsofti oma. Google'i kalender on ühendatud lehel <googleGuide>Sinu seaded → Google</googleGuide>. Microsofti puhul:"
       ],
       "steps": [
         "Vajuta jaotises <strong>E-post</strong> <strong>Ühenda postkast</strong>, vali <strong>Microsoft</strong> ja logi sisse. Konto ühendatakse e-posti jaoks.",
@@ -150,6 +156,9 @@
       "title": "Juurdepääsuvõtmed",
       "text": [
         "<strong>Turvalisus</strong> → <strong>Juurdepääsuvõtmed</strong> loetleb integratsioonide jaoks salvestatud võtmed ja sisselogimisandmed: sinu omad ning organisatsiooni, tiimi, milles töötad, ja selle projektide omad. Nende väärtused jäävad seifi."
+      ],
+      "after": [
+        "Et lisada, tühistada või piirata võtit, vaata <security>Turvalisus ja sisselogimine</security>."
       ]
     },
     "showKey": {
@@ -182,6 +191,280 @@
       "items": [
         "Sinu värv, see, kuidas agendid sind kutsuvad, ja see, mida su tiim su kalendrist näeb, kehtivad ühes organisatsioonis. Teises organisatsioonis valid uuesti.",
         "Google'i või Microsofti konto kuulub tiimile, kus selle ühendasid."
+      ]
+    },
+    "photo": {
+      "title": "Muuda oma profiilipilti",
+      "steps": [
+        "Ava <strong>Sinu seaded</strong> → <strong>Profiil</strong>.",
+        "Jaotises <strong>Profiilipilt</strong> vajuta <strong>Laadi foto üles</strong> või <strong>Asenda foto</strong> ja vali PNG-, JPG- või WebP-fail kuni 5 MB.",
+        "Pildi liigutamiseks lohista seda ja suumimiseks kasuta liugurit. Vajuta <strong>Salvesta foto</strong>."
+      ],
+      "after": [
+        "Et oma foto eemaldada, vajuta <strong>Eemalda</strong>.",
+        "Kui logid sisse UnlikeOtherAI kaudu, hoiab see sinu fotot, seega siin tehtud muudatus kehtib kõikjal, kus seda kontot kasutad."
+      ]
+    },
+    "telephone": {
+      "title": "Lisa oma telefoninumber",
+      "text": [
+        "<strong>Telefoninumber</strong> asub jaotises <strong>Profiil</strong>, kui logid sisse UnlikeOtherAI kaudu. Külalistel seda ei ole."
+      ],
+      "steps": [
+        "Kirjuta oma number koos riigikoodiga, näiteks +372, ja vajuta <strong>Salvesta number</strong>.",
+        "Kui sinu meeskonnal on samas riigis tekstisõnumi number, saadab Nessie sulle koodi. Kui kood ei saabu, vajuta <strong>Kinnita minu number</strong>.",
+        "Kirjuta <strong>Kuuekohaline kood</strong> ja vajuta <strong>Kinnita kood</strong>. Seejärel näidatakse numbrit kui <strong>Kontrollitud</strong>."
+      ],
+      "after": [
+        "<strong>Nähtav kolleegidele</strong> otsustab, kas sinu meeskond numbrit näeb. Kui muudad kontrollitud numbrit, jääb vana aktiivseks, kuni kontrollid uue."
+      ]
+    },
+    "status": {
+      "title": "Määra oma olek",
+      "text": [
+        "Olek ütleb, mida sa teed. Selle pilt ilmub sinu nime kõrvale ja see on sinu oma kõigis ühe organisatsiooni meeskondades."
+      ],
+      "steps": [
+        "Ava oma konto menüü ja vali <strong>Seadista olek</strong>, või <strong>Muuda olekuid</strong>, kui sul juba on üks. Võid avada ka <strong>Sinu seaded</strong> → <strong>Olek</strong>.",
+        "Tavalise oleku jaoks vajuta <strong>Kiirlisa</strong> kõrval <strong>Koosolekul</strong>, <strong>Haige</strong> või <strong>Puhkus</strong>. See luuakse ja lülitatakse sisse.",
+        "Oma oleku jaoks vajuta <strong>Uus olek</strong>, vali <strong>Ikoon</strong>, kirjuta <strong>Silt</strong> ja vajuta <strong>Lisa olek</strong>.",
+        "Oleku lehel vali <strong>Tühjenda automaatselt</strong>: <strong>Mitte kunagi</strong> või aeg 15 minutist 24 tunnini. Uus olek tühjeneb pärast 1 tundi.",
+        "Et see näha oleks, lülita sisse <strong>Aktiivne</strong>."
+      ],
+      "after": [
+        "Korraga saab sisse lülitada ainult ühe oleku. Sinu olekud on loetletud ka konto menüüs: vali üks, et see näidata, või kasuta <strong>Tühjenda olek</strong>, et see eemaldada."
+      ]
+    },
+    "statusSchedule": {
+      "title": "Lülita olek ajakava järgi sisse",
+      "steps": [
+        "Ava olek ja vajuta <strong>Lisa ajastus</strong>.",
+        "Vali <strong>Tüüp</strong>. <strong>Iganädalise</strong> puhul vali päevad, <strong>Algusaeg</strong>, <strong>Lõppaeg</strong> ja <strong>Ajavöönd</strong>. <strong>Kuupäevavahemiku</strong> puhul sisesta, millal see <strong>Algab</strong> ja <strong>Lõpeb</strong>.",
+        "Vajuta <strong>Lisa ajastus</strong>."
+      ],
+      "after": [
+        "Olek lülitub ajastatud ajal ise sisse. Kui lülitad selle käsitsi välja, ei peata see käivitunud ajakava."
+      ]
+    },
+    "availability": {
+      "title": "Näita, kas oled saadaval",
+      "text": [
+        "Sinu konto menüü näitab sinu saadavust: <strong>Aktiivne</strong>, <strong>Eemal</strong> või <strong>Võrguühenduseta</strong>. Nende all on kolm seadistust, vali üks neist."
+      ],
+      "terms": [
+        {
+          "term": "Automaatne",
+          "meaning": "Nessie otsustab. Sind näidatakse eemalolevana pärast viit minutit tegevusetust või siis, kui Nessie on taustal peidetud."
+        },
+        {
+          "term": "Aktiivne",
+          "meaning": "Sind näidatakse aktiivsena, kui Nessie on ühendatud, sõltumata sellest, kas kasutad seda."
+        },
+        {
+          "term": "Eemal",
+          "meaning": "Sind näidatakse eemalolevana, kuni valid midagi muud."
+        }
+      ],
+      "after": [
+        "Kui Nessie on suletud või on kaotanud ühenduse, näidatakse sind võrguühenduseta, mida ka ei valiks."
+      ]
+    },
+    "themes": {
+      "title": "Vali teema",
+      "text": [
+        "Jaotises <strong>Välimus</strong> → <strong>Värvid</strong> vali teema. <strong>Kasuta meeskonna vaikeväärtust</strong> järgib seda, mida sinu meeskond või organisatsioon on seadnud; teema, mille ise valid, on sellest vaikeväärtusest tähtsam."
+      ],
+      "terms": [
+        {
+          "term": "Nessie",
+          "meaning": "Tumesinine navigeerimine valge töölaua ümber."
+        },
+        {
+          "term": "Sandstone",
+          "meaning": "Soojad liivapinnad terrakota juhtnuppudega."
+        },
+        {
+          "term": "Classic",
+          "meaning": "Ploomipunane navigeerimine peaaegu valge lehe kõrval. Telefonis järgib see hoopis telefoni välimust: tumedal režiimil tumehall taust ja heledal režiimil valge taust."
+        },
+        {
+          "term": "Midnight",
+          "meaning": "Neutraalsed kivihallid pinnad selge sinise rõhuvärviga."
+        },
+        {
+          "term": "Daylight",
+          "meaning": "Heledad pinnad, tume tekst ja siniste rõhuvärvidega."
+        },
+        {
+          "term": "Black & White",
+          "meaning": "Valged pinnad musta ja halli juhtnuppudega."
+        },
+        {
+          "term": "Tumedad teemad",
+          "meaning": "Forest, Ocean, Sunset, Rose ja Graphite: tumedad teemad rohelises, sinakasrohelises, oranžis, ploomipunases ja hallis."
+        },
+        {
+          "term": "High Contrast",
+          "meaning": "Maksimaalne eristus teksti, juhtnuppude ja pindade vahel."
+        },
+        {
+          "term": "System",
+          "meaning": "Järgib sinu seadme heleda või tumeda režiimi seadistust."
+        }
+      ],
+      "after": [
+        "Kui sinu organisatsioonil on oma värvid või keegi on üles laadinud teema, ilmuvad need samas loendis. Organisatsiooni värve seatakse jaotises <teams>Meeskonnad ja organisatsioon</teams>."
+      ]
+    },
+    "customTheme": {
+      "title": "Laadi üles oma teema",
+      "text": [
+        "Meeskonna administraatorid saavad lisada teemasid oma meeskonnale. Organisatsiooni administraatorid saavad lisada neid meeskonnale või kogu organisatsioonile."
+      ],
+      "steps": [
+        "Jaotises <strong>Värvid</strong> vajuta <strong>Laadi üles kohandatud teema</strong>.",
+        "Kui vajad lähtepunkti, vajuta <strong>Laadi alla näidis</strong> ja muuda selles olevat faili.",
+        "Vali oma <strong>ZIP-fail</strong>. See võib olla kuni 128 KiB. Nessie näitab teema nime ja värve või ütleb, mis failis valesti on.",
+        "Jaotises <strong>Kellele saadaval</strong> vali <strong>See meeskond</strong> või <strong>Organisatsioon</strong>. Lülita sisse <strong>Tee vaikeväärtuseks</strong>, kui inimesed, kes pole teemat valinud, peaksid selle saama.",
+        "Vajuta <strong>Laadi üles</strong>."
+      ],
+      "after": [
+        "Et vaikeväärtust hiljem muuta, vali see jaotises <strong>Vaiketeema</strong>. Kui haldad mõlemat taset, valib <strong>Vaikeväärtus jaoks</strong>, mida sa seadistad, ja meeskonna vaikeväärtus on tähtsam kui organisatsiooni oma.",
+        "Et üles laaditud teema eemaldada, vajuta selle reas kustutusnuppu ja kinnita. Kõik, kes seda kasutasid, saavad oma meeskonna vaikeväärtuse."
+      ]
+    },
+    "portraits": {
+      "title": "Vali, kuidas agentide portreed välja näevad",
+      "text": [
+        "Jaotises <strong>Välimus</strong> → <strong>Agendi portreed</strong> valivad organisatsiooni omanikud ja administraatorid meeskonnale <strong>Portree stiili</strong>. Kõik teised näevad, millist stiili kasutatakse."
+      ],
+      "items": [
+        "Stiilid on <strong>Sõbralikud professionaalid</strong>, <strong>Fotorealistlikud professionaalid</strong>, <strong>Metsajuhid</strong>, <strong>Retro-abilised</strong>, <strong>Võlutud laud</strong>, <strong>Väikesed Nessied</strong> ja <strong>Täiesti kohandatud</strong>.",
+        "<strong>Täiesti kohandatud</strong> puhul kirjelda oma stiili kuni 200 tähemärgiga.",
+        "Omanikud ja administraatorid näevad ka stiili <strong>Kogu organisatsioonile</strong>. Meeskonna enda valik on tähtsam, kui <strong>Sama stiil kõigile meeskondadele</strong> pole sisse lülitatud.",
+        "Stiili muutmisel pakutakse olemasolevate portreede uuesti joonistamist. Valmis portreele lülitumine on tasuta, iga uus joonistus arveldatakse sinu meeskonnale ja üles laaditud pildid jäävad samaks."
+      ]
+    },
+    "notificationKinds": {
+      "title": "Millest sind teavitada saab",
+      "text": [
+        "Iga liik on alguses sisse lülitatud."
+      ],
+      "terms": [
+        {
+          "term": "Kanali sõnumid",
+          "meaning": "Uued postitused kanalites, mille liige oled."
+        },
+        {
+          "term": "Mainimised",
+          "meaning": "Sõnumid, mis mainivad sind @-märgiga."
+        },
+        {
+          "term": "Eelarve teatised",
+          "meaning": "Eelarve, mis jõudis hoiatustasemele. Seda lülitit näevad ainult organisatsiooni omanikud ja administraatorid."
+        },
+        {
+          "term": "Ajastatud ülesannete tõrked",
+          "meaning": "Ajastatud ülesanne, mis lakkas töötamast ja vajab tähelepanu."
+        },
+        {
+          "term": "Määratud töö",
+          "meaning": "Projekti töö, mille on sulle määranud keegi teine."
+        },
+        {
+          "term": "Avaldatud teadmised",
+          "meaning": "Teadmiste lehed, mis on hiljuti avaldatud kohtades, kus sul on juurdepääs."
+        },
+        {
+          "term": "Kliendid, mis vajavad tähelepanu",
+          "meaning": "Kliendikanal vajab uuesti ühendamist, agent vajab abi kliendiga või automaatsed vastused on peatatud."
+        },
+        {
+          "term": "Kodeerimisseansid",
+          "meaning": "Kodeerimisseanss sinu enda arvutis ootab sinu vastust, lõpetab oma ringi, ebaõnnestub või sulgub."
+        }
+      ],
+      "after": [
+        "Nessie jätab teatise vahele ainult siis, kui rakendus on fookuses ja juba näitab just seda vestlust või lehte. Mujal Nessies saad bänneri ja sinu registreeritud seadmed saavad süsteemiteatise.",
+        "Vaigistatud vestlus ei saada tõuketeadet, isegi kui sind mainitakse. Teatis ilmub ikka sinu kellukesse. Teated, mille administraatorid märgivad kohustuslikuks, jõuavad sinuni ka vaigistatud vestlusest; vaata <channels>Kanalid ja otsesõnumid</channels>."
+      ]
+    },
+    "supervisionChoices": {
+      "title": "Teatised inimestest, keda juhid",
+      "text": [
+        "Meeskonna administraatoritele näidatakse jaotises <strong>Teatised</strong> ka <strong>Järelevalve all olevaid liikmeid</strong>. Vali, millised teatised sind hoiatavad: <strong>Ahastus</strong>, <strong>Sinu juhised</strong> ja <strong>Reegli vältimine</strong>. <strong>Turvalisuse</strong> teatised on alati sisse lülitatud.",
+        "Vaata, <supervision>mida iga teatis tähendab</supervision>."
+      ]
+    },
+    "accounts": {
+      "title": "Sinu ühendatud kontod",
+      "text": [
+        "<strong>Ühendatud kontod</strong> loetleb sisselogimised, mis sul on teistes teenustes, iga eesmärgi kohta üks vahekaart. Google'il on oma leht <strong>Google</strong>; vaata <googleGuide>Ühenda Google Workspace</googleGuide>."
+      ],
+      "terms": [
+        {
+          "term": "E-post",
+          "meaning": "Sinu e-posti- ja kalendrikontod peale Google'i ning see, mida sinu meeskond sinu kalendrist näeb."
+        },
+        {
+          "term": "Vestlus",
+          "meaning": "Sinu Slacki ühendus."
+        },
+        {
+          "term": "Projektitööriistad",
+          "meaning": "Kontod, millega sinu projektide piletite ja koodi tööriistad sisse logivad."
+        },
+        {
+          "term": "Brauserid",
+          "meaning": "<browsers>Pilvebrauser</browsers>, mida sinu agendid kasutavad, ja saidid, millesse oled need sisse logitud."
+        },
+        {
+          "term": "AI järelduse teenusepakkuja",
+          "meaning": "AI-plaan, mille eest juba maksad, või <localModels>mudel sinu enda arvutis</localModels>, millel sinu omatud agendid töötavad."
+        },
+        {
+          "term": "Rakendused",
+          "meaning": "Rakendused, mille oled enda jaoks ühendanud ja mida iga agent, kellega räägid, sinu heaks kasutada võib."
+        }
+      ],
+      "after": [
+        "Konto avamisel näed <strong>Agendid, kellel on juurdepääs</strong>, <strong>Kontrolli juurdepääsu</strong> ja <strong>Kasutatud</strong>, mis näitab, mis lakkab töötamast, kui konto kaob. Slacki, Microsofti ja Google'i kontode puhul saad lisaks <strong>Sünkroonida uuesti</strong>, <strong>Katkesta ühendus</strong> või <strong>Kustuta imporditud andmed</strong>. Imporditud andmed jäävad alles, kuni need kustutad."
+      ]
+    },
+    "accountStatus": {
+      "title": "Mida konto olek tähendab",
+      "terms": [
+        {
+          "term": "Ühendatud",
+          "meaning": "Töötab."
+        },
+        {
+          "term": "Vajab tähelepanu",
+          "meaning": "Midagi on seiskunud, näiteks aegunud sisselogimine või plaani limiit otsas. Selle kõrval olev lause ütleb, mida teha."
+        },
+        {
+          "term": "Pole lõpetatud",
+          "meaning": "Alustasid rakenduse ühendamist ja ei lõpetanud sisselogimist."
+        },
+        {
+          "term": "Välja lülitatud",
+          "meaning": "Ühendus on katkestatud või välja lülitatud. Seda ei kasutata enne, kui see uuesti sisse lülitatakse või ühendatakse."
+        },
+        {
+          "term": "Viga",
+          "meaning": "See ebaõnnestus. Järgi selle kõrval olevat lauset, tavaliselt sünkroonimise või uuesti ühendamise abil."
+        }
+      ]
+    },
+    "usage": {
+      "title": "Aita Nessiet paremaks muuta",
+      "text": [
+        "Jaotise <strong>Profiil</strong> all, kus sinu Nessie kogub toote loendureid, on <strong>Aita Nessiet paremaks muuta</strong> ühe lülitiga: <strong>Jaga toote loendureid</strong>. See on vaikimisi sisse lülitatud ja kehtib brauseri või rakenduse kohta, mida kasutad."
+      ],
+      "items": [
+        "Loendatakse: avatud alad, aktiivne aeg, õnnestunud või ebaõnnestunud sõnumisaatmised, ülesannete ja dokumentide loomine, platvorm ja ligikaudne riik.",
+        "Ei kuulu: nimed, konto- või seadmetuvastajad, sõnumite tekst, dokumentide pealkirjad, lehtede aadressid ega täpne asukoht.",
+        "Väljalülitamine kustutab veel saatmata loendurid. Juba kokkuvõetud päevasummasid ühe inimese kohta ei saa eemaldada."
       ]
     }
   }

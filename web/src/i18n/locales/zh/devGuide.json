@@ -8,7 +8,7 @@
     "items": [
       "在 Dev 中打开“工作”，选择“工作流”。从模板或空白画布开始，点按步骤进行编辑。保存草稿后发布版本。要修改工单计划，请打开工单的依赖关系。",
       "在主侧边栏中打开 <strong>Projects</strong>（项目）下方的 <strong>Dev</strong>。它默认打开 <strong>Work</strong>（工作）。",
-      "Dev 的菜单有三个页面：<strong>Work</strong>、<strong>Machines</strong>（机器）和 <strong>Failing CI</strong>（失败的 CI），之后是 <strong>Needs you</strong>（需要你处理）和 <strong>Tickets in progress</strong>（进行中的工单），每个工单一行。其后的 <strong>T3 Sessions</strong> 中是你的 T3 Code 会话；点击即可展开或收起列表。",
+      "Dev 的菜单有六个页面：<strong>Work</strong>、<strong>Machines</strong>、<strong>Builderella</strong>、<strong>Failing CI</strong>、<strong>DeepTest</strong>和<strong>模型偏好</strong>，之后是<strong>需要你处理</strong>和<strong>进行中的工单</strong>（每个工单占一行）。你的 T3 Code 会话位于其后的<strong>T3 Sessions</strong>下；按下它可以打开或关闭列表。",
       "在手机上，Dev 打开的是它的菜单。从中选择 <strong>Work</strong> 或某个工单。",
       "机器自己的页面从 <strong>Machines</strong> 中它所在的行打开。页面上有 <strong>Monitor</strong>（监控）、<strong>Computer sessions</strong>（电脑会话）和 <strong>Availability</strong>（可用时间）标签页，顶部有 <strong>Pause all work</strong>（暂停全部工作）。<strong>Monitor</strong> 以图表显示过去 60 秒的处理器和显卡使用率；在手机和平板应用中，触摸图表即可查看某一时刻的数值。"
     ]
@@ -89,7 +89,7 @@
       "<strong>Your computers</strong>（你的电脑）：你自己的工作优先。只有你借出时它们才接团队工单。",
       "<strong>Shared with you</strong>（与你共享）：你可以使用的他人电脑。"
     ],
-    "columns": "绿色图标表示电脑在线。每一行显示机器允许的上限中有多少 <strong>Coding sessions</strong> 在运行（<strong>4 of 6 in use</strong>，即 6 个中用了 4 个），下方是 <strong>Taking work</strong>（正在接工作）或不接的原因；<strong>Builds</strong>（构建）能否运行；以及 <strong>Load</strong>（负载）：CPU 和内存。负载在页面打开时读取；<strong>No reading</strong>（无读数）表示机器过去 30 秒内没有上报，通常是因为离线。选择 <strong>Live load</strong>（实时负载）查看所有机器的实时读数。",
+    "columns": "绿色图标表示该电脑在线。每行显示该机器允许的<strong>Coding sessions</strong>中正在运行的数量（<strong>4 of 6 in use</strong>），其下是<strong>Taking work</strong>或不接收工作的原因；是否允许运行<strong>Builds</strong>；以及它的<strong>负载</strong>、CPU 和内存。负载在页面打开时读取；<strong>No reading</strong>表示该机器在过去 30 秒内没有上报，通常是因为离线。选择<strong>Live load</strong>可查看每台机器的实时读数，或选择<strong>Builds</strong>查看团队的构建。",
     "t3": "底部的 <strong>T3 Code</strong> 部分列出 Dev 使用的 T3 Code 连接、各自是否 <strong>Connected</strong>（已连接），以及它 <strong>Runs on</strong>（运行于）哪台电脑。",
     "figure": {
       "alt": "Dev 的 Machines 页面：团队机器、你的电脑和与你共享的电脑，各显示已用编程会话、构建和负载，之后是 T3 Code 连接。",
@@ -156,7 +156,7 @@
   },
   "apps": {
     "title": "手机应用中的 Dev",
-    "intro": "在手机应用中，打开<strong>More</strong>并选择<strong>Dev</strong>。它先打开自己的菜单（<strong>Work</strong>、<strong>Machines</strong> 和 <strong>Failing CI</strong>，然后是需要你处理的工单和进行中的工单），在任何屏幕上下拉都可以重新读取。",
+    "intro": "在手机应用中，打开<strong>更多</strong>并选择<strong>Dev</strong>。它会打开其菜单（<strong>Work</strong>、<strong>Machines</strong>、<strong>Builderella</strong>、<strong>Failing CI</strong>、<strong>DeepTest</strong>和<strong>模型偏好</strong>，然后是需要你处理的工单和进行中的工单）。在任何屏幕上下拉，即可再次查看该菜单。",
     "items": [
       "<strong>Work</strong>：在 <strong>In progress</strong>（进行中）和 <strong>Done</strong>（已完成）之间切换，并打开工单。",
       "工单：查看它的阶段、编程会话和 <strong>What happened</strong>（发生了什么），并在 <strong>Where it runs</strong>（在哪里运行）下选择平台或机器。会话在等你时，按 <strong>Answer in T3 Code</strong>（在 T3 Code 中回复）。",
@@ -279,7 +279,148 @@
   },
   "deepTest": {
     "title": "DeepTest",
-    "preview": "打开<strong>Dev → DeepTest</strong>，阅读示例报告，并用示例数据体验身份验证和协议流程。",
-    "access": "完成这些步骤后，打开<strong>访问权限</strong>，查看示例协议和模拟的身份验证状态。此标签页中有安全项目时，才会显示人员列表。"
+    "preview": "打开<strong>Dev → DeepTest</strong>，即可让某个代码库中的代码接受安全弱点审查。首次审查前，你需要验证自己的身份，并由你的组织签署 DeepTest 协议。",
+    "access": "<deepTest>对代码库进行安全审查</deepTest>说明每个步骤、如何阅读审查结果以及谁可以查看。"
+  },
+  "dashboard": {
+    "title": "查看电脑负载与账户配额",
+    "steps": [
+      "打开<strong>Dev → Machines</strong>，选择<strong>Live load</strong>查看每台机器；或打开某台机器并选择<strong>Monitor</strong>。",
+      "选择布局：<strong>Gauges</strong>、<strong>Bars</strong>或<strong>History</strong>。你的选择会记在该设备上。",
+      "查看<strong>CPU</strong>、<strong>GPU</strong>、<strong>记忆</strong>、<strong>Disk</strong>和<strong>VRAM</strong>，以及最近 60 秒的历史。<strong>Top processes</strong>列出占用机器资源的进程，完整表格位于该机器自己的页面上。",
+      "查看<strong>Account quotas</strong>，即你电脑上登录的编码应用的订阅限额，包括 Claude Code、Codex、Kimi、Grok 网站、Grok Build、Cursor、Antigravity 和 OpenCode Go。每周额度会先显示，并附重置时间。"
+    ],
+    "terms": [
+      {
+        "term": "实时",
+        "meaning": "读数正在传入。"
+      },
+      {
+        "term": "正在连接……",
+        "meaning": "Nessie 正在读取数据。"
+      },
+      {
+        "term": "无响应",
+        "meaning": "该电脑没有响应。"
+      },
+      {
+        "term": "等待系统读数",
+        "meaning": "电脑已连接，但尚未发送读数。"
+      },
+      {
+        "term": "上次读数",
+        "meaning": "数字已过时，来自最后收到的报告。"
+      },
+      {
+        "term": "无法加载读数",
+        "meaning": "Nessie 无法获取读数。"
+      }
+    ],
+    "after": [
+      "只有连接电脑的人才能看到该电脑的账户配额。同一账户登录多台电脑时只显示一次，不会相加。仅当有人正在查看时才会收集读数。若要查看 Grok 网站的限额，请在该电脑上打开 SysMon 应用并登录 Grok。"
+    ]
+  },
+  "buildStates": {
+    "title": "了解构建正在做什么",
+    "text": [
+      "每个构建都会显示<strong>Elapsed</strong>、<strong>Reserved</strong>、<strong>Steps</strong>和<strong>Last activity</strong>，并附带以下状态词之一。<strong>Ask your assistant</strong>会打开一段与你的个人助理的对话，讨论该构建，且构建继续运行。"
+    ],
+    "terms": [
+      {
+        "term": "等待中",
+        "meaning": "构建尚未开始。"
+      },
+      {
+        "term": "无法开始",
+        "meaning": "为它报告的每个障碍都是永久性的，因此等待无济于事。"
+      },
+      {
+        "term": "运行中",
+        "meaning": "构建正在运行。"
+      },
+      {
+        "term": "安静",
+        "meaning": "构建正在运行，但已有一段时间没有输出。"
+      },
+      {
+        "term": "疑似停滞",
+        "meaning": "Builderella 没有输出，且至少一分钟内处理器和内存几乎没有变化。"
+      },
+      {
+        "term": "用量未知",
+        "meaning": "没有该构建用量的读数。"
+      },
+      {
+        "term": "超出其份额",
+        "meaning": "构建使用的资源多于其预留量。限制仅供参考，因此构建可能出现这种情况。"
+      },
+      {
+        "term": "无报告",
+        "meaning": "运行它的机器已停止上报。构建可能仍在运行。"
+      },
+      {
+        "term": "正在停止",
+        "meaning": "Nessie 正在等待 Builderella 确认清理，并释放该构建占用的资源。"
+      },
+      {
+        "term": "已停止",
+        "meaning": "构建已被停止。"
+      },
+      {
+        "term": "已结束",
+        "meaning": "构建已结束。"
+      },
+      {
+        "term": "正在检查清理",
+        "meaning": "构建已结束，正在检查其清理情况。"
+      }
+    ]
+  },
+  "stopBuild": {
+    "title": "停止构建或离开共享构建",
+    "text": [
+      "只有当你控制该构建时，这些按钮才会出现。"
+    ],
+    "steps": [
+      "打开该构建。",
+      "对运行中的构建选择<strong>Stop build</strong>，对等待中的构建选择<strong>Remove from queue</strong>，对其他人也在等待的构建选择<strong>Leave shared build</strong>。",
+      "阅读确认内容。对于已开始的构建，勾选<strong>我了解工作可能仍在进行中。</strong>",
+      "确认，或选择<strong>Keep running</strong>以改变主意。"
+    ],
+    "after": [
+      "在确认清理完成之前，资源将持续被预留。离开共享构建后，它可能继续运行：其他人仍可使用它，只有当你是最后一人时，Builderella 才会停止它。如果 Nessie 表示停止未获确认，请先在 Builderella 中检查，再重试。"
+    ]
+  },
+  "failingCi": {
+    "title": "跟踪代码库中失败的检查",
+    "text": [
+      "<strong>Failing CI</strong>列出你所选代码库中检查失败的拉取请求。它通过团队的 GitHub 连接读取这些内容，而不是通过你的电脑。"
+    ],
+    "steps": [
+      "打开<strong>Dev → Failing CI</strong>。如果尚未连接 GitHub，请选择<strong>Manage GitHub connection</strong>。",
+      "选择<strong>Choose repositories</strong>，用<strong>Search GitHub repositories</strong>找到每个仓库，选中后选择<strong>Done</strong>。只检查你选中的仓库。",
+      "设置<strong>Pull requests per repository</strong>（起始为 3，范围 1 至 20）。",
+      "选择<strong>Sort by</strong>：<strong>Recently updated first</strong>、<strong>Oldest updates first</strong>或<strong>Repository name</strong>。",
+      "选择<strong>刷新</strong>，重新读取检查结果。"
+    ],
+    "after": [
+      "仓库选择、数量限制和排序方式保存在你使用的设备上。如果部分结果无法读取，页面会提示列表可能不完整，而不会将其报告为通过。"
+    ]
+  },
+  "t3Permissions": {
+    "title": "批准 T3 在电脑上运行，并导入 T3 历史记录",
+    "text": [
+      "这些步骤适用于 Windows 电脑，在电脑的<strong>Sessions</strong>标签页中进行。请求来自该机器上的 Nessie Computer，因此在它提供请求之前，不会列出任何内容。"
+    ],
+    "steps": [
+      "打开该电脑，选择<strong>Sessions</strong>，然后选择<strong>T3 execution permission</strong>。",
+      "在<strong>允许 T3 在此电脑上运行</strong>下，对可用的请求选择<strong>Review request</strong>。",
+      "在电脑上受保护的 Nessie Computer 对话框中确认请求，然后刷新页面。",
+      "输入登录代码，选择<strong>Approve for this team</strong>。该权限最长持续 24 小时。<strong>Revoke permission</strong>会结束该权限，但不会撤销已运行的工作。",
+      "要导入早先的 T3 会话，电脑所有者选择<strong>Import T3 history</strong>，然后为电脑提供的来源选择<strong>Request permission</strong>，再选择<strong>Review permission</strong>，并用登录代码批准。之后，发送<strong>Import retained T3 history</strong>请求，并在 Nessie Computer 中确认。"
+    ],
+    "after": [
+      "如果页面显示当前没有可用请求，请在电脑上打开 Nessie Computer，并检查其受保护服务是否已连接。如果显示电脑未提供保留的 T3 来源，则没有可导入的历史记录。撤销导入权限不会删除已复制的历史记录。"
+    ]
   }
 }

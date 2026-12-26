@@ -1,0 +1,79 @@
+{
+  "goal": {
+    "title": "Yang akan Anda lakukan",
+    "text": [
+      "Anda akan menyiapkan tim sebuah studio desain rekaan, Juniper Studio. Di akhir, tim Anda memiliki nama dan gambarnya sendiri, dua rekan kerja sudah diundang, salah satunya admin, dan profil Anda menampilkan foto Anda serta nama yang dipakai agen untuk memanggil Anda."
+    ],
+    "items": [
+      "Akun Nessie Cloud yang memiliki organisasi, misalnya akun yang baru saja Anda daftarkan. Lihat <signUp>Mulai dengan Nessie Cloud</signUp>.",
+      "Alamat email dua rekan kerja.",
+      "Gambar persegi untuk tim dan foto diri Anda, dalam berkas PNG atau JPEG. Gambar tim harus 1 MB atau lebih kecil."
+    ]
+  },
+  "name": {
+    "title": "1. Beri nama tim",
+    "text": [
+      "Nama dan gambar Anda memberi tahu rekan kerja tim mana yang mereka masuki. Hanya pemilik dan admin organisasi yang bisa mengubahnya."
+    ],
+    "steps": [
+      "Di bilah kiri pilih <strong>Admin</strong>, lalu <strong>Orang</strong>. Di bawah <strong>Orang dan organisasi</strong>, pilih <strong>Tim</strong> dan tekan tim Anda. Tab <strong>Umum</strong> terbuka.",
+      "Di <strong>Nama tim</strong>, ketik <strong>Juniper Studio</strong> dan tekan Enter. Halaman menampilkan <strong>Tersimpan</strong>.",
+      "Di bawah <strong>Avatar tim</strong>, tekan <strong>Unggah gambar</strong> dan pilih gambar tim Anda. Gambar baru muncul di samping tombol."
+    ],
+    "after": [
+      "Pengalih tim sekarang menampilkan Juniper Studio dan gambarnya."
+    ]
+  },
+  "invite": {
+    "title": "2. Undang dua rekan kerja",
+    "text": [
+      "Atur apa yang boleh dibuka anggota baru sebelum Anda mengundang siapa pun. Anggota selalu bisa memakai Dokumen dan Saluran."
+    ],
+    "steps": [
+      "Pilih <strong>Admin</strong>, lalu <strong>Orang</strong>. Di tab <strong>Anggota</strong>, buka <strong>Default bagian tim</strong> dan atur <strong>Dev</strong> menjadi <strong>Tolak</strong>, karena tidak ada orang di studio yang menulis perangkat lunak. Biarkan bagian lain seperti semula.",
+      "Tekan <strong>Undang orang</strong> dan pilih <strong>Undang lewat email</strong>. Masukkan <strong>sam@example.com</strong> di <strong>Email</strong>, dengan alamat asli rekan kerja Anda, lalu ketik <strong>Sam</strong> di <strong>Nama (opsional)</strong> dan tekan <strong>Kirim undangan</strong>. Sebuah pesan menampilkan <strong>Undangan terkirim</strong>.",
+      "Undang rekan kerja kedua Anda dengan cara yang sama, dengan alamat mereka dan nama <strong>Priya</strong>.",
+      "Buka tab <strong>Undangan tertunda</strong>. Kedua undangan tercantum sampai rekan kerja Anda menerimanya lewat email."
+    ]
+  },
+  "admin": {
+    "title": "3. Jadikan satu rekan kerja sebagai admin",
+    "text": [
+      "Orang yang Anda undang bergabung sebagai anggota. Sam akan membantu Anda menjalankan tim, jadi Sam menjadi admin. Lakukan ini setelah Sam menerima undangan."
+    ],
+    "steps": [
+      "Di tab <strong>Anggota</strong>, tekan Sam.",
+      "Di bawah <strong>Peran</strong>, pilih <strong>Admin</strong>. Perubahan tersimpan saat Anda memilihnya."
+    ],
+    "after": [
+      "Baris Sam di <strong>Anggota</strong> sekarang menampilkan <strong>Admin</strong>. Priya tetap sebagai <strong>Anggota</strong>."
+    ]
+  },
+  "profile": {
+    "title": "4. Atur profil Anda",
+    "steps": [
+      "Buka menu akun Anda dan pilih <strong>Pengaturan Anda</strong>, lalu <strong>Profil</strong> jika belum terbuka.",
+      "Di bawah foto Anda, tekan <strong>Ganti foto</strong> (bertuliskan <strong>Unggah foto</strong> jika belum ada), pilih berkas Anda, atur posisinya, lalu tekan <strong>Simpan foto</strong>. Foto baru Anda muncul.",
+      "Di bawah <strong>Cara Anda tampil</strong>, ketik nama yang harus dipanggil agen kepada Anda di <strong>Nama atau sapaan</strong>, misalnya <strong>Alex</strong>, lalu tekan <strong>Save</strong>. Halaman menampilkan <strong>Tersimpan.</strong>"
+    ]
+  },
+  "check": {
+    "title": "Periksa apakah berhasil",
+    "text": [
+      "Pengalih tim menampilkan <strong>Juniper Studio</strong> dengan gambar Anda. <strong>Admin</strong> → <strong>Orang</strong> mencantumkan Anda, dan mencantumkan Sam serta Priya setelah mereka menerima undangan."
+    ],
+    "items": [
+      "Undangan tidak terkirim karena Nessie meminta pembayaran atau menyatakan semua kursi sudah terpakai: lihat <seats>Kursi dan undangan</seats>.",
+      "Sebuah undangan menampilkan <strong>Menunggu admin organisasi menyetujuinya.</strong>: penyedia masuk Anda harus menyetujuinya dulu. Lihat <approval>Undangan yang menunggu persetujuan</approval>."
+    ]
+  },
+  "next": {
+    "title": "Langkah berikutnya",
+    "items": [
+      "<firstChannel>Mulai saluran, bicara, balas dalam thread, dan telepon</firstChannel>.",
+      "<roles>Pilih tingkat akses yang tepat</roles> menjelaskan setiap peran dan pengaturan bagian.",
+      "<teams>Tim dan organisasi Anda</teams> membahas nama organisasi, logo, warna, dan tim lainnya.",
+      "<yourSettings>Pengaturan Anda</yourSettings> membahas notifikasi, tampilan, dan akun yang terhubung."
+    ]
+  }
+}

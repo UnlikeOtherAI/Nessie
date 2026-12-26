@@ -70,6 +70,9 @@
         "crm": {
           "label": "CRM og kundekanaler"
         },
+        "teamFinance": {
+          "label": "Teamøkonomi"
+        },
         "softwareFactory": {
           "label": "Softwarefabrik"
         },
@@ -103,9 +106,6 @@
         "industries": {
           "label": "Brancher",
           "summary": "Escape rooms, restauranter, arkitekter, håndværkere, bryggerier og mange flere."
-        },
-        "teamFinance": {
-          "label": "Teamøkonomi"
         }
       }
     },
@@ -151,6 +151,7 @@
       "title": "Løsninger",
       "sales": "Salgsafdeling",
       "crm": "CRM og kundekanaler",
+      "teamFinance": "Teamøkonomi",
       "softwareFactory": "Softwarefabrik",
       "projectManagement": "Projektstyring",
       "localAi": "Egne AI-modeller",
@@ -161,8 +162,7 @@
       "support": "Kundesupport",
       "sharedDocuments": "Delte dokumenter",
       "employees": "Digitale medarbejdere",
-      "industries": "Brancher",
-      "teamFinance": "Teamøkonomi"
+      "industries": "Brancher"
     },
     "documentation": {
       "title": "Dokumentation"

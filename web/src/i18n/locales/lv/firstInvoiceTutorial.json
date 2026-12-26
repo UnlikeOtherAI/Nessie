@@ -1,0 +1,76 @@
+{
+  "goal": {
+    "title": "Ko jūs darīsiet",
+    "text": [
+      "Jūs iestatīsiet santehnikas uzņēmumu Kettle Lane Plumbing, izrakstīsiet kafejnīcai Marigold Café rēķinu par £120 par krāna nomaiņu, nosūtīsiet PDF pa e-pastu un reģistrēsiet maksājumu. Beigās jums būs izrakstīts rēķins ar tam piešķirtu naudu.",
+      "Piemērs ir Lielbritānijas individuālais komersants, kas nav reģistrēts PVN, un klients Lielbritānijā. Ja jūsu uzņēmums ir reģistrēts PVN vai klients ir ārzemēs, pirms sākat, izlasiet <countryRules>ko valstu noteikumi aptver</countryRules>. Lielbritānijas standarta likmes PVN prasa nodokļa brīža politiku, ko Finanses vēl nevar reģistrēt. Finanses pārbauda to, ko ievadāt; tās nesniedz nodokļu padomu, tāpēc atbildiet tā, kā tas ir patiesi jūsu uzņēmumam."
+    ],
+    "items": [
+      "Komanda, kurai ir Finanses, bet vēl nav uzņēmuma vienības. Finanses tiek izmēģinātas ierobežotam skaitam komandu.",
+      "Platformas administratora atļauja, kas dota piekļuves noteikumos, pārvaldīt uzņēmumu vienības, izdevējus, rēķinu melnrakstus, rēķinus un saņemtos maksājumus. Komandas īpašniekam vai administratoram šīs tiesības pēc noklusējuma nav. Skatiet <access>kas var izmantot grāmatvedību</access>.",
+      "<businesses>Uzņēmuma ieraksts</businesses> kafejnīcai Marigold Café un <contacts>personas ieraksts</contacts> jūsu kontaktpersonai tur, ar e-pasta adresi, sadaļā <strong>Klienti</strong>.",
+      "<mailboxes>Komandas kopīgots pasts</mailboxes> sadaļā <strong>Mail</strong>.",
+      "Klients, kas piekritis saņemt rēķinus pa e-pastu. Finanses to pajautā, un citādi šo rēķinu neizrakstīs.",
+      "Nosūtiet rēķinu tajā dienā, kad to datējat. Finanses šo dienu skaita pēc UTC."
+    ]
+  },
+  "setUp": {
+    "title": "1. Iestatiet savu uzņēmumu",
+    "steps": [
+      "Atveriet <strong>Finanses</strong>. Izlasiet <terms>Finanšu noteikumus</terms> līdz galam, atzīmējiet visus četrus apgalvojumus un izvēlieties <strong>Pieņemt un turpināt</strong>. Ja esat tos jau pieņēmis, Finanses atveras uzreiz.",
+      "Atveriet <strong>Admin</strong> › <strong>Finanšu iestatījumi</strong> › <strong>Uzņēmumu vienības</strong> un izvēlieties <strong>Pievienot uzņēmuma vienību</strong>. Kā <strong>Vienības nosaukumu</strong> ievadiet <strong>Kettle Lane Plumbing</strong>, zem <strong>Valsts</strong> izvēlieties <strong>Lielbritānija</strong>, zem <strong>Vienības veids</strong> izvēlieties <strong>Individuālais komersants</strong>, tad izvēlieties <strong>Saglabāt vienību</strong>. Uzņēmums parādās sarakstā.",
+      "Atveriet <strong>Admin</strong> › <strong>Finanšu iestatījumi</strong> › <strong>Izdevējs un numerācija</strong> un izvēlieties <strong>Aizpildīt no uzņēmuma vienības</strong>. Sadaļā <strong>Uzņēmuma dati</strong> pievienojiet <strong>Adreses 1. rindiņa</strong>, <strong>Pilsēta</strong>, <strong>Pasta indekss</strong> un <strong>Izdevēja kontaktdati</strong>. Sadaļā <strong>Nodokļi un noteikumi</strong> pārbaudiet, vai <strong>PVN reģistrācija</strong> ir <strong>Nav reģistrēts PVN</strong>, ievadiet datumu, no kura tas ir patiesi, laukā <strong>PVN statuss derīgs no</strong>, un izvēlieties <strong>Bez beigu datuma</strong>. Sadaļā <strong>Izskats un logotips</strong> ievadiet savu kontu zem <strong>Bankas un maksājumu dati</strong>, tad <strong>14</strong> laukā <strong>Noklusējuma termiņš dienās</strong> un <strong>Maksājums jāveic 14 dienu laikā</strong> laukā <strong>Noklusējuma maksājuma nosacījumi</strong>. Izvēlieties <strong>Saglabāt izdevēja datus</strong>. Nessie rāda <strong>Reģistrēja Finanses.</strong>",
+      "Cilnē <strong>Numerācija</strong> izvēlieties <strong>Rēķins</strong> kā <strong>Dokumenta tips</strong>, ievadiet <strong>INV-</strong> laukā <strong>Numura prefikss</strong> un <strong>1</strong> laukā <strong>Pirmais numurs</strong>, tad izvēlieties <strong>Izveidot numerācijas sēriju</strong>. Sērija parādās sarakstā."
+    ]
+  },
+  "draft": {
+    "title": "2. Sagatavojiet rēķinu",
+    "steps": [
+      "Atveriet <strong>Finanses</strong> › <strong>Rēķini</strong> un izvēlieties <strong>Jauns rēķins</strong>. Cilnē <strong>Puses</strong> izvēlieties <strong>Izvēlēties, kam izrakstīt</strong>, izvēlieties Marigold Café un izvēlieties <strong>Kopēt pašreizējo nosaukumu šim melnrakstam</strong>. Aizpildiet tā <strong>Adreses 1. rindiņa</strong>, <strong>Pilsēta</strong>, <strong>Pasta indekss</strong> un <strong>Valsts kods</strong> (<strong>GB</strong>). Tad izvēlieties <strong>Izvēlēties piegādes kontaktu</strong>, izvēlieties savu kontaktpersonu un pogu <strong>Use</strong>, kas rāda viņu e-pasta adresi.",
+      "Cilnē <strong>Dokuments</strong> pārbaudiet, vai valūta ir <strong>GBP</strong>, paredzētais izrakstīšanas datums ir šodiena, termiņš ir 14 dienas vēlāk un maksājuma nosacījumi ir aizpildīti. Cilnē <strong>Lines</strong> izvēlieties <strong>Pievienot rindu</strong> un ievadiet <strong>Virtuves krāna nomaiņa</strong>, daudzums <strong>1</strong>, vienības cena <strong>120.00</strong> un atlaide <strong>0</strong>. Izvēlieties <strong>Bez nodokļa aprēķina</strong>."
+    ],
+    "after": [
+      "Saglabāšanas pogas nav. Melnraksts saglabājas automātiski, kad obligātie lauki ir pareizi aizpildīti, un ziņojums virs tā tad rāda <strong>Saglabāts Finansēs.</strong>"
+    ]
+  },
+  "issue": {
+    "title": "3. Izrakstiet un nosūtiet",
+    "text": [
+      "Izrakstīšanai ir savas pārbaudes. Numurs vispirms tiek rezervēts, un rēķins tiek uzskatīts par izrakstītu, kad Finansēm ir ieraksts, ka to nosūtījāt tā izrakstīšanas datumā."
+    ],
+    "steps": [
+      "Izvēlieties <strong>Pārskatīt saglabāto rēķinu</strong>. Izvēlieties savu <strong>Numerācijas sēriju</strong> un atbildiet uz jautājumiem, neaizpildot neobligātos: abas valstis <strong>Lielbritānija (GB)</strong>, saņēmēja tips <strong>Uzņēmums</strong>, piegādes veids <strong>Pakalpojumi</strong>, piegādes statuss <strong>Pabeigts</strong>, atlaides veids <strong>Nav</strong>, agrāks maksājums <strong>Nē</strong> un šodiena kā <strong>Piegādes datums</strong>. Izvēlieties <strong>Nākamais</strong>: PVN veids <strong>Iekšzemes, nav reģistrēts PVN</strong>, nodokļa identifikatora statuss <strong>Nav piešķirts</strong> (šai kafejnīcai tāda nav), termiņa pamats <strong>Vienotais datums</strong>, elektroniskā dokumenta vienošanās <strong>Jā</strong> un šodiena kā <strong>Plānotais klienta pieejamības datums</strong>. Izvēlieties <strong>Nākamais</strong>, ievadiet <strong>Uzskaites perioda beigas</strong> savam pašreizējam periodam un <strong>Nē</strong> juridiskajai aizturei, tad izvēlieties <strong>Pārbaudīt šos faktus</strong>.",
+      "Izvēlieties <strong>Sagatavot numurētu dokumentu</strong>, tad <strong>Atvērt numurētu sagatavošanu</strong>. Izvēlieties <strong>Lejupielādēt fiksēto PDF</strong> un pārbaudiet to. Lapā rakstīts, ka numurs ir rezervēts un izrakstīšana gaida.",
+      "Izvēlieties <strong>Nosūtīt PDF pa e-pastu</strong>, izvēlieties savu komandas pastu, izvēlieties <strong>Pārskatīt e-pastu</strong> un tad <strong>Sūtīt e-pastu</strong>. Nessie paziņo, ka pasta serveris e-pastu pieņēmis un Finanses nosūtīšanu saglabājušas. Ja tā vietā piedāvā <strong>Reģistrēt nosūtīšanu</strong>, izvēlieties to.",
+      "Izvēlieties <strong>Pabeigt izrakstīšanu</strong>, tad <strong>Apstiprināt izrakstīšanu</strong>. Izvēlieties <strong>Atvērt izrakstīto dokumentu</strong>. Rēķins tagad parādās sadaļā <strong>Visi izrakstītie</strong>."
+    ]
+  },
+  "payment": {
+    "title": "4. Reģistrējiet maksājumu",
+    "text": [
+      "Dariet to, kad £120 ienāk jūsu bankā. Reģistrēšana nepārskaita nekādu naudu."
+    ],
+    "steps": [
+      "Atveriet <strong>Finanses</strong> › <strong>Saņemtie maksājumi</strong> un izvēlieties <strong>Reģistrēt saņemto naudu</strong>. Izvēlieties Marigold Café ar <strong>Izvēlēties parādnieku</strong>, laukā <strong>Kas faktiski samaksāja</strong> ievadiet <strong>Marigold Café</strong>, tad <strong>120.00</strong>, <strong>GBP</strong> un datumu, kad nauda ienāca. Izvēlieties <strong>Izvēlēties pierādījumu</strong>, ierakstiet atsauci no sava bankas izraksta, izvēlieties <strong>Izmantot šo atsauci</strong>, tad <strong>Pārskatīt ierakstu</strong> un <strong>Apstiprināt ierakstu</strong>.",
+      "Izvēlieties <strong>Atvērt maksājumu</strong>, tad <strong>Piešķirt rēķinam</strong>. Izvēlieties savu rēķinu, ievadiet <strong>120.00</strong> un datumu, atstājiet strīdīgo daļu tukšu, tad izvēlieties <strong>Pārskatīt ierakstu</strong> un <strong>Apstiprināt ierakstu</strong>."
+    ]
+  },
+  "check": {
+    "title": "Pārbaudiet, vai viss izdevās",
+    "text": [
+      "Maksājumam sadaļā <strong>Pieejams piešķiršanai vai atmaksai</strong> nekas nepaliek, un jūsu rēķins ir redzams sadaļā <strong>Finanses</strong> › <strong>Rēķini</strong> › <strong>Visi izrakstītie</strong>."
+    ],
+    "items": [
+      "Ja fakti tiek noraidīti vai izrakstīšana nav pieejama, pārbaudiet, vai izrakstīšanas datums, piegādes datums un plānotais pieejamības datums ir šodiena, vai abas adreses ir pilnas un vai PVN statusa datumi ir aizpildīti. Tad pārbaudiet savas <access>tiesības</access>. Vairāk — sadaļā <issue>sagatavošana un izrakstīšana</issue>.",
+      "Ja <strong>Nosūtīt PDF pa e-pastu</strong> nav redzams vai ir bloķēts, vispirms lejupielādējiet fiksēto PDF, pārbaudiet, vai melnrakstam bija piegādes kontakts ar e-pasta adresi un vai komandai ir kopīgots pasts, un sūtiet izrakstīšanas datumā. Skatiet <email>PDF nosūtīšana pa e-pastu</email>."
+    ]
+  },
+  "next": {
+    "title": "Kas tālāk",
+    "items": [
+      "<credits>Kredītējiet vai atceliet rēķinu</credits>, ja kaut kas tajā bija nepareizi.",
+      "<overdue>Skatiet, kas ir jāmaksā un kas kavējas</overdue>.",
+      "<booksTutorial>Vediet kases grāmatu un salīdziniet to ar banku</booksTutorial>."
+    ]
+  }
+}

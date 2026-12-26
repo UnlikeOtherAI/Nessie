@@ -12,7 +12,7 @@
       "Din meniul mesajului, copiază linkul pentru a-l deschide în echipa și conversația potrivite sau marchează-l ca necitit pentru tine.",
       "Deschideți <strong>Mesaje primite</strong> în partea de sus a <strong>Canalelor</strong> pentru a vedea necititele pe proiecte, <strong>Directe</strong> și <strong>Partajate</strong>. Atingeți un mesaj pentru a-l deschide în conversație. Se numără doar canalele din care faceți parte. La fiecare intrare într-un canal, contorul pornește de la zero.",
       "În <strong>Canale</strong>, fiecare secțiune restrânsă afișează numărul total de elemente necitite din ea.",
-      "În aplicațiile pentru telefon, deschideți <strong>Canale</strong> și atingeți butonul flotant <strong>+</strong> de deasupra filelor de jos. Alegeți <strong>Mesaj</strong>, <strong>Proiect</strong>, <strong>Canal</strong> sau <strong>Agent</strong>. Opțiunea <strong>Tichet</strong> apare dacă aveți un proiect în care puteți crea tichete.",
+      "În aplicațiile de telefon, deschideți <strong>Canale</strong> și atingeți butonul plutitor <strong>+</strong> de deasupra filelor de jos. Alegeți <strong>Mesaj</strong> sau <strong>Canal</strong>. <strong>Proiect</strong>, <strong>Agent</strong> și <strong>Tichet</strong> apar dacă aveți voie să le creați.",
       "În aplicația mobilă, atingeți <strong>Mai multe</strong> în bara de navigare de jos. Butonul plus este ascuns cât timp meniul este deschis.",
       "<strong>Asistentul personal</strong> din meniul din stânga este conversația cu asistentul dvs. personal. Cereți-i asistentului să caute o persoană în lista actuală a membrilor echipei.",
       "Fiecare agent cu care vorbiți are conversațiile sale sub numele lui din meniu. <strong>Conversație nouă</strong> începe una nouă.",
@@ -168,8 +168,23 @@
   "progress": {
     "title": "Urmăriți lucrările care parcurg mai mulți pași",
     "items": [
-      "Pentru lucrările pe care agentul trebuie să le urmărească între rulări, alegeți <strong>Setați obiectivul</strong> din caseta de mesaj. Descrieți ce înseamnă finalizat și trimiteți mesajul. Cardul obiectivului arată starea și oferă <strong>Pauză</strong>, <strong>Reluați</strong> sau <strong>Opriți</strong>, după caz. Trimiteți o continuare în aceeași conversație dacă se schimbă cerințele.",
+      "Un obiectiv este lucrul pe care vreți ca agentul să-l urmărească pe parcursul mai multor rulări, până când se termină.",
       "Când agentul publică un card cu activități, citiți numărul de pași finalizați și extindeți pașii rămași pentru a vedea ce mai trebuie făcut. Cardul se actualizează pe măsură ce agentul parcurge activitățile."
+    ],
+    "steps": [
+      "Într-o conversație cu un agent, scrieți ce vreți și ce ar însemna că lucrul s-a terminat.",
+      "Apăsați <strong>Stabilește obiectivul</strong> în caseta de mesaj, în loc de Trimite. Așa trimiteți mesajul ca obiectiv.",
+      "Urmăriți cardul obiectivului. Acesta arată starea, orice blocaj și ce trebuie să fie adevărat ca obiectivul să fie considerat încheiat.",
+      "Apăsați <strong>Pune pe pauză</strong> ca să-l țineți pe loc, <strong>Reia</strong> ca să continuați sau <strong>Oprește</strong> ca să-l încheiați. Cardul oferă doar ce se aplică.",
+      "Ca să schimbați obiectivul, cereți în aceeași conversație."
+    ],
+    "ticket": "Pentru lucrul la un tichet, deschideți tichetul și apăsați <strong>Rulează ca obiectiv</strong> la lucrul agentului. Trebuie să aveți permisiunea de a edita tabla tichetului.",
+    "states": [
+      "<strong>Activă</strong>: agentul lucrează către el.",
+      "<strong>În așteptare</strong>: așteaptă ceva, de exemplu un răspuns sau o aprobare.",
+      "<strong>Pus pe pauză</strong>: cineva l-a ținut pe loc. Apăsați <strong>Reia</strong>.",
+      "<strong>Blocat</strong>: nu poate continua. Cardul spune de ce.",
+      "<strong>Încheiat</strong> sau <strong>Anulat</strong>: s-a încheiat."
     ]
   },
   "steer": {
@@ -200,7 +215,7 @@
     "intro": "Înainte de o acțiune care necesită o persoană, agentul se oprește și publică un card în conversația în care lucrează. Cardul spune ce vrea să facă și de ce.",
     "steps": [
       "Citiți cardul. Folosiți <strong>Afișați detaliile</strong>, atunci când este disponibil, pentru a inspecta ce dorește să facă agentul. Dacă solicită publicarea unui comentariu pe tichet cu capturi de ecran, verificați comentariul și imaginile înainte de aprobare.",
-      "Apăsați <strong>Aprobă</strong>, sau <strong>Trimite</strong> pentru un e-mail, ca să-l lăsați să continue. Agentul își reia lucrul de unde s-a oprit.",
+      "Apăsați <strong>Aprobă</strong> ca să-l lăsați să continue. Pentru un e-mail, butonul este <strong>Trimite</strong>, sau <strong>Trimite e-mail</strong> când agentul l-a scris de la propria adresă. Agentul continuă de unde s-a oprit.",
       "Apăsați <strong>Anulați</strong> pentru a refuza acțiunea propusă. Dacă doriți o altă modificare, explicați-o în conversație pentru ca agentul să poată pregăti o propunere nouă."
     ],
     "notes": [
@@ -208,7 +223,7 @@
       "Unele carduri oferă mai multe răspunsuri. Propunerea Agent Designer, de exemplu, are <strong>Acceptă</strong>, <strong>Editați</strong> și <strong>Refuză</strong>.",
       "Dacă dvs. sunteți persoana care trebuie să aprobe, dar nu puteți vedea acea conversație, cardul ajunge și în conversația dvs. cu Personal Assistant.",
       "Pentru e-mailurile din Gmail-ul dvs., <strong>Aprobă și nu mai întreba</strong> sau <strong>Nu mai cere aprobare înainte de a trimite e-mailuri</strong> (<strong>pentru azi</strong>, <strong>pentru 30 de zile</strong> sau <strong>până o opresc</strong>) salvează o regulă. O puteți retrage din <strong>Conturi conectate</strong>. Nu se aplică niciodată unui program sau unei automatizări.",
-      "Nu există o listă separată de aprobări. Acestea se află mereu în conversația din care provin.",
+      "În Nessie nu există o listă separată de aprobări. Ele se află în conversația din care au venit. Cardul pentru un e-mail trimis de la adresa agentului se închide după ce răspundeți, iar jurnalul de audit păstrează decizia. Un program conectat poate lista și decide aprobările care vă așteaptă, dacă i-ați permis asta; vedeți <connect>Conectați o aplicație</connect>.",
       "Răspundeți la un card de aprobare sau permisiune cu controalele de pe card. Dacă un card vă cere să vă conectați la un furnizor, faceți asta din card.",
       "Poți deschide pagina sau lista de sarcini din cardul de publicare chiar și după ce ai luat o decizie."
     ],
@@ -276,7 +291,7 @@
     "title": "Când ceva nu merge",
     "items": [
       "Dacă o rulare eșuează, agentul spune în conversație de ce, în cuvinte: un model ocupat, o credențială care trebuie actualizată, o conversație prea lungă pentru modelul său.",
-      "Pagina agentului le listează sub <strong>Activitate</strong> → <strong>Rulările eșuate</strong>.",
+      "Pagina agentului le listează sub <strong>Activitate</strong> → <strong>Sarcini eșuate</strong>.",
       "Majoritatea eșecurilor spun cine le poate remedia. Întrebați din nou după ce au fost rezolvate."
     ]
   },
@@ -323,9 +338,9 @@
     "title": "Apeluri vocale cu un agent",
     "intro": "Începeți o conversație vocală live cu un agent direct din antetul conversației. Sunetul circulă direct între dispozitivul dvs. și Fish Audio, OpenAI sau Google, iar transcrierea text intră în conversație.",
     "steps": [
-      "Deschideți o conversație cu agentul dorit și apăsați butonul de apel din antet. În aplicațiile pentru telefon, permiteți accesul la microfon când vi se cere.",
-      "Despre → Model → Mai multe opțiuni → Voce — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
-      "Folosiți Înapoi la chat în timpul apelului pentru a vedea aprobările, cardurile sau răspunsurile fără a întrerupe sunetul."
+      "Deschideți conversația cu agentul și apăsați butonul de apel din antet. În aplicațiile de telefon, permiteți accesul la microfon când vi se cere.",
+      "Vorbiți. Ce spuneți dumneavoastră și ce spune agentul apare în conversație ca text, cât timp vorbiți.",
+      "Apăsați <strong>Înapoi la conversație</strong> ca să vedeți aprobările, cardurile sau răspunsurile fără să încheiați apelul. Apăsați <strong>Încheie apelul</strong> ca să închideți."
     ],
     "notes": [
       "Sunetul brut de la microfon și difuzor ajunge direct la Fish Audio, OpenAI sau Google și nu este stocat sau retransmis ca audio de către Nessie.",
@@ -333,6 +348,13 @@
       "Dacă legătura cade înainte de confirmarea ultimului lot, Nessie păstrează textul primit și marchează înregistrarea și fișierul ca parțiale.",
       "Un apel durează cât timp există credite pentru a-l plăti. Dacă se termină în timpul apelului, veți auzi trei bipuri scurte cu aproximativ un minut înainte de final, agentul își va lua la revedere, iar înregistrarea apelului va arăta că s-au terminat creditele.",
       "Aplicațiile pentru iPhone, iPad și Android apelează cu aceeași voce ca pe web: Fish Audio, OpenAI sau Google, în funcție de setarea agentului."
+    ],
+    "voice": "Ca să alegeți vocea, deschideți pagina agentului, apoi <strong>Despre</strong> → <strong>Model</strong> → <strong>Mai multe opțiuni</strong> → <strong>Voce</strong>. Lista este grupată astfel: <strong>Fish Audio (Live 3)</strong>, <strong>OpenAI voice (gpt-live-1.1)</strong> și <strong>Google voice (gemini-4-live)</strong>; <strong>Implicitul instalării</strong> lasă alegerea pe seama Nessie-ului dumneavoastră. Apelurile către un număr de telefon folosesc o setare separată, <agentPhone>Vocea pentru telefon</agentPhone>."
+  },
+  "respond": {
+    "title": "Când răspund agenții",
+    "text": [
+      "Fiecare canal decide când răspund agenții fără să fie menționați, în <strong>Detalii</strong> → <strong>Cum răspund agenții</strong>. Vedeți <channels>Canale și mesaje directe</channels> pentru cum se configurează."
     ]
   }
 }

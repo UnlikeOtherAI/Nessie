@@ -1,0 +1,64 @@
+{
+  "goal": {
+    "title": "Ko jūs darīsiet",
+    "text": [
+      "Jūs palaidīsiet mazu modeli savā Mac vai Windows datorā ar Ollama, izvēlēsieties to vienam privātam aģentam un pārbaudīsiet, vai atbildi uzrakstīja jūsu dators. Nessie joprojām nosūta pieprasījumu, tāpēc tas, ko aģentam vajag izlasīt, pārsūtās uz jūsu datoru."
+    ],
+    "items": [
+      "Dators, kas jau ir pieslēgts jūsu komandai ar Nessie Computer un ir ieslēgts. Skatiet <firstComputer>Pieslēdziet Nessie Computer</firstComputer>.",
+      "Pietiekami daudz brīvas diska vietas un atmiņas modelim. Piemērs, <code>qwen3:8b</code>, ir lejupielāde ap 5 GB.",
+      "Jūsu pašu privāts aģents. Šajā pamācībā to sauc par <strong>Kafejnīcas palīgs</strong>. Lai to izveidotu, skatiet <firstAgent>Izveidojiet pirmo aģentu</firstAgent>.",
+      "AI uz cilvēku pašu datoriem ir atļauts jūsu organizācijā. Organizācijas īpašnieks vai administrators to ieslēdz vienreiz: skatiet <allow>Atļaut AI uz cilvēku pašu datoriem</allow>."
+    ]
+  },
+  "install": {
+    "title": "1. Palaidiet modeli",
+    "steps": [
+      "Savā pieslēgtajā datorā instalējiet Ollama no <ollama>Ollama lejupielādes lapas</ollama> un atveriet to. Pēc tam Ollama darbojas fonā.",
+      "Atveriet Terminal Mac datorā vai PowerShell Windows datorā, ierakstiet <code>ollama pull qwen3:8b</code> un nospiediet Enter. Modelis lejupielādējas, un komanda paziņo par panākumiem, kad tā ir pabeigta."
+    ]
+  },
+  "offer": {
+    "title": "2. Pārbaudiet, vai Nessie Computer to redz",
+    "steps": [
+      "Atveriet Nessie Computer, augšā izvēlieties savu komandu un atveriet cilni <strong>AI</strong>.",
+      "Sadaļā <strong>Modeļu serveri</strong> meklējiet <strong>Ollama</strong>. Tur redzams <strong>Tiešsaistē</strong>, adrese šajā datorā un <code>qwen3:8b</code>. Nav vajadzīgs to pievienot: Nessie Computer atrod Ollama parastajā portā."
+    ],
+    "after": [
+      "Ja modeļa nav, nospiediet <strong>Pārbaudīt savienojumus</strong>."
+    ]
+  },
+  "choose": {
+    "title": "3. Izvēlieties to vienam aģentam",
+    "steps": [
+      "Nessie izvēlieties <strong>Admin</strong> → <strong>Aģenti</strong> → <strong>Mani</strong> un atlasiet <strong>Kafejnīcas palīgs</strong>. Aģenta lapa atveras cilnē <strong>Par</strong>.",
+      "Sadaļā <strong>Modelis</strong> atveriet modeļa lauku un ierakstiet <code>qwen3</code>. Modelis parādās sadaļā <strong>Jūsu datori</strong>.",
+      "Izvēlieties to. Izvēle saglabājas uzreiz, un mainās tikai šis aģents."
+    ]
+  },
+  "talk": {
+    "title": "4. Runājiet ar aģentu",
+    "steps": [
+      "Aģenta lapā nospiediet <strong>Atvērt sarunu</strong>. Zaļš punkts blakus aģenta vārdam augšā, kad uz to norādāt, parāda <strong>Lokālais modelis tiešsaistē</strong>.",
+      "Ierakstiet „Uzrakstiet īsu tāfeles rindiņu šodienas burkānu kūkai, £3 gabals.“ un nosūtiet. Aģents atbild. Pirmā atbilde var aizņemt ilgāk, kamēr modelis ielādējas."
+    ]
+  },
+  "check": {
+    "title": "Pārbaudiet, vai tas strādā",
+    "text": [
+      "Uzreiz pēc atbildes ierakstiet <code>ollama ps</code> tajā pašā termināla logā. Tajā būs <code>qwen3:8b</code> kā ielādēts, jo jūsu dators tikko to palaida. Aģents, kas iestatīts uz modeli jūsu datorā, nekad nepāriet uz mākoņa modeli, tātad atbilde nāca no turienes."
+    ],
+    "items": [
+      "Modeļa nav sadaļā <strong>Jūsu datori</strong>. Pārbaudiet, vai dators ir ieslēgts ar Nessie Computer un Ollama ir atvērta, un vai AI uz cilvēku pašu datoriem ir atļauts. Tad lapas <strong>AI</strong> cilnē nospiediet <strong>Pārbaudīt savienojumus</strong> un pārlādējiet aģenta lapu.",
+      "Atbilde nenāk, un punkts blakus aģenta vārdam kļūst sarkans, kad uz to norādāt, parādās <strong>Lokālais modelis bezsaistē</strong>. Atveriet Ollama un Nessie Computer tajā datorā un skatiet <words>Ko nozīmē vārdi</words>."
+    ]
+  },
+  "next": {
+    "title": "Kas tālāk",
+    "items": [
+      "<share>Ļaujiet savai komandai izmantot modeli</share>.",
+      "<server>Pieslēdziet citu modeļu serveri</server>.",
+      "<models>Salīdziniet modeļus un sekojiet izmaksām</models>."
+    ]
+  }
+}

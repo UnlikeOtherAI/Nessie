@@ -173,5 +173,30 @@
     "after": [
       "Ezt a műveletet csak azok látják, akik jogosultak az irányítópult törlésére. A törlés véglegesen eltávolítja az irányítópultot, a megosztott beszélgetést és az ütemezett frissítéseket."
     ]
+  },
+  "dataSources": {
+    "title": "Honnan származnak az irányítópult adatai",
+    "text": [
+      "Egy modul egy forrásból olvas. Háromféle adatot használhat az irányítópult."
+    ],
+    "items": [
+      "A projekt saját jegyei. Kérje a Dashboard Designert; nincs szükség kapcsolatra vagy tokenre.",
+      "Egy csatlakoztatott szolgáltatás, HTTPS-en keresztül olvasva. Ütemezetten frissíthető.",
+      "Az Ön által a beszélgetésben csatolt fájl. Ez statikus import: azt az állapotot mutatja, amilyen a fájl volt, és nem frissül."
+    ],
+    "after": [
+      "Ha Ön maga ad hozzá egy modult, és nincs miből választania, a panel ezt írja: <strong>Még nincs csatlakoztatott adatforrás</strong>. Kérje a Dashboard Designert, hogy hozzon létre forrást, vagy először válassza az <strong>Alkalmazások és kapcsolatok megnyitása</strong> lehetőséget, hogy <connections>csatlakoztasson egy alkalmazást</connections>.",
+      "Ha egy irányítópult egy beszélgetés mellett van megnyitva, az alatta lévő <strong>Forrásjegyzetek</strong> felsorolja az Ön által látható forrásokat, és megjelöli őket <strong>HTTPS-forrás</strong> vagy <strong>statikus import</strong> megjelöléssel."
+    ]
+  },
+  "rename": {
+    "title": "Irányítópult átnevezése",
+    "steps": [
+      "Nyissa meg az irányítópultot, és válassza ki a nevét a tetején.",
+      "Írja be az új nevet, és nyomja meg az Entert. Az Escape a régi nevet tartja meg. A telefonos és táblagépes alkalmazásokban a jobb felső menüben válassza az <strong>Irányítópult átnevezése</strong> lehetőséget."
+    ],
+    "after": [
+      "Átnevezni az irányítópult létrehozója, valamint a szervezet tulajdonosai és rendszergazdái tudják. Egy archivált projekt irányítópultjait nem lehet átnevezni."
+    ]
   }
 }

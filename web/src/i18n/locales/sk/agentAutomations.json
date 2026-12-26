@@ -6,12 +6,11 @@
       "<strong>Opýtajte sa v konverzácii.</strong> Povedzte agentovi, čo a kedy má urobiť — „každý pondelok o 8:00 zhrň tikety z minulého týždňa“ — a plán si uloží sám.",
       "Stránka agenta → <strong>Spúšťače</strong>: čo tohto agenta prebúdza. Vlastník alebo správca organizácie vidí jeho tímové spúšťače a vlastné súkromné; ktokoľvek iný vidí spúšťače, ktoré nastavil vo svojich vlastných konverzáciách s agentom. Jednorazové plány, ktoré už bežali, sú uvedené pod <strong>Hotovo</strong>. <strong>Opýtať sa … na nový plán</strong> otvorí vašu konverzáciu s agentom, ktorý si plán vie nastaviť sám. Vlastník alebo správca organizácie má navyše <strong>Pridať spúšťač sami</strong>, ktoré otvorí formulár pre ľubovoľný druh spúšťača.",
       "<strong>Admin</strong> → <strong>Automatizácie</strong> → <strong>Plány a spúšťače</strong> — spúšťače, ku ktorým máte prístup, s filtrami podľa agenta, projektu, typu a stavu.",
-      "V telefóne alebo tablete otvorte pracovné postupy a ťuknite na Importovať. Vyberte súbor s príponou .workflow.json, skontrolujte jeho názov a znova ťuknite na Importovať. Pracovný postup sa otvorí ako koncept.",
-      "V telefóne alebo tablete otvorte pracovný postup v návrhárovi. Krok premiestnite potiahnutím. Ak chcete prepojiť dva kroky, ťuknite na výstup prvého a zo zoznamu vyberte ďalší krok.",
+      "<workflows>Pracovné postupy</workflows> a <batchJobs>dávkové úlohy</batchJobs> majú vlastné karty vedľa spúšťačov v <strong>Automatizáciách</strong>.",
       "Konverzácia s vaším <strong>Osobným asistentom</strong> iná ako jeho hlavná → <strong>Spúšťače</strong>: spúšťače, ktoré ste nastavili a ktoré tam píšu. Vidíte ich len vy.",
       "Keď ste len vy a agent, otvorte akúkoľvek konverzáciu okrem jeho hlavnej konverzácie a zvoľte <strong>Spúšťače</strong>, aby ste videli spúšťače, ktoré do nej píšu. Všetko ostatné, čo tam píše, je v sekcii <strong>Píše sem aj</strong>.",
       "V kanáli otvorte <strong>Podrobnosti</strong> → <strong>Automatizácie</strong>, aby ste videli, čo je pre tento kanál nastavené.",
-      "Nastavenia stĺpca projektovej nástenky, priečinok dokumentov a e-mailové nastavenia schránky ponúkajú spúšťače, ktoré k nim patria: zmena tiketu, zmena dokumentu a prijatý e-mail."
+      "Priečinok dokumentov a nastavenia e-mailu schránky ponúkajú spúšťače, ktoré tam patria: zmena dokumentu a prijatý e-mail. Projektová nástenka ponúka <strong>Nastaviť s Projektovým manažérom</strong> pre <tickets>prácu s tiketmi</tickets>."
     ]
   },
   "before": {
@@ -27,7 +26,7 @@
       "<strong>Plán</strong> — raz v určený čas, alebo opakovane, napríklad <strong>Pracovné dni 9:00</strong>, v časovom pásme, ktoré zvolíte.",
       "<strong>Interval</strong> — každých niekoľko minút, od prvého spustenia, ktoré zvolíte, prípadne až do času <strong>Zastaviť po</strong>.",
       "<strong>Udalosť</strong> — keď sa niečo stane v Nessie, napríklad zmena stavu úlohy, dokončenie pracovného postupu, nový komentár na Facebook stránke alebo Instagram účte tímu, alebo keď príjemcovia otvoria newsletter.",
-      "<strong>Webhook</strong> — keď iná služba zavolá Nessie s vlastným kľúčom tohto spúšťača. Vyberte nedôveryhodný vstup na triedenie bez spustenia agenta. Podozrivé vstupy počkajú na kontrolu. Uloženie kategórie a identifikátora do DeepCRM môže spustiť vaše automatizácie.",
+      "<strong>Webhook</strong>: keď iná služba zavolá Nessie pomocou vlastného kľúča tohto spúšťača. Pre dáta od ľudí alebo služieb, ktorým nedôverujete, pozrite <untrusted>Triedenie nedôveryhodného vstupu</untrusted>.",
       "<strong>Zmena tiketu</strong> — keď človek priradí tiket agentovi alebo ho presunie do stĺpca na začatie práce. Každý tiket dostane vlastné vlákno práce. Jeho karta <strong>Práca začatá</strong> a novinky idú do konverzácie projektu: vlastníka pri súkromnom agentovi alebo toho, kto prácu spustil, pri zdieľanom agentovi.",
       "<strong>Zmena dokumentu</strong> — po uložení projektového dokumentu, ktorý agent sleduje. Zmenu preskúma vo vlákne.",
       "<strong>Prijatý e-mail</strong> — keď príde pošta do schránky: <strong>Skontrolovať e-mail</strong>, <strong>Pripraviť odpoveď</strong> alebo <strong>Odpovedať automaticky</strong>.",
@@ -126,9 +125,9 @@
   "subscriptions": {
     "title": "Dostávajte aktualizácie agenta e-mailom",
     "steps": [
-      "Na stránke zdieľaného agenta otvorte <strong>Prístup</strong> a zapnite možnosť <strong>Posielať mi, čo odosiela</strong>. Prepínač je dostupný pri agentoch, ktorí môžu odosielať e-maily odberateľom.",
+      "Na stránke zdieľaného agenta otvorte <strong>Rozšírené</strong> → <strong>Prístup</strong> a zapnite <strong>Posielať mi, čo odosiela</strong>. Prepínač je dostupný pre agentov, ktorí môžu posielať e-maily odberateľom.",
       "Keď agent odošle aktualizáciu odberateľom, príde z jeho vlastnej e-mailovej adresy. Ak aktualizácia používa materiál, ktorý nemôžu čítať všetci odberatelia, agent si pred odoslaním vyžiada kontrolu v konverzácii.",
-      "Vráťte sa do <strong>Prístup</strong> a vypnutím prepínača zastavte svoje aktualizácie. Každý člen tímu spravuje svoje vlastné odoberanie."
+      "Vráťte sa do <strong>Rozšírené</strong> → <strong>Prístup</strong> a prepínač vypnite, ak chcete prestať dostávať aktualizácie. Každý člen tímu spravuje svoj odber sám."
     ]
   },
   "words": {
@@ -149,13 +148,12 @@
       "Spúšťače vášho Osobného asistenta sú len vaše. Zverejňujú vo vašej konverzácii s ním, pokiaľ ho nepožiadate, aby naplánoval prácu alebo správu do kanála, ktorého ste členom.",
       "Stránka spúšťača uvádza v poli <strong>Cieľ</strong> konverzáciu, do ktorej píše, pokiaľ to nie je hlavná konverzácia agenta alebo konverzácia, ktorú nemôžete otvoriť. Ak je tá konverzácia v sekcii <strong>Prebiehajúce</strong>, použite v jej ponuke <strong>Presunúť správy do novej konverzácie</strong>; ak chcete presunúť jednu rutinu alebo jednorazovú pripomienku, povedzte to agentovi. Pozrite si <conversations>prácu s agentom</conversations>.",
       "Okrem vášho Osobného asistenta vstavaným agentom spúšťače cez formulár nepridáte. Vstavaného agenta však môžete v konverzácii požiadať, aby naplánoval prácu: napríklad požiadajte Dashboard Designer, aby aktualizoval dashboard podľa plánu. Na webhook, udalosť alebo iný druh spúšťača použite svojho Osobného asistenta alebo niektorého zo svojich vlastných agentov.",
-      "Pracovné postupy a dávkové úlohy sú v <strong>Admin</strong> → <strong>Automatizácie</strong> spolu so spúšťačmi. Spustením pracovného postupu v editore obnovíte ukážkové výstupy krokov pre vybraný tím. Dávkovú úlohu otvorte v tíme, v ktorom ste ju vytvorili. Katalóg pracovných postupov počíta inštalácie, ktoré môžete zobraziť vo vybranom tíme.",
+      "Otvorte dávkovú úlohu v tíme, v ktorom ste ju vytvorili. Zoznam pracovných postupov počíta iba inštalácie, ktoré vidíte vo vybranom tíme.",
       "Keď pracovný postup dosiahne zablokovaný krok, počká. Správca môže otvoriť daný beh a krok odblokovať alebo preskočiť. Po zrušení behu sa čakajúce kroky už nespustia.",
       "Ak udalosť spustí pracovný postup s krokom agenta, ktorý musí spustiť človek, beh zlyhá. Otvorte beh a pozrite si dôvod. Nový beh spustite ručne s vlastnými oprávneniami.",
       "O konverzáciách, schváleniach a zastavení behu pozri <conversations>prácu s agentom</conversations>."
     ]
   },
-  "repository": "Najprv vyberte kanál projektu. Ak uplynie čas na nastavenie, počkajte 90 sekúnd a pred opravou alebo zmenou tajného kľúča požiadajte CTO o opätovné pripojenie. V spúšťačoch vyberte GitHub alebo Forgejo a spustite miestne aplikácie na svojom Nessie Computer. Keď CTO odpovie, sami odpovedzte na úvodnú správu a uveďte repozitár, pull request a úlohu. Pre Forgejo uložte lokálne aplikačný token príkazom fj auth add-token. Použite Nessie Computer s aplikáciou pre repozitáre a právami na správu webhookov. Po podpísanom teste otvorte a obnovte spúšťač. Test nespustí prácu. O opravu pripojenia alebo výmenu tajného kľúča požiadajte CTO. Po aktivácii Nessie overuje repozitár a posiela zmeny z revízií a kontrol do pôvodnej relácie T3 Code. Pravidelné kontroly nájdu zmeškané aktualizácie. Výsledky nájdete v histórii spúšťača. Spúšťač prijíma udalosti všetkých pull requestov v repozitári. Vybraný PR slúži iba na overenie. Po odstránení spúšťača odstráňte uvedený webhook aj v repozitári.",
   "sentry": {
     "title": "Premeňte problémy zo Sentry na chybové tikety",
     "steps": [
@@ -164,7 +162,7 @@
       "Vyberte <strong>projekt Nessie</strong>, <strong>Nástenku</strong> a <strong>Typ tiketu</strong> Chyba. Pri <strong>Smerovanie projektov Sentry do epikov</strong> zadajte slug každého projektu Sentry a vyberte jeho epik.",
       "Ponechajte <strong>Nové a znovu otvorené problémy</strong>, aby ste obmedzili prenos. <strong>Každá chybová udalosť</strong> vyžaduje Sentry Business alebo Enterprise a odber webhooku chýb.",
       "V Sentry vytvorte interný integračný nástroj. Vložte jeho klientské tajomstvo do <strong>Klientské tajomstvo Sentry</strong> a stlačte <strong>Vytvoriť spúšťač</strong>. Vzniknutú <strong>Adresu webhooku</strong> skopírujte do Sentry a prihláste sa na odber webhookov problémov.",
-      "V Nessie <strong>Aplikáciách</strong> pripojte token Sentry len na čítanie, zdieľaný projektom, a udeľte agentovi jeho schválené nástroje na čítanie. Na karte <strong>Prístup</strong> agenta zapnite <strong>Čítať tiket</strong> a <strong>Aktualizovať tiket</strong>. Použite kanál cieľového projektu a agentovi povedzte, aby pri pripájaní zistení zachoval existujúci popis."
+      "V Nessie <strong>Apps</strong> pripojte integračný token Sentry len na čítanie, zdieľaný v projekte, a udeľte agentovi jeho schválené nástroje na čítanie. V <strong>Rozšírené</strong> → <strong>Prístup</strong> agenta zapnite <strong>Čítať tiket</strong> a <strong>Aktualizovať tiket</strong>. Použite kanál cieľového projektu a povedzte agentovi, aby pri pridávaní zistení zachoval existujúci popis."
     ],
     "limits": "Každý problém zo Sentry dostane jeden tiket a prvotnú analýzu. Opakujúce sa udalosti aktualizujú jeho záznam bez ďalšieho behu modelu; pri znovuotvorení sa pre každý problém povolí jedno ďalšie sledovanie za deň UTC. Ľudské zmeny tiketu zostávajú na mieste. Veľa rôznych problémov však môže spustiť veľa analýz, preto v prípade potreby použite nastavenia výdavkov agenta a tímu.",
     "recovery": "Ak sa tiket neobjaví, skontrolujte históriu doručení na spúšťači. Obnovte prístup alebo opravte jeho cieľ a uložené doručenie sa môže zopakovať. Otestujte to zo Sentry; Spustiť teraz nie je dostupné. Ak chcete tajomstvo zmeniť, vložte nové a stlačte Uložiť klientské tajomstvo. Uložené tajomstvo sa už nikdy nezobrazí."
@@ -189,5 +187,163 @@
   "failurePause": {
     "title": "Pozastavenie po zlyhaniach",
     "text": "Naplánovaný spúšťač sa po troch zlyhaniach za sebou pozastaví. Pozrite si chybu v časti Spúšťače a po oprave pokračujte."
+  },
+  "events": {
+    "title": "Vyberte udalosť",
+    "text": [
+      "Udalostný spúšťač prebudí agenta, keď sa niečo stane. Vo formulári pre váš alebo zdieľaný agent ho vyberte pod <strong>Čo sa stane</strong>. Váš osobný asistent a <workflows>pracovné postupy</workflows> majú kratšie formuláre."
+    ],
+    "terms": [
+      {
+        "term": "Prijatý e-mail",
+        "meaning": "Pošta príde do schránky. Zobrazí sa, keď máte schránku, ktorú môžete používať."
+      },
+      {
+        "term": "Niekto komentuje príspevok",
+        "meaning": "Každý nový verejný komentár pod jednou stránkou na Facebooku alebo účtom na Instagrame, v jeho vlastnom vlákne. Účet pripojte v <strong>Clients</strong> → <strong>Kanály</strong>, vyberte ho pod <strong>Kanál</strong> a potom zvoľte <strong>Navrhnúť odpovede na schválenie</strong> alebo <strong>Odpovedať automaticky</strong>."
+      },
+      {
+        "term": "Príjemcovia otvoria, kliknú alebo sa odhlásia z newslettra",
+        "meaning": "Čo príjemcovia urobili od posledného upozornenia agenta, s vláknom pre každú kampaň. Newslettre, ktoré agent sleduje, vyberiete v <strong>Clients</strong> → <strong>Newsletter</strong>."
+      },
+      {
+        "term": "Nové issue na GitHube",
+        "meaning": "Vyberte <strong>Projekt</strong> a <strong>Zdroj GitHub</strong> a napíšte <strong>Pokyny</strong>. Repozitár musí byť pripojený v <strong>Prepojené zdroje</strong> v nastaveniach nástenky s <strong>Read & write</strong> a agent musí už byť vo verejnom kanáli tohto projektu. Existujúce issues sa preskočia. Štítky, komentáre a zatvorenie sa zapisujú späť na GitHub; priorita zostáva v Nessie."
+      },
+      {
+        "term": "Technická triáž pre Support",
+        "meaning": "Agent posudzuje issues, ktoré Support prepojí s tiketom, kým Support odpovedá zákazníkovi. Vyberte <strong>Kanál</strong>, <strong>Projekt</strong> a <strong>Tabuľa</strong>."
+      },
+      {
+        "term": "Iná udalosť (rozšírené)",
+        "meaning": "Napíšte <strong>Pokyny</strong>, potom otvorte <strong>Rozšírené</strong> a vypíšte <strong>Názvy udalostí</strong>, jeden na riadok. <strong>Filter udalostí JSON</strong> je voliteľný."
+      }
+    ],
+    "after": [
+      "Tieto udalosti sú vždy pre celý tím a nemajú <strong>Spustiť teraz</strong>."
+    ]
+  },
+  "documentChange": {
+    "title": "Prebuď agenta, keď sa dokument zmení",
+    "steps": [
+      "V <documents>Dokumentoch</documents> otvorte ponuku priečinka, dokumentu alebo súboru a vyberte <strong>Povedz agentovi, keď sa toto zmení…</strong>. Môžete tiež otvoriť stránku agenta → <strong>Spúšťače</strong> → <strong>Pridať spúšťač sami</strong> → <strong>Zmena dokumentu</strong>.",
+      "Vyberte verejný kanál projektu a <strong>Priestor</strong>. Zúžte to pomocou <strong>Priečinok</strong>, <strong>Stránky</strong> (najviac 50) alebo <strong>Štítky</strong>.",
+      "Pod <strong>Prebuď agenta pri</strong> vyberte <strong>Dokumenty</strong>, <strong>Súbory</strong> alebo oboje.",
+      "Pod <strong>Prebuď ho pri</strong> vyberte <strong>Každé uloženie</strong> alebo <strong>Publikovanie</strong>. Zapnite <strong>Prebudiť aj pri uložení iným agentom</strong>, ak ich chcete tiež.",
+      "Nastavte <strong>Tichý úsek (sekundy)</strong>. Je to 180, pokiaľ nezmeníte, od 10 do 3600. Všetky uloženia v tomto úseku prebudia agenta raz.",
+      "Napíšte <strong>Pokyny</strong> a vytvorte spúšťač."
+    ],
+    "items": [
+      "Položka ponuky sa zobrazí v priestore, ktorý môže čítať každý v kanáli, pre ľudí, ktorí môžu vytvárať spúšťače.",
+      "Tabuľky nikdy neprebudia agenta a neprebudia ho ani jeho vlastné uloženia.",
+      "Agent kontroluje každý dokument vo vlastnom vlákne. Dokument ukazuje, že bol odoslaný na kontrolu, a neskôr, že bol skontrolovaný.",
+      "Ak agent stratí prístup alebo sa priestor zúži oproti kanálu, spúšťač sa zastaví. Opravte prístup a vyberte <strong>Obnoviť</strong>. Nemá <strong>Spustiť teraz</strong>."
+    ]
+  },
+  "ticketWork": {
+    "title": "Začnite prácu z tiketu",
+    "steps": [
+      "Na nástenke vyberte <strong>Nastaviť</strong> → <strong>Nastavenia nástenky…</strong> → <strong>Všeobecné</strong> → <strong>Nastaviť s Projektovým manažérom</strong>. Ak chcete formulár vyplniť sami, otvorte stránku agenta → <strong>Spúšťače</strong> → <strong>Pridať spúšťač sami</strong> → <strong>Zmena tiketu</strong>.",
+      "Vyberte <strong>Tabuľu</strong> a podľa potreby <strong>Typy tiketov</strong>.",
+      "Zapnite <strong>Začať, keď je tiket priradený tomuto agentovi</strong>, zaškrtnite stĺpce pod <strong>Začať prácu, keď tiket vstúpi do</strong>, alebo oboje.",
+      "Pod <strong>Práca končí, keď tiket vstúpi do</strong> vyberte stĺpce, ktoré prácu ukončia.",
+      "Napíšte <strong>Pokyny pracovného postupu</strong> a vytvorte spúšťač."
+    ],
+    "items": [
+      "Prácu spustí len osoba, ktorá môže upravovať nástenku, presunutím tiketu. Presun agentom, API tokenom alebo prepojenou nástenkou ju nespustí.",
+      "<strong>Priradiť tiket agentovi pri začatí práce</strong> prevezme tiket, ktorý nikto nemá.",
+      "Ak chcete začať iba ručne, vyberte <strong>Len keď potvrdím Spustiť teraz</strong>. Potom otvorte tiket, vedľa pravidla vyberte <strong>Spustiť teraz</strong> a potvrďte tlačidlom <strong>Spustiť tento tiket</strong>.",
+      "Pre súkromného agenta vyberiete <strong>Pracovný projekt</strong> a práca sa začne, len keď mu osoba priradí tiket.",
+      "Stĺpec, ktorý používa pravidlo, zobrazuje odznak <strong>Pracovný postup agenta</strong>. Pozrite si <boards>nastavenie pracovného postupu s Projektovým manažérom</boards>.",
+      "Agent potrebuje nástroje na tikety, aby mohol na tikete pracovať, a sú vypnuté, kým ich nepovolíte. Otvorte jeho <strong>Rozšírené</strong> → <strong>Prístup</strong> a skontrolujte, či sú zapnuté <strong>Čítať tiket</strong>, <strong>Komentovať tiket</strong> a <strong>Presunúť tiket</strong>.",
+      "Agent môže aj ukladať dokumenty v projekte a odškrtávať kontroly a kroky kontrolného zoznamu na tikete. Dokument, ktorý uložil, nájdete hneď podľa slov v ňom. Vyhľadávanie podľa významu ho nájde po tom, čo ho nabudúce uloží človek."
+    ]
+  },
+  "ticketMachine": {
+    "title": "Dajte prácu s tiketom počítaču",
+    "text": [
+      "Práca s tiketom, ktorá potrebuje kód alebo terminál, beží na <computers>Nessie Computer</computers>. Agent musí byť pridaný k súkromnému počítaču."
+    ],
+    "steps": [
+      "Otvorte <strong>Admin</strong> → <strong>Počítače</strong> a otvorte počítač.",
+      "Na jeho karte <strong>Agenti</strong> pridajte agenta."
+    ],
+    "after": [
+      "Odstránením agenta sa zastavia ďalšie príkazy a zatvoria sa jeho relácie s tiketmi na tom počítači. Ak je počítač offline, zatvoria sa po jeho opätovnom pripojení. Nie je tu žiadny limit hodín ani výdavkov, ktorý prácu zastaví."
+    ]
+  },
+  "workflowStart": {
+    "title": "Spustite pracovný postup spúšťačom",
+    "steps": [
+      "Otvorte <workflows>pracovný postup</workflows> a potom jeho inštaláciu.",
+      "Pod <strong>Spúšťače</strong> vyberte <strong>Pridať spúšťač</strong>. Nový spúšťač môžete vytvoriť aj inde a nastaviť <strong>Typ cieľa</strong> na <strong>Pracovný postup</strong>.",
+      "Vyberte <strong>Plán</strong>, <strong>Interval</strong>, <strong>Webhook</strong>, <strong>Udalosť</strong> alebo <strong>Ručne</strong> a vyplňte ho."
+    ],
+    "after": [
+      "Spúšťač pracovného postupu je pre celý tím. Spustený automaticky nemôže vykonať krok agenta, ktorý potrebuje osobu: ten pracovný postup spustite sami."
+    ]
+  },
+  "untrusted": {
+    "title": "Triedenie nedôveryhodného vstupu",
+    "text": [
+      "Použite to pre webhook, ktorý prijíma text od cudzích ľudí, napríklad z verejného formulára. Jev skontroluje a roztriedi každé doručenie bez spustenia agenta, otvárania odkazov alebo čítania vašich súborov."
+    ],
+    "steps": [
+      "Otvorte stránku agenta → <strong>Spúšťače</strong> → <strong>Pridať spúšťač sami</strong> a vyberte <strong>Webhook</strong>.",
+      "Pod <strong>Zdroj webhooku</strong> vyberte <strong>Nedôveryhodný vstup</strong>.",
+      "Zadajte 2 až 8 kategórií oddelených čiarkami.",
+      "Ak chcete uchovať záznam jasného vstupu, zaškrtnite <strong>Vytvoriť záznam DeepCRM pre jasný vstup</strong> a vyplňte <strong>Slug objektu</strong>, <strong>Slug poľa názvu</strong> a <strong>Slug poľa kategórie</strong>. Vaše automatizácie CRM potom môžu bežať.",
+      "Vytvorte spúšťač a jeho adresu dajte odosielateľovi. Čo prišlo, čítajte v histórii doručení spúšťača."
+    ],
+    "terms": [
+      {
+        "term": "Roztriedené",
+        "meaning": "Vstup bol jasný a má kategóriu."
+      },
+      {
+        "term": "Možná manipulácia a Treba skontrolovať",
+        "meaning": "Zostáva v histórii doručení, aby ste si ho mohli pozrieť."
+      },
+      {
+        "term": "Zobraziť pôvodný vstup · uchováva sa 7 dní",
+        "meaning": "Otvorí to, čo bolo odoslané. Potom pôvodný vstup už nie je dostupný."
+      }
+    ],
+    "after": [
+      "Spúšťač je vždy súkromný a nikdy nespustí beh. Kategórie a polia CRM sú po vytvorení pevné.",
+      "Prijíma JSON do 16 KiB a 30 nových doručení za minútu. Identické doručenia sa počítajú raz."
+    ]
+  },
+  "repositoryGuide": {
+    "title": "Posielajte recenzie z GitHubu alebo Forgejo späť do relácie s kódom",
+    "text": [
+      "Tento spúšťač posiela aktualizácie recenzií a CI na pull requeste späť do relácie T3 Code, ktorá na ňom pracuje."
+    ],
+    "steps": [
+      "Skontrolujte, že máte Nessie Computer, prístup k projektu a ste vlastník alebo správca organizácie. Agent potrebuje oprávnenie Project operator a prístup k počítaču a musí byť v kanáli.",
+      "Na tom počítači sa prihláste do GitHubu alebo Forgejo z príkazového riadka, a to účtom, ktorý môže spravovať webhooky repozitára. Pre Forgejo uložte aplikačný token.",
+      "Otvorte stránku agenta → <strong>Spúšťače</strong> → <strong>Pridať spúšťač sami</strong>, vyberte <strong>Webhook</strong> a potom <strong>GitHub / Forgejo</strong> pod <strong>Zdroj webhooku</strong>.",
+      "Vyberte kanál projektu a spustite <strong>Lokálne aplikácie</strong> na svojom Nessie Computer.",
+      "Keď CTO odpovie, odpovedzte na spúšťaciu správu sami s repozitárom, pull requestom a tiketom.",
+      "Počkajte, kým sa podpísaný test overí, potom otvorte spúšťač a vyberte <strong>Obnoviť</strong>. Test nespustí žiadnu prácu."
+    ],
+    "items": [
+      "Ak nastavenie vyprší, počkajte 90 sekúnd a požiadajte CTO, aby sa znovu pripojil, skôr než opravíte odosielateľa alebo zmeníte jeho tajný kľúč.",
+      "Spúšťač prijíma udalosti pre každý pull request v repozitári. Ten, ktorý ste uviedli, slúži na overenie pripojenia.",
+      "Nessie repozitár tiež pravidelne kontroluje, aby doplnila aktualizácie, ktoré vynechala.",
+      "História doručení spúšťača ukazuje, čo prišlo a či ju počítač dokázal overiť.",
+      "Po odstránení spúšťača odstráňte webhook, ktorý uvádza, z repozitára sami."
+    ]
+  },
+  "takeOver": {
+    "title": "Znovu autorizujte alebo prevezmite spúšťač",
+    "steps": [
+      "Otvorte spúšťač označený <strong>Potrebuje znovu autorizovať</strong> a prečítajte si, prečo prestal fungovať.",
+      "Odstráňte príčinu a potom vyberte <strong>Znovu autorizovať</strong>.",
+      "Ak spúšťač pre celý tím autorizoval niekto iný, Nessie to oznámi. Vyberte <strong>Prevziať a znovu autorizovať</strong>, aby sa spustil znova s prístupom agenta. Pri webhooku Sentry prevzatie použije váš prístup k cieľovému projektu."
+    ],
+    "after": [
+      "Môže to urobiť iba vlastník alebo správca organizácie v tíme, kde bol spúšťač nastavený."
+    ]
   }
 }

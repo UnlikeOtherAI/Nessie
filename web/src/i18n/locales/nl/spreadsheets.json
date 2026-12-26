@@ -30,15 +30,44 @@
         "Kies <strong>Hiervan een tabel maken</strong> om de spreadsheet als lijst met getypeerde kolommen te gebruiken. <tables>Importeer hem in Tabellen</tables> om met een afzonderlijke kopie van de laatst opgeslagen versie te werken."
       ]
     },
+    "openFile": {
+      "title": "Een bestand openen dat al in Documenten staat",
+      "text": [
+        "Een .xlsx-, .csv- of .tsv-bestand kan in Documenten staan als bestand en niet als spreadsheet, bijvoorbeeld een bestand dat vanuit een gesprek is opgeslagen. Je kunt het daar lezen en het omzetten in een spreadsheet om het te wijzigen."
+      ],
+      "steps": [
+        "Open het menu van het bestand, of open het bestand.",
+        "Kies <strong>Openen als spreadsheet</strong>. Nessie leest het bestand en opent een nieuwe spreadsheet in dezelfde map."
+      ],
+      "after": [
+        "Het oorspronkelijke bestand blijft onveranderd op zijn plaats. Dit verschilt van een bestand van je computer importeren: dat maakt meteen een spreadsheet. Om een bestand voor één map te kiezen, klik je met de rechtermuisknop op een leeg deel van de map en kies je <strong>Uit een .xlsx-, .csv- of .tsv-bestand</strong>.",
+        "Je moet de map kunnen bewerken. Bij een oud .xls-bestand is de optie grijs: sla het op als .xlsx en upload dat."
+      ]
+    },
     "edit": {
       "title": "Werken in het raster",
       "items": [
         "<strong>Formules en opmaak.</strong> Formules, getalnotaties, lettertypen, kleuren, randen, vastgezette rijen en kolommen, en meerdere werkbladen in één spreadsheet werken allemaal. <strong>Opmaak</strong> toont of verbergt de opmaakbalk.",
         "<strong>Sorteren.</strong> Selecteer een bereik en druk op <strong>Sorteren…</strong>. Sorteer op een of meer kolommen, en vink <strong>Gegevens hebben een koprij</strong> aan om de koppen bovenaan te houden.",
-        "<strong>Filteren.</strong> <strong>Filter</strong> voegt een filter toe aan elke kolom. Filter op de waarden die je aanvinkt, of op een voorwaarde zoals <strong>Groter dan</strong> of <strong>Tekst bevat</strong>. De strook boven het raster toont de gebruikte filters; <strong>Alles wissen</strong> verwijdert ze.",
+        "<strong>Filter.</strong> <strong>Filter</strong> voegt een filter toe aan elke kolom. Filter op de waarden die je aanvinkt, of op een voorwaarde zoals <strong>Groter dan</strong> of <strong>Tekst bevat</strong>. De balk boven het raster toont de filters die in gebruik zijn; <strong>Alles wissen</strong> verwijdert ze. Nadat waarden zijn veranderd, controleert <strong>Opnieuw toepassen</strong> de rijen opnieuw tegen de filters.",
         "<strong>Zoeken &amp; vervangen.</strong> Zoek in dit werkblad, alle werkbladen of een bereik, met opties om hoofdlettergevoelig te zijn, hele cellen te matchen, binnen formules te zoeken of reguliere expressies te gebruiken.",
         "<strong>Volledig scherm.</strong> Vult het venster met het raster.",
         "<strong>Op een telefoon of tablet.</strong> Tik in de apps op een cel om die te selecteren en tik nog eens om die te bewerken. Sleep de ronde grepen om een bereik te selecteren, of tik op een kop voor een hele rij of kolom. Terwijl je een formule schrijft, voegt een tik op een cel het adres ervan in. Wil je de breedte van een kolom wijzigen, selecteer dan de kolom en sleep de greep op de kop."
+      ]
+    },
+    "formulas": {
+      "title": "Formules en meerdere bladen gebruiken",
+      "text": [
+        "Typ een formule in een cel of in de formulebalk boven het raster, beginnend met =. Die kan naar cellen op andere bladen verwijzen."
+      ],
+      "items": [
+        "<strong>In een browser.</strong> De tabbladen onderaan zijn de bladen. Gebruik de plusknop om er een toe te voegen, en dubbelklik op een tabblad om het te hernoemen.",
+        "Klik met de rechtermuisknop op een tabblad, of druk op de pijl ervan, om het blad naar links of rechts te verplaatsen, te hernoemen, de kleur te wijzigen, te dupliceren, te verbergen of te verwijderen. Het laatste zichtbare blad kan niet worden verborgen of verwijderd.",
+        "Met de knop voor de bladenlijst naast de plusknop zie je alle bladen. Kies daar een verborgen blad om het weer te tonen.",
+        "<strong>In de apps.</strong> <strong>Bladen</strong> onder het raster bevat <strong>Blad toevoegen</strong>, <strong>Hernoemen…</strong>, <strong>Dupliceren</strong>, <strong>Tabkleur</strong>, <strong>Naar links verplaatsen</strong>, <strong>Naar rechts verplaatsen</strong>, <strong>Verbergen</strong>, <strong>Tonen</strong> en <strong>Verwijderen</strong>."
+      ],
+      "after": [
+        "De apps berekenen formules zelf niet. Een formule die je daar typt, blijft staan zoals je hem typte totdat Nessie het resultaat terugstuurt, dus zolang je offline bent, blijft hij zo."
       ]
     },
     "together": {

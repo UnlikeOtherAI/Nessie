@@ -1,0 +1,176 @@
+{
+  "purpose": {
+    "title": "Til hvers þetta er",
+    "text": [
+      "Umboðsmenn skrifa svör sín með gervigreindarlíkönum. Þú velur aldrei líkan stofnunarinnar þinnar með nafni: þú velur stig, og stigið ákvarðar líkanið og hversu mikið það hugsar. Þessi síða lýsir því á hverju hvert stig keyrir, hvar beiðnir eru unnar, hver má velja hvert stig og hverju þú getur annars notað."
+    ]
+  },
+  "where": {
+    "title": "Hvar þetta er",
+    "items": [
+      "<strong>Stjórnun</strong> → <strong>Gervigreindarlíkön</strong>. Allir geta opnað hana. Eigendur og stjórnendur stofnunarinnar breyta stillingunum þar, eigendur og stjórnendur teymis breyta hluta teymisins, og allir aðrir lesa hvað gildir og hverjum þeir eiga að spyrja.",
+      "Síðan hefur tvo flipa: <strong>Líkön</strong> fyrir stig og staði, og <strong>Voice and audio</strong> fyrir diktun í tækinu sem þú notar.",
+      "Til að velja stig fyrir einn umboðsmann, opnaðu hann og farðu í <strong>Líkan</strong>. Sjá <agentModel>Veldu líkan hans</agentModel>."
+    ]
+  },
+  "levels": {
+    "title": "Stig líkana",
+    "text": [
+      "Undir <strong>Stig sem fólk getur valið úr</strong> er hver lína eitt stig. Þar kemur fram til hvers stigið er ætlað, hversu mörg svör eða lengri verk ein tiltekin inneign kaupir á því, og líkanið sem það keyrir á fyrir teymið sem þú vinnur í."
+    ],
+    "terms": [
+      {
+        "term": "Lágt",
+        "meaning": "Hröð, venjuleg vinna á lægsta kostnaði."
+      },
+      {
+        "term": "Miðlungs",
+        "meaning": "Gott jafnvægi milli kostnaðar og gæða fyrir flesta vinnu."
+      },
+      {
+        "term": "Hátt",
+        "meaning": "Sterkari rökhugsun fyrir erfiðari spurningar, á hærri kostnaði."
+      },
+      {
+        "term": "Extra high",
+        "meaning": "Flókin vinna sem þarf vandlega hugsun í mörgum skrefum."
+      },
+      {
+        "term": "Max",
+        "meaning": "Erfiðustu vandamálin. Hægara og dýrara."
+      },
+      {
+        "term": "Ultra",
+        "meaning": "Hæfasta líkanið á hæstu áreynslu sinni. Hægast og dýrast."
+      }
+    ],
+    "after": [
+      "Fólkið sem keyrir Nessie velur líkanið á bak við hvert stig og hversu mikið það hugsar. Þegar þau breyta því nota umboðsmenn nýja líkanið frá næstu keyrslu.",
+      "Hægt er að stilla einn umboðsmann til að hugsa meira eða minna en stig hans gerir. Sjá <thinking>Hugsun</thinking>.",
+      "Stig sem sýnir <strong>Ekki í boði hér.</strong> er ekki hægt að velja: ekkert líkan er sett upp fyrir það þar sem líkön teymisins þíns keyra, eða stjórnandi hefur slökkt á því."
+    ]
+  },
+  "prices": {
+    "title": "Hvað stig kostar",
+    "text": [
+      "Vinna á líkönum stofnunarinnar þinnar er greidd með inneignum. Hærra stig kostar meira fyrir sömu vinnu.",
+      "Berðu stigin saman eftir áætluninni á hverri línu: hversu mörg svör eða lengri verk ákveðinn fjöldi inneigna kaupir. Hún er reiknuð út frá núverandi verði líkananna, svo hún er viðmið en ekki tilboð. Stig án birts verðs sýnir enga áætlun.",
+      "Síðan sýnir ekki verð fyrir hvert líkan. Til að kaupa inneignir, athugaðu stöðuna eða sjáðu hvað var rukkað, opnaðu <strong>Stjórnun</strong> → <strong>Credits and billing</strong>; sjá <billing>Credits and billing</billing>."
+    ],
+    "after": [
+      "Keyrsla á einu svæði bætist við verðið, eins og næsti hluti útskýrir. Eigin gervigreindaráskrift þín, eða líkan á þinni eigin tölvu, notar ekki inneignir stofnunarinnar þinnar."
+    ]
+  },
+  "residency": {
+    "title": "Hvar líkön keyra",
+    "text": [
+      "Eigendur og stjórnendur stofnunarinnar velja hvar beiðnir til gervigreindarlíkana eru unnar. Það breytir ekki því hvar Nessie geymir skjölin þín eða samtölin."
+    ],
+    "steps": [
+      "Opnaðu <strong>Stjórnun</strong> → <strong>Gervigreindarlíkön</strong>.",
+      "Undir <strong>Hvar líkön keyra</strong>, veldu <strong>Hvar sem er</strong>, <strong>Aðeins Bandaríkin</strong> eða <strong>Aðeins Evrópusambandið</strong>. Hvert spjald sýnir verðið og líkönin sem það keyrir.",
+      "Lestu gluggann, sem telur upp hvað breytist, og staðfestu síðan með hnappinum sem nefnir staðinn."
+    ],
+    "items": [
+      "<strong>Hvar sem er</strong>: hver þjónustuveitandi vinnur beiðni á því svæði sem hann velur, á <strong>Staðlað verð</strong>. Það gildir þar til einhver velur annað. Það nær ekki yfir Kína: Nessie býður engin líkön frá kínverskum þjónustuveitendum.",
+      "<strong>Aðeins Bandaríkin</strong> eða <strong>Aðeins Evrópusambandið</strong>: sérhver beiðni er unnin þar. Teymi sem keyrir á einu svæði kostar 10% meira en Hvar sem er. Þjónustuveitendur líkananna taka þetta gjald og það fer til þeirra, ekki til Nessie.",
+      "<strong>Ekki tiltækt</strong>: engin líkön eru sett upp fyrir þann stað í Nessie þínu, svo ekki er hægt að velja hann. Spurðu fólkið sem keyrir það."
+    ],
+    "after": [
+      "Hver umboðsmaður breytist í næstu keyrslu. Keyrslur sem þegar eru í gangi ljúka þar sem þær hófust. Stig getur keyrt á öðru líkani á einum stað en á öðrum, því líkan er aðeins í boði þar sem þjónustuveitandi þess getur unnið beiðnina."
+    ]
+  },
+  "require": {
+    "title": "Krefjast þess fyrir hvert teymi",
+    "text": [
+      "Staður stofnunarinnar er aðeins sjálfgefinn nema þú krefjist hans."
+    ],
+    "steps": [
+      "Kveiktu á <strong>Krefjast þessara stillinga fyrir hvert teymi</strong>. Glugginn segir hversu mörg teymi munu færast.",
+      "Staðfestu. Hvert teymi keyrir nú á stað stofnunarinnar með stigsstillingum stofnunarinnar, og ekkert teymi getur breytt þeim."
+    ],
+    "after": [
+      "Með rofanum slökktum getur teymi keyrt annars staðar og gert stig strangari. Til að velja fyrir eitt teymi, skiptu yfir í það teymi og veldu undir <strong>Hvar líkön keyra fyrir</strong> og nafni teymisins <strong>Fylgja stofnuninni</strong> eða einn af þremur stöðum. Eigendur og stjórnendur stofnunarinnar og eigin eigendur og stjórnendur teymisins geta þetta. Ef rofinn er aftur slökktur fær hvert teymi til baka það sem það valdi áður."
+    ]
+  },
+  "access": {
+    "title": "Hver getur valið stig",
+    "text": [
+      "Hvert stig er opið <strong>Allir</strong>, <strong>Aðeins stjórnendur</strong> eða <strong>Enginn</strong>. Þetta ákvarðar hver getur valið stigið fyrir umboðsmann, ekki hver getur talað við umboðsmanninn."
+    ],
+    "steps": [
+      "Opnaðu <strong>Stjórnun</strong> → <strong>Gervigreindarlíkön</strong> og farðu í <strong>Stig sem fólk getur valið úr</strong>.",
+      "Í lok línu stigs, veldu hver getur notað það. Dálkurinn <strong>Fyrirtæki</strong> nær til allra teyma. Dálkurinn með nafni teymisins þíns nær aðeins til þess teymis.",
+      "Ef umboðsmenn nota nú þegar stig sem þú stilltir á <strong>Enginn</strong>, lestu gluggann sem segir hversu margir og á hvaða stigi þeir munu keyra, og staðfestu síðan."
+    ],
+    "after": [
+      "Teymi getur gert stig strangara en stofnunin, aldrei lausara. Að minnsta kosti eitt stig verður að vera tiltækt. Stjórnendur hér eru eigendur og stjórnendur stofnunarinnar og eigin eigendur og stjórnendur teymisins.",
+      "Umboðsmaður á stigi sem verður <strong>Aðeins stjórnendur</strong> heldur því. Umboðsmaður á stigi sem verður <strong>Enginn</strong> keyrir á næsta stigi fyrir neðan sem er enn í boði, eða því lægsta fyrir ofan, og fer aftur á vistaða stigið þegar það verður aftur í boði."
+    ]
+  },
+  "ownComputers": {
+    "title": "Gervigreind á eigin tölvum fólks",
+    "text": [
+      "Fólk getur keyrt umboðsmenn á líkani sem hýst er á þeirra eigin tölvu, eða á Codex eða Claude Code sem er sett upp þar. Eigendur og stjórnendur stofnunarinnar ákveða hvort þetta er leyft, á <strong>Stjórnun</strong> → <strong>Gervigreindarlíkön</strong> undir <strong>Gervigreind á eigin tölvum fólks</strong>.",
+      "Að leyfa það velur ekki tölvu eða líkan fyrir neinn. Sjá <localModels>Gervigreindarlíkön á eigin tölvum þínum</localModels> til að sjá hvernig kveikt er á því, læst fyrir hvert teymi og tölva tengd."
+    ]
+  },
+  "personalPlan": {
+    "title": "Notaðu þína eigin gervigreindaráskrift",
+    "steps": [
+      "Opnaðu <strong>Stillingarnar þínar</strong> → <strong>Tengdir reikningar</strong> → <strong>Veitandi gervigreindarinnsendinga</strong>.",
+      "Undir <strong>Persónulegar líkanaáskriftir</strong>, ýttu á hnappinn <strong>Tengja</strong> fyrir þjónustuveitandann þinn, límdu lykilinn í <strong>Áskriftarlykill</strong> og ýttu á <strong>Tengja áskrift</strong>.",
+      "Opnaðu umboðsmanninn, farðu í <strong>Líkan</strong> og láttu hann undir <strong>Fleiri valkostir</strong> keyra á þínu eigin líkani."
+    ],
+    "after": [
+      "Tengingin þín helst einkamál. Aðrir mega nota umboðsmann sem þú úthlutaðir þeim, eða skipta um líkan hans, en þeir geta ekki stýrt tengingunni þinni eða notað hana aftur. Ef þú aftengir áskrift hætta umboðsmenn sem eru stilltir á að keyra á henni þar til þú tengir hana aftur eða velur annað líkan.",
+      "ChatGPT-áskrift tengist í staðinn í gegnum Nessie Computer; sjá <chatgpt>Tengja ChatGPT-áskrift</chatgpt>."
+    ]
+  },
+  "audio": {
+    "title": "Diktaðu með líkani í tækinu þínu",
+    "text": [
+      "Á flipanum <strong>Voice and audio</strong> breytir <strong>Staðbundinn enskur raddinnsláttur</strong> tali í texta á þínu eigin tæki, án gjalda fyrir notkun. Þessar stillingar tilheyra því tæki og breyta ekki líkönum teymisins þíns."
+    ],
+    "steps": [
+      "Opnaðu app Nessie í tækinu, síðan <strong>Stjórnun</strong> → <strong>Gervigreindarlíkön</strong> → <strong>Voice and audio</strong>.",
+      "Ýttu á <strong>Sækja ókeypis líkan</strong>. Niðurhalið er 663 MB og þarf að minnsta kosti 2 GB af lausu plássi.",
+      "Þegar síðan segir að enskur raddinnsláttur sé tilbúinn, ýttu á hljóðnemann í samtali, talaðu og athugaðu textann áður en þú sendir."
+    ],
+    "after": [
+      "Staðbundinn raddinnsláttur þarf 64 bita tæki með að minnsta kosti 8 GB minni. Vafri getur ekki sótt líkanið. Meira um skjáborðs- og símaforritin er í <dictation>Staðbundinn enskur raddinnsláttur</dictation>."
+    ]
+  },
+  "words": {
+    "title": "Hvað orðin þýða",
+    "terms": [
+      {
+        "term": "Stig",
+        "meaning": "Það sem þú velur fyrir umboðsmann í stað líkans. Þau eru allt að sex, frá Low upp í Ultra."
+      },
+      {
+        "term": "Keyrir á",
+        "meaning": "Líkanið sem svarar fyrir stig í teyminu þínu."
+      },
+      {
+        "term": "Fylgja stofnuninni",
+        "meaning": "Teymið notar stað stofnunarinnar og breytist þegar hann breytist."
+      },
+      {
+        "term": "Krafist af stofnuninni",
+        "meaning": "Eigandi eða stjórnandi stofnunarinnar hefur sett staðinn fyrir hvert teymi."
+      },
+      {
+        "term": "Eigið líkan einstaklings",
+        "meaning": "Líkan á tölvu einhvers, eða gervigreindaráskrift sem viðkomandi borgar fyrir. Stofnunin velur það hvorki né borgar fyrir það."
+      }
+    ]
+  },
+  "good": {
+    "title": "Gott að vita",
+    "items": [
+      "Hvar líkön keyra nær til líkananna sem stofnunin þín borgar fyrir. Það stöðvar ekki líkan á eigin tölvu einhvers.",
+      "Til að breyta stillingum annars teymis, skiptu fyrst yfir í það teymi."
+    ]
+  }
+}

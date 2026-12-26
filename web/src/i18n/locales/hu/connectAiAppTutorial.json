@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Mit fog csinálni",
+    "text": [
+      "Összekapcsolja a Claude-ot a Nessie-vel, kiválasztja, mit tehet, megkérdezi tőle, milyen projektjei vannak a csapatának, és megkéri, hogy hozzon létre egy jegyet. Azt is megtalálja, hol lehet leválasztani."
+    ],
+    "items": [
+      "Nessie-fiók egy olyan csapatban, amelyben van legalább egy olyan projekt, amelynek a tábláját módosíthatja. Ha nincs ilyen, előbb hozza létre <project>az első projektjét</project>.",
+      "Claude-fiók, amellyel csatlakozót adhat hozzá. Team vagy Enterprise csomagnál a tulajdonos mindenki számára hozzáadja; lásd: <claude>a Claude csatlakoztatása</claude>.",
+      "Olyan szervezet, amely engedélyezi a csatlakoztatott programokat. Rendszergazdái <organisation>ki is kapcsolhatják ezt</organisation>."
+    ]
+  },
+  "add": {
+    "title": "1. Adja hozzá a Nessie-t a Claude-hoz",
+    "steps": [
+      "A Claude webes felületén vagy a Claude asztali alkalmazásában nyissa meg a Customize › Connectors menüt, válassza az Add lehetőséget, és válassza az egyéni webes csatlakozó lehetőséget. A Claude megjeleníti az új csatlakozó űrlapját.",
+      "Nevezze el Nessie-nek, adja meg a címet, amely az alábbi lépések alatt látható URL-ként, majd válassza a Continue lehetőséget. A Claude megjeleníti a talált beállításokat.",
+      "Az OAuth-kliensnél válassza a Sign in now és a Register automatically lehetőséget, majd fejezze be a csatlakozó hozzáadását. A böngészője megnyitja a Nessie-t."
+    ]
+  },
+  "allow": {
+    "title": "2. Engedélyezze a kapcsolatot a Nessie-ben",
+    "steps": [
+      "Ha a Nessie megkérdezi, hol nézze át a kapcsolatot, válassza a <strong>Folytatás a böngészőben</strong> lehetőséget, és jelentkezzen be, ha kéri.",
+      "Ha ezt látja: <strong>Melyik csapathoz szeretne csatlakozni?</strong>, válassza ki azt a csapatot, amelyikben a projektje van. Megnyílik a <strong>Program csatlakoztatása</strong> ablak.",
+      "Ellenőrizze a fiókot, a csapatot és azt a címet, ahová visszatér, valamint azt, hogy az engedélyek között szerepel-e a <strong>Táblák olvasása</strong> és a <strong>Táblák módosítása</strong>. A többi lehetőséget hagyja úgy, ahogy van.",
+      "Válassza az <strong>Engedélyezés</strong> lehetőséget. Visszatér a Claude-hoz, amelyben a Nessie most már csatlakozóként szerepel."
+    ],
+    "after": [
+      "Csak akkor engedélyezzen kapcsolatot, ha éppen Ön indította el. A Claude ekkor azt teheti meg ebben a csapatban, amit az Ön saját fiókja megtehet, a képernyőn látható engedélyek keretein belül."
+    ]
+  },
+  "ask": {
+    "title": "3. Kérdezzen a csapata munkájáról",
+    "steps": [
+      "Indítson új csevegést a Claude-ban, és küldje el ezt: „Listázd a Nessie-projektjeimet”. Ha a Claude egy eszköz használata előtt kérdez, engedélyezze. A válasz azokat a projekteket nevezi meg, amelyeket abban a csapatban láthat."
+    ]
+  },
+  "change": {
+    "title": "4. Kérje meg a Claude-ot, hogy hozzon létre egy jegyet",
+    "steps": [
+      "Ugyanabban a csevegésben küldje el ezt: „Hozz létre egy jegyet Ablaktisztító lefoglalása néven a Bolt-felújítás projektben”, a saját projektjei egyikének nevét használva. A Claude megmondja, melyik jegyet hozta létre.",
+      "A Nessie-ben nyissa meg a projekt tábláját. Az új jegy ott van, és a csapata ugyanúgy látja, mint bármely más jegyet."
+    ]
+  },
+  "disconnect": {
+    "title": "5. Keresse meg, hol lehet leválasztani",
+    "steps": [
+      "A Nessie-ben nyissa meg a fiókmenüt, válassza az <strong>Az Ön beállításai</strong> › <strong>Biztonság</strong> lehetőséget, és válassza ki a <strong>Nessie MCP</strong> menüpontot. A lista fejléce: <strong>Az Ön nevében bejelentkezett programok</strong>.",
+      "Keresse meg a Claude-ot a listában. Annak sorában a <strong>Visszavonás</strong> azonnal megszünteti a hozzáférését, újrakérdezés nélkül, ezért csak akkor nyomja meg, ha valóban le akar választani."
+    ]
+  },
+  "check": {
+    "title": "Ellenőrizze, hogy sikerült",
+    "text": [
+      "A jegy a projekt tábláján van, a Claude pedig az <strong>Az Ön nevében bejelentkezett programok</strong> alatt <strong>Aktív</strong> állapotban látszik.",
+      "Ha a Nessie ezt írja: <strong>Ez a csatlakozási kérés lejárt, vagy már válaszoltak rá.</strong>, a jóváhagyási képernyő több mint tíz percig várt, vagy már felhasználták. Kezdje újra a Claude-ból. Ha a Claude szerint hiányzik egy engedély, visszavonja a kapcsolatot, újra csatlakozik, és bejelöli azt az engedélyt. Lásd: <trouble>ha valami nem működik</trouble>."
+    ]
+  },
+  "next": {
+    "title": "Mi a következő",
+    "items": [
+      "Lásd: <can>mit tehet egy csatlakoztatott alkalmazás</can>.",
+      "Csatlakoztassa a <chatgpt>ChatGPT</chatgpt>-t helyette, vagy azon felül is.",
+      "<teams>Adjon még egy csapatot</teams> a kapcsolathoz."
+    ]
+  }
+}

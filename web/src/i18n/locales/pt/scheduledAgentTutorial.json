@@ -1,0 +1,59 @@
+{
+  "goal": {
+    "title": "O que vai fazer",
+    "text": [
+      "Vai fazer com que um agente publique um resumo curto no canal #cozinha de um café, todas as manhãs de dia útil. No fim, terá um agendamento que testou uma vez, e saberá onde estão listadas as suas execuções."
+    ],
+    "items": [
+      "Ter um agente que já esteja num canal. Este tutorial usa o Redator de ementas em #cozinha, criado em <firstAgent>Criar o seu primeiro agente</firstAgent>.",
+      "Ser proprietário ou administrador da organização. É preciso para executar o agendamento manualmente a partir da página do agente. Veja <roles>níveis de acesso</roles>."
+    ]
+  },
+  "ask": {
+    "title": "1. Pedir o agendamento",
+    "steps": [
+      "Abra o canal #cozinha e envie uma mensagem normal, por exemplo: “Estamos com pouco manjericão. Quem pode encomendar mais?” O resumo passa a ter algo para relatar.",
+      "Escreva @, escolha Redator de ementas na lista e acrescente: “Todos os dias úteis às 8:00, publique aqui um resumo curto do que foi escrito neste canal desde o último dia útil, e liste as perguntas que ninguém respondeu. Chame ao agendamento Resumo da cozinha.” Carregue em <strong>Enviar mensagem</strong>.",
+      "Leia a resposta. O Redator de ementas diz que o agendamento está guardado e quando é executado a seguir. Se fizer alguma pergunta, como o seu fuso horário, responda."
+    ],
+    "after": [
+      "Como foi você que o pediu, o agendamento é privado: é executado com o seu acesso, e só você o vê e o pode alterar."
+    ]
+  },
+  "review": {
+    "title": "2. Confirmar o que foi guardado",
+    "steps": [
+      "Abra <strong>Admin</strong>, depois <strong>Agentes</strong>, escolha <strong>Partilhados</strong> e selecione o Redator de ementas. A página dele abre-se.",
+      "Escolha <strong>Gatilhos</strong>. Aparece um gatilho chamado Resumo da cozinha.",
+      "Carregue no nome. A página do gatilho mostra quando é executado e a <strong>Próxima execução</strong>, que deve ser às 8:00 do próximo dia útil."
+    ]
+  },
+  "test": {
+    "title": "3. Executar uma vez",
+    "steps": [
+      "Na página do gatilho, carregue em <strong>Executar agora</strong>. Uma linha em <strong>Entregas recentes</strong> mostra a tentativa, e <strong>Entregue</strong> significa que o Redator de ementas começou a trabalhar.",
+      "Volte ao #cozinha e aguarde a publicação. Deve mencionar a pergunta sobre o manjericão como sem resposta."
+    ],
+    "after": [
+      "Cada execução seguinte é acrescentada a <strong>Entregas recentes</strong> nessa mesma página."
+    ]
+  },
+  "check": {
+    "title": "Confirmar que funcionou",
+    "text": [
+      "O agendamento funciona quando <strong>Entregas recentes</strong> mostra a sua execução de teste e o resumo está no #cozinha. Se não estiver, verifique estes pontos."
+    ],
+    "items": [
+      "A entrega diz <strong>Falhou</strong> ou <strong>Ignorada</strong>. Leia o motivo ao lado. Veja <history>porque é que um gatilho foi ou não executado</history>.",
+      "Não existe nenhum gatilho Resumo da cozinha. O Redator de ementas não guardou o agendamento. Envie o pedido outra vez com o dia, a hora e o que publicar. Veja <conversation>agendamento a partir de uma conversa</conversation>."
+    ]
+  },
+  "next": {
+    "title": "O que vem a seguir",
+    "items": [
+      "<manage>Pausar, alterar ou eliminar o gatilho</manage>. Pause-o já se o criou apenas para experimentar.",
+      "<types>Veja o que mais pode acordar um agente</types>.",
+      "<approvals>Faça um agente pedir autorização antes de agir</approvals>."
+    ]
+  }
+}

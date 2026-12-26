@@ -1,0 +1,95 @@
+{
+  "purpose": {
+    "title": "Pratite račune dobavljača i šta dugujete",
+    "text": [
+      "Čuvajte dobavljače i njihove račune na jednom mjestu, vidite šta dospijeva i evidentirajte šta je plaćeno. Nessie evidentira plaćanja; ne šalje novac."
+    ]
+  },
+  "where": {
+    "title": "Gdje ga pronaći",
+    "text": [
+      "Otvorite <strong>Finansije</strong> › <strong>Dobavljači i računi</strong>. Stranica ima naslov <strong>Dobavljači</strong> i kartice <strong>Dobavljači</strong> i <strong>Računi</strong>."
+    ]
+  },
+  "before": {
+    "title": "Prije nego što počnete",
+    "text": [
+      "Dodavanje dobavljača i evidentiranje računa zahtijeva ulogu <strong>Knjigovođa</strong>. Da evidentirate plaćanje, potreban vam je račun u valuti računa: pogledajte <financeCash>knjigu gotovine</financeCash>. Ako vaš tim ima više poslovnih subjekata, vidite podrazumijevani poslovni subjekt."
+    ]
+  },
+  "suppliers": {
+    "title": "Dodajte dobavljača",
+    "steps": [
+      "Na kartici <strong>Dobavljači</strong>, izaberite <strong>Dodaj dobavljača</strong>.",
+      "Unesite <strong>Naziv</strong> i, ako želite, <strong>Referencu</strong>. Koristite jasnu referencu da razlikujete dobavljače istog naziva.",
+      "Izaberite <strong>Dodaj dobavljača</strong>. Ako već postoji, izaberite <strong>Otvori postojećeg dobavljača</strong>."
+    ]
+  },
+  "bills": {
+    "title": "Evidentirajte račun",
+    "steps": [
+      "Otvorite dobavljača.",
+      "Pod <strong>Sačuvaj račun</strong>, unesite <strong>Referencu</strong> koja je jedinstvena za tog dobavljača, <strong>Datum računa</strong>, <strong>Datum dospijeća</strong>, <strong>Valutu</strong> i <strong>Iznos</strong>.",
+      "Da uz njega zadržite original, izaberite <strong>Izvornu priznanicu</strong>: onu koja još nije evidentirana, s istim iznosom i valutom, i koja navodi tog dobavljača ili nijednog.",
+      "Izaberite <strong>Sačuvaj račun</strong>. Račun se pojavljuje s preostalim iznosom. Otvorite izvornu priznanicu da preuzmete original."
+    ]
+  },
+  "payments": {
+    "title": "Evidentirajte plaćanje ili kredit dobavljača",
+    "steps": [
+      "Otvorite račun i izaberite <strong>Evidentiraj plaćanje koje je već izvršeno</strong>.",
+      "Pod <strong>Izvor plaćanja</strong>, izaberite <strong>Evidentiraj novo zaduženje</strong> i unesite referencu, datum, račun i iznos. Ovo dodaje novac koji izlazi u vašu knjigu gotovine. Ili, ako je plaćanje već tu, izaberite <strong>Poveži evidentirano zaduženje</strong>, pa <strong>Pronađi zaduženje</strong>.",
+      "Sačuvajte. Preostali iznos se smanjuje. Možete plaćati u dijelovima.",
+      "Ako vam je dobavljač odobrio kredit, izaberite <strong>Evidentiraj kredit dobavljača</strong> i unesite referencu, datum i iznos do onoga što je preostalo."
+    ],
+    "after": [
+      "Da ispravite plaćanje koje ste ovdje evidentirali, uklonite svako bankovno podudaranje iz njegovog unosa gotovine, zatim izaberite <strong>Storniraj zapis o plaćanju</strong> u <strong>Aktivnosti računa</strong> i upišite <strong>Razlog storniranja</strong> i datum u otvorenom periodu. Račun ne smije biti arhiviran. <strong>Storniraj kredit dobavljača</strong> ispravlja kredit.",
+      "<strong>Odvoji vezu plaćanja</strong> uklanja povezano zaduženje s računa. Saldo računa se vraća, a unos gotovine ostaje. <strong>Otvori unos gotovine</strong> vodi vas do njega."
+    ]
+  },
+  "void": {
+    "title": "Poništite račun",
+    "steps": [
+      "Prvo stornirajte ili odvojite svako plaćanje i stornirajte svaki kredit na računu.",
+      "Izaberite <strong>Poništi račun</strong>, unesite <strong>Razlog poništenja</strong> i <strong>Datum</strong>, i potvrdite."
+    ],
+    "after": [
+      "Račun, njegova izvorna priznanica i historija ostaju evidentirani."
+    ]
+  },
+  "unpaid": {
+    "title": "Pogledajte šta dospijeva",
+    "steps": [
+      "Otvorite karticu <strong>Računi</strong>. <strong>Neplaćeni računi</strong> navedeni su redom po datumu dospijeća.",
+      "Filtrirajte po <strong>Datumu dospijeća</strong> pomoću <strong>Od</strong> i <strong>Do</strong>. <strong>Preostalo za plaćanje</strong> prikazuje ukupan iznos za svaku valutu u tom periodu.",
+      "Izaberite račun da ga otvorite."
+    ]
+  },
+  "words": {
+    "title": "Šta znače riječi",
+    "terms": [
+      {
+        "term": "Preostalo za plaćanje",
+        "meaning": "Ono što je još ostalo za plaćanje na računu."
+      },
+      {
+        "term": "Kredit dobavljača",
+        "meaning": "Iznos koji dobavljač oduzima od onoga što dugujete."
+      },
+      {
+        "term": "Evidentirano zaduženje",
+        "meaning": "Novac koji je već izašao iz vaše knjige gotovine."
+      },
+      {
+        "term": "Izvorna priznanica",
+        "meaning": "Arhivirani originalni dokument za račun."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobro je znati",
+    "items": [
+      "Kada program ili agent traži promjenu dobavljača ili računa, odobrava je osoba: pogledajte <financeAgents>Xero, agenti i odobrenja</financeAgents>."
+    ]
+  }
+}

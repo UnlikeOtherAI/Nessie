@@ -1,0 +1,165 @@
+{
+  "purpose": {
+    "title": "Para qué sirve",
+    "text": [
+      "Los administradores deciden qué ha conectado la empresa para sus agentes, qué aplicaciones pueden o deben conectar las personas y qué herramientas conectadas pueden usar los agentes. Esta página trata de esas tareas. Para conectar un servicio para ti, consulta <connectApp>Conectar un servicio en Aplicaciones</connectApp>."
+    ]
+  },
+  "where": {
+    "title": "Dónde encontrarlo",
+    "items": [
+      "<strong>Admin</strong> → <strong>Conexiones de empresa</strong>: buzones compartidos, la página de inicio del navegador y las aplicaciones bloqueadas. Solo propietarios y administradores de la organización.",
+      "<strong>Admin</strong> → <strong>Aplicaciones</strong>: bloquea una aplicación o hazla obligatoria.",
+      "<strong>Admin</strong> → <strong>Avanzado</strong> → <strong>Registro de herramientas</strong>: aprueba o desactiva herramientas. Solo propietarios y administradores de la organización."
+    ]
+  },
+  "company": {
+    "title": "Ver lo que ha conectado la empresa",
+    "text": [
+      "En <strong>Cuentas</strong>, <strong>Conexiones de empresa</strong> enumera las cuentas del equipo en el que trabajas y las de toda la organización. Cada fila indica de quién es."
+    ],
+    "steps": [
+      "Abre <strong>Admin</strong> → <strong>Conexiones de empresa</strong>.",
+      "Selecciona una cuenta para abrir su página.",
+      "Usa <strong>Agentes con acceso</strong> para elegir qué agentes pueden trabajar con ella, <strong>Comprobar acceso</strong> para probar un agente paso a paso, y <strong>Se usa en</strong> para ver qué dejaría de funcionar si se eliminara la cuenta."
+    ],
+    "after": [
+      "Para ver las conexiones de otro equipo, cambia a ese equipo. Si una conexión deja de funcionar, consulta <repair>Reparar o desconectar un servicio</repair>."
+    ]
+  },
+  "mailbox": {
+    "title": "Conectar un buzón compartido",
+    "text": [
+      "Un buzón compartido es uno como support@ o hello@ que el equipo ya usa. Los agentes lo leen y responden desde él directamente; no se copia nada en Nessie."
+    ],
+    "steps": [
+      "Abre <strong>Admin</strong> → <strong>Conexiones de empresa</strong> y busca <strong>Buzones compartidos para</strong> tu equipo.",
+      "Escribe la dirección del buzón y continúa. Nessie busca la configuración del servidor de correo. Inicia sesión con el proveedor, o escribe la contraseña o la contraseña específica de la aplicación que te pida.",
+      "Abre el buzón nuevo en la lista y activa los agentes que pueden usarlo."
+    ],
+    "after": [
+      "Un agente también necesita tener activadas las herramientas de correo en su propia lista de herramientas. El acceso a un buzón indica qué buzón puede usar; el interruptor de herramienta indica si puede usar buzones en absoluto.",
+      "Una dirección de correo de empresa que proporciona Nessie se configura en otro lugar; consulta <emailAddresses>Direcciones de correo de empresa</emailAddresses>. Para cuentas de Gmail y Drive, consulta <google>Google Workspace</google>."
+    ]
+  },
+  "browser": {
+    "title": "Configurar la página de inicio del navegador en la nube",
+    "text": [
+      "Nessie proporciona el navegador en la nube; no hay ninguna cuenta que conectar. La sección <strong>Navegador</strong> de <strong>Conexiones de empresa</strong> indica si los navegadores en la nube están conectados y, si hay un precio definido, cuánto cuesta un minuto."
+    ],
+    "steps": [
+      "En la sección <strong>Navegador</strong>, busca <strong>Página de inicio para toda la organización</strong> o la página de inicio de tu equipo.",
+      "Escribe una dirección web pública. Antes de que un agente vaya a cualquier otro sitio, se abre un navegador allí. Deja el campo vacío para seguir el nivel superior."
+    ],
+    "after": [
+      "El tiempo de navegador se paga con créditos prepagados; consulta <billing>Créditos y facturación</billing>. Para usar un navegador con un agente, consulta <browsers>Navegadores</browsers>."
+    ]
+  },
+  "locked": {
+    "title": "Bloquear una aplicación",
+    "text": [
+      "Los miembros no pueden conectar una aplicación bloqueada por su cuenta. Las cuentas que ya están conectadas siguen funcionando hasta que alguien las quite."
+    ],
+    "steps": [
+      "Abre <strong>Aplicaciones</strong>, abre la aplicación y ve a <strong>Gestionar</strong>.",
+      "Pulsa <strong>Bloquear para tu organización</strong> y confirma."
+    ],
+    "after": [
+      "Las aplicaciones que has bloqueado aparecen en <strong>Aplicaciones bloqueadas</strong> en <strong>Conexiones de empresa</strong>, donde puedes desbloquearlas. Las personas que administran una instalación de Nessie también pueden bloquear una aplicación para todas las organizaciones de ella, y solo ellas pueden levantar ese bloqueo.",
+      "Una aplicación que indica que está bloqueada para tu organización no se puede conectar en absoluto."
+    ]
+  },
+  "required": {
+    "title": "Hacer obligatoria una aplicación",
+    "text": [
+      "A cada persona se le pide que conecte una aplicación obligatoria con su propia cuenta. Los propietarios y administradores de un equipo pueden hacer obligatoria una aplicación para su equipo. Los propietarios y administradores de la organización también pueden exigirla para toda la organización o para un proyecto."
+    ],
+    "steps": [
+      "Abre <strong>Aplicaciones</strong> y abre la aplicación.",
+      "Si la aplicación ya tiene una cuenta, abre <strong>Cuentas</strong>. Si no, pulsa <strong>Conectar para ti</strong> y deja <strong>Quién puede usarla</strong> en <strong>Solo tú</strong>.",
+      "Activa <strong>Obligatorio para todo el equipo</strong>, <strong>Obligatorio para toda la organización</strong> o <strong>Obligatorio para un proyecto</strong>. Para un proyecto, elígelo primero.",
+      "Si lo deseas, cambia la <strong>Prioridad</strong>. Los números más bajos aparecen primero."
+    ],
+    "after": [
+      "El interruptor se guarda al instante, tanto si después conectas la aplicación tú mismo como si no. Las aplicaciones integradas en Nessie no pueden hacerse obligatorias.",
+      "Una persona que no ha conectado una aplicación obligatoria ve <strong>Acciones obligatorias</strong> al iniciar sesión o recargar, con <strong>Conectar</strong> junto a cada aplicación. Puede cerrarlo y lo volverá a ver. Un requisito de proyecto llega a los miembros de ese proyecto. A los invitados no se les pide."
+    ]
+  },
+  "registry": {
+    "title": "Revisar el registro de herramientas",
+    "text": [
+      "El registro enumera cada herramienta que se puede dar a un agente: las que incluye Nessie, las que proceden de aplicaciones conectadas y las de una sesión vinculada."
+    ],
+    "steps": [
+      "Abre <strong>Admin</strong> → <strong>Avanzado</strong> → <strong>Registro de herramientas</strong>.",
+      "Reduce la lista con las pestañas <strong>Todas</strong>, <strong>Integrados</strong>, <strong>Personalizado</strong>, <strong>Aplicaciones</strong> y <strong>Sesión</strong>, con el filtro de estado o con <strong>Buscar herramientas</strong>.",
+      "Selecciona una herramienta para leer qué hace y qué agentes pueden usarla."
+    ]
+  },
+  "approve": {
+    "title": "Aprobar o desactivar una herramienta conectada",
+    "text": [
+      "Una herramienta de una aplicación conectada para un equipo, proyecto u organización espera revisión antes de que cualquier agente pueda llamarla. Si la aplicación cambia después lo que hace una herramienta, vuelve a esperar. Las herramientas integradas no se revisan aquí."
+    ],
+    "steps": [
+      "En el registro, elige <strong>Pendiente de revisión</strong> en el filtro de estado.",
+      "Abre una herramienta, lee lo que hace y pulsa <strong>Aprobar</strong> o <strong>Desactivar</strong>.",
+      "Para decidir varias a la vez, marca las herramientas en la lista, pulsa <strong>Revisar herramientas seleccionadas</strong> y luego <strong>Aprobar selección</strong> o <strong>Desactivar selección</strong>."
+    ],
+    "after": [
+      "Comprueba lo que hace cada herramienta antes de aprobarla. Algunas pueden cambiar o eliminar datos. Ningún agente puede llamar a una herramienta desactivada. La pestaña <strong>Gestionar</strong> de una aplicación también ofrece revisar sus nuevas capacidades."
+    ]
+  },
+  "agents": {
+    "title": "Elegir qué agentes reciben una herramienta",
+    "text": [
+      "Aprobar una herramienta no siempre la entrega a un agente. Lo que haces después depende de lo que diga la página de la herramienta en <strong>Acceso de agentes</strong>."
+    ],
+    "items": [
+      "Si la herramienta está desactivada por defecto, activa la fila de cada agente que deba tenerla. Desactivar una fila quita solo ese permiso.",
+      "En los demás casos, elige la herramienta en la página de cada agente, junto con el resto de sus herramientas. Consulta <agentAccess>Dar acceso a un agente</agentAccess>."
+    ],
+    "after": [
+      "La página de una aplicación muestra quién puede usarla en <strong>Agentes con acceso</strong>. El asistente personal siempre tiene todas las herramientas integradas para las que sea apto."
+    ]
+  },
+  "overrides": {
+    "title": "Ver lo que un equipo se configura para sí mismo",
+    "text": [
+      "Abre <strong>Admin</strong> → <strong>Equipos</strong>, abre el equipo y elige <strong>Excepciones</strong>. Muestra los valores vigentes para el equipo, incluidos <strong>Buzones conectados</strong>, <strong>Acceso al navegador</strong> y <strong>Página de inicio</strong>. Cada fila abre la página donde se cambia el ajuste. La pestaña solo se rellena para el equipo en el que trabajas. Consulta <teams>Equipos y tu organización</teams>."
+    ]
+  },
+  "words": {
+    "title": "Qué significan las palabras",
+    "terms": [
+      {
+        "term": "Pendiente de revisión",
+        "meaning": "La herramienta espera a un administrador. Ningún agente puede llamarla todavía."
+      },
+      {
+        "term": "Activa",
+        "meaning": "La herramienta está aprobada o viene incluida con Nessie. Un agente al que se le da puede llamarla."
+      },
+      {
+        "term": "Desactivada",
+        "meaning": "Ningún agente puede llamar a la herramienta."
+      },
+      {
+        "term": "Bloqueada",
+        "meaning": "Los miembros no pueden conectar la aplicación por su cuenta. Las cuentas existentes siguen funcionando."
+      },
+      {
+        "term": "Obligatoria",
+        "meaning": "A cada persona a la que llega el requisito se le pide que conecte su propia cuenta."
+      }
+    ]
+  },
+  "good": {
+    "title": "Conviene saber",
+    "items": [
+      "Las conexiones de empresa son los servicios en los que la empresa ha iniciado sesión. Aplicaciones es el catálogo de servicios que se pueden conectar.",
+      "Las conexiones de otro equipo no se muestran hasta que cambias a ese equipo.",
+      "Hacer obligatoria una aplicación no la conecta para nadie: cada persona inicia sesión con su propia cuenta."
+    ]
+  }
+}

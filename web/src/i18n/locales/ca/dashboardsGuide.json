@@ -173,5 +173,30 @@
     "after": [
       "Només les persones amb permís per eliminar el tauler veuen aquesta acció. En eliminar-lo, se suprimeixen definitivament el tauler, la conversa compartida i les actualitzacions programades."
     ]
+  },
+  "dataSources": {
+    "title": "D’on venen les dades del tauler",
+    "text": [
+      "Un giny llegeix d’una font. Un tauler pot fer servir tres tipus de dades."
+    ],
+    "items": [
+      "Els tiquets propis del projecte. Demana-ho al Dissenyador de taulers; no cal cap connexió ni testimoni.",
+      "Un servei connectat, llegit per HTTPS. Es pot actualitzar amb un horari.",
+      "Un fitxer que adjuntes a la conversa. És una importació estàtica: mostra el fitxer tal com era i no s’actualitza."
+    ],
+    "after": [
+      "Si tu mateix afegeixes un giny i no hi ha res per triar, el panell diu <strong>Encara no hi ha fonts de dades connectades</strong>. Demana al Dissenyador de taulers que crei una font, o tria <strong>Obre Apps i connexions</strong> per <connections>connectar una aplicació</connections> primer.",
+      "Quan un tauler és obert al costat d’una conversa, <strong>Notes de la font</strong> sota seu enumera cada font que pots veure i la marca com a <strong>Font HTTPS</strong> o <strong>importació estàtica</strong>."
+    ]
+  },
+  "rename": {
+    "title": "Canvia el nom d’un tauler",
+    "steps": [
+      "Obre el tauler i tria el seu nom a dalt.",
+      "Escriu el nom nou i prem Intro. Esc manté el nom antic. A les aplicacions de telèfon i tauleta, tria <strong>Canvia el nom del tauler</strong> al menú de dalt a la dreta."
+    ],
+    "after": [
+      "Canviar el nom és per a la persona que ha creat el tauler i per als propietaris i administradors de l’organització. Els taulers d’un projecte arxivat no es poden renombrar."
+    ]
   }
 }

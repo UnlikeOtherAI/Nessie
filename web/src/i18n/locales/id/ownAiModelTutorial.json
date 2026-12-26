@@ -1,0 +1,64 @@
+{
+  "goal": {
+    "title": "Apa yang akan Anda lakukan",
+    "text": [
+      "Anda akan menjalankan model kecil di Mac atau PC Windows Anda sendiri dengan Ollama, memilihnya untuk satu agen pribadi, dan memastikan komputer Anda yang menulis jawabannya. Nessie tetap mengirim permintaannya, jadi apa pun yang perlu dibaca agen untuk itu akan berpindah ke komputer Anda."
+    ],
+    "items": [
+      "Komputer yang sudah terhubung ke tim Anda dengan Nessie Computer, dan menyala. Lihat <firstComputer>Hubungkan Nessie Computer</firstComputer>.",
+      "Ruang disk dan memori kosong yang cukup untuk model. Contohnya, <code>qwen3:8b</code>, adalah unduhan sekitar 5 GB.",
+      "Agen pribadi milik Anda. Tutorial ini menyebutnya <strong>Asisten kafe</strong>. Untuk membuatnya, lihat <firstAgent>Buat agen pertama Anda</firstAgent>.",
+      "AI di komputer milik orang diizinkan di organisasi Anda. Pemilik atau admin organisasi menyalakannya sekali: lihat <allow>Izinkan AI di komputer milik orang</allow>."
+    ]
+  },
+  "install": {
+    "title": "1. Jalankan modelnya",
+    "steps": [
+      "Di komputer Anda yang terhubung, pasang Ollama dari <ollama>halaman unduh Ollama</ollama> dan bukalah. Ollama kemudian berjalan di latar belakang.",
+      "Buka Terminal di Mac atau PowerShell di Windows, ketik <code>ollama pull qwen3:8b</code> dan tekan Enter. Modelnya diunduh, dan perintah itu melaporkan keberhasilan saat selesai."
+    ]
+  },
+  "offer": {
+    "title": "2. Periksa bahwa Nessie Computer melihatnya",
+    "steps": [
+      "Buka Nessie Computer, pilih tim Anda di bagian atas dan buka tab <strong>AI</strong>.",
+      "Di bawah <strong>Server model</strong>, cari <strong>Ollama</strong>. Tertulis <strong>Daring</strong>, alamatnya di komputer ini dan <code>qwen3:8b</code>. Anda tidak perlu menambahkannya: Nessie Computer menemukan Ollama di port biasanya."
+    ],
+    "after": [
+      "Jika modelnya tidak ada, tekan <strong>Periksa koneksi</strong>."
+    ]
+  },
+  "choose": {
+    "title": "3. Pilih untuk satu agen",
+    "steps": [
+      "Di Nessie, buka <strong>Admin</strong> → <strong>Agen</strong> → <strong>Milik saya</strong> dan pilih <strong>Asisten kafe</strong>. Halaman agen terbuka di tab <strong>Tentang</strong>.",
+      "Di bawah <strong>Model</strong>, buka kolom model dan ketik <code>qwen3</code>. Model itu muncul di bawah <strong>Komputer Anda</strong>.",
+      "Pilih model itu. Pilihan disimpan seketika, dan hanya agen ini yang berubah."
+    ]
+  },
+  "talk": {
+    "title": "4. Bicara dengan agen",
+    "steps": [
+      "Tekan <strong>Buka percakapan</strong> di halaman agen. Titik hijau di samping nama agen di bagian atas bertuliskan <strong>Model lokal daring</strong> saat Anda mengarahkan kursor ke sana.",
+      "Ketik “Tulis baris pendek papan tulis untuk kue wortel hari ini, £3 per potong.” dan kirim. Agen menjawab. Jawaban pertama bisa lebih lama karena model sedang dimuat."
+    ]
+  },
+  "check": {
+    "title": "Periksa bahwa ini berhasil",
+    "text": [
+      "Segera setelah jawaban muncul, ketik <code>ollama ps</code> di jendela terminal yang sama. Perintah itu mencantumkan <code>qwen3:8b</code> sebagai dimuat, karena komputer Anda baru saja menjalankannya. Agen yang diatur ke model di komputer Anda tidak pernah kembali ke model awan, jadi jawabannya datang dari sana."
+    ],
+    "items": [
+      "Model tidak ada di <strong>Komputer Anda</strong>. Periksa bahwa komputer menyala dengan Nessie Computer dan Ollama terbuka, dan bahwa AI di komputer milik orang diizinkan. Lalu tekan <strong>Periksa koneksi</strong> di tab <strong>AI</strong> dan muat ulang halaman agen.",
+      "Tidak ada jawaban yang datang dan titik di samping nama agen berubah merah, dengan <strong>Model lokal luring</strong> saat Anda mengarahkan kursor ke sana. Buka Ollama dan Nessie Computer di komputer itu, dan lihat <words>Arti kata-kata ini</words>."
+    ]
+  },
+  "next": {
+    "title": "Langkah berikutnya",
+    "items": [
+      "<share>Izinkan tim Anda memakai model</share>.",
+      "<server>Hubungkan server model yang berbeda</server>.",
+      "<models>Bandingkan model dan awasi biaya</models>."
+    ]
+  }
+}

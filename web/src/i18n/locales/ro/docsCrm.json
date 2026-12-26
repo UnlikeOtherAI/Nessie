@@ -150,5 +150,89 @@
     "text": [
       "Dacă un dialog de creare spune că cererea așteaptă un rezultat, utilizați <strong>Retry</strong> în acel dialog. Nessie verifică aceeași cerere și își păstrează detaliile blocate până când știe rezultatul. Așteptați rezultatul original înainte de a începe o nouă înregistrare."
     ]
+  },
+  "importSpreadsheet": {
+    "title": "Importați contacte dintr-un spreadsheet",
+    "text": [
+      "Folosiți asta pentru o listă pe care o țineți deja într-un spreadsheet. Are nevoie de fișe de clienți configurate pentru echipa selectată."
+    ],
+    "steps": [
+      "Deschideți <strong>Adăugați contacte</strong>, alegeți <strong>Importă</strong>, apoi <strong>Fișier</strong>. Încărcați un fișier CSV, XLSX, XLS sau ODS cu un rând de antet, sau alegeți <strong>Folosește un spreadsheet salvat în Documente</strong>, găsiți-l și selectați-l. Un spreadsheet salvat se citește așa cum era la salvare; modificările ulterioare nu sunt incluse.",
+      "Dacă Nessie nu poate spune ce conțin coloanele, vă cere să <strong>Spuneți ce conține fiecare coloană.</strong> Alegeți un câmp, <strong>Lasă afară</strong> sau <strong>Un detaliu nou…</strong> pentru fiecare coloană. O coloană trebuie să conțină numele. Folosiți <strong>Schimbă foaia de lucru sau rândul de antet</strong> dacă a citit-o pe cea greșită.",
+      "Verificați persoanele găsite. Debifați pe cine nu doriți, căutați cu <strong>Caută în aceste persoane</strong> și deschideți <strong>Arată-le</strong> ca să vedeți rândurile care nu pot fi adăugate, cum ar fi o adresă de e-mail greșită sau un număr de telefon fără prefixul de țară. <strong>Change</strong> de lângă coloane revine la asociere.",
+      "Alegeți o listă sub <strong>Adăugați în listă</strong>, dacă doriți, apoi apăsați <strong>Adaugă … contacte</strong>. Persoanele deja existente în contactele dvs. nu sunt adăugate de două ori, dar se alătură totuși listei.",
+      "Când se termină, <strong>Vezi care</strong> listează ce s-a întâmplat cu fiecare rând. <strong>Deschide persoana</strong> arată fișa, <strong>Reia acest rând</strong> încearcă din nou unul incert, iar <strong>Descarcă CSV-ul cu probleme</strong> salvează rândurile care au avut probleme."
+    ],
+    "after": [
+      "Un import poate lua un fișier de cel mult 8 MB, 10.000 de rânduri, 100 de coloane și 20 de foi de lucru.",
+      "Închiderea dialogului cât timp se adaugă oprește importul. Deschideți din nou <strong>Adăugați contacte</strong> ca să <strong>Reluați importul</strong> sau să <strong>Lăsați restul afară</strong>. Rândurile pregătite se șterg când importul se termină sau este anulat, ori după 24 de ore.",
+      "Un rând incert poate avea deja o fișă. Verificați CRM-ul înainte să-l importați din nou.",
+      "Dacă CRM-ul trebuie să aprobe mai întâi un detaliu nou, nimic nu este scris până nu îl aprobați acolo și reîncercați.",
+      "Importurile pot fi trimise și prin <api>API</api>, care lucrează în numele dvs., cu permisiunile dvs. și aceiași pași și limite. O <connect>aplicație AI conectată</connect> poate rula și ea unul."
+    ]
+  },
+  "peopleList": {
+    "title": "Găsiți persoane în listă",
+    "text": [
+      "<strong>Clienți</strong> › <strong>Contacte</strong> › <strong>Persoane</strong> arată pentru fiecare persoană <strong>Nume</strong>, <strong>Canale</strong>, <strong>Etapa ciclului de viață</strong>, <strong>E-mail</strong>, <strong>Telefon</strong> și câte conversații sunt <strong>Open</strong>."
+    ],
+    "items": [
+      "<strong>Caută persoane</strong> se uită la nume, adrese de e-mail și numere de telefon. Este ascuns cât timp filtrați după etapă.",
+      "Cu mai multe echipe, alegeți o echipă sau <strong>Toate echipele</strong>. Într-o echipă, <strong>Toate etapele ciclului de viață</strong> restrânge lista la o etapă.",
+      "Contactele care nu sunt încă în CRM-ul dvs. sunt listate primele, apoi cele <strong>În CRM-ul dvs.</strong>. <strong>Arată tot</strong> deschide restul.",
+      "Când lista arată un singur cont, un cip <strong>Contactat prin</strong> îl numește.",
+      "Fiecare rând are <strong>Adăugați în listă</strong>. Pagina are <strong>Adăugați contacte</strong> și <strong>Șters</strong>."
+    ]
+  },
+  "customFields": {
+    "title": "Adăugați câmpuri personalizate",
+    "text": [
+      "Câmpurile personalizate păstrează ce nu păstrează fișa standard, de exemplu un număr de membru sau o dată de contract. Deschideți <strong>Câmpuri</strong> din partea de sus a <strong>Persoane</strong>, <strong>Companii</strong> sau <strong>Locații</strong>. Doar proprietarii și administratorii echipei pot adăuga sau modifica aceste câmpuri."
+    ],
+    "steps": [
+      "Apăsați <strong>Adaugă câmp</strong>, dați-i un <strong>Nume</strong> și alegeți un <strong>Tip</strong>, de exemplu <strong>Text</strong>, <strong>Număr</strong>, <strong>Dată</strong>, <strong>Da / nu</strong>, <strong>Alegere dintr-o listă</strong> sau <strong>Legătură către o fișă</strong>.",
+      "Pentru o listă de alegeri, adăugați-le cu <strong>Adaugă alegere</strong>. Activați <strong>Poate avea mai multe valori</strong> dacă o fișă ar putea avea nevoie de mai multe.",
+      "Adăugați <strong>Text de ajutor</strong> ca să explicați câmpul celui care îl completează, apoi apăsați <strong>Salvează</strong>."
+    ],
+    "after": [
+      "Tipul unui câmp nu poate fi schimbat după ce a fost creat, iar alegerile existente nu pot fi scoase. <strong>Arhivează</strong> ascunde un câmp; valorile lui rămân în istoricul CRM-ului. Unele câmpuri sunt gestionate de CRM și sunt doar pentru citire."
+    ]
+  },
+  "crmStages": {
+    "title": "Schimbați etapele ciclului de viață de pe fișe",
+    "text": [
+      "Etapele de pe fișa unei persoane sunt ale CRM-ului dvs. Sunt separate de etapele de vânzare folosite de Mesajele primite și de Cutia de ieșire, descrise în <clients>ghidul Clienți</clients>."
+    ],
+    "steps": [
+      "Deschideți alegerea <strong>Etapa ciclului de viață</strong> de pe o fișă și alegeți <strong>Editează acele etape ale ciclului de viață</strong>, dacă vi se oferă.",
+      "Redenumiți o etapă, alegeți pictograma și culoarea ei, scoateți-o sau apăsați <strong>Adaugă etapă</strong>. Pot fi până la 30.",
+      "Modificările se salvează pe măsură ce le faceți. Etapele scoase rămân pe fișele istorice."
+    ]
+  },
+  "mergeUnlinked": {
+    "title": "Îmbinați un contact care nu este încă în CRM",
+    "text": [
+      "Când cineva a scris de pe o adresă sau un număr nou, puteți uni acel contact cu cel pe care îl aveți deja, înainte sau fără să creați o fișă."
+    ],
+    "steps": [
+      "Deschideți <strong>Încă nu este în CRM-ul dvs.</strong> și apăsați <strong>Link</strong> ca să deschideți contactul. Puteți și să <strong>Leagă de o persoană</strong> sau să <strong>Creează o persoană</strong> de acolo.",
+      "Sub <strong>E-mailuri și numere</strong>, apăsați <strong>Îmbină în…</strong> și căutați după nume, adresă sau număr contactul care este aceeași persoană.",
+      "Alegeți <strong>Păstrează acest contact</strong> sau <strong>Păstrează această fișă</strong>. Bifați <strong>Îmbină și fișele din DeepCRM</strong> dacă ambele au o fișă pe care doriți să o uniți, apoi apăsați <strong>Îmbină</strong>."
+    ],
+    "after": [
+      "<strong>Desfă îmbinarea</strong> anulează o îmbinare. Istoricul contactului arată ce s-a îmbinat. Doar un manager al fiecărui canal prin care au venit contactele le poate îmbina.",
+      "Ca să separați o adresă sau un număr, deschideți meniul lui și alegeți <strong>Mută la un contact nou</strong>."
+    ]
+  },
+  "directories": {
+    "title": "Răsfoiți alte tipuri de fișe",
+    "text": [
+      "CRM-ul dvs. poate păstra alte tipuri de fișe pe lângă persoane, companii și locații. Ce tipuri există depinde de CRM-ul echipei dvs."
+    ],
+    "steps": [
+      "Deschideți o fișă, mergeți la <strong>Detalii</strong> și apăsați <strong>Deschide directorul fișelor</strong>. Administratorii pot deschide și <strong>Câmpuri</strong>, apoi <strong>Date personalizate</strong> și <strong>Tipuri de fișe</strong>, și alegeți un tip.",
+      "Folosiți <strong>Caută fișe</strong> ca să găsiți una, sau <strong>Creează fișă</strong> ca să adăugați una.",
+      "Sub <strong>Arată fișele</strong>, comutați între fișele <strong>Active</strong> și <strong>Șterse</strong>."
+    ]
   }
 }

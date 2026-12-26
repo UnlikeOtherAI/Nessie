@@ -1,0 +1,196 @@
+{
+  "purpose": {
+    "title": "A cosa serve",
+    "text": [
+      "Finance conserva le tue fatture e note di credito e registra ciò che i clienti hanno pagato. Scrivi una bozza, riservi un numero con un PDF fisso, la invii, confermi che è emessa e poi applichi ogni pagamento alle fatture che copre. Ciò che ogni cliente deve ancora pagare deriva da questi registri.",
+      "Finance registra denaro che si è già mosso. Non addebita nulla a un cliente e non prende denaro da un conto bancario."
+    ]
+  },
+  "where": {
+    "title": "Dove trovarlo",
+    "items": [
+      "<strong>Finanze</strong> › <strong>Fatture</strong>, con le viste <strong>Tutte le fatture emesse</strong>, <strong>Bozze</strong> e <strong>Pronte per l’emissione</strong>.",
+      "<strong>Finanze</strong> › <strong>Note di credito</strong> e <strong>Finanze</strong> › <strong>Pagamenti ricevuti</strong>.",
+      "<strong>Admin</strong> › <strong>Impostazioni finanziarie</strong> › <strong>Emittente e numerazione</strong>, per i dati della tua attività e le serie di numerazione.",
+      "La scheda di un cliente in <strong>Clienti</strong> › <strong>Finanze</strong>, per ciò che quel cliente deve."
+    ],
+    "after": [
+      "Le app Nessie per iPhone, iPad e Android hanno schermate proprie per fatture, note di credito e pagamenti ricevuti."
+    ]
+  },
+  "before": {
+    "title": "Prima di iniziare",
+    "items": [
+      "Accetta le condizioni di Finance e controlla il tuo accesso. <finance>Finance: inizia qui</finance> spiega entrambe le cose.",
+      "Aggiungi ogni società, libero professionista o altra attività per cui fatturi come <finance>entità aziendale</finance>.",
+      "Configura le <crm>schede clienti</crm> del team. Una fattura viene intestata a un cliente da quelle schede."
+    ]
+  },
+  "issuer": {
+    "title": "Configura l’emittente, il logo e le serie di numerazione",
+    "text": [
+      "Ogni entità aziendale conserva i propri dati, logo, impaginazione, coordinate bancarie, serie di numerazione, bozze e fatture emesse. Per aprire la configurazione di un’entità, scegli <strong>Impostazioni fatturazione</strong> nella panoramica di Finance oppure sotto <strong>Impostazioni finanziarie</strong> › <strong>Entità</strong>."
+    ],
+    "steps": [
+      "Apri <strong>Admin</strong> › <strong>Impostazioni finanziarie</strong> › <strong>Emittente e numerazione</strong>. Se il team ha più attività, scegli quella da configurare sotto <strong>Entità aziendale</strong>.",
+      "Se non c’è ancora nulla di salvato, puoi scegliere <strong>Precompila dall’entità aziendale</strong> per partire dalla scheda dell’entità.",
+      "In <strong>Dati aziendali</strong>, inserisci la ragione sociale, la forma giuridica, l’indirizzo, le registrazioni e i dati di contatto e di registro che devono comparire sui tuoi documenti.",
+      "In <strong>Imposte e regole</strong>, verifica il paese, scegli la valuta e registra la registrazione IVA con le date in cui è valida. Inserisci solo date che puoi dimostrare. Una data di fine sconosciuta e l’assenza di data di fine sono risposte diverse.",
+      "In <strong>Aspetto e logo</strong>, carica un logo PNG o JPEG fino a 2 MiB, tra 16 e 4.096 pixel per lato. Scegli posizione e dimensione, il <strong>Modello fattura</strong> (<strong>Classico</strong>, <strong>Moderno</strong>, <strong>Minimo</strong> o <strong>Per dirigenti</strong>), il formato della carta, il colore di accento, la lingua della fattura e le colonne da mostrare.",
+      "Sotto <strong>Coordinate bancarie e pagamento</strong>, inserisci il conto, le istruzioni di pagamento, i giorni di scadenza predefiniti e i termini di pagamento predefiniti.",
+      "Scegli <strong>Scarica PDF di esempio</strong> per controllare l’impaginazione, poi <strong>Salva dati dell’emittente</strong>.",
+      "In <strong>Numerazione</strong>, scegli il tipo di documento, un prefisso fatto di lettere da A a Z, cifre da 0 a 9, / o -, e il primo numero non usato. Scegli <strong>Crea serie di numerazione</strong>. Fatture e note di credito richiedono serie separate."
+    ],
+    "after": [
+      "Puoi salvare dati incompleti, ma salvarli non ti permette di emettere un documento. Le modifiche a logo e impaginazione valgono per le fatture emesse successivamente. I documenti già emessi restano come sono. I numeri non vengono mai usati due volte.",
+      "Modificare questi dati e creare una serie richiedono ciascuno un permesso. Chiedi a un amministratore del team informazioni su <strong>Impostazioni finanziarie</strong> › <strong>Accesso</strong>."
+    ]
+  },
+  "countryRules": {
+    "title": "Che cosa coprono le regole dei paesi",
+    "text": [
+      "Il paese di emissione segue l’entità aziendale. Nessie ha regole di fatturazione per i 27 paesi UE e il Regno Unito. Le date di emissione e di fornitura di un documento devono cadere nel 2026 o nel 2027, oppure nel 2026 se usi uno dei due set di regole più vecchi del Regno Unito o della Repubblica Ceca contrassegnati 2026. Quando scegli un paese, una scheda in <strong>Imposte e regole</strong> mostra la sua valuta, le aliquote IVA ordinaria e ridotta, il formato del numero di partita IVA, il registro delle imprese, per quanto tempo vanno conservati i registri e la sua situazione 2026 sulla fatturazione elettronica."
+    ],
+    "items": [
+      "Le regole coprono fatture con aliquota ordinaria, ridotta, zero ed esenti, fatture di un’attività non registrata ai fini IVA, il reverse charge tra imprese UE, le esportazioni fuori dal campo di applicazione dell’IVA e la conversione locale dell’IVA su una fattura in valuta estera.",
+      "Le opzioni contrassegnate <strong>(non supportato)</strong>, come la contabilità per cassa, il regime forfettario, i regimi del margine, i gruppi IVA, l’autofatturazione e l’Irlanda del Nord, non possono essere usate per emettere un documento.",
+      "Regno Unito: l’IVA con aliquota ordinaria richiede anche una politica del momento impositivo datata con le relative prove. Questa pagina mostra se ne è registrata una e non può aggiungerla. Senza di essa, non puoi emettere una fattura britannica con aliquota ordinaria.",
+      "Repubblica Ceca: le persone responsabili dell’operazione e della registrazione contabile registrano ciascuna una dichiarazione prima che un documento possa essere emesso.",
+      "Dove un paese richiede fatture elettroniche strutturate, la scheda lo indica. Controllalo prima di fare affidamento su un PDF in quel paese."
+    ]
+  },
+  "drafts": {
+    "title": "Scrivi una bozza di fattura",
+    "steps": [
+      "Apri <strong>Finanze</strong> › <strong>Fatture</strong> e scegli <strong>Nuova fattura</strong>. Lo stesso pulsante è nella panoramica di Finance. I valori predefiniti dell’emittente possono compilare valuta, data di emissione, data di scadenza e termini di pagamento.",
+      "In <strong>Parti</strong>, scegli <strong>Scegli a chi fatturare</strong>. Aggiungi un pagante se qualcun altro paga, e un contatto per la consegna se invierai il PDF via email. Il contatto per la consegna deve avere un indirizzo email.",
+      "Per il nome sul documento, inseriscilo oppure scegli <strong>Copia il nome attuale in questa bozza</strong>.",
+      "In <strong>Documento</strong>, controlla la valuta, le date di emissione e di scadenza previste, i termini di pagamento e i dati dell’emittente.",
+      "In <strong>Linee</strong>, scegli <strong>Aggiungi riga</strong>. Dai a ogni riga una descrizione, una quantità, un prezzo unitario, uno sconto (0 se non c’è) e il calcolo dell’imposta: <strong>Nessun calcolo dell’imposta</strong>, <strong>Imposta aggiunta al netto</strong> oppure <strong>Imposta inclusa nel prezzo</strong>.",
+      "Per conservare un file di supporto con la bozza, apri <strong>Documenti collegati</strong>, scegli un file esistente che puoi leggere, visualizzalo in anteprima e scegli <strong>Collega questo file</strong>."
+    ],
+    "after": [
+      "Non c’è un pulsante Salva. Le modifiche si salvano appena tutti i campi obbligatori sono validi, e il messaggio sopra la bozza dice se sono salvate. Se un salvataggio precedente ha un esito sconosciuto, scegli <strong>Verifica lo stato del salvataggio</strong>. Se qualcun altro ha salvato un’altra versione, scegli <strong>Continua dalla versione salvata</strong> e copia di nuovo le modifiche che ancora vuoi da quelle conservate sotto.",
+      "Una bozza non crea alcuna fattura e nessun importo dovuto. Per eliminarla, scegli <strong>Elimina bozza</strong> da <strong>Azioni</strong>. Una bozza eliminata non può essere ripristinata.",
+      "Agenti e programmi collegati possono preparare lavori di Finance perché tu li controlli. Vedi <financeAgents>Xero, l’agente CFO e le approvazioni di Finance</financeAgents>."
+    ]
+  },
+  "issue": {
+    "title": "Prepara una fattura numerata e conferma l’emissione",
+    "steps": [
+      "Apri la bozza salvata e scegli <strong>Verifica la fattura salvata</strong>. Rispondi alle domande su destinatario, fornitura, imposte e date, e scegli la serie di numerazione. Scegli <strong>Verifica questi dati</strong>.",
+      "Scegli <strong>Prepara documento numerato</strong>. Questo riserva il numero e fissa i dati che hai controllato. La fattura non è ancora emessa.",
+      "Scegli <strong>Apri preparazione numerata</strong>, oppure trovala più tardi in <strong>Pronte per l’emissione</strong>. Scegli <strong>Scarica PDF definitivo</strong>.",
+      "Invia il PDF oppure dai al cliente l’accesso, nella data di emissione stampata su di esso (UTC). Puoi inviarlo via email da Nessie, come descritto sotto.",
+      "Se lo hai inviato in altro modo, scegli <strong>Collega prova originale</strong> e seleziona una dichiarazione JSON allegata a un ticket di questo team. Registra quando e come il destinatario ha ricevuto il PDF esatto o ha potuto accedervi. <strong>Scarica modello di prova vuoto</strong> ti dà la struttura da compilare. Poi scegli <strong>Registra questa prova</strong>.",
+      "Per un documento ceco che richiede dichiarazioni, ciascuna persona responsabile usa <strong>Scarica la mia dichiarazione</strong>, allega il suo file JSON a un ticket del team e registra la propria accettazione.",
+      "Scegli <strong>Completa emissione</strong>, poi <strong>Conferma emissione</strong>. Usa <strong>Apri documento emesso</strong> per controllare il risultato."
+    ],
+    "after": [
+      "Finance considera la fattura emessa solo dopo la tua conferma. Confermare non invia nulla. L’emissione richiede una trasmissione registrata o l’accesso del destinatario nella data di emissione, quindi pianifica di inviare il PDF quel giorno.",
+      "Una fattura emessa compare in <strong>Tutte le fatture emesse</strong>. Aprila per vedere gli importi, le sue contestazioni e <strong>Scarica PDF</strong>."
+    ]
+  },
+  "email": {
+    "title": "Invia il PDF per email",
+    "text": [
+      "Ti serve una casella in <strong>Mail</strong> condivisa con il team, un contatto destinatario con un indirizzo e-mail nella bozza, e la data di emissione del PDF deve essere oggi (UTC)."
+    ],
+    "steps": [
+      "Nella preparazione numerata, scarica il PDF fisso, poi scegli <strong>Invia il PDF per email</strong>.",
+      "Scegli una casella del team e controlla destinatario, oggetto, allegato e messaggio.",
+      "Scegli <strong>Esaminare l’e-mail</strong>, poi <strong>Invia email</strong>.",
+      "Se il server di posta ha accettato l’e-mail ma Finanze non l’ha ancora salvata, scegli <strong>Registra l’invio</strong>. Poi torna alla preparazione e conferma l’emissione."
+    ],
+    "after": [
+      "Se l’esito non è chiaro, scegli <strong>Controlla lo stato dell’invio</strong> prima di inviare un’altra copia. Il server di posta potrebbe aver già accettato l’e-mail."
+    ]
+  },
+  "credits": {
+    "title": "Emetti una nota di credito o annulla una fattura",
+    "text": [
+      "Una fattura emessa si corregge con una nota di credito. Per annullarla, accredita tutto l’importo residuo. La fattura originale e gli eventuali pagamenti restano nello storico."
+    ],
+    "steps": [
+      "Apri la fattura emessa e scegli <strong>Verifica la nota di credito</strong>.",
+      "Indica il motivo, seleziona le righe che vuoi ridurre e inserisci ogni riduzione. Scegli <strong>Verifica questi dati</strong>.",
+      "Scegli <strong>Prepara documento numerato</strong>, poi scaricalo, invialo e rendilo definitivo allo stesso modo di una fattura.",
+      "Apri la nota di credito emessa da <strong>Finanze</strong> › <strong>Note di credito</strong>. Scegli <strong>Alloca a una fattura</strong> per usare il credito, oppure <strong>Registra un rimborso osservato</strong> per il denaro già restituito."
+    ],
+    "after": [
+      "Emettere una nota di credito, usarla e restituire denaro sono passaggi separati. Il credito non allocato non paga una fattura, e una registrazione di rimborso non invia alcun denaro."
+    ]
+  },
+  "payments": {
+    "title": "Registra un pagamento e applicalo alle fatture",
+    "steps": [
+      "Apri <strong>Finanze</strong> › <strong>Pagamenti ricevuti</strong> e scegli <strong>Registra denaro ricevuto</strong>.",
+      "Scegli il debitore originario, cioè il cliente che deve il denaro. Se ha pagato qualcun altro, inserisci chi ha pagato davvero.",
+      "Inserisci importo, valuta e data della transazione. Scegli <strong>Scegli prova</strong>, digita il riferimento dell’estratto conto o della ricevuta di cassa e scegli <strong>Usa questo riferimento</strong>.",
+      "Scegli <strong>Verifica registrazione</strong>, poi <strong>Conferma registrazione</strong>.",
+      "Apri il pagamento e scegli <strong>Alloca a una fattura</strong>. Scegli la fattura, inserisci tutto o parte del denaro e la data, poi verifica e conferma. Se sai quanto di questa allocazione è contestato, inseriscilo. Lascia il campo vuoto se non lo sai."
+    ],
+    "after": [
+      "Nulla viene allocato automaticamente. Il denaro non allocato resta disponibile e può essere applicato solo a fatture dello stesso debitore, emittente e valuta.",
+      "Per correggere un’allocazione, scegli <strong>Storna l’intera allocazione</strong>, indica il motivo e alloca di nuovo. Per registrare il denaro già restituito dalla parte non usata, scegli <strong>Registra un rimborso osservato</strong>.",
+      "Se Nessie non riesce a confermare l’esito di una registrazione, scegli <strong>Controlla l’esito originale</strong> prima di riprovare, così nulla viene registrato due volte."
+    ]
+  },
+  "disputes": {
+    "title": "Registra e risolvi una contestazione",
+    "steps": [
+      "Apri la fattura emessa da <strong>Finanze</strong> › <strong>Fatture</strong> e scegli <strong>Registra contestazione</strong>.",
+      "Inserisci gli importi contestati per riga, la data di efficacia, il motivo e dove è stata segnalata, per esempio un’e-mail o una telefonata.",
+      "Quando è risolta, scegli <strong>Risolvi contestazione</strong> e registra data, motivo e fonte."
+    ]
+  },
+  "balance": {
+    "title": "Controlla il saldo di un cliente",
+    "text": [
+      "Apri il cliente in <strong>Clienti</strong> e scegli <strong>Finanze</strong>.",
+      "<strong>Saldo delle fatture</strong> è l’importo ancora dovuto sulle fatture emesse. <strong>Saldo netto</strong> sottrae i pagamenti e i crediti registrati per lo stesso debitore che non hai ancora applicato. Un saldo netto negativo significa che il cliente ha un credito. Ogni valuta è mostrata su una riga separata. Se non sono disponibili tutti i dati necessari, Nessie indica che il saldo netto non è disponibile.",
+      "Per esempio, una fattura aperta da £120 e un pagamento di £50 non ancora applicato danno un saldo delle fatture di £120 e un saldo netto di £70."
+    ]
+  },
+  "schedule": {
+    "title": "Vedi cosa è in scadenza e cosa è scaduto",
+    "text": [
+      "<strong>Scadenze contrattuali</strong>, nella panoramica Finanze e nella vista Finanze di un cliente, raggruppa gli importi dovuti secondo le date concordate sulle fatture. Usa le date di scadenza registrate, le allocazioni e le contestazioni. Gli importi sono contrassegnati come <strong>Scadute</strong>, <strong>Contestato</strong> o <strong>Senza data di scadenza</strong>.",
+      "Un importo non contestato oltre la scadenza conta come scaduto quando i dati permettono un solo modo di dividere il saldo tra contestato e non contestato. Se sono possibili più divisioni, la divisione resta non risolta."
+    ]
+  },
+  "words": {
+    "title": "Il significato dei termini",
+    "terms": [
+      {
+        "term": "Bozza",
+        "meaning": "Una fattura che stai scrivendo. Non ha numero e non è dovuto nulla."
+      },
+      {
+        "term": "In attesa di emissione",
+        "meaning": "Il numero è riservato e il PDF è fisso, ma l’emissione non è ancora registrata."
+      },
+      {
+        "term": "Emessa",
+        "meaning": "Finanze ha registrato il documento come emesso."
+      },
+      {
+        "term": "Residuo aperto",
+        "meaning": "Ciò che resta di una fattura dopo i pagamenti e i crediti allocati."
+      },
+      {
+        "term": "Disponibile da allocare o rimborsare",
+        "meaning": "La parte di un pagamento o di un credito che non hai ancora applicato o restituito."
+      }
+    ]
+  },
+  "good": {
+    "title": "Da sapere",
+    "items": [
+      "Finanze non crea link di pagamento né invia solleciti di pagamento automaticamente.",
+      "I saldi comprendono solo quanto registrato in Nessie. Non sono inclusi i libri tenuti altrove né i pagamenti che nessuno ha registrato.",
+      "Una pagina di elenco è una sola pagina di registrazioni, quindi non leggerla come totale.",
+      "Finanze mostra solo le registrazioni del team selezionato che il tuo accesso consente di vedere. Le registrazioni di ogni entità aziendale restano separate."
+    ]
+  }
+}

@@ -1,0 +1,169 @@
+{
+  "purpose": {
+    "title": "Għalxiex hu",
+    "text": [
+      "In-negozju tiegħek jista’ jkollu n-numri tat-telefon tiegħu stess f’Nessie għal SMS, sejħiet, jew it-tnejn. SMS mill-klijenti jistgħu jaslu fl-Inbox tal-Klijenti jew imorru għal aġent, u aġent jista’ jwieġeb għas-sejħiet."
+    ]
+  },
+  "where": {
+    "title": "Fejn issibu",
+    "items": [
+      "<strong>Amministrazzjoni</strong> › <strong>Numri tat-telefon</strong> għandu tliet tabs: <strong>Numbers</strong>, <strong>Applikazzjonijiet</strong> u <strong>Sejħiet</strong>, bil-buttuna <strong>Żid numru</strong> fil-quċċata. Hija għas-sidien u l-amministraturi tal-organizzazzjoni.",
+      "<strong>Amministrazzjoni</strong> › <strong>Timijiet</strong> › it-tim tiegħek › <strong>Numri tat-telefon</strong> telenka n-numri tat-tim magħżul tiegħek u min iwieġeb kull wieħed.",
+      "Is-sejħiet li kont parteċipant fihom huma taħt <strong>Is-sejħiet tiegħi</strong> f’<strong>L-impostazzjonijiet tiegħek</strong> › <strong>Profil</strong>.",
+      "Biex taqra u twieġeb l-SMS fil-Clients, żid in-numru bħala channel. Ara <channels>Channels tal-klijenti</channels>."
+    ]
+  },
+  "before": {
+    "title": "Qabel ma tibda",
+    "items": [
+      "Il-persuna li tiżid numru trid tkun sid jew amministratur tal-organizzazzjoni.",
+      "Is-server tiegħek ta’ Nessie jeħtieġ il-konnessjoni tiegħu mal-fornitur tal-SMS. Jekk m’għandux waħda, l-iskrin jgħid hekk, u min imexxi s-server jista’ jissettjaha.",
+      "Ħudu l-isem legali, in-numru tar-reġistrazzjoni u l-indirizz tan-negozju li se jippossjedi n-numru, u d-dokumenti li jitolbu l-pajjiż.",
+      "L-SMS u s-sejħiet fuq numru tat-tim jitħallsu mill-krediti mħallsa bil-quddiem tat-tim. Ara <billing>Krediti u kontijiet</billing>."
+    ]
+  },
+  "add": {
+    "title": "Żid numru",
+    "steps": [
+      "Iftaħ <strong>Amministrazzjoni</strong> › <strong>Numri tat-telefon</strong> u agħfas <strong>Żid numru</strong>.",
+      "Agħżel il-pajjiż taħt <strong>Minn fejn għandu jkun in-numru?</strong> Il-pajjiżi li jeħtieġu indirizz lokali, jew li r-regoli tagħhom mhumiex ikkonfermati, jidhru meta tixgħel <strong>Uri l-pajjiżi kollha</strong>. Jekk negozju diġà applika qabel, tista’ tagħżlu taħt <strong>Negozju legali</strong>.",
+      "Jekk il-pajjiż joffri għażla, agħżel sejħiet, SMS jew it-tnejn, imbagħad <strong>Tip ta’ numru</strong>: <strong>Mobbli</strong>, <strong>Lokali</strong>, <strong>Nazzjonali</strong> jew <strong>Toll-free</strong>. <strong>Previżjoni tan-numri</strong> juri sa tliet eżempji. Dawn mhumiex riżervati. Agħfas <strong>Li jmiss</strong>.",
+      "Mla d-dettalji tan-negozju u tella’ d-dokumenti li jitlob il-pajjiż. Kull fajl huwa PDF, JPEG jew PNG taħt 5 MB. It-tweġibiet tiegħek jinħażnu waqt li timla.",
+      "Jekk jitlob verifika tal-identità, lestiha. Ara t-taqsima dwar l-identità hawn taħt.",
+      "Agħti <strong>Email tal-kuntatt tal-applikazzjoni</strong> u agħfas <strong>Ibgħat l-applikazzjoni</strong>. Il-fornitur jibgħat l-aġġornamenti tal-istatus f’dak l-indirizz.",
+      "Ladarba l-applikazzjoni tiġi approvata, agħżel in-numru jew in-numri tiegħek. Semmi kull wieħed jekk tixtieq, agħżel indirizz tan-negozju jekk in-numru jeħtieġ wieħed, u iċċekkja l-prezz kull xahar.",
+      "Agħfas il-buttuna li turi kemm numri qed iżżid u l-prezz kull xahar, imbagħad ħallas. Kull numru huwa ħlas mensili separat."
+    ],
+    "after": [
+      "Jekk il-prezzijiet ma jidhrux, agħżel ir-reġjun tal-billing tal-organizzazzjoni tiegħek meta Nessie jistaqsi."
+    ]
+  },
+  "status": {
+    "title": "Segwi l-applikazzjoni tiegħek",
+    "text": [
+      "Iftaħ <strong>Amministrazzjoni</strong> › <strong>Numri tat-telefon</strong> › <strong>Applikazzjonijiet</strong> u agħfas applikazzjoni. Tista’ titlaq waqt li l-fornitur qed jirrevedi l-applikazzjoni. Agħfas <strong>Iċċekkja l-istatus</strong> biex tistaqsi mill-ġdid. Biex twaqqaf applikazzjoni, agħżel <strong>Ikkanċella l-applikazzjoni</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Abbozz",
+        "meaning": "Għadha ma ntbagħatitx. Tista’ tkompli minn fejn ħallejt."
+      },
+      {
+        "term": "Mibgħuta jew Qed tiġi rivista",
+        "meaning": "Il-fornitur qed jirrevedieha."
+      },
+      {
+        "term": "Approvata provviżorjament",
+        "meaning": "Ir-reviżjoni għadha ma intemmitx. Stenna Approvata qabel ma tagħżel numru."
+      },
+      {
+        "term": "Hemm bżonn ta’ azzjoni",
+        "meaning": "Xi ħaġa trid tiġi kkoreġuta. Iftaħ l-applikazzjoni, ibdel dak li hu mitlub u ibgħatha mill-ġdid."
+      },
+      {
+        "term": "Approvat",
+        "meaning": "Tista’ tagħżel numru."
+      },
+      {
+        "term": "Skadiet",
+        "meaning": "L-approvazzjoni skadiet. Staqsi lil min imexxi s-server Nessie tiegħek."
+      },
+      {
+        "term": "Ikkanċellata",
+        "meaning": "Magħluqa. Tista’ tibda applikazzjoni ġdida għall-istess negozju u pajjiż."
+      }
+    ]
+  },
+  "identity": {
+    "title": "Ivverifika l-identità tar-rappreżentant",
+    "text": [
+      "Xi applikazzjonijiet jitolbu lill-persuna li tirrappreżenta n-negozju tipprova min hi, taħt <strong>Ivverifika l-identità tar-rappreżentant</strong>. Din il-verifika hija separata mill-approvazzjoni tal-applikazzjoni."
+    ],
+    "steps": [
+      "Ħejji l-ID oriġinali mitlub, u uża apparat b’kamera.",
+      "Agħfas <strong>Ibda l-verifika tal-identità</strong>.",
+      "Agħfas <strong>Iftaħ fuq dan l-apparat</strong>, jew iskennja l-kodiċi b’apparat ieħor.",
+      "Segwi l-istruzzjonijiet tal-fornitur u aqra n-notifika tal-kunsens tiegħu qabel ma taqsam xi ħaġa.",
+      "Erġa’ lura f’Nessie u agħfas <strong>Iċċekkja l-istatus</strong>. Jekk tagħlaq il-paġna tal-fornitur ma jfissirx li inti vverifikat."
+    ],
+    "after": [
+      "Il-link jiskadi. Jekk jiskadi, agħfas <strong>Ikseb link ġdid għall-verifika</strong>. Tqsamx il-link ma’ ħadd."
+    ]
+  },
+  "team": {
+    "title": "Agħti n-numru lil tim u issettja l-messaġġi",
+    "text": [
+      "Numru jappartjeni lil tim wieħed. Meta tiftaħ numru li m’għandux tim waqt li jkollok tim magħżul, Nessie tassenjah lil dak it-tim u mbagħad tissettja l-messaġġi waħedha. Il-paġna turi <strong>Qed nħejju n-numru tiegħek</strong> waqt dan, u tkompli anke jekk titlaq.",
+      "Jekk l-issettjar jieqaf b’messaġġ, agħfas <strong>Kompli l-issettjar</strong>. Sakemm l-issettjar ma jintemmx, in-numru juri <strong>Issettjar meħtieġ</strong>."
+    ]
+  },
+  "owner": {
+    "title": "Agħżel min għandu n-numru",
+    "text": [
+      "Bit-tim tan-numru magħżul, iftaħ in-numru u agħżel taħt <strong>Min jippossjedi dan in-numru?</strong>: <strong>Numru tat-tim</strong>, <strong>In-numru personali tiegħi</strong> jew <strong>In-numru ta’ kollega ieħor</strong>. Biex tgħaddi numru personali lil xi ħadd ieħor, l-ewwel agħmlu numru tat-tim mill-ġdid."
+    ]
+  },
+  "answering": {
+    "title": "Agħżel min iwieġeb għall-SMS u s-sejħiet",
+    "steps": [
+      "Bit-tim tan-numru magħżul, iftaħ in-numru.",
+      "Taħt <strong>Fejn għandhom jmorru l-messaġġi li jaslu?</strong>, agħżel <strong>Inbox tal-Klijenti</strong> jew aġent. Numru personali joffri l-Assistent Personali ta’ dik il-persuna minflok l-Inbox tal-Klijenti.",
+      "Taħt <strong>Liema aġent għandu jwieġeb is-sejħiet?</strong>, agħżel aġent, jew <strong>Messaġġi biss</strong> (<strong>Sejħiet mitfija</strong> fuq numru ta’ sejħiet biss) biex ma tieħu l-ebda sejħa."
+    ],
+    "after": [
+      "Membri tat-tim li vverifikaw in-numru tat-telefon tagħhom stess biss jistgħu jibagħtu SMS lin-numru.",
+      "Jekk tagħżel aġent għall-messaġġi, dan jista’ jwieġeb waħdu, u jiġi awtorizzat jagħti l-krediti mħallsa bil-quddiem tat-tim għal dawk it-tweġibiet.",
+      "Is-sejħiet jibdew mitfija. Iddaħħalhom ma jiswa xejn waħdu. Is-sejħiet u l-awdjo dirett jitħallsu kull minuta, u l-użu tal-mudell jitħallas bit-tokens."
+    ]
+  },
+  "countries": {
+    "title": "F’liema pajjiżi numru jista’ jibgħat SMS",
+    "text": [
+      "Numru jibgħat SMS fi ħdan il-pajjiż tiegħu. Biex tibgħat SMS lil pajjiżi oħra, ibgħat email lil <email/>. Messaġġi minn numri barranin jistgħu xorta jaslu, skont il-kumpaniji tat-telefon, iżda li tirċevi wieħed ma jagħtikx id-dritt li twieġeb."
+    ]
+  },
+  "calls": {
+    "title": "Ara u agħmel sejħiet",
+    "text": [
+      "Iftaħ in-numru minn <strong>Amministrazzjoni</strong> › <strong>Timijiet</strong> › it-tim tiegħek › <strong>Numri tat-telefon</strong>. In-nies li jimmaniġġjaw in-numru jaraw il-lista tiegħu <strong>Sejħiet</strong>: in-numru l-ieħor, <strong>Status</strong>, <strong>Ħin</strong>, <strong>Min qed jitkellem</strong>, <strong>Tul</strong> u <strong>Krediti tat-telefon</strong>."
+    ],
+    "items": [
+      "Bis-sejħiet mixgħula, daħħal <strong>Numru li għandu jiġi mċempel</strong> u agħfas <strong>Ċempel</strong>. In-numru li tiċċempel irid ikun fl-istess pajjiż tiegħek.",
+      "Waqt li sejħa tkun qed tirrinja jew konnessa tista’ tagħfas <strong>Ttemm is-sejħa</strong>. Sejħa konnessa tista’ tgħaddiha b’<strong>Ittrasferixxi</strong>.",
+      "<strong>Storja tas-sejħa</strong> turi x’qal l-aġent, lil dawk li kienu parteċipanti fis-sejħa. Il-kliem ta’ min jċempel ma jinġabarx u m’hemm l-ebda playback.",
+      "<strong>Is-sejħiet tiegħi</strong> f’<strong>L-impostazzjonijiet tiegħek</strong> › <strong>Profil</strong> telenka s-sejħiet li kont parteċipant fihom."
+    ]
+  },
+  "usage": {
+    "title": "Iċċekkja l-użu tas-sejħiet u l-kreditu",
+    "text": [
+      "Taħt <strong>Amministrazzjoni</strong> › <strong>Numri tat-telefon</strong> › <strong>Sejħiet</strong>, agħżel <strong>Xahar</strong> biex tara n-numru tas-sejħiet, il-ħin konness, id-minuti mibgħuta għall-ħlas u l-krediti tat-telefon għal kull persuna. It-tokens tal-mudell jitħallsu separatament."
+    ],
+    "items": [
+      "Ma hemm l-ebda limitu ta’ sejħa li jrid jiġi ssettjat. Sejħa tdum sakemm il-krediti mħallsa bil-quddiem tat-tim jkopruhom, sa erba’ sigħat.",
+      "Jekk il-krediti jispiċċaw, min jċempel jisma’ tliet beeps qosra madwar minuta qabel it-tmiem, l-aġent jgħid sahha, u l-lista turi <strong>Intemmet: il-krediti spiċċaw</strong>. Sejħa li tilħaq l-erba’ sigħat turi <strong>Intemmet: laħaq it-tul massimu tas-sejħa</strong>.",
+      "Taħt <strong>Messaġġi mħallsa bil-quddiem</strong> f’numru tat-tim, tista’ tqiegħed parti mill-krediti eżistenti tat-tim għal SMS li jaslu: daħħal ammont taħt <strong>Krediti addizzjonali għal messaġġi li jaslu</strong> u agħfas <strong>Qiegħed kredti parti</strong>."
+    ]
+  },
+  "manage": {
+    "title": "Ipawża jew irrilaxxa numru",
+    "steps": [
+      "Iftaħ in-numru minn <strong>Amministrazzjoni</strong> › <strong>Numri tat-telefon</strong>.",
+      "Taħt <strong>Ipawża jew irrilaxxa</strong>, agħfas <strong>Ieqaf tibgħat</strong> jew, fuq numru ta’ sejħiet biss, <strong>Ieqaf is-sejħiet</strong>. Il-kiri kull xahar jibqa’ jitħallas.",
+      "Biex tirrinunzja għan-numru, agħfas <strong>Irrilaxxa n-numru</strong>. Is-sejħiet u l-messaġġi futuri jieqfu, u tista’ ma tkunx tista’ terġa’ tikseb l-istess numru."
+    ],
+    "after": [
+      "<strong>Editja n-numru</strong> taħt <strong>Dettalji tan-numru</strong> tbiddel l-isem u d-deskrizzjoni tiegħu. Il-bidliet jinħażnu waħedhom."
+    ]
+  },
+  "good": {
+    "title": "Affarijiet utli li jridu jkunu magħrufa",
+    "items": [
+      "Numru jitħallas kull xahar. L-SMS u s-sejħiet jitħallsu barra minn hekk.",
+      "Messaġġ twil jista’ jinqasam f’diversi segmenti mħallsa.",
+      "Numru rilaxxat ma jistax jirċievi sejħiet jew jibgħat u jirċievi SMS.",
+      "Is-sejħiet ta’ emerġenza u l-ID tal-min jiċċempel huma settings tal-fornitur. Ma jiġux immaniġġjati f’Nessie."
+    ]
+  }
+}

@@ -1,0 +1,180 @@
+{
+  "purpose": {
+    "title": "Milleks DeepTest on",
+    "text": [
+      "DeepTest kontrollib hoidla koodi turvanõrkuste suhtes ja näitab iga nõrkuse taga olevat koodi. Sa ühendad hoidla, DeepTesti AI-mudelid loevad seda ning teine, sõltumatu AI-kontrollija vaatab tõsised leiud üle enne, kui sa neid näed. DeepTest ei muuda kunagi sinu koodi."
+    ]
+  },
+  "where": {
+    "title": "Kust seda leida",
+    "items": [
+      "Vali <strong>Dev</strong>, seejärel <strong>DeepTest</strong>.",
+      "Turvaprojektid on loetletud ka menüüs <strong>Projektid</strong>, märgitud hoiatuskolmnurgaga. Lukk tähendab seevastu, et sinu isikut pole veel kinnitatud.",
+      "iPhone'is ja Androidis on DeepTest jaotises <strong>Veel</strong>, seejärel <strong>Dev</strong>."
+    ]
+  },
+  "before": {
+    "title": "Enne alustamist",
+    "text": [
+      "Tarkvara nõrkuste loend on valedes kätes ohtlik. DeepTest kontrollib seetõttu, kes seda kasutab, ja sinu organisatsioon nõustub, mille peal seda tohib kasutada. Pead olema sisse logitud UnlikeOtherAI Authenticatoriga ja DeepTest peab olema seadistatud sinu Nessie serveris.",
+      "Kuni sul on ligipääs, pakub leht <strong>Ava näidisaruanne</strong>: valmis ülevaade väljamõeldud makseteenusest seitsme leiuga, et näha, milline ülevaade välja näeb."
+    ],
+    "steps": [
+      "Vali <strong>Kinnita Stripe'iga</strong> ja anna Stripele oma passi, juhiloa või isikutunnistuse foto ning enesepilt. Seda teed üks kord. Leht ütleb, et Stripe kontrollib sinu dokumente, ning uuendab end ise, kui kontroll on lõppenud.",
+      "Kui kontroll ebaõnnestub, ütleb leht põhjuse (fotot ei saanud lugeda, enesepilt ei klappinud, dokument on aegunud või kontroll suleti enne lõppu). Vali <strong>Proovi uuesti Stripe'iga</strong>.",
+      "Lepingu avamiseks vali <strong>Loe ja allkirjasta</strong>. Selleks volitatud üks inimene allkirjastab kogu organisatsiooni nimel ühe korra. Seal on öeldud, et organisatsioon kasutab DeepTesti ainult tarkvaral, mille ta omab või mille testimiseks on tal kirjalik luba.",
+      "Sisesta <strong>Sinu roll ettevõttes</strong> oma ametinimetus, märgi mõlemad ruudud ja vajuta nuppu <strong>Allkirjasta</strong>, mis lõpeb sinu organisatsiooni nimega.",
+      "Kui allkirjastama peaks keegi teine, vali <strong>Palu allkirjastada keegi teine</strong>, vali inimene ja vali <strong>Saada taotlus</strong>. Nessie saadab talle sõnumi lingiga. Ta kinnitab oma isiku, seejärel loeb ja allkirjastab."
+    ],
+    "after": [
+      "<strong>Loe lepingut</strong> avab selle igal ajal. Kui sinu isik on kinnitatud ja leping allkirjastatud, saad alustada turvaprojekti."
+    ]
+  },
+  "create": {
+    "title": "Loo turvaprojekt",
+    "text": [
+      "Iga turvaprojekt vaatab üle ühe hoidla. Projekti loomine koosneb neljast sammust: hoidla, luba, inimesed ja valmis."
+    ],
+    "steps": [
+      "Vali <strong>Uus projekt</strong>. Avaneb uue projekti aken jaotisega <strong>Kus on kood?</strong>",
+      "Jäta valituks <strong>Muu Giti server</strong>. See töötab iga hoidlaga, mille aadressi ja tokeniga saad kätte, sealhulgas GitHubi ja GitLabi hoidlatega. GitHubi ja GitLabi valikud ütlevad, et kontot pole ühendatud.",
+      "Sisesta <strong>Hoidla aadress</strong> (aadress, millest kloonid), <strong>Ainult lugemise juurdepääsužeton</strong>, mis saab lugeda ainult seda ühte hoidlat, ja <strong>Haru</strong>. Vali <strong>Jätka</strong>.",
+      "Märgi lause, et sinu organisatsioon omab hoidlat või et sellel on omaniku kirjalik luba seda testida. Sinu kinnitatud nimi ja kuupäev salvestatakse selle juurde. Vali <strong>Jätka</strong>.",
+      "Anna projektile <strong>Projekti nimi</strong>, lisa <strong>Kellel on juurdepääs</strong> ja vali <strong>Loo projekt</strong>.",
+      "Vali <strong>Ava projekt</strong>."
+    ],
+    "after": [
+      "Projekti loomine proovib ka käivitada esimese ülevaatuse. Kui projekt ütleb veel <strong>Pole veel üle vaadatud</strong>, vali <strong>Käivita ülevaatus</strong>."
+    ]
+  },
+  "review": {
+    "title": "Jälgi ülevaatust",
+    "steps": [
+      "Ava projekt. Ülaosas olev olek näitab, kus ülevaatus on.",
+      "Kui ülevaatus käib, jälgi <strong>Tehtud kontrolle</strong>, et näha, kui kaugele see on jõudnud. Leiud ilmuvad allpool, kui DeepTest need kinnitab.",
+      "Võid lehe sulgeda. Ülevaatus jätkub ja suure hoidla ülevaatus võib võtta tunde.",
+      "Kui ülevaatus on lõppenud, vali <strong>Vaata uuesti üle</strong>, et käivitada veel üks. Vali <strong>Arvustused</strong>, et näha iga hoidla ülevaatust, selle algusaega, tulemust ja leidude arvu."
+    ],
+    "after": [
+      "DeepTesti avalehel on vahekaart <strong>Projektid</strong>, mis loetleb iga turvaprojekti viimase ülevaatuse, kui suure osa hoidlast kontrolliti ja avatud leiud."
+    ]
+  },
+  "findings": {
+    "title": "Loe leide",
+    "steps": [
+      "Ava projekt ja vali <strong>Leiud</strong>. Igal real on raskusaste, leid, kui kindel DeepTest on, ning selle pilet.",
+      "Vali leid. Lehel on kõigepealt, mis on valesti, seejärel <strong>Kus</strong>, <strong>Leitud</strong> ja <strong>Rikutud reegel</strong>.",
+      "Loe <strong>Mida DeepTest leidis</strong> ja <strong>Tõendid</strong>, see on kood, millele leid põhineb. Seal on öeldud, kas kood vastab üle vaadatud commitile või seda ei saanud sellega võrrelda.",
+      "Loe <strong>Miks see oluline on</strong> ja <strong>Kuidas parandada</strong>.",
+      "Vaata <strong>Teine arvamus</strong>. Madalamaid kui Kõrge leide teisele kontrollijale ei saadeta."
+    ],
+    "terms": [
+      {
+        "term": "Kriitiline",
+        "meaning": "Keegi saab seda praegu kasutada, et jõuda andmete või rahani."
+      },
+      {
+        "term": "Kõrge",
+        "meaning": "Tõsine nõrkus, mille kasutamiseks on vaja mingit ligipääsu või oskust."
+      },
+      {
+        "term": "Keskmine",
+        "meaning": "Piiratud kahju või raskesti kättesaadav."
+      },
+      {
+        "term": "Madal",
+        "meaning": "Nõrgestab kaitset, avamata sissepääsu."
+      },
+      {
+        "term": "Kinnitatud",
+        "meaning": "Kood tõestab seda. Kriitiliste ja kõrgete leidude puhul nõustus ka teine kontrollija."
+      },
+      {
+        "term": "Tõenäoline",
+        "meaning": "Kood osutab sellele, kuid ühte sammu ei saanud ainuüksi koodist tõestada."
+      },
+      {
+        "term": "Vajab sinu ülevaadet",
+        "meaning": "DeepTest ei saanud otsustada. Peaks vaatama keegi, kes süsteemi tunneb."
+      }
+    ]
+  },
+  "tickets": {
+    "title": "Muuda leid piletiks",
+    "text": [
+      "Leid ei muutu piletiks enne, kui keegi seda palub."
+    ],
+    "steps": [
+      "Ava leid.",
+      "Vali päises <strong>Pilet</strong>. Nessie loob turvaprojekti tahvlile pileti ja avab tahvli selle pileti juurde.",
+      "Hiljem vali sama leiu juures <strong>Ava pilet</strong>, et sinna tagasi minna."
+    ],
+    "after": [
+      "Piletite veerg näitab <strong>Teha</strong>, <strong>Töös</strong> või <strong>Parandatud, pole uuesti kontrollitud</strong>."
+    ]
+  },
+  "coverage": {
+    "title": "Vaata, mida kontrolliti",
+    "steps": [
+      "Ava projekt ja vali <strong>Mida kontrolliti</strong>.",
+      "Loe <strong>Failid</strong>. <strong>Kontrollitud</strong> failid on lähtekoodi failid, millele rakendati iga reegel, <strong>Loetud kontekstiks</strong> hõlmab seadistusi, dokumentatsiooni ja teste ning <strong>Välja jäetud</strong> hõlmab sõltuvusi, genereeritud koodi, pilte ja muid faile, millel pole ülevaatamist.",
+      "Loe <strong>Reegleid</strong>. Iga reegli kohta näitab see kohad, mis olid kontrollitud, läbitud, ebaõnnestunud ja otsustamata.",
+      "Loe <strong>Mida see ülevaatus ei saa öelda</strong> enne, kui käsitled puhast tulemust tõendina."
+    ]
+  },
+  "people": {
+    "title": "Vali, kes saab projekti avada",
+    "steps": [
+      "Ava projekt ja vajuta nuppu <strong>Liikmed</strong>, mis näitab nende arvu.",
+      "Kellegi lisamiseks leia ta jaotisest <strong>Kellel on juurdepääs</strong> ja vali <strong>Lisa projekti</strong>.",
+      "Kellegi eemaldamiseks vali tema nime kõrval <strong>Eemalda projektist</strong>. Projektis peab jääma vähemalt üks inimene."
+    ],
+    "after": [
+      "Iga lisatud inimene kinnitab oma isiku enne, kui projekt tema jaoks avaneb. Projekti lisatud inimene, kelle isikut pole kinnitatud, näeb ainult lehte, mis palub tal oma isik kinnitada.",
+      "DeepTesti avalehe vahekaart <strong>Juurdepääs</strong> näitab allkirjastatud lepingut, sinu enda isikut ja iga inimest turvaprojektides koos sellega, kas nad on kinnitatud."
+    ]
+  },
+  "words": {
+    "title": "Mida sõnad tähendavad",
+    "terms": [
+      {
+        "term": "Pole veel üle vaadatud",
+        "meaning": "Selle projekti hoidla ülevaatust pole käivitatud."
+      },
+      {
+        "term": "Ettevalmistamine",
+        "meaning": "DeepTest laeb hoidla alla ja otsustab, mida kontrollida."
+      },
+      {
+        "term": "Ülevaatamine",
+        "meaning": "Ülevaatus käib."
+      },
+      {
+        "term": "Lõpetatud",
+        "meaning": "Viimane ülevaatus on lõppenud."
+      },
+      {
+        "term": "Vajab sind",
+        "meaning": "Ülevaatus peatus ja vajab sinult midagi, näiteks uut ligipääsu hoidlale."
+      },
+      {
+        "term": "Peatatud",
+        "meaning": "Ülevaatus peatati."
+      },
+      {
+        "term": "Ebaõnnestus",
+        "meaning": "Ülevaatus ei lõppenud."
+      }
+    ]
+  },
+  "good": {
+    "title": "Hea teada",
+    "items": [
+      "DeepTest ainult loeb hoidlat. See ei lükka kunagi koodi hoidlasse, ei ava pull requesti ega muuda seadeid. Loetud kood saadetakse lepingus nimetatud AI-teenusepakkujatele ja see ei saada midagi sinu serveritesse, kui sinu organisatsioon ei allkirjasta eraldi testimisluba.",
+      "Nessie hoiab juurdepääsutokenit krüpteeritult ja kasutab seda ainult koodi toomiseks ülevaatusteks.",
+      "Turvaprojekti leide näevad ainult selle projekti liikmed ja igaüks neist peab olema kinnitatud. Meeskonna ja organisatsiooni administraatorid väljaspool projekti ei näe. Leiud ei ilmu kunagi otsingus, jaotises <strong>Kanalid</strong> ega teistes projektides.",
+      "Stripe hoiab isikukontrolli fotosid. Nessie saab teada ainult tulemuse: sinu kinnitatud nime ja kuupäeva.",
+      "Turvaprojektid kuuluvad valitud meeskonnale. Sinu kinnitatud isik ja allkirjastatud leping kehtivad kogu organisatsioonile."
+    ]
+  }
+}

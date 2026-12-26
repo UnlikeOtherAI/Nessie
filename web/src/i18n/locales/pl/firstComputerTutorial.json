@@ -1,0 +1,74 @@
+{
+  "goal": {
+    "title": "Co zrobisz",
+    "text": [
+      "Podłączysz swój własny Mac albo komputer z Windows do zespołu Nessie, pozwolisz jednemu agentowi z niego korzystać i poprosisz agenta, aby zapisał tam plik. Agent zapisuje go w osobnej kopii, więc twoje własne pliki pozostają bez zmian, dopóki ich nie zatwierdzisz."
+    ],
+    "items": [
+      "Mac z układem Apple (M1 lub nowszym) z macOS 15 albo nowszym albo 64-bitowy komputer z Windows 10 lub 11. Przewodnik instalacji zawiera szczegóły dla <mac>Mac</mac> i <windows>Windows</windows>.",
+      "Konto Nessie w zespole, dla którego komputer ma pracować, otwarte w przeglądarce z wybranym tym zespołem. Do podłączenia własnego komputera nie potrzebujesz żadnej specjalnej roli.",
+      "Prywatny agent, należący do ciebie. W tym poradniku nazywa się <strong>Pomocnik kawiarni</strong>. Aby go utworzyć, zob. <agent>Utwórz swojego pierwszego agenta</agent>."
+    ]
+  },
+  "connect": {
+    "title": "1. Zainstaluj i podłącz Nessie Computer",
+    "steps": [
+      "Na komputerze, który podłączasz, otwórz <strong>Administracja</strong> → <strong>Komputery</strong> i naciśnij <strong>Pobierz dla Mac</strong> albo <strong>Pobierz dla Windows</strong>. Instalator się pobierze.",
+      "Zainstaluj go. Na Macu otwórz plik, przeciągnij <strong>Nessie Computer</strong> do Aplikacji, uruchom go i zezwól na jego pomocnika działającego w tle w Ustawieniach systemowych, jeśli macOS o to zapyta. W Windows uruchom instalator, sprawdź, czy wydawcą jest UnlikeOtherAI s.r.o., a potem otwórz <strong>Nessie Computer</strong> z menu Start. Aplikacja pokazuje ośmiocyfrowy kod.",
+      "W Nessie Computer naciśnij <strong>Otwórz Nessie, aby zakończyć</strong>. Nessie otworzy się w przeglądarce w oknie <strong>Dodaj komputer</strong>, które pokazuje komputer, do którego należy kod.",
+      "Sprawdź nazwę komputera i zespół, a następnie naciśnij <strong>Połącz</strong>. Nessie sprawdza połączenie i pokazuje <strong>Komputer połączony</strong> wraz z folderem, z którego mogą korzystać agenci: folderem o nazwie Nessie w twoim katalogu domowym.",
+      "Naciśnij <strong>Kontynuuj</strong>, nikomu tego nie udostępniaj i naciśnij <strong>Zapisz i wybierz agentów</strong>. Strona komputera otworzy się na karcie <strong>Agenci</strong>."
+    ],
+    "after": [
+      "Kod działa tylko raz i jest ważny dziesięć minut. Jeśli wygasł, weź nowy w Nessie Computer. <connect>Kroki połączenia</connect> obejmują pozostałe przypadki."
+    ]
+  },
+  "allow": {
+    "title": "2. Pozwól jednemu agentowi z niego korzystać",
+    "steps": [
+      "Włącz przełącznik obok <strong>Pomocnik kawiarni</strong>. Zapisuje się od razu, a agent może teraz korzystać z tego komputera w granicach, na jakie pozwala Nessie Computer.",
+      "Otwórz <strong>Administracja</strong> → <strong>Agenci</strong> → <strong>Moje</strong>, wybierz <strong>Pomocnik kawiarni</strong> i naciśnij <strong>Otwórz rozmowę</strong>. Otworzy się twoja prywatna rozmowa z agentem."
+    ]
+  },
+  "ask": {
+    "title": "3. Poproś agenta o zrobienie czegoś",
+    "text": [
+      "Pracę na komputerze zaczynasz z rozmowy. Wybierasz, co agent może tam zrobić, tylko dla tego jednego zlecenia."
+    ],
+    "steps": [
+      "Naciśnij przycisk <strong>Uruchom na komputerze</strong> w polu wiadomości. Otworzy się okno o tej samej nazwie, z <strong>Pomocnik kawiarni</strong> pod <strong>Agent</strong>.",
+      "W sekcji <strong>Co może robić</strong> wybierz <strong>Napisz i sprawdź szkic</strong>. Twój komputer pojawi się w sekcji <strong>Komputer</strong> jako <strong>Prywatny komputer</strong>. Wybierz go, jeśli nie jest jeszcze wybrany.",
+      "W polu <strong>Instrukcja</strong> wpisz: „Napisz plik o nazwie specials.txt z dzisiejszymi specjałami: ciasto marchewkowe za £3 i zupa pomidorowa za £4.50. Następnie wypisz, co zmieniłeś.”",
+      "Naciśnij <strong>Uruchom sesję na komputerze</strong>. Twoja instrukcja pojawi się w rozmowie, a agent pracuje i odpowiada, że utworzył <code>specials.txt</code>."
+    ]
+  },
+  "see": {
+    "title": "4. Zobacz, co zrobił",
+    "steps": [
+      "Otwórz <strong>Administracja</strong> → <strong>Komputery</strong>, wybierz swój komputer i wybierz <strong>Aktywność</strong>. W sekcji <strong>Czeka na twoją zgodę</strong> zobaczysz <strong>Zmiany w jednym pliku</strong>.",
+      "Otwórz folder Nessie w swoim katalogu domowym. Nie ma w nim <code>specials.txt</code>, bo agent zapisał zmianę w kopii, a ty jej jeszcze nie zatwierdziłeś."
+    ],
+    "after": [
+      "Na razie zostaw zmianę tam, gdzie jest. Zatwierdzenie wymaga potwierdzenia, kim jesteś. <activity>Sekcja aktywności komputera</activity> opisuje sprawdzanie zmian."
+    ]
+  },
+  "check": {
+    "title": "Sprawdź, czy się udało",
+    "text": [
+      "Udało się, jeśli odpowiedź agenta wymienia <code>specials.txt</code>, a karta <strong>Aktywność</strong> komputera pokazuje <strong>Zmiany w jednym pliku</strong>."
+    ],
+    "items": [
+      "<strong>Brak gotowego komputera</strong>, a potem powód, w oknie <strong>Uruchom na komputerze</strong>. Jeśli pisze, że żaden komputer nie jest tu udostępniony temu agentowi, włącz przełącznik agenta na karcie <strong>Agenci</strong> komputera. Jeśli pisze, że komputery, z których mógłby korzystać, są offline, obudź komputer i otwórz Nessie Computer: zob. <offline>Przywróć komputer do działania online</offline>.",
+      "Agent odpowiedział, ale nic nie czeka na zatwierdzenie. Zapytaj ponownie, wybierając <strong>Napisz i sprawdź szkic</strong>, i zostaw w instrukcji „wypisz, co zmieniłeś”, aby agent sprawdził swoją kopię."
+    ]
+  },
+  "next": {
+    "title": "Co dalej",
+    "items": [
+      "<whoCanUse>Zdecyduj, kto jeszcze może korzystać z komputera</whoCanUse>.",
+      "<operations>Zobacz, co jeszcze agent może zrobić z komputerem</operations>.",
+      "<codingTicket>Poproś agenta o napisanie kodu do zgłoszenia</codingTicket>.",
+      "<ownModel>Uruchom agenta na modelu na swoim komputerze</ownModel>."
+    ]
+  }
+}

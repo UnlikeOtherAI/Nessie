@@ -1,0 +1,243 @@
+{
+  "purpose": {
+    "title": "Waarvoor de loonadministratie dient",
+    "text": [
+      "In de loonadministratie houd je bij wie je betaalt en op welke voorwaarden, stel je elke loonronde samen, laat je die controleren en goedkeuren, en geef je loonstroken uit. Je betaalt vanaf je bankrekening en doet je aangiften zelf of via je salarisadministrateur; Nessie doet geen van beide."
+    ]
+  },
+  "where": {
+    "title": "Waar je het vindt",
+    "items": [
+      "Open in je team <strong>Financiën</strong>. Kies <strong>Loonadministratie</strong> voor loonrondes, <strong>Personen in loonadministratie</strong> voor personen en contracten, en <strong>Tijd en verlof</strong> voor uren en verlof.",
+      "Je eigen loonstroken, gegevens en uren staan onder <strong>Financiën</strong> › <strong>Mijn salaris en onkosten</strong>.",
+      "Werkgevers, afdelingen, goedkeuringsregels en loonrollen staan in <strong>Financiën-instellingen</strong>. Je opent die via het Financiën-menu of onder <strong>Admin</strong>."
+    ]
+  },
+  "before": {
+    "title": "Voordat je begint",
+    "text": [
+      "Accepteer de voorwaarden voor Financiën en controleer of Financiën voor je open staat: zie <finance>Financiën: begin hier</finance>. Iemand die Financiën in het menu ziet, heeft nog geen toegang tot salarissen totdat die persoon een loonrol heeft."
+    ]
+  },
+  "setup": {
+    "title": "Werkgevers en afdelingen instellen",
+    "text": [
+      "Je hebt de rol <strong>Loonadministratie instellen</strong> nodig. Elke werkgever is één bedrijf dat mensen betaalt."
+    ],
+    "steps": [
+      "Open <strong>Financiën-instellingen</strong> › <strong>Werkgevers en afdelingen instellen</strong> en kies <strong>Een werkgever toevoegen</strong>.",
+      "Kies het <strong>Land</strong> (een van de 27 EU-landen of het Verenigd Koninkrijk), en kies daarna <strong>Doorgaan</strong>. Het land van een werkgever kan later niet meer worden gewijzigd; voeg in dat geval een andere werkgever toe.",
+      "Vul de <strong>Wettelijke naam</strong>, de <strong>Loonregistratie</strong> en de <strong>Salarisadministrateur</strong> in, en kies daarna <strong>Doorgaan</strong>.",
+      "Stel de <strong>Betaalcyclus</strong> in (maandelijks of wekelijks), de uitbetalingsdag, wat er gebeurt <strong>Wanneer de uitbetalingsdag in het weekend valt</strong> en de datum bij <strong>Geldig vanaf</strong>, en kies daarna <strong>Opslaan</strong>.",
+      "Open de werkgever opnieuw om afdelingen toe te voegen: vul een <strong>Naam</strong> en een <strong>Kostenplaatscode</strong> in en kies <strong>Afdeling toevoegen</strong>. Wanneer je een afdeling verwijdert waar mensen in zitten, vraagt Nessie waar ze naartoe moeten."
+    ],
+    "after": [
+      "Onder <strong>Financiën-instellingen</strong> › <strong>Loonadministratie</strong> zet je <strong>Een tweede persoon moet goedkeuren</strong> aan of uit, stel je <strong>Anders dan vorige keer (%)</strong> in, en sla je de <strong>Vaste posten</strong> op (inkomsten, inhoudingen of werkgeverskosten die je met hun naam aan loonrondes toevoegt). Elke loonronde houdt de goedkeuringsregel aan waarmee hij is gestart."
+    ]
+  },
+  "roles": {
+    "title": "Rollen",
+    "text": [
+      "Loonrollen staan los van de rollen voor het kasboek. Om er een toe te kennen, open je <strong>Financiën-instellingen</strong> › <strong>Toegang</strong>, zoek je <strong>Loonrollen</strong>, kies je een <strong>Teamlid</strong>, vink je de rollen aan en kies je <strong>Rol opslaan</strong>. Voor een goedkeurder kies je ook de afdelingen die hij beheert, of <strong>Alle afdelingen, inclusief personen zonder afdeling</strong>. Om een rol te verwijderen, haal je het vinkje weg en sla je op.",
+      "Een teambeheerder die loondelegatie heeft gekregen, of een platformbeheerder, kan rollen toekennen. Een loonrol toekennen kan die persoon laten zien wat andere mensen verdienen."
+    ],
+    "terms": [
+      {
+        "term": "Loonadministrateur",
+        "meaning": "Bereidt de loonadministratie voor: personen, contracten en loonrondes."
+      },
+      {
+        "term": "Loongoedkeurder",
+        "meaning": "Controleert en keurt loonrondes goed voor de afdelingen die aan hem zijn toegewezen."
+      },
+      {
+        "term": "Loonadministratie instellen",
+        "meaning": "Stelt werkgevers, afdelingen, goedkeuringsregels en vaste posten in."
+      },
+      {
+        "term": "Accountant (alleen lezen)",
+        "meaning": "Leest loonadministratiegegevens zonder ze te wijzigen."
+      }
+    ],
+    "after": [
+      "Eén persoon kan meerdere rollen hebben. Het downloaden van werkdocumenten vraagt een eigen exportrecht."
+    ]
+  },
+  "singleAdmin": {
+    "title": "Als je de enige beheerder bent",
+    "text": [
+      "Ben je de enige eigenaar of beheerder van het team, dan kun je jezelf loonrollen toekennen."
+    ],
+    "steps": [
+      "Open <strong>Financiën-instellingen</strong> › <strong>Toegang</strong> en kies onder <strong>Loonrollen</strong> <strong>Jezelf</strong> als teamlid.",
+      "Vink <strong>Loonadministrateur</strong> aan om loonrondes voor te bereiden en <strong>Loonadministratie instellen</strong> om werkgevers in te richten. Wil je je eigen loonrondes goedkeuren, vink dan ook <strong>Loongoedkeurder</strong> aan.",
+      "Kies <strong>Rol opslaan</strong>.",
+      "Open voordat je je eerste loonronde start <strong>Financiën-instellingen</strong> › <strong>Loonadministratie</strong> en zet <strong>Een tweede persoon moet goedkeuren</strong> uit."
+    ],
+    "after": [
+      "Met die instelling aan kan de persoon die een ronde heeft voorbereid, die ronde niet zelf goedkeuren. Een wijziging van de instelling verandert geen bestaande loonrondes."
+    ]
+  },
+  "people": {
+    "title": "De personen toevoegen die je betaalt",
+    "steps": [
+      "Open in <strong>Financiën</strong> de <strong>Personen in loonadministratie</strong> en kies <strong>Een persoon toevoegen</strong>.",
+      "Kies de werkgever, vul het <strong>Personeelsnummer</strong> en de <strong>Naam op loonstroken</strong> in, en gebruik indien gewenst <strong>Een teamlid koppelen (optioneel)</strong>, zodat die persoon kan inloggen en de eigen gegevens kan zien. Kies <strong>Een persoon toevoegen</strong>.",
+      "Kies op de pagina van de persoon <strong>Salaris of contract wijzigen</strong>. Vul de datum in waarop de voorwaarden ingaan, de functietitel, het land, de valuta, de <strong>Betaalfrequentie</strong>, het <strong>Basisloon per betaalperiode</strong> en een reden in, en kies daarna <strong>Contractvoorwaarden opslaan</strong>."
+    ],
+    "after": [
+      "Wil je later de naam op de loonstrook corrigeren, kies dan <strong>Naam op loonstrook bewerken</strong> en geef een reden. Loonstroken die al zijn uitgegeven, behouden de naam waarmee ze zijn uitgegeven.",
+      "Een gekoppeld teamlid ziet de loonstroken die zijn afgerond zolang de koppeling bestaat. <strong>Teamlid wijzigen</strong> past de koppeling aan, en het verwijderen ervan beëindigt hun toegang."
+    ]
+  },
+  "payRuns": {
+    "title": "Lonen verwerken",
+    "steps": [
+      "Kies in <strong>Loonadministratie</strong> <strong>Een loonronde starten</strong> en selecteer de werkgever. Controleer de voorgestelde wekelijkse of maandelijkse data, pas indien nodig de periode en de <strong>Uitbetalingsdag</strong> aan, en kies de valuta. Voor de Britse loonadministratie controleer je ook de <strong>Betaaldatum voor UK-belasting</strong>; die wordt gebruikt voor PAYE.",
+      "Open elke persoon en leg het loon vast. Kies <strong>Bedragen handmatig invoeren</strong> en vermeld waar de cijfers vandaan komen, gebruik <strong>Loon berekenen</strong> waar Nessie kan rekenen, of haal bedragen uit een bestand. Wil je een vaste post gebruiken, kies dan <strong>Regelmatig loonbestanddeel toevoegen</strong> en vul het bedrag in.",
+      "Open <strong>Wat er veranderd is</strong> om het ontvangen loon te vergelijken met de vorige afgeronde ronde voor dezelfde werkgever en valuta, en <strong>Totalen</strong> voor subtotalen per afdeling. Je ziet alleen de personen en totalen waartoe je toegang hebt.",
+      "Neem vóór de goedkeuring iedereen op die recht heeft op loon, of laat iemand weg met een reden: <strong>Over deze periode geen loon verschuldigd</strong> of <strong>Wordt later betaald</strong>, plus een notitie.",
+      "Kies <strong>Loonronde goedkeuren</strong> en bevestig dat je de bedragen hebt gecontroleerd.",
+      "Kies <strong>Afronden en loonstroken uitgeven</strong>. Daarmee worden de cijfers vergrendeld en worden de loonstroken uitgegeven."
+    ],
+    "after": [
+      "Het tabblad <strong>Aandacht nodig</strong> op de pagina Loonadministratie toont rondes die op jouw goedkeuring wachten, goedgekeurde rondes die klaar zijn om af te ronden, en personen van wie gegevens ontbreken.",
+      "Voor uitgesteld loon open je de opvolging van de oorspronkelijke periode via <strong>Aandacht nodig</strong>. Dekt een loonstrook al overlappende data, controleer die dan en kies daarna <strong>Resterend loon invoeren</strong> of <strong>Bevestigen dat de loonstroken al het loon dekken</strong>, en leg de reden vast."
+    ]
+  },
+  "time": {
+    "title": "Uren en absenties vastleggen",
+    "steps": [
+      "Open <strong>Financiën</strong> › <strong>Tijd en verlof</strong> en selecteer de <strong>Betaalperiode</strong> en een persoon.",
+      "Vul per dag de normale uren, eventuele overuren of een afwezigheid in en kies <strong>Dag opslaan</strong>. Stel uurtarieven in met <strong>Uurtarieven en tijd</strong> in het contract van de persoon.",
+      "Controleer de invoer en kies <strong>Uren voor loon goedkeuren</strong>."
+    ],
+    "after": [
+      "Om je eigen tijd vast te leggen, open je <strong>Financiën</strong> › <strong>Mijn salaris en onkosten</strong> › <strong>Tijd en verlof</strong> en kies je <strong>Mijn uren bevestigen</strong> zodra ze compleet zijn. Het tabblad verschijnt wanneer er een betaalperiode voor jou is.",
+      "Een betaalperiode die een loonronde heeft gebruikt, is vergrendeld.",
+      "Om uren uit een bestand te laden, kies je <strong>Uren importeren</strong> en volg je <import>de importstappen hieronder</import>. Koppel het personeelsnummer, de datum en de uren, en noem elke kolom met overuren naar het afgesproken tarief."
+    ]
+  },
+  "import": {
+    "title": "Personen, uren of loonbedragen importeren",
+    "text": [
+      "Plak cellen of kies een UTF-8-CSV-, TSV- of XLSX-bestand met één blad en kolomkoppen. Een bestand kan maximaal 200 rijen, 32 kolommen en 256 KiB bevatten. Sla formules eerst op als waarden."
+    ],
+    "steps": [
+      "Voor personen en contracten open je <strong>Personen in loonadministratie</strong> en kies je <strong>Personen importeren</strong>. Voor bedragen van je salarisadministrateur open je een concept-loonronde en kies je <strong>Bedragen importeren</strong>.",
+      "Kies het bestand of plak de cellen, kies daarna <strong>Kolommen koppelen</strong> en stel in wat elke kolom bevat.",
+      "Kies <strong>Controleren</strong>, corrigeer of sla de rijen over die Nessie markeert, en kies <strong>Importeren</strong>. Bij een rij die een nieuwe persoon aanmaakt, kun je een lid van het huidige team koppelen."
+    ],
+    "after": [
+      "<strong>Eerdere imports</strong> bewaart de originele bestanden. Je kunt een import van personen ongedaan maken zolang niets zijn gegevens gebruikt. De geschiedenis van een ronde toont zijn bedrag- en urenimports; kies <strong>Deze import ongedaan maken</strong> zolang de geïmporteerde posten ongewijzigd zijn en de ronde nog een concept is."
+    ]
+  },
+  "corrections": {
+    "title": "Een fout corrigeren",
+    "text": [
+      "Kies op basis van wat er fout was: de contractvoorwaarden, of de cijfers in een afgeronde ronde."
+    ],
+    "steps": [
+      "Bij foute voorwaarden open je de persoon onder <strong>Personen in loonadministratie</strong> en kies je <strong>Een fout herstellen</strong>. Selecteer de versie, vul de juiste gegevens in en geef een reden. Nessie toont de vergrendelde loonrondes die de oude voorwaarden hebben gebruikt; bij een afgeronde ronde kies je <strong>Correctie voorbereiden</strong>.",
+      "Bij foute cijfers open je de afgeronde ronde, kies je <strong>Deze ronde corrigeren</strong>, geef een reden en kies <strong>De correctie aanmaken</strong>.",
+      "Vul in het correctieconcept alleen het verschil in, met een negatief bedrag om een regel te verlagen. Keur het daarna goed en rond het af zoals elke andere ronde."
+    ],
+    "after": [
+      "De oorspronkelijke loonstroken blijven zoals ze zijn uitgegeven. Kies <strong>Het is vanaf een datum gewijzigd</strong> in plaats van <strong>Een fout herstellen</strong> wanneer de voorwaarden zijn gewijzigd maar niet fout waren."
+    ]
+  },
+  "payments": {
+    "title": "Vastleggen wie is betaald",
+    "text": [
+      "Betaal eerst vanaf je bankrekening. Nessie stuurt geen geld."
+    ],
+    "steps": [
+      "Open de afgeronde ronde en het tabblad <strong>Betalingen</strong>. Kies <strong>Betalingslijst downloaden</strong> als je die voor je bank nodig hebt.",
+      "Kies <strong>Als betaald markeren</strong> en haal het vinkje weg bij iedereen die nog niet is betaald.",
+      "Vul de datum, een label voor de gebruikte rekening en eventueel een betalingsreferentie in, en kies daarna <strong>Betalingsregistratie opslaan</strong>. Zet geen volledige rekeningnummers in deze velden."
+    ],
+    "after": [
+      "Om een registratie ongedaan te maken, kies je <strong>„Als betaald markeren” ongedaan maken</strong> en geef je een reden. Het origineel blijft in de <strong>Betalingsgeschiedenis</strong>. De betaaldatum gebruikt de tijdzone voor rapportage van het Financiën-boek, die UTC is zolang die niet is ingesteld. Belasting en verzekering die aan de overheid verschuldigd zijn, worden hier niet vastgelegd."
+    ]
+  },
+  "payslips": {
+    "title": "Uw loonstroken vinden",
+    "steps": [
+      "Open <strong>Financiën</strong> › <strong>Mijn salaris en onkosten</strong> › <strong>Loonstroken</strong>.",
+      "Kies onder <strong>Bevestig dat jij het bent</strong> de optie <strong>Code versturen</strong> en voer de zescijferige code van je aanmeldservice in, plus je authenticatorcode als daarom wordt gevraagd.",
+      "Open een betaalperiode om de loonstrook te bekijken, of kies <strong>Loonstrook downloaden</strong>."
+    ],
+    "after": [
+      "Het tabblad verschijnt zodra er loonstroken aan je aanmelding zijn gekoppeld. Loonadministratiemedewerkers openen de loonstroken van anderen vanuit een afgeronde ronde; hun eigen loonstroken openen ze hier."
+    ]
+  },
+  "myDetails": {
+    "title": "Controleer je salarisgegevens",
+    "steps": [
+      "Open <strong>Financiën</strong> › <strong>Mijn salaris en onkosten</strong> › <strong>Mijn gegevens</strong> en bevestig je identiteit.",
+      "Om een wijziging door te geven, kies je <strong>Loonadministratie laten weten dat er iets is gewijzigd</strong>, kies je <strong>Naam op loonstroken</strong>, <strong>Belasting of verzekering</strong> of <strong>Iets anders</strong>, zeg wat het moet zijn en voeg een datum toe als je die weet, en kies daarna <strong>Naar loonadministratie sturen</strong>.",
+      "Volg het resultaat onder <strong>Wijzigingsverzoeken</strong>. Zolang een verzoek wacht, kun je het <strong>Intrekken</strong>."
+    ],
+    "after": [
+      "Alleen je loonadministratieteam kan het verzoek lezen. Voor wijzigingen van bankrekening of adres neem je contact op met de loonadministratie via je gebruikelijke beveiligde kanaal. Loonadministratiemedewerkers beoordelen verzoeken onder <strong>Personen in loonadministratie</strong>."
+    ]
+  },
+  "countryRules": {
+    "title": "Wat Nessie per land berekent",
+    "text": [
+      "Je kunt altijd de cijfers van je salarisadministrateur invoeren. Nessie heeft ook rekenregels voor alle 27 EU-landen en het Verenigd Koninkrijk, maar elke regel dekt één smal, veelvoorkomend geval voor 2026 (in het Verenigd Koninkrijk het belastingjaar 2026–27). Dat een land in de lijst staat, betekent niet dat jouw medewerker erin past.",
+      "Een berekening heeft een volledige kalendermaand nodig, of een volledige week voor Ierland en het Verenigd Koninkrijk, en een basisloon dat het volledige brutoloon in contant geld voor die betaling is. Voor verschillende landen moet de uitbetalingsdag bovendien in de gewerkte maand vallen. De regels voor het Verenigd Koninkrijk nemen het gewone loon per week of per maand voor personen die geen directeur zijn, en laten pensioenen, leningen en onregelmatige betalingen buiten beschouwing. De regels voor Duitsland gelden voor Beieren, belastingklasse I en één zorgverzekeraar."
+    ],
+    "steps": [
+      "Open op de pagina van de persoon <strong>Gegevens over belasting en verzekering</strong>, beantwoord de vragen voor hun land, vermeld waar de informatie vandaan komt en kies <strong>Gegevens opslaan</strong>.",
+      "Open in een concept-ronde de persoon en kies <strong>Berekening voorvertonen</strong> onder <strong>Loon berekenen</strong>.",
+      "Controleer de cijfers en kies <strong>Deze bedragen gebruiken</strong>. Kan Nessie niet rekenen, dan zegt het waarom of toont het wat ontbreekt; voer de cijfers van de salarisadministrateur dan handmatig in."
+    ],
+    "after": [
+      "Controleer berekende cijfers voordat je ze goedkeurt. Sommige regels gelden alleen voor een deel van 2026. Een berekening wordt niet aangeboden in een correctieronde. Nessie doet geen aangiften en betaalt geen belasting aan de autoriteiten."
+    ]
+  },
+  "papers": {
+    "title": "Je accountant de werkdocumenten geven",
+    "text": [
+      "Een loonadministrateur of accountant met onbeperkt exportrecht voor de loonadministratie kan op een afgeronde ronde <strong>Downloaden voor accountant</strong> of <strong>ZIP van de ronde downloaden</strong> gebruiken. Bevat de download je eigen loon, dan bevestig je eerst je identiteit. Voor een hele maand gebruik je <strong>Loonwerkdocumenten downloaden</strong> op de pagina Maandafsluiting: zie <ledger>Grootboek, rapporten en maandafsluiting</ledger>."
+    ]
+  },
+  "words": {
+    "title": "Wat de woorden betekenen",
+    "terms": [
+      {
+        "term": "Concept",
+        "meaning": "De ronde wordt voorbereid en de cijfers kunnen nog veranderen."
+      },
+      {
+        "term": "Goedgekeurd",
+        "meaning": "Een goedkeurder heeft de ronde ondertekend; ze wacht om afgerond te worden."
+      },
+      {
+        "term": "Afgerond",
+        "meaning": "De loonstroken zijn uitgegeven en de cijfers zijn vergrendeld."
+      },
+      {
+        "term": "Gegevens nodig",
+        "meaning": "Bij de persoon ontbreken voorwaarden of bedragen."
+      },
+      {
+        "term": "Handmatig ingevoerd",
+        "meaning": "Iemand heeft de cijfers ingetypt."
+      },
+      {
+        "term": "Berekend door Nessie",
+        "meaning": "Nessie heeft de cijfers berekend op basis van de landregels."
+      }
+    ]
+  },
+  "good": {
+    "title": "Goed om te weten",
+    "items": [
+      "De loonadministratie hoort bij het geselecteerde team. Elk team heeft zijn eigen werkgevers, personen en rondes.",
+      "Nessie verplaatst geen geld, doet geen aangiften en dient niets in bij een overheidsinstantie.",
+      "Loonadministratiegegevens bewaren zolang de wet vereist is, is jouw verantwoordelijkheid; vraag je accountant hoe lang dat is."
+    ]
+  }
+}

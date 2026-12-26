@@ -30,15 +30,44 @@
         "Chun an scarbhileog a úsáid mar liosta le colúin chlóscríofa, roghnaigh <strong>Make a table from this</strong>. <tables>Iompórtáil isteach i Tables é</tables> chun oibriú le cóip ar leith dá leagan sábháilte deireanach."
       ]
     },
+    "openFile": {
+      "title": "Oscail comhad atá sna Doiciméid cheana",
+      "text": [
+        "Is féidir .xlsx, .csv nó .tsv a bheith sna Doiciméid mar chomhad seachas mar spreadsheet, mar shampla ceann a sábháladh ó chomhrá. Is féidir é a léamh ansin, agus é a iompú ina spreadsheet chun é a athrú."
+      ],
+      "steps": [
+        "Oscail roghchlár an chomhaid, nó oscail an comhad.",
+        "Roghnaigh <strong>Oscail mar spreadsheet</strong>. Léann Nessie an comhad agus osclaíonn sé spreadsheet nua sa fhillteán céanna."
+      ],
+      "after": [
+        "Fanann an comhad bunaidh san áit ina bhfuil sé, gan athrú. Tá sé difriúil ó chomhad a thabhairt isteach ó do ríomhaire: déanann sin spreadsheet díreach. Chun comhad a roghnú do fhillteán amháin, cliceáil ar dheis ar chuid fholamh den fhillteán agus roghnaigh <strong>Ó .xlsx, .csv nó .tsv</strong>.",
+        "Ní mór duit an fillteán a chur in eagar. Tá an rogha liath ar chomhad .xls ársa: sábháil mar .xlsx é agus uaslódáil sin."
+      ]
+    },
     "edit": {
       "title": "Oibrigh sa ghreille",
       "items": [
         "<strong>Foirmlí agus formáidiú.</strong> Oibríonn foirmlí, formáidí uimhreacha, clónna, dathanna, teorainneacha, sraitheanna agus colúin reoite, agus roinnt leathanach i spreadsheet amháin. Taispeánann nó folaíonn <strong>Formáid</strong> barra uirlisí an fhormáidithe.",
         "<strong>Sórtáil.</strong> Roghnaigh raon agus brúigh <strong>Sórtáil…</strong>. Sórtáil de réir colún amháin nó níos mó, agus tic <strong>Tá sraith ceannteideal ag na sonraí</strong> chun na ceannteidil a choinneáil ag barr.",
-        "<strong>Scagaire.</strong> Cuireann <strong>Scagaire</strong> scagaire le gach colún. Scag de réir na luachanna a thic tú, nó de réir coinníll mar <strong>Níos mó ná</strong> nó <strong>Téacs ina bhfuil</strong>. Liostálann an stiall os cionn na greille na scagairí in úsáid; baineann <strong>Glan uile</strong> iad.",
+        "<strong>Filter.</strong> <strong>Scagaire</strong> cuireann scagaire le gach colún. Scag de réir na luachanna a sheiceálann tú, nó de réir coinníolla mar <strong>Níos mó ná</strong> nó <strong>Téacs go bhfuil</strong>. Liostaíonn an stiall os cionn an ghraif na scagairí in úsáid; <strong>Glan iad uile</strong> bainean iad. Tar éis luachanna a athrú, seiceálann <strong>Cuir i bhfeidhm arís</strong> na sraitheanna arís i gcoinne na scagairí.",
         "<strong>Aimsigh &amp; cuir in ionad.</strong> Cuardaigh an bileog seo, gach bileog nó raon, le roghanna chun cás a mheaitseáil, cealla iomlána a mheaitseáil, cuardach laistigh de fhoirmlí nó úsáid abairtí rialta.",
         "<strong>Lánscáileán.</strong> Líonann sé an fhuinneog leis an ngreille.",
         "<strong>Ar fhón nó ar tháibléad.</strong> Sna haipeanna, tapáil cill chun í a roghnú agus tapáil arís í chun í a chur in eagar. Tarraing na hanlaí cruinne chun raon a roghnú, nó tapáil ceannteideal chun sraith nó colún iomlán a roghnú. Agus foirmle á scríobh agat, cuireann tapáil ar chill a seoladh isteach. Chun leithead colúin a athrú, roghnaigh an colún agus tarraing an greim ar a cheannteideal."
+      ]
+    },
+    "formulas": {
+      "title": "Úsáid foirmiúlacha agus roinnt bileoga",
+      "text": [
+        "Scríobh foirmle i gcill nó sa bharra foirmle os cionn an ghraif, ag tosú le =. Is féidir léi tagairt a dhéanamh do chealla ar bhileoga eile."
+      ],
+      "items": [
+        "<strong>I mbrabhsálaí.</strong> Is iad na cluaisíní ag an mbun na bileoga. Úsáid an cnaipe plus chun ceann a chur leis, agus déan cliceáil dhúbailte ar chluaisín chun athainmniú.",
+        "Cliceáil ar dheis ar chluaisín, nó brúigh a saighead, chun an bhileog a bhogadh ar chlé nó ar dheis, a hathainmniú, a dath a athrú, a dhúblú, a folú nó a scriosadh. Ní féidir an bhileog dhofheicthe dheireanach a fholú ná a scriosadh.",
+        "Liostaíonn cnaipe liosta na mbileog, in aice leis an plus, gach bileog. Roghnaigh bileog folaithe ansin chun í a thaispeáint arís.",
+        "<strong>San aip.</strong> Tá <strong>Bileoga</strong> faoin ngraf agus <strong>Cuir bileog leis</strong>, <strong>Athainmnigh…</strong>, <strong>Dúblaigh</strong>, <strong>Dath an chluaisín</strong>, <strong>Bog ar chlé</strong>, <strong>Bog ar dheis</strong>, <strong>Folaigh</strong>, <strong>Taispeáin</strong> agus <strong>Scrios</strong> ann."
+      ],
+      "after": [
+        "Ní oibríonn na haipeanna foirmiúlacha iad féin. Taispeántar foirmle a scríobhann tú ann mar a scríobhadh í go dtí go seolann Nessie an toradh ar ais, mar sin fanann sí mar sin fad a bhíonn tú as líne."
       ]
     },
     "together": {

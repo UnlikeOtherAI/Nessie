@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Ce veți face",
+    "text": [
+      "Veți conecta Claude la Nessie, veți alege ce poate face, îl veți întreba ce proiecte are echipa dvs. și îl veți pune să creeze un tichet. Veți găsi și unde îl puteți deconecta."
+    ],
+    "items": [
+      "Un cont Nessie într-o echipă care are cel puțin un proiect al cărui panou îl puteți modifica. Dacă nu aveți niciunul, faceți mai întâi <project>primul dvs. proiect</project>.",
+      "Un cont Claude care vă permite să adăugați un conector. Pe un plan Team sau Enterprise, un proprietar îl adaugă pentru toată lumea; vedeți <claude>conectarea Claude</claude>.",
+      "O organizație care permite programe conectate. Administratorii ei pot <organisation>dezactiva asta</organisation>."
+    ]
+  },
+  "add": {
+    "title": "1. Adăugați Nessie în Claude",
+    "steps": [
+      "În Claude pe web sau în Claude Desktop, deschideți Personalizare › Conectori, selectați Adăugați și alegeți opțiunea de conector web personalizat. Claude afișează un formular pentru conectorul nou.",
+      "Numiți-l Nessie, introduceți adresa afișată sub acești pași ca URL și selectați Continuați. Claude afișează setările pe care le-a găsit.",
+      "Alegeți Conectați-vă acum și Înregistrare automată pentru clientul OAuth, apoi terminați adăugarea conectorului. Browserul dvs. deschide Nessie."
+    ]
+  },
+  "allow": {
+    "title": "2. Permiteți conexiunea în Nessie",
+    "steps": [
+      "Dacă Nessie întreabă unde să verificați conexiunea, alegeți <strong>Continuați în browser</strong> și conectați-vă dacă vi se cere.",
+      "Dacă vedeți <strong>Cu ce echipă doriți să vă conectați?</strong>, alegeți echipa care are proiectul dvs. Se deschide fereastra <strong>Conectați un program</strong>.",
+      "Verificați contul, echipa și adresa la care vă veți întoarce și faptul că permisiunile includ <strong>Citirea panourilor</strong> și <strong>Modificarea panourilor</strong>. Lăsați celelalte alegeri așa cum sunt.",
+      "Selectați <strong>Allow</strong>. Vă întoarceți la Claude, care are acum Nessie ca conector."
+    ],
+    "after": [
+      "Permiteți o conexiune doar când ați pornit-o chiar dvs. Claude poate face atunci în această echipă ce poate face propriul dvs. cont, în limitele permisiunilor de pe ecranul acela."
+    ]
+  },
+  "ask": {
+    "title": "3. Întrebați despre lucrul echipei dvs.",
+    "steps": [
+      "Începeți un chat nou în Claude și trimiteți „Listează-mi proiectele din Nessie”. Dacă Claude cere permisiune înainte să folosească un instrument, permiteți-o. Răspunsul numește proiectele pe care le puteți vedea în acea echipă."
+    ]
+  },
+  "change": {
+    "title": "4. Lăsați Claude să creeze un tichet",
+    "steps": [
+      "În același chat, trimiteți „Creează un tichet numit Rezervă curățătorul de geamuri în proiectul Amenajare magazin”, folosind numele unuia dintre proiectele dvs. Claude spune ce tichet a creat.",
+      "În Nessie, deschideți panoul acelui proiect. Tichetul nou este acolo, iar echipa dvs. îl vede ca pe oricare altul."
+    ]
+  },
+  "disconnect": {
+    "title": "5. Aflați unde să-l deconectați",
+    "steps": [
+      "În Nessie, deschideți meniul contului, alegeți <strong>Setările dvs.</strong> › <strong>Securitate</strong> și selectați <strong>Nessie MCP</strong>. Lista are titlul <strong>Programe conectate ca dvs.</strong>.",
+      "Găsiți Claude în listă. <strong>Revocați</strong> de pe rândul lui îi încheie accesul imediat, fără să mai întrebe, deci apăsați-l doar când vreți să deconectați."
+    ]
+  },
+  "check": {
+    "title": "Verificați că a mers",
+    "text": [
+      "Tichetul este pe panoul proiectului, iar Claude apare sub <strong>Programe conectate ca dvs.</strong> ca <strong>Activă</strong>.",
+      "Dacă Nessie spune <strong>Această cerere de conectare a expirat sau a fost deja răspunsă.</strong>, ecranul de aprobare a așteptat mai mult de zece minute sau a fost deja folosit. Începeți din nou din Claude. Dacă Claude spune că lipsește o permisiune, revocați conexiunea, conectați-vă din nou și bifați permisiunea respectivă. Vedeți <trouble>dacă ceva nu merge</trouble>."
+    ]
+  },
+  "next": {
+    "title": "Ce urmează",
+    "items": [
+      "Vedeți <can>ce poate face o aplicație conectată</can>.",
+      "Conectați <chatgpt>ChatGPT</chatgpt> în schimb sau în plus.",
+      "<teams>Adăugați o altă echipă</teams> la conexiune."
+    ]
+  }
+}

@@ -1,0 +1,233 @@
+{
+  "purpose": {
+    "title": "Para qué sirven los trabajos por lotes",
+    "text": [
+      "Un trabajo por lotes recorre una lista elemento a elemento: investiga cada empresa de una spreadsheet, o resume cada registro de un archivo. Un modelo hace la misma tarea con cada elemento, y Nessie guarda todos los resultados.",
+      "El menú llama a la función <strong>Trabajos por lotes</strong>. Sus páginas llaman a cada uno un conjunto de tareas. Es lo mismo."
+    ]
+  },
+  "where": {
+    "title": "Dónde encontrarlos",
+    "items": [
+      "<strong>Admin</strong> → <strong>Automatizaciones</strong> → <strong>Trabajos por lotes</strong> → <strong>Nuevo conjunto de tareas</strong>.",
+      "En Documentos, abre un archivo CSV, TSV, SQLite, JSON o JSON Lines, y luego <strong>Más acciones del archivo</strong> → <strong>Procesar con trabajo por lotes</strong>. En un libro de Excel subido, elige <strong>Procesar filas</strong>.",
+      "Abre un conjunto de tareas de la lista para ver su progreso y sus elementos.",
+      "Las aplicaciones de teléfono y tableta también tienen Trabajos por lotes en Automatizaciones."
+    ]
+  },
+  "before": {
+    "title": "Antes de empezar",
+    "items": [
+      "Necesitas un modelo que haga el trabajo: uno de los modelos de tu organización, uno de tu propio plan de modelos, o un modelo local en un ordenador conectado a Nessie. Consulta <models>Modelos locales</models>.",
+      "Para un archivo como entrada, súbelo primero a <documents>Documentos</documents>.",
+      "Un conjunto de tareas es tuyo. Pertenece al equipo que has seleccionado, y solo tú puedes verlo y ejecutarlo."
+    ]
+  },
+  "create": {
+    "title": "Crea un conjunto de tareas",
+    "steps": [
+      "Elige <strong>Nuevo conjunto de tareas</strong>.",
+      "Ponle un <strong>Nombre</strong> y un <strong>Objetivo</strong>.",
+      "En <strong>Instrucciones compartidas</strong>, di qué hay que hacer con cada elemento, cómo debe ser el resultado y cómo indicar que no se ha encontrado nada.",
+      "Elige el procesador, la entrada, la salida y, si quieres, un agente que continúe después.",
+      "Elige <strong>Crear conjunto de tareas</strong>. Se guarda como <strong>Borrador</strong>; no se ejecuta nada hasta que lo inicies."
+    ],
+    "after": [
+      "Mientras un conjunto de tareas esté sin terminar, abre <strong>Editar conjunto de tareas</strong> en su página para cambiarlo. Los cambios se guardan a medida que los haces. No puedes editar mientras un elemento se esté ejecutando, y el archivo de entrada queda fijo una vez que el conjunto tiene elementos."
+    ]
+  },
+  "processor": {
+    "title": "Elige quién procesa cada elemento",
+    "terms": [
+      {
+        "term": "Modelo procesador",
+        "meaning": "El modelo que trabaja con los elementos. Un modelo local nunca recurre a un modelo en la nube."
+      },
+      {
+        "term": "Herramientas de investigación",
+        "meaning": "<strong>Sin investigación web</strong>, o <strong>Búsqueda configurada del procesador</strong>. Un modelo local necesita la búsqueda de Ollama configurada en su ordenador; sin ella, el trabajo se detiene y lo indica."
+      },
+      {
+        "term": "Solicitudes en paralelo entre conjuntos de tareas",
+        "meaning": "Cada conjunto de tareas ejecuta un elemento cada vez. Esto limita cuántos conjuntos de tareas usan el mismo procesador a la vez. Por defecto es 1."
+      },
+      {
+        "term": "Intentos máximos por elemento",
+        "meaning": "Cuántas veces se intenta un elemento que falla antes de que el conjunto se detenga. Por defecto son 3 y el máximo es 10."
+      }
+    ]
+  },
+  "input": {
+    "title": "Elige la entrada",
+    "text": [
+      "Elige un archivo en <strong>Archivo de entrada</strong>, o déjalo vacío y añade los elementos tú mismo. El conjunto usa la versión que elegiste, aunque el archivo se edite después."
+    ],
+    "terms": [
+      {
+        "term": "Formato del archivo",
+        "meaning": "CSV, TSV, XLSX, SQLite, JSON o JSON Lines. Nessie lo rellena a partir del archivo; cámbialo si ha adivinado mal."
+      },
+      {
+        "term": "Hoja de trabajo, Tabla y Ruta de registro",
+        "meaning": "Dónde están los registros: la <strong>Hoja</strong> de un libro, la <strong>Tabla</strong> de SQLite (obligatoria), o la <strong>Ruta de registro</strong> en JSON. Deja vacía la ruta de registro si el archivo es una lista en el nivel superior."
+      },
+      {
+        "term": "Fila de encabezado, Primera fila y Última fila",
+        "meaning": "La fila con los nombres de los campos, normalmente la 1, y el rango que se procesa. Deja vacías la primera y la última fila para procesarlo todo."
+      },
+      {
+        "term": "Campo clave",
+        "meaning": "Opcional. Un campo que identifica cada registro, como company_id."
+      },
+      {
+        "term": "Campos de entrada",
+        "meaning": "Qué campos recibe cada elemento, uno por línea como <code>nombre = campo de origen o número de columna</code>. Déjalo vacío para incluirlos todos."
+      }
+    ]
+  },
+  "manual": {
+    "title": "Añade elementos tú mismo",
+    "steps": [
+      "Crea el conjunto de tareas sin archivo de entrada.",
+      "En su página, elige <strong>Añadir concepto</strong> mientras siga siendo un borrador.",
+      "Escribe las <strong>Instrucciones del elemento</strong>. Pon el <strong>Tipo de entrada</strong> en Texto o JSON y rellena los <strong>Datos de entrada</strong> si el elemento los necesita.",
+      "Si el elemento se basa en otros anteriores, elígelos en <strong>Agregar un requisito previo</strong>. Sus resultados se pasan a este elemento.",
+      "Elige <strong>Añadir concepto</strong>. Los elementos se ejecutan en el orden mostrado."
+    ]
+  },
+  "output": {
+    "title": "Elige dónde van los resultados",
+    "text": [
+      "Cada resultado se guarda en el conjunto de tareas. <strong>Guardar resultados como</strong> decide si Nessie también escribe un archivo."
+    ],
+    "terms": [
+      {
+        "term": "Resultados en este conjunto de tareas",
+        "meaning": "Sin archivo. Abre cada elemento para leer su resultado."
+      },
+      {
+        "term": "Archivos en Documentos",
+        "meaning": "Un archivo de <strong>Texto</strong> o de <strong>Líneas JSON</strong> en la <strong>Carpeta de destino</strong> que elijas."
+      },
+      {
+        "term": "Una nueva hoja de cálculo de Excel",
+        "meaning": "Un nuevo libro en la carpeta de destino. En <strong>Columnas de resultados</strong>, escribe una columna por línea como <code>nombre de columna = campo de resultado</code>; el modelo debe devolver esos campos."
+      },
+      {
+        "term": "Conservar las columnas originales",
+        "meaning": "Copia cada fila de una entrada de Excel en el nuevo libro y añade una columna de Estado de la investigación y tus columnas de resultados. Necesita una hoja y una fila de encabezado. No se copian otras hojas, el formato ni las fórmulas, y tu archivo no se modifica."
+      }
+    ]
+  },
+  "receiver": {
+    "title": "Entrega los resultados a un agente",
+    "steps": [
+      "En <strong>Receptor (opcional)</strong>, elige un <strong>Agente receptor</strong>.",
+      "Elige la <strong>Conversación del receptor</strong> donde debe continuar.",
+      "Escribe las <strong>Instrucciones del receptor</strong>. Cuando el conjunto termina, el agente recibe los resultados junto con ellas."
+    ],
+    "after": [
+      "La página del conjunto muestra la entrega como <strong>No enviado</strong>, <strong>Pendiente</strong>, <strong>Entregado</strong> o <strong>Bloqueada</strong>. Si está bloqueada, revisa la conversación y elige <strong>Reintentar entrega</strong>. Los elementos terminados no se vuelven a ejecutar. Estar en una conversación no permite, por sí solo, que un agente comparta allí datos que los demás no puedan ver."
+    ]
+  },
+  "run": {
+    "title": "Inicia, pausa y cancela",
+    "steps": [
+      "Elige <strong>Iniciar procesamiento</strong>. Primero se importa un archivo, y luego los elementos se ejecutan uno a uno.",
+      "Sigue el recuento de elementos completados. <strong>Abrir elemento actual</strong> muestra el que se ejecuta ahora, y <strong>Actualizar</strong> lee el estado más reciente.",
+      "Para detenerlo un rato, elige <strong>Pausar conjunto de tareas</strong>. El elemento actual se detiene y luego el conjunto espera. <strong>Reanudar conjunto de tareas</strong> continúa y conserva los resultados terminados.",
+      "Para detenerlo definitivamente, elige <strong>Cancelar conjunto de tareas</strong>. Un conjunto cancelado no se puede reanudar."
+    ],
+    "after": [
+      "Cuando termina, <strong>Abrir salida guardada</strong> abre el archivo, y <strong>Abrir archivo de entrada</strong> y <strong>Abrir conversación del receptor</strong> te llevan a los otros dos extremos."
+    ]
+  },
+  "items": {
+    "title": "Reintenta o salta un elemento",
+    "steps": [
+      "Abre el elemento en la tabla <strong>Elementos</strong>. Muestra el estado, el motivo, el número de intentos, la entrada y cualquier resultado.",
+      "Si ha fallado o espera un requisito previo, elige <strong>Reintentar elemento</strong> o <strong>Saltar elemento</strong>. Solo se puede reintentar o saltar el siguiente elemento sin terminar.",
+      "Después de saltar un elemento, el conjunto queda en pausa. Elige <strong>Reanudar conjunto de tareas</strong>."
+    ],
+    "after": [
+      "Puedes editar las instrucciones, la entrada y los requisitos previos de un elemento que no se ha completado. Un elemento cuyo requisito previo se saltó sigue bloqueado hasta que cambies sus requisitos previos."
+    ]
+  },
+  "attention": {
+    "title": "Cuando un conjunto necesita atención",
+    "text": [
+      "La página del conjunto muestra el motivo. Corrígelo y luego reanuda el conjunto o reintenta el elemento."
+    ],
+    "terms": [
+      {
+        "term": "El procesador",
+        "meaning": "Está sin conexión, en pausa o sin plazas libres; su conexión o permiso ha cambiado; o no ha podido terminar el elemento. Inicia o reanuda el ordenador, vuelve a conectar el modelo o la suscripción, o selecciona de nuevo el procesador. Un procesador local que lleva más de 30 minutos sin conexión genera una alerta."
+      },
+      {
+        "term": "El dispositivo no puede confirmar que la generación se detuvo",
+        "meaning": "Libera la plaza ocupada en ese ordenador antes de que se ejecute nada más allí."
+      },
+      {
+        "term": "Este elemento no cabe en el contexto del modelo elegido",
+        "meaning": "Selecciona menos campos o elige un modelo con un contexto más grande. Nessie no recorta la entrada."
+      },
+      {
+        "term": "El modelo repitió los mismos pasos, o pidió una herramienta que no puede usar",
+        "meaning": "Revisa las instrucciones y la configuración de investigación, y luego reintenta o salta el elemento."
+      },
+      {
+        "term": "Se perdió el resultado de la última solicitud",
+        "meaning": "Es posible que el modelo ya haya hecho el trabajo. Reintenta solo si volver a ejecutar el elemento es seguro."
+      },
+      {
+        "term": "Este elemento alcanzó su límite de reintentos",
+        "meaning": "Lee el elemento y luego reinténtalo o sáltalo."
+      },
+      {
+        "term": "Búsqueda de Ollama",
+        "meaning": "Configúrala en el ordenador, o sustituye una credencial rechazada. Si la cuota se ha agotado, espera a que se restablezca. Si una respuesta es demasiado grande, haz una pregunta más concreta."
+      },
+      {
+        "term": "El resultado no coincide con la spreadsheet",
+        "meaning": "El resultado no es JSON válido, falta un campo asignado o un valor es demasiado largo para una celda de Excel. Cambia las instrucciones o la asignación, o guarda como Líneas JSON, y luego reintenta."
+      },
+      {
+        "term": "La entrada o la salida no está disponible o ha cambiado",
+        "meaning": "Restablece tu acceso o el archivo. Si el archivo cambió, crea un conjunto nuevo a partir de la versión que quieras. Si la carpeta de destino ya no existe, elige otra."
+      },
+      {
+        "term": "No se pudo contactar con el receptor",
+        "meaning": "Los resultados están guardados. Revisa la conversación del agente y su permiso para leerlos, y luego reintenta la entrega."
+      },
+      {
+        "term": "Tu acceso necesita volver a autorizarse",
+        "meaning": "Restablece tu acceso a la organización y a la entrada, y luego reintenta."
+      },
+      {
+        "term": "Pide a un administrador que revise este conjunto",
+        "meaning": "No se pudo verificar un registro o un permiso. Un administrador de la organización tiene que revisarlo."
+      }
+    ]
+  },
+  "words": {
+    "title": "Qué significan las palabras",
+    "terms": [
+      {
+        "term": "Estado del conjunto",
+        "meaning": "<strong>Borrador</strong>, <strong>Importando</strong>, <strong>Listo</strong>, <strong>Procesando</strong>, <strong>En espera</strong> (de capacidad o de un ordenador), <strong>En pausa</strong>, <strong>Requiere atención</strong>, <strong>Completado</strong> o <strong>Cancelado</strong>."
+      },
+      {
+        "term": "Estado del elemento",
+        "meaning": "<strong>Pendiente</strong>, <strong>Procesando</strong>, <strong>Completado</strong>, <strong>Fallido</strong>, <strong>Omitido</strong> o <strong>En espera de un requisito previo</strong>."
+      }
+    ]
+  },
+  "good": {
+    "title": "Conviene saber",
+    "items": [
+      "Las esperas temporales por un ordenador o una plaza libre no consumen intentos.",
+      "Los objetivos de gasto nunca detienen el siguiente elemento ni cambian el modelo. El uso se sigue registrando, y un proveedor sin créditos no puede responder.",
+      "Para una serie fija de pasos distintos, usa un <workflows>flujo de trabajo</workflows>."
+    ]
+  }
+}

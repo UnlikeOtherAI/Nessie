@@ -7,6 +7,7 @@ const privateSource = z.object({ sourceAuthorUserId: z.string().min(1).max(256).
 const sourceVersion = z.object({
   kind: z.enum(['message', 'knowledge_version', 'platform_skill_version', 'platform_skill_release']),
   id: z.string().uuid(), version: z.string().min(1).max(80), hash: z.string().regex(/^[a-f0-9]{64}$/u),
+  draftRevision: z.number().int().nonnegative().optional(),
   disclosureGrantId: z.string().uuid().optional(),
   sharedIntoChannelId: z.string().uuid().optional(), sharedByUserId: z.string().uuid().optional(),
 }).strict()

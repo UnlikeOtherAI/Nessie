@@ -1,0 +1,58 @@
+{
+  "goal": {
+    "title": "Mit fog csinálni",
+    "text": [
+      "Létrehoz egy ügynököt, amely egy kis kávézó táblájára írja a leírásokat, berakja egy csatornába, és megkapja az első válaszát. A végén lesz egy megosztott ügynöke, akit a csapata holnap is megkérdezhet."
+    ],
+    "items": [
+      "Legyen bejelentkezve a csapatába. Lásd: <signIn>bejelentkezés a csapatba</signIn>.",
+      "Legyen szervezeti tulajdonos vagy adminisztrátor, mert csak ők adhatnak ügynököt csatornához. Lásd: <roles>hozzáférési szintek</roles>.",
+      "Legyen kreditje vagy saját modellje, amelyen az ügynökök futhatnak. Az ügynök létrehozása az Ügynöktervezővel kreditet használ. Lásd: <billing>számlázás</billing>."
+    ]
+  },
+  "create": {
+    "title": "1. Hozza létre az ügynököt",
+    "steps": [
+      "Nyomja meg a <strong>Létrehozás</strong> gombot, és válassza az <strong>Ügynök</strong> lehetőséget. Az új ügynök oldala a <strong>Létrehozás</strong> fülön nyílik meg, az Ügynöktervező csevegésével és egy üres <strong>Piszkozat</strong>tal.",
+      "A csevegésbe írja be az alábbit, és nyomja meg a <strong>Küldés</strong> gombot: „Nevezze el Menü-írónak. A kávézónk ételeihez táblaleírásokat ír. Legfeljebb két barátságos mondat, és soha nem talál ki hozzávalókat. Ossza meg a csapattal.” Az Ügynöktervező kitölti a <strong>Piszkozat</strong> részt. Ha kérdést tesz fel, válaszoljon rá.",
+      "Olvassa el a <strong>Piszkozat</strong> részt. Ott a Menü-író névnek és a <strong>Megosztva a csapattal</strong> feliratnak kell szerepelnie. Ha a <strong>Csak Ön</strong> látszik, kérje meg az Ügynöktervezőt, hogy ossza meg az ügynököt a csapattal.",
+      "Nyomja meg az <strong>Ügynök létrehozása</strong> gombot. Megnyílik az Ön saját beszélgetése a Menü-íróval."
+    ]
+  },
+  "add": {
+    "title": "2. Tegye csatornába",
+    "steps": [
+      "Nyomja meg a <strong>Létrehozás</strong> gombot, és válassza a <strong>Csatornát</strong>. A <strong>Nevet</strong> mezőbe írja be a <code>kitchen</code> szót, a <strong>Láthatóságát</strong> hagyja <strong>Nyilvános</strong> értéken, majd nyomja meg a <strong>Csatorna létrehozása</strong> gombot. Megnyílik az új csatorna.",
+      "Nyomja meg a csatorna fejlécében a <strong>Részletek</strong> gombot, és válassza az <strong>Ügynökök</strong> lehetőséget. A <strong>Hozzáadás ehhez a csatornához</strong> alatt nyomja meg a Menü-író melletti <strong>Hozzáadás</strong> gombot. Ehhez szervezeti tulajdonos vagy adminisztrátor kell. A Menü-író ezután megjelenik a csatorna ügynökei között."
+    ]
+  },
+  "ask": {
+    "title": "3. Kérjen tőle valamit",
+    "steps": [
+      "Térjen vissza a #kitchen beszélgetéshez. Az üzenetmezőbe írjon @ jelet, válassza ki a Menü-írót a listáról, és írja hozzá: „A mai leves pirított paradicsomos bazsalikommal. Kérem, írja meg a táblára a sort.” Nyomja meg az <strong>Üzenet küldése</strong> gombot. Az üzenet a Menü-író nevével együtt jelenik meg.",
+      "Várja meg a választ. Az Ön üzenete alatt jelenik meg, a csatornában vagy szálként. Ha szálként érkezik, nyissa meg az üzenete alatti válaszokat. A levesről egy vagy két mondatot kell látnia."
+    ],
+    "after": [
+      "A megfogalmazás módosításához válaszoljon a válasz alatt, és említse meg újra a Menü-írót, például: „@Menü-író rövidebben, kérem.”"
+    ]
+  },
+  "check": {
+    "title": "Ellenőrizze, hogy sikerült",
+    "text": [
+      "Akkor készen van, ha a Menü-író válaszolt a #kitchen csatornában. Ha nem érkezik semmi, ezt a két dolgot ellenőrizze."
+    ],
+    "items": [
+      "A Menü-író nincs a csatornában. Nyissa meg a <strong>Részletek</strong> részt, majd az <strong>Ügynökök</strong> részt, és adja hozzá. Ha a <strong>Hozzáadás</strong> gomb nem nyomható meg, kérjen egy szervezeti tulajdonost vagy adminisztrátort. Lásd: <settings>a csatorna beállításai</settings>.",
+      "A nevet kézzel gépelte be, nem a listából választotta, ezért egyszerű szövegként szerepel. Írjon újra @ jelet, válassza ki a Menü-írót, és küldje el újra az üzenetet. Lásd: <respond>hogyan válaszolnak az ügynökök</respond>."
+    ]
+  },
+  "next": {
+    "title": "Mi következik",
+    "items": [
+      "<scheduled>Adjon az ügynöknek ütemezett feladatot</scheduled>.",
+      "<instructions>Módosítsa, mit kell tennie</instructions>.",
+      "<access>Válassza ki, mit használhat</access>, például webes keresést vagy a dokumentumait.",
+      "<conversations>Dolgozzon ügynökökkel beszélgetésekben és csatornákban</conversations>."
+    ]
+  }
+}

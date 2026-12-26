@@ -1,0 +1,77 @@
+{
+  "goal": {
+    "title": "Was Sie tun werden",
+    "text": [
+      "Sie starten einen Kanal für eine Arbeit beim erfundenen Designstudio Juniper Studio, holen zwei Kolleginnen oder Kollegen hinein, führen dort eine kurze Unterhaltung und rufen sie an. Am Ende hat der Kanal Ihre Nachricht mit einer Antwort im Thread, Sie haben eine Direktnachricht geschickt und einen Anruf gestartet."
+    ],
+    "items": [
+      "Ein Team mit zwei Kolleginnen oder Kollegen, hier Sam und Priya, die ihre Einladungen angenommen haben. Siehe <firstTeam>Team einrichten und Personen einladen</firstTeam>.",
+      "Ein Team, dessen Anrufe Jitsi verwenden, wofür kein Konto nötig ist. Ein Inhaber oder Administrator der Organisation wählt es unter <strong>Anrufe</strong> auf der Seite des Teams. Siehe <callService>Anrufdienst wählen</callService>."
+    ]
+  },
+  "create": {
+    "title": "1. Den Kanal erstellen",
+    "steps": [
+      "Öffnen Sie <strong>Kanäle</strong> in der linken Leiste. Neben <strong>Gemeinsame Kanäle</strong> wählen Sie das Pluszeichen, <strong>Kanal erstellen</strong>. Das Fenster <strong>Kanal erstellen</strong> öffnet sich.",
+      "Tragen Sie unter <strong>Namen</strong> <strong>client-website</strong> ein, lassen <strong>Sichtbarkeit</strong> auf <strong>Öffentlich</strong> und wählen <strong>Kanal erstellen</strong>. Der Kanal öffnet sich, und Sie sind sein erstes Mitglied."
+    ]
+  },
+  "people": {
+    "title": "2. Ihre Kolleginnen und Kollegen hinzufügen",
+    "steps": [
+      "Wählen Sie im Kopf des Kanals <strong>Mitglieder (1)</strong>. <strong>Details</strong> öffnet sich auf <strong>Personen</strong>.",
+      "Wählen Sie <strong>Personen hinzufügen</strong> und dann neben Sam und neben Priya jeweils <strong>Hinzufügen</strong>."
+    ],
+    "after": [
+      "Schließen Sie <strong>Details</strong>. Der Kopf zählt nun drei Mitglieder, und der Kanal erscheint in den Listen von Sam und Priya unter <strong>Gemeinsame Kanäle</strong>."
+    ]
+  },
+  "talk": {
+    "title": "3. Eine Nachricht schreiben und im Thread antworten",
+    "steps": [
+      "Tippen Sie im Nachrichtenfeld <strong>@</strong> und wählen Sie Sam. Tippen Sie dann <strong>kannst du die neuen Fotos für die Startseite schicken?</strong> und drücken Sie die Eingabetaste. Ihre Nachricht erscheint im Kanal, und die Erwähnung lenkt Sams Aufmerksamkeit darauf.",
+      "Zeigen Sie auf Ihre Nachricht und wählen Sie <strong>Im Thread antworten</strong>. Das Fenster <strong>Thread</strong> öffnet sich neben dem Kanal.",
+      "Tippen Sie im Fenster <strong>Ich brauche sie bis Freitag.</strong> und drücken Sie die Eingabetaste. Unter Ihrer ersten Nachricht zeigt eine Leiste, dass es eine Antwort gibt."
+    ],
+    "after": [
+      "Ein Thread hält die Nachfrage bei der Frage, sodass der Kanal lesbar bleibt."
+    ]
+  },
+  "direct": {
+    "title": "4. Eine Direktnachricht senden",
+    "steps": [
+      "Wählen Sie neben <strong>Direktnachrichten</strong> das Pluszeichen, <strong>Neuen Chat beginnen</strong>. Die Seite <strong>Neue Nachricht</strong> öffnet sich.",
+      "Suchen Sie unter <strong>An</strong> nach Priya und wählen Sie sie aus. Tippen Sie <strong>Könntest du dir die Farben ansehen, bevor Sam die Fotos schickt?</strong> und drücken Sie die Eingabetaste. Die Unterhaltung erscheint unter <strong>Direktnachrichten</strong>."
+    ]
+  },
+  "call": {
+    "title": "5. Einen Anruf starten",
+    "steps": [
+      "Öffnen Sie <strong>client-website</strong> erneut und wählen Sie im Kopf <strong>Anruf starten</strong>. Das Fenster <strong>Anruf gestartet</strong> öffnet sich, und Sam und Priya werden angerufen.",
+      "Wählen Sie <strong>Anruf beitreten</strong>, um die Besprechung zu öffnen."
+    ],
+    "after": [
+      "Jede Kollegin und jeder Kollege sieht auf jedem Nessie-Bildschirm, den sie geöffnet haben, das Fenster <strong>Eingehender Anruf</strong> und wählt <strong>Annehmen</strong>, um beizutreten, oder <strong>Ablehnen</strong>. Das Fenster <strong>Anruf gestartet</strong> zeigt jede Antwort unter <strong>Antworten</strong>."
+    ]
+  },
+  "check": {
+    "title": "Prüfen, ob es funktioniert hat",
+    "text": [
+      "<strong>client-website</strong> listet drei Mitglieder und zeigt Ihre Nachricht mit ihrem Thread. Ihre Nachricht an Priya steht unter <strong>Direktnachrichten</strong>."
+    ],
+    "items": [
+      "Sam oder Priya wird beim Hinzufügen nicht angeboten: Sie haben ihre Einladung noch nicht angenommen. Siehe <pending>Wer in Ihrem Team ist</pending>.",
+      "<strong>Anruf starten</strong> sagt <strong>Füge eine weitere Person hinzu, um einen Anruf zu starten</strong>: Fügen Sie zuerst jemanden zum Kanal hinzu.",
+      "Der Anruf startet nicht und fordert Sie auf, ein Konto zu verbinden: Ihr Team verwendet Google Meet oder Microsoft Teams. Wählen Sie Jitsi oder <callAccount>verbinden Sie das Konto</callAccount>."
+    ]
+  },
+  "next": {
+    "title": "Was als Nächstes kommt",
+    "items": [
+      "<firstAgent>Erstellen Sie Ihren ersten Agenten und geben Sie ihm eine Aufgabe</firstAgent>.",
+      "<settings>Die Einstellungen eines Kanals ändern</settings>, etwa das Thema, wer ihn sehen kann und wer dazugehört.",
+      "<respond>Wie Agenten antworten</respond> erklärt, was geschieht, sobald ein Agent im Kanal ist.",
+      "<calls>Anrufe</calls> behandelt verpasste Anrufe und die anderen Anrufdienste."
+    ]
+  }
+}

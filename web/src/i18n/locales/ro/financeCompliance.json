@@ -1,0 +1,119 @@
+{
+  "purpose": {
+    "title": "La ce servesc conformitatea și registrele",
+    "text": [
+      "<strong>Conformitate și registre</strong> ține termenele de depunere ale afacerilor dvs. într-o singură listă, reamintește echipei înainte să expire și înregistrează modificările din registrele oficiale ale afacerilor. Nu pregătește și nu trimite nicio declarație."
+    ]
+  },
+  "where": {
+    "title": "Unde îl găsiți",
+    "items": [
+      "În <strong>Finanțe</strong>, alegeți <strong>Conformitate și registre</strong> din meniul Finanțe.",
+      "Din lista de afaceri din <strong>Setările financiare</strong> › <strong>Entități de afaceri</strong>, și din selectorul de afacere de pe prezentarea generală Finance, o puteți deschide pentru o singură afacere."
+    ]
+  },
+  "before": {
+    "title": "Înainte de a începe",
+    "text": [
+      "Adăugați mai întâi afacerile, cu țara, numărul de înregistrare și înregistrarea TVA: vezi <finance>Finanțe: începeți aici</finance>. Oricine are acces la registrul de casă poate citi această pagină. Adăugarea, generarea sau schimbarea oricărui lucru necesită rolul <strong>Contabil</strong> sau o permisiune echivalentă."
+    ]
+  },
+  "deadlines": {
+    "title": "Generați termenele pentru o afacere",
+    "steps": [
+      "Pe fila <strong>Termene</strong>, alegeți o singură afacere la <strong>Filtrați după entitate</strong>.",
+      "Alegeți <strong>Anul fiscal</strong> (2025, 2026 sau 2027).",
+      "Alegeți <strong>Generați calendarul 2026</strong>, cu anul dvs. în locul lui 2026."
+    ],
+    "after": [
+      "Nessie creează termenele din țara, tipul, înregistrarea TVA și anul financiar al afacerii și începe să urmărească registrul național principal. Verificați datele cu contabilul dvs.: ele vin din lista de reguli a Nessie, iar cazul dvs. poate fi diferit, de exemplu cu o prelungire.",
+      "Generarea din nou a aceluiași an păstrează datele pe care le-ați ajustat."
+    ]
+  },
+  "add": {
+    "title": "Adăugați propriul termen",
+    "steps": [
+      "Alegeți <strong>Adăugați reamintire / termen</strong>.",
+      "Introduceți <strong>Entitatea de afaceri</strong>, <strong>Titlul</strong>, <strong>Autoritatea</strong> și <strong>Data scadenței</strong>. Alegeți <strong>Categoria</strong>, <strong>Formatul de export</strong> și <strong>Periodicitatea</strong> și adăugați note, dacă doriți.",
+      "La <strong>Zile înainte de reamintire (separate prin virgulă)</strong>, păstrați 30, 14, 7, 3, 1 sau introduceți până la 12 numere de la 0 la 365.",
+      "Alegeți <strong>Salvați termenul</strong>."
+    ]
+  },
+  "adjust": {
+    "title": "Schimbați o dată sau marcați o depunere ca făcută",
+    "steps": [
+      "Ca să mutați o dată sau să schimbați reamintirile, alegeți <strong>Ajustați data și reamintirile</strong>, introduceți noua <strong>Data scadenței</strong> și un <strong>Motiv al ajustării</strong>, apoi alegeți <strong>Salvează modificările</strong>.",
+      "Când depunerea a fost făcută, alegeți <strong>Marcați ca trimisă</strong>."
+    ],
+    "after": [
+      "Un termen ajustat arată atât noua dată, cât și data legală. <strong>Marcați ca trimisă</strong> doar o înregistrează în Nessie, oprește reamintirile și nu poate fi anulată de pe această pagină. Ca să păstrați chiar depunerea drept dovadă, legați-o dintr-un tichet de pe pagina de sfârșit de lună: vezi <ledger>Registrul general, rapoarte și sfârșitul lunii</ledger>."
+    ]
+  },
+  "reminders": {
+    "title": "Reamintiri",
+    "text": [
+      "În zilele de reamintire, Nessie trimite o alertă membrilor echipei care pot folosi Finance. Alegeți alerta ca să deschideți termenele acelei afaceri."
+    ]
+  },
+  "registers": {
+    "title": "Urmăriți un registru național",
+    "steps": [
+      "Deschideți <strong>Registre naționale</strong> și alegeți <strong>Monitorizați registrul</strong>.",
+      "Alegeți <strong>Entitatea de afaceri</strong> și introduceți <strong>ID-ul extern al companiei</strong>, adică numărul ei din acel registru.",
+      "Alegeți un <strong>Mod de monitorizare</strong>, apoi <strong>Salvați monitorizarea</strong>."
+    ],
+    "after": [
+      "Nessie poate verifica singur registrul ARES din Cehia, Companies House din Regatul Unit, Annuaire des Entreprises din Franța și PRH din Finlanda (<strong>Auto API</strong>), aproximativ la fiecare șase ore; <strong>Verificați acum</strong> verifică imediat. Pentru alte țări, folosiți <strong>Deschideți portalul</strong>, căutați afacerea și alegeți <strong>Înregistrați verificarea din registru</strong> ca să introduceți denumirea legală, starea, starea TVA și următoarele date scadente. Dacă o verificare automată eșuează, înregistrați una manual, în același mod."
+    ]
+  },
+  "changes": {
+    "title": "Revizuiți modificările din registre",
+    "text": [
+      "Când o verificare diferă de cea precedentă, apare sub <strong>Modificări recente în registre</strong>, marcată <strong>Necesită revizuire</strong>, cu valorile vechi și noi. Prima verificare a unei afaceri listează fiecare valoare găsită.",
+      "Nessie aplică modificarea imediat: actualizează denumirea legală a afacerii, detaliile TVA și datele scadente pentru conturi sau pentru declarația de confirmare. <strong>Confirmați</strong> doar înregistrează că ați văzut-o, așa că verificați afacerea și termenele ei și corectați tot ce este greșit."
+    ]
+  },
+  "catalogue": {
+    "title": "Aflați ce cere fiecare țară",
+    "text": [
+      "Fila <strong>Exporturi pentru 28 de țări</strong> listează, pentru cele 27 de țări din UE și pentru Regatul Unit, autoritatea fiscală, declarațiile cu formatul, frecvența și regula de dată scadentă ale fiecăreia, precum și registrele oficiale, cu un link către fiecare portal. Alegeți o țară la <strong>Țară</strong> ca să vedeți doar una. Denumirile și regulile sunt în engleză.",
+      "Lista este o referință. Nu creează și nu descarcă fișierele declarațiilor. Contabilul dvs. sau programul dvs. de depunere a declarațiilor face asta."
+    ]
+  },
+  "words": {
+    "title": "Ce înseamnă cuvintele",
+    "terms": [
+      {
+        "term": "Termene depășite",
+        "meaning": "Termene deschise a căror dată a trecut."
+      },
+      {
+        "term": "Scadente în 30 de zile",
+        "meaning": "Termene deschise care urmează în luna următoare."
+      },
+      {
+        "term": "Modificări nerevizuite",
+        "meaning": "Modificări din registre pe care nimeni nu le-a confirmat."
+      },
+      {
+        "term": "Monitoare active",
+        "meaning": "Registre care sunt urmărite."
+      },
+      {
+        "term": "Depusă",
+        "meaning": "Cineva a marcat declarația ca făcută."
+      },
+      {
+        "term": "Sincronizat din registru",
+        "meaning": "Data a venit dintr-o verificare a registrului."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bine de știut",
+    "items": [
+      "Termenele și registrele aparțin echipei selectate și câte unei singure afaceri fiecare.",
+      "Nessie nu depune declarații, iar o reamintire nu garantează că lista de termene este completă."
+    ]
+  }
+}

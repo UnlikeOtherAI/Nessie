@@ -75,7 +75,7 @@
       "Lýstu verkefninu undir <strong>Hvað á Codex að gera?</strong> og ýttu á <strong>Ræsa</strong>.",
       "Glugginn sýnir <strong>Ræsir Codex á …</strong>, og opnar síðan setuna. Sendu eftirfylgni, ýttu á <strong>Trufla</strong> til að stöðva umferð, og <strong>Loka</strong> til að ljúka henni, eins og á hvaða setu sem er."
     ],
-    "assistant": "Veldu líkan Persónulega aðstoðarmannsins undir <strong>Settings → Model</strong>. Ef líkanið keyrir á staðbundnum hýsil skaltu athuga að hýsilinn sé á netinu. Ræsingarglugginn notar Codex á völdu tölvunni. Ef ræsingin þarfnast samþykkis eða Nessie getur ekki sagt hvort Codex hafi ræst skaltu velja <strong>Open the conversation</strong> og athuga svar aðstoðarmannsins áður en þú ræsir aftur.",
+    "assistant": "Veldu líkan persónulega aðstoðarmannsins undir <strong>Um → Líkan</strong>. Ef það líkan keyrir á staðbundinni vél skaltu athuga að vélin sé á netinu. Ef kóðunarsetan þarfnast samþykkis, eða Nessie getur ekki séð hvort hún hófst, skaltu velja <strong>Opna samtalið</strong> og athuga svar aðstoðarmannsins áður en þú byrjar aftur.",
     "before": "Leyfðu Persónulega aðstoðarmanninum þínum á tölvunni undir <strong>Agents</strong>. Ef <strong>New session</strong> er ekki tiltækt skaltu fylgja skilaboðunum á síðu tölvunnar. Tengdu ótengda tölvu aftur, haltu áfram með tölvu í bið í Nessie Computer eða bættu við leyfðri möppu ef hennar vantar. Ef ræsingarbeiðnin náði ekki til Nessie og glugginn býður upp á <strong>Try again</strong> skaltu nota það til að reyna sömu beiðni aftur. Ef tölvan getur ekki opnað möppuna skaltu leiðrétta undirmöppuna eða velja aðra möppu og hefja lotuna aftur."
   },
   "answer": {
@@ -235,5 +235,21 @@
       "alt": "Flipinn Fólk á tölvu í Nessie: rofi fyrir alla í teyminu, eigandinn og manneskja með Getur notað, og verkefni.",
       "caption": "Fólk ákveður hver má nota tölvuna; Umboðsmenn ákveður hvaða umboðsmenn."
     }
+  },
+  "unattended": {
+    "title": "Láttu umboðsmenn vinna verkefni meðan þú ert fjarri",
+    "text": [
+      "Að kveikja á umboðsmanni fyrir tölvu er heimildin til að vinna verkefni þar. Það er engin sérstök heimild til að veita og ekkert annað til að endurnýja."
+    ],
+    "steps": [
+      "Opnaðu tölvuna í <strong>Stjórnun</strong> › <strong>Computers</strong> og veldu <strong>Umboðsmenn</strong>.",
+      "Kveiktu á umboðsmanninum sem vinnur verkefnin þín.",
+      "Settu upp vinnuflæði verkefnanna á töflu verkefnisins með <strong>Setja upp með Verkefnastjóra</strong>.",
+      "Til að stöðva umboðsmanninn í að vinna á þeirri tölvu skaltu slökkva á honum aftur. Hann sendir engar frekari skipanir þangað og lokar verkefnasetum sínum á tölvunni."
+    ],
+    "after": [
+      "Vinna við verkefni keyrir undir aðgangi tölvunnar, með innskráningum hennar í Git og kóðun. Verkfræðispurningar og samþykki berast enn til þín, nema eigandi tölvunnar hafi leyft verkefnaumboðsmanninum að svara eigin spurningum. Að slökkva á umboðsmanninum er leiðin til að stöðva hann: ekkert stöðvar vinnu við verkefni eftir ákveðinn fjölda klukkustunda eða ákveðna upphæð útgjalda.",
+      "Listinn <strong>Varanlegur aðgangur</strong> á flipanum <strong>Virkni</strong> tölvunnar geymir aðeins eldri færslur. Þú þarft ekki að stilla neitt þar."
+    ]
   }
 }

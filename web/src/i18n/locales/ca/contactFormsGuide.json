@@ -1,0 +1,136 @@
+{
+  "purpose": {
+    "title": "Per a què serveix",
+    "text": [
+      "Un formulari de contacte permet que la gent escrigui al vostre equip des de la vostra web, una aplicació o un enllaç. Cada missatge es guarda a Nessie, la persona que l’envia s’afegeix al vostre CRM i a la llista del mateix formulari, i una bústia de l’equip pot rebre’n avís."
+    ]
+  },
+  "where": {
+    "title": "On trobar-ho",
+    "items": [
+      "<strong>Clients</strong> › <strong>Contactes</strong> › <strong>Formularis de contacte</strong> enumera els formularis de l’equip, amb <strong>Nou formulari de contacte</strong> a dalt.",
+      "Cada formulari té tres pestanyes: <strong>Formulari</strong>, <strong>Afegeix-lo a la teva web</strong> i <strong>Missatges</strong>.",
+      "Un formulari que és en línia en una web també apareix sota <strong>Canals</strong> mentre <strong>Mostra a Canals</strong> estigui activat."
+    ]
+  },
+  "before": {
+    "title": "Abans de començar",
+    "items": [
+      "Tothom de l’equip pot crear i canviar els formularis de l’equip.",
+      "Per rebre avisos de missatges per correu, i per enviar la confirmació de màrqueting, connecta una bústia de l’equip. Consulta <email>Adreces de correu de l’empresa</email>.",
+      "Perquè les persones que escriuen s’afegeixin al vostre CRM, l’equip necessita el seu CRM. Sense ell, el missatge es guarda igualment. Consulta <crm>Contactes i el CRM</crm>."
+    ]
+  },
+  "build": {
+    "title": "Crea un formulari",
+    "steps": [
+      "Prem <strong>Nou formulari de contacte</strong>.",
+      "Dona-li un <strong>Nom</strong> per a l’equip, tria <strong>Les persones s’uneixen</strong> (una llista nova pròpia, o la llista d’un altre formulari de contacte) i l’<strong>Idioma</strong>, i després prem <strong>Crea el formulari</strong>.",
+      "A la pestanya <strong>Formulari</strong>, escriu què diu el formulari: el títol, la línia sota el títol, el botó i les paraules que es mostren després d’enviar. Un camp en blanc fa servir les paraules que es mostren en gris.",
+      "Defineix els <strong>Camps</strong>. Tria <strong>Afegeix un camp…</strong>, posa a cada camp una <strong>Etiqueta</strong> i un <strong>Tipus</strong>, marca’l com a <strong>Obligatori</strong> si s’ha de respondre, i mou els camps amunt o avall.",
+      "A <strong>Avisa aquesta bústia</strong>, tria qui rep un correu per a cada missatge, o deixa <strong>No s’envia cap correu</strong>.",
+      "A <strong>S’hi arriba a</strong>, tria la pàgina d’agraïment de Nessie o una pàgina de la teva web. Això s’aplica quan la teva web envia el formulari directament.",
+      "Revisa la <strong>Previsualització</strong>."
+    ]
+  },
+  "fields": {
+    "title": "Tria els camps",
+    "text": [
+      "Aquests són els tipus de camp:"
+    ],
+    "items": [
+      "<strong>Correu electrònic</strong>, l’adreça de correu de la persona que escriu.",
+      "<strong>Text</strong> i <strong>Missatge</strong>, una sola línia o una nota més llarga.",
+      "<strong>Telèfon</strong>.",
+      "<strong>Desplegable</strong> i <strong>Botons d’opció</strong>, una opció entre les teves. Escriu una opció per línia.",
+      "<strong>Casella de selecció</strong> i <strong>Diverses caselles de selecció</strong>.",
+      "<strong>Casella de màrqueting</strong>, que demana consentiment per enviar màrqueting."
+    ],
+    "after": [
+      "<strong>Es desa a</strong> indica el camp del CRM on s’escriu una resposta. Un camp també pot ser <strong>Es guarda només amb el missatge</strong>."
+    ]
+  },
+  "consent": {
+    "title": "Demana consentiment de màrqueting",
+    "text": [
+      "La casella de màrqueting mai no és obligatòria. Escriure’s a vosaltres no vol dir acceptar màrqueting, així que un formulari només omple llistes que requereixen consentiment.",
+      "Qui marca la casella rep un correu de confirmació. Les campanyes a la llista només li arriben després que premi el seu enllaç. Si no el prem en 30 dies, el missatge mostra <strong>Mai confirmat</strong>."
+    ]
+  },
+  "install": {
+    "title": "Afegeix el formulari a la teva web",
+    "steps": [
+      "Obre el formulari i tria <strong>Afegeix-lo a la teva web</strong>.",
+      "A <strong>Codi per incrustar</strong>, prem <strong>Copia el codi</strong> i enganxa’l a la teva web on ha d’aparèixer el formulari.",
+      "O comparteix l’<strong>Enllaç al formulari</strong>, que obre el formulari en una pàgina pròpia. És adequat per a una aplicació, un missatge o un codi QR.",
+      "Si un desenvolupador o un assistent de programació fa la feina, prem <strong>Copia l’encàrrec</strong>."
+    ]
+  },
+  "visitor": {
+    "title": "Què veu el visitant",
+    "text": [
+      "El visitant omple els vostres camps i prem el vostre botó. Després, el formulari mostra les vostres paraules d’enviament en lloc dels camps. Un formulari simple enviat des de la vostra pròpia web els porta a la pàgina d’agraïment de Nessie o a la pàgina que hàgiu triat.",
+      "Si un camp obligatori està buit o l’adreça de correu no és vàlida, el formulari ho diu. Si arriben massa missatges des d’una mateixa adreça, demana que ho tornin a provar més tard.",
+      "Per aturar els robots, cada formulari té un camp trampa amagat, una comprovació que fa el navegador per si mateix, i límits de freqüència d’enviaments des d’un mateix lloc."
+    ]
+  },
+  "messages": {
+    "title": "Llegeix els missatges",
+    "steps": [
+      "Obre el formulari i tria <strong>Missatges</strong>.",
+      "Cerca, o fes servir <strong>Mostra</strong> per llistar <strong>Totes</strong>, <strong>No llegits</strong> o <strong>Ha demanat màrqueting</strong>.",
+      "Prem un missatge. Des d’aquí pots <strong>Respon per correu</strong>, <strong>Obre la fitxa</strong> al CRM, o <strong>Suprimeix el missatge</strong>."
+    ],
+    "after": [
+      "Suprimir un missatge l’elimina per a tothom. La fitxa del CRM i el seu lloc a la llista es mantenen.",
+      "El correu a la bústia de l’equip enumera cada resposta, i respondre-hi escriu a la persona."
+    ]
+  },
+  "words": {
+    "title": "Què volen dir les paraules",
+    "terms": [
+      {
+        "term": "Rep missatges",
+        "meaning": "El formulari funciona."
+      },
+      {
+        "term": "No rep missatges",
+        "meaning": "La llista del formulari s’ha suprimit. Tria una altra llista a la pestanya <strong>Formulari</strong>."
+      },
+      {
+        "term": "S'ha enviat la confirmació",
+        "meaning": "La persona ha marcat la casella de màrqueting i encara no l’ha confirmat."
+      },
+      {
+        "term": "Màrqueting confirmat",
+        "meaning": "La persona ha confirmat per correu."
+      },
+      {
+        "term": "Mai confirmat",
+        "meaning": "La confirmació no s’ha premut a temps."
+      },
+      {
+        "term": "Adreça d’un sol ús",
+        "meaning": "L’adreça ve d’un servei de correu temporal."
+      },
+      {
+        "term": "Enviat massa ràpid",
+        "meaning": "El formulari s’ha omplert més ràpid del que normalment ho fa una persona."
+      },
+      {
+        "term": "Enviat moltes vegades",
+        "meaning": "La mateixa adreça ja ha escrit als formularis de contacte de l’equip en l’últim dia."
+      }
+    ]
+  },
+  "good": {
+    "title": "Per saber-ho",
+    "items": [
+      "Un equip pot tenir fins a 50 formularis de contacte.",
+      "Una resposta d’una sola línia pot tenir fins a 500 caràcters, i un missatge fins a 5.000.",
+      "Els missatges s’eliminen al cap d’un any. Les fitxes del CRM es mantenen.",
+      "Suprimir un formulari el deixa d’funcionar a la vostra web i al seu enllaç, i elimina els seus missatges. Les persones que ja hi són a la seva llista s’hi mantenen.",
+      "Per recollir subscripcions al butlletí, fes servir un formulari d’inscripció. Consulta <newsletters>Butlletins</newsletters>."
+    ]
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "purpose": {
+    "title": "Hva det er til for",
+    "text": [
+      "Start en videosamtale fra en samtale, så ringer Nessie personene i den. Selve samtalen går i møtetjenesten teamet ditt bruker: Google Meet, Jitsi eller Microsoft Teams."
+    ]
+  },
+  "where": {
+    "title": "Slik finner du den",
+    "text": [
+      "Åpne en kanal eller en direktemelding og trykk på <strong>Start en samtale</strong> i toppen. Mens en samtale pågår, står det samme knappen som <strong>Bli med i samtalen</strong>. Du kan også be personlig assistent starte en samtale."
+    ]
+  },
+  "before": {
+    "title": "Før du begynner",
+    "items": [
+      "Du må være medlem av samtalen, og det må være minst én annen person. En notis til deg selv har ingen samtaleknapp.",
+      "I en samtale med en agent heter knappen <strong>Ring assistenten din</strong>, som er en taleanrop med agenten. Se <voice>taleanrop</voice>.",
+      "Teamet ditt trenger en samtaletjeneste, og noen tjenester krever at kontoen din er koblet til. Se avsnittene nedenfor."
+    ]
+  },
+  "start": {
+    "title": "Start en samtale",
+    "steps": [
+      "Åpne samtalen og trykk på <strong>Start en samtale</strong>.",
+      "Vinduet <strong>Samtale startet</strong> viser tjenesten som brukes, og <strong>Venter på svar</strong> mens de andre blir oppringt.",
+      "Trykk på <strong>Bli med i samtalen</strong> for å åpne møtet. <strong>Kopier lenke</strong> kopierer adressen."
+    ],
+    "items": [
+      "<strong>Svar</strong> viser hver person som <strong>Venter på svar</strong>, <strong>Godtatt</strong>, <strong>Avslått</strong>, <strong>Ubesvart</strong> eller <strong>Avbrutt</strong>.",
+      "<strong>Avbryt samtale</strong> stopper ringingen før noen har blitt med. <strong>Avslutt samtale</strong> avslutter en samtale som pågår.",
+      "En kanal har bare én samtale om gangen. Hvis en allerede pågår, tilbyr <strong>Samtale pågår allerede</strong> <strong>Bli med i den eksisterende samtalen</strong>."
+    ]
+  },
+  "answer": {
+    "title": "Svar eller avslå en samtale",
+    "text": [
+      "Alle andre i samtalen blir oppringt. Et vindu for <strong>Innkommende samtale</strong> dukker opp på alle Nessie-skjermer de har åpne, med ringetone, og telefonen eller nettleseren deres kan vise et varsel."
+    ],
+    "steps": [
+      "Les hvem som startet samtalen og i hvilken kanal.",
+      "Trykk på <strong>Godta</strong> for å åpne møtet, eller <strong>Avslå</strong> for å si at du ikke blir med."
+    ],
+    "after": [
+      "Ringetonen er stille under fokusmodus og stille tid. Hvis samtalen allerede er åpen, sier vinduet det, og du kan fortsatt bli med via lenken."
+    ]
+  },
+  "missed": {
+    "title": "Finn en ubesvart samtale",
+    "text": [
+      "En samtale ringer i 45 sekunder, med mindre installasjonen din er satt opp annerledes. Hvis ingen godtar i den tiden, merkes samtalen som ubesvart: en melding <strong>Ubesvart samtale</strong> vises i kanalen, og de som ikke svarte får et varsel. Lenken er fortsatt tilgjengelig så lenge møtet pågår."
+    ]
+  },
+  "provider": {
+    "title": "Velg samtaletjenesten",
+    "text": [
+      "En eier eller administrator i organisasjonen velger tjenesten for hvert team. Et nytt team starter med Google Meet, så inntil noen endrer det, må den som starter en samtale ha en tilkoblet Google-konto."
+    ],
+    "steps": [
+      "Åpne <strong>Admin</strong>, deretter <strong>Team</strong>, og velg teamet.",
+      "Under <strong>Generelt</strong> finner du <strong>Samtaler</strong>.",
+      "Velg tjenesten. Nye samtaler i det teamet bruker den."
+    ],
+    "after": [
+      "Jitsi krever ingen konto. Google Meet og Microsoft Teams tilbys bare når Nessie-installasjonen din er satt opp for dem."
+    ]
+  },
+  "connect": {
+    "title": "Koble til Google eller Microsoft",
+    "text": [
+      "Når teamet ditt bruker Google Meet eller Microsoft Teams, må personen som starter samtalen ha sin egen konto koblet til, fordi møtet opprettes i den kontoen. Folk som bare er invitert, trenger bare lenken."
+    ],
+    "items": [
+      "<strong>Google Meet.</strong> Hvis Nessie spør, trykk på <strong>Koble til Google</strong> og tillat at det opprettes Google Meet-lenker. Se <accounts>tilkoblede kontoer</accounts>.",
+      "<strong>Microsoft Teams.</strong> Trykk på <strong>Koble til Microsoft</strong>. Teams-møter krever en jobb- eller skolekonto. Hvert møte bestilles for én time og kan brukes etter det.",
+      "Hvis du har koblet til mer enn én Microsoft-konto, kobler du fra den du ikke vil skal brukes."
+    ]
+  },
+  "meetings": {
+    "title": "Les et møtekort",
+    "text": [
+      "Et møte som en agent legger ut i en samtale, vises som et kort merket <strong>På nett</strong> eller <strong>Fysisk til stede</strong>. Det teller svarene som <strong>Godtatt</strong>, <strong>Avslått</strong>, <strong>Kanskje</strong> og <strong>Ikke besvart</strong>. For å avtale et møte selv bruker du <calendar>teamkalenderen</calendar>."
+    ]
+  },
+  "words": {
+    "title": "Hva ordene betyr",
+    "terms": [
+      {
+        "term": "Samtale",
+        "meaning": "Et direkte videomøte som startes fra en samtale."
+      },
+      {
+        "term": "Samtaletjeneste",
+        "meaning": "Google Meet, Jitsi eller Microsoft Teams, der møtet foregår."
+      },
+      {
+        "term": "Ringing",
+        "meaning": "Den korte tiden der de andre blir bedt om å godta eller avslå."
+      }
+    ]
+  },
+  "good": {
+    "title": "Greit å vite",
+    "items": [
+      "Nessie lager lenken og står for ringingen. Møtet åpnes i samtaletjenesten, så Nessie bærer ikke lyden eller bildet og tar ikke opp noe av det. Eventuell opptak er en funksjon i den tjenesten.",
+      "Nessie holder oversikt over hvem som ble invitert til en samtale, og hvordan de svarte.",
+      "For å snakke med en agent med stemme, se <voice>taleanrop</voice>."
+    ]
+  }
+}

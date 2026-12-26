@@ -1,0 +1,71 @@
+{
+  "goal": {
+    "title": "Ko jūs darīsiet",
+    "text": [
+      "Jūs izveidosiet kopīgu mapi kafejnīcas zāles dokumentiem, ievietosiet tajā rakstītu lapu un augšupielādētu failu, pielaidīsiet vienu kolēģi un vienu aģentu un liksiet aģentam atbildēt uz jautājumu, izmantojot šos dokumentus."
+    ],
+    "items": [
+      "Kolēģis, kas jau ir jūsu komandā. Skatiet <firstTeam>Iestatiet savu komandu un uzaiciniet cilvēkus</firstTeam>.",
+      "Jūsu pašu aģents, ar ko var sarunāties, ar izvēlētu modeli. Skatiet <firstAgent>Izveidojiet savu pirmo aģentu</firstAgent>.",
+      "Īss teksta fails datorā ar nosaukumu <strong>price-list.txt</strong> ar divām rindām: <em>Flat white 3.20</em> un <em>Oat milk 0.40 extra</em>."
+    ]
+  },
+  "space": {
+    "title": "1. Izveidojiet telpu",
+    "text": [
+      "Telpa ir kopīga mape ar savu piekļuvi. Jūs to veidojat, lai šie dokumenti piederētu grupai, nevis tikai jums."
+    ],
+    "steps": [
+      "Kreisajā joslā izvēlieties <strong>Dokumenti</strong>. Dokumenti atveras komandai, kurā esat.",
+      "Izvēlieties <strong>Jauns</strong> → <strong>Telpa…</strong>. Atveras dialogs <strong>Izveidojiet telpu</strong>.",
+      "Laukā <strong>Nosaukumu</strong> ierakstiet <strong>Zāle</strong>, <strong>Redzamību</strong> atstājiet uz <strong>Privāts</strong>, zem <strong>Aģenti</strong> atzīmējiet savu aģentu un izvēlieties <strong>Izveidot telpu</strong>. <strong>Zāle</strong> parādās zem <strong>Telpas</strong>."
+    ]
+  },
+  "documents": {
+    "title": "2. Pievienojiet dokumentus",
+    "steps": [
+      "Atveriet <strong>Zāle</strong> un izvēlieties <strong>Jauns</strong> → <strong>Dokuments</strong>. Atveras redaktors.",
+      "Kā nosaukumu ierakstiet <strong>Darba laiks</strong>, bet tekstā — <em>Mēs strādājam no 8 līdz 17 katru dienu. Ceturtdienās un piektdienās esam atvērti līdz 21.</em> Tad izvēlieties <strong>Publicēt</strong>. Lapa parādās mapē; melnraksts meklēšanā netiktu atrasts.",
+      "Atgriezieties mapē, izvēlieties <strong>Jauns</strong> → <strong>Augšupielādēt…</strong> un izvēlieties <strong>price-list.txt</strong>. Progress redzams mapes apakšā, tad fails parādās blakus jūsu lapai."
+    ]
+  },
+  "share": {
+    "title": "3. Ielaidiet kolēģi",
+    "steps": [
+      "Kad <strong>Zāle</strong> ir atvērta, izvēlieties <strong>Kopīgošana & iestatījumi</strong>, rīkjoslā — slīdņu pogu. Atveras dialogs <strong>Telpas iestatījumi</strong>. Jūsu aģents jau ir atzīmēts zem <strong>Aģenti ar piekļuvi</strong>.",
+      "Zem <strong>Cilvēki ar piekļuvi</strong> atzīmējiet savu kolēģi un izvēlieties <strong>Aizvērt</strong>. Izmaiņas saglabājas, tiklīdz tās veicat, un jūsu kolēģis tagad atrod <strong>Zāle</strong> savos <strong>Dokumentos</strong>."
+    ],
+    "after": [
+      "<strong>Privāta</strong> telpa ir atvērta jums un cilvēkiem un aģentiem, kurus pievienojat. Skatiet <spaceSettings>Kā mainīt, kas ir telpā</spaceSettings>."
+    ]
+  },
+  "ask": {
+    "title": "4. Jautājiet savam aģentam",
+    "steps": [
+      "Atveriet <strong>Admin</strong> → <strong>Aģenti</strong>, izvēlieties savu aģentu un tad <strong>Atvērt sarunu</strong>.",
+      "Nosūtiet: <em>Izmantojot Zāles dokumentus, cikos mēs slēdzam piektdienā un cik maksā flat white ar auzu pienu?</em> Aģents pārmeklē telpu un atbild."
+    ],
+    "after": [
+      "Atbildei jābūt <strong>21:00</strong> un <strong>3.60</strong>."
+    ]
+  },
+  "check": {
+    "title": "Pārbaudiet, vai viss izdevās",
+    "text": [
+      "Aģents abus skaitļus dod no jūsu diviem dokumentiem. Ja tas saka, ka tos nevar atrast:"
+    ],
+    "items": [
+      "Atveriet <strong>Zāle</strong> → <strong>Kopīgošana & iestatījumi</strong> un pārbaudiet, vai jūsu aģents ir atzīmēts zem <strong>Aģenti ar piekļuvi</strong>.",
+      "Ja lapai ir atzīme <strong>Melnraksts</strong>, atveriet to un izvēlieties <strong>Publicēt</strong>. Fails, ko tikko augšupielādējāt, var pirms meklēšanas prasīt brīdi, tāpēc jautājiet vēlreiz. Skatiet <files>Augšupielādējiet failus un atveriet tos</files>."
+    ]
+  },
+  "next": {
+    "title": "Kas tālāk",
+    "items": [
+      "<write>Uzrakstiet un publicējiet dokumentu</write>: melnrakstus, etiķetes un saites starp lapām.",
+      "<visibility>Kas ko var redzēt</visibility> un <ask>Lūdziet aģentam lasīt vai rakstīt</ask>.",
+      "<channel>Sāciet kanālu un sarunājieties ar komandu</channel>.",
+      "<scheduled>Liciet aģentam kaut ko darīt pēc grafika</scheduled>."
+    ]
+  }
+}

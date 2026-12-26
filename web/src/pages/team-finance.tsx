@@ -6,7 +6,7 @@ import { linkTags } from '../i18n/link-tags'
 import { useLocale } from '../i18n/locale-context'
 import { Rich } from '../i18n/rich'
 
-const guide = linkTags({ guide: '/docs/clients#team-finance' })
+const guide = linkTags({ guide: '/docs/finance' })
 
 function InvoiceExample() {
   const copy = useCopy('teamFinance').example

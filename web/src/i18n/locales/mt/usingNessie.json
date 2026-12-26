@@ -59,6 +59,96 @@
         "L-Amministrazzjoni u s-Settings tiegħek għandhom l-istess paġni bħall-app tal-web; li tara jiddependi mir-rwol tiegħek. Links għal paġni ta’ Nessie fir-risposta ta’ aġent jew fuq kard jinfetħu fl-app. Links maqsuma u formoli pubbliċi jinfetħu f’browser.",
         "Biex tirrapporta problema, ħawwad il-mowbajl jew it-tablet. Jinfetaħ il-feedback bi stampa tal-iskrin mehmuża, li tista’ tneħħi qabel tibgħat. Ma jiġri xejn waqt li jkun hemm password jew ċavetta fuq l-iskrin."
       ]
+    },
+    "searchCovers": {
+      "title": "X’jkopri t-tfittxija",
+      "text": [
+        "Il-paġna sħiħa tat-tfittxija tfittex fil-gruppi li ġejjin, u turi biss dak li int permess tiftaħ: Aġenti, Apps, Boards, Channels, Computers, Kontijiet konnessi, Konverżazzjonijiet, Rekords tal-klijenti, Dashboards, Dokumenti, Posta tal-aġenti, Posta konnessa, Memorja, Messaġġi, Persuni, Proġetti, Spazji tad-dokumenti, Xogħlijiet bil-gruppi, Sessjonijiet tal-kompjuter, Tickets u Triggers.",
+        "<strong>Test sħiħ</strong> isib il-kliem li kitbet. <strong>Semantiku</strong> iżomm dawk il-qbil u jżid qbil skont it-tifsira fost messaġġi, tickets, dokumenti u memorji."
+      ],
+      "after": [
+        "Linja fuq ir-riżultati tgħidlek meta grupp ta’ riżultati biss ta parzjalment, dam wisq biex jispiċċa, ma setax jintlaħaq, għadu m’huwiex konness, jew ma jiġix imfittex għax is-sezzjoni tiegħu mitfija għalik."
+      ]
+    },
+    "alertKinds": {
+      "title": "X’jidħol f’Alerts",
+      "text": [
+        "Liema minn dawn tara jiddependi fuq ir-rwol tiegħek u fuq dak li tieħu sehem fih."
+      ],
+      "terms": [
+        {
+          "term": "Konverżazzjonijiet",
+          "meaning": "Xi ħadd isemmi lilek, jippubblika avviż, jew isejħilek u int ma twieġibx. Ara <calls>Kjamati</calls>."
+        },
+        {
+          "term": "Inviti",
+          "meaning": "Intgħażilt għal tim. Ipprema <strong>Aċċetta</strong> fuq ir-ringiela."
+        },
+        {
+          "term": "Approvazzjonijiet",
+          "meaning": "Persuna jew aġent jeħtieġ l-approvazzjoni tiegħek."
+        },
+        {
+          "term": "Xogħol",
+          "meaning": "Xogħol jiġi assenjat lilek, jasal il-ħin ta’ tifkira ta’ kompitu, jew ticket li tarah jinbidel."
+        },
+        {
+          "term": "Dokumenti",
+          "meaning": "Għarfien jiġi ppubblikat għalik, dokument jiġi kondiviż magħkom, jew fajl sinkronizzat jeħtieġ id-deċiżjoni tiegħek."
+        },
+        {
+          "term": "Awtomazzjonijiet",
+          "meaning": "Kompitu skedat jieqaf, run ta’ workflow jfalli, xogħol bil-gruppi jeħtieġ attenzjoni, sors ta’ bord jieqaf jissinkronizza, jew ticket trigger jeħtieġ aċċess tal-magna."
+        },
+        {
+          "term": "Kompjuters u kodifikazzjoni",
+          "meaning": "Sessjoni ta’ kodifikazzjoni teħtieġ lilek jew spiċċat, jew is-sinkronizzazzjoni tad-dokumenti jew mudell lokali fuq il-kompjuter tiegħek jeħtieġ attenzjoni."
+        },
+        {
+          "term": "Konnessjonijiet",
+          "meaning": "Kont tal-email jew tal-kalendarju tiegħek jieqaf jaħdem, jew kanal tal-Clients jeħtieġ attenzjoni."
+        },
+        {
+          "term": "Amministrazzjoni",
+          "meaning": "Budgets, billing tat-tim, aċċess awtomatiku għat-tim, applikazzjonijiet għal numri tat-telefon u tħassib dwar xi ħadd li tissorvelja, għall-persuni responsabbli minnhom."
+        }
+      ],
+      "after": [
+        "Li tagħmel mute għal konverżazzjoni jieqaf in-notifiki push tagħha, mhux l-alerts tagħha. Biex tagħżel x’jilħaq it-tagħmir tiegħek, ara <kinds>x’tista’ tiġi nnotifikat dwaru</kinds>."
+      ]
+    },
+    "feedback": {
+      "title": "Ibgħat feedback",
+      "steps": [
+        "Iftaħ il-menu tal-kont tiegħek u agħżel <strong>Ibgħat feedback</strong>. Il-paġna <strong>Feedback</strong> tiftaħ.",
+        "Ipprema <strong>Ibgħat feedback</strong>.",
+        "Imla <strong>Titlu</strong> u <strong>Dettalji</strong>. Għid x’ġara u x’kont tistenna.",
+        "Biex iżżid screenshot jew fajl ieħor, ipprema <strong>Eħmeż fajl</strong>.",
+        "Ipprema <strong>Ibgħat feedback</strong>."
+      ],
+      "text": [
+        "Il-feedback jiġi mfassal bħala issue fuq GitHub li jġib l-isem u l-indirizz tal-email tiegħek. B’mod awtomatiku jmur lir-repożitorju pubbliku ta’ Nessie, għalhekk tikteb hemm xejn privat. Il-fajl mehmuż innifsu ma jiġix ikkopjat hemm, u jiġi kkopjat biss l-isem tiegħu."
+      ],
+      "after": [
+        "<strong>Il-feedback tiegħek</strong> telenka dak li bgħatt. <strong>Mibgħut lil GitHub</strong> għandu link <strong>Ara l-issue</strong>. <strong>Irreġistrat</strong> ifisser li Nessie salvatu mingħajr ma ftħet issue, u <strong>Bgħit falla</strong> ifisser li l-ftuħ falla, għalkemm Nessie żammet it-test tiegħek."
+      ]
+    },
+    "strip": {
+      "title": "Il-messaġġ ta’ fuq l-app",
+      "text": [
+        "In-nies li jmexxu Nessie jistgħu juru messaġġ qasir f’strixxa ta’ fuq l-app. Jekk fih link, agħżel l-istrixxa biex tiftaħ. Ipprema × biex tgħalqu fuq dak it-tagħmir. Verżjoni ġdida tal-messaġġ terġa’ tidher."
+      ]
+    },
+    "accounts": {
+      "title": "Uża diversi kontijiet",
+      "steps": [
+        "Iftaħ il-menu tal-kont tiegħek.",
+        "Ipprema l-<strong>+</strong> ħdejn ismek (<strong>Żid kont ieħor</strong>) u idħol.",
+        "Biex tibdel il-kont, erġa’ fiftaħ il-menu u agħżel ieħor."
+      ],
+      "after": [
+        "Tagħmir wieħed iżomm sa sitt kontijiet. Biex iżżid ieħor wara dan, oħroġ minn wieħed. Meta ikun hemm aktar minn wieħed daħlu, id-dħul ta’ ħruġ isemmi l-kont li joħroġ minnu."
+      ]
     }
   }
 }

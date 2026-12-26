@@ -1,0 +1,196 @@
+{
+  "purpose": {
+    "title": "Għalxiex hu",
+    "text": [
+      "Il-Finanzi jżomm il-fatturi u n-noti ta’ kreditu tiegħek, u jirrekord dak li l-klijenti ħallsu. Tikteb abbozz, tirriżerva numru b’PDF fiss, tibagħtu, tikkonferma li nħareġ, u mbagħad tapplika kull ħlas għall-fatturi li jkopri. Dak li kull klijent għadu jiddejn jirriżulta minn dawk ir-records.",
+      "Il-Finanzi jirreġistra flus li diġà ċaqilqu. Ma jaħtix klijent u ma jieħux flus minn kont tal-bank."
+    ]
+  },
+  "where": {
+    "title": "Fejn issibu",
+    "items": [
+      "<strong>Finanzi</strong> › <strong>Fatturi</strong>, bil-ħarsiet <strong>Kollha maħruġa</strong>, <strong>Abbozzi</strong> u <strong>Lest għall-ħruġ</strong>.",
+      "<strong>Finanzi</strong> › <strong>Noti ta’ kreditu</strong> u <strong>Finanzi</strong> › <strong>Pagamenti mirċevuti</strong>.",
+      "<strong>Amministrazzjoni</strong> › <strong>Impostazzjonijiet tal-finanzi</strong> › <strong>Emittent u numerazzjoni</strong>, għad-dettalji tan-negozju tiegħek u s-serje tan-numri.",
+      "Ir-record ta’ klijent f’<strong>Clients</strong> › <strong>Finanzi</strong>, għal dak li dak il-klijent jiddejn."
+    ],
+    "after": [
+      "L-apps ta’ Nessie għal iPhone, iPad u Android għandhom skrins tagħhom għall-fatturi, in-noti ta’ kreditu u l-pagamenti mirċevuti."
+    ]
+  },
+  "before": {
+    "title": "Qabel ma tibda",
+    "items": [
+      "Aċċetta t-termini tal-Finanzi u iċċekkja l-aċċess tiegħek. <finance>Finanzi: ibda hawn</finance> jispjega ż-żewġ affarijiet.",
+      "Żid kull kumpanija, negozjant waħdieni jew negozju ieħor li tiffattura għalih bħala <finance>entità tan-negozju</finance>.",
+      "Issettja r-<crm>records tal-klijenti</crm> tat-tim. Fattura tintbagħat lil klijent minn dawk ir-records."
+    ]
+  },
+  "issuer": {
+    "title": "Issettja l-emittent, il-logo u s-serje tan-numri",
+    "text": [
+      "Kull entità tan-negozju żżomm id-dettalji tan-negozju, il-logo, id-disinn, id-dettalji tal-bank, is-serje tan-numri, l-abbozzi u l-fatturi maħruġa tagħha. Biex tiftaħ l-issettjar ta’ entità waħda, agħżel <strong>Impostazzjonijiet tal-fatturi</strong> fuq il-ħarsa ġenerali tal-Finanzi jew taħt <strong>Impostazzjonijiet tal-finanzi</strong> › <strong>Entitajiet tan-negozju</strong>."
+    ],
+    "steps": [
+      "Iftaħ <strong>Amministrazzjoni</strong> › <strong>Impostazzjonijiet tal-finanzi</strong> › <strong>Emittent u numerazzjoni</strong>. Jekk it-tim għandu aktar minn negozju wieħed, agħżel dak li qed tissettja taħt <strong>Entità tan-negozju</strong>.",
+      "Jekk għadu ma jkun hemm xejn issejvjat, tista’ tagħżel <strong>Mla minn entità tan-negozju</strong> biex tibda mir-record tal-entità.",
+      "Taħt <strong>Dettalji tan-negozju</strong>, daħħal l-isem legali, il-forma legali, l-indirizz, ir-reġistrazzjonijiet u d-dettalji tal-kuntatt u tar-reġistru li jridu jidhru fuq id-dokumenti tiegħek.",
+      "Taħt <strong>Taxxa u regoli</strong>, iċċekkja l-pajjiż, agħżel il-munita u rrekordja r-reġistrazzjoni tal-VAT bid-dati li tkun valida. Daħħal biss dati li tkun tista’ turi. Data tat-tmiem mhux magħrufa u nuqqas ta’ data tat-tmiem huma tweġibiet differenti.",
+      "Taħt <strong>Dehra u logo</strong>, itella’ logo PNG jew JPEG sa 2 MiB, bejn 16 u 4,096 pixel għal kull naħa. Agħżel il-pożizzjoni u d-daqs tiegħu, l-<strong>Mudell tal-fattura</strong> (<strong>Classic</strong>, <strong>Modern</strong>, <strong>Minimal</strong> jew <strong>Executive</strong>), id-daqs tal-karta, il-kulur aċċent, il-lingwa tal-fattura u l-kolonni li jridu jidhru.",
+      "Taħt <strong>Dettalji tal-bank u tal-ħlas</strong>, daħħal il-kont, l-istruzzjonijiet tal-ħlas, il-jiem default tal-iskadenza u t-termini default tal-ħlas.",
+      "Agħżel <strong>Niżżel PDF ta’ kampjun</strong> biex tiċċekkja d-disinn, imbagħad <strong>Issejvja d-dettalji tal-emittent</strong>.",
+      "Taħt <strong>Numerazzjoni</strong>, agħżel it-tip tad-dokument, prefiss magħmul minn A sa Z, 0 sa 9, / jew -, u l-ewwel numru li ma intużax. Agħżel <strong>Oħloq serje ta’ numerazzjoni</strong>. Il-fatturi u n-noti ta’ kreditu jeħtieġu serje separati."
+    ],
+    "after": [
+      "Tista’ tissejvja dettalji mhux kompluti, iżda li tissejvjahom ma jippermettilekx toħroġ dokument. Bidliet fil-logo u fid-disinn japplikaw għall-fatturi maħruġa wara. Dokumenti diġà maħruġa jibqgħu kif kienu. Numri qatt ma jintużaw darbtejn.",
+      "Tibdil f’dawn id-dettalji u l-ħolqien ta’ serje jeħtieġu kull wieħed permess. Staqsi lil amministratur tat-tim dwar <strong>Impostazzjonijiet tal-finanzi</strong> › <strong>Aċċess</strong>."
+    ]
+  },
+  "countryRules": {
+    "title": "X’jkopru r-regoli tal-pajjiż",
+    "text": [
+      "Il-pajjiż tal-ħruġ isegwi l-entità tan-negozju. Nessie għandha regoli tal-fatturazzjoni għall-27 pajjiż tal-UE u r-Renju Unit. Id-dati tal-ħruġ u tal-forniment ta’ dokument iridu jaqgħu fl-2026 jew fl-2027, jew fl-2026 jekk tuża wieħed mis-settijiet tar-regoli l-eqdem tar-Renju Unit jew iċ-Ċek immarkat 2026. Meta tagħżel pajjiż, kaxxa f’<strong>Taxxa u regoli</strong> turi l-munita tiegħu, ir-rati standard u mnaqqsa tal-VAT, il-format tan-numru tal-VAT, ir-reġistru tal-kumpanija, kemm żmien irid jinżamm ir-record u l-pożizzjoni elettronika tal-fatturazzjoni tiegħu għall-2026."
+    ],
+    "items": [
+      "Ir-regoli jkopru fatturi bir-rata standard, mnaqqsa, bi żero jew eżentati, fatturi minn negozju li mhuwiex reġistrat għall-VAT, reverse charge bejn negozji tal-UE, esportazzjonijiet barra l-kamp tal-VAT, u l-konverżjoni lokali tal-VAT fuq fattura f’munita barranija.",
+      "Għażliet immarkati <strong>(mhux appoġġjat)</strong>, bħal kontabbiltà tal-flus, ir-rata f’daqqa, skemi tal-marġni, gruppi tal-VAT, self billing u Irlanda ta’ Fuq, ma jistgħux jintużaw biex jinħareġ dokument.",
+      "Ir-Renju Unit: VAT bir-rata standard jeħtieġ ukoll politika datata ta’ punt tat-taxxa bl-evidenza. Din il-paġna turi jekk waħda tkunx rreġistrata u ma tistax iżidha. Mingħajrha, ma tistax toħroġ fattura Brittanika bir-rata standard.",
+      "Ir-Repubblika Ċeka: il-persuni responsabbli għat-tranżazzjoni u għar-reġistrazzjoni kontabbli jirrekordjaw kull wieħed dikjarazzjoni qabel ma jkun jista’ jinħareġ dokument.",
+      "Fejn pajjiż jeħtieġ fatturi elettroniċi strutturati, il-kaxxa tgħid dan. Iċċekkja dan qabel ma tiddependi fuq PDF hemmhekk."
+    ]
+  },
+  "drafts": {
+    "title": "Ikteb abbozz ta’ fattura",
+    "steps": [
+      "Iftaħ <strong>Finanzi</strong> › <strong>Fatturi</strong> u agħżel <strong>Fattura ġdida</strong>. L-istess buttuna tinsab fuq il-ħarsa ġenerali tal-Finanzi. Id-default tal-emittent jistgħu jimlew il-munita, id-data tal-ħruġ, id-data tal-iskadenza u t-termini tal-ħlas.",
+      "Taħt <strong>Partijiet</strong>, agħżel <strong>Agħżel min għandu jitħallas</strong>. Żid pagatur jekk ħaddieħor iħallas, u kuntatt għall-kunsinna jekk int tibgħat il-PDF bl-email. Il-kuntatt għall-kunsinna jeħtieġ indirizz tal-email.",
+      "Għall-isem fuq id-dokument, daħħlu jew agħżel <strong>Ikkopja l-isem attwali f’dan l-abbozz</strong>.",
+      "Taħt <strong>Dokument</strong>, iċċekkja l-munita, id-dati maħsuba tal-ħruġ u tal-iskadenza, it-termini tal-ħlas u d-dettalji tal-emittent.",
+      "Taħt <strong>Lines</strong>, agħżel <strong>Żid linja</strong>. Agħti lil kull linja deskrizzjoni, kwantità, prezz għall-unità, skont (0 jekk ma hemm xejn) u kalkolu tat-taxxa: <strong>Ebda kalkolu tat-taxxa</strong>, <strong>Taxxa miżjuda man-net</strong> jew <strong>Taxxa inkluża fil-prezz</strong>.",
+      "Biex iżżomm fajl ta’ appoġġ mal-abbozz, iftaħ <strong>Evidenza marbuta</strong>, agħżel fajl eżistenti li tista’ taqra, ara l-preview tiegħu u agħżel <strong>Qabbad dan il-fajl</strong>."
+    ],
+    "after": [
+      "M’hemmx buttuna ta’ Issejvja. Il-bidliet jissejvjaw ladarba l-oqsma kollha meħtieġa jkunu validi, u l-messaġġ ta’ fuq l-abbozz jgħid jekk humiex issejvjati. Jekk salvataġġ ta’ qabel ikollu riżultat mhux magħruf, agħżel <strong>Iċċekkja l-istatus tal-salvataġġ</strong>. Jekk xi ħadd ħalla verżjoni oħra, agħżel <strong>Kompli mill-verżjoni ssejvjata</strong> u ikkopja lura l-bidliet li għadek trid minn dawk miżmuma hawn taħt.",
+      "Abbozz ma joħloq ebda fattura u ebda ammont dovut. Biex titneħħa, agħżel <strong>Ħassar l-abbozz</strong> minn <strong>Azzjonijiet</strong>. Abbozz imħassar ma jistax jinstab mill-ġdid.",
+      "L-aġenti u l-programmi konnessi jistgħu jippreparaw xogħol tal-Finanzi biex tiċċekkjah. Ara <financeAgents>Xero, l-aġent CFO u l-approvazzjonijiet tal-finanzi</financeAgents>."
+    ]
+  },
+  "issue": {
+    "title": "Ippreżenta fattura nummerata u ikkonferma l-ħruġ",
+    "steps": [
+      "Iftaħ l-abbozz issejvjat u agħżel <strong>Irrevedi l-fattura ssejvjata</strong>. Wieġeb il-mistoqsijiet dwar il-persuna li tirċievi, il-forniment, it-taxxa u d-dati, u agħżel is-serje tan-numri. Agħżel <strong>Iċċekkja dawn il-fatti</strong>.",
+      "Agħżel <strong>Ippreżenta dokument nummerat</strong>. Dan jirriżerva n-numru u jiffissa d-dettalji li rrevedejt. Il-fattura għadha ma ġietx maħruġa.",
+      "Agħżel <strong>Iftaħ it-tħejjija nummerata</strong>, jew sibha aktar tard taħt <strong>Lest għall-ħruġ</strong>. Agħżel <strong>Niżżel il-PDF fiss</strong>.",
+      "Ibgħat il-PDF jew agħti lill-klijent aċċess għalih fid-data tal-ħruġ stampata fuqu (UTC). Tista’ tibgħatu bl-email minn Nessie, kif deskritt hawn taħt.",
+      "Jekk bgħattu b’mod ieħor, agħżel <strong>Qabbad l-evidenza oriġinali</strong> u agħżel dikjarazzjoni JSON mehmuża ma’ tikketta f’dan it-tim. Tirrekorda meta u kif ir-riċevitur intbagħat il-PDF eżatt jew seta’ jaċċedih. <strong>Niżżel mudell vojt tal-evidenza</strong> jagħtik il-forma biex timlih. Imbagħad agħżel <strong>Irrekord din l-evidenza</strong>.",
+      "Għal dokument Ċek li jeħtieġ dikjarazzjonijiet, kull persuna responsabbli tuża <strong>Niżżel id-dikjarazzjoni tiegħi</strong>, tgħaqqad il-fajl JSON tagħha ma’ tikketta tat-tim u tirrekorda l-aċċettazzjoni tagħha stess.",
+      "Agħżel <strong>Iffinalizza l-ħruġ</strong>, imbagħad <strong>Ikkonferma l-ħruġ</strong>. Uża <strong>Iftaħ id-dokument maħruġ</strong> biex tiċċekkja r-riżultat."
+    ],
+    "after": [
+      "Il-Finanzi jgħodd il-fattura bħala maħruġa biss wara li tikkonferma. Il-konferma ma tibgħat xejn. Il-ħruġ jeħtieġ trażmissjoni rreġistrata jew aċċess tal-persuna li tirċievi fid-data tal-ħruġ, għalhekk ippjana li tibgħat il-PDF f’dak il-jum.",
+      "Fattura maħruġa tidher taħt <strong>Kollha maħruġa</strong>. Iftaħha biex tara l-ammonti, it-tilwim tagħha u <strong>Niżżel PDF</strong>."
+    ]
+  },
+  "email": {
+    "title": "Ibgħat il-PDF bl-email",
+    "text": [
+      "Teħtieġ mailbox f’<strong>Mail</strong> li tintuża mat-tim, indirizz tal-email tal-kuntatt għall-kunsinna fuq l-abbozz, u l-lum irid ikun id-data tal-ħruġ fuq il-PDF (UTC)."
+    ],
+    "steps": [
+      "Fil-preparazzjoni nnumerata, niżżel il-PDF iffissat, imbagħad agħżel <strong>Ibgħat il-PDF bl-email</strong>.",
+      "Agħżel mailbox tat-tim u iċċekkja d-destinatarju, is-suġġett, l-anness u l-messaġġ.",
+      "Agħżel <strong>Irrevedi l-email</strong>, imbagħad <strong>Ibgħat email</strong>.",
+      "Jekk is-server tal-posta aċċetta l-email iżda Finanzi għadha ma sallfitx, agħżel <strong>Irreġistra t-trasmissjoni</strong>. Imbagħad mur lura għall-preparazzjoni u ikkonferma l-ħruġ."
+    ],
+    "after": [
+      "Jekk ir-riżultat mhuwiex ċar, agħżel <strong>Iċċekkja l-istatus tal-bgħit</strong> qabel tibgħat kopja oħra. Is-server tal-posta jista’ diġà jkun aċċetta l-email."
+    ]
+  },
+  "credits": {
+    "title": "Ikkreditta jew ikkanċella fattura",
+    "text": [
+      "Fattura maħruġa tiġi kkoreġuta b’nota ta’ kreditu. Biex tikkanċella waħda, ikkredita l-ammont kollu li fadal tagħha. Il-fattura oriġinali u kwalunkwe pagament jibqgħu fl-istorja."
+    ],
+    "steps": [
+      "Iftaħ il-fattura maħruġa u agħżel <strong>Irrevedi n-nota ta’ kreditu</strong>.",
+      "Agħti r-raġuni, agħżel il-linji li qed tnaqqas u daħħal kull tnaqqis. Agħżel <strong>Iċċekkja dawn il-fatti</strong>.",
+      "Agħżel <strong>Ipprepara dokument nnumerat</strong>, imbagħad niżżel, ibgħat u finalizza bl-istess mod bħal fattura.",
+      "Iftaħ in-nota ta’ kreditu maħruġa minn <strong>Finanzi</strong> › <strong>Noti ta’ kreditu</strong>. Agħżel <strong>Allokka lil fattura</strong> biex tuża l-kreditu, jew <strong>Irreġistra rifużjoni osservata</strong> għal flus li diġà rritornaj."
+    ],
+    "after": [
+      "Il-ħruġ ta’ nota ta’ kreditu, l-applikazzjoni tagħha u r-ritorn tal-flus huma passi separati. Kreditu li ma ġiex allokat ma jħallasx fattura, u rekord ta’ rifużjoni ma jibgħat l-ebda flus."
+    ]
+  },
+  "payments": {
+    "title": "Irreġistra pagament u applikah għal fatturi",
+    "steps": [
+      "Iftaħ <strong>Finanzi</strong> › <strong>Pagamenti mirċevuti</strong> u agħżel <strong>Irreġistra flus mirċevuti</strong>.",
+      "Agħżel id-debitur oriġinali, cioè il-klijent li għandu jħallas il-flus. Jekk xi ħadd ieħor ħallas, daħħal min ħallas verament.",
+      "Daħħal l-ammont, il-munita u d-data tat-tranżazzjoni. Agħżel <strong>Agħżel evidenza</strong>, ikteb ir-referenza mid-dikjarazzjoni tal-bank jew mir-riċevuta tal-kassa u agħżel <strong>Uża din ir-referenza</strong>.",
+      "Agħżel <strong>Irrevedi r-rekord</strong>, imbagħad <strong>Ikkonferma r-rekord</strong>.",
+      "Iftaħ il-pagament u agħżel <strong>Allokka lil fattura</strong>. Agħżel il-fattura, daħħal kollox jew parti mill-flus u d-data, imbagħad irrevedi u ikkonferma. Jekk taf kemm minn din l-allokazzjoni hija kontestata, daħħalha. Ħalli l-kamp vojt jekk ma tafx."
+    ],
+    "after": [
+      "Xejn ma jiġi allokat awtomatikament. Il-flus li ma ġewx allokati jibqgħu disponibbli, u jistgħu jintużaw biss għal fatturi tal-istess debitur, emittent u munita.",
+      "Biex tikkoreġi allokazzjoni, agħżel <strong>Ibbti l-allokazzjoni kollha lura</strong>, agħti r-raġuni u allokka mill-ġdid. Biex tirreġistra flus li diġà rritornaj mill-ammont mhux użat, agħżel <strong>Irreġistra rifużjoni osservata</strong>.",
+      "Jekk Nessie ma tistax tikkonferma r-riżultat ta’ rekord, agħżel <strong>Iċċekkja r-riżultat oriġinali</strong> qabel ma tipprova mill-ġdid, sabiex ebda ħaġa ma tiġi rreġistrata darbtejn."
+    ]
+  },
+  "disputes": {
+    "title": "Irreġistra u solvi tilwima",
+    "steps": [
+      "Iftaħ il-fattura maħruġa minn <strong>Finanzi</strong> › <strong>Fatturi</strong> u agħżel <strong>Irreġistra tilwima</strong>.",
+      "Daħħal l-ammonti kontestati għal kull linja, id-data effettiva, ir-raġuni u fejn ġiet irrapportata, bħal email jew telefonata.",
+      "Meta tiġi solvuta, agħżel <strong>Solvi t-tilwima</strong> u irreġistra d-data, ir-raġuni u s-sors."
+    ]
+  },
+  "balance": {
+    "title": "Iċċekkja l-bilanċ ta’ klijent",
+    "text": [
+      "Iftaħ il-klijent f’<strong>Clients</strong> u agħżel <strong>Finanzi</strong>.",
+      "<strong>Bilanċ tal-fatturi</strong> huwa l-ammont li għadu dovut fuq il-fatturi maħruġa. <strong>Pożizzjoni netta</strong> tnaqqas il-pagamenti u l-kredits irreġistrati għall-istess debitur li għadhom ma ġewx applikati. Pożizzjoni netta negattiva tfisser li l-klijent għandu kreditu. Kull munita tintwera fuq linja tagħha. Jekk ir-rekords meħtieġa mhumiex kollha disponibbli, Nessie tgħid li l-pożizzjoni netta mhijiex disponibbli.",
+      "Pereżempju, fattura miftuħa ta’ £120 u pagament ta’ £50 li għadu ma ġiex applikat jagħtu bilanċ tal-fatturi ta’ £120 u pożizzjoni netta ta’ £70."
+    ]
+  },
+  "schedule": {
+    "title": "Ara x’hu dovut u x’hu skadut",
+    "text": [
+      "<strong>Skeda kuntrattwali</strong>, fuq il-ħarsa ġenerali tal-Finanzi u fuq il-vista tal-Finanzi ta’ klijent, tqassam dak li hu dovut skont id-dati miftiehma fuq il-fatturi tiegħek. Tuża d-dati ta’ skadenza rreġistrati, l-allokazzjonijiet u t-tilwimiet. L-ammonti jiġu mmarkati <strong>Skadut</strong>, <strong>Kontestat</strong> jew <strong>Ebda data ta’ skadenza</strong>.",
+      "Ammont mhux kontestat li għadda d-data ta’ skadenza jitqies skadut meta r-rekords jippermettu biss mod wieħed kif jinqasam il-bilanċ bejn kontestat u mhux kontestat. Jekk hemm diversi modi possibbli ta’ qsim, il-qsim jibqa’ mhux solvut."
+    ]
+  },
+  "words": {
+    "title": "X’ifissru l-kliem",
+    "terms": [
+      {
+        "term": "Abbozz",
+        "meaning": "Fattura li qed tikteb. Għadha m’għandhiex numru u ebda ammont ma hu dovut."
+      },
+      {
+        "term": "Stennija għall-ħruġ",
+        "meaning": "In-numru hu rriservat u l-PDF hu iffissat, imma l-ħruġ għadu ma ġiex irreġistrat."
+      },
+      {
+        "term": "Maħruġa",
+        "meaning": "Finanzi rreġistrat id-dokument bħala maħruġ."
+      },
+      {
+        "term": "Dovuta",
+        "meaning": "Dak li jibqa’ minn fattura wara l-pagamenti u l-kredits allokati għaliha."
+      },
+      {
+        "term": "Disponibbli biex tiġi allokata jew rifużjonata",
+        "meaning": "Il-parti ta’ pagament jew kreditu li għadek ma applikajtx jew ma rritornajtx."
+      }
+    ]
+  },
+  "good": {
+    "title": "Affarijiet utli li jridu jkunu magħrufa",
+    "items": [
+      "Finanzi ma toħloqx links ta’ pagament u ma tibgħatx tifkiriet tal-pagament awtomatikament.",
+      "Il-bilanċi jkopru dak li hu rreġistrat f’Nessie. Kotba miżmuma f’post ieħor u pagamenti li ħadd ma rreġistra ma jidħlux.",
+      "Paġna ta’ lista hija paġna waħda ta’ rekords, għalhekk titqisx bħala total.",
+      "Finanzi turi biss ir-rekords tat-tim magħżul li l-aċċess tiegħek jippermetti. Ir-rekords ta’ kull entità tan-negozju jinżammu separati."
+    ]
+  }
+}

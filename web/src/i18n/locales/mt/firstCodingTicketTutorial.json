@@ -1,0 +1,69 @@
+{
+  "goal": {
+    "title": "Dak li se tagħmel",
+    "text": [
+      "Se tikteb ticket għal bidla żgħira fuq il-websajt ta’ kafetterija, tagħmel lil aġent jibda sessjoni ta’ kodifikazzjoni għaliha fuq il-kompjuter tiegħek, u tirrevedi l-pull request li jirritorna. Tibda s-sessjoni int stess mill-kanal tal-proġett, sabiex tara kull parti qabel tħalli aġent jaħdem fuq tickets mingħajr sorveljanza."
+    ],
+    "items": [
+      "Kompjuter tiegħek stess, konness mat-tim, bir-repożitorju tal-websajt tal-kafetterija fuqu. Ara <computer>Għaqqad Nessie Computer u ħalli aġent jużah</computer>.",
+      "<t3>T3 Code</t3> jaħdem fuq dak il-kompjuter, idħol b’Claude Code jew Codex, bir-repożitorju miżjud bħala proġett. Il-kompjuter jeħtieġ ukoll ikun jista’ jibgħat branch u jiftaħ pull request fuq GitHub jew Forgejo.",
+      "Proġett b’board, li int membru tiegħu u tista’ teditja. Ara <project>Ippjana x-xogħol fuq board</project>.",
+      "Aġent kondiviż mat-tim, miżjud mal-<channels>kanal</channels> tal-proġett u permess fuq il-kompjuter tiegħek fuq it-tab <computers>Aġenti</computers> tiegħu. Dan it-tutorjal isejħilu <strong>CTO</strong>. Ara <agent>Oħloq l-ewwel aġent tiegħek</agent>.",
+      "Webhook tar-repożitorju ivverifikat fil-proġett. Nessie ma tibdiex sessjoni T3 Code mingħajru. Biex tiġi stabbilita teħtieġ sid jew amministratur tal-organizzazzjoni u pull request eżistenti marbut ma’ ticket: segwi <repository>Ibgħat lura r-reviżjonijiet ta’ GitHub jew Forgejo lil sessjoni ta’ kodifikazzjoni</repository>."
+    ]
+  },
+  "write": {
+    "title": "1. Ikteb it-ticket",
+    "steps": [
+      "Iftaħ il-board tal-proġett u agħfas <strong>Kompitu ġdid</strong>. It-tieqa tat-ticket il-ġdid tiftaħ.",
+      "F’<strong>Titlu</strong>, ikteb <strong>Żid l-ħinijiet tal-ftuħ tal-Ħadd</strong>.",
+      "F’<strong>Deskrizzjoni</strong>, ikteb: “Uri 10:00 sa 16:00 għall-Ħadd fuq il-paġna tal-ħinijiet tal-ftuħ. Ħalli l-ħinijiet tal-ġranet tal-ġimgħa kif inhuma.”",
+      "Agħfas <strong>Oħloq kompitu</strong>. It-ticket jidher fuq il-board b’numru magħmul mill-abbrevjazzjoni tal-proġett tiegħek u għadd, bħal <strong>CAF-1</strong>."
+    ]
+  },
+  "start": {
+    "title": "2. Ibda x-xogħol",
+    "steps": [
+      "Iftaħ il-kanal tal-proġett u agħfas il-buttuna <strong>Mexxi fuq kompjuter</strong> fil-kaxxa tal-messaġġi. Tieqa bl-istess isem tiftaħ.",
+      "Taħt <strong>Aġent</strong>, agħżel <strong>CTO</strong>. Taħt <strong>X’jista’ jagħmel</strong>, agħżel <strong>Apps lokali fuq dan il-kompjuter</strong>, u taħt <strong>Kompjuter</strong>, agħżel <strong>Kompjuter privat</strong>.",
+      "F’<strong>Istruzzjoni</strong>, ikteb: “Aqra t-ticket CAF-1. Ibda sessjoni T3 Code fir-repożitorju tal-websajt tal-kafetterija biex tagħmel il-bidla, mexxi t-testijiet u iftaħ pull request li jsemmi CAF-1. Għidli l-indirizz tal-pull request.” Uża n-numru tat-ticket tiegħek stess.",
+      "Agħfas <strong>Ibda run tal-kompjuter</strong>. L-istruzzjoni tiegħek tidher fil-kanal, u l-aġent iwieġeb ladarba jkun beda s-sessjoni."
+    ]
+  },
+  "follow": {
+    "title": "3. Segwi s-sessjoni ta’ kodifikazzjoni",
+    "steps": [
+      "Iftaħ <strong>Dev</strong> fil-sidebar u agħfas <strong>T3 Sessions</strong> fil-menu tiegħu. Is-sessjoni l-ġdida tidher fil-lista, imsemmija skont il-proġett u x-xogħol.",
+      "Iftaħ is-sessjoni. Tara l-istruzzjonijiet li rċeviet, dak li kiteb l-aġent tal-kodifikazzjoni u kull għodda li mexxa. Stenna sakemm jirrapporta l-pull request."
+    ],
+    "after": [
+      "Jekk is-sessjoni titlob approvazzjoni jew sigriet, iftaħha f’T3 Code u wieġeb hemm. Biex tagħtiha aktar istruzzjonijiet, ikteb fil-kamp tal-messaġġi u agħfas <strong>Ibgħat</strong>."
+    ]
+  },
+  "review": {
+    "title": "4. Irrevedi l-pull request",
+    "steps": [
+      "Iftaħ il-pull request fl-indirizz li tatek l-aġent jew is-sessjoni, fuq GitHub jew Forgejo. Aqra l-fajls mibdula u r-riżultati tal-kontrolli tiegħu.",
+      "Jekk xi ħaġa trid tinbidel, ibgħat lis-sessjoni messaġġ li jgħid x’inhu, imbagħad stenna li terġa’ tibgħat. Meta tkun sodisfatt, approva u ingħaqad il-pull request.",
+      "Iftaħ it-ticket fuq il-board, ikkopja l-indirizz tal-pull request fil-kaxxa tal-kummenti u agħfas <strong>Ippubblika</strong>. Imbagħad iġbed it-ticket għal <strong>Lest</strong>."
+    ]
+  },
+  "check": {
+    "title": "Iċċekkja li ħadmet",
+    "text": [
+      "Ħadmet jekk il-pull request ingħaqad juri l-ħinijiet tal-Ħadd u jsemmi t-ticket tiegħek, u t-ticket ikun f’<strong>Lest</strong>."
+    ],
+    "items": [
+      "L-aġent jgħid biex tivverifika u tattiva webhook tar-repożitorju. Il-webhook mil-lista fil-quċċata huwa nieqes jew im waqqaf: segwi <repository>il-passi tal-webhook</repository> u agħżel <strong>Kompli</strong> fuq it-trigger.",
+      "L-aġent jgħid li T3 Code mhux qed jaħdem jew ma jistax isib checkout. Iftaħ T3 Code fuq il-kompjuter, ara li r-repożitorju hu wieħed mill-proġetti tiegħu, u agħfas <strong>Mexxi fuq kompjuter</strong> mill-ġdid."
+    ]
+  },
+  "next": {
+    "title": "X’jiġi wara",
+    "items": [
+      "<devTickets>Segwi x-xogħol tat-ticket f’Dev</devTickets>.",
+      "<unattended>Ħalli aġent jaħdem fuq tickets waqt li int barra</unattended>.",
+      "<factory>Waqqaf workflow b’reviżjoni indipendenti</factory>."
+    ]
+  }
+}

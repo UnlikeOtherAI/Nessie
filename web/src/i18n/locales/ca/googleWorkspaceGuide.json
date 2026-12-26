@@ -1,0 +1,123 @@
+{
+  "purpose": {
+    "title": "Per a què serveix",
+    "text": [
+      "Connecta el teu compte de Google, i els agents amb què parles poden treballar amb Gmail, Google Calendar, Meet, Contactes, Drive, Docs, Sheets i Slides en nom teu: trobar un correu i redactar una resposta, comprovar quan estàs lliure, llegir un fitxer de Drive o afegir files a un spreadsheet. Tu tries cada permís. Enviar un correu, i canviar un document o un spreadsheet, espera la teva aprovació."
+    ]
+  },
+  "where": {
+    "title": "On trobar-ho",
+    "items": [
+      "<strong>La teva configuració</strong> → <strong>Google</strong>: connecta un compte, tria què poden fer els agents i obre cada compte.",
+      "<strong>Apps</strong> → <strong>Gmail</strong>, <strong>Google Calendar</strong>, <strong>Google Meet</strong>, <strong>Google Drive</strong>, <strong>Google Docs</strong>, <strong>Google Sheets</strong> o <strong>Google Slides</strong> → <strong>Connecta</strong>, i després <strong>Gestiona els serveis de Google</strong>. S'obre la mateixa pàgina.",
+      "En una conversa: quan un agent necessita un compte o un permís que no has donat, una targeta amb el títol <strong>Cal un compte de Google</strong> o <strong>Cal un permís</strong> t'hi porta, amb <strong>Connecta Google</strong> o <strong>Gestiona els serveis de Google</strong>."
+    ]
+  },
+  "before": {
+    "title": "Abans de començar",
+    "items": [
+      "La inicialització de sessió amb Google s'ha de configurar al teu Nessie. Si la pàgina diu que Google no està disponible, pregunta a qui el gestiona.",
+      "Fes servir el teu propi compte de Google. En una organització de Google Workspace, el teu administrador pot limitar quins permisos pots concedir.",
+      "Un permís marcat com a <strong>Encara no disponible</strong> no s'ha activat al teu Nessie. Qui el gestiona l'ha d'activar abans que ningú el pugui concedir. Drive, Docs, Sheets i Slides no estan activats per defecte.",
+      "El teu Assistent Personal pot fer servir Google tan bon punt hagis concedit un permís. Qualsevol altre agent també necessita les seves eines de Google activades, a <strong>Accés</strong> a la seva pàgina."
+    ]
+  },
+  "connect": {
+    "title": "Connecta el teu compte",
+    "steps": [
+      "Obre <strong>La teva configuració</strong> → <strong>Google</strong>. Si ja tens un compte a la llista i en vols un altre, tria <strong>Connecta Google</strong>.",
+      "Cada permís comença activat. Desactiva els que no vulguis.",
+      "Tria <strong>Concedeix els permisos seleccionats</strong>, o <strong>Concedeix tots els permisos</strong> per a tots els disponibles.",
+      "Accepta a la pantalla de consentiment de Google. Tornes a Nessie, i el teu compte apareix a la llista."
+    ],
+    "after": [
+      "Per canviar l'accés més tard, obre el compte. A <strong>Permisos</strong>, tria <strong>Concedeix</strong> per demanar un permís a Google, o <strong>Bloqueja</strong> per desactivar-ne un a Nessie sense desconnectar."
+    ]
+  },
+  "gmailAgents": {
+    "title": "Tria quins agents poden fer servir el teu Gmail",
+    "text": [
+      "Gmail té la seva pròpia llista d'agents, a més dels teus permisos. El teu Assistent Personal hi és permès quan et connectes."
+    ],
+    "steps": [
+      "Obre <strong>La teva configuració</strong> → <strong>Google</strong> i després obre el teu compte.",
+      "Sota <strong>Agents amb accés</strong>, activa cada agent que pot fer servir aquesta bústia. L'agent també necessita les seves eines de Gmail activades."
+    ],
+    "after": [
+      "Google Calendar, Meet, Contactes, Drive, Docs, Sheets i Slides no tenen llista: un agent amb les seves eines de Google activades les pot fer servir a les teves converses."
+    ]
+  },
+  "products": {
+    "title": "Què poden fer els agents en cada producte",
+    "items": [
+      "<strong>Gmail</strong>: cercar el teu correu, llegir missatges, fils i adjunts, desar un adjunt a Nessie, escriure i revisar esborranys, enviar-los quan els aprovis, i etiquetar, arxivar, marcar com a llegit o moure un fil a la paperera.",
+      "<strong>Google Calendar</strong>: enumerar els teus calendaris, llegir esdeveniments, veure quan estàs ocupat, crear, canviar i cancel·lar esdeveniments, i respondre invitacions.",
+      "<strong>Google Meet</strong>: crear un enllaç de Meet, per a una trucada o per a un esdeveniment del calendari. Vegeu <calls>Trucades</calls>.",
+      "<strong>Contactes</strong>: buscar un nom que esmentis, als teus contactes i al directori de la teva organització, per obtenir l'adreça de correu.",
+      "<strong>Google Drive</strong>: cercar els teus fitxers, veure'n els detalls, llegir-ne el text i desar-ne una còpia a Nessie. Res a Drive no es canvia, es mou, es comparteix ni s'elimina.",
+      "<strong>Google Docs</strong>: llegir un document, crear-ne un i afegir-hi text.",
+      "<strong>Google Sheets</strong>: llegir cel·les i pestanyes, afegir files i reemplaçar els valors d'un rang.",
+      "<strong>Google Slides</strong>: llegir el text i les notes de l'orador d'una presentació."
+    ],
+    "after": [
+      "Amb <strong>Llegeix el teu correu</strong> concedit, també pots llegir el teu Gmail tu mateix a Nessie: tria <strong>Obre el correu</strong> a la pàgina del compte."
+    ]
+  },
+  "approvals": {
+    "title": "Què espera la teva aprovació",
+    "items": [
+      "Enviar un correu sempre espera la teva aprovació. Cap configuració ho desactiva.",
+      "Crear un document, afegir-hi text, afegir files i reemplaçar cel·les esperen cadascun la teva aprovació. La targeta mostra el text o les cel·les exactes, i aprovar-la escriu exactament això.",
+      "Crear un esdeveniment del calendari amb convidats, canviar la llista de convidats d'un esdeveniment i cancel·lar un esdeveniment esperen la teva aprovació.",
+      "Un esdeveniment sense convidats, un canvi a un esdeveniment que no toca la seva llista de convidats, i la teva resposta a una invitació no esperen. Google encara pot informar els convidats del canvi.",
+      "Redactar i organitzar correus, crear un enllaç de Meet i desar un fitxer a Nessie no esperen."
+    ],
+    "after": [
+      "Perquè un agent faci canvis al calendari per a tu sense preguntar, obre el teu compte i fes servir <strong>Assistència del calendari</strong> → <strong>Deixa que un agent gestioni accions del calendari…</strong>. Tria <strong>Actua cada vegada que ho demani, sense confirmar</strong>, o <strong>Decideix dins d'una nota que escric</strong> i descriu què pot decidir. Això cobreix les peticions que tu fas, mai horaris ni automatitzacions, i mai l'enviament de correus."
+    ]
+  },
+  "words": {
+    "title": "Què volen dir les paraules",
+    "terms": [
+      {
+        "term": "Concedit",
+        "meaning": "Google ho permet, i els agents el poden fer servir."
+      },
+      {
+        "term": "Bloquejat aquí",
+        "meaning": "Google ho permet, però tu l'has desactivat a Nessie. Google no pot retirar un sol permís, així que desconnecta el compte per eliminar-lo a Google."
+      },
+      {
+        "term": "Rebutjat a Google",
+        "meaning": "Nessie el va demanar i no el vas permetre a la pantalla de Google. Tria <strong>Torna a demanar</strong>."
+      },
+      {
+        "term": "Encara no disponible",
+        "meaning": "Qui gestiona el teu Nessie no l'ha activat, així que no es pot concedir."
+      },
+      {
+        "term": "Cal tornar a autoritzar",
+        "meaning": "Google ja no accepta l'inici de sessió desat. Torna a iniciar sessió."
+      }
+    ]
+  },
+  "recovery": {
+    "title": "Restaura l'accés o canvia de comptes de Google",
+    "items": [
+      "Si el teu compte diu <strong>Cal tornar a autoritzar</strong>, obre'l i tria <strong>Torna a iniciar sessió a Google</strong> sota <strong>Estat i dades</strong>.",
+      "Un permís marcat com a <strong>Bloquejat aquí</strong> continua bloquejat després d'un altre inici de sessió a Google. Tria <strong>Desbloqueja</strong> perquè els agents el tornin a fer servir.",
+      "Per afegir un altre compte, obre <strong>La teva configuració</strong> → <strong>Google</strong> i tria <strong>Connecta Google</strong>. Amb més d'un, digues a l'agent quina adreça ha d'usar si ho demana.",
+      "Per aturar que Nessie faci servir un compte, obre'l i tria <strong>Desconnecta</strong> sota <strong>Estat i dades</strong>. <strong>Suprimeix les dades importades</strong> és una acció separada que elimina el que s'ha importat."
+    ]
+  },
+  "good": {
+    "title": "Per saber-ho",
+    "items": [
+      "Els agents només veuen el que el teu compte de Google pot obrir. El fan servir quan els ho demanes, o en un horari que configures tu mateix, i el que llegeixen només es mostra a tu.",
+      "La connexió és teva a l'equip on l'has feta. En un altre equip, torna a connectar.",
+      "Un agent llegeix fitxers de fins a 20 MB com a text. Un fitxer més gran, o una imatge, només dona els seus detalls. Una còpia desada a Nessie pot tenir fins a 25 MB, i també un adjunt de correu desat.",
+      "Un canvi en un spreadsheet es limita a 500 files, 2.000 cel·les i 20.000 caràcters. Una addició a un document es limita a 20.000 caràcters.",
+      "Els agents que treballen en una tasca no poden fer servir el teu Drive, Docs, Sheets ni Slides."
+    ]
+  }
+}

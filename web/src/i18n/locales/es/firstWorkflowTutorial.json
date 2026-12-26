@@ -1,0 +1,67 @@
+{
+  "goal": {
+    "title": "Lo que vas a hacer",
+    "text": [
+      "Vas a crear un flujo de trabajo de dos pasos para una cafetería: Nessie lee una página web pública de un proveedor y después un agente publica en un canal un resumen breve. Lo probarás, lo ejecutarás una vez y leerás la ejecución."
+    ],
+    "items": [
+      "Tienes que ser propietario o administrador de la organización, porque solo ellos crean y ejecutan flujos de trabajo. Consulta <roles>Niveles de acceso</roles>.",
+      "Un agente compartido, no privado, que se haya añadido a un canal. Consulta <firstAgent>Crea tu primer agente</firstAgent> y <sharing>Quién puede usarlo y quién puede cambiarlo</sharing>.",
+      "Un canal para el resumen. Consulta <firstChannel>Abre un canal y habla con tu equipo</firstChannel>.",
+      "La dirección de una página web pública que vigilar, como la página de novedades de un proveedor."
+    ]
+  },
+  "draw": {
+    "title": "1. Dibuja el flujo de trabajo",
+    "steps": [
+      "Abre <strong>Admin</strong> → <strong>Automatizaciones</strong> → <strong>Flujos de trabajo</strong> y elige <strong>Nuevo workflow</strong>. El diseñador se abre con un lienzo vacío.",
+      "En el campo del nombre, arriba, escribe <strong>Novedades de proveedores</strong>.",
+      "A la izquierda del lienzo, elige <strong>Herramientas</strong> y después <strong>Obtener web</strong>. Selecciona el paso nuevo y, en <strong>Ajustes del paso</strong>, escribe en <strong>URL</strong> la dirección de tu página, que empiece por https://.",
+      "Elige el <strong>+</strong> en la salida del paso Obtener web, después <strong>Agentes</strong> y tu agente. El paso del agente aparece a continuación, ya conectado.",
+      "Selecciona el paso del agente. Elige tu canal en <strong>Canal</strong>. En <strong>Instrucción</strong>, escribe <em>Resume esta página en tres líneas breves para el equipo de la cafetería:</em> y después copia al final el token que aparece en <strong>Usar la salida de un paso anterior</strong> para Obtener web.",
+      "Elige <strong>Crear workflow</strong>. El botón desaparece y, a partir de ahora, el flujo de trabajo se guarda solo."
+    ],
+    "after": [
+      "El token es lo que pasa el texto de la página al agente. Consulta <draw>Dibujar un flujo de trabajo</draw>."
+    ]
+  },
+  "test": {
+    "title": "2. Pruébalo",
+    "text": [
+      "Una prueba es una ejecución real: tu agente trabaja y publica en el canal."
+    ],
+    "steps": [
+      "Elige <strong>Prueba</strong>. Nessie guarda el flujo de trabajo, lo instala y empieza una ejecución.",
+      "Cuando termine la ejecución, selecciona cada paso y mira en <strong>Última ejecución de prueba</strong>. Los dos muestran <strong>Completada</strong>."
+    ]
+  },
+  "run": {
+    "title": "3. Ejecútalo y lee la ejecución",
+    "text": [
+      "La prueba ya instaló el flujo de trabajo, así que no hay nada que instalar a mano. Una instalación es la copia que se ejecuta."
+    ],
+    "steps": [
+      "Vuelve a <strong>Admin</strong> → <strong>Automatizaciones</strong> → <strong>Flujos de trabajo</strong>, abre <strong>Novedades de proveedores</strong> y después su instalación. Elige <strong>Iniciar ejecución</strong>.",
+      "En <strong>Ejecuciones</strong>, abre la ejecución más reciente. Verás su <strong>Salida de ejecución</strong> y lo que hizo cada paso."
+    ]
+  },
+  "check": {
+    "title": "Comprueba que ha funcionado",
+    "text": [
+      "La ejecución está <strong>Completada</strong>, y las tres líneas del agente sobre la página aparecen en tu canal. Si la ejecución falló:"
+    ],
+    "items": [
+      "Si el paso del agente dice <strong>El destino de la tarea del agente no está disponible para esta ejecución del flujo de trabajo.</strong>, el agente no está en ese canal. Añádelo desde <strong>Detalles</strong> → <strong>Agentes</strong> del canal y ejecútalo de nuevo.",
+      "Si el paso Obtener web falló, comprueba que la dirección de <strong>URL</strong> se abre sin iniciar sesión. El error aparece en el paso; consulta <failed>Corregir una ejecución fallida o bloqueada</failed>."
+    ]
+  },
+  "next": {
+    "title": "Qué sigue",
+    "items": [
+      "<triggers>Inícialo automáticamente</triggers>: añade un horario para que se ejecute cada mañana.",
+      "<install>Instálalo y ejecútalo</install>: pausa o desactiva una instalación.",
+      "<batch>Trabajos por lotes</batch> para recorrer una lista un elemento cada vez.",
+      "<scheduled>Haz que un agente haga algo según un horario</scheduled>."
+    ]
+  }
+}

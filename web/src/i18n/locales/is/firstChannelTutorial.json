@@ -1,0 +1,77 @@
+{
+  "goal": {
+    "title": "Það sem þú gerir",
+    "text": [
+      "Þú stofnar rás fyrir verkefni hjá Juniper Studio, uppdiktaðri hönnunarstofu, færð tvo samstarfsmenn inn í hana, átt stutt samtal þar og hringir í þá. Í lokin er rásin með skilaboðin þín og svar í þræði, þú hefur sent bein skilaboð og hefur hafið símtal."
+    ],
+    "items": [
+      "Teymi með tveimur samstarfsmönnum, hér Sam og Priya, sem hafa samþykkt boðin sín. Sjá <firstTeam>Settu upp teymið þitt og bjóddu fólki</firstTeam>.",
+      "Teymi þar sem símtöl nota Jitsi, sem þarf engan aðgang. Eigandi eða stjórnandi stofnunarinnar velur það undir <strong>Símtöl</strong> á síðu teymisins. Sjá <callService>Veldu símtalsþjónustuna</callService>."
+    ]
+  },
+  "create": {
+    "title": "1. Búðu til rásina",
+    "steps": [
+      "Opnaðu <strong>Rásir</strong> í vinstri dálkinum. Við hliðina á <strong>Sameiginlegar rásir</strong> skaltu ýta á plústáknið, <strong>Búa til rás</strong>. Glugginn <strong>Búa til rás</strong> opnast.",
+      "Í <strong>Heiti</strong> skaltu slá inn <strong>client-website</strong>, láta <strong>Sýnileika</strong> vera á <strong>Public</strong> og ýta á <strong>Búa til rás</strong>. Rásin opnast og þú ert fyrsti meðlimurinn hennar."
+    ]
+  },
+  "people": {
+    "title": "2. Bættu við samstarfsmönnum",
+    "steps": [
+      "Í haus rásarinnar skaltu ýta á <strong>Meðlimir (1)</strong>. <strong>Details</strong> opnast á <strong>Fólk</strong>.",
+      "Ýttu á <strong>Bæta við fólki</strong>, og síðan á <strong>Bæta við</strong> við hliðina á Sam og við hliðina á Priya."
+    ],
+    "after": [
+      "Lokaðu <strong>Details</strong>. Haus rásarinnar telur nú þrjá meðlimi og rásin birtist á lista Sam og Priya undir <strong>Sameiginlegar rásir</strong>."
+    ]
+  },
+  "talk": {
+    "title": "3. Skrifaðu skilaboð og svaraðu í þræði",
+    "steps": [
+      "Í skilaboðareitinn skaltu slá inn <strong>@</strong> og velja Sam, og síðan slá inn <strong>Geturðu sent nýju myndirnar á forsíðuna?</strong> og ýta á Enter. Skilaboðin þín birtast í rásinni og tilvísunin vekur athygli Sam á þeim.",
+      "Bentu á skilaboðin þín og ýttu á <strong>Svara í þræði</strong>. Glugginn <strong>Þráður</strong> opnast við hliðina á rásinni.",
+      "Skrifaðu <strong>Ég þarf þær fyrir föstudag.</strong> í glugganum og ýttu á Enter. Stika undir fyrstu skilaboðunum þínum segir að það sé eitt svar."
+    ],
+    "after": [
+      "Þráður geymir eftirfylgnina með spurningunni, þannig að rásin helst læsileg."
+    ]
+  },
+  "direct": {
+    "title": "4. Sendu bein skilaboð",
+    "steps": [
+      "Við hliðina á <strong>Bein skilaboð</strong> skaltu ýta á plústáknið, <strong>Hefja nýtt spjall</strong>. Síðan <strong>Ný skilaboð</strong> opnast.",
+      "Í <strong>Til</strong> skaltu leita að Priya og velja hana. Skrifaðu <strong>Gætirðu skoðað litina áður en Sam sendir myndirnar?</strong> og ýttu á Enter. Samtalið birtist undir <strong>Bein skilaboð</strong>."
+    ]
+  },
+  "call": {
+    "title": "5. Hefðu símtal",
+    "steps": [
+      "Opnaðu <strong>client-website</strong> aftur og ýttu á <strong>Hefja símtal</strong> í hausnum. Glugginn <strong>Símtal hafið</strong> opnast og hringt er í Sam og Priya.",
+      "Ýttu á <strong>Taka þátt í símtali</strong> til að opna fundinn."
+    ],
+    "after": [
+      "Hver samstarfsmaður sér gluggann <strong>Innhringing</strong> á hvaða Nessie-skjá sem hann hefur opinn, og ýtir á <strong>Samþykkja</strong> til að taka þátt eða <strong>Hafna</strong>. Glugginn <strong>Símtal hafið</strong> sýnir svar hvers og eins undir <strong>Svör</strong>."
+    ]
+  },
+  "check": {
+    "title": "Athugaðu að það virkaði",
+    "text": [
+      "<strong>client-website</strong> telur þrjá meðlimi og sýnir skilaboðin þín með þræðinum, og skilaboðin þín til Priya eru undir <strong>Bein skilaboð</strong>."
+    ],
+    "items": [
+      "Sam eða Priya er ekki boðið þegar þú bætir fólki við: þau hafa ekki samþykkt boðið sitt enn. Sjá <pending>Sjáðu hver er í teyminu þínu</pending>.",
+      "<strong>Hefja símtal</strong> segir <strong>Bættu við annarri manneskju til að hefja símtal</strong>: bættu fyrst einhverjum í rásina.",
+      "Símtalið hefst ekki og biður þig um að tengja aðgang: teymið þitt notar Google Meet eða Microsoft Teams. Veldu Jitsi, eða <callAccount>tengdu aðganginn</callAccount>."
+    ]
+  },
+  "next": {
+    "title": "Hvað næst",
+    "items": [
+      "<firstAgent>Búðu til fyrsta fulltrúann þinn og gefðu honum verkefni</firstAgent>.",
+      "<settings>Breyttu stillingum rásar</settings>, svo sem umfjöllunarefni hennar, hver getur séð hana og hver er í henni.",
+      "<respond>Hvernig fulltrúar svara</respond> útskýrir hvað gerist þegar fulltrúi er kominn í rásina.",
+      "<calls>Símtöl</calls> fjallar um ósvöruð símtöl og aðrar símtalsþjónustur."
+    ]
+  }
+}

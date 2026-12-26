@@ -1,0 +1,77 @@
+{
+  "goal": {
+    "title": "やること",
+    "text": [
+      "架空のデザイン会社 Juniper Studio の仕事のためにチャンネルを作り、同僚を2人加え、そこで短い会話をして、電話をかけます。最後には、チャンネルに自分のメッセージと、スレッドでの返信が残ります。また、ダイレクトメッセージを1件送り、通話を1件開始しています。"
+    ],
+    "items": [
+      "同僚2人（ここでは Sam と Priya）が招待を承諾しているチーム。<firstTeam>チームを設定して人を招待する</firstTeam>を参照してください。",
+      "通話にJitsiを使うチーム。Jitsiはアカウントが不要です。組織のオーナーまたは管理者が、チームのページの<strong>通話</strong>で選びます。<callService>通話サービスを選ぶ</callService>を参照してください。"
+    ]
+  },
+  "create": {
+    "title": "1. チャンネルを作成する",
+    "steps": [
+      "左のレールで<strong>チャンネル</strong>を開きます。<strong>共有チャンネル</strong>の横にある＋を押し、<strong>チャンネルを作成</strong>を選びます。<strong>チャンネルを作成</strong>ウィンドウが開きます。",
+      "<strong>名前</strong>に <strong>client-website</strong> と入力し、<strong>公開範囲</strong>は<strong>公開</strong>のままにして、<strong>チャンネルを作成</strong>を押します。チャンネルが開き、あなたが最初のメンバーになります。"
+    ]
+  },
+  "people": {
+    "title": "2. 同僚を追加する",
+    "steps": [
+      "チャンネルのヘッダーで<strong>メンバー (1)</strong>を押します。<strong>詳細</strong>が<strong>人</strong>を表示して開きます。",
+      "<strong>ユーザーを追加</strong>を押し、Sam と Priya のそれぞれの横にある<strong>追加</strong>を押します。"
+    ],
+    "after": [
+      "<strong>詳細</strong>を閉じます。ヘッダーのメンバー数が3人になり、チャンネルが Sam と Priya の一覧の<strong>共有チャンネル</strong>に表示されます。"
+    ]
+  },
+  "talk": {
+    "title": "3. メッセージを書き、スレッドで返信する",
+    "steps": [
+      "メッセージ欄に <strong>@</strong> と入力し、Sam を選びます。続けて <strong>ホームページ用の新しい写真を送ってもらえますか？</strong> と入力し、Enterを押します。メッセージがチャンネルに表示され、メンションによって Sam の注意がそのメッセージに向きます。",
+      "メッセージにポインターを合わせ、<strong>スレッドで返信</strong>を押します。チャンネルの横に<strong>スレッド</strong>パネルが開きます。",
+      "パネルに <strong>I need them by Friday.</strong> と入力し、Enterを押します。最初のメッセージの下のバーに、返信が1件あると表示されます。"
+    ],
+    "after": [
+      "スレッドは、質問と後続のやり取りをまとめるため、チャンネルが読みやすいままになります。"
+    ]
+  },
+  "direct": {
+    "title": "4. ダイレクトメッセージを送る",
+    "steps": [
+      "<strong>ダイレクトメッセージ</strong>の横にある＋を押し、<strong>新しいチャットを開始</strong>を選びます。<strong>新規メッセージ</strong>ページが開きます。",
+      "<strong>宛先</strong>に Priya を入力して検索し、選びます。<strong>Sam が写真を送る前に、色味を確認してもらえますか？</strong> と入力し、Enterを押します。会話が<strong>ダイレクトメッセージ</strong>の下に表示されます。"
+    ]
+  },
+  "call": {
+    "title": "5. 通話を開始する",
+    "steps": [
+      "もう一度 <strong>client-website</strong> を開き、ヘッダーの<strong>通話を開始</strong>を押します。<strong>通話開始</strong>ウィンドウが開き、Sam と Priya に呼び出しがかかります。",
+      "<strong>通話に参加</strong>を押して、会議を開きます。"
+    ],
+    "after": [
+      "各同僚は、開いている Nessie の画面のどこにいても<strong>着信</strong>ウィンドウが表示され、参加する場合は<strong>承諾</strong>を、そうでない場合は<strong>拒否</strong>を押します。<strong>通話開始</strong>ウィンドウには、各人の応答が<strong>回答</strong>の下に表示されます。"
+    ]
+  },
+  "check": {
+    "title": "うまくいったか確認する",
+    "text": [
+      "<strong>client-website</strong>にメンバーが3人と表示され、自分のメッセージとそのスレッドが表示されていれば、Priyaへのメッセージは<strong>ダイレクトメッセージ</strong>の下にあるはずです。"
+    ],
+    "items": [
+      "人を追加するときに Sam または Priya が候補に出ない場合は、まだ招待を承諾していません。<pending>チームの中にいる人を確認する</pending>を参照してください。",
+      "<strong>通話を開始</strong>に<strong>通話を始めるには、もう1人を追加してください</strong>と表示される場合は、先にチャンネルに人を追加してください。",
+      "通話が始まらず、アカウントの接続を求められる場合は、チームが Google Meet または Microsoft Teams を使っています。Jitsiを選ぶか、<callAccount>アカウントを接続する</callAccount>を選んでください。"
+    ]
+  },
+  "next": {
+    "title": "次にすること",
+    "items": [
+      "<firstAgent>最初のエージェントを作成し、仕事を与える</firstAgent>。",
+      "<settings>トピック、閲覧できる人、メンバーなど、チャンネルの設定を変更する</settings>。",
+      "<respond>エージェントの応答の仕組み</respond>では、エージェントがチャンネルに入った後に何が起きるかを説明しています。",
+      "<calls>通話</calls>では、不在着信や他の通話サービスについて説明しています。"
+    ]
+  }
+}

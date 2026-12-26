@@ -1,0 +1,66 @@
+{
+  "goal": {
+    "title": "Mida sa teed",
+    "text": [
+      "Saadad ühe e-kirja lühikesele kontaktide loendile, kontrollid enne saatmist, kes selle saab, ja vaatad, mis saadeti. Näide on kohvik Juniper Café, mis teavitab kolme püsiklienti, et esmaspäeval on suletud."
+    ],
+    "items": [
+      "Meeskonnas valitud e-posti kanal, mis suudab saata. Selle loomiseks <share>jaga e-posti aadressi oma meeskonnaga</share> või <email>ühenda üks</email>.",
+      "Partii loomiseks ja saatmiseks pead sa seda kanalit haldama või olema organisatsiooni omanik või administraator.",
+      "Sinu meeskonna jaoks seadistatud kliendikirjed, mis tekivad automaatselt. Vaata <crm>Kontaktid ja CRM</crm>, kui leht ütleb teisiti.",
+      "Kolm e-posti aadressi, mida saad avada, et näha sõnumi saabumist."
+    ]
+  },
+  "contacts": {
+    "title": "1. Lisa kontaktid loendisse",
+    "steps": [
+      "Ava <strong>Kliendid</strong>, vajuta <strong>Kontaktid</strong> kõrval olevat <strong>+</strong> ja vali <strong>Lisa kontakte</strong>. Jaotises <strong>Kuidas</strong> vali <strong>Kleebi tekst</strong>.",
+      "Väljale <strong>Tekst, milles on inimesi</strong> kirjuta kolm rida, igaühes nimi ja üks sinu aadressidest: <strong>Sam Hill</strong>, <strong>Priya Nair</strong> ja <strong>Tom Reed</strong>. Vajuta <strong>Leia kontaktid</strong>. Nessie näitab inimesi, keda ta luges, ja iga nime kõrval on märge.",
+      "Jaotises <strong>Lisa loendisse</strong> vali <strong>Uus loend…</strong> ja sisesta väljale <strong>Loendi nimi</strong> <strong>Kohviku püsikliendid</strong>. Vajuta <strong>Lisa 3 loendisse Kohviku püsikliendid</strong>, seejärel <strong>Valmis</strong>."
+    ],
+    "after": [
+      "Loend ilmub jaotisse <strong>Kontaktid</strong>. Inimeste lisamine ei saada kellelegi sõnumit."
+    ]
+  },
+  "write": {
+    "title": "2. Kirjuta sõnum",
+    "text": [
+      "Sulgemine on midagi, mida inimesed peavad teadma, seega kasutab see partii eesmärki <strong>Teenindus</strong>. Pakkumiste ja uudiste jaoks kasuta <strong>Turundust</strong>; see jõuab ainult nendeni, kelle nõusolek turundusele on kinnitatud."
+    ],
+    "steps": [
+      "Ava <strong>Kliendid</strong> › <strong>Väljuvad sõnumid</strong> › <strong>Partiid</strong> ja vajuta <strong>Uus partii</strong>.",
+      "Sisesta jaotises <strong>Nimi</strong> <strong>Esmaspäevane sulgemine</strong>, vali jaotises <strong>Saatja</strong> oma e-posti kanal, vali jaotises <strong>Kellele</strong> <strong>Kohviku püsikliendid</strong> ja määra <strong>Eesmärk</strong> väärtuseks <strong>Teenindus</strong>.",
+      "Jäta <strong>Mall</strong> valikule <strong>Kirjuta oma sõnum</strong>. Sisesta <strong>Teema</strong> väljale <strong>Esmaspäeval suletud</strong> ja sõnumisse kirjuta <code>Hi {{first_name}}, Juniper Café is closed on Monday for repairs. We open again on Tuesday.</code>",
+      "Vajuta <strong>Loo mustand</strong>. Partii leht avaneb ja salvestab sinu muudatused, kui neid teed."
+    ]
+  },
+  "send": {
+    "title": "3. Vaata üle ja saada",
+    "steps": [
+      "Vajuta <strong>Vaata üle…</strong>. Nessie loeb loendi ja näitab, kes sõnumi saab, kes ei saa ja miks, näidist, kus on päris eesnimi, ning hinnangulist kulu.",
+      "Loe näidis ja vajuta seejärel <strong>Saada 3 inimesele</strong>. Saadetud sõnumit ei saa tagasi võtta."
+    ],
+    "after": [
+      "Sõnumid lähevad välja mõne minutiga ja võid lehe lahkuda."
+    ]
+  },
+  "check": {
+    "title": "Kontrolli, et see õnnestus",
+    "text": [
+      "Partii leht loeb, mis saadeti, ja <strong>Saajad</strong> loetleb iga inimese koos sellega, mis juhtus. Kui kõik kolm ütlevad <strong>Saadetud</strong>, vaata oma kolme postkasti. Saadetud tähendab, et sõnum anti üle sinu e-posti teenuse pakkujale; e-kiri ei kinnita kohaletoimetamist."
+    ],
+    "items": [
+      "<strong>Sinu kanal ei ole valikus Saatja loetletud.</strong> See ei saa veel saata või sa ei saa sellele vastata. <channel>Ühenda e-posti aadress</channel> selgitab, kuidas meeskonna aadress hakkab saatma.",
+      "<strong>Keegi ütleb Ei saadetud.</strong> Põhjus on tema nime kõrval, näiteks puuduv number või aadress või see, et ta sai viimase 24 tunni jooksul teise partii. <follow>Jälgi partiid saatmise ajal</follow> sisaldab rohkem."
+    ]
+  },
+  "next": {
+    "title": "Mis edasi",
+    "items": [
+      "<templates>Hoia sõnastused mallides</templates>",
+      "<outbox>Vaata agendi ette valmistatud sõnumeid üks korraga üle</outbox>",
+      "<inbox>Vasta vastustele Klientide postkastis</inbox>",
+      "<newsletter>Saada oma esimene uudiskiri</newsletter>"
+    ]
+  }
+}

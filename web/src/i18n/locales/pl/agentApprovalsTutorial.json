@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Co zrobisz",
+    "text": [
+      "Pozwolisz agentowi kawiarni napisać e-mail do klienta. Wyjdzie dopiero wtedy, gdy ty na to pozwolisz. Zatwierdzisz jeden, odrzucisz drugi i znajdziesz obie decyzje. Nessie pyta przed każdym e-mailem, który agent napisze z własnego adresu. Włączasz tę możliwość i nie ma osobnego ustawienia zatwierdzania do wyboru."
+    ],
+    "items": [
+      "Masz agenta, którego sam utworzyłeś. Ten samouczek używa agenta Menu writer z <firstAgent>Utwórz pierwszego agenta</firstAgent>.",
+      "E-mail musi być skonfigurowany w twoim Nessie. Jeśli nie jest, <email>ustawienia e-mail</email> agenta pokazują <strong>E-mail nie jest tu jeszcze dostępny.</strong>",
+      "Musisz być właścicielem lub administratorem organizacji, aby przeczytać dziennik audytu w ostatnim kroku. Zobacz <roles>poziomy dostępu</roles>.",
+      "Potrzebujesz własnego adresu e-mail, który zastąpi klienta."
+    ]
+  },
+  "allow": {
+    "title": "1. Pozwól agentowi pisać e-maile",
+    "steps": [
+      "Otwórz <strong>Administracja</strong>, potem <strong>Agenci</strong>, wybierz <strong>Wspólne</strong> i zaznacz Menu writer. Wybierz <strong>Zaawansowane</strong>, potem <strong>Dostęp</strong> i przejdź do <strong>E-mail</strong>. Zobaczysz adres e-mail agenta.",
+      "Włącz <strong>Odbieranie e-maili</strong>. Osoby z twojego zespołu mogą teraz pisać do agenta, a kolejny przełącznik staje się dostępny.",
+      "Włącz <strong>Może pisać e-maile do wysłania przez ciebie</strong>. Pod nim przeczytasz <strong>Ty naciskasz Wyślij przy każdym.</strong>"
+    ]
+  },
+  "approve": {
+    "title": "2. Poproś o e-mail i zatwierdź go",
+    "steps": [
+      "Na górze strony agenta naciśnij <strong>Otwórz rozmowę</strong>. Wyślij to, wpisując swój adres tam, gdzie jest [your address]: „Wyślij e-mail na [your address] z tematem Zamówienie na catering. Napisz, że dostarczymy 20 lunchów w piątek o 12:00 i podpisz go w imieniu kawiarni.”",
+      "Poczekaj na kartę zatytułowaną <strong>E-mail do wysłania</strong>. Przeczytaj, do kogo jest, temat i treść. Nic jeszcze nie zostało wysłane.",
+      "Naciśnij <strong>Wyślij e-mail</strong>. Karta się zamyka, Menu writer działa dalej, a e-mail trafia na twój adres."
+    ],
+    "after": [
+      "Karta, na którą nikt nie odpowie, wygasa po 30 minutach i nic nie zostaje wysłane."
+    ]
+  },
+  "decline": {
+    "title": "3. Odrzuć jeden",
+    "steps": [
+      "W tej samej rozmowie wyślij: „Wyślij ponownie e-mail na ten sam adres, aby napisać, że od teraz dostawa jest bezpłatna.” Pojawia się nowa karta <strong>E-mail do wysłania</strong>.",
+      "Naciśnij <strong>Anuluj</strong>. Karta się zamyka, a e-mail nie zostaje wysłany. Aby dostać inną wiadomość, powiedz Menu writer, co ma zmienić."
+    ]
+  },
+  "history": {
+    "title": "4. Znajdź swoje decyzje",
+    "text": [
+      "Karta nie zostaje w rozmowie po tym, jak na nią odpowiesz. Dziennik audytu zachowuje zapis."
+    ],
+    "steps": [
+      "Otwórz <strong>Administracja</strong>, potem <strong>Bezpieczeństwo</strong>, potem <strong>Dziennik audytu</strong>. Wymaga to właściciela lub administratora organizacji.",
+      "Znajdź wpisy <strong>Zatwierdzenie przyjęte</strong> i <strong>Zatwierdzenie odrzucone</strong>. Listę możesz zawęzić przez <strong>Co</strong>. Naciśnij wpis, aby zobaczyć, kto zdecydował i kiedy."
+    ]
+  },
+  "check": {
+    "title": "Sprawdź, czy się udało",
+    "text": [
+      "Skończysz, gdy pierwszy e-mail będzie w twojej skrzynce, drugi nigdy nie przyjdzie, a dziennik audytu pokaże obie decyzje. Jeśli żadna karta się nie pojawi, sprawdź poniższe punkty."
+    ],
+    "items": [
+      "Agent mówi, że nie może wysłać e-maila. Sprawdź, czy <strong>Odbieranie e-maili</strong> i <strong>Może pisać e-maile do wysłania przez ciebie</strong> są włączone. Zobacz <email>jego adres e-mail</email>.",
+      "Nie ty utworzyłeś agenta. Kartę ma odpowiedzieć właściciel agenta. Zobacz <ownership>kto może zmieniać agenta</ownership>."
+    ]
+  },
+  "next": {
+    "title": "Co dalej",
+    "items": [
+      "<cards>Odpowiadaj na to, o co pyta agent</cards>, także na inne rodzaje kart.",
+      "<audit>Przeszukaj dziennik audytu</audit>.",
+      "<customer>Odpowiadaj klientom z jednej skrzynki</customer>."
+    ]
+  }
+}

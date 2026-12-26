@@ -1,0 +1,180 @@
+{
+  "purpose": {
+    "title": "Kam paredzēts DeepTest",
+    "text": [
+      "DeepTest pārbauda repozitorija kodu, meklējot drošības vājās vietas, un parāda kodu aiz katras no tām. Jūs savienojat repozitoriju, DeepTest AI modeļi to lasa, un otrs, neatkarīgs AI pārskatītājs pārbauda nopietnos atradumus, pirms jūs tos redzat. DeepTest nekad nemaina jūsu kodu."
+    ]
+  },
+  "where": {
+    "title": "Kur to atrast",
+    "items": [
+      "Izvēlieties <strong>Dev</strong>, tad <strong>DeepTest</strong>.",
+      "Drošības projekti ir uzskaitīti arī izvēlnē <strong>Projekti</strong>, atzīmēti ar brīdinājuma trīsstūri. Slēdzene nozīmē, ka jūsu identitāte vēl nav pārbaudīta.",
+      "iPhone un Android ierīcēs DeepTest atrodas sadaļā <strong>Vairāk</strong>, tad <strong>Dev</strong>."
+    ]
+  },
+  "before": {
+    "title": "Pirms sākat",
+    "text": [
+      "Vājo vietu saraksts jūsu programmatūrā ir bīstams nepareizās rokās. Tāpēc DeepTest pārbauda, kas to lieto, un jūsu organizācija vienojas, kam to drīkst lietot. Jums jābūt pierakstītam ar UnlikeOtherAI Authenticator, un DeepTest jābūt iestatītam jūsu Nessie serverī.",
+      "Kamēr jums nav piekļuves, lapa piedāvā <strong>Open the example report</strong>: pabeigtu pārskatu par izdomātu maksājumu pakalpojumu ar septiņiem atradumiem, lai redzētu, kāds izskatās pārskats."
+    ],
+    "steps": [
+      "Izvēlieties <strong>Verify with Stripe</strong> un Stripe iesniedziet pasēs, vadītāja apliecības vai personas apliecības fotogrāfiju un pašbildi. To darāt vienreiz. Lapa saka, ka Stripe pārbauda jūsu dokumentus un pēc pārbaudes beigām atjaunojas pati.",
+      "Ja pārbaude neizdodas, lapa saka, kāpēc (fotogrāfiju nevarēja nolasīt, pašbilde neatbilda, dokuments ir beidzies vai pārbaude tika pārtraukta pirms beigām). Izvēlieties <strong>Mēģināt vēlreiz ar Stripe</strong>.",
+      "Izvēlieties <strong>Lasīt un parakstīt</strong>, lai atvērtu vienošanos. Viens cilvēks, kam ir tiesības to darīt, paraksta visas organizācijas vārdā vienreiz. Tajā teikts, ka organizācija izmantos DeepTest tikai programmatūrai, kas tai pieder vai kam ir rakstiska atļauja testēt.",
+      "Ierakstiet <strong>Jūsu loma uzņēmumā</strong> savā organizācijā, atzīmējiet abus lodziņus un nospiediet pogu <strong>Parakstīt uzņēmumam</strong>, kas beidzas ar jūsu organizācijas nosaukumu.",
+      "Ja parakstīt vajadzētu kādam citam, izvēlieties <strong>Lūgt parakstīt kādam citam</strong>, izvēlieties cilvēku un izvēlieties <strong>Nosūtīt pieprasījumu</strong>. Nessie viņam nosūta ziņu ar saiti. Viņš pārbauda savu identitāti, tad lasa un paraksta."
+    ],
+    "after": [
+      "<strong>Lasīt līgumu</strong> to atver jebkurā laikā. Kad jūsu identitāte ir pārbaudīta un līgums parakstīts, varat sākt drošības projektu."
+    ]
+  },
+  "create": {
+    "title": "Izveidot drošības projektu",
+    "text": [
+      "Katrs drošības projekts pārbauda vienu repozitoriju. Projekta izveidei ir četri soļi: repozitorijs, atļauja, cilvēki un gatavs."
+    ],
+    "steps": [
+      "Izvēlieties <strong>New project</strong>. Jaunā projekta logs atveras ar <strong>Where is the code?</strong>",
+      "Paturiet atlasītu <strong>Another Git server</strong>. Tas darbojas ar jebkuru repozitoriju, kuram varat piekļūt ar adresi un marķieri, tostarp repozitorijiem GitHub un GitLab. GitHub un GitLab izvēlēs norādīts, ka neviens konts nav savienots.",
+      "Ievadiet <strong>Repozitorija adrese</strong> (adresi, no kuras klonētu), <strong>Tikai lasīšanas piekļuves marķieris</strong>, kas var lasīt tikai šo repozitoriju, un <strong>Zars</strong>. Izvēlieties <strong>Turpināt</strong>.",
+      "Atzīmējiet apgalvojumu, ka jūsu organizācijai pieder repozitorijs vai tai ir tā īpašnieka rakstiska atļauja to testēt. Ar to tiek ierakstīts jūsu pārbaudītais vārds un datums. Izvēlieties <strong>Turpināt</strong>.",
+      "Dodiet projektam <strong>Projekta nosaukums</strong>, pievienojiet <strong>Cilvēki, kas var to atvērt</strong> un izvēlieties <strong>Izveidot projektu</strong>.",
+      "Izvēlieties <strong>Atvērt projektu</strong>."
+    ],
+    "after": [
+      "Projekta izveide arī mēģina sākt tā pirmo pārskatu. Ja projekts vēl saka <strong>Vēl nav pārskatīts</strong>, izvēlieties <strong>Sākt pārskatu</strong>."
+    ]
+  },
+  "review": {
+    "title": "Sekot pārskatam",
+    "steps": [
+      "Atveriet projektu. Statuss augšā parāda, kur atrodas pārskats.",
+      "Kamēr pārskats darbojas, skatiet <strong>Pabeigtās pārbaudes</strong>, lai redzētu, cik tālu tas ir tikts. Atradumi parādās zemāk, kad DeepTest tos apstiprina.",
+      "Ja vēlaties, atstājiet lapu. Pārskats turpina darboties, un liela repozitorija pārskats var aizņemt stundas.",
+      "Kad pārskats ir pabeigts, izvēlieties <strong>Pārskatīt vēlreiz</strong>, lai palaistu citu. Izvēlieties <strong>Atsauksmes</strong>, lai redzētu katru repozitorija pārskatu, kad tas sākās, tā rezultātu un cik atradumu tam bija."
+    ],
+    "after": [
+      "DeepTest sākumlapai ir cilne <strong>Projekti</strong>, kas uzskaita katru drošības projektu ar tā jaunāko pārskatu, cik lielā daļā repozitorija tika veiktas pārbaudes un atvērtajiem atradumiem."
+    ]
+  },
+  "findings": {
+    "title": "Lasīt atradumus",
+    "steps": [
+      "Atveriet projektu un izvēlieties <strong>Findings</strong>. Katrā rindā ir smagums, atradums, cik pārliecināts ir DeepTest, un tā uzdevums.",
+      "Izvēlieties atradumu. Lapa sākas ar to, kas nav kārtībā, tad <strong>Kur</strong>, <strong>Atrasts</strong> un <strong>Pārkāptais noteikums</strong>.",
+      "Izlasiet <strong>Ko DeepTest atrada</strong> un <strong>Pierādījumi</strong>, kodu, uz kura balstās atradums. Tur teikts, vai kods atbilst pārskatītajai revīzijai vai to nevarēja salīdzināt ar to.",
+      "Izlasiet <strong>Kāpēc tas ir svarīgi</strong> un <strong>Kā to novērst</strong>.",
+      "Pārbaudiet <strong>Otrs viedoklis</strong>. Atradumi zemāk par Augstu otram pārskatītājam netiek nosūtīti."
+    ],
+    "terms": [
+      {
+        "term": "Kritisks",
+        "meaning": "Ikviens to var tagad izmantot, lai piekļūtu datiem vai naudai."
+      },
+      {
+        "term": "Augsta",
+        "meaning": "Nopietna vājā vieta, kuras izmantošanai vajag zināmu piekļuvi vai prasmes."
+      },
+      {
+        "term": "Vidēja",
+        "meaning": "Ierobežots kaitējums vai grūti sasniedzams."
+      },
+      {
+        "term": "Zema",
+        "meaning": "Vājina aizsardzību, bet neatver ceļu iekšā."
+      },
+      {
+        "term": "Apstiprināts",
+        "meaning": "Kods to pierāda. Kritiskiem un augstiem atradumiem arī otrs pārskatītājs piekrita."
+      },
+      {
+        "term": "Iespējams",
+        "meaning": "Kods norāda uz to, bet vienu soli nevar pierādīt tikai no koda."
+      },
+      {
+        "term": "Nepieciešama jūsu pārbaude",
+        "meaning": "DeepTest nevarēja izlemt. Jāskatās kādam, kas zina sistēmu."
+      }
+    ]
+  },
+  "tickets": {
+    "title": "Pārvērst atradumu uzdevumā",
+    "text": [
+      "Atradums nekļūst par uzdevumu, kamēr kāds to nelūdz."
+    ],
+    "steps": [
+      "Atveriet atradumu.",
+      "Galvenē izvēlieties <strong>Uzdevums</strong>. Nessie izveido uzdevumu drošības projekta dēlī un atver dēli pie šā uzdevuma.",
+      "Vēlāk tajā pašā atradumā izvēlieties <strong>Atvērt uzdevumu</strong>, lai atgrieztos pie tā."
+    ],
+    "after": [
+      "Uzdevumu kolonnā redzams <strong>Jāizdara</strong>, <strong>Procesā</strong> vai <strong>Novērsts, nav pārbaudīts atkārtoti</strong>."
+    ]
+  },
+  "coverage": {
+    "title": "Skatīt, kas tika pārbaudīts",
+    "steps": [
+      "Atveriet projektu un izvēlieties <strong>Kas tika pārbaudīts</strong>.",
+      "Izlasiet <strong>Faili</strong>. <strong>Pārbaudītie</strong> faili ir pirmkoda faili, uz kuriem tika piemēroti visi noteikumi, <strong>Lasīti kontekstam</strong> aptver konfigurāciju, dokumentāciju un testus, bet <strong>Izlaists</strong> aptver atkarības, ģenerētu kodu, attēlus un citus failus, kuriem nav nekā pārbaudāma.",
+      "Izlasiet <strong>Noteikumi</strong>. Katram noteikumam tiek rādītas vietas, kas pārbaudītas, izturētas, neizturētas un neizlemtas.",
+      "Izlasiet <strong>Ko šis pārskats nevar pateikt</strong>, pirms uzskatāt tīru rezultātu par pierādījumu."
+    ]
+  },
+  "people": {
+    "title": "Izvēlieties, kas var atvērt projektu",
+    "steps": [
+      "Atveriet projektu un nospiediet pogu <strong>Dalībnieki</strong>, kas parāda, cik to ir.",
+      "Lai kādu pievienotu, atrodiet viņu sadaļā <strong>Cilvēki, kas var to atvērt</strong> un izvēlieties <strong>Pievienot projektam</strong>.",
+      "Lai kādu noņemtu, blakus viņa vārdam izvēlieties <strong>Noņemt no projekta</strong>. Projektā jāpaliek vismaz vienam cilvēkam."
+    ],
+    "after": [
+      "Katrs pievienotais cilvēks pirms projekta atvēršanas pārbauda savu identitāti. Projektā pievienots cilvēks, kas nav pārbaudīts, redz tikai lapu, kas lūdz pārbaudīt identitāti.",
+      "Cilnē <strong>Piekļuve</strong> DeepTest sākumlapā redzams parakstītais līgums, jūsu pašu identitāte un ikviens drošības projekta cilvēks, kā arī tas, vai viņi ir pārbaudīti."
+    ]
+  },
+  "words": {
+    "title": "Ko nozīmē vārdi",
+    "terms": [
+      {
+        "term": "Vēl nav pārskatīts",
+        "meaning": "Šā projekta repozitorijam pārskats nav veikts."
+      },
+      {
+        "term": "Sagatavo",
+        "meaning": "DeepTest iegūst repozitoriju un nosaka, ko pārbaudīt."
+      },
+      {
+        "term": "Pārskata",
+        "meaning": "Pārskats darbojas."
+      },
+      {
+        "term": "Pabeigta",
+        "meaning": "Jaunākais pārskats ir pabeigts."
+      },
+      {
+        "term": "Nepieciešams jūs",
+        "meaning": "Pārskats apstājās un kaut ko prasa no jums, piemēram, jaunu piekļuvi repozitorijam."
+      },
+      {
+        "term": "Apturēts",
+        "meaning": "Pārskats tika apturēts."
+      },
+      {
+        "term": "Neizdevās",
+        "meaning": "Pārskats nepabeidzās."
+      }
+    ]
+  },
+  "good": {
+    "title": "Noderīgi zināt",
+    "items": [
+      "DeepTest tikai lasa repozitoriju. Tas nekad nenosūta izmaiņas, neatver pull request un nemaina iestatījumus. Kods, ko tas lasa, tiek nosūtīts AI pakalpojumu sniedzējiem, kas minēti līgumā, un tas nenosūta neko jūsu serveriem, ja vien jūsu organizācija neparaksta atsevišķu testēšanas atļauju.",
+      "Nessie glabā piekļuves marķieri šifrētu un izmanto to tikai kodam pārskatiem iegūt.",
+      "Tikai drošības projekta dalībnieki redz tā atradumus, un katram jābūt pārbaudītam. Komandas un organizācijas administratori ārpus projekta nevar tos redzēt. Atradumi nekad neparādās meklēšanā, sadaļā <strong>Kanāli</strong> vai citos projektos.",
+      "Stripe glabā fotogrāfijas no identitātes pārbaudes. Nessie tiek paziņots tikai rezultāts: jūsu pārbaudītais vārds un datums.",
+      "Drošības projekti pieder izvēlētajai komandai. Jūsu pārbaudītā identitāte un parakstītais līgums attiecas uz visu organizāciju."
+    ]
+  }
+}

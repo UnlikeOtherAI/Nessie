@@ -1,0 +1,77 @@
+{
+  "goal": {
+    "title": "Det här gör du",
+    "text": [
+      "Du startar en kanal för ett arbete på Juniper Studio, en påhittad designbyrå, tar med två kollegor i den, för en kort konversation där och ringer dem. När du är klar har kanalen ditt meddelande med ett svar i en tråd, du har skickat ett direktmeddelande och du har startat ett samtal."
+    ],
+    "items": [
+      "Ett team med två kollegor, här Sam och Priya, som har accepterat sina inbjudningar. Se <firstTeam>Sätt upp ditt team och bjud in personer</firstTeam>.",
+      "Ett team vars samtal använder Jitsi, som inte kräver något konto. En organisationsägare eller administratör väljer det under <strong>Samtal</strong> på teamets sida. Se <callService>Välj samtalstjänst</callService>."
+    ]
+  },
+  "create": {
+    "title": "1. Skapa kanalen",
+    "steps": [
+      "Öppna <strong>Kanaler</strong> i den vänstra listen. Bredvid <strong>Delade kanaler</strong> väljer du plusknappen, <strong>Skapa kanal</strong>. Fönstret <strong>Skapa en kanal</strong> öppnas.",
+      "Skriv <strong>client-website</strong> i <strong>Namn</strong>, lämna <strong>Synlighet</strong> på <strong>Offentlig</strong> och välj <strong>Skapa kanal</strong>. Kanalen öppnas och du är dess första medlem."
+    ]
+  },
+  "people": {
+    "title": "2. Lägg till dina kollegor",
+    "steps": [
+      "I kanalhuvudet väljer du <strong>Medlemmar (1)</strong>. <strong>Detaljer</strong> öppnas på <strong>Personer</strong>.",
+      "Välj <strong>Lägg till personer</strong> och välj sedan <strong>Lägg till</strong> bredvid Sam och bredvid Priya."
+    ],
+    "after": [
+      "Stäng <strong>Detaljer</strong>. Huvudet visar nu tre medlemmar, och kanalen syns i Sams och Priyas lista under <strong>Delade kanaler</strong>."
+    ]
+  },
+  "talk": {
+    "title": "3. Skriv ett meddelande och svara i en tråd",
+    "steps": [
+      "Skriv <strong>@</strong> i meddelanderutan och välj Sam, skriv sedan <strong>kan du skicka de nya bilderna till startsidan?</strong> och tryck på Enter. Ditt meddelande visas i kanalen, och omnämnandet får Sam att uppmärksamma det.",
+      "Peka på ditt meddelande och välj <strong>Svara i tråden</strong>. Panelen <strong>Tråd</strong> öppnas bredvid kanalen.",
+      "Skriv <strong>Jag behöver dem senast på fredag.</strong> i panelen och tryck på Enter. En rad under ditt första meddelande visar att det finns ett svar."
+    ],
+    "after": [
+      "En tråd håller uppföljningen tillsammans med frågan, så att kanalen förblir läsbar."
+    ]
+  },
+  "direct": {
+    "title": "4. Skicka ett direktmeddelande",
+    "steps": [
+      "Bredvid <strong>Direktmeddelanden</strong> väljer du plusknappen, <strong>Starta ny chatt</strong>. Sidan <strong>Nytt meddelande</strong> öppnas.",
+      "Sök efter Priya i fältet <strong>Till</strong> och välj hen. Skriv <strong>Kan du titta på färgerna innan Sam skickar bilderna?</strong> och tryck på Enter. Konversationen visas under <strong>Direktmeddelanden</strong>."
+    ]
+  },
+  "call": {
+    "title": "5. Starta ett samtal",
+    "steps": [
+      "Öppna <strong>client-website</strong> igen och välj <strong>Starta ett samtal</strong> i huvudet. Fönstret <strong>Samtal startat</strong> öppnas, och Sam och Priya rings upp.",
+      "Välj <strong>Gå med i samtalet</strong> för att öppna mötet."
+    ],
+    "after": [
+      "Varje kollega ser fönstret <strong>Inkommande samtal</strong> på valfri Nessie-skärm som hen har öppen och väljer <strong>Acceptera</strong> för att gå med eller <strong>Neka</strong>. Fönstret <strong>Samtal startat</strong> visar varje svar under <strong>Svar</strong>."
+    ]
+  },
+  "check": {
+    "title": "Kontrollera att det fungerade",
+    "text": [
+      "<strong>client-website</strong> listar tre medlemmar och visar ditt meddelande med dess tråd, och ditt meddelande till Priya finns under <strong>Direktmeddelanden</strong>."
+    ],
+    "items": [
+      "Sam eller Priya erbjuds inte när du lägger till personer: de har inte accepterat sin inbjudan än. Se <pending>Se vem som finns i ditt team</pending>.",
+      "<strong>Starta ett samtal</strong> säger <strong>Lägg till en person till för att starta ett samtal</strong>: lägg först till någon i kanalen.",
+      "Samtalet startar inte och ber dig koppla ett konto: ditt team använder Google Meet eller Microsoft Teams. Välj Jitsi, eller <callAccount>koppla kontot</callAccount>."
+    ]
+  },
+  "next": {
+    "title": "Vad händer sedan",
+    "items": [
+      "<firstAgent>Skapa din första agent och ge den ett jobb</firstAgent>.",
+      "<settings>Ändra en kanals inställningar</settings>, till exempel ämnet, vem som kan se den och vem som finns i den.",
+      "<respond>Hur agenter svarar</respond> förklarar vad som händer när en agent är i kanalen.",
+      "<calls>Samtal</calls> behandlar missade samtal och de andra samtalstjänsterna."
+    ]
+  }
+}

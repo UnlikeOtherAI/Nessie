@@ -1,0 +1,189 @@
+{
+  "purpose": {
+    "title": "Milleks töövood on",
+    "text": [
+      "Töövoog on kindel sammude jada, mida Nessie käivitab selles järjekorras, nagu sa need joonistad: lehe toomine, kontroll, kas see muutus, agendilt lehe vaatamise palumine, sõnumi postitamine. Kasuta seda siis, kui sama töö peab alati ühtemoodi toimuma.",
+      "Et üks agent teeks tööd taimeri järgi või pärast sündmust, piisab <automations>päästikust</automations>."
+    ]
+  },
+  "where": {
+    "title": "Kust neid leida",
+    "items": [
+      "<strong>Admin</strong> → <strong>Automaatika</strong> → <strong>Töövood</strong> loetleb töövood. <strong>Uus töövoog</strong> avab disaineri.",
+      "Ava töövoog loendis, et näha selle samme ja paigaldusi, ning ava paigaldus, et näha selle päästikuid ja käivitusi.",
+      "<strong>Mis ebaõnnestus?</strong> loendi ülaosas näitab ebaõnnestunud käivitusi kõigist paigaldustest, mida näed.",
+      "Tarkvara tarnimiseks on teine disainer jaotises <strong>Dev</strong> → <strong>Töö</strong> → <strong>Töövood</strong>, millel on <strong>Avalda</strong> ja piletisõltuvused. Vaata <factory>Tarkvaratehasest</factory>. See leht käsitleb töövoogusid jaotises Automaatika.",
+      "Telefoni ja tahvelarvuti rakendustes on sama vahekaart Töövood, kus on <strong>Uus töövoog</strong>, <strong>Import</strong> ja disainer."
+    ]
+  },
+  "before": {
+    "title": "Enne alustamist",
+    "items": [
+      "Organisatsiooni omanik või administraator loob, muudab, paigaldab ja kustutab töövood ning lisab neile päästikuid. Teised liikmed saavad avada ebaõnnestunud käivitused, millele neil on juurdepääs.",
+      "Agendi samm vajab agenti ja kanalit, kus ta saab töötada. Vaata <agents>Agendid</agents>."
+    ]
+  },
+  "draw": {
+    "title": "Joonista töövoog",
+    "steps": [
+      "Ava <strong>Admin</strong> → <strong>Automaatika</strong> → <strong>Töövood</strong> ja vali <strong>Uus töövoog</strong>.",
+      "Anna sellele nimi ülal olevas väljas.",
+      "Lisa esimene samm lõuendi vasakul olevatelt plaatidelt või paremklõpsa lõuendil. Puuteekraanil vajuta ja hoia all. Töövoog algab tavaliselt päästikuga.",
+      "Lisa järgmine samm eelmise sammu väljundi <strong>+</strong>-nupuga. Uus samm asetatakse selle järele ja ühendatakse.",
+      "Samm avamiseks vali see, et avada <strong>Sammu seaded</strong>. Anna sellele <strong>Nimi</strong> ja täida selle liigi väljad.",
+      "Vali <strong>Loo töövoog</strong>. Edaspidi salvestab töövoog end ise, kui seda muudad."
+    ],
+    "items": [
+      "<strong>Ühendused:</strong> lohista sammu väljundist järgmisele sammule. Iga samm peab kuuluma ühte ahelasse. Sammul on üks väljuv ühendus, välja arvatud klassifitseerijal, millel on üks iga tulemuse kohta. Harud ei saa uuesti kokku ühineda ja ahel ei saa tsükkel olla.",
+      "<strong>Liikumine:</strong> <strong>Vali (V)</strong> lohistab samme ja <strong>Liigu ringi (H)</strong> lohistab lõuendit. <strong>Näita kõiki samme</strong> mahutab kogu töövoo ekraanile.",
+      "<strong>Sammu eemaldamine:</strong> vali see ja vali <strong>Eemalda samm</strong> või vajuta Delete. Nessie küsib enne, sest tagasi ei saa.",
+      "<strong>Telefoni rakendustes:</strong> lohista samm, et seda liigutada. Kahe sammu ühendamiseks puuduta esimese väljundit ja vali järgmine loendist."
+    ],
+    "after": [
+      "Kui keegi teine salvestab sama töövoo sel ajal, kui sina muudad, ütleb päis <strong>Keegi teine salvestas selle töövoo — sinu lõuend on alles</strong>. Vali <strong>Hoia minu oma</strong>, et salvestada oma, või <strong>Võta nende oma</strong>, et laadida nende oma.",
+      "Võid ka paluda oma isiklikul assistendil koostada töövoo mustandi ja seejärel avada see siin."
+    ]
+  },
+  "kinds": {
+    "title": "Sammude liigid",
+    "terms": [
+      {
+        "term": "Päästik",
+        "meaning": "Märgib, kust töövoog algab: sündmus, intervall, käsitsi, ajastatud või veebihaak. See ise midagi ei käivita. Lisa tegelik ajakava, veebihaak või sündmus <triggers>paigaldusele</triggers>."
+      },
+      {
+        "term": "Agendi samm",
+        "meaning": "Agent teeb tööd. Vali agent ja <strong>Kanal</strong>, kirjuta <strong>Juhis</strong> ning soovi korral <strong>Teema (valikuline)</strong>, töö lühike nimi. Teema ei alusta uut lõime: agent vastab kanalis."
+      },
+      {
+        "term": "Veebiotsing ja veebilugemine",
+        "meaning": "Otsi veebist <strong>Otsingupäringuga</strong> või loe üks leht <strong>URL-i</strong> järgi. Agent ei ole seotud."
+      },
+      {
+        "term": "State Get, State Put ja Change Detect",
+        "meaning": "Hoiab väärtust käivituste vahel <strong>Oleku võtme</strong> all. State Get loeb selle, State Put salvestab selle ja Change Detect võrdleb <strong>Võrreldavat väärtust</strong> sellega, mis salvestati viimati."
+      },
+      {
+        "term": "Sõnumi saatmine",
+        "meaning": "Postitab kindla sõnumi ilma agenti käivitamata. Sellel ei ole veel omi välju: lisa <code>body</code> ja <code>channelId</code> jaotises <strong>Täpsem JSON</strong>. Kanali id on selle aadressi viimane osa."
+      },
+      {
+        "term": "Teisendus",
+        "meaning": "Kujundab varasema sammu väljundi ümber JMESPath-avaldisega. Käivita kõigepealt test ja paneel näitab iga varasema väljundit, nii et saad sealt välju valida."
+      },
+      {
+        "term": "Klassifitseerija",
+        "meaning": "Esitab mudelile ühe küsimuse ja suunab käivituse vastuse järgi teele. Vaata <classify>Küsi küsimus ja hargne</classify>."
+      }
+    ],
+    "after": [
+      "Et anda tulemus ühelt sammult järgmisele, kasuta <strong>Kasuta varasema sammu väljundit</strong> või kleebi väljale kahekordsetes looksulgudes märk, näiteks <code>steps.STEP.output.result</code>. Nessie täidab selle, kui käivitus töötab.",
+      "Imporditud töövoos võib olla ka samm <strong>Käivita keskkond</strong>."
+    ]
+  },
+  "classify": {
+    "title": "Küsi küsimus ja hargne",
+    "steps": [
+      "Lisa samm <strong>Klassifitseerija</strong> ja vali vastuse tüüp: <strong>Vali üks valik</strong>, <strong>Jah või ei</strong> või <strong>Skoor</strong>.",
+      "Kirjuta <strong>Küsimus</strong>. Jäta <strong>Mida ta loeb (valikuline)</strong> tühjaks, et anda sellele käivituse sisend ja iga varasema sammu väljund.",
+      "<strong>Vali üks valik</strong> puhul nimeta kaks kuni 16 tulemust ja kirjelda, millal kumbagi valida. Sea <strong>Miinimumkindlus (%)</strong>, et kahtlased vastused saadetaks <strong>Pole kindel</strong> alla. Väärtusel 0 võetakse alati parim oletus.",
+      "<strong>Jah või ei</strong> puhul sea <strong>Jah alates (%)</strong> ja kui see aitab, kirjelda, mis loetakse jaatuseks ja mis eituseks.",
+      "<strong>Skoori</strong> puhul kirjelda <strong>Skaalat</strong> kahe kuni kümne tasemega, madalaim esimesena, ning jaga 0 kuni 100 kuni kaheksaks <strong>Vahemikuks</strong>.",
+      "Iga tulemuse jaoks vali <strong>Jätka oma teel</strong> või <strong>Peatu siin</strong>. Vähemalt üks peab jätkama.",
+      "Lisa sammud iga tulemuse järele selle oma <strong>+</strong>-nupuga."
+    ],
+    "after": [
+      "Käivad ainult valitud tee sammud. Teised on märgitud <strong>Vahele jäetud</strong> ja käivitus jätkub."
+    ]
+  },
+  "test": {
+    "title": "Testi töövoogu",
+    "steps": [
+      "Disaineris vali <strong>Katsekäivitus</strong>. Nessie salvestab töövoo, paigaldab selle, kui see pole veel paigaldatud, ja alustab käivitust.",
+      "Jälgi lõuendil olevaid samme. Vali samm, et näha selle <strong>Viimast katsekäivitust</strong> koos tulemuse, vea ja väljundiga."
+    ],
+    "after": [
+      "Katsekäivitus on päris käivitus. Sõnumid saadetakse, agendid töötavad ja salvestatud väärtused muutuvad. Kui see on oluline, suuna see katsekanalile."
+    ]
+  },
+  "install": {
+    "title": "Paigalda ja käivita",
+    "text": [
+      "Salvestatud töövoog ei tee midagi iseenesest. Paigaldus on koopia, mis saab käivituda ja millele päästikud kinnitatakse."
+    ],
+    "steps": [
+      "Ava töövoog loendis. See näitab <strong>Mustandit</strong>, kuni sellel on paigaldus.",
+      "Vali <strong>Paigalda</strong>.",
+      "Paigalduse juures vali <strong>Alusta käitust</strong>.",
+      "Ava käitus jaotises <strong>Käitused</strong>, et näha <strong>Käituse sisendit</strong>, <strong>Käituse väljundit</strong> ja mida iga samm tegi."
+    ],
+    "after": [
+      "Paigaldus võib olla <strong>Aktiivne</strong>, <strong>Peatatud</strong> või <strong>Keelatud</strong>. Kui see ei ole aktiivne, ei käivitu selle käitused ega päästikud."
+    ]
+  },
+  "triggers": {
+    "title": "Käivita see automaatselt",
+    "steps": [
+      "Ava paigaldus ja vali jaotises <strong>Päästikud</strong> <strong>Lisa päästik</strong>.",
+      "Vali ajakava, intervall, veebihaak, sündmus või käsitsi päästik ja täida see.",
+      "Vali <strong>Loo päästik</strong>. See ilmub nüüd paigaldusele; ava see, et näha selle ajalugu."
+    ],
+    "after": [
+      "Iga liigi seaded on jaotises <automations>Päästikud ja automaatika</automations>."
+    ]
+  },
+  "failed": {
+    "title": "Paranda ebaõnnestunud või blokeeritud käitus",
+    "steps": [
+      "Vali töövoogude loendis <strong>Mis ebaõnnestus?</strong> või ava käitus selle paigalduse kaudu.",
+      "Loe käituse ja ebaõnnestunud sammu viga. <strong>Sisend</strong> ja <strong>Väljund</strong> näitavad, mida samm sai ja mida tagastas.",
+      "Kõrvalda põhjus ja vali seejärel <strong>Proovi uuesti</strong>. Nessie alustab uut käitust ja näitab, mille kordusest see on."
+    ],
+    "items": [
+      "<strong>Tühista</strong> peatab ootel või töötava käituse. Alustamata sammud ei käivitu.",
+      "<strong>Blokeeri</strong> hoiab ootel olevat sammu kinni. Käitus ootab, kui sinna jõuab.",
+      "<strong>Tühista blokeering</strong> laseb blokeeritud sammul käivituda.",
+      "<strong>Jäta vahele</strong> möödub ootel või blokeeritud sammust."
+    ],
+    "after": [
+      "Need juhtnupud on organisatsiooni omanikele ja administraatoritele. Käitus, mis ebaõnnestus teatega <strong>See töövoog töötab teenusena. Töövoo käivitamiseks peab inimene selle agendi sammu käivitama.</strong>, käivitati automaatselt: vali <strong>Alusta käitust</strong>, et see käivitada oma õigustega."
+    ]
+  },
+  "transfer": {
+    "title": "Ekspordi, impordi ja kustuta",
+    "steps": [
+      "Et hoida koopiat või viia töövoog teise kohta, ava see ja vali <strong>Ekspordi</strong>. Saad faili <code>.workflow.json</code>.",
+      "Et tuua töövoog sisse, vali töövoogude loendis otsinguvälja kõrval <strong>Import</strong> ja vali fail. See saabub mustandina.",
+      "Mustandi eemaldamiseks ava see ja vali <strong>Kustuta</strong>. Paigaldatud töövoogu ei saa kustutada."
+    ]
+  },
+  "words": {
+    "title": "Mida sõnad tähendavad",
+    "terms": [
+      {
+        "term": "Mustand",
+        "meaning": "Salvestatud, paigaldust veel pole."
+      },
+      {
+        "term": "Aktiivne",
+        "meaning": "Paigaldatud ja käivitamiseks valmis. Loend võib näidata ka, mitu paigaldust on aktiivsed."
+      },
+      {
+        "term": "Käituse olek",
+        "meaning": "<strong>Ootel</strong>, <strong>Töötab</strong>, <strong>Lõpetatud</strong>, <strong>Ebaõnnestus</strong> või <strong>Tühistatud</strong>."
+      },
+      {
+        "term": "Sammu olek",
+        "meaning": "Sama, ilma tühistatud oleku, ning lisaks <strong>Blokeeritud</strong>, mis ootab kedagi, ja <strong>Vahele jäetud</strong>, mis ei käivitunud."
+      }
+    ]
+  },
+  "good": {
+    "title": "Hea teada",
+    "items": [
+      "Töövood kuuluvad valitud meeskonda.",
+      "Käivituse agendi sammud, mille on alustanud inimene, kasutavad selle inimese õigusi.",
+      "Paljude kirjete loendi tööks, ükshaaval, kasuta <taskSets>partiitöid</taskSets>."
+    ]
+  }
+}

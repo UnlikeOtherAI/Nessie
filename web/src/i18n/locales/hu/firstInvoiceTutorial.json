@@ -1,0 +1,76 @@
+{
+  "goal": {
+    "title": "Mit fog csinálni",
+    "text": [
+      "Beállít egy vízvezeték-szerelő vállalkozást, a Kettle Lane Plumbinget, kiállít egy 120 font értékű számlát a Marigold Café részére egy csap cseréjéért, e-mailben elküldi a PDF-et, és rögzíti a befizetést. A végén lesz egy kiállított számlája, amelyhez hozzá van rendelve a pénz.",
+      "A példa egy brit egyéni vállalkozó, aki nincs áfa-regisztrálva, és brit ügyféllel dolgozik. Ha a vállalkozása áfa-regisztrált, vagy az ügyfél külföldi, a kezdés előtt olvassa el ezt: <countryRules>mire vonatkoznak az országos szabályok</countryRules>. A brit általános kulcsú áfához olyan adózási időpont-szabály kell, amelyet a Pénzügyek még nem tud rögzíteni. A Pénzügyek azt ellenőrzi, amit beír; adótanácsadást nem ad, ezért a vállalkozására igaz választ adjon."
+    ],
+    "items": [
+      "Olyan csapat, amelyben van Pénzügyek, de még nincs vállalkozási egysége. A Pénzügyeket egyelőre korlátozott számú csapat próbálja ki.",
+      "Platformadminisztrátori engedély, amelyet a Hozzáférési szabályok adnak meg, hogy kezelhesse a vállalkozási egységeket, a kiállítókat, a számlapiszkozatokat, a számlákat és a beérkezett befizetéseket. A csapattulajdonos vagy -adminisztrátor ezeket alapértelmezés szerint nem kapja meg. Lásd: <access>ki használhatja a könyvelést</access>.",
+      "<businesses>vállalkozási rekord</businesses> a Marigold Caféhoz, és <contacts>személyi rekord</contacts> az ottani kapcsolattartójához, e-mail-címmel, a <strong>Clients</strong> alkalmazásban.",
+      "<mailboxes>a csapattal megosztott postafiók</mailboxes> a <strong>Mail</strong> alkalmazásban.",
+      "Olyan ügyfél, aki beleegyezett, hogy e-mailben kapja a számlákat. A Pénzügyek ezt kérdezi, és enélkül nem állítja ki a számlát.",
+      "A számlát azon a napon küldje el, amelyen keltezi. A Pénzügyek ezt a napot UTC szerint számolja."
+    ]
+  },
+  "setUp": {
+    "title": "1. Állítsa be a vállalkozását",
+    "steps": [
+      "Nyissa meg a <strong>Pénzügyek</strong> menüt. Olvassa el a <terms>Pénzügyi feltételeket</terms> az aljukig, jelölje be mind a négy állítást, és válassza az <strong>Elfogadás és folytatás</strong> gombot. Ha már korábban elfogadta őket, a Pénzügyek azonnal megnyílik.",
+      "Nyissa meg az <strong>Admin</strong> › <strong>Pénzügyi beállítások</strong> › <strong>Vállalkozások</strong> menüpontot, és válassza a <strong>Vállalkozás hozzáadása</strong> gombot. A <strong>Vállalkozás neve</strong> mezőbe írja be: <strong>Kettle Lane Plumbing</strong>. Az <strong>Ország</strong> mezőnél válassza az <strong>Egyesült Királyság</strong>-ot, a <strong>Vállalkozás típusa</strong> mezőnél az <strong>egyéni vállalkozó</strong>-t, majd válassza a <strong>Vállalkozás mentése</strong> gombot. A vállalkozás megjelenik a listában.",
+      "Nyissa meg az <strong>Admin</strong> › <strong>Pénzügyi beállítások</strong> › <strong>Kiállító és számozás</strong> menüpontot, és válassza a <strong>Kitöltés a vállalkozás adataiból</strong> gombot. A <strong>Vállalkozás adatai</strong> alatt adja meg a <strong>1. címsor</strong>, a <strong>Város</strong>, az <strong>Irányítószám</strong> és a <strong>Kiállító elérhetőségei</strong> mezőket. Az <strong>Adó és szabályok</strong> alatt ellenőrizze, hogy az <strong>Áfa-regisztráció</strong> mezőben a <strong>Nincs áfa-regisztrálva</strong> szöveg áll-e, írja be az <strong>Áfa-státusz érvényes ettől</strong> mezőbe azt a dátumot, amióta ez igaz, és válassza a <strong>Nincs lejárati dátum</strong> lehetőséget. A <strong>Megjelenés és logó</strong> alatt a <strong>Bank- és fizetési adatok</strong> mezőbe írja be a számláját, majd az <strong>Alapértelmezett lejárati napok</strong> mezőbe a <strong>14</strong>-et, az <strong>Alapértelmezett fizetési feltételek</strong> mezőbe pedig a <strong>Fizetés 14 napon belül esedékes</strong> szöveget. Válassza a <strong>Kiállító adatainak mentése</strong> gombot. A Nessie megjeleníti: <strong>Pénzügyek rögzítette.</strong>",
+      "A <strong>Számozás</strong> fülön válassza a <strong>Számla</strong> lehetőséget a <strong>Dokumentum típusa</strong> mezőben, írja be az <strong>INV-</strong> szöveget a <strong>Számozás előtagja</strong> mezőbe, az <strong>Első szám</strong> mezőbe pedig a <strong>1</strong>-et, majd válassza a <strong>Számozási sorozat létrehozása</strong> gombot. A sorozat megjelenik a listában."
+    ]
+  },
+  "draft": {
+    "title": "2. Készítse el a számla piszkozatát",
+    "steps": [
+      "Nyissa meg a <strong>Pénzügyek</strong> › <strong>Számlák</strong> menüpontot, és válassza az <strong>Új számla</strong> gombot. A <strong>Felek</strong> fülön válassza a <strong>Számlázandó személy kiválasztása</strong> gombot, jelölje ki a Marigold Café-t, és nyomja meg a <strong>Jelenlegi név másolása ebbe a piszkozatba</strong> gombot. Töltse ki az <strong>1. címsor</strong>, a <strong>Város</strong>, az <strong>Irányítószám</strong> és az <strong>Országkód</strong> (<strong>GB</strong>) mezőit. Ezután válassza a <strong>Kézbesítési kapcsolattartó kiválasztása</strong> gombot, jelölje ki a kapcsolattartóját, és nyomja meg azt a <strong>Használat</strong> gombot, amelyen az e-mail-címe látszik.",
+      "A <strong>Dokumentum</strong> fülön ellenőrizze, hogy a pénznem <strong>GBP</strong>, a tervezett kiállítási dátum a mai nap, a fizetési határidő 14 nappal később van, és a fizetési feltételek ki vannak töltve. A <strong>Lines</strong> fülön válassza az <strong>Tétel hozzáadása</strong> gombot, és írja be: <strong>Konyhai csap cseréje</strong>, mennyiség <strong>1</strong>, egységár <strong>120.00</strong>, kedvezmény <strong>0</strong>. Válassza az <strong>Adószámítás nélkül</strong> lehetőséget."
+    ],
+    "after": [
+      "Nincs Mentés gomb. A piszkozat magától mentődik, amint a kötelező mezők érvényesek, és a fölötte lévő üzenet ekkor ezt mutatja: <strong>Mentve a Pénzügyekbe.</strong>"
+    ]
+  },
+  "issue": {
+    "title": "3. Állítsa ki és küldje el",
+    "text": [
+      "A kiállításnak saját ellenőrzései vannak. Először a számot foglaljuk le, a számla pedig akkor számít kiállítottnak, ha a Pénzügyeknél van rögzítés arról, hogy a kiállítás napján elküldte."
+    ],
+    "steps": [
+      "Válassza a <strong>Mentett számla áttekintése</strong> gombot. Válassza ki a <strong>Számozási sorozat</strong> mezőt, és válaszoljon a kérdésekre, az opcionális mezőket hagyja üresen: mindkét ország <strong>Egyesült Királyság (GB)</strong>, a címzett típusa <strong>Vállalkozás</strong>, az ellátás típusa <strong>Szolgáltatás</strong>, az ellátás állapota <strong>Befejezett</strong>, a kedvezmény kezelése <strong>Nincs</strong>, a korábbi fizetés <strong>Nem</strong>, az <strong>Ellátás dátuma</strong> pedig a mai nap. Válassza a <strong>Következő</strong> gombot: adókezelés <strong>Belföldi, nincs áfa-regisztrálva</strong>, adóazonosító állapota <strong>Nincs kiosztva</strong> (az ebben a példában szereplő kávézónak nincs), a fizetési határidő alapja <strong>Megállapodott dátum</strong>, az elektronikus dokumentumra vonatkozó megállapodás <strong>Igen</strong>, a <strong>Tervezett ügyfél-elérhetőség dátuma</strong> pedig a mai nap. Válassza a <strong>Következő</strong> gombot, adja meg az aktuális időszak <strong>Számviteli időszak vége</strong> mezőjét, a jogi zárolásnál pedig <strong>Nem</strong>-et jelöljön, majd válassza a <strong>Ezek ellenőrzése</strong> gombot.",
+      "Válassza a <strong>Számozott dokumentum előkészítése</strong>, majd a <strong>Számozott előkészítés megnyitása</strong> gombot. Válassza a <strong>Rögzített PDF letöltése</strong> gombot, és ellenőrizze. Az oldal szerint a szám le van foglalva, a kiállítás pedig függőben van.",
+      "Válassza az <strong>E-mail a PDF-fel</strong> gombot, jelölje ki a csapat postafiókját, majd válassza az <strong>E-mail áttekintése</strong>, végül az <strong>E-mail küldése</strong> gombot. A Nessie jelzi, hogy a levelezőszerver elfogadta az e-mailt, a Pénzügyek pedig elmentette az átvitelt. Ha helyette a <strong>Küldés rögzítése</strong> gombot kínálja, azt válassza.",
+      "Válassza a <strong>Kiállítás véglegesítése</strong>, majd a <strong>Kiállítás megerősítése</strong> gombot. Válassza a <strong>Kiállított dokumentum megnyitása</strong> gombot. A számla most megjelenik az <strong>Összes kibocsátott</strong> alatt."
+    ]
+  },
+  "payment": {
+    "title": "4. Rögzítse a befizetést",
+    "text": [
+      "Ezt akkor tegye meg, amikor a 120 font megérkezik a bankszámlájára. A rögzítés nem mozgat pénzt."
+    ],
+    "steps": [
+      "Nyissa meg a <strong>Pénzügyek</strong> › <strong>Beérkezett fizetések</strong> menüpontot, és válassza a <strong>Beérkezett pénz rögzítése</strong> gombot. A <strong>Adós kiválasztása</strong> gombbal válassza ki a Marigold Café-t, a <strong>Ki fizetett valójában</strong> mezőbe írja be: <strong>Marigold Café</strong>, majd az összeget: <strong>120.00</strong>, a pénznemet: <strong>GBP</strong>, és azt a dátumot, amikor a pénz megérkezett. Válassza a <strong>Bizonylat kiválasztása</strong> gombot, írja be a bankszámlakivonatában szereplő hivatkozást, válassza a <strong>Ezt a hivatkozást használja</strong> gombot, majd a <strong>Rögzítés áttekintése</strong>, végül a <strong>Rögzítés megerősítése</strong> gombot.",
+      "Válassza a <strong>Fizetés megnyitása</strong>, majd az <strong>Hozzárendelés számlához</strong> gombot. Válassza ki a számláját, írja be a <strong>120.00</strong> összeget és a dátumot, a vitatott részt hagyja üresen, majd válassza a <strong>Rögzítés áttekintése</strong>, végül a <strong>Rögzítés megerősítése</strong> gombot."
+    ]
+  },
+  "check": {
+    "title": "Ellenőrizze, hogy működött",
+    "text": [
+      "A befizetésnél a <strong>Hozzárendelhető vagy visszatéríthető</strong> alatt nem marad semmi, a számlája pedig a <strong>Pénzügyek</strong> › <strong>Számlák</strong> › <strong>Összes kibocsátott</strong> alatt szerepel."
+    ],
+    "items": [
+      "Ha a tényeket elutasítják, vagy a kiállítás nem érhető el, ellenőrizze, hogy a kiállítás dátuma, az ellátás dátuma és a tervezett elérhetőség dátuma a mai nap-e, hogy mindkét cím teljes-e, és hogy az áfa-státusz dátumai ki vannak-e töltve. Ezután ellenőrizze a <access>jogosultságait</access>. Részletek: <issue>előkészítés és kiállítás</issue>.",
+      "Ha az <strong>E-mail a PDF-fel</strong> gomb hiányzik vagy blokkolt, először töltse le a rögzített PDF-et, ellenőrizze, hogy a piszkozatban volt-e kézbesítési kapcsolattartó e-mail-címmel, és hogy a csapatnak van-e megosztott postafiókja, majd a kiállítás napján küldje el. Lásd: <email>a PDF e-mailben küldése</email>."
+    ]
+  },
+  "next": {
+    "title": "Mi következik",
+    "items": [
+      "<credits>Jóváírás vagy visszavonás egy számlánál</credits>, ha valami hibás volt rajta.",
+      "<overdue>Nézze meg, mi esedékes és mi lejárt</overdue>.",
+      "<booksTutorial>Vezessen pénztárkönyvet, és ellenőrizze a bankkal</booksTutorial>."
+    ]
+  }
+}

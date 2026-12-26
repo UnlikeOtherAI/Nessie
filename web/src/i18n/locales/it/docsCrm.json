@@ -150,5 +150,89 @@
     "text": [
       "Se una finestra di creazione indica che la richiesta è in attesa di un risultato, usa <strong>Riprova</strong> in quella finestra. Nessie controlla la stessa richiesta e mantiene i dettagli bloccati finché non conosce il risultato. Attendi il risultato originale prima di avviare un nuovo record."
     ]
+  },
+  "importSpreadsheet": {
+    "title": "Importare contatti da uno spreadsheet",
+    "text": [
+      "Usalo per un elenco che tieni già in uno spreadsheet. Richiede che le schede clienti siano configurate per il team selezionato."
+    ],
+    "steps": [
+      "Apri <strong>Aggiungi contatti</strong>, scegli <strong>Importa</strong> e poi <strong>File</strong>. Carica un file CSV, XLSX, XLS o ODS con una riga di intestazione, oppure scegli <strong>Usa uno spreadsheet salvato in Documenti</strong>, trovalo e selezionalo. Uno spreadsheet salvato viene letto come era al momento del salvataggio; le modifiche successive non sono incluse.",
+      "Se Nessie non riesce a capire cosa contengono le colonne, ti chiede di <strong>Indica cosa contiene ogni colonna.</strong> Scegli un campo, <strong>Tralascia</strong> o <strong>Un nuovo dato…</strong> per ogni colonna. Una colonna deve contenere il nome. Usa <strong>Cambia foglio o riga di intestazione</strong> se ha letto quello sbagliato.",
+      "Controlla le persone trovate. Deseleziona chi non vuoi, cerca con <strong>Cerca tra queste persone</strong> e apri <strong>Mostrale</strong> per vedere le righe che non possono essere aggiunte, come un indirizzo email errato o un numero di telefono senza il prefisso internazionale. <strong>Cambia</strong> accanto alle colonne torna all’abbinamento.",
+      "Scegli un elenco sotto <strong>Aggiungi all’elenco</strong> se vuoi, poi premi <strong>Aggiungi … contatti</strong>. Le persone già nei tuoi contatti non vengono aggiunte due volte, ma entrano comunque nell’elenco.",
+      "Al termine, <strong>Vedi quali</strong> elenca cosa è successo a ogni riga. <strong>Apri persona</strong> mostra la scheda, <strong>Invia di nuovo questa riga</strong> riprova una riga incerta, e <strong>Scarica problemi in CSV</strong> salva le righe che hanno avuto problemi."
+    ],
+    "after": [
+      "Una importazione accetta un file fino a 8 MB, 10.000 righe, 100 colonne e 20 fogli di lavoro.",
+      "Chiudere la finestra mentre aggiunge mette in pausa l’importazione. Apri di nuovo <strong>Aggiungi contatti</strong> per <strong>Riprendi importazione</strong> o <strong>Lascia fuori il resto</strong>. Le righe preparate vengono cancellate quando l’importazione termina o viene annullata, oppure dopo 24 ore.",
+      "Una riga incerta potrebbe avere già una scheda. Controlla il tuo CRM prima di importarla di nuovo.",
+      "Se il CRM deve prima approvare un nuovo dato, non viene scritto nulla finché non lo approvi lì e riprovi.",
+      "Le importazioni possono essere inviate anche tramite l’<api>API</api>, che agisce come te, con i tuoi permessi e gli stessi passaggi e limiti. Anche una <connect>app IA collegata</connect> può avviarne una."
+    ]
+  },
+  "peopleList": {
+    "title": "Trova persone nell’elenco",
+    "text": [
+      "<strong>Clienti</strong> › <strong>Contatti</strong> › <strong>Persone</strong> mostra per ogni persona <strong>Nome</strong>, <strong>Canali</strong>, <strong>Fase del ciclo di vita</strong>, <strong>E-mail</strong>, <strong>Telefono</strong> e quante conversazioni sono <strong>Aperto</strong>."
+    ],
+    "items": [
+      "<strong>Cerca persone</strong> guarda nomi, indirizzi email e numeri di telefono. È nascosto mentre filtri per fase.",
+      "Con più di un team, scegli un team o <strong>Tutti i team</strong>. In un solo team, <strong>Tutte le fasi del ciclo di vita</strong> restringe l’elenco a una fase.",
+      "I contatti che non sono ancora nel tuo CRM compaiono per primi, poi quelli <strong>Nel tuo CRM</strong>. <strong>Mostra tutto</strong> apre il resto.",
+      "Quando l’elenco mostra un solo account, un’etichetta <strong>Raggiunto tramite</strong> lo indica.",
+      "Ogni riga ha <strong>Aggiungi all’elenco</strong>. La pagina ha <strong>Aggiungi contatti</strong> ed <strong>Eliminate</strong>."
+    ]
+  },
+  "customFields": {
+    "title": "Aggiungere campi personalizzati",
+    "text": [
+      "I campi personalizzati contengono ciò che la scheda standard non prevede, come un numero di iscrizione o una data di contratto. Apri <strong>Campi</strong> in cima a <strong>Persone</strong>, <strong>Aziende</strong> o <strong>Sedi</strong>. Solo i proprietari e gli amministratori del team possono aggiungerli o modificarli."
+    ],
+    "steps": [
+      "Premi <strong>Aggiungi campo</strong>, dagli un <strong>Nome</strong> e scegli un <strong>Tipo</strong>, per esempio <strong>Testo</strong>, <strong>Numero</strong>, <strong>Data</strong>, <strong>Sì / no</strong>, <strong>Scelta da un elenco</strong> o <strong>Collegamento a un record</strong>.",
+      "Per un elenco di scelte, aggiungile con <strong>Aggiungi opzione</strong>. Attiva <strong>Può contenere più di un valore</strong> se una scheda può avere bisogno di più valori.",
+      "Aggiungi un <strong>Testo di aiuto</strong> per spiegare il campo a chi lo compila, poi premi <strong>Salva</strong>."
+    ],
+    "after": [
+      "Il tipo di un campo non può cambiare dopo la creazione, e le opzioni esistenti non possono essere rimosse. <strong>Archivio</strong> nasconde un campo; i suoi valori restano nello storico del CRM. Alcuni campi sono gestiti dal CRM e sono di sola lettura."
+    ]
+  },
+  "crmStages": {
+    "title": "Cambiare le fasi del ciclo di vita sulle schede",
+    "text": [
+      "Le fasi sulla scheda di una persona sono proprie del tuo CRM. Sono separate dalle fasi di vendita usate da Posta in arrivo e Posta in uscita, descritte in <clients>la guida a Clienti</clients>."
+    ],
+    "steps": [
+      "Apri la scelta <strong>Fase del ciclo di vita</strong> su una scheda e scegli <strong>Modifica queste fasi del ciclo di vita</strong>, se ti viene proposta.",
+      "Rinomina una fase, scegli la sua icona e il colore, rimuovila, oppure premi <strong>Aggiungi fase</strong>. Possono essere fino a 30.",
+      "Le modifiche vengono salvate man mano che le fai. Le fasi rimosse restano sulle schede storiche."
+    ]
+  },
+  "mergeUnlinked": {
+    "title": "Unire un contatto che non è ancora nel CRM",
+    "text": [
+      "Quando qualcuno ha scritto da un nuovo indirizzo o numero, puoi collegare quel contatto a quello che hai già, prima o senza creare una scheda."
+    ],
+    "steps": [
+      "Apri <strong>Non ancora nel tuo CRM</strong> e premi <strong>Collega</strong> per aprire il contatto. Puoi anche <strong>Collega a una persona</strong> o <strong>Crea una persona</strong> lì.",
+      "Sotto <strong>Email e numeri</strong>, premi <strong>Unisci a…</strong> e cerca per nome, indirizzo o numero il contatto che è la stessa persona.",
+      "Scegli <strong>Mantieni questo contatto</strong> o <strong>Mantieni questa scheda</strong>. Spunta <strong>Unisci anche le schede in DeepCRM</strong> se entrambe hanno una scheda che vuoi unire, poi premi <strong>Unisci</strong>."
+    ],
+    "after": [
+      "<strong>Annulla unione</strong> annulla un’unione. Lo storico del contatto mostra cosa è stato unito. Solo un responsabile di tutti i canali da cui arrivano i contatti può unirli.",
+      "Per separare un indirizzo o un numero, apri il suo menu e scegli <strong>Sposta in un nuovo contatto</strong>."
+    ]
+  },
+  "directories": {
+    "title": "Sfogliare altri tipi di record",
+    "text": [
+      "Il tuo CRM può conservare altri tipi di record oltre a persone, aziende e sedi. Quali tipi esistono dipende dal CRM del tuo team."
+    ],
+    "steps": [
+      "Apri un record, vai su <strong>Dettagli</strong> e premi <strong>Apri elenco record</strong>. Gli amministratori possono anche aprire <strong>Campi</strong>, poi <strong>Dati personalizzati</strong> e <strong>Tipi di record</strong>, e scegliere un tipo.",
+      "Usa <strong>Cerca record</strong> per trovarne uno, oppure <strong>Crea record</strong> per aggiungerne uno.",
+      "Sotto <strong>Mostra record</strong>, passa tra record <strong>Attiva</strong> ed <strong>Eliminate</strong>."
+    ]
   }
 }

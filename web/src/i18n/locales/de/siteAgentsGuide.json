@@ -1,0 +1,169 @@
+{
+  "purpose": {
+    "title": "Wofür Website-Agenten da sind",
+    "text": [
+      "Ein Website-Agent ist ein Chatassistent, den Sie einer Website oder einem Webprodukt hinzufügen. Er hilft der Person bei der Seite, auf der sie gerade ist: Er kann sie erklären, Felder ausfüllen und ihre Bedienelemente benutzen, während die Person zusieht.",
+      "Jede Website hat ihren eigenen Agenten und ihre eigene Einrichtung. Sie fügen der Website eine Zeile Skript hinzu."
+    ]
+  },
+  "where": {
+    "title": "Wo Sie sie finden",
+    "text": [
+      "Wechseln Sie in das Team, dem der Website-Agent gehören soll, öffnen Sie <strong>Admin</strong> und wählen Sie <strong>Website-Agenten</strong>. Er ist auch ein Tab neben Ihren Agenten. Die Liste zeigt jeweils den <strong>Produktnamen</strong>, die <strong>Website-Adresse</strong> und den <strong>Status</strong>."
+    ]
+  },
+  "before": {
+    "title": "Bevor Sie beginnen",
+    "items": [
+      "Sie müssen Eigentümer oder Administrator der Organisation sein. Jeder Website-Agent gehört zu dem Team, das Sie ausgewählt haben.",
+      "Sie brauchen eine Website, die über HTTPS bereitgestellt wird und deren Seiten und Content-Security-Policy Sie ändern können.",
+      "Personen, die den Chat nutzen, brauchen ein Nessie-Konto und ein Team, es sei denn, Ihr Produkt bürgt für seine eigenen Besucher. Das wird unten beschrieben."
+    ]
+  },
+  "add": {
+    "title": "Einen Website-Agenten hinzufügen",
+    "steps": [
+      "Wählen Sie unter <strong>Website-Agenten</strong> die Option <strong>Website-Agent hinzufügen</strong>.",
+      "Geben Sie den <strong>Produktnamen</strong> ein, 2 bis 80 Zeichen. Der Chat für Besucher kennt den Agenten unter diesem Namen.",
+      "Geben Sie die <strong>Website-Adresse</strong> ein: den genauen Ursprung Ihrer Website, wie unter Welche Adressen funktionieren beschrieben.",
+      "Schalten Sie <strong>In Nessie verfügbar</strong> ein, wenn Ihr Team mit diesem Agenten auch in Nessie chatten und ihm Werkzeuge oder Zeitpläne geben soll. <strong>Agent öffnen</strong> führt dann zu seinen Einstellungen.",
+      "Fügen Sie <strong>Einrichtungsnotizen</strong> hinzu, wenn Sie Notizen zur Website für die Administratoren festhalten möchten. Der Chat auf Ihrer Website liest sie nicht.",
+      "Wählen Sie <strong>Einrichtung speichern</strong>. Um sie später zu ändern, öffnen Sie den Agenten, bearbeiten die <strong>Produkteinrichtung</strong> und wählen <strong>Änderungen speichern</strong>."
+    ],
+    "after": [
+      "Das Speichern startet weder eine Testphase noch ein Abonnement."
+    ]
+  },
+  "install": {
+    "title": "Das Skript auf Ihrer Website einbinden",
+    "steps": [
+      "Öffnen Sie den Website-Agenten und suchen Sie <strong>Auf deiner Website installieren</strong>.",
+      "Kopieren Sie das <strong>Installationsskript</strong>. Es sieht aus wie die Zeile unten, mit Ihrer eigenen Installations-ID anstelle des Platzhalters.",
+      "Fügen Sie es den Seiten hinzu, auf denen Personen um Hilfe bitten können sollen, und laden Sie dann eine dieser Seiten."
+    ],
+    "after": [
+      "Standardmäßig zeigt das Skript eine eigene Schaltfläche, die den Chat öffnet. Um den Chat stattdessen in ein eigenes Element zu setzen, fügen Sie <code>data-mount</code> mit der ID dieses Elements und <code>data-launcher=\"false\"</code> hinzu. Das Skript kann auf beliebig vielen Seiten geladen werden. Ein neuer vollständiger Seitenaufruf startet einen neuen Chat."
+    ]
+  },
+  "address": {
+    "title": "Welche Adressen funktionieren",
+    "items": [
+      "Verwenden Sie den genauen Ursprung: <code>https://</code>, den Hostnamen und, nur wenn er nicht der übliche ist, den Port.",
+      "Lassen Sie Pfade, Abfragezeichenfolgen und Platzhalter weg. Ein abschließender Schrägstrich wird akzeptiert.",
+      "Jede Subdomain ist eine eigene Adresse. Ein Skript, das für eine registriert ist, funktioniert auf einer anderen nicht.",
+      "Die Adresse muss HTTPS verwenden."
+    ]
+  },
+  "policy": {
+    "title": "In Ihrer Content-Security-Policy erlauben",
+    "text": [
+      "Wenn Ihre Website eine Content-Security-Policy sendet, muss sie das Skript, seine Verbindung zur API und den Chatrahmen erlauben. In Nessie Cloud sind dafür diese Einträge nötig:"
+    ],
+    "after": [
+      "Die Chat-Schaltfläche verwendet außerdem Inline-Styles. Eine Policy, die diese verbietet, muss sie daher erlauben, damit die Schaltfläche richtig erscheint. Wenn Sie Nessie selbst hosten, verwenden Sie Ihre eigenen API- und Web-App-Adressen."
+    ]
+  },
+  "signIn": {
+    "title": "Wie sich ein Besucher anmeldet",
+    "steps": [
+      "Der Besucher öffnet den Chat und sieht <strong>Melde dich an, um den Chat zu nutzen.</strong> Er wählt <strong>Anmelden</strong>.",
+      "Im Fenster <strong>Nessie-Chat verbinden</strong> meldet er sich mit UnlikeOtherAI an, wählt ein <strong>Team</strong> und wählt <strong>Weiter</strong>.",
+      "Er kehrt zur Website zurück und kann seine Frage stellen."
+    ],
+    "after": [
+      "Ihre Website erhält nie die Anmeldedaten oder das Profil der Person. Eine Website, deren eigene Anmeldung mit der von Nessie funktioniert, kann das bereits gewählte Team der Person übernehmen, sodass sie diese Schritte überspringt. Ihre Entwickler müssen diese Verbindung bauen."
+    ]
+  },
+  "visitors": {
+    "title": "Die eigenen Besucher Ihres Produkts zulassen",
+    "text": [
+      "Besucher ohne Nessie-Konto können Hilfe auf der Seite bekommen, wenn Ihr Produkt sie bereits geprüft hat. Das bedeutet Arbeit für Ihre Entwickler: Der Server des Produkts muss kurzlebige Token mit einem privaten Schlüssel signieren, der zu dem öffentlichen Schlüssel passt, den Sie hier registrieren."
+    ],
+    "steps": [
+      "Melden Sie sich als Administrator mit UnlikeOtherAI bei Nessie an und öffnen Sie den Website-Agenten.",
+      "Geben Sie unter <strong>Angemeldete Produktbesucher</strong> die <strong>Anonyme Produktmandantenreferenz</strong> ein: 16 bis 128 Buchstaben, Ziffern, Bindestriche oder Unterstriche, die für den Kunden in Ihrem Produkt stehen.",
+      "Fügen Sie den Schlüssel ein, <strong>Öffentlicher Signaturschlüssel (JWK)</strong>, einen öffentlichen RSA-Schlüssel.",
+      "Wählen Sie <strong>Produktbesucher autorisieren</strong>."
+    ],
+    "after": [
+      "Das KI-Guthaben Ihres Teams bezahlt diese Besucher. Sie erhalten Hilfe zur Seite, und ihre Unterhaltungen speichert Nessie. Erneuern Sie die Autorisierung, wenn Nessie sagt, dass sie erneuert werden muss. Mit <strong>Produktbesucher deaktivieren</strong> endet sie."
+    ]
+  },
+  "abilities": {
+    "title": "Was der Agent auf einer Seite kann",
+    "items": [
+      "Den sichtbaren Inhalt der aktuellen Seite lesen und sichtbaren Links auf derselben Website folgen.",
+      "Felder ausfüllen und Schaltflächen und andere Bedienelemente benutzen, Schritt für Schritt.",
+      "Aktionen ausführen, die Ihre Entwickler für die Seite registriert haben.",
+      "Der Person ein Bild der aktuellen Ansicht zeigen. Der Assistent selbst kann das Bild nicht sehen."
+    ],
+    "after": [
+      "Er arbeitet mit dem eigenen Zugriff des Besuchers auf Ihre Website. Ausgeblendete, private, Passwort- und Zahlungskartenfelder lässt er aus. Er kann keine Seiten lesen, auf denen die Person nicht ist, und ruft Ihren Server nicht direkt auf. Dass etwas auf der Seite ausgeführt wurde, beweist noch nicht, dass Ihr Produkt es gespeichert hat. Bitten Sie die Leute deshalb, wichtige Änderungen zu prüfen."
+    ]
+  },
+  "teaching": {
+    "title": "Dem Agenten eine Vorgehensweise beibringen",
+    "text": [
+      "Ein Eigentümer oder Administrator des Teams, dem der Website-Agent gehört, kann ihm beibringen, wie eine Aufgabe auf der Website erledigt wird. Die Chats anderer Personen verwenden dann das Gespeicherte."
+    ],
+    "steps": [
+      "Öffnen Sie den Chat auf Ihrer Website, angemeldet mit dem besitzenden Team. Sie sehen <strong>Der Lernmodus ist aktiv. Anleitungen werden vor dem Speichern auf private Informationen geprüft.</strong>",
+      "Erklären Sie die Aufgabe und bitten Sie den Assistenten, sich zu merken, wie sie erledigt wird.",
+      "Lesen Sie die vorgeschlagenen Schritte und wählen Sie dann <strong>Anleitung speichern</strong>."
+    ],
+    "after": [
+      "Nessie prüft den Text zuerst auf private Informationen. Kann es ihn nicht unbedenklich machen, sagt es: <strong>Diese Anleitung konnte nicht gespeichert werden. Entferne private Angaben und versuche es erneut.</strong> Eine gespeicherte Anleitung beschreibt Bedienelemente und Schritte, nicht Kunden oder Datensätze. Ändern sich die Aktionen der Seite, bringen Sie es ihm erneut bei."
+    ]
+  },
+  "pays": {
+    "title": "Wer die KI-Nutzung bezahlt",
+    "items": [
+      "Für eine angemeldete Person in Nessie bezahlt das Team, das sie gewählt hat, nach dessen eigenen Modell- und Guthabenregeln.",
+      "Für die eigenen Besucher Ihres Produkts bezahlt das Team, das sie autorisiert hat.",
+      "Die Prüfung einer Anleitung vor dem Speichern verbraucht ebenfalls bezahlte KI-Anfragen, auch wenn sie abgelehnt wird.",
+      "Ist das Guthaben aufgebraucht, zeigt der Chat eine Abrechnungsmeldung. Wer die Abrechnung verwaltet, kann Guthaben hinzufügen, andere Mitglieder können es anfordern."
+    ],
+    "after": [
+      "Eine Sitzung kann bei einem Website-Agenten in zehn Minuten 60 Anfragen und Anleitungsprüfungen stellen. Eine Anfrage kann bis zu 24 Schritte umfassen."
+    ]
+  },
+  "remove": {
+    "title": "Einen Website-Agenten löschen",
+    "steps": [
+      "Öffnen Sie den Website-Agenten und wählen Sie <strong>Einrichtung löschen</strong>.",
+      "Bestätigen Sie mit <strong>Einrichtung löschen</strong>."
+    ],
+    "after": [
+      "Das entfernt den Website-Agenten und seine Einrichtung, und das Installationsskript stellt keine Verbindung mehr her. Entfernen Sie auch das Skript von Ihrer Website."
+    ]
+  },
+  "words": {
+    "title": "Was die Begriffe bedeuten",
+    "terms": [
+      {
+        "term": "Website-Agent",
+        "meaning": "Ein Agent und seine Einrichtung für eine Website."
+      },
+      {
+        "term": "Installationsskript",
+        "meaning": "Die Codezeile, die den Chat auf Ihre Website bringt. Die ID darin kennzeichnet die Einrichtung und gewährt für sich allein keinen Zugriff."
+      },
+      {
+        "term": "Ursprung",
+        "meaning": "Der Anfang einer Web-Adresse: Protokoll, Hostname und Port, ohne Pfad."
+      },
+      {
+        "term": "Anleitung",
+        "meaning": "Gespeicherte, allgemeine Schritte für eine Aufgabe auf Ihrer Website."
+      }
+    ]
+  },
+  "good": {
+    "title": "Gut zu wissen",
+    "items": [
+      "Für angemeldete Personen in Nessie dauert der Chat so lange wie die Browsersitzung, und Nessie bewahrt kein Protokoll des Gesprächs auf.",
+      "Der Chat auf Ihrer Website verwendet nicht die Dokumente, Erinnerungen, Werkzeuge oder privaten Anweisungen des Agenten, selbst wenn der Agent in Nessie verfügbar ist.",
+      "Ein eigener Website-Agent für jedes Produkt hält deren Einrichtung und Zugriff getrennt."
+    ]
+  }
+}

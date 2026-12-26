@@ -1,0 +1,119 @@
+{
+  "purpose": {
+    "title": "X’inhuma l-konformità u r-reġistri għalih",
+    "text": [
+      "<strong>Konformità u reġistri</strong> iżomm l-iskadenzi tal-iffiljar tan-negozji tiegħek f’lista waħda, ifakkar lit-tim qabel ma jaslu, u jirrekord bidliet fuq reġistri uffiċjali tan-negozju. Ma jippreparax u ma jibgħat ebda dikjarazzjoni."
+    ]
+  },
+  "where": {
+    "title": "Fejn issibu",
+    "items": [
+      "Fil-<strong>Finanzi</strong>, agħżel <strong>Konformità u reġistri</strong> fil-menu tal-Finanzi.",
+      "Mil-lista tan-negozji f’<strong>Impostazzjonijiet tal-finanzi</strong> › <strong>Entitajiet tan-negozju</strong>, u mis-selettur tan-negozju fil-ħarsa ġenerali tal-Finanzi, tista’ tiftaħha għal negozju wieħed."
+    ]
+  },
+  "before": {
+    "title": "Qabel ma tibda",
+    "text": [
+      "Żid in-negozji tiegħek l-ewwel, bil-pajjiż, in-numru ta’ reġistrazzjoni u r-reġistrazzjoni tal-VAT: ara <finance>Finanzi: ibda hawn</finance>. Kull min għandu aċċess għall-ktieb tal-flus jista’ jaqra din il-paġna. Iż-żieda, il-ġenerazzjoni jew il-bidla ta’ xi ħaġa jeħtieġu r-rwol ta’ <strong>Kontabbli</strong> jew permess ekwivalenti."
+    ]
+  },
+  "deadlines": {
+    "title": "Iġġenera l-iskadenzi għal negozju",
+    "steps": [
+      "Fuq it-tab <strong>Skadenzi</strong>, agħżel negozju wieħed f’<strong>Iffiltra skont l-entità</strong>.",
+      "Agħżel is-<strong>Sena tat-taxxa</strong> (2025, 2026 jew 2027).",
+      "Agħżel <strong>Iġġenera kalendarju 2026</strong>, bis-sena tiegħek minflok 2026."
+    ],
+    "after": [
+      "Nessie toħloq l-iskadenzi mill-pajjiż tan-negozju, it-tip, ir-reġistrazzjoni tal-VAT u s-sena finanzjarja, u tibda tiskrutinja r-reġistru nazzjonali prinċipali tiegħu. Iċċekkja d-dati mal-kontabbli tiegħek: ġejjin mil-lista tar-regoli ta’ Nessie u l-każ tiegħek jista’ jkun differenti, per eżempju b’estensjoni.",
+      "Il-ġenerazzjoni mill-ġdid tal-istess sena iżżomm id-dati li aġġustajt."
+    ]
+  },
+  "add": {
+    "title": "Żid l-iskadenza tiegħek stess",
+    "steps": [
+      "Agħżel <strong>Żid tifkira / skadenza</strong>.",
+      "Daħħal l-<strong>Entità tan-negozju</strong>, it-<strong>Titlu</strong>, l-<strong>Awtorità</strong> u <strong>Data tal-iskadenza</strong>. Agħżel il-<strong>Kategorija</strong>, il-<strong>Format tal-esportazzjoni</strong> u l-<strong>Frekwenza</strong>, u żid noti jekk trid.",
+      "Fil-<strong>Ġranet ta’ qabel it-tifkira (separati b’virgola)</strong>, żomm 30, 14, 7, 3, 1 jew daħħal sa 12-il numru minn 0 sa 365.",
+      "Agħżel <strong>Issejvja l-iskadenza</strong>."
+    ]
+  },
+  "adjust": {
+    "title": "Ibdel data jew immarka filing bħala lest",
+    "steps": [
+      "Biex tmexxi data jew tbiddel it-tifkiriet tagħha, agħżel <strong>Aġġusta d-data u t-tifkiriet</strong>, daħħal id-<strong>Data tal-iskadenza</strong> l-ġdida u <strong>Raġuni għall-aġġustament</strong>, imbagħad agħżel <strong>Issejvja l-bidliet</strong>.",
+      "Meta jkun sar il-filing, agħżel <strong>Immarka mibgħut</strong>."
+    ],
+    "after": [
+      "Skadenza aġġustata turi kemm id-data l-ġdida kif ukoll dik statutorja. <strong>Immarka mibgħut</strong> jirrekordha biss f’Nessie, iwaqqaf it-tifkiriet tagħha u ma tistax titneħħa minn din il-paġna. Biex il-filing innifsu jibqa’ bħala evidenza, qabbdu minn tikketta fuq il-paġna tat-tmiem tax-xahar: ara <ledger>Ktieb ġenerali, rapporti u tmiem tax-xahar</ledger>."
+    ]
+  },
+  "reminders": {
+    "title": "Tifkiriet",
+    "text": [
+      "Fil-jiem tat-tifkira, Nessie tibgħat allert lill-membri tat-tim li jistgħu jużaw il-Finanzi. Agħżel l-allert biex tiftaħ l-iskadenzi ta’ dak in-negozju."
+    ]
+  },
+  "registers": {
+    "title": "Osserva reġistru nazzjonali",
+    "steps": [
+      "Iftaħ <strong>Reġistri nazzjonali</strong> u agħżel <strong>Immonitorja r-reġistru</strong>.",
+      "Agħżel l-<strong>Entità tan-negozju</strong> u daħħal l-<strong>ID estern tal-kumpanija</strong>, in-numru tagħha f’dak ir-reġistru.",
+      "Agħżel <strong>Mod tal-monitoraġġ</strong> u mbagħad <strong>Issejvja l-monitoraġġ</strong>."
+    ],
+    "after": [
+      "Nessie tista’ tiċċekkja waħedha r-reġistru ARES tar-Repubblika Ċeka, il-Companies House tar-Renju Unit, l-Annuaire des Entreprises ta’ Franza u l-PRH tal-Finlandja (<strong>Auto API</strong>), madwar kull sitt sigħat; <strong>Iċċekkja issa</strong> tiċċekkja minnufih. Għal pajjiżi oħra, uża <strong>Iftaħ il-portal</strong>, fittex in-negozju u agħżel <strong>Irreġistra ċ-ċekk tar-reġistru</strong> biex tidħol l-isem legali, l-istatus, l-istatus tal-VAT u l-iskadenzi li ġejjin. Jekk ċekk awtomatiku jfalli, irrekordah b’idejk bl-istess mod."
+    ]
+  },
+  "changes": {
+    "title": "Irrevedi bidliet fir-reġistru",
+    "text": [
+      "Meta ċekk ikun differenti mill-preċedenti, jidher taħt <strong>Bidliet reċenti fir-reġistru</strong> mmarkat <strong>Jeħtieġ reviżjoni</strong>, bil-valuri l-qodma u l-ġodda. L-ewwel ċekk ta’ negozju jelenka kull valur misjub.",
+      "Nessie tapplika l-bidla minnufih: taġġorna l-isem legali u d-dettalji tal-VAT tan-negozju, u d-dati tal-kontijiet jew tad-dikjarazzjoni tal-konferma. <strong>Ikkonferma l-qari</strong> jirrekord biss li rajt, għalhekk iċċekkja n-negozju u l-iskadenzi tiegħu, u kkoreġi kull ħaġa ħażina."
+    ]
+  },
+  "catalogue": {
+    "title": "Ara x’titlob kull pajjiż",
+    "text": [
+      "It-tab <strong>Esportazzjonijiet għal 28 pajjiż</strong> jelenka, għall-27 pajjiż tal-UE u r-Renju Unit, l-awtorità tat-taxxa, il-filings bil-format, il-frekwenza u r-regola tad-data tal-iskadenza tagħhom, u r-reġistri uffiċjali b’link għal kull portal. Agħżel pajjiż f’<strong>Pajjiż</strong> biex tara wieħed biss. L-ismijiet u r-regoli huma bl-Ingliż.",
+      "Il-lista hija referenza. Ma toħloqx u ma tniżżilx il-fajls tal-filing. Il-kontabbli tiegħek jew is-software tal-filing tiegħek jagħmel dan."
+    ]
+  },
+  "words": {
+    "title": "X’ifissru l-kliem",
+    "terms": [
+      {
+        "term": "Skadenzi skaduti",
+        "meaning": "Skadenzi miftuħa li d-data tagħhom għaddiet."
+      },
+      {
+        "term": "Dovuti fi 30 jum",
+        "meaning": "Skadenzi miftuħa li ġejjin fix-xahar li jmiss."
+      },
+      {
+        "term": "Bidliet mhux rivedut",
+        "meaning": "Bidliet fir-reġistru li ħadd ma kkonferma l-qari tagħhom."
+      },
+      {
+        "term": "Monitoraġġi attivi",
+        "meaning": "Reġistri li qed jiġu osservati."
+      },
+      {
+        "term": "Mibgħut",
+        "meaning": "Xi ħadd immarka l-filing bħala magħmul."
+      },
+      {
+        "term": "Sinkronizzat mir-reġistru",
+        "meaning": "Id-data ġiet minn ċekk tar-reġistru."
+      }
+    ]
+  },
+  "good": {
+    "title": "Affarijiet utli li jridu jkunu magħrufa",
+    "items": [
+      "Skadenzi u reġistri jappartjenu lit-tim magħżul u lil negozju wieħed kull wieħed.",
+      "Nessie ma tippreżentax dikjarazzjonijiet, u tifkira ma tiggarantixxix li l-lista tal-iskadenzi hija sħiħa."
+    ]
+  }
+}

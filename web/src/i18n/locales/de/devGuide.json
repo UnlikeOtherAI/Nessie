@@ -8,7 +8,7 @@
     "items": [
       "Öffne in Dev unter Arbeit die Workflows. Beginne mit einer Vorlage oder einer leeren Arbeitsfläche. Tippe auf einen Schritt, um ihn zu bearbeiten. Speichere den Entwurf und veröffentliche eine Version. Den Ticketplan bearbeitest du unter Ticketabhängigkeiten.",
       "Öffnen Sie <strong>Dev</strong> in der Hauptseitenleiste unter <strong>Projekte</strong>. Es öffnet sich auf <strong>Arbeit</strong>.",
-      "Das Menü von Dev hat drei Seiten, <strong>Arbeit</strong>, <strong>Rechner</strong> und <strong>Fehlgeschlagene CI-Prüfungen</strong>, danach <strong>Wartet auf Sie</strong> und <strong>Tickets in Arbeit</strong> mit einer Zeile pro Ticket. Ihre T3-Code-Sitzungen stehen danach unter <strong>T3-Sitzungen</strong>; drücken Sie darauf, um die Liste zu öffnen oder zu schließen.",
+      "Das Dev-Menü hat sechs Seiten: <strong>Arbeit</strong>, <strong>Rechner</strong>, <strong>Builderella</strong>, <strong>Fehlgeschlagene CI-Prüfungen</strong>, <strong>DeepTest</strong> und <strong>Modellpräferenzen</strong>. Danach folgen <strong>Wartet auf Sie</strong> und <strong>Tickets in Arbeit</strong> mit je einer Zeile pro Ticket. Ihre T3-Code-Sitzungen stehen danach unter <strong>T3-Sitzungen</strong>. Drücken Sie darauf, um die Liste zu öffnen oder zu schließen.",
       "Auf dem Smartphone öffnet sich Dev mit seinem Menü. Wählen Sie dort <strong>Arbeit</strong> oder ein Ticket.",
       "Die Seite eines Rechners öffnen Sie über seine Zeile unter <strong>Rechner</strong>. Sie hat die Tabs <strong>Überwachung</strong>, <strong>Computersitzungen</strong> und <strong>Verfügbarkeit</strong> und oben <strong>Alle Arbeit pausieren</strong>. <strong>Überwachung</strong> zeigt die Auslastung von Prozessor und Grafik in den letzten 60 Sekunden als Diagramm; in den Telefon- und Tablet-Apps tippen Sie auf das Diagramm, um einen Zeitpunkt abzulesen."
     ]
@@ -89,7 +89,7 @@
       "<strong>Deine Computer:</strong> Ihre eigene Arbeit hat Vorrang. Sie nehmen Team-Tickets nur an, wenn Sie sie verleihen.",
       "<strong>Mit Ihnen geteilt:</strong> Computer anderer Personen, die Sie nutzen dürfen."
     ],
-    "columns": "Ein grünes Symbol zeigt an, dass der Computer online ist. Jede Zeile zeigt, wie viele <strong>Programmiersitzungen</strong> von wie vielen erlaubten laufen (<strong>4 von 6 belegt</strong>), darunter <strong>Nimmt Arbeit an</strong> oder warum nicht; ob <strong>Builds</strong> laufen dürfen; und seine <strong>Last</strong>, CPU und Arbeitsspeicher. Die Last wird gelesen, solange die Seite geöffnet ist; <strong>Kein Messwert.</strong> bedeutet, dass sich der Rechner in den letzten 30 Sekunden nicht gemeldet hat, oft weil er offline ist. Wählen Sie <strong>Live-Last</strong> für die Live-Werte aller Rechner.",
+    "columns": "Ein grünes Symbol bedeutet, dass der Rechner online ist. Jede Zeile zeigt, wie viele <strong>Programmiersitzungen</strong> laufen und wie viele der Rechner erlaubt (<strong>4 von 6 belegt</strong>). Darunter steht <strong>Nimmt Arbeit an</strong> oder der Grund, warum nicht. Außerdem sehen Sie, ob <strong>Builds</strong> laufen dürfen, sowie seine <strong>Last</strong>, CPU und Speicher. Die Last wird gelesen, solange die Seite geöffnet ist. <strong>Kein Messwert.</strong> bedeutet, dass der Rechner in den letzten 30 Sekunden nicht gemeldet hat, oft weil er offline ist. Wählen Sie <strong>Live-Last</strong> für die Live-Werte aller Rechner oder <strong>Builds</strong> für die Builds des Teams.",
     "t3": "Der Abschnitt <strong>T3 Code</strong> unten listet die T3-Code-Verbindungen auf, die Dev nutzt, ob jede <strong>Verbunden</strong> ist und auf welchem Computer sie läuft (<strong>Läuft auf</strong>).",
     "figure": {
       "alt": "Die Seite Rechner in Dev: Teamrechner, Ihre Computer und mit Ihnen geteilte Computer, jeweils mit belegten Programmiersitzungen, Builds und Last, danach die T3-Code-Verbindungen.",
@@ -156,7 +156,7 @@
   },
   "apps": {
     "title": "Dev in den Telefon-Apps",
-    "intro": "Öffne in den Telefon-Apps <strong>Mehr</strong> und wähle <strong>Dev</strong>. Es öffnet sich mit seinem Menü (<strong>Arbeit</strong>, <strong>Rechner</strong> und <strong>Fehlgeschlagene CI-Prüfungen</strong>, danach Tickets, die auf Sie warten, und Tickets in Arbeit). Auf jedem Bildschirm können Sie nach unten ziehen, um ihn neu zu laden.",
+    "intro": "In den Handy-Apps öffnen Sie <strong>Mehr</strong> und wählen <strong>Dev</strong>. Es öffnet sich das Menü (<strong>Arbeit</strong>, <strong>Rechner</strong>, <strong>Builderella</strong>, <strong>Fehlgeschlagene CI-Prüfungen</strong>, <strong>DeepTest</strong> und <strong>Modellpräferenzen</strong>, danach Tickets, die auf Sie warten, und Tickets in Arbeit). Auf jedem Bildschirm können Sie nach unten ziehen, um es erneut zu laden.",
     "items": [
       "<strong>Arbeit</strong>: Wechseln Sie zwischen <strong>In Arbeit</strong> und <strong>Erledigt</strong> und öffnen Sie ein Ticket.",
       "Ein Ticket: Lesen Sie seine Phase, seine Coding-Sitzungen und <strong>Was passiert ist</strong> und wählen Sie unter <strong>Wo es läuft</strong> die Plattform oder den Rechner. Wartet eine Sitzung auf Sie, drücken Sie <strong>In T3 Code antworten</strong>.",
@@ -279,7 +279,148 @@
   },
   "deepTest": {
     "title": "DeepTest",
-    "preview": "Öffne <strong>Dev → DeepTest</strong>, um einen Beispielbericht zu lesen und die Identitätsprüfung und die Vereinbarung mit Beispieldaten auszuprobieren.",
-    "access": "Öffne danach <strong>Zugriff</strong>, um die Beispielvereinbarung und den simulierten Status deiner Identitätsprüfung zu sehen. Die Personenliste erscheint, sobald es in diesem Tab ein Sicherheitsprojekt gibt."
+    "preview": "Öffnen Sie <strong>Dev → DeepTest</strong>, um den Code in einem Repository auf Sicherheitsschwächen prüfen zu lassen. Vor Ihrer ersten Prüfung bestätigen Sie Ihre Identität, und Ihre Organisation unterzeichnet die DeepTest-Vereinbarung.",
+    "access": "<deepTest>Eine Sicherheitsprüfung eines Repositorys durchführen</deepTest> erklärt jeden Schritt, wie Sie die Ergebnisse lesen und wer sie sehen kann."
+  },
+  "dashboard": {
+    "title": "Die Last eines Rechners und die Kontolimits beobachten",
+    "steps": [
+      "Öffnen Sie <strong>Dev → Rechner</strong> und wählen Sie <strong>Live-Last</strong> für alle Rechner oder öffnen Sie einen Rechner und wählen Sie <strong>Überwachung</strong>.",
+      "Wählen Sie eine Ansicht: <strong>Anzeigen</strong>, <strong>Balken</strong> oder <strong>Verlauf</strong>. Ihre Wahl wird auf dem Gerät gespeichert.",
+      "Lesen Sie <strong>CPU</strong>, <strong>GPU</strong>, <strong>Arbeitsspeicher</strong>, <strong>Festplatte</strong> und <strong>VRAM</strong> mit dem Verlauf der letzten 60 Sekunden. <strong>Aufwendigste Prozesse</strong> zeigt, was den Rechner beansprucht. Die vollständige Tabelle steht auf der eigenen Seite des Rechners.",
+      "Lesen Sie <strong>Kontolimits</strong> für die Abo-Grenzen der Programmier-Apps, die auf Ihren Computern angemeldet sind, darunter Claude Code, Codex, Kimi, die Grok-Website, Grok Build, Cursor, Antigravity und OpenCode Go. Das wöchentliche Kontingent steht zuerst, mit dem Zeitpunkt der Zurücksetzung."
+    ],
+    "terms": [
+      {
+        "term": "Live",
+        "meaning": "Messwerte kommen an."
+      },
+      {
+        "term": "Verbindet …",
+        "meaning": "Nessie ruft die Messwerte ab."
+      },
+      {
+        "term": "Antwortet nicht",
+        "meaning": "Der Computer antwortet nicht."
+      },
+      {
+        "term": "Warten auf Systemmesswerte",
+        "meaning": "Der Computer ist verbunden, hat aber noch keine Messwerte gesendet."
+      },
+      {
+        "term": "Letzter Messwert",
+        "meaning": "Die Zahlen sind veraltet. Sie stammen aus der zuletzt empfangenen Meldung."
+      },
+      {
+        "term": "Messwerte konnten nicht geladen werden",
+        "meaning": "Nessie konnte die Messwerte nicht abrufen."
+      }
+    ],
+    "after": [
+      "Nur die Person, die einen Computer verbunden hat, sieht dessen Kontolimits. Ein Konto, das auf mehreren Computern angemeldet ist, wird einmal angezeigt und nicht zusammengerechnet. Messwerte werden nur erfasst, solange sie jemand ansieht. Für die Limits der Grok-Website öffnen Sie die App SysMon auf diesem Computer und melden sich bei Grok an."
+    ]
+  },
+  "buildStates": {
+    "title": "Lesen, was ein Build gerade macht",
+    "text": [
+      "Jeder Build zeigt <strong>Dauer</strong>, <strong>Reserviert</strong>, <strong>Schritte</strong> und <strong>Letzte Aktivität</strong> sowie eines dieser Wörter. <strong>Assistenten fragen</strong> öffnet eine Unterhaltung mit Ihrem persönlichen Assistenten über den Build. Der Build läuft dabei weiter."
+    ],
+    "terms": [
+      {
+        "term": "Wartet",
+        "meaning": "Der Build ist noch nicht gestartet."
+      },
+      {
+        "term": "Kann nicht starten",
+        "meaning": "Alle gemeldeten Hindernisse sind dauerhaft, Warten hilft also nicht."
+      },
+      {
+        "term": "Läuft",
+        "meaning": "Der Build arbeitet."
+      },
+      {
+        "term": "Still",
+        "meaning": "Der Build läuft und hat seit einiger Zeit nichts ausgegeben."
+      },
+      {
+        "term": "Scheint festgefahren",
+        "meaning": "Builderella meldet keine Ausgabe, und seit mindestens einer Minute haben sich Prozessor und Speicher kaum verändert."
+      },
+      {
+        "term": "Verbrauch unbekannt",
+        "meaning": "Es gibt keinen Messwert dafür, wie viel der Build verbraucht."
+      },
+      {
+        "term": "Über seinem Anteil",
+        "meaning": "Der Build verbraucht mehr, als er reserviert hat. Die Limits sind nur Empfehlungen, deshalb kann so etwas bei Builds vorkommen."
+      },
+      {
+        "term": "Keine Meldung",
+        "meaning": "Der Rechner, auf dem er läuft, meldet sich nicht mehr. Der Build kann trotzdem noch laufen."
+      },
+      {
+        "term": "Wird gestoppt",
+        "meaning": "Nessie wartet darauf, dass Builderella die Bereinigung bestätigt und freigibt, was der Build belegt hat."
+      },
+      {
+        "term": "Gestoppt",
+        "meaning": "Der Build wurde gestoppt."
+      },
+      {
+        "term": "Beendet",
+        "meaning": "Der Build ist beendet."
+      },
+      {
+        "term": "Bereinigung wird geprüft",
+        "meaning": "Der Build ist beendet, und seine Bereinigung wird geprüft."
+      }
+    ]
+  },
+  "stopBuild": {
+    "title": "Einen Build stoppen oder einen geteilten Build verlassen",
+    "text": [
+      "Die Schaltflächen erscheinen nur, wenn Sie den Build steuern."
+    ],
+    "steps": [
+      "Öffnen Sie den Build.",
+      "Wählen Sie <strong>Build stoppen</strong> für einen laufenden Build, <strong>Aus Warteschlange entfernen</strong> für einen wartenden oder <strong>Geteilten Build verlassen</strong> für einen, auf den auch andere warten.",
+      "Lesen Sie die Bestätigung. Bei einem Build, der bereits gestartet ist, setzen Sie den Haken bei <strong>Ich verstehe, dass der Build noch arbeiten könnte.</strong>",
+      "Bestätigen Sie oder wählen Sie <strong>Weiterlaufen lassen</strong>, wenn Sie es sich anders überlegen."
+    ],
+    "after": [
+      "Die Ressourcen bleiben reserviert, bis die Bereinigung bestätigt ist. Wenn Sie einen geteilten Build verlassen, kann er weiterlaufen: Andere Personen können ihn noch nutzen, und Builderella stoppt ihn nur, wenn Sie der Letzte waren. Wenn Nessie sagt, dass der Stopp nicht bestätigt ist, prüfen Sie Builderella, bevor Sie es erneut versuchen."
+    ]
+  },
+  "failingCi": {
+    "title": "Fehlgeschlagene Prüfungen in Ihren Repositorys verfolgen",
+    "text": [
+      "<strong>Fehlgeschlagene CI-Prüfungen</strong> listet die Pull Requests mit fehlgeschlagenen Prüfungen in den Repositorys auf, die Sie auswählen. Sie werden über die GitHub-Verbindung des Teams gelesen, nicht über Ihre Computer."
+    ],
+    "steps": [
+      "Öffnen Sie <strong>Dev → Fehlgeschlagene CI-Prüfungen</strong>. Wenn GitHub nicht verbunden ist, wählen Sie <strong>GitHub-Verbindung verwalten</strong>.",
+      "Wählen Sie <strong>Repositorys auswählen</strong>, suchen Sie jedes mit <strong>GitHub-Repositorys suchen</strong>, markieren Sie es und wählen Sie <strong>Erledigt</strong>. Nur ausgewählte Repositorys werden geprüft.",
+      "Legen Sie <strong>Pull Requests pro Repository</strong> fest (zum Start 3, zwischen 1 und 20).",
+      "Wählen Sie unter <strong>Sortieren nach</strong>: <strong>Zuletzt aktualisiert zuerst</strong>, <strong>Älteste Aktualisierungen zuerst</strong> oder <strong>Repository-Name</strong>.",
+      "Wählen Sie <strong>Aktualisieren</strong>, um die Prüfungen erneut zu lesen."
+    ],
+    "after": [
+      "Die Auswahl der Repositorys, die Grenze und die Sortierung werden auf dem Gerät gespeichert, das Sie verwenden. Wenn manche Ergebnisse nicht gelesen werden konnten, zeigt die Seite an, dass die Liste unvollständig sein kann, und stuft diese Ergebnisse nicht als bestanden ein."
+    ]
+  },
+  "t3Permissions": {
+    "title": "T3 auf einem Computer ausführen lassen und T3-Verlauf importieren",
+    "text": [
+      "Diese Schritte gelten für Windows-Computer und beginnen im Reiter <strong>Sitzungen</strong> eines Computers. Die Anfragen kommen von Nessie Computer auf diesem Rechner. Daher wird nichts angezeigt, bis er eine Anfrage anbietet."
+    ],
+    "steps": [
+      "Öffnen Sie den Computer, wählen Sie <strong>Sitzungen</strong> und dann <strong>T3-Ausführungsberechtigung</strong>.",
+      "Wählen Sie unter <strong>T3 auf diesem Computer erlauben</strong> bei einer verfügbaren Anfrage <strong>Anfrage prüfen</strong>.",
+      "Bestätigen Sie die Anfrage im geschützten Dialog von Nessie Computer auf dem Computer und laden Sie dann die Seite neu.",
+      "Geben Sie den Anmeldecode ein und wählen Sie <strong>Für dieses Team genehmigen</strong>. Die Berechtigung gilt bis zu 24 Stunden. Mit <strong>Berechtigung widerrufen</strong> endet sie. Bereits ausgeführte Arbeit wird dadurch nicht rückgängig gemacht.",
+      "Um frühere T3-Sitzungen zu übernehmen, wählt der Besitzer des Computers <strong>T3-Verlauf importieren</strong>, dann <strong>Berechtigung anfordern</strong> für eine Quelle, die der Computer anbietet, dann <strong>Berechtigung prüfen</strong> und genehmigt mit dem Anmeldecode. Danach senden Sie die Anfrage <strong>Gespeicherten T3-Verlauf importieren</strong> und bestätigen sie in Nessie Computer."
+    ],
+    "after": [
+      "Wenn die Seite sagt, dass keine aktuelle Anfrage verfügbar ist, öffnen Sie Nessie Computer auf dem Computer und prüfen Sie, ob sein geschützter Dienst verbunden ist. Wenn die Seite sagt, dass der Computer keine gespeicherte T3-Quelle anbietet, gibt es keinen Verlauf zum Importieren. Das Widerrufen einer Importberechtigung löscht bereits kopierten Verlauf nicht."
+    ]
   }
 }

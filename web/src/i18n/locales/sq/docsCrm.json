@@ -150,5 +150,89 @@
     "text": [
       "Nëse një dialog krijimi thotë se kërkesa po pret rezultat, përdorni <strong>Provo përsëri</strong> në atë dialog. Nessie kontrollon të njëjtën kërkesë dhe i mban hollësitë të kyçura derisa ta dijë rezultatin. Prisni rezultatin origjinal para se të nisni një regjistër të ri."
     ]
+  },
+  "importSpreadsheet": {
+    "title": "Importoni kontakte nga një spreadsheet",
+    "text": [
+      "Përdoreni për një listë që mbani tashmë në një spreadsheet. Kërkon që regjistrat e klientëve të jenë konfiguruar për ekipin e zgjedhur."
+    ],
+    "steps": [
+      "Hapni <strong>Shtoni kontakte</strong>, zgjidhni <strong>Importo</strong> dhe pastaj <strong>Skedari</strong>. Ngarkoni një skedar CSV, XLSX, XLS ose ODS me një rresht titulli, ose zgjidhni <strong>Përdor një spreadsheet të ruajtur në Dokumente</strong>, gjeni dhe zgjidhni atë. Një spreadsheet i ruajtur lexohet ashtu siç ishte kur u ruajt; ndryshimet e mëvonshme nuk përfshihen.",
+      "Nëse Nessie nuk mund të kuptojë çfarë mbajnë kolonat, ju kërkon të <strong>Thuaj çfarë mban secila kolonë.</strong> Zgjidhni një fushë, <strong>Lër jashtë</strong> ose <strong>Një detaj i ri…</strong> për çdo kolonë. Një kolonë duhet të mbajë emrin. Përdorni <strong>Ndrysho fletën ose rreshtin e kokës</strong> nëse lexoi të gabuar.",
+      "Shqyrtoni personat e gjetur. Hiqni shenjën te kushdo që nuk dëshironi, kërkoni me <strong>Kërko te këta persona</strong>, dhe hapni <strong>Shiko ata</strong> për të parë rreshtat që nuk mund të shtohen, si një adresë emaili e gabuar ose një numër telefoni pa prefiksin e vendit. <strong>Ndrysho</strong> pranë kolonave kthen te lidhja.",
+      "Zgjidhni një listë te <strong>Shto në listë</strong> nëse dëshironi, pastaj shtypni <strong>Shto … kontakte</strong>. Personat që janë tashmë në kontaktet tuaja nuk shtohen dy herë, por hyjnë në listë.",
+      "Kur të mbarojë, <strong>Shiko cilët</strong> liston çfarë ndodhi me çdo rresht. <strong>Hap personin</strong> shfaq regjistrin, <strong>Rifillo këtë rresht</strong> provon sërish një rresht të pasigurt, dhe <strong>Shkarko CSV-në e problemeve</strong> ruan rreshtat që kishin probleme."
+    ],
+    "after": [
+      "Një import pranon një skedar deri në 8 MB, 10.000 rreshta, 100 kolona dhe 20 fletë pune.",
+      "Mbyllja e dialogut gjatë shtimit e ndal importin. Hapni sërish <strong>Shtoni kontakte</strong> për të <strong>Vazhduar importimin</strong> ose për të <strong>Lënë pjesën tjetër jashtë</strong>. Rreshtat që keni përgatitur fshihen kur mbaron ose anulohet importi, ose pas 24 orësh.",
+      "Një rresht i pasigurt mund të ketë tashmë një regjistër. Kontrolloni CRM-in tuaj para se ta importoni sërish.",
+      "Nëse CRM-i duhet të miratojë fillimisht një detaj të ri, asgjë nuk shkruhet derisa ta miratoni atje dhe të provoni përsëri.",
+      "Importet mund të dërgohen edhe përmes <api>API</api>, që punon në emrin tuaj, me lejet tuaja dhe të njëjtat hapa e kufij. Një <connect>aplikacion AI i lidhur</connect> mund ta nisë edhe ai një."
+    ]
+  },
+  "peopleList": {
+    "title": "Gjeni persona në listë",
+    "text": [
+      "<strong>Klientët</strong> › <strong>Kontaktet</strong> › <strong>Personat</strong> shfaq <strong>Emrin</strong> e secilit person, <strong>Kanalet</strong>, <strong>Fazën e ciklit të jetës</strong>, <strong>Email</strong>, <strong>Telefonin</strong> dhe sa biseda janë <strong>të hapura</strong>."
+    ],
+    "items": [
+      "<strong>Kërko persona</strong> shikon emrat, adresat e emailit dhe numrat e telefonit. Fshihet ndërsa filtroni sipas fazës.",
+      "Me më shumë se një ekip, zgjidhni një ekip ose <strong>Të gjitha ekipet</strong>. Në një ekip, <strong>Të gjitha fazat e ciklit të jetës</strong> e ngushton listën në një fazë.",
+      "Kontaktet që nuk janë ende në CRM-in tuaj listohen të parat, pastaj ata <strong>Në CRM-in tuaj</strong>. <strong>Shfaq të gjitha</strong> hap pjesën tjetër.",
+      "Kur lista shfaq vetëm një llogari, një çip <strong>Arritur përmes</strong> e emërton.",
+      "Çdo rresht ka <strong>Shto në listë</strong>. Faqja ka <strong>Shtoni kontakte</strong> dhe <strong>Të fshirat</strong>."
+    ]
+  },
+  "customFields": {
+    "title": "Shtoni fusha të personalizuara",
+    "text": [
+      "Fushat e personalizuara mbajnë çfarë nuk mban regjistri standard, si një numër anëtarësimi ose një datë kontrate. Hapni <strong>Fushat</strong> në krye të <strong>Personave</strong>, <strong>Bizneseve</strong> ose <strong>Vendndodhjeve</strong>. Vetëm pronarët dhe administratorët e ekipit mund t’i shtojnë ose ndryshojnë."
+    ],
+    "steps": [
+      "Shtypni <strong>Shto fushë</strong>, jepini një <strong>Emër</strong> dhe zgjidhni një <strong>Lloj</strong>, për shembull <strong>Tekst</strong>, <strong>Numër</strong>, <strong>Datë</strong>, <strong>Po / jo</strong>, <strong>Zgjedhje nga një listë</strong> ose <strong>Lidhje me një regjistër</strong>.",
+      "Për një listë zgjedhjesh, shtoni ato me <strong>Shto zgjedhje</strong>. Ndizni <strong>Mund të mbajë më shumë se një vlerë</strong> nëse një regjistër mund të ketë nevojë për disa.",
+      "Shtoni <strong>Tekst ndihme</strong> për t’i shpjeguar fushën atij që e plotëson, pastaj shtypni <strong>Ruaj</strong>."
+    ],
+    "after": [
+      "Lloji i një fushe nuk mund të ndryshojë pasi krijohet, dhe zgjedhjet ekzistuese nuk mund të hiqen. <strong>Arkivo</strong> fsheh një fushë; vlerat e saj mbeten në historikun e CRM-it. Disa fusha menaxhohen nga CRM-i dhe janë vetëm për lexim."
+    ]
+  },
+  "crmStages": {
+    "title": "Ndryshoni fazat e ciklit të jetës te regjistrat",
+    "text": [
+      "Fazat te regjistri i një personi janë të CRM-it tuaj. Ato janë të ndara nga fazat e shitjes që përdor Kutia hyrëse dhe Kutia e daljes, të përshkruara te <clients>udhëzuesi i Clients</clients>."
+    ],
+    "steps": [
+      "Hapni zgjedhjen <strong>Faza e ciklit të jetës</strong> te një regjistër dhe zgjidhni <strong>Redakto ato faza të ciklit të jetës</strong>, nëse ju ofrohet.",
+      "Riemërtoni një fazë, zgjidhni ikonën dhe ngjyrën e saj, hiqeni, ose shtypni <strong>Shto fazë</strong>. Mund të ketë deri në 30.",
+      "Ndryshimet ruhen ndërsa i bëni. Fazat e hequra mbeten te regjistrat historikë."
+    ]
+  },
+  "mergeUnlinked": {
+    "title": "Bashkoni një kontakt që nuk është ende në CRM",
+    "text": [
+      "Kur dikush ka shkruar nga një adresë ose numër i ri, mund ta lidhni atë kontakt me atë që keni tashmë, para ose pa krijuar një regjistër."
+    ],
+    "steps": [
+      "Hapni <strong>Ende jo në CRM-në tuaj</strong> dhe shtypni <strong>Lidh</strong> për të hapur kontaktin. Mund edhe të <strong>Lidhuni me një person</strong> ose të <strong>Krijoni një person</strong> atje.",
+      "Te <strong>Emailet dhe numrat</strong>, shtypni <strong>Bashkoje me…</strong> dhe kërkoni me emër, adresë ose numër kontaktin që është i njëjti person.",
+      "Zgjidhni <strong>Mbaje këtë kontakt</strong> ose <strong>Mbaje këtë regjistër</strong>. Vendosni shenjën te <strong>Bashko edhe regjistrat në DeepCRM</strong> nëse të dy kanë një regjistër që dëshironi të bashkohet, pastaj shtypni <strong>Bashko</strong>."
+    ],
+    "after": [
+      "<strong>Hiq bashkimin</strong> zhbën një bashkim. Historiku i kontaktit tregon çfarë u bashkua. Vetëm një menaxher i çdo kanali nga kanalet ku erdhën kontaktet mund t’i bashkojë ato.",
+      "Për të ndarë një adresë ose numër, hapni menynë e tij dhe zgjidhni <strong>Zhvendose te një kontakt i ri</strong>."
+    ]
+  },
+  "directories": {
+    "title": "Shfletoni lloje të tjera regjistrash",
+    "text": [
+      "CRM-i juaj mund të mbajë lloje të tjera regjistrash përveç personave, bizneseve dhe vendndodhjeve. Cilat lloje ekzistojnë varet nga CRM-i i ekipit tuaj."
+    ],
+    "steps": [
+      "Hapni një regjistër, shkoni te <strong>Detajet</strong> dhe shtypni <strong>Hap drejtorinë e regjistrimeve</strong>. Administratorët mund të hapin edhe <strong>Fushat</strong>, pastaj <strong>Të dhëna të personalizuara</strong> dhe <strong>Llojet e regjistrimeve</strong>, dhe të zgjedhin një lloj.",
+      "Përdorni <strong>Kërko regjistrat</strong> për të gjetur një, ose <strong>Krijo regjistër</strong> për të shtuar një.",
+      "Te <strong>Shfaq regjistrat</strong>, kaloni mes regjistrave <strong>Aktiv</strong> dhe <strong>Të fshirat</strong>."
+    ]
   }
 }

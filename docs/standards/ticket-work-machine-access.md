@@ -48,7 +48,8 @@ Restoring access leaves the close pending until the computer confirms it.
 Each bound machine has its own toolset and ticket coding scope. Capabilities and
 coding roots come from that computer's reviewed descriptor. The agent can select
 among available authorized machines. Ticket work retains its disclosure controls:
-host output goes only to its ticket and work thread; a grant does not authorize
+host output goes only to its own ticket (comments, checklists, Evals; not its
+description) and its work thread; a grant does not authorize
 sending it to another audience.
 
 ## Sessions that outlive a turn

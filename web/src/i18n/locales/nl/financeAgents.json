@@ -1,0 +1,150 @@
+{
+  "purpose": {
+    "title": "Wat agents en verbonden programma's met Finance kunnen doen",
+    "text": [
+      "Agents in Nessie kunnen financieel werk voorbereiden op basis van je post, bestanden en boekhoudsysteem. Een programma dat je verbindt, zoals Claude of ChatGPT, kan je Finance-gegevens lezen en wijzigingen voorbereiden. Alles wat geld vastlegt, wacht op een persoon, tenzij je een programma toestemming hebt gegeven om goedkeuringen voor je te beslissen."
+    ]
+  },
+  "where": {
+    "title": "Waar je het vindt",
+    "items": [
+      "Verzoeken om goed te keuren staan op de Finance-pagina van de registratie die ze zouden wijzigen: zie <approvals>Een verzoek beoordelen en goedkeuren</approvals>.",
+      "De agent <strong>CFO</strong> staat onder <strong>Admin</strong> › <strong>Agents</strong> › <strong>Ingebouwd</strong>.",
+      "Xero staat onder <strong>Apps</strong> › <strong>Xero</strong>."
+    ]
+  },
+  "before": {
+    "title": "Voordat je begint",
+    "text": [
+      "Ga akkoord met de Finance-voorwaarden en controleer je Finance-toegang: zie <finance>Finance: begin hier</finance>. Een agent of programma krijgt nooit meer toegang dan de persoon voor wie het handelt."
+    ]
+  },
+  "approvals": {
+    "title": "Een verzoek beoordelen en goedkeuren",
+    "text": [
+      "Wanneer een verbonden programma een geldboeking, een akkoord of een uitgegeven document voorbereidt, verandert er niets tot een persoon het goedkeurt. Het programma geeft meestal een link naar het verzoek."
+    ],
+    "items": [
+      "<strong>Goedkeuringen kasboek</strong>: op <cash>Accounts, Transacties, de transactie, het bonnetje of de geplande boeking</cash>, en op <bank>bankafstemming</bank> voor verzoeken over afschriften en koppelingen.",
+      "<strong>Goedkeuringen crediteuren</strong>: op de <suppliers>leverancier of factuur</suppliers>.",
+      "<strong>Goedkeuringen grootboek</strong>: op het <ledger>Grootboek</ledger>.",
+      "Facturen, creditnota's, bewijsstukken, het per e-mail verzenden van een pdf, ontvangen betalingen, toewijzingen, terugbetalingen, geschillen, de uitgever en de nummerreeksen: op de <invoicing>pagina van dat concept, document, die betaling of die uitgeverinstelling</invoicing>.",
+      "Xero-boekhouding eigendom: onder <strong>Eigendomsverzoeken</strong> in <strong>Apps</strong> › <strong>Xero</strong> › <strong>Overzicht</strong>."
+    ],
+    "after": [
+      "Open het verzoek en controleer de bedragen, rekeningen, datums, leverancier of klant en bestanden die het toont. Kies <strong>Goedkeuren</strong> om het uit te voeren, of <strong>Afwijzen</strong>. Het verzoek staat dan op <strong>Goedgekeurd</strong> of <strong>Afgewezen</strong>; een verzoek dat is ingetrokken of te lang is blijven liggen, staat op <strong>Geannuleerd</strong> of <strong>Verlopen</strong>.",
+      "Goedkeuren vraagt om dezelfde Finance-bevoegdheid als de handeling zelf uitvoeren. Een overboeking goedkeuren werkt alleen het kasboek bij en verstuurt geen geld."
+    ]
+  },
+  "connectXero": {
+    "title": "Xero koppelen",
+    "text": [
+      "Xero is optioneel: Finance in Nessie werkt ook zonder. Koppel het wanneer je wilt dat een agent in je Xero-boeken werkt."
+    ],
+    "steps": [
+      "Open <strong>Apps</strong> › <strong>Xero</strong> en kies <strong>Koppelen</strong>.",
+      "Log zelf in bij Xero en kies de organisatie.",
+      "Open de agent die Xero moet gebruiken en sta op het tabblad <strong>Tools</strong> de Xero-tools toe die hij nodig heeft."
+    ],
+    "after": [
+      "De Xero-tools lezen de organisatie, het rekeningschema, btw-tarieven, contacten en leveranciersfacturen. Ze kunnen contacten aanmaken, conceptfacturen van leveranciers aanmaken en bewerken, en een bestand van maximaal 10 MB aan een factuur toevoegen. Deze tools keuren facturen niet goed en betalen ze ook niet. Bij een gedeelde koppeling logt elke persoon in met zijn of haar eigen Xero-account."
+    ]
+  },
+  "books": {
+    "title": "Geef aan welk team de Xero-boeken beheert",
+    "text": [
+      "Een eigendomsverklaring reserveert de verkoopgegevens van een Xero-organisatie voor één Nessie-team. Het geeft niemand het recht die gegevens te lezen of te wijzigen, en agents hebben het niet nodig om de Xero-tools te gebruiken. Je hebt de Finance-bevoegdheden Boeken bekijken en Beheer voor het team nodig; heb je die niet, dan biedt de pagina <strong>Toegangsregels</strong> aan."
+    ],
+    "steps": [
+      "Open <strong>Apps</strong> › <strong>Xero</strong> › <strong>Overzicht</strong> en kies onder <strong>Eigendom van de boeken</strong> de <strong>Verbinding</strong>.",
+      "Kies <strong>Eigendom controleren</strong> en controleer het team, de Xero-boeken en de verbinding.",
+      "Vink <strong>Ik bevestig dat alle relevante verkoopgegevens in deze Xero-boeken bij dit Nessie-team horen.</strong> aan. Kies <strong>Verklaring opslaan</strong> en daarna <strong>Eigendom bevestigen</strong>."
+    ],
+    "after": [
+      "Op een installatie kan maar één Nessie-team dezelfde Xero-boeken hebben. <strong>Verklaring intrekken</strong> beëindigt haar; de geschiedenis blijft bewaard."
+    ]
+  },
+  "cfo": {
+    "title": "Laat de CFO-agent aan het werk",
+    "text": [
+      "<strong>CFO</strong> is een ingebouwde agent voor de boekhouding. Hij bouwt de boeken van een bedrijf opnieuw op uit echte gegevens, zoals post, bestelgeschiedenis van de winkel en het boekhoudsysteem dat je koppelt, en houdt ze bij. Hij is geen accountant of belastingadviseur."
+    ],
+    "steps": [
+      "Open <strong>Admin</strong> › <strong>Agents</strong> › <strong>Ingebouwd</strong>, kies <strong>CFO</strong> en <strong>Gesprek openen</strong>.",
+      "Zeg voor welk bedrijf, welke periode, welk boekhoudsysteem en welke landen het werk gaat.",
+      "Geef aan of je alleen concepten wilt, waarbij hij gegevens voorbereidt die jij controleert, of volledige gegevensvoorbereiding, waarbij hij ook de boekhoudstappen uitvoert die je hebt afgesproken.",
+      "Beantwoord zijn vragen wanneer ze komen. Hij schrijft je beslissingen in een regelboek, zodat hij niet twee keer vraagt, en houdt een register bij van elke aankoop."
+    ],
+    "after": [
+      "CFO zoekt voordat hij begint de huidige regels voor je land op en noteert zijn bronnen. Een tweede agent rekent zijn cijfers na voordat hij ze gebruikt. Vóór elke betaling toont hij je de ontvanger, het bedrag, de valuta, de rekening en het doel, en wacht hij op je antwoord. Dit is een instructie die hij opvolgt, geen slot in de software, dus controleer wat hij toegang heeft. Hij logt niet in als jou en hij doet geen belastingaangiften: dat doe jij of je accountant.",
+      "Om hem vaste regels te geven, publiceer je een document met de naam <strong>finance.md</strong> in een Documenten-ruimte die je team kan zien. Een <strong>finance.md</strong> in een project vervangt die van het team. Houd hem kort: alleen het begin van een lang document wordt geladen."
+    ]
+  },
+  "files": {
+    "title": "Vraag een agent naar je Finance-cijfers",
+    "text": [
+      "Agents in Nessie, ook CFO, kunnen de gegevens op de Finance-pagina's niet lezen of wijzigen. Geef ze een bestand."
+    ],
+    "steps": [
+      "Open <strong>Financiën</strong> › <strong>Rapporten</strong>, kies de periode en <strong>Periode toepassen</strong>.",
+      "Kies onder <strong>Exporteren voor de accountant</strong> <strong>Export vastzetten</strong> en download daarna de <strong>CSV</strong>.",
+      "Voeg het bestand toe in een privégesprek met de agent en stel je vraag, bijvoorbeeld welke facturen te laat zijn of een samenvatting per leverancier."
+    ],
+    "after": [
+      "De export dekt de periode die je hebt gekozen en noemt de onderdelen die hij heeft weggelaten, dus zeg welke periode je bedoelt. Iedereen die het gesprek kan lezen, kan het bestand openen."
+    ]
+  },
+  "programs": {
+    "title": "Finance gebruiken vanuit een verbonden programma",
+    "text": [
+      "Koppel Claude, ChatGPT of een ander programma zoals beschreven in <connect>Een app aan Nessie koppelen</connect>. Het werkt per keer in één team, als jij."
+    ],
+    "terms": [
+      {
+        "term": "Finance lezen",
+        "meaning": "Het programma kan het kasboek, bonnetjes, bankafschriften, rapporten, conceptfacturen, facturen, creditnota's en betalingen lezen die je rechten toestaan. Klantgegevens vragen ook <strong>Clients lezen</strong>."
+      },
+      {
+        "term": "Finance-gegevens voorbereiden",
+        "meaning": "Het kan bonnetjes, leveranciers, categorieën, geplande boekingen, koppelingen, rapportinstellingen, exports en conceptfacturen opslaan, en verzoeken voorbereiden die jij moet goedkeuren."
+      },
+      {
+        "term": "Goedkeuringen voor jou beslissen",
+        "meaning": "Het kan verzoeken in jouw naam goedkeuren of afwijzen, ook Finance-verzoeken. Zet dit uit als je wilt dat jij elke geldregistratie goedkeurt."
+      }
+    ],
+    "after": [
+      "Met alleen Finance lezen en Finance-gegevens voorbereiden blijven deze zaken bij een persoon: geld vastleggen, een bonnetje boeken of ongeldig maken, een afschrift akkoord verklaren, leveranciersfacturen en hun betalingen, grootboekboekingen en het afsluiten van een periode, en het uitgeven en per e-mail versturen van facturen. Het programma opent er een verzoek voor.",
+      "Een browserassistent op een Finance-pagina kan alleen de titel van de pagina en de Finance-navigatie zien, niet je gegevens."
+    ]
+  },
+  "words": {
+    "title": "Wat de woorden betekenen",
+    "terms": [
+      {
+        "term": "In afwachting",
+        "meaning": "Wacht op de beslissing van een persoon."
+      },
+      {
+        "term": "Goedgekeurd",
+        "meaning": "Een persoon heeft ingestemd en de wijziging is doorgevoerd."
+      },
+      {
+        "term": "Afgewezen",
+        "meaning": "Het verzoek is afgewezen; er is niets veranderd."
+      },
+      {
+        "term": "Verlopen",
+        "meaning": "Niemand heeft op tijd beslist."
+      }
+    ]
+  },
+  "good": {
+    "title": "Goed om te weten",
+    "items": [
+      "Finance-gegevens horen bij het geselecteerde team, en geen verzoek gaat naar een ander team.",
+      "Nessie verplaatst geen geld. Een betaling vastleggen of een overboeking goedkeuren verandert alleen de boeken.",
+      "Controleer de cijfers die een agent maakt voordat je ze gebruikt of doorstuurt."
+    ]
+  }
+}

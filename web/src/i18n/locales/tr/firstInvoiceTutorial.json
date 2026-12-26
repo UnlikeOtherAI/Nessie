@@ -1,0 +1,76 @@
+{
+  "goal": {
+    "title": "Ne yapacaksınız",
+    "text": [
+      "Kettle Lane Plumbing adında bir tesisat işletmesi kuracak, Marigold Café'ye musluk değişimi için 120 £ fatura keseceksiniz, PDF'yi e-postayla göndereceksiniz ve ödemeyi kaydedeceksiniz. Sonunda, ödemesi atanmış düzenlenmiş bir faturanız olacak.",
+      "Örnek, İngiltere'de tek kişilik işletme sahibi, KDV'ye kayıtlı olmayan ve müşterisi İngiltere'de olan bir kişidir. İşletmeniz KDV'ye kayıtlıysa veya müşteriniz yurt dışındaysa, başlamadan önce <countryRules>ülke kurallarının neleri kapsadığını</countryRules> okuyun. Birleşik Krallık standart oranlı KDV'si, Finans'ın henüz kaydedemediği bir vergi tarihi politikası gerektirir. Finans girdiklerinizi denetler; vergi danışmanlığı yapmaz, bu yüzden işletmeniz için doğru olanı yazın."
+    ],
+    "items": [
+      "Finans'ı olan ve henüz işletme birimi bulunmayan bir takım. Finans sınırlı sayıda takımda deneniyor.",
+      "Platform yöneticisinden, Erişim kurallarında işletme birimlerini, düzenleyenleri, fatura taslaklarını, faturaları ve alınan ödemeleri yönetme izni. Takım sahibi veya yöneticisi bu izinlere varsayılan olarak sahip değildir. Bkz. <access>defterleri kimler kullanabilir</access>.",
+      "<strong>Clients</strong> içinde Marigold Café için bir <businesses>işletme kaydı</businesses> ve oradaki iletişim kişiniz için e-posta adresi olan bir <contacts>kişi kaydı</contacts>.",
+      "<strong>Mail</strong> içinde <mailboxes>takımla paylaşılan bir posta kutusu</mailboxes>.",
+      "Faturaları e-postayla almayı kabul etmiş bir müşteri. Finans bunu sorar ve aksi halde bu faturayı düzenlemez.",
+      "Faturayı tarihlendirdiğiniz gün gönderme zamanı. Finans bu günü UTC'ye göre sayar."
+    ]
+  },
+  "setUp": {
+    "title": "1. İşletmenizi kurun",
+    "steps": [
+      "<strong>Finans</strong>'ı açın. <terms>Finans koşullarını</terms> sonuna kadar okuyun, dört ifadenin hepsini işaretleyin ve <strong>Kabul et ve devam et</strong>'i seçin. Bunları daha önce kabul ettiyseniz Finans hemen açılır.",
+      "<strong>Yönetici</strong> › <strong>Finans ayarları</strong> › <strong>İşletme birimleri</strong>'ni açın ve <strong>İşletme birimi ekle</strong>'yi seçin. <strong>Birim adı</strong> alanına <strong>Kettle Lane Plumbing</strong> yazın, <strong>Ülke</strong> için <strong>Birleşik Krallık</strong>'ı, <strong>Birim türü</strong> için <strong>Tek kişilik işletme</strong>'yi seçin, ardından <strong>Birimi kaydet</strong>'i seçin. İşletme listede görünür.",
+      "<strong>Yönetici</strong> › <strong>Finans ayarları</strong> › <strong>Düzenleyen ve numaralandırma</strong>'yı açın ve <strong>İşletme biriminden doldur</strong>'u seçin. <strong>İşletme bilgileri</strong> altında <strong>Adres satırı 1</strong>, <strong>İlçe veya şehir</strong>, <strong>Posta kodu</strong> ve <strong>Düzenleyen iletişim bilgileri</strong> alanlarını ekleyin. <strong>Vergi ve kurallar</strong> altında <strong>KDV kaydı</strong> alanının <strong>KDV'ye kayıtlı değil</strong> dediğini denetleyin, <strong>KDV durumu geçerli olduğu tarih</strong> alanına bu durumun geçerli olduğu tarihi yazın ve <strong>Bitiş tarihi yok</strong>'u seçin. <strong>Görünüm ve logo</strong> altında, <strong>Banka ve ödeme bilgileri</strong> için hesabınızı girin; ardından <strong>Varsayılan vade günü</strong> alanına <strong>14</strong>, <strong>Varsayılan ödeme koşulları</strong> alanına <strong>14 gün içinde ödenir</strong> yazın. <strong>Düzenleyen bilgilerini kaydet</strong>'i seçin. Nessie <strong>Finans tarafından kaydedildi.</strong> yazısını gösterir.",
+      "<strong>Numaralandırma</strong> sekmesinde <strong>Belge türü</strong> olarak <strong>Fatura</strong>'yı seçin, <strong>Numara öneki</strong> alanına <strong>INV-</strong>, <strong>İlk numara</strong> alanına <strong>1</strong> yazın, ardından <strong>Numara serisi oluştur</strong>'u seçin. Seri listede görünür."
+    ]
+  },
+  "draft": {
+    "title": "2. Faturayı taslak olarak hazırlayın",
+    "steps": [
+      "<strong>Finans</strong> › <strong>Faturalar</strong>'ı açın ve <strong>Yeni fatura</strong>'yı seçin. <strong>Taraflar</strong> sekmesinde <strong>Faturalanacak kişiyi seç</strong>'i seçin, Marigold Café'yi seçin ve <strong>Mevcut adı bu taslağa kopyala</strong>'yı seçin. <strong>Adres satırı 1</strong>, <strong>İlçe veya şehir</strong>, <strong>Posta kodu</strong> ve <strong>Ülke kodu</strong> (<strong>GB</strong>) alanlarını doldurun. Ardından <strong>Teslimat kişisini seç</strong>'i seçin, kişinizi seçin ve e-posta adresini gösteren <strong>Kullanın</strong> düğmesini seçin.",
+      "<strong>Belge</strong> sekmesinde para biriminin <strong>GBP</strong>, düzenleme tarihinin bugün, vade tarihinin 14 gün sonra ve ödeme koşullarının dolu olduğunu denetleyin. <strong>Lines</strong> sekmesinde <strong>Satır ekle</strong>'yi seçin, <strong>Mutfak musluğunu değiştir</strong> yazın, miktar olarak <strong>1</strong>, birim fiyat olarak <strong>120.00</strong> ve indirim olarak <strong>0</strong> girin. <strong>Vergi hesaplaması yok</strong>'u seçin."
+    ],
+    "after": [
+      "Kaydet düğmesi yok. Gerekli alanlar geçerli olunca taslak kendiliğinden kaydedilir ve üstündeki mesaj <strong>Finans'a kaydedildi.</strong> yazar."
+    ]
+  },
+  "issue": {
+    "title": "3. Düzenleyin ve gönderin",
+    "text": [
+      "Düzenlemenin kendi denetimleri vardır. Numara önce ayrılır ve fatura, düzenleme tarihinde gönderdiğinize dair kayıt Finans'a işlendiğinde düzenlenmiş sayılır."
+    ],
+    "steps": [
+      "<strong>Kaydedilmiş faturayı gözden geçir</strong>'i seçin. <strong>Numaralandırma serisi</strong>'ni seçin ve soruları yanıtlayın; isteğe bağlı olanları boş bırakın: her iki ülke için <strong>Birleşik Krallık (GB)</strong>, alıcı türü <strong>İşletme</strong>, tedarik türü <strong>Hizmetler</strong>, tedarik durumu <strong>Tamamlandı</strong>, indirim muamelesi <strong>Hayır</strong>, önceden ödeme <strong>Hayır</strong> ve <strong>Tedarik tarihi</strong> olarak bugün. <strong>Sonraki</strong>'yi seçin: vergi muamelesi <strong>Yurt içi, KDV'ye kayıtlı değil</strong>, vergi kimliği durumu <strong>Tahsis edilmedi</strong> (bu örnekteki kafenin yok), vade tarihinin dayanağı <strong>Kararlaştırılan tarih</strong>, elektronik belge anlaşması <strong>Evet</strong> ve <strong>Planlanan müşteri erişilebilirlik tarihi</strong> olarak bugün. <strong>Sonraki</strong>'yi seçin, mevcut dönemin <strong>Muhasebe dönemi sonu</strong> tarihini ve yasal bekletme için <strong>Hayır</strong>'ı girin, ardından <strong>Bu bilgileri denetle</strong>'yi seçin.",
+      "<strong>Numaralı belgeyi hazırla</strong>'yı, ardından <strong>Numaralı hazırlığı aç</strong>'ı seçin. <strong>Sabit PDF'yi indir</strong>'i seçin ve kontrol edin. Sayfa numaranın ayrıldığını ve düzenlemenin beklemede olduğunu yazar.",
+      "<strong>PDF'yi e-postayla gönder</strong>'i seçin, takım posta kutunuzu seçin, <strong>E-postayı gözden geçir</strong>'i ve ardından <strong>E-postayı gönder</strong>'i seçin. Nessie, posta sunucusunun e-postayı kabul ettiğini ve Finans'ın göndermeyi kaydettiğini söyler. Bunun yerine <strong>Gönderimi kaydet</strong> sunarsa onu seçin.",
+      "<strong>Düzenlemeyi tamamla</strong>'yı, ardından <strong>Düzenlemeyi onayla</strong>'yı seçin. <strong>Düzenlenmiş belgeyi aç</strong>'ı seçin. Fatura artık <strong>Düzenlenenlerin tümü</strong> altında görünür."
+    ]
+  },
+  "payment": {
+    "title": "4. Ödemeyi kaydedin",
+    "text": [
+      "Bunu, 120 £ banka hesabınıza ulaştığında yapın. Kaydetmek hiçbir parayı taşımaz."
+    ],
+    "steps": [
+      "<strong>Finans</strong> › <strong>Alınan ödemeler</strong>'i açın ve <strong>Alınan parayı kaydet</strong>'i seçin. <strong>Borçlu seç</strong> ile Marigold Café'yi seçin, <strong>Ödemeyi kim yaptı</strong> alanına <strong>Marigold Café</strong> yazın, ardından <strong>120.00</strong>, <strong>GBP</strong> ve paranın ulaştığı tarihi girin. <strong>Kanıt seç</strong>'i seçin, banka ekstrenizdeki referansı yazın, <strong>Bu referansı kullan</strong>'ı seçin, ardından <strong>Kaydı gözden geçir</strong> ve <strong>Kaydı onayla</strong>'yı seçin.",
+      "<strong>Ödemeyi aç</strong>'ı, ardından <strong>Bir faturaya ata</strong>'yı seçin. Faturanızı seçin, <strong>120.00</strong> ve tarihi girin, itiraz edilen kısmı boş bırakın, ardından <strong>Kaydı gözden geçir</strong> ve <strong>Kaydı onayla</strong>'yı seçin."
+    ]
+  },
+  "check": {
+    "title": "Çalıştığını denetleyin",
+    "text": [
+      "Ödeme, <strong>Atanacak veya iade edilecek tutar</strong> altında kalan bir tutar göstermez ve faturanız <strong>Finans</strong> › <strong>Faturalar</strong> › <strong>Düzenlenenlerin tümü</strong> altında listelenir."
+    ],
+    "items": [
+      "Bilgiler reddedilirse veya düzenleme kullanılamazsa, düzenleme tarihinin, tedarik tarihinin ve planlanan erişilebilirlik tarihinin bugün olduğunu, iki adresin de eksiksiz olduğunu ve KDV durumu tarihlerinin doldurulduğunu denetleyin. Ardından <access>izinlerinizi</access> denetleyin. Ayrıntılar için <issue>hazırlama ve düzenleme</issue> bölümüne bakın.",
+      "<strong>PDF'yi e-postayla gönder</strong> eksikse veya engellenmişse, önce sabit PDF'yi indirin, taslakta e-posta adresi olan bir teslimat kişisi bulunduğunu ve takımın paylaşılan bir posta kutusu olduğunu denetleyin, ardından düzenleme tarihinde gönderin. Bkz. <email>PDF'yi e-postayla göndermek</email>."
+    ]
+  },
+  "next": {
+    "title": "Sırada ne var",
+    "items": [
+      "Bir şey yanlışsa <credits>faturayı alacaklandırın veya iptal edin</credits>.",
+      "<overdue>Neyin vadesinin geldiğini ve geçtiğini görün</overdue>.",
+      "<booksTutorial>Kasa defterini tutun ve bankayla karşılaştırın</booksTutorial>."
+    ]
+  }
+}

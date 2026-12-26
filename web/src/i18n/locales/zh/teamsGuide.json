@@ -1,0 +1,207 @@
+{
+  "intro": "你的组织持有你的团队，每个团队各自持有其工作。组织所有者和管理员使用此页面创建团队、为其命名并设置地址、设定组织的外观，以及归档不再需要的团队。",
+  "how": {
+    "title": "组织、团队和项目之间的关系",
+    "text": [
+      "你的组织有一个或多个团队。每个团队都有自己的项目、对话、智能体、文档和连接。项目只属于一个团队。",
+      "团队之间是相互独立的。一个团队创建的内容不会显示在另一个团队中，即使对组织所有者或管理员也是如此。要在另一个团队中工作，请切换到该团队。组织共享其人员、所有者和管理员、设置以及计费。"
+    ],
+    "items": [
+      "组织的<strong>所有者</strong>或<strong>管理员</strong>管理组织及其团队。两者拥有相同的管理权限。只有所有者可以移交所有权。",
+      "某个团队的所有者或管理员管理该团队的人员：其成员、访客和受监督的成员。参见<people>人员与登录</people>。",
+      "<strong>计费管理员</strong>可以查看组织共享的积分余额并进行付款。参见<billing>计费</billing>。"
+    ]
+  },
+  "where": {
+    "title": "在哪里找到它",
+    "items": [
+      "打开<strong>管理后台</strong> → <strong>人员</strong>，然后在<strong>人员与组织</strong>下选择<strong>概览</strong>、<strong>Teams</strong>或<strong>组织</strong>。",
+      "要创建团队，请打开当前团队的名称或图片以打开<strong>Teams</strong>，然后选择<strong>添加团队或家庭</strong>。"
+    ],
+    "after": [
+      "<strong>概览</strong>和<strong>组织</strong>仅供组织所有者和管理员使用。其他人可以看到团队列表，但无法更改。"
+    ]
+  },
+  "overview": {
+    "title": "查看需要决定的事项",
+    "text": [
+      "<strong>概览</strong>仅列出正在等待决定的事项。点按某一行即可打开决定该事项的页面。"
+    ],
+    "items": [
+      "无人接受的邀请，包括等待你的登录提供方批准的邀请。",
+      "已停止运行的计划任务。",
+      "正在等待离线电脑的工单。",
+      "需要处理的公司或团队账户。",
+      "需要重新授权的自动团队访问规则。",
+      "DeepCRM 不再为某个团队保持智能体工具的更新。",
+      "仍在使用已被关闭的模型的智能体。",
+      "积分已用完，或自动充值需要处理。"
+    ],
+    "after": [
+      "没有等待事项时，页面会显示<strong>无需决定</strong>。如果某项无法检查，页面会告知你，因此不会将空列表误认为一切正常。"
+    ]
+  },
+  "create": {
+    "title": "创建团队",
+    "text": [
+      "组织所有者和管理员可以向其所在的组织添加团队。这需要一个使用 UnlikeOtherAI 登录人员的 Nessie。"
+    ],
+    "steps": [
+      "打开当前团队的名称或图片，然后选择<strong>添加团队或家庭</strong>。",
+      "选择你组织名称下的标签页<strong>In</strong>。",
+      "输入<strong>名称</strong>。检查<strong>Address</strong>，或输入你自己的地址。",
+      "点按<strong>创建团队</strong>。"
+    ],
+    "after": [
+      "Nessie 会打开新团队。若要改为创建独立的组织，请参见<install>开始使用 Nessie Cloud</install>。"
+    ]
+  },
+  "address": {
+    "title": "重命名团队并更改其地址",
+    "text": [
+      "在管理后台打开<strong>Teams</strong>，然后点按该团队。<strong>常规</strong>标签页包含其名称、地址、图片和通话服务提供方。"
+    ],
+    "steps": [
+      "切换到你要更改的团队。使用 UnlikeOtherAI 时，只能在团队内部重命名该团队。",
+      "输入新的<strong>团队名称</strong>，然后按 Enter 或移至另一字段。名称即会保存。",
+      "要更改地址，请输入新的<strong>团队地址</strong>。阅读显示旧地址和新地址的那一行，然后点按<strong>更改地址</strong>。"
+    ],
+    "items": [
+      "一旦更改，旧地址会立即失效。",
+      "地址长度为 2 至 63 个字符：字母、数字和连字符。它以字母或数字开头和结尾，不能有两个连续的连字符，也不能只由数字组成。部分词语为保留词。",
+      "该名称属于你的 UnlikeOtherAI 团队，因此在此处重命名，也会在其他 UnlikeOtherAI 产品中将其重命名。"
+    ]
+  },
+  "picture": {
+    "title": "设置团队图片",
+    "steps": [
+      "切换到该团队，从管理后台的<strong>Teams</strong>中打开它，并在<strong>常规</strong>标签页中找到<strong>团队头像</strong>。",
+      "点按<strong>上传图片</strong>，选择不超过 1 MB 的 PNG、JPEG 或 WebP 图片。正方形图片效果最佳。",
+      "要恢复为自动生成的图片，请点按<strong>移除</strong>。"
+    ],
+    "after": [
+      "只有组织所有者和管理员可以更改。图片由 UnlikeOtherAI 保存，因此它也会出现在其他 UnlikeOtherAI 产品中的该团队旁。它与组织徽标是分开的。"
+    ]
+  },
+  "calls": {
+    "title": "选择团队的通话打开位置",
+    "text": [
+      "在团队的<strong>常规</strong>标签页下的<strong>通话</strong>中，选择<strong>Google Meet</strong>、<strong>Jitsi</strong>或<strong>Microsoft Teams</strong>。未为你的 Nessie 设置的提供方无法选择。参见<calls>通话</calls>。"
+    ]
+  },
+  "overrides": {
+    "title": "检查团队覆盖了哪些设置",
+    "text": [
+      "<strong>覆盖</strong>标签页显示对某个团队生效的设置、每项设置的来源，以及是否已锁定。点按某一行即可打开更改该设置的页面。"
+    ],
+    "steps": [
+      "切换到该团队。另一个团队的标签页会先要求你切换到它。",
+      "从<strong>Teams</strong>中打开该团队，然后选择<strong>覆盖</strong>。"
+    ],
+    "items": [
+      "<strong>模型</strong>：<strong>模型运行地点</strong>和<strong>本地电脑</strong>。",
+      "<strong>智能体</strong>：<strong>智能体头像风格</strong>和<strong>时区</strong>。",
+      "<strong>连接</strong>：<strong>已连接邮箱</strong>、<strong>浏览器访问</strong>和<strong>主页</strong>。",
+      "<strong>文档</strong>：<strong>文档共享</strong>。",
+      "<strong>密钥与机密</strong>：<strong>可用密钥</strong>。"
+    ],
+    "after": [
+      "呈灰色的行会说明谁可以打开该设置。"
+    ]
+  },
+  "profile": {
+    "title": "设置组织的名称、徽标和时区",
+    "steps": [
+      "在管理后台打开<strong>组织</strong>。你位于<strong>个人资料</strong>标签页。",
+      "更改<strong>组织名称</strong>，然后按 Enter 或移至另一字段。",
+      "在<strong>徽标</strong>下，点按<strong>上传徽标</strong>或<strong>替换徽标</strong>，调整图片位置，然后点按<strong>保存徽标</strong>。PNG 或 JPG 正方形图片效果最佳。",
+      "在<strong>时区</strong>下，为组织选择默认时区；如果你愿意，也可以为你所在的团队选择一个时区。"
+    ],
+    "after": [
+      "徽标显示在侧边栏和登录页面上。使用 UnlikeOtherAI 时，在此处重命名组织，会在使用该账户的所有地方将其重命名。",
+      "默认时区适用于尚未设置自己时区的人员，以及无人发起的智能体工作，例如计划任务。它不会更改任何人自己的时区。"
+    ]
+  },
+  "theme": {
+    "title": "为组织设置专属配色",
+    "text": [
+      "组织主题会提供给组织中的每个人，并作为尚未选择主题的人的默认值。人员仍可在<yourSettings>你的设置</yourSettings>中选择任何其他主题。"
+    ],
+    "steps": [
+      "在管理后台打开<strong>组织</strong>，然后选择<strong>Appearance</strong>标签页。",
+      "在<strong>Appearance</strong>下，选择<strong>浅色</strong>或<strong>深色</strong>。",
+      "选择<strong>强调色</strong>，然后选择<strong>背景</strong>。如果你想自行选择<strong>侧边栏</strong>颜色，请关闭<strong>从强调色推导</strong>。",
+      "阅读字段旁边的<strong>审核</strong>。"
+    ],
+    "after": [
+      "你在此页面时，应用会显示你的配色；离开时，你自己的主题会恢复。要保留组织主题，请在<yourSettings>你的设置</yourSettings>中的 Appearance 下选择它。",
+      "更改会在你操作时即时保存。未通过阻止性检查的组合（例如在背景上不够醒目的强调色）在你修正之前不会被保存。<strong>审核</strong>也会对允许但难以阅读的内容发出警告。",
+      "要恢复为标准主题，请点按<strong>移除主题</strong>。所有未选择主题的人都会恢复为 Sandstone。"
+    ]
+  },
+  "ownAddress": {
+    "title": "使用团队的自定义地址",
+    "text": [
+      "你可以将自己拥有的域名指向一个团队。打开该域名会将人们带到团队的常用地址，该地址仍会继续有效。"
+    ],
+    "steps": [
+      "切换到该团队。打开<strong>管理后台</strong> → <strong>企业</strong>，或<strong>组织</strong> → <strong>个人资料</strong> → <strong>此团队的自定义域名</strong>。",
+      "输入域名，不含协议、端口或路径，然后点按<strong>保存域名</strong>。",
+      "在你的域名服务商处，添加 Nessie 显示的 CNAME 和 TXT 记录。使用仅 DNS 模式。若为根域名，请使用扁平化 CNAME 或 ALIAS。",
+      "点按<strong>测试 DNS</strong>。当两条记录都正确时，页面会显示<strong>两条 DNS 记录均正确。</strong>，并显示已连接的地址。"
+    ],
+    "after": [
+      "DNS 更改可能需要一段时间才能传播到所有解析器。如果测试失败，页面会说明需要修正哪条记录。要停止使用你的域名，请点按<strong>断开域名连接</strong>。",
+      "只有使用 UnlikeOtherAI 登录的 Nessie 上的组织所有者和管理员才能看到此页面。如果页面显示自定义域名未配置，说明你的 Nessie 不提供该功能。"
+    ]
+  },
+  "delete": {
+    "title": "删除团队",
+    "text": [
+      "删除团队会将其归档并停止计费。所有人都将失去访问权限，包括已连接的电脑以及以人员身份登录的程序。它还会在 UnlikeOtherAI 及所有与之相连的产品中归档该团队。",
+      "不会擦除任何内容。该团队会被标记为待永久删除，而该删除操作暂时搁置。"
+    ],
+    "steps": [
+      "切换到你要删除的团队。",
+      "打开<strong>管理后台</strong> → <strong>高级</strong>，然后选择<strong>危险区域</strong>。",
+      "点按<strong>删除团队</strong>，然后点按<strong>是，继续</strong>。",
+      "阅读第二个问题，然后点按<strong>是，删除团队</strong>。若要在任一问题处停止，请点按<strong>保留团队</strong>。"
+    ],
+    "after": [
+      "只有使用 UnlikeOtherAI 登录的组织所有者或管理员才能执行此操作。团队自身的管理员可以打开<strong>危险区域</strong>，但无法删除该团队。"
+    ]
+  },
+  "archived": {
+    "title": "团队归档之后",
+    "text": [
+      "在停止计费期间，Nessie 会显示<strong>正在归档</strong>，后面跟着团队的名称。这可能需要几分钟。随后它会确认团队已归档、所有人都已退出登录，并且计费已停止。点按<strong>继续登录</strong>。",
+      "如果你看到<strong>未确认归档</strong>，计费和访问可能仍然有效。请检查网络连接，然后点按<strong>重试</strong>。<strong>不确认就离开</strong>会在没有此确认的情况下带你进入登录页面。",
+      "其他团队和全组织范围的订阅不受影响。已完成的付款、余额和法律记录都会保留。"
+    ]
+  },
+  "words": {
+    "title": "各词语的含义",
+    "terms": [
+      {
+        "term": "组织",
+        "meaning": "你的公司或群体。它持有团队、人员和计费。"
+      },
+      {
+        "term": "团队",
+        "meaning": "一个独立的工作空间，拥有自己的项目、对话和智能体。"
+      },
+      {
+        "term": "项目",
+        "meaning": "某个团队内的一项工作。"
+      },
+      {
+        "term": "全组织",
+        "meaning": "组织中的每个人都属于的团队，包括之后加入的人。"
+      },
+      {
+        "term": "由组织设置，由组织锁定",
+        "meaning": "在<strong>覆盖</strong>中：某个值从哪里来，以及团队能否更改它。"
+      }
+    ]
+  }
+}

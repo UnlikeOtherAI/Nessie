@@ -9,7 +9,7 @@
     "title": "Waar je ze vindt",
     "items": [
       "Onder <strong>Projecten</strong> klap je een project uit en kies je <strong>Borden</strong>. Elk bord staat eronder vermeld; het standaardbord van het project opent als eerste.",
-      "Op een telefoon open je het project; de borden staan als strook bovenaan het bord.",
+      "Op een telefoon open je het project; de borden staan als strook bovenaan het bord. Zie <phone>Borden en projecten op een telefoon</phone>.",
       "<strong>Nieuw aanmaken</strong> → <strong>Ticket</strong> voegt een ticket toe aan elk project en bord, vanaf elk punt in de app.",
       "Een ticket zoeken op zijn titel opent het op zijn bord."
     ]
@@ -38,8 +38,8 @@
   "boardSettings": {
     "title": "Bordinstellingen",
     "text": [
-      "Open een bord en kies <strong>Configureren</strong> → <strong>Bordinstellingen…</strong>. De tabbladen zijn <strong>Algemeen</strong>, <strong>Kolommen</strong>, <strong>Volgers</strong>, <strong>Labels</strong>, <strong>Typen</strong> en <strong>Gekoppelde bronnen</strong>. Op <strong>Algemeen</strong> hernoem je het bord, wijzig je het pictogram en kies je <strong>Als standaard instellen</strong> om het het bord te maken waarop het project opent.",
-      "Open Delen in de bordinstellingen en kies een team en het toegangsniveau. Het team kan bekijken, bekijken en reageren, tickets maken en persoonlijk toegewezen tickets bewerken, of alle bewerkbare tickets bewerken. Met toegang tot eigen tickets wordt een nieuw ticket aan de maker toegewezen. Na wijziging of verwijdering van de toewijzing kan diegene nog steeds lezen en reageren. Wijzig of verwijder de toegang in de teamrij. Het gedeelde bord staat in het projectenoverzicht."
+      "Open een bord en kies <strong>Configureren</strong> → <strong>Bordinstellingen…</strong>. De tabbladen zijn <strong>Algemeen</strong>, <strong>Kolommen</strong>, <strong>Volgers</strong>, <strong>Labels</strong>, <strong>Typen</strong>, <strong>Gekoppelde bronnen</strong> en <strong>Delen</strong>. Op <strong>Algemeen</strong> hernoem je het bord, wijzig je het pictogram en kies je <strong>Als standaard instellen</strong> om het het bord te maken dat het project als eerste opent.",
+      "Een gast ziet het tabblad <strong>Delen</strong> niet. Zie <share>Een bord met een ander team delen</share> voor wat dat tabblad doet."
     ]
   },
   "columns": {
@@ -156,7 +156,7 @@
     ],
     "after": [
       "Controles verplaatsen nooit een ticket: je kunt een ticket naar Klaar verplaatsen terwijl de controles nog niet zijn afgevinkt. Een documentlink kiezen opent het document in Documenten, waar een bestand kan worden gedownload; een link geeft niemand toegang tot een document dat hij of zij daarvoor niet kon openen.",
-      "Een workflow is strenger. Hij kan een ticket niet naar Klaar verplaatsen zolang een controle niet is afgevinkt, tenzij dat in de workflow is toegestaan met een reden, die op het ticket wordt geplaatst. Controles die de live-site toetsen houden het ticket voor iedereen uit Klaar, totdat ze slagen."
+      "Een workflow is strenger. Hij kan een ticket niet naar Klaar verplaatsen zolang een Eval niet is aangevinkt, tenzij dat in de workflow met een reden is toegestaan; die reden wordt op het ticket geplaatst. Evals die de live site controleren, houden het ticket voor iedereen uit Klaar totdat ze slagen. <live>Live verificatie</live> legt uit hoe je ze instelt."
     ]
   },
   "finish": {
@@ -312,5 +312,77 @@
       "alt": "Het tabblad Algemeen van de bordinstellingen met de bordnaam, het pictogram, een notitie dat dit het standaardbord is, het gedeelte Project Manager met een knop Instellen met Project Manager, en Bord verwijderen.",
       "caption": "Bordinstellingen → Algemeen, waar de Project Manager zit."
     }
+  },
+  "shareBoard": {
+    "title": "Een bord met een ander team delen",
+    "text": [
+      "Teams zijn gescheiden: een ander team ziet niets van het jouwe tenzij iemand het deelt. Je deelt één bord tegelijk, bewust, met een ander team waar je lid van bent. Dat team krijgt alleen dit bord, niet het project of de andere borden."
+    ],
+    "steps": [
+      "Open het bord en kies <strong>Configureren</strong> → <strong>Bordinstellingen…</strong> → <strong>Delen</strong>. Kun je het bord zien maar niet de instellingen wijzigen, kies dan <strong>Configureren</strong> → <strong>Delen</strong>.",
+      "Kies <strong>Delen met je eerste team</strong>, of <strong>Bord delen</strong> als het bord al is gedeeld.",
+      "Kies onder <strong>Team</strong> een team. De lijst bevat de andere teams waar je lid van bent, ook teams in andere organisaties.",
+      "Kies onder <strong>Toegang</strong> wat dat team mag doen.",
+      "Kies <strong>Bord delen</strong>. Het team verschijnt onder <strong>Teams met toegang</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Kan bekijken",
+        "meaning": "Het bord, zijn tickets en hun reacties lezen."
+      },
+      {
+        "term": "Kan bekijken en reageren",
+        "meaning": "Ook reacties toevoegen aan tickets."
+      },
+      {
+        "term": "Kan eigen tickets maken en bewerken",
+        "meaning": "Ook tickets maken, die worden toegewezen aan wie ze maakt, en de titel, beschrijving, kolom en prioriteit bewerken van tickets die aan hen zijn toegewezen. Bij andere tickets, ook een ticket dat opnieuw is toegewezen of niet meer is toegewezen, kunnen ze bekijken en reageren."
+      },
+      {
+        "term": "Kan bewerken",
+        "meaning": "Ook tickets maken en de titel, beschrijving, kolom en prioriteit bewerken van elk ticket dat vanuit een gedeeld bord kan worden bewerkt."
+      }
+    ],
+    "after": [
+      "Om de toegang te wijzigen of te beëindigen, kies je <strong>Toegang wijzigen</strong> naast het team, kies je een ander niveau of <strong>Geen toegang</strong>, en kies je <strong>Opslaan</strong>.",
+      "Alleen het team dat het bord bezit kan het delen wijzigen, en je moet er volwaardig lid van zijn, niet gast. Iedereen die het project kan openen, kan <strong>Kan bekijken</strong> geven. Voor de andere drie niveaus is toestemming nodig om de borden van het project te wijzigen."
+    ]
+  },
+  "sharedBoard": {
+    "title": "Een bord openen dat met je team is gedeeld",
+    "steps": [
+      "Schakel naar het team waarmee het bord is gedeeld, kies dan <strong>Projecten</strong> → <strong>Alle projecten bekijken</strong>.",
+      "Kies onder <strong>Borden gedeeld met dit team</strong> het bord. Het onderdeel verschijnt alleen wanneer er iets is gedeeld.",
+      "Controleer het label naast de naam van het bord; dat is je toegangsniveau. Het kleine beeld toont het team waar het bord vandaan komt.",
+      "Kies een ticket om het te lezen. Met de juiste toegang kun je reageren, het bewerken, of <strong>Nieuwe taak</strong> kiezen."
+    ],
+    "after": [
+      "Een gedeeld bord wordt als lijst getoond, inclusief gearchiveerde tickets. Een ticket toont zijn titel, beschrijving, kolom, prioriteit en reacties. Toegewezen personen, labels, typen, bijlagen en gekoppelde documenten worden niet getoond.",
+      "Sommige tickets kunnen alleen worden gelezen: gearchiveerde tickets, die ook geen reacties toestaan, tickets die aan GitHub, Jira, Linear of Trello zijn gekoppeld, en tickets die een goedkeuring of een workflowstap hebben gehad. Een ticket dat <live>live verificatie</live> nodig heeft, kan niet naar Klaar worden verplaatst tot de controle slaagt.",
+      "Het project zelf blijft voor je team gesloten. Gasten van je team krijgen geen gedeelde borden."
+    ]
+  },
+  "clientTicket": {
+    "title": "Een ticket uit een gesprek in Clients",
+    "text": [
+      "Een ticket dat is gemaakt uit een gesprek met een klant zegt <strong>Aangemaakt uit een gesprek in Clients</strong>. Met <strong>Gesprek openen</strong> ernaast ga je naar dat gesprek, als je het gesprek mag lezen."
+    ],
+    "after": [
+      "Om er een te maken, zie <clients>Een gesprek omzetten in een ticket</clients>."
+    ]
+  },
+  "phone": {
+    "title": "Borden en projecten op een telefoon",
+    "text": [
+      "De iPhone- en Android-apps hebben eigen schermen voor projecten en borden."
+    ],
+    "items": [
+      "Als je in <strong>Projecten</strong> een project kiest, opent het zijn bord op een telefoon, en zijn <strong>Overzicht</strong> op een tablet. De tabbladen bovenaan wisselen tussen de onderdelen van het project, waaronder <strong>Overzicht</strong>, <strong>Borden</strong>, <strong>Docs</strong>, <strong>Dashboards</strong> en <strong>Instellingen</strong>.",
+      "Wanneer een project meer dan één bord heeft, staan hun namen boven de tickets. In de kaart- en lijstweergaven kies je <strong>Alles</strong> of de naam van een kolom eronder om de lijst tot die kolom te beperken.",
+      "De plusknop voegt een ticket toe. Bovenaan het bord kun je filteren, <strong>Bordinstellingen…</strong> openen, en een menu openen voor het synchroniseren van gekoppelde bronnen, het archiveren van afgeronde tickets, de leden van het project en <strong>Nieuw bord…</strong>. Welke items verschijnen, hangt af van het bord en je toegang.",
+      "Een ticket opent als een blad. Kies na het bewerken van de titel of beschrijving <strong>Opslaan</strong>.",
+      "De bordinstellingen hebben dezelfde tabbladen als op het web. De projectinstellingen bieden <strong>Algemeen</strong>, <strong>Mensen</strong>, <strong>Borden</strong>, <strong>Velden</strong>, <strong>Computers</strong> en <strong>Live verification</strong>.",
+      "Borden die met je team zijn gedeeld, staan onder <strong>Borden gedeeld met dit team</strong> op het scherm <strong>Alle projecten</strong>."
+    ]
   }
 }

@@ -1,0 +1,123 @@
+{
+  "purpose": {
+    "title": "Kam tas paredzēts",
+    "text": [
+      "Pieslēdziet savu Google kontu, un aģenti, ar kuriem sarunājaties, var strādāt ar Gmail, Google Calendar, Meet, Contacts, Drive, Docs, Sheets un Slides jūsu vārdā: atrast e-pastu un sagatavot atbildes melnrakstu, pārbaudīt, kad jums ir brīvs laiks, izlasīt failu Drive vai pievienot rindas izklājlapai. Katru atļauju izvēlaties jūs. E-pasta sūtīšana un dokumenta vai izklājlapas mainīšana gaida jūsu apstiprinājumu."
+    ]
+  },
+  "where": {
+    "title": "Kur to atrast",
+    "items": [
+      "<strong>Jūsu iestatījumi</strong> → <strong>Google</strong>: savienot kontu, izvēlēties, ko aģenti drīkst darīt, un atvērt katru kontu.",
+      "<strong>Apps</strong> → <strong>Gmail</strong>, <strong>Google Calendar</strong>, <strong>Google Meet</strong>, <strong>Google Drive</strong>, <strong>Google Docs</strong>, <strong>Google Sheets</strong> vai <strong>Google Slides</strong> → <strong>Connect</strong>, tad <strong>Pārvaldīt Google pakalpojumus</strong>. Tiek atvērta tā pati lapa.",
+      "Sarunā: kad aģentam vajag kontu vai atļauju, ko neesat devis, kartīte ar virsrakstu <strong>Nepieciešams Google konts</strong> vai <strong>Nepieciešama atļauja</strong> ved jūs uz turieni ar pogu <strong>Savienot Google</strong> vai <strong>Pārvaldīt Google pakalpojumus</strong>."
+    ]
+  },
+  "before": {
+    "title": "Pirms sākat",
+    "items": [
+      "Google pierakstīšanās ir jāiestata jūsu Nessie. Ja lapā rakstīts, ka Google nav pieejams, jautājiet tam, kas to pārvalda.",
+      "Izmantojiet savu Google kontu. Google Workspace organizācijā jūsu administrators var ierobežot, kuras atļaujas varat piešķirt.",
+      "Atļauja ar atzīmi <strong>Vēl nav pieejams</strong> jūsu Nessie nav ieslēgta. Tam, kas to pārvalda, tā jāieslēdz, pirms kāds to var piešķirt. Drive, Docs, Sheets un Slides pēc noklusējuma nav ieslēgti.",
+      "Jūsu Personal Assistant var izmantot Google, tiklīdz esat piešķīris atļauju. Jebkuram citam aģentam arī jāieslēdz tā Google rīki zem <strong>Piekļuve</strong> tā lapā."
+    ]
+  },
+  "connect": {
+    "title": "Pievienojiet savu kontu",
+    "steps": [
+      "Atveriet <strong>Jūsu iestatījumi</strong> → <strong>Google</strong>. Ja jau ir uzskaitīts konts un vēlaties vēl vienu, izvēlieties <strong>Savienot Google</strong>.",
+      "Katra atļauja sākumā ir ieslēgta. Izslēdziet tās, kuras nevēlaties.",
+      "Izvēlieties <strong>Piešķirt atlasītās atļaujas</strong> vai <strong>Piešķirt visas atļaujas</strong> visām pieejamajām.",
+      "Apstipriniet Google piekrišanas ekrānā. Atgriežaties Nessie, un jūsu konts ir uzskaitīts."
+    ],
+    "after": [
+      "Lai vēlāk mainītu piekļuvi, atveriet kontu. Zem <strong>Permissions</strong> izvēlieties <strong>Grant</strong>, lai pieprasītu atļauju no Google, vai <strong>Block</strong>, lai atslēgtu kādu Nessie, neatvienojot kontu."
+    ]
+  },
+  "gmailAgents": {
+    "title": "Izvēlieties, kuri aģenti drīkst izmantot jūsu Gmail",
+    "text": [
+      "Gmail ir savs aģentu saraksts papildus jūsu atļaujām. Jūsu Personal Assistant ir atļauts, kad savienojat kontu."
+    ],
+    "steps": [
+      "Atveriet <strong>Jūsu iestatījumi</strong> → <strong>Google</strong> un tad atveriet savu kontu.",
+      "Zem <strong>Agents with access</strong> ieslēdziet katru aģentu, kam drīkst izmantot šo pastkasti. Aģentam jābūt ieslēgtiem arī tā Gmail rīkiem."
+    ],
+    "after": [
+      "Calendar, Meet, Contacts, Drive, Docs, Sheets un Slides nav saraksta: aģents ar ieslēgtiem Google rīkiem var tos izmantot jūsu sarunās."
+    ]
+  },
+  "products": {
+    "title": "Ko aģenti var darīt katrā produktā",
+    "items": [
+      "<strong>Gmail</strong>: meklēt e-pastus, lasīt ziņas, pavedienus un pielikumus, saglabāt pielikumu Nessie, rakstīt un labot melnrakstus, sūtīt tos pēc jūsu apstiprinājuma un pievienot etiķetes, arhivēt, atzīmēt kā izlasītu vai pārvietot pavedienu uz miskasti.",
+      "<strong>Google Calendar</strong>: uzskaitīt jūsu kalendārus, lasīt notikumus, redzēt, kad esat aizņemts, veidot, mainīt un atcelt notikumus un atbildēt uz uzaicinājumiem.",
+      "<strong>Google Meet</strong>: izveidot Meet saiti zvanam vai kalendāra notikumam. Skatiet <calls>Zvani</calls>.",
+      "<strong>Contacts</strong>: meklēt vārdu, ko pieminat, jūsu kontaktos un organizācijas katalogā, lai iegūtu e-pasta adresi.",
+      "<strong>Google Drive</strong>: meklēt jūsu failus, redzēt to informāciju, lasīt to tekstu un saglabāt faila kopiju Nessie. Nekas Drive netiek mainīts, pārvietots, kopīgots vai dzēsts.",
+      "<strong>Google Docs</strong>: lasīt dokumentu, izveidot jaunu un pievienot tam tekstu.",
+      "<strong>Google Sheets</strong>: lasīt šūnas un lapas, pievienot rindas un aizstāt vērtības diapazonā.",
+      "<strong>Google Slides</strong>: lasīt prezentācijas tekstu un runātāja piezīmes."
+    ],
+    "after": [
+      "Ja ir piešķirta atļauja <strong>Lasīt savu e-pastu</strong>, savu Gmail varat lasīt arī paši Nessie: konta lapā izvēlieties <strong>Atvērt pastu</strong>."
+    ]
+  },
+  "approvals": {
+    "title": "Kas gaida jūsu apstiprinājumu",
+    "items": [
+      "E-pasta sūtīšana vienmēr gaida jūsu. Neviens iestatījums to neizslēdz.",
+      "Dokumenta izveidošana, teksta pievienošana tam, rindu pievienošana un šūnu aizstāšana katra gaida jūsu. Kartītē redzams precīzais teksts vai šūnas, un apstiprinot tiek ierakstīts tieši tas.",
+      "Kalendāra notikuma veidošana ar viesiem, notikuma viesu saraksta mainīšana un notikuma atcelšana gaida jūsu.",
+      "Notikums bez viesiem, izmaiņa notikumā, kas neskar viesu sarakstu, un jūsu atbilde uz uzaicinājumu negaida. Google tomēr var paziņot viesiem par izmaiņu.",
+      "E-pasta melnrakstu sagatavošana un kārtošana, Meet saites izveidošana un faila saglabāšana Nessie negaida."
+    ],
+    "after": [
+      "Lai aģents jūsu vietā veiktu kalendāra izmaiņas bez jautāšanas, atveriet savu kontu un izmantojiet <strong>Kalendāra palīdzība</strong> → <strong>Ļaut aģentam apstrādāt kalendāra darbības…</strong>. Izvēlieties <strong>Darboties, kad es lūdzu, bez apstiprinājuma</strong> vai <strong>Lemt manā rakstītajā piezīmē</strong> un aprakstiet, ko tas drīkst izlemt. Tas attiecas uz jūsu pieprasījumiem, nekad uz grafikiem vai automatizācijām un nekad uz e-pasta sūtīšanu."
+    ]
+  },
+  "words": {
+    "title": "Ko nozīmē vārdi",
+    "terms": [
+      {
+        "term": "Piešķirts",
+        "meaning": "Google to atļauj, un aģenti to var izmantot."
+      },
+      {
+        "term": "Bloķēts šeit",
+        "meaning": "Google to atļauj, bet jūs to Nessie izslēdzāt. Google nevar atsaukt atsevišķu atļauju, tāpēc, lai to noņemtu Google, atvienojiet kontu."
+      },
+      {
+        "term": "Noraidīts Google",
+        "meaning": "Nessie to pieprasīja, bet jūs to Google ekrānā neatļāvāt. Izvēlieties <strong>Jautāt vēlreiz</strong>."
+      },
+      {
+        "term": "Vēl nav pieejams",
+        "meaning": "Tas, kas pārvalda jūsu Nessie, to nav ieslēdzis, tāpēc to nevar piešķirt."
+      },
+      {
+        "term": "Nepieciešama atkārtota autorizācija",
+        "meaning": "Google vairs nepieņem saglabāto pierakstīšanos. Pierakstieties vēlreiz."
+      }
+    ]
+  },
+  "recovery": {
+    "title": "Atjaunojiet piekļuvi vai mainiet Google kontus",
+    "items": [
+      "Ja jūsu kontam rakstīts <strong>Nepieciešama atkārtota autorizācija</strong>, atveriet to un zem <strong>Statuss un dati</strong> izvēlieties <strong>Pierakstīties Google vēlreiz</strong>.",
+      "Atļauja ar atzīmi <strong>Bloķēts šeit</strong> paliek bloķēta pēc cita Google pierakstīšanās. Izvēlieties <strong>Atbloķēt</strong>, lai aģenti to varētu izmantot atkal.",
+      "Lai pievienotu citu kontu, atveriet <strong>Jūsu iestatījumi</strong> → <strong>Google</strong> un izvēlieties <strong>Savienot Google</strong>. Ja ir vairāk nekā viens, pastāstiet aģentam, kuru adresi izmantot, ja tas to pajautā.",
+      "Lai Nessie pārtrauktu izmantot kontu, atveriet to un zem <strong>Statuss un dati</strong> izvēlieties <strong>Disconnect</strong>. <strong>Dzēst importētos datus (Delete imported data)</strong> ir atsevišķa darbība, kas noņem importētos datus."
+    ]
+  },
+  "good": {
+    "title": "Noderīgi zināt",
+    "items": [
+      "Aģenti redz tikai to, ko jūsu Google konts var atvērt. Tie to izmanto, kad jūs to lūdzat, vai pēc grafika, ko paši iestatāt, un to, ko tie izlasa, redzat tikai jūs.",
+      "Savienojums pieder jums komandā, kurā to izveidojāt. Citā komandā savienojieties vēlreiz.",
+      "Aģents lasa failus līdz 20 MB kā tekstu. Lielāks fails vai attēls dod tikai tā informāciju. Nessie saglabāta kopija var būt līdz 25 MB, tāpat kā saglabāts e-pasta pielikums.",
+      "Vienā izklājlapas izmaiņā ir ierobežojums: 500 rindas, 2000 šūnas un 20 000 rakstzīmes. Vienā dokumenta papildinājumā ir ierobežojums 20 000 rakstzīmes.",
+      "Aģenti, kas strādā pie uzdevuma, nevar izmantot jūsu Drive, Docs, Sheets vai Slides."
+    ]
+  }
+}

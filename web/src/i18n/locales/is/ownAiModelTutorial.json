@@ -1,0 +1,64 @@
+{
+  "goal": {
+    "title": "Það sem þú gerir",
+    "text": [
+      "Þú keyrir lítið líkan í þinni eigin Mac- eða Windows-tölvu með Ollama, velur það fyrir einn einkaumboðsmann og athugar að tölvan þín skrifaði svarið. Nessie sendir beiðnina samt, þannig að það sem umboðsmaðurinn þarf að lesa fyrir hana ferðast til tölvunnar þinnar."
+    ],
+    "items": [
+      "Tölva sem þegar er tengd teyminu þínu með Nessie Computer og er kveikt á. Sjá <firstComputer>Tengdu Nessie Computer</firstComputer>.",
+      "Nóg laust diskpláss og minni fyrir líkanið. Dæmið, <code>qwen3:8b</code>, er niðurhal upp á um 5 GB.",
+      "Einkaumboðsmaður sem þú átt. Í þessari kennslu heitir hann <strong>Kaffiaðstoðarmaður</strong>. Til að búa til einn, sjá <firstAgent>Búðu til fyrsta umboðsmanninn</firstAgent>.",
+      "Gervigreind á eigin tölvum fólks leyfð í stofnuninni þinni. Eigandi eða stjórnandi stofnunar kveikir á henni einu sinni: sjá <allow>Leyfa gervigreind á eigin tölvum fólks</allow>."
+    ]
+  },
+  "install": {
+    "title": "1. Láttu líkanið keyra",
+    "steps": [
+      "Á tölvunni þinni sem er tengd, settu upp Ollama af <ollama>niðurhalssíðu Ollama</ollama> og opnaðu það. Ollama keyrir þá í bakgrunni.",
+      "Opnaðu Terminal á Mac eða PowerShell á Windows, skrifaðu <code>ollama pull qwen3:8b</code> og ýttu á Enter. Líkanið hleðst niður og skipunin segir til um árangur þegar henni lýkur."
+    ]
+  },
+  "offer": {
+    "title": "2. Athugaðu hvort Nessie Computer sjái það",
+    "steps": [
+      "Opnaðu Nessie Computer, veldu teymið þitt efst og opnaðu flipann <strong>AI</strong>.",
+      "Undir <strong>Model servers</strong> leitarðu að <strong>Ollama</strong>. Þar stendur <strong>Online</strong>, vistfangið á þessari tölvu og <code>qwen3:8b</code>. Þú þarft ekki að bæta því við: Nessie Computer finnur Ollama á venjulegu gáttinni þess."
+    ],
+    "after": [
+      "Ef líkanið vantar ýtirðu á <strong>Check connections</strong>."
+    ]
+  },
+  "choose": {
+    "title": "3. Veldu það fyrir einn umboðsmann",
+    "steps": [
+      "Í Nessie opnarðu <strong>Admin</strong> → <strong>Umboðsmenn</strong> → <strong>Mine</strong> og velur <strong>Kaffiaðstoðarmaður</strong>. Síða umboðsmannsins opnast á flipanum <strong>Um</strong>.",
+      "Undir <strong>Líkan</strong> opnarðu reitinn fyrir líkanið og skrifar <code>qwen3</code>. Líkanið birtist undir <strong>Tölvurnar þínar</strong>.",
+      "Veldu það. Valið vistast strax og aðeins þessi umboðsmaður breytist."
+    ]
+  },
+  "talk": {
+    "title": "4. Talaðu við umboðsmanninn",
+    "steps": [
+      "Ýttu á <strong>Opna samtal</strong> á síðu umboðsmannsins. Grænn punktur við nafn umboðsmannsins efst segir <strong>Staðbundið líkan á netinu</strong> þegar þú bendir á hann.",
+      "Skrifaðu „Write a short chalkboard line for today’s carrot cake, £3 a slice.“ og sendu. Umboðsmaðurinn svarar. Fyrsta svarið getur tekið lengri tíma meðan líkanið hleðst."
+    ]
+  },
+  "check": {
+    "title": "Athugaðu hvort það virkaði",
+    "text": [
+      "Strax eftir svarið skrifarðu <code>ollama ps</code> í sama terminalglugga. Þar kemur <code>qwen3:8b</code> fram sem hlaðið, því tölvan þín keyrði það rétt áðan. Umboðsmaður sem er stilltur á líkan á tölvunni þinni fer aldrei yfir í skýjalíkan, þannig að svarið kom þaðan."
+    ],
+    "items": [
+      "Líkanið er ekki undir <strong>Tölvurnar þínar</strong>. Athugaðu hvort tölvan sé kveikt með Nessie Computer og Ollama opnu, og hvort gervigreind á eigin tölvum fólks sé leyfð. Ýttu síðan á <strong>Check connections</strong> á flipanum <strong>AI</strong> og endurhlaðaðu síðu umboðsmannsins.",
+      "Ekkert svar berst og punkturinn við nafn umboðsmannsins verður rauður, með <strong>Local model offline</strong> þegar þú bendir á hann. Opnaðu Ollama og Nessie Computer á þeirri tölvu, og sjáðu <words>Hvað orðin þýða</words>."
+    ]
+  },
+  "next": {
+    "title": "Hvað næst",
+    "items": [
+      "<share>Leyfðu teyminu þínu að nota líkanið</share>.",
+      "<server>Tengdu annan líkanaþjón</server>.",
+      "<models>Berðu saman líkön og fylgstu með kostnaði</models>."
+    ]
+  }
+}

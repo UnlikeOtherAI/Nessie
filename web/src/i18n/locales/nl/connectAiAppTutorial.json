@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Wat je gaat doen",
+    "text": [
+      "Je koppelt Claude aan Nessie, kiest wat het mag doen, vraagt het welke projecten je team heeft, en laat het één ticket maken. Je ziet ook waar je de koppeling weer verbreekt."
+    ],
+    "items": [
+      "Een Nessie-account in een team dat minstens één project heeft waarvan je het bord mag wijzigen. Heb je geen project, maak dan eerst <project>je eerste project</project>.",
+      "Een Claude-account waarmee je een connector kunt toevoegen. Bij een Team- of Enterprise-abonnement voegt een eigenaar hem voor iedereen toe; zie <claude>Claude koppelen</claude>.",
+      "Een organisatie die gekoppelde programma's toestaat. Haar beheerders kunnen dat <organisation>uitschakelen</organisation>."
+    ]
+  },
+  "add": {
+    "title": "1. Nessie aan Claude toevoegen",
+    "steps": [
+      "Open in Claude op het web of in Claude Desktop Aanpassen › Connectors, kies Toevoegen en kies de optie aangepaste webconnector. Claude toont een formulier voor de nieuwe connector.",
+      "Geef hem de naam Nessie, vul het adres in dat je onder deze stappen ziet als URL en kies Doorgaan. Claude toont de instellingen die het heeft gevonden.",
+      "Kies Nu aanmelden en Automatisch registreren voor de OAuth-client, en voltooi het toevoegen van de connector. Je browser opent Nessie."
+    ]
+  },
+  "allow": {
+    "title": "2. De koppeling in Nessie toestaan",
+    "steps": [
+      "Vraagt Nessie waar je de koppeling wilt controleren, kies dan <strong>Doorgaan in browser</strong> en meld je aan als dat wordt gevraagd.",
+      "Zie je <strong>Met welk team wil je verbinden?</strong>, kies dan het team met je project. Het venster <strong>Een programma verbinden</strong> opent.",
+      "Controleer het account, het team en het adres waarnaar je terugkeert, en of de machtigingen <strong>Borden lezen</strong> en <strong>Borden wijzigen</strong> bevatten. Laat de andere keuzes staan zoals ze zijn.",
+      "Selecteer <strong>Toestaan</strong>. Je gaat terug naar Claude, dat nu Nessie als connector heeft."
+    ],
+    "after": [
+      "Sta een koppeling alleen toe als je hem zelf net bent begonnen. Claude kan dan in dit team doen wat jouw eigen account kan doen, binnen de machtigingen op dat scherm."
+    ]
+  },
+  "ask": {
+    "title": "3. Vragen over het werk van je team",
+    "steps": [
+      "Start een nieuwe chat in Claude en stuur „Geef mijn Nessie-projecten”. Vraagt Claude om toestemming voordat het een hulpmiddel gebruikt, sta het dan toe. Het antwoord noemt de projecten die je in dat team ziet."
+    ]
+  },
+  "change": {
+    "title": "4. Laat Claude een ticket maken",
+    "steps": [
+      "Stuur in dezelfde chat „Maak een ticket met de naam Vensters laten lappen in het project Winkelverbouwing”, met de naam van een van je eigen projecten. Claude zegt welk ticket het heeft gemaakt.",
+      "Open in Nessie het bord van dat project. Het nieuwe ticket staat erop, en je team ziet het net als elk ander ticket."
+    ]
+  },
+  "disconnect": {
+    "title": "5. Vind waar je de koppeling verbreekt",
+    "steps": [
+      "Open in Nessie het accountmenu, kies <strong>Jouw instellingen</strong> › <strong>Beveiliging</strong> en selecteer <strong>Nessie MCP</strong>. De lijst heeft als kop <strong>Programma's die als jou zijn aangemeld</strong>.",
+      "Zoek Claude in de lijst. <strong>Intrekken</strong> in zijn rij beëindigt de toegang meteen, zonder nog te vragen, dus druk er alleen op als je de koppeling wilt verbreken."
+    ]
+  },
+  "check": {
+    "title": "Controleer of het is gelukt",
+    "text": [
+      "Het ticket staat op het bord van het project, en Claude staat onder <strong>Programma's die als jou zijn aangemeld</strong> als <strong>Actief</strong>.",
+      "Zegt Nessie <strong>Dit koppelingsverzoek is verlopen of was al beantwoord.</strong>, dan heeft het goedkeuringsscherm langer dan tien minuten gewacht of is het al gebruikt. Begin opnieuw vanuit Claude. Zegt Claude dat een machtiging ontbreekt, trek de koppeling dan in, koppel opnieuw en vink die machtiging aan. Zie <trouble>als er iets misgaat</trouble>."
+    ]
+  },
+  "next": {
+    "title": "Wat volgt",
+    "items": [
+      "Zie <can>wat een gekoppelde app kan doen</can>.",
+      "Koppel in plaats daarvan of daarnaast <chatgpt>ChatGPT</chatgpt>.",
+      "<teams>Voeg een ander team toe</teams> aan de koppeling."
+    ]
+  }
+}

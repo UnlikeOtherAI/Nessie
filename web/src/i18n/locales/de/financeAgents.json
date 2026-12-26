@@ -1,0 +1,150 @@
+{
+  "purpose": {
+    "title": "Was Agenten und verbundene Programme mit Finanzen tun können",
+    "text": [
+      "Agenten in Nessie können finanzielle Arbeit aus Ihrer Post, Ihren Dateien und Ihrem Buchhaltungssystem vorbereiten. Ein Programm, das Sie verbinden, etwa Claude oder ChatGPT, kann Ihre Finanzdaten lesen und Änderungen vorbereiten. Alles, was Geld festschreibt, wartet auf eine Person, es sei denn, Sie haben einem Programm erlaubt, Freigaben für Sie zu entscheiden."
+    ]
+  },
+  "where": {
+    "title": "So finden Sie ihn",
+    "items": [
+      "Anfragen zur Freigabe liegen auf der Finanzseite des Datensatzes, den sie ändern würden. Siehe <approvals>Eine Anfrage prüfen und freigeben</approvals>.",
+      "Der Agent <strong>CFO</strong> steht unter <strong>Admin</strong> › <strong>Agenten</strong> › <strong>Integriert</strong>.",
+      "Xero finden Sie unter <strong>Apps</strong> › <strong>Xero</strong>."
+    ]
+  },
+  "before": {
+    "title": "Bevor Sie beginnen",
+    "text": [
+      "Akzeptieren Sie die Bedingungen für Finanzen und prüfen Sie Ihren Finanzzugriff. Siehe <finance>Finanzen: Erste Schritte</finance>. Ein Agent oder Programm bekommt nie mehr Zugriff als die Person, für die es handelt."
+    ]
+  },
+  "approvals": {
+    "title": "Eine Anfrage prüfen und freigeben",
+    "text": [
+      "Wenn ein verbundenes Programm einen Geldeintrag, eine Freigabe oder ein ausgestelltes Dokument vorbereitet, ändert sich nichts, bis eine Person es freigibt. Das Programm gibt Ihnen meist einen Link zur Anfrage."
+    ],
+    "items": [
+      "<strong>Freigaben für das Kassenbuch</strong>: unter <cash>Konten, Buchungen, der Buchung, dem Beleg oder dem geplanten Eintrag</cash>, und unter <bank>Kontoabgleich</bank> für Auszugs- und Zuordnungsanfragen.",
+      "<strong>Freigaben für Verbindlichkeiten</strong>: unter dem <suppliers>Lieferanten oder der Rechnung</suppliers>.",
+      "<strong>Freigaben für das Hauptbuch</strong>: unter dem <ledger>Hauptbuch</ledger>.",
+      "Rechnungen, Gutschriften, Nachweise, das Versenden eines PDFs per E-Mail, eingegangene Zahlungen, Zuordnungen, Erstattungen, Reklamationen, der Aussteller und die Nummernkreise: auf der <invoicing>Seite dieses Entwurfs, Dokuments, dieser Zahlung oder dieser Ausstellereinrichtung</invoicing>.",
+      "Buchhaltungsverantwortung für Xero: unter <strong>Anfragen zur Buchführungsverantwortung</strong> in <strong>Apps</strong> › <strong>Xero</strong> › <strong>Übersicht</strong>."
+    ],
+    "after": [
+      "Öffnen Sie die Anfrage und prüfen Sie die Beträge, Konten, Daten, Lieferanten oder Kunden und die Dateien, die sie zeigt. Wählen Sie <strong>Genehmigen</strong>, um sie auszuführen, oder <strong>Ablehnen</strong>. Danach steht bei der Anfrage <strong>Genehmigt</strong> oder <strong>Abgelehnt</strong>. Eine zurückgezogene oder zu lange liegengebliebene Anfrage steht auf <strong>Abgebrochen</strong> oder <strong>Abgelaufen</strong>.",
+      "Zum Freigeben brauchen Sie dieselbe Finanzberechtigung wie für die Aktion selbst. Eine freigegebene Überweisung aktualisiert nur das Kassenbuch und sendet kein Geld."
+    ]
+  },
+  "connectXero": {
+    "title": "Xero verbinden",
+    "text": [
+      "Xero ist optional: Finanzen in Nessie funktioniert auch ohne. Verbinden Sie es, wenn ein Agent in Ihren Xero-Büchern arbeiten soll."
+    ],
+    "steps": [
+      "Öffnen Sie <strong>Apps</strong> › <strong>Xero</strong> und wählen Sie <strong>Verbinden</strong>.",
+      "Melden Sie sich selbst bei Xero an und wählen Sie die Organisation.",
+      "Öffnen Sie den Agenten, der Xero nutzen soll, und erlauben Sie auf seinem Tab <strong>Werkzeuge</strong> die Xero-Werkzeuge, die er braucht."
+    ],
+    "after": [
+      "Die Xero-Werkzeuge lesen die Organisation, den Kontenrahmen, die Steuersätze, Kontakte und Lieferantenrechnungen. Sie können Kontakte anlegen, Lieferantenrechnungen als Entwurf anlegen und bearbeiten und eine Datei von bis zu 10 MB an eine Rechnung anhängen. Diese Werkzeuge geben Rechnungen nicht frei und zahlen sie nicht. Bei einer gemeinsam genutzten Verbindung meldet sich jede Person mit ihrem eigenen Xero-Konto an."
+    ]
+  },
+  "books": {
+    "title": "Festlegen, welches Team die Xero-Bücher verantwortet",
+    "text": [
+      "Eine Erklärung zur Verantwortung reserviert die Verkaufsdatensätze einer Xero-Organisation für ein Nessie-Team. Sie erlaubt niemandem, diese Datensätze zu lesen oder zu ändern, und Agenten brauchen sie nicht, um die Xero-Werkzeuge zu nutzen. Sie brauchen die Berechtigungen Finanzen-Bücher Ansehen und Verwalten für das Team; wenn Sie sie nicht haben, bietet die Seite <strong>Zugriffsregeln</strong> an."
+    ],
+    "steps": [
+      "Öffnen Sie <strong>Apps</strong> › <strong>Xero</strong> › <strong>Übersicht</strong> und wählen Sie unter <strong>Eigentum an der Buchhaltung</strong> die <strong>Verbindung</strong>.",
+      "Wählen Sie <strong>Eigentum prüfen</strong> und prüfen Sie das Team, die Xero-Bücher und die Verbindung.",
+      "Setzen Sie den Haken bei <strong>Ich bestätige, dass alle relevanten Verkaufsdatensätze in dieser Xero-Buchhaltung zu diesem Nessie-Team gehören.</strong> Wählen Sie <strong>Erklärung speichern</strong> und danach <strong>Zugehörigkeit bestätigen</strong>."
+    ],
+    "after": [
+      "Auf einer Installation kann nur ein Nessie-Team dieselben Xero-Bücher halten. <strong>Erklärung außer Kraft setzen</strong> beendet sie; der Verlauf bleibt erhalten."
+    ]
+  },
+  "cfo": {
+    "title": "Den CFO-Agenten an die Arbeit setzen",
+    "text": [
+      "<strong>CFO</strong> ist ein integrierter Agent für die Buchführung. Er baut die Bücher eines Unternehmens aus echten Unterlagen neu auf und pflegt sie, etwa Post, Bestellverläufe aus dem Shop und das Buchhaltungssystem, das Sie verbinden. Er ist kein Buchhalter und keine Steuerberatung."
+    ],
+    "steps": [
+      "Öffnen Sie <strong>Admin</strong> › <strong>Agenten</strong> › <strong>Integriert</strong>, wählen Sie <strong>CFO</strong> und <strong>Unterhaltung öffnen</strong>.",
+      "Sagen Sie, für welches Unternehmen, welchen Zeitraum, welches Buchhaltungssystem und welche Länder die Arbeit betrifft.",
+      "Antworten Sie, ob Sie nur Entwürfe wollen, die Datensätze zur Prüfung durch Sie vorbereiten, oder die vollständige Vorbereitung der Datensätze, die außerdem die Buchungsschritte ausführt, denen Sie zustimmen.",
+      "Beantworten Sie seine Fragen, wenn sie kommen. Er schreibt Ihre Entscheidungen in ein Regelbuch, damit er nicht zweimal fragt, und führt ein Verzeichnis zu jedem Einkauf."
+    ],
+    "after": [
+      "CFO sucht vor dem Start die aktuellen Regeln für Ihr Land nach und notiert seine Quellen. Bevor er seine Zahlen verwendet, lässt er sie von einem zweiten Agenten nachrechnen. Vor jeder Zahlung zeigt er Ihnen den Empfänger, Betrag, die Währung, das Konto und den Zweck und wartet auf Ihre Antwort. Das ist eine Anweisung, der er folgt, keine Sperre in der Software. Prüfen Sie deshalb, worauf er Zugriff hat. Er meldet sich nicht als Sie an und reicht keine Steuererklärungen ein: Das tun Sie oder Ihr Steuerberater.",
+      "Um ihm dauerhafte Regeln zu geben, veröffentlichen Sie ein Dokument namens <strong>finance.md</strong> in einem Dokumentenbereich, den Ihr Team sehen kann. Eine <strong>finance.md</strong> in einem Projekt hat Vorrang vor der Team-Datei. Halten Sie sie kurz: Geladen wird nur der Anfang einer langen Datei."
+    ]
+  },
+  "files": {
+    "title": "Einen Agenten nach Ihren Finanzzahlen fragen",
+    "text": [
+      "Agenten in Nessie, auch CFO, können die Datensätze auf den Finanzseiten nicht lesen oder ändern. Geben Sie ihnen eine Datei."
+    ],
+    "steps": [
+      "Öffnen Sie <strong>Finanzen</strong> › <strong>Berichte</strong>, wählen Sie den Zeitraum und tippen Sie auf <strong>Zeitraum anwenden</strong>.",
+      "Wählen Sie unter <strong>Export für die Buchhaltung</strong> die Option <strong>Festen Export speichern</strong> und laden Sie danach die <strong>CSV</strong> herunter.",
+      "Hängen Sie die Datei in einer privaten Unterhaltung an den Agenten an und stellen Sie Ihre Frage, zum Beispiel welche Rechnungen überfällig sind oder eine Zusammenfassung nach Lieferant."
+    ],
+    "after": [
+      "Der Export deckt den gewählten Zeitraum ab und listet alle Abschnitte auf, die er ausgelassen hat. Sagen Sie deshalb, welchen Zeitraum Sie meinen. Jede Person, die die Unterhaltung lesen kann, kann die Datei öffnen."
+    ]
+  },
+  "programs": {
+    "title": "Finanzen aus einem verbundenen Programm nutzen",
+    "text": [
+      "Verbinden Sie Claude, ChatGPT oder ein anderes Programm, wie unter <connect>Eine App mit Nessie verbinden</connect> beschrieben. Es arbeitet jeweils in einem Team, und zwar als Sie."
+    ],
+    "terms": [
+      {
+        "term": "Finanzen lesen",
+        "meaning": "Das Programm kann das Kassenbuch, Belege, Kontoauszüge, Berichte, Rechnungsentwürfe, Rechnungen, Gutschriften und Zahlungen lesen, soweit Ihre Berechtigungen es erlauben. Kundendaten brauchen außerdem <strong>Klienten lesen</strong>."
+      },
+      {
+        "term": "Finanzdatensätze vorbereiten",
+        "meaning": "Es kann Belege, Lieferanten, Kategorien, geplante Buchungen, Zuordnungen, Berichtseinstellungen, Exporte und Rechnungsentwürfe speichern und Anfragen vorbereiten, die Sie freigeben."
+      },
+      {
+        "term": "Freigaben für Sie entscheiden",
+        "meaning": "Es kann in Ihrem Namen Anfragen freigeben oder ablehnen, auch Finanzanfragen. Lassen Sie das aus, wenn jeder Geldeintrag von Ihnen freigegeben werden soll."
+      }
+    ],
+    "after": [
+      "Mit nur Finanzen lesen und Finanzdatensätze vorbereiten bleibt Folgendes bei einer Person: Geld erfassen, einen Beleg buchen oder stornieren, einen Kontoauszug abzeichnen, Lieferantenrechnungen und deren Zahlungen, Hauptbuchungen und der Periodenabschluss sowie das Ausstellen und Versenden von Rechnungen per E-Mail. Dafür öffnet das Programm eine Anfrage.",
+      "Ein Browser-Assistent auf einer Finanzseite sieht nur den Titel der Seite und die Finanz-Navigation, nicht Ihre Datensätze."
+    ]
+  },
+  "words": {
+    "title": "Was die Begriffe bedeuten",
+    "terms": [
+      {
+        "term": "Ausstehend",
+        "meaning": "Wartet auf die Entscheidung einer Person."
+      },
+      {
+        "term": "Freigegeben",
+        "meaning": "Eine Person hat zugestimmt und die Änderung wurde vorgenommen."
+      },
+      {
+        "term": "Abgelehnt",
+        "meaning": "Die Anfrage wurde abgelehnt; nichts hat sich geändert."
+      },
+      {
+        "term": "Abgelaufen",
+        "meaning": "Niemand hat rechtzeitig entschieden."
+      }
+    ]
+  },
+  "good": {
+    "title": "Gut zu wissen",
+    "items": [
+      "Finanzdatensätze gehören zum ausgewählten Team, und keine Anfrage wechselt in ein anderes Team.",
+      "Nessie bewegt kein Geld. Eine erfasste Zahlung oder eine freigegebene Überweisung ändert nur die Bücher.",
+      "Prüfen Sie Zahlen, die ein Agent erstellt, bevor Sie sich darauf verlassen oder sie weitergeben."
+    ]
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "goal": {
+    "title": "Kaj boste naredili",
+    "text": [
+      "Povezali boste svoj Mac ali računalnik z Windows z ekipo Nessie, enemu agentu dovolili, da ga uporablja, in ga prosili, naj tam napiše datoteko. Agent jo napiše v ločeni kopiji, zato vaše lastne datoteke ostanejo nespremenjene, dokler jih ne odobrite."
+    ],
+    "items": [
+      "Mac s čipom Apple (M1 ali novejši) z macOS 15 ali novejšim ali 64-bitni računalnik z Windows 10 ali 11. Navodila za namestitev imajo podrobnosti za <mac>Mac</mac> in <windows>Windows</windows>.",
+      "Račun Nessie v ekipi, za katero bo računalnik deloval, odprt v spletnem brskalniku z izbrano to ekipo. Za povezavo lastnega računalnika ne potrebujete posebne vloge.",
+      "Lasten zasebni agent. Ta vadnica ga imenuje <strong>Pomočnik kavarne</strong>. Če ga želite ustvariti, glejte <agent>Ustvarite svojega prvega agenta</agent>."
+    ]
+  },
+  "connect": {
+    "title": "1. Namestite in povežite Nessie Computer",
+    "steps": [
+      "Na računalniku, ki ga povezujete, odprite <strong>Admin</strong> → <strong>Računalniki</strong> in pritisnite <strong>Prenesi za Mac</strong> ali <strong>Prenesi za Windows</strong>. Namestitveni program se prenese.",
+      "Namestite ga. Na Macu datoteko odprite, povlecite <strong>Nessie Computer</strong> v mapo Aplikacije, ga odprite in v Sistemskih nastavitvah dovolite njegov pomožni program v ozadju, če macOS to vpraša. Na Windows zaženite namestitveni program, preverite, da je založnik UnlikeOtherAI s.r.o., nato odprite <strong>Nessie Computer</strong> iz menija Start. Aplikacija prikaže osemmestno kodo.",
+      "V aplikaciji Nessie Computer pritisnite <strong>Odpri Nessie za dokončanje</strong>. Nessie se odpre v brskalniku z oknom <strong>Dodaj računalnik</strong>, ki prikazuje računalnik, kateremu koda pripada.",
+      "Preverite ime računalnika in ekipo, nato pritisnite <strong>Poveži</strong>. Nessie preveri povezavo in nato prikaže <strong>Računalnik povezan</strong> z mapo, ki jo agenti smejo uporabljati: mapo Nessie v vaši domači mapi.",
+      "Pritisnite <strong>Nadaljuj</strong>, ničesar ne delite z nikomer in pritisnite <strong>Shrani in izberi agente</strong>. Stran računalnika se odpre na zavihku <strong>Agenti</strong>."
+    ],
+    "after": [
+      "Koda velja enkrat in traja deset minut. Če je potekla, pridobite novo v aplikaciji Nessie Computer. <connect>Koraki za povezavo</connect> pokrivajo druge primere."
+    ]
+  },
+  "allow": {
+    "title": "2. Dovolite enemu agentu, da ga uporablja",
+    "steps": [
+      "Vklopite stikalo ob <strong>Pomočnik kavarne</strong>. Shrani se takoj in agent lahko zdaj uporablja ta računalnik znotraj tistega, kar dovoli Nessie Computer.",
+      "Odprite <strong>Admin</strong> → <strong>Agenti</strong> → <strong>Moji</strong>, izberite <strong>Pomočnik kavarne</strong> in pritisnite <strong>Odpri pogovor</strong>. Odpre se vaš zasebni pogovor z agentom."
+    ]
+  },
+  "ask": {
+    "title": "3. Prosite agenta, naj nekaj naredi",
+    "text": [
+      "Delo na računalniku začnete iz pogovora. Za to eno zahtevo izberete, kaj sme agent tam početi."
+    ],
+    "steps": [
+      "V polju za sporočilo pritisnite gumb <strong>Zaženi na računalniku</strong>. Odpre se okno z istim imenom, pod <strong>Agent</strong> pa je <strong>Pomočnik kavarne</strong>.",
+      "Pod <strong>Kaj sme početi</strong> izberite <strong>Napiši in preglej osnutek besedila</strong>. Vaš računalnik se pod <strong>Računalnik</strong> prikaže kot <strong>Zasebni računalnik</strong>; izberite ga, če še ni izbran.",
+      "V polje <strong>Navodilo</strong> vtipkajte: „Napišite datoteko specials.txt z današnjimi posebnimi ponudbami: torta z korenjem £3 in paradižnikova juha £4.50. Nato navedite, kaj ste spremenili.“",
+      "Pritisnite <strong>Zaženi zagon računalnika</strong>. Vaše navodilo se prikaže v pogovoru, agent pa dela in odgovori, da je ustvaril <code>specials.txt</code>."
+    ]
+  },
+  "see": {
+    "title": "4. Oglejte si, kaj je naredil",
+    "steps": [
+      "Odprite <strong>Admin</strong> → <strong>Računalniki</strong>, izberite svoj računalnik in izberite <strong>Dejavnost</strong>. Pod <strong>Čaka na vašo odobritev</strong> vidite <strong>Spremembe ene datoteke</strong>.",
+      "Odprite mapo Nessie v domači mapi. Ne vsebuje <code>specials.txt</code>, ker je agent pisal v kopijo in vi je še niste odobrili."
+    ],
+    "after": [
+      "Spremembo za zdaj pustite, kjer je. Odobritev zahteva potrditev, kdo ste; <activity>razdelek o dejavnosti računalnika</activity> pojasni pregledovanje sprememb."
+    ]
+  },
+  "check": {
+    "title": "Preverite, ali je delovalo",
+    "text": [
+      "Delovalo je, če agentov odgovor navaja <code>specials.txt</code> in zavihek <strong>Dejavnost</strong> računalnika kaže <strong>Spremembe ene datoteke</strong>."
+    ],
+    "items": [
+      "<strong>Ni pripravljenega računalnika</strong>, sledi razlog, v oknu <strong>Zaženi na računalniku</strong>. Če piše, da tukaj z agentom ni deljen noben računalnik, vklopite stikalo agenta na zavihku <strong>Agenti</strong> računalnika. Če piše, da so računalniki, ki bi jih lahko uporabil, nedosegljivi, računalnik zbudite in odprite Nessie Computer: glejte <offline>Vrnite računalnik na splet</offline>.",
+      "Agent je odgovoril, vendar nič ne čaka na odobritev. Vprašajte znova z <strong>Napiši in preglej osnutek besedila</strong> in v navodilo pustite „navedite, kaj ste spremenili“, da agent pregleda svojo kopijo."
+    ]
+  },
+  "next": {
+    "title": "Kaj naprej",
+    "items": [
+      "<whoCanUse>Odločite, kdo drug lahko uporablja računalnik</whoCanUse>.",
+      "<operations>Oglejte si, kaj še lahko agent naredi z računalnikom</operations>.",
+      "<codingTicket>Naj agent napiše kodo za nalogo</codingTicket>.",
+      "<ownModel>Zaženite agenta na modelu na svojem računalniku</ownModel>."
+    ]
+  }
+}

@@ -75,7 +75,7 @@
       "Descrivi il compito in <strong>Cosa deve fare Codex?</strong> e premi <strong>Avvia</strong>.",
       "La finestra mostra <strong>Avvio di Codex su …</strong>, poi apre la sessione. Invia seguiti, premi <strong>Interrompi</strong> per fermare un turno, e <strong>Chiudi</strong> per terminarla, come con qualsiasi sessione."
     ],
-    "assistant": "Scegli il modello del Personal Assistant sotto le sue <strong>Settings → Model</strong>. Se quel modello viene eseguito su un host locale, verifica che l'host sia online. La finestra di avvio usa Codex sul computer selezionato. Se l'avvio richiede approvazione o Nessie non può sapere se Codex è stato avviato, seleziona <strong>Open the conversation</strong> e controlla la risposta dell'assistente prima di avviare di nuovo.",
+    "assistant": "Scegli il modello dell’Assistente personale in <strong>Informazioni → Modello</strong>. Se quel modello gira su un host locale, controlla che l’host sia online. Se la sessione di programmazione richiede un’approvazione o Nessie non riesce a capire se è partita, seleziona <strong>Apri la conversazione</strong> e controlla la risposta dell’assistente prima di ricominciare.",
     "before": "Consenti il tuo Personal Assistant sul computer sotto <strong>Agents</strong>. Se <strong>New session</strong> non è disponibile, segui il messaggio sulla pagina del computer. Porta un computer offline di nuovo online, riprendi un computer in pausa in Nessie Computer, o aggiungi una cartella consentita se manca. Se la richiesta di avvio non è arrivata a Nessie e la finestra offre <strong>Try again</strong>, usala per riprovare la stessa richiesta. Se il computer non riesce ad aprire la cartella, correggi la sottocartella o scegli un’altra cartella, poi avvia di nuovo la sessione."
   },
   "answer": {
@@ -235,5 +235,21 @@
       "alt": "La scheda Persone di un computer in Nessie: un interruttore per tutti nel team, il proprietario e una persona con Può usare, e un progetto.",
       "caption": "Persone decide chi può usare il computer; Agenti decide quali agenti."
     }
+  },
+  "unattended": {
+    "title": "Lascia che gli agenti lavorino sui ticket mentre sei via",
+    "text": [
+      "Attivare un agente per un computer equivale all’autorizzazione a lavorare lì sui ticket. Non c’è un’autorizzazione separata da concedere e nient’altro da rinnovare."
+    ],
+    "steps": [
+      "Apri il computer in <strong>Admin</strong> › <strong>Computer</strong> e scegli <strong>Agenti</strong>.",
+      "Attiva l’agente che lavora i tuoi ticket.",
+      "Configura il flusso dei ticket nella bacheca del progetto con <strong>Configura con il responsabile di progetto</strong>.",
+      "Per fermare l’agente su quel computer, disattivalo di nuovo. Non invia altri comandi lì e chiude le sue sessioni di ticket sul computer."
+    ],
+    "after": [
+      "Il lavoro sui ticket gira con l’account del computer, con le sue credenziali Git e di programmazione. Le domande e le approvazioni di ingegneria arrivano ancora a te, a meno che il proprietario del computer non abbia permesso all’agente dei ticket di rispondere alle proprie domande. Per fermarlo basta disattivarlo: nulla termina il lavoro sui ticket dopo un certo numero di ore o un certo importo di spesa.",
+      "L’elenco <strong>Accesso permanente</strong> nella scheda <strong>Attività</strong> di un computer contiene solo i registri precedenti. Non devi impostare nulla lì."
+    ]
   }
 }

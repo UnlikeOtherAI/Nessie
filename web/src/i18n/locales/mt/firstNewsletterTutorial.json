@@ -1,0 +1,67 @@
+{
+  "goal": {
+    "title": "Dak li se tagħmel",
+    "text": [
+      "Se twaqqaf formola ta’ reġistrazzjoni, tingħaqad mal-lista tagħha int innifsek, tfassal email, tittestjaha, tibgħatha u taqra r-riżultati. L-eżempju huwa Juniper Café li qed jibgħat aħbarijiet dwar il-menu tar-rebbiegħa tagħha. L-ewwel qarrej tiegħek int, mela ma jasal għand ħadd ieħor."
+    ],
+    "items": [
+      "Mailbox tat-tim biex tibgħat minnha. Sid jew amministratur tal-organizzazzjoni jżidha; ara <mailbox>Żid indirizz tat-tim</mailbox>.",
+      "Rekords tal-klijenti stabbiliti għat-tim tiegħek, li jsir awtomatikament. Ara <crm>Kuntatti u s-CRM</crm> jekk paġna tgħid xort’oħra.",
+      "Indirizz tal-email tiegħek stess biex tirreġistra magħha."
+    ]
+  },
+  "sender": {
+    "title": "1. Issettja min jibgħat",
+    "steps": [
+      "Iftaħ <strong>Clients</strong> › <strong>Newsletter</strong> › <strong>Impostazzjonijiet</strong> u sib <strong>Qed jintbagħat</strong>. Il-mailbox tat-tim tiegħek tidher taħt <strong>Indirizzi minn fejn tintbagħat</strong>.",
+      "Daħħal l-indirizz postali tal-kafè taħt <strong>Indirizz postali</strong> u ikklikkja barra mill-kaxxa. Nessie jistampah fil-footer ta’ kull email, u <strong>Issejvjat.</strong> jidher."
+    ]
+  },
+  "signup": {
+    "title": "2. Oħloq formola ta’ reġistrazzjoni u ingħaqad magħha",
+    "steps": [
+      "Iftaħ <strong>Clients</strong> › <strong>Newsletter</strong> › <strong>Formoli ta’ reġistrazzjoni</strong> u ikklikkja <strong>Formola ta’ reġistrazzjoni ġdida</strong>. Ikteb <strong>Aħbarijiet ta’ Juniper</strong> taħt <strong>Isem</strong>, ħalli <strong>Nies jingħaqdu</strong> fuq il-lista l-ġdida tagħha stess, u ikklikkja <strong>Oħloq formola</strong>.",
+      "Fit-tab <strong>Formola</strong>, iċċekkja li <strong>Email tal-konferma minn</strong> juri l-mailbox tat-tim tiegħek, u agħżilha jekk ma jkunx hekk.",
+      "Iftaħ <strong>Żid mas-sit tiegħek</strong> u, taħt <strong>Link għall-formola</strong>, ikklikkja <strong>Miftuħa</strong>. Ikteb l-indirizz tal-email tiegħek stess fuq il-paġna u ibgħatu, imbagħad ikklikkja l-buttuna fl-email li tasal. Issa int fil-lista, u t-tab <strong>Reġistrazzjonijiet</strong> tal-formola juri lilek bħala <strong>Fil-lista</strong> wara ftit ħin qasir."
+    ]
+  },
+  "design": {
+    "title": "3. Fassal l-email",
+    "steps": [
+      "Iftaħ <strong>Clients</strong> › <strong>Newsletter</strong> › <strong>Kampanji</strong> u ikklikkja <strong>Kampanja ġdida</strong>. Ikteb <strong>Menu tar-rebbiegħa</strong> taħt <strong>Isem</strong> u agħżel il-lista l-ġdida tiegħek taħt <strong>Ibgħat lil</strong>.",
+      "Taħt <strong>Ibda minn</strong>, agħżel <strong>Disinji</strong> u ikklikkja <strong>Ibrawżja 51 disinn</strong>. Agħżel <strong>Ikel u xorb</strong>, iftaħ disinn li togħġbok, ikklikkja <strong>Uża dan id-disinn</strong> u mbagħad <strong>Oħloq kampanja</strong>.",
+      "Fil-paġna tal-kampanja, taħt <strong>Iċċekkja qabel ma tibgħat</strong>, sib <strong>Minn</strong>: agħżel il-mailbox tiegħek taħt <strong>Address</strong> u ikteb <strong>Juniper Café</strong> taħt <strong>Isem</strong>. Imbagħad issettja <strong>Suġġett</strong> għal <strong>Il-menu tar-rebbiegħa tagħna wasal</strong>.",
+      "Ikklikkja <strong>Immodifika l-email</strong>. Agħżel it-titolu tad-disinn, ikteb tiegħek, bħal <strong>Ir-rebbiegħa fuq il-mejda</strong>, u ikklikkja <strong>Lest</strong>. Il-builder jiffranka hekk kif taħdem."
+    ],
+    "after": [
+      "Ibdel kull kelma ta’ kampjun oħra fid-disinn qabel tibgħatu lil qarrejja veri."
+    ]
+  },
+  "send": {
+    "title": "4. Ittestja, ibgħat u aqra r-riżultati",
+    "steps": [
+      "Ikklikkja <strong>Ibgħat test lill-inbox tiegħi</strong>. Nessie jgħid lil liema indirizz intbagħat. Iftaħ l-email u aqraha bħalma jagħmel qarrej.",
+      "Ikklikkja <strong>Ibgħat…</strong>. Nessie jikkalkola min jirċievih, imbagħad ikklikkja <strong>Ibgħat lil persuna 1</strong>. Email mibgħuta ma tistax tiġi rtirata.",
+      "Iftaħ l-email li tasal fl-indirizz li bih irreġistrajt u ikklikkja link fiha. Imbagħad erġa’ iftaħ il-kampanja taħt <strong>Kampanji</strong> u aqra <strong>Ħarsa ġenerali</strong>, li turi l-ftuħ, il-klikks, it-tneħħija mill-lista u r-rimbalzi."
+    ]
+  },
+  "check": {
+    "title": "Iċċekkja li ħadmet",
+    "text": [
+      "Il-kampanja hija mmarkata <strong>Mibgħut</strong>, u <strong>Riċevituri</strong> jelenka l-indirizz tiegħek u dak li għamilt. Il-ftuħ u l-klikks jistgħu jieħdu ftit ħin qabel jidhru."
+    ],
+    "items": [
+      "<strong>Ebda email ta’ konferma.</strong> Ara fil-folder tal-spam, u iċċekkja l-mailbox magħżula taħt <strong>Email tal-konferma minn</strong>. It-tab <strong>Reġistrazzjonijiet</strong> jista’ jibgħat mill-ġdid il-konferma. Ara <signups>Ġbor reġistrazzjonijiet fuq is-sit tiegħek</signups>.",
+      "<strong>Ma tistax tagħfas Ibgħat.</strong> Il-paġna tgħid <strong>Għadu meħtieġ</strong> u tisimmi dak li hu nieqes: lista, min jibgħat, suġġett jew l-email."
+    ]
+  },
+  "next": {
+    "title": "X’jmiss",
+    "items": [
+      "<site>Poġġi l-formola ta’ reġistrazzjoni fuq is-sit tiegħek</site>",
+      "<builder>Uża aktar mill-blokki tal-builder</builder>",
+      "<contact>Ħu messaġġi b’formola ta’ kuntatt</contact>",
+      "<workflow>Awtomatizza rutina b’workflow</workflow>"
+    ]
+  }
+}

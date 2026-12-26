@@ -1,0 +1,207 @@
+{
+  "intro": "Coinníonn d’eagraíocht do chuid foirne, agus coinníonn gach foireann a saothar féin. Úsáideann úinéirí agus riarthóirí eagraíochta an leathanach seo chun foirne a chruthú, ainmneacha agus seoltaí a thabhairt dóibh, cuma na heagraíochta a shocrú, agus foireann nach bhfuil de dhíth a chur i gcartlann.",
+  "how": {
+    "title": "Conas a oireann an eagraíocht, na foirne agus na tionscadail le chéile",
+    "text": [
+      "Tá foireann amháin nó níos mó ag d’eagraíocht. Tá a tionscadail, comhráite, gníomhairí, doiciméid agus naisc féin ag gach foireann. Baineann tionscadal le foireann amháin.",
+      "Tá foirne ar leith óna chéile. Ní thaispeántar a bhfuil cruthaithe ag foireann amháin i bhfoireann eile, fiú d’úinéir nó do riarthóir eagraíochta. Chun obair i bhfoireann eile, athraigh chuici. Roinneann an eagraíocht a daoine, a húinéirí agus a riarthóirí, a socruithe agus a billing."
+    ],
+    "items": [
+      "Bainistíonn <strong>Úinéir</strong> nó <strong>Admin</strong> na heagraíochta an eagraíocht agus a foirne. Tá an cead bainistíochta céanna ag an mbeirt. Ní féidir ach leis an úinéir úinéireacht a thabhairt uaidh.",
+      "Bainistíonn úinéir nó riarthóir foirne amháin daoine na foirne sin: a baill, a aíonna agus a baill mhaoirsithe. Féach <people>Daoine agus sínithe isteach</people>.",
+      "Is féidir le <strong>bainisteoir billing</strong> iarmhéid chreidiúint roinnte na heagraíochta a fheiceáil agus íocaíochtaí a dhéanamh. Féach <billing>Billing</billing>."
+    ]
+  },
+  "where": {
+    "title": "Cá bhfaighear é",
+    "items": [
+      "Oscail <strong>Admin</strong> → <strong>Daoine</strong>, agus ansin <strong>Forbhreathnú</strong>, <strong>Teams</strong> nó <strong>Eagraíocht</strong> faoi <strong>Daoine agus eagraíocht</strong>.",
+      "Chun foireann a chruthú, oscail ainm nó pictiúr na foirne reatha chun <strong>Teams</strong> a oscailt, agus roghnaigh <strong>Cuir foireann nó teaghlach leis</strong>."
+    ],
+    "after": [
+      "Is le húinéirí agus riarthóirí eagraíochta <strong>Forbhreathnú</strong> agus <strong>Eagraíocht</strong>. Is féidir le daoine eile liosta na bhfoireann a fheiceáil ach ní féidir leo iad a athrú."
+    ]
+  },
+  "overview": {
+    "title": "Seiceáil cad a theastaíonn cinneadh uaidh",
+    "text": [
+      "Liostaíonn <strong>Forbhreathnú</strong> na rudaí amháin a bhfuil cinneadh ag teastáil uathu. Brúigh ró chun an leathanach ina gcinneann tú é a oscailt."
+    ],
+    "items": [
+      "Cuireadh nach nglac aon duine leo, lena n-áirítear iad siúd atá ag fanacht le ceadú i do sholáthraí sínithe isteach.",
+      "Sceidil a stad ag rith.",
+      "Ticéid atá ag fanacht le ríomhaire atá as líne.",
+      "Cuntais chuideachta nó foirne a theastaíonn aird uathu.",
+      "Rialacha rochtana uathoibritheacha foirne a theastaíonn athúdarú uathu.",
+      "Nach bhfuil DeepCRM ag coinneáil uirlisí gníomhaire foirne cothrom le dáta a thuilleadh.",
+      "Gníomhairí fós ag úsáid múnla a cuireadh as feidhm.",
+      "Creidiúint a rith amach, nó athlánú uathoibríoch a theastaíonn aird uathu."
+    ],
+    "after": [
+      "Nuair nach bhfuil aon rud ag fanacht, deir an leathanach <strong>Níl aon rud ag teastáil cinnidh</strong>. Má tá rud éigin nach féidir leis a sheiceáil, insíonn sé duit, ionas nach gceapfar liosta folamh mar gheall go bhfuil gach rud glan."
+    ]
+  },
+  "create": {
+    "title": "Cruthaigh foireann",
+    "text": [
+      "Is féidir le húinéirí agus riarthóirí eagraíochta foireann a chur leis an eagraíocht ina bhfuil siad. Teastaíonn Nessie a shíníonn daoine isteach le UnlikeOtherAI uaidh sin."
+    ],
+    "steps": [
+      "Oscail ainm nó pictiúr na foirne reatha, agus ansin roghnaigh <strong>Cuir foireann nó teaghlach leis</strong>.",
+      "Roghnaigh an cluaisín <strong>Istigh in</strong> ainm d’eagraíochta.",
+      "Scríobh <strong>Ainm</strong>. Seiceáil an <strong>Address</strong>, nó scríobh do sheoladh féin.",
+      "Brúigh <strong>Cruthaigh foireann</strong>."
+    ],
+    "after": [
+      "Osclaíonn Nessie an fhoireann nua. Chun eagraíocht ar leith a chruthú ina ionad, féach <install>Tosaigh le Nessie Cloud</install>."
+    ]
+  },
+  "address": {
+    "title": "Athainmnigh foireann agus athraigh a seoladh",
+    "text": [
+      "Oscail <strong>Teams</strong> in Admin agus brúigh an fhoireann. Coinníonn an cluaisín <strong>Ginearálta</strong> a hainm, a seoladh, a pictiúr agus a soláthraí glaonna."
+    ],
+    "steps": [
+      "Athraigh chuig an bhfoireann ar mian leat í a athrú. Le UnlikeOtherAI, ní féidir foireann a athainmniú ach ó istigh inti.",
+      "Scríobh an <strong>Ainm na foirne</strong> nua, agus ansin brúigh Enter nó bog go réimse eile. Sábháiltear an t-ainm.",
+      "Chun an seoladh a athrú, scríobh <strong>Seoladh na foirne</strong> nua. Léigh an líne a thaispeánann an seoladh sean agus nua, agus ansin brúigh <strong>Athraigh an seoladh</strong>."
+    ],
+    "items": [
+      "Stopann an seoladh sean ag obair cheana féin, ar an bpointe a athraíonn tú é.",
+      "Is idir 2 agus 63 carachtar a bhíonn i seoladh: litreacha, uimhreacha agus fleasc. Tosaíonn sé agus críochnaíonn sé le litir nó uimhir, níl dhá fhleasc as a chéile ann, agus ní uimhreacha amháin é. Tá focail áirithinte ann.",
+      "Baineann an t-ainm le d’fhoireann UnlikeOtherAI, mar sin nuair a athainmnítear anseo é, athainmnítear i dtáirgí UnlikeOtherAI eile é freisin."
+    ]
+  },
+  "picture": {
+    "title": "Socraigh pictiúr foirne",
+    "steps": [
+      "Athraigh chuig an bhfoireann, oscail as <strong>Teams</strong> in Admin é agus faigh <strong>Abhatár na foirne</strong> ar an gcluaisín <strong>Ginearálta</strong>.",
+      "Brúigh <strong>Uaslódáil íomhá</strong> agus roghnaigh íomhá PNG, JPEG nó WebP suas le 1 MB. Is fearr íomhánna cearnacha.",
+      "Chun dul ar ais chuig pictiúr ginte, brúigh <strong>Bain</strong>."
+    ],
+    "after": [
+      "Ní féidir ach le húinéirí agus riarthóirí eagraíochta é a athrú. Coinníonn UnlikeOtherAI an pictiúr, mar sin feictear é don fhoireann seo i dtáirgí UnlikeOtherAI eile freisin. Tá sé ar leith ón lógó eagraíochta."
+    ]
+  },
+  "calls": {
+    "title": "Roghnaigh cá n-osclaíonn glaonna foirne",
+    "text": [
+      "Faoi <strong>Glaonna</strong> ar chluaisín <strong>Ginearálta</strong> na foirne, roghnaigh <strong>Google Meet</strong>, <strong>Jitsi</strong> nó <strong>Microsoft Teams</strong>. Ní féidir soláthraí nach bhfuil socraithe do do Nessie a roghnú. Féach <calls>Glaonna</calls>."
+    ]
+  },
+  "overrides": {
+    "title": "Seiceáil cad a fhorscríobhann foireann",
+    "text": [
+      "Taispeánann an cluaisín <strong>Forscríobh</strong> na socruithe i bhfeidhm do fhoireann amháin, cá dtagann gach ceann acu agus an bhfuil sé faoi ghlas. Brúigh ró chun an leathanach ina n-athraítear an socrú sin a oscailt."
+    ],
+    "steps": [
+      "Athraigh chuig an bhfoireann. Iarrann cluaisín foirne eile ort athrú chuici ar dtús.",
+      "Oscail an fhoireann ó <strong>Teams</strong> agus roghnaigh <strong>Forscríobh</strong>."
+    ],
+    "items": [
+      "<strong>Múnlaí</strong>: <strong>Cá rithfidh samhlacha</strong> agus <strong>Ríomhairí áitiúla</strong>.",
+      "<strong>Gníomhairí</strong>: <strong>Stíl phortráid an ghníomhaire</strong> agus <strong>Crios ama</strong>.",
+      "<strong>Naisc</strong>: <strong>Boscaí poist nasctha</strong>, <strong>Rochtain ar bhrabhsálaí</strong> agus <strong>Príomhleathanach</strong>.",
+      "<strong>Doiciméid</strong>: <strong>Comhroinnt doiciméad</strong>.",
+      "<strong>Rúin</strong>: <strong>Eochracha atá ar fáil</strong>."
+    ],
+    "after": [
+      "Taispeánann sraith liath cé a fhéadfaidh an socrú sin a oscailt."
+    ]
+  },
+  "profile": {
+    "title": "Socraigh ainm, lógó agus crios ama na heagraíochta",
+    "steps": [
+      "Oscail <strong>Eagraíocht</strong> in Admin. Tá tú ar an gcluaisín <strong>Próifíl</strong>.",
+      "Athraigh an <strong>Ainm na heagraíochta</strong>, agus ansin brúigh Enter nó bog go réimse eile.",
+      "Faoi <strong>Lógó</strong>, brúigh <strong>Uaslódáil lógó</strong> nó <strong>Athsholáthair lógó</strong>, cuir an pictiúr in iúl agus brúigh <strong>Sábháil lógó</strong>. Is fearr PNG nó JPG cearnach.",
+      "Faoi <strong>Crios ama</strong>, roghnaigh réamhshocrú don eagraíocht, agus más mian leat ceann don fhoireann ina bhfuil tú freisin."
+    ],
+    "after": [
+      "Taispeántar an lógó sa barra taobh agus ar an scáileán sínithe isteach. Le UnlikeOtherAI, nuair a athainmnítear an eagraíocht anseo, athainmnítear í gach áit a úsáidtear an cuntas sin.",
+      "Baineann an réamhshocrú crios ama le daoine nach socraíonn a gcuid féin agus le hobair ghníomhaire nach bhfuil tosaithe ag duine, mar shampla sceideal. Ní athraíonn sé crios ama aon duine eile."
+    ]
+  },
+  "theme": {
+    "title": "Tabhair dathanna ar leith do d’eagraíocht",
+    "text": [
+      "Tairgtear téama eagraíochta do gach duine san eagraíocht, agus is é an réamhshocrú do dhuine ar bith nár roghnaigh téama. Is féidir le daoine aon téama eile a roghnú i <yourSettings>Do shocruithe</yourSettings> fós."
+    ],
+    "steps": [
+      "Oscail <strong>Eagraíocht</strong> in Admin agus roghnaigh an cluaisín <strong>Appearance</strong>.",
+      "Faoi <strong>Appearance</strong>, roghnaigh <strong>Solas</strong> nó <strong>Dorcha</strong>.",
+      "Roghnaigh an dath <strong>Príomhdhath</strong>, agus ansin an <strong>Cúlra</strong>. Cas as <strong>Díorthaigh ón bpríomhdhath</strong> más mian leat an dath <strong>Barra taobh</strong> a roghnú féin.",
+      "Léigh <strong>Seiceálann</strong> in aice leis na réimsí."
+    ],
+    "after": [
+      "Taispeánann an aip do dhathanna fad a bhíonn tú ar an leathanach seo, agus filleann do théama féin nuair a fhágann tú é. Chun téama na heagraíochta a choinneáil, roghnaigh é faoi Appearance i <yourSettings>Do shocruithe</yourSettings>.",
+      "Sábháiltear athruithe de réir mar a dhéanann tú iad. Ní shábháiltear teaglaim a theipeann ar sheiceáil bhlocáilte, mar shampla príomhdhath nach sheasann amach ar an gcúlra, go dtí go socraíonn tú é. Tugann <strong>Seiceálann</strong> rabhadh freisin faoi rudaí a cheadaítear ach a bhfuil sé deacair iad a léamh.",
+      "Chun dul ar ais chuig na téamaí caighdeánacha, brúigh <strong>Bain an téama</strong>. Filleann gach duine nár roghnaigh téama ar Sandstone."
+    ]
+  },
+  "ownAddress": {
+    "title": "Úsáid do sheoladh foirne féin",
+    "text": [
+      "Is féidir fearann atá agat a chur ar aghaidh chuig foireann amháin. Nuair a osclaítear é, téann daoine chuig an seoladh arb ghnách don fhoireann, a fhanann ag obair."
+    ],
+    "steps": [
+      "Athraigh chuig an bhfoireann. Oscail <strong>Admin</strong> → <strong>Fiontar</strong>, nó <strong>Eagraíocht</strong> → <strong>Próifíl</strong> → <strong>Fearann saincheaptha don fhoireann seo</strong>.",
+      "Scríobh an fearann gan prótacal, port nó conair, agus brúigh <strong>Sábháil fearann</strong>.",
+      "Ag do sholáthraí fearainn, cuir na taifid CNAME agus TXT a thaispeánann Nessie leis. Bain úsáid as mód DNS amháin. Maidir le fearann fréamhach, úsáid CNAME scaoilte nó ALIAS.",
+      "Brúigh <strong>Tástáil DNS</strong>. Nuair a bhíonn an dá thaifead ceart, deir an leathanach <strong>Tá an dá thaifead DNS ceart.</strong> agus taispeánann sé an seoladh nasctha."
+    ],
+    "after": [
+      "Féadfaidh athruithe DNS tamall a thógáil le teacht chuig gach réiteoir. Má theipeann ar thástáil, deir an leathanach cén taifead le ceartú. Chun do fhearann a stopadh a úsáid, brúigh <strong>Dínasc an fearann</strong>.",
+      "Ní fheiceann ach riarthóirí agus úinéirí eagraíochta ar Nessie a bhfuil sínithe isteach UnlikeOtherAI aige an leathanach seo. Mura ndeir sé nach bhfuil fearainn saincheaptha cumraithe, ní thairgeann do Nessie iad."
+    ]
+  },
+  "delete": {
+    "title": "Scrios foireann",
+    "text": [
+      "Má scriosann tú foireann, cuirtear i cartlann í agus stopann a billing. Cailleann gach duine rochtain, lena n-áirítear ríomhairí nasctha agus cláir logáilte isteach mar dhaoine. Cuirtear an fhoireann i gcartlann in UnlikeOtherAI agus i ngach táirge atá nasctha leis freisin.",
+      "Ní scriostar aon rud. Tá an fhoireann marcáilte le scriosadh buan, agus tá an scriosadh sin ar hold."
+    ],
+    "steps": [
+      "Athraigh chuig an bhfoireann ar mian leat a scriosadh.",
+      "Oscail <strong>Admin</strong> → <strong>Ardchéimnithe</strong> agus roghnaigh <strong>Danger</strong>.",
+      "Brúigh <strong>Delete team</strong>, agus ansin <strong>Yes, continue</strong>.",
+      "Léigh an dara ceist agus brúigh <strong>Yes, delete team</strong>. Chun stopadh ag ceist ar bith acu, brúigh <strong>Keep team</strong>."
+    ],
+    "after": [
+      "Ní féidir ach le húinéir eagraíochta nó riarthóir a bhfuil sínithe isteach aige le UnlikeOtherAI é seo a dhéanamh. Is féidir le riarthóirí na foirne féin <strong>Danger</strong> a oscailt ach ní féidir leo an fhoireann a scriosadh."
+    ]
+  },
+  "archived": {
+    "title": "Tar éis foireann a chur i gcartlann",
+    "text": [
+      "Taispeánann Nessie <strong>Archiving</strong> agus ansin ainm na foirne agus í ag stopadh a billing. Tógann sé seo cúpla nóiméad. Ansin deimhníonn sé go bhfuil an fhoireann i gcartlann, go bhfuil gach duine logáilte amach agus go bhfuil an billing stoptha. Brúigh <strong>Continue to sign in</strong>.",
+      "Má fheiceann tú <strong>Archive not confirmed</strong>, b’fhéidir go bhfuil billing agus rochtain fós gníomhach. Seiceáil do nasc agus brúigh <strong>Try again</strong>. Téann <strong>Leave without confirming</strong> tú chuig sínigh isteach gan an deimhniú sin.",
+      "Ní dhéanann sé difear d’fhoirne eile ná do shíntiúis eagraíochta ar fad. Coinnítear íocaíochtaí a rinneadh cheana, iarmhéideanna agus taifid dhlíthiúla."
+    ]
+  },
+  "words": {
+    "title": "Cad atá i gciall na bhfocal",
+    "terms": [
+      {
+        "term": "Eagraíocht",
+        "meaning": "Do chuideachta nó do ghrúpa. Coinníonn sé na foirne, na daoine agus an billing."
+      },
+      {
+        "term": "Foireann",
+        "meaning": "Spás ar leith don obair, lena thionscadail, comhráite agus gníomhairí féin."
+      },
+      {
+        "term": "Tionscadal",
+        "meaning": "Píosa oibre laistigh d’fhoireann amháin."
+      },
+      {
+        "term": "Ar fud na heagraíochta",
+        "meaning": "Foireann a bhfuil gach duine san eagraíocht inti, lena n-áirítear daoine a bhfuil teacht isteach acu ina dhiaidh sin."
+      },
+      {
+        "term": "Socraithe ag an eagraíocht, Faoi ghlas ag an eagraíocht",
+        "meaning": "Ar <strong>Overrides</strong>: cá dtagann luach, agus an féidir leis an bhfoireann é a athrú."
+      }
+    ]
+  }
+}

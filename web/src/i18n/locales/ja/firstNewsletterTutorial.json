@@ -1,0 +1,67 @@
+{
+  "goal": {
+    "title": "このチュートリアルでやること",
+    "text": [
+      "登録フォームを設定し、自分でそのリストに参加します。次にメールをデザインし、テストして、送信し、結果を読みます。例はJuniper Caféが春のメニューのお知らせを送る場合です。最初の読者はあなた自身なので、ほかの人には届きません。"
+    ],
+    "items": [
+      "送信元にするチームのメールボックス。組織のオーナーまたは管理者が追加します。<mailbox>チームのアドレスを追加する</mailbox>を参照してください。",
+      "チームのための顧客の記録。これは自動的に設定されます。ページに別の説明がある場合は、<crm>連絡先とCRM</crm>を参照してください。",
+      "登録に使う、ご自身のメールアドレス。"
+    ]
+  },
+  "sender": {
+    "title": "1. 送信元を設定する",
+    "steps": [
+      "<strong>Clients</strong> › <strong>ニュースレター</strong> › <strong>設定</strong>を開き、<strong>送信中</strong>を探します。チームのメールボックスが<strong>送信元アドレス</strong>の下に表示されます。",
+      "<strong>郵便住所</strong>に、カフェの郵便住所を入力し、入力欄の外をクリックします。Nessieはすべてのメールのフッターにそれを表示し、<strong>保存しました。</strong>と表示されます。"
+    ]
+  },
+  "signup": {
+    "title": "2. 登録フォームを作ってリストに参加する",
+    "steps": [
+      "<strong>Clients</strong> › <strong>ニュースレター</strong> › <strong>登録フォーム</strong>を開き、<strong>新しい登録フォーム</strong>を押します。<strong>名前</strong>に<strong>Juniper news</strong>と入力し、<strong>参加者</strong>は新しいリストのままにして、<strong>フォームを作成</strong>を押します。",
+      "<strong>フォーム</strong>タブで、<strong>確認メールの送信元</strong>にチームのメールボックスが表示されているか確認します。表示されていない場合は、それを選びます。",
+      "<strong>サイトに追加</strong>を開き、<strong>フォームへのリンク</strong>の下で<strong>オープン</strong>を押します。ページに自分のメールアドレスを入力して送信し、届いたメールのボタンを押します。これでリストに登録されます。しばらくすると、フォームの<strong>登録</strong>タブに、あなたが<strong>リストに登録済み</strong>と表示されます。"
+    ]
+  },
+  "design": {
+    "title": "3. メールをデザインする",
+    "steps": [
+      "<strong>Clients</strong> › <strong>ニュースレター</strong> › <strong>キャンペーン</strong>を開き、<strong>新しいキャンペーン</strong>を押します。<strong>名前</strong>に<strong>春のメニュー</strong>と入力し、<strong>送信先</strong>で新しいリストを選びます。",
+      "<strong>開始元</strong>の下で<strong>デザイン</strong>を選び、<strong>51のデザインを見る</strong>を押します。<strong>飲食</strong>を選び、気に入ったデザインを開いて、<strong>このデザインを使う</strong>を押し、次に<strong>キャンペーンを作成</strong>を押します。",
+      "キャンペーンのページで、<strong>送信前に確認</strong>の下の<strong>差出人</strong>を探します。<strong>Address</strong>でメールボックスを選び、<strong>名前</strong>に<strong>Juniper Café</strong>と入力します。次に<strong>件名</strong>を<strong>Our spring menu is here</strong>に設定します。",
+      "<strong>メールを編集</strong>を押します。デザインの見出しを選び、<strong>Spring on the table</strong>など自分の見出しを入力して、<strong>完了</strong>を押します。ビルダーは操作に合わせて自動的に保存します。"
+    ],
+    "after": [
+      "実際の読者に送る前に、デザインにある見本の文章をほかに残らず書き換えてください。"
+    ]
+  },
+  "send": {
+    "title": "4. テストし、送信して、結果を読む",
+    "steps": [
+      "<strong>自分の受信トレイにテスト送信</strong>を押します。Nessieは送信先のアドレスを表示します。メールを開き、読者として読んでみてください。",
+      "<strong>送信…</strong>を押します。Nessieが受信者を割り出すので、<strong>1人に送信</strong>を押します。送信したメールは取り消せません。",
+      "登録に使ったアドレスに届いたメールを開き、そこにあるリンクを1つクリックします。次に<strong>キャンペーン</strong>でキャンペーンを開き直し、<strong>概要</strong>を読みます。開封、クリック、登録解除、バウンスの数が表示されます。"
+    ]
+  },
+  "check": {
+    "title": "うまくいったか確認する",
+    "text": [
+      "キャンペーンに<strong>送信済み</strong>と表示され、<strong>受信者</strong>にご自身のアドレスと行ったことが一覧で表示されていれば完了です。開封とクリックの数は、表示されるまでに時間がかかることがあります。"
+    ],
+    "items": [
+      "<strong>確認メールが届かない。</strong>迷惑メールフォルダーを確認し、<strong>確認メールの送信元</strong>で選んだメールボックスも確認します。<strong>登録</strong>タブから確認メールを再送できます。<signups>ウェブサイトで登録を集める</signups>を参照してください。",
+      "<strong>送信を押せない。</strong>ページに<strong>まだ必要な項目があります</strong>と表示され、不足しているもの（リスト、送信元、件名、メールのいずれか）が示されます。"
+    ]
+  },
+  "next": {
+    "title": "次にすること",
+    "items": [
+      "<site>登録フォームをウェブサイトに置く</site>",
+      "<builder>ビルダーのブロックをさらに使う</builder>",
+      "<contact>問い合わせフォームでメッセージを受け付ける</contact>",
+      "<workflow>ワークフローで定型作業を自動化する</workflow>"
+    ]
+  }
+}

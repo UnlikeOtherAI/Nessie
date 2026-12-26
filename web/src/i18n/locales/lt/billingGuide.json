@@ -3,7 +3,7 @@
     "title": "Kas gali matyti atsiskaitymus",
     "text": [
       "Atidarykite <strong>Administravimas</strong> → <strong>Kreditai ir atsiskaitymai</strong> arba sekite atsiskaitymų nuorodą įspėjime ar prieigos pranešime.",
-      "Organizacijos savininkai ir administratoriai gali matyti visų organizacijos komandų sąskaitą, kreditus, prenumeratas ir mokėjimų istoriją. Jei administruojate tik komandą, perjunkite į ją ir atidarykite <strong>Kreditai ir atsiskaitymai</strong>, kad pamatytumėte jos <strong>Komandos naudojimą</strong>. Bendrą likutį matyti arba mokėjimus atlikti gali tik organizacijos atsiskaitymų tvarkytojai."
+      "Organizacijos savininkai ir administratoriai mato sąskaitą, kreditus, prenumeratas ir mokėjimų istoriją visoms organizacijos komandoms. Jei administruojate tik vieną komandą, persijunkite į ją ir atidarykite <strong>Kreditai ir atsiskaitymai</strong>, kad pamatytumėte jos <strong>Komandos naudojimas</strong>. Organizacijos savininkai ir administratoriai yra organizacijos atsiskaitymo vadovai: tik jie mato bendrą likutį ar atlieka mokėjimus."
     ]
   },
   "setup": {
@@ -17,11 +17,24 @@
       "Jei naudojate Nessie versiją iš App Store, mokėjimams atlikti atidarykite komandą interneto naršyklėje."
     ]
   },
+  "trial": {
+    "title": "Naudokite nemokamą bandomąjį laikotarpį",
+    "text": [
+      "Nauja organizacija pradeda nuo nemokamo bandomojo laikotarpio asmeniui, kuris ją sukūrė. Bandomasis laikotarpis dengia tik jo vietą; mokamam darbui, pavyzdžiui, DI ir debesies naršyklėms, vis tiek reikia kreditų.",
+      "Priminimas skiltyje <strong>Įspėjimai</strong> nurodo dieną, kada baigsis bandomasis laikotarpis, ir siūlo <strong>Atsiskaitymo nustatymas</strong>. Jį mato tik žmonės, tvarkantys atsiskaitymą. Jie gali jį atmesti, o kitą dieną jis grįžta."
+    ],
+    "items": [
+      "Pakvietus ką nors per bandomąjį laikotarpį, nemokamas laikotarpis baigiasi. Kol kvietimas veiks, reikia apmokėti kiekvieną dabartinę vietą ir naują. Jūsų paklausiama, kai siunčiate kvietimą, o ne tada, kai jis priimamas.",
+      "Kai bandomasis laikotarpis baigiasi be mokėjimo, jūsų komandos puslapius pakeičia pranešimas. Atsiskaitymo vadovai gali nustatyti atsiskaitymą iš jo; visi kiti gauna nurodymą kreiptis į organizacijos savininką ar administratorių. Komandos darbas išsaugomas.",
+      "Nemokamų dienų vėliau neapmokestinama."
+    ]
+  },
   "seats": {
     "title": "Vietos ir kvietimai",
     "text": [
       "Vietų reikalavimai priklauso nuo jūsų plano. Fiksuoto vietų skaičiaus plane kvietimui gali reikėti laisvos vietos. Jei Nessie sako, kad vietų nėra, atšaukite nenaudojamą kvietimą arba susisiekite su pagalba dėl papildomų vietų.",
-      "Jei norint išsiųsti ar išsiųsti dar kartą reikia mokėjimo, vykdykite kitą kvietime parodytą veiksmą. Organizacijos savininkas ar administratorius gali atidaryti <strong>Kreditai ir atsiskaitymai</strong>, atlikti mokėjimą, tada grįžti ir išsiųsti kvietimą dar kartą."
+      "Jei norint išsiųsti ar išsiųsti dar kartą reikia mokėjimo, vykdykite kitą kvietime parodytą veiksmą. Organizacijos savininkas ar administratorius gali atidaryti <strong>Kreditai ir atsiskaitymai</strong>, atlikti mokėjimą, tada grįžti ir išsiųsti kvietimą dar kartą.",
+      "Ar patys pasirenkate vietų skaičių, priklauso nuo plano. <strong>Vietos įsigijimui</strong> rodoma tik plane su fiksuotomis vietomis. Atsiskaitymo ciklas vietas pažymi kaip <strong>Fiksuotos vietos</strong> arba <strong>Automatinės vietos</strong> ir rodo, kiek jų galiojo kiekvienoje mėnesio dalyje. <guests>Svečias</guests> naudoja mokamą vietą kaip ir bet kuris narys."
     ]
   },
   "credits": {
@@ -31,11 +44,36 @@
       "Kai kreditai baigiasi, kreditų reikalaujantis darbas pristabdomas. Jei siūloma, naudokite <strong>Prašyti kreditų</strong>, kad praneštumėte atsiskaitymų tvarkytojui, arba susisiekite su komandos administratoriumi. Kai kreditų bus, veiksmą pakartokite patys."
     ]
   },
+  "usage": {
+    "title": "Peržiūrėkite, kas buvo apmokestinta ir panaudota",
+    "text": [
+      "<strong>Kreditai ir atsiskaitymai</strong> rodo kitką žmonėms, kurie tvarko organizacijos atsiskaitymą, ir komandos administratoriams."
+    ],
+    "items": [
+      "Organizacijos savininkai ir administratoriai mato <strong>Sąskaita iki šiol</strong> su jos eilutėmis ir <strong>Kreditų likutį</strong> su bet kokia suma, rezervuota darbui, kuris dar vyksta. Kiekviename skaičiuje nurodoma, kada jis užfiksuotas.",
+      "Norėdami pamatyti vieną mėnesį išsamiai, paspauskite <strong>Peržiūrėti atsiskaitymų ciklus</strong>, tada <strong>Peržiūrėti ciklą</strong>. Rodomos prenumeratų eilutės, <strong>Naudojimo mokesčiai</strong> su kiekvieno sunaudotais kreditais, pradinis ir galutinis likutis bei visi dokumentai, įskaitant <strong>Naudojimo suskirstymas</strong>, kai jis pasiekiamas.",
+      "Komandos savininkai ir administratoriai, kurie netvarko organizacijos atsiskaitymo, mato savo komandai puslapį su antrašte <strong>Komandos naudojimas</strong>, kuriame yra <strong>Įrašyta veikla</strong>, <strong>Įrašytas kreditų naudojimas</strong> pagal šaltinį ir <strong>Išsaugota komandos kreditų istorija</strong>."
+    ]
+  },
   "creditBudgets": {
     "title": "Kreditų biudžetai",
     "text": [
-      "Kreditų biudžetai niekada nesustabdo mokamo darbo; jį sustabdo tik pasibaigę kreditai. Vienam paleidimui arba kaip agento numatytasis nustatytas kreditų tikslas yra rekomendacija: agentas stengiasi jo neviršyti ir vis tiek užbaigia darbą.",
-      "Savininkai, administratoriai ir atsiskaitymų tvarkytojai mato kiekvieną biudžetą ir jo išlaidas skiltyje <strong>Administravimas</strong> → <strong>Veiklos naudojimas</strong>. Jei senesnis biudžetas nurodo, kad sustabdo mokamą darbą ties savo riba, jo eilutėje pasirinkite kitą taisyklę arba paspauskite <strong>Ištrinti</strong>."
+      "Kreditų biudžetai niekada nesustabdo mokamo darbo; sustabdo tik kreditų išsekimas. Agentas kiekvienam vykdymui gali turėti numatytą kreditų tikslą. Tai patarimas: agentas stengiasi išlikti jo ribose ir vis tiek baigia darbą. Žiniatinklio programoje jam lauko nėra, todėl paprašykite savo Personal Assistant jį nustatyti arba naudokite prijungtą programą, kuriai leista keisti agentus.",
+      "Savininkai, administratoriai ir atsiskaitymo vadovai mato kiekvieną biudžetą ir tai, kiek jis išleido, skiltyje <strong>Administravimas</strong> → <strong>Veiklos naudojimas</strong>, puslapyje su antrašte <strong>Naudojimas ir ribos</strong>. Jei senesnis biudžetas sako, kad jis sustabdo mokamą darbą pasiekęs ribą, atsiskaitymo vadovas gali eilutėje pasirinkti <strong>Paveldėti</strong> arba <strong>Be ribos šiame lygmenyje</strong>, arba paspausti <strong>Ištrinti</strong>."
+    ]
+  },
+  "storage": {
+    "title": "Apribokite saugomus failus",
+    "text": [
+      "Saugomi failai turi savo vietos ribą, atskirą nuo kreditų. Ją nustato organizacijos savininkai ir administratoriai."
+    ],
+    "steps": [
+      "Persijunkite į norimą komandą, tada atidarykite <strong>Administravimas</strong> → <strong>Veiklos naudojimas</strong> ir raskite <strong>Saugyklos kvotos</strong>.",
+      "Kiekvienoje eilutėje rodoma, kiek saugoma: organizacijai, pasirinktai komandai ir kiekvienam tos komandos projektui.",
+      "Šalia eilutės įrašykite ribą GB ir išeikite iš lauko. Ji išsisaugo pati. Palikite tuščią, jei riba neribota."
+    ],
+    "after": [
+      "Kiekvienam naujam failui taikoma viena riba: komandos, jei ji yra, kitaip projekto, kitaip organizacijos. Failas, kuris viršytų tą ribą, atmetamas. Kreditų biudžetai saugyklos ribų nekeičia."
     ]
   },
   "topUp": {
@@ -49,6 +87,12 @@
       "Jei pasiūlymas pasikeitė, paspauskite <strong>Peržiūrėti atnaujintus pasirinkimus</strong> ir pasirinkite dar kartą. Jei automatinis papildymas sustoja, patikrinkite mokėjimo būdą ir atsiskaitymų įspėjimą, kuriame nurodytas kitas veiksmas."
     ]
   },
+  "addOns": {
+    "title": "Tvarkykite prenumeratas ir papildinius",
+    "text": [
+      "Kai skiltyje <strong>Kreditai ir atsiskaitymai</strong> rodoma <strong>Prenumeratos ir papildiniai</strong>, organizacijos savininkai ir administratoriai gali peržiūrėti galimus pasiūlymus ir dabartines prenumeratas. Jei nusprendžiate atšaukti papildinį, patikrinkite <strong>Baigiasi</strong>, tada paspauskite <strong>Patvirtinti atšaukimą</strong>."
+    ]
+  },
   "history": {
     "title": "Peržiūrėkite atsiskaitymų ciklą arba atsisiųskite sąskaitą",
     "steps": [
@@ -58,12 +102,6 @@
     ],
     "after": [
       "Jei istorija dar derinama, paspauskite <strong>Atnaujinti istoriją</strong>, kad patikrintumėte dar kartą. Jei matote atskiras <strong>Aktyvaus režimo atsiskaitymų</strong> ir <strong>Smėlio dėžė · bandomieji mokėjimai</strong> istorijas, pasirinkite reikiamą."
-    ]
-  },
-  "addOns": {
-    "title": "Tvarkykite prenumeratas ir papildinius",
-    "text": [
-      "Kai skiltyje <strong>Kreditai ir atsiskaitymai</strong> rodoma <strong>Prenumeratos ir papildiniai</strong>, organizacijos savininkai ir administratoriai gali peržiūrėti galimus pasiūlymus ir dabartines prenumeratas. Jei nusprendžiate atšaukti papildinį, patikrinkite <strong>Baigiasi</strong>, tada paspauskite <strong>Patvirtinti atšaukimą</strong>."
     ]
   },
   "recovery": {

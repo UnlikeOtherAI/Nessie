@@ -1,0 +1,95 @@
+{
+  "purpose": {
+    "title": "Segueix les factures de proveïdors i el que deus",
+    "text": [
+      "Guarda els teus proveïdors i les seves factures en un sol lloc, veu què venç i registra què s’ha pagat. Nessie registra els pagaments; no envia diners."
+    ]
+  },
+  "where": {
+    "title": "On trobar-ho",
+    "text": [
+      "Obre <strong>Finances</strong> › <strong>Proveïdors i factures</strong>. La pàgina porta el títol <strong>Proveïdors</strong> i té les pestanyes <strong>Proveïdors</strong> i <strong>Factures de proveïdor</strong>."
+    ]
+  },
+  "before": {
+    "title": "Abans de començar",
+    "text": [
+      "Afegir proveïdors i registrar factures necessita el rol <strong>Comptable</strong>. Per registrar un pagament necessites un compte en la moneda de la factura: consulta el <financeCash>llibre de caixa</financeCash>. Si el teu equip té més d’una empresa, veus l’empresa per defecte."
+    ]
+  },
+  "suppliers": {
+    "title": "Afegeix un proveïdor",
+    "steps": [
+      "A <strong>Proveïdors</strong>, tria <strong>Afegeix un proveïdor</strong>.",
+      "Introdueix un <strong>Nom</strong> i, si vols, una <strong>Referència</strong>. Usa una referència diferent per distingir proveïdors amb el mateix nom.",
+      "Tria <strong>Afegeix un proveïdor</strong>. Si ja existeix, tria <strong>Obre el proveïdor existent</strong>."
+    ]
+  },
+  "bills": {
+    "title": "Registra una factura",
+    "steps": [
+      "Obre el proveïdor.",
+      "Sota <strong>Desa la factura</strong>, introdueix una <strong>Referència</strong> que sigui única per a aquell proveïdor, la <strong>Data de la factura</strong>, la <strong>Data de venciment</strong>, la <strong>Divisa</strong> i l’<strong>Import</strong>.",
+      "Per guardar-hi l’original, tria un <strong>Justificant d’origen</strong>: un que encara no estigui registrat, amb el mateix import i la mateixa moneda, i que indiqui aquell proveïdor o cap.",
+      "Tria <strong>Desa la factura</strong>. La factura apareix amb el seu import pendent. Obre el justificant d’origen per descarregar l’original."
+    ]
+  },
+  "payments": {
+    "title": "Registra un pagament o un crèdit del proveïdor",
+    "steps": [
+      "Obre la factura i tria <strong>Registra un pagament ja fet</strong>.",
+      "Sota <strong>Font del pagament</strong>, tria <strong>Registra un nou dèbit</strong> i introdueix una referència, la data, el compte i l’import. Això afegeix els diners que surten al teu llibre de caixa. O tria <strong>Enllaça un dèbit registrat</strong> i després <strong>Cerca un dèbit</strong>, si el pagament ja hi és.",
+      "Desa-ho. L’import pendent baixa. Pots pagar a terminis.",
+      "Si el proveïdor t’ha concedit un crèdit, tria <strong>Registra un crèdit del proveïdor</strong> i introdueix una referència, la data i un import fins al que queda pendent."
+    ],
+    "after": [
+      "Per corregir un pagament que has registrat aquí, treu primer qualsevol coincidència bancària del seu apunt de caixa, després tria <strong>Revertir el registre de pagament</strong> a <strong>Activitat de la factura</strong> i indica un <strong>Motiu de l’anul·lació</strong> i una data d’un període obert. El compte no pot estar arxivat. <strong>Revoca el crèdit del proveïdor</strong> corregeix un crèdit.",
+      "<strong>Desvincula l’enllaç de pagament</strong> treu un dèbit enllaçat de la factura. El saldo de la factura torna i l’apunt de caixa es manté. <strong>Obre l’apunt de caixa</strong> et porta a ell."
+    ]
+  },
+  "void": {
+    "title": "Anul·la una factura",
+    "steps": [
+      "Primer revoca o desvincula cada pagament i revoca cada crèdit de la factura.",
+      "Tria <strong>Anul·la la factura</strong>, introdueix el <strong>Motiu de l’anul·lació</strong> i la <strong>Data</strong>, i confirma."
+    ],
+    "after": [
+      "La factura, el seu justificant d’origen i el seu historial es mantenen registrats."
+    ]
+  },
+  "unpaid": {
+    "title": "Mira què venç",
+    "steps": [
+      "Obre la pestanya <strong>Factures de proveïdor</strong>. Les <strong>Factures pendents</strong> es llisten per data de venciment.",
+      "Filtra per <strong>Data de venciment</strong> amb <strong>De</strong> i <strong>Fins a</strong>. <strong>Pendent</strong> mostra el total de cada moneda en aquest període.",
+      "Selecciona una factura per obrir-la."
+    ]
+  },
+  "words": {
+    "title": "Què volen dir les paraules",
+    "terms": [
+      {
+        "term": "Pendent",
+        "meaning": "El que queda per pagar d’una factura."
+      },
+      {
+        "term": "Crèdit del proveïdor",
+        "meaning": "Un import que el proveïdor resta del que deus."
+      },
+      {
+        "term": "Dèbit registrat",
+        "meaning": "Diners que surten i que ja són al teu llibre de caixa."
+      },
+      {
+        "term": "Justificant d’origen",
+        "meaning": "El document original arxivat de la factura."
+      }
+    ]
+  },
+  "good": {
+    "title": "Per saber-ho",
+    "items": [
+      "Quan un programa o un agent demana canviar un proveïdor o una factura, una persona ho aprova: consulta <financeAgents>Xero, agents i aprovacions</financeAgents>."
+    ]
+  }
+}

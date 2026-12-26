@@ -63,6 +63,22 @@
         "<strong>Kāds cits jau mainīja rindu.</strong> Šūnā rāda jaunāko vērtību, un ziņojums nosauc, kas to mainīja. <strong>Izmantot manu</strong> atjauno jūsu vērtību."
       ]
     },
+    "column": {
+      "title": "Iestatīt kolonnu",
+      "steps": [
+        "Nospiediet <strong>+</strong> galvenes beigās, lai pievienotu kolonnu. Lai mainītu kolonnu, atveriet tās izvēlni un izvēlieties <strong>Rediģēt kolonnu</strong>. <strong>Ievietot kolonnu pa kreisi</strong> un <strong>Ievietot kolonnu pa labi</strong> pievieno kolonnu blakus.",
+        "Ierakstiet <strong>Nosaukumu</strong> un izvēlieties <strong>Tips</strong>.",
+        "Skaitlim vai veselam skaitlim varat norādīt <strong>Vienību</strong>, piemēram, £ vai kg, bet skaitlim arī <strong>Decimālzīmju skaitu</strong>, no 0 līdz 10. Izvēlei uzskaitiet <strong>Izvēles</strong> ar <strong>Pievienot izvēli</strong> un izmantojiet bultiņas, lai tās sakārtotu.",
+        "Sadaļā <strong>Ko tā satur</strong> pateiciet, kas kolonnā jāieraksta.",
+        "Ieslēdziet <strong>Nevar būt tukšs</strong> vai <strong>Bez dublikātiem</strong>, ja tie ir vajadzīgi.",
+        "Nospiediet <strong>Pievienot kolonnu</strong> vai <strong>Saglabāt</strong>."
+      ],
+      "after": [
+        "Ja esošās rindas traucē, Nessie pasaka, cik to ir, un piedāvā <strong>Rādīt šīs rindas</strong>. Tipa maiņa, kas tukšotu vērtības, to parāda pogā, pirms to nospiežat. Izvēli, ko vēl izmanto rindas, nevar noņemt, kamēr nemainīsiet šīs rindas.",
+        "<strong>Aģentiem</strong>, kad rediģējat kolonnu, rāda atslēgu, ar kuru aģenti to sauc.",
+        "<strong>Paslēpt</strong> kolonnas izvēlnē to noņem no režģa, neizdzēšot; poga <strong>Kolonnas</strong> to atgriež."
+      ]
+    },
     "filter": {
       "title": "Filtrējiet, kārtojiet un apkopojiet",
       "text": [
@@ -74,7 +90,9 @@
         "<strong>Kolonnas</strong> rāda un slēpj kolonnas.",
         "<strong>Apkopot</strong> grupē rindas pēc vienas līdz trim kolonnām un katrai grupai rāda <strong>Rindu skaitu</strong> un, ja vēlaties, summas, vidējos, zemāko vai augstāko vērtību vai to, cik dažādu vērtību ir kolonnā. Noklikšķiniet uz grupas, lai redzētu tās rindas.",
         "<strong>Meklēt šajā tabulā</strong> atrod rindas, kurās kāda teksta kolonna satur to, ko ierakstāt.",
-        "Rindā zem režģa var rādīt katras kolonnas summu: <strong>Pievienot summu</strong>, tad izvēlieties Aizpildīts, Tukšs, Dažādas vērtības, Summa, Vidējais, Zemākā vai Augstākā. Tā skaita rindas, ko rāda filtrs un meklēšana."
+        "Rindā zem režģa var rādīt katras kolonnas summu: <strong>Pievienot summu</strong>, tad izvēlieties Aizpildīts, Tukšs, Dažādas vērtības, Summa, Vidējais, Zemākā vai Augstākā. Tā skaita rindas, ko rāda filtrs un meklēšana.",
+        "<strong>Datumi filtrā.</strong> Datumu kolonnai var būt arī <strong>šī nedēļa</strong>, <strong>šis mēnesis</strong>, <strong>pagājušais mēnesis</strong> vai <strong>pēdējās… dienas</strong>.",
+        "<strong>Datumi kopsavilkumā.</strong> Kad grupējat pēc datumu kolonnas, izvēlieties <strong>pēc dienas</strong>, <strong>pēc nedēļas</strong>, <strong>pēc mēneša</strong> vai <strong>pēc gada</strong>. Sākumā tā ir pēc mēneša."
       ]
     },
     "ask": {
@@ -88,6 +106,21 @@
       "after": [
         "Ja teikums nav tas, ko domājāt, nospiediet <strong>Mainīt</strong> un pielāgojiet nosacījumus, noklikšķinot. <strong>Veidot manuāli</strong> atver to pašu veidotāju bez jautājuma. Jautājums tikai lasa tabulu, tāpēc nekad nemaina rindu.",
         "Nessie izmanto jūsu komandas DI modeli, lai jautājumu pārvērstu vaicājumā. Modelim tiek nosūtītas šīs un jūsu citu tabulu kolonnas, nekad rindas."
+      ]
+    },
+    "askCode": {
+      "title": "Rediģēt jautājumu kā kodu",
+      "text": [
+        "Koda redaktors pilnībā uzraksta jautājumu. Tas var izteikt nosacījumus, ko veidotājs nevar uzzīmēt, piemēram, grupu grupas iekšienē."
+      ],
+      "steps": [
+        "Sadaļā <strong>Uzdot jautājumu</strong> nospiediet pogu ⋯ paneļa augšā un izvēlieties <strong>Rediģēt kā kodu (papildu)</strong>.",
+        "Mainiet tekstu zem <strong>Kā kods</strong>. Kolonnas nosauc ar atslēgām, ko izmanto aģenti; tās rāda sadaļā <strong>Aģentiem</strong>, kad rediģējat kolonnu.",
+        "Nospiediet <strong>Lietot</strong>. Ja kaut kas nav kārtībā, teikumi zem redaktora pasaka, kas un kur, un nekas nemainās.",
+        "Nospiediet <strong>Palaist</strong>."
+      ],
+      "after": [
+        "Ja veidotājs var parādīt jūsu jautājumu, tas atveras ar to. Ja nevar, jautājums paliek kā kods, un <strong>Palaist</strong> izmanto to tā, kā uzrakstīts. <strong>Aizvērt kodu</strong> aizver redaktoru, bet <strong>Veidot manuāli</strong> atver veidotāju."
       ]
     },
     "views": {
@@ -111,6 +144,18 @@
         "Ikviens, kas var redzēt tabulu, var mainīt tās rindas un kolonnas. Vēsture un atsaukšana ir drošības tīkls.",
         "Lai mainītu, kas var redzēt tabulu, atveriet tās izvēlni <strong>Vairāk</strong>, izvēlieties <strong>Tabulas iestatījumi</strong> un mainiet <strong>Kas var redzēt un mainīt</strong>. Projekta tabulas atvēršana visai komandai tiek piedāvāta tikai tam, kas var mainīt šo projektu, un tikai personai, nevis aģentam.",
         "Tabula, ko kāds nevar redzēt, viņa sarakstā neparādās. Komandas nekad neredz citu komandu tabulas."
+      ]
+    },
+    "manage": {
+      "title": "Atrast, pārdēvēt, saistīt vai dzēst tabulu",
+      "steps": [
+        "Sadaļā <strong>Dokumenti</strong> atveriet <strong>Tabulas</strong> un ierakstiet <strong>Atrast tabulu pēc nosaukuma</strong>, tad atveriet tabulu.",
+        "Lai to pārdēvētu, nospiediet tās nosaukumu augšā, ierakstiet jauno un nospiediet Enter. Nosaukumu var mainīt arī sadaļā <strong>Vairāk</strong> → <strong>Tabulas iestatījumi</strong>.",
+        "Lai kādu tur nosūtītu, izvēlieties <strong>Vairāk</strong> → <strong>Kopēt saiti</strong>. Viņam joprojām vajag piekļuvi tabulai, lai to atvērtu.",
+        "Lai to dzēstu, izvēlieties <strong>Vairāk</strong> → <strong>Dzēst tabulu</strong> un apstipriniet."
+      ],
+      "after": [
+        "Dzēsto tabulu var atjaunot 30 dienas sadaļā <strong>Nesen dzēstie</strong>."
       ]
     },
     "agents": {

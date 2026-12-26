@@ -1,0 +1,169 @@
+{
+  "purpose": {
+    "title": "Kam skirti svetainės agentai",
+    "text": [
+      "Svetainės agentas — tai pokalbių asistentas, kurį pridedate prie svetainės ar interneto produkto. Jis padeda žmogui su puslapiu, kuriame tas žmogus yra: gali jį paaiškinti, užpildyti laukus ir naudotis jo valdikliais, kol žmogus stebi.",
+      "Kiekviena svetainė turi savo agentą ir nustatymus, o svetainei pridedate vieną skripto eilutę."
+    ]
+  },
+  "where": {
+    "title": "Kur juos rasti",
+    "text": [
+      "Persijunkite į komandą, kuri valdys svetainės agentą, atidarykite <strong>Administravimas</strong> ir pasirinkite <strong>Svetainės agentai</strong>. Tai taip pat skirtukas šalia jūsų agentų. Sąraše rodomi kiekvieno <strong>Produkto pavadinimas</strong>, <strong>Svetainės adresas</strong> ir <strong>Būsena</strong>."
+    ]
+  },
+  "before": {
+    "title": "Prieš pradedant",
+    "items": [
+      "Turite būti organizacijos savininkas arba administratorius. Kiekvienas svetainės agentas priklauso jūsų pasirinktai komandai.",
+      "Turite svetainę, veikiančią per HTTPS, kurios puslapius ir turinio saugumo politiką galite keisti.",
+      "Žmonėms, naudojantiems pokalbį, reikia Nessie paskyros ir komandos, nebent jūsų produktas pats patvirtina savo lankytojus. Tai aprašyta toliau."
+    ]
+  },
+  "add": {
+    "title": "Pridėti svetainės agentą",
+    "steps": [
+      "Skiltyje <strong>Svetainės agentai</strong> pasirinkite <strong>Pridėti svetainės agentą</strong>.",
+      "Įveskite <strong>Produkto pavadinimą</strong>, nuo 2 iki 80 simbolių. Lankytojų pokalbis agentą atpažins pagal šį pavadinimą.",
+      "Įveskite <strong>Svetainės adresą</strong>: tikslią jūsų svetainės kilmę, kaip aprašyta skyrelyje Kokie adresai tinka.",
+      "Įjunkite <strong>Pasiekiamas Nessie</strong>, jei jūsų komanda taip pat turi kalbėtis su šiuo agentu Nessie ir suteikti jam įrankių ar tvarkaraščių. Tada <strong>Atidaryti agentą</strong> nuves į jo nustatymus.",
+      "Pridėkite <strong>Sąrankos pastabas</strong>, jei norite laikyti pastabas apie svetainę administratoriams. Pokalbis jūsų svetainėje jų neskaito.",
+      "Pasirinkite <strong>Išsaugoti sąranką</strong>. Norėdami pakeisti vėliau, atidarykite agentą, redaguokite <strong>Produkto sąranką</strong> ir pasirinkite <strong>Išsaugoti pakeitimus</strong>."
+    ],
+    "after": [
+      "Išsaugojimas nepradeda bandomojo laikotarpio ar prenumeratos."
+    ]
+  },
+  "install": {
+    "title": "Įdėkite skriptą į savo svetainę",
+    "steps": [
+      "Atidarykite svetainės agentą ir raskite <strong>Įdiegti savo svetainėje</strong>.",
+      "Nukopijuokite <strong>Diegimo skriptą</strong>. Jis atrodo kaip žemiau esanti eilutė, o vietoj vietos rezervavimo ženklo įrašykite savo diegimo identifikatorių.",
+      "Įdėkite jį į puslapius, kuriuose žmonės turėtų galėti paprašyti pagalbos, tada atidarykite vieną iš tų puslapių."
+    ],
+    "after": [
+      "Pagal numatytuosius nustatymus skriptas rodo savo mygtuką, kuris atveria pokalbį. Jei norite pokalbį įdėti į jūsų pačių elementą, pridėkite <code>data-mount</code> su to elemento id ir <code>data-launcher=\"false\"</code>. Skriptą galima įkelti bet kiek puslapių; pilnai naujai įkėlus puslapį prasideda naujas pokalbis."
+    ]
+  },
+  "address": {
+    "title": "Kokie adresai tinka",
+    "items": [
+      "Naudokite tikslią kilmę: <code>https://</code>, serverio vardą ir, tik jei tai nėra įprastas prievadas, prievadą.",
+      "Neįtraukite kelių, užklausos eilučių ar pakaitos simbolių. Galutinis brūkšnys priimamas.",
+      "Kiekvienas subdomenas yra atskiras adresas. Skriptas, įregistruotas vienam, kitame neveikia.",
+      "Adresas turi naudoti HTTPS."
+    ]
+  },
+  "policy": {
+    "title": "Leiskite jį savo turinio saugumo politikoje",
+    "text": [
+      "Jei jūsų svetainė siunčia turinio saugumo politiką, joje turi būti leistas skriptas, jo ryšys su API ir pokalbio rėmelis. Nessie debesyje tai reiškia šiuos įrašus:"
+    ],
+    "after": [
+      "Pokalbio mygtukas taip pat naudoja įterptuosius stilius, todėl politika, kuri jų draudžia, turi juos leisti, kad mygtukas tinkamai atsirastų. Kai Nessie talpinate patys, naudokite savo API ir žiniatinklio programos adresus."
+    ]
+  },
+  "signIn": {
+    "title": "Kaip lankytojas prisijungia",
+    "steps": [
+      "Lankytojas atidaro pokalbį ir mato <strong>Prisijunkite, kad naudotumėte pokalbį.</strong> Jis pasirenka <strong>Prisijungti</strong>.",
+      "Lange <strong>Prijungti Nessie pokalbį</strong> jis prisijungia per UnlikeOtherAI, pasirenka <strong>Komandą</strong> ir pasirenka <strong>Tęsti</strong>.",
+      "Jis grįžta į svetainę ir gali užduoti savo klausimą."
+    ],
+    "after": [
+      "Jūsų svetainė niekada negauna jų prisijungimo duomenų ar profilio. Svetainė, kurios prisijungimas veikia kartu su Nessie, gali perduoti komandą, kurią asmuo jau pasirinko, todėl šių žingsnių jis praleis. Tam jūsų kūrėjai turi sukurti tą ryšį."
+    ]
+  },
+  "visitors": {
+    "title": "Leiskite savo produkto lankytojus",
+    "text": [
+      "Lankytojai be Nessie paskyros gali gauti pagalbą puslapyje, kai jūsų produktas jau juos patikrino. Tam reikia jūsų kūrėjų darbo: produkto serveris turi pasirašyti trumpalaikius žetonus privačiu raktu, atitinkančiu viešąjį raktą, kurį čia įregistruojate."
+    ],
+    "steps": [
+      "Prisijunkite prie Nessie per UnlikeOtherAI kaip administratorius ir atidarykite svetainės agentą.",
+      "Skiltyje <strong>Patvirtinti produkto lankytojai</strong> įveskite <strong>Neskaidrią produkto nuomininko nuorodą</strong>: nuo 16 iki 128 raidžių, skaičių, brūkšnelių ar apatinių brūkšnelių, žyminčių klientą jūsų produkte.",
+      "Įklijuokite <strong>Viešąjį pasirašymo raktą (JWK)</strong>, tai yra viešąjį RSA raktą.",
+      "Pasirinkite <strong>Leisti produkto lankytojus</strong>."
+    ],
+    "after": [
+      "Jūsų komandos DI kreditai apmoka šiuos lankytojus. Jie gauna pagalbą su puslapiu, o jų pokalbius išsaugo Nessie. Kai Nessie praneša, kad leidimą reikia atnaujinti, atnaujinkite jį. <strong>Išjungti produkto lankytojus</strong> tai nutraukia."
+    ]
+  },
+  "abilities": {
+    "title": "Ką agentas gali daryti puslapyje",
+    "items": [
+      "Perskaityti, kas matoma dabartiniame puslapyje, ir eiti matomomis nuorodomis tos pačios svetainės ribose.",
+      "Užpildyti laukus ir naudotis mygtukais bei kitais valdikliais, po vieną žingsnį.",
+      "Naudoti veiksmus, kuriuos puslapiui užregistravo jūsų kūrėjai.",
+      "Parodyti žmogui dabartinio vaizdo paveikslėlį. Pats asistentas paveikslėlio nemato."
+    ],
+    "after": [
+      "Jis veikia pagal lankytojo prieigą prie jūsų svetainės. Jis nepaiso paslėptų, privačių, slaptažodžių ir mokėjimo kortelių laukų. Jis negali skaityti puslapių, kuriuose žmogus nėra, ar tiesiogiai kviesti jūsų serverio. Veiksmas puslapyje dar nėra įrodymas, kad jūsų produktas jį išsaugojo, todėl paprašykite žmonių patikrinti svarbius pakeitimus."
+    ]
+  },
+  "teaching": {
+    "title": "Pamokykite jį procedūros",
+    "text": [
+      "Organizacijos savininkas arba administratorius komandos, kuriai priklauso svetainės agentas, gali pamokyti jį, kaip atlikti darbą svetainėje. Kitų žmonių pokalbiai tada naudoja išsaugotą informaciją."
+    ],
+    "steps": [
+      "Atidarykite pokalbį savo svetainėje, prisijungę su komanda, kuriai priklausote. Matote <strong>Mokymas įjungtas. Prieš išsaugant procedūros tikrinamos ar nėra privačios informacijos.</strong>",
+      "Paaiškinkite darbą ir paprašykite asistento įsiminti, kaip jį atlikti.",
+      "Perskaitykite žingsnius, kuriuos jis siūlo, tada pasirinkite <strong>Išsaugoti procedūrą</strong>."
+    ],
+    "after": [
+      "Nessie pirmiausia patikrina tekstą, ar jame nėra privačios informacijos. Jei jo negalima padaryti saugaus, rodoma žinutė <strong>Šios procedūros nepavyko išsaugoti. Pašalinkite privačią informaciją ir bandykite dar kartą.</strong> Išsaugota procedūra aprašo valdiklius ir žingsnius, o ne klientus ar įrašus. Kai keičiasi puslapio veiksmai, pamokykite jį iš naujo."
+    ]
+  },
+  "pays": {
+    "title": "Kas moka už DI naudojimą",
+    "items": [
+      "Nessie vartotojui, prisijungusiam savo paskyra, moka komanda, kurią jis pasirinko, pagal jos pačios modelio ir kreditų taisykles.",
+      "Jūsų produkto lankytojams moka komanda, kuri juos patvirtino.",
+      "Procedūros patikrinimas prieš išsaugant taip pat naudoja mokamas DI užklausas, net jei ji atmetama.",
+      "Kai kreditai baigiasi, pokalbis rodo atsiskaitymo žinutę. Kas tvarko atsiskaitymą, gali pridėti kreditų, o kiti nariai gali juos paprašyti."
+    ],
+    "after": [
+      "Viename svetainės agente per dešimt minučių sesija gali atlikti 60 užklausų ir procedūrų patikrinimų. Viena užklausa gali užtrukti iki 24 žingsnių."
+    ]
+  },
+  "remove": {
+    "title": "Ištrinti svetainės agentą",
+    "steps": [
+      "Atidarykite svetainės agentą ir pasirinkite <strong>Ištrinti nustatymą</strong>.",
+      "Patvirtinkite su <strong>Ištrinti nustatymą</strong>."
+    ],
+    "after": [
+      "Tai pašalina svetainės agentą ir jo nustatymus, o diegimo skriptas nebesijungia. Taip pat pašalinkite skriptą iš savo svetainės."
+    ]
+  },
+  "words": {
+    "title": "Ką reiškia žodžiai",
+    "terms": [
+      {
+        "term": "Svetainės agentas",
+        "meaning": "Vienas agentas ir jo nustatymai vienai svetainei."
+      },
+      {
+        "term": "Diegimo skriptas",
+        "meaning": "Kodo eilutė, kuri įdeda pokalbį į jūsų svetainę. Jame esantis id nurodo nustatymą ir pats savaime nesuteikia jokios prieigos."
+      },
+      {
+        "term": "Kilmė",
+        "meaning": "Interneto adreso pradžia: protokolas, serverio vardas ir prievadas be jokio kelio."
+      },
+      {
+        "term": "Procedūra",
+        "meaning": "Išsaugoti bendri žingsniai, kaip atlikti darbą jūsų svetainėje."
+      }
+    ]
+  },
+  "good": {
+    "title": "Verta žinoti",
+    "items": [
+      "Žmonėms, prisijungusiems prie Nessie, pokalbis tęsiasi naršyklės sesijos metu, o Nessie pokalbio įrašo nesaugo.",
+      "Pokalbis jūsų svetainėje nenaudoja agento dokumentų, atminties, įrankių ar privačių instrukcijų, net jei agentas pasiekiamas Nessie.",
+      "Atskiras svetainės agentas kiekvienam produktui atskiria jų nustatymus ir prieigą."
+    ]
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "intro": "Herkesin bir Kişisel Asistanı vardır. Bu, yalnızca sizin için ve sizin izinlerinizle çalışan bir ajandır; önce bir ajan kurmadan bir şeyleri bulmasını, yazmasını, planlamasını ya da takip etmesini isteyebilirsiniz.",
+  "where": {
+    "title": "Nerede bulunur",
+    "items": [
+      "Sol menüdeki <strong>Kişisel Asistan</strong>, onunla olan konuşmanızı açar.",
+      "O konuşmadaki arama düğmesi onunla bir sesli arama başlatır.",
+      "<strong>Yönetici</strong> → <strong>Ajanlar</strong> → <strong>Benim</strong> yolu sayfasını açar. Nessie onun bakımını yapar, bu yüzden kurulumu orada değiştirilemez. Kendi konuşmalarınızda kullandığı modeli seçebilirsiniz."
+    ]
+  },
+  "holds": {
+    "title": "Neler yapabilir",
+    "items": [
+      "Her zaman her yerleşik aracı içerir; sonradan eklenenler de dahildir, bu yüzden açacak bir şey yoktur. Belgeleri okur ve yazar, biletler ve projelerle çalışır, kişilere bakar ve kanallar oluşturur.",
+      "İşleri sonraya planlayabilir, bir toplantı bağlantısı oluşturabilir ve bir arama başlatabilir.",
+      "İzinlerinizle çalışır. Sizin okuyabildiğinizi okuyabilir, daha fazlasını değil.",
+      "Ajan tasarlamaz ya da silmez. Bir ajan isterseniz sizi <strong>Continue there</strong> bağlantısıyla Ajan Tasarımcısı’na yönlendirir.",
+      "Bilgisayarlarınızdan birini kullanmak için, o bilgisayarın <strong>Ajanlar</strong> sekmesinde ekleyin."
+    ],
+    "after": [
+      "E-posta göndermek gibi bir kişinin yapması gereken işler, bir kartta sizin onaylamanızı bekler. Bkz. <conversations>bir ajanla çalışmak</conversations>."
+    ]
+  },
+  "private": {
+    "title": "Özel konuşmanız",
+    "items": [
+      "Yalnızca siz okuyabilirsiniz. Orada asistan okuyabildiğiniz her şeyi kullanabilir ve yazdığı şey, siz paylaşana kadar sizin kalır.",
+      "Yinelenen bir plan gibi sürekli gelen şeyler, <strong>Devam edenler</strong> altında kendi konuşmalarını alır.",
+      "Bir şeyi onaylamanız gerekip o konuşmayı göremiyorsanız, kart buraya da gelir.",
+      "Portresini değiştirmek için ona sorun. Portresini yalnızca siz görürsünüz."
+    ]
+  },
+  "later": {
+    "title": "Planlar, tetikleyiciler ve izlemeler",
+    "items": [
+      "Ona bir şeyi sonra ya da tekrarlı olarak yapmasını söyleyin. Planladıklarınızı sorun ya da bir planı değiştirmesini veya durdurmasını isteyin. Bkz. <schedules>bir konuşmadan plan oluşturun</schedules>.",
+      "Tetikleyicileri her zaman özeldir. Onunla ana konuşması dışında bir konuşma açın ve orada neyin yayınlandığını görmek için <strong>Tetikleyiciler</strong> seçeneğini seçin.",
+      "Beklediğiniz bir e-posta ya da Slack yanıtı gibi bir şey geldiğinde size haber vermesini isteyin. İzler ve yalnızca eşleşen bir mesaj geldiğinde konuşur. Bkz. <watches>bir şey geldiğinde haber alın</watches>."
+    ]
+  },
+  "channel": {
+    "title": "Asistanınızı bir kanala ekleyin",
+    "steps": [
+      "Üyesi olduğunuz bir kanalı açın ve <strong>Ayrıntılar</strong> → <strong>Ajanlar</strong> seçeneğini seçin.",
+      "<strong>Asistanımı ekle</strong> düğmesine basın. Kanaldaki kişiler artık ona bir görev verebilir.",
+      "Onu çıkarmak için yanındaki <strong>Remove from channel</strong> düğmesine basın."
+    ],
+    "after": [
+      "Başkaları ortak konuşma hakkında ona soru sorabilir. Özel belgeleriniz özel kalır ve orada, onunla kendi konuşmanızdakine göre daha az şey yapabilir. Yeni bir yetkilendirmeye ihtiyacı olursa, onu kaldırıp yeniden ekleyin."
+    ]
+  },
+  "accounts": {
+    "title": "Bağlı hesaplar ve oturum açmalar",
+    "text": [
+      "Postanızı, takviminizi, Slack’i ve yapay zekâ planlarınızı bağlamak için hesap menünüzü açın → <strong>Ayarlarınız</strong> → <strong>Bağlı hesaplar</strong>. Bağladığınız bir posta kutusu, <strong>Erişimi olan ajanlar</strong> altında bunu kapatmadığınız sürece asistanınız için kullanılabilir."
+    ],
+    "items": [
+      "<strong>Kayıtlı tarayıcı oturum açmaları.</strong> <strong>Kişisel</strong> tarayıcınızda oturum açtığınız siteler, asistanınız ve kendi özel konuşmalarınızdaki kendi ajanlarınız için oturum açık kalır. Bkz. <signIns>oturum açmalar ve parolalar</signIns>.",
+      "<strong>Güvenli giriş.</strong> Bir sayfa parola ya da kod istediğinde bir kart gönderir. Yazdığınız şey sayfaya gider; asistan bunu asla görmez ve sohbette saklanmaz.",
+      "Hangi tarayıcı hesaplarını ve yapay zekâ planlarını bağladığınızı ona sorun. Hangilerinin var olduğunu söyleyebilir, anahtarlarını asla söylemez."
+    ]
+  },
+  "people": {
+    "title": "Birini bulun",
+    "text": [
+      "Asistanınızdan, ekibinizin güncel üye listesinde birini bulmasını isteyin; örneğin bir mesaj göndermeden önce bir ismin kime ait olduğunu. Yalnızca üzerinde çalıştığınız ekibe bakar."
+    ]
+  },
+  "supervised": {
+    "title": "Denetlenen bir üyeyseniz",
+    "items": [
+      "Kendi asistanınız her zaman sizin kullanımınızdadır ve ekibinizin yöneticileri onunla olan konuşmalarınızı okuyamaz.",
+      "Yöneticilerinizin belirlediği yönergeleri ve çalışma saatlerini izler.",
+      "E-posta, aramalar, sosyal medya, Müşteriler, bültenler, tarayıcı ya da bağlı uygulamaları kullanamaz ve ajan tasarlayamaz. Yine de kendi takviminizi ve ekibin haftasını okuyabilir."
+    ],
+    "after": [
+      "Bkz. <supervision>denetlenen üyeler</supervision>. Bir ekip yöneticisi, bir üye için kendi asistanına bir yönerge satırı eklemesini de isteyebilir."
+    ]
+  },
+  "good": {
+    "title": "Bilmeniz iyi olur",
+    "items": [
+      "Bir asistan, çalıştığınız ekipte size aittir. Başka bir ekibin onunla kendi konuşması vardır.",
+      "Başkalarının kullandığı bir ajan oluşturmak için bkz. <agents>ajanlar</agents>."
+    ]
+  }
+}

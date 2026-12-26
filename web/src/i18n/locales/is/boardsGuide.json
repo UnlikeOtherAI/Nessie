@@ -9,7 +9,7 @@
     "title": "Hvar þau eru",
     "items": [
       "Í <strong>Verkefnum</strong>, opnaðu verkefni og veldu <strong>Borð</strong>. Hvert borð er skráð undir; sjálfgefna borð verkefnisins opnast fyrst.",
-      "Í síma opnarðu verkefnið; borðin eru röð efst á borðinu.",
+      "Í síma, opnaðu verkefnið; borðin eru röð efst á borðinu. Sjá <phone>Borð og verkefni í síma</phone>.",
       "<strong>Búa til nýtt</strong> → <strong>Verkmiði</strong> bætir verkmiða við hvaða verkefni og borð sem er, hvar sem er í forritinu.",
       "Ef þú leitar að verkmiða eftir titli opnast hann á sínu borði."
     ]
@@ -38,8 +38,8 @@
   "boardSettings": {
     "title": "Stillingar borðs",
     "text": [
-      "Opnaðu borð og veldu <strong>Stilla</strong> → <strong>Stillingar borðs…</strong>. Flipar þess eru <strong>Almennt</strong>, <strong>Dálkar</strong>, <strong>Fylgjendur</strong>, <strong>Merkimiðar</strong>, <strong>Gerðir</strong> og <strong>Tengdar uppsprettur</strong>. Á <strong>Almennt</strong> endurnefnir þú borðið, breytir táknmynd þess og velur <strong>Gera að sjálfgefnu</strong> til að gera það að borðinu sem verkefnið opnast á.",
-      "Opnaðu deilingu í stillingum töflunnar og veldu teymi og heimild. Teymið getur skoðað, skoðað og skrifað athugasemdir, stofnað verkbeiðnir og breytt þeim sem hverjum og einum er úthlutað eða breytt öllum breytanlegum verkbeiðnum. Með heimild fyrir eigin verkbeiðnir er nýrri beiðni úthlutað til höfundar. Ef úthlutun breytist eða er felld niður getur viðkomandi enn lesið og skrifað athugasemdir. Breyttu eða afturkallaðu aðgang í línu teymisins. Sameiginlega taflan er í verkefnaskránni."
+      "Opnaðu borð og veldu <strong>Stilla</strong> → <strong>Stillingar borðs…</strong>. Flipar þess eru <strong>General</strong>, <strong>Dálkar</strong>, <strong>Fylgjendur</strong>, <strong>Merkimiðar</strong>, <strong>Gerðir</strong>, <strong>Tengdar uppsprettur</strong> og <strong>Deiling</strong>. Á <strong>General</strong> endurnefnir þú borðið, breytir tákninu þess og velur <strong>Gera sjálfgefið</strong> til að gera það að borðinu sem verkefnið opnast á.",
+      "Gestur sér ekki flipann <strong>Deiling</strong>. Sjá <share>Deila borði með öðru teymi</share> um hvað sá flipi gerir."
     ]
   },
   "columns": {
@@ -156,7 +156,7 @@
     ],
     "after": [
       "Staðfestingar færa aldrei verkmiða: þú getur fært hann í Lokið með óhakaðar staðfestingar. Þegar valinn er skjalatengill opnast skjalið í Skjölum, þar sem hægt er að sækja skrána; tengill veitir engum aðgang að skjali sem viðkomandi gat ekki opnað áður.",
-      "Verkflæði er strangara. Það getur ekki fært verkmiða í Lokið á meðan staðfesting er óhökuð, nema það hafi verið leyft í verkflæðinu með ástæðu sem birt er á verkmiðanum. Staðfestingar sem athuga lifandi vefinn halda verkmiðanum utan Lokið fyrir alla þar til þær standast."
+      "Vinnuflæði er strangara. Það getur ekki fært verkmiða í Done á meðan Eval er ekki hakað, nema það hafi verið leyft í vinnuflæðinu með ástæðu, sem birtist á verkmiðanum. Evals sem athuga lifandi vefsíðuna halda verkmiðanum úti af Done fyrir alla þar til þær standast. <live>Staðfesting í beinni</live> útskýrir hvernig á að setja þær upp."
     ]
   },
   "finish": {
@@ -312,5 +312,77 @@
       "alt": "Flipinn Almennt í stillingum borðs með heiti borðsins, táknmynd, athugasemd um að þetta sé sjálfgefna borðið, Verkefnastjóra-hlutann með hnappnum Setja upp með Verkefnastjóra, og Eyða borði.",
       "caption": "Stillingar borðs → Almennt, þar sem Verkefnastjórinn er."
     }
+  },
+  "shareBoard": {
+    "title": "Deila borði með öðru teymi",
+    "text": [
+      "Teymi eru aðskilin: annað teymi sér ekkert af þínu nema einhver deili því. Þú deilir einu borði í senn, af ásettu ráði, með öðru teymi sem þú tilheyrir. Það teymi fær þetta borð eitt, ekki verkefnið eða önnur borð þess."
+    ],
+    "steps": [
+      "Opnaðu borðið og veldu <strong>Stilla</strong> → <strong>Stillingar borðs…</strong> → <strong>Deiling</strong>. Ef þú sérð borðið en getur ekki breytt stillingum þess, veldu <strong>Stilla</strong> → <strong>Deiling</strong>.",
+      "Veldu <strong>Deila með fyrsta teyminu þínu</strong>, eða <strong>Deila borði</strong> ef borðið er þegar deilt.",
+      "Undir <strong>Teymi</strong>, veldu teymi. Listinn geymir hin teymin sem þú tilheyrir, þar á meðal teymi í öðrum stofnunum.",
+      "Undir <strong>Aðgangur</strong>, veldu hvað það teymi má gera.",
+      "Veldu <strong>Deila borði</strong>. Teymið birtist undir <strong>Teymi með aðgang</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Getur skoðað",
+        "meaning": "Lesa borðið, verkmiða þess og athugasemdir þeirra."
+      },
+      {
+        "term": "Getur skoðað og skrifað athugasemdir",
+        "meaning": "Bætt við athugasemdum á verkmiða líka."
+      },
+      {
+        "term": "Getur búið til og breytt eigin verkmiðum",
+        "meaning": "Getur líka búið til verkmiða, sem eru úthlutaðir þeim sem býr þá til, og breytt titli, lýsingu, dálki og forgangi verkmiða sem eru úthlutaðir þeim. Á öðrum verkmiðum, þar á meðal þeim sem hefur verið úthlutað aftur eða tekið úr úthlutun, geta þeir skoðað og skrifað athugasemdir."
+      },
+      {
+        "term": "Getur breytt",
+        "meaning": "Getur líka búið til verkmiða og breytt titli, lýsingu, dálki og forgangi hvaða verkmiða sem hægt er að breyta af deildu borði."
+      }
+    ],
+    "after": [
+      "Til að breyta eða ljúka aðgangi, veldu <strong>Breyta aðgangi</strong> við hlið teymisins, veldu annað stig eða <strong>Enginn aðgangur</strong>, og veldu <strong>Save</strong>.",
+      "Aðeins teymið sem á borðið getur breytt deilingu, og þú þarft að vera fullur meðlimur þess, ekki gestur. Hver sem getur opnað verkefnið getur veitt <strong>Getur skoðað</strong>. Hin þrjú stigin þurfa heimild til að breyta borðum verkefnisins."
+    ]
+  },
+  "sharedBoard": {
+    "title": "Opnaðu borð sem er deilt með teyminu þínu",
+    "steps": [
+      "Skiptu yfir í það teymi sem borðið var deilt með, veldu síðan <strong>Verkefni</strong> → <strong>Browse all projects</strong>.",
+      "Undir <strong>Borð deild með þessu teymi</strong>, veldu borðið. Hlutinn birtist aðeins þegar eitthvað hefur verið deilt.",
+      "Athugaðu merkið við hlið heiti borðsins, sem er aðgangsstig þitt. Litla myndin sýnir teymið sem borðið kom frá.",
+      "Veldu verkmiða til að lesa hann. Með réttum aðgangi geturðu skrifað athugasemd, breytt honum eða valið <strong>Nýtt verkefni</strong>."
+    ],
+    "after": [
+      "Deilt borð birtist sem listi, þar á meðal geymdir verkmiðar. Verkmiði sýnir titil, lýsingu, dálk, forgang og athugasemdir. Ábyrgðarmenn, merkimiðar, gerðir, viðhengi og tengd skjöl eru ekki sýnd.",
+      "Sumir verkmiðar er aðeins hægt að lesa: geymdir verkmiðar, sem taka einnig ekki við athugasemdum, verkmiðar tengdir GitHub, Jira, Linear eða Trello, og verkmiðar sem hafa fengið samþykki eða vinnuflæðisskref. Verkmiði sem þarfnast <live>staðfestingar í beinni</live> er ekki hægt að færa í Done fyrr en athugunin stenst.",
+      "Verkefnið sjálft er áfram lokað fyrir teyminu þínu. Gestir teymisins þíns fá ekki deild borð."
+    ]
+  },
+  "clientTicket": {
+    "title": "Verkmiði úr samtali í Viðskiptavinum",
+    "text": [
+      "Verkmiði sem var búinn til úr samtali við viðskiptavin segir <strong>Created from a Clients conversation</strong>. <strong>Opna samtal</strong> við hlið hans fer þangað, ef þú mátt lesa það samtal."
+    ],
+    "after": [
+      "Til að búa til slíkan, sjá <clients>Breyttu samtali í verkmiða</clients>."
+    ]
+  },
+  "phone": {
+    "title": "Borð og verkefni í síma",
+    "text": [
+      "iPhone- og Android-forritin eru með eigin skjái fyrir verkefni og borð."
+    ],
+    "items": [
+      "Þegar þú velur verkefni undir <strong>Verkefni</strong> opnast borð þess í síma og <strong>Yfirlit</strong> þess í spjaldtölvu. Flipar efst færa þig á milli hluta verkefnisins, þar á meðal <strong>Yfirlit</strong>, <strong>Borð</strong>, <strong>Skjöl</strong>, <strong>Mælaborð</strong> og <strong>Stillingar</strong>.",
+      "Þegar verkefni hefur fleiri en eitt borð, sitja heiti þeirra fyrir ofan verkmiðana. Í spjalda- og línusýn, veldu <strong>All</strong> eða dálkaheiti fyrir neðan þau til að þrengja listann að þeim dálki.",
+      "Plúshnappurinn bætir við verkmiða. Efst á borðinu geturðu síað það, opnað <strong>Stillingar borðs…</strong> og opnað valmynd til að samstilla tengdar uppsprettur, geyma lokið verkmiða, sjá meðlimi verkefnisins og <strong>New board…</strong>. Hvaða atriði birtast fer eftir borðinu og aðgangi þínum.",
+      "Verkmiði opnast sem blað. Eftir að þú breytir titli eða lýsingu, veldu <strong>Save</strong>.",
+      "Stillingar borðs hafa sömu flipa og á vefnum. Stillingar verkefnis bjóða <strong>General</strong>, <strong>Fólk</strong>, <strong>Boards</strong>, <strong>Fields</strong>, <strong>Computers</strong> og <strong>Live verification</strong>.",
+      "Borð sem deilt er með teyminu þínu eru skráð undir <strong>Borð deild með þessu teymi</strong> á skjánum <strong>Öll verkefni</strong>."
+    ]
   }
 }

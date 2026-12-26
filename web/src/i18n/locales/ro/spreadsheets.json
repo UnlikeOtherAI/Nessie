@@ -30,15 +30,44 @@
         "Pentru a utiliza foaia de calcul ca o listă cu coloane tastate, alegeți <strong>Faceți un tabel din acest </strong>. <tables>Importă-l în Tables</tables> pentru a lucra cu o copie separată a ultimei versiuni salvate."
       ]
     },
+    "openFile": {
+      "title": "Deschideți un fișier care este deja în Documente",
+      "text": [
+        "Un .xlsx, .csv sau .tsv poate fi în Documente ca fișier, nu ca tabel de calcul, de exemplu unul salvat dintr-o conversație. Îl puteți citi acolo și îl puteți transforma într-un tabel de calcul ca să-l modificați."
+      ],
+      "steps": [
+        "Deschideți meniul fișierului sau deschideți fișierul.",
+        "Alegeți <strong>Deschide ca tabel de calcul</strong>. Nessie citește fișierul și deschide un tabel de calcul nou în același dosar."
+      ],
+      "after": [
+        "Fișierul original rămâne unde este, neschimbat. Este diferit de aducerea unui fișier de pe calculator, care creează imediat un tabel de calcul. Ca să alegeți un fișier pentru un dosar, faceți clic dreapta pe o parte goală a dosarului și alegeți <strong>Dintr-un .xlsx, .csv sau .tsv</strong>.",
+        "Trebuie să aveți dreptul să editați dosarul. Un fișier .xls vechi are opțiunea estompată: salvați-l ca .xlsx și încărcați-l pe acela."
+      ]
+    },
     "edit": {
       "title": "Lucrați în grilă",
       "items": [
         "<strong>Formule și formatare.</strong> Formulele, formatele numerelor, fonturile, culorile, bordurile, rândurile și coloanele înghețate și mai multe foi într-un singur spreadsheet funcționează. <strong>Format</strong> arată sau ascunde bara de formatare.",
         "<strong>Sortare.</strong> Selectați un interval și apăsați <strong>Sortare…</strong>. Sortați după una sau mai multe coloane și bifați <strong>Data has header row</strong> ca titlurile să rămână sus.",
-        "<strong>Filtru.</strong> <strong>Filtru</strong> adaugă un filtru la fiecare coloană. Filtrați după valorile bifate sau după o condiție, precum <strong>Mai mare decât</strong> sau <strong>Textul conține</strong>. Banda de deasupra grilei listează filtrele folosite; <strong>Clear all</strong> le elimină.",
+        "<strong>Filtru.</strong> <strong>Filtru</strong> adaugă un filtru la fiecare coloană. Filtrați după valorile bifate sau după o condiție, precum <strong>Mai mare decât</strong> ori <strong>Textul conține</strong>. Banda de deasupra grilei listează filtrele folosite; <strong>Șterge tot</strong> le elimină. După ce valorile se schimbă, <strong>Aplică din nou</strong> verifică din nou rândurile față de filtre.",
         "<strong>Find &amp; replace.</strong> Căutați în această foaie, în toate foile sau într-un interval, cu opțiuni de potrivire a majusculelor, a celulelor întregi, de căutare în interiorul formulelor sau de folosire a expresiilor regulate.",
         "<strong>Fullscreen.</strong> Umple fereastra cu grila.",
         "<strong>Pe telefon sau tabletă.</strong> În aplicații, atingeți o celulă ca să o selectați și atingeți-o din nou ca să o editați. Trageți de mânerele rotunde ca să selectați un interval sau atingeți un antet pentru un rând ori o coloană întreagă. În timp ce scrieți o formulă, atingerea unei celule îi introduce adresa. Ca să schimbați lățimea unei coloane, selectați coloana și trageți de mânerul de pe antetul ei."
+      ]
+    },
+    "formulas": {
+      "title": "Folosiți formule și mai multe foi",
+      "text": [
+        "Scrieți o formulă într-o celulă sau în bara de formule de deasupra grilei, începând cu =. Ea poate face referire la celule de pe alte foi."
+      ],
+      "items": [
+        "<strong>Într-un browser.</strong> Filele de jos sunt foile. Folosiți butonul plus ca să adăugați una, iar dublu clic pe o filă o redenumește.",
+        "Faceți clic dreapta pe o filă, sau apăsați săgeata ei, ca să mutați foaia la stânga sau la dreapta, s-o redenumiți, s-o schimbați culoarea, s-o duplicați, s-o ascundeți sau s-o ștergeți. Ultima foaie vizibilă nu poate fi ascunsă sau ștearsă.",
+        "Butonul listei de foi, de lângă plus, listează fiecare foaie. Alegeți acolo o foaie ascunsă ca s-o afișați din nou.",
+        "<strong>În aplicații.</strong> <strong>Foi</strong> de sub grilă conține <strong>Adaugă foaie</strong>, <strong>Redenumește…</strong>, <strong>Duplică</strong>, <strong>Culoarea filei</strong>, <strong>Mută la stânga</strong>, <strong>Mută la dreapta</strong>, <strong>Ascunde</strong>, <strong>Afișați</strong> și <strong>Șterge</strong>."
+      ],
+      "after": [
+        "Aplicațiile nu calculează singure formulele. O formulă pe care o scrieți acolo apare cum ați scris-o până când Nessie trimite rezultatul înapoi, deci cât timp sunteți offline rămâne așa."
       ]
     },
     "together": {

@@ -1,0 +1,169 @@
+{
+  "purpose": {
+    "title": "Čemu služijo agenti spletnih mest",
+    "text": [
+      "Agent spletnega mesta je klepetalni pomočnik, ki ga dodate spletnemu mestu ali spletnemu izdelku. Pomaga osebi pri strani, na kateri je: lahko jo razloži, izpolni polja in uporabi njene gumbe, medtem ko ta gleda.",
+      "Vsako spletno mesto ima svojega agenta in nastavitve, spletnemu mestu pa dodate eno vrstico skripta."
+    ]
+  },
+  "where": {
+    "title": "Kje jih najdete",
+    "text": [
+      "Preklopite na ekipo, ki bo imela agenta spletnega mesta, odprite <strong>Admin</strong> in izberite <strong>Agenti spletnega mesta</strong>. Je tudi zavihek ob vaših agentih. Seznam prikazuje vsako <strong>Ime izdelka</strong>, <strong>Naslov spletnega mesta</strong> in <strong>Stanje</strong>."
+    ]
+  },
+  "before": {
+    "title": "Preden začnete",
+    "items": [
+      "Biti morate lastnik ali skrbnik organizacije. Vsak agent spletnega mesta pripada ekipi, ki ste jo izbrali.",
+      "Potrebujete spletno mesto, ki teče prek HTTPS in čigar strani ter politiko varnosti vsebine lahko spremenite.",
+      "Ljudje, ki uporabljajo klepet, potrebujejo račun Nessie in ekipo, razen če vaš izdelek sam potrjuje svoje obiskovalce. To je opisano spodaj."
+    ]
+  },
+  "add": {
+    "title": "Dodajte agenta spletnega mesta",
+    "steps": [
+      "V <strong>Agenti spletnega mesta</strong> izberite <strong>Dodaj agenta spletnega mesta</strong>.",
+      "Vnesite <strong>Ime izdelka</strong>, od 2 do 80 znakov. Klepet obiskovalcev pozna agenta po tem imenu.",
+      "Vnesite <strong>Naslov spletnega mesta</strong>: natančen izvor vašega spletnega mesta, kot je opisano pod Kateri naslovi delujejo.",
+      "Vklopite <strong>Na voljo v Nessie</strong>, če naj tudi vaša ekipa klepeta s tem agentom v Nessie ter mu dodaja orodja ali urnike. <strong>Odpri agenta</strong> vas nato popelje do njegovih nastavitev.",
+      "Dodajte <strong>Opombe o nastavitvi</strong>, če želite za skrbnike hraniti zapiske o spletnem mestu. Klepet na vašem spletnem mestu jih ne bere.",
+      "Izberite <strong>Shrani nastavitev</strong>. Če jo kasneje spremenite, odprite agenta, uredite <strong>Nastavitev izdelka</strong> in izberite <strong>Shrani spremembe</strong>."
+    ],
+    "after": [
+      "Shranjevanje ne začne preskusnega obdobja ali naročnine."
+    ]
+  },
+  "install": {
+    "title": "Dodajte skript na svoje spletno mesto",
+    "steps": [
+      "Odprite agenta spletnega mesta in poiščite <strong>Namestitev na vaše spletno mesto</strong>.",
+      "Kopirajte <strong>Namestitveni skript</strong>. Izgleda kot spodnja vrstica, namesto nadomestnega mesta pa je vaš lastni identifikator namestitve.",
+      "Dodajte ga na strani, kjer naj ljudje lahko prosijo za pomoč, nato naložite eno od teh strani."
+    ],
+    "after": [
+      "Skript privzeto prikaže svoj gumb, ki odpre klepet. Če želite klepet namesto tega postaviti v svoj element, dodajte <code>data-mount</code> z id-jem tega elementa in <code>data-launcher=\"false\"</code>. Skript se lahko naloži na poljubno število strani; vsako novo polno nalaganje strani začne nov klepet."
+    ]
+  },
+  "address": {
+    "title": "Kateri naslovi delujejo",
+    "items": [
+      "Uporabite natančen izvor: <code>https://</code>, ime gostitelja in – samo če ni običajna – vrata.",
+      "Izpustite poti, poizvedbe in nadomestne znake. Končna poševnica je sprejeta.",
+      "Vsaka poddomena je ločen naslov. Skript, registriran za eno, na drugi ne deluje.",
+      "Naslov mora uporabljati HTTPS."
+    ]
+  },
+  "policy": {
+    "title": "Dovolite v politiki varnosti vsebine",
+    "text": [
+      "Če vaše spletno mesto pošilja politiko varnosti vsebine, mora dovoliti skript, njegovo povezavo z API-jem in okvir klepeta. Na oblaku Nessie to pomeni te vnose:"
+    ],
+    "after": [
+      "Gumb klepeta uporablja tudi vrstične sloge, zato mora politika, ki jih prepoveduje, to dovoliti, da se gumb pravilno prikaže. Če gostite Nessie sami, uporabite svoje naslove API-ja in spletne aplikacije."
+    ]
+  },
+  "signIn": {
+    "title": "Kako se obiskovalec prijavi",
+    "steps": [
+      "Obiskovalec odpre klepet in vidi <strong>Prijavite se za uporabo klepeta.</strong> Izbere <strong>Prijava</strong>.",
+      "V oknu <strong>Poveži klepet Nessie</strong> se prijavi z UnlikeOtherAI, v polju <strong>Ekipni</strong> izbere ekipo in izbere <strong>Nadaljuj</strong>.",
+      "Vrne se na spletno mesto in lahko zastavi svoje vprašanje."
+    ],
+    "after": [
+      "Vaše spletno mesto nikoli ne prejme njihovih podatkov za prijavo ali profila. Spletno mesto, katerega lastna prijava deluje z Nessiejevo, lahko prevzame ekipo, ki jo je oseba že izbrala, tako da teh korakov ne opravi. Vaši razvijalci morajo to povezavo zgraditi."
+    ]
+  },
+  "visitors": {
+    "title": "Spustite obiskovalce svojega izdelka",
+    "text": [
+      "Obiskovalci brez računa Nessie lahko dobijo pomoč za stran, ko jih vaš izdelek že preveri. To zahteva delo vaših razvijalcev: strežnik izdelka mora podpisovati kratkotrajne žetone z zasebnim ključem, ki ustreza javnemu ključu, ki ga tukaj registrirate."
+    ],
+    "steps": [
+      "Prijavite se v Nessie z UnlikeOtherAI kot skrbnik in odprite agenta spletnega mesta.",
+      "Pod <strong>Preverjeni obiskovalci izdelka</strong> vnesite <strong>Neprozorno oznako ekipe izdelka</strong>: od 16 do 128 črk, številk, vezajev ali podčrtajev, ki predstavljajo stranko v vašem izdelku.",
+      "Prilepite <strong>Javni podpisni ključ (JWK)</strong>, javni ključ RSA.",
+      "Izberite <strong>Odobri obiskovalce izdelka</strong>."
+    ],
+    "after": [
+      "Za te obiskovalce plačujejo AI-kredite vaše ekipe. Dobijo pomoč pri strani, njihove pogovore pa shrani Nessie. Obnovite pooblastilo, ko Nessie navede, da ga je treba obnoviti. <strong>Onemogoči obiskovalce izdelka</strong> to konča."
+    ]
+  },
+  "abilities": {
+    "title": "Kaj lahko agent počne na strani",
+    "items": [
+      "Prebere, kar je vidno na trenutni strani, in sledi vidnim povezavam na istem spletnem mestu.",
+      "Izpolni polja ter uporablja gumbe in druge kontrolnike, korak za korakom.",
+      "Uporablja dejanja, ki jih je vaš razvijalec registriral za stran.",
+      "Osebi pokaže sliko trenutnega pogleda. Sam pomočnik slike ne vidi."
+    ],
+    "after": [
+      "Deluje z dostopom obiskovalca do vašega spletnega mesta. Izpušča skrita, zasebna, geselna polja in polja za plačilne kartice. Ne more brati strani, na katerih oseba ni, ali neposredno klicati vašega strežnika. Če nekaj naredi na strani, to še ni dokaz, da je vaš izdelek to shranil, zato prosite ljudi, naj preverijo pomembne spremembe."
+    ]
+  },
+  "teaching": {
+    "title": "Naučite ga postopka",
+    "text": [
+      "Lastnik organizacije ali skrbnik ekipe, ki ima agenta spletnega mesta, ga lahko nauči, kako na spletnem mestu opravi nalogo. Klepeti drugih ljudi nato uporabljajo shranjeno."
+    ],
+    "steps": [
+      "Odprite klepet na svojem spletnem mestu, prijavljeni z ekipo, ki je lastnik. Vidite <strong>Učenje je vklopljeno. Postopki se pred shranjevanjem preverijo za zasebne podatke.</strong>",
+      "Razložite nalogo in prosite pomočnika, naj si zapomni, kako jo opraviti.",
+      "Preberite korake, ki jih predlaga, nato izberite <strong>Shrani postopek</strong>."
+    ],
+    "after": [
+      "Nessie najprej preveri besedilo za zasebne podatke. Če ga ne more narediti varnega, pove: <strong>Tega postopka ni bilo mogoče shraniti. Odstranite zasebne podrobnosti in poskusite znova.</strong> Shranjeni postopek opisuje kontrolnike in korake, ne strank ali zapisov. Ko se dejanja na strani spremenijo, ga naučite znova."
+    ]
+  },
+  "pays": {
+    "title": "Kdo plačuje uporabo AI",
+    "items": [
+      "Za prijavljenega uporabnika Nessie plača ekipa, ki jo je izbral, po njenih lastnih pravilih za modele in kredite.",
+      "Za obiskovalce vašega izdelka plača ekipa, ki jih je pooblastila.",
+      "Preverjanje postopka pred shranjevanjem prav tako porabi plačane zahteve AI, tudi če je zavrnjeno.",
+      "Če krediti pošojo, klepet prikaže sporočilo o obračunu. Nekdo, ki upravlja obračun, lahko doda kredite, drugi člani pa jih lahko zahtevajo."
+    ],
+    "after": [
+      "Ena seja lahko pri enem agentu spletnega mesta v desetih minutah naredi 60 zahtev in preverjanj postopkov. Ena zahteva lahko traja do 24 korakov."
+    ]
+  },
+  "remove": {
+    "title": "Izbrišite agenta spletnega mesta",
+    "steps": [
+      "Odprite agenta spletnega mesta in izberite <strong>Izbriši nastavitev</strong>.",
+      "Potrdite z <strong>Izbriši nastavitev</strong>."
+    ],
+    "after": [
+      "S tem se odstrani agent spletnega mesta in njegova nastavitev, namestitveni skript pa preneha povezovati. Odstranite tudi skript s svojega spletnega mesta."
+    ]
+  },
+  "words": {
+    "title": "Kaj pomenijo besede",
+    "terms": [
+      {
+        "term": "Agent spletnega mesta",
+        "meaning": "En agent in njegova nastavitev za eno spletno mesto."
+      },
+      {
+        "term": "Namestitveni skript",
+        "meaning": "Vrstica kode, ki na vaše spletno mesto postavi klepet. Identifikator v njej določa nastavitev in sam po sebi ne daje dostopa."
+      },
+      {
+        "term": "Izvor",
+        "meaning": "Začetek spletnega naslova: protokol, ime gostitelja in vrata, brez poti."
+      },
+      {
+        "term": "Postopek",
+        "meaning": "Shranjeni splošni koraki za opravljanje naloge na vašem spletnem mestu."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobro je vedeti",
+    "items": [
+      "Za ljudi, prijavljene v Nessie, klepet traja za čas seje brskalnika, Nessie pa ne hrani prepisa.",
+      "Klepet na vašem spletnem mestu ne uporablja agentovih dokumentov, spominov, orodij ali zasebnih navodil, tudi če je agent na voljo v Nessie.",
+      "Ločen agent spletnega mesta za vsak izdelek drži njegovo nastavitev in dostop ločena."
+    ]
+  }
+}

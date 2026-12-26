@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Agents no longer stop after editing a draft they read",
+  "changes": [
+    "An agent that reads a draft document and then saves a change to it now finishes its work. Since mid-December the save worked but the run failed right after it.",
+    "The same applies when someone else edits the draft while the agent is working. Losing access to the document still stops the run."
+  ]
+}

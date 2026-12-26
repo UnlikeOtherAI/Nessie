@@ -1,0 +1,150 @@
+{
+  "purpose": {
+    "title": "Cad is féidir le gníomhairí agus le cláir naisctha a dhéanamh le Finance",
+    "text": [
+      "Is féidir le gníomhairí in Nessie obair airgeadais a ullmhú as do ríomhphost, do chomhaid agus do chóras cuntasaíochta. Is féidir le clár a nascann tú, mar Claude nó ChatGPT, do thaifid Finance a léamh agus athruithe a ullmhú. Fanann gach rud a thaifeadann airgead le duine, mura dtug tú cead do chlár cinntí ceadaithe a dhéanamh ar do shon."
+    ]
+  },
+  "where": {
+    "title": "Cá bhfaighear é",
+    "items": [
+      "Tá iarratais le ceadú ar leathanach Finance an taifid a mbeadh siad ag athrú: féach <approvals>Athbhreithnigh agus ceadaigh iarratas</approvals>.",
+      "Tá an gníomhaire <strong>CFO</strong> faoi <strong>Admin</strong> › <strong>Gníomhairí</strong> › <strong>Tógtha isteach</strong>.",
+      "Tá Xero faoi <strong>Apps</strong> › <strong>Xero</strong>."
+    ]
+  },
+  "before": {
+    "title": "Sula dtosaíonn tú",
+    "text": [
+      "Glac le téarmaí Finance agus seiceáil do rochtain Finance: féach <finance>Finance: tosaigh anseo</finance>. Ní fhaigheann gníomhaire nó clár riamh níos mó rochtana ná an duine a ghníomhaíonn sé ar a shon."
+    ]
+  },
+  "approvals": {
+    "title": "Athbhreithnigh agus ceadaigh iarratas",
+    "text": [
+      "Nuair a ullmhaíonn clár naisctha iontráil airgid, sínithe nó doiciméad eisithe, ní athraíonn aon rud go dtí go gceadaíonn duine é. Tugann an clár nasc chuig an iarratas de ghnáth."
+    ],
+    "items": [
+      "<strong>gCeaduithe an leabhair airgid</strong>: ar <cash>Cuntais, Idirbhearta, an idirbheart, an admháil nó an iontráil sceidealta</cash>, agus ar <bank>athmheaitseáil bainc</bank> le haghaidh iarratas ráitis agus meaitseála.",
+      "<strong>Ceadanna iníoctha</strong>: ar an <suppliers>soláthraí nó bille</suppliers>.",
+      "<strong>Ceadanna na leabhar</strong>: ar an <ledger>Leabhar ginearálta</ledger>.",
+      "Sonrasc, nótaí creidmheasa, fianaise, PDF a sheoladh ar ríomhphost, íocaíochtaí a fuarthas, leithdháiltí, aisíocaíochtaí, díospóidí, an t-eisitheoir agus sraitheanna uimhreacha: ar an <invoicing>leathanach an dréacht, an doiciméid, na híocaíochta nó an tsocraithe eisitheora sin</invoicing>.",
+      "Úinéireacht leabhar Xero: faoi <strong>Iarratais úinéireachta</strong> in <strong>Apps</strong> › <strong>Xero</strong> › <strong>Forbhreathnú</strong>."
+    ],
+    "after": [
+      "Oscail an t-iarratas agus seiceáil na suimeanna, na cuntais, na dátaí, an soláthraí nó an custaiméir agus na comhaid a thaispeánann sé. Roghnaigh <strong>Ceadaigh</strong> chun é a chur i gcrích, nó <strong>Diúltaigh</strong>. Léann an t-iarratas ansin <strong>Ceadaithe</strong> nó <strong>Diúltaithe</strong>; léann ceann a tarraingíodh siar nó a fágadh ró-fhada <strong>Cancelled</strong> nó <strong>Imithe in éag</strong>.",
+      "Teastaíonn an cead Finance céanna le ceadú agus atá le gníomh a dhéanamh duit féin. Má cheadaíonn tú aistriú, nuashonraítear an leabhar airgid amháin agus ní sheoltar aon airgead."
+    ]
+  },
+  "connectXero": {
+    "title": "Nasc Xero",
+    "text": [
+      "Is roghnach Xero: oibríonn Finance in Nessie gan é. Nasc é nuair is mian leat go n-oibreoidh gníomhaire i do leabhair Xero."
+    ],
+    "steps": [
+      "Oscail <strong>Apps</strong> › <strong>Xero</strong> agus roghnaigh <strong>Nasc</strong>.",
+      "Logáil isteach i Xero thú féin agus roghnaigh an eagraíocht.",
+      "Oscail an gníomhaire ar cheart dó Xero a úsáid agus, ar a chluaisín <strong>Uirlisí</strong>, ceadaigh na huirlisí Xero a theastaíonn uaidh."
+    ],
+    "after": [
+      "Léann uirlisí Xero an eagraíocht, an chairt chuntas, rátaí cánach, teagmhálacha agus billí soláthraí. Is féidir leo teagmhálacha a chruthú, billí soláthraí dréacht a chruthú agus a chur in eagar, agus comhad suas le 10 MB a cheangal le bille. Ní cheadaíonn ná ní íocann na huirlisí seo billí. Ar nasc roinnte logálann gach duine isteach lena chuntas Xero féin."
+    ]
+  },
+  "books": {
+    "title": "Abair cén fhoireann a bhfuil leabhair Xero aici",
+    "text": [
+      "Cuireann dearbhú úinéireachta taifid díolacháin den eagraíocht Xero in áirithe do fhoireann Nessie amháin. Ní ligeann sé d’aon duine na taifid sin a léamh nó a athrú, agus ní theastaíonn sé ó ghníomhairí chun na huirlisí Xero a úsáid. Teastaíonn uait Finance books View agus Admin don fhoireann; mura bhfuil iad agat, tairgeann an leathanach <strong>Rialacha rochtana</strong>."
+    ],
+    "steps": [
+      "Oscail <strong>Apps</strong> › <strong>Xero</strong> › <strong>Forbhreathnú</strong> agus, faoi <strong>Úinéireacht leabhar</strong>, roghnaigh <strong>Connection</strong>.",
+      "Roghnaigh <strong>Athbhreithnigh úinéireacht</strong> agus seiceáil an fhoireann, na leabhair Xero agus an nasc.",
+      "Cuir marc sa bhosca <strong>Deimhním go mbaineann gach taifead díolacháin ábhartha sna leabhair Xero seo leis an bhfoireann Nessie seo.</strong> Roghnaigh <strong>Sábháil an dearbhú</strong>, ansin <strong>Deimhnigh úinéireacht</strong>."
+    ],
+    "after": [
+      "Ní féidir ach le foireann Nessie amháin ar shuiteáil na leabhair Xero chéanna a shealbhú. <strong>Cuir an dearbhú ar scor</strong> a chríochnaíonn é; coinnítear an stair."
+    ]
+  },
+  "cfo": {
+    "title": "Cuir an gníomhaire CFO ag obair",
+    "text": [
+      "<strong>CFO</strong> is gníomhaire tógtha isteach le cuntasaíocht. Tógann sé agus coinníonn sé leabhair chuideachta as taifid iarbhír, mar ríomhphost, stair ordaithe siopa agus an córas cuntasaíochta a nascann tú. Ní cuntasóir ná comhairleoir cánach é."
+    ],
+    "steps": [
+      "Oscail <strong>Admin</strong> › <strong>Gníomhairí</strong> › <strong>Tógtha isteach</strong>, roghnaigh <strong>CFO</strong> agus <strong>Oscail comhrá</strong>.",
+      "Abair cén chuideachta, cén tréimhse, cén córas cuntasaíochta agus cé na tíortha a chlúdaíonn an obair.",
+      "Freagair an mian leat dréacht amháin, a ullmhaíonn taifid duit le hathbhreithniú, nó ullmhú taifead iomlán, a dhéanann na céimeanna cuntasaíochta a aontaíonn tú freisin.",
+      "Freagair a chuid ceisteanna de réir mar a thagann siad. Scríobhann sé do chinntí isteach i rialacha, ionas nach bhfiafraíonn sé faoi dhó, agus coinníonn sé clár de gach ceannach."
+    ],
+    "after": [
+      "Féachann CFO ar na rialacha reatha do do thír sula dtosaíonn sé agus tugann sé faoi deara a fhoinsí. Tá gníomhaire eile aige a athríomhaíonn a fhigiúirí sula n-úsáideann sé iad. Sula ndéanann sé aon íocaíocht taispeánann sé duit an faighteoir, an suim, an airgeadra, an cuntas agus an aidhm, agus fanann sé le do fhreagra; is treoir é seo a leanann sé, ní glas sa bhogearraí, mar sin seiceáil cad é a bhfuil rochtain aige air. Ní logálann sé isteach mar thú, agus ní chuireann sé filleadh cánach isteach: déanann tusa nó do chuntasóir é sin.",
+      "Chun rialacha seasta a thabhairt dó, foilsigh doiciméad dar teideal <strong>finance.md</strong> i spás Doiciméad a fheiceann do fhoireann. Sáraíonn <strong>finance.md</strong> i dtionscadal an ceann atá ag an bhfoireann. Coinnigh gearr é: ní lódáiltear ach tús ceann fada."
+    ]
+  },
+  "files": {
+    "title": "Fiafraigh de ghníomhaire faoi do fhigiúirí airgeadais",
+    "text": [
+      "Ní féidir le gníomhairí in Nessie, CFO san áireamh, na taifid ar leathanaigh Airgeadais a léamh ná a athrú. Tabhair comhad dóibh."
+    ],
+    "steps": [
+      "Oscail <strong>Airgeadas</strong> › <strong>Tuairiscí</strong>, roghnaigh an tréimhse agus <strong>Cuir an tréimhse i bhfeidhm</strong>.",
+      "Faoi <strong>Onnmhairiú cuntasóra</strong>, roghnaigh <strong>Reoigh an onnmhairiú</strong>, ansin íoslódáil an <strong>CSV</strong>.",
+      "Ceangail an comhad i gcomhrá príobháideach leis an ngníomhaire agus cuir do cheist, mar shampla cé na billí atá thar am, nó achoimre de réir soláthraí."
+    ],
+    "after": [
+      "Clúdaíonn an onnmhairiú an tréimhse a roghnaigh tú agus liostálann sé aon chuid a d’fhág sé ar lár, mar sin abair cén tréimhse atá i gceist agat. Is féidir le gach duine a léann an comhrá an comhad a oscailt."
+    ]
+  },
+  "programs": {
+    "title": "Úsáid Airgeadas ó chlár naisctha",
+    "text": [
+      "Nasc Claude, ChatGPT nó clár eile mar atá cur síos air i <connect>Nasc aip le Nessie</connect>. Oibríonn sé i bhfoireann amháin ag an am, mar tusa."
+    ],
+    "terms": [
+      {
+        "term": "Léigh Airgeadas",
+        "meaning": "Is féidir leis an gclár an leabhar airgid, admhálacha, ráitis bhainc, tuairiscí, dréacht sonrasc, sonraisc, nótaí creidmheasa agus íocaíochtaí a léamh a cheadaíonn do chead. Teastaíonn <strong>Léigh Custaimeirí</strong> freisin le sonraí custaiméirí."
+      },
+      {
+        "term": "Ullmhaigh taifid Airgeadais",
+        "meaning": "Is féidir leis admhálacha, soláthraithe, catagóirí, iontrálacha sceidealta, meaitseálacha, socruithe tuairiscithe, onnmhairiú agus dréacht sonrasc a shábháil, agus iarratais le ceadú agatsa a ullmhú."
+      },
+      {
+        "term": "Déan cinntí ceadaithe ar do shon",
+        "meaning": "Is féidir leis iarratais a cheadú nó a dhiúltú i d’ainm, iarratais Airgeadais san áireamh. Fág as seo má theastaíonn uait gach taifead airgid a cheadú tú féin."
+      }
+    ],
+    "after": [
+      "Le Léigh Airgeadas agus Ullmhaigh taifid Airgeadais amháin, fanann na nithe seo le duine: airgead a thaifeadadh, admháil a phostáil nó a neamhniú, ráiteas a shíniú, billí soláthraí agus a n-íocaíochtaí, iontrálacha leabhair agus dúnadh tréimhse, agus sonraisc a eisiúint agus a sheoladh ar ríomhphost. Oscaílonn an clár iarratas ina leith.",
+      "Ní fheiceann cúntóir brabhsálaí ar leathanach Airgeadais ach teideal an leathanaigh agus nascleanúint Airgeadais, ní do thaifid."
+    ]
+  },
+  "words": {
+    "title": "Cad atá i gciall na bhfocal",
+    "terms": [
+      {
+        "term": "Ar feitheamh",
+        "meaning": "Ag fanacht ar chinneadh duine."
+      },
+      {
+        "term": "Ceadaithe",
+        "meaning": "D’aontaigh duine agus rinneadh an t-athrú."
+      },
+      {
+        "term": "Diúltaithe",
+        "meaning": "Diúltaíodh don iarratas; níor athraigh aon rud."
+      },
+      {
+        "term": "Imithe in éag",
+        "meaning": "Níor chinn éinne in am."
+      }
+    ]
+  },
+  "good": {
+    "title": "Go maith le fios",
+    "items": [
+      "Baineann taifid Airgeadais leis an bhfoireann roghnaithe, agus ní théann aon iarratas chuig foireann eile.",
+      "Ní bogann Nessie airgead. Ní athraíonn taifeadadh íocaíochta nó ceadú aistrithe ach na leabhair.",
+      "Seiceáil na figiúirí a tháirgeann gníomhaire sula mbraitheann tú orthu nó sula seolann tú iad."
+    ]
+  }
+}

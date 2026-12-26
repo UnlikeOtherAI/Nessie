@@ -1,0 +1,202 @@
+{
+  "intro": "Bu sayfayı, insanların ve programların Nessie’nize nasıl girdiğini görmek, gizli anahtarları saklamak, tanımadığınız bir oturumu sonlandırmak ve bir ekipte neyin yapıldığını denetlemek için kullanın.",
+  "where": {
+    "title": "Nerede bulunur",
+    "items": [
+      "<strong>Yönetici</strong> → <strong>Güvenlik</strong> sayfasını açın.",
+      "Kendi anahtarlarınız, programlarınız ve oturumlarınız için hesap menüsünü açın → <strong>Ayarlarınız</strong> → <strong>Güvenlik</strong>."
+    ],
+    "after": [
+      "Herkes <strong>erişim keys</strong>, <strong>Nessie MCP</strong> ve <strong>Etkin oturumlar</strong> bölümlerini görür. <strong>Tek oturum açma</strong>, <strong>Denetim günlüğü</strong> ve <strong>Belge paylaşımı</strong> ise kuruluşu yöneten kişilere yöneliktir."
+    ]
+  },
+  "signIn": {
+    "title": "Oturum açma nasıl çalışır",
+    "text": [
+      "Nessie’niz insanları UnlikeOtherAI üzerinden oturum açtırdığında, bu hizmet parolanızı ve iki adımlı doğrulamanızı yönetir ve bunları orada değiştirirsiniz. Bu olmadan kurulan bir sistem kendi hesaplarını tutar; parolalar Nessie tarafından saklanır.",
+      "Kayıtlı bir anahtarı gösterdiğinizde Nessie kimlik doğrulayıcınızdan bir kod isteyebilir. Bkz. <showKey>Bir anahtarı gösterin ya da kopyalayın</showKey>. Oturum açamıyorsanız, bkz. <problems>Oturum açma sorunları</problems>."
+    ]
+  },
+  "sso": {
+    "title": "Tek oturum açmayı denetleyin",
+    "text": [
+      "Sahipler ve yöneticiler, kuruluşunuzun insanları kendi kimlik sağlayıcısı üzerinden oturum açtırıp açtırmadığını görebilir. Bağlantı UnlikeOtherAI’de kurulur ve değiştirilir, Nessie’de değil."
+    ],
+    "steps": [
+      "<strong>Yönetici</strong> → <strong>Güvenlik</strong> → <strong>Tek oturum açma</strong> yolunu açın.",
+      "Her bağlantının durumunu <strong>Kimlik sağlayıcıları</strong> altında, kuralı ise <strong>Gerekli oturum açma</strong> altında okuyun.",
+      "Bunlardan birini değiştirmek için kuruluşun UnlikeOtherAI sahibi <strong>UnlikeOtherAI’de yönet</strong> düğmesine basar."
+    ],
+    "after": [
+      "Gerekli oturum açma üç kuraldan biridir: insanlar yine de izin verilen diğer yöntemleri kullanabilir, doğrulanmış bir kuruluş e-posta alan adına sahip insanlar tek oturum açmayı kullanmak zorundadır ya da kuruluştaki herkes zorundadır. UnlikeOtherAI kullanmayan bir kurulumda kuruluş tek oturum açması yoktur."
+    ]
+  },
+  "sessions": {
+    "title": "Bir cihazın oturumunu kapatın",
+    "steps": [
+      "<strong>Güvenlik</strong> bölümünü açın ve <strong>Etkin oturumlar</strong> seçeneğini seçin. Hesabınızda oturum açık olan cihazları ve her birinin en son ne zaman etkin olduğunu listeler.",
+      "Kullanmadığınız ya da tanımadığınız bir cihazı bulun ve <strong>Oturumu kapat</strong> düğmesine basın.",
+      "<strong>Bu cihazın oturumu kapatılsın mı?</strong> onayını verin. O cihazın oturumu hemen kapatılır."
+    ],
+    "after": [
+      "Kullandığınız cihaz <strong>Bu cihaz</strong> olarak işaretlenir. Yalnızca bunun oturumunu kapatmak için hesap menüsündeki <strong>Oturumu kapat</strong> seçeneğini kullanın."
+    ]
+  },
+  "password": {
+    "title": "Parolanızı değiştirin",
+    "text": [
+      "Bu, kendi hesaplarını tutan kurulumlar için geçerlidir. Sizinki bir kimlik sağlayıcısı üzerinden oturum açtırıyorsa, parolayı o sağlayıcıyla değiştirin."
+    ],
+    "steps": [
+      "<strong>Güvenlik</strong> → <strong>Etkin oturumlar</strong> yolunu açın ve <strong>Parola</strong> bölümünü bulun.",
+      "<strong>Mevcut parola</strong> alanına mevcut parolanızı, ardından en az 8 karakterlik bir <strong>Yeni parola</strong> girin ve <strong>Yeni parolayı onayla</strong> altında yeniden girin.",
+      "<strong>Parolayı değiştir</strong> düğmesine basın."
+    ]
+  },
+  "keys": {
+    "title": "Bir anahtar ekleyin",
+    "text": [
+      "Erişim anahtarı, bir hizmet için bir jeton gibi kaydedilmiş bir gizli bilgidir; ajanlar bunu, siz bir konuşmaya yapıştırmadan kullanabilir."
+    ],
+    "steps": [
+      "<strong>Güvenlik</strong> → <strong>erişim keys</strong> yolunu açın ve <strong>Bir anahtar ekle</strong> düğmesine basın.",
+      "<strong>Gizli anahtar</strong> adını girin: sırrın adı, büyük harfler, rakamlar ve alt çizgiler, bir harfle başlayarak. Sonra <strong>Değer</strong> alanına değerini girin.",
+      "Yardımcı olacaksa bir <strong>Kullanıcı adı</strong>, <strong>Web adresi</strong> ve <strong>Not</strong> ekleyin.",
+      "<strong>Kullanılabilir olduğu</strong> altında <strong>Yalnızca ben</strong>, <strong>Bir proje</strong>, <strong>Bu ekip</strong> ya da <strong>Tüm kuruluş</strong> seçeneğini seçin.",
+      "<strong>Gizli anahtarı kaydet</strong> düğmesine basın."
+    ],
+    "after": [
+      "Bir projeye, bir ekibe ya da kuruluşa anahtar kaydedebilmek için yalnızca bir kuruluş sahibi ya da yöneticisi yetkilidir. Diğer herkesin anahtarı kendi anahtarı olarak kaydedilir.",
+      "Bir anahtarı göstermek, kopyalamak ya da düzenlemek için bkz. <showKey>Bir anahtarı gösterin ya da kopyalayın</showKey> ve <editKey>Bir anahtarı düzenleyin</editKey>."
+    ]
+  },
+  "precedence": {
+    "title": "Hangi anahtarın kullanıldığını bilin",
+    "text": [
+      "Aynı gizli anahtar birden fazla düzeyde kaydedilebilir. Sıra kuruluş, ekip, proje, ardından sizin kendinizinkidir. En belirli olan kazanır.",
+      "Bunu önlemek için bir sahip ya da yönetici, paylaşılan bir anahtarı kaydederken <strong>Geçersiz kılmayı önle</strong> seçeneğini açar. O zaman daha geniş anahtar kazanır ve aynı adla yeni bir anahtar bunun altına eklenemez."
+    ],
+    "items": [
+      "<strong>Nereden geldiği</strong>, kullanımdaki anahtar için <strong>Etkin</strong> ve geçersiz kılmayı önleyen bir anahtar için <strong>Kilitli</strong> gösterir.",
+      "Soluk görünen bir anahtar kullanımda olan değildir. Sütun, onu neyin geçersiz kıldığını ya da kilitlediğini söyler."
+    ]
+  },
+  "revoke": {
+    "title": "Bir anahtarı iptal edin",
+    "steps": [
+      "Anahtarı <strong>erişim keys</strong> altında bulun ve <strong>İptal et</strong> düğmesine basın.",
+      "<strong>Bu anahtarı iptal et?</strong> onayını <strong>Gizli anahtarı iptal et</strong> ile verin. Anahtar, kullanıldığı her yerde çalışmayı durdurur."
+    ],
+    "after": [
+      "Kendi anahtarlarınızı iptal edebilirsiniz. Kuruluş sahipleri ve yöneticileri paylaşılanları iptal edebilir. İptal edilmiş ve süresi dolmuş anahtarları görmek için <strong>İptal edilenleri göster</strong> seçeneğini açın."
+    ]
+  },
+  "programs": {
+    "title": "Sizin adınıza oturum açan programları yönetin",
+    "text": [
+      "ChatGPT, Claude ya da bir kodlama ajanı gibi bir program, Nessie MCP üzerinden sizin adınıza oturum açabilir. Sizin erişiminizle çalışır. Bkz. <connect>Ajanınızı Nessie’ye bağlayın</connect>."
+    ],
+    "steps": [
+      "<strong>Güvenlik</strong> → <strong>Nessie MCP</strong> yolunu açın.",
+      "<strong>Sizin adınıza oturum açmış programlar</strong> bölümünü okuyun: her programın <strong>Aktif</strong>, <strong>Süresi doldu</strong> veya <strong>İptal edildi</strong> durumunu ve ne zaman sona ereceğini görün.",
+      "Bir programa basarak neler yapabildiğini, hangi ekip ve posta kutularına erişebildiğini ve en son ne zaman kullanıldığını görün.",
+      "Erişimini sonlandırmak için <strong>İptal et</strong> düğmesine basın."
+    ],
+    "after": [
+      "Erişim, gösterilen tarihe kadar veya iptal edilene ya da 90 gün kullanılmayana kadar sürer.",
+      "Bir komut satırı ajanını eşleştirmek için <strong>Bir ajan eşleştir</strong> düğmesine basın, aracın gösterdiği <strong>Eşleştirme kodu</strong>nu girin, neler yapabileceğini okuyun ve <strong>İzin ver</strong> düğmesine basın. Bu aracı az önce kendiniz çalıştırdıysanız izin verin."
+    ]
+  },
+  "codingSessions": {
+    "title": "Programların kodlama oturumu başlatmasına izin verin",
+    "text": [
+      "Bu, <strong>Kodlama çalışmasını yönet</strong> iznine sahip, kendi etkin programınız için sunulur."
+    ],
+    "steps": [
+      "<strong>Sizin adınıza oturum açmış programlar</strong> bölümünden programı açın.",
+      "<strong>Kodlama oturumları başlat</strong> altında bir <strong>T3 ortamı</strong> ve bir <strong>Nessie ajanı</strong> seçin.",
+      "<strong>Başlatmaya izin ver</strong> düğmesine basın. Daha sonra geri almak için o bölümdeki <strong>İptal et</strong> düğmesine basın."
+    ]
+  },
+  "organisationPrograms": {
+    "title": "Kuruluş için eşleştirilmiş programları yönetin",
+    "text": [
+      "Kuruluş yöneticileri, Yönetici'deki <strong>Nessie MCP</strong> sekmesinde <strong>Kuruluşun eşleştirilmiş ajanları</strong>nı görür. Her kayıt, <strong>Çalıştığı kişi</strong> bilgisini gösterir ve iptal edilebilir.",
+      "<strong>Ajan eşleştirmeye izin ver</strong> kapatılırsa yeni programların onayı durur. Zaten eşleştirilmiş programlar da kapalıyken kuruluşun ekiplerinde işlem yapamaz."
+    ]
+  },
+  "audit": {
+    "title": "Denetim günlüğünde arama yapın",
+    "text": [
+      "Yöneticiler ve kuruluş sahipleri kimin neyi yaptığını görebilir. Günlük, çalıştığınız ekibi ve kuruluşun tamamıyla ilgili kayıtları gösterir. Başka bir ekibi görmek için o ekibe geçin."
+    ],
+    "steps": [
+      "<strong>Yönetici</strong> → <strong>Güvenlik</strong> → <strong>Denetim günlüğü</strong> bölümünü açın.",
+      "<strong>Kim</strong>, <strong>Kalem</strong>, <strong>Nerede</strong>, <strong>Kimden</strong> ve <strong>Kime</strong> alanlarıyla daraltın; <strong>Tümü</strong>, <strong>Başarılı</strong>, <strong>Reddedildi</strong> veya <strong>Başarısız</strong> seçeneklerinden birini seçin.",
+      "Bir kayda basarak açın. <strong>Filtreleri temizle</strong> tüm kayıtları yeniden gösterir."
+    ],
+    "after": [
+      "<strong>Kim</strong> listesinde en çok etkin olan 100 kişi ve program yer alır."
+    ]
+  },
+  "entry": {
+    "title": "Bir denetim kaydını okuyun",
+    "items": [
+      "<strong>Ne oldu</strong>: ne zaman, kim, ne, sonucu ve nedeni; ayrıca ilgili kayıt, ekip, proje veya sohbet.",
+      "<strong>Ayrıntılar</strong>: işlemle birlikte kaydedilen diğer her şey.",
+      "<strong>Kayıt</strong>: işlem kodu, eylemi yapan kişi, istek, IP adresi, tarayıcı veya uygulama ve kayıt numarası.",
+      "<strong>İlgili</strong>: aynı kişinin veya aynı işlemin diğer kayıtları."
+    ]
+  },
+  "verify": {
+    "title": "Denetim günlüğünü kontrol edin ve dışa aktarın",
+    "steps": [
+      "<strong>Bütünlüğü doğrula</strong> düğmesine basın. Kuruluşun her kaydını bir öncekiyle karşılaştırır.",
+      "Sonucu okuyun. Tüm kayıtların doğrulandığını, doğrulamadan önceki kaç eski kaydın kontrol edilemediğini veya izin yolunun nerede uyuşmadığını gösterir. Görmek için <strong>Bu kaydı aç</strong> düğmesine basın.",
+      "Bir kopya almak için filtrelerinizi ayarlayın ve <strong>Dışa aktar</strong> düğmesine basın. Eşleşen her kaydın CSV dosyasını alırsınız; hiçbir filtre ayarlanmadıysa hepsini."
+    ],
+    "after": [
+      "Uyuşmayan bir iz, bir kaydın değiştirildiği, silindiği, eklendiği veya taşındığı anlamına gelir. Her dışa aktarma da günlükte kaydedilir."
+    ]
+  },
+  "sharing": {
+    "title": "Belgelerin bağlantıyla paylaşımını yönetin",
+    "text": [
+      "Bağlantı, birinin oturum açmadan bir belgeyi açmasına izin verir. Kapatmadığınız sürece buna izin verilir. Bir belgeyi paylaşmak için <shareDocument>Belgeyi bağlantıyla paylaşma</shareDocument> bölümüne bakın."
+    ],
+    "steps": [
+      "<strong>Yönetici</strong> → <strong>Güvenlik</strong> → <strong>Belge paylaşımı</strong> bölümünü açın.",
+      "Kuruluş için <strong>Bağlantıyla paylaşıma izin ver</strong> ayarını yapın. Ekipler aksini seçmedikçe buna uyar. Ekiplerin seçim yapmasını önlemek için <strong>Her ekip için aynı</strong> seçeneğini açın.",
+      "İçinde bulunduğunuz ekip için <strong>Bu ekipte bağlantıyla paylaşıma izin ver</strong> ayarını yapın.",
+      "Bağlantıyla paylaşılanların listesini kontrol edin. Bir bağlantıyı herkes için sonlandırmak üzere <strong>Paylaşmayı durdur</strong> düğmesine basın."
+    ],
+    "after": [
+      "Paylaşım kapalıyken mevcut bağlantılar açılmaz."
+    ]
+  },
+  "words": {
+    "title": "Sözcüklerin anlamı",
+    "terms": [
+      {
+        "term": "Oturum",
+        "meaning": "Oturum açılmış tek bir cihaz veya tarayıcı."
+      },
+      {
+        "term": "Erişim anahtarı",
+        "meaning": "Nessie'nin ve ajanlarının kullanabileceği kayıtlı bir gizli bilgi."
+      },
+      {
+        "term": "Gizli anahtar",
+        "meaning": "Hangisinin geçerli olacağını belirlemek için kullanılan erişim anahtarının adı."
+      },
+      {
+        "term": "Eşleştirilmiş program",
+        "meaning": "Sizin adınıza Nessie'de çalışmasına izin verdiğiniz program."
+      },
+      {
+        "term": "Reddedildi",
+        "meaning": "Denetim günlüğünde: bir şey denendi ama izin verilmedi."
+      }
+    ]
+  }
+}

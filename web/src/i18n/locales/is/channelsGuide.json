@@ -1,0 +1,257 @@
+{
+  "purpose": {
+    "title": "Til hvers þetta er",
+    "text": [
+      "Rás er sameiginlegt herbergi fyrir efni, verk eða hóp fólks. Beinskilaboð eru einkasamtal við eina manneskju eða fáeinar. Agentar geta tekið þátt í báðum, þannig að svar við spurningu er áfram þar sem teymið þitt getur séð það.",
+      "Þessi síða fjallar um spjall teymisins. Vinna með agent hefur <agentChat>sína eigin handbók</agentChat>."
+    ]
+  },
+  "where": {
+    "title": "Hvar þetta er",
+    "text": [
+      "Opnaðu <strong>Rásir</strong>. Valmyndin við hliðina sýnir herbergin þín undir <strong>Verkefni</strong>, <strong>Sameiginlegar rásir</strong> og <strong>Beinskilaboð</strong>. Herbergi sem þú hefur stjörnumerkt eru undir <strong>Stjörnumerkt</strong>, og <strong>Innhólf</strong> geymir <strong>Þræði</strong> og <strong>Ólesin skilaboð</strong>."
+    ],
+    "items": [
+      "Til að hefja rás skaltu ýta á <strong>Búa til</strong> og velja <strong>Rás</strong>, eða ýta á <strong>Búa til rás</strong> við hliðina á <strong>Sameiginlegar rásir</strong>.",
+      "Til að hefja rás innan verkefnis skaltu velja <strong>Bæta rás við verkefni</strong> undir því verkefni.",
+      "Til að skrifa einhverjum skaltu ýta á <strong>Búa til</strong> og velja <strong>Skilaboð</strong>, eða ýta á <strong>Hefja nýtt spjall</strong> við hliðina á <strong>Beinskilaboð</strong>."
+    ]
+  },
+  "before": {
+    "title": "Áður en þú byrjar",
+    "text": [
+      "Þú þarft að vera skráð/ur inn í teymið sem þú vilt tala í. Rásir tilheyra einu teymi, þannig að skipti um teymi breytir listanum.",
+      "<guests>Gestir</guests> sjá aðeins rásir þeirra verkefna sem þeir voru boðnir í, og sín eigin beinskilaboð. Gestur getur búið til rás aðeins innan eins verkefnis síns."
+    ]
+  },
+  "createChannel": {
+    "title": "Búa til rás",
+    "steps": [
+      "Ýttu á <strong>Búa til</strong> og veldu <strong>Rás</strong>. Glugginn <strong>Búa til rás</strong> opnast.",
+      "Skrifaðu <strong>Heiti</strong>. Notaðu lágstafi, tölustafi og bandstrik. Bil verða að bandstrikum.",
+      "Undir <strong>Sýnileika</strong> skaltu velja <strong>Opinber</strong> eða <strong>Varið</strong>.",
+      "Ýttu á <strong>Búa til rás</strong>. Rásin opnast og þú ert fyrsti meðlimur hennar."
+    ],
+    "items": [
+      "<strong>Opinber.</strong> Allir í teyminu þínu geta fundið rásina, lesið hana og tekið þátt í henni.",
+      "<strong>Varið.</strong> Fólk utan rásarinnar getur fundið heiti hennar og beðið um aðgang. Það getur ekki lesið skilaboð hennar, séð lýsinguna eða séð hverjir eru í henni."
+    ],
+    "after": [
+      "Heiti rásar má nota einu sinni meðal sameiginlegra rása og einu sinni innan hvers verkefnis. Hvert teymi byrjar með #general og #random."
+    ]
+  },
+  "join": {
+    "title": "Taktu þátt í rás eða biddu um aðgang",
+    "text": [
+      "Sérhver opinber rás í teyminu þínu er á listanum undir <strong>Sameiginlegar rásir</strong> eða undir sínu verkefni, hvort sem þú hefur tekið þátt í henni eða ekki. Þú getur lesið hana fyrst."
+    ],
+    "steps": [
+      "Opnaðu opinberu rásina.",
+      "Ýttu á <strong>Taka þátt</strong> í hausnum. Þú getur nú skrifað í rásina."
+    ],
+    "after": [
+      "Varin rás sem þú ert ekki í sýnir lás. Opnaðu hana og ýttu á <strong>Biðja um aðgang</strong>. Hver meðlimur rásarinnar getur ýtt á <strong>Veita aðgang</strong>, og beiðnin og svarið eru skráð í samtalið. Meðlimur getur líka bætt þér beint við."
+    ]
+  },
+  "write": {
+    "title": "Skrifaðu og bregðastu við skilaboðum",
+    "steps": [
+      "Opnaðu rásina og skrifaðu í skilaboðareitinn.",
+      "Ýttu á Enter til að senda, eða ýttu á <strong>Senda skilaboð</strong>. Shift og Enter saman byrja nýja línu."
+    ],
+    "items": [
+      "<strong>Nefndu einhvern.</strong> Skrifaðu @ og veldu manneskju eða agent. Notaðu upp- og niðurörvarnar til að fara um listann, Enter eða Tab til að velja og Escape til að loka honum. Sjá <mention>hvað gerist þegar þeir eru ekki í rásinni</mention>.",
+      "<strong>Nefndu rás.</strong> Skrifaðu # og veldu rás.",
+      "<strong>Bættu við skrám.</strong> Ýttu á <strong>Hengja skrár við</strong>, dragðu skrár inn í samtalið eða límdu inn skjámynd.",
+      "<strong>Bregðastu við.</strong> Ýttu á <strong>Bæta við emoji-viðbrögðum</strong> á skilaboði. Ýttu á viðbrögð undir skilaboðunum til að bæta þínum við eða taka þau til baka."
+    ],
+    "after": [
+      "Ef agent sem þú nefnir er ekki í rásinni svarar hann ekki fyrr en hann er bættur við. Nessie býðst til að bæta honum við og svara."
+    ]
+  },
+  "change": {
+    "title": "Breyttu eða eyddu skilaboði",
+    "text": [
+      "Bentu á skilaboð til að sjá aðgerðir þess, eða opnaðu valmyndina þess á snertiskjá. Þú getur líka <strong>Afrita skilaboð</strong>, <strong>Afrita tengil á skilaboð</strong> og, ef þú ert meðlimur, <strong>Merkja sem ólesið</strong>."
+    ],
+    "steps": [
+      "Á þínu eigin skilaboði skaltu ýta á <strong>Breyta skilaboði</strong>.",
+      "Breyttu textanum og ýttu á <strong>Vista</strong>. Skilaboðin eru merkt sem breytt."
+    ],
+    "after": [
+      "Til að fjarlægja eigin skilaboð skaltu ýta á <strong>Eyða skilaboðum</strong> og staðfesta með <strong>Eyða</strong>. Ekki er hægt að afturkalla það og samtalið sýnir að skilaboðin voru eydd.",
+      "Ekki er hægt að breyta tilkynningum sem biðja um staðfestingu, svörum á spjöldum agenta og rannsóknarspjöldum. Í rás sem aðeins er hægt að lesa geta aðeins þeir sem mega birta tilkynningar breytt þeim eða eytt."
+    ]
+  },
+  "threads": {
+    "title": "Svaraðu í þræði",
+    "steps": [
+      "Ýttu á <strong>Svara í þræði</strong> á skilaboði. Hliðarspjaldið <strong>Þráður</strong> opnast.",
+      "Skrifaðu svarið. Til að sýna það líka í rásinni skaltu haka í <strong>Senda einnig til</strong> og síðan heiti rásarinnar.",
+      "Sendu svarið. Stika undir fyrstu skilaboðunum sýnir hversu mörg svör eru og hvenær það síðasta barst."
+    ],
+    "items": [
+      "Þú fylgist með þræði um leið og þú hefur skrifað fyrstu skilaboðin í honum, svarað eða verið nefnd/ur í honum.",
+      "Til að sjá þræðina þína saman skaltu opna <strong>Innhólf</strong> og síðan <strong>Þræðir</strong>. Þú getur sýnt <strong>Aðeins ólesið</strong>, ýtt á <strong>Merkja allt sem lesið</strong> eða <strong>Merkja sem lesið</strong>, og ýtt á <strong>Opna þráð</strong>.",
+      "Þræðir ná aðeins einu þrepi niður. Ef fyrstu skilaboðin eru eydd haldast svörin en enginn getur bætt við fleiri."
+    ]
+  },
+  "direct": {
+    "title": "Sendu beinskilaboð",
+    "steps": [
+      "Ýttu á <strong>Búa til</strong> og veldu <strong>Skilaboð</strong>. Síðan <strong>Ný skilaboð</strong> opnast.",
+      "Í <strong>Til</strong> skaltu leita að fólki eða agentum og velja þau.",
+      "Skrifaðu skilaboðin og sendu þau. Samtalið birtist undir <strong>Beinskilaboð</strong>."
+    ],
+    "items": [
+      "Veldu eina manneskju fyrir samtal milli tveggja, fleiri fyrir hóp, eða engan fyrir minnispunkt til sjálfs þín.",
+      "Fólkið í beinskilaboðum helst það sama. Til að bæta fleirum við skaltu hefja rás.",
+      "Eigandi eða stjórnandi fyrirtækisins getur hafið samtal sem setur agenta saman með öðru fólki. Hver sem er getur skrifað í samtal milli tveggja aðila við sameiginlegan agent sem hann má nota, eða við sinn eigin aðstoðarmann.",
+      "<strong>Upplýsingar</strong> beinskilaboðanna hafa <strong>Almennt</strong>, <strong>Fólk</strong> og <strong>Viðvaranir</strong>. Til að gefa þeim annað heiti skaltu sjá <agentChat>vinna með agentum</agentChat>."
+    ]
+  },
+  "settings": {
+    "title": "Breyttu stillingum rásar",
+    "text": [
+      "Ýttu á <strong>Upplýsingar</strong> í haus rásarinnar. Sérhver meðlimur rásarinnar getur breytt stillingum hennar, og það getur eigandi eða stjórnandi fyrirtækisins líka. Allir aðrir geta lesið þær. Breytingar vistast jafnóðum og þú gerir þær."
+    ],
+    "steps": [
+      "Opnaðu <strong>Upplýsingar</strong> og vertu áfram á <strong>Almennt</strong>.",
+      "Breyttu <strong>Heiti</strong>, <strong>Umræðuefni</strong> eða <strong>Lýsingu</strong>, eða veldu hver getur séð rásina undir <strong>Hver getur séð hana</strong>."
+    ],
+    "items": [
+      "<strong>Fólk.</strong> Leitaðu meðal meðlima, ýttu á <strong>Bæta við fólki</strong> eða <strong>Fjarlægja úr rás</strong>. Fjöldi meðlima í hausnum opnar sama lista.",
+      "<strong>Agentar.</strong> Eigandi eða stjórnandi fyrirtækisins bætir agentum við og fjarlægir þá. Meðlimir geta notað <strong>Bæta aðstoðarmanninum mínum við</strong>. Einkaagent getur ekki tekið þátt í sameiginlegri rás, og rás sem aðeins er hægt að lesa tekur engum agentum.",
+      "<strong>Viðvaranir.</strong> Meðlimir geta ýtt á <strong>Þagga þetta samtal</strong>. Tækin þín eru þá hljóð fyrir ný skilaboð, en nefningar á þér ná samt í viðvaranir þínar. Sjá <mute>þagga samtal</mute>.",
+      "<strong>Vefkróka.</strong> Leyfðu öðru kerfi að birta skilaboð í rásinni. Sjá <webhooks>vefkróka rásar</webhooks>."
+    ],
+    "after": [
+      "Undir <strong>Geyma eða eyða</strong> felur <strong>Geyma</strong> rásina af listanum og <strong>Taka úr geymslu</strong> skilar henni. Önnur rás getur tekið heitið meðan hún er í geymslu, og þá er ekki hægt að endurheimta hana undir því heiti. <strong>Eyða</strong> fjarlægir rásina fyrir alla í henni og ekki er hægt að afturkalla það."
+    ]
+  },
+  "announcements": {
+    "title": "Birtu tilkynningu sem fólk verður að staðfesta",
+    "text": [
+      "Eigandi eða stjórnandi fyrirtækisins, eða eigandi eða stjórnandi teymis rásarinnar, setur þetta upp undir <strong>Upplýsingar</strong>, <strong>Almennt</strong>, <strong>Tilkynningar</strong>."
+    ],
+    "steps": [
+      "Stilltu rásina á <strong>Opinber</strong> og fjarlægðu alla agenta, kveikjur og verkflæði sem nota hana.",
+      "Kveiktu á <strong>Aðeins lesin fyrir meðlimi</strong>. Aðeins stjórnendur fyrirtækis og teymis geta nú birt, eftir að hafa tekið þátt í rásinni.",
+      "Skrifaðu tilkynninguna, hakaðu í <strong>Krefst staðfestingar</strong> og sendu hana."
+    ],
+    "items": [
+      "<strong>Skyldubundnar tilkynningar stjórnenda</strong> senda viðvörun fyrir hverja færslu stjórnanda til hvers virks einstaklings í teymi eða fyrirtæki rásarinnar. Að þagga rásina slekkur ekki á þeim, og rásin verður að vera opinber.",
+      "Lesendur ýta á <strong>Staðfesta</strong>. Svör eru óvirk við tilkynningu sem krefst staðfestingar.",
+      "Höfundur og aðrir stjórnendur tilkynninga ýta á <strong>Skoða staðfestingar</strong> til að sjá hverjir hafa staðfest, hverjir hafa séð hana án þess að staðfesta og hverjir hafa ekki séð hana.",
+      "Stjórnandinn sem birti hana getur ýtt á <strong>Minna á þá sem hafa ekki staðfest</strong>."
+    ],
+    "after": [
+      "Listinn yfir fólk sem er beðið um að staðfesta er fastur þegar þú birtir, og þú ert ekki á honum. Fyrir sameiginlega rás er hann fyrirtækið; fyrir verkefnisrás er það teymið. Fólkið þarf ekki að taka þátt í rásinni."
+    ]
+  },
+  "respond": {
+    "title": "Hvernig umboðsmenn svara",
+    "text": [
+      "Án eigin stillinga virkar rás þannig. Umboðsmaður sem þú nefnir með nafni svarar alltaf. Skilaboð sem nefna aðeins fólk fá ekkert svar frá umboðsmanni. Fyrir önnur skilaboð metur Nessie hvort umboðsmaður ætti að svara, bregðast við eða halda sig til hlés. Skilaboð sem umboðsmenn skrifa hefja aldrei svar. Í rás með nokkrum manneskjum svarar umboðsmaðurinn í þræði undir skilaboðunum þínum.",
+      "Þú getur breytt þessu fyrir eina rás. Meðlimir rásarinnar og eigendur og stjórnendur fyrirtækisins geta breytt þessum stillingum."
+    ],
+    "steps": [
+      "Opnaðu rásina og ýttu á <strong>Upplýsingar</strong>.",
+      "Veldu <strong>Hvernig umboðsmenn svara</strong>.",
+      "Kveiktu á <strong>Nota Jev í þessari rás</strong>. Jev hjálpar umboðsmönnum að velja hvenær þeir svara, staðfesta skilaboð eða vinna eftirfylgni.",
+      "Skrifaðu það sem skiptir máli í <strong>Leiðbeiningar fyrir rás</strong>.",
+      "Stilltu <strong>Lágmarksvissa (%)</strong>. Undir henni tekur Nessie enga sjálfvirka aðgerð, þó að umboðsmaður sem þú ávarpar geti samt svarað."
+    ],
+    "items": [
+      "<strong>Staðfestingar.</strong> Veldu <strong>Viðbragð</strong> og lýstu <strong>Hvenær á að nota það</strong>. <strong>Bæta við viðbragði</strong> bætir öðru við, allt að 16.",
+      "<strong>Ákvarðanir og eftirfylgni.</strong> Ýttu á <strong>Bæta við ákvörðun</strong>, allt að 8. Gefðu henni <strong>Heiti ákvörðunar</strong>, segðu <strong>Hvað á að ákveða?</strong> og skráðu 2 til 16 niðurstöður, hverja með reglu <strong>Hvenær á að velja þessa niðurstöðu</strong>.",
+      "Fyrir hverja niðurstöðu skaltu stilla <strong>Næsta aðgerð</strong> á <strong>Engin frekari vinna</strong> eða biðja umboðsmann um verk, og lýsa <strong>Verk fyrir umboðsmanninn</strong>. Að minnsta kosti ein niðurstaða í hverri ákvörðun verður að gera ekkert. Rásin þarf umboðsmann áður en þú getur beðið um hann."
+    ],
+    "after": [
+      "Stillingar vistast jafnóðum og þú breytir þeim. Ef þú slekkur á Jev geymast valin þín fyrir síðar. Eftirfylgni keyrir með aðgangi þess sem vistaði stillingarnar síðast, samþykki gilda enn, og hún stöðvast ef sá aðili missir aðgang. Persónulegi aðstoðarmaðurinn þinn getur líka lesið og breytt þessum stillingum fyrir þig."
+    ]
+  },
+  "automations": {
+    "title": "Sjáðu sjálfvirkni í rás",
+    "steps": [
+      "Opnaðu rásina og ýttu á <strong>Upplýsingar</strong>.",
+      "Veldu <strong>Sjálfvirkni</strong>. Hvert verkflæði sem er sett upp á rásina er skráð með stöðu sinni og síðustu keyrslu."
+    ],
+    "items": [
+      "<strong>Keyra núna</strong> ræsir verkflæði sem er <strong>Virk</strong>.",
+      "Eigendur og stjórnendur fyrirtækisins geta ýtt á <strong>Gera hlé</strong> eða <strong>Halda áfram</strong>.",
+      "<strong>Opna</strong> sýnir verkflæðið. Sjá <workflows>verkflæði</workflows> til að byggja eitt."
+    ]
+  },
+  "search": {
+    "title": "Leitaðu í rás",
+    "steps": [
+      "Ýttu á <strong>Leita í skilaboðum</strong> í haus rásarinnar.",
+      "Skrifaðu í <strong>Leita í skilaboðum í þessari rás</strong>. Hver niðurstaða sýnir höfundinn, tímann og brot úr skilaboðunum.",
+      "Ýttu á niðurstöðu til að fara beint í hana. Ýttu á Escape til að loka leitinni."
+    ]
+  },
+  "star": {
+    "title": "Hafðu rás við höndina",
+    "steps": [
+      "Opnaðu rásina og ýttu á <strong>Bæta við eftirlæti</strong> í haus. Hún færist undir <strong>Stjörnumerkt</strong> í valmyndinni.",
+      "Til að taka hana út aftur skaltu ýta á <strong>Fjarlægja eftirlæti</strong>."
+    ],
+    "after": [
+      "Stjörnur tilheyra þér og teyminu sem þú ert í."
+    ]
+  },
+  "reminders": {
+    "title": "Athugaðu áminningar umboðsmanns um eftirfylgni",
+    "text": [
+      "Umboðsmaður getur ætlað sér að koma aftur að samtali. Þegar beinskilaboð eða rás sem þú hefur tekið þátt í hafa áminningu sem bíður, sýnir hausinn <strong>Áminningar um eftirfylgni</strong>."
+    ],
+    "steps": [
+      "Ýttu á <strong>Áminningar um eftirfylgni</strong>. <strong>Upplýsingar</strong> opnast með listanum.",
+      "Lestu minnispunktinn og tímann sem hún á að fara fram.",
+      "Ýttu á <strong>Hætta við</strong> við áminningu sem þú vilt ekki lengur. Áminning sem er þegar hafin stöðvast kannski ekki."
+    ]
+  },
+  "words": {
+    "title": "Hvað orðin þýða",
+    "terms": [
+      {
+        "term": "Rás",
+        "meaning": "Nafngreint herbergi sem fólk og umboðsmenn deila."
+      },
+      {
+        "term": "Verkefnisrás",
+        "meaning": "Rás sem tilheyrir einu verkefni."
+      },
+      {
+        "term": "Opinber",
+        "meaning": "Hver sem er í teyminu þínu getur fundið, lesið og tekið þátt í henni."
+      },
+      {
+        "term": "Varin",
+        "meaning": "Aðeins meðlimir geta lesið hana. Aðrir í teyminu geta fundið heiti hennar og beðið um aðgang."
+      },
+      {
+        "term": "Þráður",
+        "meaning": "Svörin við einum skilaboðum, geymd við hliðina á þeim."
+      },
+      {
+        "term": "Beinskilaboð",
+        "meaning": "Einkasamtal milli fastmótaðs hóps fólks og umboðsmanna."
+      },
+      {
+        "term": "Nefning",
+        "meaning": "@-nafn í skilaboðum sem vekur athygli þess fólks eða umboðsmanns."
+      }
+    ]
+  },
+  "good": {
+    "title": "Gott að vita",
+    "items": [
+      "Vefforritið hefur engan hnapp til að yfirgefa rás sjálfur. Biddu meðlim eða eiganda eða stjórnanda fyrirtækisins að fjarlægja þig. iPhone- og Android-öppin bjóða <strong>Yfirgefa rás</strong>.",
+      "Rásir sem aðeins er hægt að lesa segja það fyrir ofan skilaboðareitinn. Að taka þátt í einni leyfir meðlim ekki að birta í henni.",
+      "Til að hringja í fólkið í samtali, sjá <calls>símtöl</calls>.",
+      "Til að velja hvernig þú ert látin/ur vita af skilaboðum, sjá <notifications>stillingar tilkynninga</notifications>."
+    ]
+  }
+}

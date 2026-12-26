@@ -1,0 +1,150 @@
+{
+  "purpose": {
+    "title": "Hvað umboðsmenn og tengd forrit geta gert með Fjármálum",
+    "text": [
+      "Umboðsmenn í Nessie geta undirbúið fjárhagsvinnu út frá pósti þínum, skrám og bókhaldskerfi. Forrit sem þú tengir, til dæmis Claude eða ChatGPT, getur lesið fjárhagsfærslurnar þínar og undirbúið breytingar. Allt sem skuldbindur peninga bíður eftir manneskju, nema þú hafir veitt forriti heimild til að taka ákvarðanir um samþykktir fyrir þig."
+    ]
+  },
+  "where": {
+    "title": "Hvar þetta er",
+    "items": [
+      "Beiðnir um samþykki eru á Fjármálasíðunni við þá færslu sem þær myndu breyta: sjá <approvals>Yfirfara og samþykkja beiðni</approvals>.",
+      "Umboðsmaðurinn <strong>Fjármálastjóri</strong> er undir <strong>Stjórnun</strong> › <strong>Umboðsmenn</strong> › <strong>Innbyggt</strong>.",
+      "Xero er undir <strong>Apps</strong> › <strong>Xero</strong>."
+    ]
+  },
+  "before": {
+    "title": "Áður en þú byrjar",
+    "text": [
+      "Samþykktu skilmála Fjármála og athugaðu aðgang þinn að Fjármálum: sjá <finance>Fjármál: byrjaðu hér</finance>. Umboðsmaður eða forrit fær aldrei meiri aðgang en manneskjan sem það kemur fram fyrir."
+    ]
+  },
+  "approvals": {
+    "title": "Yfirfara og samþykkja beiðni",
+    "text": [
+      "Þegar tengt forrit undirbýr fjárhagsfærslu, undirritun eða útgefið skjal breytist ekkert fyrr en manneskja samþykkir það. Forritið gefur þér yfirleitt tengil á beiðnina."
+    ],
+    "items": [
+      "<strong>Samþykktum í sjóðbók</strong>: á <cash>Reikningum, Færslum, færslunni, kvittuninni eða tímasettu færslunni</cash>, og á <bank>bankaafstemmingu</bank> fyrir beiðnir um yfirlit og pörun.",
+      "<strong>Samþykktir reikninga birgja</strong>: á <suppliers>birgjanum eða reikningnum</suppliers>.",
+      "<strong>Samþykktir í höfuðbók</strong>: á <ledger>Höfuðbókinni</ledger>.",
+      "Reikningar, kreditreikningar, fylgiskjöl, sending PDF-skjals í tölvupósti, móttekna greiðslur, úthlutanir, endurgreiðslur, ágreiningsmál, útgefandi og númeraraðir: á <invoicing>síðu viðkomandi drögum, skjals, greiðslu eða uppsetningar útgefanda</invoicing>.",
+      "Eignarhald á Xero-bókhaldi: undir <strong>Eignarhaldsbeiðnir</strong> í <strong>Apps</strong> › <strong>Xero</strong> › <strong>Yfirlit</strong>."
+    ],
+    "after": [
+      "Opnaðu beiðnina og athugaðu upphæðirnar, reikningana, dagsetningarnar, birgjann eða viðskiptavininn og skrárnar sem hún sýnir. Veldu <strong>Samþykkja</strong> til að framkvæma hana, eða <strong>Hafna</strong>. Beiðnin sýnir þá <strong>Samþykkt</strong> eða <strong>Hafnað</strong>; beiðni sem var afturkölluð eða látin bíða of lengi sýnir <strong>Cancelled</strong> eða <strong>Útrunnið</strong>.",
+      "Samþykki krefst sömu Fjármálaheimildar og aðgerðin sjálf þarf. Samþykki á millifærslu uppfærir aðeins sjóðbókina og sendir engan pening."
+    ]
+  },
+  "connectXero": {
+    "title": "Tengdu Xero",
+    "text": [
+      "Xero er valkvætt: Fjármál í Nessie virka án þess. Tengdu það þegar þú vilt að umboðsmaður vinni í Xero-bókhaldinu þínu."
+    ],
+    "steps": [
+      "Opnaðu <strong>Apps</strong> › <strong>Xero</strong> og veldu <strong>Tengja</strong>.",
+      "Skráðu þig sjálfur inn í Xero og veldu stofnunina.",
+      "Opnaðu umboðsmanninn sem á að nota Xero og leyfðu á flipanum <strong>Verkfæri</strong> þau Xero-verkfæri sem hann þarf."
+    ],
+    "after": [
+      "Xero-verkfærin lesa stofnunina, bókhaldsáætlunina, skatthlutföll, tengiliði og reikninga birgja. Þau geta búið til tengiliði, búið til og breytt drögum að reikningum birgja og fest skrá allt að 10 MB við reikning. Þessi verkfæri samþykkja ekki og greiða ekki reikninga. Í sameiginlegri tengingu skráir hver manneskja sig inn með eigin Xero-aðgangi."
+    ]
+  },
+  "books": {
+    "title": "Segðu hvaða teymi á Xero-bókhaldið",
+    "text": [
+      "Eignarhaldsyfirlýsing áskilur sölubókhald Xero-stofnunar fyrir eitt Nessie-teymi. Hún veitir engum aðgang að lestri eða breytingum á þeim færslum, og umboðsmenn þurfa hana ekki til að nota Xero-verkfærin. Þú þarft heimildirnar Fjármálabækur: Skoða og Stjórnun fyrir teymið; ef þú hefur þær ekki býður síðan upp á <strong>Aðgangsreglur</strong>."
+    ],
+    "steps": [
+      "Opnaðu <strong>Apps</strong> › <strong>Xero</strong> › <strong>Yfirlit</strong> og veldu undir <strong>Eignarhald á bókhaldi</strong> <strong>Connection</strong>.",
+      "Veldu <strong>Yfirfara eignarhald</strong> og athugaðu teymið, Xero-bókhaldið og tenginguna.",
+      "Hakaðu í <strong>Ég staðfesti að öll viðeigandi sölugögn í þessu Xero-bókhaldi tilheyri þessu Nessie-teymi.</strong> Veldu <strong>Vista yfirlýsingu</strong>, og svo <strong>Staðfesta eignarhald</strong>."
+    ],
+    "after": [
+      "Aðeins eitt Nessie-teymi í uppsetningu getur átt sama Xero-bókhald. <strong>Afturkalla yfirlýsingu</strong> lýkur henni; sagan er geymd."
+    ]
+  },
+  "cfo": {
+    "title": "Láttu fjármálastjórann vinna",
+    "text": [
+      "<strong>Fjármálastjóri</strong> er innbyggður umboðsmaður fyrir bókhald. Hann endurbyggir og heldur bókum fyrirtækis við út frá raunverulegum gögnum, svo sem pósti, pöntunarsögu verslunar og því bókhaldskerfi sem þú tengir. Hann er hvorki endurskoðandi né skattaráðgjafi."
+    ],
+    "steps": [
+      "Opnaðu <strong>Stjórnun</strong> › <strong>Umboðsmenn</strong> › <strong>Innbyggt</strong>, veldu <strong>Fjármálastjóri</strong> og <strong>Opna samtal</strong>.",
+      "Segðu hvaða fyrirtæki, tímabil, bókhaldskerfi og lönd vinnan nær yfir.",
+      "Svaraðu því hvort þú vilt aðeins drög, sem undirbýr færslur fyrir þig að yfirfara, eða fulla undirbúning færslna, sem framkvæmir líka bókhaldsskrefin sem þú samþykkir.",
+      "Svaraðu spurningum hans jafnóðum. Hann skrifar ákvarðanir þínar í reglubók svo hann spyr ekki tvisvar, og heldur skrá yfir hverja innkaupafærslu."
+    ],
+    "after": [
+      "Fjármálastjóri flettir upp gildandi reglum fyrir landið þitt áður en hann byrjar og skráir heimildir sínar. Annar umboðsmaður endurreiknar tölurnar hans áður en þær eru notaðar. Áður en nokkur greiðsla fer fram sýnir hann þér greiðandann, upphæðina, gjaldmiðilinn, reikninginn og tilganginn og bíður eftir svari þínu; þetta er fyrirmæli sem hann fylgir, ekki læsing í hugbúnaðinum, svo athugaðu hvaða aðgang hann hefur. Hann skráir sig ekki inn sem þú og skilar ekki skattframtölum: þú eða endurskoðandinn þinn gerir það.",
+      "Til að gefa honum almennar reglur skaltu birta skjal sem heitir <strong>finance.md</strong> í Skjalasvæði sem teymið þitt sér. <strong>finance.md</strong> í verkefni yfirskrifar teymisskrána. Hafðu hana stutta: aðeins upphaf langrar skrár er hlaðið inn."
+    ]
+  },
+  "files": {
+    "title": "Spurðu umboðsmann um fjárhagstölurnar þínar",
+    "text": [
+      "Umboðsmenn í Nessie, þar á meðal Fjármálastjóri, geta hvorki lesið né breytt færslunum á Fjármálasíðunum. Gefðu þeim skrá."
+    ],
+    "steps": [
+      "Opnaðu <strong>Fjármál</strong> › <strong>Skýrslur</strong>, veldu tímabil og ýttu á <strong>Beita tímabili</strong>.",
+      "Undir <strong>Útflutningur fyrir endurskoðanda</strong> velurðu <strong>Frysta útflutning</strong> og sækir síðan <strong>CSV</strong>.",
+      "Hengdu skrána við í einkasamtali við umboðsmanninn og spurðu spurningarinnar, til dæmis hvaða reikningar eru á gjalddaga eða samantekt eftir birgjum."
+    ],
+    "after": [
+      "Útflutningurinn nær yfir tímabilið sem þú valdir og sýnir alla hluta sem hann sleppti, svo tilgreindu hvaða tímabil þú átt við. Hver sem getur lesið samtalið getur opnað skrána."
+    ]
+  },
+  "programs": {
+    "title": "Notaðu Fjármál úr tengdu forriti",
+    "text": [
+      "Tengdu Claude, ChatGPT eða annað forrit eins og lýst er í <connect>Tengdu forrit við Nessie</connect>. Það vinnur í einu teymi í einu, í þínu nafni."
+    ],
+    "terms": [
+      {
+        "term": "Lesa Fjármál",
+        "meaning": "Forritið getur lesið sjóðbókina, kvittanir, bankayfirlit, skýrslur, drög að reikningum, reikninga, kreditreikninga og greiðslur sem heimildir þínar leyfa. Upplýsingar um viðskiptavini þurfa líka <strong>Lesa Viðskiptavini</strong>."
+      },
+      {
+        "term": "Undirbúa Fjármálafærslur",
+        "meaning": "Það getur vistað kvittanir, birgja, flokka, tímasettar færslur, pörun, stillingar skýrslna, útflutninga og drög að reikningum, og undirbúið beiðnir sem þú samþykkir."
+      },
+      {
+        "term": "Taka ákvarðanir um samþykki fyrir þig",
+        "meaning": "Það getur samþykkt eða hafnað beiðnum í þínu nafni, þar á meðal beiðnum um Fjármál. Slökktu á þessu ef þú vilt samþykkja sérhverja fjárhagsfærslu sjálf/ur."
+      }
+    ],
+    "after": [
+      "Með aðeins Lesa Fjármál og Undirbúa Fjármálafærslur er eftirfarandi áfram í höndum manneskju: skráning peninga, bókun eða ógilding kvittunar, undirritun yfirlits, birgjareikningar og greiðslur þeirra, höfuðbókarfærslur og lokun tímabils, og útgáfa og sending reikninga í tölvupósti. Forritið opnar beiðni um þær.",
+      "Vafraaðstoðarmaður á Fjármálasíðu getur séð aðeins titil síðunnar og Fjármálaleiðsögnina, ekki færslurnar þínar."
+    ]
+  },
+  "words": {
+    "title": "Hvað orðin þýða",
+    "terms": [
+      {
+        "term": "Bíður",
+        "meaning": "Bíður ákvörðunar manneskju."
+      },
+      {
+        "term": "Samþykkt",
+        "meaning": "Manneskja samþykkti og breytingin var gerð."
+      },
+      {
+        "term": "Hafnað",
+        "meaning": "Beiðninni var hafnað; ekkert breyttist."
+      },
+      {
+        "term": "Útrunnið",
+        "meaning": "Enginn tók ákvörðun í tæka tíð."
+      }
+    ]
+  },
+  "good": {
+    "title": "Gott að vita",
+    "items": [
+      "Fjármálagögn tilheyra völdu teymi og engin beiðni fer yfir í annað teymi.",
+      "Nessie færir ekki peninga. Skráning greiðslu eða samþykki millifærslu breytir aðeins bókunum.",
+      "Athugaðu tölur sem umboðsmaður skilar áður en þú treystir þeim eða sendir þær áfram."
+    ]
+  }
+}

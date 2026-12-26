@@ -1,0 +1,95 @@
+{
+  "purpose": {
+    "title": "Segwi l-fatturi tal-fornituri u x’inti dovut",
+    "text": [
+      "Żomm il-fornituri tiegħek u l-fatturi tagħhom f’post wieħed, ara x’hu dovut u irreġistra x’ġie mħallas. Nessie tirreġistra l-ħlasijiet; ma tibgħat l-ebda flus."
+    ]
+  },
+  "where": {
+    "title": "Fejn issibu",
+    "text": [
+      "Iftaħ <strong>Finanzi</strong> › <strong>Fornituri u fatturi</strong>. Il-paġna intitolata <strong>Fornituri</strong> u għandha t-tabs <strong>Fornituri</strong> u <strong>Fatturi tal-ħlas</strong>."
+    ]
+  },
+  "before": {
+    "title": "Qabel ma tibda",
+    "text": [
+      "Iż-żieda ta’ fornituri u r-reġistrazzjoni ta’ fatturi tal-ħlas teħtieġ ir-rwol <strong>Kontabbli</strong>. Biex tirreġistra ħlas teħtieġ kont fil-munita tal-fattura: ara l-<financeCash>ktieb tal-kassa</financeCash>. Jekk it-tim tiegħek għandu aktar minn negozju wieħed, tara n-negozju default."
+    ]
+  },
+  "suppliers": {
+    "title": "Żid fornitur",
+    "steps": [
+      "F’<strong>Fornituri</strong>, agħżel <strong>Żid fornitur</strong>.",
+      "Daħħal <strong>Isem</strong> u, jekk tixtieq, <strong>Referenza</strong>. Uża referenza distinta biex tgħid il-fornituri b’l-istess isem minn xulxin.",
+      "Agħżel <strong>Żid fornitur</strong>. Jekk diġà jeżisti, agħżel <strong>Iftaħ il-fornitur eżistenti</strong>."
+    ]
+  },
+  "bills": {
+    "title": "Irreġistra fattura tal-ħlas",
+    "steps": [
+      "Iftaħ il-fornitur.",
+      "Taħt <strong>Ħażen il-fattura tal-ħlas</strong>, daħħal <strong>Referenza</strong> li hi unika għal dak il-fornitur, <strong>Data tal-fattura</strong>, <strong>Data tal-iskadenza</strong>, <strong>Munita</strong> u <strong>Ammont</strong>.",
+      "Biex iżżomm l-oriġinali magħha, agħżel <strong>Riċevuta sors</strong>: waħda li għadha ma ġietx irreġistrata, bl-istess ammont u munita, u li tisimmi dak il-fornitur jew ebda wieħed.",
+      "Agħżel <strong>Ħażen il-fattura tal-ħlas</strong>. Il-fattura tidher bl-ammont li għadu dovut. Iftaħ ir-riċevuta sors biex tniżżel l-oriġinali."
+    ]
+  },
+  "payments": {
+    "title": "Irreġistra ħlas jew kreditu tal-fornitur",
+    "steps": [
+      "Iftaħ il-fattura u agħżel <strong>Irreġistra ħlas diġà magħmul</strong>.",
+      "Taħt <strong>Sors tal-ħlas</strong>, agħżel <strong>Irreġistra debitu ġdid</strong> u daħħal referenza, data, kont u ammont. Dan iżid flus ħierġa mal-ktieb tal-kassa tiegħek. Jew agħżel <strong>Orbot debitu irreġistrat</strong>, imbagħad <strong>Sib debitu</strong>, jekk il-ħlas diġà hemm.",
+      "Issejvja. L-ammont dovut jonqos. Tista’ tħallas f’partijiet.",
+      "Jekk il-fornitur tak kreditu, agħżel <strong>Irreġistra kreditu tal-fornitur</strong> u daħħal referenza, data u ammont sa dak li għadu dovut."
+    ],
+    "after": [
+      "Biex tikkoreġi ħlas li irreġistrajt hawn, neħħi kwalunkwe abbinament tal-bank mir-rekord tal-kassa tiegħu, imbagħad agħżel <strong>Ikkumpensa r-rekord tal-ħlas</strong> f’<strong>Attività tal-fattura</strong> u agħti <strong>Raġuni għall-irrevokazzjoni</strong> u data f’perjodu miftuħ. Il-kont ma jridx ikun arkivjat. <strong>Ikkumpensa l-kreditu tal-fornitur</strong> jikkoreġi kreditu.",
+      "<strong>Iskonnetti l-link tal-ħlas</strong> ineħħi debitu marbut mill-fattura. Il-bilanċ tal-fattura jerġa’ jiġi, u r-rekord tal-kassa jibqa’. <strong>Iftaħ ir-rekord tal-kassa</strong> iwassalek għalih."
+    ]
+  },
+  "void": {
+    "title": "Ikkanċella fattura tal-ħlas",
+    "steps": [
+      "L-ewwel ikkumpensa jew iskonnettja kull ħlas u ikkumpensa kull kreditu fuq il-fattura.",
+      "Agħżel <strong>Annulla l-fattura</strong>, daħħal <strong>Raġuni għall-annullament</strong> u <strong>Data</strong>, u ikkonferma."
+    ],
+    "after": [
+      "Il-fattura, ir-riċevuta sors tagħha u l-istorja tagħha jibqgħu fir-rekord."
+    ]
+  },
+  "unpaid": {
+    "title": "Ara x’hu dovut",
+    "steps": [
+      "Iftaħ it-tab <strong>Fatturi tal-ħlas</strong>. <strong>Fatturi mhux imħallsa</strong> jidhru skont id-data tal-iskadenza.",
+      "Iffiltra bl-<strong>Data tal-iskadenza</strong> b’<strong>Minn</strong> u <strong>Sa</strong>. <strong>Dovut</strong> juri t-total għal kull munita f’dak il-perjodu.",
+      "Agħżel fattura biex tiftaħha."
+    ]
+  },
+  "words": {
+    "title": "X’ifissru l-kliem",
+    "terms": [
+      {
+        "term": "Dovut",
+        "meaning": "Dak li fadal biex jitħallas fuq fattura tal-ħlas."
+      },
+      {
+        "term": "Kreditu tal-fornitur",
+        "meaning": "Ammont li l-fornitur inaqqas minn dak li inti dovut."
+      },
+      {
+        "term": "Debitu irreġistrat",
+        "meaning": "Flus ħierġa li diġà jinsabu fil-ktieb tal-kassa tiegħek."
+      },
+      {
+        "term": "Riċevuta sors",
+        "meaning": "Id-dokument oriġinali mħażen għall-fattura tal-ħlas."
+      }
+    ]
+  },
+  "good": {
+    "title": "Affarijiet utli li jridu jkunu magħrufa",
+    "items": [
+      "Meta programm jew aġent jitlob li jinbidel fornitur jew fattura tal-ħlas, persuna tapprovaha: ara <financeAgents>Xero, aġenti u approvazzjonijiet</financeAgents>."
+    ]
+  }
+}

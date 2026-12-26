@@ -1,0 +1,169 @@
+{
+  "purpose": {
+    "title": "Para qué sirven los agentes de sitio",
+    "text": [
+      "Un agente de sitio es un asistente de chat que añades a un sitio web o producto web. Ayuda a la persona con la página en la que está: puede explicarla, rellenar campos y usar sus controles mientras ella observa.",
+      "Cada sitio tiene su propio agente y configuración, y añades una línea de script al sitio."
+    ]
+  },
+  "where": {
+    "title": "Dónde encontrarlos",
+    "text": [
+      "Cambia al equipo que será propietario del agente de sitio, abre <strong>Admin</strong> y elige <strong>Agentes de sitio</strong>. También es una pestaña junto a tus agentes. La lista muestra el <strong>Nombre del producto</strong>, la <strong>Dirección del sitio</strong> y el <strong>Estado</strong> de cada uno."
+    ]
+  },
+  "before": {
+    "title": "Antes de empezar",
+    "items": [
+      "Debes ser propietario o administrador de la organización. Cada agente de sitio pertenece al equipo que has seleccionado.",
+      "Necesitas un sitio servido por HTTPS cuyas páginas y política de seguridad de contenido puedas cambiar.",
+      "Las personas que usen el chat necesitan una cuenta de Nessie y un equipo, salvo que tu producto verifique a sus propios visitantes. Se describe más abajo."
+    ]
+  },
+  "add": {
+    "title": "Añade un agente de sitio",
+    "steps": [
+      "En <strong>Agentes de sitio</strong>, elige <strong>Añadir agente de sitio</strong>.",
+      "Introduce el <strong>Nombre del producto</strong>, de 2 a 80 caracteres. El chat de los visitantes conoce al agente por este nombre.",
+      "Introduce la <strong>Dirección del sitio</strong>: el origen exacto de tu sitio, tal como se describe en Qué direcciones funcionan.",
+      "Activa <strong>Disponible en Nessie</strong> si tu equipo también debe chatear con este agente en Nessie y darle herramientas o programaciones. <strong>Abrir agente</strong> te lleva después a su configuración.",
+      "Añade <strong>Notas de configuración</strong> si quieres guardar notas sobre el sitio para los administradores. El chat de tu sitio no las lee.",
+      "Elige <strong>Guardar configuración</strong>. Para cambiarla más tarde, abre el agente, edita la <strong>Configuración del producto</strong> y elige <strong>Guardar cambios</strong>."
+    ],
+    "after": [
+      "Guardar no inicia una prueba ni una suscripción."
+    ]
+  },
+  "install": {
+    "title": "Pon el script en tu sitio",
+    "steps": [
+      "Abre el agente de sitio y busca <strong>Instalar en tu sitio</strong>.",
+      "Copia el <strong>Script de instalación</strong>. Tiene el aspecto de la línea siguiente, con tu propio identificador de instalación en lugar del marcador.",
+      "Añádelo a las páginas en las que las personas deben poder pedir ayuda, y luego carga una de esas páginas."
+    ],
+    "after": [
+      "Por defecto, el script muestra su propio botón que abre el chat. Para colocar el chat dentro de un elemento propio, añade <code>data-mount</code> con el id de ese elemento y <code>data-launcher=\"false\"</code>. El script puede cargarse en cualquier número de páginas; cada carga completa de la página inicia un chat nuevo."
+    ]
+  },
+  "address": {
+    "title": "Qué direcciones funcionan",
+    "items": [
+      "Usa el origen exacto: <code>https://</code>, el nombre de host y, solo si no es el habitual, el puerto.",
+      "No incluyas rutas, cadenas de consulta ni comodines. Se acepta una barra final.",
+      "Cada subdominio es una dirección distinta. Un script registrado para uno no funciona en otro.",
+      "La dirección debe usar HTTPS."
+    ]
+  },
+  "policy": {
+    "title": "Permítelo en tu política de seguridad de contenido",
+    "text": [
+      "Si tu sitio envía una política de seguridad de contenido, debe permitir el script, su conexión con la API y el marco del chat. En Nessie Cloud, esas son estas entradas:"
+    ],
+    "after": [
+      "El botón del chat también usa estilos en línea, así que una política que los prohíba debe permitirlos para que el botón aparezca correctamente. Si alojas Nessie tú mismo, usa tus propias direcciones de la API y de la aplicación web."
+    ]
+  },
+  "signIn": {
+    "title": "Cómo inicia sesión un visitante",
+    "steps": [
+      "El visitante abre el chat y ve <strong>Inicia sesión para usar el chat.</strong> Elige <strong>Iniciar sesión</strong>.",
+      "En la ventana <strong>Conectar el chat de Nessie</strong> inicia sesión con UnlikeOtherAI, elige un <strong>Equipo</strong> y elige <strong>Continuar</strong>.",
+      "Vuelve al sitio y puede hacer su pregunta."
+    ],
+    "after": [
+      "Tu sitio nunca recibe sus datos de inicio de sesión ni su perfil. Un sitio cuyo propio inicio de sesión funciona con el de Nessie puede recibir el equipo que la persona ya eligió, así que se saltan estos pasos. Tus desarrolladores deben crear esa conexión."
+    ]
+  },
+  "visitors": {
+    "title": "Deja entrar a los visitantes propios de tu producto",
+    "text": [
+      "Los visitantes sin cuenta de Nessie pueden recibir ayuda en la página cuando tu producto ya los ha verificado. Esto da trabajo a tus desarrolladores: el servidor del producto debe firmar tokens de corta duración con una clave privada que coincida con la clave pública que registras aquí."
+    ],
+    "steps": [
+      "Inicia sesión en Nessie con UnlikeOtherAI como administrador y abre el agente de sitio.",
+      "En <strong>Visitantes autenticados del producto</strong>, introduce la <strong>Referencia opaca del cliente del producto</strong>: de 16 a 128 letras, números, guiones o guiones bajos que representen al cliente en tu producto.",
+      "Pega la <strong>Clave pública de firma (JWK)</strong>, una clave RSA pública.",
+      "Elige <strong>Autorizar visitantes del producto</strong>."
+    ],
+    "after": [
+      "Los créditos de IA de tu equipo pagan a estos visitantes. Reciben ayuda con la página, y Nessie guarda sus conversaciones. Renueva la autorización cuando Nessie indique que hace falta renovarla. <strong>Desactivar visitantes del producto</strong> lo termina."
+    ]
+  },
+  "abilities": {
+    "title": "Qué puede hacer el agente en una página",
+    "items": [
+      "Leer lo que se ve en la página actual y seguir los enlaces visibles del mismo sitio.",
+      "Rellenar campos y usar botones y otros controles, paso a paso.",
+      "Usar las acciones que tus desarrolladores han registrado para la página.",
+      "Mostrar a la persona una imagen de la vista actual. El propio asistente no puede ver la imagen."
+    ],
+    "after": [
+      "Funciona con el acceso que el visitante tiene a tu sitio. Deja fuera los campos ocultos, privados, de contraseña y de tarjeta de pago. No puede leer páginas en las que la persona no está ni llamar directamente a tu servidor. Hacer algo en la página no demuestra que tu producto lo haya guardado, así que pide a las personas que comprueben los cambios importantes."
+    ]
+  },
+  "teaching": {
+    "title": "Enséñale un procedimiento",
+    "text": [
+      "Un propietario o administrador de la organización del equipo que es dueño del agente de sitio puede enseñarle a hacer una tarea en el sitio. Los chats de otras personas usan entonces lo que se guardó."
+    ],
+    "steps": [
+      "Abre el chat de tu sitio, con la sesión iniciada en el equipo propietario. Verás <strong>El modo de aprendizaje está activo. Se comprueba que los procedimientos no contengan información privada antes de guardarlos.</strong>",
+      "Explica la tarea y pide al asistente que recuerde cómo hacerla.",
+      "Lee los pasos que propone y elige <strong>Guardar procedimiento</strong>."
+    ],
+    "after": [
+      "Nessie comprueba primero el texto por si tiene información privada. Si no puede dejarlo seguro, dice <strong>No se ha podido guardar este procedimiento. Elimina los datos privados e inténtalo de nuevo.</strong> Un procedimiento guardado describe controles y pasos, no clientes ni registros. Cuando cambien las acciones de la página, vuelve a enseñárselo."
+    ]
+  },
+  "pays": {
+    "title": "Quién paga el uso de IA",
+    "items": [
+      "Para un usuario de Nessie con la sesión iniciada, paga el equipo que eligió, según sus propias reglas de modelo y créditos.",
+      "Para los visitantes propios de tu producto, paga el equipo que los autorizó.",
+      "Comprobar un procedimiento antes de guardarlo también usa solicitudes de IA de pago, aunque se rechace.",
+      "Si se acaban los créditos, el chat muestra un mensaje de facturación. Quien gestione la facturación puede añadir créditos, y los demás miembros pueden pedirlos."
+    ],
+    "after": [
+      "Una sesión puede hacer 60 solicitudes y comprobaciones de procedimientos en diez minutos con un mismo agente de sitio. Una solicitud puede llegar a 24 pasos."
+    ]
+  },
+  "remove": {
+    "title": "Elimina un agente de sitio",
+    "steps": [
+      "Abre el agente de sitio y elige <strong>Eliminar configuración</strong>.",
+      "Confirma con <strong>Eliminar configuración</strong>."
+    ],
+    "after": [
+      "Esto elimina el agente de sitio y su configuración, y el script de instalación deja de conectarse. Elimina también el script de tu sitio."
+    ]
+  },
+  "words": {
+    "title": "Qué significan las palabras",
+    "terms": [
+      {
+        "term": "Agente de sitio",
+        "meaning": "Un agente y su configuración para un sitio."
+      },
+      {
+        "term": "Script de instalación",
+        "meaning": "La línea de código que pone el chat en tu sitio. El identificador que contiene identifica la configuración y, por sí solo, no concede acceso."
+      },
+      {
+        "term": "Origen",
+        "meaning": "El inicio de una dirección web: el protocolo, el nombre de host y el puerto, sin ninguna ruta."
+      },
+      {
+        "term": "Procedimiento",
+        "meaning": "Pasos guardados y generales para hacer una tarea en tu sitio."
+      }
+    ]
+  },
+  "good": {
+    "title": "Conviene saber",
+    "items": [
+      "Para las personas con la sesión iniciada en Nessie, el chat dura lo que la sesión del navegador, y Nessie no guarda una transcripción.",
+      "El chat de tu sitio no usa los documentos, memorias, herramientas ni instrucciones privadas del agente, aunque el agente esté disponible en Nessie.",
+      "Un agente de sitio separado para cada producto mantiene su configuración y su acceso separados."
+    ]
+  }
+}

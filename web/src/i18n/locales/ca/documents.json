@@ -36,10 +36,25 @@
       "steps": [
         "Obre <strong>Cerca</strong> a la barra superior i escriu com a mínim dos caràcters.",
         "Tria <strong>Text complet</strong> per buscar les paraules que has introduït o <strong>Semàntica</strong> per incloure coincidències per significat quan estigui disponible.",
-        "Obre un document dels resultats de <strong>Coneixement</strong>. La cerca utilitza l'equip seleccionat i el teu accés."
+        "Obre un document des dels resultats de <strong>Documents</strong>. La cerca usa l’equip seleccionat i el teu accés."
       ],
       "after": [
-        "Si falta un fitxer pujat als resultats, fes clic dret a la seva fila i obre <strong>Obté informació</strong>. <strong>Es pot cercar</strong> mostra si Nessie l'ha indexat o per què no ha pogut fer-ho."
+        "Si falta un fitxer pujat als resultats, obre <getInfo>Obté informació</getInfo> per veure si Nessie l’ha indexat o per què no ho ha pogut fer."
+      ]
+    },
+    "getInfo": {
+      "title": "Mira qui pot veure un fitxer i si la cerca el troba",
+      "steps": [
+        "Fes clic dret a un document, fitxer, carpeta o espai i tria <strong>Obté informació</strong>, o selecciona’l i prem Ctrl+I (Cmd+I en un Mac).",
+        "Llegeix els detalls. Prem la ruta al costat de <strong>On</strong> per anar a aquella carpeta, o prem <strong>Comparteix</strong> per canviar qui hi té accés."
+      ],
+      "items": [
+        "<strong>Tipus</strong>, <strong>Mida</strong>, <strong>Creat</strong> i <strong>Modificat</strong> descriuen l’element. Una carpeta també mostra què <strong>Conté</strong>.",
+        "<strong>Al disc</strong> apareix quan l’element ocupa més emmagatzematge que la seva mida, per exemple perquè es guarden versions anteriors.",
+        "<strong>Compartició</strong> diu en paraules senzilles qui ho pot veure.",
+        "<strong>Cerca</strong> diu <strong>Cercable</strong>, <strong>Indexant…</strong> o <strong>Preparant la cerca…</strong>. Per a una carpeta, compta què és cercable, què encara s’està indexant i què no està indexat.",
+        "<strong>Indexació fallida</strong> vol dir que Nessie no l’ha pogut llegir. Prem <strong>Torna-ho a provar</strong>, o tria <strong>Torna a indexar</strong> al menú de l’element si el pots editar.",
+        "<strong>No indexat</strong> dona el motiu: el document encara és un esborrany, el fitxer és d’un tipus que no es pot cercar, fa més de 128 MiB, no s’hi ha trobat text, o un spreadsheet encara no té cap versió desada."
       ]
     },
     "places": {
@@ -89,7 +104,7 @@
       "title": "Escriu i publica un document",
       "steps": [
         "Obre el document i prem <strong>Edita</strong>.",
-        "Escriu. Els títols, les llistes, les taules, els enllaços i les imatges funcionen, i els teus canvis es desen mentre escrius.",
+        "Escriu. En un document que ja existeix, els canvis es desen mentre escrius.",
         "Prem <strong>Publica</strong> quan estigui a punt perquè ho vegin els altres, o deixa'l com a esborrany. Prem <strong>Fet</strong> per deixar d'editar."
       ],
       "items": [
@@ -97,8 +112,32 @@
         "<strong>Esborranys.</strong> Un document marcat com a <strong>Esborrany</strong> encara no està publicat. La cerca només el troba quan ho està. Els canvis es desen al mateix esborrany fins que es publica.",
         "<strong>Etiquetes.</strong> Escriu etiquetes sota el text; una coma o un espai converteix cadascuna en una etiqueta amb què pots trobar documents.",
         "<strong>Enllaços entre documents.</strong> Escriu <strong>[[</strong> i l'inici d'un títol per enllaçar un altre document. Si encara no existeix, Nessie ofereix crear-lo. Un document enumera els documents que l'enllacen sota <strong>Enllaçat des de</strong>.",
-        "<strong>Adjunts.</strong> <strong>Afegeix un adjunt</strong> a la part inferior d'un document hi afegeix un fitxer, sense posar-lo a la carpeta.",
-        "<strong>Assistent.</strong> El botó <strong>Assistent</strong> a la part superior dreta obre un agent al costat del document. Llegeix el document on ets i pot editar-lo per tu, mitjançant el mateix Edita i desa que fas servir tu."
+        "<strong>Assistent de la pàgina.</strong> El botó <strong>Assistent de la pàgina</strong> de dalt a la dreta obre un agent al costat del document. Llegeix el document on ets i te’l pot editar, amb el mateix Edita i Desa que fas servir tu."
+      ]
+    },
+    "format": {
+      "title": "Dona format al text",
+      "text": [
+        "La barra de sobre del text té <strong>Negreta</strong>, <strong>Cursiva</strong>, <strong>Encapçalament 1</strong>, <strong>Encapçalament 2</strong>, <strong>Llista amb vinyetes</strong>, <strong>Llista numerada</strong>, <strong>Cita</strong>, <strong>Codi en línia</strong>, <strong>Bloc de codi</strong>, <strong>Enllaça</strong> i <strong>Enllaça un document</strong>."
+      ],
+      "items": [
+        "Per afegir un enllaç web, selecciona les paraules, prem <strong>Enllaça</strong>, escriu l’adreça i prem Intro. Una adreça buida treu l’enllaç.",
+        "La barra no té cap botó per a taules o imatges. Les taules i imatges que ja hi ha en un document es mostren igualment.",
+        "Un document nou no es desa fins que prems <strong>Publica</strong> o <strong>Desa com a esborrany</strong>. Pots afegir un comentari de canvi per dir què és.",
+        "En un document desat, <strong>Més accions del document</strong> → <strong>Posa un nom a aquesta versió…</strong> dona nom al text actual."
+      ]
+    },
+    "attachments": {
+      "title": "Adjunta un fitxer a un document",
+      "steps": [
+        "Obre el document.",
+        "Prem <strong>Afegeix un adjunt</strong> i tria un fitxer.",
+        "El fitxer apareix a <strong>Adjunts</strong>, sota el text, amb el nombre de fitxers adjunts."
+      ],
+      "items": [
+        "Canvia entre <strong>Vista de llista</strong> i <strong>Vista de quadrícula</strong>. Obre una vista prèvia, descarrega un fitxer o esborra’l de la llista. L’esborrat demana confirmació abans.",
+        "Quan un document ja té un adjunt, també pots arrossegar un altre fitxer a la llista.",
+        "Un adjunt pertany al document. No apareix a la carpeta. Afegir i esborrar necessita permís per editar."
       ]
     },
     "files": {
@@ -111,9 +150,51 @@
         "<strong>Previsualitzacions.</strong> Els PDF, les imatges, els vídeos, l’àudio i els fitxers de text s’obren a Documents. La resta de fitxers d’Office, els llibres i els fitxers llargs s’obren com una previsualització de text cercable; baixa el fitxer per veure’n el disseny original.",
         "<strong>Documents de Word.</strong> Puja un fitxer .docx per importar-ne el text i l’estructura bàsica a un document de Nessie editable. El format pot variar. El fitxer original continuarà disponible per baixar-lo, fins i tot després d’editar el document.",
         "<strong>Fitxers de spreadsheet.</strong> Un fitxer .xlsx, .csv o .tsv pujat es converteix en un spreadsheet que pots editar aquí. Consulta <spreadsheets>Spreadsheets</spreadsheets>.",
-        "<strong>Fitxers de text.</strong> Els fitxers Markdown, HTML i de text pla es poden editar al mateix lloc amb <strong>Edita el Markdown</strong>, <strong>Edita l'HTML</strong> o <strong>Edita el fitxer de text</strong>.",
+        "<strong>Fitxers de text.</strong> Obre un fitxer Markdown i prem <strong>Edita</strong> per canviar-lo. Un fitxer HTML s’obre amb el seu codi i la pàgina, descrits a <websiteCode>el codi de la pàgina</websiteCode>.",
         "<strong>Una versió nova d'un fitxer.</strong> Si edites un fitxer en una altra aplicació, tria <strong>Puja una versió nova…</strong> al menú del fitxer i selecciona el fitxer revisat. L'enllaç i l'historial de versions es conserven.",
         "<strong>Arxius.</strong> Un .zip o un altre arxiu mostra el seu contingut amb <strong>View archive contents</strong>. <strong>Unarchive</strong> els posa en una carpeta nova al costat. Pots conservar el ZIP per baixar-lo més endavant. El fitxer original es manté al seu lloc després de descomprimir-lo."
+      ]
+    },
+    "longFile": {
+      "title": "Cerca dins d’un fitxer llarg",
+      "text": [
+        "Els llibres, els fitxers llargs i els fitxers d’Office que no s’han importat s’obren com a <strong>Vista prèvia llegible</strong>: el text del fitxer, dividit en parts."
+      ],
+      "steps": [
+        "Escriu a <strong>Cerca en aquest fitxer</strong> i prem <strong>Cerca</strong>.",
+        "Prem <strong>Llegeix la part</strong> al costat d’una coincidència per obrir aquella part, o escriu un número a <strong>Part</strong> i prem <strong>Vés</strong>."
+      ],
+      "after": [
+        "Si Nessie no ha pogut acabar de preparar la vista prèvia, prem <strong>Torna a preparar</strong>. Un fitxer de més de 128 MiB no té vista prèvia: descarrega’l."
+      ]
+    },
+    "workbooks": {
+      "title": "Fes el seguiment d’una recerca en un fitxer d’Excel fila a fila",
+      "text": [
+        "En pujar un fitxer .xlsx amb <strong>Puja…</strong> es converteix en un spreadsheet. Un fitxer d’Excel que encara és un fitxer, com un desat des d’una conversa, s’obre com a <strong>Vista prèvia del llibre</strong>. Tria un <strong>Full de càlcul</strong>, o escriu un número a <strong>Ves a la fila</strong> i prem <strong>Vés</strong>. El fitxer original no canvia."
+      ],
+      "steps": [
+        "Prem <strong>Processa les files</strong> per configurar una tasca per lots que treballa el fitxer. Vegeu <taskSets>tasques per lots</taskSets>.",
+        "Prem <strong>Enllaça el spreadsheet de progrés</strong> i tria el spreadsheet on els teus agents registren la seva recerca. El seu primer full necessita les columnes <strong>Fila d’origen</strong> i <strong>Estat de la recerca</strong>, i necessita una versió desada. Necessites permís per editar el fitxer.",
+        "Prem <strong>Actualitza el progrés</strong> per llegir l’última versió desada. La vista prèvia mostra l’estat al costat de cada fila."
+      ],
+      "items": [
+        "<strong>Fila d’origen</strong> és el número de fila del fitxer d’Excel original, comptant la capçalera com a fila 1.",
+        "<strong>Estat de la recerca</strong> accepta No iniciat, Investigant, Completat, Duplicat, Torna-ho a provar, Bloquejat o Omès.",
+        "<strong>Descarrega una còpia anotada</strong> desa els valors del full amb el progrés afegit. El format, les fórmules i els altres fulls es mantenen a la descàrrega original.",
+        "Un fitxer CSV, TSV, SQLite, JSON o JSONL té <strong>Processa amb una tasca per lots</strong> sota <strong>Més accions del fitxer</strong>."
+      ]
+    },
+    "storage": {
+      "title": "Què fer quan l’emmagatzematge és ple",
+      "text": [
+        "La franja de sota de Documents mostra quant emmagatzematge ha fet servir la teva organització i, si hi ha un límit definit, el límit."
+      ],
+      "items": [
+        "Quan l’emmagatzematge és gairebé ple, una pujada avisa <strong>Pot superar el teu emmagatzematge</strong> i diu quant en queda.",
+        "Un fitxer que no hi cap mostra <strong>No pujat: l’emmagatzematge és ple</strong>, i els fitxers que esperen darrere poden mostrar <strong>Omès: l’emmagatzematge és ple</strong>. Una còpia mostra <strong>No s’ha copiat: l’emmagatzematge és ple</strong>.",
+        "Per fer espai, esborra els fitxers pujats que ja no necessites. Les seves versions s’eliminen de l’emmagatzematge amb ells. Arxivar un document manté el que emmagatzema.",
+        "Un propietari o administrador de l’organització pot pujar el límit a <strong>Admin</strong> → <strong>Ús de les operacions</strong>, sota <strong>Quotes d’emmagatzematge</strong>. Un límit en blanc vol dir il·limitat."
       ]
     },
     "saveAttachment": {
@@ -162,7 +243,7 @@
       "title": "Maquetes",
       "text": [
         "Una maqueta és un esbós senzill d’un lloc web o d’una aplicació: què hi ha a cada pàgina i com s’enllacen les pàgines, abans que ningú triï els colors. Tria <strong>Nou</strong> → <strong>Maqueta</strong> i descriu-la, com descriuries un lloc web. Les pàgines apareixen una darrere l’altra a mesura que es dibuixen.",
-        "Segueix els enllaços de la previsualització o tria una pàgina de la llista del costat. <strong>Point & ask</strong>, <strong>Undo</strong> i <strong>Redo</strong> funcionen com en un lloc web. <strong>Cards</strong> i <strong>Lines</strong> canvien com es dibuixa la maqueta per a tothom qui l’obri, i <strong>Fullscreen</strong> mostra una pàgina sola.",
+        "Segueix els enllaços de la vista prèvia, o tria una pàgina de la llista al costat. <strong>Point & ask</strong>, <strong>Desfés</strong> i <strong>Redo</strong> funcionen com en un lloc web. <strong>Cards</strong> i <strong>Lines</strong> canvien com es dibuixa la maqueta per a tots els que l’obren, i <strong>Pantalla completa</strong> mostra una pàgina tota sola. En una pantalla estreta, prem <strong>Fitxers</strong> per obrir la llista de pàgines.",
         "La conversa és privada per a tu. Els canvis desats apareixen per a tothom qui pugui obrir la maqueta."
       ]
     },
@@ -196,7 +277,7 @@
     "sharing": {
       "title": "Qui pot veure què",
       "text": [
-        "On viu un document decideix qui el pot veure. Obre <strong>Obté informació</strong>, o <strong>Compartició…</strong> al seu menú, per veure la resposta per a qualsevol document en paraules senzilles."
+        "On viu un document decideix qui el pot veure. Obre <strong>Obté informació</strong>, o <strong>Comparteix</strong> al seu menú, per veure la resposta per a qualsevol document en paraules senzilles."
       ],
       "items": [
         "<strong>Els meus documents</strong> — només tu, més qualsevol persona amb qui comparteixis un document.",
@@ -208,7 +289,7 @@
     "share": {
       "title": "Comparteix un document des de Els meus documents",
       "steps": [
-        "Fes clic dret al document, fitxer o carpeta i tria <strong>Compartició…</strong>.",
+        "Fes clic dret al document, fitxer o carpeta i tria <strong>Comparteix</strong>.",
         "Tria una persona a <strong>Afegeix una persona…</strong>.",
         "Tria <strong>Pot veure</strong> per deixar-la llegir-lo i descarregar-lo, o <strong>Pot editar</strong> per deixar-la canviar-lo també.",
         "Prem <strong>Fet</strong>. Ho veu de seguida a <strong>Compartits amb mi</strong>; ningú no l'ha d'aprovar."
@@ -216,6 +297,31 @@
       "after": [
         "Algú que pot editar el teu document encara no el pot compartir, moure, publicar ni suprimir. Els seus canvis es desen com a versions amb el seu nom, i tu els publiques. En compartir una carpeta, també es comparteix el contingut que s’hi afegeix més endavant. Gestiona l’accés des de l’equip al qual pertany el document. Els destinataris només veuen els documents i els noms de les carpetes als quals tenen accés. Els documents compartits no apareixen a la cerca de l'altra persona.",
         "Si comparteixes un document directament amb algú, un objectiu que s’executi en nom seu en podrà llegir el text mentre duri la compartició. La persona destinatària pot llegir la resposta desada a la conversa de l’objectiu mentre el document continuï compartit i tingui accés a les altres fonts."
+      ]
+    },
+    "removeShared": {
+      "title": "Treu alguna cosa de Compartits amb mi",
+      "steps": [
+        "Obre <strong>Compartits amb mi</strong> i fes clic dret a l’element.",
+        "Tria <strong>Treu de Compartits amb mi</strong>."
+      ],
+      "after": [
+        "Això acaba la compartició per a tu de seguida, sense tornar a preguntar. Per recuperar l’element, demana a la persona que el va compartir que el torni a compartir amb tu."
+      ]
+    },
+    "projectRead": {
+      "title": "Deixa que el projecte llegeixi una versió publicada",
+      "text": [
+        "Un document publicat en un projecte es pot limitar a les persones que poden llegir el que s’ha fet servir per fer-lo, com una conversa privada que ha usat un agent. Publicar-lo per si sol no l’obre a tothom del projecte."
+      ],
+      "steps": [
+        "Obre el document publicat.",
+        "Sota el títol, prem <strong>Deixa que … ho llegeixi</strong>, que porta el nom del projecte.",
+        "Llegeix el text que es mostra, que és exactament el que veurà el projecte, i prem <strong>Comparteix</strong>."
+      ],
+      "after": [
+        "Tothom del projecte pot llegir aleshores aquell text publicat, i les respostes de correu que hagis permès el poden citar. Els esborranys i els fitxers d’on ve es mantenen privats. Una nova versió publicada necessita una nova revisió.",
+        "Prem <strong>Deixa de compartir</strong> al mateix diàleg per retirar-ho. Has de poder gestionar el document i llegir tot el que s’ha fet servir per fer-lo."
       ]
     },
     "links": {
@@ -230,13 +336,21 @@
         "Comparteix un document o fitxer amb algú que no tingui un compte de Nessie. Pots compartir un document d’equip o de projecte que puguis obrir i editar, o un document que sigui teu a <strong>Els meus documents</strong>, si el teu equip permet compartir amb enllaç. Els documents sensibles i els documents privats d’un agent no es poden compartir d’aquesta manera."
       ],
       "steps": [
-        "A Documents o als fitxers d’un agent, feu clic amb el botó dret sobre el fitxer i trieu Comparteix.",
+        "A Documents o als fitxers d’un agent, fes clic dret al fitxer i tria <strong>Comparteix</strong>.",
         "Limiteu les baixades (tres per defecte), fixeu una data de caducitat o doneu accés a tothom amb l’enllaç o a un únic destinatari. Aquest ha d’introduir un codi rebut per correu. L’enllaç caduca una hora després de la primera baixada.",
-        "Creeu l’enllaç i copieu-lo o envieu-lo per correu. El destinatari obre la pàgina i prem Baixa. Podeu deixar de compartir des del mateix diàleg."
+        "Crea l’enllaç, i després copia’l o envia’l per correu des del diàleg. El destinatari obre la pàgina i selecciona <strong>Descarrega</strong>. Pots deixar de compartir des del mateix diàleg."
       ],
       "after": [
         "Un enllaç pot mostrar versions posteriors del document. Deixa d'obrir-se si el document s'arxiva, s'elimina o es marca com a sensible. Moure el document a un altre equip revoca l'enllaç.",
-        "Un propietari o administrador de l'organització pot obrir <strong>Seguretat</strong> → <strong>Compartició de documents</strong> a l'equip seleccionat. Desactivar-hi la compartició d'enllaços bloqueja els enllaços existents mentre la configuració estigui desactivada. Per retirar permanentment un URL concret, tria <strong>Atura la compartició</strong> per a aquest enllaç. Tornar a compartir el document crea un URL nou."
+        "Un propietari o administrador de l'organització pot obrir <strong>Seguretat</strong> → <strong>Compartició de documents</strong> a l'equip seleccionat. Desactivar-hi la compartició d'enllaços bloqueja els enllaços existents mentre la configuració estigui desactivada. Per retirar permanentment un URL concret, tria <strong>Atura la compartició</strong> per a aquest enllaç. Tornar a compartir el document crea un URL nou.",
+        "A <strong>Compartició de documents</strong>, <strong>Igual per a tots els equips</strong> evita que els equips triïn una cosa diferent de l’organització. La llista de documents compartits per enllaç a l’equip seleccionat també hi és, cadascun amb <strong>Deixa de compartir</strong>."
+      ],
+      "items": [
+        "Un document escrit també té l’interruptor <strong>Qualsevol amb l’enllaç pot veure</strong>, que el mostra a qualsevol que tingui l’adreça, sense iniciar sessió. En una pàgina web l’interruptor va primer, i les opcions de descàrrega són a <strong>Envia el fitxer per descarregar</strong>.",
+        "Els spreadsheets, les carpetes i les maquetes encara no es poden compartir per enllaç. El diàleg ho diu, i diu quan la teva organització ha desactivat la compartició per enllaç.",
+        "Un element amb enllaç està marcat <strong>Compartit per enllaç</strong> a la seva carpeta i a <strong>Obté informació</strong>.",
+        "Si un enllaç existeix però ja no es pot obrir, l’interruptor diu <strong>Mantén aquest enllaç</strong>. Desactiva’l per retirar l’adreça.",
+        "El destinatari no necessita compte. Per a un enllaç limitat a una adreça, prem <strong>Envia’m un codi per correu</strong>, introdueix el <strong>Codi de descàrrega</strong> de la seva safata d’entrada i prem <strong>Descarrega</strong>. Un document escrit amb imatges es descarrega com a fitxer ZIP."
       ]
     },
     "organise": {
@@ -248,6 +362,33 @@
         "<strong>Canvia el nom</strong> (F2) canvia el seu nom al mateix lloc.",
         "<strong>Mou a…</strong> obre un selector de carpetes. També pots arrossegar elements sobre una carpeta. Si el moviment canviaria qui el pot veure, Nessie t'ho indica i et pregunta abans.",
         "<strong>Suprimeix</strong> demana una vegada per a un sol document o una carpeta petita. Suprimir una carpeta amb més coses a dins, o diversos elements alhora, demana una segona vegada, perquè elimina tot el que hi ha dins per a tothom. Suprimir no es pot desfer."
+      ]
+    },
+    "copyItems": {
+      "title": "Copia documents a una altra carpeta",
+      "text": [
+        "Pots copiar entre carpetes de primer nivell: Els meus documents, carpetes de projectes, espais i els documents dels agents. Dins d’una d’elles pots moure elements però no copiar-los."
+      ],
+      "steps": [
+        "Fes clic dret a un element i tria <strong>Mou a…</strong>, o selecciona’n diversos primer.",
+        "Obre una altra carpeta de primer nivell i tria on han d’anar els elements.",
+        "Llegeix qui els veurà allà, i després prem <strong>Copia aquí</strong>. <strong>Mou aquí</strong> els mou en lloc de copiar-los."
+      ],
+      "items": [
+        "També pots arrossegar elements a l’altra carpeta, cosa que demana <strong>Mou aquí</strong> o <strong>Copia aquí</strong>. Mantén premut Alt (Opció en un Mac) mentre deixes anar per copiar de seguida. Si només pots llegir els originals, arrossegar és la manera de copiar-los.",
+        "Una còpia és un document nou amb el text actual, les seves etiquetes i els seus adjunts. No té historial de versions, comentaris, notes ni compartició. D’un document publicat es copia el text publicat.",
+        "Nessie rebutja una transferència que mostraria contingut restringit a més persones, i diu <strong>No s’ha copiat: l’emmagatzematge és ple</strong> quan no hi ha espai."
+      ]
+    },
+    "archiveDocument": {
+      "title": "Arxiva un document",
+      "steps": [
+        "Obre el document.",
+        "Prem <strong>Més accions del document</strong> i tria <strong>Arxiva el document</strong>.",
+        "Confirma amb <strong>Arxiva el document</strong>."
+      ],
+      "after": [
+        "El document surt de la seva carpeta i es manté el seu historial de versions. Documents no té cap botó que el torni, així que arxiva només el que ja has acabat. El menú apareix si pots gestionar el document."
       ]
     },
     "bulk": {
@@ -262,6 +403,20 @@
         "Un ZIP conté fins a 500 elements i 60 MiB. Inclou el contingut de les carpetes seleccionades que pots llegir. Els documents arriben com a Markdown o HTML, els fulls de càlcul com a .xlsx, els wireframes com a .wf.zip i els fitxers en el seu format original. Si la selecció és massa gran, baixa-la en lots més petits."
       ]
     },
+    "keyboard": {
+      "title": "Treballa amb el teclat",
+      "text": [
+        "A les vistes <strong>Columnes</strong> i <strong>Llista</strong>, selecciona un element i fes servir aquestes tecles. Allà on diu Ctrl, fes servir Cmd en un Mac."
+      ],
+      "items": [
+        "Amunt i Avall mouen la selecció, amb Maj per seleccionar un interval. Inici i Fi salten al primer i a l’últim element.",
+        "Intro obre l’element. Dreta obre una carpeta i Esquerra torna enrere.",
+        "Escriu l’inici d’un nom per saltar-hi.",
+        "F2 canvia el nom, Supr esborra després de preguntar, i Esc treu la selecció.",
+        "Ctrl+A selecciona-ho tot, Ctrl+I obre <strong>Obté informació</strong> i Ctrl+Maj+N crea una carpeta nova. Un navegador pot reservar-se Ctrl+Maj+N.",
+        "Maj+F10 o la tecla de menú obre el menú de l’element."
+      ]
+    },
     "phone": {
       "title": "Al teu telèfon",
       "text": [
@@ -269,12 +424,22 @@
       ],
       "items": [
         "Feu servir el botó + per a un document nou. El menú crea carpetes, fulls de càlcul, taules i wireframes, importa un full de càlcul i puja fitxers.",
-        "Toqueu una línia per escriure-hi. Els botons de sobre donen format a les paraules que seleccioneu o al que escriviu a continuació. Podeu publicar documents i posar nom a les versions. Les paraules no desades es queden al telèfon. Un document amb contingut que l’aplicació no pot editar s’obre només per llegir.",
+        "Toca una línia per escriure-hi. Els botons de sobre formaten les paraules que selecciones, o les que escriguis després, i l’editor també ofereix <strong>Llista de tasques</strong>, <strong>Separador</strong>, <strong>Taula</strong>, <strong>Subratllat</strong> i <strong>Barrat</strong>. Pots publicar documents i posar noms a les versions.",
         "A les aplicacions podeu crear, importar i editar fulls de càlcul. Consulteu <spreadsheets>Spreadsheets</spreadsheets>.",
         "Els fitxers de text es poden editar. El so i el vídeo es reprodueixen a la pàgina del mateix fitxer. Els PDF i les imatges s’obren al visor del telèfon. Un fitxer HTML té <strong>Preview</strong> i <strong>Code</strong>, i el que canvieu a Code es desa sol. L’aplicació dibuixa ella mateixa la pàgina i no n’executa mai els scripts, de manera que en un navegador es pot veure diferent; premeu <strong>Baixa</strong> per desar el fitxer i obrir-lo allà. Els fitxers SVG també es dibuixen, i els wireframes s’obren amb les pàgines i els enllaços en funcionament. Toqueu un fitxer SVG per ampliar-lo.",
         "<strong>Edita amb l'agent</strong> en un wireframe o un fitxer HTML obre un xat amb un agent que el pot canviar. El xat és privat per a vosaltres. Tothom qui pot obrir el fitxer veu el que es desa. Tota la resta és al menú <strong>Més</strong>, a <strong>Detalls</strong>: versions, comentaris, compartició i, en un wireframe, <strong>Cards</strong> o <strong>Lines</strong>.",
         "Per afegir una nota, manteniu premut per seleccionar paraules d’un paràgraf i toqueu <strong>Afegeix una nota</strong>. Toqueu un fragment marcat per llegir-ne la nota i respondre. Si la selecció passa d’un salt de línia, la nota agafa les paraules anteriors al salt. No podeu seleccionar paraules d’un bloc de codi per a una nota.",
-        "<strong>Historial de versions</strong> mostra un sol text en lloc de dues columnes. Les paraules eliminades porten un signe menys i apareixen ratllades. Les paraules afegides porten un signe més i apareixen subratllades."
+        "<strong>Historial de versions</strong> mostra un sol text en lloc de dues columnes. Les paraules eliminades porten un signe menys i apareixen ratllades. Les paraules afegides porten un signe més i apareixen subratllades.",
+        "Un document amb contingut que l’aplicació no pot conservar s’obre per llegir. <strong>Edita igualment</strong> pregunta abans, perquè desar-lo treu el que l’editor no pot conservar.",
+        "Les paraules que no s’han desat es queden al telèfon. Apareixen com a <strong>Paraules no desades en aquest dispositiu</strong>, on <strong>Recupera les meves paraules</strong> les torna.",
+        "El menú d’un element té <strong>Mou o copia</strong>. <strong>Comparteix</strong> inclou enllaços públics i de descàrrega, i un document de projecte publicat ofereix <strong>Deixa que el projecte ho llegeixi</strong>.",
+        "Un fitxer d’Excel té la <strong>Vista prèvia del llibre</strong>, <strong>Processa les files</strong> i el spreadsheet de progrés enllaçat."
+      ]
+    },
+    "ownWindow": {
+      "title": "Obre un document en la seva pròpia finestra",
+      "text": [
+        "A l’<desktop>aplicació d’escriptori de Nessie</desktop>, obrir un document o fitxer li dona una finestra pròpia, amb el seu nom al títol. Té els mateixos adjunts, historial de versions, comentaris i editor, sense la barra lateral. En un navegador, els documents s’obren al costat de les carpetes."
       ]
     },
     "download": {
@@ -321,6 +486,12 @@
         "Les versions desades i la creació romanen mentre el document existeixi. Els canvis de nom, moviments, arxivaments i publicacions es conserven 31 dies, i la llista indica des de quina data pot respondre. Una llista retallada ho diu; mai no sembla completa."
       ]
     },
+    "research": {
+      "title": "Recerca amb DeepWater",
+      "text": [
+        "DeepWater investiga una pregunta i escriu un informe que pots obrir a Documents. Inicia-la amb <strong>Recerca</strong> al costat de la caixa de missatges d’una conversa, o sota <strong>Documents</strong>. Vegeu <deepwater>Recerca amb DeepWater</deepwater>."
+      ]
+    },
     "agents": {
       "title": "Agents i documents",
       "text": [
@@ -343,6 +514,17 @@
       "title": "Mira qui és en un document",
       "text": [
         "Quan altres —persones o agents— tenen obert el mateix document o spreadsheet, les seves imatges apareixen a la part superior, i la seva posició al text queda marcada. Passa el cursor per sobre d'una imatge per veure on són."
+      ]
+    },
+    "connected": {
+      "title": "Què poden fer ChatGPT o Claude amb els teus documents",
+      "text": [
+        "Un programa que connectes funciona com tu, dins dels permisos que li dones. Vegeu <connect>Connecta ChatGPT i Claude</connect>."
+      ],
+      "items": [
+        "ChatGPT i Claude poden llistar i llegir documents, crear i editar esborranys, i canviar spreadsheets.",
+        "Claude i altres programes connectats al connector complet de Nessie també poden cercar documents, demanar publicar un esborrany per a la teva aprovació, pujar fitxers, editar maquetes i treballar amb taules.",
+        "Poden veure com es comparteixen els documents per enllaç i aturar un enllaç, si tu ho pots fer. No en poden crear cap."
       ]
     },
     "triggers": {
@@ -382,25 +564,9 @@
       "title": "Per saber-ho",
       "items": [
         "Els documents pertanyen a un sol equip. Res d'un altre equip no apareix aquí, ni per als propietaris i administradors de l'organització.",
-        "Un document suprimit no es pot restaurar. Un document arxivat desapareix de la seva carpeta, però les seves versions es mantenen.",
+        "Un document esborrat no es pot restaurar. Un de <archive>arxivat</archive> conserva les seves versions, però Documents no té cap botó que el torni.",
         "Els agents segueixen el mateix accés que les persones. Un agent que no pot entrar a un espai no pot llegir el que hi ha, per molt que ho demani qui sigui.",
         "Les aplicacions d'IA connectades, com ChatGPT i Claude, poden llegir i editar els teus documents com si fossis tu. Consulta <connect>Connecta ChatGPT i Claude</connect>."
-      ]
-    },
-    "research": {
-      "title": "Recerca amb DeepWater",
-      "text": [
-        "Obre <strong>Recerca</strong> al costat del camp de missatge d’una conversa o fil de respostes, o a <strong>Documents</strong>. Si no està disponible, segueix les instruccions de configuració; un propietari o administrador de l’organització pot activar-la per a l’equip."
-      ],
-      "steps": [
-        "Introdueix la pregunta i el context i planifica amb DeepWater. Respon al planificador per concretar els capítols. Revisa les propostes abans de començar.",
-        "Tria la profunditat de la recerca, el detall dels capítols i l’idioma de l’informe. Els paràmetres avançats inclouen qualitat de cerca, idiomes de les fonts, antiguitat i estil d’escriptura. La profunditat determina l’esforç de recerca; el detall dels capítols no fixa un nombre exacte de paraules. Els canvis s’envien amb la resposta següent o en iniciar.",
-        "Tria un informe complet o només un resum i inicia la recerca. La targeta s’actualitza a la conversa. Pots obrir un resum desat mentre s’elabora l’informe complet. Obre el resultat a Documents per revisar les citacions, o descarrega l’informe i les fonts."
-      ],
-      "items": [
-        "Cancel·lar sol·licita una aturada; espera la confirmació. Una recerca aturada no es pot reprendre. Tornar a importar desa de nou un resultat existent, sense repetir la recerca. Si l’accés ha canviat, segueix les instruccions per iniciar una recerca nova.",
-        "L’encàrrec encara no iniciat és privat. La publicació a research.deepwater.live està desactivada per defecte; activar-la fa públic l’informe acabat.",
-        "Al detall de l’informe, Dissertació selecciona capítols exhaustius amb una redacció més extensa i revisió de les proves. Pot trigar més, sense una extensió fixa. La profunditat de recerca continua sent independent. Només resum omet l’informe final, inclosa la dissertació. Deixa que DeepWater triï retorna les dues opcions de detall al planificador."
       ]
     }
   },
@@ -423,7 +589,7 @@
     },
     "newMenu": {
       "alt": "El menú Nou: Carpeta, Document, Spreadsheet, Lloc web, Maqueta i Puja.",
-      "caption": "Nou afegeix una carpeta, un document, un spreadsheet, un lloc web o una maqueta, o puja fitxers."
+      "caption": "Nou afegeix una carpeta, document, spreadsheet, taula, lloc web o maqueta, o puja fitxers."
     },
     "website": {
       "alt": "El lloc web d’una cafeteria obert al costat del xat amb el Web Designer. El títol de la pàgina està seleccionat i el missatge «Fes-ho més curt i centra-ho» està a punt d’enviar-se.",
@@ -442,7 +608,7 @@
       "caption": "Comparteix des de Els meus documents: tria una persona i si pot veure o editar."
     },
     "menu": {
-      "alt": "El menú d'un document: Obre, Edita, Obté informació, Compartició, Historial de versions, Canvia el nom, Mou a, Copia l'enllaç i Suprimeix.",
+      "alt": "El menú d’un document: Obre, Edita, Obté informació, Comparteix, Historial de versions, Canvia el nom, Mou a, Copia l’enllaç i Esborra.",
       "caption": "Fes clic dret a qualsevol document o carpeta per al seu menú."
     },
     "select": {

@@ -1,0 +1,67 @@
+{
+  "goal": {
+    "title": "Það sem þú gerir",
+    "text": [
+      "Settu upp skráningareyðublað, skráðu þig sjálf/ur á listann, hannaðu tölvupóst, prófaðu hann, sendu hann og lestu niðurstöðurnar. Dæmið er Juniper Café sem sendir fréttir af vormatseðlinum. Fyrsti lesandinn er þú, svo ekkert nær til annarra."
+    ],
+    "items": [
+      "Sameiginlegt pósthólf teymisins til að senda frá. Eigandi eða stjórnandi stofnunar bætir því við; sjá <mailbox>Bæta við netfangi teymisins</mailbox>.",
+      "Viðskiptavinaskrár settar upp fyrir teymið þitt, sem gerist sjálfkrafa. Sjá <crm>Tengiliðir og CRM</crm> ef síða segir annað.",
+      "Eigið netfang til að skrá sig með."
+    ]
+  },
+  "sender": {
+    "title": "1. Settu upp sendandann",
+    "steps": [
+      "Opnaðu <strong>Clients</strong> › <strong>Fréttabréf</strong> › <strong>Stillingar</strong> og finndu <strong>Sendist</strong>. Sameiginlega pósthólf teymisins þíns er skráð undir <strong>Netföng til sendingar</strong>.",
+      "Skrifaðu póstfang kaffihússins undir <strong>Póstfang</strong> og smelltu utan við reitinn. Nessie prentar það neðst í hverjum tölvupósti og <strong>Vistað.</strong> birtist."
+    ]
+  },
+  "signup": {
+    "title": "2. Búðu til skráningareyðublað og skráðu þig",
+    "steps": [
+      "Opnaðu <strong>Clients</strong> › <strong>Fréttabréf</strong> › <strong>Skráningareyðublöð</strong> og ýttu á <strong>Nýtt skráningareyðublað</strong>. Skrifaðu <strong>Juniper news</strong> undir <strong>Heiti</strong>, láttu <strong>People join</strong> vera á eigin nýja lista og ýttu á <strong>Búa til eyðublað</strong>.",
+      "Á flipanum <strong>Eyðublað</strong> athugar þú að <strong>Staðfestingarpóstur frá</strong> sýni sameiginlega pósthólf teymisins þíns; veldu það ef það gerir það ekki.",
+      "Opnaðu <strong>Bæta á vefsíðuna þína</strong> og ýttu á <strong>Open</strong> undir <strong>Link to the form</strong>. Skrifaðu þitt eigið netfang á síðunni og sendu það, ýttu síðan á hnappinn í tölvupóstinum sem berst. Þú ert nú á listanum og flipinn <strong>Skráningar</strong> í eyðublaðinu sýnir þig sem <strong>In the list</strong> eftir stutta bið."
+    ]
+  },
+  "design": {
+    "title": "3. Hannaðu tölvupóstinn",
+    "steps": [
+      "Opnaðu <strong>Clients</strong> › <strong>Fréttabréf</strong> › <strong>Herferðir</strong> og ýttu á <strong>Ný herferð</strong>. Skrifaðu <strong>Vormatseðill</strong> undir <strong>Heiti</strong> og veldu nýja listann þinn undir <strong>Send to</strong>.",
+      "Undir <strong>Byrja frá</strong> velurðu <strong>Hönnun</strong> og ýtir á <strong>Skoða 51 hönnun</strong>. Veldu <strong>Food and drink</strong>, opnaðu hönnun sem þér líkar, ýttu á <strong>Nota þessa hönnun</strong> og síðan á <strong>Búa til herferð</strong>.",
+      "Á síðu herferðarinnar, undir <strong>Athuga áður en sent er</strong>, finndu <strong>Frá</strong>: veldu pósthólfið þitt undir <strong>Address</strong> og skrifaðu <strong>Juniper Café</strong> undir <strong>Heiti</strong>. Stilltu síðan <strong>Subject line</strong> á <strong>Our spring menu is here</strong>.",
+      "Ýttu á <strong>Breyta tölvupóstinum</strong>. Veldu fyrirsögn hönnunarinnar, skrifaðu þína eigin, eins og <strong>Spring on the table</strong>, og ýttu á <strong>Lokið</strong>. Smiðurinn vistar jafnóðum."
+    ],
+    "after": [
+      "Skiptu út öllum öðrum sýnishornsorðum í hönnuninni áður en þú sendir hana til raunverulegra lesenda."
+    ]
+  },
+  "send": {
+    "title": "4. Prófaðu, sendu og lestu niðurstöðurnar",
+    "steps": [
+      "Ýttu á <strong>Senda prófun í pósthólfið mitt</strong>. Nessie segir hvaða netfang hún fór á. Opnaðu tölvupóstinn og lestu hann eins og lesandi myndi gera.",
+      "Ýttu á <strong>Senda…</strong>. Nessie reiknar út hverjir fá hann, ýttu síðan á <strong>Senda til 1 aðila</strong>. Sendan tölvupóst er ekki hægt að taka til baka.",
+      "Opnaðu tölvupóstinn sem berst á netfangið sem þú skráðir þig með og smelltu á tengil í honum. Opnaðu síðan herferðina aftur undir <strong>Herferðir</strong> og lestu <strong>Yfirlit</strong>, sem sýnir opnanir, smelli, afskráningar og endursendingar."
+    ]
+  },
+  "check": {
+    "title": "Athugaðu hvort það virkaði",
+    "text": [
+      "Herferðin er merkt <strong>Sent</strong> og <strong>Móttakendur</strong> sýnir netfangið þitt og hvað þú gerðir. Opnanir og smellir geta tekið smá tíma að birtast."
+    ],
+    "items": [
+      "<strong>Enginn staðfestingarpóstur.</strong> Athugaðu ruslpóstmöppuna og pósthólfið sem valið er undir <strong>Staðfestingarpóstur frá</strong>. Flipinn <strong>Skráningar</strong> getur sent staðfestinguna aftur. Sjá <signups>Safnaðu skráningum á vefsíðuna þína</signups>.",
+      "<strong>Þú getur ekki ýtt á Senda.</strong> Síðan segir <strong>Enn vantar</strong> og nefnir hvað vantar: lista, sendanda, efnislínu eða netfangið."
+    ]
+  },
+  "next": {
+    "title": "Hvað næst",
+    "items": [
+      "<site>Settu skráningareyðublaðið á vefsíðuna þína</site>",
+      "<builder>Notaðu fleiri einingar smiðsins</builder>",
+      "<contact>Taktu við skilaboðum með tengiliðaeyðublaði</contact>",
+      "<workflow>Sjálfvirknivæddu venjubundin verk með verkferli</workflow>"
+    ]
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "intro": "Igal inimesel on isiklik assistent. See on agent, mis töötab ainult sinu heaks ja sinu õigustel, nii et saad paluda tal midagi leida, kirjutada, ajastada või jälgida ilma enne agenti seadistamata.",
+  "where": {
+    "title": "Kust seda leida",
+    "items": [
+      "<strong>Isiklik assistent</strong> vasakus menüüs avab sinu vestluse temaga.",
+      "Selle vestluse helistamisnupp alustab temaga häälkõnet.",
+      "<strong>Admin</strong> → <strong>Agendid</strong> → <strong>Minu</strong> avab tema lehe. Nessie hooldab seda, seega seadistust seal muuta ei saa. Võid valida mudeli, mida ta sinu vestlustes kasutab."
+    ]
+  },
+  "holds": {
+    "title": "Mida see suudab teha",
+    "items": [
+      "Tal on alati kõik sisseehitatud tööriistad, sealhulgas hiljem lisatud, seega midagi ei pea sisse lülitama. Ta loeb ja kirjutab dokumente, töötab piletite ja projektidega, otsib inimesi ning loob kanaleid.",
+      "Ta saab ajastada tööd hiljemaks, luua kohtumislingi ja alustada kõnet.",
+      "Ta töötab sinu õigustega. Ta saab lugeda seda, mida sina loed, mitte midagi enamat.",
+      "Ta ei kujunda ega kustuta agendeid. Kui palud ühte, suunab ta sind agendi kujundajale lingiga <strong>Jätka seal</strong>.",
+      "Ühe oma arvuti kasutamiseks lisa see selle arvuti vahekaardil <strong>Agendid</strong>."
+    ],
+    "after": [
+      "Toimingud, mis vajavad inimest, nagu e-kirja saatmine, ootavad siiski, kuni kinnitad need kaardil. Vaata <conversations>agendiga töötamist</conversations>."
+    ]
+  },
+  "private": {
+    "title": "Sinu privaatne vestlus",
+    "items": [
+      "Ainult sina saad seda lugeda. Seal saab assistent kasutada kõike, mida sina loed, ja tema kirjutatu jääb sinu omaks, kuni sa selle jagad.",
+      "Pidevalt korduvad asjad, nagu korduv ajakava, saavad oma vestluse jaotises <strong>Käimasolevad</strong>.",
+      "Kui sina pead midagi kinnitama, aga ei näe seda vestlust, tuleb kaart ka siia.",
+      "Tema portree muutmiseks palu tal seda teha. Ainult sina näed tema portreed."
+    ]
+  },
+  "later": {
+    "title": "Ajakavad, päästikud ja jälgimised",
+    "items": [
+      "Palu tal teha midagi hiljem või korduvalt. Küsi, mida oled ajastanud, või palu ajakava muuta või peatada. Vaata <schedules>ajakava vestlusest</schedules>.",
+      "Tema päästikud on alati privaatsed. Ava vestlus temaga, mis ei ole tema põhivestlus, ja vali <strong>Päästikud</strong>, et näha, mis sinna postitatakse.",
+      "Palu tal teavitada sind, kui midagi saabub, näiteks e-kiri või Slacki vastus, mida ootad. Ta jälgib ja annab märku ainult siis, kui saabub sobiv sõnum. Vaata <watches>saa teada, kui midagi saabub</watches>."
+    ]
+  },
+  "channel": {
+    "title": "Lisa oma assistent kanalisse",
+    "steps": [
+      "Ava kanal, mille liige oled, ja vali <strong>Üksikasjad</strong> → <strong>Agendid</strong>.",
+      "Vajuta <strong>Lisa minu assistent</strong>. Kanali inimesed saavad nüüd talle ülesande anda.",
+      "Et ta välja võtta, vajuta selle kõrval <strong>Remove from channel</strong>."
+    ],
+    "after": [
+      "Teised saavad temalt küsida jagatud vestluse kohta. Sinu privaatsed dokumendid jäävad privaatseks ja seal saab ta teha vähem kui sinu enda vestluses temaga. Kui ta vajab uut volitust, eemalda ta ja lisa uuesti."
+    ]
+  },
+  "accounts": {
+    "title": "Ühendatud kontod ja sisselogimised",
+    "text": [
+      "Ava oma konto menüü → <strong>Sinu seaded</strong> → <strong>Ühendatud kontod</strong>, et ühendada oma post, kalender, Slack ja tehisintellekti tellimused. Ühendatud postkast on sinu assistendile saadaval, kui sa seda jaotises <strong>Agents with access</strong> välja ei lülita."
+    ],
+    "items": [
+      "<strong>Salvestatud brauserisisselogimised.</strong> Saidid, kuhu oled sisse logitud oma <strong>Isiklikus</strong> brauseris, jäävad sisselogituks sinu assistendile ja sinu enda agentidele sinu privaatsetes vestlustes. Vaata <signIns>sisselogimised ja paroolid</signIns>.",
+      "<strong>Turvaline sisestus.</strong> Kui leht vajab parooli või koodi, postitab see kaardi. Mida sa sisestad, läheb lehele; assistent ei näe seda ja seda ei hoita vestluses.",
+      "Küsi temalt, milliseid brauseri kontosid ja tehisintellekti tellimusi oled ühendanud. Ta võib öelda, millised need on, aga mitte kunagi nende võtmeid."
+    ]
+  },
+  "people": {
+    "title": "Leia keegi",
+    "text": [
+      "Palu oma assistendil leida keegi sinu meeskonna praegusest liikmete loendist, näiteks kelle nimi see on enne sõnumi saatmist. Ta vaatab ainult meeskonda, millega parasjagu töötad."
+    ]
+  },
+  "supervised": {
+    "title": "Kui oled järelevalve all olev liige",
+    "items": [
+      "Sinu oma assistent on sulle alati kättesaadav ja sinu meeskonna administraatorid ei saa lugeda sinu vestlusi temaga.",
+      "Ta järgib juhiseid ja tööaegu, mille sinu administraatorid seavad.",
+      "Ta ei saa kasutada e-posti, kõnesid, sotsiaalmeediat, Clientsi, uudiskirju, brauserit ega ühendatud rakendusi ning ei saa kujundada agendeid. Ta saab siiski lugeda sinu enda kalendrit ja meeskonna nädalat."
+    ],
+    "after": [
+      "Vaata <supervision>järelevalve all olevaid liikmeid</supervision>. Meeskonna administraator saab paluda ka oma assistendil lisada liikmele ühe juhisrea."
+    ]
+  },
+  "good": {
+    "title": "Hea teada",
+    "items": [
+      "Assistent kuulub sulle meeskonnas, kus parasjagu töötad. Teisel meeskonnal on temaga oma vestlus.",
+      "Teistele inimestele mõeldud agendi tegemiseks vaata <agents>agendid</agents>."
+    ]
+  }
+}

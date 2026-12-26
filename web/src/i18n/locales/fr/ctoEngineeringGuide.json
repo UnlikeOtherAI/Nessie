@@ -43,20 +43,76 @@
       "useWhen": "À utiliser quand vous voulez que l’agent"
     },
     "rows": [
-      ["<strong>Prise en main CTO</strong><br/><code>cto-onboarding</code>", "Mise en place", "Explore les dépôts, tableaux et documents d’un projet, pose uniquement les questions manquantes et rédige ou met à jour vos manuels <code>development.md</code> d’équipe et de projet."],
-      ["<strong>Interrogez-moi</strong><br/><code>grill-me</code>", "Planification", "Vous interroge sur un projet entièrement nouveau à l’aide de cartes de questions, puis rédige un brief de projet, un journal des décisions et une architecture dans ses Docs."],
-      ["<strong>Cadrer avec les docs</strong><br/><code>grill-with-docs</code>", "Planification", "Vous interroge en profondeur pour lever les ambiguïtés de conception avant de coder, en s’appuyant sur vos documents et votre base de code existants."],
-      ["<strong>Vers la spec</strong><br/><code>to-spec</code>", "Planification", "Transforme une discussion alignée en une spécification produit concise et testable, avec des limites et des exemples clairs."],
-      ["<strong>Vers les tickets</strong><br/><code>to-tickets</code>", "Planification", "Découpe une spécification approuvée en petits tickets verticaux vérifiables indépendamment sur un tableau de projet."],
-      ["<strong>Architecture du code</strong><br/><code>codebase-design</code>", "Architecture", "Conçoive des limites de modules claires et réutilise les écrans et utilitaires existants avant d’écrire du nouveau code."],
-      ["<strong>Implémenter</strong><br/><code>implement</code>", "Développement", "Réalise un ticket validé de bout en bout avec développement piloté par les tests, vérification réelle et pull request propre sur un Nessie Computer ou T3 Code."],
-      ["<strong>Diagnostiquer les bugs</strong><br/><code>diagnosing-bugs</code>", "Débogage", "Reproduise un plantage ou une régression avec un test qui échoue d’abord, isole la cause première et la corrige définitivement."],
-      ["<strong>Revue de code</strong><br/><code>code-review</code>", "Revue", "Effectue une revue critique à fort signal avant fusion, à l’aide de vos relecteurs configurés, de modèles de familles différentes et des règles enregistrées."],
-      ["<strong>Rétro d’ingénierie</strong><br/><code>retro</code>", "Apprentissage", "Analyse les traces d’exécutions récentes, les retours sur PR et les règles enregistrées pour éliminer les frictions, vérifier les leçons passées et retirer les règles obsolètes."],
-      ["<strong>Connecter Sentry</strong><br/><code>connect-sentry</code>", "Observabilité", "Vous guide pour relier les webhooks de plantage Sentry et les consultations de tickets en lecture seule directement à un projet."],
-      ["<strong>Relier Clients au produit</strong><br/><code>connect-clients-to-product</code>", "Retours", "Associe les conversations clients de Nessie Clients à votre backlog d’ingénierie tout en préservant la confidentialité des clients."],
-      ["<strong>Connecter les signaux</strong><br/><code>connect-signals</code>", "Observabilité", "Connecte le suivi des bugs, les rapports de plantage, la surveillance des serveurs, l’analytique produit et la vérification en direct pour combler les lacunes de l’Aperçu."],
-      ["<strong>Gardien des engagements</strong><br/><code>promise-keeper</code>", "Qualité", "Définit des engagements mesurables de fiabilité, de rapidité ou de coût avec des vérifications objectives et met en place des contrôles récurrents pour les tenir."]
+      [
+        "<strong>Prise en main CTO</strong><br/><code>cto-onboarding</code>",
+        "Mise en place",
+        "Explore les dépôts, tableaux et documents d’un projet, pose uniquement les questions manquantes et rédige ou met à jour vos manuels <code>development.md</code> d’équipe et de projet."
+      ],
+      [
+        "<strong>Interrogez-moi</strong><br/><code>grill-me</code>",
+        "Planification",
+        "Vous interroge sur un projet entièrement nouveau à l’aide de cartes de questions, puis rédige un brief de projet, un journal des décisions et une architecture dans ses Docs."
+      ],
+      [
+        "<strong>Cadrer avec les docs</strong><br/><code>grill-with-docs</code>",
+        "Planification",
+        "Vous interroge en profondeur pour lever les ambiguïtés de conception avant de coder, en s’appuyant sur vos documents et votre base de code existants."
+      ],
+      [
+        "<strong>Vers la spec</strong><br/><code>to-spec</code>",
+        "Planification",
+        "Transforme une discussion alignée en une spécification produit concise et testable, avec des limites et des exemples clairs."
+      ],
+      [
+        "<strong>Vers les tickets</strong><br/><code>to-tickets</code>",
+        "Planification",
+        "Découpe une spécification approuvée en petits tickets verticaux vérifiables indépendamment sur un tableau de projet."
+      ],
+      [
+        "<strong>Architecture du code</strong><br/><code>codebase-design</code>",
+        "Architecture",
+        "Conçoive des limites de modules claires et réutilise les écrans et utilitaires existants avant d’écrire du nouveau code."
+      ],
+      [
+        "<strong>Implémenter</strong><br/><code>implement</code>",
+        "Développement",
+        "Réalise un ticket validé de bout en bout avec développement piloté par les tests, vérification réelle et pull request propre sur un Nessie Computer ou T3 Code."
+      ],
+      [
+        "<strong>Diagnostiquer les bugs</strong><br/><code>diagnosing-bugs</code>",
+        "Débogage",
+        "Reproduise un plantage ou une régression avec un test qui échoue d’abord, isole la cause première et la corrige définitivement."
+      ],
+      [
+        "<strong>Revue de code</strong><br/><code>code-review</code>",
+        "Revue",
+        "Effectue une revue critique à fort signal avant fusion, à l’aide de vos relecteurs configurés, de modèles de familles différentes et des règles enregistrées."
+      ],
+      [
+        "<strong>Rétro d’ingénierie</strong><br/><code>retro</code>",
+        "Apprentissage",
+        "Analyse les traces d’exécutions récentes, les retours sur PR et les règles enregistrées pour éliminer les frictions, vérifier les leçons passées et retirer les règles obsolètes."
+      ],
+      [
+        "<strong>Connecter Sentry</strong><br/><code>connect-sentry</code>",
+        "Observabilité",
+        "Vous guide pour relier les webhooks de plantage Sentry et les consultations de tickets en lecture seule directement à un projet."
+      ],
+      [
+        "<strong>Relier Clients au produit</strong><br/><code>connect-clients-to-product</code>",
+        "Retours",
+        "Associe les conversations clients de Nessie Clients à votre backlog d’ingénierie tout en préservant la confidentialité des clients."
+      ],
+      [
+        "<strong>Connecter les signaux</strong><br/><code>connect-signals</code>",
+        "Observabilité",
+        "Connecte le suivi des bugs, les rapports de plantage, la surveillance des serveurs, l’analytique produit et la vérification en direct pour combler les lacunes de l’Aperçu."
+      ],
+      [
+        "<strong>Gardien des engagements</strong><br/><code>promise-keeper</code>",
+        "Qualité",
+        "Définit des engagements mesurables de fiabilité, de rapidité ou de coût avec des vérifications objectives et met en place des contrôles récurrents pour les tenir."
+      ]
     ]
   },
   "playbooks": {
@@ -141,12 +197,46 @@
       "access": "Effet et portée"
     },
     "rows": [
-      ["<strong>Compétences de l’agent</strong><br/>Parcourez le catalogue et définissez Disponible, Toujours ou Exclue par compétence", "<code>nessie_agent_config_get</code> (<code>aspect: \"skills\"</code>)<br/><code>nessie_agent_skills_set</code>", "Lecture / Écriture<br/><code>agents_read</code>, <code>agents_write</code>"],
-      ["<strong>Manuels d’ingénierie</strong><br/>Lisez, rédigez et demandez la publication du <code>development.md</code> d’équipe ou de projet", "<code>nessie_doc_list</code>, <code>nessie_doc_read</code><br/><code>nessie_doc_create</code>, <code>nessie_doc_update</code>, <code>nessie_doc_publish</code>", "Lecture / Écriture<br/><code>documents_read</code>, <code>documents_write</code>"],
-      ["<strong>Préférences de modèle Dev</strong><br/>Lisez les modèles détectés et mettez à jour les modèles par défaut de codage et de revue", "<code>nessie_dev_model_preferences_get</code><br/><code>nessie_dev_model_preferences_set</code>", "Lecture / Écriture<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"],
-      ["<strong>Santé et vérifications de l’Aperçu du projet</strong><br/>Lisez les 4 cartes de signaux opérationnels et les lacunes de suivi, masquez/rétablissez les vérifications et résolvez les règles en régression", "<code>nessie_project_quality_readiness_get</code><br/><code>nessie_project_quality_readiness_update</code><br/><code>nessie_project_correction_resolve</code>", "Lecture / Écriture<br/><code>boards_read</code>, <code>boards_write</code>"],
-      ["<strong>Règles d’ingénierie mémorisées</strong><br/>Listez, enregistrez, vérifiez (respectée ou récurrente) et retirez des règles de projet ou d’équipe", "<code>nessie_corrections_list</code>, <code>nessie_correction_record</code><br/><code>nessie_correction_verify</code>, <code>nessie_correction_retire</code>", "Lecture / Écriture / Suppression<br/><code>boards_read</code>, <code>boards_write</code>"],
-      ["<strong>Diagnostics de rétro fondés sur les traces</strong><br/>Inspectez les points chauds d’erreurs d’outils, les boucles de réessai répétées et l’impact avant/après d’une règle", "<code>nessie_retro_run_traces</code>", "Lecture<br/><code>coding_sessions_read</code>"]
+      [
+        "<strong>Compétences de l’agent</strong><br/>Parcourez le catalogue et définissez Disponible, Toujours ou Exclue par compétence",
+        "<code>nessie_agent_config_get</code> (<code>aspect: \"skills\"</code>)<br/><code>nessie_agent_skills_set</code>",
+        "Lecture / Écriture<br/><code>agents_read</code>, <code>agents_write</code>"
+      ],
+      [
+        "<strong>Manuels d’ingénierie</strong><br/>Lisez, rédigez et demandez la publication du <code>development.md</code> d’équipe ou de projet",
+        "<code>nessie_doc_list</code>, <code>nessie_doc_read</code><br/><code>nessie_doc_create</code>, <code>nessie_doc_update</code>, <code>nessie_doc_publish</code>",
+        "Lecture / Écriture<br/><code>documents_read</code>, <code>documents_write</code>"
+      ],
+      [
+        "<strong>Préférences de modèle Dev</strong><br/>Lisez les modèles détectés et mettez à jour les modèles par défaut de codage et de revue",
+        "<code>nessie_dev_model_preferences_get</code><br/><code>nessie_dev_model_preferences_set</code>",
+        "Lecture / Écriture<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"
+      ],
+      [
+        "<strong>Santé et vérifications de l’Aperçu du projet</strong><br/>Lisez les 4 cartes de signaux opérationnels et les lacunes de suivi, masquez/rétablissez les vérifications et résolvez les règles en régression",
+        "<code>nessie_project_quality_readiness_get</code><br/><code>nessie_project_quality_readiness_update</code><br/><code>nessie_project_correction_resolve</code>",
+        "Lecture / Écriture<br/><code>boards_read</code>, <code>boards_write</code>"
+      ],
+      [
+        "<strong>Règles d’ingénierie mémorisées</strong><br/>Listez, enregistrez, vérifiez (respectée ou récurrente) et retirez des règles de projet ou d’équipe",
+        "<code>nessie_corrections_list</code>, <code>nessie_correction_record</code><br/><code>nessie_correction_verify</code>, <code>nessie_correction_retire</code>",
+        "Lecture / Écriture / Suppression<br/><code>boards_read</code>, <code>boards_write</code>"
+      ],
+      [
+        "<strong>Diagnostics de rétro fondés sur les traces</strong><br/>Inspectez les points chauds d’erreurs d’outils, les boucles de réessai répétées et l’impact avant/après d’une règle",
+        "<code>nessie_retro_run_traces</code>",
+        "Lecture<br/><code>coding_sessions_read</code>"
+      ],
+      [
+        "<strong>Sessions de programmation</strong><br/>Lire les sessions T3, lancer et organiser les fils, et demander l’importation de l’historique T3 antérieur. L’approbation, l’enrôlement et la confirmation sur l’ordinateur restent de votre ressort",
+        "<code>nessie_t3_catalog_http_orchestration_shellSnapshot</code><br/><code>nessie_coding_session_schema_get</code><br/><code>nessie_t3_session_rpc_orchestration_launchThread</code><br/><code>nessie_dev_thread_organize</code>, <code>nessie_dev_thread_group</code><br/><code>nessie_retained_import_issuers_list</code>, <code>nessie_retained_issuer_enrollment_request</code>, <code>nessie_retained_import_grants_list</code>",
+        "Lecture / Écriture<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"
+      ],
+      [
+        "<strong>Builds</strong><br/>Lister les builds de l’équipe et en lire un. Seule une personne disposant du contrôle peut arrêter un build, sur sa page dans Nessie",
+        "<code>nessie_dev_builds_list</code><br/><code>nessie_dev_build_get</code>",
+        "Lecture<br/><code>coding_sessions_read</code>"
+      ]
     ],
     "recipeTitle": "Exemple : auditer et ajuster un projet depuis Claude Code ou Codex",
     "recipeSteps": [

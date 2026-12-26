@@ -8,17 +8,23 @@
   "where": {
     "title": "Fejn issibha",
     "items": [
-      "Iftaħ <strong>Kanali</strong>. <strong>Kaxxa tad-dħul</strong> hija l-ewwel taqsima tal-menu, fuq <strong>Bi stilla</strong>, <strong>Proġetti</strong>, <strong>Kanali</strong> u <strong>Messaġġi diretti</strong>.",
+      "Iftaħ <strong>Kanali</strong>. <strong>Kaxxa tad-dħul</strong> hija l-ewwel taqsima tal-menu, fuq <strong>Immarkat b’stilla</strong>, <strong>Proġetti</strong>, <strong>Kanali kondiviżi</strong> u <strong>Messaġġi diretti</strong>.",
       "Il-<strong>Ħjut</strong> u l-messaġġi mhux moqrija issa qegħdin fil-<strong>Kaxxa tad-dħul</strong>, mhux f’ringieli separati fil-quċċata tal-menu. Links qodma għall-posta, ħjut u mhux moqrija jinfetħu hemm.",
-      "F’<strong>Is-settings tiegħek</strong> → <strong>Kontijiet imqabbda</strong>, jew <strong>Amministrazzjoni</strong> → <strong>Indirizzi tal-email</strong>, agħżel <strong>Iftaħ il-posta</strong>."
+      "F’<strong>Is-settings tiegħek</strong> → <strong>Kontijiet imqabbda</strong>, jew <strong>Amministrazzjoni</strong> → <strong>Indirizzi tal-email</strong>, agħżel <strong>Iftaħ il-posta</strong>.",
+      "Ladarba kaxxa postali tkun konnessa, l-istess posta tidher ukoll taħt <clients>Clients</clients> › <strong>Kaxex tal-posta</strong> › <strong>Kollha</strong>."
     ]
   },
   "connect": {
     "title": "Qabbad kont tal-email",
+    "text": [
+      "Tista’ tibda minn <strong>L-impostazzjonijiet tiegħek</strong> → <strong>Kontijiet konnessi</strong> → <strong>Email</strong> → <strong>Qabbad kaxxa postali</strong>, jew minn <strong>Clients</strong> › <strong>Kaxex tal-posta</strong> b’<strong>Qabbad kaxxa postali</strong>. Sakemm ma tkun konnessa l-ebda kaxxa postali, <strong>Qabbad email</strong> jidher ukoll taħt <strong>Kaxxa tad-dħul</strong> f’<strong>Kanali</strong>."
+    ],
     "steps": [
-      "Ħdejn <strong>Kaxxa tad-dħul</strong>, agħfas <strong>+</strong> u agħżel <strong>Qabbad kaxxa postali</strong>.",
-      "Agħżel Gmail, Microsoft 365 jew indirizz ieħor. Gmail u Microsoft 365 jitolbuk tidħol mal-fornitur. Indirizzi oħra jużaw is-servers IMAP u SMTP u password.",
-      "Il-kaxxa tidher taħt <strong>Kaxxa tad-dħul</strong>. Il-menu <strong>⋯</strong> fih <strong>Settings tal-kaxxa</strong> u <strong>Sinkronizza issa</strong>."
+      "Jekk jistaqsuk <strong>Fejn hu l-email tiegħek?</strong>, agħżel <strong>Gmail</strong>, <strong>iCloud Mail</strong> jew <strong>Indirizz tal-email ieħor</strong>. Inkella ikteb l-indirizz tal-email tiegħek u ikklikkja <strong>Kompli</strong>. Nessie jfittex is-settings.",
+      "Għal Google jew Microsoft, idħol b’mod sigur mal-fornitur. Għal indirizzi oħra, ikteb il-password tiegħek. Xi fornituri, inkluż iCloud, jeħtieġu password speċifika għall-app, li toħloq fl-account tiegħek ma’ dak il-fornitur.",
+      "Agħti l-konnessjoni isem jekk tixtieq, imbagħad ikklikkja <strong>Qabbad</strong>.",
+      "Jekk is-settings ma jinstabux, daħħal is-<strong>Server tal-posta</strong>, jew agħżel <strong>Daħħal is-settings kollha</strong> u mla <strong>Email</strong> tiegħek, <strong>Username</strong>, <strong>Password</strong> u s-<strong>Server tal-posta</strong> tad-dħul u tal-ħruġ, <strong>Port</strong> u <strong>Sigurtà</strong>. Ħalli l-ports u s-sigurtà fuq <strong>Awtomatiku</strong> biex jiġu ppruvati dawk standard. Jiġu appoġġjati biss konnessjonijiet enkriptati.",
+      "Il-kaxxa postali tidher taħt <strong>Kaxxa tad-dħul</strong>. Biex tagħżel liema aġenti jistgħu jużawha, iftaħ il-paġna tal-account tagħha minn <strong>L-impostazzjonijiet tiegħek</strong> → <strong>Kontijiet konnessi</strong> u mur għal <strong>Aġenti b’aċċess</strong>."
     ]
   },
   "privacy": {
@@ -151,6 +157,38 @@
       "Aġent jaqra kaxxa biss wara li jingħata aċċess għaliha.",
       "Dak li jaqra aġent minn kaxxa <strong>Int biss</strong> ma jintweriex lill-kollegi.",
       "Ir-rimi jista’ jitreġġa’ lura mill-<strong>Iskart</strong>."
+    ]
+  },
+  "manage": {
+    "title": "Editja, ittestja jew iskonnettja kaxxa postali",
+    "items": [
+      "Iftaħ il-paġna tal-account tal-kaxxa postali minn <strong>L-impostazzjonijiet tiegħek</strong> → <strong>Kontijiet konnessi</strong>. Dawn il-kontrolli huma għal server tal-posta li daħħalt b’password.",
+      "<strong>Editja</strong> tibdel l-isem, il-password jew is-servers, u tiċċekkja s-sign-in il-ġdid qabel ma tiffranka. Ħalli l-password vojta biex iżżommha.",
+      "<strong>Ittestja</strong> jiċċekkja l-konnessjoni u jgħid <strong>Il-konnessjoni tal-kaxxa postali taħdem.</strong> jew għala le.",
+      "<strong>Skonnettja</strong> tneħħi l-aċċess tal-aġenti tiegħek minnufih. Xejn fil-kaxxa postali innifisha ma jinbidel.",
+      "Il-persuna li qabbdet kaxxa postali personali timmaniġġaha. Għal kaxxa postali kondiviża, sid jew amministratur jagħmel dan."
+    ]
+  },
+  "problems": {
+    "title": "Meta kaxxa postali teħtieġ attenzjoni",
+    "text": [
+      "Marka ta’ twissija li taqra <strong>Jeħtieġ attenzjoni</strong> tidher fuq il-kaxxa postali fil-menu. F’<strong>Kaxex tal-posta</strong>, il-kaxxa postali tista’ turi <strong>Ħareġ mill-kont</strong> b’<strong>Erġa’ qabbad</strong>, jew <strong>Iċċekkja s-settings tal-kaxxa postali</strong> meta l-aċċess għall-posta jkun mitfi jew il-qari ma jkunx permess."
+    ],
+    "items": [
+      "<strong>Idħol mill-ġdid biex terġa’ tibda s-sinkronizzazzjoni.</strong>: erġa’ qabbad il-kaxxa postali.",
+      "<strong>Is-sinkronizzazzjoni tal-kaxxa postali hija mitfija.</strong> jew <strong>Din il-kaxxa postali ma tippermettix il-qari.</strong>: iċċekkja s-settings tal-kaxxa postali.",
+      "Limitu tar-rata jew timeout mal-fornitur: stenna ftit u aġġorna.",
+      "Jekk jgħid li l-veduta tal-folder inbidlet, aġġorna. Jekk il-fornitur ma jappoġġjax filtru tat-tfittxija, neħħih.",
+      "Password miċħuda jew konnessjoni sigura miċħuda tidher waqt li tqabbad jew tittestja. Iċċekkja l-password, jew uża waħda speċifika għall-app.",
+      "Jekk l-organizzazzjoni tiegħek ma tippermettix lil din l-app taċċessa l-email, staqsi lill-amministratur tal-email tiegħek."
+    ]
+  },
+  "gmailDrafts": {
+    "title": "Abbozzi ta’ Gmail li jeħtieġu Gmail",
+    "items": [
+      "Abbozz ta’ Gmail b’attachments, jew b’kontenut li Nessie ma jistax jeditja b’mod sigur, irid jintbagħat minn Gmail. Uża <strong>Iftaħ Gmail biex tibgħat dan l-abbozz</strong>.",
+      "Jekk verżjoni preċedenti tista’ diġà tkun abbozz ta’ Gmail, erġa’ ipprova t-test oriġinali biex tirkupra, jew agħżel <strong>Oħloq abbozz ġdid ta’ Gmail</strong> qabel ma tibgħat l-editjar tiegħek.",
+      "Jekk aġġornament ta’ abbozz jew tibgħit ma jistgħux jiġu kkonfermati, iċċekkja fl-abbozzi ta’ Gmail tiegħek jew fil-Posta mibgħuta. Nessie ma jerġax jibgħatu. Imbagħad ibda email ġdid."
     ]
   }
 }

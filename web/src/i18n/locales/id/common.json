@@ -70,6 +70,9 @@
         "crm": {
           "label": "CRM dan kanal pelanggan"
         },
+        "teamFinance": {
+          "label": "Keuangan tim"
+        },
         "softwareFactory": {
           "label": "Software Factory"
         },
@@ -103,9 +106,6 @@
         "industries": {
           "label": "Industri",
           "summary": "Ruang escape, restoran, arsitek, kontraktor, pabrik bir, dan lainnya."
-        },
-        "teamFinance": {
-          "label": "Keuangan tim"
         }
       }
     },
@@ -151,6 +151,7 @@
       "title": "Solusi",
       "sales": "Departemen penjualan",
       "crm": "CRM dan kanal pelanggan",
+      "teamFinance": "Keuangan tim",
       "softwareFactory": "Software Factory",
       "projectManagement": "Manajemen proyek",
       "localAi": "Model AI milik sendiri",
@@ -161,8 +162,7 @@
       "support": "Dukungan pelanggan",
       "sharedDocuments": "Dokumen bersama",
       "employees": "Karyawan digital",
-      "industries": "Industri",
-      "teamFinance": "Keuangan tim"
+      "industries": "Industri"
     },
     "documentation": {
       "title": "Dokumentasi"

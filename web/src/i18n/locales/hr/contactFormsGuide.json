@@ -1,0 +1,136 @@
+{
+  "purpose": {
+    "title": "Čemu služi",
+    "text": [
+      "Obrazac za kontakt omogućuje ljudima da pišu vašem timu s vaše web-stranice, iz aplikacije ili preko poveznice. Svaka poruka čuva se u Nessieju, pošiljatelj se dodaje u vaš CRM i na vlastiti popis obrasca, a zajednički sandučić može biti obaviješten o njoj."
+    ]
+  },
+  "where": {
+    "title": "Gdje ga pronaći",
+    "items": [
+      "<strong>Klijenti</strong> › <strong>Kontakti</strong> › <strong>Obrasci za kontakt</strong> navodi obrasce tima, a na vrhu je <strong>Novi obrazac za kontakt</strong>.",
+      "Svaki obrazac ima tri kartice: <strong>Obrazac</strong>, <strong>Dodaj na svoju web-stranicu</strong> i <strong>Poruke</strong>.",
+      "Obrazac koji je aktivan na web-stranici navodi se i pod <strong>Kanali</strong> dok je uključeno <strong>Prikaži pod Kanalima</strong>."
+    ]
+  },
+  "before": {
+    "title": "Prije nego što počnete",
+    "items": [
+      "Svatko u timu može stvoriti i mijenjati obrasce tima.",
+      "Da vas se o porukama obavještava e-poštom i da se šalje marketinška potvrda, povežite sandučić tima. Vidi <email>Adrese e-pošte tvrtke</email>.",
+      "Da se pošiljatelji dodaju u vaš CRM, vaš tim treba svoj CRM. Bez njega poruka se i dalje čuva. Vidi <crm>Kontakti i CRM</crm>."
+    ]
+  },
+  "build": {
+    "title": "Izradite obrazac",
+    "steps": [
+      "Pritisnite <strong>Novi obrazac za kontakt</strong>.",
+      "Dajte mu <strong>Naziv</strong> za vaš tim, odaberite <strong>Ljudi se pridružuju</strong> (vlastiti novi popis ili popis drugog obrasca za kontakt) i <strong>Jezik</strong>, zatim pritisnite <strong>Stvori obrazac</strong>.",
+      "Na kartici <strong>Obrazac</strong> napišite što obrazac govori: naslov, redak ispod naslova, gumb i riječi prikazane nakon slanja. Prazna postavka koristi riječi prikazane sivo.",
+      "Postavite <strong>Polja</strong>. Odaberite <strong>Dodaj polje…</strong>, dajte svakom polju <strong>Oznaku</strong> i <strong>Vrstu</strong>, označite ga kao <strong>Obavezno</strong> ako na njega mora biti odgovoreno, i premještajte polja gore ili dolje.",
+      "Pod <strong>Obavijesti ovaj sandučić</strong> odaberite tko dobiva e-poštu za svaku poruku, ili ostavite <strong>Nitko se ne obavještava e-poštom</strong>.",
+      "Pod <strong>Završava na</strong> odaberite Nessieju stranicu zahvale ili stranicu na vašoj web-stranici. To vrijedi kad vaša web-stranica šalje obrazac izravno.",
+      "Provjerite <strong>Pregled</strong>."
+    ]
+  },
+  "fields": {
+    "title": "Odaberite polja",
+    "text": [
+      "Ovo su vrste polja:"
+    ],
+    "items": [
+      "<strong>E-pošta</strong>, adresa e-pošte pošiljatelja.",
+      "<strong>Tekst</strong> i <strong>Poruka</strong>, jedan redak ili dulja bilješka.",
+      "<strong>Telefon</strong>.",
+      "<strong>Padajući izbornik</strong> i <strong>Radio gumbi</strong>, jedan izbor među vašim opcijama. Napišite jednu opciju po retku.",
+      "<strong>Potvrdni okvir</strong> i <strong>Više potvrdnih okvira</strong>.",
+      "<strong>Potvrdni okvir za marketing</strong>, koji traži pristanak za slanje marketinga."
+    ],
+    "after": [
+      "<strong>Sprema se u</strong> navodi polje CRM-a u koje se piše odgovor. Polje može biti i <strong>Čuva se samo uz poruku</strong>."
+    ]
+  },
+  "consent": {
+    "title": "Zatražite pristanak za marketing",
+    "text": [
+      "Potvrdni okvir za marketing nikada nije obavezan. Pisanje vama nije pristanak na marketing, pa obrazac puni samo popise koji traže pristanak.",
+      "Osoba koja označi okvir dobiva e-poštu s potvrdom. Kampanje za popis dopiru do nje tek nakon što pritisne njezinu poveznicu. Ako je ne pritisne u roku od 30 dana, poruka prikazuje <strong>Nikada nije potvrđeno</strong>."
+    ]
+  },
+  "install": {
+    "title": "Dodajte obrazac na svoju web-stranicu",
+    "steps": [
+      "Otvorite obrazac i odaberite <strong>Dodaj na svoju web-stranicu</strong>.",
+      "Pod <strong>Kôd za ugradnju</strong> pritisnite <strong>Kopiraj kôd</strong> i zalijepite ga na svoju web-stranicu gdje obrazac treba biti.",
+      "Ili podijelite <strong>Poveznicu na obrazac</strong>, koja otvara obrazac na vlastitoj stranici. Pogodna je za aplikaciju, poruku ili QR kôd.",
+      "Ako posao obavlja programer ili asistent za kodiranje, pritisnite <strong>Kopiraj opis zadatka</strong>."
+    ]
+  },
+  "visitor": {
+    "title": "Što posjetitelj vidi",
+    "text": [
+      "Posjetitelj ispunjava vaša polja i pritisne vaš gumb. Obrazac tada umjesto polja prikazuje vaše riječi nakon slanja. Običan obrazac poslan s vaše web-stranice šalje ih na Nessieju stranicu zahvale ili na stranicu koju ste odabrali.",
+      "Ako je obavezno polje prazno ili adresa e-pošte nije valjana, obrazac to kaže. Ako previše poruka dolazi s jedne adrese, traži da pokuša kasnije.",
+      "Da zaustavi botove, svaki obrazac ima skriveno polje-zamku, provjeru koju preglednik obavlja sam i ograničenja koliko se često jedno mjesto može slati."
+    ]
+  },
+  "messages": {
+    "title": "Čitajte poruke",
+    "steps": [
+      "Otvorite obrazac i odaberite <strong>Poruke</strong>.",
+      "Pretražite ili koristite <strong>Prikaži</strong> da popišete <strong>Sve</strong>, <strong>Nepročitano</strong> ili <strong>Zatražen marketing</strong>.",
+      "Pritisnite poruku. Iz nje možete <strong>Odgovoriti e-poštom</strong>, <strong>Otvoriti zapis</strong> u CRM-u ili <strong>Obrisati poruku</strong>."
+    ],
+    "after": [
+      "Brisanje poruke uklanja je za sve. Zapis u CRM-u i njegovo mjesto na popisu ostaju.",
+      "E-pošta na zajednički sandučić tima navodi svaki odgovor, a odgovor na nju piše osobi."
+    ]
+  },
+  "words": {
+    "title": "Što znače pojmovi",
+    "terms": [
+      {
+        "term": "Prima poruke",
+        "meaning": "Obrazac radi."
+      },
+      {
+        "term": "Ne prima poruke",
+        "meaning": "Popis obrasca je obrisan. Odaberite drugi popis na kartici <strong>Obrazac</strong>."
+      },
+      {
+        "term": "Potvrda poslana",
+        "meaning": "Osoba je označila marketinški okvir i još nije potvrdila."
+      },
+      {
+        "term": "Marketing potvrđen",
+        "meaning": "Osoba je potvrdila e-poštom."
+      },
+      {
+        "term": "Nikada nije potvrđeno",
+        "meaning": "Potvrda nije pritisnuta na vrijeme."
+      },
+      {
+        "term": "Adresa za jednokratnu upotrebu",
+        "meaning": "Adresa dolazi od usluge privremene e-pošte."
+      },
+      {
+        "term": "Poslano neobično brzo",
+        "meaning": "Obrazac je ispunjen brže nego što to obično čini osoba."
+      },
+      {
+        "term": "Poslano mnogo puta",
+        "meaning": "Ista adresa je već pisala na obrasce za kontakt tima u zadnjih dan dana."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobro je znati",
+    "items": [
+      "Tim može imati do 50 obrazaca za kontakt.",
+      "Odgovor u jednom retku može imati do 500 znakova, a poruka do 5.000.",
+      "Poruke se brišu nakon godinu dana. Zapisi u CRM-u ostaju.",
+      "Brisanje obrasca zaustavlja ga na vašoj web-stranici i na njegovoj poveznici te briše njegove poruke. Osobe koje su već na njegovom popisu ostaju tamo.",
+      "Da umjesto toga prikupljate prijave na newsletter, koristite obrazac za prijavu. Vidi <newsletters>Newsletteri</newsletters>."
+    ]
+  }
+}

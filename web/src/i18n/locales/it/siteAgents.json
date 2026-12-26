@@ -16,6 +16,7 @@
   "start": {
     "title": "Per iniziare",
     "text": "In Nessie Admin apri Agenti di sito per il team selezionato, registra l’origine sicura esatta del sito e copia il suo script di installazione. Aggiungi quell’unico script al sito per mostrare la chat. Nessie usa la stessa integrazione nel proprio pannello Aiuto, dove le persone possono passare tra aiuto sulla pagina e Chat.",
-    "setUp": "Configura un agente di sito"
+    "setUp": "Configura un agente di sito",
+    "guide": "Leggi <guide>come configurare e far funzionare un agente per siti</guide>."
   }
 }

@@ -70,6 +70,9 @@
         "crm": {
           "label": "CRM un klientu kanāli"
         },
+        "teamFinance": {
+          "label": "Komandas finanses"
+        },
         "softwareFactory": {
           "label": "Software Factory"
         },
@@ -96,9 +99,6 @@
         },
         "sharedDocuments": {
           "label": "Kopīgie dokumenti"
-        },
-        "teamFinance": {
-          "label": "Komandas finanses"
         },
         "employees": {
           "label": "Digitālie darbinieki"
@@ -151,6 +151,7 @@
       "title": "Risinājumi",
       "sales": "Pārdošanas nodaļa",
       "crm": "CRM un klientu kanāli",
+      "teamFinance": "Komandas finanses",
       "softwareFactory": "Software Factory",
       "projectManagement": "Projektu vadība",
       "localAi": "Savi MI modeļi",
@@ -160,7 +161,6 @@
       "agents": "MI aģenti",
       "support": "Klientu atbalsts",
       "sharedDocuments": "Kopīgie dokumenti",
-      "teamFinance": "Komandas finanses",
       "employees": "Digitālie darbinieki",
       "industries": "Nozares"
     },

@@ -9,9 +9,9 @@
     "title": "Onde os encontrar",
     "items": [
       "<strong>Projetos</strong> na navegação principal lista os projetos da sua equipa. Expanda um para chegar à sua <strong>Visão geral</strong>, <strong>Quadros</strong>, <strong>Docs</strong>, <strong>Dashboards</strong> e <strong>Definições</strong>.",
-      "<strong>Explorar todos os projetos</strong>, abaixo da lista, mostra os projetos da sua equipe atual, incluindo projetos públicos aos quais você não entrou.",
+      "<strong>Explorar todos os projetos</strong>, por baixo da lista, abre a página <strong>Todos os projetos</strong>. Mostra os projetos públicos da sua equipa atual, incluindo os que ainda não integrou, e os projetos em que está. Os projetos protegidos em que não está não aparecem, a não ser que seja proprietário ou administrador da organização.",
       "<strong>Novo projeto</strong>, por baixo da lista, e <strong>Criar novo</strong> → <strong>Projeto</strong> iniciam um novo.",
-      "No telefone, use o projeto expandido em <strong>Projetos</strong> para escolher sua seção."
+      "No telemóvel, use o projeto expandido em <strong>Projetos</strong> para escolher a secção; veja <phone>Quadros e projetos no telemóvel</phone>."
     ]
   },
   "before": {
@@ -104,7 +104,7 @@
   "sharedTeams": {
     "title": "Projetos partilhados com outra equipe",
     "text": [
-      "Quando um quadro de um projeto é partilhado com outra equipe, a pequena imagem dessa equipe aparece ao lado do nome do projeto nas listas e no topo do projeto. Um quadro recebido mostra a imagem da equipe de onde veio."
+      "Quando um quadro de um projeto é partilhado com outra equipa, a imagem pequena dessa equipa aparece ao lado do nome do projeto nas listas e no topo do projeto. Um quadro que recebeu mostra a imagem da equipa de origem. A partilha é algo que a pessoa faz de propósito; veja <share>Partilhar um quadro com outra equipa</share>."
     ]
   },
   "agents": {
@@ -125,7 +125,16 @@
   "general": {
     "title": "Nome, descrição e imagem",
     "text": [
-      "Em <strong>Configurações</strong> → <strong>Geral</strong>, altere o <strong>Nome</strong>, a <strong>Descrição</strong> ou a <strong>Imagem do projeto</strong>. Escolha um emoji ou carregue uma imagem. As alterações são salvas conforme você as faz."
+      "Altere o <strong>Nome</strong>, a <strong>Descrição</strong> ou a <strong>Imagem do projeto</strong> em <strong>Definições</strong> → <strong>Geral</strong>. O menu na linha do projeto em <strong>Projetos</strong> abre a mesma página com <strong>Definições do projeto</strong>. As alterações são guardadas à medida que as faz."
+    ],
+    "steps": [
+      "Abra as <strong>Definições</strong> do projeto → <strong>Geral</strong>.",
+      "Para o renomear, escreva o novo <strong>Nome</strong>.",
+      "Para uma imagem com emoji, escolha <strong>Escolher emoji</strong>, ou <strong>Alterar emoji</strong> se já tiver um, e escolha um.",
+      "Para uma fotografia, escolha <strong>Carregar foto</strong>, ou <strong>Substituir foto</strong>. Arraste a imagem para a posicionar, aumente com o cursor e escolha <strong>Usar foto</strong>."
+    ],
+    "after": [
+      "Um projeto tem um emoji ou uma fotografia, não os dois: escolher um substitui o outro. As fotografias podem ser ficheiros PNG ou JPG, e as imagens quadradas funcionam melhor."
     ]
   },
   "shortcut": {
@@ -207,13 +216,134 @@
   },
   "liveVerification": {
     "title": "Verificação no site publicado",
-    "text": "Nas definições do projeto, escolha o site HTTPS publicado e, se necessário, um quadro de testes da equipa. O ticket permanece aberto até as verificações passarem."
+    "text": [
+      "A verificação em produção mantém uma tarefa fora de Concluído até que uma verificação no site publicado seja aprovada, por isso uma alteração integrada só conta como concluída quando funciona onde as pessoas a usam."
+    ],
+    "steps": [
+      "Abra <strong>Settings</strong>, no projeto → <strong>Verificação em produção</strong>.",
+      "Em <strong>Site publicado</strong>, introduza o endereço HTTPS da API publicada. Tem de indicar qual é a revisão que está a executar.",
+      "Se as verificações vão criar tarefas, escolha um <strong>Projeto de teste (opcional)</strong> e um <strong>Quadro de teste</strong>.",
+      "Preencha o <strong>Repositório Forgejo</strong> apenas se quiser registar à mão as fusões no Forgejo.",
+      "Escolha <strong>Guardar</strong>."
+    ],
+    "after": [
+      "Para guardar estas definições, precisa de ser proprietário ou administrador da equipa que também pode alterar o projeto. Depois de guardar o primeiro site, o projeto passa a exigir verificação em produção. <strong>Limpar destino</strong> remove o site, e as tarefas que exigem uma verificação ficam à espera até definir outro."
+    ]
   },
   "qualityReadiness": {
     "title": "Lacunas de rastreabilidade de software e sinais de engenharia",
     "text": [
       "Em projetos de software, a <strong>Visão geral</strong> mostra quatro cartões operacionais tranquilos quando algo precisa de atenção — <strong>Requer a sua ação</strong>, <strong>Pulso de engenharia ao vivo</strong>, <strong>Pressão de clientes e produção</strong> e <strong>Erros repetidos dos agentes</strong> (com ações de um clique <strong>Marcar como cumprida</strong> e <strong>Retirar</strong>) — além das verificações em falta para rastreamento de bugs, relatórios de falhas (como Sentry), monitorização de servidores, analítica de produto ou feedback de clientes, alvo de verificação ao vivo e <code>development.md</code>. Cada linha abre diretamente o ecrã de configuração.",
       "Escolha <strong>Não necessário</strong> em qualquer item que não se aplique, ou oculte as verificações para projetos que não sejam de software. Restaure itens dispensados ou ative verificações para um novo projeto em <strong>Definições</strong> → <strong>Geral</strong>. Consulte <cto>CTO e engenharia</cto> para o guia completo de playbooks, retrospetivas e MCP."
+    ]
+  },
+  "star": {
+    "title": "Marcar um projeto com estrela",
+    "text": [
+      "Marcar com estrela mantém os projetos que mais usa no topo de <strong>Projetos</strong>. As estrelas são pessoais; não mudam o que os outros veem."
+    ],
+    "steps": [
+      "Em <strong>Projetos</strong>, escolha a estrela na linha do projeto. Nas aplicações de telemóvel e tablet, abra o menu da linha e adicione-o a <strong>Com estrela</strong> aí.",
+      "O projeto passa para <strong>Com estrela</strong>, acima dos outros projetos.",
+      "Para retirar a estrela, abra o menu da linha do projeto em <strong>Com estrela</strong> e escolha retirá-lo de <strong>Com estrela</strong>."
+    ],
+    "after": [
+      "Um projeto arquivado não tem estrela."
+    ]
+  },
+  "inviteGuest": {
+    "title": "Convidar um convidado para um projeto",
+    "text": [
+      "Um convidado é alguém de fora da equipa que trabalha apenas nos projetos que escolher. Os proprietários e administradores da equipa podem convidar alguém a partir do projeto; <guests>Convidar um convidado para projetos escolhidos</guests> explica o que um convidado pode ver."
+    ],
+    "steps": [
+      "Abra <strong>Definições</strong> → <strong>Pessoas</strong> do projeto e escolha <strong>Convidar um convidado</strong>.",
+      "Introduza o endereço de correio, confirme que os projetos certos estão marcados e escolha <strong>Enviar convite</strong>."
+    ]
+  },
+  "computers": {
+    "title": "Partilhar um computador com um projeto",
+    "text": [
+      "Um computador ligado com o Nessie Computer pode ser partilhado com um projeto, para que os seus membros o possam usar no trabalho desse projeto. <computers>Nessie Computer</computers> explica como ligar um."
+    ],
+    "steps": [
+      "Abra <strong>Definições</strong> → <strong>Computadores</strong> do projeto e escolha <strong>Partilhar um computador</strong>.",
+      "Escolha um dos computadores que ligou. Abre-se no separador <strong>Pessoas</strong>. Para um computador que outra pessoa partilhou consigo como administrador, escolha <strong>Todos os computadores</strong> e abra-o a partir daí.",
+      "Em <strong>Projetos</strong>, escolha o projeto em <strong>Escolher um projeto</strong> e depois <strong>Adicionar projeto</strong>."
+    ],
+    "after": [
+      "Partilhar um computador com um projeto também permite que os administradores da equipa o gerem. Para parar, escolha <strong>Remover</strong> ao lado do projeto no mesmo separador."
+    ]
+  },
+  "liveEvals": {
+    "title": "Acrescentar uma verificação em produção a uma tarefa",
+    "steps": [
+      "Abra a tarefa e encontre <strong>Verificações</strong>.",
+      "Escreva a verificação em <strong>Nova verificação</strong>.",
+      "Escolha um <strong>Método de verificação</strong>.",
+      "Escolha <strong>Adicionar verificação</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Lista de verificação",
+        "meaning": "Uma verificação normal que uma pessoa ou um agente assinala. Não é uma verificação em produção."
+      },
+      {
+        "term": "Resposta HTTPS",
+        "meaning": "A Nessie pede o <strong>Caminho do pedido</strong> no site publicado e procura o <strong>Texto de resposta esperado</strong> numa resposta bem-sucedida."
+      },
+      {
+        "term": "Criar e arquivar uma tarefa de teste",
+        "meaning": "A Nessie cria uma tarefa de rascunho no quadro de teste através do site publicado, lê-a e arquiva-a. Isto só funciona quando o site publicado é a mesma Nessie em que está a trabalhar."
+      },
+      {
+        "term": "Fluxo observado",
+        "meaning": "Alguém que não é o autor da alteração experimenta-a e regista o que aconteceu. Em <strong>Possível passo bloqueado</strong> pode indicar que pode <strong>Precisar de uma pessoa para clicar</strong>, <strong>Precisar de um dispositivo</strong> ou <strong>Precisar de uma conta ou chave externa</strong>."
+      }
+    ],
+    "after": [
+      "Qualquer pessoa que possa alterar o projeto pode acrescentar uma verificação em produção. Alterá-la ou removê-la cabe aos proprietários e administradores da equipa. Uma tarefa já em Concluído tem de ser reaberta primeiro. Uma verificação em produção faz com que a tarefa exija verificação mesmo antes de o projeto ter um site publicado."
+    ]
+  },
+  "liveResults": {
+    "title": "Executar a verificação e ler o resultado",
+    "text": [
+      "A caixa <strong>Verificação em produção</strong> na tarefa mostra o estado, o site publicado, as alterações integradas e publicadas e o resultado de cada verificação."
+    ],
+    "steps": [
+      "Aguarde até o site publicado servir a alteração integrada, e depois escolha <strong>Verificar novamente</strong>. Qualquer pessoa que possa editar a tarefa pode fazê-lo.",
+      "Para um fluxo observado, escolha o resultado, escreva o <strong>Resultado observado</strong> e escolha <strong>Registar resultado</strong>. Os proprietários e administradores da equipa, e o agente testador atribuído, podem registá-lo.",
+      "Se um passo estiver bloqueado, faça esse passo você mesmo, escolha <strong>Verificar novamente</strong> e registe o novo resultado."
+    ],
+    "terms": [
+      {
+        "term": "Configurar a verificação",
+        "meaning": "O projeto ainda não tem um site publicado. A tarefa fica fora de Concluído."
+      },
+      {
+        "term": "A aguardar a publicação",
+        "meaning": "O site ainda não está a servir a alteração integrada."
+      },
+      {
+        "term": "A aguardar verificação em produção",
+        "meaning": "A revisão publicada está confirmada. As verificações em produção ainda têm de ser aprovadas."
+      },
+      {
+        "term": "Verificação em produção falhou",
+        "meaning": "A tarefa volta a Em curso. Leia a falha antes de preparar uma correção."
+      },
+      {
+        "term": "Bloqueado em produção",
+        "meaning": "Alguém tem de concluir um passo. A tarefa fica fora de Concluído."
+      },
+      {
+        "term": "Verificado em produção",
+        "meaning": "As verificações foram aprovadas e a tarefa pode passar para Concluído."
+      }
+    ],
+    "after": [
+      "Os proprietários e administradores da equipa também veem <strong>Registo de fusão e testador</strong> na tarefa. Aí escolhem o <strong>Agente autor</strong> e um <strong>Agente testador independente</strong>, e depois <strong>Atribuir testador</strong>. Um agente que escreveu a alteração não a pode testar.",
+      "Para uma tarefa cujo trabalho não foi entregue através de um repositório ligado, e num projeto com um repositório Forgejo definido, também podem introduzir a <strong>Pull request fundida no Forgejo</strong> e o <strong>Commit fundido</strong> completo, e depois escolher <strong>Registar fusão</strong>. A tarefa mostra quem a registou e indica <strong>Fusão não confirmada com o alojamento</strong>."
     ]
   }
 }

@@ -1,0 +1,77 @@
+{
+  "goal": {
+    "title": "你将要做的事",
+    "text": [
+      "你将在 Juniper Studio（一家虚构的设计工作室）为一项工作开设一个频道，邀请两位同事加入，在那里进行一次简短的对话，然后给他们打电话。完成后，频道中会有你的消息以及话题串中的回复，你会发出一条私信，并且发起了一次通话。"
+    ],
+    "items": [
+      "一个有两位同事的团队，这里是 Sam 和 Priya，他们已接受邀请。参见 <firstTeam>设置你的团队并邀请成员</firstTeam>。",
+      "一个通话使用 Jitsi 的团队，Jitsi 无需账户。组织所有者或管理员可以在团队页面的<strong>通话</strong>下选择它。参见 <callService>选择通话服务</callService>。"
+    ]
+  },
+  "create": {
+    "title": "1. 创建频道",
+    "steps": [
+      "在左侧栏中打开<strong>频道</strong>。在<strong>共享渠道</strong>旁边点击加号，即<strong>创建渠道</strong>。随即打开<strong>创建频道</strong>窗口。",
+      "在<strong>名称</strong>中输入 <strong>client-website</strong>，将<strong>可见性</strong>保持为 <strong>Public</strong>，然后点击<strong>创建渠道</strong>。频道会打开，你是其第一位成员。"
+    ]
+  },
+  "people": {
+    "title": "2. 添加同事",
+    "steps": [
+      "在频道标题栏中点击<strong>成员 (1)</strong>。<strong>Details</strong> 会在<strong>人员</strong>页面上打开。",
+      "点击<strong>添加人员</strong>，然后分别点击 Sam 和 Priya 旁边的<strong>添加</strong>。"
+    ],
+    "after": [
+      "关闭<strong>Details</strong>。标题栏现在显示三位成员，频道也会出现在 Sam 和 Priya 的<strong>共享渠道</strong>列表中。"
+    ]
+  },
+  "talk": {
+    "title": "3. 撰写消息并在话题串中回复",
+    "steps": [
+      "在消息框中输入<strong>@</strong>并选择 Sam，然后输入<strong>首页的新照片能否发给我？</strong>并按 Enter。你的消息会出现在频道中，提及功能会引起 Sam 的注意。",
+      "将指针移到你的消息上，然后点击<strong>在讨论串中回复</strong>。<strong>讨论串</strong>面板会在频道旁边打开。",
+      "在面板中输入<strong>我周五前需要这些照片。</strong>并按 Enter。你的第一条消息下方会出现一条提示，说明有一条回复。"
+    ],
+    "after": [
+      "讨论串会把跟进内容与问题放在一起，使频道保持清晰易读。"
+    ]
+  },
+  "direct": {
+    "title": "4. 发送私信",
+    "steps": [
+      "在<strong>私信</strong>旁边点击加号，即<strong>开始新聊天</strong>。随即打开<strong>新建消息</strong>页面。",
+      "在<strong>收件人</strong>中搜索 Priya 并选择其名字。输入<strong>在 Sam 发送照片之前，你能先看一下配色吗？</strong>并按 Enter。该对话会出现在<strong>私信</strong>下。"
+    ]
+  },
+  "call": {
+    "title": "5. 发起通话",
+    "steps": [
+      "再次打开 <strong>client-website</strong>，然后在标题栏中点击<strong>发起通话</strong>。随即打开<strong>通话已开始</strong>窗口，并且会给 Sam 和 Priya 打电话。",
+      "点击<strong>加入通话</strong>以打开会议。"
+    ],
+    "after": [
+      "每位同事在其打开的任何 Nessie 页面上都会看到<strong>来电</strong>窗口，并可以点击<strong>接受</strong>加入，或点击<strong>拒绝</strong>。<strong>通话已开始</strong>窗口会在<strong>回复情况</strong>下显示每个人的回应。"
+    ]
+  },
+  "check": {
+    "title": "检查是否成功",
+    "text": [
+      "<strong>client-website</strong> 列出三位成员，并显示你的消息及其话题串；你发给 Priya 的消息则位于<strong>私信</strong>下。"
+    ],
+    "items": [
+      "添加人员时，列表中没有 Sam 或 Priya：他们尚未接受邀请。参见 <pending>查看团队中的成员</pending>。",
+      "<strong>发起通话</strong>提示<strong>添加另一位成员才能发起通话</strong>：请先把某人添加到频道中。",
+      "通话无法开始，并要求你连接一个账户：你的团队使用的是 Google Meet 或 Microsoft Teams。请选择 Jitsi，或 <callAccount>连接该账户</callAccount>。"
+    ]
+  },
+  "next": {
+    "title": "下一步",
+    "items": [
+      "<firstAgent>创建你的第一个智能体并为它分配工作</firstAgent>。",
+      "<settings>更改频道设置</settings>，例如主题、谁可以看到它以及谁在其中。",
+      "<respond>智能体如何回复</respond>说明了智能体加入频道后会发生什么。",
+      "<calls>通话</calls>涵盖未接来电以及其他通话服务。"
+    ]
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "goal": {
+    "title": "What you will do",
+    "text": [
+      "You will run a small model on your own Mac or Windows PC with Ollama, choose it for one private agent, and check that your computer wrote the answer. Nessie still sends the request, so what the agent needs to read for it travels to your computer."
+    ],
+    "items": [
+      "A computer already connected to your team with Nessie Computer, switched on. See <firstComputer>Connect a Nessie Computer</firstComputer>.",
+      "Enough free disk space and memory for the model. The example, <code>qwen3:8b</code>, is a download of about 5 GB.",
+      "A private agent of your own. This tutorial calls it <strong>Café helper</strong>. To make one, see <firstAgent>Create your first agent</firstAgent>.",
+      "AI on people’s own computers allowed in your organisation. An organisation owner or admin turns it on once: see <allow>Allow AI on people’s own computers</allow>."
+    ]
+  },
+  "install": {
+    "title": "1. Get the model running",
+    "steps": [
+      "On your connected computer, install Ollama from the <ollama>Ollama download page</ollama> and open it. Ollama then runs in the background.",
+      "Open Terminal on a Mac or PowerShell on Windows, type <code>ollama pull qwen3:8b</code> and press Enter. The model downloads, and the command reports success when it has finished."
+    ]
+  },
+  "offer": {
+    "title": "2. Check that Nessie Computer sees it",
+    "steps": [
+      "Open Nessie Computer, choose your team at the top and open the <strong>AI</strong> tab.",
+      "Under <strong>Model servers</strong>, look for <strong>Ollama</strong>. It shows <strong>Online</strong>, the address on this computer and <code>qwen3:8b</code>. You do not need to add it: Nessie Computer finds Ollama on its usual port."
+    ],
+    "after": [
+      "If the model is missing, press <strong>Check connections</strong>."
+    ]
+  },
+  "choose": {
+    "title": "3. Choose it for one agent",
+    "steps": [
+      "In Nessie, open <strong>Admin</strong> → <strong>Agents</strong> → <strong>Mine</strong> and select <strong>Café helper</strong>. The agent’s page opens on its <strong>About</strong> tab.",
+      "Under <strong>Model</strong>, open the model field and type <code>qwen3</code>. The model appears under <strong>Your computers</strong>.",
+      "Select it. The choice saves at once, and only this agent changes."
+    ]
+  },
+  "talk": {
+    "title": "4. Talk to the agent",
+    "steps": [
+      "Press <strong>Open conversation</strong> on the agent’s page. A green dot beside the agent’s name at the top says <strong>Local model online</strong> when you point at it.",
+      "Type “Write a short chalkboard line for today’s carrot cake, £3 a slice.” and send it. The agent answers. The first answer can take longer while the model loads."
+    ]
+  },
+  "check": {
+    "title": "Check it worked",
+    "text": [
+      "Straight after the answer, type <code>ollama ps</code> in the same terminal window. It lists <code>qwen3:8b</code> as loaded, because your computer has just run it. An agent set to a model on your computer never falls back to a cloud model, so the answer came from there."
+    ],
+    "items": [
+      "The model is not under <strong>Your computers</strong>. Check that the computer is switched on with Nessie Computer and Ollama open, and that AI on people’s own computers is allowed. Then press <strong>Check connections</strong> on the <strong>AI</strong> tab and reload the agent’s page.",
+      "No answer arrives and the dot beside the agent’s name turns red, with <strong>Local model offline</strong> when you point at it. Open Ollama and Nessie Computer on that computer, and see <words>What the words mean</words>."
+    ]
+  },
+  "next": {
+    "title": "What next",
+    "items": [
+      "<share>Let your team use the model</share>.",
+      "<server>Connect a different model server</server>.",
+      "<models>Compare models and keep an eye on cost</models>."
+    ]
+  }
+}

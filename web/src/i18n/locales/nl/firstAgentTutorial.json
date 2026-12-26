@@ -1,0 +1,58 @@
+{
+  "goal": {
+    "title": "Wat je gaat doen",
+    "text": [
+      "Je maakt een agent die de krijtbordbeschrijvingen schrijft voor een klein café, zet hem in een kanaal en krijgt zijn eerste antwoord. Aan het eind heb je een gedeelde agent die je team morgen weer kan vragen."
+    ],
+    "items": [
+      "Meld je aan bij je team. Zie <signIn>aanmelden bij je team</signIn>.",
+      "Ben eigenaar of beheerder van de organisatie, want alleen zij kunnen een agent aan een kanaal toevoegen. Zie <roles>toegangsniveaus</roles>.",
+      "Heb tegoed of een eigen model waarop agents kunnen draaien. Het maken van de agent met de Agent Designer gebruikt tegoed. Zie <billing>facturatie</billing>."
+    ]
+  },
+  "create": {
+    "title": "1. Maak de agent",
+    "steps": [
+      "Druk op <strong>Maken</strong> en kies <strong>Agent</strong>. De nieuwe agentpagina opent op het tabblad <strong>Maken</strong>, met de chat van de Agent Designer naast een lege <strong>Concept</strong>.",
+      "Typ in de chat het volgende en druk op <strong>Verzenden</strong>: „Noem hem Menu writer. Hij schrijft krijtbordbeschrijvingen voor het eten in ons café. Hooguit twee vriendelijke zinnen, en hij verzint nooit ingrediënten. Deel hem met het team.” De Agent Designer vult het <strong>Concept</strong> in. Stelt hij een vraag, beantwoord die dan.",
+      "Lees het <strong>Concept</strong>. Er hoort de naam Menu writer te staan en <strong>Gedeeld met het team</strong>. Staat er <strong>Alleen jij</strong>, vraag de Agent Designer dan de agent met het team te delen.",
+      "Druk op <strong>Agent maken</strong>. Je eigen gesprek met Menu writer opent."
+    ]
+  },
+  "add": {
+    "title": "2. Zet hem in een kanaal",
+    "steps": [
+      "Druk op <strong>Maken</strong> en kies <strong>Kanaal</strong>. Typ bij <strong>Naam</strong> <code>kitchen</code>, laat <strong>Zichtbaarheid</strong> op <strong>Openbaar</strong> staan en druk op <strong>Kanaal aanmaken</strong>. Het nieuwe kanaal opent.",
+      "Druk in de kop van het kanaal op <strong>Details</strong> en kies <strong>Agents</strong>. Druk onder <strong>Aan dit kanaal toevoegen</strong> op <strong>Toevoegen</strong> naast Menu writer. Hiervoor ben je eigenaar of beheerder van de organisatie nodig. Menu writer staat nu tussen de agents in het kanaal."
+    ]
+  },
+  "ask": {
+    "title": "3. Vraag er iets aan",
+    "steps": [
+      "Ga terug naar het gesprek #kitchen. Typ in het berichtveld @, kies Menu writer uit de lijst en voeg toe: „Vandaag is de soep geroosterde tomaat met basilicum. Schrijf alsjeblieft de krijtbordregel.” Druk op <strong>Bericht versturen</strong>. Je bericht verschijnt met de naam van Menu writer erin.",
+      "Wacht op het antwoord. Het verschijnt onder je bericht, in het kanaal of als draad. Is het een draad, open dan de reacties onder je bericht. Je zou één of twee zinnen over de soep moeten zien."
+    ],
+    "after": [
+      "Wil je de tekst veranderen, antwoord dan onder het antwoord en noem Menu writer opnieuw, bijvoorbeeld: „@Menu writer korter, graag.”"
+    ]
+  },
+  "check": {
+    "title": "Controleer of het gelukt is",
+    "text": [
+      "Je bent klaar wanneer Menu writer heeft geantwoord in #kitchen. Komt er niets, controleer dan deze twee zaken."
+    ],
+    "items": [
+      "Menu writer zit niet in het kanaal. Open <strong>Details</strong>, daarna <strong>Agents</strong>, en voeg hem toe. Kan niet op de knop <strong>Toevoegen</strong> worden gedrukt, vraag dan een eigenaar of beheerder van de organisatie. Zie <settings>de instellingen van een kanaal</settings>.",
+      "De naam is met de hand getypt en niet uit de lijst gekozen, dus het is gewone tekst. Typ opnieuw @, kies Menu writer en verstuur het bericht opnieuw. Zie <respond>hoe agents reageren</respond>."
+    ]
+  },
+  "next": {
+    "title": "Wat hierna",
+    "items": [
+      "<scheduled>Laat een agent iets op een schema doen</scheduled>.",
+      "<instructions>Verander wat hij moet doen</instructions>.",
+      "<access>Kies wat hij mag gebruiken</access>, zoals webzoeken of je documenten.",
+      "<conversations>Werk met agents in gesprekken en kanalen</conversations>."
+    ]
+  }
+}

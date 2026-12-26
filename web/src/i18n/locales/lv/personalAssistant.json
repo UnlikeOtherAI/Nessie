@@ -1,0 +1,87 @@
+{
+  "intro": "Ikvienam ir Personīgais asistents. Tas ir aģents, kas strādā tikai jums, ar jūsu atļaujām, tāpēc varat lūgt tam atrast, uzrakstīt, ieplānot vai sekot lietām, vispirms neiestatot aģentu.",
+  "where": {
+    "title": "Kur to atrast",
+    "items": [
+      "<strong>Personīgais asistents</strong> kreisajā izvēlnē atver jūsu sarunu ar to.",
+      "Zvana poga šajā sarunā sāk balss zvanu ar to.",
+      "<strong>Admin</strong> → <strong>Aģenti</strong> → <strong>Mani</strong> atver tā lapu. Nessie to uztur, tāpēc tā iestatījumus tur mainīt nevar. Modeli, ko tas izmanto jūsu pašu sarunās, varat izvēlēties."
+    ]
+  },
+  "holds": {
+    "title": "Ko tā var darīt",
+    "items": [
+      "Tam vienmēr ir visi iebūvētie rīki, arī tie, kas pievienoti vēlāk, tāpēc nav nekas, ko ieslēgt. Tas lasa un raksta dokumentus, strādā ar uzdevumiem un projektiem, meklē cilvēkus un veido kanālus.",
+      "Tas var ieplānot darbu vēlākam laikam, izveidot sanāksmes saiti un sākt zvanu.",
+      "Tas strādā ar jūsu atļaujām. Tas var lasīt to, ko jūs varat lasīt, un nekas vairāk.",
+      "Tas neveido un neizdzēš aģentus. Ja lūdzat vienu, tas jūs nodod Aģentu dizaineram ar saiti <strong>Turpināt tur</strong>.",
+      "Lai izmantotu kādu no jūsu datoriem, pievienojiet to tā datora cilnē <strong>Aģenti</strong>."
+    ],
+    "after": [
+      "Darbības, kurām vajadzīga persona, piemēram, e-pasta sūtīšana, joprojām gaida, kamēr jūs tās apstiprināsiet kartītē. Skatiet <conversations>darbs ar aģentu</conversations>."
+    ]
+  },
+  "private": {
+    "title": "Jūsu privātā saruna",
+    "items": [
+      "Tikai jūs to varat lasīt. Tur asistents var izmantot visu, ko jūs varat lasīt, un tas, ko tas raksta, paliek jūsu, kamēr to nekopīgojat.",
+      "Lietas, kas atkārtojas, piemēram, atkārtots grafiks, saņem savu sarunu zem <strong>Notiekošie</strong>.",
+      "Ja jūs esat persona, kurai kaut kas jāapstiprina, bet nevarat redzēt šo sarunu, kartīte nonāk arī šeit.",
+      "Lai mainītu tā portretu, lūdziet to. Tikai jūs redzat tā portretu."
+    ]
+  },
+  "later": {
+    "title": "Grafiki, trigeri un novērošana",
+    "items": [
+      "Lūdziet tam kaut ko izdarīt vēlāk vai atkārtoti. Jautājiet, kas ir ieplānots, vai lūdziet mainīt vai apturēt grafiku. Skatiet <schedules>grafiks no sarunas</schedules>.",
+      "Tā trigeri vienmēr ir privāti. Atveriet sarunu ar to, kas nav tā galvenā saruna, un izvēlieties <strong>Trigeri</strong>, lai redzētu, kas tur tiek ievietots.",
+      "Lūdziet tam pateikt, kad kaut kas ierodas, piemēram, e-pasts vai Slack atbilde, ko gaidāt. Tas novēro un runā tikai tad, kad ierodas atbilstoša ziņa. Skatiet <watches>tikt informētam, kad kaut kas ierodas</watches>."
+    ]
+  },
+  "channel": {
+    "title": "Pievienojiet savu asistentu kanālam",
+    "steps": [
+      "Atveriet kanālu, kuram piederat, un izvēlieties <strong>Informācija</strong> → <strong>Aģenti</strong>.",
+      "Nospiediet <strong>Pievienot manu asistentu</strong>. Cilvēki kanālā tagad var tam uzdot uzdevumu.",
+      "Lai to izņemtu, nospiediet <strong>Noņemt no kanāla</strong> blakus tam."
+    ],
+    "after": [
+      "Citi var to pajautāt par kopīgo sarunu. Jūsu privātie dokumenti paliek privāti, un tas tur var darīt mazāk nekā jūsu pašu sarunā ar to. Ja tam vajag jaunu pilnvarojumu, noņemiet to un pievienojiet vēlreiz."
+    ]
+  },
+  "accounts": {
+    "title": "Pieslēgtie konti un pierakstīšanās",
+    "text": [
+      "Atveriet konta izvēlni → <strong>Jūsu iestatījumi</strong> → <strong>Savienotie konti</strong>, lai pieslēgtu savu pastu, kalendāru, Slack un AI abonementus. Pastkaste, ko pieslēdzat, ir pieejama jūsu asistentam, ja vien to neizslēdzat sadaļā <strong>Aģenti ar piekļuvi</strong>."
+    ],
+    "items": [
+      "<strong>Saglabātas pārlūka pierakstīšanās.</strong> Vietnes, kurās pierakstāties savā <strong>Personīgs</strong> pārlūkā, paliek pierakstītas jūsu asistentam un jūsu pašu aģentiem jūsu privātajās sarunās. Skatiet <signIns>pierakstīšanās un paroles</signIns>.",
+      "<strong>Droša ievade.</strong> Kad lapai vajag paroli vai kodu, tā ievieto kartīti. Tas, ko ierakstāt, nonāk lapā; asistents to nekad neredz, un tas netiek glabāts sarunā.",
+      "Jautājiet tam, kurus pārlūka kontus un AI abonementus esat pieslēdzis. Tas var pateikt, kādi tie pastāv, bet nekad neizpauž to atslēgas."
+    ]
+  },
+  "people": {
+    "title": "Atrodiet kādu",
+    "text": [
+      "Lūdziet savam asistentam atrast kādu jūsu komandas pašreizējā dalībnieku sarakstā, piemēram, kam pieder vārds, pirms rakstāt šai personai. Tas skata tikai to komandu, ar kuru strādājat."
+    ]
+  },
+  "supervised": {
+    "title": "Ja esat uzraudzīts dalībnieks",
+    "items": [
+      "Jūsu pašu asistents jums vienmēr ir pieejams, un jūsu komandas administratori nevar lasīt jūsu sarunas ar to.",
+      "Tas ievēro vadlīnijas un darba laiku, ko iestatījuši jūsu administratori.",
+      "Tas nevar izmantot e-pastu, zvanus, sociālos tīklus, Clients, biļetenus, pārlūku vai pieslēgtās lietotnes un nevar veidot aģentus. Tas joprojām var lasīt jūsu pašu kalendāru un komandas nedēļu."
+    ],
+    "after": [
+      "Skatiet <supervision>uzraudzītie dalībnieki</supervision>. Komandas administrators var arī lūgt savam asistentam pievienot dalībniekam vienu vadlīniju."
+    ]
+  },
+  "good": {
+    "title": "Noderīgi zināt",
+    "items": [
+      "Asistents pieder jums komandā, ar kuru strādājat. Cita komanda ar to veido savu sarunu.",
+      "Lai izveidotu aģentu, ko izmanto citi, skatiet <agents>aģenti</agents>."
+    ]
+  }
+}

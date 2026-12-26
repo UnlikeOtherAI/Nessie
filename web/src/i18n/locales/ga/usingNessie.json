@@ -59,6 +59,96 @@
         "Tá na leathanaigh chéanna sa Riarachán agus i do Shocruithe is atá san aip ghréasáin; braitheann a bhfeiceann tú ar do ról. Osclaítear naisc chuig leathanaigh Nessie i bhfreagra gníomhaire nó ar chárta san aip. Osclaítear naisc chomhroinnte agus foirmeacha poiblí i mbrabhsálaí.",
         "Chun fadhb a thuairisciú, croith an fón nó an táibléad. Osclaítear an t-aiseolas agus pictiúr den scáileán ceangailte leis, ar féidir leat a bhaint sula seolann tú é. Ní tharlaíonn aon rud fad atá pasfhocal nó eochair ar an scáileán."
       ]
+    },
+    "searchCovers": {
+      "title": "Cad a chlúdaíonn an cuardach",
+      "text": [
+        "Breathnaíonn leathanach iomlán an chuardaigh tríd na grúpaí seo, agus taispeánann sé ach an rud a bhfuil cead agat a oscailt: Agents, Apps, Boards, Channels, Computers, Connected accounts, Conversations, Customer records, Dashboards, Documents, Agent mail, Connected mail, Memory, Messages, People, Projects, Document spaces, Batch jobs, Computer sessions, Tickets agus Triggers.",
+        "<strong>Full text</strong> aimsíonn na focail a scríobh tú. Coinníonn <strong>Semantic</strong> na meaitseálacha sin agus cuireann sé meaitseálacha de réir bríe leo i measc teachtaireachtaí, ticéad, doiciméad agus cuimhní."
+      ],
+      "after": [
+        "Deir líne os cionn na dtorthaí duit nuair a thug grúpa cuid de na torthaí amháin, nuair a thóg sé ró-fhada, nuair nach bhféadfaí teacht air, nuair nach bhfuil sé nasctha fós, nó nuair nach ndéantar cuardach ann toisc go bhfuil a rannán múchta duit."
+      ]
+    },
+    "alertKinds": {
+      "title": "Cad a thagann isteach i Foláireamh",
+      "text": [
+        "Ag brath ar do ról agus ar a nglacann tú páirt ann, is féidir leat cuid acu seo a fheiceáil."
+      ],
+      "terms": [
+        {
+          "term": "Comhráite",
+          "meaning": "Luaitear thú ag duine, postálann duine fógra, nó glaonn duine ort agus caillfidh tú é. Féach <calls>Glaonna</calls>."
+        },
+        {
+          "term": "Cuireadh",
+          "meaning": "Tugtar cuireadh duit chuig foireann. Brúigh <strong>Accept</strong> ar an sraith."
+        },
+        {
+          "term": "Ceaduithe",
+          "meaning": "Teastaíonn cead uait ó dhuine nó ó ghníomhaire."
+        },
+        {
+          "term": "Obair",
+          "meaning": "Sannadh obair duit, tá meabhrúchán tasc dlite, nó athraíonn ticéad a bhfuil tú ag faire air."
+        },
+        {
+          "term": "Doiciméid",
+          "meaning": "Foilsítear eolas duit, roinntear doiciméad leat, nó teastaíonn cinneadh uait ó chomhad sioncronaithe."
+        },
+        {
+          "term": "Uathoibriúcháin",
+          "meaning": "Stopann tasc sceidealta, teipeann ar rith sreabhadh oibre, teastaíonn aird ó phost baisc, stopann foinse clár de bheith ag sioncrónú, nó teastaíonn rochtas meaisín ó thriail ticéad."
+        },
+        {
+          "term": "Ríomhairí agus códú",
+          "meaning": "Teastaíonn tú ó sheisiún códaithe nó tá sé críochnaithe, nó teastaíonn aird ó shioncrónú doiciméad nó ó mhúnla áitiúil ar do ríomhaire."
+        },
+        {
+          "term": "Naisc",
+          "meaning": "Stopann cuntas ríomhphoist nó féilire leat ag obair, nó teastaíonn aird ó chainéal Clients."
+        },
+        {
+          "term": "Riarachán",
+          "meaning": "Buiséid, billing foirne, rochtain uathoibríoch foirne, iarrataí uimhreacha gutháin agus imní faoi dhuine a mhaoirsíonn tú, do na daoine atá freagrach astu."
+        }
+      ],
+      "after": [
+        "Nuair a chuireann tú comhrá ar mhúchadh, stopann sé a fhógraí brúite, ní a fholáireamh. Chun roghnú cad a shroicheann do ghléasanna, féach <kinds>cad is féidir leat fógra a fháil faoi</kinds>."
+      ]
+    },
+    "feedback": {
+      "title": "Seol aiseolas",
+      "steps": [
+        "Oscail roghchlár do chuntais agus roghnaigh <strong>Send feedback</strong>. Osclaíonn an leathanach <strong>Aiseolas</strong>.",
+        "Brúigh <strong>Send feedback</strong>.",
+        "Líon isteach <strong>Teideal</strong> agus <strong>Details</strong>. Abair cad a tharla agus cad a bhí ag súil leat.",
+        "Chun scáileán nó comhad eile a chur leis, brúigh <strong>Attach file</strong>.",
+        "Brúigh <strong>Send feedback</strong>."
+      ],
+      "text": [
+        "Cuirtear aiseolas isteach mar eagrán GitHub a iompraíonn d’ainm agus do sheoladh ríomhphoist. De ghnáth téann sé chuig stór poiblí Nessie, mar sin ná scríobh rud ar bith príobháideach ann. Ní chóipeáiltear an comhad ceangailte féin ansiúd, ach a ainm amháin."
+      ],
+      "after": [
+        "<strong>Your feedback</strong> liostaíonn an rud a sheol tú. Tá nasc <strong>View issue</strong> ag <strong>Sent to GitHub</strong>. Ciallaíonn <strong>Taifeadta</strong> gur shábháil Nessie é gan eagrán a chomhdú, agus ciallaíonn <strong>Seoladh theip</strong> gur theip ar an gcomhdú, cé gur choinnigh Nessie do théacs."
+      ]
+    },
+    "strip": {
+      "title": "An teachtaireacht os cionn na haipe",
+      "text": [
+        "Is féidir le daoine a reáchtálann Nessie teachtaireacht ghearr a thaispeáint i stiall os cionn na haipe. Má tá nasc inti, roghnaigh an stiall chun é a oscailt. Brúigh × chun í a dhiúltú ar an ngléas sin. Tagann leagan nua den teachtaireacht ar ais."
+      ]
+    },
+    "accounts": {
+      "title": "Úsáid cuntais iomadúla",
+      "steps": [
+        "Oscail roghchlár do chuntais.",
+        "Brúigh an <strong>+</strong> in aice le d’ainm (<strong>Add another account</strong>) agus sínigh isteach.",
+        "Chun cuntas a athrú, oscail an roghchlár arís agus roghnaigh an ceann eile."
+      ],
+      "after": [
+        "Coinníonn gléas amháin suas le sé chuntas. Chun ceann eile a chur leis ina dhiaidh sin, logáil amach as ceann amháin. Nuair a bhíonn níos mó ná ceann amháin sínithe isteach, luann an iontráil logáil amach an cuntas a logálann sí amach."
+      ]
     }
   }
 }

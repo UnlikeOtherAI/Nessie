@@ -1,0 +1,233 @@
+{
+  "purpose": {
+    "title": "Për çfarë shërbejnë punët në grup",
+    "text": [
+      "Një punë në grup kalon një listë një artikull në herë: heton çdo kompani në një spreadsheet, ose përmbledh çdo regjistrim në një skedar. Një model e bën të njëjtën punë për çdo artikull dhe Nessie mban çdo rezultat.",
+      "Menyja e quan veçorinë <strong>Punët në grup</strong>. Faqet e saj e quajnë çdo punë grup detyrash. Janë e njëjta gjë."
+    ]
+  },
+  "where": {
+    "title": "Ku t’i gjeni",
+    "items": [
+      "<strong>Admin</strong> → <strong>Automatizimet</strong> → <strong>Punët në grup</strong> → <strong>Grup i ri detyrash</strong>.",
+      "Te Dokumentet, hapni një skedar CSV, TSV, SQLite, JSON ose JSON Lines, pastaj <strong>Më shumë veprime për skedarin</strong> → <strong>Përpuno me Punën në grup</strong>. Te një libër Excel i ngarkuar, zgjidhni <strong>Përpuno rreshtat</strong>.",
+      "Hapni një grup detyrash në listë për të parë progresin dhe artikujt e tij.",
+      "Aplikacionet për telefon dhe tablet kanë gjithashtu Punët në grup te Automatizimet."
+    ]
+  },
+  "before": {
+    "title": "Para se të filloni",
+    "items": [
+      "Ju duhet një model për të bërë punën: një nga modelet e organizatës suaj, një nga plani juaj i modeleve, ose një model lokal në një kompjuter të lidhur me Nessie. Shihni <models>Modelet lokale</models>.",
+      "Për një skedar si hyrje, ngarkojeni fillimisht te <documents>Dokumentet</documents>.",
+      "Një grup detyrash është i juaji. I takon ekipit që keni zgjedhur, dhe vetëm ju mund ta shihni dhe ta ekzekutoni."
+    ]
+  },
+  "create": {
+    "title": "Krijoni një grup detyrash",
+    "steps": [
+      "Zgjidhni <strong>Grup i ri detyrash</strong>.",
+      "Jepini një <strong>Emër</strong> dhe një <strong>Qëllim</strong>.",
+      "Te <strong>Udhëzimet e përbashkëta</strong>, thoni çfarë të bëhet me çdo artikull, si duhet të duket rezultati dhe si të regjistrohet që nuk u gjet asgjë.",
+      "Zgjidhni përpunuesin, hyrjen, daljen dhe, nëse dëshironi, një agjent që ta marrë përsipër më pas.",
+      "Zgjidhni <strong>Krijo grupin e detyrave</strong>. Ruhet si <strong>Draft</strong>; asgjë nuk ekzekutohet derisa ta nisni."
+    ],
+    "after": [
+      "Ndërsa një grup detyrash nuk është i përfunduar, hapni <strong>Redakto grupin e detyrave</strong> te faqja e tij për ta ndryshuar. Ndryshimet ruhen ndërsa bëni. Nuk mund të redaktoni ndërsa një artikull po ekzekutohet, dhe skedari hyrës është i fiksuar pasi grupi ka artikuj."
+    ]
+  },
+  "processor": {
+    "title": "Zgjidhni kush përpunon çdo artikull",
+    "terms": [
+      {
+        "term": "Modeli përpunues",
+        "meaning": "Modeli që punon nëpër artikuj. Një model lokal nuk kthehet kurrë te një model në cloud."
+      },
+      {
+        "term": "Mjetet e kërkimit",
+        "meaning": "<strong>Pa kërkim në web</strong>, ose <strong>Kërkimi i konfiguruar i përpunuesit</strong>. Një model lokal ka nevojë për kërkimin e Ollama të konfiguruar te kompjuteri i tij; pa të, puna ndalon dhe e thotë këtë."
+      },
+      {
+        "term": "Kërkesa paralele në të gjitha grupet e detyrave",
+        "meaning": "Çdo grup detyrash ekzekuton një artikull në herë. Kjo kufizon sa grupe detyrash përdorin të njëjtin përpunues njëkohësisht. Parazgjedhja është 1."
+      },
+      {
+        "term": "Përpjekjet maksimale për artikull",
+        "meaning": "Sa herë provohet një artikull që dështon përpara se grupi të ndalojë. Parazgjedhja është 3 dhe maksimumi është 10."
+      }
+    ]
+  },
+  "input": {
+    "title": "Zgjidhni hyrjen",
+    "text": [
+      "Zgjidhni një skedar te <strong>Skedari hyrës</strong>, ose lëreni bosh dhe shtoni artikujt vetë. Grupi përdor versionin që zgjodhët, edhe nëse skedari redaktohet më vonë."
+    ],
+    "terms": [
+      {
+        "term": "Formati i skedarit",
+        "meaning": "CSV, TSV, XLSX, SQLite, JSON ose JSON Lines. Nessie e plotëson nga skedari; ndryshojeni nëse e supozoi gabim."
+      },
+      {
+        "term": "Fleta e punës, Tabela dhe Rruga e regjistrimeve",
+        "meaning": "Ku ndodhen regjistrimet: <strong>Fleta e punës</strong> në një libër, <strong>Tabela</strong> në SQLite (e detyrueshme), ose <strong>Rruga e regjistrimeve</strong> në JSON. Lëreni rrugën e regjistrimeve bosh nëse skedari është një listë në nivelin e lartë."
+      },
+      {
+        "term": "Rreshti i titujve, Rreshti i parë dhe Rreshti i fundit",
+        "meaning": "Rreshti me emrat e fushave, zakonisht 1, dhe intervali që përpunohet. Lëreni rreshtin e parë dhe të fundit bosh për të përpunuar gjithçka."
+      },
+      {
+        "term": "Fusha kyçe",
+        "meaning": "Opsionale. Një fushë që identifikon çdo regjistrim, si company_id."
+      },
+      {
+        "term": "Fushat hyrëse",
+        "meaning": "Cilat fusha merr secili artikull, një për rresht në formën <code>emri = fusha burimore ose numri i kolonës</code>. Lëreni bosh për t’i përfshirë të gjitha."
+      }
+    ]
+  },
+  "manual": {
+    "title": "Shtoni artikujt vetë",
+    "steps": [
+      "Krijoni grupin e detyrave pa skedar hyrës.",
+      "Te faqja e tij, zgjidhni <strong>Shto artikull</strong> ndërsa është ende draft.",
+      "Shkruani <strong>Udhëzimet e artikullit</strong>. Vendosni <strong>Lloji i hyrjes</strong> në Tekst ose JSON dhe plotësoni <strong>Të dhënat hyrëse</strong> nëse artikulli i duhet.",
+      "Nëse artikulli mbështetet në të mëparshmit, zgjidhini te <strong>Shto një kusht paraprak</strong>. Rezultatet e tyre i kalohen këtij artikulli.",
+      "Zgjidhni <strong>Shto artikull</strong>. Artikujt ekzekutohen në renditjen e treguar."
+    ]
+  },
+  "output": {
+    "title": "Zgjidhni ku shkojnë rezultatet",
+    "text": [
+      "Çdo rezultat mbahet te grupi i detyrave. <strong>Ruaj rezultatet si</strong> vendos nëse Nessie shkruan edhe një skedar."
+    ],
+    "terms": [
+      {
+        "term": "Rezultatet në këtë grup detyrash",
+        "meaning": "Pa skedar. Hapni çdo artikull për të lexuar rezultatin e tij."
+      },
+      {
+        "term": "Skedarë te Dokumentet",
+        "meaning": "Një skedar <strong>Tekst</strong> ose <strong>JSON Lines</strong> në <strong>Dosjen e daljes</strong> që zgjidhni."
+      },
+      {
+        "term": "Një spreadsheet i ri Excel",
+        "meaning": "Një libër i ri në dosjen e daljes. Te <strong>Kolonat e rezultateve</strong>, shkruani një kolonë për rresht në formën <code>emri i kolonës = fusha e rezultatit</code>; modeli duhet t’i kthejë ato fusha."
+      },
+      {
+        "term": "Mbaj kolonat origjinale",
+        "meaning": "Kopjon çdo rresht të një hyrjeje Excel në librin e ri dhe shton një kolonë Statusi i kërkimit dhe kolonat tuaja të rezultateve. Kërkon një fletë pune dhe një rresht titujsh. Fletët e tjera, formatimi dhe formulat nuk kopjohen, dhe skedari juaj nuk ndryshon."
+      }
+    ]
+  },
+  "receiver": {
+    "title": "Jepini rezultatet një agjenti",
+    "steps": [
+      "Te <strong>Marrësi (opsionale)</strong>, zgjidhni një <strong>Agjent marrës</strong>.",
+      "Zgjidhni <strong>Bisedën e marrësit</strong> ku duhet të vazhdojë.",
+      "Shkruani <strong>Udhëzimet e marrësit</strong>. Kur grupi përfundon, agjenti i merr rezultatet bashkë me to."
+    ],
+    "after": [
+      "Faqja e grupit e shfaq dorëzimin si <strong>Nuk u dërgua</strong>, <strong>Në pritje</strong>, <strong>Dorëzuar</strong> ose <strong>E bllokuar</strong>. Nëse është e bllokuar, kontrolloni bisedën dhe zgjidhni <strong>Provo përsëri dërgimin</strong>. Artikujt e përfunduar nuk ekzekutohen përsëri. Të jesh në një bisedë nuk i lejon vetvetiu një agjenti të ndajë atje të dhëna që të tjerët mund të mos i shohin."
+    ]
+  },
+  "run": {
+    "title": "Nisni, vendosni në pauzë dhe anuloni",
+    "steps": [
+      "Zgjidhni <strong>Fillo përpunimin</strong>. Së pari importohet një skedar, pastaj artikujt ekzekutohen një nga një.",
+      "Ndiqni numrin e artikujve të përfunduar. <strong>Hap artikullin aktual</strong> shfaq atë që po ekzekutohet tani, dhe <strong>Rifresko</strong> lexon gjendjen më të fundit.",
+      "Për të ndaluar përkohësisht, zgjidhni <strong>Vendos grupin në pauzë</strong>. Artikulli aktual ndalon, pastaj grupi pret. <strong>Rifillo grupin e detyrave</strong> vazhdon dhe ruan rezultatet e përfunduara.",
+      "Për të ndaluar përfundimisht, zgjidhni <strong>Anulo grupin e detyrave</strong>. Një grup i anuluar nuk mund të rifillohet."
+    ],
+    "after": [
+      "Kur përfundon, <strong>Hap daljen e ruajtur</strong> hap skedarin, ndërsa <strong>Hap skedarin e hyrjes</strong> dhe <strong>Hap bisedën e marrësit</strong> ju çojnë te dy skajet e tjera."
+    ]
+  },
+  "items": {
+    "title": "Provo përsëri ose kalo një artikull",
+    "steps": [
+      "Hapni artikullin te tabela <strong>Artikujt</strong>. Ai tregon statusin, arsyen, numrin e përpjekjeve, hyrjen dhe çdo rezultat.",
+      "Nëse dështoi ose pret një kusht paraprak, zgjidhni <strong>Provo përsëri artikullin</strong> ose <strong>Kalo artikullin</strong>. Vetëm artikulli i radhës i pa përfunduar mund të provohet përsëri ose të kalohet.",
+      "Pas një kalimi, grupi vihet në pauzë. Zgjidhni <strong>Rifillo grupin e detyrave</strong>."
+    ],
+    "after": [
+      "Mund të redaktoni udhëzimet, hyrjen dhe kushtet paraprake të një artikulli që nuk ka përfunduar. Një artikull kushtet paraprake e të cilit u kalua mbetet i bllokuar derisa t’i ndryshoni kushtet paraprake."
+    ]
+  },
+  "attention": {
+    "title": "Kur një grup kërkon vëmendje",
+    "text": [
+      "Faqja e grupit e tregon arsyen. Rregulloni atë, pastaj rifilloni grupin ose provoni përsëri artikullin."
+    ],
+    "terms": [
+      {
+        "term": "Përpunuesi",
+        "meaning": "Është jashtë linje, në pauzë ose pa vende; lidhja ose leja e tij ndryshoi; ose nuk mundi ta përfundojë artikullin. Nisni ose rifilloni kompjuterin, rilidhni modelin ose abonimin, ose zgjidhni përsëri përpunuesin. Një përpunues lokal që ka qenë jashtë linje për më shumë se 30 minuta shfaq një alarm."
+      },
+      {
+        "term": "Pajisja nuk mund të konfirmojë që gjenerimi u ndal",
+        "meaning": "Zgjidhni vendin e zënë në atë kompjuter para se të ekzekutohet diçka tjetër atje."
+      },
+      {
+        "term": "Ky artikull nuk përshtatet me kontekstin e modelit të zgjedhur",
+        "meaning": "Zgjidhni më pak fusha ose zgjidhni një model me kontekst më të madh. Nessie nuk e pre hyrjen."
+      },
+      {
+        "term": "Modeli përsëriti të njëjtat hapa, ose kërkoi një vegël që nuk mund ta përdorë",
+        "meaning": "Shqyrtoni udhëzimet dhe cilësimin e kërkimit, pastaj provoni përsëri ose kaloni artikullin."
+      },
+      {
+        "term": "Rezultati i kërkesës së fundit u humb",
+        "meaning": "Modeli mund ta ketë bërë tashmë punën. Provoni përsëri vetëm nëse është e sigurt ta ekzekutoni artikullin sërish."
+      },
+      {
+        "term": "Ky artikull arriti kufirin e provave",
+        "meaning": "Lexoni artikullin, pastaj provojeni përsëri ose kaloni."
+      },
+      {
+        "term": "Kërkimi i Ollama",
+        "meaning": "Konfigurojeni te kompjuteri, ose zëvendësoni një kredencial të refuzuar. Nëse kuota është shfrytëzuar, prisni që të rifillojë. Nëse një përgjigje është shumë e madhe, bëni një pyetje më të ngushtë."
+      },
+      {
+        "term": "Rezultati nuk përputhet me spreadsheet-in",
+        "meaning": "Rezultati nuk është JSON i vlefshëm, mungon një fushë e lidhur ose një vlerë është shumë e gjatë për një qelizë Excel. Ndryshoni udhëzimet ose lidhjen, ose ruajeni si JSON Lines, pastaj provoni përsëri."
+      },
+      {
+        "term": "Hyrja ose dalja nuk është e disponueshme ose ka ndryshuar",
+        "meaning": "Rikthejeni qasjen tuaj ose skedarin. Nëse vetë skedari ndryshoi, krijoni një grup të ri nga versioni që dëshironi. Nëse dosja e daljes mungon, zgjidhni një tjetër."
+      },
+      {
+        "term": "Marrësi nuk mund të arrihej",
+        "meaning": "Rezultatet janë ruajtur. Kontrolloni bisedën e agjentit dhe lejen e tij për t’i lexuar, pastaj provoni përsëri dërgimin."
+      },
+      {
+        "term": "Qasja juaj duhet autorizuar përsëri",
+        "meaning": "Rikthejeni qasjen tuaj te organizata dhe te hyrja, pastaj provoni përsëri."
+      },
+      {
+        "term": "Kërkoni një administratori ta shqyrtojë këtë grup",
+        "meaning": "Një regjistrim ose leje nuk mund të verifikohej. Një administrator i organizatës duhet ta shikojë."
+      }
+    ]
+  },
+  "words": {
+    "title": "Çfarë do të thonë fjalët",
+    "terms": [
+      {
+        "term": "Statusi i grupit",
+        "meaning": "<strong>Draft</strong>, <strong>Duke u importuar</strong>, <strong>Gati</strong>, <strong>Duke u përpunuar</strong>, <strong>Në pritje</strong> (për kapacitetin ose një kompjuter), <strong>Në pauzë</strong>, <strong>Kërkon vëmendje</strong>, <strong>Përfunduar</strong> ose <strong>Anulua</strong>."
+      },
+      {
+        "term": "Statusi i artikullit",
+        "meaning": "<strong>Në pritje</strong>, <strong>Duke u përpunuar</strong>, <strong>Përfunduar</strong>, <strong>Dështoi</strong>, <strong>Anashkaluar</strong> ose <strong>Në pritje të një kushti paraprak</strong>."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobi për të ditur",
+    "items": [
+      "Pritjet e përkohshme për një kompjuter ose një vend të lirë nuk shpenzojnë përpjekje.",
+      "Objektivat e shpenzimit nuk e ndalojnë kurrë artikullin e radhës dhe nuk ndërrojnë modelin. Përdorimi regjistrohet ende, dhe një ofrues pa kredi të mbetura nuk mund t’i përgjigjet.",
+      "Për një seri fikse hapash të ndryshëm, përdorni një <workflows>rrjedhë pune</workflows>."
+    ]
+  }
+}

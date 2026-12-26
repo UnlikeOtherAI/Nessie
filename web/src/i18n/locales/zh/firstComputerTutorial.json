@@ -1,0 +1,74 @@
+{
+  "goal": {
+    "title": "你将要做的事",
+    "text": [
+      "你将把自己的 Mac 或 Windows 电脑连接到你的 Nessie 团队，让一个智能体使用它，并要求该智能体在那里写一个文件。智能体会在一个单独的副本中写入，因此在你批准之前，你自己的文件保持不变。"
+    ],
+    "items": [
+      "搭载 Apple 芯片（M1 或更新）并运行 macOS 15 或更高版本的 Mac，或 64 位的 Windows 10 或 11 电脑。安装指南中有 <mac>Mac</mac> 和 <windows>Windows</windows> 的详细信息。",
+      "一个 Nessie 账户，所在团队为该电脑将为之工作的团队，并在网页浏览器中选中该团队打开。连接你自己的电脑不需要任何特殊角色。",
+      "你自己的一个私人智能体。本教程将其称为 <strong>咖啡馆助手</strong>。要创建它，请参见 <agent>创建你的第一个智能体</agent>。"
+    ]
+  },
+  "connect": {
+    "title": "1. 安装并连接 Nessie Computer",
+    "steps": [
+      "在你要连接的电脑上，打开<strong>管理后台</strong> → <strong>Computers</strong>，然后点击<strong>下载 Mac 版</strong>或<strong>下载 Windows 版</strong>。安装程序会开始下载。",
+      "安装它。在 Mac 上，打开文件，将 <strong>Nessie Computer</strong> 拖到“应用程序”中，打开它，并且如果 macOS 询问，请在“系统设置”中允许其后台助手。在 Windows 上，运行安装程序，确认发布者为 UnlikeOtherAI s.r.o.，然后从“开始”菜单打开 <strong>Nessie Computer</strong>。应用会显示一个八位数代码。",
+      "在 Nessie Computer 中，点击<strong>Open Nessie to finish</strong>。Nessie 会在你的浏览器中打开，并显示<strong>Add a computer</strong>窗口，其中列出了该代码所属的电脑。",
+      "核对电脑名称和团队，然后点击<strong>Connect</strong>。Nessie 会测试连接，然后显示<strong>Computer connected</strong>，以及智能体可以使用的文件夹：你主文件夹中名为 Nessie 的文件夹。",
+      "点击<strong>继续</strong>，不与任何人共享，然后点击<strong>保存并选择智能体</strong>。电脑页面会在其<strong>智能体</strong>标签页上打开。"
+    ],
+    "after": [
+      "该代码只能使用一次，有效期为十分钟。如果已过期，请在 Nessie Computer 中获取新代码。<connect>连接步骤</connect>涵盖其他情况。"
+    ]
+  },
+  "allow": {
+    "title": "2. 让一个智能体使用它",
+    "steps": [
+      "打开<strong>咖啡馆助手</strong>旁边的开关。它会立即保存，此后该智能体便可以在 Nessie Computer 允许的范围内使用这台电脑。",
+      "打开<strong>管理后台</strong> → <strong>智能体</strong> → <strong>我的</strong>，选中<strong>咖啡馆助手</strong>，然后点击<strong>打开对话</strong>。你与该智能体的私人对话随即打开。"
+    ]
+  },
+  "ask": {
+    "title": "3. 让智能体做一件事",
+    "text": [
+      "你在对话中开始在电脑上的工作。针对这一次请求，你需要选择智能体在那里可以做什么。"
+    ],
+    "steps": [
+      "点击消息框中的<strong>在电脑上运行</strong>按钮。随即打开同名窗口，<strong>智能体</strong>下显示<strong>咖啡馆助手</strong>。",
+      "在<strong>可执行的操作</strong>下，选择<strong>撰写并审阅草稿</strong>。你的电脑会在<strong>电脑</strong>下以<strong>私人电脑</strong>的形式出现；如果尚未选中，请选中它。",
+      "在<strong>指令</strong>中输入：“写一个名为 specials.txt 的文件，内容为今天的特价菜：胡萝卜蛋糕 £3，番茄汤 £4.50。然后列出你更改了哪些内容。”",
+      "点击<strong>启动电脑运行</strong>。你的指令会出现在对话中，智能体会工作，并回复说它已创建 <code>specials.txt</code>。"
+    ]
+  },
+  "see": {
+    "title": "4. 查看它做了什么",
+    "steps": [
+      "打开<strong>管理后台</strong> → <strong>Computers</strong>，选中你的电脑，然后选择<strong>活动</strong>。在<strong>等待你的批准</strong>下，你会看到<strong>对单个文件的编辑</strong>。",
+      "打开主文件夹中的 Nessie 文件夹。其中没有 <code>specials.txt</code>，因为智能体是写入副本的，而你尚未批准。"
+    ],
+    "after": [
+      "暂时保留该编辑。批准它时需要确认你的身份；<activity>电脑活动部分</activity>涵盖了审阅编辑的内容。"
+    ]
+  },
+  "check": {
+    "title": "检查是否成功",
+    "text": [
+      "如果智能体的回复中写明了 <code>specials.txt</code>，并且电脑的<strong>活动</strong>标签页列出了<strong>对单个文件的编辑</strong>，则说明成功了。"
+    ],
+    "items": [
+      "在<strong>在电脑上运行</strong>窗口中，出现<strong>没有可用的电脑</strong>及原因。如果提示此处没有与该智能体共享的电脑，请打开电脑的<strong>智能体</strong>标签页上该智能体的开关。如果提示其可用的电脑都处于离线状态，请唤醒电脑并打开 Nessie Computer：参见<offline>让电脑重新上线</offline>。",
+      "智能体已回复，但没有任何内容等待批准。请使用<strong>撰写并审阅草稿</strong>重新提问，并在指令中保留“列出你更改了哪些内容”，以便智能体审阅其副本。"
+    ]
+  },
+  "next": {
+    "title": "下一步",
+    "items": [
+      "<whoCanUse>决定还有谁可以使用该电脑</whoCanUse>。",
+      "<operations>了解智能体还能对电脑做什么</operations>。",
+      "<codingTicket>让智能体为工单编写代码</codingTicket>。",
+      "<ownModel>在你自己的电脑上用一个模型运行智能体</ownModel>。"
+    ]
+  }
+}

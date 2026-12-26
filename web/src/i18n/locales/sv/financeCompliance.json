@@ -1,0 +1,119 @@
+{
+  "purpose": {
+    "title": "Vad efterlevnad och register är till för",
+    "text": [
+      "<strong>Efterlevnad och register</strong> samlar dina företags inlämningsfrister på en lista, påminner teamet innan de förfaller och registrerar ändringar i officiella företagsregister. Den förbereder eller skickar ingen deklaration."
+    ]
+  },
+  "where": {
+    "title": "Så hittar du det",
+    "items": [
+      "Under <strong>Ekonomi</strong> väljer du <strong>Efterlevnad och register</strong> i Ekonomi-menyn.",
+      "Från listan över företag under <strong>Ekonomiinställningar</strong> › <strong>Företagsenheter</strong>, och från företagsväljaren på Ekonomi-översikten, kan du öppna den för ett enskilt företag."
+    ]
+  },
+  "before": {
+    "title": "Innan du börjar",
+    "text": [
+      "Lägg först till dina företag, med land, registreringsnummer och momsregistrering. Se <finance>Ekonomi: börja här</finance>. Alla med åtkomst till kassaboken kan läsa den här sidan. Att lägga till, generera eller ändra något kräver rollen <strong>Bokförare</strong> eller motsvarande behörighet."
+    ]
+  },
+  "deadlines": {
+    "title": "Generera tidsfristerna för ett företag",
+    "steps": [
+      "På fliken <strong>Tidsfrister</strong> väljer du ett företag under <strong>Filtrera efter enhet</strong>.",
+      "Välj <strong>Beskattningsår</strong> (2025, 2026 eller 2027).",
+      "Välj <strong>Generera kalender 2026</strong>, med ditt år i stället för 2026."
+    ],
+    "after": [
+      "Nessie skapar tidsfristerna utifrån företagets land, typ, momsregistrering och räkenskapsår, och börjar bevaka dess huvudsakliga nationella register. Kontrollera datumen med din revisor: de kommer från Nessies regellista, och ditt eget fall kan skilja sig, till exempel med ett anstånd.",
+      "Om du genererar samma år igen behålls de datum du har justerat."
+    ]
+  },
+  "add": {
+    "title": "Lägg till en egen tidsfrist",
+    "steps": [
+      "Välj <strong>Lägg till påminnelse / tidsfrist</strong>.",
+      "Skriv in <strong>Företagsenhet</strong>, <strong>Titel</strong>, <strong>Myndighet</strong> och <strong>Förfallodatum</strong>. Välj <strong>Kategori</strong>, <strong>Exportformat</strong> och <strong>Frekvens</strong>, och lägg till anteckningar om du vill.",
+      "Under <strong>Påminnelse antal dagar före (kommaseparerat)</strong> behåller du 30, 14, 7, 3, 1 eller skriver upp till 12 tal från 0 till 365.",
+      "Välj <strong>Spara tidsfrist</strong>."
+    ]
+  },
+  "adjust": {
+    "title": "Ändra ett datum eller markera en inlämning som klar",
+    "steps": [
+      "För att flytta ett datum eller ändra dess påminnelser väljer du <strong>Justera datum och påminnelser</strong>, skriver in det nya <strong>Förfallodatum</strong> och en <strong>Orsak till justeringen</strong>, och väljer sedan <strong>Spara ändringar</strong>.",
+      "När inlämningen är gjord väljer du <strong>Markera som inlämnad</strong>."
+    ],
+    "after": [
+      "En justerad tidsfrist visar både sitt nya datum och det lagstadgade. <strong>Markera som inlämnad</strong> registrerar bara det i Nessie, stoppar dess påminnelser och kan inte ångras på den här sidan. För att behålla själva inlämningen som underlag, koppla den från ett ärende på månadsslutssidan. Se <ledger>Huvudbok, rapporter och månadsslut</ledger>."
+    ]
+  },
+  "reminders": {
+    "title": "Påminnelser",
+    "text": [
+      "På påminnelsedagarna skickar Nessie ett meddelande till de teammedlemmar som kan använda Ekonomi. Välj meddelandet för att öppna tidsfristerna för det företaget."
+    ]
+  },
+  "registers": {
+    "title": "Bevaka ett nationellt register",
+    "steps": [
+      "Öppna <strong>Nationella register</strong> och välj <strong>Bevaka register</strong>.",
+      "Välj <strong>Företagsenhet</strong> och skriv in dess <strong>Externt företags-ID</strong>, alltså dess nummer i det registret.",
+      "Välj ett <strong>Bevakningsläge</strong> och sedan <strong>Spara bevakning</strong>."
+    ],
+    "after": [
+      "Nessie kan själv kontrollera det tjeckiska registret ARES, brittiska Companies House, franska Annuaire des Entreprises och finska PRH (<strong>Automatisk API</strong>), ungefär var sjätte timme; <strong>Kontrollera nu</strong> kontrollerar direkt. För andra länder använder du <strong>Öppna portal</strong>, slår upp företaget och väljer <strong>Registrera registerkontroll</strong> för att ange det juridiska namnet, status, momsstatus och nästa förfallodatum. Om en automatisk kontroll misslyckas registrerar du en manuellt på samma sätt."
+    ]
+  },
+  "changes": {
+    "title": "Granska registerändringar",
+    "text": [
+      "När en kontroll skiljer sig från den föregående visas den under <strong>Senaste registerändringar</strong> markerad <strong>Behöver granskas</strong>, med de gamla och nya värdena. Den första kontrollen av ett företag listar varje värde som hittas.",
+      "Nessie tillämpar ändringen direkt: den uppdaterar företagets juridiska namn, momsuppgifter och förfallodatumen för årsredovisning eller bekräftelseutdrag. <strong>Bekräfta</strong> registrerar bara att du har sett den, så kontrollera företaget och dess tidsfrister och rätta det som är fel."
+    ]
+  },
+  "catalogue": {
+    "title": "Slå upp vad varje land kräver",
+    "text": [
+      "Fliken <strong>Export för 28 länder</strong> listar för de 27 EU-länderna och Storbritannien skattemyndigheten, inlämningarna med deras format, frekvens och regel för förfallodatum, samt de officiella registren med en länk till varje portal. Välj ett land under <strong>Land</strong> för att bara se ett. Namnen och reglerna är på engelska.",
+      "Listan är en referens. Den skapar eller hämtar inga inlämningsfiler. Din revisor eller ditt inlämningsprogram gör det."
+    ]
+  },
+  "words": {
+    "title": "Vad orden betyder",
+    "terms": [
+      {
+        "term": "Förfallna tidsfrister",
+        "meaning": "Öppna tidsfrister vars datum har passerat."
+      },
+      {
+        "term": "Förfaller inom 30 dagar",
+        "meaning": "Öppna tidsfrister som kommer under nästa månad."
+      },
+      {
+        "term": "Ogranskade ändringar",
+        "meaning": "Registerändringar som ingen har bekräftat."
+      },
+      {
+        "term": "Aktiva bevakningar",
+        "meaning": "Register som bevakas."
+      },
+      {
+        "term": "Inskickad",
+        "meaning": "Någon har markerat inlämningen som gjord."
+      },
+      {
+        "term": "Synkad från register",
+        "meaning": "Datumet kom från en registerkontroll."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bra att veta",
+    "items": [
+      "Tidsfrister och register hör till det valda teamet, och till ett företag var.",
+      "Nessie lämnar inte in deklarationer, och en påminnelse garanterar inte att listan över tidsfrister är komplett."
+    ]
+  }
+}
