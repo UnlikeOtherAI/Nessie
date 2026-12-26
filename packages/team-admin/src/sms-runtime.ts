@@ -7,6 +7,7 @@ import type { PrismaClient } from '@prisma/client'
 import { safeFetch } from '@nessie/runtime'
 import { configuredSmsDestinationReadiness, configuredSmsDestinationCandidates } from './sms-destination-readiness.js'
 import { configuredSmsSenderReadiness } from './sms-sender-readiness.js'
+import { companiesHouseApiKey } from './companies-house-key.js'
 import { smsBusinessRegisters } from './sms-business-registers.js'
 
 export type CommsSmsRuntime = SmsDomainDeps
@@ -77,7 +78,7 @@ export const resolveCommsSmsRuntime = (input: {
     cancelNumberPayment: input.cancelNumberPayment,
     billingForActor: input.billingForActor,
     businessRegisters: input.businessRegisters ?? smsBusinessRegisters({ fetchImpl: safeFetch,
-      companiesHouseApiKey: input.env.NESSIE_COMPANIES_HOUSE_API_KEY }),
+      companiesHouseApiKey: companiesHouseApiKey(input.env) ?? undefined }),
     publicInboundUrl: `${origin.origin}/api/comms/webhooks/sms/inbound`,
     publicStatusUrl: `${origin.origin}/api/comms/webhooks/sms/status`,
     publicRegulatoryUrl: `${origin.origin}/api/comms/webhooks/sms/regulatory`,
