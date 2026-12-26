@@ -45,7 +45,8 @@ export const RowName = ({ row, by, words, hours, onRow }: { row: ShiftRow } & Pi
       <div className="cal-who" data-row={row.key}>
         <span className="cal-who-name">{t(row.key === OPEN_ROW ? 'rows.open' : `rows.none.${by}`)}</span>
         {row.key === OPEN_ROW ? <span className="cal-who-note">
-          {row.events.length === 0 ? t('rows.allTaken') : t('rows.openCount', { count: row.events.length })}</span> : null}
+          {row.events.length === 0 ? t('rows.allTaken')
+            : t('rows.openCount', { count: row.events.filter((event) => !event.shiftId).length })}</span> : null}
       </div>
     )
   }

@@ -276,7 +276,8 @@ before the tabs, one that names `people`, `calendar`, `account`, `length`,
   by day, week or month, with the calendars kept in Nessie as rows above the
   people (`CalendarLanes`) and Free for all.
 - **Shifts**: rows by person, crew, project or place (`by`), days across, and a
-  first row for shifts that still need people. A card says when, what, where, who
+  first row for shifts that still need people. Work with nobody on it has a row under
+  that, so no way of looking at the week leaves a shift out. A card says when, what, where, who
   confirmed and what does not work. Planned hours stand beside each person.
   Dragging moves a card to another day or row. **Publish** is there only while
   there are drafts; **Copy** puts the week on another as drafts.

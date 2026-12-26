@@ -7,7 +7,7 @@ import { atMinute } from './plan-layout'
 import { whereOf } from './plan-entries'
 import { cardsOf, RowName, type BoardShared } from './ShiftBoard'
 import { hoursOn, ShiftCard } from './ShiftCard'
-import { eventOnDay, OPEN_ROW, type ShiftRow } from './shift-rows'
+import { eventOnDay, NONE_ROW, OPEN_ROW, type ShiftRow } from './shift-rows'
 
 const HOUR = 60
 
@@ -113,7 +113,7 @@ export const ShiftDayCards = ({ day, ...shared }: BoardShared & { day: Date }) =
   <div className="cal-cards">
     {shared.rows.map((row) => {
       const cards = cardsOf(row.events.filter((event) => eventOnDay(event, day)))
-      if (row.key === OPEN_ROW && cards.length === 0) return null
+      if ((row.key === OPEN_ROW || row.key === NONE_ROW) && cards.length === 0) return null
       return (
         <section className="cal-cards-row" data-row={row.key === OPEN_ROW ? 'open' : undefined} key={row.key}>
           <RowName by={shared.by} hours={shared.hours} onRow={shared.onRow} row={row} words={shared.words} />

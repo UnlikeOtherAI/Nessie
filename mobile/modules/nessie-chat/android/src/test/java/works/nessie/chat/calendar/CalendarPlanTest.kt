@@ -55,6 +55,13 @@ class CalendarPlanTest {
         assertEquals("nobody is coming", 1, openPlaces(declined))
         assertEquals("work with no crew has its own row", listOf(OPEN_ROW, NONE_ROW),
             shiftRows(schedule, listOf(event), "crew").map { it.key })
+        // Work with nobody on it is never left off: it has a row, and a journey stands beside its shift.
+        val bare = shiftRows(schedule, listOf(
+            shift("s2", 8, 16, "", ",'headcount':2"), shift("j2", 7, 8, "", ",'shiftId':'s2','leg':'there'"),
+            shift("s3", 8, 16, ""), shift("j3", 7, 8, "", ",'shiftId':'s3','leg':'there'"), shift("s4", 8, 16, "'gone'")), "person")
+        assertEquals(listOf(OPEN_ROW, NONE_ROW, "a", "b"), bare.map { it.key })
+        assertEquals(listOf(listOf("s2", "j2"), listOf("s3", "j3", "s4"), emptyList(), emptyList()),
+            bare.map { row -> row.events.map { it.id } })
     }
 
     @Test

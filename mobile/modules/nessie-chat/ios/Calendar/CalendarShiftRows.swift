@@ -31,12 +31,22 @@ extension CalendarPlan {
     let open = ShiftRow(id: ShiftRow.open, name: "", events: work.filter { openPlaces($0) > 0 })
     if by == "person" {
       let shown = events.filter { isWork($0) || $0["away"].yes }
-      return [open] + schedule["people"].items.map { person in
+      let named = schedule["people"].items.map { person in
         let user = person["userId"].text
         return ShiftRow(id: user, name: person["displayName"].text, events: shown.filter {
           $0["everyone"].yes || people(on: $0).contains(user)
         }, person: person)
       }
+      // Work with nobody on it is on no person's row: a journey stands beside its shift that needs people, the rest
+      // by itself.
+      let needed = Set(open.events.map(\.id))
+      let held = Set(named.flatMap(\.events).map(\.id)).union(needed)
+      let left = work.filter { !held.contains($0.id) }
+      let beside = Set(left.filter { needed.contains($0["shiftId"].text) }.map(\.id))
+      let nobody = left.filter { !beside.contains($0.id) }
+      return [
+        ShiftRow(id: ShiftRow.open, name: "", events: work.filter { needed.contains($0.id) || beside.contains($0.id) })
+      ] + (nobody.isEmpty ? [] : [ShiftRow(id: ShiftRow.none, name: "", events: nobody)]) + named
     }
     func linked(_ event: ChatValue) -> [ChatValue] {
       by == "bookable" ? event["bookables"].items : [event[by]].filter { !$0.id.isEmpty }

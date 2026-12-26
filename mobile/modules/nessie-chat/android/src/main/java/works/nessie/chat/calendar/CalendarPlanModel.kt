@@ -197,11 +197,18 @@ internal fun shiftRows(schedule: JSONObject, events: List<JSONObject>, by: Strin
     val open = ShiftRow(OPEN_ROW, "", work.filter { openPlaces(it) > 0 })
     if (by == "person") {
         val shown = events.filter { isShiftWork(it) || it.optBoolean("away") }
-        return listOf(open) + schedule.rows("people").map { person ->
+        val named = schedule.rows("people").map { person ->
             val user = person.text("userId")
             ShiftRow(user, person.text("displayName"),
                 shown.filter { it.optBoolean("everyone") || user in peopleOn(it) }, person)
         }
+        // Work with nobody on it is on no person's row: a journey stands beside its shift that needs people, the rest by itself.
+        val needed = open.events.map { it.id }.toSet()
+        val held = named.flatMap { it.events }.map { it.id }.toSet() + needed
+        val (beside, nobody) = work.filter { it.id !in held }.partition { it.text("shiftId") in needed }
+        val besides = beside.map { it.id }.toSet()
+        return listOf(ShiftRow(OPEN_ROW, "", work.filter { it.id in needed || it.id in besides })) +
+            (if (nobody.isEmpty()) emptyList() else listOf(ShiftRow(NONE_ROW, "", nobody))) + named
     }
     fun linked(event: JSONObject): List<JSONObject> = when (by) {
         "crew" -> listOfNotNull(event.optJSONObject("crew"))

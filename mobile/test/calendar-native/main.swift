@@ -84,6 +84,13 @@ do {
   let declined = shift("e2", 8, 16, "'a'", ",'headcount':1", answers: "{'userId':'a','answer':'declined'}")
   expectEqual(CalendarPlan.openPlaces(declined), 1, "nobody is coming")
   expectEqual(CalendarPlan.rows(schedule, [event], by: "crew").map(\.id), [ShiftRow.open, ShiftRow.none])
+  // Work with nobody on it is never left off: it has a row, and a journey stands beside its shift.
+  let bare = CalendarPlan.rows(schedule, [
+    shift("s2", 8, 16, "", ",'headcount':2"), shift("j2", 7, 8, "", ",'shiftId':'s2','leg':'there'"),
+    shift("s3", 8, 16, ""), shift("j3", 7, 8, "", ",'shiftId':'s3','leg':'there'"), shift("s4", 8, 16, "'gone'")
+  ], by: "person")
+  expectEqual(bare.map(\.id), [ShiftRow.open, ShiftRow.none, "a", "b"])
+  expectEqual(bare.map { $0.events.map(\.id) }, [["s2", "j2"], ["s3", "j3", "s4"], [], []])
 }
 
 // Time counted twice on the clock is counted once.

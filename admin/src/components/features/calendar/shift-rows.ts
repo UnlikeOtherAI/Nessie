@@ -42,6 +42,7 @@ export const scheduledEvents = (schedule: CalendarSchedule): NessieCalendarEvent
  */
 export const isShiftWork = (event: NessieCalendarEvent): boolean => event.kind === 'shift' || event.kind === 'journey'
 
+const keysOf = (events: readonly NessieCalendarEvent[]) => events.map((event) => event.id)
 const byStart = (left: NessieCalendarEvent, right: NessieCalendarEvent) =>
   Date.parse(left.start) - Date.parse(right.start)
 const named = <T extends { id: string; name: string }>(
@@ -65,10 +66,21 @@ export const shiftRows = (schedule: CalendarSchedule, by: ShiftRowsBy): ShiftRow
   if (by === 'person') {
     const everyone = schedule.people.map((person) => person.userId)
     const onRow = all.filter((event) => isShiftWork(event) || event.away)
-    return [open, ...schedule.people.map((person) => ({
+    const people = schedule.people.map((person) => ({
       key: person.userId, name: person.displayName, userId: person.userId, self: person.self,
       events: onRow.filter((event) => peopleOnEvent(event, everyone).includes(person.userId)).sort(byStart),
-    }))]
+    }))
+    // Work with nobody on it is on no person's row: a journey stands beside its shift
+    // that needs people, the rest by itself.
+    const held = new Set([open, ...people].flatMap((row) => keysOf(row.events)))
+    const needed = new Set(keysOf(open.events))
+    const left = work.filter((event) => !held.has(event.id))
+    const beside = left.filter((event) => event.shiftId && needed.has(event.shiftId))
+    const nobody = left.filter((event) => !beside.includes(event))
+    return [
+      { ...open, events: [...open.events, ...beside].sort(byStart) },
+      ...(nobody.length > 0 ? [{ key: NONE_ROW, name: null, events: nobody }] : []), ...people,
+    ]
   }
   const ids = by === 'crew' ? (event: NessieCalendarEvent) => (event.crew ? [event.crew.id] : [])
     : by === 'project' ? (event: NessieCalendarEvent) => (event.project ? [event.project.id] : [])
@@ -106,7 +118,7 @@ export const cellChange = (
     if (by === 'person') {
       if (event.everyone) return null
       const rest = event.attendees.filter((userId) => userId !== from.row)
-      change.attendees = id ? [...new Set([...rest, id])] : rest
+      if (id || rest.length < event.attendees.length) change.attendees = id ? [...new Set([...rest, id])] : rest
       // Taking somebody off a shift that needs them leaves their place open.
       if (!id && event.headcount === undefined) change.headcount = Math.max(1, event.attendees.length)
       if (event.leadUserId && event.leadUserId === from.row) change.leadUserId = null

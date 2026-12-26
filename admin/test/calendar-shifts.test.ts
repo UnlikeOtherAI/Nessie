@@ -51,6 +51,20 @@ test('one row for each person, with what still needs people always first', () =>
   ])
 })
 
+test('work with nobody on it is never left off: it has a row, and a journey stands beside its shift', () => {
+  const way = (more: Partial<NessieCalendarEvent>) => shift({ kind: 'journey', attendees: [], leg: 'there', ...more })
+  const gone = shift({ id: 's4', attendees: ['99999999-9999-4999-8999-999999999999'] })
+  const rows = shiftRows(scheduleOf([
+    shift({ id: 's2', attendees: [], headcount: 2 }), way({ id: 'j2', shiftId: 's2' }),
+    shift({ id: 's3', attendees: [] }), way({ id: 'j3', shiftId: 's3' }), gone,
+  ]), 'person')
+  assert.deepEqual(rows.map((row) => [row.key, keys(row.events)]),
+    [['open', ['s2', 'j2']], ['none', ['s3', 'j3', 's4']], [JANA, []], [PETR, []], [EVA, []]])
+  const nobody = shift({ id: 's3', attendees: [] })
+  assert.deepEqual(cellChange(nobody, { row: 'none', day: day(23) }, { row: EVA, day: day(23) }, 'person'), { attendees: [EVA] })
+  assert.deepEqual(cellChange(nobody, { row: 'none', day: day(23) }, { row: 'open', day: day(23) }, 'person'), { headcount: 1 })
+})
+
 test('the same week by crew, project, place and vehicle, and a row for what has none', () => {
   const placed = shift({ id: 's2', crew: NORTH, place: HARBOUR, bookables: [VAN], project: { id: 'p1', name: 'Pier' } })
   const schedule = scheduleOf([shift(), placed])

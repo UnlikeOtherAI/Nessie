@@ -115,6 +115,25 @@ export const shifts = async ({ check, kit, prisma, session, world }) => {
   await cell('Jack Reid', 2).getByText('Take the delivery').waitFor()
   check('1280 px: a shift dragged to another row changes hands')
 
+  // Work nobody was named on, with no number of people asked for, has a row until somebody is.
+  const { data: yard } = await call(session.token, 'POST', '/api/v1/comms/calendars/schedule/events', {
+    kind: 'shift', title: 'Sweep the yard', start: at(DAY.thu, '13:00'), end: at(DAY.thu, '15:00'),
+  })
+  await kit.goto(page, `/calendar?tab=shifts&day=${MONDAY}`)
+  const left = cell(en.rows.none.person, 3).locator('.cal-shift', { hasText: 'Sweep the yard' })
+  await left.waitFor()
+  await kit.shot(page, '1280-shifts-nobody')
+  // Onto the row below it, the planner's own: the board scrolls, and both ends of a drag have to be in sight.
+  const free = await centre(cell('You', 1))
+  await drag(page, await centre(left), { x: free.x, y: free.y })
+  await until('somebody for the yard', () => stored(yard.id), (event) => event.attendeeUserIds.length === 1
+    && event.startsAt.toISOString() === at(DAY.tue, '13:00'))
+  await row(en.rows.none.person).waitFor({ state: 'detached' })
+  await call(session.token, 'DELETE', `/api/v1/comms/calendars/events/${yard.id}`)
+  await kit.goto(page, `/calendar?tab=shifts&day=${MONDAY}`)
+  await page.locator('.cal-board .cal-shift').first().waitFor()
+  check('1280 px: a shift with nobody on it is on the board until somebody is given it')
+
   // One day of it, by the hour; the month; the list.
   await view(en.view.day)
   await page.locator('.cal-daytime').waitFor()
