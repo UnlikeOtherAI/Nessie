@@ -314,7 +314,6 @@
     "collapseChannels": "Sbalit kanály v projektu {{name}}",
     "actionsFor": "Akce projektu {{name}}",
     "addChannel": "Přidat kanál do projektu",
-    "renameIcon": "Změnit název a ikonu",
     "noChannels": "Zatím tu nejsou žádné kanály.",
     "deleteWarning": "Tuto akci nelze vrátit zpět.",
     "delete": "Smazat",

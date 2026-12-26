@@ -334,7 +334,7 @@ struct ChatCreate: View {
   /// What the chosen visibility means for people outside the project or the channel.
   private var visibilityHelp: String {
     switch (kind == .project, visibility == "public") {
-    case (true, true): L("Anyone in the organisation can find this project and open it.")
+    case (true, true): L("Anyone in this team can find this project and open it.")
     case (true, false):
       L("Shown with a lock. People outside it see only its name and members; a member can add them.")
     case (false, true): L("Anyone in the organisation can find this channel, read it and join.")

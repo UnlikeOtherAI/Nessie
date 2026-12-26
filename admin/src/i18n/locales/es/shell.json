@@ -314,7 +314,6 @@
     "collapseChannels": "Contraer los canales de {{name}}",
     "actionsFor": "Acciones del proyecto {{name}}",
     "addChannel": "Añadir canal al proyecto",
-    "renameIcon": "Cambiar nombre e icono",
     "noChannels": "Todavía no hay canales.",
     "deleteWarning": "Esta acción no se puede deshacer.",
     "delete": "Eliminar",

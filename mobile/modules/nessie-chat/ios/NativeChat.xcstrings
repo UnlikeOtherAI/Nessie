@@ -122838,7 +122838,7 @@
         }
       }
     },
-    "Anyone in the organisation can find this project and open it.": {
+    "Anyone in this team can find this project and open it.": {
       "extractionState": "manual",
       "localizations": {
         "cs": {
@@ -122856,19 +122856,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Anyone in the organisation can find this project and open it."
+            "value": "Anyone in this team can find this project and open it."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Anyone in the organisation can find this project and open it."
+            "value": "Anyone in this team can find this project and open it."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Anyone in the organization can find this project and open it."
+            "value": "Anyone in this team can find this project and open it."
           }
         },
         "es": {

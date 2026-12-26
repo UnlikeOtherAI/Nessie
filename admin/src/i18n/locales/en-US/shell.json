@@ -314,7 +314,6 @@
     "collapseChannels": "Collapse channels in {{name}}",
     "actionsFor": "Project actions for {{name}}",
     "addChannel": "Add channel to project",
-    "renameIcon": "Rename and icon",
     "noChannels": "There are no channels yet.",
     "deleteWarning": "This cannot be undone.",
     "delete": "Delete",

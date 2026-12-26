@@ -32,7 +32,7 @@ private fun visibilityHelp(channel: Boolean, everyone: Boolean): String = when {
     channel && everyone -> "Anyone in the organisation can find this channel, read it and join."
     channel -> "Shown with a lock. People outside it see only its name and who is in it, " +
         "and are added by someone already here."
-    everyone -> "Anyone in the organisation can find this project and open it."
+    everyone -> "Anyone in this team can find this project and open it."
     else -> "Shown with a lock. People outside it see only its name and members; a member can add them."
 }
 
