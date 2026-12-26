@@ -20,22 +20,9 @@ struct DocsWireframeScreen: View {
   @State private var listing = false
   @State private var styling = false
   @State private var detailed = false
-  /// Whether the person is telling the designer what to change.
   @State private var asking = false
-  @ObservedObject private var turn: DocsDesignTurn
   @State private var failure: String?
   @Environment(\.dismiss) private var dismiss
-
-  init(
-    api: ChatAPI, page: DocsPage, file: String?, navigate: @escaping (String) -> Void, changed: @escaping () -> Void
-  ) {
-    self.api = api
-    self.page = page
-    self.file = file
-    self.navigate = navigate
-    self.changed = changed
-    turn = DocsDesignChats.turn(page: page.id)
-  }
 
   private var written: String { page.latestVersion?.body ?? "" }
   private var routes: [String] { siblings.flatMap { $0.routes.keys.sorted() } }
@@ -67,9 +54,6 @@ struct DocsWireframeScreen: View {
     .modifier(DocsWireframeAsking(question: $player.question) { key, value in
       Task { follow(await player.answer(key, value)) }
     })
-    .modifier(DocsDesignAsk(
-      api: api, page: page, path: player.view?.path, turn: turn, isPresented: $asking, toast: $player.toast,
-      navigate: navigate))
     .nessieToast($player.toast)
     .onChange(of: DocsWireframeReading(body: written, routes: routes, draft: live.files), initial: true) { _, next in
       player.read(next, file: file)
@@ -96,6 +80,19 @@ struct DocsWireframeScreen: View {
     return items + page.rowActions(writable: writable, tell: mayTell ? tell : nil) { request = $0 }
   }
 
+  /// The designer changes the wireframe; this person says how, about the page they are looking at.
+  @MainActor private func askDesigner() async {
+    guard !asking else { return }
+    asking = true
+    defer { asking = false }
+    do {
+      navigate(try await DocsDesignChats.open(api, page: page, path: player.view?.path))
+    } catch {
+      guard api.isActive else { return }
+      failure = (error as? ChatFailure)?.message ?? docsText("wireframe.chatError")
+    }
+  }
+
   // MARK: Above the page
 
   @ViewBuilder private var header: some View {
@@ -108,12 +105,10 @@ struct DocsWireframeScreen: View {
           NessieButton(view.name ?? docsText("wireframe.pages"), icon: .fileText, fullWidth: true) { listing = true }
             .accessibilityHint(docsText("wireframe.pages"))
         }
-        // The designer changes the wireframe; this person says how, about the page they are looking at.
         if writable {
-          NessieButton(
-            docsText(turn.question == nil ? "wireframe.edit" : "design.changing"),
-            icon: turn.question == nil ? .message : .sparkles, variant: .primary
-          ) { asking = true }
+          NessieButton(docsText("wireframe.edit"), icon: .message, variant: .primary, isLoading: asking) {
+            Task { await askDesigner() }
+          }
         }
       }
       .nessiePageMargin()

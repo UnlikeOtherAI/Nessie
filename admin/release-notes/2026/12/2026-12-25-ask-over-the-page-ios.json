@@ -1,9 +1,0 @@
-{
-  "schema": 1,
-  "audience": "ios",
-  "title": "Ask for a change to a website or a wireframe and watch it happen",
-  "changes": [
-    "Edit with agent now asks what you want to change right over the page. Send it and the page changes while you look at it. The answer appears at the bottom, and the whole chat is one tap away.",
-    "The zoom controls over a wireframe, a drawing or a workflow no longer let the drawing show through."
-  ]
-}

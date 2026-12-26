@@ -198,7 +198,7 @@ being drawn.
 
 The iPhone, iPad and Android apps have no web view. They draw the page themselves
 ([pages made elsewhere](mobile-design-system.md#pages-made-elsewhere)) and open the
-whole conversation with the designer as an ordinary chat:
+designer's conversation as an ordinary chat:
 
 - A website or a wireframe starts from a brief, ideas and up to eight photos.
 - The page has the screen. Above a website is only **Preview** and **Code**, with **Edit with
@@ -206,12 +206,6 @@ whole conversation with the designer as an ordinary chat:
   agent**. Everything else, with **Cards** and **Lines**, is in the ⋯ menu under **Details**
   (`DocsDesignDetails`). Until the designer has begun, the screen says so in place of the
   empty page.
-- **Edit with agent** asks for the change over the page (`DocsDesignAsk`), so the person
-  watches it being drawn. The words go into the same private conversation. While the answer
-  is owed the button says **Working…**; the answer is then shown over the page, with a way
-  to the chat. `DocsDesignTurn` reads it from the thread every two seconds while the page is
-  open: the last thing the designer said, once no run is left in the thread. An answer shown
-  there in full is marked as read, so it does not wait in Channels.
 - The page is drawn while it is being written. `DocsLiveDraft` listens for `page.draft`
   on the page's lane and reads the snapshot at most every half second. It keeps the
   draft until the revision that `end` names has been read.

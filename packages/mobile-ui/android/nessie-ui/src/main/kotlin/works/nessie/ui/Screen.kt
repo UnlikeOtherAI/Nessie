@@ -106,9 +106,7 @@ fun NessieScreen(
                             .padding(NessieSpace.s16),
                     ) { floating() }
                 }
-                // What floats stays in reach while a toast speaks.
-                val clear = with(LocalDensity.current) { covered.toDp() }
-                NessieToastHost(toast, onDismissToast, Modifier.align(Alignment.BottomCenter).padding(bottom = clear))
+                NessieToastHost(toast, onDismissToast, Modifier.align(Alignment.BottomCenter))
             }
             bottomBar?.invoke()
         }

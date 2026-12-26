@@ -67,8 +67,7 @@ extension DocsDesignChats {
     guard !wish.brief.isEmpty else { return DocsStartedDesign(pageID: page.id, asked: true) }
     do {
       try await ask(
-        api, page: page, words: wish.brief, pictures: pictures, missedPhotos: pictures.count < wish.photos.count,
-        isNew: true)
+        api, page: page, words: wish.brief, pictures: pictures, missedPhotos: pictures.count < wish.photos.count)
       return DocsStartedDesign(pageID: page.id, asked: true)
     } catch {
       NSLog("Docs: the designer was not asked: %@", error.localizedDescription)
