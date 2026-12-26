@@ -14,7 +14,10 @@ import {
   type LocalInferenceServerSocketMessage, type LocalInferenceSignedEnvelope,
 } from '@nessie/schemas'
 
-import type { LocalInferenceDaemonAuthorization } from './local-inference-daemon-auth.js'
+import {
+  classifyLocalInferenceHostSocket,
+  type LocalInferenceDaemonAuthorization,
+} from './local-inference-daemon-auth.js'
 import { localInferenceEnvelopeIsFresh, openLocalInferenceDaemonSocket } from './local-inference-daemon-messages.js'
 import { answerLocalInferenceDaemonRequest, type LocalInferencePublicationReceipt } from './local-inference-daemon-requests.js'
 import type { LocalInferenceRelayHub } from './local-inference-wake.js'
@@ -308,15 +311,11 @@ export const attachLocalInferenceDaemonSocket = (socket: WebSocket, deps: LocalI
     if (!current) return
     void (async () => {
       const activeHost = await deps.prisma.localInferenceHost.findFirst({
-        where: {
-          id: current.authorization.host.id,
-          revokedAt: null,
-          connectionEpoch: current.authorization.host.connectionEpoch,
-        },
-        select: { id: true },
+        where: { id: current.authorization.host.id },
+        select: { id: true, revokedAt: true, connectionEpoch: true, role: true, cliWithdrawnAt: true },
       })
-      if (!activeHost) {
-        close(4003, 'Local inference host session was revoked or superseded.')
+      if (classifyLocalInferenceHostSocket(activeHost, current.authorization.host.connectionEpoch) === 'closed') {
+        close(LOCAL_INFERENCE_SOCKET_REFUSED, 'Local inference host session was revoked or superseded.')
         return
       }
       if (live.length === 0) return

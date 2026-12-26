@@ -127,6 +127,42 @@ export const authorizeLocalInferenceDaemon = async (
   }
 }
 
+export type LocalInferenceHostSocketStatus = 'active' | 'withdrawn_draining' | 'closed'
+
+/**
+ * Classify whether an open host socket may remain connected.
+ *
+ * Revoked hosts and superseded epochs close immediately. A withdrawn `local_cli`
+ * engine increments `connectionEpoch` by 1 while setting `cliWithdrawnAt` so no
+ * new socket can connect and no new work can be admitted, while its already-open
+ * socket stays open in `withdrawn_draining` state so in-flight attempts can
+ * finish and deliver `result` or `termination` receipts (matching
+ * `executorLocalInferenceDaemonStillAuthorized`). Once re-offered
+ * (`cliWithdrawnAt` cleared) or advanced again, the old socket closes.
+ */
+export const classifyLocalInferenceHostSocket = (
+  row: {
+    revokedAt?: Date | null
+    connectionEpoch?: number
+    role?: string | null
+    cliWithdrawnAt?: Date | null
+  } | null | undefined,
+  sessionEpoch: number | undefined,
+): LocalInferenceHostSocketStatus => {
+  if (!row || row.revokedAt != null) return 'closed'
+  if (sessionEpoch === undefined || row.connectionEpoch === undefined || row.connectionEpoch === sessionEpoch) {
+    return row.role === 'local_cli' && row.cliWithdrawnAt != null ? 'withdrawn_draining' : 'active'
+  }
+  if (
+    row.role === 'local_cli'
+    && row.cliWithdrawnAt != null
+    && row.connectionEpoch === sessionEpoch + 1
+  ) {
+    return 'withdrawn_draining'
+  }
+  return 'closed'
+}
+
 /** Recheck the executor fence inside any local-inference write transaction. */
 export const executorLocalInferenceDaemonStillAuthorized = async (
   tx: Prisma.TransactionClient,
