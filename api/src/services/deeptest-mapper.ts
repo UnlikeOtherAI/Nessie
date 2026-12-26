@@ -100,11 +100,17 @@ export const mapSeverity = (raw: string | null | undefined): Severity => {
 }
 
 export const mapConfidence = (finding: Pick<DeepTestFindingRow, 'status' | 'classification'>): Confidence => {
-  const status = (finding.status ?? '').toLowerCase()
-  if (status === 'validated' || status === 'confirmed') return 'confirmed'
-  if (status === 'potential' || status === 'candidate' || status === 'likely') return 'likely'
-  return 'unchecked'
+  const classification = (finding.classification ?? 'supported').toLowerCase()
+  if (classification === 'unresolved' || classification === 'insufficient_evidence') return 'unchecked'
+  // Until it is validated, the second reviewer may still turn it down.
+  return classification === 'supported' && (finding.status ?? '').toLowerCase() === 'validated' ? 'confirmed' : 'likely'
 }
+
+const SETTLED_AWAY = new Set(['rejected', 'superseded', 'withdrawn'])
+
+/** Whether DeepTest still holds the finding: one its second reviewer turned down is no finding. */
+export const isStandingFinding = (finding: Pick<DeepTestFindingRow, 'status'>): boolean =>
+  !SETTLED_AWAY.has((finding.status ?? '').toLowerCase())
 
 export const mapReviewState = (raw: string | null | undefined): ReviewState => {
   const lower = (raw ?? '').toLowerCase()
@@ -330,10 +336,23 @@ const mapEvidenceExcerpts = (finding: DeepTestFindingRow): CodeExcerpt[] =>
       }
     })
 
-const splitParagraphs = (value: string | null | undefined, fallback: string): string[] => {
-  const text = (value ?? '').trim()
-  if (!text) return [fallback]
-  return text.split(/\n{2,}/).map((part) => part.trim()).filter(Boolean)
+const splitParagraphs = (value: string | null | undefined): string[] =>
+  (value ?? '').split(/\n{2,}/).map((part) => part.trim()).filter(Boolean)
+
+/** The published target for each severity, counted from when the finding was made. */
+const FIX_WITHIN_DAYS: Record<Severity, number> = { critical: 2, high: 7, medium: 30, low: 90 }
+
+const secondOpinionOf = (finding: DeepTestFindingRow, severity: Severity): FindingDetail['secondOpinion'] => {
+  const text = finding.review?.rationale?.trim() ?? ''
+  if (finding.review?.verdict === 'uphold') return { state: 'agreed', text }
+  if (finding.review?.verdict === 'downgrade') {
+    const revisions = finding.revisions ?? []
+    const reviewed = revisions.map((revision) => revision.reason).lastIndexOf('review:downgrade')
+    const before = revisions[reviewed - 1]?.snapshot?.severity
+    // A reviewer can also lower only how certain it is, which the confidence already says.
+    if (before && mapSeverity(before) !== severity) return { state: 'lowered', from: mapSeverity(before), text }
+  }
+  return { state: 'none' }
 }
 
 export const mapFindingDetail = (
@@ -348,42 +367,21 @@ export const mapFindingDetail = (
     medium: { exploitability: 3, exposure: 3, impact: 3 },
     low: { exploitability: 2, exposure: 2, impact: 2 },
   }
-  const fixByMap: Record<Severity, string> = {
-    critical: '24 hours',
-    high: '7 days',
-    medium: '30 days',
-    low: '90 days',
-  }
-  const reviewVerdict = (finding.review?.verdict ?? finding.review?.decision ?? '').toLowerCase()
-  const reviewNotes = finding.review?.rationale || finding.review?.notes || ''
-  let secondOpinion: FindingDetail['secondOpinion'] = { state: 'none' }
-  if (reviewVerdict === 'agreed' || reviewVerdict === 'confirmed' || reviewVerdict === 'validated') {
-    secondOpinion = {
-      state: 'agreed',
-      text: reviewNotes || 'Independent second reviewer confirmed the finding and verified its evidence.',
-    }
-  } else if (reviewVerdict === 'lowered' || reviewVerdict === 'downgraded') {
-    secondOpinion = {
-      state: 'lowered',
-      from: mapSeverity(finding.review?.original_severity),
-      text: reviewNotes || 'Independent second reviewer adjusted the severity after checking exploitability.',
-    }
-  }
-
+  const foundAt = finding.created_at || new Date().toISOString()
   return {
     ...mapFindingSummary(finding, ticket, trackOverride),
     statement: finding.statement?.trim() || finding.title,
     rule: finding.requirement_key || finding.category || 'security',
-    foundAt: finding.created_at || new Date().toISOString(),
-    fixBy: fixByMap[severity],
+    foundAt,
+    fixBy: new Date(Date.parse(foundAt) + FIX_WITHIN_DAYS[severity] * 86_400_000).toISOString(),
     scoring: scoreMap[severity],
-    found: splitParagraphs(finding.statement, finding.title),
-    impact: splitParagraphs(finding.impact, 'Confirmed weakness in the reviewed repository revision.'),
+    found: splitParagraphs(finding.statement || finding.title),
+    impact: splitParagraphs(finding.impact),
     path: [],
-    fix: splitParagraphs(finding.recommendation, 'Remediate the identified weakness and rerun DeepTest to verify.'),
+    fix: splitParagraphs(finding.recommendation),
     evidence: mapEvidenceExcerpts(finding),
     checklist: [],
-    secondOpinion,
+    secondOpinion: secondOpinionOf(finding, severity),
   }
 }
 

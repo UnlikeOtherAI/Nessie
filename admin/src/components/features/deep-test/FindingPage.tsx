@@ -70,9 +70,11 @@ export const FindingPage = ({
   ]
   const score = (value: number): string => t('finding.outOfFive', { value })
   const opinion = finding.secondOpinion
+  const serious = finding.severity === 'critical' || finding.severity === 'high'
   return (
     <HelpRailLayout onClose={() => help.setOpen(false)} onOpen={() => help.setOpen(true)} open={help.open}
-      rail={<DeepTestHelpRail onClose={() => help.setOpen(false)} topic="finding" />} wide={help.wide}>
+      rail={<DeepTestHelpRail onClose={() => help.setOpen(false)} topic={example ? 'finding' : 'project'} />}
+      wide={help.wide}>
       <ScreenHeader actions={actions} backLabel={projectName} leading={mark} onBack={onBack}
         title={finding.title} wrapTitle />
       <PageBody>
@@ -97,64 +99,77 @@ export const FindingPage = ({
             { label: t('finding.facts.found'), value: words.date(finding.foundAt) },
             { label: t('finding.facts.ticket'), value: <FindingTicket finding={finding} /> },
             { label: t('finding.facts.rule'), value: finding.rule },
-            { label: t('finding.facts.scores'), value: t('finding.facts.scoresValue', {
+            // DeepTest does not score a finding yet: a real one's numbers only restate its severity.
+            ...(example ? [{ label: t('finding.facts.scores'), value: t('finding.facts.scoresValue', {
               exploitability: score(finding.scoring.exploitability), exposure: score(finding.scoring.exposure),
               impact: score(finding.scoring.impact),
-            }) },
+            }) }] : []),
           ]} layout="grid" />
         </div>
 
         <Section title={t('finding.found')}><Prose paragraphs={finding.found} /></Section>
 
-        <Section description={t('finding.evidenceText')} title={t('finding.evidence')}>
-          <div className="grid max-w-4xl gap-4">
-            {finding.evidence.map((excerpt) => (
-              <CodeExcerptView commit={commit} excerpt={excerpt} key={`${excerpt.path}:${excerpt.startLine}`} />
-            ))}
-          </div>
-        </Section>
+        {finding.evidence.length ? (
+          <Section description={t('finding.evidenceText')} title={t('finding.evidence')}>
+            <div className="grid max-w-4xl gap-4">
+              {finding.evidence.map((excerpt) => (
+                <CodeExcerptView commit={commit} excerpt={excerpt} key={`${excerpt.path}:${excerpt.startLine}`} />
+              ))}
+            </div>
+          </Section>
+        ) : null}
 
-        <Section title={t('finding.path')}>
-          <ol className="grid max-w-3xl gap-2 text-sm leading-6 text-[color:var(--tx2)]">
-            {finding.path.map((step, index) => (
-              <li className="flex gap-3" key={step}>
-                <span className="w-5 shrink-0 text-right font-semibold tabular-nums text-[color:var(--tx)]">{index + 1}.</span>
-                <span className="min-w-0 flex-1">{step}</span>
-              </li>
-            ))}
-          </ol>
-        </Section>
-
-        <Section title={t('finding.impact')}><Prose paragraphs={finding.impact} /></Section>
-
-        <Section title={t('finding.fix')}>
-          <Prose paragraphs={finding.fix} />
-          {finding.fixExample ? <div className="max-w-4xl"><CodeExcerptView excerpt={finding.fixExample} /></div> : null}
-        </Section>
-
-        <Section description={t('finding.checklistText')} title={t('finding.checklist')}>
-          <ul className="grid max-w-3xl gap-2 text-sm text-[color:var(--tx2)]">
-            {finding.checklist.map((item) => {
-              const state = item.passed === null ? 'open' : item.passed ? 'passed' : 'failed'
-              const mark = CHECK_MARK[state]
-              return (
-                <li className="flex items-start gap-2.5" key={item.text}>
-                  <Icon className={`mt-0.5 ${mark.className}`} name={mark.icon} size="sm" title={t(`finding.check.${state}`)} />
-                  <span className="min-w-0 flex-1">{item.text}</span>
+        {finding.path.length ? (
+          <Section title={t('finding.path')}>
+            <ol className="grid max-w-3xl gap-2 text-sm leading-6 text-[color:var(--tx2)]">
+              {finding.path.map((step, index) => (
+                <li className="flex gap-3" key={step}>
+                  <span className="w-5 shrink-0 text-right font-semibold tabular-nums text-[color:var(--tx)]">{index + 1}.</span>
+                  <span className="min-w-0 flex-1">{step}</span>
                 </li>
-              )
-            })}
-          </ul>
-        </Section>
+              ))}
+            </ol>
+          </Section>
+        ) : null}
 
-        <Section title={t('finding.secondOpinion.title')}>
-          <p className="max-w-3xl text-sm leading-6 text-[color:var(--tx2)]">
-            {opinion.state === 'none' ? t('finding.secondOpinion.none')
-              : opinion.state === 'agreed' ? `${t('finding.secondOpinion.agreed')} ${opinion.text}`
-                : `${t('finding.secondOpinion.lowered', { from: words.severity(opinion.from).label,
-                  to: words.severity(finding.severity).label })} ${opinion.text}`}
-          </p>
-        </Section>
+        {finding.impact.length ? (
+          <Section title={t('finding.impact')}><Prose paragraphs={finding.impact} /></Section>
+        ) : null}
+
+        {finding.fix.length || finding.fixExample ? (
+          <Section title={t('finding.fix')}>
+            <Prose paragraphs={finding.fix} />
+            {finding.fixExample ? <div className="max-w-4xl"><CodeExcerptView excerpt={finding.fixExample} /></div> : null}
+          </Section>
+        ) : null}
+
+        {finding.checklist.length ? (
+          <Section description={t('finding.checklistText')} title={t('finding.checklist')}>
+            <ul className="grid max-w-3xl gap-2 text-sm text-[color:var(--tx2)]">
+              {finding.checklist.map((item) => {
+                const state = item.passed === null ? 'open' : item.passed ? 'passed' : 'failed'
+                const mark = CHECK_MARK[state]
+                return (
+                  <li className="flex items-start gap-2.5" key={item.text}>
+                    <Icon className={`mt-0.5 ${mark.className}`} name={mark.icon} size="sm" title={t(`finding.check.${state}`)} />
+                    <span className="min-w-0 flex-1">{item.text}</span>
+                  </li>
+                )
+              })}
+            </ul>
+          </Section>
+        ) : null}
+
+        {opinion.state !== 'none' || !serious ? (
+          <Section title={t('finding.secondOpinion.title')}>
+            <p className="max-w-3xl text-sm leading-6 text-[color:var(--tx2)]">
+              {opinion.state === 'none' ? t('finding.secondOpinion.none')
+                : opinion.state === 'agreed' ? `${t('finding.secondOpinion.agreed')} ${opinion.text}`
+                  : `${t('finding.secondOpinion.lowered', { from: words.severity(opinion.from).label,
+                    to: words.severity(finding.severity).label })} ${opinion.text}`}
+            </p>
+          </Section>
+        ) : null}
       </PageBody>
     </HelpRailLayout>
   )

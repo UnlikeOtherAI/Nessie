@@ -195,13 +195,10 @@ export type DeepTestFindingRow = {
     content?: string | null
     summary?: string | null
   }>
-  review?: {
-    verdict?: string | null
-    decision?: string | null
-    rationale?: string | null
-    notes?: string | null
-    original_severity?: string | null
-  } | null
+  /** `verdict` only when a second reviewer ruled; a finding settled by policy has none. */
+  review?: { rationale?: string | null; verdict?: 'downgrade' | 'reject' | 'uphold' | null } | null
+  /** Every version of the finding, oldest first; `reason` is `review:<verdict>` on the one a review left. */
+  revisions?: Array<{ reason?: string | null; snapshot?: { severity?: string | null } | null; version: number }>
   metadata?: Record<string, unknown> | null
 }
 

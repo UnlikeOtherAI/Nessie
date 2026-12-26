@@ -27,5 +27,6 @@ test('news about a finding the page already lists is not a new finding', () => {
 })
 
 test('a stream DeepTest keeps refusing is asked for less and less often', () => {
-  assert.deepEqual([0, 1, 2, 3, 4, 5, 200].map(liveRetryDelayMs), [2_500, 5_000, 10_000, 20_000, 40_000, 60_000, 60_000])
+  assert.deepEqual([0, 1, 2, 3, 4, 5, 200].map(liveRetryDelayMs),
+    [2_500, 5_000, 10_000, 20_000, 40_000, 60_000, 60_000])
 })

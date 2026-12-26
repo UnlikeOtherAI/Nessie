@@ -69,6 +69,12 @@ review, Architecture and Decepticon. DeepTest runs one investigation per track.
 - **Reports.** DeepTest makes an HTML and a JSON report when a track finishes.
   Others (Markdown, PDF) are made on request. An HTML report is shown in a
   sandboxed frame.
+- **A finding.** The date to fix it by counts from when it was found: 2 days
+  for Critical, 7 for High, 30 for Medium and 90 for Low. The second opinion is
+  the DeepTest reviewer's own ruling. A finding that reviewer turned down is
+  left out of the list and the counts, and its page returns to the project.
+  DeepTest sends no scores, steps or checks for a finding, so the page leaves
+  those parts out; the example report still shows them.
 - **Reviews started elsewhere.** A review of the same repository that was
   started in DeepTest itself is taken into the project once it is five minutes
   old, unless another security project already has it.

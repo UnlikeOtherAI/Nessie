@@ -6,7 +6,7 @@ import {
   resolveDeepTestContext,
   type DeepTestServiceDeps,
 } from './deeptest-access.js'
-import { mapFindingDetail, mapSeverity } from './deeptest-mapper.js'
+import { isStandingFinding, mapFindingDetail, mapSeverity } from './deeptest-mapper.js'
 import {
   collectOwnedInvestigationIds,
   requireAuthorizedSecurityProject,
@@ -25,7 +25,7 @@ export const getSecurityFindingDetail = async (
   const project = await requireAuthorizedSecurityProject(deps, ctx, projectId)
   const finding = await requireDeepTestClient(deps).getFinding(ctx.deepTestCall, findingId)
   const owned = collectOwnedInvestigationIds(project.securityProjectReviews)
-  if (!owned.has(finding.investigation_id)) {
+  if (!owned.has(finding.investigation_id) || !isStandingFinding(finding)) {
     throw new DeepTestServiceError(404, 'FINDING_NOT_FOUND', 'Finding not found in this project.')
   }
   const tickets = ticketMapFor(project.securityFindingTickets)
@@ -62,7 +62,7 @@ export const ensureSecurityFindingTicket = async (
   }
   const finding = await requireDeepTestClient(deps).getFinding(ctx.deepTestCall, findingId)
   const owned = collectOwnedInvestigationIds(project.securityProjectReviews)
-  if (!owned.has(finding.investigation_id)) {
+  if (!owned.has(finding.investigation_id) || !isStandingFinding(finding)) {
     throw new DeepTestServiceError(404, 'FINDING_NOT_FOUND', 'Finding not found in this project.')
   }
   const defaultBoard = await deps.prisma.board.findFirst({

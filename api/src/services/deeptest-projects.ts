@@ -23,6 +23,7 @@ import {
   type ReviewLaunchOptions,
 } from './deeptest-launch.js'
 import {
+  isStandingFinding,
   mapCoverage,
   mapFindingSummary,
   mapInvestigationToReview,
@@ -202,10 +203,9 @@ export const listSecurityProjects = async (
                 client.listFindings(ctx.deepTestCall, latest.investigationId),
               ])
               await syncReviewSnapshot(deps, latest.id, latest, inv)
-              for (const f of findings) {
-                if ((f.status ?? '').toLowerCase() !== 'rejected') open[mapSeverity(f.severity)] += 1
-              }
-              review = mapInvestigationToReview(inv, fallback, findings.length)
+              const standing = findings.filter(isStandingFinding)
+              for (const f of standing) open[mapSeverity(f.severity)] += 1
+              review = mapInvestigationToReview(inv, fallback, standing.length)
             }
           } catch {
             // Keep persisted review pointer if DeepTest2 is temporarily unreachable.
@@ -396,7 +396,7 @@ export const getSecurityProjectDetail = async (
           ])
           findingsRows = fRows
           reportRows = rRows
-          findingCount = fRows.length
+          findingCount = fRows.filter(isStandingFinding).length
           coverage = mapCoverage(cov, reqs)
         }
         return mapInvestigationToReview(inv, fallback, findingCount)
@@ -407,8 +407,8 @@ export const getSecurityProjectDetail = async (
   )
 
   const open = { critical: 0, high: 0, medium: 0, low: 0 }
-  const findings = findingsRows.map((row) => {
-    if ((row.status ?? '').toLowerCase() !== 'rejected') open[mapSeverity(row.severity)] += 1
+  const findings = findingsRows.filter(isStandingFinding).map((row) => {
+    open[mapSeverity(row.severity)] += 1
     const track = row.track ?? resolveTrackForInvestigationId(project.securityProjectReviews, row.investigation_id)
     return mapFindingSummary(row, tickets.get(row.id) ?? null, track)
   })
