@@ -71,7 +71,7 @@ export const useEnterLocalModelContext = () =>
 export const usePrepareLocalInferenceBinding = () =>
   useApiMutation<
     { bindingId: string },
-    { agentId: string; hostId: string; manifestDigest: string; modelName: string }
+    { agentId: string; hostId: string; manifestDigest: string; modelName: string; ownPlanForTeam?: true }
   >({
     mutationFn: (api, { agentId, ...body }) => api.post(`/api/v1/inference/agents/${agentId}/local-inference/prepare`, body),
   })

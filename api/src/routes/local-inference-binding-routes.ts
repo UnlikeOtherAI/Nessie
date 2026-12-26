@@ -101,6 +101,7 @@ export const registerLocalInferenceBindingRoutes = (
         manifestDigest: body.manifestDigest,
         modelName: body.modelName,
         organizationId: actor.tenant.organizationId,
+        ownPlanForTeam: body.ownPlanForTeam,
         selectedTeamId: selectedTeamIdOf(actor.tenant),
       }, { humanAuthority: deps.humanAuthority })
       reply.header('Cache-Control', 'no-store')

@@ -94,5 +94,6 @@ export const fakeAgentConfigForm = (
   selectedModel: null,
   setAvatarAttachmentId: noop,
   state: designerState(overrides.state),
+  teamAgent: designerState(overrides.state).visibility === 'team',
   toolCatalog: { groups: [], isError: false, isLoading: false, options: [] },
 } as unknown as AgentConfigForm)

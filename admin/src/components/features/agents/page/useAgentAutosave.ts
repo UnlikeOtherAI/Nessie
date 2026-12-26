@@ -17,7 +17,7 @@ import type { AgentModelOption, AgentRecord } from '../../../../lib/api-client'
 import { fundingModelIdentity, isSharedDefaultChoice } from '../designer/model-funding-options'
 import { storedThinking } from '../../model-tiers/thinking-options'
 import { tierOfOption } from '../../model-tiers/tier-options'
-import { modelOptionUsesExecutor, modelSelectionUpdate } from '../designer/model-options'
+import { modelOptionUsesExecutor, modelSelectionUpdate, type ChosenModelOption } from '../designer/model-options'
 
 type Funding = z.infer<typeof AgentModelFundingSchema>
 
@@ -25,7 +25,7 @@ type Funding = z.infer<typeof AgentModelFundingSchema>
 export type AgentFieldPatch = {
   contextStrategy?: AgentContextStrategy
   effort?: AgentEffortValue
-  model?: AgentModelOption
+  model?: ChosenModelOption
   name?: string
   role?: string
   speakingStyle?: string
@@ -175,6 +175,8 @@ export const useAgentAutosave = ({
   const reload = useRef<{ sentVersion: string | null } | null>(null)
   const held = useRef<AgentFieldPatch>({})
   const failedFields = useRef<readonly AgentField[]>([])
+  // What that save held. The form draws a refused choice back, so only this still has it, an own plan's yes with it.
+  const refused = useRef<AgentFieldPatch>({})
   // Whether this sitting's instruction saves left a version open on the server.
   const instructionsOpen = useRef(false)
   const [message, setMessage] = useState<string | null>(null)
@@ -183,7 +185,7 @@ export const useAgentAutosave = ({
   const [proposed, setProposed] = useState<readonly AgentField[]>([])
 
   /** A newly chosen local model runs through a binding prepared for it; nothing is asked of the computer. */
-  const bindingFor = async (agentId: string, option: AgentModelOption): Promise<string> => {
+  const bindingFor = async (agentId: string, option: ChosenModelOption): Promise<string> => {
     if (!option.localInferenceHostId || !option.localManifestDigest) {
       throw new Error(i18n.t('localInference.binding.modelUnavailable', { ns: 'settingsConnections' }))
     }
@@ -196,11 +198,12 @@ export const useAgentAutosave = ({
       hostId: option.localInferenceHostId,
       manifestDigest: option.localManifestDigest,
       modelName: option.model,
+      ...(option.ownPlanForTeam ? { ownPlanForTeam: true as const } : {}),
     })
     return prepared.bindingId
   }
 
-  const sendFunding = async (target: AgentRecord, option: AgentModelOption) => {
+  const sendFunding = async (target: AgentRecord, option: ChosenModelOption) => {
     const live = latest.current.funding
     if (!live || option.selectionDisabled) return
     // A built-in also takes a private tier or local choice; its shared tier
@@ -259,6 +262,7 @@ export const useAgentAutosave = ({
     const fields = (Object.keys(patch) as (keyof AgentFieldPatch)[])
       .filter((field): field is AgentField => field !== 'instructionsVersion')
     failedFields.current = fields
+    refused.current = patch
     const drawnBack = fields.filter((field) => !KEPT_ON_REFUSAL.includes(field)).flatMap(storedKeys)
     if (drawnBack.length > 0) dispatch({ fields: pick(stored.current, drawnBack), type: 'restore_fields' })
     setConflict(false)
@@ -335,7 +339,7 @@ export const useAgentAutosave = ({
     if (Object.keys(merged).length > 0) save(merged)
   }
 
-  /** The fields as the form shows them now: what Apply and Retry send. */
+  /** The fields as the form shows them now: what Apply sends, and Retry for a long text. */
   const valuesOf = (fields: readonly AgentField[]): AgentFieldPatch => {
     const { selectedModel: option, state: current } = latest.current
     const patch: Record<string, unknown> = {}
@@ -344,6 +348,15 @@ export const useAgentAutosave = ({
       else if (option) patch.model = option
     }
     return patch as AgentFieldPatch
+  }
+
+  /** Makes the refused choices again; a long text goes as it reads now. */
+  const retry = () => {
+    const fields = failedFields.current
+    const choices = Object.fromEntries(fields.filter((field) => !KEPT_ON_REFUSAL.includes(field))
+      .map((field) => [field, refused.current[field]])) as AgentFieldPatch
+    dispatch({ fields: storedValues(choices), type: 'restore_fields' })
+    commit({ ...choices, ...valuesOf(fields.filter((field) => KEPT_ON_REFUSAL.includes(field))) })
   }
 
   const unpropose = (field: AgentField) =>
@@ -398,7 +411,7 @@ export const useAgentAutosave = ({
      * the agent's Thinking, so the agent is never saved with a choice its
      * level would refuse.
      */
-    model: (option: AgentModelOption, thinking?: AgentThinking) => {
+    model: (option: ChosenModelOption, thinking?: AgentThinking) => {
       unpropose('model')
       actions.setModelSelection(option)
       if (thinking) actions.setThinking(thinking)
@@ -465,7 +478,7 @@ export const useAgentAutosave = ({
     /** What the screen's one status line says. */
     status: {
       error: conflict ? i18n.t('autosave.conflict', { ns: 'common' }) : message,
-      onRetry: conflict || instructionConflict ? undefined : () => commit(valuesOf(failedFields.current)),
+      onRetry: conflict || instructionConflict ? undefined : retry,
       state: autosave.state === 'failed' && !message ? 'idle' as const : autosave.state,
     },
   }

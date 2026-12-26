@@ -49,7 +49,7 @@ const TeamAddressSurface = () => {
 const PersonalModelSurface = () => <div className="mx-auto max-w-xl p-6">
   <AgentModelField disabled={false} error="Choose a model." loading={false} model={PERSONAL_MODEL.model}
     onSelect={() => undefined} options={[PERSONAL_MODEL]} provider={PERSONAL_MODEL.provider}
-    selected={PERSONAL_MODEL} streaming={false} />
+    selected={PERSONAL_MODEL} streaming={false} teamAgent={false} />
 </div>
 
 await initializeLocalization()

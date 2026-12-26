@@ -1,10 +1,13 @@
 import type { NessieCalendar } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useSetPlanners } from '../../../facades/team-calendar/schedule'
+import { claimError } from '../../../lib/claimed-errors'
 import { userDisplayLabel } from '../../../lib/user-display-label'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { TabBar } from '../../primitives/TabBar'
+import { FormError } from '../../shared/FormActions'
 import { RecipientBar } from '../../shared/RecipientBar'
 import type { Teammate } from './PeopleFaces'
 import type { CalendarWords } from './useCalendarWords'
@@ -19,7 +22,8 @@ const Planners = ({ calendar, people, words }: {
   const save = useSetPlanners()
   const name = words.calendarName(calendar)
   const planners = (save.isPending ? save.variables.planners : calendar.planners) ?? { only: false, userIds: [] }
-  const set = (next: typeof planners) => save.mutate({ calendarId: calendar.id, planners: next })
+  const set = (next: typeof planners) =>
+    save.mutate({ calendarId: calendar.id, planners: next }, { onError: claimError })
   return (
     <li className="cal-planners">
       <span className="cal-title">{name}</span>
@@ -36,6 +40,7 @@ const Planners = ({ calendar, people, words }: {
           self={me ? { label: t('you'), userId: me.user.id } : null}
           users={people.map((person) => ({ id: person.userId, displayName: userDisplayLabel(person.displayName) }))} />
       ) : null}
+      {save.isError ? <FormError>{formErrorMessage(save.error, t('problem.failed'))}</FormError> : null}
     </li>
   )
 }

@@ -87,7 +87,7 @@ test('a draft reader may open it, but only an editor may choose the reviewed pai
     await click(1)
     assert.deepEqual(requests[i], { path: '/api/v1/agents/agent/core-documents/reconcile',
       body: { role: 'identity', pageId: 'page', expectedPublishedVersionId: 'v4',
-        expectedLatestVersionId: 'v9', action } })
+        expectedLatestVersionId: 'v9', expectedDraftRevision: 0, action } })
   }
   const failures = [[403, /permission/], [409, /file may have changed/], [503, /Something went wrong/]] as const
   for (const [status, copy] of failures) {
@@ -175,11 +175,11 @@ test('resolving one of two pending files preserves the other edit and conflict',
   assert.equal(host.querySelector('output')!.textContent, 'Reviewed 0|Reviewed 1||idle')
 })
 
-test('an absent pin stays loading while cached history refetches', async t => {
+test('a pin the cached history lacks stays loading until its own read answers', async t => {
   const { root, host, query } = mount(t)
   query.setQueryData(knowledgeKeys.versions('page'), [{ pageId: 'page', id: 'old' }])
-  const history = Promise.withResolvers<unknown[]>()
-  const api = { get: () => history.promise } as unknown as ApiClient
+  const exact = Promise.withResolvers<unknown>()
+  const api = { get: () => exact.promise } as unknown as ApiClient
   const Preview = () => {
     const { pinned, loading } = usePinnedFileVersion('page', null, 'reviewed')
     return <output>{pinned?.id ?? (loading ? 'loading' : 'unavailable')}</output>
@@ -191,7 +191,7 @@ test('an absent pin stays loading while cached history refetches', async t => {
   ))
   assert.equal(host.textContent, 'loading')
   await act(async () => {
-    history.resolve([{ pageId: 'page', id: 'reviewed' }])
+    exact.resolve({ pageId: 'page', id: 'reviewed' })
     await new Promise(resolve => setTimeout(resolve, 20))
   })
   assert.equal(host.textContent, 'reviewed')

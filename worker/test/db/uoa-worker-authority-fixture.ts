@@ -45,9 +45,16 @@ export const createUoaWorkerAuthorityFixture = async (prisma: PrismaClient, inpu
   let requests = 0
   let unavailable = false
   let clockOffset = 0
+  /** UOA's approval of shared inference for this team: its live generation, or none. */
+  let inferenceGrant: string | null = null
+  const familyIds: string[] = []
   const provider = async (url: URL, init?: RequestInit): Promise<Response> => {
     requests++
     if (unavailable) return new Response('{}', { status: 503 })
+    if (url.pathname === `/domain/teams/${teamId}/nessie-inference`) {
+      assert.equal(url.searchParams.get('org_id'), organizationId)
+      return new Response(JSON.stringify({ allowed: inferenceGrant !== null, grant: inferenceGrant }))
+    }
     const header = new Headers(init?.headers).get('x-uoa-subject-assertion')
     const claims = header ? decodeJwt(header) : null
     const index = input.users.findIndex(user => user.uoaSub === claims?.sub)
@@ -102,6 +109,22 @@ export const createUoaWorkerAuthorityFixture = async (prisma: PrismaClient, inpu
       versions.set(userId, tokenVersion)
       allProofs.push(id)
     },
+    /** The person is signed in to Nessie now, so a choice they saved can be admitted without them. */
+    openSignIn: async (userId: string) => {
+      const user = input.users.find(candidate => candidate.id === userId)!
+      const familyId = randomUUID(), tokenId = randomUUID(), proofId = proofs.get(userId)!
+      const expiresAt = new Date(Date.now() + 600_000)
+      familyIds.push(familyId)
+      await prisma.uoaAssuranceCredential.update({ where: { id: proofId }, data: { familyId } })
+      await prisma.refreshToken.create({ data: { id: tokenId, userId, familyId, sessionId: randomUUID(),
+        providerId: 'uoa', providerType: 'oidc', tokenHash: `fixture-${tokenId}`, expiresAt } })
+      await prisma.uoaSessionCredential.create({ data: { familyId, userId, providerId: 'uoa',
+        subject: user.uoaSub!, tokenVersion: versions.get(userId)!, organizationId, teamId,
+        assuranceCredentialId: proofId, configUrl: settings.configUrl, refreshTokenHash: `fixture-${tokenId}`,
+        refreshTokenCiphertext: 'fixture-sealed', refreshTokenIv: 'fixture-iv', refreshTokenAuthTag: 'fixture-tag',
+        refreshTokenExpiresAt: expiresAt, lastLocalTokenId: tokenId } })
+    },
+    setInferenceGrant: (grant: string | null) => { inferenceGrant = grant },
     requestCount: () => requests,
     setUnavailable: (value: boolean) => { unavailable = value; clockOffset = value ? 65_000 : 0 },
     setRole: (userId: string, role: string | null | undefined) => {
@@ -120,6 +143,8 @@ export const createUoaWorkerAuthorityFixture = async (prisma: PrismaClient, inpu
       transport.mock.restore()
       for (const key of Object.keys(process.env)) if (!(key in previous)) delete process.env[key]
       Object.assign(process.env, previous)
+      await prisma.uoaSessionCredential.deleteMany({ where: { familyId: { in: familyIds } } })
+      await prisma.refreshToken.deleteMany({ where: { familyId: { in: familyIds } } })
       await prisma.uoaAssuranceCredential.deleteMany({ where: { id: { in: allProofs } } })
     },
   }
