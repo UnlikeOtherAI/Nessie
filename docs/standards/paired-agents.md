@@ -130,7 +130,7 @@ Scopes: `calendar_read`, `calendar_write` (calls `api/src/services/team-calendar
 Explicit opt-in `finance_read` / `finance_write` (never granted by empty scopes or inheritance; [finance-mcp](../testing/finance-mcp.md)).
 
 - `requireFinanceHumanAccess` / `prepareFinanceNativeAccess` re-read live credential row (in-house agents/delegations carrying a credential id refused).
-- **Prepare, never post:** `finance-intents.ts` classifies commands; posting/imports/sign-offs/bills/legal/settlement/numbering/delivery/PDFs/books return navigation handoff and are refused in `saveFinanceCash`/`saveFinancePayable`/books. Non-view admission refuses paired programs unless writer declares `pairedPreparation` (cash preparation only).
+- **Prepare, never post:** `finance-intents.ts` classifies commands; posting/imports/sign-offs/bills/legal/settlement/numbering/delivery/books open an approval request the person decides in Finance (the legacy `import` command is a navigation handoff) and direct saves are refused in `saveFinanceCash`/`saveFinancePayable`/books. Non-view admission refuses paired programs unless writer declares `pairedPreparation` (cash preparation only).
 - Answers commit to audit chain before release, then re-prove resources, sources, credential, scopes, team, and person (`ConsumedSourceSink` rules unchanged for native Finance).
 
 ## Tool sections

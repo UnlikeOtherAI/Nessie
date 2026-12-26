@@ -51,8 +51,9 @@ supplier bills, invoices or reports kept on the Finance pages. `finance_native_r
 ([native agent tools](../testing/finance-native-agent-tools.md)).
 
 `worker/src/run/execute/finance-routing.ts` tells a run this. The block is added
-for a person in the Finance rollout, outside the website assistant. Tool names
-do not establish access to the records. The guidance directs an authorized
+for a person in a selected team, outside the website assistant. Tool names
+do not establish access to the records. When the run holds `mail_send_to_finance`,
+the block says it adds one email attachment to the receipts and reads nothing. The guidance directs an authorized
 person to **Finance** → **Reports** → **Freeze export**. Download the CSV and
 attach it to a private conversation you choose. The file follows ordinary
 attachment access. The agent should explain the date and coverage of the file.
