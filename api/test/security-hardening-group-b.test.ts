@@ -44,7 +44,7 @@ const makeActor = (overrides: Partial<{
     actorType: 'user',
     roles: overrides.roles ?? ['owner'],
   },
-  identity: {
+  tenant: {
     organizationId: ORG_ID,
     projectId: PROJECT_ID,
     teamId: overrides.teamId ?? TEAM_A,

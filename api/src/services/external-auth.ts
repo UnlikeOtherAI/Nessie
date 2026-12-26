@@ -128,7 +128,8 @@ const ensureOidcProvider = (provider: AuthProviderConfig): void => {
 // with no redirect following, so an IdP (or its discovery document) cannot
 // bounce the code exchange, JWKS fetch, or userinfo read onto another origin.
 const oidcFetchOptions = (options?: ExternalAuthOptions): SafeFetchOptions => {
-  const { redirectUriPolicy: _redirectUriPolicy, ...fetchOptions } = options ?? {}
+  const fetchOptions: ExternalAuthOptions = { ...options }
+  delete fetchOptions.redirectUriPolicy
   return {
     ...fetchOptions,
     maxRedirects: 0,
