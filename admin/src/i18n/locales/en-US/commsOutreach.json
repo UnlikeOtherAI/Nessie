@@ -28,7 +28,7 @@
   },
   "delivery": {
     "ended": {
-      "cancelled": "This batch was canceled before it was sent.",
+      "cancelled": "Sending stopped: this batch was canceled.",
       "rejected": "This batch was not approved, so nothing was sent."
     },
     "goingOut": "Messages go out a few a minute. You can leave this page.",
@@ -328,7 +328,7 @@
     "startedOn": "Started sending {{when}}",
     "approved": "Scheduled",
     "cancelled": "Canceled",
-    "cancelledSentence": "Nothing was sent",
+    "cancelledSentence": "Sending stopped",
     "draft": "Draft",
     "editedOn": "Edited {{when}}",
     "paused": "Paused",

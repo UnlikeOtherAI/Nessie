@@ -67,7 +67,12 @@ export const statusSentence = (batch: OutreachBatchSummary, t: TFunction<'commsO
       return batch.paused?.until
         ? t('status.pausedUntil', { when: formatHour(batch.paused.until, locale) }) : t('status.pausedSentence')
     case 'sent': return t('status.sentOn', { when: formatMoment(batch.sentAt ?? batch.updatedAt, locale) })
-    case 'cancelled': return t('status.cancelledSentence')
+    case 'cancelled': {
+      // Stopping a batch does not unsend what had gone, so the recorded count stands beside the word.
+      const stopped = t('status.cancelledSentence')
+      return batch.counts.recipients > 0 ? `${stopped} · ${t('status.sentSoFar', {
+        sent: formatCount(batch.counts.sent, locale), total: formatCount(batch.counts.recipients, locale) })}` : stopped
+    }
     case 'rejected': return t('status.rejectedSentence')
   }
 }

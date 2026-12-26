@@ -53,7 +53,11 @@ internal fun outreachStatusSentence(session: PageSession, batch: org.json.JSONOb
         }
         "sent" -> label("r.status.sentOn",
             "when" to moment(batch.text("sentAt").ifEmpty { batch.text("updatedAt") }))
-        "cancelled" -> label("r.status.cancelledSentence")
+        // Stopping a batch does not unsend what had gone, so the recorded count stands beside the word.
+        "cancelled" -> label("r.status.cancelledSentence").let { stopped ->
+            if (counts.optInt("recipients") == 0) stopped else stopped + " · " + label("r.status.sentSoFar",
+                "sent" to counts.optInt("sent"), "total" to counts.optInt("recipients"))
+        }
         "rejected" -> label("r.status.rejectedSentence")
         else -> ""
     }

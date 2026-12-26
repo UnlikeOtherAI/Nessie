@@ -46,7 +46,7 @@ const SCREENS = [
   { headline: 'not enough SMS credit', name: 'batch-paused-credits', query: page(PAUSED) },
   { headline: 'Unconfirmed means', name: 'batch-sent', query: page(SENT) },
   { headline: 'The provider refused it', name: 'batch-sent-failed', query: page(`${SENT}?show=failed`) },
-  { headline: 'cancelled before it was sent', name: 'batch-cancelled', query: page(CANCELLED) },
+  { headline: 'this batch was cancelled', name: 'batch-cancelled', query: page(CANCELLED) },
   { headline: 'does not exist any more', name: 'batch-gone', query: page(batch(999)) },
   { dialog: 'Reading the list: 20 of 42', name: 'dialog-review-reading', open: 'Review…', query: page(DRAFT, 'state=reading') },
   { dialog: 'Send to 40 people', name: 'dialog-review', open: 'Review…', query: page(DRAFT) },
