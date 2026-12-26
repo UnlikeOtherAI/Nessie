@@ -31,15 +31,14 @@ struct NessieFieldChrome: ViewModifier {
 }
 
 /// A field that is switched off, for example while its text is being saved, also stops being the one in use.
-/// The system only closes the keyboard: the field would keep its focus ring, and a tap would not open the keyboard.
+/// The system closes the keyboard and gives the focus back once the field is on again: it would have its focus ring
+/// and cursor, and a tap would not open the keyboard. It does so after the change, so the field lets go after that.
 struct NessieFieldLeavesWhenDisabled: ViewModifier {
   @Environment(\.isEnabled) private var isEnabled
-  let focused: FocusState<Bool>.Binding
+  let leave: () -> Void
 
   func body(content: Content) -> some View {
-    content.onChange(of: isEnabled) { _, enabled in
-      if !enabled { focused.wrappedValue = false }
-    }
+    content.onChange(of: isEnabled) { DispatchQueue.main.async(execute: leave) }
   }
 }
 
@@ -93,13 +92,15 @@ public struct NessieFormField<Content: View>: View {
 public struct NessieTextField: View {
   @Environment(\.nessiePalette) private var palette
   @Environment(\.nessieStrings) private var strings
-  @FocusState private var focused: Bool
+  @FocusState private var typingIn: Part?
   @State private var revealed = false
   @Binding private var text: String
   private let placeholder: String
   private let icon: NessieIconName?
   private let isSecure: Bool
   private let hasError: Bool
+  private enum Part { case hidden, shown }
+  private var focused: Bool { typingIn != nil }
 
   public init(
     _ placeholder: String, text: Binding<String>, icon: NessieIconName? = nil, isSecure: Bool = false,
@@ -115,15 +116,8 @@ public struct NessieTextField: View {
   public var body: some View {
     HStack(spacing: NessieSpace.s8) {
       if let icon { NessieIcon(icon, role: .inkSubtle) }
-      Group {
-        if isSecure && !revealed {
-          SecureField(placeholder, text: $text, prompt: .placeholder(placeholder, palette))
-        } else {
-          TextField(placeholder, text: $text, prompt: .placeholder(placeholder, palette))
-        }
-      }
-      .focused($focused)
-      .nessieText(.body, .ink)
+      Group { if isSecure { secret } else { line($text).focused($typingIn, equals: .shown) } }
+        .nessieText(.body, .ink)
       if isSecure {
         Button(action: toggleReveal) { NessieIcon(revealed ? .eyeOff : .eye, role: .inkSubtle) }
           .buttonStyle(.nessieFade)
@@ -135,15 +129,42 @@ public struct NessieTextField: View {
       }
     }
     .modifier(NessieFieldChrome(focused: focused, hasError: hasError))
-    .modifier(NessieFieldLeavesWhenDisabled(focused: $focused))
+    .modifier(NessieFieldLeavesWhenDisabled { typingIn = nil })
     .nessieSectionInset()
   }
 
-  /// Showing and hiding puts another system field in place, which would close the keyboard in the middle of typing.
+  private func line(_ text: Binding<String>) -> some View {
+    TextField(placeholder, text: text, prompt: .placeholder(placeholder, palette))
+  }
+
+  /// The system has one field that hides what is typed and another that shows it. Both stay in place, and only the
+  /// one in use holds the text: taking away a field in the middle of typing closes the keyboard and loses the place
+  /// in a long page.
+  private var secret: some View {
+    ZStack {
+      SecureField(
+        placeholder, text: revealed ? .constant("") : $text, prompt: .placeholder(placeholder, palette)
+      )
+      .focused($typingIn, equals: .hidden)
+      .modifier(NessieFieldInUse(isInUse: !revealed))
+      line(revealed ? $text : .constant(""))
+        .focused($typingIn, equals: .shown)
+        .modifier(NessieFieldInUse(isInUse: revealed))
+    }
+  }
+
   private func toggleReveal() {
-    let isTyping = focused
     revealed.toggle()
-    if isTyping { Task { focused = true } }
+    if focused { typingIn = revealed ? .shown : .hidden }
+  }
+}
+
+/// Of two fields in the same place, the one that is not in use is neither seen, touched nor read out.
+private struct NessieFieldInUse: ViewModifier {
+  let isInUse: Bool
+
+  func body(content: Content) -> some View {
+    content.opacity(isInUse ? 1 : 0).allowsHitTesting(isInUse).accessibilityHidden(!isInUse)
   }
 }
 
@@ -182,7 +203,7 @@ public struct NessieTextArea: View {
       .nessieText(.body, .ink)
       .padding(.vertical, NessieSpace.s12)
       .modifier(NessieFieldChrome(focused: focused, hasError: hasError))
-      .modifier(NessieFieldLeavesWhenDisabled(focused: $focused))
+      .modifier(NessieFieldLeavesWhenDisabled { focused = false })
       .nessieSectionInset()
   }
 }
