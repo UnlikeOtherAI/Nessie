@@ -1,5 +1,4 @@
 import CoreGraphics
-import ImageIO
 import UIKit
 
 /// A drawing, resolved: every reference followed and every style read. Drawing it needs nothing else.
@@ -17,23 +16,12 @@ struct VectorGroup: Equatable, Sendable {
   var items: [VectorItem] = []
 }
 
-/// A picture inside the file. It is decoded once and downsampled via ImageIO when first drawn.
+/// A picture inside the file. It is decoded once, when it is first drawn.
 final class VectorPicture: Equatable, @unchecked Sendable {
   let data: Data
-  private(set) lazy var image: UIImage? = Self.downsample(data, maxPixelSize: 1_280)
+  private(set) lazy var image: UIImage? = UIImage(data: data)
 
   init(_ data: Data) { self.data = data }
-
-  private static func downsample(_ data: Data, maxPixelSize: Int) -> UIImage? {
-    guard let source = CGImageSourceCreateWithData(data as CFData, nil),
-          let thumb = CGImageSourceCreateThumbnailAtIndex(source, 0, [
-            kCGImageSourceCreateThumbnailFromImageAlways: true,
-            kCGImageSourceCreateThumbnailWithTransform: true,
-            kCGImageSourceShouldCacheImmediately: true,
-            kCGImageSourceThumbnailMaxPixelSize: maxPixelSize,
-          ] as CFDictionary) else { return UIImage(data: data) }
-    return UIImage(cgImage: thumb)
-  }
 
   static func == (lhs: VectorPicture, rhs: VectorPicture) -> Bool { lhs.data == rhs.data }
 }

@@ -3,7 +3,7 @@ import { Image, StyleSheet, useWindowDimensions, View } from 'react-native'
 import {
   NessieButton, NessieErrorState, NessieFormField, NessieListRow, NessiePageHeader, NessiePageMargin, NessieSection,
   NessieSelect, NessieSpinner, space,
-} from '@nessie/mobile-ui/shell'
+} from '@nessie/mobile-ui'
 import { interfaceLanguages } from '../../../../../admin/src/i18n/interface-languages'
 import { APP_DISPLAY_NAME } from '../../../app-variant'
 import type { NativeLocale } from '../../../i18n/native-locale'

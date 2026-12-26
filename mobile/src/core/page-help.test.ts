@@ -5,7 +5,7 @@ import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { buildHelpCatalog, collectHelpKeys } from '../../scripts/help-words'
 import { meOf } from './core-fixtures'
-import { clearHelpWordsCache, helpWords } from './services/help-words'
+import { clearHelpWordsCache, helpCatalog } from './services/help-words'
 import { PageHelps } from './services/page-help'
 
 const locales = fileURLToPath(new URL('../../../admin/src/i18n/locales', import.meta.url).href)
@@ -21,7 +21,7 @@ test('the app carries every minimal help catalog in sync with Admin locales, wit
     assert.deepEqual(actual, buildHelpCatalog(locale, keys), `${locale}.generated.json is out of sync`)
   }
   // Runtime helpWords reads the same generated catalog and can clear its in-memory cache.
-  const runtimeHelps = new PageHelps(helpWords, error => { throw error })
+  const runtimeHelps = new PageHelps(helpCatalog, error => { throw error })
   const fullHelps = new PageHelps(words, error => { throw error })
   assert.deepEqual(runtimeHelps.of('a', '/calendar', 'en-GB', meOf()), fullHelps.of('a', '/calendar', 'en-GB', meOf()))
   assert.deepEqual(runtimeHelps.of('a', '/finance/overview', 'cs', meOf()),

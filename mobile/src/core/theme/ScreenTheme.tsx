@@ -1,5 +1,5 @@
 import { useMemo, type ReactNode } from 'react'
-import { applyPalette, builtInTheme, NessieThemeProvider, schemeForSurface } from '@nessie/mobile-ui/shell'
+import { applyPalette, builtInTheme, NessieThemeProvider, schemeForSurface } from '@nessie/mobile-ui'
 import type { NativeLocale } from '../../i18n/native'
 import { navigationCopy } from '../navigation/copy'
 import { screenColours } from './screen-colours'

@@ -123,6 +123,7 @@ export function ProjectTabPictures({ core, projects, selected, team, colors }: P
     })) })
   }, [core, projects, pictures, selected, team])
 
+  if (projects.length === 0) return null
   return (
     <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
       style={styles.offscreen}>

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useReducer, useState, useSyncExternalStore } from 'react'
 import { Platform, StyleSheet, View } from 'react-native'
-import { NessieToastHost, type NessieToast } from '@nessie/mobile-ui/shell'
+import { NessieToastHost, type NessieToast } from '@nessie/mobile-ui'
 import type { NativeChatAction } from '../../../modules/nessie-chat'
 import { APP_VARIANT } from '../../app-variant'
 import { AndroidPage, returningToAndroid } from '../../components/AndroidPages'

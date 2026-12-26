@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { StyleSheet, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { NessieScreen, NessieTopBar } from '@nessie/mobile-ui/shell'
+import { NessieScreen, NessieTopBar } from '@nessie/mobile-ui'
 import { nativeChatPalette } from '../../../components/native-chat-palette'
 import type { NativeShellPresentation } from '../../../components/native-shell-presentation'
 import type { NativeLocale } from '../../../i18n/native'

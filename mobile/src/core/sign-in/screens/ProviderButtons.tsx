@@ -2,7 +2,7 @@ import { useEffect, useReducer, useState, useSyncExternalStore } from 'react'
 import { View } from 'react-native'
 import {
   NessieButton, NessieEmptyState, NessieErrorState, NessiePageMargin, NessieSpinner, space,
-} from '@nessie/mobile-ui/shell'
+} from '@nessie/mobile-ui'
 import { problemText, type SignInCopy } from '../copy'
 import type { Entrance } from '../entrance'
 import type { SignInOptions } from '../flow'

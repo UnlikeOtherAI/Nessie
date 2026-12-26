@@ -1,6 +1,5 @@
 import Darwin.malloc
 import Foundation
-import NessieUI
 import UIKit
 
 /// Coordinates iOS memory reclamation across navigation stacks, in-memory caches,
@@ -52,7 +51,6 @@ final class NessieMemoryCoordinator {
     ChatAvatarImages.clearCache()
     ChatAvatarStore.shared.clear()
     ChatMarkdownParser.clearCache()
-    NessieEmailThumbnail.clearCache()
     DrawingPictures.clearCache()
     FamilyArt.clearCache()
     ClientsOfflineRenderer.releaseContext()

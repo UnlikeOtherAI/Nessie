@@ -3,7 +3,7 @@ import { View } from 'react-native'
 import {
   NessieBottomBar, NessieButton, NessieErrorState, NessieFormField, NessiePageMargin, NessieSelect,
   NessieText, NessieTextField, space,
-} from '@nessie/mobile-ui/shell'
+} from '@nessie/mobile-ui'
 import { randomBytes } from '../../../lib/random-bytes'
 import { fill } from '../../navigation/copy'
 import { fieldsOf, readData, ReadRefusedError, textOf } from '../../navigation/read'

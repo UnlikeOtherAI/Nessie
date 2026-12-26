@@ -14,8 +14,8 @@ import { FINANCE_HELP_PAGES } from '../../admin/src/facades/finance-help/pages'
 import { PAGE_HELP } from '../../admin/src/facades/page-help/content'
 import type { HelpText } from '../../admin/src/facades/page-help/model'
 
-export const ADMIN_LOCALES_DIR = fileURLToPath(new URL('../../admin/src/i18n/locales', import.meta.url))
-export const HELP_WORDS_DIR = fileURLToPath(new URL('../src/core/services/help-words', import.meta.url))
+export const ADMIN_LOCALES_DIR = fileURLToPath(new URL('../../admin/src/i18n/locales', import.meta.url).href)
+export const HELP_WORDS_DIR = fileURLToPath(new URL('../src/core/services/help-words', import.meta.url).href)
 
 /** Collects every `namespace:dot.path` key referenced by `PAGE_HELP` and `FINANCE_HELP_PAGES`. */
 export const collectHelpKeys = (): Map<string, Set<string>> => {
