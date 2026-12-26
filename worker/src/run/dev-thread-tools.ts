@@ -10,7 +10,7 @@ import { liveDevThreadStates, devThreadAdmission, interruptPausedDevThreads, loc
   physicalT3OrganizePolicy, readDevTicketUsage } from '@nessie/executor-manage'
 import { launchTicketThread } from './dev-ticket-launch.js'
 import { followSession, sessionMovedOn, withheldTurn } from './dev-ticket-follow.js'
-import { currentWriter, endedWriter, readWriter, recordThreadEvidence, strayBranch } from './dev-ticket-writer.js'
+import { currentWriter, endedWriter, readWriter, recordThreadEvidence, strayBranch, unlinkedPull } from './dev-ticket-writer.js'
 import { publication, publishTicket } from './dev-ticket-pull-request.js'
 import { digest, ticketWorkspaces, type WorkspaceReader } from './dev-ticket-workspace.js'
 import { z } from 'zod'
@@ -137,7 +137,8 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
         if (sessionMovedOn(writer, response.thread)) throw new Error('The session just started another turn. Read it again.')
         await revalidate()
         await recordThreadEvidence(prisma, writer, response)
-        const notices = [strayBranch(writer, response.thread), await withheldTurn(prisma, writer, link)].filter(Boolean)
+        const notices = [strayBranch(writer, response.thread), unlinkedPull(writer, response.thread),
+          await withheldTurn(prisma, writer, link)].filter(Boolean)
         if (notices.length) stray.notice = notices.join(' ')
       })
       await revalidate()
