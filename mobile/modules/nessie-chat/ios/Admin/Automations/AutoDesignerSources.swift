@@ -29,6 +29,15 @@ struct AutoStepGroup: Identifiable {
   @Published private(set) var agents: [AutoStepSource] = []
   @Published private(set) var tools: [AutoStepSource] = []
   @Published private(set) var channels: [ChatValue] = []
+  @Published private(set) var channelsRead = false
+
+  /// The rooms a Message Send step can post to when a person runs the workflow (`message-channels.ts`): the
+  /// person is in the room, the room takes everyone's messages and it is not a system room.
+  var postableChannels: [ChatValue] {
+    channels.filter { room in
+      room["viewerCanPost"].yes && !room["adminOnlyPosting"].yes && room["systemChannelType"].text.isEmpty
+    }
+  }
 
   func load(_ session: AdminSession) async {
     async let people = try? session.get("/api/v1/agents")
@@ -36,7 +45,10 @@ struct AutoStepGroup: Identifiable {
     async let rooms = try? session.get("/api/v1/messaging/channels")
     if let rows = await people?.items { agents = Self.agents(rows) }
     if let rows = await kit?.items { tools = Self.tools(rows) }
-    if let rows = await rooms?.items { channels = rows }
+    if let rows = await rooms?.items {
+      channels = rows
+      channelsRead = true
+    }
   }
 
   private static func sorted(_ sources: [AutoStepSource]) -> [AutoStepSource] {

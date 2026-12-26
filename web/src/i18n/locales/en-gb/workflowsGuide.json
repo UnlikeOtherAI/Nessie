@@ -65,7 +65,7 @@
       },
       {
         "term": "Message Send",
-        "meaning": "Posts a fixed message without running an agent. Choose the <strong>Channel</strong> and write the <strong>Message</strong>. A run you start posts as you, so you need to be a member of that channel."
+        "meaning": "Posts a fixed message without running an agent. Choose the <strong>Channel</strong> and write the <strong>Message</strong>. A run you start posts as you, so the list shows only the channels you can post in: ones you have joined that are not limited to admins."
       },
       {
         "term": "Transform",
