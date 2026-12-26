@@ -195786,7 +195786,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ticket triggers whose work runs on this machine as its owner, confirmed once."
+            "value": "Earlier records of ticket triggers that were given this computer. To have an agent work tickets here, switch it on under Agents."
           }
         },
         "cs": {
@@ -195804,13 +195804,13 @@
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ticket triggers whose work runs on this machine as its owner, confirmed once."
+            "value": "Earlier records of ticket triggers that were given this computer. To have an agent work tickets here, switch it on under Agents."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ticket triggers whose work runs on this computer as its owner, confirmed once."
+            "value": "Earlier records of ticket triggers that were given this computer. To have an agent work tickets here, switch it on under Agents."
           }
         },
         "es": {
@@ -195942,7 +195942,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ending this access cancels tickets that are working or waiting and closes their coding sessions on these machines. {{author}} must set up access again before any tickets can run on a machine."
+            "value": "Ending this access cancels the tickets still working or waiting under it and closes their coding sessions on these computers. It cannot be set up again: agents now work tickets on the computers they are switched on for."
           }
         },
         "cs": {
@@ -195960,13 +195960,13 @@
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ending this access cancels tickets that are working or waiting and closes their coding sessions on these machines. {{author}} must set up access again before any tickets can run on a machine."
+            "value": "Ending this access cancels the tickets still working or waiting under it and closes their coding sessions on these computers. It cannot be set up again: agents now work tickets on the computers they are switched on for."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ending this access cancels tickets that are working or waiting and closes their coding sessions on these computers. {{author}} must set up access again before any tickets can run on a computer."
+            "value": "Ending this access cancels the tickets still working or waiting under it and closes their coding sessions on these computers. It cannot be set up again: agents now work tickets on the computers they are switched on for."
           }
         },
         "es": {
@@ -195994,7 +195994,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ending this access cancels tickets that are working or waiting and closes their coding sessions on these machines. {{author}} must set up access for “{{trigger}}” again before any tickets can run on a machine."
+            "value": "Ending this access cancels the tickets still working or waiting under “{{trigger}}” and closes their coding sessions on these computers. It cannot be set up again: agents now work tickets on the computers they are switched on for."
           }
         },
         "cs": {
@@ -196012,13 +196012,13 @@
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ending this access cancels tickets that are working or waiting and closes their coding sessions on these machines. {{author}} must set up access for “{{trigger}}” again before any tickets can run on a machine."
+            "value": "Ending this access cancels the tickets still working or waiting under “{{trigger}}” and closes their coding sessions on these computers. It cannot be set up again: agents now work tickets on the computers they are switched on for."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ending this access cancels tickets that are working or waiting and closes their coding sessions on these computers. {{author}} must set up access for “{{trigger}}” again before any tickets can run on a computer."
+            "value": "Ending this access cancels the tickets still working or waiting under “{{trigger}}” and closes their coding sessions on these computers. It cannot be set up again: agents now work tickets on the computers they are switched on for."
           }
         },
         "es": {
@@ -196618,7 +196618,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nothing runs here until {{author}} confirms it."
+            "value": "{{author}} never confirmed it, so nothing runs here under it."
           }
         },
         "cs": {
@@ -196636,13 +196636,13 @@
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nothing runs here until {{author}} confirms it."
+            "value": "{{author}} never confirmed it, so nothing runs here under it."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nothing runs here until {{author}} confirms it."
+            "value": "{{author}} never confirmed it, so nothing runs here under it."
           }
         },
         "es": {
@@ -196670,7 +196670,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{reason}}, so it waits until {{author}} confirms again."
+            "value": "{{reason}}, so nothing runs here under it."
           }
         },
         "cs": {
@@ -196688,13 +196688,13 @@
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{reason}}, so it waits until {{author}} confirms again."
+            "value": "{{reason}}, so nothing runs here under it."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{reason}}, so it waits until {{author}} confirms again."
+            "value": "{{reason}}, so nothing runs here under it."
           }
         },
         "es": {
@@ -196826,7 +196826,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Awaiting confirmation"
+            "value": "Never confirmed"
           }
         },
         "cs": {
@@ -196844,13 +196844,13 @@
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Awaiting confirmation"
+            "value": "Never confirmed"
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Awaiting confirmation"
+            "value": "Never confirmed"
           }
         },
         "es": {

@@ -113,7 +113,7 @@ restated there:
   `error` or `needs_reauthorization` (the owner's, as the trigger list — one
   opens its own page), tickets held because the computers a trigger's standing
   access binds are offline (`machine_offline`, `queued_machines_offline`, each
-  opening that trigger's `#machine-access`), the company's accounts whose
+  opening Computers), the company's accounts whose
   status word is Needs attention — each team's shared mailboxes and cloud
   browser account and the organisation's own, counted per scope through the
   accounts read model (`listCompanyAccounts`, [accounts](accounts.md)) — and

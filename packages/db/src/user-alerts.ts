@@ -142,19 +142,6 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput): Prisma.U
       } },
     },
     {
-      // A ticket trigger waiting on machine access; org admin only, stops surfacing once standing policy exists.
-      kind: 'trigger_machine_access',
-      AND: [
-        { trigger: { is: {
-          agent: { is: { deletedAt: null } },
-          standingPolicies: { none: { status: { in: ['preparing', 'live'] } } },
-          type: 'ticket_changed',
-          healthAlerts: readerAlertsWhere(input),
-        } } },
-        alertAdministratorWhere(input),
-      ],
-    },
-    {
       // A budget crossed its warn threshold or first stopped work this period.
       // Budgets and the Usage and limits page they are changed on are an
       // organisation owner's, so the row surfaces while its recipient still is

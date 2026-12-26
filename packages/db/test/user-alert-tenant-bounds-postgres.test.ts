@@ -95,17 +95,6 @@ runDatabaseTest('trigger health alerts stay in their own team and organisation',
   })
 })
 
-runDatabaseTest('trigger machine-access alerts stay in their own team and organisation', async () => {
-  await withWorld(async (world) => {
-    const { prisma } = world
-    await assertBoundedArm(world, async (scope) => {
-      const agent = await agentIn(prisma, scope)
-      const trigger = await prisma.agentTrigger.create({ data: { agentId: agent.id, type: 'ticket_changed' } })
-      return alert(prisma, scope, { kind: 'trigger_machine_access', triggerId: trigger.id })
-    })
-  })
-})
-
 runDatabaseTest('automatic membership health alerts stay in their own team and organisation', async () => {
   await withWorld(async (world) => {
     const { prisma } = world

@@ -32,9 +32,7 @@ internal fun alertDestination(alert: JSONObject): String? {
             val session = nested("executorSession", "sessionId")
             if (computer.isEmpty() || session.isEmpty()) "/dev" else "/dev/$computer/$session"
         }
-        "trigger_machine_access", "trigger_health" -> trigger.takeIf { it.isNotEmpty() }?.let {
-            "/admin/automations/triggers/$it" + if (alert.text("kind") == "trigger_health") "" else "#machine-access"
-        }
+        "trigger_health" -> trigger.takeIf { it.isNotEmpty() }?.let { "/admin/automations/triggers/$it" }
         "automatic_membership_health" -> "/admin/people?tab=automatic" +
             id("automaticMembershipRuleId").suffix("&automaticMembershipRule=")
         "board_source_health" -> id("boardSourceId").takeIf { it.isNotEmpty() && project.isNotEmpty() }
@@ -140,8 +138,6 @@ internal fun alertTitle(a: JSONObject, t: PageCopy): String {
             if (it.isEmpty()) t("DeepCRM sync needs you to sign in again")
             else t("DeepCRM sync for %@ needs you to sign in again", it)
         }
-        "trigger_machine_access" -> t("%@ needs machine access: set it up from its Machine access section, or with the Agent Designer",
-            a.text("triggerName").ifEmpty { t("A ticket trigger") })
         "automatic_membership_health" -> a.text("automaticMembershipRuleTeamName").let {
             if (it.isEmpty()) t("Automatic access needs reauthorization") else t("Automatic access to %@ needs reauthorization", it)
         }

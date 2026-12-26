@@ -38,7 +38,7 @@
   },
   "standing": {
     "status": {
-      "preparing": "Awaiting confirmation",
+      "preparing": "Never confirmed",
       "live": "Live",
       "suspended": "Suspended",
       "ended": "Ended"
@@ -50,8 +50,8 @@
       "fallback": "Something it relies on changed"
     },
     "state": {
-      "suspendedLine": "{{reason}}, so it waits until {{author}} confirms again.",
-      "preparingLine": "Nothing runs here until {{author}} confirms it.",
+      "suspendedLine": "{{reason}}, so nothing runs here under it.",
+      "preparingLine": "{{author}} never confirmed it, so nothing runs here under it.",
       "header": "State"
     },
     "ticketsHeader": "Tickets",
@@ -69,7 +69,7 @@
     "agentMissing": "An unnamed agent",
     "setUpBy": "set up by {{author}}",
     "title": "Standing access",
-    "description": "Ticket triggers whose work runs on this computer as its owner, confirmed once.",
+    "description": "Earlier records of ticket triggers that were given this computer. To have an agent work tickets here, switch it on under Agents.",
     "loadError": "Standing access couldn’t be loaded.",
     "loading": "Loading standing access…",
     "empty": "No trigger’s work runs on this computer.",
@@ -80,8 +80,8 @@
       "action": "End",
       "aria": "End standing access for {{trigger}}",
       "failed": "That standing access couldn’t be ended. Try again.",
-      "bodyNamed": "Ending this access cancels tickets that are working or waiting and closes their coding sessions on these computers. {{author}} must set up access for “{{trigger}}” again before any tickets can run on a computer.",
-      "bodyDeleted": "Ending this access cancels tickets that are working or waiting and closes their coding sessions on these computers. {{author}} must set up access again before any tickets can run on a computer."
+      "bodyNamed": "Ending this access cancels the tickets still working or waiting under “{{trigger}}” and closes their coding sessions on these computers. It cannot be set up again: agents now work tickets on the computers they are switched on for.",
+      "bodyDeleted": "Ending this access cancels the tickets still working or waiting under it and closes their coding sessions on these computers. It cannot be set up again: agents now work tickets on the computers they are switched on for."
     },
     "tickets_one": "{{count}} ticket working here",
     "tickets_other": "{{count}} tickets working here",

@@ -89,13 +89,6 @@ const describeAlert = (
     }
     return translate('alertRow.triggerStopped')
   }
-  if (alert.kind === 'trigger_machine_access') {
-    // An agent set this trigger up for the reader, who is its author; its
-    // machines are the one thing no agent may set up. The link opens the
-    // trigger's Machine access section, where they do.
-    const trigger = alert.triggerName ?? translate('alertRow.ticketTrigger')
-    return translate('alertRow.machineAccess', { trigger })
-  }
   if (alert.kind === 'automatic_membership_health') {
     const team = alert.automaticMembershipRuleTeamName
     return team

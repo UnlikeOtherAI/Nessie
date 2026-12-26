@@ -160,7 +160,7 @@ private struct OrgDecisions: View {
       return OrgDecision(
         title: OrgWords.adminPlural("dashboards.overview.computer.title", tickets, trigger),
         detail: adminText("dashboards.overview.computer.detail"),
-        href: "/admin/automations/triggers/\(adminSegment(item["triggerId"].text))#machine-access", stopped: true)
+        href: "/admin/computers", stopped: true)
     case "accounts_need_attention":
       return OrgDecision(
         title: teamID.isEmpty

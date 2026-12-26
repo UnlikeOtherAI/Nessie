@@ -327,9 +327,6 @@ extension ChatAlertsView {
       return team.isEmpty
         ? L("DeepCRM sync needs you to sign in again")
         : String(format: L("DeepCRM sync for %@ needs you to sign in again"), team)
-    case "trigger_machine_access":
-      let trigger = alert["triggerName"].text.isEmpty ? L("A ticket trigger") : alert["triggerName"].text
-      return String(format: L("%@ needs machine access: set it up from its Machine access section, or with the Agent Designer"), trigger)
     case "automatic_membership_health":
       let team = alert["automaticMembershipRuleTeamName"].text
       return team.isEmpty

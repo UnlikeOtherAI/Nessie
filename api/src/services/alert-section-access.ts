@@ -7,7 +7,7 @@ const sectionAlertKinds: Partial<Record<ConfigurableTeamSection, UserAlertKind[]
   comms: ['clients_attention', 'sms_application_decision'],
   dev: ['executor_session'],
   admin: ['agent_store', 'trigger_health', 'workflow_run_failed', 'local_inference_health',
-    'deep_crm_tools_changed', 'deep_crm_sync_health', 'trigger_machine_access'],
+    'deep_crm_tools_changed', 'deep_crm_sync_health'],
 }
 
 export async function sectionAlertFilter(

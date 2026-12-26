@@ -434,7 +434,7 @@ export const runAgentTriggerCreateTool = async (
       ...(trigger.type === 'webhook' && !trigger.hasWebhookSigningSecret && trigger.config.sentry == null
         ? ['Create its secret on the trigger page. It is shown once.']
         : []),
-      ...(operatorProjectId ? await operatorTriggerFollowUp(context, member, trigger, operatorProjectId) : []),
+      ...(operatorProjectId ? operatorTriggerFollowUp(trigger) : []),
     ].join('\n'),
     toolName: 'agent_trigger_create',
   }
