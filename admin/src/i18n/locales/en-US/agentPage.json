@@ -113,6 +113,7 @@
     "newDescription": "A new agent, not saved yet. Create agent saves it.",
     "newTitle": "New agent page",
     "tabTitle": "{{tab}} tab of the agent page",
+    "surfaceTitle": "{{surface}} in {{advanced}} on the agent page",
     "helpTitle": "Help with this agent",
     "helpBody": "Use the tabs to read the agent’s instructions, access, and settings. Where you can edit the agent, changes save automatically. Design Assistant can help with those changes when it is available."
   },

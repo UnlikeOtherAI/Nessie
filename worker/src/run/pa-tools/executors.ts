@@ -121,7 +121,7 @@ const postReviewCard = async (
       blocks: [{
         markdown:
           'Review opens exactly what changes. Nothing is applied until you confirm it there'
-          + `${review.requiresFreshVerification ? ', with your password' : ''}. `
+          + `${review.requiresFreshVerification ? ', with your password or a code sent to your email' : ''}. `
           + `This expires in ${minutes} minute${minutes === 1 ? '' : 's'}.`,
         type: 'text',
       }],
