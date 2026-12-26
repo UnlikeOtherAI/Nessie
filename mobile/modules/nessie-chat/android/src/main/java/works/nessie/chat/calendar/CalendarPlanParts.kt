@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
 import org.json.JSONObject
 import java.util.Date
 import works.nessie.ui.*
@@ -94,6 +95,16 @@ internal fun PlanRow(
         onClick = if (entry.address != null || entry.connected != null) ({ open(entry) }) else null)
 }
 
+/**
+ * Ends typing in a form a sheet has just opened over. A field left being typed
+ * in brings the keyboard back over the form when the sheet closes.
+ */
+@Composable
+internal fun StopTyping() {
+    val focus = LocalFocusManager.current
+    LaunchedEffect(Unit) { focus.clearFocus() }
+}
+
 /** One of several, chosen from a list that opens over the page. */
 @Composable
 internal fun PlanChoice(
@@ -105,9 +116,12 @@ internal fun PlanChoice(
     NessieListRow(label, subtitle = all.firstOrNull { it.value == value }?.title ?: none,
         leading = icon?.let { NessieRowLeading.Icon(it) }, accessory = NessieRowAccessory.Chevron,
         onClick = if (enabled) ({ picking = true }) else null)
-    if (picking) NessieSelectSheet(label, true, { picking = false }, all, none.orEmpty(), value) {
-        picking = false
-        choose(it)
+    if (picking) {
+        StopTyping()
+        NessieSelectSheet(label, true, { picking = false }, all, none.orEmpty(), value) {
+            picking = false
+            choose(it)
+        }
     }
 }
 
@@ -122,6 +136,7 @@ internal fun PlanChoices(
     NessieListRow(label, subtitle = chosen.ifEmpty { none }, leading = icon?.let { NessieRowLeading.Icon(it) },
         accessory = NessieRowAccessory.Chevron, onClick = if (enabled) ({ picked = values }) else null)
     picked?.let { now ->
+        StopTyping()
         NessieSelectSheet(label, true, {
             picked = null
             if (now.toSet() != values.toSet()) choose(options.map { it.value }.filter(now::contains))

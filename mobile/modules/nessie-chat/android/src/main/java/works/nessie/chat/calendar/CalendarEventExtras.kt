@@ -51,6 +51,7 @@ private fun EventLinks(session: PageSession, form: PlanForm, set: (PlanForm) -> 
         { set(form.copy(ticket = null)) }) { finding = "ticket" }
     Linked(session, session.plan("field.customer"), rememberCustomerName(session, form.customer), session.plan("customer.find"),
         NessieIconName.Contacts, { set(form.copy(customer = null)) }) { finding = "customer" }
+    if (finding != null) StopTyping()
     if (finding == "ticket") NessieSheet(session.plan("ticket.find"), true, { finding = null }, size = NessieSheetSize.Large) {
         TicketSearchResults(session, "", emptySet()) { ticket ->
             val title = ticket.text("title").ifEmpty { session.plan("untitled") }
