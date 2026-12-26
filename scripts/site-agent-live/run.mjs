@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { startGrantIntake } from './intake.mjs'
 import { classifyLiveRequest, liveResponseReceipt } from './requests.mjs'
 import { CONTROLLED_PRIVACY_CASES, createProcedureCandidateOverride } from './privacy-candidates.mjs'
-import { newCustomerDebits, readCustomerBillingThroughUi } from './billing.mjs'
+
 import { waitForPilotAdmission } from './pilot.mjs'
 import { findInstallationRow } from './installations.mjs'
 import { sendLiveMessage, waitForLiveProcedureProposal } from './turn.mjs'
@@ -212,12 +212,6 @@ try {
     onAttempt: async (attempt) => { state.pilotAdmission = attempt; await checkpoint() } })
   report('pilot_admitted')
 
-  stage = 'customer_billing_baseline'
-  const baselineBilling = await readCustomerBillingThroughUi(page, origin)
-  await verifyTeam()
-  state.customerBilling = { baseline: baselineBilling.receipt, current: null, newDebits: [],
-    concurrencyAmbiguity: 'customer_settlement_has_no_inference_request_join' }
-  report('customer_billing_baseline_read')
 
   stage = 'live_page_action'
   guardWrites = true
@@ -313,21 +307,10 @@ try {
   state.helpReturn.chatReturned = true
   report('live_help_return_verified')
 
-  stage = 'customer_billing_readback'
-  const settlementDeadline = Date.now() + 10 * 60_000
-  do {
-    const current = await readCustomerBillingThroughUi(page, origin, baselineBilling.scope)
-    await verifyTeam()
-    state.customerBilling.current = current.receipt
-    state.customerBilling.newDebits = newCustomerDebits(baselineBilling.receipt, current.receipt)
-    if (current.receipt.settlementState !== 'pending_reconciliation' && state.customerBilling.newDebits.length) break
-    if (Date.now() >= settlementDeadline) fail('CUSTOMER_DEBIT_NOT_OBSERVED')
-    await pause(20_000)
-  } while (true)
   if (state.unexpectedWriteCount) fail('UNEXPECTED_WRITE_BLOCKED')
   if (state.controlledPrivacy.some((item) => !item.httpExpectationMatched)) fail('CONTROLLED_PRIVACY_EXPECTATION_FAILED')
   report('live_ui_complete', { installationId: id, installationPublicId: publicId,
-    customerDebitObserved: true, exactRequestBillingCorrelation: 'required_separately',
+    customerDebit: 'operator_readback_required',
     privacySinkValidation: 'required_separately' })
 } catch (error) {
   const known = typeof error?.code === 'string' && /^[A-Z_]{1,80}$/.test(error.code)

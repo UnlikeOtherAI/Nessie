@@ -144,7 +144,7 @@ to generate the injected candidate. Only case identifiers, HTTP results, closed
 refusal reasons, observation references and snapshot hashes are recorded. A saved
 private-case response alone does not prove the marker was removed. Operator
 readback below remains required. A semantic expectation failure is retained while
-the run still attempts its customer billing readback.
+the run still goes on to Help completion.
 
 ## Help completion and manual return to Chat
 
@@ -161,26 +161,12 @@ only the generic Help/Chat tab strip.
 
 ## UOA customer debit readback
 
-Before the guarded paid phase and after all three controlled cases and the Help
-return check, the driver opens the ordinary `/admin/billing` UI. It awaits its normal GETs to
-`/api/billing/capability` and the manager-only `/api/billing/overview`; it does not construct an
-authenticated fetch or extract a bearer. These owners read UOA's authoritative
-`/billing/v1/credits` projection using its existing exact selected-team authority.
-
-Only generated time, credit-account ID, subject-equality booleans, settlement
-state, and Nessie usage-debit event IDs/times/authoritative credit amounts survive
-projection. Profile names, labels, details, funding data and whole response/header
-objects are omitted. Other users' named usage and other services are excluded;
-team-aggregate attribution remains explicitly labelled. The after-read repeats
-every 20 seconds for at most ten minutes while reconciliation is pending or no
-new debit is visible. It compares fresh settlement event IDs with the baseline,
-never subtracts balances or converts tokens/money to credits.
-
-The customer protocol supplies settlement IDs but no inference request ID. The
-receipt always records this concurrency ambiguity. A new selected-team debit is
-real customer billing evidence, while an exact call-to-settlement join still
-needs authorized UOA operator readback when concurrent work shares that entry.
-No raw Ledger billing endpoint or metering-reader key is used.
+The driver does not read billing. Nessie's billing screens list no settlement
+entries (see [organisation billing](../standards/organisation-billing.md)), so
+there is nothing in the UI that identifies the debit a run caused. An authorized
+UOA operator confirms it: a new selected-team usage debit after the run, never a
+balance difference and never tokens or money converted to credits. No raw Ledger
+billing endpoint or metering-reader key is used.
 
 ## Evidence and limits
 
@@ -190,19 +176,16 @@ and observation references when supplied, closed action names and saved/refused
 results. They omit credentials, request bodies, prompts, replies, candidates,
 page text and full network URLs.
 
-Billing GET diagnostics retain only status, request reference and a closed error
-code so a failed baseline can be distinguished from a projection failure without
-exporting profile, balance or payment details.
+Billing capability diagnostics retain only status, request reference and a closed
+error code, without exporting profile, balance or payment details.
 Screenshots show the test-owned heading/field, save confirmation and chat controls
 with transcript and candidate masked. Failure
 output omits exception messages because Playwright can include private arguments.
 
 `live_ui_complete` means the ordinary saved UI path passed, the visible action
 was checked and reversed, all three controlled HTTP expectations matched, Help
-finished while Chat was hidden and reopened normally, and a new UOA customer
-debit was observed after reconciliation. It leaves
-`privacySinkValidation` and exact request-to-billing correlation pending operator
-readback. It cannot establish privacy accuracy from a saved status or claim
+finished while Chat was hidden and reopened normally. It leaves
+`privacySinkValidation` and the customer debit pending operator readback. It cannot establish privacy accuracy from a saved status or claim
 commercial subscription/trial activation.
 
 Use a bounded read-only production query for the reported installation and
@@ -222,7 +205,7 @@ Jev invocations (`wireProtocol=jev_evaluate`) and one generative rewrite on that
 same publication request. Confirm actual provider/model IDs, `billingSource=ledger`
 and exact admitted consumer team/user references for every call. The source agent's
 owner is not automatically the consumer payer. Local token events prove operational
-provenance; UOA's new customer debit proves billing. Retain IDs, counts, booleans
+provenance; UOA's new customer debit, read by an operator, proves billing. Retain IDs, counts, booleans
 and approved-output hashes, not full audit/usage metadata or model inputs. A
 same-team pilot does not become live cross-team client evidence without a second
 real team through the normal chooser.
@@ -235,8 +218,7 @@ refusal. Receipt tests make auth body/header access and complete response-header
 access fail; only reviewed site-agent and billing responses' individual
 `x-request-id` headers may be read.
 Controlled-candidate tests preserve the complete lease/page hash and enforce one
-matching POST; billing tests retain debit evidence without profile/payment data
-and refuse scope drift. Turn/receipt tests distinguish proposal absence from
+matching POST. Turn/receipt tests distinguish proposal absence from
 card visibility, preserve bounded fill statuses, omit unknown error content and
 never infer raw-model fields from an error DTO. They
 do not establish live UOA, billing or model behavior. The broader controlled

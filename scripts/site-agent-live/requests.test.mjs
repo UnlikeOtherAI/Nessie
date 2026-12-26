@@ -131,13 +131,12 @@ test('previous tool receipts preserve bounded nested outcomes, omitting refs, va
 })
 
 test('billing diagnostics keep finite HTTP status and error code without financial or profile fields', async () => {
-  for (const path of ['/api/v1/billing-platform/billing/capability', '/api/v1/billing-platform/billing/credits']) {
-    const upstream = response(path, { data: { balance: 'PRIVATE_BALANCE', name: 'PRIVATE_PROFILE' },
-      error: { code: 'UOA_BILLING_UNAVAILABLE', message: 'PRIVATE_UPSTREAM_DETAILS' } })
-    upstream.status = () => 503
-    const projected = await liveResponseReceipt(upstream)
-    assert.equal(projected.receipt.status, 503)
-    assert.equal(projected.receipt.code, 'UOA_BILLING_UNAVAILABLE')
-    assert.equal(JSON.stringify(projected).includes('PRIVATE'), false)
-  }
+  const upstream = response('/api/v1/billing-platform/billing/capability', {
+    data: { balance: 'PRIVATE_BALANCE', name: 'PRIVATE_PROFILE' },
+    error: { code: 'UOA_BILLING_UNAVAILABLE', message: 'PRIVATE_UPSTREAM_DETAILS' } })
+  upstream.status = () => 503
+  const projected = await liveResponseReceipt(upstream)
+  assert.equal(projected.receipt.status, 503)
+  assert.equal(projected.receipt.code, 'UOA_BILLING_UNAVAILABLE')
+  assert.equal(JSON.stringify(projected).includes('PRIVATE'), false)
 })
