@@ -59,6 +59,17 @@ enum NativeApprovalModel {
     return date <= now
   }
 
+  /// The tools whose approval card says who will receive a message once it is approved.
+  static let sendTools: Set<String> = ["clients_reply", "clients_text", "email_send", "email_subscribers_send",
+    "gmail_draft_send", "m365_send", "mailbox_send"]
+
+  /// What an answered send says in place of "will receive": the web card's `answeredSendLine`. Approval is not
+  /// delivery, so an approved send is not called sent. Nil while the request is pending.
+  static func answeredSendLine(tool: String, status: String) -> String? {
+    guard sendTools.contains(tool), !status.isEmpty, status != "pending" else { return nil }
+    return status == "approved" ? "Approved to be sent." : "Not sent."
+  }
+
   static func sameID(_ left: String, _ right: String) -> Bool {
     !left.isEmpty && left.lowercased() == right.lowercased()
   }

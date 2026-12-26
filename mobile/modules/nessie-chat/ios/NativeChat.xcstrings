@@ -16075,6 +16075,29 @@
         }
       }
     },
+    "Approved to be sent.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Approved to be sent."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Approved to be sent."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Approved to be sent."
+          }
+        }
+      }
+    },
     "Approved": {
       "extractionState": "manual",
       "localizations": {
@@ -61035,6 +61058,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Non visto"
+          }
+        }
+      }
+    },
+    "Not sent.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not sent."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not sent."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not sent."
           }
         }
       }
