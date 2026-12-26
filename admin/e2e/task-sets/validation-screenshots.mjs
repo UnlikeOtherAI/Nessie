@@ -37,19 +37,19 @@ try {
       (call) => call.method === 'POST' && call.path === '/api/v1/tasks/task-sets',
     ).length)
     const taskSetWritesBefore = await taskSetWrites()
-    await page.getByRole('button', { name: 'Create task set', exact: true }).click()
+    await page.getByRole('button', { name: 'Create batch job', exact: true }).click()
     if (mode === 'after') {
       assert.equal(await page.getByLabel(/^Name/).getAttribute('aria-invalid'), 'true')
       assert.equal(await taskSetWrites(), taskSetWritesBefore)
     }
     await page.getByLabel(/^Name/).scrollIntoViewIfNeeded()
     await page.screenshot({ path: resolve(output, `task-set-empty-create-${viewport.width}.png`), fullPage: true })
-    await page.getByLabel(/^Name/).fill('Validation screenshot task set')
+    await page.getByLabel(/^Name/).fill('Validation screenshot batch job')
     await page.getByLabel(/^Objective/).fill('Show field-level validation.')
     await page.getByLabel('Shared instructions', { exact: true }).fill('Keep the example local to this fixture.')
     await page.getByLabel(/Processor model/).selectOption('local')
-    await page.getByRole('button', { name: 'Create task set', exact: true }).click()
-    await page.getByRole('heading', { name: 'Validation screenshot task set', exact: true }).waitFor()
+    await page.getByRole('button', { name: 'Create batch job', exact: true }).click()
+    await page.getByRole('heading', { name: 'Validation screenshot batch job', exact: true }).waitFor()
     await headerAction(page, 'Add item')
     const dialog = page.getByRole('dialog', { name: 'Add item' })
     await dialog.waitFor()

@@ -81,7 +81,7 @@
     "ollamaAttention": "Your local Ollama connection needs attention",
     "watchedTicketChanged": "A ticket you watch changed",
     "workflowFailed": "A workflow run failed",
-    "taskSetAttention": "A task set needs attention",
+    "taskSetAttention": "A batch job needs attention",
     "approvalBy": "{{actor}} needs your approval",
     "agentApproval": "An agent needs your approval",
     "taskAssigned": "{{actor}} assigned work to you",

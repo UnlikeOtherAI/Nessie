@@ -57,7 +57,6 @@
       "backDocs": "Zurück zu Dokumenten",
       "backDev": "Zurück zu Dev",
       "backAgent": "Zurück zum Agenten",
-      "taskSets": "Aufgabensammlungen",
       "sessions": "Sitzungen",
       "backMail": "Zurück zu Postfächer",
       "backAutomations": "Zurück zu Automatisierungen",
@@ -167,7 +166,6 @@
     "items": {
       "agents": "Agenten",
       "workflows": "Workflows",
-      "taskSets": "Aufgabensätze",
       "triggers": "Auslöser",
       "tools": "Werkzeuge",
       "executors": "Computer",

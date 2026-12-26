@@ -354277,58 +354277,6 @@
         }
       }
     },
-    "shell.navigation.parents.taskSets": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Task Sets"
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sady úloh"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aufgabensammlungen"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Task Sets"
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Task Sets"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Conjuntos de tareas"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ensembles de tâches"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Set di attività"
-          }
-        }
-      }
-    },
     "shell.navigation.parents.toolFeedback": {
       "localizations": {
         "en": {
@@ -384338,7 +384286,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Create task set"
+            "value": "Create batch job"
           }
         },
         "cs": {
@@ -384356,13 +384304,13 @@
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Create task set"
+            "value": "Create batch job"
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Create task set"
+            "value": "Create batch job"
           }
         },
         "es": {
@@ -384390,7 +384338,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "New task set"
+            "value": "New batch job"
           }
         },
         "cs": {
@@ -384408,13 +384356,13 @@
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "New task set"
+            "value": "New batch job"
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "New task set"
+            "value": "New batch job"
           }
         },
         "es": {
@@ -384546,7 +384494,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cancel task set"
+            "value": "Cancel batch job"
           }
         },
         "cs": {
@@ -384564,13 +384512,13 @@
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cancel task set"
+            "value": "Cancel batch job"
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cancel task set"
+            "value": "Cancel batch job"
           }
         },
         "es": {
@@ -384858,7 +384806,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Edit task set"
+            "value": "Edit batch job"
           }
         },
         "cs": {
@@ -384876,13 +384824,13 @@
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Edit task set"
+            "value": "Edit batch job"
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Edit task set"
+            "value": "Edit batch job"
           }
         },
         "es": {
@@ -384962,7 +384910,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Task set"
+            "value": "Batch job"
           }
         },
         "cs": {
@@ -384980,13 +384928,13 @@
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Task set"
+            "value": "Batch job"
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Task set"
+            "value": "Batch job"
           }
         },
         "es": {
@@ -385014,7 +384962,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Task set item"
+            "value": "Batch job item"
           }
         },
         "cs": {
@@ -385032,13 +384980,13 @@
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Task set item"
+            "value": "Batch job item"
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Task set item"
+            "value": "Batch job item"
           }
         },
         "es": {
@@ -385170,7 +385118,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This task set could not be loaded."
+            "value": "This batch job could not be loaded."
           }
         },
         "cs": {
@@ -385188,13 +385136,13 @@
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "This task set could not be loaded."
+            "value": "This batch job could not be loaded."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "This task set could not be loaded."
+            "value": "This batch job could not be loaded."
           }
         },
         "es": {
@@ -385534,7 +385482,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pause task set"
+            "value": "Pause batch job"
           }
         },
         "cs": {
@@ -385552,13 +385500,13 @@
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pause task set"
+            "value": "Pause batch job"
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pause task set"
+            "value": "Pause batch job"
           }
         },
         "es": {
@@ -385742,7 +385690,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Resume task set"
+            "value": "Resume batch job"
           }
         },
         "cs": {
@@ -385760,13 +385708,13 @@
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Resume task set"
+            "value": "Resume batch job"
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Resume task set"
+            "value": "Resume batch job"
           }
         },
         "es": {
@@ -386002,7 +385950,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The task set could not be updated."
+            "value": "The batch job could not be updated."
           }
         },
         "cs": {
@@ -386020,13 +385968,13 @@
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "The task set could not be updated."
+            "value": "The batch job could not be updated."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "The task set could not be updated."
+            "value": "The batch job could not be updated."
           }
         },
         "es": {
@@ -386782,7 +386730,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A failed item stops the set when its attempts are exhausted."
+            "value": "A failed item stops the job when its attempts are exhausted."
           }
         },
         "cs": {
@@ -386800,13 +386748,13 @@
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "A failed item stops the set when its attempts are exhausted."
+            "value": "A failed item stops the job when its attempts are exhausted."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "A failed item stops the set when its attempts are exhausted."
+            "value": "A failed item stops the job when its attempts are exhausted."
           }
         },
         "es": {
@@ -387042,7 +386990,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Parallel requests across task sets"
+            "value": "Parallel requests across batch jobs"
           }
         },
         "cs": {
@@ -387060,13 +387008,13 @@
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Parallel requests across task sets"
+            "value": "Parallel requests across batch jobs"
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Parallel requests across task sets"
+            "value": "Parallel requests across batch jobs"
           }
         },
         "es": {
@@ -387094,7 +387042,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Each set still runs one item at a time. The lowest active set limit applies to this processor; local device capacity may be lower."
+            "value": "Each job still runs one item at a time. The lowest active job limit applies to this processor; local device capacity may be lower."
           }
         },
         "cs": {
@@ -387112,13 +387060,13 @@
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Each set still runs one item at a time. The lowest active set limit applies to this processor; local device capacity may be lower."
+            "value": "Each job still runs one item at a time. The lowest active job limit applies to this processor; local device capacity may be lower."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Each set still runs one item at a time. The lowest active set limit applies to this processor; local device capacity may be lower."
+            "value": "Each job still runs one item at a time. The lowest active job limit applies to this processor; local device capacity may be lower."
           }
         },
         "es": {
@@ -387146,7 +387094,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "One item runs at a time. Other task sets share the processor’s available capacity."
+            "value": "One item runs at a time. Other batch jobs share the processor’s available capacity."
           }
         },
         "cs": {
@@ -387164,13 +387112,13 @@
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "One item runs at a time. Other task sets share the processor’s available capacity."
+            "value": "One item runs at a time. Other batch jobs share the processor’s available capacity."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "One item runs at a time. Other task sets share the processor’s available capacity."
+            "value": "One item runs at a time. Other batch jobs share the processor’s available capacity."
           }
         },
         "es": {
@@ -387614,7 +387562,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The input version and selection are fixed for this set."
+            "value": "The input version and selection are fixed for this job."
           }
         },
         "cs": {
@@ -387632,13 +387580,13 @@
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "The input version and selection are fixed for this set."
+            "value": "The input version and selection are fixed for this job."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "The input version and selection are fixed for this set."
+            "value": "The input version and selection are fixed for this job."
           }
         },
         "es": {
@@ -389122,7 +389070,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No task sets yet. Create one here, or choose Process with Batch Job in Documents."
+            "value": "No batch jobs yet. Create one here, or choose Process with Batch Job in Documents."
           }
         },
         "cs": {
@@ -389140,13 +389088,13 @@
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "No task sets yet. Create one here, or choose Process with Batch Job in Documents."
+            "value": "No batch jobs yet. Create one here, or choose Process with Batch Job in Documents."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "No task sets yet. Create one here, or choose Process with Batch Job in Documents."
+            "value": "No batch jobs yet. Create one here, or choose Process with Batch Job in Documents."
           }
         },
         "es": {
@@ -389174,7 +389122,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Task sets could not be loaded."
+            "value": "Batch jobs could not be loaded."
           }
         },
         "cs": {
@@ -389192,13 +389140,13 @@
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Task sets could not be loaded."
+            "value": "Batch jobs could not be loaded."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Task sets could not be loaded."
+            "value": "Batch jobs could not be loaded."
           }
         },
         "es": {
@@ -389226,7 +389174,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "New task set"
+            "value": "New batch job"
           }
         },
         "cs": {
@@ -389244,13 +389192,13 @@
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "New task set"
+            "value": "New batch job"
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "New task set"
+            "value": "New batch job"
           }
         },
         "es": {
@@ -389538,7 +389486,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Results in this task set"
+            "value": "Results in this batch job"
           }
         },
         "cs": {
@@ -389556,13 +389504,13 @@
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Results in this task set"
+            "value": "Results in this batch job"
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Results in this task set"
+            "value": "Results in this batch job"
           }
         },
         "es": {
@@ -390006,7 +389954,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "An execution record is missing. Ask an administrator to review this set."
+            "value": "An execution record is missing. Ask an administrator to review this job."
           }
         },
         "cs": {
@@ -390024,13 +389972,13 @@
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "An execution record is missing. Ask an administrator to review this set."
+            "value": "An execution record is missing. Ask an administrator to review this job."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "An execution record is missing. Ask an administrator to review this set."
+            "value": "An execution record is missing. Ask an administrator to review this job."
           }
         },
         "es": {
@@ -390214,7 +390162,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The saved processing position is inconsistent. Ask an administrator to review this set."
+            "value": "The saved processing position is inconsistent. Ask an administrator to review this job."
           }
         },
         "cs": {
@@ -390232,13 +390180,13 @@
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "The saved processing position is inconsistent. Ask an administrator to review this set."
+            "value": "The saved processing position is inconsistent. Ask an administrator to review this job."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "The saved processing position is inconsistent. Ask an administrator to review this set."
+            "value": "The saved processing position is inconsistent. Ask an administrator to review this job."
           }
         },
         "es": {
@@ -390578,7 +390526,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "An output has already been saved with different settings. Review it before creating another set."
+            "value": "An output has already been saved with different settings. Review it before creating another job."
           }
         },
         "cs": {
@@ -390596,13 +390544,13 @@
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "An output has already been saved with different settings. Review it before creating another set."
+            "value": "An output has already been saved with different settings. Review it before creating another job."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "An output has already been saved with different settings. Review it before creating another set."
+            "value": "An output has already been saved with different settings. Review it before creating another job."
           }
         },
         "es": {
@@ -390630,7 +390578,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The saved output conflicts with its receipt. Ask an administrator to review this set."
+            "value": "The saved output conflicts with its receipt. Ask an administrator to review this job."
           }
         },
         "cs": {
@@ -390648,13 +390596,13 @@
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "The saved output conflicts with its receipt. Ask an administrator to review this set."
+            "value": "The saved output conflicts with its receipt. Ask an administrator to review this job."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "The saved output conflicts with its receipt. Ask an administrator to review this set."
+            "value": "The saved output conflicts with its receipt. Ask an administrator to review this job."
           }
         },
         "es": {
@@ -391826,7 +391774,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The delivery record conflicts with this set. Ask an administrator to review the handoff."
+            "value": "The delivery record conflicts with this job. Ask an administrator to review the handoff."
           }
         },
         "cs": {
@@ -391844,13 +391792,13 @@
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "The delivery record conflicts with this set. Ask an administrator to review the handoff."
+            "value": "The delivery record conflicts with this job. Ask an administrator to review the handoff."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "The delivery record conflicts with this set. Ask an administrator to review the handoff."
+            "value": "The delivery record conflicts with this job. Ask an administrator to review the handoff."
           }
         },
         "es": {
@@ -392086,7 +392034,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Result permissions could not be verified. Ask an administrator to review this set."
+            "value": "Result permissions could not be verified. Ask an administrator to review this job."
           }
         },
         "cs": {
@@ -392104,13 +392052,13 @@
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Result permissions could not be verified. Ask an administrator to review this set."
+            "value": "Result permissions could not be verified. Ask an administrator to review this job."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Result permissions could not be verified. Ask an administrator to review this set."
+            "value": "Result permissions could not be verified. Ask an administrator to review this job."
           }
         },
         "es": {
@@ -392502,7 +392450,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The pinned input changed. Create a set from the intended file version."
+            "value": "The pinned input changed. Create a job from the intended file version."
           }
         },
         "cs": {
@@ -392520,13 +392468,13 @@
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "The pinned input changed. Create a set from the intended file version."
+            "value": "The pinned input changed. Create a job from the intended file version."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "The pinned input changed. Create a set from the intended file version."
+            "value": "The pinned input changed. Create a job from the intended file version."
           }
         },
         "es": {
@@ -392554,7 +392502,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The pinned source is unavailable or changed. Create a set with the intended source version."
+            "value": "The pinned source is unavailable or changed. Create a job with the intended source version."
           }
         },
         "cs": {
@@ -392572,13 +392520,13 @@
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "The pinned source is unavailable or changed. Create a set with the intended source version."
+            "value": "The pinned source is unavailable or changed. Create a job with the intended source version."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "The pinned source is unavailable or changed. Create a set with the intended source version."
+            "value": "The pinned source is unavailable or changed. Create a job with the intended source version."
           }
         },
         "es": {
@@ -392606,7 +392554,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The pinned input file is unavailable. Restore it or create a set from another version."
+            "value": "The pinned input file is unavailable. Restore it or create a job from another version."
           }
         },
         "cs": {
@@ -392624,13 +392572,13 @@
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "The pinned input file is unavailable. Restore it or create a set from another version."
+            "value": "The pinned input file is unavailable. Restore it or create a job from another version."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "The pinned input file is unavailable. Restore it or create a set from another version."
+            "value": "The pinned input file is unavailable. Restore it or create a job from another version."
           }
         },
         "es": {
@@ -393490,7 +393438,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Add individual tasks after creating the set, or select a file to process its records in order."
+            "value": "Add individual tasks after creating the job, or select a file to process its records in order."
           }
         },
         "cs": {
@@ -393508,13 +393456,13 @@
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Add individual tasks after creating the set, or select a file to process its records in order."
+            "value": "Add individual tasks after creating the job, or select a file to process its records in order."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Add individual tasks after creating the set, or select a file to process its records in order."
+            "value": "Add individual tasks after creating the job, or select a file to process its records in order."
           }
         },
         "es": {
