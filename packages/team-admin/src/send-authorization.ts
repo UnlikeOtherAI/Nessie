@@ -271,6 +271,15 @@ export type StandingConsentDecision =
   /** A `judged` grant applies: the caller must run the boundary judge. */
   | { outcome: 'judge'; grantId: string; boundary: string; connectionId: string }
 
+const reachesOthers = async (read: (() => Promise<boolean>) | undefined): Promise<boolean> => {
+  if (!read) return true
+  try {
+    return await read()
+  } catch {
+    return true
+  }
+}
+
 export const resolveStandingConsentForToolCall = async (
   prisma: PrismaClient,
   input: {
@@ -280,6 +289,12 @@ export const resolveStandingConsentForToolCall = async (
     agentId: string
     requestingUserId: string | null
     interactive: boolean
+    /**
+     * Whether the event a `calendar_event_update` names already has guests, read
+     * from the calendar itself (`calendarEventReachesOthers`). Absent or failing
+     * means yes: what cannot be read is asked about.
+     */
+    updateReachesOthers?: () => Promise<boolean>
   },
 ): Promise<StandingConsentDecision> => {
   if (input.toolName === 'gmail_draft_send' || !input.requestingUserId) return { outcome: 'ask' }
@@ -288,14 +303,16 @@ export const resolveStandingConsentForToolCall = async (
   // notify, nobody is contacted and there is nothing for a person to approve —
   // putting lunch in your own diary should not stop a run. The tool definition
   // said this; only the chokepoint makes it true.
-  if (
-    input.toolName === 'calendar_event_create'
-    || input.toolName === 'calendar_event_update'
-  ) {
-    const attendees = input.args.attendees
-    if (!Array.isArray(attendees) || attendees.length === 0) {
-      return { outcome: 'proceed' }
-    }
+  //
+  // A new event has only the guests the call names. A changed event also has
+  // the guests it already had, and the provider mails them whatever the change
+  // is (taking them all off with an empty list included), so a call that names
+  // nobody proves nothing: the event is read first.
+  const attendees = input.args.attendees
+  if (!Array.isArray(attendees) || attendees.length === 0) {
+    if (input.toolName === 'calendar_event_create') return { outcome: 'proceed' }
+    if (input.toolName === 'calendar_event_update'
+      && !await reachesOthers(input.updateReachesOthers)) return { outcome: 'proceed' }
   }
   // Cancelling always notifies whoever was invited, so it is only ungated when
   // the event has no guests — which the caller cannot assert, so it always asks.

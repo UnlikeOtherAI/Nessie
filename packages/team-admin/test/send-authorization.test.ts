@@ -134,6 +134,7 @@ const resolve = (
   toolName: string,
   args: Record<string, unknown>,
   prisma: PrismaClient = prismaWith({ grant: live }),
+  updateReachesOthers?: () => Promise<boolean>,
 ) =>
   resolveStandingConsentForToolCall(prisma, {
     toolName,
@@ -142,6 +143,7 @@ const resolve = (
     agentId: AGENT,
     requestingUserId: OWNER,
     interactive: true,
+    ...(updateReachesOthers ? { updateReachesOthers } : {}),
   })
 
 // A calendar write is gated because it MAILS PEOPLE. With nobody to notify
@@ -186,6 +188,41 @@ test('a guestless event proceeds even with no grant at all', async () => {
     (await resolve('calendar_event_create', { title: 'Lunch' }, prismaWith({ grant: null })))
       .outcome,
     'proceed',
+  )
+})
+
+// An update that names no guests still mails the guests the event already has,
+// so what the call says is not evidence: the event itself decides.
+test('an update that names no guests asks when the event already has some', async () => {
+  const noGrant = prismaWith({ grant: null })
+  for (const args of [{ eventId: 'e1', start: '2026-12-27T10:00:00Z' }, { eventId: 'e1', attendees: [] }]) {
+    assert.equal(
+      (await resolve('calendar_event_update', args, noGrant, async () => true)).outcome,
+      'ask',
+    )
+  }
+  // With the owner's standing grant it rides the grant, as a create with guests does.
+  assert.deepEqual(
+    await resolve('calendar_event_update', { eventId: 'e1' }, prismaWith({ grant: live }), async () => true),
+    { outcome: 'proceed', grantId: 'grant-1' },
+  )
+})
+
+test('an update of an event with no guests proceeds with no grant', async () => {
+  assert.deepEqual(
+    await resolve('calendar_event_update', { eventId: 'e1' }, prismaWith({ grant: null }), async () => false),
+    { outcome: 'proceed' },
+  )
+})
+
+test('an update whose event cannot be read asks', async () => {
+  const noGrant = prismaWith({ grant: null })
+  assert.equal((await resolve('calendar_event_update', { eventId: 'e1' }, noGrant)).outcome, 'ask')
+  assert.equal(
+    (await resolve('calendar_event_update', { eventId: 'e1' }, noGrant, async () => {
+      throw new Error('the calendar did not answer')
+    })).outcome,
+    'ask',
   )
 })
 

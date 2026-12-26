@@ -8,6 +8,7 @@ import {
   listMicrosoftCalendars,
   listMicrosoftEvents,
   MicrosoftApiError,
+  microsoftEventReachesOthers,
   MicrosoftCalendarShapeError,
   respondToMicrosoftEvent,
 } from '../src/index.js'
@@ -232,4 +233,25 @@ test('deletes with the documented 204 and answers an invitation with the documen
   await respondToMicrosoftEvent(answered.fetch, 'token', { eventId: 'AAMkAGI1AAAt9AHjAAA=', response: 'tentative', comment: 'Maybe' })
   assert.equal(answered.calls[0]!.url, 'https://graph.microsoft.com/v1.0/me/events/AAMkAGI1AAAt9AHjAAA%3D/tentativelyAccept')
   assert.deepEqual(JSON.parse(answered.calls[0]!.body!), { sendResponse: true, comment: 'Maybe' })
+})
+
+test('an event reaches others when anybody but the acting account is on it, or it is not plain that nobody is', async () => {
+  const own = { emailAddress: { address: 'DanaS@contoso.com' } }
+  const cases: [string, Record<string, unknown>, boolean][] = [
+    ['the documented event has a guest', {}, true],
+    ['no guests', { attendees: [] }, false],
+    ['only the acting account', { attendees: [own] }, false],
+    ['a guest without an address', { attendees: [{ emailAddress: {} }] }, true],
+    ['somebody else’s meeting', { attendees: [], isOrganizer: false }, true],
+    ['a repeating series', { attendees: [], type: 'seriesMaster' }, true],
+  ]
+  for (const [name, change, expected] of cases) {
+    const { calls, fetch } = recorder([{ status: 200, body: { ...DOCUMENTED_EVENT, ...change } }])
+    assert.equal(await microsoftEventReachesOthers(fetch, 'token', {
+      eventId: 'AAMkAGI1AAAt9AHjAAA=', selfEmail: 'danas@contoso.com',
+    }), expected, name)
+    const url = new URL(calls[0]!.url)
+    assert.equal(url.pathname, '/v1.0/me/events/AAMkAGI1AAAt9AHjAAA%3D')
+    assert.equal(url.searchParams.get('$select'), 'id,attendees,isOrganizer,type')
+  }
 })

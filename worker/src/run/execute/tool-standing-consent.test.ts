@@ -71,3 +71,18 @@ for (const toolName of ['google_drive_search', 'google_drive_file_read', 'google
     assert.equal(result.policyDecision.allowed, true)
   })
 }
+
+// The event is read before an update that names nobody: a calendar that cannot
+// be read is no proof that nobody is on the event.
+test('a calendar update naming no guests waits for the person when the event cannot be read', async () => {
+  const result = await applyToolStandingConsent({
+    prisma: { commsConnection: { findFirst: async () => null, findMany: async () => [] } } as never,
+    context: { agent: { id: 'agent' }, channel: { organizationId: 'org', owningTeamId: 'team' } } as never,
+    toolActorContext: { actor: { actorType: 'user', actorId: 'owner' },
+      actionContext: { purpose: 'chat', effectiveUserId: 'owner' } } as never,
+    auth: {} as never, toolName: 'calendar_event_update', args: { eventId: 'e1', title: 'Moved' },
+    verifiedApprovalId: undefined, rawPolicyDecision: { allowed: true, policySource: 'default' },
+  })
+  assert.equal(result.policyDecision.allowed, false)
+  if (!result.policyDecision.allowed) assert.equal(result.policyDecision.reason, 'approval_required')
+})

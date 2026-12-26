@@ -306,6 +306,44 @@ export const createEvent = async (
   return event
 }
 
+/**
+ * Whether changing this event makes Google tell somebody else. Google mails
+ * every guest when `patchEvent` runs with its default `sendUpdates: 'all'`,
+ * whatever the change is, so the answer is read from the event itself and never
+ * from what the caller says about it.
+ *
+ * `selfEmail` is the account acting: it alone does not count. Everything Google
+ * does not say plainly counts as somebody else, so an uncertain event is asked
+ * about: a shortened guest list, a copy of somebody else's event, and a
+ * repeating series, whose single occurrences may have guests of their own.
+ */
+export const eventReachesOthers = async (
+  fetchImpl: FetchLike,
+  accessToken: string,
+  input: { calendarId?: string; eventId: string; selfEmail: string },
+): Promise<boolean> => {
+  const calendarId = input.calendarId ?? 'primary'
+  const { body } = await requestJson(
+    fetchImpl,
+    'events.get',
+    `${CALENDAR_API_BASE}/calendars/${encodeURIComponent(calendarId)}`
+      + `/events/${encodeURIComponent(input.eventId)}`,
+    { headers: auth(accessToken) },
+  )
+  const event = body as RawEvent & {
+    attendeesOmitted?: unknown
+    organizer?: { email?: unknown; self?: unknown }
+    recurrence?: unknown
+  }
+  if (typeof event?.id !== 'string') throw new Error('[comms-google] Calendar returned no event')
+  const isSelf = (email: unknown): boolean =>
+    typeof email === 'string' && email.toLowerCase() === input.selfEmail.toLowerCase()
+  if (event.attendeesOmitted === true) return true
+  if (Array.isArray(event.recurrence) && event.recurrence.length > 0) return true
+  if (event.organizer && event.organizer.self !== true && !isSelf(event.organizer.email)) return true
+  return (event.attendees ?? []).some((attendee) => !isSelf(attendee?.email))
+}
+
 export const patchEvent = async (
   fetchImpl: FetchLike,
   accessToken: string,

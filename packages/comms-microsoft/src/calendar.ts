@@ -254,6 +254,27 @@ export const createMicrosoftEvent = async (
   return oneEvent(body)
 }
 
+/**
+ * Whether changing this event makes Microsoft tell somebody else: Graph mails
+ * the attendees of an event its organizer changes, and offers no way to turn
+ * that off. `selfEmail` is the account acting. A meeting somebody else
+ * organizes and a repeating series (whose single occurrences may have
+ * attendees of their own) count as reaching others, so they are asked about.
+ */
+export const microsoftEventReachesOthers = async (
+  fetchImpl: FetchLike<string>, accessToken: string, input: { eventId: string; selfEmail: string },
+): Promise<boolean> => {
+  const { body } = await requestJson(fetchImpl, 'events.get',
+    `${MICROSOFT_GRAPH_BASE}/me/events/${encodeURIComponent(input.eventId)}`
+      + `?${new URLSearchParams({ '$select': 'id,attendees,isOrganizer,type' })}`,
+    { headers: headers(accessToken) })
+  const event = body as Pick<RawEvent, 'id' | 'attendees'> & { isOrganizer?: unknown; type?: unknown }
+  if (typeof event?.id !== 'string') throw new MicrosoftCalendarShapeError('no event')
+  if (event.isOrganizer !== true || event.type === 'seriesMaster') return true
+  return (event.attendees ?? []).some((attendee) =>
+    text(attendee?.emailAddress?.address)?.toLowerCase() !== input.selfEmail.toLowerCase())
+}
+
 export const updateMicrosoftEvent = async (
   fetchImpl: FetchLike<string>, accessToken: string, input: Partial<MicrosoftEventInput> & { eventId: string },
 ): Promise<MicrosoftCalendarEvent> => {
