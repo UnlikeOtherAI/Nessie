@@ -1,5 +1,7 @@
-import { realpath, lstat } from 'node:fs/promises'
+import { lstat, readlink, realpath } from 'node:fs/promises'
 import { basename, dirname, resolve, sep } from 'node:path'
+
+const MAX_SYMLINK_DEPTH = 40
 
 /**
  * Error thrown when a path or pattern escapes the configured `allowedRoots`
@@ -149,11 +151,20 @@ export const extractSandboxConfig = async (
 }
 
 /**
- * Realpath `candidate` so symlinks are followed before the prefix check. If
- * the path does not exist (e.g. file_write target), walk up to the deepest
- * existing ancestor, realpath that, then re-append the missing tail.
+ * Realpath `candidate` so symlinks — including dangling symlinks — are
+ * resolved before the prefix check. If a path component does not exist
+ * (e.g. a new `file_write` target), walk up to the deepest existing ancestor;
+ * if any ancestor or leaf is a dangling symlink (`lstat` succeeds as a
+ * symlink while `realpath` returned `ENOENT`), follow `readlink` relative to
+ * its parent and re-resolve up to `MAX_SYMLINK_DEPTH` hops.
  */
-const realpathCandidate = async (candidate: string): Promise<string> => {
+const realpathCandidate = async (candidate: string, depth = 0): Promise<string> => {
+  if (candidate.includes('\0')) {
+    throw new SandboxViolationError('Path must not contain NUL bytes.')
+  }
+  if (depth > MAX_SYMLINK_DEPTH) {
+    throw new SandboxViolationError('Too many levels of symbolic links.')
+  }
   const absolute = resolve(candidate)
   try {
     return await realpath(absolute)
@@ -161,19 +172,28 @@ const realpathCandidate = async (candidate: string): Promise<string> => {
     if ((err as NodeJS.ErrnoException).code !== 'ENOENT') {
       throw err
     }
-    const tail: string[] = [basename(absolute)]
-    let cursor = dirname(absolute)
+    const tail: string[] = []
+    let cursor = absolute
     while (cursor !== dirname(cursor)) {
+      let stats: Awaited<ReturnType<typeof lstat>> | null = null
       try {
-        const real = await realpath(cursor)
-        return resolve(real, ...tail.reverse())
-      } catch (innerErr) {
-        if ((innerErr as NodeJS.ErrnoException).code !== 'ENOENT') {
-          throw innerErr
+        stats = await lstat(cursor)
+      } catch (statErr) {
+        if ((statErr as NodeJS.ErrnoException).code !== 'ENOENT') {
+          throw statErr
         }
-        tail.push(basename(cursor))
-        cursor = dirname(cursor)
       }
+      if (stats?.isSymbolicLink()) {
+        const target = await readlink(cursor)
+        const nextCandidate = resolve(dirname(cursor), target, ...tail.reverse())
+        return realpathCandidate(nextCandidate, depth + 1)
+      }
+      if (stats) {
+        const real = await realpath(cursor)
+        return tail.length > 0 ? resolve(real, ...tail.reverse()) : real
+      }
+      tail.push(basename(cursor))
+      cursor = dirname(cursor)
     }
     return absolute
   }

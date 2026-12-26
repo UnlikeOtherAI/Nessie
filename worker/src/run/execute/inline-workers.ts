@@ -101,9 +101,9 @@ export const createInlineWorkerExecutor = (input: {
     runInference: input.inference.runWorker,
     authorizeSubAgentTool: input.authorize(mcpNames),
     executeBuiltinTool: (tool, values, id, actor, gmailDraftSendApproved,
-      signal, expiresBy, hostedEmailSend) =>
+      signal, expiresBy, hostedEmailSend, ticketPublicationReceipt) =>
       input.builtin.execute(tool, values, actor, tool === 'system_tool_feedback' ? `${outerCallId}:${id}` : id, {
-          gmailDraftSendApproved, signal, expiresBy, hostedEmailSend,
+          gmailDraftSendApproved, signal, expiresBy, hostedEmailSend, ticketPublicationReceipt,
         }),
     builtinNames: new Set(definitions.map((definition) => definition.id)),
   })

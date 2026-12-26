@@ -158,14 +158,36 @@ export const runTicketPeopleReadTool = async (
     recordProjectRead(context, member, args.projectId)
   }
 
+  let unmappedProjectIds: string[]
+  if (context.agentKind === 'shared') {
+    if (context.channel.projectId) {
+      if (args.projectId && args.projectId !== context.channel.projectId) {
+        throw new Error('This project agent can only inspect people in its own project.')
+      }
+      await projectFor(context, member, context.channel.projectId)
+      unmappedProjectIds = [context.channel.projectId]
+    } else {
+      unmappedProjectIds = []
+    }
+  } else {
+    unmappedProjectIds = args.projectId
+      ? [args.projectId]
+      : await listAccessibleProjectIds(context.prisma, member)
+  }
+
+  const contributingProjects = new Set<string>()
   const [people, unmapped] = await Promise.all([
     listTicketRecipients(context.prisma, { organizationId: member.organizationId, teamId: member.teamId,
       projectId: args.projectId, uoaIdentity: member.actorContext.actionContext.uoaIdentity },
     { assuranceResolver: context.uoaAssuranceResolver }),
     listUnmappedTicketPeople(context.prisma, member.organizationId, {
-      projectId: args.projectId,
+      onProject: (projectId) => contributingProjects.add(projectId),
+      projectIds: unmappedProjectIds,
     }),
   ])
+  for (const projectId of contributingProjects) {
+    recordProjectRead(context, member, projectId)
+  }
 
   const lines = [
     `In Nessie (${people.length})`,

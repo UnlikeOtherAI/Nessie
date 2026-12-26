@@ -30,15 +30,41 @@ export type SubscriberEmailScope = {
   sink: Pick<ConsumedSourceSink, 'list' | 'organizationWideReads'>
 }
 
-/** Whether every recipient can read the room: a team-public room, or one each of them is a member of. */
+/** Whether every recipient can read the room: a team-public standard room, or one each of them is a member of. */
 const recipientsReadRoom = async (
-  prisma: PrismaClient, channelId: string, userIds: readonly string[],
+  prisma: PrismaClient,
+  scope: Pick<SubscriberEmailScope, 'channelId' | 'organizationId' | 'teamId'>,
+  userIds: readonly string[],
 ): Promise<boolean> => {
-  const channel = await prisma.channel.findUnique({ where: { id: channelId }, select: { visibility: true } })
-  if (!channel) return false
-  if (channel.visibility === 'public') return true
+  const channel = await prisma.channel.findUnique({
+    where: { id: scope.channelId },
+    select: {
+      archivedAt: true,
+      dashboardId: true,
+      deletedAt: true,
+      organizationId: true,
+      project: { select: { isSecurityProject: true, teamId: true, visibility: true } },
+      systemChannelType: true,
+      teamId: true,
+      type: true,
+      visibility: true,
+    },
+  })
+  if (!channel || channel.deletedAt || channel.archivedAt) return false
+  if (channel.organizationId !== undefined && channel.organizationId !== scope.organizationId) return false
+  const owningTeamId = channel.project?.teamId ?? channel.teamId
+  if (owningTeamId !== undefined && owningTeamId !== scope.teamId) return false
+  const isTeamPublicRoom =
+    channel.visibility === 'public'
+    && channel.type !== 'dm'
+    && !channel.systemChannelType
+    && !channel.dashboardId
+    && !channel.project?.isSecurityProject
+    && (!channel.project || channel.project.visibility === 'public')
+  if (isTeamPublicRoom) return true
   const people = [...new Set(userIds)]
-  const members = await prisma.channelMember.count({ where: { channelId, userId: { in: people } } })
+  if (people.length === 0) return false
+  const members = await prisma.channelMember.count({ where: { channelId: scope.channelId, userId: { in: people } } })
   return members === people.length
 }
 
@@ -47,7 +73,7 @@ export const subscriberEmailRestrictions = async (
   prisma: PrismaClient, scope: SubscriberEmailScope, recipients: readonly Pick<SubscriberRecipient, 'userId'>[],
 ): Promise<BasisScope[]> => {
   const room: BasisScope = { scopeId: scope.channelId, scopeType: 'channel' }
-  const roomReadable = await recipientsReadRoom(prisma, scope.channelId, recipients.map(({ userId }) => userId))
+  const roomReadable = await recipientsReadRoom(prisma, scope, recipients.map(({ userId }) => userId))
   const restrictions = subtractImpliedScopes([...scope.sink.list(), ...scope.sink.organizationWideReads()], [
     { scopeId: scope.agentId, scopeType: 'agent' },
     { scopeId: scope.teamId, scopeType: 'team' },

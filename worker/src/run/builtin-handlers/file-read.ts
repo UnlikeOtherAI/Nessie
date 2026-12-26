@@ -1,14 +1,16 @@
+import { constants } from 'node:fs'
 import { open } from 'node:fs/promises'
 import { z } from 'zod'
 
-import { assertInsideSandbox, extractSandboxConfig } from './sandbox.js'
+import { assertInsideSandbox, extractSandboxConfig, SandboxViolationError } from './sandbox.js'
 
 const DEFAULT_MAX_BYTES = 1 * 1024 * 1024
+const MAX_READ_BYTES = 10 * 1024 * 1024
 
 const InputSchema = z.object({
   path: z.string().min(1),
   encoding: z.enum(['utf8', 'base64']).default('utf8'),
-  maxBytes: z.number().int().positive().optional(),
+  maxBytes: z.number().int().positive().max(MAX_READ_BYTES).optional(),
 })
 
 export type FileReadInput = z.infer<typeof InputSchema>
@@ -30,9 +32,19 @@ export const runFileRead = async (
   const input = InputSchema.parse(rawArgs)
   const sandbox = await extractSandboxConfig(transportConfig, TOOL_ID)
   const resolvedPath = await assertInsideSandbox(input.path, sandbox, TOOL_ID, 'read')
-  const maxBytes = input.maxBytes ?? DEFAULT_MAX_BYTES
+  const maxBytes = Math.min(input.maxBytes ?? DEFAULT_MAX_BYTES, MAX_READ_BYTES)
 
-  const handle = await open(resolvedPath, 'r')
+  let handle: Awaited<ReturnType<typeof open>>
+  try {
+    handle = await open(resolvedPath, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0))
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ELOOP') {
+      throw new SandboxViolationError(
+        `Tool ${TOOL_ID} refused to follow symbolic link at "${input.path}".`,
+      )
+    }
+    throw error
+  }
   try {
     const stat = await handle.stat()
     const fileSize = Number(stat.size)

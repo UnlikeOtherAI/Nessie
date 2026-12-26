@@ -198,6 +198,7 @@ const EXACT_TOP_UNIT_TEST_OWNER = {
   'kelpie-selection': 'unit-tools',
   'mention-alerts': 'unit-tools',
   'outreach-batch-gate': 'unit-tools',
+  'security-hardening-batch4': 'unit-tools',
   'pdf-text': 'unit-tools',
   'registry-sync-sweep': 'unit-tools',
   'sales-lifecycle': 'unit-tools',

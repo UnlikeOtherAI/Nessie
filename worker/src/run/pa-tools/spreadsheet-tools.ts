@@ -2,6 +2,7 @@ import { Readable } from 'node:stream'
 
 import {
   SHEET_READ_TOOL_IDS,
+  SPREADSHEET_IMPORT_LIMITS,
   createSpreadsheetForTool,
   exportSpreadsheet,
   resolveRangeArgument,
@@ -18,6 +19,7 @@ import { enqueueQueueJob } from '@nessie/db'
 import type { SpreadsheetSelection } from '@nessie/schemas'
 
 import { fileServiceFor } from '../file-service.js'
+import { admitRunAttachmentRead } from '../first-party-attachments.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { postAgentArtifactMessage } from './message-delivery.js'
 import { resolveEffectiveUserId } from './access.js'
@@ -254,12 +256,39 @@ const importSpreadsheet = async (
     taskId: string | null
   },
 ): Promise<ToolExecutionResult> => {
+  const admitted = await admitRunAttachmentRead(context.prisma, {
+    organizationId: input.organizationId,
+    channelId: context.channel.id,
+    owningTeamId: context.channel.owningTeamId ?? null,
+    actorContext: context.actorContext,
+    consumedSources: context.consumedSources,
+  }, input.attachmentId)
+  if (!admitted) throw new Error('That attachment could not be read.')
+  if (Number(admitted.sizeBytes) > SPREADSHEET_IMPORT_LIMITS.maxImportBytes) {
+    throw new Error(
+      `That attachment exceeds the ${Math.round(SPREADSHEET_IMPORT_LIMITS.maxImportBytes / (1024 * 1024))} MiB `
+      + 'spreadsheet import limit.',
+    )
+  }
+
   const files = fileServiceFor(context.prisma)
   const opened = await files.openStream(input.attachmentId, input.organizationId)
   if (!opened) throw new Error('That attachment could not be read.')
   const chunks: Buffer[] = []
-  for await (const chunk of opened.stream) chunks.push(Buffer.from(chunk as Buffer))
-  const filename = opened.attachment?.filename ?? 'upload.xlsx'
+  let totalBytes = 0
+  for await (const chunk of opened.stream) {
+    const buf = Buffer.isBuffer(chunk) ? chunk : typeof chunk === 'string' ? Buffer.from(chunk) : Buffer.from(chunk)
+    totalBytes += buf.byteLength
+    if (totalBytes > SPREADSHEET_IMPORT_LIMITS.maxImportBytes) {
+      opened.stream.destroy()
+      throw new Error(
+        `That attachment exceeds the ${Math.round(SPREADSHEET_IMPORT_LIMITS.maxImportBytes / (1024 * 1024))} MiB `
+        + 'spreadsheet import limit.',
+      )
+    }
+    chunks.push(buf)
+  }
+  const filename = opened.attachment?.filename ?? admitted.filename ?? 'upload.xlsx'
 
   const staged = await stageSpreadsheetImport(input.service, {
     organizationId: input.organizationId,

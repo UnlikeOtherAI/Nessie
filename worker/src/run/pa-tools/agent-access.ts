@@ -331,8 +331,11 @@ export const runAgentDeepWaterAccessSetTool = async (
   input: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
   const args = AgentDeepWaterAccessSetInputSchema.parse(input)
-  const member = await resolveActingMember(context)
+  const member = await resolveLiveActingMember(context)
   requireOrganizationAdminMember(member, 'change DeepWater agent access')
+  if (args.teamId !== member.teamId) {
+    throw new Error('You can only change DeepWater access for the currently selected team.')
+  }
   const target = await readToolPolicyTarget(context, member, args.agentId)
   const team = await context.prisma.team.findFirst({
     where: {

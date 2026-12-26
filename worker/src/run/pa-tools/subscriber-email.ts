@@ -22,6 +22,7 @@ import { planSubscriberEmail, type SubscriberEmailScope } from '../execute/subsc
 import { fileServiceFor } from '../file-service.js'
 import { personUiLanguage } from '../person-ui-language.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
+import { hashJsonValue } from '../tool-util.js'
 import { resolveRunTeamId } from './access.js'
 import { agentMailDeployment } from './agent-email-context.js'
 import { prepareSubscriberEmailPictures } from './subscriber-email-content.js'
@@ -44,13 +45,25 @@ const sendIdOf = (key: string): string => {
 }
 
 /** The person's approval of this exact call, already verified and consumed by tool authorization. */
-const approvedCall = async (context: BuiltinToolRuntimeContext): Promise<string | null> => {
+const approvedCall = async (
+  context: BuiltinToolRuntimeContext,
+  raw: Record<string, unknown>,
+): Promise<string | null> => {
   const approvalId = context.actorContext.approval?.approvalId
-  if (!approvalId) return null
+  const approvalProof = context.actorContext.approval?.approvalProof
+  if (!approvalId || !approvalProof) return null
   const approval = await context.prisma.approvalRequest.findFirst({
     select: { id: true, runId: true },
-    where: { id: approvalId, organizationId: context.channel.organizationId, proofConsumedAt: { not: null },
-      status: 'approved', toolName: EMAIL_SUBSCRIBERS_SEND_TOOL_ID },
+    where: {
+      agentId: context.agentId,
+      argsHash: hashJsonValue(raw),
+      continuationToken: approvalProof,
+      id: approvalId,
+      organizationId: context.channel.organizationId,
+      proofConsumedAt: { not: null },
+      status: 'approved',
+      toolName: EMAIL_SUBSCRIBERS_SEND_TOOL_ID,
+    },
   })
   if (!approval?.runId) return null
   const run = await context.prisma.run.findUnique({ select: { continuationOfRunId: true },
@@ -100,7 +113,7 @@ export const runEmailSubscribersSendTool = async (
       + 'yet. Each person switches them on for themselves, on your card (in a family: Helpers). Tell them what '
       + 'you would send, in chat, and say where to switch it on.', toolName: EMAIL_SUBSCRIBERS_SEND_TOOL_ID }
   }
-  const approvalId = plan.restrictions.length ? await approvedCall(context) : null
+  const approvalId = plan.restrictions.length ? await approvedCall(context, raw) : null
   if (plan.restrictions.length && !approvalId) {
     throw new Error('Not sent: this run read something one of the people it goes to may not read, so a person '
       + 'has to review it first.')

@@ -12,7 +12,7 @@ import { readDocumentBytes } from '../../documents/source.js'
 import { isTextLikeMime, readDocumentBytesAsText } from './document-bytes-text.js'
 import { parseAttachmentTextRange, readAttachmentText, type AttachmentTextRange } from './attachment-text.js'
 import { admitAttachmentRead } from './attachment-read-access.js'
-import { recordMessageChannelRead } from './message-search-basis.js'
+import { recordMessageChannelRead, UNRESTRICTED_MESSAGES_ONLY } from './message-search-basis.js'
 import { clampLimit, formatSection } from './tool-output.js'
 import { readPreparedDocument, requestsDocumentSections } from './document-sections.js'
 
@@ -105,6 +105,8 @@ export const runAttachmentListTool = async (
       JOIN messages m ON m.id = a.message_id
       JOIN threads t ON t.id = m.thread_id
       WHERE a.organization_id = ${organizationId}::uuid
+        AND m.deleted_at IS NULL
+        AND ${UNRESTRICTED_MESSAGES_ONLY}
         AND t.channel_id IN (${Prisma.join(channelIds.map((id) => Prisma.sql`${id}::uuid`))})
         ${input.channelId ? Prisma.empty : Prisma.sql`AND m.thread_id = ${threadId}::uuid`}
       ORDER BY a.created_at DESC, a.id DESC
@@ -117,19 +119,24 @@ export const runAttachmentListTool = async (
     where: { id: { in: [...new Set(attachments.map((attachment) => attachment.messageId))] } },
     select: {
       basisScopes: { select: { scopeId: true, scopeType: true } },
-      thread: { select: { channel: { select: { id: true, visibility: true } } } },
+      thread: {
+        select: {
+          channel: { select: { id: true, systemChannelType: true, type: true, visibility: true } },
+        },
+      },
     },
   })
-  recordMessageChannelRead(
-    context,
-    messages.map((message) => message.thread.channel),
-  )
+  const normalizedChannels = messages.map((message) => {
+    const channel = message.thread.channel
+    return {
+      ...channel,
+      visibility: channel.type === 'dm' || channel.systemChannelType ? 'private' : channel.visibility,
+    }
+  })
+  recordMessageChannelRead(context, normalizedChannels)
   context.consumedSources?.addAll(messages.flatMap((message) => message.basisScopes))
   if (context.consumedSources) {
-    markUnknownPrivateConversationChannels(
-      context.consumedSources,
-      messages.map((message) => message.thread.channel),
-    )
+    markUnknownPrivateConversationChannels(context.consumedSources, normalizedChannels)
   }
 
   const lines = attachments.map(

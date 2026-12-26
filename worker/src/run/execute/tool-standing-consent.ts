@@ -105,6 +105,18 @@ export const applyToolStandingConsent = async (input: {
         reason: 'approval_required' as const,
       }
     }
+    // A connected-mailbox send that the structural gate could not uniquely
+    // resolve to an accountable mailbox must never fall through to standing
+    // consent or create an unpinned approval.
+    if (toolName === 'mailbox_send' && auth.structuralGate) {
+      return {
+        ...rawPolicyDecision,
+        allowed: false as const,
+        approvalActionType: undefined as string | undefined,
+        policyRuleId: undefined as string | undefined,
+        reason: 'explicit_policy_deny' as const,
+      }
+    }
 
     const consent = await resolveStandingConsentForToolCall(prisma, {
       toolName,

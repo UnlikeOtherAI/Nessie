@@ -20,9 +20,8 @@ import {
   isEmailTriggerSetupTool,
   parseEmailTriggerSetupArgs,
 } from '@nessie/runtime'
-import { admitRunAttachmentRead } from '../first-party-attachments.js'
+import { admitToolAttachmentAndSourceArgs } from './tool-attachment-admission.js'
 import { admitSendBodyMedia } from '../pa-tools/email-body-media.js'
-import { EmailAttachmentIdsSchema } from '@nessie/schemas'
 import { applyToolStandingConsent } from './tool-standing-consent.js'
 import { runBrowserWriteTarget } from '../browser-cloud/browser-session-target.js'
 import { blocksExactSpaceEgress, blocksPrivateConversationWrite } from './private-conversation-write-gate.js'
@@ -152,25 +151,10 @@ export const authorizeToolExecution = async (
   }
 
   const fileTool = auth.mcpEntries?.find((entry) => entry.exposedName === toolName)
-  if (['email_send', 'mailbox_send', 'mailbox_compose', 'gmail_draft_create', 'gmail_draft_update', 'm365_compose', 'm365_send', 'clients_reply'].includes(toolName)) {
-    for (const id of EmailAttachmentIdsSchema.parse(args.attachmentIds ?? [])) {
-      const file = await admitRunAttachmentRead(prisma, {
-        organizationId: context.channel.organizationId, channelId: context.channel.id,
-        owningTeamId: context.channel.owningTeamId ?? null, actorContext: toolActorContext,
-        consumedSources: context.consumedSources,
-      }, id)
-      if (!file) return { decision: 'deny', result: toolDeniedResult(toolName, args, {
-        message: 'An attachment is unavailable. Nothing was sent.', reason: 'attachment_unavailable',
-      }) }
-    }
-  }
-  if (fileTool?.originalToolName === 'bill_attach' && typeof args.attachmentId === 'string') {
-    await admitRunAttachmentRead(prisma, {
-      organizationId: context.channel.organizationId, channelId: context.channel.id,
-      owningTeamId: context.channel.owningTeamId ?? null, actorContext: toolActorContext,
-      consumedSources: context.consumedSources,
-    }, args.attachmentId)
-  }
+  const attachmentDenial = await admitToolAttachmentAndSourceArgs(
+    prisma, context, toolActorContext, toolName, args, fileTool,
+  )
+  if (attachmentDenial) return attachmentDenial
 
   const mediaDenial = await admitSendBodyMedia(prisma, context, toolActorContext, toolName, args)
   if (mediaDenial) return mediaDenial

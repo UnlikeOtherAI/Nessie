@@ -1,4 +1,4 @@
-import { channelInTeamWhere } from '@nessie/db'
+import { channelInTeamWhere, notGuestWhere } from '@nessie/db'
 import {
   ChannelDecisionPolicySchema, ChannelIdSchema, isProjectOwnedChannelRecord, type ChannelRecord,
 } from '@nessie/schemas'
@@ -22,6 +22,7 @@ import {
   resolveRunTeamId,
   requireActingUserId,
   resolveActingMember,
+  resolveLiveActingMember,
 } from './access.js'
 import { recordChannelDirectoryRead, recordMessageChannelRead } from './message-search-basis.js'
 import { slackLookupPointer } from './slack-tools.js'
@@ -193,13 +194,22 @@ export const runChannelUpdateTool = async (
     throw new Error('Provide at least one of label, topic, description, or decisionPolicy.')
   }
 
-  // Policies are readable channel content and have no per-reader basis rows.
-  // A PA holding restricted material may author one only where the complete
-  // channel audience already has that material. Clearing a policy writes none.
-  if (input.decisionPolicy !== undefined && input.decisionPolicy !== null) {
+  // Policies, labels, topics, and descriptions are readable channel content with
+  // no per-reader basis rows. A run holding restricted material may author them
+  // only where the complete channel audience already has that material.
+  const writesDecisionPolicy = input.decisionPolicy !== undefined && input.decisionPolicy !== null
+  const writesDetails =
+    (input.label !== undefined && input.label.trim().length > 0)
+    || (input.topic !== undefined && input.topic.trim().length > 0)
+    || (input.description !== undefined && input.description.trim().length > 0)
+  if (writesDecisionPolicy || writesDetails) {
     requireConsumedSources(context)
     if ((await resolveToolPostBasis(context, input.channelId)).length > 0) {
-      throw new Error('I cannot copy restricted information into this channel’s decision policy.')
+      throw new Error(
+        writesDecisionPolicy
+          ? 'I cannot copy restricted information into this channel’s decision policy.'
+          : 'I cannot copy restricted information into this channel’s details.',
+      )
     }
   }
 
@@ -298,18 +308,23 @@ export const runChannelJoinTool = async (
   context: BuiltinToolRuntimeContext,
   input: { channelId: string },
 ): Promise<ToolExecutionResult> => {
-  const userId = requireActingUserId(context)
-  const organizationId = context.channel.organizationId
+  const member = await resolveLiveActingMember(context)
+  const { userId, organizationId, teamId } = member
   if (!input.channelId) {
     throw new Error('channelId is required.')
   }
 
   const channel = await context.prisma.channel.findFirst({
     where: {
-      id: input.channelId, organizationId, ...channelInTeamWhere(resolveRunTeamId(context), userId),
+      id: input.channelId,
+      organizationId,
+      deletedAt: null,
+      ...channelInTeamWhere(teamId, userId),
     },
     select: {
       label: true,
+      systemChannelType: true,
+      dashboardId: true,
       visibility: true,
       archivedAt: true,
       ...channelReferenceProjectSelect,
@@ -319,15 +334,24 @@ export const runChannelJoinTool = async (
   if (!channel) {
     throw new Error('Channel not found.')
   }
-  if (channel.visibility !== 'public' || channel.archivedAt) {
+  if (
+    channel.visibility !== 'public'
+    || channel.archivedAt
+    || channel.type !== 'standard'
+    || channel.systemChannelType !== null
+    || channel.dashboardId !== null
+  ) {
     throw new Error('Only active public channels can be joined.')
   }
 
-  const isOrgMember = await context.prisma.organizationMember.count({
-    where: { organizationId, userId },
-  })
-  if (!isOrgMember) {
-    throw new Error('You are not a member of this organization.')
+  const isStandaloneTeamChannel = !channel.project || channel.project.channelRoot
+  if (isStandaloneTeamChannel) {
+    const allowedTeamMember = await context.prisma.team.count({
+      where: { id: teamId, ...notGuestWhere(userId) },
+    })
+    if (allowedTeamMember === 0) {
+      throw new Error('Guests cannot join team-wide channels.')
+    }
   }
 
   await context.prisma.channelMember.upsert({

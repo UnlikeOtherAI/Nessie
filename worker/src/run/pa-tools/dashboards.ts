@@ -28,6 +28,7 @@ import {
 } from './dashboard-edit.js'
 
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
+import { admitRunAttachmentRead } from '../first-party-attachments.js'
 import { formatSection } from './tool-output.js'
 import {
   buildDashboardContext,
@@ -212,13 +213,35 @@ export const runDashboardSourceImportTool = async (
     ) {
       throw new Error('Choose one supported import format: JSON, CSV, XLSX, document, or article.')
     }
+    const sourceAttachmentId =
+      typeof args.sourceAttachmentId === 'string'
+        ? z.string().uuid().parse(args.sourceAttachmentId)
+        : undefined
+    if (sourceAttachmentId) {
+      const admitted = await admitRunAttachmentRead(context.prisma, {
+        organizationId: context.channel.organizationId,
+        channelId: context.channel.id,
+        owningTeamId: context.channel.owningTeamId ?? null,
+        actorContext: context.actorContext,
+        consumedSources: context.consumedSources,
+      }, sourceAttachmentId)
+      if (!admitted) {
+        throw new Error('Source attachment is not available.')
+      }
+    }
+    const consumedList = context.consumedSources?.list() ?? []
+    const accessBasis = consumedList.length > 0
+      ? consumedList
+      : sourceAttachmentId
+        ? [{ scopeType: 'user', scopeId: dashboardContext.actor.userId }]
+        : context.consumedSources
+          ? [{ scopeType: 'organization', scopeId: dashboardContext.actor.organizationId }]
+          : []
     const source = await services.importStaticSource(dashboardContext, {
       name: String(args.name ?? '').trim(),
       format: format as DashboardStaticImportFormat,
       content: String(args.content ?? ''),
-      ...(typeof args.sourceAttachmentId === 'string'
-        ? { originalAttachmentId: z.string().uuid().parse(args.sourceAttachmentId) }
-        : {}),
+      ...(sourceAttachmentId ? { originalAttachmentId: sourceAttachmentId } : {}),
       ...(typeof args.sourceReference === 'string'
         ? { sourceReference: z.string().trim().min(1).max(500).parse(args.sourceReference) }
         : {}),
@@ -226,10 +249,7 @@ export const runDashboardSourceImportTool = async (
       ...(args.provenance && typeof args.provenance === 'object' && !Array.isArray(args.provenance)
         ? { provenance: args.provenance as Record<string, unknown> }
         : {}),
-      accessBasis: context.consumedSources
-        ? (context.consumedSources.list().length > 0 ? context.consumedSources.list()
-          : [{ scopeType: 'organization', scopeId: dashboardContext.actor.organizationId }])
-        : [],
+      accessBasis,
       createdByType: 'agent',
     })
     return `Imported ${format.toUpperCase()} as static source "${source.name}" (id=${source.id}).`

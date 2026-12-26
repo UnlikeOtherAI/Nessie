@@ -26,10 +26,29 @@ import { commonBrowserWrites } from '../browser-control-actions.js'
 const OUTSIDER_SENDS: ReadonlySet<string> = new Set([
   EMAIL_SEND_TOOL_ID,
   'mailbox_send',
+  'mailbox_compose',
+  'gmail_draft_create',
+  'gmail_draft_update',
   'gmail_draft_send',
+  'm365_compose',
   'm365_send',
-  // A reply to a customer leaves the workspace for a stranger's inbox.
+  'calendar_event_create',
+  'calendar_event_update',
+  'calendar_event_cancel',
+  'calendar_event_respond',
+  'mail_calendar_rsvp',
+  'slack_message_post',
+  'teams_chat_message_send',
+  'teams_channel_message_send',
+  'excel_rows_append',
+  'excel_range_update',
+  'google_docs_create',
+  'google_docs_append',
+  'google_sheets_append',
+  'google_sheets_update',
+  // A reply or SMS to a customer leaves the workspace for a stranger's inbox/phone.
   CLIENTS_REPLY_TOOL_ID,
+  'clients_text',
   // A public reply is read by everyone who can see the post.
   SOCIAL_COMMENT_REPLY_TOOL_ID,
 ])
@@ -180,7 +199,16 @@ export const blocksPrivateConversationWrite = (input: {
     || (releasedByRequester(input.toolName, input.operatorVerb === true) && input.requesterReadsEverySource !== true)
   )
 
-const PUBLIC_NETWORK_TOOL_IDS = new Set(['web_search', 'web_fetch', 'web_picture_save', 'http_fetch'])
+const PUBLIC_NETWORK_TOOL_IDS = new Set([
+  'web_search',
+  'web_fetch',
+  'web_picture_save',
+  'http_fetch',
+  'connector_discover',
+  'connector_install',
+  'dashboard_source_probe',
+  'dashboard_source_create',
+])
 
 /** A direct document or Dev permission supplies no external recipient. */
 export const blocksExactSpaceEgress = (input: {

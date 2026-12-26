@@ -6,7 +6,9 @@ import {
   isPrivateBrowserHome,
   LIVE_SESSION_STATUSES,
   liveTabs,
+  markSessionAuthenticated,
   originOf,
+  recordAgentBrowserLogin,
   recordSecureEntryFailure,
   SECURE_ENTRY_TTL_MS,
   selectLiveTab,
@@ -23,12 +25,13 @@ import {
   asToolFailure,
   liveSession,
   poolFor,
+  recordBrowserDisclosure,
   withLockedLiveSession,
   type BrowserToolContext,
   type BrowserToolOutcome,
 } from './browser-tool-access.js'
 import { requestedSessionKind } from './browser-session-target.js'
-import { acquireCdp } from './session-pool.js'
+import { acquireCdp, originGateFor, writeOriginGate } from './session-pool.js'
 import { hasBrowserElement, resolveBrowserElement, invalidateCommonBrowserReferences } from './observed-references.js'
 
 /**
@@ -288,7 +291,8 @@ export const runSecretFill = async (
   try {
     const cdp = await acquireCdp(poolFor(deps), session.sessionId)
     if (!cdp) return LOST
-    return await withLockedLiveSession(deps, context, kind, session.sessionId, async (fresh, tx) => {
+    const confirmRef: { fn?: () => void } = {}
+    const outcome = await withLockedLiveSession(deps, context, kind, session.sessionId, async (fresh, tx) => {
       const entry = await findSecureEntry(tx, { fillId, organizationId: context.channel.organizationId })
       // Another agent's entry answers as none: its id says nothing to this one.
       if (!entry || entry.agentId !== context.agentId) return NO_ENTRY
@@ -329,10 +333,34 @@ export const runSecretFill = async (
       })
       if (value === null) return NO_ENTRY
       claimed = true
+      // A password entry marks the browser session as carrying authenticated state,
+      // stamps the origin gate and disclosure basis, and records a personal login.
+      if (store.kind === 'personal' && entry.requestedByUserId) {
+        await recordAgentBrowserLogin(tx, {
+          agentBrowserId: entry.agentBrowserId,
+          organizationId: context.channel.organizationId,
+          serviceHint: hostOf(entry.origin),
+          userId: entry.requestedByUserId,
+        })
+      }
+      await markSessionAuthenticated(tx, fresh.sessionId)
+      const gate = await originGateFor({ ...poolFor(deps), prisma: tx }, fresh.sessionId) ?? {
+        authenticatedOrigins: new Set<string>(),
+        currentUrl: entry.origin,
+        touchedAuthenticated: true,
+      }
+      gate.authenticatedOrigins.add(entry.origin)
+      gate.touchedAuthenticated = true
+      gate.currentUrl = entry.origin
+      confirmRef.fn = await writeOriginGate({ ...poolFor(deps), prisma: tx }, fresh.sessionId, gate)
+      const sharedTeamId = store.kind === 'team' ? (context.actorContext.tenant.teamId ?? null) : null
+      recordBrowserDisclosure(context, store.principalUserId, sharedTeamId)
       invalidateCommonBrowserReferences(cdp)
       await enterSecureValue(cdp, nodeId, value)
       return { output: `Entered into the password field on ${hostOf(entry.origin)}.`, success: true }
     })
+    confirmRef.fn?.()
+    return outcome
   } catch (error) {
     return asToolFailure(error, claimed)
   }

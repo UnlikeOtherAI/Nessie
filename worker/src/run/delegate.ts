@@ -103,6 +103,7 @@ export type DelegateExecuteContext = {
     gmailDraftSendApproved?: true,
     signal?: AbortSignal, expiresBy?: Date,
     hostedEmailSend?: import('./execute/hosted-email-send.js').HostedEmailSendCapability,
+    ticketPublicationReceipt?: import('@nessie/team-admin').TicketPublicationReceipt,
   ) => Promise<AgenticToolResult>
   builtinNames: ReadonlySet<string>
   recordMcpGuidePage?: (output: string) => Promise<void>
@@ -217,6 +218,17 @@ export const runInlineWorkerLoop = async (ctx: DelegateExecuteContext, run: {
             inputSummary: summarizeToolInput(toolArgs), success: false,
             output: typeof source === 'string' ? source : 'Local program discovery is unavailable.',
           }
+          const nested = { server: source.server, ...(source.executorId ? { executorId: source.executorId } : {}) }
+          const checked = await ctx.authorizeSubAgentTool('executor_mcp_tools', nested)
+          if (checked.decision !== 'allow') {
+            return checked.decision === 'deny'
+              ? checked.result
+              : {
+                inputSummary: summarizeToolInput(toolArgs),
+                output: 'This nested tool call requires approval from the main run.',
+                success: false,
+              }
+          }
           const answer = await ctx.localPrograms!.inspect(source, toolCallId,
             Number(toolArgs.cursor) || 0, toolArgs.query, effectSignal)
           if (answer.toolCallRecordId) await ctx.executorToolset?.finishCatalogRead(
@@ -261,23 +273,27 @@ export const runInlineWorkerLoop = async (ctx: DelegateExecuteContext, run: {
             success: false,
           }
       }
+      const dispatchArgs = authorization.executionArgs ?? canonical.args
       if (mcpExposedNames.has(toolName)) {
-        const dispatch = () => ctx.mcpToolset.dispatch(toolName, toolArgs, toolCallId, effectSignal)
+        const dispatch = () => ctx.mcpToolset.dispatch(
+          toolName, dispatchArgs, toolCallId, effectSignal, authorization.approvedAdvertisingWrite,
+        )
         return dispatch()
       }
       if (ctx.executorToolset?.handledNames.has(canonical.name) && ctx.executeExecutorTool) {
-        const dispatch = () => ctx.executeExecutorTool!(canonical.name, canonical.args,
+        const dispatch = () => ctx.executeExecutorTool!(canonical.name, dispatchArgs,
           toolCallId, authorization.toolActorContext, effectSignal, expiresBy)
         return dispatch()
       }
       if (ctx.builtinNames.has(toolName)) {
         const dispatch = () => ctx.executeBuiltinTool(
           toolName,
-          toolArgs,
+          dispatchArgs,
           toolCallId,
           authorization.toolActorContext,
           authorization.gmailDraftSendApproved,
           effectSignal, expiresBy, authorization.hostedEmailSend,
+          authorization.ticketPublicationReceipt,
         )
         return dispatch()
       }

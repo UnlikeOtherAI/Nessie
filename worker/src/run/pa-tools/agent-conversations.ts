@@ -11,7 +11,13 @@ import { publishMessageCreated } from '../execute/realtime.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { resolveActingMember, resolveEffectiveUserId, resolveRunTeamId } from './access.js'
 import { formatSection } from './tool-output.js'
-import { agentNotFound, describeRoom, describeStatus, resolveAddressableAgent, recordStructuralConversationDirectoryRead } from './agent-conversation-directory.js'
+import {
+  agentNotFound,
+  describeRoom,
+  describeStatus,
+  recordStructuralConversationDirectoryRead,
+  resolveAddressableAgent,
+} from './agent-conversation-directory.js'
 export { runAgentConversationStartTool, AgentConversationStartToolOutputSchema } from './agent-conversation-start.js'
 export type { AgentConversationStartToolOutput } from './agent-conversation-start.js'
 
@@ -199,13 +205,15 @@ export const runConversationReferenceTool = async (
         + 'you can reach and take the thread id from there.',
       )
     }
-    recordProjectNameRead(context, record)
+    const privateChannels = await recordStructuralConversationDirectoryRead(context, [record.channel.id])
+    const isPrivate = privateChannels.has(record.channel.id) && record.channel.id !== context.channel.id
+    if (!isPrivate) recordProjectNameRead(context, record)
     reference = {
       agentId: record.agentId,
       channelId: record.channel.id,
       threadId: record.id,
-      title: record.title,
-      storedTitle: neutralTitle(record),
+      title: isPrivate ? 'Private conversation' : record.title,
+      storedTitle: isPrivate ? 'Private conversation' : neutralTitle(record),
     }
   } else {
     // No person asking, so there is no visibility to borrow. The run is bounded

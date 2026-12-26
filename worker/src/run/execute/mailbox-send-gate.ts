@@ -44,10 +44,12 @@ export const evaluateMailboxSendGate = async (
   context: RunContext,
   input: { connectionId: string | null; effectiveUserId: string | null },
 ): Promise<MailboxSendGateDecision | null> => {
+  const teamId = context.channel.owningTeamId ?? context.channel.teamId
   const reachable = await listReachableMailboxes(prisma, {
     agentId: context.agent.id,
     effectiveUserId: input.effectiveUserId,
     organizationId: context.channel.organizationId,
+    ...(teamId ? { teamId } : {}),
   })
   // Resolve exactly as the tool will. If the call cannot name one mailbox the
   // tool refuses in words, and asking somebody to approve a send that cannot
@@ -99,8 +101,14 @@ export const buildMailboxSendApprovalHook = (
 ) =>
   async (input: { toolName: string; args: Record<string, unknown> }) => {
     if (input.toolName !== MAILBOX_SEND_TOOL_ID) return null
-    const connectionId =
+    const rawConnectionId =
       typeof input.args.connectionId === 'string' ? input.args.connectionId : null
+    const rawAccountId =
+      typeof input.args.accountId === 'string' ? input.args.accountId : null
+    if (rawConnectionId && rawAccountId && rawConnectionId !== rawAccountId) {
+      throw new Error('Choose one matching accountId / connectionId.')
+    }
+    const connectionId = rawConnectionId ?? rawAccountId
     const decision = await evaluateMailboxSendGate(prisma, context, {
       connectionId,
       effectiveUserId,

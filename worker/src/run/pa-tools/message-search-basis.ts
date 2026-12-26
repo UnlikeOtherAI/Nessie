@@ -51,7 +51,7 @@ export const unrestrictedMessagesOnly = { role: { not: 'system' }, basisScopes: 
  */
 export const recordMessageChannelRead = (
   context: Pick<BuiltinToolRuntimeContext, 'channel' | 'consumedSources'>,
-  channels: readonly { id: string; visibility: string }[],
+  channels: readonly { id: string; systemChannelType?: string | null; type?: string; visibility: string }[],
 ): void => {
   const sink = context.consumedSources
   if (!sink || channels.length === 0) {
@@ -59,7 +59,8 @@ export const recordMessageChannelRead = (
   }
 
   for (const channel of channels) {
-    if (channel.visibility === 'public') {
+    const isPrivateByKind = channel.type === 'dm' || Boolean(channel.systemChannelType)
+    if (!isPrivateByKind && channel.visibility === 'public') {
       recordOrganizationWideRead(sink, context.channel, channel.id)
       continue
     }

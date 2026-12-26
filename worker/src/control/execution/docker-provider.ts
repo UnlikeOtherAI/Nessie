@@ -11,6 +11,25 @@ import type {
   TerminationContext,
 } from './types.js'
 
+const DOCKER_IMAGE_REF = /^[a-zA-Z0-9][a-zA-Z0-9._/:@-]{0,511}$/
+const DOCKER_NAME = /^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}$/
+const DOCKER_KEY = /^[a-zA-Z0-9_][a-zA-Z0-9_.-]{0,127}$/
+const DOCKER_PORT = /^[a-zA-Z0-9.:/-]{1,64}$/
+
+const assertDockerArg = (value: string, pattern: RegExp, errorCode: string): string => {
+  if (!pattern.test(value)) {
+    throw new Error(errorCode)
+  }
+  return value
+}
+
+const assertDockerNoDashOrControl = (value: string, errorCode: string): string => {
+  if (!value || value.startsWith('-') || /[\0\r\n]/.test(value)) {
+    throw new Error(errorCode)
+  }
+  return value
+}
+
 const buildDockerCommandArgs = (value: unknown): string[] => {
   if (typeof value === 'string' && value.trim().length > 0) {
     return ['sh', '-lc', value]
@@ -31,8 +50,13 @@ const buildDockerProvisionArgs = (context: ProvisioningContext): string[] => {
   if (!image) {
     throw new Error('DOCKER_IMAGE_REQUIRED')
   }
+  assertDockerArg(image, DOCKER_IMAGE_REF, 'DOCKER_INVALID_IMAGE')
 
-  const name = parseString(config['containerName']) ?? buildDockerContainerName(context.instance.id)
+  const name = assertDockerArg(
+    parseString(config['containerName']) ?? buildDockerContainerName(context.instance.id),
+    DOCKER_NAME,
+    'DOCKER_INVALID_CONTAINER_NAME',
+  )
   const args = ['run', '-d', '--name', name]
 
   // System labels last, so a template's `labels` cannot overwrite them.
@@ -47,34 +71,42 @@ const buildDockerProvisionArgs = (context: ProvisioningContext): string[] => {
     }),
   }
   for (const [key, value] of Object.entries(labels)) {
+    assertDockerArg(key, DOCKER_KEY, 'DOCKER_INVALID_LABEL_KEY')
+    if (value.includes('\0')) throw new Error('DOCKER_INVALID_LABEL_VALUE')
     args.push('--label', `${key}=${value}`)
   }
 
   const env = parseStringRecord(config['env'])
   for (const [key, value] of Object.entries(env)) {
+    assertDockerArg(key, DOCKER_KEY, 'DOCKER_INVALID_ENV_KEY')
+    if (value.includes('\0')) throw new Error('DOCKER_INVALID_ENV_VALUE')
     args.push('--env', `${key}=${value}`)
   }
 
   const workdir = parseString(config['workingDir'])
   if (workdir) {
+    if (!workdir.startsWith('/') || /[\0\r\n]/.test(workdir)) {
+      throw new Error('DOCKER_INVALID_WORKDIR')
+    }
     args.push('--workdir', workdir)
   }
 
   const network = parseString(config['network'])
   if (network) {
-    args.push('--network', network)
+    args.push('--network', assertDockerArg(network, DOCKER_NAME, 'DOCKER_INVALID_NETWORK'))
   }
 
   for (const portMapping of parseStringArray(config['ports'])) {
-    args.push('--publish', portMapping)
+    args.push('--publish', assertDockerArg(portMapping, DOCKER_PORT, 'DOCKER_INVALID_PORT'))
   }
 
   for (const mount of parseStringArray(config['mounts'])) {
-    args.push('--volume', mount)
+    args.push('--volume', assertDockerNoDashOrControl(mount, 'DOCKER_INVALID_MOUNT'))
   }
 
   const entrypoint = parseString(config['entrypoint'])
   if (entrypoint) {
+    if (/[\0\r\n]/.test(entrypoint)) throw new Error('DOCKER_INVALID_ENTRYPOINT')
     args.push('--entrypoint', entrypoint)
   }
 
@@ -219,8 +251,13 @@ export const terminateDocker = async (
     return { metadata: {}, outcome: 'terminated' }
   }
 
+  const containerRef = assertDockerArg(
+    context.instance.providerInstanceRef,
+    DOCKER_NAME,
+    'DOCKER_INVALID_CONTAINER_REF',
+  )
   try {
-    await commandRunner('docker', ['rm', '-f', context.instance.providerInstanceRef])
+    await commandRunner('docker', ['rm', '-f', containerRef])
   } catch (error) {
     if (!(error instanceof Error) || !error.message.includes('No such container')) {
       throw error

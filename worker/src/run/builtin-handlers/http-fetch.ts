@@ -14,6 +14,14 @@ export { HttpFetchError } from './http-fetch-error.js'
 const DEFAULT_TIMEOUT_MS = 30_000
 const MAX_TIMEOUT_MS = 120_000
 const DEFAULT_MAX_BYTES = 5 * 1024 * 1024
+const MAX_HTTP_FETCH_BYTES = 10 * 1024 * 1024
+
+const SENSITIVE_REDIRECT_HEADERS = new Set([
+  'authorization',
+  'proxy-authorization',
+  'cookie',
+  'x-api-key',
+])
 
 const AuthSchema = z.object({
   kind: z.enum(['bearer', 'apiKey']),
@@ -30,7 +38,7 @@ const InputSchema = z.object({
   headers: z.record(z.string(), z.string()).optional(),
   body: z.union([z.string(), z.record(z.string(), z.unknown())]).optional(),
   timeoutMs: z.number().int().positive().max(MAX_TIMEOUT_MS).optional(),
-  maxBytes: z.number().int().positive().optional(),
+  maxBytes: z.number().int().positive().max(MAX_HTTP_FETCH_BYTES).optional(),
   auth: AuthSchema.optional(),
 })
 
@@ -170,8 +178,11 @@ export const runHttpFetch = async (
       pinnedFetch(url, requestInit, options?.resolveHost ? { resolveHost: options.resolveHost } : {}))
   const resolveHost = options?.resolveHost
   const timeoutMs = input.timeoutMs ?? DEFAULT_TIMEOUT_MS
-  const maxBytes = input.maxBytes ?? DEFAULT_MAX_BYTES
+  const maxBytes = Math.min(input.maxBytes ?? DEFAULT_MAX_BYTES, MAX_HTTP_FETCH_BYTES)
   const method = input.method
+  const customAuthHeaderLower = input.auth
+    ? (input.auth.headerName ?? (input.auth.kind === 'bearer' ? 'Authorization' : 'X-API-Key')).toLowerCase()
+    : null
 
   const safeUrl = await assertHttpFetchSafeUrl(input.url, { resolveHost })
 
@@ -199,18 +210,37 @@ export const runHttpFetch = async (
   })
 
   // Honour 'manual' redirect handling: any redirect target must pass the same
-  // scheme + SSRF checks as the initial URL. We follow exactly one hop to keep
-  // behaviour predictable.
+  // scheme + SSRF checks as the initial URL, strip credentials on cross-origin
+  // hops, and downgrade 301/302/303 bodies per RFC 9110. We follow at most one
+  // hop to keep behaviour predictable.
   if (response.status >= 300 && response.status < 400) {
     const location = response.headers.get('location')
     if (location) {
+      await response.body?.cancel().catch(() => undefined)
       const redirectUrl = await assertHttpFetchSafeUrl(new URL(location, safeUrl), {
         resolveHost,
       })
+      const sameOrigin = redirectUrl.origin === safeUrl.origin
+      const downgradeToGet =
+        response.status === 303
+        || ((response.status === 301 || response.status === 302) && method === 'POST')
+      const redirectMethod = downgradeToGet ? 'GET' : method
+      const redirectBody = downgradeToGet ? undefined : body
+      const redirectHeaders: Record<string, string> = {}
+      for (const [key, value] of Object.entries(headers)) {
+        const lower = key.toLowerCase()
+        if (!sameOrigin && (SENSITIVE_REDIRECT_HEADERS.has(lower) || lower === customAuthHeaderLower)) {
+          continue
+        }
+        if (downgradeToGet && (lower === 'content-type' || lower === 'content-length')) {
+          continue
+        }
+        redirectHeaders[key] = value
+      }
       const followed = await fetchImpl(redirectUrl, {
-        method,
-        headers,
-        body,
+        method: redirectMethod,
+        headers: redirectHeaders,
+        body: redirectBody,
         redirect: 'manual',
         signal: AbortSignal.timeout(timeoutMs),
       })

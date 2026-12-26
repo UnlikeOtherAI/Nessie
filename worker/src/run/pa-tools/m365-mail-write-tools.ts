@@ -249,8 +249,23 @@ export const runM365SendTool = async (
   const { accountId, userId } = await resolveM365AccountForAgent(context, 'mail.send', args.accountId)
   const consumed = await hasConsumedM365SendApproval(context, {
     connectionId: accountId,
-    draftId: args.draftId,
-    expectedFingerprint: args.expectedFingerprint,
+    ...(args.draftId
+      ? { draftId: args.draftId, expectedFingerprint: args.expectedFingerprint }
+      : {
+          directArgs: {
+            attachmentIds: args.attachmentIds,
+            bcc: args.bcc,
+            body: args.body,
+            cc: args.cc,
+            documentIds: args.documentIds,
+            format: args.format,
+            forwardedAttachments: args.forwardedAttachments,
+            inReplyTo: args.inReplyTo,
+            replyToThreadId: args.replyToThreadId,
+            subject: args.subject,
+            to: args.to,
+          },
+        }),
   }, userId)
   if (!consumed) {
     throw new Error('Explicit human approval is required before sending this Microsoft 365 email.')

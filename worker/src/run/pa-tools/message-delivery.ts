@@ -1,4 +1,5 @@
-import { Prisma } from '@prisma/client'
+import { Prisma, type PrismaClient } from '@prisma/client'
+import { isRelinkableAttachment } from '@nessie/dashboard'
 import { notificationPreview } from '@nessie/runtime'
 import { captureUserMessageMemory } from '@nessie/memory'
 import {
@@ -194,16 +195,48 @@ const deliverToolMessage = async (
     if (attachmentIds.length > 0) {
       // Match the REST send boundary: an assistant acts as its effective user,
       // never as the agent row, and can only publish that user's own pending
-      // uploads. Rejecting a partial claim keeps the model from reporting an
-      // image as sent when a guessed, linked, or foreign attachment was not.
+      // unlinked uploads. Rejecting any linked, versioned, or non-relinkable
+      // attachment prevents hijacking task/email/knowledge/tool-image files.
+      const pendingCandidates = await tx.attachment.findMany({
+        where: {
+          id: { in: attachmentIds },
+          messageId: null,
+          executorCommandId: null,
+          commsMessageId: null,
+          taskId: null,
+          emailMessageId: null,
+          knowledgePageId: null,
+          organizationId: context.channel.organizationId,
+          uploaderId: userId,
+        },
+        select: { id: true, executorCommandId: true, commsMessageId: true },
+      })
+      const linkedToKnowledgeVersion = pendingCandidates.length === attachmentIds.length
+        ? await tx.knowledgePageVersion.count({ where: { attachmentId: { in: attachmentIds } } })
+        : 1
+      let allRelinkable = pendingCandidates.length === attachmentIds.length && linkedToKnowledgeVersion === 0
+      if (allRelinkable) {
+        for (const candidate of pendingCandidates) {
+          if (!(await isRelinkableAttachment(tx as unknown as PrismaClient, candidate))) {
+            allRelinkable = false
+            break
+          }
+        }
+      }
+      if (!allRelinkable) {
+        throw new Error(
+          'Each attachment must be one of your own still-unlinked uploads in this organization.',
+        )
+      }
       const linked = await tx.attachment.updateMany({
         where: {
           id: { in: attachmentIds },
           messageId: null,
-          // An executor command's image is the run's, not a pending upload.
           executorCommandId: null,
-          // A file sent to a Clients customer is that conversation's.
           commsMessageId: null,
+          taskId: null,
+          emailMessageId: null,
+          knowledgePageId: null,
           organizationId: context.channel.organizationId,
           uploaderId: userId,
         },

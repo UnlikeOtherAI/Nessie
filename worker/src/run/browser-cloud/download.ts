@@ -119,6 +119,7 @@ export const downloadFromBrowser = async (
       }
       return {
         base64: btoa(binary),
+        finalUrl: response.url || '',
         mime: response.headers.get('content-type') || 'application/octet-stream',
         disposition: response.headers.get('content-disposition'),
       }
@@ -128,6 +129,7 @@ export const downloadFromBrowser = async (
 
   const value = (fetched.result as { value?: unknown } | undefined)?.value as {
     base64?: unknown
+    finalUrl?: unknown
     mime?: unknown
     disposition?: unknown
     error?: unknown
@@ -138,13 +140,33 @@ export const downloadFromBrowser = async (
     return { output: `That file could not be downloaded (${reason}).`, success: false }
   }
 
+  const finalUrl = typeof value.finalUrl === 'string' && value.finalUrl.length > 0 ? value.finalUrl : absolute
+  if (!finalUrl.startsWith('https://')) {
+    return { output: 'Only https downloads are allowed.', success: false }
+  }
+  if (input.gate?.touchedAuthenticated) {
+    try {
+      const finalOrigin = new URL(finalUrl).origin
+      if (!originIsAuthenticated(finalOrigin, input.gate.authenticatedOrigins)) {
+        return {
+          output:
+            `This browser is signed in elsewhere, and ${finalOrigin} is not one of those `
+            + 'sites. Downloading from it is blocked.',
+          success: false,
+        }
+      }
+    } catch {
+      return { output: 'That link could not be read.', success: false }
+    }
+  }
+
   const bytes = Buffer.from(value.base64, 'base64')
   if (bytes.byteLength === 0) {
     return { output: 'That download was empty.', success: false }
   }
 
   const mime = typeof value.mime === 'string' ? value.mime.split(';')[0]!.trim() : 'application/octet-stream'
-  const filename = filenameFrom(absolute, typeof value.disposition === 'string' ? value.disposition : null)
+  const filename = filenameFrom(finalUrl, typeof value.disposition === 'string' ? value.disposition : null)
 
   const ownerId = resolveEffectiveUserId(context)
   const { attachment } = await fileServiceFor(context.prisma).store({

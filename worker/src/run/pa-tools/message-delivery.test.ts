@@ -20,12 +20,20 @@ type AttachmentUpdate = {
   where: {
     id: { in: string[] }
     messageId: null
+    executorCommandId: null
+    commsMessageId: null
+    taskId: null
+    emailMessageId: null
+    knowledgePageId: null
     organizationId: string
     uploaderId: string
   }
 }
 
-const makeHarness = (linkedCount: number) => {
+const makeHarness = (
+  linkedCount: number,
+  options: { nonRelinkable?: boolean; knowledgeVersionCount?: number } = {},
+) => {
   const attachmentUpdates: AttachmentUpdate[] = []
   const published: Array<{ data: Record<string, unknown> }> = []
   const messages: Array<{ data: Record<string, unknown> }> = []
@@ -38,11 +46,18 @@ const makeHarness = (linkedCount: number) => {
   }
   const tx = {
     attachment: {
+      findMany: async () => [{ id: ATTACHMENT_ID, executorCommandId: null, commsMessageId: null }],
       updateMany: async (input: AttachmentUpdate) => {
         attachmentUpdates.push(input)
         return { count: linkedCount }
       },
     },
+    knowledgePageVersion: { count: async () => options.knowledgeVersionCount ?? 0 },
+    toolImageAttachment: { count: async () => (options.nonRelinkable ? 1 : 0) },
+    personalAssistantPortrait: { count: async () => 0 },
+    financeNativeArtifactOutput: { count: async () => 0 },
+    financeCashReceipt: { count: async () => 0 },
+    financeCashStatement: { count: async () => 0 },
     message: {
       create: async (input: { data: Record<string, unknown> }) => {
         messages.push(input)
@@ -115,6 +130,9 @@ test('send_message links the acting user\'s pending image upload to its new mess
       executorCommandId: null,
       // A file sent to a Clients customer is that conversation's.
       commsMessageId: null,
+      taskId: null,
+      emailMessageId: null,
+      knowledgePageId: null,
       organizationId: ORGANIZATION_ID,
       uploaderId: USER_ID,
     },
@@ -136,6 +154,21 @@ test('send_message refuses a foreign or already-linked attachment instead of cla
 
   assert.equal(attachmentUpdates.length, 1)
   assert.equal(published.length, 0, 'a rejected attachment claim is not announced')
+})
+
+test('send_message refuses non-relinkable or knowledge-versioned attachments before linking', async () => {
+  for (const options of [{ nonRelinkable: true }, { knowledgeVersionCount: 1 }]) {
+    const { attachmentUpdates, context, published } = makeHarness(1, options)
+    await assert.rejects(
+      () => runSendMessageTool(context, {
+        attachmentIds: [ATTACHMENT_ID],
+        content: 'Here is a file.',
+      }),
+      /Each attachment must be one of your own still-unlinked uploads/,
+    )
+    assert.equal(attachmentUpdates.length, 0)
+    assert.equal(published.length, 0)
+  }
 })
 
 

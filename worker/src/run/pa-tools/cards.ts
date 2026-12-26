@@ -8,6 +8,7 @@ import {
 } from '@nessie/schemas'
 
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
+import { admitRunAttachmentRead } from '../first-party-attachments.js'
 import { ToolArgumentsError } from '../tool-util.js'
 import { postAgentCard } from './agent-card-post.js'
 import { assertCardSecretDestinations } from './card-secrets.js'
@@ -38,39 +39,19 @@ const assertReachableImages = async (
   )
   if (attachmentIds.length === 0) return
 
-  const readerId =
-    context.actorContext.actor.actorType === 'user'
-      ? context.actorContext.actor.actorId
-      : context.actorContext.actionContext.effectiveUserId ?? null
-
   for (const attachmentId of attachmentIds) {
-    const attachment = await context.prisma.attachment.findUnique({
-      select: { id: true, messageId: true, mime: true, organizationId: true },
-      where: { id: attachmentId },
-    })
-    if (
-      !attachment
-      || attachment.organizationId !== context.channel.organizationId
-      || !attachment.messageId
-    ) {
+    const attachment = await admitRunAttachmentRead(context.prisma, {
+      organizationId: context.channel.organizationId,
+      channelId: context.channel.id,
+      owningTeamId: context.channel.owningTeamId ?? null,
+      actorContext: context.actorContext,
+      consumedSources: context.consumedSources,
+    }, attachmentId)
+    if (!attachment || !attachment.messageId) {
       throw new Error(`Attachment ${attachmentId} is not available to show on a card.`)
     }
     if (!attachment.mime.startsWith('image/')) {
       throw new Error(`Attachment ${attachmentId} is not an image.`)
-    }
-    const visibleMessage = await context.prisma.message.findFirst({
-      select: { id: true },
-      where: {
-        id: attachment.messageId,
-        thread: {
-          channel: readerId
-            ? { members: { some: { userId: readerId } }, organizationId: attachment.organizationId }
-            : { id: context.channel.id, organizationId: attachment.organizationId },
-        },
-      },
-    })
-    if (!visibleMessage) {
-      throw new Error(`Attachment ${attachmentId} is not available to show on a card.`)
     }
   }
 }

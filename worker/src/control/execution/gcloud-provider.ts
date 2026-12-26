@@ -2,6 +2,16 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { runCommand } from './command-runner.js'
+import {
+  assertGcloudIdentifier,
+  assertGcloudResourcePath,
+  assertGcloudScopes,
+  assertGcloudServiceAccount,
+  assertGcloudTags,
+  buildGcloudRunJobArgs,
+  encodeGcloudKeyValueFlag,
+} from './gcloud-validation.js'
+export { buildGcloudRunJobArgs } from './gcloud-validation.js'
 import { mergeLaunchConfig } from './launch-config.js'
 import { buildGcloudInstanceName, buildGcloudLabels, sanitizeNamePart } from './naming.js'
 import { parseString, parseStringArray, parseStringRecord } from './stored-json.js'
@@ -12,65 +22,6 @@ import type {
   ProvisioningContext,
   TerminationContext,
 } from './types.js'
-
-export const buildGcloudRunJobArgs = (input: {
-  env: Record<string, string>
-  image: string
-  jobName: string
-  maxRetries?: string
-  projectId: string
-  region: string
-  tasks?: string
-}): { deployArgs: string[]; executeArgs: string[] } => {
-  const deployArgs = [
-    'run',
-    'jobs',
-    'deploy',
-    input.jobName,
-    '--project',
-    input.projectId,
-    '--region',
-    input.region,
-    '--image',
-    input.image,
-    '--quiet',
-    '--format=json',
-  ]
-
-  if (Object.keys(input.env).length > 0) {
-    deployArgs.push(
-      '--set-env-vars',
-      Object.entries(input.env)
-        .map(([key, value]) => `${key}=${value}`)
-        .join(','),
-    )
-  }
-
-  if (input.tasks) {
-    deployArgs.push('--tasks', input.tasks)
-  }
-
-  if (input.maxRetries) {
-    deployArgs.push('--max-retries', input.maxRetries)
-  }
-
-  return {
-    deployArgs,
-    executeArgs: [
-      'run',
-      'jobs',
-      'execute',
-      input.jobName,
-      '--project',
-      input.projectId,
-      '--region',
-      input.region,
-      '--wait',
-      '--quiet',
-      '--format=json',
-    ],
-  }
-}
 
 export const probeGcloud = async (): Promise<ProviderProbe> => {
   try {
@@ -249,7 +200,9 @@ const buildGcloudVmArgs = async (
   if (!target) {
     throw new Error('GCLOUD_VM_PROJECT_AND_ZONE_REQUIRED')
   }
-  const { name, projectId, zone } = target
+  const name = assertGcloudIdentifier(target.name, 'instance_name')
+  const projectId = assertGcloudIdentifier(target.projectId, 'project_id')
+  const zone = assertGcloudIdentifier(target.zone, 'zone')
 
   const args = [
     'compute',
@@ -264,7 +217,10 @@ const buildGcloudVmArgs = async (
     '--format=json',
   ]
 
-  const machineType = parseString(config['machineType']) ?? 'e2-standard-2'
+  const machineType = assertGcloudResourcePath(
+    parseString(config['machineType']) ?? 'e2-standard-2',
+    'machine_type',
+  )
   args.push('--machine-type', machineType)
 
   const sourceMachineImage = parseString(config['sourceMachineImage'])
@@ -273,38 +229,43 @@ const buildGcloudVmArgs = async (
   const imageFamily = parseString(config['imageFamily'])
 
   if (sourceMachineImage) {
-    args.push('--source-machine-image', sourceMachineImage)
+    args.push('--source-machine-image', assertGcloudResourcePath(sourceMachineImage, 'source_machine_image'))
   } else if (image) {
-    args.push('--image', image)
+    args.push('--image', assertGcloudResourcePath(image, 'image'))
     if (imageProject) {
-      args.push('--image-project', imageProject)
+      args.push('--image-project', assertGcloudIdentifier(imageProject, 'image_project'))
     }
   } else if (imageFamily && imageProject) {
-    args.push('--image-family', imageFamily, '--image-project', imageProject)
+    args.push(
+      '--image-family',
+      assertGcloudIdentifier(imageFamily, 'image_family'),
+      '--image-project',
+      assertGcloudIdentifier(imageProject, 'image_project'),
+    )
   } else {
     throw new Error('GCLOUD_VM_IMAGE_REQUIRED')
   }
 
   const serviceAccount = parseString(config['serviceAccount'])
   if (serviceAccount) {
-    args.push('--service-account', serviceAccount)
+    args.push('--service-account', assertGcloudServiceAccount(serviceAccount))
   }
 
   const network = parseString(config['network'])
   if (network) {
-    args.push('--network', network)
+    args.push('--network', assertGcloudResourcePath(network, 'network'))
   }
   const subnet = parseString(config['subnet'])
   if (subnet) {
-    args.push('--subnet', subnet)
+    args.push('--subnet', assertGcloudResourcePath(subnet, 'subnet'))
   }
 
-  const scopes = parseStringArray(config['scopes'])
+  const scopes = assertGcloudScopes(parseStringArray(config['scopes']))
   if (scopes.length > 0) {
     args.push('--scopes', scopes.join(','))
   }
 
-  const tags = parseStringArray(config['tags'])
+  const tags = assertGcloudTags(parseStringArray(config['tags']))
   if (tags.length > 0) {
     args.push('--tags', tags.join(','))
   }
@@ -335,12 +296,7 @@ const buildGcloudVmArgs = async (
     nessie_instance_id: context.instance.id,
   }
   if (Object.keys(metadata).length > 0) {
-    args.push(
-      '--metadata',
-      Object.entries(metadata)
-        .map(([key, value]) => `${key}=${value}`)
-        .join(','),
-    )
+    args.push('--metadata', encodeGcloudKeyValueFlag(metadata, 'metadata'))
   }
 
   const cleanup: Array<() => Promise<void>> = []
@@ -448,23 +404,18 @@ export const terminateGcloud = async (
   }
 
   const parts = ref.split(':')
-  if (parts.length < 5 || parts[0] !== 'gcloud') {
+  if (parts.length !== 5 || parts[0] !== 'gcloud') {
     return { metadata: {}, outcome: 'terminated' }
   }
 
   if (parts[1] === 'vm') {
-    const [, , projectId, zone, name] = parts
+    const projectId = assertGcloudIdentifier(parts[2]!, 'project_id')
+    const zone = assertGcloudIdentifier(parts[3]!, 'zone')
+    const name = assertGcloudIdentifier(parts[4]!, 'instance_name')
     try {
       await runCommand('gcloud', [
-        'compute',
-        'instances',
-        'delete',
-        name!,
-        '--project',
-        projectId!,
-        '--zone',
-        zone!,
-        '--quiet',
+        'compute', 'instances', 'delete', name,
+        '--project', projectId, '--zone', zone, '--quiet',
       ])
     } catch (error) {
       if (!(error instanceof Error) || !error.message.toLowerCase().includes('not found')) {
@@ -473,28 +424,18 @@ export const terminateGcloud = async (
     }
 
     return {
-      metadata: {
-        instanceName: name,
-        projectId,
-        terminatedBy: 'gcloud',
-        zone,
-      },
+      metadata: { instanceName: name, projectId, terminatedBy: 'gcloud', zone },
       outcome: 'terminated',
     }
   }
 
-  const [, , projectId, region, jobName] = parts
+  const projectId = assertGcloudIdentifier(parts[2]!, 'project_id')
+  const region = assertGcloudIdentifier(parts[3]!, 'region')
+  const jobName = assertGcloudIdentifier(parts[4]!, 'job_name')
   try {
     await runCommand('gcloud', [
-      'run',
-      'jobs',
-      'delete',
-      jobName!,
-      '--project',
-      projectId!,
-      '--region',
-      region!,
-      '--quiet',
+      'run', 'jobs', 'delete', jobName,
+      '--project', projectId, '--region', region, '--quiet',
     ])
   } catch (error) {
     if (!(error instanceof Error) || !error.message.toLowerCase().includes('not found')) {
@@ -503,12 +444,7 @@ export const terminateGcloud = async (
   }
 
   return {
-    metadata: {
-      jobName,
-      projectId,
-      region,
-      terminatedBy: 'gcloud',
-    },
+    metadata: { jobName, projectId, region, terminatedBy: 'gcloud' },
     outcome: 'terminated',
   }
 }

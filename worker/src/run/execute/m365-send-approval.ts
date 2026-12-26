@@ -51,6 +51,32 @@ export const FrozenM365SendArgsSchema = z.discriminatedUnion('mode', [
 
 type FrozenM365SendArgs = z.infer<typeof FrozenM365SendArgsSchema>
 
+const canonicalDirectSendPayload = (input: {
+  attachmentIds?: unknown
+  bcc?: unknown
+  body?: unknown
+  cc?: unknown
+  documentIds?: unknown
+  format?: unknown
+  forwardedAttachments?: unknown
+  inReplyTo?: unknown
+  replyToThreadId?: unknown
+  subject?: unknown
+  to?: unknown
+}) => ({
+  attachmentIds: input.attachmentIds ?? null,
+  bcc: input.bcc ?? null,
+  body: input.body ?? null,
+  cc: input.cc ?? null,
+  documentIds: input.documentIds ?? null,
+  format: input.format ?? null,
+  forwardedAttachments: input.forwardedAttachments ?? null,
+  inReplyTo: input.inReplyTo ?? null,
+  replyToThreadId: input.replyToThreadId ?? null,
+  subject: input.subject ?? null,
+  to: input.to ?? null,
+})
+
 const ApprovalResumeSchema = z.object({ args: FrozenM365SendArgsSchema }).passthrough()
 
 export class M365ApprovalResumeError extends Error {
@@ -183,6 +209,12 @@ export const resolveFrozenM365SendApproval = async (
     ) {
       throw new M365ApprovalResumeError()
     }
+  } else {
+    const reqDraftId = typeof args.draftId === 'string' ? args.draftId : null
+    const reqAccountId = typeof args.accountId === 'string' ? args.accountId : null
+    if (reqDraftId || (reqAccountId && value.accountId && reqAccountId !== value.accountId)) {
+      throw new M365ApprovalResumeError()
+    }
   }
   const verified = await verifyToolApprovalProof(prisma, {
     approvalId: approval.approvalId,
@@ -213,7 +245,24 @@ export const resolveFrozenM365SendApproval = async (
 
 export const hasConsumedM365SendApproval = async (
   context: BuiltinToolRuntimeContext,
-  input: { connectionId: string; draftId?: string; expectedFingerprint?: string },
+  input: {
+    connectionId: string
+    directArgs?: {
+      attachmentIds?: unknown
+      bcc?: unknown
+      body?: unknown
+      cc?: unknown
+      documentIds?: unknown
+      format?: unknown
+      forwardedAttachments?: unknown
+      inReplyTo?: unknown
+      replyToThreadId?: unknown
+      subject?: unknown
+      to?: unknown
+    }
+    draftId?: string
+    expectedFingerprint?: string
+  },
   ownerUserId: string,
 ): Promise<boolean> => {
   const proof = context.actorContext.approval
@@ -242,8 +291,14 @@ export const hasConsumedM365SendApproval = async (
       || (input.expectedFingerprint && value.expectedFingerprint !== input.expectedFingerprint)) {
       return false
     }
-  } else if (value.accountId && value.accountId !== input.connectionId) {
-    return false
+  } else {
+    if (input.draftId || !input.directArgs) return false
+    if (value.accountId && value.accountId !== input.connectionId) return false
+    const expectedHash = hashJsonValue(canonicalDirectSendPayload(value))
+    const actualHash = hashJsonValue(canonicalDirectSendPayload(input.directArgs))
+    if (expectedHash !== actualHash) {
+      return false
+    }
   }
   const run = await context.prisma.run.findUnique({
     where: { id: context.run.id },

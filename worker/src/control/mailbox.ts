@@ -133,18 +133,27 @@ export const dispatchNextMailboxMessage = async (
     } as const)
 
   let requesterIdentity = message.uoaIdentity
-  if (message.workflowRunId && message.workflowStepRunId && message.actorType === 'user') {
+  if (message.workflowRunId && message.workflowStepRunId) {
     const source = await loadWorkflowExecutionActorContext(prisma, message.workflowRunId)
     const roomTeam = await resolveChannelOwningTeamId(prisma, {
       channelId: thread.channelId, organizationId: message.organizationId,
     })
-    if (source.actor.actorType !== 'user' || source.actor.actorId !== message.actorId
-      || source.tenant.organizationId !== message.organizationId || !roomTeam
-      || (source.tenant.teamId ?? source.actionContext.teamId) !== roomTeam) {
+    const sourceTeam = source.tenant.teamId ?? source.actionContext.teamId ?? null
+    if (
+      source.tenant.organizationId !== message.organizationId
+      || !roomTeam
+      || (sourceTeam !== null && sourceTeam !== roomTeam)
+    ) {
       await deadLetterMailboxMessage(prisma, message)
       return true
     }
-    requesterIdentity = source.actionContext.uoaIdentity ?? null
+    if (message.actorType === 'user') {
+      if (source.actor.actorType !== 'user' || source.actor.actorId !== message.actorId || sourceTeam !== roomTeam) {
+        await deadLetterMailboxMessage(prisma, message)
+        return true
+      }
+      requesterIdentity = source.actionContext.uoaIdentity ?? null
+    }
   }
   const baseActorContext = buildMailboxActorContext({
     actorId: message.actorId ?? message.fromAgentId ?? message.toAgentId,
