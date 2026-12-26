@@ -65,6 +65,7 @@
       "<strong>Menunggu orang menjawab</strong>: agen mengajukan pertanyaan atau membutuhkan persetujuan.",
       "<strong>Menunggu tiket lain</strong>: tiket yang menjadi sandarannya belum selesai.",
       "<strong>Sudah digabung, tetapi masih Sedang dikerjakan</strong>: kodenya sudah digabung, tetapi tiketnya belum ditutup.",
+      "<strong>Model AI agen tidak tersedia</strong> atau <strong>Proses terakhir agen gagal</strong>: agen mencoba mengerjakan tiket, tetapi tidak bisa. Agen akan mencoba lagi dalam satu jam.",
       "<strong>Agen belum mulai</strong> atau <strong>Agen berhenti mengerjakannya</strong>: tiket dimiliki agen, tetapi tidak ada pekerjaan yang berjalan.",
       "<strong>Tidak ada yang menggerakkannya</strong>: agen sedang mengerjakan tiket, tetapi tidak ada yang terjadi setidaknya selama satu jam dan tidak ada rencana.",
       "<strong>Tidak ada aktivitas</strong>: tidak seorang pun menyentuh tiket selama tiga hari."

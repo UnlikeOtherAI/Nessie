@@ -65,6 +65,7 @@
       "<strong>Čaka na odgovor osebe</strong>: agent je postavil vprašanje ali potrebuje odobritev.",
       "<strong>Čaka na drugo nalogo</strong>: naloga, od katere je odvisna, ni končana.",
       "<strong>Združeno, a še vedno V teku</strong>: koda je združena, naloga pa ni bila zaprta.",
+      "<strong>Model UI agenta ni na voljo</strong> ali <strong>Zadnji zagon agenta ni uspel</strong>: agent je poskusil delati na nalogi, vendar ni mogel. V eni uri bo poskusil znova.",
       "<strong>Agent še ni začel</strong> ali <strong>Agent je nehal delati na tem</strong>: naloga pripada agentu, vendar nobeno delo ne teče.",
       "<strong>Nič je ne premika</strong>: agent dela na nalogi, vendar se vsaj eno uro ni nič zgodilo in nič ni načrtovano.",
       "<strong>Ni aktivnosti</strong>: nihče se naloge tri dni ni dotaknil."

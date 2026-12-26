@@ -85,6 +85,40 @@ runDatabaseTest('the check tells idle, planned, asked, blocked and running work 
   assert.deepEqual(await reasons(), [])
 })
 
+runDatabaseTest('an agent whose runs fail is listed at once, until a run ends well or one is on its way', async (t) => {
+  const prisma = new PrismaClient()
+  const s = await seedTicketWork(prisma)
+  t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
+  const { task, work } = await startWork(prisma, s, new Set())
+  const stalls = async () => (await read(prisma, s, later(20)))
+    .map(({ reason, since, taskId }) => ({ reason, since, taskId }))
+  const endRun = (status: 'completed' | 'failed', finishedAt: Date, reason?: string) => prisma.run.create({ data: {
+    agentId: s.agentId, threadId: work.threadId, ticketWorkId: work.id, status, finishedAt,
+    ...(reason ? { tasks: { create: { organizationId: s.organizationId, title: 'Run', status: 'failed',
+      events: { create: { eventType: 'run.failed', payload: { message: 'refused', reason } } } } } } : {}),
+  } })
+  await prisma.agentReminder.create({ data: {
+    agentId: s.agentId, threadId: work.threadId, workId: work.id, dueAt: later(30), note: 'CI',
+  } })
+
+  await endRun('completed', later(1))
+  assert.deepEqual(await stalls(), [])
+  const first = later(2)
+  await endRun('failed', first)
+  assert.deepEqual(await stalls(), [{ reason: 'failing', since: first, taskId: task.id }])
+  await endRun('failed', later(3), 'provider_connection_unavailable')
+  assert.deepEqual(await stalls(), [{ reason: 'model_unavailable', since: first, taskId: task.id }])
+  await endRun('failed', later(4), 'overloaded')
+  assert.deepEqual(await stalls(), [{ reason: 'failing', since: first, taskId: task.id }], 'the last failure says why')
+
+  const retry = await prisma.run.create({ data: {
+    agentId: s.agentId, threadId: work.threadId, ticketWorkId: work.id, status: 'pending',
+  } })
+  assert.deepEqual(await stalls(), [], 'the next run is on its way')
+  await prisma.run.update({ where: { id: retry.id }, data: { status: 'completed', finishedAt: later(5) } })
+  assert.deepEqual(await stalls(), [])
+})
+
 runDatabaseTest('ticket_list needsAttention gives an agent the stalled tickets with their reasons', async (t) => {
   const prisma = new PrismaClient()
   const s = await seedTicketWork(prisma)

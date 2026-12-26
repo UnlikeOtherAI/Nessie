@@ -65,6 +65,7 @@
       "<strong>Ootab inimese vastust</strong>: agent on esitanud küsimuse või vajab kinnitust.",
       "<strong>Ootab teist piletit</strong>: pilet, millest see sõltub, pole valmis.",
       "<strong>Ühendatud, kuid veel Töös</strong>: kood on ühendatud, aga piletit ei suletud.",
+      "<strong>Agendi tehisintellekti mudel pole saadaval</strong> või <strong>Agendi viimane käitus ebaõnnestus</strong>: agent püüdis piletiga töötada, kuid ei saanud. Ta proovib tunni aja jooksul uuesti.",
       "<strong>Agent pole alustanud</strong> või <strong>Agent lõpetas selle töötamise</strong>: pilet kuulub agendile, kuid ükski töö ei käi.",
       "<strong>Miski ei liiguta seda</strong>: agent töötab piletiga, kuid vähemalt tund aega pole midagi juhtunud ja midagi pole planeeritud.",
       "<strong>Tegevust pole</strong>: keegi pole piletit kolme päeva jooksul puudutanud."

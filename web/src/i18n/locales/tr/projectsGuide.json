@@ -65,6 +65,7 @@
       "<strong>Bir kişinin yanıt vermesini bekliyor</strong>: bir ajan soru sormuş ya da onay gerekiyor.",
       "<strong>Başka bir görevi bekliyor</strong>: bağlı olduğu bir görev bitmemiş.",
       "<strong>Birleştirildi, ama hâlâ Devam ediyor</strong>: kod birleştirilmiş, ama görev kapatılmamış.",
+      "<strong>Ajanın yapay zekâ modeli kullanılamıyor</strong> ya da <strong>Ajanın son çalıştırması başarısız oldu</strong>: ajan görev üzerinde çalışmayı denedi ama yapamadı. Bir saat içinde yeniden dener.",
       "<strong>Ajan henüz başlamadı</strong> ya da <strong>Ajan üzerinde çalışmayı bıraktı</strong>: görev bir ajana ait, ama hiçbir iş çalışmıyor.",
       "<strong>Onu ilerleten bir şey yok</strong>: bir ajan görev üzerinde çalışıyor, ama en az bir saattir hiçbir şey olmadı ve planlanmış bir şey yok.",
       "<strong>Etkinlik yok</strong>: üç gündür kimse göreve dokunmadı."

@@ -65,6 +65,7 @@
       "<strong>Czeka na odpowiedź osoby</strong>: agent zadał pytanie albo potrzebuje zatwierdzenia.",
       "<strong>Czeka na inne zgłoszenie</strong>: zgłoszenie, od którego zależy, nie jest skończone.",
       "<strong>Scalone, ale nadal W toku</strong>: kod został scalony, ale zgłoszenia nie zamknięto.",
+      "<strong>Model AI agenta jest niedostępny</strong> albo <strong>Ostatnie uruchomienie agenta nie powiodło się</strong>: agent próbował pracować nad zgłoszeniem, ale nie mógł. Spróbuje ponownie w ciągu godziny.",
       "<strong>Agent jeszcze nie zaczął</strong> albo <strong>Agent przestał nad tym pracować</strong>: zgłoszenie należy do agenta, ale żadna praca nie trwa.",
       "<strong>Nic tego nie popycha</strong>: agent pracuje nad zgłoszeniem, ale przez co najmniej godzinę nic się nie działo i nic nie jest zaplanowane.",
       "<strong>Brak aktywności</strong>: nikt nie dotknął zgłoszenia od trzech dni."

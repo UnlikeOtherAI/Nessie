@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Agents start work on a ticket with the tools they need",
+  "changes": [
+    "An agent that wakes for a ticket now has the ticket, document and coding-session tools ready from its first turn. Before, it searched for and loaded the same tools at the start of every run.",
+    "An agent's reminder is no longer refused because its note is slightly longer than the length the agent was given."
+  ]
+}

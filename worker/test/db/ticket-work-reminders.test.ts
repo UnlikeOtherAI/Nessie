@@ -4,6 +4,8 @@ import { randomUUID } from 'node:crypto'
 import { assertRunAdmission, captureRunAuthorityOrigin, drainPendingThreadMessages } from '@nessie/db'
 import { PrismaClient } from '@prisma/client'
 import {
+  AGENT_REMINDER_NOTE_ACCEPTED_CHARS,
+  AGENT_REMINDER_NOTE_MAX_CHARS,
   AGENT_REMINDER_PENDING_PER_THREAD,
   AGENT_REMINDER_PURPOSE,
   HumanAuthorizationOriginSchema,
@@ -90,6 +92,13 @@ runDatabaseTest('check_back_in takes "15" as 15, refuses what is out of range wi
     assert.match(refused.output, /a whole number from 5 to 1440/, `minutes ${JSON.stringify(minutes)}`)
   }
 
+  // A model overshoots the length it is told, so a note is refused only well past it, naming the told length.
+  assert.ok(AGENT_REMINDER_NOTE_ACCEPTED_CHARS > AGENT_REMINDER_NOTE_MAX_CHARS)
+  const long = 'n'.repeat(AGENT_REMINDER_NOTE_ACCEPTED_CHARS)
+  assert.equal((await executeBuiltinTool('check_back_in', { minutes: 20, note: long }, context)).success, true)
+  const tooLong = await executeBuiltinTool('check_back_in', { minutes: 20, note: `${long}n` }, context)
+  assert.equal(tooLong.success, false)
+  assert.match(tooLong.output, new RegExp(`Keep note to ${AGENT_REMINDER_NOTE_MAX_CHARS} characters`))
   const replaced = await executeBuiltinTool('check_back_in', { minutes: 30, note: 'waiting for review' }, context)
   assert.equal(replaced.success, true, replaced.output)
   assert.match(replaced.output, /replaces this ticket's earlier pending reminder/)

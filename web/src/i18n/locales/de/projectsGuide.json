@@ -65,6 +65,7 @@
       "<strong>Wartet auf die Antwort einer Person</strong>: Ein Agent hat eine Frage gestellt oder braucht eine Freigabe.",
       "<strong>Wartet auf ein anderes Ticket</strong>: Ein Ticket, von dem es abhängt, ist noch nicht fertig.",
       "<strong>Zusammengeführt, aber noch In Arbeit</strong>: Der Code ist zusammengeführt, das Ticket wurde aber nicht geschlossen.",
+      "<strong>Das KI-Modell des Agenten ist nicht verfügbar</strong> oder <strong>Der letzte Lauf des Agenten ist fehlgeschlagen</strong>: Der Agent wollte am Ticket arbeiten, konnte es aber nicht. Er versucht es innerhalb einer Stunde erneut.",
       "<strong>Der Agent hat noch nicht begonnen</strong> oder <strong>Der Agent hat die Arbeit daran beendet</strong>: Das Ticket gehört einem Agenten, aber es läuft keine Arbeit.",
       "<strong>Nichts treibt es voran</strong>: Ein Agent arbeitet am Ticket, aber seit mindestens einer Stunde ist nichts passiert und nichts ist geplant.",
       "<strong>Keine Aktivität</strong>: Seit drei Tagen hat niemand das Ticket angefasst."
