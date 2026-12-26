@@ -150,7 +150,7 @@ dbTest('an agent reads a board\'s types, sets one on a ticket, and is told when 
     // Work on the ticket opened a pull request that has merged since.
     const thread = await prisma.thread.create({ data: { channelId, agentId, startedByUserId: requesterId } })
     await prisma.agentTicketWork.create({ data: {
-      organizationId, agentId, taskId: ticketId, projectId, threadId: thread.id, status: 'done',
+      organizationId, agentId, taskId: ticketId, projectId, threadId: thread.id, status: 'active',
       pullRequestUrl: 'https://example.test/pull/7', lastPrState: 'MERGED', prSeenAt: new Date('2026-12-26T03:19:01Z'),
     } })
     assert.match((await runTicketReadTool(context, { ticketId })).outputPreview,
