@@ -76,8 +76,8 @@ export type MintedVoiceCredential = {
  * Mints a credential for one device slot.
  *
  * Called on ordinary session auth, which is the only provisioning path and what
- * binds the credential to a real sign-in on a real device. `sessionId` is that sign-in's `sid`, so signing out kills every
- * credential it handed to the phone.
+ * binds the credential to a real sign-in on a real device. `sessionId` is that
+ * sign-in's `sid`, so signing out kills every credential it handed to the phone.
  */
 export const mintVoiceDeviceCredential = async (
   prisma: PrismaClient,
