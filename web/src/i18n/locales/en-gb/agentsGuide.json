@@ -611,7 +611,7 @@
   "phoneApps": {
     "title": "Agents in the phone apps",
     "text": [
-      "The iPhone, iPad and Android apps have their own screens for agents. Open <strong>Admin</strong>, in the bottom bar or under <strong>More</strong>, then <strong>Agents</strong>."
+      "The iPhone, iPad and Android apps are not out yet: only people who have been given a test build have them. They have their own screens for agents. Open <strong>Admin</strong>, in the bottom bar or under <strong>More</strong>, then <strong>Agents</strong>."
     ],
     "items": [
       "Use the chips <strong>Mine</strong>, <strong>Shared</strong> and <strong>Built-in</strong>, and <strong>New agent</strong> to add one. <strong>Agent Store</strong> is a tab beside <strong>Agents</strong>.",
