@@ -184,17 +184,18 @@ const decodeCursor = (cursor: string): { createdAt: Date; id: string } | null =>
 export const TASK_COMMENT_PAGE_DEFAULT = 50
 export const TASK_COMMENT_PAGE_MAX = 100
 
-/** Oldest first, keyset on `(createdAt, id)`; `total` counts live comments only. */
+/** Oldest first by default (`newest` for latest-first follow-up reads), keyset on `(createdAt, id)`; `total` counts live comments only. */
 export const listTaskComments = async (
   prisma: PrismaClient,
   actor: TaskActor,
-  input: { taskId: string; cursor?: string | null; limit?: number },
+  input: { taskId: string; cursor?: string | null; limit?: number; order?: 'oldest' | 'newest' },
 ): Promise<TaskCommentList | TaskCommentError> => {
   const task = await findAccessibleTask(prisma, actor, input.taskId)
   if (!task) return { error: 'NOT_FOUND' }
   const after = input.cursor ? decodeCursor(input.cursor) : null
   if (input.cursor && !after) return { error: 'CURSOR_INVALID' }
   const limit = Math.min(Math.max(input.limit ?? TASK_COMMENT_PAGE_DEFAULT, 1), TASK_COMMENT_PAGE_MAX)
+  const newest = input.order === 'newest'
   const where: Prisma.TaskCommentWhereInput = { taskId: task.id, ...listableWhere }
   const [rows, total] = await Promise.all([
     prisma.taskComment.findMany({
@@ -203,16 +204,21 @@ export const listTaskComments = async (
             AND: [
               where,
               {
-                OR: [
-                  { createdAt: { gt: after.createdAt } },
-                  { createdAt: after.createdAt, id: { gt: after.id } },
-                ],
+                OR: newest
+                  ? [
+                      { createdAt: { lt: after.createdAt } },
+                      { createdAt: after.createdAt, id: { lt: after.id } },
+                    ]
+                  : [
+                      { createdAt: { gt: after.createdAt } },
+                      { createdAt: after.createdAt, id: { gt: after.id } },
+                    ],
               },
             ],
           }
         : where,
       select: commentSelect,
-      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+      orderBy: newest ? [{ createdAt: 'desc' }, { id: 'desc' }] : [{ createdAt: 'asc' }, { id: 'asc' }],
       take: limit + 1,
     }),
     prisma.taskComment.count({ where }),

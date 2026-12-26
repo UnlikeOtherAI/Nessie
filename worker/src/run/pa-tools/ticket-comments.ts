@@ -144,6 +144,7 @@ const ListInput = z.object({
   ticketId: IdSchema,
   cursor: z.string().min(1).optional(),
   limit: z.number().int().min(1).max(100).optional(),
+  order: z.enum(['oldest', 'newest']).optional(),
 })
 
 export const runTicketCommentListTool = async (
@@ -157,6 +158,7 @@ export const runTicketCommentListTool = async (
     taskId: ticket.id,
     ...(args.cursor ? { cursor: args.cursor } : {}),
     ...(args.limit ? { limit: args.limit } : {}),
+    ...(args.order ? { order: args.order } : {}),
   })
   if ('error' in listed) return refuse(listed)
   const page = { ...listed, comments: await projectTicketComments(

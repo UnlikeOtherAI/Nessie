@@ -80,6 +80,8 @@ export type LoopResumeState = {
   /** Catalog selections only; fresh setup rechecks availability on restore. */
   activeToolIds?: string[]
   activeCatalogRevision?: string
+  /** Per-operation fingerprints of `activeToolIds` so unchanged tools survive unrelated catalog revisions. */
+  activeToolFingerprints?: Record<string, string>
   /** Local program catalogs inspected in this run; re-read under fresh machine policy. */
   localProgramSources?: Array<{ server: string; executorId?: string }>
   /** Corrective continuations already used; retained across worker restart. */

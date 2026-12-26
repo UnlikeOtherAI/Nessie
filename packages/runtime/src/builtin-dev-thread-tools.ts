@@ -90,7 +90,7 @@ export const DEV_THREAD_TOOLS = [
     + 'the real findings and have it reviewed again until it passes. Then check with dev_thread_read that it happened.',
     { sessionId, requestKey, message, sourceDelegationIds }, ['sessionId', 'requestKey', 'message'], false),
   tool('dev_thread_read', 'Read ticket thread', 'Read a page of activity from a linked ticket thread.',
-    'Read a page of activity from a linked ticket thread. ticketUsage counts the tokens the ticket has used so far, by '
+    'Read a page of activity from a linked ticket thread (newest first, 15 items by default; pass limit up to 100 if more context is needed). ticketUsage counts the tokens the ticket has used so far, by '
     + 'role, model and effort. A null count was not reported; with incompleteRuns or missingRuns the counts are a minimum. '
     + 'After the session ends, for example because its pull request merged, dev_machines still returns its endedSessionId.',
     { sessionId, before: { type: 'string' }, after: { type: 'string' }, limit: { type: 'integer', maximum: 100 } },

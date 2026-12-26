@@ -3,14 +3,20 @@ import { AGENT_CONVERSATION_MOVE_TOOL_ID, MEMORY_SAVE_TOOL_ID, type ToolCatalog 
 import { HELPING_HAND_TOOL_IDS } from '../tool-policy.js'
 
 /**
- * What nearly every run on a ticket uses: it reads the ticket and its coding
- * session, moves the session on, and leaves a comment. Loaded from the start, a
- * run does not spend its first turns finding and loading them again.
+ * What nearly every run on a ticket uses: it reads the ticket, checklist,
+ * evals and coding session, moves the session or ticket on, leaves a comment,
+ * and schedules its next check-back. Loaded from the start, a run does not
+ * spend turns loading them mid-run and invalidating its prompt cache.
  */
 export const TICKET_WORK_STARTUP_TOOL_IDS: readonly string[] = [
-  'ticket_read', 'ticket_comment_list', 'ticket_evals_read', 'ticket_comment_add',
+  'ticket_read', 'ticket_update', 'ticket_move', 'ticket_board_read',
+  'ticket_comment_list', 'ticket_comment_add',
+  'ticket_evals_read', 'ticket_evals_update',
+  'ticket_checklist_read', 'ticket_checklist_step_update',
+  'check_back_in',
   'kb_page_read', 'skill_read',
-  'dev_thread_read', 'dev_thread_send', 'dev_thread_publish', 'dev_thread_start', 'dev_machines',
+  'dev_thread_read', 'dev_thread_send', 'dev_thread_publish',
+  'dev_thread_start', 'dev_thread_wait', 'dev_thread_recover', 'dev_machines',
 ]
 
 /**

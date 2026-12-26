@@ -103,17 +103,26 @@ export const calculateEstimatedCost = (
   // Cache rates fall back to the matching base rate so cached tokens are never
   // billed at $0 when only input/output rates are configured. When a cheaper
   // cache rate IS set, the discount is applied.
-  const cacheInputRate = pricing.cachedInputPerMillion ?? pricing.inputPerMillion
-  if (usage.cachedInputTokens && cacheInputRate) {
-    amount += (usage.cachedInputTokens / 1_000_000) * cacheInputRate
+  //
+  // `cacheReadTokens` and `cachedInputTokens` are two spellings of reused input
+  // tokens — the OpenAI Responses parser populates both from `cached_tokens` so
+  // readers of either field see it. Price reused input strictly once.
+  const hasCacheRead = typeof usage.cacheReadTokens === 'number' && usage.cacheReadTokens > 0
+  const hasCachedInput = typeof usage.cachedInputTokens === 'number' && usage.cachedInputTokens > 0
+  if (hasCacheRead) {
+    const cacheReadRate = pricing.cacheReadPerMillion ?? pricing.cachedInputPerMillion ?? pricing.inputPerMillion
+    if (cacheReadRate) {
+      amount += (usage.cacheReadTokens! / 1_000_000) * cacheReadRate
+    }
+  } else if (hasCachedInput) {
+    const cacheInputRate = pricing.cachedInputPerMillion ?? pricing.cacheReadPerMillion ?? pricing.inputPerMillion
+    if (cacheInputRate) {
+      amount += (usage.cachedInputTokens! / 1_000_000) * cacheInputRate
+    }
   }
   const cacheOutputRate = pricing.cachedOutputPerMillion ?? pricing.outputPerMillion
   if (usage.cachedOutputTokens && cacheOutputRate) {
     amount += (usage.cachedOutputTokens / 1_000_000) * cacheOutputRate
-  }
-  const cacheReadRate = pricing.cacheReadPerMillion ?? pricing.inputPerMillion
-  if (usage.cacheReadTokens && cacheReadRate) {
-    amount += (usage.cacheReadTokens / 1_000_000) * cacheReadRate
   }
   const cacheWriteRate = pricing.cacheWritePerMillion ?? pricing.inputPerMillion
   if (usage.cacheWriteTokens && cacheWriteRate) {
@@ -155,12 +164,13 @@ export const recomputeTokenLedgerCosts = async (
       continue
     }
     // Mirror calculateEstimatedCost: cache rates fall back to the base rate so
-    // cached tokens are never valued at $0 when only base rates are set.
+    // cached tokens are never valued at $0 when only base rates are set, and
+    // reused input (cache_read_tokens / cached_input_tokens) is priced once.
     const inputRate = pricing.inputPerMillion ?? 0
     const outputRate = pricing.outputPerMillion ?? 0
-    const cacheInputRate = pricing.cachedInputPerMillion ?? pricing.inputPerMillion ?? 0
+    const cacheReadRate = pricing.cacheReadPerMillion ?? pricing.cachedInputPerMillion ?? pricing.inputPerMillion ?? 0
+    const cacheInputRate = pricing.cachedInputPerMillion ?? pricing.cacheReadPerMillion ?? pricing.inputPerMillion ?? 0
     const cacheOutputRate = pricing.cachedOutputPerMillion ?? pricing.outputPerMillion ?? 0
-    const cacheReadRate = pricing.cacheReadPerMillion ?? pricing.inputPerMillion ?? 0
     const cacheWriteRate = pricing.cacheWritePerMillion ?? pricing.inputPerMillion ?? 0
 
     const updated = await prisma.$executeRaw`
@@ -168,9 +178,12 @@ export const recomputeTokenLedgerCosts = async (
         estimated_cost_amount =
             COALESCE(input_tokens, 0)::numeric / 1000000 * ${inputRate}
           + COALESCE(output_tokens, 0)::numeric / 1000000 * ${outputRate}
-          + COALESCE(cached_input_tokens, 0)::numeric / 1000000 * ${cacheInputRate}
+          + CASE
+              WHEN COALESCE(cache_read_tokens, 0) > 0
+                THEN cache_read_tokens::numeric / 1000000 * ${cacheReadRate}
+              ELSE COALESCE(cached_input_tokens, 0)::numeric / 1000000 * ${cacheInputRate}
+            END
           + COALESCE(cached_output_tokens, 0)::numeric / 1000000 * ${cacheOutputRate}
-          + COALESCE(cache_read_tokens, 0)::numeric / 1000000 * ${cacheReadRate}
           + COALESCE(cache_write_tokens, 0)::numeric / 1000000 * ${cacheWriteRate},
         estimated_cost_currency = ${pricing.currency},
         pricing_profile_id = ${pricing.id}::uuid

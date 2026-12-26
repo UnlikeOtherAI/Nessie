@@ -1,6 +1,7 @@
 import { boardColumnDisplayName, ticketKickoffReasons } from '@nessie/schemas'
 import type { Prisma } from '@prisma/client'
 import {
+  TICKET_WORK_ACTIVE_SESSION_CHECK_BACK_MIN_MINUTES,
   TICKET_WORK_CHECK_BACK_MAX_MINUTES,
   TICKET_WORK_TERMINAL_STATUSES,
   TicketChangedStoredConfigSchema,
@@ -204,10 +205,16 @@ const waitingLines = (facts: TicketWorkKickoffFacts): string[] => {
       'You own this ticket end to end until it is done: nobody else moves it forward. Get the work implemented, '
         + 'its pull request reviewed and merged, then comment with the result and move the ticket to its done column.',
       'Use the computers already granted to you. Choose another available computer if one is offline. '
+        + 'Active coding sessions wake you automatically when a turn ends, fails, closes, or goes quiet for 15 minutes — '
+        + `do not poll a running session with short check_back_in delays (minimum ${TICKET_WORK_ACTIVE_SESSION_CHECK_BACK_MIN_MINUTES} minutes while a session is working). `
         + 'When you wait for something that will not wake you, such as CI or a computer, call check_back_in with the minutes and a '
         + 'short note; it replaces this ticket\'s pending reminder. Set awaitsAnswer on ticket_comment_add when your '
         + `comment asks the people on the ticket something: you are woken when ${answeredBy}. Set check_back_in `
         + `as well, if your workflow calls for checking before an answer arrives.`,
+      ...(work.wakeNumber > 1
+        ? ['On follow-up wakes, read only what changed: pass order="newest" with a small limit on ticket_comment_list '
+          + 'and read a short tail on dev_thread_read. Skip re-reading unchanged docs or posting status-only comments when nothing changed.']
+        : []),
       `While the work is live you are woken at least every ${TICKET_WORK_CHECK_BACK_MAX_MINUTES} minutes. Each time, `
         + 'check the coding session, the pull request and its checks, and unblock whatever is stuck: restart a session, '
         + 'switch coding agent or computer, or ask on the ticket.',
