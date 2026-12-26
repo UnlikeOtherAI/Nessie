@@ -69,7 +69,7 @@ struct ClientsMailSignature: View {
         var values: [String: String] = [:]
         if case .object(let custom) = details["values"] { values = custom.mapValues(\.text) }
         values["EMAIL"] = account["address"].text
-        values["FULL_NAME"] = me["auth"]["providerType"].text == "uoa" ? "" : me["user"]["displayName"].text
+        values["FULL_NAME"] = me["user"]["displayName"].text
         identity = values
       } catch { if !Task.isCancelled { self.error = mailText("sig.panel.loadError") } }
     }

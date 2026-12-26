@@ -46,7 +46,7 @@ private suspend fun PageSession.signature(account: String, address: String): Sig
         val values = fields.await()
         signature.values = values.keys().asSequence().associateWith(values::text) + mapOf(
             "EMAIL" to address,
-            "FULL_NAME" to if (me.obj("auth").text("providerType") == "uoa") "" else me.obj("user").text("displayName"),
+            "FULL_NAME" to me.obj("user").text("displayName"),
         )
         signature.settings = options.await()
     }

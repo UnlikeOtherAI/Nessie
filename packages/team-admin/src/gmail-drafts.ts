@@ -33,6 +33,8 @@ export type GmailDraftDeps = {
   encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput
   fetchImpl?: typeof import('@nessie/runtime').safeFetch
   now?: () => Date
+  /** The live names a signature shows; built from the acting person's own session. */
+  signaturePersonName?: import('./signature-person-name.js').SignaturePersonName
   /** Trusted server permission boundary; never supplied by a draft body. */
   authorizeDispatch?: <T>(operation: () => Promise<T>) => Promise<T>
   /** Only the exact-message automatic reply server sets this RFC loop-protection header. */
@@ -89,7 +91,8 @@ export const composeDraftForUser = async (
     deps,
   )
   const message = deps.automaticReplyHtml ? normalizeGmailDraftMessage(input.message)
-    : await signGmailDraftMessage(prisma, { ...input, connectionId: credential.id, author: input.signatureAuthor })
+    : await signGmailDraftMessage(prisma, { ...input, connectionId: credential.id, author: input.signatureAuthor,
+      personName: deps.signaturePersonName })
   const fingerprintFor = (threadId?: string) =>
     bindAutomaticReplyHtml(fingerprintMessage(message, threadId), deps.automaticReplyHtml)
   const prepared = preflightGmailDraft(message, input.providerThreadId)

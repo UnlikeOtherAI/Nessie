@@ -26,6 +26,7 @@ import {
   scheduleOutboxSendAll,
   sendOutboxClaim,
   settleOutboxSend,
+  signaturePersonName,
   type CommsSmsRuntime,
   type ConnectedMailDeps,
   type OutboxItemRow,
@@ -177,7 +178,8 @@ export const sendOutboxItemNow = async (
       threadTokenSecret: deps.authSecret,
       sendMailbox: deps.sendMailbox,
       emailDocumentLinks: deps.emailDocumentLinks ?? createApiEmailDocumentLinks(),
-      emailMediaAuthority: emailPictureAuthorityForPerson(deps.prisma, actor, scope.teamId) } : null,
+      emailMediaAuthority: emailPictureAuthorityForPerson(deps.prisma, actor, scope.teamId),
+      signaturePersonName: signaturePersonName(deps.prisma, actor, deps.personDisplays) } : null,
     sms: deps.sms ? { runtime: deps.sms, prepaid: () => humanSmsPrepaid(deps.prisma, deps.sms!, actor, claim.teamId,
       deps.uoaAssuranceResolver).catch(() => null) } : null,
   })

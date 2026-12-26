@@ -186,7 +186,7 @@ struct AccountSignatureBlock: View {
     var values: [String: String] = ["EMAIL": address]
     if let person {
       values.merge(personValues) { _, new in new }
-      values["FULL_NAME"] = session.viewer.isUOA ? "" : personName(person)
+      values["FULL_NAME"] = person["displayName"].text
     } else {
       values["FULL_NAME"] = adminText("emailSignatures.mailbox.agentFallbackName")
       values["POSITION"] = settings["agentSubtitle"].appsText

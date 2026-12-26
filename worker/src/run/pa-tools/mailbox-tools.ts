@@ -18,7 +18,7 @@ import {
   MailboxAccessError,
   mailboxDialOptions,
   openMailboxEndpoints,
-  signOutgoingMail,
+  signaturePersonName, signOutgoingMail,
   type ReachableMailbox,
 } from '@nessie/team-admin'
 import { z } from 'zod'
@@ -434,8 +434,8 @@ export const runMailboxSendTool = async (
     body: args.text,
     format: args.format === 'plain' ? 'plain' : 'markdown',
     teamId: mailbox.connection.teamId,
-    mediaAuthority: media.mediaAuthority,
-    documentLinks: media.documentLinks,
+    mediaAuthority: media.mediaAuthority, documentLinks: media.documentLinks,
+    personName: signaturePersonName(context.prisma, context.actorContext, context.personDisplays),
   }).catch((error: unknown) => emailMediaRefusal(error, 'send'))
   await assertApprovedMailboxBody(context, input, signed)
   const result = await runAgainstMailbox(context, mailbox, () => dispatchMailboxSendAction(context.prisma, {

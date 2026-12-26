@@ -14,6 +14,7 @@ import {
   type PublishedSignatureImage,
   substituteSignatureFields,
 } from '../src/email-signature.js'
+import { signaturePersonName } from '../src/signature-person-name.js'
 
 /*
  * The company signature renderer (docs/standards/email-signatures.md), with no
@@ -176,6 +177,55 @@ test('a UOA-bound sender never signs with a stored profile name', async () => {
   const rendered = await resolveEmailSignature(db, { organizationId: 'o', publicApiOrigin: ORIGIN,
     sender: { kind: 'user', userId: 'u1', address: 'ada@acme.test' } })
   assert.equal(rendered?.text, 'Analyst\nada@acme.test')
+})
+
+test('a UOA-bound sender signs with the live name, never the stored one', async () => {
+  const db = fakeDb({ template: TEMPLATE, externalOrgId: 'uoa-org', members: { u1: 'Stale local name' } })
+  const asked: string[] = []
+  const rendered = await resolveEmailSignature(db, { organizationId: 'o', publicApiOrigin: ORIGIN,
+    sender: { kind: 'user', userId: 'u1', address: 'ada@acme.test' },
+    personName: async (userId) => { asked.push(userId); return 'Ada Lovelace' } })
+  assert.equal(rendered?.text, 'Ada Lovelace\nada@acme.test')
+  assert.deepEqual(asked, ['u1'])
+  const unnamed = await resolveEmailSignature(db, { organizationId: 'o', publicApiOrigin: ORIGIN,
+    sender: { kind: 'user', userId: 'u1', address: 'ada@acme.test' }, personName: async () => null })
+  assert.equal(unnamed?.text, 'ada@acme.test')
+})
+
+test('an agent signing as a person of a UOA-bound organisation shows their live name', async () => {
+  const db = fakeDb({ template: TEMPLATE, externalOrgId: 'uoa-org', members: { u1: 'Stale local name' } })
+  const rendered = await resolveEmailSignature(db, { organizationId: 'o', publicApiOrigin: ORIGIN,
+    sender: { kind: 'agent', agentId: 'a', displayName: 'Scout', address: 'scout@acme.test',
+      settings: { ...DEFAULT_MAILBOX_SIGNATURE_SETTINGS, enabled: true, agentIdentity: 'person', contactUserId: 'u1' } },
+    personName: async (userId) => userId === 'u1' ? 'Ada Lovelace' : null })
+  assert.equal(rendered?.text, 'Ada Lovelace\nscout@acme.test')
+})
+
+test('a local organisation signs with its own profile name and asks no directory', async () => {
+  const db = fakeDb({ template: TEMPLATE, members: { u1: 'Ada Lovelace' } })
+  const rendered = await resolveEmailSignature(db, { organizationId: 'o', publicApiOrigin: ORIGIN,
+    sender: { kind: 'user', userId: 'u1', address: 'ada@acme.test' },
+    personName: async () => { throw new Error('a local organisation has no directory to ask') } })
+  assert.equal(rendered?.text, 'Ada Lovelace\nada@acme.test')
+})
+
+test('the live name is read with the acting person\u2019s own session in the team they selected', async () => {
+  const identity = { subject: 's1', organizationId: 'uoa-org', teamId: 'uoa-team', tokenVersion: 1 }
+  const actor = { tenant: { organizationId: 'o', teamId: 't' }, actor: { actorId: 'u1', actorType: 'user' },
+    actionContext: { uoaIdentity: identity } } as unknown as Parameters<typeof signaturePersonName>[1]
+  const prisma = {} as Parameters<typeof signaturePersonName>[0]
+  const asked: unknown[] = []
+  const directory = (answer: () => Array<{ userId: string; displayName: string | null }>) => ({
+    invalidateOrganization: () => undefined,
+    resolve: async (_prisma: unknown, input: unknown) => { asked.push(input); return answer() },
+  }) as unknown as NonNullable<Parameters<typeof signaturePersonName>[2]>
+  assert.equal(await signaturePersonName(prisma, actor, directory(() => [{ userId: 'u1', displayName: ' Ada ' }]))('u1'),
+    'Ada')
+  assert.deepEqual(asked, [{ organizationId: 'o', teamId: 't', userIds: ['u1'], identity }])
+  // A name is cosmetic: no answer leaves the line out and never stops the email.
+  assert.equal(await signaturePersonName(prisma, actor, directory(() => [{ userId: 'u1', displayName: null }]))('u1'), null)
+  assert.equal(await signaturePersonName(prisma, actor, directory(() => { throw new Error('directory down') }))('u1'), null)
+  assert.equal(await signaturePersonName(prisma, actor, undefined)('u1'), null)
 })
 
 test('an agent signs as itself: its name, its subtitle or the default, every person field empty', async () => {

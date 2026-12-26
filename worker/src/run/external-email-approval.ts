@@ -4,6 +4,7 @@ import { z } from 'zod'
 import { FrozenHostedEmailArgsSchema, lockExternalEmailSources,
   prepareFrozenEmailAuthority } from '../control/agent-email/external-reply.js'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
+import { signaturePersonName } from '@nessie/team-admin'
 import { createToolApprovalRequest } from './execute/tool-approval-requests.js'
 import { loadAgentMailboxForRun, resolveOutboundRecipients } from './pa-tools/agent-email-context.js'
 import { buildEmailSendApprovalHook } from './execute/email-send-gate.js'
@@ -58,7 +59,8 @@ export const parkExternalEmailDraft = async (
     .map(({ id, version, hash }) => ({ id, version, hash }))
   const signed = await signHostedEmailDraft(deps.prisma, { organizationId: context.channel.organizationId,
     agentId: context.agent.id, mailbox, text, teamId: context.channel.owningTeamId ?? context.channel.teamId,
-    mediaAuthority: media.mediaAuthority, documentLinks: media.documentLinks })
+    mediaAuthority: media.mediaAuthority, documentLinks: media.documentLinks,
+    personName: signaturePersonName(deps.prisma, payload.actorContext, deps.personDisplays) })
     .catch((error: unknown) => emailMediaRefusal(error, 'send'))
   const args = FrozenHostedEmailArgsSchema.parse({ to: recipients.to, cc: recipients.cc, bcc: recipients.bcc,
     subject: recipients.subject, ...signed, frozenEmailSend: { version: 1, scope: 'external_draft',

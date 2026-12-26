@@ -6,6 +6,7 @@ import {
   ConnectedMailError,
   GmailDraftError,
   MicrosoftDraftError,
+  signaturePersonName,
 } from '@nessie/team-admin'
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import { z } from 'zod'
@@ -104,6 +105,9 @@ export const createConnectedMailRouteContext = (deps: RouteDeps) => {
     }
     return {
       context,
+      /** The deps for writing an email: they also read the live name its signature shows. */
+      composeDeps: { ...serviceDeps,
+        signaturePersonName: signaturePersonName(deps.prisma, context, deps.personDisplays) },
       mailActor: {
         organizationId: context.tenant.organizationId,
         teamId: selectedTeamIdOf(context.tenant),

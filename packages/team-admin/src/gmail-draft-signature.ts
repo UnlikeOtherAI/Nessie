@@ -3,6 +3,7 @@ import { htmlToText } from '@nessie/agent-mail'
 import type { OutboundMessage } from '@nessie/comms-google'
 import { signOutgoingMail } from './email-signature.js'
 import { richMailBody, signRichMail } from './rich-mail-body.js'
+import type { SignaturePersonName } from './signature-person-name.js'
 
 /** A rich message as the two parts Gmail is given; a plain one is untouched. */
 export const normalizeGmailDraftMessage = (
@@ -32,7 +33,7 @@ export type GmailDraftSignatureAuthor =
 export const signGmailDraftMessage = async (
   prisma: PrismaClient,
   input: { organizationId: string; userId: string; connectionId: string;
-    author?: GmailDraftSignatureAuthor; message: OutboundMessage & { format?: 'plain' | 'rich' } },
+    author?: GmailDraftSignatureAuthor; personName?: SignaturePersonName; message: OutboundMessage & { format?: 'plain' | 'rich' } },
 ): Promise<OutboundMessage> => {
   const message = normalizeGmailDraftMessage(input.message)
   const connection = await prisma.commsConnection.findFirst({ where: { id: input.connectionId,
@@ -43,12 +44,13 @@ export const signGmailDraftMessage = async (
     const rich = await signRichMail(prisma, { organizationId: input.organizationId, teamId: connection.teamId,
       kind: 'comms', mailboxId: input.connectionId, address: connection.externalUserId, body: message.html ?? '',
       author: author.kind === 'agent' ? author : { kind: 'person', userId: input.userId, include: author.include },
-      inlinePictures: false })
+      personName: input.personName, inlinePictures: false })
     return { ...message, body: rich.text, html: rich.html }
   }
   const signed = await signOutgoingMail(prisma, { organizationId: input.organizationId, teamId: connection.teamId, kind: 'comms',
     mailboxId: input.connectionId, address: connection.externalUserId, body: message.body,
     author: author.kind === 'agent' ? author : { kind: 'person', userId: input.userId, include: author.include },
+    personName: input.personName,
     // A Gmail draft is plain text both ways, so what was typed is what goes.
     format: 'plain', mediaAuthority: 'refuse' })
   return { ...message, body: signed.text }

@@ -4,6 +4,7 @@ import { safeFetch } from '@nessie/runtime'
 import type { MicrosoftCapabilityId } from '@nessie/schemas'
 import {
   selectUserMicrosoftConnection,
+  signaturePersonName,
   type Actor,
   type ConnectedMailDeps,
 } from '@nessie/team-admin'
@@ -34,6 +35,7 @@ export const serviceDepsFor = (
 ): ConnectedMailDeps => ({
   encryptionSecret: context.atRestEncryptionKeyRing ?? resolveWorkerAtRestKeyRing(),
   fetchImpl: (deps.fetch ?? safeFetch) as unknown as ConnectedMailDeps['fetchImpl'],
+  signaturePersonName: signaturePersonName(context.prisma, context.actorContext, context.personDisplays),
 })
 
 export const mailActorFor = (context: BuiltinToolRuntimeContext, userId: string): Actor => ({

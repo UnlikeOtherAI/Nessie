@@ -150,6 +150,8 @@ export type RunContext = {
   boardResearchMcpNames?: ReadonlySet<string>
   originalHumanActor?: import('@nessie/schemas').AuthorizedActionContext
   uoaAssuranceResolver?: import('@nessie/runtime').UoaAssuranceResolver
+  /** Reads live names, such as the one an email signature shows. */
+  personDisplays?: import('@nessie/team-admin').LivePersonDisplayResolver
   humanAuthorityAdmission?: import('@nessie/runtime').HumanAuthorityAdmission
   assertHumanAuthority?: () => Promise<unknown>
   admittedSkillIds?: readonly string[]

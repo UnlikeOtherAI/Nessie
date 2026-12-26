@@ -287,6 +287,7 @@ export const sendConnectedMailboxMail = async (
   // A person's send: the mailbox's signature switch, or this email's own choice.
   const signature = { organizationId: actor.organizationId, kind: 'mailbox' as const,
     mailboxId: connection.id, address: connection.address, teamId: actor.teamId,
+    personName: deps.signaturePersonName,
     author: { kind: 'person' as const, userId: actor.userId, include: input.includeSignature }, body: input.body }
   const signed = rich
     ? await signRichMail(prisma, { ...signature, inlinePictures: true })
