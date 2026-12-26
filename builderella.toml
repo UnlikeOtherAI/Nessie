@@ -388,8 +388,8 @@ description = "Builds the whole iOS app for the simulator, pods and JavaScript i
 artifacts = [".artifacts/ios-app/Nessie.app.zip"]
 hosts = ["macos-aarch64"]
 requires = ["xcode>=16"]
-cpu = 4
-memory = "12GiB"
+cpu = 2
+memory = "8GiB"
 timeout = "90m"
 caches = [{ name = "ios-derived-data", path = ".artifacts/ios-app/derived", scope = "recipe" }, { name = "node-modules", path = "node_modules", scope = "project" }]
 inputs = [
