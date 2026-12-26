@@ -200,7 +200,18 @@ export class AppCore {
       this.learnFacts()
     } else this.config.storage.flush()
     this.menus.setForeground(foreground)
+    if (this.config.presenter.setForeground) {
+      this.config.presenter.setForeground(foreground)
+      this.present()
+    }
     for (const listener of [...this.foreground]) listener(foreground)
+  }
+
+  /** Drops hidden screen layers and cached view models when the OS reports memory pressure. */
+  trimMemory(): void {
+    if (!this.config.presenter.trimMemory) return
+    this.config.presenter.trimMemory()
+    this.present()
   }
 
   /** A tab, chosen in the bar, the rail, the iPad's sections column or More. */

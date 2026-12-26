@@ -12,7 +12,7 @@ internal val LocalPageCacheScope = compositionLocalOf<PageCacheScope?> { null }
  * and cleared immediately on scope retirement, sign-out, or 401 authorization failure.
  */
 internal object PageReadCache {
-    private const val MAX_ENTRIES = 160
+    private const val MAX_ENTRIES = 24
     private const val FRESH_WINDOW_MS = 3_000L
     private object OwnerSlot
 
@@ -98,6 +98,11 @@ internal object PageReadCache {
         if (generation.isEmpty()) return
         entries.entries.removeAll { it.key.generation == generation }
         lastMutationAt.remove(generation)
+    }
+
+    @Synchronized
+    fun trimMemory() {
+        entries.clear()
     }
 
     @Synchronized

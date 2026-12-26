@@ -4,7 +4,7 @@ import { menuTitle, type DrawnMenu } from './menu-controller'
 import { menuSlotOf, type MenuSlot } from './menu-slots'
 import type { NavEntry } from './presenter'
 import { stackOf, topOf, type NavState } from './reducer'
-import { LIST_SCREEN, RecentTabs, type CoreScene, type SceneNeeds, type ScenePresenter } from './scene'
+import { KEPT_TABS, LIST_SCREEN, RecentTabs, type CoreScene, type SceneNeeds, type ScenePresenter } from './scene'
 import { padListOf } from './stack-publisher'
 
 /** One Compose view (`AndroidPagesModule.kt`): a screen, a section's list or a sheet. */
@@ -39,10 +39,16 @@ const NOTHING: AndroidView = { address: null, list: null, screens: [], sheet: nu
  * open one is among them, so Back shows it at once.
  */
 export class AndroidScreens implements ScenePresenter {
-  private readonly recent = new RecentTabs()
+  private readonly recent: RecentTabs
   private readonly listeners = new Set<() => void>()
   private readonly columns = new Map<MenuSlot, { drawn: DrawnMenu; json: string }>()
   private view = NOTHING
+  private backgrounded = false
+  private trimmed = false
+
+  constructor(maxTabs = KEPT_TABS) {
+    this.recent = new RecentTabs(maxTabs)
+  }
 
   getView = (): AndroidView => this.view
 
@@ -51,11 +57,22 @@ export class AndroidScreens implements ScenePresenter {
     return () => { this.listeners.delete(listener) }
   }
 
+  setForeground(foreground: boolean): void {
+    this.backgrounded = !foreground
+    if (foreground) this.trimmed = false
+    else this.columns.clear()
+  }
+
+  trimMemory(): void {
+    this.trimmed = true
+    this.columns.clear()
+  }
+
   needs(state: NavState): SceneNeeds {
     const mounted = this.mounted(state)
     const screens: Admittance[] = mounted.filter(entry => slotOf(entry) === null)
       .map(({ key, address }) => ({ key, path: address }))
-    const list = besideIn(state.layout, state.selected) ? padListOf(state) : null
+    const list = !this.backgrounded && besideIn(state.layout, state.selected) ? padListOf(state) : null
     if (list?.path) screens.push({ key: LIST_SCREEN, path: list.path })
     if (state.sheet) screens.push({ key: state.sheet.key, path: state.sheet.address })
     const menus = [...mounted.map(slotOf), list?.slot].flatMap(slot => slot ? [slot] : [])
@@ -70,7 +87,7 @@ export class AndroidScreens implements ScenePresenter {
     const beside: AndroidLayer['palette'] = controls === null ? {} : { sidebarHistory: controls }
     this.show({
       address: topOf(state)?.address ?? null,
-      list: besideIn(state.layout, state.selected)
+      list: !this.backgrounded && besideIn(state.layout, state.selected)
         ? this.list(scene, controls === null ? {} : { history: controls }) : null,
       screens: this.mounted(state).flatMap(entry => this.screen(entry, entry.key === top, scene, beside) ?? []),
       sheet: state.sheet ? page(state.sheet, true, scene, { sheet: 'true' }) : null,
@@ -79,11 +96,19 @@ export class AndroidScreens implements ScenePresenter {
 
   leave(): void {
     this.columns.clear()
+    this.trimmed = false
     this.show(NOTHING)
   }
 
-  /** The open tab's screen and the one beneath it, and the open screen of every other tab used lately. */
+  /**
+   * In foreground, keeps the open tab's top and beneath screen plus recent tabs.
+   * When backgrounded or under memory trim, keeps only the active screen so
+   * hidden Compose views, RenderNodes, bitmaps, and SSE streams release at once.
+   */
   private mounted(state: NavState): readonly NavEntry[] {
+    if (this.backgrounded || this.trimmed) {
+      return stackOf(state, state.selected).slice(-1)
+    }
     return this.recent.use(state).flatMap(tab => stackOf(state, tab).slice(tab === state.selected ? -2 : -1))
   }
 

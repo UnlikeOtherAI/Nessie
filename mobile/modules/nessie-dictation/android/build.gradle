@@ -5,14 +5,16 @@ plugins {
 group = 'works.nessie'
 version = '1.0.0'
 
-// The keyboard and the app share sherpa-onnx's Kotlin API and native library
-// from react-native-sherpa-onnx, which packages both into the APK. Compiling
-// against its extracted classes keeps a single copy at runtime.
-def sherpa = rootProject.findProject(':react-native-sherpa-onnx')
-if (sherpa == null) {
-  throw new GradleException('nessie-dictation requires react-native-sherpa-onnx in the app')
+// Resolve sherpa-onnx and onnxruntime AARs directly so Android never links the
+// React Native wrapper (which eagerly loads FFmpeg, libarchive, and ONNX at startup).
+repositories {
+  exclusiveContent {
+    forRepository { maven { url 'https://xdcobra.github.io/maven' } }
+    filter { includeGroup 'com.xdcobra.sherpa' }
+  }
+  google()
+  mavenCentral()
 }
-evaluationDependsOn(sherpa.path)
 
 android {
   namespace 'expo.modules.nessiedictation'
@@ -25,7 +27,7 @@ android {
 }
 
 dependencies {
-  compileOnly fileTree(dir: "${sherpa.buildDir}/sherpa-onnx-classes", include: '*.jar')
-    .builtBy(sherpa.tasks.named('extractSherpaOnnxClasses'))
+  implementation 'com.xdcobra.sherpa:sherpa-onnx:1.12.31@aar'
+  implementation 'com.xdcobra.sherpa:onnxruntime:1.24.4-qnn2.43.1.260218-1@aar'
   testImplementation 'junit:junit:4.13.2'
 }

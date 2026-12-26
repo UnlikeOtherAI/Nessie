@@ -36,7 +36,19 @@
       "exclude": [
         "@expo/dom-webview",
         "@expo/log-box"
-      ]
+      ],
+      "android": {
+        "exclude": [
+          "@expo/dom-webview",
+          "@expo/log-box",
+          "expo-blur",
+          "react-native-bottom-tabs",
+          "react-native-svg",
+          "react-native-sherpa-onnx",
+          "@dr.pogodin/react-native-fs",
+          "@kesha-antonov/react-native-background-downloader"
+        ]
+      }
     }
   },
   "dependencies": {

@@ -69,10 +69,26 @@ class DictationKeyboard : InputMethodService() {
 
     override fun onFinishInputView(finishingInput: Boolean) { dictation.cancel(); super.onFinishInputView(finishingInput) }
 
-    override fun onWindowHidden() { dictation.cancel(); super.onWindowHidden() }
+    override fun onWindowHidden() {
+        dictation.cancel()
+        if (dictation.phase == KeyboardDictation.Phase.IDLE && DictationEngine.loaded) {
+            executor.execute { DictationEngine.evict() }
+        }
+        super.onWindowHidden()
+    }
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (level >= TRIM_MEMORY_UI_HIDDEN && dictation.phase == KeyboardDictation.Phase.IDLE && DictationEngine.loaded) {
+            executor.execute { DictationEngine.evict() }
+        }
+    }
 
     override fun onDestroy() {
-        dictation.cancel(); executor.shutdown(); surface = null; meter = null; clock = null
+        dictation.cancel()
+        if (DictationEngine.loaded) executor.execute { DictationEngine.evict() }
+        executor.shutdown()
+        surface = null; meter = null; clock = null
         super.onDestroy()
     }
 

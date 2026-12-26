@@ -39,20 +39,29 @@ class NessieChatModule : Module() {
         sendEvent("onDictation", mapOf("id" to id, "command" to command))
     }
     private val renderer = ClientRenderer { sendEvent("onClientRender", it) }
-    private val client by lazy {
-        val dispatcher = okhttp3.Dispatcher().apply { maxRequests = 64; maxRequestsPerHost = 16 }
+    private var removeConnectionTrimmer: (() -> Unit)? = null
+    private val clientDelegate = lazy {
+        val dispatcher = okhttp3.Dispatcher().apply { maxRequests = 32; maxRequestsPerHost = 12 }
         OkHttpClient.Builder().dispatcher(dispatcher)
-            .connectionPool(okhttp3.ConnectionPool(10, 5, TimeUnit.MINUTES))
+            .connectionPool(okhttp3.ConnectionPool(4, 1, TimeUnit.MINUTES))
             .followRedirects(false).followSslRedirects(false).build()
     }
+    private val client by clientDelegate
     private val meetingClient by lazy { client.newBuilder().retryOnConnectionFailure(false).build() }
     private val streaming by lazy { client.newBuilder().dispatcher(okhttp3.Dispatcher()).readTimeout(0, TimeUnit.MILLISECONDS).build() }
     private val context get() = requireNotNull(appContext.reactContext)
 
+    private fun trimConnections() {
+        if (clientDelegate.isInitialized()) client.connectionPool.evictAll()
+    }
+
     override fun definition() = ModuleDefinition {
         Name("NessieAndroidChat")
         Events("onDictation", "onClientRender", "onDrawing", "onShake")
-        OnCreate { DrawingReader.send = { sendEvent("onDrawing", it) } }
+        OnCreate {
+            DrawingReader.send = { sendEvent("onDrawing", it) }
+            removeConnectionTrimmer = AndroidMemoryReclaimer.registerConnectionTrimmer(::trimConnections)
+        }
         Function("drawingConnected") { connected: Boolean -> DrawingReader.connect(connected) }
         Function("drawingReply") { id: String, json: String -> DrawingReader.receive(id, json) }
         AsyncFunction("takeScreenshot") { generation: String, promise: Promise ->
@@ -62,6 +71,12 @@ class NessieChatModule : Module() {
         }.runOnQueue(Queues.MAIN)
         Function("clientBlockId") { UUID.randomUUID().toString() }
         Function("clientRenderReply") { id: String, json: String -> renderer.reply(id, json) }
+        Function("clientRendererSource") {
+            runCatching {
+                context.applicationContext.assets.open("nessie-chat/ClientsRenderer.generated.js")
+                    .bufferedReader(Charsets.UTF_8).use { it.readText() }
+            }.getOrNull()
+        }
         AsyncFunction("transcribeTeamSegment") { key: String, pcm: String, promise: Promise ->
             dictation.transcribe(key, pcm, promise)
         }
@@ -113,10 +128,14 @@ class NessieChatModule : Module() {
         OnActivityEntersBackground {
             FinanceAdmissionLease.clear()
             ShakeReport.stop()
+            trimConnections()
         }
         OnDestroy {
+            removeConnectionTrimmer?.invoke()
+            removeConnectionTrimmer = null
             FinanceAdmissionLease.clear()
             ShakeReport.stop()
+            trimConnections()
             DrawingReader.connect(false)
             DrawingReader.send = null
             synchronized(grants) {

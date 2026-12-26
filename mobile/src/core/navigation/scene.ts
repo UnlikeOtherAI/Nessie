@@ -36,6 +36,10 @@ export type ScenePresenter = {
   present(scene: CoreScene): void
   /** The platform counted this request and waits for a history that names it. */
   answer?(request: number): void
+  /** The app moved between foreground and background; Android drops hidden layers off-screen. */
+  setForeground?(foreground: boolean): void
+  /** The OS signalled memory pressure; drop hidden layers and cached columns immediately. */
+  trimMemory?(): void
   /** Nobody is signed in. `clearCached` also forgets the list kept for the next cold start. */
   leave(clearCached: boolean): void
 }
@@ -52,13 +56,15 @@ export class RecentTabs {
   private generation = ''
   private keys: readonly string[] = []
 
+  constructor(private readonly limit = KEPT_TABS) {}
+
   use(state: NavState): readonly string[] {
     if (state.generation !== this.generation) {
       this.generation = state.generation
       this.keys = []
     }
     this.keys = [state.selected, ...this.keys.filter(key => key !== state.selected)]
-      .filter(key => state.tabs.some(tab => tab.key === key)).slice(0, KEPT_TABS)
+      .filter(key => state.tabs.some(tab => tab.key === key)).slice(0, this.limit)
     return this.keys
   }
 }
