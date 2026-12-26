@@ -139,7 +139,6 @@
   "visibilityOrganisation": "Toto mohou zobrazit všichni v organizaci.",
   "visibilityProject": "Toto mohou zobrazit všichni v projektu {{projectName}}.",
   "visibilityTeam": "Toto mohou zobrazit všichni v týmu.",
-  "visibilityChannel": "Toto mohou zobrazit všichni v kanálu.",
   "visibilityPrivate": "Toto mohou zobrazit jen osoby přidané do složky {{spaceName}}.",
   "visibilityPlusPeople": "Kromě toho jsou přidány také osoby do složky {{spaceName}}.",
   "visibilityInFolder": "Je ve sdílené složce {{spaceName}}.",

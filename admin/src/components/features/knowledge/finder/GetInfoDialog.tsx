@@ -182,7 +182,7 @@ const InfoBody = ({
   const family = familyOf(info)
   const containsLine = contains(info)
   const search = searchLine(info)
-  const teamAndLink = linkOpens && info.access.mode === 'space' && info.access.visibility === 'team'
+  const teamAndLink = linkOpens && info.access.mode === 'space' && info.access.visibility === 'organization'
   const youAndLink = linkOpens && info.access.mode === 'personal' && info.access.shareCount === 0
   const resolveActor = useActorNames()
   const sizeSuffix = info.kind === 'folder' || info.kind === 'space'

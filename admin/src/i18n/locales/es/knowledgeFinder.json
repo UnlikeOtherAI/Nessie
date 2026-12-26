@@ -139,7 +139,6 @@
   "visibilityOrganisation": "Todas las personas de la organización pueden verlo.",
   "visibilityProject": "Todas las personas del proyecto {{projectName}} pueden verlo.",
   "visibilityTeam": "Todas las personas del equipo pueden verlo.",
-  "visibilityChannel": "Todas las personas del canal pueden verlo.",
   "visibilityPrivate": "Solo las personas añadidas a la carpeta {{spaceName}} pueden verlo.",
   "visibilityPlusPeople": "También pueden verlo las personas añadidas a la carpeta {{spaceName}}.",
   "visibilityInFolder": "Está en la carpeta compartida {{spaceName}}.",

@@ -267,59 +267,6 @@
         }
       }
     },
-    "access.channel" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Everyone in the channel can see this."
-          }
-        },
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Everyone in the channel can see this."
-          }
-        },
-        "en-US" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Everyone in the channel can see this."
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toto mohou zobrazit všichni v kanálu."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alle im Kanal können dies sehen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todas las personas del canal pueden verlo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tout le monde dans le canal peut voir ceci."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tutti nel canale possono vedere questo contenuto."
-          }
-        }
-      }
-    },
     "access.defaultBody" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -856,19 +803,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Everyone in the organisation can see this."
+            "value" : "Everyone in this team can see this."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Everyone in the organisation can see this."
+            "value" : "Everyone in this team can see this."
           }
         },
         "en-US" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Everyone in the organization can see this."
+            "value" : "Everyone in this team can see this."
           }
         },
         "cs" : {
@@ -1704,19 +1651,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Everyone on the team can see this."
+            "value" : "Agents that work in this team’s channels can see this."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Everyone on the team can see this."
+            "value" : "Agents that work in this team’s channels can see this."
           }
         },
         "en-US" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Everyone on the team can see this."
+            "value" : "Agents that work in this team’s channels can see this."
           }
         },
         "cs" : {
@@ -16067,19 +16014,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Everyone in the organisation will see {{subject}}."
+            "value" : "Everyone in this team will see {{subject}}."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Everyone in the organisation will see {{subject}}."
+            "value" : "Everyone in this team will see {{subject}}."
           }
         },
         "en-US" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Everyone in the organization will see {{subject}}."
+            "value" : "Everyone in this team will see {{subject}}."
           }
         },
         "cs" : {
@@ -23169,19 +23116,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Everyone in a channel you pick"
+            "value" : "Only you and people or agents you add"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Everyone in a channel you pick"
+            "value" : "Only you and people or agents you add"
           }
         },
         "en-US" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Everyone in a channel you pick"
+            "value" : "Only you and people or agents you add"
           }
         },
         "cs" : {
@@ -23222,19 +23169,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Everyone in the organisation"
+            "value" : "Everyone in this team"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Everyone in the organisation"
+            "value" : "Everyone in this team"
           }
         },
         "en-US" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Everyone in the organization"
+            "value" : "Everyone in this team"
           }
         },
         "cs" : {
@@ -23381,19 +23328,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Everyone on your team"
+            "value" : "You, people you add, and agents that work in this team’s channels"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Everyone on your team"
+            "value" : "You, people you add, and agents that work in this team’s channels"
           }
         },
         "en-US" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Everyone on your team"
+            "value" : "You, people you add, and agents that work in this team’s channels"
           }
         },
         "cs" : {

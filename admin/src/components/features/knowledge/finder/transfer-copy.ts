@@ -43,7 +43,7 @@ export const transferAudienceLine = (
     return finderText('transferAudienceProject', 'Everyone in the project {{name}} will see {{subject}}.', { name: project, subject })
   }
   if (destination.visibility === 'organization') {
-    return finderText('transferAudienceOrg', 'Everyone in the organisation will see {{subject}}.', { subject })
+    return finderText('transferAudienceOrg', 'Everyone in this team will see {{subject}}.', { subject })
   }
   return finderText('transferAudienceShared', 'People added to {{name}} will see {{subject}}.', { name: destination.name, subject })
 }

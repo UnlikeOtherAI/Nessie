@@ -32,13 +32,12 @@ private fun spaceReadout(session: PageSession, access: JSONObject, projectName: 
         "organization" -> session.docs("access.organization")
         "project" -> session.docs("access.project", "projectName" to projectName)
         "team" -> session.docs("access.team")
-        "channel" -> session.docs("access.channel")
         else -> session.docs("access.private", name)
     }
     val lines = mutableListOf<String>()
-    if (visibility == "team" || visibility == "channel") {
+    if (visibility == "team") {
         lines += session.docs("access.plusPeople", name)
-    } else if (visibility != "private") {
+    } else if (visibility != "private" && visibility != "channel") {
         lines += session.docs("access.inFolder", name)
     }
     if (access.optBoolean("writeRestricted")) lines += session.docs("access.restricted")

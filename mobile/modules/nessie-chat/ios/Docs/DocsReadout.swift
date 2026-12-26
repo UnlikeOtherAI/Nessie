@@ -35,13 +35,12 @@ struct DocsReadout {
     case "organization": headline = docsText("access.organization")
     case "project": headline = docsText("access.project", ["projectName": projectName])
     case "team": headline = docsText("access.team")
-    case "channel": headline = docsText("access.channel")
     default: headline = docsText("access.private", name)
     }
     var lines: [String] = []
-    if visibility == "team" || visibility == "channel" {
+    if visibility == "team" {
       lines.append(docsText("access.plusPeople", name))
-    } else if visibility != "private" {
+    } else if visibility != "private" && visibility != "channel" {
       lines.append(docsText("access.inFolder", name))
     }
     if access["writeRestricted"].yes { lines.append(docsText("access.restricted")) }

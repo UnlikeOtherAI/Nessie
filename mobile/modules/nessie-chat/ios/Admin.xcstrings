@@ -404046,7 +404046,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "channel"
+            "value": "added members"
           }
         },
         "cs": {
@@ -404064,13 +404064,13 @@
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "channel"
+            "value": "added members"
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "channel"
+            "value": "added members"
           }
         },
         "es": {
@@ -404306,7 +404306,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "team"
+            "value": "added members"
           }
         },
         "cs": {
@@ -404324,13 +404324,13 @@
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "team"
+            "value": "added members"
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "team"
+            "value": "added members"
           }
         },
         "es": {
