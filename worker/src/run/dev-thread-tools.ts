@@ -16,7 +16,7 @@ import { digest, ticketWorkspaces, type WorkspaceReader } from './dev-ticket-wor
 import { z } from 'zod'
 import { DevT3Refusal, devT3Connection, linkedDevInterrupt, linkedThreadLog, t3TurnBusy } from '@nessie/mcp-manage'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
-import { settleDevThreadSend } from './dev-thread-send-receipt.js'
+import { settleDevThreadSend, settleRefusedSend } from './dev-thread-send-receipt.js'
 import { runDevThreadOrganize } from './dev-thread-organize.js'
 import { authorizeDevThread } from './dev-thread-authority.js'
 
@@ -209,11 +209,8 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
       await revalidate()
       const sent = await client.send(link.threadId, input.message, link.id + '/' + input.requestKey)
         .catch(async error => {
-          if (error instanceof DevT3Refusal) await prisma.devTicketWriter.updateMany({
-            where: { id: link.id, releasedAt: null, pendingTurn: input.requestKey },
-            data: { withdrawnAt: new Date(), pendingTurn: null, pendingDigest: null },
-          })
-          throw error
+          throw error instanceof DevT3Refusal
+            ? await settleRefusedSend(prisma, client, error, link, input.requestKey) : error
         })
       // Preserve only the returned run id if the grant changed while the message was in flight.
       // Cleanup can then wait for this exact turn without accepting a stale result.
