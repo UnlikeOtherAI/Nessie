@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "A project says when an agent cannot work on its ticket",
+  "changes": [
+    "Overview lists a ticket under Needs your action as soon as its agent’s run fails, instead of waiting an hour. It says separately when the agent’s AI model is unavailable, for example because the provider account ran out of credit."
+  ]
+}

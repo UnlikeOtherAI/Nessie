@@ -65,6 +65,7 @@
       "<strong>Esperando a que una persona responda</strong>: un agente hizo una pregunta o necesita una aprobación.",
       "<strong>Esperando a otro ticket</strong>: un ticket del que depende no está terminado.",
       "<strong>Fusionado, pero sigue En curso</strong>: el código está fusionado, pero el ticket no se cerró.",
+      "<strong>El modelo de IA del agente no está disponible</strong> o <strong>La última ejecución del agente falló</strong>: el agente intentó trabajar en el ticket, pero no pudo. Volverá a intentarlo en menos de una hora.",
       "<strong>El agente aún no ha empezado</strong> o <strong>El agente dejó de trabajar en él</strong>: el ticket pertenece a un agente, pero no hay ningún trabajo en marcha.",
       "<strong>Nada lo está moviendo</strong>: un agente trabaja en el ticket, pero no ha pasado nada durante al menos una hora y no hay nada previsto.",
       "<strong>Sin actividad</strong>: nadie ha tocado el ticket durante tres días."

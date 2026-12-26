@@ -65,6 +65,7 @@
       "<strong>Väntar på att någon ska svara</strong>: en agent har ställt en fråga eller behöver ett godkännande.",
       "<strong>Väntar på ett annat ärende</strong>: ett ärende som det är beroende av är inte klart.",
       "<strong>Sammanfogad, men fortfarande Pågår</strong>: koden är sammanfogad, men ärendet stängdes inte.",
+      "<strong>Agentens AI-modell är inte tillgänglig</strong> eller <strong>Agentens senaste körning misslyckades</strong>: agenten försökte arbeta med ärendet men kunde inte. Den försöker igen inom en timme.",
       "<strong>Agenten har inte börjat</strong> eller <strong>Agenten slutade arbeta med det</strong>: ärendet tillhör en agent, men inget arbete pågår.",
       "<strong>Ingen går vidare med det</strong>: en agent arbetar med ärendet, men inget har hänt på minst en timme och inget är planerat.",
       "<strong>Ingen aktivitet</strong>: ingen har rört ärendet på tre dagar."

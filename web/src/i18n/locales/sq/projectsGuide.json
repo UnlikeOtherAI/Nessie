@@ -65,6 +65,7 @@
       "<strong>Në pritje të një përgjigjeje nga një person</strong>: një agjent bëri një pyetje ose ka nevojë për miratim.",
       "<strong>Në pritje të një bilete tjetër</strong>: një biletë nga e cila varet nuk është e përfunduar.",
       "<strong>E bashkuar, por ende Në punë</strong>: kodi është bashkuar, por biletë nuk është mbyllur.",
+      "<strong>Modeli i IA-së i agjentit nuk është i disponueshëm</strong> ose <strong>Ekzekutimi i fundit i agjentit dështoi</strong>: agjenti u përpoq të punonte për biletën, por nuk mundi. Do të provojë përsëri brenda një ore.",
       "<strong>Agjenti nuk ka filluar</strong> ose <strong>Agjenti ndaloi së punuari për të</strong>: biletë i takon një agjenti, por nuk po punon asgjë.",
       "<strong>Asgjë nuk e lëviz</strong>: një agjent po punon për biletën, por s’ka ndodhur asgjë për të paktën një orë dhe nuk ka asgjë të planifikuar.",
       "<strong>Pa aktivitet</strong>: askush nuk e ka prekur biletën për tre ditë."

@@ -65,6 +65,7 @@
       "<strong>Qed jistenna li persuna twieġeb</strong>: aġent staqsa mistoqsija jew jeħtieġ approvazzjoni.",
       "<strong>Qed jistenna biljett ieħor</strong>: jiddependi fuq biljett li ma spiċċax.",
       "<strong>Imqabbad, imma għadu Qed isir</strong>: il-kodiċi huwa mqabbad, imma l-biljett ma ngħalaqx.",
+      "<strong>Il-mudell tal-IA tal-aġent mhux disponibbli</strong> jew <strong>L-aħħar tħaddim tal-aġent falla</strong>: l-aġent ipprova jaħdem fuq il-biljett, imma ma setax. Jerġa’ jipprova fi żmien siegħa.",
       "<strong>L-aġent għadu ma bdiex</strong> jew <strong>L-aġent waqaf jaħdem fuqu</strong>: il-biljett huwa ta’ aġent, imma ebda xogħol ma qed jaħdem.",
       "<strong>Xejn ma qed iċċaqlaq</strong>: aġent qed jaħdem fuq il-biljett, imma għal mill-inqas siegħa ma ġara xejn u ma hemm xejn ippjanat.",
       "<strong>L-ebda attività</strong>: ħadd ma mess il-biljett għal tliet ijiem."

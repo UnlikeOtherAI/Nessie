@@ -65,6 +65,7 @@
       "<strong>Espera que una persona respongui</strong>: un agent ha fet una pregunta o necessita una aprovació.",
       "<strong>Espera un altre tiquet</strong>: depèn d’un tiquet que encara no està acabat.",
       "<strong>Fusionat, però encara En curs</strong>: el codi està fusionat, però el tiquet no s’ha tancat.",
+      "<strong>El model d’IA de l’agent no està disponible</strong> o <strong>L’última execució de l’agent ha fallat</strong>: l’agent ha intentat treballar en el tiquet, però no ha pogut. Ho tornarà a provar en menys d’una hora.",
       "<strong>L’agent encara no ha començat</strong> o <strong>L’agent ha deixat de treballar-hi</strong>: el tiquet és d’un agent, però no hi ha cap feina en marxa.",
       "<strong>Ningú no el fa avançar</strong>: un agent treballa en el tiquet, però durant almenys una hora no ha passat res i no hi ha res previst.",
       "<strong>Sense activitat</strong>: ningú no ha tocat el tiquet durant tres dies."

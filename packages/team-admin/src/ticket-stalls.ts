@@ -2,7 +2,7 @@ import type { Prisma } from '@prisma/client'
 import { executorHeartbeatCutoff, reportedExecutorCodingSessions } from '@nessie/db'
 import { liveDevThreadStates, ticketWorkSessionOriginsOf } from '@nessie/executor-manage'
 import {
-  TICKET_STALL_IDLE_MS, TICKET_STALL_QUIET_MS, TICKET_WORK_LIVE_STATUSES,
+  RUN_FAILURES_WITHOUT_A_MODEL, TICKET_STALL_IDLE_MS, TICKET_STALL_QUIET_MS, TICKET_WORK_LIVE_STATUSES,
   type TicketStallReason,
 } from '@nessie/schemas'
 
@@ -33,6 +33,8 @@ export type TicketStallFacts = {
   openDependencies: number
   work: {
     awaitingAnswerAt: Date | null
+    /** Its last run failed and none has started since: when the first of those failures was, and what kind. */
+    failing: { noModel: boolean; since: Date } | null
     merged: boolean
     /** The agent said when it will look again. The automatic hourly check says nothing. */
     planned: boolean
@@ -56,6 +58,10 @@ export const ticketStallOf = (facts: TicketStallFacts, now: Date): TicketStall |
   // A run elsewhere on the ticket does not answer a question a person was asked.
   const asked = facts.waitingSince ?? (live ? work.awaitingAnswerAt : null)
   if (asked) return { reason: 'waiting_person', since: asked }
+  // Said at once, even while a coding session works: nobody is there to read what it reports.
+  if (live && work.failing) {
+    return { reason: work.failing.noModel ? 'model_unavailable' : 'failing', since: work.failing.since }
+  }
   if (facts.running) return null
   // A plan earns patience, not silence: an agent can put a ticket off for days.
   if (live && work.planned) return quietFor >= TICKET_STALL_QUIET_MS ? { reason: 'quiet', since } : null
@@ -87,7 +93,45 @@ const SELF_WAKES = new Set(['reminder', 'quiet'])
 const newest = (...dates: Array<Date | null | undefined>): Date | null =>
   dates.reduce<Date | null>((latest, date) => (date && (!latest || date > latest) ? date : latest), null)
 
-type StallReader = Pick<Prisma.TransactionClient, 'agentTicketWork' | 'devThreadLink' | 'executor' | 'run' | 'task'>
+type StallReader = Pick<
+  Prisma.TransactionClient, 'agentTicketWork' | 'devThreadLink' | 'executor' | 'run' | 'task' | 'taskEvent'
+>
+
+/** The work whose newest finished run failed, with the first failure since a run last ended otherwise. */
+const readFailingWork = async (
+  prisma: StallReader,
+  input: {
+    finishedRuns: ReadonlyArray<{ ticketWorkId: string | null; status: string; _max: { finishedAt: Date | null } }>
+    workIds: readonly string[]
+  },
+): Promise<Map<string, { noModel: boolean; since: Date }>> => {
+  const streaks = input.workIds.flatMap((workId) => {
+    const ends = input.finishedRuns.filter((run) => run.ticketWorkId === workId)
+    const failedAt = newest(...ends.filter((run) => run.status === 'failed').map((run) => run._max.finishedAt))
+    const endedAt = newest(...ends.filter((run) => run.status !== 'failed').map((run) => run._max.finishedAt))
+    return failedAt && (!endedAt || failedAt > endedAt) ? [{ endedAt, workId }] : []
+  })
+  if (streaks.length === 0) return new Map()
+  const runs = await prisma.run.findMany({
+    where: { status: 'failed', OR: streaks.map(({ endedAt, workId }) => ({
+      ticketWorkId: workId, finishedAt: endedAt ? { gt: endedAt } : { not: null },
+    })) },
+    orderBy: { finishedAt: 'asc' }, select: { id: true, finishedAt: true, ticketWorkId: true },
+  })
+  const last = new Map(runs.map((run) => [run.ticketWorkId!, run.id]))
+  const events = await prisma.taskEvent.findMany({
+    where: { eventType: 'run.failed', task: { runId: { in: [...last.values()] } } },
+    select: { payload: true, task: { select: { runId: true } } },
+  })
+  const noModel = new Set(events.flatMap(({ payload, task }) => {
+    const reason = payload && typeof payload === 'object' && !Array.isArray(payload) ? payload.reason : null
+    return typeof reason === 'string' && RUN_FAILURES_WITHOUT_A_MODEL.has(reason) ? [task.runId] : []
+  }))
+  return new Map(streaks.map(({ workId }) => [workId, {
+    noModel: noModel.has(last.get(workId) ?? null),
+    since: runs.find((run) => run.ticketWorkId === workId)!.finishedAt!,
+  }]))
+}
 
 /**
  * Every ticket In progress in the given project (or the named tickets) that is
@@ -160,7 +204,7 @@ export const readStalledTickets = async (
       select: { ticketWorkId: true, status: true, createdAt: true, startedAt: true },
     }),
     workIds.length === 0 ? [] : prisma.run.groupBy({
-      by: ['ticketWorkId'], where: { ticketWorkId: { in: workIds }, finishedAt: { not: null } },
+      by: ['ticketWorkId', 'status'], where: { ticketWorkId: { in: workIds }, finishedAt: { not: null } },
       _max: { finishedAt: true },
     }),
     executorIds.length === 0 ? [] : prisma.executor.findMany({
@@ -169,6 +213,10 @@ export const readStalledTickets = async (
       select: { localMcp: true },
     }),
   ])
+  const failing = await readFailingWork(prisma, {
+    // A run that is on its way is the retry: it has not failed yet.
+    finishedRuns, workIds: workIds.filter((id) => !activeRuns.some((run) => run.ticketWorkId === id)),
+  })
   const taskOfRun = (run: { ticketWorkId: string | null }) => run.ticketWorkId && taskByWork.get(run.ticketWorkId)
   const workingSessions = new Set(executors.flatMap((executor) => reportedExecutorCodingSessions(executor.localMcp)
     .filter((session) => session.status === 'starting' || session.status === 'working')
@@ -201,8 +249,8 @@ export const readStalledTickets = async (
         || Boolean(work && LIVE_WORK.has(work.status) && work.sessionIds.some((id) => workingSessions.has(id))),
       waitingSince: waitingRun ? waitingRun.startedAt ?? waitingRun.createdAt : waitingThread?.updatedAt ?? null,
       work: work && {
-        awaitingAnswerAt: work.awaitingAnswerAt, merged: work.lastPrState === 'MERGED',
-        planned: work._count.reminders > 0, status: work.status,
+        awaitingAnswerAt: work.awaitingAnswerAt, failing: failing.get(work.id) ?? null,
+        merged: work.lastPrState === 'MERGED', planned: work._count.reminders > 0, status: work.status,
       },
     }, now)
     return stall ? [{
@@ -214,6 +262,8 @@ export const readStalledTickets = async (
 
 const STALL_SENTENCES: Record<TicketStallReason, string> = {
   waiting_person: 'it waits for a person to answer',
+  model_unavailable: 'its agent could not run, because its AI model was refused or out of credit',
+  failing: 'its agent’s last run failed',
   waiting_machine: 'its agent waits for a computer',
   blocked: 'nothing is running, and a ticket it depends on is not finished',
   merged: 'its pull request merged, but the ticket was not moved on',

@@ -65,6 +65,7 @@
       "<strong>Gaida, kad cilvēks atbildēs</strong>: aģents uzdeva jautājumu vai vajag apstiprinājumu.",
       "<strong>Gaida citu uzdevumu</strong>: uzdevums, no kura tas ir atkarīgs, nav pabeigts.",
       "<strong>Sapludināts, bet joprojām Procesā</strong>: kods ir sapludināts, bet uzdevums nav aizvērts.",
+      "<strong>Aģenta MI modelis nav pieejams</strong> vai <strong>Aģenta pēdējā izpilde neizdevās</strong>: aģents mēģināja strādāt pie uzdevuma, bet nevarēja. Stundas laikā tas mēģinās vēlreiz.",
       "<strong>Aģents vēl nav sācis</strong> vai <strong>Aģents pārtrauca darbu pie tā</strong>: uzdevums pieder aģentam, bet neviens darbs nenotiek.",
       "<strong>Neko nevirza uz priekšu</strong>: aģents strādā pie uzdevuma, bet vismaz stundu nekas nav noticis un nekas nav plānots.",
       "<strong>Nav aktivitātes</strong>: neviens trīs dienas nav pieskāries uzdevumam."
