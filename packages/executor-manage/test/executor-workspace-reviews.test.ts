@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
+import { channelInTeamWhere } from '@nessie/db'
 import type { PrismaClient } from '@prisma/client'
 import { deriveSecretKey, encryptWithKey } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
@@ -19,7 +20,7 @@ const secret = 'workspace-review-secret'
 const actorContext = {
   actionContext: {},
   actor: { actorId: userId, actorType: 'user' },
-  tenant: { organizationId },
+  tenant: { organizationId, teamId: 'team' },
 } as unknown as AuthorizedActionContext
 
 const reviewResult = {
@@ -135,7 +136,8 @@ test('a user can list only their own acknowledged review receipts for promotion'
       binding: {
         operationKey: 'workspace.review',
         run: {
-          thread: { channel: { organizationId } },
+          // The selected team bounds the list, not only the organisation.
+          thread: { channel: { organizationId, AND: [channelInTeamWhere('team', userId)] } },
           triggerMessage: { userId },
         },
       },

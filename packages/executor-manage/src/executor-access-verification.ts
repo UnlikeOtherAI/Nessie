@@ -3,6 +3,7 @@ import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { ExecutorError, EXECUTOR_ERROR_CODES } from './executor-errors.js'
 import { executorContinuationValuesMatch, hashExecutorContinuationValue } from './executor-continuation-security.js'
+import { isPromotionRunInSelectedTeam } from './executor-workspace-reviews.js'
 
 /** One prepared change a person proves themselves for, and which kind of change it is. */
 export type ExecutorVerificationTarget = {
@@ -36,7 +37,9 @@ export const executorVerificationBinding = async (
   } })
   if (!row || !executorContinuationValuesMatch(
     hashExecutorContinuationValue(input.confirmationToken), row.confirmationTokenHash,
-  )) throw new ExecutorError(kind.notFound, kind.notFoundMessage)
+  ) || (input.kind === 'workspace_promotion'
+    && !await isPromotionRunInSelectedTeam(prisma, actor, actor.actor.actorId, row.revisions))
+  ) throw new ExecutorError(kind.notFound, kind.notFoundMessage)
   if (row.status !== 'pending' || row.expiresAt <= new Date() || !row.verificationChallengeId) {
     throw new ExecutorError(kind.stale, 'Reopen this change to verify it again.')
   }

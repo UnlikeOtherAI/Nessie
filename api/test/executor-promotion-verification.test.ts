@@ -1,15 +1,19 @@
 import assert from 'node:assert/strict'
 import { generateKeyPairSync, randomUUID } from 'node:crypto'
 import test, { type TestContext } from 'node:test'
+import { isDeepStrictEqual } from 'node:util'
 
 import type { PrismaClient } from '@prisma/client'
-import { AuthorizedActionContextSchema, ExecutorWorkspacePromotionReviewSchema } from '@nessie/schemas'
+import {
+  AuthorizedActionContextSchema, ExecutorWorkspacePromotionReviewSchema, type AuthorizedActionContext,
+} from '@nessie/schemas'
 import Fastify, { type FastifyReply, type FastifyRequest } from 'fastify'
 
 import { requireFreshExecutorVerification } from '../src/routes/executor-fresh-verification.js'
 import { registerExecutorSsoVerificationRoutes } from '../src/routes/executor-sso-verification.js'
 import { registerExecutorWorkspacePromotionRoutes } from '../src/routes/executor-workspace-promotions.js'
 import { hashExecutorContinuationValue } from '../../packages/executor-manage/src/executor-continuation-security.js'
+import { originatingRunWhere } from '../../packages/executor-manage/src/executor-workspace-reviews.js'
 import type { RouteDeps } from '../src/routes/types.js'
 
 /**
@@ -39,7 +43,9 @@ const environment = {
 
 type Call = { actionDigest: string; code?: string; description?: string; path: string }
 
-const world = (t: TestContext, options: { passwordHash?: string; signedInWithUoa?: boolean } = {}) => {
+const draftTeamId = randomUUID()
+
+const world = (t: TestContext, options: { passwordHash?: string; signedInWithUoa?: boolean; teamId?: string } = {}) => {
   const saved = Object.fromEntries(Object.keys(environment).map((key) => [key, process.env[key]]))
   Object.assign(process.env, environment)
   t.after(() => {
@@ -75,6 +81,16 @@ const world = (t: TestContext, options: { passwordHash?: string; signedInWithUoa
         uoaTokenVersion: identity.tokenVersion,
       }),
     },
+    // The draft's run is found only under the team predicate of the team it belongs to.
+    run: {
+      findFirst: async ({ where }: { where: unknown }) =>
+        (isDeepStrictEqual(where, {
+          id: continuation.revisions.runId,
+          ...originatingRunWhere(
+            { tenant: { organizationId, teamId: draftTeamId } } as AuthorizedActionContext, userId,
+          ),
+        }) ? { id: continuation.revisions.runId } : null),
+    },
     user: { findUnique: async () => ({ passwordHash: options.passwordHash ?? null }) },
   } as unknown as PrismaClient
   const calls: Call[] = []
@@ -101,7 +117,7 @@ const world = (t: TestContext, options: { passwordHash?: string; signedInWithUoa
       requestId: randomUUID(), ...(options.signedInWithUoa === false ? {} : { uoaIdentity: identity }),
     },
     actor: { actorId: userId, actorType: 'user', roles: ['member'] },
-    tenant: { organizationId },
+    tenant: { organizationId, teamId: options.teamId ?? draftTeamId },
   })
   const deps = {
     config: { api: { rateLimit: {} } },
@@ -220,4 +236,20 @@ test('a promotion cannot be verified as an access change, or with another token'
   })
   assert.equal(wrongToken.statusCode, 404)
   assert.equal(calls.length, 0, 'nothing is sent for a change this person did not prepare')
+})
+
+test('a caller in another team finds no draft to read, verify or confirm', async (t) => {
+  const { app, calls, path } = world(t, { teamId: randomUUID() })
+  for (const request of [
+    { method: 'GET' as const, url: path },
+    { method: 'POST' as const, payload: { confirmationToken: TOKEN }, url: `${path}/verification` },
+    { method: 'POST' as const, payload: { confirmationToken: TOKEN, currentPassword: 'x' }, url: `${path}/confirm` },
+  ]) {
+    const response = await app.inject(request)
+    assert.equal(response.statusCode, 404, `${request.method} ${request.url}: ${response.body}`)
+    assert.equal(
+      (response.json() as { error: { code: string } }).error.code, 'EXECUTOR_PROMOTION_NOT_FOUND',
+    )
+  }
+  assert.equal(calls.length, 0, 'no code is sent for a draft of another team')
 })
