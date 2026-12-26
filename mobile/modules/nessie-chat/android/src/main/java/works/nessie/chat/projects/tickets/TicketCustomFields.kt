@@ -64,7 +64,9 @@ private fun TicketCustomField(store: TicketStore, definition: JSONObject) {
     val kind = definition.text("type")
     val name = definition.text("name")
     val value = store.held.optJSONObject("fieldValues")?.opt(definition.id)?.takeUnless { it == JSONObject.NULL }
-    var typed by remember(definition.id) { mutableStateOf(shown(value)) }
+    var typed by remember(definition.id) { mutableStateOf(shown(store.typedFields[definition.id] ?: value)) }
+    /** The field was left while another change was being sent; its words go as soon as that ends. */
+    var waiting by remember { mutableStateOf(false) }
     var focused by remember { mutableStateOf(false) }
     var invalid by remember { mutableStateOf(false) }
     var choosing by remember { mutableStateOf(false) }
@@ -72,18 +74,29 @@ private fun TicketCustomField(store: TicketStore, definition: JSONObject) {
     val editable = store.editable && !store.writing
     val save: (Any?) -> Unit = { next -> store.change(session.ticket(UNKNOWN)) { store.setField(definition.id, next) } }
     // What the server holds replaces the words only while nobody is typing them.
-    LaunchedEffect(value) { if (!focused) typed = shown(value) }
+    LaunchedEffect(value) { if (!focused && definition.id !in store.typedFields) typed = shown(value) }
 
-    /** The typed words go now: an empty field clears, a number that is not one is kept and not sent. */
-    fun commit() {
-        if (!editable) return
-        val next: Any? = when {
-            typed.isEmpty() -> null
-            kind == "number" -> typed.toDoubleOrNull() ?: run { invalid = true; return }
-            else -> typed
-        }
-        if (next != value) save(next)
+    /** What the words stand for: JSON's null clears the field; null for a number that is not one. */
+    fun parsed(words: String): Any? = when {
+        words.isEmpty() -> JSONObject.NULL
+        kind != "number" -> words
+        else -> words.trim().replace(',', '.').toDoubleOrNull()?.takeIf(Double::isFinite)
+            // A whole number comes back from the server as one.
+            ?.let { if (it == Math.rint(it) && Math.abs(it) < Int.MAX_VALUE) it.toInt() else it }
     }
+
+    /** The typed words go now. A number that is not one is kept and not sent. */
+    fun commit() {
+        waiting = !editable
+        if (!editable) return
+        if (parsed(typed) == null) {
+            invalid = true
+            return
+        }
+        // A new ticket's draft has them already, and what was sent once is not sent again.
+        store.typedFields[definition.id]?.let(save)
+    }
+    LaunchedEffect(editable) { if (editable && waiting) commit() }
 
     when (kind) {
         "date" -> TicketDayRow(store, name, (value as? String).orEmpty(), editable, save)
@@ -152,7 +165,13 @@ private fun TicketCustomField(store: TicketStore, definition: JSONObject) {
             }
             NessieFormField(name, error = session.proj("common.forms.actionFailed").takeIf { invalid }) {
                 NessieTextField(
-                    typed, { typed = it; invalid = false }, if (link) "https://" else name,
+                    typed,
+                    {
+                        typed = it
+                        invalid = false
+                        store.typeField(definition.id, parsed(it))
+                    },
+                    if (link) "https://" else name,
                     hasError = invalid, enabled = editable,
                     keyboardOptions = KeyboardOptions(
                         keyboardType = keyboard,

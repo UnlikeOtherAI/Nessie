@@ -104,6 +104,10 @@ final class TicketStore: ObservableObject {
   /// Why a file is being taken off the ticket, while its sheet is open.
   @Published var removalReason = ""
   @Published var writing = false
+  /// Words typed into a custom field that the server does not hold yet, by the field; `.null` clears it.
+  @Published var typedFields: [String: ChatValue] = [:]
+  /// The checklist's title as typed, until the server holds it.
+  @Published var typedChecklistTitle: String?
   /// Raised after a write, so a section that keeps its own reads asks for them again.
   @Published var revision = 0
   /// Raised when the tickets this one waits for may have changed; the dependency list follows it.

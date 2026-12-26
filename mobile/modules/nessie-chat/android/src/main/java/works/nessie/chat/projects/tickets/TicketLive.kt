@@ -58,7 +58,7 @@ internal fun TicketLiveUpdates(store: TicketStore) {
     val session = store.session
     var frames by remember(store.taskId) { mutableIntStateOf(0) }
     /** The parts named since the last read; null means every part. */
-    var parts by remember(store.taskId) { mutableStateOf<Set<String>?>(null) }
+    var parts by remember(store.taskId) { mutableStateOf<Set<String>?>(emptySet()) }
     LaunchedEffect(store.taskId, LocalGrantRevision.current) {
         if (store.isCreate) return@LaunchedEffect
         var cursor = ""
@@ -94,7 +94,7 @@ internal fun TicketLiveUpdates(store: TicketStore) {
         if (frames == 0) return@LaunchedEffect
         delay(400)
         val wanted = parts
-        parts = null
+        parts = emptySet()
         store.refreshLive(wanted)
     }
 }

@@ -136,7 +136,10 @@ internal fun FormSubmissions(session: PageSession, path: String, form: JSONObjec
                 runCatching { uriHandler.openUri(link) }
             }
             marketingRecordPath(row.obj("record"))?.let { target ->
-                PageButton(label("dialog.openRecord")) { session.open(target) }
+                PageButton(label("dialog.openRecord")) {
+                    selected = null
+                    session.open(target)
+                }
             }
             actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
             PageButton(label("dialog.remove"), actions.busy == null) { remove = row }

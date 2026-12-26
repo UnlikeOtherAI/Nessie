@@ -3,7 +3,7 @@
   "tokensHash": "27f0098d4c5f3ae7",
   "rendererVisualHashes": {
     "ios": "874b21ab0b81bd40",
-    "compose": "78d7e9d26e236d0b",
+    "compose": "0f238539eb77eba5",
     "rn": "079374217186ebc3"
   },
   "iconCount": 216,
@@ -641,7 +641,7 @@
       },
       "usageCount": 6,
       "sourceHash": "68e99ca1c84b7ace",
-      "visualHash": "4414fb83b9ef9970",
+      "visualHash": "fffb2d70bfee632a",
       "recentCommits": [
         {
           "hash": "111c6a0828",
@@ -718,6 +718,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "68e99ca1c84b7ace",
+          "visualHash": "fffb2d70bfee632a",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -923,7 +930,7 @@
       },
       "usageCount": 2,
       "sourceHash": "6b4b59c0aab5dc20",
-      "visualHash": "689d3131163d3ebc",
+      "visualHash": "6a206e829d11b17b",
       "recentCommits": [
         {
           "hash": "87df5de6ff",
@@ -939,6 +946,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "6b4b59c0aab5dc20",
+          "visualHash": "6a206e829d11b17b",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -1031,7 +1045,7 @@
       },
       "usageCount": 4,
       "sourceHash": "e193aed66d148d72",
-      "visualHash": "0d3f54aad3225f20",
+      "visualHash": "7d67ac46306ae65b",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -1069,6 +1083,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "e193aed66d148d72",
+          "visualHash": "7d67ac46306ae65b",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -1206,7 +1227,7 @@
       },
       "usageCount": 15,
       "sourceHash": "75ed8475f8230b62",
-      "visualHash": "8e4776b82e05c22a",
+      "visualHash": "5be514e314e1cba2",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -1222,6 +1243,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "75ed8475f8230b62",
+          "visualHash": "5be514e314e1cba2",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -1309,7 +1337,7 @@
       },
       "usageCount": 2,
       "sourceHash": "66b70d891edb881b",
-      "visualHash": "2bd6d321011054c0",
+      "visualHash": "0ac21252ee50db4a",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -1325,6 +1353,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "66b70d891edb881b",
+          "visualHash": "0ac21252ee50db4a",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -1412,7 +1447,7 @@
       },
       "usageCount": 2,
       "sourceHash": "0325aa3cb8489ff0",
-      "visualHash": "f6037ca2929c3735",
+      "visualHash": "1f4ecaa274c9f9de",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -1428,6 +1463,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "0325aa3cb8489ff0",
+          "visualHash": "1f4ecaa274c9f9de",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -1515,7 +1557,7 @@
       },
       "usageCount": 2,
       "sourceHash": "80f042bff5eae855",
-      "visualHash": "b7a99559024fdd11",
+      "visualHash": "1bfb675aa8fa6fe4",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -1531,6 +1573,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "80f042bff5eae855",
+          "visualHash": "1bfb675aa8fa6fe4",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -1618,7 +1667,7 @@
       },
       "usageCount": 2,
       "sourceHash": "dfb4bc5402e6b5bc",
-      "visualHash": "fb4d670530a93476",
+      "visualHash": "fc90ea4b85010496",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -1634,6 +1683,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "dfb4bc5402e6b5bc",
+          "visualHash": "fc90ea4b85010496",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -1721,7 +1777,7 @@
       },
       "usageCount": 2,
       "sourceHash": "3da12ca9378b0299",
-      "visualHash": "99986b8ae45ea07a",
+      "visualHash": "555a5b2dbae2106f",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -1737,6 +1793,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "3da12ca9378b0299",
+          "visualHash": "555a5b2dbae2106f",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -1824,7 +1887,7 @@
       },
       "usageCount": 2,
       "sourceHash": "b33a1f0f5db261de",
-      "visualHash": "e16e02ba8850b232",
+      "visualHash": "de2966fb1da8b699",
       "recentCommits": [
         {
           "hash": "a13c3020ec",
@@ -1849,6 +1912,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "b33a1f0f5db261de",
+          "visualHash": "de2966fb1da8b699",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -1938,7 +2008,7 @@
       },
       "usageCount": 4,
       "sourceHash": "571b4139c5884b89",
-      "visualHash": "04179f87c6222f74",
+      "visualHash": "f441f970dbc52beb",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -1954,6 +2024,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "571b4139c5884b89",
+          "visualHash": "f441f970dbc52beb",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -2041,7 +2118,7 @@
       },
       "usageCount": 2,
       "sourceHash": "aee29a5302fd581a",
-      "visualHash": "a73eca665a4eaa92",
+      "visualHash": "2848c2666a577b71",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -2057,6 +2134,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "aee29a5302fd581a",
+          "visualHash": "2848c2666a577b71",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -2167,7 +2251,7 @@
       },
       "usageCount": 26,
       "sourceHash": "57756548b7af871e",
-      "visualHash": "6c53bbfc63b46f0b",
+      "visualHash": "9c52e707eec24a5b",
       "recentCommits": [
         {
           "hash": "a13c3020ec",
@@ -2210,6 +2294,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "57756548b7af871e",
+          "visualHash": "9c52e707eec24a5b",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -2410,7 +2501,7 @@
       },
       "usageCount": 11,
       "sourceHash": "5696ad0466b1ce27",
-      "visualHash": "b4ee45309ac6b40c",
+      "visualHash": "5291ae4636fffc56",
       "recentCommits": [
         {
           "hash": "a13c3020ec",
@@ -2453,6 +2544,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "5696ad0466b1ce27",
+          "visualHash": "5291ae4636fffc56",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -3028,7 +3126,7 @@
       },
       "usageCount": 385,
       "sourceHash": "714f2afcb19c7707",
-      "visualHash": "361bd8fa734e48d5",
+      "visualHash": "616e26cedcd0c7d4",
       "recentCommits": [
         {
           "hash": "a13c3020ec",
@@ -3090,6 +3188,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "714f2afcb19c7707",
+          "visualHash": "616e26cedcd0c7d4",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -3295,7 +3400,7 @@
       },
       "usageCount": 14,
       "sourceHash": "6608289fa0468cc3",
-      "visualHash": "790b7e5b2fa08fed",
+      "visualHash": "aa456e437fa700ac",
       "recentCommits": [
         {
           "hash": "a13c3020ec",
@@ -3340,6 +3445,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "6608289fa0468cc3",
+          "visualHash": "aa456e437fa700ac",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -3582,7 +3694,7 @@
       },
       "usageCount": 53,
       "sourceHash": "a3ea8d0024798a7a",
-      "visualHash": "84a60abf005cf092",
+      "visualHash": "c938433d0577abf8",
       "recentCommits": [
         {
           "hash": "a13c3020ec",
@@ -3644,6 +3756,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "a3ea8d0024798a7a",
+          "visualHash": "c938433d0577abf8",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -3831,7 +3950,7 @@
       },
       "usageCount": 0,
       "sourceHash": "1e215fbbda972241",
-      "visualHash": "6edd164be2596a85",
+      "visualHash": "bca9b0c23a13a30c",
       "recentCommits": [
         {
           "hash": "a13c3020ec",
@@ -3893,6 +4012,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "1e215fbbda972241",
+          "visualHash": "bca9b0c23a13a30c",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -4104,7 +4230,7 @@
       },
       "usageCount": 22,
       "sourceHash": "eb4b2081f0c14cf0",
-      "visualHash": "a03a19a9afa96a82",
+      "visualHash": "42e2a70ea0ef08eb",
       "recentCommits": [
         {
           "hash": "a13c3020ec",
@@ -4166,6 +4292,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "eb4b2081f0c14cf0",
+          "visualHash": "42e2a70ea0ef08eb",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -4376,7 +4509,7 @@
       },
       "usageCount": 21,
       "sourceHash": "542c48aa7ed0efab",
-      "visualHash": "26860eb86a9f1e05",
+      "visualHash": "9c90de40a873e6e6",
       "recentCommits": [
         {
           "hash": "a13c3020ec",
@@ -4438,6 +4571,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "542c48aa7ed0efab",
+          "visualHash": "9c90de40a873e6e6",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -4627,7 +4767,7 @@
       },
       "usageCount": 2,
       "sourceHash": "8c2d6b625fc6385d",
-      "visualHash": "41aa1ea6391ca662",
+      "visualHash": "cdf3c5c8fd240641",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -4691,6 +4831,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "8c2d6b625fc6385d",
+          "visualHash": "cdf3c5c8fd240641",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -5659,7 +5806,7 @@
       },
       "usageCount": 775,
       "sourceHash": "9f8b6ffb16fbbe12",
-      "visualHash": "f495cf4ea9abecd1",
+      "visualHash": "8a040828eecb9d17",
       "recentCommits": [
         {
           "hash": "a13c3020ec",
@@ -5711,6 +5858,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "9f8b6ffb16fbbe12",
+          "visualHash": "8a040828eecb9d17",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -6026,7 +6180,7 @@
       },
       "usageCount": 122,
       "sourceHash": "0bb830ca7c77517e",
-      "visualHash": "9c45944cc2d6e34e",
+      "visualHash": "6157959c406185f9",
       "recentCommits": [
         {
           "hash": "a13c3020ec",
@@ -6078,6 +6232,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "0bb830ca7c77517e",
+          "visualHash": "6157959c406185f9",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -6418,7 +6579,7 @@
       },
       "usageCount": 148,
       "sourceHash": "3d73beddc2299a68",
-      "visualHash": "c9650fd1f344e8dc",
+      "visualHash": "5f21fe3b10de0a80",
       "recentCommits": [
         {
           "hash": "a13c3020ec",
@@ -6470,6 +6631,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "3d73beddc2299a68",
+          "visualHash": "5f21fe3b10de0a80",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -6726,7 +6894,7 @@
       },
       "usageCount": 67,
       "sourceHash": "8e3055d896dfa704",
-      "visualHash": "38cbb0247d5445f7",
+      "visualHash": "757f9789243816f6",
       "recentCommits": [
         {
           "hash": "a13c3020ec",
@@ -6777,6 +6945,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "8e3055d896dfa704",
+          "visualHash": "757f9789243816f6",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -6983,7 +7158,7 @@
       },
       "usageCount": 15,
       "sourceHash": "50da2625c0b8a90c",
-      "visualHash": "99c80ff787d37e6d",
+      "visualHash": "0167029699179892",
       "recentCommits": [
         {
           "hash": "a13c3020ec",
@@ -7034,6 +7209,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "50da2625c0b8a90c",
+          "visualHash": "0167029699179892",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -7244,7 +7426,7 @@
       },
       "usageCount": 21,
       "sourceHash": "28f3f244ded7d209",
-      "visualHash": "6f44192519f0e383",
+      "visualHash": "e92b039413bacc47",
       "recentCommits": [
         {
           "hash": "a13c3020ec",
@@ -7295,6 +7477,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "28f3f244ded7d209",
+          "visualHash": "e92b039413bacc47",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -7558,7 +7747,7 @@
       },
       "usageCount": 74,
       "sourceHash": "3f77849b85f6d6ef",
-      "visualHash": "da0b4ba0da1096f7",
+      "visualHash": "a7364270b6a8115c",
       "recentCommits": [
         {
           "hash": "a13c3020ec",
@@ -7609,6 +7798,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "3f77849b85f6d6ef",
+          "visualHash": "a7364270b6a8115c",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -7812,7 +8008,7 @@
       },
       "usageCount": 14,
       "sourceHash": "76cf3757beb36393",
-      "visualHash": "8c2577fe5e4bcf9d",
+      "visualHash": "57f39f5cc8601955",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -7828,6 +8024,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "76cf3757beb36393",
+          "visualHash": "57f39f5cc8601955",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -7917,7 +8120,7 @@
       },
       "usageCount": 4,
       "sourceHash": "64598a47ebbde036",
-      "visualHash": "71e0cd7e8c4534ea",
+      "visualHash": "6864715fbfdbaae0",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -7933,6 +8136,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "64598a47ebbde036",
+          "visualHash": "6864715fbfdbaae0",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -8064,7 +8274,7 @@
       },
       "usageCount": 44,
       "sourceHash": "778b113029f8b55c",
-      "visualHash": "760d854df3806b15",
+      "visualHash": "a8500baa9f60612f",
       "recentCommits": [
         {
           "hash": "a13c3020ec",
@@ -8144,6 +8354,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "778b113029f8b55c",
+          "visualHash": "a8500baa9f60612f",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -8337,7 +8554,7 @@
       },
       "usageCount": 4,
       "sourceHash": "af7f6faa90f80333",
-      "visualHash": "4ce8146c0237e41b",
+      "visualHash": "92828b85c3ec5545",
       "recentCommits": [
         {
           "hash": "a13c3020ec",
@@ -8417,6 +8634,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "af7f6faa90f80333",
+          "visualHash": "92828b85c3ec5545",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -8617,7 +8841,7 @@
       },
       "usageCount": 11,
       "sourceHash": "34529b9a6b532c39",
-      "visualHash": "256a3f5cbcb2442c",
+      "visualHash": "737761e136dfd131",
       "recentCommits": [
         {
           "hash": "a13c3020ec",
@@ -8697,6 +8921,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "34529b9a6b532c39",
+          "visualHash": "737761e136dfd131",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -8947,7 +9178,7 @@
       },
       "usageCount": 59,
       "sourceHash": "6d2847c9f2eb8aa6",
-      "visualHash": "a344172782a4a967",
+      "visualHash": "2c06c300dbeb8221",
       "recentCommits": [
         {
           "hash": "a13c3020ec",
@@ -9026,6 +9257,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "6d2847c9f2eb8aa6",
+          "visualHash": "2c06c300dbeb8221",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -9273,7 +9511,7 @@
       },
       "usageCount": 56,
       "sourceHash": "b6de1b6f296a4103",
-      "visualHash": "3d86e56893226a3b",
+      "visualHash": "03de10a574c60136",
       "recentCommits": [
         {
           "hash": "a13c3020ec",
@@ -9352,6 +9590,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "b6de1b6f296a4103",
+          "visualHash": "03de10a574c60136",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -9634,7 +9879,7 @@
       },
       "usageCount": 89,
       "sourceHash": "ef88571fe436237b",
-      "visualHash": "b1d8e9c664bd30ed",
+      "visualHash": "cceea51ac71d8f24",
       "recentCommits": [
         {
           "hash": "a13c3020ec",
@@ -9715,6 +9960,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "ef88571fe436237b",
+          "visualHash": "cceea51ac71d8f24",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -9906,7 +10158,7 @@
       },
       "usageCount": 2,
       "sourceHash": "da0b488f1fd371f8",
-      "visualHash": "3502c244104a2175",
+      "visualHash": "d425ba3cd1d85922",
       "recentCommits": [
         {
           "hash": "a13c3020ec",
@@ -9987,6 +10239,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "da0b488f1fd371f8",
+          "visualHash": "d425ba3cd1d85922",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -10208,7 +10467,7 @@
       },
       "usageCount": 32,
       "sourceHash": "2ee540a2c272ddf5",
-      "visualHash": "99113b71e4a0b8cd",
+      "visualHash": "eaaa574e81b0f5ef",
       "recentCommits": [
         {
           "hash": "a13c3020ec",
@@ -10270,6 +10529,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "2ee540a2c272ddf5",
+          "visualHash": "eaaa574e81b0f5ef",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -10940,8 +11206,17 @@
       },
       "usageCount": 478,
       "sourceHash": "a5436396c974349a",
-      "visualHash": "b42184cb4086711f",
+      "visualHash": "9f5fb2080d8e30ae",
       "recentCommits": [
+        {
+          "hash": "ec3f04c8a9",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Let a field that is switched off while saving give up its focus",
+          "platforms": [
+            "iOS"
+          ]
+        },
         {
           "hash": "b6adbf44b7",
           "date": "2026-12-26",
@@ -11012,19 +11287,17 @@
             "iOS",
             "RN"
           ]
-        },
-        {
-          "hash": "4b204bf288",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Add the Jetpack Compose half of the mobile design system",
-          "platforms": [
-            "Compose"
-          ]
         }
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "a5436396c974349a",
+          "visualHash": "9f5fb2080d8e30ae",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -11625,8 +11898,17 @@
       },
       "usageCount": 408,
       "sourceHash": "323aaafce801896c",
-      "visualHash": "6994414c1579c72c",
+      "visualHash": "86ca89d2a270936f",
       "recentCommits": [
+        {
+          "hash": "ec3f04c8a9",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Let a field that is switched off while saving give up its focus",
+          "platforms": [
+            "iOS"
+          ]
+        },
         {
           "hash": "b6adbf44b7",
           "date": "2026-12-26",
@@ -11697,19 +11979,17 @@
             "iOS",
             "RN"
           ]
-        },
-        {
-          "hash": "4b204bf288",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Add the Jetpack Compose half of the mobile design system",
-          "platforms": [
-            "Compose"
-          ]
         }
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "323aaafce801896c",
+          "visualHash": "86ca89d2a270936f",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -11913,7 +12193,7 @@
       },
       "usageCount": 14,
       "sourceHash": "326195d2eb7a0c20",
-      "visualHash": "406ff42f0a80147d",
+      "visualHash": "b9e61f83deb61603",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -11929,6 +12209,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "326195d2eb7a0c20",
+          "visualHash": "b9e61f83deb61603",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -12022,7 +12309,7 @@
       },
       "usageCount": 5,
       "sourceHash": "103049bb104e386b",
-      "visualHash": "09be0916efd20c66",
+      "visualHash": "3594e95bb05d398d",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -12105,6 +12392,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "103049bb104e386b",
+          "visualHash": "3594e95bb05d398d",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -12298,7 +12592,7 @@
       },
       "usageCount": 2,
       "sourceHash": "d5d26150f8f670cb",
-      "visualHash": "b8691de9e2ed198e",
+      "visualHash": "3a1bada614c55191",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -12381,6 +12675,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "d5d26150f8f670cb",
+          "visualHash": "3a1bada614c55191",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -12532,8 +12833,17 @@
       },
       "usageCount": 8,
       "sourceHash": "372a8a55a418bbc4",
-      "visualHash": "754d331ed3cf1afd",
+      "visualHash": "8d41bce2d6bb1082",
       "recentCommits": [
+        {
+          "hash": "ec3f04c8a9",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Let a field that is switched off while saving give up its focus",
+          "platforms": [
+            "iOS"
+          ]
+        },
         {
           "hash": "b6adbf44b7",
           "date": "2026-12-26",
@@ -12604,19 +12914,17 @@
             "iOS",
             "RN"
           ]
-        },
-        {
-          "hash": "4b204bf288",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Add the Jetpack Compose half of the mobile design system",
-          "platforms": [
-            "Compose"
-          ]
         }
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "372a8a55a418bbc4",
+          "visualHash": "8d41bce2d6bb1082",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -12935,8 +13243,17 @@
       },
       "usageCount": 177,
       "sourceHash": "ce1d02545f5f89ec",
-      "visualHash": "5f86d89911b04c96",
+      "visualHash": "7dfb99e4d7d2b8f4",
       "recentCommits": [
+        {
+          "hash": "ec3f04c8a9",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Let a field that is switched off while saving give up its focus",
+          "platforms": [
+            "iOS"
+          ]
+        },
         {
           "hash": "b6adbf44b7",
           "date": "2026-12-26",
@@ -13007,19 +13324,17 @@
             "iOS",
             "RN"
           ]
-        },
-        {
-          "hash": "4b204bf288",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Add the Jetpack Compose half of the mobile design system",
-          "platforms": [
-            "Compose"
-          ]
         }
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "ce1d02545f5f89ec",
+          "visualHash": "7dfb99e4d7d2b8f4",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -13211,7 +13526,7 @@
       },
       "usageCount": 2,
       "sourceHash": "ca0a17a088bf5edf",
-      "visualHash": "928472cc8441240e",
+      "visualHash": "4263ab87069ac029",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -13227,6 +13542,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "ca0a17a088bf5edf",
+          "visualHash": "4263ab87069ac029",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -13316,7 +13638,7 @@
       },
       "usageCount": 4,
       "sourceHash": "4ec002a30266ffd6",
-      "visualHash": "0980e6f96fc5477b",
+      "visualHash": "d1766b269b4596b3",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -13332,6 +13654,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "4ec002a30266ffd6",
+          "visualHash": "d1766b269b4596b3",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -13419,7 +13748,7 @@
       },
       "usageCount": 2,
       "sourceHash": "822c16d973a20986",
-      "visualHash": "8da8d8f17a997646",
+      "visualHash": "5fdf654c21237d79",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -13435,6 +13764,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "822c16d973a20986",
+          "visualHash": "5fdf654c21237d79",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -13522,7 +13858,7 @@
       },
       "usageCount": 2,
       "sourceHash": "2c7eb95ff35db9e9",
-      "visualHash": "77c50aaecede9839",
+      "visualHash": "0b5ae42619a1dba5",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -13538,6 +13874,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "2c7eb95ff35db9e9",
+          "visualHash": "0b5ae42619a1dba5",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -13717,8 +14060,17 @@
       },
       "usageCount": 92,
       "sourceHash": "c0dae1ff31eb0a9f",
-      "visualHash": "e81426eb9e525799",
+      "visualHash": "7afe6a156c98baae",
       "recentCommits": [
+        {
+          "hash": "ec3f04c8a9",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Let a field that is switched off while saving give up its focus",
+          "platforms": [
+            "iOS"
+          ]
+        },
         {
           "hash": "b6adbf44b7",
           "date": "2026-12-26",
@@ -13789,19 +14141,17 @@
             "iOS",
             "RN"
           ]
-        },
-        {
-          "hash": "4b204bf288",
-          "date": "2026-12-18",
-          "author": "Ondrej Rafaj",
-          "subject": "Add the Jetpack Compose half of the mobile design system",
-          "platforms": [
-            "Compose"
-          ]
         }
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "c0dae1ff31eb0a9f",
+          "visualHash": "7afe6a156c98baae",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -14275,7 +14625,7 @@
       },
       "usageCount": 280,
       "sourceHash": "51b44c0d94559100",
-      "visualHash": "c2c0ee8e087859f4",
+      "visualHash": "62cf9913136ffbd1",
       "recentCommits": [
         {
           "hash": "a13c3020ec",
@@ -14319,6 +14669,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "51b44c0d94559100",
+          "visualHash": "62cf9913136ffbd1",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -14600,7 +14957,7 @@
       },
       "usageCount": 90,
       "sourceHash": "676c100538bffd02",
-      "visualHash": "eb953a4a44f763f7",
+      "visualHash": "ce1d78cef62fab0a",
       "recentCommits": [
         {
           "hash": "a13c3020ec",
@@ -14644,6 +15001,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "676c100538bffd02",
+          "visualHash": "ce1d78cef62fab0a",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -14935,7 +15299,7 @@
       },
       "usageCount": 102,
       "sourceHash": "470ce55533738614",
-      "visualHash": "92e4da8caa44817c",
+      "visualHash": "e4ff0b547051c03a",
       "recentCommits": [
         {
           "hash": "a13c3020ec",
@@ -14979,6 +15343,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "470ce55533738614",
+          "visualHash": "e4ff0b547051c03a",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -15173,7 +15544,7 @@
       },
       "usageCount": 6,
       "sourceHash": "70c32854a163ee19",
-      "visualHash": "5f159c998f3423a6",
+      "visualHash": "774da5fee2ad82a6",
       "recentCommits": [
         {
           "hash": "a13c3020ec",
@@ -15217,6 +15588,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "70c32854a163ee19",
+          "visualHash": "774da5fee2ad82a6",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -15442,7 +15820,7 @@
       },
       "usageCount": 34,
       "sourceHash": "b90f222f7e7bbfad",
-      "visualHash": "77dbc3bf2a144d11",
+      "visualHash": "957d0cfd30672c18",
       "recentCommits": [
         {
           "hash": "a13c3020ec",
@@ -15494,6 +15872,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "b90f222f7e7bbfad",
+          "visualHash": "957d0cfd30672c18",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -16677,7 +17062,7 @@
       },
       "usageCount": 990,
       "sourceHash": "4ec1ae229eba2c35",
-      "visualHash": "b8dfafb75eafc23a",
+      "visualHash": "1d3b8bc2cdc17785",
       "recentCommits": [
         {
           "hash": "a13c3020ec",
@@ -16720,6 +17105,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "4ec1ae229eba2c35",
+          "visualHash": "1d3b8bc2cdc17785",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -17109,7 +17501,7 @@
       },
       "usageCount": 197,
       "sourceHash": "5df6e8ff597997f7",
-      "visualHash": "cd2ebfd100e6da1b",
+      "visualHash": "0d10fcbe3c85b020",
       "recentCommits": [
         {
           "hash": "a13c3020ec",
@@ -17152,6 +17544,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "5df6e8ff597997f7",
+          "visualHash": "0d10fcbe3c85b020",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -17348,7 +17747,7 @@
       },
       "usageCount": 6,
       "sourceHash": "ba2e2164037071e9",
-      "visualHash": "47f31cbaf5751050",
+      "visualHash": "18e24d60c01ed365",
       "recentCommits": [
         {
           "hash": "a13c3020ec",
@@ -17391,6 +17790,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "ba2e2164037071e9",
+          "visualHash": "18e24d60c01ed365",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -17590,7 +17996,7 @@
       },
       "usageCount": 6,
       "sourceHash": "ec2a0b2e56f8ecaf",
-      "visualHash": "f2886a693cc19971",
+      "visualHash": "33d684685ce3c94e",
       "recentCommits": [
         {
           "hash": "a13c3020ec",
@@ -17633,6 +18039,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "ec2a0b2e56f8ecaf",
+          "visualHash": "33d684685ce3c94e",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -18752,7 +19165,7 @@
       },
       "usageCount": 926,
       "sourceHash": "d10cc5aa2f88c2bc",
-      "visualHash": "f764405692f7bfaf",
+      "visualHash": "b81fa9159db29e53",
       "recentCommits": [
         {
           "hash": "a13c3020ec",
@@ -18837,6 +19250,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "d10cc5aa2f88c2bc",
+          "visualHash": "b81fa9159db29e53",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -19297,7 +19717,7 @@
       },
       "usageCount": 269,
       "sourceHash": "d3e495b71b9dbd7c",
-      "visualHash": "f83d5bee42c98890",
+      "visualHash": "9e0c985dbc1a30f1",
       "recentCommits": [
         {
           "hash": "a13c3020ec",
@@ -19382,6 +19802,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "d3e495b71b9dbd7c",
+          "visualHash": "9e0c985dbc1a30f1",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -19826,7 +20253,7 @@
       },
       "usageCount": 253,
       "sourceHash": "c2d39600967bd4ba",
-      "visualHash": "1dbdaca79c0d6de8",
+      "visualHash": "12fe39080cba97c5",
       "recentCommits": [
         {
           "hash": "a13c3020ec",
@@ -19911,6 +20338,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "c2d39600967bd4ba",
+          "visualHash": "12fe39080cba97c5",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -20214,7 +20648,7 @@
       },
       "usageCount": 111,
       "sourceHash": "723e3d91f255b32a",
-      "visualHash": "136cb523153ede46",
+      "visualHash": "4902150c1f5a411c",
       "recentCommits": [
         {
           "hash": "a13c3020ec",
@@ -20299,6 +20733,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "723e3d91f255b32a",
+          "visualHash": "4902150c1f5a411c",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -20494,7 +20935,7 @@
       },
       "usageCount": 6,
       "sourceHash": "a4aa7e9db9f30c7a",
-      "visualHash": "056c3f015b872f7f",
+      "visualHash": "7972e67925ad1014",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -20510,6 +20951,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "a4aa7e9db9f30c7a",
+          "visualHash": "7972e67925ad1014",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -20601,7 +21049,7 @@
       },
       "usageCount": 6,
       "sourceHash": "e9c2c144a9cd4d09",
-      "visualHash": "a4aa5a09202452e6",
+      "visualHash": "a05ae088ef378473",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -20617,6 +21065,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "e9c2c144a9cd4d09",
+          "visualHash": "a05ae088ef378473",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -20707,7 +21162,7 @@
       },
       "usageCount": 5,
       "sourceHash": "9ff2bc6687584848",
-      "visualHash": "546a51afbd3be5cf",
+      "visualHash": "3c5d3e8eeec6daf7",
       "recentCommits": [
         {
           "hash": "a13c3020ec",
@@ -20792,6 +21247,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "9ff2bc6687584848",
+          "visualHash": "3c5d3e8eeec6daf7",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -21005,7 +21467,7 @@
       },
       "usageCount": 24,
       "sourceHash": "22ca8c12a4c509f5",
-      "visualHash": "917540b318ebddce",
+      "visualHash": "12a61257300153f3",
       "recentCommits": [
         {
           "hash": "a13c3020ec",
@@ -21090,6 +21552,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "22ca8c12a4c509f5",
+          "visualHash": "12a61257300153f3",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -21301,7 +21770,7 @@
       },
       "usageCount": 20,
       "sourceHash": "18d0c14b727a9737",
-      "visualHash": "67cb024dd712608f",
+      "visualHash": "47e583f50a703da8",
       "recentCommits": [
         {
           "hash": "a13c3020ec",
@@ -21383,6 +21852,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "18d0c14b727a9737",
+          "visualHash": "47e583f50a703da8",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -21581,7 +22057,7 @@
       },
       "usageCount": 7,
       "sourceHash": "c49b68249537d1b0",
-      "visualHash": "edd906788f016b5b",
+      "visualHash": "bb8d23b815fd9977",
       "recentCommits": [
         {
           "hash": "a13c3020ec",
@@ -21641,6 +22117,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "c49b68249537d1b0",
+          "visualHash": "bb8d23b815fd9977",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -21908,7 +22391,7 @@
       },
       "usageCount": 76,
       "sourceHash": "f1cf286bb5709ca3",
-      "visualHash": "4833619fc4587e80",
+      "visualHash": "d7907bf014a50452",
       "recentCommits": [
         {
           "hash": "a13c3020ec",
@@ -21970,6 +22453,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "f1cf286bb5709ca3",
+          "visualHash": "d7907bf014a50452",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -22225,7 +22715,7 @@
       },
       "usageCount": 64,
       "sourceHash": "4570de7869da52a5",
-      "visualHash": "b5e50009d7e828e8",
+      "visualHash": "ff9c4b39a938d111",
       "recentCommits": [
         {
           "hash": "a13c3020ec",
@@ -22287,6 +22777,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "4570de7869da52a5",
+          "visualHash": "ff9c4b39a938d111",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -22495,7 +22992,7 @@
       },
       "usageCount": 17,
       "sourceHash": "3356b557e7d3bbf0",
-      "visualHash": "a741fdece0d8dc66",
+      "visualHash": "7c8e09fd57831f7c",
       "recentCommits": [
         {
           "hash": "a13c3020ec",
@@ -22557,6 +23054,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "3356b557e7d3bbf0",
+          "visualHash": "7c8e09fd57831f7c",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -23508,7 +24012,7 @@
       },
       "usageCount": 759,
       "sourceHash": "b23d54581948a307",
-      "visualHash": "624cbf3c1712b3e6",
+      "visualHash": "f2d080535eff06bf",
       "recentCommits": [
         {
           "hash": "a13c3020ec",
@@ -23570,6 +24074,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "b23d54581948a307",
+          "visualHash": "f2d080535eff06bf",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -23874,7 +24385,7 @@
       },
       "usageCount": 115,
       "sourceHash": "61c21834842c2091",
-      "visualHash": "b18046552e66e4ab",
+      "visualHash": "4ca6ec24803dedd8",
       "recentCommits": [
         {
           "hash": "a13c3020ec",
@@ -23936,6 +24447,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "61c21834842c2091",
+          "visualHash": "4ca6ec24803dedd8",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -24135,7 +24653,7 @@
       },
       "usageCount": 8,
       "sourceHash": "b8bd074b6b70a25d",
-      "visualHash": "e605705cf0b3d5be",
+      "visualHash": "e5145c8ded9a7b10",
       "recentCommits": [
         {
           "hash": "a13c3020ec",
@@ -24197,6 +24715,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "b8bd074b6b70a25d",
+          "visualHash": "e5145c8ded9a7b10",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -24394,7 +24919,7 @@
       },
       "usageCount": 6,
       "sourceHash": "9d6196d3c7d7f8c8",
-      "visualHash": "55e5692165709567",
+      "visualHash": "d59f2883e1daaee8",
       "recentCommits": [
         {
           "hash": "a13c3020ec",
@@ -24456,6 +24981,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "9d6196d3c7d7f8c8",
+          "visualHash": "d59f2883e1daaee8",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -24664,7 +25196,7 @@
       },
       "usageCount": 16,
       "sourceHash": "820b99380f83f992",
-      "visualHash": "e018e8f335206258",
+      "visualHash": "8cf16c680dca202e",
       "recentCommits": [
         {
           "hash": "a13c3020ec",
@@ -24724,6 +25256,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "820b99380f83f992",
+          "visualHash": "8cf16c680dca202e",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -24919,7 +25458,7 @@
       },
       "usageCount": 4,
       "sourceHash": "2ed402aadf1e0193",
-      "visualHash": "b40241b0f582d4d3",
+      "visualHash": "f9e761734713db9e",
       "recentCommits": [
         {
           "hash": "a13c3020ec",
@@ -24979,6 +25518,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "2ed402aadf1e0193",
+          "visualHash": "f9e761734713db9e",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -25177,7 +25723,7 @@
       },
       "usageCount": 7,
       "sourceHash": "507bd0c2987ceb6d",
-      "visualHash": "0ba6f554262a87c6",
+      "visualHash": "7a1d879e75926fc7",
       "recentCommits": [
         {
           "hash": "a13c3020ec",
@@ -25237,6 +25783,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "507bd0c2987ceb6d",
+          "visualHash": "7a1d879e75926fc7",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -25474,7 +26027,7 @@
       },
       "usageCount": 48,
       "sourceHash": "d36cb85f246e8401",
-      "visualHash": "190861dfcd6be180",
+      "visualHash": "7ebe6406a9cf7eab",
       "recentCommits": [
         {
           "hash": "a13c3020ec",
@@ -25534,6 +26087,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "d36cb85f246e8401",
+          "visualHash": "7ebe6406a9cf7eab",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -25755,7 +26315,7 @@
       },
       "usageCount": 30,
       "sourceHash": "647196d36c998534",
-      "visualHash": "e9e5b5bfd2df37e5",
+      "visualHash": "ed6d1f2f25b16804",
       "recentCommits": [
         {
           "hash": "a13c3020ec",
@@ -25815,6 +26375,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "647196d36c998534",
+          "visualHash": "ed6d1f2f25b16804",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -26006,7 +26573,7 @@
       },
       "usageCount": 2,
       "sourceHash": "ae8d3388bdef25c2",
-      "visualHash": "fbc1ba19cc024010",
+      "visualHash": "5c218987e548ac74",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -26022,6 +26589,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "ae8d3388bdef25c2",
+          "visualHash": "5c218987e548ac74",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -26109,7 +26683,7 @@
       },
       "usageCount": 2,
       "sourceHash": "a270be73fb0719f0",
-      "visualHash": "5972e4111cfa2d27",
+      "visualHash": "8168e8c9ab408c95",
       "recentCommits": [
         {
           "hash": "481879dc9d",
@@ -26135,6 +26709,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "a270be73fb0719f0",
+          "visualHash": "8168e8c9ab408c95",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -26226,7 +26807,7 @@
       },
       "usageCount": 6,
       "sourceHash": "15b838e8e5ac9f68",
-      "visualHash": "b8468eef12d0cbe5",
+      "visualHash": "c4ff8dea388b1f0a",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -26242,6 +26823,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "15b838e8e5ac9f68",
+          "visualHash": "c4ff8dea388b1f0a",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -26803,7 +27391,7 @@
       },
       "usageCount": 473,
       "sourceHash": "8be6138e241483c2",
-      "visualHash": "2094f2df1e0b4a14",
+      "visualHash": "ce775b116c928cb0",
       "recentCommits": [
         {
           "hash": "e6a9af2ec7",
@@ -26846,6 +27434,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "8be6138e241483c2",
+          "visualHash": "ce775b116c928cb0",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -27516,7 +28111,7 @@
       },
       "usageCount": 480,
       "sourceHash": "bb02c46e6f02e1ce",
-      "visualHash": "8fc6b8219e05cabb",
+      "visualHash": "786fae603278c28d",
       "recentCommits": [
         {
           "hash": "e6a9af2ec7",
@@ -27559,6 +28154,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "bb02c46e6f02e1ce",
+          "visualHash": "786fae603278c28d",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -28082,7 +28684,7 @@
       },
       "usageCount": 333,
       "sourceHash": "3c17aa41ff39c172",
-      "visualHash": "67ee0a0bb06bd3ef",
+      "visualHash": "91826fe6e8e6d5bf",
       "recentCommits": [
         {
           "hash": "e6a9af2ec7",
@@ -28125,6 +28727,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "3c17aa41ff39c172",
+          "visualHash": "91826fe6e8e6d5bf",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -28443,7 +29052,7 @@
       },
       "usageCount": 129,
       "sourceHash": "3d9d71e8caef8ab5",
-      "visualHash": "118c11020a20ea88",
+      "visualHash": "e54524d6d0b62b29",
       "recentCommits": [
         {
           "hash": "e6a9af2ec7",
@@ -28486,6 +29095,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "3d9d71e8caef8ab5",
+          "visualHash": "e54524d6d0b62b29",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -28745,7 +29361,7 @@
       },
       "usageCount": 68,
       "sourceHash": "fa8848d5bfabb842",
-      "visualHash": "a82b6cd304306508",
+      "visualHash": "685978da1a396ee8",
       "recentCommits": [
         {
           "hash": "e6a9af2ec7",
@@ -28788,6 +29404,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "fa8848d5bfabb842",
+          "visualHash": "685978da1a396ee8",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -29030,7 +29653,7 @@
       },
       "usageCount": 50,
       "sourceHash": "bcaac796e15e8615",
-      "visualHash": "cb31aa8573a3003f",
+      "visualHash": "3b13941131f656d6",
       "recentCommits": [
         {
           "hash": "e6a9af2ec7",
@@ -29073,6 +29696,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "bcaac796e15e8615",
+          "visualHash": "3b13941131f656d6",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -29318,7 +29948,7 @@
       },
       "usageCount": 54,
       "sourceHash": "6917016342a58b2d",
-      "visualHash": "779b0814794d107d",
+      "visualHash": "af23640eea453e8a",
       "recentCommits": [
         {
           "hash": "e6a9af2ec7",
@@ -29361,6 +29991,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "6917016342a58b2d",
+          "visualHash": "af23640eea453e8a",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -29574,7 +30211,7 @@
       },
       "usageCount": 22,
       "sourceHash": "ee53690021a4c237",
-      "visualHash": "1f39113180bb60d6",
+      "visualHash": "c5ef465f5195f279",
       "recentCommits": [
         {
           "hash": "e6a9af2ec7",
@@ -29617,6 +30254,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "ee53690021a4c237",
+          "visualHash": "c5ef465f5195f279",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -29842,7 +30486,7 @@
       },
       "usageCount": 34,
       "sourceHash": "105f49fdabc3f1f3",
-      "visualHash": "302c0ebc53494f23",
+      "visualHash": "f2b816a8e67f5bec",
       "recentCommits": [
         {
           "hash": "e6a9af2ec7",
@@ -29885,6 +30529,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "105f49fdabc3f1f3",
+          "visualHash": "f2b816a8e67f5bec",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -30217,7 +30868,7 @@
       },
       "usageCount": 136,
       "sourceHash": "0b5ddafaba193fc7",
-      "visualHash": "4b6cbc54e71efc82",
+      "visualHash": "ca9a4e4d396b74e5",
       "recentCommits": [
         {
           "hash": "a13c3020ec",
@@ -30277,6 +30928,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "0b5ddafaba193fc7",
+          "visualHash": "ca9a4e4d396b74e5",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -30512,7 +31170,7 @@
       },
       "usageCount": 42,
       "sourceHash": "09860166d4a4355c",
-      "visualHash": "372007b082558140",
+      "visualHash": "52d53d6f54f51fef",
       "recentCommits": [
         {
           "hash": "a13c3020ec",
@@ -30572,6 +31230,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "09860166d4a4355c",
+          "visualHash": "52d53d6f54f51fef",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -30837,7 +31502,7 @@
       },
       "usageCount": 73,
       "sourceHash": "2a2c22bb38e4de04",
-      "visualHash": "e3f447f8f4e7d756",
+      "visualHash": "4f868b6d34bcacfb",
       "recentCommits": [
         {
           "hash": "a13c3020ec",
@@ -30897,6 +31562,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "2a2c22bb38e4de04",
+          "visualHash": "4f868b6d34bcacfb",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -31889,7 +32561,7 @@
       },
       "usageCount": 903,
       "sourceHash": "ec2fd1a220d20f8e",
-      "visualHash": "0504ba0be1fd0e9e",
+      "visualHash": "87e7678499ad07dd",
       "recentCommits": [
         {
           "hash": "a13c3020ec",
@@ -31949,6 +32621,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "ec2fd1a220d20f8e",
+          "visualHash": "87e7678499ad07dd",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -32166,7 +32845,7 @@
       },
       "usageCount": 27,
       "sourceHash": "720fffe60488b257",
-      "visualHash": "589cabec2feabd04",
+      "visualHash": "e3cf4d075b048cbe",
       "recentCommits": [
         {
           "hash": "a13c3020ec",
@@ -32247,6 +32926,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "720fffe60488b257",
+          "visualHash": "e3cf4d075b048cbe",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -32470,7 +33156,7 @@
       },
       "usageCount": 31,
       "sourceHash": "2d131fb325e9b01c",
-      "visualHash": "4ae0ae4674d909a2",
+      "visualHash": "24f0245b23285464",
       "recentCommits": [
         {
           "hash": "a13c3020ec",
@@ -32551,6 +33237,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "2d131fb325e9b01c",
+          "visualHash": "24f0245b23285464",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -32743,7 +33436,7 @@
       },
       "usageCount": 3,
       "sourceHash": "cf021b9105c51b78",
-      "visualHash": "33810b5d8e0a9e95",
+      "visualHash": "052a165429968b5d",
       "recentCommits": [
         {
           "hash": "a13c3020ec",
@@ -32824,6 +33517,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "cf021b9105c51b78",
+          "visualHash": "052a165429968b5d",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -33031,7 +33731,7 @@
       },
       "usageCount": 12,
       "sourceHash": "ecc9adde8f277a7f",
-      "visualHash": "bd99177376da34b8",
+      "visualHash": "cc7e50390947ba39",
       "recentCommits": [
         {
           "hash": "a13c3020ec",
@@ -33091,6 +33791,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "ecc9adde8f277a7f",
+          "visualHash": "cc7e50390947ba39",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -33299,8 +34006,8 @@
         "reactNative": []
       },
       "usageCount": 19,
-      "sourceHash": "d623c9c2446d3c91",
-      "visualHash": "b092540d38f1a331",
+      "sourceHash": "c3317769bbf5954f",
+      "visualHash": "4e2629c624636591",
       "recentCommits": [
         {
           "hash": "a13c3020ec",
@@ -33369,6 +34076,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "c3317769bbf5954f",
+          "visualHash": "4e2629c624636591",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -34008,8 +34722,8 @@
         "reactNative": []
       },
       "usageCount": 449,
-      "sourceHash": "8b4895f0585399c0",
-      "visualHash": "2190e37dec6f050b",
+      "sourceHash": "73297f65e18148c1",
+      "visualHash": "cf9224919c50b88d",
       "recentCommits": [
         {
           "hash": "a13c3020ec",
@@ -34078,6 +34792,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "73297f65e18148c1",
+          "visualHash": "cf9224919c50b88d",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -34278,7 +34999,7 @@
       },
       "usageCount": 8,
       "sourceHash": "333db8a9844d5cb7",
-      "visualHash": "16fc07955603e28f",
+      "visualHash": "525276917cd32595",
       "recentCommits": [
         {
           "hash": "bc0db589e6",
@@ -34294,6 +35015,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "333db8a9844d5cb7",
+          "visualHash": "525276917cd32595",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -34485,7 +35213,7 @@
       },
       "usageCount": 2,
       "sourceHash": "e13306d04e8fe733",
-      "visualHash": "07dd222e525ec839",
+      "visualHash": "1ddcdda7d529540b",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -34501,6 +35229,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "e13306d04e8fe733",
+          "visualHash": "1ddcdda7d529540b",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -34588,7 +35323,7 @@
       },
       "usageCount": 2,
       "sourceHash": "c5dd3c797924a765",
-      "visualHash": "cee71eca061f8379",
+      "visualHash": "3636a7437a089487",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -34604,6 +35339,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "c5dd3c797924a765",
+          "visualHash": "3636a7437a089487",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -34709,8 +35451,8 @@
         "reactNative": []
       },
       "usageCount": 20,
-      "sourceHash": "a23c725714356e9a",
-      "visualHash": "277c5bec1a117482",
+      "sourceHash": "e55d9a02022b88ed",
+      "visualHash": "a8addd2849a902ce",
       "recentCommits": [
         {
           "hash": "a13c3020ec",
@@ -34779,6 +35521,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "e55d9a02022b88ed",
+          "visualHash": "a8addd2849a902ce",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -35005,8 +35754,8 @@
         "reactNative": []
       },
       "usageCount": 36,
-      "sourceHash": "be9439e2bd3e4733",
-      "visualHash": "4999a267cecf0d6d",
+      "sourceHash": "2a135441c6d781d3",
+      "visualHash": "18edce1f63b4322d",
       "recentCommits": [
         {
           "hash": "a13c3020ec",
@@ -35075,6 +35824,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "2a135441c6d781d3",
+          "visualHash": "18edce1f63b4322d",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -35521,8 +36277,8 @@
         "reactNative": []
       },
       "usageCount": 255,
-      "sourceHash": "2511ef2530bd423f",
-      "visualHash": "72628e928b4ba84d",
+      "sourceHash": "15afed3d0e749fda",
+      "visualHash": "2b27c2843f4533e8",
       "recentCommits": [
         {
           "hash": "a13c3020ec",
@@ -35591,6 +36347,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "15afed3d0e749fda",
+          "visualHash": "2b27c2843f4533e8",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -35797,8 +36560,8 @@
         "reactNative": []
       },
       "usageCount": 16,
-      "sourceHash": "ceac6b311ab4e4fc",
-      "visualHash": "bfeae051d4ff99a9",
+      "sourceHash": "951a99cdc09e119d",
+      "visualHash": "b498af69635d46c0",
       "recentCommits": [
         {
           "hash": "a13c3020ec",
@@ -35867,6 +36630,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "951a99cdc09e119d",
+          "visualHash": "b498af69635d46c0",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -36064,7 +36834,7 @@
       },
       "usageCount": 6,
       "sourceHash": "bf38d3a906f342b8",
-      "visualHash": "d7ce0c274dca1d1a",
+      "visualHash": "641608abd7a05428",
       "recentCommits": [
         {
           "hash": "3b2cca5846",
@@ -36149,6 +36919,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "bf38d3a906f342b8",
+          "visualHash": "641608abd7a05428",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -36361,7 +37138,7 @@
       },
       "usageCount": 20,
       "sourceHash": "33c0f7fc23ca6984",
-      "visualHash": "183fbcc02baf8755",
+      "visualHash": "072327bf952403e8",
       "recentCommits": [
         {
           "hash": "a13c3020ec",
@@ -36451,6 +37228,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "33c0f7fc23ca6984",
+          "visualHash": "072327bf952403e8",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -36642,7 +37426,7 @@
       },
       "usageCount": 2,
       "sourceHash": "a2ddfc2d9d06c881",
-      "visualHash": "4b236401097a3f49",
+      "visualHash": "638b319322e32460",
       "recentCommits": [
         {
           "hash": "a13c3020ec",
@@ -36732,6 +37516,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "a2ddfc2d9d06c881",
+          "visualHash": "638b319322e32460",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -36930,7 +37721,7 @@
       },
       "usageCount": 6,
       "sourceHash": "9f67aa055862a4c4",
-      "visualHash": "f446af30bb520851",
+      "visualHash": "83ea6a224866384e",
       "recentCommits": [
         {
           "hash": "a13c3020ec",
@@ -37020,6 +37811,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "9f67aa055862a4c4",
+          "visualHash": "83ea6a224866384e",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -37214,7 +38012,7 @@
       },
       "usageCount": 3,
       "sourceHash": "8b6b3e64dff5258f",
-      "visualHash": "81c95f6c75d8104a",
+      "visualHash": "4902e712b78114ab",
       "recentCommits": [
         {
           "hash": "a13c3020ec",
@@ -37304,6 +38102,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "8b6b3e64dff5258f",
+          "visualHash": "4902e712b78114ab",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",
@@ -37508,7 +38313,7 @@
       },
       "usageCount": 12,
       "sourceHash": "2827c10c770b28d6",
-      "visualHash": "4dcc2aa9047c0bbf",
+      "visualHash": "68bf3add0cbae1d4",
       "recentCommits": [
         {
           "hash": "a13c3020ec",
@@ -37598,6 +38403,13 @@
       ],
       "approvedVisualHash": null,
       "changeLog": [
+        {
+          "date": "2026-12-26",
+          "event": "Updated",
+          "sourceHash": "2827c10c770b28d6",
+          "visualHash": "68bf3add0cbae1d4",
+          "note": "Component, helper, token or gallery source changed"
+        },
         {
           "date": "2026-12-26",
           "event": "Updated",

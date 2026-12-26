@@ -2,7 +2,7 @@ package works.nessie.chat
 
 import android.view.ViewTreeObserver
 import androidx.activity.compose.BackHandler
-import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CopyOnWriteArrayList
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalView
 import androidx.lifecycle.Lifecycle
@@ -89,14 +89,18 @@ internal fun HoldLaunchPush(session: PageSession, editing: Boolean) {
 // ReactActivity sends hardware Back to JS before it can reach the Activity's
 // Compose dispatcher. Only the presented owner can consume a local dismissal.
 internal object PageBackActions {
-    private val handlers = ConcurrentHashMap<String, () -> Boolean>()
+    private class Entry(val owner: String, val handler: () -> Boolean)
+
+    /** In the order they registered: two panes of one owner may each hold one, and the newest answers. */
+    private val entries = CopyOnWriteArrayList<Entry>()
 
     fun register(owner: String, handler: () -> Boolean): () -> Unit {
-        handlers[owner] = handler
-        return { handlers.remove(owner, handler) }
+        val entry = Entry(owner, handler)
+        entries.add(entry)
+        return { entries.remove(entry) }
     }
 
-    fun consume(owner: String): Boolean = handlers[owner]?.invoke() == true
+    fun consume(owner: String): Boolean = entries.lastOrNull { it.owner == owner }?.handler?.invoke() == true
 }
 
 @Composable

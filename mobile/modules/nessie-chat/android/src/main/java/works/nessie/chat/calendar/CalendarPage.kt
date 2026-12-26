@@ -97,7 +97,12 @@ internal fun CalendarPage(session: PageSession) {
                 if (read.failed) NessieErrorState(session.copy("Something went wrong"),
                     layout = NessieStateLayout.Inline, onRetry = actions::refresh)
                 actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
-                MeetingEditor(session, edit, query["guest"].orEmpty(), minutes, actions, people, read.loading || read.failed) { count ->
+                val accounts = {
+                    draft = null
+                    session.open("/settings/accounts?tab=mail")
+                }
+                val waiting = read.loading || read.failed
+                MeetingEditor(session, edit, query["guest"].orEmpty(), minutes, actions, people, waiting, accounts) { count ->
                     draft = null
                     invited = count
                     if (count == null && consumed) change("schedule" to null, "guest" to null)

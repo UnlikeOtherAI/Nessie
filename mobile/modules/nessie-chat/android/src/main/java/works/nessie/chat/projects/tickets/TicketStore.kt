@@ -91,6 +91,8 @@ internal class TicketStore(
     var removalReason by mutableStateOf("")
     /** Files chosen for a comment that has not posted yet. */
     var staged by mutableStateOf(emptyList<StagedFile>())
+    /** Words typed into a custom field that the server does not hold yet, by the field; JSON's null clears it. */
+    var typedFields by mutableStateOf(emptyMap<String, Any>())
     /** Raised after a write or a read, so a section that keeps its own reads asks for them again. */
     var revision by mutableIntStateOf(0)
         private set

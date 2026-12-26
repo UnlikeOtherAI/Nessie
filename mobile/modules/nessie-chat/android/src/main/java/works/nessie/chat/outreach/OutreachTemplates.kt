@@ -217,7 +217,7 @@ private fun OutreachVariantEditor(
         }
     }
     LaunchedEffect(Unit) { actions.clearError() }
-    val leave = { actions.clearError(); close() }
+    val leave = { if (actions.busy == null) { actions.clearError(); close() } }
     NessieSheet(title, isPresented = true, onClose = leave, size = NessieSheetSize.Large) {
         if (kind == "submit") {
             PageNote(label("t.submit.lead"))

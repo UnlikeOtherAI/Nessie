@@ -62,14 +62,14 @@ private data class AutoTriggerFilter(
 
 /** The Triggers tab of Automations: every trigger the team's admins may open (`Automations.tsx`, Triggers). */
 @Composable
-internal fun AutoTriggers(session: AdminSession, tabs: AutoLines.() -> Unit) {
+internal fun AutoTriggers(
+    session: AdminSession, creating: Boolean, setCreating: (Boolean) -> Unit, tabs: AutoLines.() -> Unit,
+) {
     val admin = session.viewer.isOwnerOrAdmin
     val list = remember { AutoPages() }
     val registry = remember { AutoTriggerRegistry(session) }
     var filter by remember(session.query) { mutableStateOf(AutoTriggerFilter.of(session.query)) }
     var search by remember(session.query) { mutableStateOf(session.query["search"].orEmpty()) }
-    // An agent's own page sends a person here to add one by hand.
-    var creating by remember { mutableStateOf(session.query["new"] == "1") }
     val path = if (!admin) null else list.path("/api/v1/workflows/triggers", "index" to "1",
         "status" to filter.status, "type" to filter.type, "agent" to filter.agent, "project" to filter.project,
         "search" to filter.search)
@@ -85,13 +85,13 @@ internal fun AutoTriggers(session: AdminSession, tabs: AutoLines.() -> Unit) {
             narrow(filter.copy(search = search))
         }
     }
-    val close: () -> Unit = { creating = false }
+    val close: () -> Unit = { setCreating(false) }
     val sheet = if (!creating || !admin) null else {
         // A list narrowed to one agent starts there; the person may still choose another.
         val target = if (filter.agent.isEmpty()) null else AutoTriggerTarget(filter.agent, locked = false)
         AutoSheet(session.adminText("triggers.editor.createTitle"), close = close) {
             AutoTriggerEditor(session, registry, null, target, close) { made ->
-                creating = false
+                setCreating(false)
                 session.open(Auto.trigger(made.id))
             }
         }
@@ -103,7 +103,7 @@ internal fun AutoTriggers(session: AdminSession, tabs: AutoLines.() -> Unit) {
     AutoScreen(session, session.adminText("triggers.automations.title"), sheet, refresh) {
         tabs()
         if (!admin) return@AutoScreen empty("denied", adminText("common.adminAccessRequired"))
-        button("new-trigger", adminText("triggers.list.new"), primary = true) { creating = true }
+        button("new-trigger", adminText("triggers.list.new"), primary = true) { setCreating(true) }
         notice("description", adminText("triggers.list.description"))
         field("search", adminText("triggers.list.search"), search, limit = 512, verbatim = true,
             placeholder = adminText("triggers.list.searchPlaceholder")) { search = it }

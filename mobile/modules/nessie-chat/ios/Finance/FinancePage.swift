@@ -121,6 +121,9 @@ struct FinancePage: View {
   }
 }
 
+/// How one read of the terms ended: they hold, it failed on the way, or there is nothing more to ask.
+private enum AdmissionRead { case renewed, failed, ended }
+
 /// Admits the Finance route in parallel (`/api/auth/me` + `terms/status`) and reuses an active
 /// foreground RAM lease within its 30-second window while silently re-verifying in the background.
 private struct FinanceAdmission: View {
@@ -241,23 +244,25 @@ private struct FinanceAdmission: View {
     }
     while api.isActive && !Task.isCancelled {
       let start = ContinuousClock.now
-      let accepted = await fetchAdmission(language: language, background: background, start: start)
-      guard accepted, api.isActive, !Task.isCancelled else { return }
+      let read = await fetchAdmission(language: language, background: background, start: start)
+      guard read != .ended, api.isActive, !Task.isCancelled else { return }
       background = true
-      try? await ContinuousClock().sleep(until: start + .seconds(25))
+      // A renewal that failed on the way is tried again while the terms' time still runs.
+      let pause: Duration = read == .renewed ? .seconds(25) : .seconds(2)
+      try? await ContinuousClock().sleep(until: max(start + pause, ContinuousClock.now + .seconds(1)))
     }
   }
 
   @MainActor private func fetchAdmission(
     language: String, background: Bool, start: ContinuousClock.Instant
-  ) async -> Bool {
+  ) async -> AdmissionRead {
     do {
       let revision = api.credentialRevision
       async let profileRead = api.get("/api/auth/me", forceNetwork: true)
       async let termsRead = api.get("/api/v1/finance/terms/status?locale=" + language, forceNetwork: true)
       let (profile, result) = try await (profileRead, termsRead)
       try Task.checkCancellation()
-      guard api.credentialRevision == revision else { return false }
+      guard api.credentialRevision == revision else { return .ended }
       let context = profile["context"]
       guard api.isActive, profile["user"].id == api.userID, context["teamId"].text == api.teamID,
         context["organizationId"].text == api.organizationID, context["teamInterface"].text != "family",
@@ -267,7 +272,7 @@ private struct FinanceAdmission: View {
         status = nil
         leaseExpiry = nil
         errorKey = "financeNativeSummary.state.denied"
-        return false
+        return .ended
       }
       guard FinanceTerms.valid(result, language: language) else { throw URLError(.badServerResponse) }
       guard ContinuousClock.now < start + .seconds(30) else { throw URLError(.timedOut) }
@@ -282,21 +287,24 @@ private struct FinanceAdmission: View {
           for: api, language: language, status: result,
           sessionID: nextSessionID, superAdmin: nextSuperAdmin, startedAt: start
         )
-        return true
+        return .renewed
       }
       leaseExpiry = nil
       FinanceAdmissionLease.clear()
-      return false
+      return .ended
     } catch {
-      guard !Task.isCancelled else { return false }
+      guard !Task.isCancelled else { return .ended }
       FinanceAdmissionLease.clear()
-      if !background || (error as? ChatFailure)?.status == 401 || (error as? ChatFailure)?.status == 403 {
+      let refused = [401, 403].contains((error as? ChatFailure)?.status)
+      let lapsed = leaseExpiry.map { ContinuousClock.now >= $0 } ?? true
+      if !background || refused || lapsed {
         status = nil
         leaseExpiry = nil
         errorKey = (error as? ChatFailure)?.status == 403
           ? "financeNativeSummary.state.denied" : "terms.loadError"
+        return .ended
       }
-      return false
+      return .failed
     }
   }
 }

@@ -64,7 +64,6 @@ struct AnswerShifts: View {
             NessieButton(planText("answer.decline"), size: .compact) { send(event, "declined") }
           }
           .disabled(store.busy != nil)
-          .nessiePageMargin()
           if store.tried == "answer:" + event.id, let problem = store.problem {
             NessieErrorState(problem, layout: .inline)
           }

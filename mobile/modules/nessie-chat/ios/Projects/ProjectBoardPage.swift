@@ -106,7 +106,7 @@ struct ProjectBoardPage: View {
         activeTaskID = nil
       }
     }
-    .sheet(isPresented: $showCreate) {
+    .sheet(isPresented: $showCreate, onDismiss: { creatingInEpic = nil }) {
       ProjectTicketSheet(
         api: api, projectID: projectID, board: currentBoard, taskID: nil, canWrite: true,
         inEpic: creatingInEpic ?? ""

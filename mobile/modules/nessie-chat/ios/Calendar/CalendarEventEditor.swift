@@ -203,8 +203,7 @@ private struct EventBasics: View {
       if !fields.ofShift { NessieSwitchRow(planText("allDay"), isOn: $form.allDay) }
       NessieDateField(
         planText("field.start"), selection: Binding(get: { form.start }, set: { form.move(to: $0) }), mode: mode)
-        .nessiePageMargin()
-      NessieDateField(planText("field.end"), selection: $form.end, mode: mode).nessiePageMargin()
+      NessieDateField(planText("field.end"), selection: $form.end, mode: mode)
     }
     if fields.from {
       PlanPlace(label: planText("field.from"), plan: plan, place: form.fromPlace, location: form.fromLocation) {

@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "audience": "ios",
+  "title": "Tickets, Finance and signing out in the iPhone and iPad apps",
+  "changes": [
+    "What you type in a ticket's custom field is saved when you press Save, close the ticket or follow a link out of it.",
+    "Numbers in a ticket's custom field, and the amount you send to Finance from an email, may be written with a decimal comma.",
+    "Finance keeps trying when it briefly loses its connection, and then says so with a way to try again. Before, it could show a loading sign forever.",
+    "Moving a plan of several whole days keeps its number of days when the clocks change.",
+    "Opening another tab of Automations and coming back no longer opens the form for a new trigger again.",
+    "Signing out while the app is renewing your sign-in no longer brings the account back.",
+    "A new ticket you start from the board after closing one for an epic is no longer put into that epic.",
+    "Date fields and buttons in the calendar and Family pages have the same margin as the rows around them."
+  ]
+}

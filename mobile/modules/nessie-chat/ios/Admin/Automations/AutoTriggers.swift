@@ -39,13 +39,14 @@ enum AutoTriggerWords {
 struct AutoTriggers: View {
   let session: AdminSession
   let tabs: AutoItem
+  /// Whether the editor for a new trigger is open. The page of tabs holds it.
+  @Binding var creating: Bool
   @State private var search: String
   @State private var sought: String
   @State private var status: String
   @State private var type: String
   @State private var agent: String
   @State private var project: String
-  @State private var creating: Bool
   @StateObject private var list = AutoPages()
   @StateObject private var registry = AutoTriggerRegistry()
 
@@ -54,9 +55,10 @@ struct AutoTriggers: View {
     "all", "manual", "scheduled", "interval", "webhook", "event", "ticket_changed", "document_changed"
   ]
 
-  init(session: AdminSession, tabs: AutoItem) {
+  init(session: AdminSession, tabs: AutoItem, creating: Binding<Bool>) {
     self.session = session
     self.tabs = tabs
+    _creating = creating
     let query = session.query
     func known(_ name: String, _ values: [String]) -> String {
       let value = query[name] ?? ""
@@ -68,8 +70,6 @@ struct AutoTriggers: View {
     _type = State(initialValue: known("type", Self.types))
     _agent = State(initialValue: query["agent"] ?? "")
     _project = State(initialValue: query["project"] ?? "")
-    // An agent's own page sends a person here to add one by hand.
-    _creating = State(initialValue: query["new"] == "1")
   }
 
   private var admin: Bool { session.viewer.isOwnerOrAdmin }

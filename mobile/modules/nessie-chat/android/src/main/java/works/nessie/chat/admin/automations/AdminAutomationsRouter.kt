@@ -27,6 +27,8 @@ private val HOME_TABS = listOf("triggers", "batch-jobs", "workflows")
 private fun AutoHome(session: AdminSession) {
     val query = session.query
     var tab by remember(query) { mutableStateOf(query["tab"]?.takeIf { it in HOME_TABS } ?: HOME_TABS.first()) }
+    // An agent's own page sends a person here to add a trigger by hand: once, not at every return to the tab.
+    var creating by remember { mutableStateOf(query["new"] == "1") }
     val strip: AutoLines.() -> Unit = {
         tabs("automations", tab, listOf(
             AutoChoice("triggers", adminText("triggers.automations.tabs.triggers")) { tab = "triggers" },
@@ -42,6 +44,6 @@ private fun AutoHome(session: AdminSession) {
         // An older link to one trigger of the list.
         trigger.isNotEmpty() -> key(trigger) { AutoTrigger(session, trigger) }
         space.isNotEmpty() && page.isNotEmpty() -> AutoDocumentTrigger(session, space, page)
-        else -> AutoTriggers(session, strip)
+        else -> AutoTriggers(session, creating, { creating = it }, strip)
     }
 }

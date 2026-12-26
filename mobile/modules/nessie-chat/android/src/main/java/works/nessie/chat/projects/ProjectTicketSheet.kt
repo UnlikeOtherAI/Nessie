@@ -9,6 +9,8 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.KeyboardType
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import org.json.JSONObject
 import works.nessie.ui.*
 
@@ -52,29 +54,47 @@ internal fun ProjectTicketSheet(
     var points by remember(taskId) { mutableStateOf("") }
     var adopted by remember(taskId) { mutableStateOf<TicketWords?>(null) }
     var confirmingCancel by remember { mutableStateOf(false) }
+    var leaving by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
     var copied by remember { mutableStateOf(false) }
     var retries by remember { mutableIntStateOf(0) }
     /** A new ticket's words and choices are kept until it is made; see `TicketNewDraft.kt`. */
     val kept = rememberClientDraftStore(session, "ticket-new:$projectId/$boardId/$inEpic").takeIf { taskId == null }
     var restored by remember(taskId, inEpic) { mutableStateOf(taskId != null) }
-    /** How often the sheet was put back after a swipe whose save was refused. */
-    var shows by remember { mutableIntStateOf(0) }
     val held = store.held
     val idle = store.editable && !store.writing
 
     /** The words as typed go to the ticket; the sheet closes once they have landed. */
-    fun saveWords(closing: Boolean, after: () -> Unit) {
-        val failed: (Exception) -> String = {
-            if (closing) shows++
-            session.ticketFailure(it, session.proj("common.forms.actionFailed"))
-        }
-        actions.submitRecovering("save-ticket", failed) {
-            if (store.saveText(title, detail, points.trim().toIntOrNull()) != null) {
+    fun saveWords(after: () -> Unit) {
+        val fallback = session.proj("common.forms.actionFailed")
+        actions.submitRecovering("save-ticket", { session.ticketFailure(it, fallback) }) {
+            // An emptied title is held, and the ticket keeps its own.
+            val name = title.ifBlank { store.held.text("title") }
+            if (store.saveText(name, detail, points.trim().toIntOrNull()) != null) {
                 restored = false
                 kept?.keepTicket("", "", JSONObject())
                 after()
             }
         }
+    }
+
+    /**
+     * The words as they stand go first, so neither closing nor following a link loses what was typed. A change
+     * being sent ends first, so what is saved here is not turned away.
+     */
+    fun leave(then: () -> Unit) {
+        if (leaving) return
+        if (store.writing) {
+            leaving = true
+            scope.launch {
+                snapshotFlow { store.writing }.first { !it }
+                leaving = false
+                leave(then)
+            }
+            return
+        }
+        val nothingToSend = store.isCreate || !store.editable || !store.loaded || adopted == null
+        if (nothingToSend) then() else saveWords(then)
     }
     // A field follows the ticket until the person types in it; what is typed is theirs.
     val words = TicketWords(
@@ -90,10 +110,12 @@ internal fun ProjectTicketSheet(
         adopted = words
     }
     LaunchedEffect(taskId, retries) {
-        store.onOpenTicket = onOpenTicket
+        store.onOpenTicket = { id, project -> leave { onOpenTicket(id, project) } }
         store.onOpenRoute = { path ->
-            onClose()
-            onOpenRoute?.invoke(path)
+            leave {
+                onClose()
+                onOpenRoute?.invoke(path)
+            }
         }
         if (kept != null && !restored) {
             val draft = kept.readTicket()
@@ -116,20 +138,15 @@ internal fun ProjectTicketSheet(
         }
     }
 
-    key(shows) { NessieSheet(
+    NessieSheet(
         if (taskId == null) session.proj("boardView.newTask")
         else held.text("key").ifEmpty { session.ticket("taskDialog.details") },
         true,
-        onClose = {
-            // The words as they stand go first, so closing never loses what was typed.
-            // An emptied title is held, and the ticket keeps its own.
-            val nothingToSend = store.isCreate || !store.editable || !store.loaded || title.isBlank()
-            if (nothingToSend) onClose() else saveWords(true, onClose)
-        },
+        onClose = { leave(onClose) },
         size = NessieSheetSize.Large,
         confirm = if (store.loaded && !store.editable) null else NessieSheetAction(
             session.proj("common.save"), enabled = title.isNotBlank() && idle && store.loaded,
-            isLoading = actions.busy != null, onClick = { saveWords(false, onSaved) },
+            isLoading = actions.busy != null, onClick = { saveWords(onSaved) },
         ),
     ) {
         actions.error?.let { NessiePageMargin { NessieNotice(it, tone = NessieTone.Danger) } }
@@ -147,12 +164,12 @@ internal fun ProjectTicketSheet(
                     TicketLiveVerification(store)
                     ProjectTicketDocuments(session, projectId, taskId, store.editable)
                     TicketPresentedIn(store, taskId)
-                    if (store.isEpic) TicketEpicChildren(store, held) { onCreateInEpic?.invoke(held.id) }
+                    if (store.isEpic) TicketEpicChildren(store, held) { leave { onCreateInEpic?.invoke(held.id) } }
                     TicketEvalsSection(store)
                     key(store.dependenciesRevision) {
                         ProjectTicketDependencies(
                             session = session, taskId = taskId, projectId = projectId, boardId = store.boardId,
-                            canWrite = store.editable, onOpen = onOpenTicket, onChanged = onDependenciesChanged,
+                            canWrite = store.editable, onOpen = store.onOpenTicket, onChanged = onDependenciesChanged,
                         )
                     }
                     PlannedEvents(
@@ -172,7 +189,7 @@ internal fun ProjectTicketSheet(
                 }
             }
         }
-    } }
+    }
     if (confirmingCancel) {
         NessieConfirm(
             isPresented = true,

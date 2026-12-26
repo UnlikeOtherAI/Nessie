@@ -29,11 +29,47 @@ extension TicketStore {
   }
 
   /// An update and the ticket read back as it stands, so a refused choice is seen to go back.
-  private func patch(_ body: [String: Any], fallback: String) async {
+  /// `fields` are the custom fields' values the body carries: no longer only typed once the server has them,
+  /// nor once it refused them, so a field it will not take cannot hold the sheet open.
+  @discardableResult
+  private func patch(_ body: [String: Any], fallback: String, fields: [String: ChatValue] = [:]) async -> Bool {
     let saved = await write(fallback) {
-      _ = try await api.get(taskPath, "PATCH", body)
+      do {
+        _ = try await api.get(taskPath, "PATCH", body)
+        settle(fields)
+      } catch let failure as ChatFailure where failure.refusedDefinitively {
+        settle(fields)
+        throw failure
+      }
     }
     if saved { await reread() }
+    return saved
+  }
+
+  private func settle(_ fields: [String: ChatValue]) {
+    for (id, value) in fields where typedFields[id] == value { typedFields[id] = nil }
+  }
+
+  /// Words typed into a custom field: `.null` when they clear it, nil when they are no value. A new ticket's draft
+  /// takes them as they are typed; an open ticket's wait for the field to be left, for Save or for the sheet to close.
+  func type(_ value: ChatValue?, into fieldID: String) {
+    if isCreate {
+      putDraftField(fieldID, value)
+    } else {
+      typedFields[fieldID] = value == held["fieldValues"][fieldID] ? nil : value
+    }
+  }
+
+  private func putDraftField(_ fieldID: String, _ value: ChatValue?) {
+    var held: [String: ChatValue] = [:]
+    if case .object(let kept) = draft["fieldValues"] { held = kept }
+    held[fieldID] = value ?? .null
+    setDraft("fieldValues", .object(held))
+  }
+
+  /// Waits for the change being sent, so what is saved next is not turned away.
+  func settled() async {
+    while writing, !Task.isCancelled { try? await Task.sleep(for: .milliseconds(50)) }
   }
 
   func setDraft(_ key: String, _ value: ChatValue) {
@@ -42,7 +78,7 @@ extension TicketStore {
     draft = .object(fields)
   }
 
-  /// The words of the ticket: its title, its description and its size in points. Sent together,
+  /// The words of the ticket: its title, its description, its size in points and its custom fields. Sent together,
   /// each only when it was changed (an empty points field clears it); the id of the ticket made.
   func saveText(title: String, detail: String, points: Int?) async -> String? {
     let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -67,9 +103,10 @@ extension TicketStore {
     if description != task["detail"].text { body["detail"] = description }
     let heldPoints = ticketsNumber(task["storyPoints"]).flatMap { Int(exactly: $0) }
     if points != heldPoints { body["storyPoints"] = points.map { $0 as Any } ?? NSNull() }
+    let typed = typedFields
+    if !typed.isEmpty { body["fieldValues"] = typed.mapValues(\.ticketsAny) }
     guard !body.isEmpty else { return taskID }
-    await patch(body, fallback: fallback)
-    return refusal == nil ? taskID : nil
+    return await patch(body, fallback: fallback, fields: typed) ? taskID : nil
   }
 
   /// What the sheet's choices put on a new ticket.
@@ -188,18 +225,10 @@ extension TicketStore {
 
   /// `nil` clears the field.
   func setField(_ fieldID: String, to value: ChatValue?) async {
-    if isCreate {
-      guard case .object(var held) = draft["fieldValues"] else {
-        setDraft("fieldValues", .object([fieldID: value ?? .null]))
-        return
-      }
-      held[fieldID] = value ?? .null
-      setDraft("fieldValues", .object(held))
-      return
-    }
+    if isCreate { putDraftField(fieldID, value); return }
     if task["fieldValues"][fieldID] == (value ?? .null) { return }
     await patch(["fieldValues": [fieldID: value?.ticketsAny ?? NSNull()]],
-                fallback: ticketsText("taskDialog.unknownError"))
+                fallback: ticketsText("taskDialog.unknownError"), fields: [fieldID: value ?? .null])
   }
 
   /// A value or JSON's null, which clears a field.

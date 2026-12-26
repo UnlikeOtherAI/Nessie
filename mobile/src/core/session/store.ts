@@ -61,6 +61,10 @@ export class SessionStore {
   private cancelRetry: (() => void) | undefined
   private attempts = 0
   private slot: AccountSlot | undefined
+  /** How many times the open account was signed out. An answer asked for before that is of an earlier time. */
+  private signOuts = 0
+  /** The sign-ins ended here. Late news of one, such as a renewal under way, does not bring its account back. */
+  private readonly ended = new Set<AccountSlot>()
   /** The accounts of this device as the server last listed them, for a sign-out it cannot be asked about. */
   private listed: SignedInAccount[] = []
 
@@ -70,7 +74,10 @@ export class SessionStore {
     private readonly clock: SessionClock = systemClock,
   ) {
     this.subscription = module.addListener('onSession', ({ outcome }) => {
-      try { this.settle(parseSessionOutcome(outcome)) } catch (error) { this.report(error) }
+      try {
+        const news = parseSessionOutcome(outcome)
+        if (!this.isOfEnded(news)) this.settle(news)
+      } catch (error) { this.report(error) }
     })
   }
 
@@ -178,13 +185,19 @@ export class SessionStore {
     const session = this.session()
     if (session?.slot !== slot) return this.module.signOut(slot)
     this.stopRetry()
+    this.signOuts += 1
+    this.ended.add(slot)
     this.move({ phase: 'restoring' })
     const ending = [this.module.signOut(slot)]
     let others = this.listed
     try { others = await this.signIns() } catch (error) { this.report(error) }
     others = others.filter(account => account.slot !== slot)
     const person = session.me.user.id
-    for (const account of others) if (account.user.id === person) ending.push(this.module.signOut(account.slot))
+    for (const account of others) {
+      if (account.user.id !== person) continue
+      this.ended.add(account.slot)
+      ending.push(this.module.signOut(account.slot))
+    }
     const next = others.find(({ user }) => user.id !== person)
     if (next) await this.restore(next.slot)
     else this.move({ phase: 'signed-out' })
@@ -214,15 +227,21 @@ export class SessionStore {
   }
 
   private async run(answer: Promise<string>): Promise<SessionOutcome> {
+    const asked = this.signOuts
     const outcome = parseSessionOutcome(await answer)
-    this.settle(outcome)
+    if (asked === this.signOuts || (outcome.kind === 'signed-in' && !this.isOfEnded(outcome))) this.settle(outcome)
     return outcome
   }
 
   private async attempt(answer: Promise<string>): Promise<SessionOutcome> {
+    const asked = this.signOuts
     const outcome = parseSessionOutcome(await answer)
-    if (outcome.kind === 'signed-in') this.settle(outcome)
+    if (outcome.kind === 'signed-in' && (asked === this.signOuts || !this.isOfEnded(outcome))) this.settle(outcome)
     return outcome
+  }
+
+  private isOfEnded(outcome: SessionOutcome): boolean {
+    return outcome.kind === 'signed-in' && this.ended.has(outcome.session.slot)
   }
 
   private settle(outcome: SessionOutcome): void {
@@ -231,6 +250,7 @@ export class SessionStore {
         this.stopRetry()
         this.attempts = 0
         this.slot = outcome.session.slot
+        this.ended.delete(outcome.session.slot)
         this.move({ phase: 'signed-in', session: outcome.session })
         return
       case 'unavailable':

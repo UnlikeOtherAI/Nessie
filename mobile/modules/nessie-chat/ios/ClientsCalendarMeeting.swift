@@ -89,8 +89,8 @@ struct ClientsCalendarMeeting: View {
     }
     .nessiePageMargin()
     NessieSection {
-      NessieDateField(calendarText("nessie.event.start"), selection: starts, mode: .dateTime).nessiePageMargin()
-      NessieDateField(calendarText("nessie.event.end"), selection: $end, mode: .dateTime).nessiePageMargin()
+      NessieDateField(calendarText("nessie.event.start"), selection: starts, mode: .dateTime)
+      NessieDateField(calendarText("nessie.event.end"), selection: $end, mode: .dateTime)
     }
     NessieFormField(calendarText("nessie.event.place")) {
       NessieTextField(calendarText("nessie.event.place"), text: $place)

@@ -30,6 +30,8 @@ private struct TicketCustomField: View {
   @State private var choosing = false
   @State private var chosen: Set<String> = []
   @State private var invalid = false
+  /// The field was left while another change was being sent; its words go as soon as that ends.
+  @State private var waiting = false
   @FocusState private var focused: Bool
 
   private var kind: String { definition["type"].text }
@@ -65,10 +67,10 @@ private struct TicketCustomField: View {
       default: typedField(keyboard: .default, placeholder: "")
       }
     }
-    .onAppear { typed = shownText(value) }
+    .onAppear { typed = shownText(store.typedFields[definition.id] ?? value) }
     .onChange(of: value) { _, next in
       // What the server holds replaces the words only while nobody is typing them.
-      if !focused { typed = shownText(next) }
+      if !focused, store.typedFields[definition.id] == nil { typed = shownText(next) }
     }
   }
 
@@ -81,28 +83,37 @@ private struct TicketCustomField: View {
         .focused($focused)
         .onSubmit(commit)
         .disabled(!editable)
-        .onChange(of: typed) { _, _ in invalid = false }
+        .accessibilityLabel(name)
+        .onChange(of: typed) { _, _ in
+          invalid = false
+          if focused { store.type(parsed, into: definition.id) }
+        }
         .onChange(of: focused) { _, isFocused in if !isFocused { commit() } }
+        .onChange(of: editable) { _, isEditable in
+          if isEditable, waiting { commit() }
+        }
     }
     .nessiePageMargin()
   }
 
-  /// The typed words go now: an empty field clears, a number that is not one is kept and not sent.
+  /// What the words stand for: `.null` clears the field; nil for a number that is not one.
+  private var parsed: ChatValue? {
+    if typed.isEmpty { return .null }
+    guard kind == "number" else { return .string(typed) }
+    let number = Double(typed.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: "."))
+    return number.flatMap { $0.isFinite ? .number($0) : nil }
+  }
+
+  /// The typed words go now. A number that is not one is kept and not sent.
   private func commit() {
+    waiting = !editable
     guard editable else { return }
-    let next: ChatValue?
-    if typed.isEmpty {
-      next = nil
-    } else if kind == "number" {
-      guard let number = Double(typed) else {
-        invalid = true
-        return
-      }
-      next = .number(number)
-    } else {
-      next = .string(typed)
+    guard let next = parsed else {
+      invalid = true
+      return
     }
-    guard next != (value == .null ? nil : value) else { return }
+    // A new ticket's draft has them already, and what was sent once is not sent again.
+    guard store.typedFields[definition.id] != nil else { return }
     Task { await store.setField(definition.id, to: next) }
   }
 

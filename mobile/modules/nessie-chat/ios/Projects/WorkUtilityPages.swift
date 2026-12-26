@@ -177,7 +177,6 @@ struct FeedbackNativePage: View {
               )
               if let issue = URL(string: item["githubIssueUrl"].text), issue.scheme == "https" {
                 NessieLink(issueTitle(item["githubIssueNumber"].count)) { openURL(issue) }
-                  .nessiePageMargin()
               }
             }
           }

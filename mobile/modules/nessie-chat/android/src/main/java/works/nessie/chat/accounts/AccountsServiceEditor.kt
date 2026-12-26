@@ -42,7 +42,7 @@ internal fun ClientsAccountServiceEditor(
         }
     }
     LaunchedEffect(Unit) { actions.clearError() }
-    val leave = { actions.clearError(); close() }
+    val leave = { if (actions.busy == null) { actions.clearError(); close() } }
     val title = dialog(if (fresh) "addTitle" else "editTitle", "name" to service.text("name"))
     NessieSheet(title, isPresented = true, onClose = leave, size = NessieSheetSize.Large) {
         AccountsField(dialog("name"), draft.name, { draft = draft.copy(name = it) }, error = problem("name"),

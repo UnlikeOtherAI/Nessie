@@ -38,23 +38,27 @@ internal fun DisputeSection(owner: InvoiceDisputes, current: () -> Boolean) {
             })
             if (history.rows.isEmpty()) NessieEmptyState(session.dispute("empty"))
             for (row in history.rows) {
-                val item = row.dispute
-                val resolution = row.resolution
-                NessieValueRow(session.dispute("date"), financeDay(item.text("effectiveDate"), session.copy.locale))
-                NessieValueRow(session.dispute("reason"), item.text("reason"))
-                NessieValueRow(session.dispute("reference"), item.obj("evidence").text("reference"))
-                NessieValueRow(session.dispute("amount"), financeAmount(item, session.copy.locale, row.amount.toPlainString()))
-                val status = if (resolution == null) session.dispute("open") else {
-                    val date = financeDay(resolution.text("effectiveDate"), session.copy.locale)
-                    listOf(session.dispute("resolvedOn", "date" to date), resolution.text("reason"),
-                        resolution.obj("evidence").text("reference")).joinToString("\n")
+                // One row more or less leaves the form that is open where it is.
+                key(row.dispute.id) {
+                    val item = row.dispute
+                    val resolution = row.resolution
+                    NessieValueRow(session.dispute("date"), financeDay(item.text("effectiveDate"), session.copy.locale))
+                    NessieValueRow(session.dispute("reason"), item.text("reason"))
+                    NessieValueRow(session.dispute("reference"), item.obj("evidence").text("reference"))
+                    val amount = financeAmount(item, session.copy.locale, row.amount.toPlainString())
+                    NessieValueRow(session.dispute("amount"), amount)
+                    val status = if (resolution == null) session.dispute("open") else {
+                        val date = financeDay(resolution.text("effectiveDate"), session.copy.locale)
+                        listOf(session.dispute("resolvedOn", "date" to date), resolution.text("reason"),
+                            resolution.obj("evidence").text("reference")).joinToString("\n")
+                    }
+                    NessieValueRow(session.dispute("status"), status)
+                    if (allowed && editing == null && resolution == null) NessieButton(session.dispute("resolve"), {
+                        if (current() && valid()) { changed = false; editing = item.id }
+                    })
+                    // Its form stands where Resolve was pressed.
+                    if (allowed && item.id == target?.id) form()
                 }
-                NessieValueRow(session.dispute("status"), status)
-                if (allowed && editing == null && resolution == null) NessieButton(session.dispute("resolve"), {
-                    if (current() && valid()) { changed = false; editing = item.id }
-                })
-                // Its form stands where Resolve was pressed.
-                if (allowed && item.id == target?.id) form()
             }
         }
     }

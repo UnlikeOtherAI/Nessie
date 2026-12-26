@@ -107,6 +107,9 @@ internal fun FinancePage(session: PageSession) {
     }
 }
 
+/** How one read of the terms ended: they hold, it failed on the way, or there is nothing more to ask. */
+private enum class AdmissionRead { Renewed, Failed, Ended }
+
 @Composable
 private fun AdmittedFinancePage(session: PageSession) {
     val visibility = visibleReadKey()
@@ -142,7 +145,7 @@ private fun AdmittedFinancePage(session: PageSession) {
         }
 
         LaunchedEffect(reading) {
-            suspend fun fetch(background: Boolean, start: Long): Boolean {
+            suspend fun fetch(background: Boolean, start: Long): AdmissionRead {
                 return try {
                     val fresh = checkNotNull(withTimeoutOrNull(30_000L) { session.financeAdmission() })
                     check(session.active() && SystemClock.elapsedRealtime() < start + 30_000L)
@@ -152,24 +155,25 @@ private fun AdmittedFinancePage(session: PageSession) {
                     if (fresh.terms.optBoolean("accepted")) {
                         leaseExpiry = start + 30_000L
                         FinanceAdmissionLease.store(session, language, fresh, start)
-                        true
+                        AdmissionRead.Renewed
                     } else {
                         leaseExpiry = 0L
                         FinanceAdmissionLease.clear()
-                        false
+                        AdmissionRead.Ended
                     }
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (error: Exception) {
                     FinanceAdmissionLease.clear()
                     val isAuthFailure = error.accessLost
-                    if (!background || isAuthFailure) {
+                    val lapsed = SystemClock.elapsedRealtime() >= leaseExpiry
+                    if (!background || isAuthFailure || lapsed) {
                         admitted = null
                         leaseExpiry = 0L
                         denied = error is PageFailure && error.code == "HTTP_403"
                         failed = true
-                    }
-                    false
+                        AdmissionRead.Ended
+                    } else AdmissionRead.Failed
                 }
             }
             var background = false
@@ -196,10 +200,12 @@ private fun AdmittedFinancePage(session: PageSession) {
             }
             while (session.active()) {
                 val start = SystemClock.elapsedRealtime()
-                val accepted = fetch(background, start)
-                if (!accepted || !session.active()) break
+                val read = fetch(background, start)
+                if (read == AdmissionRead.Ended || !session.active()) break
                 background = true
-                delay((start + 25_000L - SystemClock.elapsedRealtime()).coerceAtLeast(0))
+                // A renewal that failed on the way is tried again while the terms' time still runs.
+                val pause = if (read == AdmissionRead.Renewed) 25_000L else 2_000L
+                delay((start + pause - SystemClock.elapsedRealtime()).coerceAtLeast(1_000))
             }
         }
 

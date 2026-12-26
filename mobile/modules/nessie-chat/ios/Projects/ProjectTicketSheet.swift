@@ -33,6 +33,7 @@ struct ProjectTicketSheet: View {
   @State private var points = ""
   @State private var adopted: TicketWords?
   @State private var confirmingCancel = false
+  @State private var leaving = false
   @State private var toast: NessieToast?
   /// The parts a frame of the event stream named since the last read, and the number of frames.
   @State private var liveParts: Set<String> = []
@@ -82,7 +83,7 @@ struct ProjectTicketSheet: View {
             Task { await save() }
           }
         : nil,
-      onClose: { Task { await close() } }
+      onClose: { leave(onDone) }
     ) {
       if store.failed {
         NessieErrorState(ticketsText("boardView.ticketLoadFailed")) { Task { await store.load() } }
@@ -93,10 +94,12 @@ struct ProjectTicketSheet: View {
       }
     }
     .task {
-      store.openTicket = onOpenTicket
-      store.onOpenRoute = { [onOpenRoute, onDone] path in
-        onDone()
-        onOpenRoute?(path)
+      store.openTicket = { id, project in leave { onOpenTicket(id, project) } }
+      store.onOpenRoute = { path in
+        leave {
+          onDone()
+          onOpenRoute?(path)
+        }
       }
       restore()
       await store.load()
@@ -113,6 +116,11 @@ struct ProjectTicketSheet: View {
       let parts = liveParts.isEmpty ? nil : liveParts
       liveParts = []
       await store.refreshLive(parts)
+    }
+    .onDisappear {
+      // They hold this sheet, which holds the store.
+      store.openTicket = nil
+      store.onOpenRoute = nil
     }
     .nessieToast($toast)
     .onChange(of: newDraft) { _, next in
@@ -145,7 +153,7 @@ struct ProjectTicketSheet: View {
     let heldPoints = ticketsNumber(held["storyPoints"]).flatMap { Int(exactly: $0) }
     return trimmedTitle != held["title"].text
       || detail.trimmingCharacters(in: .whitespacesAndNewlines) != held["detail"].text
-      || typedPoints != heldPoints
+      || typedPoints != heldPoints || !store.typedFields.isEmpty || store.typedChecklistTitle != nil
   }
 
   /// What a colleague, an agent or a connected board changes reaches the open ticket without a reload
@@ -294,12 +302,12 @@ struct ProjectTicketSheet: View {
         navigate: store.onOpenRoute)
       TicketPresentedIn(store: store)
       if store.heldIsEpic {
-        TicketEpicChildren(store: store, epic: held) { onCreateInEpic?(held.id) }
+        TicketEpicChildren(store: store, epic: held) { leave { onCreateInEpic?(held.id) } }
       }
       TicketEvalsSection(store: store)
       ProjectTicketDependencies(
         api: api, taskID: store.taskID ?? "", projectID: projectID, boardID: store.boardID, canWrite: store.editable,
-        onOpen: onOpenTicket)
+        onOpen: { store.openTicket?($0, $1) })
         .id(store.dependenciesRevision)
       PlannedEvents(
         api: api, key: "task", value: store.taskID ?? "", own: true, navigate: { store.onOpenRoute?($0) }
@@ -369,24 +377,30 @@ struct ProjectTicketSheet: View {
 
   private func save() async {
     guard canSave else { return }
-    guard await store.saveText(title: title, detail: detail, points: typedPoints) != nil else { return }
+    guard await store.saveText(title: title, detail: detail, points: typedPoints) != nil,
+      await store.renameChecklist() else { return }
     restored = false
     draftFile?.clear()
     onDone()
   }
 
-  /// The words as they stand go first, so closing never loses what was typed. An emptied title is
-  /// held, and the ticket keeps its own.
-  private func close() async {
-    guard !store.isCreate, store.editable, store.loaded else {
-      onDone()
-      return
+  /// The words as they stand go first, so neither closing nor following a link loses what was typed. An
+  /// emptied title is held, and the ticket keeps its own.
+  private func leave(_ then: @escaping () -> Void) {
+    guard !leaving else { return }
+    leaving = true
+    Task {
+      defer { leaving = false }
+      await store.settled()
+      if !store.isCreate, store.editable, store.loaded {
+        if unsavedWords {
+          let name = trimmedTitle.isEmpty ? held["title"].text : title
+          guard await store.saveText(title: name, detail: detail, points: typedPoints) != nil else { return }
+        }
+        guard await store.renameChecklist() else { return }
+      }
+      then()
     }
-    if unsavedWords, !trimmedTitle.isEmpty {
-      let saved = await store.saveText(title: title, detail: detail, points: typedPoints)
-      guard saved != nil else { return }
-    }
-    onDone()
   }
 
   /// A lifecycle change closes the sheet once it landed; a refusal keeps it open and is said.

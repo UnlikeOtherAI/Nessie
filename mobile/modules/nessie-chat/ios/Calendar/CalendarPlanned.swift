@@ -48,8 +48,6 @@ struct PlannedEvents: View {
           NessieSegmentedControl(planText("planned.when"), selection: $past, options: [
             NessieOption(false, planText("planned.ahead")), NessieOption(true, planText("planned.past"))
           ])
-          .padding(.vertical, NessieSpace.s8)
-          .nessiePageMargin()
           rows
         }
         NessieButtonRow {

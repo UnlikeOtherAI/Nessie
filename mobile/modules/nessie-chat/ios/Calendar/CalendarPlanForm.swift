@@ -116,7 +116,13 @@ struct PlanForm: Equatable {
   /// A new start keeps the length: the end moves with it. A weekly repeat on the day it started on follows that day.
   mutating func move(to next: Date) {
     if repeats.days == [Self.weekday(start)] { repeats.days = [Self.weekday(next)] }
-    if end >= start { end = next.addingTimeInterval(end.timeIntervalSince(start)) }
+    if end >= start {
+      let clock = ClientsCalendarClock.local
+      // Whole days are counted as days: one of them is 23 or 25 hours long when the clocks change.
+      let days = clock.dateComponents([.day], from: clock.startOfDay(for: start), to: clock.startOfDay(for: end)).day
+      end = allDay
+        ? ClientsCalendarClock.add(days ?? 0, to: next) : next.addingTimeInterval(end.timeIntervalSince(start))
+    }
     start = next
   }
 

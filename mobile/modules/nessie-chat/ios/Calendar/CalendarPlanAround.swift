@@ -105,7 +105,7 @@ extension PlanForm {
   private static func decimal(_ text: String) -> Double? {
     Double(text.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: "."))
   }
-  private static func whole(_ text: String) -> Int? { decimal(text).map { Int($0.rounded()) } }
+  private static func whole(_ text: String) -> Int? { decimal(text).flatMap { Int(exactly: $0.rounded()) } }
   private static func named(_ text: String) -> ChatValue {
     let said = text.trimmingCharacters(in: .whitespacesAndNewlines)
     return said.isEmpty ? .null : .string(said)

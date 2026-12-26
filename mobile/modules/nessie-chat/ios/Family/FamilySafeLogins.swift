@@ -55,7 +55,6 @@ struct FamilySafeLogins: View {
         NessieValueRow(familyHouseText("safe.login.url"), value: login.webAddress)
         if let link = FamilySafeLogin.link(login.webAddress) {
           NessieLink(familyHouseText("safe.documents.open"), icon: .externalLink) { openURL(link) }
-            .nessiePageMargin()
         }
       }
       if login.mayManage {
@@ -76,7 +75,6 @@ struct FamilySafeLogins: View {
           }
           .accessibilityLabel(familyHouseText("safe.logins.removeOne", ["login": login.purpose]))
         }
-        .nessiePageMargin()
       }
     }
   }

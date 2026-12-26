@@ -14,7 +14,7 @@ internal data class MeetingDraft(val date: Date, val start: Date? = null)
 @Composable
 internal fun MeetingEditor(
     session: PageSession, draft: MeetingDraft, guest: String, minutes: Int, actions: PageActions,
-    people: List<JSONObject>, loadingPeople: Boolean, done: (Int?) -> Unit,
+    people: List<JSONObject>, loadingPeople: Boolean, openAccounts: () -> Unit, done: (Int?) -> Unit,
 ) = key(draft) {
     val start = remember { draft.start ?: draft.date.atPlanHour(9) }
     var title by remember { mutableStateOf("") }
@@ -57,9 +57,7 @@ internal fun MeetingEditor(
             "max" to MEETING_MOST_GUESTS), layout = NessieStateLayout.Inline)
         refusal?.let { reason ->
             NessieNotice(session.cal("schedule.refusal.$reason"), tone = NessieTone.Warning)
-            PageButton(session.cal("schedule.openAccounts"), margin = false) {
-                session.open("/settings/accounts?tab=mail")
-            }
+            PageButton(session.cal("schedule.openAccounts"), margin = false, onClick = openAccounts)
         }
     }
     if (actions.busy != "event") unconfirmed?.let { attempt -> CalendarMeetingCheck(session, attempt, actions) { unconfirmed = null } }

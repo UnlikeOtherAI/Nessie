@@ -26,10 +26,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+
+/** How long a page has to take a hidden sheet off the screen before the sheet comes back. */
+private const val SHEET_RETURN_MS = 300L
 
 /** `Medium`: as tall as its content, up to most of the screen. `Large`: the whole screen, for a form or a long list. */
 enum class NessieSheetSize { Medium, Large }
@@ -145,6 +151,7 @@ fun NessieSheet(
 ) {
     if (!isPresented) return
     val palette = LocalNessiePalette.current
+    val scope = rememberCoroutineScope()
     // A sheet that is saving stays until the save ends.
     val busy by rememberUpdatedState(confirm?.isLoading == true)
     val state = rememberModalBottomSheetState(
@@ -159,7 +166,15 @@ fun NessieSheet(
             isAppearanceLightStatusBars = !LocalNessieTheme.current.bar.isDark,
             isAppearanceLightNavigationBars = !palette.isDark,
         ),
-        onDismissRequest = { if (!busy) onClose() },
+        onDismissRequest = {
+            if (!busy) onClose()
+            // Material has hidden the sheet by now. One its page keeps, such as a sheet that is still saving, comes
+            // back; one that closed has left the screen, and this scope with it.
+            scope.launch {
+                delay(SHEET_RETURN_MS)
+                state.show()
+            }
+        },
         sheetState = state,
         shape = RoundedCornerShape(topStart = NessieRadius.xl, topEnd = NessieRadius.xl),
         containerColor = palette.surface,
