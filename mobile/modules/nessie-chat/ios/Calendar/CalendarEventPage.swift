@@ -51,7 +51,7 @@ struct CalendarEventPage: View {
   }
 
   @ViewBuilder private func page(_ detail: ChatValue) -> some View {
-    if let problem = store.problem { NessieErrorState(problem, layout: .inline) }
+    if store.tried != "remove", let problem = store.problem { NessieErrorState(problem, layout: .inline) }
     if event["draft"].yes {
       NessieNotice(planText("draftNote")) {
         if detail["canChange"].yes {
@@ -79,6 +79,8 @@ struct CalendarEventPage: View {
     }
     CalendarEventFacts(api: api, detail: detail, navigate: navigate)
     if detail["canChange"].yes {
+      // At the end of a long page, where nobody would see it said at the top.
+      if store.tried == "remove", let problem = store.problem { NessieErrorState(problem, layout: .inline) }
       VStack(spacing: NessieSpace.s8) {
         if event["shiftId"].text.isEmpty {
           NessieButton(planText("edit.duplicate"), icon: .copy, fullWidth: true, action: duplicate)
@@ -198,13 +200,18 @@ private struct OwnStanding: View {
       step("answer.undo") { send("progress", ["progress": "reset"]) }
     } else if standing == "accepted" {
       if soon { step("answer.start", primary: true) { send("progress", ["progress": "started"]) } }
-      step("answer.cannot") { declining = true }
+      step("answer.cannot", decline)
     } else if standing == "declined" {
       step("answer.canAfterAll", primary: true) { send("answer", ["answer": "accepted"]) }
     } else {
       step("answer.accept", primary: true) { send("answer", ["answer": "accepted"]) }
-      step("answer.cannot") { declining = true }
+      step("answer.cannot", decline)
     }
+  }
+
+  private func decline() {
+    store.problem = nil
+    declining = true
   }
 
   private func step(_ label: String, primary: Bool = false, _ run: @escaping () -> Void) -> some View {

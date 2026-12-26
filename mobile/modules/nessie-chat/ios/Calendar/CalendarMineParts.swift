@@ -65,10 +65,10 @@ struct AnswerShifts: View {
           }
           .disabled(store.busy != nil)
           .nessiePageMargin()
+          if store.tried == "answer:" + event.id, let problem = store.problem {
+            NessieErrorState(problem, layout: .inline)
+          }
         }
-      }
-      if store.tried.hasPrefix("answer:"), let problem = store.problem {
-        NessieErrorState(problem, layout: .inline)
       }
     }
   }
@@ -95,9 +95,6 @@ struct TicketsToPlan: View {
     if groups.isEmpty {
       if nothingToAnswer { NessieSection(planText("plan.title")) { PlanNote(planText("plan.nothing")) } }
     } else {
-      if store.tried.hasPrefix("plan:"), let problem = store.problem {
-        NessieErrorState(problem, layout: .inline)
-      }
       ForEach(["late", "due", "later"].filter { groups[$0] != nil }, id: \.self) { group in
         let tickets = groups[group] ?? []
         let shown = group == "later" && !all ? Array(tickets.prefix(Self.laterShown)) : tickets
@@ -124,5 +121,8 @@ struct TicketsToPlan: View {
     ) { plan(ticket) }
       .disabled(store.busy != nil)
       .nessiePageMargin()
+    if store.tried == "plan:" + ticket.id, let problem = store.problem {
+      NessieErrorState(problem, layout: .inline)
+    }
   }
 }

@@ -87,6 +87,8 @@ internal class PlanDraft(private val session: PageSession, private val path: Str
 @Composable
 internal fun CalendarResourcePage(session: PageSession, kind: String, id: String) {
     val actions = rememberActions()
+    // Removing is at the end of a long page, so what went wrong with it is said there and not at the top.
+    val removal = rememberActions()
     val read = readPlanSetup(session, actions.version)
     val plan = remember(read.value) { read.value?.let(::PlanAround) }
     val row = plan?.schedule?.rows(kind)?.firstOrNull { it.id == id }
@@ -95,7 +97,7 @@ internal fun CalendarResourcePage(session: PageSession, kind: String, id: String
     val draft = remember(path) { PlanDraft(session, path, actions::refresh) }
     DisposableEffect(draft) { onDispose { draft.save() } }
     LaunchedEffect(row?.toString()) { row?.let(draft::settle) }
-    KeepPlanFresh(session, path, read, actions, draft.state == NessieSaveState.Saving)
+    KeepPlanFresh(session, path, read, actions, draft.state == NessieSaveState.Saving || removal.busy != null)
     var removing by remember { mutableStateOf(false) }
     val value = row?.let { if (canPlan) draft.of(it) else it }
 
@@ -118,10 +120,13 @@ internal fun CalendarResourcePage(session: PageSession, kind: String, id: String
                 else -> form.copy(bookables = listOf(id))
             }
         }
-        if (canPlan) PageButton(session.plan("resource.remove.$kind"), actions.busy == null) { removing = true }
+        if (canPlan) {
+            removal.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
+            PageButton(session.plan("resource.remove.$kind"), removal.busy == null) { removing = true }
+        }
         NessieConfirm(removing, session.plan("resource.removeAsk", "name" to value.text("name")), session.plan("remove"),
             session.plan("cancel"), {
-                actions.submit("remove", session.plan("problem.failed")) {
+                removal.submit("remove", session.plan("problem.failed")) {
                     session.exchange(path, "DELETE")
                     session.emit("back")
                 }

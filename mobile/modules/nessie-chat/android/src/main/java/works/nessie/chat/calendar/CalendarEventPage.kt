@@ -18,6 +18,8 @@ private const val START_WITHIN = 12 * 3_600_000L
 @Composable
 internal fun CalendarEventPage(session: PageSession, id: String) {
     val actions = rememberActions()
+    // Removing is at the end of a long page, so what went wrong with it is said there and not at the top.
+    val removal = rememberActions()
     val clock = remember(session.copy) { PlanClock(session) }
     val now = rememberPlanNow()
     val path = "$CALENDARS/events/${segment(id)}"
@@ -25,7 +27,7 @@ internal fun CalendarEventPage(session: PageSession, id: String) {
     var copying by remember(id) { mutableStateOf<PlanForm?>(null) }
     var removing by remember(id) { mutableStateOf(false) }
     val read = readPageWithPolicy(path, actions.version, clearOnAccessLoss = !changing) { session.get(path) }
-    KeepPlanFresh(session, path, read, actions, changing || copying != null)
+    KeepPlanFresh(session, path, read, actions, changing || copying != null || removal.busy != null)
     val detail = read.value
     val event = detail?.obj("event")
     val canChange = detail?.optBoolean("canChange") == true
@@ -67,17 +69,19 @@ internal fun CalendarEventPage(session: PageSession, id: String) {
         }
         CalendarEventFacts(session, clock, detail)
         if (canChange) {
-            if (event.text("shiftId").isEmpty()) PageButton(session.plan("edit.duplicate"), actions.busy == null) {
+            val free = actions.busy == null && removal.busy == null
+            removal.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
+            if (event.text("shiftId").isEmpty()) PageButton(session.plan("edit.duplicate"), free) {
                 copying = planFormOf(detail)?.let { form ->
                     form.copy(repeat = PlanForm(form.kind, form.calendar, form.start, form.end).repeat)
                 }
             }
-            PageButton(session.plan("edit.remove"), actions.busy == null) { removing = true }
+            PageButton(session.plan("edit.remove"), free) { removing = true }
         }
         if (removing) RemoveEvent(session, event, { removing = false }) { scope ->
-            actions.submit("remove", session.plan("problem.failed")) {
+            removing = false
+            removal.submit("remove", session.plan("problem.failed")) {
                 session.exchange("$path?scope=$scope", "DELETE")
-                removing = false
                 // The event is gone, so its page is too: back to where it was opened from.
                 session.emit("back")
             }
@@ -127,6 +131,10 @@ private fun OwnStanding(session: PageSession, detail: JSONObject, now: Date, act
         actions.refresh()
     }
     fun answer(value: String) = send("answer", JSONObject().put("answer", value))
+    fun decline() {
+        actions.clearError()
+        declining = true
+    }
     fun progress(value: String) = send("progress", JSONObject().put("progress", value))
     @Composable
     fun Step(label: String, primary: Boolean = false, run: () -> Unit) = NessieButton(session.plan(label), run,
@@ -151,12 +159,12 @@ private fun OwnStanding(session: PageSession, detail: JSONObject, now: Date, act
                     }
                     standing == "accepted" -> {
                         if (soon) Step("answer.start", true) { progress("started") }
-                        Step("answer.cannot") { declining = true }
+                        Step("answer.cannot", run = ::decline)
                     }
                     standing == "declined" -> Step("answer.canAfterAll", true) { answer("accepted") }
                     else -> {
                         Step("answer.accept", true) { answer("accepted") }
-                        Step("answer.cannot") { declining = true }
+                        Step("answer.cannot", run = ::decline)
                     }
                 }
             }
@@ -172,6 +180,7 @@ private fun OwnStanding(session: PageSession, detail: JSONObject, now: Date, act
                 NessieTextField(why, { why = it }, session.plan("answer.why"), maxLength = 500)
             }
         }
+        actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
     }
 }
 

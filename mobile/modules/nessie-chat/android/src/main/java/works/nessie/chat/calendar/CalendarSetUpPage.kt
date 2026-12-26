@@ -79,7 +79,7 @@ private fun CalendarSetUpPage(session: PageSession) {
                 CalendarManagement(session, plan.calendars, accounts.isNotEmpty(), actions) {
                     session.open(clientsQuery("/calendar", mapOf("tab" to "team", "view" to "week", "calendar" to it)))
                 }
-                CalendarPlanners(session, plan, actions)
+                CalendarPlanners(session, plan, actions::refresh)
             }
             else -> {
                 val connections = week.value?.rows("people")?.firstOrNull { it.optBoolean("self") }?.rows("connections").orEmpty()
@@ -164,14 +164,15 @@ private fun NewThing(session: PageSession, kind: String, actions: PageActions, c
 
 /** Who may change each of the team's calendars. Everybody may, until somebody narrows it. */
 @Composable
-private fun CalendarPlanners(session: PageSession, plan: PlanAround, actions: PageActions) {
+private fun CalendarPlanners(session: PageSession, plan: PlanAround, saved: () -> Unit) {
+    val actions = rememberActions()
     val team = plan.calendars.filter { it.text("kind") == "team" && it.optBoolean("canChange") }
     if (team.isEmpty()) return
     fun save(calendar: JSONObject, only: Boolean, users: List<String>) =
         actions.submit("planners", session.plan("problem.failed")) {
             session.exchange("$CALENDARS/${segment(calendar.id)}", "PATCH",
                 JSONObject().put("planners", JSONObject().put("only", only).put("userIds", JSONArray(users))))
-            actions.refresh()
+            saved()
         }
     NessieSection(title = session.plan("planners.title"), footer = session.plan("planners.help")) {
         team.forEach { calendar ->
@@ -186,5 +187,6 @@ private fun CalendarPlanners(session: PageSession, plan: PlanAround, actions: Pa
             if (only) PlanChoices(session.plan("planners.who", "name" to name), users, session.planPeople(plan.people),
                 session.plan("none"), NessieIconName.Person, actions.busy == null) { if (it.isNotEmpty()) save(calendar, true, it) }
         }
+        actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
     }
 }

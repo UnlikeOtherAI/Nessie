@@ -134,7 +134,6 @@ struct CalendarResourcePage: View {
   @ViewBuilder private func page(_ schedule: ChatValue) -> some View {
     let plan = PlanAround(schedule: schedule)
     if let row {
-      if let problem = store.problem { NessieErrorState(problem, layout: .inline) }
       if plan.canPlan {
         ResourceFields(plan: plan, kind: kind, row: draft.over(row), draft: draft)
         if draft.state != .idle {
@@ -154,6 +153,8 @@ struct CalendarResourcePage: View {
         return next
       }
       if plan.canPlan {
+        // At the end of a long page, where nobody would see it said at the top.
+        if let problem = store.problem { NessieErrorState(problem, layout: .inline) }
         NessieButton(planText("resource.remove." + kind), icon: .trash, destructive: true, fullWidth: true) {
           removing = true
         }

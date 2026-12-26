@@ -54,8 +54,9 @@ internal fun CalendarMinePage(session: PageSession) {
         val start = if (day == null || planDayKey(day) == planDayKey(now)) span.start else day.atPlanHour(9)
         starting = PlanForm("event", "mine", start, Date(start.time + 3_600_000))
     }
+    val planning = rememberActions()
     /** The next free hour from now. The weeks it is looked for in are read first: the days on screen may not hold them. */
-    fun planTicket(ticket: JSONObject) = actions.submit("plan:${ticket.id}", session.plan("problem.failed")) {
+    fun planTicket(ticket: JSONObject) = planning.submit("plan:${ticket.id}", session.plan("problem.failed")) {
         val from = Date()
         val until = startOfPlanDay(from).plusPlanDays(LOOK_AHEAD_DAYS)
         val ahead = session.get(clientsQuery(TEAM_WEEK,
@@ -90,7 +91,7 @@ internal fun CalendarMinePage(session: PageSession) {
         }
         OwnCalendarStep(session, self, actions)
         val asks = ahead.value?.rows("events").orEmpty().filter { awaitsAnswer(it, user, now) }
-        AnswerShifts(session, clock, asks, actions)
+        AnswerShifts(session, clock, asks, actions::refresh)
         if (range.view == "day" || range.view == "week" && !asStrip) OwnHours(session, clock, range, entries, self, now, ::open) {
             change(mapOf("view" to "day", "day" to planDayKey(it)))
         }
@@ -112,7 +113,7 @@ internal fun CalendarMinePage(session: PageSession) {
         val planned = ahead.value?.rows("events").orEmpty() + week?.rows("mine").orEmpty() +
             week?.rows("calendars").orEmpty().filter { it.optBoolean("mine") }.flatMap { it.rows("events") }
         if (tickets.value != null && ahead.value != null) {
-            TicketsToPlan(session, clock, ticketsToPlan(tickets.value, planned, now), asks.isEmpty(), actions.busy, ::planTicket)
+            TicketsToPlan(session, clock, ticketsToPlan(tickets.value, planned, now), asks.isEmpty(), planning, ::planTicket)
         }
     }
 }
@@ -167,11 +168,12 @@ private fun OwnCalendarStep(session: PageSession, self: JSONObject?, actions: Pa
 
 /** Shifts somebody put the reader on, each answered here in one press. */
 @Composable
-private fun AnswerShifts(session: PageSession, clock: PlanClock, asks: List<JSONObject>, actions: PageActions) {
+private fun AnswerShifts(session: PageSession, clock: PlanClock, asks: List<JSONObject>, answered: () -> Unit) {
+    val actions = rememberActions()
     if (asks.isEmpty()) return
     fun send(event: JSONObject, answer: String) = actions.submit("answer:${event.id}", session.plan("problem.failed")) {
         session.post("$CALENDARS/events/${segment(event.id)}/answer", JSONObject().put("answer", answer))
-        actions.refresh()
+        answered()
     }
     NessieSection(title = session.plan("plan.answer")) {
         asks.forEach { event ->
@@ -189,6 +191,7 @@ private fun AnswerShifts(session: PageSession, clock: PlanClock, asks: List<JSON
                         enabled = actions.busy == null)
                 }
             }
+            if (actions.tried == "answer:${event.id}") actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
         }
     }
 }
@@ -196,7 +199,7 @@ private fun AnswerShifts(session: PageSession, clock: PlanClock, asks: List<JSON
 /** The reader's open tickets with no time set aside. A ticket opens; its button finds the next free hour for it. */
 @Composable
 private fun TicketsToPlan(
-    session: PageSession, clock: PlanClock, groups: Map<String, List<JSONObject>>, nothingToAnswer: Boolean, busy: String?,
+    session: PageSession, clock: PlanClock, groups: Map<String, List<JSONObject>>, nothingToAnswer: Boolean, planning: PageActions,
     planTicket: (JSONObject) -> Unit,
 ) {
     var all by remember { mutableStateOf(false) }
@@ -218,8 +221,10 @@ private fun TicketsToPlan(
                     accessory = address?.let { NessieRowAccessory.Chevron }, onClick = address?.let { { session.open(it) } })
                 NessiePageMargin {
                     NessieButton(session.plan("plan.plan"), { planTicket(ticket) }, icon = NessieIconName.CalendarClock,
-                        size = NessieButtonSize.Compact, isLoading = busy == "plan:${ticket.id}", enabled = busy == null)
+                        size = NessieButtonSize.Compact, isLoading = planning.busy == "plan:${ticket.id}",
+                        enabled = planning.busy == null)
                 }
+                if (planning.tried == "plan:${ticket.id}") planning.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
             }
             if (shown.size < tickets.size) NessieListRow(session.planCount("plan.all", tickets.size), onClick = { all = true })
         }
