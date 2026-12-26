@@ -1,0 +1,121 @@
+{
+  "purpose": {
+    "title": "Wofür es da ist",
+    "text": [
+      "Richten Sie die E-Mail-Adressen ein, von denen Ihr Unternehmen schreibt, etwa eine Vertriebs- oder Support-Adresse. Wählen Sie, welche Agents sie nutzen dürfen, und geben Sie ausgehenden E-Mails eine Firmensignatur."
+    ]
+  },
+  "where": {
+    "title": "So finden Sie ihn",
+    "items": [
+      "<strong>Admin</strong> › <strong>E-Mail-Adressen</strong> zeigt Ihre eigenen verbundenen Konten und, für Inhaber und Admins der Organisation, die gemeinsamen Adressen des ausgewählten Teams. Tippen Sie auf eine Adresse, um ihre Seite zu öffnen.",
+      "Der Tab <strong>E-Mail-Signaturen</strong> auf derselben Seite enthält die Signaturen. Er erscheint für Inhaber und Admins der Organisation und für Personen, die die Team-Signaturen verwalten.",
+      "Ihre eigenen Signaturangaben und Ihre Auswahl finden Sie unter <strong>Ihre Einstellungen</strong> › <strong>Profil</strong>.",
+      "Um von einer Adresse aus Kunden zu antworten, fügen Sie sie zu Kunden hinzu. Siehe <channels>Kundenkanäle</channels>. Um Ihren eigenen Posteingang zu lesen, siehe <inbox>E-Mail-Posteingang</inbox>."
+    ]
+  },
+  "personal": {
+    "title": "Ihre eigene Adresse verbinden",
+    "steps": [
+      "Öffnen Sie <strong>Admin</strong> › <strong>E-Mail-Adressen</strong> und tippen Sie auf <strong>Persönliches Postfach verbinden</strong>.",
+      "Geben Sie Ihre E-Mail-Adresse ein und tippen Sie auf <strong>Weiter</strong>. Nessie sucht die Serverangaben und fragt nach dem, was zur Anmeldung nötig ist."
+    ],
+    "after": [
+      "Eine persönliche Adresse bleibt privat, außer Sie teilen sie mit Ihrem Team."
+    ]
+  },
+  "team": {
+    "title": "Eine Team-Adresse hinzufügen",
+    "text": [
+      "Sie müssen Inhaber oder Admin der Organisation sein, und das Team muss ausgewählt sein."
+    ],
+    "steps": [
+      "Öffnen Sie <strong>Admin</strong> › <strong>E-Mail-Adressen</strong> und tippen Sie auf <strong>Adresse hinzufügen</strong>.",
+      "Geben Sie die Adresse ein, tippen Sie auf <strong>Weiter</strong> und melden Sie sich an, wenn Sie dazu aufgefordert werden.",
+      "Schalten Sie unter <strong>Welche Agents dürfen sie nutzen?</strong> die Agents ein, die in ihr arbeiten dürfen, und tippen Sie dann auf <strong>Weiter</strong>. Jede E-Mail, die ein Agent von ihr sendet, wartet auf Ihre Freigabe.",
+      "Tippen Sie unter <strong>Kunden darüber antworten?</strong> auf <strong>Zu Kunden hinzufügen</strong>, um sie in den gemeinsamen Posteingang des Teams zu legen, oder auf <strong>Jetzt nicht</strong>."
+    ],
+    "after": [
+      "Sobald die Adresse verbunden ist, bleibt sie erhalten, wenn Sie den Dialog schließen. Sie können die beiden Fragen später auf der Seite der Adresse und in Kunden beantworten.",
+      "Antworten aus dem Posteingang von Kunden sind zunächst ausgeschaltet. Schalten Sie sie mit <strong>Senden aktivieren</strong> auf der Seite des Kanals ein."
+    ]
+  },
+  "share": {
+    "title": "Eine Adresse mit Ihrem Team teilen",
+    "text": [
+      "Damit eine Adresse, die Sie selbst verbunden haben, dem Team gehört, öffnen Sie ihre Seite und tippen Sie auf <strong>Teilen mit</strong> und auf den Namen Ihres Teams. Das Teilen funktioniert nur in eine Richtung. <share>Einen Kanal mit Ihrem Team teilen</share> erklärt, was das Team erhält und was privat bleibt."
+    ]
+  },
+  "page": {
+    "title": "Eine Adresse verwalten",
+    "text": [
+      "Die Seite einer Adresse zeigt ihren Status und, je nach Konto, diese Bereiche:"
+    ],
+    "items": [
+      "<strong>Aktionen für eingehende Post</strong>: welche Agents neue Post lesen, unter <strong>Agenten für den Posteingang</strong>.",
+      "Die Signatureinstellungen für diese Adresse.",
+      "Die Agents mit Zugriff darauf.",
+      "Wo die Adresse verwendet wird.",
+      "Schaltflächen, um ein Postfach zu bearbeiten oder zu trennen, für die Personen, die es nutzen dürfen."
+    ]
+  },
+  "signature": {
+    "title": "Die Firmensignatur schreiben",
+    "text": [
+      "Die Organisation hat eine Standardsignatur für das Unternehmen. Inhaber und Admins der Organisation schreiben sie. Eine Änderung gilt für jede Adresse, die sie nutzt, ab der nächsten gesendeten E-Mail."
+    ],
+    "steps": [
+      "Öffnen Sie <strong>Admin</strong> › <strong>E-Mail-Adressen</strong> › <strong>E-Mail-Signaturen</strong>.",
+      "Wählen Sie unter <strong>Mit einem Design beginnen</strong> <strong>Einfach</strong>, <strong>Logo links</strong>, <strong>Mit Banner</strong> oder <strong>Kompakt</strong>. <strong>Design ändern</strong> bietet sie erneut an.",
+      "Schreiben Sie den Schlusssatz. Verwenden Sie <strong>Feld einfügen</strong> für Angaben, die bei jeder Person anders sind.",
+      "Fügen Sie ein Logo, ein Banner, Links, eine Akzentfarbe, eine Trennlinie oder Kleingedrucktes hinzu. Ein Bild darf bis zu 500 KB groß sein.",
+      "Prüfen Sie die Vorschau, schalten Sie <strong>Für alle E-Mail-Adressen verwenden</strong> ein oder aus und tippen Sie auf <strong>Signatur speichern</strong>."
+    ],
+    "after": [
+      "Unter dem Schalter sagt Nessie, auf wie vielen Adressen die Signatur liegt."
+    ]
+  },
+  "fields": {
+    "title": "Festlegen, welche Angaben Personen eintragen",
+    "text": [
+      "Fügen Sie unter <strong>Signaturfelder</strong> auf demselben Tab mit <strong>Feld hinzufügen</strong> ein Feld hinzu, etwa eine Handynummer. <strong>Reihenfolge</strong> und <strong>Smartphone</strong> sind zum Start schon da. Benennen Sie das Feld so, wie die Frage lautet, die die Personen beantworten.",
+      "Nessie füllt <code>{EMAIL}</code> mit der Adresse aus, von der die E-Mail gesendet wird. Jede Person trägt die anderen Felder unter <strong>Ihre Einstellungen</strong> › <strong>Profil</strong> ein. Eine Zeile, deren Felder alle leer sind, wird weggelassen.",
+      "Derzeit bleibt <code>{FULL_NAME}</code> leer, wenn eine Person ihre eigene E-Mail in einer Organisation signiert, die sich über Single Sign-on anmeldet. Legen Sie deshalb ein eigenes Feld für den Namen an."
+    ],
+    "after": [
+      "Wenn Sie ein Feld entfernen, werden auch alle Antworten darauf gelöscht. Das lässt sich nicht rückgängig machen."
+    ]
+  },
+  "library": {
+    "title": "Mehr als eine Signatur behalten",
+    "text": [
+      "Die Liste <strong>E-Mail-Signaturen</strong> oben auf dem Tab enthält den <strong>Unternehmensstandard</strong>, die <strong>Signaturen der Organisation</strong> und die <strong>Team-Signaturen</strong>. Wählen Sie unter der gewünschten Gruppe <strong>Signatur hinzufügen</strong>, geben Sie ihr einen Namen und speichern Sie sie. Wenn Sie eine löschen, erhalten die Personen, die sie verwendet haben, wieder den Unternehmensstandard."
+    ]
+  },
+  "mine": {
+    "title": "Ihre eigene Signatur wählen",
+    "steps": [
+      "Öffnen Sie <strong>Ihre Einstellungen</strong> › <strong>Profil</strong> und suchen Sie den Bereich für die Signatur.",
+      "Wählen Sie unter <strong>Meine Signatur für dieses Team</strong> eine Signatur. Dieser Punkt erscheint, wenn es neben dem Unternehmensstandard weitere Signaturen gibt.",
+      "Füllen Sie <strong>Ihre Angaben</strong> aus und tippen Sie auf <strong>Angaben speichern</strong>."
+    ],
+    "after": [
+      "Wenn Sie eine E-Mail schreiben, entscheidet die Schaltfläche <strong>Firmensignatur</strong>, ob genau diese E-Mail die Signatur trägt."
+    ]
+  },
+  "address": {
+    "title": "Die Signatur einer Adresse festlegen",
+    "text": [
+      "Schalten Sie auf der Seite der Adresse <strong>Firmensignatur verwenden</strong> ein oder aus. <strong>Firmeneinstellung übernehmen</strong> setzt die Wahl wieder auf die Einstellung des Unternehmens zurück.",
+      "Unter <strong>Wenn ein Agent selbstständig antwortet</strong> wählen Sie <strong>Als Person unterschreiben</strong> und dann <strong>Wessen Kontaktdaten</strong>, oder <strong>Als Agent unterschreiben</strong> und schreiben Sie die <strong>Zeile unter dem Namen des Agents</strong>."
+    ]
+  },
+  "good": {
+    "title": "Gut zu wissen",
+    "items": [
+      "Nur Inhaber und Admins der Organisation können Team-Adressen hinzufügen.",
+      "Eine Team-Adresse gehört zu dem Team, das bei ihrem Hinzufügen ausgewählt war. Sie erscheint nicht in anderen Teams.",
+      "Eine spätere Änderung an einer Signatur ändert keine bereits gesendete Post."
+    ]
+  }
+}

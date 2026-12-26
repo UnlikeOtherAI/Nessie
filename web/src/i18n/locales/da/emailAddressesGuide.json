@@ -1,0 +1,121 @@
+{
+  "purpose": {
+    "title": "Hvad det er til",
+    "text": [
+      "Opsæt de mailadresser, din virksomhed skriver fra, fx en salgs- eller supportadresse. Vælg hvilke agenter der må bruge dem, og giv udgående mail en virksomhedssignatur."
+    ]
+  },
+  "where": {
+    "title": "Sådan finder du den",
+    "items": [
+      "<strong>Admin</strong> › <strong>Mailadresser</strong> viser dine egne tilsluttede konti og, for virksomhedens ejere og administratorer, de valgte teams delte adresser. Tryk på en adresse for at åbne dens side.",
+      "Fanen <strong>E-mailsignaturer</strong> på samme side indeholder signaturerne. Den vises for virksomhedens ejere og administratorer og for personer, der administrerer teamets signaturer.",
+      "Dine egne signaturoplysninger og dit valg finder du under <strong>Dine indstillinger</strong> › <strong>Profil</strong>.",
+      "Hvis du vil svare kunder fra en adresse, skal du tilføje den til Clients. Se <channels>Kundekanaler</channels>. Hvis du vil læse din egen mail, se <inbox>Mailindbakke</inbox>."
+    ]
+  },
+  "personal": {
+    "title": "Tilslut din egen adresse",
+    "steps": [
+      "Åbn <strong>Admin</strong> › <strong>Mailadresser</strong>, og tryk på <strong>Tilslut personlig mail</strong>.",
+      "Skriv din mailadresse, og tryk på <strong>Fortsæt</strong>. Nessie finder serverindstillingerne og beder om det, den skal bruge for at logge ind."
+    ],
+    "after": [
+      "En personlig adresse forbliver privat, medmindre du deler den med dit team."
+    ]
+  },
+  "team": {
+    "title": "Tilføj en teamadresse",
+    "text": [
+      "Du skal være virksomhedens ejer eller administrator, med teamet valgt."
+    ],
+    "steps": [
+      "Åbn <strong>Admin</strong> › <strong>Mailadresser</strong>, og tryk på <strong>Tilføj adresse</strong>.",
+      "Skriv adressen, tryk på <strong>Fortsæt</strong>, og log ind, når du bliver bedt om det.",
+      "Under <strong>Hvilke agenter må bruge den?</strong> slår du de agenter til, der må arbejde i den, og trykker derefter på <strong>Fortsæt</strong>. Hver mail en agent sender fra den, venter på din godkendelse.",
+      "Under <strong>Svarer du kunder fra den?</strong> trykker du på <strong>Tilføj til Clients</strong> for at lægge den i teamets delte indbakke, eller på <strong>Ikke nu</strong>."
+    ],
+    "after": [
+      "Når adressen er tilsluttet, forbliver den, selv om du lukker dialogen. Du kan svare på de to spørgsmål senere, på adressens side og i Clients.",
+      "Svar fra Clients-indbakken er slået fra fra start. Slå det til med <strong>Aktivér afsendelse</strong> på kanalens side."
+    ]
+  },
+  "share": {
+    "title": "Del en adresse med dit team",
+    "text": [
+      "Hvis du vil gøre en adresse, du selv har tilsluttet, til teamets, åbner du dens side og trykker på <strong>Del med</strong> og dit teams navn. Deling virker kun i én retning. <share>Del en kanal med dit team</share> forklarer, hvad teamet får, og hvad der forbliver privat."
+    ]
+  },
+  "page": {
+    "title": "Administrer en adresse",
+    "text": [
+      "En adresses side viser dens status og, afhængigt af kontoen, disse dele:"
+    ],
+    "items": [
+      "<strong>Handlinger for indgående mail</strong>: hvilke agenter der læser ny mail, under <strong>Agenter, der læser indbakken</strong>.",
+      "Signaturindstillingerne for denne adresse.",
+      "De agenter, der har adgang til den.",
+      "Hvor adressen bruges.",
+      "Knapper til at redigere eller frakoble en postkasse, for de personer, der må bruge dem."
+    ]
+  },
+  "signature": {
+    "title": "Skriv virksomhedens signatur",
+    "text": [
+      "Virksomheden har én standardsignatur. Virksomhedens ejere og administratorer skriver den. En ændring gælder for alle adresser, der bruger den, fra den næste mail, der sendes."
+    ],
+    "steps": [
+      "Åbn <strong>Admin</strong> › <strong>Mailadresser</strong> › <strong>E-mailsignaturer</strong>.",
+      "Under <strong>Start fra et design</strong> vælger du <strong>Enkel</strong>, <strong>Logo til venstre</strong>, <strong>Med banner</strong> eller <strong>Kompakt</strong>. <strong>Skift design</strong> viser dem igen.",
+      "Skriv afslutningen. Brug <strong>Indsæt felt</strong> til oplysninger, der er forskellige fra person til person.",
+      "Tilføj et logo, et banner, links, en accentfarve, en skillelinje eller småt skrift. Et billede må fylde højst 500 KB.",
+      "Kontrollér forhåndsvisningen, slå <strong>Brug på alle mailadresser</strong> til eller fra, og tryk på <strong>Gem signatur</strong>."
+    ],
+    "after": [
+      "Under kontakten skriver Nessie, på hvor mange adresser signaturen er i brug."
+    ]
+  },
+  "fields": {
+    "title": "Vælg, hvilke oplysninger folk udfylder",
+    "text": [
+      "Under <strong>Signaturfelter</strong> på samme fane tilføjer du et felt, fx et mobilnummer, med <strong>Tilføj felt</strong>. <strong>Stilling</strong> og <strong>Telefon</strong> er der fra start. Giv feltet et navn, der svarer til det spørgsmål, folk skal besvare.",
+      "Nessie udfylder <code>{EMAIL}</code> med den adresse, mailen sendes fra. Hver person skriver de andre felter under <strong>Dine indstillinger</strong> › <strong>Profil</strong>. En linje, hvor alle felter er tomme, udelades.",
+      "Lige nu er <code>{FULL_NAME}</code> tom, når en person underskriver sin egen mail i en virksomhed, der logger ind med single sign-on. Tilføj derfor et felt til navnet selv."
+    ],
+    "after": [
+      "Når du fjerner et felt, slettes også alles svar på det. Det kan ikke fortrydes."
+    ]
+  },
+  "library": {
+    "title": "Gem flere signaturer",
+    "text": [
+      "Listen <strong>E-mailsignaturer</strong> øverst på fanen indeholder <strong>Virksomhedens standard</strong>, <strong>Virksomhedssignaturer</strong> og <strong>Teamsignaturer</strong>. Vælg <strong>Tilføj en signatur</strong> under den gruppe, du vil have, giv den et navn, og gem den. Når du sletter en, går de personer, der brugte den, tilbage til virksomhedens standard."
+    ]
+  },
+  "mine": {
+    "title": "Vælg din egen signatur",
+    "steps": [
+      "Åbn <strong>Dine indstillinger</strong> › <strong>Profil</strong>, og find signaturafsnittet.",
+      "Under <strong>Min signatur for dette team</strong> vælger du en signatur. Den vises, når der findes andre signaturer end virksomhedens standard.",
+      "Udfyld <strong>Dine oplysninger</strong>, og tryk på <strong>Gem oplysninger</strong>."
+    ],
+    "after": [
+      "Når du skriver en mail, afgør knappen <strong>Virksomhedssignatur</strong>, om netop den mail får signaturen."
+    ]
+  },
+  "address": {
+    "title": "Angiv signaturen for én adresse",
+    "text": [
+      "På adressens side slår du <strong>Brug virksomhedens signatur</strong> til eller fra. <strong>Følg virksomhedens indstilling</strong> vender tilbage til virksomhedens valg.",
+      "Under <strong>Når en agent svarer af sig selv</strong> vælger du <strong>Signér som en person</strong> og vælger <strong>Hvis kontaktoplysninger</strong>, eller du vælger <strong>Signér som agenten</strong> og skriver linjen <strong>Linje under agentens navn</strong>."
+    ]
+  },
+  "good": {
+    "title": "Godt at vide",
+    "items": [
+      "Kun virksomhedens ejere og administratorer kan tilføje teamadresser.",
+      "En teamadresse hører til det team, der var valgt, da du tilføjede den. Den vises ikke i andre teams.",
+      "En senere ændring af en signatur ændrer ikke mail, der allerede er sendt."
+    ]
+  }
+}

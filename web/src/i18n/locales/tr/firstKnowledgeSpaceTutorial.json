@@ -1,0 +1,71 @@
+{
+  "goal": {
+    "title": "Ne yapacaksınız",
+    "text": [
+      "Bir kafenin salonla ilgili belgeleri için ortak bir klasör kuracak, içine yazılı bir sayfa ve yüklenmiş bir dosya koyacak, bir meslektaşınızı ve bir ajanı içeri alacak ve ajanın bunlardan bir soruyu yanıtlamasını sağlayacaksınız."
+    ],
+    "items": [
+      "Takımınızda zaten bulunan bir meslektaş. Bkz. <firstTeam>Takımınızı kurun ve kişileri davet edin</firstTeam>.",
+      "Konuşabileceğiniz, modeli seçilmiş kendi ajanınız. Bkz. <firstAgent>İlk ajanınızı oluşturun</firstAgent>.",
+      "Bilgisayarınızda <strong>price-list.txt</strong> adlı, iki satırlık kısa bir metin dosyası: <em>Flat white 3.20</em> ve <em>Oat milk 0.40 extra</em>."
+    ]
+  },
+  "space": {
+    "title": "1. Alanı oluşturun",
+    "text": [
+      "Alan, kendi erişimi olan ortak bir klasördür. Bu belgelerin yalnızca size değil bir gruba ait olması için bir alan oluşturursunuz."
+    ],
+    "steps": [
+      "Sol taraftaki menüden <strong>Belgeler</strong>'i seçin. Belgeler, içinde bulunduğunuz takım için açılır.",
+      "<strong>Yeni</strong> → <strong>Alan…</strong>'ı seçin. <strong>Bir alan oluşturun</strong> iletişim kutusu açılır.",
+      "<strong>Ad</strong> alanına <strong>Salon</strong> yazın, <strong>Görünürlüğünü</strong> <strong>Özel</strong> olarak bırakın, <strong>Ajanlar</strong> altında kendi ajanınızı işaretleyin ve <strong>Alan oluştur</strong>'u seçin. <strong>Salon</strong>, <strong>Alanlar</strong> altında görünür."
+    ]
+  },
+  "documents": {
+    "title": "2. Belgeleri ekleyin",
+    "steps": [
+      "<strong>Salon</strong>'u açın ve <strong>Yeni</strong> → <strong>Belge</strong>'yi seçin. Bir düzenleyici açılır.",
+      "Başlık olarak <strong>Açılış saatleri</strong> yazın, metne de <em>Her gün 8 ile 17 arasında açığız. Perşembe ve cuma günleri 21'e kadar açık kalıyoruz.</em> yazın. Ardından <strong>Yayınla</strong>'yı seçin. Sayfa klasörde listelenir; taslak olarak kalan bir belge aramada bulunmaz.",
+      "Klasöre geri dönün, <strong>Yeni</strong> → <strong>Yükle…</strong>'yi seçin ve <strong>price-list.txt</strong> dosyasını seçin. İlerleme klasörün altında görünür, ardından dosya sayfanızın yanında listelenir."
+    ]
+  },
+  "share": {
+    "title": "3. Meslektaşınızı içeri alın",
+    "steps": [
+      "<strong>Salon</strong> açıkken, araç çubuğundaki kaydırıcı düğmesi olan <strong>Paylaşım & ayarlar</strong>'ı seçin. <strong>Alan ayarları</strong> iletişim kutusu açılır. Ajanınız <strong>Erişimi olan ajanlar</strong> altında zaten işaretlidir.",
+      "<strong>Erişimi olan kişiler</strong> altında meslektaşınızı işaretleyin, ardından <strong>Kapat</strong>'ı seçin. Değişiklik yaptığınız anda kaydedilir ve meslektaşınız artık kendi <strong>Belgeler</strong> bölümünde <strong>Salon</strong>'u bulur."
+    ],
+    "after": [
+      "<strong>Özel</strong> bir alan, sizin ve eklediğiniz kişilere ve ajanlara açıktır. Bkz. <spaceSettings>Alanda kimin olduğunu değiştirme</spaceSettings>."
+    ]
+  },
+  "ask": {
+    "title": "4. Ajanınıza sorun",
+    "steps": [
+      "<strong>Yönetici</strong> → <strong>Ajanlar</strong>'ı açın, ajanınızı seçin ve ardından <strong>Sohbeti aç</strong>'ı seçin.",
+      "Şunu gönderin: <em>Salon belgelerine göre, cuma günü kaçta kapanıyoruz ve oat sütlü bir flat white ne kadar?</em> Ajan alanı arar ve yanıt verir."
+    ],
+    "after": [
+      "Yanıt <strong>21:00</strong> ve <strong>3.60</strong> olmalıdır."
+    ]
+  },
+  "check": {
+    "title": "Çalıştığını denetleyin",
+    "text": [
+      "Ajan iki belgenizden iki rakamı da verir. Bulamadığını söylerse:"
+    ],
+    "items": [
+      "<strong>Salon</strong> → <strong>Paylaşım & ayarlar</strong>'ı açın ve <strong>Erişimi olan ajanlar</strong> altında ajanınızın işaretli olduğunu denetleyin.",
+      "Sayfa <strong>Taslak</strong> olarak işaretliyse açın ve <strong>Yayınla</strong>'yı seçin. Az önce yüklediğiniz bir dosyanın aranabilir hale gelmesi biraz zaman alabilir, bu yüzden tekrar sorun. Bkz. <files>Dosya yükleyin ve açın</files>."
+    ]
+  },
+  "next": {
+    "title": "Sırada ne var",
+    "items": [
+      "<write>Bir belge yazın ve yayınlayın</write>: taslaklar, etiketler ve sayfalar arasındaki bağlantılar.",
+      "<visibility>Kimin neyi görebildiği</visibility> ve <ask>Bir ajandan okumasını veya yazmasını isteyin</ask>.",
+      "<channel>Bir kanal başlatın ve takımınızla konuşun</channel>.",
+      "<scheduled>Bir ajanın bir işi belirli zamanlarda yapmasını sağlayın</scheduled>."
+    ]
+  }
+}

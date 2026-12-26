@@ -1,0 +1,80 @@
+{
+  "goal": {
+    "title": "Šta ćete uraditi",
+    "text": [
+      "Odlučićete koliko košta AI u Juniper Studiju, izmišljenom studiju za dizajn. Na kraju su dva najskuplja nivoa modela otvorena samo administratorima, jedan agent radi na nivou koji ste izabrali, znate šta ograničava potrošnju i znate gde da pročitate šta je potrošeno.",
+      "Nessie nema budžet koji zaustavlja rad na iznosu koji vi postavite. Krediti se plaćaju unapred, a rad koji ih traži pauzira kada se potroše."
+    ],
+    "items": [
+      "Vi posedujete organizaciju ili ste jedan od njenih administratora, i upravljate naplatom. Pogledajte <whoBills>Ko može da vidi naplatu</whoBills>.",
+      "Naplata je podešena za organizaciju. Pogledajte <setUp>Podešavanje naplate</setUp>.",
+      "Jedan agent na kojem ćete isprobati nivo. Pogledajte <firstAgent>Napravite prvog agenta i dajte mu posao</firstAgent>."
+    ]
+  },
+  "prices": {
+    "title": "1. Uporedite koliko koštaju nivoi",
+    "steps": [
+      "U levoj traci izaberite <strong>Admin</strong>, pa <strong>AI modeli</strong>. Pronađite <strong>Nivoi iz kojih ljudi biraju</strong>, koji navodi nivoe od <strong>Nizak</strong> do <strong>Ultra</strong>.",
+      "Pročitajte red u svakom redu koji pokazuje koliko odgovora ili dužih zadataka kupuje određeni broj kredita. Viši nivo kupuje manje njih."
+    ],
+    "after": [
+      "Brojke su procene na osnovu trenutnih cena modela, a ne ponuda. Nivo koji prikazuje <strong>Ovde nije ponuđeno.</strong> ne može da se izabere, a ispod možete i da ga zanemarite."
+    ]
+  },
+  "limit": {
+    "title": "2. Ostavite skupe nivoe administratorima",
+    "steps": [
+      "Na kraju reda <strong>Max</strong>, pod <strong>Organizacija</strong>, izaberite <strong>Samo administratori</strong>.",
+      "Uradite isto na redu <strong>Ultra</strong>. Svaka izmena se čuva čim je izaberete."
+    ],
+    "after": [
+      "Sada samo administratori mogu da izaberu <strong>Max</strong> ili <strong>Ultra</strong> za agenta. Svako ko je ranije mogao da razgovara sa agentom i dalje može."
+    ]
+  },
+  "agent": {
+    "title": "3. Izaberite nivo za jednog agenta",
+    "steps": [
+      "Izaberite <strong>Admin</strong>, pa <strong>Agenti</strong>, i pritisnite svog agenta. Otvara se na kartici <strong>O agentu</strong>.",
+      "Pod <strong>Model</strong>, izaberite <strong>Srednji</strong>, koji odgovara većini posla. Izbor se čuva, a agent ga koristi od sledećeg pokretanja."
+    ]
+  },
+  "ceiling": {
+    "title": "4. Postavite šta ograničava potrošnju",
+    "steps": [
+      "Izaberite <strong>Admin</strong>, pa <strong>Potrošnja + naplata</strong>. Otvara se <strong>Stanje i naplata</strong>. Pročitajte <strong>Stanje kredita</strong>: to je ono što rad može da koristi pre nego što pauzira.",
+      "Pročitajte red ispod <strong>Kupi kredite</strong> i <strong>Automatska nadoplata</strong>, koji kaže da li je automatska nadoplata uključena. Ostavite je isključenu, da ništa ne dodaje kredite bez vas."
+    ],
+    "after": [
+      "Ako kasnije uključite automatsku nadoplatu, svaka opcija koju možete izabrati navodi najviše koliko će dodati u jednom mesecu."
+    ]
+  },
+  "usage": {
+    "title": "5. Pronađite šta je potrošeno",
+    "steps": [
+      "Na <strong>Stanje i naplata</strong>, pročitajte <strong>Obračun do sada</strong> za naplate u ovom periodu.",
+      "Pritisnite <strong>Prikaži cikluse naplate</strong>, pa <strong>Prikaži ciklus</strong> za mesec. <strong>Naplata potrošnje</strong> navodi šta je trošilo kredite."
+    ],
+    "after": [
+      "Nova organizacija možda još nema nijedan ciklus. Stranica tada kaže <strong>Još nema dostupnih ciklusa naplate.</strong>"
+    ]
+  },
+  "check": {
+    "title": "Proverite da je radilo",
+    "text": [
+      "Na <strong>AI modeli</strong>, redovi <strong>Max</strong> i <strong>Ultra</strong> prikazuju <strong>Samo administratori</strong>, a <strong>Model</strong> vašeg agenta prikazuje <strong>Srednji</strong>."
+    ],
+    "items": [
+      "Ne možete promeniti ko može da bira nivo: samo vlasnici i administratori organizacije mogu da podese kolonu <strong>Organizacija</strong>. Pogledajte <access>Ko može da izabere nivo</access>.",
+      "<strong>Kupi kredite</strong> i <strong>Automatska nadoplata</strong> ne mogu da se koriste, ili stranicu ne vidite: zamolite osobu koja upravlja naplatom. Pogledajte <whoBills>Ko može da vidi naplatu</whoBills>."
+    ]
+  },
+  "next": {
+    "title": "Šta dalje",
+    "items": [
+      "<budgets>Budžeti kredita</budgets> objašnjava šta prikazuje stariji budžet i zašto ne zaustavlja rad.",
+      "<topUp>Kupite kredite ili podesite automatsku nadoplatu</topUp>.",
+      "<levels>Nivoi modela</levels> i <thinking>Razmišljanje</thinking> objašnjavaju šta svaki izbor menja.",
+      "<ownModel>Pokrenite agenta na modelu na sopstvenom računaru</ownModel>, što ne troši kredite vaše organizacije."
+    ]
+  }
+}

@@ -1,0 +1,192 @@
+{
+  "intro": "DeepWater jirriċerka mistoqsija fuq il-web pubbliku u jikteb rapport bis-sorsi tiegħu. Uża dan meta mistoqsija teħtieġ aktar qari minn tweġiba ħafifa f'konverżazzjoni. Taqbel fuq x'għandu jfittex qabel ma tibda r-riċerka, u r-rapport jinħażen f'Dokumenti.",
+  "sections": {
+    "find": {
+      "title": "Fejn issibu",
+      "items": [
+        "F'konverżazzjoni jew f'ħajt ta' tweġiba, agħfas il-buttuna <strong>Riċerka ma’ DeepWater</strong> ħdejn il-kaxxa tal-messaġġi. Kull ma tkun ikteb isir il-mistoqsija, u r-riżultat jerġa' jiġi f'dik il-konverżazzjoni.",
+        "Iftaħ <strong>Dokumenti</strong> u agħżel <strong>Riċerka</strong> biex tara kull riċerka li tista' tara, l-iktar ġdida l-ewwel. <strong>Riċerka ġdida</strong> hemmhekk tibgħat ir-riżultat lill-konverżazzjoni tal-<assistant>Assistent Personali</assistant> tiegħek. Id-dħul <strong>Riċerka</strong> jidher waqt li DeepWater ikun mixgħul għat-tim tiegħek.",
+        "Fl-apps tat-telefon, iftaħ il-menu tal-affarijiet li tista' tiżid f'messaġġ u agħżel <strong>Riċerka ma’ DeepWater</strong>, jew iftaħ <strong>Dokumenti</strong> u agħżel <strong>Riċerka</strong>."
+      ],
+      "after": [
+        "Mistiedna ta' tim ma għandhomx il-buttuna tar-Riċerka."
+      ]
+    },
+    "before": {
+      "title": "Qabel ma tibda",
+      "text": [
+        "DeepWater huwa mitfi sakemm sid jew amministratur tat-tim ma jixgħlu għat-tim. Jekk ikun mitfi jew jeħtieġ aġġornament, il-buttuna tar-Riċerka xorta tinfetaħ u tgħid dan."
+      ],
+      "steps": [
+        "Iftaħ <strong>Apps</strong> u agħżel <strong>Riċerka DeepWater</strong>.",
+        "Agħfas <strong>Ixgħel DeepWater</strong>. Jekk it-tim diġà għandu verżjoni eqdem, agħfas <strong>Aġġorna DeepWater</strong>."
+      ],
+      "after": [
+        "Jekk il-paġna tgħid li DeepWater mhux issettjat fuq dan is-server ta' Nessie, min imexxi s-server irid ilesti dan l-ewwel. Jekk Nessie jgħid li d-dħul tiegħek mhux marbut, agħfas <strong>Erġa’ idħol</strong> u uża l-kont tal-organizzazzjoni tiegħek.",
+        "<strong>Itfi DeepWater</strong> iwaqqaf lil kulħadd fit-tim milli jibda riċerka u jneħħi l-għodod tar-riċerka mill-aġenti. Ir-rapporti lesti jibqgħu f'Dokumenti. Waqt li riċerka tkun għadha miftuħa, DeepWater ma jistax jitfi jew jiġi aġġornat: ħalli tispiċċa jew ikkanċellaha."
+      ]
+    },
+    "brief": {
+      "title": "Qbel mal-brief",
+      "steps": [
+        "Agħfas il-buttuna tar-Riċerka, jew <strong>Riċerka ġdida</strong>.",
+        "Taħt <strong>X'trid tirrieċerka?</strong>, ikteb il-mistoqsija tiegħek. Taħt <strong>Sfond</strong>, tista' żżid għal min hu r-rapport, dak li diġà taf u dak li għandu jitħalla barra.",
+        "Agħfas <strong>Ippjana ma’ DeepWater</strong>. L-ippjanatur tar-riċerka jwieġeb b'mistoqsijiet u l-ewwel pjan.",
+        "Wieġeb fil-kaxxa tat-tweġibiet u agħfas <strong>Ibgħat</strong>, jew agħfas Ctrl+Enter (⌘+Enter fuq Mac). <strong>Issuġġerixxi approċċ ieħor</strong> titlob pjan ieħor mill-ippjanatur.",
+        "Iċċekkja l-pilastri u s-settings, imbagħad ibda r-riċerka."
+      ],
+      "after": [
+        "Xejn ma jiġi rriċerkat sakemm ma tibdiex. Brief li ma bdejtux huwa privat għalik. Mistoqsija tkun bejn 3 u 20,000 karattru u s-sfond sa 50,000. Jekk it-test tiegħek jidher li fih password jew ċavetta, Nessie jitlobek tneħħiha."
+      ]
+    },
+    "pillars": {
+      "title": "Editja l-pilastri",
+      "text": [
+        "Il-pilastri huma l-partijiet tal-mistoqsija li r-riċerka tkopri. Kull wieħed isir kapitlu tar-rapport."
+      ],
+      "items": [
+        "Ikklikkja pilastru biex tikteb mill-ġdid.",
+        "Uża l-vleġeġ biex titlagħ jew tinżel pilastru, u l-ikona tal-X biex tneħħih.",
+        "Agħfas <strong>Żid pilastru</strong> biex tikteb wieħed tiegħek. Brief jista' jkollu sa 60 pilastru ta' inqas minn 500 karattru kull wieħed.",
+        "Il-bidliet tiegħek jintbagħtu mat-tweġiba li jmiss tiegħek, jew meta tibda. Sa dak iż-żmien jidhru mmarkati <strong>Għadhom ma nbagħtux</strong>, u <strong>Annulla</strong> jirritornahom."
+      ],
+      "after": [
+        "<strong>Qabbel il-pjanijiet tar-riċerka</strong> iqiegħed il-<strong>Pjan tax-xogħol</strong> ħdejn <strong>Studju ta' taqsima waħda</strong> u <strong>Medda ta' dati alternattiva</strong>. Agħżel wieħed biex teditjaħ."
+      ]
+    },
+    "settings": {
+      "title": "Agħżel il-fond, it-tul u l-lingwa",
+      "text": [
+        "L-ippjanatur jissuġġerixxi kull setting. Setting li tbiddel jiġi mmarkat <strong>L-għażla tiegħek</strong>; <strong>Ħalli DeepWater jagħżel</strong> jerġa' jagħtih lilu. L-ippjanatur jista' xorta jbiddel l-għażla tiegħek u jispjega għaliex."
+      ],
+      "terms": [
+        {
+          "term": "Kemm hi bir-reqqa",
+          "meaning": "Kemm tsir riċerka: <strong>Ċar</strong> (orjentazzjoni ħafifa), <strong>Standard</strong> (kopertura bilanċjata għall-biċċa l-kbira tal-mistoqsijiet), <strong>Profond</strong> (qari usa' u iktar kontroll) jew <strong>Tqil</strong> (l-iktar riċerka wiesgħa)."
+        },
+        {
+          "term": "Dettall tar-rapport",
+          "meaning": "Kemm jgħid kull kapitlu: <strong>Qasir</strong>, <strong>Standard</strong>, <strong>Dettaljat</strong>, <strong>Eżawrjenti</strong> jew <strong>Dissertazzjoni</strong>. Dissertazzjoni żżid kompożizzjoni itwal u reviżjoni tal-evidenza, u għalhekk tista' tieħu iktar żmien. M'għandhiex tul fiss."
+        },
+        {
+          "term": "Lingwa tar-rapport",
+          "meaning": "Il-lingwa li fiha jinkiteb ir-rapport."
+        },
+        {
+          "term": "Lingwi tas-sorsi",
+          "meaning": "Taħt <strong>Impostazzjonijiet avvanzati</strong>. Sorsi bl-Ingliż dejjem jiġu mfittxija; żid lingwi oħra li trid tfittex fihom ukoll. Dan ma jbiddilx il-lingwa tar-rapport."
+        },
+        {
+          "term": "Tfittxija tas-sorsi",
+          "meaning": "Taħt <strong>Impostazzjonijiet avvanzati</strong>. <strong>Standard</strong>, jew <strong>Premium</strong>, li jaqra iktar riżultati għal kull tfittxija."
+        },
+        {
+          "term": "Sorsi minn",
+          "meaning": "Taħt <strong>Impostazzjonijiet avvanzati</strong>. Kemm irridu jkunu reċenti s-sorsi: <strong>Kull ħin</strong>, jew l-aħħar jum, ġimgħa, xahar jew sena."
+        },
+        {
+          "term": "Stil tal-kitba",
+          "meaning": "Taħt <strong>Impostazzjonijiet avvanzati</strong>. <strong>Standard</strong>, <strong>Xjentifiku</strong>, <strong>Letterarju</strong>, <strong>Aħbarijiet ta' kull ġimgħa</strong>, <strong>Sempliċi</strong>, <strong>Narrattiv</strong>, <strong>Spjegattiv</strong> jew <strong>Executive</strong>."
+        }
+      ]
+    },
+    "start": {
+      "title": "Ibda r-riċerka",
+      "steps": [
+        "Taħt <strong>Format tar-rapport</strong>, agħżel <strong>Rapport sħiħ</strong> jew <strong>Sommarju biss</strong>. Sommarju biss ma jikteb ir-rapport finali.",
+        "Ħalli <strong>Ippubblika fuq research.deepwater.live</strong> mitfi sakemm ma għandux ikun possibbli li kulmin għandu l-link jaqra r-rapport lest.",
+        "Agħfas <strong>Ibda r-rapport sħiħ</strong> jew <strong>Ibda s-sommarju</strong>."
+      ],
+      "after": [
+        "Il-buttuna Ibda tibqa' mhux disponibbli waqt li l-ippjanatur ikun qed iwieġeb jew il-brief ma jkollux pilastru; il-linja taħt il-buttuna tgħid għaliex. Nessie ma juri l-ebda prezz għar-riċerka. Jekk l-organizzazzjoni tiegħek ma jkollhiex biżżejjed kreditu, messaġġ jgħid dan."
+      ]
+    },
+    "follow": {
+      "title": "Segwi l-progress",
+      "text": [
+        "Karta tar-riċerka tidher fil-konverżazzjoni u taġġorna hekk kif jibqa' jaħdem ix-xogħol, biex tkun tista' titlaq mill-paġna. Turi l-istadji, is-sorsi sa issa u kemm ilha qed taħdem ir-riċerka. Agħfas <strong>Ara l-brief</strong> biex tara dak li ġie miftiehem.",
+        "Meta sommarju jkun lest qabel ir-rapport sħiħ, agħfas <strong>Iftaħ is-sommarju</strong> waqt li l-bqija jkompli. Meta r-riċerka tispiċċa, Nessie iwieġeb taħt il-karta u jgħarrafek."
+      ]
+    },
+    "read": {
+      "title": "Aqra r-rapport u iċċekkja s-sorsi tiegħu",
+      "steps": [
+        "Agħfas <strong>Iftaħ ir-rapport sħiħ f'Dokumenti</strong>. Għal riċerka b'sommarju biss, iftaħ is-sommarju.",
+        "Fuq kompjuter, għalaqa paragrafu biex tara s-sorsi tiegħu ħdejn ir-rapport, u ikklikkja biex iżżomhom hemm. Fuq telefon jew tieqa dejqa, agħfas paragrafu jew numru ta' referenza.",
+        "Iftaħ l-indirizz ta' sors biex tiċċekkja x'jgħid. <strong>Tfittxija</strong>, b'għadd, fuq ir-rapport telenka dawn kollha."
+      ],
+      "after": [
+        "Rapport li beda f'kanal ta' proġett jinħażen fid-<documents>Dokumenti</documents> ta' dak il-proġett. Dak li beda f'messaġġ dirett, ma' l-Assistent Personali tiegħek jew minn <strong>Dokumenti</strong> → <strong>Riċerka</strong> jinħażen f'<strong>Id-dokumenti tiegħi</strong>."
+      ]
+    },
+    "download": {
+      "title": "Niżżel jew ikkopja r-rapport",
+      "text": [
+        "Karta tar-riċerka, ir-ringiela tagħha taħt <strong>Riċerka</strong> u t-tweġiba li tħabbar ir-riżultat joffru l-istess buttuni."
+      ],
+      "items": [
+        "<strong>Niżżel ir-rapport (.md)</strong>, jew <strong>Niżżel is-sommarju (.md)</strong>, jaħżen it-test kif kiteb DeepWater.",
+        "<strong>Niżżel is-sorsi (.csv)</strong> jaħżen il-lista tas-sorsi bħala fajl ta' spreadsheet.",
+        "<strong>Ikkopja l-markdown</strong> tikkopja r-rapport. Jekk il-browser tiegħek ma jħallix dan, it-test juri magħżul biex tikkopjah int.",
+        "<strong>Iftaħ fuq research.deepwater.live</strong> jidher jekk ippubblikajt ir-rapport."
+      ]
+    },
+    "retry": {
+      "title": "Meta riżultat ma jinħażinx jew riċerka ma tispiċċax",
+      "items": [
+        "Jekk ir-rapport ikun lest iżda ma setax jinħażen f'Dokumenti, il-karta tgħid għaliex. Agħfas <strong>Erġa' ipprova l-importazzjoni</strong>. Jinħażen ir-riżultat eżistenti u ma jerġax jitwettaq ir-riċerka. Dan jista' jagħmlu biss il-persuna li talbet ir-riċerka.",
+        "Jekk il-permess għar-riċerka m’għadux validu, ikklikkja <strong>Riċerka ġdida</strong> u aqbel brief ġdid.",
+        "Jekk riċerka tgħid <strong>Ma lestietx</strong>, ikklikkja <strong>Ibda mill-ġdid</strong> biex tiftaħ brief ġdid bl-istess mistoqsija."
+      ]
+    },
+    "cancel": {
+      "title": "Ikkanċella riċerka",
+      "steps": [
+        "Iftaħ ir-riċerka b’<strong>Ara l-brief</strong> jew <strong>Kompli l-brief</strong>.",
+        "Ikklikkja <strong>Ħassar il-brief</strong> qabel ma tibda, jew <strong>Ikkanċella r-riċerka</strong> ladarba tkun qed taħdem.",
+        "Ikkonferma b’<strong>Ħassar</strong> jew <strong>Waqqaf ir-riċerka</strong>."
+      ],
+      "after": [
+        "Il-waqfien jieħu ftit ħin, u l-kartuna tgħid <strong>Ikkanċellat</strong> meta jkun seħħ. Riċerka mwaqqfa ma tistax terġa’ tinbeda. Sid tat-tim jew amministratur jista’ wkoll jikkanċella riċerka miftuħa mill-paġna DeepWater taħt <strong>Apps</strong>, meta din timblokka bidla hemmhekk."
+      ]
+    },
+    "words": {
+      "title": "X’ifissru l-kliem",
+      "terms": [
+        {
+          "term": "Qed jiġi maqbul il-brief",
+          "meaning": "Int, jew aġent, u l-ippjanatur għadhom qed jaqblu dwar x’għandu jiġi riċerkat."
+        },
+        {
+          "term": "Qed tibda u Qed issir ir-riċerka",
+          "meaning": "Ir-riċerka bdiet u qed taħdem. Waqt li taħdem, it-tikketta tista’ turi l-istadju attwali, bħal <strong>Qed tfittex</strong>."
+        },
+        {
+          "term": "Issettjar, Tfittxija, Riċerka, Kompilazzjoni tas-sommarju, Kompilazzjoni tar-rapport finali",
+          "meaning": "L-istadji ta’ riċerka li qed taħdem. Kull wieħed ikun pendenti, fil-progress, lest, falla, mwaqqaf jew skippjat."
+        },
+        {
+          "term": "Lest",
+          "meaning": "Ir-riżultat hu lest."
+        },
+        {
+          "term": "Ma lestietx",
+          "meaning": "Ir-riċerka spiċċat mingħajr ma lestiet."
+        },
+        {
+          "term": "Ikkanċellat",
+          "meaning": "Xi ħadd waqqafha."
+        }
+      ]
+    },
+    "good": {
+      "title": "Affarijiet utli li jridu jkunu magħrufa",
+      "items": [
+        "Aġent li ngħata DeepWater jista’ jaqbel brief u jibda riċerka għalik. Ir-riċerka tibqa’ privata għall-persuni li jistgħu jaraw il-konversazzjoni, u ma tistax tiġi ppubblikata. Tista’ taqra l-brief tagħha u tikkanċellaha.",
+        "Ladarba riċerka tkun bdiet, persuni oħra fil-konversazzjoni jistgħu jsegwuha biss jekk ikunu permessi jaraw dak li nbniet fuqu. Min ma jkunx permess jara li hija miżmuma.",
+        "Kull tim għandu r-riċerka tiegħu. Meta tbiddel it-tim, jidher dak tat-tim l-ieħor.",
+        "Ir-rapport jinkiteb minn dak li sab DeepWater. Iċċekkja s-sorsi qabel ma tieħu azzjoni fuqu."
+      ]
+    }
+  }
+}

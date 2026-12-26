@@ -1,0 +1,207 @@
+{
+  "intro": "Jūsų organizacija turi jūsų komandas, o kiekviena komanda turi savo darbą. Organizacijos savininkai ir administratoriai šiuo puslapiu kuria komandas, suteikia joms pavadinimus ir adresus, nustato, kaip atrodo organizacija, ir archyvuoja komandą, kuri nebereikalinga.",
+  "how": {
+    "title": "Kaip organizacija, komandos ir projektai susiję",
+    "text": [
+      "Jūsų organizacija turi vieną ar daugiau komandų. Kiekviena komanda turi savo projektus, pokalbius, agentus, dokumentus ir ryšius. Projektas gyvena vienoje komandoje.",
+      "Komandos yra atskiros. Ką sukuria viena komanda, kitoje nematoma, net organizacijos savininkui ar administratoriui. Norėdami dirbti kitoje komandoje, persijunkite į ją. Organizacija bendrai naudoja savo žmones, savininkus ir administratorius, nustatymus bei atsiskaitymą."
+    ],
+    "items": [
+      "<strong>Savininkas</strong> arba <strong>Administratorius</strong> tvarko organizaciją ir jos komandas. Abu turi tas pačias valdymo teises. Perduoti nuosavybę gali tik savininkas.",
+      "Vienos komandos savininkas arba administratorius tvarko tos komandos žmones: jos narius, svečius ir prižiūrimus narius. Žr. <people>Žmonės ir prisijungimas</people>.",
+      "<strong>Atsiskaitymo tvarkytojas</strong> mato bendrą organizacijos kreditų likutį ir gali atlikti mokėjimus. Žr. <billing>Atsiskaitymas</billing>."
+    ]
+  },
+  "where": {
+    "title": "Kur tai rasti",
+    "items": [
+      "Atidarykite <strong>Administravimas</strong> → <strong>Žmonės</strong>, tada <strong>Apžvalga</strong>, <strong>Komandos</strong> arba <strong>Organizacija</strong> skiltyje <strong>Žmonės ir organizacija</strong>.",
+      "Norėdami sukurti komandą, atidarykite dabartinės komandos pavadinimą arba paveikslėlį, kad atvertumėte <strong>Komandos</strong>, tada pasirinkite <strong>Pridėti komandą ar šeimą</strong>."
+    ],
+    "after": [
+      "<strong>Apžvalga</strong> ir <strong>Organizacija</strong> skirti organizacijos savininkams ir administratoriams. Kiti žmonės gali matyti komandų sąrašą, bet jo keisti negali."
+    ]
+  },
+  "overview": {
+    "title": "Patikrinkite, kas reikalauja sprendimo",
+    "text": [
+      "<strong>Apžvalga</strong> rodo tik tai, kas laukia sprendimo. Paspauskite eilutę, kad atvertumėte puslapį, kuriame tai sprendžiate."
+    ],
+    "items": [
+      "Kvietimai, kurių niekas nepriėmė, įskaitant laukiančius patvirtinimo jūsų prisijungimo teikėjo sistemoje.",
+      "Tvarkaraščiai, kurie nustojo veikti.",
+      "Užduotys, laukiančios kompiuterio, kuris neprisijungęs.",
+      "Įmonių ar komandų paskyros, kurioms reikia dėmesio.",
+      "Automatinio komandos prieigos taisyklės, kurias reikia vėl autorizuoti.",
+      "DeepCRM nebeatnaujina komandos agentų įrankių.",
+      "Agentai, kurie vis dar naudoja modelį, kuris išjungtas.",
+      "Kreditai baigėsi arba automatinis papildymas reikalauja dėmesio."
+    ],
+    "after": [
+      "Kai nieko nelaukia, puslapyje rodoma <strong>Niekas nereikalauja sprendimo</strong>. Jei jis negali ko nors patikrinti, apie tai pasako, kad tuščias sąrašas nebūtų suprastas kaip viskas tvarkoje."
+    ]
+  },
+  "create": {
+    "title": "Sukurti komandą",
+    "text": [
+      "Organizacijos savininkai ir administratoriai gali pridėti komandą organizacijai, kurioje yra. Tam reikia Nessie, kuri prisijungti leidžia per UnlikeOtherAI."
+    ],
+    "steps": [
+      "Atidarykite dabartinės komandos pavadinimą arba paveikslėlį, tada pasirinkite <strong>Pridėti komandą ar šeimą</strong>.",
+      "Pasirinkite skirtuką <strong>Jūsų organizacijos</strong> pavadinimu.",
+      "Įveskite <strong>Pavadinimą</strong>. Patikrinkite <strong>Address</strong> arba įveskite savo.",
+      "Paspauskite <strong>Sukurti komandą</strong>."
+    ],
+    "after": [
+      "Nessie atidaro naują komandą. Norėdami vietoj to sukurti atskirą organizaciją, žr. <install>Pradėkite naudotis Nessie Cloud</install>."
+    ]
+  },
+  "address": {
+    "title": "Pervadinti komandą ir pakeisti jos adresą",
+    "text": [
+      "Administravimo skiltyje atidarykite <strong>Komandos</strong> ir paspauskite komandą. Skirtuke <strong>Bendra</strong> yra jos pavadinimas, adresas, paveikslėlis ir skambučių teikėjas."
+    ],
+    "steps": [
+      "Persijunkite į komandą, kurią norite keisti. Su UnlikeOtherAI komandą galima pervadinti tik iš jos vidaus.",
+      "Įveskite naują <strong>Komandos pavadinimą</strong>, tada paspauskite Enter arba pereikite į kitą lauką. Pavadinimas išsaugomas.",
+      "Norėdami pakeisti adresą, įveskite naują <strong>Komandos adresą</strong>. Perskaitykite eilutę, kurioje rodomi seni ir nauji adresai, tada paspauskite <strong>Keisti adresą</strong>."
+    ],
+    "items": [
+      "Senas adresas nustoja veikti, kai tik jį pakeičiate.",
+      "Adresą sudaro nuo 2 iki 63 simbolių: raidės, skaičiai ir brūkšneliai. Jis prasideda ir baigiasi raide ar skaičiumi, neturi dviejų brūkšnelių iš eilės ir nėra vien skaičiai. Kai kurie žodžiai yra rezervuoti.",
+      "Pavadinimas priklauso jūsų UnlikeOtherAI komandai, todėl jį čia pervadinus, jis pervadinamas ir kituose UnlikeOtherAI produktuose."
+    ]
+  },
+  "picture": {
+    "title": "Nustatyti komandos paveikslėlį",
+    "steps": [
+      "Persijunkite į komandą, atidarykite ją iš <strong>Komandos</strong> Administravimo skiltyje ir skirtuke <strong>Bendra</strong> raskite <strong>Komandos avataras</strong>.",
+      "Paspauskite <strong>Įkelti paveikslėlį</strong> ir pasirinkite PNG, JPEG ar WebP paveikslėlį iki 1 MB. Geriausiai tinka kvadratiniai paveikslėliai.",
+      "Norėdami grįžti prie sugeneruoto paveikslėlio, paspauskite <strong>Pašalinti</strong>."
+    ],
+    "after": [
+      "Tai gali keisti tik organizacijos savininkai ir administratoriai. Paveikslėlį saugo UnlikeOtherAI, todėl jis rodomas ir šiai komandai kituose UnlikeOtherAI produktuose. Jis atskirtas nuo organizacijos logotipo."
+    ]
+  },
+  "calls": {
+    "title": "Pasirinkti, kur atsidaro komandos skambučiai",
+    "text": [
+      "Komandos skirtuke <strong>Bendra</strong>, skiltyje <strong>Skambučiai</strong>, pasirinkite <strong>Google Meet</strong>, <strong>Jitsi</strong> arba <strong>Microsoft Teams</strong>. Teikėjo, kuris nėra nustatytas jūsų Nessie, pasirinkti negalima. Žr. <calls>Skambučiai</calls>."
+    ]
+  },
+  "overrides": {
+    "title": "Patikrinti, ką komanda perrašo",
+    "text": [
+      "Skirtukas <strong>Perrašymai</strong> rodo nustatymus, galiojančius vienai komandai, kur kiekvienas kilęs ir ar jis užrakintas. Paspauskite eilutę, kad atvertumėte puslapį, kuriame keičiamas tas nustatymas."
+    ],
+    "steps": [
+      "Persijunkite į komandą. Kitos komandos skirtukas pirma paprašo persijungti į ją.",
+      "Atidarykite komandą iš <strong>Komandos</strong> ir pasirinkite <strong>Perrašymai</strong>."
+    ],
+    "items": [
+      "<strong>Modeliai</strong>: <strong>Kur veikia modeliai</strong> ir <strong>Vietiniai kompiuteriai</strong>.",
+      "<strong>Agentai</strong>: <strong>Agento portreto stilius</strong> ir <strong>Laiko juosta</strong>.",
+      "<strong>Ryšiai</strong>: <strong>Prijungtos pašto dėžutės</strong>, <strong>Naršyklės prieiga</strong> ir <strong>Pagrindinis puslapis</strong>.",
+      "<strong>Dokumentai</strong>: <strong>Dokumentų dalijimasis</strong>.",
+      "<strong>Slapti duomenys</strong>: <strong>Turimi raktai</strong>."
+    ],
+    "after": [
+      "Pilkai pažymėta eilutė nurodo, kas gali atverti tą nustatymą."
+    ]
+  },
+  "profile": {
+    "title": "Nustatyti organizacijos pavadinimą, logotipą ir laiko juostą",
+    "steps": [
+      "Administravimo skiltyje atidarykite <strong>Organizacija</strong>. Esate skirtuke <strong>Profilis</strong>.",
+      "Pakeiskite <strong>Organizacijos pavadinimą</strong>, tada paspauskite Enter arba pereikite į kitą lauką.",
+      "Skiltyje <strong>Logotipas</strong> paspauskite <strong>Įkelti logotipą</strong> arba <strong>Pakeisti logotipą</strong>, sureguliuokite paveikslėlį ir paspauskite <strong>Išsaugoti logotipą</strong>. Geriausiai tinka kvadratinis PNG arba JPG.",
+      "Skiltyje <strong>Laiko juosta</strong> pasirinkite organizacijos numatytąją reikšmę, o jei norite, ir komandos, su kuria dirbate, reikšmę."
+    ],
+    "after": [
+      "Logotipas rodomas šoninėje juostoje ir prisijungimo ekrane. Su UnlikeOtherAI, čia pervadinus organizaciją, ji pervadinama visur, kur naudojama ši paskyra.",
+      "Numatytoji laiko juosta galioja žmonėms, kurie nenustatė savo, ir agento darbui, kurio niekas nepradėjo, pavyzdžiui tvarkaraščiui. Ji nekeičia nieko kito laiko juostos."
+    ]
+  },
+  "theme": {
+    "title": "Suteikti organizacijai savas spalvas",
+    "text": [
+      "Organizacijos tema siūloma visiems organizacijos nariams ir yra numatytoji tiems, kas nepasirinko temos. Žmonės vis tiek gali pasirinkti bet kokią kitą temą skiltyje <yourSettings>Jūsų nustatymai</yourSettings>."
+    ],
+    "steps": [
+      "Administravimo skiltyje atidarykite <strong>Organizacija</strong> ir pasirinkite skirtuką <strong>Išvaizda</strong>.",
+      "Skiltyje <strong>Išvaizda</strong> pasirinkite <strong>Šviesi</strong> arba <strong>Tamsi</strong>.",
+      "Pasirinkite spalvą <strong>Akcentas</strong>, tada <strong>Fonas</strong>. Išjunkite <strong>Gauti iš akcento</strong>, jei norite pats pasirinkti <strong>Šoninės juostos</strong> spalvą.",
+      "Šalia laukų perskaitykite <strong>Tikrina</strong>."
+    ],
+    "after": [
+      "Programa rodo jūsų spalvas, kol esate šiame puslapyje, o jūsų pačių tema grįžta, kai jį palikate. Kad išliktų organizacijos tema, pasirinkite ją skiltyje Išvaizda, <yourSettings>Jūsų nustatymai</yourSettings>.",
+      "Pakeitimai išsaugomi, kai juos darote. Derinys, kuris nepraeina privalomo patikrinimo, pavyzdžiui akcentas, kuris nesiskiria nuo fono, neišsaugomas, kol jo neištaisysite. <strong>Tikrina</strong> taip pat įspėja apie dalykus, kurie leidžiami, bet sunkiai skaitomi.",
+      "Norėdami grįžti prie standartinių temų, paspauskite <strong>Pašalinti temą</strong>. Visi, kurie nepasirinko temos, grįžta prie Sandstone."
+    ]
+  },
+  "ownAddress": {
+    "title": "Naudokite savo komandos adresą",
+    "text": [
+      "Galite nukreipti savo domeną į vieną komandą. Atidarius jį, žmonės patenka į įprastą komandos adresą, kuris ir toliau veikia."
+    ],
+    "steps": [
+      "Persijunkite į komandą. Atidarykite <strong>Administravimas</strong> → <strong>Įmonės</strong>, arba <strong>Organizacija</strong> → <strong>Profilis</strong> → <strong>Pasirinktinis domenas šiai komandai</strong>.",
+      "Įveskite domeną be protokolo, prievado ar kelio ir paspauskite <strong>Išsaugoti domeną</strong>.",
+      "Savo domeno teikėjo sistemoje pridėkite CNAME ir TXT įrašus, kuriuos rodo Nessie. Naudokite režimą tik DNS. Šakniniam domenui naudokite sulygintą CNAME arba ALIAS.",
+      "Paspauskite <strong>Tikrinti DNS</strong>. Kai abu įrašai teisingi, puslapyje rodoma <strong>Abu DNS įrašai teisingi.</strong> ir prijungtas adresas."
+    ],
+    "after": [
+      "DNS pakeitimams gali prireikti laiko, kol jie pasiekia visus sprendėjus. Jei bandymas nepavyksta, puslapyje nurodoma, kurį įrašą ištaisyti. Norėdami nustoti naudoti savo domeną, paspauskite <strong>Atjungti domeną</strong>.",
+      "Šį puslapį mato tik organizacijos savininkai ir administratoriai Nessie, kuri prisijungti leidžia per UnlikeOtherAI. Jei rašoma, kad pasirinktiniai domenai nesukonfigūruoti, jūsų Nessie jų nesiūlo."
+    ]
+  },
+  "delete": {
+    "title": "Ištrinti komandą",
+    "text": [
+      "Ištrinus komandą, ji archyvuojama ir nustoja būti apmokestinama. Visi praranda prieigą, įskaitant prijungtus kompiuterius ir programas, prisijungusias jūsų vardu. Ji taip pat archyvuojama UnlikeOtherAI ir kiekviename su ja susietame produkte.",
+      "Niekas neištrinama. Komanda pažymima galutiniam ištrynimui, o tas ištrynimas sustabdytas."
+    ],
+    "steps": [
+      "Persijunkite į komandą, kurią norite ištrinti.",
+      "Atidarykite <strong>Administravimas</strong> → <strong>Išplėstinė</strong> ir pasirinkite <strong>Pavojingi veiksmai</strong>.",
+      "Paspauskite <strong>Ištrinti komandą</strong>, tada <strong>Taip, tęsti</strong>.",
+      "Perskaitykite antrą klausimą ir paspauskite <strong>Taip, ištrinti komandą</strong>. Norėdami sustoti bet kuriame klausime, paspauskite <strong>Palikti komandą</strong>."
+    ],
+    "after": [
+      "Tai gali padaryti tik organizacijos savininkas ar administratorius, prisijungęs per UnlikeOtherAI. Komandos administratoriai gali atidaryti <strong>Pavojingi veiksmai</strong>, bet komandos ištrinti negali."
+    ]
+  },
+  "archived": {
+    "title": "Kai komanda archyvuojama",
+    "text": [
+      "Kol komanda nustoja būti apmokestinama, Nessie rodo <strong>Archyvuojama</strong> ir komandos pavadinimą. Tai gali užtrukti kelias minutes. Tada patvirtinama, kad komanda archyvuota, visi atjungti ir atsiskaitymas sustabdytas. Paspauskite <strong>Tęsti į prisijungimą</strong>.",
+      "Jei matote <strong>Archyvavimas nepatvirtintas</strong>, atsiskaitymas ir prieiga gali būti dar aktyvūs. Patikrinkite ryšį ir paspauskite <strong>Bandyti dar kartą</strong>. <strong>Išeiti nepatvirtinus</strong> nukreipia į prisijungimą be to patvirtinimo.",
+      "Kitos komandos ir visos organizacijos prenumeratos nepaveikiamos. Jau atlikti mokėjimai, likučiai ir teisiniai įrašai išsaugomi."
+    ]
+  },
+  "words": {
+    "title": "Ką reiškia žodžiai",
+    "terms": [
+      {
+        "term": "Organizacija",
+        "meaning": "Jūsų įmonė arba grupė. Ji apima komandas, žmones ir atsiskaitymą."
+      },
+      {
+        "term": "Komanda",
+        "meaning": "Atskira darbo erdvė su savais projektais, pokalbiais ir agentais."
+      },
+      {
+        "term": "Projektas",
+        "meaning": "Darbo dalis vienoje komandoje."
+      },
+      {
+        "term": "Visoje organizacijoje",
+        "meaning": "Komanda, į kurią įeina visi organizacijos nariai, įskaitant vėliau prisijungusius."
+      },
+      {
+        "term": "Nustato organizacija, Užrakino organizacija",
+        "meaning": "Skirtuke <strong>Perrašymai</strong>: iš kur kyla reikšmė ir ar komanda gali ją keisti."
+      }
+    ]
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Šta ćete uraditi",
+    "text": [
+      "Postavićete oblačić za čet na svoj sajt, dozvoliti agentu da odgovori posetiocu iz vaših beleški, pa preuzeti razgovor i sami odgovoriti. Imaćete jedan radni kanal čije poruke stižu u primljenu poštu za klijente. Primer je kafić Juniper Café."
+    ],
+    "items": [
+      "Sajt koji možete da menjate, ili neko ko može da nalepi jednu liniju koda u njega.",
+      "Prostor u Dokumentima sa <strong>Vidljivost</strong> postavljenom na <strong>Organizacija</strong>, koji sadrži objavljenu stranicu sa vašim radnim vremenom. Pogledajte <space>Napravite prostor</space> i <publish>Pišite i objavite</publish>.",
+      "Bilo koji član tima može da uradi ostale korake."
+    ]
+  },
+  "create": {
+    "title": "1. Napravite čet",
+    "steps": [
+      "Otvorite <strong>Klijenti</strong> i pritisnite <strong>+</strong> pored <strong>Primljena pošta</strong>. Otvara se dijalog <strong>Dodaj kanal</strong>.",
+      "Pod <strong>Čet na sajtu</strong> pritisnite <strong>Dodaj čet na sajtu</strong>. Kratak obrazac zamenjuje spisak kanala.",
+      "Nazovite ga <strong>Juniper Café sajt</strong>, unesite adresu svog sajta pod <strong>Za koji je sajt?</strong> i pritisnite <strong>Napravi</strong>. Unesite adresu tačno onako kako je posetioci vide, bez https://, jer se www.juniper.example i juniper.example računaju kao dva sajta. Stranica dizajna četa se otvara sa pregledom."
+    ]
+  },
+  "agent": {
+    "title": "2. Neka agent odgovara",
+    "text": [
+      "Nessie ima ugrađenog agenta Podrška. On odgovara samo iz fascikli koje mu date i prebacuje čet na vaš tim kad odgovor nije tu."
+    ],
+    "steps": [
+      "Pod <strong>Ko odgovara</strong> pritisnite <strong>Neka Podrška automatski odgovara</strong>. Podrška se pojavljuje pod <strong>Agenti</strong> sa ulogom <strong>Odgovara automatski</strong>.",
+      "Pod <strong>Odgovara iz ovih fascikli</strong> izaberite svoj prostor pod <strong>Dodaj fasciklu</strong>. Njegov naziv se pojavljuje iznad spiska."
+    ]
+  },
+  "install": {
+    "title": "3. Postavite ga na svoj sajt",
+    "steps": [
+      "Pod <strong>Postavite ga na svoj sajt</strong> pritisnite <strong>Kopiraj kod</strong> i nalepite liniju na sajt, neposredno pre zatvarajuće oznake body, pa objavite sajt. Ko vodi sajt može ovo da uradi umesto vas.",
+      "Otvorite svoj sajt, kliknite na oblačić za čet i pošaljite <strong>Otvoreni ste u nedelju?</strong>. Odgovor Podrške se pojavljuje u četu, a status na stranici dizajna menja se i kaže da je čet aktivan na vašem sajtu."
+    ]
+  },
+  "answer": {
+    "title": "4. Odgovorite sami",
+    "steps": [
+      "Otvorite <strong>Klijenti</strong> › <strong>Primljena pošta</strong> › <strong>Nedodeljeno</strong> i otvorite razgovor. Red na vrhu razgovora kaže da su automatski odgovori uključeni.",
+      "Pritisnite <strong>Preuzmi</strong>. Agent prestaje da odgovara u ovom razgovoru.",
+      "Pod <strong>Odgovor</strong> ukucajte <strong>Da, otvoreni smo u nedelju od devet do dva.</strong> i pritisnite <strong>Pošalji</strong>. Posetilac vidi vašu poruku u četu na vašem sajtu."
+    ],
+    "after": [
+      "Da vratite razgovor Podršci, pritisnite <strong>Nastavi automatske odgovore</strong>."
+    ]
+  },
+  "check": {
+    "title": "Proverite da je uspelo",
+    "text": [
+      "Posetiočevo pitanje, odgovor agenta i vaš odgovor su svi u jednom razgovoru pod <strong>Primljena pošta</strong>. Ako nešto nedostaje:"
+    ],
+    "items": [
+      "<strong>Nema oblačića na vašem sajtu.</strong> Adresa pod <strong>Sačuvajte je</strong> mora tačno da se poklapa sa sajtom. Kad stranica bude odbijena, stranica dizajna to navodi i nudi dugme da je dodate. <website>Postavite čet na svoj sajt</website> ima više.",
+      "<strong>Nema odgovora od Podrške.</strong> Status na stranici dizajna kaže kad nije izabrana fascikla ili kad nijedan agent ne odgovara. Proverite da je stranica u vašem prostoru objavljena, da bi Nessie mogao da je pretraži."
+    ]
+  },
+  "next": {
+    "title": "Šta sledi",
+    "items": [
+      "<services>Ko može da odgovara i šta agenti smeju da rade</services>",
+      "<inbox>Dodelite, rešite i pišite razgovore</inbox>",
+      "<crm>Vodite evidenciju o ljudima koji pišu</crm>",
+      "<outreach>Pošaljite jednu poruku na spisak kontakata</outreach>"
+    ]
+  }
+}

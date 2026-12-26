@@ -1,0 +1,59 @@
+{
+  "goal": {
+    "title": "Það sem þú gerir",
+    "text": [
+      "Þú lætur umboðsmann birta stutta samantekt í rásinni #kitchen hjá kaffihúsinu á hverjum virkum morgni. Í lokin ertu kominn með áætlun sem þú hefur prófað einu sinni, og þú veist hvar keyrslur hennar eru skráðar."
+    ],
+    "items": [
+      "Umboðsmaður sem er þegar í rás. Þessi kennsla notar Matseðilshöfundur í #kitchen úr <firstAgent>Búðu til fyrsta umboðsmanninn</firstAgent>.",
+      "Vera eigandi eða stjórnandi stofnunar. Þú þarft það til að keyra áætlunina handvirkt af síðu umboðsmannsins. Sjá <roles>aðgangsstig</roles>."
+    ]
+  },
+  "ask": {
+    "title": "1. Biddu um áætlunina",
+    "steps": [
+      "Opnaðu rásina #kitchen og sendu venjuleg skilaboð, til dæmis: „Basilíka er á þrotum. Hver getur pantað meira?“ Samantektin hefur nú eitthvað til að segja frá.",
+      "Skrifaðu @, veldu Matseðilshöfundur af listanum og bættu við: „Alla virka daga klukkan 8:00, birtu hér stutta samantekt á því sem var skrifað í þessari rás síðan síðasta virka dag, og settu upp lista yfir spurningar sem enginn svaraði. Kallaðu áætlunina Samantekt eldhúss.“ Ýttu á <strong>Send message</strong>.",
+      "Lestu svarið. Matseðilshöfundur segir að áætlunin sé vistuð og hvenær hún keyrir næst. Ef hann spyr um eitthvað, svo sem tímabeltið þitt, svaraðu því."
+    ],
+    "after": [
+      "Þar sem þú baðst um hana er áætlunin einkamál þitt: hún keyrir með þínum aðgangi, og aðeins þú sérð hana og getur breytt henni."
+    ]
+  },
+  "review": {
+    "title": "2. Athugaðu hvað var vistað",
+    "steps": [
+      "Opnaðu <strong>Admin</strong>, síðan <strong>Umboðsmenn</strong>, veldu <strong>Shared</strong> og veldu Matseðilshöfundur. Síða hans opnast.",
+      "Veldu <strong>Kveikjur</strong>. Kveikja sem heitir Samantekt eldhúss er á listanum.",
+      "Ýttu á heitið hennar. Síða kveikjunnar sýnir hvenær hún keyrir og <strong>Next run</strong>, sem ætti að vera klukkan 8:00 næsta virka dag."
+    ]
+  },
+  "test": {
+    "title": "3. Keyrðu hana einu sinni",
+    "steps": [
+      "Á síðu kveikjunnar ýtirðu á <strong>Run now</strong>. Lína undir <strong>Recent deliveries</strong> sýnir tilraunina, og <strong>Delivered</strong> þýðir að Matseðilshöfundur byrjaði á verkinu.",
+      "Farðu aftur í #kitchen og bíddu eftir færslunni. Hún ætti að nefna basilíkuspurninguna sem ósvarað."
+    ],
+    "after": [
+      "Hver síðari keyrsla bætist við <strong>Recent deliveries</strong> á sömu síðu."
+    ]
+  },
+  "check": {
+    "title": "Athugaðu hvort það virkaði",
+    "text": [
+      "Áætlunin virkar þegar <strong>Recent deliveries</strong> sýnir prófunarkeyrsluna þína og samantektin er í #kitchen. Ef hún er það ekki skaltu athuga þetta."
+    ],
+    "items": [
+      "Sendingin segir <strong>Failed</strong> eða <strong>Skipped</strong>. Lestu ástæðuna við hliðina á henni. Sjá <history>af hverju kveikja keyrði eða keyrði ekki</history>.",
+      "Það er enginn Samantekt eldhúss-kveikja. Matseðilshöfundur vistaði ekki áætlunina. Sendu beiðnina aftur með deginum, tímanum og því sem birta skal. Sjá <conversation>áætlun úr samtali</conversation>."
+    ]
+  },
+  "next": {
+    "title": "Hvað næst",
+    "items": [
+      "<manage>Gerðu hlé á, breyttu eða eyddu kveikjunni</manage>. Gerðu hlé á henni núna ef þú bjóst hana aðeins til til að prófa þetta.",
+      "<types>Sjáðu hvað annað getur vakið umboðsmann</types>.",
+      "<approvals>Láttu umboðsmann spyrja áður en hann aðhefst</approvals>."
+    ]
+  }
+}

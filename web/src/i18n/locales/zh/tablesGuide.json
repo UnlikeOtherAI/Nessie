@@ -63,6 +63,22 @@
         "<strong>别人先修改了这一行。</strong>单元格会显示最新的值，并提示是谁修改的。<strong>使用我的</strong>会恢复你的值。"
       ]
     },
+    "column": {
+      "title": "设置列",
+      "steps": [
+        "在标题末尾点按<strong>+</strong>即可添加列。要更改某列，请打开其菜单并选择<strong>编辑列</strong>。<strong>在左侧插入列</strong>和<strong>在右侧插入列</strong>会在它旁边添加一列。",
+        "输入<strong>名称</strong>，并选择<strong>类型</strong>。",
+        "对于“数字”或“整数”，你可以设置<strong>单位</strong>，例如 £ 或 kg；对于“数字”，还可以设置<strong>小数位数</strong>，范围为 0 至 10。对于“选项”，请使用<strong>添加选项</strong>列出<strong>选项</strong>，并用箭头调整其顺序。",
+        "在<strong>存放内容</strong>下，说明该列应存放什么内容。",
+        "如有需要，请开启<strong>不能为空</strong>或<strong>不允许重复</strong>。",
+        "点按<strong>添加列</strong>或<strong>保存</strong>。"
+      ],
+      "after": [
+        "如果现有行造成阻碍，Nessie 会告知数量，并提供<strong>显示这些行</strong>。若更改类型会清空数值，按钮上会在你点按前说明。如果仍有行在使用某个选项，则必须先更改这些行，才能移除该选项。",
+        "编辑列时，<strong>供智能体使用</strong>会显示智能体调用该列所用的键名。",
+        "列菜单中的<strong>隐藏</strong>会将该列从表格中移出，但不会删除；点按<strong>列</strong>按钮即可将其恢复。"
+      ]
+    },
     "filter": {
       "title": "筛选、排序和汇总",
       "text": [
@@ -74,7 +90,9 @@
         "<strong>列</strong>用于显示和隐藏列。",
         "<strong>汇总</strong>会按一到三列对行进行分组，并为每组显示<strong>行数</strong>，此外还可选择总和、平均值、最小或最大值，或某列有多少个不同的值。点击某个分组即可查看其中的行。",
         "<strong>在此表格中搜索</strong>会查找任意文本列包含你输入内容的行。",
-        "表格下方的一行可以显示每列的合计：点击<strong>添加合计</strong>，然后选择已填写、空白、不同值、总计、平均值、最小值或最大值。它统计筛选和搜索所显示的行。"
+        "表格下方的一行可以显示每列的合计：点击<strong>添加合计</strong>，然后选择已填写、空白、不同值、总计、平均值、最小值或最大值。它统计筛选和搜索所显示的行。",
+        "<strong>筛选中的日期。</strong>日期列还可以设置为<strong>本周</strong>、<strong>本月</strong>、<strong>上个月</strong>或<strong>最近…天</strong>。",
+        "<strong>汇总中的日期。</strong>按日期列分组时，可选择<strong>按日</strong>、<strong>按周</strong>、<strong>按月</strong>或<strong>按年</strong>。默认从按月开始。"
       ]
     },
     "ask": {
@@ -88,6 +106,21 @@
       "after": [
         "如果句子与你的意思不符，请点击<strong>修改</strong>，然后通过点击调整条件。<strong>手动构建</strong>会打开同一个构建器，无需提问。提问只会读取表格，因此绝不会更改任何行。",
         "Nessie 使用你团队的 AI 模型把问题转换为查询。它只会向模型发送本表格及你其他表格的列，绝不会发送行。"
+      ]
+    },
+    "askCode": {
+      "title": "以代码形式编辑问题",
+      "text": [
+        "代码编辑器会完整写出问题。它可以表达生成器无法绘制的条件，例如组中嵌套的组。"
+      ],
+      "steps": [
+        "在<strong>提问</strong>中，点按面板顶部的 ⋯ 按钮，并选择<strong>以代码编辑（高级）</strong>。",
+        "更改<strong>以代码形式</strong>下的文本。列以智能体所用的键名命名；这些键名在编辑列时的<strong>供智能体使用</strong>下方显示。",
+        "点按<strong>应用</strong>。如果有错误，编辑器下方的句子会说明错误内容和位置，并且不会有任何更改。",
+        "点按<strong>运行</strong>。"
+      ],
+      "after": [
+        "如果生成器能显示你的问题，它会以该问题打开。如果不能，问题将保持为代码，<strong>运行</strong>会按原样使用它。<strong>关闭代码</strong>会关闭编辑器，而<strong>手动构建</strong>则会打开生成器。"
       ]
     },
     "views": {
@@ -111,6 +144,18 @@
         "能查看表格的人都可以更改其行和列。历史记录和撤销功能是安全保障。",
         "要更改谁可以查看表格，请打开其<strong>更多</strong>菜单，选择<strong>表格设置</strong>，然后更改<strong>谁可以查看和修改</strong>。只有有权修改该项目的人会被提示将项目表格开放给整个团队，而且只能由人操作，智能体无法执行。",
         "某人无法查看的表格不会出现在其列表中。各团队之间永远看不到彼此的表格。"
+      ]
+    },
+    "manage": {
+      "title": "查找、重命名、链接或删除表格",
+      "steps": [
+        "在<strong>文档</strong>中打开<strong>表格</strong>，在<strong>按名称查找表格</strong>中输入，然后打开该表格。",
+        "要重命名，请点按顶部的名称，输入新名称后按 Enter。名称也可以在<strong>更多</strong> → <strong>表格设置</strong>中更改。",
+        "要把某人带到该表格，请选择<strong>更多</strong> → <strong>复制链接</strong>。对方仍需要有该表格的访问权限才能打开它。",
+        "要删除，请选择<strong>更多</strong> → <strong>删除表格</strong>，然后确认。"
+      ],
+      "after": [
+        "已删除的表格可在<strong>最近删除</strong>中，于 30 天内恢复。"
       ]
     },
     "agents": {

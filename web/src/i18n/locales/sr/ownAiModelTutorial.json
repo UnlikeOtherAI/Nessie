@@ -1,0 +1,64 @@
+{
+  "goal": {
+    "title": "Šta ćete uraditi",
+    "text": [
+      "Pokrenućete mali model na svom Mac ili Windows računaru pomoću Ollama, izabrati ga za jednog privatnog agenta i proveriti da je vaš računar napisao odgovor. Nessie i dalje šalje zahtev, pa ono što agent treba da pročita za to putuje do vašeg računara."
+    ],
+    "items": [
+      "Računar već povezan sa vašim timom pomoću Nessie Computer, uključen. Pogledajte <firstComputer>Povežite Nessie Computer</firstComputer>.",
+      "Dovoljno slobodnog prostora na disku i memorije za model. Primer, <code>qwen3:8b</code>, je preuzimanje od oko 5 GB.",
+      "Privatan agent samo za vas. Ovaj vodič ga zove <strong>Kafe pomoćnik</strong>. Da napravite jednog, pogledajte <firstAgent>Napravite prvog agenta</firstAgent>.",
+      "AI na računarima ljudi dozvoljen u vašoj organizaciji. Vlasnik organizacije ili administrator to uključuje jednom: pogledajte <allow>Dozvolite AI na računarima ljudi</allow>."
+    ]
+  },
+  "install": {
+    "title": "1. Pokrenite model",
+    "steps": [
+      "Na povezanom računaru instalirajte Ollama sa <ollama>stranice za preuzimanje Ollama</ollama> i otvorite je. Ollama tada radi u pozadini.",
+      "Otvorite Terminal na Mac-u ili PowerShell na Windows-u, ukucajte <code>ollama pull qwen3:8b</code> i pritisnite Enter. Model se preuzima, a komanda javlja uspeh kada završi."
+    ]
+  },
+  "offer": {
+    "title": "2. Proverite da ga Nessie Computer vidi",
+    "steps": [
+      "Otvorite Nessie Computer, izaberite svoj tim na vrhu i otvorite karticu <strong>AI</strong>.",
+      "Pod <strong>Serveri modela</strong>, potražite <strong>Ollama</strong>. Prikazuje <strong>Na mreži</strong>, adresu na ovom računaru i <code>qwen3:8b</code>. Ne morate je dodavati: Nessie Computer pronalazi Ollama na uobičajenom portu."
+    ],
+    "after": [
+      "Ako model nedostaje, pritisnite <strong>Proveri veze</strong>."
+    ]
+  },
+  "choose": {
+    "title": "3. Izaberite ga za jednog agenta",
+    "steps": [
+      "U Nessie-ju otvorite <strong>Admin</strong> → <strong>Agenti</strong> → <strong>Moje</strong> i izaberite <strong>Kafe pomoćnik</strong>. Stranica agenta se otvara na kartici <strong>O agentu</strong>.",
+      "Pod <strong>Model</strong>, otvorite polje za model i ukucajte <code>qwen3</code>. Model se pojavljuje pod <strong>Vaši računari</strong>.",
+      "Izaberite ga. Izbor se odmah čuva i menja se samo ovaj agent."
+    ]
+  },
+  "talk": {
+    "title": "4. Razgovarajte sa agentom",
+    "steps": [
+      "Pritisnite <strong>Otvori razgovor</strong> na stranici agenta. Zelena tačka pored imena agenta na vrhu kaže <strong>Lokalni model na mreži</strong> kada pokažete na nju.",
+      "Ukucajte „Napiši kratak natpis na tabli za današnji kolač od šargarepe, £3 po parčetu.“ i pošaljite. Agent odgovara. Prvi odgovor može da traje duže dok se model učitava."
+    ]
+  },
+  "check": {
+    "title": "Proverite da je radilo",
+    "text": [
+      "Odmah posle odgovora ukucajte <code>ollama ps</code> u istom prozoru terminala. Lista prikazuje <code>qwen3:8b</code> kao učitan, jer ga je vaš računar upravo pokrenuo. Agent podešen na model na vašem računaru nikada ne prelazi na model u oblaku, pa je odgovor došao odatle."
+    ],
+    "items": [
+      "Model nije pod <strong>Vaši računari</strong>. Proverite da je računar uključen sa Nessie Computer i otvorenim Ollama, i da je AI na računarima ljudi dozvoljen. Zatim pritisnite <strong>Proveri veze</strong> na kartici <strong>AI</strong> i ponovo učitajte stranicu agenta.",
+      "Odgovor ne stiže i tačka pored imena agenta postaje crvena, sa <strong>Lokalni model je van mreže</strong> kada pokažete na nju. Otvorite Ollama i Nessie Computer na tom računaru i pogledajte <words>Šta znače reči</words>."
+    ]
+  },
+  "next": {
+    "title": "Šta dalje",
+    "items": [
+      "<share>Dozvolite timu da koristi model</share>.",
+      "<server>Povežite drugi server modela</server>.",
+      "<models>Uporedite modele i pazite na trošak</models>."
+    ]
+  }
+}

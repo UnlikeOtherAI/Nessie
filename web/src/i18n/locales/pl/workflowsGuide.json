@@ -1,0 +1,189 @@
+{
+  "purpose": {
+    "title": "Do czego służą przepływy pracy",
+    "text": [
+      "Przepływ pracy to stała seria kroków, które Nessie wykonuje w kolejności, w jakiej je narysujesz: pobierz stronę, sprawdź, czy się zmieniła, poproś agenta, żeby ją obejrzał, opublikuj wiadomość. Użyj go, gdy ta sama praca ma się za każdym razem odbywać tak samo.",
+      "Aby jeden agent wykonał zadanie według harmonogramu albo po zdarzeniu, wystarczy <automations>wyzwalacz</automations>."
+    ]
+  },
+  "where": {
+    "title": "Gdzie je znaleźć",
+    "items": [
+      "<strong>Administracja</strong> → <strong>Automatyzacje</strong> → <strong>Przepływy pracy</strong> wyświetla listę przepływów. <strong>Nowy przepływ pracy</strong> otwiera edytor.",
+      "Otwórz przepływ na liście, aby zobaczyć jego kroki i instalacje, a potem otwórz instalację, aby zobaczyć jej wyzwalacze i uruchomienia.",
+      "<strong>Co się nie powiodło?</strong> na górze listy pokazuje nieudane uruchomienia ze wszystkich instalacji, które są ci widoczne.",
+      "Do dostarczania oprogramowania jest drugi edytor, w <strong>Dev</strong> → <strong>Work</strong> → <strong>Przepływy pracy</strong>, z <strong>Opublikuj</strong> i zależnościami zgłoszeń. Zobacz <factory>Software Factory</factory>. Ta strona opisuje przepływy w Automatyzacjach.",
+      "Aplikacje na telefon i tablet mają tę samą kartę Przepływy pracy, z <strong>Nowy przepływ pracy</strong>, <strong>Import</strong> i edytorem."
+    ]
+  },
+  "before": {
+    "title": "Zanim zaczniesz",
+    "items": [
+      "Właściciel lub administrator organizacji tworzy, zmienia, instaluje i usuwa przepływy pracy oraz dodaje do nich wyzwalacze. Inni członkowie mogą otwierać nieudane uruchomienia, do których mają dostęp.",
+      "Krok agenta potrzebuje agenta i kanału, w którym może pracować. Zobacz <agents>Agenci</agents>."
+    ]
+  },
+  "draw": {
+    "title": "Narysuj przepływ pracy",
+    "steps": [
+      "Otwórz <strong>Administracja</strong> → <strong>Automatyzacje</strong> → <strong>Przepływy pracy</strong> i wybierz <strong>Nowy przepływ pracy</strong>.",
+      "Nadaj mu nazwę w polu na górze.",
+      "Dodaj pierwszy krok z kafelków po lewej stronie płótna albo kliknij prawym przyciskiem płótno. Na ekranie dotykowym przytrzymaj palec. Przepływ zwykle zaczyna się od kroku wyzwalacza.",
+      "Dodaj następny krok przyciskiem <strong>+</strong> na wyjściu poprzedniego kroku. Nowy krok zostaje umieszczony za nim i połączony.",
+      "Wybierz krok, aby otworzyć <strong>Ustawienia kroku</strong>. Nadaj mu <strong>Nazwę</strong> i wypełnij pola dla jego rodzaju.",
+      "Wybierz <strong>Utwórz przepływ pracy</strong>. Od tej chwili przepływ zapisuje się sam, gdy go zmieniasz."
+    ],
+    "items": [
+      "<strong>Połączenia:</strong> przeciągnij z wyjścia kroku do następnego kroku. Każdy krok musi należeć do jednego łańcucha. Krok ma jedno połączenie wychodzące, z wyjątkiem klasyfikatora, który ma po jednym dla każdego wyniku. Gałęzie nie mogą się ponownie połączyć, a łańcuch nie może się zapętlać.",
+      "<strong>Poruszanie się:</strong> <strong>Zaznacz (V)</strong> przeciąga kroki, a <strong>Przesuń (H)</strong> przeciąga płótno. <strong>Pokaż wszystkie kroki</strong> dopasowuje cały przepływ do ekranu.",
+      "<strong>Usuwanie kroku:</strong> zaznacz go i wybierz <strong>Usuń krok</strong> albo naciśnij Delete. Nessie najpierw zapyta, bo nie ma cofnięcia.",
+      "<strong>W aplikacjach na telefon:</strong> przeciągnij krok, aby go przesunąć. Aby połączyć dwa kroki, dotknij wyjścia pierwszego i wybierz następny z listy."
+    ],
+    "after": [
+      "Jeśli ktoś inny zapisze ten sam przepływ, gdy go edytujesz, nagłówek pokaże <strong>Ktoś inny zapisał ten przepływ — twoje płótno zostaje zachowane</strong>. Wybierz <strong>Zachowaj moje</strong>, aby zapisać swoje, albo <strong>Weź ich wersję</strong>, aby wczytać ich.",
+      "Możesz też poprosić swojego Asystenta osobistego, aby przygotował przepływ, a potem otworzyć go tutaj."
+    ]
+  },
+  "kinds": {
+    "title": "Rodzaje kroków",
+    "terms": [
+      {
+        "term": "Wyzwalacz",
+        "meaning": "Oznacza miejsce, w którym przepływ się zaczyna: zdarzenie, interwał, ręcznie, według harmonogramu albo webhook. Sam nic nie uruchamia. Dodaj prawdziwy harmonogram, webhook albo zdarzenie do <triggers>instalacji</triggers>."
+      },
+      {
+        "term": "Krok agenta",
+        "meaning": "Agent wykonuje jakąś pracę. Wybierz agenta i <strong>Kanał</strong>, wpisz <strong>Instrukcję</strong> i, jeśli chcesz, <strong>Temat (opcjonalnie)</strong>, czyli krótką nazwę zadania. Temat nie zaczyna nowego wątku: agent odpowiada w kanale."
+      },
+      {
+        "term": "Wyszukiwanie w sieci i Pobieranie strony",
+        "meaning": "Szuka w sieci według <strong>Zapytania</strong> albo odczytuje jedną stronę pod <strong>URL</strong>. Nie bierze w tym udziału żaden agent."
+      },
+      {
+        "term": "Pobierz stan, Zapisz stan i Wykryj zmianę",
+        "meaning": "Zachowuje wartość między uruchomieniami pod <strong>Kluczem stanu</strong>. Pobierz stan ją odczytuje, Zapisz stan ją przechowuje, a Wykryj zmianę porównuje <strong>Wartość do porównania</strong> z tym, co zapisano ostatnio."
+      },
+      {
+        "term": "Wysłanie wiadomości",
+        "meaning": "Publikuje stałą wiadomość bez uruchamiania agenta. Nie ma jeszcze własnych pól: dodaj <code>body</code> i <code>channelId</code> w <strong>Zaawansowanym JSON</strong>. Identyfikator kanału to ostatnia część jego adresu."
+      },
+      {
+        "term": "Przekształcenie",
+        "meaning": "Zmienia kształt wyniku wcześniejszego kroku wyrażeniem JMESPath. Najpierw uruchom test, a panel pokaże wynik każdego wcześniejszego kroku, abyś mógł wybrać z niego pola."
+      },
+      {
+        "term": "Klasyfikator",
+        "meaning": "Zadaje modelowi jedno pytanie i kieruje przebieg na ścieżkę zależną od odpowiedzi. Zobacz <classify>Zadaj pytanie i rozgałęź</classify>."
+      }
+    ],
+    "after": [
+      "Aby przekazać wynik z jednego kroku do następnego, użyj <strong>Użyj wyniku wcześniejszego kroku</strong> albo wklej w pole znacznik, na przykład <code>steps.STEP.output.result</code>, w podwójnych nawiasach klamrowych. Nessie uzupełni go, gdy przebieg się wykona.",
+      "Zaimportowane przepływy mogą też zawierać krok <strong>Uruchom środowisko</strong>."
+    ]
+  },
+  "classify": {
+    "title": "Zadaj pytanie i rozgałęź",
+    "steps": [
+      "Dodaj krok <strong>Klasyfikator</strong> i wybierz typ odpowiedzi: <strong>Wybierz jedną opcję</strong>, <strong>Tak lub nie</strong> albo <strong>Wynik</strong>.",
+      "Wpisz <strong>Pytanie</strong>. Zostaw <strong>Co czyta (opcjonalnie)</strong> puste, aby dać mu wejście przebiegu i wynik każdego wcześniejszego kroku.",
+      "Przy <strong>Wybierz jedną opcję</strong> podaj od dwóch do szesnastu wyników i napisz, kiedy wybrać każdy z nich. Ustaw <strong>Minimalną pewność (%)</strong>, aby wątpliwe odpowiedzi trafiały do <strong>Nie jestem pewien</strong>. Przy 0 zawsze brane jest najlepsze przypuszczenie modelu.",
+      "Przy <strong>Tak lub nie</strong> ustaw <strong>Tak od (%)</strong> i, jeśli to pomaga, opisz, co liczy się jako tak, a co jako nie.",
+      "Przy <strong>Wyniku</strong> opisz <strong>Skalę</strong> w od dwóch do dziesięciu poziomów, od najniższego, a potem podziel zakres od 0 do 100 na do ośmiu <strong>Przedziałów</strong>.",
+      "Dla każdego wyniku wybierz <strong>Kontynuuj własną ścieżką</strong> albo <strong>Zatrzymaj tutaj</strong>. Co najmniej jeden musi kontynuować.",
+      "Dodaj kroki za każdym wynikiem jego własnym przyciskiem <strong>+</strong>."
+    ],
+    "after": [
+      "Działają tylko kroki na wybranej ścieżce. Pozostałe są oznaczone jako <strong>Pominięto</strong>, a przebieg idzie dalej."
+    ]
+  },
+  "test": {
+    "title": "Przetestuj przepływ pracy",
+    "steps": [
+      "W edytorze wybierz <strong>Test</strong>. Nessie zapisuje przepływ, instaluje go, jeśli nie jest jeszcze zainstalowany, i uruchamia przebieg.",
+      "Obserwuj kroki na płótnie. Zaznacz krok, aby zobaczyć jego <strong>Ostatni testowy przebieg</strong> z wynikiem, błędem i wynikiem wyjściowym."
+    ],
+    "after": [
+      "Test to prawdziwy przebieg. Wysyłane są wiadomości, agenci pracują, a zapisane wartości się zmieniają. Jeśli ma to znaczenie, skieruj go na kanał testowy."
+    ]
+  },
+  "install": {
+    "title": "Zainstaluj i uruchom",
+    "text": [
+      "Zapisany przepływ sam z siebie nic nie robi. Instalacja to kopia, która może działać i do której są podłączone wyzwalacze."
+    ],
+    "steps": [
+      "Otwórz przepływ na liście. Pokazuje <strong>Szkic</strong>, dopóki nie ma instalacji.",
+      "Wybierz <strong>Zainstaluj</strong>.",
+      "Na instalacji wybierz <strong>Rozpocznij przebieg</strong>.",
+      "Otwórz przebieg w sekcji <strong>Uruchomienia</strong>, aby zobaczyć <strong>Wejście przebiegu</strong>, <strong>Wynik przebiegu</strong> i to, co zrobił każdy krok."
+    ],
+    "after": [
+      "Instalacja może być <strong>Aktywna</strong>, <strong>Wstrzymana</strong> albo <strong>Wyłączona</strong>. Dopóki nie jest aktywna, jej przebiegi i wyzwalacze nie startują."
+    ]
+  },
+  "triggers": {
+    "title": "Uruchamiaj automatycznie",
+    "steps": [
+      "Otwórz instalację i w sekcji <strong>Wyzwalacze</strong> wybierz <strong>Dodaj wyzwalacz</strong>.",
+      "Wybierz harmonogram, interwał, webhook, zdarzenie albo wyzwalacz ręczny i wypełnij go.",
+      "Wybierz <strong>Utwórz wyzwalacz</strong>. Pojawia się teraz na instalacji; otwórz go, aby zobaczyć jego historię."
+    ],
+    "after": [
+      "Ustawienia każdego rodzaju są w <automations>Wyzwalaczach i automatyzacjach</automations>."
+    ]
+  },
+  "failed": {
+    "title": "Napraw nieudany lub zablokowany przebieg",
+    "steps": [
+      "Wybierz <strong>Co się nie powiodło?</strong> na liście przepływów albo otwórz przebieg z jego instalacji.",
+      "Przeczytaj błąd w przebiegu i w kroku, który się nie powiódł. <strong>Wejście</strong> i <strong>Wynik</strong> pokazują, co krok otrzymał i co zwrócił.",
+      "Usuń przyczynę, a potem wybierz <strong>Ponów</strong>. Nessie uruchamia nowy przebieg i pokazuje, którego przebiegu jest ponowieniem."
+    ],
+    "items": [
+      "<strong>Anuluj</strong> zatrzymuje oczekujący albo działający przebieg. Kroki, które się nie zaczęły, nie startują.",
+      "<strong>Zablokuj</strong> wstrzymuje krok, który jeszcze czeka. Gdy przebieg do niego dojdzie, czeka.",
+      "<strong>Odblokuj</strong> pozwala zablokowanemu krokowi się wykonać.",
+      "<strong>Pomiń</strong> omija oczekujący albo zablokowany krok."
+    ],
+    "after": [
+      "Te przyciski są dla właścicieli i administratorów organizacji. Przebieg, który kończy się błędem <strong>Ten przepływ działa jako usługa. Aby uruchomić ten krok agenta, przepływ musi uruchomić osoba.</strong>, został uruchomiony automatycznie: wybierz <strong>Rozpocznij przebieg</strong>, aby uruchomić go z twoimi uprawnieniami."
+    ]
+  },
+  "transfer": {
+    "title": "Eksport, import i usuwanie",
+    "steps": [
+      "Aby zachować kopię albo przenieść przepływ, otwórz go i wybierz <strong>Eksport</strong>. Dostaniesz plik <code>.workflow.json</code>.",
+      "Aby wczytać przepływ, wybierz <strong>Import</strong> obok pola wyszukiwania na liście przepływów i wskaż plik. Trafia jako szkic.",
+      "Aby usunąć szkic, otwórz go i wybierz <strong>Usuń</strong>. Przepływu, który został zainstalowany, nie można usunąć."
+    ]
+  },
+  "words": {
+    "title": "Znaczenie słów",
+    "terms": [
+      {
+        "term": "Szkic",
+        "meaning": "Zapisany, bez jeszcze żadnej instalacji."
+      },
+      {
+        "term": "Aktywna",
+        "meaning": "Zainstalowany i gotowy do uruchomienia. Lista może też podać, ile instalacji jest aktywnych."
+      },
+      {
+        "term": "Status przebiegu",
+        "meaning": "<strong>Oczekujące</strong>, <strong>Uruchomiony</strong>, <strong>Ukończona</strong>, <strong>Niepowodzenie</strong> albo <strong>Anulowany</strong>."
+      },
+      {
+        "term": "Status kroku",
+        "meaning": "Tak samo, bez Anulowany, plus <strong>Zablokowane</strong>, które czeka na kogoś, oraz <strong>Pominięto</strong>, czyli krok, który się nie wykonał."
+      }
+    ]
+  },
+  "good": {
+    "title": "Warto wiedzieć",
+    "items": [
+      "Przepływy należą do wybranego przez ciebie zespołu.",
+      "Kroki agenta w przebiegu, który uruchomiła osoba, używają uprawnień tej osoby.",
+      "Do pracy na długiej liście rekordów, po jednym, użyj <taskSets>zadań wsadowych</taskSets>."
+    ]
+  }
+}

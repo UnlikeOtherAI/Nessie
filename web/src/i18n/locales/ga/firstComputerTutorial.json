@@ -1,0 +1,74 @@
+{
+  "goal": {
+    "title": "Cad a dhéanfaidh tú",
+    "text": [
+      "Nascfaidh tú do Mac nó do ríomhaire Windows le do fhoireann Nessie, ligfidh tú do ghníomhaire amháin é a úsáid, agus iarrfaidh tú ar an ngníomhaire comhad a scríobh ann. Scríobhann an gníomhaire é i gcóip ar leith, mar sin fanann do chuid comhad féin mar atá siad go dtí go ndeimhníonn tú iad."
+    ],
+    "items": [
+      "Mac le sliseanna Apple (M1 nó níos nuaí) ag rith macOS 15 nó níos déanaí, nó ríomhaire Windows 10 nó 11 de 64 giotán. Tá sonraí sa treoir shuiteála do <mac>Mac</mac> agus <windows>Windows</windows>.",
+      "Cuntas Nessie sa fhoireann a bhainfidh an ríomhaire úsáid aisti, oscailte i do bhrabhsálaí gréasáin leis an bhfoireann sin roghnaithe. Ní theastaíonn ról speisialta uait chun do ríomhaire féin a nascadh.",
+      "Gníomhaire príobháideach duit féin. Tugtar <strong>Cúntóir an chaifé</strong> air sa teagasc seo. Chun ceann a dhéanamh, féach <agent>Cruthaigh do chéad ghníomhaire</agent>."
+    ]
+  },
+  "connect": {
+    "title": "1. Suiteáil agus nasc Nessie Computer",
+    "steps": [
+      "Ar an ríomhaire a bhfuil tú á nascadh, oscail <strong>Admin</strong> → <strong>Computers</strong> agus brúigh <strong>Íosluchtaigh do Mac</strong> nó <strong>Íosluchtaigh do Windows</strong>. Íosluchtaítear an suiteálaí.",
+      "Suiteáil é. Ar Mac, oscail an comhad, tarraing <strong>Nessie Computer</strong> go Applications, oscail é agus ceadaigh a chúntóir cúlra i Socruithe Córais má iarrann macOS é. Ar Windows, rith an suiteálaí, seiceáil gurb é UnlikeOtherAI s.r.o. an foilsitheoir, agus ansin oscail <strong>Nessie Computer</strong> ón roghchlár Tosaigh. Taispeánann an aip cód ocht ndigit.",
+      "In Nessie Computer, brúigh <strong>Open Nessie to finish</strong>. Osclaíonn Nessie i do bhrabhsálaí, agus fuinneog <strong>Add a computer</strong> le feiceáil ann a thaispeánann an ríomhaire a bhaineann leis an gcód.",
+      "Seiceáil ainm an ríomhaire agus an fhoireann, ansin brúigh <strong>Connect</strong>. Tástálann Nessie an nasc agus taispeánann sé ansin <strong>Computer connected</strong>, leis an bhfillteán a d’fhéadfadh gníomhairí a úsáid: fillteán darb ainm Nessie i bhfillteán do bhaile.",
+      "Brúigh <strong>Lean ar aghaidh</strong>, ná roinn leo é, agus brúigh <strong>Sábháil agus roghnaigh gníomhairí</strong>. Osclaíonn leathanach an ríomhaire ar a chluaisín <strong>Gníomhairí</strong>."
+    ],
+    "after": [
+      "Oibríonn an cód uair amháin agus maireann sé deich nóiméad. Má tá sé imithe in éag, faigh cód nua in Nessie Computer. Clúdaíonn <connect>céimeanna an nasctha</connect> na cásanna eile."
+    ]
+  },
+  "allow": {
+    "title": "2. Lig do ghníomhaire amháin é a úsáid",
+    "steps": [
+      "Cas ar an lasc in aice le <strong>Cúntóir an chaifé</strong>. Sábhálann sé láithreach, agus is féidir leis an ngníomhaire an ríomhaire seo a úsáid anois laistigh de na rudaí a cheadaíonn Nessie Computer ann.",
+      "Oscail <strong>Admin</strong> → <strong>Gníomhairí</strong> → <strong>Liomsa</strong>, roghnaigh <strong>Cúntóir an chaifé</strong> agus brúigh <strong>Oscail comhrá</strong>. Osclaíonn do chomhrá príobháideach leis an ngníomhaire."
+    ]
+  },
+  "ask": {
+    "title": "3. Iarr ar an ngníomhaire rud a dhéanamh",
+    "text": [
+      "Tosaíonn tú obair ar ríomhaire ón gcomhrá. Roghnaíonn tú cad is féidir leis an ngníomhaire a dhéanamh ansin don iarratas seo amháin."
+    ],
+    "steps": [
+      "Brúigh an cnaipe <strong>Rith ar ríomhaire</strong> sa bhosca teachtaireachta. Osclaíonn fuinneog den ainm céanna, agus <strong>Cúntóir an chaifé</strong> faoi <strong>Gníomhaire</strong>.",
+      "Faoi <strong>Cad is féidir leis a dhéanamh</strong>, roghnaigh <strong>Scríobh agus athbhreithnigh dréacht</strong>. Tagann do ríomhaire faoi <strong>Ríomhaire</strong> mar <strong>Ríomhaire príobháideach</strong>; roghnaigh é mura bhfuil roghnaithe cheana féin é.",
+      "In <strong>Treoir</strong>, clóscríobh: “Scríobh comhad darb ainm specials.txt leis na speisialtachtaí an lae inniu: cáca cairéad £3 agus anraith tráta £4.50. Ansin liostáil cad a athraigh tú.”",
+      "Brúigh <strong>Tosaigh rith ríomhaire</strong>. Taispeántar do threoir sa chomhrá, agus oibríonn an gníomhaire agus freagraíonn sé go bhfuil <code>specials.txt</code> cruthaithe aige."
+    ]
+  },
+  "see": {
+    "title": "4. Féach cad a rinne sé",
+    "steps": [
+      "Oscail <strong>Admin</strong> → <strong>Computers</strong>, roghnaigh do ríomhaire agus roghnaigh <strong>Gníomhaíocht</strong>. Faoi <strong>Ag fanacht le do cheadú</strong> feiceann tú <strong>Eagarthóireachtaí ar chomhad amháin</strong>.",
+      "Oscail an fillteán Nessie i bhfillteán do bhaile. Níl <code>specials.txt</code> ann, mar scríobh an gníomhaire i gcóip agus níor cheadaigh tú é."
+    ],
+    "after": [
+      "Fág an eagarthóireacht mar atá sí go fóill. Má cheadaíonn tú í, iarrfar ort do chéannacht a dheimhniú; clúdaíonn <activity>alt na gníomhaíochta ríomhaire</activity> athbhreithniú ar eagarthóireachtaí."
+    ]
+  },
+  "check": {
+    "title": "Seiceáil gur oibrigh sé",
+    "text": [
+      "D’oibrigh sé má luann freagra an ghníomhaire <code>specials.txt</code> agus má liostálann cluaisín <strong>Gníomhaíocht</strong> an ríomhaire <strong>Eagarthóireachtaí ar chomhad amháin</strong>."
+    ],
+    "items": [
+      "<strong>Níl ríomhaire réidh</strong>, agus cúis ina dhiaidh, sa fhuinneog <strong>Rith ar ríomhaire</strong>. Mura ndeir sé go bhfuil aon ríomhaire roinnte leis an ngníomhaire seo anseo, cas ar lasc an ghníomhaire ar chluaisín <strong>Gníomhairí</strong> an ríomhaire. Mura ndeir sé go bhfuil na ríomhairí a d’fhéadfadh sé a úsáid as líne, músclaigh an ríomhaire agus oscail Nessie Computer: féach <offline>Faigh ríomhaire ar líne arís</offline>.",
+      "D’fhreagair an gníomhaire ach níl aon rud ag fanacht le ceadú. Iarr arís le <strong>Scríobh agus athbhreithnigh dréacht</strong> agus coinnigh “liostáil cad a athraigh tú” sa treoir, ionas go n-athbhreithníonn an gníomhaire a chóip."
+    ]
+  },
+  "next": {
+    "title": "Cad é an chéad chéim eile",
+    "items": [
+      "<whoCanUse>Socraigh cé eile a fhéadfaidh an ríomhaire a úsáid</whoCanUse>.",
+      "<operations>Féach cad eile is féidir le gníomhaire a dhéanamh le ríomhaire</operations>.",
+      "<codingTicket>Lig do ghníomhaire cód a scríobh do thicéad</codingTicket>.",
+      "<ownModel>Rith gníomhaire ar mhúnla ar do ríomhaire féin</ownModel>."
+    ]
+  }
+}

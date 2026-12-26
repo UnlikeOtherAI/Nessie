@@ -36,10 +36,25 @@
       "steps": [
         "Abra <strong>Pesquisar</strong> na barra superior e digite pelo menos dois caracteres.",
         "Escolha <strong>Texto completo</strong> para procurar as palavras inseridas ou <strong>Semântica</strong> para incluir correspondências por significado, quando disponível.",
-        "Abra um documento nos resultados de <strong>Conhecimento</strong>. A pesquisa usa a equipe selecionada e seu acesso."
+        "Abra um documento nos resultados de <strong>Documentos</strong>. A pesquisa usa a equipa selecionada e o seu acesso."
       ],
       "after": [
-        "Se um arquivo carregado estiver ausente dos resultados, clique com o botão direito na linha e abra <strong>Obter informações</strong>. <strong>Pesquisável</strong> mostra se o Nessie o indexou ou por que não conseguiu fazê-lo."
+        "Se um ficheiro carregado estiver em falta nos resultados, abra <getInfo>Obter informações</getInfo> para ver se o Nessie o indexou ou porque não conseguiu."
+      ]
+    },
+    "getInfo": {
+      "title": "Ver quem pode ver um ficheiro e se a pesquisa o encontra",
+      "steps": [
+        "Clique com o botão direito num documento, ficheiro, pasta ou espaço e escolha <strong>Obter informações</strong>, ou selecione-o e prima Ctrl+I (Cmd+I num Mac).",
+        "Leia os detalhes. Prima o caminho ao lado de <strong>Onde</strong> para ir a essa pasta, ou prima <strong>Partilhar</strong> para alterar quem tem acesso."
+      ],
+      "items": [
+        "<strong>Tipo</strong>, <strong>Tamanho</strong>, <strong>Criado</strong> e <strong>Modificado</strong> descrevem o item. Uma pasta mostra também o que <strong>Contém</strong>.",
+        "<strong>No disco</strong> aparece quando o item ocupa mais armazenamento do que o seu tamanho, por exemplo porque as versões anteriores são mantidas.",
+        "<strong>Partilha</strong> diz, em termos simples, quem o pode ver.",
+        "<strong>Pesquisar</strong> diz <strong>Pesquisável</strong>, <strong>A indexar…</strong> ou <strong>A preparar a pesquisa…</strong>. Numa pasta, conta o que é pesquisável, o que ainda está a ser indexado e o que não está indexado.",
+        "<strong>Falha na indexação</strong> significa que o Nessie não o conseguiu ler. Prima <strong>Tentar novamente</strong>, ou escolha <strong>Tentar indexar de novo</strong> no menu do item, se o puder editar.",
+        "<strong>Não indexado</strong> indica o motivo: o documento ainda é um rascunho, o ficheiro é de um tipo que não se pode pesquisar, tem mais de 128 MiB, não se encontrou texto nele, ou um spreadsheet ainda não tem uma versão guardada."
       ]
     },
     "places": {
@@ -89,7 +104,7 @@
       "title": "Escrever e publicar um documento",
       "steps": [
         "Abra o documento e carregue em <strong>Editar</strong>.",
-        "Escreva. Títulos, listas, tabelas, ligações e imagens funcionam, e as suas alterações são guardadas à medida que escreve.",
+        "Escreva. Num documento que já existe, as suas alterações são guardadas à medida que escreve.",
         "Carregue em <strong>Publicar</strong> quando estiver pronto para os outros, ou mantenha-o como rascunho. Carregue em <strong>Concluído</strong> para deixar de editar."
       ],
       "items": [
@@ -97,8 +112,32 @@
         "<strong>Rascunhos.</strong> Um documento marcado como <strong>Rascunho</strong> ainda não está publicado. A pesquisa só o encontra depois de publicado. As alterações são guardadas no mesmo rascunho até à publicação.",
         "<strong>Etiquetas.</strong> Escreva etiquetas por baixo do texto; uma vírgula ou um espaço transforma cada uma numa marca pela qual pode encontrar documentos.",
         "<strong>Ligações entre documentos.</strong> Escreva <strong>[[</strong> e o início de um título para ligar outro documento. Se ainda não existir, o Nessie oferece-se para o criar. Um documento lista os documentos que o ligam em <strong>Ligado a partir de</strong>.",
-        "<strong>Anexos.</strong> <strong>Adicionar anexo</strong>, na parte inferior de um documento, acrescenta-lhe um ficheiro sem o colocar na pasta.",
-        "<strong>Assistente.</strong> O botão <strong>Assistente</strong>, no canto superior direito, abre um agente ao lado do documento. Lê o documento em que está e pode editá-lo por si, através do mesmo Editar e guardar que você usa."
+        "<strong>Assistente da página.</strong> O botão <strong>Assistente da página</strong> no canto superior direito abre um agente ao lado do documento. Lê o documento em que está e pode editá-lo por si, através do mesmo Editar e guardar que usa."
+      ]
+    },
+    "format": {
+      "title": "Formatar texto",
+      "text": [
+        "A barra acima do texto tem <strong>Negrito</strong>, <strong>Itálico</strong>, <strong>Título 1</strong>, <strong>Título 2</strong>, <strong>Lista com marcadores</strong>, <strong>Lista numerada</strong>, <strong>Citação</strong>, <strong>Código em linha</strong>, <strong>Bloco de código</strong>, <strong>Ligação</strong> e <strong>Ligar documento</strong>."
+      ],
+      "items": [
+        "Para adicionar uma ligação web, selecione as palavras, prima <strong>Ligação</strong>, escreva o endereço e prima Enter. Um endereço vazio remove a ligação.",
+        "A barra não tem botão para tabelas ou imagens. As tabelas e imagens que já existem num documento são mostradas com ela.",
+        "Um documento novo não é guardado até premir <strong>Publicar</strong> ou <strong>Guardar como rascunho</strong>. Pode adicionar um comentário de alteração para dizer do que se trata.",
+        "Num documento guardado, <strong>Mais ações do documento</strong> → <strong>Dar nome a esta versão…</strong> dá um nome ao texto atual."
+      ]
+    },
+    "attachments": {
+      "title": "Anexar um ficheiro a um documento",
+      "steps": [
+        "Abra o documento.",
+        "Prima <strong>Adicionar anexo</strong> e escolha um ficheiro.",
+        "O ficheiro aparece em <strong>Anexos</strong>, por baixo do texto, com o número de ficheiros anexados."
+      ],
+      "items": [
+        "Alterne entre <strong>Vista de lista</strong> e <strong>Vista de grelha</strong>. Abra uma pré-visualização, transfira um ficheiro ou elimine-o da lista. Eliminar pede confirmação primeiro.",
+        "Quando um documento tem um anexo, também pode arrastar outro ficheiro para a lista.",
+        "Um anexo pertence ao documento. Não aparece na pasta. Adicionar e eliminar exige permissão de edição."
       ]
     },
     "files": {
@@ -111,9 +150,51 @@
         "<strong>Pré-visualizações.</strong> PDFs, imagens, vídeo, áudio e ficheiros de texto abrem-se nos Documentos. Os restantes ficheiros do Office, livros e ficheiros longos abrem-se como uma pré-visualização de texto pesquisável; transfira o ficheiro para ver a disposição original.",
         "<strong>Documentos Word.</strong> Carregue um ficheiro .docx para importar o respetivo texto e estrutura básica para um documento Nessie editável. A formatação pode ser diferente. O ficheiro original continua disponível para transferência, mesmo depois de editar o documento.",
         "<strong>Spreadsheets.</strong> Um ficheiro .xlsx, .csv ou .tsv carregado torna-se um spreadsheet que pode editar aqui. Veja <spreadsheets>Spreadsheets</spreadsheets>.",
-        "<strong>Ficheiros de texto.</strong> Ficheiros Markdown, HTML e de texto simples podem ser editados no próprio local com <strong>Editar Markdown</strong>, <strong>Editar HTML</strong> ou <strong>Editar ficheiro de texto</strong>.",
+        "<strong>Ficheiros de texto.</strong> Abra um ficheiro Markdown e prima <strong>Editar</strong> para o alterar. Um ficheiro HTML abre com o seu código e a página, descritos em <websiteCode>o código da página</websiteCode>.",
         "<strong>Uma nova versão de um arquivo.</strong> Se você editar um arquivo em outro aplicativo, escolha <strong>Carregar nova versão…</strong> no menu do arquivo e selecione o arquivo revisado. O link e o histórico de versões permanecem com ele.",
         "<strong>Arquivos.</strong> Um .zip ou outro arquivo mostra o seu conteúdo com <strong>View archive contents</strong>. <strong>Unarchive</strong> coloca-o numa nova pasta ao lado. Você pode guardar o ZIP para baixar depois. O arquivo compactado original permanece no mesmo local após a extração."
+      ]
+    },
+    "longFile": {
+      "title": "Pesquisar dentro de um ficheiro longo",
+      "text": [
+        "Livros, ficheiros longos e ficheiros do Office que não são importados abrem como uma <strong>Pré-visualização legível</strong>: o texto do ficheiro, dividido em partes."
+      ],
+      "steps": [
+        "Escreva em <strong>Pesquisar neste ficheiro</strong> e prima <strong>Pesquisar</strong>.",
+        "Prima <strong>Ler parte</strong> ao lado de uma correspondência para abrir essa parte, ou escreva um número em <strong>Parte</strong> e prima <strong>Ir</strong>."
+      ],
+      "after": [
+        "Se o Nessie não conseguiu terminar a preparação da pré-visualização, prima <strong>Tentar preparar de novo</strong>. Um ficheiro com mais de 128 MiB não tem pré-visualização: transfira-o."
+      ]
+    },
+    "workbooks": {
+      "title": "Acompanhar a pesquisa num ficheiro Excel linha a linha",
+      "text": [
+        "Carregar um ficheiro .xlsx com <strong>Carregar…</strong> transforma-o num spreadsheet. Um ficheiro Excel que ainda seja um ficheiro, como um guardado a partir de uma conversa, abre como uma <strong>Pré-visualização do livro</strong>. Escolha uma <strong>Folha de cálculo</strong>, ou escreva um número em <strong>Ir para a linha</strong> e prima <strong>Ir</strong>. O ficheiro original mantém-se sem alterações."
+      ],
+      "steps": [
+        "Prima <strong>Processar linhas</strong> para criar uma tarefa em lote que percorre o ficheiro. Veja <taskSets>tarefas em lote</taskSets>.",
+        "Prima <strong>Ligar spreadsheet de progresso</strong> e escolha o spreadsheet onde os seus agentes registam a pesquisa. A primeira folha dele precisa das colunas <strong>Linha de origem</strong> e <strong>Estado da pesquisa</strong>, e precisa de uma versão guardada. Precisa de permissão de edição do ficheiro.",
+        "Prima <strong>Atualizar progresso</strong> para ler a versão guardada mais recente. A pré-visualização mostra o estado ao lado de cada linha."
+      ],
+      "items": [
+        "<strong>Linha de origem</strong> é o número da linha no ficheiro Excel original, contando o cabeçalho como linha 1.",
+        "<strong>Estado da pesquisa</strong> aceita Não iniciado, A pesquisar, Concluído, Duplicado, Repetir, Bloqueado ou Ignorado.",
+        "<strong>Transferir cópia anotada</strong> guarda os valores da folha com o progresso acrescentado. A formatação, as fórmulas e as outras folhas ficam no transferido original.",
+        "Um ficheiro CSV, TSV, SQLite, JSON ou JSONL tem <strong>Processar com tarefa em lote</strong> em <strong>Mais ações do ficheiro</strong>."
+      ]
+    },
+    "storage": {
+      "title": "O que fazer quando o armazenamento está cheio",
+      "text": [
+        "A faixa no fundo de Documentos mostra quanto armazenamento a sua organização usou e, se houver um limite definido, o limite."
+      ],
+      "items": [
+        "Quando o armazenamento está quase cheio, um carregamento avisa <strong>Isto pode exceder o seu armazenamento</strong> e diz quanto espaço resta.",
+        "Um ficheiro que não cabe mostra <strong>Não carregado — armazenamento cheio</strong>, e os ficheiros que esperam atrás dele podem mostrar <strong>Ignorado — armazenamento cheio</strong>. Uma cópia mostra <strong>Não copiado — armazenamento cheio</strong>.",
+        "Para libertar espaço, elimine os ficheiros carregados de que já não precisa. As suas versões são removidas do armazenamento com eles. Arquivar um documento mantém o que ele armazena.",
+        "Um proprietário ou administrador da organização pode aumentar o limite em <strong>Admin</strong> → <strong>Utilização de operações</strong>, em <strong>Quotas de armazenamento</strong>. Um limite vazio significa ilimitado."
       ]
     },
     "saveAttachment": {
@@ -162,7 +243,7 @@
       "title": "Wireframes",
       "text": [
         "Um wireframe é um esboço simples de um website ou de uma aplicação: o que há em cada página e como as páginas se ligam, antes de alguém escolher as cores. Escolha <strong>Novo</strong> → <strong>Wireframe</strong> e descreva-o, como descreveria um website. As páginas aparecem uma a seguir à outra, à medida que são desenhadas.",
-        "Siga os links na pré-visualização ou escolha uma página na lista ao lado. <strong>Point & ask</strong>, <strong>Undo</strong> e <strong>Redo</strong> funcionam como num website. <strong>Cards</strong> e <strong>Lines</strong> mudam a forma como o wireframe é desenhado para todas as pessoas que o abrirem, e <strong>Fullscreen</strong> mostra uma página sozinha.",
+        "Siga as ligações na pré-visualização, ou escolha uma página da lista ao lado. <strong>Point & ask</strong>, <strong>Anular</strong> e <strong>Redo</strong> funcionam como num site. <strong>Cards</strong> e <strong>Lines</strong> mudam a forma como o wireframe é desenhado para todos os que o abrem, e <strong>Ecrã inteiro</strong> mostra uma página sozinha. Num ecrã estreito, prima <strong>Ficheiros</strong> para abrir a lista de páginas.",
         "A conversa é privada para si. As alterações guardadas aparecem para todas as pessoas que puderem abrir o wireframe."
       ]
     },
@@ -196,7 +277,7 @@
     "sharing": {
       "title": "Quem pode ver o quê",
       "text": [
-        "O local onde um documento está decide quem o pode ver. Abra <strong>Ver informação</strong>, ou <strong>Partilhar…</strong> no seu menu, para ver a resposta para qualquer documento em palavras simples."
+        "Onde um documento vive decide quem o pode ver. Abra <strong>Obter informações</strong>, ou <strong>Partilhar</strong> no respetivo menu, para ver a resposta para qualquer documento em termos simples."
       ],
       "items": [
         "<strong>Os meus documentos</strong> — só você, mais quem partilhe um documento consigo.",
@@ -208,7 +289,7 @@
     "share": {
       "title": "Partilhar um documento de Os meus documentos",
       "steps": [
-        "Clique com o botão direito no documento, ficheiro ou pasta e escolha <strong>Partilhar…</strong>.",
+        "Clique com o botão direito no documento, ficheiro ou pasta e escolha <strong>Partilhar</strong>.",
         "Escolha uma pessoa em <strong>Adicionar uma pessoa…</strong>.",
         "Escolha <strong>Pode ver</strong> para a deixar ler e transferir, ou <strong>Pode editar</strong> para a deixar também alterar.",
         "Carregue em <strong>Concluído</strong>. Vê-o de imediato em <strong>Partilhados comigo</strong>; ninguém tem de o aprovar."
@@ -216,6 +297,31 @@
       "after": [
         "Quem pode editar o seu documento ainda não o pode partilhar, mover, publicar ou eliminar. As alterações dessa pessoa ficam guardadas como versões com o nome dela, e é você que as publica. A partilha de uma pasta abrange também os elementos adicionados mais tarde. Faça a gestão da partilha na equipa do documento. Os destinatários veem apenas os documentos e os nomes das pastas a que têm acesso. Os documentos partilhados não aparecem na pesquisa da outra pessoa.",
         "Se partilhar um documento diretamente com alguém, um objetivo executado em nome dessa pessoa pode ler o texto enquanto a partilha estiver ativa. Quem recebe o documento pode ler a resposta guardada na conversa do objetivo enquanto a partilha estiver ativa e tiver acesso às restantes fontes."
+      ]
+    },
+    "removeShared": {
+      "title": "Retirar algo de Partilhados comigo",
+      "steps": [
+        "Abra <strong>Partilhados comigo</strong> e clique com o botão direito no item.",
+        "Escolha <strong>Remover de Partilhados comigo</strong>."
+      ],
+      "after": [
+        "Isto termina a partilha para si imediatamente, sem pedir confirmação. Para recuperar o item, peça à pessoa que o partilhou que o volte a partilhar consigo."
+      ]
+    },
+    "projectRead": {
+      "title": "Deixar o projeto ler uma versão publicada",
+      "text": [
+        "Um documento publicado num projeto pode ser limitado às pessoas que podem ler aquilo a partir do qual foi feito, como uma conversa privada que um agente usou. Publicar, por si só, não o abre a todos no projeto."
+      ],
+      "steps": [
+        "Abra o documento publicado.",
+        "Por baixo do título, prima <strong>Deixar … ler isto</strong>, que inclui o nome do projeto.",
+        "Leia o texto apresentado, que é exatamente o que o projeto vai ver, e prima <strong>Partilhar</strong>."
+      ],
+      "after": [
+        "Todos no projeto podem então ler esse texto publicado, e as respostas por email que tiver autorizado podem citá-lo. Os rascunhos e os ficheiros de origem continuam privados. Uma nova versão publicada precisa de uma nova revisão.",
+        "Prima <strong>Parar partilha</strong> no mesmo diálogo para a retirar. Precisa de poder gerir o documento e de ler tudo o que foi usado para o fazer."
       ]
     },
     "links": {
@@ -230,13 +336,21 @@
         "Partilhe um documento ou ficheiro com alguém que não tem uma conta Nessie. Pode partilhar um documento de equipa ou de projeto que possa abrir e editar, ou um documento seu em <strong>Os meus documentos</strong>, se a sua equipa permitir a partilha por ligação. Os documentos sensíveis e os documentos privados de um agente não podem ser partilhados desta forma."
       ],
       "steps": [
-        "Em Documentos ou nos ficheiros de um agente, clique com o botão direito no ficheiro e escolha Partilhar.",
+        "Em Documentos ou nos ficheiros de um agente, clique com o botão direito no ficheiro e escolha <strong>Partilhar</strong>.",
         "Limite o número de transferências (três por predefinição), defina uma data de validade ou permita o acesso a todos com a ligação ou a um único destinatário. Esse destinatário precisa de um código enviado por e-mail. A ligação expira uma hora após a primeira transferência.",
-        "Crie a ligação e copie-a ou envie-a por e-mail. O destinatário abre a página e escolhe Transferir. Pode terminar a partilha na mesma janela."
+        "Crie a ligação e depois copie-a ou envie-a por email a partir do diálogo. O destinatário abre a página e seleciona <strong>Descarregar</strong>. Pode parar a partilha a partir do mesmo diálogo."
       ],
       "after": [
         "Um link pode mostrar versões posteriores do documento. Ele deixa de abrir se o documento for arquivado, excluído ou tornado confidencial. Mover o documento para outra equipe revoga o link.",
-        "Um proprietário ou administrador da organização pode abrir <strong>Segurança</strong> → <strong>Compartilhamento de documentos</strong> na equipe selecionada. Desativar o compartilhamento de links ali bloqueia os links existentes enquanto a configuração estiver desativada. Para retirar permanentemente uma URL específica, escolha <strong>Parar compartilhamento</strong> para esse link. Compartilhar o documento novamente cria uma nova URL."
+        "Um proprietário ou administrador da organização pode abrir <strong>Segurança</strong> → <strong>Compartilhamento de documentos</strong> na equipe selecionada. Desativar o compartilhamento de links ali bloqueia os links existentes enquanto a configuração estiver desativada. Para retirar permanentemente uma URL específica, escolha <strong>Parar compartilhamento</strong> para esse link. Compartilhar o documento novamente cria uma nova URL.",
+        "Em <strong>Partilha de documentos</strong>, <strong>Igual para todas as equipas</strong> impede que as equipas escolham de forma diferente da organização. A lista de documentos partilhados por ligação na equipa selecionada também está lá, cada um com <strong>Parar partilha</strong>."
+      ],
+      "items": [
+        "Um documento escrito tem também o interruptor <strong>Qualquer pessoa com a ligação pode ver</strong>, que o mostra a quem tiver o endereço, sem iniciar sessão. Numa página web, o interruptor vem primeiro, e as opções de descarregamento estão em <strong>Enviar o ficheiro para descarregar em vez disso</strong>.",
+        "Os spreadsheets, as pastas e os wireframes ainda não podem ser partilhados por ligação. O diálogo diz isso, e diz também quando a sua organização desativou a partilha por ligação.",
+        "Um item com ligação fica marcado com <strong>Partilhado por ligação</strong> na sua pasta e em <strong>Obter informações</strong>.",
+        "Se uma ligação existir mas já não puder abrir, o interruptor diz <strong>Manter esta ligação</strong>. Desligue-o para retirar o endereço.",
+        "O destinatário não precisa de conta. Para uma ligação limitada a um endereço, prima <strong>Enviar-me um código por email</strong>, introduza o <strong>Código de descarregamento</strong> da caixa de entrada e prima <strong>Descarregar</strong>. Um documento escrito com imagens é descarregado como ficheiro ZIP."
       ]
     },
     "organise": {
@@ -248,6 +362,33 @@
         "<strong>Mudar o nome</strong> (F2) altera o nome no próprio local.",
         "<strong>Mover para…</strong> abre um seletor de pastas. Também pode arrastar itens para uma pasta. Se a mudança alterar quem o pode ver, o Nessie indica quem o verá depois e pede confirmação antes.",
         "<strong>Eliminar</strong> pede confirmação uma vez para um único documento ou uma pasta pequena. Eliminar uma pasta com mais conteúdo, ou vários itens de uma vez, pede uma segunda confirmação, porque apaga tudo o que está dentro, para todos. Eliminar não pode ser desfeito."
+      ]
+    },
+    "copyItems": {
+      "title": "Copiar documentos para outra pasta",
+      "text": [
+        "Pode copiar entre pastas de topo: Os meus documentos, pastas de projetos, espaços e documentos dos agentes. Dentro de uma delas pode mover itens, mas não copiá-los."
+      ],
+      "steps": [
+        "Clique com o botão direito num item e escolha <strong>Mover para…</strong>, ou selecione vários primeiro.",
+        "Abra outra pasta de topo e escolha onde os itens devem ficar.",
+        "Leia quem os vai ver lá, e depois prima <strong>Copiar aqui</strong>. <strong>Mover aqui</strong> move-os em vez disso."
+      ],
+      "items": [
+        "Também pode arrastar itens para a outra pasta, o que pergunta <strong>Mover aqui</strong> ou <strong>Copiar aqui</strong>. Mantenha Alt (Option num Mac) premido ao largar para copiar de imediato. Se só puder ler os originais, arrastar é a forma de os copiar.",
+        "Uma cópia é um documento novo com o texto atual, as suas etiquetas e os seus anexos. Não tem histórico de versões, comentários, notas nem partilha. A partir de um documento publicado, copia-se o texto publicado.",
+        "O Nessie recusa uma transferência que mostraria conteúdo restrito a mais pessoas, e mostra <strong>Não copiado — armazenamento cheio</strong> quando não há espaço."
+      ]
+    },
+    "archiveDocument": {
+      "title": "Arquivar um documento",
+      "steps": [
+        "Abra o documento.",
+        "Prima <strong>Mais ações do documento</strong> e escolha <strong>Arquivar documento</strong>.",
+        "Confirme com <strong>Arquivar documento</strong>."
+      ],
+      "after": [
+        "O documento sai da sua pasta e o seu histórico de versões é mantido. Os Documentos não têm botão que o devolva, por isso arquive apenas o que já não precisa. O menu aparece se puder gerir o documento."
       ]
     },
     "bulk": {
@@ -262,6 +403,20 @@
         "Um ZIP comporta até 500 itens e 60 MiB. Ele inclui o conteúdo das pastas selecionadas que você pode ler. Os documentos chegam como Markdown ou HTML, as planilhas como .xlsx, os wireframes como .wf.zip e os arquivos em seu formato original. Se a seleção for grande demais, baixe-a em lotes menores."
       ]
     },
+    "keyboard": {
+      "title": "Trabalhar com o teclado",
+      "text": [
+        "Nas vistas <strong>Colunas</strong> e <strong>Lista</strong>, selecione um item e use estas teclas. Onde diz Ctrl, use Cmd num Mac."
+      ],
+      "items": [
+        "As setas para cima e para baixo movem a seleção, com Shift para selecionar um intervalo. Home e End saltam para o primeiro e o último item.",
+        "Enter abre o item. A seta para a direita abre uma pasta e a seta para a esquerda volta atrás.",
+        "Escreva o início de um nome para saltar para ele.",
+        "F2 muda o nome, Delete elimina depois de pedir confirmação, e Esc limpa a seleção.",
+        "Ctrl+A seleciona tudo, Ctrl+I abre <strong>Obter informações</strong> e Ctrl+Shift+N cria uma pasta nova. Um navegador pode reservar Ctrl+Shift+N para si.",
+        "Shift+F10 ou a tecla Menu abre o menu do item."
+      ]
+    },
     "phone": {
       "title": "No seu telemóvel",
       "text": [
@@ -269,12 +424,22 @@
       ],
       "items": [
         "Use o botão + para um novo documento. O menu cria pastas, folhas de cálculo, tabelas e wireframes, importa uma folha de cálculo e carrega ficheiros.",
-        "Toque numa linha para escrever nela. Os botões acima formatam as palavras que selecionar ou o que escrever a seguir. Pode publicar documentos e dar nomes às versões. As palavras por guardar ficam no telemóvel. Um documento com conteúdo que a app não consegue editar abre só para consulta.",
+        "Toque numa linha para escrever nela. Os botões acima formatam as palavras que selecionar, ou o que escrever a seguir, e o editor oferece também <strong>Lista de tarefas</strong>, <strong>Divisor</strong>, <strong>Tabela</strong>, <strong>Sublinhado</strong> e <strong>Rasurado</strong>. Pode publicar documentos e dar nome às versões.",
         "Nas apps é possível criar, importar e editar folhas de cálculo. Consulte <spreadsheets>Spreadsheets</spreadsheets>.",
         "Os ficheiros de texto podem ser editados. O som e o vídeo são reproduzidos na página do próprio ficheiro. Os PDF e as imagens abrem no visualizador do telemóvel. Um ficheiro HTML tem <strong>Preview</strong> e <strong>Code</strong>, e o que alterar em Code guarda-se sozinho. A app desenha ela própria a página e nunca executa os respetivos scripts, por isso pode ter um aspeto diferente num navegador; carregue em <strong>Baixar</strong> para guardar o ficheiro e abri-lo lá. Os ficheiros SVG também são desenhados, e os wireframes abrem com as páginas e ligações a funcionar. Toque num ficheiro SVG para ampliar.",
         "<strong>Editar com agente</strong> num wireframe ou num ficheiro HTML abre um chat com um agente que o pode alterar. O chat é privado para si. Todas as pessoas que podem abrir o ficheiro veem o que é guardado. Tudo o resto está no menu <strong>Mais</strong>, em <strong>Detalhes</strong>: versões, comentários, partilha e, num wireframe, <strong>Cards</strong> ou <strong>Lines</strong>.",
         "Para adicionar uma nota, toque sem soltar para selecionar palavras num parágrafo e depois toque em <strong>Adicionar nota</strong>. Toque num excerto marcado para ler a nota e responder. Se a seleção passar de uma quebra de linha, a nota fica com as palavras anteriores à quebra. Não pode selecionar palavras num bloco de código para uma nota.",
-        "O <strong>Histórico de versões</strong> mostra um só texto em vez de duas colunas. As palavras removidas têm um sinal de menos e aparecem rasuradas. As palavras acrescentadas têm um sinal de mais e aparecem sublinhadas."
+        "O <strong>Histórico de versões</strong> mostra um só texto em vez de duas colunas. As palavras removidas têm um sinal de menos e aparecem rasuradas. As palavras acrescentadas têm um sinal de mais e aparecem sublinhadas.",
+        "Um documento com conteúdo que a aplicação não consegue manter abre para leitura. <strong>Editar mesmo assim</strong> pede confirmação primeiro, porque guardar remove o que o editor não consegue manter.",
+        "As palavras que não foram guardadas ficam no telemóvel. Aparecem como <strong>Palavras não guardadas neste dispositivo</strong>, onde <strong>Repor as minhas palavras</strong> as traz de volta.",
+        "O menu de um item tem <strong>Mover ou copiar</strong>. <strong>Partilhar</strong> inclui ligações públicas e de descarregamento, e um documento de projeto publicado oferece <strong>Deixar o projeto ler isto</strong>.",
+        "Um ficheiro Excel tem a <strong>Pré-visualização do livro</strong>, <strong>Processar linhas</strong> e o spreadsheet de progresso ligado."
+      ]
+    },
+    "ownWindow": {
+      "title": "Abrir um documento na sua própria janela",
+      "text": [
+        "Na <desktop>aplicação desktop do Nessie</desktop>, abrir um documento ou ficheiro dá-lhe uma janela própria, com o nome como título. Tem os mesmos anexos, histórico de versões, comentários e editor, sem a barra lateral. Num navegador, os documentos abrem ao lado das suas pastas."
       ]
     },
     "download": {
@@ -321,6 +486,12 @@
         "As versões guardadas e a criação mantêm-se enquanto o documento existir. Mudanças de nome, movimentações, arquivamentos e publicações são mantidas durante 31 dias, e a lista diz a partir de que data consegue responder. Uma lista cortada di-lo; nunca parece completa."
       ]
     },
+    "research": {
+      "title": "Pesquisar com o DeepWater",
+      "text": [
+        "O DeepWater pesquisa uma pergunta e escreve um relatório que pode abrir em Documentos. Inicie-o com <strong>Pesquisa</strong> ao lado da caixa de mensagens numa conversa, ou em <strong>Docs</strong>. Veja <deepwater>Pesquisar com o DeepWater</deepwater>."
+      ]
+    },
     "agents": {
       "title": "Agentes e documentos",
       "text": [
@@ -343,6 +514,17 @@
       "title": "Veja quem está num documento",
       "text": [
         "Quando outros — pessoas ou agentes — têm o mesmo documento ou o mesmo spreadsheet abertos, as suas imagens aparecem no topo, e o seu lugar no texto fica assinalado. Passe o cursor sobre uma imagem para ver onde estão."
+      ]
+    },
+    "connected": {
+      "title": "O que o ChatGPT ou o Claude podem fazer com os seus documentos",
+      "text": [
+        "Um programa que liga funciona como você, dentro das permissões que lhe conceder. Veja <connect>Ligar o ChatGPT e o Claude</connect>."
+      ],
+      "items": [
+        "O ChatGPT e o Claude podem listar e ler documentos, criar e editar rascunhos e alterar spreadsheets.",
+        "O Claude e outros programas ligados ao conector completo do Nessie também podem pesquisar documentos, pedir para publicar um rascunho para a sua aprovação, carregar ficheiros, editar wireframes e trabalhar com tabelas.",
+        "Podem ver como os documentos são partilhados por ligação e parar uma ligação, se você puder. Não podem criar uma."
       ]
     },
     "triggers": {
@@ -382,25 +564,9 @@
       "title": "Bom saber",
       "items": [
         "Os documentos pertencem a uma só equipa. Nada de outra equipa aparece aqui, nem para os proprietários e administradores da organização.",
-        "Um documento eliminado não pode ser restaurado. Um documento arquivado sai da sua pasta, mas as suas versões são mantidas.",
+        "Um documento eliminado não pode ser recuperado. Um documento <archive>arquivado</archive> mantém as suas versões, mas os Documentos não têm botão que o devolva.",
         "Os agentes seguem o mesmo acesso que as pessoas. Um agente que não tem permissão para entrar num espaço não consegue ler o que lá está, seja quem for que pergunte.",
         "As aplicações de IA ligadas, como o ChatGPT e o Claude, podem ler e editar os seus documentos em seu nome. Veja <connect>Ligar o ChatGPT e o Claude</connect>."
-      ]
-    },
-    "research": {
-      "title": "Pesquisar com o DeepWater",
-      "text": [
-        "Abra <strong>Pesquisa</strong> junto ao campo de mensagem numa conversa ou sequência de respostas, ou em <strong>Documentos</strong>. Se não estiver disponível, siga as instruções de configuração; um proprietário ou administrador da organização pode ativá-la para a equipa."
-      ],
-      "steps": [
-        "Introduza a pergunta e o contexto e planeie com o DeepWater. Responda ao planeador para definir melhor os capítulos. Reveja as propostas antes de começar.",
-        "Escolha a profundidade da pesquisa, o detalhe dos capítulos e o idioma do relatório. As definições avançadas incluem qualidade da pesquisa, idiomas das fontes, atualidade e estilo de escrita. A profundidade determina o esforço de pesquisa; o detalhe dos capítulos não define um número exato de palavras. As alterações são enviadas com a próxima resposta ou ao iniciar.",
-        "Escolha um relatório completo ou apenas um resumo e inicie a pesquisa. O cartão atualiza-se na conversa. Pode abrir um resumo guardado enquanto o relatório completo é preparado. Abra o resultado em Documentos para consultar as citações, ou transfira o relatório e as fontes."
-      ],
-      "items": [
-        "O cancelamento pede uma paragem; aguarde a confirmação. Uma pesquisa parada não pode ser retomada. Repetir a importação guarda novamente um resultado existente, sem repetir a pesquisa. Se o acesso mudou, siga as instruções para iniciar uma nova pesquisa.",
-        "O pedido ainda não iniciado é privado. A publicação em research.deepwater.live está desativada por predefinição; ativá-la torna público o relatório concluído.",
-        "No detalhe do relatório, Dissertação seleciona capítulos exaustivos com redação mais extensa e revisão das evidências. Pode demorar mais, sem uma extensão fixa. A profundidade da pesquisa continua independente. Apenas resumo omite o relatório final, incluindo a dissertação. Deixar o DeepWater escolher devolve as duas opções de detalhe ao planeador."
       ]
     }
   },
@@ -423,7 +589,7 @@
     },
     "newMenu": {
       "alt": "O menu Novo: Pasta, Documento, Spreadsheet, Website, Wireframe e Carregar.",
-      "caption": "Novo acrescenta uma pasta, documento, spreadsheet, website ou wireframe, ou carrega ficheiros."
+      "caption": "Novo adiciona uma pasta, documento, spreadsheet, tabela, website ou wireframe, ou carrega ficheiros."
     },
     "website": {
       "alt": "O website de um café aberto ao lado da conversa com o Web Designer. O título da página está selecionado e a mensagem “Torna isto mais curto e centra-o” está prestes a ser enviada.",
@@ -442,7 +608,7 @@
       "caption": "Partilhar a partir de Os meus documentos: escolha uma pessoa e se pode ver ou editar."
     },
     "menu": {
-      "alt": "O menu de um documento: Abrir, Editar, Ver informação, Partilha, Histórico de versões, Mudar o nome, Mover para, Copiar ligação e Eliminar.",
+      "alt": "O menu de um documento: Abrir, Editar, Obter informações, Partilhar, Histórico de versões, Mudar o nome, Mover para, Copiar ligação e Eliminar.",
       "caption": "Clique com o botão direito em qualquer documento ou pasta para ver o seu menu."
     },
     "select": {

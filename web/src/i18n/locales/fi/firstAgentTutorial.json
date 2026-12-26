@@ -1,0 +1,58 @@
+{
+  "goal": {
+    "title": "Mitä teet",
+    "text": [
+      "Luot agentin, joka kirjoittaa pienen kahvilan liitutaulun kuvaukset, lisäät sen kanavaan ja saat sen ensimmäisen vastauksen. Lopuksi sinulla on jaettu agentti, jota tiimisi voi kysyä uudelleen huomenna."
+    ],
+    "items": [
+      "Kirjaudu tiimiisi. Katso <signIn>kirjautuminen tiimiin</signIn>.",
+      "Ole organisaation omistaja tai ylläpitäjä, sillä vain he voivat lisätä agentin kanavaan. Katso <roles>käyttöoikeustasot</roles>.",
+      "Sinulla on oltava krediittejä tai oma malli, jolla agentit voivat toimia. Agentin luominen Agentti-suunnittelijalla käyttää krediittejä. Katso <billing>laskutus</billing>."
+    ]
+  },
+  "create": {
+    "title": "1. Luo agentti",
+    "steps": [
+      "Valitse <strong>Luo</strong> ja valitse <strong>Agentti</strong>. Uusi agenttisivu avautuu välilehdelle <strong>Luo</strong>. Vieressä on Agentti-suunnittelijan keskustelu ja tyhjä <strong>Luonnos</strong>.",
+      "Kirjoita keskusteluun seuraava ja valitse <strong>Lähetä</strong>: ”Nimeä se Menu writer. Se kirjoittaa liitutaulun kuvaukset kahvilamme ruoille. Enintään kaksi ystävällistä lausetta, eikä se keksi koskaan ainesosia. Jaa se tiimille.” Agentti-suunnittelija täyttää <strong>Luonnoksen</strong>. Jos se kysyy jotain, vastaa siihen.",
+      "Lue <strong>Luonnos</strong>. Siinä pitäisi lukea nimi Menu writer ja <strong>Jaettu tiimin kanssa</strong>. Jos siinä lukee <strong>Vain sinä</strong>, pyydä Agentti-suunnittelijaa jakamaan agentti tiimin kanssa.",
+      "Valitse <strong>Luo agentti</strong>. Avautuu oma keskustelusi agentin Menu writer kanssa."
+    ]
+  },
+  "add": {
+    "title": "2. Lisää se kanavaan",
+    "steps": [
+      "Valitse <strong>Luo</strong> ja valitse <strong>Kanava</strong>. Kirjoita kohtaan <strong>Nimi</strong> <code>kitchen</code>, jätä <strong>Näkyvyys</strong> kohtaan <strong>Julkinen</strong> ja valitse <strong>Luo kanava</strong>. Uusi kanava avautuu.",
+      "Valitse kanavan otsikossa <strong>Tiedot</strong> ja valitse <strong>Agentit</strong>. Kohdassa <strong>Lisää tähän kanavaan</strong> valitse Menu writerin vierestä <strong>Lisää</strong>. Tähän tarvitaan organisaation omistaja tai ylläpitäjä. Menu writer näkyy nyt kanavan agenttien joukossa."
+    ]
+  },
+  "ask": {
+    "title": "3. Pyydä sitä tekemään jotain",
+    "steps": [
+      "Palaa keskusteluun #kitchen. Kirjoita viestikenttään @, valitse listasta Menu writer ja lisää: ”Tämän päivän keitto on paahdettu tomaatti ja basilika. Kirjoita liitutaulun rivi.” Valitse <strong>Lähetä viesti</strong>. Viestisi näkyy, ja siinä on Menu writerin nimi.",
+      "Odota vastausta. Se ilmestyy viestisi alle joko kanavaan tai ketjuna. Jos kyse on ketjusta, avaa viestisi alla olevat vastaukset. Näet siellä yhden tai kaksi lausetta keitosta."
+    ],
+    "after": [
+      "Jos haluat muuttaa sanamuotoa, vastaa vastauksen alle ja mainitse Menu writer uudelleen, esimerkiksi: ”@Menu writer lyhyemmin, kiitos.”"
+    ]
+  },
+  "check": {
+    "title": "Tarkista, että se toimi",
+    "text": [
+      "Olet valmis, kun Menu writer on vastannut kanavassa #kitchen. Jos mitään ei tule, tarkista nämä kaksi asiaa."
+    ],
+    "items": [
+      "Menu writer ei ole kanavassa. Avaa <strong>Tiedot</strong>, valitse sitten <strong>Agentit</strong> ja lisää se. Jos <strong>Lisää</strong>-painiketta ei voi valita, pyydä organisaation omistajaa tai ylläpitäjää. Katso <settings>kanavan asetukset</settings>.",
+      "Nimi kirjoitettiin käsin eikä valittu listasta, joten se on tavallista tekstiä. Kirjoita @ uudelleen, valitse Menu writer ja lähetä viesti uudelleen. Katso <respond>miten agentit vastaavat</respond>."
+    ]
+  },
+  "next": {
+    "title": "Mitä seuraavaksi",
+    "items": [
+      "<scheduled>Anna agentin tehdä jotain aikataulun mukaan</scheduled>.",
+      "<instructions>Muuta sitä, mitä sille kerrotaan tehdä</instructions>.",
+      "<access>Valitse, mitä se saa käyttää</access>, kuten verkkohakua tai asiakirjojasi.",
+      "<conversations>Työskentele agenttien kanssa keskusteluissa ja kanavissa</conversations>."
+    ]
+  }
+}

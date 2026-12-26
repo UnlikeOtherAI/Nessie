@@ -1,0 +1,69 @@
+{
+  "goal": {
+    "title": "Çfarë do të bëni",
+    "text": [
+      "Do të shkruani një biletë për një ndryshim të vogël në faqen e internetit të një kafeneje, do t’i kërkoni një agjenti të nisë një sesion kodimi për të në kompjuterin tuaj, dhe do ta rishikoni pull request-in që kthehet. Sesionin e nisni vetë nga kanali i projektit, kështu shihni çdo pjesë përpara se t’i lejoni një agjenti të punojë biletat pa mbikëqyrje."
+    ],
+    "items": [
+      "Një kompjuter i yti, i lidhur me ekipin, me depon e faqes së kafenesë në të. Shihni <computer>Lidhni një Nessie Computer dhe lejoni një agjent ta përdorë</computer>.",
+      "<t3>T3 Code</t3> që funksionon në atë kompjuter, i kyçur me Claude Code ose Codex, me depon e shtuar si projekt. Kompjuteri duhet gjithashtu të jetë në gjendje të shtyjë një degë dhe të hapë një pull request në GitHub ose Forgejo.",
+      "Një projekt me një tabelë, ku jeni anëtar dhe mund ta redaktoni. Shihni <project>Planifikoni punën në një tabelë</project>.",
+      "Një agjent i ndarë me ekipin, i shtuar te <channels>kanali</channels> i projektit dhe i lejuar në kompjuterin tuaj te skeda <computers>Agjentët</computers>. Ky mësim e quan <strong>CTO</strong>. Shihni <agent>Krijoni agjentin tuaj të parë</agent>.",
+      "Një webhook i verifikuar i depos në projekt. Nessie nuk do të nisë një sesion T3 Code pa të. Konfigurimi i tij kërkon një pronar ose administrator të organizatës dhe një pull request ekzistues të lidhur me një biletë: ndiqni <repository>Dërgoni rishikimet e GitHub ose Forgejo përsëri te sesioni i kodimit</repository>."
+    ]
+  },
+  "write": {
+    "title": "1. Shkruani biletën",
+    "steps": [
+      "Hapni tabelën e projektit dhe zgjidhni <strong>Detyrë e re</strong>. Dritarja e re e biletës hapet.",
+      "Te <strong>Titulli</strong>, shkruani <strong>Shto orarin e së dielës</strong>.",
+      "Te <strong>Përshkrimin</strong>, shkruani: “Shfaq 10:00 deri 16:00 për të dielën në faqen e orarit të hapjes. Mbaje orarin e ditëve të javës siç është.”",
+      "Zgjidhni <strong>Krijo detyrën</strong>. Bileta shfaqet në tabelë me një numër të formuar nga shkurtesa e projektit tuaj dhe një numërues, si <strong>CAF-1</strong>."
+    ]
+  },
+  "start": {
+    "title": "2. Filloni punën",
+    "steps": [
+      "Hapni kanalin e projektit dhe zgjidhni butonin <strong>Ekzekuto në kompjuter</strong> te kutia e mesazhit. Hapet një dritare me të njëjtin emër.",
+      "Nën <strong>Agjenti</strong>, zgjidhni <strong>CTO</strong>. Nën <strong>Çfarë mund të bëjë</strong>, zgjidhni <strong>Aplikacionet lokale në këtë kompjuter</strong>, dhe nën <strong>Kompjuteri</strong>, zgjidhni <strong>Kompjuteri privat</strong>.",
+      "Te <strong>Udhëzimi</strong>, shkruani: “Lexo biletën CAF-1. Nis një sesion T3 Code te depoja e faqes së kafenesë për të bërë ndryshimin, ekzekuto testet dhe hap një pull request që e emëron CAF-1. Më trego adresën e pull request-it.” Përdorni numrin tuaj të biletës.",
+      "Zgjidhni <strong>Fillo ekzekutimin në kompjuter</strong>. Udhëzimi juaj shfaqet në kanal, dhe agjenti përgjigjet pasi ka nisur sesionin."
+    ]
+  },
+  "follow": {
+    "title": "3. Ndiqni sesionin e kodimit",
+    "steps": [
+      "Hapni <strong>Dev</strong> në shiritin anësor dhe zgjidhni <strong>T3 Sessions</strong> në menunë e tij. Sesioni i ri listohet, i emëruar sipas projektit dhe punës.",
+      "Hapni sesionin. Shihni udhëzimet që mori, çfarë shkroi agjenti i kodimit dhe çdo mjet që ekzekutoi. Prisni derisa të raportojë pull request-in."
+    ],
+    "after": [
+      "Nëse sesioni kërkon miratim ose një sekret, hapeni në T3 Code dhe përgjigjuni atje. Për t’i dhënë udhëzime të tjera, shkruani te fusha e mesazhit dhe zgjidhni <strong>Dërgo</strong>."
+    ]
+  },
+  "review": {
+    "title": "4. Rishikoni pull request-in",
+    "steps": [
+      "Hapni pull request-in te adresa që ju dha agjenti ose sesioni, në GitHub ose Forgejo. Lexoni skedarët e ndryshuar dhe rezultatet e kontrolleve të tij.",
+      "Nëse diçka duhet të ndryshojë, dërgojani sesionit një mesazh që thotë çfarë, pastaj prisni që ta shtyjë përsëri. Kur të jeni të kënaqur, miratoni dhe bashkoni pull request-in.",
+      "Hapni biletën te tabela, ngjitni adresën e pull request-it te kutia e komenteve dhe zgjidhni <strong>Posto</strong>. Pastaj zvarriteni biletën te <strong>Përfunduar</strong>."
+    ]
+  },
+  "check": {
+    "title": "Kontrolloni që funksionoi",
+    "text": [
+      "Ka funksionuar nëse pull request-i i bashkuar tregon orarin e së dielës dhe e emëron biletën tuaj, dhe bileta është te <strong>Përfunduar</strong>."
+    ],
+    "items": [
+      "Agjenti thotë të verifikoni dhe aktivizoni një webhook të depos. Webhook-u nga lista në krye mungon ose është i pezulluar: ndiqni <repository>hapat e webhook-ut</repository> dhe zgjidhni <strong>Rifillo</strong> te trigger-i.",
+      "Agjenti thotë se T3 Code nuk po funksionon ose nuk gjen një kopje të punës. Hapni T3 Code në kompjuter, sigurohuni që depoja është një nga projektet e tij, dhe zgjidhni <strong>Ekzekuto në kompjuter</strong> përsëri."
+    ]
+  },
+  "next": {
+    "title": "Çfarë vijon",
+    "items": [
+      "<devTickets>Ndiqni punën me biletat në Dev</devTickets>.",
+      "<unattended>Lejoni një agjent të punojë biletat ndërsa jeni larg</unattended>.",
+      "<factory>Konfiguroni një workflow me rishikim të pavarur</factory>."
+    ]
+  }
+}

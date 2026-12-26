@@ -1,0 +1,136 @@
+{
+  "purpose": {
+    "title": "Hva det er til for",
+    "text": [
+      "Et kontaktskjema lar folk skrive til teamet ditt fra nettstedet ditt, en app eller en lenke. Hver melding lagres i Nessie, avsenderen legges til i CRM-en din og i skjemaets egen liste, og en teampostkasse kan få beskjed om den."
+    ]
+  },
+  "where": {
+    "title": "Slik finner du den",
+    "items": [
+      "<strong>Clients</strong> › <strong>Kontakter</strong> › <strong>Kontaktskjemaer</strong> lister teamets skjemaer, med <strong>Nytt kontaktskjema</strong> øverst.",
+      "Hvert skjema har tre faner: <strong>Skjema</strong>, <strong>Legg til på nettstedet ditt</strong> og <strong>Meldinger</strong>.",
+      "Et skjema som er aktivt på et nettsted, står også under <strong>Kanaler</strong> så lenge <strong>Vis under Kanaler</strong> er på."
+    ]
+  },
+  "before": {
+    "title": "Før du begynner",
+    "items": [
+      "Alle i teamet kan opprette og endre teamets skjemaer.",
+      "For å få beskjed om meldinger på e-post, og for å sende bekreftelsen for markedsføring, koble til en teampostkasse. Se <email>Firma-e-postadresser</email>.",
+      "For at avsendere skal legges til i CRM-en din, trenger teamet sin CRM. Uten den lagres meldingen likevel. Se <crm>Kontakter og CRM</crm>."
+    ]
+  },
+  "build": {
+    "title": "Lag et skjema",
+    "steps": [
+      "Trykk på <strong>Nytt kontaktskjema</strong>.",
+      "Gi det et <strong>Navn</strong> for teamet ditt, velg <strong>Personer blir med</strong> (en ny egen liste, eller listen til et annet kontaktskjema) og <strong>Språk</strong>, og trykk deretter på <strong>Opprett skjema</strong>.",
+      "På fanen <strong>Skjema</strong> skriver du hva skjemaet sier: tittelen, linjen under tittelen, knappen og ordene som vises etter sending. En tom innstilling bruker ordene som vises i grått.",
+      "Sett <strong>Felt</strong>. Velg <strong>Legg til et felt…</strong>, gi hvert felt en <strong>Etikett</strong> og en <strong>Type</strong>, merk det <strong>Påkrevd</strong> hvis det må besvares, og flytt feltene opp eller ned.",
+      "Under <strong>Si fra til denne postkassen</strong> velger du hvem som får e-post for hver melding, eller lar <strong>Ingen får e-post</strong> stå.",
+      "Under <strong>De havner på</strong> velger du Nessies takkeside eller en side på nettstedet ditt. Dette gjelder når nettstedet ditt sender skjemaet direkte.",
+      "Sjekk <strong>Forhåndsvisning</strong>."
+    ]
+  },
+  "fields": {
+    "title": "Velg feltene",
+    "text": [
+      "Dette er typene felt:"
+    ],
+    "items": [
+      "<strong>E-post</strong>, avsenderens e-postadresse.",
+      "<strong>Tekst</strong> og <strong>Melding</strong>, en enkelt linje eller et lengre notat.",
+      "<strong>Telefon</strong>.",
+      "<strong>Nedtrekksliste</strong> og <strong>Alternativknapper</strong>, ett valg fra dine alternativer. Skriv ett alternativ per linje.",
+      "<strong>Avkrysningsboks</strong> og <strong>Flere avkrysningsbokser</strong>.",
+      "<strong>Avkrysningsboks for markedsføring</strong>, som ber om samtykke til å sende markedsføring."
+    ],
+    "after": [
+      "<strong>Lagres i</strong> navngir CRM-feltet et svar skrives til. Et felt kan også være <strong>Lagret bare med meldingen</strong>."
+    ]
+  },
+  "consent": {
+    "title": "Be om samtykke til markedsføring",
+    "text": [
+      "Avkrysningsboksen for markedsføring er aldri påkrevd. At noen skriver til deg, er ikke samtykke til markedsføring, så et skjema fyller bare lister som krever samtykke.",
+      "Den som krysser av i boksen, får en bekreftelses-e-post. Kampanjer til listen når dem først etter at de trykker på lenken. Hvis de ikke trykker på den innen 30 dager, viser meldingen <strong>Aldri bekreftet</strong>."
+    ]
+  },
+  "install": {
+    "title": "Legg skjemaet til på nettstedet ditt",
+    "steps": [
+      "Åpne skjemaet og velg <strong>Legg til på nettstedet ditt</strong>.",
+      "Under <strong>Innbyggingskode</strong> trykker du på <strong>Kopier kode</strong> og limer den inn på nettstedet ditt der skjemaet skal vises.",
+      "Eller del <strong>Lenke til skjemaet</strong>, som åpner skjemaet på en egen side. Den passer til en app, en melding eller en QR-kode.",
+      "Hvis en utvikler eller en kodeassistent gjør jobben, trykk på <strong>Kopier oppdragsbeskrivelsen</strong>."
+    ]
+  },
+  "visitor": {
+    "title": "Hva besøkende ser",
+    "text": [
+      "Besøkende fyller ut feltene dine og trykker på knappen din. Skjemaet viser deretter dine ord etter sending i stedet for feltene. Et enkelt skjema sendt fra ditt eget nettsted sender dem til Nessies takkeside eller siden du valgte.",
+      "Hvis et påkrevd felt er tomt, eller e-postadressen ikke er gyldig, sier skjemaet fra om det. Hvis for mange meldinger kommer fra én adresse, ber det dem prøve igjen senere.",
+      "For å stoppe roboter har hvert skjema et skjult felt som fungerer som en felle, en sjekk nettleseren gjør av seg selv, og grenser for hvor ofte ett sted kan sende."
+    ]
+  },
+  "messages": {
+    "title": "Les meldingene",
+    "steps": [
+      "Åpne skjemaet og velg <strong>Meldinger</strong>.",
+      "Søk, eller bruk <strong>Vis</strong> for å liste <strong>Alle</strong>, <strong>Uleste</strong> eller <strong>Bedt om markedsføring</strong>.",
+      "Trykk på en melding. Derfra kan du <strong>Svar på e-post</strong>, <strong>Åpne posten</strong> i CRM-en, eller <strong>Slett melding</strong>."
+    ],
+    "after": [
+      "Å slette en melding fjerner den for alle. CRM-posten og plassen den har på listen, blir værende.",
+      "E-posten til teampostkassen lister hvert svar, og hvis du svarer på den, skrives svaret til personen."
+    ]
+  },
+  "words": {
+    "title": "Hva ordene betyr",
+    "terms": [
+      {
+        "term": "Tar imot meldinger",
+        "meaning": "Skjemaet fungerer."
+      },
+      {
+        "term": "Tar ikke imot meldinger",
+        "meaning": "Skjemaets liste ble slettet. Velg en annen liste på fanen <strong>Skjema</strong>."
+      },
+      {
+        "term": "Bekreftelse sendt",
+        "meaning": "Personen krysset av i markedsføringsboksen og har ennå ikke bekreftet."
+      },
+      {
+        "term": "Markedsføring bekreftet",
+        "meaning": "Personen bekreftet på e-post."
+      },
+      {
+        "term": "Aldri bekreftet",
+        "meaning": "Bekreftelsen ble ikke trykket på i tide."
+      },
+      {
+        "term": "Engangsadresse",
+        "meaning": "Adressen kommer fra en midlertidig e-posttjeneste."
+      },
+      {
+        "term": "Sendt uvanlig raskt",
+        "meaning": "Skjemaet ble fylt ut raskere enn en person vanligvis gjør."
+      },
+      {
+        "term": "Sendt mange ganger",
+        "meaning": "Den samme adressen har skrevet til teamets kontaktskjemaer tidligere i løpet av siste døgn."
+      }
+    ]
+  },
+  "good": {
+    "title": "Greit å vite",
+    "items": [
+      "Et team kan ha opptil 50 kontaktskjemaer.",
+      "Et svar på én linje kan være opptil 500 tegn, og en melding opptil 5 000.",
+      "Meldinger slettes etter ett år. CRM-postene blir værende.",
+      "Å slette et skjema stopper det på nettstedet ditt og lenken, og sletter meldingene. Personer som allerede er på listen, blir værende der.",
+      "For å samle inn nyhetsbrevpåmeldinger i stedet, bruk et påmeldingsskjema. Se <newsletters>Nyhetsbrev</newsletters>."
+    ]
+  }
+}

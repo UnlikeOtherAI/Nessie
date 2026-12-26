@@ -75,7 +75,7 @@
       "Beskriv opgaven under <strong>Hvad skal Codex gøre?</strong>, og tryk på <strong>Start</strong>.",
       "Dialogen viser <strong>Starter Codex på …</strong>, og åbner derefter sessionen. Send opfølgninger, tryk på <strong>Afbryd</strong> for at stoppe en tur, og <strong>Luk</strong> for at afslutte den, ligesom med enhver anden session."
     ],
-    "assistant": "Vælg den personlige assistants model under <strong>Indstillinger → Model</strong>. Hvis modellen kører på en lokal vært, skal du kontrollere, at værten er online. Startdialogen bruger Codex på den valgte computer. Hvis starten kræver godkendelse, eller Nessie ikke kan se, om Codex startede, skal du vælge <strong>Åbn samtalen</strong> og kontrollere assistentens svar, før du starter igen.",
+    "assistant": "Vælg den personlige assistents model under <strong>Om → Model</strong>. Hvis modellen kører på en lokal vært, så tjek at værten er online. Hvis kodesessionen kræver godkendelse, eller Nessie ikke kan se, om den er startet, så vælg <strong>Åbn samtalen</strong> og læs assistentens svar, før du starter igen.",
     "before": "Tillad din personlige assistent på computeren under <strong>Agenter</strong>. Hvis <strong>Ny session</strong> ikke er tilgængelig, skal du følge beskeden på computerens side. Bring en offline computer online igen, genoptag en sat på pause computer i Nessie Computer, eller tilføj en tilladt mappe, hvis den mangler. Hvis startanmodningen ikke nåede Nessie, og dialogen tilbyder <strong>Prøv igen</strong>, skal du bruge den til at prøve den samme anmodning igen. Hvis computeren ikke kan åbne mappen, skal du rette undermappen eller vælge en anden mappe og starte sessionen igen."
   },
   "answer": {
@@ -235,5 +235,21 @@
       "alt": "En computers fane Personer i Nessie: en kontakt for alle i teamet, ejeren og en person med Må bruge, og et projekt.",
       "caption": "Personer afgør, hvem der må bruge computeren; Agenter afgør, hvilke agenter der må."
     }
+  },
+  "unattended": {
+    "title": "Lad agenter arbejde på tickets, mens du er væk",
+    "text": [
+      "At tænde en agent for en computer er tilladelsen til at arbejde på tickets der. Der er ingen særskilt tilladelse at give, og intet andet at forny."
+    ],
+    "steps": [
+      "Åbn computeren under <strong>Admin</strong> › <strong>Computere</strong>, og vælg <strong>Agenter</strong>.",
+      "Tænd for den agent, der arbejder på dine tickets.",
+      "Opsæt ticket-workflowet på projektets board med <strong>Opsæt med Projektlederen</strong>.",
+      "For at stoppe agenten i at arbejde på den computer, slukkes den igen. Den sender ikke flere kommandoer dertil og lukker sine ticket-sessioner på computeren."
+    ],
+    "after": [
+      "Ticket-arbejde kører under computerens konto med den kontos Git- og kodelogin. Tekniske spørgsmål og godkendelser kommer stadig til dig, medmindre computerens ejer har tilladt ticket-agenten at besvare sine egne spørgsmål. Du stopper den ved at slukke for agenten: intet afslutter ticket-arbejde efter et antal timer eller et beløb i forbrug.",
+      "En liste med <strong>Permanent adgang</strong> under en computers fane <strong>Aktivitet</strong> indeholder kun tidligere poster. Du behøver ikke at indstille noget der."
+    ]
   }
 }

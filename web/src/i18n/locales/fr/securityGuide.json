@@ -1,0 +1,202 @@
+{
+  "intro": "Utilisez cette page pour voir comment les personnes et les programmes entrent dans votre Nessie, conserver les clés secrètes, mettre fin à une session que vous ne reconnaissez pas et vérifier ce qui a été fait dans une équipe.",
+  "where": {
+    "title": "Où le trouver",
+    "items": [
+      "Ouvrez <strong>Admin</strong> → <strong>Sécurité</strong>.",
+      "Pour vos propres clés, programmes et sessions, ouvrez le menu de votre compte → <strong>Vos paramètres</strong> → <strong>Sécurité</strong>."
+    ],
+    "after": [
+      "Tout le monde voit <strong>Clés d’accès</strong>, <strong>Nessie MCP</strong> et <strong>Sessions actives</strong>. <strong>Authentification unique</strong>, <strong>Journal d’audit</strong> et <strong>Partage des documents</strong> sont réservés aux personnes qui gèrent l’organisation."
+    ]
+  },
+  "signIn": {
+    "title": "Comment fonctionne la connexion",
+    "text": [
+      "Quand votre Nessie connecte les personnes par UnlikeOtherAI, ce service gère votre mot de passe et la vérification en deux étapes, que vous modifiez là-bas. Une installation sans lui garde ses propres comptes, avec des mots de passe conservés par Nessie.",
+      "Nessie peut demander un code de votre application d’authentification quand vous affichez une clé enregistrée. Voir <showKey>Afficher ou copier une clé</showKey>. Si vous ne pouvez pas vous connecter, voir <problems>Problèmes de connexion</problems>."
+    ]
+  },
+  "sso": {
+    "title": "Vérifier l’authentification unique",
+    "text": [
+      "Les propriétaires et administrateurs peuvent voir si votre organisation connecte les personnes par son propre fournisseur d’identité. La connexion se configure et se modifie dans UnlikeOtherAI, et non dans Nessie."
+    ],
+    "steps": [
+      "Ouvrez <strong>Admin</strong> → <strong>Sécurité</strong> → <strong>Authentification unique</strong>.",
+      "Lisez l’état de chaque connexion sous <strong>Fournisseurs d’identité</strong>, et la règle sous <strong>Connexion obligatoire</strong>.",
+      "Pour modifier l’un ou l’autre, le propriétaire UnlikeOtherAI de l’organisation clique sur <strong>Gérer dans UnlikeOtherAI</strong>."
+    ],
+    "after": [
+      "La connexion obligatoire est l’une de trois règles : les personnes peuvent toujours utiliser d’autres méthodes autorisées, les personnes ayant un domaine e-mail vérifié de l’organisation doivent utiliser l’authentification unique, ou tout le monde dans l’organisation doit l’utiliser. Une installation qui n’utilise pas UnlikeOtherAI n’a pas d’authentification unique d’organisation."
+    ]
+  },
+  "sessions": {
+    "title": "Déconnecter un appareil",
+    "steps": [
+      "Ouvrez <strong>Sécurité</strong> et choisissez <strong>Sessions actives</strong>. La liste montre les appareils connectés à votre compte et la date de leur dernière activité.",
+      "Repérez un appareil que vous n’utilisez pas ou ne reconnaissez pas, et cliquez sur <strong>Se déconnecter</strong>.",
+      "Confirmez <strong>Déconnecter cet appareil ?</strong> Cet appareil est déconnecté immédiatement."
+    ],
+    "after": [
+      "L’appareil que vous utilisez est marqué <strong>Cet appareil</strong>. Pour vous déconnecter de celui-ci, utilisez <strong>Se déconnecter</strong> dans le menu de votre compte."
+    ]
+  },
+  "password": {
+    "title": "Modifier votre mot de passe",
+    "text": [
+      "Cela concerne les installations qui gèrent leurs propres comptes. Si le vôtre vous connecte par un fournisseur d’identité, modifiez le mot de passe chez ce fournisseur."
+    ],
+    "steps": [
+      "Ouvrez <strong>Sécurité</strong> → <strong>Sessions actives</strong> et repérez <strong>Mot de passe</strong>.",
+      "Saisissez votre <strong>Mot de passe actuel</strong>, puis un <strong>Nouveau mot de passe</strong> d’au moins 8 caractères, et à nouveau sous <strong>Confirmer le nouveau mot de passe</strong>.",
+      "Cliquez sur <strong>Modifier le mot de passe</strong>."
+    ]
+  },
+  "keys": {
+    "title": "Ajouter une clé",
+    "text": [
+      "Une clé d’accès est un secret enregistré, comme un jeton pour un service, que les agents peuvent utiliser sans que vous le collé dans une conversation."
+    ],
+    "steps": [
+      "Ouvrez <strong>Sécurité</strong> → <strong>Clés d’accès</strong> et cliquez sur <strong>Ajouter une clé</strong>.",
+      "Saisissez une <strong>Clé secrète</strong>, le nom du secret : lettres majuscules, chiffres et tirets bas, commençant par une lettre. Saisissez ensuite sa <strong>Valeur</strong>.",
+      "Si c’est utile, ajoutez un <strong>Nom d'utilisateur</strong>, une <strong>Adresse web</strong> et une <strong>Note</strong>.",
+      "Sous <strong>Disponible pour</strong>, choisissez <strong>Moi uniquement</strong>, <strong>Un projet</strong>, <strong>Cette équipe</strong> ou <strong>Toute l’organisation</strong>.",
+      "Cliquez sur <strong>Enregistrer en toute sécurité</strong>."
+    ],
+    "after": [
+      "Seul un propriétaire ou administrateur de l’organisation peut enregistrer une clé pour un projet, une équipe ou l’organisation. La clé de toute autre personne est enregistrée comme la sienne.",
+      "Pour afficher, copier ou modifier une clé, voir <showKey>Afficher ou copier une clé</showKey> et <editKey>Modifier une clé</editKey>."
+    ]
+  },
+  "precedence": {
+    "title": "Savoir quelle clé est utilisée",
+    "text": [
+      "Une même clé secrète peut être enregistrée à plusieurs niveaux. L’ordre est : organisation, équipe, projet, puis la vôtre. La plus précise l’emporte.",
+      "Pour l’empêcher, un propriétaire ou administrateur active <strong>Empêcher les remplacements</strong> lors de l’enregistrement d’une clé partagée. La clé plus large l’emporte alors, et une nouvelle clé portant le même nom ne peut pas être ajoutée en dessous."
+    ],
+    "items": [
+      "<strong>Origine</strong> affiche <strong>Effectif</strong> pour la clé utilisée et <strong>Verrouillé</strong> pour celle qui empêche les remplacements.",
+      "Une clé grisée n’est pas celle qui est utilisée. La colonne indique ce qui la remplace ou la verrouille."
+    ]
+  },
+  "revoke": {
+    "title": "Révoquer une clé",
+    "steps": [
+      "Repérez la clé sous <strong>Clés d’accès</strong> et cliquez sur <strong>Révoquer</strong>.",
+      "Confirmez <strong>Révoquer cette clé ?</strong> avec <strong>Révoquer le secret</strong>. La clé cesse de fonctionner partout où elle était utilisée."
+    ],
+    "after": [
+      "Vous pouvez révoquer vos propres clés. Les propriétaires et administrateurs de l’organisation peuvent révoquer les clés partagées. Activez <strong>Afficher les clés révoquées</strong> pour voir les clés révoquées et expirées."
+    ]
+  },
+  "programs": {
+    "title": "Gérer les programmes connectés en votre nom",
+    "text": [
+      "Un programme comme ChatGPT, Claude ou un agent de codage peut se connecter en votre nom via Nessie MCP. Il fonctionne avec votre accès. Voir <connect>Connecter votre agent à Nessie</connect>."
+    ],
+    "steps": [
+      "Ouvrez <strong>Sécurité</strong> → <strong>Nessie MCP</strong>.",
+      "Lisez <strong>Programmes connectés en votre nom</strong> : chaque programme, qu’il soit <strong>Active</strong>, <strong>Expiré</strong> ou <strong>Révoqué</strong>, et la date à laquelle il expire.",
+      "Appuyez sur un programme pour voir ce qu’il peut faire, les équipes et boîtes aux lettres auxquelles il peut accéder et la date de sa dernière utilisation.",
+      "Pour mettre fin à son accès, appuyez sur <strong>Révoquer</strong>."
+    ],
+    "after": [
+      "L’accès dure jusqu’à la date indiquée, ou jusqu’à sa révocation, ou jusqu’à 90 jours sans utilisation.",
+      "Pour associer un agent en ligne de commande, appuyez sur <strong>Associer un agent</strong>, saisissez le <strong>Code d’appairage</strong> affiché par l’outil, lisez ce qu’il pourra faire et appuyez sur <strong>Autoriser</strong>. N’autorisez que si vous venez de lancer cet outil vous-même."
+    ]
+  },
+  "codingSessions": {
+    "title": "Laisser un programme démarrer des sessions de programmation",
+    "text": [
+      "Cette option est proposée pour votre propre programme actif qui dispose de l’autorisation <strong>Contrôler les travaux de programmation</strong>."
+    ],
+    "steps": [
+      "Ouvrez le programme depuis <strong>Programmes connectés en votre nom</strong>.",
+      "Sous <strong>Démarrer des sessions de programmation</strong>, choisissez un <strong>Environnement T3</strong> et un <strong>Agent Nessie</strong>.",
+      "Appuyez sur <strong>Autoriser les démarrages</strong>. Pour le retirer plus tard, appuyez sur <strong>Révoquer</strong> dans cette section."
+    ]
+  },
+  "organisationPrograms": {
+    "title": "Contrôler les programmes associés pour l’organisation",
+    "text": [
+      "Les administrateurs de l’organisation voient <strong>Agents associés à l’organisation</strong> dans l’onglet <strong>Nessie MCP</strong> de l’Admin. Chaque entrée indique pour qui il <strong>Agit en tant que</strong> et peut être révoquée.",
+      "Désactiver <strong>Autoriser l’association d’agents</strong> empêche l’approbation de nouveaux programmes. Les programmes déjà associés ne peuvent pas non plus agir dans les équipes de l’organisation tant que l’option est désactivée."
+    ]
+  },
+  "audit": {
+    "title": "Chercher dans le journal d’audit",
+    "text": [
+      "Les propriétaires et administrateurs peuvent voir qui a fait quoi. Le journal affiche l’équipe dans laquelle vous travaillez, ainsi que les entrées concernant l’organisation dans son ensemble. Pour voir une autre équipe, changez d’équipe."
+    ],
+    "steps": [
+      "Ouvrez <strong>Admin</strong> → <strong>Sécurité</strong> → <strong>Journal d’audit</strong>.",
+      "Affinez avec <strong>Qui</strong>, <strong>Quoi</strong>, <strong>Où</strong>, <strong>De</strong> et <strong>À</strong>, et choisissez <strong>Tous</strong>, <strong>Réussi</strong>, <strong>Refusé</strong> ou <strong>Échoué</strong>.",
+      "Appuyez sur une entrée pour l’ouvrir. <strong>Effacer les filtres</strong> affiche de nouveau tout."
+    ],
+    "after": [
+      "<strong>Qui</strong> affiche jusqu’aux 100 personnes et programmes les plus actifs."
+    ]
+  },
+  "entry": {
+    "title": "Lire une entrée d’audit",
+    "items": [
+      "<strong>Ce qui s’est passé</strong> : la date, la personne ou le programme, l’action, le résultat et la raison, ainsi que l’enregistrement, l’équipe, le projet ou la conversation concerné.",
+      "<strong>Détails</strong> : tout autre élément enregistré avec l’action.",
+      "<strong>L’enregistrement</strong> : le code de l’action, l’auteur, la requête, l’adresse IP, le navigateur ou l’application et le numéro de l’entrée.",
+      "<strong>Associées</strong> : d’autres entrées de la même personne, ou pour la même action."
+    ]
+  },
+  "verify": {
+    "title": "Vérifier et exporter le journal d’audit",
+    "steps": [
+      "Appuyez sur <strong>Vérifier l’intégrité</strong>. Chaque entrée de l’organisation est comparée à celle qui la précède.",
+      "Lisez le résultat. Il indique que toutes les entrées sont vérifiées, combien d’anciennes entrées sont antérieures à la vérification et ne peuvent pas être contrôlées, ou à quel endroit la trace ne correspond pas. Appuyez sur <strong>Ouvrir cette entrée</strong> pour la voir.",
+      "Pour prendre une copie, définissez vos filtres et appuyez sur <strong>Exporter</strong>. Vous obtenez un fichier CSV de toutes les entrées correspondantes, ou de toutes si aucun filtre n’est défini."
+    ],
+    "after": [
+      "Une trace qui ne correspond pas signifie qu’une entrée a été modifiée, supprimée, ajoutée ou déplacée. Chaque export est lui-même enregistré dans le journal."
+    ]
+  },
+  "sharing": {
+    "title": "Contrôler le partage de documents par lien",
+    "text": [
+      "Un lien permet à quelqu’un d’ouvrir un document sans se connecter. Il est autorisé tant que vous ne le désactivez pas. Pour partager un document, voir <shareDocument>Partager un document par lien</shareDocument>."
+    ],
+    "steps": [
+      "Ouvrez <strong>Admin</strong> → <strong>Sécurité</strong> → <strong>Partage des documents</strong>.",
+      "Pour l’organisation, réglez <strong>Autoriser le partage par lien</strong>. Les équipes suivent ce réglage, sauf si elles choisissent autrement. Activez <strong>Même choix pour toutes les équipes</strong> pour les empêcher de choisir.",
+      "Pour l’équipe dans laquelle vous êtes, réglez <strong>Autoriser le partage par lien dans</strong> cette équipe.",
+      "Vérifiez la liste de ce qui est partagé par lien. Appuyez sur <strong>Arrêter le partage</strong> pour mettre fin à un lien pour tout le monde."
+    ],
+    "after": [
+      "Tant que le partage est désactivé, les liens existants ne s’ouvrent pas."
+    ]
+  },
+  "words": {
+    "title": "Le sens des termes",
+    "terms": [
+      {
+        "term": "Session",
+        "meaning": "Un appareil ou un navigateur connecté."
+      },
+      {
+        "term": "Clé d’accès",
+        "meaning": "Un secret enregistré que Nessie et ses agents peuvent utiliser."
+      },
+      {
+        "term": "Clé secrète",
+        "meaning": "Le nom d’une clé d’accès, utilisé pour décider laquelle l’emporte."
+      },
+      {
+        "term": "Programme associé",
+        "meaning": "Un programme que vous avez autorisé à travailler dans Nessie en votre nom."
+      },
+      {
+        "term": "Refusé",
+        "meaning": "Dans le journal d’audit : quelque chose a été tenté et n’était pas autorisé."
+      }
+    ]
+  }
+}

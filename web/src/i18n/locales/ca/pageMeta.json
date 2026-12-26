@@ -2,6 +2,14 @@
   "docs": {
     "sidebar": "Documentació",
     "categories": {
+      "tutorials": {
+        "label": "Tutorials",
+        "summary": "Guies pas a pas per a les primeres feines que fa un equip nou a Nessie."
+      },
+      "chat": {
+        "label": "Xat d’equip",
+        "summary": "Parleu als canals i en missatges directes, truqueu-vos i seguiu el correu i les converses sense llegir."
+      },
       "agents": {
         "label": "Agents",
         "summary": "Crea agents, parla amb ells i posa’ls a treballar amb programacions i esdeveniments."
@@ -18,13 +26,21 @@
         "label": "Clients i vendes",
         "summary": "Respon els clients a tots els canals, mantén el CRM i contacta amb les llistes."
       },
+      "finance": {
+        "label": "Finances",
+        "summary": "Porteu el llibre de caixa, envieu factures, pagueu proveïdors, feu la nòmina i tanqueu el mes."
+      },
       "computers": {
         "label": "Ordinadors",
         "summary": "Dona als agents un ordinador de veritat i fes-los funcionar amb els models d’IA que ja tens."
       },
+      "admin": {
+        "label": "Administració",
+        "summary": "Gestioneu persones, equips, seguretat, models d’IA i facturació de la vostra organització."
+      },
       "connect": {
         "label": "Instal·la i connecta",
-        "summary": "Instal·la Nessie, fes servir la seva API i connecta ChatGPT, Claude i les eines MCP."
+        "summary": "Instal·leu Nessie, apreneu a moure-us-hi, useu la seva API i connecteu ChatGPT, Claude i les eines MCP."
       }
     },
     "menu": {
@@ -296,6 +312,226 @@
       "navLabel": "Safata d’entrada",
       "title": "Correu i no llegits a la Safata d’entrada",
       "summary": "Connecta les bústies, ordena i contesta el correu, posa’t al dia i converteix missatges en feina."
+    },
+    "financeGuide": {
+      "navLabel": "Finances",
+      "title": "Porteu els registres de diners del vostre equip",
+      "summary": "Obriu Finances, accepteu les condicions, trieu qui pot usar els llibres i configureu els vostres negocis."
+    },
+    "financeCash": {
+      "navLabel": "Llibre de caixa",
+      "title": "Registreu diners i guardeu els rebuts",
+      "summary": "Afegiu comptes, registreu transaccions, arxiveu rebuts, useu plantilles i programacions, i corregiu errors."
+    },
+    "financeBank": {
+      "navLabel": "Banc i conciliació",
+      "title": "Comproveu els vostres llibres amb el banc",
+      "summary": "Connecteu un banc per veure saldos, importar extractes, conciliar línies i tancar el període."
+    },
+    "financeSuppliers": {
+      "navLabel": "Proveïdors i factures",
+      "title": "Seguiu les factures de proveïdors i el que deveu",
+      "summary": "Afegiu proveïdors, registreu factures, pagaments i abonaments, i vegeu què venç."
+    },
+    "financeInvoicing": {
+      "navLabel": "Factures i pagaments",
+      "title": "Factureu els clients i registreu què paguen",
+      "summary": "Configureu les dades de l’emissor, emeteu factures i abonaments numerats, registreu pagaments i vegeu què deu cada client."
+    },
+    "financeLedger": {
+      "navLabel": "Llibre major i informes",
+      "title": "Porteu els llibres, feu informes i tanqueu el mes",
+      "summary": "Configureu el llibre major general, registreu assentaments, llegiu informes de caixa i de comptabilitat i envieu al vostre comptable els registres del mes."
+    },
+    "financePayroll": {
+      "navLabel": "Nòmina",
+      "title": "Preparar la nòmina",
+      "summary": "Configureu empresaris i rols de nòmina, executeu i aproveu pagaments, emeteu nòmines i registreu qui ha cobrat."
+    },
+    "financeCompliance": {
+      "navLabel": "Compliment i registres",
+      "title": "Seguiu els terminis de presentació i els canvis de registre",
+      "summary": "Mantingueu els terminis de presentació de cada negoci amb recordatoris, vigileu els registres nacionals i consulteu què demana cada país."
+    },
+    "financeAgents": {
+      "navLabel": "Agents i aprovacions",
+      "title": "Useu agents i programes connectats amb Finances",
+      "summary": "Aproveu el que proposa un programa, connecteu Xero, poseu a treballar l’agent CFO i useu Finances des de Claude o ChatGPT."
+    },
+    "channelsGuide": {
+      "navLabel": "Canals i missatges",
+      "title": "Parleu amb el vostre equip als canals i en missatges directes",
+      "summary": "Creeu canals i hi entreu, envieu missatges directes, responeu en fils i trieu com responen els agents."
+    },
+    "callsGuide": {
+      "navLabel": "Trucades",
+      "title": "Inicieu i contesteu trucades",
+      "summary": "Truqueu les persones d’una conversa, contesteu o rebutgeu trucades, i trieu Google Meet, Jitsi o Microsoft Teams."
+    },
+    "workflowsGuide": {
+      "navLabel": "Fluxos de treball",
+      "title": "Executeu una sèrie fixa de passos amb un flux de treball",
+      "summary": "Dibuixeu, proveu, instal·leu i executeu fluxos de treball a Nessie, els inicieu automàticament i arregleu una execució que ha fallat."
+    },
+    "taskSetsGuide": {
+      "navLabel": "Tasques per lots",
+      "title": "Treballeu una llista amb una tasca per lots",
+      "summary": "Doneu a un model un fitxer o una llista d’elements, feu-lo treballar-los d’un en un i conserveu cada resultat."
+    },
+    "emailAddressesGuide": {
+      "navLabel": "Correu i signatures",
+      "title": "Configureu adreces de correu de l’empresa i signatures",
+      "summary": "Afegiu adreces de correu de l’equip, trieu qui les usa i poseu una signatura d’empresa al correu de sortida."
+    },
+    "phoneNumbersGuide": {
+      "navLabel": "Números de telèfon",
+      "title": "Gestioneu números de telèfon, SMS i trucades",
+      "summary": "Afegiu un número de telèfon de negoci, trieu qui contesta els seus SMS i trucades, i comproveu quant costen les trucades."
+    },
+    "contactFormsGuide": {
+      "navLabel": "Formularis de contacte",
+      "title": "Rep missatges amb un formulari de contacte",
+      "summary": "Creeu un formulari de contacte per al vostre web i llegiu els missatges que hi envia la gent."
+    },
+    "deepwaterGuide": {
+      "navLabel": "Recerca amb DeepWater",
+      "title": "Investigueu una pregunta amb DeepWater",
+      "summary": "Acordeu amb DeepWater què investigar, seguiu-ne el progrés, després llegiu l’informe i comproveu les fonts a Documents."
+    },
+    "aiModelsGuide": {
+      "navLabel": "Models d’IA i cost",
+      "title": "Trieu models d’IA i vegeu què costen",
+      "summary": "Sobre què funciona i què costa cada nivell de model, on s’executen els models, qui pot triar un nivell, i com usar el vostre propi pla d’IA o ordinador."
+    },
+    "connectionsGuide": {
+      "navLabel": "Connexions i eines",
+      "title": "Gestioneu les connexions, les apps i les eines de l’empresa",
+      "summary": "Per a administradors: vegeu què ha connectat l’empresa, bloquegeu o obligueu apps i trieu quines eines poden usar els agents."
+    },
+    "personalAssistant": {
+      "navLabel": "Assistent personal",
+      "title": "Treballeu amb el vostre Assistent personal",
+      "summary": "Demaneu al vostre propi assistent que trobi, escrigui, programi i faci seguiment de coses, amb els vostres permisos."
+    },
+    "teamsGuide": {
+      "navLabel": "Equips i organització",
+      "title": "Gestioneu la vostra organització i els seus equips",
+      "summary": "Creeu i reanomeneu equips, definiu el logotip, la zona horària i el tema de la vostra organització, useu l’adreça pròpia del vostre equip i suprimiu un equip."
+    },
+    "securityGuide": {
+      "navLabel": "Seguretat",
+      "title": "Mantingueu segurs el vostre compte i el vostre equip",
+      "summary": "Gestioneu sessions, claus d’accés i programes vinculats, reviseu el registre d’auditoria i controleu la compartició de documents per enllaç."
+    },
+    "deepTestGuide": {
+      "navLabel": "Revisions de seguretat DeepTest",
+      "title": "Feu una revisió de seguretat d’un repositori",
+      "summary": "Verifiqueu la vostra identitat, signeu l’acord, feu que DeepTest revisi un repositori i llegiu què troba."
+    },
+    "desktopAppGuide": {
+      "navLabel": "App d’escriptori",
+      "title": "Useu Nessie Desktop en un Mac o un PC amb Windows",
+      "summary": "Instal·leu l’app d’escriptori de Nessie, veieu què afegeix respecte del navegador, i actualitzeu-la, desplegueu-la o elimineu-la."
+    },
+    "googleWorkspaceGuide": {
+      "navLabel": "Google Workspace",
+      "title": "Connecteu Google Workspace",
+      "summary": "Connecteu el vostre compte de Google i trieu què poden fer els agents a Gmail, Calendar, Meet, Contacts, Drive, Docs, Sheets i Slides."
+    },
+    "firstCustomerTutorial": {
+      "navLabel": "Respondre clients",
+      "title": "Responeu els clients des d’una sola safata",
+      "summary": "Poseu una bombolla de xat al vostre web, deixeu que un agent respongui a partir de les vostres notes, i després agafeu la conversa i responeu a la safata de Clients."
+    },
+    "firstOutreachTutorial": {
+      "navLabel": "Enviar a una llista de contactes",
+      "title": "Envieu un missatge a una llista de contactes",
+      "summary": "Afegiu contactes a una llista, escriviu un correu, reviseu qui el rebrà, envieu-lo i comproveu què s’ha enviat."
+    },
+    "firstNewsletterTutorial": {
+      "navLabel": "Envieu un butlletí",
+      "title": "Envieu el vostre primer butlletí",
+      "summary": "Configureu un remitent i un formulari d’inscripció, dissenyeu un correu, proveu-lo, envieu-lo i llegiu-ne els resultats."
+    },
+    "firstAgentTutorial": {
+      "navLabel": "Creeu el vostre primer agent",
+      "title": "Creeu el vostre primer agent i doneu-li una feina",
+      "summary": "Creeu un agent, afegiu-lo a un canal, demaneu-li una cosa i llegiu-ne la resposta."
+    },
+    "scheduledAgentTutorial": {
+      "navLabel": "Programeu un agent",
+      "title": "Feu que un agent faci alguna cosa programada",
+      "summary": "Feu que un agent publiqui un resum cada matí de dilluns a divendres, proveu-lo una vegada i trobeu les seves execucions."
+    },
+    "agentApprovalsTutorial": {
+      "navLabel": "Aproveu la feina d’un agent",
+      "title": "Feu que un agent pregunti abans d’actuar",
+      "summary": "Deixeu que un agent escrigui correus que només surten quan els aproveu, i trobeu les vostres decisions anteriors."
+    },
+    "siteAgentsGuide": {
+      "navLabel": "Agents del web",
+      "title": "Afegiu un agent del web al vostre lloc web",
+      "summary": "Configureu un assistent de xat per al vostre lloc, instal·leu-ne l’script, controleu qui el pot usar i ensenyeu-li procediments."
+    },
+    "firstInvoiceTutorial": {
+      "navLabel": "Envieu una factura",
+      "title": "Envieu la vostra primera factura i registreu-ne el pagament",
+      "summary": "Configureu el vostre negoci, emeteu i envieu per correu una factura, i registreu els diners quan arribin."
+    },
+    "firstBooksTutorial": {
+      "navLabel": "Porteu un llibre de caixa",
+      "title": "Porteu un llibre de caixa i comproveu-lo amb el banc",
+      "summary": "Afegiu un compte, registreu dues transaccions amb un rebut, i després importeu, concilieu i tanqueu un extracte bancari."
+    },
+    "connectAiAppTutorial": {
+      "navLabel": "Useu Nessie des de Claude",
+      "title": "Useu Nessie des de Claude",
+      "summary": "Connecteu Claude a Nessie, trieu què pot fer, pregunteu-li sobre la feina del vostre equip i feu que creï un tiquet."
+    },
+    "firstProjectTutorial": {
+      "navLabel": "Planifiqueu feina en un tauler",
+      "title": "Planifiqueu feina en un tauler i passeu un tiquet a un agent",
+      "summary": "Creeu un projecte i un tauler, afegiu tres tiquets, mogueu-ne un i feu que un agent treballi un altre."
+    },
+    "firstKnowledgeSpaceTutorial": {
+      "navLabel": "Compartiu els vostres documents",
+      "title": "Poseu els vostres documents on els puguin usar l’equip i els agents",
+      "summary": "Creeu un espai compartit, afegiu una pàgina i un fitxer, deixeu entrar un company i un agent, i feu una pregunta."
+    },
+    "firstWorkflowTutorial": {
+      "navLabel": "Automatitzeu amb un flux de treball",
+      "title": "Automatitzeu una rutina amb un flux de treball",
+      "summary": "Dibuixeu un flux de treball de dos passos que llegeixi una pàgina web i faci que un agent la resumeixi, després proveu-lo i executeu-lo."
+    },
+    "firstTeamTutorial": {
+      "navLabel": "Configureu el vostre equip",
+      "title": "Configureu el vostre equip i convideu persones",
+      "summary": "Doneu nom al vostre equip, poseu-li una imatge, convideu dos companys i configureu el vostre perfil."
+    },
+    "firstChannelTutorial": {
+      "navLabel": "Creeu un canal",
+      "title": "Creeu un canal, parleu i truqueu",
+      "summary": "Creeu un canal, afegiu persones, responeu en un fil, envieu un missatge directe i inicieu una trucada."
+    },
+    "modelsAndCostTutorial": {
+      "navLabel": "Models i cost",
+      "title": "Trieu nivells de models d’IA i controleu el cost",
+      "summary": "Compareu nivells de model, limiteu els més cars, definiu el nivell d’un agent i vegeu què s’ha usat."
+    },
+    "firstComputerTutorial": {
+      "navLabel": "Connecteu un ordinador",
+      "title": "Connecteu un Nessie Computer i deixeu que un agent l’usi",
+      "summary": "Instal·leu Nessie Computer en un Mac o un PC amb Windows, deixeu que un agent l’usi i vegeu el fitxer que l’agent hi redacta."
+    },
+    "firstCodingTicketTutorial": {
+      "navLabel": "Programeu un tiquet amb un agent",
+      "title": "Feu que un agent escrigui codi per a un tiquet",
+      "summary": "Escriviu un tiquet, feu que un agent iniciï una sessió de programació al vostre ordinador, seguiu-la i reviseu la pull request."
+    },
+    "ownAiModelTutorial": {
+      "navLabel": "Executeu el vostre propi model d’IA",
+      "title": "Executeu un agent amb un model al vostre propi ordinador",
+      "summary": "Executeu un model petit amb Ollama al vostre ordinador, trieu-lo per a un agent i comproveu que el vostre ordinador ha escrit la resposta."
     }
   }
 }

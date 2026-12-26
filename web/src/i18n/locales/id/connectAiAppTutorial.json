@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Yang akan Anda lakukan",
+    "text": [
+      "Anda akan menghubungkan Claude ke Nessie, memilih apa yang boleh dilakukannya, menanyakan proyek apa saja yang dimiliki tim Anda, dan meminta Claude membuat satu tiket. Anda juga akan menemukan di mana cara memutuskannya."
+    ],
+    "items": [
+      "Akun Nessie di tim yang memiliki sedikitnya satu proyek yang papannya boleh Anda ubah. Jika belum ada, buat <project>proyek pertama Anda</project> terlebih dahulu.",
+      "Akun Claude yang memungkinkan Anda menambahkan konektor. Pada paket Team atau Enterprise, Pemilik menambahkannya untuk semua orang; lihat <claude>menghubungkan Claude</claude>.",
+      "Organisasi yang mengizinkan program terhubung. Admin organisasinya dapat <organisation>mematikan ini</organisation>."
+    ]
+  },
+  "add": {
+    "title": "1. Tambahkan Nessie ke Claude",
+    "steps": [
+      "Di Claude di web atau di Claude Desktop, buka Kustomisasi › Konektor, pilih Tambahkan dan pilih opsi konektor web kustom. Claude menampilkan formulir untuk konektor baru.",
+      "Beri nama Nessie, masukkan alamat yang ditampilkan di bawah langkah-langkah ini sebagai URL-nya, lalu pilih Lanjutkan. Claude menampilkan pengaturan yang ditemukannya.",
+      "Pilih Masuk sekarang dan Daftar otomatis untuk klien OAuth, lalu selesaikan penambahan konektor. Browser Anda membuka Nessie."
+    ]
+  },
+  "allow": {
+    "title": "2. Izinkan koneksi di Nessie",
+    "steps": [
+      "Jika Nessie meminta tempat meninjau koneksi, pilih <strong>Lanjutkan di browser</strong>, dan masuk jika diminta.",
+      "Jika Anda melihat <strong>Tim mana yang ingin Anda hubungkan?</strong>, pilih tim yang memiliki proyek Anda. Jendela <strong>Hubungkan program</strong> terbuka.",
+      "Periksa akun, tim, dan alamat tempat Anda akan kembali, serta pastikan izin mencakup <strong>Baca papan</strong> dan <strong>Ubah papan</strong>. Biarkan pilihan lain seperti semula.",
+      "Pilih <strong>Izinkan</strong>. Anda kembali ke Claude, yang sekarang memiliki Nessie sebagai konektor."
+    ],
+    "after": [
+      "Izinkan koneksi hanya ketika Anda sendiri baru saja memulainya. Claude kemudian dapat melakukan di tim ini apa yang dapat dilakukan akun Anda sendiri, dalam batas izin di layar itu."
+    ]
+  },
+  "ask": {
+    "title": "3. Tanyakan tentang pekerjaan tim Anda",
+    "steps": [
+      "Mulai obrolan baru di Claude dan kirim “List my Nessie projects”. Jika Claude bertanya sebelum menggunakan alat, izinkan. Jawabannya menyebutkan proyek yang dapat Anda lihat di tim itu."
+    ]
+  },
+  "change": {
+    "title": "4. Minta Claude membuat tiket",
+    "steps": [
+      "Dalam obrolan yang sama, kirim “Create a ticket called Book the window cleaner in the Shop refit project”, dengan memakai nama salah satu proyek Anda sendiri. Claude menyatakan tiket mana yang dibuatnya.",
+      "Di Nessie, buka papan proyek itu. Tiket baru ada di sana, dan tim Anda melihatnya seperti tiket lainnya."
+    ]
+  },
+  "disconnect": {
+    "title": "5. Temukan tempat untuk memutuskannya",
+    "steps": [
+      "Di Nessie, buka menu akun, pilih <strong>Pengaturan Anda</strong> › <strong>Keamanan</strong> dan pilih <strong>Nessie MCP</strong>. Daftarnya berjudul <strong>Program yang masuk sebagai Anda</strong>.",
+      "Temukan Claude dalam daftar. <strong>Cabut</strong> di barisnya langsung mengakhiri aksesnya, tanpa bertanya lagi, jadi tekan hanya ketika Anda ingin memutuskannya."
+    ]
+  },
+  "check": {
+    "title": "Periksa bahwa berhasil",
+    "text": [
+      "Tiket ada di papan proyek, dan Claude muncul di <strong>Program yang masuk sebagai Anda</strong> dengan status <strong>Aktif</strong>.",
+      "Jika Nessie menyatakan <strong>Permintaan koneksi ini sudah kedaluwarsa atau sudah dijawab.</strong>, layar persetujuan menunggu lebih dari sepuluh menit atau sudah dipakai. Mulai lagi dari Claude. Jika Claude menyatakan ada izin yang hilang, cabut koneksi, hubungkan lagi, dan centang izin itu. Lihat <trouble>jika ada yang tidak beres</trouble>."
+    ]
+  },
+  "next": {
+    "title": "Langkah berikutnya",
+    "items": [
+      "Lihat <can>apa yang dapat dilakukan aplikasi yang terhubung</can>.",
+      "Hubungkan <chatgpt>ChatGPT</chatgpt> sebagai gantinya, atau juga.",
+      "<teams>Tambahkan tim lain</teams> ke koneksi."
+    ]
+  }
+}

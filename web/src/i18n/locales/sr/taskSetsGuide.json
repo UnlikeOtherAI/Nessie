@@ -1,0 +1,233 @@
+{
+  "purpose": {
+    "title": "Čemu služe serijski poslovi",
+    "text": [
+      "Serijski posao radi kroz spisak jednu po jednu stavku: istražuje svaku firmu u spreadsheetu ili sažima svaki zapis u fajlu. Jedan model radi isti posao za svaku stavku, a Nessie čuva svaki rezultat.",
+      "U meniju se ova funkcija zove <strong>Serijski poslovi</strong>. Na njenim stranicama svaki se zove serijski posao. To je ista stvar."
+    ]
+  },
+  "where": {
+    "title": "Gde ih pronaći",
+    "items": [
+      "<strong>Admin</strong> → <strong>Automatizacije</strong> → <strong>Serijski poslovi</strong> → <strong>Novi serijski posao</strong>.",
+      "U Dokumentima otvorite CSV, TSV, SQLite, JSON ili JSON Lines fajl, pa <strong>Još radnji sa fajlom</strong> → <strong>Obradi serijskim poslom</strong>. Za otpremljenu Excel radnu svesku izaberite <strong>Obradi redove</strong>.",
+      "Otvorite serijski posao na spisku da vidite njegov napredak i stavke.",
+      "I aplikacije za telefon i tablet imaju Serijske poslove pod Automatizacijama."
+    ]
+  },
+  "before": {
+    "title": "Pre nego što počnete",
+    "items": [
+      "Potreban vam je model koji će obavljati posao: jedan od modela vaše organizacije, jedan iz vašeg sopstvenog plana za modele ili lokalni model na računaru povezanom sa Nessiejem. Pogledajte <models>Lokalni modeli</models>.",
+      "Za fajl kao ulaz, prvo ga otpremite u <documents>Dokumente</documents>.",
+      "Serijski posao je vaš. Pripada timu koji ste izabrali, i samo vi ga vidite i pokrećete."
+    ]
+  },
+  "create": {
+    "title": "Napravite serijski posao",
+    "steps": [
+      "Izaberite <strong>Novi serijski posao</strong>.",
+      "Dajte mu <strong>Naziv</strong> i <strong>Cilj</strong>.",
+      "Pod <strong>Zajednička uputstva</strong>, navedite šta treba uraditi sa svakom stavkom, kako rezultat treba da izgleda i kako zabeležiti da ništa nije pronađeno.",
+      "Izaberite obrađivača, ulaz, izlaz i, ako želite, agenta koji će preuzeti posao posle.",
+      "Izaberite <strong>Napravi serijski posao</strong>. Sačuva se kao <strong>Nacrt</strong>; ništa se ne pokreće dok ga ne pokrenete."
+    ],
+    "after": [
+      "Dok je serijski posao nedovršen, otvorite <strong>Izmeni serijski posao</strong> na njegovoj stranici da ga promenite. Izmene se čuvaju dok ih pravite. Ne možete menjati dok je stavka u radu, a ulazni fajl je zaključan kada set ima stavke."
+    ]
+  },
+  "processor": {
+    "title": "Izaberite ko obrađuje svaku stavku",
+    "terms": [
+      {
+        "term": "Model obrađivača",
+        "meaning": "Model koji radi kroz stavke. Lokalni model nikada ne prelazi na model u oblaku."
+      },
+      {
+        "term": "Alati za istraživanje",
+        "meaning": "<strong>Bez pretrage weba</strong>, ili <strong>Pretraga koju obrađivač ima podešenu</strong>. Lokalni model treba da ima podešenu Ollama pretragu na svom računaru; bez nje posao staje i to kaže."
+      },
+      {
+        "term": "Paralelni zahtevi među serijskim poslovima",
+        "meaning": "Svaki serijski posao radi jednu stavku u isto vreme. Ovo ograničava koliko serijskih poslova istovremeno koristi isti obrađivač. Podrazumevano je 1."
+      },
+      {
+        "term": "Najveći broj pokušaja po stavci",
+        "meaning": "Koliko se puta stavka koja ne uspeva pokušava pre nego što se set zaustavi. Podrazumevano je 3, a najviše 10."
+      }
+    ]
+  },
+  "input": {
+    "title": "Izaberite ulaz",
+    "text": [
+      "Izaberite fajl pod <strong>Ulazni fajl</strong> ili ga ostavite prazno i dodajte stavke sami. Set koristi verziju koju ste izabrali, čak i ako se fajl kasnije izmeni."
+    ],
+    "terms": [
+      {
+        "term": "Format fajla",
+        "meaning": "CSV, TSV, XLSX, SQLite, JSON ili JSON Lines. Nessie ovo popunjava iz fajla; promenite ga ako je pogodio pogrešno."
+      },
+      {
+        "term": "Radni list, Tabela i Putanja zapisa",
+        "meaning": "Gde se nalaze zapisi: <strong>Radni list</strong> u radnoj svesci, <strong>Tabela</strong> u SQLite-u (obavezno), ili <strong>Putanja zapisa</strong> u JSON-u. Ostavite putanju zapisa prazno ako je fajl spisak na najvišem nivou."
+      },
+      {
+        "term": "Red zaglavlja, Prvi red i Poslednji red",
+        "meaning": "Red sa nazivima polja, obično 1, i opseg koji se obrađuje. Ostavite prvi i poslednji red prazno da obradite sve."
+      },
+      {
+        "term": "Ključno polje",
+        "meaning": "Neobavezno. Polje koje identifikuje svaki zapis, na primer company_id."
+      },
+      {
+        "term": "Ulazna polja",
+        "meaning": "Koja polja dobija svaka stavka, jedno po redu kao <code>naziv = izvorno polje ili broj kolone</code>. Ostavite prazno da uključite sva."
+      }
+    ]
+  },
+  "manual": {
+    "title": "Dodajte stavke sami",
+    "steps": [
+      "Napravite serijski posao bez ulaznog fajla.",
+      "Na njegovoj stranici izaberite <strong>Dodaj stavku</strong> dok je još nacrt.",
+      "Upišite <strong>Uputstva za stavku</strong>. Postavite <strong>Vrsta ulaza</strong> na Tekst ili JSON i popunite <strong>Ulazni podaci</strong> ako ih stavka treba.",
+      "Ako stavka zavisi od ranijih, izaberite ih pod <strong>Dodaj preduslov</strong>. Njihovi rezultati se prosleđuju ovoj stavci.",
+      "Izaberite <strong>Dodaj stavku</strong>. Stavke se obrađuju redom kojim su prikazane."
+    ]
+  },
+  "output": {
+    "title": "Izaberite gde idu rezultati",
+    "text": [
+      "Svaki rezultat se čuva u serijskom poslu. <strong>Sačuvaj rezultate kao</strong> određuje da li Nessie takođe piše fajl."
+    ],
+    "terms": [
+      {
+        "term": "Rezultati u ovom serijskom poslu",
+        "meaning": "Bez fajla. Otvorite svaku stavku da pročitate njen rezultat."
+      },
+      {
+        "term": "Fajlovi u Dokumentima",
+        "meaning": "Fajl <strong>Tekst</strong> ili <strong>JSON Lines</strong> u <strong>Izlaznoj fascikli</strong> koju izaberete."
+      },
+      {
+        "term": "Nova Excel tabela",
+        "meaning": "Nova radna sveska u izlaznoj fascikli. Pod <strong>Kolone rezultata</strong>, upišite jednu kolonu po redu kao <code>naziv kolone = polje rezultata</code>; model mora da vrati ta polja."
+      },
+      {
+        "term": "Zadrži originalne kolone",
+        "meaning": "Kopira svaki red Excel ulaza u novu radnu svesku i dodaje kolonu Status istraživanja i vaše kolone rezultata. Potrebni su radni list i red zaglavlja. Drugi listovi, oblikovanje i formule se ne kopiraju, a vaš fajl se ne menja."
+      }
+    ]
+  },
+  "receiver": {
+    "title": "Predajte rezultate agentu",
+    "steps": [
+      "Pod <strong>Primalac (neobavezno)</strong>, izaberite <strong>Agent primalac</strong>.",
+      "Izaberite <strong>Razgovor primaoca</strong> u kome treba da nastavi.",
+      "Upišite <strong>Uputstva za primaoca</strong>. Kada set završi, agent dobija rezultate uz njih."
+    ],
+    "after": [
+      "Stranica seta prikazuje isporuku kao <strong>Nije poslato</strong>, <strong>Na čekanju</strong>, <strong>Isporučeno</strong> ili <strong>Blokirano</strong>. Ako je blokirano, proverite razgovor i izaberite <strong>Ponovi isporuku</strong>. Završene stavke se ne pokreću ponovo. To što je agent u razgovoru ne znači da on sam može da podeli tamo podatke koje drugi ne bi videli."
+    ]
+  },
+  "run": {
+    "title": "Pokrenite, pauzirajte i otkažite",
+    "steps": [
+      "Izaberite <strong>Pokreni obradu</strong>. Prvo se uvozi fajl, a zatim stavke rade jedna po jedna.",
+      "Pratite broj završenih stavki. <strong>Otvori tekuću stavku</strong> prikazuje onu koja se sada izvršava, a <strong>Osveži</strong> učitava najnovije stanje.",
+      "Da biste na neko vreme stali, izaberite <strong>Pauziraj serijski posao</strong>. Tekuća stavka se zaustavlja, pa set čeka. <strong>Nastavi serijski posao</strong> nastavlja i čuva završene rezultate.",
+      "Da biste zauvek stali, izaberite <strong>Otkaži serijski posao</strong>. Otkazani set ne može da se nastavi."
+    ],
+    "after": [
+      "Kada završi, <strong>Otvori sačuvani izlaz</strong> otvara fajl, a <strong>Otvori ulazni fajl</strong> i <strong>Otvori razgovor primaoca</strong> vode do druga dva kraja."
+    ]
+  },
+  "items": {
+    "title": "Ponovite ili preskočite stavku",
+    "steps": [
+      "Otvorite stavku u tabeli <strong>Stavke</strong>. Prikazuje status, razlog, broj pokušaja, ulaz i sve rezultate.",
+      "Ako je neuspela ili čeka preduslov, izaberite <strong>Ponovi stavku</strong> ili <strong>Preskoči stavku</strong>. Samo sledeća nezavršena stavka može da se ponovi ili preskoči.",
+      "Posle preskakanja set se pauzira. Izaberite <strong>Nastavi serijski posao</strong>."
+    ],
+    "after": [
+      "Možete menjati uputstva, ulaz i preduslove stavke koja nije završena. Stavka čiji je preduslov preskočen ostaje blokirana dok ne promenite njene preduslove."
+    ]
+  },
+  "attention": {
+    "title": "Kada set treba pažnju",
+    "text": [
+      "Stranica seta prikazuje razlog. Ispravite ga, pa nastavite set ili ponovite stavku."
+    ],
+    "terms": [
+      {
+        "term": "Obrađivač",
+        "meaning": "Van je mreže, pauziran je ili nema slobodnih mesta; njegova veza ili dozvola su se promenile; ili nije mogao da završi stavku. Pokrenite ili nastavite računar, ponovo povežite model ili pretplatu, ili ponovo izaberite obrađivača. Lokalni obrađivač koji je van mreže duže od 30 minuta podiže upozorenje."
+      },
+      {
+        "term": "Uređaj ne može da potvrdi da je generisanje stalo",
+        "meaning": "Razrešite zauzeto mesto na tom računaru pre nego što bilo šta drugo tamo krene."
+      },
+      {
+        "term": "Ova stavka ne staje u kontekst izabranog modela",
+        "meaning": "Izaberite manje polja ili model sa većim kontekstom. Nessie ulaz ne skraćuje."
+      },
+      {
+        "term": "Model je ponovio iste korake ili je tražio alat koji ne može da koristi",
+        "meaning": "Proverite uputstva i podešavanje istraživanja, pa ponovite ili preskočite stavku."
+      },
+      {
+        "term": "Rezultat poslednjeg zahteva je izgubljen",
+        "meaning": "Model je možda već uradio posao. Ponovite samo ako je ponovno pokretanje stavke bezbedno."
+      },
+      {
+        "term": "Ova stavka je dostigla granicu pokušaja",
+        "meaning": "Pročitajte stavku, pa je ponovite ili preskočite."
+      },
+      {
+        "term": "Ollama pretraga",
+        "meaning": "Podesite je na računaru ili zamenite odbijeni akreditiv. Ako je kvota potrošena, sačekajte da se obnovi. Ako je odgovor preveliki, postavite uže pitanje."
+      },
+      {
+        "term": "Rezultat ne odgovara spreadsheetu",
+        "meaning": "Rezultat nije ispravan JSON, polje iz mapiranja nedostaje ili je vrednost predugačka za Excel ćeliju. Promenite uputstva ili mapiranje, ili sačuvajte kao JSON Lines, pa ponovite."
+      },
+      {
+        "term": "Ulaz ili izlaz nisu dostupni ili su promenjeni",
+        "meaning": "Vratite svoj pristup ili fajl. Ako se sam fajl promenio, napravite novi set iz verzije koju želite. Ako izlazne fascikle nema, izaberite drugu."
+      },
+      {
+        "term": "Primalac nije dostupan",
+        "meaning": "Rezultati su sačuvani. Proverite razgovor agenta i njegovu dozvolu da ih čita, pa ponovite isporuku."
+      },
+      {
+        "term": "Vaš pristup treba ponovo ovlastiti",
+        "meaning": "Vratite svoj pristup organizaciji i ulazu, pa ponovite."
+      },
+      {
+        "term": "Zamolite administratora da pregleda ovaj set",
+        "meaning": "Zapis ili dozvola nisu mogli da se provere. Administrator organizacije treba da ga pogleda."
+      }
+    ]
+  },
+  "words": {
+    "title": "Šta znače reči",
+    "terms": [
+      {
+        "term": "Status seta",
+        "meaning": "<strong>Nacrt</strong>, <strong>Uvoz</strong>, <strong>Spreman</strong>, <strong>Obrada</strong>, <strong>Čeka se</strong> (za kapacitet ili računar), <strong>Pauzirano</strong>, <strong>Potrebna pažnja</strong>, <strong>Završeno</strong> ili <strong>Otkazan</strong>."
+      },
+      {
+        "term": "Status stavke",
+        "meaning": "<strong>Na čekanju</strong>, <strong>Obrada</strong>, <strong>Završeno</strong>, <strong>Neuspelo</strong>, <strong>Preskočeno</strong> ili <strong>Čeka preduslov</strong>."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobro je znati",
+    "items": [
+      "Privremeno čekanje na računar ili slobodno mesto ne troši pokušaje.",
+      "Ciljevi potrošnje nikada ne zaustavljaju sledeću stavku niti menjaju model. Potrošnja se i dalje beleži, a obrađivač bez preostalog kredita ne može da odgovori.",
+      "Za fiksan niz različitih koraka koristite <workflows>tok rada</workflows>."
+    ]
+  }
+}

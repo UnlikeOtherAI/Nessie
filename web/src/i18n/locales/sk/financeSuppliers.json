@@ -1,0 +1,95 @@
+{
+  "purpose": {
+    "title": "Sledovanie faktúr dodávateľov a toho, čo dlhujete",
+    "text": [
+      "Majte dodávateľov a ich faktúry na jednom mieste, vidíte, čo je splatné, a zaznamenávate, čo bolo zaplatené. Nessie platby zaznamenáva; peniaze neposiela."
+    ]
+  },
+  "where": {
+    "title": "Kde to nájdete",
+    "text": [
+      "Otvorte <strong>Financie</strong> › <strong>Dodávatelia a faktúry</strong>. Stránka má nadpis <strong>Dodávatelia</strong> a karty <strong>Dodávatelia</strong> a <strong>Prijaté faktúry</strong>."
+    ]
+  },
+  "before": {
+    "title": "Predtým, než začnete",
+    "text": [
+      "Pridávanie dodávateľov a zaznamenávanie faktúr vyžaduje úlohu <strong>Účtovník</strong>. Na zaznamenanie platby potrebujete účet v mene faktúry: pozrite si <financeCash>pokladničnú knihu</financeCash>. Ak má váš tím viac firiem, uvidíte predvolenú firmu."
+    ]
+  },
+  "suppliers": {
+    "title": "Pridanie dodávateľa",
+    "steps": [
+      "Na karte <strong>Dodávatelia</strong> vyberte <strong>Pridať dodávateľa</strong>.",
+      "Zadajte <strong>Názov</strong> a ak chcete, aj <strong>Referenciu</strong>. Na odlíšenie dodávateľov s rovnakým názvom použite odlišnú referenciu.",
+      "Vyberte <strong>Pridať dodávateľa</strong>. Ak už existuje, vyberte <strong>Otvoriť existujúceho dodávateľa</strong>."
+    ]
+  },
+  "bills": {
+    "title": "Zaznamenanie faktúry",
+    "steps": [
+      "Otvorte dodávateľa.",
+      "V časti <strong>Uložiť faktúru</strong> zadajte <strong>Referenciu</strong>, ktorá je pre tohto dodávateľa jedinečná, <strong>Dátum faktúry</strong>, <strong>Dátum splatnosti</strong>, <strong>Menu</strong> a <strong>Sumu</strong>.",
+      "Ak chcete k nej priložiť originál, vyberte <strong>Zdrojový doklad</strong>: taký, ktorý ešte nie je zaznamenaný, s rovnakou sumou a menou a s menom tohto dodávateľa alebo bez dodávateľa.",
+      "Vyberte <strong>Uložiť faktúru</strong>. Faktúra sa zobrazí s nezaplatenou sumou. Ak chcete stiahnuť originál, otvorte zdrojový doklad."
+    ]
+  },
+  "payments": {
+    "title": "Zaznamenanie platby alebo dobropisu dodávateľa",
+    "steps": [
+      "Otvorte faktúru a vyberte <strong>Zaznamenať už uskutočnenú platbu</strong>.",
+      "V časti <strong>Zdroj platby</strong> vyberte <strong>Zaznamenať nový výdavok</strong> a zadajte referenciu, dátum, účet a sumu. Týmto sa peniaze odpíšu v pokladničnej knihe. Alebo, ak je platba už zaznamenaná, vyberte <strong>Prepojiť zaznamenaný výdavok</strong> a potom <strong>Nájsť výdavok</strong>.",
+      "Uložte ju. Nezaplatená suma klesne. Platiť môžete po častiach.",
+      "Ak vám dodávateľ poskytol dobropis, vyberte <strong>Zaznamenať dobropis dodávateľa</strong> a zadajte referenciu, dátum a sumu najviac do výšky nezaplatenej sumy."
+    ],
+    "after": [
+      "Ak chcete opraviť platbu zaznamenanú tu, odstráňte zo svojho pokladničného záznamu prípadné párovanie s bankou, potom vyberte <strong>Stornovať záznam o platbe</strong> v <strong>Aktivita faktúry</strong> a zadajte <strong>Dôvod storna</strong> a dátum v otvorenom období. Účet nesmie byť archivovaný. <strong>Stornovať dobropis dodávateľa</strong> opraví dobropis.",
+      "<strong>Odpojiť prepojenie platby</strong> odstráni prepojený výdavok z faktúry. Zostatok faktúry sa vráti a pokladničný záznam zostane. <strong>Otvoriť pokladničný záznam</strong> vás k nemu prenesie."
+    ]
+  },
+  "void": {
+    "title": "Zrušenie faktúry",
+    "steps": [
+      "Najprv stornujte alebo odpojte každú platbu a stornujte každý dobropis na faktúre.",
+      "Vyberte <strong>Zrušiť faktúru</strong>, zadajte <strong>Dôvod zrušenia</strong> a <strong>Dátum</strong> a potvrďte."
+    ],
+    "after": [
+      "Faktúra, jej zdrojový doklad a história zostávajú zaznamenané."
+    ]
+  },
+  "unpaid": {
+    "title": "Pozrite si, čo je splatné",
+    "steps": [
+      "Otvorte kartu <strong>Prijaté faktúry</strong>. <strong>Nezaplatené faktúry</strong> sú vypísané podľa dátumu splatnosti.",
+      "Filtrujte podľa <strong>Dátum splatnosti</strong> pomocou <strong>Od</strong> a <strong>Do</strong>. <strong>Nezaplatené</strong> ukazuje súčet za každú menu v tomto období.",
+      "Vyberte faktúru a otvorte ju."
+    ]
+  },
+  "words": {
+    "title": "Čo znamenajú slová",
+    "terms": [
+      {
+        "term": "Nezaplatené",
+        "meaning": "Čo ešte zostáva zaplatiť z faktúry."
+      },
+      {
+        "term": "Dobropis dodávateľa",
+        "meaning": "Suma, ktorú dodávateľ odpočíta z toho, čo dlhujete."
+      },
+      {
+        "term": "Zaznamenaný výdavok",
+        "meaning": "Peniaze odchádzajúce z vašej pokladničnej knihy, ktoré tam už sú."
+      },
+      {
+        "term": "Zdrojový doklad",
+        "meaning": "Archivovaný originál dokladu k faktúre."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobré vedieť",
+    "items": [
+      "Keď program alebo agent žiada zmenu dodávateľa alebo faktúry, schvaľuje ju človek: pozrite si <financeAgents>Xero, agenti a schválenia</financeAgents>."
+    ]
+  }
+}

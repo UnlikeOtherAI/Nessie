@@ -27,20 +27,26 @@ it never stands in for the user docs.
 
 | What | Where |
 | --- | --- |
-| Guide for using a feature | `/docs/<topic>` in the category for the area a person works in (`docsCategory`: `agents`, `projects`, `documents`, `clients`, `computers`) |
+| Guide for using a feature | `/docs/<topic>` in the category for the area a person works in (`docsCategory`: `chat`, `agents`, `projects`, `documents`, `clients`, `finance`, `computers`) |
+| Running the organisation: teams, people, security, AI models, billing | `/docs/<topic>`, category **Administration** (`docsCategory: 'admin'`) |
 | Install, API, MCP | `/docs/<topic>`, category **Install and connect** (`docsCategory: 'connect'`) |
+| One job from start to finish for a new person | `/docs/<job>`, category **Tutorials** (`docsCategory: 'tutorials'`), see section 3a |
 | A guide that only makes sense after another | `docsParent: '/docs/<parent>'`, same category, one level deep |
 | What a feature does for a business | A Solutions page (`/browsers`, `/crm`, …) that links to its guide |
 | Words | `web/src/i18n/locales/<code>/<namespace>.json` in every language |
 | Title, summary, nav label | `web/src/i18n/locales/<code>/pageMeta.json` in every language |
 | Published screenshots and videos | `web/public/media/<page>/` |
 
-Pages are declared once in `web/src/pages/registry.ts`; the header, sidebar,
-footer and the docs home (`/docs`, also docs.nessie.works) read from it, in
-registry order. Docs pages are drawn as one tree (`web/src/pages/docs-tree.ts`):
+Pages are declared once in `web/src/pages/registry.ts`, and the guides under
+`/docs/` in `web/src/pages/docs-pages.ts`, which it spreads in; the header,
+sidebar, footer and the docs home (`/docs`, also docs.nessie.works) read from
+it, in the order written there. Docs pages are drawn as one tree (`web/src/pages/docs-tree.ts`):
 the header's Docs menu lists the categories, the sidebar folds them, and the
 docs home has a section per category. A new category needs its label and
-summary in every language's `pageMeta.json` (`docs.categories`). A top-level path the website's nginx sends to the app
+summary in every language's `pageMeta.json` (`docs.categories`), its three
+scenes in `web/public/media/docs/` and its tint in `docs-home.css`
+(`web/test/docs-tree.test.ts`). A section that moves to another page gets an
+entry in `movedSections` (`web/src/pages/moved-pages.ts`) so old links forward. A top-level path the website's nginx sends to the app
 (`infrastructure/docker/web-nginx.conf`: `/documents`, `/projects`, `/search`,
 `/contact`, …) can never be a website page; check that list first. Prefer a new section on an
 existing page to a new page. One guide page per area a person works in, one
@@ -68,6 +74,17 @@ Write for someone doing the job now. Plain words, labels exactly as the app
 shows them in British English (`admin/src/i18n/locales/en-gb/`), no list of
 everything the code can do. Apply
 [Unslop](https://github.com/UnlikeOtherAI/nessie-skills/blob/main/skills/unslop/SKILL.md).
+
+## 3a. A tutorial page
+
+A tutorial takes a new person through one job, once, to something that works;
+the guides keep the detail. One invented example carried through every step,
+the shortest path only, six to twelve steps under three to five numbered
+headings. Sections in order: **What you will do** (`what-you-will-do`: the
+result and what is needed first), the numbered step sections, **Check it
+worked** (`check-it-worked`: how to tell, and the likeliest reasons it did
+not) and **What next** (`what-next`: the guide sections that go deeper and the
+next tutorial). Every step is checked against the app, not against the guide.
 
 ## 4. A website article
 

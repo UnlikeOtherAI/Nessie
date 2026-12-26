@@ -3,7 +3,7 @@
     "title": "Kuka voi nähdä laskutuksen",
     "text": [
       "Avaa <strong>Järjestelmänvalvoja</strong> → <strong>Hyvitykset ja laskutus</strong> tai seuraa ilmoituksessa tai käyttöilmoituksessa olevaa laskutuslinkkiä.",
-      "Organisaation omistajat ja järjestelmänvalvojat näkevät kaikkien organisaation tiimien laskut, hyvitykset, tilaukset ja maksuhistorian. Jos hallinnoit vain tiimiä, vaihda siihen ja avaa <strong>Hyvitykset ja laskutus</strong> nähdäksesi sen <strong>Tiimin käyttö</strong>. Vain organisaation laskutuspäälliköt voivat nähdä jaetun saldon tai suorittaa maksuja."
+      "Organisaation omistajat ja ylläpitäjät näkevät laskun, krediitit, tilaukset ja maksuhistorian kaikille organisaation tiimeille. Jos hallinnoit vain yhtä tiimiä, vaihda siihen tiimiin ja avaa <strong>Hyvitykset ja laskutus</strong> nähdäksesi sen <strong>Tiimin käyttö</strong>. Organisaation omistajat ja ylläpitäjät ovat organisaation laskutusvastaavia: vain he näkevät yhteisen saldon tai tekevät maksuja."
     ]
   },
   "setup": {
@@ -17,11 +17,24 @@
       "Jos käytät Nessien App Store -versiota, avaa tiimisi verkkoselaimessa suorittaaksesi maksuja."
     ]
   },
+  "trial": {
+    "title": "Käytä ilmaiskokeilua",
+    "text": [
+      "Uusi organisaatio alkaa ilmaiskokeilulla sille henkilölle, joka sen luo. Kokeilu kattaa vain hänen paikkansa: maksullinen työ, kuten tekoäly ja pilviselaimet, tarvitsee yhä krediittejä.",
+      "<strong>Hälytykset</strong>-kohdan muistutus kertoo päivän, jolloin kokeilu päättyy, ja tarjoaa <strong>Määritä laskutus</strong> -valinnan. Sen näkevät vain laskutusta hallinnoivat henkilöt. He voivat sulkea sen, ja se palaa seuraavana päivänä."
+    ],
+    "items": [
+      "Kenenkään kutsuminen kokeilun aikana päättää ilmaisjakson. Ennen kuin kutsu toimii, maksu tarvitaan jokaisesta nykyisestä paikasta ja uudesta paikasta. Sinulta kysytään tätä kutsua lähettäessä, ei kun se hyväksytään.",
+      "Kun kokeilu päättyy ilman maksua, ilmoitus korvaa tiimisi sivut. Laskutusvastaavat voivat määrittää laskutuksen siitä; muille kerrotaan pyytää organisaation omistajalta tai ylläpitäjältä. Tiimin työ tallennetaan.",
+      "Ilmaispäiviä ei veloiteta jälkikäteen."
+    ]
+  },
   "seats": {
     "title": "Paikat ja kutsut",
     "text": [
       "Istumavaatimukset riippuvat suunnitelmastasi. Kiinteässä istumapaikassa kutsu voi vaatia vapaan paikan. Jos Nessie sanoo, että niitä ei ole, peruuta käyttämätön kutsu tai ota yhteyttä tukeen saadaksesi lisää paikkoja.",
-      "Jos lähettäminen tai uudelleenlähetys vaatii maksun, noudata kutsussa näkyvää seuraavaa vaihetta. Organisaation omistaja tai järjestelmänvalvoja voi avata <strong>Hyvitykset ja laskutus</strong>, suorittaa maksun, palata ja lähettää kutsun uudelleen."
+      "Jos lähettäminen tai uudelleenlähetys vaatii maksun, noudata kutsussa näkyvää seuraavaa vaihetta. Organisaation omistaja tai järjestelmänvalvoja voi avata <strong>Hyvitykset ja laskutus</strong>, suorittaa maksun, palata ja lähettää kutsun uudelleen.",
+      "Paikkojen määrän voi valita riippuen tilauksesta. <strong>Ostettavat paikat</strong> näkyy vain tilaukselle, jossa on kiinteät paikat. Laskutusjakso nimeää paikat kohdilla <strong>Kiinteät paikat</strong> tai <strong>Automaattiset paikat</strong> ja näyttää, kuinka monta oli käytössä kunkin kuukauden osan aikana. <guests>Vieras</guests> käyttää maksullista paikkaa kuten mikä tahansa jäsen."
     ]
   },
   "credits": {
@@ -31,11 +44,36 @@
       "Kun opintopisteet loppuvat, opintopisteitä vaativat työt keskeytyvät. Käytä <strong>Pyydä hyvitystä</strong>, jos sitä tarjotaan, jos haluat ilmoittaa laskutusvastaavalle, tai ota yhteyttä tiimisi järjestelmänvalvojaan. Kun krediittejä on saatavilla, yritä toimintoa itse uudelleen."
     ]
   },
+  "usage": {
+    "title": "Katso, mitä on veloitettu ja käytetty",
+    "text": [
+      "<strong>Hyvitykset ja laskutus</strong> näyttää eri asiat henkilöille, jotka hallinnoivat organisaation laskutusta, kuin tiimin omille ylläpitäjille."
+    ],
+    "items": [
+      "Organisaation omistajat ja ylläpitäjät näkevät <strong>Tähän mennessä laskutettu</strong> -summan riveineen sekä <strong>Luottosaldon</strong> ja mahdollisen käynnissä olevalle työlle varatun summan. Jokaisesta luvusta näkyy, milloin se otettiin.",
+      "Nähdäksesi yhden kuukauden tarkemmin valitse <strong>Näytä laskutusjaksot</strong> ja sitten <strong>Näytä jakso</strong>. Sivulla näkyvät tilausrivit, <strong>Käyttömaksut</strong> ja kunkin kuluttamat krediitit, alku- ja loppusaldo sekä asiakirjat, mukaan lukien <strong>Käytön erittely</strong>, kun se on saatavilla.",
+      "Tiimin omistajat ja ylläpitäjät, jotka eivät hallinnoi organisaation laskutusta, näkevät sivun <strong>Tiimin käyttö</strong> tiimilleen, jossa on <strong>Kirjattu toiminta</strong>, <strong>Kirjattu krediittien käyttö</strong> lähteittäin ja <strong>Säilytetty tiimin krediittihistoria</strong>."
+    ]
+  },
   "creditBudgets": {
     "title": "Luottobudjetit",
     "text": [
-      "Luottobudjetit eivät koskaan pysäytä maksullista työtä; sen pysäyttää vain luottojen loppuminen. Yhdelle ajolle tai agentin oletukseksi asetettu luottotavoite on suositus: agentti pyrkii pysymään sen sisällä ja tekee työn silti loppuun.",
-      "Omistajat, järjestelmänvalvojat ja laskutuksen hallinnoijat näkevät jokaisen budjetin ja sen kulutuksen kohdassa <strong>Järjestelmänvalvoja</strong> → <strong>Käytön seuranta</strong>. Jos vanhempi budjetti kertoo pysäyttävänsä maksullisen työn rajallaan, valitse sen riviltä toinen sääntö tai paina <strong>Poista</strong>."
+      "Krediittibudjetit eivät koskaan pysäytä maksullista työtä; pysäyttää vain krediittien loppuminen. Agentilla voi olla oletustavoite krediiteille jokaista ajoa varten. Se on neuvo: agentti pyrkii pysymään sen sisällä ja silti viemään työn loppuun. Verkkosovelluksessa ei ole kenttää siihen, joten pyydä Personal Assistantiasi asettamaan se tai käytä yhdistettyä sovellusta, jolla on lupa muuttaa agentteja.",
+      "Omistajat, ylläpitäjät ja laskutusvastaavat näkevät jokaisen budjetin ja sen kulutuksen kohdassa <strong>Ylläpito</strong> → <strong>Käytön seuranta</strong>, sivulla <strong>Käyttö ja rajat</strong>. Jos vanhempi budjetti kertoo pysäyttävänsä maksullisen työn katossaan, laskutusvastaava voi valita sen rivillä <strong>Peritään</strong> tai <strong>Ei rajaa tällä tasolla</strong>, tai painaa <strong>Poista</strong>."
+    ]
+  },
+  "storage": {
+    "title": "Rajoita tallennettuja tiedostoja",
+    "text": [
+      "Tallennetuilla tiedostoilla on oma tilarajansa, erillään krediiteistä. Organisaation omistajat ja ylläpitäjät asettavat sen."
+    ],
+    "steps": [
+      "Vaihda haluamaasi tiimiin ja avaa sitten <strong>Ylläpito</strong> → <strong>Käytön seuranta</strong> ja etsi kohta <strong>Tallennuskiintiöt</strong>.",
+      "Jokainen rivi näyttää, kuinka paljon on tallennettu: organisaatiolle, valitulle tiimille ja jokaiselle sen tiimin projektille.",
+      "Kirjoita rivin viereen raja GB-yksikössä ja poistu kentästä. Se tallentuu itsestään. Jätä tyhjäksi, jos haluat rajattoman tilan."
+    ],
+    "after": [
+      "Yksi raja koskee jokaista uutta tiedostoa: tiimin raja, jos sellainen on, muuten projektin raja, muuten organisaation raja. Tiedosto, joka ylittäisi rajan, hylätään. Krediittibudjetit eivät muuta tallennusrajoja."
     ]
   },
   "topUp": {
@@ -49,6 +87,12 @@
       "Jos tarjous muuttuu, paina <strong>Tarkista päivitetyt vaihtoehdot</strong> ja valitse uudelleen. Jos automaattinen lataus pysähtyy, tarkista maksutapa ja laskutusilmoitus seuraavaa vaihetta varten."
     ]
   },
+  "addOns": {
+    "title": "Hallinnoi tilauksia ja lisäosia",
+    "text": [
+      "Kun <strong>Tilaukset ja lisäosat</strong> näkyy kohdassa <strong>Hyvitykset ja laskutus</strong>, organisaation omistajat ja järjestelmänvalvojat voivat tarkistaa saatavilla olevat tarjoukset ja nykyiset tilaukset. Jos päätät peruuttaa lisäosan, valitse <strong>Päätteet</strong> ja paina sitten <strong>Vahvista peruutus</strong>."
+    ]
+  },
   "history": {
     "title": "Tarkista laskutusjakso tai lataa lasku",
     "steps": [
@@ -58,12 +102,6 @@
     ],
     "after": [
       "Jos historian täsmäytys jatkuu, tarkista uudelleen painamalla <strong>Päivitä historia</strong>. Jos näet erillisen <strong>Reaaliaikaisen laskutuksen</strong> ja <strong>hiekkalaatikon · testimaksuhistorian</strong>, valitse haluamasi."
-    ]
-  },
-  "addOns": {
-    "title": "Hallinnoi tilauksia ja lisäosia",
-    "text": [
-      "Kun <strong>Tilaukset ja lisäosat</strong> näkyy kohdassa <strong>Hyvitykset ja laskutus</strong>, organisaation omistajat ja järjestelmänvalvojat voivat tarkistaa saatavilla olevat tarjoukset ja nykyiset tilaukset. Jos päätät peruuttaa lisäosan, valitse <strong>Päätteet</strong> ja paina sitten <strong>Vahvista peruutus</strong>."
     ]
   },
   "recovery": {

@@ -1,0 +1,202 @@
+{
+  "intro": "Gebruik deze pagina om te zien hoe mensen en programma's in je Nessie komen, geheime sleutels te bewaren, een sessie te beëindigen die je niet herkent en te controleren wat er in een team is gedaan.",
+  "where": {
+    "title": "Waar je het vindt",
+    "items": [
+      "Open <strong>Admin</strong> → <strong>Beveiliging</strong>.",
+      "Voor je eigen sleutels, programma's en sessies open je het accountmenu → <strong>Jouw instellingen</strong> → <strong>Beveiliging</strong>."
+    ],
+    "after": [
+      "Iedereen ziet <strong>Toegangssleutels</strong>, <strong>Nessie MCP</strong> en <strong>Actieve sessies</strong>. <strong>Single sign-on</strong>, <strong>Auditlog</strong> en <strong>Documenten delen</strong> zijn voor mensen die de organisatie beheren."
+    ]
+  },
+  "signIn": {
+    "title": "Hoe inloggen werkt",
+    "text": [
+      "Wanneer je Nessie mensen aanmeldt via UnlikeOtherAI, beheert die dienst je wachtwoord en tweestapsverificatie, en wijzig je die daar. Een installatie zonder die dienst houdt zijn eigen accounts bij, met wachtwoorden die Nessie bewaart.",
+      "Nessie kan om een code van je authenticator vragen wanneer je een opgeslagen sleutel toont. Zie <showKey>Een sleutel tonen of kopiëren</showKey>. Lukt het inloggen niet, zie dan <problems>Problemen met inloggen</problems>."
+    ]
+  },
+  "sso": {
+    "title": "Single sign-on controleren",
+    "text": [
+      "Eigenaren en beheerders kunnen zien of je organisatie mensen aanmeldt via de eigen identity provider. De koppeling wordt ingesteld en gewijzigd in UnlikeOtherAI, niet in Nessie."
+    ],
+    "steps": [
+      "Open <strong>Admin</strong> → <strong>Beveiliging</strong> → <strong>Single sign-on</strong>.",
+      "Lees de status van elke koppeling onder <strong>Identity providers</strong>, en de regel onder <strong>Verplicht inloggen</strong>.",
+      "Om een van beide te wijzigen, drukt de UnlikeOtherAI-eigenaar van de organisatie op <strong>Beheren in UnlikeOtherAI</strong>."
+    ],
+    "after": [
+      "Verplicht inloggen is een van drie regels: mensen kunnen nog steeds andere toegestane methoden gebruiken, mensen met een geverifieerd e-maildomein van de organisatie moeten single sign-on gebruiken, of iedereen in de organisatie moet dat. Een installatie die UnlikeOtherAI niet gebruikt, heeft geen single sign-on voor de organisatie."
+    ]
+  },
+  "sessions": {
+    "title": "Een apparaat uitloggen",
+    "steps": [
+      "Open <strong>Beveiliging</strong> en kies <strong>Actieve sessies</strong>. Die toont de apparaten die bij je account zijn ingelogd en wanneer elk voor het laatst actief was.",
+      "Zoek een apparaat dat je niet gebruikt of niet herkent, en druk op <strong>Afmelden</strong>.",
+      "Bevestig <strong>Dit apparaat afmelden?</strong> Dat apparaat wordt meteen uitgelogd."
+    ],
+    "after": [
+      "Het apparaat dat je gebruikt, is gemarkeerd met <strong>Dit apparaat</strong>. Om je van dit apparaat af te melden, gebruik je <strong>Afmelden</strong> in het accountmenu."
+    ]
+  },
+  "password": {
+    "title": "Je wachtwoord wijzigen",
+    "text": [
+      "Dit geldt voor installaties die hun eigen accounts bijhouden. Logt je account in via een identity provider, wijzig het wachtwoord dan bij die provider."
+    ],
+    "steps": [
+      "Open <strong>Beveiliging</strong> → <strong>Actieve sessies</strong> en zoek <strong>Wachtwoord</strong>.",
+      "Vul je <strong>Huidig wachtwoord</strong> in, daarna een <strong>Nieuw wachtwoord</strong> van minstens 8 tekens, en nogmaals onder <strong>Nieuw wachtwoord bevestigen</strong>.",
+      "Druk op <strong>Wachtwoord wijzigen</strong>."
+    ]
+  },
+  "keys": {
+    "title": "Een sleutel toevoegen",
+    "text": [
+      "Een toegangssleutel is een opgeslagen geheim, zoals een token voor een dienst, dat agents kunnen gebruiken zonder dat je het in een gesprek plakt."
+    ],
+    "steps": [
+      "Open <strong>Beveiliging</strong> → <strong>Toegangssleutels</strong> en druk op <strong>Een sleutel toevoegen</strong>.",
+      "Vul een <strong>Geheimsleutel</strong> in, de naam van het geheim: hoofdletters, cijfers en underscores, beginnend met een letter. Vul daarna de <strong>Waarde</strong> in.",
+      "Als het helpt, voeg een <strong>Gebruikersnaam</strong>, <strong>Webadres</strong> en <strong>Notitie</strong> toe.",
+      "Kies onder <strong>Beschikbaar voor</strong> <strong>Alleen ik</strong>, <strong>Een project</strong>, <strong>Dit team</strong> of <strong>De hele organisatie</strong>.",
+      "Druk op <strong>Geheim opslaan</strong>."
+    ],
+    "after": [
+      "Alleen een eigenaar of beheerder van de organisatie kan een sleutel voor een project, een team of de organisatie opslaan. Iedereen anders slaat een sleutel alleen voor zichzelf op.",
+      "Om een sleutel te tonen, kopiëren of bewerken, zie <showKey>Een sleutel tonen of kopiëren</showKey> en <editKey>Een sleutel bewerken</editKey>."
+    ]
+  },
+  "precedence": {
+    "title": "Weten welke sleutel wordt gebruikt",
+    "text": [
+      "Dezelfde geheime sleutel kan op meer dan één niveau worden opgeslagen. De volgorde is organisatie, team, project, dan je eigen sleutel. De meest specifieke wint.",
+      "Om dat tegen te gaan, zet een eigenaar of beheerder <strong>Overschrijvingen voorkomen</strong> aan bij het opslaan van een gedeelde sleutel. De bredere sleutel wint dan, en een nieuwe sleutel met dezelfde naam kan er niet onder worden toegevoegd."
+    ],
+    "items": [
+      "<strong>Herkomst</strong> toont <strong>Effectief</strong> voor de sleutel die wordt gebruikt, en <strong>Vergrendeld</strong> voor een sleutel die overschrijvingen voorkomt.",
+      "Een gedimde sleutel is niet de sleutel die wordt gebruikt. De kolom zegt wat hem overschrijft of vergrendelt."
+    ]
+  },
+  "revoke": {
+    "title": "Een sleutel intrekken",
+    "steps": [
+      "Zoek de sleutel onder <strong>Toegangssleutels</strong> en druk op <strong>Intrekken</strong>.",
+      "Bevestig <strong>Deze sleutel intrekken?</strong> met <strong>Geheim intrekken</strong>. De sleutel werkt niet meer op alle plekken waar hij werd gebruikt."
+    ],
+    "after": [
+      "Je kunt je eigen sleutels intrekken. Eigenaren en beheerders van de organisatie kunnen gedeelde sleutels intrekken. Zet <strong>Ingetrokken tonen</strong> aan om ingetrokken en verlopen sleutels te zien."
+    ]
+  },
+  "programs": {
+    "title": "Programma's beheren die als jou zijn ingelogd",
+    "text": [
+      "Een programma zoals ChatGPT, Claude of een codeeragent kan via Nessie MCP als jou inloggen. Het werkt met jouw toegang. Zie <connect>Je agent aan Nessie koppelen</connect>."
+    ],
+    "steps": [
+      "Open <strong>Beveiliging</strong> → <strong>Nessie MCP</strong>.",
+      "Lees <strong>Programma's die als jou zijn aangemeld</strong>: elk programma, of het <strong>Actief</strong>, <strong>Verlopen</strong> of <strong>Ingetrokken</strong> is, en wanneer het verloopt.",
+      "Tik op een programma om te zien wat het kan doen, welke teams en postvakken het kan bereiken en wanneer het voor het laatst is gebruikt.",
+      "Om de toegang te beëindigen, tik je op <strong>Intrekken</strong>."
+    ],
+    "after": [
+      "De toegang geldt tot de getoonde datum, of tot ze wordt ingetrokken of 90 dagen niet is gebruikt.",
+      "Om een agent voor de opdrachtregel te koppelen, tik je op <strong>Een agent koppelen</strong>, vul je de <strong>Koppelcode</strong> in die de tool toont, lees je wat hij kan doen en tik je op <strong>Toestaan</strong>. Sta dit alleen toe als je die tool net zelf hebt uitgevoerd."
+    ]
+  },
+  "codingSessions": {
+    "title": "Een programma codeersessies laten starten",
+    "text": [
+      "Dit wordt aangeboden voor je eigen actieve programma dat de machtiging <strong>Codeerwerk beheren</strong> heeft."
+    ],
+    "steps": [
+      "Open het programma via <strong>Programma's die als jou zijn aangemeld</strong>.",
+      "Kies onder <strong>Codeersessies starten</strong> een <strong>T3-omgeving</strong> en een <strong>Nessie-agent</strong>.",
+      "Tik op <strong>Starts toestaan</strong>. Om dit later in te trekken, tik je in dat blok op <strong>Intrekken</strong>."
+    ]
+  },
+  "organisationPrograms": {
+    "title": "Gekoppelde programma's voor de organisatie beheren",
+    "text": [
+      "Beheerders van de organisatie zien <strong>Gekoppelde agents van de organisatie</strong> op het tabblad <strong>Nessie MCP</strong> in Admin. Elk item toont voor wie het <strong>Werkt als</strong> en kan worden ingetrokken.",
+      "Als je <strong>Agent koppelen toestaan</strong> uitzet, worden er geen nieuwe programma's meer goedgekeurd. Programma's die al gekoppeld zijn, kunnen in de teams van de organisatie ook niets meer doen zolang deze optie uit staat."
+    ]
+  },
+  "audit": {
+    "title": "De auditlog doorzoeken",
+    "text": [
+      "Eigenaren en beheerders kunnen zien wie wat heeft gedaan. De log toont het team waarin je werkt, samen met vermeldingen over de organisatie als geheel. Om een ander team te zien, wissel je naar dat team."
+    ],
+    "steps": [
+      "Open <strong>Admin</strong> → <strong>Beveiliging</strong> → <strong>Auditlog</strong>.",
+      "Beperk de lijst met <strong>Wie</strong>, <strong>Wat</strong>, <strong>Waar</strong>, <strong>Van</strong> en <strong>Aan</strong>, en kies <strong>Alle</strong>, <strong>Geslaagd</strong>, <strong>Geweigerd</strong> of <strong>Mislukt</strong>.",
+      "Tik op een vermelding om die te openen. <strong>Filters wissen</strong> toont weer alles."
+    ],
+    "after": [
+      "<strong>Wie</strong> toont maximaal de 100 meest actieve personen en programma's."
+    ]
+  },
+  "entry": {
+    "title": "Een auditvermelding lezen",
+    "items": [
+      "<strong>What happened</strong>: wanneer, wie, wat, het resultaat en waarom, en het record, team, project of gesprek dat erbij betrokken was.",
+      "<strong>Details</strong>: alles wat verder bij de actie is vastgelegd.",
+      "<strong>Het record</strong>: de actiecode, de handelende partij, het verzoek, het IP-adres, de browser of app en het vermeldingsnummer.",
+      "<strong>Gerelateerd</strong>: andere vermeldingen van dezelfde persoon, of voor dezelfde actie."
+    ]
+  },
+  "verify": {
+    "title": "De auditlog controleren en exporteren",
+    "steps": [
+      "Tik op <strong>Integriteit controleren</strong>. Elke vermelding van de organisatie wordt vergeleken met de vermelding ervoor.",
+      "Lees het resultaat. Er staat dat alle vermeldingen zijn geverifieerd, hoeveel oudere vermeldingen er van vóór de verificatie zijn en die dus niet gecontroleerd kunnen worden, of waar de keten niet klopt. Tik op <strong>Die vermelding openen</strong> om haar te zien.",
+      "Om een kopie te maken, stel je je filters in en tik je op <strong>Exporteren</strong>. Je krijgt een CSV-bestand met elke overeenkomende vermelding, of met alle vermeldingen als er geen filter is ingesteld."
+    ],
+    "after": [
+      "Een keten die niet klopt, betekent dat een vermelding is gewijzigd, verwijderd, toegevoegd of verplaatst. Elke export wordt zelf ook in de log vastgelegd."
+    ]
+  },
+  "sharing": {
+    "title": "Het delen van documenten via een link beheren",
+    "text": [
+      "Met een link kan iemand een document openen zonder in te loggen. Dit is toegestaan, tenzij je het uitzet. Om een document te delen, zie <shareDocument>Een document delen via een link</shareDocument>."
+    ],
+    "steps": [
+      "Open <strong>Admin</strong> → <strong>Beveiliging</strong> → <strong>Documenten delen</strong>.",
+      "Zet voor de organisatie <strong>Delen via link toestaan</strong> aan. Teams volgen dit, tenzij ze anders kiezen. Zet <strong>Hetzelfde voor elk team</strong> aan om te voorkomen dat ze kiezen.",
+      "Zet voor het team waarin je werkt <strong>Delen via link toestaan in</strong> dat team aan of uit.",
+      "Controleer de lijst met wat via een link wordt gedeeld. Tik op <strong>Delen stopzetten</strong> om een link voor iedereen te beëindigen."
+    ],
+    "after": [
+      "Zolang delen uit staat, werken bestaande links niet."
+    ]
+  },
+  "words": {
+    "title": "Wat de woorden betekenen",
+    "terms": [
+      {
+        "term": "Sessie",
+        "meaning": "Een apparaat of browser waarop je bent aangemeld."
+      },
+      {
+        "term": "Toegangssleutel",
+        "meaning": "Een opgeslagen geheim dat Nessie en zijn agents kunnen gebruiken."
+      },
+      {
+        "term": "Geheimsleutel",
+        "meaning": "De naam van een toegangssleutel, gebruikt om te bepalen welke van de sleutels voorrang krijgt."
+      },
+      {
+        "term": "Gekoppeld programma",
+        "meaning": "Een programma dat je hebt toegestaan om in Nessie als jou te werken."
+      },
+      {
+        "term": "Geweigerd",
+        "meaning": "In de auditlog: er is iets geprobeerd dat niet is toegestaan."
+      }
+    ]
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "intro": "Jokaisella on Personal Assistant. Se on agentti, joka työskentelee vain sinulle, oikeuksillasi, joten voit pyytää sitä etsimään, kirjoittamaan, ajastamaan tai seuraamaan asioita ilman, että luot ensin agentin.",
+  "where": {
+    "title": "Mistä sen löytää",
+    "items": [
+      "<strong>Personal Assistant</strong> vasemmasta valikosta avaa keskustelusi sen kanssa.",
+      "Tämän keskustelun puhelupainike aloittaa äänipuhelun sen kanssa.",
+      "<strong>Ylläpito</strong> → <strong>Agentit</strong> → <strong>Minun</strong> avaa sen sivun. Nessie ylläpitää sitä, joten sen asetuksia ei voi muuttaa siellä. Voit valita mallin, jota se käyttää omissa keskusteluissasi."
+    ]
+  },
+  "holds": {
+    "title": "Mitä se voi tehdä",
+    "items": [
+      "Sillä on aina jokainen sisäänrakennettu työkalu, myös myöhemmin lisätyt, joten mitään ei tarvitse kytkeä päälle. Se lukee ja kirjoittaa dokumentteja, työskentelee tiketeillä ja projekteilla, hakee ihmisiä ja luo kanavia.",
+      "Se voi ajastaa työtä myöhemmäksi, luoda kokouslinkin ja aloittaa puhelun.",
+      "Se työskentelee oikeuksillasi. Se voi lukea vain sen, minkä sinä voit lukea, ei mitään enempää.",
+      "Se ei suunnittele eikä poista agentteja. Jos pyydät sitä, se ohjaa sinut Agenttisuunnittelijalle, jossa on linkki <strong>Jatka siellä</strong>.",
+      "Jos haluat käyttää jotakin tietokoneistasi, lisää se sen tietokoneen välilehdellä <strong>Agentit</strong>."
+    ],
+    "after": [
+      "Toimet, jotka vaativat ihmisen, kuten sähköpostin lähettäminen, odottavat edelleen, että hyväksyt ne kortilla. Katso <conversations>työskentely agentin kanssa</conversations>."
+    ]
+  },
+  "private": {
+    "title": "Yksityinen keskustelusi",
+    "items": [
+      "Vain sinä voit lukea sitä. Siellä avustaja voi käyttää kaikkea, minkä sinä voit lukea, ja sen kirjoittama pysyy sinun, kunnes jaat sen.",
+      "Asiat, jotka toistuvat, kuten toistuva aikataulu, saavat oman keskustelun kohdassa <strong>Käynnissä</strong>.",
+      "Jos sinun pitää hyväksyä jotakin etkä näe sitä keskustelua, kortti tulee myös tänne.",
+      "Muuttaaksesi sen muotokuvaa pyydä sitä. Vain sinä näet sen muotokuvan."
+    ]
+  },
+  "later": {
+    "title": "Aikataulut, triggerit ja seuranta",
+    "items": [
+      "Pyydä sitä tekemään jotain myöhemmin tai toistuvasti. Kysy, mitä olet ajastanut, tai pyydä sitä muuttamaan tai lopettamaan aikataulu. Katso <schedules>ajasta keskustelusta</schedules>.",
+      "Sen triggerit ovat aina yksityisiä. Avaa keskustelu sen kanssa muu kuin pääkeskustelu ja valitse <strong>Triggerit</strong>, niin näet, mitä sinne tulee.",
+      "Pyydä sitä kertomaan, kun jotain saapuu, kuten odottamasi sähköposti tai Slack-vastaus. Se seuraa ja puuttuu asiaan vain, kun vastaava viesti saapuu. Katso <watches>saa tiedon, kun jotain saapuu</watches>."
+    ]
+  },
+  "channel": {
+    "title": "Lisää avustajasi kanavalle",
+    "steps": [
+      "Avaa kanava, johon kuulut, ja valitse <strong>Tiedot</strong> → <strong>Agentit</strong>.",
+      "Paina <strong>Lisää avustajani</strong>. Kanavan ihmiset voivat nyt antaa sille tehtävän.",
+      "Poistaaksesi sen paina sen vieressä <strong>Poista kanavasta</strong>."
+    ],
+    "after": [
+      "Muut voivat kysyä siltä jaetusta keskustelusta. Yksityiset dokumenttisi pysyvät yksityisinä, ja siellä se voi tehdä vähemmän kuin omassa keskustelussasi sen kanssa. Jos se tarvitsee uuden valtuutuksen, poista se ja lisää se uudelleen."
+    ]
+  },
+  "accounts": {
+    "title": "Yhdistetyt tilit ja kirjautumiset",
+    "text": [
+      "Avaa tilivalikkosi → <strong>Asetuksesi</strong> → <strong>Yhdistetyt tilit</strong> yhdistääksesi postisi, kalenterisi, Slackin ja tekoälytilauksesi. Yhdistämäsi postilaatikko on avustajasi käytettävissä, ellet kytke sitä pois kohdassa <strong>Agentit, joilla on pääsy</strong>."
+    ],
+    "items": [
+      "<strong>Tallennetut selainkirjautumiset.</strong> Sivustot, joihin kirjaudut <strong>Henkilökohtaisessa</strong> selaimessasi, pysyvät kirjautuneina avustajallesi ja omille agenteillesi yksityisissä keskusteluissasi. Katso <signIns>kirjautumiset ja salasanat</signIns>.",
+      "<strong>Turvallinen syöttö.</strong> Kun sivu tarvitsee salasanan tai koodin, se lähettää kortin. Mitä kirjoitat, menee sivulle; avustaja ei näe sitä eikä sitä tallenneta keskusteluun.",
+      "Kysy sitä, mitkä selaintilit ja tekoälytilaukset olet yhdistänyt. Se kertoo, mitkä niistä ovat olemassa, ei koskaan niiden avaimia."
+    ]
+  },
+  "people": {
+    "title": "Etsi joku",
+    "text": [
+      "Pyydä avustajaasi etsimään joku tiimisi nykyisestä jäsenluettelosta, esimerkiksi kuka nimi kuuluu kenelle ennen kuin viestität hänelle. Se katsoo vain tiimiä, jossa työskentelet."
+    ]
+  },
+  "supervised": {
+    "title": "Jos olet valvottu jäsen",
+    "items": [
+      "Oma avustajasi on aina käytettävissäsi, eivätkä tiimisi ylläpitäjät voi lukea keskustelujasi sen kanssa.",
+      "Se noudattaa ylläpitäjiesi asettamia ohjeita ja aikoja.",
+      "Se ei voi käyttää sähköpostia, puheluita, sosiaalista mediaa, Asiakkaat-osiota, uutiskirjeitä, selainta tai yhdistettyjä sovelluksia, eikä se voi suunnitella agentteja. Se voi silti lukea omaa kalenteriasi ja tiimin viikkoa."
+    ],
+    "after": [
+      "Katso <supervision>valvotut jäsenet</supervision>. Tiimin ylläpitäjä voi myös pyytää omaa avustajaansa lisäämään jäsenelle ohjeen."
+    ]
+  },
+  "good": {
+    "title": "Hyvä tietää",
+    "items": [
+      "Avustaja kuuluu sinulle tiimissä, jossa työskentelet. Toisella tiimillä on oma keskustelunsa sen kanssa.",
+      "Jos haluat tehdä agentin, jota muut käyttävät, katso <agents>agentit</agents>."
+    ]
+  }
+}

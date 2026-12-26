@@ -1,0 +1,66 @@
+{
+  "goal": {
+    "title": "Ce veți face",
+    "text": [
+      "Trimiteți un singur e-mail unei liste scurte de contacte, verificați cine îl va primi înainte să plece și vedeți ce s-a trimis. Exemplul este cafeneaua Juniper Café, care anunță trei clienți fideli că este închisă luni."
+    ],
+    "items": [
+      "Un canal de e-mail în echipa selectată, care poate trimite. Ca să creați unul, <share>partajați o adresă de e-mail cu echipa</share> sau <email>conectați una</email>.",
+      "Ca să creați și să trimiteți un lot, trebuie să administrați acel canal sau să fiți proprietar ori administrator al organizației.",
+      "Fișe de clienți configurate pentru echipa dvs., ceea ce se întâmplă automat. Vezi <crm>Persoane de contact și CRM</crm> dacă o pagină spune altceva.",
+      "Trei adrese de e-mail pe care le puteți deschide, ca să vedeți mesajul sosind."
+    ]
+  },
+  "contacts": {
+    "title": "1. Adăugați contactele într-o listă",
+    "steps": [
+      "Deschideți <strong>Clienți</strong>, apăsați <strong>+</strong> lângă <strong>Contacte</strong> și alegeți <strong>Adăugați contacte</strong>. La <strong>Cum</strong>, alegeți <strong>Lipiți text</strong>.",
+      "La <strong>Text cu persoane</strong>, scrieți trei rânduri, fiecare cu un nume și una dintre adresele dvs. de e-mail: <strong>Sam Hill</strong>, <strong>Priya Nair</strong> și <strong>Tom Reed</strong>. Apăsați <strong>Găsiți contacte</strong>. Nessie arată persoanele pe care le-a citit, cu o bifă lângă fiecare.",
+      "La <strong>Adăugați în listă</strong>, alegeți <strong>Listă nouă…</strong> și introduceți <strong>Clienții cafenelei</strong> la <strong>Numele listei</strong>. Apăsați <strong>Adăugați 3 la Clienții cafenelei</strong>, apoi <strong>Gata</strong>."
+    ],
+    "after": [
+      "Lista apare sub <strong>Contacte</strong>. Adăugarea persoanelor nu trimite niciun mesaj."
+    ]
+  },
+  "write": {
+    "title": "2. Scrieți mesajul",
+    "text": [
+      "O închidere este ceva ce oamenii trebuie să știe, deci acest lot folosește scopul <strong>Serviciu</strong>. Folosiți <strong>Marketing</strong> pentru oferte și noutăți; el ajunge doar la persoanele al căror consimțământ pentru marketing este confirmat."
+    ],
+    "steps": [
+      "Deschideți <strong>Clienți</strong> › <strong>Outreach</strong> › <strong>Loturi</strong> și apăsați <strong>Lot nou</strong>.",
+      "Introduceți <strong>Închidere luni</strong> la <strong>Nume</strong>, alegeți canalul dvs. de e-mail la <strong>Trimite de la</strong>, alegeți <strong>Clienții cafenelei</strong> la <strong>Către</strong> și setați <strong>Scop</strong> pe <strong>Serviciu</strong>.",
+      "Lăsați <strong>Șablon</strong> pe <strong>Scriu propriul mesaj</strong>. Introduceți <strong>Închis luni</strong> ca <strong>Subiect</strong> și, în mesaj, scrieți <code>Hi {{first_name}}, Juniper Café is closed on Monday for repairs. We open again on Tuesday.</code>",
+      "Apăsați <strong>Creați ciorna</strong>. Se deschide pagina lotului, care salvează modificările pe măsură ce le faceți."
+    ]
+  },
+  "send": {
+    "title": "3. Verificați și trimiteți",
+    "steps": [
+      "Apăsați <strong>Revizuiește…</strong>. Nessie citește lista, apoi arată cine primește mesajul, cine nu și de ce, un exemplu cu un prenume real și costul estimat.",
+      "Citiți exemplul, apoi apăsați <strong>Trimite către 3 persoane</strong>. Un mesaj trimis nu mai poate fi retras."
+    ],
+    "after": [
+      "Mesajele pleacă câte câteva pe minut și puteți părăsi pagina."
+    ]
+  },
+  "check": {
+    "title": "Verificați că a funcționat",
+    "text": [
+      "Pagina lotului numără ce s-a trimis, iar <strong>Destinatari</strong> listează fiecare persoană cu ce s-a întâmplat. Când toate trei spun <strong>Trimis</strong>, uitați-vă în cele trei căsuțe de intrare. Trimis înseamnă că mesajul a fost predat furnizorului de e-mail; e-mailul nu confirmă livrarea."
+    ],
+    "items": [
+      "<strong>Canalul dvs. nu apare la Trimite de la.</strong> Nu poate trimite încă sau nu puteți răspunde pe el. <channel>Conectați o adresă de e-mail</channel> explică cum începe o adresă a echipei să trimită.",
+      "<strong>Cineva spune Netrimis.</strong> Motivul este lângă numele lui, de exemplu lipsa unui număr sau a unei adrese, sau faptul că a primit alt lot în ultimele 24 de ore. <follow>Urmăriți un lot cât timp se trimite</follow> are mai multe."
+    ]
+  },
+  "next": {
+    "title": "Ce urmează",
+    "items": [
+      "<templates>Păstrați formulările în șabloane</templates>",
+      "<outbox>Verificați mesajele pregătite de un agent, unul câte unul</outbox>",
+      "<inbox>Răspundeți la răspunsurile din căsuța de intrare Clienți</inbox>",
+      "<newsletter>Trimiteți primul dvs. buletin informativ</newsletter>"
+    ]
+  }
+}

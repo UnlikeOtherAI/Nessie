@@ -1,0 +1,69 @@
+{
+  "goal": {
+    "title": "What you will do",
+    "text": [
+      "You will write a ticket for a small change to a café’s website, have an agent start a coding session for it on your computer, and review the pull request that comes back. You start the session yourself from the project’s channel, so you see each part before you let an agent work tickets unattended."
+    ],
+    "items": [
+      "A computer of your own, connected to the team, with the café website’s repository on it. See <computer>Connect a Nessie Computer and let an agent use it</computer>.",
+      "<t3>T3 Code</t3> running on that computer, signed in to Claude Code or Codex, with the repository added as a project. The computer also needs to be able to push a branch and open a pull request on GitHub or Forgejo.",
+      "A project with a board, which you are a member of and can edit. See <project>Plan work on a board</project>.",
+      "An agent shared with the team, added to the project’s <channels>channel</channels> and allowed on your computer on its <computers>Agents tab</computers>. This tutorial calls it <strong>CTO</strong>. See <agent>Create your first agent</agent>.",
+      "A verified repository webhook in the project. Nessie will not start a T3 Code session without it. Setting it up needs an organisation owner or admin and an existing pull request linked to a ticket: follow <repository>Send GitHub or Forgejo reviews back to a coding session</repository>."
+    ]
+  },
+  "write": {
+    "title": "1. Write the ticket",
+    "steps": [
+      "Open the project’s board and press <strong>New task</strong>. The new ticket window opens.",
+      "In <strong>Title</strong>, type <strong>Add the Sunday opening hours</strong>.",
+      "In <strong>Description</strong>, type: “Show 10:00 to 16:00 for Sunday on the opening hours page. Keep the weekday hours as they are.”",
+      "Press <strong>Create task</strong>. The ticket appears on the board with a number made of your project’s abbreviation and a count, such as <strong>CAF-1</strong>."
+    ]
+  },
+  "start": {
+    "title": "2. Start the work",
+    "steps": [
+      "Open the project’s channel and press the <strong>Run on a computer</strong> button in the message box. A window with the same name opens.",
+      "Under <strong>Agent</strong>, choose <strong>CTO</strong>. Under <strong>What it may do</strong>, choose <strong>Local apps on this computer</strong>, and under <strong>Computer</strong>, select <strong>Private computer</strong>.",
+      "In <strong>Instruction</strong>, type: “Read ticket CAF-1. Start a T3 Code session in the café website repository to make the change, run the tests and open a pull request that names CAF-1. Tell me the address of the pull request.” Use your own ticket number.",
+      "Press <strong>Start computer run</strong>. Your instruction appears in the channel, and the agent answers once it has started the session."
+    ]
+  },
+  "follow": {
+    "title": "3. Follow the coding session",
+    "steps": [
+      "Open <strong>Dev</strong> in the sidebar and press <strong>T3 Sessions</strong> in its menu. The new session is listed, named after the project and the work.",
+      "Open the session. You see the instructions it received, what the coding agent wrote and each tool it ran. Wait until it reports the pull request."
+    ],
+    "after": [
+      "If the session asks for approval or a secret, open it in T3 Code and answer it there. To give it more instructions, type in the message field and press <strong>Send</strong>."
+    ]
+  },
+  "review": {
+    "title": "4. Review the pull request",
+    "steps": [
+      "Open the pull request at the address the agent or the session gave you, on GitHub or Forgejo. Read the changed files and the results of its checks.",
+      "If something needs to change, send the session a message that says what, then wait for it to push again. When you are satisfied, approve and merge the pull request.",
+      "Open the ticket on the board, paste the pull request’s address into the comment box and press <strong>Post</strong>. Then drag the ticket to <strong>Done</strong>."
+    ]
+  },
+  "check": {
+    "title": "Check it worked",
+    "text": [
+      "It worked if the merged pull request shows Sunday’s hours and names your ticket, and the ticket is in <strong>Done</strong>."
+    ],
+    "items": [
+      "The agent says to verify and enable a repository webhook. The webhook from the list at the top is missing or paused: follow <repository>the webhook steps</repository> and choose <strong>Resume</strong> on the trigger.",
+      "The agent says T3 Code is not running or cannot find a checkout. Open T3 Code on the computer, make sure the repository is one of its projects, and press <strong>Run on a computer</strong> again."
+    ]
+  },
+  "next": {
+    "title": "What next",
+    "items": [
+      "<devTickets>Follow ticket work in Dev</devTickets>.",
+      "<unattended>Let an agent work tickets while you are away</unattended>.",
+      "<factory>Set up a workflow with independent review</factory>."
+    ]
+  }
+}

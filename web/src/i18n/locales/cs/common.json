@@ -70,6 +70,9 @@
         "crm": {
           "label": "CRM a kanály pro zákazníky"
         },
+        "teamFinance": {
+          "label": "Finance týmu"
+        },
         "softwareFactory": {
           "label": "Softwarová dílna"
         },
@@ -96,9 +99,6 @@
         },
         "sharedDocuments": {
           "label": "Sdílené dokumenty"
-        },
-        "teamFinance": {
-          "label": "Finance týmu"
         },
         "employees": {
           "label": "Digitální zaměstnanci"
@@ -151,6 +151,7 @@
       "title": "Řešení",
       "sales": "Obchodní oddělení",
       "crm": "CRM a kanály pro zákazníky",
+      "teamFinance": "Finance týmu",
       "softwareFactory": "Softwarová dílna",
       "projectManagement": "Řízení projektů",
       "localAi": "Vlastní modely AI",
@@ -160,7 +161,6 @@
       "agents": "AI agenti",
       "support": "Zákaznická podpora",
       "sharedDocuments": "Sdílené dokumenty",
-      "teamFinance": "Finance týmu",
       "employees": "Digitální zaměstnanci",
       "industries": "Odvětví"
     },

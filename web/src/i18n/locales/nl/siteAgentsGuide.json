@@ -1,0 +1,169 @@
+{
+  "purpose": {
+    "title": "Waarvoor site-agents dienen",
+    "text": [
+      "Een site-agent is een chatassistent die je aan een website of webproduct toevoegt. Hij helpt de persoon met de pagina waarop die zich bevindt: hij kan de pagina uitleggen, velden invullen en de bedieningselementen gebruiken terwijl de persoon meekijkt.",
+      "Elke site heeft zijn eigen agent en instelling, en je voegt één regel script aan de site toe."
+    ]
+  },
+  "where": {
+    "title": "Waar je ze vindt",
+    "text": [
+      "Wissel naar het team dat de site-agent gaat beheren, open <strong>Admin</strong> en kies <strong>Site-agents</strong>. Het is ook een tabblad naast je agents. De lijst toont per agent de <strong>Productnaam</strong>, het <strong>Siteadres</strong> en de <strong>Status</strong>."
+    ]
+  },
+  "before": {
+    "title": "Voordat je begint",
+    "items": [
+      "Je moet eigenaar of beheerder van de organisatie zijn. Elke site-agent hoort bij het team dat je hebt gekozen.",
+      "Je hebt een site nodig die via HTTPS wordt aangeboden, en waarvan je de pagina's en het content security policy kunt wijzigen.",
+      "Mensen die de chat gebruiken, hebben een Nessie-account en een team nodig, tenzij je product zijn eigen bezoekers verifieert. Dat wordt hieronder beschreven."
+    ]
+  },
+  "add": {
+    "title": "Een site-agent toevoegen",
+    "steps": [
+      "Kies in <strong>Site-agents</strong> de optie <strong>Site-agent toevoegen</strong>.",
+      "Vul de <strong>Productnaam</strong> in, 2 tot 80 tekens. De chat voor bezoekers kent de agent bij deze naam.",
+      "Vul het <strong>Siteadres</strong> in: de exacte oorsprong van je site, zoals beschreven onder Welke adressen werken.",
+      "Zet <strong>Beschikbaar in Nessie</strong> aan als je team ook in Nessie met deze agent wil chatten en hem hulpmiddelen of schema's wil geven. <strong>Agent openen</strong> brengt je dan naar zijn instellingen.",
+      "Voeg <strong>Installatienotities</strong> toe als je notities over de site voor beheerders wilt bijhouden. De chat op je site leest ze niet.",
+      "Kies <strong>Instelling opslaan</strong>. Om het later te wijzigen, open je de agent, bewerk je de <strong>Productinstelling</strong> en kies je <strong>Wijzigingen opslaan</strong>."
+    ],
+    "after": [
+      "Opslaan start geen proefperiode en geen abonnement."
+    ]
+  },
+  "install": {
+    "title": "Het script op je site zetten",
+    "steps": [
+      "Open de site-agent en zoek <strong>Installeren op je site</strong>.",
+      "Kopieer het <strong>Installatiescript</strong>. Het ziet eruit als de regel hieronder, met je eigen installatie-id in plaats van de tijdelijke aanduiding.",
+      "Voeg het toe aan de pagina's waar mensen hulp moeten kunnen vragen, en laad dan een van die pagina's."
+    ],
+    "after": [
+      "Standaard toont het script een eigen knop die de chat opent. Wil je de chat in een element van jezelf plaatsen, voeg dan <code>data-mount</code> toe met de id van dat element en <code>data-launcher=\"false\"</code>. Het script kan op elk aantal pagina's worden geladen; een nieuwe volledige paginalading start een nieuwe chat."
+    ]
+  },
+  "address": {
+    "title": "Welke adressen werken",
+    "items": [
+      "Gebruik de exacte oorsprong: <code>https://</code>, de hostnaam en, alleen als het niet de gebruikelijke is, de poort.",
+      "Laat paden, queryreeksen en jokertekens weg. Een slash aan het eind wordt geaccepteerd.",
+      "Elk subdomein is een apart adres. Een script dat voor het ene is geregistreerd, werkt niet op een ander.",
+      "Het adres moet HTTPS gebruiken."
+    ]
+  },
+  "policy": {
+    "title": "Het toestaan in je content security policy",
+    "text": [
+      "Als je site een content security policy verstuurt, moet die het script, de verbinding met de API en het chatframe toestaan. Bij Nessie Cloud zijn dat deze items:"
+    ],
+    "after": [
+      "De chatknop gebruikt ook inline-stijlen, dus een beleid dat die verbiedt, moet ze voor de knop toestaan, anders wordt hij niet goed getoond. Als je Nessie zelf host, gebruik je je eigen adressen van de API en de webapp."
+    ]
+  },
+  "signIn": {
+    "title": "Hoe een bezoeker inlogt",
+    "steps": [
+      "De bezoeker opent de chat en ziet <strong>Log in om de chat te gebruiken.</strong> Hij tikt op <strong>Inloggen</strong>.",
+      "In het venster <strong>Nessie-chat verbinden</strong> logt hij in met UnlikeOtherAI, kiest hij een <strong>Team</strong> en tikt hij op <strong>Doorgaan</strong>.",
+      "Hij keert terug naar de site en kan zijn vraag stellen."
+    ],
+    "after": [
+      "Je site ontvangt nooit de inloggegevens of het profiel van de bezoeker. Een site waarvan het eigen inloggen met dat van Nessie werkt, kan het team dat de persoon al heeft gekozen doorgeven, zodat de stappen overgeslagen worden. Je ontwikkelaars moeten die koppeling bouwen."
+    ]
+  },
+  "visitors": {
+    "title": "Bezoekers van je eigen product toelaten",
+    "text": [
+      "Bezoekers zonder Nessie-account kunnen hulp op de pagina krijgen als je product hen al heeft geverifieerd. Dit vraagt werk van je ontwikkelaars: de server van het product moet kortlevende tokens ondertekenen met een privésleutel die past bij de publieke sleutel die je hier registreert."
+    ],
+    "steps": [
+      "Log als beheerder met UnlikeOtherAI in op Nessie en open de site-agent.",
+      "Vul onder <strong>Geverifieerde bezoekers van het product</strong> de <strong>Ondoorzichtige verwijzing naar de productklant</strong> in: 16 tot 128 letters, cijfers, koppeltekens of underscores die de klant in je product aanduiden.",
+      "Plak de <strong>Publieke ondertekeningssleutel (JWK)</strong>, een publieke RSA-sleutel.",
+      "Kies <strong>Bezoekers van het product autoriseren</strong>."
+    ],
+    "after": [
+      "De AI-tegoeden van je team betalen voor deze bezoekers. Zij krijgen hulp bij de pagina, en hun gesprekken worden door Nessie opgeslagen. Vernieuw de autorisatie wanneer Nessie zegt dat dat nodig is. <strong>Bezoekers van het product uitschakelen</strong> beëindigt het."
+    ]
+  },
+  "abilities": {
+    "title": "Wat de agent op een pagina kan doen",
+    "items": [
+      "Lees wat er op de huidige pagina zichtbaar is en volg zichtbare links op dezelfde site.",
+      "Vul velden in en gebruik knoppen en andere bedieningselementen, één stap tegelijk.",
+      "Gebruik acties die je ontwikkelaars voor de pagina hebben geregistreerd.",
+      "Toon de persoon een afbeelding van de huidige weergave. De assistent zelf kan de afbeelding niet zien."
+    ],
+    "after": [
+      "Hij werkt met de eigen toegang van de bezoeker tot je site. Verborgen, privé-, wachtwoord- en betaalkaartvelden worden overgeslagen. Hij kan geen pagina's lezen waar de persoon niet op staat en kan je server niet rechtstreeks aanroepen. Dat iets op de pagina is gedaan, betekent niet dat je product het heeft opgeslagen, dus vraag mensen belangrijke wijzigingen te controleren."
+    ]
+  },
+  "teaching": {
+    "title": "Leer hem een procedure",
+    "text": [
+      "Een eigenaar of beheerder van de organisatie van het team dat de site-agent beheert, kan hem leren hoe hij een taak op de site uitvoert. Chats van anderen gebruiken dan wat is opgeslagen."
+    ],
+    "steps": [
+      "Open de chat op je site, aangemeld met het team dat de agent beheert. Je ziet <strong>Leren staat aan. Procedures worden gecontroleerd op privégegevens voordat ze worden opgeslagen.</strong>",
+      "Leg de taak uit en vraag de assistent te onthouden hoe hij die uitvoert.",
+      "Lees de stappen die hij voorstelt en kies <strong>Procedure opslaan</strong>."
+    ],
+    "after": [
+      "Nessie controleert eerst de tekst op privégegevens. Kan het die niet veilig maken, dan staat er <strong>Deze procedure kon niet worden opgeslagen. Verwijder privégegevens en probeer het opnieuw.</strong> Een opgeslagen procedure beschrijft bedieningselementen en stappen, niet klanten of gegevens. Wanneer de acties op de pagina veranderen, leer hem het opnieuw."
+    ]
+  },
+  "pays": {
+    "title": "Wie betaalt voor het AI-gebruik",
+    "items": [
+      "Voor een aangemelde Nessie-gebruiker betaalt het team dat hij heeft gekozen, volgens de eigen model- en tegoedregels.",
+      "Voor de eigen bezoekers van je product betaalt het team dat hen heeft geautoriseerd.",
+      "Het controleren van een procedure voordat die wordt opgeslagen, gebruikt ook betaalde AI-verzoeken, ook als die worden geweigerd.",
+      "Als het tegoed op is, toont de chat een factureringsbericht. Iemand die de facturering beheert, kan tegoed toevoegen, en andere leden kunnen erom vragen."
+    ],
+    "after": [
+      "Een sessie kan op één site-agent binnen tien minuten 60 verzoeken en procedurecontroles doen. Eén verzoek kan tot 24 stappen duren."
+    ]
+  },
+  "remove": {
+    "title": "Een site-agent verwijderen",
+    "steps": [
+      "Open de site-agent en kies <strong>Installatie verwijderen</strong>.",
+      "Bevestig met <strong>Installatie verwijderen</strong>."
+    ],
+    "after": [
+      "Dit verwijdert de site-agent en zijn installatie, en het installatiescript maakt geen verbinding meer. Verwijder ook het script van je site."
+    ]
+  },
+  "words": {
+    "title": "Wat de woorden betekenen",
+    "terms": [
+      {
+        "term": "Site-agent",
+        "meaning": "Eén agent en zijn installatie voor één site."
+      },
+      {
+        "term": "Installatiescript",
+        "meaning": "De regel code die de chat op je site zet. De id erin identificeert de installatie en geeft op zichzelf geen toegang."
+      },
+      {
+        "term": "Oorsprong",
+        "meaning": "Het begin van een webadres: het protocol, de hostnaam en de poort, zonder pad."
+      },
+      {
+        "term": "Procedure",
+        "meaning": "Opgeslagen, algemene stappen om een taak op je site uit te voeren."
+      }
+    ]
+  },
+  "good": {
+    "title": "Goed om te weten",
+    "items": [
+      "Voor mensen die bij Nessie zijn aangemeld, duurt de chat zolang de browsersessie duurt, en Nessie bewaart geen transcript.",
+      "De chat op je site gebruikt de documenten, herinneringen, hulpmiddelen of privé-instructies van de agent niet, ook niet als de agent in Nessie beschikbaar is.",
+      "Een aparte site-agent voor elk product houdt hun installatie en toegang gescheiden."
+    ]
+  }
+}

@@ -1,0 +1,243 @@
+{
+  "purpose": {
+    "title": "Kam skirta darbo užmokestis",
+    "text": [
+      "Darbo užmokesčio skiltyje saugoma, kam mokate ir kokiomis sąlygomis, sudaromas kiekvienas mokėjimo ciklas, jis patikrinamas ir patvirtinamas, o išmokami atlyginimų lapeliai. Pinigus pervedate iš savo banko, o deklaracijas pateikiate patys arba per savo algų paslaugų teikėją; Nessie nei viena, nei kita nedaro."
+    ]
+  },
+  "where": {
+    "title": "Kur tai rasti",
+    "items": [
+      "Savo komandoje atidarykite <strong>Finansai</strong>. Mokėjimo ciklams pasirinkite <strong>Payroll</strong>, asmenims ir sutartims – <strong>Asmenys, gaunantys atlyginimą</strong>, valandoms ir atostogoms – <strong>Laikas ir nebuvimai</strong>.",
+      "Jūsų pačių atlyginimų lapeliai, duomenys ir valandos yra skiltyje <strong>Finansai</strong> › <strong>Mano darbo užmokestis ir išlaidos</strong>.",
+      "Darbdaviai, skyriai, patvirtinimo taisyklės ir algų vaidmenys yra <strong>Finansų nustatymuose</strong>, kuriuos atidarote iš Finansų meniu arba skiltyje <strong>Administravimas</strong>."
+    ]
+  },
+  "before": {
+    "title": "Prieš pradedant",
+    "text": [
+      "Priimkite Finansų sąlygas ir patikrinkite, ar Finansai jums prieinami: žr. <finance>Finansai: pradžia</finance>. Asmuo, kuris meniu mato Finansus, vis tiek neturi prieigos prie atlyginimų, kol neturi algų vaidmens."
+    ]
+  },
+  "setup": {
+    "title": "Nustatykite darbdavius ir skyrius",
+    "text": [
+      "Jums reikia vaidmens <strong>Payroll setup</strong>. Kiekvienas darbdavys – tai vienas verslas, kuris moka žmonėms."
+    ],
+    "steps": [
+      "Atidarykite <strong>Finansų nustatymai</strong> › <strong>Nustatykite darbdavius ir skyrius</strong> ir pasirinkite <strong>Pridėti darbdavį</strong>.",
+      "Pasirinkite <strong>Šalis</strong> (vieną iš 27 ES šalių ar Jungtinę Karalystę), tada <strong>Tęsti</strong>. Darbdavio šalies vėliau pakeisti negalima; vietoj to pridėkite kitą darbdavį.",
+      "Įveskite <strong>Juridinis pavadinimas</strong>, <strong>Algų registracijos numeris</strong> ir <strong>Algų paslaugų teikėjas</strong>, tada pasirinkite <strong>Tęsti</strong>.",
+      "Nustatykite <strong>Mokėjimo ciklą</strong> (mėnesinį arba savaitinį), mokėjimo dieną, ką daryti, kai mokėjimo diena <strong>Patenka į savaitgalį</strong>, ir datą <strong>Galioja nuo</strong>, tada pasirinkite <strong>Išsaugoti</strong>.",
+      "Vėl atidarykite darbdavį, kad pridėtumėte skyrius: įveskite <strong>Pavadinimą</strong> ir <strong>Sąnaudų kodą</strong> ir pasirinkite <strong>Pridėti skyrių</strong>. Pašalinus skyrių, kuriame yra žmonių, bus paklausta, kur juos perkelti."
+    ],
+    "after": [
+      "Skiltyje <strong>Finansų nustatymai</strong> › <strong>Darbo užmokestis</strong> įjunkite arba išjunkite <strong>Patvirtinti turi antras asmuo</strong>, nustatykite <strong>Kitoks nei paskutinį kartą (%)</strong> ir išsaugokite <strong>Reguliarius elementus</strong> (pajamas, išskaitas ar darbdavio išlaidas, kurias pridedate prie mokėjimo ciklų pagal pavadinimą). Kiekvienas mokėjimo ciklas išlaiko patvirtinimo taisyklę, su kuria buvo pradėtas."
+    ]
+  },
+  "roles": {
+    "title": "Vaidmenys",
+    "text": [
+      "Algų vaidmenys atskiri nuo kasos knygos vaidmenų. Kad suteiktumėte vaidmenį, atidarykite <strong>Finansų nustatymai</strong> › <strong>Prieiga</strong>, raskite <strong>Darbo užmokesčio vaidmenys</strong>, pasirinkite <strong>Komandos narys</strong>, pažymėkite vaidmenis ir pasirinkite <strong>Išsaugoti vaidmenį</strong>. Patvirtintojui pasirinkite ir skyrius, kuriems jis atsakingas, arba <strong>Visi skyriai, įskaitant asmenis be skyriaus</strong>. Norėdami pašalinti vaidmenį, nuimkite žymę ir išsaugokite.",
+      "Komandos administratorius, kuriam suteikti algų įgaliojimai, arba platformos administratorius gali priskirti vaidmenis. Suteikus algų vaidmenį, tas asmuo gali matyti, kiek kiti žmonės gauna."
+    ],
+    "terms": [
+      {
+        "term": "Algų vadybininkas",
+        "meaning": "Rengia darbo užmokestį: asmenis, sutartis ir mokėjimo ciklus."
+      },
+      {
+        "term": "Algų tvirtintojas",
+        "meaning": "Peržiūri ir patvirtina mokėjimo ciklus jam priskirtiems skyriams."
+      },
+      {
+        "term": "Algų nustatymai",
+        "meaning": "Nustato darbdavius, skyrius, patvirtinimo taisykles ir reguliarius elementus."
+      },
+      {
+        "term": "Buhalteris (tik skaitymas)",
+        "meaning": "Skaito darbo užmokesčio įrašus, bet jų nekeičia."
+      }
+    ],
+    "after": [
+      "Vienas asmuo gali turėti kelis vaidmenis. Darbo dokumentams atsisiųsti reikia atskiro eksporto leidimo."
+    ]
+  },
+  "singleAdmin": {
+    "title": "Jei esate vienintelis administratorius",
+    "text": [
+      "Jei esate vienintelis komandos savininkas ar administratorius, galite patys sau suteikti algų vaidmenis."
+    ],
+    "steps": [
+      "Atidarykite <strong>Finansų nustatymai</strong> › <strong>Prieiga</strong> ir skiltyje <strong>Darbo užmokesčio vaidmenys</strong> kaip komandos narį pasirinkite <strong>Aš pats</strong>.",
+      "Pažymėkite <strong>Atlyginimų tvarkytojas</strong>, kad galėtumėte rengti mokėjimo ciklus, ir <strong>Payroll setup</strong>, kad galėtumėte konfigūruoti darbdavius. Jei norite patvirtinti savo paties ciklus, pažymėkite ir <strong>Atlyginimų tvirtintojas</strong>.",
+      "Pasirinkite <strong>Išsaugoti vaidmenį</strong>.",
+      "Prieš pradėdami pirmąjį mokėjimo ciklą, atidarykite <strong>Finansų nustatymai</strong> › <strong>Darbo užmokestis</strong> ir išjunkite <strong>Patvirtinti turi antras asmuo</strong>."
+    ],
+    "after": [
+      "Kai ši nuostata įjungta, asmuo, parengęs ciklą, jo patvirtinti negali. Pakeitus nuostatą, jau egzistuojantys ciklai nepasikeičia."
+    ]
+  },
+  "people": {
+    "title": "Pridėkite žmones, kuriems mokate",
+    "steps": [
+      "Skiltyje <strong>Finansai</strong> atidarykite <strong>Asmenys, gaunantys atlyginimą</strong> ir pasirinkite <strong>Pridėti asmenį</strong>.",
+      "Pasirinkite darbdavį, įveskite <strong>Darbo užmokesčio numeris</strong> ir <strong>Vardas algalapiuose</strong>. Jei norite, naudokite <strong>Susieti komandos narį (nebūtina)</strong>, kad jis galėtų prisijungti ir matyti savo įrašus. Pasirinkite <strong>Pridėti asmenį</strong>.",
+      "Asmens puslapyje pasirinkite <strong>Keisti atlyginimą ar sutartį</strong>. Įveskite datą, nuo kurios sąlygos galioja, pareigas, šalį, valiutą, <strong>Mokėjimo dažnumas</strong>, <strong>Bazinis atlyginimas už mokėjimo laikotarpį</strong> ir priežastį, tada pasirinkite <strong>Išsaugoti sutarties sąlygas</strong>."
+    ],
+    "after": [
+      "Vėliau atlyginimų lapelio vardą galite pataisyti pasirinkę <strong>Redaguoti atlyginimų lapelio vardą</strong> ir nurodę priežastį. Jau išduoti atlyginimų lapeliai išlieka su vardu, su kuriuo buvo išduoti.",
+      "Susietas narys mato atlyginimų lapelius, išrašytus, kol jis susietas. <strong>Keisti komandos narį</strong> pakeičia susiejimą, o jį pašalinus prieiga nutrūksta."
+    ]
+  },
+  "payRuns": {
+    "title": "Skaičiuoti darbo užmokestį",
+    "steps": [
+      "Skiltyje <strong>Payroll</strong> pasirinkite <strong>Pradėti mokėjimo ciklą</strong> ir pažymėkite darbdavį. Patikrinkite siūlomas savaitines ar mėnesines datas, prireikus pakeiskite laikotarpį ir <strong>Mokėjimo diena</strong>, pasirinkite valiutą. Jei tai JK darbo užmokestis, patikrinkite ir <strong>Mokėjimo data mokesčiams JK</strong>, kuri naudojama PAYE.",
+      "Atidarykite kiekvieną asmenį ir įrašykite jo mokėjimą. Pasirinkite <strong>Įvesti sumas rankiniu būdu</strong> ir nurodykite, iš kur paimti skaičiai, naudokite <strong>Apskaičiuoti atlyginimą</strong>, kai Nessie gali apskaičiuoti, arba įkelkite sumas iš failo. Norėdami naudoti reguliarų elementą, pasirinkite <strong>Pridėti reguliarų atlyginimo elementą</strong> ir įveskite jo sumą.",
+      "Atidarykite <strong>Kas pasikeitė</strong>, kad palygintumėte gautus mokėjimus su paskutiniu baigtu ciklu tam pačiam darbdaviui ir valiutai, ir <strong>Sumos</strong>, kad pamatytumėte skyrių tarpines sumas. Matote tik tuos asmenis ir sumas, prie kurių turite prieigą.",
+      "Prieš patvirtinimą įtraukite visus tinkamus arba neįtraukite jų su priežastimi: <strong>Šiam laikotarpiui nėra mokėtina</strong> arba <strong>Bus mokama vėliau</strong>, ir pridėkite pastabą.",
+      "Pasirinkite <strong>Patvirtinti mokėjimo ciklą</strong> ir patvirtinkite, kad patikrinote sumas.",
+      "Pasirinkite <strong>Baigti ir išduoti atlyginimų lapelius</strong>. Tai užrakina sumas ir išduoda atlyginimų lapelius."
+    ],
+    "after": [
+      "Skirtukas <strong>Reikia dėmesio</strong> darbo užmokesčio puslapyje rodo ciklus, laukiančius jūsų patvirtinimo, patvirtintus ciklus, kuriuos galima baigti, ir asmenis, kuriems reikia duomenų.",
+      "Atidėtam atlyginimui atidarykite tęstinį veiksmą pirminiam laikotarpiui iš <strong>Reikia dėmesio</strong>. Jei atlyginimų lapelis jau apima persidengiančias datas, peržiūrėkite jį, tada pasirinkite <strong>Įvesti likusį atlyginimą</strong> arba <strong>Patvirtinti, kad atlyginimų lapeliai apima visą mokėjimą</strong> ir įrašykite priežastį."
+    ]
+  },
+  "time": {
+    "title": "Fiksuokite darbo valandas ir nebuvimus",
+    "steps": [
+      "Atidarykite <strong>Finansai</strong> › <strong>Laikas ir nebuvimai</strong> ir pasirinkite <strong>Mokėjimo laikotarpis</strong> ir asmenį.",
+      "Kiekvienai dienai įveskite įprastas valandas, papildomas valandas arba nebuvimą ir pasirinkite <strong>Išsaugoti dieną</strong>. Valandinius įkainius nustatykite asmens sutartyje skiltyje <strong>Valandiniai įkainiai ir laikas</strong>.",
+      "Patikrinkite įrašus ir pasirinkite <strong>Patvirtinti valandas mokėjimui</strong>."
+    ],
+    "after": [
+      "Norėdami įrašyti savo laiką, atidarykite <strong>Finansai</strong> › <strong>Mano darbo užmokestis ir išlaidos</strong> › <strong>Laikas ir nebuvimai</strong> ir, kai valandos užpildytos, pasirinkite <strong>Patvirtinti mano valandas</strong>. Skirtukas atsiranda, kai jums yra mokėjimo laikotarpis.",
+      "Mokėjimo laikotarpis, kurį jau panaudojo mokėjimo ciklas, yra užrakintas.",
+      "Norėdami įkelti valandas iš failo, pasirinkite <strong>Įkelti valandas</strong>, tada sekite <import>toliau pateiktus importavimo žingsnius</import>. Suderinkite algų numerį, datą ir valandas, o kiekvieną papildomų valandų stulpelį pavadinkite pagal sutartą įkainį."
+    ]
+  },
+  "import": {
+    "title": "Importuokite asmenis, valandas ar mokėjimo sumas",
+    "text": [
+      "Įklijuokite langelius arba pasirinkite UTF-8 CSV, TSV ar vieno lapo XLSX failą su stulpelių antraštėmis. Faile gali būti iki 200 eilučių, 32 stulpelių ir 256 KiB. Pirmiausia išsaugokite formules kaip reikšmes."
+    ],
+    "steps": [
+      "Asmenims ir sutartims atidarykite <strong>Asmenys, gaunantys atlyginimą</strong> ir pasirinkite <strong>Importuoti asmenis</strong>. Sumoms iš savo algų paslaugų teikėjo atidarykite mokėjimo ciklo juodraštį ir pasirinkite <strong>Įkelti sumas</strong>.",
+      "Pasirinkite failą arba įklijuokite langelius, tada pasirinkite <strong>Suderinti stulpelius</strong> ir nurodykite, ką kiekvienas stulpelis reiškia.",
+      "Pasirinkite <strong>Tikrinti</strong>, ištaisykite arba praleiskite eilutes, kurias pažymėjo Nessie, ir pasirinkite <strong>Importuoti</strong>. Eilutei, kuri sukuria naują asmenį, galite susieti dabartinės komandos narį."
+    ],
+    "after": [
+      "<strong>Ankstesni importai</strong> išsaugo pradinius failus. Asmenų importą galite atšaukti, kol niekas nenaudoja jo įrašų. Ciklo istorijoje išvardyti jo sumų ir valandų importai; kol importuoti įrašai nepakeisti ir ciklas dar juodraštis, pasirinkite <strong>Atšaukti šį importą</strong>."
+    ]
+  },
+  "corrections": {
+    "title": "Ištaisykite klaidą",
+    "text": [
+      "Pasirinkite pagal tai, kas buvo neteisinga: sutarties sąlygos ar baigto ciklo sumos."
+    ],
+    "steps": [
+      "Neteisingų sąlygų atveju atidarykite asmenį skiltyje <strong>Asmenys, gaunantys atlyginimą</strong> ir pasirinkite <strong>Ištaisyti klaidą</strong>. Pasirinkite versiją, įveskite teisingus duomenis ir nurodykite priežastį. Nessie išvardija užrakintus mokėjimo ciklus, kuriuose naudotos senos sąlygos; baigtam ciklui pasirinkite <strong>Paruošti korekciją</strong>.",
+      "Jei neteisingos sumos, atidarykite baigtą ciklą, pasirinkite <strong>Ištaisyti šį ciklą</strong>, nurodykite priežastį ir pasirinkite <strong>Sukurti korekciją</strong>.",
+      "Korekcijos juodraštyje įveskite tik skirtumą; kad sumažintumėte eilutę, įveskite neigiamą sumą. Tada patvirtinkite ir baikite jį kaip bet kurį ciklą."
+    ],
+    "after": [
+      "Pirminiai atlyginimų lapeliai lieka tokie, kokie išduoti. Jei sąlygos pasikeitė nuo tam tikros datos ir nebuvo neteisingos, pasirinkite <strong>Pasikeitė nuo datos</strong>, o ne <strong>Ištaisyti klaidą</strong>."
+    ]
+  },
+  "payments": {
+    "title": "Įrašykite, kam jau sumokėta",
+    "text": [
+      "Pirmiausia mokėkite iš savo banko. Nessie pinigų nesiunčia."
+    ],
+    "steps": [
+      "Atidarykite baigtą ciklą ir skirtuką <strong>Mokėjimai</strong>. Jei norite mokėjimų sąrašo bankui, pasirinkite <strong>Atsisiųsti mokėjimų sąrašą</strong>.",
+      "Pasirinkite <strong>Pažymėti kaip sumokėta</strong> ir nuimkite žymę nuo tų, kuriems dar nesumokėjote.",
+      "Įveskite datą, naudotos sąskaitos pavadinimą ir mokėjimo nuorodą, jei turite, tada pasirinkite <strong>Išsaugoti mokėjimo įrašą</strong>. Šiuose laukuose neįrašykite pilnų sąskaitų numerių."
+    ],
+    "after": [
+      "Norėdami atšaukti įrašą, pasirinkite <strong>Atšaukti „pažymėta kaip sumokėta“</strong> ir nurodykite priežastį. Pirminis įrašas išlieka skiltyje <strong>Mokėjimų istorija</strong>. Mokėjimo data naudoja Finansų knygos ataskaitų laiko juostą, o kol ji nenustatyta, tai UTC. Mokesčiai ir draudimo įmokos, skolingos valdžios institucijoms, čia neįrašomi."
+    ]
+  },
+  "payslips": {
+    "title": "Raskite savo atlyginimo lapus",
+    "steps": [
+      "Atidarykite <strong>Finansai</strong> › <strong>Mano darbo užmokestis ir išlaidos</strong> › <strong>Atlyginimų lapeliai</strong>.",
+      "Skiltyje <strong>Patvirtinkite, kad esate jūs</strong> pasirinkite <strong>Siųsti kodą</strong> ir įveskite šešių skaitmenų kodą iš savo prisijungimo paslaugos, o jei paprašoma – ir autentifikatoriaus kodą.",
+      "Atidarykite mokėjimo laikotarpį, kad pamatytumėte atlyginimų lapelį, arba pasirinkite <strong>Atsisiųsti atlyginimų lapelį</strong>."
+    ],
+    "after": [
+      "Skirtukas atsiranda, kai išduoti atlyginimų lapeliai susieti su jūsų prisijungimu. Algų darbuotojai kitų žmonių atlyginimų lapelius gali atidaryti iš baigto ciklo; savo – atidaro čia."
+    ]
+  },
+  "myDetails": {
+    "title": "Patikrinkite savo darbo užmokesčio duomenis",
+    "steps": [
+      "Atidarykite <strong>Finansai</strong> › <strong>Mano darbo užmokestis ir išlaidos</strong> › <strong>Mano duomenys</strong> ir patvirtinkite savo tapatybę.",
+      "Norėdami pranešti apie pasikeitimą, pasirinkite <strong>Pranešti algų skyriui, kad kas nors pasikeitė</strong>, pasirinkite <strong>Vardas algalapiuose</strong>, <strong>Mokesčiai ar draudimas</strong> arba <strong>Kita</strong>, nurodykite, koks turėtų būti duomenų, ir pridėkite datą, jei ją žinote, tada pasirinkite <strong>Siųsti algų skyriui</strong>.",
+      "Rezultatą sekite skiltyje <strong>Pakeitimų prašymai</strong>. Kol prašymas laukia, galite jį <strong>Atšaukti</strong>."
+    ],
+    "after": [
+      "Prašymą gali perskaityti tik jūsų algų komanda. Banko ar adreso pakeitimų klauskite algų skyriaus įprastu saugiu kanalu. Algų darbuotojai prašymus peržiūri skiltyje <strong>Asmenys, gaunantys atlyginimą</strong>."
+    ]
+  },
+  "countryRules": {
+    "title": "Ką Nessie apskaičiuoja kiekvienai šaliai",
+    "text": [
+      "Visada galite įvesti savo algų paslaugų teikėjo skaičius. Nessie taip pat turi skaičiavimo taisykles visoms 27 ES šalims ir Jungtinei Karalystei, bet kiekviena apima vieną siaurą, dažną atvejį 2026 m. (Jungtinėje Karalystėje – 2026–27 mokestinius metus). Tai, kad šalis įtraukta į sąrašą, nereiškia, kad jūsų darbuotojas jai tinka.",
+      "Skaičiavimui reikia pilno kalendorinio mėnesio arba pilnos savaitės Airijai ir Jungtinei Karalystei, ir bazinio atlyginimo, kuris yra visas bruto grynasis mokėjimas už tą išmoką. Kai kurioms šalims taip pat reikia, kad mokėjimo diena patektų į dirbtą mėnesį. Jungtinės Karalystės taisyklės ima paprastą savaitinį ar mėnesinį atlyginimą asmenims, kurie nėra direktoriai, ir neįtraukia pensijų, paskolų ir nereguliarių išmokų. Vokietijos taisyklės apima Bavariją, mokesčių klasę I ir vieną sveikatos draudikę."
+    ],
+    "steps": [
+      "Asmens puslapyje atidarykite <strong>Mokesčių ir draudimo duomenys</strong>, atsakykite į klausimus pagal jo šalį, nurodykite, iš kur gauta informacija, ir pasirinkite <strong>Išsaugoti duomenis</strong>.",
+      "Juodraštyje atidarykite asmenį ir skiltyje <strong>Apskaičiuoti atlyginimą</strong> pasirinkite <strong>Peržiūrėti skaičiavimą</strong>.",
+      "Patikrinkite skaičius ir pasirinkite <strong>Naudoti šias sumas</strong>. Jei Nessie negali apskaičiuoti, ji nurodo priežastį arba išvardija, ko trūksta; tokiu atveju įveskite algų paslaugų teikėjo skaičius rankiniu būdu."
+    ],
+    "after": [
+      "Prieš patvirtindami patikrinkite apskaičiuotus skaičius. Kai kurios taisyklės galioja tik daliai 2026 m. Korekcijos ciklui skaičiavimas nesiūlomas. Nessie deklaracijų nesiunčia ir mokesčių institucijoms nemoka."
+    ]
+  },
+  "papers": {
+    "title": "Atiduokite buhalteriui darbo dokumentus",
+    "text": [
+      "Algų vadybininkas ar buhalteris, turintis neribotą algų eksporto prieigą, gali baigtame cikle naudoti <strong>Atsisiųsti buhalteriui</strong> arba <strong>Atsisiųsti ciklo ZIP</strong>. Jei atsisiuntimas apima ir jūsų paties darbo užmokestį, pirmiausia patvirtinate savo tapatybę. Visam mėnesiui naudokite <strong>Atsisiųsti algų darbo dokumentus</strong> mėnesio pabaigos puslapyje: žr. <ledger>Didžioji knyga, ataskaitos ir mėnesio pabaiga</ledger>."
+    ]
+  },
+  "words": {
+    "title": "Ką reiškia žodžiai",
+    "terms": [
+      {
+        "term": "Juodraštis",
+        "meaning": "Ciklas rengiamas, jo sumos gali keistis."
+      },
+      {
+        "term": "Patvirtinta",
+        "meaning": "Patvirtintojas pasirašė ciklą; jis laukia, kol bus baigtas."
+      },
+      {
+        "term": "Baigta",
+        "meaning": "Atlyginimų lapeliai išduoti, sumos užrakintos."
+      },
+      {
+        "term": "Reikia duomenų",
+        "meaning": "Asmeniui trūksta sąlygų ar sumų."
+      },
+      {
+        "term": "Įvesta rankiniu būdu",
+        "meaning": "Asmuo įvedė skaičius."
+      },
+      {
+        "term": "Apskaičiavo Nessie",
+        "meaning": "Nessie apskaičiavo skaičius pagal šalies taisykles."
+      }
+    ]
+  },
+  "good": {
+    "title": "Verta žinoti",
+    "items": [
+      "Darbo užmokestis priklauso pasirinktai komandai. Kiekviena komanda turi savo darbdavius, asmenis ir ciklus.",
+      "Nessie pinigų nepervedžioja, deklaracijų nesiunčia ir nieko nepateikia institucijoms.",
+      "Algų įrašų saugojimas tiek, kiek reikalauja įstatymai, yra jūsų atsakomybė; kiek tai trunka, klauskite savo buhalterio."
+    ]
+  }
+}

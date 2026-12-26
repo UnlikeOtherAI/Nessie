@@ -2,7 +2,7 @@
   "purpose": {
     "title": "Għall-xiex hu",
     "text": [
-      "Kanal huwa indirizz li fih il-klijenti tiegħek jikitbu: bużżula tal-chat fuq il-websajt tiegħek, il-Facebook Page jew l-account tal-Instagram tiegħek, indirizz tal-email, numru tal-mobile jew numru tal-WhatsApp Business. Ikkonnettjah darba, għalik jew għat-tim tiegħek, u l-messaġġi tiegħu jaslu fl-inbox tal-Clients, fejn int, it-tim tiegħek u l-aġenti li tqiegħed fuq il-kanal iwieġbuhom."
+      "Kanal huwa indirizz li l-klijenti tiegħek jiktbu lilu: bużżiega tal-chat fuq il-websajt tiegħek, il-paġna tiegħek fuq Facebook jew il-kont tiegħek fuq Instagram, indirizz tal-email, numru tal-mobile, numru WhatsApp Business jew, fuq server issettjat għalih, Apple Messages for Business. Qabbdu darba, u l-messaġġi tiegħu jaslu fil-kaxxa tad-dħul ta’ Clients, fejn int, it-tim tiegħek u l-aġenti li tqiegħed fuq il-kanal iwieġbu għalihom."
     ]
   },
   "where": {
@@ -10,17 +10,18 @@
     "items": [
       "<strong>Amministrazzjoni</strong> › <strong>Clients</strong> › <strong>Kanali</strong> jelenka kull kanal, b’<strong>Żid kanal</strong> fuq nett.",
       "Fil-menu tal-Clients, kull kanal għandu r-ringiela tiegħu taħt <strong>Inbox</strong> › <strong>Kontijiet</strong>, u l-kanali personali tiegħek huma mmarkati <strong>Tiegħi biss</strong>. Il-+ ħdejn <strong>Inbox</strong> jiftaħ ukoll <strong>Żid kanal</strong>.",
-      "In-numri tal-mobile jinsabu taħt <strong>Amministrazzjoni</strong> › <strong>Numri tal-mobile</strong>, u l-indirizzi tal-email kondiviżi taħt <strong>Amministrazzjoni</strong> › <strong>Indirizzi tal-email</strong>. Iftaħ l-indirizz tiegħek fil-lista tal-indirizzi tal-email biex timmaniġġja s-settings tiegħu. Is-sidien u l-amministraturi tal-organizzazzjoni biss jistgħu jimmaniġġjaw l-indirizzi tal-email tat-tim u n-numri tat-telefon."
+      "In-numri tal-mobile jinsabu taħt <strong>Amministrazzjoni</strong> › <strong>Numri tat-telefon</strong>, u l-indirizzi tal-email kondiviżi taħt <strong>Amministrazzjoni</strong> › <strong>Indirizzi tal-email</strong>. Iftaħ l-indirizz tiegħek stess taħt Indirizzi tal-email biex timmaniġġja l-issettjar tiegħu. Biss is-sidien u l-amministraturi tal-organizzazzjoni jistgħu jimmaniġġjaw l-indirizzi tal-email u n-numri tat-telefon tat-tim. Ara <phoneNumbers>Numri tat-telefon</phoneNumbers> u <emailAddresses>Indirizzi tal-email u firem</emailAddresses>."
     ]
   },
   "before": {
     "title": "Qabel ma tibda",
     "items": [
-      "Kulħadd fit-tim jista’ jżid chat fuq il-websajt, indirizz tal-email, numru tal-mobile jew numru tal-WhatsApp. Facebook u Instagram jeħtieġu sid jew amministratur tal-organizzazzjoni.",
+      "Kulmin fit-tim jista’ jżid chat fuq il-websajt, indirizz tal-email jew numru WhatsApp. Facebook, Instagram u Apple Messages for Business jeħtieġu sid jew amministratur tal-organizzazzjoni.",
       "Għall-Facebook u l-Instagram: Facebook Page li tmexxi bit-task tal-Messaging, u, għall-Instagram, account professjonali marbut ma’ dik il-Page.",
       "Għall-email: indirizz li tista’ tidħol fih. Sidien u amministraturi tal-organizzazzjoni jistgħu jżidu wkoll kaxxa tal-posta tat-tim konnessa taħt <strong>Amministrazzjoni</strong> › <strong>Indirizzi tal-email</strong>.",
-      "Għal numru tal-mobile: numru li sid jew amministratur tal-organizzazzjoni żied taħt <strong>Amministrazzjoni</strong> › <strong>Numri tat-telefon</strong>, għalik jew għat-tim tiegħek.",
-      "Għal WhatsApp: numru tal-WhatsApp Business li tista’ tivverifika meta tidħol bil-Meta."
+      "Għal numru tal-mobile: sid jew amministratur tal-organizzazzjoni jżid l-ewwel in-numru taħt <strong>Amministrazzjoni</strong> › <strong>Numri tat-telefon</strong>. Tista’ tiżid in-numru personali tiegħek. Numru tat-tim jista’ jiżdiedu min jimmaniġġja t-tim jew il-kanal ta’ dak in-numru.",
+      "Għal WhatsApp: numru tal-WhatsApp Business li tista’ tivverifika meta tidħol bil-Meta.",
+      "Għal Apple Messages for Business: marka approvata minn Apple li min jaħdem fuq is-server Nessie tiegħek issettja għat-tim tiegħek."
     ]
   },
   "audience": {
@@ -95,12 +96,7 @@
   "sms": {
     "title": "Żid numru tat-telefon",
     "text": [
-      "Sid tal-organizzazzjoni jew amministratur iżid numru taħt <strong>Amministrazzjoni</strong> › <strong>Numri tal-mobile</strong> › <strong>Żid numru</strong>. Agħżel il-pajjiż fejn trid in-numru u l-kumpanija li qed tapplika għalih.",
-      "Fittex il-pajjiż skont ismu. Kull riżultat juri l-bandiera, it-tipi ta’ numri offruti u ikoni b’tikketti għat-telefonati jew l-SMS. Għall-ewwel tara l-pajjiżi li jaċċettaw l-indirizz attwali tan-negozju għal mill-inqas tip wieħed ta’ numru. Ixgħel <strong>Uri l-pajjiżi kollha</strong> fuq il-lista biex tara wkoll pajjiżi li jeħtieġu indirizz lokali jew li r-regoli tagħhom għadhom mhux ikkonfermati.",
-      "Jekk ikun disponibbli numru għat-telefonati u l-SMS flimkien, din l-għażla tkun magħżula minn qabel. Skont x’hemm disponibbli tista’ tagħżel ukoll telefonati biss jew SMS biss. Imbagħad agħżel mit-tipi ta’ numri offruti — mobbli, lokali, nazzjonali jew bla ħlas għal min iċempel.",
-      "Ara liema indirizz tal-kumpanija u liema dokumenti jitlob il-pajjiż għal dak it-tip ta’ numru. Daħħal l-indirizz fiżiku tan-negozju. Jekk tintalab prova tal-indirizz, ehmiżha bħala fajl separat. Tista’ terġa’ tuża dokument ta’ reġistrazzjoni tal-istess kumpanija jekk il-pajjiż magħżul jaċċettah.",
-      "Qabel l-approvazzjoni, <strong>Previżjoni tan-numri</strong> turi sa tliet eżempji. Il-previżjoni ma tirriżerva l-ebda numru. Wara l-approvazzjoni, jekk meħtieġa, agħżel minn fost in-numri kollha li jaqblu mal-għażla tiegħek u li jkunu disponibbli meta tixtri. Iċċekkja l-prezz fix-xahar qabel tikkonferma.",
-      "It-telefonati jkunu mitfija fil-bidu. Biex tużahom, agħżel separatament min iwieġeb u awtorizza l-ħlasijiet għat-telefonati. Jekk in-numru jirċievi SMS, agħżel it-tim u taħt <strong>Fejn għandhom imorru l-messaġġi li jidħlu?</strong> agħżel <strong>Inbox tal-Clients</strong> jew aġent."
+      "Sid jew amministratur tal-organizzazzjoni jżid in-numri taħt <strong>Amministrazzjoni</strong> › <strong>Numri tat-telefon</strong> › <strong>Żid numru</strong>. <phoneNumbers>Numri tat-telefon</phoneNumbers> jispjega l-applikazzjoni, il-kontroll tal-identità, min iwieġeb is-sejħiet u kemm jiswew is-sejħiet. Biex taqra u twieġeb it-testijiet ta’ numru f’Clients, żidu bħala kanal:"
     ],
     "steps": [
       "F’<strong>Żid kanal</strong>, agħfas <strong>Ikkonnetti</strong> fuq <strong>SMS</strong>.",
@@ -183,7 +179,7 @@
     "after": [
       "L-aġent jirċevihom kull darba li jasal messaġġ ta’ klijent fuq dan il-kanal, separati minn dak li kiteb il-klijent. Ma jaslulux imkien ieħor.",
       "Jistgħu jkunu sa 4,000 karattru. Battal il-kaxxa biex tneħħihom.",
-      "It-tab <strong>Aċċess</strong> tal-aġent, taħt <strong>Kanali tal-Clients</strong>, jelenka kull kanal li jinsab fih u jekk għandux struzzjonijiet hemm."
+      "Taħt <strong>Avvanzat</strong> → <strong>Aċċess</strong> tal-aġent, taħt <strong>Kanali tal-Clients</strong>, jidhru l-kanali kollha li jinsab fuqhom u jekk għandux istruzzjonijiet hemmhekk."
     ]
   },
   "services": {
@@ -236,7 +232,7 @@
   "good": {
     "title": "Affarijiet utli li jridu jkunu magħrufa",
     "items": [
-      "In-numru tal-WhatsApp li tikkonnetta hawnhekk huwa għall-konverżazzjonijiet. Ma jingħatax għat-template tal-Outreach taħt <strong>Ibgħat għall-approvazzjoni</strong>.",
+      "Numru WhatsApp li tqabbad hawn huwa għall-konversazzjonijiet. Ma jistax jibgħat test ta’ Outreach għall-approvazzjoni, u lanqas jibgħat batches ta’ WhatsApp.",
       "It-tweġibiet ta’ WhatsApp ikunu disponibbli għal 24 siegħa wara l-aħħar messaġġ tal-klijent. Fuq Facebook u Instagram, iċċekkja <strong>Tweġibiet</strong> fil-paġna tal-kanal. Dan juri meta n-nies fit-tim tiegħek jistgħu jwieġbu sa sebat ijiem.",
       "Aġent tal-chat tal-websajt jaqra biss il-folders li għażilt, kwalunkwe ħaġa oħra jista’ jaraha f’postijiet oħra.",
       "Aġent jibgħat sa 8 tweġibiet awtomatiċi kull siegħa u 30 kuljum lil konversazzjoni waħda.",
@@ -256,6 +252,28 @@
       "<strong>WhatsApp.</strong> Jekk is-setup ġie interrott, iftaħ in-numru u agħżel <strong>Lesti s-setup</strong>. Jekk kanal eżistenti jgħid <strong>Jeħtieġ konnessjoni mill-ġdid</strong>, agħżel <strong>Erġa’ kkonnettja</strong> u agħżel l-istess numru f’Meta biex iżżomm l-istorja tal-kanal.",
       "<strong>SMS.</strong> F’<strong>Amministrazzjoni</strong> › <strong>Numri tat-telefon</strong>, iftaħ in-numru u iċċekkja <strong>Dettalji</strong> tiegħu. Jekk is-setup tal-messaġġi ġie interrott, uża <strong>Kompli s-setup</strong> meta offrut. Jekk il-fornitur għadu ma kkonfermax ir-riżultat, uża <strong>Iċċekkja l-istatus</strong> qabel terġa’ tipprova. Jekk test tat-tim ifalli minħabba nuqqas ta’ kreditu prepaid, żid kreditu mat-tim assenjat qabel terġa’ tipprova.",
       "<strong>Chat tal-websajt.</strong> Iftaħ il-paġna tad-disinn taċ-chat u iċċekkja <strong>Uri fuq il-websajt tiegħek</strong> taħt <strong>Poġġih fuq il-websajt tiegħek</strong>. Jekk ikun mixgħul u l-viżitaturi għadhom ma jistgħux jaraw iċ-chat, uża <strong>Ikkopja l-kodiċi</strong> biex tiċċekkja li s-sit għandu l-embed għal dan iċ-chat. Iftaħ il-paġna ppubblikata u ibgħat messaġġ tat-test. Iċċekkja li jidher f’<strong>Klijenti</strong> › <strong>Inbox</strong> taħt il-kont ta’ dak iċ-chat."
+    ]
+  },
+  "apple": {
+    "title": "Qabbad Apple Messages for Business",
+    "text": [
+      "Wieġeb lill-klijenti li jiktbu lill-marka tiegħek fl-app Messages ta’ Apple. Kartiċina għaliha tidher taħt <strong>Żid kanal</strong> għas-sidien u l-amministraturi tal-organizzazzjoni, u biss meta s-server Nessie tiegħek ikun issettjat għall-marka tiegħek."
+    ],
+    "steps": [
+      "Iftaħ <strong>Amministrazzjoni</strong> › <strong>Clients</strong> › <strong>Kanali</strong> u agħfas <strong>Żid kanal</strong>.",
+      "Fuq <strong>Apple Messages for Business</strong>, agħfas <strong>Qabbad</strong>."
+    ],
+    "after": [
+      "Il-klijent irid jikteb l-ewwel, mill-websajt tiegħek, mill-app tiegħek jew mill-lista tiegħek fl-Apple Maps. It-tweġibiet huma test. Jekk il-klijent jagħlaq il-konversazzjoni, ma tistax twieġeb sakemm ma jerġax jikteb. Ibgħat test minn apparat Apple reali qabel ma tgħid lill-klijenti dwaru."
+    ]
+  },
+  "manage": {
+    "title": "Erġa’ ordna, erġa’ ssemmi u iskonnettja kanali",
+    "items": [
+      "<strong>Erġa’ ordna.</strong> Taħt <strong>Kaxxa tad-dħul</strong> › <strong>Kontijiet</strong> fil-menu ta’ Clients, iġbed kaxxa tal-posta konnessa f’post ġdid. Bil-keyboard, agħfas Space biex tieħdha, ċaqilqa bil-vleġeġ tal-frecċi u agħfas Space biex tħalliha, jew agħfas Escape biex tikkanċella. Dan jidher meta jkollok aktar minn waħda.",
+      "<strong>Erġa’ ssemmi.</strong> Iftaħ kanal tal-email u agħfas <strong>Editja</strong>. L-isem huwa dak li t-tim tiegħek jara f’Clients. L-indirizz ma jinbidilx.",
+      "<strong>Iskonnettja.</strong> Iftaħ il-kanal, agħfas <strong>Iskonnettja l-kanal</strong> u ikkonferma. Nessie jieqaf jirċievi u jibgħat messaġġi għalih. Il-konversazzjonijiet diġà fil-Kaxxa tad-dħul jibqgħu. Il-buttuna tingħata lil nies li jistgħu jiskonnettjaw il-kanal.",
+      "Biex tieqaf turi chat tal-websajt, itfi <strong>Uri fuq il-websajt tiegħek</strong> fuq il-paġna tad-disinn tiegħu."
     ]
   }
 }

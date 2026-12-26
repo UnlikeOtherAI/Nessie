@@ -63,6 +63,22 @@
         "<strong>En anden ændrede rækken først.</strong> Cellen viser den seneste værdi, og en besked siger, hvem der ændrede den. <strong>Brug min</strong> sætter din værdi tilbage."
       ]
     },
+    "column": {
+      "title": "Opsæt en kolonne",
+      "steps": [
+        "Tryk på <strong>+</strong> i slutningen af overskriften for at tilføje en kolonne. For at ændre en, åbn dens menu og vælg <strong>Redigér kolonne</strong>. <strong>Indsæt en kolonne til venstre</strong> og <strong>Indsæt en kolonne til højre</strong> tilføjer en ved siden af den.",
+        "Skriv <strong>Navn</strong>, og vælg <strong>Type</strong>.",
+        "For et Tal eller Heltal kan du angive en <strong>Enhed</strong>, såsom £ eller kg, og for et Tal <strong>Decimaler</strong>, fra 0 til 10. For et Valg skal du angive <strong>Valg</strong> med <strong>Tilføj et valg</strong>, og bruge pilene til at sortere dem.",
+        "Under <strong>Hvad den indeholder</strong> skriver du, hvad der skal i kolonnen.",
+        "Slå <strong>Må ikke være tom</strong> eller <strong>Ingen dubletter</strong> til, hvis du har brug for dem.",
+        "Tryk på <strong>Tilføj kolonne</strong> eller <strong>Gem</strong>."
+      ],
+      "after": [
+        "Hvis eksisterende rækker står i vejen, siger Nessie, hvor mange, og tilbyder <strong>Vis disse rækker</strong>. En ændring af type, der ville tømme værdier, siger det på knappen, før du trykker. Et valg, som rækker stadig bruger, kan ikke fjernes, før du har ændret de rækker.",
+        "<strong>Til agenter</strong> viser, når du redigerer en kolonne, den nøgle, agenter kalder den med.",
+        "<strong>Skjul</strong> i kolonnens menu fjerner den fra gitteret uden at slette den; knappen <strong>Kolonner</strong> henter den tilbage."
+      ]
+    },
     "filter": {
       "title": "Filtrér, sortér og opsummér",
       "text": [
@@ -74,7 +90,9 @@
         "<strong>Kolonner</strong> viser og skjuler kolonner.",
         "<strong>Opsummér</strong> grupperer rækkerne efter en til tre kolonner og viser for hver gruppe <strong>Antal rækker</strong> og, hvis du vil, summer, gennemsnit, laveste eller højeste værdi, eller hvor mange forskellige værdier en kolonne har. Klik på en gruppe for at se dens rækker.",
         "<strong>Søg i denne tabel</strong> finder rækker, hvor en tekstkolonne indeholder det, du skriver.",
-        "Linjen under gitteret kan vise en total for hver kolonne: <strong>Tilføj en total</strong>, og vælg Udfyldt, Tom, Forskellige værdier, Total, Gennemsnit, Laveste eller Højeste. Den tæller de rækker, filteret og søgningen viser."
+        "Linjen under gitteret kan vise en total for hver kolonne: <strong>Tilføj en total</strong>, og vælg Udfyldt, Tom, Forskellige værdier, Total, Gennemsnit, Laveste eller Højeste. Den tæller de rækker, filteret og søgningen viser.",
+        "<strong>Datoer i et filter.</strong> En datokolonne kan også være <strong>denne uge</strong>, <strong>denne måned</strong>, <strong>sidste måned</strong> eller <strong>inden for de sidste… dage</strong>.",
+        "<strong>Datoer i en oversigt.</strong> Når du grupperer efter en datokolonne, vælg <strong>efter dag</strong>, <strong>efter uge</strong>, <strong>efter måned</strong> eller <strong>efter år</strong>. Den starter med måned."
       ]
     },
     "ask": {
@@ -88,6 +106,21 @@
       "after": [
         "Hvis sætningen ikke er det, du mente, trykker du på <strong>Ændr den</strong> og justerer betingelserne ved at klikke. <strong>Byg den selv</strong> åbner den samme bygger uden at spørge om noget. Et spørgsmål læser kun tabellen, så det ændrer aldrig en række.",
         "Nessie bruger dit teams AI-model til at omdanne spørgsmålet til en forespørgsel. Den sender modellen kolonnerne i denne tabel og i dine andre tabeller, aldrig rækkerne."
+      ]
+    },
+    "askCode": {
+      "title": "Redigér et spørgsmål som kode",
+      "text": [
+        "Kodeeditoren skriver spørgsmålet ud i fuld længde. Den kan udtrykke betingelser, som byggeværktøjet ikke kan tegne, for eksempel en gruppe inde i en gruppe."
+      ],
+      "steps": [
+        "I <strong>Stil et spørgsmål</strong> trykker du på ⋯-knappen øverst i panelet og vælger <strong>Redigér som kode (avanceret)</strong>.",
+        "Ændr teksten under <strong>Som kode</strong>. Kolonner navngives med de nøgler, agenter bruger, vist under <strong>Til agenter</strong>, når du redigerer en kolonne.",
+        "Tryk på <strong>Anvend</strong>. Hvis noget er galt, siger sætningerne under editoren hvad og hvor, og intet ændres.",
+        "Tryk på <strong>Kør</strong>."
+      ],
+      "after": [
+        "Hvis byggeværktøjet kan vise dit spørgsmål, åbner det med det. Hvis ikke, forbliver spørgsmålet som kode, og <strong>Kør</strong> bruger det, som det er skrevet. <strong>Luk koden</strong> lukker editoren, og <strong>Byg det manuelt</strong> åbner byggeværktøjet i stedet."
       ]
     },
     "views": {
@@ -111,6 +144,18 @@
         "Alle, der kan se en tabel, kan ændre dens rækker og kolonner. Historik og fortryd er sikkerhedsnettet.",
         "For at ændre, hvem der kan se en tabel, åbner du dens menu <strong>Mere</strong>, vælger <strong>Tabelindstillinger</strong> og ændrer <strong>Hvem kan se og ændre den</strong>. At åbne et projekts tabel for hele teamet tilbydes kun en, der kan ændre det projekt, og det er kun en person, der kan gøre det, aldrig en agent.",
         "En tabel, som en person ikke kan se, vises ikke på hendes eller hans liste. Teams ser aldrig hinandens tabeller."
+      ]
+    },
+    "manage": {
+      "title": "Find, omdøb, link til eller slet en tabel",
+      "steps": [
+        "I <strong>Docs</strong> åbner du <strong>Tabeller</strong> og skriver i <strong>Find en tabel efter navn</strong>, og åbner derefter tabellen.",
+        "For at omdøbe den, tryk på dens navn øverst, skriv det nye, og tryk på Enter. Navnet kan også ændres under <strong>Mere</strong> → <strong>Tabelindstillinger</strong>.",
+        "For at sende nogen til den, vælg <strong>Mere</strong> → <strong>Kopiér link</strong>. De skal stadig have adgang til tabellen for at åbne den.",
+        "For at slette den, vælg <strong>Mere</strong> → <strong>Slet tabel</strong> og bekræft."
+      ],
+      "after": [
+        "En slettet tabel kan gendannes i 30 dage fra <strong>Nyligt slettet</strong>."
       ]
     },
     "agents": {

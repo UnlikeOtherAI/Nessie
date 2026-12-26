@@ -1,0 +1,233 @@
+{
+  "purpose": {
+    "title": "Cad chuige a bhfuil poist baisc",
+    "text": [
+      "Oibríonn post baisc liosta ar bhonn mír amháin ag an am: taighde a dhéanamh ar gach cuideachta i spreadsheet, nó achoimre a dhéanamh ar gach taifead i gcomhad. Déanann múnla amháin an post céanna do gach mír, agus coinníonn Nessie gach toradh.",
+      "Ainmníonn an roghchlár an ghné <strong>Poist baisc</strong>. Tugann a leathanaigh tacar tascanna ar gach post. Is ionann iad."
+    ]
+  },
+  "where": {
+    "title": "Cá bhfaighear iad",
+    "items": [
+      "<strong>Admin</strong> → <strong>Uathoibriúcháin</strong> → <strong>Poist baisc</strong> → <strong>Tacar tascanna nua</strong>.",
+      "Sna Doiciméid, oscail comhad CSV, TSV, SQLite, JSON nó JSON Lines, ansin <strong>Gníomhartha breise comhaid</strong> → <strong>Próiseáil le Poist Baisc</strong>. Ar leabhar Excel uaslódáilte, roghnaigh <strong>Próiseáil línte</strong>.",
+      "Oscail tacar tascanna sa liosta chun a dhul chun cinn agus a mhíreanna a fheiceáil.",
+      "Tá Poist baisc faoi Uathoibriúcháin sna haipeanna guthán agus tablaí freisin."
+    ]
+  },
+  "before": {
+    "title": "Sula dtosaíonn tú",
+    "items": [
+      "Teastaíonn múnla uait chun an obair a dhéanamh: ceann de mhúnlaí d’eagraíochta, ceann ar do phlean múnla féin, nó múnla áitiúil ar ríomhaire atá ceangailte le Nessie. Féach <models>Múnlaí áitiúla</models>.",
+      "Chun comhad a úsáid mar ionchur, uaslódáil go <documents>Doiciméid</documents> ar dtús é.",
+      "Is leatsa tacar tascanna. Baineann sé leis an bhfoireann a roghnaigh tú, agus is tusa amháin is féidir leat é a fheiceáil agus a rith."
+    ]
+  },
+  "create": {
+    "title": "Cruthaigh tacar tascanna",
+    "steps": [
+      "Roghnaigh <strong>Tacar tascanna nua</strong>.",
+      "Tabhair <strong>Ainm</strong> agus <strong>Cuspóir</strong> dó.",
+      "Faoi <strong>Treoracha comhroinnte</strong>, abair cad is gá a dhéanamh le gach mír, cén chuma atá ar an toradh agus conas a thaifeadadh nach bhfuarthas aon rud.",
+      "Roghnaigh an próiseálaí, an t-ionchur, an t-aschur agus, más mian leat, gníomhaire chun an obair a thógáil ina dhiaidh sin.",
+      "Roghnaigh <strong>Cruthaigh tacar tascanna</strong>. Sábháiltear é mar <strong>Dréacht</strong>; ní rithfear aon rud go dtosaíonn tú é."
+    ],
+    "after": [
+      "Fad a bhíonn tacar tascanna gan críochnú, oscail <strong>Cuir an tacar tascanna in eagar</strong> ar a leathanach chun é a athrú. Sábháiltear athruithe de réir mar a dhéanann tú iad. Ní féidir eagarthóireacht fad a bhíonn mír ag rith, agus tá an comhad ionchuir seasta cheana féin nuair a bhíonn míreanna sa tacar."
+    ]
+  },
+  "processor": {
+    "title": "Roghnaigh cé a phróiseálann gach mír",
+    "terms": [
+      {
+        "term": "Múnla próiseálaí",
+        "meaning": "An múnla a oibríonn trí na míreanna. Ní thiteann múnla áitiúil siar go múnla scamall riamh."
+      },
+      {
+        "term": "Uirlisí taighde",
+        "meaning": "<strong>Gan taighde gréasáin</strong>, nó <strong>cuardach cumraithe an phróiseálaí</strong>. Teastaíonn cuardach Ollama ar mhúnla áitiúil ar a ríomhaire; gan é sin, stopann an post agus deir sé sin."
+      },
+      {
+        "term": "Iarratais chomhthreomhara ar fud tacair tascanna",
+        "meaning": "Ritheann gach tacar tascanna mír amháin ag an am. Teorannaíonn sé cé mhéad tacar tascanna a úsáideann an próiseálaí céanna ag an am céanna. Is é 1 an réamhshocrú."
+      },
+      {
+        "term": "Uasmhéid iarrachtaí do gach mír",
+        "meaning": "Cé mhéad uair a dhéantar iarracht ar mhír a theipeann air sula stopann an tacar. Is é 3 an réamhshocrú agus 10 an uasmhéid."
+      }
+    ]
+  },
+  "input": {
+    "title": "Roghnaigh an t-ionchur",
+    "text": [
+      "Roghnaigh comhad faoi <strong>Comhad ionchuir</strong>, nó fág as é agus cuir míreanna leat féin. Úsáideann an tacar an leagan a roghnaigh tú, fiú má athraítear an comhad ina dhiaidh sin."
+    ],
+    "terms": [
+      {
+        "term": "Formáid comhaid",
+        "meaning": "CSV, TSV, XLSX, SQLite, JSON nó JSON Lines. Líonann Nessie isteach é ón gcomhad; athraigh é mura raibh an tuairim ceart aige."
+      },
+      {
+        "term": "Bileog oibre, Tábla agus Conair taifid",
+        "meaning": "Cá bhfuil na taifid: <strong>Bileog oibre</strong> i leabhar oibre, <strong>Tábla</strong> i SQLite (riachtanach), nó <strong>Conair taifid</strong> i JSON. Fág Conair taifid folamh má tá liosta ar an mbun-leibhéal sa chomhad."
+      },
+      {
+        "term": "Líne an cheanntháscaire, an chéad líne agus an líne dheireanach",
+        "meaning": "An líne leis na hainmneacha réimse, de ghnáth 1, agus an raon le próiseáil. Fág an chéad líne agus an líne dheireanach folamh chun gach rud a phróiseáil."
+      },
+      {
+        "term": "Réimse eochair",
+        "meaning": "Roghnach. Réimse a aithníonn gach taifead, mar shampla company_id."
+      },
+      {
+        "term": "Réimsí ionchuir",
+        "meaning": "Cé na réimsí a fhaigheann gach mír, ceann ar líne amháin mar <code>ainm = réimse foinse nó uimhir colúin</code>. Fág folamh chun iad go léir a áireamh."
+      }
+    ]
+  },
+  "manual": {
+    "title": "Cuir míreanna leat féin",
+    "steps": [
+      "Cruthaigh an tacar tascanna gan comhad ionchuir.",
+      "Ar a leathanach, roghnaigh <strong>Cuir mír leis</strong> fad a bhíonn sé fós ina dhréacht.",
+      "Scríobh na <strong>Treoracha míre</strong>. Socraigh <strong>Cineál ionchuir</strong> go Téacs nó JSON agus líon isteach <strong>Sonraí ionchuir</strong> má theastaíonn sé ón mír.",
+      "Má thógann an mhír ar mhíreanna roimhe seo, roghnaigh iad faoi <strong>Cuir réamhriachtanas leis</strong>. Tugtar a dtorthaí don mhír seo.",
+      "Roghnaigh <strong>Cuir mír leis</strong>. Ritheann míreanna san ord a thaispeántar."
+    ]
+  },
+  "output": {
+    "title": "Roghnaigh cá rachaidh na torthaí",
+    "text": [
+      "Coinnítear gach toradh ar an tacar tascanna. Cinneann <strong>Sábháil torthaí mar</strong> an scríobhann Nessie comhad freisin."
+    ],
+    "terms": [
+      {
+        "term": "Torthaí sa tacar tascanna seo",
+        "meaning": "Gan comhad. Oscail gach mír chun a thoradh a léamh."
+      },
+      {
+        "term": "Comhaid sna Doiciméid",
+        "meaning": "Comhad <strong>Téacs</strong> nó <strong>JSON Lines</strong> sa <strong>Fillteán aschuir</strong> a roghnaíonn tú."
+      },
+      {
+        "term": "spreadsheet Excel nua",
+        "meaning": "Leabhar oibre nua sa fhillteán aschuir. Faoi <strong>Colúin torthaí</strong>, scríobh colún amháin ar líne mar <code>ainm colúin = réimse toraidh</code>; caithfidh an múnla na réimsí sin a thabhairt ar ais."
+      },
+      {
+        "term": "Coinnigh colúin bhunaidh",
+        "meaning": "Cóipeálann sé gach sraith d’ionchur Excel isteach sa leabhar oibre nua agus cuireann colún Stádas taighde leis agus do cholúin torthaí. Teastaíonn bileog oibre agus líne cheanntháscaire uaidh. Ní chóipeáiltear bileoga eile, formáidiú ná foirmiúlacha, agus ní athraítear do chomhad."
+      }
+    ]
+  },
+  "receiver": {
+    "title": "Tabhair na torthaí do ghníomhaire",
+    "steps": [
+      "Faoi <strong>Faighteoir (roghnach)</strong>, roghnaigh <strong>Gníomhaire faighteora</strong>.",
+      "Roghnaigh an <strong>Comhrá faighteora</strong>, áit ar cheart go leanfadh sé ar aghaidh.",
+      "Scríobh na <strong>Treoracha faighteora</strong>. Nuair a chríochnaíonn an tacar, faigheann an gníomhaire na torthaí leo."
+    ],
+    "after": [
+      "Taispeánann leathanach an tacair an seachadadh mar <strong>Níor seoladh</strong>, <strong>Ar feitheamh</strong>, <strong>Seolta</strong> nó <strong>Blocked (Blocáilte)</strong>. Má tá sé blocáilte, seiceáil an comhrá agus roghnaigh <strong>Bain triail eile as an seachadadh</strong>; ní ritheann na míreanna críochnaithe arís. Ní chiallaíonn bheith i gcomhrá go n-áiríonn gníomhaire sonraí a roinnt ansin nach bhfeiceann daoine eile iad."
+    ]
+  },
+  "run": {
+    "title": "Tosaigh, cuir ar sos agus cealaigh",
+    "steps": [
+      "Roghnaigh <strong>Tosaigh próiseáil</strong>. Iompórtálann sé comhad ar dtús, agus ansin ritheann míreanna ceann i ndiaidh a chéile.",
+      "Lean an líon míreanna críochnaithe. Taispeánann <strong>Oscail mír reatha</strong> an mhír atá ag rith anois, agus léann <strong>Athnuaigh</strong> an staid is déanaí.",
+      "Chun stopadh ar feadh tamaill, roghnaigh <strong>Cuir an tacar tascanna ar sos</strong>. Stopann an mhír reatha, agus ansin fanann an tacar. Leanann <strong>Atosaigh tacar tascanna</strong> ar aghaidh agus coinníonn sé torthaí críochnaithe.",
+      "Chun stopadh go deo, roghnaigh <strong>Cealaigh tacar tascanna</strong>. Ní féidir tacar cealaithe a atosú."
+    ],
+    "after": [
+      "Nuair a chríochnaíonn sé, osclaíonn <strong>Oscail an t-aschur sábháilte</strong> an comhad, agus tógann <strong>Oscail comhad ionchuir</strong> agus <strong>Oscail comhrá faighteora</strong> tú chuig an dá cheann eile."
+    ]
+  },
+  "items": {
+    "title": "Bain triail eile as mír nó scipeáil í",
+    "steps": [
+      "Oscail an mhír sa tábla <strong>Míreanna</strong>. Taispeánann sé an staid, an chúis, líon na n-iarrachtaí, an t-ionchur agus aon toradh.",
+      "Má theip uirthi nó má tá sí ag fanacht ar réamhriachtanas, roghnaigh <strong>Bain triail eile as mír</strong> nó <strong>Scipeáil mír</strong>. Ní féidir ach an chéad mhír neamhchríochnaithe eile a athdhéanamh nó a scipeáil.",
+      "Tar éis scipeála bíonn an tacar curtha ar sos. Roghnaigh <strong>Atosaigh tacar tascanna</strong>."
+    ],
+    "after": [
+      "Is féidir leat na treoracha, an t-ionchur agus na réamhriachtanais de mhír nach bhfuil críochnaithe a athrú. Fanann mír a bhfuil a réamhriachtanas scipeáilte blocáilte go dtí go n-athraíonn tú a réamhriachtanais."
+    ]
+  },
+  "attention": {
+    "title": "Nuair a theastaíonn aird ó thacar",
+    "text": [
+      "Taispeánann leathanach an tacair an chúis. Socraigh é, agus ansin atosaigh an tacar nó bain triail eile as an mír."
+    ],
+    "terms": [
+      {
+        "term": "An próiseálaí",
+        "meaning": "Tá sé as líne, curtha ar sos nó gan sprioc fágtha; athraíodh a nasc nó a cheadúnas; nó níor fhéad sé an mhír a chríochnú. Tosaigh nó atosaigh an ríomhaire, athnasc an múnla nó an síntiús, nó roghnaigh an próiseálaí arís. Cruthaíonn próiseálaí áitiúil a bhí as líne ar feadh níos mó ná 30 nóiméad foláireamh."
+      },
+      {
+        "term": "Ní féidir leis an ngléas a dheimhniú gur stop an giniúint",
+        "meaning": "Réitigh an sprioc atá gafa ar an ríomhaire sin sula ritheann aon rud eile ann."
+      },
+      {
+        "term": "Ní oireann an mhír seo do chomhthéacs an mhúnla roghnaithe",
+        "meaning": "Roghnaigh níos lú réimsí nó roghnaigh múnla a bhfuil comhthéacs níos mó aige. Ní ghearrann Nessie an t-ionchur gearr."
+      },
+      {
+        "term": "Rinne an múnla na céimeanna céanna arís, nó d’iarr sé uirlis nach féidir leis a úsáid",
+        "meaning": "Athbhreithnigh na treoracha agus an socrú taighde, agus ansin bain triail eile as an mír nó scipeáil í."
+      },
+      {
+        "term": "Cailleadh toradh an iarratais dheireanaigh",
+        "meaning": "B’fhéidir go ndearna an múnla an obair cheana féin. Bain triail eile as amháin má tá sé sábháilte an mhír a rith arís."
+      },
+      {
+        "term": "Shroich an mhír a teorainn athiarrachta",
+        "meaning": "Léigh an mhír, agus ansin bain triail eile as nó scipeáil í."
+      },
+      {
+        "term": "Cuardach Ollama",
+        "meaning": "Socraigh é ar an ríomhaire, nó ionadaigh síntiús diúltaithe. Má tá an cuóta caite, fan go n-athshocraítear é. Má tá freagra ró-mhór, iarr ceist níos cúngaithe."
+      },
+      {
+        "term": "Ní mheaitseálann an toradh leis an spreadsheet",
+        "meaning": "Níl an toradh ina JSON bailí, tá réimse mapáilte ar iarraidh nó tá luach ró-fhada do chill Excel. Athraigh na treoracha nó an mapáil, nó sábháil mar JSON Lines, agus bain triail eile as."
+      },
+      {
+        "term": "Níl an t-ionchur nó an t-aschur ar fáil nó athraíodh é",
+        "meaning": "Athbhunaigh do rochtain nó an comhad. Má athraíodh an comhad féin, cruthaigh tacar nua ón leagan ar mian leat. Má tá an fillteán aschuir imithe, roghnaigh ceann eile."
+      },
+      {
+        "term": "Ní bhfuarthas an faighteoir",
+        "meaning": "Sábháiltear na torthaí. Seiceáil comhrá an ghníomhaire agus a cead iad a léamh, agus ansin bain triail eile as an seachadadh."
+      },
+      {
+        "term": "Teastaíonn athúdarú uait le do rochtain",
+        "meaning": "Athbhunaigh do rochtain ar an eagraíocht agus ar an ionchur, agus ansin bain triail eile as."
+      },
+      {
+        "term": "Iarr ar riarthóir an tacar seo a athbhreithniú",
+        "meaning": "Níorbh fhéidir taifead nó cead a fhíorú. Ní mór riarthóir na heagraíochta breathnú air."
+      }
+    ]
+  },
+  "words": {
+    "title": "Cad atá i gciall na bhfocal",
+    "terms": [
+      {
+        "term": "Staid an tacair",
+        "meaning": "<strong>Dréacht</strong>, <strong>Ag iompórtáil</strong>, <strong>Réidh</strong>, <strong>Á phróiseáil</strong>, <strong>Ag fanacht</strong> (le hacmhainn nó ríomhaire), <strong>Curtha ar sos</strong>, <strong>Teastaíonn aird</strong>, <strong>Críochnaithe</strong> nó <strong>Cancelled</strong>."
+      },
+      {
+        "term": "Staid míre",
+        "meaning": "<strong>Ar feitheamh</strong>, <strong>Á phróiseáil</strong>, <strong>Críochnaithe</strong>, <strong>Theip air</strong>, <strong>Scipeáilte</strong> nó <strong>Ag fanacht ar réamhriachtanas</strong>."
+      }
+    ]
+  },
+  "good": {
+    "title": "Go maith le fios",
+    "items": [
+      "Ní úsáideann fanacht sealadach ar ríomhaire nó ar shlot saor aon iarrachtaí.",
+      "Ní stopann spriocanna caiteachais an chéad mhír eile ná ní athraíonn siad an múnla. Taifeadtar an úsáid fós, agus ní féidir le soláthraí gan creidiúint freagra a thabhairt.",
+      "Do shraith shocraithe de chéimeanna éagsúla, úsáid <workflows>sreabhadh oibre</workflows>."
+    ]
+  }
+}

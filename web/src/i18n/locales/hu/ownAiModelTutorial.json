@@ -1,0 +1,64 @@
+{
+  "goal": {
+    "title": "Mit fog csinálni",
+    "text": [
+      "Egy kis modellt futtat a saját Mac- vagy Windows-gépén az Ollamával, egy privát ügynökhöz választja, és ellenőrzi, hogy a számítógépe írta-e a választ. A Nessie továbbra is elküldi a kérést, így az ügynöknek szükséges adatok eljutnak a számítógépéhez."
+    ],
+    "items": [
+      "Egy számítógép, amely be van kapcsolva, és csatlakozik a csapatához a Nessie Computerrel. Lásd: <firstComputer>Nessie Computer csatlakoztatása</firstComputer>.",
+      "Elég szabad lemezterület és memória a modellhez. A példa, a <code>qwen3:8b</code>, körülbelül 5 GB-os letöltés.",
+      "Egy saját, privát ügynök. Ez az útmutató <strong>Café segítő</strong> néven hivatkozik rá. Ennek létrehozásához lásd: <firstAgent>Első ügynök létrehozása</firstAgent>.",
+      "Az emberek saját számítógépein futó MI engedélyezve van a szervezetében. Egy szervezettulajdonos vagy rendszergazda egyszer bekapcsolja: lásd <allow>MI engedélyezése az emberek saját számítógépein</allow>."
+    ]
+  },
+  "install": {
+    "title": "1. Indítsa el a modellt",
+    "steps": [
+      "A csatlakoztatott számítógépén telepítse az Ollamát a <ollama>Ollama letöltési oldaláról</ollama>, majd nyissa meg. Az Ollama ezután a háttérben fut.",
+      "Mac-en nyissa meg a Terminált, Windows-on a PowerShellt, írja be az <code>ollama pull qwen3:8b</code> parancsot, majd nyomjon Entert. A modell letöltődik, és a parancs jelzi, ha készen van."
+    ]
+  },
+  "offer": {
+    "title": "2. Ellenőrizze, hogy a Nessie Computer látja-e",
+    "steps": [
+      "Nyissa meg a Nessie Computert, a tetején válassza ki a csapatát, és nyissa meg az <strong>MI</strong> fület.",
+      "A <strong>Modellszerverek</strong> alatt keresse az <strong>Ollamát</strong>. Ennek állapota <strong>Online</strong>, mellette ennek a számítógépnek a címe és a <code>qwen3:8b</code> látszik. Nem kell hozzáadnia: a Nessie Computer a szokásos portján megtalálja az Ollamát."
+    ],
+    "after": [
+      "Ha a modell hiányzik, nyomja meg a <strong>Kapcsolatok ellenőrzése</strong> gombot."
+    ]
+  },
+  "choose": {
+    "title": "3. Válassza ki egy ügynöknek",
+    "steps": [
+      "A Nessie-ban nyissa meg az <strong>Admin</strong> → <strong>Ügynökök</strong> → <strong>Saját</strong> részt, és jelölje ki a <strong>Café segítő</strong> ügynököt. Az ügynök oldala a <strong>Névjegy</strong> fülön nyílik meg.",
+      "A <strong>Modell</strong> alatt nyissa meg a modellmezőt, és írja be: <code>qwen3</code>. A modell az <strong>Az Ön számítógépei</strong> alatt jelenik meg.",
+      "Válassza ki. A választás azonnal mentődik, és csak ez az ügynök változik."
+    ]
+  },
+  "talk": {
+    "title": "4. Beszéljen az ügynökkel",
+    "steps": [
+      "Nyomja meg a <strong>Beszélgetés megnyitása</strong> gombot az ügynök oldalán. Ha rámutat, az ügynök neve melletti zöld pont a tetején a <strong>Helyi modell online</strong> feliratot mutatja.",
+      "Írja be: „Írj rövid táblaszöveget a mai répatortához, egy szelet 3 font.”, és küldje el. Az ügynök válaszol. Az első válasz tovább tarthat, amíg a modell betöltődik."
+    ]
+  },
+  "check": {
+    "title": "Ellenőrizze, hogy működik",
+    "text": [
+      "Közvetlenül a válasz után gépelje be az <code>ollama ps</code> parancsot ugyanabban a terminálablakban. Az listázza a <code>qwen3:8b</code>-t betöltöttként, mert a számítógépe éppen futtatta. A saját számítógépen futó modellre állított ügynök soha nem tér vissza felhőmodellre, így a válasz onnan jött."
+    ],
+    "items": [
+      "A modell nincs az <strong>Az Ön számítógépei</strong> alatt. Ellenőrizze, hogy a számítógép be van-e kapcsolva a Nessie Computerrel és megnyitott Ollamával, valamint hogy az emberek saját számítógépein futó MI engedélyezve van-e. Ezután az <strong>MI</strong> fülön nyomja meg a <strong>Kapcsolatok ellenőrzése</strong> gombot, és töltse újra az ügynök oldalát.",
+      "Nem érkezik válasz, és az ügynök neve melletti pont pirosra vált; ha rámutat, a <strong>Helyi modell offline</strong> felirat jelenik meg. Nyissa meg az Ollamát és a Nessie Computert azon a számítógépen, és lásd: <words>Mit jelentenek a szavak</words>."
+    ]
+  },
+  "next": {
+    "title": "Mi következik",
+    "items": [
+      "<share>Engedje meg a csapatának a modell használatát</share>.",
+      "<server>Csatlakoztasson másik modellszervert</server>.",
+      "<models>Hasonlítsa össze a modelleket, és figyelje a költséget</models>."
+    ]
+  }
+}

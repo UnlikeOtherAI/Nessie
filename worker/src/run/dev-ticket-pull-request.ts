@@ -19,7 +19,8 @@ const ref = z.object({ ref: z.string(), repo: repository })
 const identity = z.object({ login: z.string() })
 const number = z.number().int().positive().max(2147483647)
 const pull = z.object({ number, html_url: z.string(), user: identity, body: z.string().nullable(), state: z.literal('open'),
-  base: ref, head: ref.extend({ sha }), merged: z.literal(false).optional() })
+  base: ref.extend({ sha: sha.optional() }), head: ref.extend({ sha }), merged: z.literal(false).optional(),
+  draft: z.boolean().optional(), mergeable: z.boolean().nullish() })
 const branch = z.object({ name: z.string(), commit: z.object({ id: sha.optional(), sha: sha.optional() }) })
 const mismatch = () => new Error('Repository, ticket, writer, branch or PR head changed. Read the original outcome.')
 
@@ -65,7 +66,7 @@ export async function publisher(admitted: TicketWorkspace, options?: { maxReadBy
       await response.body?.cancel()
     } catch { /* A transport error must never expose headers or a provider response. */ }
     if (post && [400, 401, 403, 404, 405, 413, 415, 422].includes(status)) throw new PublicationRejected()
-    if (!post && status === 404 && path.includes('/pulls/')) return null
+    if (!post && status === 404 && /\/(?:pulls|branches)\//.test(path)) return null
     throw new Error('Ticket publisher could not confirm the host response.')
   }
 }
@@ -83,7 +84,12 @@ export async function reconcilePull(writer: TicketWriter, route: TicketWorkspace
   // Preserve path separators so proxies never have to forward encoded slashes.
   const headPath = github ? encodeURIComponent(writer.branch) : writer.branch.split('/').map(encodeURIComponent).join('/')
   const checkBranch = async () => {
-    const tip = branch.parse(await request(root + '/branches/' + headPath))
+    const found = await request(root + '/branches/' + headPath)
+    if (found === null) {
+      throw new Error('The ticket’s branch ' + writer.branch + ' is not on the repository host. Have the session push its '
+        + 'work to exactly that branch. A pull request from another branch cannot be linked to the ticket.')
+    }
+    const tip = branch.parse(found)
     if (tip.name !== writer.branch || (github ? tip.commit.sha : tip.commit.id) !== input.head) throw mismatch()
   }
   if (identity.parse(await request('/user')).login !== repo.publisher) throw mismatch()
@@ -148,21 +154,31 @@ export async function reconcilePull(writer: TicketWriter, route: TicketWorkspace
       + 'ties it to the ticket. Have the session add this line on its own, then publish again: ' + marker)
   }
   if (!withdrawing) await checkBranch()
-  return { number: selected, head: value.head.sha, pullRequestUrl: prefixOf(repo.repository) + selected }
+  // The state goes back too, so the agent does not have to look the pull request up elsewhere.
+  return { number: selected, head: value.head.sha, pullRequestUrl: prefixOf(repo.repository) + selected,
+    state: value.state, draft: value.draft ?? false, base: value.base.sha,
+    conflicts: value.mergeable == null ? 'unknown' : value.mergeable ? 'clear' : 'present' }
 }
 
 export async function publishTicket(db: PrismaClient, writer: TicketWriter, link: DevThreadLink, input: Publication,
-  routes: WorkspaceReader, revalidate: () => Promise<void>, host = publisher) {
+  routes: WorkspaceReader, revalidate: () => Promise<void>, host = publisher, working = false) {
   const route = await currentWriter(db, writer, link, routes)
+  // A stock session opens its pull request itself and runs reviews and tests until the merge, so it is seldom idle.
+  // Linking what it opened is safe meanwhile. Nessie opens one only for a finished turn.
+  if (working && route.isolation !== 'stock') throw new Error('Wait for the writer to finish.')
   return publishVerifiedBranch(db, writer, input, route, revalidate, host,
-    tx => currentWriter(tx, writer, link, routes, true))
+    tx => currentWriter(tx, writer, link, routes, true), !working).catch(error => {
+    if (!working || !(error instanceof PublicationMissing)) throw error
+    throw new Error('The session is still working and has no pull request yet. Have it open one from its branch, '
+      + 'or publish again when its turn has finished.')
+  })
 }
 
 /** Publication is idempotent per admitted writer. Recheck the assignment
  * under the existing ticket lock before both the claim and the commit. */
 export async function publishVerifiedBranch(db: PrismaClient, writer: TicketWriter, input: Publication,
   admitted: TicketWorkspace, revalidate: () => Promise<void>, host: typeof publisher,
-  lock: (tx: Prisma.TransactionClient) => Promise<unknown>) {
+  lock: (tx: Prisma.TransactionClient) => Promise<unknown>, open = true) {
   const route = await withPublisher(admitted)
   const check = async (tx: Prisma.TransactionClient) => {
     await lock(tx)
@@ -177,6 +193,7 @@ export async function publishVerifiedBranch(db: PrismaClient, writer: TicketWrit
     return work
   }
   const result = await reconcilePull(writer, route, input, await host(route), async () => {
+    if (!open) return false
     await revalidate()
     return db.$transaction(async tx => {
       await check(tx)

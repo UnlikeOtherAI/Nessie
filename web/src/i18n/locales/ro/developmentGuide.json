@@ -75,7 +75,7 @@
       "Descrieți sarcina sub <strong>Ce ar trebui să facă Codex?</strong> și apăsați <strong>Pornește</strong>.",
       "Dialogul arată <strong>Se pornește Codex pe …</strong>, apoi deschide sesiunea. Trimiteți continuări, apăsați <strong>Întrerupe</strong> ca să opriți o rundă și <strong>Închide</strong> ca să încheiați sesiunea, ca la orice sesiune."
     ],
-    "assistant": "Alegeți modelul Asistentului personal din Setări <strong> → Model</strong>. Dacă acel model rulează pe o gazdă locală, verificați dacă gazda este online. Dialogul de pornire folosește Codex pe computerul selectat. Dacă începerea necesită aprobare sau Nessie nu poate spune dacă Codex a pornit, selectați <strong>Deschideți conversația</strong> și verificați răspunsul asistentului înainte de a începe din nou.",
+    "assistant": "Alegeți modelul Asistentului personal din <strong>Despre → Model</strong>. Dacă acel model rulează pe o gazdă locală, verificați că gazda este online. Dacă sesiunea de codare are nevoie de aprobare sau Nessie nu poate spune dacă a pornit, selectați <strong>Deschideți conversația</strong> și verificați răspunsul asistentului înainte să porniți din nou.",
     "before": "Permiteți Asistentului dvs. personal pe computer sub <strong>Agents</strong>. Dacă <strong>New session</strong> nu este disponibilă, urmați mesajul de pe pagina computerului. Readuceți un computer offline online, reluați un computer întrerupt în Nessie Computer sau adăugați un dosar permis dacă lipsește. Dacă solicitarea de pornire nu a reușit să ajungă la Nessie și dialogul oferă <strong>Încercați din nou</strong>, utilizați-o pentru a reîncerca aceeași solicitare. Dacă dispozitivul nu poate deschide dosarul, corectează subdosarul sau alege alt dosar și pornește din nou sesiunea."
   },
   "answer": {
@@ -235,5 +235,21 @@
       "alt": "Fila Persoane a unui computer în Nessie: un comutator pentru toată echipa, proprietarul și o persoană cu Poate folosi, precum și un proiect.",
       "caption": "Persoane decide cine poate folosi computerul; Agenți decide ce agenți."
     }
+  },
+  "unattended": {
+    "title": "Lăsați agenții să lucreze tichetele când sunteți plecat",
+    "text": [
+      "Activarea unui agent pentru un computer este permisiunea de a lucra tichete acolo. Nu există o permisiune separată de dat și nimic altceva de reînnoit."
+    ],
+    "steps": [
+      "Deschideți computerul în <strong>Admin</strong> › <strong>Computere</strong> și alegeți <strong>Agenți</strong>.",
+      "Activați agentul care lucrează tichetele dvs.",
+      "Configurați fluxul de lucru pentru tichete pe panoul proiectului cu <strong>Configurați cu Project Manager</strong>.",
+      "Ca să opriți agentul de la lucrul pe acel computer, dezactivați-l din nou. Nu mai trimite comenzi acolo și își închide sesiunile de tichete de pe computer."
+    ],
+    "after": [
+      "Lucrul la tichete rulează sub contul computerului, cu conectările Git și de codare ale acelui cont. Întrebările de inginerie și aprobările vă ajung tot dvs., cu excepția cazului în care proprietarul computerului a lăsat agentul de tichete să-și răspundă singur la propriile întrebări. Dezactivarea agentului este modul în care îl opriți: nimic nu încheie lucrul la tichete după un număr de ore sau o sumă de cheltuieli.",
+      "O listă <strong>Acces permanent</strong> din fila <strong>Activitate</strong> a unui computer conține doar înregistrări mai vechi. Nu trebuie să setați nimic acolo."
+    ]
   }
 }

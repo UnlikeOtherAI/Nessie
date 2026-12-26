@@ -1,0 +1,207 @@
+{
+  "intro": "Kuruluşunuz ekiplerinizi barındırır; her ekip kendi işini yürütür. Kuruluş sahipleri ve yöneticileri bu sayfayı ekipler oluşturmak, onlara ad ve adres vermek, kuruluşun görünümünü ayarlamak ve artık gerekmeyen bir ekibi arşivlemek için kullanır.",
+  "how": {
+    "title": "Kuruluş, ekipler ve projeler nasıl bir araya gelir",
+    "text": [
+      "Kuruluşunuzun bir veya daha fazla ekibi vardır. Her ekibin kendi projeleri, sohbetleri, ajanları, belgeleri ve bağlantıları vardır. Bir proje tek bir ekibin içinde yaşar.",
+      "Ekipler birbirinden ayrıdır. Bir ekibin oluşturduğu şey, kuruluş sahibi veya yöneticisi bile olsa başka bir ekipte gösterilmez. Başka bir ekipte çalışmak için o ekibe geçin. Kuruluş; kişilerini, sahiplerini ve yöneticilerini, ayarlarını ve faturalandırmasını paylaşır."
+    ],
+    "items": [
+      "Kuruluşun bir <strong>Sahibi</strong> veya <strong>Yöneticisi</strong> kuruluşu ve ekiplerini yönetir. İkisi de aynı yönetim yetkilerine sahiptir. Sahipliği yalnızca sahip devredebilir.",
+      "Bir ekibin sahibi veya yöneticisi, o ekibin kişilerini yönetir: üyelerini, konuklarını ve denetlenen üyelerini. Bkz. <people>Kişiler ve oturum açma</people>.",
+      "Bir <strong>faturalandırma yöneticisi</strong>, kuruluşun ortak kredi bakiyesini görebilir ve ödeme yapabilir. Bkz. <billing>Faturalandırma</billing>."
+    ]
+  },
+  "where": {
+    "title": "Nerede bulunur",
+    "items": [
+      "<strong>Yönetici</strong> → <strong>Kişiler</strong> bölümünü açın, ardından <strong>Kişiler ve kuruluş</strong> altında <strong>Genel bakış</strong>, <strong>Ekipler</strong> veya <strong>Kuruluş</strong> seçeneğini seçin.",
+      "Yeni bir ekip oluşturmak için geçerli ekibin adına veya resmine basarak <strong>Ekipler</strong> bölümünü açın, ardından <strong>Ekip veya aile ekle</strong> seçeneğini seçin."
+    ],
+    "after": [
+      "<strong>Genel bakış</strong> ve <strong>Kuruluş</strong> kuruluş sahipleri ve yöneticileri içindir. Diğer kişiler ekip listesini görebilir ama değiştiremez."
+    ]
+  },
+  "overview": {
+    "title": "Karar gerektiren şeyleri kontrol edin",
+    "text": [
+      "<strong>Genel bakış</strong> yalnızca karar bekleyen şeyleri listeler. Bir satıra basarak kararı verdiğiniz sayfayı açın."
+    ],
+    "items": [
+      "Kimsenin kabul etmediği davetler; oturum açma sağlayıcınızda onay bekleyenler dahil.",
+      "Çalışmayı durdurmuş zamanlamalar.",
+      "Çevrim dışı bir bilgisayarı bekleyen biletler.",
+      "Dikkat gerektiren şirket veya ekip hesapları.",
+      "Yeniden yetkilendirilmesi gereken otomatik ekip erişim kuralları.",
+      "DeepCRM'in artık bir ekibin ajan araçlarını güncel tutmadığı durumlar.",
+      "Kapatılmış bir model kullanmaya devam eden ajanlar.",
+      "Kredisi bitmiş veya dikkat gerektiren otomatik kredi yüklemesi."
+    ],
+    "after": [
+      "Bekleyen bir şey yoksa sayfa <strong>Karar gerektiren bir şey yok</strong> yazısını gösterir. Bir şeyi kontrol edemezse bunu size söyler; böylece boş bir liste tamamen temiz sanılmaz."
+    ]
+  },
+  "create": {
+    "title": "Ekip oluşturun",
+    "text": [
+      "Kuruluş sahipleri ve yöneticileri, içinde bulundukları kuruluşa bir ekip ekleyebilir. Bunun için kişilerini UnlikeOtherAI ile oturum açtıran bir Nessie gerekir."
+    ],
+    "steps": [
+      "Geçerli ekibin adına veya resmine basın, ardından <strong>Ekip veya aile ekle</strong> seçeneğini seçin.",
+      "Kuruluşunuzun adının yazdığı sekmeyi, <strong>Kuruluşunuzun adı</strong>, seçin.",
+      "Bir <strong>Ad</strong> girin. <strong>Adres</strong> alanını kontrol edin veya kendi adresinizi yazın.",
+      "<strong>Ekip oluştur</strong> düğmesine basın."
+    ],
+    "after": [
+      "Nessie yeni ekibi açar. Bunun yerine ayrı bir kuruluş oluşturmak için <install>Nessie Cloud ile başlayın</install> bölümüne bakın."
+    ]
+  },
+  "address": {
+    "title": "Bir ekibin adını ve adresini değiştirin",
+    "text": [
+      "Yönetici bölümünde <strong>Ekipler</strong>'i açın ve ekibe basın. <strong>Genel</strong> sekmesi adını, adresini, resmini ve arama sağlayıcısını tutar."
+    ],
+    "steps": [
+      "Değiştirmek istediğiniz ekibe geçin. UnlikeOtherAI ile bir ekibin adı yalnızca içinden değiştirilebilir.",
+      "Yeni <strong>Ekip adı</strong> yazın, ardından Enter tuşuna basın veya başka bir alana geçin. Ad kaydedilir.",
+      "Adresi değiştirmek için yeni bir <strong>Ekip adresi</strong> yazın. Eski ve yeni adresi gösteren satırı okuyun, ardından <strong>Adresi değiştir</strong> düğmesine basın."
+    ],
+    "items": [
+      "Adresi değiştirdiğiniz anda eski adres çalışmaz.",
+      "Bir adres 2 ila 63 karakter olabilir: harf, rakam ve tire. Bir harf veya rakamla başlar ve biter, arka arkaya iki tire içermez ve yalnızca rakamlardan oluşamaz. Bazı kelimeler ayrılmıştır.",
+      "Ad, UnlikeOtherAI ekibinize aittir; bu yüzden burada yeniden adlandırmak onu diğer UnlikeOtherAI ürünlerinde de yeniden adlandırır."
+    ]
+  },
+  "picture": {
+    "title": "Ekip resmi ayarlayın",
+    "steps": [
+      "Ekibe geçin, Yönetici bölümünde <strong>Ekipler</strong>'den açın ve <strong>Genel</strong> sekmesinde <strong>Ekip avatarı</strong> alanını bulun.",
+      "<strong>Resim yükle</strong> düğmesine basın ve en fazla 1 MB boyutunda bir PNG, JPEG veya WebP resmi seçin. Kare resimler en iyi sonucu verir.",
+      "Oluşturulmuş bir resme dönmek için <strong>Kaldır</strong> düğmesine basın."
+    ],
+    "after": [
+      "Bunu yalnızca kuruluş sahipleri ve yöneticileri değiştirebilir. Resmi UnlikeOtherAI tutar; bu yüzden diğer UnlikeOtherAI ürünlerinde de bu ekip için görünür. Kuruluş logosundan ayrıdır."
+    ]
+  },
+  "calls": {
+    "title": "Bir ekibin aramalarının nerede açılacağını seçin",
+    "text": [
+      "Ekibin <strong>Genel</strong> sekmesindeki <strong>Aramalar</strong> altında <strong>Google Meet</strong>, <strong>Jitsi</strong> veya <strong>Microsoft Teams</strong> seçin. Nessie'niz için kurulmamış bir sağlayıcı seçilemez. Bkz. <calls>Aramalar</calls>."
+    ]
+  },
+  "overrides": {
+    "title": "Bir ekibin neyi geçersiz kıldığını kontrol edin",
+    "text": [
+      "<strong>Geçersiz kılmalar</strong> sekmesi, bir ekip için geçerli olan ayarları, her birinin nereden geldiğini ve kilitli olup olmadığını gösterir. Bir satıra basarak o ayarın değiştirildiği sayfayı açın."
+    ],
+    "steps": [
+      "Ekibe geçin. Başka bir ekibin sekmesi önce o ekibe geçmenizi ister.",
+      "Ekibi <strong>Ekipler</strong> bölümünden açın ve <strong>Geçersiz kılmalar</strong> seçeneğini seçin."
+    ],
+    "items": [
+      "<strong>Modeller</strong>: <strong>Modeller nerede çalışır</strong> ve <strong>Yerel bilgisayarlar</strong>.",
+      "<strong>Ajanlar</strong>: <strong>Ajan portre stili</strong> ve <strong>Saat dilimi</strong>.",
+      "<strong>Bağlantılar</strong>: <strong>Bağlı posta kutuları</strong>, <strong>Tarayıcı erişimi</strong> ve <strong>Ana sayfa</strong>.",
+      "<strong>Belgeler</strong>: <strong>Belge paylaşımı</strong>.",
+      "<strong>Gizli bilgiler</strong>: <strong>Kullanılabilir anahtarlar</strong>."
+    ],
+    "after": [
+      "Soluk görünen bir satır, o ayarı kimin açabileceğini gösterir."
+    ]
+  },
+  "profile": {
+    "title": "Kuruluşun adını, logosunu ve saat dilimini ayarlayın",
+    "steps": [
+      "Yönetici bölümünde <strong>Kuruluş</strong>'u açın. <strong>Profil</strong> sekmesindesiniz.",
+      "<strong>Kuruluş adı</strong> alanını değiştirin, ardından Enter tuşuna basın veya başka bir alana geçin.",
+      "<strong>Logo</strong> altında <strong>Logo yükle</strong> veya <strong>Logoyu değiştir</strong> düğmesine basın, resmi konumlandırın ve <strong>Logoyu kaydet</strong> düğmesine basın. Kare bir PNG veya JPG en iyi sonucu verir.",
+      "<strong>Saat dilimi</strong> altında kuruluş için varsayılan bir saat dilimi seçin; isterseniz içinde bulunduğunuz ekip için de bir tane seçin."
+    ],
+    "after": [
+      "Logo kenar çubuğunda ve oturum açma ekranında gösterilir. UnlikeOtherAI ile kuruluş adını burada değiştirmek, o hesabın kullanıldığı her yerde adı değiştirir.",
+      "Varsayılan saat dilimi, kendi saat dilimini ayarlamamış kişilere ve kimsenin başlatmadığı ajan işlerine, örneğin bir zamanlamaya uygulanır. Kimsenin kendi saat dilimini değiştirmez."
+    ]
+  },
+  "theme": {
+    "title": "Kuruluşunuza kendi renklerini verin",
+    "text": [
+      "Bir kuruluş teması, kuruluştaki herkese sunulur ve tema seçmemiş herkes için varsayılandır. Kişiler yine de <yourSettings>Ayarlarınız</yourSettings> bölümünden başka bir temayı seçebilir."
+    ],
+    "steps": [
+      "Yönetici bölümünde <strong>Kuruluş</strong>'u açın ve <strong>Görünüm</strong> sekmesini seçin.",
+      "<strong>Görünüm</strong> altında <strong>Açık</strong> veya <strong>Koyu</strong> seçin.",
+      "<strong>Vurgu</strong> rengini, ardından <strong>Arka plan</strong> rengini seçin. <strong>Kenar çubuğu</strong> rengini kendiniz seçmek istiyorsanız <strong>Vurgu renginden türet</strong> seçeneğini kapatın.",
+      "Alanların yanındaki <strong>Denetimler</strong>'i okuyun."
+    ],
+    "after": [
+      "Uygulama, bu sayfadayken sizin renklerinizi gösterir; sayfadan çıktığınızda kendi temanız geri gelir. Kuruluş temasını tutmak için <yourSettings>Ayarlarınız</yourSettings> bölümünde Görünüm altından seçin.",
+      "Değişiklikler yaptıkça kaydedilir. Engelleyici bir denetimden geçemeyen bir kombinasyon, örneğin arka planda öne çıkmayan bir vurgu rengi, siz düzeltene kadar kaydedilmez. <strong>Denetimler</strong> ayrıca izin verilen ama okunması zor şeyleri de uyarır.",
+      "Standart temalara dönmek için <strong>Temayı kaldır</strong> düğmesine basın. Tema seçmemiş herkes Sandstone temasına döner."
+    ]
+  },
+  "ownAddress": {
+    "title": "Ekibiniz için kendi adresinizi kullanın",
+    "text": [
+      "Sahip olduğunuz bir alan adını tek bir ekibe yönlendirebilirsiniz. Açıldığında kişileri ekibin olağan adresine götürür; bu adres çalışmaya devam eder."
+    ],
+    "steps": [
+      "Ekibe geçin. <strong>Yönetici</strong> → <strong>Kurumsal</strong> seçeneğini veya <strong>Kuruluş</strong> → <strong>Profil</strong> → <strong>Bu ekip için özel alan adı</strong> seçeneğini açın.",
+      "Alan adını protokol, port veya yol olmadan girin ve <strong>Alan adını kaydet</strong> düğmesine basın.",
+      "Alan adı sağlayıcınızda, Nessie'nin gösterdiği CNAME ve TXT kayıtlarını ekleyin. Yalnızca DNS modunu kullanın. Kök alan adı için düzleştirilmiş bir CNAME veya ALIAS kullanın.",
+      "<strong>DNS'i test et</strong> düğmesine basın. İki kayıt da doğruysa sayfa <strong>Her iki DNS kaydı da doğru.</strong> yazısını gösterir ve bağlı adresi görüntüler."
+    ],
+    "after": [
+      "DNS değişikliklerinin her çözümleyiciye ulaşması zaman alabilir. Bir test başarısız olursa sayfa hangi kaydı düzeltmeniz gerektiğini söyler. Alan adınızı kullanmayı bırakmak için <strong>Alan adı bağlantısını kes</strong> düğmesine basın.",
+      "Yalnızca UnlikeOtherAI ile oturum açtıran bir Nessie'de kuruluş sahipleri ve yöneticileri bu sayfayı görür. Özel alan adlarının yapılandırılmadığını yazıyorsa Nessie'niz bunları sunmuyor demektir."
+    ]
+  },
+  "delete": {
+    "title": "Bir ekibi silin",
+    "text": [
+      "Bir ekibi silmek onu arşivler ve faturalandırmasını durdurur. Herkes erişimini kaybeder; bağlı bilgisayarlar ve kişiler adına oturum açmış programlar dahil. UnlikeOtherAI'de ve ona bağlı her üründe de ekibi arşivler.",
+      "Hiçbir şey silinmez. Ekip kalıcı olarak silinmek üzere işaretlenir ve bu silme beklemeye alınır."
+    ],
+    "steps": [
+      "Silmek istediğiniz ekibe geçin.",
+      "<strong>Yönetici</strong> → <strong>Gelişmiş</strong> bölümünü açın ve <strong>Tehlike</strong> seçeneğini seçin.",
+      "<strong>Ekibi sil</strong> düğmesine, ardından <strong>Evet, devam et</strong> düğmesine basın.",
+      "İkinci soruyu okuyun ve <strong>Evet, ekibi sil</strong> düğmesine basın. İki sorudan birinde durmak için <strong>Ekibi koru</strong> düğmesine basın."
+    ],
+    "after": [
+      "Bunu yalnızca UnlikeOtherAI ile oturum açmış bir kuruluş sahibi veya yöneticisi yapabilir. Ekibin kendi yöneticileri <strong>Tehlike</strong> bölümünü açabilir ama ekibi silemez."
+    ]
+  },
+  "archived": {
+    "title": "Bir ekip arşivlendikten sonra",
+    "text": [
+      "Nessie, faturalandırmayı durdururken <strong>Arşivleniyor</strong> yazısını ve ardından ekibin adını gösterir. Bu birkaç dakika sürebilir. Sonra ekibin arşivlendiğini, herkesin oturumunun kapatıldığını ve faturalandırmanın durduğunu onaylar. <strong>Oturum açmaya devam et</strong> düğmesine basın.",
+      "<strong>Arşivleme onaylanmadı</strong> yazısını görürseniz faturalandırma ve erişim hâlâ açık olabilir. Bağlantınızı kontrol edin ve <strong>Yeniden dene</strong> düğmesine basın. <strong>Onaylamadan çık</strong> sizi o onay olmadan oturum açma ekranına götürür.",
+      "Diğer ekipler ve kuruluş genelindeki abonelikler etkilenmez. Yapılmış ödemeler, bakiyeler ve yasal kayıtlar saklanır."
+    ]
+  },
+  "words": {
+    "title": "Sözcüklerin anlamı",
+    "terms": [
+      {
+        "term": "Kuruluş",
+        "meaning": "Şirketiniz veya grubunuz. Ekipleri, kişileri ve faturalandırmayı tutar."
+      },
+      {
+        "term": "Ekip",
+        "meaning": "Kendi projeleri, sohbetleri ve ajanları olan, iş için ayrı bir alan."
+      },
+      {
+        "term": "Proje",
+        "meaning": "Tek bir ekibin içindeki bir iş parçası."
+      },
+      {
+        "term": "Kuruluş genelinde",
+        "meaning": "Kuruluştaki herkesin, sonradan katılanlar dahil, üye olduğu bir ekip."
+      },
+      {
+        "term": "Kuruluş tarafından ayarlanır, kuruluş tarafından kilitlenir",
+        "meaning": "<strong>Geçersiz kılmalar</strong> bölümünde: bir değerin nereden geldiğini ve ekibin bunu değiştirip değiştiremeyeceğini gösterir."
+      }
+    ]
+  }
+}

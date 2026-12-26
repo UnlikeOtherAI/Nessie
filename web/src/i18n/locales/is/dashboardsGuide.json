@@ -173,5 +173,30 @@
     "after": [
       "Aðeins fólk með heimild til að eyða mælaborðinu sér þessa aðgerð. Eyðing fjarlægir mælaborðið, sameiginlegt samtal þess og áætlaðar uppfærslur endanlega."
     ]
+  },
+  "dataSources": {
+    "title": "Hvaðan gögn mælaborðs koma",
+    "text": [
+      "Græja les úr uppsprettu. Mælaborð getur notað þrjár tegundir gagna."
+    ],
+    "items": [
+      "Verkbeiðnir verkefnisins sjálfs. Biddu Mælaborðshönnuðinn um þær; engin tenging eða lykill þarf.",
+      "Tengd þjónusta, lesin yfir HTTPS. Hægt er að endurnýja hana samkvæmt áætlun.",
+      "Skrá sem þú hengir við í samtalinu. Hún er kyrrstæður innflutningur: hún sýnir skrána eins og hún var og endurnýjast ekki."
+    ],
+    "after": [
+      "Ef þú bætir við græju sjálf/ur og ekkert er til að velja úr segir spjaldið <strong>Engar gagnauppsprettur tengdar enn</strong>. Biddu Mælaborðshönnuðinn að búa til uppsprettu, eða veldu <strong>Opna Öpp og tengingar</strong> til að <connections>tengja app</connections> fyrst.",
+      "Þegar mælaborð er opið við hlið samtals sýnir <strong>Athugasemdir um uppsprettur</strong> undir því hverja uppsprettu sem þú mátt sjá og merkir hana <strong>HTTPS-uppsprettu</strong> eða <strong>kyrrstæðan innflutning</strong>."
+    ]
+  },
+  "rename": {
+    "title": "Endurnefna mælaborð",
+    "steps": [
+      "Opnaðu mælaborðið og veldu heitið efst.",
+      "Skrifaðu nýja heitið og ýttu á Enter. Escape heldur gamla heitinu. Í síma- og spjaldtölvuöppunum skaltu velja <strong>Endurnefna mælaborð</strong> í valmyndinni efst til hægri."
+    ],
+    "after": [
+      "Endurnefning er fyrir þann sem bjó til mælaborðið og fyrir eigendur og stjórnendur fyrirtækisins. Mælaborð í geymdu verkefni er ekki hægt að endurnefna."
+    ]
   }
 }

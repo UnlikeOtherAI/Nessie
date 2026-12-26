@@ -2,7 +2,7 @@
   "what": {
     "heading": "Wat de API is",
     "oneApi": "De Nessie HTTP-API retourneert JSON. Gebruik de routes en aanvraagindelingen die hier staan voor integraties die als persoon inloggen.",
-    "versioning": "De HTTP-routes die hier staan gebruiken <code>/api</code> zonder versiesegment. Externe MCP-clients gebruiken <code>POST /mcp</code> en de bijbehorende discoverydocumenten."
+    "versioning": "De meeste routes staan onder <code>/api/v1/</code>, gevolgd door de naam van een onderdeel, zoals <code>tasks</code> of <code>knowledge</code>. Inloggen, gezondheidscontroles en de ontvangers voor externe diensten staan onder <code>/api</code> zonder versiesegment. Externe MCP-clients gebruiken <code>POST /mcp</code> en de bijbehorende detectiedocumenten."
   },
   "baseUrl": {
     "heading": "Basis-URL",
@@ -12,7 +12,7 @@
   "auth": {
     "heading": "Authenticatie",
     "intro": "Elk verzoek buiten een kleine set bewust openbare routes draagt een toegangstoken in de standaardheader:",
-    "token": "De API geeft na het inloggen een sessietoken met korte geldigheid uit. Gebruik dat token als bearerreferentie en vernieuw je sessie wanneer dat nodig is. <strong>Toegangssleutels</strong> in Nessie bewaren geheimen voor tools en integraties. Gebruik voor toegang tot de HTTP-API de inlogprocedure hieronder.",
+    "token": "De API geeft na het inloggen een sessietoken met een korte geldigheid. Gebruik dat token als je bearer-inloggegevens en vernieuw je sessie wanneer nodig. Er is geen persoonlijke API-sleutel: een programma dat namens jou handelt, logt in als jou. Het scherm <strong>Toegangssleutels</strong> in Nessie bevat inloggegevens die agents en tools gebruiken om andere diensten te bereiken. Het maakt geen sleutels voor deze API. Gebeurtenissen via een webhook versturen gebruikt eigen sleutels, beschreven onder <hooks>Gebeurtenissen naar Nessie sturen</hooks>.",
     "getting": {
       "heading": "Een token krijgen",
       "session": "<code>POST /api/auth/session</code> maakt een sessie aan. Het antwoord bevat het toegangstoken en de identiteit van de aanroeper, en zet het verlengtoken als een apart HTTP-only cookie.",
@@ -37,7 +37,7 @@
     },
     "other": {
       "heading": "Inloggegevens die geen sessietoken zijn",
-      "body": "Er bestaan twee andere bearer-inloggegevens, en geen van beide is een sleutel voor algemeen gebruik. Een spraakapparaatcredential wordt alleen geaccepteerd op de routes voor spraakgesprekken; een agenttoegangscredential alleen op het MCP-eindpunt. Als je een van beide ergens anders aanbiedt, wordt het geweigerd met een <code>403</code> die het credential noemt, en wordt het niet opnieuw geprobeerd als zwakkere sessie — zie <mcp>MCP en gekoppelde tools</mcp> voor hoe het agentcredential wordt uitgegeven."
+      "body": "Inloggegevens van spraakapparaten en toegangsinloggegevens van agents zijn ook bearer-inloggegevens, en geen van beide is een sleutel voor algemeen gebruik. Een inloggegeven van een spraakapparaat wordt alleen geaccepteerd op de routes voor spraakgesprekken; een toegangsinloggegeven van een agent alleen op het MCP-eindpunt. Wordt een van beide ergens anders gebruikt, dan wordt het geweigerd met een <code>403</code> waarin het inloggegeven wordt genoemd, en er wordt niet opnieuw geprobeerd met een zwakkere sessie. Zie <mcp>MCP en verbonden tools</mcp> voor hoe het inloggegeven van de agent wordt uitgegeven. Webhooks hebben eigen sleutels, die alleen werken op <hooks>hun ontvangstadressen</hooks>."
     }
   },
   "firstRequest": {
@@ -108,87 +108,207 @@
     "columns": {
       "family": "Familie",
       "prefix": "Voorvoegsel",
-      "covers": "Waar het over gaat"
+      "covers": "Waar het over gaat",
+      "who": "Wie mag het aanroepen"
     },
     "rows": {
       "agents": {
         "covers": "Agentdefinities, hun kanaalkoppelingen, gesprekken, to-do’s en status.",
-        "family": "Agents"
+        "family": "Agents",
+        "who": "Leden, voor agents die zij kunnen zien. Wijzigingen hangen af van je rechten over de agent."
       },
       "approvals": {
         "covers": "De wachtrij van acties die een agent niet zelfstandig mag nemen, en het ene aanroep dat ze afhandelt.",
-        "family": "Goedkeuringen"
+        "family": "Goedkeuringen",
+        "who": "Leden die de aanvraag mogen beslissen."
       },
       "audit": {
-        "covers": "Het hash-gekoppelde auditspoor van de organisatie, met een verificatie-endpoint. Eigenaars en beheerders.",
-        "family": "Audit"
+        "covers": "De hashketen van het auditlogboek van de organisatie, met een verificatie-eindpunt.",
+        "family": "Audit",
+        "who": "Eigenaren en beheerders van de organisatie."
       },
       "auth": {
         "covers": "Aanmelden, verlengen, afmelden, de huidige identiteit, de eigen sessies van een persoon.",
-        "family": "Auth"
+        "family": "Auth",
+        "who": "Inlogroutes zijn open. De rest werkt met je eigen inlog."
       },
       "calls": {
         "covers": "Bellen binnen een kanaal, en de sessie, transcriptie en apparaattokens van de spraakassistent.",
-        "family": "Oproepen en spraak"
+        "family": "Oproepen en spraak",
+        "who": "Leden, voor kanalen waarin zij zitten."
       },
       "channels": {
         "covers": "Het gespreksmodel: kanalen bevatten threads, threads bevatten berichten, antwoorden nestelen onder een hoofdbericht.",
-        "family": "Kanalen en threads"
+        "family": "Kanalen en threads",
+        "who": "Leden, voor de kanalen die zij kunnen zien."
       },
       "connectedTools": {
         "covers": "MCP-servers die deze instantie aanroept. Zie <mcp>MCP en gekoppelde tools</mcp>.",
-        "family": "Gekoppelde tools"
+        "family": "Gekoppelde tools",
+        "who": "Leden, binnen wat zij kunnen beheren."
       },
       "cost": {
-        "covers": "Token- en kostenadministratie, budgetten en runtijden; los daarvan credits en opwaarderingen. Eigenaars en beheerders.",
-        "family": "Kosten en gebruik"
+        "covers": "Verwerking van tokens en kosten, budgetten en looptijden van runs; apart: abonnementen, credits en opwaarderingen.",
+        "family": "Kosten en gebruik",
+        "who": "Het grootboek: alleen platformbeheerders. Facturering: ingelogde personen, binnen wat de factureringsdienst hun toestaat."
       },
       "executors": {
         "covers": "De computers waarop agents werken, hun omgevingen, en het kanaal waarlangs Nessie Computer verbindt.",
-        "family": "Computers"
+        "family": "Computers",
+        "who": "Mensen met wie een computer wordt gedeeld. Nessie Computer verbindt met zijn eigen inloggegeven."
       },
       "health": {
-        "covers": "Levendigheid en gereedheid, beide openbaar. <code>/api/health/ready</code> controleert ook de database.",
-        "family": "Gezondheid"
+        "covers": "Beschikbaarheid en gereedheid. <code>/api/health/ready</code> controleert ook de database.",
+        "family": "Gezondheid",
+        "who": "Iedereen."
       },
       "knowledge": {
         "covers": "Ruimten met versiebeheerde pagina’s en bestanden, met reacties, backlinks en zoeken.",
-        "family": "Kennis"
+        "family": "Kennis",
+        "who": "Leden, voor wat met hen is gedeeld."
       },
       "mail": {
         "covers": "Gekoppelde postbussen, agentpostbussen, en concepten die een agent voor een persoon schreef om goed te keuren.",
-        "family": "E-mail"
+        "family": "E-mail",
+        "who": "De eigenaar van de mailbox en de personen met wie die is gedeeld."
       },
       "organisation": {
-        "covers": "Beheer van tenant, team en lidmaatschap, inclusief uitnodigingen.",
-        "family": "Organisatie en teams"
+        "covers": "Beheer van organisatie, teams en lidmaatschap, inclusief uitnodigingen.",
+        "family": "Organisatie en teams",
+        "who": "Leden kunnen delen ervan lezen. Eigenaren en beheerders beheren het."
       },
       "projects": {
-        "covers": "Werkregistratie: borden en kolommen onder een project, taken erop, iteraties daarover.",
-        "family": "Projecten en borden"
+        "covers": "Werkregistratie: borden en kolommen onder een project, en de taken erop.",
+        "family": "Projecten en borden",
+        "who": "Leden, voor projecten die zij kunnen openen."
       },
       "runs": {
         "covers": "Lopende agentruns: annuleren, doorgaan, opnieuw starten, koppelen aan een computer.",
-        "family": "Runs"
+        "family": "Runs",
+        "who": "Leden die de run kunnen zien. Stoppen of wijzigen vereist rechten erover."
       },
       "search": {
         "covers": "Eén zoekopdracht in het geselecteerde team, die alleen teruggeeft wat u mag lezen en vermeldt wat er is doorzocht.",
-        "family": "Zoeken"
+        "family": "Zoeken",
+        "who": "Leden."
       },
       "secrets": {
         "covers": "Opslag van credentials die alleen geschreven kan worden, met expliciete toegekende rechten, en gelaagde configuratiewaarden.",
-        "family": "Geheimen en instellingen"
+        "family": "Geheimen en instellingen",
+        "who": "Leden voor hun eigen items. Gedeelde items vereisen rechten over dat team of die agent."
       },
       "triggers": {
         "covers": "Planningen en webhooks die agentwerk starten, met hun afvuurgeschiedenis.",
-        "family": "Triggers"
+        "family": "Triggers",
+        "who": "Leden, voor triggers die zij kunnen zien. Wijzigingen vereisen rechten over de trigger."
       },
       "uploads": {
         "covers": "Upload eerst een bestand, koppel daarna de teruggegeven id aan een bericht.",
-        "family": "Uploads"
+        "family": "Uploads",
+        "who": "Leden."
+      },
+      "agentLibrary": {
+        "covers": "De agentstore, agentsjablonen en vaardigheden die agents kunnen gebruiken.",
+        "family": "Agentbibliotheek",
+        "who": "Leden. Sommige wijzigingen vereisen beheerders of platformbeheerders."
+      },
+      "workPlanning": {
+        "covers": "Gekoppelde externe borden, doelen, batchtaaksets en gedeelde borden.",
+        "family": "Werkplanning",
+        "who": "Leden, voor projecten die zij kunnen openen."
+      },
+      "workflows": {
+        "covers": "Workflowdefinities, installaties en runs.",
+        "family": "Workflows",
+        "who": "Leden. Sommige wijzigingen vereisen rechten voor workflowbeheer."
+      },
+      "events": {
+        "covers": "Een benoemde gebeurtenis publiceren. Zie <hooks>Gebeurtenissen naar Nessie sturen</hooks>.",
+        "family": "Gebeurtenissen",
+        "who": "Eigenaren en beheerders van de organisatie."
+      },
+      "policy": {
+        "covers": "Beleidsregels en controles van wat is toegestaan.",
+        "family": "Toegangsregels",
+        "who": "Regels: platformbeheerders. Je eigen toegang controleren: leden."
+      },
+      "receivers": {
+        "covers": "Adressen die leveringen van andere systemen ontvangen. Zie <hooks>Gebeurtenissen naar Nessie sturen</hooks>.",
+        "family": "Inkomende webhooks",
+        "who": "Iedereen met de sleutel, handtekening of het geheime adres van de webhook."
+      },
+      "people": {
+        "covers": "Profielen, statussen, toezicht en veiligheidsmaatregelen.",
+        "family": "Personen",
+        "who": "Leden. Sommige onderdelen zijn beperkt tot de persoon zelf, zijn toezichthouder of een beoordelaar."
+      },
+      "clientWork": {
+        "covers": "Klantgesprekken, contacten, klanten, imports en de Outbox.",
+        "family": "Klanten",
+        "who": "Leden met Clients, voor wat hun toegangsregels toestaan."
+      },
+      "clientChannels": {
+        "covers": "Gekoppelde klantkanalen, websitechat, sitoagents en de instelling van providers.",
+        "family": "Clientkanalen",
+        "who": "Leden met rechten over het kanaal. Sommige instellingen vereisen eigenaren of beheerders."
+      },
+      "crm": {
+        "covers": "CRM-records, profielen, suggesties en HubSpot-synchronisatie.",
+        "family": "CRM-synchronisatie",
+        "who": "Leden met toegang tot de records."
+      },
+      "calendars": {
+        "covers": "Nessie-agenda's en gekoppelde Google-accounts.",
+        "family": "Agenda's en Google",
+        "who": "De persoon die het account heeft gekoppeld, en de mensen met wie een agenda is gedeeld."
+      },
+      "phone": {
+        "covers": "Nummers, instellingen voor sms en spraak.",
+        "family": "Telefoon en sms",
+        "who": "Leden met rechten over het nummer. Kopen en instellen is verder beperkt."
+      },
+      "finance": {
+        "covers": "Kas, facturatie, leveranciersrekeningen, grootboek, salarissen en belasting.",
+        "family": "Financiën",
+        "who": "Personen met Finance-toegang. Elke handeling wordt getoetst aan hun rechten."
+      },
+      "tables": {
+        "covers": "Schema's, rijen, opgeslagen weergaven en imports voor teamdatabases, waar ingeschakeld.",
+        "family": "Teamtabellen",
+        "who": "Leden, voor tabellen die zij kunnen lezen of wijzigen."
+      },
+      "models": {
+        "covers": "Providers, modellen, routering, niveaus, persoonlijke modelabonnementen en lokale modellen.",
+        "family": "AI-modellen",
+        "who": "Providers, modellen en routering: eigenaren en beheerders van de organisatie. Abonnementen: elke persoon voor zichzelf."
+      },
+      "apps": {
+        "covers": "De appstore, appkoppelingen, producten en tools.",
+        "family": "Apps en tools",
+        "who": "Leden voor hun eigen koppelingen. Gedeelde tools en goedkeuringen vereisen eigenaren of beheerders."
+      },
+      "dashboards": {
+        "covers": "Dashboards, widgets en hun gegevensbronnen.",
+        "family": "Dashboards",
+        "who": "Leden, voor dashboards die met hen zijn gedeeld."
+      },
+      "devSessions": {
+        "covers": "Codeersessies en browsersessies die op een computer draaien.",
+        "family": "Coderen en browsers",
+        "who": "De eigenaar van de computer en de mensen met wie hij wordt gedeeld."
+      },
+      "platform": {
+        "covers": "Bewerkingen voor de hele installatie, aankondigingen en pushinstellingen.",
+        "family": "Platformbeheer",
+        "who": "Platformbeheerders."
+      },
+      "publicForms": {
+        "covers": "Script van de sitagent, aanmelding voor de nieuwsbrief, contactformulieren en websitechat.",
+        "family": "Openbare website",
+        "who": "Bezoekers van de website, binnen de eigen controles van elke route."
       }
     },
-    "rights": "Rechten worden per route afgedwongen, niet per familie. In het algemeen: het auditlogboek, het kostengrootboek, beleidsregels en het inferentie-beheer zijn oppervlakken voor eigenaars en beheerders van de organisatie, terwijl gesprekken, projecten, kennis en goedkeuringen openstaan voor elk lid en worden beperkt tot wat dat lid werkelijk kan zien."
+    "rights": "Rechten worden per route afgedwongen, niet per familie, dus de laatste kolom is een samenvatting. Het gekozen team is de grens voor gegevens: een ingelogd verzoek werkt binnen één team, en eigenaar van de organisatie zijn opent de inhoud van een ander team niet. Een platformbeheerder is iemand die de installatie beheert, wat iets anders is dan een eigenaar van de organisatie."
   },
   "examples": {
     "heading": "Uitgewerkte voorbeelden",
@@ -208,6 +328,32 @@
       "created": "Een nieuw bericht is <code>201</code>:",
       "replay": "Een herhaling met dezelfde idempotentiesleutel antwoordt <code>200</code> met het oorspronkelijke bericht en een lege <code>pendingAgentInvites</code>, omdat de eerste poging de meldingen en verzending die de array beschrijft al heeft gedaan.",
       "refusals": "Twee weigeringen op deze route verdienen expliciete afhandeling. Inhoud die de lengtelimiet van de chat overschrijdt, is <code>413 MESSAGE_TOO_LARGE</code>, en het juiste antwoord is de tekst als bestand uploaden. Inhoud die structureel op een credential lijkt, is <code>422 SECRET_INTERCEPTED</code> — de server weigert vóórdat het bericht wordt opgeslagen, verzonden of gelogd, en het credential hoort in <code>/api/v1/workflows/secrets</code>."
+    }
+  },
+  "webhooks": {
+    "heading": "Gebeurtenissen naar Nessie sturen",
+    "intro": "Er zijn drie manieren waarop een ander systeem Nessie kan laten weten dat er iets is gebeurd. Kies op basis van wat daarna moet gebeuren: een bericht in een kanaal plaatsen, een agent starten, of een benoemde gebeurtenis verhogen waarop elke passende trigger kan reageren.",
+    "channel": {
+      "heading": "Plaatsen in een kanaal",
+      "body": "Een kanaalwebhook is een geheim adres dat wat je stuurt als bericht in één kanaal plaatst. Hij wekt geen agent. Het adres is het inloggegeven, dus houd het privé. Maak het aan in de gegevens van het kanaal en lees <channelDocs>Kanaalwebhooks</channelDocs> voor de stappen.",
+      "format": "Stuur <code>POST</code> met een JSON- of platte-tekstinhoud van maximaal 64 KiB. Bij JSON wordt het bericht gelezen uit <code>text</code>, <code>content</code>, <code>message</code> of <code>markdown</code>, met een optionele <code>title</code>; een bericht mag maximaal 8.000 tekens bevatten.",
+      "responses": "Een levering antwoordt met <code>200</code> en <code>duplicate</code>, <code>messageId</code> en <code>ok</code>. Een herhaling van een waarde van <code>Idempotency-Key</code>, <code>X-Nessie-Delivery-Id</code> of <code>X-GitHub-Delivery</code> antwoordt met <code>duplicate: true</code> en plaatst niets nieuws. Een onbekend adres geeft <code>404</code>, een gearchiveerd of verwijderd kanaal <code>410</code>, een leeg bericht <code>400</code>, een ander inhoudstype <code>415</code>, en te veel verzoeken <code>429</code> (60 per minuut per webhook, 600 per minuut per verzendadres)."
+    },
+    "trigger": {
+      "heading": "Een agent starten via zijn trigger",
+      "body": "Een webhooktrigger op een agent start die agent wanneer er een levering binnenkomt. Stel hem in zoals beschreven in <automations>Automatiseringen van agents</automations>. Er zijn twee ontvangstadressen, en een trigger gebruikt er één van.",
+      "key": "Een trigger zonder ondertekeningsgeheim gebruikt het gedeelde adres en zijn eigen sleutel. Open de trigger en kies onder <strong>Webhookeindpunt</strong> de optie <strong>Geheim aanmaken</strong>. De sleutel wordt één keer getoond. Stuur hem als bearer-token, of in <code>X-Nessie-Trigger-Key</code>:",
+      "signed": "Een trigger met een ondertekeningsgeheim heeft een eigen adres en accepteert daar geen sleutel, en ook niet op het gedeelde adres. Stuur <code>X-Nessie-Signature</code> met de hexadecimale HMAC-SHA256 van de exacte bytes van de inhoud, met het ondertekeningsgeheim. Een voorvoegsel <code>sha256=</code> is toegestaan. Je kunt een ondertekeningsgeheim van 16 tot 2.048 tekens als <code>webhookSigningSecret</code> opgeven wanneer je de trigger via de API aanmaakt. Sentry- en repositorytriggers controleren in plaats daarvan de handtekening van hun eigen provider.",
+      "address": "Gebruik de adressen die hier staan; ze beginnen met <code>/api/triggers</code>, op je API-host. Ze vallen niet onder <code>/api/v1</code>.",
+      "accepted": "De inhoud moet JSON zijn. Een levering wordt in de wachtrij gezet en beantwoord met <code>202</code> voordat de agent start:",
+      "dedupe": "Om te voorkomen dat een nieuwe poging twee keer afgaat, stuur je dezelfde waarde in <code>X-Nessie-Delivery-Id</code>, <code>X-GitHub-Delivery</code> of <code>X-Request-Id</code>. Een herhaling antwoordt met <code>existing: true</code>. Zonder een van deze gaat elk verzoek af.",
+      "refusals": "Weigeringen: <code>401</code> bij een ontbrekende sleutel of een slechte handtekening, <code>403</code> bij een sleutel die bij geen enkele trigger hoort, <code>404</code> bij een ondertekend adres zonder zo'n trigger, <code>409</code> wanneer de trigger niet beschikbaar is of de agent in geen enkel kanaal zit, <code>415</code> bij een inhoud die geen JSON is, en <code>429</code> met <code>Retry-After</code> wanneer er te veel verzoeken zijn.",
+      "untrusted": "Een trigger die invoer van mensen of systemen die je niet vertrouwt moet verwerken, accepteert alleen een JSON-inhoud van maximaal 16 KiB, en antwoordt met <code>429</code> wanneer de inname vol is."
+    },
+    "events": {
+      "heading": "Een benoemde gebeurtenis publiceren",
+      "body": "<code>POST /api/v1/workflows/events</code> verhoogt een gebeurtenis waarop triggers voor systeemgebeurtenissen reageren. Het vereist een sessietoken, en alleen een eigenaar of beheerder van de organisatie kan het aanroepen. Stuur <code>eventType</code>, en optioneel <code>payload</code> en een <code>dedupeKey</code>.",
+      "responses": "Het antwoord is <code>202</code> met <code>accepted</code>, <code>eventType</code>, <code>existing</code> en <code>source</code>. Een herhaling van een <code>dedupeKey</code> voor dezelfde gebeurtenis antwoordt met <code>existing: true</code>. Namen die Nessie zelf verhoogt, worden geweigerd met <code>400 EVENT_NAME_RESERVED</code>."
     }
   }
 }

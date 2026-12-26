@@ -1,0 +1,110 @@
+{
+  "purpose": {
+    "title": "Cad chuige a bhfuil sé",
+    "text": [
+      "Tosaigh glao físe ó chomhrá agus cuireann Nessie glaoch ar na daoine atá ann. Ritheann an glao féin sa tseirbhís cruinnithe a úsáideann d’fhoireann: Google Meet, Jitsi nó Microsoft Teams."
+    ]
+  },
+  "where": {
+    "title": "Cá bhfaighear é",
+    "text": [
+      "Oscail cainéal nó teachtaireacht dhíreach agus brúigh <strong>Tosaigh glao</strong> sa cheanntásc. Agus glao ar siúl, léitear <strong>Tar isteach sa ghlao</strong> ar an gcnaipe chéanna. Is féidir leat iarraidh ar do Chúntóir Pearsanta glao a thosú freisin."
+    ]
+  },
+  "before": {
+    "title": "Sula dtosaíonn tú",
+    "items": [
+      "Ní mór duit a bheith i do bhall den chomhrá, agus teastaíonn duine eile ar a laghad. Níl cnaipe glaonna ag nóta duit féin.",
+      "I gcomhrá le gníomhaire is é <strong>Glaoigh ar do chúntóir</strong> an cnaipe, glao guth leis an ngníomhaire. Féach <voice>glaonna guth</voice>.",
+      "Teastaíonn seirbhís glaonna ó d’fhoireann, agus teastaíonn cuntas nasctha ó roinnt seirbhísí. Féach na míreanna thíos."
+    ]
+  },
+  "start": {
+    "title": "Tosaigh glao",
+    "steps": [
+      "Oscail an comhrá agus brúigh <strong>Tosaigh glao</strong>.",
+      "Taispeánann an fhuinneog <strong>Glao tosaithe</strong> an tseirbhís atá in úsáid agus <strong>Ag fanacht le freagraí</strong> agus na daoine eile á nglaoch.",
+      "Brúigh <strong>Tar isteach sa ghlao</strong> chun an cruinniú a oscailt. Cóipeálann <strong>Cóipeáil nasc</strong> a sheoladh."
+    ],
+    "items": [
+      "Taispeánann <strong>Freagraí</strong> gach duine mar <strong>Ag fanacht le freagra</strong>, <strong>Glactha</strong>, <strong>Diúltaithe</strong>, <strong>Caillte</strong> nó <strong>Cealaithe</strong>.",
+      "<strong>Cealaigh glao</strong> stopann an glaoch sular tháinig duine ar bith isteach. <strong>Críochnaigh glao</strong> críochnaíonn glao atá ar siúl.",
+      "Níl ach glao amháin ag cainéal ag an am. Má tá ceann ar siúl cheana, tairgeann <strong>Glao ar siúl cheana</strong> <strong>Tar isteach sa ghlao atá ann</strong>."
+    ]
+  },
+  "answer": {
+    "title": "Freagair nó diúltaigh do ghlao",
+    "text": [
+      "Glaoitear ar gach duine eile sa chomhrá. Nochtar fuinneog <strong>Glao isteach</strong> ar aon scáileán Nessie atá oscailte acu, le fuaim ghlaoigh, agus is féidir lena nguthán nó lena mbrabhsálaí foláireamh a thaispeáint."
+    ],
+    "steps": [
+      "Léigh cé a thosaigh an glao agus i gcén cainéal.",
+      "Brúigh <strong>Glac leis</strong> chun an cruinniú a oscailt, nó <strong>Diúltaigh</strong> chun a rá nach rachaidh tú isteach."
+    ],
+    "after": [
+      "Fanann an fhuaim ghlaoigh ciúin le linn Mhód Fócais agus sna tréimhsí ciúine. Má tá an glao oscailte cheana, deir an fhuinneog sin é, agus is féidir leat fós tar isteach ón nasc."
+    ]
+  },
+  "missed": {
+    "title": "Aimsigh glao caillte",
+    "text": [
+      "Bíonn glao ag bualadh ar feadh 45 soicind, mura bhfuil do shuiteáil socraithe ar bhealach eile. Mura nglacann aon duine leis sa tréimhse sin, marcáiltear an glao mar chaillte: cuirtear teachtaireacht <strong>Glao caillte</strong> sa chainéal, agus faigheann na daoine nár fhreagair foláireamh. Fanann an nasc ar fáil fad a bhíonn an cruinniú ar siúl."
+    ]
+  },
+  "provider": {
+    "title": "Roghnaigh an tseirbhís glaonna",
+    "text": [
+      "Roghnaíonn úinéir nó riarthóir na heagraíochta an tseirbhís do gach foireann. Tosaíonn foireann nua le Google Meet, agus mura n-athraíonn duine é, teastaíonn cuntas Google nasctha ón duine a thosaíonn glao."
+    ],
+    "steps": [
+      "Oscail <strong>Riarthóir</strong>, ansin <strong>Foirne</strong>, agus roghnaigh an fhoireann.",
+      "Ar <strong>Ginearálta</strong>, faigh <strong>Glaonna</strong>.",
+      "Roghnaigh an tseirbhís. Úsáideann glaonna nua sa fhoireann sin í."
+    ],
+    "after": [
+      "Ní theastaíonn cuntas ó Jitsi. Tairgtear Google Meet agus Microsoft Teams ach amháin nuair a bhfuil do shuiteáil Nessie socraithe dóibh."
+    ]
+  },
+  "connect": {
+    "title": "Nasc Google nó Microsoft",
+    "text": [
+      "Nuair a úsáideann d’fhoireann Google Meet nó Microsoft Teams, teastaíonn cuntas nasctha ón duine a thosaíonn an glao, mar go ndéantar an cruinniú sa chuntas sin. Ní theastaíonn ach an nasc ó dhaoine a cuireadh cuireadh chucu."
+    ],
+    "items": [
+      "<strong>Google Meet.</strong> Mura n-iarrann Nessie air, brúigh <strong>Nasc Google</strong> agus ceadaigh dó naisc Google Meet a chruthú. Féach <accounts>cuntais nasctha</accounts>.",
+      "<strong>Microsoft Teams.</strong> Brúigh <strong>Nasc Microsoft</strong>. Teastaíonn cuntas oibre nó scoile le haghaidh cruinnithe Teams. Coinnítear gach cruinniú ar feadh uair an chloig agus is féidir dul isteach ann tar éis sin.",
+      "Má tá níos mó ná cuntas Microsoft amháin nasctha agat, dínasc an ceann nach dteastaíonn uait a úsáid."
+    ]
+  },
+  "meetings": {
+    "title": "Léigh cárta cruinnithe",
+    "text": [
+      "Nochtar cruinniú a phostálann gníomhaire i gcomhrá mar chárta marcáilte <strong>Ar líne</strong> nó <strong>Ar an láthair</strong>. Comhaireann sé na freagraí mar <strong>Glactha</strong>, <strong>Diúltaithe</strong>, <strong>B’fhéidir</strong> agus <strong>Gan freagra</strong>. Chun cruinniú a eagrú duit féin, úsáid <calendar>féilire na foirne</calendar>."
+    ]
+  },
+  "words": {
+    "title": "Cad atá i gciall na bhfocal",
+    "terms": [
+      {
+        "term": "Glao",
+        "meaning": "Cruinniú físe beo a thosaítear ó chomhrá."
+      },
+      {
+        "term": "Seirbhís glaonna",
+        "meaning": "Google Meet, Jitsi nó Microsoft Teams, an áit a dtarlaíonn an cruinniú."
+      },
+      {
+        "term": "Glaoch",
+        "meaning": "An tréimhse ghearr ina n-iarrtar ar na daoine eile glacadh leis nó diúltú."
+      }
+    ]
+  },
+  "good": {
+    "title": "Go maith le fios",
+    "items": [
+      "Déanann Nessie an nasc agus déanann sé an glaoch. Osclaítear an cruinniú sa tseirbhís glaonna, mar sin ní iompraíonn ná ní taifeadann Nessie a fhuaim ná a phictiúr. Is gné den tseirbhis sin an taifeadadh, más ann dó.",
+      "Coinníonn Nessie nóta de cé a cuireadh cuireadh chuig glao agus conas a fhreagair siad.",
+      "Chun labhairt le gníomhaire ar guth, féach <voice>glaonna guth</voice>."
+    ]
+  }
+}

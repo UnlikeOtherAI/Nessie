@@ -1,0 +1,169 @@
+{
+  "purpose": {
+    "title": "Cad chuige a bhfuil gníomhairí láithreáin",
+    "text": [
+      "Is cúntóir comhrá é gníomhaire láithreáin a chuireann tú le suíomh gréasáin nó le táirge gréasáin. Cabhraíonn sé leis an duine ar an leathanach ina bhfuil sé: is féidir leis é a mhíniú, foirmeacha a líonadh agus a rialuithe a úsáid agus an duine ag féachaint air.",
+      "Tá gníomhaire agus socrú dá chuid féin ag gach suíomh, agus cuireann tú líne script amháin leis an suíomh."
+    ]
+  },
+  "where": {
+    "title": "Cá bhfaighear iad",
+    "text": [
+      "Athraigh chuig an bhfoireann a bheidh i seilbh an ghníomhaire láithreáin, oscail <strong>Admin</strong> agus roghnaigh <strong>Gníomhairí láithreáin</strong>. Tá sé ina chluaisín freisin in aice le do ghníomhairí. Taispeánann an liosta <strong>Ainm an táirge</strong>, <strong>Seoladh an láithreáin</strong> agus <strong>Stádas</strong> do gach gníomhaire."
+    ]
+  },
+  "before": {
+    "title": "Sula dtosaíonn tú",
+    "items": [
+      "Ní mór duit a bheith ina úinéir nó ina riarthóir eagraíochta. Baineann gach gníomhaire láithreáin leis an bhfoireann a roghnaigh tú.",
+      "Ní mór duit suíomh a fhreastalaítear thar HTTPS, agus cead agat a leathanaigh agus a pholasaí ábhair slándála (content security policy) a athrú.",
+      "Ní mór cuntas Nessie agus foireann a bheith ag daoine a úsáideann an comhrá, mura ndeimhníonn do tháirge a gcuntais féin. Cuirtear síos air sin thíos."
+    ]
+  },
+  "add": {
+    "title": "Cuir gníomhaire láithreáin leis",
+    "steps": [
+      "In <strong>Gníomhairí láithreáin</strong>, roghnaigh <strong>Cuir gníomhaire láithreáin leis</strong>.",
+      "Cuir isteach an <strong>Ainm an táirge</strong>, 2 go 80 carachtar. Aithníonn comhrá na gcuairteoirí an gníomhaire leis an ainm seo.",
+      "Cuir isteach an <strong>Seoladh an láithreáin</strong>: bunús díreach do shuímh, mar a thuairiscítear faoi Cé na seoltaí a oibríonn.",
+      "Cas air <strong>Available in Nessie</strong> más cóir don fhoireann comhrá a dhéanamh leis an ngníomhaire seo i Nessie freisin agus uirlisí nó sceidil a thabhairt dó. Osclaíonn <strong>Open agent</strong> a shocruithe ansin.",
+      "Cuir <strong>Setup notes</strong> leis más mian leat nótaí faoin suíomh a choinneáil do riarthóirí. Ní léann comhrá do shuímh iad.",
+      "Roghnaigh <strong>Save setup</strong>. Chun é a athrú ó shin i leith, oscail an gníomhaire, cuir in eagar <strong>Product setup</strong> agus roghnaigh <strong>Sábháil athruithe</strong>."
+    ],
+    "after": [
+      "Ní thosaíonn an sábháil triail ná síntiús."
+    ]
+  },
+  "install": {
+    "title": "Cuir an script ar do shuíomh",
+    "steps": [
+      "Oscail an gníomhaire láithreáin agus faigh <strong>Suiteáil ar do shuíomh</strong>.",
+      "Cóipeáil an <strong>Script suiteála</strong>. Tá sé cosúil leis an líne thíos, le d’aitheantas suiteála féin in ionad an áit-choinneora.",
+      "Cuir leis na leathanaigh ina bhfuil daoine ag teastáil uathu cabhair a iarraidh, agus ansin luchtaigh ceann de na leathanaigh sin."
+    ],
+    "after": [
+      "De ghnáth taispeánann an script a chnaipe féin a osclaíonn an comhrá. Chun an comhrá a chur laistigh d’eilimint do chuid féin ina ionad, cuir <code>data-mount</code> leis an id na heilimint sin agus <code>data-launcher=\"false\"</code>. Is féidir an script a luchtú ar aon líon leathanaigh; tosaíonn comhrá nua le hathlódáil iomlán nua."
+    ]
+  },
+  "address": {
+    "title": "Cé na seoltaí a oibríonn",
+    "items": [
+      "Úsáid an bunús díreach: <code>https://</code>, an t-ainm óstach agus, ach amháin mura é an ceann ginearálta é, an port.",
+      "Fág as conair, teaghrán ceisteanna agus carachtair thiomána. Glactar le sláis deiridh.",
+      "Is seoladh ar leith é gach fo-ainm. Ní oibríonn script atá cláraithe do cheann amháin ar cheann eile.",
+      "Ní mór don seoladh HTTPS a úsáid."
+    ]
+  },
+  "policy": {
+    "title": "Ceadaigh é i do pholasaí slándála ábhair",
+    "text": [
+      "Má sheolann do shuíomh polasaí slándála ábhair, ní mór dó an script a cheadú, a nasc leis an API agus an fráma comhrá. Ar Nessie Cloud is iad seo na hiontrálacha:"
+    ],
+    "after": [
+      "Úsáideann cnaipe an chomhrá stíleanna inlíne freisin, mar sin ní mór polasaí a thoirmisceann iad iad a cheadú chun go dtaispeánfar an cnaipe i gceart. Nuair a bhainistíonn tú Nessie féin, úsáid do sheoltaí API agus app gréasáin féin."
+    ]
+  },
+  "signIn": {
+    "title": "Conas a logálann cuairteoir isteach",
+    "steps": [
+      "Osclaíonn an cuairteoir an comhrá agus feiceann sé <strong>Sign in to use chat.</strong> Roghnaíonn sé <strong>Sign in</strong>.",
+      "Sa fhuinneog <strong>Connect Nessie chat</strong> logálann sé isteach le UnlikeOtherAI, roghnaíonn <strong>Foireann</strong> agus roghnaíonn <strong>Lean ar aghaidh</strong>.",
+      "Filleann siad ar an suíomh agus is féidir leo a gceist a chur."
+    ],
+    "after": [
+      "Ní fhaigheann do shuíomh a sonraí logála isteach ná a phróifíl riamh. Féadfaidh suíomh a bhfuil a logáil féin ag obair le Nessie an fhoireann a roghnaigh an duine cheana a thabhairt thar láimh, ionas go léimfidh siad na céimeanna seo. Ní mór d’fhorbróirí an nasc sin a thógáil."
+    ]
+  },
+  "visitors": {
+    "title": "Ceadaigh cuairteoirí do tháirge féin",
+    "text": [
+      "Is féidir le cuairteoirí gan cuntas Nessie cabhair leathanaigh a fháil nuair a dheimhnigh do tháirge iad cheana. Cuireann sé seo obair ar do fhorbróirí: caithfidh freastalaí an táirge tóicíní gearrshaoil a shíniú le heochair phríobháideach a mheaitseálann leis an eochair phoiblí a chláraíonn tú anseo."
+    ],
+    "steps": [
+      "Logáil isteach i Nessie le UnlikeOtherAI mar riarthóir agus oscail an gníomhaire láithreáin.",
+      "Faoi <strong>Cuairteoirí fíoraithe an táirge</strong>, cuir isteach an <strong>Tagairt neamhshoiléir tionónta an táirge</strong>: 16 go 128 litir, uimhir, fleasc nó íoslíne a léiríonn an custaiméir i do tháirge.",
+      "Greamaigh an <strong>Eochair phoiblí shínithe (JWK)</strong>, eochair phoiblí RSA.",
+      "Roghnaigh <strong>Ceadaigh cuairteoirí an táirge</strong>."
+    ],
+    "after": [
+      "Íocann creidiúint AI do fhoirne as na cuairteoirí seo. Faigheann siad cabhair leis an leathanach, agus sábhálann Nessie a gcomhráite. Athnuaigh an údarú nuair a deir Nessie go bhfuil athnuachan ag teastáil. Cuireann <strong>Díchumasaigh cuairteoirí an táirge</strong> deireadh leis."
+    ]
+  },
+  "abilities": {
+    "title": "Cad is féidir leis an ngníomhaire a dhéanamh ar leathanach",
+    "items": [
+      "Léann sé an rud atá le feiceáil ar an leathanach reatha agus leanann sé naisc infheicthe ar an suíomh céanna.",
+      "Líonann sé réimsí agus úsáideann sé cnaipí agus rialuithe eile, céim amháin ag an am.",
+      "Úsáideann sé gníomhartha a chláraigh do forbróirí don leathanach.",
+      "Taispeánann sé don duine pictiúr den radharc reatha. Ní fheiceann an cúntóir féin an pictiúr."
+    ],
+    "after": [
+      "Oibríonn sé le rochtain an chuairteora féin ar do shuíomh. Fágann sé as réimsí folaithe, príobháideacha, pasfhocail agus cárta íocaíochta. Ní léann sé leathanaigh nach bhfuil an duine orthu, ná ní ghlaonn sé ar do fhreastalaí go díreach. Ní cruthúnas é gníomh ar an leathanach gur shábháil do tháirge é, mar sin iarr ar dhaoine athruithe tábhachtacha a sheiceáil."
+    ]
+  },
+  "teaching": {
+    "title": "Múin nós imeachta dó",
+    "text": [
+      "Is féidir le húinéir eagraíochta nó riarthóir na foirne a bhfuil an gníomhaire láithreáin ina sheilbh múineadh dó conas post a dhéanamh ar an suíomh. Úsáideann comhráite daoine eile an rud a sábháiltear ansin."
+    ],
+    "steps": [
+      "Oscail an comhrá ar do shuíomh, logáilte isteach leis an bhfoireann úinéireachta. Feiceann tú <strong>Tá an múineadh ar siúl. Seiceálfar nósanna imeachta le haghaidh faisnéise príobháidí sula sábhálfar iad.</strong>",
+      "Mínigh an post, agus iarr ar an gcúntóir conas é a dhéanamh a chuimhneamh.",
+      "Léigh na céimeanna a mholann sé, agus roghnaigh <strong>Sábháil an nós imeachta</strong>."
+    ],
+    "after": [
+      "Seiceálann Nessie an téacs le haghaidh faisnéise príobháidí ar dtús. Mura féidir leis é a dhéanamh sábháilte, deir sé <strong>Níorbh fhéidir an nós imeachta seo a shábháil. Bain na sonraí príobháideacha agus déan iarracht arís.</strong> Déanann nós imeachta sábháilte cur síos ar rialuithe agus céimeanna, ní ar chustaiméirí ná ar thaifeadtaí. Nuair a athraíonn gníomhartha an leathanaigh, múin arís é."
+    ]
+  },
+  "pays": {
+    "title": "Cé íocann as úsáid AI",
+    "items": [
+      "Do úsáideoir Nessie logáilte isteach, íocann an fhoireann a roghnaigh sé, faoina rialacha féin do mhúnla agus creidiúint.",
+      "Do chuairteoirí do tháirge féin, íocann an fhoireann a údaraigh iad.",
+      "Caitheann seiceáil nós imeachta sula sábháiltear é iarratais AI íoctha freisin, fiú nuair a dhiúltaítear dó.",
+      "Má ritheann an chreidiúint amach, taispeánann an comhrá teachtaireacht bille. Is féidir le duine a bhainistíonn an bille creidiúint a chur leis, agus is féidir le baill eile iarraidh orthu."
+    ],
+    "after": [
+      "Is féidir le seisiún 60 iarratas agus seiceálacha nós imeachta a dhéanamh i gceann deich nóiméad ar aon ghníomhaire láithreáin amháin. Is féidir le hiarratas amháin dul suas go 24 céim."
+    ]
+  },
+  "remove": {
+    "title": "Scrios gníomhaire láithreáin",
+    "steps": [
+      "Oscail an gníomhaire láithreáin agus roghnaigh <strong>Scrios an socrú</strong>.",
+      "Deimhnigh le <strong>Scrios an socrú</strong>."
+    ],
+    "after": [
+      "Bainfear an gníomhaire láithreáin agus a shocrú, agus stopfaidh an script suiteála de nascadh. Bain an script ó do shuíomh freisin."
+    ]
+  },
+  "words": {
+    "title": "Cad atá i gciall na bhfocal",
+    "terms": [
+      {
+        "term": "Gníomhaire láithreáin",
+        "meaning": "Gníomhaire amháin agus a shocrú do shuíomh amháin."
+      },
+      {
+        "term": "Script suiteála",
+        "meaning": "An líne cóid a chuireann an comhrá ar do shuíomh. Ní thugann an id ann rochtain ar a shon féin."
+      },
+      {
+        "term": "Bunús",
+        "meaning": "Tús seoladh gréasáin: an prótacal, an t-ainm óstach agus an port, gan aon chonair."
+      },
+      {
+        "term": "Nós imeachta",
+        "meaning": "Céimeanna sábháilte, ginearálta chun post a dhéanamh ar do shuíomh."
+      }
+    ]
+  },
+  "good": {
+    "title": "Go maith le fios",
+    "items": [
+      "Do dhaoine a bhfuil logáil isteach acu i Nessie, maireann an comhrá ar feadh seisiún an bhrabhsálaí, agus ní choinníonn Nessie tras-scríbhinn.",
+      "Ní úsáideann comhrá do shuímh doiciméid, cuimhní, uirlisí ná treoracha príobháideacha an ghníomhaire, fiú nuair a bhíonn an gníomhaire ar fáil i Nessie.",
+      "Coinníonn gníomhaire láithreáin ar leith do gach táirge a socrú agus a rochtain ar leithligh."
+    ]
+  }
+}

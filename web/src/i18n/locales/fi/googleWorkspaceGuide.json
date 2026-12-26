@@ -1,0 +1,123 @@
+{
+  "purpose": {
+    "title": "Mihin se on tarkoitettu",
+    "text": [
+      "Yhdistä Google-tilisi, niin agentit, joiden kanssa puhut, voivat työskennellä Gmailin, Google Calendarin, Meetin, Kontaktien, Driven, Docsin, Sheetsin ja Slidesin kanssa sinun puolestasi: etsiä sähköpostin ja luonnostella vastauksen, tarkistaa, milloin olet vapaa, lukea tiedoston Drivessä tai lisätä rivejä taulukkoon. Valitset jokaisen oikeuden itse. Sähköpostin lähettäminen ja asiakirjan tai taulukon muuttaminen odottavat hyväksyntääsi."
+    ]
+  },
+  "where": {
+    "title": "Mistä sen löytää",
+    "items": [
+      "<strong>Asetuksesi</strong> → <strong>Google</strong>: yhdistä tili, valitse, mitä agentit saavat tehdä, ja avaa jokainen tili.",
+      "<strong>Apps</strong> → <strong>Gmail</strong>, <strong>Google Calendar</strong>, <strong>Google Meet</strong>, <strong>Google Drive</strong>, <strong>Google Docs</strong>, <strong>Google Sheets</strong> tai <strong>Google Slides</strong> → <strong>Connect</strong>, sitten <strong>Hallitse Google-palveluja</strong>. Se avaa saman sivun.",
+      "Keskustelussa: kun agentti tarvitsee tilin tai oikeuden, jota et ole myöntänyt, kortti, jonka otsikko on <strong>Google-tili tarvitaan</strong> tai <strong>Oikeus tarvitaan</strong>, vie sinut sinne painikkeilla <strong>Yhdistä Google</strong> tai <strong>Hallitse Google-palveluja</strong>."
+    ]
+  },
+  "before": {
+    "title": "Ennen kuin aloitat",
+    "items": [
+      "Google-kirjautuminen täytyy määrittää Nessieen. Jos sivu sanoo, ettei Google ole käytettävissä, kysy siitä, joka sitä ylläpitää.",
+      "Käytä omaa Google-tiliäsi. Google Workspace -organisaatiossa ylläpitäjäsi voi rajoittaa, mitä oikeuksia voit myöntää.",
+      "Oikeus, jonka kohdalla lukee <strong>Ei vielä saatavilla</strong>, ei ole otettu käyttöön Nessiessäsi. Sen ylläpitäjän täytyy ottaa se käyttöön, ennen kuin kukaan voi myöntää sen. Drive, Docs, Sheets ja Slides eivät ole oletuksena käytössä.",
+      "Henkilökohtainen avustajasi voi käyttää Googlea heti, kun olet myöntänyt oikeuden. Muun agentin Google-työkalut täytyy kytkeä päälle kohdassa <strong>Käyttöoikeudet</strong> sen sivulla."
+    ]
+  },
+  "connect": {
+    "title": "Yhdistä tilisi",
+    "steps": [
+      "Avaa <strong>Asetuksesi</strong> → <strong>Google</strong>. Jos sinulla on jo tili listassa ja haluat toisen, valitse <strong>Yhdistä Google</strong>.",
+      "Jokainen oikeus on alun perin päällä. Kytke pois ne, joita et halua.",
+      "Valitse <strong>Myönnä valitut oikeudet</strong> tai <strong>Myönnä kaikki oikeudet</strong>, jos haluat kaikki saatavilla olevat.",
+      "Hyväksy Googlen suostumusnäytössä. Palaat Nessieen, ja tilisi näkyy listassa."
+    ],
+    "after": [
+      "Muuttaaksesi käyttöoikeuksia myöhemmin avaa tili. Kohdassa <strong>Oikeudet</strong> valitse <strong>Myönnä</strong>, jos haluat pyytää Googlelta oikeutta, tai <strong>Estä</strong>, jos haluat kytkeä yhden pois päältä Nessiessä irrottamatta tiliä."
+    ]
+  },
+  "gmailAgents": {
+    "title": "Valitse, mitkä agentit saavat käyttää Gmailiasi",
+    "text": [
+      "Gmailissa on oma agenttilistansa oikeuksiesi lisäksi. Henkilökohtainen avustajasi sallitaan, kun yhdistät tilin."
+    ],
+    "steps": [
+      "Avaa <strong>Asetuksesi</strong> → <strong>Google</strong> ja avaa sitten tilisi.",
+      "Kohdassa <strong>Agentit, joilla on käyttöoikeus</strong> kytke päälle jokainen agentti, joka saa käyttää tätä postilaatikkoa. Agentilla on oltava myös Gmail-työkalunsa päällä."
+    ],
+    "after": [
+      "Calendarilla, Meetillä, Kontakteilla, Drivellä, Docsilla, Sheetsillä ja Slidesilla ei ole listaa: agentti, jonka Google-työkalut ovat päällä, voi käyttää niitä keskusteluissasi."
+    ]
+  },
+  "products": {
+    "title": "Mitä agentit voivat tehdä kussakin tuotteessa",
+    "items": [
+      "<strong>Gmail</strong>: hakea sähköpostistasi, lukea viestit, ketjut ja liitteet, tallentaa liitteen Nessieen, kirjoittaa ja muokata luonnoksia, lähettää ne kun hyväksyt ne, sekä merkitä, arkistoida, merkitä luetuksi tai siirtää ketju roskakoriin.",
+      "<strong>Google Calendar</strong>: listata kalenterisi, lukea tapahtumia, nähdä milloin olet varattu, luoda, muuttaa ja peruuttaa tapahtumia sekä vastata kutsuihin.",
+      "<strong>Google Meet</strong>: luoda Meet-linkin puheluun tai kalenteritapahtumaan. Katso <calls>Puhelut</calls>.",
+      "<strong>Kontaktit</strong>: etsiä mainitsemasi nimen kontakteistasi ja organisaatiosi hakemistosta sähköpostiosoitteen selvittämiseksi.",
+      "<strong>Google Drive</strong>: hakea tiedostojasi, nähdä niiden tiedot, lukea niiden teksti ja tallentaa tiedoston kopio Nessieen. Mitään Drivessä ei muuteta, siirretä, jaeta tai poisteta.",
+      "<strong>Google Docs</strong>: lukea asiakirja, luoda uusi ja lisätä siihen tekstiä.",
+      "<strong>Google Sheets</strong>: lukea soluja ja välilehtiä, lisätä rivejä ja korvata alueen arvot.",
+      "<strong>Google Slides</strong>: lukea esityksen teksti ja puhujan muistiinpanot."
+    ],
+    "after": [
+      "Kun <strong>Lue sähköpostisi</strong> on myönnetty, voit lukea Gmailisi myös itse Nessiessä: valitse tilin sivulta <strong>Avaa posti</strong>."
+    ]
+  },
+  "approvals": {
+    "title": "Mikä odottaa hyväksyntääsi",
+    "items": [
+      "Sähköpostin lähettäminen odottaa aina sinua. Mikään asetus ei kytke tätä pois.",
+      "Asiakirjan luominen, tekstin lisääminen siihen, rivien lisääminen ja solujen korvaaminen odottavat kukin sinua. Kortissa näkyy tarkka teksti tai solut, ja hyväksyntä kirjoittaa juuri sen.",
+      "Vieraiden kanssa tehtävän kalenteritapahtuman luominen, tapahtuman vierasluettelon muuttaminen ja tapahtuman peruminen odottavat sinua.",
+      "Tapahtuma ilman vieraita, muutos tapahtumaan, joka ei koske sen vierasluetteloa, ja vastauksesi kutsuun eivät odota. Google voi silti kertoa muutoksesta vieraille.",
+      "Sähköpostin luonnostelu ja järjestäminen, Meet-linkin luominen ja tiedoston tallentaminen Nessieen eivät odota."
+    ],
+    "after": [
+      "Jos haluat antaa agentin tehdä kalenterimuutoksia puolestasi kysymättä, avaa tilisi ja käytä kohtaa <strong>Kalenteriavustus</strong> → <strong>Anna agentin hoitaa kalenteritoimet…</strong>. Valitse <strong>Toimi aina, kun pyydän, ilman vahvistusta</strong> tai <strong>Päätä kirjoittamani muistiinpanon rajoissa</strong> ja kuvaile, mitä se saa päättää. Tämä koskee sinun pyyntöjäsi, ei koskaan aikatauluja tai automaatioita, eikä koskaan sähköpostin lähettämistä."
+    ]
+  },
+  "words": {
+    "title": "Mitä sanat tarkoittavat",
+    "terms": [
+      {
+        "term": "Myönnetty",
+        "meaning": "Google sallii sen, ja agentit voivat käyttää sitä."
+      },
+      {
+        "term": "Estetty täällä",
+        "meaning": "Google sallii sen, mutta kytkit sen pois Nessiessä. Google ei voi perua yksittäistä oikeutta, joten irrota tili, jos haluat poistaa sen Googlesta."
+      },
+      {
+        "term": "Hylätty Googlessa",
+        "meaning": "Nessie pyysi sitä, ja et sallinut sitä Googlen näytöllä. Valitse <strong>Kysy uudelleen</strong>."
+      },
+      {
+        "term": "Ei vielä saatavilla",
+        "meaning": "Se, joka ylläpitää Nessieäsi, ei ole ottanut sitä käyttöön, joten sitä ei voi myöntää."
+      },
+      {
+        "term": "Vaatii uuden valtuutuksen",
+        "meaning": "Google ei enää hyväksy tallennettua kirjautumista. Kirjaudu uudelleen sisään."
+      }
+    ]
+  },
+  "recovery": {
+    "title": "Palauta käyttöoikeus tai vaihda Google-tiliä",
+    "items": [
+      "Jos tilisi kohdalla lukee <strong>Vaatii uuden valtuutuksen</strong>, avaa tili ja valitse kohdassa <strong>Tila ja tiedot</strong> <strong>Kirjaudu Googleen uudelleen</strong>.",
+      "Oikeus, jonka kohdalla lukee <strong>Estetty täällä</strong>, pysyy estettynä, kun kirjaudut Googleen uudelleen. Valitse <strong>Poista esto</strong>, jotta agentit voivat käyttää sitä taas.",
+      "Lisätäksesi toisen tilin avaa <strong>Asetuksesi</strong> → <strong>Google</strong> ja valitse <strong>Yhdistä Google</strong>. Jos tilejä on useampi, kerro agentille, mitä osoitetta käyttää, jos se kysyy.",
+      "Lopettaaksesi Nessien tilin käytön avaa tili ja valitse kohdassa <strong>Tila ja tiedot</strong> <strong>Katkaise yhteys</strong>. <strong>Poista tuodut tiedot (Delete imported data)</strong> on erillinen toiminto, joka poistaa tuodut tiedot."
+    ]
+  },
+  "good": {
+    "title": "Hyvä tietää",
+    "items": [
+      "Agentit näkevät vain sen, minkä Google-tilisi voi avata. Ne käyttävät sitä, kun pyydät, tai aikataulun, jonka itse asetat, ja se, minkä ne lukevat, näkyy vain sinulle.",
+      "Yhteys kuuluu sinulle tiimissä, jossa teit sen. Toisessa tiimissä yhdistä uudelleen.",
+      "Agentti lukee enintään 20 Mt:n tiedostot tekstinä. Suurempi tiedosto tai kuva antaa vain sen tiedot. Nessieen tallennettu kopio voi olla enintään 25 Mt, ja sama koskee tallennettua sähköpostin liitettä.",
+      "Yksi muutos taulukkoon on rajattu 500 riviin, 2 000 soluun ja 20 000 merkkiin. Yksi lisäys asiakirjaan on rajattu 20 000 merkkiin.",
+      "Tikettiä työstävät agentit eivät voi käyttää Driveasi, Docsia, Sheetsiä tai Slidesia."
+    ]
+  }
+}

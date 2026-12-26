@@ -1,0 +1,69 @@
+{
+  "goal": {
+    "title": "Cad a dhéanfaidh tú",
+    "text": [
+      "Coinneoidh tú leabhar airgid beag do Juniper Corner Café: cuntas bainc amháin, £240.00 isteach, £86.40 amach lena admháil, agus ráiteas bainc meaitseáilte agus dúnta. Ag deireadh an tsocraithe beidh iarmhéid an leabhair agus iarmhéid an bhainc comhionann ag £653.60.",
+      "Is taifid fhíor iad seo i leabhair do fhoirne. Chun cleachtadh a dhéanamh, úsáid foireann a choinnítear le haghaidh triail."
+    ],
+    "items": [
+      "Foireann a bhfuil Airgeadas aici. Tá Airgeadas á thriail le líon teoranta foirne.",
+      "An ról <strong>Cuntasóir</strong>. Féach <access>cé a fhéadfaidh na leabhair a úsáid</access>.",
+      "Comhad admhála don cheannach £86.40: PDF, JPEG nó PNG, suas le 10 MiB. Feiceann tú aon íomhá shoiléir le haghaidh cleachtaidh.",
+      "Má tá leabhar airgid ag an bhfoireann cheana, úsáid an cuntas nua amháin agus fág na cinn eile ina n-aonar."
+    ]
+  },
+  "record": {
+    "title": "1. Cuir cuntas leis agus taifead dhá idirbheart",
+    "steps": [
+      "Oscail <strong>Airgeadas</strong> › <strong>Cuntais</strong>. Má tá téarmaí Airgeadais le feiceáil, léigh iad, cuir tic leis na ceithre ráiteas agus roghnaigh <strong>Glac leis & lean ar aghaidh</strong>. Roghnaigh <strong>Cuir cuntas leis</strong>, cuir isteach <strong>Cuntas reatha</strong> mar an <strong>Ainm</strong>, roghnaigh <strong>GBP</strong> mar an <strong>Airgeadra</strong>, coinnigh <strong>Dáta</strong> an lae inniu, cuir isteach <strong>500.00</strong> mar an <strong>Iarmhéid tosaigh</strong> agus roghnaigh <strong>Cuir cuntas leis</strong>. Taispeántar an cuntas lena iarmhéid.",
+      "Oscail <strong>Airgeadas</strong> › <strong>Idirbhearta</strong> agus roghnaigh <strong>Taifead idirbheart</strong>. Roghnaigh <strong>Cuntas reatha</strong> faoi <strong>Cuntas</strong>, coinnigh <strong>Dáta</strong> an lae inniu, cuir isteach <strong>Ordú cátrála</strong> mar an <strong>Cur síos</strong> agus <strong>240.00</strong> mar an <strong>Méid</strong>, ansin roghnaigh <strong>Taifead idirbheart</strong>. Deir Nessie go bhfuil sé sábháilte i leabhar airgid na foirne.",
+      "Taifead an dara idirbheart ar an gcaoi chéanna: <strong>Pónairí caife</strong>, méid <strong>-86.40</strong>. Ciallaíonn an comhartha míneas gur airgead amach é."
+    ],
+    "after": [
+      "Tá £653.60 sa chuntas anois."
+    ]
+  },
+  "receipt": {
+    "title": "2. Ceangail an admháil",
+    "steps": [
+      "Oscail <strong>Airgeadas</strong> › <strong>Admhálacha</strong> agus roghnaigh <strong>Cuir admháil leis</strong>. Roghnaigh <strong>Roghnaigh comhad</strong> faoi <strong>Comhad bunaidh</strong> agus roghnaigh d’admháil. Cuir isteach <strong>Pónairí caife</strong> mar an <strong>Cur síos</strong>, an lá inniu mar an <strong>Dáta</strong>, <strong>GBP</strong> agus <strong>86.40</strong>, ansin roghnaigh <strong>Cuir admháil leis</strong>. Comhdaítear an admháil mar <strong>Ag fanacht le hiontráil</strong>.",
+      "Oscail an admháil, roghnaigh <strong>Aimsigh caiteachas atá ann cheana</strong>, roghnaigh an iontráil <strong>Pónairí caife</strong> agus roghnaigh <strong>Nasc admháil</strong>. Bogann an admháil go <strong>Taifeadta</strong>. Ní athraíonn an t-iarmhéid."
+    ]
+  },
+  "importStatement": {
+    "title": "3. Iompórtáil ráiteas an bhainc",
+    "text": [
+      "De ghnáth íosluchtaíonn tú an comhad seo ó do bhanc. Don teagasc, úsáid an dá líne thíos agus cuir dáta an lae inniu in ionad <code>YYYY-MM-DD</code>."
+    ],
+    "steps": [
+      "Oscail <strong>Airgeadas</strong> › <strong>Comhthreomhairiú bainc</strong> agus roghnaigh <strong>Iompórtáil ráiteas</strong>. Roghnaigh <strong>Cuntas reatha</strong>, cuir isteach an lá inniu mar an <strong>Dáta deiridh an ráitis</strong> agus <strong>653.60</strong> mar an <strong>Iarmhéid dúnta bainc</strong>. Roghnaigh <strong>Greamaigh CSV ina ionad</strong>, greamaigh na línte isteach i <strong>Téacs CSV</strong> agus roghnaigh <strong>Athbhreithnigh an iompórtáil</strong>. Tá an dá líne marcáilte <strong>Líne nua</strong>. Roghnaigh <strong>Iompórtáil ráiteas</strong>. Osclaíonn an ráiteas."
+    ]
+  },
+  "close": {
+    "title": "4. Meaitseáil na línte agus dún an ráiteas",
+    "steps": [
+      "Ar an ráiteas, roghnaigh <strong>Athbhreithnigh línte gan meaitseáil</strong>. Oscail an líne <strong>Ordú cátrála</strong>, roghnaigh an iontráil faoi <strong>Idirbhearta incháilithe</strong> agus roghnaigh <strong>Meaitseáil idirbheart</strong>. Tá an líne meaitseáilte anois.",
+      "Téigh ar ais agus déan an rud céanna le <strong>Pónairí caife</strong>. Tá <strong>Línte gan meaitseáil</strong> folamh.",
+      "Oscail an cluaisín <strong>Ráitis</strong> agus roghnaigh an ráiteas. Tá an <strong>Difríocht</strong> nialasach. Roghnaigh <strong>Dún an ráiteas</strong> agus deimhnigh. Athraíonn an ráiteas ó <strong>Open</strong> go <strong>Closed</strong>."
+    ]
+  },
+  "check": {
+    "title": "Seiceáil gur oibrigh sé",
+    "text": [
+      "Deir an ráiteas <strong>Closed</strong>, is é £653.60 a <strong>Iarmhéid leabhair</strong> agus is nialas an <strong>Difríocht</strong>."
+    ],
+    "items": [
+      "Má thuairiscíonn <strong>Athbhreithnigh an iompórtáil</strong> sraith, seiceáil go bhfuil gach dáta an lae inniu, scríofa mar bhliain, mí, lá le fleiscíní, agus go n-úsáideann na méideanna pointe deachúlach. Féach conas <statements>ráiteas a iompórtáil</statements>.",
+      "Mura bhfuil <strong>Dún an ráiteas</strong> le feiceáil, tá rud éigin suas go dtí an dáta deiridh fós gan meaitseáil nó nach nialas an difríocht. Teastaíonn líne ráitis ó gach idirbheart taifeadta sa chuntas seo go dtí an dáta sin freisin. Féach <closing>conas ráiteas a dhúnadh</closing>."
+    ]
+  },
+  "next": {
+    "title": "Cad é an chéad chéim eile",
+    "items": [
+      "<categories>Catagóirigh agus clibeáil idirbhearta</categories>.",
+      "<receipts>Comhdaigh admháil agus taifead an caiteachas uaithi</receipts>, nuair nach bhfuil an t-airgead iontrálta go fóill.",
+      "<schedules>Sceidealaigh iontráil atriallach</schedules>, nó <reopen>athoscail ráiteas</reopen> chun é a cheartú.",
+      "<invoiceTutorial>Seol do chéad sonrasc agus taifead a íocaíocht</invoiceTutorial>."
+    ]
+  }
+}

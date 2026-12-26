@@ -43,20 +43,76 @@
       "useWhen": "에이전트에게 다음 작업을 원할 때 사용"
     },
     "rows": [
-      ["<strong>CTO 온보딩</strong><br/><code>cto-onboarding</code>", "설정", "프로젝트의 저장소, 보드, 문서를 살펴보고 빠진 질문만 확인한 뒤 팀과 프로젝트의 <code>development.md</code> 플레이북을 작성하거나 업데이트합니다."],
-      ["<strong>저를 질문으로 몰아붙여 주세요</strong><br/><code>grill-me</code>", "계획", "질문 카드로 새 프로젝트 전체를 인터뷰한 뒤, 프로젝트 문서에 프로젝트 브리프, 결정 기록, 아키텍처를 작성합니다."],
-      ["<strong>문서 기반 심층 질문</strong><br/><code>grill-with-docs</code>", "계획", "기존 문서와 코드베이스를 바탕으로 코딩 전에 설계 모호성을 해소하도록 꼼꼼히 인터뷰합니다."],
-      ["<strong>사양서로 변환</strong><br/><code>to-spec</code>", "계획", "합의된 논의를 명확한 경계와 예시가 담긴 간결하고 테스트 가능한 제품 사양서로 바꿉니다."],
-      ["<strong>티켓으로 분해</strong><br/><code>to-tickets</code>", "계획", "승인된 사양서를 프로젝트 보드에서 독립적으로 검증할 수 있는 작은 수직 슬라이스 티켓으로 나눕니다."],
-      ["<strong>코드베이스 설계</strong><br/><code>codebase-design</code>", "아키텍처", "새 코드를 쓰기 전에 깔끔한 모듈 경계를 설계하고 기존 화면과 헬퍼를 재사용합니다."],
-      ["<strong>구현</strong><br/><code>implement</code>", "개발", "합의된 티켓을 테스트 주도 개발, 실제 검증, 깔끔한 풀 리퀘스트까지 Nessie Computer 또는 T3 Code에서 끝까지 구현합니다."],
-      ["<strong>버그 진단</strong><br/><code>diagnosing-bugs</code>", "디버깅", "크래시나 회귀를 실패하는 테스트로 먼저 재현하고, 근본 원인을 분리해 영구적으로 수정합니다."],
-      ["<strong>코드 리뷰</strong><br/><code>code-review</code>", "리뷰", "병합 전에 설정된 리뷰어 자리, 서로 다른 모델 패밀리, 저장된 규칙을 사용해 핵심적인 비판적 리뷰를 실행합니다."],
-      ["<strong>엔지니어링 회고</strong><br/><code>retro</code>", "학습", "최근 실행 추적, PR 피드백, 저장된 규칙을 점검해 마찰을 없애고 지난 교훈을 검증하며 오래된 규칙을 정리합니다."],
-      ["<strong>Sentry 연결</strong><br/><code>connect-sentry</code>", "관측성", "Sentry 크래시 웹훅과 읽기 전용 이슈 조회를 프로젝트에 직접 연결하는 과정을 안내합니다."],
-      ["<strong>고객 문의를 제품에 연결</strong><br/><code>connect-clients-to-product</code>", "피드백", "고객 개인정보 경계를 지키면서 Nessie Clients의 고객 대화를 엔지니어링 백로그와 연결합니다."],
-      ["<strong>신호 연결</strong><br/><code>connect-signals</code>", "관측성", "버그 추적, 크래시 보고, 서버 모니터링, 제품 분석, 실시간 검증을 연결해 개요의 추적성 누락 항목을 해소합니다."],
-      ["<strong>약속 지킴이</strong><br/><code>promise-keeper</code>", "품질", "객관적 점검 기준을 갖춘 측정 가능한 안정성·속도·비용 약속을 정의하고 정기 점검으로 유지합니다."]
+      [
+        "<strong>CTO 온보딩</strong><br/><code>cto-onboarding</code>",
+        "설정",
+        "프로젝트의 저장소, 보드, 문서를 살펴보고 빠진 질문만 확인한 뒤 팀과 프로젝트의 <code>development.md</code> 플레이북을 작성하거나 업데이트합니다."
+      ],
+      [
+        "<strong>저를 질문으로 몰아붙여 주세요</strong><br/><code>grill-me</code>",
+        "계획",
+        "질문 카드로 새 프로젝트 전체를 인터뷰한 뒤, 프로젝트 문서에 프로젝트 브리프, 결정 기록, 아키텍처를 작성합니다."
+      ],
+      [
+        "<strong>문서 기반 심층 질문</strong><br/><code>grill-with-docs</code>",
+        "계획",
+        "기존 문서와 코드베이스를 바탕으로 코딩 전에 설계 모호성을 해소하도록 꼼꼼히 인터뷰합니다."
+      ],
+      [
+        "<strong>사양서로 변환</strong><br/><code>to-spec</code>",
+        "계획",
+        "합의된 논의를 명확한 경계와 예시가 담긴 간결하고 테스트 가능한 제품 사양서로 바꿉니다."
+      ],
+      [
+        "<strong>티켓으로 분해</strong><br/><code>to-tickets</code>",
+        "계획",
+        "승인된 사양서를 프로젝트 보드에서 독립적으로 검증할 수 있는 작은 수직 슬라이스 티켓으로 나눕니다."
+      ],
+      [
+        "<strong>코드베이스 설계</strong><br/><code>codebase-design</code>",
+        "아키텍처",
+        "새 코드를 쓰기 전에 깔끔한 모듈 경계를 설계하고 기존 화면과 헬퍼를 재사용합니다."
+      ],
+      [
+        "<strong>구현</strong><br/><code>implement</code>",
+        "개발",
+        "합의된 티켓을 테스트 주도 개발, 실제 검증, 깔끔한 풀 리퀘스트까지 Nessie Computer 또는 T3 Code에서 끝까지 구현합니다."
+      ],
+      [
+        "<strong>버그 진단</strong><br/><code>diagnosing-bugs</code>",
+        "디버깅",
+        "크래시나 회귀를 실패하는 테스트로 먼저 재현하고, 근본 원인을 분리해 영구적으로 수정합니다."
+      ],
+      [
+        "<strong>코드 리뷰</strong><br/><code>code-review</code>",
+        "리뷰",
+        "병합 전에 설정된 리뷰어 자리, 서로 다른 모델 패밀리, 저장된 규칙을 사용해 핵심적인 비판적 리뷰를 실행합니다."
+      ],
+      [
+        "<strong>엔지니어링 회고</strong><br/><code>retro</code>",
+        "학습",
+        "최근 실행 추적, PR 피드백, 저장된 규칙을 점검해 마찰을 없애고 지난 교훈을 검증하며 오래된 규칙을 정리합니다."
+      ],
+      [
+        "<strong>Sentry 연결</strong><br/><code>connect-sentry</code>",
+        "관측성",
+        "Sentry 크래시 웹훅과 읽기 전용 이슈 조회를 프로젝트에 직접 연결하는 과정을 안내합니다."
+      ],
+      [
+        "<strong>고객 문의를 제품에 연결</strong><br/><code>connect-clients-to-product</code>",
+        "피드백",
+        "고객 개인정보 경계를 지키면서 Nessie Clients의 고객 대화를 엔지니어링 백로그와 연결합니다."
+      ],
+      [
+        "<strong>신호 연결</strong><br/><code>connect-signals</code>",
+        "관측성",
+        "버그 추적, 크래시 보고, 서버 모니터링, 제품 분석, 실시간 검증을 연결해 개요의 추적성 누락 항목을 해소합니다."
+      ],
+      [
+        "<strong>약속 지킴이</strong><br/><code>promise-keeper</code>",
+        "품질",
+        "객관적 점검 기준을 갖춘 측정 가능한 안정성·속도·비용 약속을 정의하고 정기 점검으로 유지합니다."
+      ]
     ]
   },
   "playbooks": {
@@ -141,12 +197,46 @@
       "access": "효과 및 범위"
     },
     "rows": [
-      ["<strong>에이전트 스킬</strong><br/>카탈로그를 탐색하고 스킬별로 사용 가능, 항상, 제외됨 설정", "<code>nessie_agent_config_get</code> (<code>aspect: \"skills\"</code>)<br/><code>nessie_agent_skills_set</code>", "읽기 / 쓰기<br/><code>agents_read</code>, <code>agents_write</code>"],
-      ["<strong>엔지니어링 플레이북</strong><br/>팀 또는 프로젝트 <code>development.md</code> 읽기, 초안 작성 및 게시 요청", "<code>nessie_doc_list</code>, <code>nessie_doc_read</code><br/><code>nessie_doc_create</code>, <code>nessie_doc_update</code>, <code>nessie_doc_publish</code>", "읽기 / 쓰기<br/><code>documents_read</code>, <code>documents_write</code>"],
-      ["<strong>Dev 모델 기본 설정</strong><br/>감지된 모델을 읽고 기본 코딩·리뷰 모델 업데이트", "<code>nessie_dev_model_preferences_get</code><br/><code>nessie_dev_model_preferences_set</code>", "읽기 / 쓰기<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"],
-      ["<strong>프로젝트 개요 상태 및 점검</strong><br/>4개 운영 신호 카드와 추적성 누락 항목 읽기, 점검 숨김/복원, 재발 규칙 해결", "<code>nessie_project_quality_readiness_get</code><br/><code>nessie_project_quality_readiness_update</code><br/><code>nessie_project_correction_resolve</code>", "읽기 / 쓰기<br/><code>boards_read</code>, <code>boards_write</code>"],
-      ["<strong>기억된 엔지니어링 규칙</strong><br/>프로젝트 또는 팀 규칙 목록 조회, 기록, 검증(준수 또는 재발), 폐기", "<code>nessie_corrections_list</code>, <code>nessie_correction_record</code><br/><code>nessie_correction_verify</code>, <code>nessie_correction_retire</code>", "읽기 / 쓰기 / 삭제<br/><code>boards_read</code>, <code>boards_write</code>"],
-      ["<strong>실행 추적 기반 회고 진단</strong><br/>최근 도구 오류 집중 구간, 반복 재시도 루프, 규칙 적용 전후 영향 점검", "<code>nessie_retro_run_traces</code>", "읽기<br/><code>coding_sessions_read</code>"]
+      [
+        "<strong>에이전트 스킬</strong><br/>카탈로그를 탐색하고 스킬별로 사용 가능, 항상, 제외됨 설정",
+        "<code>nessie_agent_config_get</code> (<code>aspect: \"skills\"</code>)<br/><code>nessie_agent_skills_set</code>",
+        "읽기 / 쓰기<br/><code>agents_read</code>, <code>agents_write</code>"
+      ],
+      [
+        "<strong>엔지니어링 플레이북</strong><br/>팀 또는 프로젝트 <code>development.md</code> 읽기, 초안 작성 및 게시 요청",
+        "<code>nessie_doc_list</code>, <code>nessie_doc_read</code><br/><code>nessie_doc_create</code>, <code>nessie_doc_update</code>, <code>nessie_doc_publish</code>",
+        "읽기 / 쓰기<br/><code>documents_read</code>, <code>documents_write</code>"
+      ],
+      [
+        "<strong>Dev 모델 기본 설정</strong><br/>감지된 모델을 읽고 기본 코딩·리뷰 모델 업데이트",
+        "<code>nessie_dev_model_preferences_get</code><br/><code>nessie_dev_model_preferences_set</code>",
+        "읽기 / 쓰기<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"
+      ],
+      [
+        "<strong>프로젝트 개요 상태 및 점검</strong><br/>4개 운영 신호 카드와 추적성 누락 항목 읽기, 점검 숨김/복원, 재발 규칙 해결",
+        "<code>nessie_project_quality_readiness_get</code><br/><code>nessie_project_quality_readiness_update</code><br/><code>nessie_project_correction_resolve</code>",
+        "읽기 / 쓰기<br/><code>boards_read</code>, <code>boards_write</code>"
+      ],
+      [
+        "<strong>기억된 엔지니어링 규칙</strong><br/>프로젝트 또는 팀 규칙 목록 조회, 기록, 검증(준수 또는 재발), 폐기",
+        "<code>nessie_corrections_list</code>, <code>nessie_correction_record</code><br/><code>nessie_correction_verify</code>, <code>nessie_correction_retire</code>",
+        "읽기 / 쓰기 / 삭제<br/><code>boards_read</code>, <code>boards_write</code>"
+      ],
+      [
+        "<strong>실행 추적 기반 회고 진단</strong><br/>최근 도구 오류 집중 구간, 반복 재시도 루프, 규칙 적용 전후 영향 점검",
+        "<code>nessie_retro_run_traces</code>",
+        "읽기<br/><code>coding_sessions_read</code>"
+      ],
+      [
+        "<strong>코딩 세션</strong><br/>T3 세션을 읽고, 스레드를 시작하고 정리하며, 이전 T3 기록을 가져오도록 요청합니다. 컴퓨터에서의 승인, 등록, 확인은 여러분이 직접 합니다",
+        "<code>nessie_t3_catalog_http_orchestration_shellSnapshot</code><br/><code>nessie_coding_session_schema_get</code><br/><code>nessie_t3_session_rpc_orchestration_launchThread</code><br/><code>nessie_dev_thread_organize</code>, <code>nessie_dev_thread_group</code><br/><code>nessie_retained_import_issuers_list</code>, <code>nessie_retained_issuer_enrollment_request</code>, <code>nessie_retained_import_grants_list</code>",
+        "읽기 / 쓰기<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"
+      ],
+      [
+        "<strong>빌드</strong><br/>팀의 빌드 목록을 보고 빌드 하나를 읽습니다. 빌드를 중지할 수 있는 사람은 Nessie의 해당 빌드 페이지에서 제어권이 있는 사람뿐입니다",
+        "<code>nessie_dev_builds_list</code><br/><code>nessie_dev_build_get</code>",
+        "읽기<br/><code>coding_sessions_read</code>"
+      ]
     ],
     "recipeTitle": "예시: Claude Code 또는 Codex에서 프로젝트 점검 및 조정하기",
     "recipeSteps": [

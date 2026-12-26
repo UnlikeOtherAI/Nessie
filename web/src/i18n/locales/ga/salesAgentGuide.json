@@ -48,7 +48,7 @@
   "where": {
     "title": "Cá bhfaighear é",
     "items": [
-      "An gníomhaire: <strong>Admin</strong> › <strong>Gníomhairí</strong> › <strong>Comhroinnte</strong>, ansin a chluaisíní <strong>Rochtain</strong> agus <strong>Socruithe</strong>.",
+      "An gníomhaire: <strong>Admin</strong> › <strong>Gníomhairí</strong> › <strong>Comhroinnte</strong>, ansin a chluaisín <strong>Faoi</strong>, agus <strong>Ardchéimnithe</strong> → <strong>Rochtain</strong>.",
       "An fhoinse: <strong>Docs</strong>, an fillteán a bhfuil do liosta ann, ansin <strong>Roinnt & socruithe</strong>.",
       "An cainéal: <strong>Admin</strong> › <strong>Clients</strong>, ansin leathanach an chainéil.",
       "An toradh: <strong>Clients</strong> › <strong>Bosca Amach</strong> › <strong>Le athbhreithniú</strong>, agus na taifid i <strong>Clients</strong> › <strong>Teagmhálaithe</strong> agus <strong>Gnólachtaí</strong>."
@@ -95,7 +95,7 @@
     "steps": [
       "Oscail <strong>Docs</strong> agus an fillteán a bhfuil an liosta agus do dhoiciméad tairisceana ann.",
       "Oscail <strong>Roinnt & socruithe</strong>. Faoi <strong>Gníomhairí a bhfuil rochtain acu</strong>, roghnaigh an gníomhaire agus fan go n-imíonn <strong>Ag sábháil…</strong>.",
-      "Ar chluaisín <strong>Rochtain</strong> an ghníomhaire, seiceáil go bhfuil uirlisí <strong>Bunús eolais</strong> agus <strong>Spreadsheets</strong> ar siúl. Gan iad ní féidir leis an bhfillteán a tugadh dó a oscailt."
+      "Faoi <strong>Ardchéimnithe</strong> → <strong>Rochtain</strong> an ghníomhaire, seiceáil go bhfuil na huirlisí <strong>Bunús eolais</strong> agus <strong>Spreadsheets</strong> ar siúl. Gan iad ní féidir leis an ngníomhaire an fillteán a tugadh dó a oscailt."
     ],
     "after": [
       "Roinn an t-aon fhillteán amháin a theastaíonn don jab, ní spás iomlán. Ní fheiceann an gníomhaire ach an méid a roinneann tú leis."
@@ -104,7 +104,7 @@
   "research": {
     "title": "Lig dó taighde a dhéanamh",
     "text": [
-      "Ar chluaisín <strong>Rochtain</strong> an ghníomhaire, cuardaigh na huirlisí le haghaidh <strong>gréasáin</strong> agus cas ar <strong>Cuardach gréasáin</strong> agus <strong>Tarraing gréasán</strong>. Is leor sin chun láithreáin chuideachtaí, eolairí agus clárlanna poiblí gnó a léamh."
+      "Faoi <strong>Ardchéimnithe</strong> → <strong>Rochtain</strong> an ghníomhaire, cuardaigh an uirlis <strong>web</strong> agus cas ar <strong>Cuardach gréasáin</strong> agus <strong>Tarraing gréasán</strong>. Is leor sin chun suíomhanna gréasáin cuideachtaí, eolairí agus clártha poiblí gnó a léamh."
     ],
     "after": [
       "Teastaíonn brabhsálaí ó láithreán a theastaíonn logáil isteach uaidh, nó nach taispeánann a ábhar do tharraingt shimplí. Is deonú ar leith é sin ó úinéir nó riarthóir eagraíochta: féach <browsers>Gníomhairí le brabhsálaithe</browsers>."
@@ -113,7 +113,7 @@
   "crm": {
     "title": "Lig dó an méid a aimsíonn sé a choinneáil",
     "steps": [
-      "Ar chluaisín <strong>Rochtain</strong> an ghníomhaire, faigh an rannóg <strong>DeepCRM</strong>.",
+      "Faoi <strong>Ardchéimnithe</strong> → <strong>Rochtain</strong> an ghníomhaire, faigh an rannóg <strong>DeepCRM</strong>.",
       "Cas ar na grúpaí chun taifid a léamh agus chun taifid agus nótaí a chruthú agus a nuashonrú. Fág scriosadh as.",
       "Teastaíonn úinéir nó riarthóir ó uirlis atá marcáilte <strong>As go dtí go dtugann úinéir nó riarthóir deonú di</strong> chun í a chasadh air."
     ],

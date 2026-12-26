@@ -1,0 +1,180 @@
+{
+  "purpose": {
+    "title": "La ce servește DeepTest",
+    "text": [
+      "DeepTest verifică codul dintr-un depozit pentru slăbiciuni de securitate și arată codul din spatele fiecăreia. Conectați un depozit, modelele AI ale DeepTest îl citesc, iar un al doilea revizor AI, independent, contestă constatările serioase înainte să le vedeți. DeepTest nu vă modifică niciodată codul."
+    ]
+  },
+  "where": {
+    "title": "Unde îl găsiți",
+    "items": [
+      "Alegeți <strong>Dev</strong>, apoi <strong>DeepTest</strong>.",
+      "Proiectele de securitate sunt listate și în meniul <strong>Proiecte</strong>, marcate cu un triunghi de avertizare. Un lacăt înseamnă în schimb că identitatea dvs. nu a fost încă verificată.",
+      "Pe iPhone și Android, DeepTest se află sub <strong>Mai multe</strong>, apoi <strong>Dev</strong>."
+    ]
+  },
+  "before": {
+    "title": "Înainte de a începe",
+    "text": [
+      "O listă cu punctele slabe ale software-ului dvs. este periculoasă în mâini greșite. De aceea, DeepTest verifică cine îl folosește, iar organizația dvs. acceptă pe ce poate fi folosit. Trebuie să fiți conectat cu UnlikeOtherAI Authenticator, iar DeepTest trebuie configurat pe serverul dvs. Nessie.",
+      "Până aveți acces, pagina oferă <strong>Deschideți raportul exemplu</strong>: o revizuire finalizată a unui serviciu de plăți inventat, cu șapte constatări, ca să vedeți cum arată o revizuire."
+    ],
+    "steps": [
+      "Alegeți <strong>Verificați cu Stripe</strong> și dați Stripe o fotografie a pașaportului, a permisului de conducere sau a cărții de identitate și un selfie. Faceți asta o singură dată. Pagina spune că Stripe vă verifică documentele și se actualizează singură când verificarea s-a încheiat.",
+      "Dacă verificarea eșuează, pagina spune de ce (fotografia nu a putut fi citită, selfie-ul nu a corespuns, documentul a expirat sau verificarea a fost închisă înainte să se termine). Alegeți <strong>Încercați din nou cu Stripe</strong>.",
+      "Alegeți <strong>Citiți și semnați</strong> ca să deschideți acordul. O persoană cu autoritatea necesară semnează pentru întreaga organizație, o singură dată. Acordul spune că organizația va folosi DeepTest doar pe software pe care îl deține sau pentru care are permisiune scrisă de testare.",
+      "Scrieți <strong>Rolul dvs. la</strong> organizația dvs., bifați ambele casete și apăsați butonul <strong>Semnează pentru</strong>, care se termină cu numele organizației dvs.",
+      "Dacă ar trebui să semneze altcineva, alegeți <strong>Cereți altcuiva să semneze</strong>, alegeți persoana și apăsați <strong>Trimiteți cererea</strong>. Nessie le trimite un mesaj cu un link. Ei își verifică identitatea, apoi citesc și semnează."
+    ],
+    "after": [
+      "<strong>Citiți acordul</strong> îl deschide oricând. Când identitatea dvs. este verificată și acordul semnat, puteți porni un proiect de securitate."
+    ]
+  },
+  "create": {
+    "title": "Creați un proiect de securitate",
+    "text": [
+      "Fiecare proiect de securitate revizuiește un singur depozit. Crearea unui proiect are patru pași: depozitul, permisiunea, persoanele și gata."
+    ],
+    "steps": [
+      "Alegeți <strong>Proiect nou</strong>. Fereastra pentru proiectul nou se deschide la <strong>Unde este codul?</strong>",
+      "Lăsați selectat <strong>Alt server Git</strong>. Funcționează cu orice depozit la care puteți ajunge cu o adresă și un token, inclusiv depozite de pe GitHub și GitLab. Alegerile GitHub și GitLab spun că nu este conectat niciun cont.",
+      "Introduceți <strong>Adresa depozitului</strong> (adresa de la care ați face clonarea), un <strong>Token de acces doar pentru citire</strong> care poate citi exact acel depozit și <strong>Ramura</strong>. Alegeți <strong>Continuă</strong>.",
+      "Bifați afirmația că organizația dvs. deține depozitul sau are permisiunea scrisă a proprietarului lui de a-l testa. Numele dvs. verificat și data se înregistrează împreună cu ea. Alegeți <strong>Continuă</strong>.",
+      "Dați proiectului un <strong>Nume al proiectului</strong>, adăugați <strong>Persoanele care pot deschide</strong> și alegeți <strong>Creați project</strong>.",
+      "Alegeți <strong>Deschideți proiectul</strong>."
+    ],
+    "after": [
+      "Crearea proiectului încearcă și să pornească prima lui revizuire. Dacă proiectul spune încă <strong>Nerevizuit încă</strong>, alegeți <strong>Porniți o revizuire</strong>."
+    ]
+  },
+  "review": {
+    "title": "Urmăriți o revizuire",
+    "steps": [
+      "Deschideți proiectul. Starea din partea de sus arată unde se află revizuirea.",
+      "Cât timp rulează o revizuire, urmăriți <strong>Verificări finalizate</strong> ca să vedeți cât a ajuns. Constatările apar mai jos, pe măsură ce DeepTest le confirmă.",
+      "Părăsiți pagina dacă doriți. Revizuirea continuă să ruleze, iar revizuirea unui depozit mare poate dura ore.",
+      "Când o revizuire s-a încheiat, alegeți <strong>Revizuiți din nou</strong> ca să porniți alta. Alegeți <strong>Recenzii</strong> ca să vedeți fiecare revizuire a depozitului, când a început, rezultatul și câte constatări a avut."
+    ],
+    "after": [
+      "Pagina principală a DeepTest are o filă <strong>Proiecte</strong> care listează fiecare proiect de securitate cu ultima revizuire, cât din depozit a fost verificat și constatările deschise."
+    ]
+  },
+  "findings": {
+    "title": "Citiți constatările",
+    "steps": [
+      "Deschideți proiectul și alegeți <strong>Constatări</strong>. Fiecare rând are o gravitate, constatarea, cât de sigur este DeepTest și tichetul ei.",
+      "Alegeți o constatare. Pagina începe cu ce este greșit, apoi <strong>Unde</strong>, <strong>Găsit</strong> și <strong>Regula încălcată</strong>.",
+      "Citiți <strong>Ce a găsit DeepTest</strong> și <strong>Dovada</strong>, codul pe care se bazează constatarea. Spune dacă acel cod se potrivește cu commit-ul revizuit sau dacă nu a putut fi comparat cu el.",
+      "Citiți <strong>De ce contează</strong> și <strong>Cum se remediază</strong>.",
+      "Verificați <strong>A doua părere</strong>. Constatările sub nivelul Ridicat nu sunt trimise unui al doilea revizor."
+    ],
+    "terms": [
+      {
+        "term": "Critică",
+        "meaning": "Oricine o poate folosi acum ca să ajungă la date sau bani."
+      },
+      {
+        "term": "Ridicată",
+        "meaning": "O slăbiciune serioasă, care necesită un anumit acces sau o anumită pricepere ca să fie folosită."
+      },
+      {
+        "term": "Medie",
+        "meaning": "Daune limitate sau greu de ajuns la ea."
+      },
+      {
+        "term": "Scăzută",
+        "meaning": "Slăbește o protecție fără să deschidă o cale de intrare."
+      },
+      {
+        "term": "Confirmată",
+        "meaning": "Codul o dovedește. Pentru constatările Critice și Ridicate, un al doilea revizor a fost de acord și el."
+      },
+      {
+        "term": "Probabilă",
+        "meaning": "Codul indică spre ea, dar un pas nu a putut fi dovedit doar din cod."
+      },
+      {
+        "term": "Necesită revizuirea dvs.",
+        "meaning": "DeepTest nu a putut decide. Ar trebui să se uite cineva care cunoaște sistemul."
+      }
+    ]
+  },
+  "tickets": {
+    "title": "Transformați o constatare într-un tichet",
+    "text": [
+      "O constatare nu devine tichet până când cineva nu cere unul."
+    ],
+    "steps": [
+      "Deschideți constatarea.",
+      "Alegeți <strong>Tichet</strong> în antet. Nessie creează un tichet pe panoul proiectului de securitate și deschide panoul la acel tichet.",
+      "Mai târziu, alegeți <strong>Deschideți tichetul</strong> la aceeași constatare ca să vă întoarceți la ea."
+    ],
+    "after": [
+      "Coloana tichetului arată <strong>De făcut</strong>, <strong>În lucru</strong> sau <strong>Rezolvat, nerevizuit</strong>."
+    ]
+  },
+  "coverage": {
+    "title": "Vedeți ce a fost verificat",
+    "steps": [
+      "Deschideți proiectul și alegeți <strong>Ce a fost verificat</strong>.",
+      "Citiți <strong>Fișiere</strong>. <strong>Verificate</strong> sunt fișierele sursă la care s-a aplicat fiecare regulă, <strong>Citite pentru context</strong> acoperă configurarea, documentația și testele, iar <strong>Left out</strong> acoperă dependențele, codul generat, imaginile și alte fișiere fără nimic de revizuit.",
+      "Citiți <strong>Reguli</strong>. Pentru fiecare regulă arată locurile verificate, trecute, eșuate și nehotărâte.",
+      "Citiți <strong>Ce nu vă poate spune această revizuire</strong> înainte să considerați un rezultat curat drept dovadă."
+    ]
+  },
+  "people": {
+    "title": "Alegeți cine poate deschide un proiect",
+    "steps": [
+      "Deschideți proiectul și apăsați butonul <strong>Membri</strong>, care arată câți sunt.",
+      "Ca să adăugați pe cineva, căutați-l sub <strong>Persoanele care pot deschide</strong> și alegeți <strong>Adăugați în proiect</strong>.",
+      "Ca să eliminați pe cineva, alegeți <strong>Elimină din proiect</strong> lângă numele lui. Un proiect trebuie să păstreze cel puțin o persoană."
+    ],
+    "after": [
+      "Fiecare persoană adăugată își verifică identitatea înainte ca proiectul să i se deschidă. Cineva adăugat la un proiect, dar neverificat, vede doar o pagină care îi cere să-și verifice identitatea.",
+      "Fila <strong>Acces</strong> de pe pagina principală a DeepTest arată acordul semnat, identitatea dvs. și fiecare persoană dintr-un proiect de securitate, cu indicarea dacă este verificată."
+    ]
+  },
+  "words": {
+    "title": "Ce înseamnă cuvintele",
+    "terms": [
+      {
+        "term": "Nerevizuit încă",
+        "meaning": "Nu a rulat nicio revizuire a depozitului acestui proiect."
+      },
+      {
+        "term": "Pregătire",
+        "meaning": "DeepTest preia depozitul și stabilește ce are de verificat."
+      },
+      {
+        "term": "Se revizuiește",
+        "meaning": "O revizuire rulează."
+      },
+      {
+        "term": "Finished",
+        "meaning": "Ultima revizuire s-a încheiat."
+      },
+      {
+        "term": "Necesită atenția dvs.",
+        "meaning": "Revizuirea s-a oprit și are nevoie de ceva de la dvs., de exemplu de acces nou la depozit."
+      },
+      {
+        "term": "Oprită",
+        "meaning": "Revizuirea a fost oprită."
+      },
+      {
+        "term": "Eșuată",
+        "meaning": "Revizuirea nu s-a încheiat."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bine de știut",
+    "items": [
+      "DeepTest doar citește depozitul. Nu trimite nimic, nu deschide cereri de modificare și nu schimbă setări. Codul pe care îl citește este trimis furnizorilor de AI numiți în acord, iar către serverele dvs. nu trimite nimic, decât dacă organizația dvs. semnează o autorizație separată de testare.",
+      "Nessie păstrează tokenul de acces criptat și îl folosește doar ca să aducă codul pentru revizuiri.",
+      "Doar membrii unui proiect de securitate îi văd constatările, iar fiecare trebuie să fie verificat. Administratorii echipei și ai organizației din afara proiectului nu le pot vedea. Constatările nu apar niciodată în căutare, în <strong>Canale</strong> sau în alte proiecte.",
+      "Stripe păstrează fotografiile din verificarea identității. Nessie primește doar rezultatul: numele dvs. verificat și data.",
+      "Proiectele de securitate aparțin echipei selectate. Identitatea dvs. verificată și acordul semnat se aplică întregii organizații."
+    ]
+  }
+}

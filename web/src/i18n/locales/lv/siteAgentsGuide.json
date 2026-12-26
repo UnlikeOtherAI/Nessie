@@ -1,0 +1,169 @@
+{
+  "purpose": {
+    "title": "Kam paredzēti vietnes aģenti",
+    "text": [
+      "Vietnes aģents ir tērzēšanas palīgs, ko pievienojat tīmekļa vietnei vai tīmekļa produktam. Tas palīdz cilvēkam ar lapu, kuru viņš skata: var to paskaidrot, aizpildīt laukus un izmantot vadīklas, kamēr viņš skatās.",
+      "Katrai vietnei ir savs aģents un iestatījumi, un vietnei pievienojat vienu skripta rindiņu."
+    ]
+  },
+  "where": {
+    "title": "Kur tos atrast",
+    "text": [
+      "Pārslēdzieties uz komandu, kas pārvaldīs vietnes aģentu, atveriet <strong>Admin</strong> un izvēlieties <strong>Vietnes aģenti</strong>. Tā ir arī cilne blakus jūsu aģentiem. Sarakstā redzams katrs <strong>Produkta nosaukums</strong>, <strong>Vietnes adrese</strong> un <strong>Statuss</strong>."
+    ]
+  },
+  "before": {
+    "title": "Pirms sākat",
+    "items": [
+      "Jums jābūt organizācijas īpašniekam vai administratoram. Katrs vietnes aģents pieder atlasītajai komandai.",
+      "Jums jābūt vietnei, kas darbojas pār HTTPS, un kuras lapas un satura drošības politiku varat mainīt.",
+      "Cilvēkiem, kas izmanto tērzēšanu, vajag Nessie kontu un komandu, ja vien jūsu produkts pats neapliecina saviem apmeklētājiem. To apraksta tālāk."
+    ]
+  },
+  "add": {
+    "title": "Pievienot vietnes aģentu",
+    "steps": [
+      "Sadaļā <strong>Vietnes aģenti</strong> izvēlieties <strong>Pievienot vietnes aģentu</strong>.",
+      "Ievadiet <strong>Produkta nosaukumu</strong>, 2 līdz 80 rakstzīmes. Apmeklētāju tērzēšana aģentu atpazīst pēc šī nosaukuma.",
+      "Ievadiet <strong>Vietnes adresi</strong>: precīzu savas vietnes izcelsmi, kā aprakstīts sadaļā Kuras adreses darbojas.",
+      "Ieslēdziet <strong>Pieejams Nessie</strong>, ja jūsu komandai šis aģents jāvar izmantot arī Nessie un jāpiešķir tam rīki vai grafiki. Pēc tam <strong>Atvērt aģentu</strong> ved uz tā iestatījumiem.",
+      "Pievienojiet <strong>Iestatījumu piezīmes</strong>, ja vēlaties paturēt piezīmes par vietni administratoriem. Tērzēšana jūsu vietnē tās nelasa.",
+      "Izvēlieties <strong>Saglabāt iestatījumus</strong>. Lai to vēlāk mainītu, atveriet aģentu, rediģējiet <strong>Produkta iestatījumus</strong> un izvēlieties <strong>Saglabāt izmaiņas</strong>."
+    ],
+    "after": [
+      "Saglabāšana neuzsāk izmēģinājuma periodu vai abonementu."
+    ]
+  },
+  "install": {
+    "title": "Ievietot skriptu savā vietnē",
+    "steps": [
+      "Atveriet vietnes aģentu un atrodiet <strong>Uzstādīt savā vietnē</strong>.",
+      "Nokopējiet <strong>Uzstādīšanas skriptu</strong>. Tas izskatās kā tālāk redzamā rindiņa, ar jūsu uzstādīšanas identifikatoru vietturu vietā.",
+      "Pievienojiet to lapām, kurās cilvēkiem vajadzētu varēt lūgt palīdzību, un atveriet vienu no šīm lapām."
+    ],
+    "after": [
+      "Pēc noklusējuma skripts rāda savu pogu, kas atver tērzēšanu. Lai tērzēšanu ievietotu jūsu pašu elementā, pievienojiet <code>data-mount</code> ar šī elementa id un <code>data-launcher=\"false\"</code>. Skriptu var ielādēt jebkurā lapu skaitā; jauna pilnas lapas ielāde sāk jaunu tērzēšanu."
+    ]
+  },
+  "address": {
+    "title": "Kuras adreses darbojas",
+    "items": [
+      "Izmantojiet precīzu izcelsmi: <code>https://</code>, resursdatora nosaukumu un portu, tikai ja tas nav parastais.",
+      "Neievadiet ceļus, vaicājumu virknes vai aizstājējzīmes. Slīpsvītra beigās ir pieļaujama.",
+      "Katrs apakšdomēns ir atsevišķa adrese. Skripts, kas reģistrēts vienam, nedarbojas citam.",
+      "Adresei jāizmanto HTTPS."
+    ]
+  },
+  "policy": {
+    "title": "Atļaut to drošības politikā",
+    "text": [
+      "Ja jūsu vietne nosūta satura drošības politiku, tajā jāatļauj skripts, savienojums ar API un tērzēšanas rāmis. Nessie mākonī tas nozīmē šos ierakstus:"
+    ],
+    "after": [
+      "Tērzēšanas poga izmanto arī iekšējos stilus, tāpēc politikai, kas tos aizliedz, tie jāatļauj, lai poga pareizi parādītos. Ja Nessie uzturat pats, izmantojiet savas API un tīmekļa lietotnes adreses."
+    ]
+  },
+  "signIn": {
+    "title": "Kā apmeklētājs pierakstās",
+    "steps": [
+      "Apmeklētājs atver tērzēšanu un redz <strong>Pierakstieties, lai izmantotu tērzēšanu.</strong> Viņš izvēlas <strong>Pierakstīties</strong>.",
+      "Logā <strong>Savienot Nessie tērzēšanu</strong> viņš pierakstās ar UnlikeOtherAI, izvēlas <strong>Komanda</strong> un izvēlas <strong>Turpināt</strong>.",
+      "Viņš atgriežas vietnē un var uzdot savu jautājumu."
+    ],
+    "after": [
+      "Jūsu vietne nekad nesaņem viņa pierakstīšanās datus vai profilu. Vietne, kuras pierakstīšanās darbojas kopā ar Nessie, var nodot komandu, ko cilvēks jau izvēlējies, tādēļ šos soļus var izlaist. Šo savienojumu jāizveido jūsu izstrādātājiem."
+    ]
+  },
+  "visitors": {
+    "title": "Ielaist sava produkta apmeklētājus",
+    "text": [
+      "Apmeklētāji bez Nessie konta var saņemt palīdzību lapā, ja jūsu produkts jau ir viņus pārbaudījis. Tam nepieciešams darbs no jūsu izstrādātājiem: produkta serverim jāparaksta īsi derīgi marķieri ar privāto atslēgu, kas atbilst publiskajai atslēgai, ko šeit reģistrējat."
+    ],
+    "steps": [
+      "Pierakstieties Nessie ar UnlikeOtherAI kā administrators un atveriet vietnes aģentu.",
+      "Sadaļā <strong>Pilnvarotie produkta apmeklētāji</strong> ievadiet <strong>Necaurredzamo produkta nomnieka atsauci</strong>: 16 līdz 128 burtus, ciparus, defisi vai pasvītras, kas apzīmē klientu jūsu produktā.",
+      "Ielīmējiet <strong>Publisko parakstīšanas atslēgu (JWK)</strong>, publisko RSA atslēgu.",
+      "Izvēlieties <strong>Pilnvarot produkta apmeklētājus</strong>."
+    ],
+    "after": [
+      "Jūsu komandas AI kredīti maksā par šiem apmeklētājiem. Viņi saņem palīdzību ar lapu, un viņu sarunas saglabā Nessie. Atjaunojiet pilnvarojumu, kad Nessie pasaka, ka tas jāatjauno. <strong>Atspējot produkta apmeklētājus</strong> to izbeidz."
+    ]
+  },
+  "abilities": {
+    "title": "Ko aģents var darīt lapā",
+    "items": [
+      "Lasīt redzamo informāciju pašreizējā lapā un sekot redzamām saitēm tajā pašā vietnē.",
+      "Aizpildīt laukus un izmantot pogas un citas vadīklas, soli pa solim.",
+      "Izmantot darbības, ko jūsu izstrādātāji ir reģistrējuši lapai.",
+      "Parādīt cilvēkam pašreizējā skata attēlu. Pats asistents attēlu neredz."
+    ],
+    "after": [
+      "Tas darbojas ar apmeklētāja pašu piekļuvi jūsu vietnei. Tas izlaiž slēptos, privātos, paroļu un maksājumu karšu laukus. Tas nevar lasīt lapas, uz kurām cilvēks nav, vai tieši izsaukt jūsu serveri. Darbības lapā nav pierādījums, ka jūsu produkts tās saglabāja, tādēļ lūdziet cilvēkus pārbaudīt svarīgas izmaiņas."
+    ]
+  },
+  "teaching": {
+    "title": "Iemācīt procedūru",
+    "text": [
+      "Organizācijas īpašnieks vai administrators komandā, kurai pieder vietnes aģents, var iemācīt tam, kā vietnē veikt darbu. Citu cilvēku sarunas pēc tam izmanto saglabāto."
+    ],
+    "steps": [
+      "Atveriet tērzēšanu savā vietnē, pierakstījies ar komandu, kurai tā pieder. Redzat <strong>Mācīšana ir ieslēgta. Procedūras pirms saglabāšanas tiek pārbaudītas, vai tajās nav privātas informācijas.</strong>",
+      "Izskaidrojiet darbu un lūdziet asistentam iegaumēt, kā to veikt.",
+      "Izlasiet soļus, ko tas piedāvā, un izvēlieties <strong>Saglabāt procedūru</strong>."
+    ],
+    "after": [
+      "Nessie vispirms pārbauda tekstu, vai tajā nav privātas informācijas. Ja to nevar padarīt drošu, tas saka: <strong>Šo procedūru nevarēja saglabāt. Noņemiet privātu informāciju un mēģiniet vēlreiz.</strong> Saglabātā procedūra apraksta vadīklas un soļus, nevis klientus vai ierakstus. Kad lapas darbības mainās, iemāciet to no jauna."
+    ]
+  },
+  "pays": {
+    "title": "Kas maksā par AI lietojumu",
+    "items": [
+      "Pierakstījies Nessie lietotājs maksā komanda, ko izvēlējies, saskaņā ar tās pašas modeļa un kredītu noteikumiem.",
+      "Jūsu produkta paša apmeklētājus maksā komanda, kas viņus pilnvaroja.",
+      "Procedūras pārbaude pirms saglabāšanas arī izmanto maksas AI pieprasījumus, pat ja tā tiek noraidīta.",
+      "Ja kredīti beidzas, tērzēšana rāda rēķinu ziņojumu. Kāds, kas pārvalda norēķinus, var pievienot kredītus, un citi dalībnieki var to lūgt."
+    ],
+    "after": [
+      "Viena sesija vienam vietnes aģentam var veikt 60 pieprasījumus un procedūru pārbaudes desmit minūtēs. Viens pieprasījums var aizņemt līdz 24 soļiem."
+    ]
+  },
+  "remove": {
+    "title": "Dzēst vietnes aģentu",
+    "steps": [
+      "Atveriet vietnes aģentu un izvēlieties <strong>Dzēst iestatījumus</strong>.",
+      "Apstipriniet ar <strong>Dzēst iestatījumus</strong>."
+    ],
+    "after": [
+      "Tas noņem vietnes aģentu un tā iestatījumus, un uzstādīšanas skripts vairs nesavienojas. Noņemiet skriptu arī no savas vietnes."
+    ]
+  },
+  "words": {
+    "title": "Ko nozīmē vārdi",
+    "terms": [
+      {
+        "term": "Vietnes aģents",
+        "meaning": "Viens aģents un tā iestatījumi vienai vietnei."
+      },
+      {
+        "term": "Uzstādīšanas skripts",
+        "meaning": "Koda rindiņa, kas ievieto tērzēšanu jūsu vietnē. Tajā esošais identifikators apzīmē iestatījumus un pats par sevi nedod piekļuvi."
+      },
+      {
+        "term": "Izcelsme",
+        "meaning": "Tīmekļa adreses sākums: protokols, resursdatora nosaukums un ports, bez ceļa."
+      },
+      {
+        "term": "Procedūra",
+        "meaning": "Saglabāti vispārīgi soļi darba veikšanai jūsu vietnē."
+      }
+    ]
+  },
+  "good": {
+    "title": "Noderīgi zināt",
+    "items": [
+      "Cilvēkiem, kas pierakstījušies Nessie, tērzēšana ilgst visu pārlūkprogrammas sesiju, un Nessie neglabā pārrakstu.",
+      "Tērzēšana jūsu vietnē neizmanto aģenta dokumentus, atmiņas, rīkus vai privātās instrukcijas, pat ja aģents ir pieejams Nessie.",
+      "Atsevišķs vietnes aģents katram produktam notur to iestatījumus un piekļuvi atdalītus."
+    ]
+  }
+}

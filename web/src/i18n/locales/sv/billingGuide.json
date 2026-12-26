@@ -3,7 +3,7 @@
     "title": "Vem kan se faktureringen",
     "text": [
       "Öppna <strong>Admin</strong> → <strong>Poäng och fakturering</strong>, eller följ faktureringslänken i en avisering eller ett åtkomstmeddelande.",
-      "Organisationsägare och administratörer kan se fakturan, poäng, prenumerationer och betalningshistorik för alla team i organisationen. Om du bara administrerar ett team byter du till det teamet och öppnar <strong>Poäng och fakturering</strong> för att se dess <strong>Teamets användning</strong>. Endast organisationens faktureringsansvariga kan se det gemensamma saldot eller göra betalningar."
+      "Ägare och administratörer för organisationen kan se fakturan, poängen, prenumerationerna och betalningshistoriken för alla team i organisationen. Om du bara administrerar ett team byter du till det teamet och öppnar <strong>Poäng och fakturering</strong> för att se dess <strong>Teamets användning</strong>. Ägare och administratörer för organisationen är faktureringsansvariga för organisationen: bara de kan se det gemensamma saldot eller göra betalningar."
     ]
   },
   "setup": {
@@ -17,11 +17,24 @@
       "Om du använder en App Store-version av Nessie öppnar du teamet i en webbläsare för att göra betalningar."
     ]
   },
+  "trial": {
+    "title": "Använd den kostnadsfria provperioden",
+    "text": [
+      "En ny organisation startar med en kostnadsfri provperiod för personen som skapar den. Provperioden täcker bara deras plats: betalt arbete, till exempel AI och molnwebbläsare, kräver fortfarande poäng.",
+      "En påminnelse under <strong>Aviseringar</strong> anger dagen då provperioden slutar och erbjuder <strong>Ställ in fakturering</strong>. Bara personer som hanterar fakturering ser den. De kan avfärda den, och den kommer tillbaka nästa dag."
+    ],
+    "items": [
+      "Om du bjuder in någon under provperioden tar den kostnadsfria perioden slut. Innan inbjudan fungerar krävs betalning för varje befintlig plats och den nya. Du får frågan när du skickar inbjudan, inte när den accepteras.",
+      "När provperioden slutar utan betalning ersätter ett meddelande ditt teams sidor. Faktureringsansvariga kan ställa in fakturering därifrån. Alla andra får veta att de ska fråga en ägare eller administratör för organisationen. Teamets arbete sparas.",
+      "De kostnadsfria dagarna debiteras inte senare."
+    ]
+  },
   "seats": {
     "title": "Platser och inbjudningar",
     "text": [
       "Krav på platser beror på ditt abonnemang. På ett abonnemang med fast antal platser kan en inbjudan kräva en ledig plats. Om Nessie säger att inga finns avbryter du en oanvänd inbjudan eller kontaktar supporten för fler platser.",
-      "Om det krävs betalning för att skicka eller skicka om en inbjudan följer du nästa steg som visas i inbjudan. En organisationsägare eller administratör kan öppna <strong>Poäng och fakturering</strong>, slutföra betalningen och sedan återvända och skicka inbjudan igen."
+      "Om det krävs betalning för att skicka eller skicka om en inbjudan följer du nästa steg som visas i inbjudan. En organisationsägare eller administratör kan öppna <strong>Poäng och fakturering</strong>, slutföra betalningen och sedan återvända och skicka inbjudan igen.",
+      "Om du väljer antalet platser beror på planen. <strong>Platser att köpa</strong> visas bara för en plan med fasta platser. En faktureringscykel anger platserna som <strong>Fasta platser</strong> eller <strong>Automatiska platser</strong> och visar hur många som gällde under varje del av månaden. En <guests>gäst</guests> använder en betald plats, precis som vilken medlem som helst."
     ]
   },
   "credits": {
@@ -31,11 +44,36 @@
       "När poängen tar slut pausas arbete som kräver poäng. Använd <strong>Be om poäng</strong> där det erbjuds för att meddela en faktureringsansvarig, eller kontakta teamadministratören. När poäng finns tillgängliga försöker du själv igen."
     ]
   },
+  "usage": {
+    "title": "Se vad som har debiterats och använts",
+    "text": [
+      "<strong>Poäng och fakturering</strong> visar något annat för personer som hanterar organisationens fakturering och för ett teams egna administratörer."
+    ],
+    "items": [
+      "Ägare och administratörer för organisationen ser <strong>Fakturerat hittills</strong> med dess rader, och <strong>Poängsaldo</strong> med eventuellt belopp reserverat för arbete som pågår. Varje siffra anger när den togs.",
+      "För att se en månad i detalj trycker du på <strong>Visa faktureringsperioder</strong> och sedan <strong>Visa cykel</strong>. Den visar prenumerationsrader, <strong>Användningsavgifter</strong> med poängen varje rad förbrukade, saldo vid start och slut, och eventuella dokument, inklusive en <strong>Användningsfördelning</strong> när en finns.",
+      "Ett teams ägare och administratörer som inte hanterar organisationens fakturering ser en sida med rubriken <strong>Teamets användning</strong> för det team de är i, med <strong>Registrerad aktivitet</strong>, <strong>Registrerad poänganvändning</strong> per källa och <strong>Sparad teampoänghistorik</strong>."
+    ]
+  },
   "creditBudgets": {
     "title": "Kreditbudgetar",
     "text": [
-      "Kreditbudgetar stoppar aldrig betalt arbete; det gör bara att krediterna tar slut. Ett kreditmål för en körning, eller som en agents standard, är vägledande: agenten försöker hålla sig inom det och gör ändå klart arbetet.",
-      "Ägare, administratörer och faktureringsansvariga ser varje budget och vad den har förbrukat under <strong>Admin</strong> → <strong>Driftanvändning</strong>. Om en äldre budget säger att den stoppar betalt arbete vid sin gräns väljer du en annan regel på dess rad eller trycker på <strong>Ta bort</strong>."
+      "Poängbudgetar stoppar aldrig betalt arbete; bara när poängen tar slut gör det. En agent kan ha ett standardmål för poäng för varje körning. Det är en rådgivning: agenten strävar efter att hålla sig inom den och slutför ändå arbetet. Webbappen har inget fält för det, så be din personliga assistent att ställa in det, eller använd en ansluten app som får ändra agenter.",
+      "Ägare, administratörer och faktureringsansvariga ser varje budget och vad den har förbrukat under <strong>Admin</strong> → <strong>Driftsanvändning</strong>, på en sida med rubriken <strong>Användning och gränser</strong>. Om en äldre budget säger att den stoppar betalt arbete vid sin gräns kan en faktureringsansvarig välja <strong>Ärv</strong> eller <strong>Ingen gräns på den här nivån</strong> på dess rad, eller trycka på <strong>Ta bort</strong>."
+    ]
+  },
+  "storage": {
+    "title": "Begränsa lagrade filer",
+    "text": [
+      "Lagrade filer har en egen utrymmesgräns, skild från poäng. Ägare och administratörer för organisationen ställer in den."
+    ],
+    "steps": [
+      "Byt till det team du vill ha och öppna sedan <strong>Admin</strong> → <strong>Driftsanvändning</strong> och hitta <strong>Lagringskvoter</strong>.",
+      "Varje rad visar hur mycket som lagras: för organisationen, det valda teamet och vart och ett av teamets projekt.",
+      "Skriv en gräns i GB bredvid en rad och lämna fältet. Den sparas av sig själv. Lämna tomt för obegränsat."
+    ],
+    "after": [
+      "En gräns gäller för varje ny fil: teamets om det finns en, annars projektets, annars organisationens. En fil som skulle ta upp mer lagringsutrymme än gränsen avvisas. Poängbudgetar ändrar inte lagringsgränser."
     ]
   },
   "topUp": {
@@ -49,6 +87,12 @@
       "Om ett erbjudande ändras trycker du på <strong>Granska uppdaterade alternativ</strong> och väljer igen. Om automatisk påfyllning stoppas kontrollerar du betalningsmetoden och faktureringsaviseringen för nästa steg."
     ]
   },
+  "addOns": {
+    "title": "Hantera prenumerationer och tillägg",
+    "text": [
+      "När <strong>Prenumerationer och tillägg</strong> visas i <strong>Poäng och fakturering</strong> kan organisationsägare och administratörer granska tillgängliga erbjudanden och aktuella prenumerationer. Om du väljer att avbryta ett tillägg kontrollerar du <strong>Slutar</strong> och trycker sedan på <strong>Bekräfta uppsägning</strong>."
+    ]
+  },
   "history": {
     "title": "Granska en faktureringsperiod eller ladda ner en faktura",
     "steps": [
@@ -58,12 +102,6 @@
     ],
     "after": [
       "Om historiken fortfarande sammanställs trycker du på <strong>Uppdatera historik</strong> för att kontrollera igen. Om du ser separat historik för <strong>Aktiv fakturering</strong> och <strong>Sandbox · testbetalningar</strong> väljer du den du behöver."
-    ]
-  },
-  "addOns": {
-    "title": "Hantera prenumerationer och tillägg",
-    "text": [
-      "När <strong>Prenumerationer och tillägg</strong> visas i <strong>Poäng och fakturering</strong> kan organisationsägare och administratörer granska tillgängliga erbjudanden och aktuella prenumerationer. Om du väljer att avbryta ett tillägg kontrollerar du <strong>Slutar</strong> och trycker sedan på <strong>Bekräfta uppsägning</strong>."
     ]
   },
   "recovery": {

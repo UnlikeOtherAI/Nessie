@@ -1,0 +1,243 @@
+{
+  "purpose": {
+    "title": "Hvad løn bruges til",
+    "text": [
+      "Løn holder styr på, hvem du betaler, og på hvilke vilkår. Den samler hver lønkørsel, lader den kontrollere og godkende og udsteder lønsedler. Du betaler fra din bank, og du indberetter selv dine oplysninger, enten selv eller gennem din lønudbyder. Nessie gør ingen af delene."
+    ]
+  },
+  "where": {
+    "title": "Sådan finder du den",
+    "items": [
+      "Åbn <strong>Økonomi</strong> i dit team. Vælg <strong>Løn</strong> for lønkørsler, <strong>Medarbejdere på løn</strong> for personer og kontrakter og <strong>Tid og fravær</strong> for timer og orlov.",
+      "Dine egne lønsedler, oplysninger og timer findes under <strong>Økonomi</strong> › <strong>Min løn og udgifter</strong>.",
+      "Arbejdsgivere, afdelinger, godkendelsesregler og lønroller findes under <strong>Finansindstillinger</strong>, som du åbner fra Økonomi-menuen eller under <strong>Admin</strong>."
+    ]
+  },
+  "before": {
+    "title": "Før du begynder",
+    "text": [
+      "Accepter vilkårene for Økonomi, og kontrollér, at Økonomi er åben for dig: se <finance>Økonomi: kom i gang</finance>. En person, der ser Økonomi i menuen, har stadig ingen adgang til lønninger, før vedkommende har en lønrolle."
+    ]
+  },
+  "setup": {
+    "title": "Opsæt arbejdsgivere og afdelinger",
+    "text": [
+      "Du skal have rollen <strong>Lønopsætning</strong>. Hver arbejdsgiver er én virksomhed, der betaler lønninger."
+    ],
+    "steps": [
+      "Åbn <strong>Finansindstillinger</strong> › <strong>Opsæt arbejdsgivere og afdelinger</strong>, og vælg <strong>Tilføj en arbejdsgiver</strong>.",
+      "Vælg <strong>Land</strong> (et af de 27 EU-lande eller Storbritannien), og vælg derefter <strong>Fortsæt</strong>. En arbejdsgivers land kan ikke ændres senere. Tilføj i stedet en ny arbejdsgiver.",
+      "Indtast <strong>Juridisk navn</strong>, <strong>Lønregistrering</strong> og <strong>Lønudbyder</strong>, og vælg derefter <strong>Fortsæt</strong>.",
+      "Angiv <strong>Lønperiode</strong> (måned eller uge), lønningsdagen, hvad der sker <strong>Når lønningsdagen falder i weekenden</strong>, og datoen under <strong>Gælder fra</strong>, og vælg derefter <strong>Gem</strong>.",
+      "Åbn arbejdsgiveren igen for at tilføje afdelinger: indtast et <strong>Navn</strong> og en <strong>Omkostningskode</strong>, og vælg <strong>Tilføj afdeling</strong>. Når du fjerner en afdeling, der har medarbejdere, spørges du, hvor de skal flyttes hen."
+    ],
+    "after": [
+      "Under <strong>Finansindstillinger</strong> › <strong>Løn</strong> slås <strong>En anden person skal godkende</strong> til eller fra, <strong>Forskellig fra sidste gang (%)</strong> angives, og <strong>Faste poster</strong> gemmes. Faste poster er lønarter, fradrag eller arbejdsgiveromkostninger, som du tilføjer til lønkørsler ved navn. Hver lønkørsel beholder den godkendelsesregel, den startede med."
+    ]
+  },
+  "roles": {
+    "title": "Roller",
+    "text": [
+      "Lønroller er adskilt fra kassebogens roller. For at tildele en rolle åbnes <strong>Finansindstillinger</strong> › <strong>Adgang</strong>, og <strong>Lønroller</strong> findes. Vælg et <strong>Teammedlem</strong>, sæt flueben ved rollerne, og vælg <strong>Gem rolle</strong>. For en godkender vælges også de afdelinger, vedkommende dækker, eller <strong>Alle afdelinger, inklusive personer uden afdeling</strong>. For at fjerne en rolle fjernes fluebenet, og der gemmes.",
+      "En teamadministrator, der har fået lønfuldmagt, eller en platformsadministrator kan tildele roller. At give en lønrolle kan give personen indsigt i, hvad andre bliver betalt."
+    ],
+    "terms": [
+      {
+        "term": "Lønadministrator",
+        "meaning": "Forbereder løn: personer, kontrakter og lønkørsler."
+      },
+      {
+        "term": "Løngodkender",
+        "meaning": "Gennemgår og godkender lønkørsler for de afdelinger, der er tildelt dem."
+      },
+      {
+        "term": "Lønopsætning",
+        "meaning": "Opsætter arbejdsgivere, afdelinger, godkendelsesregler og faste poster."
+      },
+      {
+        "term": "Revisor (kun læsning)",
+        "meaning": "Læser lønregistreringer uden at ændre dem."
+      }
+    ],
+    "after": [
+      "En person kan have flere roller. Hentning af arbejdspapirer kræver sin egen eksporttilladelse."
+    ]
+  },
+  "singleAdmin": {
+    "title": "Hvis du er den eneste administrator",
+    "text": [
+      "Hvis du er teamets eneste ejer eller administrator, kan du give dig selv lønroller."
+    ],
+    "steps": [
+      "Åbn <strong>Finansindstillinger</strong> › <strong>Adgang</strong>, og vælg under <strong>Lønroller</strong> <strong>Dig selv</strong> som teammedlem.",
+      "Sæt flueben ved <strong>Lønadministrator</strong> for at forberede lønkørsler og <strong>Lønopsætning</strong> for at konfigurere arbejdsgivere. For at godkende dine egne kørsler sættes også flueben ved <strong>Løngodkender</strong>.",
+      "Vælg <strong>Gem rolle</strong>.",
+      "Før du starter din første lønkørsel, åbnes <strong>Finansindstillinger</strong> › <strong>Løn</strong>, og <strong>En anden person skal godkende</strong> slås fra."
+    ],
+    "after": [
+      "Med indstillingen til kan den person, der har forberedt en kørsel, ikke godkende den. Ændring af indstillingen ændrer ikke kørsler, der allerede findes."
+    ]
+  },
+  "people": {
+    "title": "Tilføj de personer, du betaler",
+    "steps": [
+      "Under <strong>Økonomi</strong> åbnes <strong>Medarbejdere på løn</strong>, og der vælges <strong>Tilføj en person</strong>.",
+      "Vælg arbejdsgiveren, indtast <strong>Lønnummer</strong> og <strong>Navn på lønsedler</strong>, og brug om ønsket <strong>Knyt et teammedlem (valgfrit)</strong>, så personen kan logge ind og se sine egne registreringer. Vælg <strong>Tilføj en person</strong>.",
+      "På personens side vælges <strong>Ændr løn eller kontrakt</strong>. Indtast datoen, vilkårene træder i kraft, stillingsbetegnelsen, land, valuta, <strong>Lønfrekvens</strong>, <strong>Grundløn pr. lønperiode</strong> og en årsag, og vælg derefter <strong>Gem kontraktvilkår</strong>."
+    ],
+    "after": [
+      "For at rette navnet på lønsedlen senere vælges <strong>Rediger navn på lønseddel</strong>, og der angives en årsag. Lønsedler, der allerede er udstedt, beholder det navn, de blev udstedt med.",
+      "Et knyttet medlem kan se lønsedler, der er færdiggjort, mens vedkommende er knyttet. <strong>Skift teammedlem</strong> ændrer forbindelsen, og fjernes den, afsluttes adgangen."
+    ]
+  },
+  "payRuns": {
+    "title": "Kør løn",
+    "steps": [
+      "Under <strong>Løn</strong> vælges <strong>Start en lønkørsel</strong>, og arbejdsgiveren vælges. Kontrollér de foreslåede ugentlige eller månedlige datoer, justér perioden og <strong>Lønningsdag</strong>, hvis det er nødvendigt, og vælg valuta. For UK-løn kontrolleres også <strong>Lønningsdato til britisk skat</strong>, som bruges til PAYE.",
+      "Åbn hver person, og registrér lønnen. Vælg <strong>Indtast beløb manuelt</strong> og angiv, hvor tallene kommer fra, brug <strong>Beregn løn</strong>, hvor Nessie kan beregne, eller hent beløb fra en fil. For at bruge en fast post vælges <strong>Tilføj en tilbagevendende lønpost</strong>, og beløbet indtastes.",
+      "Åbn <strong>Hvad er ændret</strong> for at sammenligne den udbetalte løn med den seneste afsluttede kørsel for samme arbejdsgiver og valuta, og <strong>Summer</strong> for afdelingssubtotaler. Du ser kun de personer og summer, du har adgang til.",
+      "Før godkendelse medtages alle berettigede, eller de udelades med en årsag: <strong>Ikke skyldig løn for denne periode</strong> eller <strong>Udbetales senere</strong>, plus en note.",
+      "Vælg <strong>Godkend lønkørsel</strong>, og bekræft, at du har kontrolleret beløbene.",
+      "Vælg <strong>Afslut og udsted lønsedler</strong>. Det låser tallene og udsteder lønsedlerne."
+    ],
+    "after": [
+      "Fanen <strong>Kræver opmærksomhed</strong> på lønsiden viser kørsler, der venter på din godkendelse, godkendte kørsler, der er klar til at blive afsluttet, og personer, der mangler oplysninger.",
+      "For udskudt løn åbnes opfølgningen for den oprindelige periode fra <strong>Kræver opmærksomhed</strong>. Hvis en lønseddel allerede dækker overlappende datoer, gennemgås den, og derefter vælges <strong>Indtast resterende løn</strong> eller <strong>Bekræft, at lønsedlerne dækker al løn</strong>, og årsagen registreres."
+    ]
+  },
+  "time": {
+    "title": "Registrér timer og fravær",
+    "steps": [
+      "Åbn <strong>Økonomi</strong> › <strong>Tid og fravær</strong>, og vælg <strong>Lønperiode</strong> og en person.",
+      "Indtast de normale timer, eventuelle ekstra timer eller et fravær for hver dag, og vælg <strong>Gem dag</strong>. Timesatser angives med <strong>Timesatser og tid</strong> på personens kontrakt.",
+      "Kontrollér registreringerne, og vælg <strong>Godkend timer til løn</strong>."
+    ],
+    "after": [
+      "For at registrere din egen tid åbnes <strong>Økonomi</strong> › <strong>Min løn og udgifter</strong> › <strong>Tid og fravær</strong>, og vælg <strong>Bekræft mine timer</strong>, når de er udfyldt. Fanen vises, når der er en lønperiode for dig.",
+      "En lønperiode, som en lønkørsel har brugt, er låst.",
+      "For at hente timer fra en fil vælges <strong>Hent timer ind</strong>, og derefter følges <import>importtrinene nedenfor</import>. Match lønnummer, dato og timer, og navngiv hver kolonne for ekstra timer efter den aftalte sats."
+    ]
+  },
+  "import": {
+    "title": "Importér personer, timer eller lønbeløb",
+    "text": [
+      "Indsæt celler, eller vælg en UTF-8 CSV-, TSV- eller XLSX-fil med ét ark og kolonneoverskrifter. En fil kan indeholde op til 200 rækker, 32 kolonner og 256 KiB. Gem formler som værdier først."
+    ],
+    "steps": [
+      "For personer og kontrakter åbnes <strong>Medarbejdere på løn</strong>, og der vælges <strong>Importér personer</strong>. For tal fra din lønudbyder åbnes en kladdelønkørsel, og der vælges <strong>Hent beløb ind</strong>.",
+      "Vælg filen, eller indsæt cellerne, vælg derefter <strong>Match kolonner</strong>, og angiv, hvad hver kolonne indeholder.",
+      "Vælg <strong>Kontrollér</strong>, ret eller spring de rækker over, som Nessie markerer, og vælg <strong>Importér</strong>. For en række, der opretter en ny person, kan du knytte et medlem af det aktuelle team."
+    ],
+    "after": [
+      "<strong>Tidligere importer</strong> beholder de oprindelige filer. Du kan fortryde en personimport, så længe ingen bruger dens registreringer. En kørsels historik viser dens beløbs- og timeimporter. Vælg <strong>Fortryd denne import</strong>, mens de importerede poster er uændrede, og kørslen stadig er en kladde."
+    ]
+  },
+  "corrections": {
+    "title": "Ret en fejl",
+    "text": [
+      "Vælg efter, hvad der var forkert: kontraktvilkårene eller tallene i en afsluttet kørsel."
+    ],
+    "steps": [
+      "For forkerte vilkår åbnes personen under <strong>Medarbejdere på løn</strong>, og der vælges <strong>Ret en fejl</strong>. Vælg versionen, indtast de korrekte oplysninger, og angiv en årsag. Nessie viser de låste lønkørsler, der brugte de gamle vilkår. For en afsluttet kørsel vælges <strong>Forbered rettelse</strong>.",
+      "For forkerte tal åbnes den afsluttede kørsel, og der vælges <strong>Ret denne kørsel</strong>, en årsag angives, og der vælges <strong>Opret rettelsen</strong>.",
+      "I udkastet til rettelsen indtastes kun forskellen, med et negativt beløb for at reducere en linje. Godkend og afslut den derefter som enhver anden kørsel."
+    ],
+    "after": [
+      "De oprindelige lønsedler bliver, som de blev udstedt. Vælg <strong>Den ændrede sig fra en dato</strong> i stedet for <strong>Ret en fejl</strong>, når vilkårene er ændret, og de ikke var forkerte."
+    ]
+  },
+  "payments": {
+    "title": "Registrér, hvem der er betalt",
+    "text": [
+      "Betal først fra din bank. Nessie sender ikke penge."
+    ],
+    "steps": [
+      "Åbn den afsluttede kørsel og fanen <strong>Betalinger</strong>. Vælg <strong>Hent betalingsliste</strong>, hvis du har brug for den til din bank.",
+      "Vælg <strong>Markér som betalt</strong>, og fjern fluebenet ved dem, du endnu ikke har betalt.",
+      "Indtast datoen, en betegnelse for den konto, du brugte, og en betalingsreference, hvis du har en, og vælg derefter <strong>Gem betalingsregistrering</strong>. Indtast ikke hele kontonumre i disse felter."
+    ],
+    "after": [
+      "For at fortryde en registrering vælges <strong>Fortryd “markeret som betalt”</strong>, og der angives en årsag. Den oprindelige bliver i <strong>Betalingshistorik</strong>. Betalingsdatoen bruger Finance-bogens rapporteringstidszone, som er UTC, indtil den er indstillet. Skat og forsikring, der skyldes myndighederne, registreres ikke her."
+    ]
+  },
+  "payslips": {
+    "title": "Find dine lønsedler",
+    "steps": [
+      "Åbn <strong>Økonomi</strong> › <strong>Min løn og udgifter</strong> › <strong>Lønsedler</strong>.",
+      "Under <strong>Bekræft, at det er dig</strong> vælges <strong>Send en kode</strong>, og den sekscifrede kode fra dit login-system indtastes, samt din autentificeringskode, hvis du bliver bedt om det.",
+      "Åbn en lønperiode for at se lønsedlen, eller vælg <strong>Hent lønseddel</strong>."
+    ],
+    "after": [
+      "Fanen vises, når du har fået udstedt lønsedler, der er knyttet til dit login. Lønpersonale kan åbne andres lønsedler fra en afsluttet kørsel. Deres egne åbner de her."
+    ]
+  },
+  "myDetails": {
+    "title": "Se dine lønoplysninger",
+    "steps": [
+      "Åbn <strong>Økonomi</strong> › <strong>Min løn og udgifter</strong> › <strong>Mine oplysninger</strong>, og bekræft din identitet.",
+      "For at melde en ændring vælges <strong>Fortæl lønnen, at noget har ændret sig</strong>, og du vælger <strong>Navn på lønsedler</strong>, <strong>Skat eller forsikring</strong> eller <strong>Noget andet</strong>. Skriv, hvad det skal være, og tilføj en dato, hvis du kender den. Vælg derefter <strong>Send til løn</strong>.",
+      "Følg resultatet under <strong>Ændringsanmodninger</strong>. Du kan <strong>Træk tilbage</strong> en anmodning, mens den venter."
+    ],
+    "after": [
+      "Kun dit lønteam kan læse anmodningen. Ved ændringer af bankkonto eller adresse kontaktes lønnen gennem dit sædvanlige sikre kanal. Lønpersonale gennemgår anmodninger under <strong>Medarbejdere på løn</strong>."
+    ]
+  },
+  "countryRules": {
+    "title": "Hvad Nessie beregner for hvert land",
+    "text": [
+      "Du kan altid indtaste din lønudbyders tal. Nessie har også beregningsregler for alle 27 EU-lande og Storbritannien, men hver dækker ét snævert, almindeligt tilfælde for 2026 (skatteåret 2026–27 i Storbritannien). At et land står på listen betyder ikke, at din medarbejder passer ind i det.",
+      "En beregning kræver en hel kalendermåned eller en hel uge for Irland og Storbritannien og en grundløn, der er hele bruttolønnen i kontanter for den udbetaling. Flere lande kræver også, at lønningsdagen falder i den måned, der er arbejdet. Reglerne for Storbritannien tager almindelig løn pr. uge eller måned for personer, der ikke er direktører, og udelader pensioner, lån og uregelmæssige betalinger. Tysklands regler dækker Bayern, skatteklasse I og én sygeforsikring."
+    ],
+    "steps": [
+      "På personens side åbnes <strong>Skat- og forsikringsoplysninger</strong>, spørgsmålene for deres land besvares, det angives, hvor oplysningerne kommer fra, og der vælges <strong>Gem oplysninger</strong>.",
+      "I et udkast til kørsel åbnes personen, og der vælges <strong>Forhåndsvis beregning</strong> under <strong>Beregn løn</strong>.",
+      "Kontrollér tallene, og vælg <strong>Brug disse beløb</strong>. Hvis Nessie ikke kan beregne, siger det hvorfor eller viser, hvad der mangler. Indtast så leverandørens tal manuelt."
+    ],
+    "after": [
+      "Kontrollér de beregnede tal, før du godkender dem. Nogle regler gælder kun for en del af 2026. Beregning tilbydes ikke i en rettelseskørsel. Nessie indberetter ikke og betaler ikke til skattemyndighederne."
+    ]
+  },
+  "papers": {
+    "title": "Giv din revisor arbejdspapirerne",
+    "text": [
+      "En lønadministrator eller revisor med ubegrænset eksportadgang til løn kan bruge <strong>Hent til revisor</strong> eller <strong>Hent kørsels-ZIP</strong> på en afsluttet kørsel. Hvis hentningen inkluderer din egen løn, bekræfter du først din identitet. For en hel måned bruges <strong>Hent lønarbejdspapirer</strong> på siden for månedsafslutning. Se <ledger>Hovedbog, rapporter og månedsafslutning</ledger>."
+    ]
+  },
+  "words": {
+    "title": "Hvad ordene betyder",
+    "terms": [
+      {
+        "term": "Kladde",
+        "meaning": "Kørslen forberedes, og tallene kan ændre sig."
+      },
+      {
+        "term": "Godkendt",
+        "meaning": "En godkender har underskrevet kørslen. Den venter på at blive afsluttet."
+      },
+      {
+        "term": "Færdig",
+        "meaning": "Lønsedlerne er udstedt, og tallene er låst."
+      },
+      {
+        "term": "Mangler oplysninger",
+        "meaning": "Personen mangler vilkår eller beløb."
+      },
+      {
+        "term": "Indtastet manuelt",
+        "meaning": "En person har skrevet tallene."
+      },
+      {
+        "term": "Beregnet af Nessie",
+        "meaning": "Nessie har beregnet tallene ud fra landets regler."
+      }
+    ]
+  },
+  "good": {
+    "title": "Godt at vide",
+    "items": [
+      "Løn hører til det valgte team. Hvert team har sine egne arbejdsgivere, personer og kørsler.",
+      "Nessie flytter ikke penge, indberetter ikke og indsender ikke noget til en myndighed.",
+      "Det er dit ansvar at gemme lønregistreringer så længe, loven kræver det. Spørg din revisor, hvor længe det er."
+    ]
+  }
+}

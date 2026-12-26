@@ -59,6 +59,96 @@
         "Yönetim ve Ayarlarınız web uygulamasıyla aynı sayfalara sahiptir; ne gördüğünüz rolünüze bağlıdır. Bir ajanın yanıtındaki ya da bir karttaki Nessie sayfası bağlantıları uygulamada açılır. Paylaşılan bağlantılar ve herkese açık formlar tarayıcıda açılır.",
         "Bir sorunu bildirmek için telefonu veya tableti sallayın. Geri bildirim, göndermeden önce kaldırabileceğiniz bir ekran görüntüsü ekli olarak açılır. Ekranda bir parola veya anahtar varken hiçbir şey olmaz."
       ]
+    },
+    "searchCovers": {
+      "title": "Arama neleri kapsar",
+      "text": [
+        "Tam arama sayfası şu gruplara bakar ve yalnızca açmanıza izin verilenleri gösterir: Ajanlar, Uygulamalar, Panolar, Kanallar, Bilgisayarlar, Bağlı hesaplar, Sohbetler, Müşteri kayıtları, Gösterge panelleri, Belgeler, Ajan postası, Bağlı posta, Bellek, Mesajlar, Kişiler, Projeler, Belge alanları, Toplu işler, Bilgisayar oturumları, Biletler ve Tetikleyiciler.",
+        "<strong>Tam metin</strong> yazdığınız kelimeleri bulur. <strong>Anlamsal</strong> bu eşleşmeleri tutar ve mesajlar, biletler, belgeler ve bellekler arasında anlam bakımından eşleşenleri ekler."
+      ],
+      "after": [
+        "Sonuçların üstündeki bir satır, bir grubun sonuçlarının yalnızca bir kısmını verdiğini, çok uzun sürdüğünü, ulaşılamadığını, henüz bağlı olmadığını veya sizin için bölümü kapalı olduğu için aranmadığını söyler."
+      ]
+    },
+    "alertKinds": {
+      "title": "Uyarılar'a neler düşer",
+      "text": [
+        "Bunlardan hangilerini gördüğünüz rolünüze ve katıldığınız şeylere bağlıdır."
+      ],
+      "terms": [
+        {
+          "term": "Sohbetler",
+          "meaning": "Biri sizden bahseder, bir duyuru yayınlar veya sizi arar ve kaçırırsınız. Bkz. <calls>Aramalar</calls>."
+        },
+        {
+          "term": "Davetler",
+          "meaning": "Bir ekibe davet edilirsiniz. Satırda <strong>Kabul et</strong> düğmesine basın."
+        },
+        {
+          "term": "Onaylar",
+          "meaning": "Bir kişi veya bir ajan onayınıza ihtiyaç duyar."
+        },
+        {
+          "term": "İş",
+          "meaning": "Size bir iş atanır, bir görev hatırlatıcısının zamanı gelir veya takip ettiğiniz bir bilet değişir."
+        },
+        {
+          "term": "Belgeler",
+          "meaning": "Bilgi sizin için yayımlanır, bir belge sizinle paylaşılır veya eşitlenen bir dosya kararınızı bekler."
+        },
+        {
+          "term": "Otomasyonlar",
+          "meaning": "Zamanlanmış bir görev durur, bir iş akışı çalışması başarısız olur, bir toplu iş dikkat ister, bir pano kaynağı eşitlemeyi durdurur veya bir bilet tetikleyicisi makine erişimi ister."
+        },
+        {
+          "term": "Bilgisayarlar ve kodlama",
+          "meaning": "Bir kodlama oturumu sizi bekler veya bitmiştir ya da bilgisayarınızdaki belge eşitlemesi veya yerel bir model dikkat ister."
+        },
+        {
+          "term": "Bağlantılar",
+          "meaning": "Size ait bir e-posta veya takvim hesabı çalışmayı durdurur ya da bir Müşteriler kanalı dikkat ister."
+        },
+        {
+          "term": "Yönetim",
+          "meaning": "Bütçeler, ekip faturalandırması, otomatik ekip erişimi, telefon numarası başvuruları ve gözettiğiniz kişiye dair endişeler; bunlardan sorumlu kişiler için."
+        }
+      ],
+      "after": [
+        "Bir sohbeti sessize almak, push bildirimlerini durdurur, uyarılarını değil. Cihazlarınıza neyin ulaşacağını seçmek için <kinds>hangilerinden bildirim alabileceğinizi</kinds> bölümüne bakın."
+      ]
+    },
+    "feedback": {
+      "title": "Geri bildirim gönderin",
+      "steps": [
+        "Hesap menünüzü açın ve <strong>Geri bildirim gönder</strong> seçeneğini seçin. <strong>Geri bildirim</strong> sayfası açılır.",
+        "<strong>Geri bildirim gönder</strong> düğmesine basın.",
+        "<strong>Başlık</strong> ve <strong>Ayrıntılar</strong> alanlarını doldurun. Ne olduğunu ve ne beklediğinizi yazın.",
+        "Bir ekran görüntüsü veya başka bir dosya eklemek için <strong>Dosya ekle</strong> düğmesine basın.",
+        "<strong>Geri bildirim gönder</strong> düğmesine basın."
+      ],
+      "text": [
+        "Geri bildirim, adınızı ve e-posta adresinizi taşıyan bir GitHub sorunu olarak kaydedilir. Varsayılan olarak Nessie'nin herkese açık deposuna gider; bu yüzden içine özel hiçbir şey yazmayın. Eklenen dosyanın kendisi oraya kopyalanmaz, yalnızca adı kopyalanır."
+      ],
+      "after": [
+        "<strong>Geri bildirimleriniz</strong> gönderdiklerinizi listeler. <strong>GitHub'a gönderildi</strong> durumunda <strong>Sorunu görüntüle</strong> bağlantısı bulunur. <strong>Kaydedildi</strong>, Nessie'nin bir sorun açmadan kaydettiği anlamına gelir; <strong>Gönderilemedi</strong> ise sorun açılamadığı anlamına gelir, ancak Nessie metninizi saklamıştır."
+      ]
+    },
+    "strip": {
+      "title": "Uygulamanın üstündeki mesaj",
+      "text": [
+        "Nessie'yi yönetenler, uygulamanın üstündeki bir şeritte kısa bir mesaj gösterebilir. Bağlantısı varsa bunu açmak için şeride seçin. Bu cihazda kapatmak için × düğmesine basın. Mesajın yeni bir sürümü yeniden görünür."
+      ]
+    },
+    "accounts": {
+      "title": "Birden çok hesap kullanın",
+      "steps": [
+        "Hesap menünüzü açın.",
+        "Adınızın yanındaki <strong>+</strong> düğmesine basın (<strong>Başka hesap ekle</strong>) ve oturum açın.",
+        "Hesap değiştirmek için menüyü yeniden açın ve diğer hesabı seçin."
+      ],
+      "after": [
+        "Bir cihaz en fazla altı hesap tutabilir. Bundan sonra bir tane daha eklemek için birinden oturumu kapatın. Birden fazla hesapla oturum açıkken oturumu kapat seçeneği, hangi hesabın kapatılacağını adıyla gösterir."
+      ]
     }
   }
 }

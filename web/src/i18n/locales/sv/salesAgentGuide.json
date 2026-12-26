@@ -48,7 +48,7 @@
   "where": {
     "title": "Så hittar du det",
     "items": [
-      "Agenten: <strong>Admin</strong> › <strong>Agenter</strong> › <strong>Delade</strong>, sedan dess flikar <strong>Åtkomst</strong> och <strong>Inställningar</strong>.",
+      "Agenten: <strong>Admin</strong> › <strong>Agenter</strong> › <strong>Delade</strong>, sedan dess flik <strong>Om</strong>, och <strong>Avancerat</strong> → <strong>Åtkomst</strong>.",
       "Källan: <strong>Dokument</strong>, mappen med din lista, sedan <strong>Delning & inställningar</strong>.",
       "Kanalen: <strong>Admin</strong> › <strong>Clients</strong>, sedan kanalens sida.",
       "Resultatet: <strong>Clients</strong> › <strong>Utkorg</strong> › <strong>Att granska</strong>, och posterna under <strong>Clients</strong> › <strong>Kontakter</strong> och <strong>Företag</strong>."
@@ -95,7 +95,7 @@
     "steps": [
       "Öppna <strong>Dokument</strong> och mappen som innehåller listan och ditt erbjudandedokument.",
       "Öppna <strong>Delning & inställningar</strong>. Under <strong>Agenter med åtkomst</strong> väljer du agenten och väntar tills <strong>Sparar…</strong> försvinner.",
-      "På agentens flik <strong>Åtkomst</strong>, kontrollera att verktygen <strong>Kunskapsbas</strong> och <strong>Spreadsheets</strong> är på. Utan dem kan agenten inte öppna mappen den fick."
+      "Under agentens <strong>Avancerat</strong> → <strong>Åtkomst</strong> kontrollerar du att verktygen <strong>Kunskapsbas</strong> och <strong>Spreadsheets</strong> är påslagna. Utan dem kan agenten inte öppna mappen den fick."
     ],
     "after": [
       "Dela den enda mapp jobbet behöver, inte ett helt utrymme. Agenten ser bara det du delar med den."
@@ -104,7 +104,7 @@
   "research": {
     "title": "Låt den researcha",
     "text": [
-      "På agentens flik <strong>Åtkomst</strong>, sök efter <strong>web</strong> bland verktygen och slå på <strong>Webbsökning</strong> och <strong>Webbhämtning</strong>. Det räcker för att läsa företagens webbplatser, kataloger och offentliga företagsregister."
+      "Under agentens <strong>Avancerat</strong> → <strong>Åtkomst</strong> söker du bland verktygen efter <strong>web</strong> och slår på <strong>Webbsökning</strong> och <strong>Webbhämtning</strong>. Det räcker för att läsa företagens webbplatser, kataloger och offentliga företagsregister."
     ],
     "after": [
       "En webbplats som kräver inloggning, eller som inte visar sitt innehåll för en enkel hämtning, behöver en webbläsare. Det är en separat behörighet från en ägare eller administratör: se <browsers>Agenter med webbläsare</browsers>."
@@ -113,7 +113,7 @@
   "crm": {
     "title": "Låt den behålla det den hittar",
     "steps": [
-      "På agentens flik <strong>Åtkomst</strong>, hitta avsnittet <strong>DeepCRM</strong>.",
+      "Under agentens <strong>Avancerat</strong> → <strong>Åtkomst</strong> hittar du avsnittet <strong>DeepCRM</strong>.",
       "Slå på grupperna för att läsa poster, och för att skapa och uppdatera poster och anteckningar. Låt borttagning vara av.",
       "Ett verktyg markerat <strong>Av tills en ägare eller administratör ger det</strong> kräver att någon av dem slår på det."
     ],

@@ -1,0 +1,72 @@
+{
+  "goal": {
+    "title": "Mitä teet",
+    "text": [
+      "Suunnittelet kahvilan kevätmenun taululle: projektin, taulun, kolme tikettiä ja yhden niistä agentin valmiiksi tekemänä."
+    ],
+    "items": [
+      "Sinun täytyy olla organisaation omistaja tai ylläpitäjä (katso <roles>Käyttöoikeustasot</roles>), koska vain he voivat antaa agentille tikettityökalut ja säännön, joka käynnistää sen.",
+      "Tarvitset yksityisen agentin, jonka omistat ja jolle on valittu malli. Katso <firstAgent>Luo ensimmäinen agenttisi</firstAgent> ja erot yksityisen ja jaetun välillä kohdasta <sharing>Kuka voi käyttää sitä ja kuka voi muuttaa sitä</sharing>."
+    ]
+  },
+  "project": {
+    "title": "1. Luo projekti ja sen taulu",
+    "steps": [
+      "Valitse <strong>Projektit</strong>-kohdasta <strong>Uusi projekti</strong>. Ikkuna <strong>Luo projekti</strong> avautuu.",
+      "Kirjoita kohtaan <strong>Nimi</strong> <strong>Kevätmenu</strong> ja valitse <strong>Luo projekti</strong>. Projekti avautuu, ja siinä on jo yksi taulu, <strong>Päätaulu</strong>.",
+      "Valitse <strong>Projektit</strong>-listasta <strong>Kevätmenu</strong>-kohdan alta <strong>Uusi taulu</strong>, eli <strong>Taulut</strong>-kohdan vieressä oleva plus-painike. Ikkuna <strong>Uusi taulu</strong> avautuu.",
+      "Kirjoita kohtaan <strong>Nimi</strong> <strong>Menun julkaisu</strong>, jätä <strong>Aloita oletussarakkeilla</strong> valituksi ja valitse <strong>Luo taulu</strong>. Uusi taulu avautuu sarakkeineen <strong>Tehtävänä</strong>, <strong>Työn alla</strong>, <strong>Tarkistus</strong> ja <strong>Valmis</strong>."
+    ]
+  },
+  "tickets": {
+    "title": "2. Lisää kolme tikettiä ja siirrä yksi",
+    "steps": [
+      "Valitse taulussa <strong>Menun julkaisu</strong> kohta <strong>Uusi tehtävä</strong>, kirjoita kohtaan <strong>Otsikko</strong> <strong>Ehdota kolmea kevätruokaa</strong> ja valitse <strong>Luo tehtävä</strong>. Tiketti näkyy sarakkeessa <strong>Tehtävänä</strong>.",
+      "Lisää kaksi muuta samalla tavalla, otsikoiksi <strong>Hinnoittele uudet ruoat</strong> ja <strong>Tulosta menukortit</strong>. Sarakkeessa <strong>Tehtävänä</strong> on nyt kolme korttia.",
+      "Vedä kortti <strong>Hinnoittele uudet ruoat</strong> sarakkeeseen <strong>Työn alla</strong>. Se jää sinne, ja sen tila on nyt kyseisen sarakkeen tila."
+    ],
+    "after": [
+      "Katso <columns>Sarakkeet</columns>, mitä kukin sarake tarkoittaa."
+    ]
+  },
+  "agent": {
+    "title": "3. Määritä agentti työstämään tikettejä",
+    "text": [
+      "Agentti ei aloita tikettiä ennen kuin sillä on työkalut sen käsittelyyn ja sääntö, joka sanoo, että sen pitää aloittaa."
+    ],
+    "steps": [
+      "Avaa <strong>Ylläpito</strong> → <strong>Agentit</strong> → <strong>Minun</strong>, valitse agenttisi ja sitten <strong>Tarkemmat</strong> → <strong>Käyttöoikeudet</strong>. Kohdassa <strong>Työkalut ja sovellukset</strong> kohdassa <strong>Projektit ja tiketit</strong> kytke päälle <strong>Read Ticket</strong>, <strong>Kommentoi tikettiä</strong> ja <strong>Siirrä tiketti</strong>. Jokainen kytkin tallentuu, kun painat sitä.",
+      "Valitse <strong>Triggerit</strong>-välilehti ja sitten <strong>Lisää trigger itse</strong>. Kirjoita kohtaan <strong>Triggerin nimi</strong> <strong>Kevätmenun tiketit</strong> ja valitse triggerin tyypiksi <strong>Tiketin muutos</strong>. Lomake näyttää tiketin asetukset.",
+      "Valitse kohdasta <strong>Työprojekti</strong> <strong>Kevätmenu</strong> ja kohdasta <strong>Taulu</strong> <strong>Menun julkaisu</strong>. Kirjoita kohtaan <strong>Työnkulun ohjeet</strong>: <em>Lue tiketti. Lisää kommentti, jossa on kolme kevätruoan ideaa, yksi rivi kutakin. Siirrä sitten tiketti Tarkistus-sarakkeeseen.</em> Valitse <strong>Luo triggeri</strong>. Triggeri näkyy <strong>Triggerit</strong>-välilehdellä."
+    ]
+  },
+  "handover": {
+    "title": "4. Anna tiketti agentille",
+    "steps": [
+      "Palaa kohtaan <strong>Projektit</strong> → <strong>Kevätmenu</strong> → <strong>Menun julkaisu</strong> ja avaa <strong>Ehdota kolmea kevätruokaa</strong>. Valitse kohdasta <strong>Vastuuhenkilö</strong> agenttisi. Valinta tallentuu heti ja käynnistää työn.",
+      "Valitse samasta tiketistä <strong>Avaa työketju</strong>. Näet agentin työskentelevän, ja se kirjoittaa edistymisensä sinne."
+    ],
+    "after": [
+      "Kortti <strong>Työ aloitettu</strong> näkyy myös keskustelussasi agentin kanssa kohdassa <strong>Käynnissä</strong>. Katso <started>Kun agentti aloittaa tiketissäsi</started>."
+    ]
+  },
+  "check": {
+    "title": "Tarkista, että se onnistui",
+    "text": [
+      "Tiketissä on uusi kommentti, jossa on kolme ruoka-ideaa, ja sen kortti on sarakkeessa <strong>Tarkistus</strong>. Jos ei ole:"
+    ],
+    "items": [
+      "Tiketissä lukee <strong>Tälle tehtävälle ei ole määritetty triggeriä.</strong> Sääntö puuttuu tai se nimeää toisen taulun. Tarkista triggeristä kohdat <strong>Työprojekti</strong> ja <strong>Taulu</strong> ja valitse sitten agentti uudelleen kohdasta <strong>Vastuuhenkilö</strong>. Katso <trigger>Aloita työ tiketistä</trigger>.",
+      "Agentti ajoi, mutta ei lisännyt kommenttia eikä siirtänyt korttia. Tarkista vaiheen 3 kolme työkalukytkintä; katso <access>Valitse, mitä se saa käyttää</access>."
+    ]
+  },
+  "next": {
+    "title": "Mitä seuraavaksi",
+    "items": [
+      "<trigger>Aloita työ tiketistä</trigger>: aloita työ, kun tiketti siirtyy sarakkeeseen, ja valitse, mikä sen päättää.",
+      "<projectCreate>Luo projekti</projectCreate>: näkyvyys, jäsenet ja asetukset.",
+      "<knowledge>Aseta asiakirjasi paikkaan, jota tiimi ja agentit voivat käyttää</knowledge>.",
+      "<coding>Anna agentin kirjoittaa koodia tikettiin</coding>."
+    ]
+  }
+}

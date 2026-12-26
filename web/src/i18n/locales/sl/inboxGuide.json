@@ -8,17 +8,23 @@
   "where": {
     "title": "Kje ga najdete",
     "items": [
-      "Odprite <strong>Kanali</strong>. <strong>Prejeto</strong> je prvi razdelek menija, nad <strong>Z zvezdico</strong>, <strong>Projekti</strong>, <strong>Kanali</strong> in <strong>Neposredna sporočila</strong>.",
+      "Odprite <strong>Kanali</strong>. <strong>Prejeto</strong> je prvi razdelek v meniju, nad <strong>Označen z zvezdico</strong>, <strong>Projekti</strong>, <strong>Deljeni kanali</strong> in <strong>Neposredna sporočila</strong>.",
       "<strong>Niti</strong> in neprebrana sporočila so zdaj v <strong>Prejetem</strong>, ne v ločenih vrsticah na vrhu menija. Stare povezave do pošte, niti in neprebranega se odprejo tam.",
-      "V <strong>Vaše nastavitve</strong> → <strong>Povezani računi</strong> ali <strong>Skrbništvo</strong> → <strong>E-poštni naslovi</strong> izberite <strong>Odpri pošto</strong>."
+      "V <strong>Vaše nastavitve</strong> → <strong>Povezani računi</strong> ali <strong>Skrbništvo</strong> → <strong>E-poštni naslovi</strong> izberite <strong>Odpri pošto</strong>.",
+      "Ko je predal povezan, je ista pošta tudi pod <clients>Clients</clients> › <strong>Predali</strong> › <strong>Vse</strong>."
     ]
   },
   "connect": {
     "title": "Povezovanje e-poštnega računa",
+    "text": [
+      "Začnete lahko z <strong>Vaše nastavitve</strong> → <strong>Povezani računi</strong> → <strong>E-pošta</strong> → <strong>Poveži predal</strong> ali z <strong>Clients</strong> › <strong>Predali</strong> z gumbom <strong>Poveži predal</strong>. Dokler ni povezan noben predal, se pod <strong>Prejeto</strong> v <strong>Kanali</strong> prikaže tudi <strong>Poveži e-pošto</strong>."
+    ],
     "steps": [
-      "Ob <strong>Prejeto</strong> pritisnite <strong>+</strong> in izberite <strong>Poveži predal</strong>.",
-      "Izberite Gmail, Microsoft 365 ali drug naslov. Gmail in Microsoft 365 zahtevata prijavo pri ponudniku. Drugi naslovi uporabljajo svoje strežnike IMAP in SMTP ter geslo.",
-      "Predal se pojavi pod <strong>Prejeto</strong>. V njegovem meniju <strong>⋯</strong> sta <strong>Nastavitve predala</strong> in <strong>Sinhroniziraj zdaj</strong>."
+      "Če vas vprašajo <strong>Kje je vaša e-pošta?</strong>, izberite <strong>Gmail</strong>, <strong>iCloud Mail</strong> ali <strong>Drug e-poštni naslov</strong>. Sicer vnesite svoj e-poštni naslov in pritisnite <strong>Nadaljuj</strong>. Nessie poišče nastavitve.",
+      "Za Google ali Microsoft se varno prijavite pri ponudniku. Za druge naslove vnesite svoje geslo. Nekateri ponudniki, vključno z iCloudom, potrebujejo geslo za posamezno aplikacijo, ki ga ustvarite v svojem računu pri tem ponudniku.",
+      "Če želite, povezavi dajte ime, nato pritisnite <strong>Poveži</strong>.",
+      "Če nastavitev ne najdete, vnesite <strong>Poštni strežnik</strong> ali izberite <strong>Vnesi vse nastavitve</strong> in izpolnite svojo <strong>E-pošta</strong>, <strong>Uporabniško ime</strong>, <strong>Geslo</strong> ter dohodni in odhodni <strong>Poštni strežnik</strong>, <strong>Vrata</strong> in <strong>Varnost</strong>. Vrata in varnost pustite na <strong>Samodejno</strong>, da se preizkusijo standardni. Podprte so samo šifrirane povezave.",
+      "Predal se prikaže pod <strong>Prejeto</strong>. Če želite izbrati, kateri agenti ga lahko uporabljajo, odprite stran njegovega računa prek <strong>Vaše nastavitve</strong> → <strong>Povezani računi</strong> in pojdite na <strong>Agenti z dostopom</strong>."
     ]
   },
   "privacy": {
@@ -151,6 +157,38 @@
       "Agent bere predal šele, ko dobi dostop do njega.",
       "Kar agent prebere iz predala <strong>Samo vi</strong>, se sodelavcem ne prikaže.",
       "Premik v koš lahko razveljavite iz mape <strong>Koš</strong>."
+    ]
+  },
+  "manage": {
+    "title": "Uredite, preizkusite ali prekinite povezavo predala",
+    "items": [
+      "Odprite stran računa predala prek <strong>Vaše nastavitve</strong> → <strong>Povezani računi</strong>. Ti gumbi so za poštne strežnike, ki ste jih vnesli z geslom.",
+      "<strong>Uredi</strong> spremeni ime, geslo ali strežnike in pred shranjevanjem preveri novo prijavo. Če želite geslo ohraniti, ga pustite prazno.",
+      "<strong>Preizkusi</strong> preveri povezavo in pove <strong>Povezava s predalom deluje.</strong> ali zakaj ne.",
+      "<strong>Prekini povezavo</strong> takoj odstrani dostop vaših agentov. Sama pošta v predalu se ne spremeni.",
+      "Oseba, ki je povezala osebni predal, ga upravlja. Pri deljenem predalu to naredi lastnik ali skrbnik."
+    ]
+  },
+  "problems": {
+    "title": "Kdaj predal potrebuje pozornost",
+    "text": [
+      "Opozorilni znak z napisom <strong>Potrebna pozornost</strong> se prikaže na predalu v meniju. Na strani <strong>Predali</strong> lahko predal kaže <strong>Odjavljen</strong> z gumbom <strong>Poveži znova</strong> ali <strong>Preveri nastavitve predala</strong>, kadar je dostop do pošte izklopljen ali branje ni dovoljeno."
+    ],
+    "items": [
+      "<strong>Za nadaljevanje sinhronizacije se znova prijavite.</strong>: znova povežite predal.",
+      "<strong>Sinhronizacija predala je izklopljena.</strong> ali <strong>Ta predal ne dovoli branja.</strong>: preverite nastavitve predala.",
+      "Omejitev števila zahtevkov ali časovna omejitev pri ponudniku: malo počakajte in osvežite.",
+      "Če piše, da se je pogled map spremenil, osvežite. Če ponudnik ne podpira filtra za iskanje, ga odstranite.",
+      "Zavrnjeno geslo ali zavrnjena varna povezava se prikaže med povezovanjem ali preizkusom. Preverite geslo ali uporabite geslo za posamezno aplikacijo.",
+      "Če vaša organizacija tej aplikaciji ne dovoli dostopa do e-pošte, vprašajte svojega skrbnika e-pošte."
+    ]
+  },
+  "gmailDrafts": {
+    "title": "Osnutki Gmaila, ki potrebujejo Gmail",
+    "items": [
+      "Osnutek Gmaila s prilogami ali z vsebino, ki je Nessie ne more varno urediti, mora poslati Gmail. Uporabite <strong>Odpri Gmail za pošiljanje tega osnutka</strong>.",
+      "Če bi bila starejša različica že osnutek Gmaila, ponovno poskusite z izvirnim besedilom, da jo obnovite, ali izberite <strong>Ustvari nov osnutek v Gmailu</strong>, preden pošljete svoje spremembe.",
+      "Če posodobitve osnutka ali pošiljanja ni mogoče potrditi, poglejte v osnutke ali poslano pošto v Gmailu. Nessie je ne pošlje znova. Nato začnite novo e-pošto."
     ]
   }
 }

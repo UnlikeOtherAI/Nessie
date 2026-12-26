@@ -15,24 +15,29 @@
         "På iOS og Android skal du vælge dit team, før du åbner <strong>Admin</strong>. Hvis du ikke kan se menupunktet, så kig under <strong>Mere</strong>. Dine rettigheder i teamet afgør, hvilke indstillinger du kan ændre."
       ],
       "items": [
-        "<strong>Profil</strong> — hvordan du vises.",
-        "<strong>Forbundne konti</strong> → <strong>E-mail</strong> — dine mail- og kalenderkonti, og hvad dit team ser af din kalender.",
-        "<strong>Udseende</strong> — farver, navigation, tekststørrelse og andre visningsindstillinger.",
-        "<strong>Underretninger</strong> — hvilke underretninger der leveres, og hvornår.",
-        "<strong>Sikkerhed</strong> → <strong>Adgangsnøgler</strong> — nøgler og logins gemt til integrationer."
+        "<strong>Profil</strong>: dit foto, din status, hvordan du vises, dit telefonnummer og dine valg for underretninger.",
+        "<strong>Underretninger</strong>: hvilke underretninger der leveres, og hvornår.",
+        "<strong>Udseende</strong>: temaer, navigation, tekststørrelse og agentportrætter.",
+        "<strong>Status</strong>: hvad du laver, vist ved siden af dit navn, og dens planer.",
+        "<strong>Google</strong>: dine Google-konti, og hvad Nessie må få adgang til i dem.",
+        "<strong>Forbundne konti</strong>: dine e-mail-, chat-, projektværktøjs-, browser-, AI- og appkonti.",
+        "<strong>Dine computere</strong>: de computere, du har forbundet. Se <computers>Nessie Computer</computers>.",
+        "<strong>Sikkerhed</strong>: dine adgangsnøgler, sessioner og de programmer, der er logget ind som dig."
+      ],
+      "after": [
+        "En gæst i et team ser ikke <strong>Google</strong>, <strong>Forbundne konti</strong> eller <strong>Dine computere</strong>."
       ]
     },
     "appearance": {
       "title": "Skift, hvordan Nessie ser ud",
       "items": [
-        "Åbn <strong>Dine indstillinger</strong> → <strong>Udseende</strong> → <strong>Farver</strong> for at vælge et <strong>Tema</strong> til din konto.",
-        "Temaet <strong>Classic</strong> følger telefonens indstilling: koksgrå baggrund i mørk tilstand og hvid i lys tilstand.",
+        "Åbn <strong>Dine indstillinger</strong> → <strong>Udseende</strong> → <strong>Farver</strong> for at vælge et <strong>Tema</strong> til din konto. Se <themes>Vælg et tema</themes>.",
         "Under <strong>Typografier</strong> skal du vælge din <strong>Tekststørrelse</strong> eller <strong>Navigationsstil</strong>. <strong>Klassisk</strong> viser en agents samtaler ved siden af chatten. <strong>Træ</strong> viser dem under agenten i venstremenuen og åbner dokumenter som et træ.",
         "Hvis appen understøtter det, kan du ændre <strong>Appikon</strong> under <strong>Typografier</strong>.",
         "Hvis du vil skifte sprog i Nessie, skal du åbne din kontomenu og vælge <strong>Sprog</strong>."
       ],
       "after": [
-        "<strong>Agentportrætter</strong> viser teamets portrætindstillinger. Organisationsejere og administratorer kan ændre dem for teamet."
+        "<strong>Agentportrætter</strong> angiver, hvordan dit teams agenter tegnes. Se <portraits>agentportrætter</portraits>."
       ]
     },
     "navigation": {
@@ -53,7 +58,8 @@
         "Åbn <strong>Dine indstillinger</strong> → <strong>Underretninger</strong>. De samme kontroller findes under <strong>Profil</strong>. Ændringer gemmes, mens du foretager dem."
       ],
       "items": [
-        "Under <strong>Push</strong> skal du bruge <strong>Push aktiveret</strong> til at styre leveringen. Under <strong>Giv mig besked om</strong> skal du vælge de typer, du ønsker, f.eks. <strong>Kanalbeskeder</strong> eller <strong>Omtaler</strong>. Slå <strong>Vis beskedtekst</strong> fra for at holde beskedteksten ude af push-underretninger. I notifikationer om direkte beskeder vises samtalens navn kun, hvis det er forskelligt fra afsenderens navn.",
+        "Under <strong>Push</strong> bruger du <strong>Push aktiveret</strong> til at styre leveringen, og vælger typer under <strong>Underret mig om</strong>. Se <kinds>hvad hver type sender</kinds>.",
+        "Slå <strong>Vis beskedtekst</strong> fra for at holde beskedteksten ude af push-notifikationer. Notifikationer for direkte beskeder viser kun samtalens navn, når det er anderledes end afsenderens navn.",
         "Når beskedtekst vises, kan notifikationer om svar på over 20 ord vise agentens resume på én linje. Ved kortere svar vises beskedteksten.",
         "Slå <strong>Stille timer</strong> til, og vælg <strong>Start</strong>, <strong>Slut</strong> og <strong>Tidszone</strong> for at dæmpe leveringen efter en tidsplan.",
         "Hvis du vil sætte alle dine Nessie-enheder på pause, skal du bruge <strong>Fokustilstand</strong> → <strong>Sæt distraktioner på pause</strong>. Den sætter push-underretninger, appbadges og markering af ulæste på pause, indtil du slår den fra.",
@@ -113,7 +119,7 @@
     "microsoft": {
       "title": "Forbind en Microsoft-kalender",
       "text": [
-        "Din kalender kan være fra Google eller Microsoft. En Google-kalender forbindes under <strong>Kalender og Meet</strong>. For Microsoft:"
+        "Din kalender kan være Google eller Microsoft. En Google-kalender forbindes under <googleGuide>Dine indstillinger → Google</googleGuide>. For Microsoft:"
       ],
       "steps": [
         "Tryk på <strong>Forbind postkasse</strong> under <strong>E-mail</strong>, vælg <strong>Microsoft</strong>, og log ind. Kontoen forbindes til e-mail.",
@@ -150,6 +156,9 @@
       "title": "Adgangsnøgler",
       "text": [
         "<strong>Sikkerhed</strong> → <strong>Adgangsnøgler</strong> viser nøgler og logins gemt til integrationer: dine egne og dem, der tilhører organisationen, det team, du arbejder i, og dets projekter. Værdierne bliver i boksen."
+      ],
+      "after": [
+        "For at tilføje, tilbagekalde eller begrænse en nøgle, se <security>Sikkerhed og login</security>."
       ]
     },
     "showKey": {
@@ -182,6 +191,280 @@
       "items": [
         "Din farve, hvad agenter kalder dig, og hvad dit team ser af din kalender, gælder i én organisation. I en anden organisation vælger du igen.",
         "En Google- eller Microsoft-konto hører til det team, du forbandt den i."
+      ]
+    },
+    "photo": {
+      "title": "Skift dit profilfoto",
+      "steps": [
+        "Åbn <strong>Dine indstillinger</strong> → <strong>Profil</strong>.",
+        "Under <strong>Profilfoto</strong> trykker du på <strong>Upload foto</strong> eller <strong>Erstat foto</strong>, og vælger en PNG-, JPG- eller WebP-fil på op til 5 MB.",
+        "Træk billedet for at flytte det, og brug skyderen til at zoome. Tryk på <strong>Gem foto</strong>."
+      ],
+      "after": [
+        "Tryk på <strong>Fjern</strong> for at fjerne dit foto.",
+        "Hvis du logger ind med UnlikeOtherAI, gemmer den dit foto, så en ændring her gælder overalt, hvor du bruger den konto."
+      ]
+    },
+    "telephone": {
+      "title": "Tilføj dit telefonnummer",
+      "text": [
+        "<strong>Telefonnummer</strong> findes under <strong>Profil</strong>, når du logger ind med UnlikeOtherAI. Gæster har det ikke."
+      ],
+      "steps": [
+        "Skriv dit nummer med landekode, for eksempel +44, og tryk på <strong>Gem nummer</strong>.",
+        "Hvis dit team har et sms-nummer i samme land, sender Nessie dig en kode via sms. Hvis ingen kommer, tryk på <strong>Verificér mit nummer</strong>.",
+        "Skriv den <strong>Sekscifrede kode</strong>, og tryk på <strong>Bekræft kode</strong>. Nummeret vises derefter som <strong>Verificeret</strong>."
+      ],
+      "after": [
+        "<strong>Synlig for kolleger</strong> afgør, om dit team ser nummeret. Når du ændrer et verificeret nummer, forbliver det gamle aktivt, indtil du verificerer det nye."
+      ]
+    },
+    "status": {
+      "title": "Angiv din status",
+      "text": [
+        "En status siger, hvad du laver. Dens billede vises ved siden af dit navn, og den er din på tværs af teamene i én organisation."
+      ],
+      "steps": [
+        "Åbn din kontomenu, og vælg <strong>Opsæt en status</strong>, eller <strong>Redigér statuser</strong>, når du har en. Du kan også åbne <strong>Dine indstillinger</strong> → <strong>Status</strong>.",
+        "For en almindelig en, tryk på <strong>I møde</strong>, <strong>Syg</strong> eller <strong>Ferie</strong> ved siden af <strong>Hurtigtilføj</strong>. Den oprettes og slås til.",
+        "For din egen, tryk på <strong>Ny status</strong>, vælg et <strong>Ikon</strong>, skriv en <strong>Etiket</strong> og tryk på <strong>Tilføj status</strong>.",
+        "På statusens side vælger du <strong>Ryd automatisk</strong>: <strong>Aldrig</strong>, eller et tidspunkt fra 15 minutter til 24 timer. En ny status er sat til at blive ryddet efter 1 time.",
+        "Slå <strong>Aktiv</strong> til for at vise den."
+      ],
+      "after": [
+        "Kun én status kan være slået til ad gangen. Dine statusser står også i kontomenuen: vælg en for at vise den, eller brug <strong>Ryd status</strong> for at fjerne den."
+      ]
+    },
+    "statusSchedule": {
+      "title": "Slå en status til efter en plan",
+      "steps": [
+        "Åbn statussen, og tryk på <strong>Tilføj plan</strong>.",
+        "Vælg en <strong>Type</strong>. For <strong>Ugentlig</strong> vælger du dagene, et <strong>Starttidspunkt</strong>, et <strong>Sluttidspunkt</strong> og en <strong>Tidszone</strong>. For <strong>Datointerval</strong> angiver du, hvornår den <strong>Starter</strong> og <strong>Slutter</strong>.",
+        "Tryk på <strong>Tilføj plan</strong>."
+      ],
+      "after": [
+        "Statussen slår sig selv til på det planlagte tidspunkt. At slå den fra i hånden stopper ikke en plan, der kører."
+      ]
+    },
+    "availability": {
+      "title": "Vis, om du er tilgængelig",
+      "text": [
+        "Din kontomenu viser din tilgængelighed: <strong>Aktiv</strong>, <strong>Væk</strong> eller <strong>Offline</strong>. Vælg en af tre indstillinger under den."
+      ],
+      "terms": [
+        {
+          "term": "Auto",
+          "meaning": "Nessie bestemmer. Du vises som væk efter fem minutter uden aktivitet, eller mens Nessie er skjult i baggrunden."
+        },
+        {
+          "term": "Aktiv",
+          "meaning": "Du vises som aktiv, mens Nessie er forbundet, uanset om du bruger den."
+        },
+        {
+          "term": "Væk",
+          "meaning": "Du vises som væk, indtil du vælger noget andet."
+        }
+      ],
+      "after": [
+        "Når Nessie er lukket, eller har mistet forbindelsen, vises du som offline, uanset hvad du valgte."
+      ]
+    },
+    "themes": {
+      "title": "Vælg et tema",
+      "text": [
+        "Under <strong>Udseende</strong> → <strong>Farver</strong> vælger du et tema. <strong>Brug teamets standard</strong> følger det, dit team eller din organisation har valgt; et tema, du selv vælger, går forud for den standard."
+      ],
+      "terms": [
+        {
+          "term": "Nessie",
+          "meaning": "Marineblå navigation omkring en hvid arbejdsflade."
+        },
+        {
+          "term": "Sandsten",
+          "meaning": "Varme sandfarvede flader med terrakottafarvede kontrolelementer."
+        },
+        {
+          "term": "Klassisk",
+          "meaning": "Blommefarvet navigation ved siden af en næsten hvid side. På en telefon følger den i stedet telefonens udseende: en kulsort baggrund i mørk tilstand og en hvid i lys tilstand."
+        },
+        {
+          "term": "Midnat",
+          "meaning": "Neutrale skiferflader med en klar blå accent."
+        },
+        {
+          "term": "Dagslys",
+          "meaning": "Lyse flader, mørk tekst og blå accenter."
+        },
+        {
+          "term": "Sort og hvid",
+          "meaning": "Hvide flader med sorte og grå kontrolelementer."
+        },
+        {
+          "term": "Skov, Hav, Solnedgang, Rose, Grafit",
+          "meaning": "Mørke temaer i grønt, turkis, orange, blomme og grå."
+        },
+        {
+          "term": "Høj kontrast",
+          "meaning": "Maksimal adskillelse for tekst, kontrolelementer og flader."
+        },
+        {
+          "term": "System",
+          "meaning": "Følger din enheds lyse eller mørke indstilling."
+        }
+      ],
+      "after": [
+        "Hvis din organisation har sine egne farver, eller nogen har uploadet et tema, vises de på samme liste. Organisationens farver angives under <teams>Teams og din organisation</teams>."
+      ]
+    },
+    "customTheme": {
+      "title": "Upload dit eget tema",
+      "text": [
+        "Teamadministratorer kan tilføje temaer til deres team. Organisationsadministratorer kan tilføje dem til et team eller til hele organisationen."
+      ],
+      "steps": [
+        "Under <strong>Farver</strong> trykker du på <strong>Upload brugerdefineret tema</strong>.",
+        "Hvis du har brug for et udgangspunkt, tryk på <strong>Download eksempel</strong>, og redigér filen indeni.",
+        "Vælg din <strong>ZIP-fil</strong>. Den må højst være 128 KiB. Nessie viser temaets navn og farver, eller siger, hvad der er galt med filen.",
+        "Under <strong>Tilgængelig for</strong> vælger du <strong>Dette team</strong> eller <strong>Organisation</strong>. Slå <strong>Gør til standard</strong> til, hvis personer, der ikke har valgt et tema, skal få det.",
+        "Tryk på <strong>Upload</strong>."
+      ],
+      "after": [
+        "For at ændre standarden senere, vælg den under <strong>Standardtema</strong>. Hvis du styrer begge niveauer, vælger <strong>Standard for</strong>, hvilket af dem du indstiller, og et teams standard går forud for organisationens.",
+        "For at fjerne et uploadet tema, tryk på sletknappen på dens række og bekræft. Alle, der bruger det, får deres teams standard."
+      ]
+    },
+    "portraits": {
+      "title": "Vælg hvordan agentportrætter ser ud",
+      "text": [
+        "Under <strong>Udseende</strong> → <strong>Agentportrætter</strong> vælger organisationsejere og administratorer <strong>Portrætstil</strong> for et team. Alle andre kan se, hvilken stil der bruges."
+      ],
+      "items": [
+        "Stilarterne er <strong>Venlige professionelle</strong>, <strong>Fotorealistiske professionelle</strong>, <strong>Skovguider</strong>, <strong>Retro-hjælpere</strong>, <strong>Fortryllet skrivebord</strong>, <strong>Små Nessies</strong> og <strong>Helt tilpasset</strong>.",
+        "For <strong>Helt tilpasset</strong> beskriver du din stil med op til 200 tegn.",
+        "Ejere og administratorer ser også en stil <strong>For hele organisationen</strong>. Et teams eget valg går forud, medmindre <strong>Samme stil for alle teams</strong> er slået til.",
+        "Når du skifter stil, tilbydes det at tegne eksisterende portrætter om. Skift til et færdigt portræt er gratis, hver ny tegning faktureres til dit team, og uploadede billeder forbliver, som de er."
+      ]
+    },
+    "notificationKinds": {
+      "title": "Hvad du kan få besked om",
+      "text": [
+        "Alle typer starter slået til."
+      ],
+      "terms": [
+        {
+          "term": "Kanalbeskeder",
+          "meaning": "Nye opslag i kanaler, du er med i."
+        },
+        {
+          "term": "Omtaler",
+          "meaning": "Beskeder, der @omtaler dig."
+        },
+        {
+          "term": "Budgetadvarsler",
+          "meaning": "Et budget, der når sit advarselsniveau. Kun organisationens ejere og administratorer ser denne kontakt."
+        },
+        {
+          "term": "Fejl i planlagte opgaver",
+          "meaning": "En planlagt opgave, der er holdt op med at køre og kræver opmærksomhed."
+        },
+        {
+          "term": "Tildelt arbejde",
+          "meaning": "Projektarbejde, en anden person har tildelt dig."
+        },
+        {
+          "term": "Publiceret viden",
+          "meaning": "Vidensider, der er nyligt publiceret, hvor du har adgang."
+        },
+        {
+          "term": "Clients, der kræver opmærksomhed",
+          "meaning": "En Clients-kanal skal forbindes igen, en agent har brug for hjælp med en kunde, eller automatiske svar er sat på pause."
+        },
+        {
+          "term": "Kodningssessioner",
+          "meaning": "En kodningssession på din egen computer venter på dit svar, afslutter sin tur, fejler eller lukker."
+        }
+      ],
+      "after": [
+        "Nessie springer kun en underretning over, når appen er i fokus og allerede viser netop den samtale eller side. Ellers får du et banner, og dine registrerede enheder får systemunderretningen.",
+        "En dæmpet samtale sender ingen push, også når du bliver omtalt. Advarslen vises stadig i din klokke. Meddelelser, som administratorer markerer som obligatoriske, når dig også fra en dæmpet samtale; se <channels>Kanaler og direkte beskeder</channels>."
+      ]
+    },
+    "supervisionChoices": {
+      "title": "Advarsler om personer, du fører tilsyn med",
+      "text": [
+        "Teamadministratorer ser også <strong>Medlemmer under tilsyn</strong> under <strong>Underretninger</strong>. Vælg hvilke af <strong>Mistrivsel</strong>, <strong>Dine retningslinjer</strong> og <strong>Omgå en regel</strong> der advarer dig. <strong>Sikkerhed</strong>-advarsler er altid slået til.",
+        "Se <supervision>hvad hver advarsel betyder</supervision>."
+      ]
+    },
+    "accounts": {
+      "title": "Dine forbundne konti",
+      "text": [
+        "<strong>Forbundne konti</strong> lister de logins, du har hos andre tjenester, med én fane for hvert formål. Google har sin egen side, <strong>Google</strong>; se <googleGuide>Forbind Google Workspace</googleGuide>."
+      ],
+      "terms": [
+        {
+          "term": "Mail",
+          "meaning": "Dine e-mail- og kalenderkonti udover Google, og hvad dit team ser af din kalender."
+        },
+        {
+          "term": "Chat",
+          "meaning": "Din Slack-forbindelse."
+        },
+        {
+          "term": "Projektværktøjer",
+          "meaning": "Konti, som dine projekters ticket- og kodeværktøjer logger ind med."
+        },
+        {
+          "term": "Browsere",
+          "meaning": "<browsers>Cloud-browseren</browsers>, som dine agenter bruger, og de sites, du har logget dem ind på."
+        },
+        {
+          "term": "Udbyder af AI-inferens",
+          "meaning": "En AI-plan, du allerede betaler for, eller en <localModels>model på din egen computer</localModels>, som de agenter, du ejer, kan køre på."
+        },
+        {
+          "term": "Apps",
+          "meaning": "Apps du har forbundet for dig selv, som enhver agent, du taler med, må bruge for dig."
+        }
+      ],
+      "after": [
+        "Åbn en konto for at se <strong>Agenter med adgang</strong>, <strong>Tjek adgang</strong> og <strong>Bruges i</strong>, som viser, hvad der holder op med at virke, hvis kontoen forsvinder. For Slack-, Microsoft- og Google-konti kan du også <strong>Synkroniser igen</strong>, <strong>Afbryd</strong> eller <strong>Slet importerede data (Delete imported data)</strong>. Det, der blev importeret, bliver, indtil du sletter det."
+      ]
+    },
+    "accountStatus": {
+      "title": "Hvad en kontos status betyder",
+      "terms": [
+        {
+          "term": "Forbundet",
+          "meaning": "Virker."
+        },
+        {
+          "term": "Kræver opmærksomhed",
+          "meaning": "Noget er holdt op med at virke, for eksempel et udløbet login eller en plan, der er løbet tør for kvote. Sætningen ved siden af siger, hvad du skal gøre."
+        },
+        {
+          "term": "Ikke færdig",
+          "meaning": "Du begyndte at forbinde en app og fik ikke gennemført login."
+        },
+        {
+          "term": "Slået fra",
+          "meaning": "Afbrudt eller slået fra. Intet bruger den, før den slås til eller forbindes igen."
+        },
+        {
+          "term": "Fejl",
+          "meaning": "Det fejlede. Følg sætningen ved siden af, normalt ved at synkronisere igen eller forbinde igen."
+        }
+      ]
+    },
+    "usage": {
+      "title": "Hjælp med at forbedre Nessie",
+      "text": [
+        "Nederst under <strong>Profil</strong>, hvor din Nessie indsamler produkttal, har <strong>Hjælp med at forbedre Nessie</strong> én kontakt: <strong>Del produkttal</strong>. Den er slået til som standard og gælder for den browser eller app, du bruger."
+      ],
+      "items": [
+        "Talt: åbnede områder, aktiv tid, fuldførte eller mislykkede beskedafsendelser, oprettelse af opgaver og dokumenter, platform og omtrentligt land.",
+        "Ikke medtaget: navne, konto- eller enhedsidentifikatorer, beskedtekst, dokumenttitler, sideadresser eller præcis placering.",
+        "Hvis du slår den fra, ryddes de tal, der endnu ikke er sendt. Dagstotaler, der allerede er samlet, kan ikke fjernes for én person."
       ]
     }
   }

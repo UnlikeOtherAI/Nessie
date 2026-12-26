@@ -1,0 +1,66 @@
+{
+  "goal": {
+    "title": "Yang akan Anda lakukan",
+    "text": [
+      "Kirim satu email ke daftar kontak singkat, periksa siapa yang akan menerimanya sebelum dikirim, dan lihat apa yang sudah terkirim. Contohnya adalah kafe bernama Juniper Café yang memberi tahu tiga pelanggan tetapnya bahwa kafe tutup pada hari Senin."
+    ],
+    "items": [
+      "Saluran email di tim yang Anda pilih yang bisa mengirim. Untuk membuatnya, <share>bagikan alamat email dengan tim Anda</share> atau <email>hubungkan satu</email>.",
+      "Untuk membuat dan mengirim satu kumpulan, Anda perlu mengelola saluran itu, atau menjadi pemilik atau admin organisasi.",
+      "Catatan pelanggan yang disiapkan untuk tim Anda, yang terjadi secara otomatis. Lihat <crm>Kontak dan CRM</crm> jika sebuah halaman mengatakan sebaliknya.",
+      "Tiga alamat email yang bisa Anda buka, agar Anda bisa melihat pesan itu masuk."
+    ]
+  },
+  "contacts": {
+    "title": "1. Tambahkan kontak ke sebuah daftar",
+    "steps": [
+      "Buka <strong>Klien</strong>, tekan <strong>+</strong> di samping <strong>Kontak</strong> dan pilih <strong>Tambahkan kontak</strong>. Di bawah <strong>Cara</strong>, pilih <strong>Tempel teks</strong>.",
+      "Di <strong>Teks dengan orang di dalamnya</strong>, ketik tiga baris, masing-masing dengan nama dan salah satu alamat Anda: <strong>Sam Hill</strong>, <strong>Priya Nair</strong>, dan <strong>Tom Reed</strong>. Tekan <strong>Temukan kontak</strong>. Nessie menampilkan orang-orang yang dibacanya, dengan tanda centang di samping masing-masing.",
+      "Di bawah <strong>Tambahkan ke daftar</strong>, pilih <strong>Daftar baru…</strong> dan masukkan <strong>Pelanggan tetap kafe</strong> di bawah <strong>Nama daftar</strong>. Tekan <strong>Tambahkan 3 ke Pelanggan tetap kafe</strong>, lalu <strong>Selesai</strong>."
+    ],
+    "after": [
+      "Daftar muncul di bawah <strong>Kontak</strong>. Menambahkan orang tidak mengirim pesan kepada siapa pun."
+    ]
+  },
+  "write": {
+    "title": "2. Tulis pesannya",
+    "text": [
+      "Penutupan adalah hal yang perlu diketahui orang, jadi kumpulan ini memakai tujuan <strong>Layanan</strong>. Gunakan <strong>Pemasaran</strong> untuk penawaran dan berita; pesan itu hanya sampai kepada orang yang persetujuan pemasarannya sudah dikonfirmasi."
+    ],
+    "steps": [
+      "Buka <strong>Klien</strong> › <strong>Penjangkauan</strong> › <strong>Kumpulan</strong> dan tekan <strong>Kumpulan baru</strong>.",
+      "Masukkan <strong>Penutupan Senin</strong> di bawah <strong>Nama</strong>, pilih saluran email Anda di bawah <strong>Kirim dari</strong>, pilih <strong>Pelanggan tetap kafe</strong> di bawah <strong>Kepada</strong>, dan atur <strong>Tujuan</strong> menjadi <strong>Layanan</strong>.",
+      "Biarkan <strong>Templat</strong> pada <strong>Tulis pesan saya sendiri</strong>. Masukkan <strong>Tutup pada hari Senin</strong> sebagai <strong>Subjek</strong> dan, di pesannya, ketik <code>Hi {{first_name}}, Juniper Café is closed on Monday for repairs. We open again on Tuesday.</code>",
+      "Tekan <strong>Buat draf</strong>. Halaman kumpulan terbuka dan menyimpan perubahan Anda saat Anda membuatnya."
+    ]
+  },
+  "send": {
+    "title": "3. Tinjau dan kirim",
+    "steps": [
+      "Tekan <strong>Tinjau…</strong>. Nessie membaca daftar, lalu menampilkan siapa yang menerima pesan, siapa yang tidak dan alasannya, contoh dengan nama depan asli di dalamnya, dan perkiraan biayanya.",
+      "Baca contohnya, lalu tekan <strong>Kirim ke 3 orang</strong>. Pesan yang sudah dikirim tidak bisa ditarik kembali."
+    ],
+    "after": [
+      "Pesan dikirim beberapa setiap menit, dan Anda boleh meninggalkan halaman."
+    ]
+  },
+  "check": {
+    "title": "Periksa apakah berhasil",
+    "text": [
+      "Halaman kumpulan menghitung apa yang sudah terkirim, dan <strong>Penerima</strong> mencantumkan setiap orang beserta apa yang terjadi. Saat ketiganya menampilkan <strong>Terkirim</strong>, lihat ketiga kotak masuk Anda. Terkirim berarti pesan itu sudah diserahkan ke penyedia email Anda; email tidak mengonfirmasi bahwa pesan sampai."
+    ],
+    "items": [
+      "<strong>Saluran Anda tidak tercantum di bawah Kirim dari.</strong> Saluran itu belum bisa mengirim, atau Anda tidak bisa membalas lewat saluran itu. <channel>Hubungkan alamat email</channel> menjelaskan bagaimana alamat tim mulai mengirim.",
+      "<strong>Seseorang tertulis Tidak terkirim.</strong> Alasannya ada di samping namanya, misalnya tidak ada nomor atau alamat, atau mereka sudah menerima kumpulan lain dalam 24 jam terakhir. <follow>Ikuti kumpulan saat sedang dikirim</follow> berisi lebih banyak."
+    ]
+  },
+  "next": {
+    "title": "Langkah berikutnya",
+    "items": [
+      "<templates>Simpan kata-kata di templat</templates>",
+      "<outbox>Periksa pesan yang disiapkan agen, satu per satu</outbox>",
+      "<inbox>Balas jawaban di kotak masuk Klien</inbox>",
+      "<newsletter>Kirim buletin pertama Anda</newsletter>"
+    ]
+  }
+}

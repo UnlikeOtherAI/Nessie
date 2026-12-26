@@ -1,0 +1,95 @@
+{
+  "purpose": {
+    "title": "Lacak tagihan pemasok dan yang Anda utang",
+    "text": [
+      "Simpan pemasok dan tagihan mereka di satu tempat, lihat apa yang jatuh tempo, dan catat apa yang sudah dibayar. Nessie mencatat pembayaran; Nessie tidak mengirim uang."
+    ]
+  },
+  "where": {
+    "title": "Di mana menemukannya",
+    "text": [
+      "Buka <strong>Keuangan</strong> › <strong>Pemasok dan tagihan</strong>. Halaman ini berjudul <strong>Pemasok</strong> dan memiliki tab <strong>Pemasok</strong> dan <strong>Tagihan</strong>."
+    ]
+  },
+  "before": {
+    "title": "Sebelum Anda mulai",
+    "text": [
+      "Menambahkan pemasok dan mencatat tagihan memerlukan peran <strong>Bookkeeper</strong>. Untuk mencatat pembayaran, Anda memerlukan rekening dalam mata uang tagihan: lihat <financeCash>buku kas</financeCash>. Jika tim Anda memiliki lebih dari satu badan usaha, Anda hanya melihat badan usaha default."
+    ]
+  },
+  "suppliers": {
+    "title": "Tambahkan pemasok",
+    "steps": [
+      "Di <strong>Pemasok</strong>, pilih <strong>Tambah pemasok</strong>.",
+      "Masukkan <strong>Nama</strong> dan, jika Anda mau, <strong>Referensi</strong>. Gunakan referensi yang berbeda untuk membedakan pemasok dengan nama yang sama.",
+      "Pilih <strong>Tambah pemasok</strong>. Jika sudah ada, pilih <strong>Buka pemasok yang sudah ada</strong>."
+    ]
+  },
+  "bills": {
+    "title": "Catat tagihan",
+    "steps": [
+      "Buka pemasoknya.",
+      "Di bawah <strong>Simpan tagihan</strong>, masukkan <strong>Referensi</strong> yang unik untuk pemasok itu, <strong>Tanggal tagihan</strong>, <strong>Tanggal jatuh tempo</strong>, <strong>Mata uang</strong> dan <strong>Jumlah</strong>.",
+      "Untuk menyimpan dokumen aslinya bersama tagihan, pilih <strong>Kwitansi sumber</strong>: kwitansi yang belum dicatat, dengan jumlah dan mata uang yang sama, dan yang menyebut pemasok itu atau tidak menyebut siapa pun.",
+      "Pilih <strong>Simpan tagihan</strong>. Tagihan muncul dengan jumlah yang belum lunas. Buka kwitansi sumber untuk mengunduh dokumen asli."
+    ]
+  },
+  "payments": {
+    "title": "Catat pembayaran atau kredit pemasok",
+    "steps": [
+      "Buka tagihan dan pilih <strong>Catat pembayaran yang sudah dilakukan</strong>.",
+      "Di bawah <strong>Sumber pembayaran</strong>, pilih <strong>Catat debit baru</strong> dan masukkan referensi, tanggal, rekening, dan jumlah. Ini menambahkan uang keluar ke buku kas Anda. Atau pilih <strong>Tautkan debit yang sudah dicatat</strong>, lalu <strong>Cari debit</strong>, jika pembayarannya sudah ada.",
+      "Simpan. Jumlah yang belum lunas berkurang. Anda dapat membayar dalam beberapa bagian.",
+      "Jika pemasok memberi Anda kredit, pilih <strong>Catat kredit pemasok</strong> dan masukkan referensi, tanggal, dan jumlah hingga sebesar yang belum lunas."
+    ],
+    "after": [
+      "Untuk mengoreksi pembayaran yang Anda catat di sini, hapus kecocokan bank dari entri kasnya, lalu pilih <strong>Balikkan catatan pembayaran</strong> di <strong>Aktivitas tagihan</strong> dan berikan <strong>Alasan pembalikan</strong> serta tanggal pada periode yang masih terbuka. Rekening tidak boleh diarsipkan. <strong>Balikkan kredit pemasok</strong> mengoreksi kredit.",
+      "<strong>Lepaskan tautan pembayaran</strong> menghapus debit yang tertaut dari tagihan. Saldo tagihan kembali dan entri kas tetap ada. <strong>Buka entri kas</strong> membawa Anda ke entri tersebut."
+    ]
+  },
+  "void": {
+    "title": "Batalkan tagihan",
+    "steps": [
+      "Pertama, balikkan atau lepaskan setiap pembayaran dan balikkan setiap kredit pada tagihan.",
+      "Pilih <strong>Batalkan tagihan</strong>, masukkan <strong>Alasan pembatalan</strong> dan <strong>Tanggal</strong>, lalu konfirmasi."
+    ],
+    "after": [
+      "Tagihan, kwitansi sumbernya, dan riwayatnya tetap tersimpan dalam catatan."
+    ]
+  },
+  "unpaid": {
+    "title": "Lihat apa yang jatuh tempo",
+    "steps": [
+      "Buka tab <strong>Tagihan</strong>. <strong>Tagihan belum dibayar</strong> tercantum menurut urutan tanggal jatuh tempo.",
+      "Filter menurut <strong>Tanggal jatuh tempo</strong> dengan <strong>Dari</strong> dan <strong>Sampai</strong>. <strong>Belum lunas</strong> menampilkan total untuk setiap mata uang dalam periode itu.",
+      "Pilih sebuah tagihan untuk membukanya."
+    ]
+  },
+  "words": {
+    "title": "Arti kata-katanya",
+    "terms": [
+      {
+        "term": "Belum lunas",
+        "meaning": "Sisa yang masih harus dibayar pada sebuah tagihan."
+      },
+      {
+        "term": "Kredit pemasok",
+        "meaning": "Jumlah yang dikurangkan pemasok dari yang Anda utang."
+      },
+      {
+        "term": "Debit yang sudah dicatat",
+        "meaning": "Uang keluar yang sudah ada di buku kas Anda."
+      },
+      {
+        "term": "Kwitansi sumber",
+        "meaning": "Dokumen asli yang diarsipkan untuk tagihan."
+      }
+    ]
+  },
+  "good": {
+    "title": "Perlu diketahui",
+    "items": [
+      "Saat program atau agen meminta untuk mengubah pemasok atau tagihan, seseorang menyetujuinya: lihat <financeAgents>Xero, agen, dan persetujuan</financeAgents>."
+    ]
+  }
+}

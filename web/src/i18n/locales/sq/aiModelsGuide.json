@@ -1,0 +1,176 @@
+{
+  "purpose": {
+    "title": "Për çfarë është",
+    "text": [
+      "Agjentët i shkruajnë përgjigjet e tyre me modele IA. Nuk zgjidhni kurrë një nga modelet e organizatës suaj me emër: zgjidhni një nivel, dhe niveli cakton modelin dhe sa shumë mendon ai. Kjo faqe shpjegon mbi çfarë punon çdo nivel, ku përpunohen kërkesat, kush mund të zgjedhë çdo nivel dhe çfarë tjetër mund të përdorni."
+    ]
+  },
+  "where": {
+    "title": "Ku e gjeni",
+    "items": [
+      "<strong>Admin</strong> → <strong>Modelet e IA-së</strong>. Këtë mund ta hapë kushdo. Pronarët dhe administratorët e organizatës i ndryshojnë cilësimet atje, pronarët dhe administratorët e një ekipi ndryshojnë pjesën e ekipit, dhe të tjerët lexojnë çfarë zbatohet dhe kë duhet të pyesin.",
+      "Faqja ka dy skeda: <strong>Modelet</strong> për nivelet dhe vendet, dhe <strong>Zëri dhe audio</strong> për diktimin në pajisjen që përdorni.",
+      "Për të zgjedhur një nivel për një agjent, hapni agjentin dhe shkoni te <strong>Modeli</strong>. Shihni <agentModel>Zgjidhni modelin e tij</agentModel>."
+    ]
+  },
+  "levels": {
+    "title": "Nivelet e modelit",
+    "text": [
+      "Nën <strong>Nivelet nga të cilat zgjedhin njerëzit</strong>, çdo rresht është një nivel. Tregon për çfarë shërben niveli, sa përgjigje ose detyra më të gjata blen një numër kreditesh mbi të, dhe modelin mbi të cilin punon për ekipin ku po punoni."
+    ],
+    "terms": [
+      {
+        "term": "E ulët",
+        "meaning": "Punë e shpejtë dhe e zakonshme me koston më të ulët."
+      },
+      {
+        "term": "Mesatare",
+        "meaning": "Ekuilibër i mirë midis kostos dhe cilësisë për shumicën e punës."
+      },
+      {
+        "term": "E lartë",
+        "meaning": "Arsyetim më i fortë për pyetje më të vështira, me kosto më të lartë."
+      },
+      {
+        "term": "Shumë e lartë",
+        "meaning": "Punë komplekse që kërkon mendim të kujdesshëm përgjatë shumë hapash."
+      },
+      {
+        "term": "Maksimum",
+        "meaning": "Problemet më të vështira. Më të ngadalta dhe më të shtrenjta."
+      },
+      {
+        "term": "Ultra",
+        "meaning": "Modeli më i aftë me përpjekjen më të lartë. Më i ngadalti dhe më i shtrenjti."
+      }
+    ],
+    "after": [
+      "Njerëzit që e menaxhojnë Nessie-n zgjedhin modelin pas çdo niveli dhe sa shumë mendon ai. Kur e ndryshojnë, agjentët përdorin modelin e ri nga ekzekutimi i tyre i radhës.",
+      "Një agjent mund të vendoset të mendojë më shumë ose më pak se niveli i tij. Shihni <thinking>Të menduarit</thinking>.",
+      "Një nivel që shfaq <strong>Nuk ofrohet këtu.</strong> nuk mund të zgjidhet: nuk ka model të konfiguruar për të aty ku punojnë modelet e ekipit tuaj, ose një administrator e ka çaktivizuar."
+    ]
+  },
+  "prices": {
+    "title": "Sa kushton një nivel",
+    "text": [
+      "Puna me modelet e organizatës suaj paguhet me kredite. Një nivel më i lartë kushton më shumë për të njëjtën punë.",
+      "Krahasoni nivelet me vlerësimin në çdo rresht: sa përgjigje ose detyra më të gjata blen një numër i caktuar kreditesh. Llogaritet nga çmimet aktuale të modeleve, prandaj është një udhëzues dhe jo një ofertë. Një nivel pa çmim të publikuar nuk shfaq vlerësim.",
+      "Faqja nuk liston çmimet për secilin model. Për të blerë kredite, kontrolloni bilancin ose shihni çfarë u faturua, hapni <strong>Admin</strong> → <strong>Kredite dhe faturimi</strong>; shihni <billing>Kredite dhe faturimi</billing>."
+    ],
+    "after": [
+      "Ekzekutimi në një rajon shton çmimin, siç shpjegon seksioni i ardhshëm. Një plan IA i yti, ose një model në kompjuterin tuaj, nuk përdor kreditet e organizatës suaj."
+    ]
+  },
+  "residency": {
+    "title": "Ku ekzekutohen modelet",
+    "text": [
+      "Pronarët dhe administratorët e organizatës zgjedhin ku përpunohen kërkesat për modelet IA. Kjo nuk ndryshon se ku Nessie ruan dokumentet ose bisedat tuaja."
+    ],
+    "steps": [
+      "Hapni <strong>Admin</strong> → <strong>Modelet e IA-së</strong>.",
+      "Nën <strong>Ku ekzekutohen modelet</strong>, zgjidhni <strong>Kudo</strong>, <strong>Vetëm Shtetet e Bashkuara</strong> ose <strong>Vetëm Bashkimi Evropian</strong>. Çdo kartë shfaq çmimin e vet dhe modelet që ekzekuton.",
+      "Lexoni dialogun, që liston çfarë ndryshon, pastaj konfirmoni me butonin që emëron vendin."
+    ],
+    "items": [
+      "<strong>Kudo</strong>: çdo ofrues përpunon një kërkesë në cilindo nga rajonet e tij që zgjedh, me <strong>Çmimin standard</strong>. Zbatohet derisa dikush të zgjedhë ndryshe. Nuk përfshin Kinën: Nessie nuk ofron modele nga ofrues kinezë.",
+      "<strong>Vetëm Shtetet e Bashkuara</strong> ose <strong>Vetëm Bashkimi Evropian</strong>: çdo kërkesë përpunohet atje. Një ekip që punon në një rajon kushton 10% më shumë se Kudo. Ofruesit e modeleve e ngarkojnë këtë dhe shkon tek ata, jo tek Nessie.",
+      "<strong>Nuk ofrohet</strong>: nuk janë konfiguruar modele për atë vend në Nessie-n tuaj, prandaj nuk mund të zgjidhet. Pyetni ata që e menaxhojnë."
+    ],
+    "after": [
+      "Çdo agjent ndryshon në ekzekutimin e tij të radhës. Ekzekutimet që janë tashmë në punë përfundojnë aty ku nisën. Një nivel mund të ekzekutohet në një model tjetër në një vend nga një tjetër, sepse një model ofrohet vetëm aty ku ofruesi i tij mund ta përpunojë."
+    ]
+  },
+  "require": {
+    "title": "Kërkoje për çdo ekip",
+    "text": [
+      "Vendi i organizatës është vetëm një parazgjedhje, përveç nëse e kërkoni."
+    ],
+    "steps": [
+      "Aktivizoni <strong>Kërko këto cilësime për çdo ekip</strong>. Dialogu thotë sa ekipe do të kalojnë.",
+      "Konfirmoni. Çdo ekip tani punon në vendin e organizatës me cilësimet e niveleve të organizatës, dhe asnjë ekip nuk mund t’i ndryshojë ato."
+    ],
+    "after": [
+      "Me çelësin të fikur, një ekip mund të punojë diku tjetër dhe mund t’i bëjë nivelet më të rrepta. Për të zgjedhur për një ekip, kaloni te ai ekip dhe, nën <strong>Ku ekzekutohen modelet për</strong> dhe emrin e ekipit, zgjidhni <strong>Ndiq organizatën</strong> ose një nga tre vendet. Pronarët dhe administratorët e organizatës dhe pronarët dhe administratorët e vetë ekipit mund ta bëjnë këtë. Kur e fikni përsëri çelësin, çdo ekip rikthen atë që kishte zgjedhur më parë."
+    ]
+  },
+  "access": {
+    "title": "Kush mund të zgjedhë një nivel",
+    "text": [
+      "Çdo nivel është i hapur për <strong>Të gjithë</strong>, për <strong>Vetëm administratorët</strong> ose për <strong>Askush</strong>. Kjo cakton kush mund ta zgjedhë nivelin për një agjent, jo kush mund të flasë me agjentin."
+    ],
+    "steps": [
+      "Hapni <strong>Admin</strong> → <strong>Modelet e IA-së</strong> dhe shkoni te <strong>Nivelet nga të cilat zgjedhin njerëzit</strong>.",
+      "Në fund të rreshtit të një niveli, zgjidhni kush mund ta përdorë. Kolona <strong>Organizata</strong> mbulon çdo ekip. Kolona me emrin e ekipit tuaj mbulon vetëm atë ekip.",
+      "Nëse agjentët përdorin tashmë një nivel që e keni vendosur në <strong>Askush</strong>, lexoni dialogun, i cili thotë sa dhe cilët do të ekzekutohen në çfarë niveli, pastaj konfirmoni."
+    ],
+    "after": [
+      "Një ekip mund ta bëjë një nivel më të rreptë se organizata, kurrë më të lirë. Të paktën një nivel duhet të mbetet i disponueshëm. Administratorët këtu janë pronarët dhe administratorët e organizatës dhe pronarët dhe administratorët e vetë ekipit.",
+      "Një agjent në një nivel që bëhet <strong>Vetëm administratorët</strong> e mban atë. Një agjent në një nivel që bëhet <strong>Askush</strong> ekzekutohet në nivelin më të afërt poshtë që është ende i ofruar, ose në atë më të ulëti sipër, dhe kthehet te niveli i ruajtur kur ofrohet përsëri."
+    ]
+  },
+  "ownComputers": {
+    "title": "IA në kompjuterat e njerëzve",
+    "text": [
+      "Njerëzit mund të ekzekutojnë agjentë mbi një model të strehuar në kompjuterin e tyre, ose mbi Codex ose Claude Code të instaluar aty. Pronarët dhe administratorët e organizatës vendosin nëse lejohet kjo, te <strong>Admin</strong> → <strong>Modelet e IA-së</strong> nën <strong>IA në kompjuterat e njerëzve</strong>.",
+      "Lejimi nuk zgjedh një kompjuter ose model për askënd. Shihni <localModels>Modelet IA në kompjuterat tuaj</localModels> për si ta aktivizoni, ta kyçni për çdo ekip dhe ta lidhni një kompjuter."
+    ]
+  },
+  "personalPlan": {
+    "title": "Përdorni planin tuaj IA",
+    "steps": [
+      "Hapni <strong>Cilësimet tuaja</strong> → <strong>Llogaritë e lidhura</strong> → <strong>Ofruesi i inferencës AI</strong>.",
+      "Nën <strong>Abonimet e modeleve personale</strong>, shtypni butonin <strong>Lidh</strong> për ofruesin tuaj, ngjitni çelësin te <strong>Çelësi i abonimit</strong> dhe shtypni <strong>Lidh abonimin</strong>.",
+      "Hapni agjentin, shkoni te <strong>Modeli</strong> dhe, nën <strong>Opsione të tjera</strong>, ekzekutojeni mbi modelin tuaj."
+    ],
+    "after": [
+      "Lidhja juaj mbetet private. Të tjerët mund të përdorin një agjent që ia keni caktuar, ose të ndryshojnë modelin e atij agjenti, por nuk mund ta menaxhojnë ose ripërdorin lidhjen tuaj. Nëse e shkëputni një abonim, agjentët e vendosur të ekzekutohen mbi të ndalen derisa ta rilidhni ose të zgjidhni një model tjetër.",
+      "Një plan ChatGPT lidhet përmes Nessie Computer; shihni <chatgpt>Lidh një plan ChatGPT</chatgpt>."
+    ]
+  },
+  "audio": {
+    "title": "Diktoni me një model në pajisjen tuaj",
+    "text": [
+      "Te skeda <strong>Zëri dhe audio</strong>, <strong>Diktimi lokal në anglisht</strong> e kthen të folurit në tekst në pajisjen tuaj, pa tarifa përdorimi. Këto cilësime i përkasin asaj pajisjeje dhe nuk ndryshojnë modelet e ekipit tuaj."
+    ],
+    "steps": [
+      "Hapni aplikacionin e Nessie në pajisje, pastaj <strong>Admin</strong> → <strong>Modelet e IA-së</strong> → <strong>Zëri dhe audio</strong>.",
+      "Shtypni <strong>Shkarko modelin falas</strong>. Shkarkimi është 663 MB dhe kërkon të paktën 2 GB hapësirë të lirë.",
+      "Kur faqja thotë se diktimi në anglisht është gati, shtypni mikrofonin në një bisedë, flisni dhe kontrolloni tekstin përpara se ta dërgoni."
+    ],
+    "after": [
+      "Diktimi lokal kërkon një pajisje 64-bit me të paktën 8 GB memorie. Një shfletues nuk mund ta shkarkojë modelin. Më shumë për aplikacionet e desktopit dhe telefonit në <dictation>Diktimi lokal në anglisht</dictation>."
+    ]
+  },
+  "words": {
+    "title": "Çfarë do të thonë fjalët",
+    "terms": [
+      {
+        "term": "Niveli",
+        "meaning": "Ajo që zgjidhni për një agjent në vend të një modeli. Ka deri në gjashtë, nga I ulët deri në Ultra."
+      },
+      {
+        "term": "Ekzekutohet mbi",
+        "meaning": "Modeli që përgjigjet për një nivel në ekipin tuaj."
+      },
+      {
+        "term": "Ndiq organizatën",
+        "meaning": "Ekipi përdor vendin e organizatës dhe ndryshon kur ndryshon ajo."
+      },
+      {
+        "term": "Kërkuar nga organizata",
+        "meaning": "Një pronar ose administrator i organizatës e ka vendosur vendin për çdo ekip."
+      },
+      {
+        "term": "Modeli personal i një personi",
+        "meaning": "Një model në kompjuterin e dikujt, ose një plan IA që ai e paguan. Organizata as e zgjedh, as e paguan."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobi për të ditur",
+    "items": [
+      "Ku ekzekutohen modelet mbulon modelet që organizata juaj i paguan. Nuk ndalon një model në kompjuterin e një personi.",
+      "Për të ndryshuar cilësimet e një ekipi tjetër, kaloni fillimisht te ai ekip."
+    ]
+  }
+}

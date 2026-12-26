@@ -9,9 +9,9 @@
     "title": "Nerede bulunur",
     "items": [
       "Ana gezinmedeki <strong>Projeler</strong>, ekibinizdeki projeleri listeler. Birini genişletin ve <strong>Genel bakış</strong>, <strong>Panolar</strong>, <strong>Belgeler</strong>, <strong>Gösterge panelleri</strong> ve <strong>Ayarlar</strong>’a ulaşın.",
-      "<strong>Browse all projeler</strong>, under list, shows projeler içinde sizin geçerli ekip, including herkese açık projeler siz have not joined.",
+      "Listenin altındaki <strong>Browse all projeler</strong>, <strong>Tüm projeler</strong> sayfasını açar. Bu sayfa, mevcut ekibinizin herkese açık projelerini (katılmadığınız olanlar dahil) ve üyesi olduğunuz projeleri gösterir. Üyesi olmadığınız korumalı projeler, kuruluş sahibi ya da yöneticisi değilseniz listelenmez.",
       "Listenin altındaki <strong>Yeni proje</strong> ve <strong>Yeni oluştur</strong> → <strong>Proje</strong>, ikisi de yeni bir proje başlatır.",
-      "On bir telefon, use expanded proje içinde <strong>projeler</strong> içiçinde choose its section."
+      "Telefonda, <strong>Projeler</strong> içinde genişletilmiş projeyi kullanarak bölümünü seçin; bkz. <phone>Telefonda paneller ve projeler</phone>."
     ]
   },
   "before": {
@@ -104,7 +104,7 @@
   "sharedTeams": {
     "title": "Başka bir ekiple paylaşılan projeler",
     "text": [
-      "Bir projedeki pano başka bir ekiple paylaşıldığında, o ekibin küçük resmi listelerde proje adının yanında ve projenin üst kısmında görünür. Aldığınız bir pano, geldiği ekibin resmini gösterir."
+      "Bir projedeki bir pano başka bir ekiple paylaşıldığında, o ekibin küçük resmi listelerde proje adının yanında ve projenin en üstünde görünür. Size gelen bir pano, geldiği ekibin resmini gösterir. Paylaşım, bir kişinin bilerek yaptığı bir şeydir; bkz. <share>Bir panoyu başka bir ekiple paylaşın</share>."
     ]
   },
   "agents": {
@@ -125,7 +125,16 @@
   "general": {
     "title": "Ad, açıklama ve resim",
     "text": [
-      "Under <strong>ayarlar</strong> → <strong>General</strong>, change proje's <strong>ad</strong>, <strong>açıklama</strong> veya <strong>proje picture</strong>. Seçiçinde bir emoji veya upload bir picture. Changes save as siz make them."
+      "Projenin <strong>Ad</strong>, <strong>Açıklama</strong> ya da <strong>Proje resmini</strong>, <strong>Ayarlar</strong> → <strong>Genel</strong> altında değiştirin. <strong>Projeler</strong> içindeki proje satırının menüsü aynı sayfayı <strong>Proje ayarları</strong> ile açar. Değişiklikleri yaptığınız anda kaydedilir."
+    ],
+    "steps": [
+      "Projenin <strong>Ayarlar</strong> → <strong>Genel</strong> bölümünü açın.",
+      "Adını değiştirmek için yeni <strong>Ad</strong> yazın.",
+      "Emoji resmi için <strong>Emoji seçin</strong> seçeneğini seçin ya da zaten bir emoji varsa <strong>Emojiyi değiştirin</strong> seçeneğini seçip bir tane seçin.",
+      "Fotoğraf için <strong>Fotoğraf yükle</strong> ya da <strong>Fotoğrafı değiştir</strong> seçeneğini seçin. Resmi konumlandırmak için sürükleyin, kaydırıcıyla yakınlaştırın ve <strong>Fotoğrafı kullan</strong> seçeneğini seçin."
+    ],
+    "after": [
+      "Bir projede emoji ya da fotoğraf olur, ikisi birden olmaz: birini seçmek diğerinin yerini alır. Fotoğraflar PNG ya da JPG dosyası olabilir; kare görseller en iyi sonucu verir."
     ]
   },
   "shortcut": {
@@ -207,13 +216,134 @@
   },
   "liveVerification": {
     "title": "Yayındaki sürümü doğrulama",
-    "text": "Proje Ayarları’nda yayındaki HTTPS sitesini ve gerekiyorsa ekibin test panosunu seçin. Canlı kontroller geçilene kadar iş kaydı açık kalır."
+    "text": [
+      "Canlı doğrulama, yayınlanmış siteye karşı yapılan bir denetim geçene kadar bir bileti Done’da tutmaz; böylece birleştirilmiş bir değişiklik yalnızca insanların kullandığı yerde çalıştığında tamamlanmış sayılır."
+    ],
+    "steps": [
+      "Projenin <strong>Settings</strong> → <strong>Live verification</strong> bölümünü açın.",
+      "<strong>Deployed site</strong> altında, yayınlanmış API’nin HTTPS adresini girin. Hangi revizyonu çalıştırdığını bildirmelidir.",
+      "Denetimler bilet oluşturacaksa, bir <strong>Test projesi (isteğe bağlı)</strong> ve bir <strong>Test panosu</strong> seçin.",
+      "<strong>Forgejo repository</strong> alanını yalnızca Forgejo birleştirmelerini elle kaydetmek istiyorsanız doldurun.",
+      "<strong>Save</strong>’i seçin."
+    ],
+    "after": [
+      "Bu ayarları kaydetmek için, projeyi de değiştirebilen bir ekip sahibi ya da yöneticisi olmanız gerekir. İlk site kaydedildikten sonra proje canlı doğrulama ister. <strong>Hedefi temizle</strong> siteyi kaldırır ve denetim isteyen biletler, siz yeniden bir site ayarlayana kadar bekler."
+    ]
   },
   "qualityReadiness": {
     "title": "Yazılım izlenebilirlik eksikleri ve mühendislik sinyalleri",
     "text": [
       "Yazılım projelerinde <strong>Genel Bakış</strong>, bir şey dikkat gerektirdiğinde dört sakin operasyonel kart gösterir — <strong>İşleminizi bekliyor</strong>, <strong>Canlı mühendislik nabzı</strong>, <strong>Müşteri ve üretim baskısı</strong> ve <strong>Tekrarlanan ajan hataları</strong> (tek tıklamayla <strong>Korundu olarak işaretle</strong> ve <strong>Kaldır</strong> eylemleriyle) — ayrıca hata takibi, çökme raporlama (Sentry gibi), sunucu izleme, ürün analitiği veya müşteri geri bildirimi, canlı doğrulama hedefi ve <code>development.md</code> için eksik izlenebilirlik kontrollerini listeler. Her satır doğrudan kurulum ekranına gider.",
       "Geçerli olmayan öğeler için <strong>Gerekli değil</strong> seçeneğini kullanın veya yazılım dışı projeler için kontrolleri gizleyin. Gizlenen öğeleri geri yüklemek veya yeni bir proje için kontrolleri açmak üzere <strong>Ayarlar</strong> → <strong>Genel</strong> yolunu izleyin. Rehberler, retrolar ve MCP hakkında tam kılavuz için <cto>CTO & mühendislik</cto> sayfasına bakın."
+    ]
+  },
+  "star": {
+    "title": "Bir projeye yıldız verin",
+    "text": [
+      "Yıldızlama, en çok kullandığınız projeleri <strong>Projeler</strong>’in en üstünde tutar. Yıldızlar size özeldir; başkalarının gördüklerini değiştirmez."
+    ],
+    "steps": [
+      "<strong>Projeler</strong> içinde, proje satırındaki yıldızı seçin. Telefon ve tablet uygulamalarında, satırdaki menüyü açın ve oradan <strong>Yıldızlı</strong> listesine ekleyin.",
+      "Proje, diğer projelerin üstünde <strong>Yıldızlı</strong> bölümüne taşınır.",
+      "Yıldızı kaldırmak için <strong>Yıldızlı</strong> içindeki proje satırının menüsünü açın ve <strong>Yıldızlı</strong>’dan kaldırmayı seçin."
+    ],
+    "after": [
+      "Arşivlenmiş bir projenin yıldızı yoktur."
+    ]
+  },
+  "inviteGuest": {
+    "title": "Bir projeye misafir davet edin",
+    "text": [
+      "Misafir, ekip dışından ve yalnızca sizin seçtiğiniz projelerde çalışan biridir. Ekip sahipleri ve yöneticileri projeden bir misafir davet edebilir; <guests>Seçilen projelere misafir davet edin</guests> bölümü misafirin neleri görebileceğini açıklar."
+    ],
+    "steps": [
+      "Projenin <strong>Ayarlar</strong> → <strong>Kişiler</strong> bölümünü açın ve <strong>Misafir davet et</strong> seçeneğini seçin.",
+      "E-posta adresini girin, doğru projelerin işaretli olduğunu denetleyin ve <strong>Davet gönder</strong> seçeneğini seçin."
+    ]
+  },
+  "computers": {
+    "title": "Bir bilgisayarı bir projeyle paylaşın",
+    "text": [
+      "Nessie Computer ile bağlanmış bir bilgisayar bir projeyle paylaşılabilir; böylece üyeleri onu o projenin işi için kullanabilir. <computers>Nessie Computer</computers>, bir bilgisayarın nasıl bağlanacağını açıklar."
+    ],
+    "steps": [
+      "Projenin <strong>Ayarlar</strong> → <strong>Computers</strong> bölümünü açın ve <strong>Bir bilgisayarı paylaşın</strong> seçeneğini seçin.",
+      "Bağladığınız bilgisayarlardan birini seçin. Açılışta <strong>Kişiler</strong> sekmesi görünür. Bir yönetici olarak biri sizinle paylaştığı bir bilgisayar için <strong>Tüm bilgisayarlar</strong> seçeneğini seçin ve oradan açın.",
+      "<strong>Projeler</strong> altında, <strong>Bir proje seçin</strong> içinden projeyi seçin, sonra <strong>Proje ekle</strong> seçeneğini seçin."
+    ],
+    "after": [
+      "Bir bilgisayarı bir projeyle paylaşmak, ekibin yöneticilerinin onu yönetmesine de izin verir. Durdurmak için aynı sekmede projenin yanındaki <strong>Kaldır</strong> seçeneğini seçin."
+    ]
+  },
+  "liveEvals": {
+    "title": "Bir bilete canlı denetim ekleyin",
+    "steps": [
+      "Bileti açın ve <strong>Kontroller</strong>’i bulun.",
+      "<strong>Yeni kontrol</strong> alanına denetimi yazın.",
+      "Bir <strong>Kontrol yöntemi</strong> seçin.",
+      "<strong>Kontrol ekle</strong> seçeneğini seçin."
+    ],
+    "terms": [
+      {
+        "term": "Kontrol listesi",
+        "meaning": "Bir kişinin ya da ajanın işaretlediği olağan bir Kontrol. Canlı denetim değildir."
+      },
+      {
+        "term": "HTTPS yanıtı",
+        "meaning": "Nessie, yayınlanmış sitede <strong>İstek yolu</strong>’nu ister ve başarılı bir yanıtta <strong>Beklenen yanıt metni</strong>’ni arar."
+      },
+      {
+        "term": "Deneme biletini oluşturma ve arşivleme",
+        "meaning": "Nessie, yayınlanmış site üzerinden test panosunda geçici bir bilet oluşturur, onu okur ve arşivler. Bu yalnızca yayınlanmış site, üzerinde çalıştığınız Nessie ile aynıysa çalışır."
+      },
+      {
+        "term": "Gözlemlenen akış",
+        "meaning": "Değişikliği yazan kişi dışında biri bunu dener ve ne olduğunu kaydeder. <strong>Olası engellenen adım</strong> altında, bunun <strong>Bir kişinin tıklaması gerekiyor</strong>, <strong>Bir cihaz gerekiyor</strong> ya da <strong>Dış bir hesap ya da anahtar gerekiyor</strong> olabileceğini belirtebilirsiniz."
+      }
+    ],
+    "after": [
+      "Projeyi değiştirebilen herkes canlı denetim ekleyebilir. Birini değiştirmek ya da kaldırmak ekip sahipleri ve yöneticilerine aittir. Zaten Done’da olan bir bilet önce yeniden açılmalıdır. Canlı denetim, proje yayınlanmış bir siteye sahip olmadan önce bile bileti doğrulama gerektirir hale getirir."
+    ]
+  },
+  "liveResults": {
+    "title": "Denetimi çalıştırın ve sonucu okuyun",
+    "text": [
+      "Biletteki <strong>Live verification</strong> kutusu durumu, yayınlanmış siteyi, birleştirilmiş ve yayınlanmış commit’leri ve her denetimin sonucunu gösterir."
+    ],
+    "steps": [
+      "Yayınlanmış site birleştirilmiş değişikliği sunana kadar bekleyin, sonra <strong>Yeniden denetle</strong> seçeneğini seçin. Bileti düzenleyebilen herkes bunu yapabilir.",
+      "Gözlemlenen bir akış için sonucu seçin, <strong>Gözlemlenen sonuç</strong> alanına yazın ve <strong>Sonucu kaydet</strong> seçeneğini seçin. Ekip sahipleri ve yöneticileri ile atanmış test ajanı bunu kaydedebilir.",
+      "Bir adım engellenmişse, o adımı kendiniz yapın, <strong>Yeniden denetle</strong> seçeneğini seçin ve yeni sonucu kaydedin."
+    ],
+    "terms": [
+      {
+        "term": "Doğrulamayı kurun",
+        "meaning": "Projenin henüz yayınlanmış bir sitesi yok. Bilet Done’da kalmaz."
+      },
+      {
+        "term": "Yayınlanma bekleniyor",
+        "meaning": "Site henüz birleştirilmiş değişikliği sunmuyor."
+      },
+      {
+        "term": "Canlı doğrulama bekleniyor",
+        "meaning": "Yayınlanmış revizyon doğrulandı. Canlı Kontrollerin hâlâ geçmesi gerekir."
+      },
+      {
+        "term": "Canlı denetim başarısız",
+        "meaning": "Bilet yeniden Devam ediyor’a döner. Bir düzeltme hazırlamadan önce hatayı okuyun."
+      },
+      {
+        "term": "Canlı olarak engellendi",
+        "meaning": "Birinin bir adımı tamamlaması gerekiyor. Bilet Done’da kalır."
+      },
+      {
+        "term": "Canlı olarak doğrulandı",
+        "meaning": "Denetimler geçti ve bilet Done’a taşınabilir."
+      }
+    ],
+    "after": [
+      "Ekip sahipleri ve yöneticileri biletteki <strong>Birleştirme kaydı ve test eden</strong> seçeneğini de görür. Orada <strong>Yazan ajan</strong> ve bağımsız bir <strong>Bağımsız test ajanı</strong> seçer, ardından <strong>Test edeni ata</strong> seçeneğini seçerler. Değişikliği yazan bir ajan, onu test edemez.",
+      "Çalışması bağlı bir depo üzerinden teslim edilmemiş bir bilet için ve bir Forgejo deposu ayarlanmış bir projede, <strong>Birleştirilmiş Forgejo çekme isteği</strong> ve tam <strong>Birleştirilmiş commit</strong> alanlarını da girip <strong>Birleştirmeyi kaydet</strong> seçeneğini seçebilirler. Bilet, kaydı kimin yaptığını gösterir ve <strong>Birleştirme ana sistemle doğrulanmadı</strong> yazar."
     ]
   }
 }

@@ -48,7 +48,7 @@
   "where": {
     "title": "Unde îl găsiți",
     "items": [
-      "Agentul: <strong>Admin</strong> › <strong>Agenți</strong> › <strong>Partajate</strong>, apoi filele <strong>Acces</strong> și <strong>Setări</strong>.",
+      "Agentul: <strong>Admin</strong> › <strong>Agenți</strong> › <strong>Partajate</strong>, apoi fila sa <strong>Despre</strong> și <strong>Avansat</strong> → <strong>Acces</strong>.",
       "Sursa: <strong>Documente</strong>, dosarul cu lista dvs., apoi <strong>Partajare și setări</strong>.",
       "Canalul: <strong>Admin</strong> › <strong>Clienți</strong>, apoi pagina canalului.",
       "Rezultatul: <strong>Clienți</strong> › <strong>Cutia de ieșire</strong> › <strong>De revizuit</strong>, iar fișele din <strong>Clienți</strong> › <strong>Contacte</strong> și <strong>Companii</strong>."
@@ -95,7 +95,7 @@
     "steps": [
       "Deschideți <strong>Documente</strong> și dosarul care conține lista și documentul dvs. cu oferta.",
       "Deschideți <strong>Partajare și setări</strong>. Sub <strong>Agenți cu acces</strong>, selectați agentul și așteptați până dispare <strong>Se salvează…</strong>.",
-      "Pe fila <strong>Acces</strong> a agentului, verificați că instrumentele <strong>Baza de cunoștințe</strong> și <strong>Spreadsheets</strong> sunt pornite. Fără ele, agentul nu poate deschide dosarul pe care i l-ați dat."
+      "La <strong>Avansat</strong> → <strong>Acces</strong> al agentului, verificați că uneltele <strong>Baza de cunoștințe</strong> și <strong>Spreadsheet-uri</strong> sunt pornite. Fără ele, agentul nu poate deschide dosarul pe care i l-ați dat."
     ],
     "after": [
       "Partajați doar dosarul pe care îl cere sarcina, nu un spațiu întreg. Agentul vede doar ce partajați cu el."
@@ -104,7 +104,7 @@
   "research": {
     "title": "Lăsați-l să cerceteze",
     "text": [
-      "Pe fila <strong>Acces</strong> a agentului, căutați instrumentele după <strong>web</strong> și activați <strong>Web Search</strong> și <strong>Web Fetch</strong>. Atât este suficient ca să citească site-urile firmelor, directoarele și registrele publice ale firmelor."
+      "La <strong>Avansat</strong> → <strong>Acces</strong> al agentului, căutați uneltele după <strong>web</strong> și porniți <strong>Web Search</strong> și <strong>Web Fetch</strong>. Este suficient ca să citească site-urile companiilor, directoarele și registrele publice de afaceri."
     ],
     "after": [
       "Un site care cere autentificare sau care nu își arată conținutul la o simplă preluare are nevoie de un browser. Aceasta este o permisiune separată, acordată de un proprietar sau administrator: vedeți <browsers>Agenții cu browsere</browsers>."
@@ -113,7 +113,7 @@
   "crm": {
     "title": "Lăsați-l să păstreze ce găsește",
     "steps": [
-      "Pe fila <strong>Acces</strong> a agentului, găsiți secțiunea <strong>DeepCRM</strong>.",
+      "La <strong>Avansat</strong> → <strong>Acces</strong> al agentului, găsiți secțiunea <strong>DeepCRM</strong>.",
       "Activați grupurile pentru citirea fișelor și pentru crearea și actualizarea fișelor și notelor. Lăsați ștergerea dezactivată.",
       "Un instrument marcat <strong>Off until an owner or admin grants it</strong> are nevoie ca unul dintre ei să-l activeze."
     ],

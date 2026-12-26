@@ -1,0 +1,165 @@
+{
+  "purpose": {
+    "title": "Para que serve",
+    "text": [
+      "Os administradores decidem o que a empresa ligou para os seus agentes, que aplicações as pessoas podem ou devem ligar e que ferramentas ligadas os agentes podem usar. Esta página trata dessas tarefas. Para ligar um serviço para si próprio, veja <connectApp>Ligar um serviço em Apps</connectApp>."
+    ]
+  },
+  "where": {
+    "title": "Onde o encontrar",
+    "items": [
+      "<strong>Admin</strong> → <strong>Ligações da empresa</strong>: caixas de correio partilhadas, a página inicial do navegador e as aplicações bloqueadas. Apenas proprietários e administradores da organização.",
+      "<strong>Admin</strong> → <strong>Apps</strong>: bloquear uma aplicação ou torná-la obrigatória.",
+      "<strong>Admin</strong> → <strong>Avançado</strong> → <strong>Registo de ferramentas</strong>: aprovar ou desativar ferramentas. Apenas proprietários e administradores da organização."
+    ]
+  },
+  "company": {
+    "title": "Ver o que a empresa ligou",
+    "text": [
+      "Em <strong>Contas</strong>, as <strong>Ligações da empresa</strong> listam as contas da equipa em que está a trabalhar e as da organização inteira. Cada linha indica a quem pertence."
+    ],
+    "steps": [
+      "Abra <strong>Admin</strong> → <strong>Ligações da empresa</strong>.",
+      "Selecione uma conta para abrir a sua página.",
+      "Use <strong>Agentes com acesso</strong> para escolher que agentes podem trabalhar com ela, <strong>Verificar acesso</strong> para testar um agente passo a passo, e <strong>Utilizado em</strong> para ver o que deixaria de funcionar se a conta fosse removida."
+    ],
+    "after": [
+      "Para ver as ligações de outra equipa, mude para essa equipa. Se uma ligação deixar de funcionar, veja <repair>Reparar ou desligar um serviço</repair>."
+    ]
+  },
+  "mailbox": {
+    "title": "Ligar uma caixa de correio partilhada",
+    "text": [
+      "Uma caixa de correio partilhada é uma como suporte@ ou ola@ que a equipa já usa. Os agentes leem-na e respondem a partir dela diretamente; nada é copiado para o Nessie."
+    ],
+    "steps": [
+      "Abra <strong>Admin</strong> → <strong>Ligações da empresa</strong> e encontre <strong>Caixas de correio partilhadas de</strong> a sua equipa.",
+      "Introduza o endereço da caixa de correio e continue. O Nessie procura as definições do servidor de correio. Inicie sessão com o fornecedor, ou introduza a palavra-passe ou a palavra-passe específica de aplicação que lhe for pedida.",
+      "Abra a nova caixa de correio na lista e ative os agentes que a podem usar."
+    ],
+    "after": [
+      "Um agente também precisa de ter as ferramentas de correio ativas na sua própria lista de ferramentas. O acesso a uma caixa de correio indica qual pode usar; o interruptor da ferramenta indica se pode usar caixas de correio em geral.",
+      "Um endereço de correio da empresa fornecido pelo Nessie é configurado noutro lugar; veja <emailAddresses>Endereços de correio da empresa</emailAddresses>. Para contas Gmail e Drive, veja <google>Google Workspace</google>."
+    ]
+  },
+  "browser": {
+    "title": "Definir a página inicial do navegador na cloud",
+    "text": [
+      "O Nessie fornece o navegador na cloud; não há nenhuma conta para ligar. A secção <strong>Navegador</strong> de <strong>Ligações da empresa</strong> indica se os navegadores na cloud estão ligados e, quando há um preço definido, quanto custa um minuto."
+    ],
+    "steps": [
+      "Na secção <strong>Navegador</strong>, encontre <strong>Página inicial de toda a organização</strong> ou a página inicial da sua equipa.",
+      "Introduza um endereço web público. Um navegador abre-se aí antes de um agente ir a qualquer outro lado. Deixe o campo vazio para seguir o nível acima."
+    ],
+    "after": [
+      "O tempo de navegador é pago com créditos pré-pagos; veja <billing>Créditos e faturamento</billing>. Para usar um navegador com um agente, veja <browsers>Navegadores</browsers>."
+    ]
+  },
+  "locked": {
+    "title": "Bloquear uma aplicação",
+    "text": [
+      "Os membros não podem ligar por si uma aplicação bloqueada. As contas que já estão ligadas continuam a funcionar até alguém as remover."
+    ],
+    "steps": [
+      "Abra <strong>Apps</strong>, abra a aplicação e vá a <strong>Gerir</strong>.",
+      "Carregue em <strong>Bloquear para a sua organização</strong> e confirme."
+    ],
+    "after": [
+      "As aplicações que bloqueou aparecem listadas em <strong>Apps bloqueadas</strong> em <strong>Ligações da empresa</strong>, onde as pode desbloquear. As pessoas que gerem um Nessie também podem bloquear uma aplicação para todas as organizações que a usam, e só elas podem levantar esse bloqueio.",
+      "Uma aplicação que indica estar bloqueada para a sua organização não pode ser ligada de todo."
+    ]
+  },
+  "required": {
+    "title": "Tornar uma aplicação obrigatória",
+    "text": [
+      "Cada pessoa é convidada a ligar uma aplicação obrigatória com a sua própria conta. Os proprietários e administradores de uma equipa podem torná-la obrigatória para a sua equipa. Os proprietários e administradores da organização podem também torná-la obrigatória para toda a organização ou para um projeto."
+    ],
+    "steps": [
+      "Abra <strong>Apps</strong> e abra a aplicação.",
+      "Se a aplicação já tiver uma conta, abra <strong>Contas</strong>. Caso contrário, carregue em <strong>Ligar para si</strong> e deixe <strong>Quem pode usar</strong> em <strong>Só eu</strong>.",
+      "Ative <strong>Obrigatória para toda a equipa</strong>, <strong>Obrigatória para toda a organização</strong> ou <strong>Obrigatória para um projeto</strong>. Para um projeto, escolha-o primeiro.",
+      "Se quiser, altere a <strong>Prioridade</strong>. Os números mais baixos aparecem primeiro."
+    ],
+    "after": [
+      "O interruptor é guardado de imediato, quer prossiga ou não para ligar a aplicação você mesmo. As aplicações integradas no Nessie não podem ser tornadas obrigatórias.",
+      "Uma pessoa que não tenha ligado uma aplicação obrigatória vê <strong>Ações obrigatórias</strong> quando inicia sessão ou recarrega a página, com <strong>Ligar</strong> ao lado de cada aplicação. Pode fechá-lo, e volta a vê-lo. Um requisito de projeto chega aos membros desse projeto. Os convidados não são convidados a ligar."
+    ]
+  },
+  "registry": {
+    "title": "Consultar o registo de ferramentas",
+    "text": [
+      "O registo lista todas as ferramentas que um agente pode receber: as que o Nessie oferece, as que vêm de aplicações ligadas e as de uma sessão emparelhada."
+    ],
+    "steps": [
+      "Abra <strong>Admin</strong> → <strong>Avançado</strong> → <strong>Registo de ferramentas</strong>.",
+      "Reduza a lista com os separadores <strong>Todas</strong>, <strong>Integradas</strong>, <strong>Personalizadas</strong>, <strong>Apps</strong> e <strong>Sessão</strong>, o filtro de estado ou <strong>Pesquisar ferramentas</strong>.",
+      "Selecione uma ferramenta para ler o que faz e que agentes a podem usar."
+    ]
+  },
+  "approve": {
+    "title": "Aprovar ou desativar uma ferramenta ligada",
+    "text": [
+      "Uma ferramenta de uma aplicação ligada para uma equipa, projeto ou organização aguarda revisão antes de qualquer agente a poder chamar. Se a aplicação mais tarde mudar o que a ferramenta faz, volta a aguardar. As ferramentas integradas não são revistas aqui."
+    ],
+    "steps": [
+      "No registo, escolha <strong>Pendente de revisão</strong> no filtro de estado.",
+      "Abra uma ferramenta, leia o que faz e carregue em <strong>Aprovar</strong> ou <strong>Desativar</strong>.",
+      "Para decidir várias de uma vez, marque-as na lista, carregue em <strong>Rever as ferramentas selecionadas</strong> e depois em <strong>Aprovar selecionadas</strong> ou <strong>Desativar selecionadas</strong>."
+    ],
+    "after": [
+      "Verifique o que cada ferramenta faz antes de a aprovar. Algumas podem alterar ou eliminar dados. Nenhum agente pode chamar uma ferramenta desativada. O separador <strong>Gerir</strong> de uma aplicação também oferece rever as suas novas capacidades."
+    ]
+  },
+  "agents": {
+    "title": "Escolher que agentes recebem uma ferramenta",
+    "text": [
+      "Aprovar uma ferramenta nem sempre a dá a um agente. O passo seguinte depende do que a página da ferramenta indica em <strong>Acesso dos agentes</strong>."
+    ],
+    "items": [
+      "Se a ferramenta vier desligada por predefinição, ative a linha de cada agente que deva tê-la. Desligar uma linha retira apenas essa permissão.",
+      "Caso contrário, escolha a ferramenta na página de cada agente, junto com as restantes ferramentas. Veja <agentAccess>Dar acesso a um agente</agentAccess>."
+    ],
+    "after": [
+      "A página de uma aplicação mostra quem a pode usar em <strong>Agentes com acesso</strong>. O Assistente Pessoal tem sempre todas as ferramentas integradas para as quais é elegível."
+    ]
+  },
+  "overrides": {
+    "title": "Ver o que uma equipa define para si própria",
+    "text": [
+      "Abra <strong>Admin</strong> → <strong>Equipes</strong>, abra a equipa e escolha <strong>Exceções</strong>. Mostra os valores em vigor para a equipa, incluindo <strong>Caixas de correio ligadas</strong>, <strong>Acesso ao navegador</strong> e <strong>Página inicial</strong>. Cada linha abre a página onde a definição é alterada. O separador só é preenchido para a equipa em que está a trabalhar. Veja <teams>Equipas e a sua organização</teams>."
+    ]
+  },
+  "words": {
+    "title": "O que significam as palavras",
+    "terms": [
+      {
+        "term": "Pendente de revisão",
+        "meaning": "A ferramenta aguarda um administrador. Nenhum agente a pode chamar ainda."
+      },
+      {
+        "term": "Ativa",
+        "meaning": "A ferramenta está aprovada ou vem com o Nessie. Um agente a quem for dada pode chamá-la."
+      },
+      {
+        "term": "Desativada",
+        "meaning": "Nenhum agente pode chamar a ferramenta."
+      },
+      {
+        "term": "Bloqueada",
+        "meaning": "Os membros não podem ligar a aplicação por si próprios. As contas existentes continuam a funcionar."
+      },
+      {
+        "term": "Obrigatória",
+        "meaning": "Cada pessoa abrangida pelo requisito é convidada a ligar a sua própria conta."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bom saber",
+    "items": [
+      "As ligações da empresa são os serviços em que a empresa tem sessão iniciada. Apps é o catálogo de serviços que podem ser ligados.",
+      "As ligações de outra equipa não são mostradas enquanto não mudar para ela.",
+      "Tornar uma aplicação obrigatória não a liga a ninguém: cada pessoa inicia sessão com a sua própria conta."
+    ]
+  }
+}

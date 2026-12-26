@@ -1,0 +1,194 @@
+{
+  "purpose": {
+    "title": "K čemu to slouží",
+    "text": [
+      "Hlavní kniha obsahuje účetnictví vašeho týmu: účtový rozvrh, zápisy do něj a uzavřená období. Přehledy ukazují vaši hotovost a účetní pozici a na konci měsíce si můžete stáhnout balík záznamů pro účetního.",
+      "Peněžní položky, faktury a dodavatelské faktury se do účetních výkazů dostanou až poté, co je zaúčtujete do hlavní knihy."
+    ]
+  },
+  "where": {
+    "title": "Kde to najdete",
+    "items": [
+      "<strong>Správa</strong> › <strong>Nastavení financí</strong> › <strong>Nastavení hlavní knihy</strong>, kde nastavíte účetní knihy a účty.",
+      "<strong>Finance</strong> › <strong>Hlavní kniha</strong>, s <strong>Účtový rozvrh</strong>, <strong>Zápisy a aktivita</strong>, <strong>Kontrola dokladů</strong> a <strong>Účetní uzávěrka</strong>.",
+      "<strong>Finance</strong> › <strong>Přehledy</strong>, s <strong>Přehledy peněžních toků</strong> a <strong>Účetní výkazy</strong>. Přehled Finance má také tlačítko <strong>Přehledy</strong>.",
+      "<strong>Finance</strong> › <strong>Měsíční uzávěrka</strong>.",
+      "<strong>Správa</strong> › <strong>Nastavení financí</strong> › <strong>Výkaznictví</strong>, kde je výkaznická měna a kurzy."
+    ],
+    "after": [
+      "Aplikace Nessie pro iPhone, iPad a Android mají vlastní obrazovky hlavní knihy, výpisů a měsíční uzávěrky."
+    ]
+  },
+  "before": {
+    "title": "Než začnete",
+    "items": [
+      "Přijměte podmínky Finance a zkontrolujte svůj přístup na <finance>Finance: začněte zde</finance>. Co v hlavní knize vidíte a můžete dělat, závisí na vašem přístupu k Finance ve vybraném týmu.",
+      "Nejprve zaznamenejte peníze: viz <financeCash>pokladní kniha</financeCash>, <financeInvoicing>fakturace</financeInvoicing> a <financeSuppliers>dodavatelé a účty</financeSuppliers>."
+    ]
+  },
+  "setup": {
+    "title": "Založení účetních knih",
+    "steps": [
+      "Otevřete <strong>Správa</strong> › <strong>Nastavení financí</strong> › <strong>Nastavení hlavní knihy</strong>.",
+      "Zvolte <strong>Měna účetnictví</strong> a <strong>První účetní den</strong>, potom zvolte <strong>Založit účetní knihy</strong>. Ani jedno z nich později nepůjde změnit.",
+      "Přidejte své účty a potom zaúčtujte počáteční zůstatky datované k prvnímu účetnímu dni."
+    ]
+  },
+  "accounts": {
+    "title": "Sestavení účtového rozvrhu",
+    "steps": [
+      "Otevřete <strong>Finance</strong> › <strong>Hlavní kniha</strong> › <strong>Účtový rozvrh</strong> a zvolte <strong>Přidat účet</strong>.",
+      "Zadejte <strong>Číslo účtu</strong> a <strong>Název účtu</strong> a zvolte <strong>Typ účtu</strong>: <strong>Aktivum</strong>, <strong>Závazek</strong>, <strong>Vlastní kapitál</strong>, <strong>Výnosy</strong> nebo <strong>Náklad</strong>.",
+      "Zvolte řádek účtu a uvidíte zápisy, které ho používají."
+    ]
+  },
+  "journals": {
+    "title": "Zaúčtování a storno zápisů",
+    "steps": [
+      "Otevřete <strong>Hlavní kniha</strong> › <strong>Zápisy a aktivita</strong> a zvolte <strong>Nový zápis</strong>. Potřebujete alespoň dva účty.",
+      "Zvolte <strong>Typ zápisu</strong>: <strong>Počáteční zůstatky</strong>, <strong>Ruční zápis</strong>, <strong>Časové rozlišení</strong> nebo <strong>Úprava</strong>. Počáteční zůstatky musí být datované k prvnímu účetnímu dni.",
+      "Zadejte <strong>Účetní datum</strong> a popis, potom vyplňte každý řádek účtem, stranou MD nebo D a částkou. Další řádky přidáte tlačítkem <strong>Přidat řádek</strong>. Součty na straně MD a D se musí shodovat.",
+      "Zvolte <strong>Zaúčtovat zápis</strong>."
+    ],
+    "after": [
+      "Chcete-li opravit zaúčtovaný zápis, otevřete ho a zvolte <strong>Stornovat zápis</strong>. Zadejte datum v otevřeném období a důvod. Storno zaúčtuje každý řádek na opačnou stranu a původní zápis zůstane v historii."
+    ]
+  },
+  "sources": {
+    "title": "Zaúčtování uložených záznamů do hlavní knihy",
+    "text": [
+      "Kontrola dokladů vypisuje uložené záznamy Finance: <strong>Peněžní transakce</strong>, <strong>Vystavená faktura nebo dobropis</strong>, <strong>Platba od zákazníka</strong>, <strong>Vrácení platby zákazníkovi</strong>, <strong>Přijatá faktura</strong> a <strong>Úprava dodavatelské faktury</strong>. Změňte <strong>Typ záznamu</strong> ve filtrech a uvidíte každý druh."
+    ],
+    "steps": [
+      "Otevřete <strong>Hlavní kniha</strong> › <strong>Kontrola dokladů</strong>.",
+      "U záznamu označeného <strong>Připraveno ke kontrole</strong> zvolte <strong>Zkontrolovat před zaúčtováním</strong>.",
+      "Zkontrolujte popis, u každého řádku zvolte účet a stranu a sjednejte MD a D s částkou záznamu.",
+      "Zvolte <strong>Zaúčtovat zápis</strong>."
+    ],
+    "after": [
+      "Záznam v jiné měně zobrazí <strong>Chybí přesný kurz</strong>, dokud neuložíte kurz pro jeho datum v <strong>Nastavení financí</strong> › <strong>Výkaznictví</strong>.",
+      "U peněžní transakce, platby od zákazníka nebo vrácení může Nessie nabídnout odpovídající záznamy. Pokud dva popisují stejné peníze, vyberte shodu pod <strong>Stejná platba nebo vratka</strong>, aby se zaúčtovala jen jednou. Chcete-li zaúčtovat záznam samostatně, zvolte <strong>Zaúčtovat tento doklad samostatně</strong> a uveďte důvod.",
+      "Pokud je datum záznamu v uzavřeném období, zadejte účetní datum v otevřeném období a <strong>Důvod opravy</strong>. Zápis si ponechá původní datum a důvod.",
+      "Změny hlavní knihy navržené agentem nebo připojeným programem čekají pod <strong>Schvalování účetních zápisů</strong>. Viz <financeAgents>Xero, agent CFO a schvalování financí</financeAgents>."
+    ]
+  },
+  "close": {
+    "title": "Uzavření účetního období",
+    "text": [
+      "Uzavřením se zamkne zvolené datum a všechna předchozí data, a to trvale. Nejprve zkontrolujte přehledy a nezaúčtované záznamy."
+    ],
+    "steps": [
+      "Otevřete <strong>Hlavní kniha</strong> › <strong>Účetní uzávěrka</strong>.",
+      "Zadejte <strong>Uzavřít do (včetně)</strong>. Nessie ukáže, kolik zdrojových záznamů je k tomuto datu ještě nezaúčtováno.",
+      "Zvolte <strong>Kontrola dokladů</strong> a zkontrolujte je. Pokud některé zůstaly nezaúčtované a uzavíráte přesto, zaškrtněte <strong>Zkontroloval jsem nezaúčtované doklady pro tuto uzávěrku.</strong>",
+      "Zadejte důvod a zvolte <strong>Uzavřít období</strong>."
+    ],
+    "after": [
+      "Záznam, který najdete později, zaúčtujte s datem v otevřeném období jako opravu."
+    ]
+  },
+  "cashReports": {
+    "title": "Kontrola zůstatků v hotovosti a peněžních toků",
+    "steps": [
+      "Otevřete <strong>Finance</strong> › <strong>Přehledy</strong> › <strong>Přehledy peněžních toků</strong>.",
+      "V filtrech nastavte <strong>Od</strong> a <strong>Do</strong>, pokud chcete přepočtené součty, zvolte měnu výkazu a zvolte <strong>Použít období</strong>.",
+      "Zkontrolujte zůstatky ke konci období, včetně archivovaných účtů.",
+      "Zvolte měnu pod <strong>Peněžní toky</strong>, abyste filtrovali <strong>Zdrojové pohyby</strong>, a potom otevřete pohyb a uvidíte jeho záznam."
+    ],
+    "after": [
+      "<strong>Peněžní toky</strong> ukazují příjmy, platby a čistý pohyb v každé původní měně. Převody se objeví mezi zdrojovými pohyby a do součtů peněžních toků se nezapočítávají. Opravy se počítají k datu opravy.",
+      "Přepočtené součty používají kurz uložený pro datum zaúčtování každého pohybu a uvedou, kolik pohybů bylo vynecháno. Tlačítko <strong>Předvolby</strong> vedle této zprávy otevře <strong>Nastavení financí</strong> › <strong>Výkaznictví</strong>, kde můžete doplnit chybějící kurzy."
+    ]
+  },
+  "statements": {
+    "title": "Čtení účetních výkazů",
+    "steps": [
+      "Otevřete <strong>Finance</strong> › <strong>Přehledy</strong> › <strong>Účetní výkazy</strong> a v filtrech nastavte období.",
+      "Zvolte <strong>Předvaha</strong>, <strong>Výkaz zisku a ztráty</strong> nebo <strong>Rozvaha</strong>.",
+      "Otevřete řádek účtu a uvidíte jeho zaúčtování, potom otevřete zaúčtování a zobrazíte jeho zápis. Návrat zvolte pomocí <strong>Zpět na výkazy</strong>.",
+      "Zvolte <strong>Zachovat tuto verzi v odkazu</strong>, aby se pevně nastavila data a poloha zápisu, takže pozdější zaúčtování nezmění čísla na tomto odkazu.",
+      "Stáhněte verzi na obrazovce jako <strong>CSV</strong> nebo <strong>JSON</strong>."
+    ],
+    "after": [
+      "Výkazy obsahují jen zaúčtované zápisy až do zobrazené pozice zápisu. <strong>Zkontrolovat zdrojové záznamy</strong> vás přenese k záznamům za stejná data."
+    ]
+  },
+  "monthEnd": {
+    "title": "Uzavření měsíce a odeslání podkladů účetní",
+    "steps": [
+      "Otevřete <strong>Finance</strong> › <strong>Měsíční uzávěrka</strong> a zvolte <strong>Měsíc</strong>. Zpočátku je vybrán minulý měsíc.",
+      "Vyřešte kontroly: <strong>Účtenky čekající na zaúčtování</strong>, <strong>Nespárované bankovní položky</strong> a <strong>Nezaúčtované podklady ke konci měsíce</strong>. Zvolením řádku otevřete, co zbylo.",
+      "Pokud chcete měsíc v účetnictví zamknout, zvolte <strong>Účetní uzávěrka</strong>.",
+      "Chcete-li přiložit potvrzení o podání nebo jiný doklad, připojte jej k úkolu v tomto týmu, zvolte <strong>Připojit doklad o podání z úkolu</strong> a vyberte soubor.",
+      "Pokud se pod <strong>Balíček pro</strong> objeví volba země, vyberte zemi nebo <strong>Interní kontrola</strong>. Balíčky pro země pokrývají měsíce v roce 2026.",
+      "Pokud můžete exportovat mzdy, zaškrtněte <strong>Zahrnout uzavřená mzdová období</strong>, aby byla ve stejném ZIPu.",
+      "Zvolte <strong>Stáhnout měsíční balíček ZIP</strong>."
+    ],
+    "after": [
+      "Před sdílením otevřete v ZIPu <code>manifest.json</code>. Uvádí, co bylo zahrnuto, a známé mezery, například chybějící hodnoty nebo původní soubory. Velký balíček přijde jako očíslované soubory s rejstříkem: nechte je v jedné složce a soubor .001 otevřete v 7-Zipu.",
+      "Balíček obsahuje pracovní podklady ze záznamů tohoto týmu. Případná povinná hlášení podává vaše účetní zvlášť, Nessie žádná nepodává. Oprávnění mzdoví pracovníci si mohou stáhnout mzdové pracovní podklady sami: viz <financePayroll>Mzdy</financePayroll>."
+    ]
+  },
+  "export": {
+    "title": "Uložení pevné kopie peněžního exportu pro účetní",
+    "steps": [
+      "V <strong>Finance</strong> › <strong>Přehledy</strong> › <strong>Přehledy peněžních toků</strong> použijte období.",
+      "V části <strong>Export pro účetní</strong> zvolte <strong>Uložit pevnou kopii</strong>.",
+      "Vedle uloženého času zvolte <strong>CSV</strong> nebo <strong>JSON</strong>. Chcete-li stáhnout stejná data později, použijte stejné období a uložený export."
+    ],
+    "after": [
+      "Pevná kopie exportu uchovává počáteční a konečné zůstatky, peněžní pohyby, kurzy, údaje z bankovního výpisu a odkazy na originály. Pohledávky a dodavatelské faktury do data konce se zahrnou, pokud je můžete číst, a soubor uvede každou část, kterou vynechal. Chcete-li stáhnout export s pohledávkami, potřebujete k nim přístup.",
+      "Tým, který eviduje pohledávky, může uložit export dříve, než přidá peněžní účet, pokud můžete zobrazovat a vytvářet peněžní záznamy a číst pohledávky."
+    ]
+  },
+  "reporting": {
+    "title": "Nastavení předvoleb přehledů a směnných kurzů",
+    "steps": [
+      "Otevřete <strong>Správa</strong> › <strong>Nastavení financí</strong> › <strong>Výkaznictví</strong>.",
+      "Zvolte <strong>Měna výkazů</strong>, <strong>Časové pásmo výkazů</strong> a měsíc a den, kdy začíná váš finanční rok, potom zvolte <strong>Uložit předvolby výkazů</strong>.",
+      "Chcete-li uložit přepočtový kurz, zvolte <strong>Přidat směnný kurz</strong>. Zadejte obě měny, datum kurzu, kurz a jeho zdroj, potom zvolte <strong>Uložit směnný kurz</strong>.",
+      "Chcete-li nahradit uložený kurz, otevřete ho a zvolte <strong>Opravit kurz</strong>. Starší verze zůstanou v historii.",
+      "Pomocí <strong>Zobrazit náhled převodu</strong> zkontrolujte dvojici měn, datum a částku."
+    ],
+    "after": [
+      "Nessie převádí jen tehdy, když uložený kurz odpovídá směru a přesnému datu. Původní částka a měna zůstávají tak, jak byly zaznamenány. Finanční rok nemůže začínat 29. února."
+    ]
+  },
+  "words": {
+    "title": "Co znamenají pojmy",
+    "terms": [
+      {
+        "term": "V účetnictví",
+        "meaning": "Záznam má zápis v hlavní knize."
+      },
+      {
+        "term": "Připraveno ke kontrole",
+        "meaning": "Záznam je uložen a čeká, až ho zaúčtujete."
+      },
+      {
+        "term": "Chybí přesný kurz",
+        "meaning": "Žádný uložený směnný kurz neodpovídá měně a datu záznamu."
+      },
+      {
+        "term": "Před datem zahájení",
+        "meaning": "Záznam je datován dříve než váš první účetní den."
+      },
+      {
+        "term": "V uzavřeném období",
+        "meaning": "Datum záznamu je zamčené, proto se zaúčtuje jako oprava."
+      },
+      {
+        "term": "Zaúčtováno po tomto přehledu",
+        "meaning": "Zápis byl zaúčtován po verzi přehledu, kterou čtete."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobré vědět",
+    "items": [
+      "Účetnictví patří vybranému týmu. Nic se nesdílí s jiným týmem.",
+      "Přehledy peněžních toků vycházejí z peněžních pohybů, účetní výkazy ze zaúčtovaných zápisů, proto se jejich čísla mohou lišit.",
+      "Přehledy peněžních toků nejsou výkazem zákonného zisku ani daně k odvedení."
+    ]
+  }
+}

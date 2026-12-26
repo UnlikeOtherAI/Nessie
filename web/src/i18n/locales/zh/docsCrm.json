@@ -150,5 +150,89 @@
     "text": [
       "如果创建对话框显示请求正在等待结果，请在该对话框中使用 <strong>Retry</strong>。Nessie 会检查同一请求，并在确认结果前锁定其详细信息。请等待原始结果后再创建新记录。"
     ]
+  },
+  "importSpreadsheet": {
+    "title": "从电子表格导入联系人",
+    "text": [
+      "如果你已有保存在电子表格中的名单，请使用此方式。它要求为所选团队设置好客户档案。"
+    ],
+    "steps": [
+      "打开<strong>添加联系人</strong>，选择<strong>导入</strong>，然后选择<strong>文件</strong>。上传带有标题行的 CSV、XLSX、XLS 或 ODS 文件，或选择<strong>使用保存在文档中的电子表格</strong>，找到并选中它。保存的电子表格按保存时的内容读取；之后的编辑不会包含在内。",
+      "如果 Nessie 无法判断各列的内容，它会要求你<strong>说明每列包含什么。</strong>为每一列选择一个字段、<strong>不导入</strong>或<strong>新详细信息…</strong>。必须有一列包含名称。如果它读取的工作表或标题行有误，请使用<strong>更改工作表或标题行</strong>。",
+      "检查找到的人员。取消勾选不需要的人员，使用<strong>在这些人员中查找</strong>进行搜索，并打开<strong>显示他们</strong>，以查看无法添加的行，例如错误的电子邮件地址，或缺少国家代码的电话号码。列旁边的<strong>Change</strong>会返回映射设置。",
+      "如果需要，请在<strong>添加到列表</strong>下选择一个列表，然后按<strong>添加 … 联系人</strong>。已在你的联系人中的人不会被重复添加，但仍会加入列表。",
+      "完成后，<strong>查看具体情况</strong>会列出每一行的处理结果。<strong>打开个人</strong>显示记录，<strong>重试此行</strong>会重试不确定的行，<strong>下载问题 CSV</strong>会保存出现问题的行。"
+    ],
+    "after": [
+      "一次导入最多可处理 8 MB 的文件、10,000 行、100 列和 20 个工作表。",
+      "在添加过程中关闭对话框会暂停导入。再次打开<strong>添加联系人</strong>，即可<strong>继续导入</strong>或<strong>不导入其余内容</strong>。你已暂存的行会在导入结束或取消时清除，或在 24 小时后清除。",
+      "不确定的行可能已有记录。再次导入前，请检查你的 CRM。",
+      "如果 CRM 需要先批准新的详细信息，在你于那里批准并重试之前，不会写入任何内容。",
+      "导入也可以通过<api>API</api>发送，它以你的身份运行，遵循你的权限以及相同的步骤和限制。<connect>已连接的 AI 应用</connect>也可以执行导入。"
+    ]
+  },
+  "peopleList": {
+    "title": "在列表中查找人员",
+    "text": [
+      "<strong>客户</strong> › <strong>联系人</strong> › <strong>人员</strong>显示每个人的<strong>名称</strong>、<strong>频道</strong>、<strong>生命周期阶段</strong>、<strong>电子邮件</strong>、<strong>电话</strong>，以及有多少对话为<strong>Open</strong>状态。"
+    ],
+    "items": [
+      "<strong>搜索人员</strong>会查找姓名、电子邮件地址和电话号码。在按阶段筛选时，它会隐藏。",
+      "若有多个团队，请选择某个团队或<strong>所有团队</strong>。在单个团队中，<strong>All lifecycle stages</strong>可将列表缩小到某个阶段。",
+      "尚未加入你的 CRM 的联系人会先列出，之后是<strong>已在你的 CRM 中</strong>的联系人。<strong>显示全部</strong>可打开其余内容。",
+      "当列表只显示一个账户时，<strong>联系途径</strong>标签会标明该账户。",
+      "每一行都有<strong>添加到列表</strong>。页面上有<strong>添加联系人</strong>和<strong>已删除</strong>。"
+    ]
+  },
+  "customFields": {
+    "title": "添加自定义字段",
+    "text": [
+      "自定义字段用于保存标准记录没有的内容，例如会员编号或合同日期。在<strong>人员</strong>、<strong>企业</strong>或<strong>地点</strong>顶部打开<strong>字段</strong>。只有团队所有者和管理员可以添加或更改它们。"
+    ],
+    "steps": [
+      "按<strong>添加字段</strong>，填写<strong>名称</strong>并选择<strong>类型</strong>，例如<strong>文本</strong>、<strong>数字</strong>、<strong>日期</strong>、<strong>是/否</strong>、<strong>列表中选择</strong>或<strong>关联到记录</strong>。",
+      "若要设置一组选项，请使用<strong>添加选项</strong>添加。如果一条记录可能需要多个值，请开启<strong>可保存多个值</strong>。",
+      "添加<strong>帮助文字</strong>，向填写字段的人说明该字段，然后按<strong>保存</strong>。"
+    ],
+    "after": [
+      "字段创建后，其类型无法更改，已有的选项也无法删除。<strong>归档</strong>会隐藏字段，其值仍保留在 CRM 的历史记录中。部分字段由 CRM 管理，为只读。"
+    ]
+  },
+  "crmStages": {
+    "title": "更改记录上的生命周期阶段",
+    "text": [
+      "人员记录上的阶段属于你自己的 CRM。它们与收件箱和发件箱所用的销售阶段是分开的，见<clients>客户指南</clients>。"
+    ],
+    "steps": [
+      "在记录上打开<strong>生命周期阶段</strong>选项，如果系统提供，请选择<strong>编辑这些生命周期阶段</strong>。",
+      "重命名阶段、选择其图标和颜色、删除阶段，或按<strong>添加阶段</strong>。最多可有 30 个阶段。",
+      "你的更改会在操作时即时保存。已删除的阶段仍保留在历史记录中。"
+    ]
+  },
+  "mergeUnlinked": {
+    "title": "合并尚未加入 CRM 的联系人",
+    "text": [
+      "当有人从新的地址或号码写信时，你可以在创建记录之前或不创建记录的情况下，将该联系人与你已有的联系人合并。"
+    ],
+    "steps": [
+      "打开<strong>尚未加入你的 CRM</strong>，然后按<strong>关联</strong>以打开该联系人。你也可以在那里选择<strong>关联到人员</strong>或<strong>创建人员</strong>。",
+      "在<strong>电子邮件和号码</strong>下，按<strong>合并到…</strong>，然后按姓名、地址或号码搜索与其为同一人的联系人。",
+      "选择<strong>保留此联系人</strong>或<strong>保留此记录</strong>。如果两者都有你希望合并的记录，请勾选<strong>同时在 DeepCRM 中合并记录</strong>，然后按<strong>合并</strong>。"
+    ],
+    "after": [
+      "<strong>取消合并</strong>会撤销合并。联系人的历史记录会显示合并了什么。只有对联系人经过的每个渠道都具有管理权限的人，才能合并它们。",
+      "要拆分出某个地址或号码，请打开其菜单，选择<strong>移至新联系人</strong>。"
+    ]
+  },
+  "directories": {
+    "title": "浏览其他记录类型",
+    "text": [
+      "除人员、企业和地点外，你的 CRM 还可能保存其他类型的记录。存在哪些类型取决于你团队的 CRM。"
+    ],
+    "steps": [
+      "打开一条记录，进入<strong>Details</strong>，然后按<strong>打开记录目录</strong>。管理员还可以打开<strong>字段</strong>，然后选择<strong>自定义数据</strong>和<strong>记录类型</strong>，并选择一种类型。",
+      "使用<strong>搜索记录</strong>查找记录，或使用<strong>创建记录</strong>添加记录。",
+      "在<strong>显示记录</strong>下，在<strong>生效中</strong>和<strong>已删除</strong>记录之间切换。"
+    ]
   }
 }

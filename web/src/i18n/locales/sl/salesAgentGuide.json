@@ -48,7 +48,7 @@
   "where": {
     "title": "Kje ga najdete",
     "items": [
-      "Agent: <strong>Admin</strong> › <strong>Agenti</strong> › <strong>Skupni</strong>, nato njegova zavihka <strong>Dostop</strong> in <strong>Nastavitve</strong>.",
+      "Agent: <strong>Admin</strong> › <strong>Agenti</strong> › <strong>Skupni</strong>, nato njegov zavihek <strong>O agentu</strong> in <strong>Napredno</strong> → <strong>Dostop</strong>.",
       "Vir: <strong>Dokumenti</strong>, mapa s seznamom, nato <strong>Deljenje in nastavitve</strong>.",
       "Kanal: <strong>Admin</strong> › <strong>Clients</strong>, nato stran kanala.",
       "Rezultat: <strong>Clients</strong> › <strong>Odhodni nabiralnik</strong> › <strong>Za pregled</strong>, zapisi pa v <strong>Clients</strong> › <strong>Stiki</strong> in <strong>Podjetja</strong>."
@@ -95,7 +95,7 @@
     "steps": [
       "Odprite <strong>Dokumenti</strong> in mapo, ki hrani seznam in vaš dokument s ponudbo.",
       "Odprite <strong>Deljenje in nastavitve</strong>. Pod <strong>Agenti z dostopom</strong> izberite agenta in počakajte, da izgine <strong>Shranjujem…</strong>.",
-      "Na zavihku <strong>Dostop</strong> agenta preverite, ali sta orodji <strong>Baza znanja</strong> in <strong>Spreadsheeti</strong> vklopljeni. Brez njiju agent ne more odpreti mape, ki mu je bila dana."
+      "Pod <strong>Napredno</strong> → <strong>Dostop</strong> pri agentu preverite, ali sta vklopljena orodja <strong>Baza znanja</strong> in <strong>Spreadsheeti</strong>. Brez njiju agent ne more odpreti mape, ki mu je bila dodeljena."
     ],
     "after": [
       "Delite samo eno mapo, ki jo naloga potrebuje, ne celotnega prostora. Agent vidi samo tisto, kar mu delite."
@@ -104,7 +104,7 @@
   "research": {
     "title": "Naj raziskuje",
     "text": [
-      "Na zavihku <strong>Dostop</strong> agenta poiščite orodja za <strong>splet</strong> in vklopite <strong>Spletno iskanje</strong> in <strong>Spletni prenos</strong>. To zadostuje za branje spletnih mest podjetij, imenikov in javnih poslovnih registrov."
+      "Pod <strong>Napredno</strong> → <strong>Dostop</strong> pri agentu poiščite orodja za <strong>web</strong> in vklopite <strong>Spletno iskanje</strong> ter <strong>Spletni prenos</strong>. To zadostuje za branje spletnih mest podjetij, imenikov in javnih poslovnih registrov."
     ],
     "after": [
       "Spletno mesto, ki zahteva prijavo ali svoje vsebine ne pokaže enostavnemu prenosu, potrebuje brskalnik. To je ločeno dovoljenje lastnika ali skrbnika: glejte <browsers>Agenti z brskalnikom</browsers>."
@@ -113,7 +113,7 @@
   "crm": {
     "title": "Naj shrani, kar najde",
     "steps": [
-      "Na zavihku <strong>Dostop</strong> agenta poiščite razdelek <strong>DeepCRM</strong>.",
+      "Pod <strong>Napredno</strong> → <strong>Dostop</strong> pri agentu poiščite razdelek <strong>DeepCRM</strong>.",
       "Vklopite skupine za branje zapisov ter za ustvarjanje in posodabljanje zapisov in opomb. Brisanje pustite izklopljeno.",
       "Orodje, označeno z <strong>Izklopljeno, dokler ga lastnik ali skrbnik ne dodeli</strong>, potrebuje enega od njih, da ga vklopi."
     ],

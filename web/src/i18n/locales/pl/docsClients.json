@@ -1,259 +1,23 @@
 {
-  "financePayrollSetup": {
-    "title": "Skonfiguruj pracodawców i działy",
+  "finance": {
+    "title": "Finanse mają własne przewodniki",
     "text": [
-      "W <strong>Admin › Finanse › Pracodawcy i działy</strong> dodaj pracodawcę i wybierz jego kraj, zanim wprowadzisz dane prawne. W module <strong>Płace</strong> ustaw datę obowiązywania oraz określczy druga osoba musi zatwierdzić dane. Dodaj działy i ich kody kosztów.",
-      "W sekcji Administracja › Finanse › Dostęp upoważniony administrator zespołu lub administrator platformy może wybrać członka zespołu i zaznaczyć jego role w obsłudze płac. Dla osoby zatwierdzającej wybierz określone lub wszystkie działy. Aby odebrać rolę, odznacz ją i zapisz zmianę.",
-      "<strong>Manager ds. płac</strong> przygotowuje naliczanie płac. <strong>Osoba zatwierdzająca dane</strong> przegląda przydzielone jej działy. W razie potrzeby przypisz obie role i nadaj osobne uprawnienia do zadań, takich jak eksport danych płac. Jeśli jesteś jedynym administratorem zespołu, wybierz <strong>siebie</strong> w sekcji Administracja › Finanse › Dostęp › Role płacowe. Wybierz <strong>Manager ds. płac</strong>, aby przygotować listę płac, oraz <strong>Konfiguracja płac</strong>, aby skonfigurować pracodawców i zasady zatwierdzania. Aby samodzielnie zatwierdzić listę płac, wybierz również <strong>Osoba zatwierdzająca dane</strong> i kliknij <strong>Zapisz rolę</strong>. Przed rozpoczęciem naliczania w sekcji Ustawienia finansów › Płace › Zatwierdzanie wyłącz opcję <strong>Wymagane zatwierdzenie przez drugą osobę</strong>. Widoczność sekcji Finanse nie daje dostępu do wynagrodzeń."
-    ]
-  },
-  "financePayrollTime": {
-    "title": "Ewidencjonuj godziny i nieobecności",
-    "text": [
-      "W <strong>Finanse › Płace › Czas i nieobecności</strong> wybierz okres rozliczeniowy oraz osobę. Zapisz jej godziny lub urlop za każdy dzień. Sprawdź i zatwierdź wpisy, zanim wykorzystasz je w naliczaniu płac.",
-      "Aby zapisać własny czas pracy, otwórz <strong>Finanse › Moje wynagrodzenie i koszty › Czas i nieobecności</strong>.",
-      "Wybierz <strong>Wczytaj godziny</strong>, aby wkleić wiersze lub przesłać plik. Dopasuj numer pracownika, datę i godziny. Nazwij kolumny nadgodzin zgodnie z uzgodnionymi stawkami. Sprawdź każdy wiersz i zaimportuj dane. Oryginalny plik znajdziesz, a nietknięty import cofniesz w historii naliczeń płac. Aby ustawić stawkę, otwórz umowę osoby i wybierz <strong>Stawki godzinowe i czas</strong>."
-    ]
-  },
-  "financePayrollImport": {
-    "title": "Importuj osoby lub kwoty wynagrodzeń",
-    "text": [
-      "W sekcji <strong>Osoby na liście płac</strong> wybierz <strong>Importuj osoby</strong>. Aby zaimportować kwoty z dostawcy usług kadrowo-płacowych, otwórz wersję roboczą naliczania płac i wybierz <strong>Wczytaj kwoty</strong>. Dopasuj kolumny, sprawdź wiersze i zastosuj import.",
-      "Otwórz <strong>Osoby na liście płac › Importuj › Poprzednie importy</strong>, aby znaleźć oryginalny plik lub cofnąć import osób, którego rekordów jeszcze nie wykorzystano. Po imporcie otwórz zaimportowaną osobę i powiąż ją z członkiem wybranego zespołu. Aby później zmienić to powiązanie, otwórz jej <strong>Umowę</strong> i wybierz <strong>Zmień członka zespołu</strong>.",
-      "Przeglądając wiersz importu, który tworzy nową osobę, możesz wybrać członka bieżącego zespołu, aby powiązać jego logowanie."
-    ]
-  },
-  "financePayrollPayslips": {
-    "title": "Znajdź swoje paski wynagrodzeń",
-    "text": [
-      "W <strong>Finanse › Moje wynagrodzenie i koszty › Paski wynagrodzeń</strong> potwierdź swoją tożsamość, aby wyświetlić i pobrać wydane paski wynagrodzeń.",
-      "Autoryzowani pracownicy obsługi płac mogą otwierać wydane paski wynagrodzeń z zakończonego naliczania i potwierdzać swoją tożsamość, gdy system o to poprosi."
-    ]
-  },
-  "financePayroll": {
-    "title": "Rozliczanie wynagrodzeń",
-    "steps": [
-      "W Finansach otwórz listę pracowników. Dodaj numer pracownika i warunki umowy z datą obowiązywania. Dodając kogoś do płac, wpisz imię i nazwisko tak, jak ma ono appearować na paskach płacowych. Powiązanie jego logowania jest opcjonalne. Później możesz poprawić nazwę podając powód. Wydane paski płacowe zachowują nazwę, z którą zostały wydane.",
-      "W sekcji płac wybierz <strong>Rozpocznij naliczanie płac</strong> i zaznacz pracodawcę. Przejrzyj proponowane daty tygodniowe lub miesięczne i w razie potrzeby dostosuj okres oraz rzeczywistą datę w polu <strong>Dzień wypłaty</strong>. Dla płac w Wielkiej Brytanii sprawdź osobne pole <strong>Data wypłaty do celów podatkowych w Wielkiej Brytanii</strong>, używane w systemie PAYE. W razie potrzeby zmień datę dla PAYE.",
-      "Otwórz dane każdego pracownika, aby sprawdzić zarobki, potrącenia i składki pracodawcy. Podając kwoty ręcznie, zapisz ich źródło. Aby użyć skonfigurowanego stałego składnika wynagrodzenia, wybierz <strong>Dodaj stały składnik wynagrodzenia</strong>, zaznacz składnik i wpisz jego kwotę.",
-      "Otwórz <strong>Co się zmieniło</strong>, aby porównać kwotę na rękę z poprzednim zakończonym naliczaniem dla tego samego pracodawcy i waluty. Otwórz <strong>Sumy</strong>, aby zobaczyć podsumowania według działów. Przegląd obejmuje tylko te osoby i sumy, do których masz dostęp.",
-      "Przed zatwierdzeniem uwzględnij wszystkich uprawnionych do danego naliczania albo zapisz powód każdego wykluczenia. Gdy pomijasz kogoś w naliczeniu, wskaż, czy za dany okres nie przysługuje mu żadne wynagrodzenie, czy też zostanie wypłacony później, i dodaj notatkę.",
-      "Postępuj zgodnie z regułą zatwierdzania naliczania płac. Zakończ naliczanie, aby wydać paski wynagrodzeń. Aby poprawić zakończone naliczanie, otwórz je i utwórz korektę różnicy."
-    ],
-    "after": [
-      "Otwórz <strong>Wymaga uwagi</strong> na stronie Płace, aby znaleźć naliczenia płac, które możesz zatwierdzić lub zakończyć. Gdy naliczanie wymaga drugiej osoby zatwierdzającej, poproś inną osobę z rolą zatwierdzania danych płac o jego przegląd.",
-      "W przypadku odroczonej wypłaty otwórz w sekcji <strong>Wymaga uwagi</strong> naliczenie uzupełniające za pierwotny okres. Sprawdź wydane już paski płacowe za pokrywające się daty oraz ich korekty. Wybierz <strong>Wprowadź pozostałe wynagrodzenie</strong> lub <strong>Potwierdź, że paski obejmują całe wynagrodzenie</strong> i podaj powód. Zakończ naliczenie uzupełniające, aby usunąć przypomnienie.",
-      "Aby poprawić wcześniejsze warunki, otwórz <strong>Umowę</strong> osoby i wybierz <strong>Popraw błąd</strong>. Wybierz wersję, wprowadź poprawne dane i podaj powód. Sprawdź zablokowane naliczenia płac wymienione w tym miejscu. Dla zakończonego naliczania wybierz <strong>Przygotuj korektę</strong>, aby otworzyć wersję roboczą różnicy.",
-      "Po wypłacie poza systemem Nessie otwórz <strong>Płatności</strong> w zakończonym naliczaniu i wybierz <strong>Oznacz jako wypłacone</strong>. Odznacz osoby, które nie zostały jeszcze opłacone. Wpisz datę oraz miejsce, z którego dokonałeś płatności, a następnie dodaj numer referencyjny płatności, jeśli go masz, i zapisz. Aby cofnąć zapis, podaj powód. Oryginał pozostaje w Historii. Dla daty płatności obowiązuje strefa czasowa raportów księgi finansowej. Do czasu konfiguracji jest to UTC.",
-      "Dla 27 państw UE i Wielkiej Brytanii wyeksportuj dokumenty robocze dla księgowości. Jeśli eksport obejmuje Twoje wynagrodzenie, potwierdź swoją tożsamość. Skorzystaj ze swojego zwykłego dostawcy obsługi płac lub procesu składania deklaracji, aby przesłać rozliczenia."
-    ]
-  },
-  "teamFinance": {
-    "title": "Praca z finansami zespołu",
-    "text": [
-      "Wybierz zespół i otwórz <strong>Finanse</strong> w głównej nawigacji. Każdy zespół ma własne rekordy. Twój dostęp w tym zespole określa, co możesz zobaczyć i zmienić. Na telefonie otwórz Finanse z paska kart lub z sekcji Klienci. Aby zmienić firmę, wybierz Przegląd.",
-      "Otwórz sekcję Dostęp w ustawieniach finansów. Upoważniony administrator zespołu może nadać członkowi uprawnienie do odczytu księgi kasowej lub rolę księgowego.",
-      "Otwórz filtry obok tytułu listy, aby wyszukać pozycję lub zawęzić wyniki. Liczba na ikonie wskazuje liczbę aktywnych filtrów.",
-      "Dotknij lub kliknij pole daty, aby otworzyć kalendarz. Wybierz dzień, aby ustawić konkretną datę, lub miesiąc, jeśli pole tego wymaga.",
-      "Podczas konfiguracji wybierz <strong>Zobacz przykład</strong>, aby przejrzeć przykładowe dane. W księdze kasowej zespołu rejestrujesz pieniądze, które już się przemieściły. Nawet wpis przelewu odnotowuje jedynie przepływ w Twoich księgach.",
-      "Jeśli połączony program prosi o zmianę własności ksiąg w Xero, otwórz <strong>Aplikacje</strong> › <strong>Xero</strong> › <strong>Przegląd</strong>. Wybierz połączenie zespołu, sprawdź organizację w Xero, a następnie potwierdź lub odrzuć wniosek. Finanse Nessie działają także bez Xero."
-    ],
-    "items": [
-      "<financePayrollSetup>Skonfiguruj pracodawców i działy</financePayrollSetup>",
-      "<financePayroll>Rozliczanie wynagrodzeń</financePayroll>",
-      "<financePayrollTime>Ewidencjonuj godziny i nieobecności</financePayrollTime>",
-      "<financePayrollImport>Importuj osoby lub kwoty wynagrodzeń</financePayrollImport>",
-      "<financePayrollPayslips>Znajdź swoje paski wynagrodzeń</financePayrollPayslips>",
-      "<financePayrollDetails>Sprawdź swoje dane płacowe</financePayrollDetails>",
-      "<financeClientBalance>Sprawdź saldo klienta</financeClientBalance>",
-      "<financeAccounts>Przeglądanie kont i korygowanie transakcji</financeAccounts>",
-      "<financeCategories>Kategoryzuj i oznaczaj transakcje</financeCategories>",
-      "<financeReceipts>Rejestrowanie i księgowanie rachunku za wydatek</financeReceipts>",
-      "<financeReceiptMatching>Połącz rachunek z zarejestrowanym wydatkiem</financeReceiptMatching>",
-      "<financeSupplierBills>Śledź faktury dostawców i płatności</financeSupplierBills>",
-      "<financeBank>Uzgadnianie wyciągu bankowego</financeBank>",
-      "<financeTemplates>Wielokrotne użycie szablonów transakcji i przelewów</financeTemplates>",
-      "<financeSchedules>Planowanie powtarzającego się wpisu</financeSchedules>",
-      "<financeCashReports>Przeglądaj raporty kasowe i zamroź eksport dla księgowego</financeCashReports>",
-      "<financeReporting>Ustaw preferencje raportowania i kursy walut</financeReporting>",
-      "<financeInvoices>Przygotowanie i wystawienie faktury lub faktury korygującej</financeInvoices>",
-      "<financePayments>Stosuj wpłaty i śledź sporne faktury</financePayments>"
-    ]
-  },
-  "financeAccounts": {
-    "title": "Przeglądanie kont i korygowanie transakcji",
-    "steps": [
-      "Otwórz <strong>Finanse</strong> › <strong>Konta</strong> i wybierz <strong>Dodaj konto</strong>. Wpisz nazwę, walutę, datę otwarcia i saldo początkowe. Do nowych wpisów używaj aktywnego konta.",
-      "Na telefonie otwórz filtry, aby zmienić zakres dat lub wyczyścić wyszukiwanie. Aby przełączyć się na inną firmę, otwórz listę firm w przeglądzie finansów.",
-      "Otwórz konto, aby przejrzeć jego transakcje. Ustaw <strong>Do dnia</strong>, aby zobaczyć saldo na wskazaną datę księgowania. Wybierz <strong>Zarządzaj kontem</strong>, aby zmienić nazwę, zarchiwizować lub reaktywować konto. Przed archiwizacją zakończ pozostałe harmonogramy. Konto zachowuje historię i saldo.",
-      "Z poziomu konta lub z <strong>Transakcje</strong> otwórz wpis, który chcesz skorygować. Najpierw usuń ewentualne dopasowanie do wyciągu bankowego, a w przypadku przelewu sprawdź oba konta. Wybierz <strong>Storno transakcji</strong> lub <strong>Storno przelewu</strong> i wpisz datę oraz powód. Storno przelewu równoważy oba wpisy. Jeśli transakcja pochodzi z rachunku, otwórz rachunek, aby go poprawić.",
-      "Przejrzyj wnioski połączonych programów w sekcji <strong>Zatwierdzenia księgi kasowej</strong>.",
-      "Aby sprawdzić zapisaną operację, otwórz <strong>Finanse</strong> › <strong>Zamknięcie miesiąca</strong> › <strong>Wyszukaj operację finansową</strong> i wprowadź pierwotny klucz. Potrzebujesz uprawnienia do odzyskiwania operacji w wybranym zespole i dostępu do powiązanego rekordu."
-    ]
-  },
-  "financeCategories": {
-    "title": "Kategoryzuj i oznaczaj transakcje",
-    "steps": [
-      "Otwórz <strong>Administracja › Ustawienia finansów</strong> › <strong>Kategorie i tagi</strong>, aby dodać, zmienić nazwę, zarchiwizować lub przywrócić kategorię albo tag. Zarchiwizowane pozycje pozostają w istniejących transakcjach i nie są dostępne przy nowych przypisaniach. Otwórz kategorię lub tag, aby zobaczyć pasujące transakcje.",
-      "W sekcji <strong>Transakcje</strong> otwórz wpis, aby przypisać kategorie i tagi. Aby podzielić go między kategorie, wpisz kwoty, których suma równa się pierwotnej kwocie ze znakiem w walucie transakcji. Wpis zachowuje historię tych zmian.",
-      "Historia pokazuje, kto zmienił kategorię lub tag, jeśli dostępne są dane tej osoby."
-    ]
-  },
-  "financeReceipts": {
-    "title": "Rejestrowanie i księgowanie rachunku za wydatek",
-    "steps": [
-      "Filtruj paragony według statusu. Aby odświeżyć listę transakcji, zastosuj zakres dat.",
-      "W Finansach otwórz Moje wynagrodzenie i wydatki, dodaj paragon, wskaż, kto zapłacił, i wyślij go do księgowości. Tutaj sprawdzisz jego status. Księgowa lub księgowy może zaakceptować paragon oczekujący na sprawdzenie albo zwrócić go z uzasadnieniem. Aby pobrać wystawiony pasek płacowy, otwórz paski płacowe i potwierdź swoją tożsamość. W widoku paragonów widać, ile paragonów pracowników czeka na sprawdzenie. Po zaakceptowaniu paragonu można go otworzyć w księdze kasowej. Po ponownym przesłaniu zwróconego paragonu pracownik i osoba prowadząca księgowość mogą otworzyć <strong>Poprzednie zgłoszenia</strong> w szczegółach paragonu, aby sprawdzić wcześniejsze dane i powód zwrotu. Oryginalny plik pozostaje w załączniku. Jeśli w aplikacji na iOS lub Androida nie masz pewności, czy paragon został wysłany, sprawdź jego status przed ponownym wysłaniem.",
-      "Otwórz <strong>Finanse</strong> › <strong>Rachunki</strong>. W razie potrzeby dodaj dostawcę, następnie wybierz <strong>Dodaj rachunek</strong> i załącz oryginalny plik XML, PDF, JPEG lub PNG o wielkości do 10 MiB. Wpisz kwotę i walutę podane na rachunku. Możesz też poprosić o sugestię podczas dodawania paragonu. Możesz też zrobić zdjęcie paragonu telefonem. Przed zapisaniem sprawdź na podglądzie, czy data i łączna kwota są czytelne. Możesz odczytać nazwę sprzedawcy, datę, walutę, sumę i podany VAT. Przed zapisaniem sprawdź wartości i uzupełnij brakujące dane.",
-      "Otwórz zapisany rachunek i wybierz <strong>Zaksięguj wydatek</strong>. Wybierz aktywne konto w walucie rachunku i wpisz rzeczywistą datę płatności. Oryginał możesz pobrać z rachunku.",
-      "Aby poprawić zaksięgowany rachunek, najpierw usuń dopasowanie do wyciągu bankowego z jego transakcji. Otwórz rachunek, wybierz <strong>Unieważnij rachunek</strong> i podaj powód oraz datę korekty. Oryginał i korekta pozostają w <strong>Historia rachunków</strong>.",
-      "Przejrzyj wnioski połączonych programów w sekcji <strong>Zatwierdzenia księgi kasowej</strong>."
-    ],
-    "after": [
-      "Administrator może przyznać osobne uprawnienia do dodawania i edytowania dowodów zakupu, księgowania wydatków oraz anulowania dowodów zakupu. Jeśli w Finansach pojawi się opcja ponownego otwarcia duplikatu, otworzy ona dowód zakupu przesłany przez Ciebie.",
-      "Aby rozbić na pozycje rachunek, który nie został zaksięgowany, otwórz <strong>Pozycje</strong> i wybierz <strong>Dodaj pozycję rachunku</strong> lub <strong>Edytuj pozycje</strong>. Przed zarejestrowaniem lub powiązaniem rachunku sprawdź, czy pozycje sumują się do zapisanej kwoty rachunku. Jeśli ten sam plik został już zachowany, wybierz <strong>Otwórz zachowany rachunek</strong>, aby otworzyć oryginał i sprawdzić jego dane.",
-      "Wybierz oryginalny plik, aby go wyświetlić lub pobrać. Jeśli wydrukowana cena jednostkowa zawiera VAT, wybierz cenę z VAT i wpisz cenę z paragonu.",
-      "Wybierz <strong>Zaproponuj kategorię</strong>, aby poprosić model zespołu o kategorię wydatku. Porównaj propozycję z oryginałem, a potem ją zaakceptuj albo wybierz inną kategorię. Kategoria zostaje przypisana do wydatku, gdy go zaksięgujesz lub powiążesz. Najpierw dodaj kategorie wydatków w <strong>Finanse</strong> › <strong>Preferencje</strong>. Jeśli pliku nie można odczytać lub żaden model AI nie jest dostępny, wybierz kategorię samodzielnie."
-    ]
-  },
-  "financeReceiptMatching": {
-    "title": "Połącz rachunek z zarejestrowanym wydatkiem",
-    "steps": [
-      "W sekcji <strong>Finanse</strong> › <strong>Rachunki</strong> otwórz zapisany, niezaksięgowany rachunek i wybierz <strong>Znajdź istniejący wydatek</strong>. Możesz też zacząć od wydatku wychodzącego w sekcji <strong>Transakcje</strong> i wybrać <strong>Znajdź rachunek</strong>.",
-      "Wybierz pasujący zapis i kliknij <strong>Połącz rachunek</strong>. Kwota i waluta muszą się zgadzać. Jeśli oba zapisy wskazują dostawcę, musi to być ten sam dostawca. Oryginalny plik pozostaje przy rachunku, a wydatek zachowuje swoje saldo i dopasowanie do banku.",
-      "Aby poprawić powiązanie, otwórz rachunek, wybierz <strong>Odłącz rachunek</strong> i podaj powód. Następnie w razie potrzeby wybierz inny wydatek. W przypadku zamkniętego okresu najpierw otwórz go ponownie w sekcji <strong>Uzgodnienie bankowe</strong>."
-    ]
-  },
-  "financeSupplierBills": {
-    "title": "Śledź faktury dostawców i płatności",
-    "steps": [
-      "W sekcji Dostawcy otwórz Faktury, aby zobaczyć niezapłacone faktury w kolejności terminów płatności. Filtruj według terminu płatności, aby zobaczyć łączną kwotę do zapłaty w każdej walucie za wybrany okres. Wybierz fakturę, aby otworzyć szczegóły.",
-      "Użyj innego oznaczenia dla każdego dostawcy o tej samej nazwie.",
-      "Otwórz <strong>Finanse</strong> › <strong>Dostawcy</strong>, wybierz dostawcę i kliknij <strong>Zapisz fakturę</strong>. Wprowadź dane faktury i zapisz. Aby zachować oryginał przy fakturze, wybierz niezaksięgowany <strong>Rachunek źródłowy</strong> o tej samej kwocie i walucie. Musi on wskazywać tego samego dostawcę lub mieć puste pole dostawcy. Otwórz rachunek źródłowy, aby pobrać oryginał.",
-      "Otwórz zapisaną fakturę w sekcji <strong>Faktury dostawców</strong>. Aby zmniejszyć kwotę do zapłaty, wybierz <strong>Zarejestruj kredyt dostawcy</strong> i wpisz kredyt nie większy niż kwota pozostała do zapłaty. W przypadku środków, które już zapłaciłeś, wybierz <strong>Zarejestruj dokonaną płatność</strong> i wskaż aktywne konto w walucie faktury. Możesz zarejestrować płatność częściową. Zapisanie dodaje wychodzący wpis kasowy o ujemnej kwocie.",
-      "Aby poprawić zapis płatności, najpierw usuń dopasowanie do banku z jego wpisu kasowego. W fakturze dostawcy wybierz <strong>Storno wpisu płatności</strong>, podaj powód i użyj daty z otwartego okresu. Płatność i korekta pozostają w historii faktury.",
-      "Aby poprawić notę kredytową dostawcy, <strong>cofnij jej zapis w historii faktury</strong>. Przed <strong>anulowaniem faktury</strong> cofnij powiązane płatności i noty kredytowe. Faktura, dokument źródłowy i historia pozostają zapisane.",
-      "Gdy połączony program zaproponuje zmianę, otwórz dostawcę lub fakturę. Sprawdź kwoty i ewentualny przepływ pieniędzy, a następnie zatwierdź albo odrzuć propozycję.",
-      "Połącz zaksięgowane obciążenie z fakturą. Odłączenie zachowuje pierwotny zapis."
-    ]
-  },
-  "financeBank": {
-    "title": "Uzgadnianie wyciągu bankowego",
-    "steps": [
-      "W sekcji <strong>Administracja › Ustawienia finansów › Połączenia bankowe</strong> dodaj pierwsze połączenie z bankiem. Wyszukaj bank we wszystkich obsługiwanych krajach lub wybierz kraj, aby zobaczyć jego banki. Wybierz bank i zezwól w finAPI na dostęp tylko do odczytu. Po powrocie zobaczysz bank i jego rachunki w tabeli.",
-      "Otwórz <strong>Finanse</strong> › <strong>Uzgadnianie bankowe</strong> › <strong>Importuj wyciąg</strong>. Wybierz konto, wpisz datę końcową wyciągu oraz saldo końcowe banku i załącz oryginalny plik CSV w kodowaniu UTF-8. Możesz też otworzyć konto w sekcji <strong>Konta</strong>, a potem wybrać <strong>Uzgadnianie bankowe</strong>. To samo konto pozostaje wybrane podczas importu i po powrocie.",
-      "Użyj kolumn <code>reference,date,description,amount</code>, dat w formacie <code>YYYY-MM-DD</code> oraz kwot z kropką dziesiętną. Używaj dodatnich kwot dla wpływów i ujemnych kwot dla wypływów.",
-      "Aby zarejestrować okres bez operacji bankowych, prześlij plik CSV zawierający tylko wymienione wyżej nagłówki kolumn. Wpisz datę końcową w otwartym okresie, dla której nie zapisano jeszcze wyciągu z tego rachunku. Podaj saldo końcowe poprzedniego wyciągu lub saldo początkowe rachunku, jeśli jest to pierwszy wyciąg. Wybierz <strong>Sprawdź import</strong>, a następnie <strong>Importuj wyciąg</strong>.",
-      "Wybierz <strong>Sprawdź import</strong> i zweryfikuj wiersze nieprawidłowe, zduplikowane lub sprzeczne. Popraw błędy w pliku CSV i ponów import. Otwórz niedopasowaną pozycję i wybierz <strong>Dopasuj transakcję</strong> dla wpisu na tym samym koncie o tej samej kwocie ze znakiem.",
-      "Jeśli jedna pozycja wyciągu obejmuje kilka zapisów, na przykład przelew i opłatę za niego, wybierz w tej pozycji <strong>Połącz transakcje</strong>. Wybierz co najmniej dwa pasujące zapisy na tym samym rachunku i w tej samej walucie, których kwoty z uwzględnieniem znaków sumują się dokładnie do kwoty pozycji. Wybierz <strong>Dopasuj wybrane transakcje</strong> i potwierdź.",
-      "Otwórz prośbę programu z linku do odpowiedniej pozycji wyciągu. Porównaj <strong>Przed</strong> i <strong>Po</strong>, aby sprawdzić daty i kwoty zapisów objętych zmianą. W prośbie wybierz <strong>Dopasuj wybrane transakcje</strong>, aby ją potwierdzić.",
-      "Wybierz <strong>Zamknij wyciąg</strong>, gdy wszystkie pozycje i transakcje do daty końcowej są dopasowane, a salda się zgadzają. Aby wprowadzić korektę, użyj <strong>Otwórz wyciąg ponownie</strong> na najnowszym zamkniętym wyciągu i podaj powód. Możesz przeglądać jego historię i pobrać zachowany oryginał.",
-      "Otwórz pozycję wyciągu i w historii dopasowań sprawdź transakcje przed zmianą i po niej, identyfikator użytkownika oraz czas zmiany.",
-      "Otwórz link do propozycji z połączonego programu. Sprawdź pozycje wyciągu lub salda, a następnie zatwierdź albo odrzuć zmianę."
-    ]
-  },
-  "financeTemplates": {
-    "title": "Wielokrotne użycie szablonów transakcji i przelewów",
-    "steps": [
-      "W sekcji <strong>Finanse</strong> › <strong>Transakcje</strong> otwórz <strong>Szablony transakcji</strong> i wybierz <strong>Nowy szablon</strong>. Wybierz przychód, wydatek lub przelew. Zapisz konto i opis wraz z wartościami domyślnymi, które chcesz ponownie wykorzystać. W przypadku przelewu wybierz konto docelowe.",
-      "Wybierz <strong>Użyj szablonu</strong>, aby otworzyć nowy wpis z tymi wartościami domyślnymi. Przed zarejestrowaniem sprawdź datę i rzeczywiste kwoty. W przypadku przelewu między walutami wpisz <strong>Otrzymana kwota</strong> w walucie docelowej. Opcjonalna <strong>Prowizja za przelew</strong> jest rejestrowana osobno jako wydatek.",
-      "Aby powtarzać przelew według harmonogramu, otwórz <strong>Zaplanowane wpisy</strong> › <strong>Nowy harmonogram</strong> i w polu <strong>Typ zaplanowanej transakcji</strong> wybierz <strong>Przelew</strong>. Ustaw częstotliwość powtarzania. Gdy nadejdzie termin, wybierz <strong>Zarejestruj wpis</strong> i przed zarejestrowaniem sprawdź szczegóły."
-    ],
-    "after": [
-      "Możesz też otworzyć <strong>Szablony transakcji</strong> z menu Finanse. Otwórz zapisany szablon i wybierz <strong>Edytuj szablon</strong>, aby zmienić jego ustawienia domyślne, lub <strong>Zarchiwizuj szablon</strong>, aby usunąć go z listy dostępnych szablonów."
-    ]
-  },
-  "financeSchedules": {
-    "title": "Planowanie powtarzającego się wpisu",
-    "steps": [
-      "Otwórz <strong>Finanse</strong> › <strong>Zaplanowane wpisy</strong> › <strong>Nowy harmonogram</strong>. Wybierz aktywne konto i wpisz dodatnią kwotę dla wpływu lub ujemną kwotę dla wypływu.",
-      "Ustaw częstotliwość i pierwszą datę. Harmonogram możesz zakończyć w określonym dniu lub po określonej liczbie wystąpień. Przed zapisaniem sprawdź <strong>Najbliższe wystąpienia</strong>.",
-      "Gdy wpis stanie się wymagalny, wybierz <strong>Zaksięguj wpis</strong> i potwierdź rzeczywistą kwotę oraz opis, aby go zaksięgować, albo wybierz <strong>Pomiń wpis</strong>. Za pomocą elementów sterujących harmonogramem edytujesz przyszłe wpisy, wstrzymujesz, wznawiasz lub anulujesz harmonogram. Przy wznowieniu wybierz, czy przejrzeć przegapione terminy, czy je pominąć.",
-      "Połączona aplikacja może poprosić Cię o zaksięgowanie pozycji, której termin już nadszedł. Otwórz harmonogram z prośby i przed podjęciem decyzji sprawdź datę, konta i kwoty. Z ukończonej prośby możesz przejść do zaksięgowanej transakcji."
-    ]
-  },
-  "financeCashReports": {
-    "text": [
-      "Nowe eksporty zawierają salda środków pieniężnych na początek i koniec okresu. Zapisy odwracające stosują kurs z dnia pierwotnego zapisu. Moment odcięcia należności jest wyznaczany według strefy czasowej raportu."
-    ],
-    "title": "Przeglądaj raporty kasowe i zamroź eksport dla księgowego",
-    "steps": [
-      "W sekcji <strong>Finanse</strong> znajdź <strong>Salda kasowe</strong> i wybierz <strong>Raporty</strong>. Ustaw <strong>Od</strong> i <strong>Do</strong>, opcjonalnie wybierz walutę raportowania, a następnie kliknij <strong>Zastosuj okres</strong>.",
-      "Sprawdź salda kont na dzień końcowy, uwzględniając konta zarchiwizowane. <strong>Przepływy pieniężne</strong> pokazują wpływy, wypływy i saldo netto w każdej oryginalnej walucie. Przelewy pojawiają się we wpisach źródłowych i nie wchodzą do sum przepływów pieniężnych. Korekty uwzględnia się w dacie korekty.",
-      "Wybierz sumę w danej walucie, aby przefiltrować <strong>Wpisy źródłowe</strong>, a następnie otwórz wpis, aby zobaczyć jego szczegóły. Sumy przeliczone używają zapisanych kursów z dokładnej daty wpisu i pokazują, ile wpisów zostało wykluczonych.",
-      "W sekcji <strong>Eksport dla księgowego</strong> wybierz <strong>Zamroź eksport</strong>, tworząc zamrożoną kopię danych dla księgowego. Obok zapisanego znacznika czasu pobierz plik CSV lub JSON. Aby pobrać te same dane później, otwórz ponownie ten sam okres i skorzystaj z zapisanego eksportu. Eksport obejmuje zapisy kasowe za wybrany okres.",
-      "<strong>Zamknięcie miesiąca</strong> → ZIP. Przed przekazaniem sprawdź w pliku manifest.json wersję modelu, dołączone oryginały i brakujące dokumenty. Aby dołączyć potwierdzenie złożenia, prześlij je do zgłoszenia zespołu i powiąż na stronie zamknięcia miesiąca."
-    ],
-    "after": [
-      "Eksport zawiera szczegóły wyciągów bankowych kończących się w wybranym okresie oraz linki do ich oryginałów. Gdy dane są dostępne, obejmuje też należności i rachunki dostawców do daty końcowej. Eksport wymienia sekcje, których nie udało się uwzględnić. Aby pobrać zapisany eksport zawierający należności, potrzebujesz dostępu do tych rekordów.",
-      "Dla zespołu z zapisanymi należnościami możesz zamrozić eksport przed dodaniem konta kasowego. Potrzebujesz uprawnień do przeglądania i tworzenia zapisów kasowych oraz do odczytu należności zespołu.",
-      "W <strong>Koniec miesiąca</strong> upoważnieni użytkownicy z dostępem do eksportu mogą pobrać osobny plik ZIP z danymi płac. Pliki płac zawierają sumy składników wynagrodzenia, listę płatności i paski wynagrodzeń. Jeśli masz także dostęp do eksportu gotówki, możesz zdecydować o dołączeniu danych płac do pliku ZIP z gotówką. W zakończonej naliczeniu płac opcja Download for accountant zapisuje plik CSV ze składnikami wynagrodzenia i wszystkimi pominiętymi osobami wraz z ich notatkami."
-    ]
-  },
-  "financeAccountingStatements": {
-    "title": "Zestawienia księgowe",
-    "text": [
-      "Otwórz Finanse → Raporty → Zestawienia księgowe i wybierz okres. Otwórz konto, aby zobaczyć zapisy składające się na jego saldo. Zestawienia i pobrane pliki obejmują zaksięgowane zapisy do wyświetlonego numeru włącznie."
-    ]
-  },
-  "financeReporting": {
-    "title": "Ustaw preferencje raportowania i kursy walut",
-    "steps": [
-      "W sekcji <strong>Administracja › Ustawienia finansów</strong> › <strong>Raportowanie</strong> ustaw walutę raportowania, strefę czasową i początek roku finansowego.",
-      "Aby zapisać kurs przeliczeniowy, wybierz <strong>Dodaj kurs wymiany</strong> w sekcji <strong>Raportowanie</strong>. Wpisz walutę źródłową i docelową, datę kursu, kurs oraz źródło. Użyj <strong>Skoryguj kurs</strong>, aby zastąpić zapisaną wartość. Jej wcześniejsze wersje pozostają w historii.",
-      "Użyj <strong>Podgląd przeliczenia</strong>, aby sprawdzić parę walut, datę i kwotę. Nessie przelicza wyłącznie wtedy, gdy zapisany kurs pasuje do tego kierunku i daty. Pierwotna kwota i waluta pozostają takie, jak zarejestrowano."
-    ]
-  },
-  "financeInvoices": {
-    "title": "Przygotowanie i wystawienie faktury lub faktury korygującej",
-    "steps": [
-      "Skonfiguruj <strong>Wystawca i numeracja</strong> w <strong>Administracja › Ustawienia finansów</strong>. Otwórz <strong>Faktury › Nowa faktura</strong>, wybierz zapisanego klienta zespołu, któremu wystawiasz fakturę, uzupełnij dokument i zapisz go. Aby przygotować fakturę korygującą, otwórz wystawioną fakturę i wybierz <strong>Przejrzyj fakturę korygującą</strong>.",
-      "Otwórz zapisany szkic i wybierz <strong>Przejrzyj zapisaną fakturę</strong>. Sprawdź dane i wybierz <strong>Przygotuj dokument z numeracją</strong>. Użyj <strong>Otwórz przygotowanie z numeracją</strong> lub znajdź je w <strong>Przygotowane dokumenty</strong>, a następnie wybierz <strong>Pobierz zabezpieczony PDF</strong>.",
-      "W przygotowaniu wybierz <strong>Dołącz oryginalny dowód</strong> i wskaż oryginalny JSON z wpisu zgłoszeniowego zespołu, który możesz odczytać. Sprawdź, czy zapisano, kiedy odbiorcy wysłano dokładny plik PDF lub kiedy mógł on uzyskać do niego dostęp. Przejrzyj dane i wybierz <strong>Zarejestruj ten dowód</strong>.",
-      "W przypadku dokumentów czeskich wymagających oświadczeń każda odpowiedzialna osoba może wybrać <strong>Pobierz moje oświadczenie</strong>, a następnie dołączyć swój oryginalny JSON do zgłoszenia zespołu i zarejestrować własną akceptację. Obie role to dwa odrębne obowiązki: odpowiedzialność za transakcję oraz odpowiedzialność za zapis księgowy.",
-      "Gdy wymagane dowody są zarejestrowane, wybierz <strong>Zakończ wystawienie</strong>, a następnie <strong>Potwierdź wystawienie</strong>. Użyj <strong>Otwórz wystawiony dokument</strong>, aby sprawdzić wynik. Przygotowanie z numeracją uznaje się za wystawione po potwierdzeniu, a Nessie rejestruje wystawienie.",
-      "W Finansach otwórz wystawioną notę kredytową. Przypisz dostępny kredyt do faktury lub zarejestruj dokonany już zwrot."
-    ],
-    "after": [
-      "W <strong>Admin › Finance settings › Business entities</strong> wybierz <strong>Invoice settings</strong> przy dowolnej firmie (lub przełączaj firmy w <strong>Issuer and numbering</strong>). Każdy podmiot w zespole zachowuje własne adresy, dane wymagane prawem, zasady 2026 dla wszystkich 27 krajów UE i Wielkiej Brytanii, logo PNG lub JPEG, szablon, kolor akcentu, dane bankowe, serie numeracji, szkice oraz wystawione faktury. Wybierz <strong>Download sample PDF</strong> w zakładce <strong>Appearance &amp; logo</strong>, aby sprawdzić układ przed zapisaniem. Połączony program też może odczytywać, zapisywać i usuwać wersje robocze w każdej z tych firm, gdy wskaże firmę.",
-      "Aby wysłać ustalony plik PDF z numerowanego przygotowania e-mailem, wybierz <strong>Wyślij PDF e-mailem</strong> w dniu wystawienia dokumentu (UTC). Wybierz skrzynkę Mail udostępnioną zespołowi i sprawdź zapisanego odbiorcę, plik PDF oraz treść wiadomości. Wybierz <strong>Przejrzyj wiadomość</strong>, a następnie <strong>Wyślij wiadomość</strong>. Jeśli wynik jest niejasny, wybierz <strong>Sprawdź status wysyłki</strong>. Przyjęcie wiadomości przez serwer Mail zapisuje dowód przesłania. Wróć do przygotowania, aby potwierdzić wystawienie."
-    ]
-  },
-  "financeClientBalance": {
-    "title": "Sprawdź saldo klienta",
-    "text": [
-      "Otwórz <strong>Klienci</strong>, wybierz klienta, a potem otwórz <strong>Finanse</strong>.",
-      "<strong>Saldo faktur</strong> pokazuje kwotę pozostałą do zapłaty na wystawionych fakturach. <strong>Saldo netto</strong> odejmuje od niej dostępne, nierozliczone kwoty z zarejestrowanych wpłat i uznań tego samego dłużnika. Każda waluta jest wyświetlana oddzielnie. Ujemne saldo netto oznacza kwotę na korzyść klienta. Jeśli brakuje niezbędnych danych, saldo netto nie jest dostępne.",
-      "Otwarta faktura na 120 GBP i zarejestrowana nierozliczona wpłata 50 GBP tego samego dłużnika dają saldo faktur 120 GBP i saldo netto 70 GBP.",
-      "Zaległe kwoty znajdziesz w sekcji <strong>Umowne terminy płatności</strong>. Gdy zarejestrowane kwoty pozwalają tylko na jeden podział na część sporną i bezsporną, część bezsporna po terminie płatności jest wyświetlana jako zaległa. Jeśli możliwych jest kilka podziałów, podział pozostałego salda pozostaje nieustalony."
-    ]
-  },
-  "financePayments": {
-    "title": "Stosuj wpłaty i śledź sporne faktury",
-    "steps": [
-      "W sekcji <strong>Finanse</strong> › <strong>Zarejestrowane wpływy i zwroty</strong> wybierz <strong>Zarejestruj otrzymane środki</strong>, aby zarejestrować środki już otrzymane. Wpisz pierwotnego dłużnika, kwotę, walutę i datę oraz wskaż pierwotne zestawienie lub pokwitowanie. Sprawdź i potwierdź zapis.",
-      "Otwórz pokwitowanie i wybierz <strong>Przypisz do faktury</strong>. Wybierz wystawioną fakturę i kwotę. Aby skorygować przypisanie, wybierz <strong>Storno całego przypisania</strong>, a następnie w razie potrzeby utwórz nowe przypisanie. Użyj <strong>Zarejestruj stwierdzony zwrot</strong>, aby zarejestrować wcześniej zwrócone środki z kwoty nieprzypisanej.",
-      "Otwórz wystawioną fakturę w sekcji <strong>Faktury</strong>. Wybierz <strong>Zarejestruj spór</strong> i podaj kwotę, datę, przyczynę oraz źródło. Gdy spór zostanie rozstrzygnięty, wybierz <strong>Zakończ spór</strong> i zarejestruj datę rozstrzygnięcia, przyczynę oraz źródło.",
-      "W sekcji <strong>Finanse</strong> › <strong>Zarejestrowane wpływy i zwroty</strong> przejrzyj oczekujące wnioski o zarejestrowanie otrzymanych pieniędzy, zastosowanie wpłaty lub uznania do faktury, cofnięcie całego przypisania lub zarejestrowanie wykonanego już zwrotu. Sprawdź dłużnika, kwotę i datę, a następnie potwierdź lub odrzuć wniosek. Jeśli zapisy księgowe się zmieniły, poproś o ponowną weryfikację.",
-      "<strong>Harmonogram umowny</strong> w sekcji <strong>Finanse</strong> wykorzystuje zarejestrowane terminy płatności, przypisania i spory, aby pokazać, co jest należne. Prezentuje uzgodnione daty i kwoty."
+      "Faktury, księga kasowa, uzgadnianie banku, rachunki dostawców, płace i raporty opisane są w <finance>przewodnikach o Finansach</finance>."
     ]
   },
   "purpose": {
     "title": "Do czego to służy",
     "text": [
-      "Clients to miejsce, w którym żyje każda rozmowa z klientem, niezależnie od kanału, którym przyszła: e-mail, SMS, WhatsApp, Facebook, Instagram albo czat na twojej stronie. Twój zespół i agenci pracują w tej samej skrzynce, więc osoba może zobaczyć, co powiedział agent, przejąć rozmowę i oddać ją z powrotem."
+      "Clients to miejsce, w którym żyją rozmowy z klientami, niezależnie od kanału: e-mail, SMS, WhatsApp, Facebook, Instagram, Apple Messages for Business albo czat na twojej stronie. Twój zespół i twoi agenci pracują w tej samej skrzynce, więc osoba widzi, co napisał agent, może przejąć rozmowę i ją oddać."
     ]
   },
   "where": {
     "title": "Gdzie to znaleźć",
     "items": [
       "Na komputerze otwórz <strong>Clients</strong>, aby zobaczyć <strong>Dashboard</strong>. W aplikacjach na telefon dotknij <strong>Clients</strong> na pasku kart lub w sekcji <strong>More</strong>, a potem wybierz stronę z menu.",
-      "Jeśli nie otrzymasz potwierdzenia utworzenia spotkania, sprawdź kalendarz przed ponownym wysłaniem zaproszeń.",
-      "Otwórz sekcję <strong>Calendars</strong> tuż nad <strong>Outbox</strong>. Sekcja jest domyślnie zwinięta i zapamiętuje Twój wybór na tym urządzeniu. Udostępniony kalendarz pokazuje uczestników.",
-      "W aplikacjach na telefon stuknij trzy kropki obok skrzynki pocztowej w menu klientów, aby otworzyć jej ustawienia. Pod kalendarzem lista wyjaśnia, co oznacza każdy kolor.",
-      "Menu Clients ma <strong>Skrzynkę</strong> z <strong>Wszystkie</strong>, <strong>Moje</strong> i <strong>Nieprzydzielone</strong>, a potem jeden wiersz na kanał w sekcji <strong>Konta</strong> oraz jeden na etap w sekcji <strong>Cykl życia</strong>. Twoje osobiste kanały są oznaczone jako <strong>Tylko ty</strong>, a znak + obok <strong>Skrzynka</strong> otwiera <strong>Dodaj kanał</strong>.",
-      "<strong>Zadania</strong>, na górze menu, wymienia kontakty, które twój zespół ma obsłużyć.",
-      "Ustawienia dla całego zespołu są w <strong>Administracja</strong> › <strong>Clients</strong>: <strong>Kanały</strong>, <strong>Zapisane odpowiedzi</strong> i <strong>Języki i tłumaczenie</strong>."
+      "Menu Clients ma <strong>Skrzynka</strong> z <strong>Wszystkie</strong>, <strong>Moje</strong> i <strong>Nieprzydzielone</strong>, potem twoje kanały w <strong>Konta</strong> i jeden wiersz na etap w <strong>Cykl życia</strong>. Jeśli należysz do więcej niż jednego zespołu, pojawia się też grupa <strong>Zespoły</strong>. Twoje prywatne kanały są oznaczone <strong>Tylko ty</strong>, a + obok <strong>Skrzynka</strong> otwiera <strong>Dodaj kanał</strong>.",
+      "<strong>Zadania</strong>, blisko góry menu, pokazuje zaległości, które zespół ma wykonać. <strong>Kalendarze</strong>, <strong>Skrzynka wychodząca</strong>, <strong>Newsletter</strong>, <strong>Wysyłka zbiorcza</strong>, <strong>Kontakty</strong> i <strong>Firmy</strong> mają własne grupy, a <strong>Skrzynki</strong> pojawia się, gdy podłączona jest skrzynka.",
+      "Ustawienia są w <strong>Administracja</strong> › <strong>Clients</strong>: <strong>Kanały</strong>, <strong>Zapisane odpowiedzi</strong>, <strong>Śledzenie e-maili</strong>, <strong>Karty klientów</strong> (w tym <strong>Cykl sprzedaży</strong>) oraz <strong>Języki i tłumaczenie</strong>."
     ]
   },
   "salesLifecycle": {
@@ -267,19 +31,30 @@
   "before": {
     "title": "Zanim zaczniesz",
     "items": [
-      "Rozmowy zaczynają przychodzić, gdy kanał zostanie połączony. Każdy w zespole może połączyć kanał, dla siebie lub dla zespołu; zobacz <channels>Kanały z klientami</channels>."
+      "Rozmowy zaczynają przychodzić, gdy kanał zostanie połączony. Każdy w zespole może połączyć kanał, dla siebie lub dla zespołu; zobacz <channels>Kanały z klientami</channels>.",
+      "Wiadomości z formularzy na stronie opisane są w <contactForms>formularzach kontaktowych</contactForms>."
     ]
   },
   "dashboard": {
     "title": "Zacznij dzień od Pulpitu",
     "text": [
-      "<strong>Pulpit</strong> pokazuje, ilu klientów jest na każdym etapie cyklu życia, kontakty, które mogą być tą samą osobą, otwarte rozmowy, kto z zespołu jest online, oraz ile rozmów ostatnio się otworzyło i zamknęło. Każda liczba otwiera listę, która za nią stoi. Nowy zespół zamiast tego widzi tutaj krótki przewodnik konfiguracji: <strong>Połącz kanał</strong>, a potem <strong>Ustal, kto odpowiada</strong>."
+      "Otwórz <strong>Clients</strong> › <strong>Dashboard</strong>, aby zobaczyć, jak stoją twoi klienci i co czeka. Zespół bez kanału widzi tu krótki przewodnik konfiguracji: <strong>Połącz kanał</strong>, a potem <strong>Ustal, kto odpowiada</strong>."
+    ],
+    "items": [
+      "<strong>Cykl życia</strong>: ilu klientów jest na każdym etapie. Naciśnij etap, aby zobaczyć te osoby.",
+      "Kontakty, które mogą być tą samą osobą, abyś mógł je scalić.",
+      "<strong>Skrzynka</strong>: otwarte rozmowy, z kartami <strong>Open</strong>, <strong>Przypisane</strong> i <strong>Nieprzydzielone</strong>. Naciśnij wiersz, aby przeczytać, albo <strong>Zobacz wszystkie</strong>.",
+      "<strong>Członkowie zespołu</strong>: kto jest online, zaraz wróci albo jest offline i ile otwartych rozmów ma każda osoba.",
+      "<strong>Rozmowy</strong>: ile zostało otwartych i zamkniętych w ostatnich 7, 14 lub 30 dniach (domyślnie 14), w porównaniu z poprzednim okresem. Zamknięte oznacza rozwiązane albo zamknięte po braku aktywności."
+    ],
+    "after": [
+      "Linia na górze mówi, kiedy dane były ostatnio aktualizowane; naciśnij <strong>Odśwież</strong>, aby odczytać je ponownie. Przy więcej niż jednym zespole wybierz zespół albo <strong>Wszystkie zespoły</strong>. Administratorzy zespołów z CRM mają też <strong>Edytuj etapy cyklu życia</strong>."
     ]
   },
   "reply": {
     "title": "Odpowiedz w rozmowie",
     "steps": [
-      "Otwórz <strong>Skrzynkę</strong> › <strong>Nieprzydzielone</strong>, by zobaczyć to, czego nikt nie przejął, albo <strong>Moje</strong>, by zobaczyć własne. Użyj <strong>Pokaż</strong>, by sortować według <strong>Czeka najdłużej</strong>.",
+      "Otwórz <strong>Skrzynka</strong> › <strong>Nieprzydzielone</strong>, aby zobaczyć, czego nikt nie przejął, albo <strong>Moje</strong> dla swoich. Najdłużej czekające są pierwsze.",
       "Otwórz rozmowę. Dane klienta są obok: jego rekord, inne kanały, adresy e-mail i numery.",
       "Jeśli przejmujesz nieprzypisaną rozmowę zespołu, otwórz menu osoby przypisanej i wybierz <strong>Przypisz mnie</strong>.",
       "Napisz w polu pod <strong>Odpowiedz</strong> i naciśnij <strong>Wyślij</strong>. Wpisz / , aby wstawić zapisaną odpowiedź. W e-mailu <strong>Napisz szkic z AI</strong> przygotowuje pierwszą wersję do edycji.",
@@ -363,10 +138,7 @@
     ],
     "after": [
       "Jeśli szkic mówi, że wysłanie udostępni dokument lub wideo z <strong>Dokumentów</strong>, wysłanie lub zaplanowanie utworzy link, który może otworzyć każdy. Aby go wyłączyć, otwórz <publicDocument>ustawienia udostępniania dokumentu</publicDocument> i wyłącz <strong>Każdy z linkiem może wyświetlić</strong>.",
-      "Właściciel lub administrator organizacji konfiguruje stopkę w <strong>Administracja</strong> › <strong>Adresy e-mail</strong> › <strong>Podpisy e-mail</strong>. Zacznij od projektu albo użyj <strong>Zmień projekt</strong>, a potem wybierz układ, logo, kolor akcentu, separator, połączony baner i drobny druk. Wybierz obraz w danych podpisu, aby użyć <strong>Dodaj link</strong> lub <strong>Opisz obraz</strong>. Włącz <strong>Używaj we wszystkich adresach e-mail</strong>, aby ustawić go jako domyślny podpis firmy. Każdy adres może wybrać własne ustawienie w <strong>Używaj podpisu firmowego</strong>.",
-      "W miarę możliwości używaj w podpisie obrazów mniejszych niż 100 KB. Limit przesyłania wynosi 500 KB na obraz.",
-      "Uzupełnij swoje dane w podpisie w <strong>Twoje ustawienia</strong> › <strong>Profil</strong>.",
-      "Administratorzy organizacji mogą dodawać podpisy dla wszystkich, a administratorzy zespołu dla swojego zespołu. Wybierz podpis dla tego zespołu w profilu lub podczas pisania wiadomości.",
+      "Właściciel lub administrator organizacji tworzy podpis firmowy, a ty uzupełniasz swoje dane: zobacz <emailAddresses>Ustaw firmowe adresy e-mail i podpisy</emailAddresses>.",
       "Jeśli brakuje potwierdzenia dostarczenia, przed napisaniem kolejnej wiadomości sprawdź folder wysłanych u dostawcy poczty.",
       "Jeśli nie można bezpiecznie edytować wersji roboczej lub zmiana nie została potwierdzona, sprawdź ją w Gmailu przed napisaniem nowej wiadomości.",
       "W wiadomości zaproponowanej przez agenta wybierz Edytuj. Przed wysłaniem sprawdź odbiorców i podpis.",
@@ -377,19 +149,48 @@
   "translate": {
     "title": "Czytaj i odpowiadaj w dowolnym języku",
     "text": [
-      "Ustaw języki, którymi się posługujesz, w <strong>Administracja</strong> › <strong>Clients</strong> › <strong>Języki i tłumaczenie</strong>, oraz to, czy nowe rozmowy mają być tłumaczone automatycznie, czy na żądanie. W rozmowie <strong>Przetłumacz wiadomość</strong> pokazuje wiadomość w twoim języku, a <strong>Pokaż oryginał</strong> wraca do wersji pierwotnej. Pisz odpowiedź we własnym języku: pole odpowiedzi mówi, w jakim języku otrzyma ją klient, a Nessie tłumaczy ją przed wysłaniem."
+      "Tłumaczenie jest włączane dla każdego zespołu, a tłumaczenie zużywa kredyty zespołu. W <strong>Administracja</strong> › <strong>Clients</strong> › <strong>Języki i tłumaczenie</strong> każda osoba ustawia <strong>Twoje języki</strong>: <strong>Języki, którymi mówisz</strong>, <strong>Tłumacz wiadomości klientów na</strong> i <strong>Domyślnie dla nowych rozmów</strong>. Ta ostatnia może zachowywać oryginalne wiadomości, tłumaczyć na żądanie albo tłumaczyć automatycznie. Zmiany zapisują się od razu."
+    ],
+    "steps": [
+      "Administrator zespołu lub administrator organizacji wybiera <strong>Poziom tłumaczenia</strong> w sekcji <strong>Ten zespół</strong>, a następnie włącza <strong>Tłumaczenie AI</strong>.",
+      "Aby zapisać, jakim językiem mówi klient, otwórz osobę albo kontakt, którego nie ma jeszcze w CRM, i przejdź do <strong>Języki</strong>. Wpisz w <strong>Mówi</strong>. Przy dwóch lub więcej językach wybierz <strong>Odpowiedz w</strong>. Wymaga to uprawnienia do zarządzania kanałami kontaktu.",
+      "Włącz <strong>Tylko osoby mówiące jednym z tych języków mogą obsługiwać tego klienta</strong>, aby ograniczyć, kto może przejąć rozmowę. Pozostałym osobom pokazuje się informacja, że klient wymaga konsultanta mówiącego jednym z ich języków.",
+      "W rozmowie otwórz przycisk języków w nagłówku i wybierz <strong>Przetłumacz tę rozmowę</strong> albo <strong>Pokaż tę rozmowę w oryginalnych językach</strong>. <strong>Przetłumacz wiadomość</strong> tłumaczy jedną wiadomość, a <strong>Pokaż oryginał</strong> cofa to.",
+      "Pisz odpowiedź w swoim języku. Pole odpowiedzi pokazuje, jakim językiem dostanie ją klient, a Nessie tłumaczy ją podczas wysyłania, bez etapu przeglądu. Wiadomość pokazuje potem, co dostał klient, i twój oryginał."
+    ],
+    "after": [
+      "Jeśli odpowiedzi nie da się przetłumaczyć, nic nie zostaje wysłane. Notatki i szkice e-maili AI nie są tłumaczone."
     ]
   },
   "savedReplies": {
     "title": "Wykorzystuj zapisane odpowiedzi",
     "text": [
-      "<strong>Administracja</strong> › <strong>Clients</strong> › <strong>Zapisane odpowiedzi</strong> przechowuje krótkie odpowiedzi, których zespół udziela często. W każdej odpowiedzi wpisz / albo naciśnij przycisk zapisanych odpowiedzi, by wstawić jedną z nich. Wszystko, co napisałeś, można zachować przez <strong>Zapisz to, co napisałeś, jako odpowiedź…</strong>; zapisuje się jako szkic i pojawia się na liście po opublikowaniu."
+      "<strong>Administracja</strong> › <strong>Clients</strong> › <strong>Zapisane odpowiedzi</strong> to krótkie odpowiedzi, których twój zespół udziela często. W każdej odpowiedzi wpisz / albo naciśnij przycisk zapisanych odpowiedzi, aby wstawić jedną. Pojawiają się tu tylko opublikowane odpowiedzi. Wszystko, co napisałeś, można zachować przyciskiem <strong>Zapisz to, co napisałeś, jako odpowiedź…</strong>; zostaje zapisane jako szkic i pojawia się na liście po opublikowaniu."
+    ],
+    "steps": [
+      "Odpowiedzi są przechowywane w przestrzeni Dokumentów zespołu. Jeśli jeszcze żadnej nie ma, naciśnij <strong>Utwórz przestrzeń odpowiedzi</strong> i nadaj jej nazwę. Gdy jest ich więcej, wybierz ją w <strong>Przestrzeń odpowiedzi</strong>.",
+      "Naciśnij <strong>Nowa odpowiedź</strong>, nadaj jej tytuł i wpisz treść, a potem naciśnij <strong>Zapisz odpowiedź</strong>. Odpowiedź napisana tutaj jest od razu opublikowana.",
+      "Aby przenieść odpowiedzi z innego miejsca, naciśnij <strong>Import</strong> i wybierz plik JSON z maksymalnie 1000 odpowiedziami i 2 MB. Zaimportowane odpowiedzi pozostają szkicami, dopóki ktoś ich nie opublikuje.",
+      "Użyj <strong>Szukaj odpowiedzi</strong>, aby znaleźć jedną. Naciśnij wiersz, aby ją edytować, albo <strong>Otwórz w Dokumentach</strong>, aby zobaczyć całą przestrzeń."
+    ],
+    "after": [
+      "Usuń dane klientów, zanim zapiszesz odpowiedź. Aby dodawać lub importować odpowiedzi, potrzebujesz prawa zapisu do przestrzeni."
     ]
   },
   "tasks": {
     "title": "Pilnuj ustaleń w Zadaniach",
     "text": [
-      "<strong>Zadania</strong> wymieniają działania, które zespół obiecał klientowi: oddzwonić w piątek, wysłać wycenę. Dodaj jedno z rekordu osoby lub firmy przez <strong>Następne kroki</strong> albo <strong>Dodaj kolejne działanie</strong>. Filtruj według <strong>Przypisane do</strong> i <strong>Pokaż</strong> — <strong>Otwarte</strong>, <strong>Zaległe</strong> lub <strong>Historia</strong> — a po otwarciu zadania naciśnij <strong>Oznacz jako zrobione</strong>, wybierz nową datę albo ustaw przypomnienie. Na iPhonie i Androidzie przeciągnij listę zadań w dół, aby ją odświeżyć."
+      "<strong>Zadania</strong> zawiera działania, które zespół obiecał klientowi: oddzwonić w piątek, wysłać ofertę."
+    ],
+    "steps": [
+      "Dodaj zadanie z karty osoby lub firmy przyciskiem <strong>Następne kroki</strong> albo <strong>Dodaj kolejne działanie</strong>. Podaj <strong>Następny krok</strong>, osobę, do której jest <strong>Przypisane do</strong>, i <strong>Nową datę</strong>. Na początku <strong>Ustaw przypomnienie</strong> jest włączone; wybierz <strong>Czas przypomnienia</strong>. Czasy używają strefy czasowej przeglądarki.",
+      "W <strong>Zadania</strong> filtruj według <strong>Przypisane do</strong> (<strong>Moje</strong>, <strong>Wszyscy</strong> albo jedna osoba) i <strong>Pokaż</strong> (<strong>Open</strong>, <strong>Zaległe</strong> albo <strong>Historia</strong>). Spóźnione terminy są oznaczone.",
+      "Otwórz zadanie, aby zobaczyć, komu jest przypisane, kiedy jest termin, jego przypomnienie i link do karty. Naciśnij <strong>Oznacz jako zrobione</strong> albo <strong>Wybierz nową datę</strong>, opcjonalnie napisz dlaczego, a potem <strong>Zapisz datę</strong>.",
+      "Aby zrezygnować z zadania, naciśnij <strong>Anuluj zadanie</strong>, podaj powód i naciśnij <strong>Potwierdź anulowanie</strong>. <strong>Historia</strong> pokazuje, kiedy zadanie powstało i co się w nim zmieniło."
+    ],
+    "after": [
+      "Przypomnienie to alert w Nessie dla osoby, do której jest przypisane zadanie. Nic nie jest wysyłane do klienta. Zmiana daty zastępuje wcześniejsze, nieprzeczytane przypomnienie.",
+      "Na iPhonie i Androidzie pociągnij listę zadań w dół, aby ją odświeżyć."
     ]
   },
   "tickets": {
@@ -431,6 +232,14 @@
         "meaning": "Ty odpowiedziałeś i czekasz na niego."
       },
       {
+        "term": "Odłożone",
+        "meaning": "Odłożone na później. Nowa wiadomość od klienta przywraca je do Wymaga odpowiedzi."
+      },
+      {
+        "term": "Do przydzielenia",
+        "meaning": "Wstrzymane do czasu przydzielenia. Agent nie odpowiada na nie automatycznie."
+      },
+      {
         "term": "Rozwiązane",
         "meaning": "Ktoś z zespołu oznaczył to jako zrobione."
       },
@@ -457,9 +266,10 @@
     "items": [
       "Każdy w zespole może połączyć kanał, dla siebie lub dla zespołu; Facebook i Instagram wymagają właściciela lub administratora organizacji. Na kanale połączonym jako <strong>Zespół</strong> wszyscy w zespole mogą odpowiadać, niezależnie od tego, komu przypisano rozmowę.",
       "Agent wysyła tylko ograniczoną liczbę automatycznych odpowiedzi na godzinę i na dzień do jednej rozmowy, a potem się wstrzymuje i o tym informuje.",
-      "Facebook, Instagram i WhatsApp pozwalają na odpowiedź tylko w ciągu 24 godzin od ostatniej wiadomości klienta. Pole odpowiedzi informuje, gdy to okno się zamknęło.",
+      "Facebook, Instagram i WhatsApp ograniczają, kiedy możesz odpowiedzieć. Agenci, a na WhatsAppie każdy, mają 24 godziny od ostatniej wiadomości klienta. Na Facebooku i Instagramie osoba może odpowiadać przez do siedmiu dni, jeśli na twoim serwerze Nessie działa funkcja Meta human agent. Pole odpowiedzi pokazuje, kiedy okno się zamknie; potem możesz tylko dodać notatkę.",
       "W sekcji Klienci otwórz <strong>Skrzynka odbiorcza</strong> › <strong>Konta</strong>. Twoje osobiste skrzynki pojawiają się obok kanałów zespołu, oznaczone jako <strong>Tylko ty</strong>. Otwórz menu skrzynki i wybierz <strong>Otwórz ustawienia skrzynki</strong>, aby nią zarządzać.",
-      "W ustawieniach skrzynki możesz zezwolić wybranemu agentowi na dostęp, przekazać własność innej osobie lub udostępnić skrzynkę zespołowi; zobacz <share>Udostępnij kanał swojemu zespołowi</share>. Nowy właściciel konta Gmail musi się zalogować."
+      "W ustawieniach skrzynki możesz zezwolić wybranemu agentowi na dostęp, przekazać własność innej osobie lub udostępnić skrzynkę zespołowi; zobacz <share>Udostępnij kanał swojemu zespołowi</share>. Nowy właściciel konta Gmail musi się zalogować.",
+      "Podłączona aplikacja AI może też działać z Clients; zobacz <connect>połącz aplikację AI</connect>."
     ]
   },
   "assignment": {
@@ -485,18 +295,70 @@
       "Osoby z dostępem do odczytu aktywności mogą ją otworzyć bez kontrolerów zarządzania agentami. Historia aktywności nie ma kompozytora wiadomości."
     ]
   },
-  "financeGeneralLedger": {
-    "title": "Księga główna",
-    "text": [
-      "Otwórz <strong>Administracja › Ustawienia finansów › Konfiguracja księgi głównej</strong> i wybierz walutę oraz datę rozpoczęcia. Tutaj dodaj konta. W sekcji <strong>Finance › General ledger</strong> zaksięguj salda otwarcia na ten dzień. Przed księgowaniem sprawdź zapisane dokumenty i kursy walut, w razie potrzeby odwróć zapisy i zamknij sprawdzony okres.",
-      "Przejrzyj propozycje programów w księdze głównej. Przed zamknięciem sprawdź niezaksięgowane dokumenty, a późniejsze korekty zaksięguj w otwartym okresie."
+  "calendars": {
+    "title": "Kalendarze obok rozmów",
+    "items": [
+      "Otwórz sekcję <strong>Calendars</strong> tuż nad <strong>Outbox</strong>. Sekcja jest domyślnie zwinięta i zapamiętuje Twój wybór na tym urządzeniu. Udostępniony kalendarz pokazuje uczestników.",
+      "Pod kalendarzem lista wyjaśnia, co oznacza każdy kolor.",
+      "Jeśli nie otrzymasz potwierdzenia utworzenia spotkania, sprawdź kalendarz przed ponownym wysłaniem zaproszeń."
     ]
   },
-  "financePayrollDetails": {
-    "title": "Sprawdź swoje dane płacowe",
+  "findConversation": {
+    "title": "Znajdź potrzebną rozmowę",
+    "steps": [
+      "Otwórz <strong>Skrzynka</strong> i wybierz <strong>Moje</strong>, <strong>Nieprzydzielone</strong> albo <strong>Wszystkie</strong>.",
+      "Przycisk na górze listy pokazuje stan i kolejność, na początku <strong>Open</strong> i <strong>Czeka najdłużej</strong>. Wybierz stan: <strong>Open</strong>, <strong>Wymaga odpowiedzi</strong>, <strong>Czeka na klienta</strong>, <strong>Odłożone</strong>, <strong>Do przydzielenia</strong>, <strong>Rozwiązane</strong>, <strong>Zamknięte po bezczynności</strong> albo <strong>Wszystkie stany</strong>.",
+      "Wybierz <strong>Czeka najdłużej</strong>, <strong>Najnowsze</strong> albo <strong>Najstarsze</strong>, aby ustawić kolejność, albo włącz <strong>Bez odpowiedzi</strong>.",
+      "Naciśnij ikonę lupy, wpisz w <strong>Szukaj rozmów</strong> i naciśnij Enter. Zamknij wyszukiwanie krzyżykiem (X)."
+    ],
+    "after": [
+      "Każdy zastosowany filtr pojawia się jako etykieta nad listą, na przykład zespół, przypisana osoba, konto, kontakt, etap albo twoje wyszukiwanie. Usuń etykietę, aby poszerzyć listę. Gdy nic nie pasuje, widzisz <strong>Brak rozmów spełniających ten widok.</strong>",
+      "Jeśli wybierzesz pojedyncze konto w <strong>Konta</strong>, jego adres pojawi się nad listą z <strong>Ustawienia kanału</strong>. Twoja kolejność jest zapamiętana w tej przeglądarce."
+    ]
+  },
+  "newMessage": {
+    "title": "Napisz do klienta, który nie napisał pierwszy",
     "text": [
-      "W sekcji <strong>Finanse › Moje wynagrodzenie i koszty › Moje dane</strong> potwierdź swoją tożsamość, aby wyświetlić aktualne dane płacowe. Wybierz <strong>Zgłoś pracownikowi płac zmianę</strong>, wybierz kategorię i wyślij prośbę. Wynik sprawdzisz w sekcji <strong>Prośby o zmianę</strong>. Pracownicy obsługi płac mogą przeglądać takie prośby w sekcji <strong>Osoby na liście płac</strong>.",
-      "Opisz we wniosku, co trzeba zmienić, i podaj datę obowiązywania zmiany, jeśli ją znasz. Oczekujący wniosek możesz wycofać."
+      "Przycisk na górze listy Skrzynki brzmi <strong>Nowy e-mail</strong>, <strong>Nowa wiadomość SMS</strong> albo <strong>Nowa wiadomość</strong>, gdy twój zespół może wysyłać oba. Pojawia się, gdy w zespole jest konto e-mail albo numer, z którego można wysyłać SMS-y. Aby użyć konkretnego, najpierw wybierz go w <strong>Konta</strong>."
+    ],
+    "steps": [
+      "Przy e-mailu wybierz <strong>Od</strong>, wpisz <strong>Adres e-mail</strong>, <strong>Temat</strong> i <strong>Wiadomość</strong>, w razie potrzeby dodaj pliki i naciśnij <strong>Wyślij</strong>.",
+      "Przy SMS-ie wybierz <strong>Od</strong>, wpisz <strong>Numer komórkowy</strong> z kodem kraju, na przykład +44 7700 900123, napisz <strong>Wiadomość</strong> (do 1600 znaków) i naciśnij <strong>Wyślij</strong>. Zespół płaci za niego z przedpłaconych kredytów."
+    ],
+    "after": [
+      "Rozmowa jest twoja, gdy zostanie wysłana. Do tego czasu to, co wpisałeś, jest zachowane jako szkic.",
+      "Jeśli brakuje przedpłaconego kredytu, dodaj kredyt i spróbuj ponownie. Jeśli klient ma już rozmowę, nic nie zostaje wysłane i możesz otworzyć tamtą rozmowę.",
+      "Aby ustawić nadawcę, zobacz <emailAddresses>adresy e-mail</emailAddresses> i <phoneNumbers>numery telefonów</phoneNumbers>."
+    ]
+  },
+  "replyDetails": {
+    "title": "Wybierz kanał, dodaj pliki i sprawdź dostarczenie",
+    "items": [
+      "Linia nad polem odpowiedzi zawiera <strong>Od</strong> i konto, z którego idzie odpowiedź. Gdy klient napisał na więcej niż jednym kanale, otwórz tę linię, aby wybrać; zaczyna się od kanału, którego klient użył ostatnio.",
+      "<strong>Dołącz pliki</strong> jest dostępne przy e-mailu i Facebooku. Instagram i wiadomości SMS nie przyjmują tu załączników.",
+      "Niektóre kanały ograniczają długość wiadomości. Gdy zbliżasz się do limitu, pojawia się licznik.",
+      "Pod każdą wysłaną przez ciebie wiadomością widzisz <strong>Oczekuje na wysłanie</strong>, <strong>Wysyłanie</strong>, <strong>Wysłane</strong>, <strong>Dostarczono</strong>, <strong>Przeczytano</strong>, <strong>Dostarczenie niepotwierdzone</strong> albo <strong>Wysłanie nieudane</strong>, o ile kanał to raportuje. E-mail nie daje potwierdzenia dostarczenia, więc pokazuje się jako wysłany.",
+      "Jeśli dostarczenie jest niepotwierdzone, naciśnij <strong>Sprawdź dostarczenie</strong> pod polem odpowiedzi. Sprawdza ponownie, bez wysyłania drugiej kopii. Jeśli wysłanie się nie powiodło, pokazany jest powód, a <strong>Edytuj i spróbuj ponownie</strong> przywraca wiadomość do edycji.",
+      "Naciśnij Ctrl i Enter, a na Macu Command i Enter, aby wysłać."
+    ]
+  },
+  "salesStages": {
+    "title": "Nazwij etapy sprzedaży",
+    "text": [
+      "Administratorzy zespołu ustawiają etapy w <strong>Administracja</strong> › <strong>Clients</strong> › <strong>Karty klientów</strong> › <strong>Cykl sprzedaży</strong>. Pozostali mogą je tylko czytać. Etapy zapisane na kartach w twoim CRM to osobna lista; zobacz <crm>przewodnik po CRM</crm>."
+    ],
+    "steps": [
+      "Dla każdego etapu ustaw <strong>Nazwa etapu</strong>, <strong>Kolor</strong>, <strong>Ikona</strong> i <strong>Kiedy używać tego etapu</strong>. Ostatnie pole to to, co agent czyta, gdy decyduje, na którym etapie jest relacja.",
+      "Użyj <strong>Przesuń w górę</strong> i <strong>Przesuń w dół</strong>, aby ustawić kolejność etapów, a <strong>Dodaj etap</strong> dla nowego.",
+      "Aby wycofać etap, naciśnij <strong>Zarchiwizuj etap</strong> i wybierz <strong>Przenieś obecne przypisania do</strong>, albo <strong>Archiwizuj tylko, jeśli nieużywany</strong>. <strong>Bez kontaktu</strong> i <strong>Skontaktowany · zimny</strong> nie mogą być zarchiwizowane.",
+      "Naciśnij <strong>Zapisz zmiany</strong>. Jeśli inny administrator w międzyczasie zmienił etapy, możesz ponownie zastosować swój tekst albo zachować obecne ustawienia."
+    ]
+  },
+  "phones": {
+    "title": "Używaj Clients w aplikacjach na telefon",
+    "items": [
+      "Na iPhonie, iPadzie i Androidzie Clients otwiera się jako natywne ekrany, w tym Dashboard, Skrzynka, Skrzynka wychodząca, kontakty, firmy, newslettery, formularze kontaktowe, wysyłka zbiorcza, poczta i kalendarz.",
+      "Naciśnij trzy kropki obok skrzynki w menu Clients, aby otworzyć jej ustawienia."
     ]
   }
 }

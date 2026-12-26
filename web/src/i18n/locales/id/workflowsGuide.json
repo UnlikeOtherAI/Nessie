@@ -1,0 +1,189 @@
+{
+  "purpose": {
+    "title": "Untuk apa alur kerja",
+    "text": [
+      "Alur kerja adalah rangkaian langkah tetap yang dijalankan Nessie sesuai urutan yang Anda gambar: mengambil halaman, memeriksa apakah halaman berubah, meminta agen memeriksanya, memposting pesan. Gunakan alur kerja jika pekerjaan yang sama harus terjadi dengan cara yang sama setiap kali.",
+      "Agar satu agen mengerjakan tugas dengan pengatur waktu atau setelah suatu peristiwa, <automations>pemicu</automations> sudah cukup."
+    ]
+  },
+  "where": {
+    "title": "Di mana menemukannya",
+    "items": [
+      "<strong>Admin</strong> → <strong>Otomatisasi</strong> → <strong>Alur kerja</strong> mencantumkan alur kerja. <strong>Alur kerja baru</strong> membuka perancang.",
+      "Buka alur kerja dalam daftar untuk melihat langkah dan instalasinya, lalu buka sebuah instalasi untuk melihat pemicu dan eksekusinya.",
+      "<strong>Apa yang gagal?</strong> di bagian atas daftar menampilkan eksekusi yang gagal dari setiap instalasi yang dapat Anda lihat.",
+      "Untuk pengiriman perangkat lunak ada perancang kedua, di bawah <strong>Dev</strong> → <strong>Pekerjaan</strong> → <strong>Alur kerja</strong>, dengan <strong>Terbitkan</strong> dan ketergantungan tiket. Lihat <factory>Pabrik perangkat lunak</factory>. Halaman ini membahas alur kerja di Otomatisasi.",
+      "Aplikasi ponsel dan tablet memiliki tab Alur kerja yang sama, dengan <strong>Alur kerja baru</strong>, <strong>Impor</strong>, dan perancangnya."
+    ]
+  },
+  "before": {
+    "title": "Sebelum Anda mulai",
+    "items": [
+      "Pemilik atau admin organisasi membuat, mengubah, memasang, dan menghapus alur kerja, serta menambahkan pemicu ke dalamnya. Anggota lain dapat membuka eksekusi yang gagal yang bisa mereka akses.",
+      "Langkah agen memerlukan agen dan saluran tempat ia bekerja. Lihat <agents>Agen</agents>."
+    ]
+  },
+  "draw": {
+    "title": "Gambar alur kerja",
+    "steps": [
+      "Buka <strong>Admin</strong> → <strong>Otomatisasi</strong> → <strong>Alur kerja</strong> lalu pilih <strong>Alur kerja baru</strong>.",
+      "Beri nama di kolom di bagian atas.",
+      "Tambahkan langkah pertama dari kotak di sebelah kiri kanvas, atau klik kanan kanvas. Di layar sentuh, tekan dan tahan. Alur kerja biasanya dimulai dengan langkah pemicu.",
+      "Tambahkan langkah berikutnya dengan <strong>+</strong> pada keluaran langkah sebelumnya. Langkah baru diletakkan setelahnya dan terhubung.",
+      "Pilih sebuah langkah untuk membuka <strong>Pengaturan langkah</strong>. Beri <strong>Nama</strong> dan isi kolom sesuai jenisnya.",
+      "Pilih <strong>Buat alur kerja</strong>. Sejak itu alur kerja menyimpan sendiri setiap kali Anda mengubahnya."
+    ],
+    "items": [
+      "<strong>Sambungan:</strong> seret dari keluaran sebuah langkah ke langkah berikutnya. Setiap langkah harus menjadi bagian dari satu rantai. Sebuah langkah memiliki satu sambungan keluar, kecuali pengklasifikasi, yang memiliki satu untuk setiap hasil. Cabang tidak boleh bertemu lagi dan rantai tidak boleh berputar.",
+      "<strong>Bergerak di sekitar:</strong> <strong>Pilih (V)</strong> menyeret langkah, dan <strong>Geser kanvas (H)</strong> menyeret kanvas. <strong>Tampilkan semua langkah</strong> menyesuaikan seluruh alur kerja ke layar.",
+      "<strong>Menghapus langkah:</strong> pilih langkah itu lalu pilih <strong>Hapus langkah</strong>, atau tekan Delete. Nessie bertanya dulu, karena tidak ada urungkan.",
+      "<strong>Di aplikasi ponsel:</strong> seret langkah untuk memindahkannya. Untuk menghubungkan dua langkah, ketuk keluaran langkah pertama lalu pilih langkah berikutnya dari daftar."
+    ],
+    "after": [
+      "Jika orang lain menyimpan alur kerja yang sama saat Anda menyunting, judulnya menampilkan <strong>Orang lain menyimpan alur kerja ini — kanvas Anda tetap disimpan</strong>. Pilih <strong>Simpan milik saya</strong> untuk menyimpan milik Anda, atau <strong>Ambil milik mereka</strong> untuk memuat milik mereka.",
+      "Anda juga dapat meminta Asisten Pribadi Anda menyusun alur kerja lalu membukanya di sini."
+    ]
+  },
+  "kinds": {
+    "title": "Jenis-jenis langkah",
+    "terms": [
+      {
+        "term": "Pemicu",
+        "meaning": "Menandai tempat alur kerja dimulai: peristiwa, interval, manual, terjadwal, atau webhook. Ini tidak memulai apa pun dengan sendirinya. Tambahkan jadwal, webhook, atau peristiwa yang sebenarnya ke <triggers>instalasi</triggers>."
+      },
+      {
+        "term": "Langkah agen",
+        "meaning": "Agen mengerjakan sebagian pekerjaan. Pilih agennya dan <strong>Saluran</strong>, tulis <strong>Instruksi</strong> dan, jika Anda mau, <strong>Subjek (opsional)</strong>, yaitu nama singkat untuk pekerjaan itu. Subjek tidak memulai utas baru: agen membalas di saluran."
+      },
+      {
+        "term": "Web Search dan Web Fetch",
+        "meaning": "Mencari di web dengan <strong>Kueri pencarian</strong>, atau membaca satu halaman di <strong>URL</strong>. Tidak ada agen yang terlibat."
+      },
+      {
+        "term": "State Get, State Put, dan Change Detect",
+        "meaning": "Menyimpan nilai di antara eksekusi di bawah <strong>Kunci state</strong>. State Get membacanya, State Put menyimpannya, dan Change Detect membandingkan <strong>Nilai untuk dibandingkan</strong> dengan yang tersimpan terakhir kali."
+      },
+      {
+        "term": "Message Send",
+        "meaning": "Memposting pesan tetap tanpa menjalankan agen. Langkah ini belum memiliki kolom sendiri: tambahkan <code>body</code> dan <code>channelId</code> di <strong>JSON lanjutan</strong>. Id saluran adalah bagian terakhir alamatnya."
+      },
+      {
+        "term": "Transformasi",
+        "meaning": "Menyusun ulang keluaran langkah sebelumnya dengan ekspresi JMESPath. Jalankan uji coba dulu, dan panel menampilkan setiap keluaran sebelumnya sehingga Anda dapat memilih kolom darinya."
+      },
+      {
+        "term": "Pengklasifikasi",
+        "meaning": "Mengajukan satu pertanyaan ke model dan mengarahkan eksekusi ke jalur sesuai jawabannya. Lihat <classify>Ajukan pertanyaan dan bercabang</classify>."
+      }
+    ],
+    "after": [
+      "Untuk meneruskan hasil dari satu langkah ke langkah berikutnya, gunakan <strong>Gunakan output langkah sebelumnya</strong> atau tempel token seperti <code>steps.STEP.output.result</code> dengan kurung kurawal ganda ke dalam sebuah kolom. Nessie mengisinya saat eksekusi berjalan.",
+      "Alur kerja yang diimpor juga dapat berisi langkah <strong>Luncurkan lingkungan</strong>."
+    ]
+  },
+  "classify": {
+    "title": "Ajukan pertanyaan dan bercabang",
+    "steps": [
+      "Tambahkan langkah <strong>Pengklasifikasi</strong> dan pilih jenis jawabannya: <strong>Pilih satu opsi</strong>, <strong>Ya atau tidak</strong>, atau <strong>Skor</strong>.",
+      "Tulis <strong>Pertanyaan</strong>. Biarkan <strong>Yang dibaca (opsional)</strong> kosong agar pengklasifikasi menerima masukan eksekusi dan keluaran setiap langkah sebelumnya.",
+      "Untuk <strong>Pilih satu opsi</strong>, sebutkan dua sampai 16 hasil dan jelaskan kapan memilih masing-masing. Atur <strong>Keyakinan minimum (%)</strong> untuk mengirim jawaban yang meragukan ke <strong>Tidak yakin</strong>. Pada 0, tebakan terbaik selalu diambil.",
+      "Untuk <strong>Ya atau tidak</strong>, atur <strong>Ya mulai dari (%)</strong> dan, jika membantu, jelaskan apa yang dihitung sebagai ya dan sebagai tidak.",
+      "Untuk <strong>Skor</strong>, jelaskan <strong>Skala</strong> dalam dua sampai sepuluh tingkat, dari yang terendah, lalu bagi 0 sampai 100 menjadi paling banyak delapan <strong>Rentang</strong>.",
+      "Untuk setiap hasil, pilih <strong>Lanjut di jalurnya sendiri</strong> atau <strong>Berhenti di sini</strong>. Setidaknya satu harus lanjut.",
+      "Tambahkan langkah setelah setiap hasil dengan <strong>+</strong> miliknya sendiri."
+    ],
+    "after": [
+      "Hanya langkah pada jalur yang dipilih yang berjalan. Langkah lain ditandai <strong>Dilewati</strong> dan eksekusi berlanjut."
+    ]
+  },
+  "test": {
+    "title": "Uji alur kerja",
+    "steps": [
+      "Di perancang, pilih <strong>Uji coba</strong>. Nessie menyimpan alur kerja, memasangnya jika belum terpasang, dan memulai eksekusi.",
+      "Pantau langkah di kanvas. Pilih sebuah langkah untuk melihat <strong>Uji coba terakhir</strong>-nya, dengan hasil, galat, dan keluarannya."
+    ],
+    "after": [
+      "Uji coba adalah eksekusi sungguhan. Pesan terkirim, agen bekerja, dan nilai yang tersimpan berubah. Arahkan ke saluran uji jika itu penting."
+    ]
+  },
+  "install": {
+    "title": "Pasang dan jalankan",
+    "text": [
+      "Alur kerja yang tersimpan tidak melakukan apa pun dengan sendirinya. Instalasi adalah salinan yang dapat berjalan dan tempat pemicu dipasang."
+    ],
+    "steps": [
+      "Buka alur kerja dalam daftar. Daftar menampilkan <strong>Draf</strong> sampai alur kerja itu memiliki instalasi.",
+      "Pilih <strong>Install</strong>.",
+      "Pada instalasi, pilih <strong>Mulai eksekusi</strong>.",
+      "Buka sebuah eksekusi di bawah <strong>Eksekusi</strong> untuk melihat <strong>Masukan eksekusi</strong>, <strong>Output eksekusi</strong>, dan apa yang dilakukan setiap langkah."
+    ],
+    "after": [
+      "Sebuah instalasi dapat berstatus <strong>Aktif</strong>, <strong>Dijeda</strong>, atau <strong>Dinonaktifkan</strong>. Kecuali aktif, eksekusi dan pemicunya tidak akan dimulai."
+    ]
+  },
+  "triggers": {
+    "title": "Mulai secara otomatis",
+    "steps": [
+      "Buka instalasi dan, di bawah <strong>Pemicu</strong>, pilih <strong>Tambah pemicu</strong>.",
+      "Pilih pemicu jadwal, interval, webhook, peristiwa, atau manual lalu isi.",
+      "Pilih <strong>Buat pemicu</strong>. Pemicu itu kini muncul pada instalasi; buka untuk melihat riwayatnya."
+    ],
+    "after": [
+      "Pengaturan untuk setiap jenis ada di <automations>Pemicu dan otomatisasi</automations>."
+    ]
+  },
+  "failed": {
+    "title": "Perbaiki eksekusi yang gagal atau terhambat",
+    "steps": [
+      "Pilih <strong>Apa yang gagal?</strong> di daftar alur kerja, atau buka eksekusi dari instalasinya.",
+      "Baca galat pada eksekusi dan pada langkah yang gagal. <strong>Masukan</strong> dan <strong>Keluaran</strong> menampilkan apa yang diterima dan dikembalikan langkah itu.",
+      "Perbaiki penyebabnya, lalu pilih <strong>Coba lagi</strong>. Nessie memulai eksekusi baru dan menampilkan eksekusi mana yang dicobanya ulang."
+    ],
+    "items": [
+      "<strong>Batalkan</strong> menghentikan eksekusi yang tertunda atau berjalan. Langkah yang belum dimulai tidak akan dimulai.",
+      "<strong>Blokir</strong> menahan langkah yang masih tertunda. Eksekusi menunggu ketika sampai di langkah itu.",
+      "<strong>Buka blokir</strong> membiarkan langkah yang terblokir berjalan.",
+      "<strong>Lewati</strong> melewati langkah yang tertunda atau terblokir."
+    ],
+    "after": [
+      "Kontrol ini untuk pemilik dan admin organisasi. Eksekusi yang gagal dengan <strong>Alur kerja ini berjalan sebagai layanan. Seseorang harus memulai alur kerja untuk menjalankan langkah agen ini.</strong> dimulai secara otomatis: pilih <strong>Mulai eksekusi</strong> untuk menjalankannya dengan izin Anda sendiri."
+    ]
+  },
+  "transfer": {
+    "title": "Ekspor, impor, dan hapus",
+    "steps": [
+      "Untuk menyimpan salinan atau memindahkan alur kerja, buka alur kerja itu dan pilih <strong>Ekspor</strong>. Anda mendapat berkas <code>.workflow.json</code>.",
+      "Untuk memasukkan alur kerja, pilih <strong>Impor</strong> di samping kolom pencarian dalam daftar alur kerja lalu pilih berkasnya. Alur kerja itu masuk sebagai draf.",
+      "Untuk menghapus draf, buka draf itu dan pilih <strong>Hapus</strong>. Alur kerja yang sudah dipasang tidak dapat dihapus."
+    ]
+  },
+  "words": {
+    "title": "Arti kata-katanya",
+    "terms": [
+      {
+        "term": "Draf",
+        "meaning": "Tersimpan, belum memiliki instalasi."
+      },
+      {
+        "term": "Aktif",
+        "meaning": "Sudah terpasang dan siap dijalankan. Daftar juga dapat menyebutkan berapa banyak instalasi yang aktif."
+      },
+      {
+        "term": "Status eksekusi",
+        "meaning": "<strong>Tertunda</strong>, <strong>Berjalan</strong>, <strong>Selesai</strong>, <strong>Gagal</strong>, atau <strong>Dibatalkan</strong>."
+      },
+      {
+        "term": "Status langkah",
+        "meaning": "Sama, tanpa Dibatalkan, ditambah <strong>Terhambat</strong>, yang menunggu seseorang, dan <strong>Dilewati</strong>, yang tidak berjalan."
+      }
+    ]
+  },
+  "good": {
+    "title": "Perlu diketahui",
+    "items": [
+      "Alur kerja termasuk dalam tim yang Anda pilih.",
+      "Langkah agen dalam eksekusi yang dimulai oleh seseorang memakai izin orang itu.",
+      "Untuk pekerjaan atas daftar banyak catatan, satu per satu, gunakan <taskSets>tugas batch</taskSets>."
+    ]
+  }
+}

@@ -1,0 +1,165 @@
+{
+  "purpose": {
+    "title": "Waarvoor het dient",
+    "text": [
+      "Beheerders bepalen wat het bedrijf voor zijn agents heeft gekoppeld, welke apps mensen mogen of moeten koppelen, en welke gekoppelde tools agents mogen gebruiken. Deze pagina gaat over die taken. Om zelf een dienst te koppelen, zie <connectApp>Een dienst koppelen in Apps</connectApp>."
+    ]
+  },
+  "where": {
+    "title": "Waar je het vindt",
+    "items": [
+      "<strong>Admin</strong> → <strong>Bedrijfsverbindingen</strong>: gedeelde postvakken, de startpagina van de browser en vergrendelde apps. Alleen eigenaars en beheerders van de organisatie.",
+      "<strong>Admin</strong> → <strong>Apps</strong>: een app vergrendelen of verplicht stellen.",
+      "<strong>Admin</strong> → <strong>Geavanceerd</strong> → <strong>Toolregister</strong>: tools goedkeuren of uitschakelen. Alleen eigenaars en beheerders van de organisatie."
+    ]
+  },
+  "company": {
+    "title": "Zie wat het bedrijf heeft gekoppeld",
+    "text": [
+      "Onder <strong>Accounts</strong> toont <strong>Bedrijfsverbindingen</strong> de accounts van het team waarin je werkt en die van de hele organisatie. Elke rij zegt van wie het account is."
+    ],
+    "steps": [
+      "Open <strong>Admin</strong> → <strong>Bedrijfsverbindingen</strong>.",
+      "Selecteer een account om de pagina ervan te openen.",
+      "Gebruik <strong>Agents met toegang</strong> om te kiezen welke agents ermee mogen werken, <strong>Toegang controleren</strong> om één agent stap voor stap te testen, en <strong>Gebruikt in</strong> om te zien wat zou stoppen met werken als het account werd verwijderd."
+    ],
+    "after": [
+      "Om de koppelingen van een ander team te zien, schakel je naar dat team. Stopt een koppeling met werken, zie <repair>Een dienst repareren of verbreken</repair>."
+    ]
+  },
+  "mailbox": {
+    "title": "Een gedeeld postvak koppelen",
+    "text": [
+      "Een gedeeld postvak is er een zoals support@ of hello@ dat het team al gebruikt. Agents lezen het en antwoorden er direct vanuit; er wordt niets in Nessie gekopieerd."
+    ],
+    "steps": [
+      "Open <strong>Admin</strong> → <strong>Bedrijfsverbindingen</strong> en zoek <strong>Gedeelde postvakken voor</strong> je team.",
+      "Vul het adres van het postvak in en ga verder. Nessie zoekt de instellingen van de mailserver op. Meld je aan bij de aanbieder, of vul het wachtwoord of app-wachtwoord in dat wordt gevraagd.",
+      "Open het nieuwe postvak in de lijst en zet de agents aan die het mogen gebruiken."
+    ],
+    "after": [
+      "Een agent heeft ook de postvakhulpmiddelen nodig die in zijn eigen toollijst aan staan. Toegang tot een postvak zegt welk postvak hij mag gebruiken; de tooltoggle zegt of hij postvakken überhaupt mag gebruiken.",
+      "Een zakelijk e-mailadres dat Nessie levert, wordt elders ingesteld; zie <emailAddresses>Zakelijke e-mailadressen</emailAddresses>. Voor Gmail- en Drive-accounts, zie <google>Google Workspace</google>."
+    ]
+  },
+  "browser": {
+    "title": "De startpagina van de cloudbrowser instellen",
+    "text": [
+      "Nessie levert de cloudbrowser; er is geen account om te koppelen. Het gedeelte <strong>Browser</strong> van <strong>Bedrijfsverbindingen</strong> zegt of cloudbrowsers zijn gekoppeld en, als er een prijs is ingesteld, wat een minuut kost."
+    ],
+    "steps": [
+      "Zoek in het gedeelte <strong>Browser</strong> de <strong>Startpagina voor de hele organisatie</strong> of de startpagina voor je team.",
+      "Vul een openbaar webadres in. Daar opent een browser voordat een agent ergens anders naartoe gaat. Laat het veld leeg om het niveau erboven te volgen."
+    ],
+    "after": [
+      "Browsertijd wordt betaald met vooruitbetaalde credits; zie <billing>Credits en facturering</billing>. Voor het gebruik van een browser met een agent, zie <browsers>Browsers</browsers>."
+    ]
+  },
+  "locked": {
+    "title": "Een app vergrendelen",
+    "text": [
+      "Leden kunnen een vergrendelde app zelf niet koppelen. Accounts die al gekoppeld zijn, blijven werken totdat iemand ze verwijdert."
+    ],
+    "steps": [
+      "Open <strong>Apps</strong>, open de app en ga naar <strong>Beheren</strong>.",
+      "Druk op <strong>Vergrendelen voor je organisatie</strong> en bevestig."
+    ],
+    "after": [
+      "De apps die je hebt vergrendeld, staan onder <strong>Vergrendelde apps</strong> bij <strong>Bedrijfsverbindingen</strong>, waar je ze weer kunt ontgrendelen. De mensen die een Nessie beheren, kunnen een app ook voor elke organisatie erop vergrendelen, en alleen zij kunnen die vergrendeling opheffen.",
+      "Een app die zegt dat hij voor je organisatie is geblokkeerd, kan helemaal niet worden gekoppeld."
+    ]
+  },
+  "required": {
+    "title": "Een app verplicht stellen",
+    "text": [
+      "Elke persoon wordt gevraagd een verplichte app met het eigen account te koppelen. Eigenaars en beheerders van een team kunnen een app voor hun team verplicht stellen. Eigenaars en beheerders van de organisatie kunnen hem ook verplicht stellen voor de hele organisatie of voor een project."
+    ],
+    "steps": [
+      "Open <strong>Apps</strong> en open de app.",
+      "Heeft de app al een account, open dan <strong>Accounts</strong>. Anders druk je op <strong>Koppelen voor jou</strong> en laat je <strong>Wie het mag gebruiken</strong> op <strong>Alleen jij</strong> staan.",
+      "Zet <strong>Verplicht voor het hele team</strong>, <strong>Verplicht voor de hele organisatie</strong> of <strong>Verplicht voor een project</strong> aan. Kies bij een project eerst het project.",
+      "Wijzig, als je wilt, de <strong>Prioriteit</strong>. Lagere nummers staan eerst in de lijst."
+    ],
+    "after": [
+      "De schakelaar wordt direct opgeslagen, of je de app daarna zelf koppelt of niet. Apps die in Nessie zijn ingebouwd, kunnen niet verplicht worden gesteld.",
+      "Een persoon die een verplichte app nog niet heeft gekoppeld, ziet <strong>Vereiste acties</strong> bij aanmelden of herladen, met bij elke app <strong>Koppelen</strong>. Die persoon kan het sluiten en ziet het later weer. Een projectvereiste bereikt de leden van dat project. Gasten worden niet gevraagd."
+    ]
+  },
+  "registry": {
+    "title": "Het toolregister doorzoeken",
+    "text": [
+      "Het register toont elke tool die een agent kan krijgen: die welke Nessie levert, die welke uit gekoppelde apps komen en die uit een gekoppelde sessie."
+    ],
+    "steps": [
+      "Open <strong>Admin</strong> → <strong>Geavanceerd</strong> → <strong>Toolregister</strong>.",
+      "Beperk de lijst met de tabbladen <strong>Alles</strong>, <strong>Ingebouwd</strong>, <strong>Aangepast</strong>, <strong>Apps</strong> en <strong>Sessie</strong>, het statusfilter of <strong>Tools zoeken</strong>.",
+      "Selecteer een tool om te lezen wat hij doet en welke agents hem mogen gebruiken."
+    ]
+  },
+  "approve": {
+    "title": "Een gekoppelde tool goedkeuren of uitschakelen",
+    "text": [
+      "Een tool uit een app die voor een team, project of organisatie is gekoppeld, wacht op een beoordeling voordat een agent hem kan aanroepen. Verandert de app later wat een tool doet, dan wacht hij opnieuw. Ingebouwde tools worden hier niet beoordeeld."
+    ],
+    "steps": [
+      "Kies in het register <strong>In afwachting van beoordeling</strong> in het statusfilter.",
+      "Open een tool, lees wat hij doet, en druk op <strong>Goedkeuren</strong> of <strong>Uitschakelen</strong>.",
+      "Om er meerdere tegelijk over te beslissen, vink je ze aan in de lijst, druk je op <strong>Geselecteerde tools beoordelen</strong> en dan op <strong>Geselecteerde goedkeuren</strong> of <strong>Geselecteerde uitschakelen</strong>."
+    ],
+    "after": [
+      "Controleer wat elke tool doet voordat je hem goedkeurt. Sommige kunnen gegevens wijzigen of verwijderen. Geen enkele agent kan een uitgeschakelde tool aanroepen. Het tabblad <strong>Beheren</strong> van een app biedt ook aan zijn nieuwe mogelijkheden te beoordelen."
+    ]
+  },
+  "agents": {
+    "title": "Kies welke agents een tool krijgen",
+    "text": [
+      "Een tool goedkeuren geeft hem niet altijd aan een agent. Wat je daarna doet, hangt af van wat de pagina van de tool onder <strong>Toegang van agents</strong> zegt."
+    ],
+    "items": [
+      "Staat de tool standaard uit, zet dan de rij van elke agent die hem moet hebben aan. Een rij uitzetten haalt alleen die machtiging weg.",
+      "Kies anders de tool op de eigen pagina van elke agent, bij de rest van diens tools. Zie <agentAccess>Een agent toegang geven</agentAccess>."
+    ],
+    "after": [
+      "De pagina van een app toont onder <strong>Agents met toegang</strong> wie hem kan gebruiken. De persoonlijke assistent heeft altijd elke ingebouwde tool waarvoor hij in aanmerking komt."
+    ]
+  },
+  "overrides": {
+    "title": "Zie wat een team voor zichzelf instelt",
+    "text": [
+      "Open <strong>Admin</strong> → <strong>Teams</strong>, open het team en kies <strong>Overschrijvingen</strong>. Het toont de waarden die voor het team gelden, waaronder <strong>Gekoppelde mailboxen</strong>, <strong>Browsertoegang</strong> en <strong>Startpagina</strong>. Elke rij opent de pagina waar de instelling wordt gewijzigd. Het tabblad is alleen ingevuld voor het team waarin je werkt. Zie <teams>Teams en je organisatie</teams>."
+    ]
+  },
+  "words": {
+    "title": "Wat de woorden betekenen",
+    "terms": [
+      {
+        "term": "In afwachting van beoordeling",
+        "meaning": "De tool wacht op een beheerder. Geen enkele agent kan hem nog aanroepen."
+      },
+      {
+        "term": "Actief",
+        "meaning": "De tool is goedgekeurd of wordt met Nessie geleverd. Een agent die hem heeft gekregen, kan hem aanroepen."
+      },
+      {
+        "term": "Uitgeschakeld",
+        "meaning": "Geen enkele agent kan de tool aanroepen."
+      },
+      {
+        "term": "Vergrendeld",
+        "meaning": "Leden kunnen de app zelf niet koppelen. Bestaande accounts blijven werken."
+      },
+      {
+        "term": "Verplicht",
+        "meaning": "Elke persoon die onder de verplichting valt, wordt gevraagd zijn eigen account te koppelen."
+      }
+    ]
+  },
+  "good": {
+    "title": "Goed om te weten",
+    "items": [
+      "Bedrijfsverbindingen zijn de diensten waarbij het bedrijf is aangemeld. Apps is de catalogus van diensten die kunnen worden gekoppeld.",
+      "De koppelingen van een ander team worden pas getoond als je naar dat team schakelt.",
+      "Een app verplicht stellen koppelt hem voor niemand: elke persoon meldt zich aan met het eigen account."
+    ]
+  }
+}

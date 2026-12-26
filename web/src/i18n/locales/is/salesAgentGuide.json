@@ -48,7 +48,7 @@
   "where": {
     "title": "Hvar þetta er",
     "items": [
-      "Umboðsmaðurinn: <strong>Stjórnun</strong> › <strong>Umboðsmenn</strong> › <strong>Sameiginlegir</strong>, síðan flipana <strong>Aðgangur</strong> og <strong>Stillingar</strong>.",
+      "Umboðsmaðurinn: <strong>Admin</strong> › <strong>Umboðsmenn</strong> › <strong>Shared</strong>, síðan flipinn <strong>Um</strong>, og <strong>Ítarlegt</strong> → <strong>Access</strong>.",
       "Uppsprettan: <strong>Skjöl</strong>, mappan með listanum þínum, síðan <strong>Deiling og stillingar</strong>.",
       "Rásin: <strong>Stjórnun</strong> › <strong>Viðskiptavinir</strong>, síðan síða rásarinnar.",
       "Niðurstaðan: <strong>Viðskiptavinir</strong> › <strong>Útsendingarhólf</strong> › <strong>Til yfirferðar</strong>, og skrárnar í <strong>Viðskiptavinir</strong> › <strong>Tengiliðir</strong> og <strong>Fyrirtæki</strong>."
@@ -95,7 +95,7 @@
     "steps": [
       "Opnaðu <strong>Skjöl</strong> og möppuna sem geymir listann og tilboðsskjalið þitt.",
       "Opnaðu <strong>Deiling og stillingar</strong>. Undir <strong>Umboðsmenn með aðgang</strong> velurðu umboðsmanninn og bíður þar til <strong>Vista…</strong> hverfur.",
-      "Á flipanum <strong>Aðgangur</strong> hjá umboðsmanninum athugarðu að verkfærin <strong>Þekkingargrunnur</strong> og <strong>Spreadsheet</strong> séu kveikt. Án þeirra getur umboðsmaðurinn ekki opnað möppuna sem hann fékk."
+      "Undir <strong>Ítarlegt</strong> → <strong>Access</strong> hjá umboðsmanninum skaltu athuga að verkfærin <strong>Knowledge base</strong> og <strong>Spreadsheet</strong> séu kveikt. Án þeirra getur umboðsmaðurinn ekki opnað möppuna sem hann fékk."
     ],
     "after": [
       "Deildu þeirri einu möppu sem verkið þarfnast, ekki heilu svæði. Umboðsmaðurinn sér aðeins það sem þú deilir með honum."
@@ -104,7 +104,7 @@
   "research": {
     "title": "Leyfðu honum að rannsaka",
     "text": [
-      "Á flipanum <strong>Aðgangur</strong> hjá umboðsmanninum leitarðu í verkfærunum að <strong>web</strong> og kveikir á <strong>Web Search</strong> og <strong>Web Fetch</strong>. Það nægir til að lesa vefsíður fyrirtækja, skrár og opinberar fyrirtækjaskrár."
+      "Undir <strong>Ítarlegt</strong> → <strong>Access</strong> hjá umboðsmanninum skaltu leita í verkfærunum að <strong>web</strong> og kveikja á <strong>Web Search</strong> og <strong>Web Fetch</strong>. Það nægir til að lesa vefsíður fyrirtækja, skrár og opinberar fyrirtækjaskrár."
     ],
     "after": [
       "Vefsíða sem krefst innskráningar, eða sýnir ekki efni sitt við einfalda sókn, þarfnast vafra. Það er sérstök veiting frá eiganda eða stjórnanda: sjá <browsers>Umboðsmenn með vöfrum</browsers>."
@@ -113,7 +113,7 @@
   "crm": {
     "title": "Leyfðu honum að geyma það sem hann finnur",
     "steps": [
-      "Á flipanum <strong>Aðgangur</strong> hjá umboðsmanninum finnurðu kaflann <strong>DeepCRM</strong>.",
+      "Undir <strong>Ítarlegt</strong> → <strong>Access</strong> hjá umboðsmanninum skaltu finna hlutann <strong>DeepCRM</strong>.",
       "Kveiktu á hópunum til að lesa skrár og til að búa til og uppfæra skrár og minnispunkta. Láttu eyðingu vera slökkta.",
       "Verkfæri merkt <strong>Slökkt þar til eigandi eða stjórnandi veitir það</strong> þarfnast annars þeirra til að kveikja á því."
     ],

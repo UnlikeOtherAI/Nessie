@@ -2,6 +2,14 @@
   "docs": {
     "sidebar": "Dokumentation",
     "categories": {
+      "tutorials": {
+        "label": "Vejledninger",
+        "summary": "Trin-for-trin-gennemgange af de første opgaver, et nyt team laver i Nessie."
+      },
+      "chat": {
+        "label": "Teamchat",
+        "summary": "Tal i kanaler og direkte beskeder, ring til hinanden, og følg med i post og ulæste samtaler."
+      },
       "agents": {
         "label": "Agenter",
         "summary": "Opret agenter, tal med dem, og sæt dem i arbejde med planer og begivenheder."
@@ -18,13 +26,21 @@
         "label": "Kunder og salg",
         "summary": "Svar kunder på alle kanaler, hold CRM’et, og nå ud til lister."
       },
+      "finance": {
+        "label": "Økonomi",
+        "summary": "Hold kassebogen, send fakturaer, betal leverandører, kør lønning og luk måneden."
+      },
       "computers": {
         "label": "Computere",
         "summary": "Giv agenter en rigtig computer, og lad dem køre på AI-modeller, du allerede har."
       },
+      "admin": {
+        "label": "Administration",
+        "summary": "Administrér personer, teams, sikkerhed, AI-modeller og fakturering for din organisation."
+      },
       "connect": {
         "label": "Installér og forbind",
-        "summary": "Installér Nessie, brug dens API, og forbind ChatGPT, Claude og MCP-værktøjer."
+        "summary": "Installér Nessie, lær at finde rundt, brug dets API, og forbind ChatGPT, Claude og MCP-værktøjer."
       }
     },
     "menu": {
@@ -51,6 +67,11 @@
       "navLabel": "CRM og kundekanaler",
       "title": "Et CRM og alle kundekanaler, delt med dine agenter",
       "summary": "Ét CRM til personer og agenter med websitechat, sms, Facebook, Instagram, fælles postkasser, nyhedsbreve og sociale medier."
+    },
+    "teamFinance": {
+      "navLabel": "Teamøkonomi",
+      "title": "Før teamets bøger med Nessie Økonomi",
+      "summary": "Se hvad en kunde stadig skylder, find kvitteringen bag en udgift, og afstem bøgerne med en kontoudskrift."
     },
     "employees": {
       "navLabel": "Digitale medarbejdere",
@@ -287,15 +308,230 @@
       "title": "Kundesupport, der svarer ud fra det, du ved",
       "summary": "Alle kundekanaler i én indbakke. En agent svarer ud fra de dokumenter, du har valgt, på kundens sprog og giver samtalen videre til en person, når den er usikker."
     },
-    "teamFinance": {
-      "navLabel": "Teamøkonomi",
-      "title": "Før teamets bøger med Nessie Økonomi",
-      "summary": "Se hvad en kunde stadig skylder, find kvitteringen bag en udgift, og afstem bøgerne med en kontoudskrift."
-    },
     "inboxGuide": {
       "navLabel": "Indbakke",
       "title": "E-mail og ulæste samtaler i Indbakke",
       "summary": "Forbind postkasser, sortér og besvar e-mail, indhent svar, og gør beskeder til arbejde."
+    },
+    "financeGuide": {
+      "navLabel": "Økonomi",
+      "title": "Hold styr på dit teams pengeregnskab",
+      "summary": "Åbn Økonomi, accepter vilkårene, vælg hvem der må bruge bøgerne, og opsæt dine virksomheder."
+    },
+    "financeCash": {
+      "navLabel": "Kassebog",
+      "title": "Registrér penge og gem kvitteringer",
+      "summary": "Tilføj konti, registrér transaktioner, arkivér kvitteringer, brug skabeloner og planer, og ret fejl."
+    },
+    "financeBank": {
+      "navLabel": "Bank og afstemning",
+      "title": "Kontrollér dine bøger mod banken",
+      "summary": "Forbind en bank for at se saldi, importér kontoudskrifter, match linjer og luk perioden."
+    },
+    "financeSuppliers": {
+      "navLabel": "Leverandører og regninger",
+      "title": "Hold styr på leverandørregninger og det, du skylder",
+      "summary": "Tilføj leverandører, registrér regninger, betalinger og kreditnotaer, og se, hvad der forfalder."
+    },
+    "financeInvoicing": {
+      "navLabel": "Fakturaer og betalinger",
+      "title": "Fakturér kunder og registrér, hvad de betaler",
+      "summary": "Opsæt dine udstedersoplysninger, udsted nummererede fakturaer og kreditnotaer, registrér betalinger og se, hvad hver kunde skylder."
+    },
+    "financeLedger": {
+      "navLabel": "Hovedbog og rapporter",
+      "title": "Før bøgerne, kør rapporter og luk måneden",
+      "summary": "Opsæt hovedbogen, bogfør poster, læs kontant- og regnskabsrapporter, og send din revisor månedens poster."
+    },
+    "financePayroll": {
+      "navLabel": "Lønning",
+      "title": "Kør løn",
+      "summary": "Opsæt arbejdsgivere og lønroller, kør og godkend løn, udsted lønsedler og registrér, hvem der er blevet betalt."
+    },
+    "financeCompliance": {
+      "navLabel": "Overholdelse og registre",
+      "title": "Hold styr på indberetningsfrister og registerændringer",
+      "summary": "Hold hver virksomheds indberetningsfrister med påmindelser, følg de nationale registre og slå op, hvad hvert land kræver."
+    },
+    "financeAgents": {
+      "navLabel": "Agenter og godkendelser",
+      "title": "Brug agenter og forbundne programmer med Økonomi",
+      "summary": "Godkend det, et program foreslår, forbind Xero, sæt CFO-agenten i arbejde og brug Økonomi fra Claude eller ChatGPT."
+    },
+    "channelsGuide": {
+      "navLabel": "Kanaler og beskeder",
+      "title": "Tal med dit team i kanaler og direkte beskeder",
+      "summary": "Opret og deltag i kanaler, send direkte beskeder, svar i tråde, og vælg hvordan agenter svarer."
+    },
+    "callsGuide": {
+      "navLabel": "Opkald",
+      "title": "Start og besvar opkald",
+      "summary": "Ring til personerne i en samtale, besvar eller afvis opkald, og vælg Google Meet, Jitsi eller Microsoft Teams."
+    },
+    "workflowsGuide": {
+      "navLabel": "Arbejdsgange",
+      "title": "Kør en fast række trin med en arbejdsgang",
+      "summary": "Tegn, test, installér og kør arbejdsgange i Nessie, start dem automatisk, og ret en kørsel, der fejlede."
+    },
+    "taskSetsGuide": {
+      "navLabel": "Batchjob",
+      "title": "Gennemgå en liste med et batchjob",
+      "summary": "Giv en model en fil eller en liste med emner, lad den gennemgå dem ét ad gangen, og gem hvert resultat."
+    },
+    "emailAddressesGuide": {
+      "navLabel": "E-mail og signaturer",
+      "title": "Opsæt virksomhedens e-mailadresser og signaturer",
+      "summary": "Tilføj teamets e-mailadresser, vælg hvem der bruger dem, og giv udgående e-mail en virksomhedssignatur."
+    },
+    "phoneNumbersGuide": {
+      "navLabel": "Telefonnumre",
+      "title": "Administrér telefonnumre, sms'er og opkald",
+      "summary": "Tilføj et virksomhedstelefonnummer, vælg hvem der besvarer dets sms'er og opkald, og se, hvad opkald koster."
+    },
+    "contactFormsGuide": {
+      "navLabel": "Kontaktformularer",
+      "title": "Modtag beskeder med en kontaktformular",
+      "summary": "Byg en kontaktformular til dit website, og læs de beskeder, folk sender gennem den."
+    },
+    "deepwaterGuide": {
+      "navLabel": "Research med DeepWater",
+      "title": "Undersøg et spørgsmål med DeepWater",
+      "summary": "Aftal med DeepWater, hvad der skal undersøges, følg dens fremskridt, og læs derefter rapporten og kontrollér kilderne i Dokumenter."
+    },
+    "aiModelsGuide": {
+      "navLabel": "AI-modeller og omkostninger",
+      "title": "Vælg AI-modeller, og se, hvad de koster",
+      "summary": "Hvad hvert modelniveau kører på og koster, hvor modellerne kører, hvem der må vælge et niveau, og brug af din egen AI-plan eller computer."
+    },
+    "connectionsGuide": {
+      "navLabel": "Forbindelser og værktøjer",
+      "title": "Administrér virksomhedens forbindelser, apps og værktøjer",
+      "summary": "Til administratorer: se hvad virksomheden har forbundet, lås eller kræv apps, og vælg hvilke værktøjer agenter må bruge."
+    },
+    "personalAssistant": {
+      "navLabel": "Personlig assistent",
+      "title": "Arbejd med din personlige assistent",
+      "summary": "Bed din egen assistent om at finde, skrive, planlægge og følge op på ting med dine tilladelser."
+    },
+    "teamsGuide": {
+      "navLabel": "Teams og organisation",
+      "title": "Administrér din organisation og dens teams",
+      "summary": "Opret og omdøb teams, angiv din organisations logo, tidszone og tema, brug din egen teamadresse, og slet et team."
+    },
+    "securityGuide": {
+      "navLabel": "Sikkerhed",
+      "title": "Hold din konto og dit team sikre",
+      "summary": "Administrér sessioner, adgangsnøgler og parrede programmer, kontrollér revisionsloggen og styr deling af dokumenter via link."
+    },
+    "deepTestGuide": {
+      "navLabel": "DeepTest-sikkerhedsgennemgange",
+      "title": "Kør en sikkerhedsgennemgang af et repository",
+      "summary": "Bekræft din identitet, underskriv aftalen, lad DeepTest gennemgå et repository, og læs, hvad den finder."
+    },
+    "desktopAppGuide": {
+      "navLabel": "Desktop-app",
+      "title": "Brug Nessie Desktop på en Mac eller Windows-pc",
+      "summary": "Installér Nessies desktop-app, se hvad den tilføjer i forhold til browseren, og opdatér, udrul eller fjern den."
+    },
+    "googleWorkspaceGuide": {
+      "navLabel": "Google Workspace",
+      "title": "Forbind Google Workspace",
+      "summary": "Forbind din Google-konto, og vælg hvad agenter må gøre i Gmail, Kalender, Meet, Kontakter, Drev, Docs, Sheets og Slides."
+    },
+    "firstCustomerTutorial": {
+      "navLabel": "Besvar kunder",
+      "title": "Besvar kunder fra én indbakke",
+      "summary": "Sæt en chatboble på dit website, lad en agent svare ud fra dine egne noter, og overtag derefter samtalen og svar i Kunder-indbakken."
+    },
+    "firstOutreachTutorial": {
+      "navLabel": "Skriv til en kontaktliste",
+      "title": "Send én besked til en liste med kontakter",
+      "summary": "Tilføj kontakter til en liste, skriv én e-mail, kontrollér hvem der får den, send den, og kontrollér, hvad der blev sendt."
+    },
+    "firstNewsletterTutorial": {
+      "navLabel": "Send et nyhedsbrev",
+      "title": "Send dit første nyhedsbrev",
+      "summary": "Opsæt en afsender og en tilmeldingsformular, design en e-mail, test den, send den og læs resultaterne."
+    },
+    "firstAgentTutorial": {
+      "navLabel": "Opret din første agent",
+      "title": "Opret din første agent, og giv den en opgave",
+      "summary": "Opret en agent, tilføj den til en kanal, bed den om én ting, og læs dens svar."
+    },
+    "scheduledAgentTutorial": {
+      "navLabel": "Planlæg en agent",
+      "title": "Lad en agent gøre noget efter en plan",
+      "summary": "Lad en agent poste et resumé hver hverdagsmorgen, test det én gang, og find dens kørsler."
+    },
+    "agentApprovalsTutorial": {
+      "navLabel": "Godkend en agents arbejde",
+      "title": "Sæt en agent til at spørge, før den handler",
+      "summary": "Lad en agent skrive e-mails, der først sendes, når du godkender dem, og find dine tidligere beslutninger."
+    },
+    "siteAgentsGuide": {
+      "navLabel": "Website-agenter",
+      "title": "Tilføj en website-agent til dit website",
+      "summary": "Opsæt en chatassistent til dit website, installér dens script, styr hvem der må bruge den, og lær den procedurer."
+    },
+    "firstInvoiceTutorial": {
+      "navLabel": "Send en faktura",
+      "title": "Send din første faktura, og registrér betalingen",
+      "summary": "Opsæt din virksomhed, udsted og e-mail én faktura, og registrér pengene, når de kommer."
+    },
+    "firstBooksTutorial": {
+      "navLabel": "Før en kassebog",
+      "title": "Før en kassebog, og kontrollér den mod banken",
+      "summary": "Tilføj en konto, registrér to transaktioner med en kvittering, og importér, match og luk derefter et kontoudskrift."
+    },
+    "connectAiAppTutorial": {
+      "navLabel": "Brug Nessie fra Claude",
+      "title": "Brug Nessie fra Claude",
+      "summary": "Forbind Claude til Nessie, vælg hvad den må gøre, spørg den om dit teams arbejde, og lad den oprette en opgave."
+    },
+    "firstProjectTutorial": {
+      "navLabel": "Planlæg arbejde på en tavle",
+      "title": "Planlæg arbejde på en tavle, og overdrag en opgave til en agent",
+      "summary": "Opret et projekt og en tavle, tilføj tre opgaver, flyt én, og lad en agent arbejde på en anden."
+    },
+    "firstKnowledgeSpaceTutorial": {
+      "navLabel": "Del dine dokumenter",
+      "title": "Læg dine dokumenter, hvor teamet og agenterne kan bruge dem",
+      "summary": "Opret et delt område, tilføj en side og en fil, lad en kollega og en agent ind, og stil et spørgsmål."
+    },
+    "firstWorkflowTutorial": {
+      "navLabel": "Automatisér med en arbejdsgang",
+      "title": "Automatisér en rutine med en arbejdsgang",
+      "summary": "Tegn en arbejdsgang i to trin, der læser en webside, og lad en agent opsummere den, og test og kør den derefter."
+    },
+    "firstTeamTutorial": {
+      "navLabel": "Opsæt dit team",
+      "title": "Opsæt dit team, og inviter personer",
+      "summary": "Giv dit team et navn og et billede, inviter to kolleger, og opsæt din egen profil."
+    },
+    "firstChannelTutorial": {
+      "navLabel": "Start en kanal",
+      "title": "Start en kanal, tal og ring",
+      "summary": "Opret en kanal, tilføj personer, svar i en tråd, send en direkte besked, og start et opkald."
+    },
+    "modelsAndCostTutorial": {
+      "navLabel": "Modeller og omkostninger",
+      "title": "Vælg AI-modelniveauer, og styr omkostningerne",
+      "summary": "Sammenlign modelniveauer, begræns de dyre, sæt en agents niveau, og se, hvad der blev brugt."
+    },
+    "firstComputerTutorial": {
+      "navLabel": "Forbind en computer",
+      "title": "Forbind en Nessie Computer, og lad en agent bruge den",
+      "summary": "Installér Nessie Computer på en Mac eller Windows-pc, lad én agent bruge den, og se den fil, agenten udkaster der."
+    },
+    "firstCodingTicketTutorial": {
+      "navLabel": "Kod en opgave med en agent",
+      "title": "Lad en agent skrive kode til en opgave",
+      "summary": "Skriv en opgave, lad en agent starte en kodesession på din computer, følg den, og gennemgå pull requesten."
+    },
+    "ownAiModelTutorial": {
+      "navLabel": "Kør din egen AI-model",
+      "title": "Kør en agent på en model på din egen computer",
+      "summary": "Kør en lille model med Ollama på din egen computer, vælg den til én agent, og kontrollér, at din computer skrev svaret."
     }
   }
 }

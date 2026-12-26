@@ -1,0 +1,153 @@
+{
+  "intro": "DeepWater researches a question on the public web and writes a report with its sources. Use it when a question needs more reading than a quick answer in a conversation. You agree what it should look into before the research starts, and the report is saved in Documents.",
+  "sections": {
+    "find": {
+      "title": "Where to find it",
+      "items": [
+        "In a conversation or a reply thread, press the <strong>Research with DeepWater</strong> button beside the message box. Anything you have typed becomes the question, and the result comes back to that conversation.",
+        "Open <strong>Docs</strong> and choose <strong>Research</strong> to see every research you may see, newest first. <strong>New research</strong> there sends its result to your <assistant>Personal Assistant</assistant> conversation. The <strong>Research</strong> entry appears while DeepWater is on for your team.",
+        "In the phone apps, open the menu of things you can add to a message and choose <strong>Research with DeepWater</strong>, or open <strong>Docs</strong> and choose <strong>Research</strong>."
+      ],
+      "after": [
+        "Guests of a team do not have the Research button."
+      ]
+    },
+    "before": {
+      "title": "Before you start",
+      "text": [
+        "DeepWater is off until a team owner or admin turns it on for the team. If it is off or needs updating, the Research button still opens and says so."
+      ],
+      "steps": [
+        "Open <strong>Apps</strong> and choose <strong>DeepWater research</strong>.",
+        "Press <strong>Turn on DeepWater</strong>. If the team already has an older version, press <strong>Update DeepWater</strong>."
+      ],
+      "after": [
+        "If the page says DeepWater is not set up on this Nessie server, the person who runs the server has to finish that first. If Nessie says your sign-in is not linked, press <strong>Sign in again</strong> and use your organisation account.",
+        "<strong>Turn off DeepWater</strong> stops anyone in the team starting research and removes agents’ research tools. Finished reports stay in Documents. While a research is still open, DeepWater cannot be turned off or updated: let it finish or cancel it."
+      ]
+    },
+    "brief": {
+      "title": "Agree the brief",
+      "steps": [
+        "Press the Research button, or <strong>New research</strong>.",
+        "Under <strong>What do you want to research?</strong>, write your question. Under <strong>Background</strong>, you can add who the report is for, what you already know and what to leave out.",
+        "Press <strong>Plan with DeepWater</strong>. The research planner replies with questions and a first plan.",
+        "Answer in the reply box and press <strong>Send</strong>, or press Ctrl+Enter (⌘+Enter on a Mac). <strong>Suggest a different approach</strong> asks the planner for another plan.",
+        "Check the pillars and the settings, then start the research."
+      ],
+      "after": [
+        "Nothing is researched until you start. A brief you have not started is private to you. A question is from 3 to 20,000 characters and the background up to 50,000. If your text looks like it contains a password or key, Nessie asks you to remove it."
+      ]
+    },
+    "pillars": {
+      "title": "Edit the pillars",
+      "text": [
+        "The pillars are the parts of the question the research covers. Each one becomes a chapter of the report."
+      ],
+      "items": [
+        "Click a pillar to rewrite it.",
+        "Use the arrows to move a pillar up or down, and the cross to remove it.",
+        "Press <strong>Add pillar</strong> to write your own. A brief holds up to 60 pillars of under 500 characters each.",
+        "Your changes are sent with your next reply, or when you start. Until then they are marked <strong>Not sent yet</strong>, and <strong>Undo</strong> takes them back."
+      ],
+      "after": [
+        "<strong>Compare research plans</strong> sets the <strong>Working plan</strong> beside a <strong>Single-section study</strong> and an <strong>Alternative date range</strong>. Choose one to edit it."
+      ]
+    },
+    "settings": {
+      "title": "Choose the depth, length and language",
+      "text": [
+        "The planner suggests each setting. A setting you change is marked <strong>Your choice</strong>; <strong>Let DeepWater choose</strong> hands it back. The planner may still change your choice and explains why."
+      ],
+      "terms": [
+        { "term": "How thorough", "meaning": "How much research is done: <strong>Light</strong> (a quick orientation), <strong>Standard</strong> (balanced coverage for most questions), <strong>Deep</strong> (wider reading and more checking) or <strong>Heavy</strong> (the broadest research)." },
+        { "term": "Report detail", "meaning": "How much each chapter says: <strong>Brief</strong>, <strong>Standard</strong>, <strong>Detailed</strong>, <strong>Exhaustive</strong> or <strong>Dissertation</strong>. Dissertation adds longer composition and a review of the evidence, so it can take longer. It has no fixed length." },
+        { "term": "Report language", "meaning": "The language the report is written in." },
+        { "term": "Source languages", "meaning": "Under <strong>Advanced settings</strong>. English sources are always searched; add other languages to search in as well. This does not change the report language." },
+        { "term": "Source search", "meaning": "Under <strong>Advanced settings</strong>. <strong>Standard</strong>, or <strong>Premium</strong>, which reads more results for each search." },
+        { "term": "Sources from", "meaning": "Under <strong>Advanced settings</strong>. How recent sources must be: <strong>Any time</strong>, or the past day, week, month or year." },
+        { "term": "Writing style", "meaning": "Under <strong>Advanced settings</strong>. <strong>Standard</strong>, <strong>Scientific</strong>, <strong>Literary</strong>, <strong>News weekly</strong>, <strong>Plain</strong>, <strong>Narrative</strong>, <strong>Explanatory</strong> or <strong>Executive</strong>." }
+      ]
+    },
+    "start": {
+      "title": "Start the research",
+      "steps": [
+        "Under <strong>Report format</strong>, choose <strong>Full report</strong> or <strong>Summary only</strong>. Summary only does not write the final report.",
+        "Leave <strong>Publish on research.deepwater.live</strong> off unless anyone with the link should be able to read the finished report.",
+        "Press <strong>Start full report</strong> or <strong>Start summary</strong>."
+      ],
+      "after": [
+        "Start stays unavailable while the planner is replying or the brief has no pillar; the line below the button says why. Nessie does not show a price for research. If your organisation does not have enough credit, a message says so."
+      ]
+    },
+    "follow": {
+      "title": "Follow the progress",
+      "text": [
+        "A research card appears in the conversation and updates as the work goes on, so you can leave the page. It shows the stages, the sources found so far and how long the research has been running. Press <strong>View brief</strong> to see what was agreed.",
+        "When a summary is ready before the full report, press <strong>Open summary</strong> while the rest continues. When the research finishes, Nessie replies under the card and alerts you."
+      ]
+    },
+    "read": {
+      "title": "Read the report and check its sources",
+      "steps": [
+        "Press <strong>Open the full report in Documents</strong>. For a summary-only research, open the summary.",
+        "On a computer, hover over a paragraph to see its sources beside the report, and click to keep them there. On a phone or a narrow window, tap a paragraph or a reference number.",
+        "Open a source’s address to check what it says. <strong>Sources</strong>, with a count, above the report lists them all."
+      ],
+      "after": [
+        "A report started in a project’s channel is saved in that project’s <documents>Docs</documents>. One started in a direct message, with your Personal Assistant or from <strong>Docs</strong> → <strong>Research</strong> is saved in <strong>My Documents</strong>."
+      ]
+    },
+    "download": {
+      "title": "Download or copy the report",
+      "text": [
+        "The research card, its row under <strong>Research</strong> and the reply that announces the result offer the same buttons."
+      ],
+      "items": [
+        "<strong>Download report (.md)</strong>, or <strong>Download summary (.md)</strong>, saves the text as DeepWater wrote it.",
+        "<strong>Download sources (.csv)</strong> saves the list of sources as a spreadsheet file.",
+        "<strong>Copy markdown</strong> copies the report. If your browser does not allow it, the text is shown selected for you to copy.",
+        "<strong>Open on research.deepwater.live</strong> appears if you published the report."
+      ]
+    },
+    "retry": {
+      "title": "When a result is not saved or a research does not finish",
+      "items": [
+        "If the report is finished but could not be saved to Documents, the card says why. Press <strong>Retry import</strong>. It saves the existing result and does not repeat the research. Only the person who asked for the research can do this.",
+        "If the permission for the research is no longer valid, press <strong>New research</strong> and agree a new brief.",
+        "If a research says <strong>Didn’t finish</strong>, press <strong>Start again</strong> to open a new brief with the same question."
+      ]
+    },
+    "cancel": {
+      "title": "Cancel a research",
+      "steps": [
+        "Open the research with <strong>View brief</strong> or <strong>Continue the brief</strong>.",
+        "Press <strong>Discard brief</strong> before it has started, or <strong>Cancel research</strong> once it is running.",
+        "Confirm with <strong>Discard</strong> or <strong>Stop research</strong>."
+      ],
+      "after": [
+        "Stopping takes a moment, and the card says <strong>Cancelled</strong> when it has happened. A stopped research cannot be resumed. A team owner or admin can also cancel an open research from the DeepWater page under <strong>Apps</strong> when it blocks a change there."
+      ]
+    },
+    "words": {
+      "title": "What the words mean",
+      "terms": [
+        { "term": "Agreeing the brief", "meaning": "You, or an agent, and the planner are still settling what to research." },
+        { "term": "Starting and Researching", "meaning": "The research has been started and is running. While it runs, the label can name the current stage, such as <strong>Searching</strong>." },
+        { "term": "Setup, Search, Research, Compile summary, Compile final report", "meaning": "The stages of a running research. Each is pending, in progress, completed, failed, stopped or skipped." },
+        { "term": "Finished", "meaning": "The result is ready." },
+        { "term": "Didn’t finish", "meaning": "The research ended without completing." },
+        { "term": "Cancelled", "meaning": "Somebody stopped it." }
+      ]
+    },
+    "good": {
+      "title": "Good to know",
+      "items": [
+        "An agent that has been given DeepWater can agree a brief and start research for you. Its research stays private to the people who can see the conversation and cannot be published. You can read its brief and cancel it.",
+        "Once a research has started, other people in the conversation can follow it only if they are allowed to see what it was built from. Someone who is not sees that it is withheld.",
+        "Each team has its own research. Switching team shows that team’s.",
+        "A report is written from what DeepWater found. Check the sources before you act on it."
+      ]
+    }
+  }
+}

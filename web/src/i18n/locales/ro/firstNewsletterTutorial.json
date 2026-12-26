@@ -1,0 +1,67 @@
+{
+  "goal": {
+    "title": "Ce veți face",
+    "text": [
+      "Configurați un formular de înscriere, vă înscrieți singur pe lista lui, creați un e-mail, îl testați, îl trimiteți și citiți rezultatele. Exemplul este cafeneaua Juniper, care trimite știri despre meniul de primăvară. Primul cititor sunteți dvs., deci nimic nu ajunge la altcineva."
+    ],
+    "items": [
+      "O cutie poștală a echipei din care să trimiteți. Un proprietar sau administrator al organizației adaugă una; vezi <mailbox>Adăugați o adresă a echipei</mailbox>.",
+      "Fișe de clienți configurate pentru echipa dvs., ceea ce se întâmplă automat. Vezi <crm>Persoane de contact și CRM</crm> dacă o pagină spune altceva.",
+      "O adresă de e-mail a dvs. cu care să vă înscrieți."
+    ]
+  },
+  "sender": {
+    "title": "1. Configurați expeditorul",
+    "steps": [
+      "Deschideți <strong>Clienți</strong> › <strong>Buletin informativ</strong> › <strong>Setări</strong> și găsiți <strong>Se trimite</strong>. Cutia poștală a echipei este listată la <strong>Adrese de la care se trimite</strong>.",
+      "Introduceți adresa poștală a cafenelei la <strong>Adresă poștală</strong> și dați clic în afara câmpului. Nessie o tipărește în subsolul fiecărui e-mail, iar apare <strong>Salvat.</strong>"
+    ]
+  },
+  "signup": {
+    "title": "2. Creați un formular de înscriere și înscrieți-vă",
+    "steps": [
+      "Deschideți <strong>Clienți</strong> › <strong>Buletin informativ</strong> › <strong>Formulare de înscriere</strong> și apăsați <strong>Formular de înscriere nou</strong>. Introduceți <strong>Știri Juniper</strong> la <strong>Nume</strong>, lăsați <strong>Persoanele se înscriu</strong> pe o listă nouă proprie și apăsați <strong>Creați formular</strong>.",
+      "Pe fila <strong>Formular</strong>, verificați că <strong>E-mail de confirmare de la</strong> arată cutia poștală a echipei, alegând-o dacă nu arată.",
+      "Deschideți <strong>Adăugați pe site-ul dvs.</strong> și, la <strong>Link către formular</strong>, apăsați <strong>Open</strong>. Introduceți propria adresă de e-mail pe pagină și trimiteți-o, apoi apăsați butonul din e-mailul care sosește. Acum sunteți pe listă, iar fila <strong>Înscrieri</strong> a formularului vă arată ca <strong>În listă</strong> după puțin timp."
+    ]
+  },
+  "design": {
+    "title": "3. Proiectați e-mailul",
+    "steps": [
+      "Deschideți <strong>Clienți</strong> › <strong>Buletin informativ</strong> › <strong>Campanii</strong> și apăsați <strong>Campanie nouă</strong>. Introduceți <strong>Meniul de primăvară</strong> la <strong>Nume</strong> și alegeți noua listă la <strong>Trimite către</strong>.",
+      "La <strong>Pornește de la</strong>, alegeți <strong>Designuri</strong> și apăsați <strong>Răsfoiți 51 de designuri</strong>. Alegeți <strong>Mâncare și băuturi</strong>, deschideți un design care vă place, apăsați <strong>Folosiți acest design</strong>, apoi <strong>Creați campania</strong>.",
+      "Pe pagina campaniei, la <strong>Verificați înainte de trimitere</strong>, găsiți <strong>De la</strong>: alegeți cutia poștală la <strong>Address</strong> și introduceți <strong>Juniper Café</strong> la <strong>Nume</strong>. Apoi setați <strong>Subiectul</strong> la <strong>Meniul nostru de primăvară este aici</strong>.",
+      "Apăsați <strong>Editați e-mailul</strong>. Selectați titlul principal al designului, scrieți-l pe al dvs., de exemplu <strong>Primăvara pe masă</strong>, și apăsați <strong>Gata</strong>. Constructorul salvează pe măsură ce lucrați."
+    ],
+    "after": [
+      "Înlocuiți orice alte cuvinte de probă din design înainte să-l trimiteți cititorilor reali."
+    ]
+  },
+  "send": {
+    "title": "4. Testați, trimiteți și citiți rezultatele",
+    "steps": [
+      "Apăsați <strong>Trimite un test în căsuța mea de intrare</strong>. Nessie spune la ce adresă a fost trimis. Deschideți e-mailul și citiți-l așa cum l-ar citi un cititor.",
+      "Apăsați <strong>Trimite…</strong>. Nessie află cine îl primește, apoi apăsați <strong>Trimite către 1 persoană</strong>. Un e-mail trimis nu mai poate fi retras.",
+      "Deschideți e-mailul care ajunge la adresa cu care v-ați înscris și dați clic pe un link din el. Apoi deschideți din nou campania la <strong>Campanii</strong> și citiți <strong>Prezentare generală</strong>, care arată deschiderile, clicurile, dezabonările și e-mailurile returnate."
+    ]
+  },
+  "check": {
+    "title": "Verificați că a funcționat",
+    "text": [
+      "Campania este marcată <strong>Trimis</strong>, iar <strong>Destinatari</strong> listează adresa dvs. și ce ați făcut. Deschiderile și clicurile pot dura un timp până apar."
+    ],
+    "items": [
+      "<strong>Niciun e-mail de confirmare.</strong> Uitați-vă în dosarul de spam și verificați cutia poștală aleasă la <strong>E-mail de confirmare de la</strong>. Fila <strong>Înscrieri</strong> poate trimite din nou confirmarea. Vezi <signups>Colectați înscrieri pe site-ul dvs.</signups>.",
+      "<strong>Nu puteți apăsa Trimite.</strong> Pagina spune <strong>Încă necesar</strong> și numește ce lipsește: o listă, un expeditor, un subiect sau e-mailul."
+    ]
+  },
+  "next": {
+    "title": "Ce urmează",
+    "items": [
+      "<site>Puneți formularul de înscriere pe site-ul dvs.</site>",
+      "<builder>Folosiți mai multe blocuri ale constructorului</builder>",
+      "<contact>Primiți mesaje cu un formular de contact</contact>",
+      "<workflow>Automatizați o rutină cu un flux de lucru</workflow>"
+    ]
+  }
+}

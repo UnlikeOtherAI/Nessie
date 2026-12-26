@@ -1,4 +1,4 @@
-import { currentWriter, readWriter, WriterWithdrawn } from './dev-ticket-writer.js'
+import { currentWriter, readableEndedSession, readWriter, WriterWithdrawn } from './dev-ticket-writer.js'
 import { approvedT3Projects, matchingProjects, offeredModels, ticketWorkspaces, type WorkspaceReader } from './dev-ticket-workspace.js'
 import { devT3Connection, DevT3Error, linkedDevInterrupt } from '@nessie/mcp-manage'
 import { TicketPlacementCatalogueSchema, DevAgentCapacitySchema, DevCapacityEnvironmentSchema,
@@ -143,7 +143,13 @@ export const runDevMachines = async (context: BuiltinToolRuntimeContext,
     stampDevSetupDisclosure(context, setup, setup.privateChat)
   }
   const facts = { machines, unassignedEnvironments, placement }
-  const result = work ? TicketPlacementCatalogueSchema.parse({ catalogue: 'ticket-placement/v1', ...facts })
+  // A merge ends the session, and the agent still has to check the result there.
+  const endedSessionId = work && !environments.some(entry => entry.item.writer)
+    ? await readableEndedSession(context.prisma,
+      { workId: work.id, taskId: work.taskId, teamId, agentId: context.agentId })
+    : undefined
+  const result = work ? TicketPlacementCatalogueSchema.parse({ catalogue: 'ticket-placement/v1',
+    endedSessionId, ...facts })
     : DevAgentCapacitySchema.parse({ ...facts, standaloneRepository })
   return { toolName: 'dev_machines', inputSummary: '', outputPreview: devMachineReport(result, machineOffset,
     Boolean(environmentId || requestedMachine || t3ProjectId)) }

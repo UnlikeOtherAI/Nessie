@@ -226,10 +226,11 @@ export const assertProjectWriteDestination = async (
   input: {
     agentId?: string
     /**
-     * What is written: a comment on one ticket. A `ticket.work` run that has
-     * read its machine's output writes only a comment on its own ticket.
+     * What is written: a comment on one ticket, or its checklist and evals. A
+     * `ticket.work` run that has read its machine's output writes only these,
+     * and only on its own ticket.
      */
-    destination?: { kind: 'ticket_comment'; taskId: string }
+    destination?: { kind: 'ticket_comment' | 'ticket_progress'; taskId: string }
     organizationId: string
     projectId: string
     taskUserIds?: Array<string | null>
@@ -240,7 +241,7 @@ export const assertProjectWriteDestination = async (
     const work = workId
       ? await context.prisma.agentTicketWork.findUnique({ where: { id: workId }, select: { taskId: true } })
       : null
-    if (!work || input.destination?.kind !== 'ticket_comment' || input.destination.taskId !== work.taskId) {
+    if (!work || input.destination?.taskId !== work.taskId) {
       throw new Error(TICKET_WORK_HOST_OUTPUT_REFUSAL)
     }
   }

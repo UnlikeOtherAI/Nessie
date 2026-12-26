@@ -1,0 +1,169 @@
+{
+  "purpose": {
+    "title": "Site ajanları ne işe yarar",
+    "text": [
+      "Site ajanı, bir web sitesine veya web ürününe eklediğiniz bir sohbet asistanıdır. Kişinin bulunduğu sayfaya yardım eder: sayfayı açıklayabilir, alanları doldurabilir ve kişi izlerken kontrollerini kullanabilir.",
+      "Her sitenin kendi ajanı ve kurulumu vardır; siteye tek satırlık bir betik eklersiniz."
+    ]
+  },
+  "where": {
+    "title": "Nerede bulunur",
+    "text": [
+      "Site ajanına sahip olacak ekibe geçin, <strong>Yönetici</strong> bölümünü açın ve <strong>Site ajanları</strong> seçeneğini seçin. Ajanlarınızın yanındaki bir sekme de budur. Listede her <strong>Ürün adı</strong>, <strong>Site adresi</strong> ve <strong>Durum</strong> gösterilir."
+    ]
+  },
+  "before": {
+    "title": "Başlamadan önce",
+    "items": [
+      "Kuruluş sahibi veya yöneticisi olmanız gerekir. Her site ajanı, seçtiğiniz ekibe aittir.",
+      "HTTPS üzerinden sunulan, sayfalarını ve içerik güvenlik politikasını değiştirebileceğiniz bir siteniz olmalıdır.",
+      "Sohbeti kullanan kişilerin bir Nessie hesabı ve bir ekibi olmalıdır; ürününüz kendi ziyaretçilerini doğruluyorsa bu gerekmez. Bu aşağıda anlatılır."
+    ]
+  },
+  "add": {
+    "title": "Site ajanı ekleyin",
+    "steps": [
+      "<strong>Site ajanları</strong> bölümünde <strong>Site ajanı ekle</strong> seçeneğini seçin.",
+      "<strong>Ürün adı</strong> alanına 2 ila 80 karakter girin. Ziyaretçilerin sohbeti ajanı bu adla tanır.",
+      "<strong>Site adresi</strong> alanına sitenizin tam kökenini girin; bu, Hangi adresler çalışır bölümünde anlatılır.",
+      "Ekibinizin bu ajanla Nessie'de de sohbet etmesi ve ajana araçlar veya zamanlamalar vermesi gerekiyorsa <strong>Nessie'de kullanılabilir</strong> seçeneğini açın. Bundan sonra <strong>Ajanı aç</strong> sizi ayarlarına götürür.",
+      "Yöneticiler için siteyle ilgili notlar tutmak isterseniz <strong>Kurulum notları</strong> ekleyin. Sitenizdeki sohbet bunları okumaz.",
+      "<strong>Kurulumu kaydet</strong> seçeneğini seçin. Daha sonra değiştirmek için ajanı açın, <strong>Ürün kurulumu</strong> bölümünü düzenleyin ve <strong>Değişiklikleri kaydet</strong> seçeneğini seçin."
+    ],
+    "after": [
+      "Kaydetmek deneme sürümü veya abonelik başlatmaz."
+    ]
+  },
+  "install": {
+    "title": "Betiği sitenize ekleyin",
+    "steps": [
+      "Site ajanını açın ve <strong>Sitenize yükleyin</strong> bölümünü bulun.",
+      "<strong>Kurulum betiğini</strong> kopyalayın. Aşağıdaki satıra benzer; yer tutucu yerine kendi kurulum kimliğiniz yazılıdır.",
+      "İnsanların yardım isteyebileceği sayfalara ekleyin, ardından bu sayfalardan birini yükleyin."
+    ],
+    "after": [
+      "Varsayılan olarak betik, sohbeti açan kendi düğmesini gösterir. Sohbeti bunun yerine kendi öğenizin içine yerleştirmek için <code>data-mount</code> ekleyin ve değerine o öğenin kimliğini yazın, ayrıca <code>data-launcher=\"false\"</code> ekleyin. Betik istediğiniz kadar sayfada yüklenebilir; sayfa tamamen yeniden yüklendiğinde yeni bir sohbet başlar."
+    ]
+  },
+  "address": {
+    "title": "Hangi adresler çalışır",
+    "items": [
+      "Tam kökeni kullanın: <code>https://</code>, sunucu adı ve yalnızca olağan olmayan bir port varsa port.",
+      "Yolları, sorgu dizelerini ve joker karakterleri yazmayın. Sonundaki eğik çizgi kabul edilir.",
+      "Her alt alan adı ayrı bir adrestir. Birinde kayıtlı betik diğerinde çalışmaz.",
+      "Adres HTTPS kullanmalıdır."
+    ]
+  },
+  "policy": {
+    "title": "İçerik güvenlik politikanızda izin verin",
+    "text": [
+      "Siteniz bir içerik güvenlik politikası gönderiyorsa betiğe, API'ye bağlantısına ve sohbet çerçevesine izin vermelidir. Nessie Cloud'da bu girdiler şunlardır:"
+    ],
+    "after": [
+      "Sohbet düğmesi satır içi stiller de kullanır; bu nedenle bunları yasaklayan bir politika, düğmenin düzgün görünmesi için onlara izin vermelidir. Nessie'yi kendiniz barındırıyorsanız kendi API ve web uygulama adreslerinizi kullanın."
+    ]
+  },
+  "signIn": {
+    "title": "Bir ziyaretçi nasıl oturum açar",
+    "steps": [
+      "Ziyaretçi sohbeti açar ve <strong>Sohbeti kullanmak için oturum açın.</strong> yazısını görür. <strong>Oturum aç</strong> seçeneğini seçer.",
+      "<strong>Nessie sohbetini bağla</strong> penceresinde UnlikeOtherAI ile oturum açar, bir <strong>Ekip</strong> seçer ve <strong>Devam et</strong> seçeneğini seçer.",
+      "Siteye döner ve sorusunu sorabilir."
+    ],
+    "after": [
+      "Siteniz, kişinin oturum açma bilgilerini veya profilini hiçbir zaman almaz. Oturum açması Nessie'nin oturum açmasıyla çalışan bir site, kişinin zaten seçtiği ekibi aktarabilir; böylece bu adımları atlarlar. Bunun için geliştiricilerinizin bu bağlantıyı kurması gerekir."
+    ]
+  },
+  "visitors": {
+    "title": "Ürününüzün kendi ziyaretçilerini içeri alın",
+    "text": [
+      "Nessie hesabı olmayan ziyaretçiler, ürününüz onları zaten doğrulamışsa sayfa yardımı alabilir. Bu, geliştiricilerinizden iş ister: ürünün sunucusu, burada kaydettiğiniz ortak anahtarla eşleşen özel bir anahtarla kısa ömürlü belirteçler imzalamalıdır."
+    ],
+    "steps": [
+      "Yönetici olarak UnlikeOtherAI ile Nessie'ye oturum açın ve site ajanını açın.",
+      "<strong>Kimliği doğrulanmış ürün ziyaretçileri</strong> altında, <strong>Ürün kiracı referansı</strong> alanına müşterinizi ürününüzde temsil eden, 16 ila 128 harf, rakam, tire veya alt çizgiden oluşan bir değer girin.",
+      "Bir RSA ortak anahtarı olan <strong>Ortak imza anahtarı (JWK)</strong> alanına yapıştırın.",
+      "<strong>Ürün ziyaretçilerine izin ver</strong> seçeneğini seçin."
+    ],
+    "after": [
+      "Ekibinizin yapay zeka kredileri bu ziyaretçilerin masrafını karşılar. Sayfayla ilgili yardım alırlar ve sohbetleri Nessie tarafından kaydedilir. Nessie yenilenmesi gerektiğini söylediğinde yetkilendirmeyi yenileyin. <strong>Ürün ziyaretçilerini devre dışı bırak</strong> seçeneği bunu sonlandırır."
+    ]
+  },
+  "abilities": {
+    "title": "Ajan bir sayfada neler yapabilir",
+    "items": [
+      "Geçerli sayfada görünenleri okuyabilir ve aynı sitedeki görünür bağlantıları takip edebilir.",
+      "Alanları doldurabilir; düğmeleri ve diğer kontrolleri adım adım kullanabilir.",
+      "Geliştiricilerinizin sayfa için kaydettiği işlemleri kullanabilir.",
+      "Kişiye geçerli görünümün bir resmini gösterebilir. Asistan resmi kendisi göremez."
+    ],
+    "after": [
+      "Ziyaretçinin sitenize kendi erişimiyle çalışır. Gizli, özel, parola ve ödeme kartı alanlarını dışarıda bırakır. Kişinin olmadığı sayfaları okuyamaz ve sunucunuzu doğrudan çağıramaz. Sayfada bir şey yapılması, ürününüzün bunu kaydettiği anlamına gelmez; bu yüzden önemli değişiklikleri insanların kontrol etmesini isteyin."
+    ]
+  },
+  "teaching": {
+    "title": "Ajana bir prosedür öğretin",
+    "text": [
+      "Site ajanına sahip olan ekibin kuruluş sahibi veya yöneticisi, ajana sitede bir işin nasıl yapılacağını öğretebilir. Diğer kişilerin sohbetleri daha sonra kaydedilen bilgileri kullanır."
+    ],
+    "steps": [
+      "Sitenizdeki sohbeti, sahibi olan ekiple oturum açarak açın. <strong>Öğretme açık. Prosedürler kaydedilmeden önce özel bilgiler açısından denetlenir.</strong> yazısını görürsünüz.",
+      "İşi açıklayın ve asistandan bunu nasıl yapacağını hatırlamasını isteyin.",
+      "Önerdiği adımları okuyun, ardından <strong>Prosedürü kaydet</strong> seçeneğini seçin."
+    ],
+    "after": [
+      "Nessie önce metni özel bilgiler açısından denetler. Güvenli hale getiremezse <strong>Bu prosedür kaydedilemedi. Özel bilgileri kaldırıp yeniden deneyin.</strong> der. Kaydedilmiş bir prosedür müşterileri veya kayıtları değil, kontrolleri ve adımları anlatır. Sayfadaki işlemler değiştiğinde ona yeniden öğretin."
+    ]
+  },
+  "pays": {
+    "title": "Yapay zeka kullanımının bedelini kim öder",
+    "items": [
+      "Oturum açmış bir Nessie kullanıcısı için, seçtiği ekip kendi model ve kredi kurallarıyla öder.",
+      "Ürününüzün kendi ziyaretçileri için, onları yetkilendiren ekip öder.",
+      "Bir prosedürü kaydetmeden önce denetlemek de, reddedilse bile ücretli yapay zeka isteklerini kullanır.",
+      "Krediler biterse sohbet bir faturalandırma mesajı gösterir. Faturalandırmayı yöneten biri kredi ekleyebilir, diğer üyeler ise kredi isteyebilir."
+    ],
+    "after": [
+      "Bir oturum, tek bir site ajanında on dakika içinde 60 istek ve prosedür denetimi yapabilir. Bir istek en fazla 24 adım alabilir."
+    ]
+  },
+  "remove": {
+    "title": "Site ajanını silin",
+    "steps": [
+      "Site ajanını açın ve <strong>Kurulumu sil</strong> seçeneğini seçin.",
+      "<strong>Kurulumu sil</strong> ile onaylayın."
+    ],
+    "after": [
+      "Bu, site ajanını ve kurulumunu kaldırır; kurulum betiği bağlanmayı durdurur. Betiği sitenizden de kaldırın."
+    ]
+  },
+  "words": {
+    "title": "Sözcüklerin anlamı",
+    "terms": [
+      {
+        "term": "Site ajanı",
+        "meaning": "Tek bir site için bir ajan ve onun kurulumu."
+      },
+      {
+        "term": "Kurulum betiği",
+        "meaning": "Sohbeti sitenize koyan kod satırı. İçindeki kimlik kurulumu tanımlar, tek başına hiçbir erişim vermez."
+      },
+      {
+        "term": "Köken",
+        "meaning": "Bir web adresinin başlangıcı: protokol, sunucu adı ve port; yol bilgisi olmadan."
+      },
+      {
+        "term": "Prosedür",
+        "meaning": "Sitenizde bir işi yapmak için kaydedilmiş, genel adımlar."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bilmeniz iyi olur",
+    "items": [
+      "Nessie'ye oturum açmış kişiler için sohbet tarayıcı oturumu boyunca sürer ve Nessie bir döküm tutmaz.",
+      "Ajan Nessie'de kullanılabilir olsa bile sitenizdeki sohbet, ajanın belgelerini, anılarını, araçlarını veya özel talimatlarını kullanmaz.",
+      "Her ürün için ayrı bir site ajanı, kurulumlarını ve erişimlerini birbirinden ayrı tutar."
+    ]
+  }
+}

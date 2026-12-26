@@ -1,0 +1,219 @@
+{
+  "purpose": {
+    "title": "Skráðu peninga og geymdu kvittanir",
+    "text": [
+      "Sjóðbókin geymir reikninga teymisins, peningana sem eru skráðir inn á þá og út af þeim, og kvittanirnar á bak við hvern kostnað. Hún gefur þér stöðu sem þú getur borið saman við bankann þinn."
+    ]
+  },
+  "where": {
+    "title": "Hvar þetta er",
+    "text": [
+      "Opnaðu <strong>Fjármál</strong>, og undir <strong>Peningar inn og út</strong>:"
+    ],
+    "items": [
+      "<strong>Reikningar</strong> fyrir reikninga og stöður.",
+      "<strong>Færslur</strong> fyrir peninga inn, út og milli reikninga. Hnapparnir <strong>Sniðmát færslna</strong> og <strong>Áætlaðar færslur</strong> opna þá lista.",
+      "<strong>Kvittanir</strong> fyrir kvittanir.",
+      "<strong>Launin mín og útgjöld</strong> til að skila inn eigin kvittun."
+    ]
+  },
+  "before": {
+    "title": "Áður en þú byrjar",
+    "text": [
+      "Samþykktu skilmála Fjármála og hafðu hlutverk í sjóðbók: sjá <finance>Fjármál</finance>. Lesandi getur skoðað; bókari getur skráð og breytt.",
+      "Ef teymið þitt er með fleiri en eitt fyrirtæki sýnir sjóðbókin sjálfgefna fyrirtækið."
+    ]
+  },
+  "accounts": {
+    "title": "Bættu við og stjórnaðu reikningum",
+    "steps": [
+      "Opnaðu <strong>Fjármál</strong> › <strong>Reikningar</strong> og veldu <strong>Bæta við reikningi</strong>.",
+      "Sláðu inn <strong>Heiti</strong>, <strong>Gjaldmiðil</strong>, <strong>Dagsetningu</strong> og <strong>Upphafsstöðu</strong>. Ekki er hægt að breyta gjaldmiðlinum síðar.",
+      "Veldu <strong>Bæta við reikningi</strong>. Reikningurinn birtist með innistæðu sinni.",
+      "Opnaðu reikning til að sjá <strong>Stöðu</strong>, <strong>Upphafsstöðu</strong>, <strong>Innistæðu</strong> og færslurnar. Til að sjá innistæðuna á fyrri degi skaltu setja <strong>Til og með</strong> í síurnar og beita þeim. Hún birtist sem <strong>Innistæða til valinnar dagsetningar</strong>.",
+      "Veldu <strong>Stjórna reikningi</strong> til að <strong>Endurnefna reikning</strong>, <strong>Geyma reikning</strong> eða <strong>Virkja reikning aftur</strong>. Ljúktu áætlunum reikningsins áður en þú geymir hann."
+    ],
+    "after": [
+      "Geymdur reikningur heldur sögu sinni og innistæðu. Virkjaðu hann aftur til að skrá á hann aftur."
+    ]
+  },
+  "record": {
+    "title": "Skráðu peninga inn, út eða á milli reikninga",
+    "text": [
+      "Færsla skráir peninga sem hafa þegar hreyfst."
+    ],
+    "steps": [
+      "Opnaðu <strong>Fjármál</strong> › <strong>Færslur</strong> og veldu <strong>Skrá færslu</strong>. Þú getur líka byrjað frá reikningi.",
+      "Veldu <strong>Reikning</strong> og sláðu inn <strong>Dagsetningu</strong>, <strong>Lýsingu</strong> og <strong>Fjárhæð</strong>. Notaðu jákvæða fjárhæð fyrir peninga inn og neikvæða fyrir peninga út.",
+      "Ef þú vilt skaltu velja <strong>Birgi</strong> eða <strong>Kvittun vegna kostnaðar</strong>.",
+      "Veldu <strong>Skrá færslu</strong>. Fjármál staðfestir að hún sé vistuð í sjóðbók teymisins."
+    ],
+    "after": [
+      "Fyrir peninga sem hreyfast á milli þinna eigin reikninga skaltu velja <strong>Skrá millifærslu</strong>. Veldu <strong>Reikning</strong> og <strong>Mótreikning</strong>, og sláðu síðan inn <strong>Dagsetningu</strong>, <strong>Lýsingu</strong> og <strong>Fjárhæð</strong>. Ef gjaldmiðlarnir eru ólíkir skaltu líka slá inn <strong>Fjárhæð móttekin</strong>. Valfrjálst <strong>Gjald vegna millifærslu</strong> er skráð sér sem útgjöld. Millifærslan skráir aðeins hreyfinguna; framkvæmdu hana í bankanum þínum."
+    ]
+  },
+  "reverse": {
+    "title": "Leiðréttu færslu",
+    "steps": [
+      "Opnaðu færsluna úr <strong>Færslur</strong> eða af reikningi hennar.",
+      "Veldu <strong>Afturkalla færslu</strong> eða <strong>Afturkalla millifærslu</strong>.",
+      "Sláðu inn <strong>Dagsetningu</strong> og <strong>Ástæðu fyrir mótfærslu</strong> og staðfestu. Fjármál bætir við gagnstæðri færslu og geymir þá upprunalegu."
+    ],
+    "after": [
+      "Ef millifærslu er afturkallað fellur það út á báðum reikningum og öllu skráðu gjaldi.",
+      "Fjarlægðu fyrst pörun við bankayfirlit og athugaðu báða reikningana ef um millifærslu er að ræða. Í lokuðu tímabili skaltu fyrst opna yfirlitið aftur. Ef færslan kom úr kvittun skaltu opna kvittunina og ógilda hana í staðinn."
+    ]
+  },
+  "categories": {
+    "title": "Flokkið og merkið færslur",
+    "text": [
+      "Flokkar segja til um hvað peningarnir voru fyrir. Merki bæta við þínum eigin merkimiðum."
+    ],
+    "steps": [
+      "Opnaðu <strong>Stjórnun</strong> › <strong>Fjármálastillingar</strong> › <strong>Flokkar og merki</strong>. Veldu <strong>Bæta við flokki</strong> og sláðu inn <strong>Heiti</strong> og <strong>Tegund</strong> (<strong>Útgjöld</strong>, <strong>Tekjur</strong> eða <strong>Gjald vegna millifærslu</strong>), eða veldu <strong>Bæta við merki</strong>.",
+      "Opnaðu færslu og veldu undir <strong>Flokkar og merki</strong> <strong>Breyta flokkum og merkjum</strong>.",
+      "Veldu flokk og bættu við merkjum. Til að skipta fjárhæðinni milli flokka skaltu velja <strong>Bæta við skiptingu</strong>. Hlutarnir hafa sama formerki og leggjast saman við fjárhæð færslunnar í gjaldmiðli hennar.",
+      "Veldu <strong>Vista flokkun</strong>. <strong>Saga flokkunar</strong> sýnir fyrri gildi og hver breytti þeim þegar nafnið er tiltækt."
+    ],
+    "after": [
+      "Millifærslur milli þinna eigin reikninga má merkja en ekki flokka.",
+      "Í stillingum getur þú <strong>Endurnefnt</strong>, <strong>Geymt</strong> eða <strong>Endurheimt</strong> flokk eða merki. Geymdir flokkar haldast á eldri færslum en ekki er hægt að úthluta þeim aftur. Veldu heiti til að sjá færslurnar sem passa við það."
+    ]
+  },
+  "templates": {
+    "title": "Endurnýttu færslu með sniðmáti",
+    "steps": [
+      "Opnaðu <strong>Fjármál</strong> › <strong>Færslur</strong>, veldu <strong>Sniðmát færslna</strong> og síðan <strong>Nýtt sniðmát</strong>.",
+      "Veldu <strong>Tegund færslu</strong>: <strong>Tekjur</strong>, <strong>Útgjöld</strong> eða <strong>Millifærsla</strong>. Sláðu inn <strong>Heiti</strong>, <strong>Reikning</strong> og sjálfgefin gildi sem þú vilt endurnýta. Millifærsla hefur líka <strong>Mótreikning</strong>.",
+      "Vistaðu það. Sniðmátið birtist á listanum.",
+      "Opnaðu það og veldu <strong>Nota sniðmát</strong>. Ný færsla opnast með þessum gildum. Athugaðu dagsetninguna og fjárhæðirnar og skráðu hana síðan."
+    ],
+    "after": [
+      "Opnaðu sniðmát og veldu <strong>Breyta sniðmáti</strong> til að breyta því, eða <strong>Geyma sniðmát</strong> til að taka það af listanum. Færslur sem þegar hafa verið skráðar haldast."
+    ]
+  },
+  "schedules": {
+    "title": "Áætlaðu endurtekna færslu",
+    "text": [
+      "Áætlun minnir þig á þegar færsla er á gjalddaga. Ekkert er skráð fyrr en þú staðfestir það."
+    ],
+    "steps": [
+      "Opnaðu <strong>Fjármál</strong> › <strong>Færslur</strong>, veldu <strong>Áætlaðar færslur</strong> og síðan <strong>Ný áætlun</strong>.",
+      "Veldu <strong>Tegund áætlaðrar færslu</strong> (<strong>Færsla</strong> eða <strong>Millifærsla</strong>), <strong>Reikning</strong>, <strong>Lýsingu</strong> og <strong>Fjárhæð</strong>. Fyrir færslu er neikvæð fjárhæð peningar út.",
+      "Stilltu fyrstu <strong>Dagsetningu</strong>, <strong>Tíðni</strong> (<strong>Dagar</strong>, <strong>Vikur</strong>, <strong>Mánuðir</strong> eða <strong>Ár</strong>) og <strong>Endurtaka með millibili</strong>.",
+      "Undir <strong>Lýkur</strong> velurðu <strong>Engin lokadagsetning</strong>, <strong>Á lokadagsetningu</strong> eða <strong>Eftir ákveðinn fjölda endurtekninga</strong>.",
+      "Athugaðu <strong>Næstu endurtekningar</strong> og vistaðu.",
+      "Þegar færsla er á gjalddaga skaltu opna áætlunina og velja <strong>Skrá færslu</strong>, og staðfesta síðan lýsinguna og fjárhæðina. Eða veldu <strong>Sleppa færslu</strong>."
+    ],
+    "after": [
+      "Fyrir mánaðarlegar og árlegar áætlanir býður <strong>Þegar dagurinn vantar</strong> upp á <strong>Nota síðasta dag mánaðarins</strong> eða <strong>Sleppa þeim mánuði</strong>. <strong>Tímabelti</strong> byrjar sem UTC; sláðu inn þitt eigið, til dæmis Europe/London.",
+      "Þú getur valið <strong>Breyta áætlun</strong> til að breyta næstu dagsetningum, <strong>Gera hlé á áætlun</strong>, <strong>Halda áfram með áætlun</strong> eða <strong>Hætta við áætlun</strong>. Þegar þú heldur áfram skaltu velja <strong>Geyma misstar dagsetningar til yfirferðar</strong> eða <strong>Sleppa fyrri dagsetningum</strong>. <strong>Saga endurtekninga</strong> sýnir hvað varð um hverja dagsetningu."
+    ]
+  },
+  "receipts": {
+    "title": "Skráðu kvittun og skráðu kostnaðinn",
+    "steps": [
+      "Opnaðu <strong>Fjármál</strong> › <strong>Kvittanir</strong> og veldu <strong>Bæta við kvittun</strong>.",
+      "Hengdu <strong>Upprunalega skrá</strong> við með <strong>Velja skrá</strong>: XML, PDF, JPEG eða PNG, allt að 10 MiB. Í síma geturðu notað <strong>Taka mynd af kvittun</strong>. Athugaðu að dagsetningin og heildarupphæðin séu læsileg.",
+      "Ef þú vilt skaltu velja <strong>Lesa upplýsingar kvittunar</strong> til að fylla inn söluaðila, dagsetningu, gjaldmiðil, heildarupphæð og prentaðan virðisaukaskatt. Það notar líkan teymisins þíns, getur kostað eitthvað og virkar ekki fyrir XML. Athugaðu hvert gildi.",
+      "Sláðu inn <strong>Lýsingu</strong>, <strong>Dagsetningu</strong>, <strong>Gjaldmiðil</strong> og <strong>Fjárhæð</strong> sem sjást á kvittuninni, ásamt <strong>Vistuðum birgi</strong> og öðrum upplýsingum, og vistaðu síðan. Ef skráin er þegar skráð skaltu velja <strong>Opna vistaða kvittun</strong>.",
+      "Opnaðu vistuðu kvittunina og veldu <strong>Skrá kostnað</strong>. Veldu <strong>Reikning</strong> í gjaldmiðli kvittunarinnar og <strong>Greiðsludagsetningu</strong>. Kostnaðurinn er skráður og kvittunin færist yfir í <strong>Skráð</strong>."
+    ],
+    "after": [
+      "Flipinn <strong>Bíður skráningar</strong>, <strong>Skráð</strong>, <strong>Ógilt</strong> og <strong>Allar færslur</strong> sía listann. Veldu upprunalegu skrána til að skoða hana eða sækja. <strong>Breyta kvittun</strong> breytir kvittun sem er ekki enn skráð.",
+      "Til að afturkalla kvittun skaltu fjarlægja pörun við banka, opna hana og velja <strong>Ógilda kvittun</strong>. Sláðu inn <strong>Ástæðu</strong>, og <strong>Leiðréttingardagsetningu</strong> ef kostnaður var skráður. Upprunalega helst í <strong>Sögu kvittunar</strong>. Ógilding krefst sinnar eigin heimildar.",
+      "Kvittun sem er tengd reikningi birgja er afgreidd frá reikningnum. Sjá <financeSuppliers>Birgjar og reikningar</financeSuppliers>."
+    ]
+  },
+  "lines": {
+    "title": "Sundurliðaðu kvittun",
+    "steps": [
+      "Opnaðu kvittun sem er ekki enn skráð og farðu í <strong>Línuliði</strong>.",
+      "Veldu <strong>Bæta við kvittunarlínu</strong> eða <strong>Breyta línum</strong>.",
+      "Fyrir hverja línu sláðu inn magn og einingarverð, veldu hvort <strong>Verð á kvittun</strong> sé <strong>Án VSK</strong> eða <strong>Með VSK</strong>, og stilltu <strong>Skattmeðferð</strong> og <strong>Skatthlutfall (%)</strong>.",
+      "Vistaðu. Línurnar verða að leggjast saman í fjárhæð kvittunarinnar áður en þú getur skráð eða tengt kostnaðinn."
+    ]
+  },
+  "suggest": {
+    "title": "Veldu kostnaðarflokk",
+    "steps": [
+      "Á kvittuninni, farðu í <strong>Kostnaðarflokkur</strong>.",
+      "Veldu <strong>Stinga upp á flokki</strong> til að spyrja líkan teymisins, og samþykktu tillöguna eftir að hafa borið hana saman við upprunalegu skrána. Eða veldu <strong>Velja flokk</strong> og síðan <strong>Vista flokk</strong>."
+    ],
+    "after": [
+      "Flokkurinn er settur á kostnaðinn þegar þú skráir hann eða tengir. Bættu við flokkum fyrst undir <strong>Stjórnun</strong> › <strong>Fjármálastillingar</strong> › <strong>Flokkar og merki</strong>. Ef ekki er hægt að lesa skrána eða ekkert líkan er tiltækt þarf að velja flokkinn handvirkt."
+    ]
+  },
+  "matching": {
+    "title": "Tengdu kvittun við kostnað sem þegar er skráður",
+    "steps": [
+      "Opnaðu kvittun sem er ekki skráð og veldu <strong>Finna núverandi kostnað</strong>. Eða opnaðu útgjaldafærslu í <strong>Færslur</strong> og veldu <strong>Finna kvittun</strong>.",
+      "Veldu samsvarandi skrá og veldu <strong>Tengja kvittun</strong>. Fjárhæðin og gjaldmiðillinn verða að stemma, og ef báðar hafa birgi verður það að vera sá sami."
+    ],
+    "after": [
+      "Línur kvittunarinnar verða að leggjast saman og sjóðstímabilið verður að vera opið. Tenging breytir engri stöðu eða pörun við banka, og upprunalega helst á kvittuninni.",
+      "Til að afturkalla skaltu opna kvittunina, velja <strong>Aftengja kvittun</strong> og gefa upp <strong>Ástæðu</strong>. Fyrir lokað tímabil skaltu fyrst opna yfirlitið aftur undir <strong>Bankaafstemming</strong>."
+    ]
+  },
+  "employee": {
+    "title": "Skilaðu inn eigin kvittun",
+    "text": [
+      "Hver sem hefur aðgang að <strong>Launin mín og útgjöld</strong> getur sent kvittun til bókhalds."
+    ],
+    "steps": [
+      "Opnaðu <strong>Fjármál</strong> › <strong>Launin mín og útgjöld</strong> og veldu á <strong>Kvittanir</strong> <strong>Bæta við kvittun</strong>.",
+      "Hengdu skrána við og fylltu inn upplýsingarnar. Undir <strong>Hver greiddi?</strong> velurðu <strong>Greitt af mér</strong> eða <strong>Fyrirtækið (kort eða reikningur)</strong>.",
+      "Veldu <strong>Senda til bókara</strong>. Kvittunin sýnir <strong>Sent til bókara</strong>, og síðan <strong>Samþykkt</strong> eða <strong>Skilað til þín</strong>.",
+      "Ef henni er skilað skaltu leiðrétta hana og velja <strong>Senda til bókara</strong> aftur. <strong>Fyrri innsendingar</strong> sýnir fyrri upplýsingarnar og ástæðuna. Upprunalega skráin helst fest."
+    ],
+    "after": [
+      "Ef Fjármál getur ekki staðfest að kvittunin þín hafi verið vistuð skaltu velja <strong>Athuga</strong> áður en þú sendir hana aftur.",
+      "Bókari opnar <strong>Fjármál</strong> › <strong>Kvittanir</strong> › <strong>Kvittanir til yfirferðar</strong>, velur síðan <strong>Samþykkja kvittun</strong> eða <strong>Skila til leiðréttingar</strong> og skrifar <strong>Hvað þarf að leiðrétta?</strong>. Samþykkt kvittun birtist í <strong>Kvittanir</strong>; <strong>Opna kvittun</strong> opnar hana.",
+      "Fyrir launaseðla sjá <financePayroll>Laun</financePayroll>."
+    ]
+  },
+  "lookup": {
+    "title": "Athugaðu hvort vistun sem var ekki staðfest tókst",
+    "steps": [
+      "Opnaðu <strong>Fjármál</strong> › <strong>Mánaðarlok</strong> og veldu <strong>Fletta upp Fjármálaaðgerð</strong>.",
+      "Sláðu inn <strong>Auðkenni aðgerðar</strong>, eða veldu eitt af skráðum auðkennum vistana sem ekki hafa verið staðfestar.",
+      "Veldu <strong>Leita í skrám</strong>. Fjármál sýnir hvenær hún var skráð, með <strong>Opna skrá</strong>, eða segir að aðgerðin sé ekki tiltæk."
+    ],
+    "after": [
+      "Hnappurinn birtist aðeins ef þú hefur heimild teymisins til endurheimtu aðgerða. Þú þarft líka heimild til að skoða skrána."
+    ]
+  },
+  "words": {
+    "title": "Hvað orðin þýða",
+    "terms": [
+      {
+        "term": "Parað",
+        "meaning": "Færslan er tengd línu á bankayfirliti."
+      },
+      {
+        "term": "Ópöruð",
+        "meaning": "Færslan er ekki enn tengd línu á bankayfirliti."
+      },
+      {
+        "term": "Bíður skráningar",
+        "meaning": "Kvittun sem er skráð en enginn kostnaður hefur verið skráður eða tengdur."
+      },
+      {
+        "term": "Ógilt",
+        "meaning": "Kvittun sem var afturkölluð. Hún helst í skránni."
+      },
+      {
+        "term": "Á gjalddaga",
+        "meaning": "Áætlaðri færslu sem bíður þess að þú skráir hana eða sleppir henni."
+      }
+    ]
+  },
+  "good": {
+    "title": "Gott að vita",
+    "items": [
+      "Stjórnandi getur veitt sérstakan aðgang til að bæta við og breyta kvittunum, skrá kostnað og ógilda kvittanir.",
+      "Þegar forrit eða umboðsmaður biður um breytingu á sjóðbókinni samþykkir manneskja hana: sjá <financeAgents>Xero, umboðsmenn og samþykktir</financeAgents>.",
+      "Til að athuga bækurnar við bankann þinn, sjá <financeBank>Banki og afstemming</financeBank>."
+    ]
+  }
+}

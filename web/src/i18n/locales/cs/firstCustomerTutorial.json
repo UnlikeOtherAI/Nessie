@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Co budete dělat",
+    "text": [
+      "Umístěte na svůj web bublinu chatu, nechte agenta odpovídat návštěvníkovi podle vašich vlastních poznámek a potom konverzaci převezměte a odpovězte sami. Budete mít jeden funkční kanál, jehož zprávy přicházejí do doručené pošty Klienti. Příkladem je kavárna Juniper Café."
+    ],
+    "items": [
+      "Web, který můžete upravovat, nebo někdo, kdo do něj vloží jeden řádek kódu.",
+      "Prostor v Dokumentech s <strong>Viditelnost</strong> nastavenou na <strong>Organizace</strong>, který obsahuje zveřejněnou stránku s vaší otevírací dobou. Viz <space>Vytvoření prostoru</space> a <publish>Psaní a zveřejnění</publish>.",
+      "Zbytek těchto kroků může udělat kdokoli z týmu."
+    ]
+  },
+  "create": {
+    "title": "1. Vytvořte chat",
+    "steps": [
+      "Otevřete <strong>Klienti</strong> a vedle <strong>Přijaté</strong> stiskněte <strong>+</strong>. Otevře se dialog <strong>Přidat kanál</strong>.",
+      "U <strong>Webový chat</strong> stiskněte <strong>Přidat webový chat</strong>. Místo seznamu kanálů se zobrazí krátký formulář.",
+      "Pojmenujte jej <strong>Juniper Café website</strong>, do pole <strong>Pro který web je určen?</strong> zadejte adresu svého webu a stiskněte <strong>Vytvořit</strong>. Adresu napište přesně tak, jak ji vidí návštěvníci, bez https://, protože www.juniper.example a juniper.example se počítají jako dva weby. Otevře se stránka návrhu chatu s náhledem."
+    ]
+  },
+  "agent": {
+    "title": "2. Nechte agenta odpovídat",
+    "text": [
+      "Nessie má vestavěného agenta Podpora. Odpovídá jen z těch složek, které mu dáte, a když odpověď tam není, předá chat vašemu týmu."
+    ],
+    "steps": [
+      "Pod <strong>Kdo odpovídá</strong> stiskněte <strong>Nechat Podporu odpovídat automaticky</strong>. Podpora se objeví pod <strong>Agenti</strong> s rolí <strong>Odpovídá automaticky</strong>.",
+      "Pod <strong>Odpovídá z těchto složek</strong> vyberte svůj prostor pod <strong>Přidat složku</strong>. Jeho název se zobrazí nad seznamem."
+    ]
+  },
+  "install": {
+    "title": "3. Umístěte ho na svůj web",
+    "steps": [
+      "Pod <strong>Umístěte ho na svůj web</strong> stiskněte <strong>Kopírovat kód</strong> a vložte řádek na svůj web těsně před uzavírací značku body, potom web zveřejněte. Může to za vás udělat kdokoli, kdo web spravuje.",
+      "Otevřete svůj web, klikněte na bublinu chatu a odešlete <strong>Máte otevřeno v neděli?</strong>. Odpověď od Podpory se objeví v chatu a stav na stránce návrhu se změní na to, že chat je na vašem webu aktivní."
+    ]
+  },
+  "answer": {
+    "title": "4. Odpovězte sami",
+    "steps": [
+      "Otevřete <strong>Klienti</strong> › <strong>Přijaté</strong> › <strong>Nepřiřazené</strong> a otevřete konverzaci. Nahoře v konverzaci je řádek, který říká, že automatické odpovědi jsou zapnuté.",
+      "Stiskněte <strong>Převzít</strong>. Agent v této konverzaci přestane odpovídat.",
+      "Pod <strong>Odpověď</strong> napište <strong>Ano, v neděli máme otevřeno od devíti do dvou.</strong> a stiskněte <strong>Odeslat</strong>. Návštěvník uvidí vaši zprávu v chatu na vašem webu."
+    ],
+    "after": [
+      "Chcete-li konverzaci předat zpět Podpoře, stiskněte <strong>Obnovit automatické odpovědi</strong>."
+    ]
+  },
+  "check": {
+    "title": "Ověřte, že to funguje",
+    "text": [
+      "Otázka návštěvníka, odpověď agenta i vaše odpověď jsou všechny v jedné konverzaci pod <strong>Přijaté</strong>. Pokud něco chybí:"
+    ],
+    "items": [
+      "<strong>Na vašem webu není bublina.</strong> Adresa pod <strong>Zabezpečení</strong> se musí přesně shodovat s webem. Když je stránka odmítnuta, stránka návrhu ji pojmenuje a nabídne tlačítko pro její přidání. <website>Umístěte chat na svůj web</website> popisuje více.",
+      "<strong>Podpora neodpovídá.</strong> Stav na stránce návrhu říká, kdy není vybrána žádná složka nebo žádný agent neodpovídá. Ověřte, že stránka ve vašem prostoru je zveřejněná, aby ji Nessie mohla prohledat."
+    ]
+  },
+  "next": {
+    "title": "Co dál",
+    "items": [
+      "<services>Kdo může odpovídat a co smějí agenti dělat</services>",
+      "<inbox>Přiřazujte, uzavírejte a pište konverzace</inbox>",
+      "<crm>Veďte záznamy o lidech, kteří píší</crm>",
+      "<outreach>Pošlete jednu zprávu seznamu kontaktů</outreach>"
+    ]
+  }
+}

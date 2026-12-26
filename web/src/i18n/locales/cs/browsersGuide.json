@@ -11,21 +11,54 @@
       "Chcete-li počítač přepnout, znovu otevřete výběr a zvolte jiný. <strong>Vymazat volbu prohlížeče</strong> odstraní výběr pro budoucí zprávy. Pomocí <strong>Aktivita v této konverzaci</strong> zkontrolujete úlohu prohlížeče nebo během práce stisknete <strong>Zastavit</strong>."
     ]
   },
+  "manage": {
+    "title": "Spravujte své připojené prohlížeče",
+    "text": [
+      "Zobrazí se vám každý Mac nebo počítač s Windows, na kterém jste přihlášeni do Nessie, a každý prohlížeč Kelpie přihlášený vaším účtem. Seznam vidíte jen vy."
+    ],
+    "steps": [
+      "Otevřete <strong>Vaše nastavení</strong> › <strong>Připojené účty</strong> › <strong>Prohlížeče</strong>. V části <strong>Vybrat prohlížeč</strong> můžete také stisknout <strong>Spravovat prohlížeče</strong>.",
+      "V části <strong>Vaše prohlížeče</strong> stiskněte u prohlížeče, který už pro Nessie nechcete používat, tlačítko <strong>Odpojit</strong> a potvrďte to. Prohlížeč přestane přijímat práci od Nessie a práce, která v něm už běží, se zastaví.",
+      "Chcete-li ho znovu zprovoznit, stiskněte <strong>Povolit připojení</strong>. Dokud se ten počítač znovu nepřipojí, zobrazí se jako offline.",
+      "V části <strong>Vaše aktivita prohlížeče</strong> zkontrolujte, co vaše prohlížeče udělaly v týmu, ve kterém jste, a u práce, která ještě běží, stiskněte <strong>Zastavit</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Připraven",
+        "meaning": "Prohlížeč je připojen a může přijímat práci."
+      },
+      {
+        "term": "K dispozici k otevření",
+        "meaning": "Počítač je přihlášen a Nessie může v případě potřeby otevřít jeho okno prohlížeče."
+      },
+      {
+        "term": "Pozastaveno, Odhlášeno, Offline",
+        "meaning": "Prohlížeč teď nemůže přijímat práci. Obnovte ho, přihlaste se nebo otevřete aplikaci na tom počítači."
+      },
+      {
+        "term": "Odpojeno",
+        "meaning": "Odpojili jste ho. Pro opětovné použití stiskněte <strong>Povolit připojení</strong>."
+      }
+    ],
+    "after": [
+      "Zastavení práce nevrátí zpět, co se na webové stránce již stalo."
+    ]
+  },
   "where": {
     "title": "Kde to najdete",
     "items": [
       "<strong>V konverzaci.</strong> Zatímco agent používá svůj prohlížeč, živý obraz z něj je v pravém dolním rohu konverzace, nad polem pro zprávu.",
       "<strong>Sloupec Prohlížeč.</strong> Stiskněte <strong>Prohlížeč</strong> v liště vpravo v konverzaci s agentem. V telefonu je <strong>Prohlížeč</strong> v záhlaví konverzace.",
       "<strong>Váš vlastní prohlížeč.</strong> Otevřete svou konverzaci sama se sebou a stiskněte <strong>Prohlížeč</strong>. Tady se přihlašujete k účtům, které vaši agenti používají.",
-      "<strong>Kdo smí prohlížeč používat.</strong> Otevřete agenta, pak <strong>Přístup</strong> a najděte přepínač <strong>Prohlížeč</strong> v části <strong>Cloudový prohlížeč</strong>."
+      "<strong>Kdo smí prohlížeč používat.</strong> Otevřete agenta, poté <strong>Pokročilé</strong> → <strong>Přístup</strong> a v části <strong>Cloudový prohlížeč</strong> najděte přepínač <strong>Prohlížeč</strong>."
     ]
   },
   "before": {
     "title": "Než použijete cloudový prohlížeč",
     "steps": [
-      "Superuživatel celé instance Nessie nastaví společný účet Browserbase v části <strong>Superuživatelé → Cloudové prohlížeče</strong>. Vlastní API klíč nepotřebujete. Předplacený zůstatek najdete ve <strong>Fakturaci</strong>. Čas v prohlížeči se účtuje za každou započatou minutu podle ceny uvedené v nastavení prohlížeče. Pevné měsíční předplatné hradí Nessie.",
+      "Správce instance Nessie nastaví sdílený účet Browserbase v části <strong>Superuživatelé → Cloudové prohlížeče</strong>. Účet poskytuje Nessie, takže ho nepřipojujete a API klíč nepotřebujete. Zůstatek předplacených kreditů zkontrolujte v části <strong>Kredity a fakturace</strong>. Čas v prohlížeči se účtuje za každou započatou minutu podle ceny uvedené v nastavení prohlížečů. Pevný měsíční poplatek hradí Nessie.",
       "Pokud prohlížeč oznámí, že je třeba vyřešit fakturaci, zvolte <strong>Otevřít fakturaci</strong> nebo kontaktujte správce své organizace.",
-      "Zapněte <strong>Prohlížeč</strong> na záložce <strong>Přístup</strong> agenta. Agent bez něj nikdy prohlížeč neotevře.",
+      "Zapněte přepínač <strong>Prohlížeč</strong> v části agentových <strong>Pokročilé</strong> → <strong>Přístup</strong>, čímž povolíte placené procházení v cloudu.",
       "Jednou se přihlaste k účtům, které má agent používat, jak je popsáno v <signIn>Přihlášeních a heslech</signIn>."
     ]
   },
@@ -77,6 +110,22 @@
       "Pokud ovládání vypršelo, znovu stiskněte <strong>Převzít kontrolu</strong>. Pokud kontrolu drží jiné vaše okno, přesuňte ji stisknutím <strong>Převzít kontrolu zde</strong>."
     ]
   },
+  "controls": {
+    "title": "Používejte ovládací prvky prohlížeče",
+    "text": [
+      "Sloupec Prohlížeč ukazuje karty, na kterých prohlížeč skončil, a kdy byly naposledy vidět. Stisknutím <strong>Otevřít prohlížeč</strong> je znovu zobrazíte. Chcete-li stránku ovládat, stiskněte <strong>Celá obrazovka</strong> a převezměte řízení. Lišta tam obsahuje:"
+    ],
+    "items": [
+      "<strong>Zpět</strong>, <strong>Vpřed</strong> a <strong>Obnovit</strong>.",
+      "Seznam karet, pokud je otevřeno více než jedna.",
+      "Pole pro adresu. Přijímá jen adresy <code>https</code>; pro přechod stiskněte Enter.",
+      "<strong>Velikost okna</strong>: <strong>Notebook</strong>, <strong>Počítač</strong>, <strong>Široká obrazovka</strong>, <strong>Tablet</strong> nebo <strong>Telefon</strong>. Pokud prohlížeč používá někdo jiný, velikost se může změnit, až v něm budete sami.",
+      "<strong>Domů</strong>, které přejde na domovskou stránku."
+    ],
+    "after": [
+      "Nový prohlížeč se otevře na domovské stránce. Vlastní nastavíte v části <strong>Vaše nastavení</strong> › <strong>Připojené účty</strong> › <strong>Prohlížeče</strong> vyplněním pole <strong>Domovská stránka</strong>. Vlastníci a správci organizace nastavují domovské stránky organizace a týmu v části <strong>Firemní připojení</strong> a mohou je zamknout. Pole nechte prázdné, pokud chcete použít nastavení z vyšší úrovně."
+    ]
+  },
   "handoff": {
     "title": "Přihlaste se, když vám agent předá prohlížeč",
     "steps": [
@@ -85,12 +134,52 @@
       "Zvolte tlačítko <strong>Předat zpět</strong> s názvem svého agenta. Tím na kartu odpovíte a agent může pokračovat."
     ]
   },
+  "reset": {
+    "title": "Odhlaste a resetujte prohlížeč",
+    "text": [
+      "Reset smaže všechna přihlášení v prohlížeči a spustí ho znovu bez uložených karet. Jeden web nelze odstranit samostatně."
+    ],
+    "steps": [
+      "U svého osobního nebo týmového prohlížeče otevřete konverzaci sami se sebou, stiskněte <strong>Prohlížeč</strong> a zvolte <strong>Osobní</strong> nebo <strong>Týmový</strong>. U prohlížeče agenta můžete také otevřít agenta a poté <strong>Pokročilé</strong> → <strong>Přístup</strong>.",
+      "Zavřete prohlížeč, pokud je otevřený.",
+      "Stiskněte <strong>Odhlásit a resetovat</strong> a potvrďte."
+    ],
+    "items": [
+      "Svůj osobní prohlížeč může resetovat pouze vy.",
+      "Týmový prohlížeč může resetovat kdokoli, kdo se v něm přihlásil na nějaký web, nebo vlastník či správce organizace. Reset se dotkne každého agenta týmu.",
+      "Reset vás neodhlásí ze samotných služeb. K tomu použijte bezpečnostní stránku každé služby.",
+      "<strong>Přihlášení v prohlížečích agentů</strong> v části <strong>Připojené účty</strong> › <strong>Prohlížeče</strong> uvádí služby, do kterých jste se přihlásili, a který prohlížeč každou z nich drží."
+    ]
+  },
   "signIn": {
     "title": "Přihlášení a hesla",
     "items": [
       "<strong>Přihlaste se jednou.</strong> Otevřete svou konverzaci sama se sebou, stiskněte <strong>Prohlížeč</strong>, zvolte <strong>Tým</strong> a přihlaste se k účtu obvyklým způsobem. Nessie vás požádá o potvrzení, že přihlášení je sdílené s celým týmem. Od té chvíle agenti s přístupem k prohlížeči pracují v tomto účtu.",
       "<strong>Osobní zůstává osobní.</strong> Pro vlastní účty zvolte <strong>Osobní</strong>. Používají se jen ve vašich soukromých konverzacích s vašimi vlastními agenty.",
       "<strong>Hesla zůstávají u lidí.</strong> Když stránka potřebuje heslo nebo kód, agent vás o něj požádá kartou v konverzaci. Co napíšete, jde přímo do pole na té stránce; agent to nevidí a nezůstává to v konverzaci."
+    ]
+  },
+  "which": {
+    "title": "Vyberte osobní prohlížeč, týmový prohlížeč nebo soukromé okno",
+    "text": [
+      "V konverzaci sami se sebou stiskněte <strong>Prohlížeč</strong> a před stisknutím <strong>Otevřít prohlížeč</strong> jeden vyberte. Ze začátku je zvolen <strong>Osobní</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Osobní",
+        "meaning": "Váš vlastní prohlížeč v tomto týmu. Weby, do kterých se přihlásíte, zůstanou přihlášené pro vašeho osobního asistenta a vaše osobní agenty v soukromých konverzacích, a pro nikoho dalšího."
+      },
+      {
+        "term": "Týmový",
+        "meaning": "Týmový prohlížeč. Každý agent tohoto týmu může používat weby, do kterých se přihlásíte. Než převezmete řízení, Nessie se zeptá <strong>Sdílet vaše přihlášení s celým týmem?</strong> Pro pokračování stiskněte <strong>Sdílet s týmem</strong>."
+      },
+      {
+        "term": "Soukromé",
+        "meaning": "Okno pro web, kterému nedůvěřujete. Nic se neukládá: ani přihlášení, ani karty."
+      }
+    ],
+    "after": [
+      "Až skončíte v prohlížeči, který jste otevřeli sami, stiskněte <strong>Hotovo</strong>."
     ]
   },
   "words": {

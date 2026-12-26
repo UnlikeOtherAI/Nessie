@@ -1,0 +1,69 @@
+{
+  "goal": {
+    "title": "Mit fog csinálni",
+    "text": [
+      "Írni fog egy jegyet a kávézó weboldalának egy kis változtatásáról, egy ügynökkel elindíttatja hozzá a kódolási munkamenetet az Ön számítógépén, és átnézi a visszaérkező pull requestet. A munkamenetet maga indítja a projekt csatornájából, így minden lépést lát, mielőtt engedi, hogy egy ügynök felügyelet nélkül dolgozzon a jegyeken."
+    ],
+    "items": [
+      "Saját számítógép, amely csatlakozik a csapathoz, és rajta van a kávézó weboldalának tárhelye. Lásd: <computer>Nessie Computer csatlakoztatása, és ügynök használatának engedélyezése</computer>.",
+      "A <t3>T3 Code</t3> fut azon a számítógépen, bejelentkezve a Claude Code vagy a Codex szolgáltatásba, a tárhely pedig projektként hozzáadva. A számítógépnek ezen kívül tudnia kell ágat feltölteni, és pull requestet nyitni a GitHubon vagy a Forgejón.",
+      "Egy projekt táblával, amelynek tagja, és amelyet szerkeszthet. Lásd: <project>Munka tervezése táblán</project>.",
+      "A csapattal megosztott ügynök, amely hozzá van adva a projekt <channels>csatornájához</channels>, és a <computers>Ügynökök fülön</computers> engedélyt kapott az Ön számítógépére. Ebben a bemutatóban <strong>CTO</strong>-nak hívjuk. Lásd: <agent>Hozzon létre első ügynökét</agent>.",
+      "Egy ellenőrzött tárhely-webhook a projektben. A Nessie ennek hiányában nem indít T3 Code munkamenetet. Beállításához szervezeti tulajdonos vagy adminisztrátor kell, és egy jeghez kapcsolt meglévő pull request: kövesse az itt leírtakat: <repository>GitHub vagy Forgejo átnézések visszaküldése egy kódolási munkamenetbe</repository>."
+    ]
+  },
+  "write": {
+    "title": "1. Írja meg a jegyet",
+    "steps": [
+      "Nyissa meg a projekt tábláját, és nyomja meg az <strong>Új feladat</strong> gombot. Megnyílik az új jegy ablaka.",
+      "A <strong>Címet</strong> mezőbe írja be: <strong>Vasárnapi nyitvatartás hozzáadása</strong>.",
+      "A <strong>Leírás</strong> mezőbe írja be: „Mutassa a vasárnapi 10:00–16:00 időpontot a nyitvatartási oldalon. A hétköznapi órákat hagyja változatlanul.”",
+      "Nyomja meg a <strong>Feladat létrehozása</strong> gombot. A jegy megjelenik a táblán, egy számmal, amely a projekt rövidítéséből és egy sorszámból áll, például <strong>CAF-1</strong>."
+    ]
+  },
+  "start": {
+    "title": "2. Kezdje el a munkát",
+    "steps": [
+      "Nyissa meg a projekt csatornáját, és az üzenetmezőben nyomja meg a <strong>Futtatás számítógépen</strong> gombot. Megnyílik az azonos nevű ablak.",
+      "Az <strong>Ügynök</strong> alatt válassza a <strong>CTO</strong> lehetőséget. A <strong>Mit tehet</strong> alatt válassza a <strong>Helyi alkalmazások ezen a számítógépen</strong> lehetőséget, a <strong>Számítógép</strong> alatt pedig jelölje ki a <strong>Privát számítógép</strong> lehetőséget.",
+      "Az <strong>Utasítás</strong> mezőbe írja be: „Olvassa el a CAF-1 jegyet. Indítson T3 Code munkamenetet a kávézó weboldalának tárhelyében a változtatáshoz, futtassa a teszteket, és nyisson pull requestet, amely megnevezi a CAF-1-et. Írja meg, mi a pull request címe.” Használja a saját jegyszámát.",
+      "Nyomja meg a <strong>Számítógépes futtatás indítása</strong> gombot. Az utasítása megjelenik a csatornában, és az ügynök válaszol, amint elindította a munkamenetet."
+    ]
+  },
+  "follow": {
+    "title": "3. Kövesse a kódolási munkamenetet",
+    "steps": [
+      "Nyissa meg a <strong>Dev</strong> menüpontot az oldalsávban, és a menüjében nyomja meg a <strong>T3 Sessions</strong> gombot. Az új munkamenet listában szerepel, a projekt és a munka nevét viseli.",
+      "Nyissa meg a munkamenetet. Látja az Ön által kapott utasításokat, azt, amit a kódoló ügynök írt, és minden futtatott eszközt. Várja meg, amíg jelenti a pull requestet."
+    ],
+    "after": [
+      "Ha a munkamenet jóváhagyást vagy titkot kér, nyissa meg a T3 Code-ban, és ott válaszoljon. További utasításhoz írjon az üzenetmezőbe, és nyomja meg a <strong>Küldés</strong> gombot."
+    ]
+  },
+  "review": {
+    "title": "4. Nézze át a pull requestet",
+    "steps": [
+      "Nyissa meg a pull requestet abban a címen, amelyet az ügynök vagy a munkamenet adott, a GitHubon vagy a Forgejón. Olvassa el a módosított fájlokat és az ellenőrzések eredményeit.",
+      "Ha valamit változtatni kell, küldjön a munkamenetnek üzenetet, amely megmondja, mit, majd várja meg, amíg újra feltölti. Ha elégedett, hagyja jóvá, majd egyesítse a pull requestet.",
+      "Nyissa meg a jegyet a táblán, illessze be a pull request címét a megjegyzésmezőbe, és nyomja meg a <strong>Közzététel</strong> gombot. Ezután húzza a jegyet a <strong>Kész</strong> oszlopba."
+    ]
+  },
+  "check": {
+    "title": "Ellenőrizze, hogy sikerült",
+    "text": [
+      "Sikeres, ha az egyesített pull request mutatja a vasárnapi nyitvatartást, megnevezi a jegyét, a jegy pedig a <strong>Kész</strong> állapotban van."
+    ],
+    "items": [
+      "Az ügynök azt mondja, hogy ellenőrizni és engedélyezni kell a tárhely-webhookot. A tetején lévő listából hiányzik a webhook, vagy szünetel: kövesse a <repository>webhook lépéseit</repository>, és a triggeren válassza a <strong>Folytatás</strong> gombot.",
+      "Az ügynök azt mondja, hogy a T3 Code nem fut, vagy nem találja a munkapéldányt. Nyissa meg a T3 Code-ot a számítógépen, győződjön meg róla, hogy a tárhely szerepel a projektjei között, és nyomja meg újra a <strong>Futtatás számítógépen</strong> gombot."
+    ]
+  },
+  "next": {
+    "title": "Mi következik",
+    "items": [
+      "<devTickets>Kövesse a jegyekkel kapcsolatos munkát a Dev menüpontban</devTickets>.",
+      "<unattended>Engedje, hogy egy ügynök jegyeken dolgozzon, amíg Ön távol van</unattended>.",
+      "<factory>Állítson be munkafolyamatot független átnézéssel</factory>."
+    ]
+  }
+}

@@ -59,6 +59,96 @@
         "Admin dan Pengaturan Anda memiliki halaman yang sama dengan aplikasi web; yang Anda lihat bergantung pada peran Anda. Tautan ke halaman Nessie dalam balasan agen atau pada kartu terbuka di aplikasi. Tautan bersama dan formulir publik terbuka di peramban.",
         "Untuk melaporkan masalah, guncangkan ponsel atau tablet. Masukan terbuka dengan gambar layar terlampir, yang dapat Anda hapus sebelum mengirim. Tidak terjadi apa-apa selama ada kata sandi atau kunci di layar."
       ]
+    },
+    "searchCovers": {
+      "title": "Apa saja yang dicakup pencarian",
+      "text": [
+        "Halaman pencarian lengkap mencari di kelompok-kelompok ini, dan hanya menampilkan apa yang boleh Anda buka: Agen, Aplikasi, Papan, Saluran, Komputer, Akun terhubung, Percakapan, Catatan pelanggan, Dasbor, Dokumen, Surat agen, Surat terhubung, Memori, Pesan, Orang, Proyek, Ruang dokumen, Tugas batch, Sesi komputer, Tiket, dan Pemicu.",
+        "<strong>Teks lengkap</strong> menemukan kata-kata yang Anda ketik. <strong>Semantik</strong> menyimpan kecocokan itu dan menambahkan kecocokan berdasarkan makna di antara pesan, tiket, dokumen, dan memori."
+      ],
+      "after": [
+        "Sebuah baris di atas hasil memberi tahu Anda ketika suatu kelompok hanya memberi sebagian hasilnya, terlalu lama, tidak dapat dihubungi, belum terhubung, atau tidak dicari karena bagiannya dimatikan untuk Anda."
+      ]
+    },
+    "alertKinds": {
+      "title": "Apa yang masuk ke Peringatan",
+      "text": [
+        "Mana dari hal-hal ini yang Anda lihat bergantung pada peran Anda dan apa yang Anda ikuti."
+      ],
+      "terms": [
+        {
+          "term": "Percakapan",
+          "meaning": "Seseorang menyebut Anda, memposting pengumuman, atau menelepon Anda dan Anda melewatkannya. Lihat <calls>Panggilan</calls>."
+        },
+        {
+          "term": "Undangan",
+          "meaning": "Anda diundang ke sebuah tim. Tekan <strong>Terima</strong> pada baris itu."
+        },
+        {
+          "term": "Persetujuan",
+          "meaning": "Seseorang atau agen memerlukan persetujuan Anda."
+        },
+        {
+          "term": "Pekerjaan",
+          "meaning": "Pekerjaan ditugaskan kepada Anda, pengingat tugas jatuh tempo, atau tiket yang Anda pantau berubah."
+        },
+        {
+          "term": "Dokumen",
+          "meaning": "Pengetahuan diterbitkan untuk Anda, dokumen dibagikan kepada Anda, atau berkas yang disinkronkan memerlukan keputusan Anda."
+        },
+        {
+          "term": "Otomatisasi",
+          "meaning": "Tugas terjadwal berhenti, eksekusi alur kerja gagal, tugas batch perlu perhatian, sumber papan berhenti menyinkronkan, atau pemicu tiket memerlukan akses mesin."
+        },
+        {
+          "term": "Komputer dan pengodean",
+          "meaning": "Sesi pengodean memerlukan Anda atau sudah selesai, atau sinkronisasi dokumen atau model lokal di komputer Anda perlu perhatian."
+        },
+        {
+          "term": "Koneksi",
+          "meaning": "Akun email atau kalender milik Anda berhenti berfungsi, atau saluran Klien perlu perhatian."
+        },
+        {
+          "term": "Administrasi",
+          "meaning": "Anggaran, penagihan tim, akses tim otomatis, permohonan nomor telepon, dan kekhawatiran tentang orang yang Anda awasi, untuk orang yang bertanggung jawab atasnya."
+        }
+      ],
+      "after": [
+        "Membisukan percakapan menghentikan notifikasi push-nya, bukan peringatannya. Untuk memilih apa yang sampai ke perangkat Anda, lihat <kinds>hal apa saja yang dapat memberi tahu Anda</kinds>."
+      ]
+    },
+    "feedback": {
+      "title": "Kirim umpan balik",
+      "steps": [
+        "Buka menu akun Anda dan pilih <strong>Kirim umpan balik</strong>. Halaman <strong>Umpan balik</strong> terbuka.",
+        "Tekan <strong>Kirim umpan balik</strong>.",
+        "Isi <strong>Judul</strong> dan <strong>Rincian</strong>. Jelaskan apa yang terjadi dan apa yang Anda harapkan.",
+        "Untuk menambahkan tangkapan layar atau berkas lain, tekan <strong>Lampirkan berkas</strong>.",
+        "Tekan <strong>Kirim umpan balik</strong>."
+      ],
+      "text": [
+        "Umpan balik diajukan sebagai isu GitHub yang memuat nama dan alamat email Anda. Secara default, isu itu masuk ke repositori publik Nessie, jadi jangan tulis hal yang bersifat pribadi di dalamnya. Berkas lampiran itu sendiri tidak disalin ke sana, hanya namanya."
+      ],
+      "after": [
+        "<strong>Umpan balik Anda</strong> mencantumkan apa yang sudah Anda kirim. <strong>Terkirim ke GitHub</strong> memiliki tautan <strong>Lihat isu</strong>. <strong>Tercatat</strong> berarti Nessie menyimpannya tanpa mengajukan isu, dan <strong>Gagal dikirim</strong> berarti pengajuan gagal, meskipun Nessie menyimpan teks Anda."
+      ]
+    },
+    "strip": {
+      "title": "Pesan di atas aplikasi",
+      "text": [
+        "Orang yang menjalankan Nessie dapat menampilkan pesan singkat di bilah di atas aplikasi. Jika pesan itu memiliki tautan, pilih bilah itu untuk membukanya. Tekan × untuk menutupnya di perangkat itu. Versi baru dari pesan itu akan muncul lagi."
+      ]
+    },
+    "accounts": {
+      "title": "Memakai beberapa akun",
+      "steps": [
+        "Buka menu akun Anda.",
+        "Tekan <strong>+</strong> di samping nama Anda (<strong>Tambah akun lain</strong>) lalu masuk.",
+        "Untuk berganti akun, buka menu lagi dan pilih akun yang lain."
+      ],
+      "after": [
+        "Satu perangkat dapat menyimpan hingga enam akun. Untuk menambah akun lain setelah itu, keluar dari salah satunya. Jika lebih dari satu akun sedang masuk, entri keluar menyebutkan akun yang akan dikeluarkan."
+      ]
     }
   }
 }

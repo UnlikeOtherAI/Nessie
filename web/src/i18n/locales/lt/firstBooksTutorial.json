@@ -1,0 +1,69 @@
+{
+  "goal": {
+    "title": "Ką darysite",
+    "text": [
+      "Vesite nedidelę kasos knygą kavinei Juniper Corner Café: vieną banko sąskaitą, £240.00 įplaukų, £86.40 išlaidų su kvitu ir banko išrašą, suderintą ir uždarytą. Pabaigoje knygos likutis ir banko likutis sutaps – £653.60.",
+      "Tai tikri įrašai jūsų komandos knygose. Praktikai naudokite komandą, skirtą bandymams."
+    ],
+    "items": [
+      "Komanda, kurioje yra Finansai. Finansai bandomi su ribotu komandų skaičiumi.",
+      "Vaidmuo <strong>Buhalteris</strong>. Žr. <access>kas gali naudotis knygomis</access>.",
+      "Kvito failas už £86.40 pirkimą: PDF, JPEG arba PNG, iki 10 MiB. Praktikai tinka bet koks aiškus vaizdas.",
+      "Jei komandoje jau yra kasos knyga, naudokite tik naują sąskaitą, o kitas palikite nepaliestas."
+    ]
+  },
+  "record": {
+    "title": "1. Pridėkite sąskaitą ir įrašykite dvi operacijas",
+    "steps": [
+      "Atidarykite <strong>Finansai</strong> › <strong>Sąskaitos</strong>. Jei rodomos Finansų sąlygos, perskaitykite jas, pažymėkite keturis teiginius ir pasirinkite <strong>Priimti ir tęsti</strong>. Pasirinkite <strong>Pridėti sąskaitą</strong>, lauke <strong>Pavadinimas</strong> įveskite <strong>Einamoji sąskaita</strong>, kaip <strong>Valiutą</strong> pasirinkite <strong>GBP</strong>, palikite šiandienos <strong>Datą</strong>, kaip <strong>Pradinį likutį</strong> įveskite <strong>500.00</strong> ir pasirinkite <strong>Pridėti sąskaitą</strong>. Sąskaita rodoma su savo likučiu.",
+      "Atidarykite <strong>Finansai</strong> › <strong>Operacijos</strong> ir pasirinkite <strong>Įrašyti operaciją</strong>. Skiltyje <strong>Sąskaita</strong> pasirinkite <strong>Einamoji sąskaita</strong>, palikite šiandienos <strong>Datą</strong>, kaip <strong>Aprašymą</strong> įveskite <strong>Maitinimo užsakymas</strong>, kaip <strong>Sumą</strong> – <strong>240.00</strong>, tada pasirinkite <strong>Įrašyti operaciją</strong>. Nessie praneša, kad ji išsaugota komandos kasos knygoje.",
+      "Antrą operaciją įrašykite taip pat: <strong>Kavos pupelės</strong>, suma <strong>-86.40</strong>. Minuso ženklas reiškia, kad pinigai išeina."
+    ],
+    "after": [
+      "Sąskaitoje dabar yra £653.60."
+    ]
+  },
+  "receipt": {
+    "title": "2. Pridėkite kvitą",
+    "steps": [
+      "Atidarykite <strong>Finansai</strong> › <strong>Kvitai</strong> ir pasirinkite <strong>Pridėti kvitą</strong>. Skiltyje <strong>Originalus failas</strong> pasirinkite <strong>Pasirinkti failą</strong> ir parinkite savo kvitą. Kaip <strong>Aprašymą</strong> įveskite <strong>Kavos pupelės</strong>, kaip <strong>Datą</strong> – šiandieną, <strong>GBP</strong> ir <strong>86.40</strong>, tada pasirinkite <strong>Pridėti kvitą</strong>. Kvitas įrašomas kaip <strong>Laukia įrašymo</strong>.",
+      "Atidarykite kvitą, pasirinkite <strong>Rasti esamą išlaidą</strong>, pažymėkite įrašą <strong>Kavos pupelės</strong> ir pasirinkite <strong>Susieti kvitą</strong>. Kvitas pereina į <strong>Įrašyta</strong>. Joks likutis nekinta."
+    ]
+  },
+  "importStatement": {
+    "title": "3. Importuokite banko išrašą",
+    "text": [
+      "Paprastai šį failą atsisiunčiate iš banko. Mokymui naudokite žemiau pateiktas dvi eilutes ir vietoj <code>YYYY-MM-DD</code> įrašykite šiandienos datą."
+    ],
+    "steps": [
+      "Atidarykite <strong>Finansai</strong> › <strong>Banko išrašo suderinimas</strong> ir pasirinkite <strong>Importuoti išrašą</strong>. Pasirinkite <strong>Einamoji sąskaita</strong>, kaip <strong>Išrašo pabaigos datą</strong> įveskite šiandieną, o kaip <strong>Banko uždarymo likutį</strong> – <strong>653.60</strong>. Pasirinkite <strong>Įklijuoti CSV</strong>, eilutes įklijuokite į <strong>CSV tekstą</strong> ir pasirinkite <strong>Peržiūrėti importą</strong>. Abi eilutės pažymėtos <strong>Nauja eilutė</strong>. Pasirinkite <strong>Importuoti išrašą</strong>. Atsidaro išrašas."
+    ]
+  },
+  "close": {
+    "title": "4. Suderinkite eilutes ir uždarykite išrašą",
+    "steps": [
+      "Išraše pasirinkite <strong>Peržiūrėti nesuderintas eilutes</strong>. Atidarykite eilutę <strong>Maitinimo užsakymas</strong>, skiltyje <strong>Tinkamos operacijos</strong> pažymėkite įrašą ir pasirinkite <strong>Suderinti operaciją</strong>. Eilutė dabar suderinta.",
+      "Grįžkite ir padarykite tą patį su <strong>Kavos pupelės</strong>. <strong>Nesuderintos eilutės</strong> tuščios.",
+      "Atidarykite skirtuką <strong>Išrašai</strong> ir pasirinkite išrašą. <strong>Skirtumas</strong> lygus nuliui. Pasirinkite <strong>Uždaryti išrašą</strong> ir patvirtinkite. Išrašo būsena pasikeičia iš <strong>Atvira</strong> į <strong>Uždaryta</strong>."
+    ]
+  },
+  "check": {
+    "title": "Patikrinkite, ar pavyko",
+    "text": [
+      "Išraše rodoma <strong>Uždaryta</strong>, jo <strong>Knygos likutis</strong> – £653.60, o <strong>Skirtumas</strong> – nulis."
+    ],
+    "items": [
+      "Jei <strong>Peržiūrėti importą</strong> praneša apie eilutę, patikrinkite, ar kiekviena data yra šiandienos, parašyta metai, mėnuo, diena su brūkšniais, ir ar sumos naudoja dešimtainį tašką. Žr. <statements>išrašo importavimas</statements>.",
+      "Jei nerodomas <strong>Uždaryti išrašą</strong>, iki pabaigos datos dar yra nesuderintų eilučių arba skirtumas nelygus nuliui. Kiekvienai iki tos datos šioje sąskaitoje įrašytai operacijai taip pat reikia išrašo eilutės. Žr. <closing>išrašo uždarymas</closing>."
+    ]
+  },
+  "next": {
+    "title": "Kas toliau",
+    "items": [
+      "<categories>Priskirkite operacijas kategorijoms ir žymėkite jas</categories>.",
+      "<receipts>Įrašykite kvitą ir iš jo įrašykite išlaidą</receipts>, kai pinigai dar neįrašyti.",
+      "<schedules>Suplanuokite pasikartojantį įrašą</schedules> arba <reopen>atidarykite išrašą iš naujo</reopen>, kad jį ištaisytumėte.",
+      "<invoiceTutorial>Išsiųskite pirmą sąskaitą ir įrašykite jos apmokėjimą</invoiceTutorial>."
+    ]
+  }
+}

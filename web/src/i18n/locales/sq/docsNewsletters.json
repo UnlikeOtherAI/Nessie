@@ -21,7 +21,7 @@
       "Një kuti postare e ekipit për të dërguar, e lidhur te <strong>Admin</strong> › <strong>Adresat e emailit</strong>. Përgjigjet kthehen te ajo.",
       "Një listë kontaktesh në ekipin tuaj të zgjedhur. Shihni <lists>Kontaktet dhe CRM-në</lists>. Kontrolloni që mund t’i lexoni marrësit dhe të dërgoni nga kutia postare para se të planifikoni një fushatë.",
       "Adresa juaj postare te <strong>Buletini</strong> › <strong>Cilësimet</strong> › <strong>Dërgimi</strong>. Shtypet në fundin e çdo emaili.",
-      "Adresat e dërguesve mund t’i menaxhoni edhe drejtpërdrejt nga cilësimet e buletinit.",
+      "Mund të menaxhoni edhe adresat dërguese te <strong>Buletini</strong> › <strong>Cilësimet</strong>, nën <strong>Dërgimi</strong>.",
       "Nëse nuk ka dërgues të disponueshëm, lidhni një kuti postare nga drafti ose formulari i regjistrimit."
     ]
   },
@@ -74,7 +74,7 @@
     "steps": [
       "Shkoni te <strong>Klientët</strong> › <strong>Buletini</strong> › <strong>Fushatat</strong> dhe shtypni <strong>Fushatë e re</strong>.",
       "Jepini një <strong>Emër</strong> për ekipin tuaj, zgjidhni kujt t’i <strong>Dërgohet</strong>, dhe te <strong>Nis nga</strong> zgjidhni një dizajn, një paraqitje, një nga shabllonet tuaja ose një fushatë të kaluar. Shtypni <strong>Krijo fushatën</strong>.",
-      "Faqja e fushatës liston çfarë mungon akoma te <strong>Kontrollo para dërgimit</strong>. Zgjidhni adresën <strong>Nga</strong> dhe shkruani <strong>Subjektin</strong> dhe <strong>Tekstin e paraparjes</strong>.",
+      "Faqja e fushatës liston çfarë mungon nën <strong>Kontrollo para dërgimit</strong>. Zgjidhni adresën <strong>Nga</strong>, plotësoni <strong>Emrin</strong> e dërguesit pranë saj, dhe shkruani <strong>Subjektin</strong> dhe <strong>Tekstin e paraparjes</strong>. <strong>Dërgo…</strong> mbetet i padisponueshëm deri sa të plotësohet emri.",
       "Shtypni <strong>Shkruaj emailin</strong>. Hapet ndërtuesi.",
       "Shtoni blloqe nga lista në të majtë dhe caktoni fontet dhe ngjyrat te <strong>Stili i emailit</strong>. Ruhet ndërsa punoni. Shtypni <strong>Gati</strong> për t’u kthyer.",
       "Shtypni <strong>Dërgo një provë te kutia ime</strong> dhe lexojeni ashtu si do ta lexojë një marrës.",
@@ -198,14 +198,8 @@
   },
   "contact": {
     "title": "Merrni mesazhe me një formular kontakti",
-    "steps": [
-      "Shkoni te <strong>Kontaktet</strong> › <strong>Formularët e kontaktit</strong> dhe shtypni <strong>Formular kontakti i ri</strong>.",
-      "Zgjidhni listën ku bashkohen personat dhe <strong>Gjuhën</strong>, pastaj shtypni <strong>Krijo formularin</strong>.",
-      "Te skeda <strong>Formulari</strong>, caktoni <strong>Fushat</strong> — email, emri, telefoni, mesazhi, zgjedhjet, kutitë për të shënuar — dhe te <strong>Njofto këtë kutinë postare</strong>, zgjidhni kush merr një email për çdo mesazh.",
-      "Kopjoni kodin nga <strong>Shto në faqen tënde</strong>, ose ndajeni lidhjen."
-    ],
-    "after": [
-      "Çdo mesazh ruhet te skeda <strong>Mesazhet</strong>, dhe personi lidhet me një regjistër në CRM-në tuaj ose shtohet si i ri. Kutia e shenjës për marketingun nuk kërkohet kurrë. Kushdo që e shënon merr një email konfirmimi, dhe fushatat i arrijnë vetëm pasi ta konfirmojnë."
+    "text": [
+      "Një formular kontakti vendoset në faqen tuaj ose funksionon si lidhje. Çdo mesazh ruhet, dërguesi i shtohet CRM-it tuaj dhe listës së formularit, dhe një kuti postare e ekipit mund të njoftohet. Formularët gjenden te <strong>Klientët</strong> › <strong>Kontaktet</strong> › <strong>Formularët e kontaktit</strong>. <contactForms>Formularët e kontaktit</contactForms> shpjegon si ndërtohet një i tillë, si shtohet në faqen tuaj dhe si lexohen mesazhet e tij."
     ]
   },
   "words": {
@@ -245,7 +239,21 @@
       "Kushdo në ekip mund të shkruajë dhe të dërgojë te listat e ekipit, nga një kuti postare nga e lejohet të dërgojë.",
       "Fotot tuaja vijnë nga një dosje e vetme te Dokumentet, që zgjidhni te <strong>Cilësimet</strong> › <strong>Fotot</strong>. Fotot stok të Nessie nuk kanë nevojë për dosje.",
       "Butonat, lidhjet, fundi dhe teksti mbi një brez ose kartelë me ngjyrë marrin një ngjyrë që lexohet mbi atë që është pas, përveç nëse zgjidhni vetë një ngjyrë.",
-      "Për t’i ndaluar robotët nga formularët tuaj, shtoni Cloudflare Turnstile ose hCaptcha te <strong>Cilësimet</strong> › <strong>Mbrojtja nga spam</strong>."
+      "Për të shtuar te formularët tuaj një kontroll bot nga ofruesi juaj, shihni <strong>Mbrojtja nga spami</strong> te <strong>Cilësimet</strong>."
+    ]
+  },
+  "settings": {
+    "title": "Konfiguroni cilësimet e buletinit",
+    "text": [
+      "Hapni <strong>Klientët</strong> › <strong>Buletini</strong> › <strong>Cilësimet</strong>. Cilësimet zbatohen për ekipin e zgjedhur. Njoftimet për abonentët e rinj janë zgjedhja juaj."
+    ],
+    "items": [
+      "<strong>Dërgimi</strong>: te <strong>Adresat nga të cilat dërgohet</strong>, shihni kutitë postare të ekipit nga të cilat mund të dërgoni, ose lidhni një të tillë. Shkruani <strong>Adresën postare</strong> tuaj. Ajo shtypet në fundin e çdo emaili, siç kërkon ligji.",
+      "<strong>Fotot</strong>: shtypni <strong>Zgjidh një dosje</strong>, zgjidhni një dosje në Dokumente dhe shtypni <strong>Përdor këtë dosje</strong>. Ngarkimet nga ndërtuesi shkojnë edhe atje.",
+      "<strong>Mbrojtja nga spami</strong>: formularët kanë tashmë mbrojtje të integruar. Për të shtuar Cloudflare Turnstile ose hCaptcha, zgjidhni një <strong>Ofruesi i sfidës</strong>, shkruani <strong>Çelësin e faqes</strong> dhe <strong>Çelësin sekret</strong> nga llogaria juaj dhe shtypni <strong>Ruaj mbrojtjen</strong>. Çelësi sekret nuk shfaqet më. Për Turnstile, shtoni çdo faqe ku shkon formulari te emrat e hostit të widget-it. Pastaj ndizni <strong>Sfidën e menaxhuar</strong> te <strong>Mbrojtja</strong> në çdo formular regjistrimi që duhet ta kërkojë."
+    ],
+    "after": [
+      "Lidhja e çabonimit në një email hap një faqe ku lexuesi zgjedh <strong>Ky listë postare</strong> ose çdo buletin nga ekipi juaj, mund të thotë pse, dhe shtyp <strong>Çabonohu</strong>. Ajo efektohet menjëherë. Faqja më pas ofron <strong>Abonohu sërish</strong>, nëse ka qenë gabim."
     ]
   }
 }

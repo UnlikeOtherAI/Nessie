@@ -3,7 +3,7 @@
     "title": "谁可以查看计费",
     "text": [
       "打开 <strong>Admin</strong> → <strong>Credits and billing</strong>, 或在警报或访问通知中跟随账单链接.",
-      "组织所有者和管理员可以查看所有团队在组织中的账单、信用、订阅和支付历史. 如果你只管理一个团队，切换到该团队并打开 <strong>Credits and billing</strong> 查看其 <strong>Team usage</strong>. 只有组织账单管理员可以查看共享余额或进行支付."
+      "组织所有者和管理员可以查看组织内所有团队的账单、积分、订阅和付款记录。如果你只管理某个团队，请切换到该团队，并打开<strong>Credits and billing</strong>，查看其<strong>团队用量</strong>。组织所有者和管理员是组织的计费负责人：只有他们可以查看共享余额或进行付款。"
     ]
   },
   "setup": {
@@ -17,11 +17,24 @@
       "如果你使用 App Store 版本的 Nessie，请在网页浏览器中打开你的团队来完成付款。"
     ]
   },
+  "trial": {
+    "title": "使用免费试用",
+    "text": [
+      "新组织会为创建它的人提供免费试用。试用只涵盖其座位：AI 和云浏览器等付费工作仍需要积分。",
+      "<strong>Alerts</strong>中的提醒会注明试用结束的日期，并提供<strong>设置账单</strong>。只有管理账单的人员才能看到它。他们可以将其关闭，它会在次日再次出现。"
+    ],
+    "items": [
+      "在试用期间邀请任何人，都会结束免费期。在邀请生效之前，每个现有座位和新座位都需要付款。系统会在你发送邀请时询问，而不是在邀请被接受时。",
+      "如果试用结束时仍未付款，你团队的页面会被一则通知取代。账单负责人可以从该通知中设置账单；其他所有人会被告知请询问组织所有者或管理员。团队的工作会被保存。",
+      "免费的日子之后不会再收费。"
+    ]
+  },
   "seats": {
     "title": "席位与邀请",
     "text": [
       "座位要求取决于你的计划。在固定座位计划中，邀请可能需要一个可用座位。如果 Nessie 显示没有可用座位，请取消未使用的邀请或联系支持人员获取更多座位。",
-      "如果发送或重新发送需要付款，请按照邀请中显示的下一步操作。组织所有者或管理员可以打开 <strong>Credits and billing</strong>，完成付款，然后返回并再次发送邀请。"
+      "如果发送或重新发送需要付款，请按照邀请中显示的下一步操作。组织所有者或管理员可以打开 <strong>Credits and billing</strong>，完成付款，然后返回并再次发送邀请。",
+      "你是否可以选择座位数量取决于套餐。<strong>要购买的席位</strong>只会在固定席位的套餐中出现。计费周期会将席位标记为<strong>固定席位</strong>或<strong>自动席位</strong>，并显示每段月份中生效的席位数量。<guests>访客</guests>与任何成员一样占用一个付费席位。"
     ]
   },
   "credits": {
@@ -31,11 +44,36 @@
       "当 credits 用尽时，需要 credits 的工作会暂停。在提供的地方使用 <strong>Ask for credits</strong> 来通知计费管理员，或联系你的团队管理员。一旦 credits 可用，请自己重试该操作。"
     ]
   },
+  "usage": {
+    "title": "查看已收费和已使用的内容",
+    "text": [
+      "对于管理组织账单的人员，以及团队自己的管理员，<strong>Credits and billing</strong>显示的内容有所不同。"
+    ],
+    "items": [
+      "组织所有者和管理员会看到<strong>截至目前的账单</strong>及其明细，以及<strong>Credit balance</strong>，其中包括为仍在进行中的工作保留的任何金额。每个数字都注明了其计算时间。",
+      "要详细查看某个月份，请按<strong>View billing cycles</strong>，然后按<strong>查看周期</strong>。它会显示订阅明细、<strong>用量费用</strong>（包括每项消耗的积分）、期初和期末余额，以及任何文件；如果有的话，还会显示<strong>用量明细</strong>。",
+      "不管理组织账单的团队所有者和管理员，会看到其所在团队的一个页面，标题为<strong>团队用量</strong>，其中包含<strong>已记录的活动</strong>、按来源列出的<strong>已记录的积分用量</strong>以及<strong>保留的团队积分历史</strong>。"
+    ]
+  },
   "creditBudgets": {
     "title": "积分预算",
     "text": [
-      "积分预算从不停止付费工作；只有积分用完才会停止。为单次运行或作为代理默认值设定的积分目标只是建议：代理会尽量不超出，并且仍会完成工作。",
-      "所有者、管理员和账单管理员可在 <strong>Admin</strong> → <strong>Operations usage</strong> 中查看每项预算及其花费。如果某个旧预算说明它会在上限处停止付费工作，请在其所在行选择其他规则，或按 <strong>Delete</strong>。"
+      "积分预算从不会阻止付费工作，只有积分耗尽才会。智能体可以为每次运行设置一个默认积分目标。它只是建议：智能体会力求控制在该目标之内，并仍然完成工作。Web 应用中没有对应的字段，因此请让你的个人助理设置它，或使用获准更改智能体的已连接应用。",
+      "所有者、管理员和账单负责人可以在<strong>管理后台</strong> → <strong>运营用量</strong>下，在标题为<strong>用量与限额</strong>的页面中查看每项预算及其已花费的金额。如果较旧的预算显示它会在达到上限时停止付费工作，账单负责人可以在该行中选择<strong>继承</strong>或<strong>此范围内不设上限</strong>，或按<strong>删除</strong>。"
+    ]
+  },
+  "storage": {
+    "title": "限制已存储的文件",
+    "text": [
+      "已存储的文件有自己的空间限额，与积分分开。组织所有者和管理员负责设置它。"
+    ],
+    "steps": [
+      "切换到你想要的团队，然后打开<strong>管理后台</strong> → <strong>运营用量</strong>，并找到<strong>存储配额</strong>。",
+      "每一行显示已存储的数量：组织、所选团队，以及该团队的每个项目。",
+      "在某一行旁边输入以 GB 为单位的限额，然后离开该输入框。它会自动保存。留空则表示不设限制。"
+    ],
+    "after": [
+      "每个新文件都适用一项限额：如果团队设有限额，则使用团队的限额；否则使用项目的限额；再否则使用组织的限额。会使存储超过该限额的文件会被拒绝。积分预算不会改变存储限额。"
     ]
   },
   "topUp": {
@@ -49,6 +87,12 @@
       "如果报价发生变化，按下 <strong>Review updated options</strong> 并再次选择。如果 automatic top-up 停止，检查支付方式和 billing alert 以查看下一步。"
     ]
   },
+  "addOns": {
+    "title": "管理订阅和附加项",
+    "text": [
+      "当 <strong>Subscriptions & add-ons</strong> 出现在 <strong>Credits and billing</strong> 中时，组织所有者和管理员可以查看可用的报价和当前订阅。如果你选择取消附加项，请查看 <strong>Ends</strong>，然后按 <strong>Confirm cancellation</strong>。"
+    ]
+  },
   "history": {
     "title": "查看账单周期或下载发票",
     "steps": [
@@ -58,12 +102,6 @@
     ],
     "after": [
       "如果历史仍在核对中，按下 <strong>Refresh history</strong> 再次检查. 如果你看到分别的 <strong>Live billing</strong> 和 <strong>Sandbox · test payments</strong> 历史，选择你需要的那一项."
-    ]
-  },
-  "addOns": {
-    "title": "管理订阅和附加项",
-    "text": [
-      "当 <strong>Subscriptions & add-ons</strong> 出现在 <strong>Credits and billing</strong> 中时，组织所有者和管理员可以查看可用的报价和当前订阅。如果你选择取消附加项，请查看 <strong>Ends</strong>，然后按 <strong>Confirm cancellation</strong>。"
     ]
   },
   "recovery": {

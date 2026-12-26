@@ -2,7 +2,7 @@
   "purpose": {
     "title": "Milleks see on",
     "text": [
-      "Kanal on aadress, kuhu sinu kliendid kirjutavad: veebivestlus sinu veebilehel, sinu Facebooki leht või Instagrami konto, e-posti aadress, mobiilinumber või WhatsAppi Businessi number. Ühenda see üks kord, enda või meeskonna jaoks, ja selle sõnumid jõuavad Klientide postkasti, kus sina, sinu meeskond ja kanalisse pandud agendid neile vastavad."
+      "Kanal on aadress, kuhu kliendid kirjutavad: vestlusmull sinu veebisaidil, sinu Facebooki leht või Instagrami konto, e-posti aadress, mobiilinumber, WhatsApp Business'i number või serveris, mis on selleks seadistatud, Apple Messages for Business. Ühenda see üks kord ja selle sõnumid jõuavad Klientide postkasti, kus sina, su meeskond ja kanalile lisatud agendid neile vastavad."
     ]
   },
   "where": {
@@ -10,17 +10,18 @@
     "items": [
       "<strong>Admin</strong> › <strong>Kliendid</strong> › <strong>Kanalid</strong> loetleb kõik kanalid, ülaosas <strong>Lisa kanal</strong>.",
       "Klientide menüüs on igal kanalil oma rida jaotises <strong>Postkast</strong> › <strong>Kontod</strong> ning sinu isiklikud kanalid on märgitud sõnadega <strong>Ainult sina</strong>. Nupp + <strong>Postkasti</strong> kõrval avab ka <strong>Lisa kanal</strong>.",
-      "Mobiilinumbrid asuvad jaotises <strong>Admin</strong> › <strong>Telefoninumbrid</strong> ja jagatud e-posti aadressid jaotises <strong>Admin</strong> › <strong>E-posti aadressid</strong>. Sätete haldamiseks ava meiliaadresside loendis oma aadress. Tiimi meiliaadresse ja telefoninumbreid saavad hallata ainult organisatsiooni omanikud ja administraatorid."
+      "Mobiilinumbrid on jaotises <strong>Admin</strong> › <strong>Telefoninumbrid</strong> ja jagatud e-posti aadressid jaotises <strong>Admin</strong> › <strong>E-posti aadressid</strong>. Oma aadressi seadete haldamiseks ava see jaotises E-posti aadressid. Meeskonna e-posti aadresse ja telefoninumbreid saavad hallata ainult organisatsiooni omanikud ja administraatorid. Vaata <phoneNumbers>Telefoninumbrid</phoneNumbers> ja <emailAddresses>E-posti aadressid ja allkirjad</emailAddresses>."
     ]
   },
   "before": {
     "title": "Enne alustamist",
     "items": [
-      "Igaüks meeskonnas saab lisada veebivestluse, e-posti aadressi, mobiilinumbri või WhatsAppi numbri. Facebook ja Instagram nõuavad organisatsiooni omanikku või administraatorit.",
+      "Igaüks meeskonnas saab lisada veebivestluse, e-posti aadressi või WhatsAppi numbri. Facebooki, Instagrami ja Apple Messages for Business'i jaoks on vaja organisatsiooni omanikku või administraatorit.",
       "Facebooki ja Instagrami puhul: Facebooki leht, mida haldad ülesandega Sõnumid, ning Instagrami puhul sellele lehele lingitud professionaalne konto.",
       "E-posti puhul: aadress, millesse saad sisse logida. Organisatsiooni omanikud ja administraatorid saavad lisada ka meeskonna postkasti, mis on ühendatud jaotises <strong>Admin</strong> › <strong>E-posti aadressid</strong>.",
-      "Mobiilinumbri puhul: number, mille organisatsiooni omanik või administraator on lisanud jaotisse <strong>Admin</strong> › <strong>Telefoninumbrid</strong>, sinu või sinu meeskonna jaoks.",
-      "WhatsAppi puhul: WhatsApp Businessi number, mille saad kinnitada, kui logid sisse Metaga."
+      "Mobiilinumbri jaoks lisab organisatsiooni omanik või administraator selle esmalt jaotises <strong>Admin</strong> › <strong>Telefoninumbrid</strong>. Võid lisada ka oma isikliku numbri. Meeskonna numbri võib lisada see, kes haldab meeskonda või selle numbri kanalit.",
+      "WhatsAppi puhul: WhatsApp Businessi number, mille saad kinnitada, kui logid sisse Metaga.",
+      "Apple Messages for Business'i jaoks: Apple’i kinnitatud bränd, mille on sinu meeskonnale seadistanud see, kes haldab sinu Nessie serverit."
     ]
   },
   "audience": {
@@ -95,12 +96,7 @@
   "sms": {
     "title": "Telefoninumbri lisamine",
     "text": [
-      "Organisatsiooni omanik või administraator lisab numbri jaotises <strong>Admin</strong> › <strong>Telefoninumbrid</strong> › <strong>Lisa number</strong>. Vali riik, kus numbrit vajad, ja taotluse esitav ettevõte.",
-      "Otsi riiki nime järgi. Iga tulemuse juures näed lippu, pakutavaid numbritüüpe ning kõnesid või SMS-e tähistavaid ikoone koos selgitusega. Vaikimisi kuvatakse riigid, kus ettevõtte praegune aadress sobib vähemalt ühe numbritüübi jaoks. Lülita loendi kohal sisse <strong>Näita kõiki riike</strong>, et näha ka riike, kus nõutakse kohalikku aadressi või mille nõuded on veel kinnitamata.",
-      "Kui saadaval on kõnesid ja SMS-e toetav number, on see valik vaikimisi määratud. Sõltuvalt pakkumisest saad valida ka ainult kõned või ainult SMS-id. Seejärel vali saadaolevate mobiili-, kohalike, üleriigiliste ja tasuta numbrite seast sobiv tüüp.",
-      "Kontrolli, millist ettevõtte aadressi ja milliseid dokumente riik selle numbritüübi puhul nõuab. Sisesta ettevõtte tegevuskoha aadress. Kui nõutakse aadressitõendit, lisa see eraldi failina. Sama ettevõtte registridokumenti saad uuesti kasutada, kui valitud riik seda aktsepteerib.",
-      "Enne heakskiitu näitab <strong>Numbrite eelvaade</strong> kuni kolme näidet. Eelvaade ei broneeri ühtegi numbrit. Pärast vajaliku heakskiidu saamist saad ostmisel valida kõigi sel hetkel saadaolevate sobivate numbrite seast. Enne kinnitamist kontrolli kuutasu.",
-      "Kõned on alguses välja lülitatud. Kõnede kasutamiseks vali eraldi, kes vastab, ja luba kõnetasude arvestamine. Kui number võtab vastu SMS-e, vali meeskond ja jaotises <strong>Kuhu sissetulevad sõnumid peaksid minema?</strong> kas <strong>Klientide postkast</strong> või agent."
+      "Organisatsiooni omanik või administraator lisab numbrid jaotises <strong>Admin</strong> › <strong>Telefoninumbrid</strong> › <strong>Add number</strong>. <phoneNumbers>Telefoninumbrid</phoneNumbers> selgitab taotlust, isikutuvastust, kes kõnedele vastab ja mis kõned maksavad. Et lugeda ja vastata numbri SMS-idele Klientides, lisa see kanalina:"
     ],
     "steps": [
       "Jaotises <strong>Lisa kanal</strong> vajuta <strong>SMS</strong>i juures <strong>Ühenda</strong>.",
@@ -183,7 +179,7 @@
     "after": [
       "Agent saab need iga kord, kui sellesse kanalisse saabub kliendi sõnum, kliendi kirjutatust eraldi. Mujal need temani ei jõua.",
       "Neid võib olla kuni 4000 tähemärki. Eemaldamiseks tühjenda väli.",
-      "Agendi vahekaart <strong>Ligipääs</strong> jaotises <strong>Klientide kanalid</strong> loetleb iga kanali, kus ta on, ja selle, kas tal on seal juhised."
+      "Agendi <strong>Täpsemalt</strong> → <strong>Access</strong> jaotises <strong>Clients channels</strong> on loetletud kõik kanalid, millel ta on, ja see, kas tal on seal juhised."
     ]
   },
   "services": {
@@ -236,7 +232,7 @@
   "good": {
     "title": "Hea teada",
     "items": [
-      "Siin ühendatud WhatsAppi number on mõeldud vestlusteks. Seda ei pakuta Outreachi mallidele jaotises <strong>Esita kinnitamiseks</strong>.",
+      "Siin ühendatud WhatsApp-number on vestlusteks. Sellega ei saa esitada Outreachi teksti kinnitamiseks ega saata WhatsAppi massisõnumeid.",
       "WhatsAppi vastused on saadaval 24 tundi pärast kliendi viimast sõnumit. Facebookis ja Instagramis kontrolli kanali lehel valikut <strong>Replies</strong>. See näitab, millal sinu meeskonna inimesed saavad vastata kuni seitsme päeva jooksul.",
       "Veebivestluse agent loeb ainult kaustu, mille valisid, olenemata sellest, mida ta mujal näha võib.",
       "Agent saadab ühele vestlusele kuni 8 automaatset vastust tunnis ja 30 päevas.",
@@ -256,6 +252,28 @@
       "<strong>WhatsApp.</strong> Kui seadistus katkes, ava number ja vali <strong>Finish setup</strong>. Kui olemasolev kanal näitab <strong>Needs reconnecting</strong>, vali <strong>Reconnect</strong> ja Meta-s sama number, et säilitada kanali ajalugu.",
       "<strong>SMS.</strong> Ava <strong>Admin</strong> › <strong>Phone numbers</strong>, ava number ja kontrolli selle <strong>Details</strong>-i. Kui sõnumiseadistus katkes, kasuta võimaluse korral <strong>Continue setup</strong>. Kui teenusepakkuja pole tulemust kinnitanud, kasuta enne uut katset <strong>Check status</strong>. Kui meeskonna tekstsõnum ebaõnnestub ettemaksukrediidi puudumise tõttu, lisa määratud meeskonnale enne uut katset krediiti.",
       "<strong>Veebivestlus.</strong> Ava vestluse kujundusleht ja kontrolli jaotises <strong>Put it on your website</strong> valikut <strong>Show on your website</strong>. Kui see on sisse lülitatud, kuid külastajad vestlust endiselt ei näe, kasuta <strong>Copy code</strong>, et kontrollida, kas saidil on selle vestluse manuskood. Ava avaldatud leht ja saada test­sõnum. Kontrolli, et see ilmuks jaotises <strong>Clients</strong> › <strong>Inbox</strong> selle vestluse konto all."
+    ]
+  },
+  "apple": {
+    "title": "Apple Messages for Business'i ühendamine",
+    "text": [
+      "Vasta klientidele, kes kirjutavad sinu brändile Apple’i sõnumirakenduses. Kaart selle jaoks ilmub organisatsiooni omanikele ja administraatoritele jaotisesse <strong>Lisa kanal</strong>, ja ainult siis, kui sinu Nessie server on sinu brändi jaoks seadistatud."
+    ],
+    "steps": [
+      "Ava <strong>Admin</strong> › <strong>Kliendid</strong> › <strong>Channels</strong> ja vajuta <strong>Lisa kanal</strong>.",
+      "Kaardil <strong>Apple Messages for Business</strong> vajuta <strong>Connect</strong>."
+    ],
+    "after": [
+      "Klient peab esimesena kirjutama sinu veebisaidilt, rakendusest või Apple Mapsi kirjest. Vastused on tekstina. Kui klient vestluse sulgeb, ei saa sa vastata enne, kui ta uuesti kirjutab. Enne kui klientidele sellest räägid, saada test päris Apple’i seadmest."
+    ]
+  },
+  "manage": {
+    "title": "Kanalite järjestamine, ümbernimetamine ja ühenduse katkestamine",
+    "items": [
+      "<strong>Järjesta.</strong> Klientide menüüs jaotises <strong>Inbox</strong> › <strong>Accounts</strong> lohista ühendatud postkast uude kohta. Klaviatuuriga vajuta tühikuklahvi, et postkast võtta, liiguta seda noolenuppudega ja vajuta tühikuklahvi, et see panna maha, või vajuta Escape, et tühistada. See ilmub, kui sul on rohkem kui üks.",
+      "<strong>Nimeta ümber.</strong> Ava e-posti kanal ja vajuta <strong>Edit</strong>. Nimi on see, mida su meeskond Klientides näeb. Aadress ei muutu.",
+      "<strong>Katkesta ühendus.</strong> Ava kanal, vajuta <strong>Disconnect channel</strong> ja kinnita. Nessie lõpetab selle sõnumite vastuvõtmise ja saatmise. Postkastis juba olevad vestlused jäävad alles. Nupp pakutakse inimestele, kes võivad kanalit lahti ühendada.",
+      "Veebivestluse näitamise lõpetamiseks lülita selle kujundusel lehel välja <strong>Show on your website</strong>."
     ]
   }
 }

@@ -160,7 +160,7 @@
     "writes": {
       "heading": "Las escrituras van a una copia, y solo una persona las promueve",
       "draft": "Un agente nunca escribe en tus archivos. <code>file.write</code> crea un árbol acotado de copia al escribir bajo el propio directorio de estado de Nessie Computer, vinculado a la ejecución, y las lecturas y listados posteriores de esa ejecución ven el borrador. El trabajo en el invitado, incluidas las sesiones de programación, usa el mismo espacio temporal de copia al escribir.",
-      "promote": "Aplicar un borrador al espacio de trabajo real es una sola operación —<code>workspace.promote</code>— y es la única escritura en el host de todo el sistema. No tiene ningún esquema orientado al modelo: ningún agente, ningún asistente y ninguna ruta aportada por quien llama pueden convertir un borrador en una escritura en el host. En su lugar, una persona abre <strong>Tus borradores revisados</strong>, pulsa <strong>Revisar la promoción</strong> y confirma con su contraseña actual. Entonces el servidor vuelve a comprobar el resumen de revisión reconocido, el resumen del manifiesto, la ejecución de origen, el usuario y el agente, la revisión de autorización, la concesión de la operación y la política local activa antes de crear el comando. En la máquina, Nessie Computer reconstruye él mismo el manifiesto y rechaza un resumen que haya cambiado; así, una edición hecha después de la revisión no puede colarse con la aprobación de la revisión.",
+      "promote": "Aplicar un borrador al espacio de trabajo real es una sola operación, <code>workspace.promote</code>, y es la única escritura en el equipo del sistema. No tiene ningún esquema visible para el modelo: ningún agente, asistente ni ruta indicada por quien llama puede convertir un borrador en una escritura en el equipo. En su lugar, una persona abre <strong>Tus cambios revisados</strong>, pulsa <strong>Revisar y aplicar</strong> y confirma con su contraseña actual. El servidor entonces vuelve a comprobar el resumen de revisión reconocido, el resumen del manifiesto, la ejecución de origen, el usuario y el agente, la revisión de autorización, la concesión de la operación y la política local activa antes de crear el comando. En el equipo, Nessie Computer reconstruye el manifiesto por sí mismo y rechaza un resumen que haya cambiado, así que una edición hecha después de la revisión no puede colarse con la aprobación de la revisión.",
       "apply": "La aplicación en sí está basada en descriptores y registrada en un diario. El asistente nativo recibe la raíz del espacio de trabajo y el borrador como descriptores de directorio ya abiertos, nunca como rutas; valida cada componente con operaciones sin seguir enlaces, rechaza los enlaces simbólicos, los enlaces duros, los archivos especiales y los cruces de montaje, y mantiene un diario de todo-o-recuperación de modo que un fallo, en cualquier momento, complete el manifiesto validado o restaure el original antes de que se ejecute nada más."
     },
     "guest": {
@@ -179,7 +179,7 @@
       "heading": "Lo que concede un operador, y cómo lo retira",
       "exact": "El permiso para usar un ordenador no es un único interruptor. Un agente puede invocar una operación solo cuando tiene una concesión para ese ordenador <em>exacto</em> y para esa operación <em>exacta</em>, <em>y</em> la política lógica ordinaria de herramientas lo permite, <em>y</em> el alcance de la ejecución coincide, <em>y</em> la política local de la propia máquina lo permite. Conceder a un ordenador una operación, por tanto, no autoriza nada en otro, y nada llega más lejos de lo que el propietario de la máquina permite en ella.",
       "immediate": "El acceso de los agentes y el compartir surten efecto de inmediato en la propia página, sin continuación de aprobación, petición de contraseña ni paso de nueva autenticación. En la pestaña <strong>Agentes</strong> del ordenador, un gestor activa o desactiva directamente el acceso de un agente a la máquina; en <strong>Personas</strong> concede a una persona Puede usar o Administrador, o extiende el uso a un proyecto o a todos en el equipo actual, del mismo modo. En tu propia conversación con el asistente —solo allí, nunca en un canal compartido, un trabajo programado ni la ejecución de otro agente—, el asistente puede preparar en su lugar un cambio de acceso de agente o de asignación, que publica una tarjeta de confirmación en esa conversación; nada cambia hasta que pulses Permitir acceso en ella, y el texto del chat nunca es una confirmación.",
-      "password": "Dos cambios siguen requiriendo que vuelvas a introducir tu contraseña actual en el momento de confirmar: una asignación preparada por el asistente que da a una persona, y no a un agente, la máquina; y una política permanente que permite a los compañeros iniciar comandos en ella como su propietario, la política de trabajo de tickets desatendido. Desconectar o quitar una máquina deliberadamente no pide ninguna de las dos cosas, ya que un interruptor de emergencia nunca debe ser más difícil de alcanzar que lo que detiene. La promoción de un borrador revisado siempre la pide. El registro de auditoría registra por separado a la persona que actúa y la participación del asistente.",
+      "password": "Dos cambios siguen exigiendo que vuelvas a escribir tu contraseña actual en el momento de confirmar: una asignación preparada por un asistente que da la máquina a una persona, y no a un agente, y la aplicación de un borrador revisado. Desconectar o quitar un equipo no lo exige a propósito, porque un interruptor de emergencia nunca debe ser más difícil de usar que aquello que detiene. El registro de auditoría anota por separado a la persona que actúa y la participación del asistente.",
       "states": "Un ordenador pasa por un pequeño conjunto explícito de estados:",
       "lifecycle": "Abre <strong>Desactivar o eliminar</strong> en la página del ordenador. Usa <strong>Desactivar por ahora</strong> para detener los trabajos nuevos y <strong>Activar</strong> para reanudarlos. <strong>Desconectar</strong> finaliza la vinculación. <strong>Eliminar de Nessie</strong> también quita el ordenador de la lista. Si lo pausaste en el ordenador, reanúdalo allí."
     }
@@ -258,6 +258,46 @@
       "Abre una fila para ver <strong>Descripción general</strong>, el estado de conexión del ordenador y qué puede hacer. Usa <strong>Sesiones</strong> en el encabezado para encontrar sesiones en tus ordenadores.",
       "Para los ordenadores de un proyecto, abre <strong>Configuración</strong> › <strong>Ordenadores</strong> de ese proyecto. Si un cambio de carpeta local necesita tu aprobación, usa <strong>Revisar cambios</strong> encima de la lista.",
       "<strong>En línea</strong> significa que la máquina está conectada. Comprueba <strong>Personas</strong> y <strong>Agentes</strong> en la página del ordenador para consultar el acceso. Si la máquina está <strong>Sin conexión</strong> o <strong>Desactivada</strong>, sigue <recovery>Vuelve a conectar un ordenador</recovery>."
+    ]
+  },
+  "overview": {
+    "title": "Revisa y renombra un ordenador",
+    "text": [
+      "Cada ordenador tiene su propia página con las pestañas <strong>Resumen</strong>, <strong>Agentes</strong>, <strong>Personas</strong>, <strong>Sesiones</strong> y <strong>Actividad</strong>, y <strong>Sincronizar</strong> cuando puedes ver la sincronización de documentos. En la parte superior de la página se ve si está en línea, su sistema operativo, cuándo se vio por última vez y cómo puedes usarlo."
+    ],
+    "steps": [
+      "Abre el ordenador desde <strong>Ordenadores</strong>.",
+      "Para renombrarlo, pulsa el nombre en la parte superior de la página, escribe el nombre nuevo y confirma. Solo los administradores del ordenador pueden renombrarlo.",
+      "Lee <strong>Ahora mismo</strong> en la pestaña <strong>Resumen</strong>: el estado del ordenador y cuántas sesiones están en marcha. <strong>Ver sesiones</strong> las abre.",
+      "Lee <strong>Configurado en Nessie</strong> para ver el nombre, <strong>Agentes que pueden usarlo</strong> y <strong>Quién puede usarlo</strong>. Los administradores pueden cambiarlos con <strong>Elegir agentes</strong> y <strong>Cambiar</strong>.",
+      "Lee la parte titulada <strong>Configurado en</strong> seguido del nombre del ordenador para ver lo que se permitió en la propia máquina: <strong>Carpetas que los agentes pueden leer</strong>, <strong>Programas que los agentes pueden ejecutar (herramientas de línea de comandos)</strong>, <strong>Aplicaciones que los agentes pueden usar</strong> e <strong>IA que se ejecuta en este ordenador</strong>. Estos ajustes se cambian en Nessie Computer en esa máquina, no en Nessie, y solo los administradores del ordenador ven las listas."
+    ],
+    "after": [
+      "En Nessie Desktop, el ordenador que estás usando también ofrece <strong>Iniciar o detener Nessie Computer en este dispositivo</strong>."
+    ]
+  },
+  "activity": {
+    "title": "Mira lo que ha hecho un ordenador",
+    "steps": [
+      "Abre el ordenador y elige <strong>Actividad</strong>.",
+      "En <strong>Pendiente de tu aprobación</strong>, elige <strong>Revisar cambios</strong> para ver los cambios que un agente hizo en una copia de una de tus carpetas. Tus archivos reales no cambian hasta que los apruebes.",
+      "En <strong>Recientemente</strong>, que ven los administradores del ordenador, lee qué se ha ejecutado: <strong>Navegador en tu Chrome</strong>, <strong>Sesión de programación</strong> o <strong>Trabajo en copias de carpetas</strong>, y si está arrancando, en marcha, terminado, con error, sin conexión o necesita revisión.",
+      "Elige <strong>Abrir la conversación</strong> para ver dónde se pidió el trabajo."
+    ]
+  },
+  "localApps": {
+    "title": "Usa aplicaciones locales en un ordenador",
+    "text": [
+      "Las aplicaciones locales son otros programas del ordenador que ofrecen herramientas a los agentes, como Kelpie, T3 Code y los servidores de herramientas ya configurados para Claude Code o Codex que se ejecutan en la propia máquina. En un equipo recién conectado, cada aplicación local instalada está activada hasta que alguien la desactive. Un equipo conectado antes mantiene solo lo que nombró su propietario. Un ordenador ofrece como máximo ocho."
+    ],
+    "steps": [
+      "En Nessie Computer de la máquina, abre <strong>Acceso</strong> › <strong>Aplicaciones locales</strong> y desactiva lo que los agentes no deben usar.",
+      "En Nessie, los administradores ven en el <strong>Resumen</strong> del ordenador qué aplicaciones locales están disponibles y cuáles no están instaladas o no han podido arrancar.",
+      "En una conversación, elige <strong>Ejecutar en un ordenador</strong>. Elige un <strong>Agente</strong>, pon <strong>Qué puede hacer</strong> en <strong>Apps locales en este ordenador</strong>, elige un <strong>Ordenador</strong>, escribe una <strong>Instrucción</strong> y elige <strong>Iniciar ejecución en el ordenador</strong>.",
+      "Mientras el agente tiene las aplicaciones locales, el cuadro de mensaje muestra el nombre del ordenador y la hora en que terminan. Elige <strong>Terminar</strong> para detenerlas antes."
+    ],
+    "after": [
+      "El agente conserva las aplicaciones locales para tus siguientes mensajes en esa conversación. Eso termina cuando eliges <strong>Terminar</strong>, tras dos horas sin uso o doce horas en total, o cuando el ordenador se apaga o se desconecta, o se te retira el acceso. Solo la persona que lo inició ve <strong>Terminar</strong>. La configuración del programa sigue en el ordenador, y Nessie recibe solo el nombre de la aplicación."
     ]
   }
 }

@@ -1,0 +1,196 @@
+{
+  "purpose": {
+    "title": "Til hvers þetta er",
+    "text": [
+      "Fjármál geymir reikninga þína og kreditreikninga og skráir hvað viðskiptavinir hafa greitt. Þú skrifar drög, tekur frá númer með föstu PDF-skjali, sendir það, staðfestir að það sé gefið út og setur síðan hverja greiðslu á þá reikninga sem hún nær yfir. Það sem hver viðskiptavinur skuldar leiðir af þessum skrám.",
+      "Fjármál skráir peninga sem hafa þegar hreyfst. Það rukkar ekki viðskiptavin og tekur ekki peninga af bankareikningi."
+    ]
+  },
+  "where": {
+    "title": "Hvar þetta er",
+    "items": [
+      "<strong>Fjármál</strong> › <strong>Reikningar</strong>, með skoðununum <strong>Allt útgefið</strong>, <strong>Drög</strong> og <strong>Tilbúið til útgáfu</strong>.",
+      "<strong>Fjármál</strong> › <strong>Kreditreikningar</strong> og <strong>Fjármál</strong> › <strong>Móttekar greiðslur</strong>.",
+      "<strong>Stjórnun</strong> › <strong>Fjármálastillingar</strong> › <strong>Útgefandi og númerun</strong>, fyrir upplýsingar um fyrirtækið þitt og númeraraðir.",
+      "Færsla viðskiptavinar í <strong>Viðskiptavinir</strong> › <strong>Fjármál</strong>, fyrir það sem sá viðskiptavinur skuldar."
+    ],
+    "after": [
+      "Nessie-forritin fyrir iPhone, iPad og Android hafa sína eigin skjái fyrir reikninga, kreditreikninga og móttekar greiðslur."
+    ]
+  },
+  "before": {
+    "title": "Áður en þú byrjar",
+    "items": [
+      "Samþykktu skilmála Fjármála og athugaðu aðgang þinn. <finance>Fjármál: byrjaðu hér</finance> útskýrir hvort tveggja.",
+      "Bættu hverju fyrirtæki, einyrkja eða öðru fyrirtæki sem þú rukkar fyrir við sem <finance>rekstrareiningu</finance>.",
+      "Settu upp <crm>viðskiptavinaskrár</crm> teymisins. Reikningur er gefinn út á viðskiptavin út frá þessum skrám."
+    ]
+  },
+  "issuer": {
+    "title": "Settu upp útgefanda, merki og númeraraðir",
+    "text": [
+      "Hver rekstrareining heldur sínum eigin upplýsingum um fyrirtækið, merki, útliti, bankaupplýsingum, númeraröðum, drögum og útgefnum reikningum. Til að opna uppsetningu einnar einingar velurðu <strong>Reikningsstillingar</strong> á Fjármálayfirlitinu eða undir <strong>Fjármálastillingar</strong> › <strong>Rekstrareiningar</strong>."
+    ],
+    "steps": [
+      "Opnaðu <strong>Stjórnun</strong> › <strong>Fjármálastillingar</strong> › <strong>Útgefandi og númerun</strong>. Ef teymið er með fleiri en eitt fyrirtæki skaltu velja það sem þú ert að setja upp undir <strong>Rekstrareining</strong>.",
+      "Ef ekkert hefur verið vistað enn geturðu valið <strong>Fylla út úr rekstrareiningu</strong> til að byrja út frá skrá einingarinnar.",
+      "Undir <strong>Upplýsingar um fyrirtæki</strong> sláðu inn löglegt heiti, lagaform, heimilisfang, skráningar og tengiliða- og skrárupplýsingarnar sem eiga að birtast á skjölunum þínum.",
+      "Undir <strong>Skattar og reglur</strong> athugarðu landið, veldu gjaldmiðil og skráðu VSK-skráninguna með dagsetningunum sem hún gildir. Skráðu aðeins dagsetningar sem þú getur sýnt fram á. Óþekkt lokadagsetning og engin lokadagsetning eru tvö mismunandi svör.",
+      "Undir <strong>Útlit og merki</strong> hleðurðu upp PNG- eða JPEG-merki, allt að 2 MiB, með 16 til 4.096 pixla hvorum megin. Veldu staðsetningu þess og stærð, <strong>Reikningssniðmát</strong> (<strong>Classic</strong>, <strong>Nútímalegt</strong>, <strong>Lágmarks</strong> eða <strong>Stjórnunarlegt</strong>), pappírsstærð, áherslulit, tungumál reikningsins og dálkana sem eiga að sjást.",
+      "Undir <strong>Banka- og greiðsluupplýsingar</strong> sláðu inn reikninginn, greiðsluleiðbeiningar, sjálfgefinn fjölda gjalddagadaga og sjálfgefna greiðsluskilmála.",
+      "Veldu <strong>Sækja sýnishorns-PDF</strong> til að athuga útlitið, og síðan <strong>Vista upplýsingar útgefanda</strong>.",
+      "Undir <strong>Númerun</strong> velurðu tegund skjals, forskeyti úr A til Z, 0 til 9, / eða -, og fyrsta ónotaða númerið. Veldu <strong>Búa til númeraröð</strong>. Reikningar og kreditreikningar þurfa aðskildar raðir."
+    ],
+    "after": [
+      "Þú getur vistað ófullkomnar upplýsingar, en vistunin leyfir þér ekki að gefa út skjal. Breytingar á merki og útliti gilda um reikninga sem gefnir eru út síðar. Skjöl sem þegar hafa verið gefin út haldast eins og þau voru. Númer eru aldrei notuð tvisvar.",
+      "Breytingar á þessum upplýsingum og gerð númeraraðar krefjast hvor um sig heimildar. Spurðu stjórnanda teymisins um <strong>Fjármálastillingar</strong> › <strong>Aðgangur</strong>."
+    ]
+  },
+  "countryRules": {
+    "title": "Hvað landsreglurnar ná yfir",
+    "text": [
+      "Útgáfuland fylgir rekstrareiningunni. Nessie hefur reglur um reikningagerð fyrir 27 ESB-lönd og Bretland. Útgáfu- og afhendingardagsetningar skjals verða að vera á árunum 2026 eða 2027, eða 2026 ef þú notar eitt af tveimur eldri reglusettum fyrir Bretland eða Tékkland sem eru merkt 2026. Þegar þú velur land sýnir spjald undir <strong>Skattar og reglur</strong> gjaldmiðil þess, almennt og lækkað VSK-hlutfall, snið VSK-númers, fyrirtækjaskrá, hversu lengi skrár verða að vera geymdar og stöðu þess í rafrænni reikningagerð 2026."
+    ],
+    "items": [
+      "Reglurnar ná yfir reikninga með almennu, lækkuðu og núllskattþrepi, undanþegna reikninga, reikninga frá fyrirtæki sem er ekki skráð fyrir VSK, snúna skattskyldu milli ESB-fyrirtækja, útflutning sem fellur utan VSK og staðbundna VSK-umreikning á reikningi í erlendum gjaldmiðli.",
+      "Valkostir merktir <strong>(ekki studdur)</strong>, svo sem reiðufjárbókhald, fast hlutfall, framlegðarkerfi, VSK-hópar, sjálfsreikningagerð og Norður-Írland, er ekki hægt að nota til að gefa út skjal.",
+      "Bretland: almennt skattskyldur VSK krefst einnig dagsettrar stefnu um skattviðburð með gögnum. Þessi síða sýnir hvort slík stefna er skráð og getur ekki bætt henni við. Án hennar er ekki hægt að gefa út almennt skattskyldan reikning í Bretlandi.",
+      "Tékkland: þeir sem bera ábyrgð á færslunni og á bókhaldsfærslunni skrá hvor um sig yfirlýsingu áður en skjal er hægt að gefa út.",
+      "Þar sem land krefst skipulagðra rafrænna reikninga segir spjaldið það. Athugaðu þetta áður en þú treystir á PDF-skjal þar."
+    ]
+  },
+  "drafts": {
+    "title": "Skrifaðu drög að reikningi",
+    "steps": [
+      "Opnaðu <strong>Fjármál</strong> › <strong>Reikningar</strong> og veldu <strong>Nýr reikningur</strong>. Sami hnappur er á Fjármálayfirlitinu. Sjálfgefnar stillingar útgefanda geta fyllt út gjaldmiðil, útgáfudagsetningu, gjalddaga og greiðsluskilmála.",
+      "Undir <strong>Aðilar</strong> velurðu <strong>Velja hver skal rukka</strong>. Bættu við greiðanda ef einhver annar borgar, og tengilið fyrir afhendingu ef þú ætlar að senda PDF-skjalið í tölvupósti. Tengiliðurinn fyrir afhendingu þarf netfang.",
+      "Fyrir nafnið á skjalinu skaltu slá það inn eða velja <strong>Afrita núverandi nafn í þessi drög</strong>.",
+      "Undir <strong>Skjal</strong> athugarðu gjaldmiðilinn, fyrirhugaða útgáfu- og gjalddaga, greiðsluskilmála og upplýsingar um útgefanda.",
+      "Undir <strong>Lines</strong> velurðu <strong>Bæta við línu</strong>. Gefðu hverri línu lýsingu, magn, einingarverð, afslátt (0 ef enginn er) og skattútreikning: <strong>Enginn skattútreikningur</strong>, <strong>Skattur bætt við nettóverð</strong> eða <strong>Skattur innifalinn í verði</strong>.",
+      "Til að geyma stuðningsskjal með drögunum skaltu opna <strong>Tengd fylgigögn</strong>, velja skrá sem þú getur lesið, skoða hana í forskoðun og velja <strong>Tengja þessa skrá</strong>."
+    ],
+    "after": [
+      "Enginn Vista-hnappur er. Breytingar vistast þegar allir nauðsynlegir reitir eru gildir, og skilaboðin fyrir ofan drögin segja hvort þær séu vistaðar. Ef fyrri vistun hefur óþekkta útkomu skaltu velja <strong>Athuga stöðu vistunar</strong>. Ef einhver annar vistaði aðra útgáfu skaltu velja <strong>Halda áfram frá vistaðri útgáfu</strong> og afrita til baka þær breytingar sem þú vilt enn úr þeim sem eru geymdar hér fyrir neðan.",
+      "Drög búa ekki til reikning og engar skuldir. Til að eyða þeim skaltu velja <strong>Eyða drögum</strong> úr <strong>Aðgerðum</strong>. Eytt drög er ekki hægt að endurheimta.",
+      "Umboðsmenn og tengd forrit geta undirbúið Fjármálavinnu fyrir þig til yfirferðar. Sjá <financeAgents>Xero, fjármálastjórann og samþykktir í Fjármálum</financeAgents>."
+    ]
+  },
+  "issue": {
+    "title": "Undirbúðu númeraðan reikning og staðfestu útgáfu",
+    "steps": [
+      "Opnaðu vistuð drögin og veldu <strong>Yfirfara vistaðan reikning</strong>. Svaraðu spurningunum um viðtakanda, afhendinguna, skatta og dagsetningarnar, og veldu númeraröðina. Veldu <strong>Athuga þessar staðreyndir</strong>.",
+      "Veldu <strong>Undirbúa númeraðan skjal</strong>. Þetta tekur frá númerið og festir upplýsingarnar sem þú yfirfórst. Reikningurinn er ekki enn gefinn út.",
+      "Veldu <strong>Opna undirbúning númerað</strong>, eða finndu það síðar undir <strong>Tilbúið til útgáfu</strong>. Veldu <strong>Sækja fast PDF</strong>.",
+      "Sendu PDF-skjalið eða veittu viðskiptavininum aðgang að því á útgáfudeginum sem er prentaður á það (UTC). Þú getur sent það í tölvupósti úr Nessie, eins og lýst er hér að neðan.",
+      "Ef þú sendir það á annan hátt skaltu velja <strong>Tengja upprunaleg gögn</strong> og velja JSON-skrá með yfirlýsingu sem er fest við miða í þessu teymi. Hún skráir hvenær og hvernig viðtakandinn fékk nákvæmlega PDF-skjalið eða gat nálgast það. <strong>Sækja tómt gagnasniðmát</strong> gefur þér mynstrið til að fylla út. Veldu síðan <strong>Skrá þessi gögn</strong>.",
+      "Fyrir tékkneskt skjal sem krefst yfirlýsinga notar hver ábyrgur aðili <strong>Sækja yfirlýsingu mína</strong>, festir JSON-skrána sína við miða í teyminu og skráir eigin samþykki.",
+      "Veldu <strong>Ljúka útgáfu</strong>, og síðan <strong>Staðfesta útgáfu</strong>. Notaðu <strong>Opna útgefið skjal</strong> til að athuga niðurstöðuna."
+    ],
+    "after": [
+      "Fjármál telur reikninginn útgefinn aðeins eftir að þú hefur staðfest. Staðfesting sendir ekki neitt. Útgáfa krefst skráðrar sendingar eða aðgangs viðtakanda á útgáfudeginum, svo skipuleggðu að senda PDF-skjalið þann dag.",
+      "Útgefinn reikningur birtist undir <strong>Allt útgefið</strong>. Opnaðu hann til að sjá upphæðirnar, ágreiningsmál og <strong>Sækja PDF</strong>."
+    ]
+  },
+  "email": {
+    "title": "Senda PDF með tölvupósti",
+    "text": [
+      "Þú þarft pósthólf í <strong>Mail</strong> sem er deilt með teyminu, tengilið fyrir afhendingu með netfangi á drögunum, og dagsetningin í dag verður að vera útgáfudagur PDF-skjalsins (UTC)."
+    ],
+    "steps": [
+      "Í tölusetta undirbúningnum skaltu sækja fasta PDF-skjalið og velja síðan <strong>Senda PDF með tölvupósti</strong>.",
+      "Veldu sameiginlegt pósthólf teymisins og athugaðu viðtakanda, efni, viðhengi og skilaboð.",
+      "Veldu <strong>Yfirfara tölvupóst</strong>, og síðan <strong>Senda tölvupóst</strong>.",
+      "Ef póstþjónninn tók við tölvupóstinum en Fjármál hafa ekki vistað hann enn, veldu <strong>Skrá sendingu</strong>. Farðu síðan aftur í undirbúninginn og staðfestu útgáfuna."
+    ],
+    "after": [
+      "Ef niðurstaðan er óljós skaltu velja <strong>Athuga stöðu sendingar</strong> áður en þú sendir annað afrit. Póstþjónninn kann að hafa tekið við því nú þegar."
+    ]
+  },
+  "credits": {
+    "title": "Kredita eða afturkalla reikning",
+    "text": [
+      "Útgefnum reikningi er leiðrétt með kreditreikningi. Til að afturkalla hann skaltu kredita alla eftirstandandi upphæð hans. Upprunalegi reikningurinn og allar greiðslur eru áfram í sögunni."
+    ],
+    "steps": [
+      "Opnaðu útgefinn reikning og veldu <strong>Yfirfara kreditreikning</strong>.",
+      "Skráðu ástæðuna, veldu línurnar sem þú lækkar og sláðu inn hverja lækkun. Veldu <strong>Athuga þessar staðreyndir</strong>.",
+      "Veldu <strong>Undirbúa númerað skjal</strong>, og sæktu, sendu og gefðu það út á sama hátt og reikning.",
+      "Opnaðu útgefna kreditreikninginn úr <strong>Fjármál</strong> › <strong>Kreditreikningar</strong>. Veldu <strong>Úthluta á reikning</strong> til að nota inneignina, eða <strong>Skrá endurgreiðslu sem hefur átt sér stað</strong> fyrir peninga sem þú hefur þegar skilað."
+    ],
+    "after": [
+      "Að gefa út kreditreikning, nota hann og skila peningum eru aðskilin skref. Inneign sem þú hefur ekki úthlutað greiðir ekki reikning og skráning endurgreiðslu sendir engan pening."
+    ]
+  },
+  "payments": {
+    "title": "Skrá greiðslu og úthluta henni á reikninga",
+    "steps": [
+      "Opnaðu <strong>Fjármál</strong> › <strong>Móttekar greiðslur</strong> og veldu <strong>Skrá móttekið fé</strong>.",
+      "Veldu upphaflegan skuldara, það er viðskiptavininn sem skuldar féð. Ef einhver annar greiddi skaltu slá inn hver greiddi í raun.",
+      "Sláðu inn upphæð, gjaldmiðil og dagsetningu viðskipta. Veldu <strong>Velja fylgiskjal</strong>, sláðu inn tilvísunina af bankayfirlitinu eða kvittuninni og veldu <strong>Nota þessa tilvísun</strong>.",
+      "Veldu <strong>Yfirfara færslu</strong>, og síðan <strong>Staðfesta færslu</strong>.",
+      "Opnaðu greiðsluna og veldu <strong>Úthluta á reikning</strong>. Veldu reikninginn, sláðu inn alla eða hluta upphæðarinnar og dagsetninguna, og yfirfarðu síðan og staðfestu. Ef þú veist hversu mikill hluti þessarar úthlutunar er í ágreiningi skaltu slá það inn. Skildu reitinn eftir auðan ef þú veist það ekki."
+    ],
+    "after": [
+      "Ekkert er úthlutað sjálfkrafa. Peningar sem þú hefur ekki úthlutað eru áfram tiltækir og þú getur aðeins notað þá á reikninga sama skuldara, útgefanda og gjaldmiðils.",
+      "Til að leiðrétta úthlutun skaltu velja <strong>Afturkalla alla úthlutun</strong>, gefa upp ástæðuna og úthluta aftur. Til að skrá peninga sem þú hefur þegar sent til baka af ónotuðu upphæðinni skaltu velja <strong>Skrá endurgreiðslu sem hefur átt sér stað</strong>.",
+      "Ef Nessie getur ekki staðfest niðurstöðu skráningar skaltu velja <strong>Athuga upphaflega niðurstöðu</strong> áður en þú reynir aftur, svo að ekkert sé skráð tvisvar."
+    ]
+  },
+  "disputes": {
+    "title": "Skrá ágreining og leysa hann",
+    "steps": [
+      "Opnaðu útgefinn reikning úr <strong>Fjármál</strong> › <strong>Reikningar</strong> og veldu <strong>Skrá ágreining</strong>.",
+      "Sláðu inn upphæðirnar sem eru í ágreiningi eftir línum, gildisdagsetningu, ástæðu og hvar hann var tilkynntur, til dæmis í tölvupósti eða símtali.",
+      "Þegar málið er leyst skaltu velja <strong>Leysa ágreining</strong> og skrá dagsetninguna, ástæðuna og uppruna."
+    ]
+  },
+  "balance": {
+    "title": "Athugaðu stöðu viðskiptavinar",
+    "text": [
+      "Opnaðu viðskiptavininn í <strong>Viðskiptavinir</strong> og veldu <strong>Fjármál</strong>.",
+      "<strong>Eftirstöðvar reikninga</strong> er upphæðin sem enn er ógreidd af útgefnum reikningum. <strong>Nettóstaða</strong> dregur frá greiðslur og inneignir sem skráðar eru á sama skuldara og þú hefur ekki enn úthlutað. Neikvæð nettóstaða þýðir að viðskiptavinurinn á inneign. Hver gjaldmiðill birtist á sinni línu. Ef ekki eru allar upplýsingarnar sem þarf tiltækar segir Nessie að nettóstaðan sé ekki tiltæk.",
+      "Til dæmis gefa opinn reikningur upp á £120 og greiðsla upp á £50 sem ekki hefur verið úthlutað eftirstöðvar reikninga upp á £120 og nettóstöðu upp á £70."
+    ]
+  },
+  "schedule": {
+    "title": "Sjá hvað er á gjalddaga og í vanskilum",
+    "text": [
+      "<strong>Samningsbundnir gjalddagar</strong>, á yfirliti Fjármála og í Fjármálum viðskiptavinar, flokkar það sem er skuldað eftir þeim dagsetningum sem samið var um á reikningunum. Það notar skráða gjalddaga, úthlutanir og ágreining. Upphæðir eru merktar <strong>Í vanskilum</strong>, <strong>Í ágreiningi</strong> eða <strong>Enginn gjalddagi</strong>.",
+      "Upphæð sem er ekki í ágreiningi og er komin fram yfir gjalddaga telst í vanskilum þegar skráningarnar leyfa aðeins eina leið til að skipta stöðunni milli þess sem er í ágreiningi og þess sem ekki er. Ef fleiri skiptingar eru mögulegar er skiptingin óleyst."
+    ]
+  },
+  "words": {
+    "title": "Hvað orðin þýða",
+    "terms": [
+      {
+        "term": "Drög",
+        "meaning": "Reikningur sem þú ert að skrifa. Hann hefur ekkert númer og ekkert er skuldað."
+      },
+      {
+        "term": "Bíður útgáfu",
+        "meaning": "Númerið er frátekið og PDF-skjalið er fast, en útgáfan er ekki skráð enn."
+      },
+      {
+        "term": "Gefið út",
+        "meaning": "Fjármál hafa skráð skjalið sem útgefið."
+      },
+      {
+        "term": "Ógreitt",
+        "meaning": "Það sem er eftir af reikningi þegar búið er að úthluta á hann greiðslum og inneignum."
+      },
+      {
+        "term": "Tiltækt til úthlutunar eða endurgreiðslu",
+        "meaning": "Sá hluti greiðslu eða inneignar sem þú hefur ekki enn notað eða skilað."
+      }
+    ]
+  },
+  "good": {
+    "title": "Gott að vita",
+    "items": [
+      "Fjármál búa ekki til greiðslutengla og senda ekki greiðsluáminningar sjálfkrafa.",
+      "Stöður ná yfir það sem er skráð í Nessie. Bókhald sem haldið er annars staðar og greiðslur sem enginn hefur skráð eru ekki með.",
+      "Listasíða er ein síða af færslum, svo ekki lesa hana sem heildarsummu.",
+      "Fjármál sýna aðeins færslur valins teymis sem aðgangurinn þinn nær til. Færslur hverrar rekstrareiningar eru geymdar hvor í sínu lagi."
+    ]
+  }
+}

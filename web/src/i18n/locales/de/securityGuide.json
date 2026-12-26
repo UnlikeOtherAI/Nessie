@@ -1,0 +1,202 @@
+{
+  "intro": "Auf dieser Seite sehen Sie, wie Personen und Programme in Ihr Nessie kommen, bewahren geheime Schlüssel auf, beenden eine Sitzung, die Sie nicht erkennen, und prüfen, was in einem Team getan wurde.",
+  "where": {
+    "title": "So finden Sie ihn",
+    "items": [
+      "Öffnen Sie <strong>Admin</strong> → <strong>Sicherheit</strong>.",
+      "Für Ihre eigenen Schlüssel, Programme und Sitzungen öffnen Sie das Kontomenü → <strong>Ihre Einstellungen</strong> → <strong>Sicherheit</strong>."
+    ],
+    "after": [
+      "Alle sehen <strong>Zugriffsschlüssel</strong>, <strong>Nessie MCP</strong> und <strong>Aktive Sitzungen</strong>. <strong>Einmalanmeldung</strong>, <strong>Auditprotokoll</strong> und <strong>Dokumentfreigabe</strong> sind für Personen gedacht, die die Organisation verwalten."
+    ]
+  },
+  "signIn": {
+    "title": "So funktioniert die Anmeldung",
+    "text": [
+      "Meldet Ihr Nessie Personen über UnlikeOtherAI an, verwaltet dieser Dienst Ihr Passwort und die Zwei-Faktor-Bestätigung. Dort ändern Sie sie auch. Eine Installation ohne ihn behält ihre eigenen Konten, deren Passwörter Nessie speichert.",
+      "Nessie kann nach einem Code aus Ihrer Authenticator-App fragen, wenn Sie einen gespeicherten Schlüssel anzeigen. Siehe <showKey>Einen Schlüssel anzeigen oder kopieren</showKey>. Können Sie sich nicht anmelden, siehe <problems>Probleme bei der Anmeldung</problems>."
+    ]
+  },
+  "sso": {
+    "title": "Einmalanmeldung prüfen",
+    "text": [
+      "Eigentümer und Admins sehen, ob Ihre Organisation Personen über den eigenen Identitätsanbieter anmeldet. Die Verbindung wird in UnlikeOtherAI eingerichtet und geändert, nicht in Nessie."
+    ],
+    "steps": [
+      "Öffnen Sie <strong>Admin</strong> → <strong>Sicherheit</strong> → <strong>Einmalanmeldung</strong>.",
+      "Lesen Sie den Status jeder Verbindung unter <strong>Identitätsanbieter</strong> und die Regel unter <strong>Erforderliche Anmeldung</strong>.",
+      "Um eines von beiden zu ändern, drückt der UnlikeOtherAI-Eigentümer der Organisation <strong>In UnlikeOtherAI verwalten</strong>."
+    ],
+    "after": [
+      "Die erforderliche Anmeldung ist eine von drei Regeln. Personen können weiterhin andere erlaubte Methoden nutzen. Personen mit einer bestätigten E-Mail-Domain der Organisation müssen die Einmalanmeldung nutzen, oder alle in der Organisation müssen sie nutzen. Eine Installation, die UnlikeOtherAI nicht nutzt, hat keine Einmalanmeldung für die Organisation."
+    ]
+  },
+  "sessions": {
+    "title": "Ein Gerät abmelden",
+    "steps": [
+      "Öffnen Sie <strong>Sicherheit</strong> und wählen Sie <strong>Aktive Sitzungen</strong>. Dort stehen die Geräte, die bei Ihrem Konto angemeldet sind, und wann jedes zuletzt aktiv war.",
+      "Suchen Sie ein Gerät, das Sie nicht nutzen oder nicht erkennen, und drücken Sie <strong>Abmelden</strong>.",
+      "Bestätigen Sie <strong>Dieses Gerät abmelden?</strong>. Das Gerät wird sofort abgemeldet."
+    ],
+    "after": [
+      "Das Gerät, das Sie gerade nutzen, ist mit <strong>Dieses Gerät</strong> markiert. Um sich von diesem abzumelden, nutzen Sie <strong>Abmelden</strong> im Kontomenü."
+    ]
+  },
+  "password": {
+    "title": "Passwort ändern",
+    "text": [
+      "Das gilt für Installationen, die ihre eigenen Konten führen. Meldet Ihr Konto Sie über einen Identitätsanbieter an, ändern Sie das Passwort bei diesem Anbieter."
+    ],
+    "steps": [
+      "Öffnen Sie <strong>Sicherheit</strong> → <strong>Aktive Sitzungen</strong> und suchen Sie <strong>Passwort</strong>.",
+      "Geben Sie Ihr <strong>Aktuelles Passwort</strong> ein, dann ein <strong>Neues Passwort</strong> mit mindestens 8 Zeichen und noch einmal unter <strong>Neues Passwort bestätigen</strong>.",
+      "Drücken Sie <strong>Passwort ändern</strong>."
+    ]
+  },
+  "keys": {
+    "title": "Einen Schlüssel hinzufügen",
+    "text": [
+      "Ein Zugriffsschlüssel ist ein gespeichertes Geheimnis, etwa ein Token für einen Dienst. Agenten können ihn nutzen, ohne dass Sie ihn in eine Unterhaltung einfügen."
+    ],
+    "steps": [
+      "Öffnen Sie <strong>Sicherheit</strong> → <strong>Zugriffsschlüssel</strong> und drücken Sie <strong>Schlüssel hinzufügen</strong>.",
+      "Geben Sie einen <strong>Geheimen Schlüssel</strong> ein, also den Namen des Geheimnisses: Großbuchstaben, Ziffern und Unterstriche, beginnend mit einem Buchstaben. Dann geben Sie dessen <strong>Wert</strong> ein.",
+      "Falls hilfreich, fügen Sie einen <strong>Benutzernamen</strong>, eine <strong>Webadresse</strong> und eine <strong>Notiz</strong> hinzu.",
+      "Wählen Sie unter <strong>Verfügbar für</strong> <strong>Nur ich</strong>, <strong>Ein Projekt</strong>, <strong>Dieses Team</strong> oder <strong>Die ganze Organisation</strong>.",
+      "Drücken Sie <strong>Sicher speichern</strong>."
+    ],
+    "after": [
+      "Nur ein Organisations-Eigentümer oder Admin kann einen Schlüssel für ein Projekt, ein Team oder die Organisation speichern. Der Schlüssel jeder anderen Person wird als eigener Schlüssel gespeichert.",
+      "Um einen Schlüssel anzuzeigen, zu kopieren oder zu bearbeiten, siehe <showKey>Einen Schlüssel anzeigen oder kopieren</showKey> und <editKey>Einen Schlüssel bearbeiten</editKey>."
+    ]
+  },
+  "precedence": {
+    "title": "Wissen, welcher Schlüssel verwendet wird",
+    "text": [
+      "Derselbe geheime Schlüssel kann auf mehreren Ebenen gespeichert sein. Die Reihenfolge ist Organisation, Team, Projekt und dann Ihr eigener Schlüssel. Der genaueste gewinnt.",
+      "Um das zu verhindern, schaltet ein Eigentümer oder Admin beim Speichern eines gemeinsamen Schlüssels <strong>Überschreiben verhindern</strong> ein. Dann gewinnt der weiter gefasste Schlüssel, und darunter lässt sich kein neuer Schlüssel mit demselben Namen anlegen."
+    ],
+    "items": [
+      "<strong>Herkunft</strong> zeigt <strong>Wirksam</strong> für den verwendeten Schlüssel und <strong>Gesperrt</strong> für einen, der das Überschreiben verhindert.",
+      "Ein abgeblendeter Schlüssel ist nicht der verwendete. Die Spalte sagt, was ihn überschreibt oder sperrt."
+    ]
+  },
+  "revoke": {
+    "title": "Einen Schlüssel widerrufen",
+    "steps": [
+      "Suchen Sie den Schlüssel unter <strong>Zugriffsschlüssel</strong> und drücken Sie <strong>Widerrufen</strong>.",
+      "Bestätigen Sie <strong>Diesen Schlüssel widerrufen?</strong> mit <strong>Geheimnis widerrufen</strong>. Der Schlüssel funktioniert nicht mehr an allen Stellen, an denen er verwendet wurde."
+    ],
+    "after": [
+      "Sie können Ihre eigenen Schlüssel widerrufen. Organisations-Eigentümer und Admins können gemeinsame widerrufen. Schalten Sie <strong>Widerrufene anzeigen</strong> ein, um widerrufene und abgelaufene Schlüssel zu sehen."
+    ]
+  },
+  "programs": {
+    "title": "Programme verwalten, die als Sie angemeldet sind",
+    "text": [
+      "Ein Programm wie ChatGPT, Claude oder ein Coding-Agent kann sich über Nessie MCP als Sie anmelden. Es arbeitet mit Ihrem Zugriff. Siehe <connect>Ihren Agenten mit Nessie verbinden</connect>."
+    ],
+    "steps": [
+      "Öffnen Sie <strong>Sicherheit</strong> → <strong>Nessie MCP</strong>.",
+      "Lesen Sie unter <strong>Als Sie angemeldete Programme</strong> nach, welche Programme <strong>Aktiv</strong>, <strong>Abgelaufen</strong> oder <strong>Widerrufen</strong> sind und wann sie ablaufen.",
+      "Öffnen Sie ein Programm, um zu sehen, was es tun kann, welche Teams und Postfächer es erreicht und wann es zuletzt benutzt wurde.",
+      "Um seinen Zugriff zu beenden, wählen Sie <strong>Widerrufen</strong>."
+    ],
+    "after": [
+      "Der Zugriff gilt bis zum angezeigten Datum oder bis er widerrufen wird oder 90 Tage lang ungenutzt bleibt.",
+      "Um einen Agenten für die Kommandozeile zu koppeln, wählen Sie <strong>Agent koppeln</strong>, geben den <strong>Kopplungscode</strong> ein, den das Werkzeug anzeigt, lesen, was es tun kann, und wählen <strong>Erlauben</strong>. Erlauben Sie es nur, wenn Sie dieses Werkzeug gerade selbst gestartet haben."
+    ]
+  },
+  "codingSessions": {
+    "title": "Programmen erlauben, Programmiersitzungen zu starten",
+    "text": [
+      "Das wird für Ihr eigenes aktives Programm angeboten, das die Berechtigung <strong>Programmierarbeiten steuern</strong> hat."
+    ],
+    "steps": [
+      "Öffnen Sie das Programm unter <strong>Als Sie angemeldete Programme</strong>.",
+      "Wählen Sie unter <strong>Programmiersitzungen starten</strong> eine <strong>T3-Umgebung</strong> und einen <strong>Nessie-Agenten</strong>.",
+      "Wählen Sie <strong>Starts erlauben</strong>. Um es später zurückzunehmen, wählen Sie in diesem Abschnitt <strong>Widerrufen</strong>."
+    ]
+  },
+  "organisationPrograms": {
+    "title": "Gekoppelte Programme für die Organisation steuern",
+    "text": [
+      "Organisationsadministratoren sehen im Admin-Bereich auf dem Tab <strong>Nessie MCP</strong> die <strong>Für die Organisation gekoppelten Agenten</strong>. Jeder Eintrag zeigt, als wer er <strong>Handelt als</strong>, und kann widerrufen werden.",
+      "Wenn Sie <strong>Agenten koppeln erlauben</strong> ausschalten, werden keine neuen Programme mehr genehmigt. Bereits gekoppelte Programme können bei ausgeschalteter Option ebenfalls nicht mehr in den Teams der Organisation handeln."
+    ]
+  },
+  "audit": {
+    "title": "Im Auditprotokoll suchen",
+    "text": [
+      "Eigentümer und Administratoren sehen, wer was getan hat. Das Protokoll zeigt das Team, in dem Sie arbeiten, zusammen mit Einträgen zur Organisation insgesamt. Um ein anderes Team zu sehen, wechseln Sie dorthin."
+    ],
+    "steps": [
+      "Öffnen Sie <strong>Admin</strong> → <strong>Sicherheit</strong> → <strong>Auditprotokoll</strong>.",
+      "Grenzen Sie es mit <strong>Wer</strong>, <strong>Was</strong>, <strong>Wo</strong>, <strong>Von</strong> und <strong>An</strong> ein und wählen Sie <strong>Alle</strong>, <strong>Erfolgreich</strong>, <strong>Abgelehnt</strong> oder <strong>Fehlgeschlagen</strong>.",
+      "Wählen Sie einen Eintrag, um ihn zu öffnen. <strong>Filter zurücksetzen</strong> zeigt wieder alles an."
+    ],
+    "after": [
+      "<strong>Wer</strong> listet bis zu 100 der aktivsten Personen und Programme auf."
+    ]
+  },
+  "entry": {
+    "title": "Einen Auditeintrag lesen",
+    "items": [
+      "<strong>Was passiert ist</strong>: wann, wer, was, das Ergebnis und der Grund sowie der beteiligte Datensatz, das Team, das Projekt oder die Unterhaltung.",
+      "<strong>Details</strong>: alles Weitere, das zusammen mit der Aktion erfasst wurde.",
+      "<strong>Der Datensatz</strong>: der Aktionscode, der Handelnde, die Anfrage, die IP-Adresse, der Browser oder die App und die Eintragsnummer.",
+      "<strong>Zugehörig</strong>: weitere Einträge derselben Person oder zur selben Aktion."
+    ]
+  },
+  "verify": {
+    "title": "Auditprotokoll prüfen und exportieren",
+    "steps": [
+      "Wählen Sie <strong>Integrität prüfen</strong>. Dabei wird jeder Eintrag der Organisation mit dem davor verglichen.",
+      "Lesen Sie das Ergebnis. Es zeigt, dass alle Einträge geprüft wurden, wie viele ältere Einträge vor der Prüfung entstanden und deshalb nicht prüfbar sind, oder wo die Kette nicht übereinstimmt. Wählen Sie <strong>Eintrag öffnen</strong>, um ihn zu sehen.",
+      "Um eine Kopie zu speichern, setzen Sie Ihre Filter und wählen <strong>Exportieren</strong>. Sie erhalten eine CSV-Datei mit jedem passenden Eintrag, oder mit allen, wenn kein Filter gesetzt ist."
+    ],
+    "after": [
+      "Eine Kette, die nicht übereinstimmt, bedeutet, dass ein Eintrag geändert, entfernt, hinzugefügt oder verschoben wurde. Jeder Export wird selbst im Protokoll erfasst."
+    ]
+  },
+  "sharing": {
+    "title": "Die Freigabe von Dokumenten per Link steuern",
+    "text": [
+      "Ein Link erlaubt jemandem, ein Dokument ohne Anmeldung zu öffnen. Das ist erlaubt, solange Sie es nicht ausschalten. Um ein Dokument zu teilen, siehe <shareDocument>Ein Dokument per Link teilen</shareDocument>."
+    ],
+    "steps": [
+      "Öffnen Sie <strong>Admin</strong> → <strong>Sicherheit</strong> → <strong>Dokumentfreigabe</strong>.",
+      "Setzen Sie für die Organisation <strong>Freigabe per Link erlauben</strong>. Die Teams folgen dieser Einstellung, sofern sie nichts anderes wählen. Schalten Sie <strong>Für alle Teams gleich</strong> ein, damit sie nichts anderes wählen können.",
+      "Setzen Sie für das Team, in dem Sie sich befinden, <strong>Freigabe per Link erlauben in</strong> diesem Team.",
+      "Prüfen Sie die Liste der per Link geteilten Inhalte. Wählen Sie <strong>Freigabe beenden</strong>, um einen Link für alle zu beenden."
+    ],
+    "after": [
+      "Solange die Freigabe ausgeschaltet ist, öffnen sich bestehende Links nicht."
+    ]
+  },
+  "words": {
+    "title": "Was die Begriffe bedeuten",
+    "terms": [
+      {
+        "term": "Sitzung",
+        "meaning": "Ein angemeldetes Gerät oder ein angemeldeter Browser."
+      },
+      {
+        "term": "Zugangsschlüssel",
+        "meaning": "Ein gespeichertes Geheimnis, das Nessie und seine Agenten verwenden können."
+      },
+      {
+        "term": "Schlüsselname",
+        "meaning": "Der Name eines Zugangsschlüssels, mit dem entschieden wird, welcher gilt."
+      },
+      {
+        "term": "Gekoppeltes Programm",
+        "meaning": "Ein Programm, dem Sie erlaubt haben, in Nessie als Sie zu arbeiten."
+      },
+      {
+        "term": "Abgelehnt",
+        "meaning": "Im Auditprotokoll: Etwas wurde versucht und war nicht erlaubt."
+      }
+    ]
+  }
+}

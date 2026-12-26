@@ -59,6 +59,96 @@
         "Administrēšanai un Jūsu iestatījumiem ir tās pašas lapas kā tīmekļa lietotnē; redzamais atkarīgs no jūsu lomas. Saites uz Nessie lapām aģenta atbildē vai kartītē atveras lietotnē. Kopīgotas saites un publiskas veidlapas atveras pārlūkā.",
         "Lai ziņotu par problēmu, sakratiet tālruni vai planšetdatoru. Tiek atvērtas atsauksmes ar pievienotu ekrāna attēlu, ko pirms nosūtīšanas varat noņemt. Nekas nenotiek, kamēr ekrānā ir parole vai atslēga."
       ]
+    },
+    "searchCovers": {
+      "title": "Ko meklēšana aptver",
+      "text": [
+        "Pilnā meklēšanas lapa pārlūko šīs grupas un parāda tikai to, ko jums ir atļauts atvērt: Aģenti, Lietotnes, Dēļi, Kanāli, Datori, Pievienotie konti, Sarunas, Klientu ieraksti, Informācijas paneļi, Dokumenti, Aģentu pasts, Pievienotais pasts, Atmiņa, Ziņas, Cilvēki, Projekti, Dokumentu telpas, Paketes darbi, Datora sesijas, Biļetes un Aktivizētāji.",
+        "<strong>Pilnteksts</strong> atrod vārdus, ko ierakstījāt. <strong>Semantiskā</strong> paliek ar šiem atbilstības rezultātiem un pievieno atbilstības pēc nozīmes starp ziņām, biļetēm, dokumentiem un atmiņām."
+      ],
+      "after": [
+        "Līnija virs rezultātiem pasaka, ja grupa devusi tikai daļu rezultātu, ja tai bija par ilgu, ja to nevarēja sasniegt, ja tā vēl nav savienota vai ja tā netiek meklēta, jo jūsu sadaļa ir izslēgta."
+      ]
+    },
+    "alertKinds": {
+      "title": "Kas nonāk sadaļā Brīdinājumi",
+      "text": [
+        "Kas no tā jūs redzat, atkarīgs no jūsu lomas un no tā, kurā dalāties."
+      ],
+      "terms": [
+        {
+          "term": "Sarunas",
+          "meaning": "Kāds jūs piemin, publicē paziņojumu vai zvana jums un jūs to palaižat garām. Skatiet <calls>Zvani</calls>."
+        },
+        {
+          "term": "Uzaicinājumi",
+          "meaning": "Jūs uzaicina komandā. Nospiediet <strong>Pieņemt</strong> rindā."
+        },
+        {
+          "term": "Apstiprinājumi",
+          "meaning": "Cilvēkam vai aģentam nepieciešams jūsu apstiprinājums."
+        },
+        {
+          "term": "Darbs",
+          "meaning": "Darbs jums piešķirts, uzdevuma atgādinājuma laiks ir pienācis vai mainās biļete, ko jūs novērojat."
+        },
+        {
+          "term": "Dokumenti",
+          "meaning": "Zināšanas tiek publicētas jums, dokuments ir kopīgots ar jums vai sinhronizētajam failam nepieciešams jūsu lēmums."
+        },
+        {
+          "term": "Automatizācija",
+          "meaning": "Ieplānotais uzdevums apstājas, darbplūsmas palaišana neizdodas, paketes darbam vajag uzmanību, dēļa avots pārtrauc sinhronizāciju vai biļetes aktivizētājam vajag piekļuvi mašīnai."
+        },
+        {
+          "term": "Datori un kodēšana",
+          "meaning": "Kodēšanas sesijai nepieciešams jūsu darbs vai tā ir pabeigta, vai arī dokumentu sinhronizācija vai lokālais modelis jūsu datorā prasa uzmanību."
+        },
+        {
+          "term": "Savienojumi",
+          "meaning": "Jūsu e-pasta vai kalendāra konts pārstāj darboties vai Clients kanālam vajag uzmanību."
+        },
+        {
+          "term": "Administrēšana",
+          "meaning": "Budžeti, komandas norēķini, automātiska komandas piekļuve, tālruņa numuru pieteikumi un bažas par cilvēku, kuru uzraugāt, tiem, kas par to atbild."
+        }
+      ],
+      "after": [
+        "Sarunas izslēgšana apklusina tās push paziņojumus, nevis brīdinājumus. Lai izvēlētos, kas sasniedz jūsu ierīces, skatiet <kinds>par ko var saņemt paziņojumus</kinds>."
+      ]
+    },
+    "feedback": {
+      "title": "Nosūtīt atsauksmi",
+      "steps": [
+        "Atveriet konta izvēlni un izvēlieties <strong>Sūtīt atsauksmi</strong>. Atveras lapa <strong>Atsauksmes</strong>.",
+        "Nospiediet <strong>Sūtīt atsauksmi</strong>.",
+        "Aizpildiet <strong>Nosaukumu</strong> un <strong>Informāciju</strong>. Pastāstiet, kas notika un ko sagaidījāt.",
+        "Lai pievienotu ekrānuzņēmumu vai citu failu, nospiediet <strong>Pievienot failu</strong>.",
+        "Nospiediet <strong>Sūtīt atsauksmi</strong>."
+      ],
+      "text": [
+        "Atsauksme tiek reģistrēta kā GitHub problēma, kurā ir jūsu vārds un e-pasta adrese. Pēc noklusējuma tā nonāk Nessie publiskajā repozitorijā, tādēļ tajā neko privātu nerakstiet. Pievienotais fails pats netiek nokopēts, tikai tā nosaukums."
+      ],
+      "after": [
+        "<strong>Jūsu atsauksmes</strong> uzskaita nosūtīto. <strong>Nosūtīts uz GitHub</strong> ir saite <strong>Skatīt problēmu</strong>. <strong>Reģistrēts</strong> nozīmē, ka Nessie to saglabāja, nereģistrējot problēmu, un <strong>Nosūtīšana neizdevās</strong> nozīmē, ka reģistrēšana neizdevās, lai gan Nessie saglabāja jūsu tekstu."
+      ]
+    },
+    "strip": {
+      "title": "Ziņojums virs lietotnes",
+      "text": [
+        "Cilvēki, kas vada Nessie, var parādīt īsu ziņojumu joslā virs lietotnes. Ja tam ir saite, atlasiet joslu, lai to atvērtu. Nospiediet × , lai to paslēptu šajā ierīcē. Jaunā ziņojuma versija parādās atkal."
+      ]
+    },
+    "accounts": {
+      "title": "Lietot vairākus kontus",
+      "steps": [
+        "Atveriet konta izvēlni.",
+        "Nospiediet <strong>+</strong> blakus savam vārdam (<strong>Pievienot citu kontu</strong>) un pierakstieties.",
+        "Lai mainītu kontu, atveriet izvēlni vēlreiz un izvēlieties citu."
+      ],
+      "after": [
+        "Vienā ierīcē var būt līdz sešiem kontiem. Lai pievienotu vēl vienu, vispirms izrakstieties no viena. Ja ir pierakstīti vairāki konti, izrakstīšanās ieraksts nosauc kontu, no kura izraksta."
+      ]
     }
   }
 }

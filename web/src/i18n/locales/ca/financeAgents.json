@@ -1,0 +1,150 @@
+{
+  "purpose": {
+    "title": "Què poden fer els agents i els programes connectats amb Finances",
+    "text": [
+      "Els agents de Nessie poden preparar feina financera a partir del teu correu, dels fitxers i del sistema de comptabilitat. Un programa que connectis, com Claude o ChatGPT, pot llegir els teus registres de Finances i preparar canvis. Tot el que compromet diners espera una persona, tret que hagis donat a un programa permís per decidir les aprovacions per tu."
+    ]
+  },
+  "where": {
+    "title": "On trobar-ho",
+    "items": [
+      "Les sol·licituds d’aprovació són a la pàgina de Finances del registre que canviarien: vegeu <approvals>Revisa i aprova una sol·licitud</approvals>.",
+      "L’agent <strong>CFO</strong> és a <strong>Admin</strong> › <strong>Agents</strong> › <strong>Integrats</strong>.",
+      "Xero és a <strong>Apps</strong> › <strong>Xero</strong>."
+    ]
+  },
+  "before": {
+    "title": "Abans de començar",
+    "text": [
+      "Accepta les condicions de Finances i comprova el teu accés a Finances: vegeu <finance>Finances: comença aquí</finance>. Un agent o un programa mai no té més accés que la persona en nom de la qual actua."
+    ]
+  },
+  "approvals": {
+    "title": "Revisa i aprova una sol·licitud",
+    "text": [
+      "Quan un programa connectat prepara un apunt de diners, una validació o un document emès, no canvia res fins que una persona l’aprova. El programa normalment et dona un enllaç a la sol·licitud."
+    ],
+    "items": [
+      "<strong>Aprovacions del llibre de caixa</strong>: a <cash>Comptes, Transaccions, la transacció, el rebut o l’apunt programat</cash>, i a la <bank>conciliació bancària</bank> per a les sol·licituds d’extracte i de coincidències.",
+      "<strong>Aprovacions de pagaments</strong>: al <suppliers>proveïdor o factura</suppliers>.",
+      "<strong>Aprovacions del llibre major</strong>: al <ledger>Llibre major general</ledger>.",
+      "Factures, notes de crèdit, justificants, l’enviament per correu d’un PDF, pagaments rebuts, assignacions, reemborsaments, reclamacions, l’emissor i les sèries de numeració: a la <invoicing>pàgina d’aquell esborrany, document, pagament o configuració de l’emissor</invoicing>.",
+      "Propietat dels llibres de Xero: sota <strong>Sol·licituds de propietat</strong> a <strong>Apps</strong> › <strong>Xero</strong> › <strong>Visió general</strong>."
+    ],
+    "after": [
+      "Obre la sol·licitud i comprova els imports, els comptes, les dates, el proveïdor o client i els fitxers que mostra. Tria <strong>Aprova</strong> per executar-la o <strong>Refusa</strong>. La sol·licitud aleshores diu <strong>Aprovat</strong> o <strong>Rebutjat</strong>; una que s’ha retirat o ha estat massa temps pendent diu <strong>Cancel·lada</strong> o <strong>Caducada</strong>.",
+      "Aprovar requereix el mateix permís de Finances que fer l’acció tu mateix. Aprovar una transferència només actualitza el llibre de caixa i no envia diners."
+    ]
+  },
+  "connectXero": {
+    "title": "Connecta Xero",
+    "text": [
+      "Xero és opcional: Finances a Nessie funciona sense ell. Connecta’l quan vulguis que un agent treballi en els teus llibres de Xero."
+    ],
+    "steps": [
+      "Obre <strong>Apps</strong> › <strong>Xero</strong> i tria <strong>Connecta</strong>.",
+      "Inicia la sessió a Xero tu mateix i tria l’organització.",
+      "Obre l’agent que ha d’usar Xero i, a la seva pestanya <strong>Eines</strong>, permet les eines de Xero que necessiti."
+    ],
+    "after": [
+      "Les eines de Xero llegeixen l’organització, el pla de comptes, els tipus d’IVA, els contactes i les factures de proveïdors. Poden crear contactes, crear i editar esborranys de factures de proveïdors i adjuntar un fitxer de fins a 10 MB a una factura. Aquestes eines no aproven ni paguen factures. En una connexió compartida, cada persona inicia la sessió amb el seu propi compte de Xero."
+    ]
+  },
+  "books": {
+    "title": "Digues quin equip és propietari dels llibres de Xero",
+    "text": [
+      "Una declaració de propietat reserva els registres de vendes d’una organització de Xero per a un sol equip de Nessie. No permet a ningú llegir ni canviar aquests registres, i els agents no la necessiten per usar les eines de Xero. Necessites el permís de Llibres de Finances Veure i Admin per a l’equip; si no el tens, la pàgina ofereix <strong>Regles d’accés</strong>."
+    ],
+    "steps": [
+      "Obre <strong>Apps</strong> › <strong>Xero</strong> › <strong>Visió general</strong> i, sota <strong>Propietat dels llibres</strong>, tria la <strong>Connexió</strong>.",
+      "Tria <strong>Revisa la propietat</strong> i comprova l’equip, els llibres de Xero i la connexió.",
+      "Marca <strong>Confirmo que tots els registres de vendes pertinents d’aquests llibres de Xero pertanyen a aquest equip de Nessie.</strong> Tria <strong>Desa la declaració</strong> i després <strong>Confirma la propietat</strong>."
+    ],
+    "after": [
+      "Només un equip de Nessie en una instal·lació pot tenir els mateixos llibres de Xero. <strong>Retira la declaració</strong> hi posa fi; l’historial es conserva."
+    ]
+  },
+  "cfo": {
+    "title": "Posa a treballar l’agent CFO",
+    "text": [
+      "<strong>CFO</strong> és un agent integrat per a la comptabilitat. Reconstrueix i manté els llibres d’una empresa a partir de registres reals, com el correu, l’historial de comandes de la botiga i el sistema de comptabilitat que connectis. No és comptable ni assessor fiscal."
+    ],
+    "steps": [
+      "Obre <strong>Admin</strong> › <strong>Agents</strong> › <strong>Integrats</strong>, tria <strong>CFO</strong> i <strong>Obre la conversa</strong>.",
+      "Digues de quina empresa, període, sistema de comptabilitat i països és la feina.",
+      "Respon si vols només esborranys, que prepara els registres perquè els revisis, o la preparació completa dels registres, que també duu a terme els passos comptables que acordis.",
+      "Respon les seves preguntes a mesura que apareguin. Escriu les teves decisions en un manual de normes perquè no torni a preguntar el mateix, i porta un registre de cada compra."
+    ],
+    "after": [
+      "CFO consulta les normes vigents del teu país abans de començar i anota les seves fonts. Té un segon agent que recalcula les seves xifres abans d’usar-les. Abans de qualsevol pagament et mostra el beneficiari, l’import, la moneda, el compte i la finalitat, i espera la teva resposta; això és una instrucció que segueix, no un bloqueig del programari, així que comprova a què té accés. No inicia la sessió com tu i no presenta declaracions d’impostos: ho fas tu o el teu comptable.",
+      "Per donar-li normes permanents, publica un document anomenat <strong>finance.md</strong> en un espai de Documents que el teu equip pugui veure. Un <strong>finance.md</strong> en un projecte substitueix el de l’equip. Mantingues-lo curt: només es carrega l’inici d’un de llarg."
+    ]
+  },
+  "files": {
+    "title": "Pregunta a un agent sobre les teves xifres de Finances",
+    "text": [
+      "Els agents de Nessie, també CFO, no poden llegir ni canviar els registres de les pàgines de Finances. Dona’ls un fitxer."
+    ],
+    "steps": [
+      "Obre <strong>Finances</strong> › <strong>Informes</strong>, tria el període i prem <strong>Aplica el període</strong>.",
+      "Sota <strong>Exportació per al comptable</strong>, tria <strong>Congela l’exportació</strong> i després descarrega el <strong>CSV</strong>.",
+      "Adjunta el fitxer en una conversa privada amb l’agent i fes la teva pregunta, per exemple quines factures estan vençudes o un resum per proveïdor."
+    ],
+    "after": [
+      "L’exportació cobreix el període que has triat i indica les seccions que ha deixat fora, així que digues quin període vols dir. Qualsevol persona que pugui llegir la conversa pot obrir el fitxer."
+    ]
+  },
+  "programs": {
+    "title": "Fes servir Finances des d’un programa connectat",
+    "text": [
+      "Connecta Claude, ChatGPT o un altre programa tal com es descriu a <connect>Connecta una aplicació a Nessie</connect>. Funciona en un equip alhora, com tu."
+    ],
+    "terms": [
+      {
+        "term": "Llegir Finances",
+        "meaning": "El programa pot llegir el llibre de caixa, els rebuts, els extractes bancaris, els informes, els esborranys de factures, les factures, les notes de crèdit i els pagaments que permetin els teus permisos. Els detalls dels clients també necessiten <strong>Llegir Clients</strong>."
+      },
+      {
+        "term": "Preparar registres de Finances",
+        "meaning": "Pot desar rebuts, proveïdors, categories, apunts programats, coincidències, configuració d’informes, exportacions i esborranys de factures, i preparar sol·licituds perquè les aprovis."
+      },
+      {
+        "term": "Decidir les aprovacions per a tu",
+        "meaning": "Pot aprovar o refusar sol·licituds en el teu nom, també les de Finances. Deixa-ho desactivat si vols que tu aprovis cada registre de diners."
+      }
+    ],
+    "after": [
+      "Amb només Llegir Finances i Preparar registres de Finances, aquestes accions les continua fent una persona: registrar diners, comptabilitzar o anul·lar un rebut, signar un extracte, les factures de proveïdors i els seus pagaments, els apunts del llibre major i el tancament del període, i emetre i enviar per correu factures. El programa obre una sol·licitud per a elles.",
+      "Un assistent del navegador en una pàgina de Finances només pot veure el títol de la pàgina i la navegació de Finances, no els teus registres."
+    ]
+  },
+  "words": {
+    "title": "Què volen dir les paraules",
+    "terms": [
+      {
+        "term": "Pendent",
+        "meaning": "Esperant la decisió d’una persona."
+      },
+      {
+        "term": "Aprovat",
+        "meaning": "Una persona ho ha acceptat i el canvi s’ha fet."
+      },
+      {
+        "term": "Rebutjat",
+        "meaning": "La sol·licitud s’ha refusat; no ha canviat res."
+      },
+      {
+        "term": "Caducat",
+        "meaning": "Ningú no ha decidit a temps."
+      }
+    ]
+  },
+  "good": {
+    "title": "Per saber-ho",
+    "items": [
+      "Els registres de Finances pertanyen a l’equip seleccionat, i cap sol·licitud no passa a un altre equip.",
+      "Nessie no mou diners. Registrar un pagament o aprovar una transferència només canvia els llibres.",
+      "Comprova les xifres que produeixi un agent abans de confiar-hi o d’enviar-les."
+    ]
+  }
+}

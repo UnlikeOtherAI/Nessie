@@ -70,6 +70,9 @@
         "crm": {
           "label": "CRM ir klientų kanalai"
         },
+        "teamFinance": {
+          "label": "Komandos finansai"
+        },
         "softwareFactory": {
           "label": "Programinės įrangos gamykla"
         },
@@ -96,9 +99,6 @@
         },
         "sharedDocuments": {
           "label": "Bendri dokumentai"
-        },
-        "teamFinance": {
-          "label": "Komandos finansai"
         },
         "employees": {
           "label": "Skaitmeniniai darbuotojai"
@@ -151,6 +151,7 @@
       "title": "Sprendimai",
       "sales": "Pardavimų skyrius",
       "crm": "CRM ir klientų kanalai",
+      "teamFinance": "Komandos finansai",
       "softwareFactory": "Programinės įrangos gamykla",
       "projectManagement": "Projektų valdymas",
       "localAi": "Nuosavi DI modeliai",
@@ -160,7 +161,6 @@
       "agents": "DI agentai",
       "support": "Klientų pagalba",
       "sharedDocuments": "Bendri dokumentai",
-      "teamFinance": "Komandos finansai",
       "employees": "Skaitmeniniai darbuotojai",
       "industries": "Sektoriai"
     },

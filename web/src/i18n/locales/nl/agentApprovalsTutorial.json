@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Wat je gaat doen",
+    "text": [
+      "Je laat de agent van een café een e-mail schrijven voor een klant. Die e-mail wordt pas verstuurd als jij dat zegt. Je keurt er één goed, wijst er één af en ziet beide beslissingen terug. Nessie vraagt om toestemming voor elke e-mail die een agent vanuit het eigen adres schrijft. Je zet die mogelijkheid aan, en er is geen aparte goedkeuringsinstelling om te kiezen."
+    ],
+    "items": [
+      "Je hebt een agent die je zelf hebt aangemaakt. Deze zelfstudie gebruikt Menu writer uit <firstAgent>Maak je eerste agent</firstAgent>.",
+      "E-mail moet zijn ingesteld in je Nessie. Is dat niet zo, dan staat er in de <email>e-mailinstellingen</email> van de agent: <strong>E-mail is hier nog niet beschikbaar.</strong>",
+      "Je bent eigenaar of beheerder van de organisatie, zodat je het auditlogboek in de laatste stap kunt lezen. Zie <roles>toegangsniveaus</roles>.",
+      "Je hebt een eigen e-mailadres nodig dat de klant voorstelt."
+    ]
+  },
+  "allow": {
+    "title": "1. Laat de agent e-mail schrijven",
+    "steps": [
+      "Open <strong>Admin</strong>, dan <strong>Agents</strong>, kies <strong>Gedeeld</strong> en selecteer Menu writer. Kies <strong>Geavanceerd</strong>, dan <strong>Toegang</strong>, en ga naar <strong>E-mail</strong>. Je ziet het e-mailadres van de agent.",
+      "Zet <strong>E-mail ontvangen</strong> aan. Mensen in je team kunnen nu naar de agent e-mailen, en de volgende schakelaar wordt beschikbaar.",
+      "Zet <strong>Kan e-mails schrijven om te versturen</strong> aan. Eronder staat: <strong>Je drukt zelf op Verzenden bij elke e-mail.</strong>"
+    ]
+  },
+  "approve": {
+    "title": "2. Vraag om een e-mail en keur die goed",
+    "steps": [
+      "Druk bovenaan de pagina van de agent op <strong>Gesprek openen</strong>. Stuur dit bericht, waarbij je je eigen adres invult waar [jouw adres] staat: „Stuur een e-mail naar [jouw adres] met het onderwerp Uw cateringbestelling. Schrijf dat we op vrijdag om 12:00 20 lunches leveren, en onderteken hem namens het café.”",
+      "Wacht op de kaart met de kop <strong>E-mail om te verzenden</strong>. Lees aan wie hij gaat, het onderwerp en het bericht. Er is nog niets verstuurd.",
+      "Druk op <strong>E-mail verzenden</strong>. De kaart sluit, Menu writer gaat verder en de e-mail gaat naar jouw adres."
+    ],
+    "after": [
+      "Een kaart waar niemand op antwoordt, verloopt na 30 minuten. Er wordt dan niets verstuurd."
+    ]
+  },
+  "decline": {
+    "title": "3. Wijs er één af",
+    "steps": [
+      "Stuur in hetzelfde gesprek: „Stuur opnieuw een e-mail naar hetzelfde adres om te zeggen dat de levering vanaf nu gratis is.” Er verschijnt een nieuwe kaart <strong>E-mail om te verzenden</strong>.",
+      "Druk op <strong>Annuleren</strong>. De kaart sluit en de e-mail wordt niet verstuurd. Wil je een ander bericht, vertel Menu writer dan wat er moet veranderen."
+    ]
+  },
+  "history": {
+    "title": "4. Zoek je beslissingen terug",
+    "text": [
+      "De kaart blijft niet in het gesprek staan nadat je hebt geantwoord. Het auditlogboek bewaart de registratie."
+    ],
+    "steps": [
+      "Open <strong>Admin</strong>, dan <strong>Beveiliging</strong>, dan <strong>Auditlog</strong>. Dit vereist een eigenaar of beheerder van de organisatie.",
+      "Zoek de regels <strong>Goedkeuring goedgekeurd</strong> en <strong>Goedkeuring afgewezen</strong>. Je kunt de lijst beperken met <strong>Wat</strong>. Druk op een regel om te zien wie er heeft beslist en wanneer."
+    ]
+  },
+  "check": {
+    "title": "Controleer of het werkt",
+    "text": [
+      "Je bent klaar wanneer de eerste e-mail in je inbox staat, de tweede nooit aankomt en het auditlogboek beide beslissingen toont. Verschijnt er geen kaart, controleer dan het volgende."
+    ],
+    "items": [
+      "De agent zegt dat hij geen e-mail kan versturen. Controleer of <strong>E-mail ontvangen</strong> en <strong>Kan e-mails schrijven om te versturen</strong> allebei aan staan. Zie <email>zijn e-mailadres</email>.",
+      "Je hebt de agent niet zelf aangemaakt. De kaart is voor de eigenaar van de agent om te beantwoorden. Zie <ownership>wie een agent mag wijzigen</ownership>."
+    ]
+  },
+  "next": {
+    "title": "Wat nu",
+    "items": [
+      "<cards>Beantwoord wat een agent vraagt</cards>, ook andere soorten kaarten.",
+      "<audit>Doorzoek het auditlogboek</audit>.",
+      "<customer>Beantwoord klanten vanuit één inbox</customer>."
+    ]
+  }
+}

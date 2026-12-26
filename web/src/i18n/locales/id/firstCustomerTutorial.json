@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Yang akan Anda lakukan",
+    "text": [
+      "Pasang gelembung chat di situs web Anda, biarkan agen menjawab pengunjung dari catatan Anda sendiri, lalu ambil alih percakapan dan balas sendiri. Anda akan memiliki satu saluran yang berfungsi dengan pesannya masuk ke kotak masuk Klien. Contohnya adalah kafe bernama Juniper Café."
+    ],
+    "items": [
+      "Situs web yang dapat Anda sunting, atau seseorang yang dapat menempelkan satu baris kode ke dalamnya.",
+      "Ruang di Dokumen dengan <strong>Visibilitas</strong> diatur ke <strong>Organisasi</strong>, berisi halaman terbit dengan jam buka Anda. Lihat <space>Buat ruang</space> dan <publish>Tulis dan terbitkan</publish>.",
+      "Anggota tim mana pun dapat melakukan langkah-langkah lainnya."
+    ]
+  },
+  "create": {
+    "title": "1. Buat chat",
+    "steps": [
+      "Buka <strong>Klien</strong> dan tekan <strong>+</strong> di samping <strong>Kotak Masuk</strong>. Dialog <strong>Tambah kanal</strong> terbuka.",
+      "Di <strong>Chat situs web</strong>, tekan <strong>Tambah chat situs web</strong>. Formulir singkat menggantikan daftar kanal.",
+      "Beri nama <strong>Situs web Juniper Café</strong>, masukkan alamat situs web Anda di bawah <strong>Untuk situs web mana?</strong>, lalu tekan <strong>Buat</strong>. Tulis alamatnya persis seperti yang dilihat pengunjung, tanpa https://, karena www.juniper.example dan juniper.example dihitung sebagai dua situs. Halaman desain chat terbuka dengan pratinjau."
+    ]
+  },
+  "agent": {
+    "title": "2. Biarkan agen menjawab",
+    "text": [
+      "Nessie memiliki agen Support bawaan. Agen ini hanya menjawab dari folder yang Anda berikan dan menyerahkan chat kepada tim Anda saat jawabannya tidak ada."
+    ],
+    "steps": [
+      "Di bawah <strong>Siapa yang menjawab</strong>, tekan <strong>Biarkan Support menjawab otomatis</strong>. Support muncul di bawah <strong>Agen</strong> dengan peran <strong>Membalas otomatis</strong>.",
+      "Di bawah <strong>Jawaban dari folder ini</strong>, pilih ruang Anda di bawah <strong>Tambah folder</strong>. Namanya muncul di atas daftar."
+    ]
+  },
+  "install": {
+    "title": "3. Pasang di situs web Anda",
+    "steps": [
+      "Di bawah <strong>Pasang di situs web Anda</strong>, tekan <strong>Salin kode</strong> dan tempel baris itu ke situs Anda tepat sebelum tag penutup body, lalu terbitkan situsnya. Siapa pun yang mengelola situs dapat melakukannya untuk Anda.",
+      "Buka situs web Anda, klik gelembung chat, dan kirim <strong>Apakah Anda buka hari Minggu?</strong>. Jawaban dari Support muncul di chat, dan status halaman desain berubah menjadi menyatakan bahwa chat sudah aktif di situs Anda."
+    ]
+  },
+  "answer": {
+    "title": "4. Jawab sendiri",
+    "steps": [
+      "Buka <strong>Klien</strong> › <strong>Kotak Masuk</strong> › <strong>Belum ditugaskan</strong> dan buka percakapannya. Sebuah baris di bagian atas percakapan menyatakan bahwa balasan otomatis sedang menyala.",
+      "Tekan <strong>Ambil alih</strong>. Agen berhenti membalas di percakapan ini.",
+      "Di bawah <strong>Balas</strong>, ketik <strong>Ya, kami buka hari Minggu dari jam sembilan sampai jam dua.</strong> dan tekan <strong>Kirim</strong>. Pengunjung melihat pesan Anda di chat di situs web Anda."
+    ],
+    "after": [
+      "Untuk mengembalikan percakapan ke Support, tekan <strong>Lanjutkan balasan otomatis</strong>."
+    ]
+  },
+  "check": {
+    "title": "Periksa apakah berhasil",
+    "text": [
+      "Pertanyaan pengunjung, jawaban agen, dan balasan Anda semuanya ada dalam satu percakapan di bawah <strong>Kotak Masuk</strong>. Jika ada yang hilang:"
+    ],
+    "items": [
+      "<strong>Tidak ada gelembung di situs web Anda.</strong> Alamat di bawah <strong>Simpan dengan aman</strong> harus cocok persis dengan situs. Ketika sebuah halaman ditolak, halaman desain menyebutkannya dan menawarkan tombol untuk menambahkannya. <website>Pasang chat di situs web Anda</website> memuat lebih banyak.",
+      "<strong>Tidak ada jawaban dari Support.</strong> Status halaman desain menyatakan kapan tidak ada folder yang dipilih atau tidak ada agen yang menjawab. Periksa bahwa halaman di ruang Anda sudah terbit, agar Nessie dapat mencarinya."
+    ]
+  },
+  "next": {
+    "title": "Langkah berikutnya",
+    "items": [
+      "<services>Siapa yang dapat menjawab dan apa yang boleh dilakukan agen</services>",
+      "<inbox>Tugaskan, selesaikan, dan tulis percakapan</inbox>",
+      "<crm>Simpan catatan orang-orang yang menulis</crm>",
+      "<outreach>Kirim satu pesan ke daftar kontak</outreach>"
+    ]
+  }
+}

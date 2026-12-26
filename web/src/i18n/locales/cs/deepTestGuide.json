@@ -1,0 +1,180 @@
+{
+  "purpose": {
+    "title": "K čemu slouží DeepTest",
+    "text": [
+      "DeepTest kontroluje kód v repozitáři na bezpečnostní slabiny a ukazuje kód za každou z nich. Připojíte repozitář, modely AI od DeepTest jej přečtou a druhý, nezávislý AI recenzent prověří závažné nálezy dřív, než je uvidíte. DeepTest váš kód nikdy nemění."
+    ]
+  },
+  "where": {
+    "title": "Kde to najdete",
+    "items": [
+      "Zvolte <strong>Vývoj</strong>, poté <strong>DeepTest</strong>.",
+      "Bezpečnostní projekty jsou také uvedeny v nabídce <strong>Projekty</strong>, označené trojúhelníkem s výstrahou. Zámek místo toho znamená, že vaše identita ještě nebyla ověřena.",
+      "Na iPhonu a Androidu je DeepTest pod <strong>Více</strong>, poté <strong>Vývoj</strong>."
+    ]
+  },
+  "before": {
+    "title": "Než začnete",
+    "text": [
+      "Seznam slabin vašeho softwaru je nebezpečný v nesprávných rukou. DeepTest proto kontroluje, kdo ho používá, a vaše organizace souhlasí s tím, na čem smí být použit. Musíte být přihlášeni přes UnlikeOtherAI Authenticator a DeepTest musí být nastaven na vašem serveru Nessie.",
+      "Dokud nemáte přístup, stránka nabízí <strong>Otevřít ukázkovou zprávu</strong>: hotovou kontrolu smyšlené platební služby se sedmi nálezy, abyste viděli, jak kontrola vypadá."
+    ],
+    "steps": [
+      "Zvolte <strong>Ověřit přes Stripe</strong> a dejte Stripe fotografii svého pasu, řidičského průkazu nebo občanského průkazu a selfie. Děláte to jednou. Stránka říká, že Stripe kontroluje vaše doklady, a po dokončení kontroly se aktualizuje sama.",
+      "Pokud kontrola selže, stránka uvede proč (fotografii nešlo přečíst, selfie neodpovídalo, doklad vypršel, nebo byla kontrola ukončena dřív, než skončila). Zvolte <strong>Zkusit znovu přes Stripe</strong>.",
+      "Zvolte <strong>Přečíst a podepsat</strong> a otevřete smlouvu. Jeden člověk s k tomu potřebným oprávněním podepíše za celou organizaci, jednou. Smlouva říká, že organizace bude DeepTest používat jen na software, který vlastní, nebo k jehož testování má písemné svolení.",
+      "Napište <strong>Vaše role v</strong> svou organizaci, zaškrtněte obě políčka a stiskněte tlačítko <strong>Podepsat za</strong>, které končí názvem vaší organizace.",
+      "Pokud má podepsat někdo jiný, zvolte <strong>Požádat někoho jiného o podpis</strong>, vyberte tuto osobu a zvolte <strong>Odeslat žádost</strong>. Nessie jí pošle zprávu s odkazem. Ověří svou identitu, poté smlouvu přečtou a podepíší."
+    ],
+    "after": [
+      "<strong>Přečíst smlouvu</strong> ji otevře kdykoli. Až bude vaše identita ověřena a smlouva podepsána, můžete začít bezpečnostní projekt."
+    ]
+  },
+  "create": {
+    "title": "Vytvoření bezpečnostního projektu",
+    "text": [
+      "Každý bezpečnostní projekt kontroluje jeden repozitář. Vytvoření projektu má čtyři kroky: repozitář, oprávnění, lidé a připraveno."
+    ],
+    "steps": [
+      "Zvolte <strong>Nový projekt</strong>. Okno nového projektu se otevře na <strong>Kde je kód?</strong>",
+      "Ponechte vybraný <strong>Jiný Git server</strong>. Funguje s jakýmkoli repozitářem, ke kterému dosáhnete adresou a tokenem, včetně repozitářů na GitHubu a GitLabu. Volby GitHub a GitLab říkají, že není připojen žádný účet.",
+      "Zadejte <strong>Adresu repozitáře</strong> (adresu, ze které byste ho klonovali), <strong>Přístupový token pouze pro čtení</strong>, který může číst právě tento repozitář, a <strong>Větev</strong>. Zvolte <strong>Pokračovat</strong>.",
+      "Zaškrtněte prohlášení, že vaše organizace repozitář vlastní, nebo má písemné svolení jeho vlastníka k testování. Váš ověřený název a datum se k němu zaznamenají. Zvolte <strong>Pokračovat</strong>.",
+      "Dejte projektu <strong>Název projektu</strong>, přidejte lidi do pole <strong>Lidé, kteří ho mohou otevřít</strong> a zvolte <strong>Vytvořit projekt</strong>.",
+      "Zvolte <strong>Otevřít projekt</strong>."
+    ],
+    "after": [
+      "Vytvoření projektu se také pokusí spustit jeho první kontrolu. Pokud projekt stále říká <strong>Ještě nekontrolováno</strong>, zvolte <strong>Spustit kontrolu</strong>."
+    ]
+  },
+  "review": {
+    "title": "Sledování kontroly",
+    "steps": [
+      "Otevřete projekt. Stav nahoře říká, kde kontrola je.",
+      "Zatímco kontrola běží, sledujte <strong>Hotové kontroly</strong>, abyste viděli, jak daleko je. Nálezy se objevují níže, jakmile je DeepTest potvrdí.",
+      "Stránku můžete opustit. Kontrola běží dál a kontrola velkého repozitáře může trvat hodiny.",
+      "Až kontrola skončí, zvolte <strong>Zkontrolovat znovu</strong> a spusťte další. Zvolte <strong>Kontroly</strong>, abyste viděli každou kontrolu repozitáře, kdy začala, její výsledek a kolik měla nálezů."
+    ],
+    "after": [
+      "Domovská stránka DeepTest má záložku <strong>Projekty</strong>, která vypisuje každý bezpečnostní projekt s jeho poslední kontrolou, kolik repozitáře bylo zkontrolováno a otevřenými nálezy."
+    ]
+  },
+  "findings": {
+    "title": "Čtení nálezů",
+    "steps": [
+      "Otevřete projekt a zvolte <strong>Nálezy</strong>. Každý řádek má závažnost, nález, to, jak si je DeepTest jistý, a jeho úkol.",
+      "Zvolte nález. Stránka začíná tím, co je špatně, poté <strong>Kde</strong>, <strong>Nalezeno</strong> a <strong>Porušené pravidlo</strong>.",
+      "Přečtěte si <strong>Co DeepTest zjistil</strong> a <strong>Důkaz</strong>, tedy kód, na kterém nález stojí. Uvádí, zda kód odpovídá zkontrolovanému commitu, nebo zda jej nešlo s ním porovnat.",
+      "Přečtěte si <strong>Proč na tom záleží</strong> a <strong>Jak to opravit</strong>.",
+      "Zkontrolujte <strong>Druhý názor</strong>. Nálezy pod úrovní Vysoká se druhému recenzentovi neposílají."
+    ],
+    "terms": [
+      {
+        "term": "Kritické",
+        "meaning": "Kdokoli to může hned použít k přístupu k datům nebo penězům."
+      },
+      {
+        "term": "Vysoká",
+        "meaning": "Závažná slabina, k jejímuž využití je potřeba určitý přístup nebo dovednost."
+      },
+      {
+        "term": "Střední",
+        "meaning": "Omezená škoda, nebo těžko dosažitelné."
+      },
+      {
+        "term": "Nízká",
+        "meaning": "Oslabuje ochranu, aniž by otevírala cestu dovnitř."
+      },
+      {
+        "term": "Potvrzeno",
+        "meaning": "Kód to dokazuje. U nálezů Kritické a Vysoká s tím souhlasil i druhý recenzent."
+      },
+      {
+        "term": "Pravděpodobné",
+        "meaning": "Kód na to ukazuje, ale jeden krok nešlo dokázat jen z kódu."
+      },
+      {
+        "term": "Potřebuje vaši kontrolu",
+        "meaning": "DeepTest se nemohl rozhodnout. Měl by se na to podívat někdo, kdo systém zná."
+      }
+    ]
+  },
+  "tickets": {
+    "title": "Proměna nálezu v úkol",
+    "text": [
+      "Nález se nestane úkolem, dokud o něj někdo nepožádá."
+    ],
+    "steps": [
+      "Otevřete nález.",
+      "Zvolte <strong>Úkol</strong> v záhlaví. Nessie vytvoří úkol na nástěnce bezpečnostního projektu a otevře nástěnku na tomto úkolu.",
+      "Později zvolte u stejného nálezu <strong>Otevřít úkol</strong>, abyste se k němu vrátili."
+    ],
+    "after": [
+      "Sloupec úkolů ukazuje <strong>Úkoly</strong>, <strong>Probíhající</strong> nebo <strong>Opraveno, znovu neověřeno</strong>."
+    ]
+  },
+  "coverage": {
+    "title": "Zjištění, co bylo zkontrolováno",
+    "steps": [
+      "Otevřete projekt a zvolte <strong>Co bylo zkontrolováno</strong>.",
+      "Přečtěte si <strong>Soubory</strong>. <strong>Zkontrolováno</strong> jsou zdrojové soubory, na které se uplatnilo každé pravidlo, <strong>Čteno pro kontext</strong> pokrývá konfiguraci, dokumentaci a testy, a <strong>Vynecháno</strong> pokrývá závislosti, generovaný kód, obrázky a další soubory, které nemají co kontrolovat.",
+      "Přečtěte si <strong>Pravidla</strong>. U každého pravidla ukazuje místa zkontrolovaná, úspěšná, neúspěšná a nerozhodnutá.",
+      "Přečtěte si <strong>Co vám tato kontrola neřekne</strong>, než čistý výsledek budete brát jako důkaz."
+    ]
+  },
+  "people": {
+    "title": "Výběr, kdo může projekt otevřít",
+    "steps": [
+      "Otevřete projekt a stiskněte tlačítko <strong>Členové</strong>, které ukazuje, kolik jich je.",
+      "Chcete-li někoho přidat, najděte jej pod <strong>Lidé, kteří ho mohou otevřít</strong> a zvolte <strong>Přidat do projektu</strong>.",
+      "Chcete-li někoho odebrat, zvolte u jeho jména <strong>Odebrat z projektu</strong>. Projekt musí mít alespoň jednoho člověka."
+    ],
+    "after": [
+      "Každý přidaný člověk ověří svou identitu, než se pro něj projekt otevře. Přidaný člověk, který nebyl ověřen, vidí jen stránku s žádostí o ověření identity.",
+      "Karta <strong>Přístup</strong> na domovské stránce DeepTest ukazuje podepsanou smlouvu, vaši vlastní identitu a každého člověka v bezpečnostním projektu, včetně toho, zda je ověřen."
+    ]
+  },
+  "words": {
+    "title": "Co znamenají pojmy",
+    "terms": [
+      {
+        "term": "Ještě nekontrolováno",
+        "meaning": "Pro repozitář tohoto projektu neběžela žádná kontrola."
+      },
+      {
+        "term": "Připravuje se",
+        "meaning": "DeepTest stahuje repozitář a zjišťuje, co má kontrolovat."
+      },
+      {
+        "term": "Kontroluje se",
+        "meaning": "Kontrola běží."
+      },
+      {
+        "term": "Dokončená",
+        "meaning": "Poslední kontrola skončila."
+      },
+      {
+        "term": "Čeká na vás",
+        "meaning": "Kontrola se zastavila a potřebuje něco od vás, například nový přístup k repozitáři."
+      },
+      {
+        "term": "Zastaveno",
+        "meaning": "Kontrola byla zastavena."
+      },
+      {
+        "term": "Selhalo",
+        "meaning": "Kontrola se nedokončila."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobré vědět",
+    "items": [
+      "DeepTest pouze čte repozitář. Nikdy nic nenahrává, neotevírá pull requesty ani nemění nastavení. Kód, který čte, se posílá poskytovatelům AI uvedeným ve smlouvě a na vaše servery nic neposílá, pokud vaše organizace nepodepíše samostatné povolení k testování.",
+      "Nessie ukládá přístupový token šifrovaný a používá jej jen k načtení kódu pro kontroly.",
+      "Nálezy bezpečnostního projektu vidí jen členové projektu a každý musí být ověřen. Správci týmu a organizace mimo projekt je nevidí. Nálezy se nikdy neobjeví ve vyhledávání, v <strong>Kanály</strong> ani v jiných projektech.",
+      "Stripe si uchovává fotografie z kontroly totožnosti. Nessie dostane jen výsledek: vaše ověřené jméno a datum.",
+      "Bezpečnostní projekty patří vybranému týmu. Vaše ověřená identita a podepsaná smlouva platí pro celou organizaci."
+    ]
+  }
+}

@@ -13,7 +13,7 @@
   "chatgpt": {
     "scope": "Inicieu la sessió amb el vostre compte habitual de Nessie, trieu un equip i reviseu els permisos que concediu a ChatGPT. Dins d’aquest equip podeu demanar-li que trobi un projecte, actualitzi un tiquet, mostri la llista de documents i els llegeixi, creï o editi un esborrany de document, editi un full de càlcul, consulti la fitxa d’un client, llegeixi la bústia d’entrada de clients o prepari un esborrany de butlletí. També podeu preparar un missatge de seguiment a la safata de sortida o cercar un canal o un número de telèfon que l’equip ja utilitza.",
     "dev": "Si concediu a ChatGPT permís de lectura a Dev, hi podeu consultar l’estat d’una sessió de programació o preguntar «Quina màquina treballa en cada tiquet?». Per iniciar o modificar una sessió, obriu Nessie.",
-    "limits": "L’aplicació de ChatGPT no pot enviar missatges de prospecció, comprar números de telèfon, fer pagaments ni executar sessions de programació o agents. Per connectar-la pel vostre compte, afegiu un servidor personalitzat nou a ChatGPT.",
+    "limits": "Els passos següents fan servir l’adreça de l’aplicació de Nessie per a ChatGPT, que acaba en <code>/mcp/chatgpt</code> i ofereix un conjunt més curt d’eines: no pot enviar campanyes, comprar números de telèfon, fer pagaments ni executar sessions de programació o agents. L’adreça general de sota <address>L’adreça</address> és una altra, per a connectors personalitzats, amb totes les seccions d’eines. Per connectar tu mateix l’aplicació de ChatGPT, afegeix un servidor personalitzat nou a ChatGPT.",
     "steps": [
       "Obre <plugins>Connectors de ChatGPT</plugins>, selecciona el botó més i després <strong>Afegeix un servidor MCP personalitzat</strong>.",
       "Posa-li el nom <strong>Nessie</strong> i, a <strong>Connexió</strong>, escriu <code>{{endpoint}}</code>.",
@@ -44,7 +44,7 @@
     "heading": "Què decideixes en connectar",
     "intro": "Al navegador, trieu l’equip pel nom de l’organització i la imatge o les inicials de l’equip. A <strong>Connecta un programa</strong>, comprova el compte, l'equip i l'adreça de retorn. Continua només si acabes d'iniciar la connexió en aquesta aplicació.",
     "items": [
-      "<strong>Què pot fer.</strong> Tots els permisos sol·licitats estan seleccionats. Desmarca la casella per triar-los un per un, o marca’ls tots i treu els que no vulguis concedir. Publicar un document mai no és un permís: l'aplicació només pot demanar-ho, i tu aproves cadascun.",
+      "<strong>Què pot fer.</strong> Si l’aplicació no demana permisos d’aprovació, <strong>Tots els permisos demanats</strong> està marcat. Desmarca’l per triar els permisos un a un, començant per una llista buida. Si l’aplicació també demana permisos d’aprovació, aquesta casella no es mostra: cada permís apareix a la llista, amb els d’aprovació desmarcats i la resta marcats. <strong>Marca-ho tot</strong> i <strong>Desmarca-ho tot</strong> canvien tots els permisos excepte els d’aprovació. Publicar un document mai no és un permís: l’aplicació només pot demanar-ho, i tu aproves cada cas.",
       "<strong>Quins equips.</strong> Per a les connexions que ofereixen una opció, comença pel teu equip actual o selecciona <strong>Tots els meus equips</strong>. Això inclou els equips als quals t'incorporis més endavant. L'aplicació funciona en un equip cada vegada i s'apliquen les regles de cada equip."
     ],
     "lifetime": "Una connexió dura fins que la revoquis, o fins que l'aplicació passi 90 dies sense usar-la. Cada vegada que l'aplicació l'usa, els 90 dies tornen a començar."
@@ -52,13 +52,22 @@
   "can": {
     "heading": "Què pot fer",
     "items": [
-      "<strong>Tiquets:</strong> trobar projectes i taulers, crear, editar i moure tiquets, comentar, adjuntar fitxers, enllaçar documents que pots llegir, i gestionar etiquetes, tipus de tiquet i llistes de comprovació.",
+      "<strong>Projectes i tiquets:</strong> troba projectes i taulers, crea, edita i mou tiquets, comenta, adjunta fitxers, enllaça documents que pots llegir, i gestiona etiquetes, tipus de tiquet i llistes de verificació.",
       "<strong>Documents:</strong> llegir els teus espais de coneixement, redactar i editar documents i spreadsheets, i demanar-te que n'publiquis un.",
-      "<strong>Clients:</strong> llegeix converses i contactes de clients permesos, administra converses i llistes i prepara butlletins o comunicacions. Les respostes als clients i l'enviament de comunicacions necessiten <strong>Envia missatges als clients</strong>. L'enviament de butlletins continua en mans d'una persona.",
-      "<strong>Agents:</strong> consulta els agents que pots veure i com està configurat cadascun. Amb <strong>Crear i canviar agents</strong>, també pots crear agents i canviar els que pots editar."
+      "<strong>Taules:</strong> llegeix i canvia les taules del teu equip, i importa o exporta fitxers CSV o Excel, quan les bases de dades d’equip estan activades.",
+      "<strong>Correu:</strong> cerca i llegeix les bústies que marquis, i organitza, redacta o envia només quan també ho permets.",
+      "<strong>Canals:</strong> llegeix i cerca els teus no llegits, fils i missatges directes, marca’ls com a llegits i publica missatges en nom teu.",
+      "<strong>Calendari:</strong> veu quan les persones estan lliures, en la mesura que ho comparteixen, canvia les teves hores i vacances, i programa reunions i esdeveniments del calendari de Nessie.",
+      "<strong>Clients:</strong> llegeix i gestiona les converses, contactes, llistes i canals permesos, i amb <strong>Envia missatges als clients</strong> envia respostes, campanyes i butlletins, incloent esborranys preparats de la safata de sortida, tot i que un correu d’una bústia privada o amb un document encara no compartit l’has d’enviar tu mateix.",
+      "<strong>Finances:</strong> llegeix els registres i informes que permeten els teus permisos de Finances i prepara registres i esborranys de factures, mentre una persona encara importa els extractes i aprova les accions financeres.",
+      "<strong>Aprovacions:</strong> veu les sol·licituds que t’esperen i, si ho permets, les aprova o les refusa en nom teu.",
+      "<strong>Agents:</strong> llegeix els agents que pots veure i com està configurat cadascun, i amb <strong>Crear i canviar agents</strong> també crea agents i canvia els que pots editar.",
+      "<strong>Sessions de programació:</strong> llegeix les converses de programació als ordinadors connectats i, si ho permets, inicia i controla feina de programació.",
+      "<strong>Lloc web:</strong> fes servir les pàgines del lloc web registrat del teu equip en un navegador allotjat."
     ],
     "phoneVerification": "Per verificar el teu número de telèfon, obre l’enllaç que et dona l’aplicació i introdueix el codi de l’SMS a Nessie.",
-    "start": "Comença una conversa amb alguna cosa com «llista els meus projectes de Nessie»."
+    "start": "Comença una conversa amb alguna cosa com «llista els meus projectes de Nessie».",
+    "sections": "A què pot arribar una aplicació depèn també del teu propi accés i de les parts de Nessie que tens a l’equip. <sections>Dominis i seccions d’eines</sections> enumera totes les seccions i el permís que necessita cadascuna."
   },
   "tools": {
     "heading": "Com troba les eines una aplicació",

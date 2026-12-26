@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Što ćete napraviti",
+    "text": [
+      "Dat ćete agentu jedne kavane da napiše e-poruku kupcu. Ona odlazi tek kad vi to potvrdite. Odobrit ćete jednu, odbiti drugu i pronaći obje odluke. Nessie pita prije svake e-poruke koju agent napiše sa svoje adrese. Vi tu mogućnost uključujete, a zasebna postavka odobrenja ne postoji."
+    ],
+    "items": [
+      "Imate agenta koji ste sami stvorili. Ovaj vodič koristi agenta Menu writer iz <firstAgent>Stvorite prvog agenta</firstAgent>.",
+      "E-pošta mora biti postavljena na vašem Nessieju. Ako nije, u <email>postavkama e-pošte</email> agenta piše <strong>E-pošta još nije dostupna ovdje.</strong>",
+      "Morate biti vlasnik ili administrator organizacije da biste pročitali revizijski zapisnik u zadnjem koraku. Pogledajte <roles>razine pristupa</roles>.",
+      "Trebate vlastitu adresu e-pošte koja će zamijeniti kupca."
+    ]
+  },
+  "allow": {
+    "title": "1. Dopustite agentu da piše e-poštu",
+    "steps": [
+      "Otvorite <strong>Administracija</strong>, zatim <strong>Agenti</strong>, odaberite <strong>Dijeljeno</strong> i odaberite Menu writer. Odaberite <strong>Napredno</strong>, zatim <strong>Pristup</strong>, i idite na <strong>E-pošta</strong>. Vidite adresu e-pošte agenta.",
+      "Uključite <strong>Prima e-poštu</strong>. Ljudi u vašem timu sada mogu pisati agentu, a sljedeći prekidač postaje dostupan.",
+      "Uključite <strong>Može pisati e-poruke za slanje</strong>. Ispod toga piše <strong>Svaku poruku šaljete sami.</strong>"
+    ]
+  },
+  "approve": {
+    "title": "2. Zatražite e-poruku i odobrite je",
+    "steps": [
+      "Na vrhu stranice agenta pritisnite <strong>Otvori razgovor</strong>. Pošaljite ovo, a na mjesto gdje piše [your address] upišite svoju adresu: „Pošalji e-poruku na [your address] s naslovom Vaša narudžba za catering. Napiši da ćemo dostaviti 20 ručkova u petak u 12:00 i potpiši se u ime kavane.“",
+      "Pričekajte karticu naslovljenu <strong>E-poruka za slanje</strong>. Pročitajte kome ide, naslov i poruku. Ništa još nije poslano.",
+      "Pritisnite <strong>Pošalji e-poštu</strong>. Kartica se zatvara, Menu writer nastavlja raditi i e-poruka stiže na vašu adresu."
+    ],
+    "after": [
+      "Kartica na koju nitko ne odgovori istječe nakon 30 minuta i ništa se ne šalje."
+    ]
+  },
+  "decline": {
+    "title": "3. Odbijte jednu",
+    "steps": [
+      "U istom razgovoru pošaljite: „Pošalji e-poruku na istu adresu i reci da je dostava od sada besplatna.“ Pojavljuje se nova kartica <strong>E-poruka za slanje</strong>.",
+      "Pritisnite <strong>Odustani</strong>. Kartica se zatvara i e-poruka se ne šalje. Ako želite drugu poruku, recite Menu writeru što treba promijeniti."
+    ]
+  },
+  "history": {
+    "title": "4. Pronađite svoje odluke",
+    "text": [
+      "Kartica ne ostaje u razgovoru nakon što odgovorite. Revizijski zapisnik čuva zapis."
+    ],
+    "steps": [
+      "Otvorite <strong>Administracija</strong>, zatim <strong>Sigurnost</strong>, pa <strong>Revizijski zapisnik</strong>. Za to je potreban vlasnik ili administrator organizacije.",
+      "Pronađite stavke <strong>Odobrenje odobreno</strong> i <strong>Odobrenje odbijeno</strong>. Popis možete suziti pomoću <strong>Stavka</strong>. Pritisnite stavku da vidite tko je odlučio i kada."
+    ]
+  },
+  "check": {
+    "title": "Provjerite je li radilo",
+    "text": [
+      "Gotovi ste kad je prva e-poruka u vašem sandučiću, druga nikad ne stigne i revizijski zapisnik prikazuje obje odluke. Ako se nijedna kartica ne pojavi, provjerite sljedeće."
+    ],
+    "items": [
+      "Agent kaže da ne može slati e-poštu. Provjerite jesu li uključeni <strong>Prima e-poštu</strong> i <strong>Može pisati e-poruke za slanje</strong>. Pogledajte <email>adresu e-pošte agenta</email>.",
+      "Vi niste stvorili agenta. Karticu odgovara vlasnik agenta. Pogledajte <ownership>tko može mijenjati agenta</ownership>."
+    ]
+  },
+  "next": {
+    "title": "Što dalje",
+    "items": [
+      "<cards>Odgovorite na ono što agent traži</cards>, uključujući druge vrste kartica.",
+      "<audit>Pretražite revizijski zapisnik</audit>.",
+      "<customer>Odgovarajte kupcima iz jedne pristigle pošte</customer>."
+    ]
+  }
+}

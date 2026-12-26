@@ -1,0 +1,189 @@
+{
+  "purpose": {
+    "title": "La ce servesc fluxurile de lucru",
+    "text": [
+      "Un flux de lucru este o serie fixă de pași pe care Nessie îi rulează în ordinea în care îi desenați: aduce o pagină, verifică dacă s-a schimbat, cere unui agent să o analizeze, postează un mesaj. Folosiți-l când aceeași muncă trebuie făcută la fel de fiecare dată.",
+      "Ca un agent să facă o sarcină după un cronometru sau după un eveniment, este suficient un <automations>declanșator</automations>."
+    ]
+  },
+  "where": {
+    "title": "Unde le găsiți",
+    "items": [
+      "<strong>Admin</strong> → <strong>Automatizări</strong> → <strong>Fluxuri de lucru</strong> listează fluxurile. <strong>Flux de lucru nou</strong> deschide editorul.",
+      "Deschideți un flux din listă ca să vedeți pașii și instalările lui, apoi deschideți o instalare ca să vedeți declanșatoarele și rulările.",
+      "<strong>Ce a eșuat?</strong> din partea de sus a listei arată rulările eșuate din fiecare instalare pe care o puteți vedea.",
+      "Pentru livrarea de software există un al doilea editor, sub <strong>Dev</strong> → <strong>Work</strong> → <strong>Fluxuri de lucru</strong>, cu <strong>Publică</strong> și dependențe de tichete. Vedeți <factory>Software Factory</factory>. Această pagină acoperă fluxurile din Automatizări.",
+      "Aplicațiile de telefon și tabletă au aceeași filă Fluxuri de lucru, cu <strong>Flux de lucru nou</strong>, <strong>Importă</strong> și editorul."
+    ]
+  },
+  "before": {
+    "title": "Înainte de a începe",
+    "items": [
+      "Un proprietar sau administrator al organizației creează, schimbă, instalează și șterge fluxuri de lucru și adaugă declanșatoare la ele. Ceilalți membri pot deschide rulările eșuate la care au acces.",
+      "Un pas de agent are nevoie de un agent și de un canal în care să lucreze. Vedeți <agents>Agenți</agents>."
+    ]
+  },
+  "draw": {
+    "title": "Desenați un flux de lucru",
+    "steps": [
+      "Deschideți <strong>Admin</strong> → <strong>Automatizări</strong> → <strong>Fluxuri de lucru</strong> și alegeți <strong>Flux de lucru nou</strong>.",
+      "Dați-i un nume în câmpul de sus.",
+      "Adăugați primul pas din pătrățelele din stânga pânzei sau faceți clic dreapta pe pânză. Pe un ecran tactil, apăsați și țineți apăsat. Un flux de lucru începe de obicei cu un pas de declanșare.",
+      "Adăugați pasul următor cu <strong>+</strong> de la ieșirea pasului anterior. Pasul nou este așezat după el și legat.",
+      "Selectați un pas ca să deschideți <strong>Setările pasului</strong>. Dați-i un <strong>Nume</strong> și completați câmpurile pentru tipul lui.",
+      "Alegeți <strong>Creați fluxul de lucru</strong>. De acum înainte, fluxul se salvează singur pe măsură ce îl schimbați."
+    ],
+    "items": [
+      "<strong>Conexiuni:</strong> trageți de la ieșirea unui pas până la pasul următor. Fiecare pas trebuie să facă parte dintr-un singur lanț. Un pas are o conexiune de ieșire, cu excepția unui clasificator, care are câte una pentru fiecare rezultat. Ramurile nu se pot uni din nou, iar lanțul nu poate face buclă.",
+      "<strong>Deplasarea:</strong> <strong>Selectează (V)</strong> trage pașii, iar <strong>Mută pe pânză (H)</strong> trage pânza. <strong>Arată fiecare pas</strong> încadrează întregul flux pe ecran.",
+      "<strong>Eliminarea unui pas:</strong> selectați-l și alegeți <strong>Elimină pasul</strong>, sau apăsați Delete. Nessie întreabă mai întâi, pentru că nu există anulare.",
+      "<strong>În aplicațiile de telefon:</strong> trageți un pas ca să-l mutați. Ca să legați doi pași, atingeți ieșirea primului și alegeți următorul din listă."
+    ],
+    "after": [
+      "Dacă altcineva salvează același flux de lucru cât timp îl editați, antetul spune <strong>Altcineva a salvat acest flux de lucru — pânza dvs. este păstrată</strong>. Alegeți <strong>Păstrează-l pe al meu</strong> ca să salvați a dvs., sau <strong>Ia-l pe al lor</strong> ca să îl încărcați pe al lor.",
+      "Puteți cere și Asistentului Personal să schițeze un flux de lucru, apoi să-l deschideți aici."
+    ]
+  },
+  "kinds": {
+    "title": "Tipurile de pași",
+    "terms": [
+      {
+        "term": "Trigger",
+        "meaning": "Marchează unde începe fluxul: eveniment, interval, manual, programat sau webhook. Nu pornește nimic singur. Adăugați programarea, webhookul sau evenimentul real la <triggers>instalare</triggers>."
+      },
+      {
+        "term": "Pas de agent",
+        "meaning": "Un agent face o bucată de muncă. Alegeți agentul și <strong>Canalul</strong>, scrieți <strong>Instrucțiunea</strong> și, dacă doriți, un <strong>Subiect (opțional)</strong>, un nume scurt pentru sarcină. Subiectul nu începe un fir nou: agentul răspunde în canal."
+      },
+      {
+        "term": "Căutare web și Preluare web",
+        "meaning": "Caută pe web cu o <strong>Interogare de căutare</strong> sau citește o singură pagină la un <strong>URL</strong>. Nu este implicat niciun agent."
+      },
+      {
+        "term": "Citire stare, Scriere stare și Detectare schimbare",
+        "meaning": "Păstrează o valoare între rulări sub o <strong>Cheie de stare</strong>. Citirea stării o citește, Scrierea stării o salvează, iar Detectarea schimbării compară o <strong>Valoare de comparat</strong> cu ce s-a salvat data trecută."
+      },
+      {
+        "term": "Trimitere mesaj",
+        "meaning": "Postează un mesaj fix fără să ruleze un agent. Nu are încă câmpuri proprii: adăugați <code>body</code> și <code>channelId</code> sub <strong>JSON avansat</strong>. Identificatorul canalului este ultima parte a adresei lui."
+      },
+      {
+        "term": "Transformare",
+        "meaning": "Remodelează rezultatul unui pas anterior cu o expresie JMESPath. Rulați mai întâi un test, iar panoul arată fiecare rezultat anterior, ca să alegeți câmpuri din el."
+      },
+      {
+        "term": "Clasificator",
+        "meaning": "Pune unui model o singură întrebare și trimite rularea pe o cale în funcție de răspuns. Vedeți <classify>Pune o întrebare și ramifică</classify>."
+      }
+    ],
+    "after": [
+      "Ca să treacă un rezultat de la un pas la următorul, folosiți <strong>Folosiți rezultatul pasului anterior</strong> sau lipiți într-un câmp un token precum <code>steps.STEP.output.result</code>, între acolade duble. Nessie îl completează când rularea se execută.",
+      "Fluxurile importate pot conține și un pas <strong>Lansează mediul</strong>."
+    ]
+  },
+  "classify": {
+    "title": "Pune o întrebare și ramifică",
+    "steps": [
+      "Adăugați un pas <strong>Clasificator</strong> și alegeți tipul răspunsului: <strong>Alegeți o opțiune</strong>, <strong>Da sau nu</strong> sau <strong>Scor</strong>.",
+      "Scrieți <strong>Întrebarea</strong>. Lăsați <strong>Ce citește (opțional)</strong> gol ca să-i dați intrarea rulării și rezultatul fiecărui pas anterior.",
+      "Pentru <strong>Alegeți o opțiune</strong>, numiți de la două până la 16 rezultate și spuneți când se alege fiecare. Setați <strong>Încredere minimă (%)</strong> ca să trimiteți răspunsurile îndoielnice la <strong>Nu sunt sigur</strong>. La 0 se ia întotdeauna cea mai bună presupunere.",
+      "Pentru <strong>Da sau nu</strong>, setați <strong>Da de la (%)</strong> și, dacă ajută, descrieți ce înseamnă da și ce înseamnă nu.",
+      "Pentru <strong>Scor</strong>, descrieți <strong>Scara</strong> în două până la zece niveluri, cel mai mic primul, apoi împărțiți de la 0 la 100 în cel mult opt <strong>Intervale</strong>.",
+      "Pentru fiecare rezultat, alegeți <strong>Continuă pe calea proprie</strong> sau <strong>Oprește aici</strong>. Cel puțin unul trebuie să continue.",
+      "Adăugați pași după fiecare rezultat, cu propriul <strong>+</strong>."
+    ],
+    "after": [
+      "Rulează doar pașii de pe calea aleasă. Ceilalți sunt marcați <strong>Omis</strong>, iar rularea continuă."
+    ]
+  },
+  "test": {
+    "title": "Testați un flux de lucru",
+    "steps": [
+      "În editor, alegeți <strong>Rulare de test</strong>. Nessie salvează fluxul, îl instalează dacă nu este instalat încă și pornește o rulare.",
+      "Urmăriți pașii de pe pânză. Selectați un pas ca să vedeți <strong>Ultima rulare de test</strong>, cu rezultatul, eroarea și ieșirea."
+    ],
+    "after": [
+      "O rulare de test este o rulare reală. Se trimit mesaje, agenții lucrează și valorile salvate se schimbă. Îndreptați-o către un canal de test dacă asta contează."
+    ]
+  },
+  "install": {
+    "title": "Instalați-l și rulați-l",
+    "text": [
+      "Un flux salvat nu face nimic de unul singur. O instalare este copia care poate rula și la care sunt atașate declanșatoarele."
+    ],
+    "steps": [
+      "Deschideți fluxul din listă. Arată <strong>Ciornă</strong> până are o instalare.",
+      "Alegeți <strong>Instalează</strong>.",
+      "La instalare, alegeți <strong>Porniți rularea</strong>.",
+      "Deschideți o rulare sub <strong>Rulări</strong> ca să vedeți <strong>Intrarea rulării</strong>, <strong>Rezultatul rulării</strong> și ce a făcut fiecare pas."
+    ],
+    "after": [
+      "O instalare poate fi <strong>Activă</strong>, <strong>Pus pe pauză</strong> sau <strong>Dezactivată</strong>. Dacă nu este activă, rulările și declanșatoarele ei nu pornesc."
+    ]
+  },
+  "triggers": {
+    "title": "Porniți-l automat",
+    "steps": [
+      "Deschideți instalarea și, sub <strong>Declanșatoare</strong>, alegeți <strong>Adaugă declanșator</strong>.",
+      "Alegeți un declanșator programat, la interval, webhook, eveniment sau manual și completați-l.",
+      "Alegeți <strong>Creați declanșatorul</strong>. Acum apare pe instalare; deschideți-l ca să vedeți istoricul."
+    ],
+    "after": [
+      "Setările fiecărui tip sunt în <automations>Declanșatoare și automatizări</automations>."
+    ]
+  },
+  "failed": {
+    "title": "Reparați o rulare eșuată sau blocată",
+    "steps": [
+      "Alegeți <strong>Ce a eșuat?</strong> din lista fluxurilor sau deschideți rularea din instalarea ei.",
+      "Citiți eroarea de la rulare și de la pasul care a eșuat. <strong>Intrarea</strong> și <strong>Ieșirea</strong> arată ce a primit pasul și ce a returnat.",
+      "Reparați cauza, apoi alegeți <strong>Reîncearcă</strong>. Nessie pornește o rulare nouă și arată al cărei reîncercare este."
+    ],
+    "items": [
+      "<strong>Anulează</strong> oprește o rulare în așteptare sau în curs. Pașii care nu au început nu pornesc.",
+      "<strong>Blochează</strong> ține un pas care este încă în așteptare. Rularea așteaptă când ajunge la el.",
+      "<strong>Deblochează</strong> lasă un pas blocat să ruleze.",
+      "<strong>Omite</strong> trece peste un pas în așteptare sau blocat."
+    ],
+    "after": [
+      "Aceste comenzi sunt pentru proprietarii și administratorii organizației. O rulare care eșuează cu <strong>Acest flux de lucru rulează ca un serviciu. O persoană trebuie să pornească fluxul ca să ruleze acest pas de agent.</strong> a fost pornită automat: alegeți <strong>Porniți rularea</strong> ca s-o rulați cu propriile permisiuni."
+    ]
+  },
+  "transfer": {
+    "title": "Exportați, importați și ștergeți",
+    "steps": [
+      "Ca să păstrați o copie sau să mutați un flux, deschideți-l și alegeți <strong>Exportă</strong>. Primiți un fișier <code>.workflow.json</code>.",
+      "Ca să aduceți unul, alegeți <strong>Importă</strong> lângă câmpul de căutare din lista fluxurilor și alegeți fișierul. Ajunge ca ciornă.",
+      "Ca să scoateți o ciornă, deschideți-o și alegeți <strong>Șterge</strong>. Un flux care a fost instalat nu poate fi șters."
+    ]
+  },
+  "words": {
+    "title": "Ce înseamnă cuvintele",
+    "terms": [
+      {
+        "term": "Ciornă",
+        "meaning": "Salvat, fără nicio instalare încă."
+      },
+      {
+        "term": "Activă",
+        "meaning": "Instalat și gata de rulare. Lista poate arăta și câte dintre instalări sunt active."
+      },
+      {
+        "term": "Stare rulare",
+        "meaning": "<strong>În așteptare</strong>, <strong>În rulare</strong>, <strong>Finalizat</strong>, <strong>Eșuat</strong> sau <strong>Anulat</strong>."
+      },
+      {
+        "term": "Stare pas",
+        "meaning": "Aceleași, fără Anulat, plus <strong>Blocat</strong>, care așteaptă pe cineva, și <strong>Omis</strong>, care nu a rulat."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bine de știut",
+    "items": [
+      "Fluxurile aparțin echipei pe care ați selectat-o.",
+      "Pașii de agent dintr-o rulare pornită de o persoană folosesc permisiunile acelei persoane.",
+      "Pentru muncă pe o listă de multe înregistrări, una câte una, folosiți <taskSets>sarcini în lot</taskSets>."
+    ]
+  }
+}

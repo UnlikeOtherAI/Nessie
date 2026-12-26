@@ -48,7 +48,7 @@
       "title": "Kje to najti",
       "items": [
         "<strong>Admin</strong> v levi vrstici → <strong>Osebe</strong>.",
-        "<strong>Admin</strong> → <strong>Pregled</strong>: ko povabila čakajo, njihova vrstica odpre Osebe na <strong>Čakajoča povabila</strong>."
+        "<strong>Admin</strong> → <strong>Osebe</strong> → <strong>Pregled</strong> pod <strong>Osebe in organizacija</strong>: kadar čakajo povabila, njihova vrstica odpre Osebe na zavihku <strong>Čakajoča povabila</strong>."
       ],
       "after": [
         "Stran vedno prikazuje ekipo, v kateri delate. Če želite videti osebe druge ekipe, preklopite nanjo s preklopnikom ekip in znova odprite Osebe."
@@ -134,6 +134,8 @@
       "items": [
         "<strong>Lastnik</strong> in <strong>Skrbnik</strong> sta upravljavski vlogi. Lastniki in skrbniki organizacije lahko upravljajo organizacijo in pri gostovanem obračunavanju tudi njena plačila. Vloga za upravljanje ekipe velja za to ekipo.",
         "<strong>Član</strong> je običajna vloga za nekoga, ki dela v ekipi. <strong>Pregledovalec</strong>, kjer je na voljo, omogoča bolj omejen dostop.",
+        "Lastniki in skrbniki organizacije imajo enaka upravna pooblastila. Samo lastnik lahko <handOver>prenese lastništvo</handOver>. Lastnika na običajen način ni mogoče odstraniti, deaktivirati ali mu dodeliti druge vloge.",
+        "<strong>Gost</strong> je nekdo od zunaj ekipe, ki dela samo v izbranih projektih. Glejte <guests>Povabite gosta</guests>.",
         "Ekipe <strong>Na ravni organizacije</strong> vključujejo vse v organizaciji, tudi prihodnje člane. Njihovi lastniki in skrbniki prihajajo iz organizacije, zato Ljudje za to ekipo nimajo ločenega seznama članstva."
       ],
       "after": [
@@ -334,8 +336,95 @@
     },
     "enterprise": {
       "title": "Lastni naslov ekipe",
+      "text": [
+        "Lastniki in skrbniki organizacije lahko domeno, ki jo imajo, usmerijo na eno ekipo, na Nessie, ki ljudi prijavlja prek UnlikeOtherAI. Glejte <ownAddress>Uporabite lasten naslov ekipe</ownAddress>."
+      ]
+    },
+    "signInProblems": {
+      "title": "Težave s prijavo",
+      "text": [
+        "Ko vas Nessie odjavi ali vas ne pusti noter, sporočilo pove, zakaj."
+      ],
+      "terms": [
+        {
+          "term": "Ta naprava je bila odjavljena",
+          "meaning": "Nekdo je končal to sejo, morda vi z druge naprave. Znova se prijavite. Glejte <sessions>Odjava naprave</sessions>."
+        },
+        {
+          "term": "Vašega dostopa do te ekipe ni bilo mogoče potrditi",
+          "meaning": "Storitev prijave ni mogla potrditi vašega dostopa. Znova se prijavite."
+        },
+        {
+          "term": "Vaš dostop do te organizacije je bil izklopljen",
+          "meaning": "Prosite enega od njenih lastnikov ali skrbnikov, naj ga znova vklopi, ali se prijavite z drugim računom."
+        },
+        {
+          "term": "Niste več član te organizacije",
+          "meaning": "Vaša storitev prijave vas ni več uvrstila med člane. Vprašajte lastnika ali skrbnika organizacije."
+        },
+        {
+          "term": "Prijava je bila preklicana ali je potekla",
+          "meaning": "Začnite prijavo znova."
+        },
+        {
+          "term": "Dostop do te ekipe ni bil odobren",
+          "meaning": "Vprašajte skrbnika ekipe."
+        },
+        {
+          "term": "Dostopa do ekipe trenutno ne moremo preveriti ali storitev prijave ni odgovorila",
+          "meaning": "Počakajte trenutek in poskusite znova."
+        },
+        {
+          "term": "Ta ekipa zahteva drugo potrditev prijave",
+          "meaning": "Za to ekipo se znova prijavite."
+        },
+        {
+          "term": "Na tej napravi niste več prijavljeni",
+          "meaning": "Račun znova dodajte s <strong>+</strong>."
+        }
+      ],
+      "after": [
+        "Če sporočilo pravi, da aplikacija ne more dokončati prijave v vaši organizaciji, odprite povezavo za prijavo organizacije v spletnem brskalniku."
+      ]
+    },
+    "approval": {
+      "title": "Povabila, ki čakajo na odobritev",
+      "text": [
+        "Nekatere organizacije zahtevajo, da skrbnik odobri povabilo. Takrat piše <strong>Čaka na odobritev skrbnika organizacije.</strong> in ga iz Nessie ni mogoče ponovno poslati ali preklicati.",
+        "Odobritev se da pri vašem ponudniku prijave, ne v Nessie. Stran <strong>Pregled</strong> pokaže, koliko povabil čaka nanjo."
+      ]
+    },
+    "handOver": {
+      "title": "Prenesi lastništvo",
+      "text": [
+        "To lahko naredi samo lastnik in samo aktivni osebi."
+      ],
       "steps": [
-        "V razdelku Admin → Enterprise shranite domeno, dodajte prikazane zapise DNS in preverite DNS. Prvotni naslov ekipe še vedno deluje."
+        "Odprite <strong>Admin</strong> → <strong>Osebe</strong> → <strong>Vsi v organizaciji</strong>.",
+        "Odprite osebo, ki bo postala lastnik, in pritisnite <strong>Prenesi lastništvo</strong>.",
+        "Preberite vprašanje in znova pritisnite <strong>Prenesi lastništvo</strong>."
+      ],
+      "after": [
+        "Oseba postane lastnik organizacije. Vi postanete <strong>Admin</strong> in ohranite enak upravni dostop."
+      ]
+    },
+    "notConnected": {
+      "title": "Ekipa, ki ni povezana",
+      "text": [
+        "Če ekipa ni več povezana s ponudnikom prijave, njenih članov ni mogoče navesti in ekipe ni mogoče odpreti. Ponovna prijava ne pomaga.",
+        "V Nessie ni gumba za ponovno povezavo. Skrbnik mora ekipo znova ustvariti pri vašem ponudniku prijave."
+      ]
+    },
+    "manageAutomaticAccess": {
+      "title": "Upravljanje samodejnega dostopa",
+      "items": [
+        "Izklopite <strong>Samodejno dodajaj ljudi</strong>, če želite za vse domene hkrati začasno ustaviti dodajanje. Potrdite s <strong>Ustavi dodajanje ljudi</strong>.",
+        "Domena prikazuje <strong>Čaka na DNS</strong>, <strong>Preverjeno — še ni vklopljeno</strong>, <strong>Vklopljen</strong>, <strong>Začasno ustavljeno</strong> ali <strong>Sproščeno</strong>. Osebnih ponudnikov e-pošte ni mogoče uporabiti, vsaka poddomena pa se preverja posebej.",
+        "Če DNS zapis preneha delovati, pritisnite <strong>Izdaj nov zapis</strong>.",
+        "Pritisnite <strong>Dodaj ljudi, ki so že tukaj</strong>, da dodate ujemajoče se osebe, ki so se pridružile prej. Zagon prikaže, koliko oseb je bilo preverjenih, ujemajočih se, dodanih, koliko jih je že imelo dostop in koliko jih je spodletelo. <strong>Ustavi dodajanje</strong> ga konča, <strong>Zaženi znova</strong> pa ga ponovi.",
+        "Če vaš ponudnik prijave ne sprejema več skrbnika, ki je nastavil domeno, pritisnite <strong>Ponovno pooblasti</strong>, nato pa ime ekipe.",
+        "<strong>Odstrani domeno</strong> ustavi pravilo. Ljudje obdržijo dostop, domeno pa lahko znova dodate.",
+        "Skrbnik ene ekipe lahko vklopi <strong>Dodaj ljudi s te domene v to ekipo</strong>."
       ]
     }
   }

@@ -75,7 +75,7 @@
       "Kuvaile tehtävä kohdassa <strong>Mitä Codexin pitäisi tehdä?</strong> ja paina <strong>Aloita</strong>.",
       "Ikkuna näyttää <strong>Käynnistetään Codexia …</strong>, ja avaa sitten session. Lähetä jatkokysymyksiä, paina <strong>Keskeytä</strong> pysäyttääksesi vuoron ja <strong>Sulje</strong> lopettaaksesi session kuten minkä tahansa muun session kanssa."
     ],
-    "assistant": "Valitse Personal Assistantin malli kohdasta <strong>Asetukset → Malli</strong>. Jos tämä malli toimii paikallisessa isännässä, tarkista, että isäntä on online-tilassa. Aloitusikkuna käyttää Codexia valitussa tietokoneessa. Jos aloitus vaatii hyväksynnän tai Nessie ei tiedä aloitiko Codex, valitse <strong>Avaa keskustelu</strong> ja tarkista avustajan vastaus ennen kuin aloitat uudelleen.",
+    "assistant": "Valitse henkilökohtaisen avustajan malli kohdasta <strong>Tietoja → Malli</strong>. Jos malli toimii paikallisella palvelimella, tarkista, että palvelin on verkossa. Jos koodausistunto vaatii hyväksynnän tai Nessie ei pysty kertomaan, onko se käynnistynyt, valitse <strong>Avaa keskustelu</strong> ja tarkista avustajan vastaus ennen uutta yritystä.",
     "before": "Salli Personal Assistant käyttää tietokonetta kohdassa <strong>Agentit</strong>. Jos <strong>Uusi istunto</strong> ei ole käytettävissä, seuraa tietokoneen sivulla olevaa viestiä. Tuo offline-tietokone takaisin verkkoon, jatka keskeytettyä tietokonetta Nessie Computerissa tai lisää sallittu kansio, jos se puuttuu. Jos aloituspyyntö ei saavuttanut Nessietä ja valintaikkunassa on <strong>Yritä uudelleen</strong>, yritä samaa pyyntöä sen avulla uudelleen. Jos tietokone ei voi avata kansiota, korjaa alikansio tai valitse toinen kansio ja aloita istunto uudelleen."
   },
   "answer": {
@@ -235,5 +235,21 @@
       "alt": "Koneen Ihmiset-välilehti Nessiessä: kytkin koko tiimille, omistaja ja henkilö Voi käyttää -oikeudella sekä projekti.",
       "caption": "Ihmiset päättää, kuka saa käyttää konetta; Agentit päättää, mitkä agentit."
     }
+  },
+  "unattended": {
+    "title": "Anna agenttien hoitaa tikettejä, kun olet poissa",
+    "text": [
+      "Agentin kytkeminen päälle tietokoneelle on lupa hoitaa siellä tikettejä. Erillistä lupaa ei tarvitse antaa, eikä mitään muuta tarvitse uusia."
+    ],
+    "steps": [
+      "Avaa tietokone kohdassa <strong>Ylläpito</strong> › <strong>Tietokoneet</strong> ja valitse <strong>Agentit</strong>.",
+      "Kytke päälle agentti, joka hoitaa tikettejäsi.",
+      "Aseta tiketti-työnkulku projektin taululle valitsemalla <strong>Aseta Project Managerilla</strong>.",
+      "Jos haluat lopettaa agentin työskentelyn tällä tietokoneella, kytke se uudelleen pois päältä. Se ei lähetä sinne enää komentoja ja sulkee tiketti-istunnot tietokoneella."
+    ],
+    "after": [
+      "Tikettityö toimii tietokoneen tilillä, sen Git- ja koodauskirjautumisilla. Insinööritason kysymykset ja hyväksynnät tulevat yhä sinulle, ellei tietokoneen omistaja ole antanut tikettiagentille lupaa vastata omiin kysymyksiinsä. Agentin voi pysäyttää vain kytkemällä sen pois: mikään ei lopeta tikettityötä tietyn tuntimäärän tai menomäärän jälkeen.",
+      "Tietokoneen <strong>Toiminta</strong>-välilehden <strong>Pysyvä käyttöoikeus</strong> -luettelo sisältää vain aiempia merkintöjä. Sinun ei tarvitse asettaa siellä mitään."
+    ]
   }
 }

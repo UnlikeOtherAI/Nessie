@@ -1,0 +1,176 @@
+{
+  "purpose": {
+    "title": "Čemu služi",
+    "text": [
+      "Agenti pišejo svoje odgovore z AI modeli. Nikoli ne izberete modela vaše organizacije po imenu: izberete raven, raven pa določi model in to, kako močno razmišlja. Ta stran pove, na čem teče vsaka raven, kje se obdelujejo zahtevki, kdo sme izbrati vsako raven in kaj še lahko uporabite."
+    ]
+  },
+  "where": {
+    "title": "Kje ga najdete",
+    "items": [
+      "<strong>Admin</strong> → <strong>Modeli UI</strong>. Vsak jo lahko odpre. Lastniki in skrbniki organizacije tam spreminjajo nastavitve, lastniki in skrbniki ekipe spreminjajo del za ekipo, vsi drugi pa preberejo, kaj velja, in koga vprašati.",
+      "Stran ima dva zavihka: <strong>Modeli</strong> za ravni in mesta ter <strong>Glas in zvok</strong> za diktiranje na napravi, ki jo uporabljate.",
+      "Če želite izbrati raven za enega agenta, odprite agenta in pojdite na <strong>Model</strong>. Glejte <agentModel>izberite njegov model</agentModel>."
+    ]
+  },
+  "levels": {
+    "title": "Ravni modela",
+    "text": [
+      "Pod <strong>Ravni, izmed katerih ljudje izbirajo</strong> je vsaka vrstica ena raven. Pove, za kaj je raven, koliko odgovorov ali daljših nalog kupi določeno število kreditov in model, na katerem teče za ekipo, v kateri delate."
+    ],
+    "terms": [
+      {
+        "term": "Nizka",
+        "meaning": "Hitro, rutinsko delo z najnižjim stroškom."
+      },
+      {
+        "term": "Srednja",
+        "meaning": "Dobro ravnotežje med ceno in kakovostjo za večino dela."
+      },
+      {
+        "term": "Visoka",
+        "meaning": "Močnejše sklepanje za težja vprašanja, po višji ceni."
+      },
+      {
+        "term": "Zelo visoka",
+        "meaning": "Zapleteno delo, ki zahteva skrbno razmišljanje čez veliko korakov."
+      },
+      {
+        "term": "Največja",
+        "meaning": "Najtežji problemi. Počasnejše in dražje."
+      },
+      {
+        "term": "Ultra",
+        "meaning": "Najzmogljivejši model na najvišji stopnji napora. Najpočasnejši in najdražji."
+      }
+    ],
+    "after": [
+      "Ljudje, ki upravljajo Nessie, izberejo model za vsako raven in to, koliko razmišlja. Ko ga spremenijo, agenti uporabijo novi model od svojega naslednjega zagona.",
+      "Enega agenta lahko nastavite, da razmišlja bolj ali manj, kot določa njegova raven. Glejte <thinking>Razmišljanje</thinking>.",
+      "Raven, ki kaže <strong>Tukaj ni na voljo.</strong>, ni mogoče izbrati: za njo na mestih, kjer tečejo modeli vaše ekipe, ni nastavljen noben model, ali pa jo je skrbnik izklopil."
+    ]
+  },
+  "prices": {
+    "title": "Kaj stane raven",
+    "text": [
+      "Delo na modelih vaše organizacije plačujete s krediti. Višja raven za isto delo stane več.",
+      "Ravni primerjajte po oceni v vsaki vrstici: koliko odgovorov ali daljših nalog kupi določeno število kreditov. Izračunana je iz trenutnih cen modelov, zato je vodilo in ne ponudba. Raven brez objavljene cene nima ocene.",
+      "Stran ne našteva cen za vsak model posebej. Za nakup kreditov, preverjanje stanja ali pregled zaračunanega odprite <strong>Admin</strong> → <strong>Krediti in obračunavanje</strong>; glejte <billing>Krediti in obračunavanje</billing>."
+    ],
+    "after": [
+      "Delovanje v eni regiji poveča ceno, kot pojasnjuje naslednji razdelek. Lasten AI paket ali model na vašem računalniku ne porabi kreditov vaše organizacije."
+    ]
+  },
+  "residency": {
+    "title": "Kje se izvajajo modeli",
+    "text": [
+      "Lastniki in skrbniki organizacije izberejo, kje se obdelujejo zahtevki za AI modele. To ne spremeni, kje Nessie hrani vaše dokumente ali pogovore."
+    ],
+    "steps": [
+      "Odprite <strong>Admin</strong> → <strong>Modeli UI</strong>.",
+      "Pod <strong>Kje se izvajajo modeli</strong> izberite <strong>Kjerkoli</strong>, <strong>Samo Združene države</strong> ali <strong>Samo Evropska unija</strong>. Vsaka kartica prikaže svojo ceno in modele, ki tečejo.",
+      "Preberite pogovorno okno, ki našteje, kaj se spremeni, nato potrdite z gumbom, ki imenuje mesto."
+    ],
+    "items": [
+      "<strong>Kjerkoli</strong>: vsak ponudnik obdela zahtevek v kateri koli od svojih regij, ki jo izbere, po <strong>Standardna cena</strong>. Velja, dokler nekdo ne izbere drugače. Ne vključuje Kitajske: Nessie ne ponuja modelov kitajskih ponudnikov.",
+      "<strong>Samo Združene države</strong> ali <strong>Samo Evropska unija</strong>: vsak zahtevek se obdela tam. Ekipa, ki deluje v eni regiji, stane 10 % več kot pri Kjerkoli. Ponudniki modelov to zaračunajo in gre jim, ne Nessieju.",
+      "<strong>Ni na voljo</strong>: za to mesto na vašem Nessieju ni nastavljen noben model, zato ga ni mogoče izbrati. Vprašajte ljudi, ki ga upravljajo."
+    ],
+    "after": [
+      "Vsak agent se spremeni ob naslednjem zagonu. Zagoni, ki že tečejo, končajo tam, kjer so se začeli. Raven lahko na enem mestu teče na drugem modelu kot na drugem, ker je model ponujen samo tam, kjer ga ponudnik lahko obdela."
+    ]
+  },
+  "require": {
+    "title": "Zahtevajte jo za vsako ekipo",
+    "text": [
+      "Mesto organizacije je samo privzeto, razen če ga zahtevate."
+    ],
+    "steps": [
+      "Vklopite <strong>Zahtevaj te nastavitve za vsako ekipo</strong>. Pogovorno okno pove, koliko ekip se bo premaknilo.",
+      "Potrdite. Vsaka ekipa zdaj teče na mestu organizacije z nastavitvami ravni organizacije, nobena ekipa pa jih ne more spremeniti."
+    ],
+    "after": [
+      "Ko je stikalo izklopljeno, ekipa lahko teče drugje in lahko ravni naredi strožje. Za izbiro za eno ekipo preklopite na to ekipo in pod <strong>Kje se modeli izvajajo za</strong> ter imenom ekipe izberite <strong>Sledi organizaciji</strong> ali eno od treh mest. To lahko naredijo lastniki in skrbniki organizacije ter lastniki in skrbniki ekipe. Ko stikalo znova izklopite, vsaka ekipa dobi nazaj, kar je izbrala prej."
+    ]
+  },
+  "access": {
+    "title": "Kdo lahko izbere raven",
+    "text": [
+      "Vsaka raven je odprta za <strong>Vsi</strong>, za <strong>Samo skrbniki</strong> ali za <strong>Nihče</strong>. To določa, kdo lahko izbere raven za agenta, ne kdo lahko govori z agentom."
+    ],
+    "steps": [
+      "Odprite <strong>Admin</strong> → <strong>Modeli UI</strong> in pojdite na <strong>Ravni, izmed katerih ljudje izbirajo</strong>.",
+      "Na koncu vrstice ravni izberite, kdo jo lahko uporablja. Stolpec <strong>Organizacija</strong> pokriva vse ekipe. Stolpec z imenom vaše ekipe pokriva samo to ekipo.",
+      "Če agenti že uporabljajo raven, ki ste jo nastavili na <strong>Nihče</strong>, preberite pogovorno okno, ki pove, koliko jih in na kateri ravni bodo tekli, nato potrdite."
+    ],
+    "after": [
+      "Ekipa lahko raven naredi strožjo od organizacije, nikoli ohlapnejšo. Ostati mora vsaj ena raven na voljo. Skrbniki tukaj so lastniki in skrbniki organizacije ter lastniki in skrbniki ekipe.",
+      "Agent na ravni, ki postane <strong>Samo skrbniki</strong>, jo obdrži. Agent na ravni, ki postane <strong>Nihče</strong>, teče na najbližji nižji ravni, ki je še na voljo, ali na najnižji nad njo, in se vrne na shranjeno raven, ko je spet ponujena."
+    ]
+  },
+  "ownComputers": {
+    "title": "UI na računalnikih ljudi",
+    "text": [
+      "Ljudje lahko zaženejo agente na modelu, gostovanem na njihovem računalniku, ali na Codex ali Claude Code, nameščenih tam. Lastniki in skrbniki organizacije odločijo, ali je to dovoljeno, pod <strong>Admin</strong> → <strong>Modeli UI</strong> pod <strong>UI na računalnikih ljudi</strong>.",
+      "Dovolitev ne izbere računalnika ali modela za nikogar. Glejte <localModels>Modeli UI na vaših računalnikih</localModels>, kako to vklopite, zaklenete za vsako ekipo in povežete računalnik."
+    ]
+  },
+  "personalPlan": {
+    "title": "Uporabite svoj AI paket",
+    "steps": [
+      "Odprite <strong>Vaše nastavitve</strong> → <strong>Povezani računi</strong> → <strong>Ponudnik sklepanja UI</strong>.",
+      "Pod <strong>Osebne naročnine na modele</strong> pritisnite gumb <strong>Poveži</strong> pri svojem ponudniku, prilepite ključ v <strong>Ključ naročnine</strong> in pritisnite <strong>Poveži naročnino</strong>.",
+      "Odprite agenta, pojdite na <strong>Model</strong> in pod <strong>Več možnosti</strong> ga zaženite na svojem modelu."
+    ],
+    "after": [
+      "Vaša povezava ostane zasebna. Drugi ljudje lahko uporabljajo agenta, ki ste mu ga dodelili, ali zamenjajo model tega agenta, vendar ne morejo upravljati ali ponovno uporabiti vaše povezave. Če naročnino odklopite, se agenti, nastavljeni na njen model, ustavijo, dokler je znova ne povežete ali ne izberete drugega modela.",
+      "Paket ChatGPT se namesto tega poveže prek Nessie Computer; glejte <chatgpt>Povežite paket ChatGPT</chatgpt>."
+    ]
+  },
+  "audio": {
+    "title": "Narekujte z modelom na svoji napravi",
+    "text": [
+      "Na zavihku <strong>Glas in zvok</strong> <strong>Lokalno narekovanje v angleščini</strong> pretvori govor v besedilo na vaši napravi, brez stroška uporabe. Te nastavitve pripadajo tej napravi in ne spreminjajo modelov vaše ekipe."
+    ],
+    "steps": [
+      "Odprite Nessiejevo aplikacijo na napravi, nato <strong>Admin</strong> → <strong>Modeli UI</strong> → <strong>Glas in zvok</strong>.",
+      "Pritisnite <strong>Prenesi brezplačni model</strong>. Prenos je 663 MB in potrebuje vsaj 2 GB prostega prostora.",
+      "Ko stran pove, da je narekovanje v angleščini pripravljeno, pritisnite mikrofon v pogovoru, govorite in pred pošiljanjem preverite besedilo."
+    ],
+    "after": [
+      "Lokalno narekovanje potrebuje 64-bitno napravo z vsaj 8 GB pomnilnika. Brskalnik ne more prenesti modela. Več o aplikacijah za namizje in telefon je v <dictation>Lokalno narekovanje v angleščini</dictation>."
+    ]
+  },
+  "words": {
+    "title": "Kaj pomenijo besede",
+    "terms": [
+      {
+        "term": "Raven",
+        "meaning": "Kar izberete za agenta namesto modela. Je največ šest, od Nizka do Ultra."
+      },
+      {
+        "term": "Teče na",
+        "meaning": "Model, ki v vaši ekipi odgovarja za raven."
+      },
+      {
+        "term": "Sledi organizaciji",
+        "meaning": "Ekipa uporablja mesto organizacije in se spremeni, kadar se ta spremeni."
+      },
+      {
+        "term": "Zahteva organizacija",
+        "meaning": "Lastnik ali skrbnik organizacije je nastavil mesto za vsako ekipo."
+      },
+      {
+        "term": "Lasten model osebe",
+        "meaning": "Model na računalniku nekoga ali AI paket, ki ga plačuje. Organizacija ga ne izbere in ga ne plača."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobro je vedeti",
+    "items": [
+      "Kje se modeli izvajajo zajema modele, ki jih plačuje vaša organizacija. Ne ustavi modela na osebnem računalniku.",
+      "Če želite spremeniti nastavitve druge ekipe, najprej preklopite na to ekipo."
+    ]
+  }
+}

@@ -1,0 +1,233 @@
+{
+  "purpose": {
+    "title": "Kam paredzēti paketes darbi",
+    "text": [
+      "Paketes darbs apstrādā sarakstu pa vienam vienumam: izpēta katru uzņēmumu izklājlapā vai apkopo katru ierakstu failā. Viens modelis veic to pašu darbu katram vienumam, un Nessie saglabā visus rezultātus.",
+      "Izvēlnē šo funkciju sauc par <strong>Paketes darbi</strong>. Tās lapās katru no tiem sauc par uzdevumu kopu. Tā ir tā pati lieta."
+    ]
+  },
+  "where": {
+    "title": "Kur tos atrast",
+    "items": [
+      "<strong>Admin</strong> → <strong>Automatizācija</strong> → <strong>Paketes darbi</strong> → <strong>Jauna uzdevumu kopa</strong>.",
+      "Sadaļā Dokumenti atveriet failu CSV, TSV, SQLite, JSON vai JSON Lines, tad izvēlieties <strong>Vairāk failu darbību</strong> → <strong>Apstrādāt ar paketes darbu</strong>. Augšupielādētai Excel darbgrāmatai izvēlieties <strong>Apstrādāt rindas</strong>.",
+      "Atveriet uzdevumu kopu sarakstā, lai redzētu tās gaitu un vienumus.",
+      "Tālruņa un planšetdatora lietotnēs paketes darbi ir arī zem Automatizācijas."
+    ]
+  },
+  "before": {
+    "title": "Pirms sākat",
+    "items": [
+      "Jums vajag modeli, kas veic darbu: vienu no jūsu organizācijas modeļiem, vienu no sava modeļu plāna vai lokālu modeli datorā, kas savienots ar Nessie. Skatiet <models>Lokālie modeļi</models>.",
+      "Ja ievades fails ir fails, vispirms augšupielādējiet to sadaļā <documents>Dokumenti</documents>.",
+      "Uzdevumu kopa ir jūsu. Tā pieder komandai, kuru esat izvēlējies, un tikai jūs to varat redzēt un palaist."
+    ]
+  },
+  "create": {
+    "title": "Izveidot uzdevumu kopu",
+    "steps": [
+      "Izvēlieties <strong>Jauna uzdevumu kopa</strong>.",
+      "Piešķiriet tai <strong>Nosaukumu</strong> un <strong>Mērķi</strong>.",
+      "Sadaļā <strong>Kopīgie norādījumi</strong> pateiciet, ko darīt ar katru vienumu, kādam jābūt rezultātam un kā ierakstīt, ka nekas netika atrasts.",
+      "Izvēlieties apstrādātāju, ievadi, izvadi un, ja vēlaties, aģentu, kas pēc tam pārņems darbu.",
+      "Izvēlieties <strong>Izveidot uzdevumu kopu</strong>. Tā tiek saglabāta kā <strong>Melnraksts</strong>; nekas nesākas, kamēr to nesāksiet."
+    ],
+    "after": [
+      "Kamēr uzdevumu kopa nav pabeigta, lai to mainītu, atveriet tās lapā <strong>Rediģēt uzdevumu kopu</strong>. Izmaiņas saglabājas, kamēr veicat tās. Rediģēt nevar, kamēr vienums ir procesā, un ievades fails ir fiksēts, kad kopai ir vienumi."
+    ]
+  },
+  "processor": {
+    "title": "Izvēlieties, kas apstrādā katru vienumu",
+    "terms": [
+      {
+        "term": "Apstrādātāja modelis",
+        "meaning": "Modelis, kas apstrādā vienumus. Lokālais modelis nekad nepāriet uz mākoņa modeli."
+      },
+      {
+        "term": "Izpētes rīki",
+        "meaning": "<strong>Bez tīmekļa meklēšanas</strong> vai <strong>Apstrādātāja iestatītā meklēšana</strong>. Lokālajam modelim datorā jābūt iestatītai Ollama meklēšanai; bez tās darbs apstājas un to saka."
+      },
+      {
+        "term": "Paralēlie pieprasījumi starp uzdevumu kopām",
+        "meaning": "Katra uzdevumu kopa apstrādā vienu vienumu vienlaikus. Tas ierobežo, cik uzdevumu kopu vienlaikus izmanto to pašu apstrādātāju. Noklusējums ir 1."
+      },
+      {
+        "term": "Lielākais mēģinājumu skaits vienumam",
+        "meaning": "Cik reizes neveiksmīgs vienums tiek mēģināts, pirms kopa apstājas. Noklusējums ir 3, bet lielākais ir 10."
+      }
+    ]
+  },
+  "input": {
+    "title": "Izvēlieties ievadi",
+    "text": [
+      "Izvēlieties failu sadaļā <strong>Ievades fails</strong> vai atstājiet to tukšu un pievienojiet vienumus pats. Kopa izmanto versiju, ko izvēlējāties, pat ja fails vēlāk tiek rediģēts."
+    ],
+    "terms": [
+      {
+        "term": "Faila formāts",
+        "meaning": "CSV, TSV, XLSX, SQLite, JSON vai JSON Lines. Nessie to aizpilda no faila; mainiet, ja tas uzminēja nepareizi."
+      },
+      {
+        "term": "Lapa, Tabula un Ierakstu ceļš",
+        "meaning": "Kur ir ieraksti: <strong>Lapa</strong> darbgrāmatā, <strong>Tabula</strong> SQLite (obligāti) vai <strong>Ierakstu ceļš</strong> JSON. Atstājiet ierakstu ceļu tukšu, ja fails ir saraksts augstākajā līmenī."
+      },
+      {
+        "term": "Galvenes rinda, Pirmā rinda un Pēdējā rinda",
+        "meaning": "Rinda ar lauku nosaukumiem, parasti 1, un apstrādājamais diapazons. Atstājiet pirmo un pēdējo rindu tukšu, lai apstrādātu visu."
+      },
+      {
+        "term": "Atslēgas lauks",
+        "meaning": "Pēc izvēles. Lauks, kas identificē katru ierakstu, piemēram, company_id."
+      },
+      {
+        "term": "Ievades lauki",
+        "meaning": "Kurus laukus katrs vienums saņem, pa vienai rindai kā <code>nosaukums = avota lauks vai kolonnas numurs</code>. Atstājiet tukšu, lai iekļautu visus."
+      }
+    ]
+  },
+  "manual": {
+    "title": "Pievienot vienumus pašam",
+    "steps": [
+      "Izveidojiet uzdevumu kopu bez ievades faila.",
+      "Tās lapā, kamēr tā vēl ir melnraksts, izvēlieties <strong>Pievienot vienumu</strong>.",
+      "Uzrakstiet <strong>Vienuma norādījumus</strong>. Iestatiet <strong>Ievades tipu</strong> uz Teksts vai JSON un aizpildiet <strong>Ievades datus</strong>, ja vienumam tie vajadzīgi.",
+      "Ja vienums balstās uz iepriekšējiem, izvēlieties tos sadaļā <strong>Pievienot priekšnosacījumu</strong>. To rezultāti tiek nodoti šim vienumam.",
+      "Izvēlieties <strong>Pievienot vienumu</strong>. Vienumi tiek palaisti redzamajā secībā."
+    ]
+  },
+  "output": {
+    "title": "Izvēlieties, kur iet rezultāti",
+    "text": [
+      "Katrs rezultāts tiek glabāts uzdevumu kopā. <strong>Saglabāt rezultātus kā</strong> nosaka, vai Nessie vēl raksta failu."
+    ],
+    "terms": [
+      {
+        "term": "Rezultāti šajā uzdevumu kopā",
+        "meaning": "Faila nav. Atveriet katru vienumu, lai izlasītu tā rezultātu."
+      },
+      {
+        "term": "Faili sadaļā Dokumenti",
+        "meaning": "Fails <strong>Teksts</strong> vai <strong>JSON Lines</strong> izvēlētajā <strong>Izvades mapē</strong>."
+      },
+      {
+        "term": "Jauna Excel izklājlapa",
+        "meaning": "Jauna darbgrāmata izvades mapē. Sadaļā <strong>Rezultātu kolonnas</strong> ierakstiet pa vienai kolonnai katrā rindā kā <code>kolonnas nosaukums = rezultāta lauks</code>; modelim jāatgriež šie lauki."
+      },
+      {
+        "term": "Saglabāt sākotnējās kolonnas",
+        "meaning": "Kopē katru Excel ievades rindu jaunajā darbgrāmatā un pievieno kolonnu Pētījuma statuss un jūsu rezultātu kolonnas. Nepieciešama lapa un galvenes rinda. Citas lapas, formatējums un formulas netiek kopētas, un jūsu fails netiek mainīts."
+      }
+    ]
+  },
+  "receiver": {
+    "title": "Nodot rezultātus aģentam",
+    "steps": [
+      "Sadaļā <strong>Saņēmējs (pēc izvēles)</strong> izvēlieties <strong>Saņēmēja aģentu</strong>.",
+      "Izvēlieties <strong>Saņēmēja sarunu</strong>, kurā tam jāturpinās.",
+      "Uzrakstiet <strong>Saņēmēja norādījumus</strong>. Kad kopa ir pabeigta, aģents saņem rezultātus kopā ar tiem."
+    ],
+    "after": [
+      "Kopas lapā piegāde ir redzama kā <strong>Nav nosūtīts</strong>, <strong>Gaida</strong>, <strong>Piegādāts</strong> vai <strong>Bloķēts</strong>. Ja tā ir bloķēta, pārbaudiet sarunu un izvēlieties <strong>Mēģināt piegādi vēlreiz</strong>. Pabeigtie vienumi netiek palaisti no jauna. Tas, ka aģents atrodas sarunā, pats par sevi neļauj tam tur kopīgot datus, ko citi var neredzēt."
+    ]
+  },
+  "run": {
+    "title": "Sākt, pauzēt un atcelt",
+    "steps": [
+      "Izvēlieties <strong>Sākt apstrādi</strong>. Vispirms fails tiek importēts, tad vienumi tiek palaisti pa vienam.",
+      "Sekojiet pabeigto vienumu skaitam. <strong>Atvērt pašreizējo vienumu</strong> parāda tekošo, un <strong>Atsvaidzināt</strong> nolasa jaunāko stāvokli.",
+      "Lai uz brīdi apstātos, izvēlieties <strong>Pauzēt uzdevumu kopu</strong>. Pašreizējais vienums apstājas, tad kopa gaida. <strong>Atsākt uzdevumu kopu</strong> turpina un saglabā pabeigtos rezultātus.",
+      "Lai apstātos uz visiem laikiem, izvēlieties <strong>Atcelt uzdevumu kopu</strong>. Atcelto kopu nevar atsākt."
+    ],
+    "after": [
+      "Kad tā ir pabeigta, <strong>Atvērt saglabāto izvadi</strong> atver failu, un <strong>Atvērt ievades failu</strong> un <strong>Atvērt saņēmēja sarunu</strong> ved uz abiem pārējiem galiem."
+    ]
+  },
+  "items": {
+    "title": "Mēģināt vēlreiz vai izlaist vienumu",
+    "steps": [
+      "Atveriet vienumu tabulā <strong>Vienumi</strong>. Tajā redzams statuss, iemesls, mēģinājumu skaits, ievade un rezultāts, ja tāds ir.",
+      "Ja vienums neizdevās vai gaida priekšnosacījumu, izvēlieties <strong>Mēģināt vienumu vēlreiz</strong> vai <strong>Izlaist vienumu</strong>. Vēlreiz var mēģināt vai izlaist tikai nākamo nepabeigto vienumu.",
+      "Pēc izlaišanas kopa tiek pauzēta. Izvēlieties <strong>Atsākt uzdevumu kopu</strong>."
+    ],
+    "after": [
+      "Varat rediģēt vienuma norādījumus, ievadi un priekšnosacījumus, ja tas nav pabeigts. Vienums, kura priekšnosacījums tika izlaists, paliek bloķēts, līdz maināt tā priekšnosacījumus."
+    ]
+  },
+  "attention": {
+    "title": "Kad kopai vajag uzmanību",
+    "text": [
+      "Kopas lapā ir redzams iemesls. Novērsiet to un pēc tam atsāciet kopu vai mēģiniet vienumu vēlreiz."
+    ],
+    "terms": [
+      {
+        "term": "Apstrādātājs",
+        "meaning": "Tas ir bezsaistē, pauzēts vai nav brīvu vietu; mainījās tā savienojums vai atļauja; vai tas nevarēja pabeigt vienumu. Palaidiet vai atsāciet datoru, savienojiet modeli vai abonementu no jauna, vai atlasiet apstrādātāju vēlreiz. Lokālais apstrādātājs, kas ir bezsaistē ilgāk par 30 minūtēm, rada brīdinājumu."
+      },
+      {
+        "term": "Ierīce nevar apstiprināt, ka ģenerēšana apstājās",
+        "meaning": "Pirms jebkā cita tur palaišanas atrisiniet aizņemto vietu tajā datorā."
+      },
+      {
+        "term": "Šis vienums neietilpst izvēlētā modeļa kontekstā",
+        "meaning": "Izvēlieties mazāk lauku vai modeli ar lielāku kontekstu. Nessie ievadi nesaīsina."
+      },
+      {
+        "term": "Modelis atkārtoja tos pašus soļus vai pieprasīja rīku, ko nevar izmantot",
+        "meaning": "Pārskatiet norādījumus un meklēšanas iestatījumu, pēc tam mēģiniet vienumu vēlreiz vai izlaidiet to."
+      },
+      {
+        "term": "Pēdējā pieprasījuma rezultāts ir pazudis",
+        "meaning": "Modelis, iespējams, jau ir paveicis darbu. Mēģiniet vēlreiz tikai tad, ja vienuma atkārtota palaišana ir droša."
+      },
+      {
+        "term": "Šis vienums sasniedza mēģinājumu limitu",
+        "meaning": "Izlasiet vienumu un pēc tam mēģiniet to vēlreiz vai izlaidiet."
+      },
+      {
+        "term": "Ollama meklēšana",
+        "meaning": "Iestatiet to datorā vai nomainiet noraidītu piekļuves datu. Ja kvota ir izlietota, pagaidiet, līdz tā atjaunojas. Ja atbilde ir pārāk liela, uzdodiet šaurāku jautājumu."
+      },
+      {
+        "term": "Rezultāts neatbilst izklājlapai",
+        "meaning": "Rezultāts nav derīgs JSON, kartētais lauks trūkst vai vērtība ir pārāk gara Excel šūnai. Mainiet norādījumus vai kartējumu, vai saglabājiet kā JSON Lines, un pēc tam mēģiniet vēlreiz."
+      },
+      {
+        "term": "Ievade vai izvade nav pieejama vai ir mainīta",
+        "meaning": "Atjaunojiet savu piekļuvi vai failu. Ja pats fails ir mainīts, izveidojiet jaunu kopu no versijas, kuru vēlaties. Ja izvades mape ir pazudusi, izvēlieties citu."
+      },
+      {
+        "term": "Saņēmējam nevarēja piekļūt",
+        "meaning": "Rezultāti ir saglabāti. Pārbaudiet aģenta sarunu un tā atļauju tos lasīt, tad mēģiniet piegādi vēlreiz."
+      },
+      {
+        "term": "Jūsu piekļuvei nepieciešama atkārtota autorizācija",
+        "meaning": "Atjaunojiet savu piekļuvi organizācijai un ievadei, tad mēģiniet vēlreiz."
+      },
+      {
+        "term": "Lūdziet administratoram pārskatīt šo kopu",
+        "meaning": "Ierakstu vai atļauju nevarēja pārbaudīt. Organizācijas administratoram tas jāapskata."
+      }
+    ]
+  },
+  "words": {
+    "title": "Ko nozīmē vārdi",
+    "terms": [
+      {
+        "term": "Kopas statuss",
+        "meaning": "<strong>Melnraksts</strong>, <strong>Importē</strong>, <strong>Gatavs</strong>, <strong>Apstrādā</strong>, <strong>Gaida</strong> (ietilpības vai datora dēļ), <strong>Pauzēts</strong>, <strong>Nepieciešama uzmanība</strong>, <strong>Pabeigts</strong> vai <strong>Atcelts</strong>."
+      },
+      {
+        "term": "Vienuma statuss",
+        "meaning": "<strong>Gaida</strong>, <strong>Apstrādā</strong>, <strong>Pabeigts</strong>, <strong>Neizdevās</strong>, <strong>Izlaists</strong> vai <strong>Gaida priekšnosacījumu</strong>."
+      }
+    ]
+  },
+  "good": {
+    "title": "Noderīgi zināt",
+    "items": [
+      "Pagaidīšana uz datoru vai brīvu vietu nepatērē mēģinājumus.",
+      "Izdevumu mērķi nekad neaptur nākamo vienumu un nemaina modeli. Lietojums joprojām tiek ierakstīts, un pakalpojumu sniedzējs bez atlikuma kredītu nevar atbildēt.",
+      "Fiksētai darbību virknei ar dažādiem soļiem izmantojiet <workflows>darbplūsmu</workflows>."
+    ]
+  }
+}

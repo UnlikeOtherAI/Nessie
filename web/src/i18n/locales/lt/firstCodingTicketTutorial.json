@@ -1,0 +1,69 @@
+{
+  "goal": {
+    "title": "Ką darysite",
+    "text": [
+      "Parašysite užduotį nedideliam kavinės svetainės pakeitimui, leisite agentui jai savo kompiuteryje pradėti kodavimo sesiją ir peržiūrėsite grįžusią pull request. Sesiją pradedate patys iš projekto kanalo, todėl matote kiekvieną dalį, prieš leisdami agentui dirbti su užduotimis be priežiūros."
+    ],
+    "items": [
+      "Jūsų pačių kompiuteris, prijungtas prie komandos, o jame – kavinės svetainės saugykla. Žr. <computer>Prijunkite Nessie kompiuterį ir leiskite agentui jį naudoti</computer>.",
+      "<t3>T3 Code</t3>, veikiantis tame kompiuteryje, prisijungęs prie Claude Code ar Codex, su saugykla pridėta kaip projektas. Kompiuteris taip pat turi galėti įkelti šaką ir atidaryti pull request GitHub ar Forgejo.",
+      "Projektas su lenta, kurio narys esate ir kurį galite redaguoti. Žr. <project>Planuokite darbą lentoje</project>.",
+      "Su komanda bendrinamas agentas, pridėtas prie projekto <channels>kanalo</channels> ir leidžiamas jūsų kompiuteryje skirtuke <computers>Agentai</computers>. Šioje pamokoje jį vadiname <strong>CTO</strong>. Žr. <agent>Sukurkite pirmą agentą</agent>.",
+      "Patvirtintas saugyklos webhook projekte. Nessie be jo nepradės T3 Code sesijos. Jį nustatyti reikia organizacijos savininko ar administratoriaus ir jau esančios pull request, susietos su užduotimi: vadovaukitės <repository>Grąžinkite GitHub ar Forgejo peržiūras į kodavimo sesiją</repository>."
+    ]
+  },
+  "write": {
+    "title": "1. Parašykite užduotį",
+    "steps": [
+      "Atidarykite projekto lentą ir paspauskite <strong>New task</strong>. Atsidaro naujos užduoties langas.",
+      "Lauke <strong>Pavadinimą</strong> įveskite <strong>Pridėti sekmadienio darbo laiką</strong>.",
+      "Lauke <strong>Aprašymas</strong> įveskite: „Puslapyje su darbo laiku parodykite sekmadienį nuo 10:00 iki 16:00. Darbadienių laiką palikite tokį, koks yra.“",
+      "Paspauskite <strong>Sukurti užduotį</strong>. Užduotis atsiranda lentoje su numeriu, sudarytu iš jūsų projekto santrumpos ir skaičiaus, pavyzdžiui <strong>CAF-1</strong>."
+    ]
+  },
+  "start": {
+    "title": "2. Pradėkite darbą",
+    "steps": [
+      "Atidarykite projekto kanalą ir žinučių lauke paspauskite mygtuką <strong>Paleisti kompiuteryje</strong>. Atsidaro langas tuo pačiu pavadinimu.",
+      "Skiltyje <strong>Agentas</strong> pasirinkite <strong>CTO</strong>. Skiltyje <strong>Ką ji gali daryti</strong> pasirinkite <strong>Vietinės programos šiame kompiuteryje</strong>, o skiltyje <strong>Kompiuteris</strong> – <strong>Privatus kompiuteris</strong>.",
+      "Lauke <strong>Instrukcija</strong> įveskite: „Perskaitykite užduotį CAF-1. Pradėkite T3 Code sesiją kavinės svetainės saugykloje, kad padarytumėte pakeitimą, paleiskite testus ir atidarykite pull request, kuriame nurodytas CAF-1. Pasakykite man pull request adresą.“ Vietoj to įrašykite savo užduoties numerį.",
+      "Paspauskite <strong>Pradėti kompiuterio vykdymą</strong>. Jūsų instrukcija atsiranda kanale, o agentas atsako, kai sesija prasideda."
+    ]
+  },
+  "follow": {
+    "title": "3. Stebėkite kodavimo sesiją",
+    "steps": [
+      "Šoniniame meniu atidarykite <strong>Dev</strong> ir jo meniu paspauskite <strong>T3 Sessions</strong>. Nauja sesija išvardyta, pavadinta pagal projektą ir darbą.",
+      "Atidarykite sesiją. Matote gautas instrukcijas, ką parašė kodavimo agentas ir kiekvieną paleistą įrankį. Palaukite, kol bus pranešta apie pull request."
+    ],
+    "after": [
+      "Jei sesija prašo patvirtinimo ar paslapties, atidarykite ją T3 Code ir atsakykite ten. Norėdami duoti daugiau instrukcijų, rašykite žinučių lauke ir paspauskite <strong>Siųsti</strong>."
+    ]
+  },
+  "review": {
+    "title": "4. Peržiūrėkite pull request",
+    "steps": [
+      "Atidarykite pull request adresu, kurį jums nurodė agentas ar sesija, GitHub ar Forgejo. Perskaitykite pakeistus failus ir jo patikrinimų rezultatus.",
+      "Jei ką nors reikia pakeisti, siųskite sesijai žinutę, kurioje nurodote, ką pakeisti, tada palaukite, kol ji įkels naujai. Kai būsite patenkinti, patvirtinkite ir sujunkite pull request.",
+      "Atidarykite užduotį lentoje, įklijuokite pull request adresą į komentarų lauką ir paspauskite <strong>Skelbti</strong>. Tada nuvilkite užduotį į <strong>Atlikta</strong>."
+    ]
+  },
+  "check": {
+    "title": "Patikrinkite, ar pavyko",
+    "text": [
+      "Pavyko, jei sujungtas pull request rodo sekmadienio laiką ir nurodo jūsų užduotį, o užduotis yra skiltyje <strong>Atlikta</strong>."
+    ],
+    "items": [
+      "Agentas sako patikrinti ir įjungti saugyklos webhook. Webhook sąraše viršuje trūksta arba jis pristabdytas: vadovaukitės <repository>webhook žingsniais</repository> ir paleidiklyje pasirinkite <strong>Tęsti</strong>.",
+      "Agentas sako, kad T3 Code neveikia arba nerado kopijos. Kompiuteryje atidarykite T3 Code, įsitikinkite, kad saugykla yra vienas iš jo projektų, ir dar kartą paspauskite <strong>Paleisti kompiuteryje</strong>."
+    ]
+  },
+  "next": {
+    "title": "Kas toliau",
+    "items": [
+      "<devTickets>Sekite užduočių darbą skiltyje Dev</devTickets>.",
+      "<unattended>Leiskite agentui dirbti su užduotimis, kol jūsų nėra</unattended>.",
+      "<factory>Nustatykite darbo eigą su nepriklausoma peržiūra</factory>."
+    ]
+  }
+}

@@ -1,0 +1,243 @@
+{
+  "purpose": {
+    "title": "Bordronun amacı",
+    "text": [
+      "Bordro, kimi ne koşullarla ödediğinizi tutar, her bordro çalıştırmasını hazırlar, onaylatır ve maaş pusulalarını düzenler. Ödemeyi kendi bankanızdan yaparsınız, beyannameleri kendiniz ya da bordro sağlayıcınız aracılığıyla verirsiniz; Nessie bunların hiçbirini yapmaz."
+    ]
+  },
+  "where": {
+    "title": "Nerede bulunur",
+    "items": [
+      "Ekibinizde <strong>Finans</strong> bölümünü açın. Bordro çalıştırmaları için <strong>Bordro</strong>, kişiler ve sözleşmeler için <strong>Bordrodaki kişiler</strong>, saatler ve izinler için <strong>Zaman ve izinler</strong> seçeneğini seçin.",
+      "Kendi maaş pusulalarınız, bilgileriniz ve saatleriniz <strong>Finans</strong> › <strong>Maaşım ve giderlerim</strong> bölümündedir.",
+      "İşverenler, departmanlar, onay kuralları ve bordro rolleri <strong>Finans ayarları</strong> bölümündedir. Bunu Finans menüsünden ya da <strong>Yönetici</strong> altından açabilirsiniz."
+    ]
+  },
+  "before": {
+    "title": "Başlamadan önce",
+    "text": [
+      "Finans koşullarını kabul edin ve Finansın size açık olduğunu kontrol edin: bkz. <finance>Finans: buradan başlayın</finance>. Menüde Finansı gören bir kişi, bordro rolüne sahip olana kadar maaşlara erişemez."
+    ]
+  },
+  "setup": {
+    "title": "İşverenleri ve departmanları kurun",
+    "text": [
+      "<strong>Bordro kurulumu</strong> rolüne ihtiyacınız var. Her işveren, insanlara ödeme yapan bir işletmedir."
+    ],
+    "steps": [
+      "<strong>Finans ayarları</strong> › <strong>İşverenleri ve departmanları kurun</strong> bölümünü açın ve <strong>Bir işveren ekle</strong> seçeneğini seçin.",
+      "<strong>Ülke</strong> seçin (27 AB ülkesinden ya da Birleşik Krallık'tan biri), ardından <strong>Devam et</strong> seçeneğini seçin. Bir işverenin ülkesi sonradan değiştirilemez; bunun yerine başka bir işveren ekleyin.",
+      "<strong>Yasal ad</strong>, <strong>Bordro kaydı</strong> ve <strong>Bordro sağlayıcısı</strong> alanlarını girin, ardından <strong>Devam et</strong> seçeneğini seçin.",
+      "<strong>Ödeme döngüsü</strong> (aylık ya da haftalık), ödeme günü, <strong>Ödeme günü hafta sonuna denk gelirse</strong> ne olacağını ve <strong>Şu tarihten itibaren geçerli</strong> alanındaki tarihi belirleyin, ardından <strong>Save</strong> seçeneğini seçin.",
+      "Departman eklemek için işvereni yeniden açın: bir <strong>Ad</strong> ve bir <strong>Maliyet kodu</strong> girin, ardından <strong>Departman ekle</strong> seçeneğini seçin. İçinde kişi bulunan bir departmanı kaldırdığınızda, kişilerin nereye taşınacağı sorulur."
+    ],
+    "after": [
+      "<strong>Finans ayarları</strong> › <strong>Bordro</strong> altında, <strong>İkinci bir kişi onaylamalı</strong> seçeneğini açın ya da kapatın, <strong>Önceki seferden farklı (%)</strong> değerini belirleyin ve <strong>Düzenli kalemler</strong>i (bordro çalıştırmalarına ad ile eklediğiniz kazanç, kesinti ya da işveren maliyetleri) kaydedin. Her bordro çalıştırması, başladığı onay kuralını korur."
+    ]
+  },
+  "roles": {
+    "title": "Roller",
+    "text": [
+      "Bordro rolleri, nakit defteri rollerinden ayrıdır. Bir rol vermek için <strong>Finans ayarları</strong> › <strong>Erişim</strong> bölümünü açın, <strong>Bordro rolleri</strong> alanını bulun, bir <strong>Ekip üyesi</strong> seçin, rolleri işaretleyin ve <strong>Rolü kaydet</strong> seçeneğini seçin. Bir onaylayıcı için, ayrıca sorumlu olduğu departmanları ya da <strong>Departmanı olmayan kişiler dahil tüm departmanlar</strong> seçeneğini seçin. Bir rolü kaldırmak için işaretini kaldırın ve kaydedin.",
+      "Bordro yetkisi verilmiş bir ekip yöneticisi ya da platform yöneticisi rol atayabilir. Bir bordro rolü vermek, o kişinin diğer insanların ne kadar kazandığını görmesine izin verebilir."
+    ],
+    "terms": [
+      {
+        "term": "Bordro yöneticisi",
+        "meaning": "Bordroyu hazırlar: kişiler, sözleşmeler ve bordro çalıştırmaları."
+      },
+      {
+        "term": "Bordro onaylayıcısı",
+        "meaning": "Kendisine atanan departmanlardaki bordro çalıştırmalarını gözden geçirir ve onaylar."
+      },
+      {
+        "term": "Bordro kurulumu",
+        "meaning": "İşverenleri, departmanları, onay kurallarını ve düzenli kalemleri ayarlar."
+      },
+      {
+        "term": "Muhasebeci (yalnızca okuma)",
+        "meaning": "Bordro kayıtlarını değiştirmeden okur."
+      }
+    ],
+    "after": [
+      "Bir kişi birden fazla rol tutabilir. Çalışma kâğıtlarını indirmek için ayrıca bir dışa aktarma izni gerekir."
+    ]
+  },
+  "singleAdmin": {
+    "title": "Tek yönetici sizseniz",
+    "text": [
+      "Ekibin tek sahibi ya da yöneticisi sizseniz, kendinize bordro rolleri verebilirsiniz."
+    ],
+    "steps": [
+      "<strong>Finans ayarları</strong> › <strong>Erişim</strong> bölümünü açın ve <strong>Bordro rolleri</strong> altında ekip üyesi olarak <strong>Kendim</strong> seçeneğini seçin.",
+      "Bordro çalıştırmalarını hazırlamak için <strong>Bordro yöneticisi</strong>, işverenleri ayarlamak için <strong>Bordro kurulumu</strong> seçeneğini işaretleyin. Kendi çalıştırmalarınızı onaylamak için <strong>Bordro onaylayıcısı</strong> seçeneğini de işaretleyin.",
+      "<strong>Rolü kaydet</strong> seçeneğini seçin.",
+      "İlk bordro çalıştırmanızı başlatmadan önce <strong>Finans ayarları</strong> › <strong>Bordro</strong> bölümünü açın ve <strong>İkinci bir kişi onaylamalı</strong> seçeneğini kapatın."
+    ],
+    "after": [
+      "Bu ayar açıkken, bir çalıştırmayı hazırlayan kişi onu onaylayamaz. Ayarı değiştirmek, zaten var olan çalıştırmaları değiştirmez."
+    ]
+  },
+  "people": {
+    "title": "Ödeme yaptığınız kişileri ekleyin",
+    "steps": [
+      "<strong>Finans</strong> bölümünde <strong>Bordrodaki kişiler</strong> seçeneğini açın ve <strong>Bir kişi ekle</strong> seçeneğini seçin.",
+      "İşvereni seçin, <strong>Bordro numarası</strong> ve <strong>Bordrodaki ad</strong> alanlarını girin. İsterseniz <strong>Bir ekip üyesi bağla (isteğe bağlı)</strong> seçeneğini kullanarak kişinin oturum açıp kendi kayıtlarını görmesini sağlayın. <strong>Bir kişi ekle</strong> seçeneğini seçin.",
+      "Kişinin sayfasında <strong>Ücreti veya sözleşmeyi değiştir</strong> seçeneğini seçin. Koşulların geçerli olacağı tarihi, unvanı, ülkeyi, para birimini, <strong>Ödeme sıklığı</strong>nı, <strong>Ödeme dönemi başına temel ücret</strong>i ve bir neden girin, ardından <strong>Sözleşme koşullarını kaydet</strong> seçeneğini seçin."
+    ],
+    "after": [
+      "Maaş pusulasındaki adı sonradan düzeltmek için <strong>Maaş pusulası adını düzenle</strong> seçeneğini seçin ve bir neden yazın. Daha önce düzenlenmiş maaş pusulaları, düzenlendikleri adı korur.",
+      "Bağlı bir üye, bağlı olduğu süre boyunca düzenlenen maaş pusulalarını görebilir. <strong>Ekip üyesini değiştir</strong> bağlantıyı değiştirir, kaldırmak ise erişimini sonlandırır."
+    ]
+  },
+  "payRuns": {
+    "title": "Bordro hazırlama",
+    "steps": [
+      "<strong>Bordro</strong> bölümünde <strong>Bordro çalıştırması başlat</strong> seçeneğini seçin ve işvereni seçin. Önerilen haftalık ya da aylık tarihleri kontrol edin, gerekirse dönemi ve <strong>Ödeme günü</strong>nü ayarlayın, para birimini seçin. İngiltere bordrosu için, PAYE'de kullanılan <strong>İngiltere vergisi için ödeme tarihi</strong> alanını da kontrol edin.",
+      "Her kişiyi açın ve ödemelerini kaydedin. Tutarları elle girmek için <strong>Tutarları elle gir</strong> seçeneğini seçin ve rakamların nereden geldiğini belirtin. Nessie hesaplayabiliyorsa <strong>Ücreti hesapla</strong> seçeneğini kullanın ya da tutarları bir dosyadan içe aktarın. Düzenli bir kalemi kullanmak için <strong>Düzenli bordro kalemi ekle</strong> seçeneğini seçin ve tutarını girin.",
+      "Aynı işveren ve para birimi için bir önceki tamamlanmış çalıştırmayla alınan ücreti karşılaştırmak üzere <strong>Neler değişti</strong> seçeneğini, departman ara toplamları için <strong>Toplamlar</strong> seçeneğini açın. Yalnızca erişiminiz olan kişileri ve toplamları görürsünüz.",
+      "Onaydan önce, uygun herkesi dahil edin ya da bir nedenle dışarıda bırakın: <strong>Bu dönem için ödeme borcu yok</strong> ya da <strong>Daha sonra ödenecek</strong>, bir de not ekleyin.",
+      "<strong>Bordro çalıştırmasını onayla</strong> seçeneğini seçin ve tutarları kontrol ettiğinizi onaylayın.",
+      "<strong>Bitir ve maaş pusulalarını düzenle</strong> seçeneğini seçin. Bu, rakamları kilitler ve maaş pusulalarını düzenler."
+    ],
+    "after": [
+      "Bordro sayfasındaki <strong>Dikkat gerekiyor</strong> sekmesi, onayınızı bekleyen çalıştırmaları, bitirilmeye hazır onaylanmış çalıştırmaları ve ayrıntılara ihtiyacı olan kişileri listeler.",
+      "Ertelenen ücret için, <strong>Dikkat gerekiyor</strong> bölümünden özgün dönemin takibini açın. Bir maaş pusulası zaten çakışan tarihleri kapsıyorsa, onu gözden geçirin, ardından <strong>Kalan ücreti gir</strong> ya da <strong>Maaş pusulalarının tüm ücreti kapsadığını onayla</strong> seçeneğini seçin ve nedeni kaydedin."
+    ]
+  },
+  "time": {
+    "title": "Çalışma saatlerini ve devamsızlıkları kaydedin",
+    "steps": [
+      "<strong>Finans</strong> › <strong>Zaman ve izinler</strong> bölümünü açın ve <strong>Bordro dönemi</strong> ile bir kişi seçin.",
+      "Her gün için normal saatleri, varsa ek saatleri ya da bir izni girin ve <strong>Günü kaydet</strong> seçeneğini seçin. Saatlik ücretleri, kişinin sözleşmesindeki <strong>Saatlik ücretler ve zaman</strong> seçeneğiyle belirleyin.",
+      "Kayıtları kontrol edin ve <strong>Saatleri ücret için onayla</strong> seçeneğini seçin."
+    ],
+    "after": [
+      "Kendi zamanınızı kaydetmek için <strong>Finans</strong> › <strong>Maaşım ve giderlerim</strong> › <strong>Zaman ve izinler</strong> bölümünü açın ve tamamlandığında <strong>Saatlerimi onayla</strong> seçeneğini seçin. Sekme, sizin için bir bordro dönemi olduğunda görünür.",
+      "Bir bordro çalıştırmasının kullandığı bir bordro dönemi kilitlenir.",
+      "Saatleri bir dosyadan yüklemek için <strong>Saatleri içe aktar</strong> seçeneğini seçin, ardından <import>aşağıdaki içe aktarma adımlarını</import> izleyin. Bordro numarasını, tarihi ve saatleri eşleştirin; her ek saat sütununu kararlaştırılan orana göre adlandırın."
+    ]
+  },
+  "import": {
+    "title": "Kişileri, saatleri veya ücret tutarlarını içe aktarın",
+    "text": [
+      "Hücreleri yapıştırın ya da sütun başlıklı bir UTF-8 CSV, TSV veya tek sayfalık XLSX dosyası seçin. Bir dosya en fazla 200 satır, 32 sütun ve 256 KiB içerebilir. Önce formülleri değer olarak kaydedin."
+    ],
+    "steps": [
+      "Kişiler ve sözleşmeler için <strong>Bordrodaki kişiler</strong> bölümünü açın ve <strong>Kişileri içe aktar</strong> seçeneğini seçin. Bordro sağlayıcınızdan gelen rakamlar için bir taslak bordro çalıştırmasını açın ve <strong>Tutarları içe aktar</strong> seçeneğini seçin.",
+      "Dosyayı seçin ya da hücreleri yapıştırın, ardından <strong>Sütunları eşleştir</strong> seçeneğini seçin ve her sütunun neyi içerdiğini belirtin.",
+      "<strong>Denetle</strong> seçeneğini seçin, Nessie'nin işaretlediği satırları düzeltin ya da atlayın, ardından <strong>İçe aktar</strong> seçeneğini seçin. Yeni bir kişi oluşturan bir satır için, mevcut ekipten bir üyeyi bağlayabilirsiniz."
+    ],
+    "after": [
+      "<strong>Geçmiş içe aktarmalar</strong> özgün dosyaları saklar. Kayıtları hiçbir şey kullanmıyorsa kişi içe aktarmasını geri alabilirsiniz. Bir çalıştırmanın geçmişi, tutar ve saat içe aktarmalarını listeler; içe aktarılan kayıtlar değişmemişse ve çalıştırma hâlâ taslaksa <strong>Bu içe aktarmayı geri al</strong> seçeneğini seçin."
+    ]
+  },
+  "corrections": {
+    "title": "Bir hatayı düzeltin",
+    "text": [
+      "Neyin yanlış olduğuna göre seçin: sözleşme koşulları ya da bitmiş bir çalıştırmadaki rakamlar."
+    ],
+    "steps": [
+      "Yanlış koşullar için, <strong>Bordrodaki kişiler</strong> altında kişiyi açın ve <strong>Bir hatayı düzelt</strong> seçeneğini seçin. Sürümü seçin, doğru bilgileri girin ve bir neden yazın. Nessie, eski koşulları kullanan kilitli bordro çalıştırmalarını listeler; bitmiş bir çalıştırma için <strong>Düzeltme hazırla</strong> seçeneğini seçin.",
+      "Yanlış rakamlar için bitmiş çalıştırmayı açın, <strong>Bu çalıştırmayı düzelt</strong> seçeneğini seçin, bir neden yazın ve <strong>Düzeltmeyi oluştur</strong> seçeneğini seçin.",
+      "Düzeltme taslağına yalnızca farkı girin; bir satırı azaltmak için tutarı eksi olarak girin, ardından diğer çalıştırmalar gibi onaylayın ve bitirin."
+    ],
+    "after": [
+      "Özgün maaş pusulaları düzenlendikleri gibi kalır. Koşullar değiştiyse ama yanlış değilse, <strong>Bir hatayı düzelt</strong> yerine <strong>Bir tarihten itibaren değişti</strong> seçeneğini seçin."
+    ]
+  },
+  "payments": {
+    "title": "Kimin ödendiğini kaydedin",
+    "text": [
+      "Önce kendi bankanızdan ödeme yapın. Nessie para göndermez."
+    ],
+    "steps": [
+      "Bitmiş çalıştırmayı ve <strong>Ödemeler</strong> sekmesini açın. Bankanız için istiyorsanız <strong>Ödeme listesini indir</strong> seçeneğini seçin.",
+      "<strong>Ödendi olarak işaretle</strong> seçeneğini seçin ve henüz ödemediğiniz kişilerin işaretini kaldırın.",
+      "Tarihi, kullandığınız hesap için bir etiketi ve varsa bir ödeme referansını girin, ardından <strong>Ödeme kaydını kaydet</strong> seçeneğini seçin. Bu alanlara tam hesap numaralarını yazmayın."
+    ],
+    "after": [
+      "Bir kaydı geri almak için <strong>“Ödendi” işaretini geri al</strong> seçeneğini seçin ve bir neden yazın. Özgün kayıt <strong>Ödeme geçmişi</strong> içinde kalır. Ödeme tarihi, Finans defterinin raporlama saat dilimini kullanır; bu ayarlanana kadar UTC'dir. Yetkililere borçlu olunan vergi ve sigorta burada kaydedilmez."
+    ]
+  },
+  "payslips": {
+    "title": "Bordrolarınızı bulun",
+    "steps": [
+      "<strong>Finans</strong> › <strong>Maaşım ve giderlerim</strong> › <strong>Maaş pusulaları</strong> bölümünü açın.",
+      "<strong>Bunun siz olduğunu doğrulayın</strong> altında <strong>Kod gönder</strong> seçeneğini seçin ve oturum açma hizmetinizden gelen altı haneli kodu girin; istenirse kimlik doğrulayıcı kodunuzu da girin.",
+      "Maaş pusulasını görmek için bir bordro dönemini açın ya da <strong>Maaş pusulasını indir</strong> seçeneğini seçin."
+    ],
+    "after": [
+      "Bu sekme, oturum açmanıza bağlı maaş pusulaları düzenlediğinizde görünür. Bordro personeli, bitmiş bir çalıştırmadan başkalarının maaş pusulalarını açabilir; kendilerininkini ise burada açarlar."
+    ]
+  },
+  "myDetails": {
+    "title": "Bordro bilgilerinizi kontrol edin",
+    "steps": [
+      "<strong>Finans</strong> › <strong>Maaşım ve giderlerim</strong> › <strong>Bilgilerim</strong> bölümünü açın ve kimliğinizi doğrulayın.",
+      "Bir değişikliği bildirmek için <strong>Bordroya bir şeyin değiştiğini bildirin</strong> seçeneğini seçin, <strong>Bordrodaki ad</strong>, <strong>Vergi veya sigorta</strong> ya da <strong>Başka bir şey</strong> seçeneğini seçin, olması gerekeni yazın ve biliyorsanız bir tarih ekleyin, ardından <strong>Bordroya gönder</strong> seçeneğini seçin.",
+      "Sonucu <strong>Değişiklik talepleri</strong> altında takip edin. Bekleyen bir talebi <strong>Geri çek</strong> seçeneğiyle geri alabilirsiniz."
+    ],
+    "after": [
+      "Talebi yalnızca bordro ekibiniz okuyabilir. Banka ya da adres değişiklikleri için bordro ekibiyle her zamanki güvenli kanalınızdan iletişime geçin. Bordro personeli talepleri <strong>Bordrodaki kişiler</strong> altında inceler."
+    ]
+  },
+  "countryRules": {
+    "title": "Nessie her ülke için neyi hesaplar",
+    "text": [
+      "Bordro sağlayıcınızın rakamlarını her zaman girebilirsiniz. Nessie ayrıca 27 AB ülkesinin ve Birleşik Krallığın tamamı için hesaplama kuralları içerir, ancak her biri 2026 için dar ve yaygın bir durumu kapsar (Birleşik Krallık'ta 2026–27 vergi yılı). Bir ülkenin listede olması, çalışanınızın bu kurala uyduğu anlamına gelmez.",
+      "Bir hesaplama tam bir takvim ayı ister; İrlanda ve Birleşik Krallık için ise tam bir hafta ister. Temel ücret, o ödemedeki tüm brüt nakit ücret olmalıdır. Birçok ülke ayrıca ödeme gününün çalışılan ay içine denk gelmesini ister. Birleşik Krallık kuralları, direktör olmayan kişiler için haftalık ya da aylık olağan ücreti alır; emekli maaşlarını, kredileri ve düzensiz ödemeleri dışarıda bırakır. Almanya'nın kuralları Bavyera, vergi sınıfı I ve tek bir sağlık sigortacısını kapsar."
+    ],
+    "steps": [
+      "Kişinin sayfasında <strong>Vergi ve sigorta ayrıntıları</strong> bölümünü açın, ülkeleri için soruları yanıtlayın, bilginin nereden geldiğini belirtin ve <strong>Ayrıntıları kaydet</strong> seçeneğini seçin.",
+      "Taslak bir çalıştırmada kişiyi açın ve <strong>Ücreti hesapla</strong> altında <strong>Hesaplamayı önizle</strong> seçeneğini seçin.",
+      "Rakamları kontrol edin ve <strong>Bu tutarları kullan</strong> seçeneğini seçin. Nessie hesaplayamıyorsa nedenini söyler ya da eksik olanları listeler; sağlayıcının rakamlarını elle girin."
+    ],
+    "after": [
+      "Onaylamadan önce hesaplanan rakamları kontrol edin. Bazı kurallar 2026'nın yalnızca bir bölümü için geçerlidir. Düzeltme çalıştırmasında hesaplama sunulmaz. Nessie beyanname göndermez ve vergi dairelerine ödeme yapmaz."
+    ]
+  },
+  "papers": {
+    "title": "Muhasebecinize çalışma kâğıtlarını verin",
+    "text": [
+      "Bordro dışa aktarma erişimi kısıtlanmamış bir bordro yöneticisi ya da muhasebeci, bitmiş bir çalıştırmada <strong>Muhasebeci için indir</strong> ya da <strong>Çalıştırma ZIP'ini indir</strong> seçeneğini kullanabilir. İndirme kendi maaşınızı da içeriyorsa, önce kimliğinizi doğrulamanız gerekir. Bir tüm ay için, ay sonu sayfasındaki <strong>Bordro çalışma kâğıtlarını indir</strong> seçeneğini kullanın: bkz. <ledger>Büyük defter, raporlar ve ay sonu</ledger>."
+    ]
+  },
+  "words": {
+    "title": "Sözcüklerin anlamı",
+    "terms": [
+      {
+        "term": "Taslak",
+        "meaning": "Çalıştırma hazırlanıyor ve rakamları değişebilir."
+      },
+      {
+        "term": "Onaylandı",
+        "meaning": "Bir onaylayıcı çalıştırmayı imzaladı; bitirilmesini bekliyor."
+      },
+      {
+        "term": "Tamamlandı",
+        "meaning": "Maaş pusulaları düzenlendi ve rakamlar kilitlendi."
+      },
+      {
+        "term": "Ayrıntı gerekiyor",
+        "meaning": "Kişinin koşulları ya da tutarları eksik."
+      },
+      {
+        "term": "Elle girildi",
+        "meaning": "Bir kişi rakamları yazdı."
+      },
+      {
+        "term": "Nessie tarafından hesaplandı",
+        "meaning": "Nessie rakamları ülke kurallarına göre hesapladı."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bilmeniz iyi olur",
+    "items": [
+      "Bordro seçili ekibe aittir. Her ekibin kendi işverenleri, kişileri ve çalıştırmaları vardır.",
+      "Nessie para hareketi yapmaz, beyanname göndermez ve bir kuruma hiçbir şey dosyalamaz.",
+      "Bordro kayıtlarını yasanın gerektirdiği süre boyunca saklamak sizin sorumluluğunuzdadır; bunun ne kadar süre olduğunu muhasebecinize sorun."
+    ]
+  }
+}

@@ -1,0 +1,192 @@
+{
+  "intro": "DeepWater tiria klausimą viešame internete ir parašo ataskaitą su šaltiniais. Naudokite, kai klausimui reikia daugiau skaitymo, nei duoda greitas atsakymas pokalbyje. Prieš tyrimui prasidedant, sutariate, ką jis turi nagrinėti, o ataskaita išsaugoma Dokumentuose.",
+  "sections": {
+    "find": {
+      "title": "Kur tai rasti",
+      "items": [
+        "Pokalbyje ar atsakymų gijoje paspauskite mygtuką <strong>Tyrimas su DeepWater</strong> šalia žinutės lauko. Viskas, ką įrašėte, tampa klausimu, o rezultatas grįžta į tą pokalbį.",
+        "Atidarykite <strong>Docs</strong> ir pasirinkite <strong>Tyrimas</strong>, kad pamatytumėte visus tyrimus, kuriuos galite matyti, naujausi pirmi. Ten <strong>Naujas tyrimas</strong> siunčia rezultatą į jūsų <assistant>Asmeninio asistento</assistant> pokalbį. Įrašas <strong>Tyrimas</strong> rodomas, kol DeepWater įjungtas jūsų komandai.",
+        "Telefono programose atidarykite meniu daiktų, kuriuos galite pridėti prie žinutės, ir pasirinkite <strong>Tyrimas su DeepWater</strong>, arba atidarykite <strong>Docs</strong> ir pasirinkite <strong>Tyrimas</strong>."
+      ],
+      "after": [
+        "Komandos svečiai neturi mygtuko Tyrimas."
+      ]
+    },
+    "before": {
+      "title": "Prieš pradedant",
+      "text": [
+        "DeepWater išjungtas, kol komandos savininkas ar administratorius jo neįjungia komandai. Jei jis išjungtas arba reikia atnaujinimo, mygtukas Tyrimas vis tiek atsidaro ir tai nurodo."
+      ],
+      "steps": [
+        "Atidarykite <strong>Apps</strong> ir pasirinkite <strong>DeepWater tyrimas</strong>.",
+        "Paspauskite <strong>Įjungti DeepWater</strong>. Jei komandoje jau yra senesnė versija, paspauskite <strong>Atnaujinti DeepWater</strong>."
+      ],
+      "after": [
+        "Jei puslapyje sakoma, kad DeepWater šiame Nessie serveryje nenustatytas, tai pirmiausia turi užbaigti serverį administruojantis asmuo. Jei Nessie sako, kad jūsų prisijungimas nesusietas, paspauskite <strong>Prisijungti iš naujo</strong> ir naudokite savo organizacijos paskyrą.",
+        "<strong>Išjungti DeepWater</strong> sustabdo bet kurio komandos nario tyrimų pradžią ir pašalina agentų tyrimo įrankius. Baigtos ataskaitos lieka Dokumentuose. Kol tyrimas dar atviras, DeepWater negalima išjungti ar atnaujinti: leiskite jam baigtis arba jį atšaukite."
+      ]
+    },
+    "brief": {
+      "title": "Sutarkite užduotį",
+      "steps": [
+        "Paspauskite mygtuką Tyrimas arba <strong>Naujas tyrimas</strong>.",
+        "Skiltyje <strong>Ką norite ištirti?</strong> parašykite savo klausimą. Skiltyje <strong>Kontekstas</strong> galite nurodyti, kam skirta ataskaita, ką jau žinote ir ko neįtraukti.",
+        "Paspauskite <strong>Planuoti su DeepWater</strong>. Tyrimo planuotojas atsako klausimais ir pirmuoju planu.",
+        "Atsakykite atsakymo lauke ir paspauskite <strong>Siųsti</strong> arba Ctrl+Enter (Mac kompiuteryje ⌘+Enter). <strong>Siūlyti kitą požiūrį</strong> paprašo planuotojo kito plano.",
+        "Patikrinkite atramas ir nustatymus, tada pradėkite tyrimą."
+      ],
+      "after": [
+        "Nieko netiriama, kol nepradedate. Užduotis, kurios nepradėjote, yra tik jūsų. Klausimas turi būti nuo 3 iki 20 000 simbolių, o kontekstas — iki 50 000. Jei jūsų tekste atrodo esantis slaptažodis ar raktas, Nessie paprašys jį pašalinti."
+      ]
+    },
+    "pillars": {
+      "title": "Redaguokite atramas",
+      "text": [
+        "Atramos — tai klausimo dalys, kurias apima tyrimas. Kiekviena tampa ataskaitos skyriumi."
+      ],
+      "items": [
+        "Spustelėkite atramą, kad ją perrašytumėte.",
+        "Rodyklėmis perkelkite atramą aukštyn ar žemyn, o kryželiu ją pašalinkite.",
+        "Paspauskite <strong>Pridėti atramą</strong>, kad parašytumėte savo. Užduotyje gali būti iki 60 atramų, kiekviena iki 500 simbolių.",
+        "Jūsų pakeitimai išsiunčiami kartu su kitu atsakymu arba kai pradedate. Iki tol jie pažymėti <strong>Dar neišsiųsta</strong>, o <strong>Atšaukti</strong> juos grąžina."
+      ],
+      "after": [
+        "<strong>Palyginti tyrimo planus</strong> nustato <strong>Darbinį planą</strong> šalia <strong>Vienos dalies tyrimo</strong> ir <strong>Kito datų intervalo</strong>. Pasirinkite vieną, kad jį redaguotumėte."
+      ]
+    },
+    "settings": {
+      "title": "Pasirinkite gylį, ilgį ir kalbą",
+      "text": [
+        "Planuotojas pasiūlo kiekvieną nustatymą. Nustatymas, kurį pakeitėte, pažymimas <strong>Jūsų pasirinkimas</strong>; <strong>Leisti DeepWater pasirinkti</strong> jį grąžina planuotojui. Planuotojas vis tiek gali pakeisti jūsų pasirinkimą ir paaiškina kodėl."
+      ],
+      "terms": [
+        {
+          "term": "Kiek išsamiai",
+          "meaning": "Kiek atliekama tyrimo: <strong>Šviesi</strong> (greita apžvalga), <strong>Standartinis</strong> (subalansuota apimtis daugumai klausimų), <strong>Gilus</strong> (platesnis skaitymas ir daugiau tikrinimo) arba <strong>Sunkus</strong> (plačiausias tyrimas)."
+        },
+        {
+          "term": "Ataskaitos išsamumas",
+          "meaning": "Kiek kiekvienas skyrius pasakoja: <strong>Trumpas</strong>, <strong>Standartinis</strong>, <strong>Išsamus</strong>, <strong>Visapusiškas</strong> arba <strong>Disertacija</strong>. Disertacija prideda ilgesnę kompoziciją ir įrodymų apžvalgą, todėl gali trukti ilgiau. Jos ilgis nefiksuotas."
+        },
+        {
+          "term": "Ataskaitos kalba",
+          "meaning": "Kalba, kuria rašoma ataskaita."
+        },
+        {
+          "term": "Šaltinių kalbos",
+          "meaning": "Skiltyje <strong>Išplėstiniai nustatymai</strong>. Anglų kalbos šaltiniai visada ieškomi; pridėkite kitas kalbas, kuriomis taip pat ieškoti. Tai nekeičia ataskaitos kalbos."
+        },
+        {
+          "term": "Šaltinių paieška",
+          "meaning": "Skiltyje <strong>Išplėstiniai nustatymai</strong>. <strong>Standartinė</strong> arba <strong>Premium</strong>, kuri kiekvienoje paieškoje skaito daugiau rezultatų."
+        },
+        {
+          "term": "Šaltiniai nuo",
+          "meaning": "Skiltyje <strong>Išplėstiniai nustatymai</strong>. Kaip naujai šaltiniai turi būti paskelbti: <strong>Bet kada</strong> arba per paskutinę dieną, savaitę, mėnesį ar metus."
+        },
+        {
+          "term": "Rašymo stilius",
+          "meaning": "Skiltyje <strong>Išplėstiniai nustatymai</strong>. <strong>Standartinis</strong>, <strong>Mokslinis</strong>, <strong>Literatūrinis</strong>, <strong>Savaitės naujienos</strong>, <strong>Paprastas tekstas</strong>, <strong>Pasakojimas</strong>, <strong>Aiškinamasis</strong> arba <strong>Vadybinis</strong>."
+        }
+      ]
+    },
+    "start": {
+      "title": "Pradėkite tyrimą",
+      "steps": [
+        "Skiltyje <strong>Ataskaitos formatas</strong> pasirinkite <strong>Pilna ataskaita</strong> arba <strong>Tik santrauka</strong>. Tik santrauka galutinės ataskaitos neparašo.",
+        "Palikite <strong>Skelbti research.deepwater.live</strong> išjungtą, nebent bet kas, turintis nuorodą, turėtų galėti perskaityti baigtą ataskaitą.",
+        "Paspauskite <strong>Pradėti pilną ataskaitą</strong> arba <strong>Pradėti santrauką</strong>."
+      ],
+      "after": [
+        "Pradėti neįmanoma, kol planuotojas atsako arba užduotyje nėra nė vienos atramos; eilutė po mygtuku nurodo priežastį. Nessie tyrimo kainos nerodo. Jei jūsų organizacijoje nepakanka kredito, žinutė tai nurodo."
+      ]
+    },
+    "follow": {
+      "title": "Sekite eigą",
+      "text": [
+        "Pokalbyje atsiranda tyrimo kortelė, kuri atnaujinama, kai darbas vyksta, todėl galite išeiti iš puslapio. Ji rodo etapus, iki šiol rastus šaltinius ir kiek laiko tyrimas vyksta. Paspauskite <strong>Peržiūrėti santrauką</strong>, kad pamatytumėte, kas buvo sutarta.",
+        "Kai santrauka paruošta anksčiau nei pilna ataskaita, paspauskite <strong>Atidaryti santrauką</strong>, kol likusi dalis tęsiama. Kai tyrimas baigiamas, Nessie atsako po kortele ir praneša jums."
+      ]
+    },
+    "read": {
+      "title": "Skaitykite ataskaitą ir tikrinkite jos šaltinius",
+      "steps": [
+        "Paspauskite <strong>Atidaryti pilną ataskaitą Dokumentuose</strong>. Tyrimui, kuriame tik santrauka, atidarykite santrauką.",
+        "Kompiuteryje užveskite pelę ant pastraipos, kad šalia ataskaitos pamatytumėte jos šaltinius, o spustelėkite, kad jie liktų. Telefone arba siaurame lange palieskite pastraipą ar nuorodos numerį.",
+        "Atidarykite šaltinio adresą, kad patikrintumėte, ką jis sako. Virš ataskaitos esanti <strong>Paieška</strong> su skaičiumi išvardija visus."
+      ],
+      "after": [
+        "Ataskaita, pradėta projekto kanale, išsaugoma to projekto <documents>Docs</documents>. Ta, kuri pradėta tiesioginėje žinutėje, su Asmeniniu asistentu ar iš <strong>Docs</strong> → <strong>Tyrimas</strong>, išsaugoma skiltyje <strong>Mano dokumentai</strong>."
+      ]
+    },
+    "download": {
+      "title": "Atsisiųskite arba nukopijuokite ataskaitą",
+      "text": [
+        "Tyrimo kortelė, jos eilutė skiltyje <strong>Tyrimas</strong> ir atsakymas, skelbiantis rezultatą, siūlo tuos pačius mygtukus."
+      ],
+      "items": [
+        "<strong>Atsisiųsti ataskaitą (.md)</strong> arba <strong>Atsisiųsti santrauką (.md)</strong> išsaugo tekstą taip, kaip jį parašė DeepWater.",
+        "<strong>Atsisiųsti šaltinius (.csv)</strong> išsaugo šaltinių sąrašą kaip skaičiuoklės failą.",
+        "<strong>Kopijuoti markdown</strong> nukopijuoja ataskaitą. Jei naršyklė to neleidžia, tekstas parodomas pažymėtas, kad galėtumėte jį nukopijuoti.",
+        "<strong>Atidaryti research.deepwater.live</strong> rodomas, jei ataskaitą paskelbėte."
+      ]
+    },
+    "retry": {
+      "title": "Kai rezultatas neišsaugomas arba tyrimas nebaigiamas",
+      "items": [
+        "Jei ataskaita baigta, bet nepavyko jos išsaugoti Dokumentuose, kortelėje nurodoma priežastis. Paspauskite <strong>Bandyti importuoti iš naujo</strong>. Tai išsaugo esamą rezultatą ir nekartoja tyrimo. Tai gali padaryti tik asmuo, kuris paprašė tyrimo.",
+        "Jei leidimas tyrimui nebegalioja, paspauskite <strong>Naujas tyrimas</strong> ir sutarkite naują užduotį.",
+        "Jei tyrimui parašyta <strong>Nebaigta</strong>, paspauskite <strong>Pradėti iš naujo</strong>, kad atvertumėte naują užduotį su tuo pačiu klausimu."
+      ]
+    },
+    "cancel": {
+      "title": "Atšaukti tyrimą",
+      "steps": [
+        "Atidarykite tyrimą su <strong>Peržiūrėti santrauką</strong> arba <strong>Tęsti santrauką</strong>.",
+        "Prieš tyrimui prasidedant paspauskite <strong>Atmesti santrauką</strong>, o kai jis jau vyksta, – <strong>Atšaukti tyrimą</strong>.",
+        "Patvirtinkite su <strong>Atmesti</strong> arba <strong>Sustabdyti tyrimą</strong>."
+      ],
+      "after": [
+        "Sustabdymas užtrunka akimirką, o kortelėje atsiras <strong>Atšaukta</strong>, kai tai įvyks. Sustabdyto tyrimo tęsti negalima. Komandos savininkas ar administratorius taip pat gali atšaukti atvirą tyrimą iš DeepWater puslapio skiltyje <strong>Apps</strong>, jei jis trukdo pakeitimui ten."
+      ]
+    },
+    "words": {
+      "title": "Ką reiškia žodžiai",
+      "terms": [
+        {
+          "term": "Santraukos sutarimas",
+          "meaning": "Jūs arba agentas ir planuotojas dar tariatės, ką tirti."
+        },
+        {
+          "term": "Pradedama ir Tiriama",
+          "meaning": "Tyrimas pradėtas ir vyksta. Kol jis vyksta, etiketėje gali būti nurodytas dabartinis etapas, pavyzdžiui <strong>Ieškoma</strong>."
+        },
+        {
+          "term": "Paruošimas, Paieška, Tyrimas, Santraukos rengimas, Galutinės ataskaitos rengimas",
+          "meaning": "Vykstančio tyrimo etapai. Kiekvienas yra laukiantis, vykstantis, baigtas, nepavykęs, sustabdytas arba praleistas."
+        },
+        {
+          "term": "Baigta",
+          "meaning": "Rezultatas paruoštas."
+        },
+        {
+          "term": "Nebaigta",
+          "meaning": "Tyrimas baigėsi, nepabaigęs darbo."
+        },
+        {
+          "term": "Atšaukta",
+          "meaning": "Kas nors jį sustabdė."
+        }
+      ]
+    },
+    "good": {
+      "title": "Verta žinoti",
+      "items": [
+        "Agentas, turintis DeepWater, gali sutarti santrauką ir pradėti tyrimą jums. Jo tyrimas matomas tik tiems, kas mato pokalbį, ir negali būti paskelbtas. Galite perskaityti jo santrauką ir jį atšaukti.",
+        "Kai tyrimas pradedamas, kiti pokalbio dalyviai gali jį stebėti tik tada, jei gali matyti tai, iš ko jis sudarytas. Kas negali, mato, kad jis paslėptas.",
+        "Kiekviena komanda turi savo tyrimus. Perjungus komandą, matote tos komandos tyrimus.",
+        "Ataskaita parašoma pagal tai, ką rado DeepWater. Prieš veikdami pagal ją, patikrinkite šaltinius."
+      ]
+    }
+  }
+}

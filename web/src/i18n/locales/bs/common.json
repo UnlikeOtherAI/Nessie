@@ -70,6 +70,9 @@
         "crm": {
           "label": "CRM i kanali komunikacije s kupcima"
         },
+        "teamFinance": {
+          "label": "Finansije tima"
+        },
         "softwareFactory": {
           "label": "Softverska fabrika"
         },
@@ -103,9 +106,6 @@
         "industries": {
           "label": "Djelatnosti",
           "summary": "Escape sobe, restorani, arhitekti, građevinari, pivare i još mnogo toga."
-        },
-        "teamFinance": {
-          "label": "Finansije tima"
         }
       }
     },
@@ -151,6 +151,7 @@
       "title": "Rješenja",
       "sales": "Prodajni odjel",
       "crm": "CRM i kanali komunikacije s kupcima",
+      "teamFinance": "Finansije tima",
       "softwareFactory": "Softverska fabrika",
       "projectManagement": "Upravljanje projektima",
       "localAi": "Vlastiti AI modeli",
@@ -161,8 +162,7 @@
       "support": "Podrška kupcima",
       "sharedDocuments": "Zajednički dokumenti",
       "employees": "Digitalni zaposlenici",
-      "industries": "Djelatnosti",
-      "teamFinance": "Finansije tima"
+      "industries": "Djelatnosti"
     },
     "documentation": {
       "title": "Dokumentacija"

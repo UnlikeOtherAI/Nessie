@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Qué vas a hacer",
+    "text": [
+      "Conectarás Claude a Nessie, elegirás lo que puede hacer, le preguntarás qué proyectos tiene tu equipo y harás que cree una tarea. También verás dónde desconectarlo."
+    ],
+    "items": [
+      "Una cuenta de Nessie en un equipo que tenga al menos un proyecto cuyo tablero puedas modificar. Si no tienes ninguno, haz primero <project>tu primer proyecto</project>.",
+      "Una cuenta de Claude que te permita añadir un conector. En un plan Team o Enterprise, un propietario lo añade para todos; consulta <claude>conectar Claude</claude>.",
+      "Una organización que permita los programas conectados. Sus administradores pueden <organisation>desactivar esto</organisation>."
+    ]
+  },
+  "add": {
+    "title": "1. Añadir Nessie a Claude",
+    "steps": [
+      "En Claude en la web o en Claude Desktop, abre Personalizar › Conectores, selecciona Añadir y elige la opción de conector web personalizado. Claude muestra un formulario para el conector nuevo.",
+      "Ponle el nombre Nessie, escribe la dirección que aparece debajo de estos pasos como su URL y selecciona Continuar. Claude muestra la configuración que ha encontrado.",
+      "Elige Iniciar sesión ahora y Registrar automáticamente para el cliente OAuth, y termina de añadir el conector. Tu navegador abre Nessie."
+    ]
+  },
+  "allow": {
+    "title": "2. Permitir la conexión en Nessie",
+    "steps": [
+      "Si Nessie te pide dónde revisar la conexión, elige <strong>Continuar en el navegador</strong> e inicia sesión si te lo pide.",
+      "Si ves <strong>¿Qué equipo quieres conectar?</strong>, elige el equipo que tiene tu proyecto. Se abre la ventana <strong>Conectar un programa</strong>.",
+      "Comprueba la cuenta, el equipo y la dirección a la que volverás, y que los permisos incluyan <strong>Leer tableros</strong> y <strong>Modificar tableros</strong>. Deja las demás opciones como están.",
+      "Selecciona <strong>Permitir</strong>. Vuelves a Claude, que ahora tiene Nessie como conector."
+    ],
+    "after": [
+      "Permite una conexión solo cuando la acabas de iniciar tú mismo. Claude puede hacer entonces en este equipo lo que puede hacer tu propia cuenta, dentro de los permisos de esa pantalla."
+    ]
+  },
+  "ask": {
+    "title": "3. Pregunta por el trabajo de tu equipo",
+    "steps": [
+      "Inicia un chat nuevo en Claude y envía “Enumera mis proyectos de Nessie”. Si Claude te pide permiso antes de usar una herramienta, permítelo. La respuesta nombra los proyectos que puedes ver en ese equipo."
+    ]
+  },
+  "change": {
+    "title": "4. Haz que Claude cree una tarea",
+    "steps": [
+      "En el mismo chat, envía “Crea una tarea llamada Contratar al limpiador de ventanas en el proyecto Reforma de la tienda”, usando el nombre de uno de tus propios proyectos. Claude dice qué tarea ha creado.",
+      "En Nessie, abre el tablero de ese proyecto. La tarea nueva está ahí, y tu equipo la ve como cualquier otra."
+    ]
+  },
+  "disconnect": {
+    "title": "5. Encuentra dónde desconectarlo",
+    "steps": [
+      "En Nessie, abre el menú de la cuenta, elige <strong>Tus ajustes</strong> › <strong>Seguridad</strong> y selecciona <strong>Nessie MCP</strong>. La lista se titula <strong>Programas conectados como tú</strong>.",
+      "Busca Claude en la lista. <strong>Revocar</strong> en su fila pone fin a su acceso de inmediato, sin volver a preguntar, así que pulsa solo cuando quieras desconectarlo."
+    ]
+  },
+  "check": {
+    "title": "Comprueba que funcionó",
+    "text": [
+      "La tarea está en el tablero del proyecto, y Claude aparece en <strong>Programas conectados como tú</strong> como <strong>Activa</strong>.",
+      "Si Nessie dice <strong>Esta solicitud de conexión ha caducado o ya se respondió.</strong>, la pantalla de aprobación esperó más de diez minutos o ya se usó. Empieza de nuevo desde Claude. Si Claude dice que falta un permiso, revoca la conexión, conéctate otra vez y marca ese permiso. Consulta <trouble>si algo sale mal</trouble>."
+    ]
+  },
+  "next": {
+    "title": "Qué sigue",
+    "items": [
+      "Consulta <can>lo que puede hacer una aplicación conectada</can>.",
+      "Conecta <chatgpt>ChatGPT</chatgpt> en lugar de Claude, o también.",
+      "<teams>Añade otro equipo</teams> a la conexión."
+    ]
+  }
+}

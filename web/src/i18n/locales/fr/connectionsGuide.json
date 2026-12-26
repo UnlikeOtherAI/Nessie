@@ -1,0 +1,165 @@
+{
+  "purpose": {
+    "title": "À quoi cela sert",
+    "text": [
+      "Les administrateurs décident de ce que l’entreprise a connecté pour ses agents, des applications que les personnes peuvent ou doivent connecter, et des outils connectés que les agents peuvent utiliser. Cette page couvre ces tâches. Pour connecter un service pour vous-même, voir <connectApp>Connecter un service dans Applications</connectApp>."
+    ]
+  },
+  "where": {
+    "title": "Où le trouver",
+    "items": [
+      "<strong>Admin</strong> → <strong>Connexions de l’entreprise</strong> : boîtes aux lettres partagées, page d’accueil du navigateur et applications verrouillées. Réservé aux propriétaires et administrateurs de l’organisation.",
+      "<strong>Admin</strong> → <strong>Applications</strong> : verrouiller une application ou l’imposer.",
+      "<strong>Admin</strong> → <strong>Avancé</strong> → <strong>Registre des outils</strong> : approuver ou désactiver des outils. Réservé aux propriétaires et administrateurs de l’organisation."
+    ]
+  },
+  "company": {
+    "title": "Voir ce que l’entreprise a connecté",
+    "text": [
+      "Sous <strong>Comptes</strong>, <strong>Connexions de l’entreprise</strong> liste les comptes de l’équipe dans laquelle vous travaillez et ceux de toute l’organisation. Chaque ligne indique à qui appartient le compte."
+    ],
+    "steps": [
+      "Ouvrez <strong>Admin</strong> → <strong>Connexions de l’entreprise</strong>.",
+      "Sélectionnez un compte pour ouvrir sa page.",
+      "Utilisez <strong>Agents autorisés</strong> pour choisir les agents qui peuvent travailler avec lui, <strong>Vérifier l’accès</strong> pour tester un agent étape par étape, et <strong>Utilisé dans</strong> pour voir ce qui cesserait de fonctionner si le compte était supprimé."
+    ],
+    "after": [
+      "Pour voir les connexions d’une autre équipe, changez d’équipe. Si une connexion cesse de fonctionner, voir <repair>Réparer ou déconnecter un service</repair>."
+    ]
+  },
+  "mailbox": {
+    "title": "Connecter une boîte aux lettres partagée",
+    "text": [
+      "Une boîte aux lettres partagée est une adresse comme support@ ou hello@ que l’équipe utilise déjà. Les agents la lisent et y répondent directement ; rien n’est copié dans Nessie."
+    ],
+    "steps": [
+      "Ouvrez <strong>Admin</strong> → <strong>Connexions de l’entreprise</strong> et trouvez <strong>Boîtes aux lettres partagées pour</strong> votre équipe.",
+      "Saisissez l’adresse de la boîte aux lettres et continuez. Nessie recherche les réglages du serveur de messagerie. Connectez-vous avec le fournisseur, ou saisissez le mot de passe ou le mot de passe d’application demandé.",
+      "Ouvrez la nouvelle boîte aux lettres dans la liste et activez les agents qui peuvent l’utiliser."
+    ],
+    "after": [
+      "Un agent doit aussi avoir activé les outils de messagerie dans sa propre liste d’outils. L’accès à une boîte aux lettres indique laquelle il peut utiliser ; l’interrupteur d’outil indique s’il peut utiliser les boîtes aux lettres en général.",
+      "Une adresse e-mail d’entreprise fournie par Nessie se configure ailleurs ; voir <emailAddresses>Adresses e-mail de l’entreprise</emailAddresses>. Pour les comptes Gmail et Drive, voir <google>Google Workspace</google>."
+    ]
+  },
+  "browser": {
+    "title": "Définir la page d’accueil du navigateur cloud",
+    "text": [
+      "Nessie fournit le navigateur cloud ; il n’y a aucun compte à connecter. La section <strong>Navigateur</strong> de <strong>Connexions de l’entreprise</strong> indique si les navigateurs cloud sont connectés et, si un prix est défini, le coût d’une minute."
+    ],
+    "steps": [
+      "Dans la section <strong>Navigateur</strong>, trouvez <strong>Page d’accueil pour toute l’organisation</strong> ou la page d’accueil de votre équipe.",
+      "Saisissez une adresse web publique. Un navigateur s’ouvre à cette adresse avant qu’un agent aille ailleurs. Laissez le champ vide pour suivre le niveau supérieur."
+    ],
+    "after": [
+      "Le temps de navigation se paie avec des crédits prépayés ; voir <billing>Crédits et facturation</billing>. Pour utiliser un navigateur avec un agent, voir <browsers>Navigateurs</browsers>."
+    ]
+  },
+  "locked": {
+    "title": "Verrouiller une application",
+    "text": [
+      "Les membres ne peuvent pas connecter eux-mêmes une application verrouillée. Les comptes déjà connectés continuent de fonctionner jusqu’à ce que quelqu’un les supprime."
+    ],
+    "steps": [
+      "Ouvrez <strong>Applications</strong>, ouvrez l’application et allez dans <strong>Gérer</strong>.",
+      "Appuyez sur <strong>Verrouiller pour votre organisation</strong> et confirmez."
+    ],
+    "after": [
+      "Les applications que vous avez verrouillées figurent sous <strong>Applications verrouillées</strong> dans <strong>Connexions de l’entreprise</strong>, où vous pouvez les déverrouiller. Les personnes qui administrent une instance Nessie peuvent aussi verrouiller une application pour toutes les organisations de cette instance, et seules elles peuvent lever ce verrou.",
+      "Une application qui indique qu’elle est bloquée pour votre organisation ne peut pas du tout être connectée."
+    ]
+  },
+  "required": {
+    "title": "Imposer une application",
+    "text": [
+      "Chaque personne est invitée à connecter une application imposée avec son propre compte. Les propriétaires et administrateurs d’une équipe peuvent imposer une application à leur équipe. Les propriétaires et administrateurs de l’organisation peuvent aussi l’imposer à toute l’organisation ou à un projet."
+    ],
+    "steps": [
+      "Ouvrez <strong>Applications</strong> et ouvrez l’application.",
+      "Si l’application a déjà un compte, ouvrez <strong>Comptes</strong>. Sinon, appuyez sur <strong>Connecter pour vous</strong> et laissez <strong>Qui peut l’utiliser</strong> sur <strong>Vous seul</strong>.",
+      "Activez <strong>Obligatoire pour toute l’équipe</strong>, <strong>Obligatoire pour toute l’organisation</strong> ou <strong>Obligatoire pour un projet</strong>. Pour un projet, choisissez-le d’abord.",
+      "Si vous le souhaitez, modifiez la <strong>Priorité</strong>. Les numéros les plus bas apparaissent en premier."
+    ],
+    "after": [
+      "L’interrupteur est enregistré immédiatement, que vous connectiez ou non l’application vous-même ensuite. Les applications intégrées à Nessie ne peuvent pas être imposées.",
+      "Une personne qui n’a pas connecté une application imposée voit <strong>Actions requises</strong> lorsqu’elle se connecte ou actualise la page, avec <strong>Connecter</strong> à côté de chaque application. Elle peut fermer cet écran, et le reverra. Une exigence de projet atteint les membres de ce projet. Les invités ne sont pas sollicités."
+    ]
+  },
+  "registry": {
+    "title": "Parcourir le registre des outils",
+    "text": [
+      "Le registre liste chaque outil qu’un agent peut recevoir : ceux que Nessie fournit, ceux qui viennent d’applications connectées et ceux d’une session jumelée."
+    ],
+    "steps": [
+      "Ouvrez <strong>Admin</strong> → <strong>Avancé</strong> → <strong>Registre des outils</strong>.",
+      "Affinez la liste avec les onglets <strong>Tous</strong>, <strong>Intégrés</strong>, <strong>Personnalisé</strong>, <strong>Applications</strong> et <strong>Session</strong>, le filtre d’état ou <strong>Rechercher des outils</strong>.",
+      "Sélectionnez un outil pour lire ce qu’il fait et les agents qui peuvent l’utiliser."
+    ]
+  },
+  "approve": {
+    "title": "Approuver ou désactiver un outil connecté",
+    "text": [
+      "Un outil provenant d’une application connectée pour une équipe, un projet ou une organisation attend une vérification avant qu’un agent puisse l’appeler. Si l’application modifie plus tard ce que fait un outil, il attend de nouveau. Les outils intégrés ne sont pas vérifiés ici."
+    ],
+    "steps": [
+      "Dans le registre, choisissez <strong>En attente de vérification</strong> dans le filtre d’état.",
+      "Ouvrez un outil, lisez ce qu’il fait, et appuyez sur <strong>Approuver</strong> ou <strong>Désactiver</strong>.",
+      "Pour en décider plusieurs à la fois, cochez-les dans la liste, appuyez sur <strong>Examiner les outils sélectionnés</strong>, puis sur <strong>Approuver la sélection</strong> ou <strong>Désactiver la sélection</strong>."
+    ],
+    "after": [
+      "Vérifiez ce que fait chaque outil avant de l’approuver. Certains peuvent modifier ou supprimer des données. Aucun agent ne peut appeler un outil désactivé. L’onglet <strong>Gérer</strong> d’une application propose aussi d’examiner ses nouvelles capacités."
+    ]
+  },
+  "agents": {
+    "title": "Choisir les agents qui reçoivent un outil",
+    "text": [
+      "Approuver un outil ne le donne pas toujours à un agent. La suite dépend de ce qu’indique la page de l’outil sous <strong>Accès des agents</strong>."
+    ],
+    "items": [
+      "Si l’outil est désactivé par défaut, activez la ligne de chaque agent qui doit l’avoir. Désactiver une ligne ne retire que cette autorisation.",
+      "Sinon, choisissez l’outil sur la page de chaque agent, avec le reste de ses outils. Voir <agentAccess>Donner accès à un agent</agentAccess>."
+    ],
+    "after": [
+      "La page d’une application indique qui peut l’utiliser sous <strong>Agents autorisés</strong>. L’assistant personnel dispose toujours de chaque outil intégré auquel il a droit."
+    ]
+  },
+  "overrides": {
+    "title": "Voir ce qu’une équipe fixe pour elle-même",
+    "text": [
+      "Ouvrez <strong>Admin</strong> → <strong>Équipes</strong>, ouvrez l’équipe et choisissez <strong>Remplacements</strong>. Il affiche les valeurs en vigueur pour l’équipe, y compris <strong>Boîtes connectées</strong>, <strong>Accès navigateur</strong> et <strong>Page d’accueil</strong>. Chaque ligne ouvre la page où le réglage se modifie. L’onglet n’est rempli que pour l’équipe dans laquelle vous travaillez. Voir <teams>Équipes et votre organisation</teams>."
+    ]
+  },
+  "words": {
+    "title": "Le sens des termes",
+    "terms": [
+      {
+        "term": "En attente de vérification",
+        "meaning": "L’outil attend un administrateur. Aucun agent ne peut encore l’appeler."
+      },
+      {
+        "term": "Active",
+        "meaning": "L’outil est approuvé ou fourni avec Nessie. Un agent qui le reçoit peut l’appeler."
+      },
+      {
+        "term": "Désactivé",
+        "meaning": "Aucun agent ne peut appeler l’outil."
+      },
+      {
+        "term": "Verrouillée",
+        "meaning": "Les membres ne peuvent pas connecter l’application eux-mêmes. Les comptes existants continuent de fonctionner."
+      },
+      {
+        "term": "Obligatoire",
+        "meaning": "Chaque personne concernée par l’exigence est invitée à connecter son propre compte."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bon à savoir",
+    "items": [
+      "Les connexions de l’entreprise sont les services auxquels l’entreprise s’est connectée. Applications est le catalogue des services qui peuvent être connectés.",
+      "Les connexions d’une autre équipe ne s’affichent pas tant que vous n’avez pas changé d’équipe.",
+      "Imposer une application ne la connecte pour personne : chacun se connecte avec son propre compte."
+    ]
+  }
+}

@@ -30,7 +30,7 @@
     "items": [
       "<strong>Admin</strong> › <strong>KI-modeller</strong> › <strong>KI på folks egne maskiner</strong>: om folk i det hele tatt kan bruke KI på sine egne maskiner. Bare eiere og administratorer i organisasjonen.",
       "På Mac og Windows åpner du Nessie Computer, velger teamet øverst og åpner deretter fanen <strong>KI</strong>. Finn Claude Code og Codex under <strong>På denne datamaskinen</strong>, og serverne under <strong>Modellservere</strong>.",
-      "Agentens fane <strong>Innstillinger</strong> › <strong>Modell</strong>, under <strong>Dine maskiner</strong>: der du velger den.",
+      "Agentens fane <strong>Om</strong> › <strong>Modell</strong>, under <strong>Dine maskiner</strong>: der du velger den.",
       "<strong>Dine innstillinger</strong> › <strong>Tilkoblede kontoer</strong> › <strong>KI-inferensleverandør</strong>: hver maskins lokale modeller, med <strong>Pause lokale modeller</strong> og <strong>Koble fra lokale modeller</strong>."
     ]
   },
@@ -63,8 +63,8 @@
     "steps": [
       "Logg inn i Codex eller Claude Code én gang på maskinen: kjør <code>codex</code> eller <code>claude</code> i en terminal.",
       "Åpne Nessie Computer, velg teamet og åpne <strong>KI</strong>. Under <strong>På denne maskinen</strong> viser programmet kontoen det er innlogget med, og bryteren er på.",
-      "I Nessie åpner du agentens <strong>Innstillinger</strong> › <strong>Modell</strong>. Under <strong>Dine maskiner</strong> velger du <strong>Codex på</strong> eller <strong>Claude Code på</strong> og maskinens navn.",
-      "Les merknaden under feltet – forespørslene og svarene dine går til OpenAI eller Anthropic under din plan – og lagre."
+      "I Nessie åpner du agentens fane <strong>Om</strong> › <strong>Modell</strong>. Under <strong>Dine maskiner</strong> velger du <strong>Codex på</strong> eller <strong>Claude Code på</strong> og maskinens navn.",
+      "Les notatet under feltet: forespørslene og svarene dine går til OpenAI eller Anthropic under planen din. Valget lagres av seg selv."
     ],
     "after": [
       "Mer detaljer, inkludert hva du gjør når du er logget ut: <agents>Kjør den på Codex eller Claude Code</agents>."
@@ -112,19 +112,19 @@
   "choose": {
     "title": "Velg den for en agent",
     "steps": [
-      "Åpne agentens fane <strong>Innstillinger</strong> og gå til <strong>Modell</strong>.",
+      "Åpne agentens fane <strong>Om</strong> og gå til <strong>Modell</strong>.",
       "Åpne modellfeltet. Under <strong>Dine maskiner</strong> velger du modellen; en modell fra en server du har lagt til, er oppkalt etter serveren, for eksempel «Studio GPU · qwen3:8b». Å skrive i feltet søker etter begge navnene.",
-      "Lagre. Agentens side viser da hvor den kjører."
+      "Valget lagres av seg selv."
     ],
     "after": [
-      "Det finnes ingen godkjenning på maskinen: å velge og lagre er godkjenningen, og bare maskinens eier kan gjøre det."
+      "Det finnes ingen godkjenning på maskinen: å velge modellen er godkjenningen, og bare eieren av maskinen kan gjøre det."
     ]
   },
   "check": {
     "title": "Sjekk at det fungerer",
     "steps": [
       "Still agenten et kort spørsmål i samtalen.",
-      "Kontroller at den svarer, og at samtalens topptekst eller siden dens nevner maskinen den kjører på.",
+      "Sjekk at den svarer. Pek på prikken ved siden av agentens navn i samtalen: den viser <strong>Lokal modell på nett</strong>.",
       "Hvis den ikke svarer, les meldingen under modellfeltet, maskinens <strong>KI som kjører på denne maskinen</strong> i <strong>Admin</strong> › <strong>Maskiner</strong>, og <strong>KI-inferensleverandør</strong> i innstillingene dine. Ordene forklares nedenfor."
     ],
     "after": [
@@ -136,6 +136,25 @@
     "text": [
       "En teamagent som kjører på maskinen din, svarer dine teamkolleger bare mens du deler den maskinen med alle i teamet: <strong>Alle i</strong> teamet ditt, i maskinens meny <strong>Tilgang</strong> i maskinlisten eller på fanen <strong>Personer</strong>. Teamkollegene dine ser da «Kjører på» maskinen, delt med teamet ditt. Slår du av delingen, venter neste melding deres på deg.",
       "Alle deler maskinens kapasitet. En modellserver besvarer én forespørsel om gangen, med mindre eieren øker den grensen. Claude Code eller Codex på en maskin besvarer fire samtidig, og en ChatGPT-plan to. Forespørsler utover det venter på tur; ingen går først."
+    ]
+  },
+  "pause": {
+    "title": "Pause, gjenoppta eller koble fra",
+    "text": [
+      "Bruk dette når du vil at en maskins modeller skal være for ditt eget arbeid, eller når agentene skal slutte å bruke dem."
+    ],
+    "steps": [
+      "Åpne <strong>Dine innstillinger</strong> › <strong>Tilkoblede kontoer</strong> › <strong>KI-inferensleverandør</strong> og finn maskinen under <strong>Lokal Ollama</strong>. Modeller fra dine andre modelltjenere står der også.",
+      "Trykk på <strong>Pause lokale modeller</strong>. Nessie slutter å sende forespørsler til alle lokale modeller på den maskinen til du gjenopptar.",
+      "Trykk på <strong>Gjenoppta lokale modeller</strong> når maskinen er klar til å ta imot forespørsler igjen."
+    ],
+    "items": [
+      "<strong>Koble fra lokale modeller</strong> ber deg bekrefte. Agentene slutter da å bruke den maskinens lokale modeller, og maskinen forblir koblet til Nessie med de andre tillatelsene sine. Raden står da på <strong>Tilbakekalt — koble den til igjen før en agent kan bruke den.</strong>",
+      "Under <strong>Avansert</strong> angir <strong>Forespørsler samtidig</strong> hvor mange forespørsler maskinen svarer på samtidig, fra 1 til 16. Alle lokale modellene deler dette tallet.",
+      "De samme kontrollene finnes på maskinens egen side: <strong>Admin</strong> › <strong>Maskiner</strong>, åpne maskinen, og deretter <strong>Slå dem av eller på</strong> under <strong>KI som kjører på denne maskinen</strong>. Claude Code og Codex har pause- og frakoblingsknapper der.",
+      "I telefon- og nettbrettappene finner du dem under <strong>Admin</strong> › <strong>KI-modeller</strong>.",
+      "ChatGPT-planer har egne knapper for <strong>Pause ChatGPT</strong> og <strong>Koble ChatGPT fra Nessie</strong>.",
+      "Hvis <strong>Gjenoppta lokale modeller</strong> er nedtonet og raden sier <strong>Bekreft på denne maskinen at den forrige Ollama-forespørselen har stoppet før du gjenopptar lokale modeller.</strong>, kunne ikke Nessie se om en tidligere forespørsel ble avsluttet. Sørg for at den har stoppet, for eksempel ved å avslutte Ollama og åpne det igjen, kjør deretter denne kommandoen på maskinen og gjenoppta."
     ]
   },
   "words": {
@@ -195,7 +214,7 @@
       "Velg <strong>Legg til en ChatGPT-plan</strong>. Gi tilkoblingen et navn du kjenner igjen, for eksempel «ChatGPT OR Main» eller «Jobbkonto».",
       "Velg <strong>Logg inn med ChatGPT</strong> og følg eventuell bekreftelse som vises av den installerte versjonen.",
       "Nettleseren din åpner OpenAIs innlogging. Velg kontoen med planen du vil bruke, og fullfør innloggingen.",
-      "Gå tilbake til Nessie Computer. Når planen viser <strong>Innlogget</strong>, åpne Nessies <strong>Dine innstillinger</strong> › <strong>Tilkoblede kontoer</strong> › <strong>KI-planer</strong>.",
+      "Gå tilbake til Nessie Computer. Når planen viser <strong>Innlogget</strong>, åpner du Nessies <strong>Dine innstillinger</strong> › <strong>Tilkoblede kontoer</strong> › <strong>KI-inferensleverandør</strong>.",
       "Finn den navngitte ChatGPT-tilkoblingen din og velg dens <strong>Modell</strong>. Listen kommer fra kontoen som er innlogget på maskinen din; Sol, Terra eller Luna vises for eksempel bare hvis kontoen tilbyr dem."
     ],
     "after": [
@@ -210,10 +229,12 @@
     "title": "Lokal diktering på engelsk",
     "text": [
       "I den opprinnelige Nessie-appen åpner du <strong>Admin</strong> › <strong>KI-modeller</strong> › <strong>Tale og lyd</strong>. Hvis <strong>Lokal engelsk diktering</strong> er tilgjengelig på enheten din, laster du ned modellen og gir mikrofontilgang når du tar opp for første gang. Bruk mikrofonen i en samtale for å diktere, og gå gjennom teksten før du sender.",
+      "Modellen er en nedlasting på 663 MB og bare engelsk. Den krever minst 2 GB ledig plass og en 64-bits enhet med minst 8 GB minne. På en enhet som ikke oppfyller dette, sier appen det og tilbyr ikke nedlastingen.",
       "På Mac- og Windows-bygg med <strong>Nessie-diktering</strong> i avatar-menyen velger du den for å åpne dikteringsvinduet. På Mac kan du også se under <strong>Nessie</strong> › <strong>Verktøy</strong> etter <strong>Diktering</strong>. Bruk en opprinnelig app for å sette opp lokal diktering fra nettleseren.",
       "Gjenkjenningen kjører på enheten din. En nedlasting fortsetter mens appen er åpen og fortsetter når du åpner den igjen. Appen kontrollerer filene før den gjør modellen tilgjengelig.",
       "Når lokal diktering er av, sender teamets modell opptaket ditt til teamets taletjeneste. Se gjennom teksten før du sender den.",
-      "På en telefon eller et nettbrett kan du fjerne den nedlastede modellen på samme side for å frigjøre plass, og laste den ned igjen senere."
+      "På en telefon eller et nettbrett har <strong>Tale og lyd</strong> <strong>Åpne diktering og historikk</strong>. Den åpner skjermbildet <strong>Diktering</strong>, der du laster ned modellen og slår diktering av eller på med <strong>Aktiver diktering</strong>.",
+      "På Mac og Windows velger du <strong>Slå av lokal diktering</strong> under <strong>Tale og lyd</strong> for å slutte å bruke modellen, og <strong>Slå på lokal diktering</strong> for å gå tilbake. For å slette en nedlastet modell åpner du <strong>Innstillinger</strong> › <strong>Modeller</strong> i Diktering-vinduet og trykker på <strong>Fjern</strong> ved siden av den."
     ]
   },
   "article": {
@@ -228,6 +249,54 @@
       "Hvis den installerte Nessie-appen tilbyr <strong>Tastaturoppsett</strong> i Diktering, laster du ned modellen og gir mikrofontilgang i Nessie først. Åpne <strong>Tastaturoppsett</strong> for å aktivere tastaturet.",
       "På Android aktiverer du <strong>Nessie-diktering</strong> i telefonens tastaturinnstillinger og velger det i et tekstfelt. Trykk på <strong>Dikter</strong>, snakk og trykk deretter på <strong>Stopp og sett inn</strong>. Hvis du ser <strong>Tillat mikrofon</strong> eller <strong>Konfigurer diktering</strong>, åpner du det for å fullføre oppsettet i Nessie.",
       "På iPhone legger du til <strong>Nessie-diktering</strong> under <strong>Innstillinger</strong> › <strong>Generelt</strong> › <strong>Tastatur</strong> › <strong>Tastaturer</strong>, og slår på <strong>Tillat full tilgang</strong> for diktering. Velg det med globustasten i et vanlig tekstfelt. Velg <strong>Dikter i Nessie</strong>, ta opp i Nessie, gå tilbake og trykk på transkripsjonen innen to minutter for å sette den inn."
+    ]
+  },
+  "computerKeyboard": {
+    "title": "Bruk telefonen som tastatur for en datamaskin",
+    "text": [
+      "Snakk eller skriv på telefonen, så vises ordene i hvilken app som har fokus på en datamaskin. En Android-telefon kobler til via Bluetooth, akkurat som et tastatur. En iPhone eller iPad sender teksten over det lokale nettverket ditt til Nessies diktatvindu på en Mac eller Windows-PC.",
+      "Åpne skjermbildet for diktering i Nessie-appen: <strong>Admin</strong> › <strong>KI-modeller</strong> › <strong>Tale og lyd</strong> › <strong>Åpne diktering og historikk</strong>. Trykk deretter på <strong>Maskintastatur</strong>.",
+      "For å diktere må du <dictation>laste ned den engelske modellen</dictation> på telefonen først. Du kan skrive uten den."
+    ]
+  },
+  "computerKeyboardAndroid": {
+    "title": "Android: koble til via Bluetooth",
+    "text": [
+      "Du trenger Android 9 eller nyere og en datamaskin med Bluetooth. Du installerer ingenting på datamaskinen."
+    ],
+    "steps": [
+      "Slå på Bluetooth på telefonen og på datamaskinen.",
+      "På skjermbildet <strong>Maskintastatur</strong> trykker du på <strong>Start tastatur</strong> og tillater tillatelsene Android spør etter.",
+      "For en datamaskin du ikke har paret med, trykker du på <strong>Gjør synlig i 2 minutter</strong>, legger til telefonen i datamaskinens Bluetooth-innstillinger og godkjenner paringsspørsmålene.",
+      "Tilbake i Nessie velger du datamaskinen din fra listen.",
+      "På datamaskinen velger du det amerikanske tastaturoppsettet og slår av Caps Lock og inndatametoder. Slå deretter på <strong>Jeg valgte standard amerikansk tastaturoppsett, slo av Caps Lock og deaktiverte inndatametoder på denne maskinen.</strong>",
+      "Klikk i tekstfeltet på datamaskinen.",
+      "Hold den store knappen for å snakke, eller trykk for å starte og trykk igjen for å avslutte. Kontroller og rediger teksten i boksen, og trykk deretter på <strong>Skriv på maskin</strong>."
+    ],
+    "items": [
+      "Bare de utskrivbare tegnene i det amerikanske oppsettet kan skrives. Hvis teksten inneholder aksenter, emojier, linjeskift eller tabulatorer, sendes ingenting.",
+      "<strong>Enter</strong>, <strong>Backspace</strong>, <strong>Tab</strong>, <strong>Esc</strong> og piltastene trykker de tastene på datamaskinen.",
+      "Hold skjermen åpen mens du skriver. Nessie kan ikke se feltet på datamaskinen, så kontroller det før du sender noe en gang til."
+    ]
+  },
+  "computerKeyboardIphone": {
+    "title": "iPhone og iPad: skriv over nettverket ditt",
+    "text": [
+      "Du trenger en Mac eller Windows-PC med Nessies diktatvindu, på samme Wi-Fi-nettverk som telefonen. Se <desktop>Nessie-skrivebordsappen</desktop>."
+    ],
+    "steps": [
+      "Åpne Diktering-vinduet på datamaskinen og gå til <strong>Innstillinger</strong> › <strong>Telefon</strong>. Slå på <strong>Telefon som tastatur</strong> og trykk på <strong>Vis paringskode</strong>.",
+      "På telefonens skjermbilde <strong>Maskintastatur</strong> trykker du på <strong>Skann paringskode</strong> og retter kameraet mot koden.",
+      "Hvis du ikke kan skanne den, trykker du på <strong>Skriv inn kode manuelt</strong> og velger datamaskinen. Kontroller at begge skjermene viser samme fingeravtrykk, skriv inn den 6-sifrede koden og trykk på <strong>Par</strong>.",
+      "Klikk i tekstfeltet på datamaskinen.",
+      "Hold den store knappen for å snakke, eller trykk for å starte og trykk igjen for å avslutte. Teksten skrives på datamaskinen så snart den er gjenkjent. Du kan også skrive i boksen og trykke på <strong>Skriv på maskin</strong>."
+    ],
+    "items": [
+      "Hver paringskode fungerer én gang, i to minutter. Tillat lokal nettverkstilgang på telefonen når den spør.",
+      "På en Mac må du tillate appen under <strong>Systeminnstillinger</strong> › <strong>Personvern og sikkerhet</strong> › <strong>Tilgjengelighet</strong>, ellers kan den ikke skrive.",
+      "Teksten går til appen som er foran på datamaskinen, aldri inn i Nessie selv. Den går via utklippstavlen på datamaskinen, som beholder den etterpå.",
+      "Talen din gjøres om til tekst på telefonen, og teksten går rett til datamaskinen over nettverket ditt.",
+      "For å fjerne paringen trykker du på <strong>Glem maskinen</strong> på telefonen, eller <strong>Fjern</strong> ved siden av telefonen under <strong>Sammenkoblede telefoner</strong> på datamaskinen."
     ]
   },
   "dictationAppearance": "Velg et tema under Dine innstillinger → Utseende → Farger på Windows og Mac. Dikteringsvinduet og opptakslinjen oppdateres mens de er åpne. Diktering bruker også samme tema når du åpner den fra Nessie på iOS eller Android.",
@@ -251,7 +320,7 @@
     ],
     "after": [
       "Bruk <strong>Historikk</strong> for å finne og kopiere en transkripsjon. Hvis du vil endre hvor lenge den beholdes, åpner du <strong>Innstillinger</strong>. På støttede Apple-bygg viser historiesiden om teksten synkroniseres gjennom iCloud. Slettinger synkroniseres også. Lyden blir på enheten.",
-      "På Mac og Windows kan kompatible lokale apper bruke dikteringstjenesten. Under <strong>Tale og lyd</strong> › <strong>Andre apper</strong> slår du av tilgangen eller oppretter en ny nøkkel."
+      "På Mac og Windows kan kompatible lokale apper bruke diktatjenesten. Åpne <strong>Tale og lyd</strong> og finn <strong>Andre apper på denne maskinen</strong>. Slå av <strong>Del med andre apper</strong> for å slutte å dele, eller velg <strong>Lag en ny nøkkel</strong> for å stenge av apper som bruker den nåværende. <strong>Vis tilgangsnøkkel</strong> viser nøkkelen."
     ],
     "text": [
       "Når du ser <strong>Aktiver i alle apper</strong> på Mac eller Windows, kan du sette opp diktering i appen ved markøren."

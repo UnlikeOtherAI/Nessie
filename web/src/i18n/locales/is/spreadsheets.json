@@ -30,15 +30,44 @@
         "Til að nota töflureikninn sem lista með slegnum dálkum skaltu velja <strong>Make a table from this</strong>. <tables>Flyttu hann inn í Tables</tables> til að vinna með sérstakt afrit af síðustu vistuðu útgáfu hans."
       ]
     },
+    "openFile": {
+      "title": "Opnaðu skrá sem er þegar í Skjölum",
+      "text": [
+        "Skrá af gerðinni .xlsx, .csv eða .tsv getur verið í Skjölum sem skrá en ekki sem spreadsheet, til dæmis skrá sem var vistuð úr samtali. Þú getur lesið hana þar og gert hana að spreadsheet til að geta breytt henni."
+      ],
+      "steps": [
+        "Opnaðu valmynd skrárinnar, eða opnaðu skrána.",
+        "Veldu <strong>Opna sem spreadsheet</strong>. Nessie les skrána og opnar nýtt spreadsheet í sömu möppu."
+      ],
+      "after": [
+        "Upprunalega skráin er áfram þar sem hún er, óbreytt. Þetta er ólíkt því að sækja skrá af tölvunni þinni: það býr til spreadsheet strax. Til að velja skrá fyrir eina möppu, hægrismelltu á autt svæði í möppunni og veldu <strong>Úr .xlsx, .csv eða .tsv</strong>.",
+        "Þú þarft að geta breytt möppunni. Gömul .xls-skrá hefur valkostinn grána: vistaðu hana sem .xlsx og hladdu henni upp."
+      ]
+    },
     "edit": {
       "title": "Vinna í töflureikninum",
       "items": [
         "<strong>Formúlur og snið.</strong> Formúlur, talnasnið, letur, litir, rammar, frystar raðir og dálkar og mörg blöð í sama spreadsheet virka. <strong>Snið</strong> sýnir eða felur sniðstikuna.",
         "<strong>Raða.</strong> Veldu reitasvið og ýttu á <strong>Raða…</strong>. Raðaðu eftir einum eða fleiri dálkum og hakaðu við <strong>Gögnin eru með hausröð</strong> svo fyrirsagnir haldist efst.",
-        "<strong>Sía.</strong> <strong>Sía</strong> bætir síu við hvern dálk. Síaðu eftir gildum sem þú merkir við eða skilyrði eins og <strong>Stærra en</strong> eða <strong>Texti inniheldur</strong>. Stikan fyrir ofan töfluna sýnir virkar síur; <strong>Hreinsa allt</strong> fjarlægir þær.",
+        "<strong>Sía.</strong> <strong>Sía</strong> bætir síu við hvern dálk. Síaðu eftir gildunum sem þú hakar við, eða eftir skilyrði eins og <strong>Stærra en</strong> eða <strong>Texti inniheldur</strong>. Ræman fyrir ofan töfluna sýnir síurnar í notkun; <strong>Hreinsa allt</strong> fjarlægir þær. Eftir að gildi breytast athugar <strong>Beita aftur</strong> línurnar aftur með síunum.",
         "<strong>Finna og skipta út.</strong> Leitaðu í þessu blaði, öllum blöðum eða reitasviði og veldu hvort hástafir skipti máli, hvort samsvörun nái til heilra reita, hvort leitað sé í formúlum eða hvort reglulegar segðir séu notaðar.",
         "<strong>Heilskjár.</strong> Lætur töfluna fylla gluggann.",
         "<strong>Í síma eða spjaldtölvu.</strong> Í forritunum ýtirðu á reit til að velja hann og aftur til að breyta honum. Dragðu kringlóttu handföngin til að velja svið eða ýttu á haus til að velja heila línu eða dálk. Þegar þú skrifar formúlu setur snerting á reit vistfang hans inn. Til að breyta breidd dálks velurðu dálkinn og dregur handfangið á haus hans."
+      ]
+    },
+    "formulas": {
+      "title": "Notaðu formúlur og mörg blöð",
+      "text": [
+        "Skrifaðu formúlu í reit eða formúlustikuna fyrir ofan töfluna, byrjandi á =. Hún getur vísað í reiti á öðrum blöðum."
+      ],
+      "items": [
+        "<strong>Í vafra.</strong> Flipana neðst eru blöðin. Notaðu plúshnappinn til að bæta við blaði, og tvísmelltu á flipa til að endurnefna hann.",
+        "Hægrismelltu á flipa, eða ýttu á örina hans, til að færa blaðið til vinstri eða hægri, endurnefna það, breyta lit þess, afrita það, fela það eða eyða því. Síðasta sýnilega blaðið er ekki hægt að fela eða eyða.",
+        "Blaðalistahnappurinn við hliðina á plúsnum sýnir öll blöð. Veldu falið blað þar til að sýna það aftur.",
+        "<strong>Í forritunum.</strong> <strong>Blöð</strong> undir töflunni inniheldur <strong>Bæta við blaði</strong>, <strong>Endurnefna…</strong>, <strong>Afrita</strong>, <strong>Litur flipa</strong>, <strong>Færa til vinstri</strong>, <strong>Færa til hægri</strong>, <strong>Fela</strong>, <strong>Sýna</strong> og <strong>Eyða</strong>."
+      ],
+      "after": [
+        "Forritin reikna ekki formúlur sjálf. Formúla sem þú skrifar þar birtist eins og þú skrifaðir hana þangað til Nessie sendir niðurstöðuna til baka, þannig að meðan þú ert án nettengingar helst hún þannig."
       ]
     },
     "together": {

@@ -1,0 +1,95 @@
+{
+  "purpose": {
+    "title": "Leveranciersrekeningen bijhouden en wat je verschuldigd bent",
+    "text": [
+      "Houd je leveranciers en hun rekeningen op één plek bij, zie wat er vervalt en leg vast wat er is betaald. Nessie registreert betalingen; het stuurt geen geld."
+    ]
+  },
+  "where": {
+    "title": "Waar je het vindt",
+    "text": [
+      "Open <strong>Financiën</strong> › <strong>Leveranciers en rekeningen</strong>. De pagina heet <strong>Leveranciers</strong> en heeft de tabbladen <strong>Leveranciers</strong> en <strong>Rekeningen</strong>."
+    ]
+  },
+  "before": {
+    "title": "Voordat je begint",
+    "text": [
+      "Voor het toevoegen van leveranciers en het vastleggen van rekeningen heb je de rol <strong>Boekhouder</strong> nodig. Om een betaling vast te leggen, heb je een rekening nodig in de valuta van de rekening: zie het <financeCash>kasboek</financeCash>. Heeft je team meer dan één bedrijf, dan zie je het standaardbedrijf."
+    ]
+  },
+  "suppliers": {
+    "title": "Een leverancier toevoegen",
+    "steps": [
+      "Kies bij <strong>Leveranciers</strong> de optie <strong>Leverancier toevoegen</strong>.",
+      "Vul een <strong>Naam</strong> in en, indien gewenst, een <strong>Referentie</strong>. Gebruik een eigen referentie om leveranciers met dezelfde naam uit elkaar te houden.",
+      "Kies <strong>Leverancier toevoegen</strong>. Bestaat de leverancier al, kies dan <strong>Bestaande leverancier openen</strong>."
+    ]
+  },
+  "bills": {
+    "title": "Een rekening vastleggen",
+    "steps": [
+      "Open de leverancier.",
+      "Vul onder <strong>Rekening opslaan</strong> een <strong>Referentie</strong> in die uniek is voor die leverancier, de <strong>Rekeningdatum</strong>, de <strong>Vervaldatum</strong>, de <strong>Valuta</strong> en het <strong>Bedrag</strong> in.",
+      "Wil je het origineel erbij bewaren, kies dan een <strong>Bronbewijs</strong>: een bewijs dat nog niet is vastgelegd, met hetzelfde bedrag en dezelfde valuta, en dat deze leverancier of geen leverancier noemt.",
+      "Kies <strong>Rekening opslaan</strong>. De rekening verschijnt met het openstaande bedrag. Open het bronbewijs om het origineel te downloaden."
+    ]
+  },
+  "payments": {
+    "title": "Een betaling of leverancierskrediet vastleggen",
+    "steps": [
+      "Open de rekening en kies <strong>Al gedane betaling vastleggen</strong>.",
+      "Kies onder <strong>Betalingsbron</strong> de optie <strong>Een nieuwe debetpost vastleggen</strong> en vul een referentie, datum, rekening en bedrag in. Dat voegt uitgaand geld toe aan je kasboek. Of kies <strong>Een vastgelegde debetpost koppelen</strong>, daarna <strong>Een debetpost zoeken</strong>, als de betaling er al staat.",
+      "Sla op. Het openstaande bedrag wordt lager. Je kunt in delen betalen.",
+      "Heeft de leverancier je krediet gegeven, kies dan <strong>Leverancierskrediet vastleggen</strong> en vul een referentie, datum en bedrag in tot het openstaande bedrag."
+    ],
+    "after": [
+      "Om een betaling die je hier hebt vastgelegd te corrigeren, verwijder je eerst een eventuele bankkoppeling van de kasmutatie. Kies daarna <strong>Betalingsregistratie tegenboeken</strong> bij <strong>Activiteit van de rekening</strong> en geef een <strong>Reden voor correctie</strong> en een datum in een open periode. De rekening mag niet gearchiveerd zijn. <strong>Leverancierskrediet tegenboeken</strong> corrigeert een krediet.",
+      "<strong>Betalingskoppeling loskoppelen</strong> verwijdert een gekoppelde debetpost van de rekening. Het saldo van de rekening keert terug en de kasmutatie blijft bestaan. <strong>Kasmutatie openen</strong> brengt je ernaartoe."
+    ]
+  },
+  "void": {
+    "title": "Een rekening annuleren",
+    "steps": [
+      "Maak eerst elke betaling op de rekening ongedaan of koppel ze los, en maak elk krediet ongedaan.",
+      "Kies <strong>Rekening ongeldig maken</strong>, vul de <strong>Reden voor ongeldigmaking</strong> en de <strong>Datum</strong> in, en bevestig."
+    ],
+    "after": [
+      "De rekening, het bronbewijs en de geschiedenis blijven in het archief bewaard."
+    ]
+  },
+  "unpaid": {
+    "title": "Zien wat vervalt",
+    "steps": [
+      "Open het tabblad <strong>Rekeningen</strong>. <strong>Onbetaalde rekeningen</strong> staan op volgorde van vervaldatum.",
+      "Filter op <strong>Vervaldatum</strong> met <strong>Van</strong> en <strong>Tot</strong>. <strong>Openstaand</strong> toont het totaal per valuta in die periode.",
+      "Selecteer een rekening om hem te openen."
+    ]
+  },
+  "words": {
+    "title": "Wat de woorden betekenen",
+    "terms": [
+      {
+        "term": "Openstaand",
+        "meaning": "Wat er nog betaald moet worden op een rekening."
+      },
+      {
+        "term": "Leverancierskrediet",
+        "meaning": "Een bedrag dat de leverancier aftrekt van wat je verschuldigd bent."
+      },
+      {
+        "term": "Vastgelegde debetpost",
+        "meaning": "Uitgaand geld dat al in je kasboek staat."
+      },
+      {
+        "term": "Bronbewijs",
+        "meaning": "Het gearchiveerde origineel van het document bij de rekening."
+      }
+    ]
+  },
+  "good": {
+    "title": "Goed om te weten",
+    "items": [
+      "Wanneer een programma of agent een leverancier of rekening wil wijzigen, keurt een persoon dat goed: zie <financeAgents>Xero, agents en goedkeuringen</financeAgents>."
+    ]
+  }
+}

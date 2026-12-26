@@ -1,0 +1,67 @@
+{
+  "goal": {
+    "title": "Cosa farai",
+    "text": [
+      "Configurerai un modulo di iscrizione, ti iscriverai tu stesso alla sua lista, progetterai un’email, la proverai, la invierai e leggerai i risultati. L’esempio è Juniper Café che invia notizie sul suo menu primaverile. Il tuo primo lettore sei tu, quindi non arriva a nessun altro."
+    ],
+    "items": [
+      "Una casella di posta del team da cui inviare. Un proprietario o un amministratore dell’organizzazione ne aggiunge una; vedi <mailbox>Aggiungi un indirizzo del team</mailbox>.",
+      "Schede clienti configurate per il tuo team, cosa che avviene in automatico. Vedi <crm>Contatti e CRM</crm> se una pagina dice il contrario.",
+      "Un tuo indirizzo email con cui iscriverti."
+    ]
+  },
+  "sender": {
+    "title": "1. Configura il mittente",
+    "steps": [
+      "Apri <strong>Clienti</strong> › <strong>Newsletter</strong> › <strong>Impostazioni</strong> e trova <strong>Invio</strong>. La casella di posta del team è elencata sotto <strong>Indirizzi da cui inviare</strong>.",
+      "Inserisci l’indirizzo postale del caffè in <strong>Indirizzo postale</strong> e clicca fuori dalla casella. Nessie lo stampa nel piè di pagina di ogni email, e compare <strong>Salvato.</strong>"
+    ]
+  },
+  "signup": {
+    "title": "2. Crea un modulo di iscrizione e iscriviti",
+    "steps": [
+      "Apri <strong>Clienti</strong> › <strong>Newsletter</strong> › <strong>Moduli di iscrizione</strong> e premi <strong>Nuovo modulo di iscrizione</strong>. Scrivi <strong>Notizie Juniper</strong> in <strong>Nome</strong>, lascia <strong>Le persone si iscrivono a</strong> sulla sua nuova lista e premi <strong>Crea il modulo</strong>.",
+      "Nella scheda <strong>Modulo</strong>, controlla che <strong>Email di conferma da</strong> mostri la casella di posta del tuo team; se non lo mostra, scegliela.",
+      "Apri <strong>Aggiungi al tuo sito</strong> e, sotto <strong>Link al modulo</strong>, premi <strong>Apri</strong>. Inserisci il tuo indirizzo email nella pagina e inviala, poi premi il pulsante nell’email che arriva. Ora sei nella lista, e dopo un breve attimo la scheda <strong>Iscrizioni</strong> del modulo ti mostra come <strong>Nell’elenco</strong>."
+    ]
+  },
+  "design": {
+    "title": "3. Progetta l’email",
+    "steps": [
+      "Apri <strong>Clienti</strong> › <strong>Newsletter</strong> › <strong>Campagne</strong> e premi <strong>Nuova campagna</strong>. Scrivi <strong>Menu primavera</strong> in <strong>Nome</strong> e scegli la tua nuova lista in <strong>Invia a</strong>.",
+      "Sotto <strong>Parti da</strong>, scegli <strong>Modelli</strong> e premi <strong>Sfoglia 51 modelli</strong>. Scegli <strong>Cibo e bevande</strong>, apri un modello che ti piace, premi <strong>Usa questo modello</strong> e poi <strong>Crea campagna</strong>.",
+      "Nella pagina della campagna, sotto <strong>Verifica prima dell’invio</strong>, trova <strong>Da</strong>: scegli la tua casella in <strong>Indirizzo</strong> e inserisci <strong>Juniper Café</strong> in <strong>Nome</strong>. Poi imposta <strong>Riga dell’oggetto</strong> su <strong>Il nostro menu primaverile è arrivato</strong>.",
+      "Premi <strong>Modifica l’email</strong>. Seleziona il titolo del modello, scrivi il tuo, per esempio <strong>La primavera è in tavola</strong>, e premi <strong>Fine</strong>. L’editor salva mentre lavori."
+    ],
+    "after": [
+      "Sostituisci le altre parole di esempio nel modello prima di inviarlo a lettori reali."
+    ]
+  },
+  "send": {
+    "title": "4. Prova, invia e leggi i risultati",
+    "steps": [
+      "Premi <strong>Invia un test alla mia casella</strong>. Nessie dice a quale indirizzo è stato inviato. Apri l’email e leggila come la leggerebbe un lettore.",
+      "Premi <strong>Invia…</strong>. Nessie calcola chi la riceve, poi premi <strong>Invia a 1 persona</strong>. Un’email inviata non può essere ritirata.",
+      "Apri l’email che arriva all’indirizzo con cui ti sei iscritto e clicca un link al suo interno. Poi riapri la campagna da <strong>Campagne</strong> e leggi <strong>Panoramica</strong>, che mostra aperture, clic, cancellazioni e rimbalzi."
+    ]
+  },
+  "check": {
+    "title": "Verifica che sia andato a buon fine",
+    "text": [
+      "La campagna è contrassegnata come <strong>Inviati</strong>, e <strong>Destinatari</strong> elenca il tuo indirizzo e cosa hai fatto. Le aperture e i clic possono impiegare un po’ a comparire."
+    ],
+    "items": [
+      "<strong>Nessuna email di conferma.</strong> Controlla la cartella dello spam e la casella scelta sotto <strong>Email di conferma da</strong>. La scheda <strong>Iscrizioni</strong> può inviare di nuovo la conferma. Vedi <signups>Raccogli iscrizioni sul tuo sito</signups>.",
+      "<strong>Non puoi premere Invia.</strong> La pagina dice <strong>Ancora da fare</strong> e indica cosa manca: una lista, un mittente, un oggetto o l’email."
+    ]
+  },
+  "next": {
+    "title": "Cosa fare dopo",
+    "items": [
+      "<site>Metti il modulo di iscrizione sul tuo sito</site>",
+      "<builder>Usa altri blocchi dell’editor</builder>",
+      "<contact>Ricevi messaggi con un modulo di contatto</contact>",
+      "<workflow>Automatizza un’attività ricorrente con un flusso di lavoro</workflow>"
+    ]
+  }
+}

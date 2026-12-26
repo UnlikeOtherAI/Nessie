@@ -8,17 +8,23 @@
   "where": {
     "title": "Gdje je pronaći",
     "items": [
-      "Otvorite <strong>Kanali</strong>. <strong>Primljena pošta</strong> je prvi dio menija, iznad stavki <strong>Sa zvjezdicom</strong>, <strong>Projekti</strong>, <strong>Kanali</strong> i <strong>Direktne poruke</strong>.",
+      "Otvorite <strong>Kanali</strong>. <strong>Primljena pošta</strong> je prvi odjeljak menija, iznad <strong>Označeno zvjezdicom</strong>, <strong>Projekti</strong>, <strong>Dijeljeni kanali</strong> i <strong>Direktne poruke</strong>.",
       "<strong>Niti</strong> i nepročitane poruke sada su unutar <strong>Primljene pošte</strong>, a ne u zasebnim redovima na vrhu menija. Stari linkovi na poštu, niti i nepročitano otvaraju se tamo.",
-      "U <strong>Vaše postavke</strong> → <strong>Povezani računi</strong> ili <strong>Administracija</strong> → <strong>Adrese e-pošte</strong> odaberite <strong>Otvori poštu</strong>."
+      "U <strong>Vaše postavke</strong> → <strong>Povezani računi</strong> ili <strong>Administracija</strong> → <strong>Adrese e-pošte</strong> odaberite <strong>Otvori poštu</strong>.",
+      "Kada je sandučić povezan, ista pošta se nalazi i pod <clients>Klijenti</clients> › <strong>Sandučići</strong> › <strong>Sve</strong>."
     ]
   },
   "connect": {
     "title": "Povezivanje računa e-pošte",
+    "text": [
+      "Možete početi od <strong>Vaše postavke</strong> → <strong>Povezani nalozi</strong> → <strong>E-pošta</strong> → <strong>Poveži sandučić</strong>, ili iz <strong>Klijenti</strong> › <strong>Sandučići</strong> s dugmetom <strong>Poveži sandučić</strong>. Dok nijedan sandučić nije povezan, <strong>Poveži e-poštu</strong> se pojavljuje i pod <strong>Primljena pošta</strong> u <strong>Kanali</strong>."
+    ],
     "steps": [
-      "Pored <strong>Primljene pošte</strong> pritisnite <strong>+</strong> i odaberite <strong>Poveži sanduče</strong>.",
-      "Odaberite Gmail, Microsoft 365 ili drugu adresu. Gmail i Microsoft 365 traže prijavu kod pružaoca usluge. Druge adrese koriste svoje IMAP i SMTP servere i lozinku.",
-      "Sanduče se pojavljuje pod <strong>Primljenom poštom</strong>. U njegovom meniju <strong>⋯</strong> su <strong>Postavke sandučeta</strong> i <strong>Sinhroniziraj sada</strong>."
+      "Ako vas pitaju <strong>Gdje je vaša e-pošta?</strong>, izaberite <strong>Gmail</strong>, <strong>iCloud Mail</strong> ili <strong>Druga adresa e-pošte</strong>. Inače upišite svoju adresu e-pošte i pritisnite <strong>Nastavi</strong>. Nessie traži postavke.",
+      "Za Google ili Microsoft prijavite se sigurno kod pružaoca. Za druge adrese upišite svoju lozinku. Neki pružaoci, uključujući iCloud, traže lozinku za aplikaciju, koju pravite u svom nalogu kod tog pružaoca.",
+      "Dajte vezi naziv ako želite, zatim pritisnite <strong>Poveži</strong>.",
+      "Ako se postavke ne mogu pronaći, upišite <strong>Poslužitelj e-pošte</strong>, ili izaberite <strong>Unesi sve postavke</strong> i popunite svoju <strong>E-pošta</strong>, <strong>Korisničko ime</strong>, <strong>Lozinka</strong> i dolazni i odlazni <strong>Poslužitelj e-pošte</strong>, <strong>Port</strong> i <strong>Sigurnost</strong>. Ostavite portove i sigurnost na <strong>Automatski</strong> da se isprobaju standardni. Podržane su samo šifrovane veze.",
+      "Sandučić se pojavljuje pod <strong>Primljena pošta</strong>. Da izaberete koji agenti ga smiju koristiti, otvorite stranicu njegovog naloga iz <strong>Vaše postavke</strong> → <strong>Povezani nalozi</strong> i idite na <strong>Agenti s pristupom</strong>."
     ]
   },
   "privacy": {
@@ -151,6 +157,38 @@
       "Agent čita sanduče tek nakon što mu se da pristup.",
       "Ono što agent pročita iz sandučeta <strong>Samo vi</strong> ne prikazuje se kolegama.",
       "Bacanje u smeće može se poništiti iz foldera <strong>Smeće</strong>."
+    ]
+  },
+  "manage": {
+    "title": "Uredite, testirajte ili prekinite vezu sa sandučićem",
+    "items": [
+      "Otvorite stranicu naloga sandučića iz <strong>Vaše postavke</strong> → <strong>Povezani nalozi</strong>. Ove kontrole su za poslužitelje e-pošte koje ste unijeli s lozinkom.",
+      "<strong>Uredi</strong> mijenja naziv, lozinku ili poslužitelje i provjerava novu prijavu prije čuvanja. Ostavite lozinku praznom da je zadržite.",
+      "<strong>Testiraj</strong> provjerava vezu i kaže <strong>Veza sa sandučićem radi.</strong> ili zašto ne radi.",
+      "<strong>Prekini vezu</strong> odmah uklanja pristup vaših agenata. Ništa u samom sandučiću se ne dira.",
+      "Osoba koja je povezala lični sandučić njime upravlja. Za zajednički sandučić to radi vlasnik ili administrator."
+    ]
+  },
+  "problems": {
+    "title": "Kada sandučić treba pažnju",
+    "text": [
+      "Znak upozorenja s tekstom <strong>Treba pažnju</strong> pojavljuje se na sandučiću u meniju. U <strong>Sandučići</strong>, sandučić može pokazivati <strong>Odjavljen</strong> s dugmetom <strong>Ponovo poveži</strong>, ili <strong>Provjeri postavke sandučića</strong> kada je pristup pošti isključen ili čitanje nije dozvoljeno."
+    ],
+    "items": [
+      "<strong>Prijavite se ponovo da nastavite sinhronizaciju.</strong>: ponovo povežite sandučić.",
+      "<strong>Sinhronizacija sandučića je isključena.</strong> ili <strong>Ovaj sandučić ne dozvoljava čitanje.</strong>: provjerite postavke sandučića.",
+      "Ograničenje broja zahtjeva ili isteklo vrijeme kod pružaoca: sačekajte malo i osvježite.",
+      "Ako piše da se prikaz fascikle promijenio, osvježite. Ako pružalac ne podržava filter pretrage, uklonite ga.",
+      "Odbijena lozinka ili odbijena sigurna veza pojavljuje se dok se povezujete ili testirate. Provjerite lozinku ili upotrijebite lozinku za aplikaciju.",
+      "Ako vaša organizacija ne dozvoljava ovoj aplikaciji pristup e-pošti, pitajte svog administratora e-pošte."
+    ]
+  },
+  "gmailDrafts": {
+    "title": "Nacrti Gmaila koji traže Gmail",
+    "items": [
+      "Nacrt Gmaila s prilozima, ili sa sadržajem koji Nessie ne može sigurno mijenjati, mora se poslati iz Gmaila. Koristite <strong>Otvori Gmail za slanje ovog nacrta</strong>.",
+      "Ako je ranija verzija možda već nacrt u Gmailu, ponovo pošaljite originalni tekst da je vratite, ili izaberite <strong>Kreiraj novi nacrt u Gmailu</strong> prije slanja vaših izmjena.",
+      "Ako se izmjena nacrta ili slanje ne može potvrditi, pogledajte u svoje nacrte Gmaila ili u poslanu poštu. Nessie ga ne šalje ponovo. Zatim započnite novu e-poruku."
     ]
   }
 }

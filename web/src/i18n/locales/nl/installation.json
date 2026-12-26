@@ -10,17 +10,22 @@
     "access": "UOA moet de ondertekende configuratie en openbare sleutels van de API via HTTPS kunnen ophalen op een openbaar adres. Heeft de API alleen een privéadres, test de diensten dan afzonderlijk en vertel me wat het aanmelden blokkeert."
   },
   "needs": {
-    "heading": "Nessie op je eigen computer draaien",
-    "intro": "Wil je een computer met een bestaand team verbinden, <computers>installeer dan Nessie Computer</computers>. Volg de onderstaande stappen om het hele platform te draaien.",
-    "open": "Open <app>Nessie</app> op deze computer zodra de diensten klaar zijn. Gebruik de privé-installatielink van de API om het eerste eigenaarsaccount te maken. Houd deze lokale installatie van het openbare internet af.",
+    "heading": "Installeer Nessie op je eigen computer",
+    "intro": "Dit draait het hele platform op één machine, voor gebruik op die machine. Wil je een computer aan een bestaand team koppelen, <computers>installeer dan Nessie Computer</computers>. Je hebt nodig:",
+    "open": "Open <app>Nessie</app> op deze machine. Om het eerste account aan te maken, open je de eenmalige installatielink die in het privélogboek staat. Houd deze installatie van het openbare internet af. Het logboek staat hier:",
     "production": "Implementeren op een server",
     "items": [
       "<strong>PostgreSQL met <code>pgvector</code>.</strong> Dit is verplicht en kan niet worden vervangen: de migraties voeren <code>CREATE EXTENSION vector</code> uit en maken kolommen van het type <code>vector(1024)</code>. Productie gebruikt <code>pgvector/pgvector:pg17</code>.",
-      "<strong>Node 22 en pnpm.</strong> Elke Dockerfile in <code>infrastructure/docker/</code> bouwt op <code>node:22-slim</code>; de repository legt de pakketbeheerder vast in de <code>package.json</code> in de hoofdmap (<code>pnpm@10.22.0</code>).",
+      "<strong>Node.js 22 of 24 en pnpm.</strong> Elk Dockerfile in <code>infrastructure/docker/</code> bouwt op <code>node:22-slim</code>, en de repository legt de pakketbeheerder vast in de <code>package.json</code> in de hoofdmap (<code>pnpm@10.22.0</code>).",
       "<strong>Een OpenAI-compatibel modeleindpunt en een bijbehorende sleutel.</strong> Zowel agents als embeddings gebruiken dit eindpunt. Zie hieronder ‘Inferentie configureren’.",
       "<strong>S3-compatibele objectopslag</strong>, voor elke installatie behalve de lokale ontwikkelomgeving. Uploads naar lokale schijf worden buiten de modus <code>local</code> geweigerd. Daardoor mislukt het opstarten, in plaats van dat het systeem met beperkte functionaliteit start. Zie ‘Eén machine of een beheerde cloud’."
     ],
-    "tooling": "Voor de hieronder beschreven containerinstallatie zijn Docker en een reverse proxy nodig. Voor alles wat via internet bereikbaar is, zijn ook een domein en TLS nodig."
+    "tooling": "Voor de hieronder beschreven containerinstallatie zijn Docker en een reverse proxy nodig. Voor alles wat via internet bereikbaar is, zijn ook een domein en TLS nodig.",
+    "ports": "Poorten 5454 en 5455 moeten vrij zijn, of stel <code>NESSIE_API_PORT</code> en <code>NESSIE_ADMIN_PORT</code> in op twee andere vrije poorten en gebruik het adres dat het script toont. Voer het uit als gewone gebruiker, niet als root, en telkens als dezelfde gebruiker. Gebruik een nieuwe checkout en een terminal die geen inloggegevens van een andere installatie bevat. Je hebt geen GitHub-account of Remember-account nodig.",
+    "run": "Kloon de repository en voer het installatiescript uit. Het installeert de vastgelegde pakketten, bouwt Nessie, start PostgreSQL in Docker, bereidt de database voor en start de app. Laat de terminal open:",
+    "ready": "Wacht op het bericht dat Nessie klaar is. Controleer het daarna vanuit een tweede terminal. Een werkende installatie antwoordt met <code>\"ready\":true</code>. Dit controleert Nessie en de database, niet een model of een andere dienst die je koppelt:",
+    "owner": "Maak het eigenaarsaccount aan met je eigen e-mailadres en een wachtwoord dat je nergens anders gebruikt. Deel de link of het logboek nooit. Is de link verlopen, stop de app dan en start hem opnieuw om een nieuwe te krijgen.",
+    "failed": "Stopt het script voordat Nessie klaar is, lees dan hetzelfde logboek."
   },
   "components": {
     "heading": "De onderdelen en hoe ze samenwerken",
@@ -89,7 +94,8 @@
   "inference": {
     "heading": "Inferentie configureren",
     "chat": "Chat is OpenAI-compatibel. <code>NESSIE_MODEL_BASE_URL</code> is het eindpunt, <code>NESSIE_MODEL_API_KEY</code> het bearertoken en <code>NESSIE_MODEL_PROVIDER</code> de naam van de adapter. Nessie bouwt adapters voor <code>openai</code>, <code>kimi</code> en <code>deepseek</code>; andere providers worden via de generieke OpenAI-compatibele connector bereikt. <code>NESSIE_MODEL_NAME</code> stelt het standaardmodel van de installatie in. De eigen modelkeuze van een agent heeft voorrang.",
-    "embeddings": "<strong>Embeddings worden afzonderlijk gerouteerd</strong>, omdat de chatprovider ze mogelijk helemaal niet aanbiedt. DeepSeek heeft bijvoorbeeld geen embeddingeindpunt. Elk niet-ingesteld <code>NESSIE_EMBEDDING_*</code>-veld neemt de waarde van de chatprovider over. Als geen van deze velden is ingesteld, gebruikt de installatie het chateindpunt voor embeddings. Stel <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> en, bij een proxy die per service routeert, het servicesegment in als de chatprovider geen embeddings kan maken. Een verkeerde configuratie geeft geen duidelijke fout: geheugenopvraging en zoeken in de kennisbank vallen terug op lexicaal zoeken en gaan door, terwijl <code>kb_search: query embedding failed</code> wordt gelogd."
+    "embeddings": "<strong>Embeddings worden afzonderlijk gerouteerd</strong>, omdat de chatprovider ze mogelijk helemaal niet aanbiedt. DeepSeek heeft bijvoorbeeld geen embeddingeindpunt. Elk niet-ingesteld <code>NESSIE_EMBEDDING_*</code>-veld neemt de waarde van de chatprovider over. Als geen van deze velden is ingesteld, gebruikt de installatie het chateindpunt voor embeddings. Stel <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> en, bij een proxy die per service routeert, het servicesegment in als de chatprovider geen embeddings kan maken. Een verkeerde configuratie geeft geen duidelijke fout: geheugenopvraging en zoeken in de kennisbank vallen terug op lexicaal zoeken en gaan door, terwijl <code>kb_search: query embedding failed</code> wordt gelogd.",
+    "local": "Een installatie op één computer gebruikt Ollama op dezelfde machine, tenzij je deze instellingen wijzigt. Zie <local>Agents een model geven</local>."
   },
   "signIn": {
     "mobileLaunch": "Als je opnieuw moet inloggen, opent de app het inlogscherm. Gebruik de teamkiezer bovenaan om in de hele app van team te wisselen. Als je op één apparaat het thema of de focusmodus wijzigt, zie je de wijziging ook op je andere apparaten waarop je bent ingelogd.",
@@ -150,6 +156,52 @@
     "title": "Het team vinden waarvoor je bent uitgenodigd",
     "text": [
       "Kun je het team na het inloggen niet zien, controleer dan of je het uitgenodigde account hebt gebruikt en open de oorspronkelijke uitnodiging opnieuw. Kom je er nog steeds niet in, vraag dan degene die je uitnodigde het adres en je teamtoegang te controleren."
+    ]
+  },
+  "choose": {
+    "title": "Kies hoe je Nessie draait",
+    "terms": [
+      {
+        "term": "Nessie Cloud",
+        "meaning": "Wij draaien het, en je meldt je aan vanuit je browser. Begin met <cloud>Aan de slag met Nessie Cloud</cloud>."
+      },
+      {
+        "term": "Eén eigen computer",
+        "meaning": "Het hele platform op een Linux- of macOS-machine, voor gebruik op die machine. Zie <local>Nessie installeren op je eigen computer</local>."
+      },
+      {
+        "term": "Een server voor je team",
+        "meaning": "Je draait het op je eigen infrastructuur, met single sign-on, een domein en objectopslag. Zie <server>Implementeren op een server</server>."
+      },
+      {
+        "term": "Alleen een computer koppelen",
+        "meaning": "Je team heeft Nessie al en je wilt dat de agents ervan op je machine werken. <computers>Installeer Nessie Computer</computers>."
+      }
+    ],
+    "after": [
+      "Als je Nessie zelf draait, bepaalt de <licence>Nessie Source License</licence> de voorwaarden: je krijgt elke functie, met een willekeurig aantal mensen en agents; je betaalt zelf je hosting en de diensten die je koppelt, en sommige organisaties hebben een betaalde licentie nodig."
+    ]
+  },
+  "localModel": {
+    "title": "Agents een model geven",
+    "text": [
+      "Nessie start, en je kunt het eigenaarsaccount aanmaken zonder model, maar agents hebben er een nodig om te antwoorden. Standaard gebruikt een lokale installatie <ollama>Ollama</ollama> op dezelfde machine, op dit adres:"
+    ],
+    "steps": [
+      "Installeer en start Ollama.",
+      "Haal in een andere terminal het chatmodel en het embeddingmodel op. Het installatiescript downloadt ze niet."
+    ],
+    "after": [
+      "Wil je een andere aanbieder gebruiken, stel dan <code>NESSIE_MODEL_PROVIDER</code>, <code>NESSIE_MODEL_BASE_URL</code>, <code>NESSIE_MODEL_NAME</code> en <code>NESSIE_MODEL_API_KEY</code> in voordat je Nessie start. Het embeddingmodel moet 1.024 getallen teruggeven. Zie <inference>Inferentie configureren</inference>."
+    ]
+  },
+  "localCare": {
+    "title": "Stoppen, opnieuw starten en een back-up maken",
+    "text": [
+      "Druk in de eerste terminal op Ctrl+C om Nessie te stoppen. Om het weer te starten, voer je dit uit vanuit de checkout:"
+    ],
+    "after": [
+      "Maak voordat je bijwerkt twee dingen samen een back-up: de database, die in een eigen Docker-volume staat, en de hele map <code>~/.nessie/self-host</code>, die je geüploade bestanden en de sleutels bevat die beschermde gegevens ontsluiten. Bewaar de back-ups privé. Als je het volume verwijdert of de sleutels kwijtraakt, zijn de gegevens mogelijk niet meer te herstellen."
     ]
   }
 }

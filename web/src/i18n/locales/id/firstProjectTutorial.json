@@ -1,0 +1,72 @@
+{
+  "goal": {
+    "title": "Yang akan Anda lakukan",
+    "text": [
+      "Anda akan merencanakan menu musim semi sebuah kafe di sebuah papan: satu proyek, satu papan, tiga tiket, dan salah satu tiket itu dikerjakan oleh agen."
+    ],
+    "items": [
+      "Anda harus menjadi pemilik atau admin organisasi (lihat <roles>Tingkat akses</roles>), karena hanya mereka yang bisa memberi agen alat tiket dan aturan yang memulainya.",
+      "Anda memerlukan agen pribadi yang Anda miliki, dengan model yang sudah dipilih. Lihat <firstAgent>Buat agen pertama Anda</firstAgent> dan, untuk perbedaan antara pribadi dan bersama, <sharing>Siapa yang bisa memakainya dan siapa yang bisa mengubahnya</sharing>."
+    ]
+  },
+  "project": {
+    "title": "1. Buat proyek dan papannya",
+    "steps": [
+      "Di <strong>Proyek</strong>, pilih <strong>Proyek baru</strong>. Dialog <strong>Buat proyek</strong> terbuka.",
+      "Ketik <strong>Menu musim semi</strong> di <strong>Nama</strong> dan pilih <strong>Buat proyek</strong>. Proyek terbuka dengan satu papan sudah ada di dalamnya, yaitu <strong>Papan utama</strong>.",
+      "Di daftar <strong>Proyek</strong>, di bawah <strong>Menu musim semi</strong>, pilih <strong>Papan baru</strong>, tombol plus di samping <strong>Papan</strong>. Dialog <strong>Papan baru</strong> terbuka.",
+      "Ketik <strong>Peluncuran menu</strong> di <strong>Nama</strong>, biarkan <strong>Mulai dengan kolom standar</strong> dan pilih <strong>Buat papan</strong>. Papan baru terbuka dengan kolom <strong>Akan dikerjakan</strong>, <strong>Sedang dikerjakan</strong>, <strong>Tinjauan</strong>, dan <strong>Selesai</strong>."
+    ]
+  },
+  "tickets": {
+    "title": "2. Tambahkan tiga tiket dan pindahkan satu",
+    "steps": [
+      "Di <strong>Peluncuran menu</strong>, pilih <strong>Tugas baru</strong>, ketik <strong>Usulkan tiga hidangan musim semi</strong> di <strong>Judul</strong> dan pilih <strong>Buat tugas</strong>. Tiket muncul di <strong>Akan dikerjakan</strong>.",
+      "Tambahkan dua lagi dengan cara yang sama, berjudul <strong>Tetapkan harga hidangan baru</strong> dan <strong>Cetak kartu menu</strong>. <strong>Akan dikerjakan</strong> sekarang memuat tiga kartu.",
+      "Seret kartu <strong>Tetapkan harga hidangan baru</strong> ke <strong>Sedang dikerjakan</strong>. Kartu itu tetap di sana, dan statusnya sekarang sesuai dengan kolom tersebut."
+    ],
+    "after": [
+      "Lihat <columns>Kolom</columns> untuk mengetahui arti setiap kolom."
+    ]
+  },
+  "agent": {
+    "title": "3. Atur agen untuk mengerjakan tiket",
+    "text": [
+      "Agen tidak mulai mengerjakan tiket sampai ia memiliki alat untuk memakainya dan aturan yang menyatakan kapan harus mulai."
+    ],
+    "steps": [
+      "Buka <strong>Admin</strong> → <strong>Agen</strong> → <strong>Milik saya</strong>, pilih agen Anda, lalu <strong>Lanjutan</strong> → <strong>Akses</strong>. Di bawah <strong>Alat dan aplikasi</strong>, di <strong>Proyek & tiket</strong>, nyalakan <strong>Baca tiket</strong>, <strong>Beri komentar pada tiket</strong>, dan <strong>Pindahkan tiket</strong>. Setiap sakelar tersimpan saat Anda menekannya.",
+      "Pilih tab <strong>Pemicu</strong>, lalu <strong>Tambahkan pemicu sendiri</strong>. Di <strong>Nama pemicu</strong> ketik <strong>Tiket menu musim semi</strong>, dan pilih jenis pemicu <strong>Perubahan tiket</strong>. Formulir menampilkan pengaturan tiket.",
+      "Pilih <strong>Menu musim semi</strong> di bawah <strong>Proyek kerja</strong> dan <strong>Peluncuran menu</strong> di bawah <strong>Papan</strong>. Di <strong>Instruksi alur kerja</strong>, tulis: <em>Baca tiketnya. Tambahkan komentar dengan tiga ide hidangan musim semi, satu baris untuk setiap ide. Lalu pindahkan tiket ke Tinjauan.</em> Pilih <strong>Buat pemicu</strong>. Pemicu itu tercantum di tab <strong>Pemicu</strong>."
+    ]
+  },
+  "handover": {
+    "title": "4. Serahkan tiket kepada agen",
+    "steps": [
+      "Kembali ke <strong>Proyek</strong> → <strong>Menu musim semi</strong> → <strong>Peluncuran menu</strong> dan buka <strong>Usulkan tiga hidangan musim semi</strong>. Di bawah <strong>Penerima tugas</strong>, pilih agen Anda. Pilihan itu tersimpan seketika dan memulai pekerjaan.",
+      "Di tiket yang sama, pilih <strong>Buka thread kerja</strong>. Anda melihat agen bekerja, dan ia memposting kemajuannya di sana."
+    ],
+    "after": [
+      "Kartu <strong>Mulai kerja</strong> juga muncul di percakapan Anda dengan agen, di bawah <strong>Berlangsung</strong>. Lihat <started>Saat agen mulai mengerjakan tiket Anda</started>."
+    ]
+  },
+  "check": {
+    "title": "Periksa apakah berhasil",
+    "text": [
+      "Tiket memiliki komentar baru dengan tiga ide hidangan, dan kartunya ada di <strong>Tinjauan</strong>. Jika tidak:"
+    ],
+    "items": [
+      "Tiket menyatakan <strong>Tidak ada pemicu yang dikonfigurasi untuk penugasan ini.</strong> Aturannya belum ada, atau menyebut papan lain. Periksa <strong>Proyek kerja</strong> dan <strong>Papan</strong> pada pemicu, lalu pilih agen di <strong>Penerima tugas</strong> lagi. Lihat <trigger>Mulai kerja dari sebuah tiket</trigger>.",
+      "Agen sudah berjalan tetapi tidak menambahkan komentar atau tidak memindahkan kartu. Periksa ketiga sakelar alat di langkah 3; lihat <access>Pilih apa yang boleh dipakainya</access>."
+    ]
+  },
+  "next": {
+    "title": "Langkah berikutnya",
+    "items": [
+      "<trigger>Mulai kerja dari sebuah tiket</trigger>: mulai kerja saat tiket masuk ke sebuah kolom, dan pilih apa yang menyelesaikannya.",
+      "<projectCreate>Buat sebuah proyek</projectCreate>: visibilitas, anggota, dan pengaturan.",
+      "<knowledge>Letakkan dokumen Anda di tempat tim dan agen bisa memakainya</knowledge>.",
+      "<coding>Minta agen menulis kode untuk sebuah tiket</coding>."
+    ]
+  }
+}

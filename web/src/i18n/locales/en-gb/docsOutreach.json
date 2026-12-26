@@ -69,7 +69,7 @@
       "Fill in <strong>Name</strong>, <strong>What it is for</strong> and <strong>Written first in</strong>, then press <strong>Create template</strong>.",
       "Write the wording for each channel. A text can be up to 1,600 characters; an email has a subject and a message.",
       "Press <strong>Add a language</strong>, or use <strong>Translate…</strong> on the first language, to add the others.",
-      "For WhatsApp, open the wording's menu and choose <strong>Submit for approval</strong>. Meta checks every WhatsApp wording before it can open a conversation."
+      "A WhatsApp wording has <strong>Submit for approval</strong> in its menu. It does not work with a WhatsApp number connected under <channels>Customer channels</channels>."
     ],
     "after": [
       "A template can also be put into a reply in the Inbox with <strong>Insert template</strong>."
@@ -159,7 +159,7 @@
     "items": [
       "A batch reaches at most 500 people, and nobody gets more than one batch in 24 hours.",
       "Marketing texts get an opt-out line and marketing emails an unsubscribe link, added for you.",
-      "You can set up WhatsApp batches and get their templates approved, but WhatsApp batches are not delivered yet. Use text or email for now.",
+      "WhatsApp batches are not delivered yet, and a WhatsApp number connected under <channels>Customer channels</channels> cannot get templates approved. Use text or email for now.",
       "The Outbox works for text and email channels. The Personal Assistant does not prepare Outbox messages; an agent on the channel does."
     ]
   }

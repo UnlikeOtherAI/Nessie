@@ -2,7 +2,7 @@
   "what": {
     "heading": "Hvað API-ið er",
     "oneApi": "Nessie HTTP API skilar JSON. Notaðu leiðirnar og beiðnisniðin sem lýst er hér fyrir samþættingar sem skrá sig inn sem manneskja.",
-    "versioning": "HTTP-leiðirnar sem lýst er hér nota <code>/api</code> án útgáfuhluta. Fjartengdir MCP-biðlar nota <code>POST /mcp</code> og uppgötvunarskjöl þess."
+    "versioning": "Flestar leiðir eru undir <code>/api/v1/</code> á eftir heiti hluta, svo sem <code>tasks</code> eða <code>knowledge</code>. Innskráning, heilsufarsathuganir og móttakarar fyrir utanaðkomandi þjónustur eru undir <code>/api</code> án útgáfuhluta. Fjarlægir MCP-viðskiptavinir nota <code>POST /mcp</code> og lýsingarskjöl þess."
   },
   "baseUrl": {
     "heading": "Grunnslóð",
@@ -12,7 +12,7 @@
   "auth": {
     "heading": "Auðkenning",
     "intro": "Sérhver beiðni utan lítils hóps vísvitandi opinberra leiða ber aðgangsmerki í venjulega hausnum:",
-    "token": "API-ið gefur út skammlíft lotumerki eftir innskráningu. Notaðu merkið sem bearer-skilríki og endurnýjaðu lotuna eftir þörfum. <strong>Access keys</strong> í Nessie geyma leyndarmál fyrir verkfæri og samþættingar. Fyrir HTTP API-aðgang skaltu nota innskráningarflæðið hér að neðan.",
+    "token": "API-ið gefur út skammlífan setutákn eftir innskráningu. Notaðu það tákn sem heimildarskilríki og endurnýjaðu setuna þína eftir þörfum. Það er enginn persónulegur API-lykill: forrit sem kemur fram fyrir þína hönd skráir sig inn sem þú. Skjárinn <strong>Access keys</strong> í Nessie geymir skilríki sem umboðsmenn og verkfæri nota til að ná í aðra þjónustu. Hann býr ekki til lykla fyrir þetta API. Að senda atburði inn með vefkrók notar eigin lykla, lýst undir <hooks>Senda atburði inn í Nessie</hooks>.",
     "getting": {
       "heading": "Að fá merki",
       "session": "<code>POST /api/auth/session</code> býr til setu. Það svarar með aðgangsmerkinu og auðkenni notandans, og setur endurnýjunarmerkið sem sérstaka HTTP-only smáköku.",
@@ -37,7 +37,7 @@
     },
     "other": {
       "heading": "Skilríki sem eru ekki setumerki",
-      "body": "Til eru tvö önnur bearer-skilríki, og hvorugt er almennur lykill. Raddtækjaskilríki eru aðeins tekin gild á raddsímtalsleiðum; aðgangsskilríki umboðsmanns eru aðeins tekin gild á MCP-endapunktinum. Ef þeim er framvísað annars staðar er það hafnað með <code>403</code> sem nefnir skilríkið, en ekki reynt aftur sem veikari seta — sjá <mcp>MCP og tengd verkfæri</mcp> til að sjá hvernig skilríki umboðsmanns eru gefin út."
+      "body": "Skilríki raddtækja og aðgangsskilríki umboðsmanna eru líka heimildarskilríki, og hvorugt er almennur lykill. Skilríki raddtækis eru aðeins tekin gild á raddsímtalsleiðunum; aðgangsskilríki umboðsmanns aðeins á MCP-endapunktinum. Ef annað hvort er sent annars staðar er það hafnað með <code>403</code> sem nefnir skilríkið, en ekki reynt aftur sem veikari seta. Sjá <mcp>MCP og tengd verkfæri</mcp> um hvernig skilríki umboðsmanns eru gefin út. Vefkrókar hafa sína eigin lykla, sem virka aðeins á <hooks>móttökuvistföngum þeirra</hooks>."
     }
   },
   "firstRequest": {
@@ -108,87 +108,207 @@
     "columns": {
       "family": "Ætt",
       "prefix": "Forskeyti",
-      "covers": "Hvað hún nær yfir"
+      "covers": "Hvað hún nær yfir",
+      "who": "Hver getur kallað á það"
     },
     "rows": {
       "agents": {
         "covers": "Skilgreiningar umboðsmanna, rásatengingar þeirra, samtöl, gátlistar og staða.",
-        "family": "Umboðsmenn"
+        "family": "Umboðsmenn",
+        "who": "Meðlimir, fyrir umboðsmenn sem þeir sjá. Breytingar ráðast af réttindum þínum yfir umboðsmanninum."
       },
       "approvals": {
         "covers": "Biðröðin yfir aðgerðir sem umboðsmaður má ekki framkvæma einhliða, og eina kallið sem leysir þær.",
-        "family": "Samþykki"
+        "family": "Samþykki",
+        "who": "Meðlimir sem mega ákveða beiðnina."
       },
       "audit": {
-        "covers": "Hash-keðjuð endurskoðunarslóð fyrirtækisins, með sannprófunarendapunkti. Eigendur og stjórnendur.",
-        "family": "Endurskoðun"
+        "covers": "Endurskoðunarslóð stofnunarinnar, keðjutengd með hakkgildum, með staðfestingarendapunkti.",
+        "family": "Endurskoðun",
+        "who": "Eigendur og stjórnendur stofnunarinnar."
       },
       "auth": {
         "covers": "Innskráning, endurnýjun, útskráning, núverandi auðkenni og eigin setur notandans.",
-        "family": "Auðkenning"
+        "family": "Auðkenning",
+        "who": "Innskráningarleiðir eru opnar. Hitt verkar á þína eigin innskráningu."
       },
       "calls": {
         "covers": "Símtöl innan rásar, og raddaðstoðarmanns-setan, afritið og tækjamerkin.",
-        "family": "Símtöl og rödd"
+        "family": "Símtöl og rödd",
+        "who": "Meðlimir, fyrir rásir sem þeir eru í."
       },
       "channels": {
         "covers": "Samtalslíkanið: rásir geyma þræði, þræðir geyma skilaboð, og svör raðast undir rót.",
-        "family": "Rásir og þræðir"
+        "family": "Rásir og þræðir",
+        "who": "Meðlimir, fyrir rásirnar sem þeir sjá."
       },
       "connectedTools": {
         "covers": "MCP-þjónar sem þessi þjónn kallar út á. Sjá <mcp>MCP og tengd verkfæri</mcp>.",
-        "family": "Tengd verkfæri"
+        "family": "Tengd verkfæri",
+        "who": "Meðlimir, innan þess sem þeir mega stýra."
       },
       "cost": {
-        "covers": "Bókhald fyrir merki og kostnað, fjárhagsáætlanir og tímasetningar keyrslna; sér, einingar og áfyllingar. Eigendur og stjórnendur.",
-        "family": "Kostnaður og notkun"
+        "covers": "Bókhald fyrir tákn og kostnað, fjárhagsáætlanir og tímasetningar keyrslna; sérstaklega áætlanir, inneignir og áfyllingar.",
+        "family": "Kostnaður og notkun",
+        "who": "Bókhaldið: aðeins rekstraraðilar kerfisins. Reikningagerð: innskráðir einstaklingar, innan þess sem reikningaþjónustan leyfir þeim."
       },
       "executors": {
         "covers": "Tölvurnar sem umboðsmenn vinna á, umhverfi þeirra, og rásin sem Nessie Computer tengist um.",
-        "family": "Tölvur"
+        "family": "Tölvur",
+        "who": "Fólk sem tölva er deild með. Nessie Computer tengist með eigin skilríkjum."
       },
       "health": {
-        "covers": "Lífmerki og viðbúnaður, hvort tveggja opinbert. <code>/api/health/ready</code> athugar líka gagnagrunninn.",
-        "family": "Heilsa"
+        "covers": "Lífsmerki og viðbúnaður. <code>/api/health/ready</code> athugar einnig gagnagrunninn.",
+        "family": "Heilsa",
+        "who": "Hver sem er."
       },
       "knowledge": {
         "covers": "Svæði með útgefnum síðum og skrám, með athugasemdum, bakstenglum og leit.",
-        "family": "Þekking"
+        "family": "Þekking",
+        "who": "Meðlimir, fyrir það sem er deilt með þeim."
       },
       "mail": {
         "covers": "Tengd pósthólf, pósthólf umboðsmanna og drög sem umboðsmaður skrifaði svo manneskja geti samþykkt.",
-        "family": "Póstur"
+        "family": "Póstur",
+        "who": "Eigandi pósthólfsins og fólk sem það er deilt með."
       },
       "organisation": {
-        "covers": "Stjórnun leigjanda, teyma og aðildar, þar með talin boð.",
-        "family": "Fyrirtæki og teymi"
+        "covers": "Stjórnun stofnunar, teyma og aðildar, þar með taldar boðanir.",
+        "family": "Fyrirtæki og teymi",
+        "who": "Meðlimir geta lesið hluta hennar. Eigendur og stjórnendur sjá um hana."
       },
       "projects": {
-        "covers": "Verkrakning: borð og dálkar undir verkefni, verkefni á þeim, og lotur yfir þeim.",
-        "family": "Verkefni og borð"
+        "covers": "Verkrakning: töflur og dálkar undir verkefni, og verkefnin á þeim.",
+        "family": "Verkefni og borð",
+        "who": "Meðlimir, fyrir verkefni sem þeir geta opnað."
       },
       "runs": {
         "covers": "Lifandi keyrslur umboðsmanna: hætta við, halda áfram, ræsa aftur, binda við tölvu.",
-        "family": "Keyrslur"
+        "family": "Keyrslur",
+        "who": "Meðlimir sem geta séð keyrsluna. Að stöðva eða breyta henni þarf réttindi yfir henni."
       },
       "search": {
         "covers": "Ein leit í völdu teymi sem skilar aðeins því sem þú mátt lesa og segir hvað var leitað í.",
-        "family": "Leit"
+        "family": "Leit",
+        "who": "Meðlimir."
       },
       "secrets": {
         "covers": "Geymsla skilríkja sem aðeins er hægt að skrifa í, með skýrum heimildum, og lagskiptar stillingargildi.",
-        "family": "Leyndarmál og stillingar"
+        "family": "Leyndarmál og stillingar",
+        "who": "Meðlimir fyrir eigin færslur. Sameiginlegar færslur þurfa réttindi yfir því teymi eða umboðsmanni."
       },
       "triggers": {
         "covers": "Áætlanir og vefkrókar sem ræsa vinnu umboðsmanna, með sögu um keyrslur þeirra.",
-        "family": "Kveikjur"
+        "family": "Kveikjur",
+        "who": "Meðlimir, fyrir kveikjur sem þeir sjá. Breytingar þurfa réttindi yfir kveikjunni."
       },
       "uploads": {
         "covers": "Sendu skrána fyrst, og tengdu síðan skilaða auðkennið við skilaboð.",
-        "family": "Innsendingar"
+        "family": "Innsendingar",
+        "who": "Meðlimir."
+      },
+      "agentLibrary": {
+        "covers": "Verslun umboðsmanna, sniðmát umboðsmanna og færni sem umboðsmenn geta notað.",
+        "family": "Bókasafn umboðsmanna",
+        "who": "Meðlimir. Sumar breytingar þurfa stjórnendur eða rekstraraðila kerfisins."
+      },
+      "workPlanning": {
+        "covers": "Tengdar utanaðkomandi töflur, markmið, hópasett verkefna og sameiginlegar töflur.",
+        "family": "Verkáætlun",
+        "who": "Meðlimir, fyrir verkefni sem þeir geta opnað."
+      },
+      "workflows": {
+        "covers": "Skilgreiningar vinnuflæðis, uppsetningar og keyrslur.",
+        "family": "Vinnuflæði",
+        "who": "Meðlimir. Sumar breytingar þurfa réttindi til að stýra vinnuflæði."
+      },
+      "events": {
+        "covers": "Birting á nefndum atburði. Sjá <hooks>Senda atburði inn í Nessie</hooks>.",
+        "family": "Atburðir",
+        "who": "Eigendur og stjórnendur stofnunarinnar."
+      },
+      "policy": {
+        "covers": "Stefnureglur og athuganir á því sem er leyft.",
+        "family": "Aðgangsreglur",
+        "who": "Reglurnar: rekstraraðilar kerfisins. Athugun á þínum eigin aðgangi: meðlimir."
+      },
+      "receivers": {
+        "covers": "Vistföng sem taka við sendingum frá öðrum kerfum. Sjá <hooks>Senda atburði inn í Nessie</hooks>.",
+        "family": "Innkomnir vefkrókar",
+        "who": "Hver sem hefur lykil, undirskrift eða leynilegt vistfang vefkróksins."
+      },
+      "people": {
+        "covers": "Prófílar, staða, eftirlit og vernd.",
+        "family": "Fólk",
+        "who": "Meðlimir. Sumir hlutar eru takmarkaðir við viðkomandi, yfirmann hans eða yfirfara."
+      },
+      "clientWork": {
+        "covers": "Samtöl við viðskiptavini, tengiliðir, viðskiptavinir, innflutningar og Outbox.",
+        "family": "Viðskiptavini",
+        "who": "Meðlimir með aðgang að Viðskiptavinum, fyrir það sem aðgangsreglur þeirra leyfa."
+      },
+      "clientChannels": {
+        "covers": "Tengdar rásir viðskiptavina, vefspjall, vefumboðsmenn og uppsetning þjónustuveitanda.",
+        "family": "Rásir viðskiptavina",
+        "who": "Meðlimir með réttindi yfir rásinni. Sumar uppsetningar þurfa eigendur eða stjórnendur."
+      },
+      "crm": {
+        "covers": "CRM-skrár, prófílar, tillögur og samstilling við HubSpot.",
+        "family": "CRM-samstilling",
+        "who": "Meðlimir með aðgang að skránum."
+      },
+      "calendars": {
+        "covers": "Dagatöl Nessie og tengdir Google-reikningar.",
+        "family": "Dagatöl og Google",
+        "who": "Sá sem tengdi reikninginn, og fólk sem dagatal er deilt með."
+      },
+      "phone": {
+        "covers": "Númer, uppsetning textaskilaboða og rödd.",
+        "family": "Sími og textaskilaboð",
+        "who": "Meðlimir með réttindi yfir númerinu. Kaup og uppsetning eru takmörkuð frekar."
+      },
+      "finance": {
+        "covers": "Reiðufé, reikningagerð, reikningar birgja, höfuðbók, launaútborganir og skattar.",
+        "family": "Fjármál",
+        "who": "Fólk sem hefur fengið aðgang að Fjármálum. Hver aðgerð er athuguð gagnvart réttindum þess."
+      },
+      "tables": {
+        "covers": "Skema, raðir, vistaðar sýnir og innflutningar fyrir gagnagrunna teyma, þar sem þeir eru virkir.",
+        "family": "Gagnatöflur teyma",
+        "who": "Meðlimir, fyrir töflur sem þeir mega lesa eða breyta."
+      },
+      "models": {
+        "covers": "Þjónustuveitendur, líkön, leiðing, stig, persónulegar líkanaáskriftir og staðbundin líkön.",
+        "family": "Gervigreindarlíkön",
+        "who": "Þjónustuveitendur, líkön og leiðing: eigendur og stjórnendur stofnunarinnar. Áskriftir: hver og einn fyrir sína eigin."
+      },
+      "apps": {
+        "covers": "Forritaverslunin, tengingar forrita, vörur og verkfæri.",
+        "family": "Forrit og verkfæri",
+        "who": "Meðlimir fyrir sínar eigin tengingar. Sameiginleg verkfæri og samþykktir þurfa eigendur eða stjórnendur."
+      },
+      "dashboards": {
+        "covers": "Mælaborð, græjur og gagnagjafar þeirra.",
+        "family": "Mælaborð",
+        "who": "Meðlimir, fyrir mælaborð sem er deilt með þeim."
+      },
+      "devSessions": {
+        "covers": "Kóðunarlotur og vafralotur sem keyra á tölvu.",
+        "family": "Kóðun og vafrar",
+        "who": "Eigandi tölvunnar og fólk sem hún er deild með."
+      },
+      "platform": {
+        "covers": "Aðgerðir fyrir alla uppsetninguna, tilkynningar og uppsetning ýtitilkynninga.",
+        "family": "Rekstur kerfisins",
+        "who": "Rekstraraðilar kerfisins."
+      },
+      "publicForms": {
+        "covers": "Handrit vefumboðsmanns, skráning í fréttabréf, tengiliðaeyðublöð og vefspjall.",
+        "family": "Opinber vefsíða",
+        "who": "Gestir vefsíðunnar, innan eigin athugana hverrar leiðar."
       }
     },
-    "rights": "Réttindi eru framfylgd á hverri leið, ekki á hverri ætt. Í grófum dráttum: endurskoðunarslóðin, kostnaðarbókin, stefnureglur og stjórnflötur líkanaþjónustunnar eru flötur fyrir eigendur og stjórnendur fyrirtækisins, en samtöl, verkefni, þekking og samþykki eru opin hverjum meðlim og þrengd eftir því sem sá meðlimur getur raunverulega séð."
+    "rights": "Réttindi eru framfylgd fyrir hverja leið, ekki fyrir hverja fjölskyldu, svo síðasti dálkurinn er samantekt. Valið teymi er gagnamörkin: innskráð beiðni vinnur innan eins teymis, og það að vera eigandi stofnunarinnar opnar ekki efni annars teymis. Rekstraraðili kerfisins er sá sem keyrir uppsetninguna, sem er ekki það sama og eigandi stofnunarinnar."
   },
   "examples": {
     "heading": "Dæmi",
@@ -208,6 +328,32 @@
       "created": "Ný skilaboð eru <code>201</code>:",
       "replay": "Endurspilun með sama idempotency-lykli svarar <code>200</code> með upprunalegu skilaboðunum og tómri <code>pendingAgentInvites</code>, því fyrsta tilraunin sinnti þegar tilkynningum og sendingu sem fylkið lýsir.",
       "refusals": "Tvær hafnanir á þessari leið er vert að meðhöndla sérstaklega. Efni umfram lengdarmörk spjallsins er <code>413 MESSAGE_TOO_LARGE</code>, og rétt viðbrögð eru að senda textann sem skrá. Efni sem lítur út eins og skilríki er <code>422 SECRET_INTERCEPTED</code> — þjónninn hafnar því áður en skilaboðin eru vistuð, send eða skráð, og skilríkið á heima í <code>/api/v1/workflows/secrets</code>."
+    }
+  },
+  "webhooks": {
+    "heading": "Senda atburði inn í Nessie",
+    "intro": "Það eru þrjár leiðir fyrir annað kerfi til að segja Nessie að eitthvað hafi gerst. Veldu eftir því hvað á að gerast næst: setja skilaboð í rás, ræsa umboðsmann, eða birta nefndan atburð sem hvaða samsvarandi kveikja getur brugðist við.",
+    "channel": {
+      "heading": "Birta í rás",
+      "body": "Vefkrókur rásar er leynilegt vistfang sem birtir það sem þú sendir sem skilaboð í einni rás. Hann vekur engan umboðsmann. Vistfangið er skilríkið, svo haltu því einkamáli. Búðu það til í upplýsingum rásarinnar og lestu <channelDocs>Vefkróka rása</channelDocs> til að sjá skrefin.",
+      "format": "Sendu <code>POST</code> með JSON- eða textaskjali allt að 64 KiB. Í JSON er skilaboðin lesin úr <code>text</code>, <code>content</code>, <code>message</code> eða <code>markdown</code>, með valfrjálsum <code>title</code>; skilaboð geta verið allt að 8.000 stafir.",
+      "responses": "Sending svarar <code>200</code> með <code>duplicate</code>, <code>messageId</code> og <code>ok</code>. Ef gildi <code>Idempotency-Key</code>, <code>X-Nessie-Delivery-Id</code> eða <code>X-GitHub-Delivery</code> er endurtekið svarar það með <code>duplicate: true</code> og birtir ekkert nýtt. Óþekkt vistfang fær <code>404</code>, rás sem er geymd eða eytt fær <code>410</code>, tómt skilaboð <code>400</code>, önnur efnisgerð <code>415</code>, og of margar beiðnir <code>429</code> (60 á mínútu fyrir hvern vefkrók, 600 á mínútu fyrir hvert sendingarvistfang)."
+    },
+    "trigger": {
+      "heading": "Ræstu umboðsmann í gegnum kveikju hans",
+      "body": "Vefkrókskveikja á umboðsmanni ræsir hann þegar sending berst. Settu hana upp eins og lýst er í <automations>Sjálfvirkni umboðsmanna</automations>. Það eru tvö móttökuvistföng, og kveikja notar annað þeirra.",
+      "key": "Kveikja án undirskriftarleyndarmáls notar sameiginlega vistfangið og sinn eigin lykil. Opnaðu kveikjuna og undir <strong>Vistfang vefkróks</strong>, veldu <strong>Búa til leyndarmál</strong>. Lykillinn birtist aðeins einu sinni. Sendu hann sem bearer-tákn, eða í <code>X-Nessie-Trigger-Key</code>:",
+      "signed": "Kveikja með undirskriftarleyndarmáli hefur sitt eigið vistfang og tekur hvorki við lykli þar né á sameiginlega vistfanginu. Sendu <code>X-Nessie-Signature</code> með hexadecimal HMAC-SHA256 af nákvæmum bætum innihaldsins, með undirskriftarleyndarmálinu. Forskeytið <code>sha256=</code> er leyft. Þú getur gefið undirskriftarleyndarmál, 16 til 2.048 stafir, sem <code>webhookSigningSecret</code> þegar þú býrð til kveikjuna í gegnum API-ið. Kveikjur fyrir Sentry og geymslur staðfesta í staðinn undirskrift þjónustuveitandans.",
+      "address": "Notaðu vistföngin sem hér eru sýnd, sem byrja á <code>/api/triggers</code>, á API-hýsingunni þinni. Þau eru ekki undir <code>/api/v1</code>.",
+      "accepted": "Innihaldið verður að vera JSON. Sending fer í biðröð og fær svarið <code>202</code> áður en umboðsmaðurinn ræsist:",
+      "dedupe": "Til að koma í veg fyrir að endurtekning ræsi tvisvar, sendu sama gildi í <code>X-Nessie-Delivery-Id</code>, <code>X-GitHub-Delivery</code> eða <code>X-Request-Id</code>. Endurtekning svarar <code>existing: true</code>. Án einhvers af þessum gildum ræsir hver beiðni.",
+      "refusals": "Hafnanir: <code>401</code> fyrir vantandi lykil eða ógilda undirskrift, <code>403</code> fyrir lykil sem passar við enga kveikju, <code>404</code> fyrir undirritað vistfang án slíkrar kveikju, <code>409</code> þegar kveikjan er ekki tiltæk eða umboðsmaðurinn er í engri rás, <code>415</code> fyrir innihald sem er ekki JSON, og <code>429</code> með <code>Retry-After</code> þegar of margar beiðnir berast.",
+      "untrusted": "Kveikja stillt á að taka við inntaki frá fólki eða kerfum sem þú treystir ekki tekur aðeins við JSON-innihaldi allt að 16 KiB og svarar <code>429</code> þegar móttaka hennar er full."
+    },
+    "events": {
+      "heading": "Birtu nefndan atburð",
+      "body": "<code>POST /api/v1/workflows/events</code> birtir atburð sem kerfisatburðarkveikjur bregðast við. Það tekur setutákn og aðeins eigandi eða stjórnandi stofnunarinnar getur kallað á það. Sendu <code>eventType</code>, og ef vill <code>payload</code> og <code>dedupeKey</code>.",
+      "responses": "Svarið er <code>202</code> með <code>accepted</code>, <code>eventType</code>, <code>existing</code> og <code>source</code>. Ef <code>dedupeKey</code> er endurtekið fyrir sama atburð svarar það <code>existing: true</code>. Heiti sem Nessie birtir sjálft eru hafnað með <code>400 EVENT_NAME_RESERVED</code>."
     }
   }
 }

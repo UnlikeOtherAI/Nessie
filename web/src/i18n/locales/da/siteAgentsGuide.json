@@ -1,0 +1,169 @@
+{
+  "purpose": {
+    "title": "Hvad webstedsagenter er til",
+    "text": [
+      "En webstedsagent er en chatassistent, du føjer til et websted eller et webprodukt. Den hjælper personen med den side, de er på: den kan forklare den, udfylde felter og bruge sine knapper, mens de ser på.",
+      "Hvert websted har sin egen agent og opsætning, og du tilføjer én linje script til webstedet."
+    ]
+  },
+  "where": {
+    "title": "Sådan finder du dem",
+    "text": [
+      "Skift til det team, der skal eje webstedsagenten, åbn <strong>Admin</strong>, og vælg <strong>Webstedsagenter</strong>. Det er også en fane ved siden af dine agenter. Listen viser hver <strong>Produktnavn</strong>, <strong>Webstedsadresse</strong> og <strong>Status</strong>."
+    ]
+  },
+  "before": {
+    "title": "Før du begynder",
+    "items": [
+      "Du skal være organisationsejer eller administrator. Hver webstedsagent hører til det team, du har valgt.",
+      "Du skal have et websted, der serveres over HTTPS, og hvis sider og indholdssikkerhedspolitik du må ændre.",
+      "Personer, der bruger chatten, skal have en Nessie-konto og et team, medmindre dit produkt bekræfter sine egne besøgende. Det beskrives nedenfor."
+    ]
+  },
+  "add": {
+    "title": "Tilføj en webstedsagent",
+    "steps": [
+      "Under <strong>Webstedsagenter</strong> vælger du <strong>Tilføj webstedsagent</strong>.",
+      "Indtast <strong>Produktnavn</strong>, 2 til 80 tegn. Besøgendes chat kender agenten under dette navn.",
+      "Indtast <strong>Webstedsadresse</strong>: dit websteds præcise oprindelse, som beskrevet under Hvilke adresser virker.",
+      "Slå <strong>Tilgængelig i Nessie</strong> til, hvis dit team også skal kunne chatte med denne agent i Nessie og give den værktøjer eller tidsplaner. <strong>Åbn agent</strong> fører dig så til dens indstillinger.",
+      "Tilføj <strong>Opsætningsnoter</strong>, hvis du vil gemme noter om webstedet til administratorer. Chatten på dit websted læser dem ikke.",
+      "Vælg <strong>Gem opsætning</strong>. For at ændre den senere, åbn agenten, redigér <strong>Produktopsætning</strong>, og vælg <strong>Gem ændringer</strong>."
+    ],
+    "after": [
+      "Gemning starter hverken en prøveperiode eller et abonnement."
+    ]
+  },
+  "install": {
+    "title": "Læg scriptet på dit websted",
+    "steps": [
+      "Åbn webstedsagenten, og find <strong>Installer på dit websted</strong>.",
+      "Kopiér <strong>Installationsscriptet</strong>. Det ser ud som linjen nedenfor, med dit eget installations-id i stedet for pladsholderen.",
+      "Føj det til de sider, hvor folk skal kunne bede om hjælp, og indlæs så en af de sider."
+    ],
+    "after": [
+      "Som standard viser scriptet sin egen knap, der åbner chatten. For i stedet at placere chatten inde i et element, du selv har, tilføj <code>data-mount</code> med elementets id og <code>data-launcher=\"false\"</code>. Scriptet kan indlæses på et vilkårligt antal sider; en ny fuld sideindlæsning starter en ny chat."
+    ]
+  },
+  "address": {
+    "title": "Hvilke adresser virker",
+    "items": [
+      "Brug den præcise oprindelse: <code>https://</code>, værtsnavnet og kun porten, hvis den ikke er den sædvanlige.",
+      "Udelad stier, forespørgselsstrenge og jokertegn. Et afsluttende skråstreg accepteres.",
+      "Hvert underdomæne er en separat adresse. Et script registreret for ét virker ikke på et andet.",
+      "Adressen skal bruge HTTPS."
+    ]
+  },
+  "policy": {
+    "title": "Tillad det i din indholdssikkerhedspolitik",
+    "text": [
+      "Hvis dit websted sender en indholdssikkerhedspolitik, skal den tillade scriptet, dets forbindelse til API'et og chatrammen. På Nessie Cloud betyder det disse poster:"
+    ],
+    "after": [
+      "Chatknappen bruger også inline-stilarter, så en politik, der forbyder dem, skal tillade dem, for at knappen vises korrekt. Når du selv hoster Nessie, brug dine egne API- og webapp-adresser."
+    ]
+  },
+  "signIn": {
+    "title": "Sådan logger en besøgende ind",
+    "steps": [
+      "Den besøgende åbner chatten og ser <strong>Log ind for at bruge chat.</strong> De vælger <strong>Log ind</strong>.",
+      "I vinduet <strong>Forbind Nessie-chat</strong> logger de ind med UnlikeOtherAI, vælger et <strong>Team</strong> og vælger <strong>Fortsæt</strong>.",
+      "De vender tilbage til webstedet og kan stille deres spørgsmål."
+    ],
+    "after": [
+      "Dit websted modtager aldrig deres loginoplysninger eller profil. Et websted, hvis eget login virker sammen med Nessies, kan overdrage det team, personen allerede har valgt, så de springer over disse trin. Dine udviklere skal bygge den forbindelse."
+    ]
+  },
+  "visitors": {
+    "title": "Lad dit produkts egne besøgende ind",
+    "text": [
+      "Besøgende uden en Nessie-konto kan få hjælp på siden, når dit produkt allerede har verificeret dem. Det kræver arbejde fra dine udviklere: produktets server skal signere kortlivede tokens med en privat nøgle, der matcher den offentlige nøgle, du registrerer her."
+    ],
+    "steps": [
+      "Log ind på Nessie med UnlikeOtherAI som administrator, og åbn webstedsagenten.",
+      "Under <strong>Godkendte produktbesøgende</strong>, indtast <strong>Uigennemsigtig produktreference for tenant</strong>: 16 til 128 bogstaver, tal, bindestreger eller understregninger, der står for kunden i dit produkt.",
+      "Indsæt <strong>Offentlig signeringsnøgle (JWK)</strong>, en offentlig RSA-nøgle.",
+      "Vælg <strong>Godkend produktbesøgende</strong>."
+    ],
+    "after": [
+      "Dit teams AI-kreditter betaler for disse besøgende. De får hjælp med siden, og deres samtaler gemmes af Nessie. Forny godkendelsen, når Nessie siger, at den skal fornyes. <strong>Deaktivér produktbesøgende</strong> afslutter det."
+    ]
+  },
+  "abilities": {
+    "title": "Hvad agenten kan gøre på en side",
+    "items": [
+      "Læse det, der er synligt på den aktuelle side, og følge synlige links på det samme websted.",
+      "Udfylde felter og bruge knapper og andre kontrolelementer, ét trin ad gangen.",
+      "Bruge handlinger, som dine udviklere har registreret for siden.",
+      "Vise personen et billede af den aktuelle visning. Assistenten selv kan ikke se billedet."
+    ],
+    "after": [
+      "Den arbejder med den besøgendes egen adgang til dit websted. Den springer skjulte, private, adgangskode- og betalingskortfelter over. Den kan ikke læse sider, personen ikke er på, eller kalde din server direkte. At noget er gjort på siden er ikke bevis for, at dit produkt gemte det, så bed folk om at kontrollere vigtige ændringer."
+    ]
+  },
+  "teaching": {
+    "title": "Lær den en procedure",
+    "text": [
+      "En organisationsejer eller administrator i det team, der ejer webstedsagenten, kan lære den at udføre en opgave på webstedet. Andres chats bruger derefter det, der er gemt."
+    ],
+    "steps": [
+      "Åbn chatten på dit websted, logget ind med det ejende team. Du ser <strong>Undervisning er slået til. Procedurer kontrolleres for private oplysninger, før de gemmes.</strong>",
+      "Forklar opgaven, og bed assistenten huske, hvordan den udføres.",
+      "Læs de trin, den foreslår, og vælg <strong>Gem procedure</strong>."
+    ],
+    "after": [
+      "Nessie kontrollerer først teksten for private oplysninger. Hvis den ikke kan gøre den sikker, siger den <strong>Proceduren kunne ikke gemmes. Fjern private oplysninger, og prøv igen.</strong> En gemt procedure beskriver kontroller og trin, ikke kunder eller poster. Når sidens handlinger ændrer sig, skal du lære den igen."
+    ]
+  },
+  "pays": {
+    "title": "Hvem betaler for AI-forbruget",
+    "items": [
+      "For en Nessie-bruger, der er logget ind, betaler det team, de valgte, under sine egne model- og kreditregler.",
+      "For dit produkts egne besøgende betaler det team, der godkendte dem.",
+      "At kontrollere en procedure, før den gemmes, bruger også betalte AI-forespørgsler, også når den afvises.",
+      "Hvis kreditterne løber tør, viser chatten en faktureringsbesked. En person, der administrerer fakturering, kan tilføje kreditter, og andre medlemmer kan bede om dem."
+    ],
+    "after": [
+      "En session kan lave 60 forespørgsler og procedurekontroller på ti minutter på én webstedsagent. En forespørgsel kan tage op til 24 trin."
+    ]
+  },
+  "remove": {
+    "title": "Slet en webstedsagent",
+    "steps": [
+      "Åbn webstedsagenten, og vælg <strong>Slet opsætning</strong>.",
+      "Bekræft med <strong>Slet opsætning</strong>."
+    ],
+    "after": [
+      "Dette fjerner webstedsagenten og dens opsætning, og installationsscriptet holder op med at oprette forbindelse. Fjern også scriptet fra dit websted."
+    ]
+  },
+  "words": {
+    "title": "Hvad ordene betyder",
+    "terms": [
+      {
+        "term": "Webstedsagent",
+        "meaning": "Én agent og dens opsætning for ét websted."
+      },
+      {
+        "term": "Installationsscript",
+        "meaning": "Kodelinjen, der sætter chatten på dit websted. Id'et i den identificerer opsætningen og giver i sig selv ingen adgang."
+      },
+      {
+        "term": "Oprindelse",
+        "meaning": "Starten på en webadresse: protokollen, værtsnavnet og porten, uden nogen sti."
+      },
+      {
+        "term": "Procedure",
+        "meaning": "Gemte, generelle trin til at udføre en opgave på dit websted."
+      }
+    ]
+  },
+  "good": {
+    "title": "Godt at vide",
+    "items": [
+      "For personer, der er logget ind i Nessie, varer chatten for browsersessionen, og Nessie gemmer ikke en udskrift.",
+      "Chatten på dit websted bruger ikke agentens dokumenter, hukommelse, værktøjer eller private instruktioner, selv når agenten er tilgængelig i Nessie.",
+      "En særskilt webstedsagent for hvert produkt holder deres opsætning og adgang adskilt."
+    ]
+  }
+}

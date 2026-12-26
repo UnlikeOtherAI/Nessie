@@ -1,0 +1,136 @@
+{
+  "purpose": {
+    "title": "Čemu služi",
+    "text": [
+      "Stični obrazec omogoča ljudem, da pišejo vaši ekipi iz vašega spletnega mesta, aplikacije ali povezave. Vsako sporočilo se shrani v Nessie, pošiljatelj se doda v vaš CRM in na lasten seznam obrazca, ekipni poštni predal pa se lahko o tem obvesti."
+    ]
+  },
+  "where": {
+    "title": "Kje ga najdete",
+    "items": [
+      "<strong>Clients</strong> › <strong>Stiki</strong> › <strong>Stični obrazci</strong> navaja obrazce ekipe, na vrhu z <strong>Nov stični obrazec</strong>.",
+      "Vsak obrazec ima tri zavihke: <strong>Obrazec</strong>, <strong>Dodajte na svoje spletno mesto</strong> in <strong>Sporočila</strong>.",
+      "Obrazec, ki je aktiven na spletnem mestu, je naveden tudi pod <strong>Kanali</strong>, medtem ko je vklopljeno <strong>Prikaži pod Kanali</strong>."
+    ]
+  },
+  "before": {
+    "title": "Preden začnete",
+    "items": [
+      "Vsi v ekipi lahko ustvarjajo in spreminjajo obrazce ekipe.",
+      "Če želite o sporočilih dobivati obvestila po e-pošti in poslati potrditev za trženje, povežite poštni predal ekipe. Glejte <email>Naslovi podjetniške e-pošte</email>.",
+      "Če želite, da se pošiljatelji dodajo v vaš CRM, mora vaša ekipa imeti svoj CRM. Brez njega se sporočilo vseeno shrani. Glejte <crm>Stiki in CRM</crm>."
+    ]
+  },
+  "build": {
+    "title": "Sestavite obrazec",
+    "steps": [
+      "Pritisnite <strong>Nov stični obrazec</strong>.",
+      "Dajte mu <strong>Ime</strong> za svojo ekipo, izberite <strong>Ljudje se pridružijo</strong> (svoj novi seznam ali seznam drugega stičnega obrazca) in <strong>Jezik</strong>, nato pritisnite <strong>Ustvari obrazec</strong>.",
+      "Na zavihku <strong>Obrazec</strong> napišite, kaj obrazec pove: naslov, vrstico pod naslovom, gumb in besede, prikazane po pošiljanju. Prazna nastavitev uporabi besede, prikazane sivo.",
+      "Nastavite <strong>Polja</strong>. Izberite <strong>Dodaj polje…</strong>, vsakemu polju dajte <strong>Oznako</strong> in <strong>Vrsto</strong>, označite <strong>Obvezno</strong>, če mora biti odgovorjeno, in polja premikajte gor ali dol.",
+      "Pod <strong>Obvesti ta predal</strong> izberite, kdo dobi e-pošto za vsako sporočilo, ali pustite <strong>Nihče ne dobi e-pošte</strong>.",
+      "Pod <strong>Pristanejo na</strong> izberite Nessiejevo stran z zahvalo ali stran na vašem spletnem mestu. To velja, kadar vaše spletno mesto obrazec pošlje neposredno.",
+      "Preverite <strong>Predogled</strong>."
+    ]
+  },
+  "fields": {
+    "title": "Izberite polja",
+    "text": [
+      "To so vrste polj:"
+    ],
+    "items": [
+      "<strong>E-pošta</strong>, e-poštni naslov pošiljatelja.",
+      "<strong>Besedilo</strong> in <strong>Sporočilo</strong>, ena vrstica ali daljša opomba.",
+      "<strong>Telefon</strong>.",
+      "<strong>Spustni seznam</strong> in <strong>Izbirni gumbi</strong>, ena izbira iz vaših možnosti. Vsako možnost napišite v svojo vrstico.",
+      "<strong>Potrditveno polje</strong> in <strong>Več potrditvenih polj</strong>.",
+      "<strong>Potrditveno polje za trženje</strong>, ki zahteva soglasje za pošiljanje tržnih sporočil."
+    ],
+    "after": [
+      "<strong>Shrani v</strong> imenuje polje CRM, v katerega se zapiše odgovor. Polje je lahko tudi <strong>Hrani samo s sporočilom</strong>."
+    ]
+  },
+  "consent": {
+    "title": "Zahtevajte soglasje za trženje",
+    "text": [
+      "Potrditveno polje za trženje nikoli ni obvezno. Pisanje vam ni soglasje za trženje, zato obrazec napolni samo sezname, ki zahtevajo soglasje.",
+      "Kdor označi polje, dobi potrditveno e-pošto. Kampanje na seznam dosežejo nanj šele, ko pritisne njegovo povezavo. Če je ne pritisne v 30 dneh, sporočilo pokaže <strong>Nikoli potrjeno</strong>."
+    ]
+  },
+  "install": {
+    "title": "Dodajte obrazec na svoje spletno mesto",
+    "steps": [
+      "Odprite obrazec in izberite <strong>Dodajte na svoje spletno mesto</strong>.",
+      "Pod <strong>Koda za vdelavo</strong> pritisnite <strong>Kopiraj kodo</strong> in jo prilepite na svoje spletno mesto, kjer naj se obrazec prikaže.",
+      "Ali delite <strong>Povezavo do obrazca</strong>, ki odpre obrazec na lastni strani. Primerna je za aplikacijo, sporočilo ali kodo QR.",
+      "Če delo opravlja razvijalec ali pomočnik za kodiranje, pritisnite <strong>Kopiraj navodila</strong>."
+    ]
+  },
+  "visitor": {
+    "title": "Kaj vidi obiskovalec",
+    "text": [
+      "Obiskovalec izpolni vaša polja in pritisne vaš gumb. Obrazec nato namesto polj prikaže vaše besede po pošiljanju. Navaden obrazec, poslan z vašega spletnega mesta, jih pošlje na Nessiejevo stran z zahvalo ali na stran, ki ste jo izbrali.",
+      "Če je zahtevano polje prazno ali e-poštni naslov ni veljaven, obrazec to pove. Če iz enega naslova pride preveč sporočil, prosi, naj poskusijo pozneje.",
+      "Da bi ustavili robote, ima vsak obrazec skrito past za polje, preverjanje, ki ga brskalnik opravi sam, in omejitve, kako pogosto lahko eno mesto pošilja."
+    ]
+  },
+  "messages": {
+    "title": "Preberite sporočila",
+    "steps": [
+      "Odprite obrazec in izberite <strong>Sporočila</strong>.",
+      "Iščite ali uporabite <strong>Prikaži</strong>, da navedete <strong>Vse</strong>, <strong>Neprebrano</strong> ali <strong>Vprašani za trženje</strong>.",
+      "Pritisnite sporočilo. Iz njega lahko <strong>Odgovorite po e-pošti</strong>, <strong>Odprete zapis</strong> v CRM ali <strong>Izbrišete sporočilo</strong>."
+    ],
+    "after": [
+      "Brisanje sporočila ga odstrani za vse. Zapis v CRM in njegovo mesto na seznamu ostaneta.",
+      "E-pošta na ekipni poštni predal navaja vsak odgovor, odgovor nanjo pa piše osebi."
+    ]
+  },
+  "words": {
+    "title": "Kaj pomenijo besede",
+    "terms": [
+      {
+        "term": "Sprejema sporočila",
+        "meaning": "Obrazec deluje."
+      },
+      {
+        "term": "Ne sprejema sporočil",
+        "meaning": "Seznam obrazca je bil izbrisan. Izberite drug seznam na zavihku <strong>Obrazec</strong>."
+      },
+      {
+        "term": "Potrditev poslana",
+        "meaning": "Oseba je označila polje za trženje in še ni potrdila."
+      },
+      {
+        "term": "Trženje potrjeno",
+        "meaning": "Oseba je potrdila po e-pošti."
+      },
+      {
+        "term": "Nikoli potrjeno",
+        "meaning": "Potrditev ni bila pritisnjena pravočasno."
+      },
+      {
+        "term": "Začasni naslov",
+        "meaning": "Naslov prihaja iz storitve začasne e-pošte."
+      },
+      {
+        "term": "Poslano nenavadno hitro",
+        "meaning": "Obrazec je bil izpolnjen hitreje, kot ga običajno izpolni človek."
+      },
+      {
+        "term": "Poslano večkrat",
+        "meaning": "Isti naslov je v zadnjem dnevu že pisal stičnim obrazcem ekipe."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobro je vedeti",
+    "items": [
+      "Ekipa lahko ima do 50 stičnih obrazcev.",
+      "Odgovor v eni vrstici je lahko dolg do 500 znakov, sporočilo pa do 5.000.",
+      "Sporočila se izbrišejo po enem letu. Zapisi v CRM ostanejo.",
+      "Brisanje obrazca ga ustavi na vašem spletnem mestu in njegovi povezavi ter izbriše njegova sporočila. Ljudje, ki so že na njegovem seznamu, ostanejo tam.",
+      "Če namesto tega želite zbirati prijave na glasilo, uporabite obrazec za prijavo. Glejte <newsletters>Glasila</newsletters>."
+    ]
+  }
+}

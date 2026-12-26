@@ -160,7 +160,7 @@
     "writes": {
       "heading": "Rakstīšana notiek kopijā, un tikai persona to piemēro",
       "draft": "Aģents nekad nerakstīs jūsu failos. <code>file.write</code> izveido ierobežotu kopijas-rakstot koku zem Nessie Computer paša stāvokļa direktorijas, atslēgtu pret palaidumu, un vēlākie lasījumi un uzskaites šim palaidumam redz melnrakstu. Viesu darbs, arī kodēšanas sesijas, izmanto to pašu kopijas-rakstot pagaidu vietu.",
-      "promote": "Melnraksta piemērošana īstajai darbvietai ir viena operācija — <code>workspace.promote</code> — un tā ir vienīgais resursdatora rakstīšanas ceļš sistēmā. Tai nav nekādas modeļiem paredzētas shēmas: neviens aģents, asistents vai izsaucēja nodotais ceļš nevar pārvērst melnrakstu resursdatora rakstīšanā. Tā vietā persona atver <strong>Jūsu pārskatītie melnraksti</strong>, nospiež <strong>Pārskatīt piemērošanu</strong> un apstiprina ar savu pašreizējo paroli. Serveris pēc tam pārbauda apstiprināto pārskatīšanas digestu, manifesta digestu, izcelsmes palaidumu, lietotāju un aģentu, autorizācijas revīziju, operācijas piešķīrumu un aktīvo vietējo politiku, pirms izveido komandu. Mašīnā Nessie Computer pats pārbūvē manifestu un noraida digestu, kas ir mainījies — tāpēc pēc pārskatīšanas veikta rediģēšana nevar iekļūt caur pārskatīšanas apstiprinājumu.",
+      "promote": "Melnraksta piemērošana reālajā darbvietā ir viena darbība — <code>workspace.promote</code> — un tā ir vienīgais rakstīšanas gadījums uz saimniekdatora sistēmā. Tai nav nekādas shēmas, ko redz modelis: neviens aģents, asistents vai izsaukumā norādīts ceļš nevar pārvērst melnrakstu rakstīšanā uz saimniekdatora. Tā vietā persona atver <strong>Jūsu pārskatītie melnraksti</strong>, nospiež <strong>Pārskatīt un piemērot</strong> un apstiprina ar savu pašreizējo paroli. Serveris pēc tam pārbauda apstiprināto pārskatīšanas kontrolsummu, manifesta kontrolsummu, sākotnējo darbību, lietotāju un aģentu, autorizācijas revīziju, darbības piešķīrumu un aktīvo vietējo politiku, pirms izveido komandu. Datorā Nessie Computer pats pārbūvē manifestu un noraida kontrolsummu, kas ir mainījusies, tāpēc izmaiņa, kas veikta pēc pārskatīšanas, nevar iekļūt ar pārskatīšanas apstiprinājumu.",
       "apply": "Pati piemērošana balstās uz deskriptoriem un ir žurnalizēta. Vietējais palīgs saņem darbvietas sakni un melnrakstu kā jau atvērtus direktoriju deskriptorus, nevis kā ceļus; tas pārbauda katru komponenti ar darbībām bez sekošanas, noraida simboliskas saites, cietās saites, īpašus failus un montēšanas šķērsošanu, un uztur visu-vai-atgūšanas žurnālu, lai avārija vai nu pabeigtu pārbaudīto manifestu, vai atjaunotu oriģinālu, pirms kaut kas cits tiek izpildīts."
     },
     "guest": {
@@ -179,7 +179,7 @@
       "heading": "Ko operators piešķir un kā viņš to atsauc",
       "exact": "Atļauja izmantot datoru nav viens slēdzis. Aģents var izsaukt operāciju tikai tad, ja tam ir piešķīrums <em>tieši</em> šim datoram un <em>tieši</em> šai operācijai, <em>un</em> parastā loģiskā rīku politika to atļauj, <em>un</em> palaiduma darbības joma atbilst, <em>un</em> mašīnas pašas vietējā politika to atļauj. Operācijas piešķiršana vienam datoram tādēļ nedod tiesības citā, un nekas nesniedzas tālāk par to, ko mašīnas īpašnieks tajā atļauj.",
       "immediate": "Aģenta piekļuve un kopīgošana stājas spēkā uzreiz pašā lapā, bez apstiprinājuma turpinājuma, paroles pieprasījuma vai jaunas autentifikācijas soļa. Datora cilnē <strong>Aģenti</strong> pārvaldnieks ieslēdz vai izslēdz aģenta piekļuvi mašīnai tieši; cilnē <strong>Cilvēki</strong> viņi piešķir personai Var izmantot vai Administrators, vai paplašina izmantošanu uz projektu vai visiem pašreizējās komandas dalībniekiem tādā pašā veidā. Tikai savā personīgajā asistenta sarunā — nekad koplietotā kanālā, ieplānotā darbā vai citā aģenta palaidumā — asistents tā vietā var sagatavot aģenta piekļuves vai uzdevuma izmaiņu, kas sarunā ievieto apstiprināšanas kartīti; nekas nemainās, kamēr to nenospiežat Atļaut piekļuvi, un tērzēšanas teksts nekad nav apstiprinājums.",
-      "password": "Divas izmaiņas joprojām prasa, lai jūs atkārtoti ievadītu savu pašreizējo paroli brīdī, kad apstiprināt: asistenta sagatavots uzdevums, kas dod mašīnu personai, nevis aģentam; un pastāvīga politika, kas ļauj kolēģiem sākt komandas tajā kā tās īpašniekam — bezuzraudzības uzdevumu darba politika. Atvienošana vai mašīnas noņemšana apzināti neprasa nevienu no tiem, jo drošības slēdzim nekad nedrīkst būt grūtāk sasniedzams nekā tam, ko tas aptur. Pārskatītā melnraksta piemērošana vienmēr prasa paroli. Revīzijas žurnāls atsevišķi ieraksta darbojošos personu un asistenta iesaisti.",
+      "password": "Divas izmaiņas joprojām prasa, lai jūs apstiprināšanas brīdī vēlreiz ievadītu savu pašreizējo paroli: asistenta sagatavots uzdevums, kas mašīnu piešķir personai, nevis aģentam, un pārskatīta melnraksta paaugstināšana. Atvienošana vai mašīnas noņemšana apzināti neprasa nevienu no tiem, jo izslēgšanas slēdzim nekad nedrīkst būt grūtāk piekļūt nekā tam, ko tas aptur. Auditā atsevišķi tiek reģistrēta darbību veicošā persona un asistenta līdzdalība.",
       "states": "Dators pārvietojas caur nelielu, skaidru stāvokļu kopu:",
       "lifecycle": "Datora lapā atveriet <strong>Turn off or remove</strong>. Izmantojiet <strong>Turn off for now</strong>, lai apturētu jaunu darbu, un <strong>Turn on</strong>, lai atsāktu. <strong>Disconnect</strong> beidz pārī savienošanu. <strong>Remove from Nessie</strong> arī noņem datoru no saraksta. Ja to apturējāt datorā, atsāciet tur."
     }
@@ -258,6 +258,46 @@
       "Atveriet rindu, lai redzētu <strong>Overview</strong>, datora savienojuma statusu un tā iespējas. Izmantojiet galvenes <strong>Sessions</strong>, lai atrastu sesijas visos savos datoros.",
       "Projekta datoriem atveriet šī projekta <strong>Settings</strong> › <strong>Computers</strong>. Ja lokālās mapes maiņai nepieciešams jūsu apstiprinājums, virs saraksta izmantojiet <strong>Review edits</strong>.",
       "<strong>Online</strong> nozīmē, ka mašīna ir savienota. Datora lapā pārbaudiet <strong>People</strong> un <strong>Agents</strong>, lai redzētu piekļuvi. Ja mašīna ir <strong>Offline</strong> vai <strong>Turned off</strong>, izpildiet <recovery>Atgrieziet datoru tiešsaistē</recovery>."
+    ]
+  },
+  "overview": {
+    "title": "Pārbaudiet un pārdēvējiet datoru",
+    "text": [
+      "Katram datoram ir sava lapa ar cilnēm <strong>Pārskats</strong>, <strong>Aģenti</strong>, <strong>Cilvēki</strong>, <strong>Sessions</strong> un <strong>Darbība</strong>, kā arī <strong>Sync</strong>, ja redzat dokumentu sinhronizāciju. Lapas augšdaļā redzams, vai dators ir tiešsaistē, tā operētājsistēma, kad tas pēdējoreiz bija redzams un kā to varat izmantot."
+    ],
+    "steps": [
+      "Atveriet datoru no <strong>Computers</strong>.",
+      "Lai to pārdēvētu, nospiediet nosaukumu lapas augšdaļā, ierakstiet jauno nosaukumu un apstipriniet. Pārdēvēt to var tikai datora administratori.",
+      "Izlasiet <strong>Tieši tagad</strong> cilnē <strong>Pārskats</strong>: datora statusu un to, cik sesiju darbojas. <strong>Skatīt sesijas</strong> tās atver.",
+      "Izlasiet <strong>Iestatīts Nessie</strong>, lai redzētu nosaukumu, <strong>Aģenti, kas to var izmantot</strong> un <strong>Kas to var izmantot</strong>. Administratori tos var mainīt ar <strong>Izvēlēties aģentus</strong> un <strong>Change</strong>.",
+      "Izlasiet daļu ar virsrakstu <strong>Iestatīts uz</strong> un datora nosaukumu, lai redzētu, kas pašā mašīnā ir atļauts: <strong>Mapes, ko aģenti var lasīt</strong>, <strong>Programmas, ko aģenti var palaist (komandrindas rīki)</strong>, <strong>Lietotnes, ko aģenti var izmantot</strong> un <strong>MI, kas darbojas šajā datorā</strong>. Šos iestatījumus mainiet Nessie Computer tajā mašīnā, nevis Nessie, un sarakstus redz tikai datora administratori."
+    ],
+    "after": [
+      "Nessie Desktop datorā, ko izmantojat, ir arī <strong>Sākt vai apturēt Nessie Computer šajā ierīcē</strong>."
+    ]
+  },
+  "activity": {
+    "title": "Skatiet, ko dators ir darījis",
+    "steps": [
+      "Atveriet datoru un izvēlieties <strong>Darbība</strong>.",
+      "Zem <strong>Gaida jūsu apstiprinājumu</strong> izvēlieties <strong>Pārskatīt izmaiņas</strong>, lai apskatītu izmaiņas, ko aģents veicis vienas no jūsu mapēm kopijā. Jūsu īstie faili paliek nemainīti, līdz tos apstiprināt.",
+      "Zem <strong>Nesen</strong>, ko redz datora administratori, lasiet, kas ir palaists: <strong>Pārlūkprogramma jūsu Chrome</strong>, <strong>Kodēšanas sesija</strong> vai <strong>Darbs mapju kopijās</strong>, un vai tas sākas, darbojas, ir pabeigts, neizdevās, zaudēja savienojumu vai prasa pārbaudi.",
+      "Izvēlieties <strong>Atvērt sarunu</strong>, lai redzētu, kur darbs tika pieprasīts."
+    ]
+  },
+  "localApps": {
+    "title": "Izmantojiet lokālās lietotnes datorā",
+    "text": [
+      "Lokālās lietotnes ir citas datora programmas, kas aģentiem piedāvā rīkus, piemēram, Kelpie, T3 Code un rīku serverus, kas jau iestatīti Claude Code vai Codex un darbojas pašā mašīnā. Jaunā savienotā komandā katra instalētā lokālā lietotne ir ieslēgta, līdz kāds to izslēdz. Agrāk savienota komanda saglabā tikai to, ko tās īpašnieks nosaucis. Dators piedāvā ne vairāk kā astoņas."
+    ],
+    "steps": [
+      "Nessie Computer mašīnā atveriet <strong>Piekļuve</strong> › <strong>Local apps</strong> un izslēdziet visu, ko aģenti nedrīkst izmantot.",
+      "Nessie administratori datora <strong>Pārskatā</strong> redz, kuras lokālās lietotnes ir pieejamas un kuras nav instalētas vai neizdevās palaist.",
+      "Sarunā izvēlieties <strong>Palaist datorā</strong>. Izvēlieties <strong>Aģentu</strong>, iestatiet <strong>Ko tas drīkst darīt</strong> uz <strong>Lokālās lietotnes šajā datorā</strong>, izvēlieties <strong>Datoru</strong>, uzrakstiet <strong>Norādījumu</strong> un izvēlieties <strong>Sākt datora palaišanu</strong>.",
+      "Kamēr aģentam ir lokālās lietotnes, ziņojumu lodziņā redzams datora nosaukums un laiks, kad tās beigsies. Izvēlieties <strong>Beigt</strong>, lai apturētu agrāk."
+    ],
+    "after": [
+      "Aģents saglabā lokālās lietotnes jūsu turpmākajiem ziņojumiem šajā sarunā. Tas beidzas, kad izvēlaties <strong>Beigt</strong>, pēc divām stundām bez lietošanas vai divpadsmit stundām kopumā, vai kad dators tiek izslēgts vai atvienots, vai jūsu piekļuve tiek atsaukta. <strong>Beigt</strong> redz tikai persona, kas to sāka. Programmas paša iestatījumi paliek datorā, un Nessie saņem tikai lietotnes nosaukumu."
     ]
   }
 }

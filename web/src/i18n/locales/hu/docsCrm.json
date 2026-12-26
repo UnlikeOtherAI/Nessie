@@ -150,5 +150,89 @@
     "text": [
       "Ha egy létrehozási párbeszédpanel szerint a kérés eredményre vár, használd benne az <strong>Újrapróbálás</strong> lehetőséget. A Nessie ugyanazt a kérést ellenőrzi, és a részleteit zárolva tartja, amíg nem ismeri az eredményt. Új rekord indítása előtt várd meg az eredeti eredményt."
     ]
+  },
+  "importSpreadsheet": {
+    "title": "Kapcsolatok importálása táblázatból",
+    "text": [
+      "Ezt olyan listához használja, amelyet már táblázatban vezet. A kiválasztott csapathoz be kell állítva lennie az ügyféltörzsnek."
+    ],
+    "steps": [
+      "Nyissa meg az <strong>Add contacts</strong> részt, válassza az <strong>Import</strong>, majd a <strong>File</strong> lehetőséget. Töltsön fel fejléc-sorral rendelkező CSV, XLSX, XLS vagy ODS fájlt, vagy válassza a <strong>Dokumentumokban mentett táblázat használata</strong> lehetőséget, keresse meg a táblázatot, és jelölje ki. A mentett táblázat úgy olvasódik be, ahogy mentésekor volt; a későbbi módosítások nem kerülnek bele.",
+      "Ha a Nessie nem tudja megállapítani, mit tartalmaznak az oszlopok, megkéri, hogy <strong>Say what each column holds.</strong> Minden oszlopnál válasszon egy mezőt, a <strong>Leave out</strong> lehetőséget, vagy az <strong>A new detail…</strong> lehetőséget. Egy oszlopnak a nevet kell tartalmaznia. Ha rossz munkalapot vagy fejléc-sort olvasott be, használja a <strong>Change worksheet or header row</strong> lehetőséget.",
+      "Nézze át a talált személyeket. Akit nem szeretne, vegye ki a jelölést, keressen a <strong>Find in these people</strong> mezővel, és nyissa meg a <strong>Show them</strong> részt, hogy lássa azokat a sorokat, amelyeket nem lehet hozzáadni, például a hibás e-mail-címet vagy az országhívó nélküli telefonszámot. Az oszlopok melletti <strong>Change</strong> gomb visszavisz az oszlopkiosztáshoz.",
+      "Ha szeretné, az <strong>Add to list</strong> alatt válasszon egy listát, majd nyomja meg az <strong>Add … contacts</strong> gombot. A kapcsolatai között már szereplő személyek nem kerülnek be másodszor, de csatlakoznak a listához.",
+      "Amikor az importálás végez, a <strong>See which</strong> felsorolja, mi történt az egyes sorokkal. Az <strong>Open person</strong> megmutatja a nyilvántartást, a <strong>Replay this row</strong> újrapróbálja a bizonytalan sort, a <strong>Download issues CSV</strong> pedig elmenti a hibás sorokat."
+    ],
+    "after": [
+      "Egy importálás legfeljebb 8 MB-os fájlt, 10 000 sort, 100 oszlopot és 20 munkalapot vehet fel.",
+      "Ha az összeadás közben bezárja a párbeszédablakot, az importálás szünetel. Az <strong>Add contacts</strong> ismételt megnyitásával a <strong>Resume import</strong> lehetőséggel folytathatja, vagy a <strong>Leave the rest out</strong> lehetőséggel kihagyhatja a maradékot. A betöltött sorok az importálás végén, megszakításakor vagy 24 óra elteltével törlődnek.",
+      "Egy bizonytalan sorhoz lehet már nyilvántartás. Mielőtt újra importálná, nézze meg a CRM-ben.",
+      "Ha a CRM-nek először jóvá kell hagynia egy új adatot, addig semmi sem íródik be, amíg Ön ott nem hagyja jóvá, és újra nem próbálkozik.",
+      "Importálás az <api>API</api>-n keresztül is küldhető, amely az Ön nevében, az Ön jogosultságaival és ugyanazokkal a lépésekkel és korlátokkal működik. Egy <connect>csatlakoztatott MI-alkalmazás</connect> is futtathat ilyet."
+    ]
+  },
+  "peopleList": {
+    "title": "Személyek keresése a listában",
+    "text": [
+      "A <strong>Clients</strong> › <strong>Contacts</strong> › <strong>Személyek</strong> részben látható minden személy <strong>Name</strong>, <strong>Csatornák</strong>, <strong>Lifecycle stage</strong>, <strong>E-mail</strong> és <strong>Telefon</strong> adata, valamint az, hány beszélgetése <strong>Open</strong> állapotú."
+    ],
+    "items": [
+      "A <strong>Search people</strong> a neveket, e-mail-címeket és telefonszámokat keresi. Szakasz szerinti szűrés közben el van rejtve.",
+      "Több csapat esetén válasszon egy csapatot vagy az <strong>Összes csapat</strong> lehetőséget. Egy csapaton belül az <strong>All lifecycle stages</strong> egy szakaszra szűkíti a listát.",
+      "Az még nem a CRM-ben lévő kapcsolatok vannak elöl, utánuk az <strong>In your CRM</strong> kapcsolatok. A <strong>Show all</strong> megnyitja a többit.",
+      "Ha a lista csak egy fiókot mutat, a <strong>Reached through</strong> címke megnevezi azt.",
+      "Minden sorban ott van az <strong>Add to list</strong> gomb. Az oldalon van az <strong>Add contacts</strong> és a <strong>Deleted</strong> gomb."
+    ]
+  },
+  "customFields": {
+    "title": "Egyéni mezők hozzáadása",
+    "text": [
+      "Az egyéni mezők azt tárolják, amit a szabványos nyilvántartás nem, például tagsági számot vagy szerződés dátumát. Nyissa meg a <strong>Fields</strong> részt a <strong>Személyek</strong>, a <strong>Vállalkozások</strong> vagy a <strong>Helyszínek</strong> oldal tetején. Mezőt csak a csapat tulajdonosai és adminisztrátorai adhatnak hozzá vagy módosíthatnak."
+    ],
+    "steps": [
+      "Nyomja meg az <strong>Add field</strong> gombot, adjon neki <strong>Name</strong> nevet, és válasszon <strong>Type</strong> típust, például <strong>Text</strong>, <strong>Number</strong>, <strong>Date</strong>, <strong>Yes / no</strong>, <strong>Choice from a list</strong> vagy <strong>Link to a record</strong>.",
+      "Választható értékek listájához az <strong>Add choice</strong> gombbal adjon hozzá elemeket. Kapcsolja be a <strong>Több értéket is tartalmazhat</strong> beállítást, ha egy nyilvántartáshoz több érték is kellhet.",
+      "Adjon hozzá <strong>Help text</strong> magyarázó szöveget annak, aki kitölti a mezőt, majd nyomja meg a <strong>Save</strong> gombot."
+    ],
+    "after": [
+      "A mező típusa létrehozás után nem változtatható, a meglévő választási lehetőségek pedig nem törölhetők. Az <strong>Archive</strong> elrejti a mezőt; az értékei a CRM előzményeiben maradnak meg. Néhány mezőt a CRM kezel, ezek csak olvashatók."
+    ]
+  },
+  "crmStages": {
+    "title": "Az életciklus-szakaszok módosítása a nyilvántartásokban",
+    "text": [
+      "A személy nyilvántartásán lévő szakaszok a CRM saját szakaszai. Ezek különböznek a Beérkezett és a Kimenő üzenetek által használt értékesítési szakaszoktól, amelyekről a <clients>Clients útmutató</clients> szól."
+    ],
+    "steps": [
+      "Nyissa meg egy nyilvántartáson a <strong>Lifecycle stage</strong> választót, és ha felajánlják, válassza az <strong>Edit those lifecycle stages</strong> lehetőséget.",
+      "Átnevezhet egy szakaszt, kiválaszthatja az ikonját és színét, eltávolíthatja, vagy megnyomhatja az <strong>Szakasz hozzáadása</strong> gombot. Legfeljebb 30 lehet.",
+      "A módosításai a változtatás pillanatában mentődnek. A törölt szakaszok a korábbi nyilvántartásokon megmaradnak."
+    ]
+  },
+  "mergeUnlinked": {
+    "title": "Még nem a CRM-ben lévő kapcsolat összevonása",
+    "text": [
+      "Ha valaki új címről vagy számról írt, a kapcsolatot a már meglévő személyhez csatolhatja, nyilvántartás létrehozása előtt vagy nélkül."
+    ],
+    "steps": [
+      "Nyissa meg a <strong>Not in your CRM yet</strong> részt, és nyomja meg a <strong>Link</strong> gombot a kapcsolat megnyitásához. Itt a <strong>Link to a person</strong> vagy a <strong>Create a person</strong> lehetőséget is választhatja.",
+      "Az <strong>Emails and numbers</strong> alatt nyomja meg a <strong>Merge into…</strong> gombot, és név, cím vagy szám szerint keresse meg azt a kapcsolatot, amely ugyanaz a személy.",
+      "Válassza a <strong>Keep this contact</strong> vagy a <strong>Keep this record</strong> lehetőséget. Ha mindkettőnek van olyan nyilvántartása, amelyet össze szeretne vonni, jelölje be a <strong>A nyilvántartások összevonása a DeepCRM-ben is</strong> lehetőséget, majd nyomja meg a <strong>Merge</strong> gombot."
+    ],
+    "after": [
+      "Az <strong>Unmerge</strong> visszavonja az összevonást. A kapcsolat előzményei megmutatják, mi lett összevonva. Csak olyan csatorna kezelője vonhatja össze a kapcsolatokat, amelyen át a kapcsolatok érkeztek.",
+      "Egy címet vagy számot kiválaszthat az ahhoz tartozó menüben, és a <strong>Move to a new contact</strong> lehetőséggel új kapcsolatba teheti."
+    ]
+  },
+  "directories": {
+    "title": "Más nyilvántartástípusok böngészése",
+    "text": [
+      "A CRM a személyek, vállalkozások és helyszínek mellett más típusú nyilvántartásokat is tárolhat. Hogy melyek léteznek, az a csapata CRM-jétől függ."
+    ],
+    "steps": [
+      "Nyisson meg egy nyilvántartást, lépjen a <strong>Részletek</strong> részre, és nyomja meg az <strong>Open record directory</strong> gombot. Az adminisztrátorok a <strong>Fields</strong> részt is megnyithatják, majd a <strong>Custom data</strong> és a <strong>Record types</strong> alatt választhatnak típust.",
+      "Egy nyilvántartás megkereséséhez használja a <strong>Rekordok keresése</strong> mezőt, hozzáadásához pedig a <strong>Create record</strong> gombot.",
+      "A <strong>Show records</strong> alatt váltson az <strong>Active</strong> és a <strong>Deleted</strong> nyilvántartások között."
+    ]
   }
 }

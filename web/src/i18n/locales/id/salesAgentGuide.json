@@ -48,7 +48,7 @@
   "where": {
     "title": "Di mana menemukannya",
     "items": [
-      "Agen: <strong>Admin</strong> › <strong>Agen</strong> › <strong>Bersama</strong>, lalu tab <strong>Akses</strong> dan <strong>Pengaturan</strong>-nya.",
+      "Agennya: <strong>Admin</strong> › <strong>Agen</strong> › <strong>Bersama</strong>, lalu tab <strong>Tentang</strong>-nya, dan <strong>Lanjutan</strong> → <strong>Akses</strong>.",
       "Sumber: <strong>Dokumen</strong>, folder dengan daftar Anda, lalu <strong>Berbagi & pengaturan</strong>.",
       "Saluran: <strong>Admin</strong> › <strong>Klien</strong>, lalu halaman saluran.",
       "Hasilnya: <strong>Klien</strong> › <strong>Kotak Keluar</strong> › <strong>Untuk ditinjau</strong>, dan catatan di <strong>Klien</strong> › <strong>Kontak</strong> dan <strong>Bisnis</strong>."
@@ -95,7 +95,7 @@
     "steps": [
       "Buka <strong>Dokumen</strong> dan folder yang berisi daftar serta dokumen penawaran Anda.",
       "Buka <strong>Berbagi & pengaturan</strong>. Di bawah <strong>Agen dengan akses</strong>, pilih agen dan tunggu sampai <strong>Menyimpan…</strong> hilang.",
-      "Di tab <strong>Akses</strong> agen, periksa bahwa alat <strong>Basis pengetahuan</strong> dan <strong>Spreadsheet</strong> aktif. Tanpa keduanya, agen tidak dapat membuka folder yang diberikan kepadanya."
+      "Di bawah <strong>Lanjutan</strong> → <strong>Akses</strong> milik agen, pastikan alat <strong>Basis pengetahuan</strong> dan <strong>Spreadsheet</strong> menyala. Tanpa keduanya, agen tidak dapat membuka folder yang diberikan kepadanya."
     ],
     "after": [
       "Bagikan satu folder yang dibutuhkan pekerjaan, bukan seluruh ruang. Agen hanya melihat apa yang Anda bagikan dengannya."
@@ -104,7 +104,7 @@
   "research": {
     "title": "Biarkan ia meriset",
     "text": [
-      "Di tab <strong>Akses</strong> agen, cari alat dengan kata <strong>web</strong> dan aktifkan <strong>Web Search</strong> dan <strong>Web Fetch</strong>. Itu cukup untuk membaca situs web perusahaan, direktori, dan daftar publik bisnis."
+      "Di bawah <strong>Lanjutan</strong> → <strong>Akses</strong> milik agen, cari alat dengan kata <strong>web</strong> dan nyalakan <strong>Web Search</strong> dan <strong>Web Fetch</strong>. Itu sudah cukup untuk membaca situs web perusahaan, direktori dan daftar usaha publik."
     ],
     "after": [
       "Situs web yang memerlukan masuk, atau yang tidak menampilkan isinya untuk pengambilan sederhana, memerlukan peramban. Itu adalah hibah terpisah dari pemilik atau admin: lihat <browsers>Agen dengan peramban</browsers>."
@@ -113,7 +113,7 @@
   "crm": {
     "title": "Biarkan ia menyimpan apa yang ditemukannya",
     "steps": [
-      "Di tab <strong>Akses</strong> agen, temukan bagian <strong>DeepCRM</strong>.",
+      "Di bawah <strong>Lanjutan</strong> → <strong>Akses</strong> milik agen, cari bagian <strong>DeepCRM</strong>.",
       "Aktifkan grup untuk membaca catatan dan untuk membuat serta memperbarui catatan dan catatan kaki. Biarkan penghapusan mati.",
       "Alat yang ditandai <strong>Mati sampai pemilik atau admin memberikannya</strong> memerlukan salah satu dari mereka untuk menyalakannya."
     ],

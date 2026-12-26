@@ -1,0 +1,74 @@
+{
+  "goal": {
+    "title": "Það sem þú gerir",
+    "text": [
+      "Þú tengir þína eigin Mac-tölvu eða Windows-tölvu við Nessie-teymið þitt, leyfir einum fulltrúa að nota hana og biður fulltrúann um að skrifa skrá þar. Fulltrúinn skrifar hana í sérstakt afrit, þannig að þínar eigin skrár haldast eins og þær eru þar til þú samþykkir."
+    ],
+    "items": [
+      "Mac með Apple-kubbi (M1 eða nýrri) með macOS 15 eða nýrri, eða 64 bita Windows 10 eða 11 tölva. Uppsetningarleiðbeiningarnar hafa upplýsingarnar fyrir <mac>Mac</mac> og <windows>Windows</windows>.",
+      "Nessie-aðgang í teyminu sem tölvan á að vinna fyrir, opinn í vefvafranum þínum með því teymi valið. Þú þarft engin sérstök hlutverk til að tengja þína eigin tölvu.",
+      "Einkafulltrúa sem er þinn eigin. Þessi kennsla kallar hann <strong>Kaffiaðstoðarmaður</strong>. Til að búa hann til, sjá <agent>Búðu til fyrsta fulltrúann þinn</agent>."
+    ]
+  },
+  "connect": {
+    "title": "1. Settu upp og tengdu Nessie Computer",
+    "steps": [
+      "Á tölvunni sem þú ert að tengja skaltu opna <strong>Stjórnun</strong> → <strong>Computers</strong> og ýta á <strong>Sækja fyrir Mac</strong> eða <strong>Sækja fyrir Windows</strong>. Uppsetningarskráin sækist.",
+      "Settu hana upp. Á Mac skaltu opna skrána, draga <strong>Nessie Computer</strong> í Forrit, opna hana og leyfa bakgrunnshjálparann í Kerfisstillingar ef macOS spyr. Á Windows skaltu keyra uppsetninguna, athuga að útgefandinn sé UnlikeOtherAI s.r.o., og opna síðan <strong>Nessie Computer</strong> úr Start. Forritið sýnir átta stafa kóða.",
+      "Í Nessie Computer skaltu ýta á <strong>Open Nessie to finish</strong>. Nessie opnast í vafranum þínum með glugganum <strong>Add a computer</strong> sem sýnir tölvuna sem kóðinn tilheyrir.",
+      "Athugaðu nafn tölvunnar og teymið, ýttu síðan á <strong>Tengja</strong>. Nessie prófar tenginguna og sýnir síðan <strong>Computer connected</strong>, ásamt möppunni sem fulltrúar mega nota: mappa sem heitir Nessie í heimamöppunni þinni.",
+      "Ýttu á <strong>Halda áfram</strong>, deildu henni með engum og ýttu á <strong>Vista og velja umboðsmenn</strong>. Síða tölvunnar opnast á flipanum <strong>Umboðsmenn</strong>."
+    ],
+    "after": [
+      "Kóðinn virkar einu sinni og gildir í tíu mínútur. Ef hann er útrunninn skaltu fá nýjan í Nessie Computer. <connect>Tengiskrefin</connect> ná yfir hin tilvikin."
+    ]
+  },
+  "allow": {
+    "title": "2. Leyfðu einum fulltrúa að nota hana",
+    "steps": [
+      "Kveiktu á rofanum við hliðina á <strong>Kaffiaðstoðarmaður</strong>. Hann vistast strax, og fulltrúinn má nú nota þessa tölvu innan þess sem Nessie Computer leyfir þar.",
+      "Opnaðu <strong>Stjórnun</strong> → <strong>Umboðsmenn</strong> → <strong>Mín</strong>, veldu <strong>Kaffiaðstoðarmaður</strong> og ýttu á <strong>Opna samtal</strong>. Þitt eigið einkasamtal við fulltrúann opnast."
+    ]
+  },
+  "ask": {
+    "title": "3. Biddu fulltrúann um að gera eitthvað",
+    "text": [
+      "Þú byrjar vinnu á tölvu úr samtalinu. Þú velur hvað fulltrúinn má gera þar fyrir þessa einu beiðni."
+    ],
+    "steps": [
+      "Ýttu á hnappinn <strong>Keyra á tölvu</strong> í skilaboðareitnum. Gluggi með sama heiti opnast, með <strong>Kaffiaðstoðarmaður</strong> undir <strong>Fulltrúi</strong>.",
+      "Undir <strong>Hvað það má gera</strong> skaltu velja <strong>Skrifa og yfirfara drög</strong>. Tölvan þín birtist undir <strong>Tölva</strong> sem <strong>Einkatölva</strong>; veldu hana ef hún er ekki þegar valin.",
+      "Undir <strong>Fyrirmæli</strong> skaltu skrifa: „Skrifaðu skrá sem heitir specials.txt með tilboðum dagsins: gulrótarkaka £3 og tómatsúpa £4.50. Listaðu síðan upp hvað þú breyttir.“",
+      "Ýttu á <strong>Ræsa keyrslu á tölvu</strong>. Fyrirmælin þín birtast í samtalinu, og fulltrúinn vinnur og svarar að hann hafi búið til <code>specials.txt</code>."
+    ]
+  },
+  "see": {
+    "title": "4. Sjáðu hvað hann gerði",
+    "steps": [
+      "Opnaðu <strong>Stjórnun</strong> → <strong>Computers</strong>, veldu tölvuna þína og veldu <strong>Virkni</strong>. Undir <strong>Bíður samþykkis þíns</strong> sérðu <strong>Breytingar á einni skrá</strong>.",
+      "Opnaðu Nessie-möppuna í heimamöppunni þinni. Hún inniheldur ekki <code>specials.txt</code>, því fulltrúinn skrifaði í afrit og þú hefur ekki samþykkt það."
+    ],
+    "after": [
+      "Láttu breytinguna vera þar sem hún er í bili. Samþykkt hennar krefst þess að þú staðfestir hver þú ert; <activity>kaflinn um virkni tölvunnar</activity> fjallar um yfirferð breytinga."
+    ]
+  },
+  "check": {
+    "title": "Athugaðu að það virkaði",
+    "text": [
+      "Það virkaði ef svar fulltrúans nefnir <code>specials.txt</code> og flipinn <strong>Virkni</strong> á tölvunni sýnir <strong>Breytingar á einni skrá</strong>."
+    ],
+    "items": [
+      "<strong>Engin tölva tilbúin</strong>, ásamt ástæðu, í glugganum <strong>Keyra á tölvu</strong>. Ef þar stendur að engin tölva sé deild með þessum fulltrúa skaltu kveikja á rofa fulltrúans á flipanum <strong>Umboðsmenn</strong> á tölvunni. Ef þar stendur að tölvurnar sem hann gat notað séu ótengdar skaltu vekja tölvuna og opna Nessie Computer: sjá <offline>Tengdu tölvu aftur á netið</offline>.",
+      "Fulltrúinn svaraði en ekkert bíður samþykkis. Biddu aftur með <strong>Skrifa og yfirfara drög</strong> og hafðu „listaðu upp hvað þú breyttir“ í fyrirmælunum, svo að fulltrúinn yfirfari afrit sitt."
+    ]
+  },
+  "next": {
+    "title": "Hvað næst",
+    "items": [
+      "<whoCanUse>Ákveddu hverjir aðrir mega nota tölvuna</whoCanUse>.",
+      "<operations>Sjáðu hvað annað fulltrúi getur gert með tölvu</operations>.",
+      "<codingTicket>Láttu fulltrúa skrifa kóða fyrir beiðni</codingTicket>.",
+      "<ownModel>Keyrðu fulltrúa á eigin líkani á þinni eigin tölvu</ownModel>."
+    ]
+  }
+}

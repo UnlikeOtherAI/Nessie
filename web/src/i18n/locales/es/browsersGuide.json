@@ -11,21 +11,54 @@
       "Para cambiar de ordenador, vuelve a abrir el selector y elige otro. <strong>Borrar elección de navegador</strong> elimina la selección para los mensajes futuros. Usa <strong>Actividad en esta conversación</strong> para comprobar un trabajo del navegador o pulsa <strong>Detener</strong> mientras está trabajando."
     ]
   },
+  "manage": {
+    "title": "Gestiona tus navegadores conectados",
+    "text": [
+      "Aparece en tu lista cada Mac o PC con Windows en el que has iniciado sesión en Nessie, y cada navegador Kelpie con sesión iniciada con tu cuenta. Solo tú puedes ver la lista."
+    ],
+    "steps": [
+      "Abre <strong>Tus ajustes</strong> › <strong>Cuentas conectadas</strong> › <strong>Navegadores</strong>. Desde <strong>Elegir un navegador</strong>, también puedes pulsar <strong>Gestionar tus navegadores</strong>.",
+      "En <strong>Tus navegadores</strong>, pulsa <strong>Desconectar</strong> junto a un navegador que ya no quieras que Nessie use, y confirma. Dejará de aceptar trabajo de Nessie, y el trabajo que ya esté en marcha allí se detendrá.",
+      "Para que vuelva a funcionar, pulsa <strong>Permitir conexión</strong>. Aparecerá como sin conexión hasta que ese ordenador vuelva a conectarse.",
+      "En <strong>Tu actividad del navegador</strong>, revisa lo que han hecho tus navegadores en el equipo en el que estás, y pulsa <strong>Detener</strong> junto al trabajo que siga en marcha."
+    ],
+    "terms": [
+      {
+        "term": "Lista",
+        "meaning": "El navegador está conectado y puede recibir trabajo."
+      },
+      {
+        "term": "Disponible para abrir",
+        "meaning": "El ordenador tiene sesión iniciada y Nessie puede abrir su ventana del navegador cuando haga falta."
+      },
+      {
+        "term": "En pausa, Sesión cerrada, Sin conexión",
+        "meaning": "El navegador no puede recibir trabajo ahora. Reanúdalo, inicia sesión o abre la aplicación en ese ordenador."
+      },
+      {
+        "term": "Desconectado",
+        "meaning": "Tú lo desconectaste. Pulsa <strong>Permitir conexión</strong> para volver a usarlo."
+      }
+    ],
+    "after": [
+      "Detener el trabajo no deshace lo que ya ha ocurrido en una página web."
+    ]
+  },
   "where": {
     "title": "Dónde encontrarlo",
     "items": [
       "<strong>En la conversación.</strong> Mientras el agente usa su navegador, una imagen en directo aparece en la esquina inferior derecha de la conversación, encima del cuadro de mensaje.",
       "<strong>La columna Navegador.</strong> Pulsa <strong>Navegador</strong> en la barra de la derecha de una conversación con el agente. En un teléfono, <strong>Navegador</strong> está en la cabecera de la conversación.",
       "<strong>Tu propio navegador.</strong> Abre tu conversación contigo mismo y pulsa <strong>Navegador</strong>. Aquí es donde inicias sesión en las cuentas que usan tus agentes.",
-      "<strong>Quién puede usar un navegador.</strong> Abre el agente, luego <strong>Acceso</strong>, y busca el interruptor <strong>Navegador</strong> en <strong>Navegador en la nube</strong>."
+      "<strong>Quién puede usar un navegador.</strong> Abre el agente, luego <strong>Avanzado</strong> → <strong>Acceso</strong>, y busca el interruptor <strong>Navegador</strong> en <strong>Navegador en la nube</strong>."
     ]
   },
   "before": {
     "title": "Antes de usar el navegador en la nube",
     "steps": [
-      "Un superusuario de toda la instancia de Nessie configura la cuenta compartida de Browserbase en <strong>Superusuarios → Navegadores en la nube</strong>. No necesitas una clave API. Consulta tu saldo prepago en <strong>Facturación</strong>. El tiempo del navegador se cobra por cada minuto iniciado al precio que aparece en los ajustes del navegador. Nessie paga la cuota mensual fija.",
+      "Un superusuario de la instancia de Nessie configura la cuenta compartida de Browserbase en <strong>Superusuarios → Navegadores en la nube</strong>. Nessie proporciona esa cuenta, así que tú no conectas ninguna y no necesitas una clave de API. Revisa tu saldo prepagado en <strong>Créditos y facturación</strong>. El tiempo de navegador se factura por minuto iniciado, al precio que aparece en los ajustes del navegador. Nessie paga la suscripción mensual fija.",
       "Si el navegador indica que hay que revisar la facturación, elige <strong>Abrir Facturación</strong> o contacta con el administrador de tu organización.",
-      "Activa <strong>Navegador</strong> en la pestaña <strong>Acceso</strong> del agente. Un agente sin él nunca abre un navegador.",
+      "Activa <strong>Navegador</strong> en <strong>Avanzado</strong> → <strong>Acceso</strong> del agente para permitir la navegación en la nube de pago.",
       "Inicia sesión una vez en las cuentas que debe usar el agente, como se describe en <signIn>Inicios de sesión y contraseñas</signIn>."
     ]
   },
@@ -77,6 +110,22 @@
       "Si el control ha caducado, pulsa de nuevo <strong>Tomar el control</strong>. Si otra ventana tuya tiene el control, pulsa <strong>Tomar el control aquí</strong> para trasladarlo."
     ]
   },
+  "controls": {
+    "title": "Usa los controles del navegador",
+    "text": [
+      "La columna Navegador muestra las pestañas en las que se dejó el navegador y cuándo se vieron por última vez. Pulsa <strong>Abrir navegador</strong> para recuperarlas. Para manejar la página, pulsa <strong>Pantalla completa</strong> y toma el control. La barra de allí tiene:"
+    ],
+    "items": [
+      "<strong>Atrás</strong>, <strong>Adelante</strong> y <strong>Recargar</strong>.",
+      "Una lista de pestañas, cuando hay más de una abierta.",
+      "El campo de dirección. Solo acepta direcciones <code>https</code>; pulsa Intro para ir.",
+      "<strong>Tamaño de la ventana</strong>: <strong>Portátil</strong>, <strong>Escritorio</strong>, <strong>Panorámica</strong>, <strong>Tableta</strong> o <strong>Teléfono</strong>. Si otra persona usa el navegador, el tamaño puede cambiar cuando seas la única en él.",
+      "<strong>Inicio</strong>, que lleva a la página de inicio."
+    ],
+    "after": [
+      "Un navegador nuevo se abre en la página de inicio. Para elegir la tuya, abre <strong>Tus ajustes</strong> › <strong>Cuentas conectadas</strong> › <strong>Navegadores</strong> y rellena <strong>Página de inicio</strong>. Los propietarios y administradores de la organización configuran las páginas de inicio de la organización y del equipo en <strong>Conexiones de empresa</strong>, y pueden bloquearlas. Deja el campo vacío para usar el nivel superior."
+    ]
+  },
   "handoff": {
     "title": "Inicia sesión cuando el agente te entregue el navegador",
     "steps": [
@@ -85,12 +134,52 @@
       "Elige el botón <strong>Devolver a</strong> con el nombre de tu agente. Esto responde a la tarjeta para que el agente pueda continuar."
     ]
   },
+  "reset": {
+    "title": "Cerrar sesión y restablecer un navegador",
+    "text": [
+      "Restablecer borra todos los inicios de sesión del navegador y lo vuelve a iniciar sin pestañas guardadas. No puedes quitar un solo sitio por separado."
+    ],
+    "steps": [
+      "Para tu navegador personal o el navegador del equipo, abre tu conversación contigo mismo, pulsa <strong>Navegador</strong> y elige <strong>Personal</strong> o <strong>Equipo</strong>. Para el navegador de un agente, también puedes abrir el agente y luego <strong>Avanzado</strong> → <strong>Acceso</strong>.",
+      "Cierra el navegador si está abierto.",
+      "Pulsa <strong>Cerrar sesión y restablecer</strong> y confirma."
+    ],
+    "items": [
+      "Solo tú puedes restablecer tu navegador personal.",
+      "Cualquiera que haya iniciado sesión en un sitio del navegador del equipo puede restablecerlo, y también un propietario o administrador de la organización. El restablecimiento afecta a todos los agentes del equipo.",
+      "Restablecer no cierra tu sesión en los servicios en sí. Para hacerlo, usa la página de seguridad de cada servicio.",
+      "<strong>Inicios de sesión del navegador</strong>, en <strong>Cuentas conectadas</strong> › <strong>Navegadores</strong>, enumera los servicios en los que has iniciado sesión y qué navegador guarda cada uno."
+    ]
+  },
   "signIn": {
     "title": "Inicios de sesión y contraseñas",
     "items": [
       "<strong>Inicia sesión una vez.</strong> Abre tu conversación contigo mismo, pulsa <strong>Navegador</strong>, elige <strong>Equipo</strong> e inicia sesión en la cuenta como lo haces siempre. Nessie te pide que confirmes que el inicio de sesión se comparte con todo el equipo. A partir de entonces, los agentes con acceso al navegador trabajan en esa cuenta.",
       "<strong>Lo personal sigue siendo personal.</strong> Elige <strong>Personal</strong> para tus propias cuentas. Solo se usan en tus conversaciones privadas con tus propios agentes.",
       "<strong>Las contraseñas siguen en manos de las personas.</strong> Cuando una página necesita una contraseña o un código, el agente te lo pide con una tarjeta en la conversación. Lo que escribes va directamente al campo de esa página; el agente nunca lo ve y no se guarda en la conversación."
+    ]
+  },
+  "which": {
+    "title": "Elige tu navegador personal, el navegador del equipo o una ventana privada",
+    "text": [
+      "En tu conversación contigo mismo, pulsa <strong>Navegador</strong> y elige una opción antes de pulsar <strong>Abrir navegador</strong>. <strong>Personal</strong> viene seleccionado por defecto."
+    ],
+    "terms": [
+      {
+        "term": "Personal",
+        "meaning": "Tu propio navegador en este equipo. Los sitios en los que inicias sesión siguen abiertos para tu asistente personal y tus agentes personales en tus conversaciones privadas, y para nadie más."
+      },
+      {
+        "term": "Equipo",
+        "meaning": "El navegador del equipo. Cada agente de este equipo puede usar los sitios en los que inicias sesión. Antes de tomar el control, Nessie pregunta <strong>¿Compartir tus inicios de sesión con todo el equipo?</strong> Pulsa <strong>Compartir con el equipo</strong> para continuar."
+      },
+      {
+        "term": "Privada",
+        "meaning": "Una ventana para un sitio en el que no confías. No se guarda nada: ni inicios de sesión ni pestañas."
+      }
+    ],
+    "after": [
+      "Cuando termines en un navegador que abriste tú mismo, pulsa <strong>Hecho</strong>."
     ]
   },
   "words": {

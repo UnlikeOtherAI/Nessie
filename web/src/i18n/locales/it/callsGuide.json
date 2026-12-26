@@ -1,0 +1,110 @@
+{
+  "purpose": {
+    "title": "A cosa serve",
+    "text": [
+      "Avvia una videochiamata da una conversazione e Nessie chiama le persone che ne fanno parte. La chiamata si svolge nel servizio di riunione usato dal tuo team: Google Meet, Jitsi o Microsoft Teams."
+    ]
+  },
+  "where": {
+    "title": "Dove trovarlo",
+    "text": [
+      "Apri un canale o un messaggio diretto e premi <strong>Avvia una chiamata</strong> nell’intestazione. Mentre una chiamata è in corso, lo stesso pulsante dice <strong>Partecipa alla chiamata</strong>. Puoi anche chiedere al tuo Assistente personale di avviare una chiamata."
+    ]
+  },
+  "before": {
+    "title": "Prima di iniziare",
+    "items": [
+      "Devi essere membro della conversazione, e serve almeno un’altra persona. Una nota a te stesso non ha il pulsante di chiamata.",
+      "In una conversazione con un agente il pulsante è <strong>Chiama l’assistente</strong>, cioè una chiamata vocale con l’agente. Vedi <voice>chiamate vocali</voice>.",
+      "Il tuo team deve avere un servizio di chiamata, e alcuni servizi richiedono che il tuo account sia collegato. Vedi le sezioni sotto."
+    ]
+  },
+  "start": {
+    "title": "Avvia una chiamata",
+    "steps": [
+      "Apri la conversazione e premi <strong>Avvia una chiamata</strong>.",
+      "La finestra <strong>Chiamata avviata</strong> mostra il servizio in uso e <strong>In attesa di risposta</strong> mentre gli altri vengono chiamati.",
+      "Premi <strong>Partecipa alla chiamata</strong> per aprire la riunione. <strong>Copia link</strong> copia il suo indirizzo."
+    ],
+    "items": [
+      "<strong>Risposte</strong> mostra ogni persona come <strong>In attesa di risposta</strong>, <strong>Accettata</strong>, <strong>Rifiutata</strong>, <strong>Persa</strong> o <strong>Annullato</strong>.",
+      "<strong>Annulla chiamata</strong> interrompe il squillo prima che qualcuno si sia unito. <strong>Termina chiamata</strong> termina una chiamata in corso.",
+      "Un canale ha una sola chiamata alla volta. Se ce n’è già una in corso, <strong>Chiamata già in corso</strong> offre <strong>Partecipa alla chiamata esistente</strong>."
+    ]
+  },
+  "answer": {
+    "title": "Rispondi o rifiuta una chiamata",
+    "text": [
+      "Tutti gli altri nella conversazione ricevono la chiamata. Una finestra <strong>Chiamata in arrivo</strong> appare su ogni schermata di Nessie che hanno aperta, con una suoneria, e il telefono o il browser possono mostrare un avviso."
+    ],
+    "steps": [
+      "Leggi chi ha avviato la chiamata e in quale canale.",
+      "Premi <strong>Accetta</strong> per aprire la riunione, o <strong>Rifiuta</strong> per dire che non ti unirai."
+    ],
+    "after": [
+      "La suoneria resta muta durante la modalità Concentrazione e le ore silenziose. Se la chiamata è già aperta, la finestra lo dice e puoi comunque partecipare dal link."
+    ]
+  },
+  "missed": {
+    "title": "Trova una chiamata persa",
+    "text": [
+      "Una chiamata squilla per 45 secondi, salvo diversa impostazione della tua installazione. Se nessuno risponde in quel tempo, la chiamata viene segnata come persa: nel canale compare un messaggio <strong>Chiamata persa</strong> e chi non ha risposto riceve un avviso. Il link resta disponibile finché la riunione è in corso."
+    ]
+  },
+  "provider": {
+    "title": "Scegli il servizio di chiamata",
+    "text": [
+      "Un proprietario o amministratore dell’organizzazione sceglie il servizio per ogni team. Un nuovo team parte con Google Meet, quindi finché qualcuno non lo cambia, chi avvia una chiamata deve avere un account Google collegato."
+    ],
+    "steps": [
+      "Apri <strong>Admin</strong>, poi <strong>Team</strong>, e scegli il team.",
+      "In <strong>Generale</strong>, trova <strong>Chiamate</strong>.",
+      "Scegli il servizio. Le nuove chiamate di quel team lo useranno."
+    ],
+    "after": [
+      "Jitsi non richiede alcun account. Google Meet e Microsoft Teams sono offerti solo quando la tua installazione di Nessie è stata configurata per loro."
+    ]
+  },
+  "connect": {
+    "title": "Collega Google o Microsoft",
+    "text": [
+      "Quando il tuo team usa Google Meet o Microsoft Teams, chi avvia la chiamata deve avere il proprio account collegato, perché la riunione viene creata in quell’account. Chi è invitato ha solo bisogno del link."
+    ],
+    "items": [
+      "<strong>Google Meet.</strong> Se Nessie lo chiede, premi <strong>Collega Google</strong> e consenti di creare link di Google Meet. Vedi <accounts>account collegati</accounts>.",
+      "<strong>Microsoft Teams.</strong> Premi <strong>Collega Microsoft</strong>. Le riunioni di Teams richiedono un account di lavoro o di scuola. Ogni riunione è prenotata per un’ora e può essere raggiunta anche dopo.",
+      "Se hai collegato più di un account Microsoft, scollega quello che non vuoi usare."
+    ]
+  },
+  "meetings": {
+    "title": "Leggi una scheda di riunione",
+    "text": [
+      "Una riunione pubblicata da un agente in una conversazione appare come una scheda contrassegnata <strong>In linea</strong> o <strong>Di persona</strong>. Conta le risposte come <strong>Accettata</strong>, <strong>Rifiutata</strong>, <strong>Forse</strong> e <strong>Nessuna risposta</strong>. Per organizzare una riunione tu stesso, usa il <calendar>calendario del team</calendar>."
+    ]
+  },
+  "words": {
+    "title": "Il significato dei termini",
+    "terms": [
+      {
+        "term": "Chiamata",
+        "meaning": "Una videoriunione in diretta avviata da una conversazione."
+      },
+      {
+        "term": "Servizio di chiamata",
+        "meaning": "Google Meet, Jitsi o Microsoft Teams, dove si svolge la riunione."
+      },
+      {
+        "term": "Squillo",
+        "meaning": "Il breve tempo in cui agli altri viene chiesto di accettare o rifiutare."
+      }
+    ]
+  },
+  "good": {
+    "title": "Da sapere",
+    "items": [
+      "Nessie crea il link e gestisce lo squillo. La riunione si apre nel servizio di chiamata, quindi Nessie non trasporta né registra il suo audio o video. L’eventuale registrazione è una funzione di quel servizio.",
+      "Nessie tiene nota di chi è stato invitato a una chiamata e di come ha risposto.",
+      "Per parlare a voce con un agente, vedi <voice>chiamate vocali</voice>."
+    ]
+  }
+}

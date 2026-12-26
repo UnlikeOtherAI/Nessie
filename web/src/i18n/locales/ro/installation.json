@@ -10,17 +10,22 @@
     "access": "UOA trebuie să poată prelua prin HTTPS configurația semnată și cheile publice ale API-ului de la o adresă publică. Dacă API-ul are doar o adresă privată, testează serviciile separat și spune-mi ce împiedică autentificarea."
   },
   "needs": {
-    "heading": "Rulați Nessie pe propriul computer",
-    "intro": "Pentru a conecta un computer la o echipă existentă, <computers>instalați Nessie Computer</computers>. Pentru a rula întreaga platformă, urmați pașii de mai jos.",
-    "open": "Când serviciile sunt gata, deschideți <app>Nessie</app> pe acest computer. Folosiți linkul privat de configurare din API pentru a crea primul cont de proprietar. Nu expuneți această instalare locală la internetul public.",
+    "heading": "Instalați Nessie pe propriul calculator",
+    "intro": "Aceasta rulează întreaga platformă pe o singură mașină, pentru ca dvs. s-o folosiți pe mașina respectivă. Ca să conectați în schimb un calculator la o echipă existentă, <computers>instalați Nessie Computer</computers>. Aveți nevoie de:",
+    "open": "Deschideți <app>Nessie</app> pe această mașină. Ca să creați primul cont, deschideți linkul de configurare de unică folosință scris în jurnalul privat. Țineți această instalare departe de internetul public. Jurnalul se află la:",
     "production": "Implementarea pe un server",
     "items": [
       "<strong>PostgreSQL cu <code>pgvector</code>.</strong> Nu este opțional și nu poate fi înlocuit — migrările rulează <code>CREATE EXTENSION vector</code> și creează coloane <code>vector(1024)</code>. Producția rulează <code>pgvector/pgvector:pg17</code>.",
-      "<strong>Node 22 și pnpm.</strong> Fiecare Dockerfile din <code>infrastructure/docker/</code> se construiește pe <code>node:22-slim</code>, iar depozitul își fixează managerul de pachete în <code>package.json</code> din rădăcină (<code>pnpm@10.22.0</code>).",
+      "<strong>Node.js 22 sau 24 și pnpm.</strong> Fiecare Dockerfile din <code>infrastructure/docker/</code> se construiește pe <code>node:22-slim</code>, iar depozitul își fixează managerul de pachete în <code>package.json</code> din rădăcină (<code>pnpm@10.22.0</code>).",
       "<strong>Un endpoint de model compatibil cu OpenAI și o cheie pentru el.</strong> Agenții și embedding-urile trec amândouă prin el. Vedeți „Configurarea inferenței” de mai jos.",
       "<strong>Stocare de obiecte compatibilă cu S3</strong>, pentru orice implementare care nu este cea locală a dezvoltatorului. Încărcările pe discul local sunt refuzate în afara modului <code>local</code>, iar acest refuz este o eroare la pornire, nu o pornire degradată — vedeți „Un singur calculator sau un cloud gestionat”."
     ],
-    "tooling": "Docker și un reverse proxy sunt necesare pentru calea cu containere descrisă mai jos, iar un domeniu și TLS pentru orice este accesibil din internet."
+    "tooling": "Docker și un reverse proxy sunt necesare pentru calea cu containere descrisă mai jos, iar un domeniu și TLS pentru orice este accesibil din internet.",
+    "ports": "Porturile 5454 și 5455 trebuie să fie libere, sau setați <code>NESSIE_API_PORT</code> și <code>NESSIE_ADMIN_PORT</code> la alte două porturi libere și folosiți adresa afișată de script. Rulați-l ca un utilizator obișnuit, nu ca root, și mereu ca același utilizator. Folosiți un checkout nou și un terminal care nu ține credențiale de la altă instalare. Nu aveți nevoie de un cont GitHub sau de un cont Remember.",
+    "run": "Clonați depozitul și rulați scriptul de instalare. Acesta instalează pachetele fixate, construiește Nessie, pornește PostgreSQL în Docker, pregătește baza de date și pornește aplicația. Lăsați terminalul deschis:",
+    "ready": "Așteptați mesajul că Nessie este gata. Apoi verificați dintr-un al doilea terminal. O instalare care funcționează răspunde cu <code>\"ready\":true</code>. Aceasta verifică Nessie și baza sa de date, nu vreun model sau alt serviciu pe care îl conectați:",
+    "owner": "Creați contul de proprietar cu adresa dvs. de e-mail și cu o parolă pe care nu o folosiți nicăieri altundeva. Nu împărtășiți niciodată linkul sau jurnalul. Dacă linkul a expirat, opriți aplicația și porniți-o din nou ca să obțineți unul nou.",
+    "failed": "Dacă scriptul se oprește înainte ca Nessie să fie gata, citiți același jurnal."
   },
   "components": {
     "heading": "Componentele și cum se potrivesc între ele",
@@ -89,7 +94,8 @@
   "inference": {
     "heading": "Configurarea inferenței",
     "chat": "Chat-ul este compatibil cu OpenAI. <code>NESSIE_MODEL_BASE_URL</code> este endpoint-ul, <code>NESSIE_MODEL_API_KEY</code> tokenul bearer, iar <code>NESSIE_MODEL_PROVIDER</code> numește adaptorul — Nessie compilează adaptoare pentru <code>openai</code>, <code>kimi</code> și <code>deepseek</code> și ajunge la orice altceva prin conectorul generic compatibil cu OpenAI. <code>NESSIE_MODEL_NAME</code> setează modelul implicit al implementării, pe care îl depășește alegerea proprie a modelului fiecărui agent.",
-    "embeddings": "<strong>Embedding-urile sunt rutate separat</strong>, pentru că furnizorul de chat s-ar putea să nu le ofere deloc — DeepSeek, de exemplu, nu are endpoint pentru embedding-uri. Fiecare câmp <code>NESSIE_EMBEDDING_*</code> nesetat moștenește furnizorul de chat, deci o implementare care nu setează niciunul face embedding-uri prin endpoint-ul de chat. Setați <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> și, pe un proxy care rutează după serviciu, segmentul de serviciu, atunci când furnizorul de chat nu poate face embedding. Greșeala aici eșuează discret, nu zgomotos: reamintirea din memorie și căutarea în baza de cunoștințe se degradează la un canal lexical și continuă, înregistrând <code>kb_search: query embedding failed</code> pe parcurs."
+    "embeddings": "<strong>Embedding-urile sunt rutate separat</strong>, pentru că furnizorul de chat s-ar putea să nu le ofere deloc — DeepSeek, de exemplu, nu are endpoint pentru embedding-uri. Fiecare câmp <code>NESSIE_EMBEDDING_*</code> nesetat moștenește furnizorul de chat, deci o implementare care nu setează niciunul face embedding-uri prin endpoint-ul de chat. Setați <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> și, pe un proxy care rutează după serviciu, segmentul de serviciu, atunci când furnizorul de chat nu poate face embedding. Greșeala aici eșuează discret, nu zgomotos: reamintirea din memorie și căutarea în baza de cunoștințe se degradează la un canal lexical și continuă, înregistrând <code>kb_search: query embedding failed</code> pe parcurs.",
+    "local": "O instalare pe un singur calculator folosește Ollama de pe aceeași mașină, dacă nu setați altceva. Vezi <local>Dați agenților un model</local>."
   },
   "signIn": {
     "mobileLaunch": "Dacă trebuie să te conectezi din nou, aplicația deschide ecranul de autentificare. Alege echipa din partea de sus pentru a schimba echipa în toată aplicația. Când schimbi tema sau modul de concentrare pe un dispozitiv, schimbarea apare și pe celelalte dispozitive pe care te-ai autentificat.",
@@ -150,6 +156,52 @@
     "title": "Găsiți echipa la care ați fost invitat",
     "text": [
       "Dacă nu puteți vedea echipa după ce v-ați conectat, verificați dacă ați folosit contul invitat și deschideți din nou invitația originală. Dacă tot nu poți intra, cere-i persoanei care te-a invitat să verifice adresa și accesul echipei tale."
+    ]
+  },
+  "choose": {
+    "title": "Alegeți cum rulați Nessie",
+    "terms": [
+      {
+        "term": "Nessie Cloud",
+        "meaning": "Îl rulăm noi și vă conectați din browser. Începeți cu <cloud>Începeți cu Nessie Cloud</cloud>."
+      },
+      {
+        "term": "Un calculator al dvs.",
+        "meaning": "Întreaga platformă pe o mașină Linux sau macOS, pentru folosire pe mașina respectivă. Vezi <local>Instalați Nessie pe propriul calculator</local>."
+      },
+      {
+        "term": "Un server pentru echipa dvs.",
+        "meaning": "Îl rulați pe propria infrastructură, cu autentificare unică, un domeniu și stocare de obiecte. Vezi <server>Instalarea pe un server</server>."
+      },
+      {
+        "term": "Doar conectați un calculator",
+        "meaning": "Echipa dvs. are deja Nessie și vreți ca agenții ei să lucreze pe calculatorul dvs. <computers>Instalați Nessie Computer</computers>."
+      }
+    ],
+    "after": [
+      "Dacă rulați singur Nessie, <licence>Nessie Source License</licence> stabilește condițiile: primiți fiecare funcție, cu oricâte persoane și agenți, plătiți propria găzduire și serviciile pe care le conectați, iar unele organizații au nevoie de o licență plătită."
+    ]
+  },
+  "localModel": {
+    "title": "Dați agenților un model",
+    "text": [
+      "Nessie pornește și puteți crea contul de proprietar fără un model, dar agenții au nevoie de unul ca să răspundă. Implicit, o instalare locală folosește <ollama>Ollama</ollama> de pe aceeași mașină, la această adresă:"
+    ],
+    "steps": [
+      "Instalați și porniți Ollama.",
+      "Într-un alt terminal, descărcați modelul de conversație și modelul de încorporare. Scriptul de instalare nu le descarcă."
+    ],
+    "after": [
+      "Ca să folosiți alt furnizor, setați <code>NESSIE_MODEL_PROVIDER</code>, <code>NESSIE_MODEL_BASE_URL</code>, <code>NESSIE_MODEL_NAME</code> și <code>NESSIE_MODEL_API_KEY</code> înainte să porniți Nessie. Modelul de încorporare trebuie să returneze 1,024 de numere. Vezi <inference>Configurarea inferenței</inference>."
+    ]
+  },
+  "localCare": {
+    "title": "Opriți, reporniți și faceți copii de rezervă",
+    "text": [
+      "Apăsați Ctrl+C în primul terminal ca să opriți Nessie. Ca să-l porniți din nou, rulați aceasta din checkout:"
+    ],
+    "after": [
+      "Înainte să actualizați, faceți copie de rezervă la două lucruri împreună: baza de date, care este într-un volum Docker propriu, și întregul dosar <code>~/.nessie/self-host</code>, care conține fișierele încărcate și cheile care deblochează datele protejate. Păstrați copiile private. Dacă ștergeți volumul sau pierdeți cheile, datele pot să nu mai poată fi recuperate."
     ]
   }
 }

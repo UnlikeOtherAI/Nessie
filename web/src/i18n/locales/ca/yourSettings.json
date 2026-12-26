@@ -15,24 +15,29 @@
         "A iOS i Android, tria l’equip abans d’obrir <strong>Admin</strong>. Si no veus aquesta opció, cerca-la a <strong>Més</strong>. Els teus permisos en aquest equip determinen quins paràmetres pots canviar."
       ],
       "items": [
-        "<strong>Perfil</strong> — com apareixes.",
-        "<strong>Comptes connectats</strong> → <strong>Correu electrònic</strong> — els teus comptes de correu i calendari, i el que el teu equip veu del teu calendari.",
-        "<strong>Aparença</strong> — colors, navegació, mida del text i altres opcions de visualització.",
-        "<strong>Notificacions</strong> — quines notificacions es lliuren i quan.",
-        "<strong>Seguretat</strong> → <strong>Claus d’accés</strong> — claus i inicis de sessió desats per a integracions."
+        "<strong>Perfil</strong>: la teva foto, estat, com apareixes, el teu número de telèfon i les teves opcions de notificació.",
+        "<strong>Notificacions</strong>: quines notificacions es lliuren i quan.",
+        "<strong>Aparença</strong>: temes, navegació, mida del text i retrats d’agents.",
+        "<strong>Estat</strong>: què estàs fent, que es mostra al costat del teu nom, i les seves programacions.",
+        "<strong>Google</strong>: els teus comptes de Google i a què pot accedir Nessie en ells.",
+        "<strong>Comptes connectats</strong>: els teus comptes de correu, xat, eines de projecte, navegador, IA i aplicacions.",
+        "<strong>Els teus ordinadors</strong>: els ordinadors que has connectat. Mira <computers>Nessie Computer</computers>.",
+        "<strong>Seguretat</strong>: les teves claus d’accés, sessions i els programes amb sessió iniciada com a tu."
+      ],
+      "after": [
+        "Un convidat d’un equip no veu <strong>Google</strong>, <strong>Comptes connectats</strong> ni <strong>Els teus ordinadors</strong>."
       ]
     },
     "appearance": {
       "title": "Canvia l’aspecte de Nessie",
       "items": [
-        "Obre <strong>La teva configuració</strong> → <strong>Aparença</strong> → <strong>Colors</strong> per triar un <strong>Tema</strong> per al teu compte.",
-        "El tema <strong>Classic</strong> segueix el mode del telèfon: fons gris carbó en mode fosc i blanc en mode clar.",
+        "Obre <strong>La teva configuració</strong> → <strong>Aparença</strong> → <strong>Colors</strong> per triar un <strong>Tema</strong> per al teu compte. Mira <themes>Tria un tema</themes>.",
         "A <strong>Estils</strong>, tria la <strong>Mida del text</strong> o l’<strong>Estil de navegació</strong>. <strong>Clàssic</strong> mostra les converses d’un agent al costat del xat. <strong>Arbre</strong> les mostra sota l’agent al menú de l’esquerra i obre els documents com un arbre.",
         "Quan l’aplicació ho admeti, canvia la <strong>Icona de l’aplicació</strong> a <strong>Estils</strong>.",
         "Per canviar l’idioma de Nessie, obre el menú del compte i tria <strong>Idioma</strong>."
       ],
       "after": [
-        "<strong>Retrats d’agents</strong> mostra la configuració dels retrats de l’equip. Els propietaris i administradors de l’organització els poden canviar per a l’equip."
+        "<strong>Retrats d’agents</strong> defineix com es dibuixen els agents del teu equip. Mira <portraits>retrats d’agents</portraits>."
       ]
     },
     "navigation": {
@@ -53,7 +58,8 @@
         "Obre <strong>La teva configuració</strong> → <strong>Notificacions</strong>. Els mateixos controls són a <strong>Perfil</strong>. Els canvis es desen quan els fas."
       ],
       "items": [
-        "A <strong>Push</strong>, fes servir <strong>Push activat</strong> per controlar l’entrega. A <strong>Aviseu-me de</strong>, tria els tipus que vols, com ara <strong>Missatges de canal</strong> o <strong>Mencions</strong>. Desactiva <strong>Mostra el text del missatge</strong> per mantenir el text dels missatges fora de les notificacions push. A les notificacions de missatges directes, el nom de la conversa només apareix si és diferent del nom del remitent.",
+        "A <strong>Push</strong>, fes servir <strong>Push activat</strong> per controlar el lliurament, i tria els tipus a <strong>Notifica’m sobre</strong>. Mira <kinds>què envia cada tipus</kinds>.",
+        "Desactiva <strong>Mostra el text del missatge</strong> per mantenir el text dels missatges fora de les notificacions push. Les notificacions de missatges directes mostren el nom de la conversa només quan és diferent del nom de l’emissor.",
         "Si es mostra el text dels missatges, les notificacions de respostes de més de 20 paraules poden mostrar un resum d’una línia escrit per l’agent. Les respostes més curtes mostren el text del missatge.",
         "Activa <strong>Hores tranquil·les</strong> i tria <strong>Inici</strong>, <strong>Final</strong> i <strong>Fus horari</strong> per silenciar l’entrega segons una programació.",
         "Per fer una pausa a tots els dispositius de Nessie, fes servir <strong>Mode de concentració</strong> → <strong>Posa en pausa les distraccions</strong>. Posa en pausa les notificacions push, les insígnies de l’aplicació i el ressaltat dels no llegits fins que el desactivis.",
@@ -113,7 +119,7 @@
     "microsoft": {
       "title": "Connectar un calendari de Microsoft",
       "text": [
-        "El teu calendari pot ser de Google o de Microsoft. Un calendari de Google es connecta a <strong>Calendar i Meet</strong>. Per a Microsoft:"
+        "El teu calendari pot ser de Google o de Microsoft. Un calendari de Google es connecta a <googleGuide>La teva configuració → Google</googleGuide>. Per a Microsoft:"
       ],
       "steps": [
         "A <strong>Correu electrònic</strong>, prem <strong>Connecta una bústia</strong>, tria <strong>Microsoft</strong> i inicia la sessió. El compte queda connectat per al correu.",
@@ -150,6 +156,9 @@
       "title": "Claus d’accés",
       "text": [
         "<strong>Seguretat</strong> → <strong>Claus d’accés</strong> mostra les claus i els inicis de sessió desats per a integracions: els teus i els de l’organització, de l’equip on treballes i dels seus projectes. Els valors es queden a la caixa forta."
+      ],
+      "after": [
+        "Per afegir, revocar o limitar una clau, mira <security>Seguretat i inici de sessió</security>."
       ]
     },
     "showKey": {
@@ -182,6 +191,280 @@
       "items": [
         "El teu color, com et diuen els agents i el que el teu equip veu del teu calendari s’apliquen en una organització. En una altra organització, tornes a triar.",
         "Un compte de Google o de Microsoft pertany a l’equip on el vas connectar."
+      ]
+    },
+    "photo": {
+      "title": "Canvia la teva foto de perfil",
+      "steps": [
+        "Obre <strong>La teva configuració</strong> → <strong>Perfil</strong>.",
+        "A <strong>Foto de perfil</strong>, prem <strong>Puja la foto</strong> o <strong>Substitueix la foto</strong> i tria un fitxer PNG, JPG o WebP de fins a 5 MB.",
+        "Arrossega la imatge per moure-la i fes servir el control lliscant per fer-hi zoom. Prem <strong>Desa la foto</strong>."
+      ],
+      "after": [
+        "Prem <strong>Elimina</strong> per treure’n la foto.",
+        "Si inicies sessió amb UnlikeOtherAI, ells guarden la teva foto, així que un canvi aquí s’aplica a tot arreu on uses aquest compte."
+      ]
+    },
+    "telephone": {
+      "title": "Afegeix el teu número de telèfon",
+      "text": [
+        "El <strong>Número de telèfon</strong> és a <strong>Perfil</strong> quan inicies sessió amb UnlikeOtherAI. Els convidats no en tenen."
+      ],
+      "steps": [
+        "Escriu el teu número amb el prefix del país, com +44, i prem <strong>Desa el número</strong>.",
+        "Si el teu equip té un número de SMS al mateix país, Nessie t’envia un codi per SMS. Si no n’arriba cap, prem <strong>Verifica el meu número</strong>.",
+        "Escriu el <strong>Codi de sis dígits</strong> i prem <strong>Confirma el codi</strong>. El número llavors apareix com a <strong>Verificada</strong>."
+      ],
+      "after": [
+        "<strong>Visible per als companys</strong> decideix si el teu equip veu el número. Quan canvies un número verificat, el vell es queda actiu fins que verifiques el nou."
+      ]
+    },
+    "status": {
+      "title": "Defineix el teu estat",
+      "text": [
+        "Un estat indica què estàs fent. La seva imatge apareix al costat del teu nom, i és teu a tots els equips d’una mateixa organització."
+      ],
+      "steps": [
+        "Obre el menú del teu compte i tria <strong>Configura un estat</strong>, o <strong>Edita els estats</strong> quan en tinguis un. També pots obrir <strong>La teva configuració</strong> → <strong>Estat</strong>.",
+        "Per a un dels habituals, prem <strong>En una reunió</strong>, <strong>Malalt</strong> o <strong>Vacances</strong> al costat de <strong>Afegeix ràpid</strong>. Es crea i s’activa.",
+        "Per crear-ne un de propi, prem <strong>Estat nou</strong>, tria una <strong>Icona</strong>, escriu una <strong>Etiqueta</strong> i prem <strong>Afegeix l’estat</strong>.",
+        "A la pàgina de l’estat, tria <strong>Esborra automàticament</strong>: <strong>Mai</strong>, o un temps de 15 minuts a 24 hores. Un estat nou s’esborra després d’1 hora.",
+        "Activa <strong>Activa</strong> per mostrar-lo."
+      ],
+      "after": [
+        "Només es pot tenir un estat activat alhora. Els teus estats també apareixen al menú del compte: selecciona’n un per mostrar-lo, o fes servir <strong>Esborra l’estat</strong> per treure’l."
+      ]
+    },
+    "statusSchedule": {
+      "title": "Activa un estat segons una programació",
+      "steps": [
+        "Obre l’estat i prem <strong>Afegeix una programació</strong>.",
+        "Tria un <strong>Tipus</strong>. Per a <strong>Setmanal</strong>, tria els dies, una <strong>Hora d’inici</strong>, una <strong>Hora de fi</strong> i una <strong>Zona horària</strong>. Per a <strong>Interval de dates</strong>, escriu quan <strong>Comença</strong> i quan <strong>Acaba</strong>.",
+        "Prem <strong>Afegeix una programació</strong>."
+      ],
+      "after": [
+        "L’estat s’activa sol a l’hora programada. Desactivar-lo a mà no atura una programació que s’està executant."
+      ]
+    },
+    "availability": {
+      "title": "Mostra si estàs disponible",
+      "text": [
+        "El menú del teu compte mostra la teva disponibilitat: <strong>Activa</strong>, <strong>Absent</strong> o <strong>Fora de línia</strong>. Tria una de les tres opcions que hi ha sota."
+      ],
+      "terms": [
+        {
+          "term": "Automàtic",
+          "meaning": "Nessie decideix. Apareixes com a absent després de cinc minuts sense activitat o mentre Nessie és amagat en segon pla."
+        },
+        {
+          "term": "Activa",
+          "meaning": "Apareixes com a actiu mentre Nessie està connectat, tant si l’uses com si no."
+        },
+        {
+          "term": "Absent",
+          "meaning": "Apareixes com a absent fins que triïs una altra cosa."
+        }
+      ],
+      "after": [
+        "Quan Nessie està tancat o ha perdut la connexió, apareixes com a fora de línia, sigui el que sigui que hagis triat."
+      ]
+    },
+    "themes": {
+      "title": "Tria un tema",
+      "text": [
+        "A <strong>Aparença</strong> → <strong>Colors</strong>, selecciona un tema. <strong>Usa el predeterminat de l’equip</strong> segueix el que hagi definit el teu equip o organització; un tema que triïs tu mateix té prioritat sobre aquest predeterminat."
+      ],
+      "terms": [
+        {
+          "term": "Nessie",
+          "meaning": "Navegació blau marí al voltant d’una superfície de treball blanca."
+        },
+        {
+          "term": "Sandstone",
+          "meaning": "Superfícies de sorra càlida amb controls terracota."
+        },
+        {
+          "term": "Classic",
+          "meaning": "Navegació lila al costat d’una pàgina gairebé blanca. Al telèfon, segueix l’aspecte del telèfon: un fons carbó en mode fosc i un de blanc en mode clar."
+        },
+        {
+          "term": "Midnight",
+          "meaning": "Superfícies neutres de pissarra amb un accent blau clar."
+        },
+        {
+          "term": "Daylight",
+          "meaning": "Superfícies clares, text fosc i accents blaus."
+        },
+        {
+          "term": "Black & White",
+          "meaning": "Superfícies blanques amb controls negres i grisos."
+        },
+        {
+          "term": "Bosc, Oceà, Posta de sol, Rosa, Grafit",
+          "meaning": "Temes foscos en verd, turquesa, taronja, lila i gris."
+        },
+        {
+          "term": "High Contrast",
+          "meaning": "Separació màxima per al text, els controls i les superfícies."
+        },
+        {
+          "term": "Sistema",
+          "meaning": "Segueix la configuració de clar o fosc del teu dispositiu."
+        }
+      ],
+      "after": [
+        "Si la teva organització té colors propis, o algú ha pujat un tema, apareixen a la mateixa llista. Els colors de l’organització es defineixen a <teams>Equips i la teva organització</teams>."
+      ]
+    },
+    "customTheme": {
+      "title": "Puja el teu propi tema",
+      "text": [
+        "Els administradors d’equip poden afegir temes per al seu equip. Els administradors de l’organització els poden afegir per a un equip o per a tota l’organització."
+      ],
+      "steps": [
+        "A <strong>Colors</strong>, prem <strong>Puja un tema personalitzat</strong>.",
+        "Si necessites un punt de partida, prem <strong>Descarrega un exemple</strong> i edita-hi el fitxer.",
+        "Tria el teu <strong>fitxer ZIP</strong>. Pot tenir com a màxim 128 KiB. Nessie mostra el nom i els colors del tema, o diu què falla al fitxer.",
+        "A <strong>Disponible per a</strong>, tria <strong>Aquest equip</strong> o <strong>Organització</strong>. Activa <strong>Fes-lo predeterminat</strong> si les persones que no han triat cap tema n’han de rebre un.",
+        "Prem <strong>Puja</strong>."
+      ],
+      "after": [
+        "Per canviar el predeterminat més tard, tria’l a <strong>Tema predeterminat</strong>. Si gestiones els dos nivells, <strong>Predeterminat per a</strong> indica quin estàs definint, i el predeterminat d’un equip té prioritat sobre el de l’organització.",
+        "Per treure un tema pujat, prem el botó d’esborrar de la seva fila i confirma. Qui l’utilitzi rebrà el predeterminat del seu equip."
+      ]
+    },
+    "portraits": {
+      "title": "Tria com es veuen els retrats d’agents",
+      "text": [
+        "A <strong>Aparença</strong> → <strong>Retrats d’agents</strong>, els propietaris i administradors de l’organització trien l’<strong>Estil del retrat</strong> per a un equip. Tothom més pot veure quin estil s’utilitza."
+      ],
+      "items": [
+        "Els estils són <strong>Professionals amables</strong>, <strong>Professionals fotorealistes</strong>, <strong>Guies del bosc</strong>, <strong>Ajudants retro</strong>, <strong>Escriptori encantat</strong>, <strong>Petits Nessies</strong> i <strong>Completament personalitzat</strong>.",
+        "Per a <strong>Completament personalitzat</strong>, descriu el teu estil en fins a 200 caràcters.",
+        "Els propietaris i administradors també veuen un estil <strong>Per a tota l’organització</strong>. L’elecció pròpia d’un equip té prioritat tret que <strong>Mateix estil per a tots els equips</strong> estigui activat.",
+        "Canviar l’estil ofereix tornar a dibuixar els retrats existents. Passar a un retrat ja fet és gratuït, cada dibuix nou es carrega al teu equip, i les imatges pujades es queden tal com són."
+      ]
+    },
+    "notificationKinds": {
+      "title": "Sobre què pots rebre notificacions",
+      "text": [
+        "Cada tipus comença activat."
+      ],
+      "terms": [
+        {
+          "term": "Missatges de canals",
+          "meaning": "Publicacions noves als canals als quals pertanys."
+        },
+        {
+          "term": "Mencions",
+          "meaning": "Missatges que et mencionen amb @."
+        },
+        {
+          "term": "Alertes de pressupost",
+          "meaning": "Un pressupost arriba al seu nivell d’avís. Només els propietaris i administradors de l’organització veuen aquest interruptor."
+        },
+        {
+          "term": "Errors de tasques programades",
+          "meaning": "Una tasca programada que ha deixat d’executar-se i necessita atenció."
+        },
+        {
+          "term": "Feina assignada",
+          "meaning": "Feina de projecte que una altra persona t’ha assignat."
+        },
+        {
+          "term": "Coneixement publicat",
+          "meaning": "Pàgines de coneixement publicades de nou on tens accés."
+        },
+        {
+          "term": "Clients que necessiten atenció",
+          "meaning": "Un canal de Clients s’ha de tornar a connectar, un agent necessita ajuda amb un client, o les respostes automàtiques estan en pausa."
+        },
+        {
+          "term": "Sessions de programació",
+          "meaning": "Una sessió de programació al teu propi ordinador espera la teva resposta, acaba el seu torn, falla o es tanca."
+        }
+      ],
+      "after": [
+        "Nessie només omet una notificació quan l’aplicació és en primer pla i ja mostra aquella conversa o pàgina exacta. A la resta de Nessie reps un bàner, i els teus dispositius registrats reben la notificació del sistema.",
+        "Una conversa silenciada no envia cap push, encara que et mencionin. L’alerta continua apareixent a la campana. Els anuncis que els administradors marquen com a obligatoris t’arriben fins i tot des d’una conversa silenciada; mira <channels>Canals i missatges directes</channels>."
+      ]
+    },
+    "supervisionChoices": {
+      "title": "Alertes sobre les persones que supervisis",
+      "text": [
+        "Els administradors d’equip també veuen els <strong>Membres supervisats</strong> a <strong>Notificacions</strong>. Tria quines de <strong>Angoixa</strong>, <strong>Les teves indicacions</strong> i <strong>Saltar-se una norma</strong> t’avisen. Les alertes de <strong>Seguretat</strong> sempre estan activades.",
+        "Mira <supervision>què significa cada alerta</supervision>."
+      ]
+    },
+    "accounts": {
+      "title": "Els teus comptes connectats",
+      "text": [
+        "<strong>Comptes connectats</strong> enumera els inicis de sessió que tens a altres serveis, amb una pestanya per a cada finalitat. Google té la seva pròpia pàgina, <strong>Google</strong>; mira <googleGuide>Connecta Google Workspace</googleGuide>."
+      ],
+      "terms": [
+        {
+          "term": "Correu",
+          "meaning": "Els teus comptes de correu i calendari que no són de Google, i què veu el teu equip del teu calendari."
+        },
+        {
+          "term": "Xat",
+          "meaning": "La teva connexió amb Slack."
+        },
+        {
+          "term": "Eines de projecte",
+          "meaning": "Els comptes amb què s’identifiquen les eines de tiquets i de codi dels teus projectes."
+        },
+        {
+          "term": "Navegadors",
+          "meaning": "El <browsers>navegador al núvol</browsers> que usen els teus agents i els llocs on els has iniciat sessió."
+        },
+        {
+          "term": "Proveïdor d’inferència d’IA",
+          "meaning": "Un pla d’IA que ja pagues, o un <localModels>model al teu propi ordinador</localModels>, perquè hi executin els agents que tens."
+        },
+        {
+          "term": "Aplicacions",
+          "meaning": "Les aplicacions que has connectat per a tu, que qualsevol agent amb qui parlis pot usar per a tu."
+        }
+      ],
+      "after": [
+        "Obre un compte per veure <strong>Agents amb accés</strong>, <strong>Comprova els accessos</strong> i <strong>Utilitzat a</strong>, que mostra què deixa de funcionar si el compte falla. Per als comptes de Slack, Microsoft i Google també pots <strong>Torna a sincronitzar</strong>, <strong>Desconnecta</strong> o <strong>Suprimeix les dades importades</strong>. Les dades importades es conserven fins que les suprimeixis."
+      ]
+    },
+    "accountStatus": {
+      "title": "Què significa l’estat d’un compte",
+      "terms": [
+        {
+          "term": "Connectat",
+          "meaning": "Funciona."
+        },
+        {
+          "term": "Cal atenció",
+          "meaning": "S’ha aturat alguna cosa, com un inici de sessió caducat o un pla sense quota. La frase al costat indica què cal fer."
+        },
+        {
+          "term": "Sense acabar",
+          "meaning": "Vas començar a connectar una aplicació i no vas acabar d’iniciar sessió."
+        },
+        {
+          "term": "Desactivat",
+          "meaning": "Desconnectat o apagat. Res no l’usa fins que s’activa o es torna a connectar."
+        },
+        {
+          "term": "Error",
+          "meaning": "Ha fallat. Segueix la frase al costat, normalment tornant a sincronitzar o tornant a connectar."
+        }
+      ]
+    },
+    "usage": {
+      "title": "Ajuda a millorar Nessie",
+      "text": [
+        "A la part inferior de <strong>Perfil</strong>, on Nessie recull els recomptes de producte, <strong>Ajuda a millorar Nessie</strong> té un sol interruptor: <strong>Comparteix els recomptes del producte</strong>. Està activat per defecte i s’aplica al navegador o a l’aplicació que uses."
+      ],
+      "items": [
+        "Es compten: les àrees obertes, el temps actiu, els enviaments de missatges completats o fallits, la creació de tasques i documents, la plataforma i el país aproximat.",
+        "No s’inclouen: noms, identificadors de compte o de dispositiu, el text dels missatges, els títols dels documents, les adreces de les pàgines ni la ubicació precisa.",
+        "Desactivar-ho esborra els recomptes que encara no s’han enviat. Els totals diaris ja combinats no es poden eliminar per a una sola persona."
       ]
     }
   }

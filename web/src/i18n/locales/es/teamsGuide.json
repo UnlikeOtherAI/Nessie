@@ -1,0 +1,207 @@
+{
+  "intro": "Tu organización agrupa tus equipos, y cada equipo tiene su propio trabajo. Los propietarios y administradores de la organización usan esta página para crear equipos, ponerles nombre y dirección, definir el aspecto de la organización y archivar un equipo que ya no hace falta.",
+  "how": {
+    "title": "Cómo encajan la organización, los equipos y los proyectos",
+    "text": [
+      "Tu organización tiene uno o más equipos. Cada equipo tiene sus propios proyectos, conversaciones, agentes, documentos y conexiones. Un proyecto vive dentro de un único equipo.",
+      "Los equipos están separados. Lo que crea un equipo no se muestra en otro, ni siquiera a un propietario o administrador de la organización. Para trabajar en otro equipo, cámbiate a él. La organización comparte sus personas, sus propietarios y administradores, sus ajustes y su facturación."
+    ],
+    "items": [
+      "Un <strong>Propietario</strong> o <strong>Admin</strong> de la organización gestiona la organización y sus equipos. Ambos tienen los mismos permisos de gestión. Solo el propietario puede ceder la propiedad.",
+      "Un propietario o administrador de un equipo gestiona las personas de ese equipo: sus miembros, invitados y miembros supervisados. Consulta <people>Personas e inicio de sesión</people>.",
+      "Un <strong>gestor de facturación</strong> puede ver el saldo de créditos compartido de la organización y hacer pagos. Consulta <billing>Facturación</billing>."
+    ]
+  },
+  "where": {
+    "title": "Dónde encontrarlo",
+    "items": [
+      "Abre <strong>Admin</strong> → <strong>Personas</strong>, y luego <strong>Resumen</strong>, <strong>Equipos</strong> u <strong>Organización</strong> en <strong>Personas y organización</strong>.",
+      "Para crear un equipo, abre el nombre o la imagen del equipo actual para abrir <strong>Equipos</strong>, y luego elige <strong>Añadir un equipo o una familia</strong>."
+    ],
+    "after": [
+      "<strong>Resumen</strong> y <strong>Organización</strong> son para propietarios y administradores de la organización. Las demás personas pueden ver la lista de equipos, pero no cambiarla."
+    ]
+  },
+  "overview": {
+    "title": "Revisa lo que necesita una decisión",
+    "text": [
+      "<strong>Resumen</strong> solo enumera lo que espera una decisión. Pulsa una fila para abrir la página donde se decide."
+    ],
+    "items": [
+      "Invitaciones que nadie ha aceptado, incluidas las que esperan aprobación en tu proveedor de inicio de sesión.",
+      "Programaciones que han dejado de ejecutarse.",
+      "Tickets que esperan a un ordenador que está sin conexión.",
+      "Cuentas de empresa o de equipo que necesitan atención.",
+      "Reglas de acceso automático al equipo que necesitan volver a autorizarse.",
+      "DeepCRM ya no mantiene actualizadas las herramientas de agente de un equipo.",
+      "Agentes que siguen usando un modelo que se ha desactivado.",
+      "Créditos agotados, o una recarga automática que necesita atención."
+    ],
+    "after": [
+      "Cuando no hay nada pendiente, la página dice <strong>No hay decisiones pendientes</strong>. Si no puede comprobar algo, te lo indica, para que una lista vacía no se tome por todo correcto."
+    ]
+  },
+  "create": {
+    "title": "Crea un equipo",
+    "text": [
+      "Los propietarios y administradores de la organización pueden añadir un equipo a la organización en la que están. Esto requiere una instancia de Nessie que inicie sesión a las personas con UnlikeOtherAI."
+    ],
+    "steps": [
+      "Abre el nombre o la imagen del equipo actual, y luego elige <strong>Añadir un equipo o una familia</strong>.",
+      "Elige la pestaña <strong>En</strong> seguida del nombre de tu organización.",
+      "Escribe un <strong>Nombre</strong>. Comprueba la <strong>Dirección</strong> o escribe la tuya.",
+      "Pulsa <strong>Crear equipo</strong>."
+    ],
+    "after": [
+      "Nessie abre el nuevo equipo. Para crear una organización independiente, consulta <install>Empieza con Nessie Cloud</install>."
+    ]
+  },
+  "address": {
+    "title": "Cambia el nombre de un equipo y su dirección",
+    "text": [
+      "Abre <strong>Equipos</strong> en Admin y pulsa el equipo. La pestaña <strong>General</strong> contiene su nombre, dirección, imagen y proveedor de llamadas."
+    ],
+    "steps": [
+      "Cambia al equipo que quieres modificar. Con UnlikeOtherAI, un equipo solo puede renombrarse desde dentro.",
+      "Escribe el nuevo <strong>Nombre del equipo</strong>, y luego pulsa Intro o pasa a otro campo. El nombre se guarda.",
+      "Para cambiar la dirección, escribe una nueva <strong>Dirección del equipo</strong>. Lee la línea que muestra la dirección anterior y la nueva, y luego pulsa <strong>Cambiar dirección</strong>."
+    ],
+    "items": [
+      "La dirección anterior deja de funcionar en cuanto la cambias.",
+      "Una dirección tiene de 2 a 63 caracteres: letras, números y guiones. Empieza y termina con una letra o un número, no tiene dos guiones seguidos y no está formada solo por números. Algunas palabras están reservadas.",
+      "El nombre pertenece a tu equipo de UnlikeOtherAI, así que renombrarlo aquí lo renombra también en otros productos de UnlikeOtherAI."
+    ]
+  },
+  "picture": {
+    "title": "Pon una imagen al equipo",
+    "steps": [
+      "Cambia al equipo, ábrelo desde <strong>Equipos</strong> en Admin y busca <strong>Avatar del equipo</strong> en la pestaña <strong>General</strong>.",
+      "Pulsa <strong>Subir imagen</strong> y elige una imagen PNG, JPEG o WebP de hasta 1 MB. Las imágenes cuadradas funcionan mejor.",
+      "Para volver a una imagen generada, pulsa <strong>Quitar</strong>."
+    ],
+    "after": [
+      "Solo los propietarios y administradores de la organización pueden cambiarla. UnlikeOtherAI guarda la imagen, así que también aparece para este equipo en otros productos de UnlikeOtherAI. Es independiente del logotipo de la organización."
+    ]
+  },
+  "calls": {
+    "title": "Elige dónde se abren las llamadas de un equipo",
+    "text": [
+      "En <strong>Llamadas</strong> de la pestaña <strong>General</strong> del equipo, elige <strong>Google Meet</strong>, <strong>Jitsi</strong> o <strong>Microsoft Teams</strong>. No se puede elegir un proveedor que no esté configurado para tu Nessie. Consulta <calls>Llamadas</calls>."
+    ]
+  },
+  "overrides": {
+    "title": "Revisa lo que sustituye un equipo",
+    "text": [
+      "La pestaña <strong>Excepciones</strong> muestra los ajustes vigentes de un equipo, de dónde viene cada uno y si está bloqueado. Pulsa una fila para abrir la página donde se cambia ese ajuste."
+    ],
+    "steps": [
+      "Cambia al equipo. La pestaña de otro equipo te pide que cambies primero a él.",
+      "Abre el equipo desde <strong>Equipos</strong> y elige <strong>Excepciones</strong>."
+    ],
+    "items": [
+      "<strong>Modelos</strong>: <strong>Dónde funcionan los modelos</strong> y <strong>Ordenadores locales</strong>.",
+      "<strong>Agentes</strong>: <strong>Estilo de los retratos de agentes</strong> y <strong>Zona horaria</strong>.",
+      "<strong>Conexiones</strong>: <strong>Buzones conectados</strong>, <strong>Acceso al navegador</strong> y <strong>Página de inicio</strong>.",
+      "<strong>Documentos</strong>: <strong>Uso compartido de documentos</strong>.",
+      "<strong>Secretos</strong>: <strong>Claves disponibles</strong>."
+    ],
+    "after": [
+      "Una fila en gris indica quién puede abrir ese ajuste."
+    ]
+  },
+  "profile": {
+    "title": "Define el nombre, el logotipo y la zona horaria de la organización",
+    "steps": [
+      "Abre <strong>Organización</strong> en Admin. Estás en la pestaña <strong>Perfil</strong>.",
+      "Cambia el <strong>Nombre de la organización</strong>, y luego pulsa Intro o pasa a otro campo.",
+      "En <strong>Logotipo</strong>, pulsa <strong>Subir logotipo</strong> o <strong>Reemplazar logotipo</strong>, coloca la imagen y pulsa <strong>Guardar logotipo</strong>. Un PNG o JPG cuadrado funciona mejor.",
+      "En <strong>Zona horaria</strong>, elige una predeterminada para la organización y, si quieres, una para el equipo en el que estás."
+    ],
+    "after": [
+      "El logotipo se muestra en la barra lateral y en la pantalla de inicio de sesión. Con UnlikeOtherAI, renombrar aquí la organización la renombra en todos los lugares donde se usa esa cuenta.",
+      "La zona horaria predeterminada se aplica a las personas que no han elegido la suya y al trabajo de agentes que nadie inició, como una programación. No cambia la zona horaria de nadie."
+    ]
+  },
+  "theme": {
+    "title": "Dale a tu organización sus propios colores",
+    "text": [
+      "El tema de la organización se ofrece a todas las personas de la organización, y es el predeterminado para quien no haya elegido un tema. Las personas pueden seguir eligiendo cualquier otro tema en <yourSettings>Tus ajustes</yourSettings>."
+    ],
+    "steps": [
+      "Abre <strong>Organización</strong> en Admin y elige la pestaña <strong>Apariencia</strong>.",
+      "En <strong>Apariencia</strong>, elige <strong>Claro</strong> u <strong>Oscuro</strong>.",
+      "Elige el color de <strong>Acento</strong>, y luego el <strong>Fondo</strong>. Desactiva <strong>Derivar del acento</strong> si quieres elegir tú el color de la <strong>Barra lateral</strong>.",
+      "Lee <strong>Comprobaciones</strong> junto a los campos."
+    ],
+    "after": [
+      "La aplicación muestra tus colores mientras estás en esta página, y tu propio tema vuelve al salir. Para mantener el tema de la organización, elígelo en Apariencia en <yourSettings>Tus ajustes</yourSettings>.",
+      "Los cambios se guardan a medida que los haces. Una combinación que falla una comprobación bloqueante, como un acento que no destaca sobre el fondo, no se guarda hasta que la corrijas. <strong>Comprobaciones</strong> también avisa de cosas que están permitidas pero son difíciles de leer.",
+      "Para volver a los temas estándar, pulsa <strong>Quitar tema</strong>. Todas las personas que no hayan elegido un tema vuelven a Sandstone."
+    ]
+  },
+  "ownAddress": {
+    "title": "Usar tu propia dirección de equipo",
+    "text": [
+      "Puedes apuntar un dominio tuyo a un equipo. Al abrirlo, las personas van a la dirección habitual del equipo, que sigue funcionando."
+    ],
+    "steps": [
+      "Cambia al equipo. Abre <strong>Admin</strong> → <strong>Empresa</strong>, o <strong>Organización</strong> → <strong>Perfil</strong> → <strong>Dominio personalizado para este equipo</strong>.",
+      "Escribe el dominio sin protocolo, puerto ni ruta, y pulsa <strong>Guardar dominio</strong>.",
+      "En tu proveedor de dominio, añade los registros CNAME y TXT que muestra Nessie. Usa el modo solo DNS. Para un dominio raíz, usa un CNAME aplanado o ALIAS.",
+      "Pulsa <strong>Probar DNS</strong>. Cuando ambos registros son correctos, la página dice <strong>Ambos registros DNS son correctos.</strong> y muestra la dirección conectada."
+    ],
+    "after": [
+      "Los cambios de DNS pueden tardar en llegar a todos los resolvedores. Si una prueba falla, la página dice qué registro hay que corregir. Para dejar de usar tu dominio, pulsa <strong>Desconectar dominio</strong>.",
+      "Solo los propietarios y administradores de la organización que inicien sesión con UnlikeOtherAI en un Nessie ven esta página. Si dice que los dominios personalizados no están configurados, tu Nessie no los ofrece."
+    ]
+  },
+  "delete": {
+    "title": "Elimina un equipo",
+    "text": [
+      "Eliminar un equipo lo archiva y detiene su facturación. Todos pierden el acceso, incluidos los ordenadores conectados y los programas con la sesión iniciada como personas. También archiva el equipo en UnlikeOtherAI y en todos los productos conectados a él.",
+      "No se borra nada. El equipo queda marcado para su eliminación definitiva, y esa eliminación queda en espera."
+    ],
+    "steps": [
+      "Cambia al equipo que quieres eliminar.",
+      "Abre <strong>Admin</strong> → <strong>Avanzado</strong> y elige <strong>Peligro</strong>.",
+      "Pulsa <strong>Eliminar equipo</strong>, y luego <strong>Sí, continuar</strong>.",
+      "Lee la segunda pregunta y pulsa <strong>Sí, eliminar equipo</strong>. Para detenerte en cualquiera de las dos preguntas, pulsa <strong>Conservar equipo</strong>."
+    ],
+    "after": [
+      "Solo puede hacerlo un propietario o administrador de la organización que haya iniciado sesión con UnlikeOtherAI. Los administradores del propio equipo pueden abrir <strong>Peligro</strong>, pero no pueden eliminar el equipo."
+    ]
+  },
+  "archived": {
+    "title": "Después de archivar un equipo",
+    "text": [
+      "Nessie muestra <strong>Archivando</strong> seguido del nombre del equipo mientras detiene la facturación. Esto puede tardar unos minutos. Después confirma que el equipo está archivado, que se ha cerrado la sesión de todos y que la facturación se ha detenido. Pulsa <strong>Continuar al inicio de sesión</strong>.",
+      "Si ves <strong>Archivado no confirmado</strong>, la facturación y el acceso pueden seguir activos. Comprueba tu conexión y pulsa <strong>Volver a intentarlo</strong>. <strong>Salir sin confirmar</strong> te lleva al inicio de sesión sin esa confirmación.",
+      "Los demás equipos y las suscripciones de toda la organización no se ven afectados. Se conservan los pagos ya realizados, los saldos y los registros legales."
+    ]
+  },
+  "words": {
+    "title": "Qué significan las palabras",
+    "terms": [
+      {
+        "term": "Organización",
+        "meaning": "Tu empresa o grupo. Agrupa los equipos, las personas y la facturación."
+      },
+      {
+        "term": "Equipo",
+        "meaning": "Un espacio separado para trabajar, con sus propios proyectos, conversaciones y agentes."
+      },
+      {
+        "term": "Proyecto",
+        "meaning": "Una parte del trabajo dentro de un solo equipo."
+      },
+      {
+        "term": "En toda la organización",
+        "meaning": "Un equipo del que forman parte todas las personas de la organización, incluidas las que se incorporen después."
+      },
+      {
+        "term": "Definido por la organización, Bloqueado por la organización",
+        "meaning": "En <strong>Excepciones</strong>: de dónde viene un valor y si el equipo puede cambiarlo."
+      }
+    ]
+  }
+}

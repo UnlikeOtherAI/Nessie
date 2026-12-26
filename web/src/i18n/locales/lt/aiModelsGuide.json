@@ -1,0 +1,176 @@
+{
+  "purpose": {
+    "title": "Kam tai skirta",
+    "text": [
+      "Agentai savo atsakymus rašo naudodami AI modelius. Organizacijos modelio pagal pavadinimą niekada nepasirenkate: pasirenkate lygį, o lygis nusprendžia modelį ir tai, kiek sunkiai jis mąsto. Šiame puslapyje aprašoma, ką naudoja kiekvienas lygis, kur apdorojamos užklausos, kas gali pasirinkti kiekvieną lygį ir ką dar galite naudoti."
+    ]
+  },
+  "where": {
+    "title": "Kur tai rasti",
+    "items": [
+      "<strong>Administravimas</strong> → <strong>AI modeliai</strong>. Jį gali atidaryti visi. Organizacijos savininkai ir administratoriai keičia ten esančius nustatymus, komandos savininkai ir administratoriai keičia komandos dalį, o visi kiti skaito, kas taikoma, ir sužino, ko klausti.",
+      "Puslapyje yra du skirtukai: <strong>Modeliai</strong> lygiams ir vietoms bei <strong>Balsas ir garsas</strong> diktavimui jūsų naudojamame įrenginyje.",
+      "Norėdami pasirinkti lygį vienam agentui, atidarykite agentą ir eikite į <strong>Modelis</strong>. Žr. <agentModel>Pasirinkite jo modelį</agentModel>."
+    ]
+  },
+  "levels": {
+    "title": "Modelių lygiai",
+    "text": [
+      "Skiltyje <strong>Lygiai, iš kurių žmonės renkasi</strong> kiekviena eilutė yra vienas lygis. Joje nurodyta, kam jis skirtas, kiek atsakymų ar ilgesnių užduočių nusipirksite už kreditų skaičių ir kuris modelis veikia komandai, su kuria dirbate."
+    ],
+    "terms": [
+      {
+        "term": "Žema",
+        "meaning": "Greitas, įprastas darbas mažiausia kaina."
+      },
+      {
+        "term": "Vidutinė",
+        "meaning": "Gera kainos ir kokybės pusiausvyra daugumai darbo."
+      },
+      {
+        "term": "Aukšta",
+        "meaning": "Stipresnis samprotavimas sunkesniems klausimams, didesne kaina."
+      },
+      {
+        "term": "Labai aukštas",
+        "meaning": "Sudėtingas darbas, kuriam reikia atidaus mąstymo per daug žingsnių."
+      },
+      {
+        "term": "Maksimalus",
+        "meaning": "Sunkiausi uždaviniai. Lėčiau ir brangiau."
+      },
+      {
+        "term": "Ultra",
+        "meaning": "Galingiausias modelis aukščiausiu įdėtu darbu. Lėčiausias ir brangiausias."
+      }
+    ],
+    "after": [
+      "Tie, kas valdo Nessie, pasirenka modelį kiekvienam lygiui ir tai, kiek jis mąsto. Kai jį pakeičia, agentai naudoja naują modelį nuo kito vykdymo.",
+      "Vienas agentas gali būti nustatytas mąstyti daugiau ar mažiau nei jo lygis. Žr. <thinking>Mąstymas</thinking>.",
+      "Lygis, kuriame rodoma <strong>Čia nesiūloma.</strong>, negali būti pasirinktas: jam nėra nustatyto modelio ten, kur veikia jūsų komandos modeliai, arba administratorius jį išjungė."
+    ]
+  },
+  "prices": {
+    "title": "Kiek kainuoja lygis",
+    "text": [
+      "Darbas su organizacijos modeliais apmokamas kreditais. Aukštesnis lygis tam pačiam darbui kainuoja daugiau.",
+      "Lygius palyginkite pagal kiekvienos eilutės įvertinimą: kiek atsakymų ar ilgesnių užduočių nusipirksite už nustatytą kreditų kiekį. Jis apskaičiuojamas pagal dabartines modelių kainas, todėl tai orientyras, o ne pasiūlymas. Lygis be paskelbtos kainos įvertinimo nerodo.",
+      "Puslapyje kiekvieno modelio kainos nerodomos. Norėdami nusipirkti kreditų, patikrinti balansą ar pamatyti, kas buvo nurašyta, atidarykite <strong>Administravimas</strong> → <strong>Kreditai ir atsiskaitymai</strong>; žr. <billing>Kreditai ir atsiskaitymai</billing>."
+    ],
+    "after": [
+      "Veikimas viename regione prideda prie kainos, kaip paaiškinama kitame skyriuje. Organizacijos kreditų nenaudoja nei jūsų pačių AI planas, nei modelis jūsų kompiuteryje."
+    ]
+  },
+  "residency": {
+    "title": "Kur veikia modeliai",
+    "text": [
+      "Organizacijos savininkai ir administratoriai pasirenka, kur apdorojamos užklausos AI modeliams. Tai nekeičia, kur Nessie saugo jūsų dokumentus ar pokalbius."
+    ],
+    "steps": [
+      "Atidarykite <strong>Administravimas</strong> → <strong>AI modeliai</strong>.",
+      "Skiltyje <strong>Kur veikia modeliai</strong> pasirinkite <strong>Bet kur</strong>, <strong>Tik JAV</strong> arba <strong>Tik Europos Sąjunga</strong>. Kiekvienoje kortelėje rodoma jos kaina ir modeliai, kuriuos ji naudoja.",
+      "Perskaitykite dialogą, kuriame išvardyta, kas pasikeis, ir patvirtinkite mygtuku, pavadintu pagal vietą."
+    ],
+    "items": [
+      "<strong>Bet kur</strong>: kiekvienas paslaugos teikėjas apdoroja užklausą jam pasirinktame savo regione pagal <strong>Standartinė kaina</strong>. Tai galioja, kol kas nors nepasirinks kitaip. Tai neapima Kinijos: Nessie nesiūlo modelių iš Kinijos paslaugų teikėjų.",
+      "<strong>Tik JAV</strong> arba <strong>Tik Europos Sąjunga</strong>: kiekviena užklausa apdorojama ten. Komanda, veikianti viename regione, kainuoja 10 % brangiau nei „Bet kur“. Šį priedą taiko modelių paslaugos teikėjai, ir jis atitenka jiems, o ne Nessie.",
+      "<strong>Neprieinama</strong>: tam regionui jūsų Nessie nenustatyta modelių, todėl jo negalima pasirinkti. Klauskite žmonių, kurie tai valdo."
+    ],
+    "after": [
+      "Kiekvienas agentas pasikeičia kito vykdymo metu. Vykdymai, kurie jau vyksta, baigiasi ten, kur prasidėjo. Tas pats lygis viename regione gali veikti kitu modeliu nei kitame, nes modelis siūlomas tik ten, kur jo paslaugos teikėjas gali jį apdoroti."
+    ]
+  },
+  "require": {
+    "title": "Reikalauti visoms komandoms",
+    "text": [
+      "Organizacijos vieta yra tik numatytoji, nebent ją įpareigosite."
+    ],
+    "steps": [
+      "Įjunkite <strong>Visoms komandoms reikalauti šių nustatymų</strong>. Dialogas parodo, kiek komandų persikels.",
+      "Patvirtinkite. Dabar kiekviena komanda veikia organizacijos vietoje su organizacijos lygių nustatymais, ir nė viena komanda negali jų pakeisti."
+    ],
+    "after": [
+      "Kai jungiklis išjungtas, komanda gali veikti kitur ir gali padaryti lygius griežtesnius. Norėdami pasirinkti vienai komandai, persijunkite į tą komandą ir skiltyje <strong>Kur veikia modeliai, skirti</strong> ir komandos pavadinimo pasirinkite <strong>Sekti organizaciją</strong> arba vieną iš trijų vietų. Tai gali daryti organizacijos savininkai ir administratoriai bei komandos savininkai ir administratoriai. Jungiklį vėl išjungus, kiekviena komanda atgauna tai, ką buvo pasirinkusi anksčiau."
+    ]
+  },
+  "access": {
+    "title": "Kas gali pasirinkti lygį",
+    "text": [
+      "Kiekvienas lygis atviras <strong>Visi</strong>, <strong>Tik administratoriai</strong> arba <strong>Niekas</strong>. Tai nusprendžia, kas gali pasirinkti lygį agentui, o ne kas gali kalbėtis su agentu."
+    ],
+    "steps": [
+      "Atidarykite <strong>Administravimas</strong> → <strong>AI modeliai</strong> ir eikite į <strong>Lygiai, iš kurių žmonės renkasi</strong>.",
+      "Eilutės pabaigoje pasirinkite, kas gali naudoti lygį. Stulpelis <strong>Organizacija</strong> apima visas komandas. Stulpelis su jūsų komandos pavadinimu apima tik tą komandą.",
+      "Jei agentai jau naudoja lygį, kurį nustatėte į <strong>Niekas</strong>, perskaitykite dialogą, kuriame nurodyta, kiek agentų ir kokį lygį jie naudos, tada patvirtinkite."
+    ],
+    "after": [
+      "Komanda gali padaryti lygį griežtesnį nei organizacija, bet niekada – švelnesnį. Turi likti bent vienas prieinamas lygis. Čia administratoriai – tai organizacijos savininkai ir administratoriai bei komandos savininkai ir administratoriai.",
+      "Agentas, kurio lygis tampa <strong>Tik administratoriai</strong>, jį išlaiko. Agentas, kurio lygis tampa <strong>Niekas</strong>, veikia artimiausiu žemesniu lygiu, kuris dar siūlomas, arba žemiausiu aukštesniu, ir grįžta prie savo išsaugoto lygio, kai jis vėl siūlomas."
+    ]
+  },
+  "ownComputers": {
+    "title": "DI žmonių kompiuteriuose",
+    "text": [
+      "Žmonės gali vykdyti agentus modelyje, talpinamame jų kompiuteryje, arba Codex ar Claude Code, įdiegtuose ten. Organizacijos savininkai ir administratoriai nusprendžia, ar tai leidžiama, skiltyje <strong>Administravimas</strong> → <strong>AI modeliai</strong>, po <strong>DI žmonių kompiuteriuose</strong>.",
+      "Tai leidus, niekam nepasirenkamas nei kompiuteris, nei modelis. Žr. <localModels>DI modeliai jūsų kompiuteriuose</localModels>, kaip tai įjungti, užrakinti visoms komandoms ir prijungti kompiuterį."
+    ]
+  },
+  "personalPlan": {
+    "title": "Naudokite savo DI planą",
+    "steps": [
+      "Atidarykite <strong>Jūsų nustatymai</strong> → <strong>Prijungtos paskyros</strong> → <strong>AI inference provider</strong>.",
+      "Skiltyje <strong>Asmeninės modelių prenumeratos</strong> paspauskite savo paslaugos teikėjo mygtuką <strong>Susieti</strong>, įklijuokite raktą į <strong>Prenumeratos raktas</strong> ir paspauskite <strong>Susieti prenumeratą</strong>.",
+      "Atidarykite agentą, eikite į <strong>Modelis</strong> ir skiltyje <strong>Daugiau parinkčių</strong> nustatykite jį veikti jūsų pačių modeliu."
+    ],
+    "after": [
+      "Jūsų prijungimas lieka privatus. Kiti žmonės gali naudoti agentą, kuris jums priskirtas, arba pakeisti to agento modelį, bet negali tvarkyti ar pakartotinai naudoti jūsų prijungimo. Jei atjungiate prenumeratą, agentai, nustatyti veikti ja, sustoja, kol ją vėl prijungsite arba pasirinksite kitą modelį.",
+      "ChatGPT planas jungiamas per Nessie Computer; žr. <chatgpt>Prijunkite ChatGPT planą</chatgpt>."
+    ]
+  },
+  "audio": {
+    "title": "Diktuokite modeliu savo įrenginyje",
+    "text": [
+      "Skirtuke <strong>Balsas ir garsas</strong> <strong>Vietinis diktavimas anglų kalba</strong> paverčia kalbą tekstu jūsų įrenginyje, be naudojimo mokesčių. Šie nustatymai priklauso tam įrenginiui ir nekeičia jūsų komandos modelių."
+    ],
+    "steps": [
+      "Įrenginyje atidarykite Nessie programėlę, tada <strong>Administravimas</strong> → <strong>AI modeliai</strong> → <strong>Balsas ir garsas</strong>.",
+      "Paspauskite <strong>Atsisiųsti nemokamą modelį</strong>. Atsisiuntimas yra 663 MB ir reikia bent 2 GB laisvos vietos.",
+      "Kai puslapyje parašoma, kad diktavimas anglų kalba paruoštas, pokalbyje paspauskite mikrofoną, kalbėkite ir prieš siųsdami patikrinkite tekstą."
+    ],
+    "after": [
+      "Vietiniam diktavimui reikia 64 bitų įrenginio su bent 8 GB atminties. Naršyklė modelio atsisiųsti negali. Daugiau apie darbalaukio ir telefono programas rasite skyriuje <dictation>Vietinis diktavimas anglų kalba</dictation>."
+    ]
+  },
+  "words": {
+    "title": "Ką reiškia žodžiai",
+    "terms": [
+      {
+        "term": "Lygis",
+        "meaning": "Ką pasirenkate agentui vietoj modelio. Yra iki šešių, nuo Low iki Ultra."
+      },
+      {
+        "term": "Veikia su",
+        "meaning": "Modelis, kuris atsako už lygį jūsų komandoje."
+      },
+      {
+        "term": "Sekti organizaciją",
+        "meaning": "Komanda naudoja organizacijos vietą ir keičiasi, kai keičiasi ji."
+      },
+      {
+        "term": "Organizacijos reikalaujama",
+        "meaning": "Organizacijos savininkas ar administratorius nustatė vietą visoms komandoms."
+      },
+      {
+        "term": "Asmeninis žmogaus modelis",
+        "meaning": "Modelis kieno nors kompiuteryje arba DI planas, kurį jis moka. Organizacija jo nepasirenka ir jo nemoka."
+      }
+    ]
+  },
+  "good": {
+    "title": "Verta žinoti",
+    "items": [
+      "Kur veikia modeliai taikoma modeliams, kuriuos apmoka jūsų organizacija. Ji nesustabdo modelio žmogaus kompiuteryje.",
+      "Norėdami pakeisti kitos komandos nustatymus, pirmiausia persijunkite į tą komandą."
+    ]
+  }
+}

@@ -1,0 +1,123 @@
+{
+  "purpose": {
+    "title": "Čemu služi",
+    "text": [
+      "Povežite svoj Google nalog, pa agenti sa kojima razgovarate mogu da rade sa Gmailom, Google Calendar, Meetom, Kontaktima, Driveom, Docs, Sheetsom i Slidesom u vaše ime: da pronađu e-poruku i napišu nacrt odgovora, provere kada ste slobodni, pročitaju fajl na Driveu ili dodaju redove u spreadsheet. Svaku dozvolu birate sami. Slanje e-pošte i izmena dokumenta ili spreadsheeta čekaju vaše odobrenje."
+    ]
+  },
+  "where": {
+    "title": "Gde ga pronaći",
+    "items": [
+      "<strong>Vaša podešavanja</strong> → <strong>Google</strong>: povežite nalog, izaberite šta agenti smeju da rade i otvorite svaki nalog.",
+      "<strong>Apps</strong> → <strong>Gmail</strong>, <strong>Google Calendar</strong>, <strong>Google Meet</strong>, <strong>Google Drive</strong>, <strong>Google Docs</strong>, <strong>Google Sheets</strong> ili <strong>Google Slides</strong> → <strong>Poveži</strong>, zatim <strong>Upravljaj Google uslugama</strong>. Otvara se ista stranica.",
+      "U razgovoru: kada agent treba nalog ili dozvolu koju niste dali, kartica pod naslovom <strong>Potreban Google nalog</strong> ili <strong>Potrebna dozvola</strong> vas vodi tamo, sa dugmetom <strong>Poveži Google</strong> ili <strong>Upravljaj Google uslugama</strong>."
+    ]
+  },
+  "before": {
+    "title": "Pre nego što počnete",
+    "items": [
+      "Prijava na Google mora biti podešena na vašem Nessie. Ako stranica kaže da Google nije dostupan, pitajte onoga ko ga vodi.",
+      "Koristite svoj Google nalog. U organizaciji Google Workspace, vaš administrator može ograničiti koje dozvole možete da odobrite.",
+      "Dozvola označena sa <strong>Not available yet</strong> nije omogućena na vašem Nessie. Onaj ko ga vodi mora je omogućiti pre nego što iko može da je odobri. Drive, Docs, Sheets i Slides nisu omogućeni podrazumevano.",
+      "Vaš lični asistent može da koristi Google čim odobrite dozvolu. Svaki drugi agent takođe mora da ima uključene Google alate, pod <strong>Pristup</strong> na svojoj stranici."
+    ]
+  },
+  "connect": {
+    "title": "Povežite svoj nalog",
+    "steps": [
+      "Otvorite <strong>Vaša podešavanja</strong> → <strong>Google</strong>. Ako već imate nalog na spisku i želite još jedan, izaberite <strong>Poveži Google</strong>.",
+      "Svaka dozvola počinje uključena. Isključite one koje ne želite.",
+      "Izaberite <strong>Odobri izabrane dozvole</strong>, ili <strong>Odobri sve dozvole</strong> za sve koje su dostupne.",
+      "Prihvatite na Google-ovom ekranu za saglasnost. Vraćate se u Nessie, i vaš nalog je na spisku."
+    ],
+    "after": [
+      "Da kasnije promenite pristup, otvorite nalog. Pod <strong>Dozvole</strong>, izaberite <strong>Odobri</strong> da zatražite dozvolu od Google-a, ili <strong>Blokiraj</strong> da isključite jednu u Nessie bez prekidanja veze."
+    ]
+  },
+  "gmailAgents": {
+    "title": "Izaberite koji agenti smeju da koriste vaš Gmail",
+    "text": [
+      "Gmail ima sopstveni spisak agenata, pored vaših dozvola. Vaš lični asistent je dozvoljen kada se povežete."
+    ],
+    "steps": [
+      "Otvorite <strong>Vaša podešavanja</strong> → <strong>Google</strong>, zatim otvorite svoj nalog.",
+      "Pod <strong>Agenti sa pristupom</strong> uključite svakog agenta koji sme da koristi ovo poštansko sanduče. Agent takođe mora da ima uključene Gmail alate."
+    ],
+    "after": [
+      "Calendar, Meet, Kontakti, Drive, Docs, Sheets i Slides nemaju spisak: agent sa uključenim Google alatima može da ih koristi u vašim razgovorima."
+    ]
+  },
+  "products": {
+    "title": "Šta agenti mogu da rade u svakom proizvodu",
+    "items": [
+      "<strong>Gmail</strong>: pretražuje vašu e-poštu, čita poruke, niti i priloge, čuva prilog u Nessie, piše i menja nacrte, šalje ih kada odobrite, i označava, arhivira, obeležava kao pročitano ili premešta nit u korpu za otpatke.",
+      "<strong>Google Calendar</strong>: navodi vaše kalendare, čita događaje, pokazuje kada ste zauzeti, kreira, menja i otkazuje događaje i odgovara na pozivnice.",
+      "<strong>Google Meet</strong>: pravi Meet vezu, za razgovor ili za događaj u kalendaru. Pogledajte <calls>Pozivi</calls>.",
+      "<strong>Kontakti</strong>: traži ime koje pomenete, u vašim kontaktima i direktorijumu vaše organizacije, da bi dobio adresu e-pošte.",
+      "<strong>Google Drive</strong>: pretražuje vaše fajlove, pokazuje njihove podatke, čita njihov tekst i čuva kopiju fajla u Nessie. Ništa na Driveu se ne menja, ne premešta, ne deli niti briše.",
+      "<strong>Google Docs</strong>: čita dokument, pravi novi i dodaje mu tekst.",
+      "<strong>Google Sheets</strong>: čita ćelije i listove, dodaje redove i zamenjuje vrednosti u opsegu.",
+      "<strong>Google Slides</strong>: čita tekst i beleške govornika prezentacije."
+    ],
+    "after": [
+      "Kada je odobreno <strong>Čitaj svoju e-poštu</strong>, Gmail možete i sami da čitate u Nessie: izaberite <strong>Otvori poštu</strong> na stranici naloga."
+    ]
+  },
+  "approvals": {
+    "title": "Šta čeka vaše odobrenje",
+    "items": [
+      "Slanje e-pošte uvek čeka vas. Nijedno podešavanje to ne isključuje.",
+      "Pravljenje dokumenta, dodavanje teksta u njega, dodavanje redova i zamena ćelija svako čekaju vas. Kartica prikazuje tačan tekst ili ćelije, a odobravanje upisuje upravo to.",
+      "Pravljenje događaja u kalendaru sa gostima, promena liste gostiju događaja i otkazivanje događaja čekaju vas.",
+      "Događaj bez gostiju, promena događaja koja ne dira listu gostiju i vaš odgovor na pozivnicu ne čekaju. Google ipak može obavestiti goste o promeni.",
+      "Pisanje nacrta i organizovanje e-pošte, pravljenje Meet veze i čuvanje fajla u Nessie ne čekaju."
+    ],
+    "after": [
+      "Da agent menja kalendar umesto vas bez pitanja, otvorite svoj nalog i koristite <strong>Pomoć za kalendar</strong> → <strong>Neka agent obrađuje radnje u kalendaru…</strong>. Izaberite <strong>Radi kad god tražim, bez potvrde</strong>, ili <strong>Odlučuje u okviru beleške koju napišem</strong> i opišite šta sme da odluči. Ovo važi za zahteve koje vi postavite, nikada za rasporede ili automatizacije, i nikada za slanje e-pošte."
+    ]
+  },
+  "words": {
+    "title": "Šta znače reči",
+    "terms": [
+      {
+        "term": "Dozvoljeno",
+        "meaning": "Google to dozvoljava, a agenti mogu da je koriste."
+      },
+      {
+        "term": "Blokirano ovde",
+        "meaning": "Google to dozvoljava, ali ste ga isključili u Nessie. Google ne može da oduzme jednu dozvolu, zato prekinite vezu sa nalogom da bi je uklonili kod Google-a."
+      },
+      {
+        "term": "Odbijeno na Google",
+        "meaning": "Nessie ju je tražio, a vi je niste dozvolili na Google-ovom ekranu. Izaberite <strong>Pitaj ponovo</strong>."
+      },
+      {
+        "term": "Još nije dostupno",
+        "meaning": "Onaj ko vodi vaš Nessie je nije omogućio, zato se ne može odobriti."
+      },
+      {
+        "term": "Potrebno ponovno odobrenje",
+        "meaning": "Google više ne prihvata sačuvanu prijavu. Prijavite se ponovo."
+      }
+    ]
+  },
+  "recovery": {
+    "title": "Vratite pristup ili promenite Google naloge",
+    "items": [
+      "Ako vaš nalog kaže <strong>Potrebno ponovno odobrenje</strong>, otvorite ga i izaberite <strong>Ponovo se prijavite na Google</strong> pod <strong>Status i podaci</strong>.",
+      "Dozvola označena sa <strong>Blokirano ovde</strong> ostaje blokirana posle još jedne prijave na Google. Izaberite <strong>Odblokiraj</strong> da agenti ponovo mogu da je koriste.",
+      "Da dodate još jedan nalog, otvorite <strong>Vaša podešavanja</strong> → <strong>Google</strong> i izaberite <strong>Poveži Google</strong>. Ako imate više naloga, recite agentu koju adresu da koristi ako to zatraži.",
+      "Da Nessie prestane da koristi nalog, otvorite ga i izaberite <strong>Prekini vezu</strong> pod <strong>Status i podaci</strong>. <strong>Izbriši uvezene podatke (Delete imported data)</strong> je zasebna radnja koja uklanja ono što je uvezeno."
+    ]
+  },
+  "good": {
+    "title": "Dobro je znati",
+    "items": [
+      "Agenti vide samo ono što vaš Google nalog može da otvori. Koriste ga kada to zatražite ili po rasporedu koji sami podesite, a ono što pročitaju prikazuje se samo vama.",
+      "Veza pripada vama u timu u kome ste je napravili. U drugom timu povežite ponovo.",
+      "Agent čita fajlove do 20 MB kao tekst. Veći fajl ili slika daju samo svoje podatke. Kopija sačuvana u Nessie može biti do 25 MB, kao i sačuvani prilog e-pošte.",
+      "Jedna izmena spreadsheeta je ograničena na 500 redova, 2,000 ćelija i 20,000 znakova. Jedno dodavanje dokumentu je ograničeno na 20,000 znakova.",
+      "Agenti koji rade na zadatku ne mogu da koriste vaš Drive, Docs, Sheets ili Slides."
+    ]
+  }
+}

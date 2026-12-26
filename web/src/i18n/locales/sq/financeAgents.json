@@ -1,0 +1,150 @@
+{
+  "purpose": {
+    "title": "Çfarë mund të bëjnë agjentët dhe programet e lidhura me Finance",
+    "text": [
+      "Agjentët në Nessie mund të përgatisin punë financiare nga postat tuaja, dosjet dhe sistemi i kontabilitetit. Një program që lidhni, si Claude ose ChatGPT, mund të lexojë regjistrat tuaj të Finance dhe të përgatisë ndryshime. Çdo gjë që zotëron para pret një person, përveç nëse i keni dhënë një programi leje të vendosë për miratimet tuaja."
+    ]
+  },
+  "where": {
+    "title": "Ku e gjeni",
+    "items": [
+      "Kërkesat për miratim gjenden në faqen e Finance të regjistrit që do të ndryshonin: shihni <approvals>Shqyrtoni dhe miratoni një kërkesë</approvals>.",
+      "Agjenti <strong>CFO</strong> gjendet te <strong>Admin</strong> › <strong>Agjentët</strong> › <strong>Të integruar</strong>.",
+      "Xero gjendet te <strong>Apps</strong> › <strong>Xero</strong>."
+    ]
+  },
+  "before": {
+    "title": "Para se të filloni",
+    "text": [
+      "Pranoni kushtet e Finance dhe kontrolloni qasjen tuaj në Finance: shihni <finance>Finance: fillimi</finance>. Një agjent ose program nuk merr kurrë më shumë qasje sesa personi për të cilin vepron."
+    ]
+  },
+  "approvals": {
+    "title": "Shqyrtoni dhe miratoni një kërkesë",
+    "text": [
+      "Kur një program i lidhur përgatit një hyrje parash, një nënshkrim ose një dokument të lëshuar, asgjë nuk ndryshon derisa një person ta miratojë. Programi zakonisht ju jep një lidhje me kërkesën."
+    ],
+    "items": [
+      "<strong>Miratimet e librit të arkës</strong>: te <cash>Llogaritë, Transaksionet, transaksioni, faturë-marrja ose hyrja e planifikuar</cash>, dhe te <bank>pajtimi bankar</bank> për kërkesat për ekstraktin dhe përputhjen.",
+      "<strong>Miratimet e pagesave të pagueshme</strong>: te <suppliers>furnitori ose fatura</suppliers>.",
+      "<strong>Miratimet e librit</strong>: te <ledger>Libri i përgjithshëm</ledger>.",
+      "Faturat, kreditimet, provat, dërgimi me email i një PDF-je, pagesat e marra, alokimet, rimbursimet, kundërshtimet, emetuesi dhe seritë e numrave: te <invoicing>faqja e atij drafti, dokumenti, pagese ose konfigurimit të emetuesit</invoicing>.",
+      "Librat e Xero-s, pronësia: te <strong>Kërkesat për pronësi</strong> në <strong>Apps</strong> › <strong>Xero</strong> › <strong>Përmbledhja</strong>."
+    ],
+    "after": [
+      "Hapni kërkesën dhe kontrolloni shumat, llogaritë, datat, furnitorin ose klientin dhe skedarët që shfaq. Zgjidhni <strong>Miro</strong> për ta realizuar, ose <strong>Refuzo</strong>. Kërkesa pastaj shfaq <strong>Miratuar</strong> ose <strong>Refuzuar</strong>; një kërkesë e tërhequr ose e lënë shumë gjatë shfaq <strong>Anulua</strong> ose <strong>Skaduar</strong>.",
+      "Miratimi kërkon të njëjtën leje Finance si kryerja e veprimit vetë. Miratimi i një transferimi përditëson vetëm librin e arkës dhe nuk dërgon asnjë para."
+    ]
+  },
+  "connectXero": {
+    "title": "Lidhni Xero",
+    "text": [
+      "Xero është opsionale: Finance në Nessie funksionon pa të. Lidheni kur doni që një agjent të punojë në librat tuaj të Xero."
+    ],
+    "steps": [
+      "Hapni <strong>Apps</strong> › <strong>Xero</strong> dhe zgjidhni <strong>Lidh</strong>.",
+      "Identifikohuni vetë në Xero dhe zgjidhni organizatën.",
+      "Hapni agjentin që duhet të përdorë Xero dhe, te skeda e tij <strong>Mjetet</strong>, lejoni mjetet e Xero që i duhen."
+    ],
+    "after": [
+      "Mjetet e Xero lexojnë organizatën, planin e llogarive, normat e taksave, kontaktet dhe faturat e furnitorëve. Ato mund të krijojnë kontakte, të krijojnë dhe të redaktojnë drafte faturash furnitorësh, dhe të bashkëngjisin një skedar deri në 10 MB në një faturë. Këto mjete nuk miratojnë dhe nuk paguajnë fatura. Në një lidhje të përbashkët, çdo person identifikohet me llogarinë e vet Xero."
+    ]
+  },
+  "books": {
+    "title": "Thoni cili ekip zotëron librat e Xero",
+    "text": [
+      "Një deklaratë pronësie rezervon regjistrimet e shitjeve të një organizate Xero për një ekip të vetëm Nessie. Ajo nuk lejon askënd ta lexojë ose ndryshojë ato regjistrime, dhe agjentët nuk e kanë nevojë për të për të përdorur mjetet e Xero. Ju duhet leja Finance books View dhe Admin për ekipin; nëse nuk i keni, faqja ofron <strong>Rregullat e qasjes</strong>."
+    ],
+    "steps": [
+      "Hapni <strong>Apps</strong> › <strong>Xero</strong> › <strong>Përmbledhja</strong> dhe, te <strong>Pronësia e librave</strong>, zgjidhni <strong>Lidhjen</strong>.",
+      "Zgjidhni <strong>Shqyrto pronësinë</strong> dhe kontrolloni ekipin, librat e Xero dhe lidhjen.",
+      "Vendosni shenjën te <strong>Konfirmoj se të gjitha regjistrimet përkatëse të shitjeve në këta libra Xero i takojnë këtij ekipi Nessie.</strong> Zgjidhni <strong>Ruaj deklaratën</strong>, pastaj <strong>Konfirmo pronësinë</strong>."
+    ],
+    "after": [
+      "Vetëm një ekip Nessie në një instalim mund të mbajë të njëjtët libra Xero. <strong>Hiq deklaratën</strong> e mbyll atë; historia ruhet."
+    ]
+  },
+  "cfo": {
+    "title": "Vihni agjentin CFO në punë",
+    "text": [
+      "<strong>CFO</strong> është një agjent i integruar për kontabilitetin. Ai rindërton dhe mban librat e një kompanie nga regjistrat e vërtetë, si postat, historikët e porosive të dyqanit dhe sistemi i kontabilitetit që lidhni. Ai nuk është kontabilist ose këshilltar tatimor."
+    ],
+    "steps": [
+      "Hapni <strong>Admin</strong> › <strong>Agjentët</strong> › <strong>Të integruar</strong>, zgjidhni <strong>CFO</strong> dhe <strong>Hap bisedën</strong>.",
+      "Thoni për cilën kompani, periudhë, sistem kontabiliteti dhe vende mbulon puna.",
+      "Përgjigjuni nëse dëshironi vetëm drafte, që përgatit regjistrat për t’i shqyrtuar ju, ose përgatitje të plotë të regjistrave, që kryen edhe hapat e kontabilitetit që pajtoheni.",
+      "Përgjigjuni pyetjeve të tij ndërsa vijnë. Ai i shkruan vendimet tuaja në një rregullore, që të mos pyesë dy herë, dhe mban një regjistër për çdo blerje."
+    ],
+    "after": [
+      "CFO kërkon rregullat e tanishme për vendin tuaj përpara se të fillojë dhe shënon burimet e tij. Ai ka një agjent të dytë që rillogarit shifrat e tij përpara se t’i përdorë. Para çdo pagese, ai ju tregon marrësin, shumën, monedhën, llogarinë dhe qëllimin, dhe pret përgjigjen tuaj; kjo është një udhëzim që ai e ndjek, jo një bllokim në program, prandaj kontrolloni çfarë qasjeje ka. Ai nuk identifikohet si ju dhe nuk dorëzon deklarata tatimore: këtë e bëni ju ose kontabilisti juaj.",
+      "Për t’i dhënë rregulla të përhershme, publikoni një dokument të quajtur <strong>finance.md</strong> në një hapësirë dokumentesh që ekipi juaj e sheh. Një <strong>finance.md</strong> brenda një projekti e anulon atë të ekipit. Mbajeni të shkurtër: ngarkohet vetëm fillimi i një dokumenti të gjatë."
+    ]
+  },
+  "files": {
+    "title": "Pyesni një agjent për shifrat tuaja të Financave",
+    "text": [
+      "Agjentët në Nessie, përfshirë CFO, nuk mund të lexojnë ose të ndryshojnë regjistrat në faqet e Financave. U jepni një skedar."
+    ],
+    "steps": [
+      "Hapni <strong>Financat</strong> › <strong>Raportet</strong>, zgjidhni periudhën dhe <strong>Apliko periudhën</strong>.",
+      "Te <strong>Eksporti për kontabilistin</strong>, zgjidhni <strong>Ngrij eksportin</strong>, pastaj shkarkoni <strong>CSV</strong>-në.",
+      "Bashkëngjitni skedarin në një bisedë private me agjentin dhe bëni pyetjen tuaj, për shembull cilat fatura kanë skaduar ose një përmbledhje sipas furnitorit."
+    ],
+    "after": [
+      "Eksporti mbulon periudhën që zgjodhët dhe liston çdo seksion që ka lënë jashtë, prandaj thoni cilën periudhë keni parasysh. Kushdo që mund ta lexojë bisedën mund ta hapë skedarin."
+    ]
+  },
+  "programs": {
+    "title": "Përdorni Financat nga një program i lidhur",
+    "text": [
+      "Lidhni Claude, ChatGPT ose një program tjetër siç përshkruhet te <connect>Lidh një aplikacion me Nessie</connect>. Ai punon në një ekip në të njëjtën kohë, në emrin tuaj."
+    ],
+    "terms": [
+      {
+        "term": "Lexo Financat",
+        "meaning": "Programi mund të lexojë librin e arkës, faturat e marrjes, pasqyrat bankare, raportet, draftet e faturave, faturat, kreditimet dhe pagesat që lejojnë lejet tuaja. Të dhënat e klientëve kërkojnë gjithashtu <strong>Lexo Klientët</strong>."
+      },
+      {
+        "term": "Përgatit regjistrat e Financave",
+        "meaning": "Mund të ruajë faturat e marrjes, furnitorët, kategoritë, hyrjet e planifikuara, lidhjet, cilësimet e raporteve, eksportet dhe draftet e faturave, dhe të përgatisë kërkesa që ju t’i miratoni."
+      },
+      {
+        "term": "Vendos miratimet për ju",
+        "meaning": "Mund të miratojë ose të refuzojë kërkesa në emrin tuaj, përfshirë kërkesat e Financave. Lëreni të fikur nëse doni që çdo regjistër parash të miratohet nga ju."
+      }
+    ],
+    "after": [
+      "Me vetëm Lexo Financat dhe Përgatit regjistrat e Financave, këto mbeten te një person: regjistrimi i parave, postimi ose anulimi i një fature marrjeje, nënshkrimi i një pasqyre, faturat e furnitorëve dhe pagesat e tyre, hyrjet e librit dhe mbyllja e periudhës, dhe lëshimi dhe dërgimi me email i faturave. Programi hap një kërkesë për to.",
+      "Një asistent shfletuesi në një faqe të Financave sheh vetëm titullin e faqes dhe navigimin e Financave, jo regjistrat tuaj."
+    ]
+  },
+  "words": {
+    "title": "Çfarë do të thonë fjalët",
+    "terms": [
+      {
+        "term": "Në pritje",
+        "meaning": "Pret vendimin e një personi."
+      },
+      {
+        "term": "Miratuar",
+        "meaning": "Një person u pajtua dhe ndryshimi u bë."
+      },
+      {
+        "term": "Refuzuar",
+        "meaning": "Kërkesa u refuzua; asgjë nuk ndryshoi."
+      },
+      {
+        "term": "Skaduar",
+        "meaning": "Askush nuk vendosi në kohë."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobi për të ditur",
+    "items": [
+      "Regjistrat e Financave i takojnë ekipit të zgjedhur, dhe asnjë kërkesë nuk kalon te një ekip tjetër.",
+      "Nessie nuk i lëviz paratë. Regjistrimi i një pagese ose miratimi i një transferimi ndryshon vetëm librat.",
+      "Kontrolloni shifrat që prodhon një agjent përpara se t’u besoni ose t’i dërgoni më tej."
+    ]
+  }
+}

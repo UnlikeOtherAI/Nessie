@@ -11,21 +11,54 @@
       "Arvuti vahetamiseks ava valija uuesti ja vali teine. <strong>Clear browser choice</strong> eemaldab valiku tulevaste sõnumite jaoks. Brauseritöö kontrollimiseks kasuta valikut <strong>Activity in this conversation</strong> või vajuta töö ajal <strong>Stop</strong>."
     ]
   },
+  "manage": {
+    "title": "Halda ühendatud brausereid",
+    "text": [
+      "Sulle on loetletud iga Mac või Windowsi arvuti, kus oled Nessie'sse sisse logitud, ja iga Kelpie brauser, mis on sinu kontoga sisse logitud. Nimekirja näed ainult sina."
+    ],
+    "steps": [
+      "Ava <strong>Sinu seaded</strong> › <strong>Ühendatud kontod</strong> › <strong>Brauserid</strong>. Jaotisest <strong>Vali brauser</strong> saad vajutada ka nuppu <strong>Halda brausereid</strong>.",
+      "Jaotises <strong>Sinu brauserid</strong> vajuta brauseri kõrval, mida Nessie enam ei tohi kasutada, nuppu <strong>Ühenda lahti</strong> ja kinnita. Brauser ei võta enam Nessie'lt töid vastu ning seal juba käiv töö peatatakse.",
+      "Kui tahad, et see uuesti töötaks, vajuta <strong>Luba ühendus</strong>. Brauser on võrgust väljas seni, kuni see arvuti uuesti ühendub.",
+      "Jaotises <strong>Sinu brauseri tegevus</strong> vaata, mida sinu brauserid selles meeskonnas on teinud, ja vajuta töö kõrval, mis veel käib, nuppu <strong>Peata</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Valmis tööks",
+        "meaning": "Brauser on ühendatud ja võib töid vastu võtta."
+      },
+      {
+        "term": "Saab avada",
+        "meaning": "Arvuti on sisse logitud ja Nessie saab vajadusel avada selle brauseriakna."
+      },
+      {
+        "term": "Peatatud, Välja logitud, Võrgus pole",
+        "meaning": "Brauser ei saa praegu töid vastu võtta. Jätka selle tööd, logi sisse või ava rakendus selles arvutis."
+      },
+      {
+        "term": "Ühendus katkestatud",
+        "meaning": "Sa oled selle ühenduse lahti ühendanud. Kasutamiseks vajuta <strong>Luba ühendus</strong>."
+      }
+    ],
+    "after": [
+      "Töö peatamine ei tühista seda, mis veebilehel juba juhtus."
+    ]
+  },
   "where": {
     "title": "Kust seda leida",
     "items": [
       "<strong>Vestluses.</strong> Kui agent kasutab oma brauserit, asub selle elav pilt vestluse paremas alanurgas sõnumikasti kohal.",
       "<strong>Veerg Brauser.</strong> Vajuta <strong>Brauser</strong> vestluse paremal servas oleval ribal, kus on agent. Telefonis on <strong>Brauser</strong> vestluse päises.",
       "<strong>Sinu enda brauser.</strong> Ava vestlus iseendaga ja vajuta <strong>Brauser</strong>. Siin logid sisse kontodesse, mida sinu agendid kasutavad.",
-      "<strong>Kes võib brauserit kasutada.</strong> Ava agent, seejärel <strong>Juurdepääs</strong> ja leia lüliti <strong>Brauser</strong> jaotisest <strong>Pilvebrauser</strong>."
+      "<strong>Kes võib brauserit kasutada.</strong> Ava agent, seejärel <strong>Täpsemalt</strong> → <strong>Juurdepääs</strong>, ja leia jaotises <strong>Pilvebrauser</strong> lüliti <strong>Brauser</strong>."
     ]
   },
   "before": {
     "title": "Enne pilvebrauseri kasutamist",
     "steps": [
-      "Kogu Nessie instantsi superkasutaja seadistab ühise Browserbase’i konto jaotises <strong>Superkasutajad → Pilvebrauserid</strong>. API-võtit pole vaja. Ettemakstud saldot näete jaotises <strong>Arveldamine</strong>. Brauseriaega arvestatakse iga alustatud minuti eest brauseri seadetes näidatud hinnaga. Fikseeritud kuutasu maksab Nessie.",
+      "Nessie instantsi superkasutaja seadistab jagatud Browserbase'i konto jaotises <strong>Superkasutajad → Pilvebrauserid</strong>. Konto annab Nessie, nii et sa ei pea seda ise ühendama ega API-võtit vajama. Kontrolli ettemakstud jääki jaotises <strong>Krediidid ja arveldus</strong>. Brauseriaega arveldatakse alustatud minuti kaupa, hind on näha brauseri seadetes. Fikseeritud igakuise tellimuse tasub Nessie.",
       "Kui brauser teatab, et arveldamine vajab tähelepanu, valige <strong>Ava arveldamine</strong> või võtke ühendust oma organisatsiooni administraatoriga.",
-      "Lülita agendi vahekaardil <strong>Juurdepääs</strong> sisse <strong>Brauser</strong>. Agent ilma selleta ei ava kunagi brauserit.",
+      "Lülita agendi <strong>Täpsemalt</strong> → <strong>Juurdepääs</strong> all sisse <strong>Brauser</strong>, et lubada tasuline pilvebrauseri kasutamine.",
       "Logi kord sisse kontodesse, mida agent peaks kasutama, nagu on kirjeldatud jaotises <signIn>Sisselogimised ja paroolid</signIn>."
     ]
   },
@@ -77,6 +110,22 @@
       "Kui juhtimine aegus, vajuta uuesti <strong>Take control</strong>. Kui sinu teine aken hoiab juhtimist, vajuta selle teisaldamiseks <strong>Take control here</strong>."
     ]
   },
+  "controls": {
+    "title": "Kasuta brauseri juhtnuppe",
+    "text": [
+      "Veerg Brauser näitab kaarte, mille brauser viimasena jättis, ja seda, millal neid viimati nähti. Vajuta <strong>Ava brauser</strong>, et need tagasi tuua. Lehe juhtimiseks vajuta <strong>Täisekraan</strong> ja võta juhtimine enda kätte. Seal olevas ribas on:"
+    ],
+    "items": [
+      "<strong>Tagasi</strong>, <strong>Edasi</strong> ja <strong>Laadi uuesti</strong>.",
+      "Kaartide loend, kui on avatud rohkem kui üks.",
+      "Aadressiväli. See võtab vastu ainult <code>https</code> aadresse; mine edasi, vajutades Enter.",
+      "<strong>Akna suurus</strong>: <strong>Sülearvuti</strong>, <strong>Lauaarvuti</strong>, <strong>Lai</strong>, <strong>Tahvel</strong> või <strong>Telefon</strong>. Kui brauseris on veel keegi, võib suurus muutuda, kui oled sinna ainus.",
+      "<strong>Avaleht</strong>, mis viib avalehele."
+    ],
+    "after": [
+      "Uus brauser avaneb avalehel. Oma lehe määramiseks ava <strong>Sinu seaded</strong> › <strong>Ühendatud kontod</strong> › <strong>Brauserid</strong> ja täida väli <strong>Avaleht</strong>. Organisatsiooni omanikud ja administraatorid määravad organisatsiooni ja meeskonna avalehed jaotises <strong>Ettevõtte ühendused</strong> ning saavad need lukustada. Kui väli on tühi, kasutatakse ülemist taset."
+    ]
+  },
   "handoff": {
     "title": "Logi sisse, kui agent annab brauseri sinu kätte",
     "steps": [
@@ -85,12 +134,52 @@
       "Vali nupp <strong>Hand back to</strong> koos oma agendi nimega. See vastab kaardile, et agent saaks jätkata."
     ]
   },
+  "reset": {
+    "title": "Logi välja ja lähtesta brauser",
+    "text": [
+      "Lähtestamine kustutab brauseris kõik sisselogimised ja alustab seda uuesti ilma salvestatud kaartideta. Ühte saiti eraldi eemaldada ei saa."
+    ],
+    "steps": [
+      "Oma isikliku brauseri või meeskonna brauseri jaoks ava vestlus iseendaga, vajuta <strong>Brauser</strong> ja vali <strong>Isiklik</strong> või <strong>Meeskond</strong>. Agendi brauseri puhul saad avada ka agendi, seejärel <strong>Täpsemalt</strong> → <strong>Juurdepääs</strong>.",
+      "Sulge brauser, kui see on avatud.",
+      "Vajuta <strong>Logi välja ja lähtesta</strong> ning kinnita."
+    ],
+    "items": [
+      "Ainult sina saad oma isikliku brauseri lähtestada.",
+      "Meeskonna brauseri võib lähtestada igaüks, kes on selles mõnele saidile sisse logind, või organisatsiooni omanik või administraator. Lähtestamine mõjutab kõiki meeskonna agente.",
+      "Lähtestamine ei logi sind teenustest endist välja. Selleks kasuta iga teenuse enda turvalehte.",
+      "<strong>Sinu brauseri sisselogimised</strong>, jaotises <strong>Ühendatud kontod</strong> › <strong>Brauserid</strong>, loetleb teenused, millesse oled sisse logind, ja selle brauseri, mis iga teenust hoiab."
+    ]
+  },
   "signIn": {
     "title": "Sisselogimised ja paroolid",
     "items": [
       "<strong>Logi sisse üks kord.</strong> Ava vestlus iseendaga, vajuta <strong>Brauser</strong>, vali <strong>Meeskond</strong> ja logi kontole sisse nagu alati. Nessie palub sul kinnitada, et sisselogimine jagatakse kogu meeskonnaga. Sellest hetkest töötavad agendid, kellel on brauseri ligipääs, selle konto kaudu.",
       "<strong>Isiklik jääb isiklikuks.</strong> Vali <strong>Isiklik</strong> oma enda kontode jaoks. Neid kasutatakse ainult sinu privaatsetes vestlustes sinu enda agentidega.",
       "<strong>Paroolid jäävad inimestele.</strong> Kui leht nõuab parooli või koodi, küsib agent seda sinult vestluses oleva kaardiga. See, mida kirjutad, läheb otse sellel lehel olevasse väljale; agent seda ei näe ega hoita seda vestluses."
+    ]
+  },
+  "which": {
+    "title": "Vali isiklik brauser, meeskonna brauser või privaatne aken",
+    "text": [
+      "Vestluses iseendaga vajuta <strong>Brauser</strong> ja vali enne <strong>Ava brauser</strong> vajutamist üks. Alguses on valitud <strong>Isiklik</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Isiklik",
+        "meaning": "Sinu oma brauser selles meeskonnas. Saidid, kuhu oled sisse logind, jäävad sisselogituks sinu isikliku assistendi ja isiklike agentide jaoks sinu privaatsetes vestlustes ning ei kellegi teise jaoks."
+      },
+      {
+        "term": "Meeskond",
+        "meaning": "Meeskonna brauser. Selle meeskonna iga agent saab kasutada saite, kuhu sa oled sisse logind. Enne juhtimise võtmist küsib Nessie: <strong>Kas jagada sinu sisselogimisi kogu meeskonnaga?</strong> Jätkamiseks vajuta <strong>Jaga meeskonnaga</strong>."
+      },
+      {
+        "term": "Privaatne",
+        "meaning": "Aken saidi jaoks, mida ei usalda. Midagi ei salvestata: ei sisselogimisi ega kaarte."
+      }
+    ],
+    "after": [
+      "Kui oled brauseris, mille ise avasid, lõpetanud, vajuta <strong>Valmis</strong>."
     ]
   },
   "words": {

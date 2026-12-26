@@ -1,0 +1,194 @@
+{
+  "purpose": {
+    "title": "Għalxiex hu",
+    "text": [
+      "Il-ktieb ġenerali jżomm il-kotba tat-tim tiegħek: il-pjan tal-kontijiet, il-ġurnali ppubblikati fuqu u l-perjodi li għalqett. Ir-rapporti juru l-flus tiegħek u l-pożizzjoni kontabilistika tiegħek, u fi tmiem ix-xahar tista’ tniżżel pakkett ta’ rekords għall-kontabilist tiegħek.",
+      "Id-dħulijiet tal-flus, il-fatturi u l-kontijiet tal-fornituri jaslu fir-rapporti kontabbli biss wara li tippubblikahom fil-ktieb ġenerali."
+    ]
+  },
+  "where": {
+    "title": "Fejn issibu",
+    "items": [
+      "<strong>Amministrazzjoni</strong> › <strong>Impostazzjonijiet tal-finanzi</strong> › <strong>Konfigurazzjoni tal-ktieb ġenerali</strong>, biex tistabbilixxi l-kotba u l-kontijiet.",
+      "<strong>Finanzi</strong> › <strong>Ktieb ġenerali</strong>, b’<strong>Pjan tal-kontijiet</strong>, <strong>Ġurnali u attività</strong>, <strong>Reviżjoni tas-sors</strong> u <strong>Għeluq tal-perjodu</strong>.",
+      "<strong>Finanzi</strong> › <strong>Rapporti</strong>, b’<strong>Rapporti tal-flus</strong> u <strong>Rapporti tal-kontabbiltà</strong>. Il-ħarsa ġenerali tal-Finanzi għandha wkoll buttuna <strong>Rapporti</strong>.",
+      "<strong>Finanzi</strong> › <strong>Fi tmiem ix-xahar</strong>.",
+      "<strong>Amministrazzjoni</strong> › <strong>Impostazzjonijiet tal-finanzi</strong> › <strong>Rapportar</strong>, għall-munita tar-rapportar u r-rati tal-kambju."
+    ],
+    "after": [
+      "L-applikazzjonijiet ta’ Nessie għal iPhone, iPad u Android għandhom il-ktieb ġenerali, ir-rapporti u l-iskrin ta’ fi tmiem ix-xahar tagħhom stess."
+    ]
+  },
+  "before": {
+    "title": "Qabel ma tibda",
+    "items": [
+      "Aċċetta t-termini tal-Finanzi u iċċekkja l-aċċess tiegħek fuq <finance>Finanzi: ibda hawn</finance>. Dak li tista’ tara u tagħmel fil-ktieb ġenerali jiddependi fuq l-aċċess tiegħek għall-Finanzi fit-tim magħżul.",
+      "Irreġistra l-flus l-ewwel: ara l-<financeCash>ktieb tal-kassa</financeCash>, il-<financeInvoicing>fatturar</financeInvoicing> u l-<financeSuppliers>fornituri u l-kontijiet</financeSuppliers>."
+    ]
+  },
+  "setup": {
+    "title": "Stabbilixxi l-kotba",
+    "steps": [
+      "Iftaħ <strong>Amministrazzjoni</strong> › <strong>Impostazzjonijiet tal-finanzi</strong> › <strong>Konfigurazzjoni tal-ktieb ġenerali</strong>.",
+      "Agħżel il-<strong>Munita tal-kotba</strong> u l-<strong>Ewwel data kontabilistika</strong>, imbagħad agħżel <strong>Stabbilixxi l-kotba</strong>. Ma tistax tbiddel wieħed minnhom wara.",
+      "Żid il-kontijiet tiegħek, imbagħad ippubblika l-bilanċi tal-bidu datati l-ewwel data kontabilistika."
+    ]
+  },
+  "accounts": {
+    "title": "Ibni l-pjan tal-kontijiet",
+    "steps": [
+      "Iftaħ <strong>Finanzi</strong> › <strong>Ktieb ġenerali</strong> › <strong>Pjan tal-kontijiet</strong> u agħżel <strong>Żid kont</strong>.",
+      "Daħħal il-<strong>Kodiċi tal-kont</strong> u l-<strong>Isem tal-kont</strong>, u agħżel it-<strong>Tip ta’ kont</strong>: <strong>Assi</strong>, <strong>Obbligu</strong>, <strong>Ekwità</strong>, <strong>Dħul</strong> jew <strong>Spiża</strong>.",
+      "Agħżel ir-ringiela ta’ kont biex tara l-ġurnali li jużawh."
+    ]
+  },
+  "journals": {
+    "title": "Ippubblika u ibbti lura ġurnali",
+    "steps": [
+      "Iftaħ <strong>Ktieb ġenerali</strong> › <strong>Ġurnali u attività</strong> u agħżel <strong>Ġurnal ġdid</strong>. Teħtieġ mill-inqas żewġ kontijiet.",
+      "Agħżel it-<strong>Tip ta’ ġurnal</strong>: <strong>Bilanċi tal-bidu</strong>, <strong>Ġurnal manwali</strong>, <strong>Akkrwu</strong> jew <strong>Aġġustament</strong>. Il-bilanċi tal-bidu jridu jkunu datati l-ewwel data kontabilistika.",
+      "Daħħal id-<strong>Data kontabilistika</strong> u deskrizzjoni, imbagħad imla kull linja b’kont, debitu jew kreditu u ammont. Uża <strong>Żid linja</strong> għal aktar. It-totali tad-debitu u tal-kreditu jridu jaqblu.",
+      "Agħżel <strong>Ippubblika l-ġurnal</strong>."
+    ],
+    "after": [
+      "Biex tikkoreġi ġurnal ippubblikat, iftaħ u agħżel <strong>Ibbti lura l-ġurnal</strong>. Agħti data f’perjodu miftuħ u r-raġuni. L-irtirar jippubblika kull linja fuq in-naħa opposta u l-oriġinali jibqa’ fl-istorja."
+    ]
+  },
+  "sources": {
+    "title": "Ippubblika rekords salvati fil-ktieb ġenerali",
+    "text": [
+      "Reviżjoni tas-sors tilista r-rekords tal-Finanzi li salvajt: <strong>Tranżazzjoni tal-kassa</strong>, <strong>Fattura jew nota ta’ kreditu maħruġa</strong>, <strong>Pagament tal-klijent</strong>, <strong>Rifużjoni lill-klijent</strong>, <strong>Fattura tal-fornitur</strong> u <strong>Aġġustament tal-fattura tal-fornitur</strong>. Ibdel il-<strong>Tip ta’ rekord</strong> fil-filtri biex tara kull tip."
+    ],
+    "steps": [
+      "Iftaħ <strong>Ktieb ġenerali</strong> › <strong>Reviżjoni tas-sors</strong>.",
+      "Fuq rekord immarkat <strong>Lest għall-reviżjoni</strong>, agħżel <strong>Irrevedi għall-ippubblikar</strong>.",
+      "Iċċekkja d-deskrizzjoni, agħżel kont u naħa għal kull linja, u ara li d-debitu u l-kreditu jaqblu mal-ammont tar-rekord.",
+      "Agħżel <strong>Ippubblika l-ġurnal</strong>."
+    ],
+    "after": [
+      "Rekord f’munita oħra juri <strong>Jeħtieġ rata eżatta</strong> sakemm ma tissalvax rata għad-data tiegħu f’<strong>Impostazzjonijiet tal-finanzi</strong> › <strong>Rapportar</strong>.",
+      "Għal tranżazzjoni tal-kassa, pagament tal-klijent jew rifużjoni, Nessie tista’ toffri rekords li jaqblu. Jekk żewġ rekords jiddeskrivu l-istess flus, agħżel l-abbinament taħt <strong>L-istess pagament jew rifużjoni</strong> sabiex jiġi ppubblikat darba. Biex tippubblika r-rekord separatament, agħżel <strong>Ippubblika dan ir-rekord waħdu</strong> u agħti raġuni.",
+      "Jekk id-data tar-rekord tkun f’perjodu magħluq, agħti data kontabilistika f’perjodu miftuħ u <strong>Raġuni għall-aġġustament</strong>. Il-ġurnal iżomm id-data u r-raġuni oriġinali.",
+      "Bidliet fil-ktieb ġenerali proposti minn aġent jew minn programm konness jistennew taħt <strong>Approvazzjonijiet tal-ktieb ġenerali</strong>. Ara <financeAgents>Xero, l-aġent CFO u approvazzjonijiet tal-finanzi</financeAgents>."
+    ]
+  },
+  "close": {
+    "title": "Agħlaq perjodu kontabilistiku",
+    "text": [
+      "L-għeluq jikkjuda d-data li tagħżel u kull data ta’ qabel, b’mod permanenti. Irrevedi l-rapporti u r-rekords mhux ippubblikati qabel."
+    ],
+    "steps": [
+      "Iftaħ <strong>Ktieb ġenerali</strong> › <strong>Għeluq tal-perjodu</strong>.",
+      "Daħħal <strong>Agħlaq sa (inkluż)</strong>. Nessie turi kemm mir-rekords sors għadhom ma ġewx ippubblikati sa dik id-data.",
+      "Agħżel <strong>Reviżjoni tas-sors</strong> biex tiċċekkjahom. Jekk xi wħud għadhom ma ġewx ippubblikati u qed tagħlaq xorta, agħżel il-kaxxa <strong>Irrevedejt ir-rekords sors mhux ippubblikati għal dan l-għeluq.</strong>",
+      "Daħħal ir-raġuni u agħżel <strong>Agħlaq il-perjodu</strong>."
+    ],
+    "after": [
+      "Ippubblika rekord li ssib aktar tard b’data f’perjodu miftuħ, bħala aġġustament."
+    ]
+  },
+  "cashReports": {
+    "title": "Irrevedi l-bilanċi tal-kassa u l-fluss tal-flus",
+    "steps": [
+      "Iftaħ <strong>Finanzi</strong> › <strong>Rapporti</strong> › <strong>Rapporti tal-flus</strong>.",
+      "Fil-filtri, issettja <strong>Minn</strong> u <strong>Sa</strong>, agħżel munita tar-rapportar jekk tixtieq totali kkonvertiti, u agħżel <strong>Applika l-perjodu</strong>.",
+      "Iċċekkja l-bilanċi sad-data tat-tmiem, inklużi l-kontijiet arkivjati.",
+      "Agħżel munita taħt <strong>Fluss tal-flus</strong> biex tiffiltra l-<strong>Entrati sors</strong>, imbagħad iftaħ dħul biex tara r-rekord tiegħu."
+    ],
+    "after": [
+      "<strong>Fluss tal-flus</strong> juri d-dħul, il-pagamenti u l-moviment nett f’kull munita oriġinali. It-trasferimenti jidhru fl-entrati sors u ma jidħlux fit-totali tal-fluss tal-flus. Il-korrezzjonijiet jitqiesu fid-data tal-korrezzjoni.",
+      "It-totali kkonvertiti jużaw ir-rata salvata għad-data ta’ kull dħul u juru kemm dħul ħarġu barra. Il-buttuna <strong>Preferenzi</strong> ħdejn dak il-messaġġ tiftaħ <strong>Impostazzjonijiet tal-finanzi</strong> › <strong>Rapportar</strong>, fejn tista’ żżid ir-rati li nqasu."
+    ]
+  },
+  "statements": {
+    "title": "Aqra r-rapporti kontabilistiċi",
+    "steps": [
+      "Iftaħ <strong>Finanzi</strong> › <strong>Rapporti</strong> › <strong>Rapporti kontabilistiċi</strong> u issettja l-perjodu fil-filtri.",
+      "Agħżel <strong>Bilanċ tal-ittestjar</strong>, <strong>Qligħ u telf</strong> jew <strong>Bilanċ ġenerali</strong>.",
+      "Iftaħ ringiela ta’ kont biex tara l-entrati tagħha, imbagħad iftaħ entrata biex tara l-ġurnal tagħha. Agħżel <strong>Lura għar-rapporti</strong> biex tmur lura.",
+      "Agħżel <strong>Żomm din il-verżjoni fil-link</strong> biex jiġu ffissati d-dati u l-pożizzjoni tal-ġurnal, sabiex entrati aktar tard ma jbiddlux il-figuri f’dak il-link.",
+      "Niżżel il-verżjoni fuq l-iskrin bħala <strong>CSV</strong> jew <strong>JSON</strong>."
+    ],
+    "after": [
+      "Ir-rapporti jinkludu biss il-ġurnali ppubblikati, sal-pożizzjoni tal-ġurnal murija. <strong>Irrevedi r-rekords sors</strong> iwassalek għar-rekords tal-istess dati."
+    ]
+  },
+  "monthEnd": {
+    "title": "Agħlaq ix-xahar u ibgħat ir-rekords lill-kontabilist tiegħek",
+    "steps": [
+      "Iftaħ <strong>Finanzi</strong> › <strong>Fi tmiem ix-xahar</strong> u agħżel l-<strong>Xahar</strong>. L-aħħar xahar ikun magħżul fil-bidu.",
+      "Ikkompleta l-kontrolli: <strong>Riċevuti li jistennew dħul</strong>, <strong>Linji tal-bank mhux abbinati</strong> u <strong>Sorsi mhux ippubblikati sa tmiem ix-xahar</strong>. Agħżel ringiela biex tiftaħ dak li għadu fadal.",
+      "Agħżel <strong>Għeluq tal-perjodu</strong> jekk trid tikkjuda x-xahar fil-ktieb ġenerali.",
+      "Biex tinkludi konferma ta’ filjar jew prova oħra, aħmilha ma’ ticket f’dan it-tim, agħżel <strong>Ibbi evidenza tal-filjar minn ticket</strong>, u agħżel il-fajl.",
+      "Jekk tidher għażla ta’ pajjiż taħt <strong>Pakkett għal</strong>, agħżel pajjiż jew <strong>Reviżjoni interna</strong>. Il-pakketti tal-pajjiż jkopru xhur tal-2026.",
+      "Jekk tista’ tesporta l-pagi, agħżel <strong>Inkludi l-pagi finalizzati</strong> biex jidhru fl-istess ZIP.",
+      "Agħżel <strong>Niżżel iz-ZIP ta’ kull xahar</strong>."
+    ],
+    "after": [
+      "Iftaħ <code>manifest.json</code> fiz-ZIP qabel ma taqsmu. Hemm elenku ta’ dak li ġie inkluż u n-nuqqasijiet magħrufa, bħal valuri nieqsa jew fajls oriġinali. Pakkett kbir jasal bħala fajls nnumerati b’indiċi: żommhom f’folder wieħed u iftaħ il-fajl .001 bi 7-Zip.",
+      "Il-pakkett fih dokumenti tax-xogħol mir-rekords ta’ dan it-tim. Il-kontabilist tiegħek jippreżenta separatament kwalunkwe dikjarazzjoni meħtieġa, u Nessie ma tippreżenta xejn. Il-persunal tal-pagi awtorizzat jista’ jniżżel ukoll id-dokumenti tax-xogħol tal-pagi waħdu: ara <financePayroll>Pagi</financePayroll>."
+    ]
+  },
+  "export": {
+    "title": "Iffriża esportazzjoni tal-flus għall-kontabilist tiegħek",
+    "steps": [
+      "F’<strong>Finanzi</strong> › <strong>Rapporti</strong> › <strong>Rapporti tal-flus</strong>, applika l-perjodu.",
+      "Taħt <strong>Esportazzjoni għall-kontabilist</strong>, agħżel <strong>Iffriża l-esportazzjoni</strong>.",
+      "Agħżel <strong>CSV</strong> jew <strong>JSON</strong> ħdejn il-ħin salvat. Biex tniżżel l-istess dejta aktar tard, applika l-istess perjodu u uża l-esportazzjoni salvata."
+    ],
+    "after": [
+      "Esportazzjoni iffriżata iżżomm il-bilanċi tal-bidu u tat-tmiem, id-dħul tal-flus, ir-rati, id-dettalji tad-dikjarazzjoni tal-bank u l-links għall-oriġinali. Il-kredituri u l-fatturi tal-fornituri sa d-data tat-tmiem jiġu inklużi meta tkun tista’ tarahom, u l-fajl jelenka kull sezzjoni li ħalla barra. Biex tniżżel esportazzjoni li fiha krediti, għandek bżonn aċċess għalihom.",
+      "Tim li rreġistra krediti jista’ jiffriża esportazzjoni qabel iżid kont tal-flus, jekk tista’ tara u toħloq rekords tal-flus u taqra l-krediti."
+    ]
+  },
+  "reporting": {
+    "title": "Issettja preferenzi tar-rapportar u r-rati tal-kambju",
+    "steps": [
+      "Iftaħ <strong>Amministrazzjoni</strong> › <strong>Impostazzjonijiet tal-finanzi</strong> › <strong>Rapportar</strong>.",
+      "Agħżel il-<strong>Munita tar-rapportar</strong>, iż-<strong>Żona taż-żmien tar-rapportar</strong> u l-ġurnata u x-xahar li fihom tibda s-sena finanzjarja tiegħek, imbagħad agħżel <strong>Salva l-preferenzi tar-rapportar</strong>.",
+      "Biex issalva rata tal-konverżjoni, agħżel <strong>Żid rata tal-kambju</strong>. Daħħal iż-żewġ munitajiet, id-data tar-rata, ir-rata u s-sors tagħha, imbagħad agħżel <strong>Salva r-rata tal-kambju</strong>.",
+      "Biex tibdel rata salvata, iftaħha u agħżel <strong>Ikkoreġi r-rata</strong>. Il-verżjonijiet preċedenti jibqgħu fl-istorja.",
+      "Uża <strong>Ara minn qabel il-konverżjoni</strong> biex tiċċekkja par ta’ munitajiet, data u ammont."
+    ],
+    "after": [
+      "Nessie tikkonverti biss meta rata salvata taqbel mal-direzzjoni u mad-data eżatta. L-ammont u l-munita oriġinali jibqgħu kif irreġistrati. Sena finanzjarja ma tistax tibda fid-29 ta’ Frar."
+    ]
+  },
+  "words": {
+    "title": "X’ifissru l-kliem",
+    "terms": [
+      {
+        "term": "Fil-kotba",
+        "meaning": "Ir-rekord għandu ġurnal fil-ktieb ġenerali."
+      },
+      {
+        "term": "Lest għall-reviżjoni",
+        "meaning": "Ir-rekord hu salvat u qed jistenna li tippubblikah."
+      },
+      {
+        "term": "Jeħtieġ rata eżatta",
+        "meaning": "Ebda rata tal-kambju salvata ma taqbel mal-munita u d-data tar-rekord."
+      },
+      {
+        "term": "Qabel id-data tal-ftuħ",
+        "meaning": "Ir-rekord huwa datat qabel l-ewwel data kontabilistika tiegħek."
+      },
+      {
+        "term": "F’perjodu magħluq",
+        "meaning": "Id-data tar-rekord hi kkjudata, għalhekk tiġi ppubblikata bħala aġġustament."
+      },
+      {
+        "term": "Ippubblikat wara dan ir-rapport",
+        "meaning": "Il-ġurnal ġie ppubblikat wara l-verżjoni tar-rapport li qed taqra."
+      }
+    ]
+  },
+  "good": {
+    "title": "Affarijiet utli li jridu jkunu magħrufa",
+    "items": [
+      "Il-kotba jappartjenu lit-tim magħżul. Xejn ma jinqasam ma’ tim ieħor.",
+      "Ir-rapporti tal-flus jinbnew mid-dħul tal-flus, u r-rapporti kontabilistiċi mill-ġurnali ppubblikati, għalhekk il-figuri tagħhom jista’ jkollhom differenzi.",
+      "Ir-rapporti tal-flus mhumiex dikjarazzjoni tal-qligħ statutorju jew tat-taxxa dovuta."
+    ]
+  }
+}

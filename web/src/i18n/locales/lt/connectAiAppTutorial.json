@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Ką darysite",
+    "text": [
+      "Prijungsite Claude prie Nessie, pasirinksite, ką jis gali daryti, paklausite, kokių projektų turi jūsų komanda, ir liepsite sukurti vieną užduotį. Taip pat sužinosite, kur jį atjungti."
+    ],
+    "items": [
+      "Nessie paskyra komandoje, kurioje yra bent vienas projektas, kurio lentą galite keisti. Jei tokio nėra, pirmiausia padarykite <project>savo pirmąjį projektą</project>.",
+      "Claude paskyra, kuri leidžia pridėti jungtį. Team ar Enterprise plane jungtį visiems prideda savininkas; žr. <claude>Claude prijungimas</claude>.",
+      "Organizacija, kuri leidžia prijungtas programas. Jos administratoriai gali <organisation>tai išjungti</organisation>."
+    ]
+  },
+  "add": {
+    "title": "1. Pridėkite Nessie prie Claude",
+    "steps": [
+      "Claude žiniatinklyje ar Claude Desktop atidarykite Customize › Connectors, pasirinkite Add ir pasirinkite pasirinktinės žiniatinklio jungties parinktį. Claude parodo naujos jungties formą.",
+      "Pavadinkite ją Nessie, į URL lauką įveskite adresą, nurodytą žemiau šių žingsnių, ir pasirinkite Continue. Claude parodo rastus nustatymus.",
+      "OAuth klientui pasirinkite Sign in now ir Register automatically, tada baikite pridėti jungtį. Naršyklė atidaro Nessie."
+    ]
+  },
+  "allow": {
+    "title": "2. Leiskite prijungimą Nessie",
+    "steps": [
+      "Jei Nessie klausia, kur peržiūrėti prijungimą, pasirinkite <strong>Tęsti naršyklėje</strong> ir prisijunkite, jei to paprašoma.",
+      "Jei matote <strong>Kurią komandą norite prijungti?</strong>, pasirinkite komandą, kurioje yra jūsų projektas. Atsidaro langas <strong>Prijungti programą</strong>.",
+      "Patikrinkite paskyrą, komandą ir adresą, į kurį grįšite, ir ar leidimuose yra <strong>Skaityti lentas</strong> ir <strong>Keisti lentas</strong>. Kitus pasirinkimus palikite, kaip yra.",
+      "Pasirinkite <strong>Leisti</strong>. Grįžtate į Claude, kuris dabar turi Nessie kaip jungtį."
+    ],
+    "after": [
+      "Leiskite prijungimą tik tada, kai jį ką tik patys pradėjote. Tuomet Claude šioje komandoje gali daryti tai, ką gali jūsų paskyra, laikydamasis tame ekrane nurodytų leidimų."
+    ]
+  },
+  "ask": {
+    "title": "3. Klauskite apie savo komandos darbą",
+    "steps": [
+      "Claude pradėkite naują pokalbį ir išsiųskite „List my Nessie projects“. Jei Claude prieš naudodamas įrankį klausia, leiskite. Atsakyme išvardijami projektai, kuriuos matote toje komandoje."
+    ]
+  },
+  "change": {
+    "title": "4. Liepkite Claude sukurti užduotį",
+    "steps": [
+      "Tame pačiame pokalbyje išsiųskite „Create a ticket called Book the window cleaner in the Shop refit project“, naudodami vieno iš savo projektų pavadinimą. Claude pasako, kokią užduotį sukūrė.",
+      "Nessie atidarykite to projekto lentą. Naujoji užduotis ten yra, ir ją jūsų komanda mato kaip bet kurią kitą."
+    ]
+  },
+  "disconnect": {
+    "title": "5. Raskite, kur ją atjungti",
+    "steps": [
+      "Nessie atidarykite paskyros meniu, pasirinkite <strong>Jūsų nustatymai</strong> › <strong>Sauga</strong> ir pasirinkite <strong>Nessie MCP</strong>. Sąrašo antraštė — <strong>Programos, prisijungusios jūsų vardu</strong>.",
+      "Sąraše raskite Claude. <strong>Atšaukti prieigą</strong> jo eilutėje iš karto nutraukia jo prieigą, neklausiant dar kartą, todėl spauskite tik tada, kai norite atjungti."
+    ]
+  },
+  "check": {
+    "title": "Patikrinkite, ar pavyko",
+    "text": [
+      "Užduotis yra projekto lentoje, o Claude skiltyje <strong>Programos, prisijungusios jūsų vardu</strong> rodomas kaip <strong>Aktyvi</strong>.",
+      "Jei Nessie sako <strong>Šis prijungimo prašymas nebegalioja arba jau atsakytas.</strong>, patvirtinimo ekranas laukė daugiau nei dešimt minučių arba jau buvo panaudotas. Pradėkite iš naujo nuo Claude. Jei Claude sako, kad trūksta leidimo, atšaukite jungtį, prisijunkite iš naujo ir pažymėkite tą leidimą. Žr. <trouble>jei kas nors nepavyko</trouble>."
+    ]
+  },
+  "next": {
+    "title": "Kas toliau",
+    "items": [
+      "Žr. <can>ką gali prijungta programa</can>.",
+      "Vietoj to arba kartu prijunkite <chatgpt>ChatGPT</chatgpt>.",
+      "<teams>Pridėkite kitą komandą</teams> prie jungties."
+    ]
+  }
+}

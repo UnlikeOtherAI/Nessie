@@ -1,0 +1,219 @@
+{
+  "purpose": {
+    "title": "Taifead airgead agus coinnigh admhálacha",
+    "text": [
+      "Coinníonn an leabhar airgid cuntais do fhoirne, an t-airgead a taifeadadh isteach agus amach astu, agus na hadmhálacha taobh thiar de gach caiteachas. Tugann sé iarmhéid duit ar féidir leat a sheiceáil i gcoinne do bhainc."
+    ]
+  },
+  "where": {
+    "title": "Cá bhfaighear é",
+    "text": [
+      "Oscail <strong>Airgeadas</strong>, agus faoi <strong>Airgead isteach agus amach</strong>:"
+    ],
+    "items": [
+      "<strong>Cuntais</strong> le haghaidh cuntas agus iarmhéideanna.",
+      "<strong>Idirbhearta</strong> le haghaidh airgead isteach, amach agus idir cuntais. Osclaíonn a chnaipí <strong>Teimpléid idirbheart</strong> agus <strong>Iontrálacha sceidealaithe</strong> na liostaí sin.",
+      "<strong>Admhálacha</strong> le haghaidh admhálacha.",
+      "<strong>Mo phá agus mo chaiteachais</strong> chun admháil de do chuid féin a thabhairt isteach."
+    ]
+  },
+  "before": {
+    "title": "Sula dtosaíonn tú",
+    "text": [
+      "Glac le téarmaí Airgeadais agus bí i do ról leabhair airgid: féach <finance>Airgeadas</finance>. Is féidir le léitheoir breathnú; is féidir le cuntasóir taifeadadh agus athrú.",
+      "Má tá níos mó ná gnó amháin ag do fhoireann, taispeánann an leabhar airgid an príomhghnó."
+    ]
+  },
+  "accounts": {
+    "title": "Cuir cuntais leis agus bainistigh iad",
+    "steps": [
+      "Oscail <strong>Airgeadas</strong> › <strong>Cuntais</strong> agus roghnaigh <strong>Cuir cuntas leis</strong>.",
+      "Cuir isteach <strong>Ainm</strong>, <strong>Airgeadra</strong>, <strong>Dáta</strong> agus <strong>Iarmhéid tosaigh</strong>. Ní féidir an airgeadra a athrú ina dhiaidh sin.",
+      "Roghnaigh <strong>Cuir cuntas leis</strong>. Léirítear an cuntas lena iarmhéid.",
+      "Oscail cuntas chun a <strong>Stádas</strong>, <strong>Iarmhéid tosaigh</strong>, <strong>Iarmhéid</strong> agus a idirbhearta a fheiceáil. Chun iarmhéid lá níos luaithe a fheiceáil, socraigh <strong>Trí</strong> sna scagairí agus cuir i bhfeidhm é. Taispeántar é mar <strong>Iarmhéid tríd an dáta roghnaithe</strong>.",
+      "Roghnaigh <strong>Bainistigh cuntas</strong> chun <strong>Athainmnigh cuntas</strong>, <strong>Cartlannaigh cuntas</strong> nó <strong>Athghníomhachtaigh cuntas</strong>. Cuir deireadh le sceidil an chuntais atá le teacht sula gcartlannaíonn tú é."
+    ],
+    "after": [
+      "Coinníonn cuntas cartlannaithe a stair agus a iarmhéid. Athghníomhachtaigh é chun taifeadadh air arís."
+    ]
+  },
+  "record": {
+    "title": "Taifead airgead isteach, amach nó idir cuntais",
+    "text": [
+      "Taifeadann idirbheart airgead a bhog cheana féin."
+    ],
+    "steps": [
+      "Oscail <strong>Airgeadas</strong> › <strong>Idirbhearta</strong> agus roghnaigh <strong>Taifead idirbheart</strong>. Is féidir leat tosú ó chuntas freisin.",
+      "Roghnaigh an <strong>Cuntas</strong> agus cuir isteach <strong>Dáta</strong>, <strong>Cur síos</strong> agus <strong>Méid</strong>. Úsáid méid dearfach le haghaidh airgead isteach agus méid diúltach le haghaidh airgead amach.",
+      "Más maith leat, roghnaigh <strong>Soláthraí</strong> nó <strong>Admháil chaiteachais</strong>.",
+      "Roghnaigh <strong>Taifead idirbheart</strong>. Deimhníonn Airgeadas go bhfuil sé sábháilte i leabhar airgid na foirne."
+    ],
+    "after": [
+      "Maidir le hairgead a bogadh idir do chuntais féin, roghnaigh <strong>Taifead aistriú</strong>. Roghnaigh <strong>Cuntas</strong> agus <strong>Cuntas ceann scríbe</strong>, ansin cuir isteach <strong>Dáta</strong>, <strong>Cur síos</strong> agus <strong>Méid</strong>. Mura bhfuil na hairgeadraí mar an gcéanna, cuir isteach <strong>Méid faighte</strong> freisin. Taifeadtar <strong>Táille aistrithe</strong> roghnach ar leith mar chaiteachas. Ní thaifeadann an t-aistriú ach an bhogadh; déan é ag do bhanc."
+    ]
+  },
+  "reverse": {
+    "title": "Ceartaigh idirbheart",
+    "steps": [
+      "Oscail an iontráil ó <strong>Idirbhearta</strong> nó ó a chuntas.",
+      "Roghnaigh <strong>Cealaigh idirbheart</strong> nó <strong>Cealaigh aistriú</strong>.",
+      "Cuir isteach <strong>Dáta</strong> agus <strong>Cúis an aisiompaithe</strong> agus deimhnigh. Cuireann Airgeadas iontráil chontrártha leis agus coinníonn sé an bhuniontráil."
+    ],
+    "after": [
+      "Má chealaítear aistriú, cealaítear an dá chuntas agus aon táille taifeadta.",
+      "Bain meaitseáil ráitis bhainc ar dtús, ag seiceáil an dá chuntas i gcás aistrithe. I dtréimhse dhúnta, athoscail an ráiteas ar dtús. Más ó admháil a tháinig an iontráil, oscail an admháil agus neamhnigh é ina ionad."
+    ]
+  },
+  "categories": {
+    "title": "Catagóiriú agus lipéadú idirbhearta",
+    "text": [
+      "Míníonn catagóirí cad a bhí an t-airgead dó. Cuireann clibeanna lipéid dhá chuid féin leis."
+    ],
+    "steps": [
+      "Oscail <strong>Admin</strong> › <strong>Socruithe airgeadais</strong> › <strong>Catagóirí agus clibeanna</strong>. Roghnaigh <strong>Cuir catagóir leis</strong> agus cuir isteach <strong>Ainm</strong> agus <strong>Cineál</strong> (<strong>Caiteachas</strong>, <strong>Ioncam</strong> nó <strong>Táille aistrithe</strong>), nó roghnaigh <strong>Cuir clib leis</strong>.",
+      "Oscail idirbheart agus, faoi <strong>Catagóirí agus clibeanna</strong>, roghnaigh <strong>Cuir in eagar catagóirí agus clibeanna</strong>.",
+      "Roghnaigh catagóir agus cuir aon chlibeanna leis. Chun an méid a roinnt idir catagóirí, roghnaigh <strong>Cuir roinnt leis</strong>. Tá an comhartha céanna ag na codanna, agus suimíonn siad suas go méid an idirbhirt san airgeadra atá aige.",
+      "Roghnaigh <strong>Sábháil rangú</strong>. Taispeánann <strong>Stair an rangaithe</strong> luachanna níos luaithe, agus cé a athraigh iad nuair a bhíonn a n-ainm ar fáil."
+    ],
+    "after": [
+      "Is féidir clibeanna a chur le haistrithe idir do chuntais féin, ach ní féidir iad a chatagóiriú.",
+      "I socruithe is féidir leat catagóir nó clib a <strong>Athainmnigh</strong>, a <strong>Cartlannaigh</strong> nó a <strong>Athchóirigh</strong>. Fanann cinn chartlainne ar idirbhearta atá caite, ach ní féidir iad a shanadh arís. Roghnaigh ainm chun na hidirbhearta comhoiriúnacha a fheiceáil."
+    ]
+  },
+  "templates": {
+    "title": "Úsáid idirbheart arís le teimpléad",
+    "steps": [
+      "Oscail <strong>Airgeadas</strong> › <strong>Idirbhearta</strong>, roghnaigh <strong>Teimpléid idirbheart</strong>, ansin <strong>Teimpléad nua</strong>.",
+      "Roghnaigh an <strong>Cineál idirbheart</strong>: <strong>Ioncam</strong>, <strong>Caiteachas</strong> nó <strong>Aistriú</strong>. Cuir isteach <strong>Ainm</strong>, an <strong>Cuntas</strong> agus na réamhshocruithe ar mian leat a athúsáid. Tá <strong>Cuntas ceann scríbe</strong> ag aistriú freisin.",
+      "Sábháil é. Liostáiltear an teimpléad.",
+      "Oscail é agus roghnaigh <strong>Úsáid teimpléad</strong>. Osclaíonn iontráil nua leis na luachanna sin. Seiceáil an dáta agus na suimeanna, ansin taifead é."
+    ],
+    "after": [
+      "Oscail teimpléad agus roghnaigh <strong>Cuir an teimpléad in eagar</strong> chun é a athrú, nó <strong>Cartlannaigh teimpléad</strong> chun é a bhaint den liosta. Fanann idirbhearta a taifeadadh cheana."
+    ]
+  },
+  "schedules": {
+    "title": "Sceidealaigh iontráil atriallach",
+    "text": [
+      "Cuireann sceideal in iúl duit nuair a bhíonn iontráil dlite. Ní thaifeadtar aon rud go dtí go ndeimhníonn tú é."
+    ],
+    "steps": [
+      "Oscail <strong>Airgeadas</strong> › <strong>Idirbhearta</strong>, roghnaigh <strong>Iontrálacha sceidealaithe</strong>, ansin <strong>Sceideal nua</strong>.",
+      "Roghnaigh an <strong>Cineál idirbheart sceidealaithe</strong> (<strong>Iontráil</strong> nó <strong>Aistriú</strong>), an <strong>Cuntas</strong>, <strong>Cur síos</strong> agus <strong>Méid</strong>. Le haghaidh iontrála, is airgead amach é méid diúltach.",
+      "Socraigh an chéad <strong>Dáta</strong>, <strong>Minicíocht</strong> (<strong>Laethanta</strong>, <strong>Seachtainí</strong>, <strong>Míonna</strong> nó <strong>Blianta</strong>) agus <strong>Athdhéan gach</strong>.",
+      "Faoi <strong>Críochnaíonn</strong>, roghnaigh <strong>Gan dáta deiridh</strong>, <strong>Ar dháta deiridh</strong> nó <strong>Tar éis líon áirithe tarlúintí</strong>.",
+      "Seiceáil <strong>Na chéad athrá eile</strong> agus sábháil.",
+      "Nuair a bhíonn iontráil dlite, oscail an sceideal agus roghnaigh <strong>Taifead iontráil</strong>, ansin deimhnigh an cur síos agus an méid. Nó roghnaigh <strong>Scipeáil an iontráil</strong>."
+    ],
+    "after": [
+      "Le sceidil mhíosúla agus bhliantúla, tairgeann <strong>Nuair nach bhfuil an lá ann</strong> <strong>Úsáid lá deiridh na míosa</strong> nó <strong>Scipeáil an mhí sin</strong>. Tosaíonn an <strong>Crios ama</strong> ag UTC; cuir isteach do cheann féin, mar shampla Europe/London.",
+      "Is féidir leat <strong>Cuir an sceideal in eagar</strong> chun dátaí atá le teacht a athrú, <strong>Cuir an sceideal ar sos</strong>, <strong>Atosaigh an sceideal</strong> nó <strong>Cealaigh an sceideal</strong>. Nuair a atosaíonn tú, roghnaigh <strong>Coinnigh dátaí caillte le haghaidh athbhreithnithe</strong> nó <strong>Scipeáil dátaí níos luaithe</strong>. Taispeánann <strong>Stair na dtarlúintí</strong> cad a tharla do gach dáta."
+    ]
+  },
+  "receipts": {
+    "title": "Comhdaigh admháil agus taifead an caiteachas",
+    "steps": [
+      "Oscail <strong>Airgeadas</strong> › <strong>Admhálacha</strong> agus roghnaigh <strong>Cuir admháil leis</strong>.",
+      "Ceangail an <strong>Comhad bunaidh</strong> le <strong>Roghnaigh comhad</strong>: XML, PDF, JPEG nó PNG, suas le 10 MiB. Ar ghuthán is féidir leat <strong>Tóg grianghraf admhála</strong> a úsáid. Seiceáil go bhfuil an dáta agus an t-iomlán inléite.",
+      "Más maith leat, roghnaigh <strong>Léigh sonraí na hadmhála</strong> chun an díoltóir, an dáta, an t-airgeadra, an t-iomlán agus an CBL clóite a líonadh isteach. Úsáideann sé samhail d’fhoirne, féadfaidh costas a bheith ann agus ní oibríonn sé do XML. Seiceáil gach luach.",
+      "Cuir isteach an <strong>Cur síos</strong>, an <strong>Dáta</strong>, an <strong>Airgeadra</strong> agus an <strong>Méid</strong> atá ar an admháil, chomh maith le haon <strong>Soláthraí sábháilte</strong> agus sonraí eile, agus sábháil. Má tá an comhad comhdaithe cheana, roghnaigh <strong>Oscail admháil choinnithe</strong>.",
+      "Oscail an admháil shábháilte agus roghnaigh <strong>Taifead caiteachas</strong>. Roghnaigh <strong>Cuntas</strong> san airgeadra na hadmhála agus an <strong>Dáta íocaíochta</strong>. Taifeadtar an caiteachas agus bogann an admháil go <strong>Taifeadta</strong>."
+    ],
+    "after": [
+      "Scagann na cluaisíní <strong>Ag fanacht le hiontráil</strong>, <strong>Taifeadta</strong>, <strong>Neamhnithe</strong> agus <strong>Gach iontráil</strong> an liosta. Roghnaigh an comhad bunaidh chun é a fheiceáil nó a íoslódáil. <strong>Cuir an admháil in eagar</strong> athraíonn admháil nach bhfuil taifeadta fós.",
+      "Chun admháil a chealú, bain aon mheaitseáil bhainc, oscail í agus roghnaigh <strong>Neamhnigh admháil</strong>. Cuir isteach <strong>Cúis</strong>, agus <strong>Dáta ceartaithe</strong> mura taifeadadh caiteachas. Fanann an bunaidh i <strong>Stair na hadmhála</strong>. Teastaíonn cead ar leith le neamhniú.",
+      "Déileálann tú le hadmháil atá ceangailte le bille soláthraí ón mbille. Féach <financeSuppliers>Soláthraithe agus billí</financeSuppliers>."
+    ]
+  },
+  "lines": {
+    "title": "Mionscaoil admháil",
+    "steps": [
+      "Oscail admháil nach bhfuil taifeadta fós agus téigh go <strong>Míreanna líne</strong>.",
+      "Roghnaigh <strong>Cuir líne admhála leis</strong> nó <strong>Cuir línte in eagar</strong>.",
+      "Do gach líne, cuir isteach an méid agus an praghas aonaid, roghnaigh an <strong>Praghas ar an admháil</strong> <strong>Roimh CBL</strong> nó <strong>CBL san áireamh</strong>, agus socraigh an <strong>Cóireáil cánach</strong> agus an <strong>Ráta cánach (%)</strong>.",
+      "Sábháil. Caithfidh na línte suimiú le méid na hadmhála sula bhféadfaidh tú an caiteachas a thaifeadadh nó a nascadh."
+    ]
+  },
+  "suggest": {
+    "title": "Roghnaigh catagóir an chaiteachais",
+    "steps": [
+      "Ar an admháil, téigh go <strong>Catagóir caiteachais</strong>.",
+      "Roghnaigh <strong>Mol catagóir</strong> chun samhail d’fhoirne a iarraidh, ansin glac leis an moladh tar éis é a sheiceáil i gcoinne an bhunaidh. Nó roghnaigh <strong>Roghnaigh catagóir</strong> agus ansin <strong>Sábháil catagóir</strong>."
+    ],
+    "after": [
+      "Cuirtear an chatagóir i bhfeidhm ar an gcaiteachas nuair a thaifeadann tú nó a nascann tú é. Cuir catagóirí leis ar dtús i <strong>Admin</strong> › <strong>Socruithe airgeadais</strong> › <strong>Catagóirí agus clibeanna</strong>. Mura féidir an comhad a léamh nó mura bhfuil samhail ar fáil, roghnaigh an chatagóir tú féin."
+    ]
+  },
+  "matching": {
+    "title": "Nasc admháil le caiteachas a thaifead tú cheana",
+    "steps": [
+      "Oscail admháil gan taifeadadh agus roghnaigh <strong>Aimsigh caiteachas atá ann</strong>. Nó oscail caiteachas amach in <strong>Idirbhearta</strong> agus roghnaigh <strong>Aimsigh admháil</strong>.",
+      "Roghnaigh an taifead comhoiriúnach agus roghnaigh <strong>Nasc admháil</strong>. Caithfidh an méid agus an t-airgeadra teacht le chéile, agus má ainmníonn an bheirt acu soláthraí, caithfidh sé a bheith mar an gcéanna."
+    ],
+    "after": [
+      "Caithfidh líne na hadmhála suimiú, agus caithfidh an tréimhse airgid a bheith oscailte. Ní athraíonn nascadh iarmhéid ná meaitseáil bhainc, agus fanann an bunchineál ar an admháil.",
+      "Chun é a aisghairm, oscail an admháil, roghnaigh <strong>Dínasc admháil</strong> agus tabhair <strong>Cúis</strong>. Do thréimhse dhúnta, athoscail an ráiteas ar dtús faoi <strong>Comhthreomhairiú bainc</strong>."
+    ]
+  },
+  "employee": {
+    "title": "Tabhair isteach admháil de do chuid féin",
+    "text": [
+      "Is féidir le duine ar bith a bhfuil rochtain aige ar <strong>Mo phá agus mo chaiteachais</strong> admháil a sheoladh chuig an gcuntasaíocht."
+    ],
+    "steps": [
+      "Oscail <strong>Airgeadas</strong> › <strong>Mo phá agus mo chaiteachais</strong> agus, ar <strong>Admhálacha</strong>, roghnaigh <strong>Cuir admháil leis</strong>.",
+      "Ceangail an comhad agus líon isteach na sonraí. Faoi <strong>Cé a d’íoc?</strong>, roghnaigh <strong>D’íoc mé féin</strong> nó <strong>An chuideachta (cárta nó cuntas)</strong>.",
+      "Roghnaigh <strong>Seol chuig an gcuntasaíocht</strong>. Taispeánann an admháil <strong>Seolta chuig an gcuntasaíocht</strong>, ansin <strong>Glactha</strong> nó <strong>Ar ais chugat</strong>.",
+      "Má thagann sí ar ais, ceartaigh í agus roghnaigh <strong>Seol chuig an gcuntasaíocht</strong> arís. Taispeánann <strong>Aighneachtaí roimhe seo</strong> na sonraí roimhe agus an chúis. Fanann an comhad bunaidh ceangailte."
+    ],
+    "after": [
+      "Mura féidir le Airgeadas a dhearbhú go ndearnadh d’admháil a shábháil, roghnaigh <strong>Seiceáil</strong> sula seolann tú arís í.",
+      "Osclaíonn cuntasóir <strong>Airgeadas</strong> › <strong>Admhálacha</strong> › <strong>Admhálacha le seiceáil</strong>, ansin roghnaíonn sé <strong>Glac leis an admháil</strong> nó <strong>Ar ais chun ceartúcháin</strong> agus scríobhann sé <strong>Cad is gá a cheartú?</strong> Léirítear admháil ghlactha i <strong>Admhálacha</strong>; osclaíonn <strong>Oscail admháil</strong> í.",
+      "Maidir le páipéir phá, féach <financePayroll>Pá</financePayroll>."
+    ]
+  },
+  "lookup": {
+    "title": "Seiceáil an ndeachaigh sábháil nár dearbhaíodh tríd",
+    "steps": [
+      "Oscail <strong>Airgeadas</strong> › <strong>Deireadh míosa</strong> agus roghnaigh <strong>Cuardaigh oibríocht Airgeadais</strong>.",
+      "Cuir isteach an <strong>Eochair oibríochta</strong>, nó roghnaigh ceann de na heochracha liostaithe de shábhálacha nár dearbhaíodh.",
+      "Roghnaigh <strong>Cuardaigh taifid</strong>. Taispeánann Airgeadas cathain a taifeadadh é, le <strong>Oscail taifead</strong>, nó deir sé nach bhfuil an oibríocht ar fáil."
+    ],
+    "after": [
+      "Ní thaispeántar an cnaipe ach mura bhfuil cead athshlánaithe oibríochta do fhoirne agat. Teastaíonn cead uait freisin chun an taifead a fheiceáil."
+    ]
+  },
+  "words": {
+    "title": "Cad atá i gciall na bhfocal",
+    "terms": [
+      {
+        "term": "Meaitseáilte",
+        "meaning": "Tá an iontráil nasctha le líne ráitis bhainc."
+      },
+      {
+        "term": "Gan mheaitseáil",
+        "meaning": "Níl an iontráil nasctha le líne ráitis bhainc fós."
+      },
+      {
+        "term": "Ag fanacht le hiontráil",
+        "meaning": "Admháil atá comhdaithe ach nach bhfuil caiteachas taifeadta ná nasctha léi."
+      },
+      {
+        "term": "Neamhnithe",
+        "meaning": "Admháil a cealaíodh. Fanann sí ar taifead."
+      },
+      {
+        "term": "Dlite",
+        "meaning": "Iontráil sceidealaithe atá ag fanacht leat í a thaifeadadh nó a scipeáil."
+      }
+    ]
+  },
+  "good": {
+    "title": "Go maith le fios",
+    "items": [
+      "Is féidir le riarthóir rochtain ar leith a thabhairt chun admhálacha a chur leis agus a chur in eagar, caiteachais a thaifeadadh agus admhálacha a neamhniú.",
+      "Nuair a iarrann clár nó gníomhaire athrú ar an leabhar airgid, ceadaíonn duine é: féach <financeAgents>Xero, gníomhairí agus ceadanna</financeAgents>.",
+      "Chun na leabhair a sheiceáil i gcoinne do bhainc, féach <financeBank>Banc agus comhthreomhairiú</financeBank>."
+    ]
+  }
+}

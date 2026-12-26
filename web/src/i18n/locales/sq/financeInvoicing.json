@@ -1,0 +1,196 @@
+{
+  "purpose": {
+    "title": "Për çfarë është",
+    "text": [
+      "Financat mban faturat dhe shënimet tuaja të kreditit, dhe regjistron atë që kanë paguar klientët. Shkruani një draft, rezervoni një numër me një PDF të fiksuar, dërgojeni, konfirmoni që është lëshuar, dhe pastaj aplikoni çdo pagesë te faturat që mbulon. Çfarë i detyrohet ende secili klient rrjedh nga ato regjistra.",
+      "Financat regjistron para që tashmë janë lëvizur. Nuk i faturon një klienti dhe nuk merr para nga një llogari bankare."
+    ]
+  },
+  "where": {
+    "title": "Ku e gjeni",
+    "items": [
+      "<strong>Financat</strong> › <strong>Faturat</strong>, me pamjet <strong>Të gjitha të lëshuara</strong>, <strong>Draftet</strong> dhe <strong>Gati për lëshim</strong>.",
+      "<strong>Financat</strong> › <strong>Shënimet e kreditit</strong> dhe <strong>Financat</strong> › <strong>Pagesat e marra</strong>.",
+      "<strong>Admin</strong> › <strong>Cilësimet e financave</strong> › <strong>Lëshuesi dhe numërimi</strong>, për detajet e biznesit tuaj dhe serinë e numrave.",
+      "Regjistri i një klienti te <strong>Klientët</strong> › <strong>Financat</strong>, për atë që i detyrohet ai klient."
+    ],
+    "after": [
+      "Aplikacionet Nessie për iPhone, iPad dhe Android kanë ekranet e tyre për faturat, shënimet e kreditit dhe pagesat e marra."
+    ]
+  },
+  "before": {
+    "title": "Para se të filloni",
+    "items": [
+      "Pranoni kushtet e Financave dhe kontrolloni qasjen tuaj. <finance>Financat: fillimi</finance> i shpjegon të dyja.",
+      "Shtoni çdo kompani, tregtar individual ose biznes tjetër për të cilin faturoni si <finance>subjekt biznesi</finance>.",
+      "Konfiguroni <crm>regjistrat e klientëve</crm> të ekipit. Një faturë i faturohet një klienti nga ato regjistra."
+    ]
+  },
+  "issuer": {
+    "title": "Konfiguroni lëshuesin, logon dhe serinë e numrave",
+    "text": [
+      "Çdo subjekt biznesi mban detajet e vet të biznesit, logon, paraqitjen, detajet bankare, serinë e numrave, draftet dhe faturat e lëshuara. Për të hapur konfigurimin e një subjekti, zgjidhni <strong>Cilësimet e faturave</strong> te përmbledhja e Financave ose nën <strong>Cilësimet e financave</strong> › <strong>Subjektet e biznesit</strong>."
+    ],
+    "steps": [
+      "Hapni <strong>Admin</strong> › <strong>Cilësimet e financave</strong> › <strong>Lëshuesi dhe numërimi</strong>. Nëse ekipi ka më shumë se një biznes, zgjidhni atë që po konfiguroni te <strong>Subjekti i biznesit</strong>.",
+      "Nëse ende nuk është ruajtur asgjë, mund të zgjidhni <strong>Plotëso nga subjekti i biznesit</strong> për të nisur nga regjistri i subjektit.",
+      "Te <strong>Detajet e biznesit</strong>, shkruani emrin ligjor, formën ligjore, adresën, regjistrimet dhe detajet e kontaktit dhe të regjistrit që duhet të shfaqen në dokumentet tuaja.",
+      "Te <strong>Taksat dhe rregullat</strong>, kontrolloni vendin, zgjidhni monedhën dhe regjistroni regjistrimin për TVSH-në me datat kur është i vlefshëm. Shkruani vetëm data që mund t’i tregoni. Një datë përfundimi e panjohur dhe mungesa e datës së përfundimit janë përgjigje të ndryshme.",
+      "Te <strong>Pamja & logoja</strong>, ngarkoni një logo PNG ose JPEG deri në 2 MiB, me gjerësi dhe lartësi nga 16 deri në 4.096 piksela. Zgjidhni vendosjen dhe madhësinë e saj, <strong>Shabllonin e faturës</strong> (<strong>Classic</strong>, <strong>Modern</strong>, <strong>Minimal</strong> ose <strong>Ekzekutiv</strong>), madhësinë e letrës, ngjyrën e theksit, gjuhën e faturës dhe kolonat që shfaqen.",
+      "Nën <strong>Detajet bankare dhe të pagesës</strong>, shkruani llogarinë, udhëzimet e pagesës, ditët e parazgjedhura të skadencës dhe kushtet e parazgjedhura të pagesës.",
+      "Zgjidhni <strong>Shkarko PDF-në e mostrës</strong> për të kontrolluar paraqitjen, pastaj <strong>Ruaj detajet e lëshuesit</strong>.",
+      "Te <strong>Numërimi</strong>, zgjidhni llojin e dokumentit, një prefiks të përbërë nga A deri në Z, 0 deri në 9, / ose -, dhe numrin e parë të pa përdorur. Zgjidhni <strong>Krijo serinë e numërimit</strong>. Faturat dhe shënimet e kreditit kanë nevojë për seri të veçanta."
+    ],
+    "after": [
+      "Mund të ruani detaje të paplota, por ruajtja e tyre nuk ju lejon të lëshoni një dokument. Ndryshimet e logos dhe të paraqitjes zbatohen për faturat e lëshuara më vonë. Dokumentet e lëshuara tashmë mbeten ashtu siç ishin. Numrat nuk përdoren kurrë dy herë.",
+      "Redaktimi i këtyre detajeve dhe krijimi i një serie kërkojnë secili leje. Pyesni një administrator të ekipit për <strong>Cilësimet e financave</strong> › <strong>Qasja</strong>."
+    ]
+  },
+  "countryRules": {
+    "title": "Çfarë mbulojnë rregullat e vendit",
+    "text": [
+      "Vendi lëshues ndjek subjektin e biznesit. Nessie ka rregulla faturimi për 27 vendet e BE-së dhe Mbretërinë e Bashkuar. Datat e lëshimit dhe të furnizimit të një dokumenti duhet të bien në 2026 ose 2027, ose në 2026 nëse përdorni një nga dy grupet e vjetra të rregullave të MB-së ose Çekisë të shënuara 2026. Kur zgjidhni një vend, një kartelë te <strong>Taksat dhe rregullat</strong> shfaq monedhën e tij, normat standarde dhe të reduktuara të TVSH-së, formatin e numrit të TVSH-së, regjistrin e kompanive, sa kohë duhet të mbahen regjistrat dhe pozicionin e tij për faturimin elektronik 2026."
+    ],
+    "items": [
+      "Rregullat mbulojnë faturat me normë standarde, të reduktuar, zero dhe të përjashtuar, faturat nga një biznes që nuk është regjistruar për TVSH, transferimin e taksës (reverse charge) mes bizneseve të BE-së, eksportet jashtë fushës së TVSH-së, dhe konvertimin lokal të TVSH-së për një faturë në monedhë të huaj.",
+      "Opsionet e shënuara <strong>(e pambështetur)</strong>, si kontabiliteti me para në dorë, norma e sheshtë, skemat e marzhit, grupet e TVSH-së, vetëfaturimi dhe Irlanda e Veriut, nuk mund të përdoren për të lëshuar një dokument.",
+      "Mbretëria e Bashkuar: TVSH me normë standarde kërkon gjithashtu një politikë të datësuar të pikës së taksës, me prova. Kjo faqe tregon nëse ajo është regjistruar dhe nuk mund ta shtojë vetë. Pa të, nuk mund të lëshoni një faturë të Mbretërisë së Bashkuar me normë standarde.",
+      "Republika Çeke: personat përgjegjës për transaksionin dhe për hyrjen kontabël regjistrojnë secili një deklaratë përpara se të mund të lëshohet një dokument.",
+      "Aty ku një vend kërkon fatura elektronike të strukturuara, kartela e thotë këtë. Kontrolloni këtë përpara se të mbështeteni te një PDF atje."
+    ]
+  },
+  "drafts": {
+    "title": "Shkruani një draft fature",
+    "steps": [
+      "Hapni <strong>Financat</strong> › <strong>Faturat</strong> dhe zgjidhni <strong>Faturë e re</strong>. I njëjti buton gjendet te përmbledhja e Financave. Parazgjedhjet e lëshuesit mund të plotësojnë monedhën, datën e lëshimit, datën e skadencës dhe kushtet e pagesës.",
+      "Te <strong>Palët</strong>, zgjidhni <strong>Zgjidh kë të faturohet</strong>. Shtoni një paguesit nëse paguan dikush tjetër, dhe një kontakt dërgese nëse do ta dërgoni me email PDF-në. Kontakti i dërgesës kërkon një adresë emaili.",
+      "Për emrin në dokument, shkruajeni ose zgjidhni <strong>Kopjo emrin aktual në këtë draft</strong>.",
+      "Te <strong>Dokumenti</strong>, kontrolloni monedhën, datat e synuara të lëshimit dhe të skadencës, kushtet e pagesës dhe detajet e lëshuesit.",
+      "Te <strong>Lines</strong>, zgjidhni <strong>Shto rresht</strong>. Jepni çdo rreshti një përshkrim, sasi, çmim për njësi, zbritje (0 nëse nuk ka) dhe llogaritjen e taksës: <strong>Pa llogaritje takse</strong>, <strong>Taksa shtohet në neto</strong> ose <strong>Taksa përfshihet në çmim</strong>.",
+      "Për të mbajtur një skedar mbështetës me draftin, hapni <strong>Provat e lidhura</strong>, zgjidhni një skedar ekzistues që mund ta lexoni, shikojeni paraprakisht dhe zgjidhni <strong>Lidh këtë skedar</strong>."
+    ],
+    "after": [
+      "Nuk ka buton Ruaj. Ndryshimet ruhen pasi të gjitha fushat e kërkuara të jenë të vlefshme, dhe mesazhi mbi draft thotë nëse janë ruajtur. Nëse një ruajtje e mëparshme ka rezultat të panjohur, zgjidhni <strong>Kontrollo statusin e ruajtjes</strong>. Nëse dikush tjetër ka ruajtur një version tjetër, zgjidhni <strong>Vazhdo nga versioni i ruajtur</strong> dhe kopjoni përsëri ndryshimet që ende dëshironi nga ato të mbajtura më poshtë.",
+      "Një draft nuk krijon faturë dhe nuk krijon shumë të borxhit. Për ta hequr, zgjidhni <strong>Fshi draftin</strong> nga <strong>Veprimet</strong>. Një draft i fshirë nuk mund të rikthehet.",
+      "Agjentët dhe programet e lidhura mund të përgatitin punë të Financave për t’i shqyrtuar ju. Shihni <financeAgents>Xero, agjenti CFO dhe miratimet e financave</financeAgents>."
+    ]
+  },
+  "issue": {
+    "title": "Përgatitni një faturë të numëruar dhe konfirmoni lëshimin",
+    "steps": [
+      "Hapni draftin e ruajtur dhe zgjidhni <strong>Shqyrto faturën e ruajtur</strong>. Përgjigjuni pyetjeve për marrësin, furnizimin, taksën dhe datat, dhe zgjidhni serinë e numrave. Zgjidhni <strong>Kontrollo këto fakte</strong>.",
+      "Zgjidhni <strong>Përgatit dokumentin e numëruar</strong>. Kjo rezervon numrin dhe fikson detajet që keni shqyrtuar. Fatura ende nuk është lëshuar.",
+      "Zgjidhni <strong>Hap përgatitjen e numëruar</strong>, ose gjejeni më vonë te <strong>Gati për lëshim</strong>. Zgjidhni <strong>Shkarko PDF-në e fiksuar</strong>.",
+      "Dërgoni PDF-në ose i jepni klientit qasje në të në datën e lëshimit të shtypur mbi të (UTC). Mund ta dërgoni me email nga Nessie, siç përshkruhet më poshtë.",
+      "Nëse e keni dërguar ndryshe, zgjidhni <strong>Lidh provën origjinale</strong> dhe zgjidhni një deklaratë JSON të bashkangjitur me një biletë në këtë ekip. Ajo regjistron kur dhe si iu dërgua marrësit PDF-ja e saktë ose kur mund të hynte në të. <strong>Shkarko shabllonin bosh të provës</strong> ju jep formën për ta plotësuar. Pastaj zgjidhni <strong>Regjistro këtë provë</strong>.",
+      "Për një dokument çek që kërkon deklarata, secili person përgjegjës përdor <strong>Shkarko deklaratën time</strong>, bashkëngjit skedarin e tij JSON te një biletë të ekipit dhe regjistron pranimin e vet.",
+      "Zgjidhni <strong>Përfundo lëshimin</strong>, pastaj <strong>Konfirmo lëshimin</strong>. Përdorni <strong>Hap dokumentin e lëshuar</strong> për të kontrolluar rezultatin."
+    ],
+    "after": [
+      "Financat e llogarit faturën si të lëshuar vetëm pasi ta konfirmoni. Konfirmimi nuk dërgon asgjë. Lëshimi kërkon një dërgim të regjistruar ose qasje të marrësit në datën e lëshimit, prandaj planifikoni të dërgoni PDF-në atë ditë.",
+      "Një faturë e lëshuar shfaqet te <strong>Të gjitha të lëshuara</strong>. Hapeni për të parë shumat, kundërshtimet dhe <strong>Shkarko PDF</strong>."
+    ]
+  },
+  "email": {
+    "title": "Dërgo PDF-në me email",
+    "text": [
+      "Ju duhet një kuti postare te <strong>Mail</strong> e ndarë me ekipin, një kontakt dërgese me adresë email në draft, dhe data e sotme duhet të jetë data e lëshimit në PDF (UTC)."
+    ],
+    "steps": [
+      "Te përgatitja e numëruar, shkarkoni PDF-në e fiksuar, pastaj zgjidhni <strong>Dërgo PDF-në me email</strong>.",
+      "Zgjidhni një kuti postare të ekipit dhe kontrolloni marrësin, temën, bashkëngjitjen dhe mesazhin.",
+      "Zgjidhni <strong>Shqyrto email-in</strong>, pastaj <strong>Dërgo email</strong>.",
+      "Nëse serveri i postës e ka pranuar email-in, por Financat ende nuk e kanë ruajtur, zgjidhni <strong>Regjistro dërgimin</strong>. Pastaj kthehuni te përgatitja dhe konfirmoni lëshimin."
+    ],
+    "after": [
+      "Nëse rezultati nuk është i qartë, zgjidhni <strong>Kontrollo statusin e dërgimit</strong> përpara se të dërgoni një kopje tjetër. Serveri i postës mund ta ketë pranuar tashmë."
+    ]
+  },
+  "credits": {
+    "title": "Kredito ose anulo një faturë",
+    "text": [
+      "Një faturë e lëshuar korrigjohet me një shënim kredie. Për ta anuluar, kredituni gjithë shumën që mbetet. Fatura origjinale dhe çdo pagesë mbeten në histori."
+    ],
+    "steps": [
+      "Hapni faturën e lëshuar dhe zgjidhni <strong>Shqyrto shënimin e kreditit</strong>.",
+      "Shkruani arsyen, zgjidhni rreshtat që po ulni dhe shkruani çdo ulje. Zgjidhni <strong>Kontrollo këto fakte</strong>.",
+      "Zgjidhni <strong>Përgatit dokumentin me numër</strong>, pastaj shkarkoni, dërgoni dhe finalizoni në të njëjtën mënyrë si një faturë.",
+      "Hapni shënimin e lëshuar të kreditit nga <strong>Financat</strong> › <strong>Shënimet e kreditit</strong>. Zgjidhni <strong>Cakto te një faturë</strong> për të përdorur kredinë, ose <strong>Regjistro një kthim parash</strong> për para që i keni kthyer tashmë."
+    ],
+    "after": [
+      "Lëshimi i një shënimi kredie, përdorimi i tij dhe kthimi i parave janë hapa të veçantë. Kredia që nuk është caktuar nuk paguan një faturë, dhe regjistrimi i një kthimi nuk dërgon asnjë para."
+    ]
+  },
+  "payments": {
+    "title": "Regjistro një pagesë dhe cakto te faturat",
+    "steps": [
+      "Hapni <strong>Financat</strong> › <strong>Pagesat e marra</strong> dhe zgjidhni <strong>Regjistro paratë e marra</strong>.",
+      "Zgjidhni debitorin origjinal, që është klienti që duhet të paguajë. Nëse e ka paguar dikush tjetër, shkruani kush e ka paguar në të vërtetë.",
+      "Shkruani shumën, monedhën dhe datën e transaksionit. Zgjidhni <strong>Zgjidh dëshminë</strong>, shkruani referencën nga pasqyra bankare ose dëftesa e arkës dhe zgjidhni <strong>Përdor këtë referencë</strong>.",
+      "Zgjidhni <strong>Shqyrto regjistrimin</strong>, pastaj <strong>Konfirmo regjistrimin</strong>.",
+      "Hapni pagesën dhe zgjidhni <strong>Cakto te një faturë</strong>. Zgjidhni faturën, shkruani gjithë ose një pjesë të parave dhe datën, pastaj shqyrtoni dhe konfirmoni. Nëse e dini sa nga ky caktim është i kundërshtuar, shkruajeni. Lëreni fushën bosh kur nuk e dini."
+    ],
+    "after": [
+      "Asgjë nuk caktohet automatikisht. Paratë që nuk i keni caktuar mbeten të disponueshme, dhe mund t’i caktoni vetëm te faturat e të njëjtit debitor, lëshuesi dhe monedhës.",
+      "Për të korrigjuar një caktim, zgjidhni <strong>Anulo caktimin e plotë</strong>, shkruani arsyen dhe caktoni përsëri. Për të regjistruar para që i keni kthyer tashmë nga shuma e pa përdorur, zgjidhni <strong>Regjistro një kthim parash</strong>.",
+      "Nëse Nessie nuk mund të konfirmojë rezultatin e një regjistrimi, zgjidhni <strong>Kontrollo rezultatin origjinal</strong> përpara se të provoni përsëri, që asgjë të mos regjistrohet dy herë."
+    ]
+  },
+  "disputes": {
+    "title": "Regjistro dhe zgjidh një kundërshtim",
+    "steps": [
+      "Hapni faturën e lëshuar nga <strong>Financat</strong> › <strong>Faturat</strong> dhe zgjidhni <strong>Regjistro kundërshtimin</strong>.",
+      "Shkruani shumat e kundërshtuara sipas rreshtit, datën e hyrjes në fuqi, arsyen dhe ku është raportuar, si një email ose telefonatë.",
+      "Kur të zgjidhet, zgjidhni <strong>Zgjidh kundërshtimin</strong> dhe regjistroni datën, arsyen dhe burimin."
+    ]
+  },
+  "balance": {
+    "title": "Kontrolloni gjendjen e një klienti",
+    "text": [
+      "Hapni klientin te <strong>Klientët</strong> dhe zgjidhni <strong>Financat</strong>.",
+      "<strong>Bilanci i faturës</strong> është shuma që mbetet e papaguar për faturat e lëshuara. <strong>Pozicioni neto</strong> heq pagesat dhe kreditë e regjistruara për të njëjtin debitor që nuk i keni caktuar ende. Një pozicion neto negativ do të thotë se klienti ka kredi. Çdo monedhë shfaqet në rreshtin e vet. Nëse regjistrimet e nevojshme nuk janë të gjitha të disponueshme, Nessie thotë se pozicioni neto nuk është i disponueshëm.",
+      "Për shembull, një faturë e hapur prej £120 dhe një pagesë prej £50 që nuk është caktuar ende japin një bilanc fature prej £120 dhe një pozicion neto prej £70."
+    ]
+  },
+  "schedule": {
+    "title": "Shiko çfarë është për t’u paguar dhe çfarë ka vonuar",
+    "text": [
+      "<strong>Afatet kontraktuale të pagesës</strong>, te përmbledhja e Financave dhe te pamja Financat e një klienti, grupon çfarë është për t’u paguar sipas datave të rënë dakord në faturat tuaja. Përdor datat e skadencës së regjistruara, caktimet dhe kundërshtimet. Shumat shënohen si <strong>Me vonesë</strong>, <strong>Të kundërshtuara</strong> ose <strong>Pa datë skadence</strong>.",
+      "Një shumë e pakundërshtuar pas datës së skadencës konsiderohet me vonesë kur regjistrimet lejojnë vetëm një mënyrë për ta ndarë bilancin mes të kundërshtuarës dhe të pakundërshtuarës. Nëse janë të mundshme disa ndarje, ndarja mbetet e pazgjidhur."
+    ]
+  },
+  "words": {
+    "title": "Çfarë do të thonë fjalët",
+    "terms": [
+      {
+        "term": "Draft",
+        "meaning": "Një faturë që po e shkruani. Nuk ka numër dhe asgjë nuk është për t’u paguar."
+      },
+      {
+        "term": "Në pritje të lëshimit",
+        "meaning": "Numri është rezervuar dhe PDF-ja është fiksuar, por lëshimi nuk është regjistruar ende."
+      },
+      {
+        "term": "Lëshuar",
+        "meaning": "Financat e kanë regjistruar dokumentin si të lëshuar."
+      },
+      {
+        "term": "E papaguar",
+        "meaning": "Ajo që mbetet nga një faturë pasi janë caktuar pagesat dhe kreditë e saj."
+      },
+      {
+        "term": "E disponueshme për caktim ose kthim",
+        "meaning": "Pjesa e një pagese ose krediti që nuk e keni caktuar ose kthyer ende."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobi për të ditur",
+    "items": [
+      "Financat nuk krijojnë lidhje pagese dhe nuk dërgojnë kujtesa pagese automatikisht.",
+      "Bilancet mbulojnë atë që është regjistruar në Nessie. Librat e mbajtur gjetkë dhe pagesat që askush nuk i ka regjistruar nuk përfshihen.",
+      "Një faqe liste është një faqe regjistrimesh, prandaj mos e lexoni si total.",
+      "Financat shfaqin vetëm regjistrimet e ekipit të zgjedhur që qasja juaj i lejon. Regjistrimet e çdo subjekti biznesi mbahen të ndara."
+    ]
+  }
+}

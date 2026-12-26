@@ -1,0 +1,257 @@
+{
+  "purpose": {
+    "title": "Kam tas paredzēts",
+    "text": [
+      "Kanāls ir kopīga telpa tēmai, darba daļai vai cilvēku grupai. Tiešā ziņa ir privāta saruna ar vienu vai dažiem cilvēkiem. Aģenti var piedalīties abos, tāpēc atbilde uz jautājumu paliek vietā, kur to var redzēt jūsu komanda.",
+      "Šī lapa attiecas uz komandas tērzēšanu. Darbam ar aģentu ir <agentChat>sava rokasgrāmata</agentChat>."
+    ]
+  },
+  "where": {
+    "title": "Kur to atrast",
+    "text": [
+      "Atveriet <strong>Kanāli</strong>. Blakus esošajā izvēlnē jūsu telpas ir uzskaitītas sadaļās <strong>Projekti</strong>, <strong>Koplietotie kanāli</strong> un <strong>Tiešās ziņas</strong>. Telpas, kas atzīmētas ar zvaigznīti, atrodas sadaļā <strong>Atzīmēts</strong>, un <strong>Iesūtne</strong> satur <strong>Pavedienus</strong> un <strong>Nelasītos ziņojumus</strong>."
+    ],
+    "items": [
+      "Lai izveidotu kanālu, nospiediet <strong>Izveidot</strong> un izvēlieties <strong>Kanālu</strong>, vai nospiediet <strong>Izveidot kanālu</strong> blakus <strong>Koplietotie kanāli</strong>.",
+      "Lai izveidotu kanālu projektā, zem attiecīgā projekta izvēlieties <strong>Pievienot kanālu projektam</strong>.",
+      "Lai kādam rakstītu, nospiediet <strong>Izveidot</strong> un izvēlieties <strong>Ziņojums</strong>, vai nospiediet <strong>Sākt jaunu tērzēšanu</strong> blakus <strong>Tiešās ziņas</strong>."
+    ]
+  },
+  "before": {
+    "title": "Pirms sākat",
+    "text": [
+      "Jums jābūt pierakstītam komandā, kurā vēlaties sarunāties. Kanāli pieder vienai komandai, tāpēc, mainot komandu, mainās saraksts.",
+      "<guests>Viesi</guests> redz tikai to projektu kanālus, uz kuriem viņi ir uzaicināti, un savas tiešās ziņas. Viesis var izveidot kanālu tikai vienā no saviem projektiem."
+    ]
+  },
+  "createChannel": {
+    "title": "Izveidot kanālu",
+    "steps": [
+      "Nospiediet <strong>Izveidot</strong> un izvēlieties <strong>Kanālu</strong>. Atveras logs <strong>Izveidot kanālu</strong>.",
+      "Ierakstiet <strong>Nosaukumu</strong>. Izmantojiet mazos burtus, ciparus un defisi. Atstarpes kļūst par defisēm.",
+      "Sadaļā <strong>Redzamību</strong> izvēlieties <strong>Public</strong> vai <strong>Aizsargāts</strong>.",
+      "Nospiediet <strong>Izveidot kanālu</strong>. Kanāls atveras, un jūs esat tā pirmais dalībnieks."
+    ],
+    "items": [
+      "<strong>Public.</strong> Ikviens jūsu komandā var atrast kanālu, to lasīt un pievienoties.",
+      "<strong>Aizsargāts.</strong> Cilvēki ārpus kanāla var atrast tā nosaukumu un lūgt pievienoties. Viņi nevar lasīt tā ziņojumus, redzēt tā aprakstu vai redzēt, kas tajā ir."
+    ],
+    "after": [
+      "Kanāla nosaukumu var izmantot vienreiz koplietoto kanālu vidū un vienreiz katrā projektā. Katrai komandai sākumā ir #general un #random."
+    ]
+  },
+  "join": {
+    "title": "Pievienoties kanālam vai lūgt piekļuvi",
+    "text": [
+      "Katrs publiskais kanāls jūsu komandā ir uzskaitīts sadaļā <strong>Koplietotie kanāli</strong> vai savā projektā neatkarīgi no tā, vai esat pievienojies. Vispirms varat to lasīt."
+    ],
+    "steps": [
+      "Atveriet publisko kanālu.",
+      "Galvenē nospiediet <strong>Join</strong>. Tagad varat rakstīt kanālā."
+    ],
+    "after": [
+      "Aizsargāts kanāls, kurā neesat, rāda slēdzeni. Atveriet to un nospiediet <strong>Lūgt piekļuvi</strong>. Jebkurš šā kanāla dalībnieks var nospiest <strong>Piešķirt piekļuvi</strong>, un pieprasījums un atbilde tiek ierakstīti sarunā. Dalībnieks jūs var arī tieši pievienot."
+    ]
+  },
+  "write": {
+    "title": "Rakstīt un reaģēt uz ziņojumiem",
+    "steps": [
+      "Atveriet kanālu un rakstiet ziņojumu laukā.",
+      "Nospiediet Enter, lai nosūtītu, vai nospiediet <strong>Nosūtīt ziņojumu</strong>. Shift un Enter kopā sāk jaunu rindu."
+    ],
+    "items": [
+      "<strong>Pieminēt kādu.</strong> Ierakstiet @ un izvēlieties cilvēku vai aģentu. Lai pārvietotos sarakstā, izmantojiet augšup un lejup bultiņas, lai izvēlētos, — Enter vai Tab, un lai to aizvērtu, — Escape. Skatiet <mention>kas notiek, ja viņi nav kanālā</mention>.",
+      "<strong>Pieminēt kanālu.</strong> Ierakstiet # un izvēlieties kanālu.",
+      "<strong>Pievienot failus.</strong> Nospiediet <strong>Pievienot failus</strong>, velciet failus uz sarunu vai ielīmējiet ekrānuzņēmumu.",
+      "<strong>Reaģēt.</strong> Nospiediet <strong>Pievienot emoji reakciju</strong> uz ziņojuma. Nospiediet reakciju zem ziņojuma, lai pievienotu savu vai to atsauktu."
+    ],
+    "after": [
+      "Ja aģents, kuru pieminat, nav kanālā, tas neatbild, kamēr to nepievieno. Nessie piedāvā to pievienot un atbildēt."
+    ]
+  },
+  "change": {
+    "title": "Rediģēt vai dzēst ziņojumu",
+    "text": [
+      "Novietojiet rādītāju uz ziņojuma, lai redzētu tā darbības, vai skārienekrānā atveriet tā izvēlni. Varat arī <strong>Kopēt ziņojumu</strong>, <strong>Kopēt saiti uz ziņojumu</strong> un, ja esat dalībnieks, <strong>Atzīmēt kā nelasītu</strong>."
+    ],
+    "steps": [
+      "Savā ziņojumā nospiediet <strong>Rediģēt ziņojumu</strong>.",
+      "Mainiet tekstu un nospiediet <strong>Save</strong>. Ziņojums tiek atzīmēts kā rediģēts."
+    ],
+    "after": [
+      "Lai noņemtu savu ziņojumu, nospiediet <strong>Dzēst ziņojumu</strong> un apstipriniet ar <strong>Dzēst</strong>. To nevar atsaukt, un sarunā redzams, ka ziņojums ir dzēsts.",
+      "Paziņojumus, kas prasa apstiprinājumu, atbildes aģentu kartītēs un pētījumu kartītes nevar rediģēt. Kanālā tikai lasīšanai paziņojumus var rediģēt vai dzēst tikai tie, kam ir atļauts publicēt paziņojumus."
+    ]
+  },
+  "threads": {
+    "title": "Atbildēt pavedienā",
+    "steps": [
+      "Uz ziņojuma nospiediet <strong>Atbildēt pavedienā</strong>. Atveras panelis <strong>Pavediens</strong>.",
+      "Uzrakstiet atbildi. Lai to rādītu arī kanālā, atzīmējiet <strong>Nosūtīt arī uz</strong> un aiz tā kanāla nosaukumu.",
+      "Nosūtiet atbildi. Josla zem pirmā ziņojuma rāda, cik atbilžu ir un kad atnāca pēdējā."
+    ],
+    "items": [
+      "Pavedienu jūs sekojat pēc tam, kad esat uzrakstījis tā pirmo ziņojumu, atbildējis tajā vai jūs tajā pieminēts.",
+      "Lai redzētu savus pavedienus kopā, atveriet <strong>Iesūtne</strong> un pēc tam <strong>Pavedieni</strong>. Varat rādīt tikai <strong>Nelasītos</strong>, nospiest <strong>Atzīmēt visu kā izlasītu</strong> vai <strong>Atzīmēt kā izlasītu</strong> un nospiest <strong>Atvērt pavedienu</strong>.",
+      "Pavedieni ir vienu līmeni dziļi. Ja pirmais ziņojums tiek dzēsts, atbildes paliek, bet neviens nevar pievienot jaunas."
+    ]
+  },
+  "direct": {
+    "title": "Nosūtīt tiešo ziņu",
+    "steps": [
+      "Nospiediet <strong>Izveidot</strong> un izvēlieties <strong>Ziņojums</strong>. Atveras lapa <strong>Jauns ziņojums</strong>.",
+      "Laukā <strong>Kam</strong> meklējiet cilvēkus vai aģentus un izvēlieties tos.",
+      "Uzrakstiet ziņojumu un nosūtiet to. Saruna parādās sadaļā <strong>Tiešās ziņas</strong>."
+    ],
+    "items": [
+      "Izvēlieties vienu cilvēku sarunai starp diviem, vairākus cilvēkus grupai vai neviena, ja tā ir piezīme sev.",
+      "Cilvēki tiešajā ziņā paliek tie paši. Lai pievienotu vēl cilvēkus, sāciet kanālu.",
+      "Organizācijas īpašnieks vai administrators var sākt sarunu, kurā kopā ir aģenti un citi cilvēki. Ikviens var rakstīt savstarpēji ar kopīgu aģentu, ko var izmantot, vai ar savu asistentu.",
+      "Tiešās ziņas <strong>Details</strong> ir <strong>General</strong>, <strong>People</strong> un <strong>Notifications</strong>. Lai tai dotu citu nosaukumu, skatiet <agentChat>darbs ar aģentiem</agentChat>."
+    ]
+  },
+  "settings": {
+    "title": "Mainīt kanāla iestatījumus",
+    "text": [
+      "Nospiediet <strong>Details</strong> kanāla galvenē. Jebkurš kanāla dalībnieks var mainīt tā iestatījumus, tāpat kā organizācijas īpašnieks vai administrators. Visi pārējie tos var lasīt. Izmaiņas tiek saglabātas, kamēr tās veicat."
+    ],
+    "steps": [
+      "Atveriet <strong>Details</strong> un paliekiet cilnē <strong>General</strong>.",
+      "Mainiet <strong>Nosaukumu</strong>, <strong>Tēmu</strong> vai <strong>Aprakstu</strong> vai sadaļā <strong>Who can see it</strong> izvēlieties, kas var redzēt kanālu."
+    ],
+    "items": [
+      "<strong>Cilvēki.</strong> Meklējiet dalībniekus, nospiediet <strong>Pievienot cilvēkus</strong> vai <strong>Remove from channel</strong>. Dalībnieku skaits galvenē atver to pašu sarakstu.",
+      "<strong>Aģenti.</strong> Organizācijas īpašnieks vai administrators pievieno un noņem aģentus. Dalībnieki var izmantot <strong>Add my assistant</strong>. Privātais aģents nevar pievienoties koplietotam kanālam, un kanāls tikai lasīšanai aģentus nepieņem.",
+      "<strong>Notifications.</strong> Dalībnieki var nospiest <strong>Mute this conversation</strong>. Tad jūsu ierīces paliek klusas jaunām ziņām, bet pieminējumi par jums joprojām sasniedz jūsu brīdinājumus. Skatiet <mute>izslēgt sarunas skaņu</mute>.",
+      "<strong>Webhook.</strong> Ļauj citai sistēmai ierakstīt kanālā. Skatiet <webhooks>kanāla webhook</webhooks>."
+    ],
+    "after": [
+      "Sadaļā <strong>Archive or delete</strong> <strong>Archive</strong> paslēpj kanālu no saraksta, un <strong>Unarchive</strong> to atgriež. Kamēr kanāls ir arhivēts, nosaukumu var izmantot cits kanāls, un tad to nevar atjaunot ar šo nosaukumu. <strong>Dzēst</strong> noņem kanālu visiem tā dalībniekiem, un to nevar atsaukt."
+    ]
+  },
+  "announcements": {
+    "title": "Publicēt paziņojumu, kuru cilvēkiem jāapstiprina",
+    "text": [
+      "Organizācijas īpašnieks vai administrators vai kanāla komandas īpašnieks vai administrators to iestata sadaļā <strong>Details</strong>, <strong>General</strong>, <strong>Announcements</strong>."
+    ],
+    "steps": [
+      "Padariet kanālu par <strong>Public</strong> un noņemiet visus aģentus, izraisītājus un darbplūsmas, kas to izmanto.",
+      "Ieslēdziet <strong>Read-only for members</strong>. Tagad tikai organizācijas un komandas administratori, pēc pievienošanās kanālam, var publicēt.",
+      "Uzrakstiet paziņojumu, atzīmējiet <strong>Requires confirmation</strong> un nosūtiet to."
+    ],
+    "items": [
+      "<strong>Mandatory admin announcements</strong> nosūta brīdinājumu par katru administratora ziņu katram aktīvam cilvēkam kanāla komandā vai organizācijā. Kanāla izslēgšana šos neizslēdz, un kanālam jāpaliek publiskam.",
+      "Lasītāji nospiež <strong>Apstiprināt saņemšanu</strong>. Atbildes ir izslēgtas paziņojumam, kuram nepieciešams apstiprinājums.",
+      "Autors un citi paziņojumu administratori nospiež <strong>Skatīt apstiprinājumus</strong>, lai redzētu, kas ir apstiprinājis, kas to ir redzējis, bet nav apstiprinājis, un kas to nav redzējis.",
+      "Administrators, kas to publicēja, var nospiest <strong>Atgādināt neapstiprinātajiem</strong>."
+    ],
+    "after": [
+      "Cilvēku saraksts, kuriem jālūdz apstiprināt, tiek fiksēts, kad publicējat, un jūs tajā neesat iekļauts. Koplietotam kanālam tā ir organizācija; projekta kanālam tā ir komanda. Viņiem nav jāpievienojas kanālam."
+    ]
+  },
+  "respond": {
+    "title": "Kā aģenti reaģē",
+    "text": [
+      "Bez savu iestatījumu kanāls darbojas šādi. Aģents, kuru pieminat vārdā, vienmēr atbild. Ziņojums, kas pemin tikai cilvēkus, neizraisa aģenta atbildi. Citiem ziņojumiem Nessie novērtē, vai aģentam jāatbild, jāreaģē vai jāpaliek malā. Aģentu rakstītie ziņojumi nekad nesāk atbildi. Kanālā ar vairākiem cilvēkiem aģents atbild pavedienā zem jūsu ziņojuma.",
+      "Šo varat mainīt vienam kanālam. Kanāla dalībnieki un organizācijas īpašnieki un administratori var rediģēt šos iestatījumus."
+    ],
+    "steps": [
+      "Atveriet kanālu un nospiediet <strong>Details</strong>.",
+      "Izvēlieties <strong>Kā aģenti reaģē</strong>.",
+      "Ieslēdziet <strong>Izmantot Jev šim kanālam</strong>. Jev palīdz aģentiem izvēlēties, kad atbildēt, apstiprināt ziņojumu vai veikt turpmāku darbu.",
+      "Uzrakstiet svarīgāko sadaļā <strong>Kanāla norādījumi</strong>.",
+      "Iestatiet <strong>Minimālā ticamība (%)</strong>. Zem šā līmeņa Nessie neveic automātiskas darbības, lai gan aģents, kuru uzrunājat, joprojām var atbildēt."
+    ],
+    "items": [
+      "<strong>Apstiprinājumi.</strong> Izvēlieties <strong>Reakcija</strong> un aprakstiet <strong>Kad to lietot</strong>. <strong>Pievienot reakciju</strong> pievieno vēl vienu, līdz 16.",
+      "<strong>Lēmumi un turpmākais darbs.</strong> Nospiediet <strong>Pievienot lēmumu</strong>, līdz 8. Dodiet tam <strong>Lēmuma nosaukums</strong>, norādiet <strong>Kas būtu jāizlemj?</strong> un uzskaitiet no 2 līdz 16 iznākumiem, katram ar noteikumu <strong>Kad izvēlēties šo iznākumu</strong>.",
+      "Katram iznākumam iestatiet <strong>Nākamā darbība</strong> uz <strong>Nekāda turpmāka darbība</strong> vai pieprasiet aģentam un aprakstiet <strong>Darbs aģentam</strong>. Vismaz vienam katra lēmuma iznākumam nekas nav jādara. Kanālam pirms jautāšanas vajag aģentu."
+    ],
+    "after": [
+      "Iestatījumi tiek saglabāti, kamēr tos maināt. Ja Jev izslēdzat, jūsu izvēles tiek saglabātas nākotnei. Turpmākais darbs tiek veikts ar tās personas piekļuvi, kura pēdējo reizi saglabāja iestatījumus; apstiprinājumi joprojām ir spēkā, un tas apstājas, ja šī persona zaudē piekļuvi. Jūsu personiskais asistents var arī lasīt un mainīt šos iestatījumus jūsu vietā."
+    ]
+  },
+  "automations": {
+    "title": "Skatīt kanāla automatizācijas",
+    "steps": [
+      "Atveriet kanālu un nospiediet <strong>Details</strong>.",
+      "Izvēlieties <strong>Automatizācija</strong>. Katra kanālā instalētā darbplūsma ir uzskaitīta ar savu statusu un pēdējo palaišanu."
+    ],
+    "items": [
+      "<strong>Palaist tagad</strong> sāk darbplūsmu, kas ir <strong>Aktīvs</strong>.",
+      "Organizācijas īpašnieki un administratori var nospiest <strong>Pauzēt</strong> vai <strong>Resume</strong>.",
+      "<strong>Open</strong> parāda darbplūsmu. Lai izveidotu vienu, skatiet <workflows>darbplūsmas</workflows>."
+    ]
+  },
+  "search": {
+    "title": "Meklēt kanālā",
+    "steps": [
+      "Kanāla galvenē nospiediet <strong>Meklēt ziņojumus</strong>.",
+      "Rakstiet laukā <strong>Meklēt ziņojumus šajā kanālā</strong>. Katrs rezultāts rāda autoru, laiku un ziņojuma daļu.",
+      "Nospiediet rezultātu, lai pārietu uz to. Nospiediet Escape, lai aizvērtu meklēšanu."
+    ]
+  },
+  "star": {
+    "title": "Turiet kanālu pie rokas",
+    "steps": [
+      "Atveriet kanālu un galvenē nospiediet <strong>Pievienot izlasē</strong>. Tas pārvietojas uz <strong>Atzīmēts</strong> izvēlnē.",
+      "Lai to atkal izņemtu, nospiediet <strong>Noņemt no izlases</strong>."
+    ],
+    "after": [
+      "Atzīmes pieder jums un komandai, kurā esat."
+    ]
+  },
+  "reminders": {
+    "title": "Pārbaudīt aģenta atgādinājumus par turpmākajiem soļiem",
+    "text": [
+      "Aģents var plānot atgriezties pie sarunas. Kad tiešajā ziņā vai kanālā, kuram esat pievienojies, gaida atgādinājums, galvenē tiek rādīts <strong>Atgādinājumi par turpmākajiem soļiem</strong>."
+    ],
+    "steps": [
+      "Nospiediet <strong>Atgādinājumi par turpmākajiem soļiem</strong>. <strong>Details</strong> atveras ar sarakstu.",
+      "Izlasiet piezīmi un laiku, kad tas jāizpilda.",
+      "Atgādinājumam, kas vairs nav vajadzīgs, nospiediet <strong>Atcelt</strong>. Atgādinājums, kas jau ir sācies, var neapstāties."
+    ]
+  },
+  "words": {
+    "title": "Ko nozīmē vārdi",
+    "terms": [
+      {
+        "term": "Kanāls",
+        "meaning": "Nosaukta telpa, ko kopīgi izmanto cilvēki un aģenti."
+      },
+      {
+        "term": "Projekta kanāls",
+        "meaning": "Kanāls, kas pieder vienam projektam."
+      },
+      {
+        "term": "Public",
+        "meaning": "Ikviens jūsu komandā var to atrast, lasīt un pievienoties."
+      },
+      {
+        "term": "Aizsargāts",
+        "meaning": "To var lasīt tikai dalībnieki. Citi komandā var atrast tā nosaukumu un lūgt pievienoties."
+      },
+      {
+        "term": "Pavediens",
+        "meaning": "Atbildes uz vienu ziņojumu, glabātas blakus tam."
+      },
+      {
+        "term": "Tiešā ziņa",
+        "meaning": "Privāta saruna starp noteiktu cilvēku un aģentu kopu."
+      },
+      {
+        "term": "Pieminēšana",
+        "meaning": "Ziņojumā ieraksts ar @ vārdu, kas pievērš attiecīgās personas vai aģenta uzmanību."
+      }
+    ]
+  },
+  "good": {
+    "title": "Noderīgi zināt",
+    "items": [
+      "Tīmekļa lietotnē nav pogas, ar kuru pats atstātu kanālu. Lūdziet dalībniekam vai organizācijas īpašniekam vai administratoram jūs noņemt. iPhone un Android lietotnēs ir <strong>Atstāt kanālu</strong>.",
+      "Kanāli tikai lasīšanai to pasaka virs ziņojumu lauka. Pievienošanās šādam kanālam dalībniekam neļauj tajā publicēt.",
+      "Lai zvanītu cilvēkiem sarunā, skatiet <calls>zvanus</calls>.",
+      "Lai izvēlētos, kā jūs informē par ziņojumiem, skatiet <notifications>paziņojumu iestatījumus</notifications>."
+    ]
+  }
+}

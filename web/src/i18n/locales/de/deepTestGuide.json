@@ -1,0 +1,180 @@
+{
+  "purpose": {
+    "title": "Wofür DeepTest da ist",
+    "text": [
+      "DeepTest prüft den Code in einem Repository auf Sicherheitsschwächen und zeigt den Code hinter jeder davon. Sie verbinden ein Repository, die KI-Modelle von DeepTest lesen es, und ein zweiter, unabhängiger KI-Prüfer hinterfragt die ernsten Befunde, bevor Sie sie sehen. DeepTest ändert nie Ihren Code."
+    ]
+  },
+  "where": {
+    "title": "So finden Sie ihn",
+    "items": [
+      "Wählen Sie <strong>Dev</strong>, dann <strong>DeepTest</strong>.",
+      "Sicherheitsprojekte stehen auch im Menü <strong>Projekte</strong>, mit einem Warndreieck markiert. Ein Schloss bedeutet dagegen, dass Ihre Identität noch nicht bestätigt wurde.",
+      "Auf iPhone und Android finden Sie DeepTest unter <strong>Mehr</strong>, dann <strong>Dev</strong>."
+    ]
+  },
+  "before": {
+    "title": "Bevor Sie beginnen",
+    "text": [
+      "Eine Liste der Schwachstellen in Ihrer Software ist in den falschen Händen gefährlich. DeepTest prüft deshalb, wer es nutzt, und Ihre Organisation legt fest, an welcher Software es eingesetzt werden darf. Sie müssen mit dem UnlikeOtherAI Authenticator angemeldet sein, und DeepTest muss auf Ihrem Nessie-Server eingerichtet sein.",
+      "Bis Sie Zugriff haben, bietet die Seite <strong>Beispielbericht öffnen</strong> an: eine fertige Prüfung eines erfundenen Zahlungsdienstes mit sieben Befunden, damit Sie sehen, wie eine Prüfung aussieht."
+    ],
+    "steps": [
+      "Wählen Sie <strong>Mit Stripe bestätigen</strong> und geben Sie Stripe ein Foto Ihres Reisepasses, Ihres Führerscheins oder Ihres Ausweises sowie ein Selfie. Das machen Sie einmal. Die Seite sagt, dass Stripe Ihre Dokumente prüft, und aktualisiert sich selbst, wenn die Prüfung abgeschlossen ist.",
+      "Schlägt die Prüfung fehl, nennt die Seite den Grund (das Foto ließ sich nicht lesen, das Selfie passte nicht, das Dokument ist abgelaufen oder die Prüfung wurde vor dem Ende geschlossen). Wählen Sie <strong>Erneut mit Stripe versuchen</strong>.",
+      "Wählen Sie <strong>Lesen und unterzeichnen</strong>, um die Vereinbarung zu öffnen. Eine Person mit der nötigen Befugnis unterschreibt einmal für die ganze Organisation. Darin steht, dass die Organisation DeepTest nur an Software einsetzt, die ihr gehört oder für die sie eine schriftliche Prüfgenehmigung hat.",
+      "Tippen Sie Ihre Rolle bei Ihrer Organisation ins Feld <strong>Ihre Rolle bei</strong>, setzen Sie beide Häkchen und drücken Sie die Schaltfläche <strong>Unterschreiben für</strong>, die mit dem Namen Ihrer Organisation endet.",
+      "Soll jemand anderes unterschreiben, wählen Sie <strong>Jemand anderen um Unterschrift bitten</strong>, suchen Sie die Person aus und wählen Sie <strong>Anfrage senden</strong>. Nessie schickt ihr eine Nachricht mit einem Link. Sie bestätigt ihre Identität, liest die Vereinbarung und unterschreibt."
+    ],
+    "after": [
+      "<strong>Vereinbarung lesen</strong> öffnet sie jederzeit. Sobald Ihre Identität bestätigt und die Vereinbarung unterschrieben ist, können Sie ein Sicherheitsprojekt starten."
+    ]
+  },
+  "create": {
+    "title": "Ein Sicherheitsprojekt anlegen",
+    "text": [
+      "Jedes Sicherheitsprojekt prüft ein Repository. Das Anlegen eines Projekts hat vier Schritte: Repository, Berechtigung, Personen und Fertig."
+    ],
+    "steps": [
+      "Wählen Sie <strong>Neues Projekt</strong>. Das Fenster für das neue Projekt öffnet sich bei <strong>Wo liegt der Code?</strong>",
+      "Lassen Sie <strong>Anderer Git-Server</strong> ausgewählt. Es funktioniert mit jedem Repository, das Sie mit einer Adresse und einem Token erreichen, auch mit Repositories auf GitHub und GitLab. Bei den Optionen GitHub und GitLab steht, dass kein Konto verbunden ist.",
+      "Geben Sie die <strong>Repository-Adresse</strong> (die Adresse, von der Sie klonen würden), ein <strong>Nur-Lese-Zugriffstoken</strong>, das genau dieses Repository lesen kann, und den <strong>Branch</strong> ein. Wählen Sie <strong>Fortsetzen</strong>.",
+      "Setzen Sie den Haken bei der Erklärung, dass Ihre Organisation das Repository besitzt oder die schriftliche Erlaubnis des Eigentümers hat, es zu prüfen. Ihr geprüfter Name und das Datum werden dazu gespeichert. Wählen Sie <strong>Fortsetzen</strong>.",
+      "Geben Sie dem Projekt einen Namen im Feld <strong>Projektname</strong>, fügen Sie die <strong>Personen, die es öffnen können</strong> hinzu und wählen Sie <strong>Projekt erstellen</strong>.",
+      "Wählen Sie <strong>Projekt öffnen</strong>."
+    ],
+    "after": [
+      "Beim Anlegen versucht das Projekt auch, seine erste Prüfung zu starten. Steht im Projekt noch <strong>Noch nicht geprüft</strong>, wählen Sie <strong>Prüfung starten</strong>."
+    ]
+  },
+  "review": {
+    "title": "Eine Prüfung verfolgen",
+    "steps": [
+      "Öffnen Sie das Projekt. Der Status oben zeigt, wo die Prüfung steht.",
+      "Während eine Prüfung läuft, sehen Sie unter <strong>Erledigte Prüfungen</strong>, wie weit sie ist. Befunde erscheinen darunter, sobald DeepTest sie bestätigt.",
+      "Verlassen Sie die Seite, wenn Sie möchten. Die Prüfung läuft weiter, und die Prüfung eines großen Repositories kann Stunden dauern.",
+      "Ist eine Prüfung beendet, wählen Sie <strong>Erneut prüfen</strong>, um eine weitere zu starten. Wählen Sie <strong>Prüfungen</strong>, um jede Prüfung des Repositories zu sehen, mit Startzeit, Ergebnis und Anzahl der Befunde."
+    ],
+    "after": [
+      "Die Startseite von DeepTest hat einen Reiter <strong>Projekte</strong>, der jedes Sicherheitsprojekt mit seiner letzten Prüfung, dem geprüften Anteil des Repositories und den offenen Befunden auflistet."
+    ]
+  },
+  "findings": {
+    "title": "Die Befunde lesen",
+    "steps": [
+      "Öffnen Sie das Projekt und wählen Sie <strong>Befunde</strong>. Jede Zeile hat einen Schweregrad, den Befund, wie sicher sich DeepTest ist, und das Ticket.",
+      "Wählen Sie einen Befund. Die Seite beginnt damit, was falsch ist, dann folgen <strong>Wo</strong>, <strong>Gefunden</strong> und <strong>Verletzte Regel</strong>.",
+      "Lesen Sie <strong>Was DeepTest gefunden hat</strong> und den <strong>Nachweis</strong>, also den Code, auf dem der Befund beruht. Dort steht, ob der Code dem geprüften Commit entspricht oder sich nicht mit ihm vergleichen ließ.",
+      "Lesen Sie <strong>Warum es wichtig ist</strong> und <strong>Wie es behoben wird</strong>.",
+      "Prüfen Sie die <strong>Zweite Meinung</strong>. Befunde unterhalb von Hoch gehen nicht an einen zweiten Prüfer."
+    ],
+    "terms": [
+      {
+        "term": "Kritisch",
+        "meaning": "Jede Person kann es jetzt nutzen, um an Daten oder Geld zu gelangen."
+      },
+      {
+        "term": "Hoch",
+        "meaning": "Eine ernste Schwäche, die etwas Zugriff oder Können zur Nutzung braucht."
+      },
+      {
+        "term": "Mittel",
+        "meaning": "Begrenzter Schaden oder schwer zu erreichen."
+      },
+      {
+        "term": "Niedrig",
+        "meaning": "Schwächt einen Schutz, ohne einen Weg hinein zu öffnen."
+      },
+      {
+        "term": "Bestätigt",
+        "meaning": "Der Code belegt es. Bei kritischen und hohen Befunden hat auch ein zweiter Prüfer zugestimmt."
+      },
+      {
+        "term": "Wahrscheinlich",
+        "meaning": "Der Code weist darauf hin, aber ein Schritt ließ sich allein aus dem Code nicht belegen."
+      },
+      {
+        "term": "Braucht Ihre Prüfung",
+        "meaning": "DeepTest konnte nicht entscheiden. Jemand, der das System kennt, sollte es ansehen."
+      }
+    ]
+  },
+  "tickets": {
+    "title": "Einen Befund in ein Ticket verwandeln",
+    "text": [
+      "Ein Befund wird erst dann zu einem Ticket, wenn jemand eines verlangt."
+    ],
+    "steps": [
+      "Öffnen Sie den Befund.",
+      "Wählen Sie im Kopfbereich <strong>Ticket</strong>. Nessie legt auf dem Board des Sicherheitsprojekts ein Ticket an und öffnet das Board bei diesem Ticket.",
+      "Später wählen Sie bei demselben Befund <strong>Ticket öffnen</strong>, um dorthin zurückzukehren."
+    ],
+    "after": [
+      "Die Ticketspalte zeigt <strong>Zu erledigen</strong>, <strong>In Arbeit</strong> oder <strong>Behoben, nicht erneut geprüft</strong>."
+    ]
+  },
+  "coverage": {
+    "title": "Sehen, was geprüft wurde",
+    "steps": [
+      "Öffnen Sie das Projekt und wählen Sie <strong>Was geprüft wurde</strong>.",
+      "Lesen Sie <strong>Dateien</strong>. <strong>Geprüft</strong> sind Quelldateien, auf die jede Regel angewendet wurde. <strong>Zum Verständnis gelesen</strong> umfasst Konfiguration, Dokumentation und Tests, und <strong>Weggelassen</strong> umfasst Abhängigkeiten, generierten Code, Bilder und andere Dateien ohne etwas zu prüfen.",
+      "Lesen Sie <strong>Regeln</strong>. Zu jeder Regel zeigt es die Stellen, die geprüft wurden, bestanden haben, durchgefallen sind und offen blieben.",
+      "Lesen Sie <strong>Was diese Prüfung nicht sagen kann</strong>, bevor Sie ein sauberes Ergebnis als Beweis werten."
+    ]
+  },
+  "people": {
+    "title": "Festlegen, wer ein Projekt öffnen kann",
+    "steps": [
+      "Öffnen Sie das Projekt und drücken Sie die Schaltfläche <strong>Mitglieder</strong>, die zeigt, wie viele es gibt.",
+      "Um jemanden hinzuzufügen, suchen Sie die Person unter <strong>Personen, die es öffnen können</strong> und wählen Sie <strong>Zum Projekt hinzufügen</strong>.",
+      "Um jemanden zu entfernen, wählen Sie neben dessen Namen <strong>Aus Projekt entfernen</strong>. Ein Projekt muss mindestens eine Person behalten."
+    ],
+    "after": [
+      "Jede hinzugefügte Person bestätigt ihre Identität, bevor ihr das Projekt geöffnet wird. Wer hinzugefügt wurde, aber nicht bestätigt ist, sieht nur eine Seite, die um die Bestätigung seiner Identität bittet.",
+      "Der Reiter <strong>Zugriff</strong> auf der DeepTest-Startseite zeigt die unterzeichnete Vereinbarung, Ihre eigene Identität und jede Person in einem Sicherheitsprojekt, mit der Angabe, ob sie bestätigt ist."
+    ]
+  },
+  "words": {
+    "title": "Was die Begriffe bedeuten",
+    "terms": [
+      {
+        "term": "Noch nicht geprüft",
+        "meaning": "Für das Repository dieses Projekts ist noch keine Prüfung gelaufen."
+      },
+      {
+        "term": "Wird vorbereitet",
+        "meaning": "DeepTest holt das Repository und legt fest, was geprüft werden soll."
+      },
+      {
+        "term": "Wird geprüft",
+        "meaning": "Eine Prüfung läuft."
+      },
+      {
+        "term": "Beendet",
+        "meaning": "Die letzte Prüfung ist abgeschlossen."
+      },
+      {
+        "term": "Wartet auf Sie",
+        "meaning": "Die Prüfung ist angehalten und braucht etwas von Ihnen, etwa neuen Zugriff auf das Repository."
+      },
+      {
+        "term": "Angehalten",
+        "meaning": "Die Prüfung wurde angehalten."
+      },
+      {
+        "term": "Fehlgeschlagen",
+        "meaning": "Die Prüfung wurde nicht abgeschlossen."
+      }
+    ]
+  },
+  "good": {
+    "title": "Gut zu wissen",
+    "items": [
+      "DeepTest liest das Repository nur. Es schreibt nie ins Repository, öffnet keine Pull Requests und ändert keine Einstellungen. Der Code, den es liest, wird an die KI-Anbieter gesendet, die in der Vereinbarung genannt sind, und an Ihre Server sendet es nichts, außer Ihre Organisation unterzeichnet eine gesonderte Prüfgenehmigung.",
+      "Nessie speichert das Zugriffstoken verschlüsselt und verwendet es nur, um den Code für Prüfungen zu holen.",
+      "Nur die Mitglieder eines Sicherheitsprojekts sehen dessen Befunde, und jede Person muss bestätigt sein. Team- und Organisationsadministratoren außerhalb des Projekts können sie nicht sehen. Befunde erscheinen nie in der Suche, unter <strong>Kanäle</strong> oder in anderen Projekten.",
+      "Stripe behält die Fotos aus der Identitätsprüfung. Nessie erfährt nur das Ergebnis: Ihren geprüften Namen und das Datum.",
+      "Sicherheitsprojekte gehören zum ausgewählten Team. Ihre bestätigte Identität und die unterzeichnete Vereinbarung gelten für die ganze Organisation."
+    ]
+  }
+}

@@ -16,6 +16,7 @@
   "start": {
     "title": "Első lépések",
     "text": "A Nessie Adminban nyisd meg a kiválasztott csapat Weboldali ügynökök oldalát, add meg a weboldal pontos, biztonságos originjét, és másold ki a telepítőszkriptjét. Add hozzá ezt az egy szkriptet a weboldalhoz, és megjelenik a csevegő. A Nessie ugyanezt az integrációt használja a Súgó-panelében, ahol az emberek válthatnak az oldalsúgó és a Csevegés között.",
-    "setUp": "Weboldali ügynök beállítása"
+    "setUp": "Weboldali ügynök beállítása",
+    "guide": "Olvassa el a <guide>webhelyügynök beállításának és futtatásának leírását</guide>."
   }
 }

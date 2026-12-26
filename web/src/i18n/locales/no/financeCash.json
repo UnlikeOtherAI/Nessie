@@ -1,0 +1,219 @@
+{
+  "purpose": {
+    "title": "Registrer penger og ta vare på kvitteringer",
+    "text": [
+      "Kassaboken holder teamets kontoer, pengene som er registrert inn og ut av dem, og kvitteringene bak hver utgift. Den gir deg en saldo du kan sjekke mot banken."
+    ]
+  },
+  "where": {
+    "title": "Slik finner du den",
+    "text": [
+      "Åpne <strong>Økonomi</strong>, og under <strong>Inn- og utbetalinger</strong>:"
+    ],
+    "items": [
+      "<strong>Kontoer</strong> for kontoer og saldoer.",
+      "<strong>Transaksjoner</strong> for penger inn, ut og mellom kontoer. Knappene <strong>Transaksjonsmaler</strong> og <strong>Planlagte poster</strong> åpner listene for dem.",
+      "<strong>Kvitteringer</strong> for kvitteringer.",
+      "<strong>Min lønn og utlegg</strong> for å levere en egen kvittering."
+    ]
+  },
+  "before": {
+    "title": "Før du begynner",
+    "text": [
+      "Godta vilkårene for Økonomi og ha en rolle i kassaboken. Se <finance>Økonomi</finance>. En leser kan se; en regnskapsfører kan registrere og redigere.",
+      "Hvis teamet ditt har mer enn én virksomhet, viser kassaboken standardvirksomheten."
+    ]
+  },
+  "accounts": {
+    "title": "Legg til og administrer kontoer",
+    "steps": [
+      "Åpne <strong>Økonomi</strong> › <strong>Kontoer</strong> og velg <strong>Legg til konto</strong>.",
+      "Skriv inn <strong>Navn</strong>, <strong>Valuta</strong>, <strong>Dato</strong> og <strong>Åpningssaldo</strong>. Valutaen kan ikke endres senere.",
+      "Velg <strong>Legg til konto</strong>. Kontoen vises med saldoen sin.",
+      "Åpne en konto for å se <strong>Status</strong>, <strong>Åpningssaldo</strong>, <strong>Saldo</strong> og transaksjonene. For å se saldoen på en tidligere dag, sett <strong>Til og med</strong> i filtrene og bruk dem. Den vises som <strong>Saldo til og med valgt dato</strong>.",
+      "Velg <strong>Administrer konto</strong> for å <strong>Gi nytt navn til konto</strong>, <strong>Arkiver konto</strong> eller <strong>Aktiver konto igjen</strong>. Avslutt kontoens kommende planer før du arkiverer den."
+    ],
+    "after": [
+      "En arkivert konto beholder historikken og saldoen sin. Aktiver den igjen for å registrere på den på nytt."
+    ]
+  },
+  "record": {
+    "title": "Registrer penger inn, ut eller mellom kontoer",
+    "text": [
+      "En transaksjon registrerer penger som allerede er flyttet."
+    ],
+    "steps": [
+      "Åpne <strong>Økonomi</strong> › <strong>Transaksjoner</strong> og velg <strong>Registrer transaksjon</strong>. Du kan også starte fra en konto.",
+      "Velg <strong>Konto</strong> og skriv inn <strong>Dato</strong>, <strong>Beskrivelse</strong> og <strong>Beløp</strong>. Bruk et positivt beløp for penger inn og et negativt beløp for penger ut.",
+      "Hvis du vil, velg en <strong>Leverandør</strong> eller en <strong>Utgiftskvittering</strong>.",
+      "Velg <strong>Registrer transaksjon</strong>. Økonomi bekrefter at den er lagret i teamets kassabok."
+    ],
+    "after": [
+      "For penger flyttet mellom dine egne kontoer, velg <strong>Registrer overføring</strong>. Velg <strong>Konto</strong> og <strong>Målkonto</strong>, og skriv så inn <strong>Dato</strong>, <strong>Beskrivelse</strong> og <strong>Beløp</strong>. Hvis valutaene er forskjellige, skriv også inn <strong>Mottatt beløp</strong>. Et valgfritt <strong>Overføringsgebyr</strong> registreres separat som en utgift. Overføringen registrerer bare flyttingen; gjør den i banken din."
+    ]
+  },
+  "reverse": {
+    "title": "Rett en transaksjon",
+    "steps": [
+      "Åpne posten fra <strong>Transaksjoner</strong> eller fra kontoen.",
+      "Velg <strong>Reverser transaksjon</strong> eller <strong>Reverser overføring</strong>.",
+      "Skriv inn <strong>Dato</strong> og <strong>Årsak til reversering</strong> og bekreft. Økonomi legger til en motsatt post og beholder originalen."
+    ],
+    "after": [
+      "Å reversere en overføring nullstiller begge kontoene og eventuelt registrert gebyr.",
+      "Fjern først en matching mot en bankkontoutskrift, og kontroller begge kontoene ved en overføring. I en lukket periode må du åpne kontoutskriften først. Hvis posten kommer fra en kvittering, åpne kvitteringen og annuller den i stedet."
+    ]
+  },
+  "categories": {
+    "title": "Kategoriser og merk transaksjoner",
+    "text": [
+      "Kategorier sier hva pengene var til. Etiketter legger til dine egne merkelapper."
+    ],
+    "steps": [
+      "Åpne <strong>Admin</strong> › <strong>Økonomiinnstillinger</strong> › <strong>Kategorier og etiketter</strong>. Velg <strong>Legg til kategori</strong> og skriv inn et <strong>Navn</strong> og en <strong>Type</strong> (<strong>Utgift</strong>, <strong>Inntekt</strong> eller <strong>Overføringsgebyr</strong>), eller velg <strong>Legg til etikett</strong>.",
+      "Åpne en transaksjon og velg <strong>Rediger kategorier og etiketter</strong> under <strong>Kategorier og etiketter</strong>.",
+      "Velg en kategori og legg til eventuelle etiketter. For å dele beløpet mellom kategorier, velg <strong>Legg til en fordeling</strong>. Delene har samme fortegn og summerer til transaksjonsbeløpet i valutaen.",
+      "Velg <strong>Lagre klassifisering</strong>. <strong>Klassifiseringshistorikk</strong> viser tidligere verdier, og hvem som endret dem når navnet er tilgjengelig."
+    ],
+    "after": [
+      "Overføringer mellom dine egne kontoer kan få etiketter, men ikke kategorier.",
+      "I innstillingene kan du <strong>Gi nytt navn</strong>, <strong>Arkivere</strong> eller <strong>Gjenopprette</strong> en kategori eller etikett. Arkiverte beholdes på tidligere transaksjoner, men kan ikke tildeles igjen. Velg et navn for å se de matchende transaksjonene."
+    ]
+  },
+  "templates": {
+    "title": "Bruk en transaksjon på nytt med en mal",
+    "steps": [
+      "Åpne <strong>Økonomi</strong> › <strong>Transaksjoner</strong>, velg <strong>Transaksjonsmaler</strong>, og deretter <strong>Ny mal</strong>.",
+      "Velg <strong>Transaksjonstype</strong>: <strong>Inntekt</strong>, <strong>Utgift</strong> eller <strong>Overføring</strong>. Skriv inn et <strong>Navn</strong>, <strong>Konto</strong> og standardverdiene du vil bruke på nytt. En overføring har også en <strong>Målkonto</strong>.",
+      "Lagre den. Malen vises i listen.",
+      "Åpne den og velg <strong>Bruk mal</strong>. En ny post åpnes med disse verdiene. Sjekk datoen og beløpene, og registrer deretter."
+    ],
+    "after": [
+      "Åpne en mal og velg <strong>Rediger mal</strong> for å endre den, eller <strong>Arkiver mal</strong> for å fjerne den fra listen. Transaksjoner som allerede er registrert, blir."
+    ]
+  },
+  "schedules": {
+    "title": "Planlegg en gjentakende post",
+    "text": [
+      "En plan minner deg på når en post forfaller. Ingenting registreres før du bekrefter det."
+    ],
+    "steps": [
+      "Åpne <strong>Økonomi</strong> › <strong>Transaksjoner</strong>, velg <strong>Planlagte poster</strong>, og deretter <strong>Ny plan</strong>.",
+      "Velg <strong>Type planlagt transaksjon</strong> (<strong>Post</strong> eller <strong>Overføring</strong>), <strong>Konto</strong>, <strong>Beskrivelse</strong> og <strong>Beløp</strong>. For en post er et negativt beløp penger ut.",
+      "Sett første <strong>Dato</strong>, <strong>Frekvens</strong> (<strong>Dager</strong>, <strong>Uker</strong>, <strong>Måneder</strong> eller <strong>År</strong>) og <strong>Gjenta hver</strong>.",
+      "Under <strong>Slutt</strong> velger du <strong>Ingen sluttdato</strong>, <strong>På en sluttdato</strong> eller <strong>Etter et antall forekomster</strong>.",
+      "Sjekk <strong>Neste forekomster</strong> og lagre.",
+      "Når en post forfaller, åpner du planen og velger <strong>Registrer post</strong>, og bekrefter deretter beskrivelsen og beløpet. Eller velg <strong>Hopp over post</strong>."
+    ],
+    "after": [
+      "For månedlige og årlige planer tilbyr <strong>Når dagen mangler</strong> <strong>Bruk siste dag i måneden</strong> eller <strong>Hopp over den måneden</strong>. <strong>Tidssone</strong> starter som UTC; skriv inn din egen, for eksempel Europe/Oslo.",
+      "Du kan velge <strong>Rediger plan</strong> for å endre kommende datoer, <strong>Sett plan på pause</strong>, <strong>Fortsett plan</strong> eller <strong>Avbryt plan</strong>. Når du fortsetter, velg <strong>Behold missede datoer til gjennomgang</strong> eller <strong>Hopp over tidligere datoer</strong>. <strong>Forekomsthistorikk</strong> viser hva som skjedde med hver dato."
+    ]
+  },
+  "receipts": {
+    "title": "Arkiver en kvittering og registrer utgiften",
+    "steps": [
+      "Åpne <strong>Økonomi</strong> › <strong>Kvitteringer</strong> og velg <strong>Legg til kvittering</strong>.",
+      "Legg ved <strong>Originalfil</strong> med <strong>Velg fil</strong>: XML, PDF, JPEG eller PNG, opptil 10 MiB. På en telefon kan du bruke <strong>Ta bilde av kvittering</strong>. Sjekk at datoen og totalbeløpet er lesbare.",
+      "Hvis du vil, velg <strong>Les kvitteringsdetaljer</strong> for å fylle ut butikken, datoen, valutaen, totalbeløpet og trykt mva. Det bruker teamets modell, kan medføre kostnader og fungerer ikke for XML. Sjekk hver verdi.",
+      "Skriv inn <strong>Beskrivelse</strong>, <strong>Dato</strong>, <strong>Valuta</strong> og <strong>Beløp</strong> som vises på kvitteringen, pluss en eventuell <strong>Lagret leverandør</strong> og andre opplysninger, og lagre. Hvis filen allerede er arkivert, velg <strong>Åpne lagret kvittering</strong>.",
+      "Åpne den lagrede kvitteringen og velg <strong>Registrer utgift</strong>. Velg en <strong>Konto</strong> i kvitteringens valuta og <strong>Betalingsdato</strong>. Utgiften registreres, og kvitteringen flyttes til <strong>Registrert</strong>."
+    ],
+    "after": [
+      "Fanene <strong>Venter på registrering</strong>, <strong>Registrert</strong>, <strong>Annullert</strong> og <strong>Alle poster</strong> filtrerer listen. Velg originalfilen for å vise eller laste den ned. <strong>Rediger kvittering</strong> endrer en kvittering som ikke er registrert ennå.",
+      "For å angre en kvittering, fjern eventuell bankmatching, åpne den og velg <strong>Annuller kvittering</strong>. Skriv inn en <strong>Årsak</strong>, og en <strong>Korrigeringsdato</strong> hvis en utgift ble registrert. Originalen blir i <strong>Kvitteringshistorikk</strong>. Annullering krever sin egen tillatelse.",
+      "En kvittering som er knyttet til en leverandørfaktura, håndteres fra fakturaen. Se <financeSuppliers>Leverandører og fakturaer</financeSuppliers>."
+    ]
+  },
+  "lines": {
+    "title": "Del opp en kvittering",
+    "steps": [
+      "Åpne en kvittering som ikke er registrert ennå, og gå til <strong>Linjer</strong>.",
+      "Velg <strong>Legg til kvitteringslinje</strong> eller <strong>Rediger linjer</strong>.",
+      "For hver linje skriver du inn antall og enhetspris, velger om <strong>Pris på kvitteringen</strong> er <strong>Før mva</strong> eller <strong>Inkludert mva</strong>, og setter <strong>Mva-behandling</strong> og <strong>Skattesats (%)</strong>.",
+      "Lagre. Linjene må summere til kvitteringens beløp før du kan registrere eller koble utgiften."
+    ]
+  },
+  "suggest": {
+    "title": "Velg utgiftskategorien",
+    "steps": [
+      "På kvitteringen går du til <strong>Utgiftskategori</strong>.",
+      "Velg <strong>Foreslå kategori</strong> for å spørre teamets modell, og godta forslaget etter å ha sjekket det mot originalen. Eller velg <strong>Velg en kategori</strong> og deretter <strong>Lagre kategori</strong>."
+    ],
+    "after": [
+      "Kategorien brukes på utgiften når du registrerer eller kobler den. Legg til kategorier først under <strong>Admin</strong> › <strong>Økonomiinnstillinger</strong> › <strong>Kategorier og etiketter</strong>. Hvis filen ikke kan leses, eller ingen modell er tilgjengelig, velger du kategorien selv."
+    ]
+  },
+  "matching": {
+    "title": "Koble en kvittering til en utgift du allerede har registrert",
+    "steps": [
+      "Åpne en kvittering som ikke er registrert, og velg <strong>Finn en eksisterende utgift</strong>. Eller åpne en utgående utgift under <strong>Transaksjoner</strong> og velg <strong>Finn en kvittering</strong>.",
+      "Velg den matchende posten og velg <strong>Koble kvittering</strong>. Beløpet og valutaen må stemme, og hvis begge nevner en leverandør, må det være den samme."
+    ],
+    "after": [
+      "Kvitteringslinjene må summere seg, og kassaperioden må være åpen. Koblingen endrer ingen saldo eller bankmatching, og originalen blir på kvitteringen.",
+      "For å angre, åpne kvitteringen, velg <strong>Koble fra kvittering</strong> og oppgi en <strong>Årsak</strong>. For en lukket periode må du først åpne kontoutskriften igjen under <strong>Bankavstemming</strong>."
+    ]
+  },
+  "employee": {
+    "title": "Lever inn en egen kvittering",
+    "text": [
+      "Alle med tilgang til <strong>Min lønn og utlegg</strong> kan sende en kvittering til regnskapet."
+    ],
+    "steps": [
+      "Åpne <strong>Økonomi</strong> › <strong>Min lønn og utlegg</strong> og velg <strong>Legg til kvittering</strong> under <strong>Kvitteringer</strong>.",
+      "Legg ved filen og fyll inn opplysningene. Under <strong>Hvem betalte?</strong> velger du <strong>Jeg betalte selv</strong> eller <strong>Firmaet (kort eller konto)</strong>.",
+      "Velg <strong>Send til regnskapsfører</strong>. Kvitteringen viser <strong>Sendt til regnskapsfører</strong>, og deretter <strong>Godtatt</strong> eller <strong>Returnert til deg</strong>.",
+      "Hvis den blir returnert, retter du den og velger <strong>Send til regnskapsfører</strong> igjen. <strong>Tidligere innsendinger</strong> viser de tidligere opplysningene og årsaken. Originalfilen blir festet til."
+    ],
+    "after": [
+      "Hvis Økonomi ikke kan bekrefte at kvitteringen din ble lagret, velg <strong>Kontroller</strong> før du sender den igjen.",
+      "En regnskapsfører åpner <strong>Økonomi</strong> › <strong>Kvitteringer</strong> › <strong>Kvitteringer å kontrollere</strong>, og velger deretter <strong>Godta kvittering</strong> eller <strong>Returner for retting</strong> og skriver <strong>Hva må rettes?</strong>. En godtatt kvittering vises under <strong>Kvitteringer</strong>; <strong>Åpne kvittering</strong> åpner den.",
+      "For lønnsslipper, se <financePayroll>Lønn</financePayroll>."
+    ]
+  },
+  "lookup": {
+    "title": "Sjekk om en ubekreftet lagring gikk gjennom",
+    "steps": [
+      "Åpne <strong>Økonomi</strong> › <strong>Månedsavslutning</strong> og velg <strong>Slå opp en operasjon i Økonomi</strong>.",
+      "Skriv inn <strong>Operasjonsnøkkel</strong>, eller velg en av de listede nøklene for ubekreftede lagringer.",
+      "Velg <strong>Søk i poster</strong>. Økonomi viser når den ble registrert, med <strong>Åpne post</strong>, eller sier at operasjonen ikke er tilgjengelig."
+    ],
+    "after": [
+      "Knappen vises bare hvis du har teamets tillatelse til gjenoppretting av operasjoner. Du trenger også tillatelse til å se posten."
+    ]
+  },
+  "words": {
+    "title": "Hva ordene betyr",
+    "terms": [
+      {
+        "term": "Matchet",
+        "meaning": "Posten er knyttet til en linje på en kontoutskrift fra banken."
+      },
+      {
+        "term": "Ikke matchet",
+        "meaning": "Posten er ennå ikke knyttet til en linje på en kontoutskrift fra banken."
+      },
+      {
+        "term": "Venter på registrering",
+        "meaning": "En kvittering som er arkivert, men som ikke har en utgift registrert eller koblet."
+      },
+      {
+        "term": "Annullert",
+        "meaning": "En kvittering som ble kansellert. Den blir stående i registeret."
+      },
+      {
+        "term": "Forfaller",
+        "meaning": "En planlagt post som venter på at du registrerer eller hopper over den."
+      }
+    ]
+  },
+  "good": {
+    "title": "Greit å vite",
+    "items": [
+      "En administrator kan gi egen tilgang til å legge til og redigere kvitteringer, registrere utgifter og annullere kvitteringer.",
+      "Når et program eller en agent ber om å endre kassaboken, godkjenner en person det. Se <financeAgents>Xero, agenter og godkjenninger</financeAgents>.",
+      "For å sjekke regnskapet mot banken, se <financeBank>Bank og avstemming</financeBank>."
+    ]
+  }
+}

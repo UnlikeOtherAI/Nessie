@@ -69,7 +69,7 @@
       "Fylltu út <strong>Heiti</strong>, <strong>Til hvers það er</strong> og <strong>Skrifað fyrst á</strong>, og ýttu síðan á <strong>Búa til sniðmát</strong>.",
       "Skrifaðu orðalagið fyrir hverja rás. Textaskilaboð mega vera allt að 1.600 stafir; tölvupóstur hefur efnislínu og skilaboð.",
       "Ýttu á <strong>Bæta við tungumáli</strong>, eða notaðu <strong>Þýða…</strong> á fyrsta tungumálinu, til að bæta við hinum.",
-      "Fyrir WhatsApp opnarðu valmynd orðalagsins og velur <strong>Senda inn til samþykktar</strong>. Meta yfirfer sérhvert WhatsApp-orðalag áður en hægt er að hefja samtal með því."
+      "WhatsApp texti er með <strong>Senda til samþykktar</strong> í valmynd sinni. Það virkar ekki með WhatsApp númeri sem er tengt undir <channels>Rásir í Viðskiptavinum</channels>."
     ],
     "after": [
       "Hægt er líka að setja sniðmát inn í svar í Pósthólfinu með <strong>Setja inn sniðmát</strong>."
@@ -159,7 +159,7 @@
     "items": [
       "Hópur nær til að hámarki 500 manns, og enginn fær meira en einn hóp á 24 klukkustundum.",
       "Markaðssetningartextar fá línu um afskráningu og markaðstölvupóstar afskráningartengil, bætt við fyrir þig.",
-      "Þú getur sett upp WhatsApp-hópa og fengið sniðmát þeirra samþykkt, en WhatsApp-hópar eru ekki afhentir ennþá. Notaðu textaskilaboð eða tölvupóst í bili.",
+      "WhatsApp hópsendingar eru ekki afhentar enn, og WhatsApp númer sem er tengt undir <channels>Rásir í Viðskiptavinum</channels> getur ekki fengið sniðmát samþykkt. Notaðu texta eða tölvupóst í bili.",
       "Útsendingarhólfið virkar fyrir textaskilaboða- og tölvupóstrásir. Persónulegi aðstoðarmaðurinn útbýr ekki skilaboð í Útsendingarhólfinu; umboðsmaður á rásinni gerir það."
     ]
   }

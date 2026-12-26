@@ -3,7 +3,7 @@
     "title": "Hverjir geta séð innheimtu",
     "text": [
       "Opnaðu <strong>Admin</strong> → <strong>Credits and billing</strong> eða fylgdu innheimtutengli í viðvörun eða aðgangstilkynningu.",
-      "Eigendur og stjórnendur fyrirtækis geta séð reikning, inneignir, áskriftir og greiðsluferil allra teyma í fyrirtækinu. Ef þú stjórnar aðeins teymi skaltu skipta yfir í það teymi og opna <strong>Credits and billing</strong> til að sjá <strong>Team usage</strong>. Aðeins innheimtustjórar fyrirtækisins geta séð sameiginlega stöðu eða greitt."
+      "Eigendur og stjórnendur stofnunarinnar sjá reikninginn, inneignir, áskriftir og greiðslusögu fyrir öll teymi stofnunarinnar. Ef þú stýrir aðeins einu teymi skaltu skipta yfir í það teymi og opna <strong>Credits and billing</strong> til að sjá <strong>Notkun teymis</strong> þess. Eigendur og stjórnendur stofnunarinnar eru reikningsstjórar hennar: aðeins þeir sjá sameiginlega stöðu eða greiða."
     ]
   },
   "setup": {
@@ -17,11 +17,24 @@
       "Ef þú notar App Store-útgáfu Nessie skaltu opna teymið þitt í vafra til að greiða."
     ]
   },
+  "trial": {
+    "title": "Notaðu ókeypis prufuáskrift",
+    "text": [
+      "Ný stofnun byrjar með ókeypis prufuáskrift fyrir þann sem stofnar hana. Prufan nær aðeins yfir sæti hans: greidd vinna eins og gervigreind og skýjavafrar þarf samt inneignir.",
+      "Áminning undir <strong>Alerts</strong> nefnir daginn sem prufan endar og býður <strong>Greiðslur settar upp</strong>. Aðeins fólk sem sér um reikninga sér hana. Það getur lokað henni og hún kemur aftur næsta dag."
+    ],
+    "items": [
+      "Ef þú býður einhverjum meðan á prufunni stendur, endar ókeypis tímabilið. Áður en boðið virkar þarf greiðslu fyrir hvert núverandi sæti og það nýja. Þú ert spurð/ur þegar þú sendir boðið, ekki þegar því er tekið.",
+      "Þegar prufan endar án greiðslu kemur tilkynning í stað síðna teymisins þíns. Reikningsstjórar geta sett upp greiðslur þaðan; öðrum er sagt að spyrja eiganda eða stjórnanda stofnunarinnar. Vinna teymisins er vistuð.",
+      "Ókeypis dagarnir eru ekki rukkaðir síðar."
+    ]
+  },
   "seats": {
     "title": "Sæti og boð",
     "text": [
       "Kröfur um sæti fara eftir áætluninni þinni. Á áætlun með föstum sætum getur boð þurft laust sæti. Ef Nessie segir að engin séu laus skaltu hætta við ónotað boð eða hafa samband við þjónustuver til að fá fleiri sæti.",
-      "Ef greiðslu þarf til að senda eða senda boðið aftur skaltu fylgja næsta skrefi sem birtist í boðinu. Eigandi eða stjórnandi fyrirtækis getur opnað <strong>Credits and billing</strong>, lokið greiðslu og farið síðan aftur til að senda boðið aftur."
+      "Ef greiðslu þarf til að senda eða senda boðið aftur skaltu fylgja næsta skrefi sem birtist í boðinu. Eigandi eða stjórnandi fyrirtækis getur opnað <strong>Credits and billing</strong>, lokið greiðslu og farið síðan aftur til að senda boðið aftur.",
+      "Hvort þú velur fjölda sæta fer eftir áætluninni. <strong>Sæti til kaups</strong> birtist aðeins fyrir áætlun með föstum sætum. Greiðslutímabil nefnir sætin sem <strong>Föst sæti</strong> eða <strong>Sjálfvirk sæti</strong> og sýnir hversu mörg giltu yfir hvern hluta mánaðarins. <guests>Gestur</guests> notar greitt sæti, eins og hver annar meðlimur."
     ]
   },
   "credits": {
@@ -31,11 +44,36 @@
       "Þegar inneignir klárast stöðvast vinna sem þarf inneign. Notaðu <strong>Ask for credits</strong> þar sem það er í boði til að láta innheimtustjóra vita eða hafðu samband við teymisstjórnanda. Þegar inneign er tiltæk skaltu reyna aðgerðina sjálf(ur) aftur."
     ]
   },
+  "usage": {
+    "title": "Sjáðu hvað hefur verið rukkað og notað",
+    "text": [
+      "<strong>Credits and billing</strong> sýnir annað fólki sem sér um reikninga stofnunarinnar og stjórnendum teyma."
+    ],
+    "items": [
+      "Eigendur og stjórnendur stofnunarinnar sjá <strong>Reikningur hingað til</strong> með línum sínum, og <strong>Credit balance</strong> með hvaða upphæð sem er tekin frá fyrir vinnu sem er enn í gangi. Hver tala segir hvenær hún var tekin.",
+      "Til að sjá einn mánuð í smáatriðum, ýttu á <strong>View billing cycles</strong> og síðan <strong>Skoða tímabil</strong>. Þar sjást línur áskrifta, <strong>Notkunargjöld</strong> með inneignunum sem hvert þeirra notaði, opnunar- og lokastaða, og öll skjöl, þar á meðal <strong>Sundurliðun notkunar</strong> þegar hún er til.",
+      "Eigendur og stjórnendur teymis sem sjá ekki um reikninga stofnunarinnar sjá síðu með heitinu <strong>Notkun teymis</strong> fyrir teymið sem þeir eru í, með <strong>Skráð virkni</strong>, <strong>Skráð inneignanotkun</strong> eftir uppruna og <strong>Geymd inneignasaga teymis</strong>."
+    ]
+  },
   "creditBudgets": {
     "title": "Kreditfjárhagsáætlanir",
     "text": [
-      "Kreditfjárhagsáætlanir stöðva aldrei greidda vinnu; það gerir aðeins það að kreditin klárast. Kreditviðmið fyrir eina keyrslu, eða sem sjálfgefið gildi umboðsmanns, er ráðgjöf: umboðsmaðurinn reynir að halda sig innan þess og lýkur samt verkinu.",
-      "Eigendur, stjórnendur og reikningsstjórar sjá hverja fjárhagsáætlun og hvað hefur verið notað undir <strong>Admin</strong> → <strong>Operations usage</strong>. Ef eldri fjárhagsáætlun segist stöðva greidda vinnu við hámark sitt skaltu velja aðra reglu í línu hennar eða ýta á <strong>Delete</strong>."
+      "Inneignafjárhagsáætlanir stöðva aldrei greidda vinnu; aðeins það að inneignir klárist gerir það. Umboðsmaður getur haft sjálfgefið inneignarmark fyrir hverja keyrslu. Það er ráðgjöf: umboðsmaðurinn stefnir að því að halda sig innan þess og klárar samt verkið. Vefforritið hefur enga reit fyrir það, svo biddu Persónulega aðstoðarmanninn þinn að stilla það, eða notaðu tengt forrit sem má breyta umboðsmönnum.",
+      "Eigendur, stjórnendur og reikningsstjórar sjá hverja fjárhagsáætlun og hvað hún hefur eytt undir <strong>Stjórnun</strong> → <strong>Notkun aðgerða</strong>, á síðu með heitinu <strong>Notkun og takmörk</strong>. Ef eldri fjárhagsáætlun segir að hún stöðvi greidda vinnu við mörkin, getur reikningsstjóri valið <strong>Erfa</strong> eða <strong>Ekkert hámark á þessu svæði</strong> í línu hennar, eða ýtt á <strong>Eyða</strong>."
+    ]
+  },
+  "storage": {
+    "title": "Takmarkaðu geymdar skrár",
+    "text": [
+      "Geymdar skrár hafa sín eigin plássmörk, aðskilin frá inneignum. Eigendur og stjórnendur stofnunarinnar stilla þau."
+    ],
+    "steps": [
+      "Skiptu yfir í það teymi sem þú vilt, opnaðu síðan <strong>Stjórnun</strong> → <strong>Notkun aðgerða</strong> og finndu <strong>Geymslukvótar</strong>.",
+      "Hver lína sýnir hversu mikið er geymt: fyrir stofnunina, valið teymi og hvert verkefni þess teymis.",
+      "Skrifaðu takmörk í GB við hlið línu og yfirgefðu reitinn. Það vistast sjálfkrafa. Skildu hann eftir auðan fyrir ótakmarkað."
+    ],
+    "after": [
+      "Ein takmörk gilda um hverja nýja skrá: teymisins ef það hefur þau, annars verkefnisins, annars stofnunarinnar. Skrá sem myndi fara fram úr þeim mörkum er hafnað. Inneignafjárhagsáætlanir breyta ekki geymslumörkum."
     ]
   },
   "topUp": {
@@ -49,6 +87,12 @@
       "Ef tilboð breytist skaltu ýta á <strong>Review updated options</strong> og velja aftur. Ef sjálfvirk áfylling stöðvast skaltu athuga greiðslumátann og innheimtuviðvörunina fyrir næsta skref."
     ]
   },
+  "addOns": {
+    "title": "Stjórnaðu áskriftum og viðbótum",
+    "text": [
+      "Þegar <strong>Subscriptions & add-ons</strong> birtist í <strong>Credits and billing</strong> geta eigendur og stjórnendur fyrirtækis farið yfir tiltæk tilboð og núverandi áskriftir. Ef þú velur að hætta við viðbót skaltu athuga <strong>Ends</strong> og ýta síðan á <strong>Confirm cancellation</strong>."
+    ]
+  },
   "history": {
     "title": "Farðu yfir innheimtulotuna eða sæktu reikning",
     "steps": [
@@ -58,12 +102,6 @@
     ],
     "after": [
       "Ef ferillinn er enn í samræmingu skaltu ýta á <strong>Refresh history</strong> til að athuga aftur. Ef þú sérð aðskilinn feril fyrir <strong>Live billing</strong> og <strong>Sandbox · test payments</strong> skaltu velja þann sem þú þarft."
-    ]
-  },
-  "addOns": {
-    "title": "Stjórnaðu áskriftum og viðbótum",
-    "text": [
-      "Þegar <strong>Subscriptions & add-ons</strong> birtist í <strong>Credits and billing</strong> geta eigendur og stjórnendur fyrirtækis farið yfir tiltæk tilboð og núverandi áskriftir. Ef þú velur að hætta við viðbót skaltu athuga <strong>Ends</strong> og ýta síðan á <strong>Confirm cancellation</strong>."
     ]
   },
   "recovery": {

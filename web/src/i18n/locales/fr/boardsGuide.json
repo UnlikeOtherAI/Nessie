@@ -9,7 +9,7 @@
     "title": "Où les trouver",
     "items": [
       "Dans <strong>Projets</strong>, développez un projet et choisissez <strong>Tableaux</strong>. Chaque tableau est listé en dessous ; le tableau par défaut du projet s’ouvre en premier.",
-      "Sur un téléphone, ouvrez le projet ; les tableaux forment une bande en haut du tableau.",
+      "Sur un téléphone, ouvrez le projet ; les tableaux forment une bande en haut du tableau. Voir <phone>Tableaux et projets sur un téléphone</phone>.",
       "<strong>Créer</strong> → <strong>Ticket</strong> ajoute un ticket à n’importe quel projet et tableau, depuis n’importe quel endroit de l’application.",
       "La recherche d’un ticket par son titre l’ouvre sur son tableau."
     ]
@@ -38,8 +38,8 @@
   "boardSettings": {
     "title": "Réglages du tableau",
     "text": [
-      "Ouvrez un tableau et choisissez <strong>Configurer</strong> → <strong>Réglages du tableau…</strong>. Ses onglets sont <strong>Général</strong>, <strong>Colonnes</strong>, <strong>Observateurs</strong>, <strong>Libellés</strong>, <strong>Types</strong> et <strong>Sources connectées</strong>. Dans <strong>Général</strong>, vous renommez le tableau, changez son icône et choisissez <strong>Définir par défaut</strong> pour en faire le tableau sur lequel s’ouvre le projet.",
-      "Dans les réglages du tableau, ouvrez Partage et choisissez une équipe et son accès. Elle peut consulter, consulter et commenter, créer des tickets et modifier ceux attribués à chacun, ou modifier tous les tickets modifiables. Avec le droit sur ses propres tickets, chaque nouveau ticket est attribué à son auteur. Si l’attribution change ou est retirée, il peut toujours lire et commenter. Modifiez ou retirez l’accès sur la ligne de l’équipe. Le tableau partagé apparaît dans le répertoire des projets."
+      "Ouvrez un tableau et choisissez <strong>Configurer</strong> → <strong>Paramètres du tableau…</strong>. Ses onglets sont <strong>Général</strong>, <strong>Colonnes</strong>, <strong>Observateurs</strong>, <strong>Libellés</strong>, <strong>Types</strong>, <strong>Sources connectées</strong> et <strong>Partage</strong>. Dans <strong>Général</strong>, vous renommez le tableau, changez son icône et choisissez <strong>Définir par défaut</strong> pour en faire le tableau qui s’ouvre avec le projet.",
+      "Un invité ne voit pas l’onglet <strong>Partage</strong>. Voir <share>Partager un tableau avec une autre équipe</share> pour savoir ce que fait cet onglet."
     ]
   },
   "columns": {
@@ -156,7 +156,7 @@
     ],
     "after": [
       "Les vérifications ne déplacent jamais un ticket : vous pouvez le passer en Terminé avec des vérifications encore décochées. Un lien vers un document l’ouvre dans Documents, où un fichier peut être téléchargé ; un lien ne donne à personne l’accès à un document qu’il ne pouvait pas ouvrir avant.",
-      "Un flux de travail est plus strict. Il ne peut pas faire passer un ticket à Terminé tant qu’une vérification n’est pas cochée, sauf si cela a été autorisé dans le flux avec un motif, publié sur le ticket. Les vérifications qui contrôlent le site en ligne retiennent le ticket hors de Terminé pour tout le monde tant qu’elles ne réussissent pas."
+      "Un workflow est plus strict. Il ne peut pas déplacer un ticket vers Terminé tant qu’une évaluation n’est pas cochée, sauf si le workflow l’autorise avec une raison, publiée sur le ticket. Les évaluations qui vérifient le site en ligne empêchent le ticket d’atteindre Terminé pour tout le monde tant qu’elles ne réussissent pas. <live>La vérification en conditions réelles</live> explique comment les configurer."
     ]
   },
   "finish": {
@@ -312,5 +312,77 @@
       "alt": "L’onglet Général des réglages du tableau avec le nom du tableau, l’icône, une note indiquant qu’il s’agit du tableau par défaut, la section Project Manager avec un bouton Configurer avec le Project Manager, et Supprimer le tableau.",
       "caption": "Réglages du tableau → Général, où se trouve le Project Manager."
     }
+  },
+  "shareBoard": {
+    "title": "Partager un tableau avec une autre équipe",
+    "text": [
+      "Les équipes sont séparées : une autre équipe ne voit rien de la vôtre, sauf si quelqu’un la partage. Vous partagez un tableau à la fois, volontairement, avec une autre équipe dont vous faites partie. Cette équipe reçoit ce tableau seul, et non le projet ni ses autres tableaux."
+    ],
+    "steps": [
+      "Ouvrez le tableau et choisissez <strong>Configurer</strong> → <strong>Paramètres du tableau…</strong> → <strong>Partage</strong>. Si vous voyez le tableau sans pouvoir modifier ses paramètres, choisissez <strong>Configurer</strong> → <strong>Partage</strong>.",
+      "Choisissez <strong>Partager avec une première équipe</strong>, ou <strong>Partager le tableau</strong> si le tableau est déjà partagé.",
+      "Sous <strong>Équipe</strong>, choisissez une équipe. La liste contient les autres équipes dont vous faites partie, y compris celles d’autres organisations.",
+      "Sous <strong>Accès</strong>, choisissez ce que cette équipe peut faire.",
+      "Choisissez <strong>Partager le tableau</strong>. L’équipe apparaît sous <strong>Équipes ayant accès</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Peut voir",
+        "meaning": "Lire le tableau, ses tickets et leurs commentaires."
+      },
+      {
+        "term": "Peut voir et commenter",
+        "meaning": "Ajouter aussi des commentaires aux tickets."
+      },
+      {
+        "term": "Peut créer et modifier ses propres tickets",
+        "meaning": "Créer aussi des tickets, qui sont attribués à celui qui les crée, et modifier le titre, la description, la colonne et la priorité des tickets qui leur sont attribués. Sur les autres tickets, y compris un ticket réattribué ou non attribué, ils peuvent voir et commenter."
+      },
+      {
+        "term": "Peut modifier",
+        "meaning": "Créer aussi des tickets et modifier le titre, la description, la colonne et la priorité de tout ticket modifiable depuis un tableau partagé."
+      }
+    ],
+    "after": [
+      "Pour modifier ou supprimer l’accès, choisissez <strong>Modifier l’accès</strong> à côté de l’équipe, sélectionnez un autre niveau ou <strong>Aucun accès</strong>, puis choisissez <strong>Enregistrer</strong>.",
+      "Seule l’équipe propriétaire du tableau peut modifier le partage, et vous devez en être membre à part entière, pas invité. Toute personne qui peut ouvrir le projet peut accorder <strong>Peut voir</strong>. Les trois autres niveaux demandent la permission de modifier les tableaux du projet."
+    ]
+  },
+  "sharedBoard": {
+    "title": "Ouvrir un tableau partagé avec votre équipe",
+    "steps": [
+      "Passez à l’équipe avec laquelle le tableau a été partagé, puis choisissez <strong>Projets</strong> → <strong>Parcourir tous les projets</strong>.",
+      "Sous <strong>Tableaux partagés avec cette équipe</strong>, choisissez le tableau. La section n’apparaît que lorsqu’un élément a été partagé.",
+      "Vérifiez le libellé à côté du nom du tableau, qui indique votre niveau d’accès. La petite image montre l’équipe d’où vient le tableau.",
+      "Choisissez un ticket pour le lire. Avec le bon accès, vous pouvez commenter, le modifier ou choisir <strong>Nouvelle tâche</strong>."
+    ],
+    "after": [
+      "Un tableau partagé s’affiche sous forme de liste, tickets archivés compris. Un ticket affiche son titre, sa description, sa colonne, sa priorité et ses commentaires. Les personnes assignées, les libellés, les types, les pièces jointes et les documents liés ne sont pas affichés.",
+      "Certains tickets ne peuvent être que lus : les tickets archivés, qui ne reçoivent pas non plus de commentaires, les tickets liés à GitHub, Jira, Linear ou Trello, et les tickets qui ont reçu une approbation ou une étape de workflow. Un ticket qui demande une <live>vérification en conditions réelles</live> ne peut pas passer à Terminé tant que la vérification n’a pas réussi.",
+      "Le projet lui-même reste fermé à votre équipe. Les invités de votre équipe n’obtiennent pas les tableaux partagés."
+    ]
+  },
+  "clientTicket": {
+    "title": "Un ticket issu d’une conversation Clients",
+    "text": [
+      "Un ticket créé à partir d’une conversation avec un client indique <strong>Créé à partir d’une conversation Clients</strong>. <strong>Ouvrir la conversation</strong> à côté vous y mène, si vous êtes autorisé à lire cette conversation."
+    ],
+    "after": [
+      "Pour en créer un, voir <clients>Transformer une conversation en ticket</clients>."
+    ]
+  },
+  "phone": {
+    "title": "Tableaux et projets sur un téléphone",
+    "text": [
+      "Les applications iPhone et Android ont leurs propres écrans pour les projets et les tableaux."
+    ],
+    "items": [
+      "Choisir un projet dans <strong>Projets</strong> ouvre son tableau sur un téléphone, et sa <strong>Vue d’ensemble</strong> sur une tablette. Les onglets en haut passent d’une section du projet à l’autre, y compris <strong>Vue d’ensemble</strong>, <strong>Tableaux</strong>, <strong>Docs</strong>, <strong>Tableaux de bord</strong> et <strong>Paramètres</strong>.",
+      "Lorsqu’un projet compte plus d’un tableau, leurs noms se trouvent au-dessus des tickets. Dans les vues en cartes et en lignes, choisissez <strong>Tout</strong> ou le nom d’une colonne en dessous pour réduire la liste à cette colonne.",
+      "Le bouton plus ajoute un ticket. En haut du tableau, vous pouvez le filtrer, ouvrir <strong>Paramètres du tableau…</strong>, et ouvrir un menu pour synchroniser les sources connectées, archiver les tickets terminés, voir les membres du projet et <strong>Nouveau tableau…</strong>. Les entrées affichées dépendent du tableau et de votre accès.",
+      "Un ticket s’ouvre dans une feuille. Après avoir modifié son titre ou sa description, choisissez <strong>Enregistrer</strong>.",
+      "Les paramètres du tableau ont les mêmes onglets que sur le web. Les paramètres du projet proposent <strong>Général</strong>, <strong>Personnes</strong>, <strong>Tableaux</strong>, <strong>Champs</strong>, <strong>Ordinateurs</strong> et <strong>Vérification en conditions réelles</strong>.",
+      "Les tableaux partagés avec votre équipe sont listés sous <strong>Tableaux partagés avec cette équipe</strong> sur l’écran <strong>Tous les projets</strong>."
+    ]
   }
 }

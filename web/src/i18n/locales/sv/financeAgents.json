@@ -1,0 +1,150 @@
+{
+  "purpose": {
+    "title": "Vad agenter och anslutna program kan göra med Finance",
+    "text": [
+      "Agenter i Nessie kan förbereda ekonomiskt arbete från din post, dina filer och ditt bokföringssystem. Ett program du ansluter, till exempel Claude eller ChatGPT, kan läsa dina Finance-uppgifter och förbereda ändringar. Allt som binder pengar väntar på en person, om du inte har gett ett program rätt att besluta om godkännanden åt dig."
+    ]
+  },
+  "where": {
+    "title": "Så hittar du det",
+    "items": [
+      "Begäran om godkännande finns på Finance-sidan för posten den skulle ändra. Se <approvals>Granska och godkänn en begäran</approvals>.",
+      "Agenten <strong>CFO</strong> finns under <strong>Admin</strong> › <strong>Agenter</strong> › <strong>Inbyggd</strong>.",
+      "Xero finns under <strong>Apps</strong> › <strong>Xero</strong>."
+    ]
+  },
+  "before": {
+    "title": "Innan du börjar",
+    "text": [
+      "Godkänn villkoren för Finance och kontrollera din åtkomst till Finance. Se <finance>Finance: börja här</finance>. En agent eller ett program får aldrig mer åtkomst än personen det handlar för."
+    ]
+  },
+  "approvals": {
+    "title": "Granska och godkänn en begäran",
+    "text": [
+      "När ett anslutet program förbereder en penningpost, ett godkännande eller ett utfärdat dokument ändras inget förrän en person har godkänt det. Programmet ger oftast en länk till begäran."
+    ],
+    "items": [
+      "<strong>Godkännanden i kassaboken</strong>: under <cash>Konton, Transaktioner, transaktionen, kvittot eller den schemalagda posten</cash>, och under <bank>banksaldoavstämning</bank> för begäran om kontoutdrag och matchning.",
+      "<strong>Godkännanden av leverantörsskulder</strong>: på <suppliers>leverantören eller fakturan</suppliers>.",
+      "<strong>Godkännanden i huvudboken</strong>: i <ledger>huvudboken</ledger>.",
+      "Fakturor, kreditnotor, underlag, utskick av en PDF, mottagna betalningar, allokeringar, återbetalningar, tvister, utfärdaren och nummerserierna: på <invoicing>sidan för det utkastet, dokumentet, betalningen eller utfärdarinställningen</invoicing>.",
+      "Ägarskap för Xero-bokföringen: under <strong>Ägarskapsbegäranden</strong> i <strong>Apps</strong> › <strong>Xero</strong> › <strong>Översikt</strong>."
+    ],
+    "after": [
+      "Öppna begäran och kontrollera beloppen, konton, datum, leverantören eller kunden och filerna den visar. Välj <strong>Godkänn</strong> för att genomföra den, eller <strong>Neka</strong>. Begäran visar då <strong>Godkänt</strong> eller <strong>Avvisad</strong>. En som återkallats eller låg för länge visar <strong>Avbrutet</strong> eller <strong>Utgången</strong>.",
+      "Att godkänna kräver samma Finance-behörighet som att göra åtgärden själv. Att godkänna en överföring uppdaterar bara kassaboken och skickar inga pengar."
+    ]
+  },
+  "connectXero": {
+    "title": "Anslut Xero",
+    "text": [
+      "Xero är valfritt: Finance i Nessie fungerar utan det. Anslut det när du vill att en agent ska arbeta i din Xero-bokföring."
+    ],
+    "steps": [
+      "Öppna <strong>Apps</strong> › <strong>Xero</strong> och välj <strong>Anslut</strong>.",
+      "Logga in i Xero själv och välj organisationen.",
+      "Öppna agenten som ska använda Xero och tillåt de Xero-verktyg den behöver på fliken <strong>Verktyg</strong>."
+    ],
+    "after": [
+      "Xero-verktygen läser organisationen, kontoplanen, skattesatser, kontakter och leverantörsfakturor. De kan skapa kontakter, skapa och ändra utkast till leverantörsfakturor och bifoga en fil på upp till 10 MB till en faktura. Verktygen godkänner eller betalar inte fakturor. Vid en delad anslutning loggar varje person in med sitt eget Xero-konto."
+    ]
+  },
+  "books": {
+    "title": "Ange vilket team som äger Xero-bokföringen",
+    "text": [
+      "En ägarförklaring reserverar en Xero-organisations försäljningsposter för ett Nessie-team. Den ger inte någon rätt att läsa eller ändra posterna, och agenter behöver den inte för att använda Xero-verktygen. Du behöver behörigheterna Finance-bokföring Visa och Admin för teamet. Saknar du dem erbjuder sidan <strong>Åtkomstregler</strong>."
+    ],
+    "steps": [
+      "Öppna <strong>Apps</strong> › <strong>Xero</strong> › <strong>Översikt</strong> och välj <strong>Anslutning</strong> under <strong>Ägarskap för bokföringen</strong>.",
+      "Välj <strong>Granska ägarskap</strong> och kontrollera teamet, Xero-bokföringen och anslutningen.",
+      "Bocka i <strong>Jag bekräftar att alla relevanta försäljningsposter i dessa Xero-böcker tillhör detta Nessie-team.</strong> Välj <strong>Spara förklaring</strong> och sedan <strong>Bekräfta ägarskap</strong>."
+    ],
+    "after": [
+      "Bara ett Nessie-team i en installation kan ha samma Xero-bokföring. <strong>Avsluta förklaring</strong> avslutar den; historiken sparas."
+    ]
+  },
+  "cfo": {
+    "title": "Sätt CFO-agenten i arbete",
+    "text": [
+      "<strong>CFO</strong> är en inbyggd agent för bokföring. Den bygger upp och håller ett företags böcker uppdaterade utifrån verkliga underlag, till exempel post, orderhistorik från butiker och det bokföringssystem du ansluter. Den är inte revisor eller skatterådgivare."
+    ],
+    "steps": [
+      "Öppna <strong>Admin</strong> › <strong>Agenter</strong> › <strong>Inbyggd</strong>, välj <strong>CFO</strong> och <strong>Öppna konversation</strong>.",
+      "Säg vilket företag, vilken period, vilket bokföringssystem och vilka länder arbetet gäller.",
+      "Svara på om du bara vill ha utkast, som förbereder underlag för dig att granska, eller full förberedelse av underlag, som också utför de bokföringssteg du godkänner.",
+      "Svara på dess frågor när de kommer. Den skriver ned dina beslut i en regelbok så att den inte frågar två gånger, och för ett register över varje köp."
+    ],
+    "after": [
+      "CFO slår upp de gällande reglerna för ditt land innan den börjar och antecknar sina källor. Den låter en andra agent räkna om sina siffror innan den använder dem. Innan någon betalning visar den mottagaren, beloppet, valutan, kontot och syftet och väntar på ditt svar. Det är en instruktion den följer, inte ett lås i programmet, så kontrollera vad den har åtkomst till. Den loggar inte in som dig och lämnar inte skattedeklarationer. Det gör du eller din revisor.",
+      "För att ge den generella regler, publicera ett dokument som heter <strong>finance.md</strong> i ett dokumentutrymme som ditt team kan se. En <strong>finance.md</strong> i ett projekt väger tyngre än teamets. Håll den kort: bara början av ett långt dokument läses in."
+    ]
+  },
+  "files": {
+    "title": "Fråga en agent om dina ekonomisiffror",
+    "text": [
+      "Agenter i Nessie, även CFO, kan inte läsa eller ändra posterna på Ekonomi-sidorna. Ge dem en fil."
+    ],
+    "steps": [
+      "Öppna <strong>Ekonomi</strong> › <strong>Rapporter</strong>, välj perioden och tryck på <strong>Använd period</strong>.",
+      "Under <strong>Revisorsexport</strong> väljer du <strong>Frys export</strong> och laddar sedan ned <strong>CSV</strong>.",
+      "Bifoga filen i en privat konversation med agenten och ställ din fråga, till exempel vilka fakturor som är förfallna eller en sammanställning per leverantör."
+    ],
+    "after": [
+      "Exporten täcker perioden du valde och listar de delar som lämnats utanför, så ange vilken period du menar. Alla som kan läsa konversationen kan öppna filen."
+    ]
+  },
+  "programs": {
+    "title": "Använd Ekonomi från ett anslutet program",
+    "text": [
+      "Anslut Claude, ChatGPT eller ett annat program enligt beskrivningen i <connect>Anslut en app till Nessie</connect>. Det arbetar i ett team åt gången, som du."
+    ],
+    "terms": [
+      {
+        "term": "Läs Ekonomi",
+        "meaning": "Programmet kan läsa kassaboken, kvitton, kontoutdrag, rapporter, fakturautkast, fakturor, kreditnotor och betalningar som dina behörigheter tillåter. Kunduppgifter kräver dessutom <strong>Läs Clients</strong>."
+      },
+      {
+        "term": "Förbered poster i Ekonomi",
+        "meaning": "Det kan spara kvitton, leverantörer, kategorier, schemalagda poster, matchningar, rapportinställningar, exporter och fakturautkast, och förbereda begäranden som du ska godkänna."
+      },
+      {
+        "term": "Besluta godkännanden åt dig",
+        "meaning": "Det kan godkänna eller neka begäranden i ditt namn, även begäranden om Ekonomi. Låt det vara avstängt om du vill godkänna varje penningpost själv."
+      }
+    ],
+    "after": [
+      "Med bara Läs Ekonomi och Förbered poster i Ekonomi stannar följande hos en person: registrering av pengar, bokning eller makulering av ett kvitto, godkännande av ett kontoutdrag, leverantörsfakturor och deras betalningar, huvudboksposter och periodavslut, samt utfärdande och utskick av fakturor. Programmet öppnar en begäran för dem.",
+      "En webbläsarassistent på en Ekonomi-sida kan bara se sidans titel och Ekonomi-navigeringen, inte dina poster."
+    ]
+  },
+  "words": {
+    "title": "Vad orden betyder",
+    "terms": [
+      {
+        "term": "Väntar",
+        "meaning": "Väntar på en persons beslut."
+      },
+      {
+        "term": "Godkänt",
+        "meaning": "En person godkände och ändringen gjordes."
+      },
+      {
+        "term": "Avvisad",
+        "meaning": "Begäran nekades; ingenting ändrades."
+      },
+      {
+        "term": "Utgången",
+        "meaning": "Ingen beslutade i tid."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bra att veta",
+    "items": [
+      "Ekonomiposter hör till det valda teamet, och ingen begäran går över till ett annat team.",
+      "Nessie flyttar inga pengar. Att registrera en betalning eller godkänna en överföring ändrar bara böckerna.",
+      "Kontrollera siffror som en agent tar fram innan du litar på dem eller skickar dem vidare."
+    ]
+  }
+}

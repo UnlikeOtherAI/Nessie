@@ -23,7 +23,7 @@ test('every Finance article renders the example and points readers to their lang
     const balance = new Intl.NumberFormat(tag, { style: 'currency', currency: 'GBP', maximumFractionDigits: 0 }).format(73)
     assert.ok(markup.includes(`<bdi>${balance}</bdi></output>`), code)
     assert.equal(markup.match(/type="checkbox"/g)?.length, 2, code)
-    assert.ok(markup.includes(`href="${localizePath('/docs/clients#team-finance', code)}"`), code)
+    assert.ok(markup.includes(`href="${localizePath('/docs/finance', code)}"`), code)
     assert.ok(markup.includes(`href="${localizePath('/contact', code)}"`), code)
     assert.ok(copy.rollout.trim() && copy.example.title.trim(), code)
   }

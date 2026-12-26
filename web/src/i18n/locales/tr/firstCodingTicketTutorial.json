@@ -1,0 +1,69 @@
+{
+  "goal": {
+    "title": "Ne yapacaksınız",
+    "text": [
+      "Bir kafenin web sitesinde küçük bir değişiklik için bir talep yazacak, bir ajanın bilgisayarınızda bunun için bir kodlama oturumu başlatmasını sağlayacak ve geri gelen çekme isteğini (pull request) inceleyeceksiniz. Oturumu projenin kanalından kendiniz başlatırsınız; böylece bir ajanın talepleri denetimsiz işlemesine izin vermeden önce her adımı görürsünüz."
+    ],
+    "items": [
+      "Ekibe bağlı, kendi bilgisayarınız; üzerinde kafe web sitesinin deposu olmalı. Bkz. <computer>Bir Nessie Bilgisayarı bağlayın ve bir ajanın onu kullanmasına izin verin</computer>.",
+      "Bu bilgisayarda çalışan <t3>T3 Code</t3>; Claude Code ya da Codex ile oturum açılmış ve depo bir proje olarak eklenmiş. Bilgisayar ayrıca bir dalı gönderebilmeli ve GitHub ya da Forgejo üzerinde bir çekme isteği açabilmelidir.",
+      "Bir panosu olan bir proje; üyesi olduğunuz ve düzenleyebildiğiniz. Bkz. <project>Panoda iş planlayın</project>.",
+      "Ekiple paylaşılan bir ajan; projenin <channels>kanalına</channels> eklenmiş ve bilgisayarında <computers>Ajanlar sekmesinde</computers> izin verilmiş. Bu eğitimde ona <strong>CTO</strong> denir. Bkz. <agent>İlk ajanınızı oluşturun</agent>.",
+      "Projede doğrulanmış bir depo webhook'u. Bu olmadan Nessie bir T3 Code oturumu başlatmaz. Kurmak için bir kuruluş sahibi ya da yöneticisi ve bir talebe bağlı mevcut bir çekme isteği gerekir: <repository>GitHub ya da Forgejo incelemelerini bir kodlama oturumuna geri gönderin</repository> adımlarını izleyin."
+    ]
+  },
+  "write": {
+    "title": "1. Talebi yazın",
+    "steps": [
+      "Projenin panosunu açın ve <strong>Yeni görev</strong> düğmesine basın. Yeni talep penceresi açılır.",
+      "<strong>Başlık</strong> alanına <strong>Pazar açılış saatlerini ekle</strong> yazın.",
+      "<strong>Açıklama</strong> alanına şunu yazın: “Açılış saatleri sayfasında Pazar için 10:00 ile 16:00 arasını göster. Hafta içi saatlerini olduğu gibi bırakın.”",
+      "<strong>Görev oluştur</strong> düğmesine basın. Talep, panoda projenizin kısaltması ve bir sayıdan oluşan bir numarayla görünür, örneğin <strong>CAF-1</strong>."
+    ]
+  },
+  "start": {
+    "title": "2. İşe başlayın",
+    "steps": [
+      "Projenin kanalını açın ve mesaj kutusundaki <strong>Bir bilgisayarda çalıştır</strong> düğmesine basın. Aynı adlı bir pencere açılır.",
+      "<strong>Ajan</strong> altında <strong>CTO</strong> seçin. <strong>Neler yapabilir</strong> altında <strong>Bu bilgisayardaki yerel uygulamalar</strong> seçeneğini seçin, <strong>Bilgisayar</strong> altında <strong>Özel bilgisayar</strong> seçin.",
+      "<strong>Talimat</strong> alanına şunu yazın: “CAF-1 talebini oku. Değişikliği yapmak için kafe web sitesi deposunda bir T3 Code oturumu başlat, testleri çalıştır ve CAF-1 adını içeren bir çekme isteği aç. Çekme isteğinin adresini bana söyle.” Kendi talep numaranızı kullanın.",
+      "<strong>Bilgisayar çalıştırmasını başlat</strong> düğmesine basın. Talimatınız kanalda görünür ve ajan oturumu başlattıktan sonra yanıt verir."
+    ]
+  },
+  "follow": {
+    "title": "3. Kodlama oturumunu izleyin",
+    "steps": [
+      "Kenar çubuğunda <strong>Dev</strong> bölümünü açın ve menüsünde <strong>T3 Sessions</strong> seçeneğine basın. Yeni oturum, projenin ve işin adıyla listelenir.",
+      "Oturumu açın. Aldığı talimatları, kodlama ajanının yazdığını ve çalıştırdığı her aracı görürsünüz. Çekme isteğini bildirene kadar bekleyin."
+    ],
+    "after": [
+      "Oturum onay ya da bir gizli bilgi isterse, onu T3 Code içinde açın ve orada yanıtlayın. Ona daha fazla talimat vermek için mesaj alanına yazın ve <strong>Gönder</strong> düğmesine basın."
+    ]
+  },
+  "review": {
+    "title": "4. Çekme isteğini inceleyin",
+    "steps": [
+      "Ajanın ya da oturumun verdiği adresteki çekme isteğini GitHub ya da Forgejo üzerinde açın. Değişen dosyaları ve kontrollerinin sonuçlarını okuyun.",
+      "Bir şeyin değişmesi gerekiyorsa, oturuma neyin değişmesi gerektiğini yazan bir mesaj gönderin ve yeniden göndermesini bekleyin. Memnun kaldığınızda çekme isteğini onaylayın ve birleştirin.",
+      "Panodaki talebi açın, çekme isteğinin adresini yorum kutusuna yapıştırın ve <strong>Yayımla</strong> düğmesine basın. Sonra talebi <strong>Tamamlandı</strong> sütununa sürükleyin."
+    ]
+  },
+  "check": {
+    "title": "Çalıştığını kontrol edin",
+    "text": [
+      "Birleştirilmiş çekme isteği Pazar saatlerini gösteriyorsa ve talebinizin adını taşıyorsa, talep <strong>Tamamlandı</strong> durumundaysa işe yaramıştır."
+    ],
+    "items": [
+      "Ajan, bir depo webhook'unu doğrulayıp etkinleştirmenizi söylüyor. En üstteki listedeki webhook eksik ya da duraklatılmış: <repository>webhook adımlarını</repository> izleyin ve tetikleyicide <strong>Resume</strong> seçeneğini seçin.",
+      "Ajan, T3 Code'un çalışmadığını ya da bir kopyayı (checkout) bulamadığını söylüyor. Bilgisayarda T3 Code'u açın, deponun projelerinden biri olduğundan emin olun ve <strong>Bir bilgisayarda çalıştır</strong> düğmesine yeniden basın."
+    ]
+  },
+  "next": {
+    "title": "Sırada ne var",
+    "items": [
+      "<devTickets>Talep çalışmasını Dev bölümünde izleyin</devTickets>.",
+      "<unattended>Siz uzaktayken bir ajanın talepleri işlemesine izin verin</unattended>.",
+      "<factory>Bağımsız inceleme içeren bir iş akışı kurun</factory>."
+    ]
+  }
+}

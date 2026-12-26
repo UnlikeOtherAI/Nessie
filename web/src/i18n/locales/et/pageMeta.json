@@ -2,6 +2,14 @@
   "docs": {
     "sidebar": "Dokumentatsioon",
     "categories": {
+      "tutorials": {
+        "label": "Õpetused",
+        "summary": "Samm-sammulised juhendid esimeste tööde kohta, mida uus meeskond Nessie’s teeb."
+      },
+      "chat": {
+        "label": "Tiimivestlus",
+        "summary": "Suhtle kanalites ja otsesõnumites, helista üksteisele ning hoia kursis posti ja lugemata vestlustega."
+      },
       "agents": {
         "label": "Agendid",
         "summary": "Loo agente, vestle nendega ja pane nad tööle ajastuste ja sündmuste järgi."
@@ -18,13 +26,21 @@
         "label": "Kliendid ja müük",
         "summary": "Vasta klientidele kõigis kanalites, halda CRM-i ja saada sõnumeid loenditele."
       },
+      "finance": {
+        "label": "Rahandus",
+        "summary": "Pea kassaraamatut, saada arveid, maksa tarnijatele, käivita palgaarvestus ja sulge kuu."
+      },
       "computers": {
         "label": "Arvutid",
         "summary": "Anna agentidele päris arvuti ja käita neid mudelitel, mis sul juba on."
       },
+      "admin": {
+        "label": "Administreerimine",
+        "summary": "Halda oma organisatsiooni inimesi, meeskondi, turvalisust, tehisintellekti mudeleid ja arveldust."
+      },
       "connect": {
         "label": "Paigaldamine ja ühendamine",
-        "summary": "Paigalda Nessie, kasuta selle API-t ning ühenda ChatGPT, Claude ja MCP tööriistad."
+        "summary": "Paigalda Nessie, tutvu selle kasutamisega, kasuta selle API-d ning ühenda ChatGPT, Claude ja MCP tööriistad."
       }
     },
     "menu": {
@@ -51,6 +67,11 @@
       "navLabel": "CRM ja kliendikanalid",
       "title": "CRM ja kõik kliendikanalid koos teie agentidega",
       "summary": "Üks CRM inimestele ja agentidele koos veebivestluse, tekstisõnumite, Facebooki, Instagrami, ühiste postkastide, uudiskirjade ja sotsiaalmeediaga."
+    },
+    "teamFinance": {
+      "navLabel": "Meeskonna rahandus",
+      "title": "Pidage meeskonna raamatupidamist Nessie Financega",
+      "summary": "Vaadake, kui palju klient veel võlgu on, leidke kulu juurde kuitt ja kontrollige raamatuid pangaväljavõttega."
     },
     "employees": {
       "navLabel": "Digitöötajad",
@@ -197,11 +218,6 @@
       "title": "Sünkroonige dokumendid arvutiga",
       "summary": "Hoidke meeskonna dokumentide koopiat oma arvuti kaustas, sünkroonituna mõlemas suunas."
     },
-    "teamFinance": {
-      "navLabel": "Meeskonna rahandus",
-      "title": "Pidage meeskonna raamatupidamist Nessie Financega",
-      "summary": "Vaadake, kui palju klient veel võlgu on, leidke kulu juurde kuitt ja kontrollige raamatuid pangaväljavõttega."
-    },
     "sharedDocuments": {
       "navLabel": "Jagatud dokumendid",
       "title": "Jagatud dokumendid, millega teie agendid saavad töötada",
@@ -296,6 +312,226 @@
       "navLabel": "Postkast",
       "title": "E-post ja lugemata sõnumid Postkastis",
       "summary": "Ühenda postkastid, korrasta ja vasta kirjadele, saa vastustega järjele ja tee sõnumitest tööd."
+    },
+    "financeGuide": {
+      "navLabel": "Rahandus",
+      "title": "Pea oma meeskonna rahaarvestust",
+      "summary": "Ava Rahandus, nõustu tingimustega, vali, kes raamatuid kasutada tohib, ja seadista oma ettevõtted."
+    },
+    "financeCash": {
+      "navLabel": "Kassaraamat",
+      "title": "Salvesta raha ja hoia kviitungeid",
+      "summary": "Lisa kontod, salvesta tehingud, lisa kviitungid, kasuta malle ja ajakavasid ning paranda vead."
+    },
+    "financeBank": {
+      "navLabel": "Pank ja vastendamine",
+      "title": "Kontrolli oma raamatuid panga vastu",
+      "summary": "Ühenda pank, et vaadata saldosid, importida väljavõtteid, vastendada read ja sulgeda periood."
+    },
+    "financeSuppliers": {
+      "navLabel": "Tarnijad ja arved",
+      "title": "Jälgi tarnijaarveid ja seda, mida oled võlgu",
+      "summary": "Lisa tarnijad, salvesta arved, maksed ja kreeditarved ning vaata, mis on tähtajaks."
+    },
+    "financeInvoicing": {
+      "navLabel": "Arved ja maksed",
+      "title": "Esita kliendile arve ja salvesta, mida ta maksis",
+      "summary": "Seadista oma väljastaja andmed, väljasta nummerdatud arved ja kreeditarved, salvesta maksed ning vaata, mida iga klient võlgneb."
+    },
+    "financeLedger": {
+      "navLabel": "Pearaamat ja aruanded",
+      "title": "Pea raamatuid, koosta aruandeid ja sulge kuu",
+      "summary": "Seadista pearaamat, kanna kirjed sisse, vaata raha- ja raamatupidamisaruandeid ning saada raamatupidajale kuu kirjed."
+    },
+    "financePayroll": {
+      "navLabel": "Palgaarvestus",
+      "title": "Palgaarvestus",
+      "summary": "Seadista tööandjad ja palgarollid, käivita ja kinnita palgad, väljasta palgalehed ja salvesta, kes on makstud."
+    },
+    "financeCompliance": {
+      "navLabel": "Vastavus ja registrid",
+      "title": "Jälgi esitamistähtaegu ja registrimuudatusi",
+      "summary": "Pea iga ettevõtte esitamistähtaegu ja meeldetuletusi, jälgi riiklikke registreid ning vaata, mida iga riik nõuab."
+    },
+    "financeAgents": {
+      "navLabel": "Agendid ja kinnitused",
+      "title": "Kasuta agente ja ühendatud programme koos rahandusega",
+      "summary": "Kinnita, mida programm pakub, ühenda Xero, lase CFO agendil tööle asuda ja kasuta rahandust Claude’ist või ChatGPT-st."
+    },
+    "channelsGuide": {
+      "navLabel": "Kanalid ja sõnumid",
+      "title": "Suhtle oma meeskonnaga kanalites ja otsesõnumites",
+      "summary": "Loo kanaleid ja liitu nendega, saada otsesõnumeid, vasta lõimedes ja vali, kuidas agendid vastavad."
+    },
+    "callsGuide": {
+      "navLabel": "Kõned",
+      "title": "Alusta kõnesid ja vasta neile",
+      "summary": "Helista vestluse inimestele, vasta kõnedele või keeldu neist ning vali Google Meet, Jitsi või Microsoft Teams."
+    },
+    "workflowsGuide": {
+      "navLabel": "Töövood",
+      "title": "Käivita kindel sammude jada töövoo abil",
+      "summary": "Joonista, testi, paigalda ja käivita töövoogusid Nessie’s, käivita need automaatselt ning paranda ebaõnnestunud käivitus."
+    },
+    "taskSetsGuide": {
+      "navLabel": "Partiitööd",
+      "title": "Töötle nimekirja partiitööna",
+      "summary": "Anna mudelile fail või loend üksustest, lase tal neid ükshaaval töödelda ja hoia iga tulemus alles."
+    },
+    "emailAddressesGuide": {
+      "navLabel": "E-post ja allkirjad",
+      "title": "Seadista ettevõtte e-posti aadressid ja allkirjad",
+      "summary": "Lisa meeskonna e-posti aadressid, vali, kes neid kasutab, ja anna väljuvale kirjale ettevõtte allkiri."
+    },
+    "phoneNumbersGuide": {
+      "navLabel": "Telefoninumbrid",
+      "title": "Halda telefoninumbreid, tekstisõnumeid ja kõnesid",
+      "summary": "Lisa ettevõtte telefoninumber, vali, kes vastab selle tekstisõnumitele ja kõnedele, ning vaata, mis kõned maksavad."
+    },
+    "contactFormsGuide": {
+      "navLabel": "Kontaktivormid",
+      "title": "Võta vastu sõnumeid kontaktivormi kaudu",
+      "summary": "Koosta oma veebisaidile kontaktvorm ja loe sõnumeid, mida inimesed selle kaudu saadavad."
+    },
+    "deepwaterGuide": {
+      "navLabel": "Uurimistöö DeepWateriga",
+      "title": "Uuri küsimust DeepWateriga",
+      "summary": "Lepi DeepWateriga kokku, mida uurida, jälgi edenemist ning loe seejärel aruannet ja kontrolli allikaid dokumentides."
+    },
+    "aiModelsGuide": {
+      "navLabel": "Tehisintellekti mudelid ja kulu",
+      "title": "Vali tehisintellekti mudelid ja vaata, mis need maksavad",
+      "summary": "Mille peal iga mudelitase töötab ja mis see maksab, kus mudelid töötavad, kes võib taset valida ning oma tehisintellekti tellimuse või arvuti kasutamine."
+    },
+    "connectionsGuide": {
+      "navLabel": "Ühendused ja tööriistad",
+      "title": "Halda ettevõtte ühendusi, rakendusi ja tööriistu",
+      "summary": "Administraatoritele: vaata, mida ettevõte on ühendanud, lukusta või nõua rakendusi ja vali, mida tööriistu agendid tohivad kasutada."
+    },
+    "personalAssistant": {
+      "navLabel": "Isiklik assistent",
+      "title": "Tööta oma isikliku assistendiga",
+      "summary": "Palu oma assistendil leida, kirjutada, ajastada ja jälgida asju sinu õigustega."
+    },
+    "teamsGuide": {
+      "navLabel": "Meeskonnad ja organisatsioon",
+      "title": "Halda oma organisatsiooni ja selle meeskondi",
+      "summary": "Loo ja nimeta meeskondi ümber, sea organisatsiooni logo, ajavöönd ja teema, kasuta oma meeskonna aadressi ning kustuta meeskond."
+    },
+    "securityGuide": {
+      "navLabel": "Turvalisus",
+      "title": "Hoia oma konto ja meeskond turvaline",
+      "summary": "Halda seansse, juurdepääsuvõtmeid ja seotud programme, vaata auditilogi ja halda dokumentide jagamist lingi kaudu."
+    },
+    "deepTestGuide": {
+      "navLabel": "DeepTesti turvaülevaated",
+      "title": "Käivita hoidla turvaülevaade",
+      "summary": "Kinnita oma isik, allkirjasta leping, lase DeepTestil hoidla üle vaadata ja loe, mida ta leiab."
+    },
+    "desktopAppGuide": {
+      "navLabel": "Töölauarakendus",
+      "title": "Kasuta Nessie Desktopi Macis või Windowsi arvutis",
+      "summary": "Paigalda Nessie töölauarakendus, vaata, mida see brauserile lisab, ning uuenda, paigalda või eemalda see."
+    },
+    "googleWorkspaceGuide": {
+      "navLabel": "Google Workspace",
+      "title": "Ühenda Google Workspace",
+      "summary": "Ühenda oma Google’i konto ja vali, mida agendid tohivad teha Gmailis, Kalendris, Meetis, Kontaktides, Drive’is, Docsis, Sheetsis ja Slidesis."
+    },
+    "firstCustomerTutorial": {
+      "navLabel": "Vasta klientidele",
+      "title": "Vasta klientidele ühest postkastist",
+      "summary": "Pane oma veebisaidile vestlusmull, lase agendil vastata sinu enda märkmete põhjal, võta siis vestlus üle ja vasta Clientsi postkastis."
+    },
+    "firstOutreachTutorial": {
+      "navLabel": "Saada sõnum kontaktiloendile",
+      "title": "Saada üks sõnum kontaktiloendile",
+      "summary": "Lisa kontaktid loendisse, kirjuta üks e-kiri, vaata üle, kes selle saab, saada see ja kontrolli, mis saadeti."
+    },
+    "firstNewsletterTutorial": {
+      "navLabel": "Saada uudiskiri",
+      "title": "Saada oma esimene uudiskiri",
+      "summary": "Seadista saatja ja liitumisvorm, kujunda e-kiri, testi seda, saada ja loe tulemusi."
+    },
+    "firstAgentTutorial": {
+      "navLabel": "Loo oma esimene agent",
+      "title": "Loo oma esimene agent ja anna talle ülesanne",
+      "summary": "Loo agent, lisa see kanalisse, palu tal üks asi teha ja loe tema vastust."
+    },
+    "scheduledAgentTutorial": {
+      "navLabel": "Ajasta agent",
+      "title": "Lase agendil midagi ajakava järgi teha",
+      "summary": "Lase agendil postitada kokkuvõte igal tööpäeva hommikul, testi seda üks kord ja leia selle käivitused."
+    },
+    "agentApprovalsTutorial": {
+      "navLabel": "Kinnita agendi töö",
+      "title": "Pane agent enne tegutsemist küsima",
+      "summary": "Lase agendil kirjutada e-kirju, mis lähevad välja ainult siis, kui sina need kinnitad, ja leia oma varasemad otsused."
+    },
+    "siteAgentsGuide": {
+      "navLabel": "Saidiagendid",
+      "title": "Lisa oma veebisaidile saidiagent",
+      "summary": "Seadista oma saidile vestlusassistent, paigalda selle skript, vali, kes seda kasutada tohib, ja õpeta sellele protseduure."
+    },
+    "firstInvoiceTutorial": {
+      "navLabel": "Saada arve",
+      "title": "Saada oma esimene arve ja salvesta selle makse",
+      "summary": "Seadista oma ettevõte, väljasta ja saada üks arve e-postiga ning salvesta raha, kui see saabub."
+    },
+    "firstBooksTutorial": {
+      "navLabel": "Pea kassaraamatut",
+      "title": "Pea kassaraamatut ja kontrolli seda panga vastu",
+      "summary": "Lisa konto, salvesta kaks tehingut koos kviitungiga ning impordi, vastenda ja sulge pangaväljavõte."
+    },
+    "connectAiAppTutorial": {
+      "navLabel": "Kasuta Nessie’d Claude’ist",
+      "title": "Kasuta Nessie’d Claude’ist",
+      "summary": "Ühenda Claude Nessie’ga, vali, mida ta tohib teha, küsi temalt oma meeskonna töö kohta ja lase tal luua pilet."
+    },
+    "firstProjectTutorial": {
+      "navLabel": "Planeeri tööd tahvlil",
+      "title": "Planeeri tööd tahvlil ja anna pilet agendile",
+      "summary": "Loo projekt ja tahvel, lisa kolm piletit, teisalda üks ja lase agendil teist töödelda."
+    },
+    "firstKnowledgeSpaceTutorial": {
+      "navLabel": "Jaga oma dokumente",
+      "title": "Pane oma dokumendid kohta, kus meeskond ja agendid saavad neid kasutada",
+      "summary": "Loo jagatud ruum, lisa leht ja fail, lase sisse kolleeg ja agent ning esita küsimus."
+    },
+    "firstWorkflowTutorial": {
+      "navLabel": "Automatiseeri töövooga",
+      "title": "Automatiseeri igapäevatöö töövoo abil",
+      "summary": "Joonista kahesammuline töövoog, mis loeb veebilehte ja lase agendil selle kokku võtta, seejärel testi ja käivita see."
+    },
+    "firstTeamTutorial": {
+      "navLabel": "Seadista oma meeskond",
+      "title": "Seadista oma meeskond ja kutsu inimesi",
+      "summary": "Nimeta oma meeskond, anna sellele pilt, kutsu kaks kolleegi ja seadista oma profiil."
+    },
+    "firstChannelTutorial": {
+      "navLabel": "Alusta kanalit",
+      "title": "Alusta kanalit, vestle ja helista",
+      "summary": "Loo kanal, lisa inimesi, vasta lõimes, saada otsesõnum ja alusta kõnet."
+    },
+    "modelsAndCostTutorial": {
+      "navLabel": "Mudelid ja kulu",
+      "title": "Vali tehisintellekti mudelite tasemed ja kontrolli kulu",
+      "summary": "Võrdle mudelitasemeid, piira kalleid, määra agendi tase ja vaata, mida kasutati."
+    },
+    "firstComputerTutorial": {
+      "navLabel": "Ühenda arvuti",
+      "title": "Ühenda Nessie Computer ja lase agendil seda kasutada",
+      "summary": "Paigalda Nessie Computer Maci või Windowsi arvutisse, lase ühel agendil seda kasutada ja vaata, millise faili agent seal koostab."
+    },
+    "firstCodingTicketTutorial": {
+      "navLabel": "Kodeeri pilet agendiga",
+      "title": "Lase agendil pileti jaoks kood kirjutada",
+      "summary": "Kirjuta pilet, lase agendil alustada kodeerimissessiooni sinu arvutis, jälgi seda ja vaata pull requesti üle."
+    },
+    "ownAiModelTutorial": {
+      "navLabel": "Käivita oma tehisintellekti mudel",
+      "title": "Käivita agent mudelil oma arvutis",
+      "summary": "Käivita väike mudel Ollamaga oma arvutis, vali see ühele agendile ja kontrolli, et sinu arvuti kirjutas vastuse."
     }
   }
 }

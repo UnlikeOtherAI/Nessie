@@ -1,0 +1,67 @@
+{
+  "goal": {
+    "title": "Cad a dhéanfaidh tú",
+    "text": [
+      "Socróidh tú foirm clárúcháin, cuirfidh tú isteach ar a liosta tú féin, dearfaidh tú ríomhphost, tástálfaidh tú é, seolfaidh tú é agus léifidh tú na torthaí. Is é an sampla ná Juniper Café ag seoladh nuacht faoi a biachlár an earraigh. Is tusa an chéad léitheoir, mar sin ní shroicheann rud ar bith duine ar bith eile."
+    ],
+    "items": [
+      "Bosca poist foirne le seoladh uaidh. Cuireann úinéir nó riarthóir eagraíochta ceann leis; féach <mailbox>Cuir seoladh foirne leis</mailbox>.",
+      "Taifid custaiméirí socraithe do d’fhoireann, rud a tharlaíonn go huathoibríoch. Féach <crm>Teagmhálaithe agus an CRM</crm> mura ndeir leathanach eile é sin.",
+      "Seoladh ríomhphoist duit féin le clárú leis."
+    ]
+  },
+  "sender": {
+    "title": "1. Socraigh an seoltóir",
+    "steps": [
+      "Oscail <strong>Clients</strong> › <strong>Nuachlitir</strong> › <strong>Socruithe</strong> agus faigh <strong>Ag seoladh</strong>. Liostaítear do bhosca poist foirne faoi <strong>Seoltaí le seoladh uathu</strong>.",
+      "Iontráil seoladh poist an chaifé faoi <strong>Seoladh poist</strong> agus cliceáil lasmuigh den bhosca. Priontálann Nessie é i mbun gach ríomhphoist, agus tagann <strong>Sábháilte.</strong> aníos."
+    ]
+  },
+  "signup": {
+    "title": "2. Déan foirm clárúcháin agus cuir isteach ann",
+    "steps": [
+      "Oscail <strong>Clients</strong> › <strong>Nuachlitir</strong> › <strong>Foirmeacha clárúcháin</strong> agus brúigh <strong>Foirm chlárúcháin nua</strong>. Iontráil <strong>Juniper news</strong> faoi <strong>Ainm</strong>, fág <strong>Daoine a chlárú</strong> ar a liosta nua féin, agus brúigh <strong>Cruthaigh foirm</strong>.",
+      "Ar chluaisín <strong>Foirme</strong>, seiceáil go dtaispeánann <strong>Ríomhphost dearbhaithe ó</strong> do bhosca poist foirne, agus roghnaigh é mura dtaispeánann.",
+      "Oscail <strong>Cuir le do shuíomh</strong> agus faoi <strong>Nasc chuig an bhfoirm</strong>, brúigh <strong>Open</strong>. Iontráil do sheoladh ríomhphoist féin ar an leathanach agus seol é, ansin brúigh an cnaipe sa ríomhphost a thagann. Tá tú ar an liosta anois, agus taispeánann cluaisín <strong>Clárúcháin</strong> na foirme thú mar <strong>Ar an liosta</strong> tar éis tamaill ghearr."
+    ]
+  },
+  "design": {
+    "title": "3. Dear an ríomhphost",
+    "steps": [
+      "Oscail <strong>Clients</strong> › <strong>Nuachlitir</strong> › <strong>Feachtais</strong> agus brúigh <strong>Feachtas nua</strong>. Iontráil <strong>Biachlár an earraigh</strong> faoi <strong>Ainm</strong> agus roghnaigh do liosta nua faoi <strong>Seol chuig</strong>.",
+      "Faoi <strong>Tosaigh ó</strong>, roghnaigh <strong>Dearaí</strong> agus brúigh <strong>Brabhsáil 51 dearadh</strong>. Pioc <strong>Bia agus deoch</strong>, oscail dearadh a thaitníonn leat, brúigh <strong>Úsáid an dearadh seo</strong> agus ansin <strong>Cruthaigh feachtas</strong>.",
+      "Ar leathanach an fheachtais, faoi <strong>Seiceáil sula seolann tú</strong>, faigh <strong>Ó</strong>: roghnaigh do bhosca poist faoi <strong>Address</strong> agus iontráil <strong>Juniper Café</strong> faoi <strong>Ainm</strong>. Ansin socraigh an <strong>Líne an ábhair</strong> mar <strong>Tá ár mbiachlár an earraigh anseo</strong>.",
+      "Brúigh <strong>Cuir an ríomhphost in eagar</strong>. Roghnaigh ceannlíne an dearaidh, clóscríobh do cheannlíne féin, mar <strong>Earrach ar an mbord</strong>, agus brúigh <strong>Déanta</strong>. Sábhálann an tógálaí de réir mar a théann tú ar aghaidh."
+    ],
+    "after": [
+      "Athraigh aon fhocail shamplacha eile sa dearadh sula seolann tú chuig léitheoirí fíora é."
+    ]
+  },
+  "send": {
+    "title": "4. Tástáil, seol agus léigh na torthaí",
+    "steps": [
+      "Brúigh <strong>Seol tástáil chuig mo bhosca isteach</strong>. Deir Nessie cén seoladh a seoladh chuige. Oscail an ríomhphost agus léigh é mar a léifeadh léitheoir é.",
+      "Brúigh <strong>Seol…</strong>. Oibríonn Nessie amach cé a fhaigheann é, ansin brúigh <strong>Seol chuig 1 duine</strong>. Ní féidir ríomhphost seolta a tharraingt siar.",
+      "Oscail an ríomhphost a thagann chuig an seoladh ar chláraigh tú leis agus cliceáil nasc ann. Ansin oscail an feachtas arís faoi <strong>Feachtais</strong> agus léigh <strong>Forbhreathnú</strong>, a thaispeánann oscailtí, cliceanna, díchlárúcháin agus teipeanna."
+    ]
+  },
+  "check": {
+    "title": "Seiceáil gur oibrigh sé",
+    "text": [
+      "Tá an feachtas marcáilte <strong>Seolta</strong>, agus liostaíonn <strong>Faighteoirí</strong> do sheoladh agus cad a rinne tú. Féadfaidh sé tamall a thógáil go dtaispeánfaidh oscailtí agus cliceanna."
+    ],
+    "items": [
+      "<strong>Gan ríomhphost dearbhaithe.</strong> Féach i bhfillteán an spam, agus seiceáil an bosca poist a roghnaíodh faoi <strong>Ríomhphost dearbhaithe ó</strong>. Is féidir leis an gcluaisín <strong>Clárúcháin</strong> an dearbhú a sheoladh arís. Féach <signups>Bailigh clárúcháin ar do shuíomh gréasáin</signups>.",
+      "<strong>Ní féidir leat Seol a bhrú.</strong> Deir an leathanach <strong>Fós ag teastáil</strong> agus ainmníonn sé cad atá ar iarraidh: liosta, seoltóir, ábhar nó an ríomhphost."
+    ]
+  },
+  "next": {
+    "title": "An chéad chéim eile",
+    "items": [
+      "<site>Cuir foirm an chlárúcháin ar do shuíomh gréasáin</site>",
+      "<builder>Úsáid níos mó de bhlocanna an tógálaí</builder>",
+      "<contact>Glac teachtaireachtaí le foirm teagmhála</contact>",
+      "<workflow>Uathoibrigh gnáthamh le sreabhadh oibre</workflow>"
+    ]
+  }
+}

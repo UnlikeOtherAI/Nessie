@@ -1,0 +1,165 @@
+{
+  "purpose": {
+    "title": "Untuk apa ini",
+    "text": [
+      "Admin memutuskan apa yang telah dihubungkan perusahaan untuk agennya, aplikasi apa yang boleh atau harus dihubungkan orang, dan alat terhubung apa yang boleh digunakan agen. Halaman ini membahas tugas-tugas itu. Untuk menghubungkan layanan untuk diri sendiri, lihat <connectApp>Hubungkan layanan di Apps</connectApp>."
+    ]
+  },
+  "where": {
+    "title": "Di mana menemukannya",
+    "items": [
+      "<strong>Admin</strong> → <strong>Koneksi perusahaan</strong>: kotak surat bersama, halaman beranda browser, dan aplikasi yang dikunci. Hanya pemilik dan admin organisasi.",
+      "<strong>Admin</strong> → <strong>Apps</strong>: kunci sebuah aplikasi atau wajibkan.",
+      "<strong>Admin</strong> → <strong>Lanjutan</strong> → <strong>Registri alat</strong>: setujui atau nonaktifkan alat. Hanya pemilik dan admin organisasi."
+    ]
+  },
+  "company": {
+    "title": "Lihat apa yang telah dihubungkan perusahaan",
+    "text": [
+      "Di bawah <strong>Akun</strong>, <strong>Koneksi perusahaan</strong> mencantumkan akun tim yang sedang Anda kerjakan dan akun seluruh organisasi. Setiap baris menyatakan milik siapa."
+    ],
+    "steps": [
+      "Buka <strong>Admin</strong> → <strong>Koneksi perusahaan</strong>.",
+      "Pilih sebuah akun untuk membuka halamannya.",
+      "Gunakan <strong>Agen dengan akses</strong> untuk memilih agen mana yang boleh bekerja dengannya, <strong>Periksa akses</strong> untuk menguji satu agen langkah demi langkah, dan <strong>Dipakai di</strong> untuk melihat apa yang akan berhenti berfungsi jika akun itu dihapus."
+    ],
+    "after": [
+      "Untuk melihat koneksi tim lain, berpindahlah ke tim itu. Jika sebuah koneksi berhenti berfungsi, lihat <repair>Perbaiki atau putuskan layanan</repair>."
+    ]
+  },
+  "mailbox": {
+    "title": "Hubungkan kotak surat bersama",
+    "text": [
+      "Kotak surat bersama adalah kotak seperti support@ atau hello@ yang sudah dipakai tim. Agen membacanya dan membalas langsung dari sana; tidak ada yang disalin ke Nessie."
+    ],
+    "steps": [
+      "Buka <strong>Admin</strong> → <strong>Koneksi perusahaan</strong> dan temukan <strong>Kotak surat bersama untuk</strong> tim Anda.",
+      "Masukkan alamat kotak surat dan lanjutkan. Nessie mencari pengaturan server surel. Masuk dengan penyedia, atau masukkan kata sandi atau kata sandi khusus aplikasi yang diminta.",
+      "Buka kotak surat baru di daftar dan nyalakan agen yang boleh menggunakannya."
+    ],
+    "after": [
+      "Agen juga memerlukan alat kotak surat yang dinyalakan di daftar alatnya sendiri. Akses ke kotak surat menyatakan kotak surat mana yang boleh digunakan; sakelar alat menyatakan apakah agen boleh menggunakan kotak surat sama sekali.",
+      "Alamat email perusahaan yang disediakan Nessie diatur di tempat lain; lihat <emailAddresses>Alamat email perusahaan</emailAddresses>. Untuk akun Gmail dan Drive, lihat <google>Google Workspace</google>."
+    ]
+  },
+  "browser": {
+    "title": "Atur halaman beranda browser cloud",
+    "text": [
+      "Nessie menyediakan browser cloud; tidak ada akun yang perlu dihubungkan. Bagian <strong>Peramban</strong> di <strong>Koneksi perusahaan</strong> menyatakan apakah browser cloud terhubung dan, jika harga sudah ditetapkan, berapa biaya per menit."
+    ],
+    "steps": [
+      "Di bagian <strong>Peramban</strong>, temukan <strong>Halaman beranda untuk seluruh organisasi</strong> atau halaman beranda untuk tim Anda.",
+      "Masukkan alamat web publik. Sebuah browser terbuka di sana sebelum agen pergi ke tempat lain. Biarkan kolom kosong untuk mengikuti tingkat di atasnya."
+    ],
+    "after": [
+      "Waktu browser dibayar dengan kredit prabayar; lihat <billing>Kredit dan penagihan</billing>. Untuk menggunakan browser bersama agen, lihat <browsers>Browser</browsers>."
+    ]
+  },
+  "locked": {
+    "title": "Kunci sebuah aplikasi",
+    "text": [
+      "Anggota tidak dapat menghubungkan aplikasi yang dikunci sendiri. Akun yang sudah terhubung tetap berfungsi sampai seseorang menghapusnya."
+    ],
+    "steps": [
+      "Buka <strong>Apps</strong>, buka aplikasinya dan masuk ke <strong>Kelola</strong>.",
+      "Tekan <strong>Kunci untuk organisasi Anda</strong> dan konfirmasi."
+    ],
+    "after": [
+      "Aplikasi yang Anda kunci tercantum di bawah <strong>Aplikasi terkunci</strong> pada <strong>Koneksi perusahaan</strong>, tempat Anda dapat membukanya kembali. Orang yang menjalankan Nessie juga dapat mengunci sebuah aplikasi untuk setiap organisasi di dalamnya, dan hanya mereka yang dapat mencabut kunci itu.",
+      "Aplikasi yang menyatakan diblokir untuk organisasi Anda tidak dapat dihubungkan sama sekali."
+    ]
+  },
+  "required": {
+    "title": "Wajibkan sebuah aplikasi",
+    "text": [
+      "Setiap orang diminta menghubungkan aplikasi wajib dengan akunnya sendiri. Pemilik dan admin tim dapat mewajibkan aplikasi untuk tim mereka. Pemilik dan admin organisasi juga dapat mewajibkannya untuk seluruh organisasi atau untuk sebuah proyek."
+    ],
+    "steps": [
+      "Buka <strong>Apps</strong> dan buka aplikasinya.",
+      "Jika aplikasi sudah memiliki akun, buka <strong>Akun</strong>. Jika belum, tekan <strong>Hubungkan untuk Anda</strong> dan biarkan <strong>Siapa yang dapat menggunakannya</strong> di <strong>Hanya Anda</strong>.",
+      "Nyalakan <strong>Wajib untuk seluruh tim</strong>, <strong>Wajib untuk seluruh organisasi</strong> atau <strong>Wajib untuk proyek</strong>. Untuk proyek, pilih proyeknya terlebih dahulu.",
+      "Jika Anda mau, ubah <strong>Prioritas</strong>. Angka yang lebih kecil dicantumkan lebih dulu."
+    ],
+    "after": [
+      "Sakelar langsung disimpan, baik atau tidaknya Anda melanjutkan dengan menghubungkan aplikasi itu sendiri. Aplikasi bawaan Nessie tidak dapat diwajibkan.",
+      "Orang yang belum menghubungkan aplikasi wajib melihat <strong>Tindakan yang diperlukan</strong> saat masuk atau memuat ulang, dengan <strong>Hubungkan</strong> di samping setiap aplikasi. Mereka dapat menutupnya, dan akan melihatnya lagi. Persyaratan proyek sampai ke anggota proyek itu. Tamu tidak diminta."
+    ]
+  },
+  "registry": {
+    "title": "Telusuri registri alat",
+    "text": [
+      "Registri mencantumkan setiap alat yang dapat diberikan kepada agen: yang dikirim Nessie, yang berasal dari aplikasi terhubung, dan yang berasal dari sesi yang dipasangkan."
+    ],
+    "steps": [
+      "Buka <strong>Admin</strong> → <strong>Lanjutan</strong> → <strong>Registri alat</strong>.",
+      "Persempit daftarnya dengan tab <strong>Semua</strong>, <strong>Bawaan</strong>, <strong>Kustom</strong>, <strong>Apps</strong> dan <strong>Sesi</strong>, filter status, atau <strong>Cari alat</strong>.",
+      "Pilih sebuah alat untuk membaca apa yang dilakukannya dan agen mana yang boleh menggunakannya."
+    ]
+  },
+  "approve": {
+    "title": "Setujui atau nonaktifkan alat yang terhubung",
+    "text": [
+      "Alat dari aplikasi yang terhubung untuk sebuah tim, proyek, atau organisasi menunggu tinjauan sebelum agen mana pun dapat memanggilnya. Jika kemudian aplikasi mengubah apa yang dilakukan alat, alat itu menunggu lagi. Alat bawaan tidak ditinjau di sini."
+    ],
+    "steps": [
+      "Di registri, pilih <strong>Menunggu tinjauan</strong> pada filter status.",
+      "Buka sebuah alat, baca apa yang dilakukannya, dan tekan <strong>Setujui</strong> atau <strong>Nonaktifkan</strong>.",
+      "Untuk memutuskan beberapa sekaligus, centang alat-alat itu dalam daftar, tekan <strong>Tinjau alat yang dipilih</strong>, lalu <strong>Setujui yang dipilih</strong> atau <strong>Nonaktifkan yang dipilih</strong>."
+    ],
+    "after": [
+      "Periksa apa yang dilakukan setiap alat sebelum Anda menyetujuinya. Beberapa dapat mengubah atau menghapus data. Tidak ada agen yang dapat memanggil alat yang dinonaktifkan. Tab <strong>Kelola</strong> pada aplikasi juga menawarkan peninjauan kemampuan barunya."
+    ]
+  },
+  "agents": {
+    "title": "Pilih agen mana yang mendapat sebuah alat",
+    "text": [
+      "Menyetujui sebuah alat tidak selalu memberikannya kepada agen. Langkah berikutnya bergantung pada apa yang ditulis halaman alat di bawah <strong>Akses agen</strong>."
+    ],
+    "items": [
+      "Jika alat dimatikan secara bawaan, nyalakan baris setiap agen yang seharusnya memilikinya. Mematikan sebuah baris hanya mencabut izin itu.",
+      "Jika tidak, pilih alat itu di halaman setiap agen bersama alat-alatnya yang lain. Lihat <agentAccess>Memberi agen akses</agentAccess>."
+    ],
+    "after": [
+      "Halaman aplikasi menunjukkan siapa yang dapat menggunakannya di bawah <strong>Agen dengan akses</strong>. Asisten Pribadi selalu memiliki setiap alat bawaan yang memenuhi syaratnya."
+    ]
+  },
+  "overrides": {
+    "title": "Melihat apa yang ditetapkan sebuah tim untuk dirinya sendiri",
+    "text": [
+      "Buka <strong>Admin</strong> → <strong>Tim</strong>, buka timnya dan pilih <strong>Penggantian</strong>. Tampilannya menunjukkan nilai yang berlaku untuk tim, termasuk <strong>Kotak surat terhubung</strong>, <strong>Akses browser</strong> dan <strong>Beranda</strong>. Setiap baris membuka halaman tempat pengaturan itu diubah. Tab ini hanya terisi untuk tim tempat Anda bekerja. Lihat <teams>Tim dan organisasi Anda</teams>."
+    ]
+  },
+  "words": {
+    "title": "Arti kata-katanya",
+    "terms": [
+      {
+        "term": "Menunggu tinjauan",
+        "meaning": "Alat menunggu admin. Tidak ada agen yang dapat memanggilnya sekarang."
+      },
+      {
+        "term": "Aktif",
+        "meaning": "Alat sudah disetujui atau dikirim bersama Nessie. Agen yang diberinya dapat memanggil alat itu."
+      },
+      {
+        "term": "Dinonaktifkan",
+        "meaning": "Tidak ada agen yang dapat memanggil alat tersebut."
+      },
+      {
+        "term": "Terkunci",
+        "meaning": "Anggota tidak dapat menghubungkan aplikasi sendiri. Akun yang ada tetap berfungsi."
+      },
+      {
+        "term": "Wajib",
+        "meaning": "Setiap orang yang tercakup persyaratan diminta menghubungkan akunnya sendiri."
+      }
+    ]
+  },
+  "good": {
+    "title": "Perlu diketahui",
+    "items": [
+      "Koneksi perusahaan adalah layanan yang telah masuk atas nama perusahaan. Apps adalah katalog layanan yang dapat dihubungkan.",
+      "Koneksi tim lain tidak ditampilkan sampai Anda berpindah ke tim itu.",
+      "Mewajibkan sebuah aplikasi tidak menghubungkannya untuk siapa pun: setiap orang masuk dengan akunnya sendiri."
+    ]
+  }
+}

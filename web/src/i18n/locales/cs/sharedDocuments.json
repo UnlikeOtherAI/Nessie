@@ -27,7 +27,7 @@
       "items": [
         "<strong>Zeptejte se a najde dokument.</strong> Agent prohledá dokumenty, které smí číst, a odpovídá z nich.",
         "<strong>Sledujte, jak píše.</strong> Když agent píše zprávu, vidíte, jak text přichází, jak ji píše. Zastavte ho kdykoli a nic se neuloží.",
-        "<strong>Asistent vedle každého dokumentu.</strong> Na libovolném otevřeném dokumentu stiskněte <strong>Asistent</strong> a požádejte o změnu; agent upraví stránku, na kterou se díváte.",
+        "<strong>Asistent u každého dokumentu.</strong> Na každém otevřeném dokumentu klikněte na <strong>Pomocník stránky</strong> a požádejte o změnu; agent upraví stránku, kterou máte otevřenou.",
         "<strong>Živé spreadsheety.</strong> Agent vyplňuje nebo uklízí spreadsheet, zatímco sledujete, jak se buňky mění, a každý vidí, kdo v něm je."
       ]
     },
@@ -61,7 +61,7 @@
         "Přetáhněte do ní několik souborů: ceník, smlouvu, poznámky z minulého měsíce.",
         "V konverzaci požádejte svého Osobního asistenta, aby je přečetl a napsal jednostránkové shrnutí do téže složky. Sledujte, jak ho píše.",
         "Otevřete shrnutí, stiskněte <strong>Upravit</strong> a změňte jeden řádek. Pak otevřete <strong>Historii verzí</strong> a uvidíte obě verze.",
-        "Klikněte na shrnutí pravým tlačítkem, zvolte <strong>Sdílení…</strong> a sdílejte ho s kolegou."
+        "Klikněte pravým tlačítkem na shrnutí, zvolte <strong>Sdílet</strong> a sdílejte ho s kolegou."
       ],
       "after": [
         "Každý krok vysvětlují průvodci: <documents>Dokumenty</documents>, <spreadsheets>Spreadsheety</spreadsheets> a <folderSync>Synchronizace dokumentů do počítače</folderSync>."

@@ -1,0 +1,95 @@
+{
+  "purpose": {
+    "title": "Ndiq faturat e furnitorëve dhe atë që u detyrohet",
+    "text": [
+      "Mbani furnitorët dhe faturat e tyre në një vend, shihni çfarë është për t’u paguar dhe regjistroni çfarë është paguar. Nessie regjistron pagesat; nuk dërgon para."
+    ]
+  },
+  "where": {
+    "title": "Ku e gjeni",
+    "text": [
+      "Hapni <strong>Financat</strong> › <strong>Furnitorët dhe faturat</strong>. Faqja ka titullin <strong>Furnitorët</strong> dhe skedat <strong>Furnitorët</strong> dhe <strong>Faturat e furnitorëve</strong>."
+    ]
+  },
+  "before": {
+    "title": "Para se të filloni",
+    "text": [
+      "Shtimi i furnitorëve dhe regjistrimi i faturave kërkon rolin <strong>Kontabilisti</strong>. Për të regjistruar një pagesë ju duhet një llogari në monedhën e faturës: shihni <financeCash>librin e arkës</financeCash>. Nëse ekipi juaj ka më shumë se një biznes, do të shihni biznesin e parazgjedhur."
+    ]
+  },
+  "suppliers": {
+    "title": "Shto një furnitor",
+    "steps": [
+      "Te <strong>Furnitorët</strong>, zgjidhni <strong>Shto furnitor</strong>.",
+      "Shkruani një <strong>Emër</strong> dhe, nëse dëshironi, një <strong>Referencë</strong>. Përdorni një referencë të veçantë për të dalluar furnitorët me të njëjtin emër.",
+      "Zgjidhni <strong>Shto furnitor</strong>. Nëse ekziston tashmë, zgjidhni <strong>Hap furnitorin ekzistues</strong>."
+    ]
+  },
+  "bills": {
+    "title": "Regjistro një faturë",
+    "steps": [
+      "Hapni furnitorin.",
+      "Nën <strong>Ruaj faturën</strong>, shkruani një <strong>Referencë</strong> që është unike për atë furnitor, <strong>Datën e faturës</strong>, <strong>Datën e skadencës</strong>, <strong>Monedhën</strong> dhe <strong>Shumën</strong>.",
+      "Për ta mbajtur origjinalin bashkë me të, zgjidhni një <strong>Dëftesë burimore</strong>: një që nuk është regjistruar ende, me të njëjtën shumë dhe monedhë, dhe që e emërton atë furnitor ose asnjë.",
+      "Zgjidhni <strong>Ruaj faturën</strong>. Fatura shfaqet me shumën e saj të papaguar. Hapni dëftesën burimore për të shkarkuar origjinalin."
+    ]
+  },
+  "payments": {
+    "title": "Regjistro një pagesë ose një kredi furnitori",
+    "steps": [
+      "Hapni faturën dhe zgjidhni <strong>Regjistro pagesën e bërë tashmë</strong>.",
+      "Nën <strong>Burimi i pagesës</strong>, zgjidhni <strong>Regjistro një debitim të ri</strong> dhe shkruani një referencë, datën, llogarinë dhe shumën. Kjo shton paratë që dalin te libri juaj i arkës. Ose zgjidhni <strong>Lidh një debitim të regjistruar</strong>, pastaj <strong>Gjej një debitim</strong>, nëse pagesa është tashmë aty.",
+      "Ruajeni. Shuma e papaguar zbritet. Mund të paguani në pjesë.",
+      "Nëse furnitori ju ka dhënë kredi, zgjidhni <strong>Regjistro kredinë e furnitorit</strong> dhe shkruani një referencë, datën dhe shumën deri në atë që është e papaguar."
+    ],
+    "after": [
+      "Për të korrigjuar një pagesë që keni regjistruar këtu, hiqni çdo përputhje bankare nga regjistrimi i saj në arkë, pastaj zgjidhni <strong>Anulo regjistrimin e pagesës</strong> te <strong>Aktiviteti i faturës</strong> dhe jepni <strong>Arsyen e anulimit</strong> dhe një datë në një periudhë të hapur. Llogaria nuk duhet të jetë e arkivuar. <strong>Anulo kredinë e furnitorit</strong> korrigjon një kredi.",
+      "<strong>Hiq lidhjen e pagesës</strong> heq një debitim të lidhur nga fatura. Bilanci i faturës kthehet dhe regjistrimi në arkë mbetet. <strong>Hap regjistrimin në arkë</strong> të çon te ai."
+    ]
+  },
+  "void": {
+    "title": "Anulo një faturë",
+    "steps": [
+      "Së pari anuloni ose hiqni lidhjen e çdo pagese dhe anuloni çdo kredi në faturë.",
+      "Zgjidhni <strong>Shpall faturën të pavlefshme</strong>, shkruani <strong>Arsyen e pavlefshmërisë</strong> dhe <strong>Datën</strong>, dhe konfirmoni."
+    ],
+    "after": [
+      "Fatura, dëftesa burimore dhe historia e tyre mbeten të regjistruara."
+    ]
+  },
+  "unpaid": {
+    "title": "Shiko çfarë është për t’u paguar",
+    "steps": [
+      "Hapni skedën <strong>Faturat e furnitorëve</strong>. <strong>Faturat e papaguara</strong> listohen sipas datës së skadencës.",
+      "Filtroni sipas <strong>Datës së skadencës</strong> me <strong>Nga</strong> dhe <strong>Deri më</strong>. <strong>E papaguar</strong> shfaq totalin për çdo monedhë në atë periudhë.",
+      "Zgjidhni një faturë për ta hapur."
+    ]
+  },
+  "words": {
+    "title": "Çfarë do të thonë fjalët",
+    "terms": [
+      {
+        "term": "E papaguar",
+        "meaning": "Ajo që mbetet për t’u paguar në një faturë."
+      },
+      {
+        "term": "Kredia e furnitorit",
+        "meaning": "Një shumë që furnitori e zbret nga ajo që i detyroheni."
+      },
+      {
+        "term": "Debitim i regjistruar",
+        "meaning": "Para që dalin dhe janë tashmë te libri juaj i arkës."
+      },
+      {
+        "term": "Dëftesë burimore",
+        "meaning": "Dokumenti origjinal i arkivuar për faturën."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobi për të ditur",
+    "items": [
+      "Kur një program ose agjent kërkon të ndryshojë një furnitor ose faturë, një person e miraton atë: shihni <financeAgents>Xero, agjentët dhe miratimet</financeAgents>."
+    ]
+  }
+}

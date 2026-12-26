@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Kaj boste naredili",
+    "text": [
+      "Povežete Claude z Nessie, izberete, kaj sme početi, ga vprašate, kateri projekti so v vaši ekipi, in naročite, naj ustvari eno nalogo. Poiščete tudi, kje ga lahko prekinete."
+    ],
+    "items": [
+      "Račun Nessie v ekipi, ki ima vsaj en projekt, katerega tablo smete spreminjati. Če ga nimate, najprej naredite <project>svoj prvi projekt</project>.",
+      "Račun Claude, ki vam dovoljuje dodati priklopnik. Pri paketu Team ali Enterprise ga za vse doda lastnik; glejte <claude>povezovanje Claude</claude>.",
+      "Organizacija, ki dovoljuje povezane programe. Njeni skrbniki to lahko <organisation>izklopijo</organisation>."
+    ]
+  },
+  "add": {
+    "title": "1. Dodajte Nessie v Claude",
+    "steps": [
+      "V Claude na spletu ali v namiznem Claude odprite Prilagodi › Priklopniki, izberite Dodaj in možnost lastnega spletnega priklopnika. Claude prikaže obrazec za nov priklopnik.",
+      "Poimenujte ga Nessie, vnesite naslov, prikazan pod temi koraki, kot njegov URL, in izberite Nadaljuj. Claude prikaže nastavitve, ki jih je našel.",
+      "Izberite Prijavi se zdaj in Samodejno registriraj za odjemalca OAuth, nato dokončajte dodajanje priklopnika. Vaš brskalnik odpre Nessie."
+    ]
+  },
+  "allow": {
+    "title": "2. Dovolite povezavo v Nessie",
+    "steps": [
+      "Če vas Nessie vpraša, kje pregledate povezavo, izberite <strong>Nadaljuj v brskalniku</strong> in se prijavite, če vas to vpraša.",
+      "Če vidite <strong>Katero ekipo želite povezati?</strong>, izberite ekipo, ki ima vaš projekt. Odpre se okno <strong>Poveži program</strong>.",
+      "Preverite račun, ekipo in naslov, na katerega se vrnete, ter da pravice vključujejo <strong>Preberi table</strong> in <strong>Spremeni table</strong>. Druge izbire pustite, kakršne so.",
+      "Izberite <strong>Dovoli</strong>. Vrnete se v Claude, ki ima zdaj Nessie kot priklopnik."
+    ],
+    "after": [
+      "Povezavo dovolite samo, ko ste jo pravkar začeli sami. Claude lahko nato v tej ekipi naredi tisto, kar lahko naredi vaš račun, znotraj pravic na tem zaslonu."
+    ]
+  },
+  "ask": {
+    "title": "3. Vprašajte o delu vaše ekipe",
+    "steps": [
+      "Začnite nov klepet v Claude in pošljite „Izpiši moje projekte v Nessie“. Če Claude pred uporabo orodja vpraša, ga dovolite. Odgovor imenuje projekte, ki jih vidite v tej ekipi."
+    ]
+  },
+  "change": {
+    "title": "4. Naj Claude ustvari nalogo",
+    "steps": [
+      "V istem klepetu pošljite „Ustvari nalogo z imenom Naroči čiščenje oken pri projektu Shop refit“, pri čemer uporabite ime enega od svojih projektov. Claude pove, katero nalogo je ustvaril.",
+      "V Nessie odprite tablo tega projekta. Nova naloga je tam in vaša ekipa jo vidi kot vsako drugo."
+    ]
+  },
+  "disconnect": {
+    "title": "5. Poiščite, kje ga prekinete",
+    "steps": [
+      "V Nessie odprite meni računa, izberite <strong>Vaše nastavitve</strong> › <strong>Varnost</strong> in izberite <strong>Nessie MCP</strong>. Seznam ima naslov <strong>Programi, prijavljeni kot vi</strong>.",
+      "Poiščite Claude na seznamu. <strong>Prekliči dostop</strong> v njegovi vrstici takoj konča njegov dostop, brez novega vprašanja, zato ga pritisnite samo, ko ga želite prekiniti."
+    ]
+  },
+  "check": {
+    "title": "Preverite, ali je delovalo",
+    "text": [
+      "Nalogo vidite na tabli projekta, Claude pa se pod <strong>Programi, prijavljeni kot vi</strong> prikaže kot <strong>Aktivno</strong>.",
+      "Če Nessie reče <strong>Ta zahteva za povezavo je potekla ali je bila že odgovorjena.</strong>, je zaslon za odobritev čakal več kot deset minut ali je bil že uporabljen. Začnite znova iz Claude. Če Claude pravi, da manjka pravica, prekinite povezavo, se znova povežite in obkljukajte to pravico. Glejte <trouble>če kaj ne gre</trouble>."
+    ]
+  },
+  "next": {
+    "title": "Kaj sledi",
+    "items": [
+      "Glejte <can>kaj lahko naredi povezana aplikacija</can>.",
+      "Namesto tega ali poleg tega povežite <chatgpt>ChatGPT</chatgpt>.",
+      "<teams>Dodajte še eno ekipo</teams> k povezavi."
+    ]
+  }
+}

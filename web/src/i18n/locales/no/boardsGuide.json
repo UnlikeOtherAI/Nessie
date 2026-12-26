@@ -9,7 +9,7 @@
     "title": "Slik finner du dem",
     "items": [
       "Under <strong>Prosjekter</strong> utvider du et prosjekt og velger <strong>Tavler</strong>. Hver tavle listes under; prosjektets standardtavle åpnes først.",
-      "På en telefon åpner du prosjektet; tavlene er en rad øverst på tavlen.",
+      "På en telefon åpner du prosjektet; tavlene er en stripe øverst på tavlen. Se <phone>Tavler og prosjekter på en telefon</phone>.",
       "<strong>Opprett ny</strong> → <strong>Sak</strong> legger en sak til i et hvilket som helst prosjekt og en hvilken som helst tavle, fra hvor som helst i appen.",
       "Når du søker etter en sak med tittelen, åpnes den på sin tavle."
     ]
@@ -38,8 +38,8 @@
   "boardSettings": {
     "title": "Tavleinnstillinger",
     "text": [
-      "Åpne en tavle og velg <strong>Konfigurer</strong> → <strong>Tavleinnstillinger…</strong>. Fanene er <strong>Generelt</strong>, <strong>Kolonner</strong>, <strong>Følgere</strong>, <strong>Etiketter</strong>, <strong>Typer</strong> og <strong>Tilkoblede kilder</strong>. Under <strong>Generelt</strong> gir du tavlen nytt navn, endrer ikonet, og velger <strong>Gjør til standard</strong> for å gjøre den til tavlen prosjektet åpnes på.",
-      "Åpne Deling i tavleinnstillingene og velg team og tilgang. Teamet kan se, se og kommentere, opprette saker og redigere dem som er tildelt hver enkelt, eller redigere alle redigerbare saker. Med tilgang til egne saker tildeles nye saker den som oppretter dem. Når tildelingen endres eller fjernes, kan personen fortsatt lese og kommentere. Endre eller fjern tilgangen på teamets rad. Den delte tavlen ligger i prosjektoversikten."
+      "Åpne en tavle og velg <strong>Konfigurer</strong> → <strong>Tavleinnstillinger…</strong>. Fanene er <strong>Generelt</strong>, <strong>Kolonner</strong>, <strong>Følgere</strong>, <strong>Etiketter</strong>, <strong>Typer</strong>, <strong>Tilkoblede kilder</strong> og <strong>Deling</strong>. På <strong>Generelt</strong> gir du tavlen nytt navn, endrer ikonet og velger <strong>Gjør til standard</strong> for å gjøre den til tavlen prosjektet åpnes på.",
+      "En gjest ser ikke fanen <strong>Deling</strong>. Se <share>Del en tavle med et annet team</share> for hva den fanen gjør."
     ]
   },
   "columns": {
@@ -156,7 +156,7 @@
     ],
     "after": [
       "Kontroller flytter aldri en sak: du kan flytte den til Ferdig med kontroller som fortsatt ikke er avkrysset. Når du velger en dokumentlenke, åpnes dokumentet i Dokumenter, der en fil kan lastes ned; en lenke gir ingen tilgang til et dokument som ingen kunne åpne fra før.",
-      "En arbeidsflyt er strengere. Den kan ikke flytte en sak til Ferdig så lenge en kontroll er uavkrysset, med mindre det var tillatt i arbeidsflyten med en grunn, som legges ut på saken. Kontroller som sjekker den publiserte siden holder saken utenfor Ferdig for alle til de består."
+      "En arbeidsflyt er strengere. Den kan ikke flytte en sak til Ferdig mens en Eval ikke er avkrysset, med mindre det var tillatt i arbeidsflyten med en begrunnelse, som legges ut på saken. Evals som sjekker det levende nettstedet, holder saken utenfor Ferdig for alle til de består. <live>Verifisering i drift</live> forklarer hvordan du setter dem opp."
     ]
   },
   "finish": {
@@ -312,5 +312,77 @@
       "alt": "Fanen Generelt i tavleinnstillingene med tavlenavnet, ikonet, en merknad om at dette er standardtavlen, delen Project Manager med en knapp for Sett opp med Project Manager, og Slett tavle.",
       "caption": "Tavleinnstillinger → Generelt, der Project Manager står."
     }
+  },
+  "shareBoard": {
+    "title": "Del en tavle med et annet team",
+    "text": [
+      "Team er atskilte: et annet team ser ingenting av ditt med mindre noen deler det. Du deler én tavle av gangen, med vilje, med et annet team du er med i. Det teamet får bare denne tavlen, ikke prosjektet eller de andre tavlene."
+    ],
+    "steps": [
+      "Åpne tavlen og velg <strong>Konfigurer</strong> → <strong>Tavleinnstillinger…</strong> → <strong>Deling</strong>. Hvis du kan se tavlen, men ikke endre innstillingene, velger du <strong>Konfigurer</strong> → <strong>Deling</strong>.",
+      "Velg <strong>Del med ditt første team</strong>, eller <strong>Del tavle</strong> hvis tavlen allerede er delt.",
+      "Under <strong>Team</strong> velger du et team. Listen inneholder de andre teamene du er med i, også team i andre organisasjoner.",
+      "Under <strong>Tilgang</strong> velger du hva det teamet kan gjøre.",
+      "Velg <strong>Del tavle</strong>. Teamet vises under <strong>Team med tilgang</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Kan se",
+        "meaning": "Lese tavlen, sakene og kommentarene deres."
+      },
+      {
+        "term": "Kan se og kommentere",
+        "meaning": "Legge til kommentarer på saker i tillegg."
+      },
+      {
+        "term": "Kan opprette og redigere egne saker",
+        "meaning": "Opprette saker i tillegg, som tildeles den som oppretter dem, og redigere tittel, beskrivelse, kolonne og prioritet for saker som er tildelt dem. På andre saker, også en som er tildelt på nytt eller fjernet, kan de se og kommentere."
+      },
+      {
+        "term": "Kan redigere",
+        "meaning": "Opprette saker i tillegg og redigere tittel, beskrivelse, kolonne og prioritet for alle saker som kan redigeres fra en delt tavle."
+      }
+    ],
+    "after": [
+      "For å endre eller avslutte tilgang velger du <strong>Rediger tilgang</strong> ved siden av teamet, velger et annet nivå eller <strong>Ingen tilgang</strong>, og velger <strong>Lagre</strong>.",
+      "Bare teamet som eier tavlen, kan endre deling, og du må være fullverdig medlem der, ikke gjest. Alle som kan åpne prosjektet, kan gi <strong>Kan se</strong>. De tre andre nivåene krever tillatelse til å endre prosjektets tavler."
+    ]
+  },
+  "sharedBoard": {
+    "title": "Åpne en tavle delt med ditt team",
+    "steps": [
+      "Bytt til teamet tavlen ble delt med, og velg deretter <strong>Prosjekter</strong> → <strong>Bla gjennom alle prosjekter</strong>.",
+      "Under <strong>Tavler delt med dette teamet</strong> velger du tavlen. Seksjonen vises bare når noe er delt.",
+      "Sjekk etiketten ved siden av tavlens navn, som er ditt tilgangsnivå. Det lille bildet viser teamet tavlen kom fra.",
+      "Velg en sak for å lese den. Med riktig tilgang kan du kommentere, redigere den eller velge <strong>Ny oppgave</strong>."
+    ],
+    "after": [
+      "En delt tavle vises som en liste, også arkiverte saker. En sak viser tittel, beskrivelse, kolonne, prioritet og kommentarer. Tildelte, etiketter, typer, vedlegg og koblede dokumenter vises ikke.",
+      "Noen saker kan bare leses: arkiverte, som heller ikke tar imot kommentarer, saker koblet til GitHub, Jira, Linear eller Trello, og saker som har hatt en godkjenning eller et arbeidsflyttrinn. En sak som trenger <live>verifisering i drift</live>, kan ikke flyttes til Ferdig før sjekken består.",
+      "Prosjektet i seg selv er fortsatt lukket for teamet ditt. Gjester i teamet ditt får ikke delte tavler."
+    ]
+  },
+  "clientTicket": {
+    "title": "En sak fra en Clients-samtale",
+    "text": [
+      "En sak som ble laget fra en samtale med en kunde, sier <strong>Opprettet fra en Clients-samtale</strong>. <strong>Åpne samtale</strong> ved siden av tar deg dit, hvis du har lov til å lese den samtalen."
+    ],
+    "after": [
+      "For å lage en, se <clients>Gjør en samtale om til en sak</clients>."
+    ]
+  },
+  "phone": {
+    "title": "Tavler og prosjekter på en telefon",
+    "text": [
+      "iPhone- og Android-appene har egne skjermbilder for prosjekter og tavler."
+    ],
+    "items": [
+      "Når du velger et prosjekt under <strong>Prosjekter</strong>, åpnes tavlen på en telefon, og <strong>Oversikt</strong> på et nettbrett. Fanene øverst beveger seg mellom prosjektets seksjoner, inkludert <strong>Oversikt</strong>, <strong>Tavler</strong>, <strong>Dokumenter</strong>, <strong>Dashbord</strong> og <strong>Innstillinger</strong>.",
+      "Når et prosjekt har mer enn én tavle, står navnene deres over sakene. I kort- og linjevisningen velger du <strong>Alle</strong> eller et kolonnenavn under dem for å begrense listen til den kolonnen.",
+      "Plusknappen legger til en sak. Øverst på tavlen kan du filtrere den, åpne <strong>Tavleinnstillinger…</strong>, og åpne en meny for å synkronisere tilkoblede kilder, arkivere ferdige saker, se prosjektets medlemmer og <strong>Ny tavle…</strong>. Hvilke oppføringer som vises, avhenger av tavlen og tilgangen din.",
+      "En sak åpnes som et ark. Etter at du har redigert tittelen eller beskrivelsen, velger du <strong>Lagre</strong>.",
+      "Tavleinnstillinger har de samme fanene som på nettet. Prosjektinnstillinger tilbyr <strong>Generelt</strong>, <strong>Personer</strong>, <strong>Tavler</strong>, <strong>Felt</strong>, <strong>Maskiner</strong> og <strong>Verifisering i drift</strong>.",
+      "Tavler delt med teamet ditt står under <strong>Tavler delt med dette teamet</strong> på skjermbildet <strong>Alle prosjekter</strong>."
+    ]
   }
 }

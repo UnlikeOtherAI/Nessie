@@ -21,7 +21,7 @@
       "Tiimin postilaatikko, josta lähettää, yhdistettynä kohdassa <strong>Ylläpito</strong> › <strong>Sähköpostiosoitteet</strong>. Vastaukset menevät sinne.",
       "Yhteystietoluettelo valitsemassasi tiimissä. Katso <lists>Yhteystiedot ja CRM</lists>. Tarkista, että voit lukea vastaanottajat ja lähettää postilaatikosta ennen kampanjan ajoittamista.",
       "Postiosoitteesi kohdassa <strong>Uutiskirje</strong> › <strong>Asetukset</strong> › <strong>Lähettäminen</strong>. Se tulostuu jokaisen sähköpostin alatunnisteeseen.",
-      "Voit hallita lähettäjäosoitteita myös suoraan uutiskirjeen asetuksista.",
+      "Lähettäjäosoitteita voit hallita myös kohdassa <strong>Uutiskirje</strong> › <strong>Asetukset</strong>, kohdan <strong>Lähetetään</strong> alla.",
       "Jos lähettäjää ei ole saatavilla, yhdistä postilaatikko luonnoksesta tai tilauslomakkeesta."
     ]
   },
@@ -74,7 +74,7 @@
     "steps": [
       "Mene kohtaan <strong>Clients</strong> › <strong>Uutiskirje</strong> › <strong>Kampanjat</strong> ja paina <strong>Uusi kampanja</strong>.",
       "Anna sille <strong>Nimi</strong> tiimiäsi varten, valitse, kenelle <strong>Lähetetään</strong>, ja valitse kohdasta <strong>Aloita</strong> malli, asettelu, yksi omista malleistasi tai aiempi kampanja. Paina <strong>Luo kampanja</strong>.",
-      "Kampanjan sivu listaa kohdassa <strong>Tarkista ennen lähettämistä</strong>, mitä vielä tarvitaan. Valitse <strong>Lähettäjä</strong>-osoite ja kirjoita <strong>Aihe</strong> ja <strong>Esikatselun teksti</strong>.",
+      "Kampanjasivu luettelee kohdassa <strong>Tarkista ennen lähettämistä</strong>, mitä vielä tarvitaan. Valitse <strong>Lähettäjä</strong>-osoite, täytä sen vieressä lähettäjän <strong>Nimi</strong> ja kirjoita <strong>Aihe</strong> ja <strong>Esikatselun teksti</strong>. <strong>Lähetä…</strong> pysyy poissa käytöstä, kunnes nimi on täytetty.",
       "Paina <strong>Kirjoita sähköposti</strong>. Editori avautuu.",
       "Lisää lohkoja vasemmalla olevasta listasta ja aseta fontit ja värit kohdassa <strong>Sähköpostin tyyli</strong>. Se tallentuu työn edetessä. Paina <strong>Valmis</strong> palataksesi takaisin.",
       "Paina <strong>Lähetä testi postilaatikkooni</strong> ja lue viesti niin kuin vastaanottaja lukee sen.",
@@ -198,14 +198,8 @@
   },
   "contact": {
     "title": "Vastaanota viestejä yhteydenottolomakkeella",
-    "steps": [
-      "Mene kohtaan <strong>Kontaktit</strong> › <strong>Yhteydenottolomakkeet</strong> ja paina <strong>Uusi yhteydenottolomake</strong>.",
-      "Valitse lista, johon ihmiset liittyvät, ja <strong>Kieli</strong>, ja paina sitten <strong>Luo lomake</strong>.",
-      "Välilehdellä <strong>Lomake</strong> aseta <strong>Kentät</strong> — sähköposti, nimi, puhelin, viesti, valinnat, valintaruudut — ja kohdassa <strong>Ilmoita tälle postilaatikolle</strong> valitse, kuka saa sähköpostin jokaisesta viestistä.",
-      "Kopioi koodi kohdasta <strong>Lisää sivustollesi</strong> tai jaa linkki."
-    ],
-    "after": [
-      "Jokainen viesti säilytetään välilehdellä <strong>Viestit</strong>, ja henkilö yhdistetään CRM:si tietueeseen tai lisätään uutena. Markkinointiruutua ei vaadita koskaan. Joka sen rastittaa, saa vahvistussähköpostin, ja kampanjat tavoittavat hänet vasta, kun hän on vahvistanut."
+    "text": [
+      "Yhteydenottolomake on verkkosivullasi tai linkkinä. Jokainen viesti säilytetään, lähettäjä lisätään CRM:ään ja lomakkeen listaan, ja tiimin postilaatikkoa voidaan ilmoittaa. Lomakkeet löytyvät kohdasta <strong>Clients</strong> › <strong>Kontaktit</strong> › <strong>Yhteydenottolomakkeet</strong>. <contactForms>Yhteydenottolomakkeet</contactForms> selittää, miten lomake rakennetaan, lisätään sivustollesi ja miten sen viestit luetaan."
     ]
   },
   "words": {
@@ -245,7 +239,21 @@
       "Kuka tahansa tiimissä voi kirjoittaa ja lähettää tiimin listoille postilaatikosta, josta hänellä on lupa lähettää.",
       "Omat kuvasi tulevat yhdestä Dokumentit-kansiosta, jonka valitset kohdassa <strong>Asetukset</strong> › <strong>Kuvat</strong>. Nessien valmiit kuvat eivät tarvitse kansiota.",
       "Painikkeet, linkit, alatunniste ja teksti värillisellä nauhalla tai kortilla saavat värin, joka erottuu taustasta, ellet valitse väriä itse.",
-      "Estääksesi botit lomakkeiltasi lisää Cloudflare Turnstile tai hCaptcha kohdassa <strong>Asetukset</strong> › <strong>Roskapostisuojaus</strong>."
+      "Jos haluat lisätä lomakkeisiisi oman palveluntarjoajasi botintunnistuksen, katso kohta <strong>Roskapostisuojaus</strong> kohdasta <strong>Asetukset</strong>."
+    ]
+  },
+  "settings": {
+    "title": "Määritä uutiskirjeen asetukset",
+    "text": [
+      "Avaa <strong>Clients</strong> › <strong>Uutiskirje</strong> › <strong>Asetukset</strong>. Asetukset koskevat valittua tiimiä. Uusien tilaajien hälytykset valitset itse."
+    ],
+    "items": [
+      "<strong>Lähetetään</strong>: kohdassa <strong>Lähettäjäosoitteet</strong> näet tiimin postilaatikot, joista voit lähettää, tai voit yhdistää uuden. Kirjoita <strong>Postiosoite</strong>. Se tulostetaan jokaisen sähköpostin alatunnisteeseen, kuten laki vaatii.",
+      "<strong>Kuvat</strong>: paina <strong>Valitse kansio</strong>, valitse kansio Dokumenteista ja paina <strong>Käytä tätä kansiota</strong>. Myös rakentajan lataukset menevät sinne.",
+      "<strong>Roskapostisuojaus</strong>: lomakkeissa on jo sisäänrakennettu suojaus. Jos haluat lisätä Cloudflare Turnstilen tai hCaptchan, valitse <strong>Haastepalveluntarjoaja</strong>, syötä oman tilisi <strong>Sivuavain</strong> ja <strong>Salaisuuden avain</strong> ja paina <strong>Tallenna suojaus</strong>. Salaisuutta ei näytetä enää koskaan. Turnstilea varten lisää widgetin isäntänimiin jokainen sivusto, jolla lomake on. Ota sitten kunkin tilauslomakkeen kohdassa <strong>Suojaus</strong> käyttöön <strong>Hallittu haaste</strong>, jos lomakkeen pitää sitä pyytää."
+    ],
+    "after": [
+      "Sähköpostin peruutuslinkki avaa sivun, jolla lukija valitsee <strong>Tämä postituslista</strong> tai kaikki tiimisi uutiskirjeet, voi kertoa syyn ja painaa <strong>Peru tilaus</strong>. Muutos tulee voimaan heti. Sivu tarjoaa sen jälkeen <strong>Tilaa uudelleen</strong>, jos peruutus oli virhe."
     ]
   }
 }

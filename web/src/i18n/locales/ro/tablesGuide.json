@@ -63,6 +63,22 @@
         "<strong>Altcineva a modificat rândul înaintea dumneavoastră.</strong> Celula arată cea mai nouă valoare, iar un mesaj spune cine a schimbat-o. <strong>Folosește-o pe a mea</strong> pune la loc valoarea dumneavoastră."
       ]
     },
+    "column": {
+      "title": "Configurați o coloană",
+      "steps": [
+        "Apăsați <strong>+</strong> la capătul antetului ca să adăugați o coloană. Ca să o schimbați, deschideți meniul ei și alegeți <strong>Editează coloana</strong>. <strong>Inserează o coloană la stânga</strong> și <strong>Inserează o coloană la dreapta</strong> adaugă una lângă ea.",
+        "Scrieți <strong>Numele</strong> și alegeți <strong>Tipul</strong>.",
+        "Pentru un Număr sau un Număr întreg puteți da o <strong>Unitate</strong>, precum £ sau kg, iar pentru un Număr, <strong>Zecimale</strong>, de la 0 la 10. Pentru o Alegere, enumerați <strong>Alegerile</strong> cu <strong>Adaugă o alegere</strong> și folosiți săgețile ca să le ordonați.",
+        "Sub <strong>Ce conține</strong>, spuneți ce trebuie să fie în coloană.",
+        "Activați <strong>Nu poate fi goală</strong> sau <strong>Fără duplicate</strong> dacă aveți nevoie.",
+        "Apăsați <strong>Adaugă coloană</strong> sau <strong>Salvează</strong>."
+      ],
+      "after": [
+        "Dacă rândurile existente stau în cale, Nessie spune câte sunt și oferă <strong>Afișați aceste rânduri</strong>. O schimbare de tip care ar goli valorile spune asta pe buton înainte să apăsați. O alegere pe care rândurile încă o folosesc nu poate fi scoasă până nu schimbați acele rânduri.",
+        "<strong>Pentru agenți</strong>, când editați o coloană, arată cheia prin care agenții o apelează.",
+        "<strong>Ascunde</strong> din meniul coloanei o scoate din grilă fără să o șteargă; butonul <strong>Coloane</strong> o readuce."
+      ]
+    },
     "filter": {
       "title": "Filtrați, sortați și sumarizați",
       "text": [
@@ -74,7 +90,9 @@
         "<strong>Coloane</strong> arată și ascunde coloane.",
         "<strong>Sumarizare</strong> grupează rândurile după una până la trei coloane și arată, pentru fiecare grup, <strong>Numărul de rânduri</strong> și, dacă doriți, totaluri, medii, cea mai mică sau cea mai mare valoare sau câte valori diferite are o coloană. Faceți clic pe un grup ca să vedeți rândurile lui.",
         "<strong>Căutați în această tabelă</strong> găsește rândurile în care orice coloană de text conține ce tastați.",
-        "Linia de sub grilă poate arăta un total pentru fiecare coloană: <strong>Adaugă un total</strong>, apoi alegeți Completate, Goale, Valori diferite, Total, Medie, Cea mai mică sau Cea mai mare. Numără rândurile pe care le arată filtrul și căutarea."
+        "Linia de sub grilă poate arăta un total pentru fiecare coloană: <strong>Adaugă un total</strong>, apoi alegeți Completate, Goale, Valori diferite, Total, Medie, Cea mai mică sau Cea mai mare. Numără rândurile pe care le arată filtrul și căutarea.",
+        "<strong>Date într-un filtru.</strong> O coloană de date poate fi și <strong>această săptămână</strong>, <strong>această lună</strong>, <strong>luna trecută</strong> sau <strong>în ultimele… zile</strong>.",
+        "<strong>Date într-un sumar.</strong> Când grupați după o coloană de date, alegeți <strong>pe zi</strong>, <strong>pe săptămână</strong>, <strong>pe lună</strong> sau <strong>pe an</strong>. Începe cu luna."
       ]
     },
     "ask": {
@@ -88,6 +106,21 @@
       "after": [
         "Dacă propoziția nu este ce ați vrut, apăsați <strong>Schimbă</strong> și ajustați condițiile făcând clic. <strong>Construiește manual</strong> deschide același constructor fără să întrebe nimic. O întrebare doar citește tabela, deci nu modifică niciodată un rând.",
         "Nessie folosește modelul AI al echipei dumneavoastră ca să transforme întrebarea într-o interogare. Modelului îi trimite coloanele acestei tabele și ale celorlalte tabele, niciodată rândurile."
+      ]
+    },
+    "askCode": {
+      "title": "Editați o întrebare ca cod",
+      "text": [
+        "Editorul de cod scrie întrebarea în întregime. Poate exprima condiții pe care constructorul nu le poate desena, precum un grup în interiorul unui grup."
+      ],
+      "steps": [
+        "La <strong>Puneți o întrebare</strong>, apăsați butonul ⋯ din capul panoului și alegeți <strong>Editează ca cod (avansat)</strong>.",
+        "Modificați textul de sub <strong>Ca cod</strong>. Coloanele sunt numite prin cheile pe care le folosesc agenții, afișate sub <strong>Pentru agenți</strong> când editați o coloană.",
+        "Apăsați <strong>Aplică</strong>. Dacă ceva nu este corect, propozițiile de sub editor spun ce și unde, iar nimic nu se schimbă.",
+        "Apăsați <strong>Rulează</strong>."
+      ],
+      "after": [
+        "Dacă constructorul poate arăta întrebarea dvs., se deschide cu ea. Dacă nu, întrebarea rămâne ca cod, iar <strong>Rulează</strong> o folosește așa cum este scrisă. <strong>Închide codul</strong> închide editorul, iar <strong>Construiește manual</strong> deschide constructorul."
       ]
     },
     "views": {
@@ -111,6 +144,18 @@
         "Oricine poate vedea o tabelă poate modifica rândurile și coloanele ei. Istoricul și anularea sunt plasa de siguranță.",
         "Ca să schimbați cine poate vedea o tabelă, deschideți meniul ei <strong>Mai multe</strong>, alegeți <strong>Setările tabelei</strong> și schimbați <strong>Cine poate vedea și modifica</strong>. Deschiderea unei tabele de proiect pentru toată echipa este oferită doar celui care poate modifica acel proiect, și doar unei persoane, niciodată unui agent.",
         "O tabelă pe care cineva nu o poate vedea nu apare în lista lui. Echipele nu văd niciodată tabelele altor echipe."
+      ]
+    },
+    "manage": {
+      "title": "Găsiți, redenumiți, legați sau ștergeți un tabel",
+      "steps": [
+        "În <strong>Documente</strong>, deschideți <strong>Tabele</strong> și scrieți în <strong>Găsește un tabel după nume</strong>, apoi deschideți tabelul.",
+        "Ca să-l redenumiți, apăsați numele din partea de sus, scrieți noul nume și apăsați Enter. Numele poate fi schimbat și din <strong>Mai multe</strong> → <strong>Setările tabelului</strong>.",
+        "Ca să trimiteți cuiva către el, alegeți <strong>Mai multe</strong> → <strong>Copiază linkul</strong>. Are nevoie totuși de acces la tabel ca să-l deschidă.",
+        "Ca să-l ștergeți, alegeți <strong>Mai multe</strong> → <strong>Șterge tabelul</strong> și confirmați."
+      ],
+      "after": [
+        "Un tabel șters poate fi restaurat timp de 30 de zile din <strong>Șterse recent</strong>."
       ]
     },
     "agents": {

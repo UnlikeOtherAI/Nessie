@@ -48,7 +48,7 @@
   "where": {
     "title": "Kur tai rasti",
     "items": [
-      "Agentas: <strong>Administravimas</strong> › <strong>Agentai</strong> › <strong>Bendri</strong>, tada jo skirtukai <strong>Prieiga</strong> ir <strong>Nustatymai</strong>.",
+      "Agentas: <strong>Administravimas</strong> › <strong>Agentai</strong> › <strong>Bendri</strong>, tada jo skirtukas <strong>Apie</strong> ir <strong>Išplėstinė</strong> → <strong>Prieiga</strong>.",
       "Šaltinis: <strong>Docs</strong>, aplankas su jūsų sąrašu, tada <strong>Bendrinimas ir nustatymai</strong>.",
       "Kanalas: <strong>Administravimas</strong> › <strong>Klientai</strong>, tada kanalo puslapis.",
       "Rezultatas: <strong>Klientai</strong> › <strong>Siuntimo dėžutė</strong> › <strong>Peržiūrėti</strong>, o įrašai — <strong>Klientai</strong> › <strong>Kontaktai</strong> ir <strong>Įmonės</strong>."
@@ -95,7 +95,7 @@
     "steps": [
       "Atidarykite <strong>Docs</strong> ir aplanką, kuriame yra sąrašas ir jūsų pasiūlymo dokumentas.",
       "Atidarykite <strong>Bendrinimas ir nustatymai</strong>. Skiltyje <strong>Agentai su prieiga</strong> pasirinkite agentą ir palaukite, kol dings <strong>Saugoma…</strong>.",
-      "Agento skirtuke <strong>Prieiga</strong> patikrinkite, ar įjungti <strong>Žinių bazė</strong> ir <strong>Spreadsheets</strong> įrankiai. Be jų agentas negali atverti aplanko, kuris jam suteiktas."
+      "Agento skiltyje <strong>Išplėstinė</strong> → <strong>Prieiga</strong> patikrinkite, ar įjungti įrankiai <strong>Žinių bazė</strong> ir <strong>Spreadsheets</strong>. Be jų agentas negali atidaryti aplanko, kuris jam buvo suteiktas."
     ],
     "after": [
       "Bendrinkite tik vieną aplanką, kurio darbui reikia, o ne visą erdvę. Agentas mato tik tai, ką su juo bendrinate."
@@ -104,7 +104,7 @@
   "research": {
     "title": "Leiskite jam tyrinėti",
     "text": [
-      "Agento skirtuke <strong>Prieiga</strong> ieškokite įrankių pagal <strong>web</strong> ir įjunkite <strong>Web Search</strong> bei <strong>Web Fetch</strong>. To pakanka įmonių svetainėms, katalogams ir viešiems verslo registrams skaityti."
+      "Agento skiltyje <strong>Išplėstinė</strong> → <strong>Prieiga</strong> ieškokite įrankių pagal žodį <strong>web</strong> ir įjunkite <strong>Web Search</strong> ir <strong>Web Fetch</strong>. Tai leidžia skaityti įmonių svetaines, katalogus ir viešus verslo registrus."
     ],
     "after": [
       "Svetainei, kuriai reikia prisijungimo arba kuri neatskleidžia turinio paprastam gavimui, reikia naršyklės. Tai atskiras leidimas iš savininko ar administratoriaus: žr. <browsers>Agentai su naršyklėmis</browsers>."
@@ -113,7 +113,7 @@
   "crm": {
     "title": "Leiskite jam saugoti tai, ką randa",
     "steps": [
-      "Agento skirtuke <strong>Prieiga</strong> raskite skyrių <strong>DeepCRM</strong>.",
+      "Agento skiltyje <strong>Išplėstinė</strong> → <strong>Prieiga</strong> raskite skyrių <strong>DeepCRM</strong>.",
       "Įjunkite grupes įrašams skaityti ir įrašams bei pastaboms kurti ir atnaujinti. Trynimą palikite išjungtą.",
       "Įrankis, pažymėtas <strong>Išjungta, kol savininkas ar administratorius nesuteiks</strong>, reikalauja, kad vienas iš jų jį įjungtų."
     ],

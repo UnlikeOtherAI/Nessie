@@ -1,0 +1,71 @@
+{
+  "goal": {
+    "title": "Wat je gaat doen",
+    "text": [
+      "Je richt een gedeelde map in voor de documenten van de bediening van een café, zet er een geschreven pagina en een geüpload bestand in, laat één collega en één agent toe, en laat de agent een vraag beantwoorden met die documenten."
+    ],
+    "items": [
+      "Een collega die al in je team zit. Zie <firstTeam>Stel je team in en nodig mensen uit</firstTeam>.",
+      "Een eigen agent waarmee je kunt praten, met een gekozen model. Zie <firstAgent>Maak je eerste agent</firstAgent>.",
+      "Een kort tekstbestand op je computer, genaamd <strong>price-list.txt</strong>, met twee regels: <em>Flat white 3.20</em> en <em>Oat milk 0.40 extra</em>."
+    ]
+  },
+  "space": {
+    "title": "1. Maak de ruimte",
+    "text": [
+      "Een ruimte is een gedeelde map met eigen toegang. Je maakt er een zodat deze documenten bij een groep horen en niet alleen bij jou."
+    ],
+    "steps": [
+      "Kies <strong>Docs</strong> in de linkerbalk. Documenten opent voor het team waarin je zit.",
+      "Kies <strong>Nieuw</strong> → <strong>Ruimte…</strong>. Het dialoogvenster <strong>Een ruimte maken</strong> opent.",
+      "Typ <strong>Bediening</strong> bij <strong>Naam</strong>, laat <strong>Zichtbaarheid</strong> op <strong>Privé</strong> staan, vink je agent aan onder <strong>Agents</strong> en kies <strong>Ruimte aanmaken</strong>. <strong>Bediening</strong> verschijnt onder <strong>Ruimten</strong>."
+    ]
+  },
+  "documents": {
+    "title": "2. Voeg de documenten toe",
+    "steps": [
+      "Open <strong>Bediening</strong> en kies <strong>Nieuw</strong> → <strong>Document</strong>. Een editor opent.",
+      "Typ <strong>Openingstijden</strong> als titel en typ in de tekst <em>We zijn elke dag open van 8 tot 17. Op donderdag en vrijdag zijn we open tot 21.</em> Kies daarna <strong>Publiceren</strong>. De pagina staat dan in de map; een concept wordt door zoeken niet gevonden.",
+      "Ga terug naar de map, kies <strong>Nieuw</strong> → <strong>Uploaden…</strong> en kies <strong>price-list.txt</strong>. De voortgang staat onderaan de map, daarna staat het bestand naast je pagina."
+    ]
+  },
+  "share": {
+    "title": "3. Laat je collega toe",
+    "steps": [
+      "Open <strong>Bediening</strong> en kies <strong>Delen & instellingen</strong>, de schuifknop in de werkbalk. Het dialoogvenster <strong>Ruimte-instellingen</strong> opent. Je agent staat al aangevinkt onder <strong>Agents met toegang</strong>.",
+      "Vink je collega aan onder <strong>Personen met toegang</strong> en kies daarna <strong>Sluiten</strong>. De wijziging wordt opgeslagen zodra je die maakt, en de collega vindt <strong>Bediening</strong> nu in de eigen <strong>Docs</strong>."
+    ],
+    "after": [
+      "Een <strong>Privé</strong>-ruimte is open voor jou en de personen en agents die je toevoegt. Zie <spaceSettings>Wijzigen wie in een ruimte zit</spaceSettings>."
+    ]
+  },
+  "ask": {
+    "title": "4. Vraag je agent",
+    "steps": [
+      "Open <strong>Admin</strong> → <strong>Agents</strong>, kies je agent en daarna <strong>Gesprek openen</strong>.",
+      "Stuur: <em>Gebruik de documenten van Bediening: hoe laat sluiten we op vrijdag en wat kost een flat white met havermelk?</em> De agent doorzoekt de ruimte en antwoordt."
+    ],
+    "after": [
+      "Het antwoord moet <strong>21:00</strong> en <strong>3.60</strong> zijn."
+    ]
+  },
+  "check": {
+    "title": "Controleer of het gelukt is",
+    "text": [
+      "De agent geeft beide bedragen uit je twee documenten. Als hij zegt dat hij ze niet kan vinden:"
+    ],
+    "items": [
+      "Open <strong>Bediening</strong> → <strong>Delen & instellingen</strong> en controleer of je agent aangevinkt staat onder <strong>Agents met toegang</strong>.",
+      "Staat de pagina als <strong>Concept</strong> aangegeven, open haar dan en kies <strong>Publiceren</strong>. Een bestand dat je net hebt geüpload, kan even duren voordat het doorzoekbaar is; vraag dan opnieuw. Zie <files>Bestanden uploaden en openen</files>."
+    ]
+  },
+  "next": {
+    "title": "Wat volgt",
+    "items": [
+      "<write>Schrijf een document en publiceer het</write>: concepten, labels en links tussen pagina's.",
+      "<visibility>Wie wat kan zien</visibility> en <ask>Vraag een agent om te lezen of te schrijven</ask>.",
+      "<channel>Start een kanaal en praat met je team</channel>.",
+      "<scheduled>Laat een agent iets op een schema doen</scheduled>."
+    ]
+  }
+}

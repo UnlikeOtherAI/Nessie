@@ -1,0 +1,179 @@
+{
+  "title": "Nessie Desktop gebruiken op een Mac of Windows-pc",
+  "summary": "Installeer de Nessie-desktopapp, zie wat die toevoegt aan de browser, en werk hem bij, rol hem uit of verwijder hem.",
+  "navLabel": "Desktopapp",
+  "purpose": {
+    "title": "Waarvoor het dient",
+    "text": [
+      "Nessie Desktop is Nessie in een eigen venster op je computer. Je logt in bij hetzelfde team en ziet dezelfde gesprekken, agents, documenten en borden als in de browser.",
+      "Het voegt een paar dingen toe die een browsertabblad niet kan, en het kan je agents laten werken op de computer waarop het is geïnstalleerd."
+    ]
+  },
+  "adds": {
+    "title": "Wat het toevoegt aan de browser",
+    "items": [
+      "<nessie>Nessie Computer zit erbij</nessie>, dus je hoeft niets anders te downloaden om deze computer te verbinden.",
+      "<strong>Browser openen op dit apparaat</strong> in je accountmenu opent een <browser>browser op je computer die je agents kunnen gebruiken</browser>.",
+      "<dictation>Nessie Dictation</dictation> zet Engelse spraak op je computer om in tekst.",
+      "Documenten <documents>openen in eigen vensters</documents>.",
+      "Op een Mac heeft het eigen <menus>menu-opdrachten</menus> en <alerts>meldingen</alerts>."
+    ]
+  },
+  "where": {
+    "title": "Voordat je begint",
+    "text": [
+      "Haal de app op de <download>downloadpagina</download>. Hij is gemaakt voor:"
+    ],
+    "items": [
+      "Macs met Apple-silicon, met macOS 15 of later.",
+      "64-bits Windows-pc’s."
+    ],
+    "after": [
+      "Er is geen desktopapp voor Intel-Macs of Linux. Daar werkt Nessie in je browser."
+    ]
+  },
+  "mac": {
+    "title": "Installeren op een Mac",
+    "steps": [
+      "Download Nessie voor Mac op de <download>downloadpagina</download>.",
+      "Open het bestand dat je hebt gedownload en sleep Nessie naar je map Apps.",
+      "Open Nessie vanuit Apps en log in. Het inloggen opent in je gewone webbrowser en brengt je terug naar de app."
+    ],
+    "after": [
+      "Als je de browser hebt gesloten of je bedacht hebt, kies je in de app <strong>Inloggen annuleren</strong> en begin je opnieuw."
+    ]
+  },
+  "windows": {
+    "title": "Installeren op Windows",
+    "steps": [
+      "Download Nessie voor Windows op de <download>downloadpagina</download>.",
+      "Start het bestand dat je hebt gedownload. Het installeert Nessie voor je eigen Windows-account en heeft geen beheerder nodig.",
+      "Open Nessie en log in. Het inloggen opent in je gewone webbrowser en brengt je terug naar de app."
+    ]
+  },
+  "menus": {
+    "title": "Menu-opdrachten op een Mac",
+    "text": [
+      "De menu’s bovenaan je scherm bevatten deze opdrachten:"
+    ],
+    "items": [
+      "<strong>Tools</strong>, in het menu <strong>Nessie</strong>: <strong>Dicteren</strong> en <strong>Browser openen</strong>.",
+      "<strong>Venster</strong>: <strong>Browser openen</strong>.",
+      "<strong>Mail</strong>: <strong>Nieuwe e-mail</strong>, <strong>Antwoord</strong>, <strong>Allen beantwoorden</strong>, <strong>Vooruit</strong>, <strong>Archief</strong>, <strong>Markeren als ongelezen</strong> en <strong>Markeren</strong>, elk met een sneltoets ernaast. Ze werken zolang het Nessie-hoofdvenster vooraan staat."
+    ],
+    "after": [
+      "Nessie Desktop heeft geen eigen pictogram bij de Windows-klok of tussen de pictogrammen rechts in de Mac-menubalk. Een pictogram met een plusteken daar hoort bij <setup>Nessie Computer</setup>."
+    ]
+  },
+  "companion": {
+    "title": "Deze computer verbinden voor je agents",
+    "text": [
+      "Agents hebben geen eigen computer. Nessie Desktop bevat wat nodig is om ze je computer te laten gebruiken. Jij bepaalt welke teams en personen hem mogen gebruiken. De stappen verschillen tussen Mac en Windows."
+    ]
+  },
+  "companionMac": {
+    "title": "Op een Mac",
+    "steps": [
+      "Open in Nessie Desktop <strong>Computers</strong> en kies <strong>Een computer toevoegen</strong>.",
+      "Kies <strong>Ja, het is geïnstalleerd</strong>, en daarna <strong>Deze machine toevoegen? Nessie Computer openen</strong>.",
+      "Kies in Nessie Computer <strong>Een ander team toevoegen</strong>. Er verschijnt een code van acht cijfers.",
+      "Druk op <strong>Kopiëren</strong>, plak de code in Nessie en volg de stappen om te <strong>Koppelen</strong>."
+    ],
+    "after": [
+      "In Nessie Computer kies je de mappen, programma’s en websites die agents mogen gebruiken. Zie <setup>een team koppelen</setup>."
+    ]
+  },
+  "companionWindows": {
+    "title": "Op Windows",
+    "steps": [
+      "Open in Nessie Desktop <strong>Computers</strong> en kies <strong>Een computer toevoegen</strong>.",
+      "Kies <strong>Deze computer verbinden</strong>.",
+      "Kies de map die agents mogen lezen.",
+      "Als Nessie <strong>Computer verbonden</strong> zegt, kies je <strong>Doorgaan</strong> en bepaal je wie hem verder mag gebruiken."
+    ],
+    "after": [
+      "Een computer die zo is verbonden, werkt alleen zolang Nessie Desktop draait. Nadat je de app hebt gesloten en weer geopend, open je de computer in <strong>Computers</strong>, kies je <strong>Nessie Computer op dit apparaat starten of stoppen</strong> en daarna <strong>Computer starten</strong>.",
+      "Voor een computer die altijd beschikbaar moet zijn, of om programma’s en meer mappen toe te staan, installeer je <setup>Nessie Computer</setup> en verbind je die."
+    ]
+  },
+  "browser": {
+    "title": "Een browser openen die je agents kunnen gebruiken",
+    "steps": [
+      "Kies je foto om het accountmenu te openen.",
+      "Kies <strong>Browser openen op dit apparaat</strong>."
+    ],
+    "after": [
+      "<browser>Browsers</browser> legt uit hoe je een browser voor een agent kiest en wat die daar kan doen."
+    ]
+  },
+  "dictation": {
+    "title": "Dicteren op deze computer",
+    "text": [
+      "Open het accountmenu en kies <strong>Nessie Dictation</strong>. Op een Mac kun je ook <strong>Dicteren</strong> kiezen onder <strong>Tools</strong> in het menu <strong>Nessie</strong>. Instellen, sneltoetsen en privacy staan in <dictation>dicteren op je computer</dictation>."
+    ]
+  },
+  "documents": {
+    "title": "Documenten in hun eigen vensters",
+    "text": [
+      "Wanneer je een document opent vanuit de documentenbrowser, opent het in een apart venster, zodat je het naast een gesprek of een bord kunt houden. Mappen blijven openen in het hoofdvenster. In een webbrowser opent het document in plaats daarvan naast de lijst."
+    ]
+  },
+  "alerts": {
+    "title": "Meldingen op een Mac",
+    "steps": [
+      "Open in Nessie Desktop <strong>Jouw instellingen</strong> en daarna <strong>Meldingen</strong>.",
+      "Zet <strong>Push ingeschakeld</strong> aan en sta het verzoek van macOS toe.",
+      "Komt er niets binnen, controleer dan of Nessie is toegestaan onder <strong>Systeeminstellingen</strong> → <strong>Meldingen</strong> op je Mac."
+    ],
+    "after": [
+      "Het getal op het Nessie-pictogram in het Dock telt ongelezen berichten, toegewezen werk en gepubliceerde kennis. Meldingen en het getal worden niet meer bijgewerkt zodra je de app afsluit."
+    ]
+  },
+  "updates": {
+    "title": "Houd het up-to-date",
+    "text": [
+      "Wijzigingen in Nessie zelf komen in de app op dezelfde manier als in de browser: wanneer de app opnieuw laadt.",
+      "De app heeft ook eigen versies. Wanneer hij een nieuwere vindt, vraagt hij <strong>Nessie bijwerken?</strong> Kies <strong>Nu bijwerken</strong>, <strong>Morgen herinneren</strong> of <strong>Deze versie overslaan</strong>. Bijwerken start de app opnieuw.",
+      "Je kunt de nieuwste versie ook downloaden van de <download>downloadpagina</download> en die installeren over de versie die je hebt. Een app die is geïnstalleerd vanuit het MSI-bestand werkt zichzelf niet bij."
+    ]
+  },
+  "deploy": {
+    "title": "Installeren in een bedrijf",
+    "text": [
+      "Voor Windows biedt de <download>downloadpagina</download> een MSI-bestand voor tools voor softwareuitrol, zodat een beheerder Nessie op veel pc’s kan installeren.",
+      "Je uitroltool moet ook latere versies leveren, want de MSI-installatie werkt zichzelf niet bij."
+    ]
+  },
+  "remove": {
+    "title": "Verwijderen",
+    "steps": [
+      "Als je deze computer hebt verbonden, open je hem eerst in <strong>Computers</strong> en kies je <strong>Uit Nessie verwijderen</strong>. Alleen de app verwijderen haalt de computer niet uit Nessie.",
+      "Sluit Nessie af.",
+      "Sleep op een Mac Nessie uit Apps naar de Prullenbak. Op Windows verwijder je Nessie via de lijst met geïnstalleerde apps in de Windows-instellingen."
+    ]
+  },
+  "words": {
+    "title": "Wat de woorden betekenen",
+    "terms": [
+      {
+        "term": "Nessie Desktop",
+        "meaning": "De app waarin je werkt, geïnstalleerd op een Mac of Windows-pc."
+      },
+      {
+        "term": "Nessie Computer",
+        "meaning": "Het onderdeel waarmee agents een computer kunnen gebruiken. Het zit bij Nessie Desktop en is ook een afzonderlijke app voor computers waarop Nessie zelf niet nodig is."
+      },
+      {
+        "term": "MSI",
+        "meaning": "Een soort Windows-installatiebestand dat tools voor bedrijfsuitrol voor je kunnen installeren."
+      }
+    ]
+  },
+  "good": {
+    "title": "Goed om te weten",
+    "items": [
+      "De gegevens van je team werken hetzelfde als in de browser. Het team dat je hebt geselecteerd, bepaalt wat je ziet.",
+      "De downloads voor Mac en Windows zijn ondertekend door UnlikeOtherAI s.r.o., en de Mac-app wordt gecontroleerd door Apple."
+    ]
+  }
+}

@@ -21,7 +21,7 @@
       "Une boîte d’équipe à partir de laquelle envoyer, reliée sous <strong>Admin</strong> › <strong>Adresses e-mail</strong>. Les réponses y reviennent.",
       "Une liste de contacts dans votre équipe sélectionnée. Voir <lists>Contacts et le CRM</lists>. Vérifiez que vous pouvez lire les destinataires et envoyer depuis la boîte de réception avant de planifier une campagne.",
       "Votre adresse postale sous <strong>Newsletter</strong> › <strong>Réglages</strong> › <strong>Envoi</strong>. Elle est imprimée dans le pied de page de chaque e-mail.",
-      "Vous pouvez aussi gérer les adresses d’expédition directement depuis les paramètres de la newsletter.",
+      "Vous pouvez aussi gérer les adresses d’envoi dans <strong>Newsletter</strong> › <strong>Réglages</strong>, sous <strong>Envoi</strong>.",
       "Si aucun expéditeur n’est disponible, connectez une boîte mail depuis le brouillon ou le formulaire d’inscription."
     ]
   },
@@ -74,7 +74,7 @@
     "steps": [
       "Rendez-vous dans <strong>Clients</strong> › <strong>Newsletter</strong> › <strong>Campagnes</strong> et appuyez sur <strong>Nouvelle campagne</strong>.",
       "Donnez-lui un <strong>Nom</strong> pour votre équipe, choisissez à qui <strong>Envoyer à</strong>, et sous <strong>Partir de</strong> sélectionnez un modèle, une mise en page, l’un de vos gabarits ou une campagne passée. Appuyez sur <strong>Créer la campagne</strong>.",
-      "La page de la campagne liste ce qui manque encore sous <strong>Vérifier avant l’envoi</strong>. Choisissez l’adresse <strong>De</strong> et rédigez l’<strong>Objet</strong> et le <strong>Texte d’aperçu</strong>.",
+      "La page de la campagne liste ce qui manque encore sous <strong>Vérifier avant l’envoi</strong>. Choisissez l’adresse <strong>De</strong>, renseignez le <strong>Nom</strong> de l’expéditeur à côté, puis rédigez l’<strong>Objet</strong> et le <strong>Texte d’aperçu</strong>. <strong>Envoyer…</strong> reste indisponible tant que le nom n’est pas renseigné.",
       "Appuyez sur <strong>Rédiger l’e-mail</strong>. L’éditeur s’ouvre.",
       "Ajoutez des blocs depuis la liste de gauche et réglez les polices et les couleurs sous <strong>Style de l’e-mail</strong>. Il s’enregistre au fur et à mesure. Appuyez sur <strong>Terminé</strong> pour revenir en arrière.",
       "Appuyez sur <strong>Envoyer un test dans ma boîte</strong> et lisez-le comme le fera un destinataire.",
@@ -198,14 +198,8 @@
   },
   "contact": {
     "title": "Recevoir des messages par un formulaire de contact",
-    "steps": [
-      "Rendez-vous dans <strong>Contacts</strong> › <strong>Formulaires de contact</strong> et appuyez sur <strong>Nouveau formulaire de contact</strong>.",
-      "Choisissez la liste que rejoignent les personnes ainsi que la <strong>Langue</strong>, puis appuyez sur <strong>Créer le formulaire</strong>.",
-      "Dans l’onglet <strong>Formulaire</strong>, réglez les <strong>Champs</strong> — e-mail, nom, téléphone, message, choix, cases à cocher — et, sous <strong>Prévenir cette boîte</strong>, choisissez qui reçoit un e-mail pour chaque message.",
-      "Copiez le code depuis <strong>Ajouter à votre site</strong>, ou partagez le lien."
-    ],
-    "after": [
-      "Chaque message est conservé dans l’onglet <strong>Messages</strong>, et la personne est associée à une fiche de votre CRM, ou ajoutée comme nouvelle fiche. La case de consentement à la prospection n’est jamais obligatoire. Une personne qui la coche reçoit un e-mail de confirmation, et les campagnes ne lui parviennent qu’après sa confirmation."
+    "text": [
+      "Un formulaire de contact se place sur votre site web ou fonctionne comme un lien. Chaque message est conservé, son expéditeur est ajouté à votre CRM et à la liste du formulaire, et une boîte mail d’équipe peut être prévenue. Retrouvez les formulaires sous <strong>Clients</strong> › <strong>Contacts</strong> › <strong>Formulaires de contact</strong>. <contactForms>Formulaires de contact</contactForms> explique comment en créer un, l’ajouter à votre site et lire ses messages."
     ]
   },
   "words": {
@@ -245,7 +239,21 @@
       "Toute personne de l’équipe peut rédiger et envoyer vers les listes de l’équipe, depuis une boîte depuis laquelle elle est autorisée à envoyer.",
       "Vos propres images proviennent d’un seul dossier de Documents, que vous choisissez sous <strong>Réglages</strong> › <strong>Images</strong>. Les images libres de Nessie n’ont besoin d’aucun dossier.",
       "Les boutons, les liens, le pied de page et le texte sur un bandeau ou une carte de couleur prennent une couleur lisible sur ce qu’il y a derrière, sauf si vous choisissez vous-même une couleur.",
-      "Pour empêcher les robots d’utiliser vos formulaires, ajoutez Cloudflare Turnstile ou hCaptcha sous <strong>Réglages</strong> › <strong>Protection contre le spam</strong>."
+      "Pour ajouter à vos formulaires un test anti-robot venant de votre propre fournisseur, voir <strong>Protection anti-spam</strong> sous <strong>Réglages</strong>."
+    ]
+  },
+  "settings": {
+    "title": "Configurer les réglages de la newsletter",
+    "text": [
+      "Ouvrez <strong>Clients</strong> › <strong>Newsletter</strong> › <strong>Réglages</strong>. Les réglages s’appliquent à l’équipe sélectionnée. Les alertes de nouveaux abonnés sont à votre choix."
+    ],
+    "items": [
+      "<strong>Envoi</strong> : sous <strong>Adresses d’envoi</strong>, consultez les boîtes mail d’équipe depuis lesquelles vous pouvez envoyer, ou connectez-en une. Saisissez votre <strong>Adresse postale</strong>. Elle est imprimée en pied de page de chaque e-mail, comme la loi l’exige.",
+      "<strong>Images</strong> : appuyez sur <strong>Choisir un dossier</strong>, sélectionnez un dossier dans Documents et appuyez sur <strong>Utiliser ce dossier</strong>. Les images téléversées depuis l’éditeur y sont aussi enregistrées.",
+      "<strong>Protection anti-spam</strong> : les formulaires disposent déjà d’une protection intégrée. Pour ajouter Cloudflare Turnstile ou hCaptcha, choisissez un <strong>Fournisseur du test</strong>, saisissez la <strong>Clé de site</strong> et la <strong>Clé secrète</strong> de votre propre compte, puis appuyez sur <strong>Enregistrer la protection</strong>. Le secret n’est plus jamais affiché. Pour Turnstile, ajoutez à la liste des noms d’hôte du widget chaque site où le formulaire apparaît. Activez ensuite <strong>Test anti-robot</strong> sous <strong>Protection</strong> sur chaque formulaire d’inscription qui doit le demander."
+    ],
+    "after": [
+      "Le lien de désinscription d’un e-mail ouvre une page où le lecteur choisit <strong>Cette liste de diffusion</strong> ou toutes les newsletters de votre équipe, peut indiquer pourquoi, et appuie sur <strong>Se désabonner</strong>. Le changement est immédiat. La page propose ensuite <strong>Se réabonner</strong>, au cas où il s’agirait d’une erreur."
     ]
   }
 }

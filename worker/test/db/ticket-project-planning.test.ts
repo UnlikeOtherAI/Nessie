@@ -5,6 +5,7 @@ import type { TestContext } from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import { createNativeKnowledgeProvider, ensureProjectDocumentsSpace } from '@nessie/knowledge'
 import { attributionFromActorContext } from '@nessie/runtime'
+import { TICKET_WORK_PURPOSE } from '@nessie/schemas'
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
 import { fileServiceFor } from '../../src/run/file-service.js'
 import { runKbDocumentEditTool } from '../../src/run/pa-tools/knowledge-edit.js'
@@ -358,4 +359,20 @@ runDatabaseTest('an edit without a valid base is refused even if the replacement
       edits: [{ find: 'Hold for ten minutes.', replace: 'Hold for five minutes.' }] }, false)
   }
   assert.equal(await prisma.knowledgePageVersion.count({ where: { pageId } }), 1)
+})
+
+runDatabaseTest('ticket work saves a project document without a person to embed it for', async t => {
+  const { prisma, agentId, open, organizationId, projectDocs, projectId, teamId } = await setup(t)
+  const { spaceId } = await projectDocs()
+  const save = async (actionContext: Record<string, unknown>) => createWorkerKnowledgeProvider({ ...open().context,
+    actorContext: { actor: { actorType: 'agent', actorId: agentId, roles: [] },
+      tenant: { organizationId, teamId, projectId },
+      actionContext: { requestId: randomUUID(), teamId, ...actionContext } },
+  } as unknown as BuiltinToolRuntimeContext).createPage({ organizationId, projectId, spaceId, title: 'Requirements',
+    body: '<p>Agencies get a team of their own.</p>', authorId: agentId, authorType: 'agent', createdBy: agentId })
+  const page = await save({ purpose: TICKET_WORK_PURPOSE, ticketWorkId: randomUUID() })
+  assert.ok(await prisma.knowledgePageChunk.count({ where: { pageId: page.id } }), 'found by its words')
+  assert.equal(await prisma.queueJob.count({ where: { topic: 'knowledge.embed',
+    payload: { path: ['pageId'], equals: page.id } } }), 0)
+  await assert.rejects(save({}), /KNOWLEDGE_INFERENCE_ORIGIN_REQUIRED/)
 })

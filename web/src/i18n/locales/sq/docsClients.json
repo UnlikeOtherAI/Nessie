@@ -1,259 +1,23 @@
 {
-  "financePayrollSetup": {
-    "title": "Konfiguroni punëdhënësit dhe departamentet",
+  "finance": {
+    "title": "Financat kanë udhëzuesit e veta",
     "text": [
-      "Nën <strong>Admin › Financa › Punëdhënësit dhe departamente</strong>, shtoni një punëdhënës dhe zgjidhni shtetin e tij para se të futni të dhënat ligjore. Në <strong>Pagat</strong>, caktoni datën e hyrjes në fuqi dhe nëse duhet miratimi i një personi të dytë. Shtoni departamentet dhe kodet përkatëse të kostos.",
-      "Te Administrimi › Financat › Qasja, një administrator i autorizuar i ekipit ose një administrator i platformës zgjedh anëtarin dhe shënon rolet e tij për pagat. Për miratim, zgjidhni departamente të caktuara ose të gjitha departamentet. Për të hequr një rol, hiqni shenjën dhe ruajeni ndryshimin.",
-      "Një <strong>Përgjegjës i pagave</strong> përgatit llogaritjen e pagave. Një <strong>Autorizues i pagave</strong> shqyrton departamentet që i janë caktuar. Caktoni të dyja rolet kur është e nevojshme dhe jepni leje të veçanta për detyra si eksportimi i pagave. Nëse jeni administratori i vetëm i ekipit, zgjidhni <strong>veten</strong> te Administrimi › Financat › Qasja › Rolet e pagave. Zgjidhni <strong>Përgjegjës i pagave</strong> për të përgatitur një listëpagesë dhe <strong>Konfigurimi i listëpagesës</strong> për të konfiguruar punëdhënësit dhe rregullat e miratimit. Për ta miratuar vetë listëpagesën, zgjidhni edhe <strong>Autorizues i pagave</strong>, pastaj <strong>Ruaj rolin</strong>. Para se ta nisni, hapni Cilësimet financiare › Pagat › Miratimi dhe çaktivizoni <strong>Duhet të miratojë një person i dytë</strong>. Shfaqja e seksionit të financave nuk jep qasje te pagat."
-    ]
-  },
-  "financePayrollTime": {
-    "title": "Regjistroni orët dhe mungesat",
-    "text": [
-      "Nën <strong>Financa › Pagat › Koha dhe mungesat</strong>, zgjidhni një periudhë pagimi dhe një person. Regjistroni orët ose pushimin e tij për çdo ditë. Shqyrtoni dhe miratoni regjistrimet para t'i përdorni ato në llogaritjen e pagave.",
-      "Për të regjistruar orët tuaja të punës, hapni <strong>Financa › Paga dhe shpenzimet e mia › Koha dhe mungesat</strong>.",
-      "Zgjidhni <strong>Shto orët</strong> për të ngjitur rreshta ose ngarkuar një skedar. Përputhni numrin e pagës, datën dhe orët. Emërtoni kolonat e orëve shtesë sipas tarifave të dakorduara. Shqyrtoni çdo rresht dhe importoni. Gjeni skedarin origjinal dhe zhbëni një import të paprekur në historikun e llogaritjeve të pagave. Për të caktuar një tarifë, hapni kontratën e personit dhe zgjidhni <strong>Tarifat orare dhe koha</strong>."
-    ]
-  },
-  "financePayrollImport": {
-    "title": "Importoni persona ose shuma pagese",
-    "text": [
-      "Nën <strong>Persona në pagat</strong>, zgjidhni <strong>Importo persona</strong>. Për shumat nga ofruesi juaj i pagave, hapni një projektllogaritje të pagave dhe zgjidhni <strong>Shto shuma</strong>. Përshtatni kolonat, shqyrtoni rreshtat dhe aplikoni importin.",
-      "Hapni <strong>Persona në pagat › Importo › Importet e mëparshme</strong> për të gjetur skedarin origjinal ose për të zhbërë një import personash të regjistrimet e të cilit janë ende të papërdorura. Pas importit, hapni personin e importuar për t'e lidhur me një anëtar të ekipit të përzgjedhur. Për ta ndryshuar lidhjen më vonë, hapni <strong>Kontraktën</strong> e tij dhe zgjidhni <strong>Ndrysho anëtarin e ekipit</strong>.",
-      "Kur shqyrtoni një rresht importimi që krijon një person të ri, mund të zgjidhni një anëtar të ekipit aktual për të lidhur hyrjen e tij në sistem."
-    ]
-  },
-  "financePayrollPayslips": {
-    "title": "Gjeni fletët e pagës tuaja",
-    "text": [
-      "Nën <strong>Financa › Paga dhe shpenzimet e mia › Fletët e pagës</strong>, konfirmoni identitetin tuaj për të parë dhe shkarkuar fletët e pagës së lëshuara.",
-      "Personeli i autorizuar i pagave mund të hapë fletët e pagës së lëshuara nga llogaritja e përfunduar e pagës dhe të konfirmojë identitetin kur i kërkohet."
-    ]
-  },
-  "financePayroll": {
-    "title": "Përpunimi i pagave",
-    "steps": [
-      "Te Financat hapni listën e punonjësve. Shtoni numrin e punonjësit dhe kushtet e kontratës me datën e hyrjes në fuqi. Kur shtoni dikë në llogaritjen e pagave, shkruani emrin e tij ashtu siç duhet të shfaqet në fletët e pagës. Lidhja e hyrjes në sistem është opsionale. Mund të korrigjoni emrin më vonë me një arsye. Fletët e pagës së lëshuara ruajnë emrin me të cilën u lëshuan.",
-      "Në Pagat, zgjidhni <strong>Fillo llogaritjen e pagave</strong> dhe përzgjidhni punëdhënësin. Shqyrtoni datat e sugjeruara javore ose mujore dhe rregulloni periudhën dhe datën reale të <strong>Pagesës</strong> nëse është e nevojshme. Për pagat e Mbretërisë së Bashkuar, kontrolloni fushën e veçantë <strong>Data e pagesës për taksat në Mbretërinë e Bashkuar</strong> që përdoret për PAYE. Nëse është e nevojshme, ndryshoni datën për PAYE.",
-      "Hapni të dhënat e secilit punonjës për të shqyrtuar të ardhurat, ndalesat dhe kontributet e punëdhënësit. Kur futni shuma me dorë, regjistroni burimin. Për të përdorur një artikull të rregullt të konfiguruar, zgjidhni <strong>Shtoni një artikull pagese të rregullt</strong>, përzgjidhni artikullin dhe futni shumën e tij.",
-      "Hapni <strong>Çfarë u ndryshua</strong> për të krahasuar pagën neto me llogaritjen e mëparshme të përfunduar për të njëjtin punëdhënës dhe monedhë. Hapni <strong>Totale</strong> për nëntotalet e departamenteve. Shqyrtimi përfshin vetëm personat dhe totalet tek të cilat keni qasje.",
-      "Përpara miratimit, përfshini të gjithë ata që janë të drejtë për llogaritjen ose regjistroni një arsye për secilën përjashtim. Kur lini dikë jashtë një vlerësimi, thoni nëse i takon pagë për atë periudhë ose do të paguhet më vonë dhe shtoni një shënim.",
-      "Ndiqni rregullin e miratimit të llogaritjes së pagave. Përfundoni llogaritjen për të lëshuar fletët e pagës. Për të korrigjuar një llogaritje të përfunduar, hapni atë dhe krijoni një korrigjim për diferencën."
-    ],
-    "after": [
-      "Hapni <strong>Konsumon vëmendje</strong> në faqen e Pagave për të gjetur llogaritjet e pagave që mund t'i miratoni ose t'i përfundoni. Kur një llogaritje kërkon një autorizues të dytë, kërkoni nga një person tjetër me rolin e miratimit të pagave ta shqyrtojë atë.",
-      "Për pagesën e shtyrë, hapni te <strong>Konsumon vëmendje</strong> përllogaritjen pasuese për periudhën fillestare. Kontrolloni fletëpagesat e lëshuara për data që mbivendosen dhe korrigjimet e tyre. Zgjidhni <strong>Vendos pagën e mbetur</strong> ose <strong>Konfirmo se fletëpagesat mbulojnë gjithë pagën</strong> dhe shënoni arsyen. Përfundoni përllogaritjen pasuese për të hequr kujtesën.",
-      "Për të korrigjuar kushte të mëparshme, hapni <strong>Kontraktën</strong> e personit dhe zgjidhni <strong>Korrigjo një gabim</strong>. Përzgjidhni versionin, futni të dhënat e sakta dhe jepni një arsye. Shqyrtoni llogaritjet e pagave të kyçura të listuara atje. Për një llogaritje të përfunduar, zgjidhni <strong>Përgatit korrigjimin</strong> për të hapur një draft për diferencën.",
-      "Pasi paguani jashtë Nessie-s, hapni <strong>Pagesat</strong> në llogaritjen e përfunduar dhe zgjidh <strong>Shëno si të paguar</strong>. Hiq personat që nuk i ke paguar ende. Shëno datën dhe nga ku u bë pagesa, shto një referencë pagese nëse ke një dhe ruaj. Për të zhbëur regjistrimin, jep një arsye.origjinali mbetet në Historik. Për datën e pagesës vlen zona kohore e raportimit të librit financiar. Derisa të caktohet, përdoret UTC.",
-      "Për 27 vendet e BE-së dhe Mbretërinë e Bashkuar, eksportoni dokumentet e punës për kontabilistin. Nëse eksporti përfshin pagën tuaj, konfirmoni identitetin tuaj. Përdorni ofruesin tuaj të zakonshëm të shërbimeve të pagave ose procesin e dorëzimit për të paraqitur deklaratat."
-    ]
-  },
-  "teamFinance": {
-    "title": "Punoni me financat e ekipit",
-    "text": [
-      "Zgjidhni ekipin tuaj dhe hapni <strong>Financat</strong> në navigimin kryesor. Çdo ekip ka regjistrimet e veta. Roli juaj në atë ekip përcakton çfarë mund të shihni dhe ndryshoni. Në telefon, hapni Financat nga shiriti i skedave ose nga seksioni Klientët. Për të ndërruar biznesin, zgjidhni Përmbledhje.",
-      "Hapni Qasjen te cilësimet e financave. Një administrator i autorizuar i ekipit mund t’i caktojë një anëtari rolin e lexuesit të librit të arkës ose të kontabilistit.",
-      "Hapni filtrat pranë titullit të listës për të kërkuar ose për të ngushtuar rezultatet. Numri në ikonë tregon sa filtra janë aktivë.",
-      "Prekni ose klikoni fushën e datës për të hapur kalendarin. Zgjidhni një ditë për një datë të caktuar, ose një muaj nëse fusha kërkon muajin.",
-      "Gjatë konfigurimit, zgjidhni <strong>Shihni një shembull</strong> për të parë regjistrime fiktive. Në librin e arkës të ekipit regjistroni para që tashmë kanë lëvizur. Edhe një hyrje transferimi regjistron vetëm lëvizjen në librat tuaj.",
-      "Nëse një program i lidhur kërkon ndryshimin e pronësisë së librave kontabël në Xero, hapni <strong>Aplikacionet</strong> › <strong>Xero</strong> › <strong>Përmbledhje</strong>. Zgjidhni lidhjen e ekipit, kontrolloni organizatën në Xero dhe konfirmoni ose refuzoni kërkesën. Financat e Nessie funksionojnë edhe pa Xero."
-    ],
-    "items": [
-      "<financePayrollSetup>Konfiguroni punëdhënësit dhe departamentet</financePayrollSetup>",
-      "<financePayroll>Përpunimi i pagave</financePayroll>",
-      "<financePayrollTime>Regjistroni orët dhe mungesat</financePayrollTime>",
-      "<financePayrollImport>Importoni persona ose shuma pagese</financePayrollImport>",
-      "<financePayrollPayslips>Gjeni fletët e pagës tuaja</financePayrollPayslips>",
-      "<financePayrollDetails>Kontrolloni të dhënat e pagës suaj</financePayrollDetails>",
-      "<financeClientBalance>Kontrolloni gjendjen e një klienti</financeClientBalance>",
-      "<financeAccounts>Shqyrto llogaritë dhe korrigjo transaksionet</financeAccounts>",
-      "<financeCategories>Kategorizoni dhe etiketoni transaksionet</financeCategories>",
-      "<financeReceipts>Arkivo dhe kontabilizo një dëftesë shpenzimi</financeReceipts>",
-      "<financeReceiptMatching>Lidh një dëftesë me një shpenzim të regjistruar</financeReceiptMatching>",
-      "<financeSupplierBills>Ndiqni faturat e furnitorëve dhe pagesat</financeSupplierBills>",
-      "<financeBank>Rakordo një pasqyrë bankare</financeBank>",
-      "<financeTemplates>Ripërdorni shabllonet e transaksioneve dhe transfereve</financeTemplates>",
-      "<financeSchedules>Planifiko një hyrje të përsëritur</financeSchedules>",
-      "<financeCashReports>Shqyrtoni raportet e arkës dhe ngrini eksportin për kontabilistin</financeCashReports>",
-      "<financeReporting>Caktoni preferencat e raportimit dhe kurset e këmbimit</financeReporting>",
-      "<financeInvoices>Përgatit dhe lësho një faturë ose shënim kredie</financeInvoices>",
-      "<financePayments>Aplikoni pagesat dhe ndiqni faturat me mosmarrëveshje</financePayments>"
-    ]
-  },
-  "financeAccounts": {
-    "title": "Shqyrto llogaritë dhe korrigjo transaksionet",
-    "steps": [
-      "Hapni <strong>Financat</strong> › <strong>Llogaritë</strong> dhe zgjidhni <strong>Shto llogari</strong>. Shkruani emrin, monedhën, datën e hapjes dhe gjendjen e hapjes. Për regjistrimet e reja përdorni një llogari aktive.",
-      "Në telefon, hap filtrat për të ndryshuar periudhën ose për të pastruar kërkimin. Për të kaluar te një biznes tjetër, hap listën e bizneseve në pasqyrën e financave.",
-      "Hapni një llogari për të shqyrtuar transaksionet e saj. Vendosni <strong>Deri më</strong> për ta parë gjendjen sipas asaj date kontabilizimi. Zgjidhni <strong>Menaxho llogarinë</strong> për ta riemërtuar, arkivuar ose riaktivizuar. Mbyllni planifikimet që i mbeten përpara arkivimit. Llogaria ruan historikun dhe gjendjen e saj.",
-      "Nga llogaria ose nga <strong>Transaksionet</strong>, hapni regjistrimin që dëshironi të korrigjoni. Hiqni fillimisht çdo përputhje me pasqyrën bankare, duke kontrolluar të dyja llogaritë për një transfer. Zgjidhni <strong>Storno transaksionin</strong> ose <strong>Storno transfertën</strong>, dhe shkruani datën dhe arsyen. Storno krijon një regjistrim kompensues. Storno e transfertës kompenson të dy hyrjet. Nëse transaksioni vjen nga një dëftesë, hapeni dëftesën për ta korrigjuar.",
-      "Shqyrtoni kërkesat nga programet e lidhura te <strong>Miratimet e librit të arkës</strong>.",
-      "Për të kontrolluar një veprim të ruajtur, hapni <strong>Financat</strong> › <strong>Mbyllja e muajit</strong> › <strong>Kërko një veprim financiar</strong> dhe vendosni çelësin origjinal. Ju duhet leja për rikuperimin e veprimeve në ekipin e zgjedhur dhe leja për të parë regjistrimin përkatës."
-    ]
-  },
-  "financeCategories": {
-    "title": "Kategorizoni dhe etiketoni transaksionet",
-    "steps": [
-      "Hapni <strong>Administrimi › Cilësimet financiare</strong> › <strong>Kategoritë dhe etiketat</strong> për të shtuar, riemërtuar, arkivuar ose rikthyer një kategori ose etiketë. Elementët e arkivuar mbeten te transaksionet ekzistuese dhe nuk mund të caktohen për transaksione të reja. Hapni një kategori ose etiketë për të parë transaksionet përkatëse.",
-      "Te <strong>Transaksionet</strong>, hapni një regjistrim për të caktuar kategoritë dhe etiketat. Për ta ndarë mes kategorive, shkruani shuma që mblidhen në shumën origjinale, duke ruajtur shenjën plus ose minus të transaksionit, në monedhën e transaksionit. Regjistrimi mban historikun e këtyre ndryshimeve.",
-      "Historiku tregon se kush e ndryshoi një kategori ose etiketë, nëse emri është i disponueshëm."
-    ]
-  },
-  "financeReceipts": {
-    "title": "Arkivo dhe kontabilizo një dëftesë shpenzimi",
-    "steps": [
-      "Filtroni faturat sipas statusit. Te transaksionet, zbatoni një interval datash për të përditësuar listën.",
-      "Te Financat hapni pagën dhe shpenzimet tuaja, shtoni një faturë, tregoni kush pagoi dhe dërgojeni te kontabiliteti. Këtu mund të ndiqni gjendjen e saj. Kontabilisti mund ta pranojë faturën në shqyrtim ose ta kthejë duke dhënë arsyen. Për të shkarkuar një fletëpage të lëshuar, hapni fletëpagat dhe konfirmoni identitetin tuaj. Te faturat shihni sa fatura të punonjësve presin për shqyrtim. Pasi ta pranoni një faturë, mund ta hapni në librin e arkës. Pasi ta ridërgoni një faturë të kthyer, ju dhe kontabilisti mund të hapni <strong>Dorëzimet e mëparshme</strong> te hollësitë e faturës për të parë të dhënat e mëparshme dhe arsyen e kthimit. Skedari origjinal mbetet i bashkëngjitur. Në iOS dhe Android, nëse nuk jeni të sigurt nëse është dërguar fatura, kontrolloni statusin e saj para se ta dërgoni përsëri.",
-      "Hapni <strong>Financat</strong> › <strong>Dëftesat</strong>. Shtoni furnitorin nëse nevojitet, pastaj zgjidhni <strong>Shto dëftesë</strong> dhe bashkëngjitni dokumentin origjinal XML, PDF, JPEG ose PNG, deri në 10 MiB. Shkruani shumën dhe monedhën siç shfaqen në dëftesë. Mund të kërkoni një sugjerim edhe kur shtoni faturën. Faturën mund ta fotografoni edhe me telefon. Para se ta ruani, kontrolloni në pamjen paraprake nëse data dhe shuma totale lexohen qartë. Kërkoni leximin e emrit të tregtarit, datës, monedhës, shumës totale dhe TVSH-së së shënuar. Para ruajtjes, kontrolloni vlerat dhe plotësoni ato që mungojnë.",
-      "Hapni dëftesën e ruajtur dhe zgjidhni <strong>Regjistro shpenzimin</strong>. Zgjidhni një llogari aktive në monedhën e dëftesës dhe shkruani datën aktuale të pagesës. Dokumentin origjinal mund ta shkarkoni nga dëftesa.",
-      "Për të korrigjuar një dëftesë të kontabilizuar, hiqni fillimisht çdo përputhje me pasqyrën bankare nga transaksioni i saj. Hapni dëftesën, zgjidhni <strong>Anulo dëftesën</strong> dhe jepni një arsye dhe datën e korrigjimit. Origjinali dhe korrigjimi mbeten në <strong>Historiku i dëftesave</strong>.",
-      "Shqyrtoni kërkesat nga programet e lidhura te <strong>Miratimet e librit të arkës</strong>."
-    ],
-    "after": [
-      "Administratori mund të japë leje të veçanta për shtimin dhe ndryshimin e faturave, regjistrimin e shpenzimeve dhe anulimin e faturave. Nëse Financa ofron të rihapë një dublikatë, hap faturën që keni ngarkuar ju.",
-      "Për të detajuar një dëftesë të pakontabilizuar, hapni <strong>Rreshtat e artikujve</strong> dhe zgjidhni <strong>Shto rresht dëftese</strong> ose <strong>Ndrysho rreshtat</strong>. Kontrolloni që rreshtat të mbledhin shumën e ruajtur të dëftesës përpara se ta regjistroni ose lidhni. Nëse e njëjta skedë ishte ruajtur më parë, zgjidhni <strong>Hap dëftesën e ruajtur</strong> për të hapur origjinalin dhe për të kontrolluar detajet e tij.",
-      "Zgjidh skedarin origjinal për ta parë paraprakisht ose për ta shkarkuar. Nëse çmimi për njësi i shtypur përfshin TVSH-në, zgjidh çmimin me TVSH dhe vendos çmimin e shtypur.",
-      "Zgjidhni <strong>Sugjero kategori</strong> për t’i kërkuar modelit të ekipit tuaj një kategori shpenzimesh. Krahasojeni sugjerimin me origjinalin, pastaj pranojeni ose zgjidhni një kategori tjetër. Kategoria zbatohet te shpenzimi kur e regjistroni ose e lidhni. Së pari shtoni kategori shpenzimesh te <strong>Financat</strong> › <strong>Preferencat</strong>. Nëse skedari nuk mund të lexohet ose nuk ka model IA të disponueshëm, zgjidheni vetë kategorinë."
-    ]
-  },
-  "financeReceiptMatching": {
-    "title": "Lidh një dëftesë me një shpenzim të regjistruar",
-    "steps": [
-      "Te <strong>Financat</strong> › <strong>Dëftesat</strong>, hapni një dëftesë të ruajtur që nuk është kontabilizuar dhe zgjidhni <strong>Gjej një shpenzim ekzistues</strong>. Mund të filloni edhe nga një shpenzim dalës te <strong>Transaksionet</strong> dhe të zgjidhni <strong>Gjej një dëftesë</strong>.",
-      "Zgjidhni regjistrimin përkatës dhe zgjidhni <strong>Lidh dëftesën</strong>. Shuma dhe monedha duhet të përputhen. Nëse të dy regjistrimet emërtojnë një furnitor, duhet të jetë i njëjti furnitor. Skedari origjinal mbetet te dëftesa, ndërsa shpenzimi e mban bilancin dhe përputhjen bankare.",
-      "Për të korrigjuar një lidhje, hapni dëftesën, zgjidhni <strong>Hiq lidhjen e dëftesës</strong> dhe jepni një arsye. Më pas zgjidhni një shpenzim tjetër nëse nevojitet. Për një periudhë të mbyllur, rihapeni së pari te <strong>Pajtimi bankar</strong>."
-    ]
-  },
-  "financeSupplierBills": {
-    "title": "Ndiqni faturat e furnitorëve dhe pagesat",
-    "steps": [
-      "Te Furnitorët, hapni Faturat për të parë faturat e papaguara sipas afatit të pagesës. Filtroni sipas afatit për të parë shumën totale që detyroheni në secilën monedhë për periudhën. Zgjidhni një faturë për hollësitë.",
-      "Përdorni një referencë të ndryshme për secilin furnitor me të njëjtin emër.",
-      "Hapni <strong>Financat</strong> › <strong>Furnitorët</strong>, zgjidhni furnitorin dhe përdorni <strong>Ruaj faturën</strong>. Plotësoni detajet e faturës dhe ruajeni. Për ta mbajtur origjinalin së bashku me faturën, zgjidhni një <strong>Dëftesa burimore</strong> të pa kontabilizuar me të njëjtën shumë dhe monedhë. Ajo duhet të emërojë të njëjtin furnitor ose furnitori të jetë bosh. Hapni dëftesën burimore për të shkarkuar origjinalin.",
-      "Hapni faturën e ruajtur te <strong>Faturat e furnitorëve</strong>. Për të zvogëluar shumën që keni për të paguar, zgjidhni <strong>Regjistro kredi furnitori</strong> dhe jepni një kredi deri në shumën e papaguar. Për para që keni paguar tashmë, zgjidhni <strong>Regjistro pagesën e bërë tashmë</strong> dhe zgjidhni një llogari aktive në monedhën e faturës. Mund të regjistroni një pagesë të pjesshme. Ruajtja shton një regjistrim dalës në arkë.",
-      "Për të korrigjuar një regjistrim pagese, hiqni fillimisht çdo përputhje bankare nga regjistrimi i arkës. Te fatura e furnitorit, zgjidhni <strong>Anulo regjistrimin e pagesës</strong>, jepni një arsye dhe përdorni një datë në një periudhë të hapur. Pagesa dhe korrigjimi mbeten në historikun e faturës.",
-      "Për të korrigjuar një notë krediti të furnitorit, <strong>anulo regjistrimin e saj te historiku i faturës</strong>. Para se të <strong>anulosh faturën</strong>, anulo regjistrimet e pagesave dhe të notave të kreditit që lidhen me të. Fatura, dokumenti origjinal dhe historiku ruhen.",
-      "Kur një program i lidhur propozon një ndryshim, hapni furnitorin ose faturën. Kontrolloni shumat dhe çdo lëvizje parash, pastaj miratoni ose refuzoni propozimin.",
-      "Lidhni debitin e regjistruar me faturën. Heqja e lidhjes ruan veprimin fillestar."
-    ]
-  },
-  "financeBank": {
-    "title": "Rakordo një pasqyrë bankare",
-    "steps": [
-      "Te <strong>Administrimi › Cilësimet financiare › Lidhjet bankare</strong>, shtoni lidhjen e parë bankare. Kërkoni bankën në të gjitha vendet e mbështetura ose zgjidhni një vend për të parë bankat e tij. Zgjidhni bankën dhe miratoni në finAPI qasjen vetëm për lexim. Kur të ktheheni, banka dhe llogaritë e saj do të shfaqen në tabelë.",
-      "Hapni <strong>Financat</strong> › <strong>Rakordimi bankar</strong> › <strong>Importo pasqyrën</strong>. Zgjidhni llogarinë, shkruani datën e fundit të pasqyrës dhe gjendjen mbyllëse të bankës, dhe bashkëngjitni CSV-në origjinale UTF-8. Mund ta hapni llogarinë edhe nga <strong>Llogaritë</strong> dhe të zgjidhni <strong>Rakordimi bankar</strong>. E njëjta llogari mbetet e përzgjedhur gjatë importimit dhe kur ktheheni pas.",
-      "Përdorni kolonat <code>reference,date,description,amount</code>, datat në formatin <code>YYYY-MM-DD</code> dhe shumat me pikë dhjetore. Përdorni shuma pozitive për para që hyjnë dhe shuma negative për para që dalin.",
-      "Për një periudhë pa lëvizje bankare, ngarkoni një skedar CSV vetëm me titujt e kolonave të treguara më sipër. Vendosni një datë përfundimi brenda periudhës së hapur për të cilën nuk ka pasqyrë të ruajtur për këtë llogari. Vendosni gjendjen përfundimtare të pasqyrës së mëparshme ose gjendjen fillestare të llogarisë nëse është pasqyra e parë. Zgjidhni <strong>Shqyrto importin</strong> dhe pastaj <strong>Importo pasqyrën</strong>.",
-      "Zgjidhni <strong>Shqyrto importin</strong> dhe kontrolloni rreshtat e pavlefshëm, të dyfishtë ose në konflikt. Korrigjoni gabimet në CSV dhe riprovoni importin. Hapni një rresht të pa përputhur dhe zgjidhni <strong>Lidh transaksionin</strong> për një regjistrim në të njëjtën llogari me të njëjtën shumë me shenjë.",
-      "Nëse një rresht i pasqyrës përmbledh disa regjistrime, si një transfertë dhe tarifën e saj, në atë rresht zgjidhni <strong>Kombino transaksionet</strong>. Zgjidhni dy ose më shumë regjistrime të përshtatshme në të njëjtën llogari dhe monedhë, shumat e të cilave, me shenjën përkatëse, japin saktësisht shumën e rreshtit. Zgjidhni <strong>Lidh transaksionet e zgjedhura</strong> dhe konfirmoni.",
-      "Hapni kërkesën e programit nga lidhja me rreshtin përkatës të pasqyrës. Krahasoni <strong>Para</strong> dhe <strong>Pas</strong> për të kontrolluar datat dhe shumat e regjistrimeve që preken. Për ta konfirmuar kërkesën, zgjidhni <strong>Lidh transaksionet e zgjedhura</strong> brenda saj.",
-      "Zgjidhni <strong>Mbyll pasqyrën</strong> kur të gjitha rreshtat dhe transaksionet deri në datën e fundit janë të lidhura dhe gjendjet përputhen. Për të bërë një korrigjim, përdorni <strong>Rihap pasqyrën</strong> te pasqyra e fundit e mbyllur dhe shkruani një arsye. Mund ta shqyrtoni historikun e saj dhe të shkarkoni origjinalin e ruajtur.",
-      "Hapni një rresht të pasqyrës bankare dhe shihni në historikun e përputhjeve transaksionet para dhe pas ndryshimit, ID-në e përdoruesit dhe kohën e ndryshimit.",
-      "Hapni lidhjen e propozimit nga programi i lidhur. Kontrolloni rreshtat e pasqyrës bankare ose gjendjet, pastaj miratoni ose refuzoni ndryshimin."
-    ]
-  },
-  "financeTemplates": {
-    "title": "Ripërdorni shabllonet e transaksioneve dhe transfereve",
-    "steps": [
-      "Te <strong>Financat</strong> › <strong>Transaksionet</strong>, hapni <strong>Shabllonet e transaksioneve</strong> dhe zgjidhni <strong>Shabllon i ri</strong>. Zgjidhni të ardhura, shpenzim ose transferim. Ruani llogarinë dhe përshkrimin, së bashku me çdo vlerë të paracaktuar që dëshironi ta ripërdorni. Për një transferim, zgjidhni llogarinë e destinacionit.",
-      "Zgjidhni <strong>Përdor shabllonin</strong> për të hapur një regjistrim të ri me ato vlera të paracaktuara. Kontrolloni datën dhe shumat aktuale përpara se ta regjistroni. Për një transferim ndërmonedhash, shkruani <strong>Shuma e marrë</strong> në monedhën e destinacionit. Një <strong>Tarifë transferimi</strong> opsionale regjistrohet veçmas si shpenzim.",
-      "Për të përsëritur një transferim sipas orarit, hapni <strong>Regjistrimet e planifikuara</strong> › <strong>Orar i ri</strong> dhe zgjidhni <strong>Transferim</strong> te <strong>Lloji i transaksionit të planifikuar</strong>. Caktoni përsëritjen. Kur të vijë data, zgjidhni <strong>Regjistro hyrjen</strong> dhe kontrolloni detajet përpara se ta regjistroni."
-    ],
-    "after": [
-      "Mund t’i hapni <strong>Modelet e transaksioneve</strong> edhe nga menyja Financat. Hapni një model të ruajtur dhe zgjidhni <strong>Modifiko modelin</strong> për të ndryshuar vlerat e parazgjedhura ose <strong>Arkivo modelin</strong> për ta hequr nga lista e modeleve të disponueshme."
-    ]
-  },
-  "financeSchedules": {
-    "title": "Planifiko një hyrje të përsëritur",
-    "steps": [
-      "Hapni <strong>Financat</strong> › <strong>Regjistrimet e planifikuara</strong> › <strong>Planifikim i ri</strong>. Zgjidhni një llogari aktive dhe shkruani një shumë pozitive për para që hyjnë ose një shumë negative për para që dalin.",
-      "Caktoni frekuencën dhe datën e parë. Planifikimin mund ta mbyllni në një datë të caktuar ose pas një numri përsëritjesh. Kontrolloni <strong>Përsëritjet e ardhshme</strong> para se ta ruani.",
-      "Kur një regjistrim është në afat, zgjidhni <strong>Regjistro hyrjen</strong> dhe konfirmoni shumën dhe përshkrimin aktual për ta kontabilizuar, ose zgjidhni <strong>Kapërce hyrjen</strong>. Përdorni kontrollet e planifikimit për të modifikuar hyrjet e ardhshme, për ta pezulluar, rifilluar ose anuluar planifikimin. Kur rifilloni, zgjidhni nëse dëshironi të shqyrtoni ose të kapërceni datat e humbura.",
-      "Një aplikacion i lidhur mund t’ju kërkojë të regjistroni një zë që ka arritur afatin. Hapni planin nga kërkesa dhe kontrolloni datën, llogaritë dhe shumat para se të vendosni. Nga kërkesa e përfunduar mund të hapni transaksionin e regjistruar."
-    ]
-  },
-  "financeCashReports": {
-    "text": [
-      "Eksportimet e reja përfshijnë gjendjet e parasë në fillim dhe në fund të periudhës. Regjistrimet anulluese përdorin kursin e këmbimit të datës së regjistrimit fillestar. Kufiri për llogaritë e arkëtueshme ndjek zonën orare të raportit."
-    ],
-    "title": "Shqyrtoni raportet e arkës dhe ngrini eksportin për kontabilistin",
-    "steps": [
-      "Te <strong>Financat</strong>, gjeni <strong>Bilancet e arkës</strong> dhe zgjidhni <strong>Raportet</strong>. Caktoni <strong>Nga</strong> dhe <strong>Deri</strong>, zgjidhni opsionalisht një monedhë raportimi dhe zgjidhni <strong>Zbato periudhën</strong>.",
-      "Kontrolloni bilancet e llogarive deri në datën përfundimtare, përfshirë llogaritë e arkivuara. <strong>Rrjedha e parasë</strong> tregon hyrjet, pagesat dhe lëvizjen neto në çdo monedhë origjinale. Transferimet shfaqen në regjistrimet burimore dhe qëndrojnë jashtë totaleve të rrjedhës së parasë. Korrigjimet llogariten në datën e korrigjimit.",
-      "Zgjidhni një total monedhe për të filtruar <strong>Regjistrimet burimore</strong>, pastaj hapni një regjistrim për të parë detajet e tij. Totalet e konvertuara përdorin kurset e ruajtura për datën e saktë të regjistrimit dhe tregojnë sa regjistrime janë përjashtuar.",
-      "Te <strong>Eksporti për kontabilistin</strong>, zgjidhni <strong>Ngrije eksportin</strong>. Shkarkoni CSV ose JSON pranë vulës kohore të ruajtur. Për të shkarkuar të njëjtat të dhëna më vonë, rihapni të njëjtën periudhë dhe përdorni eksportin e ruajtur. Eksporti përfshin regjistrimet e arkës për periudhën e zgjedhur.",
-      "<strong>Mbyllja e muajit</strong> → ZIP. Para se ta ndani, kontrolloni te manifest.json versionin e modelit, origjinalet e përfshira dhe dokumentet që mungojnë. Për të përfshirë konfirmimin e dorëzimit, ngarkojeni te një kërkesë e ekipit dhe lidheni gjatë mbylljes së muajit."
-    ],
-    "after": [
-      "Eksporti përfshin detajet e pasqyrave bankare që përfundojnë brenda periudhës së zgjedhur, si dhe lidhje me origjinalet e tyre. Përfshin llogaritë e arkëtueshme dhe faturat e furnitorëve deri në datën e përfundimit, kur ato janë të disponueshme. Eksporti liston çdo seksion që nuk mundi të përfshihej. Për të shkarkuar një eksport të ruajtur me llogaritë e arkëtueshme, ju duhet akses te ato regjistrime.",
-      "Për një ekip me llogari të arkëtueshme të regjistruara, mund të ngrini një eksport përpara shtimit të një llogarie arke. Ju duhet leje për të parë dhe krijuar regjistrime arke, si dhe për të lexuar llogaritë e arkëtueshme të ekipit.",
-      "Te <strong>Mbarimit të muajit</strong>, përdoruesit e autorizuar për eksport mund të shkarkojnë veçmas një skedar ZIP me pagat. Skedarët e pagave përfshijnë totalet e artikujve të pagesës, listën e pagesave dhe fletët e pagës. Nëse keni qasje edhe në eksportimin e parave të gatshme, mund t'i përfshini pagat në skedarin ZIP me para të gatshme. Në një llogaritje pagash të përfunduar, butoni \"Shkarko për kontabilistin\" ruan një CSV me artikujt e pagesës dhe çdo person të përjashtuar, bashkë me shënimet e tyre."
-    ]
-  },
-  "financeAccountingStatements": {
-    "title": "Pasqyrat kontabël",
-    "text": [
-      "Hap Financat → Raportet → Pasqyrat kontabël dhe zgjidh periudhën. Hap një llogari për të parë regjistrimet që formojnë gjendjen e saj. Raportet dhe skedarët e shkarkuar përfshijnë regjistrimet e kontabilizuara deri te numri i renditjes që shfaqet."
-    ]
-  },
-  "financeReporting": {
-    "title": "Caktoni preferencat e raportimit dhe kurset e këmbimit",
-    "steps": [
-      "Te <strong>Administrimi › Cilësimet financiare</strong> › <strong>Raportimi</strong>, caktoni një monedhë raportimi, zonën kohore dhe fillimin e vitit financiar.",
-      "Për të ruajtur një kurs këmbimi, zgjidhni <strong>Shto kurs këmbimi</strong> te <strong>Raportimi</strong>. Shkruani monedhën burimore dhe monedhën e synuar, datën e kursit, kursin dhe burimin. Përdorni <strong>Korrigjo kursin</strong> për të zëvendësuar një vlerë të ruajtur. Versionet e mëparshme mbeten në historik.",
-      "Përdorni <strong>Shiko paraprakisht konvertimin</strong> për të kontrolluar një çift monedhash, datë dhe shumë. Nessie konverton vetëm kur një kurs i ruajtur përputhet me atë drejtim dhe datë. Shuma origjinale dhe monedha mbeten ashtu si janë regjistruar."
-    ]
-  },
-  "financeInvoices": {
-    "title": "Përgatit dhe lësho një faturë ose shënim kredie",
-    "steps": [
-      "Konfiguroni <strong>Lëshuesi dhe numërimi</strong> te <strong>Administrimi › Cilësimet financiare</strong>. Hapni <strong>Faturat › Faturë e re</strong>, zgjidhni një klient të ruajtur të ekipit për ta faturuar, plotësoni dokumentin dhe ruajeni. Për të përgatitur një shënim kredie, hapni faturën e lëshuar dhe zgjidhni <strong>Shqyrto shënimin e kredisë</strong>.",
-      "Hapni draftin e ruajtur dhe zgjidhni <strong>Shqyrto faturën e ruajtur</strong>. Kontrolloni faktet dhe zgjidhni <strong>Përgatit dokumentin e numërtuar</strong>. Përdorni <strong>Hap përgatitjen e numërtuar</strong> ose gjeni dokumentin te <strong>Dokumentet e përgatitura</strong>, pastaj zgjidhni <strong>Shkarko PDF-në e fiksuar</strong>.",
-      "Te përgatitja, zgjidhni <strong>Lidh dëshminë origjinale</strong> dhe përzgjidhni JSON-in origjinal nga një biletë e ekipit që mund ta lexoni. Kontrolloni që ai regjistron kohën kur marrësit iu dërgua PDF-ja e saktë ose kur mund të hynte në të. Shqyrtoni faktet dhe zgjidhni <strong>Regjistro këtë dëshmi</strong>.",
-      "Për dokumentet çeke që kërkojnë deklarata, çdo person përgjegjës mund të përdorë <strong>Shkarko deklaratën time</strong>, pastaj të bashkëngjisë JSON-in e tij origjinal te një biletë ekipi dhe të regjistrojë pranimin e vet. Dy rolet mbulojnë dy përgjegjësi të ndryshme: përgjegjësinë për transaksionin dhe përgjegjësinë për regjistrimin kontabël.",
-      "Kur dëshmia e kërkuar është regjistruar, zgjidhni <strong>Përfundo lëshimin</strong> dhe <strong>Konfirmo lëshimin</strong>. Përdorni <strong>Hap dokumentin e lëshuar</strong> për të kontrolluar rezultatin. Përgatitja e numëruar konsiderohet e lëshuar pasi ta konfirmoni dhe Nessie regjistron lëshimin.",
-      "Te Financat, hapni notën e kreditit të lëshuar. Caktoni kredinë e disponueshme në një faturë ose regjistroni një rimbursim të kryer."
-    ],
-    "after": [
-      "Te <strong>Admin › Finance settings › Business entities</strong>, zgjidhni <strong>Invoice settings</strong> për çdo kompani (ose ndërroni kompanitë brenda <strong>Issuer and numbering</strong>). Çdo entitet biznesi në ekip ruan adresat e veta, deklarimet ligjore, rregullat e vitit 2026 për të 27 vendet e BE-së dhe Mbretërinë e Bashkuar, logon PNG ose JPEG, shabllonin, ngjyrën e theksit, të dhënat bankare, seritë e numërimit, draftet dhe faturat e lëshuara. Zgjidhni <strong>Download sample PDF</strong> te <strong>Appearance &amp; logo</strong> për të kontrolluar paraqitjen përpara se të ruani. Edhe një program i lidhur mund të lexojë, të ruajë dhe të fshijë drafte në cilëndo nga këto kompani kur përcakton kompaninë.",
-      "Për të dërguar me email PDF-in e fiksuar nga përgatitja e numëruar, zgjidhni <strong>Dërgo PDF-in me email</strong> në datën e lëshimit të dokumentit (UTC). Zgjidhni një kutinë postare Mail të ndarë me ekipin dhe kontrolloni marrësin e ruajtur, PDF-in dhe mesazhin. Zgjidhni <strong>Shqyrto email-in</strong>, pastaj <strong>Dërgo email-in</strong>. Nëse rezultati është i paqartë, zgjidhni <strong>Kontrollo statusin e dërgimit</strong>. Pranimi nga serveri i postës regjistron provën e transmetimit. Kthehuni te përgatitja për të konfirmuar lëshimin."
-    ]
-  },
-  "financeClientBalance": {
-    "title": "Kontrolloni gjendjen e një klienti",
-    "text": [
-      "Hapni <strong>Klientët</strong>, zgjidhni klientin dhe hapni <strong>Financat</strong>.",
-      "<strong>Gjendja e faturave</strong> tregon shumën ende të papaguar në faturat e lëshuara. <strong>Gjendja neto</strong> zbret shumat e disponueshme, ende të pacaktuara, të pagesave të regjistruara dhe të kredive për të njëjtin debitor. Çdo monedhë shfaqet veçmas. Një gjendje neto negative është kredi në favor të klientit. Kur mungojnë të dhënat e nevojshme, gjendja neto nuk mund të shfaqet.",
-      "Një faturë e hapur prej 120 GBP dhe një pagesë e regjistruar e pacaktuar prej 50 GBP për të njëjtin debitor japin një gjendje faturash prej 120 GBP dhe një gjendje neto prej 70 GBP.",
-      "Shumat që kanë kaluar afatin i gjeni te <strong>Afatet kontraktuale të pagesës</strong>. Nëse shumat e regjistruara lejojnë vetëm një ndarje mes pjesës së kundërshtuar dhe asaj të pakundërshtuar, pjesa e pakundërshtuar që ka kaluar afatin shfaqet si e vonuar. Nëse ka disa ndarje të mundshme, ndarja e shumës së mbetur mbetet e papërcaktuar."
-    ]
-  },
-  "financePayments": {
-    "title": "Aplikoni pagesat dhe ndiqni faturat me mosmarrëveshje",
-    "steps": [
-      "Te <strong>Financat</strong> › <strong>Arkëtimet dhe rimbursimet e regjistruara</strong>, zgjidhni <strong>Regjistro para të marra</strong> për para që janë marrë tashmë. Shkruani debitorin origjinal, shumën, monedhën dhe datën, dhe identifikoni pasqyrën origjinale ose dëftesën. Shqyrtojeni dhe konfirmoni regjistrimin.",
-      "Hapni arkëtimin dhe zgjidhni <strong>Aloko te një faturë</strong>. Zgjidhni faturën e lëshuar dhe shumën. Për të korrigjuar një alokim, zgjidhni <strong>Kundërshto alokimin e plotë</strong>, që krijon një regjistrim kundërshtues, pastaj bëni një alokim të ri nëse nevojitet. Përdorni <strong>Regjistro një rimbursim të vëzhguar</strong> për paratë e kthyera më parë nga shuma e pa aplikuar.",
-      "Hapni një faturë të lëshuar te <strong>Faturat</strong>. Zgjidhni <strong>Regjistro mosmarrëveshje</strong> dhe jepni shumën, datën, arsyen dhe burimin. Kur mosmarrëveshja zgjidhet, zgjidhni <strong>Zgjidh mosmarrëveshjen</strong> dhe regjistroni datën, arsyen dhe burimin e zgjidhjes.",
-      "Te <strong>Financat</strong> › <strong>Arkëtimet dhe rimbursimet e regjistruara</strong>, shqyrtoni kërkesat në pritje për të regjistruar para të marra, për të zbatuar një pagesë ose kredi te një faturë, për të anuluar tërësisht një caktim ose për të regjistruar një rimbursim të kryer. Kontrolloni debitorin, shumën dhe datën, pastaj konfirmoni ose refuzoni kërkesën. Nëse regjistrimet kontabël kanë ndryshuar, kërkoni një shqyrtim të ri.",
-      "<strong>Orari kontraktual</strong> te <strong>Financat</strong> përdor datat e regjistruara të skadencës, alokimet dhe mosmarrëveshjet për të treguar çfarë është për t'u paguar. Ai shfaq datat dhe shumat e rëna dakord."
+      "Faturat, libri i arkës, pajtimi bankar, faturat e furnitorëve, pagat dhe raportet përshkruhen në <finance>udhëzuesit e Financave</finance>."
     ]
   },
   "purpose": {
     "title": "Për çfarë shërben",
     "text": [
-      "Klientët është vendi ku jeton çdo bisedë me një klient, në çdo kanal nga erdhi: email, mesazh tekst, WhatsApp, Facebook, Instagram ose biseda e faqes suaj. Ekipi juaj dhe agjentët tuaj punojnë në të njëjtën kuti hyrëse, kështu që një person mund të shohë çfarë tha një agjent, të marrë përsipër një bisedë dhe ta kthejë."
+      "Clients është vendi ku jetojnë bisedat me klientët, në çfarëdo kanali që kanë ardhur: email, mesazh tekst, WhatsApp, Facebook, Instagram, Apple Messages for Business ose biseda në faqen tuaj. Ekipi juaj dhe agjentët punojnë në të njëjtën kutì hyrëse, kështu që një person mund të shohë çfarë tha një agjent, ta marrë bisedën përsipër dhe ta kthejë."
     ]
   },
   "where": {
     "title": "Ku ta gjeni",
     "items": [
       "Në kompjuter, hapni <strong>Clients</strong> për të parë <strong>Dashboard</strong>. Në aplikacionet për telefon, prekni <strong>Clients</strong> në shiritin e skedave ose te <strong>More</strong>, pastaj zgjidhni një faqe nga menyja.",
-      "Nëse nuk merr konfirmim se takimi është krijuar, kontrollo kalendarin para se t’i dërgosh sërish ftesat.",
-      "Hapni <strong>Calendars</strong> menjëherë mbi <strong>Outbox</strong>. Seksioni është i palosur si parazgjedhje dhe e mban mend zgjedhjen tuaj në këtë pajisje. Kalendari i përbashkët tregon pjesëmarrësit.",
-      "Në aplikacionet për telefon, prekni tri pikat pranë një kutie postare në menynë e klientëve për të hapur cilësimet e saj. Poshtë kalendarit, një listë shpjegon çfarë do të thotë secila ngjyrë.",
-      "Menuja e Klientëve ka <strong>Kutinë hyrëse</strong> me <strong>Të gjitha</strong>, <strong>Të mijat</strong> dhe <strong>Të pacaktuara</strong>, pastaj një rresht për çdo kanal nën <strong>Llogaritë</strong> dhe një për çdo fazë nën <strong>Ciklin e jetës</strong>. Kanalet personale shënohen me <strong>Vetëm ju</strong>, dhe shenja + pranë <strong>Kutisë hyrëse</strong> hap <strong>Shto kanal</strong>.",
-      "<strong>Detyrat</strong>, në krye të menusë, liston ndjekjet që ekipi juaj duhet t’i bëjë.",
-      "Cilësimet për gjithë ekipin janë nën <strong>Admin</strong> › <strong>Klientët</strong>: <strong>Kanalet</strong>, <strong>Përgjigje të ruajtura</strong> dhe <strong>Gjuhët & përkthimi</strong>."
+      "Menyja e Clients ka <strong>Kutia hyrëse</strong> me <strong>Të gjitha</strong>, <strong>Të mijat</strong> dhe <strong>Të pacaktuara</strong>, pastaj kanalet tuaja te <strong>Llogaritë</strong> dhe një rresht për çdo fazë te <strong>Cikli i jetës</strong>. Nëse i përkisni më shumë se një ekipi, shfaqet edhe një grup <strong>Ekipet</strong>. Kanalet tuaja personale shënohen me <strong>Vetëm ju</strong>, dhe shenja + pranë <strong>Kutisë hyrëse</strong> hap <strong>Shto kanal</strong>.",
+      "<strong>Detyrat</strong>, afër kreut të menysë, liston ndjekjet që duhet t’i bëjë ekipi juaj. <strong>Kalendarët</strong>, <strong>Kutia e daljes</strong>, <strong>Buletini</strong>, <strong>Përhapja</strong>, <strong>Kontaktet</strong> dhe <strong>Bizneset</strong> kanë grupet e tyre, dhe <strong>Kutitë postare</strong> shfaqet sapo lidhet një kuti postare.",
+      "Cilësimet janë te <strong>Admin</strong> › <strong>Klientët</strong>: <strong>Kanalet</strong>, <strong>Përgjigje të ruajtura</strong>, <strong>Gjurmimi i emailit</strong>, <strong>Regjistrat e klientëve</strong> (që përfshin <strong>Cikli i shitjes</strong>) dhe <strong>Gjuhët & përkthimi</strong>."
     ]
   },
   "salesLifecycle": {
@@ -267,19 +31,30 @@
   "before": {
     "title": "Para se të filloni",
     "items": [
-      "Bisedat arrijnë pasi lidhet një kanal. Kushdo në ekip mund ta lidhë, për veten ose për ekipin; shihni <channels>Kanalet e klientëve</channels>."
+      "Bisedat arrijnë pasi lidhet një kanal. Kushdo në ekip mund ta lidhë, për veten ose për ekipin; shihni <channels>Kanalet e klientëve</channels>.",
+      "Mesazhet nga formularët e faqes përshkruhen te <contactForms>formularët e kontaktit</contactForms>."
     ]
   },
   "dashboard": {
     "title": "Filloni ditën te Paneli",
     "text": [
-      "<strong>Paneli</strong> shfaq sa klientë janë në çdo fazë të ciklit të jetës, kontaktet që mund të jenë i njëjti person, bisedat e hapura, kush në ekip është në linjë, dhe sa biseda u hapën dhe u mbyllën kohët e fundit. Çdo numër hap listën që qëndron pas tij. Një ekip i ri shikon këtu një udhëzues të shkurtër konfigurimi në vend të kësaj: <strong>Lidh një kanal</strong>, pastaj <strong>Vendos kush përgjigjet</strong>."
+      "Hapni <strong>Klientët</strong> › <strong>Paneli</strong> për të parë ku qëndrojnë klientët tuaj dhe çfarë pret. Një ekip pa kanal ende shikon këtu një udhëzues të shkurtër konfigurimi: <strong>Lidh një kanal</strong>, pastaj <strong>Vendos kush përgjigjet</strong>."
+    ],
+    "items": [
+      "<strong>Cikli i jetës</strong>: sa klientë janë në secilën fazë. Shtypni një fazë për t’i parë ata persona.",
+      "Kontakte që mund të jenë i njëjti person, që t’i bashkoni.",
+      "<strong>Kutia hyrëse</strong>: bisedat e hapura, me skeda për <strong>E hapur</strong>, <strong>Të caktuara</strong> dhe <strong>Të pacaktuara</strong>. Shtypni një rresht për ta lexuar, ose <strong>Shiko të gjitha</strong>.",
+      "<strong>Anëtarët e ekipit</strong>: kush është online, larg ose offline, dhe sa biseda të hapura ka secili.",
+      "<strong>Bisedat</strong>: sa janë hapur dhe mbyllur në 7, 14 ose 30 ditët e fundit (14, nëse nuk e ndryshoni), krahasuar me periudhën e mëparshme. Mbyllur do të thotë zgjidhur ose mbyllur pas mosaktivitetit."
+    ],
+    "after": [
+      "Rreshti në krye tregon kur u përditësuan shifrat; shtypni <strong>Rifresko</strong> për t’i lexuar sërish. Me më shumë se një ekip, zgjidhni një ekip ose <strong>Të gjitha ekipet</strong>. Administratorët e ekipit me CRM marrin edhe <strong>Redakto fazat e ciklit të jetës</strong>."
     ]
   },
   "reply": {
     "title": "Përgjigjuni një bisede",
     "steps": [
-      "Hapni <strong>Kutia hyrëse</strong> › <strong>Të pacaktuara</strong> për të parë çfarë nuk e ka marrë askush, ose <strong>Të mijat</strong> për tuajat. Përdorni <strong>Shfaq</strong> për ta renditur sipas <strong>Pret më gjatë</strong>.",
+      "Hapni <strong>Kutia hyrëse</strong> › <strong>Të pacaktuara</strong> për të parë çfarë nuk e ka marrë askush, ose <strong>Të mijat</strong> për tuajat. Ata që presin më gjatë vijnë të parët.",
       "Hapni një bisedë. Të dhënat e klientit janë pranë saj: regjistri i tij, kanalet e tjera dhe emailet dhe numrat e tij.",
       "Nëse po merrni një bisedë ekipi të pacaktuar, hapni menynë e caktimit dhe zgjidhni <strong>Caktoje për mua</strong>.",
       "Shkruani në kutinë nën <strong>Përgjigju</strong> dhe shtypni <strong>Dërgo</strong>. Shkruani / për të futur një përgjigje të ruajtur. Te emaili, <strong>Harto me IA</strong> shkruan një version të parë që ju ta redaktoni.",
@@ -363,10 +138,7 @@
     ],
     "after": [
       "Nëse drafti thotë se dërgimi do të ndajë një dokument ose video nga <strong>Dokumentet</strong>, dërgimi ose planifikimi krijon një lidhje që mund ta hapë kushdo. Për ta hequr atë lidhje, hapni <publicDocument>kontrollet e ndarjes së dokumentit</publicDocument> dhe çaktivizoni <strong>Kushdo me lidhjen mund të shikojë</strong>.",
-      "Një pronar ose administrator i organizatës e cakton footer-in te <strong>Admin</strong> › <strong>Adresat e email-it</strong> › <strong>Nënshkrimet e email-it</strong>. Filloni nga një dizajn ose përdorni <strong>Ndrysho dizajnin</strong>, pastaj zgjidhni një paraqitje, logo, ngjyrë theksi, ndarës, banderolë me lidhje dhe tekst të vogël. Zgjidhni një figurë te të dhënat e nënshkrimit për të përdorur <strong>Shto lidhje</strong> ose <strong>Përshkruaj figurën</strong>. Aktivizoni <strong>Përdor në çdo adresë email-i</strong> për ta bërë atë parazgjedhjen e kompanisë. Çdo adresë mund të bëjë zgjedhjen e vet te <strong>Përdor nënshkrimin e kompanisë</strong>.",
-      "Kur të jetë e mundur, përdorni imazhe nën 100 KB për nënshkrimin. Kufiri i ngarkimit është 500 KB për imazh.",
-      "Plotësoni të dhënat tuaja të nënshkrimit te <strong>Cilësimet tuaja</strong> › <strong>Profili</strong>.",
-      "Administratorët e organizatës mund të shtojnë nënshkrime për të gjithë, ndërsa administratorët e ekipit për ekipin e tyre. Zgjidhni nënshkrimin për këtë ekip në profilin tuaj ose gjatë shkrimit të një emaili.",
+      "Një pronar ose administrator i organizatës e shkruan nënshkrimin e kompanisë, dhe ju plotësoni të dhënat tuaja: shihni <emailAddresses>Konfiguro adresat e emailit dhe nënshkrimet e kompanisë</emailAddresses>.",
       "Nëse dorëzimi nuk është konfirmuar, kontrolloni mesazhet e dërguara te shërbimi juaj i emailit para se të shkruani një tjetër.",
       "Nëse drafti nuk mund të redaktohet në mënyrë të sigurt ose ndryshimi nuk është konfirmuar, kontrollojeni në Gmail para se të nisni një email të ri.",
       "Zgjidhni Ndrysho në emailin e propozuar nga agjenti. Kontrolloni marrësit dhe nënshkrimin para se ta dërgoni.",
@@ -377,19 +149,48 @@
   "translate": {
     "title": "Lexoni dhe përgjigjuni në çdo gjuhë",
     "text": [
-      "Vendosni gjuhët që flisni te <strong>Admin</strong> › <strong>Klientët</strong> › <strong>Gjuhët & përkthimi</strong>, dhe nëse bisedat e reja përkthehen automatikisht ose kur e kërkoni. Në një bisedë, <strong>Përkthe mesazhin</strong> shfaq një mesazh në gjuhën tuaj dhe <strong>Shfaq origjinalin</strong> kthehet prapa. Shkruani përgjigjen në gjuhën tuaj: kutia e përgjigjes thotë në cilën gjuhë e merr klienti, dhe Nessie e përkthen para se të dërgohet."
+      "Përkthimi është i ndezur për çdo ekip, dhe përkthimi përdor kredite e ekipit. Te <strong>Admin</strong> › <strong>Klientët</strong> › <strong>Gjuhët & përkthimi</strong>, secili person cakton <strong>Gjuhët tuaja</strong>: <strong>Gjuhët që flisni</strong>, <strong>Përkthe mesazhet e klientëve në</strong> dhe <strong>Parazgjedhja për biseda të reja</strong>, që mund t’i mbajë mesazhet origjinale, të përkthejë kur e kërkoni, ose të përkthejë automatikisht. Ndryshimet ruhen ndërsa i bëni."
+    ],
+    "steps": [
+      "Një administrator i ekipit ose i organizatës zgjedh një <strong>Nivel përkthimi</strong> nën <strong>Ky ekip</strong>, pastaj e ndez <strong>Përkthimin me AI</strong>.",
+      "Për të regjistruar çfarë gjuhe flet një klient, hapni personin, ose një kontakt që nuk është ende në CRM, dhe shkoni te <strong>Gjuhët</strong>. Plotësoni <strong>Flet</strong>. Me dy ose më shumë gjuhë, zgjidhni <strong>Përgjigju në</strong>. Kjo kërkon leje për të menaxhuar kanalet e kontaktit.",
+      "Ndizni <strong>Vetëm personat që flasin një nga këto gjuhë mund ta trajtojnë këtë klient</strong> për të kufizuar kush mund ta marrë bisedën. Të tjerët njoftohen se klienti kërkon një operator që flet një nga gjuhët e tij.",
+      "Në një bisedë, hapni butonin e gjuhëve te koka dhe zgjidhni <strong>Përkthe këtë bisedë</strong> ose <strong>Shfaq këtë bisedë në gjuhët origjinale</strong>. <strong>Përkthe mesazhin</strong> përkthen një mesazh dhe <strong>Shfaq origjinalin</strong> kthehet prapa.",
+      "Shkruani përgjigjen në gjuhën tuaj. Kutia e përgjigjes thotë çfarë gjuhe merr klienti, dhe Nessie e përkthen gjatë dërgimit, pa hap rishikimi. Mesazhi më pas tregon çfarë mori klienti dhe origjinalin tuaj."
+    ],
+    "after": [
+      "Nëse përgjigja nuk mund të përkthehet, asgjë nuk dërgohet. Shënimet dhe draftet e emailit me AI nuk përkthehen."
     ]
   },
   "savedReplies": {
     "title": "Ripërdorni përgjigje me ato të ruajtura",
     "text": [
-      "<strong>Admin</strong> › <strong>Klientët</strong> › <strong>Përgjigje të ruajtura</strong> mban përgjigje të shkurtra që ekipi juaj i jep shpesh. Në çdo përgjigje, shkruani / ose shtypni butonin e përgjigjeve të ruajtura për të futur një të tillë. Çdo gjë që keni shkruar mund të ruhet me <strong>Ruaj atë që shkrove si përgjigje…</strong>; ruhet si draft dhe shfaqet në listë sapo publikohet."
+      "<strong>Admin</strong> › <strong>Klientët</strong> › <strong>Përgjigje të ruajtura</strong> mban përgjigje të shkurtra që ekipi juaj jep shpesh. Në çdo përgjigje, shkruani / ose shtypni butonin e përgjigjeve të ruajtura për të futur një. Atje shfaqen vetëm përgjigjet e publikuara. Çdo gjë që keni shkruar mund ta ruani me <strong>Ruaj atë që shkrove si përgjigje…</strong>; ruhet si draft dhe shfaqet në listë pasi të publikohet."
+    ],
+    "steps": [
+      "Përgjigjet ndodhen në një hapësirë Docs të ekipit. Nëse nuk ka ende, shtypni <strong>Krijo hapësirën e përgjigjeve</strong> dhe jepini një emër. Me më shumë se një, zgjidhni atë te <strong>Hapësira e përgjigjeve</strong>.",
+      "Shtypni <strong>Përgjigje e re</strong>, jepini një titull dhe tekstin e përgjigjes, dhe shtypni <strong>Ruaj përgjigjen</strong>. Një përgjigje e shkruar këtu publikohet menjëherë.",
+      "Për të sjellë përgjigje nga diku tjetër, shtypni <strong>Importo</strong> dhe zgjidhni një skedar JSON me deri në 1.000 përgjigje dhe 2 MB. Përgjigjet e importuara mbeten draft deri sa t’i publikojë dikush.",
+      "Përdorni <strong>Kërko përgjigje</strong> për të gjetur një. Shtypni një rresht për ta redaktuar, ose <strong>Hap në Docs</strong> për gjithë hapësirën."
+    ],
+    "after": [
+      "Hiqni të dhënat e klientit përpara se të ruani një përgjigje. Nevojitet qasje për shkrim në hapësirë për të shtuar ose importuar përgjigje."
     ]
   },
   "tasks": {
     "title": "Mbani gjurmën e ndjekjeve te Detyrat",
     "text": [
-      "<strong>Detyrat</strong> liston veprimet që ekipi juaj i premtoi një klienti: të kthehet në telefon të premten, të dërgohet oferta. Shtoni një të tillë nga regjistri i një personi ose biznesi me <strong>Hapat e radhës</strong> ose <strong>Shto ndjekje</strong>. Filtroni sipas <strong>Caktuar te</strong> dhe <strong>Shfaq</strong> — <strong>Të hapura</strong>, <strong>Me vonesë</strong> ose <strong>Historiku</strong> — dhe hapni një detyrë për të <strong>Shënuar si të kryer</strong>, zgjedhur një datë të re ose vendosur një kujtesë. Në iPhone dhe Android, tërhiqeni listën e detyrave poshtë për ta rifreskuar."
+      "<strong>Detyrat</strong> liston veprimet që ekipi juaj i premtoi një klienti: të thirret përsëri të premten, të dërgohet oferta."
+    ],
+    "steps": [
+      "Shtoni një detyrë nga regjistri i një personi ose biznesi me <strong>Hapat e radhës</strong> ose <strong>Shto ndjekje</strong>. Thoni cili është <strong>Hapi tjetër</strong>, kujt i është <strong>Caktuar te</strong> dhe <strong>Data e re</strong>. <strong>Vendos kujtesë</strong> është i ndezur në fillim; zgjidhni <strong>Koha e kujtesës</strong>. Kohët përdorin zonën kohore të shfletuesit tuaj.",
+      "Te <strong>Detyrat</strong>, filtroni sipas <strong>Caktuar te</strong> (<strong>Të mijat</strong>, <strong>Të gjithë</strong> ose një person) dhe <strong>Shfaq</strong> (<strong>E hapur</strong>, <strong>Me vonesë</strong> ose <strong>Historiku</strong>). Datat e vonuara shënohen.",
+      "Hapni një detyrë për të parë kujt i është caktuar, kur e ka afatin, kujtesën e saj dhe një lidhje me regjistrin. Shtypni <strong>Shëno të kryer</strong>, ose <strong>Zgjidh një datë të re</strong> dhe, nëse dëshironi, thoni pse, pastaj <strong>Ruaj datën</strong>.",
+      "Për të hequr një detyrë, shtypni <strong>Anulo detyrën</strong>, jepni një arsye dhe shtypni <strong>Konfirmo anulimin</strong>. <strong>Historiku</strong> tregon kur u krijua dhe çfarë ndryshoi."
+    ],
+    "after": [
+      "Kujtesa është një njoftim brenda Nessie për personin ku është caktuar detyra. Asgjë nuk i dërgohet klientit. Ndryshimi i datës zëvendëson një kujtesë të mëparshme që nuk është lexuar.",
+      "Në iPhone dhe Android, tërhiqni poshtë listën e detyrave për ta rifreskuar."
     ]
   },
   "tickets": {
@@ -431,6 +232,14 @@
         "meaning": "Ju u përgjigjët dhe po e prisni atë."
       },
       {
+        "term": "Shtyrë",
+        "meaning": "Lënë mënjanë për më vonë. Një mesazh i ri nga klienti e kthen te Pret përgjigje."
+      },
+      {
+        "term": "Kërkon drejtim",
+        "meaning": "Mbahet deri sa të drejtohet. Një agjent nuk i përgjigjet automatikisht."
+      },
+      {
         "term": "E zgjidhur",
         "meaning": "Dikush në ekip e shënoi si të kryer."
       },
@@ -457,9 +266,10 @@
     "items": [
       "Kushdo në ekip mund të lidhë një kanal, për veten ose për ekipin; Facebook dhe Instagram kërkojnë një pronar ose administrator të organizatës. Në një kanal të lidhur si <strong>Ekipi</strong>, çdokush në ekip mund t’i përgjigjet, kujtdo qoftë e caktuar biseda.",
       "Një agjent dërgon vetëm një numër të kufizuar përgjigjesh automatike në orë dhe në ditë për një bisedë, pastaj pauzon dhe e thotë këtë.",
-      "Facebook, Instagram dhe WhatsApp lejojnë një përgjigje vetëm brenda 24 orësh nga mesazhi i fundit i klientit. Kutia e përgjigjes ju tregon kur ka mbaruar ky afat.",
+      "Facebook, Instagram dhe WhatsApp kufizojnë kur mund t’i përgjigjeni. Agjentët, dhe të gjithë në WhatsApp, kanë 24 orë nga mesazhi i fundit i klientit. Në Facebook dhe Instagram, një person mund t’i përgjigjet deri në shtatë ditë, ku serveri juaj Nessie ka veçorinë e Meta për agjentin njerëzor. Kutia e përgjigjes tregon kur mbyllet dritarja; pas kësaj mund të shtoni vetëm një shënim.",
       "Te Klientët, hapni <strong>Kutia hyrëse</strong> › <strong>Llogaritë</strong>. Kutitë tuaja personale postare shfaqen pranë kanaleve të ekipit, të shënuara me <strong>Vetëm ju</strong>. Hapni menunë e një kutie postare personale dhe zgjidhni <strong>Hap cilësimet e kutisë postare</strong> për ta menaxhuar.",
-      "Te cilësimet e kutisë postare mund t’i jepni qasje një agjenti të caktuar, t’ia kaloni pronësinë një personi tjetër ose ta ndani me ekipin; shihni <share>Ndaj një kanal me ekipin tuaj</share>. Pronari i ri i Gmail duhet të hyjë në llogari."
+      "Te cilësimet e kutisë postare mund t’i jepni qasje një agjenti të caktuar, t’ia kaloni pronësinë një personi tjetër ose ta ndani me ekipin; shihni <share>Ndaj një kanal me ekipin tuaj</share>. Pronari i ri i Gmail duhet të hyjë në llogari.",
+      "Një aplikacion AI i lidhur mund të punojë edhe me Clients; shihni <connect>lidhni një aplikacion AI</connect>."
     ]
   },
   "assignment": {
@@ -485,18 +295,70 @@
       "Personat me qasje për të lexuar aktivitetin mund ta hapin atë pa kontrollet për menaxhimin e agjentëve. Historiku i aktivitetit nuk ka kompozues mesazhesh."
     ]
   },
-  "financeGeneralLedger": {
-    "title": "Libri i përgjithshëm",
-    "text": [
-      "Hap <strong>Administrimi › Cilësimet financiare › Konfigurimi i librit të madh</strong> dhe zgjidh monedhën dhe datën e fillimit. Shto llogaritë këtu. Te <strong>Finance › General ledger</strong>, regjistro gjendjet fillestare për atë datë. Kontrollo dokumentet dhe kurset para regjistrimit, anulo me regjistrim të kundërt kur duhet dhe mbyll periudhën e kontrolluar.",
-      "Shqyrtoni propozimet e programeve në librin kryesor. Para mbylljes kontrolloni dokumentet e paregjistruara dhe regjistroni rregullimet e mëvonshme në një periudhë të hapur."
+  "calendars": {
+    "title": "Kalendarët pranë bisedave tuaja",
+    "items": [
+      "Hapni <strong>Calendars</strong> menjëherë mbi <strong>Outbox</strong>. Seksioni është i palosur si parazgjedhje dhe e mban mend zgjedhjen tuaj në këtë pajisje. Kalendari i përbashkët tregon pjesëmarrësit.",
+      "Nën kalendarin, një listë shpjegon çfarë do të thotë secila ngjyrë.",
+      "Nëse nuk merr konfirmim se takimi është krijuar, kontrollo kalendarin para se t’i dërgosh sërish ftesat."
     ]
   },
-  "financePayrollDetails": {
-    "title": "Kontrolloni të dhënat e pagës suaj",
+  "findConversation": {
+    "title": "Gjeni bisedën që ju duhet",
+    "steps": [
+      "Hapni <strong>Kutia hyrëse</strong> dhe zgjidhni <strong>Të mijat</strong>, <strong>Të pacaktuara</strong> ose <strong>Të gjitha</strong>.",
+      "Butoni në krye të listës tregon gjendjen dhe renditjen, fillimisht <strong>E hapur</strong> dhe <strong>Pret më gjatë</strong>. Zgjidhni një gjendje: <strong>E hapur</strong>, <strong>Pret përgjigje</strong>, <strong>Pret klientin</strong>, <strong>Shtyrë</strong>, <strong>Kërkon drejtim</strong>, <strong>E zgjidhur</strong>, <strong>Mbyllur pas mosaktiviteti</strong> ose <strong>Të gjitha gjendjet</strong>.",
+      "Zgjidhni <strong>Pret më gjatë</strong>, <strong>Më e reja</strong> ose <strong>Më e vjetra</strong> për të vendosur renditjen, ose ndizni <strong>Pa përgjigje</strong>.",
+      "Shtypni ikonën e kërkimit, shkruani te <strong>Kërko biseda</strong> dhe shtypni Enter. Mbylleni kërkimin me X."
+    ],
+    "after": [
+      "Çdo filtër që keni vendosur shfaqet si një çip mbi listë, si një ekip, një person i caktuar, një kanal, një kontakt, një fazë ose kërkimi juaj. Hiqni një çip për ta zgjeruar listën. Kur asgjë nuk përputhet, shihni <strong>Asnjë bisedë nuk përputhet me këtë pamje.</strong>",
+      "Nëse zgjidhni një kanal të vetëm te <strong>Llogaritë</strong>, adresa e tij shfaqet mbi listë me <strong>Cilësimet e kanalit</strong>. Renditja juaj mbahet mend në këtë shfletues."
+    ]
+  },
+  "newMessage": {
+    "title": "I shkruani një klienti që nuk ka shkruar i pari",
     "text": [
-      "Nën <strong>Financa › Paga dhe shpenzimet e mia › Të dhënat e mia</strong>, konfirmoni identitetin tuaj për të parë të dhënat tuaja aktuale të pagave. Zgjidhni <strong>Njofto pagat për një ndryshim</strong>, përzgjidhni një kategori dhe dërgoni kërkesën. Kontrolloni rezultatin nën <strong>Kërkesat e ndryshimit</strong>. Personeli i pagave mund t'i shqyrtojë këto kërkesa nga <strong>Persona në pagat</strong>.",
-      "Përshkruani në kërkesë çfarë duhet ndryshuar dhe shtoni datën e hyrjes në fuqi, nëse e dini. Mund ta tërhiqni kërkesën ndërsa është në pritje."
+      "Butoni në krye të listës së Kutisë hyrëse thotë <strong>Email i ri</strong> ose <strong>Mesazh tekst i ri</strong>, ose <strong>Mesazh i ri</strong> kur ekipi juaj mund të dërgojë të dyja. Shfaqet kur një llogari emaili ose një numër SMS në ekipin tuaj mund të dërgojë. Për të përdorur një të caktuar, zgjidhni fillimisht te <strong>Llogaritë</strong>."
+    ],
+    "steps": [
+      "Për një email, zgjidhni <strong>Nga</strong>, shkruani <strong>Adresa e emailit</strong>, <strong>Subjekti</strong> dhe <strong>Mesazhi</strong>, shtoni skedarë nëse ju duhen, dhe shtypni <strong>Dërgo</strong>.",
+      "Për një mesazh tekst, zgjidhni <strong>Nga</strong>, shkruani <strong>Numri celular</strong> me prefiksin e vendit, për shembull +44 7700 900123, shkruani <strong>Mesazhi</strong> (deri në 1.600 karaktere) dhe shtypni <strong>Dërgo</strong>. Ekipi e paguan nga kreditet e tij të parapaguara."
+    ],
+    "after": [
+      "Biseda është e juaja pasi të dërgohet. Ajo që shkruat mbahet si draft deri atëherë.",
+      "Nëse nuk ka kredi të mjaftueshme të parapaguar, shtoni kredi dhe provoni përsëri. Nëse klienti ka tashmë një bisedë, asgjë nuk dërgohet dhe mund ta hapni atë bisedë në vend të kësaj.",
+      "Për të konfiguruar dërguesin, shihni <emailAddresses>adresat e emailit</emailAddresses> dhe <phoneNumbers>numrat e telefonit</phoneNumbers>."
+    ]
+  },
+  "replyDetails": {
+    "title": "Zgjidhni kanalin, shtoni skedarë dhe kontrolloni dorëzimin",
+    "items": [
+      "Rreshti mbi kutinë e përgjigjes thotë <strong>Nga</strong> dhe llogarinë nga e cila del përgjigja juaj. Kur një klient ka shkruar në më shumë se një kanal, hapeni atë rresht për të zgjedhur; fillon me kanalin që ka përdorur më së fundmi.",
+      "<strong>Bashkëngjit skedarë</strong> disponohet në email dhe Facebook. Instagram dhe mesazhet tekst nuk pranojnë skedarë të bashkëngjitur këtu.",
+      "Disa kanale kufizojnë sa gjatë mund të jetë një mesazh. Shfaqet një numërues kur i afroheni kufirit.",
+      "Nën çdo mesazh që keni dërguar shihni <strong>Në pritje për dërgim</strong>, <strong>Duke u dërguar</strong>, <strong>Dërguar</strong>, <strong>U dorëzua</strong>, <strong>Lexuar</strong>, <strong>Dorëzimi i pakonfirmuar</strong> ose <strong>Dërgimi dështoi</strong>, sa e raporton kanali. Emaili nuk jep konfirmim dorëzimi, prandaj shfaqet si dërguar.",
+      "Nëse dorëzimi nuk është konfirmuar, shtypni <strong>Kontrollo dorëzimin</strong> nën kutinë e përgjigjes. Kontrollon përsëri pa dërguar një kopje të dytë. Nëse dërgimi dështoi, arsyeja shfaqet dhe <strong>Redakto dhe provo përsëri</strong> e kthen mesazhin në kutinë e shkrimit.",
+      "Shtypni Ctrl dhe Enter, ose Command dhe Enter në Mac, për të dërguar."
+    ]
+  },
+  "salesStages": {
+    "title": "Emërtoni fazat e shitjes",
+    "text": [
+      "Administratorët e ekipit vendosin fazat te <strong>Admin</strong> › <strong>Klientët</strong> › <strong>Regjistrat e klientëve</strong> › <strong>Cikli i shitjes</strong>. Të tjerët mund t’i lexojnë. Fazat e ruajtura te regjistrat në CRM-in tuaj janë një listë e veçantë; shihni <crm>udhëzuesin e CRM</crm>."
+    ],
+    "steps": [
+      "Për çdo fazë, vendosni <strong>Emri i fazës</strong>, <strong>Ngjyra</strong>, <strong>Pamja</strong> dhe <strong>Kur të përdoret kjo fazë</strong>. E fundit është ajo që agjenti lexon kur vendos në cilën fazë është një marrëdhënie.",
+      "Përdorni <strong>Lëviz lart</strong> dhe <strong>Lëviz poshtë</strong> për të renditur fazat, dhe <strong>Shto fazë</strong> për një të re.",
+      "Për të hequr një fazë, shtypni <strong>Arkivo fazën</strong> dhe zgjidhni <strong>Zhvendos caktimet aktuale te</strong>, ose <strong>Arkivo vetëm nëse nuk përdoret</strong>. <strong>Pa u kontaktuar</strong> dhe <strong>I kontaktuar · I ftohtë</strong> nuk mund të arkivohen.",
+      "Shtypni <strong>Ruaj ndryshimet</strong>. Nëse një administrator tjetër ka ndryshuar fazat ndërkohë, mund të riaplikoni tekstin tuaj ose të mbani cilësimet aktuale."
+    ]
+  },
+  "phones": {
+    "title": "Përdorni Clients në aplikacionet e telefonit",
+    "items": [
+      "Në iPhone, iPad dhe Android, Clients hapet si ekrane native, përfshirë Panelin, Kutinë hyrëse, Kutinë e daljes, kontaktet, bizneset, buletinet, formularët e kontaktit, përhapjen, mail-in dhe kalendarin.",
+      "Prekni tri pikat pranë një kutie postare në menynë e Clients për të hapur cilësimet e saj."
     ]
   }
 }

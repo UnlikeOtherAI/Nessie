@@ -1,0 +1,69 @@
+{
+  "goal": {
+    "title": "Què faràs",
+    "text": [
+      "Escriuràs un tiquet per a un petit canvi al web d’una cafeteria, faràs que un agent iniciï una sessió de codi per a aquest tiquet al teu ordinador, i revisaràs el pull request que en surti. Tu mateix inicies la sessió des del canal del projecte, així veus cada part abans de deixar que un agent treballi tiquets sense supervisió."
+    ],
+    "items": [
+      "Un ordinador propi, connectat a l’equip, amb el repositori del web de la cafeteria. Consulta <computer>Connecta un Nessie Computer i deixa que un agent l’usi</computer>.",
+      "<t3>T3 Code</t3> en marxa en aquest ordinador, amb la sessió iniciada a Claude Code o Codex, i amb el repositori afegit com a projecte. L’ordinador també ha de poder enviar una branca i obrir un pull request a GitHub o Forgejo.",
+      "Un projecte amb un tauler, del qual ets membre i que pots editar. Consulta <project>Planifica el treball en un tauler</project>.",
+      "Un agent compartit amb l’equip, afegit al <channels>canal</channels> del projecte i permès al teu ordinador a la seva <computers>pestanya Agents</computers>. Aquest tutorial l’anomena <strong>CTO</strong>. Consulta <agent>Crea el teu primer agent</agent>.",
+      "Un webhook de repositori verificat al projecte. Nessie no iniciarà una sessió de T3 Code sense ell. Configurar-lo necessita un propietari o administrador de l’organització i un pull request existent enllaçat a un tiquet: segueix <repository>Envia les revisions de GitHub o Forgejo de tornada a una sessió de codi</repository>."
+    ]
+  },
+  "write": {
+    "title": "1. Escriu el tiquet",
+    "steps": [
+      "Obre el tauler del projecte i prem <strong>Tasca nova</strong>. S’obre la finestra del nou tiquet.",
+      "A <strong>Títol</strong>, escriu <strong>Afegeix l’horari de diumenge</strong>.",
+      "A <strong>Descripció</strong>, escriu: «Mostra de les 10:00 a les 16:00 per a diumenge a la pàgina d’horaris d’obertura. Mantén els horaris de dies laborables tal com estan.»",
+      "Prem <strong>Crea la tasca</strong>. El tiquet apareix al tauler amb un número format per l’abreviatura del projecte i un comptador, com ara <strong>CAF-1</strong>."
+    ]
+  },
+  "start": {
+    "title": "2. Inicia el treball",
+    "steps": [
+      "Obre el canal del projecte i prem el botó <strong>Executa en un ordinador</strong> a la caixa de missatges. S’obre una finestra amb el mateix nom.",
+      "Sota <strong>Agent</strong>, tria <strong>CTO</strong>. Sota <strong>Què pot fer</strong>, tria <strong>Aplicacions locals en aquest ordinador</strong>, i sota <strong>Ordinador</strong>, selecciona <strong>Ordinador privat</strong>.",
+      "A <strong>Instrucció</strong>, escriu: «Llegeix el tiquet CAF-1. Inicia una sessió de T3 Code al repositori del web de la cafeteria per fer el canvi, executa les proves i obre un pull request que citi CAF-1. Digue’m l’adreça del pull request.» Usa el teu propi número de tiquet.",
+      "Prem <strong>Inicia una execució a l’ordinador</strong>. La teva instrucció apareix al canal, i l’agent respon quan hagi iniciat la sessió."
+    ]
+  },
+  "follow": {
+    "title": "3. Segueix la sessió de codi",
+    "steps": [
+      "Obre <strong>Dev</strong> a la barra lateral i prem <strong>T3 Sessions</strong> al seu menú. La nova sessió apareix a la llista, amb el nom del projecte i del treball.",
+      "Obre la sessió. Veus les instruccions que ha rebut, què ha escrit l’agent de codi i cada eina que ha usat. Espera fins que informi del pull request."
+    ],
+    "after": [
+      "Si la sessió demana una aprovació o un secret, obre-la a T3 Code i respon-hi allà. Per donar-li més instruccions, escriu al camp de missatges i prem <strong>Envia</strong>."
+    ]
+  },
+  "review": {
+    "title": "4. Revisa el pull request",
+    "steps": [
+      "Obre el pull request a l’adreça que t’ha donat l’agent o la sessió, a GitHub o Forgejo. Llegeix els fitxers canviats i els resultats de les seves comprovacions.",
+      "Si cal canviar alguna cosa, envia a la sessió un missatge que digui què, i espera que torni a pujar els canvis. Quan estiguis satisfet, aprova i fusiona el pull request.",
+      "Obre el tiquet al tauler, enganxa l’adreça del pull request a la caixa de comentaris i prem <strong>Publica</strong>. Després arrossega el tiquet a <strong>Fet</strong>."
+    ]
+  },
+  "check": {
+    "title": "Comprova que ha funcionat",
+    "text": [
+      "Ha funcionat si el pull request fusionat mostra l’horari de diumenge i porta el nom del teu tiquet, i el tiquet és a <strong>Fet</strong>."
+    ],
+    "items": [
+      "L’agent diu que verifiquis i activis un webhook del repositori. El webhook de la llista de dalt falta o està aturat: segueix <repository>els passos del webhook</repository> i tria <strong>Reprèn</strong> al disparador.",
+      "L’agent diu que T3 Code no s’està executant o que no troba una còpia del repositori. Obre T3 Code a l’ordinador, assegura’t que el repositori és un dels seus projectes i torna a prémer <strong>Executa en un ordinador</strong>."
+    ]
+  },
+  "next": {
+    "title": "Què ve després",
+    "items": [
+      "<devTickets>Segueix el treball dels tiquets a Dev</devTickets>.",
+      "<unattended>Deixa que un agent treballi tiquets mentre no hi ets</unattended>.",
+      "<factory>Configura un flux de treball amb revisió independent</factory>."
+    ]
+  }
+}

@@ -8,7 +8,7 @@
     "items": [
       "In Dev, open Work and choose Workflows. Start from a template or a blank canvas. Tap a step to edit it. Save the draft, then publish a revision. Open a ticket’s dependencies to edit its plan.",
       "Open <strong>Dev</strong> in the main sidebar, below <strong>Projects</strong>. It opens on <strong>Work</strong>.",
-      "Dev's menu has three pages, <strong>Work</strong>, <strong>Machines</strong> and <strong>Failing CI</strong>, then <strong>Needs you</strong> and <strong>Tickets in progress</strong> with one row per ticket. Your T3 Code sessions are under <strong>T3 Sessions</strong> after them; press it to open or close the list.",
+      "Dev’s menu has six pages, <strong>Work</strong>, <strong>Machines</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong>, and <strong>Model preferences</strong>, then <strong>Needs you</strong> and <strong>Tickets in progress</strong> with one row per ticket. Your T3 Code sessions are under <strong>T3 Sessions</strong> after them; press it to open or close the list.",
       "On a phone, Dev opens on its menu. Choose <strong>Work</strong> or a ticket from there.",
       "A machine's own page opens from its row on <strong>Machines</strong>. It has the <strong>Monitor</strong>, <strong>Computer sessions</strong> and <strong>Availability</strong> tabs, and <strong>Pause all work</strong> at the top. <strong>Monitor</strong> charts processor and graphics use over the last 60 seconds; in the phone and tablet apps, touch the chart to read a moment."
     ]
@@ -89,7 +89,7 @@
       "<strong>Your computers:</strong> your own work comes first. They take team tickets only when you lend them.",
       "<strong>Shared with you:</strong> other people's computers you may use."
     ],
-    "columns": "A green icon means the computer is online. Each row shows how many <strong>Coding sessions</strong> run of how many the machine allows (<strong>4 of 6 in use</strong>) and, under it, <strong>Taking work</strong> or why not; whether <strong>Builds</strong> may run; and its <strong>Load</strong>, CPU and memory. Load is read while the page is open; <strong>No reading</strong> means the machine has not reported in the last 30 seconds, often because it is offline. Choose <strong>Live load</strong> for the live readings of every machine.",
+    "columns": "A green icon means the computer is online. Each row shows how many <strong>Coding sessions</strong> run of how many the machine allows (<strong>4 of 6 in use</strong>) and, under it, <strong>Taking work</strong> or why not; whether <strong>Builds</strong> may run; and its <strong>Load</strong>, CPU, and memory. Load is read while the page is open; <strong>No reading</strong> means the machine has not reported in the last 30 seconds, often because it is offline. Choose <strong>Live load</strong> for the live readings of every machine, or <strong>Builds</strong> for the team’s builds.",
     "t3": "The <strong>T3 Code</strong> section at the bottom lists the T3 Code connections Dev uses, whether each is <strong>Connected</strong>, and the computer it <strong>Runs on</strong>.",
     "figure": {
       "alt": "Dev's Machines page: team machines, your computers and computers shared with you, each with coding sessions in use, builds and load, then the T3 Code connections.",
@@ -156,7 +156,7 @@
   },
   "apps": {
     "title": "Dev in the phone apps",
-    "intro": "In the phone apps, open <strong>More</strong> and choose <strong>Dev</strong>. It opens on its menu (<strong>Work</strong>, <strong>Machines</strong> and <strong>Failing CI</strong>, then tickets that need you and tickets in progress), and you can pull down on any screen to read it again.",
+    "intro": "In the phone apps, open <strong>More</strong> and choose <strong>Dev</strong>. It opens on its menu (<strong>Work</strong>, <strong>Machines</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong>, and <strong>Model preferences</strong>, then tickets that need you and tickets in progress), and you can pull down on any screen to read it again.",
     "items": [
       "<strong>Work</strong>: switch between <strong>In progress</strong> and <strong>Done</strong>, and open a ticket.",
       "A ticket: read its stage, its coding sessions and <strong>What happened</strong>, and choose the platform or machine under <strong>Where it runs</strong>. When a session waits for you, press <strong>Answer in T3 Code</strong>.",
@@ -279,7 +279,148 @@
   },
   "deepTest": {
     "title": "DeepTest",
-    "preview": "Open <strong>Dev → DeepTest</strong> to read an example report and try the identity check and agreement using sample data.",
-    "access": "After those steps, open <strong>Access</strong> to see the example agreement and your simulated identity status. The people list appears when there is a security project in this tab."
+    "preview": "Open <strong>Dev → DeepTest</strong> to have the code in a repository reviewed for security weaknesses. Before your first review you verify your identity and your organization signs the DeepTest agreement.",
+    "access": "<deepTest>Run a security review of a repository</deepTest> explains each step, how to read the findings and who can see them."
+  },
+  "dashboard": {
+    "title": "Watch a computer’s load and account quotas",
+    "steps": [
+      "Open <strong>Dev → Machines</strong> and choose <strong>Live load</strong> for every machine, or open one machine and choose <strong>Monitor</strong>.",
+      "Choose a layout: <strong>Gauges</strong>, <strong>Bars</strong>, or <strong>History</strong>. Your choice is remembered on the device.",
+      "Read <strong>CPU</strong>, <strong>GPU</strong>, <strong>Memory</strong>, <strong>Disk</strong>, and <strong>VRAM</strong>, with the last 60 seconds of history. <strong>Top processes</strong> lists what is using the machine, with the full table on the machine’s own page.",
+      "Read <strong>Account quotas</strong> for the subscription limits of the coding apps signed in on your computers, including Claude Code, Codex, Kimi, the Grok website, Grok Build, Cursor, Antigravity, and OpenCode Go. Weekly allowance is shown first, with the time it resets."
+    ],
+    "terms": [
+      {
+        "term": "Live",
+        "meaning": "Readings are arriving."
+      },
+      {
+        "term": "Connecting…",
+        "meaning": "Nessie is opening the readings."
+      },
+      {
+        "term": "Not answering",
+        "meaning": "The computer is not replying."
+      },
+      {
+        "term": "Waiting for system readings",
+        "meaning": "The computer is connected but has not sent readings yet."
+      },
+      {
+        "term": "Last reading",
+        "meaning": "The numbers are old. They are from the last report received."
+      },
+      {
+        "term": "Couldn’t load readings",
+        "meaning": "Nessie could not fetch the readings."
+      }
+    ],
+    "after": [
+      "Only the person who connected a computer can see its account quotas. An account signed in on several computers is shown once and not added together. Readings are collected only while somebody is viewing them. For Grok website limits, open the SysMon app on that computer and sign in to Grok."
+    ]
+  },
+  "buildStates": {
+    "title": "Read what a build is doing",
+    "text": [
+      "Each build shows <strong>Elapsed</strong>, <strong>Reserved</strong>, <strong>Steps</strong>, and <strong>Last activity</strong>, with one of these words. <strong>Ask your assistant</strong> opens a conversation with your Personal Assistant about the build and leaves it running."
+    ],
+    "terms": [
+      {
+        "term": "Waiting",
+        "meaning": "The build has not started."
+      },
+      {
+        "term": "Can’t start",
+        "meaning": "Every obstacle reported for it is permanent, so waiting will not help."
+      },
+      {
+        "term": "Running",
+        "meaning": "The build is working."
+      },
+      {
+        "term": "Quiet",
+        "meaning": "The build is running and has printed nothing for a while."
+      },
+      {
+        "term": "Looks stalled",
+        "meaning": "Builderella reports no output, and for at least a minute the processor and memory have barely changed."
+      },
+      {
+        "term": "Usage unknown",
+        "meaning": "There is no reading of how much the build is using."
+      },
+      {
+        "term": "Over its share",
+        "meaning": "The build is using more than it reserved. Limits are advisory, so builds can do this."
+      },
+      {
+        "term": "No report",
+        "meaning": "The machine running it stopped reporting. The build may still be running."
+      },
+      {
+        "term": "Stopping",
+        "meaning": "Nessie is waiting for Builderella to confirm cleanup and release what the build held."
+      },
+      {
+        "term": "Stopped",
+        "meaning": "The build was stopped."
+      },
+      {
+        "term": "Finished",
+        "meaning": "The build has ended."
+      },
+      {
+        "term": "Checking cleanup",
+        "meaning": "The build has ended and its cleanup is being checked."
+      }
+    ]
+  },
+  "stopBuild": {
+    "title": "Stop a build or leave a shared one",
+    "text": [
+      "The buttons appear only when you have control of the build."
+    ],
+    "steps": [
+      "Open the build.",
+      "Choose <strong>Stop build</strong> for a running build, <strong>Remove from queue</strong> for one that is waiting, or <strong>Leave shared build</strong> for one that others also wait on.",
+      "Read the confirmation. For a build that has started, check <strong>I understand that work may still be in progress.</strong>",
+      "Confirm, or choose <strong>Keep running</strong> to change your mind."
+    ],
+    "after": [
+      "Resources stay reserved until cleanup is confirmed. Leaving a shared build may let it keep running: other people can still use it, and Builderella stops it only if you were the last. If Nessie says the stop is unconfirmed, check Builderella before trying again."
+    ]
+  },
+  "failingCi": {
+    "title": "Follow failing checks on your repositories",
+    "text": [
+      "<strong>Failing CI</strong> lists the pull requests with failing checks in the repositories you choose. It reads them through the team’s GitHub connection, not through your computers."
+    ],
+    "steps": [
+      "Open <strong>Dev → Failing CI</strong>. If GitHub is not connected, choose <strong>Manage GitHub connection</strong>.",
+      "Choose <strong>Choose repositories</strong>, find each one with <strong>Search GitHub repositories</strong>, select it and choose <strong>Done</strong>. Only selected repositories are checked.",
+      "Set <strong>Pull requests per repository</strong> (3 to begin with, from 1 to 20).",
+      "Choose <strong>Sort by</strong>: <strong>Recently updated first</strong>, <strong>Oldest updates first</strong>, or <strong>Repository name</strong>.",
+      "Choose <strong>Refresh</strong> to read the checks again."
+    ],
+    "after": [
+      "The choice of repositories, the limit and the sort order are saved on the device you use. If some results could not be read, the page says the list may be incomplete and does not report them as passing."
+    ]
+  },
+  "t3Permissions": {
+    "title": "Approve T3 to run on a computer, and import T3 history",
+    "text": [
+      "These steps are for Windows computers, from a computer’s <strong>Sessions</strong> tab. The requests come from Nessie Computer on that machine, so nothing is listed until it offers one."
+    ],
+    "steps": [
+      "Open the computer, choose <strong>Sessions</strong>, and choose <strong>T3 execution permission</strong>.",
+      "Under <strong>Allow T3 to run on this computer</strong>, choose <strong>Review request</strong> on an available request.",
+      "Confirm the request in the protected Nessie Computer dialog on the computer, then refresh the page.",
+      "Enter the sign-in code and choose <strong>Approve for this team</strong>. The permission lasts up to 24 hours. <strong>Revoke permission</strong> ends it and does not undo work already run.",
+      "To bring over earlier T3 sessions, the computer’s owner chooses <strong>Import T3 history</strong>, then <strong>Request permission</strong> for a source the computer offers, then <strong>Review permission</strong> and approves with the sign-in code. After that, send the <strong>Import retained T3 history</strong> request and confirm it in Nessie Computer."
+    ],
+    "after": [
+      "If the page says no current request is available, open Nessie Computer on the computer and check that its protected service is connected. If it says the computer has not offered a retained T3 source, there is no history to import. Revoking an import permission does not erase history already copied."
+    ]
   }
 }

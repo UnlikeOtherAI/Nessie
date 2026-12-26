@@ -1,0 +1,67 @@
+{
+  "goal": {
+    "title": "Wat je gaat doen",
+    "text": [
+      "Stel een aanmeldformulier in, meld jezelf aan voor de lijst, ontwerp een e-mail, test hem, verstuur hem en lees de resultaten. Het voorbeeld is Juniper Café dat nieuws over zijn lentemenu stuurt. Je eerste lezer ben jijzelf, dus niets bereikt iemand anders."
+    ],
+    "items": [
+      "Een teammailbox om vanuit te versturen. Een eigenaar of beheerder van de organisatie voegt er een toe; zie <mailbox>Een teamadres toevoegen</mailbox>.",
+      "Klantrecords die voor je team zijn ingesteld, wat automatisch gebeurt. Zie <crm>Contacten en de CRM</crm> als een pagina iets anders zegt.",
+      "Een eigen e-mailadres om je mee aan te melden."
+    ]
+  },
+  "sender": {
+    "title": "1. Stel de afzender in",
+    "steps": [
+      "Open <strong>Clients</strong> › <strong>Nieuwsbrief</strong> › <strong>Instellingen</strong> en zoek <strong>Verzenden</strong>. Je teammailbox staat vermeld onder <strong>Verzendadressen</strong>.",
+      "Vul het postadres van het café in bij <strong>Postadres</strong> en klik buiten het vak. Nessie zet het in de voettekst van elke e-mail, en <strong>Opgeslagen.</strong> verschijnt."
+    ]
+  },
+  "signup": {
+    "title": "2. Maak een aanmeldformulier en meld je aan",
+    "steps": [
+      "Open <strong>Clients</strong> › <strong>Nieuwsbrief</strong> › <strong>Aanmeldformulieren</strong> en druk op <strong>Nieuw aanmeldformulier</strong>. Vul <strong>Juniper news</strong> in bij <strong>Naam</strong>, laat <strong>Personen melden zich aan</strong> op de eigen nieuwe lijst staan en druk op <strong>Formulier aanmaken</strong>.",
+      "Controleer op het tabblad <strong>Formulier</strong> of <strong>Bevestigingsmail van</strong> je teammailbox toont. Toont het dat niet, kies die dan.",
+      "Open <strong>Aan je site toevoegen</strong> en druk onder <strong>Link naar het formulier</strong> op <strong>Open</strong>. Vul op de pagina je eigen e-mailadres in en verstuur het, en druk daarna op de knop in de e-mail die binnenkomt. Je staat nu op de lijst, en op het tabblad <strong>Aanmeldingen</strong> van het formulier sta je na even wachten als <strong>In de lijst</strong>."
+    ]
+  },
+  "design": {
+    "title": "3. Ontwerp de e-mail",
+    "steps": [
+      "Open <strong>Clients</strong> › <strong>Nieuwsbrief</strong> › <strong>Campagnes</strong> en druk op <strong>Nieuwe campagne</strong>. Vul <strong>Lentemenu</strong> in onder <strong>Naam</strong> en kies je nieuwe lijst onder <strong>Verstuur naar</strong>.",
+      "Kies onder <strong>Beginnen met</strong> <strong>Ontwerpen</strong> en druk op <strong>Blader door 51 ontwerpen</strong>. Kies <strong>Eten en drinken</strong>, open een ontwerp dat je bevalt, druk op <strong>Dit ontwerp gebruiken</strong> en daarna op <strong>Campagne aanmaken</strong>.",
+      "Zoek op de campagnepagina onder <strong>Controleren voor verzending</strong> het veld <strong>Van</strong>: kies je mailbox onder <strong>Address</strong> en vul onder <strong>Naam</strong> <strong>Juniper Café</strong> in. Zet daarna de <strong>Onderwerpregel</strong> op <strong>Ons lentemenu is er</strong>.",
+      "Druk op <strong>De e-mail bewerken</strong>. Selecteer de kop van het ontwerp, typ je eigen tekst, zoals <strong>Lente op tafel</strong>, en druk op <strong>Klaar</strong>. De editor slaat op terwijl je werkt."
+    ],
+    "after": [
+      "Vervang alle andere voorbeeldwoorden in het ontwerp voordat je de e-mail naar echte lezers stuurt."
+    ]
+  },
+  "send": {
+    "title": "4. Test, verstuur en lees de resultaten",
+    "steps": [
+      "Druk op <strong>Een testmail naar mijn inbox sturen</strong>. Nessie zegt naar welk adres die is gegaan. Open de e-mail en lees hem zoals een lezer dat zou doen.",
+      "Druk op <strong>Verzenden…</strong>. Nessie bepaalt wie hem krijgt, en druk dan op <strong>Verzenden naar 1 persoon</strong>. Een verzonden e-mail kun je niet meer terugnemen.",
+      "Open de e-mail die binnenkomt op het adres waarmee je je hebt aangemeld en klik er op een link. Open daarna de campagne opnieuw onder <strong>Campagnes</strong> en lees <strong>Overzicht</strong>, dat openingen, klikken, afmeldingen en niet-bezorgde e-mails toont."
+    ]
+  },
+  "check": {
+    "title": "Controleer of het gelukt is",
+    "text": [
+      "De campagne staat als <strong>Verzonden</strong>, en <strong>Ontvangers</strong> toont je adres en wat je hebt gedaan. Openingen en klikken kunnen even duren voordat ze verschijnen."
+    ],
+    "items": [
+      "<strong>Geen bevestigingsmail.</strong> Kijk in je spammap en controleer de mailbox die is gekozen onder <strong>Bevestigingsmail van</strong>. Op het tabblad <strong>Aanmeldingen</strong> kun je de bevestiging opnieuw sturen. Zie <signups>Aanmeldingen op je website verzamelen</signups>.",
+      "<strong>Je kunt niet op Verzenden drukken.</strong> De pagina zegt <strong>Nog nodig</strong> en noemt wat ontbreekt: een lijst, een afzender, een onderwerp of de e-mail."
+    ]
+  },
+  "next": {
+    "title": "Wat volgt",
+    "items": [
+      "<site>Zet het aanmeldformulier op je website</site>",
+      "<builder>Gebruik meer blokken van de bouwer</builder>",
+      "<contact>Neem berichten aan met een contactformulier</contact>",
+      "<workflow>Automatiseer een routine met een workflow</workflow>"
+    ]
+  }
+}

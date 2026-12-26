@@ -1,0 +1,192 @@
+{
+  "intro": "DeepWater rannsakar spurningu á opnum vefnum og skrifar skýrslu með heimildum sínum. Notaðu það þegar spurning krefst meiri lesturs en skjót svör í samtali. Þú samþykkir hvað það á að kanna áður en rannsóknin hefst, og skýrslan er vistuð í Skjölum.",
+  "sections": {
+    "find": {
+      "title": "Hvar þetta er",
+      "items": [
+        "Í samtali eða þræði svars skaltu ýta á hnappinn <strong>Rannsókn með DeepWater</strong> við hlið skilaboðareitsins. Allt sem þú hefur skrifað verður að spurningunni, og niðurstaðan kemur aftur í það samtal.",
+        "Opnaðu <strong>Skjöl</strong> og veldu <strong>Rannsókn</strong> til að sjá allar rannsóknir sem þú mátt sjá, nýjustu fyrst. <strong>Ný rannsókn</strong> þar sendir niðurstöðuna í samtalið þitt við <assistant>Persónulega aðstoðarmanninn þinn</assistant>. Færslan <strong>Rannsókn</strong> birtist meðan DeepWater er kveikt fyrir teymið þitt.",
+        "Í símaöppunum skaltu opna valmyndina yfir það sem hægt er að bæta við skilaboð og velja <strong>Rannsókn með DeepWater</strong>, eða opna <strong>Skjöl</strong> og velja <strong>Rannsókn</strong>."
+      ],
+      "after": [
+        "Gestir teymis hafa ekki Rannsóknarhnappinn."
+      ]
+    },
+    "before": {
+      "title": "Áður en þú byrjar",
+      "text": [
+        "DeepWater er slökkt þar til eigandi eða stjórnandi teymisins kveikir á því fyrir teymið. Ef það er slökkt eða þarf uppfærslu opnast Rannsóknarhnappurinn samt og segir það."
+      ],
+      "steps": [
+        "Opnaðu <strong>Öpp</strong> og veldu <strong>DeepWater-rannsókn</strong>.",
+        "Ýttu á <strong>Kveikja á DeepWater</strong>. Ef teymið er þegar með eldri útgáfu skaltu ýta á <strong>Uppfæra DeepWater</strong>."
+      ],
+      "after": [
+        "Ef síðan segir að DeepWater sé ekki sett upp á þessum Nessie-þjóni þarf sá sem rekur þjóninn að ljúka því fyrst. Ef Nessie segir að innskráning þín sé ekki tengd skaltu ýta á <strong>Skráðu þig inn aftur</strong> og nota reikning fyrirtækisins þíns.",
+        "<strong>Slökkva á DeepWater</strong> stöðvar alla í teyminu í að ræsa rannsóknir og fjarlægir rannsóknarverkfæri umboðsmanna. Fullgerðar skýrslur haldast í Skjölum. Meðan rannsókn er enn opin er ekki hægt að slökkva á DeepWater eða uppfæra það: láttu hana ljúka eða hættu við hana."
+      ]
+    },
+    "brief": {
+      "title": "Samþykktu verklýsinguna",
+      "steps": [
+        "Ýttu á Rannsóknarhnappinn, eða <strong>Ný rannsókn</strong>.",
+        "Undir <strong>Hvað viltu rannsaka?</strong> skrifaðu spurninguna þína. Undir <strong>Bakgrunnur</strong> geturðu bætt við fyrir hvern skýrslan er, hvað þú þekkir nú þegar og hvað á að sleppa.",
+        "Ýttu á <strong>Skipuleggja með DeepWater</strong>. Skipulagsaðilinn svarar með spurningum og fyrstu áætlun.",
+        "Svaraðu í svarreitinn og ýttu á <strong>Senda</strong>, eða ýttu á Ctrl+Enter (⌘+Enter á Mac). <strong>Leggja til aðra nálgun</strong> biður skipulagsaðilann um aðra áætlun.",
+        "Athugaðu stoðirnar og stillingarnar, og ræstu síðan rannsóknina."
+      ],
+      "after": [
+        "Ekkert er rannsakað fyrr en þú ræsir. Verklýsing sem þú hefur ekki ræst er einkamál þitt. Spurning er frá 3 upp í 20.000 stafi og bakgrunnurinn allt að 50.000. Ef texti þinn virðist innihalda lykilorð eða lykil biður Nessie þig um að fjarlægja það."
+      ]
+    },
+    "pillars": {
+      "title": "Breyttu stoðunum",
+      "text": [
+        "Stoðirnar eru þeir hlutar spurningarinnar sem rannsóknin nær yfir. Hver þeirra verður einn kafli í skýrslunni."
+      ],
+      "items": [
+        "Smelltu á stoð til að skrifa hana upp aftur.",
+        "Notaðu örvarnar til að færa stoð upp eða niður, og krossinn til að fjarlægja hana.",
+        "Ýttu á <strong>Bæta við stoð</strong> til að skrifa þína eigin. Verklýsing getur haft allt að 60 stoðir, undir 500 stafir hver.",
+        "Breytingar þínar eru sendar með næsta svari þínu, eða þegar þú ræsir. Þar til eru þær merktar <strong>Ekki sent enn</strong>, og <strong>Afturkalla</strong> tekur þær til baka."
+      ],
+      "after": [
+        "<strong>Bera saman rannsóknaráætlanir</strong> setur <strong>Vinnuáætlun</strong> við hlið <strong>Rannsóknar í einum kafla</strong> og <strong>Annars tímabils</strong>. Veldu eina til að breyta henni."
+      ]
+    },
+    "settings": {
+      "title": "Veldu dýpt, lengd og tungumál",
+      "text": [
+        "Skipulagsaðilinn leggur til hverja stillingu. Stilling sem þú breytir er merkt <strong>Þitt val</strong>; <strong>Láta DeepWater velja</strong> skilar henni aftur. Skipulagsaðilinn getur samt breytt vali þínu og útskýrir hvers vegna."
+      ],
+      "terms": [
+        {
+          "term": "Hversu ítarlegt",
+          "meaning": "Hversu mikil rannsókn er gerð: <strong>Ljóst</strong> (fljótleg yfirsýn), <strong>Staðlað</strong> (jafnvægi umfjöllunar fyrir flestar spurningar), <strong>Ítarleg</strong> (víðari lestur og meiri yfirferð) eða <strong>Þung</strong> (umfangsmesta rannsóknin)."
+        },
+        {
+          "term": "Ítarleiki skýrslu",
+          "meaning": "Hversu mikið hver kafli segir: <strong>Stutt</strong>, <strong>Staðlað</strong>, <strong>Ítarlegt</strong>, <strong>Tæmandi</strong> eða <strong>Ritgerð</strong>. Ritgerð bætir við lengri uppbyggingu og yfirferð á gögnunum, þannig að hún getur tekið lengri tíma. Hún hefur enga fasta lengd."
+        },
+        {
+          "term": "Tungumál skýrslu",
+          "meaning": "Tungumálið sem skýrslan er skrifuð á."
+        },
+        {
+          "term": "Tungumál heimilda",
+          "meaning": "Undir <strong>Ítarlegar stillingar</strong>. Enskar heimildir eru alltaf leitaðar; bættu við öðrum tungumálum til að leita líka í þeim. Þetta breytir ekki tungumáli skýrslunnar."
+        },
+        {
+          "term": "Heimildaleit",
+          "meaning": "Undir <strong>Ítarlegar stillingar</strong>. <strong>Staðlað</strong>, eða <strong>Premium</strong>, sem les fleiri niðurstöður fyrir hverja leit."
+        },
+        {
+          "term": "Heimildir frá",
+          "meaning": "Undir <strong>Ítarlegar stillingar</strong>. Hversu nýlegar heimildir þurfa að vera: <strong>Hvenær sem er</strong>, eða síðasta dag, viku, mánuð eða ár."
+        },
+        {
+          "term": "Ritstíll",
+          "meaning": "Undir <strong>Ítarlegar stillingar</strong>. <strong>Staðlað</strong>, <strong>Vísindalegt</strong>, <strong>Bókmenntalegt</strong>, <strong>Vikulegar fréttir</strong>, <strong>Ósniðið</strong>, <strong>Frásagnarstíll</strong>, <strong>Skýrandi</strong> eða <strong>Stjórnunarlegt</strong>."
+        }
+      ]
+    },
+    "start": {
+      "title": "Ræstu rannsóknina",
+      "steps": [
+        "Undir <strong>Snið skýrslu</strong> skaltu velja <strong>Full skýrsla</strong> eða <strong>Aðeins samantekt</strong>. Aðeins samantekt skrifar ekki lokaskýrsluna.",
+        "Hafðu <strong>Birta á research.deepwater.live</strong> óvirkt nema hver sem er með tengilinn eigi að geta lesið fullgerðu skýrsluna.",
+        "Ýttu á <strong>Ræsa fulla skýrslu</strong> eða <strong>Ræsa samantekt</strong>."
+      ],
+      "after": [
+        "Ræsingin er óvirk meðan skipulagsaðilinn svarar eða verklýsingin hefur enga stoð; línan fyrir neðan hnappinn segir hvers vegna. Nessie sýnir ekki verð fyrir rannsóknir. Ef fyrirtækið þitt á ekki næga inneign birtist skilaboð um það."
+      ]
+    },
+    "follow": {
+      "title": "Fylgstu með framvindunni",
+      "text": [
+        "Rannsóknarspjald birtist í samtalinu og uppfærist eftir því sem vinnan gengur, svo þú getur yfirgefið síðuna. Það sýnir stigin, heimildirnar sem hafa fundist til þessa og hversu lengi rannsóknin hefur verið í gangi. Ýttu á <strong>Skoða samantekt</strong> til að sjá hvað var samþykkt.",
+        "Þegar samantekt er tilbúin áður en fulla skýrslan er það skaltu ýta á <strong>Opna samantekt</strong> meðan restin heldur áfram. Þegar rannsókninni lýkur svarar Nessie undir spjaldinu og lætur þig vita."
+      ]
+    },
+    "read": {
+      "title": "Lestu skýrsluna og athugaðu heimildirnar",
+      "steps": [
+        "Ýttu á <strong>Opna fullu skýrsluna í Skjölum</strong>. Fyrir rannsókn sem aðeins skilar samantekt skaltu opna samantektina.",
+        "Í tölvu skaltu færa músina yfir málsgrein til að sjá heimildir hennar við hlið skýrslunnar, og smella til að halda þeim þar. Í síma eða þröngum glugga skaltu ýta á málsgrein eða tilvísunarnúmer.",
+        "Opnaðu vistfang heimildar til að athuga hvað hún segir. <strong>Leit</strong>, með fjölda, fyrir ofan skýrsluna listar þær allar."
+      ],
+      "after": [
+        "Skýrsla sem var ræst í rás verkefnis er vistuð í <documents>Skjölum</documents> þess verkefnis. Sú sem var ræst í beinskilaboðum, með Persónulega aðstoðarmanninum þínum eða frá <strong>Skjöl</strong> → <strong>Rannsókn</strong>, er vistuð í <strong>Skjölin mín</strong>."
+      ]
+    },
+    "download": {
+      "title": "Halaðu niður eða afritaðu skýrsluna",
+      "text": [
+        "Rannsóknarspjaldið, röðin undir <strong>Rannsókn</strong> og svarið sem tilkynnir niðurstöðuna bjóða upp á sömu hnappa."
+      ],
+      "items": [
+        "<strong>Hala niður skýrslu (.md)</strong>, eða <strong>Hala niður samantekt (.md)</strong>, vistar textann eins og DeepWater skrifaði hann.",
+        "<strong>Hala niður heimildum (.csv)</strong> vistar lista heimildanna sem töflureikniskrá.",
+        "<strong>Afrita markdown</strong> afritar skýrsluna. Ef vafrinn þinn leyfir það ekki er textinn valinn fyrir þig til að afrita.",
+        "<strong>Opna á research.deepwater.live</strong> birtist ef þú birtir skýrsluna."
+      ]
+    },
+    "retry": {
+      "title": "Þegar niðurstaða vistast ekki eða rannsókn lýkur ekki",
+      "items": [
+        "Ef skýrslan er fullgerð en ekki var hægt að vista hana í Skjölum segir spjaldið hvers vegna. Ýttu á <strong>Reyna innflutning aftur</strong>. Það vistar fyrirliggjandi niðurstöðu og endurtekur ekki rannsóknina. Aðeins sá sem bað um rannsóknina getur gert þetta.",
+        "Ef heimildin fyrir rannsókninni er ekki lengur í gildi, ýttu á <strong>Ný rannsókn</strong> og samþykktu nýja samantekt.",
+        "Ef rannsókn segir <strong>Kláraðist ekki</strong>, ýttu á <strong>Byrja aftur</strong> til að opna nýja samantekt með sömu spurningu."
+      ]
+    },
+    "cancel": {
+      "title": "Hætta við rannsókn",
+      "steps": [
+        "Opnaðu rannsóknina með <strong>Skoða samantekt</strong> eða <strong>Halda áfram með samantektina</strong>.",
+        "Ýttu á <strong>Henda samantekt</strong> áður en hún hefst, eða <strong>Hætta við rannsókn</strong> þegar hún er í gangi.",
+        "Staðfestu með <strong>Henda</strong> eða <strong>Stöðva rannsókn</strong>."
+      ],
+      "after": [
+        "Það tekur smá stund að stöðva rannsókn og kortið segir <strong>Cancelled</strong> þegar því er lokið. Stöðvaða rannsókn er ekki hægt að halda áfram. Eigandi eða stjórnandi teymis getur líka hætt við opna rannsókn af DeepWater-síðunni undir <strong>Apps</strong> þegar hún hindrar breytingu þar."
+      ]
+    },
+    "words": {
+      "title": "Hvað orðin þýða",
+      "terms": [
+        {
+          "term": "Samþykkt samantektar",
+          "meaning": "Þú, eða umboðsmaður, og skipuleggjandinn eruð enn að ákveða hvað á að rannsaka."
+        },
+        {
+          "term": "Byrjar og Rannsakar",
+          "meaning": "Rannsóknin hefur verið ræst og er í gangi. Meðan hún er í gangi getur merkið sýnt núverandi stig, til dæmis <strong>Leitar</strong>."
+        },
+        {
+          "term": "Uppsetning, Leit, Rannsókn, Taka saman yfirlit, Taka saman lokaskýrslu",
+          "meaning": "Stigin í rannsókn sem er í gangi. Hvert þeirra er í bið, í vinnslu, lokið, mistókst, stöðvað eða sleppt."
+        },
+        {
+          "term": "Lokið",
+          "meaning": "Niðurstaðan er tilbúin."
+        },
+        {
+          "term": "Kláraðist ekki",
+          "meaning": "Rannsóknin endaði án þess að ljúka."
+        },
+        {
+          "term": "Cancelled",
+          "meaning": "Einhver stöðvaði hana."
+        }
+      ]
+    },
+    "good": {
+      "title": "Gott að vita",
+      "items": [
+        "Umboðsmaður sem hefur fengið DeepWater getur samþykkt samantekt og byrjað rannsókn fyrir þig. Rannsóknin er einkamál þeirra sem geta séð samtalið og ekki er hægt að birta hana. Þú getur lesið samantektina og hætt við hana.",
+        "Þegar rannsókn er hafin geta aðrir í samtalinu fylgst með henni aðeins ef þeir mega sjá það sem hún byggist á. Sá sem má það ekki sér að rannsóknin er falin.",
+        "Hvert teymi hefur sínar eigin rannsóknir. Ef þú skiptir um teymi sérðu rannsóknir þess teymis.",
+        "Skýrslan er skrifuð út frá því sem DeepWater fann. Athugaðu heimildirnar áður en þú bregst við henni."
+      ]
+    }
+  }
+}

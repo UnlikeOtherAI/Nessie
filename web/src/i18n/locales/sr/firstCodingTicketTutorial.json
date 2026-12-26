@@ -1,0 +1,69 @@
+{
+  "goal": {
+    "title": "Šta ćete uraditi",
+    "text": [
+      "Napisaćete zadatak za malu promenu na sajtu jednog kafića, zamoliti agenta da za njega pokrene sesiju kodiranja na vašem računaru, i pregledati zahtev za povlačenje koji se vrati. Sesiju pokrećete sami iz kanala projekta, pa vidite svaki deo pre nego što pustite agenta da radi zadatke bez nadzora."
+    ],
+    "items": [
+      "Sopstveni računar povezan sa timom, sa repozitorijumom sajta kafića na njemu. Pogledajte <computer>Povežite Nessie Computer i dozvolite agentu da ga koristi</computer>.",
+      "<t3>T3 Code</t3> pokrenut na tom računaru, prijavljen u Claude Code ili Codex, sa repozitorijumom dodatim kao projekat. Računar takođe mora da može da pošalje granu i otvori zahtev za povlačenje na GitHub-u ili Forgejo-u.",
+      "Projekat sa tablom, u kome ste član i možete da menjate. Pogledajte <project>Planirajte rad na tabli</project>.",
+      "Agent deljen sa timom, dodat u <channels>kanal</channels> projekta i dozvoljen na vašem računaru na kartici <computers>Agenti</computers>. Ovaj vodič ga zove <strong>CTO</strong>. Pogledajte <agent>Napravite prvog agenta</agent>.",
+      "Proveren webhook repozitorijuma u projektu. Nessie neće pokrenuti sesiju T3 Code bez njega. Podešavanje traži vlasnika ili administratora organizacije i postojeći zahtev za povlačenje vezan za zadatak: pratite <repository>Vratite preglede sa GitHub-a ili Forgejo-a u sesiju kodiranja</repository>."
+    ]
+  },
+  "write": {
+    "title": "1. Napišite zadatak",
+    "steps": [
+      "Otvorite tablu projekta i pritisnite <strong>Novi zadatak</strong>. Otvara se prozor za novi zadatak.",
+      "U <strong>Naslov</strong> ukucajte <strong>Dodaj radno vreme za nedelju</strong>.",
+      "U <strong>Opis</strong> ukucajte: „Prikaži od 10:00 do 16:00 za nedelju na stranici sa radnim vremenom. Radno vreme za radne dane ostavite kakvo jeste.“",
+      "Pritisnite <strong>Napravi zadatak</strong>. Zadatak se pojavljuje na tabli sa brojem sastavljenim od skraćenice projekta i rednog broja, na primer <strong>CAF-1</strong>."
+    ]
+  },
+  "start": {
+    "title": "2. Započnite rad",
+    "steps": [
+      "Otvorite kanal projekta i pritisnite dugme <strong>Pokreni na računaru</strong> u polju za poruku. Otvara se prozor istog naziva.",
+      "Pod <strong>Agent</strong> izaberite <strong>CTO</strong>. Pod <strong>Šta sme da radi</strong> izaberite <strong>Lokalne aplikacije na ovom računaru</strong>, a pod <strong>Računar</strong> izaberite <strong>Privatni računar</strong>.",
+      "U <strong>Uputstvo</strong> ukucajte: „Pročitaj zadatak CAF-1. Pokreni sesiju T3 Code u repozitorijumu sajta kafića da napraviš promenu, pokreni testove i otvori zahtev za povlačenje koji navodi CAF-1. Reci mi adresu zahteva za povlačenje.“ Upotrebite svoj broj zadatka.",
+      "Pritisnite <strong>Pokreni rad računara</strong>. Vaše uputstvo se pojavljuje u kanalu, a agent odgovara kad pokrene sesiju."
+    ]
+  },
+  "follow": {
+    "title": "3. Pratite sesiju kodiranja",
+    "steps": [
+      "Otvorite <strong>Dev</strong> u bočnoj traci i pritisnite <strong>T3 Sessions</strong> u njegovom meniju. Nova sesija je na spisku, nazvana prema projektu i poslu.",
+      "Otvorite sesiju. Vidite uputstva koja je dobila, šta je agent za kodiranje napisao i svaki alat koji je pokrenuo. Sačekajte dok ne prijavi zahtev za povlačenje."
+    ],
+    "after": [
+      "Ako sesija traži odobrenje ili tajnu, otvorite je u T3 Code i odgovorite tamo. Da joj dajete još uputstava, ukucajte u polje za poruku i pritisnite <strong>Pošalji</strong>."
+    ]
+  },
+  "review": {
+    "title": "4. Pregledajte zahtev za povlačenje",
+    "steps": [
+      "Otvorite zahtev za povlačenje na adresi koju su vam dali agent ili sesija, na GitHub-u ili Forgejo-u. Pročitajte izmenjene fajlove i rezultate njegovih provera.",
+      "Ako nešto treba promeniti, pošaljite sesiji poruku sa tim šta, pa sačekajte da ponovo pošalje promene. Kad ste zadovoljni, odobrite i spojite zahtev za povlačenje.",
+      "Otvorite zadatak na tabli, nalepite adresu zahteva za povlačenje u polje za komentar i pritisnite <strong>Objavi</strong>. Zatim prevucite zadatak na <strong>Završeno</strong>."
+    ]
+  },
+  "check": {
+    "title": "Proverite da je uspelo",
+    "text": [
+      "Uspelo je ako spojeni zahtev za povlačenje prikazuje radno vreme za nedelju i navodi vaš zadatak, i ako je zadatak u <strong>Završeno</strong>."
+    ],
+    "items": [
+      "Agent kaže da proverite i uključite webhook repozitorijuma. Webhook sa spiska na vrhu nedostaje ili je pauziran: pratite <repository>korake za webhook</repository> i izaberite <strong>Nastavi</strong> na okidaču.",
+      "Agent kaže da T3 Code nije pokrenut ili ne može da pronađe kopiju repozitorijuma. Otvorite T3 Code na računaru, proverite da je repozitorijum jedan od njegovih projekata, i ponovo pritisnite <strong>Pokreni na računaru</strong>."
+    ]
+  },
+  "next": {
+    "title": "Šta sledi",
+    "items": [
+      "<devTickets>Pratite rad na zadacima u Dev-u</devTickets>.",
+      "<unattended>Neka agent radi zadatke dok ste odsutni</unattended>.",
+      "<factory>Podesite tok rada sa nezavisnim pregledom</factory>."
+    ]
+  }
+}

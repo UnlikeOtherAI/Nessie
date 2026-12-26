@@ -48,7 +48,7 @@
   "where": {
     "title": "Nerede bulunur",
     "items": [
-      "Ajan: <strong>Yönetici</strong> › <strong>Ajanlar</strong> › <strong>Paylaşılan</strong>, ardından <strong>Erişim</strong> ve <strong>Ayarlar</strong> sekmeleri.",
+      "Ajan: <strong>Yönetici</strong> › <strong>Ajanlar</strong> › <strong>Paylaşılan</strong>, ardından <strong>Hakkında</strong> sekmesi ve <strong>Gelişmiş</strong> → <strong>Erişim</strong>.",
       "Kaynak: <strong>Belgeler</strong>, listenizin olduğu klasör, ardından <strong>Paylaşım & ayarlar</strong>.",
       "Kanal: <strong>Yönetici</strong> › <strong>Clients</strong>, ardından kanalın sayfası.",
       "Sonuç: <strong>Clients</strong> › <strong>Outbox</strong> › <strong>İncelenecek</strong> ve <strong>Clients</strong> › <strong>Kişiler</strong> ile <strong>İşletmeler</strong> içindeki kayıtlar."
@@ -95,7 +95,7 @@
     "steps": [
       "<strong>Belgeler</strong>’i ve listenizi ve teklif belgenizi tutan klasörü açın.",
       "<strong>Paylaşım & ayarlar</strong>’ı açın. <strong>Erişimi olan ajanlar</strong> altında ajanı seçin ve <strong>Kaydediliyor…</strong> yazısı kayboluncaya kadar bekleyin.",
-      "Ajanın <strong>Erişim</strong> sekmesinde <strong>Bilgi tabanı</strong> ve <strong>Spreadsheet’ler</strong> araçlarının açık olduğunu kontrol edin. Bunlar olmadan ajan kendisine verilen klasörü açamaz."
+      "Ajanın <strong>Gelişmiş</strong> → <strong>Erişim</strong> bölümünde <strong>Bilgi tabanı</strong> ve <strong>Spreadsheet’ler</strong> araçlarının açık olduğunu denetleyin. Bunlar olmadan ajan kendisine verilen klasörü açamaz."
     ],
     "after": [
       "İşin ihtiyaç duyduğu tek klasörü paylaşın, bütün bir alanı değil. Ajan yalnızca onunla paylaştığınız şeyi görür."
@@ -104,7 +104,7 @@
   "research": {
     "title": "Araştırmasına izin verin",
     "text": [
-      "Ajanın <strong>Erişim</strong> sekmesinde araçlarda <strong>web</strong> arayın ve <strong>Web araması</strong> ile <strong>Web getirme</strong>’yi açın. Şirket web sitelerini, dizinleri ve kamu işletme sicillerini okumak için bu yeterlidir."
+      "Ajanın <strong>Gelişmiş</strong> → <strong>Erişim</strong> bölümünde araçlarda <strong>web</strong> arayın ve <strong>Web Search</strong> ile <strong>Web Fetch</strong> seçeneklerini açın. Şirket web sitelerini, dizinleri ve herkese açık işletme kayıtlarını okumak için bu yeterlidir."
     ],
     "after": [
       "Oturum açma gerektiren ya da basit bir getirmeyle içeriğini göstermeyen bir web sitesi bir tarayıcı gerektirir. Bu, bir sahip ya da yöneticiden ayrı bir izindir: bkz. <browsers>Tarayıcılı ajanlar</browsers>."
@@ -113,7 +113,7 @@
   "crm": {
     "title": "Bulduğunu tutmasına izin verin",
     "steps": [
-      "Ajanın <strong>Erişim</strong> sekmesinde <strong>DeepCRM</strong> bölümünü bulun.",
+      "Ajanın <strong>Gelişmiş</strong> → <strong>Erişim</strong> bölümünde <strong>DeepCRM</strong> bölümünü bulun.",
       "Kayıtları okuma ve kayıtları ile notları oluşturma ve güncelleme gruplarını açın. Silmeyi kapalı bırakın.",
       "<strong>Bir sahip ya da yönetici verene kadar kapalı</strong> olarak işaretlenmiş bir araç, açılması için bunlardan birine ihtiyaç duyar."
     ],

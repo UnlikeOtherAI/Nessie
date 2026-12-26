@@ -1,0 +1,76 @@
+{
+  "goal": {
+    "title": "여러분이 할 일",
+    "text": [
+      "배관 사업체 Kettle Lane Plumbing을 설정하고, 수도꼭지 교체 비용 £120을 Marigold Café에 청구하고, 인보이스 PDF를 이메일로 보내고, 입금을 기록합니다. 마지막에는 발행된 인보이스와 거기에 배정된 입금액이 남습니다.",
+      "이 예시는 부가가치세(VAT)에 등록하지 않은 영국 개인사업자이고, 고객도 영국에 있습니다. 여러분의 사업체가 VAT에 등록되어 있거나 고객이 해외에 있다면, 시작하기 전에 <countryRules>국가별 규칙이 다루는 내용</countryRules>을 읽으세요. 영국의 표준 세율 VAT에는 Finance가 아직 기록할 수 없는 세금 시점 정책이 필요합니다. Finance는 여러분이 입력한 내용을 확인할 뿐 세무 조언을 하지 않으므로, 여러분의 사업에 맞는 사실대로 답하세요."
+    ],
+    "items": [
+      "Finance가 있는 팀이며, 아직 사업체 기록이 없어야 합니다. Finance는 제한된 수의 팀에서 시범 운영 중입니다.",
+      "플랫폼 관리자가 액세스 규칙에서 사업체, 발행자, 인보이스 초안, 인보이스, 받은 입금을 관리할 권한을 부여해야 합니다. 팀 소유자나 관리자는 기본적으로 이 권한이 없습니다. <access>누가 장부를 사용할 수 있는지</access>를 참고하세요.",
+      "<strong>Clients</strong>에 Marigold Café의 <businesses>사업체 기록</businesses>과, 이메일 주소가 있는 담당자의 <contacts>사람 기록</contacts>이 있어야 합니다.",
+      "<strong>Mail</strong>에 <mailboxes>팀과 공유하는 메일함</mailboxes>이 있어야 합니다.",
+      "이메일로 인보이스를 받는 데 동의한 고객이 있어야 합니다. Finance가 이를 확인하며, 그렇지 않으면 이 인보이스를 발행하지 않습니다.",
+      "인보이스에 적은 날짜 당일에 보내야 합니다. Finance는 그날을 UTC 기준으로 계산합니다."
+    ]
+  },
+  "setUp": {
+    "title": "1. 사업체 설정하기",
+    "steps": [
+      "<strong>재무</strong>를 여세요. <terms>Finance 약관</terms>을 끝까지 읽고, 네 가지 진술에 모두 체크한 다음 <strong>동의하고 계속</strong>을 선택하세요. 이전에 동의했다면 Finance가 바로 열립니다.",
+      "<strong>관리</strong> › <strong>재무 설정</strong> › <strong>사업체</strong>를 열고 <strong>사업체 추가</strong>를 선택하세요. <strong>사업체 이름</strong>에 <strong>Kettle Lane Plumbing</strong>을 입력하고, <strong>국가</strong>에서 <strong>United Kingdom</strong>을, <strong>사업체 유형</strong>에서 <strong>Sole trader</strong>를 고른 다음 <strong>사업체 저장</strong>을 선택하세요. 목록에 사업체가 나타납니다.",
+      "<strong>관리</strong> › <strong>재무 설정</strong> › <strong>발행자 및 번호 체계</strong>를 열고 <strong>사업체에서 미리 채우기</strong>를 선택하세요. <strong>사업 정보</strong> 아래에 <strong>주소 1</strong>, <strong>시/군/구</strong>, <strong>우편번호</strong>, <strong>발행자 연락처</strong>를 입력하세요. <strong>세금 및 규칙</strong> 아래에서 <strong>VAT 등록</strong>이 <strong>Not VAT registered</strong>인지 확인하고, <strong>VAT status valid from</strong>에 그 상태가 사실이 된 날짜를 입력한 다음 <strong>종료일 없음</strong>을 선택하세요. <strong>모양 및 로고</strong> 아래의 <strong>은행 및 결제 정보</strong>에 여러분의 계좌를 입력하고, <strong>Default due days</strong>에 <strong>14</strong>를, <strong>Default payment terms</strong>에 <strong>Payment due within 14 days</strong>를 입력하세요. <strong>발행자 정보 저장</strong>을 선택하세요. Nessie에 <strong>Recorded by Finance.</strong>가 표시됩니다.",
+      "<strong>번호 체계</strong> 탭에서 <strong>Document type</strong>으로 <strong>Invoice</strong>를 고르고, <strong>Number prefix</strong>에 <strong>INV-</strong>를, <strong>First number</strong>에 <strong>1</strong>을 입력한 다음 <strong>번호 체계 만들기</strong>를 선택하세요. 목록에 번호 체계가 나타납니다."
+    ]
+  },
+  "draft": {
+    "title": "2. 인보이스 초안 작성하기",
+    "steps": [
+      "<strong>재무</strong> › <strong>Invoices</strong>를 열고 <strong>새 인보이스</strong>를 선택하세요. <strong>당사자</strong> 탭에서 <strong>청구 대상 선택</strong>을 고르고 Marigold Café를 고른 다음 <strong>현재 이름을 이 초안에 복사</strong>를 선택하세요. <strong>주소 1</strong>, <strong>시/군/구</strong>, <strong>우편번호</strong>, <strong>Country code</strong>(<strong>GB</strong>)를 입력하세요. 그다음 <strong>Choose delivery contact</strong>을 선택하고 담당자를 고른 뒤, 이메일 주소가 표시된 <strong>사용</strong> 버튼을 선택하세요.",
+      "<strong>Document</strong> 탭에서 통화가 <strong>GBP</strong>인지, 발행 예정일이 오늘인지, 만기일이 14일 뒤인지, 결제 조건이 채워져 있는지 확인하세요. <strong>Lines</strong> 탭에서 <strong>줄 추가</strong>를 선택하고 <strong>Replace kitchen tap</strong>, 수량 <strong>1</strong>, 단가 <strong>120.00</strong>, 할인 <strong>0</strong>을 입력하세요. <strong>세금 계산 없음</strong>을 선택하세요."
+    ],
+    "after": [
+      "저장 버튼은 없습니다. 필수 항목이 올바르게 채워지면 초안이 자동으로 저장되며, 그러면 그 위의 메시지에 <strong>Saved to Finance.</strong>가 표시됩니다."
+    ]
+  },
+  "issue": {
+    "title": "3. 발행하고 보내기",
+    "text": [
+      "발행에는 별도의 확인 절차가 있습니다. 먼저 번호가 예약되고, Finance에 발행일에 보냈다는 기록이 남으면 인보이스가 발행된 것으로 봅니다."
+    ],
+    "steps": [
+      "<strong>저장된 인보이스 검토</strong>를 선택하세요. <strong>번호 체계</strong>를 고르고 질문에 답하세요. 선택 사항은 비워 두면 됩니다. 두 국가 모두 <strong>United Kingdom (GB)</strong>, 수신자 유형은 <strong>Business</strong>, 공급 유형은 <strong>Services</strong>, 공급 상태는 <strong>Completed</strong>, 할인 처리는 <strong>None</strong>, 선지급은 <strong>아니요</strong>, <strong>공급일</strong>은 오늘로 합니다. <strong>다음</strong>을 선택하세요. 세금 처리는 <strong>Domestic, not VAT registered</strong>, 세금 식별자 상태는 <strong>Not allocated</strong>(이 예시의 카페는 식별자가 없습니다), 만기일 기준은 <strong>Agreed date</strong>, 전자 문서 합의는 <strong>예</strong>, <strong>Planned customer availability date</strong>는 오늘로 합니다. <strong>다음</strong>을 선택하고, 현재 회계 기간의 <strong>Accounting period end</strong>를 입력하고, 법적 보류는 <strong>아니요</strong>로 한 다음 <strong>이 사실 확인</strong>을 선택하세요.",
+      "<strong>번호가 매겨진 문서 준비</strong>를 선택한 다음 <strong>번호가 매겨진 준비 열기</strong>를 선택하세요. <strong>고정 PDF 다운로드</strong>를 선택하고 내용을 확인하세요. 페이지에 번호가 예약되었고 발행이 보류 중이라고 표시됩니다.",
+      "<strong>PDF 이메일로 보내기</strong>를 선택하고 팀 메일함을 고른 다음 <strong>이메일 검토</strong>, <strong>이메일 보내기</strong>를 차례로 선택하세요. Nessie가 메일 서버가 이메일을 받았고 Finance가 전송 기록을 저장했다고 알려 줍니다. 대신 <strong>전송 기록</strong>을 제안하면 그것을 선택하세요.",
+      "<strong>발행 확정</strong>을 선택한 다음 <strong>발행 확인</strong>을 선택하세요. <strong>발행된 문서 열기</strong>를 선택하세요. 인보이스가 이제 <strong>전체 발행</strong> 아래에 나타납니다."
+    ]
+  },
+  "payment": {
+    "title": "4. 입금 기록하기",
+    "text": [
+      "£120이 은행 계좌에 들어오면 이 단계를 하세요. 기록한다고 돈이 움직이지는 않습니다."
+    ],
+    "steps": [
+      "<strong>재무</strong> › <strong>받은 지급</strong>을 열고 <strong>받은 돈 기록</strong>을 선택하세요. <strong>Choose debtor</strong>로 Marigold Café를 고르고, <strong>실제로 지급한 사람</strong>에 <strong>Marigold Café</strong>를 입력한 다음 <strong>120.00</strong>, <strong>GBP</strong>, 돈이 도착한 날짜를 입력하세요. <strong>증빙 선택</strong>을 고르고, 은행 명세서에 있는 참조 번호를 입력한 다음 <strong>이 참조 사용</strong>을 선택하고, <strong>기록 검토</strong>와 <strong>기록 확인</strong>을 차례로 선택하세요.",
+      "<strong>지급 열기</strong>를 선택한 다음 <strong>인보이스에 배정</strong>을 선택하세요. 인보이스를 고르고, <strong>120.00</strong>과 날짜를 입력한 다음, 이의가 제기된 부분은 비워 두고 <strong>기록 검토</strong>와 <strong>기록 확인</strong>을 선택하세요."
+    ]
+  },
+  "check": {
+    "title": "제대로 됐는지 확인하기",
+    "text": [
+      "지급 내역의 <strong>배정 또는 환불 가능 금액</strong> 아래에는 남은 금액이 없어야 하고, 인보이스는 <strong>재무</strong> › <strong>Invoices</strong> › <strong>전체 발행</strong>에 나타나야 합니다."
+    ],
+    "items": [
+      "사실 정보가 거부되거나 발행을 할 수 없다면, 발행일, 공급일, 예정 이용 가능일이 모두 오늘인지, 두 주소가 완전한지, VAT 상태 날짜가 채워져 있는지 확인하세요. 그다음 <access>권한</access>을 확인하세요. 자세한 내용은 <issue>준비 및 발행</issue>에 있습니다.",
+      "<strong>PDF 이메일로 보내기</strong>가 없거나 차단되어 있다면, 먼저 고정 PDF를 다운로드하고, 초안에 이메일 주소가 있는 전달 담당자가 있었는지, 팀에 공유 메일함이 있는지 확인한 다음 발행일에 보내세요. <email>PDF를 이메일로 보내기</email>를 참고하세요."
+    ]
+  },
+  "next": {
+    "title": "다음 단계",
+    "items": [
+      "인보이스에 잘못된 내용이 있다면 <credits>인보이스를 대변 처리하거나 취소하세요</credits>.",
+      "<overdue>무엇이 만기되었고 연체되었는지 확인하세요</overdue>.",
+      "<booksTutorial>현금 출납부를 기록하고 은행과 대조하세요</booksTutorial>."
+    ]
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Kaj boste naredili",
+    "text": [
+      "Na svojo spletno stran boste postavili mehurček za klepet, pustili, da agent odgovori obiskovalcu iz vaših zapiskov, nato pogovor prevzeli in odgovorili sami. Imeli boste en delujoč kanal, katerega sporočila prihajajo v nabiralnik Clients. Primer je kavarna Juniper Café."
+    ],
+    "items": [
+      "Spletna stran, ki jo lahko urejate, ali nekdo, ki lahko vanjo prilepi eno vrstico kode.",
+      "Prostor v Dokumentih z <strong>Vidnost</strong> nastavljeno na <strong>Organizacija</strong>, ki vsebuje objavljeno stran z vašim delovnim časom. Glejte <space>Ustvarite prostor</space> in <publish>Napišite in objavite</publish>.",
+      "Vsak član ekipe lahko opravi preostale korake."
+    ]
+  },
+  "create": {
+    "title": "1. Ustvarite klepet",
+    "steps": [
+      "Odprite <strong>Clients</strong> in ob <strong>Prejeto</strong> pritisnite <strong>+</strong>. Odpre se pogovorno okno <strong>Dodaj kanal</strong>.",
+      "Pri <strong>Klepet na spletnem mestu</strong> pritisnite <strong>Dodaj klepet na spletnem mestu</strong>. Kratek obrazec nadomesti seznam kanalov.",
+      "Poimenujte ga <strong>Spletna stran Juniper Café</strong>, pod <strong>Za katero spletno stran je?</strong> vnesite naslov svoje spletne strani in pritisnite <strong>Ustvari</strong>. Naslov vtipkajte natanko tako, kot ga vidijo obiskovalci, brez https://, ker sta www.juniper.example in juniper.example dve različni strani. Stran za oblikovanje klepeta se odpre s predogledom."
+    ]
+  },
+  "agent": {
+    "title": "2. Naj agent odgovarja",
+    "text": [
+      "Nessie ima vgrajenega agenta Support. Odgovarja samo iz map, ki mu jih dodelite, in pogovor preda vaši ekipi, kadar odgovora ni tam."
+    ],
+    "steps": [
+      "Pod <strong>Kdo odgovarja</strong> pritisnite <strong>Naj Support odgovarja samodejno</strong>. Support se prikaže pod <strong>Agenti</strong> z vlogo <strong>Samodejno odgovarja</strong>.",
+      "Pod <strong>Odgovori iz teh map</strong> izberite svoj prostor pod <strong>Dodaj mapo</strong>. Njegovo ime se prikaže nad seznamom."
+    ]
+  },
+  "install": {
+    "title": "3. Postavite ga na svojo spletno stran",
+    "steps": [
+      "Pod <strong>Prikaži na svojem spletnem mestu</strong> pritisnite <strong>Kopiraj kodo</strong> in vrstico prilepite v svojo stran tik pred zaključno oznako body, nato objavite stran. To lahko za vas naredi kdorkoli, ki upravlja stran.",
+      "Odprite svojo spletno stran, kliknite mehurček za klepet in pošljite <strong>Ste odprti v nedeljo?</strong>. Odgovor Support se prikaže v klepetu, stanje na strani za oblikovanje pa se spremeni in pove, da je klepet na vaši strani aktiven."
+    ]
+  },
+  "answer": {
+    "title": "4. Odgovorite sami",
+    "steps": [
+      "Odprite <strong>Clients</strong> › <strong>Prejeto</strong> › <strong>Nedodeljeno</strong> in odprite pogovor. Vrstica na vrhu pogovora pove, da so samodejni odgovori vklopljeni.",
+      "Pritisnite <strong>Prevzemi</strong>. Agent v tem pogovoru preneha odgovarjati.",
+      "Pod <strong>Odgovori</strong> vtipkajte <strong>Da, v nedeljo smo odprti od devetih do dveh.</strong> in pritisnite <strong>Pošlji</strong>. Obiskovalec vidi vaše sporočilo v klepetu na vaši spletni strani."
+    ],
+    "after": [
+      "Če želite pogovor vrniti Support, pritisnite <strong>Nadaljuj samodejne odgovore</strong>."
+    ]
+  },
+  "check": {
+    "title": "Preverite, ali je delovalo",
+    "text": [
+      "Vprašanje obiskovalca, agentov odgovor in vaš odgovor so vsi v enem pogovoru pod <strong>Prejeto</strong>. Če kaj manjka:"
+    ],
+    "items": [
+      "<strong>Na vaši spletni strani ni mehurčka.</strong> Naslov pod <strong>Hranite ga varno</strong> se mora natančno ujemati s stranjo. Ko je stran zavrnjena, stran za oblikovanje to poimenuje in ponudi gumb za dodajanje. <website>Postavite klepet na svojo spletno stran</website> vsebuje več.",
+      "<strong>Support ne odgovori.</strong> Stanje na strani za oblikovanje pove, kadar mapa ni izbrana ali noben agent ne odgovarja. Preverite, da je stran v vašem prostoru objavljena, da jo Nessie lahko išče."
+    ]
+  },
+  "next": {
+    "title": "Kaj naprej",
+    "items": [
+      "<services>Kdo lahko odgovarja in kaj smejo agenti početi</services>",
+      "<inbox>Dodeljujte, zaključujte in pišite pogovore</inbox>",
+      "<crm>Vodite evidenco ljudi, ki pišejo</crm>",
+      "<outreach>Pošljite eno sporočilo na seznam stikov</outreach>"
+    ]
+  }
+}

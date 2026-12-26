@@ -9,7 +9,7 @@
     "title": "Fejn issibhom",
     "items": [
       "F’<strong>Proġetti</strong>, espandi proġett u agħżel <strong>Bordijiet</strong>. Kull bord jinstab taħtu; il-bord predefinit tal-proġett jinfetaħ l-ewwel.",
-      "Fuq it-telefon, iftaħ il-proġett; il-bordijiet huma strixxa fuq nett tal-bord.",
+      "Fuq it-telefon, iftaħ il-proġett; il-bords huma strixxa fuq nett tal-bord. Ara <phone>Bords u proġetti fuq it-telefon</phone>.",
       "<strong>Oħloq ġdid</strong> → <strong>Biljett</strong> iżid biljett f’kwalunkwe proġett u bord minn kwalunkwe post fl-app.",
       "Tfittxija għal biljett bit-titlu tiegħu tiftaħ fuq il-bord tiegħu."
     ]
@@ -38,8 +38,8 @@
   "boardSettings": {
     "title": "Issettjar tal-bord",
     "text": [
-      "Iftaħ bord u agħżel <strong>Ikkonfigura</strong> → <strong>Issettjar tal-bord…</strong>. It-tabs tiegħu huma <strong>Ġenerali</strong>, <strong>Kolonni</strong>, <strong>Osservaturi</strong>, <strong>Tikketti</strong>, <strong>Tipi</strong> u <strong>Sorsi konnessi</strong>. Fuq <strong>Ġenerali</strong> tibdel l-isem tal-bord, tibdel l-ikona tiegħu, u tagħżel <strong>Agħmlu predefinit</strong> biex isir il-bord li fuqu jinfetaħ il-proġett.",
-      "Fis-settings tal-bord, iftaħ il-qsim u agħżel tim u permess. It-tim jista’ jara, jara u jikkummenta, joħloq biljetti u kull persuna teditja dawk assenjati lilha, jew jeditja l-biljetti kollha li jistgħu jinbidlu. Bil-permess għall-biljetti proprji, biljett ġdid jiġi assenjat lil min joħolqu. Meta l-assenjazzjoni tinbidel jew titneħħa, il-persuna xorta tista’ taqra u tikkummenta. Ibdel jew neħħi l-aċċess fir-ringiela tat-tim. Il-bord kondiviż jidher fil-lista tal-proġetti."
+      "Iftaħ bord u agħżel <strong>Ikkonfigura</strong> → <strong>Issettjar tal-bord…</strong>. It-tabs tiegħu huma <strong>Ġenerali</strong>, <strong>Kolonni</strong>, <strong>Osservaturi</strong>, <strong>Tikketti</strong>, <strong>Tipi</strong>, <strong>Sorsi konnessi</strong> u <strong>Kondiviżjoni</strong>. Fuq <strong>Ġenerali</strong> tibdel l-isem tal-bord, tbiddel l-ikona tiegħu, u tagħżel <strong>Agħmlu default</strong> biex ikun il-bord li jiftaħ fih il-proġett.",
+      "Mistieden ma jarax it-tab <strong>Kondiviżjoni</strong>. Ara <share>Aqsam bord ma’ tim ieħor</share> għal dak li jagħmel dak it-tab."
     ]
   },
   "columns": {
@@ -156,7 +156,7 @@
     ],
     "after": [
       "Il-verifiki qatt ma jċaqilqu biljett: tista’ tqiegħdu f’Lest bil-verifiki għadhom mhux immarkati. Meta tagħżel link ta’ dokument, id-dokument jinfetaħ fid-Documents, fejn fajl jista’ jitniżżel; link ma jagħti aċċess lil ħadd għal dokument li qabel ma setgħux jiftħuh.",
-      "Workflow huwa aktar strett. Ma jistax iċaqlaq biljett għal Lest sakemm ikun hemm verifika mhux immarkata, sakemm dan ma jkunx ġie ppermess fil-workflow b’raġuni, li tiġi ppubblikata fuq il-biljett. Verifiki li jiċċekkjaw is-sit ħaj iżommu l-biljett barra minn Lest għal kulħadd sakemm jgħaddu."
+      "Workflow huwa aktar strett. Ma jistax jiċqal biljett għal Done waqt li Eval ma tkunx iċċekkjata, sakemm dan ma jkunx permess fil-workflow b’raġuni, li tiġi ppubblikata fuq il-biljett. Evals li jiċċekkjaw il-websajt ħajja iżommu l-biljett barra minn Done għal kulħadd sakemm jgħaddu. <live>Verifika ħajja</live> jispjega kif tissettjahom."
     ]
   },
   "finish": {
@@ -312,5 +312,77 @@
       "alt": "It-tab Ġenerali tal-issettjar tal-bord bl-isem tal-bord, l-ikona, nota li dan huwa l-bord predefinit, it-taqsima Maniġer tal-Proġett b’buttuna Issettja ma’ Maniġer tal-Proġett, u Ħassar il-bord.",
       "caption": "Issettjar tal-bord → Ġenerali, fejn hemm il-Maniġer tal-Proġett."
     }
+  },
+  "shareBoard": {
+    "title": "Aqsam bord ma’ tim ieħor",
+    "text": [
+      "It-timijiet huma separati: tim ieħor ma jara xejn tiegħek sakemm xi ħadd ma jaqsamhx. Taqsam bord wieħed kull darba, bil-ħsieb, ma’ tim ieħor li int membru tiegħu. Dak it-tim jikseb dan il-bord biss, mhux il-proġett jew il-bords l-oħra tiegħu."
+    ],
+    "steps": [
+      "Iftaħ il-bord u agħżel <strong>Ikkonfigura</strong> → <strong>Issettjar tal-bord…</strong> → <strong>Kondiviżjoni</strong>. Jekk tara l-bord imma ma tistax tbiddel l-issettjar tiegħu, agħżel <strong>Ikkonfigura</strong> → <strong>Kondiviżjoni</strong>.",
+      "Agħżel <strong>Aqsam ma’ l-ewwel tim tiegħek</strong>, jew <strong>Aqsam il-bord</strong> jekk il-bord diġà huwa maqsum.",
+      "Taħt <strong>Tat-tim</strong>, agħżel tim. Il-lista fiha t-timijiet l-oħra li int membru tagħhom, inklużi timijiet f’organizzazzjonijiet oħra.",
+      "Taħt <strong>Aċċess</strong>, agħżel x’jista’ jagħmel dak it-tim.",
+      "Agħfas <strong>Aqsam il-bord</strong>. It-tim jidher taħt <strong>Timijiet b’aċċess</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Jista’ jara",
+        "meaning": "Jaqra l-bord, il-biljetti tiegħu u l-kummenti tagħhom."
+      },
+      {
+        "term": "Jista’ jara u jikkummenta",
+        "meaning": "Iżid ukoll kummenti fuq il-biljetti."
+      },
+      {
+        "term": "Jista’ joħloq u jeditja l-biljetti tiegħu",
+        "meaning": "Joħloq ukoll biljetti, li jiġu assenjati lil min joħloqhom, u jeditja t-titlu, id-deskrizzjoni, il-kolonna u l-prijorità tal-biljetti assenjati lilu. Fuq biljetti oħra, inkluż wieħed li ġie assenjat mill-ġdid jew mhux assenjat, jista’ jara u jikkummenta."
+      },
+      {
+        "term": "Jista’ jeditja",
+        "meaning": "Joħloq ukoll biljetti u jeditja t-titlu, id-deskrizzjoni, il-kolonna u l-prijorità ta’ kull biljett li jista’ jiġi editjat minn bord maqsum."
+      }
+    ],
+    "after": [
+      "Biex tbiddel jew tieqaf l-aċċess, agħżel <strong>Editja l-aċċess</strong> ħdejn it-tim, agħżel livell ieħor jew <strong>Ebda aċċess</strong>, u agħżel <strong>Save</strong>.",
+      "Biss it-tim li jippossjedi l-bord jista’ jbiddel il-kondiviżjoni, u trid tkun membru sħiħ tiegħu, mhux mistieden. Kull min jista’ jiftaħ il-proġett jista’ jagħti <strong>Jista’ jara</strong>. It-tliet livelli l-oħra jeħtieġu permess biex ibiddlu l-bords tal-proġett."
+    ]
+  },
+  "sharedBoard": {
+    "title": "Iftaħ bord maqsum ma’ tim tiegħek",
+    "steps": [
+      "Ibdel għat-tim li magħhom inqasam il-bord, imbagħad agħżel <strong>Proġetti</strong> → <strong>Ibbrawżja l-proġetti kollha</strong>.",
+      "Taħt <strong>Bords maqsuma ma’ dan it-tim</strong>, agħżel il-bord. It-taqsima tidher biss meta xi ħaġa tkun inqasmet.",
+      "Iċċekkja t-tikketta ħdejn isem il-bord, li hija l-livell tal-aċċess tiegħek. L-istampa żgħira turi t-tim li minnu ġie l-bord.",
+      "Agħżel biljett biex taqrah. B’aċċess xieraq tista’ tikkummenta, teditjah, jew tagħżel <strong>Kompitu ġdid</strong>."
+    ],
+    "after": [
+      "Bord maqsum jidher bħala lista, inklużi l-biljetti arkivjati. Biljett juri t-titlu, id-deskrizzjoni, il-kolonna, il-prijorità u l-kummenti. L-assenjati, it-tikketti, it-tipi, l-attachments u d-dokumenti marbuta ma jidhrux.",
+      "Xi biljetti jistgħu jinqraw biss: dawk arkivjati, li lanqas jieħdu kummenti, il-biljetti marbuta ma’ GitHub, Jira, Linear jew Trello, u dawk li għandhom approvazzjoni jew pass ta’ workflow. Biljett li jeħtieġ <live>verifika ħajja</live> ma jistax jitqiegħed f’Done sakemm il-kontroll ma jgħaddix.",
+      "Il-proġett innifsu jibqa’ magħluq għat-tim tiegħek. Mistiedin tat-tim tiegħek ma jikbux bords maqsuma."
+    ]
+  },
+  "clientTicket": {
+    "title": "Biljett minn konversazzjoni ta’ Clients",
+    "text": [
+      "Biljett li nħoloq minn konversazzjoni ma’ klijent jgħid <strong>Maħluq minn konversazzjoni ta’ Clients</strong>. <strong>Iftaħ konversazzjoni</strong> ħdejh iwassalek hemm, jekk tkun permess taqra dik il-konversazzjoni."
+    ],
+    "after": [
+      "Biex toħloq wieħed, ara <clients>Ibdel konversazzjoni f’biljett</clients>."
+    ]
+  },
+  "phone": {
+    "title": "Bords u proġetti fuq it-telefon",
+    "text": [
+      "L-apps tal-iPhone u tal-Android għandhom skrins tagħhom għall-proġetti u l-bords."
+    ],
+    "items": [
+      "Li tagħżel proġett f’<strong>Proġetti</strong> jiftaħ il-bord tiegħu fuq it-telefon, u l-<strong>Ħarsa ġenerali</strong> tiegħu fuq it-tablet. It-tabs fuq nett jiċċaqilqu bejn it-taqsimiet tal-proġett, inklużi <strong>Ħarsa ġenerali</strong>, <strong>Bordijiet</strong>, <strong>Dokumenti</strong>, <strong>Dashboards</strong> u <strong>Issettjar</strong>.",
+      "Meta proġett ikollu aktar minn bord wieħed, l-ismijiet tagħhom jinsabu fuq il-biljetti. Fil-viżta tal-karti u tal-linji, agħżel <strong>Kollha</strong> jew isem kolonna taħthom biex tnaqqas il-lista għal dik il-kolonna.",
+      "Il-buttuna plus iżżid biljett. Fuq nett tal-bord tista’ tiffiltrah, tiftaħ <strong>Issettjar tal-bord…</strong>, u tiftaħ menu għas-sinkronizzazzjoni tas-sorsi konnessi, l-arkivjar tal-biljetti lesti, il-membri tal-proġett u <strong>Bord ġdid…</strong>. L-entrati li jidhru jiddependu fuq il-bord u l-aċċess tiegħek.",
+      "Biljett jiftaħ bħala folja. Wara li teditja t-titlu jew id-deskrizzjoni, agħżel <strong>Save</strong>.",
+      "L-issettjar tal-bord għandu l-istess tabs bħal fuq il-web. L-issettjar tal-proġett joffri <strong>Ġenerali</strong>, <strong>Persuni</strong>, <strong>Bords</strong>, <strong>Kampi</strong>, <strong>Kompjuters</strong> u <strong>Live verification</strong>.",
+      "Bords maqsuma ma’ tim tiegħek jinsabu fil-lista taħt <strong>Bords maqsuma ma’ dan it-tim</strong> fuq l-iskrin <strong>Il-proġetti kollha</strong>."
+    ]
   }
 }

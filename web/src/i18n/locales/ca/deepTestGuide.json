@@ -1,0 +1,180 @@
+{
+  "purpose": {
+    "title": "Per a què serveix DeepTest",
+    "text": [
+      "DeepTest revisa el codi d’un repositori per detectar debilitats de seguretat i mostra el codi que hi ha darrere de cadascuna. Connectes un repositori, els models d’IA de DeepTest el llegeixen, i un segon revisor d’IA independent qüestiona les troballes greus abans que les vegis. DeepTest mai no canvia el teu codi."
+    ]
+  },
+  "where": {
+    "title": "On trobar-ho",
+    "items": [
+      "Tria <strong>Dev</strong>, i després <strong>DeepTest</strong>.",
+      "Els projectes de seguretat també apareixen al menú <strong>Projectes</strong>, marcats amb un triangle d’advertiment. Un cadenat indica que la teva identitat encara no s’ha verificat.",
+      "Al iPhone i Android, DeepTest és sota <strong>Més</strong>, i després <strong>Dev</strong>."
+    ]
+  },
+  "before": {
+    "title": "Abans de començar",
+    "text": [
+      "Una llista dels punts febles del teu programari és perillosa en mans equivocades. Per això DeepTest comprova qui el fa servir, i la teva organització acorda sobre què es pot fer servir. Has d’haver iniciat la sessió amb UnlikeOtherAI Authenticator, i DeepTest s’ha de configurar al teu servidor de Nessie.",
+      "Fins que tinguis accés, la pàgina ofereix <strong>Obre l’exemple d’informe</strong>: una revisió acabada d’un servei de pagaments inventat amb set troballes, perquè vegis com és una revisió."
+    ],
+    "steps": [
+      "Tria <strong>Verifica amb Stripe</strong> i dona a Stripe una foto del passaport, del carnet de conduir o de la targeta d’identitat i un selfi. Ho fas una sola vegada. La pàgina diu que Stripe està comprovant els teus documents i s’actualitza sola quan la comprovació ha acabat.",
+      "Si la comprovació falla, la pàgina diu per què (no s’ha pogut llegir la foto, el selfi no coincideix, el document ha caducat, o la comprovació s’ha tancat abans d’acabar). Tria <strong>Torna-ho a provar amb Stripe</strong>.",
+      "Tria <strong>Llegeix i signa</strong> per obrir l’acord. Una persona amb l’autoritat per fer-ho signa per a tota l’organització, una sola vegada. Diu que l’organització només farà servir DeepTest en programari que li pertany o per al qual té permís escrit per fer-hi proves.",
+      "Escriu el teu <strong>Càrrec a</strong> la teva organització, marca les dues caselles i prem el botó <strong>Signa per a</strong>, que acaba amb el nom de la teva organització.",
+      "Si ha de signar una altra persona, tria <strong>Demana a una altra persona que signi</strong>, escull la persona i tria <strong>Envia la sol·licitud</strong>. Nessie li envia un missatge amb un enllaç. Verifica la seva identitat, i després llegeix i signa."
+    ],
+    "after": [
+      "<strong>Llegeix l’acord</strong> l’obre en qualsevol moment. Quan la teva identitat estigui verificada i l’acord signat, pots iniciar un projecte de seguretat."
+    ]
+  },
+  "create": {
+    "title": "Crea un projecte de seguretat",
+    "text": [
+      "Cada projecte de seguretat revisa un repositori. Crear un projecte té quatre passos: repositori, permís, persones i preparat."
+    ],
+    "steps": [
+      "Tria <strong>Projecte nou</strong>. La finestra de projecte nou s’obre a <strong>On és el codi?</strong>",
+      "Deixa seleccionat <strong>Un altre servidor Git</strong>. Funciona amb qualsevol repositori al qual puguis arribar amb una adreça i un testimoni, incloent-hi repositoris de GitHub i GitLab. Les opcions de GitHub i GitLab indiquen que no hi ha cap compte connectat.",
+      "Escriu l’<strong>Adreça del repositori</strong> (l’adreça des de la qual faries el clonat), un <strong>Testimoni d’accés de només lectura</strong> que pugui llegir aquell repositori, i la <strong>Branca</strong>. Tria <strong>Continua</strong>.",
+      "Marca la declaració que la teva organització és propietària del repositori, o té el permís escrit del seu propietari per fer-hi proves. El teu nom verificat i la data es registren amb ella. Tria <strong>Continua</strong>.",
+      "Posa al projecte un <strong>Nom del projecte</strong>, afegeix les <strong>Persones que el poden obrir</strong> i tria <strong>Crea el projecte</strong>.",
+      "Tria <strong>Obre el projecte</strong>."
+    ],
+    "after": [
+      "En crear el projecte també s’intenta iniciar la primera revisió. Si el projecte encara diu <strong>Encara no revisat</strong>, tria <strong>Inicia una revisió</strong>."
+    ]
+  },
+  "review": {
+    "title": "Segueix una revisió",
+    "steps": [
+      "Obre el projecte. L’estat de dalt indica on és la revisió.",
+      "Mentre una revisió s’executa, mira <strong>Comprovacions fetes</strong> per veure com avança. Les troballes apareixen a sota a mesura que DeepTest les confirma.",
+      "Pots sortir de la pàgina si vols. La revisió continua en marxa, i la d’un repositori gran pot trigar hores.",
+      "Quan una revisió ha acabat, tria <strong>Torna a revisar</strong> per executar-ne una altra. Tria <strong>Ressenyes</strong> per veure totes les revisions del repositori, quan van començar, el resultat i quantes troballes tenien."
+    ],
+    "after": [
+      "La pàgina d’inici de DeepTest té una pestanya <strong>Projectes</strong> que enumera cada projecte de seguretat amb la seva revisió més recent, quant del repositori s’ha revisat i les troballes obertes."
+    ]
+  },
+  "findings": {
+    "title": "Llegeix les troballes",
+    "steps": [
+      "Obre el projecte i tria <strong>Troballes</strong>. Cada fila té una gravetat, la troballa, el grau de confiança de DeepTest i el seu tiquet.",
+      "Tria una troballa. La pàgina comença amb què està malament, i després <strong>On</strong>, <strong>Trobat</strong> i <strong>Regla incomplerta</strong>.",
+      "Llegeix <strong>Què ha trobat DeepTest</strong> i <strong>Evidència</strong>, el codi en què es basa la troballa. Indica si el codi coincideix amb el commit revisat o si no s’ha pogut comparar amb ell.",
+      "Llegeix <strong>Per què importa</strong> i <strong>Com corregir-ho</strong>.",
+      "Revisa la <strong>Segona opinió</strong>. Les troballes per sota d’Alt no s’envien a un segon revisor."
+    ],
+    "terms": [
+      {
+        "term": "Crític",
+        "meaning": "Qualsevol pot fer-la servir ara per arribar a dades o diners."
+      },
+      {
+        "term": "Alta",
+        "meaning": "Una debilitat greu que requereix alguna mena d’accés o habilitat per fer-la servir."
+      },
+      {
+        "term": "Mitjana",
+        "meaning": "Dany limitat, o difícil d’assolir."
+      },
+      {
+        "term": "Baixa",
+        "meaning": "Debilita una protecció sense obrir cap via d’entrada."
+      },
+      {
+        "term": "Confirmat",
+        "meaning": "El codi ho demostra. Per a les troballes Crítiques i Altes, un segon revisor també hi ha estat d’acord."
+      },
+      {
+        "term": "Probable",
+        "meaning": "El codi apunta cap a això, però un pas no es pot demostrar només amb el codi."
+      },
+      {
+        "term": "Cal que ho revisis",
+        "meaning": "DeepTest no ha pogut decidir. Algú que conegui el sistema n’ha de mirar."
+      }
+    ]
+  },
+  "tickets": {
+    "title": "Converteix una troballa en un tiquet",
+    "text": [
+      "Una troballa no es converteix en tiquet fins que algú no ho demana."
+    ],
+    "steps": [
+      "Obre la troballa.",
+      "Tria <strong>Tiquet</strong> a la capçalera. Nessie crea un tiquet al tauler del projecte de seguretat i obre el tauler en aquell tiquet.",
+      "Més tard, tria <strong>Obre el tiquet</strong> a la mateixa troballa per tornar-hi."
+    ],
+    "after": [
+      "La columna de tiquets mostra <strong>Per fer</strong>, <strong>En curs</strong> o <strong>Corregit, sense revisar</strong>."
+    ]
+  },
+  "coverage": {
+    "title": "Mira què s’ha revisat",
+    "steps": [
+      "Obre el projecte i tria <strong>Què s’ha revisat</strong>.",
+      "Llegeix <strong>Fitxers</strong>. Els fitxers <strong>Revisats</strong> són fitxers de codi font als quals s’ha aplicat cada regla, <strong>Llegit com a context</strong> inclou la configuració, la documentació i les proves, i <strong>Fora de la llista</strong> inclou les dependències, el codi generat, les imatges i altres fitxers sense res a revisar.",
+      "Llegeix <strong>Regles</strong>. Per a cada regla mostra els llocs revisats, superats, fallits i encara sense decidir.",
+      "Llegeix <strong>Què no pot dir-te aquesta revisió</strong> abans de considerar un resultat net com a prova."
+    ]
+  },
+  "people": {
+    "title": "Tria qui pot obrir un projecte",
+    "steps": [
+      "Obre el projecte i prem el botó <strong>Membres</strong>, que mostra quants n’hi ha.",
+      "Per afegir algú, busca’l sota <strong>Persones que el poden obrir</strong> i tria <strong>Afegeix al projecte</strong>.",
+      "Per eliminar algú, tria <strong>Treu del projecte</strong> al costat del seu nom. Un projecte ha de tenir com a mínim una persona."
+    ],
+    "after": [
+      "Tothom que s’afegeix verifica la seva identitat abans que el projecte s’obri per a ell. Algú afegit a un projecte que no ha estat verificat només veu una pàgina que li demana verificar la seva identitat.",
+      "La pestanya <strong>Accés</strong> de la pàgina d’inici de DeepTest mostra l’acord signat, la teva pròpia identitat i cada persona d’un projecte de seguretat, i si està verificada."
+    ]
+  },
+  "words": {
+    "title": "Què volen dir les paraules",
+    "terms": [
+      {
+        "term": "Encara no revisat",
+        "meaning": "No s’ha executat cap revisió del repositori d’aquest projecte."
+      },
+      {
+        "term": "Preparant",
+        "meaning": "DeepTest està baixant el repositori i decidint què revisar."
+      },
+      {
+        "term": "Revisant",
+        "meaning": "Hi ha una revisió en marxa."
+      },
+      {
+        "term": "Acabada",
+        "meaning": "La revisió més recent ha acabat."
+      },
+      {
+        "term": "Et necessita",
+        "meaning": "La revisió s’ha aturat i necessita alguna cosa de tu, per exemple un accés nou al repositori."
+      },
+      {
+        "term": "Aturada",
+        "meaning": "La revisió s’ha aturat."
+      },
+      {
+        "term": "Ha fallat",
+        "meaning": "La revisió no s’ha completat."
+      }
+    ]
+  },
+  "good": {
+    "title": "Per saber-ho",
+    "items": [
+      "DeepTest només llegeix el repositori. Mai no envia canvis, no obre sol·licituds de canvi ni modifica la configuració. El codi que llegeix s’envia als proveïdors d’IA que indica l’acord, i no envia res als vostres servidors tret que la vostra organització signi una autorització de proves per separat.",
+      "Nessie guarda el testimoni d’accés xifrat i l’utilitza només per obtenir el codi per a les revisions.",
+      "Només els membres d’un projecte de seguretat veuen les seves troballes, i cadascun ha de ser verificat. Els administradors de l’equip i de l’organització que no són al projecte no les poden veure. Les troballes mai no apareixen a la cerca, a <strong>Canals</strong> ni en altres projectes.",
+      "Stripe guarda les fotos de la comprovació d’identitat. A Nessie només se li comunica el resultat: el teu nom verificat i la data.",
+      "Els projectes de seguretat pertanyen a l’equip seleccionat. La teva identitat verificada i l’acord signat s’apliquen a tota l’organització."
+    ]
+  }
+}

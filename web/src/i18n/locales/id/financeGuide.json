@@ -1,0 +1,143 @@
+{
+  "purpose": {
+    "title": "Simpan catatan uang tim Anda",
+    "text": [
+      "Keuangan adalah tempat tim menyimpan buku mereka: akun, kwitansi, rekening koran bank, tagihan pemasok, faktur, dan penggajian. Setiap tim memiliki catatannya sendiri, dan tidak ada yang dibagikan antar tim.",
+      "Keuangan mencatat uang. Mencatat transaksi atau pembayaran tidak memindahkan uang apa pun di bank Anda."
+    ]
+  },
+  "where": {
+    "title": "Di mana menemukannya",
+    "text": [
+      "Pilih tim Anda, lalu buka <strong>Keuangan</strong> di navigasi utama. Anda hanya melihat entri menu yang boleh Anda akses."
+    ],
+    "items": [
+      "<strong>Keuangan</strong> (ikhtisar) dan <strong>Gaji dan pengeluaran saya</strong>.",
+      "<strong>Uang masuk dan keluar</strong>: <strong>Kwitansi</strong>, <strong>Transaksi</strong>, <strong>Akun</strong>, <strong>Pemasok dan tagihan</strong>, dan <strong>Rekonsiliasi bank</strong>.",
+      "<strong>Penjualan</strong>: <strong>Faktur</strong>, <strong>Nota kredit</strong>, <strong>Pembayaran diterima</strong>, dan <strong>Klien</strong>.",
+      "<strong>Orang dan gaji</strong> serta <strong>Pemesanan</strong>: penggajian, akhir bulan, kepatuhan, laporan, dan buku besar umum.",
+      "<strong>Pengaturan keuangan</strong>: juga ada di <strong>Admin</strong> › <strong>Pengaturan keuangan</strong>."
+    ]
+  },
+  "terms": {
+    "title": "Terima syarat Keuangan",
+    "text": [
+      "Setiap orang menerima syarat sekali sebelum memakai Keuangan, termasuk <strong>Gaji dan pengeluaran saya</strong>, <strong>Pengaturan keuangan</strong>, dan alat Keuangan yang dipakai agen untuk Anda."
+    ],
+    "steps": [
+      "Buka <strong>Keuangan</strong>. Jendela <strong>Syarat Keuangan & Agen CFO serta Penafian Hukum</strong> terbuka.",
+      "Baca syaratnya dan gulir ke bawah. Keempat pernyataan di bawahnya menjadi tersedia.",
+      "Centang keempat pernyataan. <strong>Terima & lanjutkan</strong> menjadi tersedia.",
+      "Pilih <strong>Terima & lanjutkan</strong>. Keuangan terbuka. Jika Anda memilih <strong>Tolak & keluar</strong>, Anda kembali ke Saluran."
+    ],
+    "after": [
+      "Keempat pernyataan itu menyatakan bahwa Nessie adalah alat perangkat lunak dan AI, dan bukan firma resmi, konsultan pajak, auditor, atau kantor akuntan; bahwa Anda dan usaha Anda memeriksa angkanya dan bertanggung jawab atas pelaporan serta pembayaran; bahwa AI, perhitungan, dan data pihak ketiga bisa keliru, sehingga orang yang kompeten harus meninjaunya; dan bahwa Anda menerima pembatasan tanggung jawab di Klausul 1.",
+      "Teks bahasa Inggris dan Ceko adalah teks yang berlaku. Ketika versi baru syarat diterbitkan, Anda diminta menerimanya lagi."
+    ]
+  },
+  "access": {
+    "title": "Pilih siapa yang dapat memakai buku",
+    "text": [
+      "Menjadi pemilik atau admin tim tidak dengan sendirinya membuka catatan Keuangan. Akses buku kas dan akses penggajian diberikan secara terpisah."
+    ],
+    "steps": [
+      "Buka <strong>Admin</strong> › <strong>Pengaturan keuangan</strong> › <strong>Akses</strong>.",
+      "Pilih seseorang di bawah <strong>Anggota tim</strong>.",
+      "Di bawah <strong>Peran buku kas</strong>, pilih <strong>Pembaca buku kas</strong> atau <strong>Bookkeeper</strong>. Pilih <strong>Tidak ada peran yang ditetapkan</strong> untuk menghapus peran.",
+      "Pilih <strong>Simpan peran</strong>."
+    ],
+    "after": [
+      "<strong>Pembaca buku kas</strong> dapat melihat buku kas. <strong>Bookkeeper</strong> juga dapat mencatat transaksi, mengubah kwitansi, dan merekonsiliasi entri bank. Membatalkan kwitansi dan memutuskan bank memerlukan izin terpisah yang tidak termasuk dalam peran Bookkeeper; administrator platform menambahkannya di Aturan akses.",
+      "Formulir peran hanya ditampilkan kepada pemilik atau admin tim yang diizinkan administrator platform untuk meneruskan izin ini. Anda tidak dapat menetapkan peran buku kas untuk diri sendiri, dan tamu tidak ditampilkan dalam daftar.",
+      "<strong>Peran penggajian</strong> ada di layar yang sama: <strong>Manajer penggajian</strong>, <strong>Persetuju penggajian</strong>, <strong>Pengaturan penggajian</strong>, dan <strong>Akuntan (hanya baca)</strong>. Pemilik atau admin aktif tunggal sebuah tim dapat memilih <strong>Anda sendiri</strong> untuk peran manajer, penyetuju, dan pengaturan. Lihat <financePayroll>Penggajian</financePayroll>.",
+      "Administrator platform mengatur izin untuk faktur, nota kredit, draf, penerbit, dan penyelesaian di Aturan akses. Mencatat pembayaran dan menerapkannya ke faktur memerlukan izin penyelesaian."
+    ]
+  },
+  "overview": {
+    "title": "Baca ikhtisar Keuangan",
+    "text": [
+      "<strong>Keuangan</strong> › <strong>Keuangan</strong> menampilkan apa yang menunggu dan apa yang Anda pegang. Ada tombol untuk <strong>Tambah kwitansi</strong> dan, jika Anda dapat membuat faktur, <strong>Faktur baru</strong>."
+    ],
+    "items": [
+      "<strong>Akan dikerjakan</strong> mencantumkan <strong>Kwitansi menunggu entri</strong> dan <strong>Baris bank yang belum dicocokkan</strong>, masing-masing dengan jumlahnya. Jika tidak ada yang menunggu, tertulis bahwa kwitansi dan baris bank Anda sudah mutakhir.",
+      "<strong>Saldo kas</strong> menampilkan saldo sampai tanggal yang tercetak di atasnya, dengan tombol <strong>Laporan</strong>.",
+      "Jika Anda dapat melihat faktur, ikhtisar juga merangkum saldo faktur dan <strong>Jadwal jatuh tempo kontraktual</strong>. Lihat <financeInvoicing>Penagihan</financeInvoicing>."
+    ],
+    "after": [
+      "Tim baru justru melihat langkah awal: <strong>Tambahkan akun yang Anda gunakan untuk membayar</strong>, <strong>Catat kwitansi pertama Anda atau impor rekening koran bank</strong>, dan <strong>Siapkan penagihan ketika Anda siap menagih klien</strong>.",
+      "Tanpa akses ke buku, Anda tetap dapat menyerahkan kwitansi dan melihat gaji Anda sendiri di <strong>Gaji dan pengeluaran saya</strong>. Keuangan juga sedang diuji dengan sejumlah tim terbatas, dan jika belum terbuka untuk tim Anda, ikhtisar akan memberi tahu."
+    ]
+  },
+  "entities": {
+    "title": "Siapkan entitas bisnis Anda",
+    "text": [
+      "Entitas bisnis adalah perusahaan, pengusaha perseorangan, persekutuan, atau kumpulan buku pribadi. Tambahkan satu untuk setiap usaha yang dicatat tim Anda."
+    ],
+    "steps": [
+      "Buka <strong>Admin</strong> › <strong>Pengaturan keuangan</strong> › <strong>Entitas bisnis</strong>.",
+      "Pilih <strong>Tambah entitas bisnis</strong>. Formulirnya terbuka.",
+      "Isi <strong>Nama entitas</strong>, <strong>Negara</strong> (negara Uni Eropa atau Inggris Raya), <strong>Jenis entitas</strong>, dan <strong>Mata uang</strong>. Mata uang terisi otomatis dari negara.",
+      "Tambahkan detail registrasi dan pajak yang berlaku. Centang <strong>Jadikan entitas default</strong> jika ini usaha utama.",
+      "Pilih <strong>Simpan entitas</strong>. Usaha muncul dalam daftar."
+    ],
+    "after": [
+      "Di daftar, Anda dapat membuka <strong>Pengaturan faktur</strong>, membuka kalender kepatuhan usaha, memilih <strong>Jadikan default</strong> atau <strong>Arsipkan</strong>. Tidak ada cara untuk mengubah usaha yang sudah disimpan di layar ini. Usaha pertama yang Anda tambahkan mengambil alih catatan yang dibuat sebelumnya.",
+      "<strong>Akun</strong>, <strong>Transaksi</strong>, <strong>Kwitansi</strong>, pemasok, dan rekonsiliasi bank menampilkan buku dari usaha default. Memilih usaha lain di ikhtisar mengubah pengaturan faktur dan tampilan faktur serta kepatuhan, bukan buku kas. <strong>Jadikan default</strong> mengubah buku kas mana yang dilihat seluruh tim."
+    ]
+  },
+  "phone": {
+    "title": "Pakai Keuangan di ponsel Anda",
+    "text": [
+      "Di ponsel, buka Keuangan dari bilah tab atau dari Klien."
+    ],
+    "items": [
+      "Buka <strong>Filter</strong> di samping judul daftar untuk mencari atau mempersempit hasil. Angka pada ikon menunjukkan berapa banyak filter yang aktif.",
+      "Ketika Anda menambah kwitansi di iPhone atau ponsel Android, <strong>Ambil foto kwitansi</strong> memakai kamera.",
+      "Usaha Anda ada di <strong>Entitas bisnis</strong> pada ikhtisar."
+    ]
+  },
+  "assistant": {
+    "title": "Dapatkan bantuan di halaman Keuangan",
+    "text": [
+      "Setiap halaman Keuangan memiliki panel <strong>Bantuan</strong> yang menjelaskan halaman itu. Anda dapat menampilkan atau menyembunyikannya. Jika obrolan asisten diaktifkan, asisten dapat menjelaskan langkah-langkahnya dan membantu Anda menemukan halaman. Asisten tidak dapat membaca nama, jumlah, atau berkas yang ditampilkan di layar Anda."
+    ]
+  },
+  "words": {
+    "title": "Arti kata-katanya",
+    "terms": [
+      {
+        "term": "Buku kas",
+        "meaning": "Akun tim Anda dan uang yang tercatat masuk dan keluar darinya."
+      },
+      {
+        "term": "Entitas bisnis",
+        "meaning": "Satu usaha yang bukunya dicatat tim Anda."
+      },
+      {
+        "term": "Usaha default",
+        "meaning": "Usaha yang buku kasnya dilihat tim."
+      },
+      {
+        "term": "Rekonsiliasi",
+        "meaning": "Memeriksa bahwa rekening koran bank dan catatan Anda sama."
+      },
+      {
+        "term": "Diposting",
+        "meaning": "Sudah dicatat dalam buku. Catatan yang diposting dikoreksi dengan entri kebalikan, bukan dihapus."
+      }
+    ]
+  },
+  "guides": {
+    "title": "Panduan Keuangan",
+    "items": [
+      "<financeCash>Buku kas</financeCash>: akun, transaksi, dan kwitansi.",
+      "<financeBank>Bank dan rekonsiliasi</financeBank>: koneksi bank dan rekening koran.",
+      "<financeSuppliers>Pemasok dan tagihan</financeSuppliers>: apa yang Anda utang.",
+      "<financeInvoicing>Penagihan</financeInvoicing>: faktur, nota kredit, dan pembayaran yang diterima.",
+      "<financeLedger>Buku besar umum dan laporan</financeLedger>: jurnal, rekening koran, dan akhir bulan.",
+      "<financePayroll>Penggajian</financePayroll>: orang, periode gaji, dan slip gaji.",
+      "<financeCompliance>Kepatuhan</financeCompliance>: tenggat dan register.",
+      "<financeAgents>Xero, agen, dan persetujuan</financeAgents>: meninjau apa yang diminta agen dan program terhubung untuk dilakukan."
+    ]
+  }
+}

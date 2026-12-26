@@ -1,0 +1,169 @@
+{
+  "purpose": {
+    "title": "Ne için",
+    "text": [
+      "İşletmenizin Nessie’de SMS, arama ya da ikisi için kendi telefon numaraları olabilir. Müşterilerden gelen SMS’ler Müşteriler gelen kutusuna ya da bir ajana gidebilir ve bir ajan aramaları yanıtlayabilir."
+    ]
+  },
+  "where": {
+    "title": "Nerede bulunur",
+    "items": [
+      "<strong>Yönetici</strong> › <strong>Telefon numaraları</strong> üç sekmeye sahiptir: <strong>Numaralar</strong>, <strong>Uygulamalar</strong> ve <strong>Aramalar</strong>; en üstte <strong>Numara ekle</strong> bulunur. Kuruluş sahipleri ve yöneticileri içindir.",
+      "<strong>Yönetici</strong> › <strong>Teams</strong> › ekibiniz › <strong>Telefon numaraları</strong>, seçili ekibinizin numaralarını ve her birine kimin yanıt verdiğini listeler.",
+      "Katıldığınız aramalar, <strong>Ayarlarınız</strong> › <strong>Profil</strong> altındaki <strong>Aramalarım</strong> bölümündedir.",
+      "Müşteriler’deki SMS’leri okumak ve yanıtlamak için numarayı bir kanal olarak ekleyin. Bkz. <channels>Müşteri kanalları</channels>."
+    ]
+  },
+  "before": {
+    "title": "Başlamadan önce",
+    "items": [
+      "Bir numara ekleyen kişinin kuruluş sahibi ya da yöneticisi olması gerekir.",
+      "Nessie sunucunuzun SMS sağlayıcısıyla bağlantısı olmalıdır. Yoksa ekran bunu söyler ve sunucuyu çalıştıran kişi bunu kurabilir.",
+      "Numaraya sahip olacak işletmenin yasal adını, kayıt numarasını ve adresini ile ülkenin istediği belgeleri hazır bulundurun.",
+      "Bir ekip numarasındaki SMS’ler ve aramalar ekibin önceden ödenmiş kredilerinden ödenir. Bkz. <billing>Credits ve billing</billing>."
+    ]
+  },
+  "add": {
+    "title": "Numara ekleyin",
+    "steps": [
+      "<strong>Yönetici</strong> › <strong>Telefon numaraları</strong> yolunu açın ve <strong>Numara ekle</strong> düğmesine basın.",
+      "<strong>Numara nereden olsun?</strong> altında ülkeyi seçin. Yerel bir adres isteyen ya da kuralları henüz doğrulanmamış ülkeler, <strong>Tüm ülkeleri göster</strong> seçeneğini açtığınızda görünür. İşletme daha önce başvurduysa, <strong>Yasal işletme</strong> altında onu seçebilirsiniz.",
+      "Ülke bir seçenek sunuyorsa aramaları, SMS’leri ya da ikisini seçin; sonra <strong>Numara türü</strong>: <strong>Mobile</strong>, <strong>Local</strong>, <strong>National</strong> ya da <strong>Toll-free</strong>. <strong>Numara önizlemesi</strong> en fazla üç örnek gösterir. Bunlar ayrılmış değildir. <strong>Sonraki</strong> düğmesine basın.",
+      "İşletme bilgilerini doldurun ve ülkenin istediği belgeleri yükleyin. Her dosya 5 MB’dan küçük bir PDF, JPEG ya da PNG olmalıdır. Yanıtlarınız ilerledikçe kaydedilir.",
+      "Bir kimlik doğrulaması istenirse tamamlayın. Aşağıdaki kimlik bölümüne bakın.",
+      "<strong>Başvuru iletişim e-postası</strong> girin ve <strong>Başvuruyu gönder</strong> düğmesine basın. Sağlayıcı durum güncellemelerini bu adrese gönderir.",
+      "Başvuru onaylandıktan sonra numaranızı ya da numaralarınızı seçin. İsterseniz her birine ad verin, numara gerektiriyorsa bir işletme adresi seçin ve aylık fiyatı denetleyin.",
+      "Kaç numara eklediğinizi ve aylık fiyatı gösteren düğmeye basın, sonra ödeyin. Her numara ayrı bir aylık ödemedir."
+    ],
+    "after": [
+      "Fiyatlar görünmezse, Nessie sorduğunda kuruluşunuzun faturalama bölgesini seçin."
+    ]
+  },
+  "status": {
+    "title": "Başvurunuzu takip edin",
+    "text": [
+      "<strong>Yönetici</strong> › <strong>Telefon numaraları</strong> › <strong>Uygulamalar</strong> yolunu açın ve bir başvuruya basın. Sağlayıcı incelerken ayrılabilirsiniz. Yeniden sormak için <strong>Durumu denetle</strong> düğmesine basın. Bir başvuruyu durdurmak için <strong>Başvuruyu iptal et</strong> seçeneğini seçin."
+    ],
+    "terms": [
+      {
+        "term": "Taslak",
+        "meaning": "Henüz gönderilmedi. Kaldığınız yerden devam edebilirsiniz."
+      },
+      {
+        "term": "Gönderildi ya da İncelemede",
+        "meaning": "Sağlayıcı inceliyor."
+      },
+      {
+        "term": "Geçici olarak onaylandı",
+        "meaning": "İnceleme henüz bitmedi. Bir numara seçmeden önce Onaylandı durumunu bekleyin."
+      },
+      {
+        "term": "İşlem gerekiyor",
+        "meaning": "Bir şeyin düzeltilmesi gerekiyor. Başvuruyu açın, istenen değişikliği yapın ve yeniden gönderin."
+      },
+      {
+        "term": "Onaylandı",
+        "meaning": "Bir numara seçebilirsiniz."
+      },
+      {
+        "term": "Süresi doldu",
+        "meaning": "Onay süresi doldu. Nessie sunucunuzu çalıştıran kişiye sorun."
+      },
+      {
+        "term": "İptal edildi",
+        "meaning": "Kapatıldı. Aynı işletme ve ülke için yeni bir başvuru başlatabilirsiniz."
+      }
+    ]
+  },
+  "identity": {
+    "title": "Temsilcinin kimliğini doğrulayın",
+    "text": [
+      "Bazı başvurular, işletmeyi temsil eden kişiden kim olduğunu kanıtlamasını ister; bu, <strong>Temsilcinin kimliğini doğrulayın</strong> altında yer alır. Bu denetim, başvurunun onayından ayrıdır."
+    ],
+    "steps": [
+      "İstenen asıl kimliği hazır tutun ve kamerası olan bir cihaz kullanın.",
+      "<strong>Kimlik doğrulamayı başlat</strong> düğmesine basın.",
+      "<strong>Bu cihazda aç</strong> düğmesine basın ya da kodu başka bir cihazla tarayın.",
+      "Sağlayıcının talimatlarını izleyin ve bir şey paylaşmadan önce onun onay bildirimini okuyun.",
+      "Nessie’ye dönün ve <strong>Durumu denetle</strong> düğmesine basın. Sağlayıcının sayfasını kapatmak doğrulandığınız anlamına gelmez."
+    ],
+    "after": [
+      "Bağlantının süresi dolar. Dolarsa <strong>Yeni doğrulama bağlantısı al</strong> düğmesine basın. Bağlantıyı kimseyle paylaşmayın."
+    ]
+  },
+  "team": {
+    "title": "Numarayı bir ekibe verin ve mesajlaşmayı kurun",
+    "text": [
+      "Bir numara tek bir ekibe aittir. Seçili bir ekibiniz varken ekibi olmayan bir numarayı açtığınızda, Nessie onu o ekibe atar ve ardından mesajlaşmayı kendiliğinden kurar. Bu çalışırken sayfa <strong>Numaranız hazırlanıyor</strong> yazar ve ayrılsanız da devam eder.",
+      "Kurulum bir mesajla durursa <strong>Kurulumu sürdür</strong> düğmesine basın. Kurulum bitene kadar numara <strong>Kurulum gerekiyor</strong> gösterir."
+    ]
+  },
+  "owner": {
+    "title": "Numaranın kime ait olduğunu seçin",
+    "text": [
+      "Numaranın ekibi seçiliyken numarayı açın ve <strong>Bu numaranın sahibi kim?</strong> altında seçin: <strong>Ekip numarası</strong>, <strong>Kişisel numaram</strong> ya da <strong>Başka bir ekip arkadaşının numarası</strong>. Kişisel bir numarayı başka birine taşımak için önce onu yeniden bir ekip numarası yapın."
+    ]
+  },
+  "answering": {
+    "title": "Metin ve aramaları kimin yanıtlayacağını seçin",
+    "steps": [
+      "Numaranın ekibi seçiliyken numarayı açın.",
+      "<strong>Gelen SMS’ler nereye gitsin?</strong> altında <strong>Müşteriler gelen kutusu</strong> ya da bir ajan seçin. Kişisel bir numara, Müşteriler gelen kutusu yerine o kişinin Kişisel Asistanını sunar.",
+      "<strong>Aramaları hangi ajan yanıtlasın?</strong> altında bir ajan seçin ya da hiç arama almamak için <strong>Yalnızca SMS</strong> seçin (yalnızca aramalı bir numarada <strong>Aramalar kapalı</strong>)."
+    ],
+    "after": [
+      "Numaraya yalnızca kendi telefon numarasını doğrulamış ekip arkadaşları SMS gönderebilir.",
+      "SMS’ler için bir ajan seçmek, ajanın kendiliğinden yanıt vermesine izin verir ve bu yanıtlar için ekibin önceden ödenmiş kredilerini harcamasına yetki verir.",
+      "Aramalar kapalı başlar. Bunları açmak tek başına bir ücrete mal olmaz. Aramalar ve canlı ses dakika başına, modelin kullanımı ise token başına faturalandırılır."
+    ]
+  },
+  "countries": {
+    "title": "Bir numara hangi ülkelere SMS gönderebilir",
+    "text": [
+      "Bir numara kendi ülkesi içinde SMS gönderir. Diğer ülkelere SMS göndermek için <email/> adresine e-posta gönderin. Yabancı numaralardan mesajlar operatörlere bağlı olarak yine de gelebilir, ama bir mesaj almak yanıt vermenize izin vermez."
+    ]
+  },
+  "calls": {
+    "title": "Aramaları görün ve yapın",
+    "text": [
+      "Numarayı <strong>Yönetici</strong> › <strong>Teams</strong> › ekibiniz › <strong>Telefon numaraları</strong> yolundan açın. Numarayı yöneten kişiler onun <strong>Aramalar</strong> listesini görür: diğer numara, <strong>Durum</strong>, <strong>Zaman</strong>, <strong>Arayan</strong>, <strong>Süre</strong> ve <strong>Telefon kredileri</strong>."
+    ],
+    "items": [
+      "Aramalar açıkken <strong>Aranacak numara</strong> girin ve <strong>Ara</strong> düğmesine basın. Aradığınız numara sizinkiyle aynı ülkede olmalıdır.",
+      "Bir arama çalarken ya da bağlıyken <strong>Aramayı bitir</strong> düğmesine basabilirsiniz. Bağlı bir arama <strong>Aktar</strong> ile aktarılabilir.",
+      "<strong>Arama geçmişi</strong>, ajanın ne söylediğini aramaya katılan kişilere gösterir. Arayanın konuşması kaydedilmez ve oynatma yoktur.",
+      "<strong>Ayarlarınız</strong> › <strong>Profil</strong> altındaki <strong>Aramalarım</strong>, katıldığınız aramaları listeler."
+    ]
+  },
+  "usage": {
+    "title": "Arama kullanımını ve krediyi denetleyin",
+    "text": [
+      "<strong>Yönetici</strong> › <strong>Telefon numaraları</strong> › <strong>Aramalar</strong> altında, her kişi için arama sayısını, bağlı süreyi, faturalanan dakikaları ve telefon kredilerini görmek üzere bir <strong>Ay</strong> seçin. Model token’ları ayrıca faturalanır."
+    ],
+    "items": [
+      "Ayarlanacak bir arama sınırı yoktur. Bir arama, ekibin önceden ödenmiş kredilerinin karşıladığı sürece, en fazla dört saat sürer.",
+      "Krediler biterse, arayan bitişe yaklaşık bir dakika kala üç kısa bip sesi duyar, ajan veda eder ve listede <strong>Ended: credits ran out</strong> yazar. Dört saate ulaşan bir arama <strong>Ended: longest call length reached</strong> gösterir.",
+      "Bir ekip numarasında <strong>Önceden ödenmiş SMS’ler</strong> altında, gelen SMS’ler için mevcut ekip kredilerinizden bir kısmını ayırabilirsiniz: <strong>Gelen SMS’ler için ek krediler</strong> altına bir tutar girin ve <strong>Kredileri ayır</strong> düğmesine basın."
+    ]
+  },
+  "manage": {
+    "title": "Bir numarayı duraklatın ya da bırakın",
+    "steps": [
+      "Numarayı <strong>Yönetici</strong> › <strong>Telefon numaraları</strong> yolundan açın.",
+      "<strong>Duraklat ya da bırak</strong> altında <strong>Göndermeyi duraklat</strong> düğmesine basın; yalnızca aramalı bir numarada <strong>Aramaları duraklat</strong> düğmesine basın. Aylık kira ödemeye devam eder.",
+      "Numarayı bırakmak için <strong>Numarayı bırak</strong> düğmesine basın. Sonraki aramalar ve mesajlar durur ve aynı numarayı geri alamayabilirsiniz."
+    ],
+    "after": [
+      "<strong>Numara ayrıntıları</strong> altındaki <strong>Numarayı düzenle</strong>, adını ve açıklamasını değiştirir. Değişiklikler kendiliğinden kaydedilir."
+    ]
+  },
+  "good": {
+    "title": "Bilmeniz iyi olur",
+    "items": [
+      "Bir numara her ay ücretlendirilir. SMS’ler ve aramalar bunun üzerine ayrıca ücretlendirilir.",
+      "Uzun bir SMS, ücretlendirilen birkaç bölüme ayrılabilir.",
+      "Bırakılmış bir numara arama alamaz ya da SMS gönderip alamaz.",
+      "Acil arama ve arayan kimliği, sağlayıcının ayarlarıdır. Nessie’de yönetilmezler."
+    ]
+  }
+}
