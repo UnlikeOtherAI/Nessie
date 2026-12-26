@@ -489,6 +489,11 @@
       "resume": "Resume",
       "retry": "Retry",
       "cancel": "Cancel"
+    },
+    "reason": {
+      "noRules": "Decepticon needs a target and rules of engagement that have been approved in DeepTest. Try again once they are.",
+      "unfinished_one": "DeepTest could not finish 1 check. Try again to run it once more.",
+      "unfinished_other": "DeepTest could not finish {{count}} checks. Try again to run them once more."
     }
   },
   "live": {

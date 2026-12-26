@@ -489,6 +489,11 @@
       "resume": "Fortsetzen",
       "retry": "Wiederholen",
       "cancel": "Abbrechen"
+    },
+    "reason": {
+      "noRules": "Decepticon braucht ein Ziel und Einsatzregeln, die in DeepTest genehmigt sind. Versuchen Sie es danach erneut.",
+      "unfinished_one": "DeepTest konnte 1 Prüfung nicht abschließen. Mit Wiederholen läuft sie noch einmal.",
+      "unfinished_other": "DeepTest konnte {{count}} Prüfungen nicht abschließen. Mit Wiederholen laufen sie noch einmal."
     }
   },
   "live": {

@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { liveRetryDelayMs, withAnnouncement, type FindingAnnouncement } from '../src/lib/deep-test-model'
+import {
+  liveRetryDelayMs, trackReason, withAnnouncement, type FindingAnnouncement, type ReviewPart,
+} from '../src/lib/deep-test-model'
 
 const heard = (over: Partial<FindingAnnouncement>): FindingAnnouncement => ({
   at: '2026-12-26T10:00:00.000Z', eventSeq: 1, eventType: 'finding.proposed', findingId: 'order-lookup',
@@ -29,4 +31,16 @@ test('news about a finding the page already lists is not a new finding', () => {
 test('a stream DeepTest keeps refusing is asked for less and less often', () => {
   assert.deepEqual([0, 1, 2, 3, 4, 5, 200].map(liveRetryDelayMs),
     [2_500, 5_000, 10_000, 20_000, 40_000, 60_000, 60_000])
+})
+
+test('a track that stands still says why in words for its reader', () => {
+  const part = (over: Partial<ReviewPart>): ReviewPart => ({ done: 64, kind: 'security', total: 96, ...over })
+  const engine = '32 mandatory obligation(s) could not be assessed and need intervention (waive them or retry)'
+  assert.deepEqual(trackReason(part({ statusReason: engine }), 'stuck'), { count: 32, kind: 'unfinished' })
+  const unapproved = part({ decepticonStage: 'misconfigured', done: 0, kind: 'decepticon', statusReason: 'set a target' })
+  assert.deepEqual(trackReason(unapproved, 'failed'), { kind: 'noRules' })
+  assert.deepEqual(trackReason(part({ statusReason: 'the repository could not be read' }), 'failed'),
+    { kind: 'said', text: 'the repository could not be read' })
+  assert.equal(trackReason(part({ statusReason: 'work remains' }), 'running'), null)
+  assert.equal(trackReason(part({}), 'failed'), null)
 })

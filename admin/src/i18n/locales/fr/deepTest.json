@@ -492,6 +492,11 @@
       "resume": "Reprendre",
       "retry": "Réessayer",
       "cancel": "Annuler"
+    },
+    "reason": {
+      "noRules": "Decepticon a besoin d’une cible et de règles approuvées dans DeepTest. Réessayez une fois que c’est fait.",
+      "unfinished_one": "DeepTest n’a pas pu terminer 1 vérification. Réessayez pour la relancer.",
+      "unfinished_other": "DeepTest n’a pas pu terminer {{count}} vérifications. Réessayez pour les relancer."
     }
   },
   "live": {

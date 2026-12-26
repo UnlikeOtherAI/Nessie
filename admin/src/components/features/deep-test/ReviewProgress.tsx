@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 
 import { Button } from '../../primitives/Button'
 import { Card } from '../../shared/Card'
-import { partProgress, reviewProgress, type Review, type ReviewPartKind } from '../../../lib/deep-test-model'
+import { partProgress, reviewProgress, trackReason, type Review, type ReviewPartKind } from '../../../lib/deep-test-model'
 import { ReviewStatePill, TrackPill, useDeepTestWords } from './deep-test-words'
 
 type ReviewProgressProps = {
@@ -60,9 +60,7 @@ export const ReviewProgress = ({ busy = false, onControl, review }: ReviewProgre
               // DeepTest can only try a failed track again when it is Decepticon's.
               const canRetry = trackState === 'stuck' || (trackState === 'failed' && part.kind === 'decepticon')
               const canCancel = paused || trackState === 'preparing' || trackState === 'running' || trackState === 'stuck'
-              // The engine writes a reason for every state; only these need one.
-              const reason = trackState === 'failed' || trackState === 'preparing' || trackState === 'stuck'
-                ? part.statusReason : null
+              const reason = trackReason(part, trackState)
 
               return (
                 <div
@@ -77,14 +75,14 @@ export const ReviewProgress = ({ busy = false, onControl, review }: ReviewProgre
                   <div className="grid gap-1">
                     <div className="flex items-baseline justify-between text-xs text-[color:var(--tx2)]">
                       <span>
-                        {part.kind === 'decepticon' && part.decepticonStage
-                          ? part.decepticonStage
-                          : part.total > 0
-                            ? t('review.progressCount', {
+                        {reason?.kind === 'noRules' || part.total === 0
+                          ? words.reviewState(trackState, paused).label
+                          : part.kind === 'decepticon' && part.decepticonStage
+                            ? part.decepticonStage
+                            : t('review.progressCount', {
                                 done: words.number(part.done),
                                 total: words.number(part.total),
-                              })
-                            : words.reviewState(trackState, paused).label}
+                              })}
                       </span>
                       <span className="tabular-nums font-medium">{pct}%</span>
                     </div>
@@ -124,7 +122,13 @@ export const ReviewProgress = ({ busy = false, onControl, review }: ReviewProgre
                       </div>
                     ) : null}
                   </div>
-                  {reason ? <p className="text-xs text-[color:var(--tx3)]">{reason}</p> : null}
+                  {reason ? (
+                    <p className="text-xs text-[color:var(--tx3)]">
+                      {reason.kind === 'noRules' ? t('tracks.reason.noRules')
+                        : reason.kind === 'unfinished' ? t('tracks.reason.unfinished', { count: reason.count })
+                          : reason.text}
+                    </p>
+                  ) : null}
                 </div>
               )
             })}

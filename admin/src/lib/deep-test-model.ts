@@ -152,6 +152,24 @@ export type ReviewPart = {
   total: number
 }
 
+/** What a track's card says about why it stands still. */
+export type TrackReason =
+  | { count: number; kind: 'unfinished' }
+  | { kind: 'noRules' }
+  | { kind: 'said'; text: string }
+
+/**
+ * Why a track needs somebody, failed or has not started. The two reasons people meet most have words
+ * of their own, because the engine's are written for whoever runs DeepTest; any other is shown as it is.
+ */
+export const trackReason = (part: ReviewPart, state: ReviewState): TrackReason | null => {
+  if (state === 'failed' && part.decepticonStage === 'misconfigured') return { kind: 'noRules' }
+  if (state === 'stuck' && part.total > part.done) return { count: part.total - part.done, kind: 'unfinished' }
+  // The engine writes a reason for every state; only these need one.
+  const needed = state === 'failed' || state === 'preparing' || state === 'stuck'
+  return needed && part.statusReason ? { kind: 'said', text: part.statusReason } : null
+}
+
 export type Review = {
   branch: string
   changedSince?: string | null

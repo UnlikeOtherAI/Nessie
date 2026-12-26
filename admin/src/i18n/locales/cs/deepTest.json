@@ -499,6 +499,13 @@
       "resume": "Pokračovat",
       "retry": "Opakovat",
       "cancel": "Zrušit"
+    },
+    "reason": {
+      "noRules": "Decepticon potřebuje cíl a pravidla schválená v DeepTestu. Až budou, zkuste to znovu.",
+      "unfinished_one": "DeepTest nedokončil 1 kontrolu. Opakováním ji spustíte znovu.",
+      "unfinished_few": "DeepTest nedokončil {{count}} kontroly. Opakováním je spustíte znovu.",
+      "unfinished_many": "DeepTest nedokončil {{count}} kontroly. Opakováním je spustíte znovu.",
+      "unfinished_other": "DeepTest nedokončil {{count}} kontrol. Opakováním je spustíte znovu."
     }
   },
   "live": {
