@@ -183,7 +183,7 @@ export const setAgentReminder = async (
   const note = input.note.trim()
   if (!note) return refuse('Say in a few words what you are waiting for, as note ("waiting for CI").')
   if (note.length > AGENT_REMINDER_NOTE_MAX_CHARS) {
-    return refuse(`Keep note to ${AGENT_REMINDER_NOTE_MAX_CHARS} characters: it is a line on the ticket, not a plan.`)
+    return refuse(`Keep note to ${AGENT_REMINDER_NOTE_MAX_CHARS} characters: it is a few lines on the ticket, not a plan.`)
   }
   const now = input.now ?? new Date()
   // Live ticket work is checked at least hourly: a longer wait is shortened.
