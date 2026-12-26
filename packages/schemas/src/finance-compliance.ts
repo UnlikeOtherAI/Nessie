@@ -57,6 +57,7 @@ export type ComplianceObligationStatus = z.infer<typeof ComplianceObligationStat
 export const ComplianceAdjustedBySchema = z.enum(['manual', 'register_sync'])
 export type ComplianceAdjustedBy = z.infer<typeof ComplianceAdjustedBySchema>
 
+// Nothing in Nessie writes 'agent' now. It stays because the column is open text and saved deadlines may carry it.
 export const ComplianceObligationSourceSchema = z.enum([
   'statutory_seed',
   'national_register',
@@ -239,7 +240,7 @@ export type CreateRegisterMonitorInput = z.infer<typeof CreateRegisterMonitorInp
 
 export const CheckRegisterMonitorInputSchema = z.object({
   manualSnapshot: RegisterSnapshotSchema.optional(),
-  recordedBy: z.enum(['manual', 'agent']).optional(),
+  recordedBy: z.literal('manual').optional(),
   applyChanges: z.boolean().default(true),
 }).strict()
 export type CheckRegisterMonitorInput = z.infer<typeof CheckRegisterMonitorInputSchema>
