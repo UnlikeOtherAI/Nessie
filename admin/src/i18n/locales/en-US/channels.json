@@ -1300,7 +1300,7 @@
     "adminsCanPost": "Only organization and team administrators can post. Administrators still join before posting.",
     "readOnlyMembers": "Read-only for members",
     "mandatoryAnnouncements": "Mandatory admin announcements",
-    "announcementAlertDetail": "Every active person in this channel’s team or organization receives an in-app alert for admin posts. Muting the channel cannot turn these alerts off. This requires a public channel.",
+    "announcementAlertDetail": "Every active person in this channel’s team, except guests, receives an in-app alert for admin posts. Muting the channel cannot turn these alerts off. This requires a public channel.",
     "archiveDescription": "Archiving hides the channel from the list and can be undone. Deleting removes it for everyone, and nothing here can bring it back.",
     "archived": "Archived",
     "archiveDelete": "Archive or delete",
