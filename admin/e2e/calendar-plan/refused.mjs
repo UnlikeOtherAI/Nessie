@@ -53,7 +53,8 @@ export const refused = async ({ check, kit, prisma, session, world }) => {
   // Both ends of a drag have to be in sight before either is measured.
   await card.scrollIntoViewIfNeeded()
   const target = await centre(row('Jack Reid').locator('.cal-board-cell').nth(2))
-  await drag(page, await centre(card), { x: target.box.x + target.box.width / 2, y: target.box.y + target.box.height / 2 })
+  const { x, y, width, height } = target.box
+  await drag(page, await centre(card), { x: x + width / 2, y: y + height / 2 })
   await corner('Take the delivery')
   assert.ok(await card.isVisible(), 'the shift is still Priya’s')
   check('1280 px: publishing that did not save says so in the plan’s bar, and a dragged shift is back and named')
