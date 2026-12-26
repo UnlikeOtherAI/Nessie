@@ -154,7 +154,7 @@ test('a user id, a guess and another kind of reference are refused', () => {
     assert.equal(f.run('calendar_show', { people }).status, 'failed')
   }
   assert.equal(f.run('calendar_show', { day: '2026-02-31' }).status, 'failed')
-  assert.equal(f.run('calendar_show', { view: 'month' }).status, 'failed')
+  assert.equal(f.run('calendar_show', { view: 'year' }).status, 'failed')
   assert.equal(f.run('calendar_show', { meetingMinutes: 45 }).status, 'failed')
   assert.equal(f.run('calendar_show', {}).status, 'failed')
   assert.equal(f.run('calendar_open_free_time', { ref: seen.team[0]!.ref }).status, 'failed')

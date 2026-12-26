@@ -298,7 +298,7 @@
   "calendars": {
     "title": "Calendários junto às suas conversas",
     "items": [
-      "Abra <strong>Calendars</strong> logo acima de <strong>Outbox</strong>. A secção está fechada por predefinição e guarda a sua escolha neste dispositivo. O calendário partilhado mostra os participantes.",
+      "Abra <strong>Calendars</strong> logo acima de <strong>Outbox</strong> para <strong>Os seus dias</strong>, <strong>Equipa</strong> e <strong>Turnos</strong>. A secção começa fechada e lembra a sua escolha neste dispositivo. Um calendário partilhado mostra os participantes.",
       "Por baixo do calendário, uma lista explica o que significa cada cor.",
       "Se não receber confirmação de que a reunião foi criada, consulte o calendário antes de voltar a enviar os convites."
     ]

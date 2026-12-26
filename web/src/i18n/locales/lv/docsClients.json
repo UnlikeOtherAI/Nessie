@@ -298,7 +298,7 @@
   "calendars": {
     "title": "Kalendāri blakus jūsu sarunām",
     "items": [
-      "Atveriet <strong>Calendars</strong> tieši virs <strong>Outbox</strong>. Pēc noklusējuma sadaļa ir sakļauta un šajā ierīcē atceras jūsu izvēli. Koplietotajā kalendārā redzami dalībnieki.",
+      "Atveriet <strong>Calendars</strong> tieši virs <strong>Outbox</strong>, lai atrastu <strong>Jūsu dienas</strong>, <strong>Komanda</strong> un <strong>Maiņas</strong>. Pēc noklusējuma sadaļa ir sakļauta, un šajā ierīcē tiek atcerēta jūsu izvēle. Koplietotajā kalendārā redzami dalībnieki.",
       "Zem kalendāra saraksts skaidro, ko nozīmē katra krāsa.",
       "Ja nesaņemat apstiprinājumu, ka sapulce ir izveidota, pirms atkārtotas uzaicinājumu sūtīšanas pārbaudiet kalendāru."
     ]

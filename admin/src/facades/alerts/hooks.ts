@@ -131,6 +131,12 @@ export const getAlertLink = (
     // opens on Mail and calendar by default.
     return { to: `/settings/accounts?tab=ai#local-inference-host-${alert.localInferenceHostId}` }
   }
+  if (alert.kind === 'calendar_shift') {
+    // The shift itself, with Can't make it and who else is on it. One that was removed opens the person's own calendar.
+    // Spelled as `calendarEventPath` spells it: a facade cannot import a component's file.
+    const eventId = alert.calendarShift?.eventId
+    return { to: eventId ? `/calendar/events/${encodeURIComponent(eventId)}` : '/calendar' }
+  }
   if (alert.kind === 'connection_health') {
     // Connected accounts › Email, where the account has its Sign in again or
     // Allow calendar. A family maps this address to its own Me page.

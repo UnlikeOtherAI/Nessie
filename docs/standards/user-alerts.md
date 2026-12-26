@@ -72,6 +72,15 @@ Tests: `api/test/org-wide-mentions-postgres.test.ts`, `worker/test/mention-alert
 
 `sms_application_decision` (`alertSmsApplicationDecision`, in status-change tx from sweep / Check status / callback) notifies latest `submission` actor on approve/reject/expire. Key: `sms-application-decision:<application>:<status>`. Links `sms_application_id` (cascade delete). Visible to org owner/admin in any team. Bell only (no push/realtime).
 
+## Planned work
+
+`calendar_shift` tells a person that shifts were published for them, or that one of
+theirs changed its time or place or was removed, and tells the planner that somebody declined. The row
+lasts while the event does and still names the reader, or while the reader is its
+planner; a removed shift's row keeps what it was
+(`packages/db/src/user-alert-calendar.ts`). It opens the event's own page. The
+rules are in [calendars kept in Nessie](nessie-calendars.md#the-bell).
+
 ## Supervisor concerns
 
 - `supervisor_concern` ([safeguarding review](safeguarding-review.md#tell-a-supervisor)): run completion records `SupervisorConcern` + queues `supervisor.concern.deliver`. Under conversation lock, writes 1 row per live team admin accepting that kind (`supervisor-concern:<concernId>`, `actorUserId` = member; skipped if member or safeguarding case withholds conversation). Queues `supervisor.concern.push` (generic copy; off/focus/quiet suppress ring only). `visibleUserAlertWhere` checks current admin + org; `userAlertTeamWhere` checks team (deliberately ignores later case withholding so bell never shifts). Opens `/admin/people/:userId/conversations?conversation=<thread>`.

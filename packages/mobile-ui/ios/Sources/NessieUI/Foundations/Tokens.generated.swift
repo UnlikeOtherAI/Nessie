@@ -52,6 +52,7 @@ public enum NessieSize {
   public static let badge: CGFloat = 18
   public static let pictureTile: CGFloat = 112
   public static let dot: CGFloat = 8
+  public static let dayNamed: CGFloat = 96
   public static let borderWidth: CGFloat = 1
   public static let focusRing: CGFloat = 3
   public static let fab: CGFloat = 56

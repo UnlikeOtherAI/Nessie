@@ -234,6 +234,10 @@ private fun RecordDetails(session: PageSession, actions: PageActions, scope: Cli
         RecordLifecycleActions(session, actions, bound, record, schema, deleted)
         if (!deleted) {
             RecordTickets(session, actions, bound, id)
+            val customer = PlanCustomer(bound.provider, bound.team, bound.objectId, id)
+            PlannedEvents(session, "record", customer.key, actions.version, own = true) { form, _ ->
+                form.copy(customer = customer)
+            }
             RecordJournal(session, actions, bound, schema, id, role)
             RecordAssignedContacts(session, actions, contacts, role, reviewing)
             if (role == "person" && scope.kind == "contacts") RecordMarketing(session, actions, id)

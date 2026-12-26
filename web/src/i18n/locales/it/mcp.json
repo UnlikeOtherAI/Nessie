@@ -389,7 +389,7 @@
         "agentsRead": "Gli agenti che puoi vedere, come è impostato ciascuno e a quali sottoagenti affida lavoro",
         "agentsWrite": "Crea e gestisce agenti, incluse competenze, sub-agenti, canali, trigger e strumenti. Modificare <code>AGENTS.md</code> e <code>personality.md</code> degli agenti per cui si dispone attualmente dei permessi di modifica. La pubblicazione richiede approvazione.",
         "calendarRead": "Il calendario del tuo team per quanto ciascuno lo mostra, quando le persone sono libere insieme, e il tuo orario di lavoro e le tue assenze",
-        "calendarWrite": "Cambia disponibilità e visibilità, programma riunioni che invitano ospiti, e crea, modifica o elimina calendari ed eventi conservati in Nessie.",
+        "calendarWrite": "Cambia disponibilità e visibilità, programma riunioni che invitano ospiti, crea, modifica o elimina calendari ed eventi conservati in Nessie, e pianifica turni e tragitti per le persone coinvolte.",
         "codingSessionsRead": "Legge le conversazioni di coding e i file consentiti sui computer collegati, consulta le preferenze modello Dev e legge i riepiloghi delle retrospettive di ingegneria basate sulle tracce.",
         "codingSessionsExecute": "Avvia e controlla il lavoro di coding, aggiorna le preferenze modello Dev dove consentito, richiede importazioni conservate e revoca le autorizzazioni di importazione. Il lavoro di coding può modificare file o eseguire comandi. La lettura della cronologia richiede un'autorizzazione dedicata.",
         "financeRead": "Legge i record finanziari, i report e le anteprime di conversione valutaria del team selezionato entro le tue autorizzazioni. I dettagli dei clienti richiedono anche Leggi clienti. Visualizzare in anteprima i CSV bancari, trovare le ricevute corrispondenti e scaricare i report salvati.",
@@ -483,7 +483,7 @@
         },
         "calendar": {
           "title": "Calendario",
-          "covers": "Chi è occupato, assente o libero, i tuoi orari e le ferie, riunioni e calendari di Nessie."
+          "covers": "Chi è occupato, assente o libero, i tuoi orari e le ferie, riunioni, turni e calendari di Nessie."
         },
         "clientsInbox": {
           "title": "Clienti: Posta in arrivo",

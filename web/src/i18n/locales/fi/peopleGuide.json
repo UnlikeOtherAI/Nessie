@@ -8,6 +8,14 @@
     "nessieCalendars": {
       "alt": "Kalenterisivu, jolla tiimikalenteri on rivinä henkilöiden yläpuolella ja sisältää yhden tapahtuman, sekä sama tapahtuma sen henkilön rivillä, jonka se nimeää.",
       "caption": "Tiimikalenteri on rivi henkilöiden yläpuolella. Sen tapahtumat vievät aikaa niiltä henkilöiltä, jotka ne nimeävät."
+    },
+    "calendarMine": {
+      "alt": "Yhden henkilön viikko Kalenteri-sivulla: kokouksia, vuoro ajomatkoineen ja varattua aikaa kunkin päivän tunneissa, kuinka suuri osa kustakin päivästä on vapaana, sekä tikettilista suunniteltavaksi vierellä.",
+      "caption": "Kaikki, mikä vie aikaasi, ja tiketit, joihin tarvitaan vielä aikaa."
+    },
+    "calendarShifts": {
+      "alt": "Kalenteri-sivun vuoro-osa: rivi jokaiselle henkilölle ja sarake jokaiselle viikonpäivälle, vuorot näyttävät ajan, paikan ja työryhmän, ja kaksi niistä on luonnoksia.",
+      "caption": "Yhden viikon vuorot. Katkoviivalla merkityt ovat luonnoksia, joista kukaan ei ole saanut tietoa."
     }
   },
   "sections": {
@@ -149,16 +157,51 @@
         "Palauttaaksesi jollekulle käyttöoikeuden omistaja tai ylläpitäjä kytkee kytkimen päälle, avaa henkilön kohdassa <strong>Kaikki organisaatiossa</strong> ja painaa <strong>Ota uudelleen käyttöön organisaatiossa</strong>."
       ]
     },
+    "calendarMine": {
+      "title": "Suunnittele päiväsi, viikkosi ja kuukautesi",
+      "text": [
+        "<strong>Omat</strong> kohdassa <strong>Kalenteri</strong> kokoaa kaiken, mikä vie aikaasi, yhteen paikkaan: Googlen tai Outlookin kokoukset, vuorot, ajomatkat, varaamasi aika, vapaapäivät ja tiketit sinä päivänä, jona ne on määrä saada valmiiksi. Jokaisesta päivästä näkyy, kuinka paljon työajastasi on vielä vapaana.",
+        "Tässä lisäämäsi asiat ovat omassa kalenterissasi. Tiimisi näkee sinut silloin varattuna, ja näkee, mistä on kyse vain siltä osin kuin olet valinnut kohdassa <strong>Asetukset</strong>."
+      ],
+      "steps": [
+        "Avaa <strong>Clients</strong> ja paina kohtaa <strong>Omat päivät</strong> kohdassa <strong>Kalenterit</strong>. Valitse <strong>Päivä</strong>, <strong>Viikko</strong>, <strong>Kuukausi</strong> tai <strong>Lista</strong>.",
+        "<strong>Suunniteltavat</strong> näyttää tiketit, joilla ei ole varattua aikaa, myöhässä olevat ensin. Vedä yksi tunnille tai paina <strong>Suunnittele aika</strong>, niin Nessie ehdottaa seuraavaa vapaata aikaa.",
+        "Lisää jotakin painamalla tyhjää tuntia: <strong>Varattu aika</strong> työlle, jonka haluat saada tehtyä, tai <strong>Tapahtuma</strong> tapaamiselle. Siirrä vetämällä, tai pidennä vetämällä sen alareunasta.",
+        "Avaa jokin painamalla sitä. Näet sen paikan, henkilöt, ajomatkan ja muistiinpanot, sekä linkit sen projektiin, tikettiin ja asiakkaaseen."
+      ],
+      "after": [
+        "Sinulle annettu vuoro odottaa kohdassa <strong>Vastattavat vuorot</strong>. Paina <strong>Pystyn</strong> tai <strong>En pysty</strong>. Vuoron päivänä avaat sen ja painat <strong>Aloita</strong> ja <strong>Lopeta</strong>."
+      ]
+    },
+    "calendarShifts": {
+      "title": "Suunnittele vuorot, työryhmät ja ajomatkat",
+      "text": [
+        "<strong>Vuorot</strong> ovat työlle, jonka on oltava jossakin tiettyyn aikaan: asentajat, kuljettajat, hoitajat, kaupan työvuorolista. Vuoro kertoo, kuka lähtee, minne ja milloin, mihin projektiin, tikettiin tai asiakkaaseen liittyen, minkä ajoneuvon he ottavat ja miten he pääsevät sinne.",
+        "Vuoro, jonka tallennat luonnoksena, ei vie kenenkään aikaa, eikä kenellekään kerrota siitä. <strong>Julkaise</strong> kertoo siihen kuuluville, ja vuoro näkyy sen jälkeen heidän omissa päivissään."
+      ],
+      "steps": [
+        "Paina kohdassa <strong>Kalenteri</strong> <strong>Asetukset</strong> ja lisää <strong>Työryhmät</strong>, <strong>Paikat</strong> ja <strong>Ajoneuvot ja tilat</strong>. Se kannattaa tehdä niille, joita käytät joka viikko. Muille kirjoitat paikan ja valitset henkilöt sitä mukaa kun etenet.",
+        "Paina <strong>Vuorot</strong> ja sitten <strong>Uusi vuoro</strong>. Anna sille nimi ja aika, valitse työryhmä tai henkilöt ja kerro, missä se on.",
+        "Lisää se, mitä se muuten tarvitsee. <strong>Ajomatka</strong> suunnittelee matkan sinne ja takaisin. <strong>Ajoneuvot, tilat ja välineet</strong> varaa sille pakettiauton. <strong>Projekti, tiketti tai asiakas</strong> yhdistää sen työhön. <strong>Toista</strong> saa vuoron palaamaan joka viikko tai työpäivinä ja vapaapäivinä.",
+        "Paina <strong>Tallenna luonnoksena</strong>, kun vielä suunnittelet. Kun viikko on kohdallaan, paina sen yläpuolella <strong>Julkaise</strong>, ja kaikille kerrotaan kerran.",
+        "Näe sama viikko näkymänä <strong>Henkilö</strong>, <strong>Työryhmät</strong>, <strong>Projekti</strong>, <strong>Paikka</strong> tai <strong>Ajoneuvo tai tila</strong>. Vedä vuoro toiselle päivälle tai toiselle riville siirtääksesi sen. <strong>Kopioi tämä viikko</strong> suunnittelee seuraavat viikot samalla tavalla."
+      ],
+      "after": [
+        "Nessie merkitsee sen, mikä kannattaa katsoa: joku kahdessa vuorossa samaan aikaan, poissa tai työajan ulkopuolella, liian lyhyt ajomatka, liian vähän lepoa, ajoneuvo varattu kahdesti tai liian vähän ihmisiä. Se varoittaa sinua eikä koskaan pysäytä.",
+        "Vuoron suunnittelija saa tiedon, kun joku vuorossa ei pysty tulemaan. Jos vuoro tarvitsee yhä ihmisiä, kuka tahansa tiimissä voi painaa <strong>Ota tämä vuoro</strong>.",
+        "Projektille, tiketille tai asiakkaalle suunniteltu näkyy myös sen omalla sivulla kohdassa <strong>Suunniteltu</strong>."
+      ]
+    },
     "calendar": {
       "title": "Katso, kuka on vapaana, ja sovi palaveri",
       "text": [
-        "<strong>Kalenteri</strong> näyttää tiimisi ajan yhdellä sivulla: rivi jokaiselle henkilölle ja päivän tunnit vaakasuunnassa. Väritetty palkki on aikaa, jolloin henkilö on varattu. Viistoraidoitettu aika on aikaa, jolloin hän on poissa tai ei työskentele. Ensimmäisellä rivillä oleva vihreä palkki, <strong>Vapaa kaikille</strong>, on aikaa, jolloin kaikki näytöllä olevat työskentelevät ja ovat vapaana.",
+        "<strong>Tiimi</strong> kohdassa <strong>Kalenteri</strong> näyttää tiimisi ajan yhdellä sivulla: rivi jokaiselle henkilölle ja päivän tunnit vaakasuunnassa. Väritetty palkki on aikaa, jolloin henkilö on varattu. Viistoraidoitettu aika on aikaa, jolloin hän on poissa tai ei työskentele. Ensimmäisellä rivillä oleva vihreä palkki, <strong>Vapaa kaikille</strong>, on aikaa, jolloin kaikki näytöllä olevat työskentelevät ja ovat vapaana.",
         "Jokainen päättää, mitä tiimi näkee hänen kalenteristaan: <strong>Otsikot, paikat ja vieraat</strong>, <strong>Otsikot ja paikat</strong>, <strong>Vain varattu</strong> tai <strong>Ei mitään</strong>. Kukaan ei voi muuttaa toisen valintaa, ei edes omistaja tai ylläpitäjä. Työajat ja vapaa-aika näkyvät aina."
       ],
       "steps": [
-        "Avaa <strong>Clients</strong> ja paina kohtaa <strong>Yleiskatsaus</strong> kohdassa <strong>Kalenterit</strong>. Kohdassa <strong>Oma kalenteri</strong> paina <strong>Yhdistä Google Calendar</strong> tai <strong>Yhdistä Outlook</strong>, jotta myös oma aikasi näkyy. Tilisi on sen jälkeen listattu kohdassa <strong>Kalenterit</strong>: paina sitä avataksesi oman viikkosi.",
-        "Valitse <strong>Päivä</strong> tai <strong>Viikko</strong>. Paina <strong>Kaikki</strong> valitaksesi näytettävät henkilöt tai paina nimeä nähdäksesi hänen viikkonsa.",
-        "Tarkista <strong>Sinun työaikasi</strong>. Ne alkavat oletuksena maanantaista perjantaihin klo 9.00–17.00: muuta kellonaikoja tai poista rastitus päivältä, jota et tee töitä. Lisää lomapäivät kohdassa <strong>Vapaa-aika</strong>. Työajat ovat aikavyöhykkeessäsi.",
+        "Avaa <strong>Clients</strong> ja paina kohtaa <strong>Tiimi</strong> kohdassa <strong>Kalenterit</strong>. Jotta näet myös oman aikasi, paina <strong>Asetukset</strong> ja sitten <strong>Yhdistä Google Calendar</strong> tai <strong>Yhdistä Outlook</strong>. Tilisi näkyy sen jälkeen kohdassa <strong>Kalenterit</strong>: paina sitä avataksesi oman viikkosi.",
+        "Valitse <strong>Päivä</strong>, <strong>Viikko</strong> tai <strong>Kuukausi</strong>. Kuukausinäkymä näyttää, kuinka täynnä kukin päivä on ja kuka on poissa: paina päivää nähdäksesi sen tunnit. Paina <strong>Kaikki</strong> valitaksesi näytettävät henkilöt tai paina nimeä nähdäksesi hänen viikkonsa.",
+        "Kohdassa <strong>Asetukset</strong> tarkista <strong>Sinun työaikasi</strong>. Ne alkavat maanantaista perjantaihin klo 9.00–17.00: muuta kellonaikoja tai poista rasti päivältä, jota et tee töitä. Lisää lomapäivät kohdassa <strong>Vapaa-aika</strong>. Työajat ovat aikavyöhykkeessäsi.",
         "Valitse palaverin kesto, <strong>30 min</strong>, <strong>1 h</strong> tai <strong>2 h</strong>, ja paina sitten vihreää palkkia kohdassa <strong>Vapaa kaikille</strong> tai paina <strong>Sovi palaveri</strong>.",
         "Anna palaverille otsikko, tarkista vieraat ja paina <strong>Luo ja kutsu</strong>. Palaveri menee omaan kalenteriisi, ja kalenterisi lähettää kutsut."
       ],
@@ -171,13 +214,13 @@
       "title": "Pidä kalenteria Nessiessä",
       "text": [
         "Osa asioista ei ole kenenkään Google- tai Outlook-kalenterissa: yhtiön vapaapäivät, päivystysvuorolista, kokoushuone tai julkaisu. Pidä ne kalenterissa Nessiessä. <strong>Tiimikalenteri</strong> on kaikille tiimin jäsenille, ja <strong>Projektikalenteri</strong> on yhden projektin henkilöille.",
-        "Tapahtuma vie aikaa vain niiltä henkilöiltä, jotka se nimeää. Rastita <strong>Kaikki tiimissä</strong> yhtiön vapaapäivälle, tai älä rastita ketään päivämäärälle, joka on vain muistutus. Mitään ei lähetetä kenellekään."
+        "Tapahtuma vie aikaa vain niiltä henkilöiltä, jotka se nimeää. Rastita <strong>Kaikki tiimissä</strong> yhtiön vapaapäivälle, tai älä nimeä ketään päivämäärälle, joka on vain muistutus. Mitään ei lähetetä kenellekään."
       ],
       "steps": [
-        "Avaa <strong>Kalenteri</strong> ja vieritä kohtaan <strong>Nessiessä pidettävät kalenterit</strong>. Kirjoita nimi kohtaan <strong>Uusi kalenteri</strong>, valitse <strong>Koko tiimi</strong> tai projekti ja paina <strong>Luo kalenteri</strong>.",
-        "Kalenteri näkyy rivinä henkilöiden yläpuolella. Lisää tapahtuma painamalla nimen vieressä olevaa plusta. Se on myös listattu valikossa kohdassa <strong>Kalenterit</strong>: paina sitä nähdäksesi vain tämän kalenterin.",
-        "Anna tapahtumalle otsikko ja aika, rastita henkilöt, joilta se vie aikaa, ja paina <strong>Tallenna tapahtuma</strong>. Rastita <strong>He ovat poissa sen takia, esimerkiksi lomalla</strong>, jolloin nämä henkilöt näkyvät poissa olevina.",
-        "Muuta tai poista tapahtuma painamalla sitä. Kalenterin nimen vieressä <strong>Nimeä uudelleen</strong> antaa sille uuden nimen ja <strong>Poista</strong> poistaa sen tapahtumineen."
+        "Paina kohdassa <strong>Kalenteri</strong> <strong>Asetukset</strong> ja sitten <strong>Kalenterit</strong>. Kirjoita nimi kohtaan <strong>Uusi kalenteri</strong>, valitse <strong>Koko tiimi</strong> tai projekti ja paina <strong>Luo kalenteri</strong>.",
+        "Kohdassa <strong>Tiimi</strong> kalenteri näkyy rivinä henkilöiden yläpuolella. Lisää tapahtuma painamalla nimen vieressä olevaa plusmerkkiä. Se on myös listattu valikossa kohdassa <strong>Kalenterit</strong>: paina sitä siellä nähdäksesi vain sen kalenterin.",
+        "Anna tapahtumalle otsikko ja aika, lisää henkilöt, joilta se vie aikaa, ja paina <strong>Julkaise</strong>. Rastita <strong>He ovat poissa</strong> lomaa varten, jotta he näkyvät poissa olevina. Paina <strong>Toista</strong>, jos jokin palaa joka viikko tai kuukausi.",
+        "Avaa tapahtuma painamalla sitä ja paina sitten <strong>Muuta</strong> tai <strong>Poista</strong>. Kohdassa <strong>Asetukset</strong> <strong>Nimeä uudelleen</strong> antaa kalenterille uuden nimen, <strong>Poista</strong> poistaa sen tapahtumineen, ja <strong>Kuka voi muuttaa niitä</strong> rajoittaa tiimikalenterin muokkaamisen muutamalle henkilölle."
       ],
       "after": [
         "Ei Google- tai Outlook-kalenteria? Paina <strong>Pidä kalenterisi Nessiessä</strong>. Tiimisi näkee sitten, milloin olet varattu, siltä osin kuin valitset, ja olet mukana kohdassa <strong>Vapaa kaikille</strong>."

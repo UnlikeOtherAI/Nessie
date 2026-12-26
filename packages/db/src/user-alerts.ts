@@ -11,6 +11,7 @@ import { visibleKnowledgeSpaceWhere } from './knowledge-space-visibility.js'
 import { userAlertTeamWhere } from './user-alert-team.js'
 import { billingAlertVisibility } from './user-alert-billing.js'
 import { clientsAttentionAlertVisibility } from './user-alert-clients.js'
+import { calendarShiftAlertVisibility } from './user-alert-calendar.js'
 import { connectionHealthAlertVisibility } from './user-alert-connection-health.js'
 import { agentModelHealthAlertVisibility } from './user-alert-agent-model.js'
 import {
@@ -467,6 +468,7 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput): Prisma.U
     },
     ...connectionHealthAlertVisibility(input),
     agentModelHealthAlertVisibility(input),
+    ...calendarShiftAlertVisibility(input),
     ...billingAlertVisibility(input),
   ], input.onlyKinds)
   const includeFinanceCompliance = input.onlyKinds === undefined || input.onlyKinds.includes('task_due')

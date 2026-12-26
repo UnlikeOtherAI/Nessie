@@ -8,6 +8,14 @@
     "nessieCalendars": {
       "alt": "Kalendoriaus puslapis: komandos kalendorius rodomas kaip eilutė virš žmonių, joje yra vienas įvykis, o tas pats įvykis matomas ir eilutėje žmogaus, kurį jis nurodo.",
       "caption": "Komandos kalendorius – tai eilutė virš žmonių. Jo įvykiai atima laiką iš jame nurodytų žmonių."
+    },
+    "calendarMine": {
+      "alt": "Asmens savaitė kalendoriaus puslapyje: susitikimai, pamaina su kelione ir skirtu laiku kiekvienos dienos valandose, kiek kiekviena diena laisva, ir šalia užduočių sąrašas, kurį reikia suplanuoti.",
+      "caption": "Viskas, kas atima laiką, ir užduotys, kurioms dar reikia laiko."
+    },
+    "calendarShifts": {
+      "alt": "Skiltis Pamainos kalendoriaus puslapyje: kiekvienam žmogui sava eilutė, o kiekvienai savaitės dienai stulpelis. Pamainos rodo laiką, vietą ir brigadą, dvi iš jų yra juodraštės.",
+      "caption": "Viena pamainų savaitė. Punktyrinės yra juodraštės, apie kurias niekas dar nepranešta."
     }
   },
   "sections": {
@@ -149,16 +157,51 @@
         "Norėdami grąžinti kam nors prieigą, savininkas ar administratorius įjungia jungiklį, atidaro žmogų skirtuke <strong>Visi organizacijoje</strong> ir spusteli <strong>Vėl aktyvuoti organizacijoje</strong>."
       ]
     },
+    "calendarMine": {
+      "title": "Suplanuokite savo dieną, savaitę ir mėnesį",
+      "text": [
+        "<strong>Mano</strong> skiltyje <strong>Kalendorius</strong> viename puslapyje sudėta viskas, kas atima jūsų laiką: susitikimai iš Google ar Outlook, pamainos, kelionės, skirtas laikas, nedarbo dienos ir užduotys tą dieną, kai jas reikia atlikti. Kiekviena diena parodo, kiek jūsų darbo laiko dar laisva.",
+        "Tai, ką čia įrašote, atsiranda jūsų kalendoriuje. Tuo metu komanda mato, kad esate užimtas, o daugiau matyti tik tiek, kiek pasirinkote skiltyje <strong>Nustatymai</strong>."
+      ],
+      "steps": [
+        "Atidarykite <strong>Klientai</strong> ir paspauskite <strong>Jūsų dienos</strong> skiltyje <strong>Kalendoriai</strong>. Pasirinkite <strong>Diena</strong>, <strong>Savaitė</strong>, <strong>Mėnuo</strong> arba <strong>Sąrašas</strong>.",
+        "<strong>Reikia suplanuoti</strong> rodo jūsų užduotis, kurioms dar neskirtas laikas, pradedant nuo vėluojančių. Vilkite vieną ant valandos arba paspauskite <strong>Suplanuoti laiką</strong>, ir Nessie pasiūlys artimiausią laisvą.",
+        "Paspauskite tuščią valandą, kad ką nors pridėtumėte: <strong>Skirtas laikas</strong> darbui, kurį norite atlikti, arba <strong>Įvykis</strong> susitikimui. Vilkite jį, kad perkeltumėte, arba vilkite apatinį kraštą, kad pailgintumėte.",
+        "Paspauskite bet ką, kad atvertumėte. Matote jo vietą, dalyvius, kelionę ir pastabas, su nuorodomis į projektą, užduotį ir klientą."
+      ],
+      "after": [
+        "Pamaina, kurią kas nors jums paskyrė, laukia skiltyje <strong>Pamainos, į kurias reikia atsakyti</strong>. Paspauskite <strong>Galiu</strong> arba <strong>Negaliu</strong>. Tą dieną atverkite ją ir paspauskite <strong>Pradėti</strong> bei <strong>Baigti</strong>."
+      ]
+    },
+    "calendarShifts": {
+      "title": "Planuokite pamainas, brigadas ir keliones",
+      "text": [
+        "<strong>Pamainos</strong> skirtos darbui, kuris turi vykti tam tikru laiku: montuotojams, vairuotojams, slaugytojams, parduotuvės grafikui. Pamainoje nurodoma, kas eina, kur ir kada, kuriam projektui, užduočiai ar klientui, kokia transporto priemonė vyksta ir kaip ten nuvyksta.",
+        "Pamaina, kurią išsaugote kaip juodraštį, nieko neatima ir niekam nepranešama. <strong>Paskelbti</strong> pranešama žmonėms, o tada ji rodoma jų dienose."
+      ],
+      "steps": [
+        "Skiltyje <strong>Kalendorius</strong> paspauskite <strong>Nustatymai</strong> ir pridėkite savo <strong>Brigados</strong>, <strong>Vietos</strong> ir <strong>Transporto priemonės ir patalpos</strong>. Verta tai padaryti tam, ką naudojate kas savaitę. Kitiems atvejams įrašykite vietą ir pasirinkite žmones jau tada, kai reikia.",
+        "Paspauskite <strong>Pamainos</strong>, tada <strong>Nauja pamaina</strong>. Suteikite jai pavadinimą ir laiką, pasirinkite brigadą arba žmones ir nurodykite, kur ji vyks.",
+        "Pridėkite, ko dar reikia. <strong>Kelionė</strong> suplanuoja kelią į darbą ir atgal. <strong>Transporto priemonės, patalpos ir įranga</strong> rezervuoja jai furgoną. <strong>Projektas, užduotis ar klientas</strong> susieja su darbu. <strong>Kartoti</strong> pakartoja ją kas savaitę arba pagal darbo ir poilsio dienas.",
+        "Kol planuojate, paspauskite <strong>Išsaugoti kaip juodraštį</strong>. Kai savaitė tinka, paspauskite virš jos esantį <strong>Paskelbti</strong>, ir visiems pranešama vieną kartą.",
+        "Tą pačią savaitę galite matyti pagal <strong>Asmuo</strong>, <strong>Brigada</strong>, <strong>Projektas</strong>, <strong>Vieta</strong> arba <strong>Transporto priemonė ar patalpa</strong>. Vilkite pamainą į kitą dieną ar kitą eilutę, kad ją perkeltumėte. <strong>Kopijuoti šią savaitę</strong> tuo pačiu būdu suplanuoja kelias kitas savaites."
+      ],
+      "after": [
+        "Nessie pažymi, kas vertas dėmesio: žmogus dviejose pamainose vienu metu, nesantis arba dirba ne darbo valandomis, per trumpa kelionė, per mažai poilsio, furgonas paimtas du kartus arba per mažai žmonių. Nessie įspėja, bet niekada neblokuoja.",
+        "Tam, kas planavo pamainą, pranešama, kai kas nors iš jos dalyvių negali dalyvauti. Jei pamainai dar reikia žmonių, bet kuris komandos narys gali paspausti <strong>Prisiimti šią pamainą</strong>.",
+        "Tai, kas suplanuota projektui, užduočiai ar klientui, taip pat išvardyta jo atskirame puslapyje, skiltyje <strong>Suplanuota</strong>."
+      ]
+    },
     "calendar": {
       "title": "Sužinokite, kas laisvas, ir suplanuokite susitikimą",
       "text": [
-        "<strong>Kalendorius</strong> rodo jūsų komandos laiką viename puslapyje: kiekvienam žmogui sava eilutė, o dienos valandos išdėstytos per visą plotį. Spalvotas blokas – laikas, kai tas žmogus užimtas. Brūkšniuotas laikas – laikas, kai jo nėra arba jis nedirba. Žalias blokas pirmoje eilutėje, <strong>Visiems laisva</strong>, – laikas, kai visi ekrane esantys žmonės dirba ir yra laisvi.",
+        "<strong>Komanda</strong> skiltyje <strong>Kalendorius</strong> rodo jūsų komandos laiką viename puslapyje: kiekvienam žmogui sava eilutė, o dienos valandos išdėstytos per visą plotį. Spalvotas blokas rodo, kada tas žmogus užimtas. Brūkšniuotas laikas rodo, kada jo nėra arba jis nedirba. Žalias blokas pirmoje eilutėje, <strong>Visiems laisva</strong>, rodo laiką, kai visi ekrane esantys žmonės dirba ir yra laisvi.",
         "Kiekvienas žmogus pats pasirenka, ką komanda mato iš jo kalendoriaus: <strong>Pavadinimus, vietas ir dalyvius</strong>, <strong>Pavadinimus ir vietas</strong>, <strong>Tik užimtumą</strong> arba <strong>Nieko</strong>. Niekas negali šio pasirinkimo pakeisti už kitą žmogų, net organizacijos savininkas ar administratorius. Darbo laikas ir nebuvimas visada rodomi."
       ],
       "steps": [
-        "Atidarykite <strong>Klientai</strong> ir paspauskite <strong>Apžvalga</strong>, esančią skiltyje <strong>Kalendoriai</strong>. Skiltyje <strong>Jūsų kalendorius</strong> paspauskite <strong>Prijungti Google Calendar</strong> arba <strong>Prijungti Outlook</strong>, kad būtų rodomas ir jūsų laikas. Tada jūsų paskyra bus išvardyta skiltyje <strong>Kalendoriai</strong>: paspauskite ją, kad atvertumėte savo savaitę.",
-        "Pasirinkite <strong>Diena</strong> arba <strong>Savaitė</strong>. Paspauskite <strong>Visi</strong>, kad pasirinktumėte rodomus žmones, arba paspauskite vardą, kad pamatytumėte to žmogaus savaitę.",
-        "Patikrinkite <strong>Jūsų darbo laikas</strong>. Iš pradžių nurodyta pirmadienis–penktadienis, nuo 09:00 iki 17:00: pakeiskite laikus arba išjunkite dieną, kurią nedirbate. Atostogas pridėkite skiltyje <strong>Nebuvimas</strong>. Darbo laikas nurodomas jūsų laiko juostoje.",
+        "Atidarykite <strong>Klientai</strong> ir paspauskite <strong>Komanda</strong>, esančią skiltyje <strong>Kalendoriai</strong>. Norėdami matyti ir savo laiką, paspauskite <strong>Nustatymai</strong>, tada <strong>Prijungti Google Calendar</strong> arba <strong>Prijungti Outlook</strong>. Tada jūsų paskyra bus išvardyta skiltyje <strong>Kalendoriai</strong>: paspauskite ją, kad atvertumėte savo savaitę.",
+        "Pasirinkite <strong>Diena</strong>, <strong>Savaitė</strong> arba <strong>Mėnuo</strong>. Mėnesio rodinyje matyti, kiek užimta kiekviena diena ir kas išvykęs. Paspauskite dieną, kad pamatytumėte jos valandas. Paspauskite <strong>Visi</strong>, kad pasirinktumėte rodomus žmones, arba paspauskite vardą, kad pamatytumėte to žmogaus savaitę.",
+        "Skiltyje <strong>Nustatymai</strong> patikrinkite <strong>Jūsų darbo laikas</strong>. Iš pradžių nurodyta nuo pirmadienio iki penktadienio, nuo 09:00 iki 17:00: pakeiskite laikus arba išjunkite dieną, kurios nedirbate. Atostogas pridėkite skiltyje <strong>Nebuvimas</strong>. Darbo laikas nurodomas jūsų laiko juostoje.",
         "Pasirinkite susitikimo trukmę – <strong>30 min</strong>, <strong>1 val.</strong> arba <strong>2 val.</strong>, tada paspauskite žalią bloką skiltyje <strong>Visiems laisva</strong> arba paspauskite <strong>Suplanuoti susitikimą</strong>.",
         "Suteikite susitikimui pavadinimą, patikrinkite dalyvius ir paspauskite <strong>Sukurti ir pakviesti</strong>. Susitikimas atsiras jūsų kalendoriuje, o kvietimus išsiųs jūsų kalendorius."
       ],
@@ -171,13 +214,13 @@
       "title": "Laikykite kalendorių Nessie",
       "text": [
         "Kai kurių dalykų nėra nei Google, nei Outlook kalendoriuje: bendros įmonės atostogos, budėjimo grafikas, posėdžių kambarys, paleidimas. Laikykite juos kalendoriuje Nessie. <strong>Komandos kalendorius</strong> skirtas visiems komandos nariams, o <strong>Projekto kalendorius</strong> – vieno projekto žmonėms.",
-        "Įvykis atima laiką tik iš jame nurodytų žmonių. Bendroms įmonės atostogoms pažymėkite <strong>Visi komandos nariai</strong>, o jei data tik priminimas, nieko nepažymėkite. Niekam nieko nesiunčiama."
+        "Įvykis atima laiką tik iš jame nurodytų žmonių. Bendroms įmonės atostogoms pažymėkite <strong>Visi komandos nariai</strong>, o jei data tik priminimas, nenurodykite nė vieno. Niekam nieko nesiunčiama."
       ],
       "steps": [
-        "Atidarykite <strong>Kalendorius</strong> ir slinkite iki <strong>Kalendoriai, laikomi Nessie</strong>. Po <strong>Naujas kalendorius</strong> įveskite pavadinimą, pasirinkite <strong>Visa komanda</strong> arba projektą ir paspauskite <strong>Sukurti kalendorių</strong>.",
-        "Kalendorius rodomas kaip eilutė virš žmonių. Paspauskite pliuso ženklą šalia jo pavadinimo, kad pridėtumėte įvykį. Jis taip pat išvardytas meniu skiltyje <strong>Kalendoriai</strong>: paspauskite jį ten, kad pamatytumėte tik šį kalendorių.",
-        "Suteikite įvykiui pavadinimą ir laiką, pažymėkite žmones, iš kurių jis atima laiką, ir paspauskite <strong>Išsaugoti įvykį</strong>. Pažymėkite <strong>Jie nėra dėl jo, pavyzdžiui atostogų</strong>, kad tie žmonės būtų rodomi kaip nesantys.",
-        "Paspauskite įvykį, kad jį pakeistumėte arba pašalintumėte. Šalia kalendoriaus pavadinimo <strong>Pervadinti</strong> suteikia jam naują pavadinimą, o <strong>Pašalinti</strong> pašalina jį kartu su įvykiais."
+        "Atidarykite <strong>Kalendorius</strong>, paspauskite <strong>Nustatymai</strong>, tada <strong>Kalendoriai</strong>. Po <strong>Naujas kalendorius</strong> įveskite pavadinimą, pasirinkite <strong>Visa komanda</strong> arba projektą ir paspauskite <strong>Sukurti kalendorių</strong>.",
+        "Skiltyje <strong>Komanda</strong> kalendorius rodomas kaip eilutė virš žmonių. Paspauskite pliuso ženklą šalia jo pavadinimo, kad pridėtumėte įvykį. Jis taip pat išvardytas meniu skiltyje <strong>Kalendoriai</strong>: paspauskite jį ten, kad pamatytumėte tik šį kalendorių.",
+        "Suteikite įvykiui pavadinimą ir laiką, įtraukite žmones, iš kurių jis atima laiką, ir paspauskite <strong>Paskelbti</strong>. Atostogoms pažymėkite <strong>Šie žmonės nesantys</strong>, tada jie rodomi kaip nesantys. Paspauskite <strong>Kartoti</strong>, jei įvykis kartojasi kas savaitę ar mėnesį.",
+        "Paspauskite įvykį, kad jį atvertumėte, tada <strong>Keisti</strong> arba <strong>Pašalinti</strong>. Skiltyje <strong>Nustatymai</strong> <strong>Pervadinti</strong> suteikia kalendoriui naują pavadinimą, <strong>Pašalinti</strong> pašalina jį kartu su įvykiais, o <strong>Kas gali juos keisti</strong> leidžia komandos kalendorių keisti tik keliems žmonėms."
       ],
       "after": [
         "Neturite Google ar Outlook kalendoriaus? Paspauskite <strong>Laikyti kalendorių Nessie</strong>. Tada jūsų komanda mato, kada esate užimtas, tiek, kiek pasirenkate, o jūs įtraukiami į <strong>Visiems laisva</strong>."

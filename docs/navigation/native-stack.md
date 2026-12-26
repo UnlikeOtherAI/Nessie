@@ -47,7 +47,7 @@ Unread/search opens at target msg (read separately from room/thread/reply addres
 ## iPad
 
 `PadColumns` (`mobile/modules/nessie-chat/ios/PadColumns.swift`, `UISplitViewController`): List (sections + list, team switcher, account, alerts/search/Focus/More, Channels create btn) + Detail (nav stack).
-- Floor (`layout.besideList`): section root & details share slot 0; row replaces floor; deeper push; no Back.
+- Floor (`layout.besideList`): section root & details share slot 0; row replaces floor; deeper push; no Back. A `parent: 'origin'` detail of depth ≥2 always pushes (crew opened from a shift → Back to the shift), and the list marks the nearest page beneath such details (`placeOf`).
 - `padListOf` (`stack-publisher.ts`): core list, native self-reading list, Channels list, or none (Documents, Search). System control to sections leaves detail intact.
 - Narrow (<700 pt): list overlays leading edge (never 1 stack).
 - Resize pill: centered seam capsule, auto-hides 4 s on touch, persists proportional width/section.

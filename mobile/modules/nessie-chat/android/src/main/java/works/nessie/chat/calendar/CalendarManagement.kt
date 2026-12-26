@@ -23,7 +23,7 @@ internal fun CalendarManagement(
                 NessieMenu(listOf(listOf(
                     NessieMenuItem(session.cal("nessie.rename")) { rename = row; replacement = row.text("name") },
                     NessieMenuItem(session.cal("nessie.remove"), destructive = true) { remove = row },
-                )), row.text("name")) { PageNote(session.cal("nessie.title")) }
+                )), session.calendarName(row)) { PageNote(session.cal("nessie.title")) }
             }
         }
         rename?.let { row ->
@@ -40,7 +40,7 @@ internal fun CalendarManagement(
             PageButton(session.cal("nessie.cancel")) { rename = null }
         }
         remove?.let { row ->
-            PageNote(session.copy.text("ClientsCalendar", "nessie.removeAsk", "name" to row.text("name")))
+            PageNote(session.copy.text("ClientsCalendar", "nessie.removeAsk", "name" to session.calendarName(row)))
             PageButton(session.cal("nessie.removeConfirm"), actions.busy == null) {
                 actions.submit("remove", session.cal("tryAgain")) {
                     session.exchange("$CALENDARS/${segment(row.id)}", "DELETE")

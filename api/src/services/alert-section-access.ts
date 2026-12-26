@@ -4,7 +4,7 @@ import { allowedTeamSections, type ConfigurableTeamSection } from '@nessie/schem
 
 const sectionAlertKinds: Partial<Record<ConfigurableTeamSection, UserAlertKind[]>> = {
   projects: ['task_set_health', 'task_assigned', 'task_due', 'board_ticket_changed', 'board_source_health'],
-  comms: ['clients_attention', 'sms_application_decision'],
+  comms: ['clients_attention', 'sms_application_decision', 'calendar_shift'],
   dev: ['executor_session'],
   admin: ['agent_store', 'trigger_health', 'workflow_run_failed', 'local_inference_health',
     'deep_crm_tools_changed', 'deep_crm_sync_health', 'trigger_machine_access', 'agent_model_health'],

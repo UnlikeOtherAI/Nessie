@@ -99,7 +99,7 @@ private fun PageContent(session: PageSession) {
         root == "feedback" -> FeedbackNativePage(session)
         root == "browser-window" -> BrowserWindowPage(session, area.orEmpty())
         root == "finance" || session.uri.path == "/admin/finance" -> FinancePage(session)
-        root == "calendar" -> CalendarPage(session)
+        root == "calendar" -> CalendarSection(session)
         root == "mail" -> MailPage(session)
         root == "threads" -> ThreadsPage(session)
         root == "unread-messages" -> UnreadPage(session)
@@ -152,6 +152,9 @@ internal class PageActions(private val scope: CoroutineScope) {
         private set
     var error by mutableStateOf<String?>(null)
         private set
+    /** The change tried last, so a page can say its [error] beside it. */
+    var tried by mutableStateOf<String?>(null)
+        private set
     var version by mutableIntStateOf(0)
         private set
 
@@ -163,6 +166,7 @@ internal class PageActions(private val scope: CoroutineScope) {
     fun submitRecovering(id: String, onFailure: (Exception) -> String, run: suspend () -> Unit) {
         if (busy != null) return
         busy = id
+        tried = id
         error = null
         scope.launch {
             try { run() }

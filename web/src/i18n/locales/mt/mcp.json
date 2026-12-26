@@ -389,7 +389,7 @@
         "agentsRead": "L-aġenti li tista’ tara, kif kull wieħed huwa ssettjat, u s-sub-aġenti li lilhom jgħaddi xogħol",
         "agentsWrite": "Oħloq u ġestixxi aġenti, inkluż skills, sub-aġenti, kanali, triggers għodod. Editja <code>AGENTS.md</code> u <code>personality.md</code> tal-aġenti li bħalissa għandek permess teditja. Il-pubblikazzjoni teħtieġ approvazzjoni.",
         "calendarRead": "Il-kalendarju tat-tim tiegħek kif juru n-nies, meta kulħadd ikun liberu flimkien, u l-ħinijiet tax-xogħol tiegħek u l-assenzi tiegħek",
-        "calendarWrite": "Ibdel id-disponibbiltà u l-viżibbiltà, ipproġramma laqgħat li jistednu ospiti, u oħloq, editja jew aħħal kalendari u events imżammamin Nessie.",
+        "calendarWrite": "Ibdel id-disponibbiltà u l-viżibbiltà, ipproġramma laqgħat li jistednu ospiti, oħloq, editja jew aħħal kalendari u events imżammamin Nessie, u ippjana xiftijiet u vjaġġi għall-persuni involuti fihom.",
         "codingSessionsRead": "Aqra konversazzjonijiet ta’ coding u fajls permessi fuq kompjuters konnessi, eżamina l-preferenzi tal-mudelli f’Żvilupp, u aqra sommarji ta’ retro tal-inġinerija bbażati fuq traċċi.",
         "codingSessionsExecute": "Ibda u kkontrolla xogħol ta’ coding, aġġorna l-preferenzi tal-mudelli f’Żvilupp fejn hu permess, itlob importazzjonijiet miżmuma u rrevoka permessi ta’ importazzjoni. Ix-xogħol ta’ coding jista’ jbiddel fajls jew jwettaq kmandi. Li taqra l-istorja jeħtieġ permess separat.",
         "financeRead": "Aqra r-rekords, ir-rapporti u l-anteprevisti tal-konverżjoni tal-valuta Finance tal-firqa magħżula fil-permessi tiegħek. Id-dettalji tal-klijenti jeħtieġu wkoll Read Clients. Ara previżjoni tal-fajls CSV tal-bank, sib irċevuti li jaqblu u niżżel rapporti ssejvjati.",
@@ -483,7 +483,7 @@
         },
         "calendar": {
           "title": "Kalendarju",
-          "covers": "Min huwa okkupat, barra jew liberu, is-sigħat tiegħek u l-leave, laqgħat u kalendarji ta’ Nessie."
+          "covers": "Min huwa okkupat, barra jew liberu, is-sigħat tiegħek u l-leave, laqgħat, xiftijiet u kalendarji ta’ Nessie."
         },
         "clientsInbox": {
           "title": "Clients: Inbox",

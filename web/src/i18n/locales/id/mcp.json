@@ -389,7 +389,7 @@
         "agentsRead": "Agen yang dapat Anda lihat, cara pengaturannya, dan sub-agen yang diberinya pekerjaan",
         "agentsWrite": "Buat dan kelola agen, termasuk keahlian, subagen, kanal, pemicu, dan alat. Edit <code>AGENTS.md</code> dan <code>personality.md</code> milik agen yang saat ini boleh Anda edit. Publikasi memerlukan persetujuan.",
         "calendarRead": "Kalender tim Anda sejauh yang dibagikan tiap orang, kapan orang-orang bebas bersama, serta jam kerja dan waktu libur Anda sendiri",
-        "calendarWrite": "Modifier la disponibilité et la visibilité, programmer des réunions qui invitent des invités, et créer, modifier ou supprimer des calendriers et des événements conservés dans Nessie.",
+        "calendarWrite": "Ubah ketersediaan dan visibilitas, jadwalkan rapat yang mengundang tamu, buat, edit, atau hapus kalender dan acara yang disimpan di Nessie, serta rencanakan shift dan perjalanan untuk orang-orang di dalamnya.",
         "codingSessionsRead": "Baca percakapan pengkodean dan berkas yang diizinkan di komputer yang terhubung, periksa preferensi model Dev, dan baca ringkasan retrospektif rekayasa berbasis jejak.",
         "codingSessionsExecute": "Mulai dan kendalikan pekerjaan pengkodean, perbarui preferensi model Dev jika diizinkan, minta impor tersimpan, dan cabut izin impor. Pekerjaan pengkodean dapat mengubah berkas atau menjalankan perintah. Membaca riwayat memerlukan izin tersendiri.",
         "financeRead": "Baca catatan keuangan, laporan, dan pratinjau konversi mata uang dari tim yang dipilih sesuai izin Anda. Informasi klien juga memerlukan izin baca Klien. Pratinjau CSV bank, cari kuitansi yang cocok, dan unduh laporan tersimpan.",
@@ -483,7 +483,7 @@
         },
         "calendar": {
           "title": "Kalender",
-          "covers": "Siapa yang sibuk, pergi atau luang, jam kerja dan cuti Anda, rapat dan kalender Nessie."
+          "covers": "Siapa yang sibuk, pergi atau luang, jam kerja dan cuti Anda, rapat, shift dan kalender Nessie."
         },
         "clientsInbox": {
           "title": "Klien: Kotak masuk",

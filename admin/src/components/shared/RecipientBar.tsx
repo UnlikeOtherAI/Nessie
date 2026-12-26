@@ -172,7 +172,7 @@ export const RecipientBar = ({
       {single ? <div className="mb-2 text-sm font-semibold text-[color:var(--tx2)]">{label}</div> : null}
       <div className={single
         ? 'flex min-h-11 items-center gap-2 rounded-lg border border-[color:var(--sep)] bg-[color:var(--panel)] px-3'
-        : 'flex min-h-[38px] items-center gap-2'}>
+        : 'flex min-h-[38px] items-baseline gap-2'}>
         {!single ? <span className="flex-shrink-0 text-sm font-semibold text-[color:var(--tx2)]">
           {label}
         </span> : null}

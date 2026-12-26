@@ -1,6 +1,7 @@
 import type { TeamCalendarOwnConnection, TeamCalendarPerson } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 
+import type { FirstHours } from '../../../facades/team-calendar/availability-settings'
 import { CalendarVisibilityChoice } from '../calendar-sharing/CalendarVisibilityChoice'
 import { TimeOffEditor } from './TimeOffEditor'
 import { useOwnCalendar } from './useOwnCalendar'
@@ -16,7 +17,11 @@ const stepCopy = (state: TeamCalendarOwnConnection['state']) =>
  * The choice is the same control as Settings › Connected accounts › Email,
  * with the same words.
  */
-export const OwnCalendarPanel = ({ self, now }: { self: TeamCalendarPerson | undefined; now: Date }) => {
+export const OwnCalendarPanel = ({ firstHours, now, self }: {
+  firstHours: FirstHours
+  now: Date
+  self: TeamCalendarPerson | undefined
+}) => {
   const { t } = useTranslation('teamCalendar')
   const { t: sharing } = useTranslation('settingsConnections')
   const own = useOwnCalendar(self)
@@ -82,7 +87,7 @@ export const OwnCalendarPanel = ({ self, now }: { self: TeamCalendarPerson | und
         />
         <p className="tcal-yours-line">{sharing('calendarSharing.alwaysShown')}</p>
       </div>
-      <WorkingHoursEditor />
+      <WorkingHoursEditor first={firstHours} />
       <TimeOffEditor now={now} />
     </section>
   )

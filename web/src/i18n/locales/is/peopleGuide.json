@@ -8,6 +8,14 @@
     "nessieCalendars": {
       "alt": "Dagatalssíðan með teymisdagatal sem röð fyrir ofan fólkið, með einum viðburði, og sami viðburður á röð þeirrar manneskju sem hann nefnir.",
       "caption": "Teymisdagatal er röð fyrir ofan fólkið. Viðburðir þess taka tíma af þeim sem þeir nefna."
+    },
+    "calendarMine": {
+      "alt": "Vika einhvers á Dagatalssíðunni: fundir, vakt með akstrinum og frátekinn tími í klukkustundunum á hverjum degi, hversu mikill hluti hvers dags er laus og listi yfir miða til að skipuleggja við hliðina.",
+      "caption": "Allt sem tekur tíma þinn, með miðunum sem enn þurfa einhvern tíma."
+    },
+    "calendarShifts": {
+      "alt": "Vaktahluti Dagatalssíðunnar: röð fyrir hverja manneskju og dálkur fyrir hvern dag vikunnar, með vöktum sem sýna tíma, stað og vinnuhóp, tvær þeirra eru drög.",
+      "caption": "Ein vika af vöktum. Þær sem eru strikaðar eru drög sem enginn hefur fengið tilkynningu um."
     }
   },
   "sections": {
@@ -149,16 +157,51 @@
         "Til að gefa einhverjum aðganginn aftur kveikir eigandi eða stjórnandi á rofanum, opnar manneskjuna undir <strong>Allir í stofnuninni</strong> og ýtir á <strong>Virkja aftur í stofnuninni</strong>."
       ]
     },
+    "calendarMine": {
+      "title": "Skipuleggðu daginn, vikuna og mánuðinn",
+      "text": [
+        "<strong>Mitt</strong> undir <strong>Dagatal</strong> safnar öllu sem tekur tíma þinn saman á einn stað: fundum frá Google eða Outlook, vöktum, akstri, tíma sem þú hefur frátekið, frídögum og miðum á þeim degi sem þeir eiga að vera tilbúnir. Hver dagur sýnir hversu mikill hluti vinnutímans þíns er enn laus.",
+        "Það sem þú bætir við hér er í þínu eigin dagatali. Teymið þitt sér þig þá sem upptekinn, og sér hvað það er aðeins í þeim mæli sem þú hefur valið undir <strong>Uppsetning</strong>."
+      ],
+      "steps": [
+        "Opnaðu <strong>Viðskiptavini</strong> og ýttu á <strong>Dagarnir þínir</strong> undir <strong>Dagatöl</strong>. Veldu <strong>Dagur</strong>, <strong>Vika</strong>, <strong>Mánuður</strong> eða <strong>Listi</strong>.",
+        "<strong>Óskipulagt</strong> geymir miðana þína sem enginn tími er frátekinn fyrir, þeir sem eru á eftir fyrst. Dragðu einn á klukkustund, eða ýttu á <strong>Skipuleggja tíma</strong> og Nessie býður næsta lausa tíma.",
+        "Ýttu á tóman tíma til að bæta einhverju við: <strong>Frátekinn tími</strong> fyrir vinnu sem þú vilt ljúka, eða <strong>Viðburður</strong> fyrir stefnumót. Dragðu hann til að færa hann, eða dragðu neðri brúnina til að lengja hann.",
+        "Ýttu á hvað sem er til að opna það. Þú sérð staðsetningu þess, fólk, akstur og minnispunkta, með tenglum á verkefni, miða og viðskiptavin þess."
+      ],
+      "after": [
+        "Vakt sem einhver hefur sett þig á bíður undir <strong>Vaktir til svara</strong>. Ýttu á <strong>Ég get</strong> eða <strong>Ég get ekki</strong>. Á deginum opnar þú hana og ýtir á <strong>Byrja</strong> og <strong>Ljúka</strong>."
+      ]
+    },
+    "calendarShifts": {
+      "title": "Skipuleggðu vaktir, vinnuhópa og akstur",
+      "text": [
+        "<strong>Vaktir</strong> eru fyrir vinnu sem þarf að vera einhvers staðar á ákveðnum tíma: iðnaðarmenn, bílstjórar, umönnunarfólk, vaktaplan í verslun. Vakt segir hver fer, hvert og hvenær, fyrir hvaða verkefni, miða eða viðskiptavin, hvaða ökutæki þau taka og hvernig þau komast þangað.",
+        "Vakt sem þú vistar sem drög tekur engan tíma og enginn er látinn vita. <strong>Birta</strong> lætur fólkið á henni vita, og hún birtist þá á þeirra eigin dögum."
+      ],
+      "steps": [
+        "Á <strong>Dagatal</strong> ýtir þú á <strong>Uppsetning</strong> og bætir við <strong>Vinnuhópar</strong>, <strong>Staðir</strong> og <strong>Ökutæki og rými</strong>. Það er þess virði fyrir það sem þú notar í hverri viku. Fyrir hitt skrifar þú staðinn og velur fólkið eftir því sem þú ferð.",
+        "Ýttu á <strong>Vaktir</strong> og svo á <strong>Ný vakt</strong>. Gefðu henni titil og tíma, veldu vinnuhópinn eða fólkið og skrifaðu hvar hún er.",
+        "Bættu við því sem hún þarf annars. <strong>Akstur</strong> skipuleggur ferðina þangað og til baka. <strong>Ökutæki, rými og búnaður</strong> geymir sendibíl fyrir hana. <strong>Verkefni, miði eða viðskiptavinur</strong> tengir hana við verkið. <strong>Endurtaka</strong> lætur hana koma aftur í hverri viku, eða á vinnudögum og frídögum.",
+        "Ýttu á <strong>Vista sem drög</strong> á meðan þú ert enn að skipuleggja. Þegar vikan er rétt ýtir þú á <strong>Birta</strong> fyrir ofan hana og allir fá tilkynningu einu sinni.",
+        "Sjáðu sömu viku eftir <strong>Manneskju</strong>, <strong>Vinnuhópar</strong>, <strong>Verkefni</strong>, <strong>Staður</strong> eða <strong>Ökutæki eða rými</strong>. Dragðu vakt yfir á annan dag eða aðra röð til að færa hana. <strong>Afrita þessa viku</strong> skipuleggur næstu vikur eins."
+      ],
+      "after": [
+        "Nessie merkir það sem er þess virði að skoða: einhver á tveimur vöktum í einu, í burtu eða utan vinnutíma, akstur sem er of stuttur, of lítil hvíld, sendibíll tekinn tvisvar eða of fáir. Það varar þig við og stöðvar þig aldrei.",
+        "Sá sem skipulagði vakt fær tilkynningu þegar einhver á henni getur ekki mætt. Ef vakt vantar enn fólk getur hver sem er í teyminu ýtt á <strong>Taka þessa vakt</strong>.",
+        "Það sem er skipulagt fyrir verkefni, miða eða viðskiptavin birtist líka á eigin síðu þess, undir <strong>Skipulagt</strong>."
+      ]
+    },
     "calendar": {
       "title": "Sjáðu hver er laus og skipuleggðu fund",
       "text": [
-        "<strong>Dagatal</strong> sýnir tíma teymisins á einni síðu: röð fyrir hverja manneskju, með klukkustundum dagsins þvert yfir. Litaður reitur er tími sem viðkomandi er upptekinn. Strikaður tími er tími sem viðkomandi er í burtu eða vinnur ekki. Grænn reitur í fyrstu röðinni, <strong>Laus fyrir alla</strong>, er tími þegar allir á skjánum eru að vinna og lausir.",
+        "<strong>Teymi</strong> undir <strong>Dagatal</strong> sýnir tíma teymisins á einni síðu: röð fyrir hverja manneskju, með klukkustundum dagsins þvert yfir. Litaður reitur er tími sem viðkomandi er upptekinn. Strikaður tími er tími sem viðkomandi er í burtu eða vinnur ekki. Grænn reitur í fyrstu röðinni, <strong>Laus fyrir alla</strong>, er tími þegar allir á skjánum eru að vinna og lausir.",
         "Hver manneskja velur hvað teymið sér af dagatalinu sínu: <strong>Titlar, staðir og gestir</strong>, <strong>Titlar og staðir</strong>, <strong>Aðeins upptekinn</strong> eða <strong>Ekkert</strong>. Enginn getur breytt þessu vali fyrir aðra, ekki heldur eigandi eða stjórnandi. Vinnutími og frí birtast alltaf."
       ],
       "steps": [
-        "Opnaðu <strong>Viðskiptavini</strong> og ýttu á <strong>Yfirlit</strong> undir <strong>Dagatöl</strong>. Undir <strong>Dagatalið þitt</strong> skaltu ýta á <strong>Tengja Google Calendar</strong> eða <strong>Tengja Outlook</strong> svo að þinn eigin tími sjáist líka. Reikningurinn þinn birtist þá undir <strong>Dagatöl</strong>: ýttu á hann til að opna þína eigin viku.",
-        "Veldu <strong>Dagur</strong> eða <strong>Vika</strong>. Ýttu á <strong>Allir</strong> til að velja hverjir eiga að sjást, eða ýttu á nafn til að sjá vikuna hjá þeirri manneskju.",
-        "Athugaðu <strong>Vinnutíminn þinn</strong>. Hann byrjar sem mánudagur til föstudags, 09:00 til 17:00: breyttu tímunum eða taktu hakið af degi sem þú vinnur ekki. Bættu við frídögum undir <strong>Frí</strong>. Vinnutíminn er í tímabeltinu þínu.",
+        "Opnaðu <strong>Viðskiptavini</strong> og ýttu á <strong>Teymi</strong> undir <strong>Dagatöl</strong>. Til að sýna þinn eigin tíma líka ýtirðu á <strong>Uppsetning</strong> og síðan á <strong>Tengja Google Calendar</strong> eða <strong>Tengja Outlook</strong>. Reikningurinn þinn er þá skráður undir <strong>Dagatöl</strong>: ýttu á hann til að opna þína eigin viku.",
+        "Veldu <strong>Dagur</strong>, <strong>Vika</strong> eða <strong>Mánuður</strong>. Mánuðurinn sýnir hversu fullur hver dagur er og hverjir eru fjarverandi: ýttu á dag til að sjá tímana hans. Ýttu á <strong>Allir</strong> til að velja hverjir eiga að sjást, eða ýttu á nafn til að sjá vikuna hjá þeirri manneskju.",
+        "Undir <strong>Uppsetning</strong> athugarðu <strong>Vinnutíminn þinn</strong>. Hann byrjar sem mánudagur til föstudags, 09:00 til 17:00: breyttu tímunum, eða taktu hakið af degi sem þú vinnur ekki. Bættu við frídögum undir <strong>Frí</strong>. Vinnutíminn er í tímabeltinu þínu.",
         "Veldu hversu löng fundurinn er, <strong>30 mín</strong>, <strong>1 klst</strong> eða <strong>2 klst</strong>, og ýttu síðan á grænan reit í <strong>Laus fyrir alla</strong> eða ýttu á <strong>Skipuleggja fund</strong>.",
         "Gefðu fundinum titil, athugaðu gestina og ýttu á <strong>Búa til og bjóða</strong>. Fundurinn fer í þitt eigið dagatal og dagatalið þitt sendir boðin."
       ],
@@ -171,13 +214,13 @@
       "title": "Haltu dagatal í Nessie",
       "text": [
         "Sumt er á dagatali hjá engum, hvorki í Google né Outlook: frídagar fyrirtækisins, bakvaktarskrá, fundarherbergi, útgáfa. Haltu því í dagatali í Nessie. <strong>Teymisdagatal</strong> er fyrir alla í teyminu og <strong>Verkefnadagatal</strong> er fyrir fólkið í einu verkefni.",
-        "Viðburður tekur tíma aðeins af þeim sem hann nefnir. Athugaðu <strong>Allir í teyminu</strong> fyrir frídag fyrirtækisins, eða athugaðu engan fyrir dagsetningu sem er bara áminning. Ekkert er sent til nokkurs."
+        "Viðburður tekur tíma aðeins af þeim sem hann nefnir. Athugaðu <strong>Allir í teyminu</strong> fyrir frídag fyrirtækisins, eða nefndu engan fyrir dagsetningu sem er bara áminning. Ekkert er sent til neins."
       ],
       "steps": [
-        "Á <strong>Dagatal</strong> skaltu fletta niður að <strong>Dagatöl í Nessie</strong>. Skrifaðu nafn undir <strong>Nýtt dagatal</strong>, veldu <strong>Allt teymið</strong> eða verkefni og ýttu á <strong>Búa til dagatal</strong>.",
-        "Dagatalið birtist sem röð fyrir ofan fólkið. Ýttu á plúsinn við nafnið þess til að bæta við viðburði. Það er líka skráð undir <strong>Dagatöl</strong> í valmyndinni: ýttu á það þar til að sjá aðeins þetta dagatal.",
-        "Gefðu viðburðinum titil og tíma, athugaðu þá sem hann tekur tíma af, og ýttu á <strong>Vista viðburð</strong>. Athugaðu <strong>Þau eru í burtu vegna hans, til dæmis í fríi</strong> til að sýna þá sem í burtu.",
-        "Ýttu á viðburð til að breyta honum eða fjarlægja hann. Við nafn dagatals gefur <strong>Endurnefna</strong> því nýtt nafn og <strong>Fjarlægja</strong> fjarlægir það ásamt viðburðum þess."
+        "Á <strong>Dagatal</strong> ýtir þú á <strong>Uppsetning</strong> og síðan á <strong>Dagatöl</strong>. Skrifaðu nafn undir <strong>Nýtt dagatal</strong>, veldu <strong>Allt teymið</strong> eða verkefni og ýttu á <strong>Búa til dagatal</strong>.",
+        "Á <strong>Teymi</strong> birtist dagatalið sem röð fyrir ofan fólkið. Ýttu á plústáknið við nafnið til að bæta við viðburði. Það er líka skráð undir <strong>Dagatöl</strong> í valmyndinni: ýttu á það þar til að sjá aðeins það dagatal.",
+        "Gefðu viðburðinum titil og tíma, bættu við fólkinu sem hann tekur tíma af, og ýttu á <strong>Birta</strong>. Athugaðu <strong>Þau eru í burtu</strong> fyrir frí til að sýna þau sem fjarverandi. Ýttu á <strong>Endurtaka</strong> fyrir eitthvað sem kemur aftur í hverri viku eða mánuði.",
+        "Ýttu á viðburð til að opna hann og ýttu svo á <strong>Breyta</strong> eða <strong>Fjarlægja</strong>. Undir <strong>Uppsetning</strong> gefur <strong>Endurnefna</strong> dagatali nýtt nafn, <strong>Fjarlægja</strong> fjarlægir það ásamt viðburðum þess, og <strong>Hver getur breytt þeim</strong> heldur teymisdagatali í höndum fárra."
       ],
       "after": [
         "Ekkert Google- eða Outlook-dagatal? Ýttu á <strong>Halda dagatalinu þínu í Nessie</strong>. Teymið þitt sér þá hvenær tími þinn er upptekinn, að því marki sem þú velur, og þú telst með í <strong>Laus fyrir alla</strong>."

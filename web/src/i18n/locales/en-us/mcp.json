@@ -389,7 +389,7 @@
         "agentsRead": "The agents you can see, how each is set up, and which sub-agents it hands work to",
         "agentsWrite": "Create and manage agents, including skills, sub-agents, channels, triggers and tools. Edit <code>AGENTS.md</code> and <code>personality.md</code> for agents you currently have permission to edit. Publishing requires approval.",
         "calendarRead": "Your team’s calendar as far as each person shows it, when people are free together, and your own working hours and time off",
-        "calendarWrite": "Change availability and visibility, schedule meetings that invite guests, and create, edit or delete calendars and events kept in Nessie.",
+        "calendarWrite": "Change availability and visibility, schedule meetings that invite guests, create, edit or delete calendars and events kept in Nessie, and plan shifts and journeys for the people on them.",
         "codingSessionsRead": "Read coding conversations and permitted files on connected computers, inspect Dev model preferences, and read trace-backed engineering retro summaries.",
         "codingSessionsExecute": "Start and control coding work, update Dev model preferences where permitted, request retained imports and revoke import grants. Coding work can change files or run commands. Reading history requires its own permission.",
         "financeRead": "Read the selected team’s Finance records, reports and currency conversion previews within your permissions. Client details also require Read Clients. Preview bank CSVs, find matching receipts, and download saved reports.",
@@ -483,7 +483,7 @@
         },
         "calendar": {
           "title": "Calendar",
-          "covers": "Who is busy, away, or free, your hours and time off, meetings, and Nessie calendars."
+          "covers": "Who is busy, away, or free, your hours and time off, meetings, shifts, and Nessie calendars."
         },
         "clientsInbox": {
           "title": "Clients: Inbox",

@@ -4,6 +4,8 @@
   "nextDay": "Next day",
   "previousWeek": "Previous week",
   "nextWeek": "Next week",
+  "previousMonth": "Previous month",
+  "nextMonth": "Next month",
   "today": "Today",
   "weekRange": "{{start}} – {{end}}",
   "timeRange": "{{start}} – {{end}}",
@@ -21,7 +23,8 @@
   "view": {
     "label": "Time shown",
     "day": "Day",
-    "week": "Week"
+    "week": "Week",
+    "month": "Month"
   },
   "grid": {
     "label": "Who is free",
@@ -60,8 +63,16 @@
     "more_one": "and {{count}} more",
     "more_other": "and {{count}} more"
   },
+  "month": {
+    "busyFor": "Busy for {{time}}",
+    "partlyAway": "Away for part of the day",
+    "nothing": "Nothing planned",
+    "free": "Everyone is free for {{time}}",
+    "noFree": "No time when everyone is free"
+  },
   "legend": {
     "label": "What the rows show",
+    "taken": "How full the day is",
     "titled": "Busy, with what it is",
     "busy": "Busy",
     "free": "Marked free",
@@ -146,7 +157,7 @@
   "help": {
     "shows": {
       "title": "What it shows",
-      "body": "<strong>Calendar</strong> shows your team's time on one page: a row for each person, with the hours of the day across. A coloured block is time that person is busy. Hatched time is time they are away or not working. A green block in the first row, <strong>Free for all</strong>, is time when everyone on screen is working and free."
+      "body": "<strong>Team</strong> on <strong>Calendar</strong> shows your team's time on one page: a row for each person, with the hours of the day across. A coloured block is time that person is busy. Hatched time is time they are away or not working. A green block in the first row, <strong>Free for all</strong>, is time when everyone on screen is working and free."
     },
     "sharing": {
       "title": "Who sees what",
@@ -154,9 +165,9 @@
     },
     "steps": {
       "title": "See who is free and schedule a meeting",
-      "step1": "Open <strong>Clients</strong> and press <strong>Overview</strong> under <strong>Calendars</strong>. Under <strong>Your calendar</strong>, press <strong>Connect Google Calendar</strong> or <strong>Connect Outlook</strong> so your own time shows too. Your account is then listed under <strong>Calendars</strong>: press it to open your own week.",
-      "step2": "Choose <strong>Day</strong> or <strong>Week</strong>. Press <strong>Everyone</strong> to pick the people to show, or press a name to see that person's week.",
-      "step3": "Check <strong>Your working hours</strong>. They start as Monday to Friday, 09:00 to 17:00: change the times, or untick a day you do not work. Add holidays under <strong>Time off</strong>. Working hours are in your time zone.",
+      "step1": "Open <strong>Clients</strong> and press <strong>Team</strong> under <strong>Calendars</strong>. To show your own time too, press <strong>Set up</strong> and then <strong>Connect Google Calendar</strong> or <strong>Connect Outlook</strong>. Your account is then listed under <strong>Calendars</strong>: press it to open your own week.",
+      "step2": "Choose <strong>Day</strong>, <strong>Week</strong> or <strong>Month</strong>. A month shows how full each day is and who is away: press a day to see its hours. Press <strong>Everyone</strong> to pick the people to show, or press a name to see that person's week.",
+      "step3": "Under <strong>Set up</strong>, check <strong>Your working hours</strong>. They start as Monday to Friday, 09:00 to 17:00: change the times, or untick a day you do not work. Add holidays under <strong>Time off</strong>. Working hours are in your time zone.",
       "step4": "Choose how long the meeting is, <strong>30 min</strong>, <strong>1 h</strong> or <strong>2 h</strong>, then press a green block in <strong>Free for all</strong> or press <strong>Schedule a meeting</strong>.",
       "step5": "Give the meeting a title, check the guests and press <strong>Create and invite</strong>. The meeting goes on your own calendar, and your calendar sends the invitations."
     },
@@ -171,12 +182,35 @@
     "nessie": {
       "title": "Keep a calendar in Nessie",
       "body1": "Some things are on nobody’s Google or Outlook calendar: company holidays, an on-call rota, a meeting room, a launch. Keep them on a calendar in Nessie. A <strong>Team calendar</strong> is for everyone in the team, and a <strong>Project calendar</strong> is for the people of one project.",
-      "body2": "An event takes time only from the people it names. Tick <strong>Everyone in the team</strong> for a company holiday, or tick nobody for a date that is only a reminder. Nothing is sent to anybody.",
-      "step1": "On <strong>Calendar</strong>, scroll to <strong>Calendars kept in Nessie</strong>. Type a name under <strong>New calendar</strong>, choose <strong>The whole team</strong> or a project, and press <strong>Create calendar</strong>.",
-      "step2": "The calendar appears as a row above the people. Press the plus beside its name to add an event. It is also listed under <strong>Calendars</strong> in the menu: press it there to see that calendar alone.",
-      "step3": "Give the event a title and a time, tick the people it takes time from, and press <strong>Save event</strong>. Tick <strong>They are away for it, such as a holiday</strong> to show those people as away.",
-      "step4": "Press an event to change or remove it. Beside a calendar’s name, <strong>Rename</strong> gives it a new name and <strong>Remove</strong> removes it with its events.",
+      "body2": "An event takes time only from the people it names. Tick <strong>Everyone in the team</strong> for a company holiday, or name nobody for a date that is only a reminder. Nothing is sent to anybody.",
+      "step1": "On <strong>Calendar</strong>, press <strong>Set up</strong> and then <strong>Calendars</strong>. Type a name under <strong>New calendar</strong>, choose <strong>The whole team</strong> or a project, and press <strong>Create calendar</strong>.",
+      "step2": "On <strong>Team</strong>, the calendar appears as a row above the people. Press the plus beside its name to add an event. It is also listed under <strong>Calendars</strong> in the menu: press it there to see that calendar alone.",
+      "step3": "Give the event a title and a time, add the people it takes time from, and press <strong>Publish</strong>. Tick <strong>These people are away</strong> for a holiday, so they show as away. Press <strong>Repeat</strong> for something that comes back every week or month.",
+      "step4": "Press an event to open it, then <strong>Change</strong> or <strong>Remove</strong>. Under <strong>Set up</strong>, <strong>Rename</strong> gives a calendar a new name, <strong>Remove</strong> removes it with its events, and <strong>Who can change them</strong> keeps a team calendar to a few people.",
       "after": "No Google or Outlook calendar? Press <strong>Keep your calendar in Nessie</strong>. Your team then sees when you are busy, as far as you choose, and you count in <strong>Free for all</strong>."
+    },
+    "mine": {
+      "title": "Plan your day, week and month",
+      "body1": "<strong>Mine</strong> on <strong>Calendar</strong> puts everything that takes your time in one place: meetings from Google or Outlook, shifts, journeys, time you set aside, days off, and tickets on the day they are due. Each day says how much of your working time is still free.",
+      "body2": "What you add here is on your own calendar. Your team sees you as busy then, and sees what it is only as far as you chose under <strong>Set up</strong>.",
+      "step1": "Open <strong>Clients</strong> and press <strong>Your days</strong> under <strong>Calendars</strong>. Choose <strong>Day</strong>, <strong>Week</strong>, <strong>Month</strong> or <strong>List</strong>.",
+      "step2": "<strong>To plan</strong> holds your tickets with no time set aside for them, late ones first. Drag one onto an hour, or press <strong>Plan time</strong> and Nessie offers the next free one.",
+      "step3": "Press an empty hour to add something: <strong>Time set aside</strong> for work you want to get done, <strong>Event</strong> for an appointment. Drag it to move it, or drag its lower edge to make it longer.",
+      "step4": "Press anything to open it. You see its place, people, journey and notes, with links to its project, ticket and customer.",
+      "after": "A shift somebody gave you waits under <strong>Shifts to answer</strong>. Press <strong>I can</strong> or <strong>I can't</strong>. On the day, open it and press <strong>Start</strong> and <strong>Finish</strong>."
+    },
+    "shifts": {
+      "title": "Plan shifts, crews and journeys",
+      "body1": "<strong>Shifts</strong> is for work that has to be somewhere at a set time: fitters, drivers, carers, a shop rota. A shift says who goes, where and when, for which project, ticket or customer, which vehicle they take and how they get there.",
+      "body2": "A shift you save as a draft takes nobody's time, and nobody is told. <strong>Publish</strong> tells the people on it, and it then shows on their own days.",
+      "step1": "On <strong>Calendar</strong>, press <strong>Set up</strong> and add your <strong>Crews</strong>, <strong>Places</strong>, and <strong>Vehicles and rooms</strong>. This is worth doing for what you use every week. For the rest, write the place and pick the people as you go.",
+      "step2": "Press <strong>Shifts</strong> and then <strong>New shift</strong>. Give it a title and a time, choose the crew or the people, and say where it is.",
+      "step3": "Add what else it needs. <strong>Travel</strong> plans the way there and back. <strong>Vehicles, rooms and equipment</strong> keeps a van for it. <strong>Project, ticket or customer</strong> links it to the work. <strong>Repeat</strong> makes it come back every week, or on days on and days off.",
+      "step4": "Press <strong>Save as draft</strong> while you are still planning. When the week is right, press <strong>Publish</strong> above it, and everyone is told once.",
+      "step5": "See the same week by <strong>Person</strong>, <strong>Crew</strong>, <strong>Project</strong>, <strong>Place</strong>, or <strong>Vehicle or room</strong>. Drag a shift to another day or another row to move it. <strong>Copy this week</strong> plans the next weeks the same way.",
+      "after1": "Nessie marks what is worth a look: somebody on two shifts at once, away, or outside their working hours, a journey that is too short, too little rest, a van taken twice, or too few people. It warns you and never stops you.",
+      "after2": "Whoever planned a shift is told when somebody on it can't do it. If a shift still needs people, anybody in the team can press <strong>Take this shift</strong>.",
+      "after3": "What is planned for a project, a ticket or a customer is also listed on its own page, under <strong>Planned</strong>."
     }
   },
   "nessie": {
@@ -206,28 +240,8 @@
     "addEventTo": "Add an event to {{name}}",
     "failed": "That could not be saved. Try again.",
     "event": {
-      "new": "New event",
-      "edit": "Edit event",
-      "calendar": "Calendar",
-      "title": "Title",
-      "start": "Starts",
-      "end": "Ends",
-      "allDay": "All day",
-      "place": "Place or link",
-      "people": "People",
-      "peopleHelp": "The event takes time from the people named here, and from nobody else. Nothing is sent to anybody.",
-      "everyone": "Everyone in the team",
-      "away": "They are away for it, such as a holiday",
-      "notes": "Notes",
-      "save": "Save event",
-      "remove": "Remove event",
-      "removeAsk": "Remove this event?",
-      "titleRequired": "Give the event a title.",
-      "timeInvalid": "The event must end after it starts.",
-      "names": "With {{names}}",
-      "everyoneNamed": "Everyone in the team",
-      "to": "With",
-      "addPerson": "Add a person"
+      "open": "Open",
+      "everyoneNamed": "Everyone in the team"
     },
     "showAll": "Show all calendars",
     "provider": {

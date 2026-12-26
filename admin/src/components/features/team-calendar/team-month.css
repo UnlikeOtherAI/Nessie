@@ -1,0 +1,105 @@
+/* A month of the team: the Calendar page's rows, one square a day. The names, the rows and a person's
+   colour are team-calendar.css's; what is here is a day's square and the way a month scrolls. */
+
+.tcal { --tcal-month-day: 26px; }
+/* A finger needs more room than a pointer. */
+@media (pointer: coarse) {
+  .tcal { --tcal-month-day: 44px; }
+}
+.tcal[data-layout='single'] { --tcal-month-day: 44px; }
+
+/* A month is wider than most pages beside a menu: it scrolls sideways under names that stay. */
+.tcal-grid[data-view='month'] { overflow-x: auto; overscroll-behavior-x: contain; }
+.tcal-grid[data-view='month'] .tcal-row {
+  width: max(100%, calc(var(--tcal-who) + var(--tcal-divisions) * var(--tcal-month-day)));
+}
+.tcal-grid[data-view='month'] .tcal-who {
+  position: sticky;
+  left: 0;
+  z-index: var(--layer-stack);
+  background: var(--panel);
+}
+.tcal[data-layout='single'] .tcal-grid[data-view='month'] {
+  --tcal-track: max(calc(var(--tcal-divisions) * var(--tcal-month-day)), 100cqw);
+}
+.tcal[data-layout='single'] .tcal-grid[data-view='month'] .tcal-row { width: var(--tcal-track); }
+
+.tcal-month-days {
+  display: grid;
+  grid-template-columns: repeat(var(--tcal-divisions), minmax(0, 1fr));
+  scroll-margin-left: var(--tcal-who);
+}
+.tcal[data-layout='single'] .tcal-lane.tcal-month-days { display: grid; align-items: stretch; height: 44px; }
+
+.tcal-month-date, .tcal-month-day {
+  position: relative;
+  min-width: 0;
+  min-height: min(44px, var(--tcal-month-day) + 12px);
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--tx2);
+  cursor: pointer;
+}
+.tcal-month-date {
+  display: grid;
+  justify-items: center;
+  padding-block: 4px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.tcal-month-date[data-today] { font-weight: 700; color: var(--accent); }
+.tcal-month-date:hover, .tcal-month-day:hover { background-color: color-mix(in srgb, var(--accent) 12%, transparent); }
+.tcal-month-date:focus-visible, .tcal-month-day:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.tcal-month-day[data-today] { box-shadow: inset 2px 0 0 var(--accent); }
+
+/* How much of the day is taken, from the bottom up, in the person's colour. */
+.tcal-month-fill {
+  position: absolute;
+  inset: auto 3px 3px;
+  height: max(3px, calc((100% - 6px) * var(--tcal-taken)));
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--tcal-c, var(--tx3)) 58%, var(--panel));
+}
+.tcal-free-row .tcal-month-fill { background: var(--success); }
+
+/* Away, or not a working day: hatched as in the day and the week. Away for some of it: the upper half. */
+.tcal-month-day:is([data-kind='away'], [data-kind='off'], [data-kind='part'])::before {
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--tx3) 42%, transparent) 0,
+    color-mix(in srgb, var(--tx3) 42%, transparent) 2px,
+    transparent 2px,
+    transparent 7px
+  );
+  content: '';
+}
+.tcal-month-day[data-kind='away']::before { background-color: color-mix(in srgb, var(--tx3) 24%, transparent); }
+.tcal-month-day[data-kind='part']::before { bottom: 50%; background-color: color-mix(in srgb, var(--tx3) 24%, transparent); }
+
+/* How many events a calendar kept in Nessie has that day. */
+.tcal-month-count {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--accent) 20%, var(--panel));
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--tx);
+}
+
+/* Nothing on a square never means free where the calendar cannot be read. */
+.tcal-grid[data-view='month'] .tcal-row[data-state]:not([data-state='shown']) .tcal-lane {
+  outline: 1px dashed color-mix(in srgb, var(--tx3) 60%, transparent);
+  outline-offset: -4px;
+}
+[data-legend='taken'] .tcal-legend-mark {
+  background: linear-gradient(to top, color-mix(in srgb, var(--tcal-c) 58%, var(--panel)) 60%, transparent 60%);
+}

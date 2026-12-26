@@ -168,6 +168,15 @@
         "google": "Google",
         "microsoft": "Microsoft"
       }
+    },
+    "calendarShift": {
+      "published": "Nuovo nel tuo calendario: {{what}}",
+      "changed": "Modificato nel tuo calendario: {{what}}",
+      "removed": "Tolto dal tuo calendario: {{what}}",
+      "declined": "{{actor}} non può farlo: {{what}}",
+      "taken": "{{actor}} ha preso un posto: {{what}}",
+      "andMore": "{{what}}, e altri {{more}}",
+      "unknown": "È cambiato qualcosa nel tuo calendario"
     }
   }
 }

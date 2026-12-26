@@ -171,7 +171,7 @@ dbTest('the team week through the tool hides exactly what the Calendar page hide
     await assert.rejects(runTeamWeekRead(context, { scope: 'team', people: ['dad'] }, fetch),
       /people \(user ids from its roster\)/u)
     await assert.rejects(runTeamWeekRead(context, { scope: 'team', timeMin: FROM,
-      timeMax: '2027-01-30T00:00:00.000Z' }, fetch), /at most 31 days/u)
+      timeMax: '2027-01-30T00:00:00.000Z' }, fetch), /at most 42 days/u)
     // A project calendar Tom can open: its name, events and notes reach the answer, so the project's
     // scope joins the basis, even with no dated ticket in that project.
     const garden = await prisma.project.create({

@@ -389,7 +389,7 @@
         "agentsRead": "Agenții pe care îi vedeți, modul în care este configurat fiecare și subagenții cărora le dă lucru",
         "agentsWrite": "Creează și gestionează agenți, inclusiv abilități, sub-agenți, canale, declanșatoare și instrumente. Editați <code>AGENTS.md</code> și <code>personality.md</code> pentru agenții pe care aveți în prezent dreptul să îi editați. Publicarea necesită aprobare.",
         "calendarRead": "Calendarul echipei dvs., așa cum îl arată fiecare persoană, când sunt liberi toți împreună, precum și programul dvs. de lucru și concediile dvs",
-        "calendarWrite": "Modificați disponibilitatea și vizibilitatea, programa întâlniri care invită invitați și creați, editați sau ștergeți calendare și evenimente păstrate în Nessie.",
+        "calendarWrite": "Modificați disponibilitatea și vizibilitatea, programa întâlniri care invită invitați, creați, editați sau ștergeți calendare și evenimente păstrate în Nessie, și planificați ture și deplasări pentru persoanele implicate.",
         "codingSessionsRead": "Citiți conversațiile de programare și fișierele permise de pe calculatoarele conectate, inspectați preferințele de modele din Dev și citiți rezumatele retrospectivelor de inginerie bazate pe trasee.",
         "codingSessionsExecute": "Inițiați și controlați activitatea de programare, actualizați preferințele de modele din Dev unde este permis, solicitați importuri reținute și revocați acordurile de import. Activitatea de programare poate modifica fișiere sau rula comenzi. Citirea istoricului necesită propria permisiune.",
         "financeRead": "Citește înregistrările financiare, rapoartele și previzualizările de conversie valutară ale echipei selectate, în limitele permisiunilor tale. Detaliile despre clienți necesită și citirea clienților. Previzualizați fișierele CSV bancare, căutați chitanțele corespunzătoare și descărcați rapoartele salvate.",
@@ -483,7 +483,7 @@
         },
         "calendar": {
           "title": "Calendar",
-          "covers": "Cine este ocupat, plecat sau liber, programul și concediile dumneavoastră, întâlnirile și calendarele Nessie."
+          "covers": "Cine este ocupat, plecat sau liber, programul și concediile dumneavoastră, întâlnirile, turele și calendarele Nessie."
         },
         "clientsInbox": {
           "title": "Clienți: Mesaje primite",

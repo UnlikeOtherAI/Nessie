@@ -1430,6 +1430,7 @@ model User {
   agentEmailSubscriptions AgentEmailSubscription[]
   personalClientsChannels CommsEndpoint[] @relation("PersonalClientsChannelOwner")
   nessieCalendars NessieCalendar[]
+  nessieCalendarAnswers NessieCalendarEventAnswer[]
   personalAssistantPortraits PersonalAssistantPortrait[]
   createdChannelWebhooks ChannelWebhook[] @relation("ChannelWebhookCreatedBy")
   secretRevealVerifications SecretRevealVerification[]
@@ -1828,6 +1829,9 @@ model Organization {
   financeGeneralLedgerBooks FinanceGeneralLedgerBook[]
   mandatoryActions MandatoryActionRequirement[]
   nessieCalendars NessieCalendar[]
+  nessieCalendarCrews NessieCalendarCrew[]
+  nessieCalendarPlaces NessieCalendarPlace[]
+  nessieCalendarBookables NessieCalendarBookable[]
   personalAssistantPortraits PersonalAssistantPortrait[]
   mailboxShareRequests MailboxShareRequest[]
   teamDatabases TeamDatabase[]
@@ -2286,6 +2290,7 @@ model Project {
   ticketIsolation DevTicketIsolation?
   projectSetupReferences ProjectSetupReference[]
   nessieCalendars NessieCalendar[]
+  nessieCalendarEvents NessieCalendarEvent[]
   archivedAt DateTime? @map("archived_at")
   executorAccess ExecutorProjectAccess[]
   id                       String                    @id @default(uuid()) @db.Uuid
@@ -3282,6 +3287,9 @@ model Team {
   payrollBooks PayrollBook[]
   financeGeneralLedgerBooks FinanceGeneralLedgerBook[]
   nessieCalendars NessieCalendar[]
+  nessieCalendarCrews NessieCalendarCrew[]
+  nessieCalendarPlaces NessieCalendarPlace[]
+  nessieCalendarBookables NessieCalendarBookable[]
   mailboxShareRequests MailboxShareRequest[]
   outboxMutations OutboxAgentMutation[]
   outboxTrackingEnabled Boolean @default(true) @map("outbox_tracking_enabled")
@@ -3780,6 +3788,11 @@ enum UserAlertKind {
   /// carries it, and an older replica's visibility predicate has no arm for it.
   connection_health
   agent_model_health
+  /// Planned work changed for somebody: shifts published for them, one moved,
+  /// changed or removed, or somebody declined one they planned
+  /// (docs/standards/nessie-calendars.md, "The bell"). Written and read in the
+  /// same deploy: an older replica's visibility predicate has no arm for it.
+  calendar_shift
 }
 
 // Persistent per-user alert records. v1 writes one `mention` row per directly
@@ -3835,6 +3848,9 @@ model UserAlert {
   /// two; deleting the connection deletes the row.
   commsConnectionId         String?                  @map("comms_connection_id") @db.Uuid
   mailboxConnectionId       String?                  @map("mailbox_connection_id") @db.Uuid
+  /// The event a `calendar_shift` row is about; null for one that was removed.
+  /// Deleting the event deletes the row.
+  nessieCalendarEventId     String?                  @map("nessie_calendar_event_id") @db.Uuid
   // A source-event generation key. New attention rows must carry one; legacy
   // mention rows predate this field and remain NULL.
   eventKey                  String?                  @map("event_key")
@@ -3883,6 +3899,7 @@ model UserAlert {
   safeguardingCase          SafeguardingCase?        @relation(fields: [safeguardingCaseId], references: [id], onDelete: Cascade)
   commsConnection           CommsConnection?         @relation("ConnectionHealthAlert", fields: [commsConnectionId], references: [id], onDelete: Cascade)
   mailboxConnection         MailboxConnection?       @relation("ConnectionHealthAlert", fields: [mailboxConnectionId], references: [id], onDelete: Cascade)
+  nessieCalendarEvent       NessieCalendarEvent?     @relation(fields: [nessieCalendarEventId], references: [id], onDelete: Cascade)
 
   @@unique([userId, eventKey])
   @@index([userId, readAt, createdAt])
@@ -3896,6 +3913,7 @@ model UserAlert {
   @@index([localInferenceHostId])
   @@index([budgetAlertId])
   @@index([commsEndpointId])
+  @@index([nessieCalendarEventId])
   @@index([commsConversationId])
   @@index([localInferenceBindingId])
   @@index([productTeamEnablementId])
@@ -8368,6 +8386,8 @@ model Task {
   /// The Clients conversation this ticket was created from, if any.
   clientConversations      CommsConversationTicket[]
   securityFindingTicket    SecurityFindingTicket?
+  /// Work planned for this ticket in the calendar: shifts and time set aside.
+  nessieCalendarEvents     NessieCalendarEvent[]
 
   @@unique([projectId, number])
   @@index([agentId, status])
@@ -19870,6 +19890,15 @@ model NessieCalendar {
   /// The project, for a project calendar; null otherwise.
   projectId       String?             @map("project_id") @db.Uuid
   name            String
+  /// The team's one calendar for shifts, made with the first of them. The
+  /// partial unique index `nessie_calendars_one_schedule` holds it to one a team.
+  schedule        Boolean             @default(false)
+  /// False on a personal calendar that was made only to hold planned work: it
+  /// never makes its owner look free (docs/standards/nessie-calendars.md).
+  keepsTime       Boolean             @default(true) @map("keeps_time")
+  /// Only the people named below change it, with the organisation's owners and admins.
+  plannersOnly    Boolean             @default(false) @map("planners_only")
+  plannerUserIds  String[]            @default([]) @map("planner_user_ids") @db.Uuid
   createdByUserId String              @map("created_by_user_id") @db.Uuid
   createdAt       DateTime            @default(now()) @map("created_at")
   updatedAt       DateTime            @updatedAt @map("updated_at")
@@ -19886,35 +19915,197 @@ model NessieCalendar {
   @@map("nessie_calendars")
 }
 
+/// What an event of a Nessie calendar is (docs/standards/nessie-calendars.md).
+enum NessieCalendarEventKind {
+  event
+  /// Work at a time: who, where, what for.
+  shift
+  /// Travel, on its own or beside the shift it belongs to.
+  journey
+  /// A person's own time set aside, usually for a ticket.
+  block
+}
+
 /// One event on a calendar kept in Nessie. It takes time only from the people
 /// named on it: `attendeeUserIds`, or every member of the team when
 /// `everyone` is set (a company holiday). `away` says those people are away
-/// for it rather than in a meeting.
+/// for it rather than in a meeting. A draft takes nobody's time and is seen
+/// only by people who may change its calendar.
 model NessieCalendarEvent {
-  id              String   @id @default(uuid()) @db.Uuid
-  calendarId      String   @map("calendar_id") @db.Uuid
+  id              String                  @id @default(uuid()) @db.Uuid
+  calendarId      String                  @map("calendar_id") @db.Uuid
   /// Denormalised from the calendar, so a range read stays inside the team by its own columns.
-  organizationId  String   @map("organization_id") @db.Uuid
-  teamId          String   @map("team_id") @db.Uuid
+  organizationId  String                  @map("organization_id") @db.Uuid
+  teamId          String                  @map("team_id") @db.Uuid
+  kind            NessieCalendarEventKind @default(event)
+  draft           Boolean                 @default(false)
   title           String
-  startsAt        DateTime @map("starts_at")
-  endsAt          DateTime @map("ends_at")
-  allDay          Boolean  @default(false) @map("all_day")
+  startsAt        DateTime                @map("starts_at")
+  endsAt          DateTime                @map("ends_at")
+  allDay          Boolean                 @default(false) @map("all_day")
   location        String?
   notes           String?
-  away            Boolean  @default(false)
-  everyone        Boolean  @default(false)
-  attendeeUserIds String[] @default([]) @map("attendee_user_ids") @db.Uuid
+  away            Boolean                 @default(false)
+  everyone        Boolean                 @default(false)
+  attendeeUserIds String[]                @default([]) @map("attendee_user_ids") @db.Uuid
+  /// Who leads the shift, or drives the journey.
+  leadUserId      String?                 @map("lead_user_id") @db.Uuid
+  headcount       Int?
+  breakMinutes    Int?                    @map("break_minutes")
+  projectId       String?                 @map("project_id") @db.Uuid
+  taskId          String?                 @map("task_id") @db.Uuid
+  /// A CRM record as `provider:objectId:recordId` (`calendarRecordKey`). A pointer; its details stay in the CRM.
+  clientKey       String?                 @map("client_key")
+  placeId         String?                 @map("place_id") @db.Uuid
+  fromPlaceId     String?                 @map("from_place_id") @db.Uuid
+  fromLocation    String?                 @map("from_location")
+  crewId          String?                 @map("crew_id") @db.Uuid
+  /// Vehicles, rooms and equipment it takes. An id whose thing was removed shows nowhere.
+  bookableIds     String[]                @default([]) @map("bookable_ids") @db.Uuid
+  distanceKm      Float?                  @map("distance_km")
+  /// The shift a journey belongs to, and which way it goes (`there` or `back`).
+  shiftId         String?                 @map("shift_id") @db.Uuid
+  leg             String?
+  /// Shared by the events one repeat made, with the rule that made them.
+  seriesId        String?                 @map("series_id") @db.Uuid
+  repeat          Json?
+  /// The day (`YYYY-MM-DD`) the rule put it on, which stays when this one alone is moved.
+  seriesDay       String?                 @map("series_day")
+  publishedAt     DateTime?               @map("published_at")
+  createdByUserId String                  @map("created_by_user_id") @db.Uuid
+  updatedByUserId String?                 @map("updated_by_user_id") @db.Uuid
+  createdAt       DateTime                @default(now()) @map("created_at")
+  updatedAt       DateTime                @updatedAt @map("updated_at")
+
+  calendar  NessieCalendar              @relation(fields: [calendarId], references: [id], onDelete: Cascade)
+  project   Project?                    @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  task      Task?                       @relation(fields: [taskId], references: [id], onDelete: SetNull)
+  place     NessieCalendarPlace?        @relation("NessieCalendarEventPlace", fields: [placeId], references: [id], onDelete: SetNull)
+  fromPlace NessieCalendarPlace?        @relation("NessieCalendarEventFromPlace", fields: [fromPlaceId], references: [id], onDelete: SetNull)
+  crew      NessieCalendarCrew?         @relation(fields: [crewId], references: [id], onDelete: SetNull)
+  shift     NessieCalendarEvent?        @relation("NessieCalendarShiftJourneys", fields: [shiftId], references: [id], onDelete: Cascade)
+  journeys  NessieCalendarEvent[]       @relation("NessieCalendarShiftJourneys")
+  answers   NessieCalendarEventAnswer[]
+  alerts    UserAlert[]
+
+  @@unique([shiftId, leg])
+  @@index([teamId, startsAt])
+  @@index([calendarId, startsAt])
+  @@index([projectId, startsAt])
+  @@index([taskId, startsAt])
+  @@index([placeId, startsAt])
+  @@index([fromPlaceId])
+  @@index([crewId, startsAt])
+  @@index([seriesId, startsAt])
+  @@index([teamId, clientKey, startsAt])
+  @@map("nessie_calendar_events")
+}
+
+enum NessieCalendarAnswer {
+  accepted
+  declined
+}
+
+/// What one named person answered about an event, and when they started and
+/// finished the work. A person whose name is taken off keeps no row.
+model NessieCalendarEventAnswer {
+  eventId    String                @map("event_id") @db.Uuid
+  userId     String                @map("user_id") @db.Uuid
+  answer     NessieCalendarAnswer?
+  note       String?
+  startedAt  DateTime?             @map("started_at")
+  finishedAt DateTime?             @map("finished_at")
+  updatedAt  DateTime              @updatedAt @map("updated_at")
+
+  event NessieCalendarEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user  User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([eventId, userId])
+  @@index([userId])
+  @@map("nessie_calendar_event_answers")
+}
+
+/// People who work together. A team's own, never read from another.
+model NessieCalendarCrew {
+  id              String   @id @default(uuid()) @db.Uuid
+  organizationId  String   @map("organization_id") @db.Uuid
+  teamId          String   @map("team_id") @db.Uuid
+  name            String
+  /// One of the person palette (`PERSON_COLOURS`); null takes one by its place in the list.
+  colour          String?
+  memberUserIds   String[] @default([]) @map("member_user_ids") @db.Uuid
+  leadUserId      String?  @map("lead_user_id") @db.Uuid
+  /// Where it sets out from.
+  placeId         String?  @map("place_id") @db.Uuid
+  /// What it usually takes.
+  bookableIds     String[] @default([]) @map("bookable_ids") @db.Uuid
+  notes           String   @default("")
   createdByUserId String   @map("created_by_user_id") @db.Uuid
   createdAt       DateTime @default(now()) @map("created_at")
   updatedAt       DateTime @updatedAt @map("updated_at")
 
-  calendar NessieCalendar @relation(fields: [calendarId], references: [id], onDelete: Cascade)
+  organization Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  team         Team                  @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  place        NessieCalendarPlace?  @relation(fields: [placeId], references: [id], onDelete: SetNull)
+  events       NessieCalendarEvent[]
 
-  @@index([teamId, startsAt])
-  @@index([calendarId, startsAt])
-  @@map("nessie_calendar_events")
+  @@index([organizationId])
+  @@index([teamId, name])
+  @@index([placeId])
+  @@map("nessie_calendar_crews")
 }
+
+/// Somewhere the team works or sets out from.
+model NessieCalendarPlace {
+  id              String   @id @default(uuid()) @db.Uuid
+  organizationId  String   @map("organization_id") @db.Uuid
+  teamId          String   @map("team_id") @db.Uuid
+  name            String
+  address         String   @default("")
+  notes           String   @default("")
+  createdByUserId String   @map("created_by_user_id") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  organization Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  team         Team                  @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  crews        NessieCalendarCrew[]
+  events       NessieCalendarEvent[] @relation("NessieCalendarEventPlace")
+  journeysFrom NessieCalendarEvent[] @relation("NessieCalendarEventFromPlace")
+
+  @@index([organizationId])
+  @@index([teamId, name])
+  @@map("nessie_calendar_places")
+}
+
+enum NessieCalendarBookableKind {
+  vehicle
+  equipment
+  room
+}
+
+/// A thing only one shift can have at a time.
+model NessieCalendarBookable {
+  id              String                     @id @default(uuid()) @db.Uuid
+  organizationId  String                     @map("organization_id") @db.Uuid
+  teamId          String                     @map("team_id") @db.Uuid
+  kind            NessieCalendarBookableKind
+  name            String
+  detail          String                     @default("")
+  seats           Int?
+  notes           String                     @default("")
+  createdByUserId String                     @map("created_by_user_id") @db.Uuid
+  createdAt       DateTime                   @default(now()) @map("created_at")
+  updatedAt       DateTime                   @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  team         Team         @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([teamId, name])
+  @@map("nessie_calendar_bookables")
+}
+
 
 /// Retained commercial document intent. No CRM directory, UOA profile or issued effect.
 model FinanceDraft {

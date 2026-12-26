@@ -10,6 +10,7 @@ import { useAuthorizeCommsConnection } from '../connections/authorization'
 import { settingFor, useScopedSettings, useWriteScopedSetting } from '../settings/hooks'
 import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { teamCalendarKeys } from './keys'
+import { weekInOwnDays } from './own-days'
 
 export const useTeamCalendarWeek = (
   teamId: string | null,
@@ -22,6 +23,7 @@ export const useTeamCalendarWeek = (
     keepPrevious: true,
     path: withQueryParams('/api/v1/comms/calendar/team-week', { from, people: people?.join(','), to }),
     queryKey: teamCalendarKeys.week(teamId, from, to, people),
+    select: weekInOwnDays,
     staleTime: 30_000,
   })
 

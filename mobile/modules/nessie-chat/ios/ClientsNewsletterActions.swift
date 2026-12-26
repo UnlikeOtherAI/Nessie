@@ -194,7 +194,7 @@ struct NewsletterCampaignAction: View {
         case .duplicate: input["name"] = value
         case .resend: input = ["unopened":unopened, "newPeople":newPeople, "subject":value]
         case .resume:
-          input = ["expectedEpochId":authorization["epochId"].newsletterJSON, "contentRevision":authorization["contentRevision"].count,
+          input = ["expectedEpochId":authorization["epochId"].json, "contentRevision":authorization["contentRevision"].count,
                    "senderAddress":campaign["sender"]["address"].text, "senderConnectionId":campaign["sender"]["connectionId"].text]
         }
         var result = try await store.api.get(base + "/" + action.rawValue, "POST", input)

@@ -37,8 +37,9 @@ struct FamilyEntryDraft: Equatable {
   }
 
   init(event: ChatValue) {
-    let first = FamilyDay.instant(event["start"].text) ?? Date()
-    let last = FamilyDay.instant(event["end"].text) ?? first
+    let span = ClientsCalendarClock.range(event)
+    let first = span?.lowerBound ?? Date()
+    let last = span?.upperBound ?? first
     let allDay = event["allDay"].yes
     title = event["title"].text
     day = FamilyDay.startOfDay(first)

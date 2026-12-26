@@ -121,7 +121,9 @@ const reads = (get: MenuRead, input: MenuInput): Promise<Step>[] => {
     part('/api/v1/comms/mail/accounts', (answer, data) => ({ ...data, mailboxes: rowsOf(answer).map(mailboxIn) })),
     part('/api/v1/comms/calendars', (answer, data) => ({ ...data, calendars: {
       accounts: rowsOf(fieldsOf(answer).accounts).map(row => ({ id: textOf(row.id), name: textOf(row.account) })),
-      kept: rowsOf(fieldsOf(answer).calendars).map(row => ({ id: textOf(row.id), name: textOf(row.name) })),
+      // The calendar the shifts are on is the Shifts row already.
+      kept: rowsOf(fieldsOf(answer).calendars).filter(row => row.schedule !== true)
+        .map(row => ({ id: textOf(row.id), name: textOf(row.name) })),
     } })),
     part('/api/v1/comms/sms/numbers?audience=personal', (answer, data) => ({
       ...data, numbers: rowsOf(answer).map(row =>

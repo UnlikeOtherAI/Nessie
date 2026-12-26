@@ -64,7 +64,13 @@ test('every Clients address belongs to the section that draws it', () => {
     ['/channels/inbox/mail/compose', 'connectedMail'],
     ['/channels/inbox/mail/gmail/gmail-1', null],
     ['/channels/inbox/threads', null],
-    ['/calendar', 'calendar'],
+    ['/calendar', 'calendarPlan'],
+    ['/calendar?tab=shifts&view=week', 'calendarPlan'],
+    [`/calendar/events/${id}`, 'calendarPlan'],
+    [`/calendar/crews/${id}`, 'calendarPlan'],
+    [`/calendar/places/${id}`, 'calendarPlan'],
+    [`/calendar/bookables/${id}`, 'calendarPlan'],
+    ['/calendar/events', null],
     ['/comms', null],
     ['/channels', null],
     ['/finance', null],
@@ -76,10 +82,13 @@ test('every Clients address belongs to the section that draws it', () => {
 })
 
 test('only the sections the installed build advertises are drawn natively', () => {
-  const sections = new Set(['outbox', 'calendar'])
+  const sections = new Set(['outbox', 'calendarPlan'])
   assert.equal(isNativeClientsRoute('/comms/outbox', sections), true)
   assert.equal(isNativeClientsRoute(`/comms/outbox/${id}`, sections), true)
   assert.equal(isNativeClientsRoute('/calendar', sections), true)
+  assert.equal(isNativeClientsRoute(`/calendar/events/${id}`, sections), true)
+  // A build from before the calendar had shifts drew only the team's availability.
+  assert.equal(isNativeClientsRoute('/calendar', new Set(['calendar'])), false)
   assert.equal(isNativeClientsRoute('/comms/dashboard', sections), false)
   assert.equal(isNativeClientsRoute('/comms/outbox', new Set()), false)
   // Outside an installed shell nothing is advertised.
@@ -93,7 +102,6 @@ test('Clients edit and picker queries stay native and replace their own history 
     [`/mail/google/${id}/compose`, '?compose=draft-1'],
     [`/channels/inbox/mail/gmail/${id}`, '?folder=Studio%20reviews'],
   ]) {
-    assert.equal(canPresentNativeChatLocation(pathname, { pathname, search, hash: '' }, 'REPLACE', null), true)
     assert.equal(replacesNativeClientsLocation(pathname + '?view=week', pathname + search), true)
   }
   assert.equal(replacesNativeClientsLocation('/comms/outbox', `/comms/outbox/${id}?edit=1`), false)
@@ -113,7 +121,7 @@ test('the native matchers cover every declared Clients, mail and calendar route'
   const routes = (file: string) => [...read(file).matchAll(/\bpath:\s*'([^']+)'/g)].map(match => match[1])
   const declared = [
     ...routes('../src/router-clients-routes.tsx'),
-    ...routes('../src/router.tsx').filter(path => path === '/calendar' || /^\/mail(?:\/|$)/.test(path)),
+    ...routes('../src/router.tsx').filter(path => /^\/calendar(?:\/|$)/.test(path) || /^\/mail(?:\/|$)/.test(path)),
   ]
   const swift = read('../../mobile/modules/nessie-chat/ios/Clients/ClientsRoute.swift')
   const patterns = [...swift.matchAll(/\(\.(\w+), "(\/[^"]+)"\),/g)]

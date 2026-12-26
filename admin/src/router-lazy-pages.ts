@@ -274,7 +274,19 @@ export const ChannelConversationComposePage = lazy(() =>
   })),
 )
 export const ThreadsPage = lazy(() => import('./pages/ThreadsPage').then((m) => ({ default: m.ThreadsPage })))
-export const TeamCalendarPage = lazy(() => import('./pages/TeamCalendarPage').then((m) => ({ default: m.TeamCalendarPage })))
+export const CalendarPage = lazy(() => import('./pages/CalendarPage').then((m) => ({ default: m.CalendarPage })))
+export const CalendarEventPage = lazy(() =>
+  import('./pages/CalendarEventPage').then((m) => ({ default: m.CalendarEventPage })),
+)
+export const CalendarCrewPage = lazy(() =>
+  import('./pages/CalendarResourcePage').then((m) => ({ default: m.CalendarCrewPage })),
+)
+export const CalendarPlacePage = lazy(() =>
+  import('./pages/CalendarResourcePage').then((m) => ({ default: m.CalendarPlacePage })),
+)
+export const CalendarBookablePage = lazy(() =>
+  import('./pages/CalendarResourcePage').then((m) => ({ default: m.CalendarBookablePage })),
+)
 export const UnreadMessagesPage = lazy(() =>
   import('./pages/UnreadMessagesPage').then((m) => ({ default: m.UnreadMessagesPage })),
 )

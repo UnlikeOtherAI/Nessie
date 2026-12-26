@@ -89,7 +89,8 @@ struct ClientsPage: View {
     case .mail:
       if ChatPath.inboxRoute(path) != nil { NativeChatPage(api: api, path: path, action: action) }
       else { ContentUnavailableView(mailText("mail.accountMissing"), systemImage: "envelope") }
-    case .calendar: ClientsCalendarPage(api: api, route: path, navigate: navigate)
+    case .calendarPlan:
+      CalendarSection(api: api, path: path, route: route, navigate: navigate) { action("back", "") }
     case .forms:
       if route.part(1) == "newsletter" { ClientsNewsletterPage(api: api, route: path, navigate: navigate) }
       else { ClientsFormsPage(api: api, route: path, navigate: navigate) }
@@ -151,7 +152,7 @@ extension ClientsRoute {
     case .mail:
       if p.last == "compose" { return LC(.shared, "New email") }
       return LC(.shared, "Mailboxes")
-    case .calendar: return LC(.shared, "Calendar")
+    case .calendarPlan: return LC(.shared, "Calendar")
     }
   }
 }

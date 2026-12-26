@@ -8,6 +8,14 @@
     "nessieCalendars": {
       "alt": "Kalendri leht, kus meeskonnakalender on reana inimeste kohal ja sama sündmus on ka selle inimese real, keda see nimetab.",
       "caption": "Meeskonnakalender on reana inimeste kohal. Selle sündmused võtavad aega nendelt inimestelt, keda nad nimetavad."
+    },
+    "calendarMine": {
+      "alt": "Ühe inimese nädal kalendri lehel: koosolekud, vahetus koos sõiduga ja eraldatud aeg iga päeva tundides, kui suur osa igast päevast on vaba, ning tikettide nimekiri planeerimiseks kõrval.",
+      "caption": "Kõik, mis su aega võtab, koos tikettidega, mis vajavad veel aega."
+    },
+    "calendarShifts": {
+      "alt": "Kalendri lehe vahetuste osa: igale inimesele rida ja iga nädalapäeva kohta veerg, vahetused näitavad aega, kohta ja brigaadi, kaks neist on mustandid.",
+      "caption": "Ühe nädala vahetused. Katkoonjoonega on mustandid, millest keegi pole teavitatud."
     }
   },
   "sections": {
@@ -149,16 +157,51 @@
         "Et kellelegi juurdepääs tagasi anda, lülitab omanik või administraator lüliti sisse, avab inimese vahekaardil <strong>Kõik organisatsioonis</strong> ja vajutab <strong>Aktiveeri organisatsioonis uuesti</strong>."
       ]
     },
+    "calendarMine": {
+      "title": "Planeeri oma päev, nädal ja kuu",
+      "text": [
+        "<strong>Minu</strong> jaotises <strong>Kalender</strong> on kõik, mis su aega võtab, ühes kohas: koosolekud Google’ist või Outlookist, vahetused, sõidud, eraldatud aeg, vabad päevad ja tiketid päeval, mil need tuleb valmis teha. Igal päeval on näha, kui palju su tööajast on veel vaba.",
+        "Siin lisatu on su enda kalendris. Su meeskond näeb sind siis hõivatuna ja näeb, mis see on, ainult sel määral, kui oled valinud jaotises <strong>Seadistus</strong>."
+      ],
+      "steps": [
+        "Ava <strong>Kliendid</strong> ja vajuta jaotises <strong>Kalendrid</strong> valikut <strong>Sinu päevad</strong>. Vali <strong>Päev</strong>, <strong>Nädal</strong>, <strong>Kuu</strong> või <strong>Loend</strong>.",
+        "<strong>Planeerimata</strong> hoiab sinu tikette, millel pole eraldatud aega, hilinenud esimesena. Lohista üks tunni peale või vajuta <strong>Planeeri aeg</strong>, siis Nessie pakub järgmist vaba aega.",
+        "Lisamiseks vajuta tühjal tunnil: <strong>Eraldatud aeg</strong> tööle, mille tahad valmis saada, või <strong>Sündmus</strong> kohtumiseks. Lohista, et seda liigutada, või lohista selle alumisest servast, et seda pikendada.",
+        "Vajuta millelegi, et seda avada. Näed asukohta, inimesi, sõitu ja märkmeid, ning linke selle projekti, tiketi ja kliendini."
+      ],
+      "after": [
+        "Sulle antud vahetus ootab jaotises <strong>Vastamist vajavad vahetused</strong>. Vajuta <strong>Ma saan</strong> või <strong>Ma ei saa</strong>. Vahetuse päeval ava see ja vajuta <strong>Alusta</strong> ja <strong>Lõpeta</strong>."
+      ]
+    },
+    "calendarShifts": {
+      "title": "Planeeri vahetused, brigaadid ja sõidud",
+      "text": [
+        "<strong>Vahetused</strong> on tööks, mis peab olema kindlal ajal kindlas kohas: montöörid, juhid, hooldajad, poe graafik. Vahetus ütleb, kes läheb, kuhu ja millal, mis projekti, tiketi või kliendi jaoks, millise sõiduki nad võtavad ja kuidas nad sinna jõuavad.",
+        "Vahetus, mille salvestad mustandina, ei võta kellegi aega ega keegi ei saa sellest teada. <strong>Avalda</strong> teavitab neid, kes sellel on, ja see ilmub siis nende enda päevadele."
+      ],
+      "steps": [
+        "Jaotises <strong>Kalender</strong> vajuta <strong>Seadistus</strong> ja lisa oma <strong>Brigaadid</strong>, <strong>Kohad</strong> ja <strong>Sõidukid ja ruumid</strong>. Seda tasub teha selle jaoks, mida kasutad iga nädal. Ülejäänu puhul kirjuta koht ja vali inimesed nii, kuidas edasi lähed.",
+        "Vajuta <strong>Vahetused</strong> ja seejärel <strong>Uus vahetus</strong>. Anna sellele pealkiri ja aeg, vali brigaad või inimesed ning ütle, kus see toimub.",
+        "Lisa see, mida veel vajab. <strong>Sõit</strong> planeerib tee sinna ja tagasi. <strong>Sõidukid, ruumid ja seadmed</strong> hoiab selle jaoks kaubiku. <strong>Projekt, tiket või klient</strong> seob selle tööga. <strong>Korda</strong> teeb, et see tuleb tagasi iga nädal või tööpäevadel ja vabadel päevadel.",
+        "Vajuta <strong>Salvesta mustandina</strong>, kui veel planeerid. Kui nädal on paigas, vajuta selle kohal <strong>Avalda</strong>, ja kõik saavad teate ühe korra.",
+        "Vaata sama nädalat järgi <strong>Inimene</strong>, <strong>Brigaad</strong>, <strong>Projekt</strong>, <strong>Koht</strong> või <strong>Sõiduk või ruum</strong>. Lohista vahetus teise päeva või teisele reale, et seda liigutada. <strong>Kopeeri see nädal</strong> planeerib järgmised nädalad samamoodi."
+      ],
+      "after": [
+        "Nessie märgib, mida tasub vaadata: keegi on kahes vahetuses korraga, on eemal või väljaspool tööaega, sõit on liiga lühike, liiga vähe puhkust, sama kaubik on võetud kaks korda või liiga vähe inimesi. See hoiatab sind ega peata kunagi.",
+        "Vahetuse planeerijale antakse teada, kui keegi vahetuses ei saa seda teha. Kui vahetus vajab veel inimesi, võib iga meeskonnaliige vajutada <strong>Võta see vahetus</strong>.",
+        "Projekti, tiketi või kliendi jaoks planeeritu on loetletud ka selle oma lehel jaotises <strong>Planeeritud</strong>."
+      ]
+    },
     "calendar": {
       "title": "Vaata, kes on vaba, ja planeeri kohtumine",
       "text": [
-        "<strong>Kalender</strong> näitab sinu meeskonna aega ühel lehel: iga inimese kohta on oma rida ja päeva tunnid on üle lehe. Värviline plokk tähendab, et inimene on hõivatud. Kriipsutatud aeg tähendab, et ta on eemal või ei tööta. Esimeses reas olev roheline plokk, <strong>Kõik vabad</strong>, on aeg, mil kõik ekraanil olevad inimesed töötavad ja on vabad.",
+        "<strong>Meeskond</strong> jaotises <strong>Kalender</strong> näitab sinu meeskonna aega ühel lehel: igale inimesele rida, päeva tunnid üle lehe. Värviline plokk on aeg, mil inimene on hõivatud. Kriipsutatud aeg on aeg, mil ta on eemal või ei tööta. Esimeses reas olev roheline plokk, <strong>Kõik vabad</strong>, on aeg, mil kõik ekraanil olevad inimesed töötavad ja on vabad.",
         "Iga inimene valib, mida meeskond tema kalendrist näeb: <strong>Pealkirjad, kohad ja külalised</strong>, <strong>Pealkirjad ja kohad</strong>, <strong>Ainult hõivatud</strong> või <strong>Mitte midagi</strong>. Keegi ei saa seda valikut teise eest muuta, ka omanik või administraator mitte. Tööajad ja puhkus kuvatakse alati."
       ],
       "steps": [
-        "Ava <strong>Kliendid</strong> ja vajuta jaotises <strong>Kalendrid</strong> valikut <strong>Ülevaade</strong>. Jaotises <strong>Sinu kalender</strong> vajuta <strong>Ühenda Google Calendar</strong> või <strong>Ühenda Outlook</strong>, et ka sinu enda aeg näha oleks. Seejärel on sinu konto loetletud jaotises <strong>Kalendrid</strong>: vajuta seda, et avada oma enda nädal.",
-        "Vali <strong>Päev</strong> või <strong>Nädal</strong>. Vajuta <strong>Kõik</strong>, et valida inimesed, keda näidata, või vajuta nime, et näha selle inimese nädalat.",
-        "Kontrolli <strong>Sinu tööajad</strong>. Need on algselt esmaspäevast reedeni, kell 9:00–17:00: muuda kellaaegu või eemalda linnuke päevalt, mida ei tööta. Lisa puhkus jaotises <strong>Puhkus</strong>. Tööaeg on sinu ajavööndis.",
+        "Ava <strong>Kliendid</strong> ja vajuta jaotises <strong>Kalendrid</strong> valikut <strong>Meeskond</strong>. Oma aja nägemiseks vajuta <strong>Seadistus</strong> ja seejärel <strong>Ühenda Google Calendar</strong> või <strong>Ühenda Outlook</strong>. Su konto on siis loetletud jaotises <strong>Kalendrid</strong>: vajuta seda, et avada oma nädal.",
+        "Vali <strong>Päev</strong>, <strong>Nädal</strong> või <strong>Kuu</strong>. Kuu näitab, kui täis on iga päev ja kes on eemal: vajuta päevale, et näha selle tunde. Vajuta <strong>Kõik</strong>, et valida inimesed, keda näidata, või vajuta nime, et näha selle inimese nädalat.",
+        "Jaotises <strong>Seadistus</strong> kontrolli <strong>Sinu tööajad</strong>. Need on algselt esmaspäevast reedeni, kell 9:00–17:00: muuda kellaaegu või eemalda linnuke päevalt, mida ei tööta. Lisa puhkus jaotises <strong>Puhkus</strong>. Tööajad on sinu ajavööndis.",
         "Vali kohtumise kestus, <strong>30 min</strong>, <strong>1 h</strong> või <strong>2 h</strong>, ja vajuta rohelist plokki jaotises <strong>Kõik vabad</strong> või vajuta <strong>Planeeri kohtumine</strong>.",
         "Anna kohtumisele pealkiri, kontrolli külalisi ja vajuta <strong>Loo ja kutsu</strong>. Kohtumine läheb sinu enda kalendrisse ja sinu kalender saadab kutsed."
       ],
@@ -171,13 +214,13 @@
       "title": "Pea kalendrit Nessies",
       "text": [
         "Mõned asjad ei ole kellegi Google’i ega Outlooki kalendris: ettevõtte puhkepäevad, valvegraafik, koosolekuruum, toote turule toomine. Pea neid Nessie kalendris. <strong>Meeskonna kalender</strong> on kõigi meeskonna liikmete jaoks ja <strong>Projekti kalender</strong> ühe projekti inimeste jaoks.",
-        "Sündmus võtab aega ainult nendelt inimestelt, keda ta nimetab. Märgi <strong>Kogu meeskond</strong> ettevõtte puhkepäeva puhul või ära märgi kedagi kuupäeva puhul, mis on ainult meeldetuletus. Kellelegi ei saadeta midagi."
+        "Sündmus võtab aega ainult nendelt inimestelt, keda ta nimetab. Märgi <strong>Kogu meeskond</strong> ettevõtte puhkepäeva puhul või ära nimeta kedagi kuupäeva puhul, mis on ainult meeldetuletus. Kellelegi ei saadeta midagi."
       ],
       "steps": [
-        "Ava <strong>Kalender</strong> ja keri jaotiseni <strong>Nessie kalendrid</strong>. Kirjuta jaotises <strong>Uus kalender</strong> nimi, vali <strong>Kogu meeskond</strong> või projekt ja vajuta <strong>Loo kalender</strong>.",
-        "Kalender ilmub inimeste kohale reana. Vajuta selle nime kõrval plussi, et lisada sündmus. See on menüüs loetletud ka jaotises <strong>Kalendrid</strong>: vajuta seda seal, et näha ainult seda kalendrit.",
-        "Anna sündmusele pealkiri ja aeg, märgi inimesed, kellelt see aega võtab, ja vajuta <strong>Salvesta sündmus</strong>. Märgi <strong>Nad on selle ajal eemal, näiteks puhkusel</strong>, et need inimesed kuvataks eemalolevatena.",
-        "Sündmuse muutmiseks või eemaldamiseks vajuta sellele. Kalendri nime kõrval annab <strong>Nimeta ümber</strong> sellele uue nime ja <strong>Eemalda</strong> eemaldab kalendri koos sündmustega."
+        "Jaotises <strong>Kalender</strong> vajuta <strong>Seadistus</strong> ja seejärel <strong>Kalendrid</strong>. Kirjuta nimi jaotisesse <strong>Uus kalender</strong>, vali <strong>Kogu meeskond</strong> või projekt ja vajuta <strong>Loo kalender</strong>.",
+        "Jaotises <strong>Meeskond</strong> ilmub kalender reana inimeste kohal. Vajuta selle nime kõrval plussi, et lisada sündmus. Kalender on menüüs loetletud ka jaotises <strong>Kalendrid</strong>: vajuta seal, et näha ainult seda kalendrit.",
+        "Anna sündmusele pealkiri ja aeg, märgi inimesed, kellelt see aega võtab, ja vajuta <strong>Avalda</strong>. Märgi <strong>Nad on eemal</strong> puhkuse puhul, et need inimesed kuvataks eemalolevatena. Korduva sündmuse puhul vajuta <strong>Korda</strong>, kui see tuleb tagasi iga nädal või kuu.",
+        "Vajuta sündmusele, et seda avada, ja vajuta siis <strong>Muuda</strong> või <strong>Eemalda</strong>. Jaotises <strong>Seadistus</strong> annab <strong>Nimeta ümber</strong> kalendrile uue nime, <strong>Eemalda</strong> eemaldab selle koos sündmustega ja <strong>Kes saavad neid muuta</strong> piirab meeskonnakalendri muutmise mõne inimesega."
       ],
       "after": [
         "Google’i või Outlooki kalendrit pole? Vajuta <strong>Hoia oma kalendrit Nessies</strong>. Sinu meeskond näeb siis, millal oled hõivatud, sellel määral, kui ise valid, ja sind arvestatakse jaotises <strong>Kõik vabad</strong>."

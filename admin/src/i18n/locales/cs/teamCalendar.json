@@ -4,6 +4,8 @@
   "nextDay": "Další den",
   "previousWeek": "Předchozí týden",
   "nextWeek": "Další týden",
+  "previousMonth": "Předchozí měsíc",
+  "nextMonth": "Další měsíc",
   "today": "Dnes",
   "weekRange": "{{start}} – {{end}}",
   "timeRange": "{{start}} – {{end}}",
@@ -21,7 +23,8 @@
   "view": {
     "label": "Zobrazený čas",
     "day": "Den",
-    "week": "Týden"
+    "week": "Týden",
+    "month": "Měsíc"
   },
   "grid": {
     "label": "Kdo má čas",
@@ -64,8 +67,16 @@
     "more_many": "a {{count}} dalších",
     "more_other": "a {{count}} dalších"
   },
+  "month": {
+    "busyFor": "Zaneprázdněn na {{time}}",
+    "partlyAway": "Část dne pryč",
+    "nothing": "Nic naplánováno",
+    "free": "Všichni mají volno {{time}}",
+    "noFree": "Žádný čas, kdy by byli všichni volní"
+  },
   "legend": {
     "label": "Co řádky ukazují",
+    "taken": "Jak plný je den",
     "titled": "Zaneprázdněn, s popisem",
     "busy": "Zaneprázdněn",
     "free": "Označeno jako volno",
@@ -152,7 +163,7 @@
   "help": {
     "shows": {
       "title": "Co stránka ukazuje",
-      "body": "<strong>Kalendář</strong> ukazuje čas celého týmu na jedné stránce: každý člověk má svůj řádek a napříč běží hodiny dne. Barevný blok je doba, kdy má daný člověk obsazeno. Šrafovaně je doba, kdy je pryč nebo nepracuje. Zelený blok v prvním řádku, <strong>Volno pro všechny</strong>, je doba, kdy všichni na obrazovce pracují a mají volno."
+      "body": "Na stránce <strong>Kalendář</strong> ukazuje <strong>Tým</strong> čas celého týmu: každý člověk má svůj řádek a napříč jsou hodiny dne. Barevný blok je čas, kdy je dotyčný zaneprázdněn. Šrafovaně je čas, kdy je pryč nebo nepracuje. Zelený blok v prvním řádku, <strong>Volno pro všechny</strong>, je čas, kdy všichni na obrazovce pracují a jsou volní."
     },
     "sharing": {
       "title": "Kdo co vidí",
@@ -160,9 +171,9 @@
     },
     "steps": {
       "title": "Zjistěte, kdo má čas, a naplánujte schůzku",
-      "step1": "Otevřete <strong>Klienti</strong> a v části <strong>Kalendáře</strong> stiskněte <strong>Přehled</strong>. V části <strong>Váš kalendář</strong> stiskněte <strong>Připojit Kalendář Google</strong> nebo <strong>Připojit Outlook</strong>, aby se zobrazil i váš čas. Váš účet se pak objeví v části <strong>Kalendáře</strong>: stisknutím otevřete svůj týden.",
-      "step2": "Zvolte <strong>Den</strong> nebo <strong>Týden</strong>. Tlačítkem <strong>Všichni</strong> vyberete, koho zobrazit, a stisknutím jména uvidíte týden toho člověka.",
-      "step3": "Zkontrolujte část <strong>Vaše pracovní doba</strong>. Na začátku je to pondělí až pátek od 9:00 do 17:00: změňte časy, nebo zrušte zaškrtnutí u dne, kdy nepracujete. Dovolenou přidáte v části <strong>Volno</strong>. Pracovní doba platí ve vašem časovém pásmu.",
+      "step1": "Otevřete <strong>Klienti</strong> a v části <strong>Kalendáře</strong> stiskněte <strong>Tým</strong>. Chcete-li vidět i svůj čas, stiskněte <strong>Nastavení</strong> a pak <strong>Připojit Kalendář Google</strong> nebo <strong>Připojit Outlook</strong>. Váš účet se pak objeví v části <strong>Kalendáře</strong>: stisknutím otevřete svůj týden.",
+      "step2": "Zvolte <strong>Den</strong>, <strong>Týden</strong> nebo <strong>Měsíc</strong>. Měsíc ukazuje, jak je každý den zaplněný a kdo je pryč: stisknutím dne uvidíte jeho hodiny. Tlačítkem <strong>Všichni</strong> vyberete, koho zobrazit, a stisknutím jména uvidíte týden toho člověka.",
+      "step3": "V části <strong>Nastavení</strong> zkontrolujte <strong>Vaše pracovní doba</strong>. Na začátku je to pondělí až pátek, 9:00 až 17:00: změňte časy, nebo odškrtněte den, kdy nepracujete. Dovolenou přidejte v části <strong>Volno</strong>. Pracovní doba platí ve vašem časovém pásmu.",
       "step4": "Zvolte délku schůzky, <strong>30 min</strong>, <strong>1 h</strong> nebo <strong>2 h</strong>, a pak stiskněte zelený blok v řádku <strong>Volno pro všechny</strong>, nebo tlačítko <strong>Naplánovat schůzku</strong>.",
       "step5": "Dejte schůzce název, zkontrolujte hosty a stiskněte <strong>Vytvořit a pozvat</strong>. Schůzka se uloží do vašeho kalendáře a pozvánky rozešle váš kalendář."
     },
@@ -177,12 +188,35 @@
     "nessie": {
       "title": "Vedení kalendáře v Nessie",
       "body1": "Některé věci nejsou v ničím kalendáři Google ani Outlook: celofiremní volno, rozpis služeb, zasedačka, uvedení na trh. Veďte je v kalendáři v Nessie. <strong>Týmový kalendář</strong> je pro všechny v týmu a <strong>Kalendář projektu</strong> pro lidi z jednoho projektu.",
-      "body2": "Událost bere čas jen lidem, které jmenuje. Pro celofiremní volno zaškrtněte <strong>Všichni v týmu</strong>; u data, které je jen připomínkou, nezaškrtávejte nikoho. Nikomu se nic neposílá.",
-      "step1": "Na stránce <strong>Kalendář</strong> sjeďte k části <strong>Kalendáře vedené v Nessie</strong>. Do pole <strong>Nový kalendář</strong> napište název, zvolte <strong>Celý tým</strong> nebo projekt a stiskněte <strong>Vytvořit kalendář</strong>.",
-      "step2": "Kalendář se objeví jako řádek nad lidmi. Událost přidáte tlačítkem plus vedle jeho názvu. Najdete ho také v nabídce v části <strong>Kalendáře</strong>: stisknutím tam zobrazíte jen tento kalendář.",
-      "step3": "Dejte události název a čas, zaškrtněte lidi, kterým bere čas, a stiskněte <strong>Uložit událost</strong>. Zaškrtnutím <strong>Jsou po tu dobu pryč, například svátek</strong> se tito lidé ukážou jako nepřítomní.",
-      "step4": "Stisknutím události ji upravíte nebo odeberete. Vedle názvu kalendáře mu tlačítko <strong>Přejmenovat</strong> dá nový název a <strong>Odebrat</strong> ho odebere i s událostmi.",
+      "body2": "Událost bere čas jen lidem, které jmenuje. Pro firemní svátek zaškrtněte <strong>Všichni v týmu</strong>, u data, které je jen připomínka, nikoho nejmenujte. Nikomu se nic neposílá.",
+      "step1": "Na stránce <strong>Kalendář</strong> stiskněte <strong>Nastavení</strong> a pak <strong>Kalendáře</strong>. Do pole <strong>Nový kalendář</strong> napište název, zvolte <strong>Celý tým</strong> nebo projekt a stiskněte <strong>Vytvořit kalendář</strong>.",
+      "step2": "Na <strong>Tým</strong> se kalendář objeví jako řádek nad lidmi. Událost přidáte tlačítkem plus vedle jeho názvu. Najdete ho také v nabídce pod <strong>Kalendáře</strong>: stisknutím tam zobrazíte jen tento kalendář.",
+      "step3": "Dejte události název a čas, přidejte lidi, kterým bere čas, a stiskněte <strong>Zveřejnit</strong>. Pro svátek zaškrtněte <strong>Tito lidé jsou pryč</strong>, aby se ukázali jako nepřítomní. Pro něco, co se vrací každý týden nebo měsíc, stiskněte <strong>Opakovat</strong>.",
+      "step4": "Stiskněte událost a otevřete ji, pak stiskněte <strong>Změnit</strong> nebo <strong>Odebrat</strong>. V části <strong>Nastavení</strong> dá <strong>Přejmenovat</strong> kalendáři nový název, <strong>Odebrat</strong> ho odebere i s událostmi a <strong>Kdo je může měnit</strong> omezí týmový kalendář na pár lidí.",
       "after": "Nemáte kalendář Google ani Outlook? Stiskněte <strong>Vést svůj kalendář v Nessie</strong>. Tým pak uvidí, kdy máte obsazeno, v rozsahu, který si zvolíte, a budete se počítat do řádku <strong>Volno pro všechny</strong>."
+    },
+    "mine": {
+      "title": "Naplánujte den, týden a měsíc",
+      "body1": "V záložce <strong>Moje</strong> na stránce <strong>Kalendář</strong> je všechno, co bere váš čas, na jednom místě: schůzky z Google nebo Outlooku, směny, cesty, vyhrazený čas, dny volna a úkoly v den jejich termínu. Každý den ukazuje, kolik z vaší pracovní doby je ještě volno.",
+      "body2": "Co sem přidáte, je ve vašem vlastním kalendáři. Tým vás v tu dobu vidí jako zaneprázdněného a vidí, co to je, jen v rozsahu, který jste zvolili v části <strong>Nastavení</strong>.",
+      "step1": "Otevřete <strong>Klienti</strong> a v části <strong>Kalendáře</strong> stiskněte <strong>Vaše dny</strong>. Zvolte <strong>Den</strong>, <strong>Týden</strong>, <strong>Měsíc</strong> nebo <strong>Seznam</strong>.",
+      "step2": "<strong>K naplánování</strong> ukazuje vaše úkoly, pro které není vyhrazen čas. Ty po termínu jsou nahoře. Přetáhněte úkol na hodinu, nebo stiskněte <strong>Naplánovat čas</strong> a Nessie nabídne nejbližší volnou hodinu.",
+      "step3": "Stiskněte prázdnou hodinu a něco přidejte: <strong>Vyhrazený čas</strong> pro práci, kterou chcete dokončit, <strong>Událost</strong> pro schůzku. Přetažením to přesunete, nebo přetažením spodního okraje to prodloužíte.",
+      "step4": "Stisknutím čehokoli to otevřete. Uvidíte jeho místo, lidi, cestu a poznámky, s odkazy na jeho projekt, úkol a zákazníka.",
+      "after": "Směna, kterou vám někdo přidělil, čeká v části <strong>Směny k odpovědi</strong>. Stiskněte <strong>Mohu</strong> nebo <strong>Nemohu</strong>. V den směny ji otevřete a stiskněte <strong>Začít</strong> a <strong>Dokončit</strong>."
+    },
+    "shifts": {
+      "title": "Plánujte směny, party a cesty",
+      "body1": "<strong>Směny</strong> slouží pro práci, která musí být na určitém místě v určený čas: montéři, řidiči, pečovatelé, rozpis směn v obchodě. Směna říká, kdo jde, kam a kdy, pro jaký projekt, úkol nebo zákazníka, jaké vozidlo vezme a jak se tam dostane.",
+      "body2": "Směna uložená jako koncept nikomu nezabere čas a nikdo o ní neví. <strong>Zveřejnit</strong> informuje lidi na směně a ta se pak ukáže v jejich vlastních dnech.",
+      "step1": "Na stránce <strong>Kalendář</strong> stiskněte <strong>Nastavení</strong> a přidejte své <strong>Party</strong>, <strong>Místa</strong> a <strong>Vozidla a místnosti</strong>. Vyplatí se je nastavit kvůli věcem, které používáte každý týden. Ostatní napište místo a vyberte lidi, až je budete potřebovat.",
+      "step2": "Stiskněte <strong>Směny</strong> a pak <strong>Nová směna</strong>. Dejte jí název a čas, vyberte partu nebo lidi a napište, kde je.",
+      "step3": "Přidejte, co ještě potřebuje. <strong>Cesta</strong> naplánuje cestu tam a zpět. <strong>Vozidla, místnosti a vybavení</strong> pro ni rezervuje dodávku. <strong>Projekt, úkol nebo zákazník</strong> ji propojí s prací. <strong>Opakovat</strong> ji nechá vracet se každý týden, nebo podle dnů práce a dnů volna.",
+      "step4": "Dokud plánujete, stiskněte <strong>Uložit jako koncept</strong>. Až je týden v pořádku, stiskněte nad ním <strong>Zveřejnit</strong> a všichni se dozvědí jednou.",
+      "step5": "Stejný týden zobrazíte podle <strong>Osoba</strong>, <strong>Parta</strong>, <strong>Projekt</strong>, <strong>Místo</strong> nebo <strong>Vozidlo nebo místnost</strong>. Směnu přesunete přetažením na jiný den nebo do jiného řádku. <strong>Kopírovat tento týden</strong> naplánuje dalších pár týdnů stejně.",
+      "after1": "Nessie označí, co stojí za pozornost: někdo na dvou směnách naráz, pryč nebo mimo pracovní dobu, cesta, která je moc krátká, málo odpočinku, dodávka rezervovaná dvakrát, nebo málo lidí. Upozorní vás a nikdy vás nezastaví.",
+      "after2": "Ten, kdo směnu naplánoval, se dozví, když na ní někdo nemůže. Pokud směně ještě chybí lidé, může kdokoli v týmu stisknout <strong>Převzít tuto směnu</strong>.",
+      "after3": "Co je naplánováno pro projekt, úkol nebo zákazníka, je také na jeho vlastní stránce, v části <strong>Naplánováno</strong>."
     }
   },
   "nessie": {
@@ -212,28 +246,8 @@
     "addEventTo": "Přidat událost do kalendáře {{name}}",
     "failed": "Uložení se nepodařilo. Zkuste to znovu.",
     "event": {
-      "new": "Nová událost",
-      "edit": "Upravit událost",
-      "calendar": "Kalendář",
-      "title": "Název",
-      "start": "Začátek",
-      "end": "Konec",
-      "allDay": "Celý den",
-      "place": "Místo nebo odkaz",
-      "people": "Lidé",
-      "peopleHelp": "Událost bere čas lidem, které tu uvedete, a nikomu jinému. Nikomu se nic neposílá.",
-      "everyone": "Všichni v týmu",
-      "away": "Jsou po tu dobu pryč, například svátek",
-      "notes": "Poznámky",
-      "save": "Uložit událost",
-      "remove": "Odebrat událost",
-      "removeAsk": "Odebrat tuto událost?",
-      "titleRequired": "Zadejte název události.",
-      "timeInvalid": "Událost musí skončit později, než začne.",
-      "names": "Účastní se: {{names}}",
-      "everyoneNamed": "Všichni v týmu",
-      "to": "S kým",
-      "addPerson": "Přidat člověka"
+      "open": "Otevřít",
+      "everyoneNamed": "Všichni v týmu"
     },
     "showAll": "Zobrazit všechny kalendáře",
     "provider": {
